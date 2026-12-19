@@ -88329,6 +88329,2551 @@ var init_gl_matrix = __esmMin((() => {
 	};
 	gl_matrix_default = exports$3;
 }));
+// src/DB/Effects/WeatherEffect.js
+function toRgbArray(color) {
+	const arr = Array.isArray(color) ? color : color && typeof color === "object" ? Object.values(color) : null;
+	if (!arr || arr.length < 3) return [
+		255,
+		255,
+		255
+	];
+	return [
+		Number(arr[0]) || 0,
+		Number(arr[1]) || 0,
+		Number(arr[2]) || 0
+	];
+}
+function toList(value) {
+	if (Array.isArray(value)) return value;
+	if (value && typeof value === "object") return Object.keys(value).sort((a, b) => Number(a) - Number(b)).map((k) => value[k]);
+	return [];
+}
+/**
+* Build a Cloud_Effect layer object with the shared MapSkyData defaults.
+*
+* @param {object} params
+* @returns {object}
+*/
+function makeCloudLayer(params) {
+	return {
+		Num: Number(params.Num) || 0,
+		CullDist: params.CullDist !== void 0 ? Number(params.CullDist) : 130,
+		Color: toRgbArray(params.Color),
+		Size: Number(params.Size) || 0,
+		Size_Extra: Number(params.Size_Extra) || 0,
+		Expand_Rate: params.Expand_Rate !== void 0 ? Number(params.Expand_Rate) : .05,
+		Alpha_Inc_Time: params.Alpha_Inc_Time !== void 0 ? Number(params.Alpha_Inc_Time) : 80,
+		Alpha_Inc_Time_Extra: params.Alpha_Inc_Time_Extra !== void 0 ? Number(params.Alpha_Inc_Time_Extra) : 50,
+		Alpha_Inc_Speed: params.Alpha_Inc_Speed !== void 0 ? Number(params.Alpha_Inc_Speed) : 1,
+		Alpha_Dec_Time: params.Alpha_Dec_Time !== void 0 ? Number(params.Alpha_Dec_Time) : 300,
+		Alpha_Dec_Time_Extra: params.Alpha_Dec_Time_Extra !== void 0 ? Number(params.Alpha_Dec_Time_Extra) : 200,
+		Alpha_Dec_Speed: params.Alpha_Dec_Speed !== void 0 ? Number(params.Alpha_Dec_Speed) : .5,
+		Height: Number(params.Height) || 0,
+		Height_Extra: params.Height_Extra !== void 0 ? Number(params.Height_Extra) : 0
+	};
+}
+/**
+* Build the recurring 2-layer dark-night cloud configuration.
+*
+* @param {number[]} color1
+* @param {number} height1
+* @param {number} height2
+* @returns {Array<object>}
+*/
+function darkNightClouds(color1 = [
+	24,
+	16,
+	43
+], height1 = 50, height2 = 50) {
+	return [makeCloudLayer({
+		Num: 400,
+		CullDist: 400,
+		Color: color1,
+		Size: 20,
+		Size_Extra: 20,
+		Height: height1
+	}), makeCloudLayer({
+		Num: 200,
+		CullDist: 400,
+		Color: [
+			13,
+			22,
+			35
+		],
+		Size: 25,
+		Size_Extra: 20,
+		Height: height2
+	})];
+}
+/**
+* Build the recurring 1-layer white daytime cloud configuration.
+*
+* @param {number} height
+* @returns {Array<object>}
+*/
+function whiteSkyClouds(height) {
+	return [makeCloudLayer({
+		Num: 500,
+		CullDist: 200,
+		Color: [
+			255,
+			255,
+			255
+		],
+		Size: 20,
+		Size_Extra: 20,
+		Height: height,
+		Height_Extra: 10
+	})];
+}
+function normalizeSkyEntry(rawEntry) {
+	if (!rawEntry || typeof rawEntry !== "object") return null;
+	const entry = {};
+	if (rawEntry.BG_Color !== void 0) entry.BG_Color = toRgbArray(rawEntry.BG_Color);
+	if (rawEntry.Star_Effect !== void 0) entry.Star_Effect = Boolean(rawEntry.Star_Effect);
+	if (rawEntry.BG_Fog !== void 0) entry.BG_Fog = Boolean(rawEntry.BG_Fog);
+	if (rawEntry.Old_Cloud_Effect !== void 0) entry.Old_Cloud_Effect = toList(rawEntry.Old_Cloud_Effect).map((v) => Number(v)).filter((v) => !Number.isNaN(v));
+	if (rawEntry.Cloud_Effect !== void 0) entry.Cloud_Effect = toList(rawEntry.Cloud_Effect).filter((layer) => layer && typeof layer === "object").map((layer) => makeCloudLayer(layer));
+	return entry;
+}
+/**
+* Reset Weather.sky in-place to the built-in defaults (single source of truth).
+*/
+function resetMapSkyData() {
+	for (const key of Object.keys(Weather.sky)) delete Weather.sky[key];
+	for (const [key, entry] of Object.entries(DEFAULT_SKY)) Weather.sky[key] = normalizeSkyEntry(entry);
+}
+/**
+* Merge parsed Lua MapSkyData entries into Weather.sky in-place (adding or replacing keys),
+* so every module importing WeatherEffect.js shares the same single source of truth.
+*
+* @param {object|null} luaTable
+*/
+function mergeMapSkyData(luaTable) {
+	if (!luaTable || typeof luaTable !== "object") return;
+	for (const [rawKey, rawEntry] of Object.entries(luaTable)) {
+		const mapKey = String(rawKey).trim().replace(/\.gat$/i, ".rsw").toLowerCase();
+		if (!mapKey) continue;
+		const normalized = normalizeSkyEntry(rawEntry);
+		if (normalized) Weather.sky[mapKey] = normalized;
+	}
+}
+var WEATHER_EFFECT, DEFAULT_SKY, Weather;
+var init_WeatherEffect = __esmMin((() => {
+	WEATHER_EFFECT = {
+		CLOUD: 0,
+		CLOUD2: 1,
+		CLOUD3: 2,
+		CLOUD4: 3,
+		CLOUD5: 4,
+		CLOUD6: 5,
+		CLOUD7: 7,
+		CLOUD8: 8,
+		STARS: 9,
+		CLOUD10: 10,
+		CN_METEOR: 11,
+		HAMMER_OF_GOD: 15
+	};
+	DEFAULT_SKY = {
+		"uknw_ruin2.rsw": {
+			BG_Color: [
+				140,
+				60,
+				50
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: [makeCloudLayer({
+				Num: 400,
+				CullDist: 400,
+				Color: [
+					150,
+					90,
+					60
+				],
+				Size: 30,
+				Size_Extra: 30,
+				Height: 80
+			}), makeCloudLayer({
+				Num: 200,
+				CullDist: 400,
+				Color: [
+					160,
+					100,
+					90
+				],
+				Size: 30,
+				Size_Extra: 30,
+				Height: 50
+			})]
+		},
+		"ch1_sf02.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: true,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds([
+				24,
+				16,
+				42
+			])
+		},
+		"uknw_ruin.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: true,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"1@ch1a.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: [makeCloudLayer({
+				Num: 400,
+				CullDist: 400,
+				Color: [
+					24,
+					16,
+					43
+				],
+				Size: 20,
+				Size_Extra: 20,
+				Height: 80,
+				Height_Extra: 10
+			})]
+		},
+		"ygg_edge.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: whiteSkyClouds(270)
+		},
+		"moc_akhet.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: true,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"jor_crk_p.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: true,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"jor_crk.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: true,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"t_garden.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: true,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"bl_depth1.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds([
+				24,
+				16,
+				43
+			], 80, 90)
+		},
+		"bl_depth2.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"1@twas.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"1@twbs.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"hero_tra.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: whiteSkyClouds(40)
+		},
+		"herosria.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"hero_ent3.rsw": {
+			BG_Color: [
+				7,
+				7,
+				24
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: darkNightClouds()
+		},
+		"hero_out1.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: whiteSkyClouds(40)
+		},
+		"hero_lb.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: whiteSkyClouds(40)
+		},
+		"1@exhn.rsw": {
+			BG_Color: [
+				18,
+				18,
+				30
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: [makeCloudLayer({
+				Num: 1e3,
+				CullDist: 400,
+				Color: [
+					30,
+					30,
+					80
+				],
+				Size: 20,
+				Size_Extra: 20,
+				Height: 100
+			})]
+		},
+		"1@exds.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: whiteSkyClouds(40)
+		},
+		"2@exds.rsw": {
+			BG_Color: [
+				18,
+				18,
+				30
+			],
+			Star_Effect: false,
+			BG_Fog: true,
+			Cloud_Effect: [makeCloudLayer({
+				Num: 400,
+				CullDist: 400,
+				Color: [
+					60,
+					60,
+					75
+				],
+				Size: 20,
+				Size_Extra: 20,
+				Height: 50
+			}), makeCloudLayer({
+				Num: 200,
+				CullDist: 400,
+				Color: [
+					80,
+					80,
+					95
+				],
+				Size: 25,
+				Size_Extra: 20,
+				Height: 50
+			})]
+		},
+		"yuno.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"valkyrie.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"rwc01.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"himinn.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"airplane.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [4]
+		},
+		"airplane_01.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [4]
+		},
+		"sch_gld.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"bat_fild02.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"gld2_ald.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"que_qsch01.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qsch02.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qsch03.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qsch04.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qsch05.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qaru01.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qaru02.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qaru03.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qaru04.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"que_qaru05.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"bat_b01.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"bat_b02.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"bat_b03.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"bat_b04.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"bat_b05.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"2009rwc_03.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"2009rwc_07.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"air_evt.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"1@pdb.rsw": {
+			BG_Color: [
+				153,
+				204,
+				255
+			],
+			Old_Cloud_Effect: [2]
+		},
+		"gonryun.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"gon_dun02.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"ra_temsky.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"que_temsky.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"sky1.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"defence02.rsw": { BG_Color: [
+			102,
+			153,
+			204
+		] },
+		"1@def02.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"1@dth1.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"1@colo.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"1@air1.rsw": {
+			BG_Color: [
+				102,
+				153,
+				204
+			],
+			Old_Cloud_Effect: [1]
+		},
+		"thana_boss.rsw": {
+			BG_Color: [
+				224,
+				213,
+				194
+			],
+			Old_Cloud_Effect: [5]
+		},
+		"1@tnm2.rsw": {
+			BG_Color: [
+				224,
+				213,
+				194
+			],
+			Old_Cloud_Effect: [5]
+		},
+		"8@thts.rsw": {
+			BG_Color: [
+				224,
+				213,
+				194
+			],
+			Old_Cloud_Effect: [5]
+		},
+		"1@mist.rsw": {
+			BG_Color: [
+				41,
+				0,
+				134
+			],
+			Star_Effect: true
+		},
+		"bif_dun01.rsw": {
+			BG_Color: [
+				41,
+				0,
+				134
+			],
+			Star_Effect: true
+		},
+		"bif_fild01.rsw": {
+			BG_Color: [
+				15,
+				58,
+				147
+			],
+			Star_Effect: true
+		},
+		"1@dth3.rsw": {
+			BG_Color: [
+				15,
+				15,
+				98
+			],
+			Old_Cloud_Effect: [1],
+			Star_Effect: true
+		},
+		"1@air2.rsw": {
+			BG_Color: [
+				15,
+				15,
+				98
+			],
+			Old_Cloud_Effect: [1],
+			Star_Effect: true
+		},
+		"ecl_fild01.rsw": {
+			BG_Color: [
+				6,
+				21,
+				35
+			],
+			Star_Effect: true
+		},
+		"dali.rsw": {
+			BG_Color: [
+				6,
+				21,
+				35
+			],
+			Star_Effect: true
+		},
+		"dali02.rsw": {
+			BG_Color: [
+				6,
+				21,
+				35
+			],
+			Star_Effect: true
+		},
+		"1@infi.rsw": {
+			BG_Color: [
+				6,
+				21,
+				35
+			],
+			Star_Effect: true
+		},
+		"bif_fild02.rsw": {
+			BG_Color: [
+				19,
+				0,
+				59
+			],
+			Star_Effect: true
+		},
+		"1@dth2.rsw": {
+			BG_Color: [
+				255,
+				170,
+				70
+			],
+			Old_Cloud_Effect: [1],
+			Star_Effect: true
+		},
+		"5@tower.rsw": {
+			BG_Color: [
+				51,
+				0,
+				51
+			],
+			Old_Cloud_Effect: [8]
+		},
+		"t_crack.rsw": {
+			BG_Color: [
+				23,
+				42,
+				72
+			],
+			Old_Cloud_Effect: [11],
+			Star_Effect: true
+		},
+		"1@eom.rsw": {
+			BG_Color: [
+				25,
+				10,
+				8
+			],
+			Old_Cloud_Effect: [10]
+		},
+		"1@sthd.rsw": {
+			BG_Color: [
+				25,
+				10,
+				8
+			],
+			Old_Cloud_Effect: [10]
+		},
+		"gef_fild07.rsw": { Old_Cloud_Effect: [0] },
+		"mjolnir_01.rsw": { Old_Cloud_Effect: [0] },
+		"einbroch.rsw": { Old_Cloud_Effect: [3] },
+		"moc_fild22.rsw": { Old_Cloud_Effect: [5] },
+		"moc_fild22b.rsw": { Old_Cloud_Effect: [5] },
+		"d_mond03.rsw": { Star_Effect: true },
+		"first_sp.rsw": { Old_Cloud_Effect: [15] },
+		"6@tower.rsw": { Old_Cloud_Effect: [7] }
+	};
+	Weather = {
+		sky: {},
+		effects: {}
+	};
+	resetMapSkyData();
+	Weather.effects["xmas.rsw"] = { weather: "snow" };
+	Weather.effects["comodo.rsw"] = { weather: "fireworks" };
+}));
+// src/Core/LuaModuleLoader.js
+var DEFAULT_SEARCH_PATHS, OPTIONAL_RUNTIME_PATTERNS, _bufferCache, _inflight, _failureReasons, _vfsGeneration, _remoteGeneration, _lastClientLoadFile, _vmState, _dependencyTrackers, _vmProvenance, _requireStacks, BUILTIN_LUA_MODULES, _config$1, LUA_BOOTSTRAP_SCRIPT, LuaModuleLoader;
+var init_LuaModuleLoader = __esmMin((() => {
+	init_Client();
+	init_Configs();
+	init_MemoryManager();
+	init_CodepageManager();
+	DEFAULT_SEARCH_PATHS = Object.freeze([
+		"./?.lua",
+		"./?.lub",
+		"./?/init.lua",
+		"./?/init.lub",
+		"AI/?.lua",
+		"AI/?.lub",
+		"AI/USER_AI/?.lua",
+		"AI/USER_AI/?.lub",
+		"System/?.lub",
+		"System/?.lua",
+		"SystemEN/?.lub",
+		"SystemEN/?.lua",
+		"data/luafiles514/lua files/?.lub",
+		"data/luafiles514/lua files/?.lua"
+	]);
+	OPTIONAL_RUNTIME_PATTERNS = Object.freeze(["Timeouts", "AggressiveRelogPath"]);
+	_bufferCache = /* @__PURE__ */ new Map();
+	_inflight = /* @__PURE__ */ new Map();
+	_failureReasons = /* @__PURE__ */ new Map();
+	_vfsGeneration = 0;
+	_remoteGeneration = 0;
+	_lastClientLoadFile = Client.loadFile;
+	_vmState = /* @__PURE__ */ new WeakMap();
+	_dependencyTrackers = /* @__PURE__ */ new WeakMap();
+	_vmProvenance = /* @__PURE__ */ new WeakMap();
+	_requireStacks = /* @__PURE__ */ new WeakMap();
+	BUILTIN_LUA_MODULES = /* @__PURE__ */ new Set([
+		"_G",
+		"base",
+		"package",
+		"coroutine",
+		"string",
+		"table",
+		"math",
+		"io",
+		"os",
+		"debug",
+		"bit"
+	]);
+	_config$1 = {
+		searchPaths: [...DEFAULT_SEARCH_PATHS],
+		vfsLoader: null,
+		urlFetcher: null,
+		remoteBaseUrl: ""
+	};
+	LUA_BOOTSTRAP_SCRIPT = `
+do
+	local _raw_loadfile = _G.__ro_orig_loadfile or loadfile
+	local _raw_dofile = _G.__ro_orig_dofile or dofile
+	local _raw_pcall = _G.__ro_orig_pcall or pcall
+	local _raw_xpcall = _G.__ro_orig_xpcall or xpcall
+
+	_G.__ro_orig_loadfile = _raw_loadfile
+	_G.__ro_orig_dofile = _raw_dofile
+	_G.__ro_orig_pcall = _raw_pcall
+	_G.__ro_orig_xpcall = _raw_xpcall
+
+	package = package or {}
+	package.loaded = package.loaded or {}
+	package.preload = package.preload or {}
+	package.loaders = package.loaders or {}
+	package.searchers = package.loaders
+
+	local _sentinel = {}
+
+	local function pack_vararg(...)
+		return { n = select('#', ...), ... }
+	end
+
+	-- Coroutine-safe pcall so yielding a JS Promise inside an async thread works across pcall
+	pcall = function(fn, ...)
+		if coroutine.running() == nil then
+			return _raw_pcall(fn, ...)
+		end
+		if type(fn) ~= 'function' then
+			local mt = getmetatable(fn)
+			if not (mt and mt.__call) then
+				return _raw_pcall(fn, ...)
+			end
+			local callable = fn
+			fn = function(...)
+				return callable(...)
+			end
+		end
+		local ok_co, co = _raw_pcall(coroutine.create, fn)
+		if not ok_co then
+			local native_fn = fn
+			co = coroutine.create(function(...)
+				return native_fn(...)
+			end)
+		end
+		local args = pack_vararg(...)
+		while true do
+			local res = pack_vararg(coroutine.resume(co, unpack(args, 1, args.n)))
+			if not res[1] then
+				return false, res[2]
+			end
+			if coroutine.status(co) == 'dead' then
+				return unpack(res, 1, res.n)
+			end
+			args = pack_vararg(coroutine.yield(unpack(res, 2, res.n)))
+		end
+	end
+
+	xpcall = function(fn, errhandler)
+		if coroutine.running() == nil then
+			return _raw_xpcall(fn, errhandler)
+		end
+		local res = pack_vararg(pcall(fn))
+		if res[1] then
+			return unpack(res, 1, res.n)
+		end
+		if type(errhandler) == 'function' then
+			local ok, transformed = pcall(errhandler, res[2])
+			if ok then
+				return false, transformed
+			end
+			return false, transformed
+		end
+		return false, res[2]
+	end
+
+	-- Searcher 1: package.preload
+	local function preload_searcher(modname)
+		if type(package.preload) ~= 'table' then
+			return "\\n\\t'package.preload' must be a table"
+		end
+		local loader = package.preload[modname]
+		if loader == nil then
+			return "\\n\\tno field package.preload['" .. tostring(modname) .. "']"
+		end
+		return loader
+	end
+
+	-- Searcher 2: roBrowserLegacy VFS / MemoryManager / Remote URL / MEMFS searcher
+	local function vfs_searcher(modname)
+		local is_async = coroutine.running() ~= nil
+		local search_path = type(package.path) == 'string' and package.path or ''
+		local resolved = __ro_resolve_module(modname, search_path, is_async)
+		if (not resolved or not resolved.found) and is_async and (not resolved or resolved.needsAsync ~= false) then
+			local promise = __ro_fetch_module_async(modname, search_path)
+			if promise ~= nil then
+				coroutine.yield(promise)
+			end
+			resolved = __ro_resolve_module(modname, search_path, false)
+		end
+
+		if not resolved or not resolved.found then
+			if resolved and type(resolved.triedMessage) == 'string' and resolved.triedMessage ~= '' then
+				return resolved.triedMessage
+			end
+			return "\\n\\tno file '" .. tostring(modname) .. "'"
+		end
+
+		local chunk, load_err = _raw_loadfile(resolved.memfsPath)
+		if not chunk then
+			error(
+				"error loading module '" ..
+					tostring(modname) ..
+					"' from file '" ..
+					tostring(resolved.candidate or resolved.memfsPath) ..
+					"':\\n\\t" ..
+					tostring(load_err),
+				3
+			)
+		end
+		return chunk
+	end
+
+	-- Install searchers (replacing native filesystem .lua and .so/.dll C loaders on first init)
+	local existing_custom = {}
+	if _G.__ro_loaders_initialized then
+		for i = 3, #package.loaders do
+			if type(package.loaders[i]) == 'function' then
+				table.insert(existing_custom, package.loaders[i])
+			end
+		end
+	end
+	_G.__ro_loaders_initialized = true
+	for i = #package.loaders, 1, -1 do
+		package.loaders[i] = nil
+	end
+	package.loaders[1] = preload_searcher
+	package.loaders[2] = vfs_searcher
+	for i = 1, #existing_custom do
+		package.loaders[i + 2] = existing_custom[i]
+	end
+	package.searchers = package.loaders
+
+	-- Standard Lua 5.1 require() with circular-dependency detection and VFS/async support
+	require = function(modname)
+		if type(modname) ~= 'string' and type(modname) ~= 'number' then
+			error("bad argument #1 to 'require' (string expected, got " .. type(modname) .. ")", 2)
+		end
+		modname = tostring(modname)
+
+		local current = package.loaded[modname]
+		if current == _sentinel then
+			error("loop or previous error loading module '" .. modname .. "'", 2)
+		end
+		if current ~= nil and current ~= false then
+			if type(__ro_on_require_cached) == 'function' then
+				__ro_on_require_cached(modname)
+			end
+			return current
+		end
+
+		local searchers = package.loaders or package.searchers
+		if type(searchers) ~= 'table' then
+			error("'package.loaders' must be a table", 2)
+		end
+
+		if type(__ro_on_require_start) == 'function' then
+			__ro_on_require_start(modname)
+		end
+
+		local errors = {}
+		local loader = nil
+		local matched_searcher = nil
+		for i = 1, #searchers do
+			local searcher = searchers[i]
+			if type(searcher) == 'function' then
+				local ok, res = pcall(function()
+					return searcher(modname)
+				end)
+				if not ok then
+					if type(__ro_on_require_end) == 'function' then
+						__ro_on_require_end(modname, false)
+					end
+					error(res, 2)
+				end
+				if type(res) == 'function' then
+					loader = res
+					matched_searcher = searcher
+					break
+				elseif type(res) == 'string' then
+					table.insert(errors, res)
+				end
+			end
+		end
+
+		if loader == nil then
+			if type(__ro_on_require_end) == 'function' then
+				__ro_on_require_end(modname, false)
+			end
+			error("module '" .. modname .. "' not found:" .. table.concat(errors), 2)
+		end
+
+		if matched_searcher ~= vfs_searcher and type(__ro_on_require_untracked) == 'function' then
+			__ro_on_require_untracked(modname)
+		end
+
+		package.loaded[modname] = _sentinel
+		local ok, result = pcall(function()
+			return loader(modname)
+		end)
+		if not ok then
+			if package.loaded[modname] == _sentinel then
+				package.loaded[modname] = nil
+			end
+			if type(__ro_on_require_end) == 'function' then
+				__ro_on_require_end(modname, false)
+			end
+			error(result, 2)
+		end
+
+		if result ~= nil then
+			package.loaded[modname] = result
+		elseif package.loaded[modname] == nil or package.loaded[modname] == _sentinel then
+			package.loaded[modname] = true
+		end
+
+		if type(__ro_on_require_end) == 'function' then
+			__ro_on_require_end(modname, true)
+		end
+
+		return package.loaded[modname]
+	end
+
+	-- VFS-aware loadfile()
+	loadfile = function(filename)
+		if filename == nil then
+			return _raw_loadfile()
+		end
+		filename = tostring(filename)
+		local is_async = coroutine.running() ~= nil
+		local search_path = type(package.path) == 'string' and package.path or ''
+		local resolved = __ro_resolve_file(filename, search_path, is_async)
+		if (not resolved or not resolved.found) and is_async and (not resolved or resolved.needsAsync ~= false) then
+			local promise = __ro_fetch_file_async(filename, search_path)
+			if promise ~= nil then
+				coroutine.yield(promise)
+			end
+			resolved = __ro_resolve_file(filename, search_path, false)
+		end
+		if resolved and resolved.found then
+			return _raw_loadfile(resolved.memfsPath)
+		end
+		return _raw_loadfile(filename)
+	end
+
+	-- VFS-aware dofile()
+	dofile = function(filename)
+		local chunk, err = loadfile(filename)
+		if not chunk then
+			error(err, 2)
+		end
+		return chunk()
+	end
+end
+`;
+	LuaModuleLoader = class LuaModuleLoader {
+		/**
+		* Default search path templates.
+		*
+		* @type {ReadonlyArray<string>}
+		*/
+		static DEFAULT_SEARCH_PATHS = DEFAULT_SEARCH_PATHS;
+		/**
+		* Configure global module resolution behavior.
+		*
+		* @param {object} [options={}]
+		* @param {string|string[]} [options.searchPaths] - Replace global search paths
+		* @param {string|string[]} [options.prependSearchPaths] - Prepend search paths to existing list
+		* @param {string|string[]} [options.appendSearchPaths] - Append search paths to existing list
+		* @param {Function|null} [options.vfsLoader] - Custom VFS loader `(filename) => Promise<Uint8Array|ArrayBuffer|string>`
+		* @param {Function|null} [options.urlFetcher] - Custom URL fetcher `(url) => Promise<Uint8Array|ArrayBuffer|string>`
+		* @param {string} [options.remoteBaseUrl] - Optional remote base URL for fallback HTTP resolution
+		*/
+		static configure(options = {}) {
+			if (options.searchPaths !== void 0) _config$1.searchPaths = LuaModuleLoader.parseSearchPathsInput(options.searchPaths);
+			if (options.prependSearchPaths !== void 0) {
+				const prepended = LuaModuleLoader.parseSearchPathsInput(options.prependSearchPaths);
+				_config$1.searchPaths = LuaModuleLoader.dedupeArray([...prepended, ..._config$1.searchPaths]);
+			}
+			if (options.appendSearchPaths !== void 0) {
+				const appended = LuaModuleLoader.parseSearchPathsInput(options.appendSearchPaths);
+				_config$1.searchPaths = LuaModuleLoader.dedupeArray([..._config$1.searchPaths, ...appended]);
+			}
+			if (options.vfsLoader !== void 0) {
+				_config$1.vfsLoader = options.vfsLoader;
+				_vfsGeneration++;
+				for (const key of _failureReasons.keys()) if (!LuaModuleLoader.isRemoteUrl(key)) _failureReasons.delete(key);
+				for (const key of _inflight.keys()) if (!LuaModuleLoader.isRemoteUrl(key)) _inflight.delete(key);
+			}
+			if (options.urlFetcher !== void 0) {
+				_config$1.urlFetcher = options.urlFetcher;
+				_remoteGeneration++;
+				for (const key of _failureReasons.keys()) if (LuaModuleLoader.isRemoteUrl(key)) _failureReasons.delete(key);
+				for (const key of _inflight.keys()) if (LuaModuleLoader.isRemoteUrl(key)) _inflight.delete(key);
+			}
+			if (options.remoteBaseUrl !== void 0) {
+				_config$1.remoteBaseUrl = options.remoteBaseUrl || "";
+				_remoteGeneration++;
+				for (const key of _failureReasons.keys()) if (LuaModuleLoader.isRemoteUrl(key)) _failureReasons.delete(key);
+			}
+		}
+		/**
+		* Reset global configuration to defaults.
+		*/
+		static resetConfig() {
+			_config$1.searchPaths = [...DEFAULT_SEARCH_PATHS];
+			_config$1.vfsLoader = null;
+			_config$1.urlFetcher = null;
+			_config$1.remoteBaseUrl = "";
+			_vfsGeneration++;
+			_remoteGeneration++;
+			_inflight.clear();
+			_failureReasons.clear();
+		}
+		/**
+		* Start recording resolved Lua module/file dependencies for a VM.
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		*/
+		static startDependencyTracking(lua) {
+			if (!lua || typeof lua !== "object") return;
+			_dependencyTrackers.set(lua, {
+				lookups: /* @__PURE__ */ new Map(),
+				untracked: false
+			});
+		}
+		/**
+		* Mark the active dependency tracker and any in-progress require frames as having
+		* an unprovenanced dependency (preventing persistent parsed-table caching).
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		*/
+		static markUntrackedDependency(lua) {
+			if (!lua || typeof lua !== "object") return;
+			const tracker = _dependencyTrackers.get(lua);
+			if (tracker) tracker.untracked = true;
+			const stack = _requireStacks.get(lua);
+			if (stack) for (let i = 0; i < stack.length; ++i) stack[i].untracked = true;
+		}
+		/**
+		* Record a resolved (or missing) Lua module/file lookup outcome into any active
+		* dependency tracker and in-progress `require()` provenance frames.
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		* @param {object} lookup
+		* @param {'module'|'file'} [lookup.kind='module']
+		* @param {string} lookup.target - Original requested module name or filename
+		* @param {string|null} [lookup.searchPath=null] - Active Lua `package.path` when resolved
+		* @param {string|null} [lookup.resolvedPath=null] - Winning candidate path/URL, or null if not found
+		* @param {Uint8Array|ArrayBuffer|null} [lookup.bytes=null] - Raw bytes of the winning candidate
+		*/
+		static recordLookup(lua, lookup) {
+			if (!lua || !lookup || !lookup.target) return;
+			const tracker = _dependencyTrackers.get(lua);
+			const stack = _requireStacks.get(lua);
+			if (!tracker && (!stack || stack.length === 0)) return;
+			const kind = lookup.kind === "file" ? "file" : "module";
+			const searchPath = lookup.searchPath ?? null;
+			const resolvedPath = lookup.resolvedPath || null;
+			const bytes = lookup.bytes ? LuaModuleLoader.toLocalUint8Array(lookup.bytes) : null;
+			const key = `${kind}::${lookup.target}::${searchPath === null ? "<default>" : searchPath}`;
+			const entry = {
+				kind,
+				target: lookup.target,
+				searchPath,
+				resolvedPath,
+				bytes: bytes && bytes.byteLength > 0 ? bytes : null
+			};
+			if (tracker) tracker.lookups.set(key, entry);
+			if (stack) for (let i = 0; i < stack.length; ++i) stack[i].lookups.set(key, entry);
+		}
+		/**
+		* Called at the Lua `require()` boundary when a module is returned from `package.loaded`.
+		* Propagates the module's recorded provenance (including transitive lookups) into the
+		* active tracker and any enclosing `require()` frames, or marks untracked if provenance
+		* is unavailable for a non-builtin module.
+		*
+		* @param {object} lua
+		* @param {string|Uint8Array} modname
+		*/
+		static onRequireCached(lua, modname) {
+			const decoded = LuaModuleLoader.decodeLuaString(modname);
+			if (!decoded || BUILTIN_LUA_MODULES.has(decoded)) return;
+			const provenanceMap = _vmProvenance.get(lua);
+			const prov = provenanceMap ? provenanceMap.get(decoded) : null;
+			if (!prov) {
+				LuaModuleLoader.markUntrackedDependency(lua);
+				return;
+			}
+			const tracker = _dependencyTrackers.get(lua);
+			const stack = _requireStacks.get(lua);
+			if (prov.untracked) LuaModuleLoader.markUntrackedDependency(lua);
+			for (const [key, entry] of prov.lookups.entries()) {
+				if (tracker) tracker.lookups.set(key, entry);
+				if (stack) for (let i = 0; i < stack.length; ++i) stack[i].lookups.set(key, entry);
+			}
+		}
+		/**
+		* Called at the start of a new `require(modname)` load in Lua.
+		*
+		* @param {object} lua
+		* @param {string|Uint8Array} modname
+		*/
+		static onRequireStart(lua, modname) {
+			if (!lua || typeof lua !== "object") return;
+			const decoded = LuaModuleLoader.decodeLuaString(modname);
+			let stack = _requireStacks.get(lua);
+			if (!stack) {
+				stack = [];
+				_requireStacks.set(lua, stack);
+			}
+			stack.push({
+				modname: decoded,
+				lookups: /* @__PURE__ */ new Map(),
+				untracked: false
+			});
+		}
+		/**
+		* Called at the end of a `require(modname)` load in Lua.
+		*
+		* @param {object} lua
+		* @param {string|Uint8Array} modname
+		* @param {boolean} succeeded
+		*/
+		static onRequireEnd(lua, modname, succeeded) {
+			if (!lua || typeof lua !== "object") return;
+			const stack = _requireStacks.get(lua);
+			if (!stack || stack.length === 0) return;
+			const decoded = LuaModuleLoader.decodeLuaString(modname);
+			let matchIdx = stack.length - 1;
+			if (decoded) while (matchIdx >= 0 && stack[matchIdx].modname !== decoded) matchIdx--;
+			if (matchIdx < 0) return;
+			const frame = stack[matchIdx];
+			stack.length = matchIdx;
+			if (succeeded && frame && frame.modname) {
+				let provenanceMap = _vmProvenance.get(lua);
+				if (!provenanceMap) {
+					provenanceMap = /* @__PURE__ */ new Map();
+					_vmProvenance.set(lua, provenanceMap);
+				}
+				provenanceMap.set(frame.modname, {
+					lookups: frame.lookups,
+					untracked: frame.untracked
+				});
+			}
+		}
+		/**
+		* Record a resolved dependency path and its raw bytes if tracking is active for `lua`.
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		* @param {string} candidate - Resolved module/file path or URL
+		* @param {Uint8Array|ArrayBuffer|null} data - Raw file bytes
+		*/
+		static recordDependency(lua, candidate, data) {
+			if (!lua || !candidate) return;
+			LuaModuleLoader.recordLookup(lua, {
+				kind: "file",
+				target: candidate,
+				searchPath: null,
+				resolvedPath: candidate,
+				bytes: data
+			});
+		}
+		/**
+		* Stop recording dependencies for `lua` and return `{ lookups, untracked }`.
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		* @returns {{ lookups: Array<{kind: 'module'|'file', target: string, searchPath: string|null, resolvedPath: string|null, bytes: Uint8Array|null}>, untracked: boolean }}
+		*/
+		static stopDependencyTracking(lua) {
+			if (!lua || typeof lua !== "object") return {
+				lookups: [],
+				untracked: false
+			};
+			const tracker = _dependencyTrackers.get(lua);
+			_dependencyTrackers.delete(lua);
+			if (!tracker) return {
+				lookups: [],
+				untracked: false
+			};
+			return {
+				lookups: Array.from(tracker.lookups.entries()).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0).map(([, entry]) => entry),
+				untracked: tracker.untracked
+			};
+		}
+		/**
+		* Read bytes for a synchronously resolved candidate and record its lookup outcome when tracking is active.
+		*
+		* @param {object} lua
+		* @param {{ kind: 'module'|'file', target: string, searchPath?: string|null, candidate?: string, memfsPath?: string }} info
+		*/
+		static _trackSyncResolution(lua, info) {
+			const stack = _requireStacks.get(lua);
+			if (!lua || !info || !info.target || !_dependencyTrackers.has(lua) && (!stack || stack.length === 0)) return;
+			let bytes = info.candidate ? _bufferCache.get(info.candidate) || null : null;
+			if (!bytes && info.candidate && lua?.luaApi?.module?.FS && info.memfsPath) try {
+				bytes = lua.luaApi.module.FS.readFile(info.memfsPath);
+			} catch (_err) {
+				bytes = null;
+			}
+			LuaModuleLoader.recordLookup(lua, {
+				kind: info.kind,
+				target: info.target,
+				searchPath: info.searchPath ?? null,
+				resolvedPath: info.candidate || null,
+				bytes
+			});
+		}
+		/**
+		* Clear internal module buffer, in-flight, and negative-lookup caches.
+		* Increments the VFS and remote cache generation tokens so any pending in-flight requests
+		* from a previous client/archive or remote session cannot repopulate the cache.
+		*/
+		static clearCache() {
+			_vfsGeneration++;
+			_remoteGeneration++;
+			_bufferCache.clear();
+			_inflight.clear();
+			_failureReasons.clear();
+			_lastClientLoadFile = Client.loadFile;
+		}
+		/**
+		* Invalidate negative lookup cache and drop stale in-flight VFS requests
+		* if `Client.loadFile` reference has changed. Increments `_vfsGeneration` so
+		* an older in-flight VFS request's late failure cannot repopulate negative cache entries.
+		*/
+		static syncClientLoaderState() {
+			if (Client.loadFile !== _lastClientLoadFile) {
+				_lastClientLoadFile = Client.loadFile;
+				_vfsGeneration++;
+				for (const key of _failureReasons.keys()) if (!LuaModuleLoader.isRemoteUrl(key)) _failureReasons.delete(key);
+				for (const key of _inflight.keys()) if (!LuaModuleLoader.isRemoteUrl(key)) _inflight.delete(key);
+			}
+		}
+		static toLocalUint8Array(input) {
+			if (input instanceof Uint8Array) return input;
+			if (ArrayBuffer.isView(input)) {
+				const view = new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+				const copy = new Uint8Array(view.length);
+				copy.set(view);
+				return copy;
+			}
+			if (input instanceof ArrayBuffer || Object.prototype.toString.call(input) === "[object ArrayBuffer]" || input && typeof input === "object" && typeof input.byteLength === "number" && typeof input.slice === "function") {
+				const view = new Uint8Array(input);
+				const copy = new Uint8Array(view.length);
+				copy.set(view);
+				return copy;
+			}
+			return null;
+		}
+		/**
+		* Decode a string value passed from Wasmoon Lua into JavaScript.
+		* In roBrowserLegacy's custom Wasmoon build, non-empty Lua strings arrive in JS callbacks
+		* as `Uint8Array` views into Wasm memory (`HEAPU8`).
+		*
+		* @param {Uint8Array|ArrayBuffer|string|number|null|undefined} value
+		* @returns {string}
+		*/
+		static decodeLuaString(value) {
+			if (typeof value === "string") return value;
+			if (value === null || value === void 0) return "";
+			const bytes = LuaModuleLoader.toLocalUint8Array(value);
+			if (bytes) return CodepageManager.decode(bytes, "utf-8");
+			return String(value);
+		}
+		/**
+		* Convert raw file content (`Uint8Array`, `ArrayBuffer`, view, or `string`) to a `Uint8Array`.
+		* Strips a 3-byte UTF-8 BOM (`0xEF 0xBB 0xBF`) if present on text scripts while preserving
+		* binary `.lub` bytecode (`\x1bLua...`) and non-UTF-8 (EUC-KR / Windows-1252) byte sequences.
+		*
+		* @param {Uint8Array|ArrayBuffer|ArrayBufferView|string} data
+		* @returns {Uint8Array}
+		*/
+		static normalizeBuffer(data) {
+			let bytes = LuaModuleLoader.toLocalUint8Array(data);
+			if (bytes) bytes = new Uint8Array(bytes);
+			else if (typeof data === "string") bytes = CodepageManager.encode(data, "utf-8");
+			else throw new Error(`Unsupported Lua module data type: ${typeof data}`);
+			if (bytes.length >= 3 && bytes[0] === 239 && bytes[1] === 187 && bytes[2] === 191) return bytes.subarray(3);
+			return bytes;
+		}
+		/**
+		* Check whether a buffer contains compiled Lua 5.1 binary bytecode (`\x1bLua`).
+		*
+		* @param {Uint8Array} bytes
+		* @returns {boolean}
+		*/
+		static isBinaryLub(bytes) {
+			const buf = LuaModuleLoader.toLocalUint8Array(bytes);
+			return Boolean(buf && buf.length >= 4 && buf[0] === 27 && buf[1] === 76 && buf[2] === 117 && buf[3] === 97);
+		}
+		/**
+		* Check if a target string is an HTTP(S) URL.
+		*
+		* @param {string} target
+		* @returns {boolean}
+		*/
+		static isRemoteUrl(target) {
+			return typeof target === "string" && /^https?:\/\//i.test(target.trim());
+		}
+		/**
+		* Deduplicate an array while preserving order.
+		*
+		* @template T
+		* @param {T[]} items
+		* @returns {T[]}
+		*/
+		static dedupeArray(items) {
+			const seen = /* @__PURE__ */ new Set();
+			const out = [];
+			for (const item of items) if (item && !seen.has(item)) {
+				seen.add(item);
+				out.push(item);
+			}
+			return out;
+		}
+		/**
+		* Parse search paths from a semicolon-delimited string or string array.
+		*
+		* @param {string|string[]} input
+		* @returns {string[]}
+		*/
+		static parseSearchPathsInput(input) {
+			if (!input) return [];
+			if (Array.isArray(input)) {
+				const expanded = [];
+				for (const entry of input) if (typeof entry === "string") for (const part of entry.split(";")) {
+					const trimmed = part.trim();
+					if (trimmed) expanded.push(trimmed);
+				}
+				return LuaModuleLoader.dedupeArray(expanded);
+			}
+			if (typeof input === "string") return LuaModuleLoader.dedupeArray(input.split(";").map((part) => part.trim()).filter(Boolean));
+			return [];
+		}
+		/**
+		* Format an array of search path templates into a Lua `package.path` string.
+		*
+		* @param {string[]} searchPaths
+		* @returns {string}
+		*/
+		static formatPackagePath(searchPaths) {
+			return LuaModuleLoader.parseSearchPathsInput(searchPaths).join(";");
+		}
+		/**
+		* When `usingEnglishProject` is enabled, prefer `SystemEN/` search templates
+		* ahead of `System/` while preserving the relative order of all other entries.
+		*
+		* @param {string[]} searchPaths
+		* @returns {string[]}
+		*/
+		static prioritizeEnglishProjectPaths(searchPaths) {
+			if (!Configs.get("usingEnglishProject", false)) return searchPaths;
+			if (searchPaths.findIndex((p) => /^System\//i.test(p)) === -1) return searchPaths;
+			const systemEnPaths = [];
+			const remaining = [];
+			for (let i = 0; i < searchPaths.length; i++) {
+				const entry = searchPaths[i];
+				if (/^SystemEN\//i.test(entry)) systemEnPaths.push(entry);
+				else remaining.push(entry);
+			}
+			if (systemEnPaths.length === 0) return searchPaths;
+			const insertIdx = remaining.findIndex((p) => /^System\//i.test(p));
+			remaining.splice(insertIdx, 0, ...systemEnPaths);
+			return remaining;
+		}
+		/**
+		* Resolve effective search paths for a Lua VM.
+		* Distinguishes an omitted `overrideSearchPaths` (`undefined`/`null`) from an
+		* explicitly empty path (`''` or `[]`), which returns `[]` to disable path-template lookups.
+		*
+		* @param {object} [lua] - Wasmoon Lua instance
+		* @param {string|string[]|null} [overrideSearchPaths] - Explicit search paths override
+		* @returns {string[]}
+		*/
+		static getSearchPaths(lua = null, overrideSearchPaths = void 0) {
+			if (overrideSearchPaths !== void 0 && overrideSearchPaths !== null) return LuaModuleLoader.parseSearchPathsInput(overrideSearchPaths);
+			const configPaths = Configs.get("luaSearchPaths", null);
+			const fromConfigs = configPaths ? LuaModuleLoader.parseSearchPathsInput(configPaths) : [];
+			if (lua && _vmState.has(lua)) {
+				const state = _vmState.get(lua);
+				if (state && Array.isArray(state.searchPaths)) return LuaModuleLoader.dedupeArray([...fromConfigs, ...LuaModuleLoader.prioritizeEnglishProjectPaths(state.searchPaths)]);
+			}
+			const basePaths = LuaModuleLoader.prioritizeEnglishProjectPaths([..._config$1.searchPaths]);
+			if (fromConfigs.length > 0) return LuaModuleLoader.dedupeArray([...fromConfigs, ...basePaths]);
+			return basePaths;
+		}
+		/**
+		* Read the live `package.path` from a Lua VM (or format an explicit override if provided).
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		* @param {string|string[]} [overrideSearchPaths]
+		* @returns {string}
+		*/
+		static getCurrentPackagePath(lua, overrideSearchPaths = void 0) {
+			if (overrideSearchPaths !== void 0 && overrideSearchPaths !== null) return LuaModuleLoader.formatPackagePath(overrideSearchPaths);
+			if (lua && typeof lua.doStringSync === "function") {
+				const raw = lua.doStringSync("return (type(package) == \"table\" and type(package.path) == \"string\") and package.path or \"\"");
+				return LuaModuleLoader.decodeLuaString(raw);
+			}
+			return LuaModuleLoader.formatPackagePath(LuaModuleLoader.getSearchPaths(lua));
+		}
+		/**
+		* Normalize a VFS path (converting backslashes to forward slashes, collapsing duplicate
+		* slashes, and stripping leading `./` or `/`).
+		*
+		* @param {string} rawPath
+		* @returns {string}
+		*/
+		static normalizeVfsPath(rawPath) {
+			if (typeof rawPath !== "string") return "";
+			const trimmed = rawPath.trim();
+			if (!trimmed) return "";
+			if (LuaModuleLoader.isRemoteUrl(trimmed)) return trimmed;
+			return trimmed.replace(/\\/g, "/").replace(/\/+/g, "/").replace(/^(?:\.\/)+/, "").replace(/^\/+/, "");
+		}
+		/**
+		* Convert a canonical candidate path or remote URL into an Emscripten `MEMFS` path.
+		* Always returns an absolute POSIX path starting with `/`.
+		*
+		* @param {string} candidate
+		* @returns {string}
+		*/
+		static toMemfsPath(candidate) {
+			if (LuaModuleLoader.isRemoteUrl(candidate)) return `/__remote__/${candidate.trim().replace(/^https?:\/\//i, (match) => `${match.slice(0, -3).toLowerCase()}/`).replace(/[?#*:<>|"\\]/g, "_").replace(/\/+/g, "/")}`;
+			return `/${LuaModuleLoader.normalizeVfsPath(candidate)}`;
+		}
+		/**
+		* Translate a Lua module identifier (e.g., `"module.submodule"`, `"AI\\Const.lua"`,
+		* `"./AI/Util"`, or `"https://example.com/script.lua"`) into an ordered list of
+		* candidate VFS paths and/or remote URLs according to configured search paths.
+		*
+		* @param {string} modname - Module name passed to `require()`
+		* @param {string|string[]} [searchPaths] - Search path templates (`package.path`)
+		* @param {object} [lua] - Optional Lua VM instance for VM-scoped default search paths
+		* @returns {string[]} Ordered list of unique candidate paths/URLs
+		*/
+		static resolveCandidates(modname, searchPaths = void 0, lua = null) {
+			const raw = LuaModuleLoader.decodeLuaString(modname).trim();
+			if (!raw) return [];
+			const candidates = [];
+			if (LuaModuleLoader.isRemoteUrl(raw)) {
+				candidates.push(raw);
+				const withoutQuery = raw.split(/[?#]/)[0];
+				if (!/\.(lua|lub)$/i.test(withoutQuery) && raw === withoutQuery) {
+					candidates.push(`${raw}.lua`);
+					candidates.push(`${raw}.lub`);
+				}
+				return LuaModuleLoader.dedupeArray(candidates);
+			}
+			const templates = LuaModuleLoader.getSearchPaths(lua, searchPaths);
+			if (templates.length === 0) return [];
+			const normalized = LuaModuleLoader.normalizeVfsPath(raw);
+			if (!normalized) return [];
+			const extMatch = normalized.match(/\.(lua|lub)$/i);
+			const hasExplicitExt = Boolean(extMatch);
+			const explicitExt = hasExplicitExt ? extMatch[0].toLowerCase() : null;
+			const baseWithoutExt = hasExplicitExt ? normalized.slice(0, -extMatch[0].length) : normalized;
+			const dottedAsSlash = baseWithoutExt.replace(/\./g, "/").replace(/\/+/g, "/");
+			if (hasExplicitExt) {
+				candidates.push(normalized);
+				if (dottedAsSlash !== baseWithoutExt) candidates.push(`${dottedAsSlash}${explicitExt}`);
+				for (const tpl of templates) if (tpl.toLowerCase().endsWith(explicitExt)) {
+					candidates.push(LuaModuleLoader.applyTemplate(tpl, baseWithoutExt));
+					if (dottedAsSlash !== baseWithoutExt) candidates.push(LuaModuleLoader.applyTemplate(tpl, dottedAsSlash));
+				}
+			}
+			for (const tpl of templates) {
+				candidates.push(LuaModuleLoader.applyTemplate(tpl, dottedAsSlash));
+				if (baseWithoutExt !== dottedAsSlash && baseWithoutExt.includes("/")) candidates.push(LuaModuleLoader.applyTemplate(tpl, baseWithoutExt));
+			}
+			const remoteBase = _config$1.remoteBaseUrl || Configs.get("luaRemoteBaseUrl", "");
+			if (remoteBase && LuaModuleLoader.isRemoteUrl(remoteBase)) {
+				const baseClean = remoteBase.replace(/\/+$/, "");
+				if (hasExplicitExt) candidates.push(`${baseClean}/${normalized}`);
+				else {
+					candidates.push(`${baseClean}/${dottedAsSlash}.lua`);
+					candidates.push(`${baseClean}/${dottedAsSlash}.lub`);
+				}
+			}
+			return LuaModuleLoader.dedupeArray(candidates);
+		}
+		/**
+		* Resolve candidate paths for direct file operations (`loadfile` / `dofile`).
+		* Prioritizes the exact normalized file path before falling back to search paths.
+		*
+		* @param {string} filename
+		* @param {string|string[]} [searchPaths]
+		* @param {object} [lua]
+		* @returns {string[]}
+		*/
+		static resolveFileCandidates(filename, searchPaths = void 0, lua = null) {
+			const raw = LuaModuleLoader.decodeLuaString(filename).trim();
+			if (!raw) return [];
+			if (LuaModuleLoader.isRemoteUrl(raw)) return [raw];
+			const normalized = LuaModuleLoader.normalizeVfsPath(raw);
+			const candidates = [normalized];
+			if (!/\.(lua|lub)$/i.test(normalized)) {
+				candidates.push(`${normalized}.lua`);
+				candidates.push(`${normalized}.lub`);
+			}
+			const moduleCandidates = LuaModuleLoader.resolveCandidates(normalized, searchPaths, lua);
+			return LuaModuleLoader.dedupeArray([...candidates, ...moduleCandidates]);
+		}
+		/**
+		* Apply a single Lua `package.path` template (e.g. `"AI/?.lua"` or `"https://host/?.lua"`)
+		* to a normalized module path.
+		*
+		* @param {string} template
+		* @param {string} modPath
+		* @returns {string}
+		*/
+		static applyTemplate(template, modPath) {
+			const replaced = template.replace(/\?/g, modPath);
+			if (LuaModuleLoader.isRemoteUrl(replaced)) return replaced.replace(/^(https?:\/\/)(.*)$/i, (_, proto, rest) => `${proto}${rest.replace(/\/+/g, "/")}`);
+			return LuaModuleLoader.normalizeVfsPath(replaced);
+		}
+		/**
+		* Check if a file exists at `memfsPath` inside a Wasmoon Lua VM's Emscripten `MEMFS`.
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		* @param {string} memfsPath
+		* @returns {boolean}
+		*/
+		static hasMemfsFile(lua, memfsPath) {
+			const fs = lua && lua.luaApi && lua.luaApi.module && lua.luaApi.module.FS;
+			if (!fs || !memfsPath) return false;
+			try {
+				const stat = fs.stat(memfsPath);
+				return Boolean(stat && fs.isFile(stat.mode));
+			} catch (_err) {
+				return false;
+			}
+		}
+		/**
+		* Mount a `Uint8Array` buffer into a Wasmoon Lua VM's Emscripten `MEMFS`,
+		* creating parent directories as needed.
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		* @param {string} memfsPath - Target path in MEMFS
+		* @param {Uint8Array|ArrayBuffer|string} data - Raw file content
+		* @returns {string} Normalized MEMFS path
+		*/
+		static mountBuffer(lua, memfsPath, data) {
+			const fs = lua && lua.luaApi && lua.luaApi.module && lua.luaApi.module.FS;
+			if (!fs) throw new Error("Invalid Wasmoon Lua instance: missing Emscripten FS");
+			const bytes = LuaModuleLoader.normalizeBuffer(data);
+			const cleanPath = "/" + memfsPath.replace(/\\/g, "/").replace(/^(?:\.\/)+/, "").replace(/^\/+/, "");
+			const lastSlash = cleanPath.lastIndexOf("/");
+			if (lastSlash > 0) {
+				const dirSegments = cleanPath.slice(1, lastSlash).split("/").filter(Boolean);
+				let currentDir = "";
+				for (const segment of dirSegments) {
+					currentDir += `/${segment}`;
+					try {
+						fs.mkdir(currentDir);
+					} catch (_err) {}
+				}
+			}
+			fs.writeFile(cleanPath, bytes);
+			const normalizedCandidate = LuaModuleLoader.normalizeVfsPath(cleanPath);
+			if (normalizedCandidate) _failureReasons.delete(normalizedCandidate);
+			return cleanPath;
+		}
+		/**
+		* Register a module/file buffer directly in the shared cache (and optionally mount into a VM).
+		*
+		* @param {string} candidatePath - VFS path or URL
+		* @param {Uint8Array|ArrayBuffer|string} data - Module content (`.lua` source or `.lub` bytecode)
+		* @param {object} [lua] - Optional Lua VM to immediately mount into
+		* @returns {Uint8Array}
+		*/
+		static registerModuleBuffer(candidatePath, data, lua = null) {
+			const canonical = LuaModuleLoader.isRemoteUrl(candidatePath) ? candidatePath.trim() : LuaModuleLoader.normalizeVfsPath(candidatePath);
+			const bytes = LuaModuleLoader.normalizeBuffer(data);
+			_bufferCache.set(canonical, bytes);
+			_failureReasons.delete(canonical);
+			if (lua) {
+				const memfsPath = LuaModuleLoader.toMemfsPath(canonical);
+				LuaModuleLoader.mountBuffer(lua, memfsPath, bytes);
+			}
+			return bytes;
+		}
+		/**
+		* Check whether a candidate has already been probed and confirmed missing
+		* in the current archive generation.
+		*
+		* @param {object|null} lua - Wasmoon Lua instance
+		* @param {string} candidate - Canonical candidate path or URL
+		* @returns {boolean}
+		*/
+		static isKnownMissing(lua, candidate) {
+			LuaModuleLoader.syncClientLoaderState();
+			if (LuaModuleLoader.isRemoteUrl(candidate)) return false;
+			if (!_failureReasons.has(candidate)) return false;
+			const memfsPath = LuaModuleLoader.toMemfsPath(candidate);
+			if (lua && LuaModuleLoader.hasMemfsFile(lua, memfsPath) || _bufferCache.has(candidate)) {
+				_failureReasons.delete(candidate);
+				return false;
+			}
+			if (MemoryManager.exist(candidate) && MemoryManager.get(candidate) !== null && MemoryManager.get(candidate) !== void 0) {
+				_failureReasons.delete(candidate);
+				return false;
+			}
+			return true;
+		}
+		/**
+		* Attempt to resolve a single candidate synchronously from:
+		* 1. The Lua VM's Emscripten `MEMFS`
+		* 2. `LuaModuleLoader`'s shared `_bufferCache`
+		* 3. `MemoryManager` (if already loaded into roBrowserLegacy's asset memory cache)
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		* @param {string} candidate - Candidate VFS path or remote URL
+		* @returns {{ found: boolean, memfsPath?: string, candidate: string, source?: string }}
+		*/
+		static resolveCandidateSync(lua, candidate) {
+			const memfsPath = LuaModuleLoader.toMemfsPath(candidate);
+			if (LuaModuleLoader.hasMemfsFile(lua, memfsPath)) return {
+				found: true,
+				memfsPath,
+				candidate,
+				source: "memfs"
+			};
+			if (!LuaModuleLoader.isRemoteUrl(candidate)) {
+				const relDotPath = `./${candidate}`;
+				if (LuaModuleLoader.hasMemfsFile(lua, relDotPath)) return {
+					found: true,
+					memfsPath: relDotPath,
+					candidate,
+					source: "memfs"
+				};
+			}
+			if (_bufferCache.has(candidate)) {
+				const cachedBytes = _bufferCache.get(candidate);
+				return {
+					found: true,
+					memfsPath: LuaModuleLoader.mountBuffer(lua, memfsPath, cachedBytes),
+					candidate,
+					source: "cache"
+				};
+			}
+			if (!LuaModuleLoader.isRemoteUrl(candidate) && MemoryManager.exist(candidate)) {
+				const memData = MemoryManager.get(candidate);
+				if (memData !== null && memData !== void 0) {
+					const bytes = LuaModuleLoader.normalizeBuffer(memData);
+					_bufferCache.set(candidate, bytes);
+					_failureReasons.delete(candidate);
+					return {
+						found: true,
+						memfsPath: LuaModuleLoader.mountBuffer(lua, memfsPath, bytes),
+						candidate,
+						source: "memory"
+					};
+				}
+			}
+			return {
+				found: false,
+				candidate
+			};
+		}
+		/**
+		* Format a standard Lua `package.loaders` diagnostic message for a list of tried candidates.
+		*
+		* @param {string[]} candidates
+		* @returns {string}
+		*/
+		static formatTriedMessage(candidates) {
+			if (!candidates || candidates.length === 0) return "\n	no file ''";
+			return candidates.map((candidate) => {
+				const reason = _failureReasons.get(candidate);
+				if (reason && LuaModuleLoader.isRemoteUrl(candidate)) return `\n\tno file '${candidate}' (${reason})`;
+				return `\n\tno file '${candidate}'`;
+			}).join("");
+		}
+		/**
+		* Synchronously resolve a module name across all configured candidate paths.
+		* When `options.asyncMode` is `true`, stops at the first uncached candidate that
+		* has not yet been checked asynchronously so a lower-priority cached candidate
+		* never overrides a higher-priority uncached `package.path` entry.
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		* @param {string|Uint8Array} modname - Module name
+		* @param {string|Uint8Array} [searchPathStr] - Current `package.path` from Lua
+		* @param {object} [options={}]
+		* @param {boolean} [options.asyncMode=false] - Whether caller can yield to fetch unchecked candidates
+		* @returns {{ found: boolean, needsAsync?: boolean, memfsPath?: string, candidate?: string, source?: string, candidates: string[], triedMessage?: string }}
+		*/
+		static resolveModuleSync(lua, modname, searchPathStr = void 0, options = {}) {
+			const decodedMod = LuaModuleLoader.decodeLuaString(modname);
+			const decodedSearch = searchPathStr === void 0 || searchPathStr === null ? void 0 : LuaModuleLoader.decodeLuaString(searchPathStr);
+			const candidates = LuaModuleLoader.resolveCandidates(decodedMod, decodedSearch, lua);
+			const asyncMode = Boolean(options && options.asyncMode);
+			for (const candidate of candidates) {
+				const res = LuaModuleLoader.resolveCandidateSync(lua, candidate);
+				if (res.found) {
+					LuaModuleLoader._trackSyncResolution(lua, {
+						kind: "module",
+						target: decodedMod,
+						searchPath: decodedSearch,
+						candidate: res.candidate,
+						memfsPath: res.memfsPath
+					});
+					return {
+						found: true,
+						needsAsync: false,
+						memfsPath: res.memfsPath,
+						candidate: res.candidate,
+						source: res.source,
+						candidates
+					};
+				}
+				if (asyncMode && !LuaModuleLoader.isKnownMissing(lua, candidate)) return {
+					found: false,
+					needsAsync: true,
+					candidates,
+					triedMessage: LuaModuleLoader.formatTriedMessage(candidates)
+				};
+			}
+			LuaModuleLoader._trackSyncResolution(lua, {
+				kind: "module",
+				target: decodedMod,
+				searchPath: decodedSearch,
+				candidate: null
+			});
+			return {
+				found: false,
+				needsAsync: false,
+				candidates,
+				triedMessage: LuaModuleLoader.formatTriedMessage(candidates)
+			};
+		}
+		/**
+		* Synchronously resolve a direct file path (`loadfile` / `dofile`).
+		* When `options.asyncMode` is `true`, stops at the first uncached candidate that
+		* has not yet been checked asynchronously.
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		* @param {string|Uint8Array} filename - File path or URL
+		* @param {string|Uint8Array} [searchPathStr] - Current `package.path` from Lua
+		* @param {object} [options={}]
+		* @param {boolean} [options.asyncMode=false] - Whether caller can yield to fetch unchecked candidates
+		* @returns {{ found: boolean, needsAsync?: boolean, memfsPath?: string, candidate?: string, source?: string, candidates: string[], triedMessage?: string }}
+		*/
+		static resolveFileSync(lua, filename, searchPathStr = void 0, options = {}) {
+			const decodedFile = LuaModuleLoader.decodeLuaString(filename);
+			const decodedSearch = searchPathStr === void 0 || searchPathStr === null ? void 0 : LuaModuleLoader.decodeLuaString(searchPathStr);
+			const candidates = LuaModuleLoader.resolveFileCandidates(decodedFile, decodedSearch, lua);
+			const asyncMode = Boolean(options && options.asyncMode);
+			for (const candidate of candidates) {
+				const res = LuaModuleLoader.resolveCandidateSync(lua, candidate);
+				if (res.found) {
+					LuaModuleLoader._trackSyncResolution(lua, {
+						kind: "file",
+						target: decodedFile,
+						searchPath: decodedSearch,
+						candidate: res.candidate,
+						memfsPath: res.memfsPath
+					});
+					return {
+						found: true,
+						needsAsync: false,
+						memfsPath: res.memfsPath,
+						candidate: res.candidate,
+						source: res.source,
+						candidates
+					};
+				}
+				if (asyncMode && !LuaModuleLoader.isKnownMissing(lua, candidate)) return {
+					found: false,
+					needsAsync: true,
+					candidates,
+					triedMessage: LuaModuleLoader.formatTriedMessage(candidates)
+				};
+			}
+			LuaModuleLoader._trackSyncResolution(lua, {
+				kind: "file",
+				target: decodedFile,
+				searchPath: decodedSearch,
+				candidate: null
+			});
+			return {
+				found: false,
+				needsAsync: false,
+				candidates,
+				triedMessage: LuaModuleLoader.formatTriedMessage(candidates)
+			};
+		}
+		/**
+		* Load a VFS candidate asynchronously through `Client.loadFile` (or configured `vfsLoader`).
+		*
+		* @param {string} candidate - Normalized VFS path
+		* @param {object} [options={}]
+		* @returns {Promise<Uint8Array>}
+		*/
+		static loadVfsCandidate(candidate, options = {}) {
+			LuaModuleLoader.syncClientLoaderState();
+			if (_bufferCache.has(candidate)) return Promise.resolve(_bufferCache.get(candidate));
+			if (_inflight.has(candidate)) return _inflight.get(candidate);
+			if (!options.vfsLoader && LuaModuleLoader.isKnownMissing(null, candidate)) return Promise.reject(new Error(_failureReasons.get(candidate)));
+			const vfsLoader = options.vfsLoader || _config$1.vfsLoader;
+			const generation = _vfsGeneration;
+			const promise = new Promise((resolve, reject) => {
+				if (typeof vfsLoader === "function") {
+					Promise.resolve().then(() => vfsLoader(candidate)).then((data) => {
+						if (data === null || data === void 0) throw new Error(`VFS file not found: ${candidate}`);
+						const bytes = LuaModuleLoader.normalizeBuffer(data);
+						if (_vfsGeneration === generation) {
+							_bufferCache.set(candidate, bytes);
+							_failureReasons.delete(candidate);
+						}
+						resolve(bytes);
+					}).catch((err) => {
+						const msg = err && err.message || String(err || "VFS load failed");
+						if (_vfsGeneration === generation) _failureReasons.set(candidate, msg);
+						reject(new Error(msg));
+					});
+					return;
+				}
+				if (MemoryManager.exist(candidate)) {
+					const existing = MemoryManager.get(candidate);
+					if (existing !== null && existing !== void 0) {
+						const bytes = LuaModuleLoader.normalizeBuffer(existing);
+						if (_vfsGeneration === generation) {
+							_bufferCache.set(candidate, bytes);
+							_failureReasons.delete(candidate);
+						}
+						resolve(bytes);
+						return;
+					}
+				}
+				let settled = false;
+				const onSuccess = (data) => {
+					if (settled) return;
+					settled = true;
+					try {
+						if (_vfsGeneration !== generation) MemoryManager.remove(null, candidate);
+						if (data === null || data === void 0) {
+							const msg = `Empty VFS response for "${candidate}"`;
+							if (_vfsGeneration === generation) _failureReasons.set(candidate, msg);
+							reject(new Error(msg));
+							return;
+						}
+						const bytes = LuaModuleLoader.normalizeBuffer(data);
+						if (_vfsGeneration === generation) {
+							_bufferCache.set(candidate, bytes);
+							_failureReasons.delete(candidate);
+						}
+						resolve(bytes);
+					} catch (err) {
+						const msg = err && err.message || String(err);
+						if (_vfsGeneration === generation) _failureReasons.set(candidate, msg);
+						reject(err);
+					}
+				};
+				const onError = (err) => {
+					if (settled) return;
+					settled = true;
+					const msg = err && err.message || String(err || `File not found in VFS: ${candidate}`);
+					if (_vfsGeneration === generation) _failureReasons.set(candidate, msg);
+					reject(new Error(msg));
+				};
+				try {
+					Client.loadFile(candidate, onSuccess, onError);
+				} catch (err) {
+					onError(err);
+				}
+			}).finally(() => {
+				if (_inflight.get(candidate) === promise) _inflight.delete(candidate);
+			});
+			_inflight.set(candidate, promise);
+			return promise;
+		}
+		/**
+		* Fetch a remote HTTP(S) URL candidate asynchronously using `fetch` (or configured `urlFetcher`).
+		* Validates HTTP status and rejects HTML error pages (e.g. SPA fallback index.html).
+		*
+		* @param {string} url - Remote HTTP(S) URL
+		* @param {object} [options={}]
+		* @returns {Promise<Uint8Array>}
+		*/
+		static fetchUrlCandidate(url, options = {}) {
+			if (_bufferCache.has(url)) return Promise.resolve(_bufferCache.get(url));
+			if (_inflight.has(url)) return _inflight.get(url);
+			const urlFetcher = options.urlFetcher || _config$1.urlFetcher;
+			const generation = _remoteGeneration;
+			const promise = Promise.resolve().then(async () => {
+				let rawData;
+				if (typeof urlFetcher === "function") {
+					rawData = await urlFetcher(url);
+					if (rawData === null || rawData === void 0) throw new Error(`Empty response from URL: ${url}`);
+				} else {
+					if (typeof fetch !== "function") throw new Error(`Global fetch is not available to load URL: ${url}`);
+					const response = await fetch(url, {
+						method: "GET",
+						headers: { Accept: "application/octet-stream, text/plain, */*" }
+					});
+					if (!response || !response.ok) {
+						const status = response ? `${response.status} ${response.statusText}`.trim() : "Network error";
+						throw new Error(`HTTP ${status}`);
+					}
+					rawData = await response.arrayBuffer();
+				}
+				const bytes = LuaModuleLoader.normalizeBuffer(rawData);
+				if (!LuaModuleLoader.isBinaryLub(bytes) && bytes.length > 0) {
+					const preview = CodepageManager.decode(bytes.subarray(0, Math.min(bytes.length, 256)), "utf-8").trimStart().toLowerCase();
+					if (preview.startsWith("<!doctype html") || preview.startsWith("<html")) throw new Error("Server returned HTML page instead of Lua/LUB module");
+				}
+				if (_remoteGeneration === generation) {
+					_bufferCache.set(url, bytes);
+					_failureReasons.delete(url);
+				}
+				return bytes;
+			}).catch((err) => {
+				const msg = err && err.message || String(err || "Remote fetch failed");
+				if (_remoteGeneration === generation) _failureReasons.set(url, msg);
+				throw new Error(msg);
+			}).finally(() => {
+				if (_inflight.get(url) === promise) _inflight.delete(url);
+			});
+			_inflight.set(url, promise);
+			return promise;
+		}
+		/**
+		* Load a single candidate from either a remote URL or VFS.
+		*
+		* @param {string} candidate
+		* @param {object} [options={}]
+		* @returns {Promise<Uint8Array>}
+		*/
+		static loadCandidateData(candidate, options = {}) {
+			if (LuaModuleLoader.isRemoteUrl(candidate)) return LuaModuleLoader.fetchUrlCandidate(candidate, options);
+			return LuaModuleLoader.loadVfsCandidate(candidate, options);
+		}
+		/**
+		* Asynchronously resolve and mount a module (or direct file) across its candidate list
+		* in strict search-path order (checking each candidate synchronously first, then asynchronously
+		* before advancing to the next candidate), and recursively preload any static dependencies
+		* discovered in `.lua` source text.
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		* @param {string|Uint8Array} target - Module name or file path
+		* @param {string|Uint8Array} [searchPathStr] - Lua `package.path` string
+		* @param {object} [options={}]
+		* @param {boolean} [options.isFile=false] - Whether `target` is a direct file (`loadfile`/`dofile`)
+		* @param {boolean} [options.preloadNested=true] - Whether to recursively preload static dependencies
+		* @param {Set<string>} [options.visited] - Internal cycle-prevention set for nested preloading
+		* @returns {Promise<{ found: boolean, memfsPath?: string, candidate?: string, source?: string, candidates: string[], triedMessage?: string }>}
+		*/
+		static async fetchModuleAsync(lua, target, searchPathStr = void 0, options = {}) {
+			const decodedTarget = LuaModuleLoader.decodeLuaString(target);
+			const decodedSearch = searchPathStr === void 0 || searchPathStr === null ? void 0 : LuaModuleLoader.decodeLuaString(searchPathStr);
+			const isFile = Boolean(options.isFile);
+			const preloadNested = options.preloadNested !== false;
+			const visited = options.visited || /* @__PURE__ */ new Set();
+			const candidates = isFile ? LuaModuleLoader.resolveFileCandidates(decodedTarget, decodedSearch, lua) : LuaModuleLoader.resolveCandidates(decodedTarget, decodedSearch, lua);
+			for (const candidate of candidates) {
+				const syncRes = LuaModuleLoader.resolveCandidateSync(lua, candidate);
+				if (syncRes.found) {
+					LuaModuleLoader._trackSyncResolution(lua, {
+						kind: isFile ? "file" : "module",
+						target: decodedTarget,
+						searchPath: decodedSearch,
+						candidate: syncRes.candidate,
+						memfsPath: syncRes.memfsPath
+					});
+					if (preloadNested && !visited.has(candidate)) {
+						visited.add(candidate);
+						let cachedBytes = _bufferCache.get(candidate);
+						if (!cachedBytes && lua?.luaApi?.module?.FS && syncRes.memfsPath) try {
+							cachedBytes = lua.luaApi.module.FS.readFile(syncRes.memfsPath);
+						} catch (_err) {
+							cachedBytes = null;
+						}
+						if (cachedBytes && !LuaModuleLoader.isBinaryLub(cachedBytes)) await LuaModuleLoader.preloadDependenciesFromBuffer(lua, cachedBytes, decodedSearch, {
+							...options,
+							visited
+						});
+					}
+					return {
+						found: true,
+						memfsPath: syncRes.memfsPath,
+						candidate: syncRes.candidate,
+						source: syncRes.source,
+						candidates
+					};
+				}
+				if (!options.vfsLoader && !LuaModuleLoader.isRemoteUrl(candidate) && LuaModuleLoader.isKnownMissing(lua, candidate)) continue;
+				try {
+					const bytes = await LuaModuleLoader.loadCandidateData(candidate, options);
+					const memfsPath = LuaModuleLoader.toMemfsPath(candidate);
+					const mountedPath = LuaModuleLoader.mountBuffer(lua, memfsPath, bytes);
+					LuaModuleLoader.recordLookup(lua, {
+						kind: isFile ? "file" : "module",
+						target: decodedTarget,
+						searchPath: decodedSearch,
+						resolvedPath: candidate,
+						bytes
+					});
+					if (Configs.get("debugAI", false)) console.log(`[LuaModuleLoader] Loaded "${candidate}" -> "${mountedPath}"`);
+					if (preloadNested && !visited.has(candidate)) {
+						visited.add(candidate);
+						if (!LuaModuleLoader.isBinaryLub(bytes)) await LuaModuleLoader.preloadDependenciesFromBuffer(lua, bytes, decodedSearch, {
+							...options,
+							visited
+						});
+					}
+					return {
+						found: true,
+						memfsPath: mountedPath,
+						candidate,
+						source: LuaModuleLoader.isRemoteUrl(candidate) ? "remote" : "vfs",
+						candidates
+					};
+				} catch (_err) {}
+			}
+			LuaModuleLoader.recordLookup(lua, {
+				kind: isFile ? "file" : "module",
+				target: decodedTarget,
+				searchPath: decodedSearch,
+				resolvedPath: null,
+				bytes: null
+			});
+			return {
+				found: false,
+				candidates,
+				triedMessage: LuaModuleLoader.formatTriedMessage(candidates)
+			};
+		}
+		/**
+		* Strip Lua block and single-line comments and extract static `require`, `dofile`,
+		* and `loadfile` string targets from Lua source code.
+		*
+		* @param {string} sourceText - Lua source code
+		* @returns {Array<{ type: 'require'|'dofile'|'loadfile', target: string }>}
+		*/
+		static extractDependencies(sourceText) {
+			if (typeof sourceText !== "string" || !sourceText) return [];
+			const withoutComments = sourceText.replace(/--\[(=*)\[[\s\S]*?\]\1\]/g, "").replace(/--[^\r\n]*/g, "");
+			const dependencies = [];
+			const seen = /* @__PURE__ */ new Set();
+			const addDep = (fnType, rawTarget) => {
+				const target = (rawTarget || "").trim();
+				if (!target) return;
+				if (OPTIONAL_RUNTIME_PATTERNS.some((opt) => target.includes(opt))) return;
+				const key = `${fnType}:${target}`;
+				if (!seen.has(key)) {
+					seen.add(key);
+					dependencies.push({
+						type: fnType,
+						target
+					});
+				}
+			};
+			const directPattern = /\b(require|dofile|loadfile)\s*(?:\(\s*(['"])([^'"\r\n]+)\2\s*\)|(['"])([^'"\r\n]+)\4|\(\s*\[\[([^\]]+)\]\s*\]\s*\)|\[\[([^\]]+)\]\])/g;
+			let match;
+			while ((match = directPattern.exec(withoutComments)) !== null) addDep(match[1], match[3] || match[5] || match[6] || match[7]);
+			const pcallPattern = /\bpcall\s*\(\s*(require|dofile|loadfile)\s*,\s*(['"])([^'"\r\n]+)\2\s*\)/g;
+			while ((match = pcallPattern.exec(withoutComments)) !== null) addDep(match[1], match[3]);
+			return dependencies;
+		}
+		/**
+		* Recursively preload static dependencies discovered inside a `.lua` buffer.
+		* Missing optional/conditional dependencies do not reject preloading so that
+		* runtime `pcall(require, ...)` or conditional branches behave identically to standard Lua.
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		* @param {Uint8Array} bytes - Raw `.lua` file buffer
+		* @param {string} [searchPathStr] - Lua `package.path` string
+		* @param {object} [options={}]
+		* @returns {Promise<void>}
+		*/
+		static async preloadDependenciesFromBuffer(lua, bytes, searchPathStr = void 0, options = {}) {
+			if (!bytes || LuaModuleLoader.isBinaryLub(bytes)) return;
+			const sourceText = CodepageManager.decode(bytes, "utf-8");
+			const deps = LuaModuleLoader.extractDependencies(sourceText);
+			if (deps.length === 0) return;
+			await Promise.all(deps.map((dep) => LuaModuleLoader.fetchModuleAsync(lua, dep.target, searchPathStr, {
+				...options,
+				isFile: dep.type === "dofile" || dep.type === "loadfile",
+				preloadNested: true
+			}).catch(() => null)));
+		}
+		/**
+		* Preload all static `require`, `dofile`, and `loadfile` dependencies referenced in a Lua script string.
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		* @param {string} luaCode - Lua source code string
+		* @param {object} [options={}]
+		* @returns {Promise<void>}
+		*/
+		static async preloadFromCode(lua, luaCode, options = {}) {
+			LuaModuleLoader.ensureSetup(lua, options);
+			const searchPathStr = LuaModuleLoader.getCurrentPackagePath(lua, options.searchPaths);
+			const bytes = LuaModuleLoader.normalizeBuffer(luaCode);
+			await LuaModuleLoader.preloadDependenciesFromBuffer(lua, bytes, searchPathStr, {
+				...options,
+				visited: /* @__PURE__ */ new Set()
+			});
+		}
+		/**
+		* Preload one or more module names or file paths (and their nested dependencies) into a Lua VM.
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		* @param {string|string[]} targets - Module name(s) or file path(s)
+		* @param {object} [options={}]
+		* @param {boolean} [options.isFile=false] - Treat targets as file paths
+		* @param {boolean} [options.strict=false] - Throw if any top-level target cannot be resolved
+		* @returns {Promise<Array<object>>}
+		*/
+		static async preload(lua, targets, options = {}) {
+			LuaModuleLoader.ensureSetup(lua, options);
+			const list = Array.isArray(targets) ? targets : [targets];
+			const searchPathStr = LuaModuleLoader.getCurrentPackagePath(lua, options.searchPaths);
+			const visited = /* @__PURE__ */ new Set();
+			const results = [];
+			for (const target of list) {
+				const res = await LuaModuleLoader.fetchModuleAsync(lua, target, searchPathStr, {
+					...options,
+					visited
+				});
+				if (!res.found && options.strict) {
+					const err = /* @__PURE__ */ new Error(`Failed to preload Lua resource "${target}":${res.triedMessage || ""}`);
+					err.code = "LUA_FILE_NOT_FOUND";
+					throw err;
+				}
+				results.push(res);
+			}
+			return results;
+		}
+		/**
+		* Set up a Wasmoon `Lua` instance with `LuaModuleLoader`'s `require()`, `package.loaders`,
+		* `package.searchers`, `package.path`, `loadfile()`, and `dofile()` pipeline.
+		*
+		* Safe and idempotent to call multiple times on the same VM (updates search paths if provided).
+		*
+		* @param {object} lua - Wasmoon `Lua` instance
+		* @param {object} [options={}]
+		* @param {string|string[]} [options.searchPaths] - VM-specific search paths
+		* @returns {object} The configured `lua` instance
+		*/
+		static setup(lua, options = {}) {
+			if (!lua || !lua.ctx || typeof lua.doStringSync !== "function") throw new Error("LuaModuleLoader.setup() requires a valid Wasmoon Lua instance");
+			const existingState = _vmState.get(lua);
+			const hasExplicitSearchPaths = options.searchPaths !== void 0 && options.searchPaths !== null;
+			const searchPaths = hasExplicitSearchPaths ? LuaModuleLoader.parseSearchPathsInput(options.searchPaths) : existingState && Array.isArray(existingState.searchPaths) ? existingState.searchPaths : LuaModuleLoader.getSearchPaths();
+			const configuredPackagePath = LuaModuleLoader.formatPackagePath(searchPaths);
+			_vmState.set(lua, {
+				initialized: true,
+				searchPaths,
+				configuredPackagePath,
+				options
+			});
+			const ctx = lua.ctx;
+			ctx.__ro_resolve_module = (modname, searchPath, isAsync) => {
+				return LuaModuleLoader.resolveModuleSync(lua, modname, searchPath, { asyncMode: Boolean(isAsync) });
+			};
+			ctx.__ro_fetch_module_async = (modname, searchPath) => {
+				const syncCheck = LuaModuleLoader.resolveModuleSync(lua, modname, searchPath, { asyncMode: true });
+				if (syncCheck.found || syncCheck.needsAsync === false) return null;
+				return LuaModuleLoader.fetchModuleAsync(lua, modname, searchPath, options).then(() => true);
+			};
+			ctx.__ro_resolve_file = (filename, searchPath, isAsync) => {
+				return LuaModuleLoader.resolveFileSync(lua, filename, searchPath, { asyncMode: Boolean(isAsync) });
+			};
+			ctx.__ro_fetch_file_async = (filename, searchPath) => {
+				const syncCheck = LuaModuleLoader.resolveFileSync(lua, filename, searchPath, { asyncMode: true });
+				if (syncCheck.found || syncCheck.needsAsync === false) return null;
+				return LuaModuleLoader.fetchModuleAsync(lua, filename, searchPath, {
+					...options,
+					isFile: true
+				}).then(() => true);
+			};
+			ctx.__ro_on_require_cached = (modname) => {
+				LuaModuleLoader.onRequireCached(lua, modname);
+			};
+			ctx.__ro_on_require_start = (modname) => {
+				LuaModuleLoader.onRequireStart(lua, modname);
+			};
+			ctx.__ro_on_require_untracked = () => {
+				LuaModuleLoader.markUntrackedDependency(lua);
+			};
+			ctx.__ro_on_require_end = (modname, succeeded) => {
+				LuaModuleLoader.onRequireEnd(lua, modname, Boolean(succeeded));
+			};
+			if (!existingState || !existingState.initialized || hasExplicitSearchPaths) {
+				ctx.__ro_initial_package_path = configuredPackagePath;
+				lua.doStringSync(`
+				package = package or {}
+				package.path = __ro_initial_package_path
+				__ro_initial_package_path = nil
+			`);
+			}
+			if (!existingState || !existingState.initialized) lua.doStringSync(LUA_BOOTSTRAP_SCRIPT);
+			return lua;
+		}
+		/**
+		* Ensure `LuaModuleLoader.setup(lua)` has been called on the given VM without overwriting
+		* any runtime changes a Lua script may have made to `package.path`.
+		*
+		* @param {object} lua
+		* @param {object} [options={}]
+		*/
+		static ensureSetup(lua, options = {}) {
+			const existingState = _vmState.get(lua);
+			if (!existingState || !existingState.initialized) {
+				LuaModuleLoader.setup(lua, options);
+				return;
+			}
+			if (options.searchPaths !== void 0 && options.searchPaths !== null) {
+				const requestedPath = LuaModuleLoader.formatPackagePath(options.searchPaths);
+				if (existingState.configuredPackagePath !== requestedPath) LuaModuleLoader.setup(lua, options);
+			}
+		}
+		/**
+		* Asynchronously preload and `require(modname)` in a Lua VM, returning the module export.
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		* @param {string} modname - Module name to require
+		* @param {object} [options={}]
+		* @returns {Promise<any>}
+		*/
+		static async requireAsync(lua, modname, options = {}) {
+			LuaModuleLoader.ensureSetup(lua, options);
+			const currentPackagePath = LuaModuleLoader.getCurrentPackagePath(lua);
+			await LuaModuleLoader.fetchModuleAsync(lua, modname, currentPackagePath, options);
+			lua.ctx.__ro_req_target = modname;
+			try {
+				return await lua.doString("local m = __ro_req_target; __ro_req_target = nil; return require(m)");
+			} finally {
+				lua.ctx.__ro_req_target = void 0;
+			}
+		}
+		/**
+		* Asynchronously preload a file (and its dependencies) from VFS or URL and execute it in a Lua VM.
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		* @param {string} filename - File path or URL
+		* @param {object} [options={}]
+		* @returns {Promise<any>}
+		*/
+		static async doFileAsync(lua, filename, options = {}) {
+			LuaModuleLoader.ensureSetup(lua, options);
+			const currentPackagePath = LuaModuleLoader.getCurrentPackagePath(lua);
+			const resolved = await LuaModuleLoader.fetchModuleAsync(lua, filename, currentPackagePath, {
+				...options,
+				isFile: true,
+				preloadNested: true
+			});
+			if (!resolved.found) {
+				const err = /* @__PURE__ */ new Error(`Cannot open file '${filename}':${resolved.triedMessage || " file not found"}`);
+				err.code = "LUA_FILE_NOT_FOUND";
+				throw err;
+			}
+			lua.ctx.__ro_dofile_target = resolved.memfsPath;
+			try {
+				return await lua.doString("local f = __ro_dofile_target; __ro_dofile_target = nil; return dofile(f)");
+			} finally {
+				lua.ctx.__ro_dofile_target = void 0;
+			}
+		}
+		/**
+		* Preload a list of files (and all nested `require`/`dofile`/`loadfile` dependencies)
+		* and execute them sequentially in the given Lua VM.
+		* Preserves any runtime modifications made to `package.path` by earlier files in `fileList`.
+		*
+		* @param {object} lua - Wasmoon Lua instance
+		* @param {string[]} fileList - Ordered list of files to preload and execute
+		* @param {object} [options={}]
+		* @returns {Promise<void>}
+		*/
+		static async loadAndExecuteFiles(lua, fileList, options = {}) {
+			LuaModuleLoader.ensureSetup(lua, options);
+			const runtimeOptions = { ...options };
+			delete runtimeOptions.searchPaths;
+			await LuaModuleLoader.preload(lua, fileList, {
+				...runtimeOptions,
+				isFile: true,
+				strict: true
+			});
+			for (const file of fileList) await LuaModuleLoader.doFileAsync(lua, file, runtimeOptions);
+		}
+	};
+}));
 // src/Vendors/liblua5.1.wasm?url
 var liblua5_1_exports = /* @__PURE__ */ __exportAll({ default: () => liblua5_1_default });
 var liblua5_1_default;
@@ -107772,21 +110317,1539 @@ var init_wasmoon_lua5_1 = __esmMin((() => {
 		DictType: exports$2.DictType
 	};
 }));
+// src/DB/Loaders/LuaRuntime.js
+var LuaRuntime_exports = /* @__PURE__ */ __exportAll({
+	HO_AI: () => HO_AI,
+	MER_AI: () => MER_AI,
+	default_HO_AI: () => default_HO_AI,
+	default_MER_AI: () => default_MER_AI,
+	lua: () => lua,
+	startLua: () => startLua
+});
+async function createLuaVMs() {
+	const wasmUrl = (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default;
+	const CLua = (await __vitePreload(async () => {
+		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
+		return { default: __vite_default__ };
+	}, void 0, import.meta.url)).default;
+	return Promise.all([
+		CLua.Lua.create({ customWasmUri: wasmUrl }),
+		CLua.Lua.create({ customWasmUri: wasmUrl }),
+		CLua.Lua.create({ customWasmUri: wasmUrl }),
+		CLua.Lua.create({ customWasmUri: wasmUrl }),
+		CLua.Lua.create({ customWasmUri: wasmUrl })
+	]);
+}
+async function startLua(createVMs = createLuaVMs) {
+	LuaModuleLoader.clearCache();
+	const [l, ha, ma, dha, dma] = await createVMs();
+	lua = LuaModuleLoader.setup(l);
+	HO_AI = ha;
+	MER_AI = ma;
+	default_HO_AI = dha;
+	default_MER_AI = dma;
+}
+var lua, HO_AI, MER_AI, default_HO_AI, default_MER_AI;
+var init_LuaRuntime = __esmMin((() => {
+	init_LuaModuleLoader();
+	init_preload_helper();
+}));
+// src/Core/ResourceCache.js
+/**
+* Convert ArrayBuffer or ArrayBufferView into a standalone ArrayBuffer.
+*
+* @param {ArrayBuffer|ArrayBufferView} data
+* @returns {ArrayBuffer|null}
+*/
+function toArrayBuffer(data) {
+	if (data instanceof ArrayBuffer) return data;
+	if (ArrayBuffer.isView(data)) return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
+	return null;
+}
+/**
+* Check whether an error indicates IndexedDB storage quota exhaustion.
+*
+* @param {Error|DOMException} err
+* @returns {boolean}
+*/
+function isQuotaError$1(err) {
+	if (!err) return false;
+	const name = err.name || "";
+	return name === "QuotaExceededError" || name === "NS_ERROR_DOM_QUOTA_REACHED" || err.code === 22 || err.code === 1014;
+}
+/**
+* Compute optional SHA-256 hex digest ("sha256:...") using Web Crypto API.
+* Returns null if Web Crypto is unavailable (e.g. non-secure HTTP context).
+*
+* @param {ArrayBuffer} buffer
+* @returns {Promise<string|null>}
+*/
+async function computeSha256Hash(buffer) {
+	try {
+		if (typeof crypto === "undefined" || !crypto || !crypto.subtle || typeof crypto.subtle.digest !== "function") return null;
+		const digest = await crypto.subtle.digest("SHA-256", buffer);
+		const bytes = new Uint8Array(digest);
+		let hex = "";
+		for (let i = 0; i < bytes.length; ++i) hex += bytes[i].toString(16).padStart(2, "0");
+		return "sha256:" + hex;
+	} catch (_e) {
+		return null;
+	}
+}
+/**
+* Wrap an IDBRequest in a Promise.
+*
+* @param {IDBRequest} request
+* @returns {Promise<any>}
+*/
+function promisifyRequest$1(request) {
+	return new Promise((resolve, reject) => {
+		request.onsuccess = () => resolve(request.result);
+		request.onerror = () => reject(request.error || /* @__PURE__ */ new Error("IndexedDB request failed"));
+	});
+}
+/**
+* Wait for an IDBTransaction to complete or abort.
+* Captures request errors from bubbling `onerror` without rejecting early,
+* so IndexedDB can abort the transaction and expose `tx.error` (e.g. QuotaExceededError).
+*
+* @param {IDBTransaction} tx
+* @returns {Promise<void>}
+*/
+function awaitTransaction$1(tx) {
+	return new Promise((resolve, reject) => {
+		let capturedError = null;
+		tx.oncomplete = () => resolve();
+		tx.onerror = (event) => {
+			capturedError = event?.target?.error || tx.error || capturedError;
+		};
+		tx.onabort = () => {
+			reject(tx.error || capturedError || /* @__PURE__ */ new Error("IndexedDB transaction aborted"));
+		};
+	});
+}
+var DB_VERSION, STORE_NAME, PARSED_TABLES_STORE, META_STORE_NAME, TOTAL_SIZE_KEY, DEFAULT_MAX_CACHE_SIZE, TOUCH_THROTTLE_MS$1, BLOCKED_OPEN_TIMEOUT_MS, _db, _openPromise, _disabled, _pendingWrites$1, ResourceCache;
+var init_ResourceCache = __esmMin((() => {
+	DB_VERSION = 3;
+	STORE_NAME = "resources";
+	PARSED_TABLES_STORE = "parsedTables";
+	META_STORE_NAME = "metadata";
+	TOTAL_SIZE_KEY = "resourcesTotalSize";
+	DEFAULT_MAX_CACHE_SIZE = 536870912;
+	TOUCH_THROTTLE_MS$1 = 6e4;
+	BLOCKED_OPEN_TIMEOUT_MS = 3e3;
+	_db = null;
+	_openPromise = null;
+	_disabled = false;
+	_pendingWrites$1 = /* @__PURE__ */ new Map();
+	ResourceCache = class ResourceCache {
+		/**
+		* IndexedDB database name.
+		* @var {string}
+		*/
+		static dbName = "roBrowserResourceCache";
+		/**
+		* IndexedDB schema version.
+		* @var {number}
+		*/
+		static dbVersion = DB_VERSION;
+		/**
+		* Object store name for parsed DB tables.
+		* @var {string}
+		*/
+		static parsedTablesStoreName = PARSED_TABLES_STORE;
+		/**
+		* Soft maximum cache size in bytes before LRU eviction is triggered.
+		* @var {number}
+		*/
+		static maxCacheSize = DEFAULT_MAX_CACHE_SIZE;
+		/**
+		* Revalidation policy:
+		* - 'respect-headers': Trust Cache-Control max-age/immutable freshness before sending conditional requests.
+		* - 'always-validate': Always revalidate via If-None-Match when an ETag is present.
+		* @var {string}
+		*/
+		static revalidationMode = "respect-headers";
+		/**
+		* Whether to compute a SHA-256 hash when initially storing a resource.
+		* Never computed on cache reads.
+		* @var {boolean}
+		*/
+		static computeSha256 = true;
+		/**
+		* Normalize a game resource path for consistent cache lookup while preserving path case
+		* (required for case-sensitive HTTP hosts).
+		*
+		* @param {string} filename
+		* @returns {string}
+		*/
+		static normalizePath(filename) {
+			if (typeof filename !== "string") return "";
+			return filename.trim().replace(/\\/g, "/").replace(/^(\.\/|\/)+/, "").replace(/\/{2,}/g, "/");
+		}
+		/**
+		* Build a cache namespace from the remote client URL and optional version/scope.
+		* Resolves relative asset bases against the active worker/window location so
+		* separate installations on the same origin do not share a namespace.
+		*
+		* @param {string} [remoteClient='']
+		* @param {string|number} [version='']
+		* @param {string} [baseHref]
+		* @returns {string}
+		*/
+		static buildNamespace(remoteClient = "", version = "", baseHref = typeof self !== "undefined" && self.location ? self.location.href : void 0) {
+			let base = typeof remoteClient === "string" ? remoteClient.trim() : "";
+			if (!base) base = "/client/";
+			else if (!base.endsWith("/")) base += "/";
+			if (baseHref && typeof URL !== "undefined") try {
+				base = new URL(base, baseHref).href;
+			} catch (_e) {}
+			const ver = version !== void 0 && version !== null ? String(version).trim() : "";
+			return ver ? `${base}|v=${ver}` : base;
+		}
+		/**
+		* Build the composite primary key for IndexedDB storage.
+		*
+		* @param {string} path
+		* @param {string} namespace
+		* @returns {string}
+		*/
+		static makeKey(path, namespace) {
+			return `${namespace}::${ResourceCache.normalizePath(path)}`;
+		}
+		/**
+		* Parse an HTTP Cache-Control header into structured directives.
+		*
+		* @param {string|null|undefined} header
+		* @returns {{noStore: boolean, noCache: boolean, mustRevalidate: boolean, immutable: boolean, maxAge: number|null}}
+		*/
+		static parseCacheControl(header) {
+			const result = {
+				noStore: false,
+				noCache: false,
+				mustRevalidate: false,
+				immutable: false,
+				maxAge: null
+			};
+			if (!header || typeof header !== "string") return result;
+			const directives = header.toLowerCase().split(",");
+			for (let i = 0; i < directives.length; ++i) {
+				const part = directives[i].trim();
+				if (!part) continue;
+				if (part === "no-store") result.noStore = true;
+				else if (part === "no-cache" || part.startsWith("no-cache=")) result.noCache = true;
+				else if (part === "must-revalidate") result.mustRevalidate = true;
+				else if (part === "immutable") result.immutable = true;
+				else if (part.startsWith("max-age=")) {
+					const raw = part.slice(8).replace(/^"|"$/g, "");
+					const parsed = parseInt(raw, 10);
+					if (!Number.isNaN(parsed) && parsed >= 0) result.maxAge = parsed;
+				}
+			}
+			return result;
+		}
+		/**
+		* Compute the expiration timestamp (ms since epoch) from HTTP headers,
+		* accounting for response age via HTTP `Age` and `Date` headers (RFC 9111).
+		*
+		* On CORS responses (`isCors = true`), browsers expose `Cache-Control` by default
+		* while hiding `Age` and `Date` unless listed in `Access-Control-Expose-Headers`.
+		* When both are absent on a CORS `max-age` response, the response's age is unknown,
+		* so we return `null` rather than granting a fresh full `max-age` window in IndexedDB.
+		*
+		* @param {string|null|undefined} cacheControlHeader
+		* @param {string|null|undefined} expiresHeader
+		* @param {number} [now=Date.now()]
+		* @param {string|number|null|undefined} [ageHeader=null]
+		* @param {string|null|undefined} [dateHeader=null]
+		* @param {boolean} [isCors=false]
+		* @returns {number|null}
+		*/
+		static computeExpiresAt(cacheControlHeader, expiresHeader, now = Date.now(), ageHeader = null, dateHeader = null, isCors = false) {
+			const cc = ResourceCache.parseCacheControl(cacheControlHeader);
+			if (cc.noStore || cc.noCache) return null;
+			let hasValidAge = false;
+			let ageSeconds = 0;
+			if (ageHeader !== null && ageHeader !== void 0 && ageHeader !== "") {
+				const parsedAge = parseInt(String(ageHeader).trim(), 10);
+				if (!Number.isNaN(parsedAge) && parsedAge >= 0) {
+					ageSeconds = parsedAge;
+					hasValidAge = true;
+				}
+			}
+			let dateMs = NaN;
+			if (dateHeader && typeof dateHeader === "string") {
+				dateMs = Date.parse(dateHeader);
+				if (!Number.isNaN(dateMs)) {
+					const apparentAgeSeconds = Math.max(0, (now - dateMs) / 1e3);
+					if (apparentAgeSeconds > ageSeconds) ageSeconds = apparentAgeSeconds;
+				}
+			}
+			if (cc.maxAge !== null) {
+				if (isCors && !hasValidAge && Number.isNaN(dateMs)) return null;
+				return now + Math.max(0, (cc.maxAge - ageSeconds) * 1e3);
+			}
+			if (expiresHeader && typeof expiresHeader === "string") {
+				const parsedExpires = Date.parse(expiresHeader);
+				if (!Number.isNaN(parsedExpires)) {
+					if (!Number.isNaN(dateMs)) {
+						const freshnessLifetimeMs = Math.max(0, parsedExpires - dateMs);
+						return now + Math.max(0, freshnessLifetimeMs - ageSeconds * 1e3);
+					}
+					return parsedExpires;
+				}
+			}
+			return null;
+		}
+		/**
+		* Determine whether a response is allowed to be persisted based on Cache-Control.
+		*
+		* @param {string|null|undefined} cacheControlHeader
+		* @returns {boolean}
+		*/
+		static shouldStore(cacheControlHeader) {
+			return !ResourceCache.parseCacheControl(cacheControlHeader).noStore;
+		}
+		/**
+		* Evaluate a cached entry to decide whether it can be served directly,
+		* should be revalidated via ETag, or must be refetched.
+		*
+		* @param {object|null} entry
+		* @param {number} [now=Date.now()]
+		* @returns {'fresh'|'revalidate'|'stale'|'miss'}
+		*/
+		static evaluateEntry(entry, now = Date.now()) {
+			if (!entry || !entry.data || !(entry.data.byteLength > 0)) return "miss";
+			const hasEtag = typeof entry.etag === "string" && entry.etag.trim().length > 0;
+			if (ResourceCache.revalidationMode === "always-validate") return hasEtag ? "revalidate" : "stale";
+			if (entry.noCache) return hasEtag ? "revalidate" : "stale";
+			if (typeof entry.expiresAt === "number" && now < entry.expiresAt) return "fresh";
+			if (hasEtag) return "revalidate";
+			return "stale";
+		}
+		/**
+		* Check if IndexedDB is available and not disabled after an open error.
+		*
+		* @returns {boolean}
+		*/
+		static isAvailable() {
+			return !_disabled && typeof indexedDB !== "undefined" && indexedDB !== null;
+		}
+		/**
+		* Open (or return the already open) IndexedDB database.
+		* Resolves to null if IndexedDB is unavailable or fails to open.
+		*
+		* @returns {Promise<IDBDatabase|null>}
+		*/
+		static open() {
+			if (!ResourceCache.isAvailable()) return Promise.resolve(null);
+			if (_db) return Promise.resolve(_db);
+			if (_openPromise) return _openPromise;
+			_openPromise = new Promise((resolve) => {
+				let settled = false;
+				let blockedTimer = null;
+				const finish = (db) => {
+					if (settled) return;
+					settled = true;
+					if (blockedTimer) {
+						clearTimeout(blockedTimer);
+						blockedTimer = null;
+					}
+					resolve(db);
+				};
+				let request;
+				try {
+					request = indexedDB.open(ResourceCache.dbName, ResourceCache.dbVersion);
+				} catch (err) {
+					console.warn("[ResourceCache] IndexedDB unavailable:", err?.message || err);
+					_disabled = true;
+					_openPromise = null;
+					finish(null);
+					return;
+				}
+				request.onupgradeneeded = (event) => {
+					const db = event.target.result;
+					let store;
+					if (!db.objectStoreNames.contains(STORE_NAME)) store = db.createObjectStore(STORE_NAME, { keyPath: "key" });
+					else store = event.target.transaction.objectStore(STORE_NAME);
+					if (!store.indexNames.contains("byNamespace")) store.createIndex("byNamespace", "namespace", { unique: false });
+					if (!store.indexNames.contains("byCachedAt")) store.createIndex("byCachedAt", "cachedAt", { unique: false });
+					if (!store.indexNames.contains("byLastAccessed")) store.createIndex("byLastAccessed", "lastAccessed", { unique: false });
+					let parsedStore;
+					if (!db.objectStoreNames.contains(PARSED_TABLES_STORE)) parsedStore = db.createObjectStore(PARSED_TABLES_STORE, { keyPath: "key" });
+					else parsedStore = event.target.transaction.objectStore(PARSED_TABLES_STORE);
+					if (!parsedStore.indexNames.contains("byTableId")) parsedStore.createIndex("byTableId", "tableId", { unique: false });
+					if (!parsedStore.indexNames.contains("byNamespace")) parsedStore.createIndex("byNamespace", "namespace", { unique: false });
+					if (!parsedStore.indexNames.contains("byLastAccessed")) parsedStore.createIndex("byLastAccessed", "lastAccessed", { unique: false });
+					if (!db.objectStoreNames.contains(META_STORE_NAME)) db.createObjectStore(META_STORE_NAME, { keyPath: "key" });
+				};
+				request.onsuccess = (event) => {
+					const openedDb = event.target.result;
+					if (settled) {
+						try {
+							openedDb.close();
+						} catch (_e) {}
+						return;
+					}
+					_db = openedDb;
+					_db.onversionchange = () => {
+						if (_db) {
+							_db.close();
+							_db = null;
+							_openPromise = null;
+						}
+					};
+					_db.onclose = () => {
+						_db = null;
+						_openPromise = null;
+					};
+					finish(_db);
+				};
+				request.onerror = () => {
+					console.warn("[ResourceCache] Failed to open IndexedDB:", request.error?.message || request.error);
+					_disabled = true;
+					_openPromise = null;
+					finish(null);
+				};
+				request.onblocked = () => {
+					console.warn("[ResourceCache] IndexedDB open blocked by another connection");
+					if (!blockedTimer && !settled) blockedTimer = setTimeout(() => {
+						if (!settled) {
+							_openPromise = null;
+							finish(null);
+						}
+					}, BLOCKED_OPEN_TIMEOUT_MS);
+				};
+			});
+			return _openPromise;
+		}
+		/**
+		* Retrieve a cached record by normalized path and namespace.
+		*
+		* @param {string} path
+		* @param {string} [namespace='/client/']
+		* @returns {Promise<object|null>}
+		*/
+		static async get(path, namespace = "/client/") {
+			const db = await ResourceCache.open();
+			if (!db) return null;
+			const key = ResourceCache.makeKey(path, namespace);
+			try {
+				return await promisifyRequest$1(db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get(key)) || null;
+			} catch (err) {
+				console.warn("[ResourceCache] Read failed for", path, err?.message || err);
+				return null;
+			}
+		}
+		/**
+		* Update lastAccessed timestamp lazily to support LRU eviction without write thrashing.
+		*
+		* @param {object} entry
+		* @param {number} [now=Date.now()]
+		* @returns {Promise<void>}
+		*/
+		static async touch(entry, now = Date.now()) {
+			if (!entry || !entry.key) return;
+			if (typeof entry.lastAccessed === "number" && now - entry.lastAccessed < TOUCH_THROTTLE_MS$1) return;
+			if (_pendingWrites$1.has(entry.key)) return;
+			const db = await ResourceCache.open();
+			if (!db) return;
+			try {
+				const tx = db.transaction(STORE_NAME, "readwrite");
+				const store = tx.objectStore(STORE_NAME);
+				const current = await promisifyRequest$1(store.get(entry.key));
+				if (current && current.cachedAt === entry.cachedAt) store.put({
+					...current,
+					lastAccessed: now
+				});
+				await awaitTransaction$1(tx);
+			} catch (_err) {}
+		}
+		/**
+		* Store a resource and its HTTP metadata in IndexedDB.
+		* Deduplicates concurrent writes for the same key and handles quota errors via LRU eviction.
+		*
+		* @param {string} path
+		* @param {ArrayBuffer|ArrayBufferView} data
+		* @param {object} [metadata={}]
+		* @param {string} [namespace='/client/']
+		* @returns {Promise<boolean>}
+		*/
+		static set(path, data, metadata = {}, namespace = "/client/") {
+			const normalizedPath = ResourceCache.normalizePath(path);
+			if (!normalizedPath) return Promise.resolve(false);
+			const buffer = toArrayBuffer(data);
+			if (!buffer || buffer.byteLength === 0) return Promise.resolve(false);
+			if (!ResourceCache.shouldStore(metadata.cacheControl)) return Promise.resolve(false);
+			const key = ResourceCache.makeKey(normalizedPath, namespace);
+			const normalizedEtag = typeof metadata.etag === "string" && metadata.etag.trim() ? metadata.etag.trim() : null;
+			const existingPending = _pendingWrites$1.get(key);
+			if (existingPending && normalizedEtag && existingPending.etag === normalizedEtag) return existingPending.promise;
+			const writePromise = (async () => {
+				if (existingPending) await existingPending.promise.catch(() => {});
+				const db = await ResourceCache.open();
+				if (!db) return false;
+				const now = typeof metadata.cachedAt === "number" ? metadata.cachedAt : Date.now();
+				const cc = ResourceCache.parseCacheControl(metadata.cacheControl);
+				const expiresAt = typeof metadata.expiresAt === "number" ? metadata.expiresAt : ResourceCache.computeExpiresAt(metadata.cacheControl, metadata.expires, now, metadata.age, metadata.date, Boolean(metadata.isCors));
+				let hash = typeof metadata.hash === "string" ? metadata.hash : null;
+				if (!hash && ResourceCache.computeSha256) hash = await computeSha256Hash(buffer);
+				const record = {
+					key,
+					namespace,
+					path: normalizedPath,
+					data: buffer,
+					etag: normalizedEtag,
+					hash,
+					size: buffer.byteLength,
+					source: metadata.source || "remote",
+					lastModified: metadata.lastModified || null,
+					cacheControl: metadata.cacheControl || null,
+					expiresAt,
+					immutable: cc.immutable,
+					noCache: cc.noCache,
+					mustRevalidate: cc.mustRevalidate,
+					cachedAt: now,
+					lastAccessed: now
+				};
+				try {
+					await ResourceCache._writeWithAccounting(db, record, ResourceCache.maxCacheSize);
+					return true;
+				} catch (err) {
+					if (isQuotaError$1(err)) {
+						const targetBytes = Math.max(record.size * 2, 1048576);
+						if (await ResourceCache._evictOldest(db, targetBytes, key) > 0) try {
+							await ResourceCache._writeWithAccounting(db, record, ResourceCache.maxCacheSize);
+							return true;
+						} catch (retryErr) {
+							console.warn("[ResourceCache] Quota exceeded even after eviction for", normalizedPath, retryErr?.message || retryErr);
+							return false;
+						}
+						console.warn("[ResourceCache] Quota exceeded for", normalizedPath);
+						return false;
+					}
+					console.warn("[ResourceCache] Write failed for", normalizedPath, err?.message || err);
+					return false;
+				}
+			})();
+			const pendingEntry = {
+				promise: writePromise,
+				etag: normalizedEtag
+			};
+			_pendingWrites$1.set(key, pendingEntry);
+			writePromise.finally(() => {
+				if (_pendingWrites$1.get(key) === pendingEntry) _pendingWrites$1.delete(key);
+			});
+			return writePromise;
+		}
+		/**
+		* Refresh HTTP metadata for an existing cached resource after an HTTP 304 Not Modified response.
+		* Reads, validates, and updates (or deletes on `no-store` with byte accounting) in a single
+		* atomic readwrite transaction so evicted or replaced entries are never resurrected.
+		*
+		* @param {string} path
+		* @param {object} [metadata={}]
+		* @param {string} [namespace='/client/']
+		* @returns {Promise<boolean>}
+		*/
+		static async refreshMetadata(path, metadata = {}, namespace = "/client/") {
+			const db = await ResourceCache.open();
+			if (!db) return false;
+			const normalizedPath = ResourceCache.normalizePath(path);
+			if (!normalizedPath) return false;
+			const key = ResourceCache.makeKey(normalizedPath, namespace);
+			const expectedEtag = typeof metadata.expectedEtag === "string" && metadata.expectedEtag.trim() ? metadata.expectedEtag.trim() : null;
+			try {
+				const hasMeta = db.objectStoreNames.contains(META_STORE_NAME);
+				const tx = db.transaction(hasMeta ? [STORE_NAME, META_STORE_NAME] : STORE_NAME, "readwrite");
+				const store = tx.objectStore(STORE_NAME);
+				const metaStore = hasMeta ? tx.objectStore(META_STORE_NAME) : null;
+				let updatedOk = false;
+				const getReq = store.get(key);
+				getReq.onsuccess = () => {
+					const existing = getReq.result;
+					if (!existing) return;
+					if (expectedEtag && existing.etag !== expectedEtag) return;
+					const now = typeof metadata.cachedAt === "number" ? metadata.cachedAt : Date.now();
+					const cacheControl = metadata.cacheControl !== void 0 && metadata.cacheControl !== null ? metadata.cacheControl : existing.cacheControl;
+					const cc = ResourceCache.parseCacheControl(cacheControl);
+					if (cc.noStore) {
+						const removedSize = typeof existing.size === "number" ? existing.size : existing.data?.byteLength || 0;
+						store.delete(key);
+						if (metaStore && removedSize > 0) {
+							const metaReq = metaStore.get(TOTAL_SIZE_KEY);
+							metaReq.onsuccess = () => {
+								const meta = metaReq.result;
+								if (meta && typeof meta.totalSize === "number") metaStore.put({
+									key: TOTAL_SIZE_KEY,
+									totalSize: Math.max(0, meta.totalSize - removedSize)
+								});
+							};
+						}
+						return;
+					}
+					const expiresAt = typeof metadata.expiresAt === "number" ? metadata.expiresAt : ResourceCache.computeExpiresAt(cacheControl, metadata.expires, now, metadata.age, metadata.date, Boolean(metadata.isCors));
+					const updated = {
+						...existing,
+						etag: typeof metadata.etag === "string" && metadata.etag.trim() ? metadata.etag.trim() : existing.etag,
+						lastModified: metadata.lastModified || existing.lastModified,
+						cacheControl: cacheControl || null,
+						expiresAt,
+						immutable: cc.immutable,
+						noCache: cc.noCache,
+						mustRevalidate: cc.mustRevalidate,
+						cachedAt: now,
+						lastAccessed: now
+					};
+					store.put(updated);
+					updatedOk = true;
+				};
+				await awaitTransaction$1(tx);
+				return updatedOk;
+			} catch (err) {
+				console.warn("[ResourceCache] Failed to refresh metadata for", normalizedPath, err?.message || err);
+				return false;
+			}
+		}
+		/**
+		* Delete a single cached resource.
+		*
+		* @param {string} path
+		* @param {string} [namespace='/client/']
+		* @returns {Promise<boolean>}
+		*/
+		static async delete(path, namespace = "/client/") {
+			const db = await ResourceCache.open();
+			if (!db) return false;
+			const key = ResourceCache.makeKey(path, namespace);
+			try {
+				const hasMeta = db.objectStoreNames.contains(META_STORE_NAME);
+				const tx = db.transaction(hasMeta ? [STORE_NAME, META_STORE_NAME] : STORE_NAME, "readwrite");
+				const store = tx.objectStore(STORE_NAME);
+				const metaStore = hasMeta ? tx.objectStore(META_STORE_NAME) : null;
+				const getReq = store.get(key);
+				getReq.onsuccess = () => {
+					const existing = getReq.result;
+					if (!existing) return;
+					const removedSize = typeof existing.size === "number" ? existing.size : existing.data?.byteLength || 0;
+					store.delete(key);
+					if (metaStore && removedSize > 0) {
+						const metaReq = metaStore.get(TOTAL_SIZE_KEY);
+						metaReq.onsuccess = () => {
+							const meta = metaReq.result;
+							if (meta && typeof meta.totalSize === "number") metaStore.put({
+								key: TOTAL_SIZE_KEY,
+								totalSize: Math.max(0, meta.totalSize - removedSize)
+							});
+						};
+					}
+				};
+				await awaitTransaction$1(tx);
+				return true;
+			} catch (err) {
+				console.warn("[ResourceCache] Delete failed for", path, err?.message || err);
+				return false;
+			}
+		}
+		/**
+		* Clear cached resources for a specific namespace, or all namespaces if omitted.
+		*
+		* @param {string|null} [namespace=null]
+		* @returns {Promise<boolean>}
+		*/
+		static async clear(namespace = null) {
+			const db = await ResourceCache.open();
+			if (!db) return false;
+			try {
+				const hasMeta = db.objectStoreNames.contains(META_STORE_NAME);
+				const tx = db.transaction(hasMeta ? [STORE_NAME, META_STORE_NAME] : STORE_NAME, "readwrite");
+				const store = tx.objectStore(STORE_NAME);
+				const metaStore = hasMeta ? tx.objectStore(META_STORE_NAME) : null;
+				if (!namespace) {
+					store.clear();
+					if (metaStore) metaStore.put({
+						key: TOTAL_SIZE_KEY,
+						totalSize: 0
+					});
+					await awaitTransaction$1(tx);
+					return true;
+				}
+				let removedBytes = 0;
+				const index = store.index("byNamespace");
+				const range = typeof IDBKeyRange !== "undefined" && IDBKeyRange.only ? IDBKeyRange.only(namespace) : namespace;
+				const cursorReq = index.openCursor(range);
+				cursorReq.onsuccess = (event) => {
+					const cursor = event.target.result;
+					if (cursor) {
+						const val = cursor.value;
+						removedBytes += typeof val.size === "number" ? val.size : val.data?.byteLength || 0;
+						cursor.delete();
+						cursor.continue();
+					} else if (metaStore && removedBytes > 0) {
+						const metaReq = metaStore.get(TOTAL_SIZE_KEY);
+						metaReq.onsuccess = () => {
+							const meta = metaReq.result;
+							if (meta && typeof meta.totalSize === "number") metaStore.put({
+								key: TOTAL_SIZE_KEY,
+								totalSize: Math.max(0, meta.totalSize - removedBytes)
+							});
+						};
+					}
+				};
+				await awaitTransaction$1(tx);
+				return true;
+			} catch (err) {
+				console.warn("[ResourceCache] Clear failed:", err?.message || err);
+				return false;
+			}
+		}
+		/**
+		* Gather cache usage statistics (item count and total size in bytes).
+		*
+		* @param {string|null} [namespace=null]
+		* @returns {Promise<{available: boolean, count: number, totalSize: number, namespace: string|null}>}
+		*/
+		static async getStats(namespace = null) {
+			const db = await ResourceCache.open();
+			if (!db) return {
+				available: false,
+				count: 0,
+				totalSize: 0,
+				namespace
+			};
+			try {
+				const store = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME);
+				const source = namespace ? store.index("byNamespace") : store;
+				const range = namespace && typeof IDBKeyRange !== "undefined" && IDBKeyRange.only ? IDBKeyRange.only(namespace) : namespace || void 0;
+				let count = 0;
+				let totalSize = 0;
+				await new Promise((resolve, reject) => {
+					const cursorReq = range !== void 0 ? source.openCursor(range) : source.openCursor();
+					cursorReq.onsuccess = (event) => {
+						const cursor = event.target.result;
+						if (cursor) {
+							count++;
+							const val = cursor.value;
+							totalSize += typeof val.size === "number" ? val.size : val.data?.byteLength || 0;
+							cursor.continue();
+						} else resolve();
+					};
+					cursorReq.onerror = () => reject(cursorReq.error || /* @__PURE__ */ new Error("Cursor failed"));
+				});
+				return {
+					available: true,
+					count,
+					totalSize,
+					namespace
+				};
+			} catch (err) {
+				console.warn("[ResourceCache] getStats failed:", err?.message || err);
+				return {
+					available: false,
+					count: 0,
+					totalSize: 0,
+					namespace
+				};
+			}
+		}
+		/**
+		* Read the shared tracked total byte size from IndexedDB metadata.
+		*
+		* @returns {Promise<number|null>}
+		*/
+		static async getTrackedTotalSize() {
+			const db = await ResourceCache.open();
+			if (!db || !db.objectStoreNames.contains(META_STORE_NAME)) return null;
+			try {
+				const meta = await promisifyRequest$1(db.transaction(META_STORE_NAME, "readonly").objectStore(META_STORE_NAME).get(TOTAL_SIZE_KEY));
+				return meta && typeof meta.totalSize === "number" ? meta.totalSize : null;
+			} catch (_err) {
+				return null;
+			}
+		}
+		/**
+		* Close the IndexedDB connection and reset internal state.
+		*/
+		static close() {
+			if (_db) {
+				try {
+					_db.close();
+				} catch (_e) {}
+				_db = null;
+			}
+			_openPromise = null;
+			_disabled = false;
+			_pendingWrites$1.clear();
+		}
+		/**
+		* Atomically look up any existing record, read (or initialize) the shared byte total,
+		* evict least-recently-accessed records if `maxCacheSize` would be exceeded,
+		* write the new record, and persist the updated byte total — all in one readwrite transaction.
+		*
+		* @param {IDBDatabase} db
+		* @param {object} record
+		* @param {number} maxCacheSize
+		* @returns {Promise<void>}
+		*/
+		static async _writeWithAccounting(db, record, maxCacheSize) {
+			const hasMeta = db.objectStoreNames.contains(META_STORE_NAME);
+			const tx = db.transaction(hasMeta ? [STORE_NAME, META_STORE_NAME] : STORE_NAME, "readwrite");
+			const store = tx.objectStore(STORE_NAME);
+			const metaStore = hasMeta ? tx.objectStore(META_STORE_NAME) : null;
+			const finishWrite = (currentTotal, prevSize) => {
+				const projected = Math.max(0, currentTotal - prevSize) + record.size;
+				const commitRecord = (finalTotal) => {
+					store.put(record);
+					if (metaStore) metaStore.put({
+						key: TOTAL_SIZE_KEY,
+						totalSize: Math.max(0, finalTotal)
+					});
+				};
+				if (maxCacheSize > 0 && projected > maxCacheSize) {
+					const excess = projected - maxCacheSize;
+					let freed = 0;
+					const evictReq = store.index("byLastAccessed").openCursor();
+					evictReq.onsuccess = (event) => {
+						const cursor = event.target.result;
+						if (cursor && freed < excess) {
+							const val = cursor.value;
+							if (val.key === record.key) {
+								cursor.continue();
+								return;
+							}
+							freed += typeof val.size === "number" ? val.size : val.data?.byteLength || 0;
+							cursor.delete();
+							cursor.continue();
+						} else commitRecord(projected - freed);
+					};
+				} else commitRecord(projected);
+			};
+			const existingReq = store.get(record.key);
+			existingReq.onsuccess = () => {
+				const existing = existingReq.result;
+				const prevSize = existing ? typeof existing.size === "number" ? existing.size : existing.data?.byteLength || 0 : 0;
+				if (!metaStore) {
+					finishWrite(prevSize, prevSize);
+					return;
+				}
+				const metaReq = metaStore.get(TOTAL_SIZE_KEY);
+				metaReq.onsuccess = () => {
+					const meta = metaReq.result;
+					if (meta && typeof meta.totalSize === "number") {
+						finishWrite(meta.totalSize, prevSize);
+						return;
+					}
+					let scannedTotal = 0;
+					const scanReq = store.openCursor();
+					scanReq.onsuccess = (event) => {
+						const cursor = event.target.result;
+						if (cursor) {
+							const val = cursor.value;
+							scannedTotal += typeof val.size === "number" ? val.size : val.data?.byteLength || 0;
+							cursor.continue();
+						} else finishWrite(scannedTotal, prevSize);
+					};
+				};
+			};
+			await awaitTransaction$1(tx);
+		}
+		/**
+		* Evict least-recently-accessed records until at least targetBytes are freed.
+		*
+		* @param {IDBDatabase} db
+		* @param {number} targetBytes
+		* @param {string|null} [excludeKey=null]
+		* @returns {Promise<number>} number of evicted bytes
+		*/
+		static async _evictOldest(db, targetBytes, excludeKey = null) {
+			let freed = 0;
+			try {
+				const hasMeta = db.objectStoreNames.contains(META_STORE_NAME);
+				const tx = db.transaction(hasMeta ? [STORE_NAME, META_STORE_NAME] : STORE_NAME, "readwrite");
+				const store = tx.objectStore(STORE_NAME);
+				const metaStore = hasMeta ? tx.objectStore(META_STORE_NAME) : null;
+				const cursorReq = store.index("byLastAccessed").openCursor();
+				cursorReq.onsuccess = (event) => {
+					const cursor = event.target.result;
+					if (cursor && freed < targetBytes) {
+						const val = cursor.value;
+						if (excludeKey && val.key === excludeKey) {
+							cursor.continue();
+							return;
+						}
+						freed += typeof val.size === "number" ? val.size : val.data?.byteLength || 0;
+						cursor.delete();
+						cursor.continue();
+					} else if (metaStore && freed > 0) {
+						const metaReq = metaStore.get(TOTAL_SIZE_KEY);
+						metaReq.onsuccess = () => {
+							const meta = metaReq.result;
+							if (meta && typeof meta.totalSize === "number") metaStore.put({
+								key: TOTAL_SIZE_KEY,
+								totalSize: Math.max(0, meta.totalSize - freed)
+							});
+						};
+					}
+				};
+				await awaitTransaction$1(tx);
+			} catch (_err) {}
+			return freed;
+		}
+	};
+}));
+// src/DB/Loaders/ParsedTableCache.js
+/**
+* Serialize tracked Lua parses per VM instance so concurrent DB startup loads
+* cannot overwrite or drain each other's dependency tracker or Lua globals.
+*
+* @param {object} lua - Wasmoon Lua instance
+* @param {function(): Promise<any>} task
+* @returns {Promise<any>}
+*/
+function runSerializedForLuaVm(lua, task) {
+	if (!lua || typeof lua !== "object" && typeof lua !== "function") return task();
+	const run = (_luaVmQueues.get(lua) || Promise.resolve()).then(task, task);
+	const settled = run.then(() => void 0, () => void 0);
+	_luaVmQueues.set(lua, settled);
+	settled.finally(() => {
+		if (_luaVmQueues.get(lua) === settled) _luaVmQueues.delete(lua);
+	});
+	return run;
+}
+/**
+* Normalize an ArrayBuffer or ArrayBufferView into a Uint8Array view.
+*
+* @param {ArrayBuffer|ArrayBufferView} input
+* @returns {Uint8Array}
+*/
+function toUint8Array(input) {
+	if (input instanceof Uint8Array) return input;
+	if (input instanceof ArrayBuffer) return new Uint8Array(input);
+	if (ArrayBuffer.isView(input)) return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+	return /* @__PURE__ */ new Uint8Array(0);
+}
+/**
+* Fast non-cryptographic fallback hash (64-bit split FNV-1a + byteLength)
+* used only when Web Crypto `crypto.subtle` is unavailable (e.g. plain HTTP).
+*
+* @param {Uint8Array} bytes
+* @returns {string}
+*/
+function computeFallbackHash(bytes) {
+	let h1 = 0x811c9dc5;
+	let h2 = 16777619;
+	for (let i = 0, len = bytes.length; i < len; ++i) {
+		const b = bytes[i];
+		h1 ^= b;
+		h1 = Math.imul(h1, 16777619) >>> 0;
+		h2 ^= b ^ i & 255;
+		h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+	}
+	return "fnv1a:" + h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0") + "-" + bytes.length;
+}
+/**
+* Compute SHA-256 hex digest for a single Uint8Array, falling back to FNV-1a.
+*
+* @param {Uint8Array} bytes
+* @returns {Promise<string>}
+*/
+async function hashSingleBuffer(bytes) {
+	try {
+		if (typeof crypto !== "undefined" && crypto && crypto.subtle && typeof crypto.subtle.digest === "function") {
+			const digest = await crypto.subtle.digest("SHA-256", bytes);
+			const out = new Uint8Array(digest);
+			let hex = "";
+			for (let i = 0; i < out.length; ++i) hex += out[i].toString(16).padStart(2, "0");
+			return "sha256:" + hex;
+		}
+	} catch (_err) {}
+	return computeFallbackHash(bytes);
+}
+/**
+* Check whether an error indicates IndexedDB storage quota exhaustion.
+*
+* @param {Error|DOMException} err
+* @returns {boolean}
+*/
+function isQuotaError(err) {
+	if (!err) return false;
+	const name = err.name || "";
+	return name === "QuotaExceededError" || name === "NS_ERROR_DOM_QUOTA_REACHED" || err.code === 22 || err.code === 1014;
+}
+/**
+* Wrap an IDBRequest in a Promise.
+*
+* @param {IDBRequest} request
+* @returns {Promise<any>}
+*/
+function promisifyRequest(request) {
+	return new Promise((resolve, reject) => {
+		request.onsuccess = () => resolve(request.result);
+		request.onerror = () => reject(request.error || /* @__PURE__ */ new Error("IndexedDB request failed"));
+	});
+}
+/**
+* Wait for an IDBTransaction to complete or abort.
+* Captures request errors from bubbling `onerror` without rejecting early,
+* so IndexedDB can abort the transaction and expose `tx.error` (e.g. QuotaExceededError).
+*
+* @param {IDBTransaction} tx
+* @returns {Promise<void>}
+*/
+function awaitTransaction(tx) {
+	return new Promise((resolve, reject) => {
+		let capturedError = null;
+		tx.oncomplete = () => resolve();
+		tx.onerror = (event) => {
+			capturedError = event?.target?.error || tx.error || capturedError;
+		};
+		tx.onabort = () => {
+			reject(tx.error || capturedError || /* @__PURE__ */ new Error("IndexedDB transaction aborted"));
+		};
+	});
+}
+var TOUCH_THROTTLE_MS, _pendingWrites, _luaVmQueues, ParsedTableCache;
+var init_ParsedTableCache = __esmMin((() => {
+	init_Configs();
+	init_Client();
+	init_LuaModuleLoader();
+	init_ResourceCache();
+	TOUCH_THROTTLE_MS = 6e4;
+	_pendingWrites = /* @__PURE__ */ new Map();
+	_luaVmQueues = /* @__PURE__ */ new WeakMap();
+	ParsedTableCache = class ParsedTableCache {
+		/**
+		* Whether parsed table caching is enabled.
+		* Also respects `ROConfig.parsedTableCache` (default: true).
+		* @var {boolean}
+		*/
+		static enabled = true;
+		/**
+		* Check if caching is active and IndexedDB is available.
+		*
+		* @returns {boolean}
+		*/
+		static isEnabled() {
+			if (!ParsedTableCache.enabled) return false;
+			if (Configs.get("parsedTableCache", true) === false) return false;
+			return ResourceCache.isAvailable();
+		}
+		/**
+		* Resolve the active namespace from runtime Configs.
+		*
+		* @returns {string}
+		*/
+		static getDefaultNamespace() {
+			return ResourceCache.buildNamespace(Configs.get("remoteClient", ""), Configs.get("cacheVersion", ""));
+		}
+		/**
+		* Normalize a source key (single filename or array of filenames).
+		*
+		* @param {string|string[]} sourceKey
+		* @returns {string}
+		*/
+		static normalizeSourceKey(sourceKey) {
+			if (Array.isArray(sourceKey)) return sourceKey.map((p) => ResourceCache.normalizePath(p).toLowerCase()).join("|");
+			return ResourceCache.normalizePath(sourceKey).toLowerCase();
+		}
+		/**
+		* Build the primary IndexedDB key for a parsed table entry.
+		* Overwriting the same key when file content changes prevents orphaned stale entries.
+		*
+		* @param {string} tableId
+		* @param {string} namespace
+		* @param {string|string[]} sourceKey
+		* @param {string} [charpage='default']
+		* @returns {string}
+		*/
+		static makeKey(tableId, namespace, sourceKey, charpage = "default") {
+			return `${tableId}::${namespace}::${ParsedTableCache.normalizeSourceKey(sourceKey)}::${charpage ? String(charpage).toLowerCase() : "default"}`;
+		}
+		/**
+		* Compute a deterministic content hash for one or more raw file buffers.
+		*
+		* @param {ArrayBuffer|ArrayBufferView|Array<ArrayBuffer|ArrayBufferView>} buffers
+		* @returns {Promise<string>}
+		*/
+		static async computeBytesHash(buffers) {
+			const list = Array.isArray(buffers) ? buffers : [buffers];
+			const parts = new Array(list.length);
+			for (let i = 0; i < list.length; ++i) parts[i] = await hashSingleBuffer(toUint8Array(list[i]));
+			return parts.join("+");
+		}
+		/**
+		* Retrieve a cached parsed table record.
+		*
+		* @param {string} tableId
+		* @param {string|string[]} sourceKey
+		* @param {string} [charpage='default']
+		* @param {string} [namespace]
+		* @returns {Promise<object|null>}
+		*/
+		static async get(tableId, sourceKey, charpage = "default", namespace = ParsedTableCache.getDefaultNamespace()) {
+			const db = await ResourceCache.open();
+			if (!db) return null;
+			const storeName = ResourceCache.parsedTablesStoreName;
+			if (!db.objectStoreNames.contains(storeName)) return null;
+			const key = ParsedTableCache.makeKey(tableId, namespace, sourceKey, charpage);
+			try {
+				return await promisifyRequest(db.transaction(storeName, "readonly").objectStore(storeName).get(key)) || null;
+			} catch (err) {
+				console.warn("[ParsedTableCache] Read failed for", tableId, err?.message || err);
+				return null;
+			}
+		}
+		/**
+		* Store a parsed table payload with its source content hash and parser version.
+		*
+		* @param {object} options
+		* @param {string} options.tableId
+		* @param {string|string[]} options.sourceKey
+		* @param {string} [options.charpage='default']
+		* @param {string} options.hash
+		* @param {any} options.payload
+		* @param {number} [options.parserVersion=1]
+		* @param {string} [options.namespace]
+		* @param {Array<{path: string, hash: string}>} [options.dependencies=[]]
+		* @returns {Promise<boolean>}
+		*/
+		static set({ tableId, sourceKey, charpage = "default", hash, payload, parserVersion = 1, namespace = ParsedTableCache.getDefaultNamespace(), dependencies = [] }) {
+			if (!tableId || !hash || payload === void 0) return Promise.resolve(false);
+			const normalizedSource = ParsedTableCache.normalizeSourceKey(sourceKey);
+			const cp = charpage ? String(charpage).toLowerCase() : "default";
+			const key = ParsedTableCache.makeKey(tableId, namespace, sourceKey, cp);
+			const existingPending = _pendingWrites.get(key);
+			if (existingPending && existingPending.hash === hash) return existingPending.promise;
+			const writePromise = (async () => {
+				if (existingPending) await existingPending.promise.catch(() => {});
+				const db = await ResourceCache.open();
+				if (!db) return false;
+				const storeName = ResourceCache.parsedTablesStoreName;
+				if (!db.objectStoreNames.contains(storeName)) return false;
+				const now = Date.now();
+				const record = {
+					key,
+					tableId,
+					namespace,
+					sourceKey: normalizedSource,
+					charpage: cp,
+					parserVersion,
+					hash,
+					dependencies: Array.isArray(dependencies) ? dependencies : [],
+					cachedAt: now,
+					lastAccessed: now,
+					payload
+				};
+				try {
+					await ParsedTableCache._putRecord(db, storeName, record);
+					return true;
+				} catch (err) {
+					if (isQuotaError(err)) {
+						if (await ParsedTableCache._evictOldest(db, storeName, 5) > 0) try {
+							await ParsedTableCache._putRecord(db, storeName, record);
+							return true;
+						} catch (retryErr) {
+							console.warn("[ParsedTableCache] Quota exceeded even after eviction for", tableId, retryErr?.message || retryErr);
+							return false;
+						}
+						console.warn("[ParsedTableCache] Quota exceeded for", tableId);
+						return false;
+					}
+					console.warn("[ParsedTableCache] Write failed for", tableId, err?.message || err);
+					return false;
+				}
+			})();
+			const pendingEntry = {
+				promise: writePromise,
+				hash
+			};
+			_pendingWrites.set(key, pendingEntry);
+			writePromise.finally(() => {
+				if (_pendingWrites.get(key) === pendingEntry) _pendingWrites.delete(key);
+			});
+			return writePromise;
+		}
+		/**
+		* Declarative cache-or-parse helper designed for any DB table loader.
+		*
+		* @param {object} options
+		* @param {string} options.tableId - Logical table identifier (e.g. 'itemInfo')
+		* @param {string|string[]} options.sourceKey - Source file path(s)
+		* @param {ArrayBuffer|ArrayBufferView|Array<ArrayBuffer|ArrayBufferView>} options.buffers - Raw file bytes
+		* @param {string} [options.charpage='default'] - Encoding used while parsing
+		* @param {number} [options.parserVersion=1] - Bump when parser output schema changes
+		* @param {string} [options.namespace] - Cache namespace (defaults to remoteClient + cacheVersion)
+		* @param {function(): Promise<any>|any} options.parse - Parser callback invoked on cache miss
+		* @param {function(any): boolean} [options.shouldCache] - Optional predicate; returning false skips caching and removes any stale entry
+		* @param {function(): Promise<Array<{path: string, hash: string}>>|Array<{path: string, hash: string}>} [options.getDependencies] - Optional resolver returning tracked dependency hashes after parse
+		* @param {function(Array<{path: string, hash: string}>): Promise<boolean>|boolean} [options.validateDependencies] - Optional validator checked before serving a cached entry that has dependencies
+		* @returns {Promise<{data: any, fromCache: boolean, hash: string|null}>}
+		*/
+		static async getOrParse({ tableId, sourceKey, buffers, charpage = "default", parserVersion = 1, namespace = ParsedTableCache.getDefaultNamespace(), parse, shouldCache, getDependencies, validateDependencies }) {
+			if (!ParsedTableCache.isEnabled()) return {
+				data: await parse(),
+				fromCache: false,
+				hash: null
+			};
+			let hash = null;
+			try {
+				hash = await ParsedTableCache.computeBytesHash(buffers);
+				const cached = await ParsedTableCache.get(tableId, sourceKey, charpage, namespace);
+				if (cached && cached.hash === hash && cached.parserVersion === parserVersion && cached.payload !== void 0) {
+					let depsValid = true;
+					if (Array.isArray(cached.dependencies) && cached.dependencies.length > 0) {
+						if (typeof validateDependencies !== "function") depsValid = false;
+						else depsValid = Boolean(await validateDependencies(cached.dependencies));
+					}
+					if (depsValid) {
+						ParsedTableCache._touch(cached);
+						return {
+							data: cached.payload,
+							fromCache: true,
+							hash
+						};
+					}
+				}
+			} catch (err) {
+				console.warn("[ParsedTableCache] Lookup failed, falling back to parser:", err?.message || err);
+			}
+			const data = await parse();
+			if (!(typeof shouldCache === "function" ? !!shouldCache(data) : true)) ParsedTableCache.delete(tableId, sourceKey, charpage, namespace);
+			else if (hash && data !== null && data !== void 0) {
+				let dependencies = [];
+				if (typeof getDependencies === "function") try {
+					const resolvedDeps = await getDependencies();
+					if (Array.isArray(resolvedDeps)) dependencies = resolvedDeps;
+				} catch (_err) {
+					dependencies = [];
+				}
+				ParsedTableCache.set({
+					tableId,
+					sourceKey,
+					charpage,
+					hash,
+					payload: data,
+					parserVersion,
+					namespace,
+					dependencies
+				});
+			}
+			return {
+				data,
+				fromCache: false,
+				hash
+			};
+		}
+		/**
+		* Load raw bytes for a tracked Lua dependency path (VFS or remote URL).
+		*
+		* @param {string} depPath
+		* @returns {Promise<Uint8Array|null>}
+		*/
+		static async loadLuaDependencyBytes(depPath) {
+			if (!depPath) return null;
+			if (LuaModuleLoader.isRemoteUrl(depPath)) try {
+				return await LuaModuleLoader.loadCandidateData(depPath);
+			} catch (_err) {
+				return null;
+			}
+			return new Promise((resolve) => {
+				Client.loadFile(depPath, (file) => {
+					if (!file) {
+						resolve(null);
+						return;
+					}
+					const bytes = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+					resolve(bytes && bytes.byteLength > 0 ? bytes : null);
+				}, () => resolve(null));
+			});
+		}
+		/**
+		* Build a fingerprint of the active LuaModuleLoader search configuration.
+		*
+		* @returns {string}
+		*/
+		static getLuaSearchConfigFingerprint() {
+			const paths = LuaModuleLoader.getSearchPaths();
+			const remoteBase = Configs.get("luaRemoteBaseUrl", "") || "";
+			return `${paths.join(";")}|${remoteBase}`;
+		}
+		static runSerializedForLuaVm(lua, task) {
+			return runSerializedForLuaVm(lua, task);
+		}
+		/**
+		* Convenience wrapper around `getOrParse` for Lua `.lub`/`.lua` table loaders.
+		* Automatically tracks resolved and missing Lua module/file lookups via `LuaModuleLoader`
+		* during `parse()`, and revalidates search configuration, candidate priority order,
+		* and winning-file hashes on subsequent cache lookups.
+		*
+		* @param {object} options
+		* @param {object} options.lua - Wasmoon Lua instance
+		* @param {string} options.tableId
+		* @param {string|string[]} options.sourceKey
+		* @param {ArrayBuffer|ArrayBufferView|Array<ArrayBuffer|ArrayBufferView>} options.buffers
+		* @param {string} [options.charpage='default']
+		* @param {number} [options.parserVersion=1]
+		* @param {string} [options.namespace]
+		* @param {function(): Promise<any>|any} options.parse
+		* @param {function(any): boolean} [options.shouldCache]
+		* @returns {Promise<{data: any, fromCache: boolean, hash: string|null}>}
+		*/
+		static async getOrParseLua({ lua, tableId, sourceKey, buffers, charpage = "default", parserVersion = 1, namespace = ParsedTableCache.getDefaultNamespace(), parse, shouldCache }) {
+			let trackedDependencies = [];
+			let hasUntrackedDeps = false;
+			return ParsedTableCache.getOrParse({
+				tableId,
+				sourceKey,
+				buffers,
+				charpage,
+				parserVersion,
+				namespace,
+				shouldCache: (data) => {
+					if (hasUntrackedDeps) return false;
+					return typeof shouldCache === "function" ? !!shouldCache(data) : true;
+				},
+				getDependencies: () => trackedDependencies,
+				validateDependencies: async (deps) => {
+					const currentSearchConfig = ParsedTableCache.getLuaSearchConfigFingerprint();
+					for (let i = 0; i < deps.length; ++i) {
+						const dep = deps[i];
+						if (!dep || !dep.target) return false;
+						if (dep.searchConfig !== void 0 && dep.searchConfig !== currentSearchConfig) return false;
+						const searchPathOverride = dep.searchPath ?? void 0;
+						const candidates = dep.kind === "file" ? LuaModuleLoader.resolveFileCandidates(dep.target, searchPathOverride) : LuaModuleLoader.resolveCandidates(dep.target, searchPathOverride);
+						let currentWinner = null;
+						let currentBytes = null;
+						for (let c = 0; c < candidates.length; ++c) {
+							const bytes = await ParsedTableCache.loadLuaDependencyBytes(candidates[c]);
+							if (bytes) {
+								currentWinner = candidates[c];
+								currentBytes = bytes;
+								break;
+							}
+						}
+						if (currentWinner !== dep.resolvedPath) return false;
+						if (currentWinner !== null) {
+							if (!dep.hash || !currentBytes) return false;
+							if (await ParsedTableCache.computeBytesHash(currentBytes) !== dep.hash) return false;
+						}
+					}
+					return true;
+				},
+				parse: () => runSerializedForLuaVm(lua, async () => {
+					const searchConfig = ParsedTableCache.getLuaSearchConfigFingerprint();
+					hasUntrackedDeps = false;
+					LuaModuleLoader.startDependencyTracking(lua);
+					try {
+						return await parse();
+					} finally {
+						const { lookups, untracked } = LuaModuleLoader.stopDependencyTracking(lua);
+						hasUntrackedDeps = untracked;
+						if (!untracked && lookups.length > 0) {
+							const recorded = [];
+							for (let i = 0; i < lookups.length; ++i) {
+								const dep = lookups[i];
+								const depHash = dep.resolvedPath && dep.bytes ? await ParsedTableCache.computeBytesHash(dep.bytes) : null;
+								recorded.push({
+									kind: dep.kind || "module",
+									target: dep.target,
+									searchPath: dep.searchPath ?? null,
+									resolvedPath: dep.resolvedPath || null,
+									hash: depHash,
+									searchConfig
+								});
+							}
+							trackedDependencies = recorded;
+						} else trackedDependencies = [];
+					}
+				})
+			});
+		}
+		/**
+		* Wait for all in-flight background writes to complete (useful for tests/diagnostics).
+		*
+		* @returns {Promise<void>}
+		*/
+		static async flush() {
+			if (_pendingWrites.size === 0) return;
+			await Promise.allSettled(Array.from(_pendingWrites.values(), (entry) => entry.promise));
+		}
+		/**
+		* Delete a single cached parsed table entry.
+		*
+		* @param {string} tableId
+		* @param {string|string[]} sourceKey
+		* @param {string} [charpage='default']
+		* @param {string} [namespace]
+		* @returns {Promise<boolean>}
+		*/
+		static async delete(tableId, sourceKey, charpage = "default", namespace = ParsedTableCache.getDefaultNamespace()) {
+			const db = await ResourceCache.open();
+			if (!db) return false;
+			const storeName = ResourceCache.parsedTablesStoreName;
+			if (!db.objectStoreNames.contains(storeName)) return false;
+			const key = ParsedTableCache.makeKey(tableId, namespace, sourceKey, charpage);
+			try {
+				const tx = db.transaction(storeName, "readwrite");
+				tx.objectStore(storeName).delete(key);
+				await awaitTransaction(tx);
+				return true;
+			} catch (err) {
+				console.warn("[ParsedTableCache] Delete failed for", tableId, err?.message || err);
+				return false;
+			}
+		}
+		/**
+		* Clear cached parsed tables for a specific tableId, or all parsed tables if omitted.
+		* Never touches the raw `resources` store.
+		*
+		* @param {string|null} [tableId=null]
+		* @returns {Promise<boolean>}
+		*/
+		static async clear(tableId = null) {
+			const db = await ResourceCache.open();
+			if (!db) return false;
+			const storeName = ResourceCache.parsedTablesStoreName;
+			if (!db.objectStoreNames.contains(storeName)) return false;
+			try {
+				const tx = db.transaction(storeName, "readwrite");
+				const store = tx.objectStore(storeName);
+				if (!tableId) {
+					store.clear();
+					await awaitTransaction(tx);
+					return true;
+				}
+				const index = store.index("byTableId");
+				const range = typeof IDBKeyRange !== "undefined" && IDBKeyRange.only ? IDBKeyRange.only(tableId) : tableId;
+				await new Promise((resolve, reject) => {
+					const cursorReq = index.openCursor(range);
+					cursorReq.onsuccess = (event) => {
+						const cursor = event.target.result;
+						if (cursor) {
+							cursor.delete();
+							cursor.continue();
+						} else resolve();
+					};
+					cursorReq.onerror = () => reject(cursorReq.error || /* @__PURE__ */ new Error("Cursor failed"));
+				});
+				await awaitTransaction(tx);
+				return true;
+			} catch (err) {
+				console.warn("[ParsedTableCache] Clear failed:", err?.message || err);
+				return false;
+			}
+		}
+		/**
+		* Retrieve parsed table cache statistics.
+		*
+		* @param {string|null} [tableId=null]
+		* @returns {Promise<{available: boolean, count: number, tableId: string|null}>}
+		*/
+		static async getStats(tableId = null) {
+			const db = await ResourceCache.open();
+			if (!db) return {
+				available: false,
+				count: 0,
+				tableId
+			};
+			const storeName = ResourceCache.parsedTablesStoreName;
+			if (!db.objectStoreNames.contains(storeName)) return {
+				available: false,
+				count: 0,
+				tableId
+			};
+			try {
+				const store = db.transaction(storeName, "readonly").objectStore(storeName);
+				const source = tableId ? store.index("byTableId") : store;
+				const range = tableId && typeof IDBKeyRange !== "undefined" && IDBKeyRange.only ? IDBKeyRange.only(tableId) : tableId || void 0;
+				let count = 0;
+				await new Promise((resolve, reject) => {
+					const cursorReq = range !== void 0 ? source.openCursor(range) : source.openCursor();
+					cursorReq.onsuccess = (event) => {
+						const cursor = event.target.result;
+						if (cursor) {
+							count++;
+							cursor.continue();
+						} else resolve();
+					};
+					cursorReq.onerror = () => reject(cursorReq.error || /* @__PURE__ */ new Error("Cursor failed"));
+				});
+				return {
+					available: true,
+					count,
+					tableId
+				};
+			} catch (err) {
+				console.warn("[ParsedTableCache] getStats failed:", err?.message || err);
+				return {
+					available: false,
+					count: 0,
+					tableId
+				};
+			}
+		}
+		/**
+		* Lazily update lastAccessed timestamp for LRU eviction.
+		*
+		* @param {object} entry
+		* @param {number} [now=Date.now()]
+		* @returns {Promise<void>}
+		*/
+		static async _touch(entry, now = Date.now()) {
+			if (!entry || !entry.key) return;
+			if (typeof entry.lastAccessed === "number" && now - entry.lastAccessed < TOUCH_THROTTLE_MS) return;
+			if (_pendingWrites.has(entry.key)) return;
+			const db = await ResourceCache.open();
+			if (!db) return;
+			const storeName = ResourceCache.parsedTablesStoreName;
+			if (!db.objectStoreNames.contains(storeName)) return;
+			try {
+				const tx = db.transaction(storeName, "readwrite");
+				const store = tx.objectStore(storeName);
+				const current = await promisifyRequest(store.get(entry.key));
+				if (current && current.hash === entry.hash) store.put({
+					...current,
+					lastAccessed: now
+				});
+				await awaitTransaction(tx);
+			} catch (_err) {}
+		}
+		static async _putRecord(db, storeName, record) {
+			const tx = db.transaction(storeName, "readwrite");
+			tx.objectStore(storeName).put(record);
+			await awaitTransaction(tx);
+		}
+		static async _evictOldest(db, storeName, maxEntries) {
+			let evicted = 0;
+			try {
+				const tx = db.transaction(storeName, "readwrite");
+				const index = tx.objectStore(storeName).index("byLastAccessed");
+				await new Promise((resolve, reject) => {
+					const cursorReq = index.openCursor();
+					cursorReq.onsuccess = (event) => {
+						const cursor = event.target.result;
+						if (cursor && evicted < maxEntries) {
+							cursor.delete();
+							evicted++;
+							cursor.continue();
+						} else resolve();
+					};
+					cursorReq.onerror = () => reject(cursorReq.error || /* @__PURE__ */ new Error("Eviction cursor failed"));
+				});
+				await awaitTransaction(tx);
+			} catch (_err) {}
+			return evicted;
+		}
+	};
+}));
 // src/DB/Effects/MapSkyData.js
 function fetchFile$7(path) {
 	return new Promise((resolve) => {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
-}
-async function createVm$11() {
-	const wasmUrl = (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default;
-	return (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
 }
 /**
 * Read the dump made by the lua above
@@ -107794,13 +111857,13 @@ async function createVm$11() {
 * @param {string} text
 * @returns {Object<string, object>}
 */
-function parseDump$1(text) {
-	const out = {};
+function parseSkyData(text) {
+	const result = {};
 	for (const line of text.split("\n")) {
 		if (!line) continue;
-		const [name, exists, color, fog, star, clouds, old] = line.split("|");
-		out[name.toLowerCase()] = {
-			exists: exists === "1",
+		const [name, exist, color, fog, star, clouds, old] = line.split("|");
+		result[name.toLowerCase()] = {
+			exists: exist === "1",
 			backgroundColor: color.split(",").map(Number),
 			backgroundFog: fog === "1",
 			stars: star === "1",
@@ -107813,31 +111876,93 @@ function parseDump$1(text) {
 			oldClouds: old ? old.split(",").map(Number).filter((id) => id !== -1) : []
 		};
 	}
+	return result;
+}
+/**
+* JS translation of the .lub accessors (IsExistMapSkyData, GetBackgroundColor,
+* IsBackGroundFog, IsDrawStar, GetCloudTypeNum/GetCloudInfo,
+* GetOldCloudTypeNum/GetOldCloudInfo), reading a plain MapSkyData-shaped table.
+*
+* Used as fallback when mapskydata.lub is missing or fails to run — the built-in
+* table in WeatherEffect.js is the same data converted from the official file.
+*
+* Note: the official GetCloudInfo returns Alpha_Dec_Time_Extra in the
+* fadeInRange slot (kRO bug). Reading the table directly we use the correct
+* Alpha_Inc_Time_Extra, matching what SkySim consumes.
+*
+* @param {Object<string, object>} table
+* @returns {Object<string, object>} same shape as parseSkyData()
+*/
+function readSkyTable(table) {
+	const out = {};
+	for (const [name, data] of Object.entries(table)) {
+		if (!data || typeof data !== "object") continue;
+		const bg = Array.isArray(data.BG_Color) ? data.BG_Color : [
+			0,
+			0,
+			0
+		];
+		const clouds = (data.Cloud_Effect || []).map((c) => ({
+			count: Number(c.Num) || 0,
+			range: Number(c.CullDist) || 0,
+			red: Number(c.Color && c.Color[0]) || 0,
+			green: Number(c.Color && c.Color[1]) || 0,
+			blue: Number(c.Color && c.Color[2]) || 0,
+			scaleBase: Number(c.Size) || 0,
+			scaleRange: Number(c.Size_Extra) || 0,
+			scaleAmplitude: Number(c.Expand_Rate) || 0,
+			fadeInBase: Number(c.Alpha_Inc_Time) || 0,
+			fadeInRange: Number(c.Alpha_Inc_Time_Extra) || 0,
+			fadeInStep: Number(c.Alpha_Inc_Speed) || 0,
+			fadeOutBase: Number(c.Alpha_Dec_Time) || 0,
+			fadeOutRange: Number(c.Alpha_Dec_Time_Extra) || 0,
+			fadeOutStep: Number(c.Alpha_Dec_Speed) || 0,
+			height: Number(c.Height) || 0,
+			heightRange: Number(c.Height_Extra) || 0,
+			renderFlag: Number(c.Render_Flag) || 0
+		}));
+		out[name.toLowerCase()] = {
+			exists: true,
+			backgroundColor: bg.map(Number),
+			backgroundFog: Boolean(data.BG_Fog),
+			stars: Boolean(data.Star_Effect),
+			clouds,
+			oldClouds: (data.Old_Cloud_Effect || []).map(Number).filter((id) => !Number.isNaN(id))
+		};
+	}
 	return out;
 }
 /**
 * Load the sky table
 *
 * @param {string} luaPath - DB.LUA_PATH
-* @param {object} [vm] - lua engine, a new one by default
 */
-async function load$9(luaPath, vm) {
+async function load$9(luaPath) {
 	const path = luaPath + "mapskydata/mapskydata.lub";
 	const data = await fetchFile$7(path);
-	if (!data) return false;
-	vm = vm || await createVm$11();
-	vm.mountFile(path, data);
-	try {
-		await vm.doFile(path);
-		let text = await vm.doString(DUMP$1);
-		if (text instanceof Uint8Array) text = new TextDecoder().decode(text);
-		Object.assign(skies, parseDump$1(String(text)));
+	if (!data) {
+		Object.assign(skies, readSkyTable(Weather.sky));
 		loaded$2 = true;
-	} catch (error) {
-		console.warn("[MapSkyData] ", error);
-	} finally {
-		vm.unmountFile(path);
+		return true;
 	}
+	await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
+		lua.mountFile(path, data);
+		try {
+			await lua.doFile(path);
+			let text = await lua.doString(SERIALIZE_SKY_TABLE);
+			if (text instanceof Uint8Array) text = new TextDecoder().decode(text);
+			Object.assign(skies, parseSkyData(String(text)));
+			loaded$2 = true;
+		} catch (error) {
+			console.warn("[MapSkyData] lua failed, using built-in table: ", error);
+			Object.assign(skies, readSkyTable(Weather.sky));
+			loaded$2 = true;
+		} finally {
+			try {
+				lua.unmountFile(path);
+			} catch (_err) {}
+		}
+	});
 	return loaded$2;
 }
 /**
@@ -107858,10 +111983,12 @@ function get$3(mapname) {
 function names$1() {
 	return Object.keys(skies);
 }
-var skies, loaded$2, CLOUD_FIELDS, DUMP$1, MapSkyData_default;
+var skies, loaded$2, CLOUD_FIELDS, SERIALIZE_SKY_TABLE, MapSkyData_default;
 var init_MapSkyData = __esmMin((() => {
 	init_Client();
-	init_preload_helper();
+	init_WeatherEffect();
+	init_LuaRuntime();
+	init_ParsedTableCache();
 	skies = {};
 	loaded$2 = false;
 	CLOUD_FIELDS = [
@@ -107883,36 +112010,44 @@ var init_MapSkyData = __esmMin((() => {
 		"heightRange",
 		"renderFlag"
 	];
-	DUMP$1 = `
-local lines = {}
-local function b(v) if v then return 1 end return 0 end
-for name in pairs(MapSkyData) do
-	local exists = IsExistMapSkyData(name)
-	local r, g, bl = GetBackgroundColor(name)
-	local fog = IsBackGroundFog(name)
-	local star = IsDrawStar(name)
-	local clouds = {}
-	for i = 1, (GetCloudTypeNum(name) or 0) do
-		local v = { GetCloudInfo(name, i) }
-		for k = 1, 17 do
-			if type(v[k]) == 'boolean' then v[k] = b(v[k]) end
-			v[k] = tostring(v[k] or 0)
+	SERIALIZE_SKY_TABLE = `
+	local lines = {}
+	local function boolCheck(v) if v then return 1 end return 0 end
+	local function call(fn, ...)
+		if type(fn) ~= 'function' then return nil end
+		local results = { pcall(fn, ...) }
+		if not results[1] then return nil end
+		return unpack(results, 2, 18)
+	end
+	if type(IsExistMapSkyData) ~= 'function' or type(GetBackgroundColor) ~= 'function' or type(IsBackGroundFog) ~= 'function' or type(IsDrawStar) ~= 'function' or type(GetCloudTypeNum) ~= 'function' or type(GetCloudInfo) ~= 'function' or type(GetOldCloudInfo) ~= 'function' or type(GetOldCloudTypeNum) ~= 'function' then
+		error('mapskydata api missing')
+	end
+	for name in pairs(MapSkyData) do
+		local exists = call(IsExistMapSkyData, name)
+		local red, green, blue = call(GetBackgroundColor, name)
+		local fog = call(IsBackGroundFog, name)
+		local star = call(IsDrawStar, name)
+		local clouds = {}
+		for i = 1, (call(GetCloudTypeNum, name) or 0) do
+			local cloudInfo = { call(GetCloudInfo, name, i) }
+			for k = 1, 17 do
+				if type(cloudInfo[k]) == 'boolean' then cloudInfo[k] = boolCheck(cloudInfo[k]) end
+				cloudInfo[k] = tostring(cloudInfo[k] or 0)
+			end
+			clouds[#clouds + 1] = table.concat(cloudInfo, ',', 1, 17)
 		end
-		clouds[#clouds + 1] = table.concat(v, ',', 1, 17)
+		local old = {}
+		for i = 1, (call(GetOldCloudTypeNum, name) or 0) do
+			old[#old + 1] = tostring(call(GetOldCloudInfo, name, i) or -1)
+		end
+		lines[#lines + 1] = table.concat({ name, 1, tostring(red or 0) .. ',' .. tostring(green or 0) .. ',' .. tostring(blue or 0), boolCheck(fog), boolCheck(star), table.concat(clouds, ';'), table.concat(old, ',') }, '|')
 	end
-	local old = {}
-	for i = 1, (GetOldCloudTypeNum(name) or 0) do
-		old[#old + 1] = tostring(GetOldCloudInfo(name, i) or -1)
-	end
-	lines[#lines + 1] = table.concat({ name, b(exists), tostring(r or 0) .. ',' .. tostring(g or 0) .. ',' .. tostring(bl or 0),
-		b(fog), b(star), table.concat(clouds, ';'), table.concat(old, ',') }, '|')
-end
-return table.concat(lines, '\\n')
+	return table.concat(lines, '\\n')
 `;
 	MapSkyData_default = {
 		load: load$9,
 		get: get$3,
-		parseDump: parseDump$1,
+		parseSkyData,
 		names: names$1
 	};
 }));
@@ -107923,26 +112058,27 @@ function fetchFile$6(path) {
 	});
 }
 /**
-* Run one lua file in the shared VM
+* Run one lua buffer in the shared VM
 *
 * @returns {Promise<boolean>} whether it ran
 */
-async function runFile$1(vm, path) {
-	const data = await fetchFile$6(path);
+async function runBuffer$1(path, data) {
 	if (!data) return false;
-	vm.mountFile(path, data);
+	lua.mountFile(path, data);
 	try {
-		await vm.doFile(path);
+		await lua.doFile(path);
 		return true;
 	} catch (error) {
 		console.warn(`[RobeLayer] ${path}: `, error);
 		return false;
 	} finally {
-		vm.unmountFile(path);
+		try {
+			lua.unmountFile(path);
+		} catch (_err) {}
 	}
 }
 function getFunction(vm, name) {
-	const value = vm.global.get(name);
+	const value = lua.global.get(name);
 	return typeof value === "function" ? value : null;
 }
 /**
@@ -107951,10 +112087,10 @@ function getFunction(vm, name) {
 * @param {object} vm - wasmoon engine with the files already run
 * @param {boolean} useNew - the `_New_` files loaded
 */
-function bind$2(vm, useNew) {
-	const onTop = getFunction(vm, useNew ? "_New_DrawOnTop" : "DrawOnTop");
-	const isTop = getFunction(vm, "IsTopLayer");
-	const priority = vm.global.get("TB_Layer_Priority");
+function bind$2(useNew) {
+	const onTop = getFunction(lua, useNew ? "_New_DrawOnTop" : "DrawOnTop");
+	const isTop = getFunction(lua, "IsTopLayer");
+	const priority = lua.global.get("TB_Layer_Priority");
 	const isHelm = priority && typeof priority.IsHelmRobe === "function" ? priority.IsHelmRobe : null;
 	state$2.drawOnTop = onTop;
 	state$2.isTopLayer = isTop;
@@ -107962,16 +112098,6 @@ function bind$2(vm, useNew) {
 	state$2.onTopCache.clear();
 	state$2.topCache.clear();
 	state$2.helmCache.clear();
-}
-async function createVm$10() {
-	const wasmUrl = (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default;
-	return (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
 }
 /**
 * Forget the last server's lua: no placement (the caller's own guess) and no robe alpha
@@ -107989,37 +112115,49 @@ function reset$4() {
 * Load the robe layer lua, in the client's order
 *
 * @param {string} luaPath - DB.LUA_PATH
-* @param {object} [vm] - lua engine, a new one by default
+* @param {function} onEnd - callback to invoke when loading is complete
 */
-async function load$8(luaPath, vm) {
+async function load$8(luaPath, onEnd) {
 	reset$4();
-	vm = vm || await createVm$10();
-	for (const file of DATA_FILES) await runFile$1(vm, luaPath + file);
-	const useNew = await runFile$1(vm, luaPath + "spreditinfo/_new_2dlayerdir_f.lub");
-	if (useNew) for (const file of NEW_FILES) await runFile$1(vm, luaPath + file);
-	bind$2(vm, useNew);
-	for (const file of ALPHA_FILES) await runFile$1(vm, luaPath + file);
-	await loadRobeAlpha(vm);
+	const newIndexPath = luaPath + "spreditinfo/_new_2dlayerdir_f.lub";
+	const [dataBuffers, newIndexBuffer, alphaBuffers] = await Promise.all([
+		Promise.all(DATA_FILES.map((file) => fetchFile$6(luaPath + file))),
+		fetchFile$6(newIndexPath),
+		Promise.all(ALPHA_FILES.map((file) => fetchFile$6(luaPath + file)))
+	]);
+	const newBuffers = newIndexBuffer ? await Promise.all(NEW_FILES.map((file) => fetchFile$6(luaPath + file))) : [];
+	await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
+		for (let i = 0; i < DATA_FILES.length; i++) await runBuffer$1(luaPath + DATA_FILES[i], dataBuffers[i]);
+		const useNew = await runBuffer$1(newIndexPath, newIndexBuffer);
+		if (useNew) for (let i = 0; i < NEW_FILES.length; i++) await runBuffer$1(luaPath + NEW_FILES[i], newBuffers[i]);
+		bind$2(useNew);
+		for (let i = 0; i < ALPHA_FILES.length; i++) await runBuffer$1(luaPath + ALPHA_FILES[i], alphaBuffers[i]);
+		await readRobeAlpha(onEnd);
+	});
 	return !!state$2.drawOnTop;
+}
+async function readRobeAlpha(onEnd) {
+	state$2.robeAlpha.clear();
+	try {
+		if (!getFunction(lua, "querytransparentiteminfo")) return;
+		await lua.doString("local t = {} for i = 1, 999 do local r, a, b, p = querytransparentiteminfo(i) if not r or r == 0 then break end t[#t + 1] = r .. ',' .. a .. ',' .. b .. ',' .. p end __ROBE_ALPHA = table.concat(t, ' ')");
+		let list = lua.global.get("__ROBE_ALPHA");
+		if (list instanceof Uint8Array) list = new TextDecoder().decode(list);
+		setRobeAlpha(String(list || ""));
+	} catch (error) {
+		console.warn("[RobeLayer] querytransparentiteminfo", error);
+	} finally {
+		if (typeof onEnd === "function") onEnd();
+	}
 }
 /**
 * CSession::LoadRobeAlpha: indexes 1 to 999 until one gives robe 0. Lua gives the four values at once (a JS call
 * of a lua function keeps only the first), so the list is read in lua.
 *
-* @param {object} vm
+* @param {function} onEnd - callback to invoke when loading is complete
 */
-async function loadRobeAlpha(vm) {
-	state$2.robeAlpha.clear();
-	if (!getFunction(vm, "querytransparentiteminfo")) return;
-	try {
-		await vm.doString("local t = {} for i = 1, 999 do local r, a, b, p = querytransparentiteminfo(i) if not r or r == 0 then break end t[#t + 1] = r .. ',' .. a .. ',' .. b .. ',' .. p end __ROBE_ALPHA = table.concat(t, ' ')");
-	} catch (error) {
-		console.warn("[RobeLayer] querytransparentiteminfo", error);
-		return;
-	}
-	let list = vm.global.get("__ROBE_ALPHA");
-	if (list instanceof Uint8Array) list = new TextDecoder().decode(list);
-	setRobeAlpha(String(list || ""));
+async function loadRobeAlpha(onEnd) {
+	return ParsedTableCache.runSerializedForLuaVm(lua, () => readRobeAlpha(onEnd));
 }
 /**
 * @param {string} list "robe,from,to,period" records separated by spaces
@@ -108112,7 +112250,8 @@ function placement(robe, sex, job, action, frame, dead) {
 var DATA_FILES, NEW_FILES, ALPHA_FILES, state$2, RobeLayer_default;
 var init_RobeLayer = __esmMin((() => {
 	init_Client();
-	init_preload_helper();
+	init_LuaRuntime();
+	init_ParsedTableCache();
 	DATA_FILES = [
 		"skillinfoz/jobinheritlist.lub",
 		"datainfo/accessoryid.lub",
@@ -108162,16 +112301,6 @@ function fetchFile$5(path) {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$9() {
-	const wasmUrl = (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default;
-	return (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
-}
 /**
 * Forget the last server's offsets
 */
@@ -108192,26 +112321,29 @@ function setOffsets(list) {
 * Load the lua and read every view it lists, for the eight directions and both sexes
 *
 * @param {string} luaPath - DB.LUA_PATH
-* @param {object} [vm] - lua engine, a new one by default
 * @return {Promise<number>} the offsets read
 */
-async function load$7(luaPath, vm) {
+async function load$7(luaPath) {
 	reset$3();
-	vm = vm || await createVm$9();
-	for (const file of FILES$5) {
-		const data = await fetchFile$5(luaPath + file);
-		if (!data) return 0;
-		vm.mountFile(file, data);
-		try {
-			await vm.doFile(file);
-		} finally {
-			vm.unmountFile(file);
+	const buffers = await Promise.all(FILES$5.map((file) => fetchFile$5(luaPath + file)));
+	if (buffers.some((data) => !data)) return 0;
+	await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
+		for (let i = 0; i < FILES$5.length; i++) {
+			const file = FILES$5[i];
+			lua.mountFile(file, buffers[i]);
+			try {
+				await lua.doFile(file);
+			} finally {
+				try {
+					lua.unmountFile(file);
+				} catch (_err) {}
+			}
 		}
-	}
-	await vm.doString("local t, seen = {}, {} for _, e in ipairs(OffsetItemPos.Doram or {}) do local c = e.ClassNum if c and not seen[c] then seen[c] = true for d = 0, 7 do for s = 0, 1 do local x, y = OffsetItemPos_GetOffsetForDoram(c, d, s) t[#t + 1] = c .. ',' .. d .. ',' .. s .. ',' .. (tonumber(x) or 0) .. ',' .. (tonumber(y) or 0) end end end end __DORAM_ITEM_OFFSET = table.concat(t, ' ')");
-	let list = vm.global.get("__DORAM_ITEM_OFFSET");
-	if (list instanceof Uint8Array) list = new TextDecoder().decode(list);
-	setOffsets(String(list || ""));
+		await lua.doString("local t, seen = {}, {} for _, e in ipairs(OffsetItemPos.Doram or {}) do local c = e.ClassNum if c and not seen[c] then seen[c] = true for d = 0, 7 do for s = 0, 1 do local x, y = OffsetItemPos_GetOffsetForDoram(c, d, s) t[#t + 1] = c .. ',' .. d .. ',' .. s .. ',' .. (tonumber(x) or 0) .. ',' .. (tonumber(y) or 0) end end end end __DORAM_ITEM_OFFSET = table.concat(t, ' ')");
+		let list = lua.global.get("__DORAM_ITEM_OFFSET");
+		if (list instanceof Uint8Array) list = new TextDecoder().decode(list);
+		setOffsets(String(list || ""));
+	});
 	return offsets.size;
 }
 /**
@@ -108237,7 +112369,8 @@ function offset(view, direction, sex) {
 var FILES$5, offsets, DoramItemOffset_default;
 var init_DoramItemOffset = __esmMin((() => {
 	init_Client();
-	init_preload_helper();
+	init_LuaRuntime();
+	init_ParsedTableCache();
 	FILES$5 = ["offsetitempos/offsetitempos_f.lub", "offsetitempos/offsetitempos.lub"];
 	offsets = /* @__PURE__ */ new Map();
 	DoramItemOffset_default = {
@@ -108611,16 +112744,6 @@ function fetchFile$4(path) {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$8() {
-	const wasmUrl = (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default;
-	return (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
-}
 function parsePairs(text, out) {
 	for (const pair of text.split(",")) {
 		const at = pair.indexOf("=");
@@ -108665,34 +112788,36 @@ function reset$2() {
 * Load the tables
 *
 * @param {string} luaPath - DB.LUA_PATH
-* @param {object} [vm] - lua engine, a new one by default
 */
-async function load$6(luaPath, vm) {
+async function load$6(luaPath) {
 	reset$2();
 	const files = await Promise.all(FILES$4.map((name) => fetchFile$4(luaPath + name)));
 	if (!files[4] || !files[5]) return false;
-	vm = vm || await createVm$8();
-	const mounted = [];
-	try {
-		for (let i = 0; i < FILES$4.length; i++) {
-			if (!files[i]) continue;
-			const path = luaPath + FILES$4[i];
-			vm.mountFile(path, files[i]);
-			mounted.push(path);
-			try {
-				await vm.doFile(path);
-			} catch (error) {
-				console.warn("[ShadowFactor] " + FILES$4[i], error);
+	await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
+		const mounted = [];
+		try {
+			for (let i = 0; i < FILES$4.length; i++) {
+				if (!files[i]) continue;
+				const path = luaPath + FILES$4[i];
+				lua.mountFile(path, files[i]);
+				mounted.push(path);
+				try {
+					await lua.doFile(path);
+				} catch (error) {
+					console.warn("[ShadowFactor] " + FILES$4[i], error);
+				}
 			}
+			let text = await lua.doString(DUMP);
+			if (text instanceof Uint8Array) text = new TextDecoder().decode(text);
+			apply$1(parseDump(text));
+		} catch (error) {
+			console.warn("[ShadowFactor] ", error);
+		} finally {
+			for (const path of mounted) try {
+				lua.unmountFile(path);
+			} catch (_err) {}
 		}
-		let text = await vm.doString(DUMP);
-		if (text instanceof Uint8Array) text = new TextDecoder().decode(text);
-		apply$1(parseDump(text));
-	} catch (error) {
-		console.warn("[ShadowFactor] ", error);
-	} finally {
-		mounted.forEach((path) => vm.unmountFile(path));
-	}
+	});
 	return loaded$1;
 }
 /**
@@ -108710,7 +112835,8 @@ var FILES$4, DUMP, factors, radii, loaded$1, ShadowFactor_default;
 var init_ShadowFactor = __esmMin((() => {
 	init_Client();
 	init_ShadowTable();
-	init_preload_helper();
+	init_LuaRuntime();
+	init_ParsedTableCache();
 	FILES$4 = [
 		"datainfo/npcidentity.lub",
 		"datainfo/jobidentity.lub",
@@ -108856,16 +112982,6 @@ function fetchFile$3(path) {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$7() {
-	const wasmUrl = (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default;
-	return (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
-}
 /**
 * CChampionMonsterMgr::AddItem: a job's size (the first one kept, as std::map::insert does)
 *
@@ -108898,10 +113014,9 @@ function reset$1() {
 /**
 * Run the client's file: AddItem and AddEffect as the client registers them, then main()
 *
-* @param {object} [vm] - lua engine, a new one by default
 * @returns {Promise<boolean>} whether a file was read
 */
-async function load$5(vm, files = FILES$3) {
+async function load$5(files = FILES$3) {
 	reset$1();
 	let file = null;
 	let path = null;
@@ -108913,28 +113028,31 @@ async function load$5(vm, files = FILES$3) {
 		}
 	}
 	if (!file) return false;
-	vm = vm || await createVm$7();
-	vm.global.set("AddItem", (job, size) => {
-		if (typeof job !== "number" || typeof size !== "number") return [false, "argument is must number"];
-		addItem$2(job | 0, size);
-		return [true, "good"];
+	await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
+		lua.global.set("AddItem", (job, size) => {
+			if (typeof job !== "number" || typeof size !== "number") return [false, "argument is must number"];
+			addItem$2(job | 0, size);
+			return [true, "good"];
+		});
+		lua.global.set("AddEffect", (job, effect) => {
+			if (typeof job !== "number" || typeof effect !== "number") return [false, "argument is must number"];
+			addEffect(job | 0, effect | 0);
+			return [true, "good"];
+		});
+		lua.mountFile(path, file);
+		try {
+			await lua.doFile(path);
+			await lua.doString("local ok, msg = main() if type(msg) ~= 'string' then error('second return value is not string...') end if not ok then error('error found :' .. msg) end");
+			loaded = true;
+		} catch (error) {
+			console.warn("[MonsterSizeEffect] " + path, error);
+			reset$1();
+		} finally {
+			try {
+				lua.unmountFile(path);
+			} catch (_err) {}
+		}
 	});
-	vm.global.set("AddEffect", (job, effect) => {
-		if (typeof job !== "number" || typeof effect !== "number") return [false, "argument is must number"];
-		addEffect(job | 0, effect | 0);
-		return [true, "good"];
-	});
-	vm.mountFile(path, file);
-	try {
-		await vm.doFile(path);
-		await vm.doString("local ok, msg = main() if type(msg) ~= 'string' then error('second return value is not string...') end if not ok then error('error found :' .. msg) end");
-		loaded = true;
-	} catch (error) {
-		console.warn("[MonsterSizeEffect] " + path, error);
-		reset$1();
-	} finally {
-		vm.unmountFile(path);
-	}
 	return loaded;
 }
 /**
@@ -109002,7 +113120,8 @@ var FILES$3, items, loaded, MonsterSizeEffect_default;
 var init_MonsterSizeEffect = __esmMin((() => {
 	init_Client();
 	init_LuaAliases();
-	init_preload_helper();
+	init_LuaRuntime();
+	init_ParsedTableCache();
 	FILES$3 = getFiles(false);
 	items = /* @__PURE__ */ new Map();
 	loaded = false;
@@ -140868,3182 +144987,6 @@ var init_SkillDelayList = __esmMin((() => {
 		SKFLAG_DISABLE_FIXEDCASTING_REDUCTION: SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION
 	});
 	_list$7 = null;
-}));
-// src/Core/LuaModuleLoader.js
-var DEFAULT_SEARCH_PATHS, OPTIONAL_RUNTIME_PATTERNS, _bufferCache, _inflight, _failureReasons, _vfsGeneration, _remoteGeneration, _lastClientLoadFile, _vmState, _dependencyTrackers, _vmProvenance, _requireStacks, BUILTIN_LUA_MODULES, _config$1, LUA_BOOTSTRAP_SCRIPT, LuaModuleLoader;
-var init_LuaModuleLoader = __esmMin((() => {
-	init_Client();
-	init_Configs();
-	init_MemoryManager();
-	init_CodepageManager();
-	DEFAULT_SEARCH_PATHS = Object.freeze([
-		"./?.lua",
-		"./?.lub",
-		"./?/init.lua",
-		"./?/init.lub",
-		"AI/?.lua",
-		"AI/?.lub",
-		"AI/USER_AI/?.lua",
-		"AI/USER_AI/?.lub",
-		"System/?.lub",
-		"System/?.lua",
-		"SystemEN/?.lub",
-		"SystemEN/?.lua",
-		"data/luafiles514/lua files/?.lub",
-		"data/luafiles514/lua files/?.lua"
-	]);
-	OPTIONAL_RUNTIME_PATTERNS = Object.freeze(["Timeouts", "AggressiveRelogPath"]);
-	_bufferCache = /* @__PURE__ */ new Map();
-	_inflight = /* @__PURE__ */ new Map();
-	_failureReasons = /* @__PURE__ */ new Map();
-	_vfsGeneration = 0;
-	_remoteGeneration = 0;
-	_lastClientLoadFile = Client.loadFile;
-	_vmState = /* @__PURE__ */ new WeakMap();
-	_dependencyTrackers = /* @__PURE__ */ new WeakMap();
-	_vmProvenance = /* @__PURE__ */ new WeakMap();
-	_requireStacks = /* @__PURE__ */ new WeakMap();
-	BUILTIN_LUA_MODULES = /* @__PURE__ */ new Set([
-		"_G",
-		"base",
-		"package",
-		"coroutine",
-		"string",
-		"table",
-		"math",
-		"io",
-		"os",
-		"debug",
-		"bit"
-	]);
-	_config$1 = {
-		searchPaths: [...DEFAULT_SEARCH_PATHS],
-		vfsLoader: null,
-		urlFetcher: null,
-		remoteBaseUrl: ""
-	};
-	LUA_BOOTSTRAP_SCRIPT = `
-do
-	local _raw_loadfile = _G.__ro_orig_loadfile or loadfile
-	local _raw_dofile = _G.__ro_orig_dofile or dofile
-	local _raw_pcall = _G.__ro_orig_pcall or pcall
-	local _raw_xpcall = _G.__ro_orig_xpcall or xpcall
-
-	_G.__ro_orig_loadfile = _raw_loadfile
-	_G.__ro_orig_dofile = _raw_dofile
-	_G.__ro_orig_pcall = _raw_pcall
-	_G.__ro_orig_xpcall = _raw_xpcall
-
-	package = package or {}
-	package.loaded = package.loaded or {}
-	package.preload = package.preload or {}
-	package.loaders = package.loaders or {}
-	package.searchers = package.loaders
-
-	local _sentinel = {}
-
-	local function pack_vararg(...)
-		return { n = select('#', ...), ... }
-	end
-
-	-- Coroutine-safe pcall so yielding a JS Promise inside an async thread works across pcall
-	pcall = function(fn, ...)
-		if coroutine.running() == nil then
-			return _raw_pcall(fn, ...)
-		end
-		if type(fn) ~= 'function' then
-			local mt = getmetatable(fn)
-			if not (mt and mt.__call) then
-				return _raw_pcall(fn, ...)
-			end
-			local callable = fn
-			fn = function(...)
-				return callable(...)
-			end
-		end
-		local ok_co, co = _raw_pcall(coroutine.create, fn)
-		if not ok_co then
-			local native_fn = fn
-			co = coroutine.create(function(...)
-				return native_fn(...)
-			end)
-		end
-		local args = pack_vararg(...)
-		while true do
-			local res = pack_vararg(coroutine.resume(co, unpack(args, 1, args.n)))
-			if not res[1] then
-				return false, res[2]
-			end
-			if coroutine.status(co) == 'dead' then
-				return unpack(res, 1, res.n)
-			end
-			args = pack_vararg(coroutine.yield(unpack(res, 2, res.n)))
-		end
-	end
-
-	xpcall = function(fn, errhandler)
-		if coroutine.running() == nil then
-			return _raw_xpcall(fn, errhandler)
-		end
-		local res = pack_vararg(pcall(fn))
-		if res[1] then
-			return unpack(res, 1, res.n)
-		end
-		if type(errhandler) == 'function' then
-			local ok, transformed = pcall(errhandler, res[2])
-			if ok then
-				return false, transformed
-			end
-			return false, transformed
-		end
-		return false, res[2]
-	end
-
-	-- Searcher 1: package.preload
-	local function preload_searcher(modname)
-		if type(package.preload) ~= 'table' then
-			return "\\n\\t'package.preload' must be a table"
-		end
-		local loader = package.preload[modname]
-		if loader == nil then
-			return "\\n\\tno field package.preload['" .. tostring(modname) .. "']"
-		end
-		return loader
-	end
-
-	-- Searcher 2: roBrowserLegacy VFS / MemoryManager / Remote URL / MEMFS searcher
-	local function vfs_searcher(modname)
-		local is_async = coroutine.running() ~= nil
-		local search_path = type(package.path) == 'string' and package.path or ''
-		local resolved = __ro_resolve_module(modname, search_path, is_async)
-		if (not resolved or not resolved.found) and is_async and (not resolved or resolved.needsAsync ~= false) then
-			local promise = __ro_fetch_module_async(modname, search_path)
-			if promise ~= nil then
-				coroutine.yield(promise)
-			end
-			resolved = __ro_resolve_module(modname, search_path, false)
-		end
-
-		if not resolved or not resolved.found then
-			if resolved and type(resolved.triedMessage) == 'string' and resolved.triedMessage ~= '' then
-				return resolved.triedMessage
-			end
-			return "\\n\\tno file '" .. tostring(modname) .. "'"
-		end
-
-		local chunk, load_err = _raw_loadfile(resolved.memfsPath)
-		if not chunk then
-			error(
-				"error loading module '" ..
-					tostring(modname) ..
-					"' from file '" ..
-					tostring(resolved.candidate or resolved.memfsPath) ..
-					"':\\n\\t" ..
-					tostring(load_err),
-				3
-			)
-		end
-		return chunk
-	end
-
-	-- Install searchers (replacing native filesystem .lua and .so/.dll C loaders on first init)
-	local existing_custom = {}
-	if _G.__ro_loaders_initialized then
-		for i = 3, #package.loaders do
-			if type(package.loaders[i]) == 'function' then
-				table.insert(existing_custom, package.loaders[i])
-			end
-		end
-	end
-	_G.__ro_loaders_initialized = true
-	for i = #package.loaders, 1, -1 do
-		package.loaders[i] = nil
-	end
-	package.loaders[1] = preload_searcher
-	package.loaders[2] = vfs_searcher
-	for i = 1, #existing_custom do
-		package.loaders[i + 2] = existing_custom[i]
-	end
-	package.searchers = package.loaders
-
-	-- Standard Lua 5.1 require() with circular-dependency detection and VFS/async support
-	require = function(modname)
-		if type(modname) ~= 'string' and type(modname) ~= 'number' then
-			error("bad argument #1 to 'require' (string expected, got " .. type(modname) .. ")", 2)
-		end
-		modname = tostring(modname)
-
-		local current = package.loaded[modname]
-		if current == _sentinel then
-			error("loop or previous error loading module '" .. modname .. "'", 2)
-		end
-		if current ~= nil and current ~= false then
-			if type(__ro_on_require_cached) == 'function' then
-				__ro_on_require_cached(modname)
-			end
-			return current
-		end
-
-		local searchers = package.loaders or package.searchers
-		if type(searchers) ~= 'table' then
-			error("'package.loaders' must be a table", 2)
-		end
-
-		if type(__ro_on_require_start) == 'function' then
-			__ro_on_require_start(modname)
-		end
-
-		local errors = {}
-		local loader = nil
-		local matched_searcher = nil
-		for i = 1, #searchers do
-			local searcher = searchers[i]
-			if type(searcher) == 'function' then
-				local ok, res = pcall(function()
-					return searcher(modname)
-				end)
-				if not ok then
-					if type(__ro_on_require_end) == 'function' then
-						__ro_on_require_end(modname, false)
-					end
-					error(res, 2)
-				end
-				if type(res) == 'function' then
-					loader = res
-					matched_searcher = searcher
-					break
-				elseif type(res) == 'string' then
-					table.insert(errors, res)
-				end
-			end
-		end
-
-		if loader == nil then
-			if type(__ro_on_require_end) == 'function' then
-				__ro_on_require_end(modname, false)
-			end
-			error("module '" .. modname .. "' not found:" .. table.concat(errors), 2)
-		end
-
-		if matched_searcher ~= vfs_searcher and type(__ro_on_require_untracked) == 'function' then
-			__ro_on_require_untracked(modname)
-		end
-
-		package.loaded[modname] = _sentinel
-		local ok, result = pcall(function()
-			return loader(modname)
-		end)
-		if not ok then
-			if package.loaded[modname] == _sentinel then
-				package.loaded[modname] = nil
-			end
-			if type(__ro_on_require_end) == 'function' then
-				__ro_on_require_end(modname, false)
-			end
-			error(result, 2)
-		end
-
-		if result ~= nil then
-			package.loaded[modname] = result
-		elseif package.loaded[modname] == nil or package.loaded[modname] == _sentinel then
-			package.loaded[modname] = true
-		end
-
-		if type(__ro_on_require_end) == 'function' then
-			__ro_on_require_end(modname, true)
-		end
-
-		return package.loaded[modname]
-	end
-
-	-- VFS-aware loadfile()
-	loadfile = function(filename)
-		if filename == nil then
-			return _raw_loadfile()
-		end
-		filename = tostring(filename)
-		local is_async = coroutine.running() ~= nil
-		local search_path = type(package.path) == 'string' and package.path or ''
-		local resolved = __ro_resolve_file(filename, search_path, is_async)
-		if (not resolved or not resolved.found) and is_async and (not resolved or resolved.needsAsync ~= false) then
-			local promise = __ro_fetch_file_async(filename, search_path)
-			if promise ~= nil then
-				coroutine.yield(promise)
-			end
-			resolved = __ro_resolve_file(filename, search_path, false)
-		end
-		if resolved and resolved.found then
-			return _raw_loadfile(resolved.memfsPath)
-		end
-		return _raw_loadfile(filename)
-	end
-
-	-- VFS-aware dofile()
-	dofile = function(filename)
-		local chunk, err = loadfile(filename)
-		if not chunk then
-			error(err, 2)
-		end
-		return chunk()
-	end
-end
-`;
-	LuaModuleLoader = class LuaModuleLoader {
-		/**
-		* Default search path templates.
-		*
-		* @type {ReadonlyArray<string>}
-		*/
-		static DEFAULT_SEARCH_PATHS = DEFAULT_SEARCH_PATHS;
-		/**
-		* Configure global module resolution behavior.
-		*
-		* @param {object} [options={}]
-		* @param {string|string[]} [options.searchPaths] - Replace global search paths
-		* @param {string|string[]} [options.prependSearchPaths] - Prepend search paths to existing list
-		* @param {string|string[]} [options.appendSearchPaths] - Append search paths to existing list
-		* @param {Function|null} [options.vfsLoader] - Custom VFS loader `(filename) => Promise<Uint8Array|ArrayBuffer|string>`
-		* @param {Function|null} [options.urlFetcher] - Custom URL fetcher `(url) => Promise<Uint8Array|ArrayBuffer|string>`
-		* @param {string} [options.remoteBaseUrl] - Optional remote base URL for fallback HTTP resolution
-		*/
-		static configure(options = {}) {
-			if (options.searchPaths !== void 0) _config$1.searchPaths = LuaModuleLoader.parseSearchPathsInput(options.searchPaths);
-			if (options.prependSearchPaths !== void 0) {
-				const prepended = LuaModuleLoader.parseSearchPathsInput(options.prependSearchPaths);
-				_config$1.searchPaths = LuaModuleLoader.dedupeArray([...prepended, ..._config$1.searchPaths]);
-			}
-			if (options.appendSearchPaths !== void 0) {
-				const appended = LuaModuleLoader.parseSearchPathsInput(options.appendSearchPaths);
-				_config$1.searchPaths = LuaModuleLoader.dedupeArray([..._config$1.searchPaths, ...appended]);
-			}
-			if (options.vfsLoader !== void 0) {
-				_config$1.vfsLoader = options.vfsLoader;
-				_vfsGeneration++;
-				for (const key of _failureReasons.keys()) if (!LuaModuleLoader.isRemoteUrl(key)) _failureReasons.delete(key);
-				for (const key of _inflight.keys()) if (!LuaModuleLoader.isRemoteUrl(key)) _inflight.delete(key);
-			}
-			if (options.urlFetcher !== void 0) {
-				_config$1.urlFetcher = options.urlFetcher;
-				_remoteGeneration++;
-				for (const key of _failureReasons.keys()) if (LuaModuleLoader.isRemoteUrl(key)) _failureReasons.delete(key);
-				for (const key of _inflight.keys()) if (LuaModuleLoader.isRemoteUrl(key)) _inflight.delete(key);
-			}
-			if (options.remoteBaseUrl !== void 0) {
-				_config$1.remoteBaseUrl = options.remoteBaseUrl || "";
-				_remoteGeneration++;
-				for (const key of _failureReasons.keys()) if (LuaModuleLoader.isRemoteUrl(key)) _failureReasons.delete(key);
-			}
-		}
-		/**
-		* Reset global configuration to defaults.
-		*/
-		static resetConfig() {
-			_config$1.searchPaths = [...DEFAULT_SEARCH_PATHS];
-			_config$1.vfsLoader = null;
-			_config$1.urlFetcher = null;
-			_config$1.remoteBaseUrl = "";
-			_vfsGeneration++;
-			_remoteGeneration++;
-			_inflight.clear();
-			_failureReasons.clear();
-		}
-		/**
-		* Start recording resolved Lua module/file dependencies for a VM.
-		*
-		* @param {object} lua - Wasmoon Lua instance
-		*/
-		static startDependencyTracking(lua) {
-			if (!lua || typeof lua !== "object") return;
-			_dependencyTrackers.set(lua, {
-				lookups: /* @__PURE__ */ new Map(),
-				untracked: false
-			});
-		}
-		/**
-		* Mark the active dependency tracker and any in-progress require frames as having
-		* an unprovenanced dependency (preventing persistent parsed-table caching).
-		*
-		* @param {object} lua - Wasmoon Lua instance
-		*/
-		static markUntrackedDependency(lua) {
-			if (!lua || typeof lua !== "object") return;
-			const tracker = _dependencyTrackers.get(lua);
-			if (tracker) tracker.untracked = true;
-			const stack = _requireStacks.get(lua);
-			if (stack) for (let i = 0; i < stack.length; ++i) stack[i].untracked = true;
-		}
-		/**
-		* Record a resolved (or missing) Lua module/file lookup outcome into any active
-		* dependency tracker and in-progress `require()` provenance frames.
-		*
-		* @param {object} lua - Wasmoon Lua instance
-		* @param {object} lookup
-		* @param {'module'|'file'} [lookup.kind='module']
-		* @param {string} lookup.target - Original requested module name or filename
-		* @param {string|null} [lookup.searchPath=null] - Active Lua `package.path` when resolved
-		* @param {string|null} [lookup.resolvedPath=null] - Winning candidate path/URL, or null if not found
-		* @param {Uint8Array|ArrayBuffer|null} [lookup.bytes=null] - Raw bytes of the winning candidate
-		*/
-		static recordLookup(lua, lookup) {
-			if (!lua || !lookup || !lookup.target) return;
-			const tracker = _dependencyTrackers.get(lua);
-			const stack = _requireStacks.get(lua);
-			if (!tracker && (!stack || stack.length === 0)) return;
-			const kind = lookup.kind === "file" ? "file" : "module";
-			const searchPath = lookup.searchPath ?? null;
-			const resolvedPath = lookup.resolvedPath || null;
-			const bytes = lookup.bytes ? LuaModuleLoader.toLocalUint8Array(lookup.bytes) : null;
-			const key = `${kind}::${lookup.target}::${searchPath === null ? "<default>" : searchPath}`;
-			const entry = {
-				kind,
-				target: lookup.target,
-				searchPath,
-				resolvedPath,
-				bytes: bytes && bytes.byteLength > 0 ? bytes : null
-			};
-			if (tracker) tracker.lookups.set(key, entry);
-			if (stack) for (let i = 0; i < stack.length; ++i) stack[i].lookups.set(key, entry);
-		}
-		/**
-		* Called at the Lua `require()` boundary when a module is returned from `package.loaded`.
-		* Propagates the module's recorded provenance (including transitive lookups) into the
-		* active tracker and any enclosing `require()` frames, or marks untracked if provenance
-		* is unavailable for a non-builtin module.
-		*
-		* @param {object} lua
-		* @param {string|Uint8Array} modname
-		*/
-		static onRequireCached(lua, modname) {
-			const decoded = LuaModuleLoader.decodeLuaString(modname);
-			if (!decoded || BUILTIN_LUA_MODULES.has(decoded)) return;
-			const provenanceMap = _vmProvenance.get(lua);
-			const prov = provenanceMap ? provenanceMap.get(decoded) : null;
-			if (!prov) {
-				LuaModuleLoader.markUntrackedDependency(lua);
-				return;
-			}
-			const tracker = _dependencyTrackers.get(lua);
-			const stack = _requireStacks.get(lua);
-			if (prov.untracked) LuaModuleLoader.markUntrackedDependency(lua);
-			for (const [key, entry] of prov.lookups.entries()) {
-				if (tracker) tracker.lookups.set(key, entry);
-				if (stack) for (let i = 0; i < stack.length; ++i) stack[i].lookups.set(key, entry);
-			}
-		}
-		/**
-		* Called at the start of a new `require(modname)` load in Lua.
-		*
-		* @param {object} lua
-		* @param {string|Uint8Array} modname
-		*/
-		static onRequireStart(lua, modname) {
-			if (!lua || typeof lua !== "object") return;
-			const decoded = LuaModuleLoader.decodeLuaString(modname);
-			let stack = _requireStacks.get(lua);
-			if (!stack) {
-				stack = [];
-				_requireStacks.set(lua, stack);
-			}
-			stack.push({
-				modname: decoded,
-				lookups: /* @__PURE__ */ new Map(),
-				untracked: false
-			});
-		}
-		/**
-		* Called at the end of a `require(modname)` load in Lua.
-		*
-		* @param {object} lua
-		* @param {string|Uint8Array} modname
-		* @param {boolean} succeeded
-		*/
-		static onRequireEnd(lua, modname, succeeded) {
-			if (!lua || typeof lua !== "object") return;
-			const stack = _requireStacks.get(lua);
-			if (!stack || stack.length === 0) return;
-			const decoded = LuaModuleLoader.decodeLuaString(modname);
-			let matchIdx = stack.length - 1;
-			if (decoded) while (matchIdx >= 0 && stack[matchIdx].modname !== decoded) matchIdx--;
-			if (matchIdx < 0) return;
-			const frame = stack[matchIdx];
-			stack.length = matchIdx;
-			if (succeeded && frame && frame.modname) {
-				let provenanceMap = _vmProvenance.get(lua);
-				if (!provenanceMap) {
-					provenanceMap = /* @__PURE__ */ new Map();
-					_vmProvenance.set(lua, provenanceMap);
-				}
-				provenanceMap.set(frame.modname, {
-					lookups: frame.lookups,
-					untracked: frame.untracked
-				});
-			}
-		}
-		/**
-		* Record a resolved dependency path and its raw bytes if tracking is active for `lua`.
-		*
-		* @param {object} lua - Wasmoon Lua instance
-		* @param {string} candidate - Resolved module/file path or URL
-		* @param {Uint8Array|ArrayBuffer|null} data - Raw file bytes
-		*/
-		static recordDependency(lua, candidate, data) {
-			if (!lua || !candidate) return;
-			LuaModuleLoader.recordLookup(lua, {
-				kind: "file",
-				target: candidate,
-				searchPath: null,
-				resolvedPath: candidate,
-				bytes: data
-			});
-		}
-		/**
-		* Stop recording dependencies for `lua` and return `{ lookups, untracked }`.
-		*
-		* @param {object} lua - Wasmoon Lua instance
-		* @returns {{ lookups: Array<{kind: 'module'|'file', target: string, searchPath: string|null, resolvedPath: string|null, bytes: Uint8Array|null}>, untracked: boolean }}
-		*/
-		static stopDependencyTracking(lua) {
-			if (!lua || typeof lua !== "object") return {
-				lookups: [],
-				untracked: false
-			};
-			const tracker = _dependencyTrackers.get(lua);
-			_dependencyTrackers.delete(lua);
-			if (!tracker) return {
-				lookups: [],
-				untracked: false
-			};
-			return {
-				lookups: Array.from(tracker.lookups.entries()).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0).map(([, entry]) => entry),
-				untracked: tracker.untracked
-			};
-		}
-		/**
-		* Read bytes for a synchronously resolved candidate and record its lookup outcome when tracking is active.
-		*
-		* @param {object} lua
-		* @param {{ kind: 'module'|'file', target: string, searchPath?: string|null, candidate?: string, memfsPath?: string }} info
-		*/
-		static _trackSyncResolution(lua, info) {
-			const stack = _requireStacks.get(lua);
-			if (!lua || !info || !info.target || !_dependencyTrackers.has(lua) && (!stack || stack.length === 0)) return;
-			let bytes = info.candidate ? _bufferCache.get(info.candidate) || null : null;
-			if (!bytes && info.candidate && lua?.luaApi?.module?.FS && info.memfsPath) try {
-				bytes = lua.luaApi.module.FS.readFile(info.memfsPath);
-			} catch (_err) {
-				bytes = null;
-			}
-			LuaModuleLoader.recordLookup(lua, {
-				kind: info.kind,
-				target: info.target,
-				searchPath: info.searchPath ?? null,
-				resolvedPath: info.candidate || null,
-				bytes
-			});
-		}
-		/**
-		* Clear internal module buffer, in-flight, and negative-lookup caches.
-		* Increments the VFS and remote cache generation tokens so any pending in-flight requests
-		* from a previous client/archive or remote session cannot repopulate the cache.
-		*/
-		static clearCache() {
-			_vfsGeneration++;
-			_remoteGeneration++;
-			_bufferCache.clear();
-			_inflight.clear();
-			_failureReasons.clear();
-			_lastClientLoadFile = Client.loadFile;
-		}
-		/**
-		* Invalidate negative lookup cache and drop stale in-flight VFS requests
-		* if `Client.loadFile` reference has changed. Increments `_vfsGeneration` so
-		* an older in-flight VFS request's late failure cannot repopulate negative cache entries.
-		*/
-		static syncClientLoaderState() {
-			if (Client.loadFile !== _lastClientLoadFile) {
-				_lastClientLoadFile = Client.loadFile;
-				_vfsGeneration++;
-				for (const key of _failureReasons.keys()) if (!LuaModuleLoader.isRemoteUrl(key)) _failureReasons.delete(key);
-				for (const key of _inflight.keys()) if (!LuaModuleLoader.isRemoteUrl(key)) _inflight.delete(key);
-			}
-		}
-		static toLocalUint8Array(input) {
-			if (input instanceof Uint8Array) return input;
-			if (ArrayBuffer.isView(input)) {
-				const view = new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
-				const copy = new Uint8Array(view.length);
-				copy.set(view);
-				return copy;
-			}
-			if (input instanceof ArrayBuffer || Object.prototype.toString.call(input) === "[object ArrayBuffer]" || input && typeof input === "object" && typeof input.byteLength === "number" && typeof input.slice === "function") {
-				const view = new Uint8Array(input);
-				const copy = new Uint8Array(view.length);
-				copy.set(view);
-				return copy;
-			}
-			return null;
-		}
-		/**
-		* Decode a string value passed from Wasmoon Lua into JavaScript.
-		* In roBrowserLegacy's custom Wasmoon build, non-empty Lua strings arrive in JS callbacks
-		* as `Uint8Array` views into Wasm memory (`HEAPU8`).
-		*
-		* @param {Uint8Array|ArrayBuffer|string|number|null|undefined} value
-		* @returns {string}
-		*/
-		static decodeLuaString(value) {
-			if (typeof value === "string") return value;
-			if (value === null || value === void 0) return "";
-			const bytes = LuaModuleLoader.toLocalUint8Array(value);
-			if (bytes) return CodepageManager.decode(bytes, "utf-8");
-			return String(value);
-		}
-		/**
-		* Convert raw file content (`Uint8Array`, `ArrayBuffer`, view, or `string`) to a `Uint8Array`.
-		* Strips a 3-byte UTF-8 BOM (`0xEF 0xBB 0xBF`) if present on text scripts while preserving
-		* binary `.lub` bytecode (`\x1bLua...`) and non-UTF-8 (EUC-KR / Windows-1252) byte sequences.
-		*
-		* @param {Uint8Array|ArrayBuffer|ArrayBufferView|string} data
-		* @returns {Uint8Array}
-		*/
-		static normalizeBuffer(data) {
-			let bytes = LuaModuleLoader.toLocalUint8Array(data);
-			if (bytes) bytes = new Uint8Array(bytes);
-			else if (typeof data === "string") bytes = CodepageManager.encode(data, "utf-8");
-			else throw new Error(`Unsupported Lua module data type: ${typeof data}`);
-			if (bytes.length >= 3 && bytes[0] === 239 && bytes[1] === 187 && bytes[2] === 191) return bytes.subarray(3);
-			return bytes;
-		}
-		/**
-		* Check whether a buffer contains compiled Lua 5.1 binary bytecode (`\x1bLua`).
-		*
-		* @param {Uint8Array} bytes
-		* @returns {boolean}
-		*/
-		static isBinaryLub(bytes) {
-			const buf = LuaModuleLoader.toLocalUint8Array(bytes);
-			return Boolean(buf && buf.length >= 4 && buf[0] === 27 && buf[1] === 76 && buf[2] === 117 && buf[3] === 97);
-		}
-		/**
-		* Check if a target string is an HTTP(S) URL.
-		*
-		* @param {string} target
-		* @returns {boolean}
-		*/
-		static isRemoteUrl(target) {
-			return typeof target === "string" && /^https?:\/\//i.test(target.trim());
-		}
-		/**
-		* Deduplicate an array while preserving order.
-		*
-		* @template T
-		* @param {T[]} items
-		* @returns {T[]}
-		*/
-		static dedupeArray(items) {
-			const seen = /* @__PURE__ */ new Set();
-			const out = [];
-			for (const item of items) if (item && !seen.has(item)) {
-				seen.add(item);
-				out.push(item);
-			}
-			return out;
-		}
-		/**
-		* Parse search paths from a semicolon-delimited string or string array.
-		*
-		* @param {string|string[]} input
-		* @returns {string[]}
-		*/
-		static parseSearchPathsInput(input) {
-			if (!input) return [];
-			if (Array.isArray(input)) {
-				const expanded = [];
-				for (const entry of input) if (typeof entry === "string") for (const part of entry.split(";")) {
-					const trimmed = part.trim();
-					if (trimmed) expanded.push(trimmed);
-				}
-				return LuaModuleLoader.dedupeArray(expanded);
-			}
-			if (typeof input === "string") return LuaModuleLoader.dedupeArray(input.split(";").map((part) => part.trim()).filter(Boolean));
-			return [];
-		}
-		/**
-		* Format an array of search path templates into a Lua `package.path` string.
-		*
-		* @param {string[]} searchPaths
-		* @returns {string}
-		*/
-		static formatPackagePath(searchPaths) {
-			return LuaModuleLoader.parseSearchPathsInput(searchPaths).join(";");
-		}
-		/**
-		* When `usingEnglishProject` is enabled, prefer `SystemEN/` search templates
-		* ahead of `System/` while preserving the relative order of all other entries.
-		*
-		* @param {string[]} searchPaths
-		* @returns {string[]}
-		*/
-		static prioritizeEnglishProjectPaths(searchPaths) {
-			if (!Configs.get("usingEnglishProject", false)) return searchPaths;
-			if (searchPaths.findIndex((p) => /^System\//i.test(p)) === -1) return searchPaths;
-			const systemEnPaths = [];
-			const remaining = [];
-			for (let i = 0; i < searchPaths.length; i++) {
-				const entry = searchPaths[i];
-				if (/^SystemEN\//i.test(entry)) systemEnPaths.push(entry);
-				else remaining.push(entry);
-			}
-			if (systemEnPaths.length === 0) return searchPaths;
-			const insertIdx = remaining.findIndex((p) => /^System\//i.test(p));
-			remaining.splice(insertIdx, 0, ...systemEnPaths);
-			return remaining;
-		}
-		/**
-		* Resolve effective search paths for a Lua VM.
-		* Distinguishes an omitted `overrideSearchPaths` (`undefined`/`null`) from an
-		* explicitly empty path (`''` or `[]`), which returns `[]` to disable path-template lookups.
-		*
-		* @param {object} [lua] - Wasmoon Lua instance
-		* @param {string|string[]|null} [overrideSearchPaths] - Explicit search paths override
-		* @returns {string[]}
-		*/
-		static getSearchPaths(lua = null, overrideSearchPaths = void 0) {
-			if (overrideSearchPaths !== void 0 && overrideSearchPaths !== null) return LuaModuleLoader.parseSearchPathsInput(overrideSearchPaths);
-			const configPaths = Configs.get("luaSearchPaths", null);
-			const fromConfigs = configPaths ? LuaModuleLoader.parseSearchPathsInput(configPaths) : [];
-			if (lua && _vmState.has(lua)) {
-				const state = _vmState.get(lua);
-				if (state && Array.isArray(state.searchPaths)) return LuaModuleLoader.dedupeArray([...fromConfigs, ...LuaModuleLoader.prioritizeEnglishProjectPaths(state.searchPaths)]);
-			}
-			const basePaths = LuaModuleLoader.prioritizeEnglishProjectPaths([..._config$1.searchPaths]);
-			if (fromConfigs.length > 0) return LuaModuleLoader.dedupeArray([...fromConfigs, ...basePaths]);
-			return basePaths;
-		}
-		/**
-		* Read the live `package.path` from a Lua VM (or format an explicit override if provided).
-		*
-		* @param {object} lua - Wasmoon Lua instance
-		* @param {string|string[]} [overrideSearchPaths]
-		* @returns {string}
-		*/
-		static getCurrentPackagePath(lua, overrideSearchPaths = void 0) {
-			if (overrideSearchPaths !== void 0 && overrideSearchPaths !== null) return LuaModuleLoader.formatPackagePath(overrideSearchPaths);
-			if (lua && typeof lua.doStringSync === "function") {
-				const raw = lua.doStringSync("return (type(package) == \"table\" and type(package.path) == \"string\") and package.path or \"\"");
-				return LuaModuleLoader.decodeLuaString(raw);
-			}
-			return LuaModuleLoader.formatPackagePath(LuaModuleLoader.getSearchPaths(lua));
-		}
-		/**
-		* Normalize a VFS path (converting backslashes to forward slashes, collapsing duplicate
-		* slashes, and stripping leading `./` or `/`).
-		*
-		* @param {string} rawPath
-		* @returns {string}
-		*/
-		static normalizeVfsPath(rawPath) {
-			if (typeof rawPath !== "string") return "";
-			const trimmed = rawPath.trim();
-			if (!trimmed) return "";
-			if (LuaModuleLoader.isRemoteUrl(trimmed)) return trimmed;
-			return trimmed.replace(/\\/g, "/").replace(/\/+/g, "/").replace(/^(?:\.\/)+/, "").replace(/^\/+/, "");
-		}
-		/**
-		* Convert a canonical candidate path or remote URL into an Emscripten `MEMFS` path.
-		* Always returns an absolute POSIX path starting with `/`.
-		*
-		* @param {string} candidate
-		* @returns {string}
-		*/
-		static toMemfsPath(candidate) {
-			if (LuaModuleLoader.isRemoteUrl(candidate)) return `/__remote__/${candidate.trim().replace(/^https?:\/\//i, (match) => `${match.slice(0, -3).toLowerCase()}/`).replace(/[?#*:<>|"\\]/g, "_").replace(/\/+/g, "/")}`;
-			return `/${LuaModuleLoader.normalizeVfsPath(candidate)}`;
-		}
-		/**
-		* Translate a Lua module identifier (e.g., `"module.submodule"`, `"AI\\Const.lua"`,
-		* `"./AI/Util"`, or `"https://example.com/script.lua"`) into an ordered list of
-		* candidate VFS paths and/or remote URLs according to configured search paths.
-		*
-		* @param {string} modname - Module name passed to `require()`
-		* @param {string|string[]} [searchPaths] - Search path templates (`package.path`)
-		* @param {object} [lua] - Optional Lua VM instance for VM-scoped default search paths
-		* @returns {string[]} Ordered list of unique candidate paths/URLs
-		*/
-		static resolveCandidates(modname, searchPaths = void 0, lua = null) {
-			const raw = LuaModuleLoader.decodeLuaString(modname).trim();
-			if (!raw) return [];
-			const candidates = [];
-			if (LuaModuleLoader.isRemoteUrl(raw)) {
-				candidates.push(raw);
-				const withoutQuery = raw.split(/[?#]/)[0];
-				if (!/\.(lua|lub)$/i.test(withoutQuery) && raw === withoutQuery) {
-					candidates.push(`${raw}.lua`);
-					candidates.push(`${raw}.lub`);
-				}
-				return LuaModuleLoader.dedupeArray(candidates);
-			}
-			const templates = LuaModuleLoader.getSearchPaths(lua, searchPaths);
-			if (templates.length === 0) return [];
-			const normalized = LuaModuleLoader.normalizeVfsPath(raw);
-			if (!normalized) return [];
-			const extMatch = normalized.match(/\.(lua|lub)$/i);
-			const hasExplicitExt = Boolean(extMatch);
-			const explicitExt = hasExplicitExt ? extMatch[0].toLowerCase() : null;
-			const baseWithoutExt = hasExplicitExt ? normalized.slice(0, -extMatch[0].length) : normalized;
-			const dottedAsSlash = baseWithoutExt.replace(/\./g, "/").replace(/\/+/g, "/");
-			if (hasExplicitExt) {
-				candidates.push(normalized);
-				if (dottedAsSlash !== baseWithoutExt) candidates.push(`${dottedAsSlash}${explicitExt}`);
-				for (const tpl of templates) if (tpl.toLowerCase().endsWith(explicitExt)) {
-					candidates.push(LuaModuleLoader.applyTemplate(tpl, baseWithoutExt));
-					if (dottedAsSlash !== baseWithoutExt) candidates.push(LuaModuleLoader.applyTemplate(tpl, dottedAsSlash));
-				}
-			}
-			for (const tpl of templates) {
-				candidates.push(LuaModuleLoader.applyTemplate(tpl, dottedAsSlash));
-				if (baseWithoutExt !== dottedAsSlash && baseWithoutExt.includes("/")) candidates.push(LuaModuleLoader.applyTemplate(tpl, baseWithoutExt));
-			}
-			const remoteBase = _config$1.remoteBaseUrl || Configs.get("luaRemoteBaseUrl", "");
-			if (remoteBase && LuaModuleLoader.isRemoteUrl(remoteBase)) {
-				const baseClean = remoteBase.replace(/\/+$/, "");
-				if (hasExplicitExt) candidates.push(`${baseClean}/${normalized}`);
-				else {
-					candidates.push(`${baseClean}/${dottedAsSlash}.lua`);
-					candidates.push(`${baseClean}/${dottedAsSlash}.lub`);
-				}
-			}
-			return LuaModuleLoader.dedupeArray(candidates);
-		}
-		/**
-		* Resolve candidate paths for direct file operations (`loadfile` / `dofile`).
-		* Prioritizes the exact normalized file path before falling back to search paths.
-		*
-		* @param {string} filename
-		* @param {string|string[]} [searchPaths]
-		* @param {object} [lua]
-		* @returns {string[]}
-		*/
-		static resolveFileCandidates(filename, searchPaths = void 0, lua = null) {
-			const raw = LuaModuleLoader.decodeLuaString(filename).trim();
-			if (!raw) return [];
-			if (LuaModuleLoader.isRemoteUrl(raw)) return [raw];
-			const normalized = LuaModuleLoader.normalizeVfsPath(raw);
-			const candidates = [normalized];
-			if (!/\.(lua|lub)$/i.test(normalized)) {
-				candidates.push(`${normalized}.lua`);
-				candidates.push(`${normalized}.lub`);
-			}
-			const moduleCandidates = LuaModuleLoader.resolveCandidates(normalized, searchPaths, lua);
-			return LuaModuleLoader.dedupeArray([...candidates, ...moduleCandidates]);
-		}
-		/**
-		* Apply a single Lua `package.path` template (e.g. `"AI/?.lua"` or `"https://host/?.lua"`)
-		* to a normalized module path.
-		*
-		* @param {string} template
-		* @param {string} modPath
-		* @returns {string}
-		*/
-		static applyTemplate(template, modPath) {
-			const replaced = template.replace(/\?/g, modPath);
-			if (LuaModuleLoader.isRemoteUrl(replaced)) return replaced.replace(/^(https?:\/\/)(.*)$/i, (_, proto, rest) => `${proto}${rest.replace(/\/+/g, "/")}`);
-			return LuaModuleLoader.normalizeVfsPath(replaced);
-		}
-		/**
-		* Check if a file exists at `memfsPath` inside a Wasmoon Lua VM's Emscripten `MEMFS`.
-		*
-		* @param {object} lua - Wasmoon Lua instance
-		* @param {string} memfsPath
-		* @returns {boolean}
-		*/
-		static hasMemfsFile(lua, memfsPath) {
-			const fs = lua && lua.luaApi && lua.luaApi.module && lua.luaApi.module.FS;
-			if (!fs || !memfsPath) return false;
-			try {
-				const stat = fs.stat(memfsPath);
-				return Boolean(stat && fs.isFile(stat.mode));
-			} catch (_err) {
-				return false;
-			}
-		}
-		/**
-		* Mount a `Uint8Array` buffer into a Wasmoon Lua VM's Emscripten `MEMFS`,
-		* creating parent directories as needed.
-		*
-		* @param {object} lua - Wasmoon Lua instance
-		* @param {string} memfsPath - Target path in MEMFS
-		* @param {Uint8Array|ArrayBuffer|string} data - Raw file content
-		* @returns {string} Normalized MEMFS path
-		*/
-		static mountBuffer(lua, memfsPath, data) {
-			const fs = lua && lua.luaApi && lua.luaApi.module && lua.luaApi.module.FS;
-			if (!fs) throw new Error("Invalid Wasmoon Lua instance: missing Emscripten FS");
-			const bytes = LuaModuleLoader.normalizeBuffer(data);
-			const cleanPath = "/" + memfsPath.replace(/\\/g, "/").replace(/^(?:\.\/)+/, "").replace(/^\/+/, "");
-			const lastSlash = cleanPath.lastIndexOf("/");
-			if (lastSlash > 0) {
-				const dirSegments = cleanPath.slice(1, lastSlash).split("/").filter(Boolean);
-				let currentDir = "";
-				for (const segment of dirSegments) {
-					currentDir += `/${segment}`;
-					try {
-						fs.mkdir(currentDir);
-					} catch (_err) {}
-				}
-			}
-			fs.writeFile(cleanPath, bytes);
-			const normalizedCandidate = LuaModuleLoader.normalizeVfsPath(cleanPath);
-			if (normalizedCandidate) _failureReasons.delete(normalizedCandidate);
-			return cleanPath;
-		}
-		/**
-		* Register a module/file buffer directly in the shared cache (and optionally mount into a VM).
-		*
-		* @param {string} candidatePath - VFS path or URL
-		* @param {Uint8Array|ArrayBuffer|string} data - Module content (`.lua` source or `.lub` bytecode)
-		* @param {object} [lua] - Optional Lua VM to immediately mount into
-		* @returns {Uint8Array}
-		*/
-		static registerModuleBuffer(candidatePath, data, lua = null) {
-			const canonical = LuaModuleLoader.isRemoteUrl(candidatePath) ? candidatePath.trim() : LuaModuleLoader.normalizeVfsPath(candidatePath);
-			const bytes = LuaModuleLoader.normalizeBuffer(data);
-			_bufferCache.set(canonical, bytes);
-			_failureReasons.delete(canonical);
-			if (lua) {
-				const memfsPath = LuaModuleLoader.toMemfsPath(canonical);
-				LuaModuleLoader.mountBuffer(lua, memfsPath, bytes);
-			}
-			return bytes;
-		}
-		/**
-		* Check whether a candidate has already been probed and confirmed missing
-		* in the current archive generation.
-		*
-		* @param {object|null} lua - Wasmoon Lua instance
-		* @param {string} candidate - Canonical candidate path or URL
-		* @returns {boolean}
-		*/
-		static isKnownMissing(lua, candidate) {
-			LuaModuleLoader.syncClientLoaderState();
-			if (LuaModuleLoader.isRemoteUrl(candidate)) return false;
-			if (!_failureReasons.has(candidate)) return false;
-			const memfsPath = LuaModuleLoader.toMemfsPath(candidate);
-			if (lua && LuaModuleLoader.hasMemfsFile(lua, memfsPath) || _bufferCache.has(candidate)) {
-				_failureReasons.delete(candidate);
-				return false;
-			}
-			if (MemoryManager.exist(candidate) && MemoryManager.get(candidate) !== null && MemoryManager.get(candidate) !== void 0) {
-				_failureReasons.delete(candidate);
-				return false;
-			}
-			return true;
-		}
-		/**
-		* Attempt to resolve a single candidate synchronously from:
-		* 1. The Lua VM's Emscripten `MEMFS`
-		* 2. `LuaModuleLoader`'s shared `_bufferCache`
-		* 3. `MemoryManager` (if already loaded into roBrowserLegacy's asset memory cache)
-		*
-		* @param {object} lua - Wasmoon Lua instance
-		* @param {string} candidate - Candidate VFS path or remote URL
-		* @returns {{ found: boolean, memfsPath?: string, candidate: string, source?: string }}
-		*/
-		static resolveCandidateSync(lua, candidate) {
-			const memfsPath = LuaModuleLoader.toMemfsPath(candidate);
-			if (LuaModuleLoader.hasMemfsFile(lua, memfsPath)) return {
-				found: true,
-				memfsPath,
-				candidate,
-				source: "memfs"
-			};
-			if (!LuaModuleLoader.isRemoteUrl(candidate)) {
-				const relDotPath = `./${candidate}`;
-				if (LuaModuleLoader.hasMemfsFile(lua, relDotPath)) return {
-					found: true,
-					memfsPath: relDotPath,
-					candidate,
-					source: "memfs"
-				};
-			}
-			if (_bufferCache.has(candidate)) {
-				const cachedBytes = _bufferCache.get(candidate);
-				return {
-					found: true,
-					memfsPath: LuaModuleLoader.mountBuffer(lua, memfsPath, cachedBytes),
-					candidate,
-					source: "cache"
-				};
-			}
-			if (!LuaModuleLoader.isRemoteUrl(candidate) && MemoryManager.exist(candidate)) {
-				const memData = MemoryManager.get(candidate);
-				if (memData !== null && memData !== void 0) {
-					const bytes = LuaModuleLoader.normalizeBuffer(memData);
-					_bufferCache.set(candidate, bytes);
-					_failureReasons.delete(candidate);
-					return {
-						found: true,
-						memfsPath: LuaModuleLoader.mountBuffer(lua, memfsPath, bytes),
-						candidate,
-						source: "memory"
-					};
-				}
-			}
-			return {
-				found: false,
-				candidate
-			};
-		}
-		/**
-		* Format a standard Lua `package.loaders` diagnostic message for a list of tried candidates.
-		*
-		* @param {string[]} candidates
-		* @returns {string}
-		*/
-		static formatTriedMessage(candidates) {
-			if (!candidates || candidates.length === 0) return "\n	no file ''";
-			return candidates.map((candidate) => {
-				const reason = _failureReasons.get(candidate);
-				if (reason && LuaModuleLoader.isRemoteUrl(candidate)) return `\n\tno file '${candidate}' (${reason})`;
-				return `\n\tno file '${candidate}'`;
-			}).join("");
-		}
-		/**
-		* Synchronously resolve a module name across all configured candidate paths.
-		* When `options.asyncMode` is `true`, stops at the first uncached candidate that
-		* has not yet been checked asynchronously so a lower-priority cached candidate
-		* never overrides a higher-priority uncached `package.path` entry.
-		*
-		* @param {object} lua - Wasmoon Lua instance
-		* @param {string|Uint8Array} modname - Module name
-		* @param {string|Uint8Array} [searchPathStr] - Current `package.path` from Lua
-		* @param {object} [options={}]
-		* @param {boolean} [options.asyncMode=false] - Whether caller can yield to fetch unchecked candidates
-		* @returns {{ found: boolean, needsAsync?: boolean, memfsPath?: string, candidate?: string, source?: string, candidates: string[], triedMessage?: string }}
-		*/
-		static resolveModuleSync(lua, modname, searchPathStr = void 0, options = {}) {
-			const decodedMod = LuaModuleLoader.decodeLuaString(modname);
-			const decodedSearch = searchPathStr === void 0 || searchPathStr === null ? void 0 : LuaModuleLoader.decodeLuaString(searchPathStr);
-			const candidates = LuaModuleLoader.resolveCandidates(decodedMod, decodedSearch, lua);
-			const asyncMode = Boolean(options && options.asyncMode);
-			for (const candidate of candidates) {
-				const res = LuaModuleLoader.resolveCandidateSync(lua, candidate);
-				if (res.found) {
-					LuaModuleLoader._trackSyncResolution(lua, {
-						kind: "module",
-						target: decodedMod,
-						searchPath: decodedSearch,
-						candidate: res.candidate,
-						memfsPath: res.memfsPath
-					});
-					return {
-						found: true,
-						needsAsync: false,
-						memfsPath: res.memfsPath,
-						candidate: res.candidate,
-						source: res.source,
-						candidates
-					};
-				}
-				if (asyncMode && !LuaModuleLoader.isKnownMissing(lua, candidate)) return {
-					found: false,
-					needsAsync: true,
-					candidates,
-					triedMessage: LuaModuleLoader.formatTriedMessage(candidates)
-				};
-			}
-			LuaModuleLoader._trackSyncResolution(lua, {
-				kind: "module",
-				target: decodedMod,
-				searchPath: decodedSearch,
-				candidate: null
-			});
-			return {
-				found: false,
-				needsAsync: false,
-				candidates,
-				triedMessage: LuaModuleLoader.formatTriedMessage(candidates)
-			};
-		}
-		/**
-		* Synchronously resolve a direct file path (`loadfile` / `dofile`).
-		* When `options.asyncMode` is `true`, stops at the first uncached candidate that
-		* has not yet been checked asynchronously.
-		*
-		* @param {object} lua - Wasmoon Lua instance
-		* @param {string|Uint8Array} filename - File path or URL
-		* @param {string|Uint8Array} [searchPathStr] - Current `package.path` from Lua
-		* @param {object} [options={}]
-		* @param {boolean} [options.asyncMode=false] - Whether caller can yield to fetch unchecked candidates
-		* @returns {{ found: boolean, needsAsync?: boolean, memfsPath?: string, candidate?: string, source?: string, candidates: string[], triedMessage?: string }}
-		*/
-		static resolveFileSync(lua, filename, searchPathStr = void 0, options = {}) {
-			const decodedFile = LuaModuleLoader.decodeLuaString(filename);
-			const decodedSearch = searchPathStr === void 0 || searchPathStr === null ? void 0 : LuaModuleLoader.decodeLuaString(searchPathStr);
-			const candidates = LuaModuleLoader.resolveFileCandidates(decodedFile, decodedSearch, lua);
-			const asyncMode = Boolean(options && options.asyncMode);
-			for (const candidate of candidates) {
-				const res = LuaModuleLoader.resolveCandidateSync(lua, candidate);
-				if (res.found) {
-					LuaModuleLoader._trackSyncResolution(lua, {
-						kind: "file",
-						target: decodedFile,
-						searchPath: decodedSearch,
-						candidate: res.candidate,
-						memfsPath: res.memfsPath
-					});
-					return {
-						found: true,
-						needsAsync: false,
-						memfsPath: res.memfsPath,
-						candidate: res.candidate,
-						source: res.source,
-						candidates
-					};
-				}
-				if (asyncMode && !LuaModuleLoader.isKnownMissing(lua, candidate)) return {
-					found: false,
-					needsAsync: true,
-					candidates,
-					triedMessage: LuaModuleLoader.formatTriedMessage(candidates)
-				};
-			}
-			LuaModuleLoader._trackSyncResolution(lua, {
-				kind: "file",
-				target: decodedFile,
-				searchPath: decodedSearch,
-				candidate: null
-			});
-			return {
-				found: false,
-				needsAsync: false,
-				candidates,
-				triedMessage: LuaModuleLoader.formatTriedMessage(candidates)
-			};
-		}
-		/**
-		* Load a VFS candidate asynchronously through `Client.loadFile` (or configured `vfsLoader`).
-		*
-		* @param {string} candidate - Normalized VFS path
-		* @param {object} [options={}]
-		* @returns {Promise<Uint8Array>}
-		*/
-		static loadVfsCandidate(candidate, options = {}) {
-			LuaModuleLoader.syncClientLoaderState();
-			if (_bufferCache.has(candidate)) return Promise.resolve(_bufferCache.get(candidate));
-			if (_inflight.has(candidate)) return _inflight.get(candidate);
-			if (!options.vfsLoader && LuaModuleLoader.isKnownMissing(null, candidate)) return Promise.reject(new Error(_failureReasons.get(candidate)));
-			const vfsLoader = options.vfsLoader || _config$1.vfsLoader;
-			const generation = _vfsGeneration;
-			const promise = new Promise((resolve, reject) => {
-				if (typeof vfsLoader === "function") {
-					Promise.resolve().then(() => vfsLoader(candidate)).then((data) => {
-						if (data === null || data === void 0) throw new Error(`VFS file not found: ${candidate}`);
-						const bytes = LuaModuleLoader.normalizeBuffer(data);
-						if (_vfsGeneration === generation) {
-							_bufferCache.set(candidate, bytes);
-							_failureReasons.delete(candidate);
-						}
-						resolve(bytes);
-					}).catch((err) => {
-						const msg = err && err.message || String(err || "VFS load failed");
-						if (_vfsGeneration === generation) _failureReasons.set(candidate, msg);
-						reject(new Error(msg));
-					});
-					return;
-				}
-				if (MemoryManager.exist(candidate)) {
-					const existing = MemoryManager.get(candidate);
-					if (existing !== null && existing !== void 0) {
-						const bytes = LuaModuleLoader.normalizeBuffer(existing);
-						if (_vfsGeneration === generation) {
-							_bufferCache.set(candidate, bytes);
-							_failureReasons.delete(candidate);
-						}
-						resolve(bytes);
-						return;
-					}
-				}
-				let settled = false;
-				const onSuccess = (data) => {
-					if (settled) return;
-					settled = true;
-					try {
-						if (_vfsGeneration !== generation) MemoryManager.remove(null, candidate);
-						if (data === null || data === void 0) {
-							const msg = `Empty VFS response for "${candidate}"`;
-							if (_vfsGeneration === generation) _failureReasons.set(candidate, msg);
-							reject(new Error(msg));
-							return;
-						}
-						const bytes = LuaModuleLoader.normalizeBuffer(data);
-						if (_vfsGeneration === generation) {
-							_bufferCache.set(candidate, bytes);
-							_failureReasons.delete(candidate);
-						}
-						resolve(bytes);
-					} catch (err) {
-						const msg = err && err.message || String(err);
-						if (_vfsGeneration === generation) _failureReasons.set(candidate, msg);
-						reject(err);
-					}
-				};
-				const onError = (err) => {
-					if (settled) return;
-					settled = true;
-					const msg = err && err.message || String(err || `File not found in VFS: ${candidate}`);
-					if (_vfsGeneration === generation) _failureReasons.set(candidate, msg);
-					reject(new Error(msg));
-				};
-				try {
-					Client.loadFile(candidate, onSuccess, onError);
-				} catch (err) {
-					onError(err);
-				}
-			}).finally(() => {
-				if (_inflight.get(candidate) === promise) _inflight.delete(candidate);
-			});
-			_inflight.set(candidate, promise);
-			return promise;
-		}
-		/**
-		* Fetch a remote HTTP(S) URL candidate asynchronously using `fetch` (or configured `urlFetcher`).
-		* Validates HTTP status and rejects HTML error pages (e.g. SPA fallback index.html).
-		*
-		* @param {string} url - Remote HTTP(S) URL
-		* @param {object} [options={}]
-		* @returns {Promise<Uint8Array>}
-		*/
-		static fetchUrlCandidate(url, options = {}) {
-			if (_bufferCache.has(url)) return Promise.resolve(_bufferCache.get(url));
-			if (_inflight.has(url)) return _inflight.get(url);
-			const urlFetcher = options.urlFetcher || _config$1.urlFetcher;
-			const generation = _remoteGeneration;
-			const promise = Promise.resolve().then(async () => {
-				let rawData;
-				if (typeof urlFetcher === "function") {
-					rawData = await urlFetcher(url);
-					if (rawData === null || rawData === void 0) throw new Error(`Empty response from URL: ${url}`);
-				} else {
-					if (typeof fetch !== "function") throw new Error(`Global fetch is not available to load URL: ${url}`);
-					const response = await fetch(url, {
-						method: "GET",
-						headers: { Accept: "application/octet-stream, text/plain, */*" }
-					});
-					if (!response || !response.ok) {
-						const status = response ? `${response.status} ${response.statusText}`.trim() : "Network error";
-						throw new Error(`HTTP ${status}`);
-					}
-					rawData = await response.arrayBuffer();
-				}
-				const bytes = LuaModuleLoader.normalizeBuffer(rawData);
-				if (!LuaModuleLoader.isBinaryLub(bytes) && bytes.length > 0) {
-					const preview = CodepageManager.decode(bytes.subarray(0, Math.min(bytes.length, 256)), "utf-8").trimStart().toLowerCase();
-					if (preview.startsWith("<!doctype html") || preview.startsWith("<html")) throw new Error("Server returned HTML page instead of Lua/LUB module");
-				}
-				if (_remoteGeneration === generation) {
-					_bufferCache.set(url, bytes);
-					_failureReasons.delete(url);
-				}
-				return bytes;
-			}).catch((err) => {
-				const msg = err && err.message || String(err || "Remote fetch failed");
-				if (_remoteGeneration === generation) _failureReasons.set(url, msg);
-				throw new Error(msg);
-			}).finally(() => {
-				if (_inflight.get(url) === promise) _inflight.delete(url);
-			});
-			_inflight.set(url, promise);
-			return promise;
-		}
-		/**
-		* Load a single candidate from either a remote URL or VFS.
-		*
-		* @param {string} candidate
-		* @param {object} [options={}]
-		* @returns {Promise<Uint8Array>}
-		*/
-		static loadCandidateData(candidate, options = {}) {
-			if (LuaModuleLoader.isRemoteUrl(candidate)) return LuaModuleLoader.fetchUrlCandidate(candidate, options);
-			return LuaModuleLoader.loadVfsCandidate(candidate, options);
-		}
-		/**
-		* Asynchronously resolve and mount a module (or direct file) across its candidate list
-		* in strict search-path order (checking each candidate synchronously first, then asynchronously
-		* before advancing to the next candidate), and recursively preload any static dependencies
-		* discovered in `.lua` source text.
-		*
-		* @param {object} lua - Wasmoon Lua instance
-		* @param {string|Uint8Array} target - Module name or file path
-		* @param {string|Uint8Array} [searchPathStr] - Lua `package.path` string
-		* @param {object} [options={}]
-		* @param {boolean} [options.isFile=false] - Whether `target` is a direct file (`loadfile`/`dofile`)
-		* @param {boolean} [options.preloadNested=true] - Whether to recursively preload static dependencies
-		* @param {Set<string>} [options.visited] - Internal cycle-prevention set for nested preloading
-		* @returns {Promise<{ found: boolean, memfsPath?: string, candidate?: string, source?: string, candidates: string[], triedMessage?: string }>}
-		*/
-		static async fetchModuleAsync(lua, target, searchPathStr = void 0, options = {}) {
-			const decodedTarget = LuaModuleLoader.decodeLuaString(target);
-			const decodedSearch = searchPathStr === void 0 || searchPathStr === null ? void 0 : LuaModuleLoader.decodeLuaString(searchPathStr);
-			const isFile = Boolean(options.isFile);
-			const preloadNested = options.preloadNested !== false;
-			const visited = options.visited || /* @__PURE__ */ new Set();
-			const candidates = isFile ? LuaModuleLoader.resolveFileCandidates(decodedTarget, decodedSearch, lua) : LuaModuleLoader.resolveCandidates(decodedTarget, decodedSearch, lua);
-			for (const candidate of candidates) {
-				const syncRes = LuaModuleLoader.resolveCandidateSync(lua, candidate);
-				if (syncRes.found) {
-					LuaModuleLoader._trackSyncResolution(lua, {
-						kind: isFile ? "file" : "module",
-						target: decodedTarget,
-						searchPath: decodedSearch,
-						candidate: syncRes.candidate,
-						memfsPath: syncRes.memfsPath
-					});
-					if (preloadNested && !visited.has(candidate)) {
-						visited.add(candidate);
-						let cachedBytes = _bufferCache.get(candidate);
-						if (!cachedBytes && lua?.luaApi?.module?.FS && syncRes.memfsPath) try {
-							cachedBytes = lua.luaApi.module.FS.readFile(syncRes.memfsPath);
-						} catch (_err) {
-							cachedBytes = null;
-						}
-						if (cachedBytes && !LuaModuleLoader.isBinaryLub(cachedBytes)) await LuaModuleLoader.preloadDependenciesFromBuffer(lua, cachedBytes, decodedSearch, {
-							...options,
-							visited
-						});
-					}
-					return {
-						found: true,
-						memfsPath: syncRes.memfsPath,
-						candidate: syncRes.candidate,
-						source: syncRes.source,
-						candidates
-					};
-				}
-				if (!options.vfsLoader && !LuaModuleLoader.isRemoteUrl(candidate) && LuaModuleLoader.isKnownMissing(lua, candidate)) continue;
-				try {
-					const bytes = await LuaModuleLoader.loadCandidateData(candidate, options);
-					const memfsPath = LuaModuleLoader.toMemfsPath(candidate);
-					const mountedPath = LuaModuleLoader.mountBuffer(lua, memfsPath, bytes);
-					LuaModuleLoader.recordLookup(lua, {
-						kind: isFile ? "file" : "module",
-						target: decodedTarget,
-						searchPath: decodedSearch,
-						resolvedPath: candidate,
-						bytes
-					});
-					if (Configs.get("debugAI", false)) console.log(`[LuaModuleLoader] Loaded "${candidate}" -> "${mountedPath}"`);
-					if (preloadNested && !visited.has(candidate)) {
-						visited.add(candidate);
-						if (!LuaModuleLoader.isBinaryLub(bytes)) await LuaModuleLoader.preloadDependenciesFromBuffer(lua, bytes, decodedSearch, {
-							...options,
-							visited
-						});
-					}
-					return {
-						found: true,
-						memfsPath: mountedPath,
-						candidate,
-						source: LuaModuleLoader.isRemoteUrl(candidate) ? "remote" : "vfs",
-						candidates
-					};
-				} catch (_err) {}
-			}
-			LuaModuleLoader.recordLookup(lua, {
-				kind: isFile ? "file" : "module",
-				target: decodedTarget,
-				searchPath: decodedSearch,
-				resolvedPath: null,
-				bytes: null
-			});
-			return {
-				found: false,
-				candidates,
-				triedMessage: LuaModuleLoader.formatTriedMessage(candidates)
-			};
-		}
-		/**
-		* Strip Lua block and single-line comments and extract static `require`, `dofile`,
-		* and `loadfile` string targets from Lua source code.
-		*
-		* @param {string} sourceText - Lua source code
-		* @returns {Array<{ type: 'require'|'dofile'|'loadfile', target: string }>}
-		*/
-		static extractDependencies(sourceText) {
-			if (typeof sourceText !== "string" || !sourceText) return [];
-			const withoutComments = sourceText.replace(/--\[(=*)\[[\s\S]*?\]\1\]/g, "").replace(/--[^\r\n]*/g, "");
-			const dependencies = [];
-			const seen = /* @__PURE__ */ new Set();
-			const addDep = (fnType, rawTarget) => {
-				const target = (rawTarget || "").trim();
-				if (!target) return;
-				if (OPTIONAL_RUNTIME_PATTERNS.some((opt) => target.includes(opt))) return;
-				const key = `${fnType}:${target}`;
-				if (!seen.has(key)) {
-					seen.add(key);
-					dependencies.push({
-						type: fnType,
-						target
-					});
-				}
-			};
-			const directPattern = /\b(require|dofile|loadfile)\s*(?:\(\s*(['"])([^'"\r\n]+)\2\s*\)|(['"])([^'"\r\n]+)\4|\(\s*\[\[([^\]]+)\]\s*\]\s*\)|\[\[([^\]]+)\]\])/g;
-			let match;
-			while ((match = directPattern.exec(withoutComments)) !== null) addDep(match[1], match[3] || match[5] || match[6] || match[7]);
-			const pcallPattern = /\bpcall\s*\(\s*(require|dofile|loadfile)\s*,\s*(['"])([^'"\r\n]+)\2\s*\)/g;
-			while ((match = pcallPattern.exec(withoutComments)) !== null) addDep(match[1], match[3]);
-			return dependencies;
-		}
-		/**
-		* Recursively preload static dependencies discovered inside a `.lua` buffer.
-		* Missing optional/conditional dependencies do not reject preloading so that
-		* runtime `pcall(require, ...)` or conditional branches behave identically to standard Lua.
-		*
-		* @param {object} lua - Wasmoon Lua instance
-		* @param {Uint8Array} bytes - Raw `.lua` file buffer
-		* @param {string} [searchPathStr] - Lua `package.path` string
-		* @param {object} [options={}]
-		* @returns {Promise<void>}
-		*/
-		static async preloadDependenciesFromBuffer(lua, bytes, searchPathStr = void 0, options = {}) {
-			if (!bytes || LuaModuleLoader.isBinaryLub(bytes)) return;
-			const sourceText = CodepageManager.decode(bytes, "utf-8");
-			const deps = LuaModuleLoader.extractDependencies(sourceText);
-			if (deps.length === 0) return;
-			await Promise.all(deps.map((dep) => LuaModuleLoader.fetchModuleAsync(lua, dep.target, searchPathStr, {
-				...options,
-				isFile: dep.type === "dofile" || dep.type === "loadfile",
-				preloadNested: true
-			}).catch(() => null)));
-		}
-		/**
-		* Preload all static `require`, `dofile`, and `loadfile` dependencies referenced in a Lua script string.
-		*
-		* @param {object} lua - Wasmoon Lua instance
-		* @param {string} luaCode - Lua source code string
-		* @param {object} [options={}]
-		* @returns {Promise<void>}
-		*/
-		static async preloadFromCode(lua, luaCode, options = {}) {
-			LuaModuleLoader.ensureSetup(lua, options);
-			const searchPathStr = LuaModuleLoader.getCurrentPackagePath(lua, options.searchPaths);
-			const bytes = LuaModuleLoader.normalizeBuffer(luaCode);
-			await LuaModuleLoader.preloadDependenciesFromBuffer(lua, bytes, searchPathStr, {
-				...options,
-				visited: /* @__PURE__ */ new Set()
-			});
-		}
-		/**
-		* Preload one or more module names or file paths (and their nested dependencies) into a Lua VM.
-		*
-		* @param {object} lua - Wasmoon Lua instance
-		* @param {string|string[]} targets - Module name(s) or file path(s)
-		* @param {object} [options={}]
-		* @param {boolean} [options.isFile=false] - Treat targets as file paths
-		* @param {boolean} [options.strict=false] - Throw if any top-level target cannot be resolved
-		* @returns {Promise<Array<object>>}
-		*/
-		static async preload(lua, targets, options = {}) {
-			LuaModuleLoader.ensureSetup(lua, options);
-			const list = Array.isArray(targets) ? targets : [targets];
-			const searchPathStr = LuaModuleLoader.getCurrentPackagePath(lua, options.searchPaths);
-			const visited = /* @__PURE__ */ new Set();
-			const results = [];
-			for (const target of list) {
-				const res = await LuaModuleLoader.fetchModuleAsync(lua, target, searchPathStr, {
-					...options,
-					visited
-				});
-				if (!res.found && options.strict) {
-					const err = /* @__PURE__ */ new Error(`Failed to preload Lua resource "${target}":${res.triedMessage || ""}`);
-					err.code = "LUA_FILE_NOT_FOUND";
-					throw err;
-				}
-				results.push(res);
-			}
-			return results;
-		}
-		/**
-		* Set up a Wasmoon `Lua` instance with `LuaModuleLoader`'s `require()`, `package.loaders`,
-		* `package.searchers`, `package.path`, `loadfile()`, and `dofile()` pipeline.
-		*
-		* Safe and idempotent to call multiple times on the same VM (updates search paths if provided).
-		*
-		* @param {object} lua - Wasmoon `Lua` instance
-		* @param {object} [options={}]
-		* @param {string|string[]} [options.searchPaths] - VM-specific search paths
-		* @returns {object} The configured `lua` instance
-		*/
-		static setup(lua, options = {}) {
-			if (!lua || !lua.ctx || typeof lua.doStringSync !== "function") throw new Error("LuaModuleLoader.setup() requires a valid Wasmoon Lua instance");
-			const existingState = _vmState.get(lua);
-			const hasExplicitSearchPaths = options.searchPaths !== void 0 && options.searchPaths !== null;
-			const searchPaths = hasExplicitSearchPaths ? LuaModuleLoader.parseSearchPathsInput(options.searchPaths) : existingState && Array.isArray(existingState.searchPaths) ? existingState.searchPaths : LuaModuleLoader.getSearchPaths();
-			const configuredPackagePath = LuaModuleLoader.formatPackagePath(searchPaths);
-			_vmState.set(lua, {
-				initialized: true,
-				searchPaths,
-				configuredPackagePath,
-				options
-			});
-			const ctx = lua.ctx;
-			ctx.__ro_resolve_module = (modname, searchPath, isAsync) => {
-				return LuaModuleLoader.resolveModuleSync(lua, modname, searchPath, { asyncMode: Boolean(isAsync) });
-			};
-			ctx.__ro_fetch_module_async = (modname, searchPath) => {
-				const syncCheck = LuaModuleLoader.resolveModuleSync(lua, modname, searchPath, { asyncMode: true });
-				if (syncCheck.found || syncCheck.needsAsync === false) return null;
-				return LuaModuleLoader.fetchModuleAsync(lua, modname, searchPath, options).then(() => true);
-			};
-			ctx.__ro_resolve_file = (filename, searchPath, isAsync) => {
-				return LuaModuleLoader.resolveFileSync(lua, filename, searchPath, { asyncMode: Boolean(isAsync) });
-			};
-			ctx.__ro_fetch_file_async = (filename, searchPath) => {
-				const syncCheck = LuaModuleLoader.resolveFileSync(lua, filename, searchPath, { asyncMode: true });
-				if (syncCheck.found || syncCheck.needsAsync === false) return null;
-				return LuaModuleLoader.fetchModuleAsync(lua, filename, searchPath, {
-					...options,
-					isFile: true
-				}).then(() => true);
-			};
-			ctx.__ro_on_require_cached = (modname) => {
-				LuaModuleLoader.onRequireCached(lua, modname);
-			};
-			ctx.__ro_on_require_start = (modname) => {
-				LuaModuleLoader.onRequireStart(lua, modname);
-			};
-			ctx.__ro_on_require_untracked = () => {
-				LuaModuleLoader.markUntrackedDependency(lua);
-			};
-			ctx.__ro_on_require_end = (modname, succeeded) => {
-				LuaModuleLoader.onRequireEnd(lua, modname, Boolean(succeeded));
-			};
-			if (!existingState || !existingState.initialized || hasExplicitSearchPaths) {
-				ctx.__ro_initial_package_path = configuredPackagePath;
-				lua.doStringSync(`
-				package = package or {}
-				package.path = __ro_initial_package_path
-				__ro_initial_package_path = nil
-			`);
-			}
-			if (!existingState || !existingState.initialized) lua.doStringSync(LUA_BOOTSTRAP_SCRIPT);
-			return lua;
-		}
-		/**
-		* Ensure `LuaModuleLoader.setup(lua)` has been called on the given VM without overwriting
-		* any runtime changes a Lua script may have made to `package.path`.
-		*
-		* @param {object} lua
-		* @param {object} [options={}]
-		*/
-		static ensureSetup(lua, options = {}) {
-			const existingState = _vmState.get(lua);
-			if (!existingState || !existingState.initialized) {
-				LuaModuleLoader.setup(lua, options);
-				return;
-			}
-			if (options.searchPaths !== void 0 && options.searchPaths !== null) {
-				const requestedPath = LuaModuleLoader.formatPackagePath(options.searchPaths);
-				if (existingState.configuredPackagePath !== requestedPath) LuaModuleLoader.setup(lua, options);
-			}
-		}
-		/**
-		* Asynchronously preload and `require(modname)` in a Lua VM, returning the module export.
-		*
-		* @param {object} lua - Wasmoon Lua instance
-		* @param {string} modname - Module name to require
-		* @param {object} [options={}]
-		* @returns {Promise<any>}
-		*/
-		static async requireAsync(lua, modname, options = {}) {
-			LuaModuleLoader.ensureSetup(lua, options);
-			const currentPackagePath = LuaModuleLoader.getCurrentPackagePath(lua);
-			await LuaModuleLoader.fetchModuleAsync(lua, modname, currentPackagePath, options);
-			lua.ctx.__ro_req_target = modname;
-			try {
-				return await lua.doString("local m = __ro_req_target; __ro_req_target = nil; return require(m)");
-			} finally {
-				lua.ctx.__ro_req_target = void 0;
-			}
-		}
-		/**
-		* Asynchronously preload a file (and its dependencies) from VFS or URL and execute it in a Lua VM.
-		*
-		* @param {object} lua - Wasmoon Lua instance
-		* @param {string} filename - File path or URL
-		* @param {object} [options={}]
-		* @returns {Promise<any>}
-		*/
-		static async doFileAsync(lua, filename, options = {}) {
-			LuaModuleLoader.ensureSetup(lua, options);
-			const currentPackagePath = LuaModuleLoader.getCurrentPackagePath(lua);
-			const resolved = await LuaModuleLoader.fetchModuleAsync(lua, filename, currentPackagePath, {
-				...options,
-				isFile: true,
-				preloadNested: true
-			});
-			if (!resolved.found) {
-				const err = /* @__PURE__ */ new Error(`Cannot open file '${filename}':${resolved.triedMessage || " file not found"}`);
-				err.code = "LUA_FILE_NOT_FOUND";
-				throw err;
-			}
-			lua.ctx.__ro_dofile_target = resolved.memfsPath;
-			try {
-				return await lua.doString("local f = __ro_dofile_target; __ro_dofile_target = nil; return dofile(f)");
-			} finally {
-				lua.ctx.__ro_dofile_target = void 0;
-			}
-		}
-		/**
-		* Preload a list of files (and all nested `require`/`dofile`/`loadfile` dependencies)
-		* and execute them sequentially in the given Lua VM.
-		* Preserves any runtime modifications made to `package.path` by earlier files in `fileList`.
-		*
-		* @param {object} lua - Wasmoon Lua instance
-		* @param {string[]} fileList - Ordered list of files to preload and execute
-		* @param {object} [options={}]
-		* @returns {Promise<void>}
-		*/
-		static async loadAndExecuteFiles(lua, fileList, options = {}) {
-			LuaModuleLoader.ensureSetup(lua, options);
-			const runtimeOptions = { ...options };
-			delete runtimeOptions.searchPaths;
-			await LuaModuleLoader.preload(lua, fileList, {
-				...runtimeOptions,
-				isFile: true,
-				strict: true
-			});
-			for (const file of fileList) await LuaModuleLoader.doFileAsync(lua, file, runtimeOptions);
-		}
-	};
-}));
-// src/DB/Loaders/LuaRuntime.js
-var LuaRuntime_exports = /* @__PURE__ */ __exportAll({
-	HO_AI: () => HO_AI,
-	MER_AI: () => MER_AI,
-	default_HO_AI: () => default_HO_AI,
-	default_MER_AI: () => default_MER_AI,
-	lua: () => lua,
-	startLua: () => startLua
-});
-async function createLuaVMs() {
-	const wasmUrl = (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default;
-	const CLua = (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default;
-	return Promise.all([
-		CLua.Lua.create({ customWasmUri: wasmUrl }),
-		CLua.Lua.create({ customWasmUri: wasmUrl }),
-		CLua.Lua.create({ customWasmUri: wasmUrl }),
-		CLua.Lua.create({ customWasmUri: wasmUrl }),
-		CLua.Lua.create({ customWasmUri: wasmUrl })
-	]);
-}
-async function startLua(createVMs = createLuaVMs) {
-	LuaModuleLoader.clearCache();
-	const [l, ha, ma, dha, dma] = await createVMs();
-	lua = LuaModuleLoader.setup(l);
-	HO_AI = ha;
-	MER_AI = ma;
-	default_HO_AI = dha;
-	default_MER_AI = dma;
-}
-var lua, HO_AI, MER_AI, default_HO_AI, default_MER_AI;
-var init_LuaRuntime = __esmMin((() => {
-	init_LuaModuleLoader();
-	init_preload_helper();
-}));
-// src/Core/ResourceCache.js
-/**
-* Convert ArrayBuffer or ArrayBufferView into a standalone ArrayBuffer.
-*
-* @param {ArrayBuffer|ArrayBufferView} data
-* @returns {ArrayBuffer|null}
-*/
-function toArrayBuffer(data) {
-	if (data instanceof ArrayBuffer) return data;
-	if (ArrayBuffer.isView(data)) return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
-	return null;
-}
-/**
-* Check whether an error indicates IndexedDB storage quota exhaustion.
-*
-* @param {Error|DOMException} err
-* @returns {boolean}
-*/
-function isQuotaError$1(err) {
-	if (!err) return false;
-	const name = err.name || "";
-	return name === "QuotaExceededError" || name === "NS_ERROR_DOM_QUOTA_REACHED" || err.code === 22 || err.code === 1014;
-}
-/**
-* Compute optional SHA-256 hex digest ("sha256:...") using Web Crypto API.
-* Returns null if Web Crypto is unavailable (e.g. non-secure HTTP context).
-*
-* @param {ArrayBuffer} buffer
-* @returns {Promise<string|null>}
-*/
-async function computeSha256Hash(buffer) {
-	try {
-		if (typeof crypto === "undefined" || !crypto || !crypto.subtle || typeof crypto.subtle.digest !== "function") return null;
-		const digest = await crypto.subtle.digest("SHA-256", buffer);
-		const bytes = new Uint8Array(digest);
-		let hex = "";
-		for (let i = 0; i < bytes.length; ++i) hex += bytes[i].toString(16).padStart(2, "0");
-		return "sha256:" + hex;
-	} catch (_e) {
-		return null;
-	}
-}
-/**
-* Wrap an IDBRequest in a Promise.
-*
-* @param {IDBRequest} request
-* @returns {Promise<any>}
-*/
-function promisifyRequest$1(request) {
-	return new Promise((resolve, reject) => {
-		request.onsuccess = () => resolve(request.result);
-		request.onerror = () => reject(request.error || /* @__PURE__ */ new Error("IndexedDB request failed"));
-	});
-}
-/**
-* Wait for an IDBTransaction to complete or abort.
-* Captures request errors from bubbling `onerror` without rejecting early,
-* so IndexedDB can abort the transaction and expose `tx.error` (e.g. QuotaExceededError).
-*
-* @param {IDBTransaction} tx
-* @returns {Promise<void>}
-*/
-function awaitTransaction$1(tx) {
-	return new Promise((resolve, reject) => {
-		let capturedError = null;
-		tx.oncomplete = () => resolve();
-		tx.onerror = (event) => {
-			capturedError = event?.target?.error || tx.error || capturedError;
-		};
-		tx.onabort = () => {
-			reject(tx.error || capturedError || /* @__PURE__ */ new Error("IndexedDB transaction aborted"));
-		};
-	});
-}
-var DB_VERSION, STORE_NAME, PARSED_TABLES_STORE, META_STORE_NAME, TOTAL_SIZE_KEY, DEFAULT_MAX_CACHE_SIZE, TOUCH_THROTTLE_MS$1, BLOCKED_OPEN_TIMEOUT_MS, _db, _openPromise, _disabled, _pendingWrites$1, ResourceCache;
-var init_ResourceCache = __esmMin((() => {
-	DB_VERSION = 3;
-	STORE_NAME = "resources";
-	PARSED_TABLES_STORE = "parsedTables";
-	META_STORE_NAME = "metadata";
-	TOTAL_SIZE_KEY = "resourcesTotalSize";
-	DEFAULT_MAX_CACHE_SIZE = 536870912;
-	TOUCH_THROTTLE_MS$1 = 6e4;
-	BLOCKED_OPEN_TIMEOUT_MS = 3e3;
-	_db = null;
-	_openPromise = null;
-	_disabled = false;
-	_pendingWrites$1 = /* @__PURE__ */ new Map();
-	ResourceCache = class ResourceCache {
-		/**
-		* IndexedDB database name.
-		* @var {string}
-		*/
-		static dbName = "roBrowserResourceCache";
-		/**
-		* IndexedDB schema version.
-		* @var {number}
-		*/
-		static dbVersion = DB_VERSION;
-		/**
-		* Object store name for parsed DB tables.
-		* @var {string}
-		*/
-		static parsedTablesStoreName = PARSED_TABLES_STORE;
-		/**
-		* Soft maximum cache size in bytes before LRU eviction is triggered.
-		* @var {number}
-		*/
-		static maxCacheSize = DEFAULT_MAX_CACHE_SIZE;
-		/**
-		* Revalidation policy:
-		* - 'respect-headers': Trust Cache-Control max-age/immutable freshness before sending conditional requests.
-		* - 'always-validate': Always revalidate via If-None-Match when an ETag is present.
-		* @var {string}
-		*/
-		static revalidationMode = "respect-headers";
-		/**
-		* Whether to compute a SHA-256 hash when initially storing a resource.
-		* Never computed on cache reads.
-		* @var {boolean}
-		*/
-		static computeSha256 = true;
-		/**
-		* Normalize a game resource path for consistent cache lookup while preserving path case
-		* (required for case-sensitive HTTP hosts).
-		*
-		* @param {string} filename
-		* @returns {string}
-		*/
-		static normalizePath(filename) {
-			if (typeof filename !== "string") return "";
-			return filename.trim().replace(/\\/g, "/").replace(/^(\.\/|\/)+/, "").replace(/\/{2,}/g, "/");
-		}
-		/**
-		* Build a cache namespace from the remote client URL and optional version/scope.
-		* Resolves relative asset bases against the active worker/window location so
-		* separate installations on the same origin do not share a namespace.
-		*
-		* @param {string} [remoteClient='']
-		* @param {string|number} [version='']
-		* @param {string} [baseHref]
-		* @returns {string}
-		*/
-		static buildNamespace(remoteClient = "", version = "", baseHref = typeof self !== "undefined" && self.location ? self.location.href : void 0) {
-			let base = typeof remoteClient === "string" ? remoteClient.trim() : "";
-			if (!base) base = "/client/";
-			else if (!base.endsWith("/")) base += "/";
-			if (baseHref && typeof URL !== "undefined") try {
-				base = new URL(base, baseHref).href;
-			} catch (_e) {}
-			const ver = version !== void 0 && version !== null ? String(version).trim() : "";
-			return ver ? `${base}|v=${ver}` : base;
-		}
-		/**
-		* Build the composite primary key for IndexedDB storage.
-		*
-		* @param {string} path
-		* @param {string} namespace
-		* @returns {string}
-		*/
-		static makeKey(path, namespace) {
-			return `${namespace}::${ResourceCache.normalizePath(path)}`;
-		}
-		/**
-		* Parse an HTTP Cache-Control header into structured directives.
-		*
-		* @param {string|null|undefined} header
-		* @returns {{noStore: boolean, noCache: boolean, mustRevalidate: boolean, immutable: boolean, maxAge: number|null}}
-		*/
-		static parseCacheControl(header) {
-			const result = {
-				noStore: false,
-				noCache: false,
-				mustRevalidate: false,
-				immutable: false,
-				maxAge: null
-			};
-			if (!header || typeof header !== "string") return result;
-			const directives = header.toLowerCase().split(",");
-			for (let i = 0; i < directives.length; ++i) {
-				const part = directives[i].trim();
-				if (!part) continue;
-				if (part === "no-store") result.noStore = true;
-				else if (part === "no-cache" || part.startsWith("no-cache=")) result.noCache = true;
-				else if (part === "must-revalidate") result.mustRevalidate = true;
-				else if (part === "immutable") result.immutable = true;
-				else if (part.startsWith("max-age=")) {
-					const raw = part.slice(8).replace(/^"|"$/g, "");
-					const parsed = parseInt(raw, 10);
-					if (!Number.isNaN(parsed) && parsed >= 0) result.maxAge = parsed;
-				}
-			}
-			return result;
-		}
-		/**
-		* Compute the expiration timestamp (ms since epoch) from HTTP headers,
-		* accounting for response age via HTTP `Age` and `Date` headers (RFC 9111).
-		*
-		* On CORS responses (`isCors = true`), browsers expose `Cache-Control` by default
-		* while hiding `Age` and `Date` unless listed in `Access-Control-Expose-Headers`.
-		* When both are absent on a CORS `max-age` response, the response's age is unknown,
-		* so we return `null` rather than granting a fresh full `max-age` window in IndexedDB.
-		*
-		* @param {string|null|undefined} cacheControlHeader
-		* @param {string|null|undefined} expiresHeader
-		* @param {number} [now=Date.now()]
-		* @param {string|number|null|undefined} [ageHeader=null]
-		* @param {string|null|undefined} [dateHeader=null]
-		* @param {boolean} [isCors=false]
-		* @returns {number|null}
-		*/
-		static computeExpiresAt(cacheControlHeader, expiresHeader, now = Date.now(), ageHeader = null, dateHeader = null, isCors = false) {
-			const cc = ResourceCache.parseCacheControl(cacheControlHeader);
-			if (cc.noStore || cc.noCache) return null;
-			let hasValidAge = false;
-			let ageSeconds = 0;
-			if (ageHeader !== null && ageHeader !== void 0 && ageHeader !== "") {
-				const parsedAge = parseInt(String(ageHeader).trim(), 10);
-				if (!Number.isNaN(parsedAge) && parsedAge >= 0) {
-					ageSeconds = parsedAge;
-					hasValidAge = true;
-				}
-			}
-			let dateMs = NaN;
-			if (dateHeader && typeof dateHeader === "string") {
-				dateMs = Date.parse(dateHeader);
-				if (!Number.isNaN(dateMs)) {
-					const apparentAgeSeconds = Math.max(0, (now - dateMs) / 1e3);
-					if (apparentAgeSeconds > ageSeconds) ageSeconds = apparentAgeSeconds;
-				}
-			}
-			if (cc.maxAge !== null) {
-				if (isCors && !hasValidAge && Number.isNaN(dateMs)) return null;
-				return now + Math.max(0, (cc.maxAge - ageSeconds) * 1e3);
-			}
-			if (expiresHeader && typeof expiresHeader === "string") {
-				const parsedExpires = Date.parse(expiresHeader);
-				if (!Number.isNaN(parsedExpires)) {
-					if (!Number.isNaN(dateMs)) {
-						const freshnessLifetimeMs = Math.max(0, parsedExpires - dateMs);
-						return now + Math.max(0, freshnessLifetimeMs - ageSeconds * 1e3);
-					}
-					return parsedExpires;
-				}
-			}
-			return null;
-		}
-		/**
-		* Determine whether a response is allowed to be persisted based on Cache-Control.
-		*
-		* @param {string|null|undefined} cacheControlHeader
-		* @returns {boolean}
-		*/
-		static shouldStore(cacheControlHeader) {
-			return !ResourceCache.parseCacheControl(cacheControlHeader).noStore;
-		}
-		/**
-		* Evaluate a cached entry to decide whether it can be served directly,
-		* should be revalidated via ETag, or must be refetched.
-		*
-		* @param {object|null} entry
-		* @param {number} [now=Date.now()]
-		* @returns {'fresh'|'revalidate'|'stale'|'miss'}
-		*/
-		static evaluateEntry(entry, now = Date.now()) {
-			if (!entry || !entry.data || !(entry.data.byteLength > 0)) return "miss";
-			const hasEtag = typeof entry.etag === "string" && entry.etag.trim().length > 0;
-			if (ResourceCache.revalidationMode === "always-validate") return hasEtag ? "revalidate" : "stale";
-			if (entry.noCache) return hasEtag ? "revalidate" : "stale";
-			if (typeof entry.expiresAt === "number" && now < entry.expiresAt) return "fresh";
-			if (hasEtag) return "revalidate";
-			return "stale";
-		}
-		/**
-		* Check if IndexedDB is available and not disabled after an open error.
-		*
-		* @returns {boolean}
-		*/
-		static isAvailable() {
-			return !_disabled && typeof indexedDB !== "undefined" && indexedDB !== null;
-		}
-		/**
-		* Open (or return the already open) IndexedDB database.
-		* Resolves to null if IndexedDB is unavailable or fails to open.
-		*
-		* @returns {Promise<IDBDatabase|null>}
-		*/
-		static open() {
-			if (!ResourceCache.isAvailable()) return Promise.resolve(null);
-			if (_db) return Promise.resolve(_db);
-			if (_openPromise) return _openPromise;
-			_openPromise = new Promise((resolve) => {
-				let settled = false;
-				let blockedTimer = null;
-				const finish = (db) => {
-					if (settled) return;
-					settled = true;
-					if (blockedTimer) {
-						clearTimeout(blockedTimer);
-						blockedTimer = null;
-					}
-					resolve(db);
-				};
-				let request;
-				try {
-					request = indexedDB.open(ResourceCache.dbName, ResourceCache.dbVersion);
-				} catch (err) {
-					console.warn("[ResourceCache] IndexedDB unavailable:", err?.message || err);
-					_disabled = true;
-					_openPromise = null;
-					finish(null);
-					return;
-				}
-				request.onupgradeneeded = (event) => {
-					const db = event.target.result;
-					let store;
-					if (!db.objectStoreNames.contains(STORE_NAME)) store = db.createObjectStore(STORE_NAME, { keyPath: "key" });
-					else store = event.target.transaction.objectStore(STORE_NAME);
-					if (!store.indexNames.contains("byNamespace")) store.createIndex("byNamespace", "namespace", { unique: false });
-					if (!store.indexNames.contains("byCachedAt")) store.createIndex("byCachedAt", "cachedAt", { unique: false });
-					if (!store.indexNames.contains("byLastAccessed")) store.createIndex("byLastAccessed", "lastAccessed", { unique: false });
-					let parsedStore;
-					if (!db.objectStoreNames.contains(PARSED_TABLES_STORE)) parsedStore = db.createObjectStore(PARSED_TABLES_STORE, { keyPath: "key" });
-					else parsedStore = event.target.transaction.objectStore(PARSED_TABLES_STORE);
-					if (!parsedStore.indexNames.contains("byTableId")) parsedStore.createIndex("byTableId", "tableId", { unique: false });
-					if (!parsedStore.indexNames.contains("byNamespace")) parsedStore.createIndex("byNamespace", "namespace", { unique: false });
-					if (!parsedStore.indexNames.contains("byLastAccessed")) parsedStore.createIndex("byLastAccessed", "lastAccessed", { unique: false });
-					if (!db.objectStoreNames.contains(META_STORE_NAME)) db.createObjectStore(META_STORE_NAME, { keyPath: "key" });
-				};
-				request.onsuccess = (event) => {
-					const openedDb = event.target.result;
-					if (settled) {
-						try {
-							openedDb.close();
-						} catch (_e) {}
-						return;
-					}
-					_db = openedDb;
-					_db.onversionchange = () => {
-						if (_db) {
-							_db.close();
-							_db = null;
-							_openPromise = null;
-						}
-					};
-					_db.onclose = () => {
-						_db = null;
-						_openPromise = null;
-					};
-					finish(_db);
-				};
-				request.onerror = () => {
-					console.warn("[ResourceCache] Failed to open IndexedDB:", request.error?.message || request.error);
-					_disabled = true;
-					_openPromise = null;
-					finish(null);
-				};
-				request.onblocked = () => {
-					console.warn("[ResourceCache] IndexedDB open blocked by another connection");
-					if (!blockedTimer && !settled) blockedTimer = setTimeout(() => {
-						if (!settled) {
-							_openPromise = null;
-							finish(null);
-						}
-					}, BLOCKED_OPEN_TIMEOUT_MS);
-				};
-			});
-			return _openPromise;
-		}
-		/**
-		* Retrieve a cached record by normalized path and namespace.
-		*
-		* @param {string} path
-		* @param {string} [namespace='/client/']
-		* @returns {Promise<object|null>}
-		*/
-		static async get(path, namespace = "/client/") {
-			const db = await ResourceCache.open();
-			if (!db) return null;
-			const key = ResourceCache.makeKey(path, namespace);
-			try {
-				return await promisifyRequest$1(db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get(key)) || null;
-			} catch (err) {
-				console.warn("[ResourceCache] Read failed for", path, err?.message || err);
-				return null;
-			}
-		}
-		/**
-		* Update lastAccessed timestamp lazily to support LRU eviction without write thrashing.
-		*
-		* @param {object} entry
-		* @param {number} [now=Date.now()]
-		* @returns {Promise<void>}
-		*/
-		static async touch(entry, now = Date.now()) {
-			if (!entry || !entry.key) return;
-			if (typeof entry.lastAccessed === "number" && now - entry.lastAccessed < TOUCH_THROTTLE_MS$1) return;
-			if (_pendingWrites$1.has(entry.key)) return;
-			const db = await ResourceCache.open();
-			if (!db) return;
-			try {
-				const tx = db.transaction(STORE_NAME, "readwrite");
-				const store = tx.objectStore(STORE_NAME);
-				const current = await promisifyRequest$1(store.get(entry.key));
-				if (current && current.cachedAt === entry.cachedAt) store.put({
-					...current,
-					lastAccessed: now
-				});
-				await awaitTransaction$1(tx);
-			} catch (_err) {}
-		}
-		/**
-		* Store a resource and its HTTP metadata in IndexedDB.
-		* Deduplicates concurrent writes for the same key and handles quota errors via LRU eviction.
-		*
-		* @param {string} path
-		* @param {ArrayBuffer|ArrayBufferView} data
-		* @param {object} [metadata={}]
-		* @param {string} [namespace='/client/']
-		* @returns {Promise<boolean>}
-		*/
-		static set(path, data, metadata = {}, namespace = "/client/") {
-			const normalizedPath = ResourceCache.normalizePath(path);
-			if (!normalizedPath) return Promise.resolve(false);
-			const buffer = toArrayBuffer(data);
-			if (!buffer || buffer.byteLength === 0) return Promise.resolve(false);
-			if (!ResourceCache.shouldStore(metadata.cacheControl)) return Promise.resolve(false);
-			const key = ResourceCache.makeKey(normalizedPath, namespace);
-			const normalizedEtag = typeof metadata.etag === "string" && metadata.etag.trim() ? metadata.etag.trim() : null;
-			const existingPending = _pendingWrites$1.get(key);
-			if (existingPending && normalizedEtag && existingPending.etag === normalizedEtag) return existingPending.promise;
-			const writePromise = (async () => {
-				if (existingPending) await existingPending.promise.catch(() => {});
-				const db = await ResourceCache.open();
-				if (!db) return false;
-				const now = typeof metadata.cachedAt === "number" ? metadata.cachedAt : Date.now();
-				const cc = ResourceCache.parseCacheControl(metadata.cacheControl);
-				const expiresAt = typeof metadata.expiresAt === "number" ? metadata.expiresAt : ResourceCache.computeExpiresAt(metadata.cacheControl, metadata.expires, now, metadata.age, metadata.date, Boolean(metadata.isCors));
-				let hash = typeof metadata.hash === "string" ? metadata.hash : null;
-				if (!hash && ResourceCache.computeSha256) hash = await computeSha256Hash(buffer);
-				const record = {
-					key,
-					namespace,
-					path: normalizedPath,
-					data: buffer,
-					etag: normalizedEtag,
-					hash,
-					size: buffer.byteLength,
-					source: metadata.source || "remote",
-					lastModified: metadata.lastModified || null,
-					cacheControl: metadata.cacheControl || null,
-					expiresAt,
-					immutable: cc.immutable,
-					noCache: cc.noCache,
-					mustRevalidate: cc.mustRevalidate,
-					cachedAt: now,
-					lastAccessed: now
-				};
-				try {
-					await ResourceCache._writeWithAccounting(db, record, ResourceCache.maxCacheSize);
-					return true;
-				} catch (err) {
-					if (isQuotaError$1(err)) {
-						const targetBytes = Math.max(record.size * 2, 1048576);
-						if (await ResourceCache._evictOldest(db, targetBytes, key) > 0) try {
-							await ResourceCache._writeWithAccounting(db, record, ResourceCache.maxCacheSize);
-							return true;
-						} catch (retryErr) {
-							console.warn("[ResourceCache] Quota exceeded even after eviction for", normalizedPath, retryErr?.message || retryErr);
-							return false;
-						}
-						console.warn("[ResourceCache] Quota exceeded for", normalizedPath);
-						return false;
-					}
-					console.warn("[ResourceCache] Write failed for", normalizedPath, err?.message || err);
-					return false;
-				}
-			})();
-			const pendingEntry = {
-				promise: writePromise,
-				etag: normalizedEtag
-			};
-			_pendingWrites$1.set(key, pendingEntry);
-			writePromise.finally(() => {
-				if (_pendingWrites$1.get(key) === pendingEntry) _pendingWrites$1.delete(key);
-			});
-			return writePromise;
-		}
-		/**
-		* Refresh HTTP metadata for an existing cached resource after an HTTP 304 Not Modified response.
-		* Reads, validates, and updates (or deletes on `no-store` with byte accounting) in a single
-		* atomic readwrite transaction so evicted or replaced entries are never resurrected.
-		*
-		* @param {string} path
-		* @param {object} [metadata={}]
-		* @param {string} [namespace='/client/']
-		* @returns {Promise<boolean>}
-		*/
-		static async refreshMetadata(path, metadata = {}, namespace = "/client/") {
-			const db = await ResourceCache.open();
-			if (!db) return false;
-			const normalizedPath = ResourceCache.normalizePath(path);
-			if (!normalizedPath) return false;
-			const key = ResourceCache.makeKey(normalizedPath, namespace);
-			const expectedEtag = typeof metadata.expectedEtag === "string" && metadata.expectedEtag.trim() ? metadata.expectedEtag.trim() : null;
-			try {
-				const hasMeta = db.objectStoreNames.contains(META_STORE_NAME);
-				const tx = db.transaction(hasMeta ? [STORE_NAME, META_STORE_NAME] : STORE_NAME, "readwrite");
-				const store = tx.objectStore(STORE_NAME);
-				const metaStore = hasMeta ? tx.objectStore(META_STORE_NAME) : null;
-				let updatedOk = false;
-				const getReq = store.get(key);
-				getReq.onsuccess = () => {
-					const existing = getReq.result;
-					if (!existing) return;
-					if (expectedEtag && existing.etag !== expectedEtag) return;
-					const now = typeof metadata.cachedAt === "number" ? metadata.cachedAt : Date.now();
-					const cacheControl = metadata.cacheControl !== void 0 && metadata.cacheControl !== null ? metadata.cacheControl : existing.cacheControl;
-					const cc = ResourceCache.parseCacheControl(cacheControl);
-					if (cc.noStore) {
-						const removedSize = typeof existing.size === "number" ? existing.size : existing.data?.byteLength || 0;
-						store.delete(key);
-						if (metaStore && removedSize > 0) {
-							const metaReq = metaStore.get(TOTAL_SIZE_KEY);
-							metaReq.onsuccess = () => {
-								const meta = metaReq.result;
-								if (meta && typeof meta.totalSize === "number") metaStore.put({
-									key: TOTAL_SIZE_KEY,
-									totalSize: Math.max(0, meta.totalSize - removedSize)
-								});
-							};
-						}
-						return;
-					}
-					const expiresAt = typeof metadata.expiresAt === "number" ? metadata.expiresAt : ResourceCache.computeExpiresAt(cacheControl, metadata.expires, now, metadata.age, metadata.date, Boolean(metadata.isCors));
-					const updated = {
-						...existing,
-						etag: typeof metadata.etag === "string" && metadata.etag.trim() ? metadata.etag.trim() : existing.etag,
-						lastModified: metadata.lastModified || existing.lastModified,
-						cacheControl: cacheControl || null,
-						expiresAt,
-						immutable: cc.immutable,
-						noCache: cc.noCache,
-						mustRevalidate: cc.mustRevalidate,
-						cachedAt: now,
-						lastAccessed: now
-					};
-					store.put(updated);
-					updatedOk = true;
-				};
-				await awaitTransaction$1(tx);
-				return updatedOk;
-			} catch (err) {
-				console.warn("[ResourceCache] Failed to refresh metadata for", normalizedPath, err?.message || err);
-				return false;
-			}
-		}
-		/**
-		* Delete a single cached resource.
-		*
-		* @param {string} path
-		* @param {string} [namespace='/client/']
-		* @returns {Promise<boolean>}
-		*/
-		static async delete(path, namespace = "/client/") {
-			const db = await ResourceCache.open();
-			if (!db) return false;
-			const key = ResourceCache.makeKey(path, namespace);
-			try {
-				const hasMeta = db.objectStoreNames.contains(META_STORE_NAME);
-				const tx = db.transaction(hasMeta ? [STORE_NAME, META_STORE_NAME] : STORE_NAME, "readwrite");
-				const store = tx.objectStore(STORE_NAME);
-				const metaStore = hasMeta ? tx.objectStore(META_STORE_NAME) : null;
-				const getReq = store.get(key);
-				getReq.onsuccess = () => {
-					const existing = getReq.result;
-					if (!existing) return;
-					const removedSize = typeof existing.size === "number" ? existing.size : existing.data?.byteLength || 0;
-					store.delete(key);
-					if (metaStore && removedSize > 0) {
-						const metaReq = metaStore.get(TOTAL_SIZE_KEY);
-						metaReq.onsuccess = () => {
-							const meta = metaReq.result;
-							if (meta && typeof meta.totalSize === "number") metaStore.put({
-								key: TOTAL_SIZE_KEY,
-								totalSize: Math.max(0, meta.totalSize - removedSize)
-							});
-						};
-					}
-				};
-				await awaitTransaction$1(tx);
-				return true;
-			} catch (err) {
-				console.warn("[ResourceCache] Delete failed for", path, err?.message || err);
-				return false;
-			}
-		}
-		/**
-		* Clear cached resources for a specific namespace, or all namespaces if omitted.
-		*
-		* @param {string|null} [namespace=null]
-		* @returns {Promise<boolean>}
-		*/
-		static async clear(namespace = null) {
-			const db = await ResourceCache.open();
-			if (!db) return false;
-			try {
-				const hasMeta = db.objectStoreNames.contains(META_STORE_NAME);
-				const tx = db.transaction(hasMeta ? [STORE_NAME, META_STORE_NAME] : STORE_NAME, "readwrite");
-				const store = tx.objectStore(STORE_NAME);
-				const metaStore = hasMeta ? tx.objectStore(META_STORE_NAME) : null;
-				if (!namespace) {
-					store.clear();
-					if (metaStore) metaStore.put({
-						key: TOTAL_SIZE_KEY,
-						totalSize: 0
-					});
-					await awaitTransaction$1(tx);
-					return true;
-				}
-				let removedBytes = 0;
-				const index = store.index("byNamespace");
-				const range = typeof IDBKeyRange !== "undefined" && IDBKeyRange.only ? IDBKeyRange.only(namespace) : namespace;
-				const cursorReq = index.openCursor(range);
-				cursorReq.onsuccess = (event) => {
-					const cursor = event.target.result;
-					if (cursor) {
-						const val = cursor.value;
-						removedBytes += typeof val.size === "number" ? val.size : val.data?.byteLength || 0;
-						cursor.delete();
-						cursor.continue();
-					} else if (metaStore && removedBytes > 0) {
-						const metaReq = metaStore.get(TOTAL_SIZE_KEY);
-						metaReq.onsuccess = () => {
-							const meta = metaReq.result;
-							if (meta && typeof meta.totalSize === "number") metaStore.put({
-								key: TOTAL_SIZE_KEY,
-								totalSize: Math.max(0, meta.totalSize - removedBytes)
-							});
-						};
-					}
-				};
-				await awaitTransaction$1(tx);
-				return true;
-			} catch (err) {
-				console.warn("[ResourceCache] Clear failed:", err?.message || err);
-				return false;
-			}
-		}
-		/**
-		* Gather cache usage statistics (item count and total size in bytes).
-		*
-		* @param {string|null} [namespace=null]
-		* @returns {Promise<{available: boolean, count: number, totalSize: number, namespace: string|null}>}
-		*/
-		static async getStats(namespace = null) {
-			const db = await ResourceCache.open();
-			if (!db) return {
-				available: false,
-				count: 0,
-				totalSize: 0,
-				namespace
-			};
-			try {
-				const store = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME);
-				const source = namespace ? store.index("byNamespace") : store;
-				const range = namespace && typeof IDBKeyRange !== "undefined" && IDBKeyRange.only ? IDBKeyRange.only(namespace) : namespace || void 0;
-				let count = 0;
-				let totalSize = 0;
-				await new Promise((resolve, reject) => {
-					const cursorReq = range !== void 0 ? source.openCursor(range) : source.openCursor();
-					cursorReq.onsuccess = (event) => {
-						const cursor = event.target.result;
-						if (cursor) {
-							count++;
-							const val = cursor.value;
-							totalSize += typeof val.size === "number" ? val.size : val.data?.byteLength || 0;
-							cursor.continue();
-						} else resolve();
-					};
-					cursorReq.onerror = () => reject(cursorReq.error || /* @__PURE__ */ new Error("Cursor failed"));
-				});
-				return {
-					available: true,
-					count,
-					totalSize,
-					namespace
-				};
-			} catch (err) {
-				console.warn("[ResourceCache] getStats failed:", err?.message || err);
-				return {
-					available: false,
-					count: 0,
-					totalSize: 0,
-					namespace
-				};
-			}
-		}
-		/**
-		* Read the shared tracked total byte size from IndexedDB metadata.
-		*
-		* @returns {Promise<number|null>}
-		*/
-		static async getTrackedTotalSize() {
-			const db = await ResourceCache.open();
-			if (!db || !db.objectStoreNames.contains(META_STORE_NAME)) return null;
-			try {
-				const meta = await promisifyRequest$1(db.transaction(META_STORE_NAME, "readonly").objectStore(META_STORE_NAME).get(TOTAL_SIZE_KEY));
-				return meta && typeof meta.totalSize === "number" ? meta.totalSize : null;
-			} catch (_err) {
-				return null;
-			}
-		}
-		/**
-		* Close the IndexedDB connection and reset internal state.
-		*/
-		static close() {
-			if (_db) {
-				try {
-					_db.close();
-				} catch (_e) {}
-				_db = null;
-			}
-			_openPromise = null;
-			_disabled = false;
-			_pendingWrites$1.clear();
-		}
-		/**
-		* Atomically look up any existing record, read (or initialize) the shared byte total,
-		* evict least-recently-accessed records if `maxCacheSize` would be exceeded,
-		* write the new record, and persist the updated byte total — all in one readwrite transaction.
-		*
-		* @param {IDBDatabase} db
-		* @param {object} record
-		* @param {number} maxCacheSize
-		* @returns {Promise<void>}
-		*/
-		static async _writeWithAccounting(db, record, maxCacheSize) {
-			const hasMeta = db.objectStoreNames.contains(META_STORE_NAME);
-			const tx = db.transaction(hasMeta ? [STORE_NAME, META_STORE_NAME] : STORE_NAME, "readwrite");
-			const store = tx.objectStore(STORE_NAME);
-			const metaStore = hasMeta ? tx.objectStore(META_STORE_NAME) : null;
-			const finishWrite = (currentTotal, prevSize) => {
-				const projected = Math.max(0, currentTotal - prevSize) + record.size;
-				const commitRecord = (finalTotal) => {
-					store.put(record);
-					if (metaStore) metaStore.put({
-						key: TOTAL_SIZE_KEY,
-						totalSize: Math.max(0, finalTotal)
-					});
-				};
-				if (maxCacheSize > 0 && projected > maxCacheSize) {
-					const excess = projected - maxCacheSize;
-					let freed = 0;
-					const evictReq = store.index("byLastAccessed").openCursor();
-					evictReq.onsuccess = (event) => {
-						const cursor = event.target.result;
-						if (cursor && freed < excess) {
-							const val = cursor.value;
-							if (val.key === record.key) {
-								cursor.continue();
-								return;
-							}
-							freed += typeof val.size === "number" ? val.size : val.data?.byteLength || 0;
-							cursor.delete();
-							cursor.continue();
-						} else commitRecord(projected - freed);
-					};
-				} else commitRecord(projected);
-			};
-			const existingReq = store.get(record.key);
-			existingReq.onsuccess = () => {
-				const existing = existingReq.result;
-				const prevSize = existing ? typeof existing.size === "number" ? existing.size : existing.data?.byteLength || 0 : 0;
-				if (!metaStore) {
-					finishWrite(prevSize, prevSize);
-					return;
-				}
-				const metaReq = metaStore.get(TOTAL_SIZE_KEY);
-				metaReq.onsuccess = () => {
-					const meta = metaReq.result;
-					if (meta && typeof meta.totalSize === "number") {
-						finishWrite(meta.totalSize, prevSize);
-						return;
-					}
-					let scannedTotal = 0;
-					const scanReq = store.openCursor();
-					scanReq.onsuccess = (event) => {
-						const cursor = event.target.result;
-						if (cursor) {
-							const val = cursor.value;
-							scannedTotal += typeof val.size === "number" ? val.size : val.data?.byteLength || 0;
-							cursor.continue();
-						} else finishWrite(scannedTotal, prevSize);
-					};
-				};
-			};
-			await awaitTransaction$1(tx);
-		}
-		/**
-		* Evict least-recently-accessed records until at least targetBytes are freed.
-		*
-		* @param {IDBDatabase} db
-		* @param {number} targetBytes
-		* @param {string|null} [excludeKey=null]
-		* @returns {Promise<number>} number of evicted bytes
-		*/
-		static async _evictOldest(db, targetBytes, excludeKey = null) {
-			let freed = 0;
-			try {
-				const hasMeta = db.objectStoreNames.contains(META_STORE_NAME);
-				const tx = db.transaction(hasMeta ? [STORE_NAME, META_STORE_NAME] : STORE_NAME, "readwrite");
-				const store = tx.objectStore(STORE_NAME);
-				const metaStore = hasMeta ? tx.objectStore(META_STORE_NAME) : null;
-				const cursorReq = store.index("byLastAccessed").openCursor();
-				cursorReq.onsuccess = (event) => {
-					const cursor = event.target.result;
-					if (cursor && freed < targetBytes) {
-						const val = cursor.value;
-						if (excludeKey && val.key === excludeKey) {
-							cursor.continue();
-							return;
-						}
-						freed += typeof val.size === "number" ? val.size : val.data?.byteLength || 0;
-						cursor.delete();
-						cursor.continue();
-					} else if (metaStore && freed > 0) {
-						const metaReq = metaStore.get(TOTAL_SIZE_KEY);
-						metaReq.onsuccess = () => {
-							const meta = metaReq.result;
-							if (meta && typeof meta.totalSize === "number") metaStore.put({
-								key: TOTAL_SIZE_KEY,
-								totalSize: Math.max(0, meta.totalSize - freed)
-							});
-						};
-					}
-				};
-				await awaitTransaction$1(tx);
-			} catch (_err) {}
-			return freed;
-		}
-	};
-}));
-// src/DB/Loaders/ParsedTableCache.js
-/**
-* Serialize tracked Lua parses per VM instance so concurrent DB startup loads
-* cannot overwrite or drain each other's dependency tracker or Lua globals.
-*
-* @param {object} lua - Wasmoon Lua instance
-* @param {function(): Promise<any>} task
-* @returns {Promise<any>}
-*/
-function runSerializedForLuaVm(lua, task) {
-	if (!lua || typeof lua !== "object" && typeof lua !== "function") return task();
-	const run = (_luaVmQueues.get(lua) || Promise.resolve()).then(task, task);
-	const settled = run.then(() => void 0, () => void 0);
-	_luaVmQueues.set(lua, settled);
-	settled.finally(() => {
-		if (_luaVmQueues.get(lua) === settled) _luaVmQueues.delete(lua);
-	});
-	return run;
-}
-/**
-* Normalize an ArrayBuffer or ArrayBufferView into a Uint8Array view.
-*
-* @param {ArrayBuffer|ArrayBufferView} input
-* @returns {Uint8Array}
-*/
-function toUint8Array(input) {
-	if (input instanceof Uint8Array) return input;
-	if (input instanceof ArrayBuffer) return new Uint8Array(input);
-	if (ArrayBuffer.isView(input)) return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
-	return /* @__PURE__ */ new Uint8Array(0);
-}
-/**
-* Fast non-cryptographic fallback hash (64-bit split FNV-1a + byteLength)
-* used only when Web Crypto `crypto.subtle` is unavailable (e.g. plain HTTP).
-*
-* @param {Uint8Array} bytes
-* @returns {string}
-*/
-function computeFallbackHash(bytes) {
-	let h1 = 0x811c9dc5;
-	let h2 = 16777619;
-	for (let i = 0, len = bytes.length; i < len; ++i) {
-		const b = bytes[i];
-		h1 ^= b;
-		h1 = Math.imul(h1, 16777619) >>> 0;
-		h2 ^= b ^ i & 255;
-		h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
-	}
-	return "fnv1a:" + h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0") + "-" + bytes.length;
-}
-/**
-* Compute SHA-256 hex digest for a single Uint8Array, falling back to FNV-1a.
-*
-* @param {Uint8Array} bytes
-* @returns {Promise<string>}
-*/
-async function hashSingleBuffer(bytes) {
-	try {
-		if (typeof crypto !== "undefined" && crypto && crypto.subtle && typeof crypto.subtle.digest === "function") {
-			const digest = await crypto.subtle.digest("SHA-256", bytes);
-			const out = new Uint8Array(digest);
-			let hex = "";
-			for (let i = 0; i < out.length; ++i) hex += out[i].toString(16).padStart(2, "0");
-			return "sha256:" + hex;
-		}
-	} catch (_err) {}
-	return computeFallbackHash(bytes);
-}
-/**
-* Check whether an error indicates IndexedDB storage quota exhaustion.
-*
-* @param {Error|DOMException} err
-* @returns {boolean}
-*/
-function isQuotaError(err) {
-	if (!err) return false;
-	const name = err.name || "";
-	return name === "QuotaExceededError" || name === "NS_ERROR_DOM_QUOTA_REACHED" || err.code === 22 || err.code === 1014;
-}
-/**
-* Wrap an IDBRequest in a Promise.
-*
-* @param {IDBRequest} request
-* @returns {Promise<any>}
-*/
-function promisifyRequest(request) {
-	return new Promise((resolve, reject) => {
-		request.onsuccess = () => resolve(request.result);
-		request.onerror = () => reject(request.error || /* @__PURE__ */ new Error("IndexedDB request failed"));
-	});
-}
-/**
-* Wait for an IDBTransaction to complete or abort.
-* Captures request errors from bubbling `onerror` without rejecting early,
-* so IndexedDB can abort the transaction and expose `tx.error` (e.g. QuotaExceededError).
-*
-* @param {IDBTransaction} tx
-* @returns {Promise<void>}
-*/
-function awaitTransaction(tx) {
-	return new Promise((resolve, reject) => {
-		let capturedError = null;
-		tx.oncomplete = () => resolve();
-		tx.onerror = (event) => {
-			capturedError = event?.target?.error || tx.error || capturedError;
-		};
-		tx.onabort = () => {
-			reject(tx.error || capturedError || /* @__PURE__ */ new Error("IndexedDB transaction aborted"));
-		};
-	});
-}
-var TOUCH_THROTTLE_MS, _pendingWrites, _luaVmQueues, ParsedTableCache;
-var init_ParsedTableCache = __esmMin((() => {
-	init_Configs();
-	init_Client();
-	init_LuaModuleLoader();
-	init_ResourceCache();
-	TOUCH_THROTTLE_MS = 6e4;
-	_pendingWrites = /* @__PURE__ */ new Map();
-	_luaVmQueues = /* @__PURE__ */ new WeakMap();
-	ParsedTableCache = class ParsedTableCache {
-		/**
-		* Whether parsed table caching is enabled.
-		* Also respects `ROConfig.parsedTableCache` (default: true).
-		* @var {boolean}
-		*/
-		static enabled = true;
-		/**
-		* Check if caching is active and IndexedDB is available.
-		*
-		* @returns {boolean}
-		*/
-		static isEnabled() {
-			if (!ParsedTableCache.enabled) return false;
-			if (Configs.get("parsedTableCache", true) === false) return false;
-			return ResourceCache.isAvailable();
-		}
-		/**
-		* Resolve the active namespace from runtime Configs.
-		*
-		* @returns {string}
-		*/
-		static getDefaultNamespace() {
-			return ResourceCache.buildNamespace(Configs.get("remoteClient", ""), Configs.get("cacheVersion", ""));
-		}
-		/**
-		* Normalize a source key (single filename or array of filenames).
-		*
-		* @param {string|string[]} sourceKey
-		* @returns {string}
-		*/
-		static normalizeSourceKey(sourceKey) {
-			if (Array.isArray(sourceKey)) return sourceKey.map((p) => ResourceCache.normalizePath(p).toLowerCase()).join("|");
-			return ResourceCache.normalizePath(sourceKey).toLowerCase();
-		}
-		/**
-		* Build the primary IndexedDB key for a parsed table entry.
-		* Overwriting the same key when file content changes prevents orphaned stale entries.
-		*
-		* @param {string} tableId
-		* @param {string} namespace
-		* @param {string|string[]} sourceKey
-		* @param {string} [charpage='default']
-		* @returns {string}
-		*/
-		static makeKey(tableId, namespace, sourceKey, charpage = "default") {
-			return `${tableId}::${namespace}::${ParsedTableCache.normalizeSourceKey(sourceKey)}::${charpage ? String(charpage).toLowerCase() : "default"}`;
-		}
-		/**
-		* Compute a deterministic content hash for one or more raw file buffers.
-		*
-		* @param {ArrayBuffer|ArrayBufferView|Array<ArrayBuffer|ArrayBufferView>} buffers
-		* @returns {Promise<string>}
-		*/
-		static async computeBytesHash(buffers) {
-			const list = Array.isArray(buffers) ? buffers : [buffers];
-			const parts = new Array(list.length);
-			for (let i = 0; i < list.length; ++i) parts[i] = await hashSingleBuffer(toUint8Array(list[i]));
-			return parts.join("+");
-		}
-		/**
-		* Retrieve a cached parsed table record.
-		*
-		* @param {string} tableId
-		* @param {string|string[]} sourceKey
-		* @param {string} [charpage='default']
-		* @param {string} [namespace]
-		* @returns {Promise<object|null>}
-		*/
-		static async get(tableId, sourceKey, charpage = "default", namespace = ParsedTableCache.getDefaultNamespace()) {
-			const db = await ResourceCache.open();
-			if (!db) return null;
-			const storeName = ResourceCache.parsedTablesStoreName;
-			if (!db.objectStoreNames.contains(storeName)) return null;
-			const key = ParsedTableCache.makeKey(tableId, namespace, sourceKey, charpage);
-			try {
-				return await promisifyRequest(db.transaction(storeName, "readonly").objectStore(storeName).get(key)) || null;
-			} catch (err) {
-				console.warn("[ParsedTableCache] Read failed for", tableId, err?.message || err);
-				return null;
-			}
-		}
-		/**
-		* Store a parsed table payload with its source content hash and parser version.
-		*
-		* @param {object} options
-		* @param {string} options.tableId
-		* @param {string|string[]} options.sourceKey
-		* @param {string} [options.charpage='default']
-		* @param {string} options.hash
-		* @param {any} options.payload
-		* @param {number} [options.parserVersion=1]
-		* @param {string} [options.namespace]
-		* @param {Array<{path: string, hash: string}>} [options.dependencies=[]]
-		* @returns {Promise<boolean>}
-		*/
-		static set({ tableId, sourceKey, charpage = "default", hash, payload, parserVersion = 1, namespace = ParsedTableCache.getDefaultNamespace(), dependencies = [] }) {
-			if (!tableId || !hash || payload === void 0) return Promise.resolve(false);
-			const normalizedSource = ParsedTableCache.normalizeSourceKey(sourceKey);
-			const cp = charpage ? String(charpage).toLowerCase() : "default";
-			const key = ParsedTableCache.makeKey(tableId, namespace, sourceKey, cp);
-			const existingPending = _pendingWrites.get(key);
-			if (existingPending && existingPending.hash === hash) return existingPending.promise;
-			const writePromise = (async () => {
-				if (existingPending) await existingPending.promise.catch(() => {});
-				const db = await ResourceCache.open();
-				if (!db) return false;
-				const storeName = ResourceCache.parsedTablesStoreName;
-				if (!db.objectStoreNames.contains(storeName)) return false;
-				const now = Date.now();
-				const record = {
-					key,
-					tableId,
-					namespace,
-					sourceKey: normalizedSource,
-					charpage: cp,
-					parserVersion,
-					hash,
-					dependencies: Array.isArray(dependencies) ? dependencies : [],
-					cachedAt: now,
-					lastAccessed: now,
-					payload
-				};
-				try {
-					await ParsedTableCache._putRecord(db, storeName, record);
-					return true;
-				} catch (err) {
-					if (isQuotaError(err)) {
-						if (await ParsedTableCache._evictOldest(db, storeName, 5) > 0) try {
-							await ParsedTableCache._putRecord(db, storeName, record);
-							return true;
-						} catch (retryErr) {
-							console.warn("[ParsedTableCache] Quota exceeded even after eviction for", tableId, retryErr?.message || retryErr);
-							return false;
-						}
-						console.warn("[ParsedTableCache] Quota exceeded for", tableId);
-						return false;
-					}
-					console.warn("[ParsedTableCache] Write failed for", tableId, err?.message || err);
-					return false;
-				}
-			})();
-			const pendingEntry = {
-				promise: writePromise,
-				hash
-			};
-			_pendingWrites.set(key, pendingEntry);
-			writePromise.finally(() => {
-				if (_pendingWrites.get(key) === pendingEntry) _pendingWrites.delete(key);
-			});
-			return writePromise;
-		}
-		/**
-		* Declarative cache-or-parse helper designed for any DB table loader.
-		*
-		* @param {object} options
-		* @param {string} options.tableId - Logical table identifier (e.g. 'itemInfo')
-		* @param {string|string[]} options.sourceKey - Source file path(s)
-		* @param {ArrayBuffer|ArrayBufferView|Array<ArrayBuffer|ArrayBufferView>} options.buffers - Raw file bytes
-		* @param {string} [options.charpage='default'] - Encoding used while parsing
-		* @param {number} [options.parserVersion=1] - Bump when parser output schema changes
-		* @param {string} [options.namespace] - Cache namespace (defaults to remoteClient + cacheVersion)
-		* @param {function(): Promise<any>|any} options.parse - Parser callback invoked on cache miss
-		* @param {function(any): boolean} [options.shouldCache] - Optional predicate; returning false skips caching and removes any stale entry
-		* @param {function(): Promise<Array<{path: string, hash: string}>>|Array<{path: string, hash: string}>} [options.getDependencies] - Optional resolver returning tracked dependency hashes after parse
-		* @param {function(Array<{path: string, hash: string}>): Promise<boolean>|boolean} [options.validateDependencies] - Optional validator checked before serving a cached entry that has dependencies
-		* @returns {Promise<{data: any, fromCache: boolean, hash: string|null}>}
-		*/
-		static async getOrParse({ tableId, sourceKey, buffers, charpage = "default", parserVersion = 1, namespace = ParsedTableCache.getDefaultNamespace(), parse, shouldCache, getDependencies, validateDependencies }) {
-			if (!ParsedTableCache.isEnabled()) return {
-				data: await parse(),
-				fromCache: false,
-				hash: null
-			};
-			let hash = null;
-			try {
-				hash = await ParsedTableCache.computeBytesHash(buffers);
-				const cached = await ParsedTableCache.get(tableId, sourceKey, charpage, namespace);
-				if (cached && cached.hash === hash && cached.parserVersion === parserVersion && cached.payload !== void 0) {
-					let depsValid = true;
-					if (Array.isArray(cached.dependencies) && cached.dependencies.length > 0) {
-						if (typeof validateDependencies !== "function") depsValid = false;
-						else depsValid = Boolean(await validateDependencies(cached.dependencies));
-					}
-					if (depsValid) {
-						ParsedTableCache._touch(cached);
-						return {
-							data: cached.payload,
-							fromCache: true,
-							hash
-						};
-					}
-				}
-			} catch (err) {
-				console.warn("[ParsedTableCache] Lookup failed, falling back to parser:", err?.message || err);
-			}
-			const data = await parse();
-			if (!(typeof shouldCache === "function" ? !!shouldCache(data) : true)) ParsedTableCache.delete(tableId, sourceKey, charpage, namespace);
-			else if (hash && data !== null && data !== void 0) {
-				let dependencies = [];
-				if (typeof getDependencies === "function") try {
-					const resolvedDeps = await getDependencies();
-					if (Array.isArray(resolvedDeps)) dependencies = resolvedDeps;
-				} catch (_err) {
-					dependencies = [];
-				}
-				ParsedTableCache.set({
-					tableId,
-					sourceKey,
-					charpage,
-					hash,
-					payload: data,
-					parserVersion,
-					namespace,
-					dependencies
-				});
-			}
-			return {
-				data,
-				fromCache: false,
-				hash
-			};
-		}
-		/**
-		* Load raw bytes for a tracked Lua dependency path (VFS or remote URL).
-		*
-		* @param {string} depPath
-		* @returns {Promise<Uint8Array|null>}
-		*/
-		static async loadLuaDependencyBytes(depPath) {
-			if (!depPath) return null;
-			if (LuaModuleLoader.isRemoteUrl(depPath)) try {
-				return await LuaModuleLoader.loadCandidateData(depPath);
-			} catch (_err) {
-				return null;
-			}
-			return new Promise((resolve) => {
-				Client.loadFile(depPath, (file) => {
-					if (!file) {
-						resolve(null);
-						return;
-					}
-					const bytes = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-					resolve(bytes && bytes.byteLength > 0 ? bytes : null);
-				}, () => resolve(null));
-			});
-		}
-		/**
-		* Build a fingerprint of the active LuaModuleLoader search configuration.
-		*
-		* @returns {string}
-		*/
-		static getLuaSearchConfigFingerprint() {
-			const paths = LuaModuleLoader.getSearchPaths();
-			const remoteBase = Configs.get("luaRemoteBaseUrl", "") || "";
-			return `${paths.join(";")}|${remoteBase}`;
-		}
-		static runSerializedForLuaVm(lua, task) {
-			return runSerializedForLuaVm(lua, task);
-		}
-		/**
-		* Convenience wrapper around `getOrParse` for Lua `.lub`/`.lua` table loaders.
-		* Automatically tracks resolved and missing Lua module/file lookups via `LuaModuleLoader`
-		* during `parse()`, and revalidates search configuration, candidate priority order,
-		* and winning-file hashes on subsequent cache lookups.
-		*
-		* @param {object} options
-		* @param {object} options.lua - Wasmoon Lua instance
-		* @param {string} options.tableId
-		* @param {string|string[]} options.sourceKey
-		* @param {ArrayBuffer|ArrayBufferView|Array<ArrayBuffer|ArrayBufferView>} options.buffers
-		* @param {string} [options.charpage='default']
-		* @param {number} [options.parserVersion=1]
-		* @param {string} [options.namespace]
-		* @param {function(): Promise<any>|any} options.parse
-		* @param {function(any): boolean} [options.shouldCache]
-		* @returns {Promise<{data: any, fromCache: boolean, hash: string|null}>}
-		*/
-		static async getOrParseLua({ lua, tableId, sourceKey, buffers, charpage = "default", parserVersion = 1, namespace = ParsedTableCache.getDefaultNamespace(), parse, shouldCache }) {
-			let trackedDependencies = [];
-			let hasUntrackedDeps = false;
-			return ParsedTableCache.getOrParse({
-				tableId,
-				sourceKey,
-				buffers,
-				charpage,
-				parserVersion,
-				namespace,
-				shouldCache: (data) => {
-					if (hasUntrackedDeps) return false;
-					return typeof shouldCache === "function" ? !!shouldCache(data) : true;
-				},
-				getDependencies: () => trackedDependencies,
-				validateDependencies: async (deps) => {
-					const currentSearchConfig = ParsedTableCache.getLuaSearchConfigFingerprint();
-					for (let i = 0; i < deps.length; ++i) {
-						const dep = deps[i];
-						if (!dep || !dep.target) return false;
-						if (dep.searchConfig !== void 0 && dep.searchConfig !== currentSearchConfig) return false;
-						const searchPathOverride = dep.searchPath ?? void 0;
-						const candidates = dep.kind === "file" ? LuaModuleLoader.resolveFileCandidates(dep.target, searchPathOverride) : LuaModuleLoader.resolveCandidates(dep.target, searchPathOverride);
-						let currentWinner = null;
-						let currentBytes = null;
-						for (let c = 0; c < candidates.length; ++c) {
-							const bytes = await ParsedTableCache.loadLuaDependencyBytes(candidates[c]);
-							if (bytes) {
-								currentWinner = candidates[c];
-								currentBytes = bytes;
-								break;
-							}
-						}
-						if (currentWinner !== dep.resolvedPath) return false;
-						if (currentWinner !== null) {
-							if (!dep.hash || !currentBytes) return false;
-							if (await ParsedTableCache.computeBytesHash(currentBytes) !== dep.hash) return false;
-						}
-					}
-					return true;
-				},
-				parse: () => runSerializedForLuaVm(lua, async () => {
-					const searchConfig = ParsedTableCache.getLuaSearchConfigFingerprint();
-					hasUntrackedDeps = false;
-					LuaModuleLoader.startDependencyTracking(lua);
-					try {
-						return await parse();
-					} finally {
-						const { lookups, untracked } = LuaModuleLoader.stopDependencyTracking(lua);
-						hasUntrackedDeps = untracked;
-						if (!untracked && lookups.length > 0) {
-							const recorded = [];
-							for (let i = 0; i < lookups.length; ++i) {
-								const dep = lookups[i];
-								const depHash = dep.resolvedPath && dep.bytes ? await ParsedTableCache.computeBytesHash(dep.bytes) : null;
-								recorded.push({
-									kind: dep.kind || "module",
-									target: dep.target,
-									searchPath: dep.searchPath ?? null,
-									resolvedPath: dep.resolvedPath || null,
-									hash: depHash,
-									searchConfig
-								});
-							}
-							trackedDependencies = recorded;
-						} else trackedDependencies = [];
-					}
-				})
-			});
-		}
-		/**
-		* Wait for all in-flight background writes to complete (useful for tests/diagnostics).
-		*
-		* @returns {Promise<void>}
-		*/
-		static async flush() {
-			if (_pendingWrites.size === 0) return;
-			await Promise.allSettled(Array.from(_pendingWrites.values(), (entry) => entry.promise));
-		}
-		/**
-		* Delete a single cached parsed table entry.
-		*
-		* @param {string} tableId
-		* @param {string|string[]} sourceKey
-		* @param {string} [charpage='default']
-		* @param {string} [namespace]
-		* @returns {Promise<boolean>}
-		*/
-		static async delete(tableId, sourceKey, charpage = "default", namespace = ParsedTableCache.getDefaultNamespace()) {
-			const db = await ResourceCache.open();
-			if (!db) return false;
-			const storeName = ResourceCache.parsedTablesStoreName;
-			if (!db.objectStoreNames.contains(storeName)) return false;
-			const key = ParsedTableCache.makeKey(tableId, namespace, sourceKey, charpage);
-			try {
-				const tx = db.transaction(storeName, "readwrite");
-				tx.objectStore(storeName).delete(key);
-				await awaitTransaction(tx);
-				return true;
-			} catch (err) {
-				console.warn("[ParsedTableCache] Delete failed for", tableId, err?.message || err);
-				return false;
-			}
-		}
-		/**
-		* Clear cached parsed tables for a specific tableId, or all parsed tables if omitted.
-		* Never touches the raw `resources` store.
-		*
-		* @param {string|null} [tableId=null]
-		* @returns {Promise<boolean>}
-		*/
-		static async clear(tableId = null) {
-			const db = await ResourceCache.open();
-			if (!db) return false;
-			const storeName = ResourceCache.parsedTablesStoreName;
-			if (!db.objectStoreNames.contains(storeName)) return false;
-			try {
-				const tx = db.transaction(storeName, "readwrite");
-				const store = tx.objectStore(storeName);
-				if (!tableId) {
-					store.clear();
-					await awaitTransaction(tx);
-					return true;
-				}
-				const index = store.index("byTableId");
-				const range = typeof IDBKeyRange !== "undefined" && IDBKeyRange.only ? IDBKeyRange.only(tableId) : tableId;
-				await new Promise((resolve, reject) => {
-					const cursorReq = index.openCursor(range);
-					cursorReq.onsuccess = (event) => {
-						const cursor = event.target.result;
-						if (cursor) {
-							cursor.delete();
-							cursor.continue();
-						} else resolve();
-					};
-					cursorReq.onerror = () => reject(cursorReq.error || /* @__PURE__ */ new Error("Cursor failed"));
-				});
-				await awaitTransaction(tx);
-				return true;
-			} catch (err) {
-				console.warn("[ParsedTableCache] Clear failed:", err?.message || err);
-				return false;
-			}
-		}
-		/**
-		* Retrieve parsed table cache statistics.
-		*
-		* @param {string|null} [tableId=null]
-		* @returns {Promise<{available: boolean, count: number, tableId: string|null}>}
-		*/
-		static async getStats(tableId = null) {
-			const db = await ResourceCache.open();
-			if (!db) return {
-				available: false,
-				count: 0,
-				tableId
-			};
-			const storeName = ResourceCache.parsedTablesStoreName;
-			if (!db.objectStoreNames.contains(storeName)) return {
-				available: false,
-				count: 0,
-				tableId
-			};
-			try {
-				const store = db.transaction(storeName, "readonly").objectStore(storeName);
-				const source = tableId ? store.index("byTableId") : store;
-				const range = tableId && typeof IDBKeyRange !== "undefined" && IDBKeyRange.only ? IDBKeyRange.only(tableId) : tableId || void 0;
-				let count = 0;
-				await new Promise((resolve, reject) => {
-					const cursorReq = range !== void 0 ? source.openCursor(range) : source.openCursor();
-					cursorReq.onsuccess = (event) => {
-						const cursor = event.target.result;
-						if (cursor) {
-							count++;
-							cursor.continue();
-						} else resolve();
-					};
-					cursorReq.onerror = () => reject(cursorReq.error || /* @__PURE__ */ new Error("Cursor failed"));
-				});
-				return {
-					available: true,
-					count,
-					tableId
-				};
-			} catch (err) {
-				console.warn("[ParsedTableCache] getStats failed:", err?.message || err);
-				return {
-					available: false,
-					count: 0,
-					tableId
-				};
-			}
-		}
-		/**
-		* Lazily update lastAccessed timestamp for LRU eviction.
-		*
-		* @param {object} entry
-		* @param {number} [now=Date.now()]
-		* @returns {Promise<void>}
-		*/
-		static async _touch(entry, now = Date.now()) {
-			if (!entry || !entry.key) return;
-			if (typeof entry.lastAccessed === "number" && now - entry.lastAccessed < TOUCH_THROTTLE_MS) return;
-			if (_pendingWrites.has(entry.key)) return;
-			const db = await ResourceCache.open();
-			if (!db) return;
-			const storeName = ResourceCache.parsedTablesStoreName;
-			if (!db.objectStoreNames.contains(storeName)) return;
-			try {
-				const tx = db.transaction(storeName, "readwrite");
-				const store = tx.objectStore(storeName);
-				const current = await promisifyRequest(store.get(entry.key));
-				if (current && current.hash === entry.hash) store.put({
-					...current,
-					lastAccessed: now
-				});
-				await awaitTransaction(tx);
-			} catch (_err) {}
-		}
-		static async _putRecord(db, storeName, record) {
-			const tx = db.transaction(storeName, "readwrite");
-			tx.objectStore(storeName).put(record);
-			await awaitTransaction(tx);
-		}
-		static async _evictOldest(db, storeName, maxEntries) {
-			let evicted = 0;
-			try {
-				const tx = db.transaction(storeName, "readwrite");
-				const index = tx.objectStore(storeName).index("byLastAccessed");
-				await new Promise((resolve, reject) => {
-					const cursorReq = index.openCursor();
-					cursorReq.onsuccess = (event) => {
-						const cursor = event.target.result;
-						if (cursor && evicted < maxEntries) {
-							cursor.delete();
-							evicted++;
-							cursor.continue();
-						} else resolve();
-					};
-					cursorReq.onerror = () => reject(cursorReq.error || /* @__PURE__ */ new Error("Eviction cursor failed"));
-				});
-				await awaitTransaction(tx);
-			} catch (_err) {}
-			return evicted;
-		}
-	};
 }));
 // src/DB/Skills/SkillTreeView.js
 function duplicateEntry$6(origin) {
@@ -249482,903 +250425,6 @@ var init_Reputation = __esmMin((() => {
 	Network.hookPacket(PACKET.ZC_REPUTE_OPEN, onReputeOpen);
 	Reputation_default = UIManager.addComponent(Reputation);
 }));
-// src/DB/Effects/WeatherEffect.js
-function toRgbArray(color) {
-	const arr = Array.isArray(color) ? color : color && typeof color === "object" ? Object.values(color) : null;
-	if (!arr || arr.length < 3) return [
-		255,
-		255,
-		255
-	];
-	return [
-		Number(arr[0]) || 0,
-		Number(arr[1]) || 0,
-		Number(arr[2]) || 0
-	];
-}
-function toList(value) {
-	if (Array.isArray(value)) return value;
-	if (value && typeof value === "object") return Object.keys(value).sort((a, b) => Number(a) - Number(b)).map((k) => value[k]);
-	return [];
-}
-/**
-* Build a Cloud_Effect layer object with the shared MapSkyData defaults.
-*
-* @param {object} params
-* @returns {object}
-*/
-function makeCloudLayer(params) {
-	return {
-		Num: Number(params.Num) || 0,
-		CullDist: params.CullDist !== void 0 ? Number(params.CullDist) : 130,
-		Color: toRgbArray(params.Color),
-		Size: Number(params.Size) || 0,
-		Size_Extra: Number(params.Size_Extra) || 0,
-		Expand_Rate: params.Expand_Rate !== void 0 ? Number(params.Expand_Rate) : .05,
-		Alpha_Inc_Time: params.Alpha_Inc_Time !== void 0 ? Number(params.Alpha_Inc_Time) : 80,
-		Alpha_Inc_Time_Extra: params.Alpha_Inc_Time_Extra !== void 0 ? Number(params.Alpha_Inc_Time_Extra) : 50,
-		Alpha_Inc_Speed: params.Alpha_Inc_Speed !== void 0 ? Number(params.Alpha_Inc_Speed) : 1,
-		Alpha_Dec_Time: params.Alpha_Dec_Time !== void 0 ? Number(params.Alpha_Dec_Time) : 300,
-		Alpha_Dec_Time_Extra: params.Alpha_Dec_Time_Extra !== void 0 ? Number(params.Alpha_Dec_Time_Extra) : 200,
-		Alpha_Dec_Speed: params.Alpha_Dec_Speed !== void 0 ? Number(params.Alpha_Dec_Speed) : .5,
-		Height: Number(params.Height) || 0,
-		Height_Extra: params.Height_Extra !== void 0 ? Number(params.Height_Extra) : 0
-	};
-}
-/**
-* Build the recurring 2-layer dark-night cloud configuration.
-*
-* @param {number[]} color1
-* @param {number} height1
-* @param {number} height2
-* @returns {Array<object>}
-*/
-function darkNightClouds(color1 = [
-	24,
-	16,
-	43
-], height1 = 50, height2 = 50) {
-	return [makeCloudLayer({
-		Num: 400,
-		CullDist: 400,
-		Color: color1,
-		Size: 20,
-		Size_Extra: 20,
-		Height: height1
-	}), makeCloudLayer({
-		Num: 200,
-		CullDist: 400,
-		Color: [
-			13,
-			22,
-			35
-		],
-		Size: 25,
-		Size_Extra: 20,
-		Height: height2
-	})];
-}
-/**
-* Build the recurring 1-layer white daytime cloud configuration.
-*
-* @param {number} height
-* @returns {Array<object>}
-*/
-function whiteSkyClouds(height) {
-	return [makeCloudLayer({
-		Num: 500,
-		CullDist: 200,
-		Color: [
-			255,
-			255,
-			255
-		],
-		Size: 20,
-		Size_Extra: 20,
-		Height: height,
-		Height_Extra: 10
-	})];
-}
-function normalizeSkyEntry(rawEntry) {
-	if (!rawEntry || typeof rawEntry !== "object") return null;
-	const entry = {};
-	if (rawEntry.BG_Color !== void 0) entry.BG_Color = toRgbArray(rawEntry.BG_Color);
-	if (rawEntry.Star_Effect !== void 0) entry.Star_Effect = Boolean(rawEntry.Star_Effect);
-	if (rawEntry.BG_Fog !== void 0) entry.BG_Fog = Boolean(rawEntry.BG_Fog);
-	if (rawEntry.Old_Cloud_Effect !== void 0) entry.Old_Cloud_Effect = toList(rawEntry.Old_Cloud_Effect).map((v) => Number(v)).filter((v) => !Number.isNaN(v));
-	if (rawEntry.Cloud_Effect !== void 0) entry.Cloud_Effect = toList(rawEntry.Cloud_Effect).filter((layer) => layer && typeof layer === "object").map((layer) => makeCloudLayer(layer));
-	return entry;
-}
-/**
-* Reset Weather.sky in-place to the built-in defaults (single source of truth).
-*/
-function resetMapSkyData() {
-	for (const key of Object.keys(Weather.sky)) delete Weather.sky[key];
-	for (const [key, entry] of Object.entries(DEFAULT_SKY)) Weather.sky[key] = normalizeSkyEntry(entry);
-}
-/**
-* Merge parsed Lua MapSkyData entries into Weather.sky in-place (adding or replacing keys),
-* so every module importing WeatherEffect.js shares the same single source of truth.
-*
-* @param {object|null} luaTable
-*/
-function mergeMapSkyData(luaTable) {
-	if (!luaTable || typeof luaTable !== "object") return;
-	for (const [rawKey, rawEntry] of Object.entries(luaTable)) {
-		const mapKey = String(rawKey).trim().replace(/\.gat$/i, ".rsw").toLowerCase();
-		if (!mapKey) continue;
-		const normalized = normalizeSkyEntry(rawEntry);
-		if (normalized) Weather.sky[mapKey] = normalized;
-	}
-}
-var WEATHER_EFFECT, DEFAULT_SKY, Weather;
-var init_WeatherEffect = __esmMin((() => {
-	WEATHER_EFFECT = {
-		CLOUD: 0,
-		CLOUD2: 1,
-		CLOUD3: 2,
-		CLOUD4: 3,
-		CLOUD5: 4,
-		CLOUD6: 5,
-		CLOUD7: 7,
-		CLOUD8: 8,
-		STARS: 9,
-		CLOUD10: 10,
-		CN_METEOR: 11,
-		HAMMER_OF_GOD: 15
-	};
-	DEFAULT_SKY = {
-		"uknw_ruin2.rsw": {
-			BG_Color: [
-				140,
-				60,
-				50
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: [makeCloudLayer({
-				Num: 400,
-				CullDist: 400,
-				Color: [
-					150,
-					90,
-					60
-				],
-				Size: 30,
-				Size_Extra: 30,
-				Height: 80
-			}), makeCloudLayer({
-				Num: 200,
-				CullDist: 400,
-				Color: [
-					160,
-					100,
-					90
-				],
-				Size: 30,
-				Size_Extra: 30,
-				Height: 50
-			})]
-		},
-		"ch1_sf02.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: true,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds([
-				24,
-				16,
-				42
-			])
-		},
-		"uknw_ruin.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: true,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds()
-		},
-		"1@ch1a.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: [makeCloudLayer({
-				Num: 400,
-				CullDist: 400,
-				Color: [
-					24,
-					16,
-					43
-				],
-				Size: 20,
-				Size_Extra: 20,
-				Height: 80,
-				Height_Extra: 10
-			})]
-		},
-		"ygg_edge.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: whiteSkyClouds(270)
-		},
-		"moc_akhet.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: true,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds()
-		},
-		"jor_crk_p.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: true,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds()
-		},
-		"jor_crk.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: true,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds()
-		},
-		"t_garden.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: true,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds()
-		},
-		"bl_depth1.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds([
-				24,
-				16,
-				43
-			], 80, 90)
-		},
-		"bl_depth2.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds()
-		},
-		"1@twas.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds()
-		},
-		"1@twbs.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds()
-		},
-		"hero_tra.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: whiteSkyClouds(40)
-		},
-		"herosria.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds()
-		},
-		"hero_ent3.rsw": {
-			BG_Color: [
-				7,
-				7,
-				24
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: darkNightClouds()
-		},
-		"hero_out1.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: whiteSkyClouds(40)
-		},
-		"hero_lb.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: whiteSkyClouds(40)
-		},
-		"1@exhn.rsw": {
-			BG_Color: [
-				18,
-				18,
-				30
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: [makeCloudLayer({
-				Num: 1e3,
-				CullDist: 400,
-				Color: [
-					30,
-					30,
-					80
-				],
-				Size: 20,
-				Size_Extra: 20,
-				Height: 100
-			})]
-		},
-		"1@exds.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: whiteSkyClouds(40)
-		},
-		"2@exds.rsw": {
-			BG_Color: [
-				18,
-				18,
-				30
-			],
-			Star_Effect: false,
-			BG_Fog: true,
-			Cloud_Effect: [makeCloudLayer({
-				Num: 400,
-				CullDist: 400,
-				Color: [
-					60,
-					60,
-					75
-				],
-				Size: 20,
-				Size_Extra: 20,
-				Height: 50
-			}), makeCloudLayer({
-				Num: 200,
-				CullDist: 400,
-				Color: [
-					80,
-					80,
-					95
-				],
-				Size: 25,
-				Size_Extra: 20,
-				Height: 50
-			})]
-		},
-		"yuno.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"valkyrie.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"rwc01.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"himinn.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"airplane.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [4]
-		},
-		"airplane_01.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [4]
-		},
-		"sch_gld.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"bat_fild02.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"gld2_ald.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"que_qsch01.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"que_qsch02.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"que_qsch03.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"que_qsch04.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"que_qsch05.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"que_qaru01.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"que_qaru02.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"que_qaru03.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"que_qaru04.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"que_qaru05.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"bat_b01.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"bat_b02.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"bat_b03.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"bat_b04.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"bat_b05.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"2009rwc_03.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"2009rwc_07.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"air_evt.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"1@pdb.rsw": {
-			BG_Color: [
-				153,
-				204,
-				255
-			],
-			Old_Cloud_Effect: [2]
-		},
-		"gonryun.rsw": {
-			BG_Color: [
-				102,
-				153,
-				204
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"gon_dun02.rsw": {
-			BG_Color: [
-				102,
-				153,
-				204
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"ra_temsky.rsw": {
-			BG_Color: [
-				102,
-				153,
-				204
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"que_temsky.rsw": {
-			BG_Color: [
-				102,
-				153,
-				204
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"sky1.rsw": {
-			BG_Color: [
-				102,
-				153,
-				204
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"defence02.rsw": { BG_Color: [
-			102,
-			153,
-			204
-		] },
-		"1@def02.rsw": {
-			BG_Color: [
-				102,
-				153,
-				204
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"1@dth1.rsw": {
-			BG_Color: [
-				102,
-				153,
-				204
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"1@colo.rsw": {
-			BG_Color: [
-				102,
-				153,
-				204
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"1@air1.rsw": {
-			BG_Color: [
-				102,
-				153,
-				204
-			],
-			Old_Cloud_Effect: [1]
-		},
-		"thana_boss.rsw": {
-			BG_Color: [
-				224,
-				213,
-				194
-			],
-			Old_Cloud_Effect: [5]
-		},
-		"1@tnm2.rsw": {
-			BG_Color: [
-				224,
-				213,
-				194
-			],
-			Old_Cloud_Effect: [5]
-		},
-		"8@thts.rsw": {
-			BG_Color: [
-				224,
-				213,
-				194
-			],
-			Old_Cloud_Effect: [5]
-		},
-		"1@mist.rsw": {
-			BG_Color: [
-				41,
-				0,
-				134
-			],
-			Star_Effect: true
-		},
-		"bif_dun01.rsw": {
-			BG_Color: [
-				41,
-				0,
-				134
-			],
-			Star_Effect: true
-		},
-		"bif_fild01.rsw": {
-			BG_Color: [
-				15,
-				58,
-				147
-			],
-			Star_Effect: true
-		},
-		"1@dth3.rsw": {
-			BG_Color: [
-				15,
-				15,
-				98
-			],
-			Old_Cloud_Effect: [1],
-			Star_Effect: true
-		},
-		"1@air2.rsw": {
-			BG_Color: [
-				15,
-				15,
-				98
-			],
-			Old_Cloud_Effect: [1],
-			Star_Effect: true
-		},
-		"ecl_fild01.rsw": {
-			BG_Color: [
-				6,
-				21,
-				35
-			],
-			Star_Effect: true
-		},
-		"dali.rsw": {
-			BG_Color: [
-				6,
-				21,
-				35
-			],
-			Star_Effect: true
-		},
-		"dali02.rsw": {
-			BG_Color: [
-				6,
-				21,
-				35
-			],
-			Star_Effect: true
-		},
-		"1@infi.rsw": {
-			BG_Color: [
-				6,
-				21,
-				35
-			],
-			Star_Effect: true
-		},
-		"bif_fild02.rsw": {
-			BG_Color: [
-				19,
-				0,
-				59
-			],
-			Star_Effect: true
-		},
-		"1@dth2.rsw": {
-			BG_Color: [
-				255,
-				170,
-				70
-			],
-			Old_Cloud_Effect: [1],
-			Star_Effect: true
-		},
-		"5@tower.rsw": {
-			BG_Color: [
-				51,
-				0,
-				51
-			],
-			Old_Cloud_Effect: [8]
-		},
-		"t_crack.rsw": {
-			BG_Color: [
-				23,
-				42,
-				72
-			],
-			Old_Cloud_Effect: [11],
-			Star_Effect: true
-		},
-		"1@eom.rsw": {
-			BG_Color: [
-				25,
-				10,
-				8
-			],
-			Old_Cloud_Effect: [10]
-		},
-		"1@sthd.rsw": {
-			BG_Color: [
-				25,
-				10,
-				8
-			],
-			Old_Cloud_Effect: [10]
-		},
-		"gef_fild07.rsw": { Old_Cloud_Effect: [0] },
-		"mjolnir_01.rsw": { Old_Cloud_Effect: [0] },
-		"einbroch.rsw": { Old_Cloud_Effect: [3] },
-		"moc_fild22.rsw": { Old_Cloud_Effect: [5] },
-		"moc_fild22b.rsw": { Old_Cloud_Effect: [5] },
-		"d_mond03.rsw": { Star_Effect: true },
-		"first_sp.rsw": { Old_Cloud_Effect: [15] },
-		"6@tower.rsw": { Old_Cloud_Effect: [7] }
-	};
-	Weather = {
-		sky: {},
-		effects: {}
-	};
-	resetMapSkyData();
-	Weather.effects["xmas.rsw"] = { weather: "snow" };
-	Weather.effects["comodo.rsw"] = { weather: "fireworks" };
-}));
 // src/Renderer/Effects/SnowWeather.js
 /**
 * Render a single layer from the snow sprite.
@@ -255969,32 +256015,22 @@ function entriesOf(type) {
 function loadFile$4(path) {
 	return new Promise((resolve) => Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null)));
 }
-async function createVm$6() {
-	const wasmUrl = (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default;
-	return (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
-}
 /**
 * GetEquipJob for every item of the Weapon and Armor tabs, once: the code is
 * read as an int, nil (an item it does not list) being 0
 *
 * @return {Promise<Map<number, number>>} item id -> job code
 */
-async function readJobCodes(vm, files, tables) {
+async function readJobCodes(files, tables) {
 	for (let i = 0; i < JOB_LIST_FILES.length; i++) {
-		vm.mountFile(JOB_LIST_FILES[i], files[i]);
-		await vm.doFile(JOB_LIST_FILES[i]);
-		vm.unmountFile(JOB_LIST_FILES[i]);
+		lua.mountFile(JOB_LIST_FILES[i], files[i]);
+		await lua.doFile(JOB_LIST_FILES[i]);
+		lua.unmountFile(JOB_LIST_FILES[i]);
 	}
 	const ids = /* @__PURE__ */ new Set();
 	for (const menus of [tables.itemEntries, tables.equipmentEntries]) menus.forEach((rows) => rows.forEach((entry, id) => ids.add(id)));
 	const list = Array.from(ids);
-	const values = luaString$3(await vm.doString(`
+	const values = luaString$3(await lua.doString(`
 		local ids, out = { ${list.join(",")} }, {}
 		for i, id in ipairs(ids) do
 			out[i] = tonumber((GetEquipJob(id))) or 0
@@ -256020,7 +256056,7 @@ var init_AdventureGuideManager = __esmMin((() => {
 	init_Client();
 	init_CodepageManager();
 	init_JobCodeForItem();
-	init_preload_helper();
+	init_LuaRuntime();
 	GUIDE = Object.freeze({
 		INTRO: 0,
 		EPISODE: 1,
@@ -256172,38 +256208,37 @@ var init_AdventureGuideManager = __esmMin((() => {
 	/**
 	* CAdventureGuideMgr::Create: once per client data
 	*
-	* @param {{charset?: ?string, vm?: object, jobVm?: object}} [options] - the player's codepage for
+	* @param {{charset?: ?string:}} [options] - the player's codepage for
 	*  the text; the Lua states, for tests
 	* @return {Promise<boolean>} whether there is a guide
 	*/
-	AdventureGuideManager.load = function load({ charset = null, vm = null, jobVm = null } = {}) {
+	AdventureGuideManager.load = function load({ charset = null } = {}) {
 		if (!this._loading) {
 			this.textCharset = charset;
-			this._loading = this._run(vm, jobVm).then((ok) => this.loaded = ok, (error) => {
+			this._loading = this._run().then((ok) => this.loaded = ok, (error) => {
 				console.error("[AdventureGuide] load error", error);
 				return this.loaded = false;
 			});
 		}
 		return this._loading;
 	};
-	AdventureGuideManager._run = async function run(vm, jobVm) {
+	AdventureGuideManager._run = async function run() {
 		const names = GUIDE_FILES.concat(JOB_LIST_FILES);
 		const loaded = await Promise.all(names.map((name) => loadFile$4(GUIDE_FOLDER + name)));
 		const files = loaded.slice(0, GUIDE_FILES.length);
 		const jobFiles = loaded.slice(GUIDE_FILES.length);
 		if (files.some((file) => !file)) return false;
-		vm = vm || await createVm$6();
 		this.tables = newTables$1();
-		for (const name in luaFunctions$1) vm.global.set(name, luaFunctions$1[name]);
+		for (const name in luaFunctions$1) lua.global.set(name, luaFunctions$1[name]);
 		const mounted = [];
 		try {
 			for (let i = 0; i < GUIDE_FILES.length; i++) {
 				const path = GUIDE_FILES[i];
-				vm.mountFile(path, files[i]);
+				lua.mountFile(path, files[i]);
 				mounted.push(path);
-				await vm.doFile(path);
+				await lua.doFile(path);
 			}
-			const message = await vm.doString(`
+			const message = await lua.doString(`
 			local ok, message = main()
 			if not ok then
 				return tostring(message)
@@ -256216,10 +256251,10 @@ var init_AdventureGuideManager = __esmMin((() => {
 				return false;
 			}
 		} finally {
-			mounted.forEach((path) => vm.unmountFile(path));
+			mounted.forEach((path) => lua.unmountFile(path));
 		}
 		this.tables.episodes.sort((a, b) => a.minLevel - b.minLevel);
-		if (jobFiles.every(Boolean)) this.tables.jobCodes = await readJobCodes(jobVm || await createVm$6(), jobFiles, this.tables);
+		if (jobFiles.every(Boolean)) this.tables.jobCodes = await readJobCodes(jobFiles, this.tables);
 		return true;
 	};
 	/**
@@ -263484,16 +263519,6 @@ function luaNumber(value) {
 function loadFile$3(path) {
 	return new Promise((resolve) => Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null)));
 }
-async function createVm$5() {
-	const wasmUrl = (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default;
-	return (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
-}
 /** GetPetRelationship (PetStatus.cpp:19-33) */
 function petRelationship(intimacy) {
 	if (intimacy <= 100) return 0;
@@ -263561,7 +263586,7 @@ var init_EquipmentPropertiesManager = __esmMin((() => {
 	init_CodepageManager();
 	init_PropertyModel();
 	init_JobTables();
-	init_preload_helper();
+	init_LuaRuntime();
 	LUA_FOLDER$1 = "data/luafiles514/lua files/";
 	LUA_FILES = [
 		"EquipmentProperties/EquipmentProperties.lub",
@@ -264603,14 +264628,13 @@ end
 	/**
 	* InitializeLua, once: true when the equipment properties can be shown
 	*
-	* @param {{vm?: object}} [options] - a Lua state, for tests
 	* @return {Promise<boolean>}
 	*/
-	EquipmentPropertiesManager.load = function load({ vm = null } = {}) {
+	EquipmentPropertiesManager.load = function load() {
 		this._syncArchive();
 		if (!this._loading) {
 			const generation = this._generation;
-			this._loading = this._load(vm, generation).then((ok) => {
+			this._loading = this._load(generation).then((ok) => {
 				if (generation !== this._generation) return this.load();
 				this.loaded = ok;
 				this.available = ok;
@@ -264633,7 +264657,6 @@ end
 	EquipmentPropertiesManager._syncArchive = function _syncArchive() {
 		if (this._generation === DB.generation) return;
 		this._generation = DB.generation;
-		this._closeLua();
 		this.loaded = false;
 		this.available = true;
 		this._loading = null;
@@ -264647,14 +264670,6 @@ end
 		this._store = createStore();
 		this._dirty = false;
 	};
-	EquipmentPropertiesManager._closeLua = function _closeLua() {
-		if (this._lua) {
-			try {
-				this._lua.global.close();
-			} catch (_error) {}
-			this._lua = null;
-		}
-	};
 	/** loaded, for the current archive */
 	EquipmentPropertiesManager._isLoaded = function _isLoaded() {
 		this._syncArchive();
@@ -264665,15 +264680,14 @@ end
 		this._syncArchive();
 		return this.available;
 	};
-	EquipmentPropertiesManager._load = async function _load(vm, generation) {
+	EquipmentPropertiesManager._load = async function _load(generation) {
 		const files = [];
 		for (const path of LUA_FILES) {
 			const data = await loadFile$3(LUA_FOLDER$1 + path);
 			if (!data) return false;
 			files.push(data);
 		}
-		const lua = vm || await createVm$5();
-		this._registerFunctions(lua);
+		this._registerFunctions();
 		for (let i = 0; i < files.length; ++i) {
 			const name = `equipmentproperties_${i}.lub`;
 			lua.mountFile(name, files[i]);
@@ -264683,12 +264697,8 @@ end
 				lua.unmountFile(name);
 			}
 		}
-		if (generation !== this._generation) {
-			lua.global.close();
-			return false;
-		}
+		if (generation !== this._generation) return false;
 		lua.doStringSync(LUA_HELPERS);
-		this._lua = lua;
 		const names = Object.values(STAT_VARIABLES).map((name) => `'${name}'`);
 		const tables = this._parse(lua.doStringSync(`return __eqp_tables({${names.join(",")}})`));
 		this._readTables(tables);
@@ -264715,7 +264725,7 @@ end
 		}
 	};
 	/** The 107 property functions and the getters */
-	EquipmentPropertiesManager._registerFunctions = function _registerFunctions(lua) {
+	EquipmentPropertiesManager._registerFunctions = function _registerFunctions() {
 		for (const [name, count, valuePosition, indexPosition, keyPosition] of PROPERTY_FUNCTIONS) lua.global.set(name, (...args) => {
 			this._applyProperty(name, args, count, valuePosition, indexPosition, keyPosition);
 		});
@@ -264831,7 +264841,7 @@ end
 	/** Item[id] as LoadItems keeps it, or null when it is no table */
 	EquipmentPropertiesManager._itemInfo = function _itemInfo(id) {
 		if (!this._itemCache.has(id)) {
-			const json = this._lua.doStringSync(`return __eqp_item(${id | 0})`);
+			const json = lua.doStringSync(`return __eqp_item(${id | 0})`);
 			let info = null;
 			if (json) {
 				const raw = this._parse(json);
@@ -264865,7 +264875,7 @@ end
 	};
 	EquipmentPropertiesManager._comboInfo = function _comboInfo(id) {
 		if (!this._comboCache.has(id)) {
-			const json = this._lua.doStringSync(`return __eqp_combo(${id})`);
+			const json = lua.doStringSync(`return __eqp_combo(${id})`);
 			let info = null;
 			if (json) {
 				const raw = this._parse(json);
@@ -264883,7 +264893,7 @@ end
 		this._current = current;
 		this._tempValues.clear();
 		try {
-			const error = this._lua.doStringSync(`return __eqp_run(${kind}, ${id})`);
+			const error = lua.doStringSync(`return __eqp_run(${kind}, ${id})`);
 			if (error) console.warn("[EquipmentProperties]", luaText$1(error, this.lookups.charpage()));
 		} finally {
 			this._current = null;
@@ -265221,7 +265231,6 @@ end
 		this.clear();
 		this.loaded = false;
 		this.available = true;
-		this._lua = null;
 		this._loading = null;
 		this._generation = -1;
 		this._window = null;
@@ -269285,38 +269294,28 @@ function fetchFile$2(path) {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$4() {
-	const wasmUrl = (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default;
-	return (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
-}
 /**
 * Run a file, then call its function
 *
 * @return {Promise<boolean>}
 */
-async function runFile(vm, file, entry) {
+async function runFile(file, entry) {
 	const path = DB.LUA_PATH + file;
 	const data = await fetchFile$2(path);
 	if (!data) {
 		console.warn(`[ProbabilityTable] ${path} not found`);
 		return false;
 	}
-	vm.mountFile(path, data);
+	lua.mountFile(path, data);
 	try {
-		await vm.doFile(path);
-		vm.doStringSync(`${entry}()`);
+		await lua.doFile(path);
+		lua.doStringSync(`${entry}()`);
 		return true;
 	} catch (error) {
 		console.warn(`[ProbabilityTable] ${path}: `, error);
 		return false;
 	} finally {
-		vm.unmountFile(path);
+		lua.unmountFile(path);
 	}
 }
 function text$1(value) {
@@ -269369,13 +269368,12 @@ function load$3() {
 	const generation = DB.generation;
 	_generation$6 = generation;
 	const loading = (async () => {
-		const vm = await createVm$4();
 		try {
-			vm.doStringSync(COLLECT);
-			await runFile(vm, PACKAGE_FILE, "main");
-			await runFile(vm, SOLD_FILE, "LoadItemSoldTbl");
-			const calls = text$1(vm.doStringSync("return table.concat(__calls, \"\\1\")"));
-			const sold = text$1(vm.doStringSync("return table.concat(__sold, \",\")"));
+			lua.doStringSync(COLLECT);
+			await runFile(PACKAGE_FILE, "main");
+			await runFile(SOLD_FILE, "LoadItemSoldTbl");
+			const calls = text$1(lua.doStringSync("return table.concat(__calls, \"\\1\")"));
+			const sold = text$1(lua.doStringSync("return table.concat(__sold, \",\")"));
 			if (generation !== _generation$6) return false;
 			_packages = buildPackages(calls.split("").filter(Boolean).map((call) => {
 				const [packageId, group, itemId, probability, ...name] = call.split("");
@@ -269392,7 +269390,6 @@ function load$3() {
 			_paid = paidItems(sold.split(",").filter(Boolean).map(Number), findPackage, selectItems);
 			return true;
 		} finally {
-			vm.global.close();
 			loading.done = true;
 		}
 	})();
@@ -269406,7 +269403,7 @@ var init_ProbabilityTableLua = __esmMin((() => {
 	init_CodepageManager();
 	init_SelectPackageItemTable();
 	init_ProbabilityTableData();
-	init_preload_helper();
+	init_LuaRuntime();
 	PACKAGE_FILE = "ProbabilityInfo/PackageItem.lub";
 	SOLD_FILE = "ProbabilityInfo/SimpleCashShopScript.lub";
 	COLLECT = `
@@ -371298,8 +371295,7 @@ function emitterKey(name, table) {
 * @param {() => Promise<object>} createLua a new wasmoon Lua 5.1 engine
 * @param {(path: string) => Promise<Uint8Array|null>} readFile
 */
-async function createEffectToolScript(createLua, readFile) {
-	const lua = await createLua();
+async function createEffectToolScript(readFile) {
 	for (const [name, fn] of Object.entries(EFFECT_TOOL_FUNCTIONS)) lua.global.set(name, fn);
 	const run = async (name) => {
 		const data = await readFile(SCRIPT_DIR + name + ".lub");
@@ -371357,6 +371353,7 @@ var MSG, f32$3, int$1, float, text, mapOrigin, EFFECT_TOOL_FUNCTIONS, SCRIPT_DIR
 var init_EffectTool = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
+	init_LuaRuntime();
 	MSG = {
 		INIT: 0,
 		SPAWNDIR1: 1,
@@ -375143,16 +375140,7 @@ function add(mapEffect) {
 	if (mapEffect.kind === "RAG") mapEffect.maker = makeMaker(mapEffect);
 }
 function effectTool() {
-	if (!_effectTool) _effectTool = createEffectToolScript(async () => {
-		const wasmUrl = (await __vitePreload(async () => {
-			const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
-			return { default: __vite_default__ };
-		}, void 0, import.meta.url)).default;
-		return (await __vitePreload(async () => {
-			const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
-			return { default: __vite_default__ };
-		}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
-	}, (file) => new Promise((resolve) => {
+	if (!_effectTool) _effectTool = createEffectToolScript((file) => new Promise((resolve) => {
 		Client.loadFile(file, resolve, () => resolve(null));
 	}));
 	return _effectTool;
@@ -375388,7 +375376,6 @@ var init_Effects = __esmMin((() => {
 	init_MapBigPortal();
 	init_MapPillar();
 	init_MapMagicWall();
-	init_preload_helper();
 	vec3$2 = gl_matrix_default.vec3;
 	_list$1 = [];
 	_origin = {
@@ -375653,14 +375640,15 @@ function init$9(gl, mapname, fog) {
 	}
 	_weatherEffect = 0;
 	_cloudTypes = [];
-	if (!Weather.sky[mapname]) {
+	const entry = Weather.sky[mapname];
+	if (!entry || !entry.skyColor) {
 		_clearColor.splice(0, 4, 0, 0, 0, 1);
 		gl.clearColor(0, 0, 0, 1);
 		_display = false;
 		return;
 	}
-	_color$1 = Weather.sky[mapname].cloudColor;
-	const color = Weather.sky[mapname].skyColor;
+	_color$1 = entry.cloudColor;
+	const color = entry.skyColor;
 	if (_color$1) _display = true;
 	else _display = false;
 	_clearColor.splice(0, 4, color[0], color[1], color[2], color[3]);
@@ -409632,6 +409620,7 @@ function createDBBootstrap(DB, context) {
 			DB.count = 0;
 			DB.index = 0;
 			LuaModuleLoader.clearCache();
+			await startLua();
 			mountPalettes = void 0;
 			if (mountPalettesProbe) mountPalettesProbe.stale = true;
 			else MemoryManager.remove(null, DB.getBodyPalPath(JobId.PIG_CREATOR, 1, 0));
@@ -409647,7 +409636,6 @@ function createDBBootstrap(DB, context) {
 			if (resetLoadedMapNames) resetLoadedMapNames();
 			if (resetClientData) resetClientData();
 			console.log("Loading DB files...");
-			await startLua();
 			DB.index = 0;
 			DB.count = 0;
 			const tracker = createTracker((index, count) => {
@@ -442346,6 +442334,13 @@ var init_ClientFont = __esmMin((() => {
 	init_Client();
 }));
 // src/DB/Loaders/LuaTableLoader.js
+function safeUnmount(instance, path) {
+	try {
+		instance.unmountFile(path);
+	} catch (err) {
+		console.warn(`[LuaTableLoader] Failed to unmount "${path}":`, err);
+	}
+}
 function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 	const userStringDecoder = CodepageManager;
 	const resolveUserCharpage = typeof getUserCharpage === "function" ? getUserCharpage : () => getUserCharpage;
@@ -442359,8 +442354,14 @@ function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 		function finish(success) {
 			if (finished) return;
 			finished = true;
-			if (valueMounted) instance.unmountFile(value_table_filename);
-			if (idMounted) instance.unmountFile(id_filename);
+			if (valueMounted) {
+				valueMounted = false;
+				safeUnmount(instance, value_table_filename);
+			}
+			if (idMounted) {
+				idMounted = false;
+				safeUnmount(instance, id_filename);
+			}
 			if (onEnd) onEnd(success);
 		}
 		try {
@@ -442415,12 +442416,12 @@ function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 								return table;
 							} finally {
 								if (valueMounted) {
-									instance.unmountFile(value_table_filename);
 									valueMounted = false;
+									safeUnmount(instance, value_table_filename);
 								}
 								if (idMounted) {
-									instance.unmountFile(id_filename);
 									idMounted = false;
+									safeUnmount(instance, id_filename);
 								}
 							}
 						};
@@ -442549,8 +442550,8 @@ function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 										`);
 							} finally {
 								if (mounted) {
-									instance.unmountFile(file_path);
 									mounted = false;
+									safeUnmount(instance, file_path);
 								}
 							}
 							return extracted;
@@ -442567,7 +442568,10 @@ function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 						callback.call(null, null);
 					}
 				} finally {
-					if (mounted) instance.unmountFile(file_path);
+					if (mounted) {
+						mounted = false;
+						safeUnmount(instance, file_path);
+					}
 					if (onEnd) onEnd.call(null, success);
 				}
 			}, function() {
@@ -442809,21 +442813,11 @@ function luaFunctions(tables) {
 function loadFile$1(path) {
 	return new Promise((resolve) => Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null)));
 }
-async function createVm$3() {
-	const wasmUrl = (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default;
-	return (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
-}
 var CASH_EMOTION_FILES, LUA_FOLDER, NYANGVINE_FRUIT, CashEmotionManager;
 var init_CashEmotionManager = __esmMin((() => {
 	init_Client();
 	init_CodepageManager();
-	init_preload_helper();
+	init_LuaRuntime();
 	CASH_EMOTION_FILES = [
 		"Common.lub",
 		"CashEmotion/CashEmotionClientSetting.lub",
@@ -442881,24 +442875,22 @@ var init_CashEmotionManager = __esmMin((() => {
 	/**
 	* CCashEmotionMgr::LoadScripts, once per client data
 	*
-	* @param {{vm?: object}} [options] - the Lua state, for tests
 	* @return {Promise<boolean>} whether the client has emotion packs
 	*/
-	CashEmotionManager.load = function load({ vm = null } = {}) {
-		if (!this._loading) this._loading = this._run(vm).then((ok) => this.loaded = ok, (error) => {
+	CashEmotionManager.load = function load() {
+		if (!this._loading) this._loading = this._run().then((ok) => this.loaded = ok, (error) => {
 			console.error("[CashEmotion] load error", error);
 			return this.loaded = false;
 		});
 		return this._loading;
 	};
-	CashEmotionManager._run = async function run(vm) {
+	CashEmotionManager._run = async function run() {
 		const files = await Promise.all(CASH_EMOTION_FILES.map((name) => loadFile$1(LUA_FOLDER + name)));
 		if (files.slice(1).some((file) => !file)) return false;
-		vm = vm || await createVm$3();
 		const tables = newTables();
 		const functions = luaFunctions(tables);
-		for (const name in functions) vm.global.set(name, functions[name]);
-		if (!files[0]) await vm.doString(`
+		for (const name in functions) lua.global.set(name, functions[name]);
+		if (!files[0]) await lua.doString(`
 			function enum(t)
 				local r, i = {}, 0
 				for _, v in ipairs(t) do r[v] = i; i = i + 1 end
@@ -442910,14 +442902,14 @@ var init_CashEmotionManager = __esmMin((() => {
 			for (let i = 0; i < files.length; i++) {
 				if (!files[i]) continue;
 				const path = "cashemotion" + i + ".lub";
-				vm.mountFile(path, files[i]);
+				lua.mountFile(path, files[i]);
 				mounted.push(path);
-				await vm.doFile(path);
+				await lua.doFile(path);
 			}
-			this.intendedDelay = luaInt$1(await vm.doString("return getEmotionClientSetting and getEmotionClientSetting(\"IntendedDelay\") or 0"));
-			await vm.doString("main_emotion()");
+			this.intendedDelay = luaInt$1(await lua.doString("return getEmotionClientSetting and getEmotionClientSetting(\"IntendedDelay\") or 0"));
+			await lua.doString("main_emotion()");
 		} finally {
-			mounted.forEach((path) => vm.unmountFile(path));
+			mounted.forEach((path) => lua.unmountFile(path));
 		}
 		this.tables = tables;
 		this.setServerTimeZone(this._serverBias);
@@ -443334,23 +443326,13 @@ async function loadRuneFile(name) {
 	}
 	return null;
 }
-async function createVm$2() {
-	const wasmUrl = (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default;
-	return (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
-}
 var RUNE_FILES, REWARD_FILE, INFO_FILE, RUNE_TYPE, GRADE_UPDATE, REWARD_STATE, RuneSystemManager;
 var init_RuneSystemManager = __esmMin((() => {
 	init_Client();
 	init_Configs();
 	init_CodepageManager();
 	init_LuaAliases();
-	init_preload_helper();
+	init_LuaRuntime();
 	RUNE_FILES = [
 		"runeSystem_table",
 		"itemDecom",
@@ -443524,26 +443506,24 @@ var init_RuneSystemManager = __esmMin((() => {
 	/**
 	* CRuneSystemMgr::LoadScripts, once per client data
 	*
-	* @param {{vm?: object}} [options] - the Lua state, for tests
 	* @return {Promise<boolean>} whether the client has the rune tablet tables
 	*/
-	RuneSystemManager.load = function load({ vm = null } = {}) {
-		if (!this._loading) this._loading = this._run(vm).then((ok) => this.loaded = ok, (error) => {
+	RuneSystemManager.load = function load() {
+		if (!this._loading) this._loading = this._run().then((ok) => this.loaded = ok, (error) => {
 			console.error("[RuneSystem] load error", error);
 			return this.loaded = false;
 		});
 		return this._loading;
 	};
-	RuneSystemManager._run = async function run(vm) {
+	RuneSystemManager._run = async function run() {
 		const files = await Promise.all(RUNE_FILES.map(loadRuneFile));
 		if (files.some((file) => !file)) return false;
 		const reward = await loadRuneFile(REWARD_FILE);
 		const info = await loadRuneFile(INFO_FILE);
-		vm = vm || await createVm$2();
 		this.tables = newState();
 		const functions = this.luaFunctions();
-		for (const name in functions) vm.global.set(name, functions[name]);
-		await vm.doString(`
+		for (const name in functions) lua.global.set(name, functions[name]);
+		await lua.doString(`
 		function AddRuneSetReward(...)
 			local n, t = select('#', ...), {}
 			for i = 1, n do t[i] = tostring((select(i, ...))) end
@@ -443554,36 +443534,36 @@ var init_RuneSystemManager = __esmMin((() => {
 		try {
 			for (let i = 0; i < files.length; i++) {
 				const path = "rune_" + RUNE_FILES[i] + ".lub";
-				vm.mountFile(path, files[i]);
+				lua.mountFile(path, files[i]);
 				mounted.push(path);
-				await vm.doFile(path);
+				await lua.doFile(path);
 			}
 			if (reward) {
 				const path = "rune_runeset_reward.lub";
-				vm.mountFile(path, reward);
+				lua.mountFile(path, reward);
 				mounted.push(path);
-				await vm.doFile(path);
+				await lua.doFile(path);
 			}
-			const main = luaString(await vm.doString("local ok, msg = main_rune() return tostring(ok) .. \":\" .. tostring(msg)"));
+			const main = luaString(await lua.doString("local ok, msg = main_rune() return tostring(ok) .. \":\" .. tostring(msg)"));
 			if (!/^true/.test(main)) console.error("[RuneSystem] main_rune", main);
 			if (reward) {
-				const result = luaString(await vm.doString("if not main_runeset_reward then return \"true:none\" end local ok, msg = main_runeset_reward() return tostring(ok) .. \":\" .. tostring(msg)"));
+				const result = luaString(await lua.doString("if not main_runeset_reward then return \"true:none\" end local ok, msg = main_runeset_reward() return tostring(ok) .. \":\" .. tostring(msg)"));
 				if (!/^true/.test(result)) console.error("[RuneSystem] main_runeset_reward", result);
 			}
 			this.tables.tags.sort((a, b) => a.id - b.id);
 			let defaultTag = 0;
 			if (info) {
 				const path = "rune_" + INFO_FILE + ".lub";
-				vm.mountFile(path, info);
+				lua.mountFile(path, info);
 				mounted.push(path);
-				await vm.doString("dofile = function() end");
-				await vm.doFile(path);
-				defaultTag = luaInt(await vm.doString("return GetDefultTag and GetDefultTag() or 0"));
+				await lua.doString("dofile = function() end");
+				await lua.doFile(path);
+				defaultTag = luaInt(await lua.doString("return GetDefultTag and GetDefultTag() or 0"));
 			}
 			this.defaultTag = defaultTag;
 			this.loadDefaultTag();
 		} finally {
-			mounted.forEach((path) => vm.unmountFile(path));
+			mounted.forEach((path) => lua.unmountFile(path));
 		}
 		return this.tables.tags.length > 0;
 	};
@@ -486142,16 +486122,6 @@ function fetchFile$1(path) {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm$1() {
-	const wasmUrl = (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default;
-	return (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
-}
 /**
 * Load the lua once for the client's data, again after a server switch reloads it
 *
@@ -486159,14 +486129,9 @@ async function createVm$1() {
 */
 function load$2() {
 	if (_loading$1 && _generation$2 === DB.generation) return _loading$1;
-	if (_vm$1) {
-		_vm$1.global.close();
-		_vm$1 = null;
-	}
 	const generation = DB.generation;
 	_generation$2 = generation;
 	_loading$1 = (async () => {
-		const vm = await createVm$1();
 		for (const file of FILES$1) {
 			const path = DB.LUA_PATH + file;
 			const data = await fetchFile$1(path);
@@ -486174,21 +486139,17 @@ function load$2() {
 				console.warn(`[StylingShop] ${path} not found`);
 				continue;
 			}
-			vm.mountFile(path, data);
+			lua.mountFile(path, data);
 			try {
-				await vm.doFile(path);
+				await lua.doFile(path);
 			} catch (error) {
 				console.warn(`[StylingShop] ${path}: `, error);
 			} finally {
-				vm.unmountFile(path);
+				lua.unmountFile(path);
 			}
 		}
-		if (generation !== _generation$2) {
-			vm.global.close();
-			return false;
-		}
-		_vm$1 = vm;
-		return typeof vm.global.get("StylingShop_GetSizeInTable") === "function";
+		if (generation !== _generation$2) return false;
+		return typeof lua.global.get("StylingShop_GetSizeInTable") === "function";
 	})();
 	return _loading$1;
 }
@@ -486210,10 +486171,10 @@ function jsValue(text) {
 * @returns {Array} its results (lua's nil as null), none if the lua is not there
 */
 function call$1(name, ...args) {
-	if (!_vm$1 || !/^StylingShop_\w+$/.test(name)) return [];
+	if (!lua || !/^StylingShop_\w+$/.test(name)) return [];
 	const code = `local r = {${name}(${args.map(luaValue).join(",")})} local o = {} for i = 1, table.maxn(r) do o[i] = tostring(r[i]) end return table.concat(o, "\\1")`;
 	try {
-		let text = _vm$1.doStringSync(code);
+		let text = lua.doStringSync(code);
 		if (text instanceof Uint8Array) text = new TextDecoder().decode(text);
 		return text ? String(text).split("").map(jsValue) : [];
 	} catch (error) {
@@ -486221,13 +486182,12 @@ function call$1(name, ...args) {
 		return [];
 	}
 }
-var FILES$1, _vm$1, _loading$1, _generation$2, StylingShopLua_default;
+var FILES$1, _loading$1, _generation$2, StylingShopLua_default;
 var init_StylingShopLua = __esmMin((() => {
 	init_Client();
 	init_DBManager();
-	init_preload_helper();
+	init_LuaRuntime();
 	FILES$1 = ["stylingshop/stylingshopinfo_f.lub", "stylingshop/stylingshopinfo.lub"];
-	_vm$1 = null;
 	_loading$1 = null;
 	_generation$2 = -1;
 	StylingShopLua_default = {
@@ -487909,16 +487869,6 @@ function fetchFile(path) {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
 }
-async function createVm() {
-	const wasmUrl = (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_liblua5_1(), liblua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default;
-	return (await __vitePreload(async () => {
-		const { default: __vite_default__ } = await Promise.resolve().then(() => (init_wasmoon_lua5_1(), wasmoon_lua5_1_exports));
-		return { default: __vite_default__ };
-	}, void 0, import.meta.url)).default.Lua.create({ customWasmUri: wasmUrl });
-}
 /**
 * Load the lua once for the client's data, again after a server switch reloads it
 *
@@ -487926,14 +487876,9 @@ async function createVm() {
 */
 function load$1() {
 	if (_loading && _generation$1 === DB.generation) return _loading;
-	if (_vm) {
-		_vm.global.close();
-		_vm = null;
-	}
 	const generation = DB.generation;
 	_generation$1 = generation;
 	_loading = (async () => {
-		const vm = await createVm();
 		let ran = 0;
 		for (const file of FILES) {
 			const path = DB.LUA_PATH + file;
@@ -487942,21 +487887,17 @@ function load$1() {
 				console.warn(`[DressRoom] ${path} not found`);
 				continue;
 			}
-			vm.mountFile(path, data);
+			lua.mountFile(path, data);
 			try {
-				await vm.doFile(path);
+				await lua.doFile(path);
 				ran++;
 			} catch (error) {
 				console.warn(`[DressRoom] ${path}: `, error);
 			} finally {
-				vm.unmountFile(path);
+				lua.unmountFile(path);
 			}
 		}
-		if (generation !== _generation$1) {
-			vm.global.close();
-			return false;
-		}
-		_vm = vm;
+		if (generation !== _generation$1) return false;
 		return ran > 0;
 	})();
 	return _loading;
@@ -487969,10 +487910,10 @@ function load$1() {
 * @return {Array<{name: string, value: number}>}
 */
 function readTable(name, job) {
-	if (!_vm || !/^\w+$/.test(name)) return [];
+	if (!lua || !/^\w+$/.test(name)) return [];
 	const code = `local t = ${job === void 0 ? name : `(${name} or {})[${job | 0}]`} local o = {} if type(t) == "table" then for i = 1, table.maxn(t) do local p = t[i] if type(p) ~= "table" or p[1] == nil then break end o[#o + 1] = tostring(p[1]) .. "\\2" .. tostring(p[2] or 0) end end return table.concat(o, "\\1")`;
 	try {
-		const bytes = _vm.doStringSync(code);
+		const bytes = lua.doStringSync(code);
 		const text = bytes instanceof Uint8Array ? CodepageManager.decode(bytes) : String(bytes || "");
 		if (!text) return [];
 		const table = {};
@@ -488000,15 +487941,14 @@ function lists(sex, job) {
 	const doram = DB.isDoram(job);
 	return TABS.map((tab) => filterTabEntries(readTable(tableName(tab.table, sex), tab.byJob ? job : void 0), tab, doram));
 }
-var FILES, _vm, _loading, _generation$1, DressRoomLua_default;
+var FILES, _loading, _generation$1, DressRoomLua_default;
 var init_DressRoomLua = __esmMin((() => {
 	init_Client();
 	init_DBManager();
 	init_CodepageManager();
 	init_DressRoomData();
-	init_preload_helper();
+	init_LuaRuntime();
 	FILES = ["dressroom/dress_f.lub", "dressroom/jobdresslist.lub"];
-	_vm = null;
 	_loading = null;
 	_generation$1 = -1;
 	DressRoomLua_default = {
