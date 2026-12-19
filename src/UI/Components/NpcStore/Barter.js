@@ -603,6 +603,10 @@ function showItemInfo(ITID, extra = {}) {
 		ItemInfo.remove();
 		return;
 	}
+	// Another item's description: closing it closes its try-on as well
+	if (ItemInfo.__active) {
+		ItemInfo.remove();
+	}
 	ItemInfo.append();
 	ItemInfo.uid = ITID;
 	ItemInfo.setItem({ ITID, IsIdentified: true, ...extra });

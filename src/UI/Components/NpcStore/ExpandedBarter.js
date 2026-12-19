@@ -573,6 +573,10 @@ function showItemInfo(ITID, refine, extra = {}) {
 		ItemInfo.remove();
 		return;
 	}
+	// Another item's description: closing it closes its try-on as well
+	if (ItemInfo.__active) {
+		ItemInfo.remove();
+	}
 	ItemInfo.append();
 	ItemInfo.uid = ITID;
 	ItemInfo.setItem({ ITID, RefiningLevel: refine, IsIdentified: true, ...extra });
