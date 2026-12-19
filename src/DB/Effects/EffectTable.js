@@ -24803,7 +24803,7 @@ for (const id of ragEffectIds(ALL_CONVERTED)) {
 	}
 }
 for (const id of CLIENT_EFFECT_IDS) {
-	if (!(id in EffectTable)) {
+	if (ALL_CONVERTED || !(id in EffectTable)) {
 		playClientEffect(id, 'CEFFECT');
 	}
 }

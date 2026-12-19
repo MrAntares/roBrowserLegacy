@@ -1,40 +1,56 @@
-name: "Build and Test roBrowserLegacy"
+name: 'Build and Test roBrowserLegacy'
 
 concurrency:
-  group: ${{ github.repository }}-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+    group: ${{ github.repository }}-${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 on:
-  push:
-    branches: ["master"]
-  pull_request:
-    branches: ["master"]
+    push:
+        branches: ['master']
+    pull_request:
+        branches: ['master']
 
 permissions:
-  contents: read
+    contents: read
 
 jobs:
-  build:
-    name: "Build and validate"
-    runs-on: ubuntu-latest
+    build:
+        name: 'Build and validate'
+        runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v5
+        steps:
+            - name: Checkout repo
+              uses: actions/checkout@v5
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
+            - name: Check test folders
+              run: |
+                  bad=$(git ls-files tests | grep -vE '^tests/(loaders|util|db|bench)/|^tests/(setup\.js|AGENTS\.md)$' || true)
+                  if [ -n "$bad" ]; then
+                    echo "::error::Files outside tests/loaders, tests/util, tests/db and tests/bench (see tests/AGENTS.md):"
+                    echo "$bad"
+                    exit 1
+                  fi
 
-      - name: Install dependencies
-        run: npm install
+            - name: Tests must not import UI, rendering, network or engine
+              run: |
+                  if grep -rnE "from ['\"](\.{1,2}/)*(src/)?(UI|Renderer|Network|Engine|Controls|Audio)/" tests --include='*.js'; then
+                    echo "::error::Vitest is for Loaders, Utils and DB constants only (see tests/AGENTS.md)"
+                    exit 1
+                  fi
 
-      - name: Run tests
-        run: npm test
+            - name: Setup Node.js
+              uses: actions/setup-node@v6
+              with:
+                  node-version: 24
 
-      - name: Build project
-        run: npm run build
+            - name: Install dependencies
+              run: npm install
 
-      - name: Validate dist/Web
-        run: test -d dist/Web
+            - name: Run tests
+              run: npm test
+
+            - name: Build project
+              run: npm run build
+
+            - name: Validate dist/Web
+              run: test -d dist/Web
