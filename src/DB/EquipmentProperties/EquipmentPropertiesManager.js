@@ -521,14 +521,13 @@ const EquipmentPropertiesManager = {
 /**
  * InitializeLua, once: true when the equipment properties can be shown
  *
- * @param {{vm?: object}} [options] - a Lua state, for tests
  * @return {Promise<boolean>}
  */
-EquipmentPropertiesManager.load = function load({ vm = null } = {}) {
+EquipmentPropertiesManager.load = function load() {
 	this._syncArchive();
 	if (!this._loading) {
 		const generation = this._generation;
-		this._loading = this._load(vm, generation).then(
+		this._loading = this._load(generation).then(
 			ok => {
 				if (generation !== this._generation) {
 					return this.load(); // another archive came in meanwhile
@@ -599,7 +598,7 @@ EquipmentPropertiesManager._load = async function _load(generation) {
 		files.push(data);
 	}
 
-	this._registerFunctions(lua);
+	this._registerFunctions();
 	for (let i = 0; i < files.length; ++i) {
 		const name = `equipmentproperties_${i}.lub`;
 		lua.mountFile(name, files[i]);
