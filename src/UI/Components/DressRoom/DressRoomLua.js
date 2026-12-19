@@ -12,10 +12,10 @@ import Client from 'Core/Client.js';
 import DB from 'DB/DBManager.js';
 import TextEncoding from 'Utils/CodepageManager.js';
 import { TABS, filterTabEntries, readEntries, tableName } from './DressRoomData.js';
+import { lua } from 'DB/Loaders/LuaRuntime.js';
 
 const FILES = ['dressroom/dress_f.lub', 'dressroom/jobdresslist.lub'];
 
-let _vm = null;
 let _loading = null;
 let _generation = -1; // DB.generation the lua was loaded from
 
@@ -29,12 +29,6 @@ function fetchFile(path) {
 	});
 }
 
-async function createVm() {
-	const wasmUrl = (await import('Vendors/liblua5.1.wasm?url')).default;
-	const CLua = (await import('Vendors/wasmoon-lua5.1.js')).default;
-	return CLua.Lua.create({ customWasmUri: wasmUrl });
-}
-
 /**
  * Load the lua once for the client's data, again after a server switch reloads it
  *
@@ -44,14 +38,10 @@ export function load() {
 	if (_loading && _generation === DB.generation) {
 		return _loading;
 	}
-	if (_vm) {
-		_vm.global.close();
-		_vm = null;
-	}
+
 	const generation = DB.generation;
 	_generation = generation;
 	_loading = (async () => {
-		const vm = await createVm();
 		let ran = 0;
 		for (const file of FILES) {
 			const path = DB.LUA_PATH + file;
@@ -60,21 +50,19 @@ export function load() {
 				console.warn(`[DressRoom] ${path} not found`);
 				continue;
 			}
-			vm.mountFile(path, data);
+			lua.mountFile(path, data);
 			try {
-				await vm.doFile(path);
+				await lua.doFile(path);
 				ran++;
 			} catch (error) {
 				console.warn(`[DressRoom] ${path}: `, error);
 			} finally {
-				vm.unmountFile(path);
+				lua.unmountFile(path);
 			}
 		}
 		if (generation !== _generation) {
-			vm.global.close();
 			return false;
 		}
-		_vm = vm;
 		return ran > 0;
 	})();
 	return _loading;
@@ -88,7 +76,7 @@ export function load() {
  * @return {Array<{name: string, value: number}>}
  */
 function readTable(name, job) {
-	if (!_vm || !/^\w+$/.test(name)) {
+	if (!lua || !/^\w+$/.test(name)) {
 		return [];
 	}
 	const target = job === undefined ? name : `(${name} or {})[${job | 0}]`;
@@ -97,7 +85,7 @@ function readTable(name, job) {
 		'for i = 1, table.maxn(t) do local p = t[i] if type(p) ~= "table" or p[1] == nil then break end ' +
 		'o[#o + 1] = tostring(p[1]) .. "\\2" .. tostring(p[2] or 0) end end return table.concat(o, "\\1")';
 	try {
-		const bytes = _vm.doStringSync(code);
+		const bytes = lua.doStringSync(code);
 		const text = bytes instanceof Uint8Array ? TextEncoding.decode(bytes) : String(bytes || '');
 		if (!text) {
 			return [];

@@ -16,6 +16,7 @@ import DB from 'DB/DBManager.js';
 import TextEncoding from 'Utils/CodepageManager.js';
 import SelectPackageItemTable from 'DB/Items/SelectPackageItemTable.js';
 import { buildPackages, paidItems, resolvePackageId } from './ProbabilityTableData.js';
+import { lua } from 'DB/Loaders/LuaRuntime.js';
 
 const PACKAGE_FILE = 'ProbabilityInfo/PackageItem.lub';
 const SOLD_FILE = 'ProbabilityInfo/SimpleCashShopScript.lub';
@@ -50,34 +51,28 @@ function fetchFile(path) {
 	});
 }
 
-async function createVm() {
-	const wasmUrl = (await import('Vendors/liblua5.1.wasm?url')).default;
-	const CLua = (await import('Vendors/wasmoon-lua5.1.js')).default;
-	return CLua.Lua.create({ customWasmUri: wasmUrl });
-}
-
 /**
  * Run a file, then call its function
  *
  * @return {Promise<boolean>}
  */
-async function runFile(vm, file, entry) {
+async function runFile(file, entry) {
 	const path = DB.LUA_PATH + file;
 	const data = await fetchFile(path);
 	if (!data) {
 		console.warn(`[ProbabilityTable] ${path} not found`);
 		return false;
 	}
-	vm.mountFile(path, data);
+	lua.mountFile(path, data);
 	try {
-		await vm.doFile(path);
-		vm.doStringSync(`${entry}()`);
+		await lua.doFile(path);
+		lua.doStringSync(`${entry}()`);
 		return true;
 	} catch (error) {
 		console.warn(`[ProbabilityTable] ${path}: `, error);
 		return false;
 	} finally {
-		vm.unmountFile(path);
+		lua.unmountFile(path);
 	}
 }
 
@@ -140,14 +135,13 @@ export function load() {
 	const generation = DB.generation;
 	_generation = generation;
 	const loading = (async () => {
-		const vm = await createVm();
 		try {
-			vm.doStringSync(COLLECT);
+			lua.doStringSync(COLLECT);
 			// main() returns its own (ok, message); the calls are what counts
-			await runFile(vm, PACKAGE_FILE, 'main');
-			await runFile(vm, SOLD_FILE, 'LoadItemSoldTbl');
-			const calls = text(vm.doStringSync('return table.concat(__calls, "\\1")'));
-			const sold = text(vm.doStringSync('return table.concat(__sold, ",")'));
+			await runFile(PACKAGE_FILE, 'main');
+			await runFile(SOLD_FILE, 'LoadItemSoldTbl');
+			const calls = text(lua.doStringSync('return table.concat(__calls, "\\1")'));
+			const sold = text(lua.doStringSync('return table.concat(__sold, ",")'));
 			if (generation !== _generation) {
 				return false;
 			}
@@ -174,7 +168,6 @@ export function load() {
 			_paid = paidItems(sold.split(',').filter(Boolean).map(Number), findPackage, selectItems);
 			return true;
 		} finally {
-			vm.global.close();
 			loading.done = true;
 		}
 	})();

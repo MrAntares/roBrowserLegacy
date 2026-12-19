@@ -61,6 +61,8 @@ export function createDBBootstrap(DB, context) {
 			// A request still on its way would land in the file cache under that
 			// name: it is dropped once it lands instead.
 			LuaModuleLoader.clearCache();
+			await startLua();
+
 			mountPalettes = undefined;
 			if (mountPalettesProbe) {
 				mountPalettesProbe.stale = true;
@@ -85,7 +87,6 @@ export function createDBBootstrap(DB, context) {
 			if (resetClientData) resetClientData();
 
 			console.log('Loading DB files...');
-			await startLua();
 			DB.index = 0;
 			DB.count = 0;
 			const tracker = createTracker(

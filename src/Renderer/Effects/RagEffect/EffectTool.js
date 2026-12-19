@@ -10,6 +10,7 @@
 
 import { effectLists } from './ClientEffect.js';
 import { EF } from './RagEffectData.js';
+import { lua } from 'DB/Loaders/LuaRuntime.js';
 
 /** Contents/Effects/Core/EffectMessageId.h */
 const MSG = {
@@ -355,8 +356,7 @@ function emitterKey(name, table) {
  * @param {() => Promise<object>} createLua a new wasmoon Lua 5.1 engine
  * @param {(path: string) => Promise<Uint8Array|null>} readFile
  */
-export async function createEffectToolScript(createLua, readFile) {
-	const lua = await createLua();
+export async function createEffectToolScript(readFile) {
 	for (const [name, fn] of Object.entries(EFFECT_TOOL_FUNCTIONS)) {
 		lua.global.set(name, fn);
 	}

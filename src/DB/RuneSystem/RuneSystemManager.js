@@ -14,6 +14,7 @@ import Client from 'Core/Client.js';
 import Configs from 'Core/Configs.js';
 import TextEncoding from 'Utils/CodepageManager.js';
 import { getSystemFileCandidates } from 'DB/Loaders/LuaAliases.js';
+import { lua } from 'DB/Loaders/LuaRuntime.js';
 
 /** CRuneSystemMgr::LoadScripts, in its order */
 export const RUNE_FILES = [
@@ -445,21 +446,14 @@ async function loadRuneFile(name) {
 	return null;
 }
 
-async function createVm() {
-	const wasmUrl = (await import('Vendors/liblua5.1.wasm?url')).default;
-	const CLua = (await import('Vendors/wasmoon-lua5.1.js')).default;
-	return CLua.Lua.create({ customWasmUri: wasmUrl });
-}
-
 /**
  * CRuneSystemMgr::LoadScripts, once per client data
  *
- * @param {{vm?: object}} [options] - the Lua state, for tests
  * @return {Promise<boolean>} whether the client has the rune tablet tables
  */
-RuneSystemManager.load = function load({ vm = null } = {}) {
+RuneSystemManager.load = function load() {
 	if (!this._loading) {
-		this._loading = this._run(vm).then(
+		this._loading = this._run().then(
 			ok => (this.loaded = ok),
 			error => {
 				console.error('[RuneSystem] load error', error);
@@ -470,20 +464,20 @@ RuneSystemManager.load = function load({ vm = null } = {}) {
 	return this._loading;
 };
 
-RuneSystemManager._run = async function run(vm) {
+RuneSystemManager._run = async function run() {
 	const files = await Promise.all(RUNE_FILES.map(loadRuneFile));
 	if (files.some(file => !file)) {
 		return false;
 	}
 	const reward = await loadRuneFile(REWARD_FILE);
 	const info = await loadRuneFile(INFO_FILE);
-	vm = vm || (await createVm());
+
 	this.tables = newState();
 	const functions = this.luaFunctions();
 	for (const name in functions) {
-		vm.global.set(name, functions[name]);
+		lua.global.set(name, functions[name]);
 	}
-	await vm.doString(`
+	await lua.doString(`
 		function AddRuneSetReward(...)
 			local n, t = select('#', ...), {}
 			for i = 1, n do t[i] = tostring((select(i, ...))) end
@@ -494,25 +488,25 @@ RuneSystemManager._run = async function run(vm) {
 	try {
 		for (let i = 0; i < files.length; i++) {
 			const path = 'rune_' + RUNE_FILES[i] + '.lub';
-			vm.mountFile(path, files[i]);
+			lua.mountFile(path, files[i]);
 			mounted.push(path);
-			await vm.doFile(path);
+			await lua.doFile(path);
 		}
 		if (reward) {
 			const path = 'rune_' + REWARD_FILE + '.lub';
-			vm.mountFile(path, reward);
+			lua.mountFile(path, reward);
 			mounted.push(path);
-			await vm.doFile(path);
+			await lua.doFile(path);
 		}
 		const main = luaString(
-			await vm.doString('local ok, msg = main_rune() return tostring(ok) .. ":" .. tostring(msg)')
+			await lua.doString('local ok, msg = main_rune() return tostring(ok) .. ":" .. tostring(msg)')
 		);
 		if (!/^true/.test(main)) {
 			console.error('[RuneSystem] main_rune', main);
 		}
 		if (reward) {
 			const result = luaString(
-				await vm.doString(
+				await lua.doString(
 					'if not main_runeset_reward then return "true:none" end ' +
 						'local ok, msg = main_runeset_reward() return tostring(ok) .. ":" .. tostring(msg)'
 				)
@@ -526,16 +520,16 @@ RuneSystemManager._run = async function run(vm) {
 		let defaultTag = 0;
 		if (info) {
 			const path = 'rune_' + INFO_FILE + '.lub';
-			vm.mountFile(path, info);
+			lua.mountFile(path, info);
 			mounted.push(path);
-			await vm.doString('dofile = function() end');
-			await vm.doFile(path);
-			defaultTag = luaInt(await vm.doString('return GetDefultTag and GetDefultTag() or 0'));
+			await lua.doString('dofile = function() end');
+			await lua.doFile(path);
+			defaultTag = luaInt(await lua.doString('return GetDefultTag and GetDefultTag() or 0'));
 		}
 		this.defaultTag = defaultTag;
 		this.loadDefaultTag();
 	} finally {
-		mounted.forEach(path => vm.unmountFile(path));
+		mounted.forEach(path => lua.unmountFile(path));
 	}
 	return this.tables.tags.length > 0;
 };

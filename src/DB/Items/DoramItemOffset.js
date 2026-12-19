@@ -12,6 +12,7 @@
  * A JS call of a lua function keeps only its first value, so the whole table is read once, in lua.
  */
 import Client from 'Core/Client.js';
+import { lua } from 'DB/Loaders/LuaRuntime.js';
 
 const FILES = ['offsetitempos/offsetitempos_f.lub', 'offsetitempos/offsetitempos.lub'];
 
@@ -26,12 +27,6 @@ function fetchFile(path) {
 			() => resolve(null)
 		);
 	});
-}
-
-async function createVm() {
-	const wasmUrl = (await import('Vendors/liblua5.1.wasm?url')).default;
-	const CLua = (await import('Vendors/wasmoon-lua5.1.js')).default;
-	return CLua.Lua.create({ customWasmUri: wasmUrl });
 }
 
 /**
@@ -58,25 +53,24 @@ export function setOffsets(list) {
  * Load the lua and read every view it lists, for the eight directions and both sexes
  *
  * @param {string} luaPath - DB.LUA_PATH
- * @param {object} [vm] - lua engine, a new one by default
  * @return {Promise<number>} the offsets read
  */
-export async function load(luaPath, vm) {
+export async function load(luaPath) {
 	reset();
-	vm = vm || (await createVm());
+
 	for (const file of FILES) {
 		const data = await fetchFile(luaPath + file);
 		if (!data) {
 			return 0;
 		}
-		vm.mountFile(file, data);
+		lua.mountFile(file, data);
 		try {
-			await vm.doFile(file);
+			await lua.doFile(file);
 		} finally {
-			vm.unmountFile(file);
+			lua.unmountFile(file);
 		}
 	}
-	await vm.doString(
+	await lua.doString(
 		'local t, seen = {}, {} ' +
 			'for _, e in ipairs(OffsetItemPos.Doram or {}) do local c = e.ClassNum ' +
 			'if c and not seen[c] then seen[c] = true for d = 0, 7 do for s = 0, 1 do ' +
@@ -85,7 +79,7 @@ export async function load(luaPath, vm) {
 			'end end end end ' +
 			"__DORAM_ITEM_OFFSET = table.concat(t, ' ')"
 	);
-	let list = vm.global.get('__DORAM_ITEM_OFFSET');
+	let list = lua.global.get('__DORAM_ITEM_OFFSET');
 	if (list instanceof Uint8Array) {
 		list = new TextDecoder().decode(list);
 	}

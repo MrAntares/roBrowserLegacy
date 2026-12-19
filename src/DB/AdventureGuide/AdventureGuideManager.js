@@ -12,6 +12,7 @@
 import Client from 'Core/Client.js';
 import TextEncoding from 'Utils/CodepageManager.js';
 import { isJobAllowed } from './JobCodeForItem.js';
+import { lua } from 'DB/Loaders/LuaRuntime.js';
 
 /** AdventureGuideCategory */
 export const GUIDE = Object.freeze({
@@ -344,23 +345,17 @@ function loadFile(path) {
 	);
 }
 
-async function createVm() {
-	const wasmUrl = (await import('Vendors/liblua5.1.wasm?url')).default;
-	const CLua = (await import('Vendors/wasmoon-lua5.1.js')).default;
-	return CLua.Lua.create({ customWasmUri: wasmUrl });
-}
-
 /**
  * CAdventureGuideMgr::Create: once per client data
  *
- * @param {{charset?: ?string, vm?: object, jobVm?: object}} [options] - the player's codepage for
+ * @param {{charset?: ?string:}} [options] - the player's codepage for
  *  the text; the Lua states, for tests
  * @return {Promise<boolean>} whether there is a guide
  */
-AdventureGuideManager.load = function load({ charset = null, vm = null, jobVm = null } = {}) {
+AdventureGuideManager.load = function load({ charset = null } = {}) {
 	if (!this._loading) {
 		this.textCharset = charset;
-		this._loading = this._run(vm, jobVm).then(
+		this._loading = this._run().then(
 			ok => (this.loaded = ok),
 			error => {
 				console.error('[AdventureGuide] load error', error);
@@ -371,7 +366,7 @@ AdventureGuideManager.load = function load({ charset = null, vm = null, jobVm = 
 	return this._loading;
 };
 
-AdventureGuideManager._run = async function run(vm, jobVm) {
+AdventureGuideManager._run = async function run() {
 	const names = GUIDE_FILES.concat(JOB_LIST_FILES);
 	const loaded = await Promise.all(names.map(name => loadFile(GUIDE_FOLDER + name)));
 	const files = loaded.slice(0, GUIDE_FILES.length);
@@ -380,21 +375,21 @@ AdventureGuideManager._run = async function run(vm, jobVm) {
 	if (files.some(file => !file)) {
 		return false;
 	}
-	vm = vm || (await createVm());
+
 	this.tables = newTables();
 	for (const name in luaFunctions) {
-		vm.global.set(name, luaFunctions[name]);
+		lua.global.set(name, luaFunctions[name]);
 	}
 	const mounted = [];
 	try {
 		for (let i = 0; i < GUIDE_FILES.length; i++) {
 			const path = GUIDE_FILES[i];
-			vm.mountFile(path, files[i]);
+			lua.mountFile(path, files[i]);
 			mounted.push(path);
-			await vm.doFile(path);
+			await lua.doFile(path);
 		}
 		// CallGuideFunction("main"): true and a message, or false and what went wrong
-		const message = await vm.doString(`
+		const message = await lua.doString(`
 			local ok, message = main()
 			if not ok then
 				return tostring(message)
@@ -407,13 +402,13 @@ AdventureGuideManager._run = async function run(vm, jobVm) {
 			return false;
 		}
 	} finally {
-		mounted.forEach(path => vm.unmountFile(path));
+		mounted.forEach(path => lua.unmountFile(path));
 	}
 	// the monsters by their lowest level (std::list::sort keeps ties in order)
 	this.tables.episodes.sort((a, b) => a.minLevel - b.minLevel);
 	if (jobFiles.every(Boolean)) {
 		// a Lua state of their own: the guide's files have globals of the same name (tbl)
-		this.tables.jobCodes = await readJobCodes(jobVm || (await createVm()), jobFiles, this.tables);
+		this.tables.jobCodes = await readJobCodes(jobFiles, this.tables);
 	}
 	return true;
 };
@@ -424,18 +419,18 @@ AdventureGuideManager._run = async function run(vm, jobVm) {
  *
  * @return {Promise<Map<number, number>>} item id -> job code
  */
-async function readJobCodes(vm, files, tables) {
+async function readJobCodes(files, tables) {
 	for (let i = 0; i < JOB_LIST_FILES.length; i++) {
-		vm.mountFile(JOB_LIST_FILES[i], files[i]);
-		await vm.doFile(JOB_LIST_FILES[i]);
-		vm.unmountFile(JOB_LIST_FILES[i]);
+		lua.mountFile(JOB_LIST_FILES[i], files[i]);
+		await lua.doFile(JOB_LIST_FILES[i]);
+		lua.unmountFile(JOB_LIST_FILES[i]);
 	}
 	const ids = new Set();
 	for (const menus of [tables.itemEntries, tables.equipmentEntries]) {
 		menus.forEach(rows => rows.forEach((entry, id) => ids.add(id)));
 	}
 	const list = Array.from(ids);
-	const codes = await vm.doString(`
+	const codes = await lua.doString(`
 		local ids, out = { ${list.join(',')} }, {}
 		for i, id in ipairs(ids) do
 			out[i] = tonumber((GetEquipJob(id))) or 0

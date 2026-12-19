@@ -29,6 +29,7 @@ import {
 	removeDuplicateNames
 } from './PropertyModel.js';
 import { CLASS_LINE_JOB, FIRST_JOB, JOB_GROUP, NORMAL_JOB, NORMAL_THIRD_JOB } from './JobTables.js';
+import { lua } from 'DB/Loaders/LuaRuntime.js';
 
 const LUA_FOLDER = 'data/luafiles514/lua files/';
 
@@ -418,12 +419,6 @@ function loadFile(path) {
 	);
 }
 
-async function createVm() {
-	const wasmUrl = (await import('Vendors/liblua5.1.wasm?url')).default;
-	const CLua = (await import('Vendors/wasmoon-lua5.1.js')).default;
-	return CLua.Lua.create({ customWasmUri: wasmUrl });
-}
-
 /** GetPetRelationship (PetStatus.cpp:19-33) */
 export function petRelationship(intimacy) {
 	if (intimacy <= 100) {
@@ -568,7 +563,6 @@ EquipmentPropertiesManager._syncArchive = function _syncArchive() {
 		return;
 	}
 	this._generation = DB.generation;
-	this._closeLua();
 	this.loaded = false;
 	this.available = true;
 	this._loading = null;
@@ -583,17 +577,6 @@ EquipmentPropertiesManager._syncArchive = function _syncArchive() {
 	this._dirty = false;
 };
 
-EquipmentPropertiesManager._closeLua = function _closeLua() {
-	if (this._lua) {
-		try {
-			this._lua.global.close();
-		} catch (_error) {
-			// already closed
-		}
-		this._lua = null;
-	}
-};
-
 /** loaded, for the current archive */
 EquipmentPropertiesManager._isLoaded = function _isLoaded() {
 	this._syncArchive();
@@ -606,7 +589,7 @@ EquipmentPropertiesManager.isAvailable = function isAvailable() {
 	return this.available;
 };
 
-EquipmentPropertiesManager._load = async function _load(vm, generation) {
+EquipmentPropertiesManager._load = async function _load(generation) {
 	const files = [];
 	for (const path of LUA_FILES) {
 		const data = await loadFile(LUA_FOLDER + path);
@@ -616,7 +599,6 @@ EquipmentPropertiesManager._load = async function _load(vm, generation) {
 		files.push(data);
 	}
 
-	const lua = vm || (await createVm());
 	this._registerFunctions(lua);
 	for (let i = 0; i < files.length; ++i) {
 		const name = `equipmentproperties_${i}.lub`;
@@ -628,11 +610,9 @@ EquipmentPropertiesManager._load = async function _load(vm, generation) {
 		}
 	}
 	if (generation !== this._generation) {
-		lua.global.close(); // the previous archive's
 		return false;
 	}
 	lua.doStringSync(LUA_HELPERS);
-	this._lua = lua;
 
 	const names = Object.values(STAT_VARIABLES).map(name => `'${name}'`);
 	const tables = this._parse(lua.doStringSync(`return __eqp_tables({${names.join(',')}})`));
@@ -673,7 +653,7 @@ EquipmentPropertiesManager._readTables = function _readTables(tables) {
 };
 
 /** The 107 property functions and the getters */
-EquipmentPropertiesManager._registerFunctions = function _registerFunctions(lua) {
+EquipmentPropertiesManager._registerFunctions = function _registerFunctions() {
 	for (const [name, count, valuePosition, indexPosition, keyPosition] of PROPERTY_FUNCTIONS) {
 		lua.global.set(name, (...args) => {
 			this._applyProperty(name, args, count, valuePosition, indexPosition, keyPosition);
@@ -848,7 +828,7 @@ EquipmentPropertiesManager._wearableValue = function _wearableValue(location, sl
 /** Item[id] as LoadItems keeps it, or null when it is no table */
 EquipmentPropertiesManager._itemInfo = function _itemInfo(id) {
 	if (!this._itemCache.has(id)) {
-		const json = this._lua.doStringSync(`return __eqp_item(${id | 0})`);
+		const json = lua.doStringSync(`return __eqp_item(${id | 0})`);
 		let info = null;
 		if (json) {
 			const raw = this._parse(json);
@@ -882,7 +862,7 @@ EquipmentPropertiesManager._itemInfo = function _itemInfo(id) {
 
 EquipmentPropertiesManager._comboInfo = function _comboInfo(id) {
 	if (!this._comboCache.has(id)) {
-		const json = this._lua.doStringSync(`return __eqp_combo(${id})`);
+		const json = lua.doStringSync(`return __eqp_combo(${id})`);
 		let info = null;
 		if (json) {
 			const raw = this._parse(json);
@@ -898,7 +878,7 @@ EquipmentPropertiesManager._runScript = function _runScript(kind, id, current) {
 	this._current = current;
 	this._tempValues.clear();
 	try {
-		const error = this._lua.doStringSync(`return __eqp_run(${kind}, ${id})`);
+		const error = lua.doStringSync(`return __eqp_run(${kind}, ${id})`);
 		if (error) {
 			console.warn('[EquipmentProperties]', luaText(error, this.lookups.charpage()));
 		}
@@ -1322,7 +1302,6 @@ EquipmentPropertiesManager.reset = function reset() {
 	this.clear();
 	this.loaded = false;
 	this.available = true;
-	this._lua = null;
 	this._loading = null;
 	this._generation = -1;
 	this._window = null;

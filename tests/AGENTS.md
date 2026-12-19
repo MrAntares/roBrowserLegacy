@@ -1,5 +1,7 @@
 # AGENTS.md — Tests (`tests/`)
 
+**Test coverage**: Only Loaders, Utils, and DB Constants should include Vitest unit tests (placed in `tests/` mirroring `src/`). NEVER test UI, rendering, or network flows with Vitest. NEVER use mock to UI fake tests, rendering fake tests and luaVM's fake reading with Vitest. These require real in-game inspection; Vitest is not E2E. A real good coverage from unit test is better than fake tests to inflate numbers.
+
 ## Topological snapshot
 
 - `db/` — constants and metadata lookups.

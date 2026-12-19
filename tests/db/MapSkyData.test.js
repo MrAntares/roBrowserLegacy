@@ -7,7 +7,7 @@ import { backgroundColor, weatherEffect } from 'Renderer/Effects/Sky.js';
 
 describe('Map sky data', () => {
 	it('reads the dump of the client lua', () => {
-		const skies = MapSkyData.parseDump(
+		const skies = MapSkyData.parseSkyData(
 			'Hero_Out1.rsw|1|153,204,255|1|0|500,10,255,255,255,3,2,0.1,30,10,0.01,30,10,0.01,-30,5,1|\n' +
 				'yuno.rsw|1|153,204,255|0|0||1\n' +
 				'dali.rsw|1|0,0,0|0|1||\n'
