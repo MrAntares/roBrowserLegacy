@@ -6,6 +6,14 @@ import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
 const LUA_TABLE_PARSER_VERSION = 1;
 const LUA_VALUE_PARSER_VERSION = 1;
 
+function safeUnmount(instance, path) {
+	try {
+		instance.unmountFile(path);
+	} catch (err) {
+		console.warn(`[LuaTableLoader] Failed to unmount "${path}":`, err);
+	}
+}
+
 export function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 	const userStringDecoder = TextEncoding;
 	const resolveUserCharpage = typeof getUserCharpage === 'function' ? getUserCharpage : () => getUserCharpage;
@@ -19,8 +27,14 @@ export function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 		function finish(success) {
 			if (finished) return;
 			finished = true;
-			if (valueMounted) instance.unmountFile(value_table_filename);
-			if (idMounted) instance.unmountFile(id_filename);
+			if (valueMounted) {
+				valueMounted = false;
+				safeUnmount(instance, value_table_filename);
+			}
+			if (idMounted) {
+				idMounted = false;
+				safeUnmount(instance, id_filename);
+			}
 			if (onEnd) onEnd(success);
 		}
 
@@ -94,12 +108,12 @@ export function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 										return table;
 									} finally {
 										if (valueMounted) {
-											instance.unmountFile(value_table_filename);
 											valueMounted = false;
+											safeUnmount(instance, value_table_filename);
 										}
 										if (idMounted) {
-											instance.unmountFile(id_filename);
 											idMounted = false;
+											safeUnmount(instance, id_filename);
 										}
 									}
 								};
@@ -259,8 +273,8 @@ export function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 									);
 								} finally {
 									if (mounted) {
-										instance.unmountFile(file_path);
 										mounted = false;
+										safeUnmount(instance, file_path);
 									}
 								}
 								return extracted;
@@ -282,7 +296,10 @@ export function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 							callback.call(null, null);
 						}
 					} finally {
-						if (mounted) instance.unmountFile(file_path);
+						if (mounted) {
+							mounted = false;
+							safeUnmount(instance, file_path);
+						}
 						if (onEnd) {
 							onEnd.call(null, success);
 						}

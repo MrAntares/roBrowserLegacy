@@ -10,6 +10,7 @@
 import Client from 'Core/Client.js';
 import WeatherTable from 'DB/Effects/WeatherEffect.js';
 import { lua } from 'DB/Loaders/LuaRuntime.js';
+import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
 
 /**
  * @type {Object<string, object>} sky by map name (`prontera.rsw`, lower case)
@@ -194,22 +195,28 @@ export async function load(luaPath) {
 		loaded = true;
 		return true;
 	}
-	lua.mountFile(path, data);
-	try {
-		await lua.doFile(path);
-		let text = await lua.doString(SERIALIZE_SKY_TABLE);
-		if (text instanceof Uint8Array) {
-			text = new TextDecoder().decode(text);
+	await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
+		lua.mountFile(path, data);
+		try {
+			await lua.doFile(path);
+			let text = await lua.doString(SERIALIZE_SKY_TABLE);
+			if (text instanceof Uint8Array) {
+				text = new TextDecoder().decode(text);
+			}
+			Object.assign(skies, parseSkyData(String(text)));
+			loaded = true;
+		} catch (error) {
+			console.warn('[MapSkyData] lua failed, using built-in table: ', error);
+			Object.assign(skies, readSkyTable(WeatherTable.sky));
+			loaded = true;
+		} finally {
+			try {
+				lua.unmountFile(path);
+			} catch (_err) {
+				// Ignore cleanup errors
+			}
 		}
-		Object.assign(skies, parseSkyData(String(text)));
-		loaded = true;
-	} catch (error) {
-		console.warn('[MapSkyData] lua failed, using built-in table: ', error);
-		Object.assign(skies, readSkyTable(WeatherTable.sky));
-		loaded = true;
-	} finally {
-		lua.unmountFile(path);
-	}
+	});
 	return loaded;
 }
 

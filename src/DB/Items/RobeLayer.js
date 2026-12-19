@@ -20,6 +20,7 @@
  */
 import Client from 'Core/Client.js';
 import { lua } from 'DB/Loaders/LuaRuntime.js';
+import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
 
 const DATA_FILES = [
 	'skillinfoz/jobinheritlist.lub',
@@ -66,12 +67,11 @@ function fetchFile(path) {
 }
 
 /**
- * Run one lua file in the shared VM
+ * Run one lua buffer in the shared VM
  *
  * @returns {Promise<boolean>} whether it ran
  */
-async function runFile(path) {
-	const data = await fetchFile(path);
+async function runBuffer(path, data) {
 	if (!data) {
 		return false;
 	}
@@ -83,7 +83,11 @@ async function runFile(path) {
 		console.warn(`[RobeLayer] ${path}: `, error);
 		return false;
 	} finally {
-		lua.unmountFile(path);
+		try {
+			lua.unmountFile(path);
+		} catch (_err) {
+			// Ignore cleanup errors
+		}
 	}
 }
 
@@ -134,23 +138,58 @@ export function reset() {
 export async function load(luaPath, onEnd) {
 	reset();
 
-	for (const file of DATA_FILES) {
-		await runFile(luaPath + file);
-	}
+	const newIndexPath = luaPath + 'spreditinfo/_new_2dlayerdir_f.lub';
+	const [dataBuffers, newIndexBuffer, alphaBuffers] = await Promise.all([
+		Promise.all(DATA_FILES.map(file => fetchFile(luaPath + file))),
+		fetchFile(newIndexPath),
+		Promise.all(ALPHA_FILES.map(file => fetchFile(luaPath + file)))
+	]);
+	const newBuffers = newIndexBuffer ? await Promise.all(NEW_FILES.map(file => fetchFile(luaPath + file))) : [];
 
-	const useNew = await runFile(luaPath + 'spreditinfo/_new_2dlayerdir_f.lub');
-	if (useNew) {
-		for (const file of NEW_FILES) {
-			await runFile(luaPath + file);
+	await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
+		for (let i = 0; i < DATA_FILES.length; i++) {
+			await runBuffer(luaPath + DATA_FILES[i], dataBuffers[i]);
+		}
+
+		const useNew = await runBuffer(newIndexPath, newIndexBuffer);
+		if (useNew) {
+			for (let i = 0; i < NEW_FILES.length; i++) {
+				await runBuffer(luaPath + NEW_FILES[i], newBuffers[i]);
+			}
+		}
+		bind(useNew);
+
+		for (let i = 0; i < ALPHA_FILES.length; i++) {
+			await runBuffer(luaPath + ALPHA_FILES[i], alphaBuffers[i]);
+		}
+		await readRobeAlpha(onEnd);
+	});
+	return !!state.drawOnTop;
+}
+
+async function readRobeAlpha(onEnd) {
+	state.robeAlpha.clear();
+	try {
+		if (!getFunction(lua, 'querytransparentiteminfo')) {
+			return;
+		}
+		await lua.doString(
+			'local t = {} for i = 1, 999 do local r, a, b, p = querytransparentiteminfo(i) ' +
+				"if not r or r == 0 then break end t[#t + 1] = r .. ',' .. a .. ',' .. b .. ',' .. p end " +
+				"__ROBE_ALPHA = table.concat(t, ' ')"
+		);
+		let list = lua.global.get('__ROBE_ALPHA');
+		if (list instanceof Uint8Array) {
+			list = new TextDecoder().decode(list);
+		}
+		setRobeAlpha(String(list || ''));
+	} catch (error) {
+		console.warn('[RobeLayer] querytransparentiteminfo', error);
+	} finally {
+		if (typeof onEnd === 'function') {
+			onEnd();
 		}
 	}
-	bind(useNew);
-
-	for (const file of ALPHA_FILES) {
-		await runFile(luaPath + file);
-	}
-	await loadRobeAlpha(onEnd);
-	return !!state.drawOnTop;
 }
 
 /**
@@ -160,27 +199,7 @@ export async function load(luaPath, onEnd) {
  * @param {function} onEnd - callback to invoke when loading is complete
  */
 export async function loadRobeAlpha(onEnd) {
-	state.robeAlpha.clear();
-	if (!getFunction(lua, 'querytransparentiteminfo')) {
-		if (typeof onEnd === 'function') onEnd();
-		return;
-	}
-	try {
-		await lua.doString(
-			'local t = {} for i = 1, 999 do local r, a, b, p = querytransparentiteminfo(i) ' +
-				"if not r or r == 0 then break end t[#t + 1] = r .. ',' .. a .. ',' .. b .. ',' .. p end " +
-				"__ROBE_ALPHA = table.concat(t, ' ')"
-		);
-	} catch (error) {
-		console.warn('[RobeLayer] querytransparentiteminfo', error);
-		return;
-	}
-	let list = lua.global.get('__ROBE_ALPHA');
-	if (list instanceof Uint8Array) {
-		list = new TextDecoder().decode(list);
-	}
-	setRobeAlpha(String(list || ''));
-	if (typeof onEnd === 'function') onEnd();
+	return ParsedTableCache.runSerializedForLuaVm(lua, () => readRobeAlpha(onEnd));
 }
 
 /**

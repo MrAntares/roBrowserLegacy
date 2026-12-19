@@ -13,6 +13,7 @@
  */
 import Client from 'Core/Client.js';
 import { lua } from 'DB/Loaders/LuaRuntime.js';
+import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
 
 const FILES = ['offsetitempos/offsetitempos_f.lub', 'offsetitempos/offsetitempos.lub'];
 
@@ -58,32 +59,40 @@ export function setOffsets(list) {
 export async function load(luaPath) {
 	reset();
 
-	for (const file of FILES) {
-		const data = await fetchFile(luaPath + file);
-		if (!data) {
-			return 0;
-		}
-		lua.mountFile(file, data);
-		try {
-			await lua.doFile(file);
-		} finally {
-			lua.unmountFile(file);
-		}
+	const buffers = await Promise.all(FILES.map(file => fetchFile(luaPath + file)));
+	if (buffers.some(data => !data)) {
+		return 0;
 	}
-	await lua.doString(
-		'local t, seen = {}, {} ' +
-			'for _, e in ipairs(OffsetItemPos.Doram or {}) do local c = e.ClassNum ' +
-			'if c and not seen[c] then seen[c] = true for d = 0, 7 do for s = 0, 1 do ' +
-			'local x, y = OffsetItemPos_GetOffsetForDoram(c, d, s) ' +
-			"t[#t + 1] = c .. ',' .. d .. ',' .. s .. ',' .. (tonumber(x) or 0) .. ',' .. (tonumber(y) or 0) " +
-			'end end end end ' +
-			"__DORAM_ITEM_OFFSET = table.concat(t, ' ')"
-	);
-	let list = lua.global.get('__DORAM_ITEM_OFFSET');
-	if (list instanceof Uint8Array) {
-		list = new TextDecoder().decode(list);
-	}
-	setOffsets(String(list || ''));
+
+	await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
+		for (let i = 0; i < FILES.length; i++) {
+			const file = FILES[i];
+			lua.mountFile(file, buffers[i]);
+			try {
+				await lua.doFile(file);
+			} finally {
+				try {
+					lua.unmountFile(file);
+				} catch (_err) {
+					// Ignore cleanup errors
+				}
+			}
+		}
+		await lua.doString(
+			'local t, seen = {}, {} ' +
+				'for _, e in ipairs(OffsetItemPos.Doram or {}) do local c = e.ClassNum ' +
+				'if c and not seen[c] then seen[c] = true for d = 0, 7 do for s = 0, 1 do ' +
+				'local x, y = OffsetItemPos_GetOffsetForDoram(c, d, s) ' +
+				"t[#t + 1] = c .. ',' .. d .. ',' .. s .. ',' .. (tonumber(x) or 0) .. ',' .. (tonumber(y) or 0) " +
+				'end end end end ' +
+				"__DORAM_ITEM_OFFSET = table.concat(t, ' ')"
+		);
+		let list = lua.global.get('__DORAM_ITEM_OFFSET');
+		if (list instanceof Uint8Array) {
+			list = new TextDecoder().decode(list);
+		}
+		setOffsets(String(list || ''));
+	});
 	return offsets.size;
 }
 

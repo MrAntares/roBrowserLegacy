@@ -14,6 +14,7 @@
 import Client from 'Core/Client.js';
 import ShadowTable from 'DB/Monsters/ShadowTable.js';
 import { lua } from 'DB/Loaders/LuaRuntime.js';
+import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
 
 // NPCIdentity and JobIdentity define jobtbl, which the other two read
 const FILES = [
@@ -111,31 +112,39 @@ export async function load(luaPath) {
 		return false;
 	}
 
-	const mounted = [];
-	try {
-		for (let i = 0; i < FILES.length; i++) {
-			if (!files[i]) {
-				continue;
+	await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
+		const mounted = [];
+		try {
+			for (let i = 0; i < FILES.length; i++) {
+				if (!files[i]) {
+					continue;
+				}
+				const path = luaPath + FILES[i];
+				lua.mountFile(path, files[i]);
+				mounted.push(path);
+				try {
+					await lua.doFile(path);
+				} catch (error) {
+					console.warn('[ShadowFactor] ' + FILES[i], error);
+				}
 			}
-			const path = luaPath + FILES[i];
-			lua.mountFile(path, files[i]);
-			mounted.push(path);
-			try {
-				await lua.doFile(path);
-			} catch (error) {
-				console.warn('[ShadowFactor] ' + FILES[i], error);
+			let text = await lua.doString(DUMP);
+			if (text instanceof Uint8Array) {
+				text = new TextDecoder().decode(text);
+			}
+			apply(parseDump(text));
+		} catch (error) {
+			console.warn('[ShadowFactor] ', error);
+		} finally {
+			for (const path of mounted) {
+				try {
+					lua.unmountFile(path);
+				} catch (_err) {
+					// Ignore cleanup errors
+				}
 			}
 		}
-		let text = await lua.doString(DUMP);
-		if (text instanceof Uint8Array) {
-			text = new TextDecoder().decode(text);
-		}
-		apply(parseDump(text));
-	} catch (error) {
-		console.warn('[ShadowFactor] ', error);
-	} finally {
-		mounted.forEach(path => lua.unmountFile(path));
-	}
+	});
 	return loaded;
 }
 

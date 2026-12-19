@@ -17,6 +17,7 @@
 import Client from 'Core/Client.js';
 import { getSystemFileCandidates } from 'DB/Loaders/LuaAliases.js';
 import { lua } from 'DB/Loaders/LuaRuntime.js';
+import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
 
 /**
  * The client's file first, then the one older clients read; with the English
@@ -98,36 +99,42 @@ export async function load(files = FILES) {
 		return false;
 	}
 
-	// LuaAddItem / LuaAddEffect: two numbers, answered (ok, message)
-	lua.global.set('AddItem', (job, size) => {
-		if (typeof job !== 'number' || typeof size !== 'number') {
-			return [false, 'argument is must number'];
+	await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
+		// LuaAddItem / LuaAddEffect: two numbers, answered (ok, message)
+		lua.global.set('AddItem', (job, size) => {
+			if (typeof job !== 'number' || typeof size !== 'number') {
+				return [false, 'argument is must number'];
+			}
+			addItem(job | 0, size);
+			return [true, 'good'];
+		});
+		lua.global.set('AddEffect', (job, effect) => {
+			if (typeof job !== 'number' || typeof effect !== 'number') {
+				return [false, 'argument is must number'];
+			}
+			addEffect(job | 0, effect | 0);
+			return [true, 'good'];
+		});
+		lua.mountFile(path, file);
+		try {
+			await lua.doFile(path);
+			// main() answers (ok, message): a false ok fails the load, as CChampionMonsterMgr::Load
+			await lua.doString(
+				"local ok, msg = main() if type(msg) ~= 'string' then error('second return value is not string...') end " +
+					"if not ok then error('error found :' .. msg) end"
+			);
+			loaded = true;
+		} catch (error) {
+			console.warn('[MonsterSizeEffect] ' + path, error);
+			reset();
+		} finally {
+			try {
+				lua.unmountFile(path);
+			} catch (_err) {
+				// Ignore cleanup errors
+			}
 		}
-		addItem(job | 0, size);
-		return [true, 'good'];
 	});
-	lua.global.set('AddEffect', (job, effect) => {
-		if (typeof job !== 'number' || typeof effect !== 'number') {
-			return [false, 'argument is must number'];
-		}
-		addEffect(job | 0, effect | 0);
-		return [true, 'good'];
-	});
-	lua.mountFile(path, file);
-	try {
-		await lua.doFile(path);
-		// main() answers (ok, message): a false ok fails the load, as CChampionMonsterMgr::Load
-		await lua.doString(
-			"local ok, msg = main() if type(msg) ~= 'string' then error('second return value is not string...') end " +
-				"if not ok then error('error found :' .. msg) end"
-		);
-		loaded = true;
-	} catch (error) {
-		console.warn('[MonsterSizeEffect] ' + path, error);
-		reset();
-	} finally {
-		lua.unmountFile(path);
-	}
 	return loaded;
 }
 
