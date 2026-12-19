@@ -60,7 +60,7 @@ import WarlockSphere from 'Renderer/Effects/WarlockSphere.js';
 import Altitude from 'Renderer/Map/Altitude.js';
 import Renderer from 'Renderer/Renderer.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
-import { drawsVerified, ragEffectIds } from 'Renderer/Effects/RagEffect/RagEffectIds.js';
+import { ragEffectIds } from 'Renderer/Effects/RagEffect/RagEffectIds.js';
 import { CLIENT_EFFECT_IDS } from 'Renderer/Effects/RagEffect/ClientEffect.js';
 import Configs from 'Core/Configs.js';
 
@@ -24798,12 +24798,14 @@ for (const id of ragEffectIds(ALL_CONVERTED)) {
 	if (SONG_IDS.has(id)) {
 		continue;
 	}
-	if (ALL_CONVERTED || drawsVerified(id) || !(id in EffectTable)) {
+	if (ALL_CONVERTED || !(id in EffectTable)) {
 		playClientEffect(id, 'RAG');
 	}
 }
 for (const id of CLIENT_EFFECT_IDS) {
-	playClientEffect(id, 'CEFFECT');
+	if (!(id in EffectTable)) {
+		playClientEffect(id, 'CEFFECT');
+	}
 }
 
 export default EffectTable;
