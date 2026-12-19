@@ -1,0 +1,259 @@
+/*
+ * UIExpandedBartermarketWnd and UIExpandedBarterItemPurchaseWnd: two 366x366
+ * frames, rows 64px tall from y 17 (::Paint)
+ */
+:host {
+	top: 0;
+	left: 0;
+	width: 0;
+	height: 0;
+}
+
+#ExpandedBarter {
+	position: absolute;
+	left: 0;
+	top: 0;
+	/* "Gulim" text, which an English client draws in Arial */
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	color: black;
+	user-select: none;
+}
+
+#ExpandedBarter .win {
+	position: absolute;
+	width: 366px;
+	height: 366px;
+}
+
+/* FillRegion(20, 17, width - 40, height - 46) in the skin's list colour */
+#ExpandedBarter .body {
+	position: absolute;
+	left: 20px;
+	top: 17px;
+	right: 20px;
+	bottom: 29px;
+	background: white;
+}
+
+/* itemwin_left at x 0 and itemwin_right at width - its width, tiled every 8px from y 17 */
+#ExpandedBarter .side {
+	position: absolute;
+	top: 17px;
+	bottom: 29px;
+	width: 20px;
+	background-repeat: repeat-y;
+}
+#ExpandedBarter .side.left {
+	left: 0;
+}
+#ExpandedBarter .side.right {
+	right: 0;
+}
+
+/* UIWindow::DrawTitleBar: titlebar_left, titlebar_mid tiled, titlebar_right */
+#ExpandedBarter .titlebar {
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	height: 17px;
+	cursor: default;
+}
+#ExpandedBarter .piece {
+	position: absolute;
+	top: 0;
+}
+#ExpandedBarter .titlebar .piece {
+	width: 12px;
+	height: 17px;
+}
+#ExpandedBarter .piece.left {
+	left: 0;
+}
+#ExpandedBarter .piece.right {
+	right: 0;
+}
+#ExpandedBarter .piece.mid {
+	left: 12px;
+	right: 12px;
+	width: auto;
+	background-repeat: repeat-x;
+}
+#ExpandedBarter .mid ui-image {
+	width: 100%;
+}
+/* The title at (18, 3), with a white copy at (19, 4) */
+#ExpandedBarter .titlebar .title {
+	position: absolute;
+	left: 18px;
+	top: 3px;
+	line-height: 16px;
+	white-space: nowrap;
+	text-shadow: 1px 1px white;
+	pointer-events: none;
+}
+
+/* DrawButtonBar(2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */
+#ExpandedBarter .btnbar {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 29px;
+}
+#ExpandedBarter .btnbar .piece {
+	width: 21px;
+	height: 29px;
+}
+#ExpandedBarter .btnbar .piece.mid {
+	left: 21px;
+	right: 21px;
+	width: auto;
+}
+
+/* UIResizer at (width - 15, height - 15) */
+#ExpandedBarter .resize {
+	position: absolute;
+	right: -1px;
+	bottom: -1px;
+	width: 16px;
+	height: 16px;
+	background-repeat: no-repeat;
+	cursor: nwse-resize;
+}
+#ExpandedBarter .cart .resize {
+	cursor: ns-resize;
+}
+
+/* buy at (width - 105, height - 24), cancel at (width - 60, height - 24) */
+#ExpandedBarter .btn {
+	position: absolute;
+	bottom: 4px;
+	width: 42px;
+	height: 20px;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+}
+#ExpandedBarter .btn.buy {
+	right: 63px;
+}
+#ExpandedBarter .btn.cancel {
+	right: 18px;
+}
+
+/* The rows; the scroll bar sits at width - 15 */
+#ExpandedBarter .rows {
+	position: absolute;
+	left: 0;
+	top: 17px;
+	right: 2px;
+	height: 320px;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+#ExpandedBarter .row {
+	position: relative;
+	height: 64px;
+	overflow: hidden;
+}
+
+/* DrawItemSlotFrame: the item at (40, row + 17), its costs at (72 + 42 * i, row + 49) */
+#ExpandedBarter .slot {
+	position: absolute;
+	width: 32px;
+	height: 32px;
+	background-repeat: no-repeat;
+}
+
+/* The row last clicked: palette colour (6, 2) at (72, row + 19), width - 90 by 60 */
+#ExpandedBarter .row .selection {
+	position: absolute;
+	left: 72px;
+	top: 2px;
+	height: 60px;
+	background: #739cef;
+	display: none;
+	z-index: 1;
+}
+#ExpandedBarter .row.selected .selection {
+	display: block;
+}
+
+#ExpandedBarter .icon {
+	position: absolute;
+	width: 24px;
+	height: 24px;
+	background-repeat: no-repeat;
+}
+/* A sold-out item is drawn grey (DrawItemAndQuantityAuxiliary) */
+#ExpandedBarter .row.soldout .icon {
+	filter: grayscale(1) opacity(0.6);
+}
+
+/* DrawItemAndQuantity: the count at icon + (14, 15) in 11px with a white outline,
+   from the icon's x once it reaches 1000 */
+#ExpandedBarter .count {
+	position: absolute;
+	font-size: 11px;
+	line-height: 14px;
+	white-space: nowrap;
+	text-shadow:
+		1px 0 white,
+		-1px 0 white,
+		0 1px white,
+		0 -1px white;
+	pointer-events: none;
+}
+
+/* "+N" refine in bold white with a red outline (DrawOutlinedColoredText, 200) */
+#ExpandedBarter .refine {
+	position: absolute;
+	font-weight: bold;
+	line-height: 16px;
+	color: white;
+	white-space: nowrap;
+	text-shadow:
+		1px 0 #c80000,
+		-1px 0 #c80000,
+		0 1px #c80000,
+		0 -1px #c80000;
+	pointer-events: none;
+}
+
+/* DrawWrappedItemName at (76, row + 29), 100 wide; two lines start 6px higher, 13px apart */
+#ExpandedBarter .name {
+	position: absolute;
+	left: 76px;
+	top: 12px;
+	line-height: 16px;
+	white-space: nowrap;
+	text-shadow: 1px 1px #e0e0e0;
+	pointer-events: none;
+}
+#ExpandedBarter .name.wrapped {
+	top: 6px;
+}
+#ExpandedBarter .name.wrapped > div {
+	height: 13px;
+}
+
+/* "%d z" right-aligned at (width - 20, row + 60) */
+#ExpandedBarter .price {
+	position: absolute;
+	top: 43px;
+	line-height: 16px;
+	white-space: nowrap;
+	text-align: right;
+	pointer-events: none;
+}
+
+/* The selection covers the cost frames, not the icons and text (::Paint order) */
+#ExpandedBarter .icon,
+#ExpandedBarter .count,
+#ExpandedBarter .refine,
+#ExpandedBarter .name,
+#ExpandedBarter .price {
+	z-index: 2;
+}
