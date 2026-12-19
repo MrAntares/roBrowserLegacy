@@ -92,7 +92,15 @@ ExpandedBarter.init = function init() {
 			event.preventDefault();
 			event.stopImmediatePropagation();
 			if (target) {
-				showItemInfo(Number(target.dataset.itid), Number(target.dataset.refine || 0));
+				// the offer comes with its slot and sprite, so headgear can be tried on
+				const extra =
+					'location' in target.dataset
+						? {
+								location: Number(target.dataset.location),
+								wItemSpriteNumber: Number(target.dataset.sprite)
+							}
+						: {};
+				showItemInfo(Number(target.dataset.itid), Number(target.dataset.refine || 0), extra);
 			}
 		});
 
@@ -247,10 +255,17 @@ ExpandedBarter.onClose = function onClose() {};
 ExpandedBarter.onKeyDown = function onKeyDown(event) {
 	if (event.which === KEYS.ESCAPE || event.key === 'Escape') {
 		event.stopImmediatePropagation();
-		// Escape closes the window on top: the quantity prompt, when it is open
+		// Escape closes the window on top: the quantity prompt or the item's
+		// description, when one is open, and only then the shop
 		if (InputBox.__active) {
 			InputBox.remove();
 			return false;
+		}
+		if (ItemInfo.__active) {
+			ItemInfo.onKeyDown(event);
+			if (!ItemInfo.__active) {
+				return false;
+			}
 		}
 		this.remove();
 		return false;
@@ -457,7 +472,7 @@ function drawRows(rows, side, entries) {
 		const count = cart ? entry.value : entry.unlimited ? -1 : entry.value;
 		html += `<div class="${classes.join(' ')}" data-id="${entry.id}" draggable="true">`;
 		html += `<div class="selection" style="width:${width - 90}px"></div>`;
-		html += `<div class="slot main" style="left:40px;top:0" data-itid="${entry.ITID}" data-refine="${entry.refine}">`;
+		html += `<div class="slot main" style="left:40px;top:0" data-itid="${entry.ITID}" data-refine="${entry.refine}" data-location="${entry.location || 0}" data-sprite="${entry.viewSprite || 0}">`;
 		html += `<div class="icon" data-icon="${entry.ITID}" style="left:4px;top:4px"></div>`;
 		html += countHTML(count, 18, 19);
 		html += '</div>';
@@ -553,14 +568,14 @@ function loadImages(rows) {
 	});
 }
 
-function showItemInfo(ITID, refine) {
+function showItemInfo(ITID, refine, extra = {}) {
 	if (ItemInfo.uid === ITID) {
 		ItemInfo.remove();
 		return;
 	}
 	ItemInfo.append();
 	ItemInfo.uid = ITID;
-	ItemInfo.setItem({ ITID, RefiningLevel: refine, IsIdentified: true });
+	ItemInfo.setItem({ ITID, RefiningLevel: refine, IsIdentified: true, ...extra });
 }
 
 /**

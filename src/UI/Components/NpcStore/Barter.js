@@ -101,7 +101,12 @@ Barter.init = function init() {
 			if (!entry) {
 				return;
 			}
-			showItemInfo(columnAt(row, event) === 0 ? entry.ITID : entry.currency);
+			// the offer comes with its slot and sprite, so headgear can be tried on
+			if (columnAt(row, event) === 0) {
+				showItemInfo(entry.ITID, { location: entry.location, wItemSpriteNumber: entry.viewSprite });
+			} else {
+				showItemInfo(entry.currency);
+			}
 		});
 
 		// hovering a row shows what its item costs
@@ -282,10 +287,17 @@ Barter.onClose = function onClose() {};
 Barter.onKeyDown = function onKeyDown(event) {
 	if (event.which === KEYS.ESCAPE || event.key === 'Escape') {
 		event.stopImmediatePropagation();
-		// Escape closes the window on top: the quantity prompt, when it is open
+		// Escape closes the window on top: the quantity prompt or the item's
+		// description, when one is open, and only then the shop
 		if (InputBox.__active) {
 			InputBox.remove();
 			return false;
+		}
+		if (ItemInfo.__active) {
+			ItemInfo.onKeyDown(event);
+			if (!ItemInfo.__active) {
+				return false;
+			}
 		}
 		this.remove();
 		return false;
@@ -586,14 +598,14 @@ function loadImages(rows) {
 	});
 }
 
-function showItemInfo(ITID) {
+function showItemInfo(ITID, extra = {}) {
 	if (ItemInfo.uid === ITID) {
 		ItemInfo.remove();
 		return;
 	}
 	ItemInfo.append();
 	ItemInfo.uid = ITID;
-	ItemInfo.setItem({ ITID, IsIdentified: true });
+	ItemInfo.setItem({ ITID, IsIdentified: true, ...extra });
 }
 
 /** "name %d ea" (MSI_BARTERITEM_NAME_COUNT) */
