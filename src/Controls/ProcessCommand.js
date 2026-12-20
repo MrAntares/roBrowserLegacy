@@ -49,7 +49,7 @@ import PokJukWeatherEffect from 'Renderer/Effects/PokJukWeatherEffect.js';
 import CloudWeatherEffect from 'Renderer/Effects/CloudWeatherEffect.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import { naviCommandTarget } from 'UI/Components/Navigation/NavigationWindowModel.js';
-import Navigation from 'UI/Components/Navigation/Navigation.js';
+import UIManager from 'UI/UIManager.js';
 import PCGoldTimer from 'UI/Components/PCGoldTimer/PCGoldTimer.js';
 import TipBox from 'UI/Components/TipBox/TipBox.js';
 import AdventurerAgency from 'UI/Components/AdventurerAgency/AdventurerAgency.js';
@@ -940,7 +940,7 @@ const CommandStore = {
 			if (matches) {
 				const target = naviCommandTarget(parseInt(matches[2], 10), parseInt(matches[3], 10));
 				if (!target) return;
-
+				const Navigation = UIManager.getComponent('Navigation');
 				Navigation.append();
 				// the map only: as Find on a map, to its point and ending on it
 				if (target.mapOnly) {

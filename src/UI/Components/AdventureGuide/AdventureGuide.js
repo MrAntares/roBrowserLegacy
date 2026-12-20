@@ -31,7 +31,6 @@ import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import ItemInfo from 'UI/Components/ItemInfo/ItemInfo.js';
-import Navigation from 'UI/Components/Navigation/Navigation.js';
 import { mobAttributeLines, SEARCH } from 'UI/Components/Navigation/NavigationWindowModel.js';
 import TipBoxManager from 'DB/TipBox/TipBoxManager.js';
 import AdventureGuideManager, { GUIDE } from 'DB/AdventureGuide/AdventureGuideManager.js';
@@ -499,7 +498,7 @@ function bindMonsterRow(row, data) {
 		values,
 		data.values.map(text => ({ text }))
 	);
-
+	const Navigation = UIManager.getComponent('Navigation');
 	const mob = Navigation.findMobByTitle(data.name);
 	if (!mob) {
 		name.textContent = data.name;
@@ -585,6 +584,7 @@ function requestNavigation(target) {
 	if (!where) {
 		return;
 	}
+	const Navigation = UIManager.getComponent('Navigation');
 	if (!Navigation.__active) {
 		Navigation.append();
 	}
@@ -615,6 +615,7 @@ function searchNavigation(target, quest) {
 	if (!text) {
 		return;
 	}
+	const Navigation = UIManager.getComponent('Navigation');
 	const found = Navigation.searchFor(text, SEARCH.ALL);
 	if (!found && quest) {
 		requestNavigation(target);
@@ -636,6 +637,7 @@ function searchNavigation(target, quest) {
  */
 function searchMonster(name) {
 	if (name) {
+		const Navigation = UIManager.getComponent('Navigation');
 		Navigation.searchFor(name, SEARCH.MOB);
 	}
 }
