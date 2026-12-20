@@ -230263,7 +230263,7 @@ var init_NpcBox$2 = __esmMin((() => {
 // src/UI/Components/NpcBox/NpcBox.css?raw
 var NpcBox_default$1;
 var init_NpcBox$1 = __esmMin((() => {
-	NpcBox_default$1 = "/*\r\n * The client's NPC dialog: 280x180, the sysbox frame, the text at (10, 10)\r\n * and its Next or Close button.\r\n */\r\n:host {\r\n	top: 100px;\r\n	left: 200px;\r\n}\r\n\r\n#NpcBox {\r\n	position: relative;\r\n	width: 280px;\r\n	height: 180px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	font-weight: normal;\r\n	color: black;\r\n	letter-spacing: 0;\r\n}\r\n\r\n/* The text viewer: width - 20 by height - 40, its background 0xF2F2F2 (it\r\n   shows as 0xF7F7F7 in Ragexe), text 3px in and 4px down, wrapped at\r\n   width - 65, lines 21px apart (12px text, 6px between lines) */\r\n#NpcBox .content {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 10px;\r\n	width: 260px;\r\n	height: 140px;\r\n	box-sizing: border-box;\r\n	/* topMargin 4; CSS centres the 12px text in its 21px line, which puts\r\n	   it 2px lower than GDI does */\r\n	padding: 2px 0 4px 3px;\r\n	background-color: #f7f7f7;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n	white-space: pre-wrap;\r\n	line-height: 21px;\r\n	user-select: text;\r\n}\r\n#NpcBox .content > div {\r\n	width: 215px;\r\n	overflow-wrap: break-word;\r\n}\r\n\r\n/* ButtonX: right-aligned 4px from the edge, at height - 24 */\r\n#NpcBox .btns {\r\n	position: absolute;\r\n	right: 4px;\r\n	top: 156px;\r\n	height: 20px;\r\n}\r\n#NpcBox .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	display: none;\r\n}\r\n";
+	NpcBox_default$1 = "/*\r\n * The client's NPC dialog: 280x180, the sysbox frame, the text at (10, 10)\r\n * and its Next or Close button.\r\n */\r\n:host {\r\n	top: 100px;\r\n	left: 200px;\r\n}\r\n\r\n#NpcBox {\r\n	position: relative;\r\n	width: 280px;\r\n	height: 180px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	font-weight: normal;\r\n	color: black;\r\n	letter-spacing: 0;\r\n}\r\n\r\n/* The text viewer: width - 20 by height - 40, its background 0xF2F2F2 (it\r\n   shows as 0xF7F7F7 in Ragexe), text 3px in and 4px down, wrapped at\r\n   width - 65, lines 21px apart (12px text, 6px between lines) */\r\n#NpcBox .content {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 10px;\r\n	width: 260px;\r\n	height: 140px;\r\n	box-sizing: border-box;\r\n	/* topMargin 4; CSS centres the 12px text in its 21px line, which puts\r\n	   it 2px lower than GDI does */\r\n	padding: 2px 0 4px 3px;\r\n	background-color: #f7f7f7;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n	white-space: pre-wrap;\r\n	line-height: 21px;\r\n	user-select: text;\r\n}\r\n#NpcBox .content > div {\r\n	width: 215px;\r\n	overflow-wrap: break-word;\r\n}\r\n\r\n/* the buttons: right-aligned 4px from the edge, at height - 24 */\r\n#NpcBox .btns {\r\n	position: absolute;\r\n	right: 4px;\r\n	top: 156px;\r\n	height: 20px;\r\n}\r\n#NpcBox .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	display: none;\r\n}\r\n";
 }));
 // src/UI/Components/NpcMenu/NpcMenu.html?raw
 var NpcMenu_default$2;
@@ -230338,8 +230338,8 @@ var init_SysBox = __esmMin((() => {
 }));
 // src/UI/Components/NpcMenu/NpcDialogLayout.js
 /**
-* Where a window opens: where the player left it if that is on screen
-* (IsValid), else its default
+* Where a window opens: where the player left it if that is on screen,
+* else its default
 *
 * @param {{x: ?number, y: ?number}} saved
 * @param {{x: number, y: number, width: number, height: number}} info
