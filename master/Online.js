@@ -225274,4437 +225274,6 @@ var WorldMap_default$1;
 var init_WorldMap$1 = __esmMin((() => {
 	WorldMap_default$1 = ":host {\r\n	width: 100%;\r\n	height: 100%;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#loader {\r\n	position: relative;\r\n	transform: translate(-10%, -50%);\r\n	top: 50%;\r\n	left: 50%;\r\n}\r\n\r\n#WorldMap {\r\n	position: fixed;\r\n	top: 0;\r\n	left: 0;\r\n	background: black;\r\n	height: 100%;\r\n	width: 100%;\r\n}\r\n\r\n#WorldMap .hidden {\r\n	display: none;\r\n}\r\n\r\n#WorldMap .titlebar {\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n}\r\n\r\n#WorldMap .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#WorldMap .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	/* chrome bug */\r\n	display: inline-block;\r\n	width: 60px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#WorldMap .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n	height: 17px;\r\n}\r\n\r\n#WorldMap .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n\r\n#WorldMap .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#WorldMap select {\r\n	height: 17px;\r\n}\r\n\r\n/* V2 */\r\n#WorldMap .worldmap {\r\n	box-sizing: border-box;\r\n	display: grid;\r\n	justify-content: center;\r\n	overflow: auto;\r\n}\r\n\r\n#WorldMap .worldmap * {\r\n	box-sizing: border-box;\r\n}\r\n\r\n#WorldMap .border,\r\n#WorldMap .map,\r\n#WorldMap .content,\r\n#WorldMap .worldmap,\r\n#WorldMap .map-view {\r\n	height: 100%;\r\n}\r\n\r\n#WorldMap .worldmap .map-view {\r\n	position: relative;\r\n	background-repeat: no-repeat;\r\n	background-size: contain;\r\n}\r\n\r\n#WorldMap .worldmap .section {\r\n	position: absolute;\r\n	border: 0px;\r\n	border-radius: 4px;\r\n	background-color: rgba(0, 0, 0, 0);\r\n	cursor: pointer;\r\n	overflow: visible;\r\n}\r\n\r\n#WorldMap .worldmap .section:hover,\r\n#WorldMap .worldmap .section.allmapvisible,\r\n#WorldMap .worldmap .section.currentmap,\r\n#WorldMap .worldmap .section.membersonmap {\r\n	border: 1px solid #dddddd7a;\r\n}\r\n\r\n#WorldMap .worldmap .section:hover {\r\n	background-color: rgba(0, 128, 255, 0.5);\r\n}\r\n\r\n#WorldMap .worldmap .section.membersonmap:not(.currentmap) {\r\n	background-color: rgba(128, 255, 0, 0.5);\r\n}\r\n\r\n#WorldMap .worldmap .section.currentmap {\r\n	background-color: rgba(255, 128, 0, 0.5);\r\n}\r\n\r\n#WorldMap .worldmap .section .mapname {\r\n	display: none;\r\n}\r\n\r\n#WorldMap .worldmap .section.currentmap .mapname {\r\n	display: none;\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 50%;\r\n	transform: translate(-50%, 0);\r\n	height: 11px;\r\n	color: white;\r\n	font-weight: bold;\r\n	text-shadow:\r\n		-1px -1px 0 #000,\r\n		1px -1px 0 #000,\r\n		-1px 1px 0 #000,\r\n		1px 1px 0 #000;\r\n	text-wrap: nowrap;\r\n	text-align: center;\r\n}\r\n\r\n#WorldMap .worldmap .section .mapid {\r\n	display: none;\r\n}\r\n\r\n#WorldMap .worldmap .section.allmapvisible .mapid {\r\n	display: block;\r\n	position: absolute;\r\n	bottom: 3px;\r\n	left: 50%;\r\n	transform: translate(-50%, 0);\r\n	height: 10px;\r\n	color: white;\r\n	text-shadow:\r\n		-1px -1px 0 #000,\r\n		1px -1px 0 #000,\r\n		-1px 1px 0 #000,\r\n		1px 1px 0 #000;\r\n	text-align: center;\r\n}\r\n\r\n#WorldMap .worldmap .airplane {\r\n	position: absolute;\r\n	width: 32px;\r\n	height: 32px;\r\n	top: 0px;\r\n	left: 0px;\r\n	transform: rotate(75deg);\r\n	background-repeat: no-repeat;\r\n	background-size: cover;\r\n}\r\n\r\n#WorldMap .showlvl {\r\n	width: 10px;\r\n	height: 12px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#WorldMap .worldmap .section .monster-level-range {\r\n	display: block;\r\n	white-space: nowrap;\r\n	color: white;\r\n	font-size: 10px;\r\n	line-height: 1.2;\r\n	text-align: center;\r\n}\r\n\r\n#WorldMap .worldmap .section .monster-count-badge {\r\n	display: none;\r\n	position: absolute;\r\n	right: 3px;\r\n	bottom: 3px;\r\n	align-items: center;\r\n	justify-content: center;\r\n	min-width: 18px;\r\n	width: max-content;\r\n	height: 18px;\r\n	aspect-ratio: 1;\r\n	padding: 1px 3px;\r\n	border: 1px solid rgba(255, 225, 78, 0.92);\r\n	border-radius: 2px;\r\n	background: rgba(39, 28, 5, 0.86);\r\n	color: #ffe84f;\r\n	font-size: 10px;\r\n	font-weight: bold;\r\n	line-height: 1;\r\n	text-shadow: 0 1px 1px #000;\r\n	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);\r\n}\r\n\r\n#WorldMap .worldmap.show-lvls .section .monster-count-badge {\r\n	display: flex;\r\n}\r\n\r\n#WorldMap .worldmap.show-lvls .section.is-dungeon .monster-count-badge,\r\n#WorldMap .worldmap.show-lvls .section.is-dungeon-stacked .monster-count-badge {\r\n	display: none;\r\n}\r\n\r\n#WorldMap .worldmap .section .recommended-level-badge {\r\n	display: none;\r\n	border: 1px solid #ffe14e;\r\n	color: white;\r\n}\r\n\r\n#WorldMap .worldmap.show-lvls .section .recommended-level-badge {\r\n	display: flex;\r\n}\r\n\r\n#WorldMap .worldmap.show-lvls .section.is-dungeon .recommended-level-badge,\r\n#WorldMap .worldmap.show-lvls .section.is-dungeon-stacked .recommended-level-badge {\r\n	display: flex;\r\n}\r\n\r\n#WorldMap .worldmap .section .displayname {\r\n	display: none;\r\n}\r\n\r\n#WorldMap .worldmap .section.is-dungeon .displayname {\r\n	display: block;\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 50%;\r\n	transform: translate(-50%, 0);\r\n	height: auto;\r\n	white-space: nowrap;\r\n	width: max-content;\r\n	max-width: none;\r\n	padding: 2px 5px;\r\n	border: 1px solid rgba(178, 45, 35, 0.9);\r\n	border-radius: 1px;\r\n	background-color: rgba(139, 37, 29, 0.9);\r\n	color: white;\r\n	font-weight: bold;\r\n	text-shadow:\r\n		-1px -1px 0 #000,\r\n		1px -1px 0 #000,\r\n		-1px 1px 0 #000,\r\n		1px 1px 0 #000;\r\n	text-wrap: nowrap;\r\n	text-align: center;\r\n}\r\n\r\n#WorldMap .worldmap.show-lvls .section:not(.is-dungeon):not(.is-dungeon-stacked) .displayname {\r\n	display: block;\r\n}\r\n\r\n#WorldMap .worldmap .section.currentmap .displayname {\r\n	display: block;\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 50%;\r\n	transform: translate(-50%, 0);\r\n	height: 11px;\r\n	color: white;\r\n	font-weight: bold;\r\n	text-shadow:\r\n		-1px -1px 0 #000,\r\n		1px -1px 0 #000,\r\n		-1px 1px 0 #000,\r\n		1px 1px 0 #000;\r\n	text-wrap: nowrap;\r\n	text-align: center;\r\n}\r\n\r\n#WorldMap .worldmap.show-lvls .section:not(.currentmap):not(.is-dungeon):not(.is-dungeon-stacked) .mapname {\r\n	display: block;\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 50%;\r\n	transform: translate(-50%, 0);\r\n	height: 11px;\r\n	color: white;\r\n	font-weight: bold;\r\n	text-shadow:\r\n		-1px -1px 0 #000,\r\n		1px -1px 0 #000,\r\n		-1px 1px 0 #000,\r\n		1px 1px 0 #000;\r\n	text-wrap: nowrap;\r\n	text-align: center;\r\n}\r\n\r\n#WorldMap .worldmap .section.is-dungeon {\r\n	background-color: transparent !important;\r\n	border-color: transparent !important;\r\n}\r\n\r\n/* Desktop-client service routes. The full layer only exists while an eligible town is hovered. */\r\n#WorldMap .worldmap-service-overlay,\r\n#WorldMap .worldmap-service-overlay * {\r\n	pointer-events: none;\r\n}\r\n\r\n#WorldMap .worldmap-service-overlay {\r\n	position: absolute;\r\n	inset: 0;\r\n	z-index: 20;\r\n	overflow: visible;\r\n	pointer-events: none;\r\n}\r\n\r\n#WorldMap .service-route-svg,\r\n#WorldMap .service-marker-layer {\r\n	position: absolute;\r\n	inset: 0;\r\n	width: 100%;\r\n	height: 100%;\r\n	overflow: visible;\r\n}\r\n\r\n#WorldMap .service-route-arrow-shadow,\r\n#WorldMap .service-route-arrow,\r\n#WorldMap .service-airship-line-shadow,\r\n#WorldMap .service-airship-line {\r\n	fill: none;\r\n	vector-effect: non-scaling-stroke;\r\n}\r\n\r\n#WorldMap .service-route-arrow-shadow {\r\n	stroke: rgba(43, 29, 0, 0.72);\r\n	stroke-width: 7;\r\n}\r\n\r\n#WorldMap .service-route-arrow {\r\n	stroke: rgba(255, 238, 72, 0.58);\r\n	stroke-width: 6.8;\r\n	stroke-linecap: round;\r\n	stroke-dasharray: 1;\r\n	stroke-dashoffset: 1;\r\n}\r\n\r\n#WorldMap .service-route-traveller {\r\n	fill: rgba(255, 238, 72, 0.72);\r\n	stroke: rgba(64, 41, 0, 0.62);\r\n	stroke-width: 1;\r\n	paint-order: stroke fill;\r\n	filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.75));\r\n}\r\n\r\n#WorldMap .service-airship-line-shadow {\r\n	stroke: rgba(27, 8, 17, 0.78);\r\n	stroke-width: 5;\r\n}\r\n\r\n#WorldMap .service-airship-line {\r\n	stroke: rgba(157, 42, 82, 0.96);\r\n	stroke-width: 2.5;\r\n	stroke-linecap: round;\r\n	stroke-linejoin: round;\r\n}\r\n\r\n#WorldMap .service-airplane {\r\n	filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.9)) saturate(1.15);\r\n}\r\n\r\n#WorldMap .service-airplane-smoke-puff {\r\n	fill: rgba(233, 238, 241, 0.72);\r\n	transform-box: fill-box;\r\n	transform-origin: center;\r\n	animation: worldmap-airplane-smoke 0.9s ease-out var(--smoke-delay, 0s) infinite;\r\n}\r\n\r\n@keyframes worldmap-airplane-smoke {\r\n	0% {\r\n		opacity: 0.8;\r\n		transform: translateX(0) scale(0.7);\r\n	}\r\n	100% {\r\n		opacity: 0;\r\n		transform: translateX(-12px) scale(1.45);\r\n	}\r\n}\r\n\r\n#WorldMap .service-kafra-marker {\r\n	position: absolute;\r\n	transform: translate(-50%, -100%) translate(5px, -10px);\r\n	z-index: 3;\r\n}\r\n\r\n#WorldMap .service-kafra-character {\r\n	display: block;\r\n	width: 64px;\r\n	height: 64px;\r\n	image-rendering: pixelated;\r\n	filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.86));\r\n	transform: scale(1.2);\r\n	transform-origin: center bottom;\r\n}\r\n\r\n#WorldMap .service-kafra-marker.is-origin .service-kafra-character {\r\n	width: 72px;\r\n	height: 72px;\r\n}\r\n\r\n#WorldMap .service-destination-name {\r\n	position: absolute;\r\n	transform: translateX(-50%);\r\n	z-index: 4;\r\n	padding: 2px 7px;\r\n	border: 1px solid rgba(79, 52, 0, 0.85);\r\n	border-radius: 2px;\r\n	background: rgba(37, 26, 4, 0.84);\r\n	color: #ffe65a;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n	line-height: 1.2;\r\n	white-space: nowrap;\r\n	text-shadow: 0 1px 1px #000;\r\n	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);\r\n}\r\n\r\n#WorldMap .section.service-origin-highlight,\r\n#WorldMap .section.service-destination-highlight {\r\n	z-index: 2;\r\n	border: 2px solid rgba(255, 238, 70, 0.96) !important;\r\n	background-color: rgba(255, 220, 0, 0.18) !important;\r\n	box-shadow:\r\n		0 0 0 1px rgba(42, 26, 0, 0.8),\r\n		0 0 9px rgba(255, 222, 31, 0.78);\r\n}\r\n\r\n#WorldMap .worldmap .section.service-destination-highlight .displayname {\r\n	visibility: hidden;\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n	#WorldMap .service-airship-line {\r\n		animation-duration: 4s;\r\n	}\r\n}\r\n\r\n#WorldMap .worldmap .section.is-dungeon-stacked {\r\n	background-color: transparent !important;\r\n	border-color: transparent !important;\r\n	display: block !important;\r\n}\r\n\r\n#WorldMap .worldmap .connector-line {\r\n	position: absolute;\r\n	height: 1px;\r\n	background-color: rgba(255, 0, 0, 0.5);\r\n	pointer-events: none;\r\n}\r\n\r\n#WorldMap #map-tooltip {\r\n	position: fixed;\r\n	z-index: 100;\r\n	pointer-events: none;\r\n	padding: 5px;\r\n	align-items: stretch;\r\n	gap: 5px;\r\n	background-color: rgba(0, 0, 0, 0.85);\r\n	border: 1px solid #666;\r\n	border-radius: 4px;\r\n	box-sizing: border-box;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-map-details {\r\n	flex: 0 0 150px;\r\n	width: 150px;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-img {\r\n	width: 150px;\r\n	height: 150px;\r\n	background-color: #111;\r\n	background-size: cover;\r\n	background-position: center;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-mapname {\r\n	color: gold;\r\n	font-weight: bold;\r\n	text-align: center;\r\n	font-size: 12px;\r\n	padding: 3px 0 0;\r\n	text-shadow:\r\n		-1px -1px 0 #000,\r\n		1px -1px 0 #000,\r\n		-1px 1px 0 #000,\r\n		1px 1px 0 #000;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-mapid {\r\n	color: white;\r\n	text-align: center;\r\n	font-size: 11px;\r\n	padding: 2px 0;\r\n	text-shadow:\r\n		-1px -1px 0 #000,\r\n		1px -1px 0 #000,\r\n		-1px 1px 0 #000,\r\n		1px 1px 0 #000;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-monsters {\r\n	display: none;\r\n	flex: 0 0 190px;\r\n	width: 190px;\r\n	min-height: 178px;\r\n	max-height: 260px;\r\n	box-sizing: border-box;\r\n	flex-direction: column;\r\n	overflow: hidden;\r\n	color: #eef8ff;\r\n	background: linear-gradient(180deg, rgba(22, 75, 137, 0.98), rgba(7, 31, 73, 0.98));\r\n	border: 1px solid #82b9ef;\r\n	box-shadow:\r\n		inset 0 0 0 1px rgba(2, 20, 54, 0.9),\r\n		inset 0 0 12px rgba(77, 164, 255, 0.2);\r\n}\r\n\r\n#WorldMap #map-tooltip.show-monster-list .tooltip-monsters {\r\n	display: flex;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-monster-header {\r\n	display: flex;\r\n	flex: 0 0 21px;\r\n	align-items: center;\r\n	justify-content: space-between;\r\n	box-sizing: border-box;\r\n	padding: 2px 6px;\r\n	color: #fff5b8;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n	background: linear-gradient(180deg, rgba(59, 130, 201, 0.95), rgba(21, 70, 128, 0.95));\r\n	border-bottom: 1px solid rgba(154, 208, 255, 0.8);\r\n	text-shadow: 1px 1px 0 #071a32;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-monster-count {\r\n	color: #d7efff;\r\n	font-weight: normal;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-monster-list {\r\n	flex: 1 1 auto;\r\n	min-height: 0;\r\n	overflow-y: auto;\r\n	scrollbar-color: #70a9df #102d55;\r\n	scrollbar-width: thin;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-monster-row {\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: space-between;\r\n	gap: 6px;\r\n	min-height: 18px;\r\n	box-sizing: border-box;\r\n	padding: 2px 5px;\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n	border-bottom: 1px solid rgba(132, 189, 239, 0.2);\r\n	text-shadow: 1px 1px 0 #071426;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-monster-row:nth-child(even) {\r\n	background-color: rgba(100, 177, 242, 0.09);\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-monster-name {\r\n	min-width: 0;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n	white-space: nowrap;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-monster-amount {\r\n	flex: 0 0 auto;\r\n	color: #9ed7ff;\r\n}\r\n\r\n#WorldMap #map-tooltip .tooltip-monster-empty {\r\n	padding: 12px 6px;\r\n	color: #bdd8ee;\r\n	font-size: 11px;\r\n	font-style: italic;\r\n	text-align: center;\r\n}\r\n\r\n/* Official-style blue navigation route overlay on the large world map */\r\n#WorldMap .worldmap .navigation-route-overlay {\r\n	position: absolute;\r\n	inset: 0;\r\n	width: 100%;\r\n	height: 100%;\r\n	pointer-events: none;\r\n	z-index: 20;\r\n}\r\n\r\n#WorldMap .worldmap .navigation-route-svg {\r\n	width: 100%;\r\n	height: 100%;\r\n	overflow: visible;\r\n}\r\n\r\n#WorldMap .worldmap .navigation-route-section {\r\n	fill: rgba(64, 120, 255, 0.22);\r\n	stroke: rgba(170, 235, 255, 0.9);\r\n	stroke-width: 2;\r\n}\r\n\r\n#WorldMap .worldmap .navigation-route-start {\r\n	fill: rgba(255, 220, 60, 0.24);\r\n	stroke: rgba(255, 255, 160, 0.95);\r\n}\r\n\r\n#WorldMap .worldmap .navigation-route-destination {\r\n	fill: rgba(48, 170, 255, 0.33);\r\n	stroke: rgba(230, 255, 255, 0.98);\r\n	stroke-width: 3;\r\n}\r\n\r\n#WorldMap .worldmap .navigation-route-line-shadow,\r\n#WorldMap .worldmap .navigation-route-line {\r\n	fill: none;\r\n	stroke-linecap: round;\r\n	stroke-linejoin: round;\r\n}\r\n\r\n#WorldMap .worldmap .navigation-route-line-shadow {\r\n	stroke: rgba(0, 60, 130, 0.55);\r\n	stroke-width: 22;\r\n}\r\n\r\n#WorldMap .worldmap .navigation-route-line {\r\n	stroke: rgba(130, 230, 255, 0.55);\r\n	stroke-width: 13;\r\n}\r\n\r\n#WorldMap .worldmap .navigation-route-node {\r\n	fill: rgba(220, 255, 255, 0.95);\r\n	stroke: rgba(0, 90, 200, 0.95);\r\n	stroke-width: 3;\r\n}\r\n\r\n#WorldMap .worldmap .navigation-route-node-destination {\r\n	fill: rgba(255, 255, 255, 0.98);\r\n	stroke: rgba(0, 150, 255, 1);\r\n	stroke-width: 4;\r\n}\r\n\r\n/* Official-like full-screen world map: no black margins on widescreen. */\r\n#WorldMap .border {\r\n	width: 100%;\r\n	height: 100%;\r\n	overflow: hidden;\r\n}\r\n\r\n#WorldMap .map {\r\n	width: 100%;\r\n	height: calc(100% - 17px) !important;\r\n	overflow: hidden;\r\n}\r\n\r\n#WorldMap .content,\r\n#WorldMap .worldmap {\r\n	width: 100%;\r\n	height: 100% !important;\r\n	overflow: hidden;\r\n}\r\n\r\n#WorldMap .worldmap {\r\n	display: block;\r\n	justify-content: initial;\r\n}\r\n\r\n#WorldMap .worldmap .map-view {\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n	background-size: 100% 100%;\r\n	background-position: left top;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* v21: official-style world map navigation route.\r\n * The official client shows translucent route grid tiles plus an End/check\r\n * marker, not the previous custom blue nodes/circles.\r\n */\r\n#WorldMap .worldmap .navigation-route-overlay.official-route-style {\r\n	position: absolute;\r\n	inset: 0;\r\n	width: 100%;\r\n	height: 100%;\r\n	pointer-events: none;\r\n	z-index: 20;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell-layer,\r\n#WorldMap .worldmap .official-route-style .navigation-route-marker-layer {\r\n	position: absolute;\r\n	inset: 0;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell-layer {\r\n	z-index: 1;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-svg {\r\n	position: absolute;\r\n	inset: 0;\r\n	width: 100%;\r\n	height: 100%;\r\n	overflow: visible;\r\n	z-index: 2;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-marker-layer {\r\n	z-index: 3;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell {\r\n	position: absolute;\r\n	background: rgba(74, 48, 180, 0.42);\r\n	border: 1px solid rgba(178, 152, 255, 0.78);\r\n	box-shadow:\r\n		inset 0 0 0 1px rgba(255, 255, 255, 0.15),\r\n		0 0 8px rgba(88, 62, 210, 0.35);\r\n	box-sizing: border-box;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-start {\r\n	background: rgba(74, 48, 180, 0.38);\r\n	border-color: rgba(154, 235, 255, 0.85);\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-end {\r\n	background: rgba(78, 52, 190, 0.48);\r\n	border-color: rgba(205, 180, 255, 0.95);\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-line-shadow,\r\n#WorldMap .worldmap .official-route-style .navigation-route-line {\r\n	fill: none;\r\n	stroke-linecap: square;\r\n	stroke-linejoin: round;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-line-shadow {\r\n	stroke: rgba(42, 26, 110, 0.42);\r\n	stroke-width: 19;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-line {\r\n	stroke: rgba(143, 224, 255, 0.68);\r\n	stroke-width: 11;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-node,\r\n#WorldMap .worldmap .official-route-style .navigation-route-node-destination {\r\n	display: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-marker,\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-marker {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-icon {\r\n	position: absolute;\r\n	left: 50%;\r\n	top: 50%;\r\n	width: 14px;\r\n	height: 14px;\r\n	margin-left: -7px;\r\n	margin-top: -7px;\r\n	border-radius: 50%;\r\n	background: rgba(255, 255, 180, 0.92);\r\n	border: 2px solid rgba(75, 210, 255, 0.95);\r\n	box-shadow: 0 0 4px rgba(0, 120, 255, 0.8);\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-label {\r\n	position: absolute;\r\n	left: 4px;\r\n	top: 4px;\r\n	font-size: 12px;\r\n	line-height: 13px;\r\n	font-weight: bold;\r\n	font-family: Arial, sans-serif;\r\n	color: #8edcff;\r\n	text-shadow:\r\n		-1px -1px 0 rgba(0, 0, 0, 0.95),\r\n		1px -1px 0 rgba(0, 0, 0, 0.95),\r\n		-1px 1px 0 rgba(0, 0, 0, 0.95),\r\n		1px 1px 0 rgba(0, 0, 0, 0.95);\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-check {\r\n	position: absolute;\r\n	left: 9px;\r\n	top: 21px;\r\n	width: 28px;\r\n	height: 15px;\r\n	border-left: 4px solid rgba(210, 30, 42, 0.95);\r\n	border-bottom: 4px solid rgba(210, 30, 42, 0.95);\r\n	transform: rotate(-45deg);\r\n	box-shadow: -1px 1px 0 rgba(255, 255, 255, 0.35);\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-icon {\r\n	background-image: var(--world-route-start-icon, none);\r\n	background-repeat: no-repeat;\r\n	background-position: center center;\r\n	background-size: contain;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style.has-start-icon .navigation-route-start-icon {\r\n	width: 22px;\r\n	height: 22px;\r\n	margin-left: -11px;\r\n	margin-top: -11px;\r\n	border: none;\r\n	border-radius: 0;\r\n	background-color: transparent;\r\n	box-shadow: none;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style.has-end-icon .navigation-route-end-check {\r\n	left: 8px;\r\n	top: 20px;\r\n	width: 22px;\r\n	height: 22px;\r\n	border: none;\r\n	background-image: var(--world-route-end-icon, none);\r\n	background-repeat: no-repeat;\r\n	background-position: center center;\r\n	background-size: contain;\r\n	transform: none;\r\n	box-shadow: none;\r\n}\r\n\r\n/* v22: use official worldview_interface BMPs for the world-map navigation route. */\r\n#WorldMap .worldmap .official-route-style .navigation-route-runline-layer {\r\n	position: absolute;\r\n	inset: 0;\r\n	width: 100%;\r\n	height: 100%;\r\n	z-index: 2;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-runline-segment {\r\n	position: absolute;\r\n	height: 16px;\r\n	margin-top: 0;\r\n	transform-origin: left center;\r\n	background-image: var(--world-route-runline-icon, none);\r\n	background-repeat: repeat-x;\r\n	background-position: left center;\r\n	background-size: auto 16px;\r\n	filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell {\r\n	background-color: transparent !important;\r\n	background-image: var(--world-route-cell-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: 100% 100% !important;\r\n	border: none !important;\r\n	box-shadow: none !important;\r\n	z-index: 4;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-map {\r\n	background-image: var(--world-route-map-cell-icon, var(--world-route-cell-icon, none)) !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-mobnpc {\r\n	background-image: var(--world-route-mobnpc-cell-icon, var(--world-route-cell-icon, none)) !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-end {\r\n	background-image: var(--world-route-cell-icon, none) !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-svg {\r\n	z-index: 3;\r\n	opacity: 0.42;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style.has-runline-icon .navigation-route-svg {\r\n	opacity: 0;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-line-shadow {\r\n	stroke: rgba(40, 25, 120, 0.4);\r\n	stroke-width: 15;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-line {\r\n	stroke: rgba(145, 224, 255, 0.55);\r\n	stroke-width: 8;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-marker-layer {\r\n	z-index: 6;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-marker,\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-marker {\r\n	position: absolute;\r\n	pointer-events: none;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-icon {\r\n	left: 50%;\r\n	top: 50%;\r\n	width: 26px;\r\n	height: 26px;\r\n	margin-left: -13px;\r\n	margin-top: -13px;\r\n	background-image: var(--world-route-start-icon, none);\r\n	background-repeat: no-repeat;\r\n	background-position: center center;\r\n	background-size: contain;\r\n	background-color: transparent;\r\n	border: none;\r\n	border-radius: 0;\r\n	box-shadow: none;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-label {\r\n	left: 4px;\r\n	top: 5px;\r\n	font-size: 12px;\r\n	line-height: 13px;\r\n	font-weight: bold;\r\n	color: #99e5ff;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-check {\r\n	left: 2px;\r\n	top: 12px;\r\n	width: 48px;\r\n	height: 48px;\r\n	border: none;\r\n	background-image: var(--world-route-end-icon, none);\r\n	background-repeat: no-repeat;\r\n	background-position: center center;\r\n	background-size: contain;\r\n	transform: none;\r\n	box-shadow: none;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style.has-end-icon .navigation-route-end-check {\r\n	left: 2px;\r\n	top: 12px;\r\n	width: 48px;\r\n	height: 48px;\r\n}\r\n\r\n/* v23: official route correction.\r\n * Use route grid tiles + blue road line only. Do not repeat the MOB/NPC\r\n * search BMPs or wv_runline chevrons along every world-map segment. */\r\n#WorldMap .worldmap .official-route-style .navigation-route-runline-layer,\r\n#WorldMap .worldmap .official-route-style .navigation-route-runline-segment {\r\n	display: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-map,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-mobnpc,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-end,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-start {\r\n	background-color: transparent !important;\r\n	background-image: var(--world-route-cell-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: 100% 100% !important;\r\n	border: none !important;\r\n	box-shadow: none !important;\r\n	opacity: 0.88 !important;\r\n	z-index: 2 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-dungeon {\r\n	background-image: var(--world-route-dungeon-cell-icon, var(--world-route-cell-icon, none)) !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-svg,\r\n#WorldMap .worldmap .official-route-style.has-runline-icon .navigation-route-svg {\r\n	display: block !important;\r\n	opacity: 1 !important;\r\n	z-index: 3 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-line-shadow {\r\n	stroke: rgba(40, 55, 150, 0.38) !important;\r\n	stroke-width: 20 !important;\r\n	stroke-linecap: round !important;\r\n	stroke-linejoin: round !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-line {\r\n	stroke: rgba(126, 224, 255, 0.68) !important;\r\n	stroke-width: 11 !important;\r\n	stroke-linecap: round !important;\r\n	stroke-linejoin: round !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-marker,\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-icon {\r\n	display: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-marker-layer {\r\n	z-index: 5 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-marker {\r\n	position: absolute !important;\r\n	pointer-events: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-label {\r\n	left: 5px !important;\r\n	top: 5px !important;\r\n	font-size: 13px !important;\r\n	line-height: 13px !important;\r\n	font-weight: bold !important;\r\n	color: #92e6ff !important;\r\n	text-shadow:\r\n		-1px -1px 0 rgba(0, 0, 0, 0.95),\r\n		1px -1px 0 rgba(0, 0, 0, 0.95),\r\n		-1px 1px 0 rgba(0, 0, 0, 0.95),\r\n		1px 1px 0 rgba(0, 0, 0, 0.95) !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-check,\r\n#WorldMap .worldmap .official-route-style.has-end-icon .navigation-route-end-check {\r\n	left: 4px !important;\r\n	top: 15px !important;\r\n	width: 46px !important;\r\n	height: 46px !important;\r\n	border: none !important;\r\n	background-image: var(--world-route-end-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	transform: none !important;\r\n	box-shadow: none !important;\r\n}\r\n\r\n/* v24: restore official aspect ratio, destination-only check, and monster-density icons */\r\n#WorldMap .map {\r\n	width: 100% !important;\r\n	height: calc(100% - 17px) !important;\r\n	overflow: hidden !important;\r\n}\r\n\r\n#WorldMap .content,\r\n#WorldMap .worldmap {\r\n	width: 100% !important;\r\n	height: 100% !important;\r\n	overflow: auto !important;\r\n}\r\n\r\n#WorldMap .worldmap {\r\n	display: grid !important;\r\n	justify-content: center !important;\r\n	align-content: start !important;\r\n}\r\n\r\n#WorldMap .worldmap .map-view {\r\n	position: relative !important;\r\n	background-size: contain !important;\r\n	background-position: left top !important;\r\n	background-repeat: no-repeat !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-map,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-mobnpc,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-dungeon,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-start,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-end {\r\n	background-image: none !important;\r\n	background-color: rgba(72, 52, 180, 0.34) !important;\r\n	border: 1px solid rgba(185, 170, 255, 0.75) !important;\r\n	box-shadow:\r\n		inset 0 0 0 1px rgba(255, 255, 255, 0.16),\r\n		0 0 6px rgba(50, 38, 160, 0.35) !important;\r\n	opacity: 1 !important;\r\n	box-sizing: border-box !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-end {\r\n	border-color: rgba(130, 230, 255, 0.9) !important;\r\n	background-color: rgba(70, 95, 210, 0.35) !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell::before,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell::after {\r\n	content: none !important;\r\n	display: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-marker-layer {\r\n	z-index: 7 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-check,\r\n#WorldMap .worldmap .official-route-style.has-end-icon .navigation-route-end-check {\r\n	background-image: var(--world-route-end-icon, none) !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-monster-density-layer {\r\n	position: absolute;\r\n	inset: 0;\r\n	width: 100%;\r\n	height: 100%;\r\n	pointer-events: none;\r\n	z-index: 6;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-monster-density-marker {\r\n	position: absolute;\r\n	background-repeat: no-repeat;\r\n	background-position: center center;\r\n	background-size: contain;\r\n	filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55));\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-monster-density-marker.density-1 {\r\n	background-image: var(--world-monster-density-1-icon, none);\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-monster-density-marker.density-2 {\r\n	background-image: var(--world-monster-density-2-icon, none);\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-monster-density-marker.density-3 {\r\n	background-image: var(--world-monster-density-3-icon, none);\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-monster-density-marker.density-4 {\r\n	background-image: var(--world-monster-density-4-icon, none);\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-monster-density-marker.density-5 {\r\n	background-image: var(--world-monster-density-5-icon, none);\r\n}\r\n\r\n/* v25: official search MOB markers and smaller destination end icon */\r\n#WorldMap .worldmap .official-route-style .navigation-monster-density-marker {\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	filter: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-marker {\r\n	position: absolute !important;\r\n	pointer-events: none !important;\r\n	overflow: visible !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-label {\r\n	left: 1px !important;\r\n	top: 0 !important;\r\n	font-size: 11px !important;\r\n	line-height: 12px !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-check,\r\n#WorldMap .worldmap .official-route-style.has-end-icon .navigation-route-end-check {\r\n	left: 7px !important;\r\n	top: 12px !important;\r\n	width: 28px !important;\r\n	height: 28px !important;\r\n	background-image: var(--world-route-end-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	border: none !important;\r\n	box-shadow: none !important;\r\n	transform: none !important;\r\n}\r\n\r\n/* v26: correct official World View markers and clear MOB-search overlays cleanly.\r\n * The start/current tile shows the face/check/sword marker.  The destination\r\n * tile shows only the small wv_end.bmp icon in the upper-left corner. */\r\n#WorldMap .worldmap .official-route-style .navigation-route-marker-layer {\r\n	z-index: 8 !important;\r\n	pointer-events: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-marker,\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-marker {\r\n	position: absolute !important;\r\n	pointer-events: none !important;\r\n	overflow: visible !important;\r\n	z-index: 8 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-icon {\r\n	position: absolute !important;\r\n	left: 4px !important;\r\n	top: 4px !important;\r\n	width: 28px !important;\r\n	height: 28px !important;\r\n	background-image: var(--world-route-start-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	border: none !important;\r\n	box-shadow: none !important;\r\n	transform: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-label,\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-check {\r\n	display: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-icon,\r\n#WorldMap .worldmap .official-route-style.has-end-icon .navigation-route-end-icon {\r\n	position: absolute !important;\r\n	left: 4px !important;\r\n	top: 4px !important;\r\n	width: 28px !important;\r\n	height: 28px !important;\r\n	background-image: var(--world-route-end-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	border: none !important;\r\n	box-shadow: none !important;\r\n	transform: none !important;\r\n}\r\n\r\n/* v27: use official worldview tile/icon BMPs.\r\n * The road-icon selector background is no longer requested in Navigation.\r\n * Route tiles use wv_select.bmp, the current tile uses wv_face1.bmp, and the\r\n * destination tile uses only the small wv_end.bmp icon. */\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-map,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-mobnpc,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-dungeon,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-start,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-end {\r\n	background-color: transparent !important;\r\n	background-image: var(--world-route-cell-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: 100% 100% !important;\r\n	border: none !important;\r\n	box-shadow: none !important;\r\n	opacity: 1 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-marker,\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-icon {\r\n	display: block !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-icon {\r\n	position: absolute !important;\r\n	left: 4px !important;\r\n	top: 4px !important;\r\n	width: 28px !important;\r\n	height: 28px !important;\r\n	margin: 0 !important;\r\n	background-image: var(--world-route-start-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	background-color: transparent !important;\r\n	border: none !important;\r\n	border-radius: 0 !important;\r\n	box-shadow: none !important;\r\n	transform: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-icon,\r\n#WorldMap .worldmap .official-route-style.has-end-icon .navigation-route-end-icon {\r\n	display: block !important;\r\n	position: absolute !important;\r\n	left: 4px !important;\r\n	top: 4px !important;\r\n	width: 28px !important;\r\n	height: 28px !important;\r\n	margin: 0 !important;\r\n	background-image: var(--world-route-end-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	background-color: transparent !important;\r\n	border: none !important;\r\n	border-radius: 0 !important;\r\n	box-shadow: none !important;\r\n	transform: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-label,\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-check {\r\n	display: none !important;\r\n}\r\n\r\n/* v28: show official NPC world-map search marker */\r\n#WorldMap .worldmap .official-route-style .navigation-npc-search-layer {\r\n	position: absolute;\r\n	inset: 0;\r\n	width: 100%;\r\n	height: 100%;\r\n	pointer-events: none;\r\n	z-index: 6;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-npc-search-marker {\r\n	position: absolute;\r\n	background-image: var(--world-route-npc-search-icon, none);\r\n	background-repeat: no-repeat;\r\n	background-position: center center;\r\n	background-size: contain;\r\n	filter: none;\r\n}\r\n\r\n/* v29: final official marker placement.\r\n * Regular route cells must not show the red check; only the current tile shows\r\n * the centered wv_face1.bmp sword/check marker.  Destination shows only the\r\n * small wv_end.bmp icon in the upper-left. */\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-map,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-mobnpc,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-dungeon,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-end {\r\n	background-color: transparent !important;\r\n	background-image: var(--world-route-cell-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: 100% 100% !important;\r\n	border: none !important;\r\n	box-shadow: none !important;\r\n	opacity: 1 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-start {\r\n	background-color: transparent !important;\r\n	background-image: var(--world-route-selected-cell-icon, var(--world-route-cell-icon, none)) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: 100% 100% !important;\r\n	border: none !important;\r\n	box-shadow: none !important;\r\n	opacity: 1 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell::before,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell::after,\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-check,\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-label {\r\n	content: none !important;\r\n	display: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-marker {\r\n	display: block !important;\r\n	position: absolute !important;\r\n	pointer-events: none !important;\r\n	overflow: visible !important;\r\n	z-index: 9 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-icon,\r\n#WorldMap .worldmap .official-route-style.has-start-icon .navigation-route-start-icon {\r\n	display: block !important;\r\n	position: absolute !important;\r\n	left: 50% !important;\r\n	top: 50% !important;\r\n	width: 32px !important;\r\n	height: 32px !important;\r\n	margin: 0 !important;\r\n	transform: translate(-50%, -50%) !important;\r\n	background-image: var(--world-route-start-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	background-color: transparent !important;\r\n	border: none !important;\r\n	border-radius: 0 !important;\r\n	box-shadow: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-marker {\r\n	display: block !important;\r\n	position: absolute !important;\r\n	pointer-events: none !important;\r\n	overflow: visible !important;\r\n	z-index: 9 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-icon,\r\n#WorldMap .worldmap .official-route-style.has-end-icon .navigation-route-end-icon {\r\n	display: block !important;\r\n	position: absolute !important;\r\n	left: 4px !important;\r\n	top: 4px !important;\r\n	width: 28px !important;\r\n	height: 28px !important;\r\n	margin: 0 !important;\r\n	transform: none !important;\r\n	background-image: var(--world-route-end-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	background-color: transparent !important;\r\n	border: none !important;\r\n	border-radius: 0 !important;\r\n	box-shadow: none !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-npc-search-layer {\r\n	position: absolute !important;\r\n	inset: 0 !important;\r\n	width: 100% !important;\r\n	height: 100% !important;\r\n	pointer-events: none !important;\r\n	z-index: 6 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-npc-search-marker {\r\n	position: absolute !important;\r\n	background-image: var(--world-route-npc-search-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	filter: none !important;\r\n}\r\n\r\n/* v29: official-looking translucent blue route tiles.\r\n * Do not use wv_dunselect.bmp as the background for every route cell.\r\n * The path tiles should be simple semi-transparent blue blocks like the\r\n * official screenshot, while the current/start and destination markers stay\r\n * as separate icons on top. */\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-map,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-mobnpc,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-dungeon,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-start,\r\n#WorldMap .worldmap .official-route-style .navigation-route-cell.route-end {\r\n	background-image: none !important;\r\n	background-color: rgba(112, 124, 255, 0.28) !important;\r\n	border: 1px solid rgba(196, 214, 255, 0.42) !important;\r\n	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06) !important;\r\n	border-radius: 0 !important;\r\n	opacity: 1 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-start-icon,\r\n#WorldMap .worldmap .official-route-style.has-start-icon .navigation-route-start-icon {\r\n	z-index: 9 !important;\r\n}\r\n\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-icon,\r\n#WorldMap .worldmap .official-route-style.has-end-icon .navigation-route-end-icon {\r\n	z-index: 9 !important;\r\n}\r\n\r\n/* v30: destination-only selected-tile check marker.\r\n * Use wv_select.bmp as the destination check marker and place it in the\r\n * lower-left of the destination tile. Do not show checks on route path tiles. */\r\n#WorldMap .worldmap .official-route-style .navigation-route-end-check,\r\n#WorldMap .worldmap .official-route-style.has-end-icon .navigation-route-end-check {\r\n	display: block !important;\r\n	position: absolute !important;\r\n	left: 3px !important;\r\n	top: 35px !important;\r\n	width: 24px !important;\r\n	height: 24px !important;\r\n	background-image: var(--world-route-selected-cell-icon, none) !important;\r\n	background-repeat: no-repeat !important;\r\n	background-position: center center !important;\r\n	background-size: contain !important;\r\n	background-color: transparent !important;\r\n	border: none !important;\r\n	box-shadow: none !important;\r\n	border-radius: 0 !important;\r\n	transform: none !important;\r\n	z-index: 10 !important;\r\n}\r\n\r\n#WorldMap\r\n	.worldmap\r\n	.official-route-style\r\n	.navigation-route-marker-layer\r\n	.navigation-route-cell\r\n	.navigation-route-end-check {\r\n	display: none !important;\r\n}\r\n";
 }));
-// src/Renderer/Effects/NavigationFootstepDirection.js
-/**
-* Direction of the step from one cell to the next (the sign of each axis), 0 when they are the same cell
-*
-* @param {{x:number, y:number}} from
-* @param {{x:number, y:number}} to
-* @returns {number} 0-7
-*/
-function stepDirection(from, to) {
-	const dx = Math.sign(Number(to.x) - Number(from.x)) || 0;
-	const dy = Math.sign(Number(to.y) - Number(from.y)) || 0;
-	const index = DIRECTION_STEPS.findIndex(([x, y]) => x === dx && y === dy);
-	return index < 0 ? 0 : index;
-}
-/**
-* Rotation, around the cell's centre, of an arrow drawn pointing north, to point in a direction
-* (only for the drawn fallback arrow, when the GRF has no navi_grid images)
-*
-* @param {number} direction 0-7
-* @returns {number} radians
-*/
-function directionAngle(direction) {
-	const [dx, dy] = DIRECTION_STEPS[direction] || DIRECTION_STEPS[0];
-	return Math.atan2(dy, dx) - Math.PI / 2;
-}
-/**
-* The cells DrawRoute marks: every second route point from the start, each with the direction of
-* the step that leaves it (the last point is the destination, drawn apart)
-*
-* @param {Array<{x:number, y:number, isWarp?:boolean}>} path route from the cell it was built from
-* @returns {Array<{pathIndex:number, x:number, y:number, direction:number}>}
-*/
-function routeMarks(path) {
-	const marks = [];
-	if (!Array.isArray(path)) return marks;
-	for (let index = 0; index < path.length - 1; index += 2) {
-		const point = path[index];
-		const next = path[index + 1];
-		if (!point || point.isWarp || !next) continue;
-		marks.push({
-			pathIndex: index,
-			x: Math.floor(Number(point.x)),
-			y: Math.floor(Number(point.y)),
-			direction: stepDirection(point, next)
-		});
-	}
-	return marks;
-}
-/**
-* DrawRoute only draws what lies less than 10 cells from the player on both axes
-*
-* @param {{x:number, y:number}} cell
-* @param {{x:number, y:number}} player
-* @returns {boolean}
-*/
-function routeCellVisible(cell, player) {
-	return player.x - 10 < cell.x && player.x + 10 > cell.x && player.y - 10 < cell.y && player.y + 10 > cell.y;
-}
-/**
-* Alpha of a mark: every tenth of a second the marks whose route index ends in that tenth's
-* digit light up, so a light runs along the route each second
-*
-* @param {number} pathIndex
-* @param {number} now milliseconds
-* @returns {number}
-*/
-function routeMarkAlpha(pathIndex, now) {
-	return Math.floor(now % 1e3 / 100) === pathIndex % 10 ? ROUTE_MARK_LIT_ALPHA : ROUTE_MARK_ALPHA;
-}
-/**
-* Frame (1-4) of the location<frame>.tga destination marker, 150 ms each
-*
-* @param {number} now milliseconds
-* @returns {number}
-*/
-function locationFrame(now) {
-	return Math.floor(now / 150) % 4 + 1;
-}
-var DIRECTION_STEPS, ROUTE_MARK_ALPHA, ROUTE_MARK_LIT_ALPHA, LOCATION_COLOR_FINAL, LOCATION_COLOR_ROUTE;
-var init_NavigationFootstepDirection = __esmMin((() => {
-	DIRECTION_STEPS = [
-		[0, 1],
-		[-1, 1],
-		[-1, 0],
-		[-1, -1],
-		[0, -1],
-		[1, -1],
-		[1, 0],
-		[1, 1]
-	];
-	ROUTE_MARK_ALPHA = .6;
-	ROUTE_MARK_LIT_ALPHA = 238 / 255;
-	LOCATION_COLOR_FINAL = [
-		1,
-		1,
-		1
-	];
-	LOCATION_COLOR_ROUTE = [
-		100 / 255,
-		170 / 255,
-		1
-	];
-}));
-// src/Renderer/Effects/NavigationFootstep.vs?raw
-var NavigationFootstep_default$1;
-var init_NavigationFootstep$2 = __esmMin((() => {
-	NavigationFootstep_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 aPosition;\r\nout vec2 vLocal;\r\nout vec2 vTextureCoord;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uProjectionMat;\r\nuniform vec3 uPosition;\r\nuniform float uSize;\r\nuniform float uAngle;\r\n\r\nvoid main(void) {\r\n    float c = cos(uAngle);\r\n    float s = sin(uAngle);\r\n    vec2 local = aPosition * uSize;\r\n    vec2 rotated = vec2(local.x * c - local.y * s, local.x * s + local.y * c);\r\n\r\n    vec4 position = vec4(\r\n        uPosition.x + 0.5 + rotated.x,\r\n        -uPosition.z,\r\n        uPosition.y + 0.5 + rotated.y,\r\n        1.0\r\n    );\r\n\r\n    gl_Position = uProjectionMat * uModelViewMat * position;\r\n    gl_Position.z -= 0.012;\r\n    vLocal = aPosition;\r\n    // The image's top row on the south edge of the cell, as the client's g_groundGridUV puts it\r\n    vTextureCoord = vec2((aPosition.x + 1.0) * 0.5, (aPosition.y + 1.0) * 0.5);\r\n}\r\n";
-}));
-// src/Renderer/Effects/NavigationFootstep.fs?raw
-var NavigationFootstep_default;
-var init_NavigationFootstep$1 = __esmMin((() => {
-	NavigationFootstep_default = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 vLocal;\r\nin vec2 vTextureCoord;\r\nout vec4 fragColor;\r\n\r\nuniform vec4 uColor;\r\nuniform vec3 uTint;\r\nuniform float uAlpha;\r\nuniform float uTick;\r\nuniform float uIndex;\r\nuniform float uUseTexture;\r\nuniform sampler2D uDiffuse;\r\n\r\nfloat rectShape(vec2 p, vec2 center, vec2 halfSize, float feather) {\r\n    vec2 d = abs(p - center) - halfSize;\r\n    float dist = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);\r\n    return 1.0 - smoothstep(0.0, feather, dist);\r\n}\r\n\r\nfloat arrowHead(vec2 p, float grow) {\r\n    float y0 = 0.02 - grow;\r\n    float y1 = 0.86 + grow;\r\n    float t = clamp((p.y - y0) / max(0.001, y1 - y0), 0.0, 1.0);\r\n    float halfWidth = mix(0.58 + grow, 0.02, t);\r\n    float xMask = 1.0 - smoothstep(halfWidth, halfWidth + 0.035, abs(p.x));\r\n    float yMask = smoothstep(y0 - 0.035, y0 + 0.035, p.y) * (1.0 - smoothstep(y1 - 0.035, y1 + 0.035, p.y));\r\n    return xMask * yMask;\r\n}\r\n\r\nvoid main(void) {\r\n    if (uUseTexture > 0.5) {\r\n        // The client's images, modulated by the vertex colour\r\n        vec4 tex = texture(uDiffuse, vTextureCoord);\r\n        float alpha = tex.a * uAlpha;\r\n\r\n        if (alpha < 0.025) {\r\n            discard;\r\n        }\r\n\r\n        fragColor = vec4(tex.rgb * uTint, alpha);\r\n        return;\r\n    }\r\n\r\n    float pulse = 0.82 + 0.18 * sin(uTick * 0.006 + uIndex * 0.65);\r\n\r\n    vec2 p = vLocal;\r\n\r\n    float shaft = rectShape(p, vec2(0.0, -0.32), vec2(0.17, 0.48), 0.035);\r\n    float head = arrowHead(p, 0.00);\r\n    float mark = max(shaft, head);\r\n\r\n    float shaftOutline = rectShape(p, vec2(0.0, -0.32), vec2(0.23, 0.54), 0.040);\r\n    float headOutline = arrowHead(p, 0.06);\r\n    float outline = max(max(shaftOutline, headOutline) - mark, 0.0);\r\n\r\n    float glow = rectShape(p, vec2(0.0, -0.10), vec2(0.48, 0.82), 0.42) * 0.22;\r\n    float alpha = (mark + outline * 0.82 + glow) * uAlpha * pulse;\r\n\r\n    if (alpha < 0.025) {\r\n        discard;\r\n    }\r\n\r\n    vec3 outlineColor = vec3(0.20, 0.12, 0.00);\r\n    vec3 glowColor = vec3(1.00, 0.92, 0.25);\r\n    vec3 color = glow > mark && glow > outline ? glowColor : mix(outlineColor, uColor.rgb, mark);\r\n\r\n    fragColor = vec4(color, alpha);\r\n}\r\n";
-}));
-// src/Renderer/Effects/NavigationFootstep.js
-/**
-* Load a set of images; they replace the set's current ones only once all are on the GPU
-*
-* @param {WebGLRenderingContext} gl
-* @param {object} set _grid or _location
-* @param {Array<string>} paths
-*/
-function loadTextureSet(gl, set, paths) {
-	const token = ++set.token;
-	const loaded = new Array(paths.length).fill(null);
-	let pending = paths.length;
-	let failed = false;
-	const finish = () => {
-		if (--pending > 0) return;
-		if (token !== set.token || failed) {
-			loaded.forEach((texture) => texture && gl.deleteTexture(texture));
-			return;
-		}
-		freeTextureSet(gl, set);
-		set.textures = loaded;
-	};
-	paths.forEach((path, index) => {
-		Client.loadFile(path, (buffer) => {
-			if (!buffer || token !== set.token) {
-				failed = true;
-				finish();
-				return;
-			}
-			WebGL_default.texture(gl, buffer, (texture) => {
-				if (texture) loaded[index] = texture;
-				else failed = true;
-				finish();
-			});
-		}, () => {
-			failed = true;
-			finish();
-		});
-	});
-}
-function freeTextureSet(gl, set) {
-	if (set.textures) {
-		set.textures.forEach((texture) => texture && gl.deleteTexture(texture));
-		set.textures = null;
-	}
-}
-/**
-* The eight images of the chosen style, as CNavigationManager::BuildGridLabels names them
-*/
-function requestGridTextures(gl) {
-	const style = Math.max(1, Math.min(8, Number(_selectedRoadIcon) || 1));
-	if (!gl || _grid.loaded === style) return;
-	_grid.loaded = style;
-	const paths = [];
-	for (let direction = 0; direction < 8; direction++) paths.push(DB.INTERFACE_PATH + "navigation_interface3/navi_grid" + style + "_" + direction + ".tga");
-	loadTextureSet(gl, _grid, paths);
-}
-function requestLocationTextures(gl) {
-	if (!gl || _location.loaded) return;
-	_location.loaded = 1;
-	const paths = [
-		1,
-		2,
-		3,
-		4
-	].map((frame) => DB.INTERFACE_PATH + "navigation_interface3/location" + frame + ".tga");
-	loadTextureSet(gl, _location, paths);
-}
-var _program$33, _buffer$19, _gl$2, _selectedRoadIcon, _grid, _location, NavigationFootstep;
-var init_NavigationFootstep = __esmMin((() => {
-	init_Client();
-	init_DBManager();
-	init_WebGL();
-	init_NavigationFootstepDirection();
-	init_NavigationFootstep$2();
-	init_NavigationFootstep$1();
-	_gl$2 = null;
-	_selectedRoadIcon = 1;
-	_grid = {
-		textures: null,
-		token: 0,
-		loaded: 0
-	};
-	_location = {
-		textures: null,
-		token: 0,
-		loaded: 0
-	};
-	NavigationFootstep = class NavigationFootstep {
-		/**
-		* @param {Float32Array} position cell x, cell y, height
-		* @param {object} mark
-		* @param {number} [mark.direction] 0-7, for a route cell
-		* @param {number} [mark.pathIndex] index of the cell in the route, for the running light
-		* @param {boolean} [mark.destination] the last cell of the route
-		* @param {Array<number>} [mark.color] rgb of the destination marker
-		*/
-		constructor(position, mark = {}) {
-			this.position = position;
-			this.destination = !!mark.destination;
-			this.direction = mark.direction || 0;
-			this.pathIndex = mark.pathIndex || 0;
-			this.color = mark.color || LOCATION_COLOR_FINAL;
-			this.angle = directionAngle(this.direction);
-		}
-		init() {
-			this.ready = true;
-		}
-		free() {
-			this.ready = false;
-		}
-		render(gl, tick) {
-			if (!_program$33 || !_buffer$19) return;
-			const player = NavigationFootstep.playerCell ? NavigationFootstep.playerCell() : null;
-			if (player && !routeCellVisible({
-				x: this.position[0],
-				y: this.position[1]
-			}, player)) return;
-			const now = Date.now();
-			let texture;
-			if (this.destination) {
-				texture = _location.textures ? _location.textures[locationFrame(now) - 1] : null;
-				if (!texture) return;
-			} else texture = _grid.textures ? _grid.textures[this.direction] : null;
-			const uniform = _program$33.uniform;
-			gl.uniform1f(uniform.uUseTexture, texture ? 1 : 0);
-			if (texture) {
-				gl.activeTexture(gl.TEXTURE0);
-				gl.bindTexture(gl.TEXTURE_2D, texture);
-				gl.uniform1i(uniform.uDiffuse, 0);
-			}
-			gl.uniform3fv(uniform.uPosition, this.position);
-			gl.uniform3fv(uniform.uTint, this.destination ? this.color : LOCATION_COLOR_FINAL);
-			gl.uniform1f(uniform.uSize, this.destination ? 1 : texture ? .5 : .7);
-			gl.uniform1f(uniform.uAngle, texture ? 0 : this.angle);
-			gl.uniform1f(uniform.uAlpha, this.destination ? ROUTE_MARK_LIT_ALPHA : routeMarkAlpha(this.pathIndex, now));
-			gl.uniform1f(uniform.uTick, tick || 0);
-			gl.uniform1f(uniform.uIndex, this.pathIndex);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$19);
-			gl.drawArrays(gl.TRIANGLES, 0, 6);
-		}
-		static init(gl) {
-			_gl$2 = gl;
-			_program$33 = WebGL_default.createShaderProgram(gl, NavigationFootstep_default$1, NavigationFootstep_default);
-			_buffer$19 = gl.createBuffer();
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$19);
-			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
-				-1,
-				-1,
-				1,
-				-1,
-				1,
-				1,
-				1,
-				1,
-				-1,
-				1,
-				-1,
-				-1
-			]), gl.STATIC_DRAW);
-			requestGridTextures(gl);
-			requestLocationTextures(gl);
-			NavigationFootstep.ready = true;
-		}
-		static free(gl) {
-			freeTextureSet(gl, _grid);
-			freeTextureSet(gl, _location);
-			_grid.token++;
-			_grid.loaded = 0;
-			_location.token++;
-			_location.loaded = 0;
-			_gl$2 = null;
-			if (_program$33) {
-				gl.deleteProgram(_program$33);
-				_program$33 = null;
-			}
-			if (_buffer$19) {
-				gl.deleteBuffer(_buffer$19);
-				_buffer$19 = null;
-			}
-			NavigationFootstep.ready = false;
-		}
-		static setRoadIcon(index) {
-			_selectedRoadIcon = Math.max(1, Math.min(8, Number(index) || 1));
-			if (_gl$2) requestGridTextures(_gl$2);
-		}
-		static beforeRender(gl, modelView, projection) {
-			const uniform = _program$33.uniform;
-			const attribute = _program$33.attribute;
-			gl.useProgram(_program$33);
-			gl.depthMask(false);
-			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
-			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
-			gl.uniform4fv(uniform.uColor, NavigationFootstep.color);
-			gl.enableVertexAttribArray(attribute.aPosition);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$19);
-			gl.vertexAttribPointer(attribute.aPosition, 2, gl.FLOAT, false, 8, 0);
-		}
-		static afterRender(gl) {
-			gl.depthMask(true);
-			gl.disableVertexAttribArray(_program$33.attribute.aPosition);
-			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-		}
-	};
-	/**
-	* @var {function|null} returns the player's cell, set by the navigation window
-	*/
-	NavigationFootstep.playerCell = null;
-	NavigationFootstep.color = new Float32Array([
-		1,
-		.86,
-		.1,
-		1
-	]);
-	NavigationFootstep.renderBeforeEntities = true;
-}));
-// src/UI/Components/Navigation/NaviScrollBar.js
-function getImage$1(key) {
-	if (!_images$6[key]) {
-		const image = new Image();
-		_images$6[key] = image;
-		Client.loadFile(DB.INTERFACE_PATH + IMAGE_FILES$1[key], (uri) => {
-			if (typeof uri === "string") image.src = uri;
-		});
-	}
-	return _images$6[key];
-}
-/**
-* UIListBox_NaviSearch::Refresh: the scroll range of a list
-*
-* @param {number} height list height
-* @param {number} count rows
-* @param {number} lineHeight
-* @returns {{maximum:number, visible:number, total:number}}
-*/
-function naviScrollRange(height, count, lineHeight = 16) {
-	const visible = Math.trunc(height / lineHeight);
-	return {
-		maximum: Math.max(0, count - visible),
-		visible,
-		total: count
-	};
-}
-/**
-* UIScrollBar::ThumbLength (the minimum of 8 is off once the bar has painted)
-*/
-function naviThumbLength(height, range) {
-	let length = height - 14;
-	if (range.total !== 0) length = Math.trunc(length * range.visible / range.total);
-	return Math.max(2, length);
-}
-/**
-* UIScrollBar::ThumbOffset
-*/
-function naviThumbOffset(height, range, position) {
-	if (!range.maximum) return 0;
-	const travel = height - 14 - naviThumbLength(height, range);
-	return Math.trunc(travel * position / range.maximum);
-}
-/**
-* UIScrollBar::Part for a vertical bar
-*
-* @returns {number} a NAVI_SCROLL_PART, or -1
-*/
-function naviScrollPart(height, range, position, y) {
-	if (!range.maximum || y < 0 || y >= height) return -1;
-	if (y < 7) return PART$2.UP;
-	const offset = naviThumbOffset(height, range, position);
-	if (y < 7 + offset) return PART$2.UP_PAGE;
-	if (y < 7 + naviThumbLength(height, range) + offset) return PART$2.THUMB;
-	if (y < height - 7) return PART$2.DOWN_PAGE;
-	return PART$2.DOWN;
-}
-/**
-* UIListBox::SendMsg(UM_SCROLLVERT / PAGEUP / PAGEDOWN): the new top row
-*
-* @param {number} top current top row
-* @param {string} kind 'line', 'pageUp' or 'pageDown'
-* @param {number} value rows, for 'line'
-* @param {number} height list height
-* @param {number} count rows
-*/
-function naviScrollTop(top, kind, value, height, count, lineHeight = 16) {
-	const page = Math.trunc(height / lineHeight);
-	let next;
-	if (kind === "pageUp") next = top - page + 1;
-	else if (kind === "pageDown") next = top - 1 + page;
-	else next = top + value;
-	if (next > count - page) next = count - page;
-	return Math.max(0, next);
-}
-/**
-* UIScrollBar_Navi::Paint: the track tiles, the arrows, then the thumb's three pieces
-*/
-function paint$4(canvas, range, position) {
-	const ctx = canvas.getContext("2d");
-	const height = canvas.height;
-	ctx.clearRect(0, 0, canvas.width, height);
-	if (!range.maximum) return;
-	const image = (key) => {
-		const img = getImage$1(key);
-		return img.complete && img.naturalWidth ? img : null;
-	};
-	const draw = (key, y) => {
-		const img = image(key);
-		if (img) ctx.drawImage(img, 0, y);
-	};
-	const interior = height - 14;
-	const count = Math.ceil(interior / 7);
-	for (let index = 0; index < count; index++) draw("middle", (index + 1) * 7);
-	draw("up", 0);
-	draw("down", height - 7);
-	const thumbLength = naviThumbLength(height, range);
-	const thumb = 7 + Math.trunc((height - 14 - thumbLength) * position / range.maximum);
-	const thumbUp = image("thumbUp");
-	const thumbDown = image("thumbDown");
-	const upHeight = thumbUp ? thumbUp.naturalHeight : 0;
-	draw("thumbUp", thumb);
-	const step = thumbDown ? Math.max(1, thumbDown.naturalHeight) : 1;
-	for (let y = thumb + upHeight; y < thumb + upHeight + thumbLength; y += step) draw("thumbDown", y);
-	draw("thumbMiddle", thumb + upHeight + thumbLength);
-}
-/**
-* Give a list of 16px rows the client's scroll bar. The list must not scroll by itself
-* (overflow hidden); the bar sits over its last 7 columns, in the list's parent.
-*
-* @param {HTMLElement} list
-* @returns {{refresh: Function, scrollTo: Function, top: Function}}
-*/
-function attachNaviScrollBar(list, lineHeight = 16) {
-	const canvas = document.createElement("canvas");
-	canvas.className = "navi-scrollbar";
-	canvas.width = 7;
-	canvas.style.position = "absolute";
-	canvas.style.width = "7px";
-	list.parentNode.appendChild(canvas);
-	let top = 0;
-	let range = {
-		maximum: 0,
-		visible: 0,
-		total: 0
-	};
-	let drag = null;
-	const box = () => {
-		const style = getComputedStyle(list);
-		return {
-			left: parseFloat(style.left) || 0,
-			top: parseFloat(style.top) || 0,
-			width: parseFloat(style.width) || 0,
-			height: parseFloat(style.height) || 0
-		};
-	};
-	const height = () => box().height;
-	const count = () => list.children.length;
-	function refresh() {
-		const { left, top: listTop, width, height: h } = box();
-		range = naviScrollRange(h, count(), lineHeight);
-		top = Math.min(top, range.maximum);
-		list.scrollTop = top * lineHeight;
-		canvas.height = h;
-		canvas.style.height = h + "px";
-		canvas.style.left = left + width - 7 + "px";
-		canvas.style.top = listTop + "px";
-		canvas.style.pointerEvents = range.maximum ? "auto" : "none";
-		paint$4(canvas, range, top);
-	}
-	function scroll(kind, value) {
-		const previous = top;
-		top = naviScrollTop(top, kind, value, height(), count(), lineHeight);
-		if (top !== previous) refresh();
-		return top - previous;
-	}
-	Object.keys(IMAGE_FILES$1).forEach((key) => {
-		const image = getImage$1(key);
-		if (!image.complete || !image.naturalWidth) image.addEventListener("load", refresh, { once: true });
-	});
-	const onWheel = (event) => {
-		event.preventDefault();
-		event.stopPropagation();
-		if (range.maximum) scroll("line", event.deltaY > 0 ? 6 : -6);
-	};
-	list.addEventListener("wheel", onWheel, { passive: false });
-	canvas.addEventListener("wheel", onWheel, { passive: false });
-	const onMove = (event) => {
-		if (!drag) return;
-		const h = height();
-		const travel = h - 14 - naviThumbLength(h, range);
-		if (travel <= 0) return;
-		const y = event.clientY - canvas.getBoundingClientRect().top;
-		const delta = Math.trunc((y - drag.pressY) * (range.maximum + 1) / travel) - drag.amount;
-		if (delta !== 0) drag.amount += scroll("line", delta);
-	};
-	const onUp = () => {
-		drag = null;
-		window.removeEventListener("mousemove", onMove);
-		window.removeEventListener("mouseup", onUp);
-	};
-	canvas.addEventListener("mousedown", (event) => {
-		event.preventDefault();
-		event.stopPropagation();
-		const y = event.clientY - canvas.getBoundingClientRect().top;
-		switch (naviScrollPart(height(), range, top, y)) {
-			case PART$2.UP:
-				scroll("line", -1);
-				break;
-			case PART$2.UP_PAGE:
-				scroll("pageUp", 0);
-				break;
-			case PART$2.THUMB:
-				drag = {
-					pressY: y,
-					amount: 0
-				};
-				window.addEventListener("mousemove", onMove);
-				window.addEventListener("mouseup", onUp);
-				break;
-			case PART$2.DOWN_PAGE:
-				scroll("pageDown", 0);
-				break;
-			case PART$2.DOWN: scroll("line", 1);
-		}
-	});
-	return {
-		refresh,
-		scrollTo(row) {
-			top = Math.max(0, row);
-			refresh();
-		},
-		top: () => top
-	};
-}
-var PART$2, IMAGE_FILES$1, _images$6;
-var init_NaviScrollBar = __esmMin((() => {
-	init_Client();
-	init_DBManager();
-	PART$2 = {
-		UP: 0,
-		UP_PAGE: 1,
-		THUMB: 2,
-		DOWN_PAGE: 3,
-		DOWN: 4
-	};
-	IMAGE_FILES$1 = {
-		up: "navigation_interface3/Navi_scroll_up.bmp",
-		middle: "navigation_interface3/Navi_scroll_mid.bmp",
-		down: "navigation_interface3/Navi_scroll_down.bmp",
-		thumbUp: "navigation_interface3/Navi_bar_up.bmp",
-		thumbMiddle: "navigation_interface3/Navi_bar_mid.bmp",
-		thumbDown: "navigation_interface3/Navi_bar_down.bmp"
-	};
-	_images$6 = {};
-}));
-// src/UI/Components/Navigation/Navigation.html?raw
-var Navigation_default$2;
-var init_Navigation$2 = __esmMin((() => {
-	Navigation_default$2 = "<div class=\"Navigation\">\r\n	<!-- UINavigationV4Wnd::Paint: title bar, DrawPanelBackground, the line under the search row, bg_down -->\r\n	<div class=\"panel\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<div class=\"title\"></div>\r\n		<ui-button\r\n			class=\"help\"\r\n			bg=\"navigation_interface/navihelp_off.bmp\"\r\n			hover=\"navigation_interface/navihelp_on.bmp\"\r\n			down=\"navigation_interface/navihelp_on.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"minimize\"\r\n			bg=\"basic_interface/sys_mini_off.bmp\"\r\n			hover=\"basic_interface/sys_mini_on.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"search-line\"></div>\r\n	<div class=\"bottom\"><ui-image src=\"navigation_interface3/bg_down.bmp\"></ui-image></div>\r\n\r\n	<!-- The search row: back, the type combo, the edit, search and data buttons -->\r\n	<ui-button\r\n		class=\"back-button\"\r\n		bg=\"navigation_interface3/bt_back.bmp\"\r\n		hover=\"navigation_interface3/bt_back_on.bmp\"\r\n		down=\"navigation_interface3/bt_back_on.bmp\"\r\n	></ui-button>\r\n	<div class=\"search-edit\">\r\n		<ui-image src=\"navigation_interface3/bg_search.bmp\"></ui-image>\r\n		<input type=\"text\" class=\"search-input\" maxlength=\"30\" />\r\n	</div>\r\n	<ui-button\r\n		class=\"search-button\"\r\n		bg=\"navigation_interface3/btn_searchbar_normal.bmp\"\r\n		hover=\"navigation_interface3/btn_searchbar_over.bmp\"\r\n		down=\"navigation_interface3/btn_searchbar_press.bmp\"\r\n	></ui-button>\r\n	<ui-button\r\n		class=\"data-button\"\r\n		bg=\"navigation_interface3/btn_navidata_open_normal.bmp\"\r\n		hover=\"navigation_interface3/btn_navidata_open_over.bmp\"\r\n		down=\"navigation_interface3/btn_navidata_open_press.bmp\"\r\n	></ui-button>\r\n\r\n	<!-- Route view: the map with the route, the destination above, the route below -->\r\n	<div class=\"route-view\">\r\n		<div class=\"map-frame\"></div>\r\n		<div class=\"map-display\"></div>\r\n		<div class=\"route-label destination-title\"></div>\r\n		<div class=\"route-label destination-text\"></div>\r\n		<div class=\"route-label route-text\"></div>\r\n	</div>\r\n\r\n	<!-- Search view: the groups found, the chosen group's entries and the chosen entry -->\r\n	<div class=\"search-view\">\r\n		<div class=\"divider\"></div>\r\n		<div class=\"search-dot\"><ui-image src=\"navigation_interface3/bg_dot.bmp\"></ui-image></div>\r\n		<div class=\"summary\"></div>\r\n		<div class=\"navi-list road-list\"></div>\r\n		<div class=\"preview\">\r\n			<canvas class=\"preview-sprite\" width=\"116\" height=\"116\"></canvas>\r\n			<canvas class=\"preview-map\" width=\"100\" height=\"100\"></canvas>\r\n			<div class=\"preview-lines\"></div>\r\n		</div>\r\n		<div class=\"navi-list search-list\"></div>\r\n		<div class=\"check filter-check\">\r\n			<div class=\"box\"></div>\r\n			<span class=\"label\">service</span>\r\n		</div>\r\n		<ui-button\r\n			class=\"share-button\"\r\n			bg=\"private_airplane/btn_share_normal.bmp\"\r\n			hover=\"private_airplane/btn_share_over.bmp\"\r\n			down=\"private_airplane/btn_share_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"find-button\"\r\n			bg=\"private_airplane/btn_find_normal.bmp\"\r\n			hover=\"private_airplane/btn_find_over.bmp\"\r\n			down=\"private_airplane/btn_find_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"move-button\"\r\n			bg=\"private_airplane/btn_move_normal.bmp\"\r\n			hover=\"private_airplane/btn_move_over.bmp\"\r\n			down=\"private_airplane/btn_move_press.bmp\"\r\n		></ui-button>\r\n	</div>\r\n\r\n	<!-- The bottom row -->\r\n	<div class=\"check minimize-check\">\r\n		<div class=\"box\"></div>\r\n		<span class=\"label\">Minimize</span>\r\n	</div>\r\n	<ui-button\r\n		class=\"roadlist-button\"\r\n		bg=\"navigation_interface3/btn_roadlistwnd_normal.bmp\"\r\n		hover=\"navigation_interface3/btn_roadlistwnd_over.bmp\"\r\n		down=\"navigation_interface3/btn_roadlistwnd_press.bmp\"\r\n	></ui-button>\r\n	<ui-button\r\n		class=\"roadicon-button\"\r\n		bg=\"navigation_interface3/btn_roadiocn_select1_normal.bmp\"\r\n		hover=\"navigation_interface3/btn_roadiocn_select1_over.bmp\"\r\n		down=\"navigation_interface3/btn_roadiocn_select1_press.bmp\"\r\n	></ui-button>\r\n\r\n	<!-- UIComboBox_BmpWnd, last so its list opens over the lists below -->\r\n	<div class=\"search-type\">\r\n		<ui-image src=\"navigation_interface3/bg_combo.bmp\"></ui-image>\r\n		<div class=\"combo-label\"></div>\r\n		<ui-button\r\n			class=\"combo-button\"\r\n			bg=\"navigation_interface3/dropdown_on_out.bmp\"\r\n			hover=\"navigation_interface3/dropdown_on_over.bmp\"\r\n			down=\"navigation_interface3/dropdown_on_press.bmp\"\r\n		></ui-button>\r\n		<div class=\"combo-list\"></div>\r\n	</div>\r\n\r\n	<!-- The minimized window (expandedMap): two rounded boxes, the next stop and the destination -->\r\n	<div class=\"mini\">\r\n		<div class=\"mini-frame\"></div>\r\n		<div class=\"mini-box\"></div>\r\n		<div class=\"mini-title\"></div>\r\n		<div class=\"mini-icon\"><ui-image src=\"navigation_interface3/ico_destination.bmp\"></ui-image></div>\r\n		<div class=\"mini-text mini-current\"></div>\r\n		<div class=\"mini-text mini-target\"></div>\r\n		<ui-button\r\n			class=\"maximize-button\"\r\n			bg=\"navigation_interface3/btn_maximize_normal.bmp\"\r\n			hover=\"navigation_interface3/btn_maximize_over.bmp\"\r\n			down=\"navigation_interface3/btn_maximize_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"mini-close\"\r\n			bg=\"navigation_interface3/btn_close_normal.bmp\"\r\n			hover=\"navigation_interface3/btn_close_over.bmp\"\r\n			down=\"navigation_interface3/btn_close_press.bmp\"\r\n		></ui-button>\r\n	</div>\r\n</div>\r\n";
-}));
-// src/UI/Components/Navigation/Navigation.css?raw
-var Navigation_default$1;
-var init_Navigation$1 = __esmMin((() => {
-	Navigation_default$1 = "/*\r\n * UINavigationV4Wnd (WID 203): 272x338, or 134x61 minimized.\r\n * Positions are LayoutWithoutDetails / LayoutWithDetails / RefreshLayout's,\r\n * drawing is Paint's, measured against Ragexe 2026-02-19.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 200px;\r\n	left: 200px;\r\n}\r\n\r\n.Navigation {\r\n	position: relative;\r\n	width: 272px;\r\n	height: 338px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n	z-index: 50;\r\n}\r\n\r\n.Navigation > *,\r\n.Navigation .route-view > *,\r\n.Navigation .search-view > *,\r\n.Navigation .mini > * {\r\n	position: absolute;\r\n}\r\n\r\n/* ui-button and ui-image draw their bitmap at the top left */\r\n.Navigation ui-button {\r\n	display: block;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	padding: 0;\r\n}\r\n\r\n/* DrawTitleBar(true): titlebar_left, titlebar_mid tiled, titlebar_right, sys_base at (3, 3) */\r\n.Navigation .titlebar {\r\n	left: 0;\r\n	top: 0;\r\n	width: 272px;\r\n	height: 17px;\r\n}\r\n.Navigation .titlebar > * {\r\n	position: absolute;\r\n}\r\n.Navigation .titlebar .piece {\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n.Navigation .titlebar .left {\r\n	left: 0;\r\n}\r\n.Navigation .titlebar .mid {\r\n	left: 12px;\r\n	width: 248px;\r\n}\r\n.Navigation .titlebar .right {\r\n	left: 260px;\r\n}\r\n.Navigation .titlebar .base {\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n.Navigation .titlebar .title {\r\n	left: 18px;\r\n	top: 0;\r\n	width: 200px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n/* help (width - 42, 3), minimize (width - 28, 3), close (width - 14, 3) */\r\n.Navigation .titlebar .help {\r\n	left: 230px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n.Navigation .titlebar .minimize {\r\n	left: 244px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n.Navigation .titlebar .close {\r\n	left: 258px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n\r\n/* DrawPanelBackground: white with a 0xCECECE rim */\r\n.Navigation .panel {\r\n	left: 0;\r\n	top: 17px;\r\n	width: 272px;\r\n	height: 321px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n}\r\n/* FillRegion(0, 0x2b, 0x110, 1, 0xCCCCCC) */\r\n.Navigation .search-line {\r\n	left: 0;\r\n	top: 43px;\r\n	width: 272px;\r\n	height: 1px;\r\n	background-color: #cecece;\r\n}\r\n/* bg_down at (0, height - 0x18) */\r\n.Navigation .bottom {\r\n	left: 0;\r\n	top: 314px;\r\n	width: 272px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The search row */\r\n.Navigation .back-button {\r\n	left: 4px;\r\n	top: 21px;\r\n	width: 22px;\r\n	height: 18px;\r\n}\r\n.Navigation .search-edit {\r\n	left: 94px;\r\n	top: 21px;\r\n	width: 113px;\r\n	height: 18px;\r\n	background-repeat: no-repeat;\r\n}\r\n.Navigation .search-input {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 2px;\r\n	width: 106px;\r\n	height: 14px;\r\n	padding: 0;\r\n	margin: 0;\r\n	border: none;\r\n	outline: none;\r\n	background: transparent;\r\n	font: inherit;\r\n	color: black;\r\n}\r\n.Navigation .search-button {\r\n	left: 207px;\r\n	top: 21px;\r\n	width: 24px;\r\n	height: 18px;\r\n}\r\n.Navigation .data-button {\r\n	left: 236px;\r\n	top: 21px;\r\n	width: 30px;\r\n	height: 18px;\r\n}\r\n\r\n/* UIComboBox_BmpWnd 61x18: bg_combo, the label at (2, 3), dropdown_on at the right */\r\n.Navigation .search-type {\r\n	left: 29px;\r\n	top: 21px;\r\n	width: 61px;\r\n	height: 18px;\r\n	background-repeat: no-repeat;\r\n}\r\n.Navigation .search-type > * {\r\n	position: absolute;\r\n}\r\n.Navigation .combo-label {\r\n	left: 2px;\r\n	top: 0;\r\n	width: 41px;\r\n	height: 18px;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	pointer-events: none;\r\n}\r\n.Navigation .combo-button {\r\n	left: 43px;\r\n	top: 0;\r\n	width: 18px;\r\n	height: 18px;\r\n}\r\n/* UIComboBoxEx: 61x67 under the box, 16px rows, the row under the mouse 0x739CEF */\r\n.Navigation .combo-list {\r\n	display: none;\r\n	left: 0;\r\n	top: 18px;\r\n	width: 61px;\r\n	height: 67px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #d6d6d6;\r\n	border-radius: 3px;\r\n	z-index: 2;\r\n}\r\n.Navigation .search-type.open .combo-list {\r\n	display: block;\r\n}\r\n.Navigation .combo-row {\r\n	position: absolute;\r\n	left: 2px;\r\n	width: 55px;\r\n	height: 14px;\r\n	line-height: 16px;\r\n	padding-left: 1px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n.Navigation .combo-row.hover {\r\n	background-color: #739cef;\r\n}\r\n\r\n/* Route view: FillRegion(1, 0x2c, 0x10e, 0x10e), the map at (3, 0x2e), 0x10a */\r\n.Navigation .route-view,\r\n.Navigation .search-view {\r\n	display: none;\r\n	left: 0;\r\n	top: 0;\r\n	width: 272px;\r\n	height: 338px;\r\n	pointer-events: none;\r\n}\r\n.Navigation .route-view > *,\r\n.Navigation .search-view > * {\r\n	pointer-events: auto;\r\n}\r\n.Navigation.route-mode .route-view,\r\n.Navigation.search-mode .search-view {\r\n	display: block;\r\n}\r\n.Navigation .map-frame {\r\n	left: 1px;\r\n	top: 44px;\r\n	width: 270px;\r\n	height: 270px;\r\n	background-color: #cecece;\r\n}\r\n.Navigation .map-display {\r\n	left: 3px;\r\n	top: 46px;\r\n	width: 266px;\r\n	height: 266px;\r\n	background-color: black;\r\n}\r\n/* The route's dots and the icons go over the texts */\r\n.Navigation .route-view .route-overlay {\r\n	left: 0;\r\n	top: 0;\r\n	width: 272px;\r\n	height: 338px;\r\n	pointer-events: none;\r\n}\r\n.Navigation .map-display canvas {\r\n	display: block;\r\n	width: 266px;\r\n	height: 266px;\r\n}\r\n/* DrawTextAt(10, 0x30 / 0x44 / height - 0x2a, ..., 12, white, bold) */\r\n.Navigation .route-label {\r\n	left: 10px;\r\n	width: 258px;\r\n	height: 14px;\r\n	line-height: 16px;\r\n	color: white;\r\n	font-weight: bold;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n.Navigation .destination-title {\r\n	top: 48px;\r\n}\r\n.Navigation .destination-text {\r\n	top: 68px;\r\n}\r\n.Navigation .route-text {\r\n	top: 296px;\r\n}\r\n\r\n/* Search view: the lines at x 0x8a and y 0xf2, bg_dot at (5, 0x2e) */\r\n.Navigation .divider {\r\n	left: 138px;\r\n	top: 44px;\r\n	width: 1px;\r\n	height: 270px;\r\n	background-color: #cecece;\r\n}\r\n.Navigation .search-dot {\r\n	left: 5px;\r\n	top: 46px;\r\n	width: 14px;\r\n	height: 14px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* UIStaticText 100x20 at (20, 48) */\r\n.Navigation .summary {\r\n	left: 20px;\r\n	top: 48px;\r\n	width: 116px;\r\n	height: 20px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n}\r\n\r\n/*\r\n * UIListBox_NaviSearch: 16px rows, the icon at (3, top) and the text 11px\r\n * right of it, the last column 0xDEDEEB, the chosen row 0xCEDEFF.\r\n */\r\n.Navigation .navi-list {\r\n	box-sizing: border-box;\r\n	border-right: 1px solid #dedeef;\r\n	overflow: hidden;\r\n}\r\n/* UIScrollBar_Navi (NaviScrollBar.js), over the list's last 7 columns */\r\n.Navigation .navi-scrollbar {\r\n	z-index: 1;\r\n}\r\n.Navigation .road-list {\r\n	left: 1px;\r\n	top: 70px;\r\n	width: 138px;\r\n	height: 244px;\r\n	background-color: white;\r\n}\r\n.Navigation .search-list {\r\n	left: 139px;\r\n	top: 166px;\r\n	width: 132px;\r\n	height: 80px;\r\n	background-color: #f7f7ff;\r\n}\r\n.Navigation .navi-list .row {\r\n	position: relative;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	padding-left: 14px;\r\n	white-space: pre;\r\n	overflow: hidden;\r\n}\r\n.Navigation .navi-list .row.selected {\r\n	background: linear-gradient(to bottom, #cedeff 15px, transparent 15px);\r\n}\r\n.Navigation .navi-list .row .icon {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 0;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The chosen entry: its sprite on Anibackground at (0x93, 0x2d), its map, its lines */\r\n.Navigation .preview {\r\n	left: 139px;\r\n	top: 44px;\r\n	width: 132px;\r\n	height: 122px;\r\n	overflow: hidden;\r\n	pointer-events: none;\r\n}\r\n.Navigation .preview > * {\r\n	position: absolute;\r\n}\r\n.Navigation .preview-sprite {\r\n	display: none;\r\n	left: 8px;\r\n	top: 1px;\r\n	width: 116px;\r\n	height: 116px;\r\n}\r\n.Navigation .preview-map {\r\n	display: none;\r\n}\r\n.Navigation .preview.object .preview-sprite,\r\n.Navigation .preview.has-map .preview-map {\r\n	display: block;\r\n}\r\n/* DrawTextAt(x + 1, y + 1, color) under DrawTextAt(x, y, shadowColor) */\r\n.Navigation .preview-line {\r\n	white-space: nowrap;\r\n	line-height: 16px;\r\n	color: #546bcb;\r\n	text-shadow: 1px 1px #dcdcdc;\r\n}\r\n.Navigation .preview-line.boss {\r\n	color: #ff0000;\r\n	text-shadow: 1px 1px #c8c8c8;\r\n}\r\n\r\n/* UICheckBox: checkbox_1 / checkbox_0, the text right of it */\r\n.Navigation .check {\r\n	height: 12px;\r\n	width: 110px;\r\n	cursor: pointer;\r\n}\r\n.Navigation .check .box {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 1px;\r\n	width: 10px;\r\n	height: 10px;\r\n	background-repeat: no-repeat;\r\n}\r\n.Navigation .check .label {\r\n	position: absolute;\r\n	left: 14px;\r\n	top: 0;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n}\r\n.Navigation .filter-check {\r\n	left: 146px;\r\n	top: 247px;\r\n}\r\n.Navigation .share-button {\r\n	left: 145px;\r\n	top: 263px;\r\n	width: 58px;\r\n	height: 20px;\r\n}\r\n.Navigation .find-button {\r\n	left: 207px;\r\n	top: 263px;\r\n	width: 58px;\r\n	height: 20px;\r\n}\r\n.Navigation .move-button {\r\n	left: 145px;\r\n	top: 288px;\r\n	width: 120px;\r\n	height: 20px;\r\n}\r\n\r\n/* The bottom row */\r\n.Navigation .minimize-check {\r\n	left: 9px;\r\n	top: 321px;\r\n}\r\n.Navigation .roadlist-button {\r\n	left: 203px;\r\n	top: 317px;\r\n	width: 26px;\r\n	height: 18px;\r\n}\r\n.Navigation .roadicon-button {\r\n	left: 237px;\r\n	top: 317px;\r\n	width: 26px;\r\n	height: 18px;\r\n}\r\n\r\n/*\r\n * Minimized (expandedMap): 134x61 at alpha 0xAA, DrawFilledRoundedOutline\r\n * (0, 0, 0x86, 0x3d, white) and (1, 0x11, 0x84, 0x2b, black), the title at\r\n * (3, 3), ico_destination at (2, 0x12), the texts at (5, 0x15) and (5, 0x28)\r\n * in white bold; maximize (width - 32, 2) and close (width - 15, 2).\r\n */\r\n.Navigation .mini {\r\n	display: none;\r\n	left: 0;\r\n	top: 0;\r\n	width: 134px;\r\n	height: 61px;\r\n}\r\n.Navigation.mini-mode {\r\n	width: 134px;\r\n	height: 61px;\r\n	opacity: 0.667;\r\n}\r\n.Navigation.mini-mode > * {\r\n	display: none;\r\n}\r\n.Navigation.mini-mode > .mini {\r\n	display: block;\r\n}\r\n.Navigation .mini-frame {\r\n	left: 0;\r\n	top: 0;\r\n	width: 134px;\r\n	height: 61px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #9c9c9c;\r\n	border-radius: 3px;\r\n}\r\n.Navigation .mini-box {\r\n	left: 1px;\r\n	top: 17px;\r\n	width: 132px;\r\n	height: 43px;\r\n	background-color: black;\r\n	border-radius: 3px;\r\n}\r\n.Navigation .mini-title {\r\n	left: 3px;\r\n	top: 0;\r\n	height: 17px;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n.Navigation .mini-icon {\r\n	display: none;\r\n	left: 2px;\r\n	top: 18px;\r\n	width: 16px;\r\n	height: 23px;\r\n	background-repeat: no-repeat;\r\n}\r\n.Navigation .mini.has-route .mini-icon {\r\n	display: block;\r\n}\r\n.Navigation .mini-text {\r\n	left: 5px;\r\n	width: 126px;\r\n	line-height: 16px;\r\n	color: white;\r\n	font-weight: bold;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	pointer-events: none;\r\n}\r\n.Navigation .mini-current {\r\n	top: 21px;\r\n}\r\n.Navigation .mini-target {\r\n	top: 40px;\r\n}\r\n.Navigation .maximize-button {\r\n	left: 102px;\r\n	top: 2px;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n.Navigation .mini-close {\r\n	left: 119px;\r\n	top: 2px;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n.Navigation .move-button.disabled {\r\n	pointer-events: none;\r\n}\r\n";
-}));
-// src/UI/Components/Navigation/MapPathFinder.js
-function normalizeMapName$1(mapName) {
-	return String(mapName || "").replace(/\.gat$/, "");
-}
-function normalizeWarpTypes(warpTypes) {
-	if (!warpTypes) return WALK_LINK_TYPES.slice();
-	if (Array.isArray(warpTypes)) return warpTypes.map(Number).filter((type) => Number.isFinite(type));
-	if (typeof warpTypes === "object") {
-		if (warpTypes.allowServices || warpTypes.services || warpTypes.includeServices) return ALL_SERVICE_ROUTE_TYPES.slice();
-		if (Array.isArray(warpTypes.types)) return normalizeWarpTypes(warpTypes.types);
-	}
-	return WALK_LINK_TYPES.slice();
-}
-function isServiceLinkType(warpType) {
-	return SERVICE_LINK_TYPES.indexOf(Number(warpType)) !== -1;
-}
-function ensureGraphNode(graph, mapName) {
-	if (!mapName) return;
-	if (!graph[mapName]) graph[mapName] = {};
-}
-function isBetterConnection(current, distance, hopCount, service) {
-	if (!current) return true;
-	if (hopCount < current.hopCount) return true;
-	if (hopCount > current.hopCount) return false;
-	if (!!current.service !== !!service) return current.service && !service;
-	return distance < current.distance;
-}
-var MapPathFinder, WALK_LINK_TYPES, SERVICE_LINK_TYPES, ALL_SERVICE_ROUTE_TYPES;
-var init_MapPathFinder = __esmMin((() => {
-	init_DBManager();
-	MapPathFinder = {};
-	WALK_LINK_TYPES = [200];
-	SERVICE_LINK_TYPES = [
-		201,
-		202,
-		203,
-		204,
-		205
-	];
-	ALL_SERVICE_ROUTE_TYPES = WALK_LINK_TYPES.concat(SERVICE_LINK_TYPES);
-	/**
-	* Find a path between maps using Dijkstra's algorithm
-	*
-	* @param {string} startMap - Starting map name
-	* @param {number} startX - Starting X coordinate
-	* @param {number} startY - Starting Y coordinate
-	* @param {string} endMap - Destination map name
-	* @param {number} endX - Destination X coordinate
-	* @param {number} endY - Destination Y coordinate
-	* @param {Array|Object} warpTypes - Allowed link types, or {allowServices:true}
-	* @returns {Array|null} Array of warps with map, coordinates and warpId, or null if no path found
-	*/
-	MapPathFinder.findPathBetweenMaps = function findPathBetweenMaps(startMap, startX, startY, endMap, endX, endY, warpTypes) {
-		if (!startMap || !endMap || startX === void 0 || startY === void 0 || endX === void 0 || endY === void 0) return null;
-		const includeMetadata = warpTypes !== void 0;
-		warpTypes = normalizeWarpTypes(warpTypes);
-		startMap = normalizeMapName$1(startMap);
-		endMap = normalizeMapName$1(endMap);
-		if (startMap === endMap) return [includeMetadata ? {
-			map: startMap,
-			x: endX,
-			y: endY,
-			warpId: null,
-			type: null,
-			service: false,
-			name: ""
-		} : {
-			map: startMap,
-			x: endX,
-			y: endY,
-			warpId: null
-		}];
-		const naviLinkTable = DB.getNaviLinkTable();
-		const naviLinkDistanceTable = DB.getNaviLinkDistanceTable();
-		if (!naviLinkTable || !naviLinkTable.length) return null;
-		const graph = {};
-		const warpDetails = {};
-		for (let i = 0; i < naviLinkTable.length; i++) {
-			const warp = naviLinkTable[i];
-			if (!warp || warp.length < 11) continue;
-			const srcMap = normalizeMapName$1(warp[0]);
-			const warpId = warp[1];
-			const warpType = Number(warp[2]);
-			const destMap = normalizeMapName$1(warp[8]);
-			if (!srcMap || !destMap || warpTypes.indexOf(warpType) === -1) continue;
-			const service = isServiceLinkType(warpType);
-			const baseDistance = service ? .75 : 1;
-			ensureGraphNode(graph, srcMap);
-			ensureGraphNode(graph, destMap);
-			const warpKey = srcMap + "_" + warpId;
-			warpDetails[warpKey] = {
-				id: warpId,
-				type: warpType,
-				service,
-				spriteId: warp[3],
-				name: warp[4] || "",
-				srcMap,
-				srcX: Number(warp[6]) || 0,
-				srcY: Number(warp[7]) || 0,
-				destMap,
-				destX: Number(warp[9]) || 0,
-				destY: Number(warp[10]) || 0
-			};
-			if (isBetterConnection(graph[srcMap][destMap], baseDistance, 1, service)) graph[srcMap][destMap] = {
-				distance: baseDistance,
-				warpId,
-				type: warpType,
-				service,
-				hopCount: 1
-			};
-		}
-		if (naviLinkDistanceTable && naviLinkDistanceTable.length) {
-			for (let i = 0; i < naviLinkDistanceTable.length; i++) if (typeof naviLinkDistanceTable[i] === "string") {
-				const mapName = normalizeMapName$1(naviLinkDistanceTable[i]);
-				if (i + 2 < naviLinkDistanceTable.length) {
-					const linksData = naviLinkDistanceTable[i + 2];
-					if (Array.isArray(linksData)) for (let j = 0; j < linksData.length; j++) {
-						if (!Array.isArray(linksData[j]) || linksData[j].length < 2) continue;
-						const linkId = linksData[j][0];
-						const warpInfo = warpDetails[mapName + "_" + linkId];
-						if (!warpInfo) continue;
-						if (warpTypes.indexOf(warpInfo.type) === -1) continue;
-						for (let k = 1; k < linksData[j].length; k++) {
-							const destData = linksData[j][k];
-							if (Array.isArray(destData) && destData.length >= 3) {
-								const destMapName = normalizeMapName$1(destData[0]);
-								const hopCount = Number(destData[1]) || 1;
-								const pathCost = Number(destData[2]) || 1;
-								if (!destMapName) continue;
-								ensureGraphNode(graph, mapName);
-								ensureGraphNode(graph, destMapName);
-								if (isBetterConnection(graph[mapName][destMapName], pathCost, hopCount, warpInfo.service)) graph[mapName][destMapName] = {
-									distance: pathCost,
-									warpId: linkId,
-									type: warpInfo.type,
-									service: warpInfo.service,
-									hopCount
-								};
-							}
-						}
-					}
-				}
-				i += 2;
-			}
-		}
-		if (graph[startMap]) for (const destMap in graph[startMap]) {
-			const warpId = graph[startMap][destMap].warpId;
-			const warpInfo = warpDetails[startMap + "_" + warpId];
-			if (warpInfo) {
-				const distanceToWarp = Math.sqrt(Math.pow(warpInfo.srcX - startX, 2) + Math.pow(warpInfo.srcY - startY, 2));
-				graph[startMap][destMap].distance += distanceToWarp;
-			}
-		}
-		const distances = {};
-		const hopCounts = {};
-		const previous = {};
-		const unvisited = /* @__PURE__ */ new Set();
-		for (const map in graph) {
-			distances[map] = 1e400;
-			hopCounts[map] = 1e400;
-			previous[map] = null;
-			unvisited.add(map);
-		}
-		distances[startMap] = 0;
-		hopCounts[startMap] = 0;
-		if (!unvisited.has(startMap)) unvisited.add(startMap);
-		if (!unvisited.has(endMap)) {
-			unvisited.add(endMap);
-			distances[endMap] = 1e400;
-			hopCounts[endMap] = 1e400;
-			previous[endMap] = null;
-		}
-		while (unvisited.size > 0) {
-			let current = null;
-			let smallestHopCount = 1e400;
-			let smallestDistance = 1e400;
-			for (const map of unvisited) if (hopCounts[map] < smallestHopCount || hopCounts[map] === smallestHopCount && distances[map] < smallestDistance) {
-				smallestHopCount = hopCounts[map];
-				smallestDistance = distances[map];
-				current = map;
-			}
-			if (current === endMap || current === null || hopCounts[current] === 1e400) break;
-			unvisited.delete(current);
-			if (graph[current]) for (const neighbor in graph[current]) {
-				if (!hopCounts.hasOwnProperty(neighbor)) continue;
-				const newHopCount = hopCounts[current] + (graph[current][neighbor].hopCount || 1);
-				const newDistance = distances[current] + graph[current][neighbor].distance;
-				if (newHopCount < hopCounts[neighbor] || newHopCount === hopCounts[neighbor] && newDistance < distances[neighbor]) {
-					hopCounts[neighbor] = newHopCount;
-					distances[neighbor] = newDistance;
-					previous[neighbor] = {
-						map: current,
-						warpId: graph[current][neighbor].warpId
-					};
-				}
-			}
-		}
-		if (!previous[endMap]) return null;
-		const path = [];
-		let current = endMap;
-		path.unshift(includeMetadata ? {
-			map: endMap,
-			x: endX,
-			y: endY,
-			warpId: null,
-			type: null,
-			service: false,
-			name: ""
-		} : {
-			map: endMap,
-			x: endX,
-			y: endY,
-			warpId: null
-		});
-		while (current !== startMap) {
-			const prevInfo = previous[current];
-			if (!prevInfo) break;
-			const prevMap = prevInfo.map;
-			const warpId = prevInfo.warpId;
-			const warpInfo = warpDetails[prevMap + "_" + warpId];
-			if (!warpInfo) break;
-			path.unshift(includeMetadata ? {
-				map: prevMap,
-				x: warpInfo.srcX,
-				y: warpInfo.srcY,
-				warpId,
-				type: warpInfo.type,
-				service: warpInfo.service,
-				name: warpInfo.name,
-				destMap: warpInfo.destMap,
-				destX: warpInfo.destX,
-				destY: warpInfo.destY
-			} : {
-				map: prevMap,
-				x: warpInfo.srcX,
-				y: warpInfo.srcY,
-				warpId
-			});
-			current = prevMap;
-		}
-		return path;
-	};
-}));
-// src/DB/Map/PrivateAirship.js
-/**
-* Map name as the tables hold it: lower case, no extension.
-*
-* @param {string} mapName
-* @return {string}
-*/
-function normalize(mapName) {
-	return String(mapName || "").trim().toLowerCase().replace(/\.(gat|rsw|gnd)$/, "");
-}
-var DEFAULT_NEED_ITEMS, _startable, _endable, _needItems, _loaded$1, PrivateAirship$1;
-var init_PrivateAirship$3 = __esmMin((() => {
-	DEFAULT_NEED_ITEMS = [6909, 25464];
-	_startable = /* @__PURE__ */ new Set();
-	_endable = /* @__PURE__ */ new Set();
-	_needItems = [];
-	_loaded$1 = false;
-	PrivateAirship$1 = {
-		normalize,
-		/**
-		* Forget everything loaded so far.
-		*/
-		reset() {
-			_startable.clear();
-			_endable.clear();
-			_needItems.length = 0;
-			_loaded$1 = false;
-		},
-		/**
-		* @param {string} mapName - a map a flight may start from
-		*/
-		addStartableMap(mapName) {
-			_startable.add(normalize(mapName));
-			_loaded$1 = true;
-		},
-		/**
-		* @param {string} mapName - a map a flight may land on
-		*/
-		addEndableMap(mapName) {
-			_endable.add(normalize(mapName));
-			_loaded$1 = true;
-		},
-		/**
-		* @param {number} itemId - an item that pays for a flight
-		*/
-		addNeedItem(itemId) {
-			itemId = Number(itemId);
-			if (itemId > 0 && _needItems.indexOf(itemId) === -1) _needItems.push(itemId);
-			_loaded$1 = true;
-		},
-		/**
-		* @return {boolean} whether the client's table was read
-		*/
-		isLoaded() {
-			return _loaded$1;
-		},
-		/**
-		* @param {string} mapName
-		* @return {boolean} whether a flight may start on this map
-		*/
-		isStartableMap(mapName) {
-			return !_startable.size || _startable.has(normalize(mapName));
-		},
-		/**
-		* @param {string} mapName
-		* @return {boolean} whether a flight may land on this map
-		*/
-		isEndableMap(mapName) {
-			return !_endable.size || _endable.has(normalize(mapName));
-		},
-		/**
-		* @return {Array<number>} the items that pay for a flight, in the file's order
-		*/
-		getNeedItems() {
-			return _needItems.length ? _needItems.slice() : DEFAULT_NEED_ITEMS.slice();
-		}
-	};
-}));
-// src/UI/Components/PrivateAirship/PrivateAirship.html?raw
-var PrivateAirship_default$2;
-var init_PrivateAirship$2 = __esmMin((() => {
-	PrivateAirship_default$2 = "<div class=\"PrivateAirship\" data-background=\"private_airplane/bg_pay.bmp\">\r\n	<div class=\"titlebar\">\r\n		<div class=\"title\"><ui-text msg=\"3330\">Payment</ui-text></div>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"items\"></div>\r\n	<div class=\"notice\">\r\n		<div class=\"notice-icon\" data-background=\"private_airplane/ico_notic.bmp\"></div>\r\n		<div class=\"notice-text\"></div>\r\n	</div>\r\n</div>\r\n";
-}));
-// src/UI/Components/PrivateAirship/PrivateAirship.css?raw
-var PrivateAirship_default$1;
-var init_PrivateAirship$1 = __esmMin((() => {
-	PrivateAirship_default$1 = ":host {\r\n	width: 208px;\r\n	height: 110px;\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n\r\n.PrivateAirship {\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n	background-color: #eef3fd;\r\n	background-repeat: no-repeat;\r\n	color: #000;\r\n	font-size: 12px;\r\n}\r\n\r\n.PrivateAirship .titlebar {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 208px;\r\n	height: 17px;\r\n	cursor: move;\r\n}\r\n\r\n.PrivateAirship .title {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 18px;\r\n	color: #000;\r\n	text-shadow: 1px 1px 0 #fff;\r\n	white-space: nowrap;\r\n}\r\n\r\n.PrivateAirship .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 4px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n.PrivateAirship .items {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n.PrivateAirship .item {\r\n	position: absolute;\r\n	left: 8px;\r\n	width: 192px;\r\n	height: 20px;\r\n	padding: 0 4px;\r\n	box-sizing: border-box;\r\n	border: 1px solid #9eaecb;\r\n	border-radius: 3px;\r\n	background: linear-gradient(#ffffff, #dfe6f4);\r\n	color: #000;\r\n	font-size: 12px;\r\n	line-height: 18px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n	cursor: pointer;\r\n}\r\n\r\n.PrivateAirship .item:hover {\r\n	background: linear-gradient(#ffffff, #c9d6ef);\r\n}\r\n\r\n.PrivateAirship .item.disabled {\r\n	opacity: 0.5;\r\n	cursor: default;\r\n	pointer-events: none;\r\n}\r\n\r\n.PrivateAirship .notice {\r\n	display: none;\r\n}\r\n\r\n.PrivateAirship .notice.visible {\r\n	display: block;\r\n}\r\n\r\n.PrivateAirship .notice-icon {\r\n	position: absolute;\r\n	top: calc(86px + var(--extra-rows-height, 0px));\r\n	left: 7px;\r\n	width: 14px;\r\n	height: 13px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n.PrivateAirship .notice-text {\r\n	position: absolute;\r\n	top: calc(80px + var(--extra-rows-height, 0px));\r\n	left: 26px;\r\n	width: 164px;\r\n	height: 26px;\r\n	display: flex;\r\n	align-items: center;\r\n	color: #b51235;\r\n	line-height: 12px;\r\n	overflow: hidden;\r\n}\r\n";
-}));
-// src/DB/System/Formatting.js
-function formatUnixDate$1(unixTimestamp) {
-	const d = /* @__PURE__ */ new Date(unixTimestamp * 1e3);
-	return String(d.getMonth() + 1).padStart(2, "0") + "/" + String(d.getDate()).padStart(2, "0") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-}
-function formatMsgToHtml(msg) {
-	let hasOpenSpan = false;
-	msg = msg.replace(/\^([0-9a-fA-F]{6})/g, (_, color) => {
-		const close = hasOpenSpan ? "</span>" : "";
-		hasOpenSpan = true;
-		return close + `<span style="color:#${color}">`;
-	});
-	if (hasOpenSpan) msg += "</span>";
-	return msg;
-}
-// src/UI/GUI/TextMarkup.js
-function escapeAttribute(value) {
-	return String(value).replace(/[&"<>]/g, (c) => ATTR_ESCAPES[c]);
-}
-/**
-* Drop the colour codes (chat lines have one colour)
-*
-* @param {string} text
-* @return {string}
-*/
-function stripColorCodes(text) {
-	return String(text).replace(COLOR_CODE$1, "");
-}
-/**
-* Colour codes to spans, each closing the one before
-*
-* @param {string} text
-* @return {string}
-*/
-function colorCodesToHtml(text) {
-	return formatMsgToHtml(String(text));
-}
-/**
-* One link: span.ro-link.<kind>-link, its <INFO> arguments in data-link-info
-*
-* @param {string} tag - ITEM, NAVI, QUEST, TIPBOX, URL or ITEMLINK
-* @param {string} name - the text shown
-* @param {string} info - the <INFO> arguments, comma separated
-* @return {string}
-*/
-function linkHtml(tag, name, info = "") {
-	const kind = LINK_KIND[tag];
-	const text = stripColorCodes(name);
-	return `<span class="ro-link ${kind}-link" data-link="${kind}" data-link-info="${escapeAttribute(info)}" data-link-name="${escapeAttribute(text)}">${text}</span>`;
-}
-/**
-* All of the markup: links, then colours, with each link kept out of the
-* colour around it
-*
-* @param {string} text
-* @return {string}
-*/
-function markupToHtml(text) {
-	if (!text) return "";
-	const links = [];
-	return colorCodesToHtml(String(text).replace(LINK_TAG, (match, tag, name, info) => {
-		links.push(linkHtml(tag, name, info));
-		return `\uE000${links.length - 1}\uE001`;
-	})).replace(LINK_MARK, (match, index) => links[index]);
-}
-var COLOR_CODE$1, LINK_TAG, LINK_KIND, LINK_MARK, LINK_CSS, ATTR_ESCAPES;
-var init_TextMarkup = __esmMin((() => {
-	COLOR_CODE$1 = /\^[0-9A-Fa-f]{6}/g;
-	LINK_TAG = /<(ITEMLINK|ITEM|NAVI|QUEST|TIPBOX|URL)>([\s\S]*?)(?:<INFO>([\s\S]*?)<\/INFO>)?<\/\1>/g;
-	LINK_KIND = {
-		ITEMLINK: "item",
-		ITEM: "item",
-		NAVI: "navi",
-		QUEST: "quest",
-		TIPBOX: "tip",
-		URL: "url"
-	};
-	LINK_MARK = /\uE000(\d+)\uE001/g;
-	LINK_CSS = `
-.ro-link { color: #4a93f4; text-decoration: underline; cursor: pointer; }
-.ro-link:hover { color: #6478ff; }
-.ro-link.url-link { color: #00a3e6; }
-.ro-link.url-link:hover { color: #00b7ef; }
-`;
-	ATTR_ESCAPES = {
-		"&": "&amp;",
-		"\"": "&quot;",
-		"<": "&lt;",
-		">": "&gt;"
-	};
-}));
-// src/UI/Components/PrivateAirship/PrivateAirship.js
-/**
-* Forget the requests of an earlier map load: the server answers a refusal at
-* once and moves you on success, and a lost connection means a new map load.
-*/
-function syncRequests() {
-	if (_requests.loadId !== MapRenderer._loadId) Object.assign(_requests, {
-		loadId: MapRenderer._loadId,
-		waiting: false,
-		lastSent: 0
-	});
-}
-/**
-* @return {boolean} a request is on its way
-*/
-function isPending() {
-	syncRequests();
-	return _requests.waiting && Date.now() - _requests.lastSent < PENDING_TIMEOUT;
-}
-/**
-* Text for a message id, without RO colour codes.
-*
-* @param {number} id
-* @return {string}
-*/
-function message$5(id) {
-	return stripColorCodes(DB.getMessage(id, FALLBACK[id] || ""));
-}
-/**
-* Item name, or '' when the client does not know the item.
-*
-* @param {number} itemId
-* @return {string}
-*/
-function itemName$3(itemId) {
-	const info = DB.getItemInfo(itemId);
-	if (!info || info === DB.getItemInfo(-1)) return "";
-	return info.identifiedDisplayName || "";
-}
-/**
-* Current map, without extension.
-*
-* @return {string}
-*/
-function currentMap() {
-	return PrivateAirship$1.normalize(MapRenderer.currentMap);
-}
-var MSG$1, FALLBACK, NYANGVINE_FRUIT$1, RESULT_MESSAGE, ITEM_ROW_HEIGHT, WINDOW_WIDTH, WINDOW_HEIGHT, BASE_ITEM_ROWS, PrivateAirship, _targetMap, _requests, PENDING_TIMEOUT, PrivateAirship_default;
-var init_PrivateAirship = __esmMin((() => {
-	init_DBManager();
-	init_PrivateAirship$3();
-	init_NetworkManager();
-	init_PacketStructure();
-	init_Renderer();
-	init_MapRenderer();
-	init_SessionStorage();
-	init_KeyEventHandler();
-	init_UIManager();
-	init_GUIComponent();
-	init_Elements();
-	init_PrivateAirship$2();
-	init_PrivateAirship$1();
-	init_TextMarkup();
-	MSG$1 = {
-		PAYMENT: 3330,
-		USE_ITEM: 3329,
-		NPC_RANDOM_CELL: 3387,
-		NOT_STARTABLE: 3331,
-		NOT_ENDABLE: 3332,
-		NOT_ENOUGH_ITEM: 3333,
-		CANNOT_USE_ITEM: 3352,
-		SAME_MAP: 3353,
-		DEAD: 3354,
-		TRY_AGAIN: 2825,
-		NYANGVINE_NO_REFUND: 4033
-	};
-	FALLBACK = {
-		[MSG$1.PAYMENT]: "Payment",
-		[MSG$1.USE_ITEM]: "Use %s",
-		[MSG$1.NPC_RANDOM_CELL]: "You will land at a random spot on the map.",
-		[MSG$1.NOT_STARTABLE]: "This map isn't available for teleport.",
-		[MSG$1.NOT_ENDABLE]: "You can't teleport in this map",
-		[MSG$1.NOT_ENOUGH_ITEM]: "Insufficient item.",
-		[MSG$1.CANNOT_USE_ITEM]: "You can not use items.",
-		[MSG$1.SAME_MAP]: "Can not move to the same map.",
-		[MSG$1.DEAD]: "It is impossible to move when your character KO'ed",
-		[MSG$1.TRY_AGAIN]: "Please try again in a moment.",
-		[MSG$1.NYANGVINE_NO_REFUND]: "Used Nyangvine Fruits cannot be refunded."
-	};
-	NYANGVINE_FRUIT$1 = 6909;
-	RESULT_MESSAGE = {
-		1: MSG$1.TRY_AGAIN,
-		2: MSG$1.NOT_ENOUGH_ITEM,
-		3: MSG$1.NOT_ENDABLE,
-		4: MSG$1.NOT_STARTABLE,
-		5: MSG$1.CANNOT_USE_ITEM
-	};
-	ITEM_ROW_HEIGHT = 26;
-	WINDOW_WIDTH = 208;
-	WINDOW_HEIGHT = 110;
-	BASE_ITEM_ROWS = 2;
-	PrivateAirship = new GUIComponent("PrivateAirship", PrivateAirship_default$1);
-	PrivateAirship.render = () => PrivateAirship_default$2;
-	PrivateAirship.needFocus = true;
-	_targetMap = "";
-	_requests = {
-		loadId: null,
-		waiting: false,
-		lastSent: 0
-	};
-	PENDING_TIMEOUT = 15e3;
-	/**
-	* The checks the official client makes before it sends the request, in its order.
-	*
-	* @param {string} targetMap
-	* @return {number} message id of the first failed check, or 0
-	*/
-	PrivateAirship.precheck = function precheck(targetMap) {
-		const from = currentMap();
-		const to = PrivateAirship$1.normalize(targetMap);
-		if (!PrivateAirship$1.isStartableMap(from)) return MSG$1.NOT_STARTABLE;
-		if (!PrivateAirship$1.isEndableMap(to)) return MSG$1.NOT_ENDABLE;
-		if (!to || to === from) return MSG$1.SAME_MAP;
-		const entity = SessionStorage_default.Entity;
-		if (entity && entity.ACTION && entity.action === entity.ACTION.DIE) return MSG$1.DEAD;
-		return 0;
-	};
-	/**
-	* Initialize component
-	*/
-	PrivateAirship.init = function init() {
-		(this._shadow || this._host).querySelector(".close").addEventListener("click", () => this.remove());
-		this.draggable(".titlebar");
-	};
-	/**
-	* Center on screen when it opens
-	*/
-	PrivateAirship.onAppend = function onAppend() {
-		Object.assign(this._host.style, {
-			top: `${Math.max(0, Math.floor((Renderer.height - WINDOW_HEIGHT) / 2))}px`,
-			left: `${Math.max(0, Math.floor((Renderer.width - WINDOW_WIDTH) / 2))}px`
-		});
-	};
-	/**
-	* Close on Escape
-	*/
-	PrivateAirship.onKeyDown = function onKeyDown(event) {
-		if (event.which === KEYS.ESCAPE || event.key === "Escape") {
-			this.remove();
-			event.preventDefault();
-			event.stopImmediatePropagation();
-		}
-	};
-	/**
-	* Open the window to fly to a map.
-	*
-	* @param {object} options
-	* @param {string} options.targetMap - map to fly to
-	* @param {boolean} [options.toNpc] - the navigation target is an NPC, which the flight does not reach
-	*/
-	PrivateAirship.open = function open(options) {
-		_targetMap = PrivateAirship$1.normalize(options && options.targetMap);
-		if (this.__active) this.remove();
-		this.append();
-		const failed = this.precheck(_targetMap);
-		this.buildItems(!failed);
-		if (failed) this.setNotice(message$5(failed));
-		else if (options && options.toNpc) this.setNotice(message$5(MSG$1.NPC_RANDOM_CELL));
-		else this.setNotice("");
-	};
-	/**
-	* One button per payment item the client knows.
-	*
-	* @param {boolean} enabled
-	*/
-	PrivateAirship.buildItems = function buildItems(enabled) {
-		const list = (this._shadow || this._host).querySelector(".items");
-		list.textContent = "";
-		const items = PrivateAirship$1.getNeedItems();
-		let row = 0;
-		for (let i = 0; i < items.length; i++) {
-			const itemId = items[i];
-			const name = itemName$3(itemId);
-			if (!name) continue;
-			row++;
-			const button = document.createElement("div");
-			button.className = "item" + (enabled ? "" : " disabled");
-			button.style.top = `${row * ITEM_ROW_HEIGHT}px`;
-			button.textContent = message$5(MSG$1.USE_ITEM).replace("%s", name);
-			button.dataset.itemId = String(itemId);
-			button.addEventListener("click", () => this.pay(itemId));
-			list.appendChild(button);
-		}
-		const extra = Math.max(0, row - BASE_ITEM_ROWS) * ITEM_ROW_HEIGHT;
-		this._host.style.height = `${WINDOW_HEIGHT + extra}px`;
-		this._host.style.setProperty("--extra-rows-height", `${extra}px`);
-	};
-	/**
-	* Show or clear the red notice line.
-	*
-	* @param {string} text
-	*/
-	PrivateAirship.setNotice = function setNotice(text) {
-		const root = this._shadow || this._host;
-		const notice = root.querySelector(".notice");
-		root.querySelector(".notice-text").textContent = text || "";
-		notice.classList.toggle("visible", !!text);
-	};
-	/**
-	* Pay with an item and send the request.
-	*
-	* @param {number} itemId
-	*/
-	PrivateAirship.pay = function pay(itemId) {
-		if (isPending() || !_targetMap) return;
-		if (itemId === NYANGVINE_FRUIT$1) {
-			UIManager.showPromptBox(message$5(MSG$1.NYANGVINE_NO_REFUND), "ok", "cancel", () => PrivateAirship.sendRequest(itemId));
-			return;
-		}
-		this.sendRequest(itemId);
-	};
-	/**
-	* Send CZ_PRIVATE_AIRSHIP_REQUEST.
-	*
-	* @param {number} itemId
-	*/
-	PrivateAirship.sendRequest = function sendRequest(itemId) {
-		if (isPending() || !_targetMap) return;
-		syncRequests();
-		_requests.waiting = true;
-		_requests.lastSent = Date.now();
-		const pkt = new PACKET.CZ.PRIVATE_AIRSHIP_REQUEST();
-		pkt.mapName = _targetMap + ".gat";
-		pkt.ItemID = itemId;
-		Network.sendPacket(pkt);
-	};
-	/**
-	* ZC_PRIVATE_AIRSHIP_RESPONSE: close on success, otherwise say why.
-	*
-	* @param {object} pkt
-	*/
-	PrivateAirship.onResponse = function onResponse(pkt) {
-		syncRequests();
-		_requests.waiting = false;
-		if (!PrivateAirship.__active) return;
-		if (pkt.result === 0) {
-			PrivateAirship.remove();
-			return;
-		}
-		PrivateAirship.setNotice(message$5(RESULT_MESSAGE[pkt.result] || MSG$1.TRY_AGAIN));
-	};
-	/**
-	* Packet Hooks to functions
-	*/
-	Network.hookPacket(PACKET.ZC.PRIVATE_AIRSHIP_RESPONSE, PrivateAirship.onResponse);
-	PrivateAirship_default = UIManager.addComponent(PrivateAirship);
-}));
-// src/UI/Components/Navigation/NavigationRouteState.js
-function getNavigationRoute() {
-	return currentRoute;
-}
-function setNavigationRoute(route) {
-	currentRoute = route;
-}
-var currentRoute;
-var init_NavigationRouteState = __esmMin((() => {
-	currentRoute = null;
-}));
-// src/UI/Components/Navigation/NavigationSubWindows.js
-/**
-* WrapRichText for text without colour codes or item tags: cut a line once it
-* reaches `width` characters, after the last run of spaces (which stays on
-* the line), or where it is when the line has no space. A bracketed group
-* that would reach the limit goes to the next line whole.
-*
-* @param {string} text
-* @param {number} width
-* @return {string[]}
-*/
-function wrapRichText$1(text, width) {
-	const lines = [];
-	const end = text.length;
-	let begin = 0;
-	let current = 0;
-	let limit = width;
-	let breakAt = 0;
-	while (current < end) {
-		current++;
-		while (text[current] === " ") {
-			current++;
-			breakAt = current;
-		}
-		while (text[current] === "]") {
-			current++;
-			breakAt = current;
-		}
-		if (text[current] === "[") {
-			const close = text.indexOf("]", current);
-			const extent = close - current + 1;
-			if (close !== -1 && current + extent >= limit && extent < width) limit = current;
-		}
-		if (current >= limit || text[current] === "\n") {
-			const newline = text[current] === "\n";
-			const split = newline ? ++current : breakAt;
-			breakAt = split;
-			if (split > begin) {
-				lines.push(text.slice(begin, newline ? split - 1 : split));
-				begin = split;
-			} else {
-				lines.push(text.slice(begin, current));
-				begin = current;
-			}
-			limit = begin + width;
-		}
-	}
-	if (begin < current) lines.push(text.slice(begin, current));
-	return lines;
-}
-/**
-* The help window's lines: each message wrapped, a blank line where the
-* client adds " ".
-*
-* @param {function(number): string} message
-* @return {string[]}
-*/
-function helpLines(message) {
-	const lines = [];
-	HELP_MESSAGES.forEach((id) => {
-		if (id === null) {
-			lines.push(" ");
-			return;
-		}
-		lines.push(...wrapRichText$1(message(id) || "", 48));
-	});
-	return lines;
-}
-/**
-* The route list's rows, as UINavigationRuideWnd::RefreshRoute writes them:
-* every link of the route as "map (x y)", the first with the start icon,
-* then the destination, with its cell when it has one. A map (or a monster's map)
-* has none: its destination cell is -1 -1 (RouteToSavedTarget), whatever point
-* the route was drawn to (route.mapOnly).
-*
-* roBrowser's route (NavigationRouteState) lists the links to take, each on
-* the map it is on, and ends with the destination.
-*
-* @param {object} route - getNavigationRoute()
-* @return {Array<{icon: string, text: string}>}
-*/
-function routeRows(route) {
-	const points = route && route.active && Array.isArray(route.points) ? route.points : [];
-	if (points.length < 2) return [];
-	const rows = points.slice(0, -1).map((point, index) => ({
-		icon: index === 0 ? "start" : "route",
-		text: `${point.map} (${point.x} ${point.y})`
-	}));
-	const destination = points[points.length - 1];
-	const name = route.endMap || destination.map;
-	rows.push({
-		icon: "target",
-		text: destination.x > 0 && !route.mapOnly ? `${name} (${destination.x} ${destination.y})` : name
-	});
-	return rows;
-}
-/**
-* UINavigationroadiconWnd::OnLBtnUp: the slot (1-8) under a point of the
-* window, or 0
-*
-* @param {number} x
-* @param {number} y
-* @return {number}
-*/
-function roadIconSlotAt(x, y) {
-	for (let row = 0; row < SLOT_ROWS.length; row++) {
-		const [top, bottom] = SLOT_ROWS[row];
-		if (y < top || y > bottom) continue;
-		for (let column = 0; column < SLOT_COLUMNS.length; column++) if (x >= SLOT_COLUMNS[column] && x <= SLOT_COLUMNS[column] + 30) return row * 4 + column + 1;
-	}
-	return 0;
-}
-/**
-* Where the road icon window puts its selection frame over a slot
-*
-* @param {number} slot - 1 to 8
-* @return {{x: number, y: number}}
-*/
-function roadIconMarker(slot) {
-	const column = slot > 4 ? slot - 4 : slot;
-	return {
-		x: slot >= 1 && slot <= 8 ? column * 36 - 26 : 0,
-		y: slot < 5 ? 24 : 60
-	};
-}
-/**
-* Where the route list opens: right of the navigation window, at its top.
-* The client leaves it there even off the screen; it goes on the left of
-* the navigation window when the right has no room.
-*
-* @param {{left: number, top: number, width: number}} navigation
-* @param {number} screenWidth
-* @param {number} screenHeight
-* @return {{x: number, y: number}}
-*/
-function routeListPosition(navigation, screenWidth, screenHeight) {
-	let x = navigation.left + navigation.width;
-	if (x + ROUTE_LIST_SIZE.width > screenWidth) x = navigation.left - ROUTE_LIST_SIZE.width;
-	return {
-		x: Math.max(0, Math.min(x, screenWidth - ROUTE_LIST_SIZE.width)),
-		y: Math.max(0, Math.min(navigation.top, screenHeight - ROUTE_LIST_SIZE.height))
-	};
-}
-/**
-* Where the road icon window opens: over the navigation window's bottom
-* right corner, its right edge 1px in and its bottom over the button bar,
-* as (x + 113, y + 211) puts it on the client's 272x338 window.
-*
-* @param {{left: number, top: number, width: number, height: number}} navigation
-* @return {{x: number, y: number}}
-*/
-function roadIconPosition(navigation) {
-	return {
-		x: navigation.left + navigation.width - 1 - ROAD_ICON_SIZE.width,
-		y: navigation.top + navigation.height - 25 - ROAD_ICON_SIZE.height
-	};
-}
-var HELP_MESSAGES, ROUTE_ICONS, SLOT_COLUMNS, SLOT_ROWS, HELP_SIZE, ROAD_ICON_SIZE, ROUTE_LIST_SIZE;
-var init_NavigationSubWindows = __esmMin((() => {
-	HELP_MESSAGES = [
-		2241,
-		null,
-		2242,
-		2243,
-		2244,
-		null,
-		2245,
-		2246,
-		2247,
-		null,
-		2248,
-		null,
-		2249,
-		null,
-		2250,
-		null,
-		2251,
-		null,
-		2252,
-		null,
-		2253,
-		2254,
-		null,
-		2255,
-		2256,
-		null,
-		3216,
-		null,
-		3217,
-		3218
-	];
-	ROUTE_ICONS = {
-		start: "navigation_interface3/icon_list_start.bmp",
-		route: "navigation_interface3/icon_list_riute.bmp",
-		target: "navigation_interface3/icon_list_target.bmp"
-	};
-	SLOT_COLUMNS = [
-		11,
-		47,
-		83,
-		119
-	];
-	SLOT_ROWS = [[25, 55], [63, 91]];
-	HELP_SIZE = {
-		width: 310,
-		height: 200
-	};
-	ROAD_ICON_SIZE = {
-		width: 158,
-		height: 102
-	};
-	ROUTE_LIST_SIZE = {
-		width: 150,
-		height: 338
-	};
-}));
-// src/UI/Components/NavigationHelp/NavigationHelp.html?raw
-var NavigationHelp_default$2;
-var init_NavigationHelp$2 = __esmMin((() => {
-	NavigationHelp_default$2 = "<div id=\"NavigationHelp\">\r\n	<div class=\"body\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<ui-text class=\"title\" msg=\"2240\">How to Use Navigation</ui-text>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"viewer\"></div>\r\n	<div class=\"viewer-foot\"></div>\r\n</div>\r\n";
-}));
-// src/UI/Components/NavigationHelp/NavigationHelp.css?raw
-var NavigationHelp_default$1;
-var init_NavigationHelp$1 = __esmMin((() => {
-	NavigationHelp_default$1 = "/*\r\n * UINavigationHelpWnd: 310x200, DrawPanelBackground (white, a 0xCECECE rim)\r\n * under the title bar, and a UITextViewer at (5, 22), 300x173.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#NavigationHelp {\r\n	position: relative;\r\n	width: 310px;\r\n	height: 200px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#NavigationHelp .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 310px;\r\n	height: 17px;\r\n}\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#NavigationHelp .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#NavigationHelp .titlebar .left {\r\n	left: 0;\r\n}\r\n#NavigationHelp .titlebar .mid {\r\n	left: 12px;\r\n	width: 286px;\r\n}\r\n#NavigationHelp .titlebar .right {\r\n	left: 298px;\r\n}\r\n/* DrawTitleBar(true): sys_base at (3, 3) */\r\n#NavigationHelp .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* AddCloseButton at (width - 14, 3) */\r\n#NavigationHelp .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 296px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#NavigationHelp .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 270px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n#NavigationHelp .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 310px;\r\n	height: 183px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n	border-radius: 0 0 3px 3px;\r\n}\r\n\r\n/*\r\n * UITextViewer::Paint: the lines at (3, row * 18 + 4), GDI cells whose\r\n * capitals start 3px lower; a CSS 18px line puts them 1px lower still.\r\n * It scrolls by rows and draws only the 9 whole rows that fit.\r\n */\r\n#NavigationHelp .viewer {\r\n	position: absolute;\r\n	left: 5px;\r\n	top: 22px;\r\n	width: 300px;\r\n	height: 173px;\r\n	box-sizing: border-box;\r\n	padding: 3px 0 0 3px;\r\n	scroll-padding-top: 3px;\r\n	scroll-snap-type: y mandatory;\r\n	background-color: #f7f7f7;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#NavigationHelp .viewer .line {\r\n	height: 18px;\r\n	line-height: 18px;\r\n	white-space: pre;\r\n	scroll-snap-align: start;\r\n}\r\n/* What is left under the 9th row, left of the scroll bar */\r\n#NavigationHelp .viewer-foot {\r\n	position: absolute;\r\n	left: 5px;\r\n	top: 187px;\r\n	width: 288px;\r\n	height: 8px;\r\n	background-color: #f7f7f7;\r\n	pointer-events: none;\r\n}\r\n";
-}));
-// src/UI/Components/NavigationHelp/NavigationHelp.js
-var NavigationHelp, NavigationHelp_default;
-var init_NavigationHelp = __esmMin((() => {
-	init_DBManager();
-	init_UIManager();
-	init_GUIComponent();
-	init_NavigationSubWindows();
-	init_Elements();
-	init_NavigationHelp$2();
-	init_NavigationHelp$1();
-	NavigationHelp = new GUIComponent("NavigationHelp", NavigationHelp_default$1);
-	NavigationHelp.render = () => NavigationHelp_default$2;
-	NavigationHelp.init = function init() {
-		const root = this.getRoot();
-		this.draggable(root.querySelector(".titlebar"));
-		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".titlebar .close").title = DB.getMessage(2202, "");
-	};
-	/**
-	* OnCreate: fill the viewer. UIWindowMgr::MakeWindow puts the window at
-	* (100, 100).
-	*/
-	NavigationHelp.onAppend = function onAppend() {
-		const viewer = this.getRoot().querySelector(".viewer");
-		viewer.textContent = "";
-		helpLines((id) => DB.getMessage(id, "")).forEach((text) => {
-			const line = document.createElement("div");
-			line.className = "line";
-			line.textContent = text;
-			viewer.appendChild(line);
-		});
-		viewer.scrollTop = 0;
-		this._host.style.left = "100px";
-		this._host.style.top = "100px";
-		this._host.style.width = `${HELP_SIZE.width}px`;
-		this._host.style.height = `${HELP_SIZE.height}px`;
-	};
-	/**
-	* ID_HELP: close the window if it is open, else open it
-	*/
-	NavigationHelp.toggle = function toggle() {
-		if (this.__active) this.remove();
-		else this.append();
-	};
-	NavigationHelp_default = UIManager.addComponent(NavigationHelp);
-}));
-// src/UI/Components/NavigationRoadIcon/NavigationRoadIcon.html?raw
-var NavigationRoadIcon_default$2;
-var init_NavigationRoadIcon$2 = __esmMin((() => {
-	NavigationRoadIcon_default$2 = "<div id=\"NavigationRoadIcon\">\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<ui-text class=\"title\" msg=\"3203\">Navigation guide icon set</ui-text>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"slots\"><ui-image src=\"navigation_interface3/bg_roadiocn_select.bmp\"></ui-image></div>\r\n	<div class=\"marker\"><ui-image src=\"navigation_interface3/img_roadiocn_bg_select.bmp\"></ui-image></div>\r\n</div>\r\n";
-}));
-// src/UI/Components/NavigationRoadIcon/NavigationRoadIcon.css?raw
-var NavigationRoadIcon_default$1;
-var init_NavigationRoadIcon$1 = __esmMin((() => {
-	NavigationRoadIcon_default$1 = "/*\r\n * UINavigationroadiconWnd: 158x102, the title bar and bg_roadIocn_select\r\n * under it; img_roadIocn_bg_select frames the chosen icon.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#NavigationRoadIcon {\r\n	position: relative;\r\n	width: 158px;\r\n	height: 102px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#NavigationRoadIcon .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 158px;\r\n	height: 17px;\r\n}\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#NavigationRoadIcon .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#NavigationRoadIcon .titlebar .left {\r\n	left: 0;\r\n}\r\n#NavigationRoadIcon .titlebar .mid {\r\n	left: 12px;\r\n	width: 134px;\r\n}\r\n#NavigationRoadIcon .titlebar .right {\r\n	left: 146px;\r\n}\r\n/* DrawTitleBar(true): sys_base at (3, 3) */\r\n#NavigationRoadIcon .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* AddCloseButton at (width - 14, 3) */\r\n#NavigationRoadIcon .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 144px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4), cut at the close button */\r\n#NavigationRoadIcon .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 126px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* Paint: bg_roadIocn_select under the title bar */\r\n#NavigationRoadIcon .slots {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 158px;\r\n	height: 85px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The UIStaticBitmap OnCreate places over the chosen slot */\r\n#NavigationRoadIcon .marker {\r\n	position: absolute;\r\n	width: 32px;\r\n	height: 32px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n";
-}));
-// src/UI/Components/NavigationRoadIcon/NavigationRoadIcon.js
-var NavigationRoadIcon, _current, _select, NavigationRoadIcon_default;
-var init_NavigationRoadIcon = __esmMin((() => {
-	init_DBManager();
-	init_UIManager();
-	init_GUIComponent();
-	init_NavigationSubWindows();
-	init_Elements();
-	init_NavigationRoadIcon$2();
-	init_NavigationRoadIcon$1();
-	NavigationRoadIcon = new GUIComponent("NavigationRoadIcon", NavigationRoadIcon_default$1);
-	NavigationRoadIcon.render = () => NavigationRoadIcon_default$2;
-	_current = () => 1;
-	_select = () => {};
-	NavigationRoadIcon.init = function init() {
-		const root = this.getRoot();
-		const frame = root.querySelector("#NavigationRoadIcon");
-		this.draggable(root.querySelector(".titlebar"));
-		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".titlebar .close").title = DB.getMessage(3045, "");
-		frame.addEventListener("mouseup", (event) => {
-			if (event.button !== 0) return;
-			const rect = frame.getBoundingClientRect();
-			const slot = roadIconSlotAt(event.clientX - rect.left, event.clientY - rect.top);
-			if (slot) {
-				_select(slot);
-				this.placeMarker(slot);
-			}
-		});
-	};
-	NavigationRoadIcon.onAppend = function onAppend() {
-		this._host.style.width = `${ROAD_ICON_SIZE.width}px`;
-		this._host.style.height = `${ROAD_ICON_SIZE.height}px`;
-		this.placeMarker(_current());
-	};
-	/**
-	* Frame the chosen slot
-	*
-	* @param {number} slot - 1 to 8
-	*/
-	NavigationRoadIcon.placeMarker = function placeMarker(slot) {
-		const marker = this.getRoot().querySelector(".marker");
-		const { x, y } = roadIconMarker(slot);
-		marker.style.left = `${x}px`;
-		marker.style.top = `${y}px`;
-	};
-	/**
-	* ID_BUTTON1: close the window if it is open, else open it over the
-	* navigation window's bottom right corner
-	*
-	* @param {HTMLElement} navigation - the navigation window's host
-	* @param {function(): number} current - the icon in use
-	* @param {function(number)} select - set the icon
-	*/
-	NavigationRoadIcon.toggle = function toggle(navigation, current, select) {
-		if (this.__active) {
-			this.remove();
-			return;
-		}
-		_current = current;
-		_select = select;
-		this.append();
-		const rect = navigation.getBoundingClientRect();
-		const { x, y } = roadIconPosition({
-			left: navigation.offsetLeft,
-			top: navigation.offsetTop,
-			width: rect.width,
-			height: rect.height
-		});
-		this._host.style.left = `${Math.max(0, x)}px`;
-		this._host.style.top = `${Math.max(0, y)}px`;
-	};
-	NavigationRoadIcon_default = UIManager.addComponent(NavigationRoadIcon);
-}));
-// src/UI/Components/NavigationRouteList/NavigationRouteList.html?raw
-var NavigationRouteList_default$2;
-var init_NavigationRouteList$2 = __esmMin((() => {
-	NavigationRouteList_default$2 = "<div id=\"NavigationRouteList\">\r\n	<div class=\"body\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<ui-text class=\"title\" msg=\"3204\">navigation UI</ui-text>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"list\"></div>\r\n	<div class=\"btnbar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/btnbar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/btnbar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/btnbar_right.bmp\"></ui-image></div>\r\n	</div>\r\n</div>\r\n";
-}));
-// src/UI/Components/NavigationRouteList/NavigationRouteList.css?raw
-var NavigationRouteList_default$1;
-var init_NavigationRouteList$1 = __esmMin((() => {
-	NavigationRouteList_default$1 = "/*\r\n * UINavigationRuideWnd: 150x338, DrawPanelBackground (white, a 0xCECECE rim)\r\n * under the title bar, a one-row button bar at the bottom, and the route in\r\n * a UIListBox_NaviSearch at (2, 20), 146x293.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#NavigationRouteList {\r\n	position: relative;\r\n	width: 150px;\r\n	height: 338px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#NavigationRouteList .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 150px;\r\n	height: 17px;\r\n}\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#NavigationRouteList .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	background-repeat: repeat-x;\r\n}\r\n#NavigationRouteList .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#NavigationRouteList .titlebar .left {\r\n	left: 0;\r\n}\r\n#NavigationRouteList .titlebar .mid {\r\n	left: 12px;\r\n	width: 126px;\r\n}\r\n#NavigationRouteList .titlebar .right {\r\n	left: 138px;\r\n}\r\n/* DrawTitleBar(true): sys_base at (3, 3) */\r\n#NavigationRouteList .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* AddCloseButton at (width - 14, 3) */\r\n#NavigationRouteList .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 136px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#NavigationRouteList .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 114px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n#NavigationRouteList .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 150px;\r\n	height: 321px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n	border-radius: 0 0 3px 3px;\r\n}\r\n\r\n/* DrawButtonBar(0, 0, 1): btnbar_left, btnbar_mid tiled, btnbar_right, 21px high */\r\n#NavigationRouteList .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 317px;\r\n	width: 150px;\r\n	height: 21px;\r\n}\r\n#NavigationRouteList .btnbar .piece {\r\n	height: 21px;\r\n}\r\n#NavigationRouteList .btnbar .left {\r\n	left: 0;\r\n	width: 21px;\r\n}\r\n#NavigationRouteList .btnbar .mid {\r\n	left: 21px;\r\n	width: 108px;\r\n}\r\n#NavigationRouteList .btnbar .right {\r\n	left: 129px;\r\n	width: 21px;\r\n}\r\n\r\n/*\r\n * UIListBox_NaviSearch::Paint: white, its last column 0xDEDEEB, 16px rows;\r\n * the icon at (3, top), the text 11px right of it.\r\n */\r\n#NavigationRouteList .list {\r\n	position: absolute;\r\n	left: 2px;\r\n	top: 20px;\r\n	width: 146px;\r\n	height: 293px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border-right: 1px solid #dedeeb;\r\n	overflow: hidden;\r\n}\r\n/* UIScrollBar_Navi (NaviScrollBar.js), over the list's last 7 columns */\r\n#NavigationRouteList .navi-scrollbar {\r\n	z-index: 1;\r\n}\r\n#NavigationRouteList .row {\r\n	position: relative;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	padding-left: 14px;\r\n	white-space: pre;\r\n	overflow: hidden;\r\n}\r\n/* FillRegion(0, row, width, lineHeight - 1, selectionColor) */\r\n#NavigationRouteList .row.selected {\r\n	background: linear-gradient(to bottom, #cedeff 15px, transparent 15px);\r\n}\r\n#NavigationRouteList .row .icon {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 0;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n}\r\n";
-}));
-// src/UI/Components/NavigationRouteList/NavigationRouteList.js
-var NavigationRouteList, _icons, _onRouteChanged, NavigationRouteList_default;
-var init_NavigationRouteList = __esmMin((() => {
-	init_Client();
-	init_DBManager();
-	init_Renderer();
-	init_UIManager();
-	init_GUIComponent();
-	init_NavigationRouteState();
-	init_NaviScrollBar();
-	init_NavigationSubWindows();
-	init_Elements();
-	init_NavigationRouteList$2();
-	init_NavigationRouteList$1();
-	NavigationRouteList = new GUIComponent("NavigationRouteList", NavigationRouteList_default$1);
-	NavigationRouteList.render = () => NavigationRouteList_default$2;
-	_icons = {};
-	_onRouteChanged = null;
-	NavigationRouteList.init = function init() {
-		const root = this.getRoot();
-		this.draggable(root.querySelector(".titlebar"));
-		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".titlebar .close").title = DB.getMessage(3045, "");
-		const list = root.querySelector(".list");
-		list.addEventListener("mousedown", (event) => {
-			const row = event.target.closest(".row");
-			list.querySelectorAll(".row.selected").forEach((node) => node.classList.remove("selected"));
-			if (row) row.classList.add("selected");
-		});
-		list.addEventListener("dblclick", () => this.refresh());
-		Object.keys(ROUTE_ICONS).forEach((kind) => {
-			Client.loadFile(DB.INTERFACE_PATH + ROUTE_ICONS[kind], (uri) => {
-				_icons[kind] = uri;
-				root.querySelectorAll(`.row .icon[data-kind="${kind}"]`).forEach((icon) => {
-					icon.style.backgroundImage = `url(${uri})`;
-				});
-			});
-		});
-	};
-	NavigationRouteList.onAppend = function onAppend() {
-		this._host.style.width = `${ROUTE_LIST_SIZE.width}px`;
-		this._host.style.height = `${ROUTE_LIST_SIZE.height}px`;
-		_onRouteChanged = () => {
-			if (routeRows(getNavigationRoute()).length) this.refresh();
-			else this.remove();
-		};
-		document.addEventListener("roBrowserNavigationRouteChanged", _onRouteChanged);
-		this.refresh();
-	};
-	NavigationRouteList.onRemove = function onRemove() {
-		if (_onRouteChanged) {
-			document.removeEventListener("roBrowserNavigationRouteChanged", _onRouteChanged);
-			_onRouteChanged = null;
-		}
-	};
-	/**
-	* RefreshRoute: the list again, from the current route
-	*/
-	NavigationRouteList.refresh = function refresh() {
-		const list = this.getRoot().querySelector(".list");
-		list.textContent = "";
-		routeRows(getNavigationRoute()).forEach(({ icon, text }) => {
-			const row = document.createElement("div");
-			row.className = "row";
-			const image = document.createElement("div");
-			image.className = "icon";
-			image.dataset.kind = icon;
-			if (_icons[icon]) image.style.backgroundImage = `url(${_icons[icon]})`;
-			row.appendChild(image);
-			row.appendChild(document.createTextNode(text));
-			list.appendChild(row);
-		});
-		if (!list._naviScroll) list._naviScroll = attachNaviScrollBar(list);
-		list._naviScroll.scrollTo(0);
-	};
-	/**
-	* NAVI_BUTTON_ROAD_LIST: close the window if it is open, else open it
-	* beside the navigation window, when there is a route to show
-	*
-	* @param {HTMLElement} navigation - the navigation window's host
-	*/
-	NavigationRouteList.toggle = function toggle(navigation) {
-		if (this.__active) {
-			this.remove();
-			return;
-		}
-		if (!routeRows(getNavigationRoute()).length) return;
-		this.append();
-		const rect = navigation.getBoundingClientRect();
-		const { x, y } = routeListPosition({
-			left: navigation.offsetLeft,
-			top: navigation.offsetTop,
-			width: rect.width
-		}, Renderer.width, Renderer.height);
-		this._host.style.left = `${x}px`;
-		this._host.style.top = `${y}px`;
-	};
-	/**
-	* Close the window, if open (the route was cleared)
-	*/
-	NavigationRouteList.close = function close() {
-		if (this.__active) this.remove();
-	};
-	NavigationRouteList_default = UIManager.addComponent(NavigationRouteList);
-}));
-// src/UI/Components/Navigation/NavigationWindowModel.js
-/**
-* FitToSquare: the scale and offsets that fit a width x height map in a
-* square of `size`, centred on its short side.
-*
-* @param {number} width
-* @param {number} height
-* @param {number} size
-* @return {{scale: number, offsetX: number, offsetY: number}}
-*/
-function fitToSquare(width, height, size) {
-	const f = Math.fround;
-	let scale;
-	let offsetX = 0;
-	let offsetY = 0;
-	if (width > height) {
-		scale = f(size / width);
-		offsetY = Math.trunc(f(f((width - height) * .5) * scale));
-	} else if (width < height) {
-		scale = f(size / height);
-		offsetX = Math.trunc(f(f((height - width) * .5) * scale));
-	} else scale = f(size / width);
-	return {
-		scale,
-		offsetX,
-		offsetY
-	};
-}
-/**
-* MapCellToView: a map cell in a square of `size` (y down).
-*
-* @return {{x: number, y: number}}
-*/
-function mapCellToView(cellX, cellY, width, height, size) {
-	const f = Math.fround;
-	const { scale, offsetX, offsetY } = fitToSquare(width, height, size);
-	return {
-		x: Math.trunc(f(f(cellX * scale) + offsetX)),
-		y: Math.trunc(f(size) - f(f(cellY * scale) + offsetY))
-	};
-}
-/**
-* BuildRoute: the route's cells in the 126 grid, each once, in route order.
-*
-* @param {Array<{x:number,y:number}>} path
-* @param {number} width
-* @param {number} height
-* @return {Array<{x:number,y:number}>}
-*/
-function routeViewCells(path, width, height) {
-	const cells = [];
-	if (!path || !path.length || !(width > 0) || !(height > 0)) return cells;
-	const seen = /* @__PURE__ */ new Set();
-	for (const point of path) {
-		const cell = mapCellToView(point.x, point.y, width, height, 126);
-		const key = cell.x + "," + cell.y;
-		if (!seen.has(key)) {
-			seen.add(key);
-			cells.push(cell);
-		}
-	}
-	return cells;
-}
-/**
-* Paint: where a route cell's 2x2 dot goes in the window.
-*
-* @return {{x: number, y: number}}
-*/
-function routeDotPosition(cell) {
-	const f = Math.fround;
-	return {
-		x: Math.trunc(f(f(cell.x * ROUTE_SCALE) + 3)),
-		y: Math.trunc(f(f(cell.y * ROUTE_SCALE) + 46))
-	};
-}
-/**
-* Case-blind "contains" for every keyword (StrStrIW).
-*/
-function matchesAll(text, keywords) {
-	const lower = String(text || "").toLowerCase();
-	return keywords.every((keyword) => lower.indexOf(keyword) !== -1);
-}
-/**
-* CNaviData::Search's tokens: the query cut at spaces.
-*
-* @param {string} query
-* @return {string[]}
-*/
-function searchKeywords(query) {
-	return String(query || "").split(" ").filter(Boolean).map((token) => token.toLowerCase());
-}
-/**
-* Index the Navi_* rows by map, in the order the client loads them
-* (CNavigationManager::LoadScript: one CNaviInfo per Navi_Map row, then its
-* mobs and npcs in table order).
-*
-* Navi_Map: [name, title, type, width, height]
-* Navi_Npc: [map, id, type, sprite, name, title, x, y]
-* Navi_Mob: [map, id, type, sprite | count << 16, name, title, level, attributes]
-*
-* @param {Array} maps
-* @param {Array} npcs
-* @param {Array} mobs
-* @param {function(string): string} [titleOf] the map's title when the row has none readable
-* @return {Array<Object>} infos
-*/
-function buildNaviInfos(maps, npcs, mobs, titleOf) {
-	const infos = [];
-	const byName = /* @__PURE__ */ new Map();
-	for (const row of maps || []) {
-		if (!row || !row[0]) continue;
-		const name = String(row[0]).replace(/\.gat$/i, "").toLowerCase();
-		if (byName.has(name)) continue;
-		const info = {
-			name,
-			title: titleOf ? titleOf(name, row[1]) : String(row[1] || name),
-			type: Number(row[2]) || 0,
-			width: Number(row[3]) || 0,
-			height: Number(row[4]) || 0,
-			npcs: [],
-			mobs: []
-		};
-		byName.set(name, info);
-		infos.push(info);
-	}
-	const objectOf = (row, list, kind) => {
-		if (!row || !row[0]) return;
-		const info = byName.get(String(row[0]).replace(/\.gat$/i, "").toLowerCase());
-		if (!info) return;
-		const index = Number(row[3]) || 0;
-		const object = {
-			kind,
-			id: row[1],
-			type: Number(row[2]) || 0,
-			index,
-			name: String(row[4] || ""),
-			title: String(row[5] || ""),
-			x: Number(row[6]) || 0,
-			y: Number(row[7]) || 0,
-			info
-		};
-		info[list].push(object);
-	};
-	for (const row of npcs || []) objectOf(row, "npcs", TARGET$3.NPC);
-	for (const row of mobs || []) objectOf(row, "mobs", TARGET$3.MOB);
-	return infos;
-}
-/**
-* CNavi_Object::GetFlag for a mob: how many spawn (the high 16 bits).
-*/
-function mobCount(mob) {
-	return mob.index >>> 16 & 65535;
-}
-/**
-* CNavi_Object::GetIndex for a mob: its sprite's job id (the low 16 bits).
-*/
-function mobJob(mob) {
-	return mob.index & 65535;
-}
-/**
-* CNaviInfo::IsSearchable: indoor maps ("_in") are left out, but gl_in01.
-*/
-function isSearchableMap(name) {
-	return name === "gl_in01" || name.indexOf("_in") === -1;
-}
-/**
-* CNaviData::Search over every map, with CNaviInfo::Search:
-* SearchMap (the map, then all its mobs as map monsters with cell -1000),
-* SearchMobs and SearchNpcs (by name). Sorted by name, last first
-* (std::sort with std::greater: strcmp).
-*
-* @param {Array<Object>} infos from buildNaviInfos
-* @param {string} query
-* @return {Array<Object>} states: {type, name, object, cellX, cellY}
-*/
-function searchStates(infos, query) {
-	const keywords = searchKeywords(query);
-	const states = [];
-	if (!keywords.length) return states;
-	for (const info of infos) {
-		if (isSearchableMap(info.name) && matchesAll(info.name + " " + info.title + " ", keywords)) {
-			states.push({
-				type: TARGET$3.MAP,
-				name: info.name,
-				object: info,
-				cellX: 0,
-				cellY: 0
-			});
-			for (const mob of info.mobs) states.push({
-				type: TARGET$3.MOB,
-				name: mob.name,
-				object: mob,
-				cellX: -1e3,
-				cellY: -1e3
-			});
-		}
-		for (const mob of info.mobs) if (matchesAll(mob.name, keywords)) states.push({
-			type: TARGET$3.MOB,
-			name: mob.name,
-			object: mob,
-			cellX: mob.x,
-			cellY: mob.y
-		});
-		for (const npc of info.npcs) if (matchesAll(npc.name, keywords)) states.push({
-			type: TARGET$3.NPC,
-			name: npc.name,
-			object: npc,
-			cellX: npc.x,
-			cellY: npc.y
-		});
-	}
-	return states.map((state, order) => ({
-		state,
-		order
-	})).sort((a, b) => compareBytes(b.state.name, a.state.name) || a.order - b.order).map((entry) => entry.state);
-}
-function compareBytes(a, b) {
-	return a < b ? -1 : a > b ? 1 : 0;
-}
-/**
-* CNavigationManager::FindNodePath: the group a state joins: a map's monster
-* joins its map; an npc or mob joins the first group of the same type and name.
-*/
-function findNodePath(paths, states, index) {
-	const target = states[index];
-	if (target.type === TARGET$3.MAP || target.type === TARGET$3.CELL) return -1;
-	for (let i = 0; i < paths.length; i++) {
-		const first = states[paths[i][0]];
-		if (target.type === TARGET$3.MOB && target.cellX === -1e3 && target.cellY === -1e3) {
-			if (first.type !== TARGET$3.MAP) continue;
-			if (first.object.name === target.object.info.name) return i;
-		}
-		if (first.type === target.type && first.object.name === target.object.name) return i;
-	}
-	return -1;
-}
-/**
-* CNavigationManager::BuildNodePaths: maps first, one group each (All/Map),
-* then the other states of the chosen type, grouped.
-*
-* @param {Array<Object>} states
-* @param {number} searchType SEARCH.*
-* @return {Array<Array<number>>}
-*/
-function buildNodePaths(states, searchType) {
-	const paths = [];
-	if (searchType === SEARCH.ALL || searchType === SEARCH.MAP) states.forEach((state, index) => {
-		if (state.type === TARGET$3.MAP) paths.push([index]);
-	});
-	states.forEach((state, index) => {
-		if (searchType !== SEARCH.ALL && state.type !== searchType) return;
-		if (state.type === TARGET$3.MAP) return;
-		const path = findNodePath(paths, states, index);
-		if (path === -1 && state.type === TARGET$3.MOB && state.cellX === -1e3 && state.cellY === -1e3) return;
-		if (path === -1) paths.push([index]);
-		else paths[path].push(index);
-	});
-	return paths;
-}
-/**
-* CNavigationManager::SelectNodePath: the group named exactly as the search
-* goes first.
-*/
-function selectNodePath(paths, states, query) {
-	if (!query || paths.length < 2) return paths;
-	const index = paths.findIndex((path) => states[path[0]].name === query);
-	if (index > 0) {
-		const first = paths[0];
-		paths[0] = paths[index];
-		paths[index] = first;
-	}
-	return paths;
-}
-/**
-* UINavigationV4Wnd::ObjectName
-*/
-function objectName(state) {
-	return state.object ? state.object.name : "";
-}
-/**
-* MobName / ObjectLabel's spawn grade: " (<NUM1..5>)" by how many spawn.
-*
-* @param {Object} mob
-* @param {function(number): string} getMessage
-* @return {string}
-*/
-function mobGrade(mob, getMessage) {
-	const count = mobCount(mob);
-	if (count <= 0) return "";
-	let message = MSI$22.NUM1 + 4;
-	if (count > 99) message = MSI$22.NUM1;
-	else if (count > 49) message = MSI$22.NUM1 + 1;
-	else if (count >= 20) message = MSI$22.NUM1 + 2;
-	else if (count >= 5) message = MSI$22.NUM1 + 3;
-	return " (" + getMessage(message) + ")";
-}
-/**
-* FillRouteGroups: the left list, "[count]name", and the summary label.
-*
-* @return {Array<{icon: number, text: string}>}
-*/
-function routeGroupRows(paths, states) {
-	return paths.map((path) => {
-		const state = states[path[0]];
-		return {
-			icon: state.type,
-			text: "[" + path.length + "]" + objectName(state)
-		};
-	});
-}
-/**
-* SelectRoute: the right list, one row per state of the chosen group.
-*
-* @return {Array<{icon: number, text: string}>}
-*/
-function pathRows(path, states, getMessage) {
-	return (path || []).map((index) => {
-		const state = states[index];
-		let text;
-		if (state.cellX === -1e3 && state.cellY === -1e3) text = state.object.name + mobGrade(state.object, getMessage);
-		else if (state.type === TARGET$3.NPC) text = state.object.info.name + " [" + state.object.x + "," + state.object.y + "]";
-		else if (state.type === TARGET$3.MOB) text = state.object.info.name + mobGrade(state.object, getMessage);
-		else text = state.object.title;
-		return {
-			icon: state.type,
-			text
-		};
-	});
-}
-/**
-* AddWrappedRouteLines: "[text]" cut every 11 characters, a line every 14px.
-*/
-function wrappedLines(x, y, text) {
-	const bracketed = "[" + text;
-	const chars = Array.from(bracketed);
-	const lines = [];
-	const count = Math.floor(chars.length / 12);
-	for (let i = 0; i <= count; i++) lines.push({
-		x,
-		y: y + 14 * i,
-		text: chars.slice(11 * i, Math.min(chars.length, 11 * (i + 1))).join("")
-	});
-	lines[lines.length - 1].text += "]";
-	return lines;
-}
-/**
-* A mob's element and its level, race and size, and "boss" for a boss
-* (CNavigationManager::GetMobInfo's attributes: element << 16, size << 8, race)
-*
-* @param {Object} mob - a Navi_Mob object
-* @param {function(number): string} getMessage
-* @return {Array<{text: string, boss?: boolean}>}
-*/
-function mobAttributeLines(mob, getMessage) {
-	const attributes = mob.y;
-	const property = attributes >>> 16 & 255;
-	const element = property % 10;
-	const lines = [{ text: formatNumber$1(getMessage(ELEMENT_MESSAGE[element] || MSI$22.PROPERTY0), Math.floor(property / 20)) }, { text: getMessage(RACE_MESSAGE[attributes & 255] || MSI$22.RACE0) }];
-	const size = attributes & 65280;
-	lines.push({ text: getMessage(size === 256 ? MSI$22.SCALE1 : size === 512 ? MSI$22.SCALE1 + 1 : MSI$22.SCALE1 + 2) });
-	if (mob.type === 301) lines.push({
-		text: getMessage(MSI$22.BOSS),
-		boss: true
-	});
-	return lines;
-}
-/**
-* BuildTargetRouteLines: the selected target's text beside its picture.
-*
-* @param {Object} state
-* @param {function(number): string} getMessage
-* @return {Array<{x: number, y: number, text: string}>}
-*/
-function targetLines(state, getMessage) {
-	if (!state || !state.object) return [];
-	if (state.type === TARGET$3.MAP) return wrappedLines(141, 46, state.object.title);
-	if (state.type === TARGET$3.NPC) {
-		const lines = wrappedLines(141, 46, state.object.name);
-		lines.push({
-			x: 142,
-			y: 149,
-			text: "( " + state.object.x + " " + state.object.y + " )"
-		});
-		return lines;
-	}
-	if (state.type === TARGET$3.MOB) {
-		const mob = state.object;
-		const lines = wrappedLines(141, 46, mob.name);
-		lines.push({
-			x: 142,
-			y: 77,
-			text: "Lv. " + mob.x
-		});
-		const [property, race, size, boss] = mobAttributeLines(mob, getMessage);
-		lines.push({
-			x: 142,
-			y: 93,
-			text: property.text
-		});
-		lines.push({
-			x: 142,
-			y: 109,
-			text: race.text
-		});
-		lines.push({
-			x: 142,
-			y: 125,
-			text: size.text
-		});
-		if (boss) lines.push({
-			x: 142,
-			y: 149,
-			text: boss.text,
-			boss: true
-		});
-		return lines;
-	}
-	if (state.type === TARGET$3.CELL) {
-		const lines = wrappedLines(141, 46, state.object.name);
-		lines.push({
-			x: 142,
-			y: 149,
-			text: "( " + state.cellX + " " + state.cellY + " )"
-		});
-		return lines;
-	}
-	return [];
-}
-/**
-* sprintf with one %d.
-*/
-function formatNumber$1(format, value) {
-	return String(format || "").replace(/%d/, String(value));
-}
-/**
-* Where the selected target's map picture goes, and its size (Paint):
-* 100px at (155,60), or 40px at (227,120) under an npc's or mob's sprite.
-*/
-function previewMapBox(state) {
-	if (state && (state.type === TARGET$3.NPC || state.type === TARGET$3.MOB)) return {
-		x: 227,
-		y: 120,
-		size: 40
-	};
-	return {
-		x: 155,
-		y: 60,
-		size: 100
-	};
-}
-/**
-* The route's texts (CNavigationManager): `node` is the route's next link on
-* this map ({map, x, y}) or null when the target is on this map; `target` is
-* the final target ({map, x, y}); x <= 0 means the map only.
-*
-* @param {{node: Object, target: Object, title: function(string): string, getMessage: function(number): string}} route
-* @return {{destinationTitle: string, destinationText: string, routeText: string, selectedNodeText: string, subDestinationText: string}}
-*/
-function routeTexts(route) {
-	const { node, target, title, getMessage } = route;
-	if (!target || !target.map) return {
-		destinationTitle: "",
-		destinationText: "",
-		routeText: "",
-		selectedNodeText: "",
-		subDestinationText: ""
-	};
-	const shown = node || target;
-	const cellText = (where, separator) => where.map + separator + where.x + " " + where.y;
-	const hasCell = target.x > 0;
-	return {
-		destinationTitle: title(shown.map),
-		destinationText: cellText(shown, " "),
-		routeText: hasCell ? "[" + getMessage(MSI$22.DESTINATION) + "] -> " + cellText(target, " ") : "[" + getMessage(MSI$22.DESTINATION) + "] " + target.map,
-		selectedNodeText: cellText(shown, " ") + "...",
-		subDestinationText: hasCell ? ">." + cellText(target, " ") : ">." + target.map
-	};
-}
-/**
-* FitSpriteFrame: given the ink box of frame 0 against the sprite origin
-* ({left, top, right, bottom}), where the sprite's origin goes in the box, and the scale
-*/
-function fitSpriteFrame(box, width, height) {
-	const f = Math.fround;
-	const originX = -box.left;
-	const originY = -box.top;
-	const spanX = Math.abs(box.left - box.right);
-	const spanY = Math.abs(box.top - box.bottom);
-	let horizontal = true;
-	let fit;
-	if (spanX < spanY) {
-		horizontal = false;
-		fit = height < spanY ? f(height / spanY) : 1;
-	} else fit = width < spanX ? f(width / spanX) : 1;
-	if (fit === 1) return {
-		x: originX - Math.trunc(f((width - spanX) * -.5)),
-		y: originY - Math.trunc(f((height - spanY) * -.5)),
-		scale: 1
-	};
-	let x = Math.trunc(f(originX * fit));
-	let y = Math.trunc(f(originY * fit));
-	if (horizontal) y -= Math.trunc(f(f(height - f(spanY * fit)) * -.5));
-	else x += Math.trunc(f(f(width - f(spanX * fit)) * .5));
-	return {
-		x,
-		y,
-		scale: fit
-	};
-}
-/**
-* Share: the /navi command for the shown entry. A map or a monster has no cell:
-* it is shared as the client shares one (MAP_ONLY_CELL), so the guide it starts
-* ends on the map as Find's does.
-*
-* @param {{map: string, x: number, y: number, mapOnly?: boolean}} destination
-* @return {string}
-*/
-function naviCommand(destination) {
-	if (destination.mapOnly) return `/navi ${destination.map} ${MAP_ONLY_CELL} ${MAP_ONLY_CELL}`;
-	return `/navi ${destination.map} ${destination.x} ${destination.y}`;
-}
-/**
-* /navi map x y: what it guides to. x MAP_ONLY_CELL is the map only (as a
-* navigation link's), -1 -1 the map's centre, any other cell that cell; a
-* negative cell is refused (null).
-*
-* @param {number} x
-* @param {number} y
-* @return {?{x: number, y: number, mapOnly: boolean}}
-*/
-function naviCommandTarget(x, y) {
-	if (x === 1e3) return {
-		x,
-		y,
-		mapOnly: true
-	};
-	if (isMapCentreRequest(x, y) || x >= 0 && y >= 0) return {
-		x,
-		y,
-		mapOnly: false
-	};
-	return null;
-}
-/**
-* /navi map -1 -1: the map's centre, not a cell to check
-*
-* @param {number} x
-* @param {number} y
-* @return {boolean}
-*/
-function isMapCentreRequest(x, y) {
-	return x === -1 && y === -1;
-}
-/**
-* A guide on the player's map, once its walk is known (RequestRoute's BuildRoute,
-* then RouteFromPlayer): no walk is NAVIGATION_RESULT_FAIL_ROUTE
-*
-* @param {?Array} path - the walk the path finder returned
-* @param {boolean} isNpc
-* @return {number} ROUTE_RESULT.*
-*/
-function sameMapRouteResult(path, isNpc) {
-	if (!path || !path.length) return ROUTE_RESULT.FAIL_ROUTE;
-	return isNpc ? ROUTE_RESULT.NPC_TO_MAP_SUCCESS : ROUTE_RESULT.SAME_TARGET;
-}
-/**
-* The cell a guide arrives at: /navi map -1 -1 arrives at the centre cell found
-* on the map once it is loaded (none before)
-*
-* @param {{x: number, y: number, centreCell?: {x: number, y: number}}} target
-* @return {?{x: number, y: number}}
-*/
-function arrivalCell(target) {
-	if (isMapCentreRequest(target.x, target.y)) return target.centreCell || null;
-	return {
-		x: target.x,
-		y: target.y
-	};
-}
-/**
-* Whether a cell is the arrival cell or next to it (the client's
-* NAVIGATION_RESULT_HERE test)
-*
-* @param {{x: number, y: number}} position
-* @param {?{x: number, y: number}} cell
-* @return {boolean}
-*/
-function isAtCell(position, cell) {
-	return !!cell && Math.abs(position.x - cell.x) <= 1 && Math.abs(position.y - cell.y) <= 1;
-}
-var TARGET$3, SEARCH, MSI$22, ROUTE_RESULT, MAP_ONLY_CELL, ROUTE_SCALE, ELEMENT_MESSAGE, RACE_MESSAGE;
-var init_NavigationWindowModel = __esmMin((() => {
-	TARGET$3 = {
-		CELL: 0,
-		MAP: 1,
-		NPC: 2,
-		MOB: 3
-	};
-	SEARCH = {
-		ALL: 0,
-		MAP: 1,
-		NPC: 2,
-		MOB: 3
-	};
-	MSI$22 = {
-		NAVI: 2221,
-		BOSS: 2230,
-		GOEXIT: 2239,
-		ALL: 2206,
-		MAP: 2207,
-		NPC: 2208,
-		MOB: 2209,
-		PROPERTY1: 2263,
-		PROPERTY0: 2272,
-		SCALE1: 2273,
-		RACE1: 2276,
-		RACE0: 2285,
-		NUM1: 2449,
-		SEARCH_01: 3207,
-		SEARCH_02: 3210,
-		DESTINATION: 3585
-	};
-	ROUTE_RESULT = {
-		FAIL_TARGET: 2297,
-		FAIL_ROUTE: 2298,
-		MAP_TO_MAP_SUCCESS: 2309,
-		NPC_TO_MAP_SUCCESS: 2310,
-		MOB_TO_MAP_SUCCESS: 2311,
-		ROUTE_SUCCESS: 2308,
-		SAME_TARGET: 2313,
-		HERE: 2314
-	};
-	MAP_ONLY_CELL = 1e3;
-	ROUTE_SCALE = 2.078125;
-	ELEMENT_MESSAGE = {
-		1: MSI$22.PROPERTY1,
-		2: MSI$22.PROPERTY1 + 1,
-		3: MSI$22.PROPERTY1 + 2,
-		4: MSI$22.PROPERTY1 + 3,
-		5: MSI$22.PROPERTY1 + 4,
-		6: MSI$22.PROPERTY1 + 5,
-		7: MSI$22.PROPERTY1 + 6,
-		8: MSI$22.PROPERTY1 + 7,
-		9: MSI$22.PROPERTY1 + 8
-	};
-	RACE_MESSAGE = {
-		1: MSI$22.RACE1,
-		2: MSI$22.RACE1 + 1,
-		3: MSI$22.RACE1 + 2,
-		4: MSI$22.RACE1 + 3,
-		5: MSI$22.RACE1 + 4,
-		6: MSI$22.RACE1 + 5,
-		7: MSI$22.RACE1 + 6,
-		8: MSI$22.RACE1 + 7,
-		9: MSI$22.RACE1 + 8
-	};
-}));
-// src/UI/Components/Navigation/Navigation.js
-/**
-* Async image create helper
-*/
-function createAsyncImage() {
-	const img = new Image();
-	img.decoding = "async";
-	return img;
-}
-function normalizeGrfPath(path) {
-	return String(path || "").replace(/\\/g, "/").replace(/^\/+/, "");
-}
-function uniqueList(list) {
-	const seen = {};
-	const out = [];
-	for (let i = 0; i < list.length; i++) {
-		const item = normalizeGrfPath(list[i]);
-		if (!item || seen[item]) continue;
-		seen[item] = true;
-		out.push(item);
-	}
-	return out;
-}
-function getMonsterBasePreviewPath(result) {
-	const id = Number(result && result.id);
-	if (Number.isFinite(id) && id > 0) try {
-		const bodyPath = DB.getBodyPath(id, 0);
-		if (bodyPath) return bodyPath;
-	} catch (_e) {}
-	if (result && result.sprite) return "data/sprite/monster/" + String(result.sprite).toLowerCase();
-	return "";
-}
-function getMonsterSpriteCandidatePaths(result) {
-	const basePath = getMonsterBasePreviewPath(result);
-	const paths = [];
-	if (basePath) paths.push(basePath);
-	if (result && result.sprite) {
-		const spriteName = String(result.sprite).toLowerCase();
-		paths.push("data/sprite/¸ó½ºÅÍ/" + spriteName);
-		paths.push("data/sprite/monster/" + spriteName);
-	}
-	return uniqueList(paths);
-}
-function getNpcSpriteCandidatePaths(result) {
-	const ids = [
-		result && result.classId,
-		result && result.npcClassId,
-		result && result.jobId,
-		result && result.id
-	];
-	const paths = [];
-	for (let i = 0; i < ids.length; i++) {
-		const id = Number(ids[i]);
-		if (!Number.isFinite(id) || !id) continue;
-		try {
-			const bodyPath = DB.getBodyPath(id, 0);
-			if (bodyPath) paths.push(bodyPath);
-		} catch (_e) {}
-	}
-	return uniqueList(paths);
-}
-function getActorSpriteCandidatePaths(result) {
-	if (result && result.type === "NPC") return getNpcSpriteCandidatePaths(result);
-	return getMonsterSpriteCandidatePaths(result);
-}
-function getActorPreviewCacheKey(result) {
-	if (!result) return "";
-	if (result.type === "NPC") return "NPC:" + (Number(result.classId || result.npcClassId || result.jobId || result.id) || result.name || "");
-	return "MOB:" + (Number(result.id) || result.sprite || result.name || "");
-}
-function stopAnimatedSpritePreview(holder) {
-	if (!holder) return;
-	const state = holder._navSpriteState;
-	if (state) {
-		state.stopped = true;
-		if (state.timer) clearInterval(state.timer);
-	}
-	holder._navSpriteState = null;
-}
-function buildSpritePreviewRuntime(sprData, actData) {
-	const entity = new Entity();
-	entity.effectColor.set([
-		1,
-		1,
-		1,
-		1
-	]);
-	return {
-		sprite: sprData,
-		action: actData,
-		entity,
-		position: new Uint16Array([0, 0]),
-		offscreen: null,
-		fits: {}
-	};
-}
-function renderActorPreviewFrame(runtime, animation, offscreen, offCtx, originX, originY) {
-	offCtx.setTransform(1, 0, 0, 1, 0, 0);
-	offCtx.clearRect(0, 0, offscreen.width, offscreen.height);
-	offCtx.imageSmoothingEnabled = false;
-	SpriteRenderer.bind2DContext(offCtx, originX, originY + SPRITE_2D_LIFT);
-	for (let i = 0; i < animation.layers.length; i++) runtime.entity.renderLayer(animation.layers[i], runtime.sprite, runtime.sprite, 1, runtime.position, false);
-}
-/**
-* The ink box of what was drawn, against the origin
-*/
-function spriteInkBox(ctx, width, height, originX, originY) {
-	const pixels = ctx.getImageData(0, 0, width, height).data;
-	let minX = width;
-	let minY = height;
-	let maxX = -1;
-	let maxY = -1;
-	for (let y = 0; y < height; y++) {
-		const row = y * width * 4;
-		for (let x = 0; x < width; x++) if (pixels[row + x * 4 + 3]) {
-			minX = Math.min(minX, x);
-			maxX = Math.max(maxX, x);
-			minY = Math.min(minY, y);
-			maxY = Math.max(maxY, y);
-		}
-	}
-	if (maxX < 0) return null;
-	return {
-		left: minX - originX,
-		top: minY - originY,
-		right: maxX + 1 - originX,
-		bottom: maxY + 1 - originY
-	};
-}
-function drawSpritePreview(canvas, runtime, elapsed, background, size = SPRITE_BOX) {
-	const action = runtime.action.actions[0];
-	if (!action || !action.animations || !action.animations.length) return;
-	if (!runtime.offscreen) {
-		runtime.offscreen = document.createElement("canvas");
-		runtime.offscreen.width = 400;
-		runtime.offscreen.height = 400;
-		runtime.offCtx = runtime.offscreen.getContext("2d", { willReadFrequently: true });
-	}
-	const offscreen = runtime.offscreen;
-	const offCtx = runtime.offCtx;
-	if (!runtime.fits[size]) {
-		renderActorPreviewFrame(runtime, action.animations[0], offscreen, offCtx, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y);
-		const box = spriteInkBox(offCtx, offscreen.width, offscreen.height, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y);
-		if (!box) return;
-		runtime.fits[size] = fitSpriteFrame(box, size, size);
-	}
-	const count = action.animations.length;
-	const index = Math.min(count - 1, Math.max(0, Math.trunc(elapsed % SPRITE_INTERVAL * (count / SPRITE_INTERVAL))));
-	renderActorPreviewFrame(runtime, action.animations[index], offscreen, offCtx, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y);
-	const fit = runtime.fits[size];
-	const ctx = canvas.getContext("2d");
-	ctx.setTransform(1, 0, 0, 1, 0, 0);
-	ctx.clearRect(0, 0, canvas.width, canvas.height);
-	ctx.imageSmoothingEnabled = false;
-	if (imageReady(background)) ctx.drawImage(background, fit.x - Math.trunc(background.naturalWidth / 2), fit.y - Math.trunc(background.naturalHeight / 2));
-	ctx.drawImage(offscreen, fit.x - SPRITE_ORIGIN_X * fit.scale, fit.y - SPRITE_ORIGIN_Y * fit.scale, offscreen.width * fit.scale, offscreen.height * fit.scale);
-}
-/**
-* Load an npc's or mob's sprite and animate it in `canvas` (held by `holder`)
-*/
-function loadSpritePreview(holder, canvas, result, background, size = SPRITE_BOX) {
-	stopAnimatedSpritePreview(holder);
-	canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
-	const cacheKey = getActorPreviewCacheKey(result);
-	if (!cacheKey) return;
-	const state = {
-		stopped: false,
-		timer: null
-	};
-	holder._navSpriteState = state;
-	const start = (runtime) => {
-		if (state.stopped) return;
-		const startedAt = Date.now();
-		const draw = () => drawSpritePreview(canvas, runtime, Date.now() - startedAt, background, size);
-		draw();
-		state.timer = setInterval(draw, 50);
-	};
-	if (_spritePreviewCache[cacheKey]) {
-		start(_spritePreviewCache[cacheKey]);
-		return;
-	}
-	const candidates = getActorSpriteCandidatePaths(result);
-	let index = 0;
-	const tryNext = () => {
-		if (state.stopped || index >= candidates.length) return;
-		const basePath = candidates[index++].replace(/\.(spr|act)$/i, "");
-		Client.loadFile(basePath + ".spr", (sprData) => {
-			if (!sprData || !sprData.frames) {
-				tryNext();
-				return;
-			}
-			Client.loadFile(basePath + ".act", (actData) => {
-				if (!actData || !actData.actions) {
-					tryNext();
-					return;
-				}
-				const runtime = buildSpritePreviewRuntime(sprData, actData);
-				_spritePreviewCache[cacheKey] = runtime;
-				start(runtime);
-			}, tryNext);
-		}, tryNext, { to_rgba: true });
-	};
-	tryNext();
-}
-function setSelectedRoadIcon(index) {
-	index = Math.max(1, Math.min(8, Number(index) || 1));
-	_selectedRoadIconIndex = index;
-	if (NavigationFootstep && typeof NavigationFootstep.setRoadIcon === "function") NavigationFootstep.setRoadIcon(index);
-	updateSelectedRoadIconButton(Navigation.getRoot && Navigation.getRoot());
-	if (_path && _path.length > 1) {
-		clearWorldFootsteps();
-		resetFootstepProgress();
-	}
-}
-/**
-* ShowRouteResult(result, NAVIGATION_RESULT_DISPLAY_CHAT): MSI_NAVIGATION_PRINT_S in the chat, 0x62B0FF
-*/
-function printRouteResult(messageId) {
-	const text = getWindowMessage(2315, "%s").replace("%s", getWindowMessage(messageId));
-	ChatBox_default.addText(text, ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#FFB062");
-}
-/**
-* Whether a cell of the loaded map can be walked on
-*/
-function isLoadedCellWalkable(mapName, x, y) {
-	if (!_mapData || _mapData.map !== mapName || !_mapData.cellTypes) return true;
-	if (x < 0 || y < 0 || x >= _mapData.width || y >= _mapData.height) return false;
-	return !!(_mapData.cellTypes[x + y * _mapData.width] & _mapData.walkableType);
-}
-/**
-* Normalize a map name (remove .gat extension)
-*/
-function normalizeMapName(mapName) {
-	mapName = String(mapName || "").replace(/\.gat$/, "").toLowerCase();
-	mapName = mapName.replace(/^(.+)_[a-d]$/, "$1");
-	return mapName;
-}
-/**
-* Get the current map name
-*/
-function getCurrentMap() {
-	if (MapRenderer && MapRenderer.currentMap) return normalizeMapName(MapRenderer.currentMap);
-}
-/**
-* Get the current player position
-*/
-function getPlayerPosition() {
-	if (!SessionStorage_default.Entity || !SessionStorage_default.Entity.position) return {
-		x: 0,
-		y: 0
-	};
-	return {
-		x: Math.ceil(SessionStorage_default.Entity.position[0]),
-		y: Math.ceil(SessionStorage_default.Entity.position[1])
-	};
-}
-/**
-* The cell the player stands in (CGameMode::PlayerCell), for what the floor route draws
-*/
-function getPlayerCell() {
-	if (!SessionStorage_default.Entity || !SessionStorage_default.Entity.position) return null;
-	return {
-		x: Math.round(SessionStorage_default.Entity.position[0]),
-		y: Math.round(SessionStorage_default.Entity.position[1])
-	};
-}
-/**
-* Remove all navigation route footsteps from the 3D floor.
-*/
-function clearWorldFootsteps() {
-	if (_navigationFootstepMarkers.length > 0) EffectManager.remove(null, _navigationFootstepOwnerAID);
-	_navigationFootstepKey = "";
-	_navigationFootstepMap = "";
-	_navigationFootstepMarkers = [];
-}
-/**
-* Build a stable signature for the current floor route.
-*/
-function getFootstepPathKey(mapName, path) {
-	if (!mapName || !path || !path.length) return "";
-	const first = path[0];
-	const last = path[path.length - 1];
-	const middle = path[Math.floor(path.length / 2)] || first;
-	return [
-		mapName,
-		path.length,
-		first.x,
-		first.y,
-		middle.x,
-		middle.y,
-		last.x,
-		last.y
-	].join(":");
-}
-/**
-* Build a stable key for the current navigation segment. It intentionally does
-* not include the player's X/Y position, otherwise the route would recalculate
-* every time the player walks one cell. The segment is recalculated only when
-* the current map, final target, or Services mode changes.
-*/
-function getSegmentRequestKey(currentMap, finalTargetData) {
-	if (!currentMap || !finalTargetData) return "";
-	return [
-		normalizeMapName(currentMap),
-		normalizeMapName(finalTargetData.map),
-		Math.floor(Number(finalTargetData.x) || 0),
-		Math.floor(Number(finalTargetData.y) || 0),
-		getAllowedWarpTypes().join("-")
-	].join(":");
-}
-/**
-* Reset only the current calculated segment markers, not the final target.
-*/
-function resetFootstepProgress() {
-	_navigationFootstepKey = "";
-}
-function resetSegmentTracking() {
-	_currentSegmentRequestKey = "";
-	_pendingSegmentRequestKey = "";
-	resetFootstepProgress();
-}
-function getNavigationTick() {
-	return Renderer && Number.isFinite(Renderer.tick) ? Renderer.tick : Date.now();
-}
-function requestNavigationRecalculateFromPlayer(reason) {
-	if (!_finalTargetData || _pathUpdateLock) return false;
-	const currentMap = getCurrentMap();
-	const currentPos = getPlayerPosition();
-	if (!currentMap || !currentPos) return false;
-	const now = getNavigationTick();
-	if (_navigationBacktrackRecalculateTick && now - _navigationBacktrackRecalculateTick < _navigationBacktrackRecalculateThrottle) return false;
-	_navigationBacktrackRecalculateTick = now;
-	_currentSegmentRequestKey = "";
-	_pendingSegmentRequestKey = "";
-	resetFootstepProgress();
-	Navigation.navigateTo({
-		startMap: currentMap,
-		startX: currentPos.x,
-		startY: currentPos.y,
-		endMap: _finalTargetData.airshipMap || _finalTargetData.map,
-		endX: _finalTargetData.x,
-		endY: _finalTargetData.y,
-		displayName: _finalTargetData.displayName,
-		isNpc: _finalTargetData.isNpc,
-		mapOnly: _finalTargetData.mapOnly,
-		force: true,
-		resumeSegment: true,
-		silentRecalculate: true,
-		recalculateReason: reason || "backtrack"
-	});
-	return true;
-}
-/**
-* An interface bitmap as an Image, loaded once
-*/
-function getInterfaceImage(path) {
-	if (_interfaceImages[path]) return _interfaceImages[path];
-	const image = createAsyncImage();
-	_interfaceImages[path] = image;
-	Client.loadFile(DB.INTERFACE_PATH + path, (dataURI) => {
-		if (typeof dataURI === "string") image.src = dataURI;
-	});
-	return image;
-}
-function imageReady(image) {
-	return !!(image && image.complete && image.naturalWidth);
-}
-/**
-* The Navi_* tables by map, built again when they change
-*/
-function getNaviInfos() {
-	const tables = DB.getNaviTables();
-	const names = tables.names;
-	const key = [
-		tables.revision,
-		tables.maps.length,
-		tables.npcs.length,
-		tables.mobs.length,
-		Object.keys(names.npc).length,
-		Object.keys(names.map).length,
-		Object.keys(names.mob).length
-	].join(":");
-	if (!_naviInfos || key !== _naviInfosKey) {
-		const translate = (rows, table) => rows.map((row) => {
-			const translated = row && table[row[4]];
-			if (!translated) return row;
-			const copy = Array.from(row);
-			copy[4] = translated;
-			return copy;
-		});
-		_naviInfos = buildNaviInfos(tables.maps, translate(tables.npcs, names.npc), translate(tables.mobs, names.mob), (name, title) => {
-			if (title && names.map[title]) return names.map[title];
-			const displayName = DB.getNaviMapDisplayName(name);
-			return displayName && displayName !== name ? displayName : String(title || name);
-		});
-		_naviInfosKey = key;
-	}
-	return _naviInfos;
-}
-/**
-* A map's Navi_Map entry (CNavigationManager::FindObject)
-*/
-function getNaviInfo(mapName) {
-	mapName = normalizeMapName(mapName);
-	return getNaviInfos().find((info) => info.name === mapName) || null;
-}
-/**
-* The size the route is fitted with: Navi_Map's, else the map's own
-*/
-function getNaviMapSize(mapName) {
-	const info = getNaviInfo(mapName);
-	if (info && info.width > 0 && info.height > 0) return {
-		width: info.width,
-		height: info.height
-	};
-	if (_mapData && _mapData.map === normalizeMapName(mapName) && _mapData.width) return {
-		width: _mapData.width,
-		height: _mapData.height
-	};
-	return null;
-}
-function getMapTitle(mapName) {
-	const info = getNaviInfo(mapName);
-	return info ? info.title : DB.getNaviMapDisplayName(mapName) || mapName;
-}
-function getWindowMessage(id, fallback) {
-	return DB.getMessage(id, fallback || "");
-}
-/**
-* The route's texts for the window (CNavigationManager::DestinationTitle and the others)
-*/
-function getRouteTexts() {
-	if (!_finalTargetData || !_finalTargetData.map) {
-		if (_replayTarget) return routeTexts({
-			target: {
-				map: getCurrentMap(),
-				x: _replayTarget.x,
-				y: _replayTarget.y
-			},
-			title: getMapTitle,
-			getMessage: (id) => getWindowMessage(id)
-		});
-		return routeTexts({});
-	}
-	const currentMap = getCurrentMap();
-	const finalMap = normalizeMapName(_finalTargetData.map);
-	let node = null;
-	if (_targetData && finalMap !== currentMap) node = {
-		map: currentMap,
-		x: Math.floor(_targetData.x),
-		y: Math.floor(_targetData.y)
-	};
-	const target = {
-		map: finalMap,
-		x: _finalTargetData.mapOnly ? 0 : Math.floor(Number(_finalTargetData.x) || 0),
-		y: Math.floor(Number(_finalTargetData.y) || 0)
-	};
-	return routeTexts({
-		node,
-		target,
-		title: getMapTitle,
-		getMessage: (id) => getWindowMessage(id)
-	});
-}
-/**
-* Put the route's texts in the route view and the minimized window
-*/
-function refreshRouteTexts() {
-	const root = Navigation.getRoot && Navigation.getRoot();
-	if (!root) return;
-	const texts = getRouteTexts();
-	root.querySelector(".destination-title").textContent = texts.destinationTitle;
-	root.querySelector(".destination-text").textContent = texts.destinationText;
-	root.querySelector(".route-text").textContent = texts.routeText;
-	root.querySelector(".mini").classList.toggle("has-route", !!texts.destinationText);
-	root.querySelector(".mini-current").textContent = texts.destinationText ? texts.selectedNodeText : "";
-	root.querySelector(".mini-target").textContent = texts.destinationText ? texts.subDestinationText : "";
-}
-function getAllowedWarpTypes() {
-	if (_allowServices) return WALK_NAV_LINK_TYPES.concat(SERVICE_NAV_LINK_TYPES);
-	return WALK_NAV_LINK_TYPES.slice();
-}
-function updateSelectedRoadIconButton(root) {
-	if (!root) return;
-	const button = root.querySelector(".roadicon-button");
-	if (!button) return;
-	const index = Math.max(1, Math.min(8, Number(_selectedRoadIconIndex) || 1));
-	button.setAttribute("bg", "navigation_interface3/btn_roadiocn_select" + index + "_normal.bmp");
-	button.setAttribute("hover", "navigation_interface3/btn_roadiocn_select" + index + "_over.bmp");
-	button.setAttribute("down", "navigation_interface3/btn_roadiocn_select" + index + "_press.bmp");
-}
-/**
-* A UICheckBox: checkbox_1 when checked, checkbox_0 when not
-*/
-function setCheck(element, checked) {
-	element.classList.toggle("checked", !!checked);
-	const box = element.querySelector(".box");
-	const path = checked ? "checkbox_1.bmp" : "checkbox_0.bmp";
-	if (box.getAttribute("data-src") !== path) {
-		box.setAttribute("data-src", path);
-		box.innerHTML = "<ui-image src=\"" + path + "\"></ui-image>";
-	}
-}
-/**
-* The search result in the shape the world map and the route overlay read
-*/
-function legacyResultOf(state) {
-	if (!state || !state.object) return null;
-	if (state.type === TARGET$3.NPC) {
-		const npc = state.object;
-		return {
-			type: "NPC",
-			id: npc.index,
-			classId: npc.index,
-			name: npc.name,
-			mapName: npc.info.name,
-			x: npc.x,
-			y: npc.y,
-			spawns: [{
-				mapName: npc.info.name,
-				x: npc.x,
-				y: npc.y
-			}]
-		};
-	}
-	if (state.type === TARGET$3.MOB) {
-		const mob = state.object;
-		const count = mobCount(mob);
-		return {
-			type: "MOB",
-			id: mobJob(mob),
-			sprite: mob.title,
-			name: mob.name,
-			mapName: mob.info.name,
-			spawns: [{
-				mapName: mob.info.name,
-				amount: count,
-				rateLabel: getSpawnRateLabel(count)
-			}]
-		};
-	}
-	return {
-		type: "MAP",
-		id: state.object.name,
-		name: state.object.title,
-		mapName: state.object.name
-	};
-}
-/**
-* The map picture for a map (LoadTargetPreview): the map's bmp, Interior.bmp
-* for an indoor map, NoImage.bmp when there is none
-*/
-function getMapPreviewPath(mapName) {
-	const info = getNaviInfo(mapName);
-	if (info && info.type !== 5001 && info.type !== 5005) return DB.INTERFACE_PATH + "navigation_interface/interior.bmp";
-	return getNavigationMapPreviewPath(mapName);
-}
-function loadPreviewMap(mapName) {
-	if (_previewMapName === mapName && _previewMapImage) return;
-	_previewMapName = mapName;
-	const image = createAsyncImage();
-	_previewMapImage = image;
-	const noImage = () => {
-		Client.loadFile(DB.INTERFACE_PATH + "navigation_interface/noimage.bmp", (dataURI) => {
-			if (typeof dataURI === "string") image.src = dataURI;
-		});
-	};
-	Client.loadFile(getMapPreviewPath(mapName), (dataURI) => {
-		if (typeof dataURI === "string") image.src = dataURI;
-		else noImage();
-	}, noImage);
-}
-/**
-* DrawMapTexture: black, then the picture scaled to `size` by its width
-*/
-function drawMapTexture(ctx, image, x, y, size) {
-	ctx.fillStyle = "black";
-	ctx.fillRect(x, y, size, size);
-	if (imageReady(image)) {
-		const scale = size / image.naturalWidth;
-		ctx.drawImage(image, x, y, image.naturalWidth * scale, image.naturalHeight * scale);
-	}
-}
-/**
-* The search view's lists, picture and lines (FillRouteGroups, SelectRoute,
-* LoadTargetPreview, BuildTargetRouteLines)
-*/
-function renderSearchView() {
-	const root = Navigation.getRoot && Navigation.getRoot();
-	if (!root) return;
-	const summary = root.querySelector(".summary");
-	summary.textContent = _searchText ? formatNumber$1(getWindowMessage(MSI$22.SEARCH_02, "Search result[%d]"), _paths.length) : getWindowMessage(MSI$22.SEARCH_01, "Search result");
-	fillNaviList(root.querySelector(".road-list"), routeGroupRows(_paths, _states), _selectedPath, (index) => {
-		selectRoute(index);
-	});
-	const path = _selectedPath >= 0 ? _paths[_selectedPath] : null;
-	fillNaviList(root.querySelector(".search-list"), pathRows(path, _states, (id) => getWindowMessage(id)), _selectedPathNode, (index) => {
-		selectRouteNode(index);
-	});
-	renderTargetPreview(root);
-	Navigation.updateAirshipButton();
-}
-/**
-* UIListBox_NaviSearch rows: the icon, then the text
-*/
-function fillNaviList(list, rows, selected, onSelect) {
-	const key = rows.map((row) => row.icon + ":" + row.text).join("\n");
-	const changed = list._naviRowsKey !== key;
-	list._naviRowsKey = key;
-	list.textContent = "";
-	rows.forEach((row, index) => {
-		const element = document.createElement("div");
-		element.className = "row" + (index === selected ? " selected" : "");
-		if (NAVI_ICON_FILES[row.icon]) {
-			const icon = document.createElement("span");
-			icon.className = "icon";
-			icon.innerHTML = "<ui-image src=\"" + NAVI_ICON_FILES[row.icon] + "\"></ui-image>";
-			element.appendChild(icon);
-		}
-		element.appendChild(document.createTextNode(row.text));
-		element.addEventListener("mousedown", (event) => event.stopPropagation());
-		element.addEventListener("click", () => onSelect(index));
-		list.appendChild(element);
-	});
-	if (!list._naviScroll) list._naviScroll = attachNaviScrollBar(list);
-	if (changed) list._naviScroll.scrollTo(0);
-	else list._naviScroll.refresh();
-}
-/**
-* The chosen entry: its sprite (npc, mob), its map and its lines (Paint)
-*/
-function renderTargetPreview(root) {
-	const preview = root.querySelector(".preview");
-	const lines = root.querySelector(".preview-lines");
-	const mapCanvas = root.querySelector(".preview-map");
-	const state = _currentState;
-	lines.textContent = "";
-	preview.classList.toggle("has-map", !!state);
-	const isObject = !!state && (state.type === TARGET$3.NPC || state.type === TARGET$3.MOB);
-	preview.classList.toggle("object", isObject);
-	if (!state) {
-		stopAnimatedSpritePreview(preview);
-		return;
-	}
-	for (const line of targetLines(state, (id) => getWindowMessage(id))) {
-		const element = document.createElement("div");
-		element.className = "preview-line" + (line.boss ? " boss" : "");
-		element.style.position = "absolute";
-		element.style.left = line.x - 139 + "px";
-		element.style.top = line.y - 44 + "px";
-		element.textContent = line.text;
-		lines.appendChild(element);
-	}
-	const box = previewMapBox(state);
-	mapCanvas.style.left = box.x - 139 + "px";
-	mapCanvas.style.top = box.y - 44 + "px";
-	mapCanvas.style.width = box.size + "px";
-	mapCanvas.style.height = box.size + "px";
-	mapCanvas.width = box.size;
-	mapCanvas.height = box.size;
-	loadPreviewMap(state.type === TARGET$3.MAP || state.type === TARGET$3.CELL ? state.object.name : state.object.info.name);
-	const drawPreviewMap = () => {
-		if (_currentState !== state) return;
-		drawMapTexture(mapCanvas.getContext("2d"), _previewMapImage, 0, 0, box.size);
-	};
-	drawPreviewMap();
-	if (!imageReady(_previewMapImage)) _previewMapImage.addEventListener("load", drawPreviewMap, { once: true });
-	if (isObject) loadSpritePreview(preview, root.querySelector(".preview-sprite"), legacyResultOf(state), getInterfaceImage("Anibackground.bmp"));
-	else stopAnimatedSpritePreview(preview);
-}
-/**
-* ID_SELECT_ITEM: a group is chosen, its first entry shown (SelectRoute, SelectNodeState)
-*/
-function selectRoute(index) {
-	_selectedPath = index;
-	_selectedPathNode = 0;
-	selectNodeState();
-	renderSearchView();
-}
-/**
-* NAVI_SEARCH_LIST: an entry of the group is chosen (SelectRouteNode)
-*/
-function selectRouteNode(index) {
-	_selectedPathNode = index;
-	if (!selectNodeState()) {
-		_selectedPathNode = 0;
-		selectNodeState();
-	}
-	renderSearchView();
-}
-/**
-* SelectNodeState: the chosen entry becomes the one shown
-*/
-function selectNodeState() {
-	const path = _paths[_selectedPath];
-	if (path && _selectedPathNode >= 0 && _selectedPathNode < path.length) {
-		_currentState = _states[path[_selectedPathNode]];
-		publishWorldMapSearchResult(legacyResultOf(_currentState), path.map((index) => legacyResultOf(_states[index])).filter(Boolean));
-		return true;
-	}
-	_currentState = null;
-	return false;
-}
-/**
-* Where an entry leads: an npc's cell, else its map
-*/
-function stateDestination(state) {
-	if (!state || !state.object) return null;
-	if (state.type === TARGET$3.NPC) {
-		const npc = state.object;
-		return {
-			map: npc.info.name,
-			x: npc.x,
-			y: npc.y,
-			isNpc: true,
-			name: npc.name
-		};
-	}
-	if (state.type === TARGET$3.CELL) return {
-		map: state.object.name,
-		x: state.cellX,
-		y: state.cellY,
-		name: state.object.name
-	};
-	const map = state.type === TARGET$3.MAP ? state.object.name : state.object.info.name;
-	const point = DB.getNaviMapPoint(map) || {
-		x: -1,
-		y: -1
-	};
-	return {
-		map,
-		x: point.x,
-		y: point.y,
-		mapOnly: true,
-		name: state.type === TARGET$3.MOB ? state.object.name : map
-	};
-}
-/**
-* RefreshLayout: the minimized window, or the route view or the search view
-*/
-function applyLayout() {
-	const root = Navigation.getRoot && Navigation.getRoot();
-	if (!root) return;
-	const inner = root.querySelector(".Navigation");
-	inner.classList.toggle("mini-mode", !!_isMinimized);
-	inner.classList.toggle("route-mode", !_isMinimized && _displayMode === DISPLAY.ROUTE);
-	inner.classList.toggle("search-mode", !_isMinimized && _displayMode === DISPLAY.SEARCH);
-	const width = _isMinimized ? NAV_MINIMIZED_WIDTH : NAV_WINDOW_WIDTH;
-	const height = _isMinimized ? NAV_MINIMIZED_HEIGHT : NAV_WINDOW_HEIGHT;
-	if (Navigation._host) {
-		Navigation._host.style.width = width + "px";
-		Navigation._host.style.height = height + "px";
-	}
-	refreshRouteTexts();
-	if (_displayMode === DISPLAY.SEARCH) renderSearchView();
-	Navigation.updateAirshipButton();
-}
-/**
-* StoreInfo: keep the window on the screen
-*/
-function clampWindowPosition() {
-	const host = Navigation._host;
-	if (!host) return;
-	const margin = _isMinimized ? NAV_CLAMP_MINIMIZED_WIDTH : NAV_WINDOW_WIDTH;
-	const x = Math.max(0, Math.min(Renderer.width - margin, parseInt(host.style.left, 10) || 0));
-	const y = Math.max(0, Math.min(Renderer.height - NAV_WINDOW_HEIGHT, parseInt(host.style.top, 10) || 0));
-	host.style.left = x + "px";
-	host.style.top = y + "px";
-}
-/**
-* UIComboBox_BmpWnd with the four search types
-*/
-function initSearchType(root) {
-	const combo = root.querySelector(".search-type");
-	const label = combo.querySelector(".combo-label");
-	const list = combo.querySelector(".combo-list");
-	const options = [
-		MSI$22.ALL,
-		MSI$22.MAP,
-		MSI$22.NPC,
-		MSI$22.MOB
-	].map((id) => getWindowMessage(id));
-	list.textContent = "";
-	options.forEach((text, index) => {
-		const row = document.createElement("div");
-		row.className = "combo-row";
-		row.style.top = 1 + index * 16 + "px";
-		row.textContent = text;
-		row.addEventListener("mouseenter", () => setComboHover(index));
-		row.addEventListener("mousedown", (event) => event.stopPropagation());
-		row.addEventListener("click", (event) => {
-			event.stopPropagation();
-			combo.classList.remove("open");
-			selectSearchType(index);
-		});
-		list.appendChild(row);
-	});
-	const setComboHover = (index) => {
-		list.querySelectorAll(".combo-row").forEach((row, i) => row.classList.toggle("hover", i === index));
-	};
-	label.textContent = options[_searchType$1] || "";
-	const toggle = (event) => {
-		event.stopPropagation();
-		const open = !combo.classList.contains("open");
-		combo.classList.toggle("open", open);
-		if (open) setComboHover(_searchType$1);
-	};
-	combo.querySelector(".combo-button").addEventListener("click", toggle);
-	combo.addEventListener("mousedown", (event) => event.stopPropagation());
-	function selectSearchType(index) {
-		_searchType$1 = index;
-		label.textContent = options[index] || "";
-		_paths = selectNodePath(buildNodePaths(_states, _searchType$1), _states, _searchText);
-		_selectedPath = -1;
-		_selectedPathNode = -1;
-		_currentState = null;
-		publishWorldMapSearchResult(null);
-		renderSearchView();
-	}
-}
-function getSpawnRateLabel(amount) {
-	amount = Number(amount) || 0;
-	if (amount >= 60) return "Very High";
-	if (amount >= 25) return "High";
-	if (amount >= 10) return "Average";
-	if (amount >= 3) return "Low";
-	return "Very Low";
-}
-function getNavigationMapPreviewPath(mapName) {
-	const mapBaseName = normalizeMapName(mapName).replace(/\..*/, "");
-	let bmpPath = DB.INTERFACE_PATH.replace("data/texture/", "") + "map/" + mapBaseName + ".bmp";
-	bmpPath = bmpPath.replace(/\//g, "\\");
-	bmpPath = DB.mapalias[bmpPath] || bmpPath;
-	return "data/texture/" + bmpPath;
-}
-/**
-* Shows a search result's markers. A guide that is running keeps its route
-* (the route list reads it): the markers go over it instead of replacing it.
-*/
-function publishSearchDetail(detail) {
-	const current = getNavigationRoute();
-	if (current && current.active && !current.searchOnly) detail = Object.assign({}, current, {
-		targetType: detail.targetType,
-		targetName: detail.targetName,
-		targetSpawns: detail.targetSpawns,
-		targetEntries: detail.targetEntries
-	});
-	setNavigationRoute(detail);
-	document.dispatchEvent(new CustomEvent("roBrowserNavigationRouteChanged", { detail }));
-}
-function clearWorldMapMonsterSearchMarkers() {
-	if (typeof window === "undefined") return;
-	const current = getNavigationRoute();
-	if (!current || !current.active) return;
-	let detail;
-	if (current.searchOnly) detail = { active: false };
-	else if (Array.isArray(current.targetSpawns) && current.targetSpawns.length || Array.isArray(current.targetEntries) && current.targetEntries.length) detail = Object.assign({}, current, {
-		targetType: "",
-		targetName: "",
-		targetSpawns: [],
-		targetEntries: []
-	});
-	else return;
-	_lastPublishedNavigationRouteKey = "";
-	setNavigationRoute(detail);
-	document.dispatchEvent(new CustomEvent("roBrowserNavigationRouteChanged", { detail }));
-}
-function publishWorldMapSearchResult(result, allResults) {
-	if (!result) {
-		clearWorldMapMonsterSearchMarkers();
-		return;
-	}
-	if (result.type === "MOB" && Array.isArray(result.spawns) && result.spawns.length) {
-		const group = (Array.isArray(allResults) ? allResults : []).filter((candidate) => candidate && candidate.type === "MOB" && candidate.id === result.id);
-		const targetSpawns = (group.length ? group.flatMap((candidate) => candidate.spawns || []) : result.spawns).map((spawn) => ({
-			mapName: normalizeMapName(spawn.mapName || result.mapName || ""),
-			amount: Number(spawn.amount) || 0,
-			rateLabel: spawn.rateLabel || getSpawnRateLabel(spawn.amount)
-		}));
-		const key = [
-			"search-mob",
-			result.id || result.name || "",
-			targetSpawns.map((spawn) => [
-				spawn.mapName,
-				spawn.amount,
-				spawn.rateLabel
-			].join(",")).join(">")
-		].join(":");
-		if (key === _lastPublishedNavigationRouteKey) return;
-		_lastPublishedNavigationRouteKey = key;
-		publishSearchDetail({
-			active: true,
-			searchOnly: true,
-			startMap: "",
-			endMap: "",
-			displayName: result.name || "",
-			targetType: "MOB",
-			targetName: result.name || "",
-			targetSpawns,
-			targetEntries: [],
-			routeMaps: [],
-			points: []
-		});
-		return;
-	}
-	if (result.type === "NPC") {
-		const groupNpcs = (Array.isArray(allResults) ? allResults : []).filter((candidate) => candidate && candidate.type === "NPC");
-		const npcEntries = groupNpcs.length ? groupNpcs : Array.isArray(result.spawns) && result.spawns.length ? result.spawns : [result];
-		const seen = {};
-		const targetEntries = [];
-		for (let i = 0; i < npcEntries.length; i++) {
-			const candidate = npcEntries[i];
-			const mapName = normalizeMapName(candidate && candidate.mapName || candidate && candidate._selectedSpawn && candidate._selectedSpawn.mapName || "");
-			if (!mapName || seen[mapName]) continue;
-			seen[mapName] = true;
-			targetEntries.push({
-				mapName,
-				x: Math.floor(Number(candidate && candidate.x || candidate && candidate._selectedSpawn && candidate._selectedSpawn.x || 0)),
-				y: Math.floor(Number(candidate && candidate.y || candidate && candidate._selectedSpawn && candidate._selectedSpawn.y || 0))
-			});
-		}
-		if (!targetEntries.length) {
-			clearWorldMapMonsterSearchMarkers();
-			return;
-		}
-		const key = [
-			"search-npc",
-			result.id || result.name || "",
-			targetEntries.map((entry) => [
-				entry.mapName,
-				entry.x,
-				entry.y
-			].join(",")).join(">")
-		].join(":");
-		if (key === _lastPublishedNavigationRouteKey) return;
-		_lastPublishedNavigationRouteKey = key;
-		publishSearchDetail({
-			active: true,
-			searchOnly: true,
-			startMap: "",
-			endMap: "",
-			displayName: result.name || "",
-			targetType: "NPC",
-			targetName: result.name || "",
-			targetSpawns: [],
-			targetEntries,
-			routeMaps: [],
-			points: []
-		});
-		return;
-	}
-	clearWorldMapMonsterSearchMarkers();
-}
-function publishNavigationRoute(active, routePath, startMap, endMap, displayName) {
-	let points = [];
-	const routeMaps = [];
-	function addMap(mapName) {
-		mapName = normalizeMapName(mapName);
-		if (mapName && routeMaps.indexOf(mapName) === -1) routeMaps.push(mapName);
-	}
-	if (active) {
-		addMap(startMap);
-		points = (routePath || []).filter((point) => point && point.map).map((point) => {
-			const mapName = normalizeMapName(point.map);
-			addMap(mapName);
-			return {
-				map: mapName,
-				x: Math.floor(Number(point.x) || 0),
-				y: Math.floor(Number(point.y) || 0),
-				warpId: point.warpId || null,
-				type: point.type || null,
-				service: !!point.service,
-				name: point.name || ""
-			};
-		});
-		addMap(endMap);
-	}
-	const pointsKey = points.map((point) => [
-		point.map,
-		point.x,
-		point.y,
-		point.warpId || "",
-		point.type || "",
-		point.service ? "svc" : "walk"
-	].join(",")).join(">");
-	const mapOnly = !!(active && _finalTargetData && _finalTargetData.mapOnly);
-	const key = active ? [
-		"active",
-		normalizeMapName(startMap),
-		normalizeMapName(endMap),
-		routeMaps.join(">"),
-		pointsKey,
-		mapOnly ? "map" : "cell"
-	].join(":") : "inactive";
-	if (key === _lastPublishedNavigationRouteKey) return;
-	_lastPublishedNavigationRouteKey = key;
-	const targetResult = Navigation.targetResult || null;
-	const targetSpawns = targetResult && targetResult.type === "MOB" && Array.isArray(targetResult.spawns) ? targetResult.spawns.map((spawn) => ({
-		mapName: normalizeMapName(spawn.mapName || ""),
-		amount: Number(spawn.amount) || 0,
-		rateLabel: spawn.rateLabel || getSpawnRateLabel(spawn.amount)
-	})) : [];
-	const targetEntries = targetResult && targetResult.type === "NPC" ? [{
-		mapName: normalizeMapName(targetResult._selectedSpawn && targetResult._selectedSpawn.mapName || targetResult.mapName || endMap || ""),
-		x: Math.floor(Number(targetResult._selectedSpawn && targetResult._selectedSpawn.x || targetResult.x || 0)),
-		y: Math.floor(Number(targetResult._selectedSpawn && targetResult._selectedSpawn.y || targetResult.y || 0))
-	}] : [];
-	const detail = {
-		active: !!active,
-		startMap: normalizeMapName(startMap),
-		endMap: normalizeMapName(endMap),
-		displayName: displayName || "",
-		targetType: targetResult && targetResult.type ? String(targetResult.type).toUpperCase() : "",
-		targetName: targetResult && targetResult.name ? String(targetResult.name) : "",
-		targetSpawns,
-		targetEntries,
-		routeMaps,
-		points,
-		mapOnly
-	};
-	setNavigationRoute(detail);
-	document.dispatchEvent(new CustomEvent("roBrowserNavigationRouteChanged", { detail }));
-}
-/**
-* Render yellow official-style route arrows on the actual game floor for the active route.
-*/
-function getFootstepEffectID(markerIndex) {
-	return _navigationFootstepEffectID + markerIndex;
-}
-function addWorldFootstep(marker) {
-	if (!marker || !marker.removed) return;
-	const effect = new NavigationFootstep(marker.position, marker);
-	EffectManager.add(effect, {
-		Init: {
-			ownerAID: _navigationFootstepOwnerAID,
-			position: marker.position,
-			startTick: Renderer.tick,
-			duration: -1,
-			persistent: true
-		},
-		Inst: {
-			effectID: marker.effectID,
-			duplicateID: 0,
-			position: marker.position,
-			startTick: Renderer.tick,
-			duration: -1,
-			endTick: -1,
-			persistent: true,
-			renderBeforeEntities: true
-		}
-	});
-	marker.removed = false;
-}
-/**
-* Put the marks of the current route on the floor: every second cell and the destination
-* (CNavigationManager::DrawRoute; each mark draws itself only near the player)
-*/
-function spawnWorldFootsteps(currentMap) {
-	clearWorldFootsteps();
-	if (!currentMap || !_path || _path.length < 2) return;
-	const marks = routeMarks(_path).map((mark) => ({
-		...mark,
-		destination: false
-	}));
-	const last = _path[_path.length - 1];
-	if (last && Number.isFinite(Number(last.x)) && Number.isFinite(Number(last.y))) {
-		const onDestinationMap = !!_finalTargetData && normalizeMapName(_finalTargetData.map) === currentMap;
-		marks.push({
-			destination: true,
-			x: Math.floor(Number(last.x)),
-			y: Math.floor(Number(last.y)),
-			color: onDestinationMap ? LOCATION_COLOR_FINAL : LOCATION_COLOR_ROUTE
-		});
-	}
-	marks.forEach((mark, index) => {
-		const z = Altitude && typeof Altitude.getCellHeight === "function" ? Altitude.getCellHeight(mark.x, mark.y) : 0;
-		const marker = Object.assign(mark, {
-			effectID: getFootstepEffectID(index),
-			position: new Float32Array([
-				mark.x,
-				mark.y,
-				z
-			]),
-			removed: true
-		});
-		_navigationFootstepMarkers.push(marker);
-		addWorldFootstep(marker);
-	});
-	_navigationFootstepKey = getFootstepPathKey(currentMap, _path);
-	_navigationFootstepMap = currentMap;
-}
-/**
-* Keep the floor route in step with the calculated one. When none of its marks is near the
-* player any more, build it again from the player's cell, as DrawRoute does.
-*/
-function updateWorldFootsteps() {
-	const currentMap = getCurrentMap();
-	if (!currentMap || !_path || _path.length < 2 || !_targetData || normalizeMapName(_targetData.map) !== currentMap) {
-		clearWorldFootsteps();
-		return;
-	}
-	const routeKey = getFootstepPathKey(currentMap, _path);
-	if (routeKey && (routeKey !== _navigationFootstepKey || _navigationFootstepMap !== currentMap)) spawnWorldFootsteps(currentMap);
-	const player = getPlayerCell();
-	if (player && !_navigationFootstepMarkers.some((marker) => routeCellVisible(marker, player))) requestNavigationRecalculateFromPlayer("out-of-sight");
-}
-/**
-* Terminate the pathfinding worker
-*/
-function terminatePathFindingWorker() {
-	if (_pathFindingWorker) {
-		_pathFindingWorker.terminate();
-		_pathFindingWorker = null;
-	}
-}
-/**
-* Initialize the pathfinding worker
-*/
-function initializePathFindingWorker() {
-	if (!_pathFindingWorker) {
-		_pathFindingWorker = new Worker(new URL(
-			/* @vite-ignore */
-			new URL("PathFindingWorker.js", import.meta.url).href,
-			"" + import.meta.url
-		), { type: "module" });
-		_pathFindingWorker.id = (/* @__PURE__ */ new Date()).getTime().toString();
-		_pathFindingWorker.onmessage = function(e) {
-			const data = e.data;
-			switch (data.type) {
-				case "pathResult":
-					_pathUpdateLock = false;
-					if (data.workerId === _pathFindingWorker.id) printSameMapResult(data.path);
-					if (_finalTargetData && data.path && data.workerId === _pathFindingWorker.id) {
-						_currentSegmentRequestKey = _pendingSegmentRequestKey;
-						_pendingSegmentRequestKey = "";
-						resetFootstepProgress();
-						_path = data.path;
-						refreshRouteTexts();
-						if (_path.length > 0) updateWorldFootsteps();
-						else clearWorldFootsteps();
-					}
-			}
-		}.bind(Navigation);
-	}
-}
-/**
-* A new guide on the player's map: how it went, now that its walk is known
-*
-* @param {?Array} path
-*/
-function printSameMapResult(path) {
-	if (_pendingSameMapResult === null) return;
-	const isNpc = _pendingSameMapResult;
-	_pendingSameMapResult = null;
-	printRouteResult(sameMapRouteResult(path, isNpc));
-}
-function resetPathFindingWorker() {
-	terminatePathFindingWorker();
-	initializePathFindingWorker();
-}
-/**
-* The search type, and the combo box showing it
-*
-* @param {number} type SEARCH.*
-*/
-function setSearchType(type) {
-	_searchType$1 = type;
-	const root = Navigation.getRoot && Navigation.getRoot();
-	const label = root && root.querySelector(".search-type .combo-label");
-	if (label) label.textContent = getWindowMessage([
-		MSI$22.ALL,
-		MSI$22.MAP,
-		MSI$22.NPC,
-		MSI$22.MOB
-	][type]) || "";
-}
-var PRIVATE_AIRSHIP_PACKETVER, Navigation, TRANSPARENT_PIXEL, NAV_WINDOW_WIDTH, NAV_WINDOW_HEIGHT, NAV_MINIMIZED_WIDTH, NAV_MINIMIZED_HEIGHT, NAV_CLAMP_MINIMIZED_WIDTH, DISPLAY, MSI_WINDOW, NAVI_ICON_FILES, _spritePreviewCache, SPRITE_BOX, SPRITE_INTERVAL, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y, SPRITE_2D_LIFT, _map, _ctx$3, _path, _pathUpdateLock, _pathFindingWorker, _mapData, _targetData, _finalTargetData, _pendingSameMapResult, _replayTarget, _selectedRoadIconIndex, _documentClickHandler, _isMinimized, _loadingMapName, _navigationFootstepOwnerAID, _navigationFootstepEffectID, _navigationFootstepKey, _navigationFootstepMap, _navigationFootstepMarkers, _lastPublishedNavigationRouteKey, _currentSegmentRequestKey, _pendingSegmentRequestKey, _navigationBacktrackRecalculateTick, _navigationBacktrackRecalculateThrottle, _displayMode, _searchType$1, _searchText, _naviInfos, _naviInfosKey, _states, _paths, _selectedPath, _selectedPathNode, _currentState, _routeCtx, _closePrompt, _allowServices, _interfaceImages, _previewMapImage, _previewMapName, WALK_NAV_LINK_TYPES, SERVICE_NAV_LINK_TYPES, Navigation_default;
-var init_Navigation = __esmMin((() => {
-	init_KeyEventHandler();
-	init_Renderer();
-	init_EffectManager();
-	init_NavigationFootstep();
-	init_NavigationFootstepDirection();
-	init_MapRenderer();
-	init_UIManager();
-	init_GUIComponent();
-	init_Elements();
-	init_Altitude();
-	init_SessionStorage();
-	init_Client();
-	init_DBManager();
-	init_ChatBox();
-	init_NaviScrollBar();
-	init_Entity$1();
-	init_SpriteRenderer();
-	init_Navigation$2();
-	init_Navigation$1();
-	init_MapPathFinder();
-	init_PrivateAirship();
-	init_PacketVerManager();
-	init_NavigationRouteState();
-	init_NavigationHelp();
-	init_NavigationRoadIcon();
-	init_NavigationRouteList();
-	init_NavigationWindowModel();
-	PRIVATE_AIRSHIP_PACKETVER = 20180321;
-	Navigation = new GUIComponent("Navigation", Navigation_default$1);
-	Navigation.render = () => Navigation_default$2;
-	TRANSPARENT_PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==";
-	NAV_WINDOW_WIDTH = 272;
-	NAV_WINDOW_HEIGHT = 338;
-	NAV_MINIMIZED_WIDTH = 134;
-	NAV_MINIMIZED_HEIGHT = 61;
-	NAV_CLAMP_MINIMIZED_WIDTH = 228;
-	DISPLAY = {
-		ROUTE: 0,
-		SEARCH: 1
-	};
-	MSI_WINDOW = {
-		SEARCH: 2196,
-		TARGETGO: 2197,
-		LIGHTCHANGE: 2201,
-		BASE: 2203,
-		MINI: 2204,
-		HELP: 2205,
-		ICONTIP: 3211,
-		ROADLISTVIEW: 3205,
-		SHARETIP: 3206,
-		SEARCHTORUITE: 3208,
-		SERVICETIP: 3212
-	};
-	NAVI_ICON_FILES = {
-		1: "navigation_interface3/icon_list_map.bmp",
-		2: "navigation_interface3/icon_list_npc.bmp",
-		3: "navigation_interface3/icon_list_mob.bmp"
-	};
-	_spritePreviewCache = {};
-	SPRITE_BOX = 116;
-	SPRITE_INTERVAL = 1500;
-	SPRITE_ORIGIN_X = 200;
-	SPRITE_ORIGIN_Y = 260;
-	SPRITE_2D_LIFT = 17.5;
-	_map = createAsyncImage();
-	_ctx$3 = null;
-	_path = [];
-	_pathUpdateLock = false;
-	_pathFindingWorker = null;
-	_mapData = null;
-	_targetData = null;
-	_finalTargetData = null;
-	_pendingSameMapResult = null;
-	_replayTarget = null;
-	_selectedRoadIconIndex = 1;
-	_documentClickHandler = null;
-	_isMinimized = false;
-	_loadingMapName = null;
-	_navigationFootstepOwnerAID = "navigation-footsteps";
-	_navigationFootstepEffectID = 990001;
-	_navigationFootstepKey = "";
-	_navigationFootstepMap = "";
-	_navigationFootstepMarkers = [];
-	_lastPublishedNavigationRouteKey = "";
-	_currentSegmentRequestKey = "";
-	_pendingSegmentRequestKey = "";
-	_navigationBacktrackRecalculateTick = 0;
-	_navigationBacktrackRecalculateThrottle = 1e3;
-	_displayMode = DISPLAY.SEARCH;
-	_searchType$1 = SEARCH.ALL;
-	_searchText = "";
-	_naviInfos = null;
-	_naviInfosKey = "";
-	_states = [];
-	_paths = [];
-	_selectedPath = -1;
-	_selectedPathNode = -1;
-	_currentState = null;
-	_routeCtx = null;
-	_closePrompt = null;
-	_allowServices = false;
-	_interfaceImages = {};
-	_previewMapImage = null;
-	_previewMapName = "";
-	NavigationFootstep.playerCell = getPlayerCell;
-	WALK_NAV_LINK_TYPES = [200];
-	SERVICE_NAV_LINK_TYPES = [
-		201,
-		202,
-		203,
-		204,
-		205
-	];
-	/**
-	* Initialize component (UINavigationV4Wnd::OnCreate)
-	*/
-	Navigation.init = function init() {
-		const root = Navigation.getRoot();
-		_mapData = { walkableType: Altitude.TYPE.WALKABLE };
-		this._host.style.top = `${Math.max(0, Math.trunc(Renderer.height * .5 - 169))}px`;
-		this._host.style.left = `${Math.max(0, Math.trunc(Renderer.width * .5 - 136))}px`;
-		this._host.style.width = "272px";
-		this._host.style.height = "338px";
-		const mapCanvas = document.createElement("canvas");
-		mapCanvas.width = 266;
-		mapCanvas.height = 266;
-		_ctx$3 = mapCanvas.getContext("2d");
-		root.querySelector(".map-display").appendChild(mapCanvas);
-		const routeCanvas = document.createElement("canvas");
-		routeCanvas.className = "route-overlay";
-		routeCanvas.width = NAV_WINDOW_WIDTH;
-		routeCanvas.height = NAV_WINDOW_HEIGHT;
-		_routeCtx = routeCanvas.getContext("2d");
-		root.querySelector(".route-view").appendChild(routeCanvas);
-		const title = getWindowMessage(MSI$22.NAVI, "Navigation");
-		root.querySelector(".titlebar .title").textContent = title;
-		root.querySelector(".mini-title").textContent = title;
-		const bind = (selector, handler, tip) => {
-			const element = root.querySelector(selector);
-			if (tip) element.title = tip;
-			element.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
-			element.addEventListener("click", (e) => {
-				e.stopPropagation();
-				handler.call(this, e);
-			});
-			return element;
-		};
-		bind(".titlebar .help", () => NavigationHelp_default.toggle(), getWindowMessage(MSI_WINDOW.HELP));
-		bind(".titlebar .minimize", () => this.setMinimized(true), getWindowMessage(MSI_WINDOW.MINI));
-		bind(".maximize-button", () => this.setMinimized(false), getWindowMessage(MSI_WINDOW.BASE));
-		bind(".titlebar .close", () => this.onClose());
-		bind(".mini-close", () => this.onClose());
-		bind(".back-button", () => this.onBack(), getWindowMessage(MSI_WINDOW.SEARCHTORUITE));
-		bind(".search-button", () => this.onSearch(), getWindowMessage(MSI_WINDOW.SEARCH));
-		bind(".data-button", () => {});
-		bind(".share-button", () => this.shareSelectedSearchResult(), getWindowMessage(MSI_WINDOW.SHARETIP));
-		bind(".find-button", () => this.moveSelectedSearchResult(), getWindowMessage(MSI_WINDOW.TARGETGO));
-		bind(".move-button", () => this.onAirshipMove());
-		bind(".roadlist-button", () => NavigationRouteList_default.toggle(this._host), getWindowMessage(MSI_WINDOW.ROADLISTVIEW));
-		bind(".roadicon-button", () => NavigationRoadIcon_default.toggle(this._host, () => _selectedRoadIconIndex, setSelectedRoadIcon), getWindowMessage(MSI_WINDOW.ICONTIP));
-		setSelectedRoadIcon(_selectedRoadIconIndex);
-		const minimizeCheck = bind(".minimize-check", () => setCheck(minimizeCheck, !minimizeCheck.classList.contains("checked")));
-		setCheck(minimizeCheck, false);
-		const filterCheck = bind(".filter-check", () => {
-			_allowServices = !_allowServices;
-			setCheck(filterCheck, _allowServices);
-			resetSegmentTracking();
-			if (_finalTargetData) this.ensureNavigationSegment(getCurrentMap(), getPlayerPosition());
-		}, getWindowMessage(MSI_WINDOW.SERVICETIP));
-		setCheck(filterCheck, _allowServices);
-		initSearchType(root);
-		const searchInput = root.querySelector(".search-input");
-		searchInput.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
-		searchInput.addEventListener("keydown", (e) => {
-			if (e.which === KEYS.ENTER || e.key === "Enter") {
-				e.stopPropagation();
-				this.onSearch();
-			}
-		});
-		_documentClickHandler = () => {
-			root.querySelector(".search-type").classList.remove("open");
-		};
-		document.addEventListener("mousedown", _documentClickHandler);
-		this.draggable(".titlebar");
-		this.draggable(".mini");
-		applyLayout();
-		this.ui.hide();
-	};
-	/**
-	* Once append to the DOM
-	*/
-	Navigation.onAppend = function onAppend() {
-		this.clearPath();
-		applyLayout();
-		clampWindowPosition();
-		Renderer.render(this.renderCanvas.bind(this));
-		initializePathFindingWorker();
-		const mapName = getCurrentMap();
-		this.loadMap(mapName);
-		if (_finalTargetData) {
-			const currentPos = getPlayerPosition();
-			this.navigateTo({
-				startMap: mapName,
-				startX: currentPos.x,
-				startY: currentPos.y,
-				endMap: _finalTargetData.airshipMap || _finalTargetData.map,
-				endX: _finalTargetData.x,
-				endY: _finalTargetData.y,
-				displayName: _finalTargetData.displayName,
-				isNpc: _finalTargetData.isNpc,
-				mapOnly: _finalTargetData.mapOnly,
-				resumeSegment: true
-			});
-		}
-	};
-	/**
-	* Once removed from DOM
-	*/
-	Navigation.onRemove = function onRemove() {
-		_path = [];
-		_targetData = null;
-		_pathUpdateLock = false;
-		_loadingMapName = null;
-		resetSegmentTracking();
-		clearWorldFootsteps();
-		stopAnimatedSpritePreview(this.getRoot && this.getRoot().querySelector(".preview"));
-		terminatePathFindingWorker();
-		const root = this.getRoot && this.getRoot();
-		if (root) root.querySelector(".search-type").classList.remove("open");
-	};
-	/**
-	* ID_SEARCH: search the Navi_* tables for every word of the edit
-	* (CNavigationManager::Search, BuildNodePaths, SelectNodePath)
-	*/
-	Navigation.onSearch = function onSearch() {
-		const text = Navigation.getRoot().querySelector(".search-input").value.trim();
-		if (!text) return;
-		_searchText = text;
-		_states = searchStates(getNaviInfos(), text);
-		_paths = selectNodePath(buildNodePaths(_states, _searchType$1), _states, text);
-		_selectedPath = -1;
-		_selectedPathNode = -1;
-		_currentState = null;
-		publishWorldMapSearchResult(null);
-		if (_paths.length) selectRoute(0);
-		_displayMode = DISPLAY.SEARCH;
-		applyLayout();
-	};
-	/**
-	* Find: guide to the shown entry, and show the route
-	*/
-	Navigation.moveSelectedSearchResult = function moveSelectedSearchResult() {
-		const destination = stateDestination(_currentState);
-		if (!destination) return;
-		this.targetResult = legacyResultOf(_currentState);
-		const currentPos = getPlayerPosition();
-		this.navigateTo({
-			startMap: getCurrentMap(),
-			startX: currentPos.x,
-			startY: currentPos.y,
-			endMap: destination.map,
-			endX: destination.x,
-			endY: destination.y,
-			displayName: destination.name,
-			isNpc: !!destination.isNpc,
-			mapOnly: !!destination.mapOnly,
-			force: true
-		});
-	};
-	/**
-	* Share: put the shown entry's /navi command on the clipboard
-	*/
-	Navigation.shareSelectedSearchResult = function shareSelectedSearchResult() {
-		const destination = stateDestination(_currentState);
-		if (!destination) return;
-		const command = naviCommand(destination);
-		if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(command).catch(() => {});
-	};
-	/**
-	* Guide to a map (the large World Map)
-	*/
-	Navigation.navigateToMap = function navigateToMap(mapName, displayName) {
-		mapName = normalizeMapName(mapName);
-		if (!mapName) return;
-		const point = DB.getNaviMapPoint(mapName) || {
-			x: -1,
-			y: -1
-		};
-		const currentPos = getPlayerPosition();
-		this.targetResult = {
-			type: "MAP",
-			id: mapName,
-			name: displayName || DB.getNaviMapDisplayName(mapName) || mapName,
-			mapName,
-			x: point.x,
-			y: point.y
-		};
-		this.navigateTo({
-			startMap: getCurrentMap(),
-			startX: currentPos.x,
-			startY: currentPos.y,
-			endMap: mapName,
-			endX: point.x,
-			endY: point.y,
-			displayName: this.targetResult.name,
-			mapOnly: true,
-			force: true
-		});
-	};
-	/**
-	* Find the closest walkable cell to the given coordinates
-	*/
-	Navigation.findClosestWalkableCell = function findClosestWalkableCell(x, y, maxRadius) {
-		if (x >= 0 && x < _mapData.width && y >= 0 && y < _mapData.height) {
-			const index = x + y * _mapData.width;
-			if (_mapData.cellTypes[index] & _mapData.walkableType) return {
-				x,
-				y
-			};
-		}
-		maxRadius = maxRadius || 10;
-		let radius = 1;
-		let bestDistance = 1e400;
-		let bestCell = null;
-		while (radius <= maxRadius) {
-			for (let offsetY = -radius; offsetY <= radius; offsetY++) for (let offsetX = -radius; offsetX <= radius; offsetX++) {
-				if (Math.abs(offsetX) !== radius && Math.abs(offsetY) !== radius) continue;
-				const cx = x + offsetX;
-				const cy = y + offsetY;
-				if (cx >= 0 && cx < _mapData.width && cy >= 0 && cy < _mapData.height) {
-					const index = cx + cy * _mapData.width;
-					if (_mapData.cellTypes[index] & _mapData.walkableType) {
-						const distance = Math.sqrt(offsetX * offsetX + offsetY * offsetY);
-						if (distance < bestDistance) {
-							bestDistance = distance;
-							bestCell = {
-								x: cx,
-								y: cy
-							};
-						}
-					}
-				}
-			}
-			if (bestCell) return bestCell;
-			radius++;
-		}
-		return null;
-	};
-	/**
-	* Load a map for display
-	*/
-	Navigation.loadMap = function loadMap(mapName, displayName) {
-		mapName = normalizeMapName(mapName);
-		if (!mapName) return;
-		if (_loadingMapName === mapName && (!_mapData || _mapData.map !== mapName)) return;
-		_loadingMapName = mapName;
-		const mapBaseName = mapName.replace(/\..*/, "");
-		let bmpPath = DB.INTERFACE_PATH.replace("data/texture/", "") + "map/" + mapBaseName + ".bmp";
-		bmpPath = bmpPath.replace(/\//g, "\\");
-		bmpPath = DB.mapalias[bmpPath] || bmpPath;
-		Client.loadFile("data/texture/" + bmpPath, (dataURI) => {
-			if (dataURI) _map.src = dataURI;
-			else _map.src = TRANSPARENT_PIXEL;
-		});
-		let gatPath = mapBaseName + ".gat";
-		gatPath = gatPath.replace(/\//g, "\\");
-		gatPath = DB.mapalias[gatPath] || gatPath;
-		Client.loadFile("data/" + gatPath, (gatData) => {
-			if (gatData && gatData.cells && gatData.width && gatData.height) {
-				_mapData.width = gatData.width;
-				_mapData.height = gatData.height;
-				_mapData.cells = gatData.cells;
-				const cellCount = gatData.width * gatData.height;
-				const cellTypes = new Uint8Array(cellCount);
-				for (let i = 0; i < cellCount; i++) {
-					const cellIndex = i * 5 + 4;
-					cellTypes[i] = gatData.cells[cellIndex];
-				}
-				_mapData.cellTypes = cellTypes;
-				_mapData.map = mapBaseName;
-				_mapData.warps = DB.getNaviLinkTable().filter((link) => normalizeMapName(link[0]) === mapBaseName && normalizeMapName(link[8]) === mapBaseName && getAllowedWarpTypes().includes(Number(link[2]))).map((link) => ({
-					srcX: Number(link[6]),
-					srcY: Number(link[7]),
-					destX: Number(link[9]),
-					destY: Number(link[10]),
-					id: link[1]
-				}));
-			}
-			if (_loadingMapName === mapBaseName) _loadingMapName = null;
-		});
-	};
-	/**
-	* Fully reset navigation state and visuals.
-	*
-	* This must be used when leaving the map server (logout / character select),
-	* otherwise the previous target, floor arrows, and world-map route overlay can
-	* survive into the next screen because they live outside the window.
-	*/
-	Navigation.resetNavigationState = function resetNavigationState(options) {
-		options = options || {};
-		_path = [];
-		_pathUpdateLock = false;
-		_targetData = null;
-		_finalTargetData = null;
-		_pendingSameMapResult = null;
-		_loadingMapName = null;
-		resetSegmentTracking();
-		this.targetResult = null;
-		clearWorldFootsteps();
-		_lastPublishedNavigationRouteKey = "";
-		publishNavigationRoute(false);
-		if (options.terminateWorker) terminatePathFindingWorker();
-		if (options.resetMapData) {
-			_mapData = { walkableType: Altitude.TYPE.WALKABLE };
-			_map.src = TRANSPARENT_PIXEL;
-		}
-		if (options.keepSearch !== true) {
-			_searchText = "";
-			_states = [];
-			_paths = [];
-			_selectedPath = -1;
-			_selectedPathNode = -1;
-			_currentState = null;
-			const root = Navigation.getRoot && Navigation.getRoot();
-			if (root) root.querySelector(".search-input").value = "";
-		}
-		_displayMode = DISPLAY.SEARCH;
-		applyLayout();
-	};
-	/**
-	* Clear the current route target while keeping the window usable.
-	*/
-	Navigation.clear = function clear() {
-		this.resetNavigationState();
-		this.updateAirshipButton();
-	};
-	/**
-	* The Move button (the Private Airship), on the search view only
-	* (LayoutWithDetails), works on the entry shown there
-	*/
-	Navigation.updateAirshipButton = function updateAirshipButton() {
-		const root = Navigation.getRoot && Navigation.getRoot();
-		const button = root && root.querySelector(".move-button");
-		if (!button) return;
-		const supported = PacketVerManager_default.value >= PRIVATE_AIRSHIP_PACKETVER;
-		button.style.display = supported ? "" : "none";
-		button.classList.toggle("disabled", !_currentState);
-	};
-	/**
-	* Move button: fly to the shown entry's map with the Private Airship
-	* (GetCurrentTargetName). With nothing chosen there is nowhere to fly: a
-	* route already set is not the search's answer.
-	*/
-	Navigation.onAirshipMove = function onAirshipMove() {
-		if (PacketVerManager_default.value < PRIVATE_AIRSHIP_PACKETVER) return;
-		const destination = stateDestination(_currentState);
-		if (destination) PrivateAirship_default.open({
-			targetMap: destination.map,
-			toNpc: !!destination.isNpc
-		});
-	};
-	Navigation.clearPath = function clearPath() {
-		_path = [];
-		_pathUpdateLock = false;
-		resetSegmentTracking();
-		clearWorldFootsteps();
-	};
-	/**
-	* Every frame: follow the player, and draw the route view (Paint)
-	*/
-	Navigation.renderCanvas = function renderCanvas() {
-		const hostDisplay = this._host ? getComputedStyle(this._host).display : "none";
-		if (hostDisplay === "none" && !_finalTargetData) return;
-		const currentMap = getCurrentMap();
-		const currentPos = getPlayerPosition();
-		if (currentMap && (!_mapData || _mapData.map !== currentMap)) this.loadMap(currentMap);
-		if (_finalTargetData && !_finalTargetData.mapOnly && currentMap === _finalTargetData.map && isAtCell(currentPos, arrivalCell(_finalTargetData))) this.clear();
-		if (_path && _path.length > 1) updateWorldFootsteps();
-		if (_finalTargetData && !_pathUpdateLock) this.ensureNavigationSegment(currentMap, currentPos);
-		if (hostDisplay === "none" || _isMinimized || _displayMode !== DISPLAY.ROUTE || !_ctx$3) return;
-		drawMapTexture(_ctx$3, _map, 0, 0, 266);
-		const ctx = _routeCtx;
-		ctx.clearRect(0, 0, NAV_WINDOW_WIDTH, NAV_WINDOW_HEIGHT);
-		const size = getNaviMapSize(currentMap);
-		if (!size) return;
-		const cells = _targetData && normalizeMapName(_targetData.map) === currentMap ? routeViewCells(_path, size.width, size.height) : [];
-		if (cells.length) {
-			ctx.fillStyle = "#0af0f0";
-			for (const cell of cells) {
-				const dot = routeDotPosition(cell);
-				ctx.fillRect(dot.x, dot.y, 2, 2);
-			}
-			const icon = getInterfaceImage("navigation_interface3/ico_destination.bmp");
-			if (imageReady(icon)) {
-				const last = cells[cells.length - 1];
-				const f = Math.fround;
-				ctx.drawImage(icon, Math.trunc(f(f(last.x * ROUTE_SCALE) + 3 - 8)), Math.trunc(f(f(last.y * ROUTE_SCALE) + 46 - 21)));
-			}
-		}
-		const player = getPlayerCell();
-		const location = getInterfaceImage("navigation_interface3/ico_location.bmp");
-		if (player && imageReady(location)) {
-			const view = mapCellToView(player.x, player.y, size.width, size.height, 266);
-			ctx.drawImage(location, view.x - 6, view.y + 29);
-		}
-	};
-	/**
-	* A replay's destination: shown in the route's texts while no guide runs, without
-	* a route on the floor. No cell clears it.
-	*
-	* @param {number} [x]
-	* @param {number} [y]
-	*/
-	Navigation.setTargetCoordinatesText = function setTargetCoordinatesText(x, y) {
-		_replayTarget = Number.isFinite(x) && Number.isFinite(y) ? {
-			x,
-			y
-		} : null;
-		refreshRouteTexts();
-	};
-	/**
-	* Find a path between two points using a web worker
-	*/
-	Navigation.findPath = function findPath(startX, startY, endX, endY) {
-		if (_pathFindingWorker && !_pathUpdateLock) {
-			_pathUpdateLock = true;
-			_pathFindingWorker.postMessage({
-				type: "findPath",
-				startX,
-				startY,
-				endX,
-				endY,
-				mapData: _mapData,
-				workerId: _pathFindingWorker.id,
-				existingPath: null
-			});
-		}
-	};
-	/**
-	* Toggle minimized mode. Minimize keeps the active route and floor footsteps.
-	*/
-	Navigation.toggleMinimize = function toggleMinimize() {
-		this.setMinimized(!_isMinimized);
-	};
-	/**
-	* ID_MINI / ID_BASE: the small window keeps the route
-	*/
-	Navigation.setMinimized = function setMinimized(minimized) {
-		_isMinimized = !!minimized;
-		applyLayout();
-		clampWindowPosition();
-	};
-	/**
-	* Toggle the navigation window (show/hide)
-	*/
-	Navigation.toggle = function toggle() {
-		if ((this._host ? getComputedStyle(this._host).display : "none") !== "none") this.hide();
-		else this.show();
-	};
-	/**
-	* Show the navigation window: the route while there is one, else the search
-	*/
-	Navigation.show = function show() {
-		initializePathFindingWorker();
-		const mapName = getCurrentMap();
-		if (mapName && (!_mapData || _mapData.map !== mapName)) this.loadMap(mapName);
-		_displayMode = _finalTargetData ? DISPLAY.ROUTE : DISPLAY.SEARCH;
-		this.ui.show();
-		applyLayout();
-		clampWindowPosition();
-		this.focus();
-	};
-	/**
-	* Close the window: the guide stops with it, as in the client
-	*/
-	Navigation.hide = function hide() {
-		_isMinimized = false;
-		stopAnimatedSpritePreview(this.getRoot && this.getRoot().querySelector(".preview"));
-		this.resetNavigationState({ terminateWorker: true });
-		this.ui.hide();
-	};
-	Navigation.onKeyDown = function onKeyDown(event) {
-		if (this.isEditableFocused()) return;
-		const hostDisplay = this._host ? getComputedStyle(this._host).display : "none";
-		if ((event.which === KEYS.ESCAPE || event.key === "Escape") && hostDisplay !== "none") this.hide();
-	};
-	Navigation.captureKeyEvents = true;
-	/**
-	* Guide to a <NAVI> link's place ("map,x,y")
-	*/
-	Navigation.setNaviInfo = function setNaviInfo(naviInfo, displayName) {
-		const parts = naviInfo.split(",");
-		if (parts.length < 3) return;
-		const currentPos = getPlayerPosition();
-		this.navigateTo({
-			startMap: getCurrentMap(),
-			startX: currentPos.x,
-			startY: currentPos.y,
-			endMap: parts[0],
-			endX: parseInt(parts[1], 10),
-			endY: parseInt(parts[2], 10),
-			displayName,
-			force: true
-		});
-	};
-	/**
-	* Wait for map data to be loaded
-	*/
-	Navigation.waitForMapData = function waitForMapData(callback) {
-		const currentMap = getCurrentMap();
-		if (!_mapData || _mapData.map !== currentMap) {
-			if (currentMap && _loadingMapName !== currentMap) this.loadMap(currentMap);
-			setTimeout(() => {
-				Navigation.waitForMapData(callback);
-			}, 100);
-		} else callback.bind(this)();
-	};
-	/**
-	* Recalculate the current-map segment only when the active segment changes.
-	* This is what lets navigation continue after a map change without constantly
-	* rebuilding the path while the player is walking on the same map.
-	*/
-	Navigation.ensureNavigationSegment = function ensureNavigationSegment(currentMap, currentPos) {
-		if (!_finalTargetData || !currentMap || !currentPos) return;
-		const requestKey = getSegmentRequestKey(currentMap, _finalTargetData);
-		if (!requestKey || requestKey === _currentSegmentRequestKey || requestKey === _pendingSegmentRequestKey) return;
-		this.navigateTo({
-			startMap: currentMap,
-			startX: currentPos.x,
-			startY: currentPos.y,
-			endMap: _finalTargetData.airshipMap || _finalTargetData.map,
-			endX: _finalTargetData.x,
-			endY: _finalTargetData.y,
-			displayName: _finalTargetData.displayName,
-			isNpc: _finalTargetData.isNpc,
-			mapOnly: _finalTargetData.mapOnly,
-			force: true,
-			resumeSegment: true
-		});
-	};
-	/**
-	* Unified navigation function that handles both same-map and cross-map navigation
-	*/
-	Navigation.navigateTo = function navigateTo(options) {
-		const startMap = normalizeMapName(options.startMap);
-		const endMap = normalizeMapName(options.endMap);
-		const displayName = options.displayName;
-		const endX = Math.floor(Number(options.endX) || 0);
-		const endY = Math.floor(Number(options.endY) || 0);
-		const nextFinalTarget = {
-			map: endMap,
-			x: endX,
-			y: endY,
-			displayName,
-			airshipMap: String(options.airshipMap || options.endMap || "").replace(/\.gat$/, "").toLowerCase(),
-			isNpc: !!options.isNpc,
-			mapOnly: !!options.mapOnly
-		};
-		const finalTargetChanged = !_finalTargetData || _finalTargetData.map !== nextFinalTarget.map || _finalTargetData.airshipMap !== nextFinalTarget.airshipMap || !!_finalTargetData.isNpc !== nextFinalTarget.isNpc || !!_finalTargetData.mapOnly !== nextFinalTarget.mapOnly || Math.floor(Number(_finalTargetData.x) || 0) !== nextFinalTarget.x || Math.floor(Number(_finalTargetData.y) || 0) !== nextFinalTarget.y;
-		const requestKey = getSegmentRequestKey(startMap, nextFinalTarget);
-		const isNewGuide = (options.force || finalTargetChanged) && !options.resumeSegment && !options.silentRecalculate;
-		const sameMap = startMap === endMap;
-		if (isNewGuide && sameMap && !nextFinalTarget.mapOnly && !nextFinalTarget.isNpc && !isMapCentreRequest(endX, endY) && !isLoadedCellWalkable(endMap, endX, endY)) {
-			printRouteResult(ROUTE_RESULT.FAIL_TARGET);
-			return;
-		}
-		if (!options.force && !finalTargetChanged) {
-			if (requestKey && (requestKey === _currentSegmentRequestKey || requestKey === _pendingSegmentRequestKey)) return;
-		}
-		if (finalTargetChanged || options.force) {
-			this.clearPath();
-			resetPathFindingWorker();
-			_pendingSameMapResult = null;
-		}
-		_finalTargetData = nextFinalTarget;
-		_replayTarget = null;
-		if (isNewGuide) {
-			_displayMode = DISPLAY.ROUTE;
-			if (this._host && getComputedStyle(this._host).display === "none") this.show();
-		}
-		applyLayout();
-		if (nextFinalTarget.mapOnly && sameMap) {
-			_currentSegmentRequestKey = requestKey;
-			_pendingSegmentRequestKey = "";
-			_targetData = null;
-			_path = [];
-			clearWorldFootsteps();
-			refreshRouteTexts();
-			if (isNewGuide) printRouteResult(this.targetResult && this.targetResult.type === "MOB" ? ROUTE_RESULT.MOB_TO_MAP_SUCCESS : ROUTE_RESULT.MAP_TO_MAP_SUCCESS);
-			this.resetNavigationState({ keepSearch: true });
-			this.updateAirshipButton();
-			return;
-		}
-		if (isNewGuide) {
-			if (sameMap && Math.abs(Math.floor(Number(options.startX)) - endX) <= 1 && Math.abs(Math.floor(Number(options.startY)) - endY) <= 1) printRouteResult(ROUTE_RESULT.HERE);
-		}
-		const warpTypes = getAllowedWarpTypes();
-		const path = MapPathFinder.findPathBetweenMaps(startMap, options.startX, options.startY, endMap, endX, endY, warpTypes);
-		if (isNewGuide && !(sameMap && Math.abs(Math.floor(Number(options.startX)) - endX) <= 1 && Math.abs(Math.floor(Number(options.startY)) - endY) <= 1)) {
-			if (!path || !path.length) printRouteResult(ROUTE_RESULT.FAIL_ROUTE);
-			else if (!sameMap) printRouteResult(ROUTE_RESULT.ROUTE_SUCCESS);
-			else _pendingSameMapResult = nextFinalTarget.isNpc;
-		}
-		if (path && path.length > 0) {
-			_pendingSegmentRequestKey = requestKey;
-			publishNavigationRoute(true, path, startMap, endMap, displayName);
-			const target = path[0];
-			this.waitForMapData(function() {
-				const useMapCenterFallback = target.x === -1 && target.y === -1;
-				if (!useMapCenterFallback && (target.x < 0 || target.y < 0 || target.map === _mapData.map && (target.x >= _mapData.width || target.y >= _mapData.height))) {
-					printSameMapResult(null);
-					this.clear();
-					return;
-				}
-				let walkableCell;
-				if (useMapCenterFallback) {
-					const centerX = Math.floor(_mapData.width / 2);
-					const centerY = Math.floor(_mapData.height / 2);
-					let bestDistance = 1e400;
-					for (let y = 0; y < _mapData.height; y++) for (let x = 0; x < _mapData.width; x++) {
-						if (!(_mapData.cellTypes[x + y * _mapData.width] & _mapData.walkableType)) continue;
-						const distance = (x - centerX) ** 2 + (y - centerY) ** 2;
-						if (distance < bestDistance) {
-							bestDistance = distance;
-							walkableCell = {
-								x,
-								y
-							};
-						}
-					}
-					if (walkableCell && _finalTargetData && normalizeMapName(target.map) === _finalTargetData.map) {
-						_finalTargetData.centreCell = walkableCell;
-						if (isAtCell({
-							x: Math.floor(Number(options.startX)),
-							y: Math.floor(Number(options.startY))
-						}, walkableCell)) {
-							if (_pendingSameMapResult !== null) {
-								_pendingSameMapResult = null;
-								printRouteResult(ROUTE_RESULT.HERE);
-							}
-							this.clear();
-							return;
-						}
-					}
-				} else walkableCell = this.findClosestWalkableCell(target.x, target.y);
-				if (walkableCell) {
-					_targetData = {
-						x: walkableCell.x,
-						y: walkableCell.y,
-						map: target.map,
-						displayName
-					};
-					this.findPath(options.startX, options.startY, _targetData.x, _targetData.y);
-				} else {
-					printSameMapResult(null);
-					this.clear();
-				}
-			});
-		} else {
-			_currentSegmentRequestKey = requestKey;
-			_pendingSegmentRequestKey = "";
-			_targetData = null;
-			publishNavigationRoute(false);
-			clearWorldFootsteps();
-			refreshRouteTexts();
-		}
-	};
-	/**
-	* The world map's Kafra: an npc sprite animated in a canvas
-	*/
-	Navigation.renderNpcSprite = function renderNpcSprite(canvas, npcClassId = 117) {
-		if (!canvas) return null;
-		loadSpritePreview(canvas, canvas, {
-			type: "NPC",
-			classId: npcClassId
-		}, null);
-		return () => stopAnimatedSpritePreview(canvas);
-	};
-	/**
-	* CNaviData::FindMobByTitle: the first Navi_Mob entry with that sprite name
-	* (its title), its name in English when the translation has it
-	*
-	* @param {string} title
-	* @return {?object}
-	*/
-	Navigation.findMobByTitle = function findMobByTitle(title) {
-		if (!title) return null;
-		for (const info of getNaviInfos()) {
-			const mob = info.mobs.find((object) => object.title === title);
-			if (mob) return mob;
-		}
-		return null;
-	};
-	/**
-	* DrawActionSprite for another window: a Navi_Mob's sprite fitted in a
-	* size x size square of `canvas`, animated, without a background
-	*
-	* @param {HTMLCanvasElement} canvas
-	* @param {object} mob - from findMobByTitle
-	* @param {number} size
-	* @return {function} stops it
-	*/
-	Navigation.renderMobSprite = function renderMobSprite(canvas, mob, size) {
-		loadSpritePreview(canvas, canvas, {
-			type: "MOB",
-			id: mobJob(mob),
-			sprite: mob.title
-		}, null, size);
-		return () => stopAnimatedSpritePreview(canvas);
-	};
-	/**
-	* Another window's search (the adventure guide's: searchText, then
-	* UpdateSearchResults, the first group's first entry selected and
-	* SelectNodeState), the window shown on the search
-	*
-	* @param {string} text
-	* @param {number} [searchType] SEARCH.*: what is looked for, whatever type
-	*  the player chose last (the client keeps that one, and so can find nothing)
-	* @return {boolean} whether an entry was found and is shown
-	*/
-	Navigation.searchFor = function searchFor(text, searchType) {
-		if (!this.__active) this.append();
-		this.show();
-		if (typeof searchType === "number") setSearchType(searchType);
-		this.getRoot().querySelector(".search-input").value = text;
-		this.onSearch();
-		const found = !!_currentState;
-		_displayMode = DISPLAY.SEARCH;
-		applyLayout();
-		return found;
-	};
-	/**
-	* ID_CHARGE: switch between the route and the search, while there is a route
-	*/
-	Navigation.onBack = function onBack() {
-		if (!_finalTargetData) return;
-		_displayMode = _displayMode === DISPLAY.ROUTE ? DISPLAY.SEARCH : DISPLAY.ROUTE;
-		applyLayout();
-	};
-	/**
-	* ID_CLOSE: on the route, ask (MSI_NAVIGATION_GOEXIT) and stop guiding;
-	* on the search, close the window
-	*/
-	Navigation.onClose = function onClose() {
-		if (_finalTargetData && _displayMode === DISPLAY.ROUTE) {
-			if (_closePrompt) return;
-			_closePrompt = UIManager.showPromptBox(getWindowMessage(MSI$22.GOEXIT, "Do you want to end navigation?"), "ok", "cancel", () => {
-				_closePrompt = null;
-				this.resetNavigationState({ keepSearch: true });
-				_displayMode = DISPLAY.SEARCH;
-				applyLayout();
-			}, () => {
-				_closePrompt = null;
-			});
-			return;
-		}
-		this.hide();
-	};
-	Navigation_default = UIManager.addComponent(Navigation);
-}));
 // src/UI/Components/WorldMap/WorldMapMonsterTooltip.js
 function createTextElement(className, text) {
 	const element = document.createElement("span");
@@ -230171,6 +225740,17 @@ var init_WorldMapServiceOverlay = __esmMin((() => {
 		])
 	})]);
 }));
+// src/UI/Components/Navigation/NavigationRouteState.js
+function getNavigationRoute() {
+	return currentRoute;
+}
+function setNavigationRoute(route) {
+	currentRoute = route;
+}
+var currentRoute;
+var init_NavigationRouteState = __esmMin((() => {
+	currentRoute = null;
+}));
 // src/UI/Components/WorldMap/WorldMap.js
 /**
 * Create WorldMap list of maps (select Element)
@@ -230230,12 +225810,13 @@ function onWorldMapSectionClick(e) {
 	if (!section) return;
 	const displayName = section.getAttribute("data-displayname") || "";
 	const mapId = section.id;
-	Navigation_default.show();
-	const input = Navigation_default.getRoot().querySelector(".search-input");
+	const Navigation = UIManager.getComponent("Navigation");
+	Navigation.show();
+	const input = Navigation.getRoot().querySelector(".search-input");
 	if (input) input.value = displayName || mapId;
-	if (Navigation_default.navigateToMap) Navigation_default.navigateToMap(mapId, displayName || mapId);
-	else Navigation_default.onSearch(true);
-	Navigation_default.focus();
+	if (Navigation.navigateToMap) Navigation.navigateToMap(mapId, displayName || mapId);
+	else Navigation.onSearch(true);
+	Navigation.focus();
 }
 function normalizeWorldMapName(mapName) {
 	return String(mapName || "").replace(/\.gat$/i, "").toLowerCase();
@@ -230555,7 +226136,7 @@ function onWorldMapMouseOver(e) {
 		sections: _activeWorldMapData?.maps || [],
 		getTownInfo: (mapId) => DB.getTownInfo(mapId),
 		isVisible: (mapSection) => (isEpisodeInRange(mapSection, WorldMap.settings.episode) || WorldMap.settings.add.includes(mapSection.id)) && !WorldMap.settings.remove.includes(mapSection.id),
-		renderKafraSprite: (canvas) => Navigation_default.renderNpcSprite(canvas, 117),
+		renderKafraSprite: (canvas) => Navigation.renderNpcSprite(canvas, 117),
 		airplaneSrc: `${DB.INTERFACE_PATH}worldview_interface/wv_airplen32.bmp`,
 		loadAsset: (path, onLoad) => Client.loadFile(path, onLoad)
 	});
@@ -230801,7 +226382,6 @@ var init_WorldMap = __esmMin((() => {
 	init_NavigationEra();
 	init_WorldMap$2();
 	init_WorldMap$1();
-	init_Navigation();
 	init_WorldMapMonsterTooltip();
 	init_WorldMapServiceOverlay();
 	init_NavigationRouteState();
@@ -231209,6 +226789,97 @@ var init_NpcMenu = __esmMin((() => {
 	*/
 	NpcMenu.onSelectMenu = function onSelectMenu() {};
 	NpcMenu_default = UIManager.addComponent(NpcMenu);
+}));
+// src/DB/System/Formatting.js
+function formatUnixDate$1(unixTimestamp) {
+	const d = /* @__PURE__ */ new Date(unixTimestamp * 1e3);
+	return String(d.getMonth() + 1).padStart(2, "0") + "/" + String(d.getDate()).padStart(2, "0") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+function formatMsgToHtml(msg) {
+	let hasOpenSpan = false;
+	msg = msg.replace(/\^([0-9a-fA-F]{6})/g, (_, color) => {
+		const close = hasOpenSpan ? "</span>" : "";
+		hasOpenSpan = true;
+		return close + `<span style="color:#${color}">`;
+	});
+	if (hasOpenSpan) msg += "</span>";
+	return msg;
+}
+// src/UI/GUI/TextMarkup.js
+function escapeAttribute(value) {
+	return String(value).replace(/[&"<>]/g, (c) => ATTR_ESCAPES[c]);
+}
+/**
+* Drop the colour codes (chat lines have one colour)
+*
+* @param {string} text
+* @return {string}
+*/
+function stripColorCodes(text) {
+	return String(text).replace(COLOR_CODE$1, "");
+}
+/**
+* Colour codes to spans, each closing the one before
+*
+* @param {string} text
+* @return {string}
+*/
+function colorCodesToHtml(text) {
+	return formatMsgToHtml(String(text));
+}
+/**
+* One link: span.ro-link.<kind>-link, its <INFO> arguments in data-link-info
+*
+* @param {string} tag - ITEM, NAVI, QUEST, TIPBOX, URL or ITEMLINK
+* @param {string} name - the text shown
+* @param {string} info - the <INFO> arguments, comma separated
+* @return {string}
+*/
+function linkHtml(tag, name, info = "") {
+	const kind = LINK_KIND[tag];
+	const text = stripColorCodes(name);
+	return `<span class="ro-link ${kind}-link" data-link="${kind}" data-link-info="${escapeAttribute(info)}" data-link-name="${escapeAttribute(text)}">${text}</span>`;
+}
+/**
+* All of the markup: links, then colours, with each link kept out of the
+* colour around it
+*
+* @param {string} text
+* @return {string}
+*/
+function markupToHtml(text) {
+	if (!text) return "";
+	const links = [];
+	return colorCodesToHtml(String(text).replace(LINK_TAG, (match, tag, name, info) => {
+		links.push(linkHtml(tag, name, info));
+		return `\uE000${links.length - 1}\uE001`;
+	})).replace(LINK_MARK, (match, index) => links[index]);
+}
+var COLOR_CODE$1, LINK_TAG, LINK_KIND, LINK_MARK, LINK_CSS, ATTR_ESCAPES;
+var init_TextMarkup = __esmMin((() => {
+	COLOR_CODE$1 = /\^[0-9A-Fa-f]{6}/g;
+	LINK_TAG = /<(ITEMLINK|ITEM|NAVI|QUEST|TIPBOX|URL)>([\s\S]*?)(?:<INFO>([\s\S]*?)<\/INFO>)?<\/\1>/g;
+	LINK_KIND = {
+		ITEMLINK: "item",
+		ITEM: "item",
+		NAVI: "navi",
+		QUEST: "quest",
+		TIPBOX: "tip",
+		URL: "url"
+	};
+	LINK_MARK = /\uE000(\d+)\uE001/g;
+	LINK_CSS = `
+.ro-link { color: #4a93f4; text-decoration: underline; cursor: pointer; }
+.ro-link:hover { color: #6478ff; }
+.ro-link.url-link { color: #00a3e6; }
+.ro-link.url-link:hover { color: #00b7ef; }
+`;
+	ATTR_ESCAPES = {
+		"&": "&amp;",
+		"\"": "&quot;",
+		"<": "&lt;",
+		">": "&gt;"
+	};
 }));
 // src/UI/Components/NpcBox/NpcBox.js
 function _isVisible$1(el) {
@@ -234065,12 +229736,12 @@ var init_AgencyService = __esmMin((() => {
 * @param {function} callback
 */
 function loadImage$2(path, callback) {
-	if (_images$5[path]) {
-		callback(_images$5[path]);
+	if (_images$6[path]) {
+		callback(_images$6[path]);
 		return;
 	}
 	Client.loadFile(DB.INTERFACE_PATH + path, (url) => {
-		_images$5[path] = url;
+		_images$6[path] = url;
 		callback(url);
 	});
 }
@@ -234098,7 +229769,7 @@ function textWidth$2(text, size = 12) {
 * @param {string} [fallback]
 * @return {string}
 */
-function message$4(id, fallback) {
+function message$5(id, fallback) {
 	return DB.getMessage(id, fallback).replace(/\\'/g, "'");
 }
 /**
@@ -234235,7 +229906,7 @@ function jobSlot(element, role, selected) {
 		button.setImages(images());
 	});
 	element.title = "";
-	element.dataset.tooltip = message$4(role.msg);
+	element.dataset.tooltip = message$5(role.msg);
 	return {
 		selected: () => on,
 		setSelected(value) {
@@ -234251,7 +229922,7 @@ function jobSlot(element, role, selected) {
 * @return {string}
 */
 function purposeName(type) {
-	return PURPOSES[type] ? message$4(PURPOSES[type]) : "";
+	return PURPOSES[type] ? message$5(PURPOSES[type]) : "";
 }
 /**
 * UIComboBoxDef2Wnd: the chosen purpose, btn_dropdown at its right, and the
@@ -234270,7 +229941,7 @@ function comboBox(element, onSelect) {
 	PURPOSES.forEach((msg, index) => {
 		const option = document.createElement("div");
 		option.className = "option";
-		option.textContent = message$4(msg);
+		option.textContent = message$5(msg);
 		option.addEventListener("mousedown", (event) => event.stopPropagation());
 		option.addEventListener("mouseup", (event) => {
 			if (event.button === 0) {
@@ -234288,7 +229959,7 @@ function comboBox(element, onSelect) {
 	const combo = {
 		select(index) {
 			selected = index;
-			label.textContent = message$4(PURPOSES[index]);
+			label.textContent = message$5(PURPOSES[index]);
 			element.classList.remove("open");
 			options.querySelectorAll(".option").forEach((option, i) => option.classList.toggle("selected", i === index));
 		},
@@ -234374,18 +230045,18 @@ function wrapText(text, width) {
 */
 function fillWarning(element) {
 	element.textContent = "";
-	wrapText(message$4(3370), 40).forEach((line) => {
+	wrapText(message$5(3370), 40).forEach((line) => {
 		const div = document.createElement("div");
 		div.textContent = line;
 		element.appendChild(div);
 	});
 }
-var AGENCY_PATH, _images$5, _canvas$1, BASIC_FACES, ROLES, PURPOSES;
+var AGENCY_PATH, _images$6, _canvas$1, BASIC_FACES, ROLES, PURPOSES;
 var init_AgencyWidgets = __esmMin((() => {
 	init_DBManager();
 	init_Client();
 	AGENCY_PATH = "uiadventureragency/";
-	_images$5 = {};
+	_images$6 = {};
 	_canvas$1 = document.createElement("canvas").getContext("2d");
 	BASIC_FACES = {
 		normal: "out",
@@ -234452,7 +230123,7 @@ function resetButton(element) {
 	element.replaceWith(copy);
 	return copy;
 }
-var MSI$21, AgencyRegister, _controls$1, _position$6, AgencyRegister_default;
+var MSI$22, AgencyRegister, _controls$1, _position$6, AgencyRegister_default;
 var init_AgencyRegister = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -234465,7 +230136,7 @@ var init_AgencyRegister = __esmMin((() => {
 	init_AgencyRegister$2();
 	init_AgencyCommon();
 	init_AgencyRegister$1();
-	MSI$21 = {
+	MSI$22 = {
 		LEVEL: 408,
 		JOB: 504,
 		REGISTER_ADVENTURER_AGENCY: 3356,
@@ -234487,14 +230158,14 @@ var init_AgencyRegister = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyRegister");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$4(MSI$21.REGISTER_ADVENTURER_AGENCY);
+		root.querySelector(".title").textContent = message$5(MSI$22.REGISTER_ADVENTURER_AGENCY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$4(MSI$21.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$4(MSI$21.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$4(MSI$21.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$4(MSI$21.JOB);
-		root.querySelector(".memoLabel").textContent = message$4(MSI$21.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$5(MSI$22.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$5(MSI$22.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$5(MSI$22.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$5(MSI$22.JOB);
+		root.querySelector(".memoLabel").textContent = message$5(MSI$22.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll("input").forEach((input) => {
 			input.addEventListener("mousedown", (event) => event.stopPropagation());
@@ -234540,7 +230211,7 @@ var init_AgencyRegister = __esmMin((() => {
 		_controls$1.types.select(0);
 		_controls$1.roles.forEach((role) => role.setSelected(true));
 		const registered = AgencyService.registered;
-		this.button = basicButton(resetButton(root.querySelector(".register")), message$4(registered ? MSI$21.ADVEN_REWRITE : MSI$21.ADVEN_REGISTER), null, () => this.submit());
+		this.button = basicButton(resetButton(root.querySelector(".register")), message$5(registered ? MSI$22.ADVEN_REWRITE : MSI$22.ADVEN_REGISTER), null, () => this.submit());
 		if (info) {
 			_controls$1.roles.forEach((role, index) => role.setSelected(info[ROLES[index].key]));
 			root.querySelector(".minimum").value = String(info.minimumLevel);
@@ -234557,7 +230228,7 @@ var init_AgencyRegister = __esmMin((() => {
 	AgencyRegister.submit = function submit() {
 		const root = this.getRoot();
 		if (!(SessionStorage_default.hasParty && SessionStorage_default.isPartyLeader)) {
-			ChatBox_default.addText(message$4(MSI$21.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$5(MSI$22.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			this.remove();
 			return;
 		}
@@ -234567,7 +230238,7 @@ var init_AgencyRegister = __esmMin((() => {
 		if (!isDigits(minimum.value)) minimum.value = low;
 		if (!isDigits(maximum.value)) maximum.value = high;
 		if (Number(minimum.value) > Number(maximum.value)) {
-			ChatBox_default.addText(message$4(MSI$21.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$5(MSI$22.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			return;
 		}
 		const info = {
@@ -234583,10 +230254,10 @@ var init_AgencyRegister = __esmMin((() => {
 		};
 		AgencyService.requestRegistration(info).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$4(MSI$21.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$5(MSI$22.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$4(MSI$21.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$5(MSI$22.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			const board = UIManager.getComponent("AdventurerAgency");
 			if (board.__active) board.refresh();
 			else board.open();
@@ -234627,7 +230298,7 @@ var init_AgencyApply$1 = __esmMin((() => {
 	AgencyApply_default$1 = "/*\r\n * UIApplyForPartyWnd: 220x190 on bg_agency_register, drawn by Paint.\r\n */\r\n#AgencyApply {\r\n	width: 220px;\r\n	height: 190px;\r\n}\r\n\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .leader {\r\n	top: 25px;\r\n}\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .levels {\r\n	top: 49px;\r\n}\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .purpose {\r\n	top: 73px;\r\n}\r\n#AgencyApply .jobLabel {\r\n	top: 97px;\r\n}\r\n#AgencyApply .memoLabel,\r\n#AgencyApply .memo {\r\n	top: 121px;\r\n}\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .jobLabel,\r\n#AgencyApply .memoLabel {\r\n	left: 10px;\r\n	width: 48px;\r\n}\r\n#AgencyApply .leader {\r\n	left: 60px;\r\n	width: 119px;\r\n}\r\n#AgencyApply .levels,\r\n#AgencyApply .purpose,\r\n#AgencyApply .memo {\r\n	left: 60px;\r\n	width: 156px;\r\n}\r\n#AgencyApply .role {\r\n	top: 95px;\r\n}\r\n#AgencyApply .role[data-role='0'] {\r\n	left: 60px;\r\n}\r\n#AgencyApply .role[data-role='1'] {\r\n	left: 78px;\r\n}\r\n#AgencyApply .role[data-role='2'] {\r\n	left: 96px;\r\n}\r\n#AgencyApply .role[data-role='3'] {\r\n	left: 114px;\r\n}\r\n\r\n#AgencyApply .basic {\r\n	top: 165px;\r\n}\r\n#AgencyApply .whisper {\r\n	left: 51px;\r\n}\r\n#AgencyApply .join {\r\n	left: 108px;\r\n}\r\n#AgencyApply .closebutton {\r\n	left: 173px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyApply.js
-var MSI$20, AgencyApply, _info, _position$5, AgencyApply_default;
+var MSI$21, AgencyApply, _info, _position$5, AgencyApply_default;
 var init_AgencyApply = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -234643,7 +230314,7 @@ var init_AgencyApply = __esmMin((() => {
 	init_AgencyApply$2();
 	init_AgencyCommon();
 	init_AgencyApply$1();
-	MSI$20 = {
+	MSI$21 = {
 		YOU_ARE_ALREADY_IN_PARTY: 79,
 		LEVEL: 408,
 		JOB: 504,
@@ -234665,23 +230336,23 @@ var init_AgencyApply = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyApply");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$4(MSI$20.ADVEN_JOIN_PARTY);
+		root.querySelector(".title").textContent = message$5(MSI$21.ADVEN_JOIN_PARTY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$4(MSI$20.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$4(MSI$20.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$4(MSI$20.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$4(MSI$20.JOB);
-		root.querySelector(".memoLabel").textContent = message$4(MSI$20.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$5(MSI$21.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$5(MSI$21.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$5(MSI$21.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$5(MSI$21.JOB);
+		root.querySelector(".memoLabel").textContent = message$5(MSI$21.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll(".role").forEach((element, index) => {
-			element.dataset.tooltip = message$4(ROLES[index].msg);
+			element.dataset.tooltip = message$5(ROLES[index].msg);
 		});
-		basicButton(root.querySelector(".whisper"), message$4(MSI$20.CHAT_WITH_PARTYMASTER), null, () => {
+		basicButton(root.querySelector(".whisper"), message$5(MSI$21.CHAT_WITH_PARTYMASTER), null, () => {
 			if (_info) WhisperBox.show(_info.characterName);
 		});
-		basicButton(root.querySelector(".join"), message$4(MSI$20.ASK_JOIN), null, () => this.join());
-		basicButton(root.querySelector(".closebutton"), message$4(MSI$20.CLOSE), null, () => this.remove());
+		basicButton(root.querySelector(".join"), message$5(MSI$21.ASK_JOIN), null, () => this.join());
+		basicButton(root.querySelector(".closebutton"), message$5(MSI$21.CLOSE), null, () => this.remove());
 		tooltips(frame, root.querySelector(".overlay"));
 	};
 	/**
@@ -234724,19 +230395,19 @@ var init_AgencyApply = __esmMin((() => {
 	*/
 	AgencyApply.join = function join() {
 		if (!_info) return;
-		const error = (id) => ChatBox_default.addText(message$4(id), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+		const error = (id) => ChatBox_default.addText(message$5(id), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 		AgencyService.requestInfo(_info.accountId).then((info) => {
 			if (info === void 0) return;
 			if (info === null) {
-				error(MSI$20.NO_PARTY_FOUND);
+				error(MSI$21.NO_PARTY_FOUND);
 				this.remove();
 				return;
 			}
 			UIManager.getComponent("AdventurerAgency").updateListing(info);
 			if (this.__active) this.setInfo(info);
 			const level = SessionStorage_default.Entity && SessionStorage_default.Entity.clevel || 1;
-			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$20.CANNOT_APPLY_LEVEL);
-			else if (SessionStorage_default.hasParty) error(MSI$20.YOU_ARE_ALREADY_IN_PARTY);
+			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$21.CANNOT_APPLY_LEVEL);
+			else if (SessionStorage_default.hasParty) error(MSI$21.YOU_ARE_ALREADY_IN_PARTY);
 			else {
 				const pkt = new PACKET.CZ.PARTY_REQ_MASTER_TO_JOIN();
 				pkt.CID = info.characterId;
@@ -234872,7 +230543,7 @@ function fillRow(row, info) {
 	text("note", info.memo);
 	row.repaint();
 }
-var MSI$19, WIDTH$15, HEIGHT$22, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$2, _own, _controls, _position$4, AdventurerAgency_default;
+var MSI$20, WIDTH$15, HEIGHT$22, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$2, _own, _controls, _position$4, AdventurerAgency_default;
 var init_AdventurerAgency = __esmMin((() => {
 	init_SessionStorage();
 	init_Renderer();
@@ -234889,7 +230560,7 @@ var init_AdventurerAgency = __esmMin((() => {
 	init_AdventurerAgency$2();
 	init_AgencyCommon();
 	init_AdventurerAgency$1();
-	MSI$19 = {
+	MSI$20 = {
 		PARTY_RECRUIT_ERROR: 2047,
 		CLOSE: 3045,
 		ADVEN_SEARCH: 3366,
@@ -234917,7 +230588,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AdventurerAgency");
 		paintImage(frame, `${AGENCY_PATH}bg_agencylist.bmp`);
-		root.querySelector(".title").textContent = message$4(MSI$19.ADVENTURER_AGENCY_LIST);
+		root.querySelector(".title").textContent = message$5(MSI$20.ADVENTURER_AGENCY_LIST);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
 		root.querySelectorAll("input").forEach((input) => {
@@ -234928,14 +230599,14 @@ var init_AdventurerAgency = __esmMin((() => {
 				if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) this.search(false);
 			});
 		});
-		root.querySelector(".memo").placeholder = message$4(MSI$19.INPUT_SEARCH_TEXT);
+		root.querySelector(".memo").placeholder = message$5(MSI$20.INPUT_SEARCH_TEXT);
 		const roles = ROLES.map((role, index) => jobSlot(root.querySelector(`.role[data-role="${index}"]`), role, false));
 		const types = comboBox(root.querySelector(".types"), () => {});
 		const search = root.querySelector(".search");
-		search.querySelector(".label").textContent = message$4(MSI$19.ADVEN_SEARCH);
+		search.querySelector(".label").textContent = message$5(MSI$20.ADVEN_SEARCH);
 		bitmapButton$1(search, agencyImages("btn_search"), () => this.search(false));
 		const reset = root.querySelector(".reset");
-		reset.querySelector(".label").textContent = message$4(MSI$19.ADVEN_RESET);
+		reset.querySelector(".label").textContent = message$5(MSI$20.ADVEN_RESET);
 		bitmapButton$1(reset, agencyImages("btn_initialize", "btn_initialize"), () => this.resetSearch());
 		const refresh = bitmapButton$1(root.querySelector(".refresh"), agencyImages("btn_refresh"), () => {
 			_page$3 = 1;
@@ -234976,9 +230647,9 @@ var init_AdventurerAgency = __esmMin((() => {
 			down: `${AGENCY_PATH}btn_recruiting_press.bmp`,
 			disabled: `${AGENCY_PATH}btn_recruiting_disable.bmp`
 		}, () => _own, (info) => this.openRegister(info));
-		basicButton(root.querySelector(".closebutton"), message$4(MSI$19.CLOSE), 42, () => this.remove());
+		basicButton(root.querySelector(".closebutton"), message$5(MSI$20.CLOSE), 42, () => this.remove());
 		const stopElement = root.querySelector(".stop");
-		const stop = basicButton(stopElement, message$4(MSI$19.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
+		const stop = basicButton(stopElement, message$5(MSI$20.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
 		stopElement.style.right = `57px`;
 		tooltips(frame, root.querySelector(".overlay"));
 		_controls = {
@@ -235162,7 +230833,7 @@ var init_AdventurerAgency = __esmMin((() => {
 			show(stopElement, registered);
 			stop.setDisabled(!registered);
 		} else {
-			recruitElement.dataset.tooltip = message$4(MSI$19.PARTY_RECRUIT_ERROR);
+			recruitElement.dataset.tooltip = message$5(MSI$20.PARTY_RECRUIT_ERROR);
 			show(ownElement, false);
 			show(recruitElement, true);
 			recruit.setDisabled(true);
@@ -235211,10 +230882,10 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (!AgencyService.registered) return;
 		AgencyService.requestStop(SessionStorage_default.AID).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$4(MSI$19.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$5(MSI$20.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$4(MSI$19.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$5(MSI$20.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			if (this.__active) {
 				_controls.stop.setDisabled(true);
 				this.refresh();
@@ -237063,7 +232734,7 @@ function msg$5([name, id], defaultText) {
 * @return {string}
 */
 function formatDelay(ms) {
-	return formatDecimal(ms / 1e3, 3, true) + msg$5(MSI$18.SECOND, " sec");
+	return formatDecimal(ms / 1e3, 3, true) + msg$5(MSI$19.SECOND, " sec");
 }
 /**
 * The skill's name: the first line of its description, as the client takes it
@@ -237075,7 +232746,7 @@ function formatDelay(ms) {
 function skillTitle(skillId) {
 	return (String(DB.getSkillDescription(skillId) || "").split(/\r?\n/)[0] || "").replace(/\^[0-9a-fA-F]{6}/g, "").trim() || DB.getSkillName(skillId) || "";
 }
-var MSI$18, LIST_TOP, ROW_HEIGHT$3, SkillDelayInfo, SkillDelayInfo_default;
+var MSI$19, LIST_TOP, ROW_HEIGHT$3, SkillDelayInfo, SkillDelayInfo_default;
 var init_SkillDelayInfo = __esmMin((() => {
 	init_DBManager();
 	init_SkillConst();
@@ -237089,7 +232760,7 @@ var init_SkillDelayInfo = __esmMin((() => {
 	init_Elements();
 	init_SkillDelayInfo$2();
 	init_SkillDelayInfo$1();
-	MSI$18 = {
+	MSI$19 = {
 		SECOND: ["MSI_SECOND", 1808],
 		DISABLE_FIXEDCASTING_REDUCTION: ["MSI_SKILL_DELAY_FLAG_DISABLE_FIXEDCASTING_REDUCTION", 4329],
 		NOREDUCT: ["MSI_SKILL_DELAY_FLAG_NOREDUCT", 4330],
@@ -237148,13 +232819,13 @@ var init_SkillDelayInfo = __esmMin((() => {
 			list.appendChild(el);
 		});
 		const lines = [];
-		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$5(MSI$18.DISABLE_FIXEDCASTING_REDUCTION, ""));
+		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$5(MSI$19.DISABLE_FIXEDCASTING_REDUCTION, ""));
 		if (flag & SKILL_DELAY_FLAG.NOREDUCT) {
 			if (lines.length) lines.push("");
-			lines.push(msg$5(MSI$18.NOREDUCT, ""));
+			lines.push(msg$5(MSI$19.NOREDUCT, ""));
 		}
 		if (skillId === SkillConst_default.SO_EL_ACTION) {
-			const text = msg$5(MSI$18.SO_EL_ACTION, "");
+			const text = msg$5(MSI$19.SO_EL_ACTION, "");
 			if (text) lines.push(text);
 		}
 		const listBottom = LIST_TOP + rows.length * ROW_HEIGHT$3;
@@ -242229,7 +237900,7 @@ function keyLabel(text, place) {
 	}
 	return label;
 }
-var MSI$17, WIDTH$14, HEIGHT$21, SKINS, KEY_BITMAPS, message$3, HotkeyGuide, _entries$2, _bitmaps$5, HotkeyGuide_default;
+var MSI$18, WIDTH$14, HEIGHT$21, SKINS, KEY_BITMAPS, message$4, HotkeyGuide, _entries$2, _bitmaps$5, HotkeyGuide_default;
 var init_HotkeyGuide = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -242243,7 +237914,7 @@ var init_HotkeyGuide = __esmMin((() => {
 	init_Elements();
 	init_HotkeyGuide$2();
 	init_HotkeyGuide$1();
-	MSI$17 = {
+	MSI$18 = {
 		OPTION: 3129,
 		CLOSE: 3045,
 		ZOOM_IN: 3132,
@@ -242275,7 +237946,7 @@ var init_HotkeyGuide = __esmMin((() => {
 		"hotkey_guide/bt_mid.bmp",
 		"hotkey_guide/bt_right.bmp"
 	];
-	message$3 = (id) => MSI_NAMES[id] ? DB.getClientMessage(MSI_NAMES[id], id, "") : DB.getMessage(id, "");
+	message$4 = (id) => MSI_NAMES[id] ? DB.getClientMessage(MSI_NAMES[id], id, "") : DB.getMessage(id, "");
 	HotkeyGuide = new GUIComponent("HotkeyGuide", HotkeyGuide_default$1);
 	HotkeyGuide.render = () => HotkeyGuide_default$2;
 	HotkeyGuide.captureKeyEvents = true;
@@ -242300,18 +237971,18 @@ var init_HotkeyGuide = __esmMin((() => {
 		const labels = root.querySelector(".labels");
 		Object.keys(LABELS$1).forEach((code) => {
 			const [, key, altKey] = LABELS$1[code];
-			const text = labelText(Number(code), message$3);
+			const text = labelText(Number(code), message$4);
 			[key, altKey].forEach((place) => {
 				if (!place) return;
 				labels.appendChild(keyLabel(text, place));
 			});
 		});
 		root.querySelectorAll("[data-msg]").forEach((element) => {
-			const text = message$3(Number(element.dataset.msg));
+			const text = message$4(Number(element.dataset.msg));
 			if (text) element.textContent = text;
 		});
-		root.querySelector(".caption.option").textContent = `${message$3(MSI$17.OPTION)} / ${message$3(MSI$17.CLOSE)}`;
-		root.querySelector(".caption.zoom").textContent = `${message$3(MSI$17.ZOOM_IN)} / ${message$3(MSI$17.ZOOM_OUT)}`;
+		root.querySelector(".caption.option").textContent = `${message$4(MSI$18.OPTION)} / ${message$4(MSI$18.CLOSE)}`;
+		root.querySelector(".caption.zoom").textContent = `${message$4(MSI$18.ZOOM_IN)} / ${message$4(MSI$18.ZOOM_OUT)}`;
 		const entries = root.querySelector(".entries");
 		ENTRIES.forEach(([id], index) => {
 			const left = Math.floor(index / 6) * 246;
@@ -242320,7 +237991,7 @@ var init_HotkeyGuide = __esmMin((() => {
 			button.className = "tab";
 			button.style.left = `${left + 26}px`;
 			button.style.top = `${top + 310}px`;
-			button.textContent = message$3(id);
+			button.textContent = message$4(id);
 			button.dataset.index = String(index);
 			entries.appendChild(button);
 			const key = document.createElement("div");
@@ -242396,7 +238067,7 @@ var init_HotkeyGuide = __esmMin((() => {
 		const root = this.getRoot();
 		const shortcuts = ShortCutPreferences.ShortCuts || {};
 		const keyName = (code) => KEYS.toReadableKey(code);
-		_entries$2 = ENTRIES.map(([, name]) => entryKeys(name, shortcuts, message$3, keyName));
+		_entries$2 = ENTRIES.map(([, name]) => entryKeys(name, shortcuts, message$4, keyName));
 		root.querySelectorAll(".entries .key").forEach((key, index) => {
 			key.textContent = _entries$2[index].text;
 		});
@@ -248287,7 +243958,7 @@ function wrapPixelText(text, width, { measure = textWidth$1 } = {}) {
 * @param {number} width - in characters
 * @return {Array<string>}
 */
-function wrapRichText(text, width) {
+function wrapRichText$1(text, width) {
 	const lines = [];
 	const end = text.length;
 	let begin = 0;
@@ -248693,15 +244364,15 @@ var init_AchievementTracking = __esmMin((() => {
 	_tracked = [];
 }));
 // src/UI/Components/Achievement/AchScrollBar.js
-function getImage(key) {
-	if (!_images$4[key]) {
+function getImage$1(key) {
+	if (!_images$5[key]) {
 		const image = new Image();
-		_images$4[key] = image;
-		Client.loadFile(DB.INTERFACE_PATH + IMAGE_FILES[key], (uri) => {
+		_images$5[key] = image;
+		Client.loadFile(DB.INTERFACE_PATH + IMAGE_FILES$1[key], (uri) => {
 			if (typeof uri === "string") image.src = uri;
 		});
 	}
-	return _images$4[key];
+	return _images$5[key];
 }
 /** UIScrollBar::ThumbLength (the 8px minimum is off: minimumThumb is 0) */
 function achThumbLength(height, range) {
@@ -248718,21 +244389,21 @@ function achThumbOffset(height, range, position) {
 /** UIScrollBar::Part for a vertical bar */
 function achScrollPart(height, range, position, y) {
 	if (!range.maximum || y < 0 || y >= height) return -1;
-	if (y < 11) return PART$1.UP;
+	if (y < 11) return PART$2.UP;
 	const offset = achThumbOffset(height, range, position);
-	if (y < 11 + offset) return PART$1.UP_PAGE;
-	if (y < 11 + achThumbLength(height, range) + offset) return PART$1.THUMB;
-	if (y < height - 11) return PART$1.DOWN_PAGE;
-	return PART$1.DOWN;
+	if (y < 11 + offset) return PART$2.UP_PAGE;
+	if (y < 11 + achThumbLength(height, range) + offset) return PART$2.THUMB;
+	if (y < height - 11) return PART$2.DOWN_PAGE;
+	return PART$2.DOWN;
 }
 /** UIAchScrollBar::Paint */
-function paint$3(canvas, range, position) {
+function paint$4(canvas, range, position) {
 	const ctx = canvas.getContext("2d");
 	const height = canvas.height;
 	ctx.clearRect(0, 0, canvas.width, height);
 	if (!range.maximum) return;
 	const draw = (key, y) => {
-		const img = getImage(key);
+		const img = getImage$1(key);
 		if (img.complete && img.naturalWidth) ctx.drawImage(img, 0, y);
 	};
 	for (let index = 0; index < Math.trunc(height / 11); index++) draw("middle", 11 * index);
@@ -248770,10 +244441,10 @@ function createAchScrollBar(parent, onScroll) {
 	let drag = null;
 	const repaint = () => {
 		canvas.style.pointerEvents = range.maximum ? "auto" : "none";
-		paint$3(canvas, range, position);
+		paint$4(canvas, range, position);
 	};
-	Object.keys(IMAGE_FILES).forEach((key) => {
-		const image = getImage(key);
+	Object.keys(IMAGE_FILES$1).forEach((key) => {
+		const image = getImage$1(key);
 		if (!image.complete || !image.naturalWidth) image.addEventListener("load", repaint, { once: true });
 	});
 	const onMove = (event) => {
@@ -248800,13 +244471,13 @@ function createAchScrollBar(parent, onScroll) {
 		event.stopPropagation();
 		const y = event.clientY - canvas.getBoundingClientRect().top;
 		switch (achScrollPart(canvas.height, range, position, y)) {
-			case PART$1.UP:
+			case PART$2.UP:
 				onScroll("line", -1);
 				break;
-			case PART$1.UP_PAGE:
+			case PART$2.UP_PAGE:
 				onScroll("pageUp", 0);
 				break;
-			case PART$1.THUMB:
+			case PART$2.THUMB:
 				drag = {
 					pressY: y,
 					amount: 0
@@ -248818,10 +244489,10 @@ function createAchScrollBar(parent, onScroll) {
 				canvas.addEventListener("pointerup", onUp);
 				canvas.addEventListener("pointercancel", onUp);
 				break;
-			case PART$1.DOWN_PAGE:
+			case PART$2.DOWN_PAGE:
 				onScroll("pageDown", 0);
 				break;
-			case PART$1.DOWN: onScroll("line", 1);
+			case PART$2.DOWN: onScroll("line", 1);
 		}
 	});
 	return {
@@ -248892,7 +244563,7 @@ function attachSwipeScroll(element, rowHeight, onRows) {
 		target.addEventListener("touchcancel", onEnd);
 	}, { passive: true });
 }
-var ACH_SCROLL_PART, PART$1, IMAGE_FILES, _images$4;
+var ACH_SCROLL_PART, PART$2, IMAGE_FILES$1, _images$5;
 var init_AchScrollBar = __esmMin((() => {
 	init_Client();
 	init_DBManager();
@@ -248903,8 +244574,8 @@ var init_AchScrollBar = __esmMin((() => {
 		DOWN_PAGE: 3,
 		DOWN: 4
 	};
-	PART$1 = ACH_SCROLL_PART;
-	IMAGE_FILES = {
+	PART$2 = ACH_SCROLL_PART;
+	IMAGE_FILES$1 = {
 		middle: "achievement_re/scroll_v_bg_mid.bmp",
 		bottom: "achievement_re/scroll_v_bg_down.bmp",
 		up: "achievement_re/scroll_v_arrow_up.bmp",
@@ -248913,7 +244584,7 @@ var init_AchScrollBar = __esmMin((() => {
 		thumbMiddle: "achievement_re/scroll_v_thumb_mid.bmp",
 		thumbDown: "achievement_re/scroll_v_thumb_down.bmp"
 	};
-	_images$4 = {};
+	_images$5 = {};
 }));
 // src/UI/Components/Achievement/Achievement.html?raw
 var Achievement_default$2;
@@ -249044,7 +244715,7 @@ function gauge(parent, x, y, width, height, colors, value, maximum, label) {
 	el.addEventListener("mouseleave", hideButtonTooltip);
 	return el;
 }
-var MSI$16, COLOR$10, GAUGE_DEFAULT, GAUGE_BLUE, LIST$1, TV_LINE_HEIGHT, _bitmaps$4, AchievementComponent, Achievement, Achievement_default;
+var MSI$17, COLOR$10, GAUGE_DEFAULT, GAUGE_BLUE, LIST$1, TV_LINE_HEIGHT, _bitmaps$4, AchievementComponent, Achievement, Achievement_default;
 var init_Achievement$1 = __esmMin((() => {
 	init_GUIComponent();
 	init_UIManager();
@@ -249065,7 +244736,7 @@ var init_Achievement$1 = __esmMin((() => {
 	init_AchScrollBar();
 	init_Achievement$3();
 	init_Achievement$2();
-	MSI$16 = {
+	MSI$17 = {
 		RECENT_ACHIEVEMENT: 2651,
 		TAB_TOTAL: 2679,
 		FAIL_ADD_ACHIEVEMENT_TRACING: 2680,
@@ -249275,8 +244946,8 @@ var init_Achievement$1 = __esmMin((() => {
 			bitmap(upper, "achievement_re/bg_upper.bmp", 0, 0);
 			if (!isTotal) {
 				bitmap(upper, "achievement_re/upper_trophy.bmp", 575, 3);
-				text$3(upper, 169, 11, DB.getMessage(MSI$16.THE_WHOLE));
-				text$3(upper, 169, 26, DB.getMessage(MSI$16.INCOMPLETE));
+				text$3(upper, 169, 11, DB.getMessage(MSI$17.THE_WHOLE));
+				text$3(upper, 169, 26, DB.getMessage(MSI$17.INCOMPLETE));
 				text$3(upper, 614, 15, this.tabLabel(this.group, this.sub), {
 					size: 11,
 					color: COLOR$10.UPPER
@@ -249323,7 +244994,7 @@ var init_Achievement$1 = __esmMin((() => {
 				align: "center",
 				width: 15
 			});
-			gauge(upper, 47, 24, 84, 10, GAUGE_DEFAULT, current, next, DB.getMessage(MSI$16.NEXT_GRADE));
+			gauge(upper, 47, 24, 84, 10, GAUGE_DEFAULT, current, next, DB.getMessage(MSI$17.NEXT_GRADE));
 		}
 		/** UIAchTab::Label; the upper bar shows the total's name on the summary */
 		tabLabel(group, sub) {
@@ -249513,7 +245184,7 @@ var init_Achievement$1 = __esmMin((() => {
 		toggleTracking(id) {
 			const result = toggleTracked(id, this.getTable(), this.records());
 			const Tracing = UIManager.components.AchievementTracing;
-			if (result === "full") ChatBox_default.addText(DB.getMessage(MSI$16.FAIL_ADD_ACHIEVEMENT_TRACING), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, COLOR$10.TRACING_FULL);
+			if (result === "full") ChatBox_default.addText(DB.getMessage(MSI$17.FAIL_ADD_ACHIEVEMENT_TRACING), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, COLOR$10.TRACING_FULL);
 			else if (Tracing) {
 				if (hasTracked()) Tracing.open();
 				else Tracing.remove();
@@ -249548,7 +245219,7 @@ var init_Achievement$1 = __esmMin((() => {
 				bold: true,
 				color: COLOR$10.TEXT
 			});
-			this.textViewer(view, 12, 34, 60, wrapRichText(info.description, 50), {
+			this.textViewer(view, 12, 34, 60, wrapRichText$1(info.description, 50), {
 				color: COLOR$10.DESCRIPTION,
 				outlined: true
 			});
@@ -249569,7 +245240,7 @@ var init_Achievement$1 = __esmMin((() => {
 				const y = info.progressMode === PROGRESS.COUNT ? 105 + 36 * index : 97 + 19 * index;
 				const bulletY = info.progressMode === PROGRESS.COUNT ? 111 + 36 * index : 103 + 19 * index;
 				bitmap(view, "achievement_re/detail_bullet.bmp", 20, bulletY);
-				const viewer = this.textViewer(view, 28, y, 40, wrapRichText(line, 56), {
+				const viewer = this.textViewer(view, 28, y, 40, wrapRichText$1(line, 56), {
 					color,
 					underline: done,
 					width: 280
@@ -249722,7 +245393,7 @@ var init_Achievement$1 = __esmMin((() => {
 				total: table.achievementCount(index, -1)
 			});
 			const all = counts(0);
-			text$3(summary, 82, 27, DB.getMessage(MSI$16.TAB_TOTAL), {
+			text$3(summary, 82, 27, DB.getMessage(MSI$17.TAB_TOTAL), {
 				bold: true,
 				color: COLOR$10.TEXT
 			});
@@ -249747,7 +245418,7 @@ var init_Achievement$1 = __esmMin((() => {
 				});
 				gauge(summary, column * 304 + 43, row + 123, 254, 10, GAUGE_BLUE, count.completed, count.total);
 			}
-			text$3(summary, 9, 292, DB.getMessage(MSI$16.RECENT_ACHIEVEMENT), {
+			text$3(summary, 9, 292, DB.getMessage(MSI$17.RECENT_ACHIEVEMENT), {
 				bold: true,
 				color: COLOR$10.RECENT
 			});
@@ -251863,7 +247534,7 @@ var init_Blind$2 = __esmMin((() => {
 	Blind_default = "#version 300 es\r\nprecision mediump float;\r\n\r\nuniform sampler2D uTexture;\r\nuniform float uFocusRadius;\r\nuniform float uFocusFalloff;\r\nuniform vec2 uAspectRatio;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvoid main() {\r\n	vec2 uv = (vUv - 0.5) * uAspectRatio;  \r\n	float dist = length(uv); \r\n	vec3 original = texture(uTexture, vUv).rgb;\r\n	float effectMask = smoothstep(uFocusRadius, uFocusRadius + uFocusFalloff, dist);\r\n\r\n	if (effectMask <= 0.01) {\r\n		fragColor = texture(uTexture, vUv);\r\n		return;\r\n	}\r\n	vec3 finalColor = mix(original, vec3(0.0), effectMask);  \r\n	fragColor = vec4(finalColor, 1.0);\r\n}";
 }));
 // src/Renderer/Effects/Shaders/Blind.js
-var _program$32, _buffer$18, _active$2, Blind;
+var _program$33, _buffer$19, _active$2, Blind;
 var init_Blind$1 = __esmMin((() => {
 	init_WebGL();
 	init_Camera();
@@ -251879,31 +247550,31 @@ var init_Blind$1 = __esmMin((() => {
 		* @param {WebGLFramebuffer} outputFbo - Target buffer
 		*/
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$18 || !_program$32 || !Blind.isActive()) return;
+			if (!_buffer$19 || !_program$33 || !Blind.isActive()) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$32);
+			gl.useProgram(_program$33);
 			const baseRadius = .2;
 			const baseFalloff = .5;
 			const zoom = Camera.zoomFinal;
 			const focusRadius = baseRadius + (63 - zoom) / 1e3;
 			const focusFalloff = baseFalloff + (63 - zoom) / 1e3;
-			gl.uniform1f(_program$32.uniform.uFocusRadius, focusRadius);
-			gl.uniform1f(_program$32.uniform.uFocusFalloff, focusFalloff);
-			gl.uniform2f(_program$32.uniform.uAspectRatio, gl.canvas.width / gl.canvas.height, 1);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$18);
-			const posLoc = _program$32.attribute.aPosition;
+			gl.uniform1f(_program$33.uniform.uFocusRadius, focusRadius);
+			gl.uniform1f(_program$33.uniform.uFocusFalloff, focusFalloff);
+			gl.uniform2f(_program$33.uniform.uAspectRatio, gl.canvas.width / gl.canvas.height, 1);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$19);
+			const posLoc = _program$33.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
-			gl.uniform1i(_program$32.uniform.uTexture, 0);
+			gl.uniform1i(_program$33.uniform.uTexture, 0);
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 			PostProcess.afterRenderPass(gl);
 		}
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$32 = WebGL_default.createShaderProgram(gl, Common_default, Blind_default);
+				_program$33 = WebGL_default.createShaderProgram(gl, Common_default, Blind_default);
 			} catch (e) {
 				console.error("Error compiling Blind shader.", e);
 				return;
@@ -251922,8 +247593,8 @@ var init_Blind$1 = __esmMin((() => {
 				1,
 				1
 			]);
-			_buffer$18 = gl.createBuffer();
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$18);
+			_buffer$19 = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$19);
 			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
 		}
 		static isActive() {
@@ -251933,11 +247604,11 @@ var init_Blind$1 = __esmMin((() => {
 			_active$2 = bool;
 		}
 		static program() {
-			return _program$32;
+			return _program$33;
 		}
 		static clean(gl) {
-			if (_buffer$18) gl.deleteBuffer(_buffer$18);
-			_program$32 = _buffer$18 = null;
+			if (_buffer$19) gl.deleteBuffer(_buffer$19);
+			_program$33 = _buffer$19 = null;
 		}
 	};
 }));
@@ -252550,26 +248221,26 @@ function detailRows(queue) {
 	let level;
 	switch (queue.limitType) {
 		case LEVEL_LIMIT.MAX:
-			level = format$1(MSI$15.LEVELDOWN_D, queue.limitValue);
+			level = format$1(MSI$16.LEVELDOWN_D, queue.limitValue);
 			break;
 		case LEVEL_LIMIT.MIN:
-			level = format$1(MSI$15.LEVELUP_D, queue.limitValue);
+			level = format$1(MSI$16.LEVELUP_D, queue.limitValue);
 			break;
 		case LEVEL_LIMIT.RANGE:
-			level = format$1(MSI$15.LEVEL_D_D, queue.limitValue, queue.limitValueEnd);
+			level = format$1(MSI$16.LEVEL_D_D, queue.limitValue, queue.limitValueEnd);
 			break;
-		default: level = DB.getMessage(MSI$15.LIMITLESS);
+		default: level = DB.getMessage(MSI$16.LIMITLESS);
 	}
 	return [
 		queue.displayName,
 		queue.victory,
-		format$1(MSI$15.D_VS_D, queue.alliance, queue.enemy),
+		format$1(MSI$16.D_VS_D, queue.alliance, queue.enemy),
 		level,
 		queue.rewardWin,
 		queue.rewardDraw,
 		queue.rewardLose
 	].map((value, index) => ({
-		label: DB.getMessage(MSI$15.DP_TITLE + index),
+		label: DB.getMessage(MSI$16.DP_TITLE + index),
 		value
 	}));
 }
@@ -252583,18 +248254,18 @@ function detailRows(queue) {
 * @return {number} a message id, or 0 to ask whether to apply
 */
 function applyError(type, queue, state) {
-	if (state.battlefieldMap) return MSI$15.MSG_NOT_JOINMAP;
-	if (state.applyDelay) return MSI$15.MSG_WAIT_1MM;
+	if (state.battlefieldMap) return MSI$16.MSG_NOT_JOINMAP;
+	if (state.applyDelay) return MSI$16.MSG_WAIT_1MM;
 	switch (type) {
 		case APPLY_TYPE.PARTY:
-			if (!state.party.count) return MSI$15.MSG_PLZ_PALTYJOIN;
-			if (!state.party.leader) return MSI$15.MSG_NOT_PALTYBOSS;
-			if (queue.alliance < state.party.online) return MSI$15.MSG_OVER_PARTYMEMBER;
+			if (!state.party.count) return MSI$16.MSG_PLZ_PALTYJOIN;
+			if (!state.party.leader) return MSI$16.MSG_NOT_PALTYBOSS;
+			if (queue.alliance < state.party.online) return MSI$16.MSG_OVER_PARTYMEMBER;
 			return 0;
 		case APPLY_TYPE.GUILD:
-			if (state.guild.id < 1) return MSI$15.MSG_PLZ_GUILDJOIN;
-			if (!state.guild.master) return MSI$15.MSG_NOT_GUILDBOSS;
-			if (queue.alliance < state.guild.online) return MSI$15.MSG_OVER_GUILDMEMBER;
+			if (state.guild.id < 1) return MSI$16.MSG_PLZ_GUILDJOIN;
+			if (!state.guild.master) return MSI$16.MSG_NOT_GUILDBOSS;
+			if (queue.alliance < state.guild.online) return MSI$16.MSG_OVER_GUILDMEMBER;
 			return 0;
 		default: return 0;
 	}
@@ -252657,12 +248328,12 @@ async function readLuaList(filename) {
 	}
 	return table;
 }
-var MSI$15, APPLY_TYPE, LEVEL_LIMIT, queueState, _list$5;
+var MSI$16, APPLY_TYPE, LEVEL_LIMIT, queueState, _list$5;
 var init_EntryQueueData = __esmMin((() => {
 	init_DBManager();
 	init_TextWrap();
 	init_preload_helper();
-	MSI$15 = Object.freeze({
+	MSI$16 = Object.freeze({
 		MSG_REQUEST_JOINWAIT: 2099,
 		MSG_FULL: 2100,
 		MSG_UNKNOWN_NAME: 2101,
@@ -252767,7 +248438,7 @@ function frameHtml(id, { width, height, closeButton }, inner) {
 */
 function setViewerText(viewer, texts) {
 	const lines = [];
-	texts.forEach((text) => lines.push(...wrapRichText(String(text || ""), 38)));
+	texts.forEach((text) => lines.push(...wrapRichText$1(String(text || ""), 38)));
 	viewer.innerHTML = lines.map((line) => `<div class="line">${escapeHtml$4(line)}</div>`).join("");
 	viewer.scrollTop = 0;
 	viewer.style.setProperty("--rows", 4 + Math.floor((viewer.clientHeight - 4) / 18) * 18 + "px");
@@ -252838,7 +248509,7 @@ var init_EntryQueueHelp = __esmMin((() => {
 	EntryQueueHelp.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$15.HELP10);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$16.HELP10);
 		root.querySelector(".close-button").addEventListener("click", () => this.remove());
 	};
 	EntryQueueHelp.toggle = function toggle() {
@@ -252849,7 +248520,7 @@ var init_EntryQueueHelp = __esmMin((() => {
 		this._host.style.left = "0px";
 		this._host.style.top = "0px";
 		const texts = [];
-		for (let i = 0; i < 9; ++i) texts.push(DB.getMessage(MSI$15.HELP1 + i));
+		for (let i = 0; i < 9; ++i) texts.push(DB.getMessage(MSI$16.HELP1 + i));
 		setViewerText(this.getRoot().querySelector(".viewer"), texts);
 	};
 	EntryQueueHelp.onKeyDown = function onKeyDown(event) {
@@ -252903,7 +248574,7 @@ var init_EntryQueueStandby = __esmMin((() => {
 	EntryQueueStandby.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$15.STATE_JOINWAIT);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$16.STATE_JOINWAIT);
 		root.querySelector(".cancel").addEventListener("click", () => this.onCancel());
 		root.querySelector(".close-button").addEventListener("click", () => this.remove());
 	};
@@ -252922,9 +248593,9 @@ var init_EntryQueueStandby = __esmMin((() => {
 	EntryQueueStandby.setInfo = function setInfo(name, waiting, ranking) {
 		if (!this.__active) return;
 		setViewerText(this.getRoot().querySelector(".viewer"), [
-			format$1(MSI$15.NAME_S, name),
-			format$1(MSI$15.MEMBER_D, waiting),
-			format$1(MSI$15.MYRANK_D, ranking)
+			format$1(MSI$16.NAME_S, name),
+			format$1(MSI$16.MEMBER_D, waiting),
+			format$1(MSI$16.MYRANK_D, ranking)
 		]);
 	};
 	/**
@@ -253006,8 +248677,8 @@ var init_EntryQueue$1 = __esmMin((() => {
 	EntryQueue.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$15.LIST);
-		root.querySelector(".caption").textContent = DB.getMessage(MSI$15.LIST2);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$16.LIST);
+		root.querySelector(".caption").textContent = DB.getMessage(MSI$16.LIST2);
 		root.querySelector(".list").addEventListener("mousedown", (event) => {
 			const row = event.target.closest(".row");
 			if (row && event.button === 0) this.select(Number(row.dataset.index));
@@ -253094,9 +248765,9 @@ var init_EntryQueue$1 = __esmMin((() => {
 			return;
 		}
 		const question = {
-			[APPLY_TYPE.INDIVIDUAL]: MSI$15.DOYOU_SINGLE,
-			[APPLY_TYPE.PARTY]: MSI$15.DOYOU_PALTY,
-			[APPLY_TYPE.GUILD]: MSI$15.DOYOU_GUILD
+			[APPLY_TYPE.INDIVIDUAL]: MSI$16.DOYOU_SINGLE,
+			[APPLY_TYPE.PARTY]: MSI$16.DOYOU_PALTY,
+			[APPLY_TYPE.GUILD]: MSI$16.DOYOU_GUILD
 		}[type];
 		UIManager.showPromptBox(`${queue.displayName} ${DB.getMessage(question)}`, "ok", "cancel", () => this.onApply(type, queue.name), () => {});
 	};
@@ -253189,7 +248860,7 @@ function textureFile$1(name) {
 	return "data/texture/" + name.replace(/\\/g, "/");
 }
 /** An element's picture */
-function paint$2(element, path) {
+function paint$3(element, path) {
 	loadInterface$1(path).then((bitmap) => {
 		element.style.backgroundImage = bitmap ? `url(${bitmap.uri})` : "";
 	});
@@ -253448,8 +249119,8 @@ function setPageButtons(previous, next) {
 	const following = _root$15.querySelector(".arrow.next");
 	prev.setAttribute("aria-disabled", String(!previous));
 	following.setAttribute("aria-disabled", String(!next));
-	paint$2(prev, `tipbox/bt_arrowL_${previous ? "on" : "off"}.bmp`);
-	paint$2(following, `tipbox/bt_arrowR_${next ? "on" : "off"}.bmp`);
+	paint$3(prev, `tipbox/bt_arrowL_${previous ? "on" : "off"}.bmp`);
+	paint$3(following, `tipbox/bt_arrowR_${next ? "on" : "off"}.bmp`);
 }
 /**
 * The tip tag button: enabled for a tip that can be tagged
@@ -253460,17 +249131,17 @@ function setTagEnabled(enabled) {
 }
 function setTagState(state) {
 	_tagState = state;
-	paint$2(_root$15.querySelector(".tag"), `tipbox/bt_tagcatch_${_tagEnabled ? _tagState : "disabled"}.bmp`);
+	paint$3(_root$15.querySelector(".tag"), `tipbox/bt_tagcatch_${_tagEnabled ? _tagState : "disabled"}.bmp`);
 }
 function drawStartup() {
-	paint$2(_root$15.querySelector(".startup .box"), `tipbox/${_preferences$31.showAtStartup ? "checkBox_check" : "checkBox"}.bmp`);
+	paint$3(_root$15.querySelector(".startup .box"), `tipbox/${_preferences$31.showAtStartup ? "checkBox_check" : "checkBox"}.bmp`);
 }
 function drawResultSelection() {
 	_root$15.querySelectorAll(".results .row").forEach((row) => {
 		row.classList.toggle("selected", Number(row.dataset.index) === _selectedResult);
 	});
 }
-var MSI$14, WIDTH$13, HEIGHT$20, TITLE_WRAP, TipBox, _preferences$31, _startupChecked, _bitmaps$3, _bitmapsGeneration, _root$15, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
+var MSI$15, WIDTH$13, HEIGHT$20, TITLE_WRAP, TipBox, _preferences$31, _startupChecked, _bitmaps$3, _bitmapsGeneration, _root$15, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
 var init_TipBox = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -253485,7 +249156,7 @@ var init_TipBox = __esmMin((() => {
 	init_Elements();
 	init_TipBox$2();
 	init_TipBox$1();
-	MSI$14 = {
+	MSI$15 = {
 		TIPBOX: [3238, "Tip Box"],
 		ENTER_THE_SEARCH_WORD: [3253, "Please enter a search word."],
 		TIPBOX_START_OPEN: [3939, "Open the Tip Box at start-up"],
@@ -253517,12 +249188,12 @@ var init_TipBox = __esmMin((() => {
 		_root$15 = this.getRoot();
 		const q = (selector) => _root$15.querySelector(selector);
 		this.draggable(q(".titlebar"));
-		q(".titlebar .title").textContent = msg$4(MSI$14.TIPBOX);
+		q(".titlebar .title").textContent = msg$4(MSI$15.TIPBOX);
 		q(".titlebar .close").addEventListener("click", () => this.close());
-		q(".close-button span").textContent = msg$4(MSI$14.BOOK_CLOSE);
+		q(".close-button span").textContent = msg$4(MSI$15.BOOK_CLOSE);
 		q(".close-button").addEventListener("click", () => this.close());
 		const search = q(".search");
-		search.placeholder = msg$4(MSI$14.ENTER_THE_SEARCH_WORD);
+		search.placeholder = msg$4(MSI$15.ENTER_THE_SEARCH_WORD);
 		search.addEventListener("keydown", (event) => {
 			event.stopPropagation();
 			if (event.isComposing || event.keyCode === 229) return;
@@ -253550,7 +249221,7 @@ var init_TipBox = __esmMin((() => {
 		});
 		tag.addEventListener("mouseup", () => setTagState("mouseon"));
 		tag.addEventListener("click", () => this.catchTipTag());
-		q(".startup .label").textContent = msg$4(MSI$14.TIPBOX_START_OPEN);
+		q(".startup .label").textContent = msg$4(MSI$15.TIPBOX_START_OPEN);
 		q(".startup").addEventListener("click", () => {
 			_preferences$31.showAtStartup = !_preferences$31.showAtStartup;
 			_preferences$31.save();
@@ -253578,7 +249249,7 @@ var init_TipBox = __esmMin((() => {
 		const focused = focusedElement();
 		if (!(focused && (focused.isContentEditable || focused.tagName === "INPUT" || focused.tagName === "TEXTAREA"))) {
 			const ChatBox = UIManager.getComponent("ChatBox");
-			ChatBox.addText(msg$4(MSI$14.TIPTAG_FOCUS_WARNING), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
+			ChatBox.addText(msg$4(MSI$15.TIPTAG_FOCUS_WARNING), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
 			return;
 		}
 		if (!focused.matches(".input-chatbox, .input-whisper")) return;
@@ -253785,6 +249456,663 @@ var init_TipBox = __esmMin((() => {
 	TipBox.WIDTH = WIDTH$13;
 	TipBox.HEIGHT = HEIGHT$20;
 	TipBox_default = UIManager.addComponent(TipBox);
+}));
+// src/UI/Components/Navigation/NavigationWindowModel.js
+/**
+* FitToSquare: the scale and offsets that fit a width x height map in a
+* square of `size`, centred on its short side.
+*
+* @param {number} width
+* @param {number} height
+* @param {number} size
+* @return {{scale: number, offsetX: number, offsetY: number}}
+*/
+function fitToSquare(width, height, size) {
+	const f = Math.fround;
+	let scale;
+	let offsetX = 0;
+	let offsetY = 0;
+	if (width > height) {
+		scale = f(size / width);
+		offsetY = Math.trunc(f(f((width - height) * .5) * scale));
+	} else if (width < height) {
+		scale = f(size / height);
+		offsetX = Math.trunc(f(f((height - width) * .5) * scale));
+	} else scale = f(size / width);
+	return {
+		scale,
+		offsetX,
+		offsetY
+	};
+}
+/**
+* MapCellToView: a map cell in a square of `size` (y down).
+*
+* @return {{x: number, y: number}}
+*/
+function mapCellToView(cellX, cellY, width, height, size) {
+	const f = Math.fround;
+	const { scale, offsetX, offsetY } = fitToSquare(width, height, size);
+	return {
+		x: Math.trunc(f(f(cellX * scale) + offsetX)),
+		y: Math.trunc(f(size) - f(f(cellY * scale) + offsetY))
+	};
+}
+/**
+* BuildRoute: the route's cells in the 126 grid, each once, in route order.
+*
+* @param {Array<{x:number,y:number}>} path
+* @param {number} width
+* @param {number} height
+* @return {Array<{x:number,y:number}>}
+*/
+function routeViewCells(path, width, height) {
+	const cells = [];
+	if (!path || !path.length || !(width > 0) || !(height > 0)) return cells;
+	const seen = /* @__PURE__ */ new Set();
+	for (const point of path) {
+		const cell = mapCellToView(point.x, point.y, width, height, 126);
+		const key = cell.x + "," + cell.y;
+		if (!seen.has(key)) {
+			seen.add(key);
+			cells.push(cell);
+		}
+	}
+	return cells;
+}
+/**
+* Paint: where a route cell's 2x2 dot goes in the window.
+*
+* @return {{x: number, y: number}}
+*/
+function routeDotPosition(cell) {
+	const f = Math.fround;
+	return {
+		x: Math.trunc(f(f(cell.x * ROUTE_SCALE) + 3)),
+		y: Math.trunc(f(f(cell.y * ROUTE_SCALE) + 46))
+	};
+}
+/**
+* Case-blind "contains" for every keyword (StrStrIW).
+*/
+function matchesAll(text, keywords) {
+	const lower = String(text || "").toLowerCase();
+	return keywords.every((keyword) => lower.indexOf(keyword) !== -1);
+}
+/**
+* CNaviData::Search's tokens: the query cut at spaces.
+*
+* @param {string} query
+* @return {string[]}
+*/
+function searchKeywords(query) {
+	return String(query || "").split(" ").filter(Boolean).map((token) => token.toLowerCase());
+}
+/**
+* Index the Navi_* rows by map, in the order the client loads them
+* (CNavigationManager::LoadScript: one CNaviInfo per Navi_Map row, then its
+* mobs and npcs in table order).
+*
+* Navi_Map: [name, title, type, width, height]
+* Navi_Npc: [map, id, type, sprite, name, title, x, y]
+* Navi_Mob: [map, id, type, sprite | count << 16, name, title, level, attributes]
+*
+* @param {Array} maps
+* @param {Array} npcs
+* @param {Array} mobs
+* @param {function(string): string} [titleOf] the map's title when the row has none readable
+* @return {Array<Object>} infos
+*/
+function buildNaviInfos(maps, npcs, mobs, titleOf) {
+	const infos = [];
+	const byName = /* @__PURE__ */ new Map();
+	for (const row of maps || []) {
+		if (!row || !row[0]) continue;
+		const name = String(row[0]).replace(/\.gat$/i, "").toLowerCase();
+		if (byName.has(name)) continue;
+		const info = {
+			name,
+			title: titleOf ? titleOf(name, row[1]) : String(row[1] || name),
+			type: Number(row[2]) || 0,
+			width: Number(row[3]) || 0,
+			height: Number(row[4]) || 0,
+			npcs: [],
+			mobs: []
+		};
+		byName.set(name, info);
+		infos.push(info);
+	}
+	const objectOf = (row, list, kind) => {
+		if (!row || !row[0]) return;
+		const info = byName.get(String(row[0]).replace(/\.gat$/i, "").toLowerCase());
+		if (!info) return;
+		const index = Number(row[3]) || 0;
+		const object = {
+			kind,
+			id: row[1],
+			type: Number(row[2]) || 0,
+			index,
+			name: String(row[4] || ""),
+			title: String(row[5] || ""),
+			x: Number(row[6]) || 0,
+			y: Number(row[7]) || 0,
+			info
+		};
+		info[list].push(object);
+	};
+	for (const row of npcs || []) objectOf(row, "npcs", TARGET$3.NPC);
+	for (const row of mobs || []) objectOf(row, "mobs", TARGET$3.MOB);
+	return infos;
+}
+/**
+* CNavi_Object::GetFlag for a mob: how many spawn (the high 16 bits).
+*/
+function mobCount(mob) {
+	return mob.index >>> 16 & 65535;
+}
+/**
+* CNavi_Object::GetIndex for a mob: its sprite's job id (the low 16 bits).
+*/
+function mobJob(mob) {
+	return mob.index & 65535;
+}
+/**
+* CNaviInfo::IsSearchable: indoor maps ("_in") are left out, but gl_in01.
+*/
+function isSearchableMap(name) {
+	return name === "gl_in01" || name.indexOf("_in") === -1;
+}
+/**
+* CNaviData::Search over every map, with CNaviInfo::Search:
+* SearchMap (the map, then all its mobs as map monsters with cell -1000),
+* SearchMobs and SearchNpcs (by name). Sorted by name, last first
+* (std::sort with std::greater: strcmp).
+*
+* @param {Array<Object>} infos from buildNaviInfos
+* @param {string} query
+* @return {Array<Object>} states: {type, name, object, cellX, cellY}
+*/
+function searchStates(infos, query) {
+	const keywords = searchKeywords(query);
+	const states = [];
+	if (!keywords.length) return states;
+	for (const info of infos) {
+		if (isSearchableMap(info.name) && matchesAll(info.name + " " + info.title + " ", keywords)) {
+			states.push({
+				type: TARGET$3.MAP,
+				name: info.name,
+				object: info,
+				cellX: 0,
+				cellY: 0
+			});
+			for (const mob of info.mobs) states.push({
+				type: TARGET$3.MOB,
+				name: mob.name,
+				object: mob,
+				cellX: -1e3,
+				cellY: -1e3
+			});
+		}
+		for (const mob of info.mobs) if (matchesAll(mob.name, keywords)) states.push({
+			type: TARGET$3.MOB,
+			name: mob.name,
+			object: mob,
+			cellX: mob.x,
+			cellY: mob.y
+		});
+		for (const npc of info.npcs) if (matchesAll(npc.name, keywords)) states.push({
+			type: TARGET$3.NPC,
+			name: npc.name,
+			object: npc,
+			cellX: npc.x,
+			cellY: npc.y
+		});
+	}
+	return states.map((state, order) => ({
+		state,
+		order
+	})).sort((a, b) => compareBytes(b.state.name, a.state.name) || a.order - b.order).map((entry) => entry.state);
+}
+function compareBytes(a, b) {
+	return a < b ? -1 : a > b ? 1 : 0;
+}
+/**
+* CNavigationManager::FindNodePath: the group a state joins: a map's monster
+* joins its map; an npc or mob joins the first group of the same type and name.
+*/
+function findNodePath(paths, states, index) {
+	const target = states[index];
+	if (target.type === TARGET$3.MAP || target.type === TARGET$3.CELL) return -1;
+	for (let i = 0; i < paths.length; i++) {
+		const first = states[paths[i][0]];
+		if (target.type === TARGET$3.MOB && target.cellX === -1e3 && target.cellY === -1e3) {
+			if (first.type !== TARGET$3.MAP) continue;
+			if (first.object.name === target.object.info.name) return i;
+		}
+		if (first.type === target.type && first.object.name === target.object.name) return i;
+	}
+	return -1;
+}
+/**
+* CNavigationManager::BuildNodePaths: maps first, one group each (All/Map),
+* then the other states of the chosen type, grouped.
+*
+* @param {Array<Object>} states
+* @param {number} searchType SEARCH.*
+* @return {Array<Array<number>>}
+*/
+function buildNodePaths(states, searchType) {
+	const paths = [];
+	if (searchType === SEARCH.ALL || searchType === SEARCH.MAP) states.forEach((state, index) => {
+		if (state.type === TARGET$3.MAP) paths.push([index]);
+	});
+	states.forEach((state, index) => {
+		if (searchType !== SEARCH.ALL && state.type !== searchType) return;
+		if (state.type === TARGET$3.MAP) return;
+		const path = findNodePath(paths, states, index);
+		if (path === -1 && state.type === TARGET$3.MOB && state.cellX === -1e3 && state.cellY === -1e3) return;
+		if (path === -1) paths.push([index]);
+		else paths[path].push(index);
+	});
+	return paths;
+}
+/**
+* CNavigationManager::SelectNodePath: the group named exactly as the search
+* goes first.
+*/
+function selectNodePath(paths, states, query) {
+	if (!query || paths.length < 2) return paths;
+	const index = paths.findIndex((path) => states[path[0]].name === query);
+	if (index > 0) {
+		const first = paths[0];
+		paths[0] = paths[index];
+		paths[index] = first;
+	}
+	return paths;
+}
+/**
+* UINavigationV4Wnd::ObjectName
+*/
+function objectName(state) {
+	return state.object ? state.object.name : "";
+}
+/**
+* MobName / ObjectLabel's spawn grade: " (<NUM1..5>)" by how many spawn.
+*
+* @param {Object} mob
+* @param {function(number): string} getMessage
+* @return {string}
+*/
+function mobGrade(mob, getMessage) {
+	const count = mobCount(mob);
+	if (count <= 0) return "";
+	let message = MSI$14.NUM1 + 4;
+	if (count > 99) message = MSI$14.NUM1;
+	else if (count > 49) message = MSI$14.NUM1 + 1;
+	else if (count >= 20) message = MSI$14.NUM1 + 2;
+	else if (count >= 5) message = MSI$14.NUM1 + 3;
+	return " (" + getMessage(message) + ")";
+}
+/**
+* FillRouteGroups: the left list, "[count]name", and the summary label.
+*
+* @return {Array<{icon: number, text: string}>}
+*/
+function routeGroupRows(paths, states) {
+	return paths.map((path) => {
+		const state = states[path[0]];
+		return {
+			icon: state.type,
+			text: "[" + path.length + "]" + objectName(state)
+		};
+	});
+}
+/**
+* SelectRoute: the right list, one row per state of the chosen group.
+*
+* @return {Array<{icon: number, text: string}>}
+*/
+function pathRows(path, states, getMessage) {
+	return (path || []).map((index) => {
+		const state = states[index];
+		let text;
+		if (state.cellX === -1e3 && state.cellY === -1e3) text = state.object.name + mobGrade(state.object, getMessage);
+		else if (state.type === TARGET$3.NPC) text = state.object.info.name + " [" + state.object.x + "," + state.object.y + "]";
+		else if (state.type === TARGET$3.MOB) text = state.object.info.name + mobGrade(state.object, getMessage);
+		else text = state.object.title;
+		return {
+			icon: state.type,
+			text
+		};
+	});
+}
+/**
+* AddWrappedRouteLines: "[text]" cut every 11 characters, a line every 14px.
+*/
+function wrappedLines(x, y, text) {
+	const bracketed = "[" + text;
+	const chars = Array.from(bracketed);
+	const lines = [];
+	const count = Math.floor(chars.length / 12);
+	for (let i = 0; i <= count; i++) lines.push({
+		x,
+		y: y + 14 * i,
+		text: chars.slice(11 * i, Math.min(chars.length, 11 * (i + 1))).join("")
+	});
+	lines[lines.length - 1].text += "]";
+	return lines;
+}
+/**
+* A mob's element and its level, race and size, and "boss" for a boss
+* (CNavigationManager::GetMobInfo's attributes: element << 16, size << 8, race)
+*
+* @param {Object} mob - a Navi_Mob object
+* @param {function(number): string} getMessage
+* @return {Array<{text: string, boss?: boolean}>}
+*/
+function mobAttributeLines(mob, getMessage) {
+	const attributes = mob.y;
+	const property = attributes >>> 16 & 255;
+	const element = property % 10;
+	const lines = [{ text: formatNumber$1(getMessage(ELEMENT_MESSAGE[element] || MSI$14.PROPERTY0), Math.floor(property / 20)) }, { text: getMessage(RACE_MESSAGE[attributes & 255] || MSI$14.RACE0) }];
+	const size = attributes & 65280;
+	lines.push({ text: getMessage(size === 256 ? MSI$14.SCALE1 : size === 512 ? MSI$14.SCALE1 + 1 : MSI$14.SCALE1 + 2) });
+	if (mob.type === 301) lines.push({
+		text: getMessage(MSI$14.BOSS),
+		boss: true
+	});
+	return lines;
+}
+/**
+* BuildTargetRouteLines: the selected target's text beside its picture.
+*
+* @param {Object} state
+* @param {function(number): string} getMessage
+* @return {Array<{x: number, y: number, text: string}>}
+*/
+function targetLines(state, getMessage) {
+	if (!state || !state.object) return [];
+	if (state.type === TARGET$3.MAP) return wrappedLines(141, 46, state.object.title);
+	if (state.type === TARGET$3.NPC) {
+		const lines = wrappedLines(141, 46, state.object.name);
+		lines.push({
+			x: 142,
+			y: 149,
+			text: "( " + state.object.x + " " + state.object.y + " )"
+		});
+		return lines;
+	}
+	if (state.type === TARGET$3.MOB) {
+		const mob = state.object;
+		const lines = wrappedLines(141, 46, mob.name);
+		lines.push({
+			x: 142,
+			y: 77,
+			text: "Lv. " + mob.x
+		});
+		const [property, race, size, boss] = mobAttributeLines(mob, getMessage);
+		lines.push({
+			x: 142,
+			y: 93,
+			text: property.text
+		});
+		lines.push({
+			x: 142,
+			y: 109,
+			text: race.text
+		});
+		lines.push({
+			x: 142,
+			y: 125,
+			text: size.text
+		});
+		if (boss) lines.push({
+			x: 142,
+			y: 149,
+			text: boss.text,
+			boss: true
+		});
+		return lines;
+	}
+	if (state.type === TARGET$3.CELL) {
+		const lines = wrappedLines(141, 46, state.object.name);
+		lines.push({
+			x: 142,
+			y: 149,
+			text: "( " + state.cellX + " " + state.cellY + " )"
+		});
+		return lines;
+	}
+	return [];
+}
+/**
+* sprintf with one %d.
+*/
+function formatNumber$1(format, value) {
+	return String(format || "").replace(/%d/, String(value));
+}
+/**
+* Where the selected target's map picture goes, and its size (Paint):
+* 100px at (155,60), or 40px at (227,120) under an npc's or mob's sprite.
+*/
+function previewMapBox(state) {
+	if (state && (state.type === TARGET$3.NPC || state.type === TARGET$3.MOB)) return {
+		x: 227,
+		y: 120,
+		size: 40
+	};
+	return {
+		x: 155,
+		y: 60,
+		size: 100
+	};
+}
+/**
+* The route's texts (CNavigationManager): `node` is the route's next link on
+* this map ({map, x, y}) or null when the target is on this map; `target` is
+* the final target ({map, x, y}); x <= 0 means the map only.
+*
+* @param {{node: Object, target: Object, title: function(string): string, getMessage: function(number): string}} route
+* @return {{destinationTitle: string, destinationText: string, routeText: string, selectedNodeText: string, subDestinationText: string}}
+*/
+function routeTexts(route) {
+	const { node, target, title, getMessage } = route;
+	if (!target || !target.map) return {
+		destinationTitle: "",
+		destinationText: "",
+		routeText: "",
+		selectedNodeText: "",
+		subDestinationText: ""
+	};
+	const shown = node || target;
+	const cellText = (where, separator) => where.map + separator + where.x + " " + where.y;
+	const hasCell = target.x > 0;
+	return {
+		destinationTitle: title(shown.map),
+		destinationText: cellText(shown, " "),
+		routeText: hasCell ? "[" + getMessage(MSI$14.DESTINATION) + "] -> " + cellText(target, " ") : "[" + getMessage(MSI$14.DESTINATION) + "] " + target.map,
+		selectedNodeText: cellText(shown, " ") + "...",
+		subDestinationText: hasCell ? ">." + cellText(target, " ") : ">." + target.map
+	};
+}
+/**
+* FitSpriteFrame: given the ink box of frame 0 against the sprite origin
+* ({left, top, right, bottom}), where the sprite's origin goes in the box, and the scale
+*/
+function fitSpriteFrame(box, width, height) {
+	const f = Math.fround;
+	const originX = -box.left;
+	const originY = -box.top;
+	const spanX = Math.abs(box.left - box.right);
+	const spanY = Math.abs(box.top - box.bottom);
+	let horizontal = true;
+	let fit;
+	if (spanX < spanY) {
+		horizontal = false;
+		fit = height < spanY ? f(height / spanY) : 1;
+	} else fit = width < spanX ? f(width / spanX) : 1;
+	if (fit === 1) return {
+		x: originX - Math.trunc(f((width - spanX) * -.5)),
+		y: originY - Math.trunc(f((height - spanY) * -.5)),
+		scale: 1
+	};
+	let x = Math.trunc(f(originX * fit));
+	let y = Math.trunc(f(originY * fit));
+	if (horizontal) y -= Math.trunc(f(f(height - f(spanY * fit)) * -.5));
+	else x += Math.trunc(f(f(width - f(spanX * fit)) * .5));
+	return {
+		x,
+		y,
+		scale: fit
+	};
+}
+/**
+* Share: the /navi command for the shown entry. A map or a monster has no cell:
+* it is shared as the client shares one (MAP_ONLY_CELL), so the guide it starts
+* ends on the map as Find's does.
+*
+* @param {{map: string, x: number, y: number, mapOnly?: boolean}} destination
+* @return {string}
+*/
+function naviCommand(destination) {
+	if (destination.mapOnly) return `/navi ${destination.map} ${MAP_ONLY_CELL} ${MAP_ONLY_CELL}`;
+	return `/navi ${destination.map} ${destination.x} ${destination.y}`;
+}
+/**
+* /navi map x y: what it guides to. x MAP_ONLY_CELL is the map only (as a
+* navigation link's), -1 -1 the map's centre, any other cell that cell; a
+* negative cell is refused (null).
+*
+* @param {number} x
+* @param {number} y
+* @return {?{x: number, y: number, mapOnly: boolean}}
+*/
+function naviCommandTarget(x, y) {
+	if (x === 1e3) return {
+		x,
+		y,
+		mapOnly: true
+	};
+	if (isMapCentreRequest(x, y) || x >= 0 && y >= 0) return {
+		x,
+		y,
+		mapOnly: false
+	};
+	return null;
+}
+/**
+* /navi map -1 -1: the map's centre, not a cell to check
+*
+* @param {number} x
+* @param {number} y
+* @return {boolean}
+*/
+function isMapCentreRequest(x, y) {
+	return x === -1 && y === -1;
+}
+/**
+* A guide on the player's map, once its walk is known (RequestRoute's BuildRoute,
+* then RouteFromPlayer): no walk is NAVIGATION_RESULT_FAIL_ROUTE
+*
+* @param {?Array} path - the walk the path finder returned
+* @param {boolean} isNpc
+* @return {number} ROUTE_RESULT.*
+*/
+function sameMapRouteResult(path, isNpc) {
+	if (!path || !path.length) return ROUTE_RESULT.FAIL_ROUTE;
+	return isNpc ? ROUTE_RESULT.NPC_TO_MAP_SUCCESS : ROUTE_RESULT.SAME_TARGET;
+}
+/**
+* The cell a guide arrives at: /navi map -1 -1 arrives at the centre cell found
+* on the map once it is loaded (none before)
+*
+* @param {{x: number, y: number, centreCell?: {x: number, y: number}}} target
+* @return {?{x: number, y: number}}
+*/
+function arrivalCell(target) {
+	if (isMapCentreRequest(target.x, target.y)) return target.centreCell || null;
+	return {
+		x: target.x,
+		y: target.y
+	};
+}
+/**
+* Whether a cell is the arrival cell or next to it (the client's
+* NAVIGATION_RESULT_HERE test)
+*
+* @param {{x: number, y: number}} position
+* @param {?{x: number, y: number}} cell
+* @return {boolean}
+*/
+function isAtCell(position, cell) {
+	return !!cell && Math.abs(position.x - cell.x) <= 1 && Math.abs(position.y - cell.y) <= 1;
+}
+var TARGET$3, SEARCH, MSI$14, ROUTE_RESULT, MAP_ONLY_CELL, ROUTE_SCALE, ELEMENT_MESSAGE, RACE_MESSAGE;
+var init_NavigationWindowModel = __esmMin((() => {
+	TARGET$3 = {
+		CELL: 0,
+		MAP: 1,
+		NPC: 2,
+		MOB: 3
+	};
+	SEARCH = {
+		ALL: 0,
+		MAP: 1,
+		NPC: 2,
+		MOB: 3
+	};
+	MSI$14 = {
+		NAVI: 2221,
+		BOSS: 2230,
+		GOEXIT: 2239,
+		ALL: 2206,
+		MAP: 2207,
+		NPC: 2208,
+		MOB: 2209,
+		PROPERTY1: 2263,
+		PROPERTY0: 2272,
+		SCALE1: 2273,
+		RACE1: 2276,
+		RACE0: 2285,
+		NUM1: 2449,
+		SEARCH_01: 3207,
+		SEARCH_02: 3210,
+		DESTINATION: 3585
+	};
+	ROUTE_RESULT = {
+		FAIL_TARGET: 2297,
+		FAIL_ROUTE: 2298,
+		MAP_TO_MAP_SUCCESS: 2309,
+		NPC_TO_MAP_SUCCESS: 2310,
+		MOB_TO_MAP_SUCCESS: 2311,
+		ROUTE_SUCCESS: 2308,
+		SAME_TARGET: 2313,
+		HERE: 2314
+	};
+	MAP_ONLY_CELL = 1e3;
+	ROUTE_SCALE = 2.078125;
+	ELEMENT_MESSAGE = {
+		1: MSI$14.PROPERTY1,
+		2: MSI$14.PROPERTY1 + 1,
+		3: MSI$14.PROPERTY1 + 2,
+		4: MSI$14.PROPERTY1 + 3,
+		5: MSI$14.PROPERTY1 + 4,
+		6: MSI$14.PROPERTY1 + 5,
+		7: MSI$14.PROPERTY1 + 6,
+		8: MSI$14.PROPERTY1 + 7,
+		9: MSI$14.PROPERTY1 + 8
+	};
+	RACE_MESSAGE = {
+		1: MSI$14.RACE1,
+		2: MSI$14.RACE1 + 1,
+		3: MSI$14.RACE1 + 2,
+		4: MSI$14.RACE1 + 3,
+		5: MSI$14.RACE1 + 4,
+		6: MSI$14.RACE1 + 5,
+		7: MSI$14.RACE1 + 6,
+		8: MSI$14.RACE1 + 7,
+		9: MSI$14.RACE1 + 8
+	};
 }));
 // src/DB/AdventureGuide/JobCodeForItem.js
 function build() {
@@ -256623,7 +252951,7 @@ function loadInterface(path) {
 	return loadBitmap$2(DB.INTERFACE_PATH + path);
 }
 /** An element's picture, from the interface folder */
-function paint$1(element, path) {
+function paint$2(element, path) {
 	loadInterface(path).then((bitmap) => {
 		element.style.backgroundImage = bitmap ? `url(${bitmap.uri})` : "";
 	});
@@ -256645,7 +252973,7 @@ function itemIconHtml(id) {
 function paintItemIcons(root) {
 	root.querySelectorAll(".item-icon[data-item]").forEach((icon) => {
 		const it = DB.getItemInfo(Number(icon.dataset.item));
-		if (it && it.identifiedResourceName) paint$1(icon, "item/" + it.identifiedResourceName + ".bmp");
+		if (it && it.identifiedResourceName) paint$2(icon, "item/" + it.identifiedResourceName + ".bmp");
 		icon.removeAttribute("data-item");
 	});
 }
@@ -256866,7 +253194,7 @@ function bindIntroRow(row, contents) {
 /** BindQuestInfo */
 function bindQuestRow(row, data) {
 	const stamp = el(row, "stamp");
-	paint$1(stamp, "AdventureGuide/stamp_completed.bmp");
+	paint$2(stamp, "AdventureGuide/stamp_completed.bmp");
 	const titles = el(row, "viewer titles");
 	const lines = el(row, "viewer lines middle");
 	const status = el(row, "viewer status");
@@ -256889,7 +253217,8 @@ function bindMonsterRow(row, data) {
 	const name = el(row, "text name");
 	const details = el(row, "viewer details middle");
 	setViewerLines(el(row, "viewer values middle"), data.values.map((text) => ({ text })));
-	const mob = Navigation_default.findMobByTitle(data.name);
+	const Navigation = UIManager.getComponent("Navigation");
+	const mob = Navigation.findMobByTitle(data.name);
 	if (!mob) {
 		name.textContent = data.name;
 		row._target = data.name;
@@ -256901,13 +253230,13 @@ function bindMonsterRow(row, data) {
 		text: line.text,
 		color: line.boss ? COLOR$9.BOSS : ""
 	})));
-	row._dispose = Navigation_default.renderMobSprite(canvas, mob, 124);
+	row._dispose = Navigation.renderMobSprite(canvas, mob, 124);
 }
 /** CUIItem::BindItem */
 function bindItemRow(row, data) {
 	const it = DB.getItemInfo(data.id) || {};
 	const picture = el(row, "picture");
-	if (it.identifiedResourceName) paint$1(picture, "collection/" + it.identifiedResourceName + ".bmp");
+	if (it.identifiedResourceName) paint$2(picture, "collection/" + it.identifiedResourceName + ".bmp");
 	const name = el(row, "text name");
 	name.textContent = it.identifiedDisplayName || "";
 	const description = el(row, "viewer description middle");
@@ -256956,9 +253285,10 @@ function showItem(data) {
 function requestNavigation(target) {
 	const where = parseNavigationTarget(target);
 	if (!where) return;
-	if (!Navigation_default.__active) Navigation_default.append();
+	const Navigation = UIManager.getComponent("Navigation");
+	if (!Navigation.__active) Navigation.append();
 	const player = SessionStorage_default.Entity ? SessionStorage_default.Entity.position : [0, 0];
-	Navigation_default.navigateTo({
+	Navigation.navigateTo({
 		startMap: MapRenderer.currentMap,
 		startX: player[0] | 0,
 		startY: player[1] | 0,
@@ -256981,14 +253311,15 @@ function requestNavigation(target) {
 function searchNavigation(target, quest) {
 	const text = navigationSearchText(target);
 	if (!text) return;
-	const found = Navigation_default.searchFor(text, SEARCH.ALL);
+	const Navigation = UIManager.getComponent("Navigation");
+	const found = Navigation.searchFor(text, SEARCH.ALL);
 	if (!found && quest) {
 		requestNavigation(target);
 		ChatBox_default.addText(msg$3(MSI$13.CANNOT_MOVE_INDOOR_MAP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG);
 		return;
 	}
 	if (!found) return;
-	Navigation_default.onAirshipMove();
+	Navigation.onAirshipMove();
 }
 /**
 * CUIMonster::SearchNavigation (Navi): the monster searched in the
@@ -256997,7 +253328,7 @@ function searchNavigation(target, quest) {
 * @param {string} name
 */
 function searchMonster(name) {
-	if (name) Navigation_default.searchFor(name, SEARCH.MOB);
+	if (name) UIManager.getComponent("Navigation").searchFor(name, SEARCH.MOB);
 }
 /**
 * CUICharacterInfo::OnInit
@@ -257005,7 +253336,7 @@ function searchMonster(name) {
 function fillCharacter() {
 	const entity = SessionStorage_default.Entity;
 	if (!entity) return;
-	paint$1(q(".character .job"), `renewalparty/icon_jobs_${entity._job}.bmp`);
+	paint$2(q(".character .job"), `renewalparty/icon_jobs_${entity._job}.bmp`);
 	q(".character .level").textContent = `Lv. ${entity.clevel | 0}`;
 	q(".character .job-level").textContent = `Jv. ${entity.joblevel | 0}`;
 	q(".character .name").textContent = entity.display ? entity.display.name : "";
@@ -257061,7 +253392,7 @@ function createTabs$1() {
 			const sub = el(list, "subtab");
 			el(sub, "label").textContent = detail.text;
 			const stamp = el(sub, "stamp");
-			paint$1(stamp, "AdventureGuide/stamp_completed_sub.bmp");
+			paint$2(stamp, "AdventureGuide/stamp_completed_sub.bmp");
 			const subTab = {
 				id,
 				questId: detail.questId,
@@ -257217,7 +253548,6 @@ var init_AdventureGuide = __esmMin((() => {
 	init_GUIComponent();
 	init_ChatBox();
 	init_ItemInfo();
-	init_Navigation();
 	init_NavigationWindowModel();
 	init_TipBoxManager();
 	init_AdventureGuideManager();
@@ -257275,11 +253605,11 @@ var init_AdventureGuide = __esmMin((() => {
 	AdventureGuide.init = function init() {
 		_root$14 = this.getRoot();
 		this.draggable(q(".titlebar"));
-		paint$1(q(".background"), "AdventureGuide/bg_guide.bmp");
-		paint$1(q(".titlebar .left"), "basic_interface/titlebar_left.bmp");
-		paint$1(q(".titlebar .mid"), "basic_interface/titlebar_mid.bmp");
-		paint$1(q(".titlebar .right"), "basic_interface/titlebar_right.bmp");
-		paint$1(q(".intro .banner"), "AdventureGuide/bg_banner.bmp");
+		paint$2(q(".background"), "AdventureGuide/bg_guide.bmp");
+		paint$2(q(".titlebar .left"), "basic_interface/titlebar_left.bmp");
+		paint$2(q(".titlebar .mid"), "basic_interface/titlebar_mid.bmp");
+		paint$2(q(".titlebar .right"), "basic_interface/titlebar_right.bmp");
+		paint$2(q(".intro .banner"), "AdventureGuide/bg_banner.bmp");
 		q(".titlebar .close").addEventListener("click", () => this.close());
 		_root$14.addEventListener("click", (event) => onLinkClick(event));
 		_root$14.addEventListener("contextmenu", (event) => event.preventDefault());
@@ -257454,7 +253784,7 @@ function createBasicInfo(config) {
 				Rodex_default.toggle();
 				break;
 			case "navigation":
-				Navigation_default.toggle();
+				UIManager.getComponent("Navigation").toggle();
 				break;
 			case "attendance":
 				if (Configs.get("enableCheckAttendance") && PacketVerManager_default.value >= 20180307) CheckAttendance_default.toggle();
@@ -257795,7 +254125,6 @@ var init_BasicInfoCommon = __esmMin((() => {
 	init_ChatRoomCreate();
 	init_Rodex$1();
 	init_WinStats();
-	init_Navigation();
 	init_SkillList();
 	init_Quest$1();
 	init_Achievement$1();
@@ -259981,15 +256310,15 @@ function calculateAnimation(layer, keyIndex, result) {
 	}
 	return true;
 }
-var D3DBLEND$1, _program$31, _buffer$17, INSTANCE_FLOATS$2, INSTANCE_STRIDE$2, _instanceBuffer$2, _instanceData$2, _batchCount$2, _batchMaterial, _batchSrcAlpha, _batchDestAlpha, _batchAimed, _spriteOffset, _cornerX, _cornerY, _modelView$1, AIM_PIVOT_X, AIM_PIVOT_Y, PIXEL_TO_WORLD_Z, anim, StrEffect$1;
+var D3DBLEND$1, _program$32, _buffer$18, INSTANCE_FLOATS$2, INSTANCE_STRIDE$2, _instanceBuffer$2, _instanceData$2, _batchCount$2, _batchMaterial, _batchSrcAlpha, _batchDestAlpha, _batchAimed, _spriteOffset, _cornerX, _cornerY, _modelView$1, AIM_PIVOT_X, AIM_PIVOT_Y, PIXEL_TO_WORLD_Z, anim, StrEffect$1;
 var init_StrEffect$1 = __esmMin((() => {
 	init_StrEffect$3();
 	init_StrEffect$2();
 	init_WebGL();
 	init_Client();
 	D3DBLEND$1 = {};
-	_program$31 = null;
-	_buffer$17 = null;
+	_program$32 = null;
+	_buffer$18 = null;
 	INSTANCE_FLOATS$2 = 20;
 	INSTANCE_STRIDE$2 = 80;
 	_instanceBuffer$2 = null;
@@ -260248,9 +256577,9 @@ var init_StrEffect$1 = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static init(gl) {
-			if (!_buffer$17) {
-				_buffer$17 = gl.createBuffer();
-				gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$17);
+			if (!_buffer$18) {
+				_buffer$18 = gl.createBuffer();
+				gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$18);
 				gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
 					0,
 					0,
@@ -260263,7 +256592,7 @@ var init_StrEffect$1 = __esmMin((() => {
 				]), gl.STATIC_DRAW);
 			}
 			if (!_instanceBuffer$2) _instanceBuffer$2 = gl.createBuffer();
-			if (!_program$31) _program$31 = WebGL_default.createShaderProgram(gl, StrEffect_default$1, StrEffect_default);
+			if (!_program$32) _program$32 = WebGL_default.createShaderProgram(gl, StrEffect_default$1, StrEffect_default);
 			D3DBLEND$1[1] = gl.ZERO;
 			D3DBLEND$1[2] = gl.ONE;
 			D3DBLEND$1[3] = gl.SRC_COLOR;
@@ -260285,13 +256614,13 @@ var init_StrEffect$1 = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static free(gl) {
-			if (_program$31) {
-				gl.deleteProgram(_program$31);
-				_program$31 = null;
+			if (_program$32) {
+				gl.deleteProgram(_program$32);
+				_program$32 = null;
 			}
-			if (_buffer$17) {
-				gl.deleteBuffer(_buffer$17);
-				_buffer$17 = null;
+			if (_buffer$18) {
+				gl.deleteBuffer(_buffer$18);
+				_buffer$18 = null;
 			}
 			if (_instanceBuffer$2) {
 				gl.deleteBuffer(_instanceBuffer$2);
@@ -260309,14 +256638,14 @@ var init_StrEffect$1 = __esmMin((() => {
 		* @param {number} tick
 		*/
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$31.uniform;
-			const attribute = _program$31.attribute;
+			const uniform = _program$32.uniform;
+			const attribute = _program$32.attribute;
 			_modelView$1 = modelView;
 			_batchCount$2 = 0;
 			_batchMaterial = null;
 			gl.depthMask(false);
-			gl.useProgram(_program$31);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$17);
+			gl.useProgram(_program$32);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$18);
 			gl.vertexAttribPointer(attribute.aPosition, 2, gl.FLOAT, false, 0, 0);
 			gl.enableVertexAttribArray(attribute.aPosition);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer$2);
@@ -260351,7 +256680,7 @@ var init_StrEffect$1 = __esmMin((() => {
 		static afterRender(gl) {
 			flushBatch(gl);
 			gl.depthMask(true);
-			const attribute = _program$31.attribute;
+			const attribute = _program$32.attribute;
 			gl.disableVertexAttribArray(attribute.aPosition);
 			const instAttrs = [
 				"aCornerX",
@@ -269698,7 +266027,7 @@ function eventsBooks() {
 		readCanvas.height = 15;
 		readCanvas.className = "book_read event_add_cursor";
 		event.appendChild(readCanvas);
-		_ctx$2 = readCanvas.getContext("2d");
+		_ctx$3 = readCanvas.getContext("2d");
 		const bookRead = root.querySelector(".book_read");
 		if (bookRead) {
 			bookRead.addEventListener("mouseover", (e) => {
@@ -269769,7 +266098,7 @@ function buildMoveInfoTooltip(moveInfo) {
 	for (const entry of MOVE_INFO_MESSAGES) if (moveInfo[entry.key] === true) lines.push(DB.getMessage(entry.msgId));
 	return lines.map((l) => `<div>${l}</div>`).join("");
 }
-var ItemInfo, _sprite$2, _action$2, _ctx$2, _type$4, _start$1, _itemId$1, MOVE_INFO_MESSAGES, rendering$1, ItemInfo_default;
+var ItemInfo, _sprite$2, _action$2, _ctx$3, _type$4, _start$1, _itemId$1, MOVE_INFO_MESSAGES, rendering$1, ItemInfo_default;
 var init_ItemInfo = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -270029,8 +266358,8 @@ var init_ItemInfo = __esmMin((() => {
 			const animation = action.animations[anim % action.animations.length];
 			let i, count;
 			count = animation.layers.length;
-			SpriteRenderer.bind2DContext(_ctx$2, 10, 25);
-			_ctx$2.clearRect(0, 0, _ctx$2.canvas.width, _ctx$2.canvas.height);
+			SpriteRenderer.bind2DContext(_ctx$3, 10, 25);
+			_ctx$3.clearRect(0, 0, _ctx$3.canvas.width, _ctx$3.canvas.height);
 			for (i = 0, count = animation.layers.length; i < count; ++i) _entity.renderLayer(animation.layers[i], _sprite$2, _sprite$2, 1, position, false);
 		};
 	})();
@@ -270078,14 +266407,15 @@ function openItem(info) {
 */
 function openNavigation(info, name) {
 	if (!info) return;
-	const shown = Navigation_default._host && getComputedStyle(Navigation_default._host).display !== "none";
-	if (Navigation_default.uid === info && shown) {
-		Navigation_default.hide();
+	const Navigation = UIManager.getComponent("Navigation");
+	const shown = Navigation._host && getComputedStyle(Navigation._host).display !== "none";
+	if (Navigation.uid === info && shown) {
+		Navigation.hide();
 		return;
 	}
-	Navigation_default.show();
-	Navigation_default.uid = info;
-	Navigation_default.setNaviInfo(info, name);
+	Navigation.show();
+	Navigation.uid = info;
+	Navigation.setNaviInfo(info, name);
 }
 /**
 * URL: the client opens it with the system's browser; here a new tab,
@@ -270166,7 +266496,6 @@ function onLinkClick(event) {
 }
 var init_TextLinks = __esmMin((() => {
 	init_ItemInfo();
-	init_Navigation();
 	init_UIManager();
 }));
 // src/UI/Components/ChatBox/ChatBox.html?raw
@@ -271728,7 +268057,7 @@ function place$4() {
 		height: `${HEIGHT$17}px`
 	});
 }
-function paint() {
+function paint$1() {
 	const root = ViewCameraInfo.getRoot();
 	const lines = cameraLines(Camera.getClientView());
 	[
@@ -271739,7 +268068,7 @@ function paint() {
 		const element = root.querySelector(`.${name}`);
 		if (element.textContent !== lines[i]) element.textContent = lines[i];
 	});
-	_frame = requestAnimationFrame(paint);
+	_frame = requestAnimationFrame(paint$1);
 }
 var WIDTH$10, HEIGHT$17, ViewCameraInfo, _frame, ViewCameraInfo_default;
 var init_ViewCameraInfo = __esmMin((() => {
@@ -271758,7 +268087,7 @@ var init_ViewCameraInfo = __esmMin((() => {
 	ViewCameraInfo.onAppend = function onAppend() {
 		place$4.call(this);
 		cancelAnimationFrame(_frame);
-		paint();
+		paint$1();
 	};
 	ViewCameraInfo.onRemove = function onRemove() {
 		cancelAnimationFrame(_frame);
@@ -272680,12 +269009,12 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyJoinRequest");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_admit.bmp`);
-		root.querySelector(".title").textContent = message$4(MSI$11.REQUEST_JOIN_PARTY);
+		root.querySelector(".title").textContent = message$5(MSI$11.REQUEST_JOIN_PARTY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.answer(false));
 		const blockText = root.querySelector(".blockText");
 		blockText.textContent = "";
-		wrapText(message$4(MSI$11.D0_NOT_RECEIVE_THE_USER_REQUEST_TODAY), 30).forEach((line) => {
+		wrapText(message$5(MSI$11.D0_NOT_RECEIVE_THE_USER_REQUEST_TODAY), 30).forEach((line) => {
 			const div = document.createElement("div");
 			div.textContent = line;
 			blockText.appendChild(div);
@@ -272693,8 +269022,8 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		const block = root.querySelector(".block");
 		block.addEventListener("mousedown", (event) => event.stopPropagation());
 		block.addEventListener("click", () => this.setBlock(!_block));
-		basicButton(root.querySelector(".accept"), message$4(MSI$11.ACCEPT), null, () => this.answer(true));
-		basicButton(root.querySelector(".refuse"), message$4(MSI$11.REFUSE), null, () => this.answer(false));
+		basicButton(root.querySelector(".accept"), message$5(MSI$11.ACCEPT), null, () => this.answer(true));
+		basicButton(root.querySelector(".refuse"), message$5(MSI$11.REFUSE), null, () => this.answer(false));
 		tooltips(frame, root.querySelector(".overlay"));
 	};
 	/**
@@ -272742,7 +269071,7 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		level.style.left = `${25 - Math.floor(textWidth$2(level.textContent) / 2)}px`;
 		const details = root.querySelector(".details");
 		const text = document.createElement("span");
-		text.textContent = message$4(MSI$11.REQUEST_PARTY).replace("%s", request.name);
+		text.textContent = message$5(MSI$11.REQUEST_PARTY).replace("%s", request.name);
 		details.textContent = "";
 		details.appendChild(text);
 		details.classList.toggle("wrapped", text.getClientRects().length === 3);
@@ -278006,7 +274335,7 @@ var init_ProcessCommand = __esmMin((() => {
 	init_CloudWeatherEffect();
 	init_ChatBox();
 	init_NavigationWindowModel();
-	init_Navigation();
+	init_UIManager();
 	init_PCGoldTimer$1();
 	init_TipBox();
 	init_AdventurerAgency();
@@ -278745,12 +275074,13 @@ var init_ProcessCommand = __esmMin((() => {
 				if (matches) {
 					const target = naviCommandTarget(parseInt(matches[2], 10), parseInt(matches[3], 10));
 					if (!target) return;
-					Navigation_default.append();
+					const Navigation = UIManager.getComponent("Navigation");
+					Navigation.append();
 					if (target.mapOnly) {
-						Navigation_default.navigateToMap(matches[1]);
+						Navigation.navigateToMap(matches[1]);
 						return;
 					}
-					Navigation_default.navigateTo({
+					Navigation.navigateTo({
 						startMap: MapRenderer.currentMap,
 						startX: SessionStorage_default.Entity.position[0] | 0,
 						startY: SessionStorage_default.Entity.position[1] | 0,
@@ -279172,7 +275502,7 @@ function generateCylinder(totalCircleSides, circleSides, repeatTextureX) {
 	}
 	return new Float32Array(mesh);
 }
-var _program$30, blendMode$3, mat4$16, _matrix$6, _geometryCaches, Cylinder$1;
+var _program$31, blendMode$3, mat4$16, _matrix$6, _geometryCaches, Cylinder$1;
 var init_Cylinder$1 = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -279277,8 +275607,8 @@ var init_Cylinder$1 = __esmMin((() => {
 		render(gl, tick) {
 			const renderCount = tick - this.startTick;
 			const duration = this.endTick - this.startTick;
-			const uniform = _program$30.uniform;
-			const attribute = _program$30.attribute;
+			const uniform = _program$31.uniform;
+			const attribute = _program$31.attribute;
 			gl.bindTexture(gl.TEXTURE_2D, this.texture);
 			if (this.repeatTextureX > 1) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
 			gl.enableVertexAttribArray(attribute.aPosition);
@@ -279398,7 +275728,7 @@ var init_Cylinder$1 = __esmMin((() => {
 			blendMode$3[13] = gl.CONSTANT_ALPHA;
 			blendMode$3[14] = gl.ONE_MINUS_CONSTANT_ALPHA;
 			blendMode$3[15] = gl.SRC_ALPHA_SATURATE;
-			_program$30 = WebGL_default.createShaderProgram(gl, Cylinder_default$1, Cylinder_default);
+			_program$31 = WebGL_default.createShaderProgram(gl, Cylinder_default$1, Cylinder_default);
 			this.ready = true;
 			this.renderBeforeEntities = false;
 		}
@@ -279408,9 +275738,9 @@ var init_Cylinder$1 = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static free(gl) {
-			if (_program$30) {
-				gl.deleteProgram(_program$30);
-				_program$30 = null;
+			if (_program$31) {
+				gl.deleteProgram(_program$31);
+				_program$31 = null;
 			}
 			const cache = _geometryCaches.get(gl);
 			if (cache) {
@@ -279428,8 +275758,8 @@ var init_Cylinder$1 = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$30.uniform;
-			gl.useProgram(_program$30);
+			const uniform = _program$31.uniform;
+			gl.useProgram(_program$31);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -279445,8 +275775,8 @@ var init_Cylinder$1 = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$30.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$30.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$31.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$31.attribute.aTextureCoord);
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 		}
 	};
@@ -279771,7 +276101,7 @@ var init_EffectPrim$1 = __esmMin((() => {
 	EffectPrim_default = "#version 300 es\r\n\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nout vec4 fragColor;\r\n\r\nuniform sampler2D uDiffuse;\r\nuniform vec4 uColor;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\nvoid main(void) {\r\n    vec4 textureSample = texture(uDiffuse, vTextureCoord.st);\r\n\r\n    if (textureSample.a == 0.0) {\r\n        discard;\r\n    }\r\n\r\n    fragColor = textureSample * uColor;\r\n\r\n    if (uFogUse) {\r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n        float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);\r\n        fragColor       = mix(fragColor, vec4(uFogColor, fragColor.w), fogFactor);\r\n    }\r\n}\r\n";
 }));
 // src/Renderer/Effects/EffectPrim.js
-var _program$29, EffectPrim;
+var _program$30, EffectPrim;
 var init_EffectPrim = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -279779,7 +276109,7 @@ var init_EffectPrim = __esmMin((() => {
 	init_EffectPrimSim();
 	init_EffectPrim$2();
 	init_EffectPrim$1();
-	_program$29 = null;
+	_program$30 = null;
 	EffectPrim = class {
 		/**
 		* @param {object} effect description
@@ -279868,7 +276198,7 @@ var init_EffectPrim = __esmMin((() => {
 				return;
 			}
 			const frame = Math.floor((tick - this.startTick) / 16);
-			const attribute = _program$29.attribute;
+			const attribute = _program$30.attribute;
 			gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
 			if (advancePrim(this.state, frame) || this.dirty) {
 				buildPrimGeometry(this.vertices, this.effect, this.state, this.position);
@@ -279877,7 +276207,7 @@ var init_EffectPrim = __esmMin((() => {
 			}
 			this.color[3] = this.state.alpha / 255;
 			if (this.color[3] <= 0) return;
-			gl.uniform4fv(_program$29.uniform.uColor, this.color);
+			gl.uniform4fv(_program$30.uniform.uColor, this.color);
 			gl.bindTexture(gl.TEXTURE_2D, this.texture);
 			gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 20, 0);
 			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 20, 12);
@@ -279889,7 +276219,7 @@ var init_EffectPrim = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static init(gl) {
-			_program$29 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
+			_program$30 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
 			this.ready = true;
 			this.renderBeforeEntities = false;
 		}
@@ -279897,9 +276227,9 @@ var init_EffectPrim = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static free(gl) {
-			if (_program$29) {
-				gl.deleteProgram(_program$29);
-				_program$29 = null;
+			if (_program$30) {
+				gl.deleteProgram(_program$30);
+				_program$30 = null;
 			}
 			this.ready = false;
 		}
@@ -279910,9 +276240,9 @@ var init_EffectPrim = __esmMin((() => {
 		* @param {object} fog
 		*/
 		static beforeRender(gl, modelView, projection, fog) {
-			const uniform = _program$29.uniform;
-			const attribute = _program$29.attribute;
-			gl.useProgram(_program$29);
+			const uniform = _program$30.uniform;
+			const attribute = _program$30.attribute;
+			gl.useProgram(_program$30);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -279929,8 +276259,8 @@ var init_EffectPrim = __esmMin((() => {
 		* @param {object} gl context
 		*/
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$29.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$29.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$30.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$30.attribute.aTextureCoord);
 		}
 	};
 }));
@@ -282733,12 +279063,12 @@ function loadTexture$7(name, onSize) {
 		if (size) onSize(size[0], size[1]);
 		else _sizeWaiters.set(name, [..._sizeWaiters.get(name) || [], onSize]);
 	}
-	if (!name || _textures$7.has(name) || _images$3.has(name)) return name;
-	if (!_gl$1) {
+	if (!name || _textures$7.has(name) || _images$4.has(name)) return name;
+	if (!_gl$2) {
 		_deferred$1.add(name);
 		return name;
 	}
-	const gl = _gl$1;
+	const gl = _gl$2;
 	const generation = _generation$5;
 	_textures$7.set(name, null);
 	Client.loadFile("data/texture/" + name.replace(/\\/g, "/"), (buffer) => {
@@ -282766,9 +279096,9 @@ function loadTexture$7(name, onSize) {
 * @param {HTMLCanvasElement|ImageData} image
 */
 function registerTexture(name, image) {
-	_images$3.set(name, image);
+	_images$4.set(name, image);
 	_sizes.set(name, [image.width, image.height]);
-	if (_gl$1) uploadImage(name);
+	if (_gl$2) uploadImage(name);
 }
 /** DeviceOwnerDX9::AdjustTextureDimensions' rounding: the next power of two */
 function powerOfTwo$1(value) {
@@ -282777,11 +279107,11 @@ function powerOfTwo$1(value) {
 	return size;
 }
 function uploadImage(name) {
-	const gl = _gl$1;
+	const gl = _gl$2;
 	const texture = gl.createTexture();
 	gl.bindTexture(gl.TEXTURE_2D, texture);
 	gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-	const image = _images$3.get(name);
+	const image = _images$4.get(name);
 	const width = powerOfTwo$1(image.width);
 	const height = powerOfTwo$1(image.height);
 	if (image.pixels) {
@@ -282806,15 +279136,15 @@ function uploadImage(name) {
 * @param {object} gl context
 */
 function initQueue(gl) {
-	if (_gl$1 === gl && _program$28) return;
-	_gl$1 = gl;
-	_program$28 = WebGL_default.createShaderProgram(gl, VERTEX_SHADER, FRAGMENT_SHADER);
-	_buffer$16 = gl.createBuffer();
+	if (_gl$2 === gl && _program$29) return;
+	_gl$2 = gl;
+	_program$29 = WebGL_default.createShaderProgram(gl, VERTEX_SHADER, FRAGMENT_SHADER);
+	_buffer$17 = gl.createBuffer();
 	_blend = GL_BLEND(gl);
 	const deferred = [..._deferred$1];
 	_deferred$1.clear();
 	deferred.forEach((name) => loadTexture$7(name));
-	for (const name of _images$3.keys()) if (!_textures$7.get(name)) uploadImage(name);
+	for (const name of _images$4.keys()) if (!_textures$7.get(name)) uploadImage(name);
 }
 /**
 * Drop every queued triangle without drawing it
@@ -282838,12 +279168,12 @@ function clearQueues() {
 * custom and alpha queues, the depth sorted alpha and additive queues), 'late' the rest after them; 'all' both.
 */
 function flush(gl, screen, fog, twoPass = false, part = "all") {
-	if (!_program$28) return;
+	if (!_program$29) return;
 	if (!Object.values(_queues).reduce((n, queue) => n + queue.entries.length, _auxiliary.length)) return;
 	const outline = Configs.get("effectOutline") ? outlineLines() : null;
-	const uniform = _program$28.uniform;
-	const attribute = _program$28.attribute;
-	gl.useProgram(_program$28);
+	const uniform = _program$29.uniform;
+	const attribute = _program$29.attribute;
+	gl.useProgram(_program$29);
 	gl.uniform2f(uniform.uViewport, screen.width, screen.height);
 	gl.uniform1f(uniform.uDepthScale, screen.depthScale);
 	gl.uniform1f(uniform.uDepthOffset, screen.depthOffset);
@@ -282852,7 +279182,7 @@ function flush(gl, screen, fog, twoPass = false, part = "all") {
 	gl.uniform3fv(uniform.uFogColor, fog.color);
 	gl.activeTexture(gl.TEXTURE0);
 	gl.uniform1i(uniform.uDiffuse, 0);
-	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$16);
+	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$17);
 	gl.enableVertexAttribArray(attribute.aPosition);
 	gl.enableVertexAttribArray(attribute.aTextureCoord);
 	gl.enableVertexAttribArray(attribute.aColor);
@@ -283006,7 +279336,7 @@ function flush(gl, screen, fog, twoPass = false, part = "all") {
 */
 function flushOverUI(gl, screen) {
 	const q = _overUIQueues;
-	if (!_program$28 || !Object.values(q).some((queue) => queue.entries.length)) {
+	if (!_program$29 || !Object.values(q).some((queue) => queue.entries.length)) {
 		hideOverlay$1();
 		return;
 	}
@@ -283017,15 +279347,15 @@ function flushOverUI(gl, screen) {
 	gl.viewport(0, 0, target.width, target.height);
 	gl.clearColor(0, 0, 0, 0);
 	gl.clear(gl.COLOR_BUFFER_BIT);
-	const uniform = _program$28.uniform;
-	const attribute = _program$28.attribute;
-	gl.useProgram(_program$28);
+	const uniform = _program$29.uniform;
+	const attribute = _program$29.attribute;
+	gl.useProgram(_program$29);
 	gl.uniform2f(uniform.uViewport, screen.width, screen.height);
 	gl.uniform1f(uniform.uDepthScale, screen.depthScale);
 	gl.uniform1f(uniform.uDepthOffset, screen.depthOffset);
 	gl.activeTexture(gl.TEXTURE0);
 	gl.uniform1i(uniform.uDiffuse, 0);
-	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$16);
+	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$17);
 	gl.enableVertexAttribArray(attribute.aPosition);
 	gl.enableVertexAttribArray(attribute.aTextureCoord);
 	gl.enableVertexAttribArray(attribute.aColor);
@@ -283133,8 +279463,8 @@ function flushOverUI(gl, screen) {
 */
 function drawAuxiliary(gl, fogOn) {
 	if (!_auxiliary.length) return;
-	const uniform = _program$28.uniform;
-	const attribute = _program$28.attribute;
+	const uniform = _program$29.uniform;
+	const attribute = _program$29.attribute;
 	const order = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 	_auxiliary.sort((a, b) => order(a.texture, b.texture) || order(a.lightmap, b.lightmap));
 	if (gl.createSampler && !_wrapSampler) {
@@ -283210,7 +279540,7 @@ function outlineLines() {
 function drawOutline(gl, lines) {
 	const texture = _textures$7.get(WHITE_TEXTURE);
 	if (!texture) return;
-	const uniform = _program$28.uniform;
+	const uniform = _program$29.uniform;
 	gl.uniform1i(uniform.uFogUse, false);
 	gl.uniform1i(uniform.uAlphaLess, false);
 	gl.uniform1f(uniform.uAlphaRef, 0);
@@ -283241,7 +279571,7 @@ function drawQueue(gl, queue, mode) {
 	const entries = queue.entries;
 	if (!entries.length) return;
 	if (mode.sorted) sortQueue(queue);
-	const uniform = _program$28.uniform;
+	const uniform = _program$29.uniform;
 	gl.uniform1i(uniform.uFogUse, mode.fog);
 	if (mode.wrap && gl.createSampler) {
 		if (!_wrapSampler) {
@@ -283341,7 +279671,7 @@ function drawQueue(gl, queue, mode) {
 	if (mode.wrap && gl.bindSampler) gl.bindSampler(0, null);
 	if (!mode.keep) queue.clear();
 }
-var VERTEX_SHADER, FRAGMENT_SHADER, MAX_ENTRY_POOL, _entryPool, _drawBuf, _drawRuns, Queue, LIGHTMAP_STRIDE, _auxiliary, newQueues, _queues, _overUIQueues, _submitQueues, WHITE_TEXTURE, _textures$7, _sizes, _sizeWaiters, _gl$1, _generation$5, _deferred$1, _images$3, _program$28, _buffer$16, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
+var VERTEX_SHADER, FRAGMENT_SHADER, MAX_ENTRY_POOL, _entryPool, _drawBuf, _drawRuns, Queue, LIGHTMAP_STRIDE, _auxiliary, newQueues, _queues, _overUIQueues, _submitQueues, WHITE_TEXTURE, _textures$7, _sizes, _sizeWaiters, _gl$2, _generation$5, _deferred$1, _images$4, _program$29, _buffer$17, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
 var init_PrimRenderQueue = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -283502,10 +279832,10 @@ void main(void) {
 	_textures$7 = /* @__PURE__ */ new Map();
 	_sizes = /* @__PURE__ */ new Map();
 	_sizeWaiters = /* @__PURE__ */ new Map();
-	_gl$1 = null;
+	_gl$2 = null;
 	_generation$5 = 0;
 	_deferred$1 = /* @__PURE__ */ new Set();
-	_images$3 = /* @__PURE__ */ new Map([[WHITE_TEXTURE, {
+	_images$4 = /* @__PURE__ */ new Map([[WHITE_TEXTURE, {
 		width: 1,
 		height: 1,
 		pixels: new Uint8Array([
@@ -283515,8 +279845,8 @@ void main(void) {
 			255
 		])
 	}]]);
-	_program$28 = null;
-	_buffer$16 = null;
+	_program$29 = null;
+	_buffer$17 = null;
 	_wrapSampler = null;
 	_clampSampler = null;
 	GL_BLEND = (gl) => ({
@@ -362100,7 +358430,7 @@ function clearEffect(effectId) {
 	};
 }
 /** a message with no values to the actor */
-function message$2(id) {
+function message$3(id) {
 	return (context, actor) => actor.SendMsg(null, id, 0, 0, 0, 0, 0, 0);
 }
 /** CGameActor::SetState(state, 1) */
@@ -362687,7 +359017,7 @@ var init_SkillUseEffect = __esmMin((() => {
 		[SkillConst_default.SN_WINDWALK, onSource(EF.EF_PORTAL4)],
 		[SkillConst_default.WS_MELTDOWN, onSource(EF.EF_MELTDOWN)],
 		[SkillConst_default.WS_CARTBOOST, onSource("effect\\EF_IncAgility.wav", EF.EF_CARTBOOST)],
-		[SkillConst_default.ST_CHASEWALK, onSource(message$2(AM_MAKE_SMOKE_FFECT))],
+		[SkillConst_default.ST_CHASEWALK, onSource(message$3(AM_MAKE_SMOKE_FFECT))],
 		[SkillConst_default.ST_REJECTSWORD, onSource(EF.EF_REJECTSWORD)],
 		[SkillConst_default.PF_MINDBREAKER, onTarget(EF.EF_MAGICCRASHER2)],
 		[[SkillConst_default.PF_MEMORIZE, SkillConst_default.HLIF_CHANGE], onSource(EF.EF_MEMORIZE)],
@@ -362732,8 +359062,8 @@ var init_SkillUseEffect = __esmMin((() => {
 		[SkillConst_default.NJ_RAIGEKISAI, onSource(EF.EF_THUNDERSTORM2)],
 		[
 			SkillConst_default.MB_M_TELEPORT,
-			onSource(message$2(AM_MAKE_SMOKE_FFECT)),
-			onTarget(message$2(AM_MAKE_SMOKE_FFECT), EF.EF_ENTRY2)
+			onSource(message$3(AM_MAKE_SMOKE_FFECT)),
+			onTarget(message$3(AM_MAKE_SMOKE_FFECT), EF.EF_ENTRY2)
 		],
 		[[SkillConst_default.NV_FIRSTAID, SkillConst_default.RK_VITALITYACTIVATION], onSource(EF.EF_FIRSTAID)],
 		[[SkillConst_default.SA_FLAMELAUNCHER, SkillConst_default.SA_ELEMENTFIRE], onTarget(EF.EF_FLAMELAUNCHER)],
@@ -363021,7 +359351,7 @@ var init_SkillUseEffect = __esmMin((() => {
 			SkillConst_default.LK_PARRYING,
 			SkillConst_default.MS_PARRYING,
 			SkillConst_default.ML_AUTOGUARD
-		], onSource(message$2(AM_MAKE_GUARD))],
+		], onSource(message$3(AM_MAKE_GUARD))],
 		[[SkillConst_default.CR_DEFENDER, SkillConst_default.ML_DEFENDER], onSource(EF.EF_DEFENDER)],
 		[[
 			SkillConst_default.LK_BERSERK,
@@ -367697,7 +364027,7 @@ function createAnchor(isGhost, seedMaxUnits) {
 		z: 0
 	};
 }
-var DEG_TO_RAD$4, GAME_TO_WORLD, NUM_COLUMNS, ANCHORS_PER_COL, BASE_LIFT, REF_RADIUS, REF_SPEED, REF_DRIFT_K, REF_SEED_MAX, REF_RESET_Y, REF_ALPHA_OFFSET, REF_ALPHA_GAIN, ANCHOR_SIGNS, ANCHOR_PHASE_OFFSETS, debugConfig, _program$27, _buffer$15, BILLBOARD_CORNERS, Level99Bubble;
+var DEG_TO_RAD$4, GAME_TO_WORLD, NUM_COLUMNS, ANCHORS_PER_COL, BASE_LIFT, REF_RADIUS, REF_SPEED, REF_DRIFT_K, REF_SEED_MAX, REF_RESET_Y, REF_ALPHA_OFFSET, REF_ALPHA_GAIN, ANCHOR_SIGNS, ANCHOR_PHASE_OFFSETS, debugConfig, _program$28, _buffer$16, BILLBOARD_CORNERS, Level99Bubble;
 var init_Level99Bubble = __esmMin((() => {
 	init_Level99Bubble$2();
 	init_Level99Bubble$1();
@@ -367941,7 +364271,7 @@ var init_Level99Bubble = __esmMin((() => {
 		}
 		render(gl, tick) {
 			if (!this.ready || !this.texture) return;
-			const uniform = _program$27.uniform;
+			const uniform = _program$28.uniform;
 			const groundZ = Altitude.getCellHeight(this.position[0], this.position[1]);
 			const basePos = [
 				this.position[0] + .5,
@@ -368005,7 +364335,7 @@ var init_Level99Bubble = __esmMin((() => {
 			}
 		}
 		renderBackground(gl, basePos) {
-			const uniform = _program$27.uniform;
+			const uniform = _program$28.uniform;
 			const radius = this.baseRadius * GAME_TO_WORLD * debugConfig.bgRadiusFactor;
 			const height = this.seedMax * GAME_TO_WORLD;
 			function drawQuad(v0, v1, v2, v3) {
@@ -368135,29 +364465,29 @@ var init_Level99Bubble = __esmMin((() => {
 			gl.uniform1i(uniform.uSolidBg, 0);
 		}
 		static init(gl) {
-			_program$27 = WebGL_default.createShaderProgram(gl, Level99Bubble_default$1, Level99Bubble_default);
-			_buffer$15 = gl.createBuffer();
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$15);
+			_program$28 = WebGL_default.createShaderProgram(gl, Level99Bubble_default$1, Level99Bubble_default);
+			_buffer$16 = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$16);
 			gl.bufferData(gl.ARRAY_BUFFER, 120, gl.DYNAMIC_DRAW);
 			this.ready = true;
 			this.renderBeforeEntities = true;
 		}
 		static free(gl) {
-			if (_program$27) {
-				gl.deleteProgram(_program$27);
-				_program$27 = null;
+			if (_program$28) {
+				gl.deleteProgram(_program$28);
+				_program$28 = null;
 			}
-			if (_buffer$15) {
-				gl.deleteBuffer(_buffer$15);
-				_buffer$15 = null;
+			if (_buffer$16) {
+				gl.deleteBuffer(_buffer$16);
+				_buffer$16 = null;
 			}
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog) {
-			const uniform = _program$27.uniform;
-			const attribute = _program$27.attribute;
+			const uniform = _program$28.uniform;
+			const attribute = _program$28.attribute;
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-			gl.useProgram(_program$27);
+			gl.useProgram(_program$28);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -368167,7 +364497,7 @@ var init_Level99Bubble = __esmMin((() => {
 			gl.activeTexture(gl.TEXTURE0);
 			gl.uniform1i(uniform.uDiffuse, 0);
 			gl.uniform1i(uniform.uSolidBg, 0);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$15);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$16);
 			gl.enableVertexAttribArray(attribute.aPosition);
 			gl.enableVertexAttribArray(attribute.aTextureCoord);
 			gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 20, 0);
@@ -368175,8 +364505,8 @@ var init_Level99Bubble = __esmMin((() => {
 		}
 		static afterRender(gl) {
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-			gl.disableVertexAttribArray(_program$27.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$27.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$28.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$28.attribute.aTextureCoord);
 		}
 	};
 }));
@@ -368197,7 +364527,7 @@ function writeVertex$2(out, offset, x, y, z, u, v) {
 	out[offset + 4] = v;
 	return offset + 5;
 }
-var DEG_TO_RAD$3, TICK_MS$1, UNITS_PER_CELL$3, BUBBLE_FRAMES$2, BUBBLE_SEGMENTS, BAND_VERTS, SHOCK_VERTS, SHOCK_LIFT, SIN_80, COS_80, TIER_PALETTES, _program$26, LevelAuraEffect;
+var DEG_TO_RAD$3, TICK_MS$1, UNITS_PER_CELL$3, BUBBLE_FRAMES$2, BUBBLE_SEGMENTS, BAND_VERTS, SHOCK_VERTS, SHOCK_LIFT, SIN_80, COS_80, TIER_PALETTES, _program$27, LevelAuraEffect;
 var init_LevelAuraEffect = __esmMin((() => {
 	init_WebGL();
 	init_Altitude();
@@ -368287,7 +364617,7 @@ var init_LevelAuraEffect = __esmMin((() => {
 			]
 		}
 	};
-	_program$26 = null;
+	_program$27 = null;
 	LevelAuraEffect = class {
 		/**
 		* @param {Float32Array|number[]} position owner entity position
@@ -368503,8 +364833,8 @@ var init_LevelAuraEffect = __esmMin((() => {
 				this._ticks++;
 			}
 			const groundZ = Altitude.getCellHeight(this.position[0], this.position[1]);
-			const attribute = _program$26.attribute;
-			const colorUniform = _program$26.uniform.uColor;
+			const attribute = _program$27.attribute;
+			const colorUniform = _program$27.uniform.uColor;
 			const yawDeg = Camera.angle[1];
 			const self = this;
 			gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
@@ -368547,21 +364877,21 @@ var init_LevelAuraEffect = __esmMin((() => {
 			});
 		}
 		static init(gl) {
-			_program$26 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, LevelAura_default);
+			_program$27 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, LevelAura_default);
 			this.ready = true;
 			this.renderBeforeEntities = true;
 		}
 		static free(gl) {
-			if (_program$26) {
-				gl.deleteProgram(_program$26);
-				_program$26 = null;
+			if (_program$27) {
+				gl.deleteProgram(_program$27);
+				_program$27 = null;
 			}
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog) {
-			const uniform = _program$26.uniform;
-			const attribute = _program$26.attribute;
-			gl.useProgram(_program$26);
+			const uniform = _program$27.uniform;
+			const attribute = _program$27.attribute;
+			gl.useProgram(_program$27);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -368575,8 +364905,8 @@ var init_LevelAuraEffect = __esmMin((() => {
 		}
 		static afterRender(gl) {
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-			gl.disableVertexAttribArray(_program$26.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$26.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$27.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$27.attribute.aTextureCoord);
 		}
 	};
 }));
@@ -368589,7 +364919,7 @@ function writeVertex$1(out, offset, x, y, z, u, v) {
 	out[offset + 4] = v;
 	return offset + 5;
 }
-var DEG_TO_RAD$2, TICK_MS, UNITS_PER_CELL$2, QUAD_VERTS, RING_COLORS, _program$25, LevelAuraSubEffect;
+var DEG_TO_RAD$2, TICK_MS, UNITS_PER_CELL$2, QUAD_VERTS, RING_COLORS, _program$26, LevelAuraSubEffect;
 var init_LevelAuraSubEffect = __esmMin((() => {
 	init_WebGL();
 	init_Altitude();
@@ -368692,7 +365022,7 @@ var init_LevelAuraSubEffect = __esmMin((() => {
 			]
 		]
 	};
-	_program$25 = null;
+	_program$26 = null;
 	LevelAuraSubEffect = class {
 		/**
 		* @param {Float32Array|number[]} position owner entity position
@@ -368799,8 +365129,8 @@ var init_LevelAuraSubEffect = __esmMin((() => {
 				this._ticks++;
 			}
 			const groundZ = Altitude.getCellHeight(this.position[0], this.position[1]);
-			const attribute = _program$25.attribute;
-			const colorUniform = _program$25.uniform.uColor;
+			const attribute = _program$26.attribute;
+			const colorUniform = _program$26.uniform.uColor;
 			const self = this;
 			gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
 			gl.bindTexture(gl.TEXTURE_2D, this.texture);
@@ -368823,21 +365153,21 @@ var init_LevelAuraSubEffect = __esmMin((() => {
 			});
 		}
 		static init(gl) {
-			_program$25 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, LevelAura_default);
+			_program$26 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, LevelAura_default);
 			this.ready = true;
 			this.renderBeforeEntities = true;
 		}
 		static free(gl) {
-			if (_program$25) {
-				gl.deleteProgram(_program$25);
-				_program$25 = null;
+			if (_program$26) {
+				gl.deleteProgram(_program$26);
+				_program$26 = null;
 			}
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog) {
-			const uniform = _program$25.uniform;
-			const attribute = _program$25.attribute;
-			gl.useProgram(_program$25);
+			const uniform = _program$26.uniform;
+			const attribute = _program$26.attribute;
+			gl.useProgram(_program$26);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -368851,8 +365181,8 @@ var init_LevelAuraSubEffect = __esmMin((() => {
 		}
 		static afterRender(gl) {
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-			gl.disableVertexAttribArray(_program$25.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$25.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$26.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$26.attribute.aTextureCoord);
 		}
 	};
 }));
@@ -369001,7 +365331,7 @@ var init_QuadHorn$1 = __esmMin((() => {
 	QuadHorn_default = "#version 300 es\r\n#pragma vscode_glsllint_stage : frag\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nuniform vec4 uColor;\r\nuniform sampler2D uDiffuse;\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\nout vec4 fragColor;\r\n\r\nvoid main(void) {\r\n    \r\n    vec4 textureSample = texture( uDiffuse,  vTextureCoord.st );\r\n    \r\n    if (textureSample.a == 0.0 ) { discard; }\r\n    if (textureSample.r < 0.01 && textureSample.g < 0.01 && textureSample.b < 0.01) {\r\n        discard;\r\n        }\r\n    \r\n    fragColor = textureSample * uColor;\r\n\r\n    if (uFogUse) {\r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n        float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);\r\n        fragColor    = mix( fragColor, vec4( uFogColor, fragColor.w ), fogFactor );\r\n    }\r\n}";
 }));
 // src/Renderer/Effects/QuadHorn.js
-var _program$24, mat4$14, blendMode, vertices, texCoords, rand$1, QuadHorn;
+var _program$25, mat4$14, blendMode, vertices, texCoords, rand$1, QuadHorn;
 var init_QuadHorn = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -369137,8 +365467,8 @@ var init_QuadHorn = __esmMin((() => {
 			this.ready = false;
 		}
 		render(gl, tick) {
-			const uniform = _program$24.uniform;
-			const attribute = _program$24.attribute;
+			const uniform = _program$25.uniform;
+			const attribute = _program$25.attribute;
 			const deltaStart = (tick - this.startTick) / 1e3;
 			const deltaEnd = (tick - this.endTick) / 1e3;
 			gl.bindTexture(gl.TEXTURE_2D, this.texture);
@@ -369225,7 +365555,7 @@ var init_QuadHorn = __esmMin((() => {
 			gl.flush();
 		}
 		static init(gl) {
-			_program$24 = WebGL_default.createShaderProgram(gl, QuadHorn_default$1, QuadHorn_default);
+			_program$25 = WebGL_default.createShaderProgram(gl, QuadHorn_default$1, QuadHorn_default);
 			blendMode[1] = gl.ZERO;
 			blendMode[2] = gl.ONE;
 			blendMode[3] = gl.SRC_COLOR;
@@ -369245,16 +365575,16 @@ var init_QuadHorn = __esmMin((() => {
 			this.renderBeforeEntities = true;
 		}
 		static free(gl) {
-			if (_program$24) {
-				gl.deleteProgram(_program$24);
-				_program$24 = null;
+			if (_program$25) {
+				gl.deleteProgram(_program$25);
+				_program$25 = null;
 			}
 			if (this.buffer) gl.deleteBuffer(this.buffer);
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$24.uniform;
-			gl.useProgram(_program$24);
+			const uniform = _program$25.uniform;
+			gl.useProgram(_program$25);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -369265,9 +365595,9 @@ var init_QuadHorn = __esmMin((() => {
 			gl.uniform1i(uniform.uDiffuse, 0);
 		}
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$24.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$24.attribute.aTextureCoord);
-			gl.disableVertexAttribArray(_program$24.attribute.aColor);
+			gl.disableVertexAttribArray(_program$25.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$25.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$25.attribute.aColor);
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 		}
 	};
@@ -369477,7 +365807,7 @@ function setVertex(index, x, y, z, u, v) {
 	_vertices[offset + 3] = u;
 	_vertices[offset + 4] = v;
 }
-var mat4$13, _matrix$4, UNIT, LAYER_COUNT, SEGMENT_COUNT, TEXTURE_COUNT, SEGMENT_HEIGHT, EFFECT_TICK_MS, OPACITY, PARTICLE_TEXTURE, PARTICLE_CYCLE_MS, PARTICLE_SIZE, PARTICLE_COLOR, PARTICLE_FLOATS, PARTICLE_CORNERS, _program$23, _particleProgram, _textureCache$1, _vertices, WaterfallEffect;
+var mat4$13, _matrix$4, UNIT, LAYER_COUNT, SEGMENT_COUNT, TEXTURE_COUNT, SEGMENT_HEIGHT, EFFECT_TICK_MS, OPACITY, PARTICLE_TEXTURE, PARTICLE_CYCLE_MS, PARTICLE_SIZE, PARTICLE_COLOR, PARTICLE_FLOATS, PARTICLE_CORNERS, _program$24, _particleProgram, _textureCache$1, _vertices, WaterfallEffect;
 var init_WaterfallEffect = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -369550,8 +365880,8 @@ var init_WaterfallEffect = __esmMin((() => {
 			this.textureCache = loadTextures(gl, this.textureSet, this);
 		}
 		render(gl, tick) {
-			const uniform = _program$23.uniform;
-			const attribute = _program$23.attribute;
+			const uniform = _program$24.uniform;
+			const attribute = _program$24.attribute;
 			mat4$13.identity(_matrix$4);
 			mat4$13.translate(_matrix$4, _matrix$4, [
 				this.position[0] + .5,
@@ -369622,9 +365952,9 @@ var init_WaterfallEffect = __esmMin((() => {
 			gl.disableVertexAttribArray(attribute.aCorner);
 			gl.disableVertexAttribArray(attribute.aSeed);
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-			gl.useProgram(_program$23);
-			gl.enableVertexAttribArray(_program$23.attribute.aPosition);
-			gl.enableVertexAttribArray(_program$23.attribute.aTextureCoord);
+			gl.useProgram(_program$24);
+			gl.enableVertexAttribArray(_program$24.attribute.aPosition);
+			gl.enableVertexAttribArray(_program$24.attribute.aTextureCoord);
 		}
 		/**
 		* Free WebGL resources
@@ -369669,9 +365999,9 @@ var init_WaterfallEffect = __esmMin((() => {
 			gl.uniform1f(_particleProgram.uniform.uFogFar, fog.far);
 			gl.uniform1i(_particleProgram.uniform.uTexture, 0);
 			gl.uniform3fv(_particleProgram.uniform.uColor, PARTICLE_COLOR);
-			const uniform = _program$23.uniform;
-			const attribute = _program$23.attribute;
-			gl.useProgram(_program$23);
+			const uniform = _program$24.uniform;
+			const attribute = _program$24.attribute;
+			gl.useProgram(_program$24);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fogUse);
@@ -369694,8 +366024,8 @@ var init_WaterfallEffect = __esmMin((() => {
 		*/
 		static afterRender(gl) {
 			gl.depthMask(true);
-			gl.disableVertexAttribArray(_program$23.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$23.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$24.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$24.attribute.aTextureCoord);
 		}
 		/**
 		* Initialize the effect type
@@ -369703,7 +366033,7 @@ var init_WaterfallEffect = __esmMin((() => {
 		* @param {WebGLRenderingContext} gl
 		*/
 		static init(gl) {
-			_program$23 = WebGL_default.createShaderProgram(gl, WaterfallEffect_default$1, WaterfallEffect_default);
+			_program$24 = WebGL_default.createShaderProgram(gl, WaterfallEffect_default$1, WaterfallEffect_default);
 			_particleProgram = WebGL_default.createShaderProgram(gl, WaterfallParticle_default$1, WaterfallParticle_default);
 			this.ready = true;
 		}
@@ -369721,9 +366051,9 @@ var init_WaterfallEffect = __esmMin((() => {
 				cache.waiters.clear();
 			});
 			_textureCache$1.clear();
-			if (_program$23) gl.deleteProgram(_program$23);
+			if (_program$24) gl.deleteProgram(_program$24);
 			if (_particleProgram) gl.deleteProgram(_particleProgram);
-			_program$23 = null;
+			_program$24 = null;
 			_particleProgram = null;
 			this.ready = false;
 			this.needInit = true;
@@ -369917,7 +366247,7 @@ function clean$2(name, AID, effectID) {
 	const list = _list$2[name];
 	count = list.length;
 	for (i = 0; i < count; ++i) if ((!AID || list[i]._Params.Init.ownerAID === AID) && (!effectID || effectIdList.includes(list[i]._Params.Inst.effectID))) {
-		if (list[i].free) list[i].free(_gl);
+		if (list[i].free) list[i].free(_gl$1);
 		list.splice(i, 1);
 		i--;
 		count--;
@@ -369944,7 +366274,7 @@ function resetConstructor(ctor, gl, reinit) {
 	}
 	_initializedCtors.delete(ctor);
 }
-var _gl, _list$2, _keys, _keysDirty, _center, _initializedCtors, AURA_EFFECT_IDS, _uniqueId, targetableUnits, traps, EffectManager;
+var _gl$1, _list$2, _keys, _keysDirty, _center, _initializedCtors, AURA_EFFECT_IDS, _uniqueId, targetableUnits, traps, EffectManager;
 var init_EffectManager = __esmMin((() => {
 	init_EffectTable();
 	init_SkillEffect();
@@ -370040,7 +366370,7 @@ var init_EffectManager = __esmMin((() => {
 		* Initialize effects manager
 		*/
 		static init(gl) {
-			_gl = gl;
+			_gl$1 = gl;
 			prewarm(gl);
 			if (Configs.get("development")) ProcessCommand_default.add("d_effectmanager", "Print EffectManager list to console.", function() {
 				EffectManager.debug();
@@ -370099,7 +366429,7 @@ var init_EffectManager = __esmMin((() => {
 		*
 		* @param {object} [gl] webgl context
 		*/
-		static reset(gl = _gl) {
+		static reset(gl = _gl$1) {
 			if (!gl) return;
 			Object.keys(_list$2).forEach((key) => {
 				const list = _list$2[key];
@@ -370178,7 +366508,7 @@ var init_EffectManager = __esmMin((() => {
 					for (j = 0, size = list.length; j < size; ++j) {
 						const effect = list[j];
 						if (effect._isAura && !isEffectOwnerAlive(effect)) {
-							if (effect.free) effect.free(_gl);
+							if (effect.free) effect.free(_gl$1);
 							list.splice(j, 1);
 							j--;
 							size--;
@@ -370926,7 +367256,7 @@ var init_EffectManager = __esmMin((() => {
 				for (let i = list.length - 1; i >= 0; --i) {
 					const Params = list[i]._Params;
 					if (Params && Params.effect && Params.effect.castLoop && Params.Init.ownerAID === AID) {
-						if (list[i].free) list[i].free(_gl);
+						if (list[i].free) list[i].free(_gl$1);
 						list.splice(i, 1);
 					}
 				}
@@ -371034,27 +367364,27 @@ var init_EffectManager = __esmMin((() => {
 /** SetEmitterInfo / SetAnimatedEmitterInfo: the keys both read */
 function setEmitterCommon(effect, key, a) {
 	switch (key) {
-		case MSG.INIT:
+		case MSG$1.INIT:
 			effect.ResetParticles();
 			return true;
-		case MSG.SPAWNDIR1:
-		case MSG.SPAWNDIR2:
-		case MSG.GRAVITY:
-		case MSG.POS:
-		case MSG.EMITRADIUS: {
+		case MSG$1.SPAWNDIR1:
+		case MSG$1.SPAWNDIR2:
+		case MSG$1.GRAVITY:
+		case MSG$1.POS:
+		case MSG$1.EMITRADIUS: {
 			const x = float(a[0]);
 			const y = float(a[1]);
 			const z = float(a[2]);
-			if (key === MSG.POS) {
+			if (key === MSG$1.POS) {
 				effect.position[0] = x;
 				effect.position[1] = y;
 				effect.position[2] = z;
 			} else {
 				const target = {
-					[MSG.SPAWNDIR1]: effect.velocityMin,
-					[MSG.SPAWNDIR2]: effect.velocityMax,
-					[MSG.GRAVITY]: effect.acceleration,
-					[MSG.EMITRADIUS]: effect.spread
+					[MSG$1.SPAWNDIR1]: effect.velocityMin,
+					[MSG$1.SPAWNDIR2]: effect.velocityMax,
+					[MSG$1.GRAVITY]: effect.acceleration,
+					[MSG$1.EMITRADIUS]: effect.spread
 				}[key];
 				target.x = x;
 				target.y = y;
@@ -371062,42 +367392,42 @@ function setEmitterCommon(effect, key, a) {
 			}
 			return true;
 		}
-		case MSG.COLOR:
+		case MSG$1.COLOR:
 			effect.red = Math.min(int$1(a[0]), 255);
 			effect.green = Math.min(int$1(a[1]), 255);
 			effect.blue = Math.min(int$1(a[2]), 255);
 			effect.alpha = Math.min(int$1(a[3]), 255);
 			return true;
-		case MSG.EMITRATE:
-		case MSG.SIZE:
-		case MSG.LIFETIME: {
+		case MSG$1.EMITRATE:
+		case MSG$1.SIZE:
+		case MSG$1.LIFETIME: {
 			const minimum = float(a[0]);
 			const maximum = float(a[1]);
 			const field = {
-				[MSG.EMITRATE]: "rate",
-				[MSG.SIZE]: "scale",
-				[MSG.LIFETIME]: "life"
+				[MSG$1.EMITRATE]: "rate",
+				[MSG$1.SIZE]: "scale",
+				[MSG$1.LIFETIME]: "life"
 			}[key];
 			effect[field + "Min"] = minimum;
 			effect[field + "Max"] = maximum;
 			return true;
 		}
-		case MSG.TEXTURE:
+		case MSG$1.TEXTURE:
 			effect.SetTexture(text(a[0]));
 			return true;
-		case MSG.SPEED:
+		case MSG$1.SPEED:
 			effect.SetParticleSpeed(float(a[0]));
 			return true;
-		case MSG.SRCMODE:
+		case MSG$1.SRCMODE:
 			effect.sourceBlend = int$1(a[0]);
 			return true;
-		case MSG.DESTMODE:
+		case MSG$1.DESTMODE:
 			effect.destinationBlend = int$1(a[0]);
 			return true;
-		case MSG.MAXPARTICLE:
+		case MSG$1.MAXPARTICLE:
 			effect.SetCount(int$1(a[0]));
 			return true;
-		case MSG.ZENABLE:
+		case MSG$1.ZENABLE:
 			effect.depth = int$1(a[0]) !== 0 ? 1 : 0;
 			return true;
 	}
@@ -371106,28 +367436,28 @@ function setEmitterCommon(effect, key, a) {
 /** SetMagicFloorInfo / SetOtherEffectInfo: CEffect's members */
 function setFloor(effect, key, a) {
 	switch (key) {
-		case MSG.INIT:
+		case MSG$1.INIT:
 			effect.ResetParticles();
 			break;
-		case MSG.AREA:
+		case MSG$1.AREA:
 			effect.areaSize = float(a[0]);
 			break;
-		case MSG.SIZE2:
+		case MSG$1.SIZE2:
 			effect.scaleParameter = float(a[0]);
 			break;
-		case MSG.ANGLE:
+		case MSG$1.ANGLE:
 			effect.baseAngle = int$1(a[0]);
 			break;
-		case MSG.RISEANGLE:
+		case MSG$1.RISEANGLE:
 			effect.rotationParameter = f32$3(int$1(a[0]));
 			break;
-		case MSG.ALPHA:
+		case MSG$1.ALPHA:
 			effect.baseAlpha = int$1(a[0]);
 			break;
-		case MSG.FDA:
+		case MSG$1.FDA:
 			effect.fadeAlpha = int$1(a[0]);
 			break;
-		default: if (key >= MSG.HEIGHT0 && key <= MSG.HEIGHT20) effect.heights[key - MSG.HEIGHT0] = f32$3(int$1(a[0]));
+		default: if (key >= MSG$1.HEIGHT0 && key <= MSG$1.HEIGHT20) effect.heights[key - MSG$1.HEIGHT0] = f32$3(int$1(a[0]));
 	}
 }
 /** CurrentMapScriptName: the RSW's name, its instance number taken out, without extension */
@@ -371202,12 +367532,12 @@ async function createEffectToolScript(readFile) {
 		}
 	};
 }
-var MSG, f32$3, int$1, float, text, mapOrigin, EFFECT_TOOL_FUNCTIONS, SCRIPT_DIR, BASE_SCRIPTS;
+var MSG$1, f32$3, int$1, float, text, mapOrigin, EFFECT_TOOL_FUNCTIONS, SCRIPT_DIR, BASE_SCRIPTS;
 var init_EffectTool = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
 	init_LuaRuntime();
-	MSG = {
+	MSG$1 = {
 		INIT: 0,
 		SPAWNDIR1: 1,
 		SPAWNDIR2: 2,
@@ -371265,18 +367595,18 @@ var init_EffectTool = __esmMin((() => {
 			key = int$1(key);
 			if (setEmitterCommon(effect, key, a)) return;
 			switch (key) {
-				case MSG.BILLBOARD_OFF:
+				case MSG$1.BILLBOARD_OFF:
 					effect.billboard = int$1(a[0]) !== 0 ? 1 : 0;
 					break;
-				case MSG.ROTATE_ANGLE:
+				case MSG$1.ROTATE_ANGLE:
 					effect.rotation[0] = float(a[0]);
 					effect.rotation[1] = float(a[1]);
 					effect.rotation[2] = float(a[2]);
 					break;
-				case MSG.ETERNITY:
+				case MSG$1.ETERNITY:
 					effect.fixedAlpha = int$1(a[0]) === 1 ? 1 : 0;
 					break;
-				case MSG.SCALE:
+				case MSG$1.SCALE:
 					effect.width = float(a[0]);
 					effect.height = float(a[1]);
 			}
@@ -371297,18 +367627,18 @@ var init_EffectTool = __esmMin((() => {
 			const effect = effectLists.At(EF.EF_EVILS_PAW, int$1(index));
 			if (!effect) return;
 			switch (int$1(key)) {
-				case MSG.INIT:
+				case MSG$1.INIT:
 					effect.ResetParticles();
 					break;
-				case MSG.OFFSET_POS:
+				case MSG$1.OFFSET_POS:
 					effect.offset.x = float(a[0]);
 					effect.offset.y = float(a[1]);
 					effect.offset.z = float(a[2]);
 					break;
-				case MSG.SIZE:
+				case MSG$1.SIZE:
 					effect.size = int$1(float(a[0]));
 					break;
-				case MSG.SPEED: effect.frameDelay = int$1(float(a[0]));
+				case MSG$1.SPEED: effect.frameDelay = int$1(float(a[0]));
 			}
 		},
 		/** a map's EF_NEW_RANGEDATTACK (CEZ2STRScreenEffect): its .str, flags, scale and alpha (ba_bath's splashes) */
@@ -371316,16 +367646,16 @@ var init_EffectTool = __esmMin((() => {
 			const effect = effectLists.At(EF.EF_NEW_RANGEDATTACK, int$1(index));
 			if (!effect) return;
 			switch (int$1(key)) {
-				case MSG.STR_FILENAME:
+				case MSG$1.STR_FILENAME:
 					effect.SetResource(text(a[0]));
 					break;
-				case MSG.RENDER_FLAG:
+				case MSG$1.RENDER_FLAG:
 					effect.SetFlags(Math.trunc(Number(a[0])) >>> 0);
 					break;
-				case MSG.SCALE_RATIO:
+				case MSG$1.SCALE_RATIO:
 					effect.SetScale(float(a[0]));
 					break;
-				case MSG.ALPHA_RATIO: {
+				case MSG$1.ALPHA_RATIO: {
 					const value = float(a[0]);
 					effect.SetAlpha(value >= 1 ? 1 : Math.max(value, 0));
 					break;
@@ -371336,50 +367666,50 @@ var init_EffectTool = __esmMin((() => {
 			const effect = effectLists.At(EF.EF_WIND_EFFECT, int$1(index));
 			if (!effect) return;
 			switch (int$1(key)) {
-				case MSG.INIT:
+				case MSG$1.INIT:
 					effect.ResetParticles();
 					break;
-				case MSG.POS:
+				case MSG$1.POS:
 					effect.position[0] = f32$3(float(a[0]) + mapOrigin.x);
 					effect.position[1] = float(a[1]);
 					effect.position[2] = f32$3(float(a[2]) + mapOrigin.z);
 					break;
-				case MSG.NUMBER:
+				case MSG$1.NUMBER:
 					effect.ringCount = int$1(a[0]) & 65535;
 					break;
-				case MSG.COLOR:
+				case MSG$1.COLOR:
 					effect.maxAlpha = int$1(a[0]) & 255;
 					effect.red = int$1(a[1]) & 255;
 					effect.green = int$1(a[2]) & 255;
 					effect.blue = int$1(a[3]) & 255;
 					break;
-				case MSG.SIZE:
+				case MSG$1.SIZE:
 					effect.particleScale = float(a[0]);
 					break;
-				case MSG.RISEANGLE:
+				case MSG$1.RISEANGLE:
 					effect.width = float(a[0]);
 					break;
-				case MSG.HEIGHT0:
+				case MSG$1.HEIGHT0:
 					effect.height = float(a[0]);
 					break;
-				case MSG.SPEED:
+				case MSG$1.SPEED:
 					effect.angleSpeed = float(a[0]);
 					break;
-				case MSG.FDA:
+				case MSG$1.FDA:
 					effect.arcLength = int$1(a[0]) & 65535;
 					break;
-				case MSG.ROTATE_ANGLE:
+				case MSG$1.ROTATE_ANGLE:
 					effect.rotation.x = float(a[0]);
 					effect.rotation.y = 0;
 					effect.rotation.z = float(a[1]);
 					break;
-				case MSG.SRCMODE:
+				case MSG$1.SRCMODE:
 					effect.sourceBlend = int$1(a[0]);
 					break;
-				case MSG.DESTMODE:
+				case MSG$1.DESTMODE:
 					effect.destinationBlend = int$1(a[0]);
 					break;
-				case MSG.TEXTURE: effect.SetTexture(text(a[0]));
+				case MSG$1.TEXTURE: effect.SetTexture(text(a[0]));
 			}
 		}
 	};
@@ -378485,7 +374815,7 @@ var init_BloomUpsampling = __esmMin((() => {
 	BloomUpsampling_default = "#version 300 es\r\nprecision mediump float;\r\nuniform sampler2D uSceneTexture;\r\nuniform sampler2D uBloomTexture;\r\nuniform float uBloomIntensity;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvoid main() {\r\n	vec3 original = texture(uSceneTexture, vUv).rgb; \r\n	// Hardware handles bilinear upsampling here\r\n	vec3 bloom = texture(uBloomTexture, vUv).rgb;\r\n	fragColor = vec4(original + (bloom * uBloomIntensity), 1.0);\r\n}";
 }));
 // src/Renderer/Effects/Shaders/Bloom.js
-var _programs, _buffer$14, _internalFbo, _downsampleFactor, _downsampleFactorPerformance, Bloom;
+var _programs, _buffer$15, _internalFbo, _downsampleFactor, _downsampleFactorPerformance, Bloom;
 var init_Bloom = __esmMin((() => {
 	init_Graphics();
 	init_WebGL();
@@ -378504,7 +374834,7 @@ var init_Bloom = __esmMin((() => {
 		* @param {WebGLFramebuffer} outputFbo - Destination (Screen or next effect)
 		*/
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$14 || !_programs.prefilter || !Bloom.isActive()) return;
+			if (!_buffer$15 || !_programs.prefilter || !Bloom.isActive()) return;
 			const scale = GraphicsSettings.performanceMode ? .75 : 1;
 			const scaledWidth = Math.floor(gl.canvas.width * scale);
 			const scaledHeight = Math.floor(gl.canvas.height * scale);
@@ -378519,7 +374849,7 @@ var init_Bloom = __esmMin((() => {
 			gl.uniform1f(_programs.prefilter.uniform.uBloomSoftKnee, .45);
 			const boxsampleFactor = 4;
 			gl.uniform2f(_programs.prefilter.uniform.uTexelSize, 1 / _internalFbo.width * boxsampleFactor, 1 / _internalFbo.height * boxsampleFactor);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$14);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$15);
 			let posLoc = _programs.prefilter.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
@@ -378572,8 +374902,8 @@ var init_Bloom = __esmMin((() => {
 				1,
 				1
 			]);
-			_buffer$14 = gl.createBuffer();
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$14);
+			_buffer$15 = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$15);
 			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
 			this.recreateFbo(gl, gl.canvas.width, gl.canvas.height);
 		}
@@ -378594,8 +374924,8 @@ var init_Bloom = __esmMin((() => {
 		/** Clears memory references */
 		static clean(gl) {
 			_programs = {};
-			if (_buffer$14) gl.deleteBuffer(_buffer$14);
-			_buffer$14 = null;
+			if (_buffer$15) gl.deleteBuffer(_buffer$15);
+			_buffer$15 = null;
 			if (_internalFbo) {
 				if (gl.isTexture(_internalFbo.texture)) gl.deleteTexture(_internalFbo.texture);
 				if (gl.isRenderbuffer(_internalFbo.rbo)) gl.deleteRenderbuffer(_internalFbo.rbo);
@@ -378611,7 +374941,7 @@ var init_GaussianBlur$1 = __esmMin((() => {
 	GaussianBlur_default = "#version 300 es\r\nprecision mediump float;\r\n\r\nuniform sampler2D uTexture;\r\nuniform float uFocusRadius;\r\nuniform float uFocusFalloff;\r\nuniform vec2 uTexelSize;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvec3 spdReduce4(vec3 c0, vec3 c1, vec3 c2, vec3 c3) {\r\n	return (c0 + c1 + c2 + c3) * 0.25;\r\n}\r\n\r\nvec3 load_and_reduce(sampler2D tex, vec2 uv, vec2 texelSize, float intensity) {  \r\n	vec2 offset = texelSize * (intensity * 0.5); \r\n	  \r\n	vec3 c0 = texture(tex, uv + vec2(-offset.x, -offset.y)).rgb;  \r\n	vec3 c1 = texture(tex, uv + vec2(offset.x, -offset.y)).rgb;  \r\n	vec3 c2 = texture(tex, uv + vec2(-offset.x, offset.y)).rgb;  \r\n	vec3 c3 = texture(tex, uv + vec2(offset.x, offset.y)).rgb;  \r\n	  \r\n	return spdReduce4(c0, c1, c2, c3);\r\n}  \r\n\r\nvoid main() {\r\n	float dist = distance(vUv, vec2(0.5));\r\n	vec3 original = texture(uTexture, vUv).rgb;\r\n	float effectMask = smoothstep(uFocusRadius, uFocusRadius + uFocusFalloff, dist);\r\n\r\n	if (effectMask <= 0.01) {\r\n		fragColor = texture(uTexture, vUv);\r\n		return;\r\n	}\r\n\r\n	vec3 blurred = load_and_reduce(uTexture, vUv, uTexelSize, effectMask);\r\n	fragColor = vec4(mix(original, blurred, effectMask), 1.0);\r\n}";
 }));
 // src/Renderer/Effects/Shaders/GaussianBlur.js
-var _program$22, _buffer$13, GaussianBlur;
+var _program$23, _buffer$14, GaussianBlur;
 var init_GaussianBlur = __esmMin((() => {
 	init_Graphics();
 	init_WebGL();
@@ -378626,15 +374956,84 @@ var init_GaussianBlur = __esmMin((() => {
 		* @param {WebGLFramebuffer} outputFbo - Target buffer
 		*/
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$13 || !_program$22 || !GaussianBlur.isActive()) return;
+			if (!_buffer$14 || !_program$23 || !GaussianBlur.isActive()) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$22);
+			gl.useProgram(_program$23);
 			const focusRadius = GraphicsSettings.blurArea / 100;
 			const focusFalloff = .5;
-			gl.uniform1f(_program$22.uniform.uFocusRadius, focusRadius);
-			gl.uniform1f(_program$22.uniform.uFocusFalloff, focusFalloff);
+			gl.uniform1f(_program$23.uniform.uFocusRadius, focusRadius);
+			gl.uniform1f(_program$23.uniform.uFocusFalloff, focusFalloff);
 			const boxsampleFactor = GraphicsSettings.blurIntensity;
-			gl.uniform2f(_program$22.uniform.uTexelSize, 1 / gl.canvas.width * boxsampleFactor, 1 / gl.canvas.height * boxsampleFactor);
+			gl.uniform2f(_program$23.uniform.uTexelSize, 1 / gl.canvas.width * boxsampleFactor, 1 / gl.canvas.height * boxsampleFactor);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$14);
+			const posLoc = _program$23.attribute.aPosition;
+			gl.enableVertexAttribArray(posLoc);
+			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+			gl.activeTexture(gl.TEXTURE0);
+			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
+			gl.uniform1i(_program$23.uniform.uTexture, 0);
+			gl.drawArrays(gl.TRIANGLES, 0, 6);
+			PostProcess.afterRenderPass(gl);
+		}
+		static init(gl) {
+			if (!gl) return;
+			try {
+				_program$23 = WebGL_default.createShaderProgram(gl, Common_default, GaussianBlur_default);
+			} catch (e) {
+				console.error("Error compiling Lens Blur shader.", e);
+				return;
+			}
+			const quadVertices = new Float32Array([
+				-1,
+				-1,
+				1,
+				-1,
+				-1,
+				1,
+				-1,
+				1,
+				1,
+				-1,
+				1,
+				1
+			]);
+			_buffer$14 = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$14);
+			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
+		}
+		static isActive() {
+			return GraphicsSettings.blur;
+		}
+		static program() {
+			return _program$23;
+		}
+		static clean(gl) {
+			if (_buffer$14) gl.deleteBuffer(_buffer$14);
+			_program$23 = _buffer$14 = null;
+		}
+	};
+}));
+// src/Renderer/Effects/Shaders/GLSL/CAS.fs?raw
+var CAS_default;
+var init_CAS$1 = __esmMin((() => {
+	CAS_default = "#version 300 es \r\nprecision mediump float;  \r\n\r\nuniform sampler2D uTexture;  \r\nuniform float uContrast;  \r\nuniform float uSharpening;  \r\nuniform vec2 uTexelSize;  \r\n\r\nin vec2 vUv;  \r\nout vec4 fragColor;  \r\n\r\nvoid main() {  \r\n    // Sampling 3x3  \r\n    //  a b c  \r\n    //  d(e)f  \r\n    //  g h i  \r\n      \r\n    vec3 a = texture(uTexture, vUv + vec2(-uTexelSize.x, -uTexelSize.y)).rgb;  \r\n    vec3 b = texture(uTexture, vUv + vec2(0.0, -uTexelSize.y)).rgb;  \r\n    vec3 c = texture(uTexture, vUv + vec2(uTexelSize.x, -uTexelSize.y)).rgb;  \r\n    vec3 d = texture(uTexture, vUv + vec2(-uTexelSize.x, 0.0)).rgb;  \r\n    vec3 e = texture(uTexture, vUv).rgb;  \r\n    vec3 f = texture(uTexture, vUv + vec2(uTexelSize.x, 0.0)).rgb;  \r\n    vec3 g = texture(uTexture, vUv + vec2(-uTexelSize.x, uTexelSize.y)).rgb;  \r\n    vec3 h = texture(uTexture, vUv + vec2(0.0, uTexelSize.y)).rgb;  \r\n    vec3 i = texture(uTexture, vUv + vec2(uTexelSize.x, uTexelSize.y)).rgb;  \r\n\r\n    // Soft min e max \r\n    vec3 mnRGB = min(min(min(d, e), min(f, b)), h);  \r\n    vec3 mnRGB2 = min(mnRGB, min(min(a, c), min(g, i)));  \r\n    mnRGB += mnRGB2;  \r\n\r\n    vec3 mxRGB = max(max(max(d, e), max(f, b)), h);  \r\n    vec3 mxRGB2 = max(mxRGB, max(max(a, c), max(g, i)));  \r\n    mxRGB += mxRGB2;  \r\n\r\n    vec3 rcpMRGB = 1.0 / mxRGB;  \r\n    vec3 ampRGB = clamp(min(mnRGB, 2.0 - mxRGB) * rcpMRGB, 0.0, 1.0);  \r\n\r\n    ampRGB = inversesqrt(ampRGB);  \r\n\r\n    float peak = -3.0 * uContrast + 8.0;  \r\n    vec3 wRGB = -1.0 / (ampRGB * peak);  \r\n    vec3 rcpWeightRGB = 1.0 / (4.0 * wRGB + 1.0);  \r\n\r\n    // Cross Filter \r\n    //  0 w 0  \r\n    //  w 1 w  \r\n    //  0 w 0  \r\n    vec3 window = (b + d) + (f + h);  \r\n    vec3 outColor = clamp((window * wRGB + e) * rcpWeightRGB, 0.0, 1.0);  \r\n\r\n    // Blend \r\n    fragColor = vec4(mix(e, outColor, uSharpening), 1.0);  \r\n}";
+}));
+// src/Renderer/Effects/Shaders/CAS.js
+var _program$22, _buffer$13, CAS;
+var init_CAS = __esmMin((() => {
+	init_Graphics();
+	init_WebGL();
+	init_PostProcess();
+	init_Common();
+	init_CAS$1();
+	CAS = class CAS {
+		static render(gl, inputTexture, outputFbo) {
+			if (!_buffer$13 || !_program$22 || !CAS.isActive()) return;
+			PostProcess.beforeRenderPass(gl, outputFbo);
+			gl.useProgram(_program$22);
+			gl.uniform1f(_program$22.uniform.uContrast, GraphicsSettings.casContrast || 0);
+			gl.uniform1f(_program$22.uniform.uSharpening, GraphicsSettings.casSharpening || 1);
+			gl.uniform2f(_program$22.uniform.uTexelSize, 1 / gl.canvas.width, 1 / gl.canvas.height);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$13);
 			const posLoc = _program$22.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
@@ -378648,9 +375047,9 @@ var init_GaussianBlur = __esmMin((() => {
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$22 = WebGL_default.createShaderProgram(gl, Common_default, GaussianBlur_default);
+				_program$22 = WebGL_default.createShaderProgram(gl, Common_default, CAS_default);
 			} catch (e) {
-				console.error("Error compiling Lens Blur shader.", e);
+				console.error("Error compiling CAS shader.", e);
 				return;
 			}
 			const quadVertices = new Float32Array([
@@ -378672,7 +375071,7 @@ var init_GaussianBlur = __esmMin((() => {
 			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
 		}
 		static isActive() {
-			return GraphicsSettings.blur;
+			return GraphicsSettings.casEnabled;
 		}
 		static program() {
 			return _program$22;
@@ -378683,26 +375082,27 @@ var init_GaussianBlur = __esmMin((() => {
 		}
 	};
 }));
-// src/Renderer/Effects/Shaders/GLSL/CAS.fs?raw
-var CAS_default;
-var init_CAS$1 = __esmMin((() => {
-	CAS_default = "#version 300 es \r\nprecision mediump float;  \r\n\r\nuniform sampler2D uTexture;  \r\nuniform float uContrast;  \r\nuniform float uSharpening;  \r\nuniform vec2 uTexelSize;  \r\n\r\nin vec2 vUv;  \r\nout vec4 fragColor;  \r\n\r\nvoid main() {  \r\n    // Sampling 3x3  \r\n    //  a b c  \r\n    //  d(e)f  \r\n    //  g h i  \r\n      \r\n    vec3 a = texture(uTexture, vUv + vec2(-uTexelSize.x, -uTexelSize.y)).rgb;  \r\n    vec3 b = texture(uTexture, vUv + vec2(0.0, -uTexelSize.y)).rgb;  \r\n    vec3 c = texture(uTexture, vUv + vec2(uTexelSize.x, -uTexelSize.y)).rgb;  \r\n    vec3 d = texture(uTexture, vUv + vec2(-uTexelSize.x, 0.0)).rgb;  \r\n    vec3 e = texture(uTexture, vUv).rgb;  \r\n    vec3 f = texture(uTexture, vUv + vec2(uTexelSize.x, 0.0)).rgb;  \r\n    vec3 g = texture(uTexture, vUv + vec2(-uTexelSize.x, uTexelSize.y)).rgb;  \r\n    vec3 h = texture(uTexture, vUv + vec2(0.0, uTexelSize.y)).rgb;  \r\n    vec3 i = texture(uTexture, vUv + vec2(uTexelSize.x, uTexelSize.y)).rgb;  \r\n\r\n    // Soft min e max \r\n    vec3 mnRGB = min(min(min(d, e), min(f, b)), h);  \r\n    vec3 mnRGB2 = min(mnRGB, min(min(a, c), min(g, i)));  \r\n    mnRGB += mnRGB2;  \r\n\r\n    vec3 mxRGB = max(max(max(d, e), max(f, b)), h);  \r\n    vec3 mxRGB2 = max(mxRGB, max(max(a, c), max(g, i)));  \r\n    mxRGB += mxRGB2;  \r\n\r\n    vec3 rcpMRGB = 1.0 / mxRGB;  \r\n    vec3 ampRGB = clamp(min(mnRGB, 2.0 - mxRGB) * rcpMRGB, 0.0, 1.0);  \r\n\r\n    ampRGB = inversesqrt(ampRGB);  \r\n\r\n    float peak = -3.0 * uContrast + 8.0;  \r\n    vec3 wRGB = -1.0 / (ampRGB * peak);  \r\n    vec3 rcpWeightRGB = 1.0 / (4.0 * wRGB + 1.0);  \r\n\r\n    // Cross Filter \r\n    //  0 w 0  \r\n    //  w 1 w  \r\n    //  0 w 0  \r\n    vec3 window = (b + d) + (f + h);  \r\n    vec3 outColor = clamp((window * wRGB + e) * rcpWeightRGB, 0.0, 1.0);  \r\n\r\n    // Blend \r\n    fragColor = vec4(mix(e, outColor, uSharpening), 1.0);  \r\n}";
+// src/Renderer/Effects/Shaders/GLSL/FXAA.fs?raw
+var FXAA_default;
+var init_FXAA$1 = __esmMin((() => {
+	FXAA_default = "#version 300 es\r\nprecision mediump float;  \r\n\r\nuniform sampler2D uTexture;  \r\nuniform float uSubpix;  \r\nuniform float uEdgeThreshold;  \r\nuniform float uEdgeThresholdMin;  \r\nuniform vec2 uTexelSize;  \r\n\r\nin vec2 vUv;  \r\nout vec4 fragColor;  \r\n\r\nfloat luminance(vec3 rgb) {  \r\n    return dot(rgb, vec3(0.299, 0.587, 0.114));  \r\n}  \r\n\r\nvoid main() {  \r\n    vec3 rgbM = texture(uTexture, vUv).rgb;  \r\n      \r\n    vec3 rgbNW = texture(uTexture, vUv + vec2(-uTexelSize.x, -uTexelSize.y)).rgb;  \r\n    vec3 rgbNE = texture(uTexture, vUv + vec2(uTexelSize.x, -uTexelSize.y)).rgb;  \r\n    vec3 rgbSW = texture(uTexture, vUv + vec2(-uTexelSize.x, uTexelSize.y)).rgb;  \r\n    vec3 rgbSE = texture(uTexture, vUv + vec2(uTexelSize.x, uTexelSize.y)).rgb;  \r\n\r\n    float lumaM = luminance(rgbM);  \r\n    float lumaNW = luminance(rgbNW);  \r\n    float lumaNE = luminance(rgbNE);  \r\n    float lumaSW = luminance(rgbSW);  \r\n    float lumaSE = luminance(rgbSE);  \r\n\r\n    float lumaMin = min(lumaM, min(min(lumaNW, lumaNE), min(lumaSW, lumaSE)));  \r\n    float lumaMax = max(lumaM, max(max(lumaNW, lumaNE), max(lumaSW, lumaSE)));  \r\n\r\n    float lumaRange = lumaMax - lumaMin;  \r\n    if(lumaRange < max(uEdgeThresholdMin, lumaMax * uEdgeThreshold)) {  \r\n        fragColor = vec4(rgbM, 1.0);  \r\n        return;  \r\n    }  \r\n\r\n    vec2 dir;  \r\n    dir.x = -((lumaNW + lumaNE) - (lumaSW + lumaSE));  \r\n    dir.y = ((lumaNW + lumaSW) - (lumaNE + lumaSE));  \r\n\r\n    float dirReduce = max((lumaNW + lumaNE + lumaSW + lumaSE) * 0.03125, 0.0078125);  \r\n    float rcpDirMin = 1.0 / (min(abs(dir.x), abs(dir.y)) + dirReduce);  \r\n    dir = min(vec2(8.0), max(vec2(-8.0), dir * rcpDirMin)) * uTexelSize;  \r\n\r\n    vec3 rgbA = 0.5 * (  \r\n        texture(uTexture, vUv + dir * (1.0/3.0 - 0.5)).rgb +  \r\n        texture(uTexture, vUv + dir * (2.0/3.0 - 0.5)).rgb);  \r\n    vec3 rgbB = rgbA * 0.5 + 0.25 * (  \r\n        texture(uTexture, vUv + dir * -0.5).rgb +  \r\n        texture(uTexture, vUv + dir * 0.5).rgb);  \r\n\r\n    float lumaB = luminance(rgbB);  \r\n    if((lumaB < lumaMin) || (lumaB > lumaMax)) {  \r\n        fragColor = vec4(rgbA, 1.0);  \r\n    } else {  \r\n        fragColor = vec4(rgbB, 1.0);  \r\n    }  \r\n}";
 }));
-// src/Renderer/Effects/Shaders/CAS.js
-var _program$21, _buffer$12, CAS;
-var init_CAS = __esmMin((() => {
+// src/Renderer/Effects/Shaders/FXAA.js
+var _program$21, _buffer$12, FXAA;
+var init_FXAA = __esmMin((() => {
 	init_Graphics();
 	init_WebGL();
 	init_PostProcess();
 	init_Common();
-	init_CAS$1();
-	CAS = class CAS {
+	init_FXAA$1();
+	FXAA = class FXAA {
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$12 || !_program$21 || !CAS.isActive()) return;
+			if (!_buffer$12 || !_program$21 || !FXAA.isActive()) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
 			gl.useProgram(_program$21);
-			gl.uniform1f(_program$21.uniform.uContrast, GraphicsSettings.casContrast || 0);
-			gl.uniform1f(_program$21.uniform.uSharpening, GraphicsSettings.casSharpening || 1);
+			gl.uniform1f(_program$21.uniform.uSubpix, GraphicsSettings.fxaaSubpix || .25);
+			gl.uniform1f(_program$21.uniform.uEdgeThreshold, GraphicsSettings.fxaaEdgeThreshold || .125);
+			gl.uniform1f(_program$21.uniform.uEdgeThresholdMin, 0);
 			gl.uniform2f(_program$21.uniform.uTexelSize, 1 / gl.canvas.width, 1 / gl.canvas.height);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$12);
 			const posLoc = _program$21.attribute.aPosition;
@@ -378717,9 +375117,9 @@ var init_CAS = __esmMin((() => {
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$21 = WebGL_default.createShaderProgram(gl, Common_default, CAS_default);
+				_program$21 = WebGL_default.createShaderProgram(gl, Common_default, FXAA_default);
 			} catch (e) {
-				console.error("Error compiling CAS shader.", e);
+				console.error("Error compiling FXAA shader.", e);
 				return;
 			}
 			const quadVertices = new Float32Array([
@@ -378741,7 +375141,7 @@ var init_CAS = __esmMin((() => {
 			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
 		}
 		static isActive() {
-			return GraphicsSettings.casEnabled;
+			return GraphicsSettings.fxaaEnabled;
 		}
 		static program() {
 			return _program$21;
@@ -378752,28 +375152,26 @@ var init_CAS = __esmMin((() => {
 		}
 	};
 }));
-// src/Renderer/Effects/Shaders/GLSL/FXAA.fs?raw
-var FXAA_default;
-var init_FXAA$1 = __esmMin((() => {
-	FXAA_default = "#version 300 es\r\nprecision mediump float;  \r\n\r\nuniform sampler2D uTexture;  \r\nuniform float uSubpix;  \r\nuniform float uEdgeThreshold;  \r\nuniform float uEdgeThresholdMin;  \r\nuniform vec2 uTexelSize;  \r\n\r\nin vec2 vUv;  \r\nout vec4 fragColor;  \r\n\r\nfloat luminance(vec3 rgb) {  \r\n    return dot(rgb, vec3(0.299, 0.587, 0.114));  \r\n}  \r\n\r\nvoid main() {  \r\n    vec3 rgbM = texture(uTexture, vUv).rgb;  \r\n      \r\n    vec3 rgbNW = texture(uTexture, vUv + vec2(-uTexelSize.x, -uTexelSize.y)).rgb;  \r\n    vec3 rgbNE = texture(uTexture, vUv + vec2(uTexelSize.x, -uTexelSize.y)).rgb;  \r\n    vec3 rgbSW = texture(uTexture, vUv + vec2(-uTexelSize.x, uTexelSize.y)).rgb;  \r\n    vec3 rgbSE = texture(uTexture, vUv + vec2(uTexelSize.x, uTexelSize.y)).rgb;  \r\n\r\n    float lumaM = luminance(rgbM);  \r\n    float lumaNW = luminance(rgbNW);  \r\n    float lumaNE = luminance(rgbNE);  \r\n    float lumaSW = luminance(rgbSW);  \r\n    float lumaSE = luminance(rgbSE);  \r\n\r\n    float lumaMin = min(lumaM, min(min(lumaNW, lumaNE), min(lumaSW, lumaSE)));  \r\n    float lumaMax = max(lumaM, max(max(lumaNW, lumaNE), max(lumaSW, lumaSE)));  \r\n\r\n    float lumaRange = lumaMax - lumaMin;  \r\n    if(lumaRange < max(uEdgeThresholdMin, lumaMax * uEdgeThreshold)) {  \r\n        fragColor = vec4(rgbM, 1.0);  \r\n        return;  \r\n    }  \r\n\r\n    vec2 dir;  \r\n    dir.x = -((lumaNW + lumaNE) - (lumaSW + lumaSE));  \r\n    dir.y = ((lumaNW + lumaSW) - (lumaNE + lumaSE));  \r\n\r\n    float dirReduce = max((lumaNW + lumaNE + lumaSW + lumaSE) * 0.03125, 0.0078125);  \r\n    float rcpDirMin = 1.0 / (min(abs(dir.x), abs(dir.y)) + dirReduce);  \r\n    dir = min(vec2(8.0), max(vec2(-8.0), dir * rcpDirMin)) * uTexelSize;  \r\n\r\n    vec3 rgbA = 0.5 * (  \r\n        texture(uTexture, vUv + dir * (1.0/3.0 - 0.5)).rgb +  \r\n        texture(uTexture, vUv + dir * (2.0/3.0 - 0.5)).rgb);  \r\n    vec3 rgbB = rgbA * 0.5 + 0.25 * (  \r\n        texture(uTexture, vUv + dir * -0.5).rgb +  \r\n        texture(uTexture, vUv + dir * 0.5).rgb);  \r\n\r\n    float lumaB = luminance(rgbB);  \r\n    if((lumaB < lumaMin) || (lumaB > lumaMax)) {  \r\n        fragColor = vec4(rgbA, 1.0);  \r\n    } else {  \r\n        fragColor = vec4(rgbB, 1.0);  \r\n    }  \r\n}";
+// src/Renderer/Effects/Shaders/GLSL/Vibrance.fs?raw
+var Vibrance_default;
+var init_Vibrance$1 = __esmMin((() => {
+	Vibrance_default = "#version 300 es\r\nprecision mediump float;  \r\n\r\nuniform sampler2D uTexture;  \r\nuniform float uVibrance;  \r\nuniform vec3 uVibranceRGBBalance;  \r\n\r\nin vec2 vUv;  \r\nout vec4 fragColor;  \r\n\r\nvoid main() {  \r\n    vec3 color = texture(uTexture, vUv).rgb;  \r\n      \r\n    // (Rec. 709)  \r\n    vec3 coefLuma = vec3(0.212656, 0.715158, 0.072186);  \r\n    float luma = dot(coefLuma, color);  \r\n\r\n    float max_color = max(color.r, max(color.g, color.b));  \r\n    float min_color = min(color.r, min(color.g, color.b));  \r\n    float color_saturation = max_color - min_color;  \r\n\r\n    vec3 coeffVibrance = uVibranceRGBBalance * uVibrance;  \r\n\r\n    float strength = 1.0 + (coeffVibrance.r * (1.0 - (sign(coeffVibrance.r) * color_saturation)));  \r\n    color.r = mix(luma, color.r, strength);  \r\n      \r\n    strength = 1.0 + (coeffVibrance.g * (1.0 - (sign(coeffVibrance.g) * color_saturation)));  \r\n    color.g = mix(luma, color.g, strength);  \r\n      \r\n    strength = 1.0 + (coeffVibrance.b * (1.0 - (sign(coeffVibrance.b) * color_saturation)));  \r\n    color.b = mix(luma, color.b, strength);  \r\n\r\n    fragColor = vec4(color, 1.0);  \r\n} ";
 }));
-// src/Renderer/Effects/Shaders/FXAA.js
-var _program$20, _buffer$11, FXAA;
-var init_FXAA = __esmMin((() => {
+// src/Renderer/Effects/Shaders/Vibrance.js
+var _program$20, _buffer$11, Vibrance;
+var init_Vibrance = __esmMin((() => {
 	init_Graphics();
 	init_WebGL();
 	init_PostProcess();
 	init_Common();
-	init_FXAA$1();
-	FXAA = class FXAA {
+	init_Vibrance$1();
+	Vibrance = class Vibrance {
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$11 || !_program$20 || !FXAA.isActive()) return;
+			if (!_buffer$11 || !_program$20 || !Vibrance.isActive()) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
 			gl.useProgram(_program$20);
-			gl.uniform1f(_program$20.uniform.uSubpix, GraphicsSettings.fxaaSubpix || .25);
-			gl.uniform1f(_program$20.uniform.uEdgeThreshold, GraphicsSettings.fxaaEdgeThreshold || .125);
-			gl.uniform1f(_program$20.uniform.uEdgeThresholdMin, 0);
-			gl.uniform2f(_program$20.uniform.uTexelSize, 1 / gl.canvas.width, 1 / gl.canvas.height);
+			gl.uniform1f(_program$20.uniform.uVibrance, GraphicsSettings.vibrance || .15);
+			gl.uniform3f(_program$20.uniform.uVibranceRGBBalance, 1, 1, 1);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$11);
 			const posLoc = _program$20.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
@@ -378787,9 +375185,9 @@ var init_FXAA = __esmMin((() => {
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$20 = WebGL_default.createShaderProgram(gl, Common_default, FXAA_default);
+				_program$20 = WebGL_default.createShaderProgram(gl, Common_default, Vibrance_default);
 			} catch (e) {
-				console.error("Error compiling FXAA shader.", e);
+				console.error("Error compiling Vibrance shader.", e);
 				return;
 			}
 			const quadVertices = new Float32Array([
@@ -378811,7 +375209,7 @@ var init_FXAA = __esmMin((() => {
 			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
 		}
 		static isActive() {
-			return GraphicsSettings.fxaaEnabled;
+			return GraphicsSettings.vibranceEnabled;
 		}
 		static program() {
 			return _program$20;
@@ -378822,26 +375220,27 @@ var init_FXAA = __esmMin((() => {
 		}
 	};
 }));
-// src/Renderer/Effects/Shaders/GLSL/Vibrance.fs?raw
-var Vibrance_default;
-var init_Vibrance$1 = __esmMin((() => {
-	Vibrance_default = "#version 300 es\r\nprecision mediump float;  \r\n\r\nuniform sampler2D uTexture;  \r\nuniform float uVibrance;  \r\nuniform vec3 uVibranceRGBBalance;  \r\n\r\nin vec2 vUv;  \r\nout vec4 fragColor;  \r\n\r\nvoid main() {  \r\n    vec3 color = texture(uTexture, vUv).rgb;  \r\n      \r\n    // (Rec. 709)  \r\n    vec3 coefLuma = vec3(0.212656, 0.715158, 0.072186);  \r\n    float luma = dot(coefLuma, color);  \r\n\r\n    float max_color = max(color.r, max(color.g, color.b));  \r\n    float min_color = min(color.r, min(color.g, color.b));  \r\n    float color_saturation = max_color - min_color;  \r\n\r\n    vec3 coeffVibrance = uVibranceRGBBalance * uVibrance;  \r\n\r\n    float strength = 1.0 + (coeffVibrance.r * (1.0 - (sign(coeffVibrance.r) * color_saturation)));  \r\n    color.r = mix(luma, color.r, strength);  \r\n      \r\n    strength = 1.0 + (coeffVibrance.g * (1.0 - (sign(coeffVibrance.g) * color_saturation)));  \r\n    color.g = mix(luma, color.g, strength);  \r\n      \r\n    strength = 1.0 + (coeffVibrance.b * (1.0 - (sign(coeffVibrance.b) * color_saturation)));  \r\n    color.b = mix(luma, color.b, strength);  \r\n\r\n    fragColor = vec4(color, 1.0);  \r\n} ";
+// src/Renderer/Effects/Shaders/GLSL/Cartoon.fs?raw
+var Cartoon_default;
+var init_Cartoon$1 = __esmMin((() => {
+	Cartoon_default = "#version 300 es\r\nprecision mediump float;  \r\n\r\nuniform sampler2D uTexture;  \r\nuniform float uPower;  \r\nuniform float uEdgeSlope;  \r\nuniform vec2 uTexelSize;  \r\n\r\nin vec2 vUv;  \r\nout vec4 fragColor;  \r\n\r\nvoid main() {  \r\n    vec3 color = texture(uTexture, vUv).rgb;  \r\n\r\n    const vec3 coefLuma = vec3(0.2126, 0.7152, 0.0722);  \r\n\r\n    float diff1 = dot(coefLuma, texture(uTexture, vUv + uTexelSize).rgb);  \r\n    diff1 = dot(vec4(coefLuma, -1.0), vec4(texture(uTexture, vUv - uTexelSize).rgb, diff1));  \r\n      \r\n    float diff2 = dot(coefLuma, texture(uTexture, vUv + uTexelSize * vec2(1, -1)).rgb);  \r\n    diff2 = dot(vec4(coefLuma, -1.0), vec4(texture(uTexture, vUv + uTexelSize * vec2(-1, 1)).rgb, diff2));  \r\n\r\n    float edge = dot(vec2(diff1, diff2), vec2(diff1, diff2));  \r\n\r\n    vec3 result = clamp(pow(abs(edge), uEdgeSlope) * -uPower + color, 0.0, 1.0);  \r\n    fragColor = vec4(result, 1.0);  \r\n}";
 }));
-// src/Renderer/Effects/Shaders/Vibrance.js
-var _program$19, _buffer$10, Vibrance;
-var init_Vibrance = __esmMin((() => {
+// src/Renderer/Effects/Shaders/Cartoon.js
+var _program$19, _buffer$10, Cartoon;
+var init_Cartoon = __esmMin((() => {
 	init_Graphics();
 	init_WebGL();
 	init_PostProcess();
 	init_Common();
-	init_Vibrance$1();
-	Vibrance = class Vibrance {
+	init_Cartoon$1();
+	Cartoon = class Cartoon {
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$10 || !_program$19 || !Vibrance.isActive()) return;
+			if (!_buffer$10 || !_program$19 || !Cartoon.isActive()) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
 			gl.useProgram(_program$19);
-			gl.uniform1f(_program$19.uniform.uVibrance, GraphicsSettings.vibrance || .15);
-			gl.uniform3f(_program$19.uniform.uVibranceRGBBalance, 1, 1, 1);
+			gl.uniform1f(_program$19.uniform.uPower, GraphicsSettings.cartoonPower || 1.5);
+			gl.uniform1f(_program$19.uniform.uEdgeSlope, GraphicsSettings.cartoonEdgeSlope || 1.5);
+			gl.uniform2f(_program$19.uniform.uTexelSize, 1 / gl.canvas.width, 1 / gl.canvas.height);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$10);
 			const posLoc = _program$19.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
@@ -378855,9 +375254,9 @@ var init_Vibrance = __esmMin((() => {
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$19 = WebGL_default.createShaderProgram(gl, Common_default, Vibrance_default);
+				_program$19 = WebGL_default.createShaderProgram(gl, Common_default, Cartoon_default);
 			} catch (e) {
-				console.error("Error compiling Vibrance shader.", e);
+				console.error("Error compiling Cartoon shader.", e);
 				return;
 			}
 			const quadVertices = new Float32Array([
@@ -378879,7 +375278,7 @@ var init_Vibrance = __esmMin((() => {
 			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
 		}
 		static isActive() {
-			return GraphicsSettings.vibranceEnabled;
+			return GraphicsSettings.cartoonEnabled;
 		}
 		static program() {
 			return _program$19;
@@ -378890,27 +375289,35 @@ var init_Vibrance = __esmMin((() => {
 		}
 	};
 }));
-// src/Renderer/Effects/Shaders/GLSL/Cartoon.fs?raw
-var Cartoon_default;
-var init_Cartoon$1 = __esmMin((() => {
-	Cartoon_default = "#version 300 es\r\nprecision mediump float;  \r\n\r\nuniform sampler2D uTexture;  \r\nuniform float uPower;  \r\nuniform float uEdgeSlope;  \r\nuniform vec2 uTexelSize;  \r\n\r\nin vec2 vUv;  \r\nout vec4 fragColor;  \r\n\r\nvoid main() {  \r\n    vec3 color = texture(uTexture, vUv).rgb;  \r\n\r\n    const vec3 coefLuma = vec3(0.2126, 0.7152, 0.0722);  \r\n\r\n    float diff1 = dot(coefLuma, texture(uTexture, vUv + uTexelSize).rgb);  \r\n    diff1 = dot(vec4(coefLuma, -1.0), vec4(texture(uTexture, vUv - uTexelSize).rgb, diff1));  \r\n      \r\n    float diff2 = dot(coefLuma, texture(uTexture, vUv + uTexelSize * vec2(1, -1)).rgb);  \r\n    diff2 = dot(vec4(coefLuma, -1.0), vec4(texture(uTexture, vUv + uTexelSize * vec2(-1, 1)).rgb, diff2));  \r\n\r\n    float edge = dot(vec2(diff1, diff2), vec2(diff1, diff2));  \r\n\r\n    vec3 result = clamp(pow(abs(edge), uEdgeSlope) * -uPower + color, 0.0, 1.0);  \r\n    fragColor = vec4(result, 1.0);  \r\n}";
+// src/Renderer/Effects/Shaders/GLSL/RainOverlay.fs?raw
+var RainOverlay_default;
+var init_RainOverlay$1 = __esmMin((() => {
+	RainOverlay_default = "#version 300 es\r\nprecision mediump float;\r\n\r\nuniform sampler2D uTexture;\r\nuniform vec3 uOverlayColor;\r\nuniform float uOverlayAlpha;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvoid main() {\r\n	vec3 scene = texture(uTexture, vUv).rgb;\r\n	fragColor = vec4(mix(scene, uOverlayColor, uOverlayAlpha), 1.0);\r\n}\r\n";
 }));
-// src/Renderer/Effects/Shaders/Cartoon.js
-var _program$18, _buffer$9, Cartoon;
-var init_Cartoon = __esmMin((() => {
-	init_Graphics();
+// src/Renderer/Effects/Shaders/RainOverlay.js
+var _program$18, _buffer$9, _overlayR, _overlayG, _overlayB, _overlayA, RainOverlay;
+var init_RainOverlay = __esmMin((() => {
 	init_WebGL();
-	init_PostProcess();
 	init_Common();
-	init_Cartoon$1();
-	Cartoon = class Cartoon {
+	init_RainOverlay$1();
+	init_PostProcess();
+	init_RainWeather();
+	_overlayR = .65;
+	_overlayG = .67;
+	_overlayB = .7;
+	_overlayA = 0;
+	RainOverlay = class {
+		/**
+		* Composites the rain colour overlay over the scene texture.
+		* @param {WebGLRenderingContext} gl
+		* @param {WebGLTexture} inputTexture - Texture from previous pass
+		* @param {WebGLFramebuffer|null} outputFbo - Target buffer (null = screen)
+		*/
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$9 || !_program$18 || !Cartoon.isActive()) return;
+			if (!_buffer$9 || !_program$18) return;
+			const alpha = this.isActive() ? _overlayA : 0;
 			PostProcess.beforeRenderPass(gl, outputFbo);
 			gl.useProgram(_program$18);
-			gl.uniform1f(_program$18.uniform.uPower, GraphicsSettings.cartoonPower || 1.5);
-			gl.uniform1f(_program$18.uniform.uEdgeSlope, GraphicsSettings.cartoonEdgeSlope || 1.5);
-			gl.uniform2f(_program$18.uniform.uTexelSize, 1 / gl.canvas.width, 1 / gl.canvas.height);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$9);
 			const posLoc = _program$18.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
@@ -378918,15 +375325,17 @@ var init_Cartoon = __esmMin((() => {
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
 			gl.uniform1i(_program$18.uniform.uTexture, 0);
+			gl.uniform3f(_program$18.uniform.uOverlayColor, _overlayR, _overlayG, _overlayB);
+			gl.uniform1f(_program$18.uniform.uOverlayAlpha, alpha);
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 			PostProcess.afterRenderPass(gl);
 		}
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$18 = WebGL_default.createShaderProgram(gl, Common_default, Cartoon_default);
+				_program$18 = WebGL_default.createShaderProgram(gl, Common_default, RainOverlay_default);
 			} catch (e) {
-				console.error("Error compiling Cartoon shader.", e);
+				console.error("Error compiling RainOverlay shader.", e);
 				return;
 			}
 			const quadVertices = new Float32Array([
@@ -378948,85 +375357,6 @@ var init_Cartoon = __esmMin((() => {
 			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
 		}
 		static isActive() {
-			return GraphicsSettings.cartoonEnabled;
-		}
-		static program() {
-			return _program$18;
-		}
-		static clean(gl) {
-			if (_buffer$9) gl.deleteBuffer(_buffer$9);
-			_program$18 = _buffer$9 = null;
-		}
-	};
-}));
-// src/Renderer/Effects/Shaders/GLSL/RainOverlay.fs?raw
-var RainOverlay_default;
-var init_RainOverlay$1 = __esmMin((() => {
-	RainOverlay_default = "#version 300 es\r\nprecision mediump float;\r\n\r\nuniform sampler2D uTexture;\r\nuniform vec3 uOverlayColor;\r\nuniform float uOverlayAlpha;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvoid main() {\r\n	vec3 scene = texture(uTexture, vUv).rgb;\r\n	fragColor = vec4(mix(scene, uOverlayColor, uOverlayAlpha), 1.0);\r\n}\r\n";
-}));
-// src/Renderer/Effects/Shaders/RainOverlay.js
-var _program$17, _buffer$8, _overlayR, _overlayG, _overlayB, _overlayA, RainOverlay;
-var init_RainOverlay = __esmMin((() => {
-	init_WebGL();
-	init_Common();
-	init_RainOverlay$1();
-	init_PostProcess();
-	init_RainWeather();
-	_overlayR = .65;
-	_overlayG = .67;
-	_overlayB = .7;
-	_overlayA = 0;
-	RainOverlay = class {
-		/**
-		* Composites the rain colour overlay over the scene texture.
-		* @param {WebGLRenderingContext} gl
-		* @param {WebGLTexture} inputTexture - Texture from previous pass
-		* @param {WebGLFramebuffer|null} outputFbo - Target buffer (null = screen)
-		*/
-		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$8 || !_program$17) return;
-			const alpha = this.isActive() ? _overlayA : 0;
-			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$17);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$8);
-			const posLoc = _program$17.attribute.aPosition;
-			gl.enableVertexAttribArray(posLoc);
-			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
-			gl.activeTexture(gl.TEXTURE0);
-			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
-			gl.uniform1i(_program$17.uniform.uTexture, 0);
-			gl.uniform3f(_program$17.uniform.uOverlayColor, _overlayR, _overlayG, _overlayB);
-			gl.uniform1f(_program$17.uniform.uOverlayAlpha, alpha);
-			gl.drawArrays(gl.TRIANGLES, 0, 6);
-			PostProcess.afterRenderPass(gl);
-		}
-		static init(gl) {
-			if (!gl) return;
-			try {
-				_program$17 = WebGL_default.createShaderProgram(gl, Common_default, RainOverlay_default);
-			} catch (e) {
-				console.error("Error compiling RainOverlay shader.", e);
-				return;
-			}
-			const quadVertices = new Float32Array([
-				-1,
-				-1,
-				1,
-				-1,
-				-1,
-				1,
-				-1,
-				1,
-				1,
-				-1,
-				1,
-				1
-			]);
-			_buffer$8 = gl.createBuffer();
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$8);
-			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
-		}
-		static isActive() {
 			return RainWeatherEffect.isActive();
 		}
 		/**
@@ -379044,14 +375374,14 @@ var init_RainOverlay = __esmMin((() => {
 			_overlayA = a;
 		}
 		static program() {
-			return _program$17;
+			return _program$18;
 		}
 		static clean(gl) {
 			if (gl) {
-				if (_buffer$8 && gl.isBuffer(_buffer$8)) gl.deleteBuffer(_buffer$8);
-				if (_program$17 && gl.isProgram(_program$17)) gl.deleteProgram(_program$17);
+				if (_buffer$9 && gl.isBuffer(_buffer$9)) gl.deleteBuffer(_buffer$9);
+				if (_program$18 && gl.isProgram(_program$18)) gl.deleteProgram(_program$18);
 			}
-			_program$17 = _buffer$8 = null;
+			_program$18 = _buffer$9 = null;
 		}
 	};
 }));
@@ -379061,7 +375391,7 @@ var init_RainLightning$1 = __esmMin((() => {
 	RainLightning_default = "#version 300 es\r\nprecision mediump float;\r\n\r\nuniform sampler2D uTexture;\r\nuniform sampler2D uLightningTex;\r\nuniform float uLightningAlpha;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvoid main() {\r\n	vec3 scene = texture(uTexture, vUv).rgb;\r\n	vec4 bolt = texture(uLightningTex, vUv);\r\n	fragColor = vec4(scene + bolt.rgb * (bolt.a * uLightningAlpha), 1.0);\r\n}\r\n\r\n";
 }));
 // src/Renderer/Effects/Shaders/RainLightning.js
-var _program$16, _buffer$7, _dummyTexture, _lightningTexture, _lightningAlpha, RainLightning;
+var _program$17, _buffer$8, _dummyTexture, _lightningTexture, _lightningAlpha, RainLightning;
 var init_RainLightning = __esmMin((() => {
 	init_WebGL();
 	init_Common();
@@ -379079,29 +375409,29 @@ var init_RainLightning = __esmMin((() => {
 		* @param {WebGLFramebuffer|null} outputFbo - Target buffer (null = screen)
 		*/
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$7 || !_program$16) return;
+			if (!_buffer$8 || !_program$17) return;
 			const active = this.isActive() && _lightningTexture;
 			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$16);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$7);
-			const posLoc = _program$16.attribute.aPosition;
+			gl.useProgram(_program$17);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$8);
+			const posLoc = _program$17.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
-			gl.uniform1i(_program$16.uniform.uTexture, 0);
+			gl.uniform1i(_program$17.uniform.uTexture, 0);
 			gl.activeTexture(gl.TEXTURE1);
 			const boltTex = _lightningTexture && gl.isTexture(_lightningTexture) ? _lightningTexture : _dummyTexture;
 			gl.bindTexture(gl.TEXTURE_2D, boltTex);
-			gl.uniform1i(_program$16.uniform.uLightningTex, 1);
-			gl.uniform1f(_program$16.uniform.uLightningAlpha, active ? _lightningAlpha : 0);
+			gl.uniform1i(_program$17.uniform.uLightningTex, 1);
+			gl.uniform1f(_program$17.uniform.uLightningAlpha, active ? _lightningAlpha : 0);
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 			PostProcess.afterRenderPass(gl);
 		}
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$16 = WebGL_default.createShaderProgram(gl, Common_default, RainLightning_default);
+				_program$17 = WebGL_default.createShaderProgram(gl, Common_default, RainLightning_default);
 			} catch (e) {
 				console.error("Error compiling RainLightning shader.", e);
 				return;
@@ -379120,8 +375450,8 @@ var init_RainLightning = __esmMin((() => {
 				1,
 				1
 			]);
-			_buffer$7 = gl.createBuffer();
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$7);
+			_buffer$8 = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$8);
 			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
 			if (!_dummyTexture) {
 				_dummyTexture = gl.createTexture();
@@ -379150,14 +375480,14 @@ var init_RainLightning = __esmMin((() => {
 			_lightningAlpha = alpha;
 		}
 		static program() {
-			return _program$16;
+			return _program$17;
 		}
 		static clean(gl) {
-			if (_buffer$7 && gl && gl.isBuffer(_buffer$7)) gl.deleteBuffer(_buffer$7);
+			if (_buffer$8 && gl && gl.isBuffer(_buffer$8)) gl.deleteBuffer(_buffer$8);
 			if (_dummyTexture && gl && gl.isTexture(_dummyTexture)) gl.deleteTexture(_dummyTexture);
-			if (_program$16 && gl && gl.isProgram(_program$16)) gl.deleteProgram(_program$16);
-			_program$16 = null;
-			_buffer$7 = null;
+			if (_program$17 && gl && gl.isProgram(_program$17)) gl.deleteProgram(_program$17);
+			_program$17 = null;
+			_buffer$8 = null;
 			_dummyTexture = null;
 			_lightningTexture = null;
 			_lightningAlpha = 0;
@@ -379170,7 +375500,7 @@ var init_CommonUpsampling = __esmMin((() => {
 	CommonUpsampling_default = "#version 300 es\r\nprecision mediump float;\r\nuniform sampler2D uSceneTexture;\r\n\r\nin vec2 vUv;\r\nout vec4 fragColor;\r\n\r\nvoid main() {\r\n	vec3 original = texture(uSceneTexture, vUv).rgb; \r\n	fragColor = vec4(original, 1.0);\r\n}";
 }));
 // src/Renderer/Effects/Shaders/Upsampling.js
-var _program$15, _buffer$6, Upsampling;
+var _program$16, _buffer$7, Upsampling;
 var init_Upsampling = __esmMin((() => {
 	init_Graphics();
 	init_WebGL();
@@ -379185,18 +375515,18 @@ var init_Upsampling = __esmMin((() => {
 		* @param {WebGLFramebuffer} outputFramebuffer - Destination (Screen or next effect)
 		*/
 		static render(gl, inputTexture, outputFbo) {
-			if (!_buffer$6 || !_program$15 || !Upsampling.isActive()) return;
+			if (!_buffer$7 || !_program$16 || !Upsampling.isActive()) return;
 			PostProcess.beforeRenderPass(gl, outputFbo);
-			gl.useProgram(_program$15);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$6);
-			const posLoc = _program$15.attribute.aPosition;
+			gl.useProgram(_program$16);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$7);
+			const posLoc = _program$16.attribute.aPosition;
 			gl.enableVertexAttribArray(posLoc);
 			gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.bindTexture(gl.TEXTURE_2D, inputTexture);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-			gl.uniform1i(_program$15.uniform.uSceneTexture, 0);
+			gl.uniform1i(_program$16.uniform.uSceneTexture, 0);
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 			PostProcess.afterRenderPass(gl);
 		}
@@ -379206,7 +375536,7 @@ var init_Upsampling = __esmMin((() => {
 		static init(gl) {
 			if (!gl) return;
 			try {
-				_program$15 = WebGL_default.createShaderProgram(gl, Common_default, CommonUpsampling_default);
+				_program$16 = WebGL_default.createShaderProgram(gl, Common_default, CommonUpsampling_default);
 			} catch (e) {
 				console.error("Error compiling Upsampling shader.", e);
 				return;
@@ -379225,8 +375555,8 @@ var init_Upsampling = __esmMin((() => {
 				1,
 				1
 			]);
-			_buffer$6 = gl.createBuffer();
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$6);
+			_buffer$7 = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$7);
 			gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
 		}
 		/** @returns {boolean} always false here */
@@ -379235,13 +375565,13 @@ var init_Upsampling = __esmMin((() => {
 		}
 		/** @returns {WebGLProgram} The loaded shader program (returning one for validation check) */
 		static program() {
-			return _program$15;
+			return _program$16;
 		}
 		/** Clears memory references */
 		static clean(gl) {
-			_program$15 = null;
-			if (_buffer$6) gl.deleteBuffer(_buffer$6);
-			_buffer$6 = null;
+			_program$16 = null;
+			if (_buffer$7) gl.deleteBuffer(_buffer$7);
+			_buffer$7 = null;
 		}
 	};
 }));
@@ -382004,7 +378334,7 @@ function calculateSize(self, aura, auraAngle, i) {
 	const endY = sin * (aura[i].distance * .8 + riseFactor);
 	return [Math.abs(endX - startX), Math.abs(endY - startY)];
 }
-var _program$14, _buffer$5, GroundAura;
+var _program$15, _buffer$6, GroundAura;
 var init_GroundAura = __esmMin((() => {
 	init_GroundAura$2();
 	init_GroundAura$1();
@@ -382062,7 +378392,7 @@ var init_GroundAura = __esmMin((() => {
 		}
 		render(gl, tick) {
 			if (!this.ready || !this.texture) return;
-			const uniform = _program$14.uniform;
+			const uniform = _program$15.uniform;
 			gl.bindTexture(gl.TEXTURE_2D, this.texture);
 			const RAG_TICK_MS = 25;
 			const dt = Math.min(tick - (this._lastTick || tick), 250);
@@ -382112,10 +378442,10 @@ var init_GroundAura = __esmMin((() => {
 		* Initialize static resources
 		*/
 		static init(gl) {
-			_program$14 = WebGL_default.createShaderProgram(gl, GroundAura_default$1, GroundAura_default);
+			_program$15 = WebGL_default.createShaderProgram(gl, GroundAura_default$1, GroundAura_default);
 			const vertices = generateGroundQuad();
-			_buffer$5 = gl.createBuffer();
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$5);
+			_buffer$6 = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$6);
 			gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
 			this.ready = true;
 			this.renderBeforeEntities = true;
@@ -382124,13 +378454,13 @@ var init_GroundAura = __esmMin((() => {
 		* Free static resources
 		*/
 		static free(gl) {
-			if (_program$14) {
-				gl.deleteProgram(_program$14);
-				_program$14 = null;
+			if (_program$15) {
+				gl.deleteProgram(_program$15);
+				_program$15 = null;
 			}
-			if (_buffer$5) {
-				gl.deleteBuffer(_buffer$5);
-				_buffer$5 = null;
+			if (_buffer$6) {
+				gl.deleteBuffer(_buffer$6);
+				_buffer$6 = null;
 			}
 			this.ready = false;
 		}
@@ -382138,10 +378468,10 @@ var init_GroundAura = __esmMin((() => {
 		* Before render setup
 		*/
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$14.uniform;
-			const attribute = _program$14.attribute;
+			const uniform = _program$15.uniform;
+			const attribute = _program$15.attribute;
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-			gl.useProgram(_program$14);
+			gl.useProgram(_program$15);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -382150,7 +378480,7 @@ var init_GroundAura = __esmMin((() => {
 			gl.uniform3fv(uniform.uFogColor, fog.color);
 			gl.activeTexture(gl.TEXTURE0);
 			gl.uniform1i(uniform.uDiffuse, 0);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$5);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$6);
 			gl.enableVertexAttribArray(attribute.aPosition);
 			gl.enableVertexAttribArray(attribute.aTextureCoord);
 			gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 20, 0);
@@ -382161,8 +378491,8 @@ var init_GroundAura = __esmMin((() => {
 		*/
 		static afterRender(gl) {
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-			gl.disableVertexAttribArray(_program$14.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$14.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$15.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$15.attribute.aTextureCoord);
 		}
 	};
 }));
@@ -382640,13 +378970,13 @@ function loadSharedTexture(gl, filename, onReady) {
 		waiters.forEach((cb) => cb(null));
 	};
 	Client.getRawFile(filename, (buffer) => {
-		if (!buffer || !_program$13) {
+		if (!buffer || !_program$14) {
 			failPending();
 			return;
 		}
 		const source = toTextureSource(filename, buffer);
 		WebGL_default.loadTexture(gl, source, (texture) => {
-			if (!_program$13) {
+			if (!_program$14) {
 				if (!gl.isContextLost || !gl.isContextLost()) gl.deleteTexture(texture);
 				failPending();
 				return;
@@ -382672,14 +379002,14 @@ function getOrCreateBatch(key, texture, additive, isBmp, color) {
 	}
 	return batch;
 }
-var _program$13, _batchBuffer, _textureCache, _pendingTextures, _batches, INITIAL_BATCH_FLOATS, SongEffect;
+var _program$14, _batchBuffer, _textureCache, _pendingTextures, _batches, INITIAL_BATCH_FLOATS, SongEffect;
 var init_SongEffect = __esmMin((() => {
 	init_WebGL();
 	init_Client();
 	init_SongEffectSim();
 	init_SongEffect$2();
 	init_SongEffect$1();
-	_program$13 = null;
+	_program$14 = null;
 	_batchBuffer = null;
 	_textureCache = /* @__PURE__ */ new Map();
 	_pendingTextures = /* @__PURE__ */ new Map();
@@ -382743,7 +379073,7 @@ var init_SongEffect = __esmMin((() => {
 			this.batch = null;
 		}
 		render(gl, tick) {
-			if (!this.batch || !_program$13) return;
+			if (!this.batch || !_program$14) return;
 			const frame = Math.max(0, Math.floor((tick - this.startTick) / PRIM_TICK_MS));
 			if (advanceSongState(this.state, frame) || this.dirty) {
 				buildSongGeometry(this.vertices, this.state, this.position);
@@ -382760,17 +379090,17 @@ var init_SongEffect = __esmMin((() => {
 			batch.floatCount = needed;
 		}
 		static init(gl) {
-			if (!_program$13) {
-				_program$13 = WebGL_default.createShaderProgram(gl, SongEffect_default$1, SongEffect_default);
+			if (!_program$14) {
+				_program$14 = WebGL_default.createShaderProgram(gl, SongEffect_default$1, SongEffect_default);
 				_batchBuffer = gl.createBuffer();
 			}
 			this.ready = true;
 			this.renderBeforeEntities = false;
 		}
 		static free(gl) {
-			if (_program$13) {
-				gl.deleteProgram(_program$13);
-				_program$13 = null;
+			if (_program$14) {
+				gl.deleteProgram(_program$14);
+				_program$14 = null;
 			}
 			if (_batchBuffer) {
 				gl.deleteBuffer(_batchBuffer);
@@ -382783,12 +379113,12 @@ var init_SongEffect = __esmMin((() => {
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog) {
-			const uniform = _program$13.uniform;
-			const attribute = _program$13.attribute;
+			const uniform = _program$14.uniform;
+			const attribute = _program$14.attribute;
 			_batches.forEach((batch) => {
 				batch.floatCount = 0;
 			});
-			gl.useProgram(_program$13);
+			gl.useProgram(_program$14);
 			gl.enable(gl.BLEND);
 			gl.enable(gl.DEPTH_TEST);
 			gl.depthMask(false);
@@ -382810,9 +379140,9 @@ var init_SongEffect = __esmMin((() => {
 			gl.enableVertexAttribArray(attribute.aAlpha);
 		}
 		static afterRender(gl) {
-			if (!_program$13 || !_batchBuffer) return;
-			const uniform = _program$13.uniform;
-			const attribute = _program$13.attribute;
+			if (!_program$14 || !_batchBuffer) return;
+			const uniform = _program$14.uniform;
+			const attribute = _program$14.attribute;
 			gl.bindBuffer(gl.ARRAY_BUFFER, _batchBuffer);
 			_batches.forEach((batch) => {
 				if (batch.floatCount === 0) return;
@@ -383587,7 +379917,7 @@ var init_LockOnTarget$1 = __esmMin((() => {
 	LockOnTarget_default = "#version 300 es\r\n#pragma vscode_glsllint_stage : frag\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\n\r\nuniform sampler2D uDiffuse;\r\nuniform float uColor;\r\nout vec4 fragColor;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\nvoid main(void) {\r\n    vec4 textureSample = texture( uDiffuse,  vTextureCoord.st );\r\n\r\n    if (textureSample.a == 0.0) {\r\n        discard;\r\n    }\r\n\r\n    fragColor     = textureSample;\r\n    fragColor.gb *= uColor;\r\n\r\n    if (uFogUse) {\r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n        float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);\r\n        fragColor    = mix( fragColor, vec4( uFogColor, fragColor.w ), fogFactor );\r\n    }\r\n}";
 }));
 // src/Renderer/Effects/LockOnTarget.js
-var _texture$4, _program$12, _buffer$4, mat4$7, _matrix$2, LockOnTarget;
+var _texture$4, _program$13, _buffer$5, mat4$7, _matrix$2, LockOnTarget;
 var init_LockOnTarget = __esmMin((() => {
 	init_WebGL();
 	init_Texture();
@@ -383632,9 +379962,9 @@ var init_LockOnTarget = __esmMin((() => {
 			time /= 50;
 			time = Math.max(time, 1);
 			time = Math.min(time, 5);
-			gl.uniform3fv(_program$12.uniform.uPosition, this.target.position);
-			gl.uniform1f(_program$12.uniform.uSize, (6 - time) * 3);
-			gl.uniform1f(_program$12.uniform.uColor, color);
+			gl.uniform3fv(_program$13.uniform.uPosition, this.target.position);
+			gl.uniform1f(_program$13.uniform.uSize, (6 - time) * 3);
+			gl.uniform1f(_program$13.uniform.uColor, color);
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 			this.needCleanUp = this.endTick < tick;
 		}
@@ -383644,9 +379974,9 @@ var init_LockOnTarget = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static init(gl) {
-			_program$12 = WebGL_default.createShaderProgram(gl, LockOnTarget_default$1, LockOnTarget_default);
-			_buffer$4 = gl.createBuffer();
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$4);
+			_program$13 = WebGL_default.createShaderProgram(gl, LockOnTarget_default$1, LockOnTarget_default);
+			_buffer$5 = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$5);
 			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
 				-.5,
 				-.5,
@@ -383703,11 +380033,11 @@ var init_LockOnTarget = __esmMin((() => {
 				gl.deleteTexture(_texture$4);
 				_texture$4 = null;
 			}
-			if (_program$12) {
-				gl.deleteProgram(_program$12);
-				_program$12 = null;
+			if (_program$13) {
+				gl.deleteProgram(_program$13);
+				_program$13 = null;
 			}
-			if (_buffer$4) gl.deleteBuffer(_buffer$4);
+			if (_buffer$5) gl.deleteBuffer(_buffer$5);
 			this.ready = false;
 		}
 		/**
@@ -383716,11 +380046,11 @@ var init_LockOnTarget = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$12.uniform;
-			const attribute = _program$12.attribute;
+			const uniform = _program$13.uniform;
+			const attribute = _program$13.attribute;
 			mat4$7.identity(_matrix$2);
 			mat4$7.rotateY(_matrix$2, _matrix$2, tick / 4 / 180 * Math.PI);
-			gl.useProgram(_program$12);
+			gl.useProgram(_program$13);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniformMatrix4fv(uniform.uRotationMat, false, _matrix$2);
@@ -383733,7 +380063,7 @@ var init_LockOnTarget = __esmMin((() => {
 			gl.uniform1i(uniform.uDiffuse, 0);
 			gl.enableVertexAttribArray(attribute.aPosition);
 			gl.enableVertexAttribArray(attribute.aTextureCoord);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$4);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$5);
 			gl.vertexAttribPointer(attribute.aPosition, 2, gl.FLOAT, false, 16, 0);
 			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 16, 8);
 		}
@@ -383743,8 +380073,8 @@ var init_LockOnTarget = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$12.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$12.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$13.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$13.attribute.aTextureCoord);
 		}
 	};
 	/**
@@ -383838,7 +380168,7 @@ function generateMagicRing() {
 	}
 	return new Float32Array(mesh);
 }
-var _program$11, _buffer$3, mat4$6, _matrix$1, _verticeCount$1, MagicRing;
+var _program$12, _buffer$4, mat4$6, _matrix$1, _verticeCount$1, MagicRing;
 var init_MagicRing = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -383884,12 +380214,12 @@ var init_MagicRing = __esmMin((() => {
 		* @param {object} wegl context
 		*/
 		render(gl, tick) {
-			const uniform = _program$11.uniform;
-			const attribute = _program$11.attribute;
+			const uniform = _program$12.uniform;
+			const attribute = _program$12.attribute;
 			gl.bindTexture(gl.TEXTURE_2D, this.texture);
 			gl.enableVertexAttribArray(attribute.aPosition);
 			gl.enableVertexAttribArray(attribute.aTextureCoord);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$3);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$4);
 			gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 20, 0);
 			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 20, 12);
 			gl.uniform3fv(uniform.uPosition, this.target.position);
@@ -383908,11 +380238,11 @@ var init_MagicRing = __esmMin((() => {
 		static init(gl) {
 			const vertices = generateMagicRing();
 			_verticeCount$1 = vertices.length / 5;
-			_program$11 = WebGL_default.createShaderProgram(gl, MagicRing_default$1, MagicRing_default);
-			_buffer$3 = gl.createBuffer();
+			_program$12 = WebGL_default.createShaderProgram(gl, MagicRing_default$1, MagicRing_default);
+			_buffer$4 = gl.createBuffer();
 			this.ready = true;
 			this.renderBeforeEntities = false;
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$3);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$4);
 			gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
 		}
 		/**
@@ -383921,11 +380251,11 @@ var init_MagicRing = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static free(gl) {
-			if (_program$11) {
-				gl.deleteProgram(_program$11);
-				_program$11 = null;
+			if (_program$12) {
+				gl.deleteProgram(_program$12);
+				_program$12 = null;
 			}
-			if (_buffer$3) gl.deleteBuffer(_buffer$3);
+			if (_buffer$4) gl.deleteBuffer(_buffer$4);
 			this.ready = false;
 		}
 		/**
@@ -383934,10 +380264,10 @@ var init_MagicRing = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$11.uniform;
+			const uniform = _program$12.uniform;
 			mat4$6.identity(_matrix$1);
 			mat4$6.rotateY(_matrix$1, _matrix$1, tick / 4 / 180 * Math.PI);
-			gl.useProgram(_program$11);
+			gl.useProgram(_program$12);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniformMatrix4fv(uniform.uRotationMat, false, _matrix$1);
@@ -383954,8 +380284,8 @@ var init_MagicRing = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$11.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$11.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$12.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$12.attribute.aTextureCoord);
 		}
 	};
 }));
@@ -384124,7 +380454,7 @@ var init_MagicTarget$1 = __esmMin((() => {
 	MagicTarget_default = "#version 300 es\r\n#pragma vscode_glsllint_stage : frag\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nout vec4 fragColor;\r\n\r\nuniform sampler2D uDiffuse;\r\nuniform float uAlpha;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\nvoid main(void) {\r\n    vec4 textureSample = texture( uDiffuse,  vTextureCoord.st );\r\n\r\n    if (textureSample.a == 0.0) {\r\n        discard;\r\n    }\r\n\r\n    if (textureSample.r < 0.1 || textureSample.g < 0.1 || textureSample.b < 0.1) {\r\n        discard;\r\n    }\r\n\r\n    fragColor = vec4(textureSample.rgb, textureSample.a * uAlpha);\r\n\r\n    if (uFogUse) {\r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n        float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);\r\n        fragColor    = mix( fragColor, vec4( uFogColor, fragColor.w ), fogFactor );\r\n    }\r\n}";
 }));
 // src/Renderer/Effects/MagicTarget.js
-var TT_MIN_EFFECT_ON_OFF$3, _textures$5, _program$10, mat4$5, MagicTarget;
+var TT_MIN_EFFECT_ON_OFF$3, _textures$5, _program$11, mat4$5, MagicTarget;
 var init_MagicTarget = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -384193,15 +380523,15 @@ var init_MagicTarget = __esmMin((() => {
 			this.needCleanUp = this.endTick < tick;
 			const texture = _textures$5[this.texture.file];
 			if (!this.vertCount || !texture) return;
-			const attribute = _program$10.attribute;
+			const attribute = _program$11.attribute;
 			const angle = spinAngle(Math.max(0, Math.floor((tick - this.startTick) / 16)), this.size);
 			mat4$5.identity(this.matrix);
 			mat4$5.rotateZ(this.matrix, this.matrix, angle);
-			gl.uniformMatrix4fv(_program$10.uniform.uRotationMat, false, this.matrix);
-			gl.uniform1f(_program$10.uniform.uAlpha, Math.trunc(targetAlpha(angle) * this.texture.alphaScale) / 255);
+			gl.uniformMatrix4fv(_program$11.uniform.uRotationMat, false, this.matrix);
+			gl.uniform1f(_program$11.uniform.uAlpha, Math.trunc(targetAlpha(angle) * this.texture.alphaScale) / 255);
 			gl.bindTexture(gl.TEXTURE_2D, texture);
 			gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-			gl.uniform1f(_program$10.uniform.uCameraLatitude, Camera.getLatitude());
+			gl.uniform1f(_program$11.uniform.uCameraLatitude, Camera.getLatitude());
 			gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 20, 0);
 			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 20, 12);
 			gl.drawArrays(gl.TRIANGLES, 0, this.vertCount);
@@ -384212,7 +380542,7 @@ var init_MagicTarget = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static init(gl) {
-			_program$10 = WebGL_default.createShaderProgram(gl, MagicTarget_default$1, MagicTarget_default);
+			_program$11 = WebGL_default.createShaderProgram(gl, MagicTarget_default$1, MagicTarget_default);
 			this.ready = true;
 		}
 		/**
@@ -384225,9 +380555,9 @@ var init_MagicTarget = __esmMin((() => {
 				if (_textures$5[file]) gl.deleteTexture(_textures$5[file]);
 				delete _textures$5[file];
 			}
-			if (_program$10) {
-				gl.deleteProgram(_program$10);
-				_program$10 = null;
+			if (_program$11) {
+				gl.deleteProgram(_program$11);
+				_program$11 = null;
 			}
 			this.ready = false;
 		}
@@ -384237,9 +380567,9 @@ var init_MagicTarget = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$10.uniform;
-			const attribute = _program$10.attribute;
-			gl.useProgram(_program$10);
+			const uniform = _program$11.uniform;
+			const attribute = _program$11.attribute;
+			gl.useProgram(_program$11);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -384257,8 +380587,8 @@ var init_MagicTarget = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$10.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$10.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$11.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$11.attribute.aTextureCoord);
 		}
 	};
 	/**
@@ -384316,7 +380646,7 @@ function generatePropertyGround() {
 	}
 	return new Float32Array(mesh);
 }
-var _program$9, _buffer$2, mat4$4, _rotationMatrices$2, _verticeCount, _num, PropertyGround;
+var _program$10, _buffer$3, mat4$4, _rotationMatrices$2, _verticeCount, _num, PropertyGround;
 var init_PropertyGround = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -384369,15 +380699,15 @@ var init_PropertyGround = __esmMin((() => {
 		* @param {object} wegl context
 		*/
 		render(gl, tick) {
-			const uniform = _program$9.uniform;
-			const attribute = _program$9.attribute;
+			const uniform = _program$10.uniform;
+			const attribute = _program$10.attribute;
 			let sizeMult = Math.sin(tick / (360 * Math.PI) + this.sizeRandomize);
 			if (sizeMult < .5) sizeMult = .5;
 			gl.uniformMatrix4fv(uniform.uRotationMat, false, _rotationMatrices$2[this.ix]);
 			gl.bindTexture(gl.TEXTURE_2D, this.texture);
 			gl.enableVertexAttribArray(attribute.aPosition);
 			gl.enableVertexAttribArray(attribute.aTextureCoord);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$2);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$3);
 			gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 20, 0);
 			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 20, 12);
 			gl.uniform3fv(uniform.uPosition, this.position);
@@ -384394,11 +380724,11 @@ var init_PropertyGround = __esmMin((() => {
 		static init(gl) {
 			const vertices = generatePropertyGround();
 			_verticeCount = vertices.length / 5;
-			_program$9 = WebGL_default.createShaderProgram(gl, PropertyGround_default$1, PropertyGround_default);
-			_buffer$2 = gl.createBuffer();
+			_program$10 = WebGL_default.createShaderProgram(gl, PropertyGround_default$1, PropertyGround_default);
+			_buffer$3 = gl.createBuffer();
 			this.ready = true;
 			this.renderBeforeEntities = false;
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$2);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$3);
 			gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
 		}
 		/**
@@ -384407,11 +380737,11 @@ var init_PropertyGround = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static free(gl) {
-			if (_program$9) {
-				gl.deleteProgram(_program$9);
-				_program$9 = null;
+			if (_program$10) {
+				gl.deleteProgram(_program$10);
+				_program$10 = null;
 			}
-			if (_buffer$2) gl.deleteBuffer(_buffer$2);
+			if (_buffer$3) gl.deleteBuffer(_buffer$3);
 			this.ready = false;
 		}
 		/**
@@ -384420,7 +380750,7 @@ var init_PropertyGround = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$9.uniform;
+			const uniform = _program$10.uniform;
 			let _matrix, offset;
 			for (let i = 0, _len = _rotationMatrices$2.length; i < _len; i++) {
 				_matrix = _rotationMatrices$2[i];
@@ -384428,7 +380758,7 @@ var init_PropertyGround = __esmMin((() => {
 				offset = i * 2 * Math.PI / _rotationMatrices$2.length;
 				mat4$4.rotateY(_matrix, _matrix, offset + tick / 8 / 180 * Math.PI);
 			}
-			gl.useProgram(_program$9);
+			gl.useProgram(_program$10);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -384444,8 +380774,8 @@ var init_PropertyGround = __esmMin((() => {
 		* @param {object} webgl context
 		*/
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$9.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$9.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$10.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$10.attribute.aTextureCoord);
 		}
 	};
 }));
@@ -384515,7 +380845,7 @@ function pushSphereQuad$1(pos, size, r, g, b, a, zIndex, rotIdx) {
 	_instanceData$1[o] = rotIdx;
 	_batchCount$1++;
 }
-var _texture$3, _program$8, _buffer$1, INSTANCE_FLOATS$1, INSTANCE_STRIDE$1, _instanceBuffer$1, _instanceData$1, _batchCount$1, _texRotFlat$1, _posRotFlat$1, mat4$3, _rotationMatrices$1, _textureMatrix$1, SpiritSphere;
+var _texture$3, _program$9, _buffer$2, INSTANCE_FLOATS$1, INSTANCE_STRIDE$1, _instanceBuffer$1, _instanceData$1, _batchCount$1, _texRotFlat$1, _posRotFlat$1, mat4$3, _rotationMatrices$1, _textureMatrix$1, SpiritSphere;
 var init_SpiritSphere = __esmMin((() => {
 	init_WebGL();
 	init_Texture();
@@ -384557,10 +380887,10 @@ var init_SpiritSphere = __esmMin((() => {
 			this.ready = false;
 		}
 		static init(gl) {
-			_program$8 = WebGL_default.createShaderProgram(gl, SpiritSphere_default$1, SpiritSphere_default);
-			_buffer$1 = gl.createBuffer();
+			_program$9 = WebGL_default.createShaderProgram(gl, SpiritSphere_default$1, SpiritSphere_default);
+			_buffer$2 = gl.createBuffer();
 			_instanceBuffer$1 = gl.createBuffer();
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$1);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$2);
 			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
 				-1,
 				-1,
@@ -384611,13 +380941,13 @@ var init_SpiritSphere = __esmMin((() => {
 				gl.deleteTexture(_texture$3);
 				_texture$3 = null;
 			}
-			if (_program$8) {
-				gl.deleteProgram(_program$8);
-				_program$8 = null;
+			if (_program$9) {
+				gl.deleteProgram(_program$9);
+				_program$9 = null;
 			}
-			if (_buffer$1) {
-				gl.deleteBuffer(_buffer$1);
-				_buffer$1 = null;
+			if (_buffer$2) {
+				gl.deleteBuffer(_buffer$2);
+				_buffer$2 = null;
 			}
 			if (_instanceBuffer$1) {
 				gl.deleteBuffer(_instanceBuffer$1);
@@ -384626,9 +380956,9 @@ var init_SpiritSphere = __esmMin((() => {
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program$8.uniform;
-			const attribute = _program$8.attribute;
-			gl.useProgram(_program$8);
+			const uniform = _program$9.uniform;
+			const attribute = _program$9.attribute;
+			gl.useProgram(_program$9);
 			_batchCount$1 = 0;
 			let _matrix, offset;
 			for (let i = 0, _len = _rotationMatrices$1.length; i < _len; i++) {
@@ -384655,7 +380985,7 @@ var init_SpiritSphere = __esmMin((() => {
 			gl.uniform1i(uniform.uDiffuse, 0);
 			gl.enableVertexAttribArray(attribute.aPosition);
 			gl.enableVertexAttribArray(attribute.aTextureCoord);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$1);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$2);
 			gl.vertexAttribPointer(attribute.aPosition, 2, gl.FLOAT, false, 16, 0);
 			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 16, 8);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer$1);
@@ -384706,7 +381036,7 @@ var init_SpiritSphere = __esmMin((() => {
 				});
 				_batchCount$1 = 0;
 			}
-			const attribute = _program$8.attribute;
+			const attribute = _program$9.attribute;
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 			gl.disableVertexAttribArray(attribute.aPosition);
 			gl.disableVertexAttribArray(attribute.aTextureCoord);
@@ -385163,7 +381493,7 @@ function loadTexture$5(gl, name) {
 function bubbleName(frame) {
 	return `w_bubble${String(frame + 1).padStart(2, "0")}.tga`;
 }
-var BAND_VERTICES, _program$7, _textures$4, CastCone;
+var BAND_VERTICES, _program$8, _textures$4, CastCone;
 var init_CastCone = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -385172,7 +381502,7 @@ var init_CastCone = __esmMin((() => {
 	init_EffectPrim$2();
 	init_EffectPrim$1();
 	BAND_VERTICES = 120;
-	_program$7 = null;
+	_program$8 = null;
 	_textures$4 = /* @__PURE__ */ new Map();
 	CastCone = class {
 		/**
@@ -385207,7 +381537,7 @@ var init_CastCone = __esmMin((() => {
 			}
 		}
 		upload(gl, data) {
-			const attribute = _program$7.attribute;
+			const attribute = _program$8.attribute;
 			gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
 			gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
 			gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 20, 0);
@@ -385222,7 +381552,7 @@ var init_CastCone = __esmMin((() => {
 			this.color[1] = rgb[1] / 255;
 			this.color[2] = rgb[2] / 255;
 			this.color[3] = Math.min(255, alpha) / 255;
-			gl.uniform4fv(_program$7.uniform.uColor, this.color);
+			gl.uniform4fv(_program$8.uniform.uColor, this.color);
 			gl.bindTexture(gl.TEXTURE_2D, texture);
 			if (!additive) gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 			gl.drawArrays(gl.TRIANGLES, first, count);
@@ -385267,23 +381597,23 @@ var init_CastCone = __esmMin((() => {
 			});
 		}
 		static init(gl) {
-			_program$7 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
+			_program$8 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
 			this.ready = true;
 			this.renderBeforeEntities = false;
 		}
 		static free(gl) {
-			if (_program$7) {
-				gl.deleteProgram(_program$7);
-				_program$7 = null;
+			if (_program$8) {
+				gl.deleteProgram(_program$8);
+				_program$8 = null;
 			}
 			for (const texture of _textures$4.values()) if (texture) gl.deleteTexture(texture);
 			_textures$4.clear();
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog) {
-			const uniform = _program$7.uniform;
-			const attribute = _program$7.attribute;
-			gl.useProgram(_program$7);
+			const uniform = _program$8.uniform;
+			const attribute = _program$8.attribute;
+			gl.useProgram(_program$8);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -385298,8 +381628,8 @@ var init_CastCone = __esmMin((() => {
 		}
 		static afterRender(gl) {
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-			gl.disableVertexAttribArray(_program$7.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$7.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$8.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$8.attribute.aTextureCoord);
 		}
 	};
 }));
@@ -385512,7 +381842,7 @@ function loadTexture$4(gl, name) {
 		});
 	});
 }
-var _program$6, _textures$3, CastCircle;
+var _program$7, _textures$3, CastCircle;
 var init_CastCircle = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -385520,7 +381850,7 @@ var init_CastCircle = __esmMin((() => {
 	init_CastCircleSim();
 	init_EffectPrim$2();
 	init_EffectPrim$1();
-	_program$6 = null;
+	_program$7 = null;
 	_textures$3 = /* @__PURE__ */ new Map();
 	CastCircle = class {
 		/**
@@ -385569,7 +381899,7 @@ var init_CastCircle = __esmMin((() => {
 			if (!texture) return;
 			const t = Math.min(this.frames, Math.floor((tick - this.startTick) / 16) + 1);
 			const starts = buildCircle(this.vertices, t, this.position, this.tinted);
-			const attribute = _program$6.attribute;
+			const attribute = _program$7.attribute;
 			const self = this;
 			SpriteRenderer.runWithDepth(true, false, false, function() {
 				gl.bindBuffer(gl.ARRAY_BUFFER, self.buffer);
@@ -385582,30 +381912,30 @@ var init_CastCircle = __esmMin((() => {
 					const alpha = bandAlpha(b, t, self.frames, self.tinted);
 					if (alpha <= 0) continue;
 					self.color[3] = alpha / 255;
-					gl.uniform4fv(_program$6.uniform.uColor, self.color);
+					gl.uniform4fv(_program$7.uniform.uColor, self.color);
 					gl.drawArrays(gl.TRIANGLES, starts[b], starts[b + 1] - starts[b]);
 				}
 				if (self.additive) gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 			});
 		}
 		static init(gl) {
-			_program$6 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
+			_program$7 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
 			this.ready = true;
 			this.renderBeforeEntities = false;
 		}
 		static free(gl) {
-			if (_program$6) {
-				gl.deleteProgram(_program$6);
-				_program$6 = null;
+			if (_program$7) {
+				gl.deleteProgram(_program$7);
+				_program$7 = null;
 			}
 			for (const texture of _textures$3.values()) if (texture) gl.deleteTexture(texture);
 			_textures$3.clear();
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog) {
-			const uniform = _program$6.uniform;
-			const attribute = _program$6.attribute;
-			gl.useProgram(_program$6);
+			const uniform = _program$7.uniform;
+			const attribute = _program$7.attribute;
+			gl.useProgram(_program$7);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -385619,8 +381949,8 @@ var init_CastCircle = __esmMin((() => {
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 		}
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$6.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$6.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$7.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$7.attribute.aTextureCoord);
 		}
 	};
 }));
@@ -386042,7 +382372,7 @@ function loadTexture$3(gl, name) {
 		});
 	});
 }
-var _program$5, _textures$2, SIZES, CastRing;
+var _program$6, _textures$2, SIZES, CastRing;
 var init_CastRing = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -386050,7 +382380,7 @@ var init_CastRing = __esmMin((() => {
 	init_CastRingSim();
 	init_EffectPrim$2();
 	init_EffectPrim$1();
-	_program$5 = null;
+	_program$6 = null;
 	_textures$2 = /* @__PURE__ */ new Map();
 	SIZES = [45, 25];
 	CastRing = class {
@@ -386101,7 +382431,7 @@ var init_CastRing = __esmMin((() => {
 			}
 			const texture = _textures$2.get(this.texture);
 			if (!texture) return;
-			const attribute = _program$5.attribute;
+			const attribute = _program$6.attribute;
 			const self = this;
 			SpriteRenderer.runWithDepth(true, false, false, function() {
 				gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -386120,7 +382450,7 @@ var init_CastRing = __esmMin((() => {
 						const alpha = Math.min(255, band.alpha);
 						if (alpha <= 0) return;
 						ring.color[3] = alpha / 255;
-						gl.uniform4fv(_program$5.uniform.uColor, ring.color);
+						gl.uniform4fv(_program$6.uniform.uColor, ring.color);
 						gl.drawArrays(gl.TRIANGLES, b * 20 * 6, 120);
 					});
 				}
@@ -386128,23 +382458,23 @@ var init_CastRing = __esmMin((() => {
 			});
 		}
 		static init(gl) {
-			_program$5 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
+			_program$6 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
 			this.ready = true;
 			this.renderBeforeEntities = false;
 		}
 		static free(gl) {
-			if (_program$5) {
-				gl.deleteProgram(_program$5);
-				_program$5 = null;
+			if (_program$6) {
+				gl.deleteProgram(_program$6);
+				_program$6 = null;
 			}
 			for (const texture of _textures$2.values()) if (texture) gl.deleteTexture(texture);
 			_textures$2.clear();
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog) {
-			const uniform = _program$5.uniform;
-			const attribute = _program$5.attribute;
-			gl.useProgram(_program$5);
+			const uniform = _program$6.uniform;
+			const attribute = _program$6.attribute;
+			gl.useProgram(_program$6);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -386158,8 +382488,8 @@ var init_CastRing = __esmMin((() => {
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 		}
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$5.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$5.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$6.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$6.attribute.aTextureCoord);
 		}
 	};
 }));
@@ -387465,7 +383795,7 @@ function loadTexture$2(gl, name) {
 		});
 	});
 }
-var _program$4, _textures$1, _generation$4, RING_VERTICES, BoltRain;
+var _program$5, _textures$1, _generation$4, RING_VERTICES, BoltRain;
 var init_BoltRain = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -387474,7 +383804,7 @@ var init_BoltRain = __esmMin((() => {
 	init_BoltRainSim();
 	init_EffectPrim$2();
 	init_EffectPrim$1();
-	_program$4 = null;
+	_program$5 = null;
 	_textures$1 = /* @__PURE__ */ new Map();
 	_generation$4 = 0;
 	RING_VERTICES = primVertexCount(BOLT_RING);
@@ -387519,13 +383849,13 @@ var init_BoltRain = __esmMin((() => {
 			}
 		}
 		draw(gl, vertices, count, texture, alpha) {
-			const attribute = _program$4.attribute;
+			const attribute = _program$5.attribute;
 			gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.DYNAMIC_DRAW);
 			gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 20, 0);
 			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 20, 12);
 			gl.bindTexture(gl.TEXTURE_2D, texture);
 			this.color[3] = alpha / 255;
-			gl.uniform4fv(_program$4.uniform.uColor, this.color);
+			gl.uniform4fv(_program$5.uniform.uColor, this.color);
 			gl.drawArrays(gl.TRIANGLES, 0, count);
 		}
 		render(gl, tick) {
@@ -387564,24 +383894,24 @@ var init_BoltRain = __esmMin((() => {
 			});
 		}
 		static init(gl) {
-			_program$4 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
+			_program$5 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
 			this.ready = true;
 			this.renderBeforeEntities = false;
 		}
 		static free(gl) {
 			_generation$4++;
-			if (_program$4) {
-				gl.deleteProgram(_program$4);
-				_program$4 = null;
+			if (_program$5) {
+				gl.deleteProgram(_program$5);
+				_program$5 = null;
 			}
 			for (const texture of _textures$1.values()) if (texture) gl.deleteTexture(texture);
 			_textures$1.clear();
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog) {
-			const uniform = _program$4.uniform;
-			const attribute = _program$4.attribute;
-			gl.useProgram(_program$4);
+			const uniform = _program$5.uniform;
+			const attribute = _program$5.attribute;
+			gl.useProgram(_program$5);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -387595,8 +383925,8 @@ var init_BoltRain = __esmMin((() => {
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 		}
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$4.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$4.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$5.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$5.attribute.aTextureCoord);
 		}
 	};
 }));
@@ -387781,7 +384111,7 @@ var init_IceSpikesSim = __esmMin((() => {
 	];
 }));
 // src/Renderer/Effects/IceSpikes.js
-var TEXTURE$1, _program$3, _texture$2, _loading$2, _generation$3, IceSpikes;
+var TEXTURE$1, _program$4, _texture$2, _loading$2, _generation$3, IceSpikes;
 var init_IceSpikes = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -387790,7 +384120,7 @@ var init_IceSpikes = __esmMin((() => {
 	init_EffectPrim$2();
 	init_EffectPrim$1();
 	TEXTURE$1 = "ice.tga";
-	_program$3 = null;
+	_program$4 = null;
 	_texture$2 = null;
 	_loading$2 = false;
 	_generation$3 = 0;
@@ -387846,7 +384176,7 @@ var init_IceSpikes = __esmMin((() => {
 			}
 			if (!_texture$2) return;
 			const frame = Math.floor((tick - this.startTick) / 16);
-			const attribute = _program$3.attribute;
+			const attribute = _program$4.attribute;
 			const self = this;
 			SpriteRenderer.runWithDepth(true, false, false, function() {
 				gl.bindBuffer(gl.ARRAY_BUFFER, self.buffer);
@@ -387859,20 +384189,20 @@ var init_IceSpikes = __esmMin((() => {
 					gl.vertexAttribPointer(attribute.aPosition, 3, gl.FLOAT, false, 20, 0);
 					gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 20, 12);
 					self.color[3] = state.alpha / 255;
-					gl.uniform4fv(_program$3.uniform.uColor, self.color);
+					gl.uniform4fv(_program$4.uniform.uColor, self.color);
 					gl.drawArrays(gl.TRIANGLES, 0, 12);
 				});
 			});
 		}
 		static init(gl) {
-			_program$3 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
+			_program$4 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
 			this.ready = true;
 			this.renderBeforeEntities = false;
 		}
 		static free(gl) {
-			if (_program$3) {
-				gl.deleteProgram(_program$3);
-				_program$3 = null;
+			if (_program$4) {
+				gl.deleteProgram(_program$4);
+				_program$4 = null;
 			}
 			if (_texture$2) {
 				gl.deleteTexture(_texture$2);
@@ -387883,9 +384213,9 @@ var init_IceSpikes = __esmMin((() => {
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog) {
-			const uniform = _program$3.uniform;
-			const attribute = _program$3.attribute;
-			gl.useProgram(_program$3);
+			const uniform = _program$4.uniform;
+			const attribute = _program$4.attribute;
+			gl.useProgram(_program$4);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -387899,8 +384229,8 @@ var init_IceSpikes = __esmMin((() => {
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 		}
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$3.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$3.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$4.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$4.attribute.aTextureCoord);
 		}
 	};
 }));
@@ -388206,7 +384536,7 @@ function loadTexture$1(gl, name) {
 		});
 	});
 }
-var _program$2, _textures, CastFunnel;
+var _program$3, _textures, CastFunnel;
 var init_CastFunnel = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -388214,7 +384544,7 @@ var init_CastFunnel = __esmMin((() => {
 	init_CastFunnelSim();
 	init_EffectPrim$2();
 	init_EffectPrim$1();
-	_program$2 = null;
+	_program$3 = null;
 	_textures = /* @__PURE__ */ new Map();
 	CastFunnel = class {
 		/**
@@ -388261,7 +384591,7 @@ var init_CastFunnel = __esmMin((() => {
 			const alpha = funnelAlpha(t);
 			if (alpha <= 0) return;
 			const count = buildFunnel(this.vertices, t, this.position);
-			const attribute = _program$2.attribute;
+			const attribute = _program$3.attribute;
 			const self = this;
 			SpriteRenderer.runWithDepth(true, false, false, function() {
 				gl.bindBuffer(gl.ARRAY_BUFFER, self.buffer);
@@ -388270,28 +384600,28 @@ var init_CastFunnel = __esmMin((() => {
 				gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 20, 12);
 				gl.bindTexture(gl.TEXTURE_2D, texture);
 				self.color[3] = alpha / 255;
-				gl.uniform4fv(_program$2.uniform.uColor, self.color);
+				gl.uniform4fv(_program$3.uniform.uColor, self.color);
 				gl.drawArrays(gl.TRIANGLES, 0, count);
 			});
 		}
 		static init(gl) {
-			_program$2 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
+			_program$3 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
 			this.ready = true;
 			this.renderBeforeEntities = false;
 		}
 		static free(gl) {
-			if (_program$2) {
-				gl.deleteProgram(_program$2);
-				_program$2 = null;
+			if (_program$3) {
+				gl.deleteProgram(_program$3);
+				_program$3 = null;
 			}
 			for (const texture of _textures.values()) if (texture) gl.deleteTexture(texture);
 			_textures.clear();
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog) {
-			const uniform = _program$2.uniform;
-			const attribute = _program$2.attribute;
-			gl.useProgram(_program$2);
+			const uniform = _program$3.uniform;
+			const attribute = _program$3.attribute;
+			gl.useProgram(_program$3);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -388305,8 +384635,8 @@ var init_CastFunnel = __esmMin((() => {
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 		}
 		static afterRender(gl) {
-			gl.disableVertexAttribArray(_program$2.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$2.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$3.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$3.attribute.aTextureCoord);
 		}
 	};
 }));
@@ -388660,7 +384990,7 @@ function loadTexture(gl) {
 		});
 	});
 }
-var _program$1, _texture$1, _textureLoading, _right, _away, _corners, _color, QUADS, QUAD_FLOATS, RotateLine;
+var _program$2, _texture$1, _textureLoading, _right, _away, _corners, _color, QUADS, QUAD_FLOATS, RotateLine;
 var init_RotateLine = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -388668,7 +384998,7 @@ var init_RotateLine = __esmMin((() => {
 	init_RotateLineSim();
 	init_EffectPrim$2();
 	init_EffectPrim$1();
-	_program$1 = null;
+	_program$2 = null;
 	_texture$1 = null;
 	_textureLoading = false;
 	_right = /* @__PURE__ */ new Float32Array(3);
@@ -388793,7 +385123,7 @@ var init_RotateLine = __esmMin((() => {
 			if (!_texture$1) return;
 			const lines = this.lines;
 			for (let L = 0; L < 4; L++) this.buildLine(lines[L], L * QUADS * QUAD_FLOATS);
-			const attribute = _program$1.attribute;
+			const attribute = _program$2.attribute;
 			const look = this.look;
 			_color[0] = look.rgb[0] / 255;
 			_color[1] = look.rgb[1] / 255;
@@ -388811,21 +385141,21 @@ var init_RotateLine = __esmMin((() => {
 						const alpha = points[i].alpha;
 						if (alpha <= 0) continue;
 						_color[3] = Math.min(255, alpha) / 255;
-						gl.uniform4fv(_program$1.uniform.uColor, _color);
+						gl.uniform4fv(_program$2.uniform.uColor, _color);
 						gl.drawArrays(gl.TRIANGLES, (L * QUADS + i - 1) * 6, 6);
 					}
 				}
 			});
 		}
 		static init(gl) {
-			_program$1 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
+			_program$2 = WebGL_default.createShaderProgram(gl, EffectPrim_default$1, EffectPrim_default);
 			this.ready = true;
 			this.renderBeforeEntities = false;
 		}
 		static free(gl) {
-			if (_program$1) {
-				gl.deleteProgram(_program$1);
-				_program$1 = null;
+			if (_program$2) {
+				gl.deleteProgram(_program$2);
+				_program$2 = null;
 			}
 			if (_texture$1) {
 				gl.deleteTexture(_texture$1);
@@ -388835,9 +385165,9 @@ var init_RotateLine = __esmMin((() => {
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog) {
-			const uniform = _program$1.uniform;
-			const attribute = _program$1.attribute;
-			gl.useProgram(_program$1);
+			const uniform = _program$2.uniform;
+			const attribute = _program$2.attribute;
+			gl.useProgram(_program$2);
 			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
 			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
 			gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
@@ -388852,8 +385182,8 @@ var init_RotateLine = __esmMin((() => {
 		}
 		static afterRender(gl) {
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-			gl.disableVertexAttribArray(_program$1.attribute.aPosition);
-			gl.disableVertexAttribArray(_program$1.attribute.aTextureCoord);
+			gl.disableVertexAttribArray(_program$2.attribute.aPosition);
+			gl.disableVertexAttribArray(_program$2.attribute.aTextureCoord);
 		}
 	};
 }));
@@ -388887,7 +385217,7 @@ function pushSphereQuad(pos, size, r, g, b, a, zIndex, rotIdx) {
 	_instanceData[o] = rotIdx;
 	_batchCount++;
 }
-var _texture, _program, _buffer, INSTANCE_FLOATS, INSTANCE_STRIDE, _instanceBuffer, _instanceData, _batchCount, _texRotFlat, _posRotFlat, mat4$2, _rotationMatrices, _textureMatrix, WLS, SphereFiles, WarlockSphere;
+var _texture, _program$1, _buffer$1, INSTANCE_FLOATS, INSTANCE_STRIDE, _instanceBuffer, _instanceData, _batchCount, _texRotFlat, _posRotFlat, mat4$2, _rotationMatrices, _textureMatrix, WLS, SphereFiles, WarlockSphere;
 var init_WarlockSphere = __esmMin((() => {
 	init_WebGL();
 	init_Texture();
@@ -388939,10 +385269,10 @@ var init_WarlockSphere = __esmMin((() => {
 			this.ready = false;
 		}
 		static init(gl) {
-			_program = WebGL_default.createShaderProgram(gl, WarlockSphere_default$1, WarlockSphere_default);
-			_buffer = gl.createBuffer();
+			_program$1 = WebGL_default.createShaderProgram(gl, WarlockSphere_default$1, WarlockSphere_default);
+			_buffer$1 = gl.createBuffer();
 			_instanceBuffer = gl.createBuffer();
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$1);
 			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
 				-1,
 				-1,
@@ -388993,13 +385323,13 @@ var init_WarlockSphere = __esmMin((() => {
 				gl.deleteTexture(_texture);
 				_texture = null;
 			}
-			if (_program) {
-				gl.deleteProgram(_program);
-				_program = null;
+			if (_program$1) {
+				gl.deleteProgram(_program$1);
+				_program$1 = null;
 			}
-			if (_buffer) {
-				gl.deleteBuffer(_buffer);
-				_buffer = null;
+			if (_buffer$1) {
+				gl.deleteBuffer(_buffer$1);
+				_buffer$1 = null;
 			}
 			if (_instanceBuffer) {
 				gl.deleteBuffer(_instanceBuffer);
@@ -389008,9 +385338,9 @@ var init_WarlockSphere = __esmMin((() => {
 			this.ready = false;
 		}
 		static beforeRender(gl, modelView, projection, fog, tick) {
-			const uniform = _program.uniform;
-			const attribute = _program.attribute;
-			gl.useProgram(_program);
+			const uniform = _program$1.uniform;
+			const attribute = _program$1.attribute;
+			gl.useProgram(_program$1);
 			_batchCount = 0;
 			let _matrix, offset;
 			for (let i = 0, _len = _rotationMatrices.length; i < _len; i++) {
@@ -389037,7 +385367,7 @@ var init_WarlockSphere = __esmMin((() => {
 			gl.uniform1i(uniform.uDiffuse, 0);
 			gl.enableVertexAttribArray(attribute.aPosition);
 			gl.enableVertexAttribArray(attribute.aTextureCoord);
-			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$1);
 			gl.vertexAttribPointer(attribute.aPosition, 2, gl.FLOAT, false, 16, 0);
 			gl.vertexAttribPointer(attribute.aTextureCoord, 2, gl.FLOAT, false, 16, 8);
 			gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer);
@@ -389088,7 +385418,7 @@ var init_WarlockSphere = __esmMin((() => {
 				});
 				_batchCount = 0;
 			}
-			const attribute = _program.attribute;
+			const attribute = _program$1.attribute;
 			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 			gl.disableVertexAttribArray(attribute.aPosition);
 			gl.disableVertexAttribArray(attribute.aTextureCoord);
@@ -436159,6 +432489,84 @@ var init_MapDatabase = __esmMin((() => {
 	loadedDisplayNames = /* @__PURE__ */ new Set();
 	builtInDisplayNames = new Map(Object.entries(MapInfo).map(([key, info]) => [key, info.displayName]));
 }));
+// src/DB/Map/PrivateAirship.js
+/**
+* Map name as the tables hold it: lower case, no extension.
+*
+* @param {string} mapName
+* @return {string}
+*/
+function normalize(mapName) {
+	return String(mapName || "").trim().toLowerCase().replace(/\.(gat|rsw|gnd)$/, "");
+}
+var DEFAULT_NEED_ITEMS, _startable, _endable, _needItems, _loaded$1, PrivateAirship$1;
+var init_PrivateAirship$3 = __esmMin((() => {
+	DEFAULT_NEED_ITEMS = [6909, 25464];
+	_startable = /* @__PURE__ */ new Set();
+	_endable = /* @__PURE__ */ new Set();
+	_needItems = [];
+	_loaded$1 = false;
+	PrivateAirship$1 = {
+		normalize,
+		/**
+		* Forget everything loaded so far.
+		*/
+		reset() {
+			_startable.clear();
+			_endable.clear();
+			_needItems.length = 0;
+			_loaded$1 = false;
+		},
+		/**
+		* @param {string} mapName - a map a flight may start from
+		*/
+		addStartableMap(mapName) {
+			_startable.add(normalize(mapName));
+			_loaded$1 = true;
+		},
+		/**
+		* @param {string} mapName - a map a flight may land on
+		*/
+		addEndableMap(mapName) {
+			_endable.add(normalize(mapName));
+			_loaded$1 = true;
+		},
+		/**
+		* @param {number} itemId - an item that pays for a flight
+		*/
+		addNeedItem(itemId) {
+			itemId = Number(itemId);
+			if (itemId > 0 && _needItems.indexOf(itemId) === -1) _needItems.push(itemId);
+			_loaded$1 = true;
+		},
+		/**
+		* @return {boolean} whether the client's table was read
+		*/
+		isLoaded() {
+			return _loaded$1;
+		},
+		/**
+		* @param {string} mapName
+		* @return {boolean} whether a flight may start on this map
+		*/
+		isStartableMap(mapName) {
+			return !_startable.size || _startable.has(normalize(mapName));
+		},
+		/**
+		* @param {string} mapName
+		* @return {boolean} whether a flight may land on this map
+		*/
+		isEndableMap(mapName) {
+			return !_endable.size || _endable.has(normalize(mapName));
+		},
+		/**
+		* @return {Array<number>} the items that pay for a flight, in the file's order
+		*/
+		getNeedItems() {
+			return _needItems.length ? _needItems.slice() : DEFAULT_NEED_ITEMS.slice();
+		}
+	};
+}));
 // src/DB/Map/MapLoaders.js
 function createMapLoaders(getUserCharpage) {
 	const userStringDecoder = CodepageManager;
@@ -442658,7 +439066,7 @@ function luaFunctions(tables) {
 function loadFile$1(path) {
 	return new Promise((resolve) => Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null)));
 }
-var CASH_EMOTION_FILES, LUA_FOLDER, NYANGVINE_FRUIT, CashEmotionManager;
+var CASH_EMOTION_FILES, LUA_FOLDER, NYANGVINE_FRUIT$1, CashEmotionManager;
 var init_CashEmotionManager = __esmMin((() => {
 	init_Client();
 	init_CodepageManager();
@@ -442672,7 +439080,7 @@ var init_CashEmotionManager = __esmMin((() => {
 		"CashEmotion/CashEmotionList.lub"
 	];
 	LUA_FOLDER = "data/luafiles514/lua files/";
-	NYANGVINE_FRUIT = 6909;
+	NYANGVINE_FRUIT$1 = 6909;
 	CashEmotionManager = {
 		tables: newTables(),
 		/** IntendedDelay (CashEmotionClientSetting) */
@@ -442690,7 +439098,7 @@ var init_CashEmotionManager = __esmMin((() => {
 		/** selectedPackId: the pack picked in the Not Purchased tab */
 		selectedPackId: -1,
 		/** purchaseItemId */
-		purchaseItemId: NYANGVINE_FRUIT,
+		purchaseItemId: NYANGVINE_FRUIT$1,
 		/** Whether a ZC_CASH_EMOTION_LIST came: the client fills m_unownedPacks only then */
 		listReceived: false,
 		/**
@@ -454535,7 +450943,7 @@ function messageBoxPosition(screenWidth, screenHeight) {
 */
 function messageLines(text, wrap) {
 	let color = "";
-	return wrapRichText(String(text ?? ""), wrap).map((line) => {
+	return wrapRichText$1(String(text ?? ""), wrap).map((line) => {
 		const html = formatMsgToHtml(escapeHtml$4(color + line));
 		const codes = line.match(/\^[0-9a-fA-F]{6}/g);
 		if (codes) color = codes[codes.length - 1];
@@ -464474,12 +460882,12 @@ var init_SelectPackageItemBox$1 = __esmMin((() => {
 * @param {function} callback
 */
 function loadImage$1(path, callback) {
-	if (_images$2[path]) {
-		callback(_images$2[path]);
+	if (_images$3[path]) {
+		callback(_images$3[path]);
 		return;
 	}
 	Client.loadFile(DB.INTERFACE_PATH + path, (url) => {
-		_images$2[path] = url;
+		_images$3[path] = url;
 		callback(url);
 	});
 }
@@ -464573,7 +460981,7 @@ function plainText(html) {
 	template.innerHTML = html;
 	return template.content.textContent;
 }
-var MSI$8, BUTTON_FACES, SelectPackageItemBox, _box, _tabs$1, _selected$2, _prompt$1, _images$2, SelectPackageItemBox_default;
+var MSI$8, BUTTON_FACES, SelectPackageItemBox, _box, _tabs$1, _selected$2, _prompt$1, _images$3, SelectPackageItemBox_default;
 var init_SelectPackageItemBox = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -464615,7 +461023,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 	_tabs$1 = [];
 	_selected$2 = -1;
 	_prompt$1 = null;
-	_images$2 = {};
+	_images$3 = {};
 	SelectPackageItemBox.init = function init() {
 		const root = this.getRoot();
 		this.draggable(root.querySelector(".titlebar"));
@@ -465288,6 +461696,3600 @@ var init_MapName = __esmMin((() => {
 		_newMap = false;
 	};
 	MapName_default = UIManager.addComponent(MapName);
+}));
+// src/Renderer/Effects/NavigationFootstepDirection.js
+/**
+* Direction of the step from one cell to the next (the sign of each axis), 0 when they are the same cell
+*
+* @param {{x:number, y:number}} from
+* @param {{x:number, y:number}} to
+* @returns {number} 0-7
+*/
+function stepDirection(from, to) {
+	const dx = Math.sign(Number(to.x) - Number(from.x)) || 0;
+	const dy = Math.sign(Number(to.y) - Number(from.y)) || 0;
+	const index = DIRECTION_STEPS.findIndex(([x, y]) => x === dx && y === dy);
+	return index < 0 ? 0 : index;
+}
+/**
+* Rotation, around the cell's centre, of an arrow drawn pointing north, to point in a direction
+* (only for the drawn fallback arrow, when the GRF has no navi_grid images)
+*
+* @param {number} direction 0-7
+* @returns {number} radians
+*/
+function directionAngle(direction) {
+	const [dx, dy] = DIRECTION_STEPS[direction] || DIRECTION_STEPS[0];
+	return Math.atan2(dy, dx) - Math.PI / 2;
+}
+/**
+* The cells DrawRoute marks: every second route point from the start, each with the direction of
+* the step that leaves it (the last point is the destination, drawn apart)
+*
+* @param {Array<{x:number, y:number, isWarp?:boolean}>} path route from the cell it was built from
+* @returns {Array<{pathIndex:number, x:number, y:number, direction:number}>}
+*/
+function routeMarks(path) {
+	const marks = [];
+	if (!Array.isArray(path)) return marks;
+	for (let index = 0; index < path.length - 1; index += 2) {
+		const point = path[index];
+		const next = path[index + 1];
+		if (!point || point.isWarp || !next) continue;
+		marks.push({
+			pathIndex: index,
+			x: Math.floor(Number(point.x)),
+			y: Math.floor(Number(point.y)),
+			direction: stepDirection(point, next)
+		});
+	}
+	return marks;
+}
+/**
+* DrawRoute only draws what lies less than 10 cells from the player on both axes
+*
+* @param {{x:number, y:number}} cell
+* @param {{x:number, y:number}} player
+* @returns {boolean}
+*/
+function routeCellVisible(cell, player) {
+	return player.x - 10 < cell.x && player.x + 10 > cell.x && player.y - 10 < cell.y && player.y + 10 > cell.y;
+}
+/**
+* Alpha of a mark: every tenth of a second the marks whose route index ends in that tenth's
+* digit light up, so a light runs along the route each second
+*
+* @param {number} pathIndex
+* @param {number} now milliseconds
+* @returns {number}
+*/
+function routeMarkAlpha(pathIndex, now) {
+	return Math.floor(now % 1e3 / 100) === pathIndex % 10 ? ROUTE_MARK_LIT_ALPHA : ROUTE_MARK_ALPHA;
+}
+/**
+* Frame (1-4) of the location<frame>.tga destination marker, 150 ms each
+*
+* @param {number} now milliseconds
+* @returns {number}
+*/
+function locationFrame(now) {
+	return Math.floor(now / 150) % 4 + 1;
+}
+var DIRECTION_STEPS, ROUTE_MARK_ALPHA, ROUTE_MARK_LIT_ALPHA, LOCATION_COLOR_FINAL, LOCATION_COLOR_ROUTE;
+var init_NavigationFootstepDirection = __esmMin((() => {
+	DIRECTION_STEPS = [
+		[0, 1],
+		[-1, 1],
+		[-1, 0],
+		[-1, -1],
+		[0, -1],
+		[1, -1],
+		[1, 0],
+		[1, 1]
+	];
+	ROUTE_MARK_ALPHA = .6;
+	ROUTE_MARK_LIT_ALPHA = 238 / 255;
+	LOCATION_COLOR_FINAL = [
+		1,
+		1,
+		1
+	];
+	LOCATION_COLOR_ROUTE = [
+		100 / 255,
+		170 / 255,
+		1
+	];
+}));
+// src/Renderer/Effects/NavigationFootstep.vs?raw
+var NavigationFootstep_default$1;
+var init_NavigationFootstep$2 = __esmMin((() => {
+	NavigationFootstep_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 aPosition;\r\nout vec2 vLocal;\r\nout vec2 vTextureCoord;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uProjectionMat;\r\nuniform vec3 uPosition;\r\nuniform float uSize;\r\nuniform float uAngle;\r\n\r\nvoid main(void) {\r\n    float c = cos(uAngle);\r\n    float s = sin(uAngle);\r\n    vec2 local = aPosition * uSize;\r\n    vec2 rotated = vec2(local.x * c - local.y * s, local.x * s + local.y * c);\r\n\r\n    vec4 position = vec4(\r\n        uPosition.x + 0.5 + rotated.x,\r\n        -uPosition.z,\r\n        uPosition.y + 0.5 + rotated.y,\r\n        1.0\r\n    );\r\n\r\n    gl_Position = uProjectionMat * uModelViewMat * position;\r\n    gl_Position.z -= 0.012;\r\n    vLocal = aPosition;\r\n    // The image's top row on the south edge of the cell, as the client's g_groundGridUV puts it\r\n    vTextureCoord = vec2((aPosition.x + 1.0) * 0.5, (aPosition.y + 1.0) * 0.5);\r\n}\r\n";
+}));
+// src/Renderer/Effects/NavigationFootstep.fs?raw
+var NavigationFootstep_default;
+var init_NavigationFootstep$1 = __esmMin((() => {
+	NavigationFootstep_default = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 vLocal;\r\nin vec2 vTextureCoord;\r\nout vec4 fragColor;\r\n\r\nuniform vec4 uColor;\r\nuniform vec3 uTint;\r\nuniform float uAlpha;\r\nuniform float uTick;\r\nuniform float uIndex;\r\nuniform float uUseTexture;\r\nuniform sampler2D uDiffuse;\r\n\r\nfloat rectShape(vec2 p, vec2 center, vec2 halfSize, float feather) {\r\n    vec2 d = abs(p - center) - halfSize;\r\n    float dist = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);\r\n    return 1.0 - smoothstep(0.0, feather, dist);\r\n}\r\n\r\nfloat arrowHead(vec2 p, float grow) {\r\n    float y0 = 0.02 - grow;\r\n    float y1 = 0.86 + grow;\r\n    float t = clamp((p.y - y0) / max(0.001, y1 - y0), 0.0, 1.0);\r\n    float halfWidth = mix(0.58 + grow, 0.02, t);\r\n    float xMask = 1.0 - smoothstep(halfWidth, halfWidth + 0.035, abs(p.x));\r\n    float yMask = smoothstep(y0 - 0.035, y0 + 0.035, p.y) * (1.0 - smoothstep(y1 - 0.035, y1 + 0.035, p.y));\r\n    return xMask * yMask;\r\n}\r\n\r\nvoid main(void) {\r\n    if (uUseTexture > 0.5) {\r\n        // The client's images, modulated by the vertex colour\r\n        vec4 tex = texture(uDiffuse, vTextureCoord);\r\n        float alpha = tex.a * uAlpha;\r\n\r\n        if (alpha < 0.025) {\r\n            discard;\r\n        }\r\n\r\n        fragColor = vec4(tex.rgb * uTint, alpha);\r\n        return;\r\n    }\r\n\r\n    float pulse = 0.82 + 0.18 * sin(uTick * 0.006 + uIndex * 0.65);\r\n\r\n    vec2 p = vLocal;\r\n\r\n    float shaft = rectShape(p, vec2(0.0, -0.32), vec2(0.17, 0.48), 0.035);\r\n    float head = arrowHead(p, 0.00);\r\n    float mark = max(shaft, head);\r\n\r\n    float shaftOutline = rectShape(p, vec2(0.0, -0.32), vec2(0.23, 0.54), 0.040);\r\n    float headOutline = arrowHead(p, 0.06);\r\n    float outline = max(max(shaftOutline, headOutline) - mark, 0.0);\r\n\r\n    float glow = rectShape(p, vec2(0.0, -0.10), vec2(0.48, 0.82), 0.42) * 0.22;\r\n    float alpha = (mark + outline * 0.82 + glow) * uAlpha * pulse;\r\n\r\n    if (alpha < 0.025) {\r\n        discard;\r\n    }\r\n\r\n    vec3 outlineColor = vec3(0.20, 0.12, 0.00);\r\n    vec3 glowColor = vec3(1.00, 0.92, 0.25);\r\n    vec3 color = glow > mark && glow > outline ? glowColor : mix(outlineColor, uColor.rgb, mark);\r\n\r\n    fragColor = vec4(color, alpha);\r\n}\r\n";
+}));
+// src/Renderer/Effects/NavigationFootstep.js
+/**
+* Load a set of images; they replace the set's current ones only once all are on the GPU
+*
+* @param {WebGLRenderingContext} gl
+* @param {object} set _grid or _location
+* @param {Array<string>} paths
+*/
+function loadTextureSet(gl, set, paths) {
+	const token = ++set.token;
+	const loaded = new Array(paths.length).fill(null);
+	let pending = paths.length;
+	let failed = false;
+	const finish = () => {
+		if (--pending > 0) return;
+		if (token !== set.token || failed) {
+			loaded.forEach((texture) => texture && gl.deleteTexture(texture));
+			return;
+		}
+		freeTextureSet(gl, set);
+		set.textures = loaded;
+	};
+	paths.forEach((path, index) => {
+		Client.loadFile(path, (buffer) => {
+			if (!buffer || token !== set.token) {
+				failed = true;
+				finish();
+				return;
+			}
+			WebGL_default.texture(gl, buffer, (texture) => {
+				if (texture) loaded[index] = texture;
+				else failed = true;
+				finish();
+			});
+		}, () => {
+			failed = true;
+			finish();
+		});
+	});
+}
+function freeTextureSet(gl, set) {
+	if (set.textures) {
+		set.textures.forEach((texture) => texture && gl.deleteTexture(texture));
+		set.textures = null;
+	}
+}
+/**
+* The eight images of the chosen style, as CNavigationManager::BuildGridLabels names them
+*/
+function requestGridTextures(gl) {
+	const style = Math.max(1, Math.min(8, Number(_selectedRoadIcon) || 1));
+	if (!gl || _grid.loaded === style) return;
+	_grid.loaded = style;
+	const paths = [];
+	for (let direction = 0; direction < 8; direction++) paths.push(DB.INTERFACE_PATH + "navigation_interface3/navi_grid" + style + "_" + direction + ".tga");
+	loadTextureSet(gl, _grid, paths);
+}
+function requestLocationTextures(gl) {
+	if (!gl || _location.loaded) return;
+	_location.loaded = 1;
+	const paths = [
+		1,
+		2,
+		3,
+		4
+	].map((frame) => DB.INTERFACE_PATH + "navigation_interface3/location" + frame + ".tga");
+	loadTextureSet(gl, _location, paths);
+}
+var _program, _buffer, _gl, _selectedRoadIcon, _grid, _location, NavigationFootstep;
+var init_NavigationFootstep = __esmMin((() => {
+	init_Client();
+	init_DBManager();
+	init_WebGL();
+	init_NavigationFootstepDirection();
+	init_NavigationFootstep$2();
+	init_NavigationFootstep$1();
+	_gl = null;
+	_selectedRoadIcon = 1;
+	_grid = {
+		textures: null,
+		token: 0,
+		loaded: 0
+	};
+	_location = {
+		textures: null,
+		token: 0,
+		loaded: 0
+	};
+	NavigationFootstep = class NavigationFootstep {
+		/**
+		* @param {Float32Array} position cell x, cell y, height
+		* @param {object} mark
+		* @param {number} [mark.direction] 0-7, for a route cell
+		* @param {number} [mark.pathIndex] index of the cell in the route, for the running light
+		* @param {boolean} [mark.destination] the last cell of the route
+		* @param {Array<number>} [mark.color] rgb of the destination marker
+		*/
+		constructor(position, mark = {}) {
+			this.position = position;
+			this.destination = !!mark.destination;
+			this.direction = mark.direction || 0;
+			this.pathIndex = mark.pathIndex || 0;
+			this.color = mark.color || LOCATION_COLOR_FINAL;
+			this.angle = directionAngle(this.direction);
+		}
+		init() {
+			this.ready = true;
+		}
+		free() {
+			this.ready = false;
+		}
+		render(gl, tick) {
+			if (!_program || !_buffer) return;
+			const player = NavigationFootstep.playerCell ? NavigationFootstep.playerCell() : null;
+			if (player && !routeCellVisible({
+				x: this.position[0],
+				y: this.position[1]
+			}, player)) return;
+			const now = Date.now();
+			let texture;
+			if (this.destination) {
+				texture = _location.textures ? _location.textures[locationFrame(now) - 1] : null;
+				if (!texture) return;
+			} else texture = _grid.textures ? _grid.textures[this.direction] : null;
+			const uniform = _program.uniform;
+			gl.uniform1f(uniform.uUseTexture, texture ? 1 : 0);
+			if (texture) {
+				gl.activeTexture(gl.TEXTURE0);
+				gl.bindTexture(gl.TEXTURE_2D, texture);
+				gl.uniform1i(uniform.uDiffuse, 0);
+			}
+			gl.uniform3fv(uniform.uPosition, this.position);
+			gl.uniform3fv(uniform.uTint, this.destination ? this.color : LOCATION_COLOR_FINAL);
+			gl.uniform1f(uniform.uSize, this.destination ? 1 : texture ? .5 : .7);
+			gl.uniform1f(uniform.uAngle, texture ? 0 : this.angle);
+			gl.uniform1f(uniform.uAlpha, this.destination ? ROUTE_MARK_LIT_ALPHA : routeMarkAlpha(this.pathIndex, now));
+			gl.uniform1f(uniform.uTick, tick || 0);
+			gl.uniform1f(uniform.uIndex, this.pathIndex);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer);
+			gl.drawArrays(gl.TRIANGLES, 0, 6);
+		}
+		static init(gl) {
+			_gl = gl;
+			_program = WebGL_default.createShaderProgram(gl, NavigationFootstep_default$1, NavigationFootstep_default);
+			_buffer = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer);
+			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+				-1,
+				-1,
+				1,
+				-1,
+				1,
+				1,
+				1,
+				1,
+				-1,
+				1,
+				-1,
+				-1
+			]), gl.STATIC_DRAW);
+			requestGridTextures(gl);
+			requestLocationTextures(gl);
+			NavigationFootstep.ready = true;
+		}
+		static free(gl) {
+			freeTextureSet(gl, _grid);
+			freeTextureSet(gl, _location);
+			_grid.token++;
+			_grid.loaded = 0;
+			_location.token++;
+			_location.loaded = 0;
+			_gl = null;
+			if (_program) {
+				gl.deleteProgram(_program);
+				_program = null;
+			}
+			if (_buffer) {
+				gl.deleteBuffer(_buffer);
+				_buffer = null;
+			}
+			NavigationFootstep.ready = false;
+		}
+		static setRoadIcon(index) {
+			_selectedRoadIcon = Math.max(1, Math.min(8, Number(index) || 1));
+			if (_gl) requestGridTextures(_gl);
+		}
+		static beforeRender(gl, modelView, projection) {
+			const uniform = _program.uniform;
+			const attribute = _program.attribute;
+			gl.useProgram(_program);
+			gl.depthMask(false);
+			gl.uniformMatrix4fv(uniform.uModelViewMat, false, modelView);
+			gl.uniformMatrix4fv(uniform.uProjectionMat, false, projection);
+			gl.uniform4fv(uniform.uColor, NavigationFootstep.color);
+			gl.enableVertexAttribArray(attribute.aPosition);
+			gl.bindBuffer(gl.ARRAY_BUFFER, _buffer);
+			gl.vertexAttribPointer(attribute.aPosition, 2, gl.FLOAT, false, 8, 0);
+		}
+		static afterRender(gl) {
+			gl.depthMask(true);
+			gl.disableVertexAttribArray(_program.attribute.aPosition);
+			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+		}
+	};
+	/**
+	* @var {function|null} returns the player's cell, set by the navigation window
+	*/
+	NavigationFootstep.playerCell = null;
+	NavigationFootstep.color = new Float32Array([
+		1,
+		.86,
+		.1,
+		1
+	]);
+	NavigationFootstep.renderBeforeEntities = true;
+}));
+// src/UI/Components/Navigation/NaviScrollBar.js
+function getImage(key) {
+	if (!_images$2[key]) {
+		const image = new Image();
+		_images$2[key] = image;
+		Client.loadFile(DB.INTERFACE_PATH + IMAGE_FILES[key], (uri) => {
+			if (typeof uri === "string") image.src = uri;
+		});
+	}
+	return _images$2[key];
+}
+/**
+* UIListBox_NaviSearch::Refresh: the scroll range of a list
+*
+* @param {number} height list height
+* @param {number} count rows
+* @param {number} lineHeight
+* @returns {{maximum:number, visible:number, total:number}}
+*/
+function naviScrollRange(height, count, lineHeight = 16) {
+	const visible = Math.trunc(height / lineHeight);
+	return {
+		maximum: Math.max(0, count - visible),
+		visible,
+		total: count
+	};
+}
+/**
+* UIScrollBar::ThumbLength (the minimum of 8 is off once the bar has painted)
+*/
+function naviThumbLength(height, range) {
+	let length = height - 14;
+	if (range.total !== 0) length = Math.trunc(length * range.visible / range.total);
+	return Math.max(2, length);
+}
+/**
+* UIScrollBar::ThumbOffset
+*/
+function naviThumbOffset(height, range, position) {
+	if (!range.maximum) return 0;
+	const travel = height - 14 - naviThumbLength(height, range);
+	return Math.trunc(travel * position / range.maximum);
+}
+/**
+* UIScrollBar::Part for a vertical bar
+*
+* @returns {number} a NAVI_SCROLL_PART, or -1
+*/
+function naviScrollPart(height, range, position, y) {
+	if (!range.maximum || y < 0 || y >= height) return -1;
+	if (y < 7) return PART$1.UP;
+	const offset = naviThumbOffset(height, range, position);
+	if (y < 7 + offset) return PART$1.UP_PAGE;
+	if (y < 7 + naviThumbLength(height, range) + offset) return PART$1.THUMB;
+	if (y < height - 7) return PART$1.DOWN_PAGE;
+	return PART$1.DOWN;
+}
+/**
+* UIListBox::SendMsg(UM_SCROLLVERT / PAGEUP / PAGEDOWN): the new top row
+*
+* @param {number} top current top row
+* @param {string} kind 'line', 'pageUp' or 'pageDown'
+* @param {number} value rows, for 'line'
+* @param {number} height list height
+* @param {number} count rows
+*/
+function naviScrollTop(top, kind, value, height, count, lineHeight = 16) {
+	const page = Math.trunc(height / lineHeight);
+	let next;
+	if (kind === "pageUp") next = top - page + 1;
+	else if (kind === "pageDown") next = top - 1 + page;
+	else next = top + value;
+	if (next > count - page) next = count - page;
+	return Math.max(0, next);
+}
+/**
+* UIScrollBar_Navi::Paint: the track tiles, the arrows, then the thumb's three pieces
+*/
+function paint(canvas, range, position) {
+	const ctx = canvas.getContext("2d");
+	const height = canvas.height;
+	ctx.clearRect(0, 0, canvas.width, height);
+	if (!range.maximum) return;
+	const image = (key) => {
+		const img = getImage(key);
+		return img.complete && img.naturalWidth ? img : null;
+	};
+	const draw = (key, y) => {
+		const img = image(key);
+		if (img) ctx.drawImage(img, 0, y);
+	};
+	const interior = height - 14;
+	const count = Math.ceil(interior / 7);
+	for (let index = 0; index < count; index++) draw("middle", (index + 1) * 7);
+	draw("up", 0);
+	draw("down", height - 7);
+	const thumbLength = naviThumbLength(height, range);
+	const thumb = 7 + Math.trunc((height - 14 - thumbLength) * position / range.maximum);
+	const thumbUp = image("thumbUp");
+	const thumbDown = image("thumbDown");
+	const upHeight = thumbUp ? thumbUp.naturalHeight : 0;
+	draw("thumbUp", thumb);
+	const step = thumbDown ? Math.max(1, thumbDown.naturalHeight) : 1;
+	for (let y = thumb + upHeight; y < thumb + upHeight + thumbLength; y += step) draw("thumbDown", y);
+	draw("thumbMiddle", thumb + upHeight + thumbLength);
+}
+/**
+* Give a list of 16px rows the client's scroll bar. The list must not scroll by itself
+* (overflow hidden); the bar sits over its last 7 columns, in the list's parent.
+*
+* @param {HTMLElement} list
+* @returns {{refresh: Function, scrollTo: Function, top: Function}}
+*/
+function attachNaviScrollBar(list, lineHeight = 16) {
+	const canvas = document.createElement("canvas");
+	canvas.className = "navi-scrollbar";
+	canvas.width = 7;
+	canvas.style.position = "absolute";
+	canvas.style.width = "7px";
+	list.parentNode.appendChild(canvas);
+	let top = 0;
+	let range = {
+		maximum: 0,
+		visible: 0,
+		total: 0
+	};
+	let drag = null;
+	const box = () => {
+		const style = getComputedStyle(list);
+		return {
+			left: parseFloat(style.left) || 0,
+			top: parseFloat(style.top) || 0,
+			width: parseFloat(style.width) || 0,
+			height: parseFloat(style.height) || 0
+		};
+	};
+	const height = () => box().height;
+	const count = () => list.children.length;
+	function refresh() {
+		const { left, top: listTop, width, height: h } = box();
+		range = naviScrollRange(h, count(), lineHeight);
+		top = Math.min(top, range.maximum);
+		list.scrollTop = top * lineHeight;
+		canvas.height = h;
+		canvas.style.height = h + "px";
+		canvas.style.left = left + width - 7 + "px";
+		canvas.style.top = listTop + "px";
+		canvas.style.pointerEvents = range.maximum ? "auto" : "none";
+		paint(canvas, range, top);
+	}
+	function scroll(kind, value) {
+		const previous = top;
+		top = naviScrollTop(top, kind, value, height(), count(), lineHeight);
+		if (top !== previous) refresh();
+		return top - previous;
+	}
+	Object.keys(IMAGE_FILES).forEach((key) => {
+		const image = getImage(key);
+		if (!image.complete || !image.naturalWidth) image.addEventListener("load", refresh, { once: true });
+	});
+	const onWheel = (event) => {
+		event.preventDefault();
+		event.stopPropagation();
+		if (range.maximum) scroll("line", event.deltaY > 0 ? 6 : -6);
+	};
+	list.addEventListener("wheel", onWheel, { passive: false });
+	canvas.addEventListener("wheel", onWheel, { passive: false });
+	const onMove = (event) => {
+		if (!drag) return;
+		const h = height();
+		const travel = h - 14 - naviThumbLength(h, range);
+		if (travel <= 0) return;
+		const y = event.clientY - canvas.getBoundingClientRect().top;
+		const delta = Math.trunc((y - drag.pressY) * (range.maximum + 1) / travel) - drag.amount;
+		if (delta !== 0) drag.amount += scroll("line", delta);
+	};
+	const onUp = () => {
+		drag = null;
+		window.removeEventListener("mousemove", onMove);
+		window.removeEventListener("mouseup", onUp);
+	};
+	canvas.addEventListener("mousedown", (event) => {
+		event.preventDefault();
+		event.stopPropagation();
+		const y = event.clientY - canvas.getBoundingClientRect().top;
+		switch (naviScrollPart(height(), range, top, y)) {
+			case PART$1.UP:
+				scroll("line", -1);
+				break;
+			case PART$1.UP_PAGE:
+				scroll("pageUp", 0);
+				break;
+			case PART$1.THUMB:
+				drag = {
+					pressY: y,
+					amount: 0
+				};
+				window.addEventListener("mousemove", onMove);
+				window.addEventListener("mouseup", onUp);
+				break;
+			case PART$1.DOWN_PAGE:
+				scroll("pageDown", 0);
+				break;
+			case PART$1.DOWN: scroll("line", 1);
+		}
+	});
+	return {
+		refresh,
+		scrollTo(row) {
+			top = Math.max(0, row);
+			refresh();
+		},
+		top: () => top
+	};
+}
+var PART$1, IMAGE_FILES, _images$2;
+var init_NaviScrollBar = __esmMin((() => {
+	init_Client();
+	init_DBManager();
+	PART$1 = {
+		UP: 0,
+		UP_PAGE: 1,
+		THUMB: 2,
+		DOWN_PAGE: 3,
+		DOWN: 4
+	};
+	IMAGE_FILES = {
+		up: "navigation_interface3/Navi_scroll_up.bmp",
+		middle: "navigation_interface3/Navi_scroll_mid.bmp",
+		down: "navigation_interface3/Navi_scroll_down.bmp",
+		thumbUp: "navigation_interface3/Navi_bar_up.bmp",
+		thumbMiddle: "navigation_interface3/Navi_bar_mid.bmp",
+		thumbDown: "navigation_interface3/Navi_bar_down.bmp"
+	};
+	_images$2 = {};
+}));
+// src/UI/Components/Navigation/Navigation.html?raw
+var Navigation_default$2;
+var init_Navigation$2 = __esmMin((() => {
+	Navigation_default$2 = "<div class=\"Navigation\">\r\n	<!-- UINavigationV4Wnd::Paint: title bar, DrawPanelBackground, the line under the search row, bg_down -->\r\n	<div class=\"panel\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<div class=\"title\"></div>\r\n		<ui-button\r\n			class=\"help\"\r\n			bg=\"navigation_interface/navihelp_off.bmp\"\r\n			hover=\"navigation_interface/navihelp_on.bmp\"\r\n			down=\"navigation_interface/navihelp_on.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"minimize\"\r\n			bg=\"basic_interface/sys_mini_off.bmp\"\r\n			hover=\"basic_interface/sys_mini_on.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"search-line\"></div>\r\n	<div class=\"bottom\"><ui-image src=\"navigation_interface3/bg_down.bmp\"></ui-image></div>\r\n\r\n	<!-- The search row: back, the type combo, the edit, search and data buttons -->\r\n	<ui-button\r\n		class=\"back-button\"\r\n		bg=\"navigation_interface3/bt_back.bmp\"\r\n		hover=\"navigation_interface3/bt_back_on.bmp\"\r\n		down=\"navigation_interface3/bt_back_on.bmp\"\r\n	></ui-button>\r\n	<div class=\"search-edit\">\r\n		<ui-image src=\"navigation_interface3/bg_search.bmp\"></ui-image>\r\n		<input type=\"text\" class=\"search-input\" maxlength=\"30\" />\r\n	</div>\r\n	<ui-button\r\n		class=\"search-button\"\r\n		bg=\"navigation_interface3/btn_searchbar_normal.bmp\"\r\n		hover=\"navigation_interface3/btn_searchbar_over.bmp\"\r\n		down=\"navigation_interface3/btn_searchbar_press.bmp\"\r\n	></ui-button>\r\n	<ui-button\r\n		class=\"data-button\"\r\n		bg=\"navigation_interface3/btn_navidata_open_normal.bmp\"\r\n		hover=\"navigation_interface3/btn_navidata_open_over.bmp\"\r\n		down=\"navigation_interface3/btn_navidata_open_press.bmp\"\r\n	></ui-button>\r\n\r\n	<!-- Route view: the map with the route, the destination above, the route below -->\r\n	<div class=\"route-view\">\r\n		<div class=\"map-frame\"></div>\r\n		<div class=\"map-display\"></div>\r\n		<div class=\"route-label destination-title\"></div>\r\n		<div class=\"route-label destination-text\"></div>\r\n		<div class=\"route-label route-text\"></div>\r\n	</div>\r\n\r\n	<!-- Search view: the groups found, the chosen group's entries and the chosen entry -->\r\n	<div class=\"search-view\">\r\n		<div class=\"divider\"></div>\r\n		<div class=\"search-dot\"><ui-image src=\"navigation_interface3/bg_dot.bmp\"></ui-image></div>\r\n		<div class=\"summary\"></div>\r\n		<div class=\"navi-list road-list\"></div>\r\n		<div class=\"preview\">\r\n			<canvas class=\"preview-sprite\" width=\"116\" height=\"116\"></canvas>\r\n			<canvas class=\"preview-map\" width=\"100\" height=\"100\"></canvas>\r\n			<div class=\"preview-lines\"></div>\r\n		</div>\r\n		<div class=\"navi-list search-list\"></div>\r\n		<div class=\"check filter-check\">\r\n			<div class=\"box\"></div>\r\n			<span class=\"label\">service</span>\r\n		</div>\r\n		<ui-button\r\n			class=\"share-button\"\r\n			bg=\"private_airplane/btn_share_normal.bmp\"\r\n			hover=\"private_airplane/btn_share_over.bmp\"\r\n			down=\"private_airplane/btn_share_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"find-button\"\r\n			bg=\"private_airplane/btn_find_normal.bmp\"\r\n			hover=\"private_airplane/btn_find_over.bmp\"\r\n			down=\"private_airplane/btn_find_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"move-button\"\r\n			bg=\"private_airplane/btn_move_normal.bmp\"\r\n			hover=\"private_airplane/btn_move_over.bmp\"\r\n			down=\"private_airplane/btn_move_press.bmp\"\r\n		></ui-button>\r\n	</div>\r\n\r\n	<!-- The bottom row -->\r\n	<div class=\"check minimize-check\">\r\n		<div class=\"box\"></div>\r\n		<span class=\"label\">Minimize</span>\r\n	</div>\r\n	<ui-button\r\n		class=\"roadlist-button\"\r\n		bg=\"navigation_interface3/btn_roadlistwnd_normal.bmp\"\r\n		hover=\"navigation_interface3/btn_roadlistwnd_over.bmp\"\r\n		down=\"navigation_interface3/btn_roadlistwnd_press.bmp\"\r\n	></ui-button>\r\n	<ui-button\r\n		class=\"roadicon-button\"\r\n		bg=\"navigation_interface3/btn_roadiocn_select1_normal.bmp\"\r\n		hover=\"navigation_interface3/btn_roadiocn_select1_over.bmp\"\r\n		down=\"navigation_interface3/btn_roadiocn_select1_press.bmp\"\r\n	></ui-button>\r\n\r\n	<!-- UIComboBox_BmpWnd, last so its list opens over the lists below -->\r\n	<div class=\"search-type\">\r\n		<ui-image src=\"navigation_interface3/bg_combo.bmp\"></ui-image>\r\n		<div class=\"combo-label\"></div>\r\n		<ui-button\r\n			class=\"combo-button\"\r\n			bg=\"navigation_interface3/dropdown_on_out.bmp\"\r\n			hover=\"navigation_interface3/dropdown_on_over.bmp\"\r\n			down=\"navigation_interface3/dropdown_on_press.bmp\"\r\n		></ui-button>\r\n		<div class=\"combo-list\"></div>\r\n	</div>\r\n\r\n	<!-- The minimized window (expandedMap): two rounded boxes, the next stop and the destination -->\r\n	<div class=\"mini\">\r\n		<div class=\"mini-frame\"></div>\r\n		<div class=\"mini-box\"></div>\r\n		<div class=\"mini-title\"></div>\r\n		<div class=\"mini-icon\"><ui-image src=\"navigation_interface3/ico_destination.bmp\"></ui-image></div>\r\n		<div class=\"mini-text mini-current\"></div>\r\n		<div class=\"mini-text mini-target\"></div>\r\n		<ui-button\r\n			class=\"maximize-button\"\r\n			bg=\"navigation_interface3/btn_maximize_normal.bmp\"\r\n			hover=\"navigation_interface3/btn_maximize_over.bmp\"\r\n			down=\"navigation_interface3/btn_maximize_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"mini-close\"\r\n			bg=\"navigation_interface3/btn_close_normal.bmp\"\r\n			hover=\"navigation_interface3/btn_close_over.bmp\"\r\n			down=\"navigation_interface3/btn_close_press.bmp\"\r\n		></ui-button>\r\n	</div>\r\n</div>\r\n";
+}));
+// src/UI/Components/Navigation/Navigation.css?raw
+var Navigation_default$1;
+var init_Navigation$1 = __esmMin((() => {
+	Navigation_default$1 = "/*\r\n * UINavigationV4Wnd (WID 203): 272x338, or 134x61 minimized.\r\n * Positions are LayoutWithoutDetails / LayoutWithDetails / RefreshLayout's,\r\n * drawing is Paint's, measured against Ragexe 2026-02-19.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 200px;\r\n	left: 200px;\r\n}\r\n\r\n.Navigation {\r\n	position: relative;\r\n	width: 272px;\r\n	height: 338px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n	z-index: 50;\r\n}\r\n\r\n.Navigation > *,\r\n.Navigation .route-view > *,\r\n.Navigation .search-view > *,\r\n.Navigation .mini > * {\r\n	position: absolute;\r\n}\r\n\r\n/* ui-button and ui-image draw their bitmap at the top left */\r\n.Navigation ui-button {\r\n	display: block;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	padding: 0;\r\n}\r\n\r\n/* DrawTitleBar(true): titlebar_left, titlebar_mid tiled, titlebar_right, sys_base at (3, 3) */\r\n.Navigation .titlebar {\r\n	left: 0;\r\n	top: 0;\r\n	width: 272px;\r\n	height: 17px;\r\n}\r\n.Navigation .titlebar > * {\r\n	position: absolute;\r\n}\r\n.Navigation .titlebar .piece {\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n.Navigation .titlebar .left {\r\n	left: 0;\r\n}\r\n.Navigation .titlebar .mid {\r\n	left: 12px;\r\n	width: 248px;\r\n}\r\n.Navigation .titlebar .right {\r\n	left: 260px;\r\n}\r\n.Navigation .titlebar .base {\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n.Navigation .titlebar .title {\r\n	left: 18px;\r\n	top: 0;\r\n	width: 200px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n/* help (width - 42, 3), minimize (width - 28, 3), close (width - 14, 3) */\r\n.Navigation .titlebar .help {\r\n	left: 230px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n.Navigation .titlebar .minimize {\r\n	left: 244px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n.Navigation .titlebar .close {\r\n	left: 258px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n\r\n/* DrawPanelBackground: white with a 0xCECECE rim */\r\n.Navigation .panel {\r\n	left: 0;\r\n	top: 17px;\r\n	width: 272px;\r\n	height: 321px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n}\r\n/* FillRegion(0, 0x2b, 0x110, 1, 0xCCCCCC) */\r\n.Navigation .search-line {\r\n	left: 0;\r\n	top: 43px;\r\n	width: 272px;\r\n	height: 1px;\r\n	background-color: #cecece;\r\n}\r\n/* bg_down at (0, height - 0x18) */\r\n.Navigation .bottom {\r\n	left: 0;\r\n	top: 314px;\r\n	width: 272px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The search row */\r\n.Navigation .back-button {\r\n	left: 4px;\r\n	top: 21px;\r\n	width: 22px;\r\n	height: 18px;\r\n}\r\n.Navigation .search-edit {\r\n	left: 94px;\r\n	top: 21px;\r\n	width: 113px;\r\n	height: 18px;\r\n	background-repeat: no-repeat;\r\n}\r\n.Navigation .search-input {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 2px;\r\n	width: 106px;\r\n	height: 14px;\r\n	padding: 0;\r\n	margin: 0;\r\n	border: none;\r\n	outline: none;\r\n	background: transparent;\r\n	font: inherit;\r\n	color: black;\r\n}\r\n.Navigation .search-button {\r\n	left: 207px;\r\n	top: 21px;\r\n	width: 24px;\r\n	height: 18px;\r\n}\r\n.Navigation .data-button {\r\n	left: 236px;\r\n	top: 21px;\r\n	width: 30px;\r\n	height: 18px;\r\n}\r\n\r\n/* UIComboBox_BmpWnd 61x18: bg_combo, the label at (2, 3), dropdown_on at the right */\r\n.Navigation .search-type {\r\n	left: 29px;\r\n	top: 21px;\r\n	width: 61px;\r\n	height: 18px;\r\n	background-repeat: no-repeat;\r\n}\r\n.Navigation .search-type > * {\r\n	position: absolute;\r\n}\r\n.Navigation .combo-label {\r\n	left: 2px;\r\n	top: 0;\r\n	width: 41px;\r\n	height: 18px;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	pointer-events: none;\r\n}\r\n.Navigation .combo-button {\r\n	left: 43px;\r\n	top: 0;\r\n	width: 18px;\r\n	height: 18px;\r\n}\r\n/* UIComboBoxEx: 61x67 under the box, 16px rows, the row under the mouse 0x739CEF */\r\n.Navigation .combo-list {\r\n	display: none;\r\n	left: 0;\r\n	top: 18px;\r\n	width: 61px;\r\n	height: 67px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #d6d6d6;\r\n	border-radius: 3px;\r\n	z-index: 2;\r\n}\r\n.Navigation .search-type.open .combo-list {\r\n	display: block;\r\n}\r\n.Navigation .combo-row {\r\n	position: absolute;\r\n	left: 2px;\r\n	width: 55px;\r\n	height: 14px;\r\n	line-height: 16px;\r\n	padding-left: 1px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n.Navigation .combo-row.hover {\r\n	background-color: #739cef;\r\n}\r\n\r\n/* Route view: FillRegion(1, 0x2c, 0x10e, 0x10e), the map at (3, 0x2e), 0x10a */\r\n.Navigation .route-view,\r\n.Navigation .search-view {\r\n	display: none;\r\n	left: 0;\r\n	top: 0;\r\n	width: 272px;\r\n	height: 338px;\r\n	pointer-events: none;\r\n}\r\n.Navigation .route-view > *,\r\n.Navigation .search-view > * {\r\n	pointer-events: auto;\r\n}\r\n.Navigation.route-mode .route-view,\r\n.Navigation.search-mode .search-view {\r\n	display: block;\r\n}\r\n.Navigation .map-frame {\r\n	left: 1px;\r\n	top: 44px;\r\n	width: 270px;\r\n	height: 270px;\r\n	background-color: #cecece;\r\n}\r\n.Navigation .map-display {\r\n	left: 3px;\r\n	top: 46px;\r\n	width: 266px;\r\n	height: 266px;\r\n	background-color: black;\r\n}\r\n/* The route's dots and the icons go over the texts */\r\n.Navigation .route-view .route-overlay {\r\n	left: 0;\r\n	top: 0;\r\n	width: 272px;\r\n	height: 338px;\r\n	pointer-events: none;\r\n}\r\n.Navigation .map-display canvas {\r\n	display: block;\r\n	width: 266px;\r\n	height: 266px;\r\n}\r\n/* DrawTextAt(10, 0x30 / 0x44 / height - 0x2a, ..., 12, white, bold) */\r\n.Navigation .route-label {\r\n	left: 10px;\r\n	width: 258px;\r\n	height: 14px;\r\n	line-height: 16px;\r\n	color: white;\r\n	font-weight: bold;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n.Navigation .destination-title {\r\n	top: 48px;\r\n}\r\n.Navigation .destination-text {\r\n	top: 68px;\r\n}\r\n.Navigation .route-text {\r\n	top: 296px;\r\n}\r\n\r\n/* Search view: the lines at x 0x8a and y 0xf2, bg_dot at (5, 0x2e) */\r\n.Navigation .divider {\r\n	left: 138px;\r\n	top: 44px;\r\n	width: 1px;\r\n	height: 270px;\r\n	background-color: #cecece;\r\n}\r\n.Navigation .search-dot {\r\n	left: 5px;\r\n	top: 46px;\r\n	width: 14px;\r\n	height: 14px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* UIStaticText 100x20 at (20, 48) */\r\n.Navigation .summary {\r\n	left: 20px;\r\n	top: 48px;\r\n	width: 116px;\r\n	height: 20px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n}\r\n\r\n/*\r\n * UIListBox_NaviSearch: 16px rows, the icon at (3, top) and the text 11px\r\n * right of it, the last column 0xDEDEEB, the chosen row 0xCEDEFF.\r\n */\r\n.Navigation .navi-list {\r\n	box-sizing: border-box;\r\n	border-right: 1px solid #dedeef;\r\n	overflow: hidden;\r\n}\r\n/* UIScrollBar_Navi (NaviScrollBar.js), over the list's last 7 columns */\r\n.Navigation .navi-scrollbar {\r\n	z-index: 1;\r\n}\r\n.Navigation .road-list {\r\n	left: 1px;\r\n	top: 70px;\r\n	width: 138px;\r\n	height: 244px;\r\n	background-color: white;\r\n}\r\n.Navigation .search-list {\r\n	left: 139px;\r\n	top: 166px;\r\n	width: 132px;\r\n	height: 80px;\r\n	background-color: #f7f7ff;\r\n}\r\n.Navigation .navi-list .row {\r\n	position: relative;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	padding-left: 14px;\r\n	white-space: pre;\r\n	overflow: hidden;\r\n}\r\n.Navigation .navi-list .row.selected {\r\n	background: linear-gradient(to bottom, #cedeff 15px, transparent 15px);\r\n}\r\n.Navigation .navi-list .row .icon {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 0;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The chosen entry: its sprite on Anibackground at (0x93, 0x2d), its map, its lines */\r\n.Navigation .preview {\r\n	left: 139px;\r\n	top: 44px;\r\n	width: 132px;\r\n	height: 122px;\r\n	overflow: hidden;\r\n	pointer-events: none;\r\n}\r\n.Navigation .preview > * {\r\n	position: absolute;\r\n}\r\n.Navigation .preview-sprite {\r\n	display: none;\r\n	left: 8px;\r\n	top: 1px;\r\n	width: 116px;\r\n	height: 116px;\r\n}\r\n.Navigation .preview-map {\r\n	display: none;\r\n}\r\n.Navigation .preview.object .preview-sprite,\r\n.Navigation .preview.has-map .preview-map {\r\n	display: block;\r\n}\r\n/* DrawTextAt(x + 1, y + 1, color) under DrawTextAt(x, y, shadowColor) */\r\n.Navigation .preview-line {\r\n	white-space: nowrap;\r\n	line-height: 16px;\r\n	color: #546bcb;\r\n	text-shadow: 1px 1px #dcdcdc;\r\n}\r\n.Navigation .preview-line.boss {\r\n	color: #ff0000;\r\n	text-shadow: 1px 1px #c8c8c8;\r\n}\r\n\r\n/* UICheckBox: checkbox_1 / checkbox_0, the text right of it */\r\n.Navigation .check {\r\n	height: 12px;\r\n	width: 110px;\r\n	cursor: pointer;\r\n}\r\n.Navigation .check .box {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 1px;\r\n	width: 10px;\r\n	height: 10px;\r\n	background-repeat: no-repeat;\r\n}\r\n.Navigation .check .label {\r\n	position: absolute;\r\n	left: 14px;\r\n	top: 0;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n}\r\n.Navigation .filter-check {\r\n	left: 146px;\r\n	top: 247px;\r\n}\r\n.Navigation .share-button {\r\n	left: 145px;\r\n	top: 263px;\r\n	width: 58px;\r\n	height: 20px;\r\n}\r\n.Navigation .find-button {\r\n	left: 207px;\r\n	top: 263px;\r\n	width: 58px;\r\n	height: 20px;\r\n}\r\n.Navigation .move-button {\r\n	left: 145px;\r\n	top: 288px;\r\n	width: 120px;\r\n	height: 20px;\r\n}\r\n\r\n/* The bottom row */\r\n.Navigation .minimize-check {\r\n	left: 9px;\r\n	top: 321px;\r\n}\r\n.Navigation .roadlist-button {\r\n	left: 203px;\r\n	top: 317px;\r\n	width: 26px;\r\n	height: 18px;\r\n}\r\n.Navigation .roadicon-button {\r\n	left: 237px;\r\n	top: 317px;\r\n	width: 26px;\r\n	height: 18px;\r\n}\r\n\r\n/*\r\n * Minimized (expandedMap): 134x61 at alpha 0xAA, DrawFilledRoundedOutline\r\n * (0, 0, 0x86, 0x3d, white) and (1, 0x11, 0x84, 0x2b, black), the title at\r\n * (3, 3), ico_destination at (2, 0x12), the texts at (5, 0x15) and (5, 0x28)\r\n * in white bold; maximize (width - 32, 2) and close (width - 15, 2).\r\n */\r\n.Navigation .mini {\r\n	display: none;\r\n	left: 0;\r\n	top: 0;\r\n	width: 134px;\r\n	height: 61px;\r\n}\r\n.Navigation.mini-mode {\r\n	width: 134px;\r\n	height: 61px;\r\n	opacity: 0.667;\r\n}\r\n.Navigation.mini-mode > * {\r\n	display: none;\r\n}\r\n.Navigation.mini-mode > .mini {\r\n	display: block;\r\n}\r\n.Navigation .mini-frame {\r\n	left: 0;\r\n	top: 0;\r\n	width: 134px;\r\n	height: 61px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #9c9c9c;\r\n	border-radius: 3px;\r\n}\r\n.Navigation .mini-box {\r\n	left: 1px;\r\n	top: 17px;\r\n	width: 132px;\r\n	height: 43px;\r\n	background-color: black;\r\n	border-radius: 3px;\r\n}\r\n.Navigation .mini-title {\r\n	left: 3px;\r\n	top: 0;\r\n	height: 17px;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n.Navigation .mini-icon {\r\n	display: none;\r\n	left: 2px;\r\n	top: 18px;\r\n	width: 16px;\r\n	height: 23px;\r\n	background-repeat: no-repeat;\r\n}\r\n.Navigation .mini.has-route .mini-icon {\r\n	display: block;\r\n}\r\n.Navigation .mini-text {\r\n	left: 5px;\r\n	width: 126px;\r\n	line-height: 16px;\r\n	color: white;\r\n	font-weight: bold;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	pointer-events: none;\r\n}\r\n.Navigation .mini-current {\r\n	top: 21px;\r\n}\r\n.Navigation .mini-target {\r\n	top: 40px;\r\n}\r\n.Navigation .maximize-button {\r\n	left: 102px;\r\n	top: 2px;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n.Navigation .mini-close {\r\n	left: 119px;\r\n	top: 2px;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n.Navigation .move-button.disabled {\r\n	pointer-events: none;\r\n}\r\n";
+}));
+// src/UI/Components/Navigation/MapPathFinder.js
+function normalizeMapName$1(mapName) {
+	return String(mapName || "").replace(/\.gat$/, "");
+}
+function normalizeWarpTypes(warpTypes) {
+	if (!warpTypes) return WALK_LINK_TYPES.slice();
+	if (Array.isArray(warpTypes)) return warpTypes.map(Number).filter((type) => Number.isFinite(type));
+	if (typeof warpTypes === "object") {
+		if (warpTypes.allowServices || warpTypes.services || warpTypes.includeServices) return ALL_SERVICE_ROUTE_TYPES.slice();
+		if (Array.isArray(warpTypes.types)) return normalizeWarpTypes(warpTypes.types);
+	}
+	return WALK_LINK_TYPES.slice();
+}
+function isServiceLinkType(warpType) {
+	return SERVICE_LINK_TYPES.indexOf(Number(warpType)) !== -1;
+}
+function ensureGraphNode(graph, mapName) {
+	if (!mapName) return;
+	if (!graph[mapName]) graph[mapName] = {};
+}
+function isBetterConnection(current, distance, hopCount, service) {
+	if (!current) return true;
+	if (hopCount < current.hopCount) return true;
+	if (hopCount > current.hopCount) return false;
+	if (!!current.service !== !!service) return current.service && !service;
+	return distance < current.distance;
+}
+var MapPathFinder, WALK_LINK_TYPES, SERVICE_LINK_TYPES, ALL_SERVICE_ROUTE_TYPES;
+var init_MapPathFinder = __esmMin((() => {
+	init_DBManager();
+	MapPathFinder = {};
+	WALK_LINK_TYPES = [200];
+	SERVICE_LINK_TYPES = [
+		201,
+		202,
+		203,
+		204,
+		205
+	];
+	ALL_SERVICE_ROUTE_TYPES = WALK_LINK_TYPES.concat(SERVICE_LINK_TYPES);
+	/**
+	* Find a path between maps using Dijkstra's algorithm
+	*
+	* @param {string} startMap - Starting map name
+	* @param {number} startX - Starting X coordinate
+	* @param {number} startY - Starting Y coordinate
+	* @param {string} endMap - Destination map name
+	* @param {number} endX - Destination X coordinate
+	* @param {number} endY - Destination Y coordinate
+	* @param {Array|Object} warpTypes - Allowed link types, or {allowServices:true}
+	* @returns {Array|null} Array of warps with map, coordinates and warpId, or null if no path found
+	*/
+	MapPathFinder.findPathBetweenMaps = function findPathBetweenMaps(startMap, startX, startY, endMap, endX, endY, warpTypes) {
+		if (!startMap || !endMap || startX === void 0 || startY === void 0 || endX === void 0 || endY === void 0) return null;
+		const includeMetadata = warpTypes !== void 0;
+		warpTypes = normalizeWarpTypes(warpTypes);
+		startMap = normalizeMapName$1(startMap);
+		endMap = normalizeMapName$1(endMap);
+		if (startMap === endMap) return [includeMetadata ? {
+			map: startMap,
+			x: endX,
+			y: endY,
+			warpId: null,
+			type: null,
+			service: false,
+			name: ""
+		} : {
+			map: startMap,
+			x: endX,
+			y: endY,
+			warpId: null
+		}];
+		const naviLinkTable = DB.getNaviLinkTable();
+		const naviLinkDistanceTable = DB.getNaviLinkDistanceTable();
+		if (!naviLinkTable || !naviLinkTable.length) return null;
+		const graph = {};
+		const warpDetails = {};
+		for (let i = 0; i < naviLinkTable.length; i++) {
+			const warp = naviLinkTable[i];
+			if (!warp || warp.length < 11) continue;
+			const srcMap = normalizeMapName$1(warp[0]);
+			const warpId = warp[1];
+			const warpType = Number(warp[2]);
+			const destMap = normalizeMapName$1(warp[8]);
+			if (!srcMap || !destMap || warpTypes.indexOf(warpType) === -1) continue;
+			const service = isServiceLinkType(warpType);
+			const baseDistance = service ? .75 : 1;
+			ensureGraphNode(graph, srcMap);
+			ensureGraphNode(graph, destMap);
+			const warpKey = srcMap + "_" + warpId;
+			warpDetails[warpKey] = {
+				id: warpId,
+				type: warpType,
+				service,
+				spriteId: warp[3],
+				name: warp[4] || "",
+				srcMap,
+				srcX: Number(warp[6]) || 0,
+				srcY: Number(warp[7]) || 0,
+				destMap,
+				destX: Number(warp[9]) || 0,
+				destY: Number(warp[10]) || 0
+			};
+			if (isBetterConnection(graph[srcMap][destMap], baseDistance, 1, service)) graph[srcMap][destMap] = {
+				distance: baseDistance,
+				warpId,
+				type: warpType,
+				service,
+				hopCount: 1
+			};
+		}
+		if (naviLinkDistanceTable && naviLinkDistanceTable.length) {
+			for (let i = 0; i < naviLinkDistanceTable.length; i++) if (typeof naviLinkDistanceTable[i] === "string") {
+				const mapName = normalizeMapName$1(naviLinkDistanceTable[i]);
+				if (i + 2 < naviLinkDistanceTable.length) {
+					const linksData = naviLinkDistanceTable[i + 2];
+					if (Array.isArray(linksData)) for (let j = 0; j < linksData.length; j++) {
+						if (!Array.isArray(linksData[j]) || linksData[j].length < 2) continue;
+						const linkId = linksData[j][0];
+						const warpInfo = warpDetails[mapName + "_" + linkId];
+						if (!warpInfo) continue;
+						if (warpTypes.indexOf(warpInfo.type) === -1) continue;
+						for (let k = 1; k < linksData[j].length; k++) {
+							const destData = linksData[j][k];
+							if (Array.isArray(destData) && destData.length >= 3) {
+								const destMapName = normalizeMapName$1(destData[0]);
+								const hopCount = Number(destData[1]) || 1;
+								const pathCost = Number(destData[2]) || 1;
+								if (!destMapName) continue;
+								ensureGraphNode(graph, mapName);
+								ensureGraphNode(graph, destMapName);
+								if (isBetterConnection(graph[mapName][destMapName], pathCost, hopCount, warpInfo.service)) graph[mapName][destMapName] = {
+									distance: pathCost,
+									warpId: linkId,
+									type: warpInfo.type,
+									service: warpInfo.service,
+									hopCount
+								};
+							}
+						}
+					}
+				}
+				i += 2;
+			}
+		}
+		if (graph[startMap]) for (const destMap in graph[startMap]) {
+			const warpId = graph[startMap][destMap].warpId;
+			const warpInfo = warpDetails[startMap + "_" + warpId];
+			if (warpInfo) {
+				const distanceToWarp = Math.sqrt(Math.pow(warpInfo.srcX - startX, 2) + Math.pow(warpInfo.srcY - startY, 2));
+				graph[startMap][destMap].distance += distanceToWarp;
+			}
+		}
+		const distances = {};
+		const hopCounts = {};
+		const previous = {};
+		const unvisited = /* @__PURE__ */ new Set();
+		for (const map in graph) {
+			distances[map] = 1e400;
+			hopCounts[map] = 1e400;
+			previous[map] = null;
+			unvisited.add(map);
+		}
+		distances[startMap] = 0;
+		hopCounts[startMap] = 0;
+		if (!unvisited.has(startMap)) unvisited.add(startMap);
+		if (!unvisited.has(endMap)) {
+			unvisited.add(endMap);
+			distances[endMap] = 1e400;
+			hopCounts[endMap] = 1e400;
+			previous[endMap] = null;
+		}
+		while (unvisited.size > 0) {
+			let current = null;
+			let smallestHopCount = 1e400;
+			let smallestDistance = 1e400;
+			for (const map of unvisited) if (hopCounts[map] < smallestHopCount || hopCounts[map] === smallestHopCount && distances[map] < smallestDistance) {
+				smallestHopCount = hopCounts[map];
+				smallestDistance = distances[map];
+				current = map;
+			}
+			if (current === endMap || current === null || hopCounts[current] === 1e400) break;
+			unvisited.delete(current);
+			if (graph[current]) for (const neighbor in graph[current]) {
+				if (!hopCounts.hasOwnProperty(neighbor)) continue;
+				const newHopCount = hopCounts[current] + (graph[current][neighbor].hopCount || 1);
+				const newDistance = distances[current] + graph[current][neighbor].distance;
+				if (newHopCount < hopCounts[neighbor] || newHopCount === hopCounts[neighbor] && newDistance < distances[neighbor]) {
+					hopCounts[neighbor] = newHopCount;
+					distances[neighbor] = newDistance;
+					previous[neighbor] = {
+						map: current,
+						warpId: graph[current][neighbor].warpId
+					};
+				}
+			}
+		}
+		if (!previous[endMap]) return null;
+		const path = [];
+		let current = endMap;
+		path.unshift(includeMetadata ? {
+			map: endMap,
+			x: endX,
+			y: endY,
+			warpId: null,
+			type: null,
+			service: false,
+			name: ""
+		} : {
+			map: endMap,
+			x: endX,
+			y: endY,
+			warpId: null
+		});
+		while (current !== startMap) {
+			const prevInfo = previous[current];
+			if (!prevInfo) break;
+			const prevMap = prevInfo.map;
+			const warpId = prevInfo.warpId;
+			const warpInfo = warpDetails[prevMap + "_" + warpId];
+			if (!warpInfo) break;
+			path.unshift(includeMetadata ? {
+				map: prevMap,
+				x: warpInfo.srcX,
+				y: warpInfo.srcY,
+				warpId,
+				type: warpInfo.type,
+				service: warpInfo.service,
+				name: warpInfo.name,
+				destMap: warpInfo.destMap,
+				destX: warpInfo.destX,
+				destY: warpInfo.destY
+			} : {
+				map: prevMap,
+				x: warpInfo.srcX,
+				y: warpInfo.srcY,
+				warpId
+			});
+			current = prevMap;
+		}
+		return path;
+	};
+}));
+// src/UI/Components/PrivateAirship/PrivateAirship.html?raw
+var PrivateAirship_default$2;
+var init_PrivateAirship$2 = __esmMin((() => {
+	PrivateAirship_default$2 = "<div class=\"PrivateAirship\" data-background=\"private_airplane/bg_pay.bmp\">\r\n	<div class=\"titlebar\">\r\n		<div class=\"title\"><ui-text msg=\"3330\">Payment</ui-text></div>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"items\"></div>\r\n	<div class=\"notice\">\r\n		<div class=\"notice-icon\" data-background=\"private_airplane/ico_notic.bmp\"></div>\r\n		<div class=\"notice-text\"></div>\r\n	</div>\r\n</div>\r\n";
+}));
+// src/UI/Components/PrivateAirship/PrivateAirship.css?raw
+var PrivateAirship_default$1;
+var init_PrivateAirship$1 = __esmMin((() => {
+	PrivateAirship_default$1 = ":host {\r\n	width: 208px;\r\n	height: 110px;\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n\r\n.PrivateAirship {\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n	background-color: #eef3fd;\r\n	background-repeat: no-repeat;\r\n	color: #000;\r\n	font-size: 12px;\r\n}\r\n\r\n.PrivateAirship .titlebar {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 208px;\r\n	height: 17px;\r\n	cursor: move;\r\n}\r\n\r\n.PrivateAirship .title {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 18px;\r\n	color: #000;\r\n	text-shadow: 1px 1px 0 #fff;\r\n	white-space: nowrap;\r\n}\r\n\r\n.PrivateAirship .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 4px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n.PrivateAirship .items {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n.PrivateAirship .item {\r\n	position: absolute;\r\n	left: 8px;\r\n	width: 192px;\r\n	height: 20px;\r\n	padding: 0 4px;\r\n	box-sizing: border-box;\r\n	border: 1px solid #9eaecb;\r\n	border-radius: 3px;\r\n	background: linear-gradient(#ffffff, #dfe6f4);\r\n	color: #000;\r\n	font-size: 12px;\r\n	line-height: 18px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n	cursor: pointer;\r\n}\r\n\r\n.PrivateAirship .item:hover {\r\n	background: linear-gradient(#ffffff, #c9d6ef);\r\n}\r\n\r\n.PrivateAirship .item.disabled {\r\n	opacity: 0.5;\r\n	cursor: default;\r\n	pointer-events: none;\r\n}\r\n\r\n.PrivateAirship .notice {\r\n	display: none;\r\n}\r\n\r\n.PrivateAirship .notice.visible {\r\n	display: block;\r\n}\r\n\r\n.PrivateAirship .notice-icon {\r\n	position: absolute;\r\n	top: calc(86px + var(--extra-rows-height, 0px));\r\n	left: 7px;\r\n	width: 14px;\r\n	height: 13px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n.PrivateAirship .notice-text {\r\n	position: absolute;\r\n	top: calc(80px + var(--extra-rows-height, 0px));\r\n	left: 26px;\r\n	width: 164px;\r\n	height: 26px;\r\n	display: flex;\r\n	align-items: center;\r\n	color: #b51235;\r\n	line-height: 12px;\r\n	overflow: hidden;\r\n}\r\n";
+}));
+// src/UI/Components/PrivateAirship/PrivateAirship.js
+/**
+* Forget the requests of an earlier map load: the server answers a refusal at
+* once and moves you on success, and a lost connection means a new map load.
+*/
+function syncRequests() {
+	if (_requests.loadId !== MapRenderer._loadId) Object.assign(_requests, {
+		loadId: MapRenderer._loadId,
+		waiting: false,
+		lastSent: 0
+	});
+}
+/**
+* @return {boolean} a request is on its way
+*/
+function isPending() {
+	syncRequests();
+	return _requests.waiting && Date.now() - _requests.lastSent < PENDING_TIMEOUT;
+}
+/**
+* Text for a message id, without RO colour codes.
+*
+* @param {number} id
+* @return {string}
+*/
+function message$2(id) {
+	return stripColorCodes(DB.getMessage(id, FALLBACK[id] || ""));
+}
+/**
+* Item name, or '' when the client does not know the item.
+*
+* @param {number} itemId
+* @return {string}
+*/
+function itemName$3(itemId) {
+	const info = DB.getItemInfo(itemId);
+	if (!info || info === DB.getItemInfo(-1)) return "";
+	return info.identifiedDisplayName || "";
+}
+/**
+* Current map, without extension.
+*
+* @return {string}
+*/
+function currentMap() {
+	return PrivateAirship$1.normalize(MapRenderer.currentMap);
+}
+var MSG, FALLBACK, NYANGVINE_FRUIT, RESULT_MESSAGE, ITEM_ROW_HEIGHT, WINDOW_WIDTH, WINDOW_HEIGHT, BASE_ITEM_ROWS, PrivateAirship, _targetMap, _requests, PENDING_TIMEOUT, PrivateAirship_default;
+var init_PrivateAirship = __esmMin((() => {
+	init_DBManager();
+	init_PrivateAirship$3();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_Renderer();
+	init_MapRenderer();
+	init_SessionStorage();
+	init_KeyEventHandler();
+	init_UIManager();
+	init_GUIComponent();
+	init_Elements();
+	init_PrivateAirship$2();
+	init_PrivateAirship$1();
+	init_TextMarkup();
+	MSG = {
+		PAYMENT: 3330,
+		USE_ITEM: 3329,
+		NPC_RANDOM_CELL: 3387,
+		NOT_STARTABLE: 3331,
+		NOT_ENDABLE: 3332,
+		NOT_ENOUGH_ITEM: 3333,
+		CANNOT_USE_ITEM: 3352,
+		SAME_MAP: 3353,
+		DEAD: 3354,
+		TRY_AGAIN: 2825,
+		NYANGVINE_NO_REFUND: 4033
+	};
+	FALLBACK = {
+		[MSG.PAYMENT]: "Payment",
+		[MSG.USE_ITEM]: "Use %s",
+		[MSG.NPC_RANDOM_CELL]: "You will land at a random spot on the map.",
+		[MSG.NOT_STARTABLE]: "This map isn't available for teleport.",
+		[MSG.NOT_ENDABLE]: "You can't teleport in this map",
+		[MSG.NOT_ENOUGH_ITEM]: "Insufficient item.",
+		[MSG.CANNOT_USE_ITEM]: "You can not use items.",
+		[MSG.SAME_MAP]: "Can not move to the same map.",
+		[MSG.DEAD]: "It is impossible to move when your character KO'ed",
+		[MSG.TRY_AGAIN]: "Please try again in a moment.",
+		[MSG.NYANGVINE_NO_REFUND]: "Used Nyangvine Fruits cannot be refunded."
+	};
+	NYANGVINE_FRUIT = 6909;
+	RESULT_MESSAGE = {
+		1: MSG.TRY_AGAIN,
+		2: MSG.NOT_ENOUGH_ITEM,
+		3: MSG.NOT_ENDABLE,
+		4: MSG.NOT_STARTABLE,
+		5: MSG.CANNOT_USE_ITEM
+	};
+	ITEM_ROW_HEIGHT = 26;
+	WINDOW_WIDTH = 208;
+	WINDOW_HEIGHT = 110;
+	BASE_ITEM_ROWS = 2;
+	PrivateAirship = new GUIComponent("PrivateAirship", PrivateAirship_default$1);
+	PrivateAirship.render = () => PrivateAirship_default$2;
+	PrivateAirship.needFocus = true;
+	_targetMap = "";
+	_requests = {
+		loadId: null,
+		waiting: false,
+		lastSent: 0
+	};
+	PENDING_TIMEOUT = 15e3;
+	/**
+	* The checks the official client makes before it sends the request, in its order.
+	*
+	* @param {string} targetMap
+	* @return {number} message id of the first failed check, or 0
+	*/
+	PrivateAirship.precheck = function precheck(targetMap) {
+		const from = currentMap();
+		const to = PrivateAirship$1.normalize(targetMap);
+		if (!PrivateAirship$1.isStartableMap(from)) return MSG.NOT_STARTABLE;
+		if (!PrivateAirship$1.isEndableMap(to)) return MSG.NOT_ENDABLE;
+		if (!to || to === from) return MSG.SAME_MAP;
+		const entity = SessionStorage_default.Entity;
+		if (entity && entity.ACTION && entity.action === entity.ACTION.DIE) return MSG.DEAD;
+		return 0;
+	};
+	/**
+	* Initialize component
+	*/
+	PrivateAirship.init = function init() {
+		(this._shadow || this._host).querySelector(".close").addEventListener("click", () => this.remove());
+		this.draggable(".titlebar");
+	};
+	/**
+	* Center on screen when it opens
+	*/
+	PrivateAirship.onAppend = function onAppend() {
+		Object.assign(this._host.style, {
+			top: `${Math.max(0, Math.floor((Renderer.height - WINDOW_HEIGHT) / 2))}px`,
+			left: `${Math.max(0, Math.floor((Renderer.width - WINDOW_WIDTH) / 2))}px`
+		});
+	};
+	/**
+	* Close on Escape
+	*/
+	PrivateAirship.onKeyDown = function onKeyDown(event) {
+		if (event.which === KEYS.ESCAPE || event.key === "Escape") {
+			this.remove();
+			event.preventDefault();
+			event.stopImmediatePropagation();
+		}
+	};
+	/**
+	* Open the window to fly to a map.
+	*
+	* @param {object} options
+	* @param {string} options.targetMap - map to fly to
+	* @param {boolean} [options.toNpc] - the navigation target is an NPC, which the flight does not reach
+	*/
+	PrivateAirship.open = function open(options) {
+		_targetMap = PrivateAirship$1.normalize(options && options.targetMap);
+		if (this.__active) this.remove();
+		this.append();
+		const failed = this.precheck(_targetMap);
+		this.buildItems(!failed);
+		if (failed) this.setNotice(message$2(failed));
+		else if (options && options.toNpc) this.setNotice(message$2(MSG.NPC_RANDOM_CELL));
+		else this.setNotice("");
+	};
+	/**
+	* One button per payment item the client knows.
+	*
+	* @param {boolean} enabled
+	*/
+	PrivateAirship.buildItems = function buildItems(enabled) {
+		const list = (this._shadow || this._host).querySelector(".items");
+		list.textContent = "";
+		const items = PrivateAirship$1.getNeedItems();
+		let row = 0;
+		for (let i = 0; i < items.length; i++) {
+			const itemId = items[i];
+			const name = itemName$3(itemId);
+			if (!name) continue;
+			row++;
+			const button = document.createElement("div");
+			button.className = "item" + (enabled ? "" : " disabled");
+			button.style.top = `${row * ITEM_ROW_HEIGHT}px`;
+			button.textContent = message$2(MSG.USE_ITEM).replace("%s", name);
+			button.dataset.itemId = String(itemId);
+			button.addEventListener("click", () => this.pay(itemId));
+			list.appendChild(button);
+		}
+		const extra = Math.max(0, row - BASE_ITEM_ROWS) * ITEM_ROW_HEIGHT;
+		this._host.style.height = `${WINDOW_HEIGHT + extra}px`;
+		this._host.style.setProperty("--extra-rows-height", `${extra}px`);
+	};
+	/**
+	* Show or clear the red notice line.
+	*
+	* @param {string} text
+	*/
+	PrivateAirship.setNotice = function setNotice(text) {
+		const root = this._shadow || this._host;
+		const notice = root.querySelector(".notice");
+		root.querySelector(".notice-text").textContent = text || "";
+		notice.classList.toggle("visible", !!text);
+	};
+	/**
+	* Pay with an item and send the request.
+	*
+	* @param {number} itemId
+	*/
+	PrivateAirship.pay = function pay(itemId) {
+		if (isPending() || !_targetMap) return;
+		if (itemId === NYANGVINE_FRUIT) {
+			UIManager.showPromptBox(message$2(MSG.NYANGVINE_NO_REFUND), "ok", "cancel", () => PrivateAirship.sendRequest(itemId));
+			return;
+		}
+		this.sendRequest(itemId);
+	};
+	/**
+	* Send CZ_PRIVATE_AIRSHIP_REQUEST.
+	*
+	* @param {number} itemId
+	*/
+	PrivateAirship.sendRequest = function sendRequest(itemId) {
+		if (isPending() || !_targetMap) return;
+		syncRequests();
+		_requests.waiting = true;
+		_requests.lastSent = Date.now();
+		const pkt = new PACKET.CZ.PRIVATE_AIRSHIP_REQUEST();
+		pkt.mapName = _targetMap + ".gat";
+		pkt.ItemID = itemId;
+		Network.sendPacket(pkt);
+	};
+	/**
+	* ZC_PRIVATE_AIRSHIP_RESPONSE: close on success, otherwise say why.
+	*
+	* @param {object} pkt
+	*/
+	PrivateAirship.onResponse = function onResponse(pkt) {
+		syncRequests();
+		_requests.waiting = false;
+		if (!PrivateAirship.__active) return;
+		if (pkt.result === 0) {
+			PrivateAirship.remove();
+			return;
+		}
+		PrivateAirship.setNotice(message$2(RESULT_MESSAGE[pkt.result] || MSG.TRY_AGAIN));
+	};
+	/**
+	* Packet Hooks to functions
+	*/
+	Network.hookPacket(PACKET.ZC.PRIVATE_AIRSHIP_RESPONSE, PrivateAirship.onResponse);
+	PrivateAirship_default = UIManager.addComponent(PrivateAirship);
+}));
+// src/UI/Components/Navigation/NavigationSubWindows.js
+/**
+* WrapRichText for text without colour codes or item tags: cut a line once it
+* reaches `width` characters, after the last run of spaces (which stays on
+* the line), or where it is when the line has no space. A bracketed group
+* that would reach the limit goes to the next line whole.
+*
+* @param {string} text
+* @param {number} width
+* @return {string[]}
+*/
+function wrapRichText(text, width) {
+	const lines = [];
+	const end = text.length;
+	let begin = 0;
+	let current = 0;
+	let limit = width;
+	let breakAt = 0;
+	while (current < end) {
+		current++;
+		while (text[current] === " ") {
+			current++;
+			breakAt = current;
+		}
+		while (text[current] === "]") {
+			current++;
+			breakAt = current;
+		}
+		if (text[current] === "[") {
+			const close = text.indexOf("]", current);
+			const extent = close - current + 1;
+			if (close !== -1 && current + extent >= limit && extent < width) limit = current;
+		}
+		if (current >= limit || text[current] === "\n") {
+			const newline = text[current] === "\n";
+			const split = newline ? ++current : breakAt;
+			breakAt = split;
+			if (split > begin) {
+				lines.push(text.slice(begin, newline ? split - 1 : split));
+				begin = split;
+			} else {
+				lines.push(text.slice(begin, current));
+				begin = current;
+			}
+			limit = begin + width;
+		}
+	}
+	if (begin < current) lines.push(text.slice(begin, current));
+	return lines;
+}
+/**
+* The help window's lines: each message wrapped, a blank line where the
+* client adds " ".
+*
+* @param {function(number): string} message
+* @return {string[]}
+*/
+function helpLines(message) {
+	const lines = [];
+	HELP_MESSAGES.forEach((id) => {
+		if (id === null) {
+			lines.push(" ");
+			return;
+		}
+		lines.push(...wrapRichText(message(id) || "", 48));
+	});
+	return lines;
+}
+/**
+* The route list's rows, as UINavigationRuideWnd::RefreshRoute writes them:
+* every link of the route as "map (x y)", the first with the start icon,
+* then the destination, with its cell when it has one. A map (or a monster's map)
+* has none: its destination cell is -1 -1 (RouteToSavedTarget), whatever point
+* the route was drawn to (route.mapOnly).
+*
+* roBrowser's route (NavigationRouteState) lists the links to take, each on
+* the map it is on, and ends with the destination.
+*
+* @param {object} route - getNavigationRoute()
+* @return {Array<{icon: string, text: string}>}
+*/
+function routeRows(route) {
+	const points = route && route.active && Array.isArray(route.points) ? route.points : [];
+	if (points.length < 2) return [];
+	const rows = points.slice(0, -1).map((point, index) => ({
+		icon: index === 0 ? "start" : "route",
+		text: `${point.map} (${point.x} ${point.y})`
+	}));
+	const destination = points[points.length - 1];
+	const name = route.endMap || destination.map;
+	rows.push({
+		icon: "target",
+		text: destination.x > 0 && !route.mapOnly ? `${name} (${destination.x} ${destination.y})` : name
+	});
+	return rows;
+}
+/**
+* UINavigationroadiconWnd::OnLBtnUp: the slot (1-8) under a point of the
+* window, or 0
+*
+* @param {number} x
+* @param {number} y
+* @return {number}
+*/
+function roadIconSlotAt(x, y) {
+	for (let row = 0; row < SLOT_ROWS.length; row++) {
+		const [top, bottom] = SLOT_ROWS[row];
+		if (y < top || y > bottom) continue;
+		for (let column = 0; column < SLOT_COLUMNS.length; column++) if (x >= SLOT_COLUMNS[column] && x <= SLOT_COLUMNS[column] + 30) return row * 4 + column + 1;
+	}
+	return 0;
+}
+/**
+* Where the road icon window puts its selection frame over a slot
+*
+* @param {number} slot - 1 to 8
+* @return {{x: number, y: number}}
+*/
+function roadIconMarker(slot) {
+	const column = slot > 4 ? slot - 4 : slot;
+	return {
+		x: slot >= 1 && slot <= 8 ? column * 36 - 26 : 0,
+		y: slot < 5 ? 24 : 60
+	};
+}
+/**
+* Where the route list opens: right of the navigation window, at its top.
+* The client leaves it there even off the screen; it goes on the left of
+* the navigation window when the right has no room.
+*
+* @param {{left: number, top: number, width: number}} navigation
+* @param {number} screenWidth
+* @param {number} screenHeight
+* @return {{x: number, y: number}}
+*/
+function routeListPosition(navigation, screenWidth, screenHeight) {
+	let x = navigation.left + navigation.width;
+	if (x + ROUTE_LIST_SIZE.width > screenWidth) x = navigation.left - ROUTE_LIST_SIZE.width;
+	return {
+		x: Math.max(0, Math.min(x, screenWidth - ROUTE_LIST_SIZE.width)),
+		y: Math.max(0, Math.min(navigation.top, screenHeight - ROUTE_LIST_SIZE.height))
+	};
+}
+/**
+* Where the road icon window opens: over the navigation window's bottom
+* right corner, its right edge 1px in and its bottom over the button bar,
+* as (x + 113, y + 211) puts it on the client's 272x338 window.
+*
+* @param {{left: number, top: number, width: number, height: number}} navigation
+* @return {{x: number, y: number}}
+*/
+function roadIconPosition(navigation) {
+	return {
+		x: navigation.left + navigation.width - 1 - ROAD_ICON_SIZE.width,
+		y: navigation.top + navigation.height - 25 - ROAD_ICON_SIZE.height
+	};
+}
+var HELP_MESSAGES, ROUTE_ICONS, SLOT_COLUMNS, SLOT_ROWS, HELP_SIZE, ROAD_ICON_SIZE, ROUTE_LIST_SIZE;
+var init_NavigationSubWindows = __esmMin((() => {
+	HELP_MESSAGES = [
+		2241,
+		null,
+		2242,
+		2243,
+		2244,
+		null,
+		2245,
+		2246,
+		2247,
+		null,
+		2248,
+		null,
+		2249,
+		null,
+		2250,
+		null,
+		2251,
+		null,
+		2252,
+		null,
+		2253,
+		2254,
+		null,
+		2255,
+		2256,
+		null,
+		3216,
+		null,
+		3217,
+		3218
+	];
+	ROUTE_ICONS = {
+		start: "navigation_interface3/icon_list_start.bmp",
+		route: "navigation_interface3/icon_list_riute.bmp",
+		target: "navigation_interface3/icon_list_target.bmp"
+	};
+	SLOT_COLUMNS = [
+		11,
+		47,
+		83,
+		119
+	];
+	SLOT_ROWS = [[25, 55], [63, 91]];
+	HELP_SIZE = {
+		width: 310,
+		height: 200
+	};
+	ROAD_ICON_SIZE = {
+		width: 158,
+		height: 102
+	};
+	ROUTE_LIST_SIZE = {
+		width: 150,
+		height: 338
+	};
+}));
+// src/UI/Components/NavigationHelp/NavigationHelp.html?raw
+var NavigationHelp_default$2;
+var init_NavigationHelp$2 = __esmMin((() => {
+	NavigationHelp_default$2 = "<div id=\"NavigationHelp\">\r\n	<div class=\"body\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<ui-text class=\"title\" msg=\"2240\">How to Use Navigation</ui-text>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"viewer\"></div>\r\n	<div class=\"viewer-foot\"></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/NavigationHelp/NavigationHelp.css?raw
+var NavigationHelp_default$1;
+var init_NavigationHelp$1 = __esmMin((() => {
+	NavigationHelp_default$1 = "/*\r\n * UINavigationHelpWnd: 310x200, DrawPanelBackground (white, a 0xCECECE rim)\r\n * under the title bar, and a UITextViewer at (5, 22), 300x173.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#NavigationHelp {\r\n	position: relative;\r\n	width: 310px;\r\n	height: 200px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#NavigationHelp .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 310px;\r\n	height: 17px;\r\n}\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#NavigationHelp .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#NavigationHelp .titlebar .left {\r\n	left: 0;\r\n}\r\n#NavigationHelp .titlebar .mid {\r\n	left: 12px;\r\n	width: 286px;\r\n}\r\n#NavigationHelp .titlebar .right {\r\n	left: 298px;\r\n}\r\n/* DrawTitleBar(true): sys_base at (3, 3) */\r\n#NavigationHelp .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* AddCloseButton at (width - 14, 3) */\r\n#NavigationHelp .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 296px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#NavigationHelp .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 270px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n#NavigationHelp .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 310px;\r\n	height: 183px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n	border-radius: 0 0 3px 3px;\r\n}\r\n\r\n/*\r\n * UITextViewer::Paint: the lines at (3, row * 18 + 4), GDI cells whose\r\n * capitals start 3px lower; a CSS 18px line puts them 1px lower still.\r\n * It scrolls by rows and draws only the 9 whole rows that fit.\r\n */\r\n#NavigationHelp .viewer {\r\n	position: absolute;\r\n	left: 5px;\r\n	top: 22px;\r\n	width: 300px;\r\n	height: 173px;\r\n	box-sizing: border-box;\r\n	padding: 3px 0 0 3px;\r\n	scroll-padding-top: 3px;\r\n	scroll-snap-type: y mandatory;\r\n	background-color: #f7f7f7;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#NavigationHelp .viewer .line {\r\n	height: 18px;\r\n	line-height: 18px;\r\n	white-space: pre;\r\n	scroll-snap-align: start;\r\n}\r\n/* What is left under the 9th row, left of the scroll bar */\r\n#NavigationHelp .viewer-foot {\r\n	position: absolute;\r\n	left: 5px;\r\n	top: 187px;\r\n	width: 288px;\r\n	height: 8px;\r\n	background-color: #f7f7f7;\r\n	pointer-events: none;\r\n}\r\n";
+}));
+// src/UI/Components/NavigationHelp/NavigationHelp.js
+var NavigationHelp, NavigationHelp_default;
+var init_NavigationHelp = __esmMin((() => {
+	init_DBManager();
+	init_UIManager();
+	init_GUIComponent();
+	init_NavigationSubWindows();
+	init_Elements();
+	init_NavigationHelp$2();
+	init_NavigationHelp$1();
+	NavigationHelp = new GUIComponent("NavigationHelp", NavigationHelp_default$1);
+	NavigationHelp.render = () => NavigationHelp_default$2;
+	NavigationHelp.init = function init() {
+		const root = this.getRoot();
+		this.draggable(root.querySelector(".titlebar"));
+		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
+		root.querySelector(".titlebar .close").title = DB.getMessage(2202, "");
+	};
+	/**
+	* OnCreate: fill the viewer. UIWindowMgr::MakeWindow puts the window at
+	* (100, 100).
+	*/
+	NavigationHelp.onAppend = function onAppend() {
+		const viewer = this.getRoot().querySelector(".viewer");
+		viewer.textContent = "";
+		helpLines((id) => DB.getMessage(id, "")).forEach((text) => {
+			const line = document.createElement("div");
+			line.className = "line";
+			line.textContent = text;
+			viewer.appendChild(line);
+		});
+		viewer.scrollTop = 0;
+		this._host.style.left = "100px";
+		this._host.style.top = "100px";
+		this._host.style.width = `${HELP_SIZE.width}px`;
+		this._host.style.height = `${HELP_SIZE.height}px`;
+	};
+	/**
+	* ID_HELP: close the window if it is open, else open it
+	*/
+	NavigationHelp.toggle = function toggle() {
+		if (this.__active) this.remove();
+		else this.append();
+	};
+	NavigationHelp_default = UIManager.addComponent(NavigationHelp);
+}));
+// src/UI/Components/NavigationRoadIcon/NavigationRoadIcon.html?raw
+var NavigationRoadIcon_default$2;
+var init_NavigationRoadIcon$2 = __esmMin((() => {
+	NavigationRoadIcon_default$2 = "<div id=\"NavigationRoadIcon\">\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<ui-text class=\"title\" msg=\"3203\">Navigation guide icon set</ui-text>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"slots\"><ui-image src=\"navigation_interface3/bg_roadiocn_select.bmp\"></ui-image></div>\r\n	<div class=\"marker\"><ui-image src=\"navigation_interface3/img_roadiocn_bg_select.bmp\"></ui-image></div>\r\n</div>\r\n";
+}));
+// src/UI/Components/NavigationRoadIcon/NavigationRoadIcon.css?raw
+var NavigationRoadIcon_default$1;
+var init_NavigationRoadIcon$1 = __esmMin((() => {
+	NavigationRoadIcon_default$1 = "/*\r\n * UINavigationroadiconWnd: 158x102, the title bar and bg_roadIocn_select\r\n * under it; img_roadIocn_bg_select frames the chosen icon.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#NavigationRoadIcon {\r\n	position: relative;\r\n	width: 158px;\r\n	height: 102px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#NavigationRoadIcon .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 158px;\r\n	height: 17px;\r\n}\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#NavigationRoadIcon .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#NavigationRoadIcon .titlebar .left {\r\n	left: 0;\r\n}\r\n#NavigationRoadIcon .titlebar .mid {\r\n	left: 12px;\r\n	width: 134px;\r\n}\r\n#NavigationRoadIcon .titlebar .right {\r\n	left: 146px;\r\n}\r\n/* DrawTitleBar(true): sys_base at (3, 3) */\r\n#NavigationRoadIcon .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* AddCloseButton at (width - 14, 3) */\r\n#NavigationRoadIcon .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 144px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4), cut at the close button */\r\n#NavigationRoadIcon .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 126px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* Paint: bg_roadIocn_select under the title bar */\r\n#NavigationRoadIcon .slots {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 158px;\r\n	height: 85px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The UIStaticBitmap OnCreate places over the chosen slot */\r\n#NavigationRoadIcon .marker {\r\n	position: absolute;\r\n	width: 32px;\r\n	height: 32px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n";
+}));
+// src/UI/Components/NavigationRoadIcon/NavigationRoadIcon.js
+var NavigationRoadIcon, _current, _select, NavigationRoadIcon_default;
+var init_NavigationRoadIcon = __esmMin((() => {
+	init_DBManager();
+	init_UIManager();
+	init_GUIComponent();
+	init_NavigationSubWindows();
+	init_Elements();
+	init_NavigationRoadIcon$2();
+	init_NavigationRoadIcon$1();
+	NavigationRoadIcon = new GUIComponent("NavigationRoadIcon", NavigationRoadIcon_default$1);
+	NavigationRoadIcon.render = () => NavigationRoadIcon_default$2;
+	_current = () => 1;
+	_select = () => {};
+	NavigationRoadIcon.init = function init() {
+		const root = this.getRoot();
+		const frame = root.querySelector("#NavigationRoadIcon");
+		this.draggable(root.querySelector(".titlebar"));
+		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
+		root.querySelector(".titlebar .close").title = DB.getMessage(3045, "");
+		frame.addEventListener("mouseup", (event) => {
+			if (event.button !== 0) return;
+			const rect = frame.getBoundingClientRect();
+			const slot = roadIconSlotAt(event.clientX - rect.left, event.clientY - rect.top);
+			if (slot) {
+				_select(slot);
+				this.placeMarker(slot);
+			}
+		});
+	};
+	NavigationRoadIcon.onAppend = function onAppend() {
+		this._host.style.width = `${ROAD_ICON_SIZE.width}px`;
+		this._host.style.height = `${ROAD_ICON_SIZE.height}px`;
+		this.placeMarker(_current());
+	};
+	/**
+	* Frame the chosen slot
+	*
+	* @param {number} slot - 1 to 8
+	*/
+	NavigationRoadIcon.placeMarker = function placeMarker(slot) {
+		const marker = this.getRoot().querySelector(".marker");
+		const { x, y } = roadIconMarker(slot);
+		marker.style.left = `${x}px`;
+		marker.style.top = `${y}px`;
+	};
+	/**
+	* ID_BUTTON1: close the window if it is open, else open it over the
+	* navigation window's bottom right corner
+	*
+	* @param {HTMLElement} navigation - the navigation window's host
+	* @param {function(): number} current - the icon in use
+	* @param {function(number)} select - set the icon
+	*/
+	NavigationRoadIcon.toggle = function toggle(navigation, current, select) {
+		if (this.__active) {
+			this.remove();
+			return;
+		}
+		_current = current;
+		_select = select;
+		this.append();
+		const rect = navigation.getBoundingClientRect();
+		const { x, y } = roadIconPosition({
+			left: navigation.offsetLeft,
+			top: navigation.offsetTop,
+			width: rect.width,
+			height: rect.height
+		});
+		this._host.style.left = `${Math.max(0, x)}px`;
+		this._host.style.top = `${Math.max(0, y)}px`;
+	};
+	NavigationRoadIcon_default = UIManager.addComponent(NavigationRoadIcon);
+}));
+// src/UI/Components/NavigationRouteList/NavigationRouteList.html?raw
+var NavigationRouteList_default$2;
+var init_NavigationRouteList$2 = __esmMin((() => {
+	NavigationRouteList_default$2 = "<div id=\"NavigationRouteList\">\r\n	<div class=\"body\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<ui-text class=\"title\" msg=\"3204\">navigation UI</ui-text>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"list\"></div>\r\n	<div class=\"btnbar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/btnbar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/btnbar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/btnbar_right.bmp\"></ui-image></div>\r\n	</div>\r\n</div>\r\n";
+}));
+// src/UI/Components/NavigationRouteList/NavigationRouteList.css?raw
+var NavigationRouteList_default$1;
+var init_NavigationRouteList$1 = __esmMin((() => {
+	NavigationRouteList_default$1 = "/*\r\n * UINavigationRuideWnd: 150x338, DrawPanelBackground (white, a 0xCECECE rim)\r\n * under the title bar, a one-row button bar at the bottom, and the route in\r\n * a UIListBox_NaviSearch at (2, 20), 146x293.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#NavigationRouteList {\r\n	position: relative;\r\n	width: 150px;\r\n	height: 338px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#NavigationRouteList .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 150px;\r\n	height: 17px;\r\n}\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#NavigationRouteList .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	background-repeat: repeat-x;\r\n}\r\n#NavigationRouteList .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#NavigationRouteList .titlebar .left {\r\n	left: 0;\r\n}\r\n#NavigationRouteList .titlebar .mid {\r\n	left: 12px;\r\n	width: 126px;\r\n}\r\n#NavigationRouteList .titlebar .right {\r\n	left: 138px;\r\n}\r\n/* DrawTitleBar(true): sys_base at (3, 3) */\r\n#NavigationRouteList .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* AddCloseButton at (width - 14, 3) */\r\n#NavigationRouteList .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 136px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#NavigationRouteList .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 114px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n#NavigationRouteList .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 150px;\r\n	height: 321px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n	border-radius: 0 0 3px 3px;\r\n}\r\n\r\n/* DrawButtonBar(0, 0, 1): btnbar_left, btnbar_mid tiled, btnbar_right, 21px high */\r\n#NavigationRouteList .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 317px;\r\n	width: 150px;\r\n	height: 21px;\r\n}\r\n#NavigationRouteList .btnbar .piece {\r\n	height: 21px;\r\n}\r\n#NavigationRouteList .btnbar .left {\r\n	left: 0;\r\n	width: 21px;\r\n}\r\n#NavigationRouteList .btnbar .mid {\r\n	left: 21px;\r\n	width: 108px;\r\n}\r\n#NavigationRouteList .btnbar .right {\r\n	left: 129px;\r\n	width: 21px;\r\n}\r\n\r\n/*\r\n * UIListBox_NaviSearch::Paint: white, its last column 0xDEDEEB, 16px rows;\r\n * the icon at (3, top), the text 11px right of it.\r\n */\r\n#NavigationRouteList .list {\r\n	position: absolute;\r\n	left: 2px;\r\n	top: 20px;\r\n	width: 146px;\r\n	height: 293px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border-right: 1px solid #dedeeb;\r\n	overflow: hidden;\r\n}\r\n/* UIScrollBar_Navi (NaviScrollBar.js), over the list's last 7 columns */\r\n#NavigationRouteList .navi-scrollbar {\r\n	z-index: 1;\r\n}\r\n#NavigationRouteList .row {\r\n	position: relative;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	padding-left: 14px;\r\n	white-space: pre;\r\n	overflow: hidden;\r\n}\r\n/* FillRegion(0, row, width, lineHeight - 1, selectionColor) */\r\n#NavigationRouteList .row.selected {\r\n	background: linear-gradient(to bottom, #cedeff 15px, transparent 15px);\r\n}\r\n#NavigationRouteList .row .icon {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 0;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n}\r\n";
+}));
+// src/UI/Components/NavigationRouteList/NavigationRouteList.js
+var NavigationRouteList, _icons, _onRouteChanged, NavigationRouteList_default;
+var init_NavigationRouteList = __esmMin((() => {
+	init_Client();
+	init_DBManager();
+	init_Renderer();
+	init_UIManager();
+	init_GUIComponent();
+	init_NavigationRouteState();
+	init_NaviScrollBar();
+	init_NavigationSubWindows();
+	init_Elements();
+	init_NavigationRouteList$2();
+	init_NavigationRouteList$1();
+	NavigationRouteList = new GUIComponent("NavigationRouteList", NavigationRouteList_default$1);
+	NavigationRouteList.render = () => NavigationRouteList_default$2;
+	_icons = {};
+	_onRouteChanged = null;
+	NavigationRouteList.init = function init() {
+		const root = this.getRoot();
+		this.draggable(root.querySelector(".titlebar"));
+		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
+		root.querySelector(".titlebar .close").title = DB.getMessage(3045, "");
+		const list = root.querySelector(".list");
+		list.addEventListener("mousedown", (event) => {
+			const row = event.target.closest(".row");
+			list.querySelectorAll(".row.selected").forEach((node) => node.classList.remove("selected"));
+			if (row) row.classList.add("selected");
+		});
+		list.addEventListener("dblclick", () => this.refresh());
+		Object.keys(ROUTE_ICONS).forEach((kind) => {
+			Client.loadFile(DB.INTERFACE_PATH + ROUTE_ICONS[kind], (uri) => {
+				_icons[kind] = uri;
+				root.querySelectorAll(`.row .icon[data-kind="${kind}"]`).forEach((icon) => {
+					icon.style.backgroundImage = `url(${uri})`;
+				});
+			});
+		});
+	};
+	NavigationRouteList.onAppend = function onAppend() {
+		this._host.style.width = `${ROUTE_LIST_SIZE.width}px`;
+		this._host.style.height = `${ROUTE_LIST_SIZE.height}px`;
+		_onRouteChanged = () => {
+			if (routeRows(getNavigationRoute()).length) this.refresh();
+			else this.remove();
+		};
+		document.addEventListener("roBrowserNavigationRouteChanged", _onRouteChanged);
+		this.refresh();
+	};
+	NavigationRouteList.onRemove = function onRemove() {
+		if (_onRouteChanged) {
+			document.removeEventListener("roBrowserNavigationRouteChanged", _onRouteChanged);
+			_onRouteChanged = null;
+		}
+	};
+	/**
+	* RefreshRoute: the list again, from the current route
+	*/
+	NavigationRouteList.refresh = function refresh() {
+		const list = this.getRoot().querySelector(".list");
+		list.textContent = "";
+		routeRows(getNavigationRoute()).forEach(({ icon, text }) => {
+			const row = document.createElement("div");
+			row.className = "row";
+			const image = document.createElement("div");
+			image.className = "icon";
+			image.dataset.kind = icon;
+			if (_icons[icon]) image.style.backgroundImage = `url(${_icons[icon]})`;
+			row.appendChild(image);
+			row.appendChild(document.createTextNode(text));
+			list.appendChild(row);
+		});
+		if (!list._naviScroll) list._naviScroll = attachNaviScrollBar(list);
+		list._naviScroll.scrollTo(0);
+	};
+	/**
+	* NAVI_BUTTON_ROAD_LIST: close the window if it is open, else open it
+	* beside the navigation window, when there is a route to show
+	*
+	* @param {HTMLElement} navigation - the navigation window's host
+	*/
+	NavigationRouteList.toggle = function toggle(navigation) {
+		if (this.__active) {
+			this.remove();
+			return;
+		}
+		if (!routeRows(getNavigationRoute()).length) return;
+		this.append();
+		const rect = navigation.getBoundingClientRect();
+		const { x, y } = routeListPosition({
+			left: navigation.offsetLeft,
+			top: navigation.offsetTop,
+			width: rect.width
+		}, Renderer.width, Renderer.height);
+		this._host.style.left = `${x}px`;
+		this._host.style.top = `${y}px`;
+	};
+	/**
+	* Close the window, if open (the route was cleared)
+	*/
+	NavigationRouteList.close = function close() {
+		if (this.__active) this.remove();
+	};
+	NavigationRouteList_default = UIManager.addComponent(NavigationRouteList);
+}));
+// src/UI/Components/Navigation/Navigation.js
+/**
+* Async image create helper
+*/
+function createAsyncImage() {
+	const img = new Image();
+	img.decoding = "async";
+	return img;
+}
+function normalizeGrfPath(path) {
+	return String(path || "").replace(/\\/g, "/").replace(/^\/+/, "");
+}
+function uniqueList(list) {
+	const seen = {};
+	const out = [];
+	for (let i = 0; i < list.length; i++) {
+		const item = normalizeGrfPath(list[i]);
+		if (!item || seen[item]) continue;
+		seen[item] = true;
+		out.push(item);
+	}
+	return out;
+}
+function getMonsterBasePreviewPath(result) {
+	const id = Number(result && result.id);
+	if (Number.isFinite(id) && id > 0) try {
+		const bodyPath = DB.getBodyPath(id, 0);
+		if (bodyPath) return bodyPath;
+	} catch (_e) {}
+	if (result && result.sprite) return "data/sprite/monster/" + String(result.sprite).toLowerCase();
+	return "";
+}
+function getMonsterSpriteCandidatePaths(result) {
+	const basePath = getMonsterBasePreviewPath(result);
+	const paths = [];
+	if (basePath) paths.push(basePath);
+	if (result && result.sprite) {
+		const spriteName = String(result.sprite).toLowerCase();
+		paths.push("data/sprite/¸ó½ºÅÍ/" + spriteName);
+		paths.push("data/sprite/monster/" + spriteName);
+	}
+	return uniqueList(paths);
+}
+function getNpcSpriteCandidatePaths(result) {
+	const ids = [
+		result && result.classId,
+		result && result.npcClassId,
+		result && result.jobId,
+		result && result.id
+	];
+	const paths = [];
+	for (let i = 0; i < ids.length; i++) {
+		const id = Number(ids[i]);
+		if (!Number.isFinite(id) || !id) continue;
+		try {
+			const bodyPath = DB.getBodyPath(id, 0);
+			if (bodyPath) paths.push(bodyPath);
+		} catch (_e) {}
+	}
+	return uniqueList(paths);
+}
+function getActorSpriteCandidatePaths(result) {
+	if (result && result.type === "NPC") return getNpcSpriteCandidatePaths(result);
+	return getMonsterSpriteCandidatePaths(result);
+}
+function getActorPreviewCacheKey(result) {
+	if (!result) return "";
+	if (result.type === "NPC") return "NPC:" + (Number(result.classId || result.npcClassId || result.jobId || result.id) || result.name || "");
+	return "MOB:" + (Number(result.id) || result.sprite || result.name || "");
+}
+function stopAnimatedSpritePreview(holder) {
+	if (!holder) return;
+	const state = holder._navSpriteState;
+	if (state) {
+		state.stopped = true;
+		if (state.timer) clearInterval(state.timer);
+	}
+	holder._navSpriteState = null;
+}
+function buildSpritePreviewRuntime(sprData, actData) {
+	const entity = new Entity();
+	entity.effectColor.set([
+		1,
+		1,
+		1,
+		1
+	]);
+	return {
+		sprite: sprData,
+		action: actData,
+		entity,
+		position: new Uint16Array([0, 0]),
+		offscreen: null,
+		fits: {}
+	};
+}
+function renderActorPreviewFrame(runtime, animation, offscreen, offCtx, originX, originY) {
+	offCtx.setTransform(1, 0, 0, 1, 0, 0);
+	offCtx.clearRect(0, 0, offscreen.width, offscreen.height);
+	offCtx.imageSmoothingEnabled = false;
+	SpriteRenderer.bind2DContext(offCtx, originX, originY + SPRITE_2D_LIFT);
+	for (let i = 0; i < animation.layers.length; i++) runtime.entity.renderLayer(animation.layers[i], runtime.sprite, runtime.sprite, 1, runtime.position, false);
+}
+/**
+* The ink box of what was drawn, against the origin
+*/
+function spriteInkBox(ctx, width, height, originX, originY) {
+	const pixels = ctx.getImageData(0, 0, width, height).data;
+	let minX = width;
+	let minY = height;
+	let maxX = -1;
+	let maxY = -1;
+	for (let y = 0; y < height; y++) {
+		const row = y * width * 4;
+		for (let x = 0; x < width; x++) if (pixels[row + x * 4 + 3]) {
+			minX = Math.min(minX, x);
+			maxX = Math.max(maxX, x);
+			minY = Math.min(minY, y);
+			maxY = Math.max(maxY, y);
+		}
+	}
+	if (maxX < 0) return null;
+	return {
+		left: minX - originX,
+		top: minY - originY,
+		right: maxX + 1 - originX,
+		bottom: maxY + 1 - originY
+	};
+}
+function drawSpritePreview(canvas, runtime, elapsed, background, size = SPRITE_BOX) {
+	const action = runtime.action.actions[0];
+	if (!action || !action.animations || !action.animations.length) return;
+	if (!runtime.offscreen) {
+		runtime.offscreen = document.createElement("canvas");
+		runtime.offscreen.width = 400;
+		runtime.offscreen.height = 400;
+		runtime.offCtx = runtime.offscreen.getContext("2d", { willReadFrequently: true });
+	}
+	const offscreen = runtime.offscreen;
+	const offCtx = runtime.offCtx;
+	if (!runtime.fits[size]) {
+		renderActorPreviewFrame(runtime, action.animations[0], offscreen, offCtx, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y);
+		const box = spriteInkBox(offCtx, offscreen.width, offscreen.height, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y);
+		if (!box) return;
+		runtime.fits[size] = fitSpriteFrame(box, size, size);
+	}
+	const count = action.animations.length;
+	const index = Math.min(count - 1, Math.max(0, Math.trunc(elapsed % SPRITE_INTERVAL * (count / SPRITE_INTERVAL))));
+	renderActorPreviewFrame(runtime, action.animations[index], offscreen, offCtx, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y);
+	const fit = runtime.fits[size];
+	const ctx = canvas.getContext("2d");
+	ctx.setTransform(1, 0, 0, 1, 0, 0);
+	ctx.clearRect(0, 0, canvas.width, canvas.height);
+	ctx.imageSmoothingEnabled = false;
+	if (imageReady(background)) ctx.drawImage(background, fit.x - Math.trunc(background.naturalWidth / 2), fit.y - Math.trunc(background.naturalHeight / 2));
+	ctx.drawImage(offscreen, fit.x - SPRITE_ORIGIN_X * fit.scale, fit.y - SPRITE_ORIGIN_Y * fit.scale, offscreen.width * fit.scale, offscreen.height * fit.scale);
+}
+/**
+* Load an npc's or mob's sprite and animate it in `canvas` (held by `holder`)
+*/
+function loadSpritePreview(holder, canvas, result, background, size = SPRITE_BOX) {
+	stopAnimatedSpritePreview(holder);
+	canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+	const cacheKey = getActorPreviewCacheKey(result);
+	if (!cacheKey) return;
+	const state = {
+		stopped: false,
+		timer: null
+	};
+	holder._navSpriteState = state;
+	const start = (runtime) => {
+		if (state.stopped) return;
+		const startedAt = Date.now();
+		const draw = () => drawSpritePreview(canvas, runtime, Date.now() - startedAt, background, size);
+		draw();
+		state.timer = setInterval(draw, 50);
+	};
+	if (_spritePreviewCache[cacheKey]) {
+		start(_spritePreviewCache[cacheKey]);
+		return;
+	}
+	const candidates = getActorSpriteCandidatePaths(result);
+	let index = 0;
+	const tryNext = () => {
+		if (state.stopped || index >= candidates.length) return;
+		const basePath = candidates[index++].replace(/\.(spr|act)$/i, "");
+		Client.loadFile(basePath + ".spr", (sprData) => {
+			if (!sprData || !sprData.frames) {
+				tryNext();
+				return;
+			}
+			Client.loadFile(basePath + ".act", (actData) => {
+				if (!actData || !actData.actions) {
+					tryNext();
+					return;
+				}
+				const runtime = buildSpritePreviewRuntime(sprData, actData);
+				_spritePreviewCache[cacheKey] = runtime;
+				start(runtime);
+			}, tryNext);
+		}, tryNext, { to_rgba: true });
+	};
+	tryNext();
+}
+function setSelectedRoadIcon(index) {
+	index = Math.max(1, Math.min(8, Number(index) || 1));
+	_selectedRoadIconIndex = index;
+	if (NavigationFootstep && typeof NavigationFootstep.setRoadIcon === "function") NavigationFootstep.setRoadIcon(index);
+	updateSelectedRoadIconButton(Navigation$1.getRoot && Navigation$1.getRoot());
+	if (_path && _path.length > 1) {
+		clearWorldFootsteps();
+		resetFootstepProgress();
+	}
+}
+/**
+* ShowRouteResult(result, NAVIGATION_RESULT_DISPLAY_CHAT): MSI_NAVIGATION_PRINT_S in the chat, 0x62B0FF
+*/
+function printRouteResult(messageId) {
+	const text = getWindowMessage(2315, "%s").replace("%s", getWindowMessage(messageId));
+	ChatBox_default.addText(text, ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#FFB062");
+}
+/**
+* Whether a cell of the loaded map can be walked on
+*/
+function isLoadedCellWalkable(mapName, x, y) {
+	if (!_mapData || _mapData.map !== mapName || !_mapData.cellTypes) return true;
+	if (x < 0 || y < 0 || x >= _mapData.width || y >= _mapData.height) return false;
+	return !!(_mapData.cellTypes[x + y * _mapData.width] & _mapData.walkableType);
+}
+/**
+* Normalize a map name (remove .gat extension)
+*/
+function normalizeMapName(mapName) {
+	mapName = String(mapName || "").replace(/\.gat$/, "").toLowerCase();
+	mapName = mapName.replace(/^(.+)_[a-d]$/, "$1");
+	return mapName;
+}
+/**
+* Get the current map name
+*/
+function getCurrentMap() {
+	if (MapRenderer && MapRenderer.currentMap) return normalizeMapName(MapRenderer.currentMap);
+}
+/**
+* Get the current player position
+*/
+function getPlayerPosition() {
+	if (!SessionStorage_default.Entity || !SessionStorage_default.Entity.position) return {
+		x: 0,
+		y: 0
+	};
+	return {
+		x: Math.ceil(SessionStorage_default.Entity.position[0]),
+		y: Math.ceil(SessionStorage_default.Entity.position[1])
+	};
+}
+/**
+* The cell the player stands in (CGameMode::PlayerCell), for what the floor route draws
+*/
+function getPlayerCell() {
+	if (!SessionStorage_default.Entity || !SessionStorage_default.Entity.position) return null;
+	return {
+		x: Math.round(SessionStorage_default.Entity.position[0]),
+		y: Math.round(SessionStorage_default.Entity.position[1])
+	};
+}
+/**
+* Remove all navigation route footsteps from the 3D floor.
+*/
+function clearWorldFootsteps() {
+	if (_navigationFootstepMarkers.length > 0) EffectManager.remove(null, _navigationFootstepOwnerAID);
+	_navigationFootstepKey = "";
+	_navigationFootstepMap = "";
+	_navigationFootstepMarkers = [];
+}
+/**
+* Build a stable signature for the current floor route.
+*/
+function getFootstepPathKey(mapName, path) {
+	if (!mapName || !path || !path.length) return "";
+	const first = path[0];
+	const last = path[path.length - 1];
+	const middle = path[Math.floor(path.length / 2)] || first;
+	return [
+		mapName,
+		path.length,
+		first.x,
+		first.y,
+		middle.x,
+		middle.y,
+		last.x,
+		last.y
+	].join(":");
+}
+/**
+* Build a stable key for the current navigation segment. It intentionally does
+* not include the player's X/Y position, otherwise the route would recalculate
+* every time the player walks one cell. The segment is recalculated only when
+* the current map, final target, or Services mode changes.
+*/
+function getSegmentRequestKey(currentMap, finalTargetData) {
+	if (!currentMap || !finalTargetData) return "";
+	return [
+		normalizeMapName(currentMap),
+		normalizeMapName(finalTargetData.map),
+		Math.floor(Number(finalTargetData.x) || 0),
+		Math.floor(Number(finalTargetData.y) || 0),
+		getAllowedWarpTypes().join("-")
+	].join(":");
+}
+/**
+* Reset only the current calculated segment markers, not the final target.
+*/
+function resetFootstepProgress() {
+	_navigationFootstepKey = "";
+}
+function resetSegmentTracking() {
+	_currentSegmentRequestKey = "";
+	_pendingSegmentRequestKey = "";
+	resetFootstepProgress();
+}
+function getNavigationTick() {
+	return Renderer && Number.isFinite(Renderer.tick) ? Renderer.tick : Date.now();
+}
+function requestNavigationRecalculateFromPlayer(reason) {
+	if (!_finalTargetData || _pathUpdateLock) return false;
+	const currentMap = getCurrentMap();
+	const currentPos = getPlayerPosition();
+	if (!currentMap || !currentPos) return false;
+	const now = getNavigationTick();
+	if (_navigationBacktrackRecalculateTick && now - _navigationBacktrackRecalculateTick < _navigationBacktrackRecalculateThrottle) return false;
+	_navigationBacktrackRecalculateTick = now;
+	_currentSegmentRequestKey = "";
+	_pendingSegmentRequestKey = "";
+	resetFootstepProgress();
+	Navigation$1.navigateTo({
+		startMap: currentMap,
+		startX: currentPos.x,
+		startY: currentPos.y,
+		endMap: _finalTargetData.airshipMap || _finalTargetData.map,
+		endX: _finalTargetData.x,
+		endY: _finalTargetData.y,
+		displayName: _finalTargetData.displayName,
+		isNpc: _finalTargetData.isNpc,
+		mapOnly: _finalTargetData.mapOnly,
+		force: true,
+		resumeSegment: true,
+		silentRecalculate: true,
+		recalculateReason: reason || "backtrack"
+	});
+	return true;
+}
+/**
+* An interface bitmap as an Image, loaded once
+*/
+function getInterfaceImage(path) {
+	if (_interfaceImages[path]) return _interfaceImages[path];
+	const image = createAsyncImage();
+	_interfaceImages[path] = image;
+	Client.loadFile(DB.INTERFACE_PATH + path, (dataURI) => {
+		if (typeof dataURI === "string") image.src = dataURI;
+	});
+	return image;
+}
+function imageReady(image) {
+	return !!(image && image.complete && image.naturalWidth);
+}
+/**
+* The Navi_* tables by map, built again when they change
+*/
+function getNaviInfos() {
+	const tables = DB.getNaviTables();
+	const names = tables.names;
+	const key = [
+		tables.revision,
+		tables.maps.length,
+		tables.npcs.length,
+		tables.mobs.length,
+		Object.keys(names.npc).length,
+		Object.keys(names.map).length,
+		Object.keys(names.mob).length
+	].join(":");
+	if (!_naviInfos || key !== _naviInfosKey) {
+		const translate = (rows, table) => rows.map((row) => {
+			const translated = row && table[row[4]];
+			if (!translated) return row;
+			const copy = Array.from(row);
+			copy[4] = translated;
+			return copy;
+		});
+		_naviInfos = buildNaviInfos(tables.maps, translate(tables.npcs, names.npc), translate(tables.mobs, names.mob), (name, title) => {
+			if (title && names.map[title]) return names.map[title];
+			const displayName = DB.getNaviMapDisplayName(name);
+			return displayName && displayName !== name ? displayName : String(title || name);
+		});
+		_naviInfosKey = key;
+	}
+	return _naviInfos;
+}
+/**
+* A map's Navi_Map entry (CNavigationManager::FindObject)
+*/
+function getNaviInfo(mapName) {
+	mapName = normalizeMapName(mapName);
+	return getNaviInfos().find((info) => info.name === mapName) || null;
+}
+/**
+* The size the route is fitted with: Navi_Map's, else the map's own
+*/
+function getNaviMapSize(mapName) {
+	const info = getNaviInfo(mapName);
+	if (info && info.width > 0 && info.height > 0) return {
+		width: info.width,
+		height: info.height
+	};
+	if (_mapData && _mapData.map === normalizeMapName(mapName) && _mapData.width) return {
+		width: _mapData.width,
+		height: _mapData.height
+	};
+	return null;
+}
+function getMapTitle(mapName) {
+	const info = getNaviInfo(mapName);
+	return info ? info.title : DB.getNaviMapDisplayName(mapName) || mapName;
+}
+function getWindowMessage(id, fallback) {
+	return DB.getMessage(id, fallback || "");
+}
+/**
+* The route's texts for the window (CNavigationManager::DestinationTitle and the others)
+*/
+function getRouteTexts() {
+	if (!_finalTargetData || !_finalTargetData.map) {
+		if (_replayTarget) return routeTexts({
+			target: {
+				map: getCurrentMap(),
+				x: _replayTarget.x,
+				y: _replayTarget.y
+			},
+			title: getMapTitle,
+			getMessage: (id) => getWindowMessage(id)
+		});
+		return routeTexts({});
+	}
+	const currentMap = getCurrentMap();
+	const finalMap = normalizeMapName(_finalTargetData.map);
+	let node = null;
+	if (_targetData && finalMap !== currentMap) node = {
+		map: currentMap,
+		x: Math.floor(_targetData.x),
+		y: Math.floor(_targetData.y)
+	};
+	const target = {
+		map: finalMap,
+		x: _finalTargetData.mapOnly ? 0 : Math.floor(Number(_finalTargetData.x) || 0),
+		y: Math.floor(Number(_finalTargetData.y) || 0)
+	};
+	return routeTexts({
+		node,
+		target,
+		title: getMapTitle,
+		getMessage: (id) => getWindowMessage(id)
+	});
+}
+/**
+* Put the route's texts in the route view and the minimized window
+*/
+function refreshRouteTexts() {
+	const root = Navigation$1.getRoot && Navigation$1.getRoot();
+	if (!root) return;
+	const texts = getRouteTexts();
+	root.querySelector(".destination-title").textContent = texts.destinationTitle;
+	root.querySelector(".destination-text").textContent = texts.destinationText;
+	root.querySelector(".route-text").textContent = texts.routeText;
+	root.querySelector(".mini").classList.toggle("has-route", !!texts.destinationText);
+	root.querySelector(".mini-current").textContent = texts.destinationText ? texts.selectedNodeText : "";
+	root.querySelector(".mini-target").textContent = texts.destinationText ? texts.subDestinationText : "";
+}
+function getAllowedWarpTypes() {
+	if (_allowServices) return WALK_NAV_LINK_TYPES.concat(SERVICE_NAV_LINK_TYPES);
+	return WALK_NAV_LINK_TYPES.slice();
+}
+function updateSelectedRoadIconButton(root) {
+	if (!root) return;
+	const button = root.querySelector(".roadicon-button");
+	if (!button) return;
+	const index = Math.max(1, Math.min(8, Number(_selectedRoadIconIndex) || 1));
+	button.setAttribute("bg", "navigation_interface3/btn_roadiocn_select" + index + "_normal.bmp");
+	button.setAttribute("hover", "navigation_interface3/btn_roadiocn_select" + index + "_over.bmp");
+	button.setAttribute("down", "navigation_interface3/btn_roadiocn_select" + index + "_press.bmp");
+}
+/**
+* A UICheckBox: checkbox_1 when checked, checkbox_0 when not
+*/
+function setCheck(element, checked) {
+	element.classList.toggle("checked", !!checked);
+	const box = element.querySelector(".box");
+	const path = checked ? "checkbox_1.bmp" : "checkbox_0.bmp";
+	if (box.getAttribute("data-src") !== path) {
+		box.setAttribute("data-src", path);
+		box.innerHTML = "<ui-image src=\"" + path + "\"></ui-image>";
+	}
+}
+/**
+* The search result in the shape the world map and the route overlay read
+*/
+function legacyResultOf(state) {
+	if (!state || !state.object) return null;
+	if (state.type === TARGET$3.NPC) {
+		const npc = state.object;
+		return {
+			type: "NPC",
+			id: npc.index,
+			classId: npc.index,
+			name: npc.name,
+			mapName: npc.info.name,
+			x: npc.x,
+			y: npc.y,
+			spawns: [{
+				mapName: npc.info.name,
+				x: npc.x,
+				y: npc.y
+			}]
+		};
+	}
+	if (state.type === TARGET$3.MOB) {
+		const mob = state.object;
+		const count = mobCount(mob);
+		return {
+			type: "MOB",
+			id: mobJob(mob),
+			sprite: mob.title,
+			name: mob.name,
+			mapName: mob.info.name,
+			spawns: [{
+				mapName: mob.info.name,
+				amount: count,
+				rateLabel: getSpawnRateLabel(count)
+			}]
+		};
+	}
+	return {
+		type: "MAP",
+		id: state.object.name,
+		name: state.object.title,
+		mapName: state.object.name
+	};
+}
+/**
+* The map picture for a map (LoadTargetPreview): the map's bmp, Interior.bmp
+* for an indoor map, NoImage.bmp when there is none
+*/
+function getMapPreviewPath(mapName) {
+	const info = getNaviInfo(mapName);
+	if (info && info.type !== 5001 && info.type !== 5005) return DB.INTERFACE_PATH + "navigation_interface/interior.bmp";
+	return getNavigationMapPreviewPath(mapName);
+}
+function loadPreviewMap(mapName) {
+	if (_previewMapName === mapName && _previewMapImage) return;
+	_previewMapName = mapName;
+	const image = createAsyncImage();
+	_previewMapImage = image;
+	const noImage = () => {
+		Client.loadFile(DB.INTERFACE_PATH + "navigation_interface/noimage.bmp", (dataURI) => {
+			if (typeof dataURI === "string") image.src = dataURI;
+		});
+	};
+	Client.loadFile(getMapPreviewPath(mapName), (dataURI) => {
+		if (typeof dataURI === "string") image.src = dataURI;
+		else noImage();
+	}, noImage);
+}
+/**
+* DrawMapTexture: black, then the picture scaled to `size` by its width
+*/
+function drawMapTexture(ctx, image, x, y, size) {
+	ctx.fillStyle = "black";
+	ctx.fillRect(x, y, size, size);
+	if (imageReady(image)) {
+		const scale = size / image.naturalWidth;
+		ctx.drawImage(image, x, y, image.naturalWidth * scale, image.naturalHeight * scale);
+	}
+}
+/**
+* The search view's lists, picture and lines (FillRouteGroups, SelectRoute,
+* LoadTargetPreview, BuildTargetRouteLines)
+*/
+function renderSearchView() {
+	const root = Navigation$1.getRoot && Navigation$1.getRoot();
+	if (!root) return;
+	const summary = root.querySelector(".summary");
+	summary.textContent = _searchText ? formatNumber$1(getWindowMessage(MSI$14.SEARCH_02, "Search result[%d]"), _paths.length) : getWindowMessage(MSI$14.SEARCH_01, "Search result");
+	fillNaviList(root.querySelector(".road-list"), routeGroupRows(_paths, _states), _selectedPath, (index) => {
+		selectRoute(index);
+	});
+	const path = _selectedPath >= 0 ? _paths[_selectedPath] : null;
+	fillNaviList(root.querySelector(".search-list"), pathRows(path, _states, (id) => getWindowMessage(id)), _selectedPathNode, (index) => {
+		selectRouteNode(index);
+	});
+	renderTargetPreview(root);
+	Navigation$1.updateAirshipButton();
+}
+/**
+* UIListBox_NaviSearch rows: the icon, then the text
+*/
+function fillNaviList(list, rows, selected, onSelect) {
+	const key = rows.map((row) => row.icon + ":" + row.text).join("\n");
+	const changed = list._naviRowsKey !== key;
+	list._naviRowsKey = key;
+	list.textContent = "";
+	rows.forEach((row, index) => {
+		const element = document.createElement("div");
+		element.className = "row" + (index === selected ? " selected" : "");
+		if (NAVI_ICON_FILES[row.icon]) {
+			const icon = document.createElement("span");
+			icon.className = "icon";
+			icon.innerHTML = "<ui-image src=\"" + NAVI_ICON_FILES[row.icon] + "\"></ui-image>";
+			element.appendChild(icon);
+		}
+		element.appendChild(document.createTextNode(row.text));
+		element.addEventListener("mousedown", (event) => event.stopPropagation());
+		element.addEventListener("click", () => onSelect(index));
+		list.appendChild(element);
+	});
+	if (!list._naviScroll) list._naviScroll = attachNaviScrollBar(list);
+	if (changed) list._naviScroll.scrollTo(0);
+	else list._naviScroll.refresh();
+}
+/**
+* The chosen entry: its sprite (npc, mob), its map and its lines (Paint)
+*/
+function renderTargetPreview(root) {
+	const preview = root.querySelector(".preview");
+	const lines = root.querySelector(".preview-lines");
+	const mapCanvas = root.querySelector(".preview-map");
+	const state = _currentState;
+	lines.textContent = "";
+	preview.classList.toggle("has-map", !!state);
+	const isObject = !!state && (state.type === TARGET$3.NPC || state.type === TARGET$3.MOB);
+	preview.classList.toggle("object", isObject);
+	if (!state) {
+		stopAnimatedSpritePreview(preview);
+		return;
+	}
+	for (const line of targetLines(state, (id) => getWindowMessage(id))) {
+		const element = document.createElement("div");
+		element.className = "preview-line" + (line.boss ? " boss" : "");
+		element.style.position = "absolute";
+		element.style.left = line.x - 139 + "px";
+		element.style.top = line.y - 44 + "px";
+		element.textContent = line.text;
+		lines.appendChild(element);
+	}
+	const box = previewMapBox(state);
+	mapCanvas.style.left = box.x - 139 + "px";
+	mapCanvas.style.top = box.y - 44 + "px";
+	mapCanvas.style.width = box.size + "px";
+	mapCanvas.style.height = box.size + "px";
+	mapCanvas.width = box.size;
+	mapCanvas.height = box.size;
+	loadPreviewMap(state.type === TARGET$3.MAP || state.type === TARGET$3.CELL ? state.object.name : state.object.info.name);
+	const drawPreviewMap = () => {
+		if (_currentState !== state) return;
+		drawMapTexture(mapCanvas.getContext("2d"), _previewMapImage, 0, 0, box.size);
+	};
+	drawPreviewMap();
+	if (!imageReady(_previewMapImage)) _previewMapImage.addEventListener("load", drawPreviewMap, { once: true });
+	if (isObject) loadSpritePreview(preview, root.querySelector(".preview-sprite"), legacyResultOf(state), getInterfaceImage("Anibackground.bmp"));
+	else stopAnimatedSpritePreview(preview);
+}
+/**
+* ID_SELECT_ITEM: a group is chosen, its first entry shown (SelectRoute, SelectNodeState)
+*/
+function selectRoute(index) {
+	_selectedPath = index;
+	_selectedPathNode = 0;
+	selectNodeState();
+	renderSearchView();
+}
+/**
+* NAVI_SEARCH_LIST: an entry of the group is chosen (SelectRouteNode)
+*/
+function selectRouteNode(index) {
+	_selectedPathNode = index;
+	if (!selectNodeState()) {
+		_selectedPathNode = 0;
+		selectNodeState();
+	}
+	renderSearchView();
+}
+/**
+* SelectNodeState: the chosen entry becomes the one shown
+*/
+function selectNodeState() {
+	const path = _paths[_selectedPath];
+	if (path && _selectedPathNode >= 0 && _selectedPathNode < path.length) {
+		_currentState = _states[path[_selectedPathNode]];
+		publishWorldMapSearchResult(legacyResultOf(_currentState), path.map((index) => legacyResultOf(_states[index])).filter(Boolean));
+		return true;
+	}
+	_currentState = null;
+	return false;
+}
+/**
+* Where an entry leads: an npc's cell, else its map
+*/
+function stateDestination(state) {
+	if (!state || !state.object) return null;
+	if (state.type === TARGET$3.NPC) {
+		const npc = state.object;
+		return {
+			map: npc.info.name,
+			x: npc.x,
+			y: npc.y,
+			isNpc: true,
+			name: npc.name
+		};
+	}
+	if (state.type === TARGET$3.CELL) return {
+		map: state.object.name,
+		x: state.cellX,
+		y: state.cellY,
+		name: state.object.name
+	};
+	const map = state.type === TARGET$3.MAP ? state.object.name : state.object.info.name;
+	const point = DB.getNaviMapPoint(map) || {
+		x: -1,
+		y: -1
+	};
+	return {
+		map,
+		x: point.x,
+		y: point.y,
+		mapOnly: true,
+		name: state.type === TARGET$3.MOB ? state.object.name : map
+	};
+}
+/**
+* RefreshLayout: the minimized window, or the route view or the search view
+*/
+function applyLayout() {
+	const root = Navigation$1.getRoot && Navigation$1.getRoot();
+	if (!root) return;
+	const inner = root.querySelector(".Navigation");
+	inner.classList.toggle("mini-mode", !!_isMinimized);
+	inner.classList.toggle("route-mode", !_isMinimized && _displayMode === DISPLAY.ROUTE);
+	inner.classList.toggle("search-mode", !_isMinimized && _displayMode === DISPLAY.SEARCH);
+	const width = _isMinimized ? NAV_MINIMIZED_WIDTH : NAV_WINDOW_WIDTH;
+	const height = _isMinimized ? NAV_MINIMIZED_HEIGHT : NAV_WINDOW_HEIGHT;
+	if (Navigation$1._host) {
+		Navigation$1._host.style.width = width + "px";
+		Navigation$1._host.style.height = height + "px";
+	}
+	refreshRouteTexts();
+	if (_displayMode === DISPLAY.SEARCH) renderSearchView();
+	Navigation$1.updateAirshipButton();
+}
+/**
+* StoreInfo: keep the window on the screen
+*/
+function clampWindowPosition() {
+	const host = Navigation$1._host;
+	if (!host) return;
+	const margin = _isMinimized ? NAV_CLAMP_MINIMIZED_WIDTH : NAV_WINDOW_WIDTH;
+	const x = Math.max(0, Math.min(Renderer.width - margin, parseInt(host.style.left, 10) || 0));
+	const y = Math.max(0, Math.min(Renderer.height - NAV_WINDOW_HEIGHT, parseInt(host.style.top, 10) || 0));
+	host.style.left = x + "px";
+	host.style.top = y + "px";
+}
+/**
+* UIComboBox_BmpWnd with the four search types
+*/
+function initSearchType(root) {
+	const combo = root.querySelector(".search-type");
+	const label = combo.querySelector(".combo-label");
+	const list = combo.querySelector(".combo-list");
+	const options = [
+		MSI$14.ALL,
+		MSI$14.MAP,
+		MSI$14.NPC,
+		MSI$14.MOB
+	].map((id) => getWindowMessage(id));
+	list.textContent = "";
+	options.forEach((text, index) => {
+		const row = document.createElement("div");
+		row.className = "combo-row";
+		row.style.top = 1 + index * 16 + "px";
+		row.textContent = text;
+		row.addEventListener("mouseenter", () => setComboHover(index));
+		row.addEventListener("mousedown", (event) => event.stopPropagation());
+		row.addEventListener("click", (event) => {
+			event.stopPropagation();
+			combo.classList.remove("open");
+			selectSearchType(index);
+		});
+		list.appendChild(row);
+	});
+	const setComboHover = (index) => {
+		list.querySelectorAll(".combo-row").forEach((row, i) => row.classList.toggle("hover", i === index));
+	};
+	label.textContent = options[_searchType$1] || "";
+	const toggle = (event) => {
+		event.stopPropagation();
+		const open = !combo.classList.contains("open");
+		combo.classList.toggle("open", open);
+		if (open) setComboHover(_searchType$1);
+	};
+	combo.querySelector(".combo-button").addEventListener("click", toggle);
+	combo.addEventListener("mousedown", (event) => event.stopPropagation());
+	function selectSearchType(index) {
+		_searchType$1 = index;
+		label.textContent = options[index] || "";
+		_paths = selectNodePath(buildNodePaths(_states, _searchType$1), _states, _searchText);
+		_selectedPath = -1;
+		_selectedPathNode = -1;
+		_currentState = null;
+		publishWorldMapSearchResult(null);
+		renderSearchView();
+	}
+}
+function getSpawnRateLabel(amount) {
+	amount = Number(amount) || 0;
+	if (amount >= 60) return "Very High";
+	if (amount >= 25) return "High";
+	if (amount >= 10) return "Average";
+	if (amount >= 3) return "Low";
+	return "Very Low";
+}
+function getNavigationMapPreviewPath(mapName) {
+	const mapBaseName = normalizeMapName(mapName).replace(/\..*/, "");
+	let bmpPath = DB.INTERFACE_PATH.replace("data/texture/", "") + "map/" + mapBaseName + ".bmp";
+	bmpPath = bmpPath.replace(/\//g, "\\");
+	bmpPath = DB.mapalias[bmpPath] || bmpPath;
+	return "data/texture/" + bmpPath;
+}
+/**
+* Shows a search result's markers. A guide that is running keeps its route
+* (the route list reads it): the markers go over it instead of replacing it.
+*/
+function publishSearchDetail(detail) {
+	const current = getNavigationRoute();
+	if (current && current.active && !current.searchOnly) detail = Object.assign({}, current, {
+		targetType: detail.targetType,
+		targetName: detail.targetName,
+		targetSpawns: detail.targetSpawns,
+		targetEntries: detail.targetEntries
+	});
+	setNavigationRoute(detail);
+	document.dispatchEvent(new CustomEvent("roBrowserNavigationRouteChanged", { detail }));
+}
+function clearWorldMapMonsterSearchMarkers() {
+	if (typeof window === "undefined") return;
+	const current = getNavigationRoute();
+	if (!current || !current.active) return;
+	let detail;
+	if (current.searchOnly) detail = { active: false };
+	else if (Array.isArray(current.targetSpawns) && current.targetSpawns.length || Array.isArray(current.targetEntries) && current.targetEntries.length) detail = Object.assign({}, current, {
+		targetType: "",
+		targetName: "",
+		targetSpawns: [],
+		targetEntries: []
+	});
+	else return;
+	_lastPublishedNavigationRouteKey = "";
+	setNavigationRoute(detail);
+	document.dispatchEvent(new CustomEvent("roBrowserNavigationRouteChanged", { detail }));
+}
+function publishWorldMapSearchResult(result, allResults) {
+	if (!result) {
+		clearWorldMapMonsterSearchMarkers();
+		return;
+	}
+	if (result.type === "MOB" && Array.isArray(result.spawns) && result.spawns.length) {
+		const group = (Array.isArray(allResults) ? allResults : []).filter((candidate) => candidate && candidate.type === "MOB" && candidate.id === result.id);
+		const targetSpawns = (group.length ? group.flatMap((candidate) => candidate.spawns || []) : result.spawns).map((spawn) => ({
+			mapName: normalizeMapName(spawn.mapName || result.mapName || ""),
+			amount: Number(spawn.amount) || 0,
+			rateLabel: spawn.rateLabel || getSpawnRateLabel(spawn.amount)
+		}));
+		const key = [
+			"search-mob",
+			result.id || result.name || "",
+			targetSpawns.map((spawn) => [
+				spawn.mapName,
+				spawn.amount,
+				spawn.rateLabel
+			].join(",")).join(">")
+		].join(":");
+		if (key === _lastPublishedNavigationRouteKey) return;
+		_lastPublishedNavigationRouteKey = key;
+		publishSearchDetail({
+			active: true,
+			searchOnly: true,
+			startMap: "",
+			endMap: "",
+			displayName: result.name || "",
+			targetType: "MOB",
+			targetName: result.name || "",
+			targetSpawns,
+			targetEntries: [],
+			routeMaps: [],
+			points: []
+		});
+		return;
+	}
+	if (result.type === "NPC") {
+		const groupNpcs = (Array.isArray(allResults) ? allResults : []).filter((candidate) => candidate && candidate.type === "NPC");
+		const npcEntries = groupNpcs.length ? groupNpcs : Array.isArray(result.spawns) && result.spawns.length ? result.spawns : [result];
+		const seen = {};
+		const targetEntries = [];
+		for (let i = 0; i < npcEntries.length; i++) {
+			const candidate = npcEntries[i];
+			const mapName = normalizeMapName(candidate && candidate.mapName || candidate && candidate._selectedSpawn && candidate._selectedSpawn.mapName || "");
+			if (!mapName || seen[mapName]) continue;
+			seen[mapName] = true;
+			targetEntries.push({
+				mapName,
+				x: Math.floor(Number(candidate && candidate.x || candidate && candidate._selectedSpawn && candidate._selectedSpawn.x || 0)),
+				y: Math.floor(Number(candidate && candidate.y || candidate && candidate._selectedSpawn && candidate._selectedSpawn.y || 0))
+			});
+		}
+		if (!targetEntries.length) {
+			clearWorldMapMonsterSearchMarkers();
+			return;
+		}
+		const key = [
+			"search-npc",
+			result.id || result.name || "",
+			targetEntries.map((entry) => [
+				entry.mapName,
+				entry.x,
+				entry.y
+			].join(",")).join(">")
+		].join(":");
+		if (key === _lastPublishedNavigationRouteKey) return;
+		_lastPublishedNavigationRouteKey = key;
+		publishSearchDetail({
+			active: true,
+			searchOnly: true,
+			startMap: "",
+			endMap: "",
+			displayName: result.name || "",
+			targetType: "NPC",
+			targetName: result.name || "",
+			targetSpawns: [],
+			targetEntries,
+			routeMaps: [],
+			points: []
+		});
+		return;
+	}
+	clearWorldMapMonsterSearchMarkers();
+}
+function publishNavigationRoute(active, routePath, startMap, endMap, displayName) {
+	let points = [];
+	const routeMaps = [];
+	function addMap(mapName) {
+		mapName = normalizeMapName(mapName);
+		if (mapName && routeMaps.indexOf(mapName) === -1) routeMaps.push(mapName);
+	}
+	if (active) {
+		addMap(startMap);
+		points = (routePath || []).filter((point) => point && point.map).map((point) => {
+			const mapName = normalizeMapName(point.map);
+			addMap(mapName);
+			return {
+				map: mapName,
+				x: Math.floor(Number(point.x) || 0),
+				y: Math.floor(Number(point.y) || 0),
+				warpId: point.warpId || null,
+				type: point.type || null,
+				service: !!point.service,
+				name: point.name || ""
+			};
+		});
+		addMap(endMap);
+	}
+	const pointsKey = points.map((point) => [
+		point.map,
+		point.x,
+		point.y,
+		point.warpId || "",
+		point.type || "",
+		point.service ? "svc" : "walk"
+	].join(",")).join(">");
+	const mapOnly = !!(active && _finalTargetData && _finalTargetData.mapOnly);
+	const key = active ? [
+		"active",
+		normalizeMapName(startMap),
+		normalizeMapName(endMap),
+		routeMaps.join(">"),
+		pointsKey,
+		mapOnly ? "map" : "cell"
+	].join(":") : "inactive";
+	if (key === _lastPublishedNavigationRouteKey) return;
+	_lastPublishedNavigationRouteKey = key;
+	const targetResult = Navigation$1.targetResult || null;
+	const targetSpawns = targetResult && targetResult.type === "MOB" && Array.isArray(targetResult.spawns) ? targetResult.spawns.map((spawn) => ({
+		mapName: normalizeMapName(spawn.mapName || ""),
+		amount: Number(spawn.amount) || 0,
+		rateLabel: spawn.rateLabel || getSpawnRateLabel(spawn.amount)
+	})) : [];
+	const targetEntries = targetResult && targetResult.type === "NPC" ? [{
+		mapName: normalizeMapName(targetResult._selectedSpawn && targetResult._selectedSpawn.mapName || targetResult.mapName || endMap || ""),
+		x: Math.floor(Number(targetResult._selectedSpawn && targetResult._selectedSpawn.x || targetResult.x || 0)),
+		y: Math.floor(Number(targetResult._selectedSpawn && targetResult._selectedSpawn.y || targetResult.y || 0))
+	}] : [];
+	const detail = {
+		active: !!active,
+		startMap: normalizeMapName(startMap),
+		endMap: normalizeMapName(endMap),
+		displayName: displayName || "",
+		targetType: targetResult && targetResult.type ? String(targetResult.type).toUpperCase() : "",
+		targetName: targetResult && targetResult.name ? String(targetResult.name) : "",
+		targetSpawns,
+		targetEntries,
+		routeMaps,
+		points,
+		mapOnly
+	};
+	setNavigationRoute(detail);
+	document.dispatchEvent(new CustomEvent("roBrowserNavigationRouteChanged", { detail }));
+}
+/**
+* Render yellow official-style route arrows on the actual game floor for the active route.
+*/
+function getFootstepEffectID(markerIndex) {
+	return _navigationFootstepEffectID + markerIndex;
+}
+function addWorldFootstep(marker) {
+	if (!marker || !marker.removed) return;
+	const effect = new NavigationFootstep(marker.position, marker);
+	EffectManager.add(effect, {
+		Init: {
+			ownerAID: _navigationFootstepOwnerAID,
+			position: marker.position,
+			startTick: Renderer.tick,
+			duration: -1,
+			persistent: true
+		},
+		Inst: {
+			effectID: marker.effectID,
+			duplicateID: 0,
+			position: marker.position,
+			startTick: Renderer.tick,
+			duration: -1,
+			endTick: -1,
+			persistent: true,
+			renderBeforeEntities: true
+		}
+	});
+	marker.removed = false;
+}
+/**
+* Put the marks of the current route on the floor: every second cell and the destination
+* (CNavigationManager::DrawRoute; each mark draws itself only near the player)
+*/
+function spawnWorldFootsteps(currentMap) {
+	clearWorldFootsteps();
+	if (!currentMap || !_path || _path.length < 2) return;
+	const marks = routeMarks(_path).map((mark) => ({
+		...mark,
+		destination: false
+	}));
+	const last = _path[_path.length - 1];
+	if (last && Number.isFinite(Number(last.x)) && Number.isFinite(Number(last.y))) {
+		const onDestinationMap = !!_finalTargetData && normalizeMapName(_finalTargetData.map) === currentMap;
+		marks.push({
+			destination: true,
+			x: Math.floor(Number(last.x)),
+			y: Math.floor(Number(last.y)),
+			color: onDestinationMap ? LOCATION_COLOR_FINAL : LOCATION_COLOR_ROUTE
+		});
+	}
+	marks.forEach((mark, index) => {
+		const z = Altitude && typeof Altitude.getCellHeight === "function" ? Altitude.getCellHeight(mark.x, mark.y) : 0;
+		const marker = Object.assign(mark, {
+			effectID: getFootstepEffectID(index),
+			position: new Float32Array([
+				mark.x,
+				mark.y,
+				z
+			]),
+			removed: true
+		});
+		_navigationFootstepMarkers.push(marker);
+		addWorldFootstep(marker);
+	});
+	_navigationFootstepKey = getFootstepPathKey(currentMap, _path);
+	_navigationFootstepMap = currentMap;
+}
+/**
+* Keep the floor route in step with the calculated one. When none of its marks is near the
+* player any more, build it again from the player's cell, as DrawRoute does.
+*/
+function updateWorldFootsteps() {
+	const currentMap = getCurrentMap();
+	if (!currentMap || !_path || _path.length < 2 || !_targetData || normalizeMapName(_targetData.map) !== currentMap) {
+		clearWorldFootsteps();
+		return;
+	}
+	const routeKey = getFootstepPathKey(currentMap, _path);
+	if (routeKey && (routeKey !== _navigationFootstepKey || _navigationFootstepMap !== currentMap)) spawnWorldFootsteps(currentMap);
+	const player = getPlayerCell();
+	if (player && !_navigationFootstepMarkers.some((marker) => routeCellVisible(marker, player))) requestNavigationRecalculateFromPlayer("out-of-sight");
+}
+/**
+* Terminate the pathfinding worker
+*/
+function terminatePathFindingWorker() {
+	if (_pathFindingWorker) {
+		_pathFindingWorker.terminate();
+		_pathFindingWorker = null;
+	}
+}
+/**
+* Initialize the pathfinding worker
+*/
+function initializePathFindingWorker() {
+	if (!_pathFindingWorker) {
+		_pathFindingWorker = new Worker(new URL(
+			/* @vite-ignore */
+			new URL("PathFindingWorker.js", import.meta.url).href,
+			"" + import.meta.url
+		), { type: "module" });
+		_pathFindingWorker.id = (/* @__PURE__ */ new Date()).getTime().toString();
+		_pathFindingWorker.onmessage = function(e) {
+			const data = e.data;
+			switch (data.type) {
+				case "pathResult":
+					_pathUpdateLock = false;
+					if (data.workerId === _pathFindingWorker.id) printSameMapResult(data.path);
+					if (_finalTargetData && data.path && data.workerId === _pathFindingWorker.id) {
+						_currentSegmentRequestKey = _pendingSegmentRequestKey;
+						_pendingSegmentRequestKey = "";
+						resetFootstepProgress();
+						_path = data.path;
+						refreshRouteTexts();
+						if (_path.length > 0) updateWorldFootsteps();
+						else clearWorldFootsteps();
+					}
+			}
+		}.bind(Navigation$1);
+	}
+}
+/**
+* A new guide on the player's map: how it went, now that its walk is known
+*
+* @param {?Array} path
+*/
+function printSameMapResult(path) {
+	if (_pendingSameMapResult === null) return;
+	const isNpc = _pendingSameMapResult;
+	_pendingSameMapResult = null;
+	printRouteResult(sameMapRouteResult(path, isNpc));
+}
+function resetPathFindingWorker() {
+	terminatePathFindingWorker();
+	initializePathFindingWorker();
+}
+/**
+* The search type, and the combo box showing it
+*
+* @param {number} type SEARCH.*
+*/
+function setSearchType(type) {
+	_searchType$1 = type;
+	const root = Navigation$1.getRoot && Navigation$1.getRoot();
+	const label = root && root.querySelector(".search-type .combo-label");
+	if (label) label.textContent = getWindowMessage([
+		MSI$14.ALL,
+		MSI$14.MAP,
+		MSI$14.NPC,
+		MSI$14.MOB
+	][type]) || "";
+}
+var PRIVATE_AIRSHIP_PACKETVER, Navigation$1, TRANSPARENT_PIXEL, NAV_WINDOW_WIDTH, NAV_WINDOW_HEIGHT, NAV_MINIMIZED_WIDTH, NAV_MINIMIZED_HEIGHT, NAV_CLAMP_MINIMIZED_WIDTH, DISPLAY, MSI_WINDOW, NAVI_ICON_FILES, _spritePreviewCache, SPRITE_BOX, SPRITE_INTERVAL, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y, SPRITE_2D_LIFT, _map, _ctx$2, _path, _pathUpdateLock, _pathFindingWorker, _mapData, _targetData, _finalTargetData, _pendingSameMapResult, _replayTarget, _selectedRoadIconIndex, _documentClickHandler, _isMinimized, _loadingMapName, _navigationFootstepOwnerAID, _navigationFootstepEffectID, _navigationFootstepKey, _navigationFootstepMap, _navigationFootstepMarkers, _lastPublishedNavigationRouteKey, _currentSegmentRequestKey, _pendingSegmentRequestKey, _navigationBacktrackRecalculateTick, _navigationBacktrackRecalculateThrottle, _displayMode, _searchType$1, _searchText, _naviInfos, _naviInfosKey, _states, _paths, _selectedPath, _selectedPathNode, _currentState, _routeCtx, _closePrompt, _allowServices, _interfaceImages, _previewMapImage, _previewMapName, WALK_NAV_LINK_TYPES, SERVICE_NAV_LINK_TYPES, Navigation_default;
+var init_Navigation = __esmMin((() => {
+	init_KeyEventHandler();
+	init_Renderer();
+	init_EffectManager();
+	init_NavigationFootstep();
+	init_NavigationFootstepDirection();
+	init_MapRenderer();
+	init_UIManager();
+	init_GUIComponent();
+	init_Elements();
+	init_Altitude();
+	init_SessionStorage();
+	init_Client();
+	init_DBManager();
+	init_ChatBox();
+	init_NaviScrollBar();
+	init_Entity$1();
+	init_SpriteRenderer();
+	init_Navigation$2();
+	init_Navigation$1();
+	init_MapPathFinder();
+	init_PrivateAirship();
+	init_PacketVerManager();
+	init_NavigationRouteState();
+	init_NavigationHelp();
+	init_NavigationRoadIcon();
+	init_NavigationRouteList();
+	init_NavigationWindowModel();
+	PRIVATE_AIRSHIP_PACKETVER = 20180321;
+	Navigation$1 = new GUIComponent("Navigation", Navigation_default$1);
+	Navigation$1.render = () => Navigation_default$2;
+	TRANSPARENT_PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==";
+	NAV_WINDOW_WIDTH = 272;
+	NAV_WINDOW_HEIGHT = 338;
+	NAV_MINIMIZED_WIDTH = 134;
+	NAV_MINIMIZED_HEIGHT = 61;
+	NAV_CLAMP_MINIMIZED_WIDTH = 228;
+	DISPLAY = {
+		ROUTE: 0,
+		SEARCH: 1
+	};
+	MSI_WINDOW = {
+		SEARCH: 2196,
+		TARGETGO: 2197,
+		LIGHTCHANGE: 2201,
+		BASE: 2203,
+		MINI: 2204,
+		HELP: 2205,
+		ICONTIP: 3211,
+		ROADLISTVIEW: 3205,
+		SHARETIP: 3206,
+		SEARCHTORUITE: 3208,
+		SERVICETIP: 3212
+	};
+	NAVI_ICON_FILES = {
+		1: "navigation_interface3/icon_list_map.bmp",
+		2: "navigation_interface3/icon_list_npc.bmp",
+		3: "navigation_interface3/icon_list_mob.bmp"
+	};
+	_spritePreviewCache = {};
+	SPRITE_BOX = 116;
+	SPRITE_INTERVAL = 1500;
+	SPRITE_ORIGIN_X = 200;
+	SPRITE_ORIGIN_Y = 260;
+	SPRITE_2D_LIFT = 17.5;
+	_map = createAsyncImage();
+	_ctx$2 = null;
+	_path = [];
+	_pathUpdateLock = false;
+	_pathFindingWorker = null;
+	_mapData = null;
+	_targetData = null;
+	_finalTargetData = null;
+	_pendingSameMapResult = null;
+	_replayTarget = null;
+	_selectedRoadIconIndex = 1;
+	_documentClickHandler = null;
+	_isMinimized = false;
+	_loadingMapName = null;
+	_navigationFootstepOwnerAID = "navigation-footsteps";
+	_navigationFootstepEffectID = 990001;
+	_navigationFootstepKey = "";
+	_navigationFootstepMap = "";
+	_navigationFootstepMarkers = [];
+	_lastPublishedNavigationRouteKey = "";
+	_currentSegmentRequestKey = "";
+	_pendingSegmentRequestKey = "";
+	_navigationBacktrackRecalculateTick = 0;
+	_navigationBacktrackRecalculateThrottle = 1e3;
+	_displayMode = DISPLAY.SEARCH;
+	_searchType$1 = SEARCH.ALL;
+	_searchText = "";
+	_naviInfos = null;
+	_naviInfosKey = "";
+	_states = [];
+	_paths = [];
+	_selectedPath = -1;
+	_selectedPathNode = -1;
+	_currentState = null;
+	_routeCtx = null;
+	_closePrompt = null;
+	_allowServices = false;
+	_interfaceImages = {};
+	_previewMapImage = null;
+	_previewMapName = "";
+	NavigationFootstep.playerCell = getPlayerCell;
+	WALK_NAV_LINK_TYPES = [200];
+	SERVICE_NAV_LINK_TYPES = [
+		201,
+		202,
+		203,
+		204,
+		205
+	];
+	/**
+	* Initialize component (UINavigationV4Wnd::OnCreate)
+	*/
+	Navigation$1.init = function init() {
+		const root = Navigation$1.getRoot();
+		_mapData = { walkableType: Altitude.TYPE.WALKABLE };
+		this._host.style.top = `${Math.max(0, Math.trunc(Renderer.height * .5 - 169))}px`;
+		this._host.style.left = `${Math.max(0, Math.trunc(Renderer.width * .5 - 136))}px`;
+		this._host.style.width = "272px";
+		this._host.style.height = "338px";
+		const mapCanvas = document.createElement("canvas");
+		mapCanvas.width = 266;
+		mapCanvas.height = 266;
+		_ctx$2 = mapCanvas.getContext("2d");
+		root.querySelector(".map-display").appendChild(mapCanvas);
+		const routeCanvas = document.createElement("canvas");
+		routeCanvas.className = "route-overlay";
+		routeCanvas.width = NAV_WINDOW_WIDTH;
+		routeCanvas.height = NAV_WINDOW_HEIGHT;
+		_routeCtx = routeCanvas.getContext("2d");
+		root.querySelector(".route-view").appendChild(routeCanvas);
+		const title = getWindowMessage(MSI$14.NAVI, "Navigation");
+		root.querySelector(".titlebar .title").textContent = title;
+		root.querySelector(".mini-title").textContent = title;
+		const bind = (selector, handler, tip) => {
+			const element = root.querySelector(selector);
+			if (tip) element.title = tip;
+			element.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
+			element.addEventListener("click", (e) => {
+				e.stopPropagation();
+				handler.call(this, e);
+			});
+			return element;
+		};
+		bind(".titlebar .help", () => NavigationHelp_default.toggle(), getWindowMessage(MSI_WINDOW.HELP));
+		bind(".titlebar .minimize", () => this.setMinimized(true), getWindowMessage(MSI_WINDOW.MINI));
+		bind(".maximize-button", () => this.setMinimized(false), getWindowMessage(MSI_WINDOW.BASE));
+		bind(".titlebar .close", () => this.onClose());
+		bind(".mini-close", () => this.onClose());
+		bind(".back-button", () => this.onBack(), getWindowMessage(MSI_WINDOW.SEARCHTORUITE));
+		bind(".search-button", () => this.onSearch(), getWindowMessage(MSI_WINDOW.SEARCH));
+		bind(".data-button", () => {});
+		bind(".share-button", () => this.shareSelectedSearchResult(), getWindowMessage(MSI_WINDOW.SHARETIP));
+		bind(".find-button", () => this.moveSelectedSearchResult(), getWindowMessage(MSI_WINDOW.TARGETGO));
+		bind(".move-button", () => this.onAirshipMove());
+		bind(".roadlist-button", () => NavigationRouteList_default.toggle(this._host), getWindowMessage(MSI_WINDOW.ROADLISTVIEW));
+		bind(".roadicon-button", () => NavigationRoadIcon_default.toggle(this._host, () => _selectedRoadIconIndex, setSelectedRoadIcon), getWindowMessage(MSI_WINDOW.ICONTIP));
+		setSelectedRoadIcon(_selectedRoadIconIndex);
+		const minimizeCheck = bind(".minimize-check", () => setCheck(minimizeCheck, !minimizeCheck.classList.contains("checked")));
+		setCheck(minimizeCheck, false);
+		const filterCheck = bind(".filter-check", () => {
+			_allowServices = !_allowServices;
+			setCheck(filterCheck, _allowServices);
+			resetSegmentTracking();
+			if (_finalTargetData) this.ensureNavigationSegment(getCurrentMap(), getPlayerPosition());
+		}, getWindowMessage(MSI_WINDOW.SERVICETIP));
+		setCheck(filterCheck, _allowServices);
+		initSearchType(root);
+		const searchInput = root.querySelector(".search-input");
+		searchInput.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
+		searchInput.addEventListener("keydown", (e) => {
+			if (e.which === KEYS.ENTER || e.key === "Enter") {
+				e.stopPropagation();
+				this.onSearch();
+			}
+		});
+		_documentClickHandler = () => {
+			root.querySelector(".search-type").classList.remove("open");
+		};
+		document.addEventListener("mousedown", _documentClickHandler);
+		this.draggable(".titlebar");
+		this.draggable(".mini");
+		applyLayout();
+		this.ui.hide();
+	};
+	/**
+	* Once append to the DOM
+	*/
+	Navigation$1.onAppend = function onAppend() {
+		this.clearPath();
+		applyLayout();
+		clampWindowPosition();
+		Renderer.render(this.renderCanvas.bind(this));
+		initializePathFindingWorker();
+		const mapName = getCurrentMap();
+		this.loadMap(mapName);
+		if (_finalTargetData) {
+			const currentPos = getPlayerPosition();
+			this.navigateTo({
+				startMap: mapName,
+				startX: currentPos.x,
+				startY: currentPos.y,
+				endMap: _finalTargetData.airshipMap || _finalTargetData.map,
+				endX: _finalTargetData.x,
+				endY: _finalTargetData.y,
+				displayName: _finalTargetData.displayName,
+				isNpc: _finalTargetData.isNpc,
+				mapOnly: _finalTargetData.mapOnly,
+				resumeSegment: true
+			});
+		}
+	};
+	/**
+	* Once removed from DOM
+	*/
+	Navigation$1.onRemove = function onRemove() {
+		_path = [];
+		_targetData = null;
+		_pathUpdateLock = false;
+		_loadingMapName = null;
+		resetSegmentTracking();
+		clearWorldFootsteps();
+		stopAnimatedSpritePreview(this.getRoot && this.getRoot().querySelector(".preview"));
+		terminatePathFindingWorker();
+		const root = this.getRoot && this.getRoot();
+		if (root) root.querySelector(".search-type").classList.remove("open");
+	};
+	/**
+	* ID_SEARCH: search the Navi_* tables for every word of the edit
+	* (CNavigationManager::Search, BuildNodePaths, SelectNodePath)
+	*/
+	Navigation$1.onSearch = function onSearch() {
+		const text = Navigation$1.getRoot().querySelector(".search-input").value.trim();
+		if (!text) return;
+		_searchText = text;
+		_states = searchStates(getNaviInfos(), text);
+		_paths = selectNodePath(buildNodePaths(_states, _searchType$1), _states, text);
+		_selectedPath = -1;
+		_selectedPathNode = -1;
+		_currentState = null;
+		publishWorldMapSearchResult(null);
+		if (_paths.length) selectRoute(0);
+		_displayMode = DISPLAY.SEARCH;
+		applyLayout();
+	};
+	/**
+	* Find: guide to the shown entry, and show the route
+	*/
+	Navigation$1.moveSelectedSearchResult = function moveSelectedSearchResult() {
+		const destination = stateDestination(_currentState);
+		if (!destination) return;
+		this.targetResult = legacyResultOf(_currentState);
+		const currentPos = getPlayerPosition();
+		this.navigateTo({
+			startMap: getCurrentMap(),
+			startX: currentPos.x,
+			startY: currentPos.y,
+			endMap: destination.map,
+			endX: destination.x,
+			endY: destination.y,
+			displayName: destination.name,
+			isNpc: !!destination.isNpc,
+			mapOnly: !!destination.mapOnly,
+			force: true
+		});
+	};
+	/**
+	* Share: put the shown entry's /navi command on the clipboard
+	*/
+	Navigation$1.shareSelectedSearchResult = function shareSelectedSearchResult() {
+		const destination = stateDestination(_currentState);
+		if (!destination) return;
+		const command = naviCommand(destination);
+		if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(command).catch(() => {});
+	};
+	/**
+	* Guide to a map (the large World Map)
+	*/
+	Navigation$1.navigateToMap = function navigateToMap(mapName, displayName) {
+		mapName = normalizeMapName(mapName);
+		if (!mapName) return;
+		const point = DB.getNaviMapPoint(mapName) || {
+			x: -1,
+			y: -1
+		};
+		const currentPos = getPlayerPosition();
+		this.targetResult = {
+			type: "MAP",
+			id: mapName,
+			name: displayName || DB.getNaviMapDisplayName(mapName) || mapName,
+			mapName,
+			x: point.x,
+			y: point.y
+		};
+		this.navigateTo({
+			startMap: getCurrentMap(),
+			startX: currentPos.x,
+			startY: currentPos.y,
+			endMap: mapName,
+			endX: point.x,
+			endY: point.y,
+			displayName: this.targetResult.name,
+			mapOnly: true,
+			force: true
+		});
+	};
+	/**
+	* Find the closest walkable cell to the given coordinates
+	*/
+	Navigation$1.findClosestWalkableCell = function findClosestWalkableCell(x, y, maxRadius) {
+		if (x >= 0 && x < _mapData.width && y >= 0 && y < _mapData.height) {
+			const index = x + y * _mapData.width;
+			if (_mapData.cellTypes[index] & _mapData.walkableType) return {
+				x,
+				y
+			};
+		}
+		maxRadius = maxRadius || 10;
+		let radius = 1;
+		let bestDistance = 1e400;
+		let bestCell = null;
+		while (radius <= maxRadius) {
+			for (let offsetY = -radius; offsetY <= radius; offsetY++) for (let offsetX = -radius; offsetX <= radius; offsetX++) {
+				if (Math.abs(offsetX) !== radius && Math.abs(offsetY) !== radius) continue;
+				const cx = x + offsetX;
+				const cy = y + offsetY;
+				if (cx >= 0 && cx < _mapData.width && cy >= 0 && cy < _mapData.height) {
+					const index = cx + cy * _mapData.width;
+					if (_mapData.cellTypes[index] & _mapData.walkableType) {
+						const distance = Math.sqrt(offsetX * offsetX + offsetY * offsetY);
+						if (distance < bestDistance) {
+							bestDistance = distance;
+							bestCell = {
+								x: cx,
+								y: cy
+							};
+						}
+					}
+				}
+			}
+			if (bestCell) return bestCell;
+			radius++;
+		}
+		return null;
+	};
+	/**
+	* Load a map for display
+	*/
+	Navigation$1.loadMap = function loadMap(mapName, displayName) {
+		mapName = normalizeMapName(mapName);
+		if (!mapName) return;
+		if (_loadingMapName === mapName && (!_mapData || _mapData.map !== mapName)) return;
+		_loadingMapName = mapName;
+		const mapBaseName = mapName.replace(/\..*/, "");
+		let bmpPath = DB.INTERFACE_PATH.replace("data/texture/", "") + "map/" + mapBaseName + ".bmp";
+		bmpPath = bmpPath.replace(/\//g, "\\");
+		bmpPath = DB.mapalias[bmpPath] || bmpPath;
+		Client.loadFile("data/texture/" + bmpPath, (dataURI) => {
+			if (dataURI) _map.src = dataURI;
+			else _map.src = TRANSPARENT_PIXEL;
+		});
+		let gatPath = mapBaseName + ".gat";
+		gatPath = gatPath.replace(/\//g, "\\");
+		gatPath = DB.mapalias[gatPath] || gatPath;
+		Client.loadFile("data/" + gatPath, (gatData) => {
+			if (gatData && gatData.cells && gatData.width && gatData.height) {
+				_mapData.width = gatData.width;
+				_mapData.height = gatData.height;
+				_mapData.cells = gatData.cells;
+				const cellCount = gatData.width * gatData.height;
+				const cellTypes = new Uint8Array(cellCount);
+				for (let i = 0; i < cellCount; i++) {
+					const cellIndex = i * 5 + 4;
+					cellTypes[i] = gatData.cells[cellIndex];
+				}
+				_mapData.cellTypes = cellTypes;
+				_mapData.map = mapBaseName;
+				_mapData.warps = DB.getNaviLinkTable().filter((link) => normalizeMapName(link[0]) === mapBaseName && normalizeMapName(link[8]) === mapBaseName && getAllowedWarpTypes().includes(Number(link[2]))).map((link) => ({
+					srcX: Number(link[6]),
+					srcY: Number(link[7]),
+					destX: Number(link[9]),
+					destY: Number(link[10]),
+					id: link[1]
+				}));
+			}
+			if (_loadingMapName === mapBaseName) _loadingMapName = null;
+		});
+	};
+	/**
+	* Fully reset navigation state and visuals.
+	*
+	* This must be used when leaving the map server (logout / character select),
+	* otherwise the previous target, floor arrows, and world-map route overlay can
+	* survive into the next screen because they live outside the window.
+	*/
+	Navigation$1.resetNavigationState = function resetNavigationState(options) {
+		options = options || {};
+		_path = [];
+		_pathUpdateLock = false;
+		_targetData = null;
+		_finalTargetData = null;
+		_pendingSameMapResult = null;
+		_loadingMapName = null;
+		resetSegmentTracking();
+		this.targetResult = null;
+		clearWorldFootsteps();
+		_lastPublishedNavigationRouteKey = "";
+		publishNavigationRoute(false);
+		if (options.terminateWorker) terminatePathFindingWorker();
+		if (options.resetMapData) {
+			_mapData = { walkableType: Altitude.TYPE.WALKABLE };
+			_map.src = TRANSPARENT_PIXEL;
+		}
+		if (options.keepSearch !== true) {
+			_searchText = "";
+			_states = [];
+			_paths = [];
+			_selectedPath = -1;
+			_selectedPathNode = -1;
+			_currentState = null;
+			const root = Navigation$1.getRoot && Navigation$1.getRoot();
+			if (root) root.querySelector(".search-input").value = "";
+		}
+		_displayMode = DISPLAY.SEARCH;
+		applyLayout();
+	};
+	/**
+	* Clear the current route target while keeping the window usable.
+	*/
+	Navigation$1.clear = function clear() {
+		this.resetNavigationState();
+		this.updateAirshipButton();
+	};
+	/**
+	* The Move button (the Private Airship), on the search view only
+	* (LayoutWithDetails), works on the entry shown there
+	*/
+	Navigation$1.updateAirshipButton = function updateAirshipButton() {
+		const root = Navigation$1.getRoot && Navigation$1.getRoot();
+		const button = root && root.querySelector(".move-button");
+		if (!button) return;
+		const supported = PacketVerManager_default.value >= PRIVATE_AIRSHIP_PACKETVER;
+		button.style.display = supported ? "" : "none";
+		button.classList.toggle("disabled", !_currentState);
+	};
+	/**
+	* Move button: fly to the shown entry's map with the Private Airship
+	* (GetCurrentTargetName). With nothing chosen there is nowhere to fly: a
+	* route already set is not the search's answer.
+	*/
+	Navigation$1.onAirshipMove = function onAirshipMove() {
+		if (PacketVerManager_default.value < PRIVATE_AIRSHIP_PACKETVER) return;
+		const destination = stateDestination(_currentState);
+		if (destination) PrivateAirship_default.open({
+			targetMap: destination.map,
+			toNpc: !!destination.isNpc
+		});
+	};
+	Navigation$1.clearPath = function clearPath() {
+		_path = [];
+		_pathUpdateLock = false;
+		resetSegmentTracking();
+		clearWorldFootsteps();
+	};
+	/**
+	* Every frame: follow the player, and draw the route view (Paint)
+	*/
+	Navigation$1.renderCanvas = function renderCanvas() {
+		const hostDisplay = this._host ? getComputedStyle(this._host).display : "none";
+		if (hostDisplay === "none" && !_finalTargetData) return;
+		const currentMap = getCurrentMap();
+		const currentPos = getPlayerPosition();
+		if (currentMap && (!_mapData || _mapData.map !== currentMap)) this.loadMap(currentMap);
+		if (_finalTargetData && !_finalTargetData.mapOnly && currentMap === _finalTargetData.map && isAtCell(currentPos, arrivalCell(_finalTargetData))) this.clear();
+		if (_path && _path.length > 1) updateWorldFootsteps();
+		if (_finalTargetData && !_pathUpdateLock) this.ensureNavigationSegment(currentMap, currentPos);
+		if (hostDisplay === "none" || _isMinimized || _displayMode !== DISPLAY.ROUTE || !_ctx$2) return;
+		drawMapTexture(_ctx$2, _map, 0, 0, 266);
+		const ctx = _routeCtx;
+		ctx.clearRect(0, 0, NAV_WINDOW_WIDTH, NAV_WINDOW_HEIGHT);
+		const size = getNaviMapSize(currentMap);
+		if (!size) return;
+		const cells = _targetData && normalizeMapName(_targetData.map) === currentMap ? routeViewCells(_path, size.width, size.height) : [];
+		if (cells.length) {
+			ctx.fillStyle = "#0af0f0";
+			for (const cell of cells) {
+				const dot = routeDotPosition(cell);
+				ctx.fillRect(dot.x, dot.y, 2, 2);
+			}
+			const icon = getInterfaceImage("navigation_interface3/ico_destination.bmp");
+			if (imageReady(icon)) {
+				const last = cells[cells.length - 1];
+				const f = Math.fround;
+				ctx.drawImage(icon, Math.trunc(f(f(last.x * ROUTE_SCALE) + 3 - 8)), Math.trunc(f(f(last.y * ROUTE_SCALE) + 46 - 21)));
+			}
+		}
+		const player = getPlayerCell();
+		const location = getInterfaceImage("navigation_interface3/ico_location.bmp");
+		if (player && imageReady(location)) {
+			const view = mapCellToView(player.x, player.y, size.width, size.height, 266);
+			ctx.drawImage(location, view.x - 6, view.y + 29);
+		}
+	};
+	/**
+	* A replay's destination: shown in the route's texts while no guide runs, without
+	* a route on the floor. No cell clears it.
+	*
+	* @param {number} [x]
+	* @param {number} [y]
+	*/
+	Navigation$1.setTargetCoordinatesText = function setTargetCoordinatesText(x, y) {
+		_replayTarget = Number.isFinite(x) && Number.isFinite(y) ? {
+			x,
+			y
+		} : null;
+		refreshRouteTexts();
+	};
+	/**
+	* Find a path between two points using a web worker
+	*/
+	Navigation$1.findPath = function findPath(startX, startY, endX, endY) {
+		if (_pathFindingWorker && !_pathUpdateLock) {
+			_pathUpdateLock = true;
+			_pathFindingWorker.postMessage({
+				type: "findPath",
+				startX,
+				startY,
+				endX,
+				endY,
+				mapData: _mapData,
+				workerId: _pathFindingWorker.id,
+				existingPath: null
+			});
+		}
+	};
+	/**
+	* Toggle minimized mode. Minimize keeps the active route and floor footsteps.
+	*/
+	Navigation$1.toggleMinimize = function toggleMinimize() {
+		this.setMinimized(!_isMinimized);
+	};
+	/**
+	* ID_MINI / ID_BASE: the small window keeps the route
+	*/
+	Navigation$1.setMinimized = function setMinimized(minimized) {
+		_isMinimized = !!minimized;
+		applyLayout();
+		clampWindowPosition();
+	};
+	/**
+	* Toggle the navigation window (show/hide)
+	*/
+	Navigation$1.toggle = function toggle() {
+		if ((this._host ? getComputedStyle(this._host).display : "none") !== "none") this.hide();
+		else this.show();
+	};
+	/**
+	* Show the navigation window: the route while there is one, else the search
+	*/
+	Navigation$1.show = function show() {
+		initializePathFindingWorker();
+		const mapName = getCurrentMap();
+		if (mapName && (!_mapData || _mapData.map !== mapName)) this.loadMap(mapName);
+		_displayMode = _finalTargetData ? DISPLAY.ROUTE : DISPLAY.SEARCH;
+		this.ui.show();
+		applyLayout();
+		clampWindowPosition();
+		this.focus();
+	};
+	/**
+	* Close the window: the guide stops with it, as in the client
+	*/
+	Navigation$1.hide = function hide() {
+		_isMinimized = false;
+		stopAnimatedSpritePreview(this.getRoot && this.getRoot().querySelector(".preview"));
+		this.resetNavigationState({ terminateWorker: true });
+		this.ui.hide();
+	};
+	Navigation$1.onKeyDown = function onKeyDown(event) {
+		if (this.isEditableFocused()) return;
+		const hostDisplay = this._host ? getComputedStyle(this._host).display : "none";
+		if ((event.which === KEYS.ESCAPE || event.key === "Escape") && hostDisplay !== "none") this.hide();
+	};
+	Navigation$1.captureKeyEvents = true;
+	/**
+	* Guide to a <NAVI> link's place ("map,x,y")
+	*/
+	Navigation$1.setNaviInfo = function setNaviInfo(naviInfo, displayName) {
+		const parts = naviInfo.split(",");
+		if (parts.length < 3) return;
+		const currentPos = getPlayerPosition();
+		this.navigateTo({
+			startMap: getCurrentMap(),
+			startX: currentPos.x,
+			startY: currentPos.y,
+			endMap: parts[0],
+			endX: parseInt(parts[1], 10),
+			endY: parseInt(parts[2], 10),
+			displayName,
+			force: true
+		});
+	};
+	/**
+	* Wait for map data to be loaded
+	*/
+	Navigation$1.waitForMapData = function waitForMapData(callback) {
+		const currentMap = getCurrentMap();
+		if (!_mapData || _mapData.map !== currentMap) {
+			if (currentMap && _loadingMapName !== currentMap) this.loadMap(currentMap);
+			setTimeout(() => {
+				Navigation$1.waitForMapData(callback);
+			}, 100);
+		} else callback.bind(this)();
+	};
+	/**
+	* Recalculate the current-map segment only when the active segment changes.
+	* This is what lets navigation continue after a map change without constantly
+	* rebuilding the path while the player is walking on the same map.
+	*/
+	Navigation$1.ensureNavigationSegment = function ensureNavigationSegment(currentMap, currentPos) {
+		if (!_finalTargetData || !currentMap || !currentPos) return;
+		const requestKey = getSegmentRequestKey(currentMap, _finalTargetData);
+		if (!requestKey || requestKey === _currentSegmentRequestKey || requestKey === _pendingSegmentRequestKey) return;
+		this.navigateTo({
+			startMap: currentMap,
+			startX: currentPos.x,
+			startY: currentPos.y,
+			endMap: _finalTargetData.airshipMap || _finalTargetData.map,
+			endX: _finalTargetData.x,
+			endY: _finalTargetData.y,
+			displayName: _finalTargetData.displayName,
+			isNpc: _finalTargetData.isNpc,
+			mapOnly: _finalTargetData.mapOnly,
+			force: true,
+			resumeSegment: true
+		});
+	};
+	/**
+	* Unified navigation function that handles both same-map and cross-map navigation
+	*/
+	Navigation$1.navigateTo = function navigateTo(options) {
+		const startMap = normalizeMapName(options.startMap);
+		const endMap = normalizeMapName(options.endMap);
+		const displayName = options.displayName;
+		const endX = Math.floor(Number(options.endX) || 0);
+		const endY = Math.floor(Number(options.endY) || 0);
+		const nextFinalTarget = {
+			map: endMap,
+			x: endX,
+			y: endY,
+			displayName,
+			airshipMap: String(options.airshipMap || options.endMap || "").replace(/\.gat$/, "").toLowerCase(),
+			isNpc: !!options.isNpc,
+			mapOnly: !!options.mapOnly
+		};
+		const finalTargetChanged = !_finalTargetData || _finalTargetData.map !== nextFinalTarget.map || _finalTargetData.airshipMap !== nextFinalTarget.airshipMap || !!_finalTargetData.isNpc !== nextFinalTarget.isNpc || !!_finalTargetData.mapOnly !== nextFinalTarget.mapOnly || Math.floor(Number(_finalTargetData.x) || 0) !== nextFinalTarget.x || Math.floor(Number(_finalTargetData.y) || 0) !== nextFinalTarget.y;
+		const requestKey = getSegmentRequestKey(startMap, nextFinalTarget);
+		const isNewGuide = (options.force || finalTargetChanged) && !options.resumeSegment && !options.silentRecalculate;
+		const sameMap = startMap === endMap;
+		if (isNewGuide && sameMap && !nextFinalTarget.mapOnly && !nextFinalTarget.isNpc && !isMapCentreRequest(endX, endY) && !isLoadedCellWalkable(endMap, endX, endY)) {
+			printRouteResult(ROUTE_RESULT.FAIL_TARGET);
+			return;
+		}
+		if (!options.force && !finalTargetChanged) {
+			if (requestKey && (requestKey === _currentSegmentRequestKey || requestKey === _pendingSegmentRequestKey)) return;
+		}
+		if (finalTargetChanged || options.force) {
+			this.clearPath();
+			resetPathFindingWorker();
+			_pendingSameMapResult = null;
+		}
+		_finalTargetData = nextFinalTarget;
+		_replayTarget = null;
+		if (isNewGuide) {
+			_displayMode = DISPLAY.ROUTE;
+			if (this._host && getComputedStyle(this._host).display === "none") this.show();
+		}
+		applyLayout();
+		if (nextFinalTarget.mapOnly && sameMap) {
+			_currentSegmentRequestKey = requestKey;
+			_pendingSegmentRequestKey = "";
+			_targetData = null;
+			_path = [];
+			clearWorldFootsteps();
+			refreshRouteTexts();
+			if (isNewGuide) printRouteResult(this.targetResult && this.targetResult.type === "MOB" ? ROUTE_RESULT.MOB_TO_MAP_SUCCESS : ROUTE_RESULT.MAP_TO_MAP_SUCCESS);
+			this.resetNavigationState({ keepSearch: true });
+			this.updateAirshipButton();
+			return;
+		}
+		if (isNewGuide) {
+			if (sameMap && Math.abs(Math.floor(Number(options.startX)) - endX) <= 1 && Math.abs(Math.floor(Number(options.startY)) - endY) <= 1) printRouteResult(ROUTE_RESULT.HERE);
+		}
+		const warpTypes = getAllowedWarpTypes();
+		const path = MapPathFinder.findPathBetweenMaps(startMap, options.startX, options.startY, endMap, endX, endY, warpTypes);
+		if (isNewGuide && !(sameMap && Math.abs(Math.floor(Number(options.startX)) - endX) <= 1 && Math.abs(Math.floor(Number(options.startY)) - endY) <= 1)) {
+			if (!path || !path.length) printRouteResult(ROUTE_RESULT.FAIL_ROUTE);
+			else if (!sameMap) printRouteResult(ROUTE_RESULT.ROUTE_SUCCESS);
+			else _pendingSameMapResult = nextFinalTarget.isNpc;
+		}
+		if (path && path.length > 0) {
+			_pendingSegmentRequestKey = requestKey;
+			publishNavigationRoute(true, path, startMap, endMap, displayName);
+			const target = path[0];
+			this.waitForMapData(function() {
+				const useMapCenterFallback = target.x === -1 && target.y === -1;
+				if (!useMapCenterFallback && (target.x < 0 || target.y < 0 || target.map === _mapData.map && (target.x >= _mapData.width || target.y >= _mapData.height))) {
+					printSameMapResult(null);
+					this.clear();
+					return;
+				}
+				let walkableCell;
+				if (useMapCenterFallback) {
+					const centerX = Math.floor(_mapData.width / 2);
+					const centerY = Math.floor(_mapData.height / 2);
+					let bestDistance = 1e400;
+					for (let y = 0; y < _mapData.height; y++) for (let x = 0; x < _mapData.width; x++) {
+						if (!(_mapData.cellTypes[x + y * _mapData.width] & _mapData.walkableType)) continue;
+						const distance = (x - centerX) ** 2 + (y - centerY) ** 2;
+						if (distance < bestDistance) {
+							bestDistance = distance;
+							walkableCell = {
+								x,
+								y
+							};
+						}
+					}
+					if (walkableCell && _finalTargetData && normalizeMapName(target.map) === _finalTargetData.map) {
+						_finalTargetData.centreCell = walkableCell;
+						if (isAtCell({
+							x: Math.floor(Number(options.startX)),
+							y: Math.floor(Number(options.startY))
+						}, walkableCell)) {
+							if (_pendingSameMapResult !== null) {
+								_pendingSameMapResult = null;
+								printRouteResult(ROUTE_RESULT.HERE);
+							}
+							this.clear();
+							return;
+						}
+					}
+				} else walkableCell = this.findClosestWalkableCell(target.x, target.y);
+				if (walkableCell) {
+					_targetData = {
+						x: walkableCell.x,
+						y: walkableCell.y,
+						map: target.map,
+						displayName
+					};
+					this.findPath(options.startX, options.startY, _targetData.x, _targetData.y);
+				} else {
+					printSameMapResult(null);
+					this.clear();
+				}
+			});
+		} else {
+			_currentSegmentRequestKey = requestKey;
+			_pendingSegmentRequestKey = "";
+			_targetData = null;
+			publishNavigationRoute(false);
+			clearWorldFootsteps();
+			refreshRouteTexts();
+		}
+	};
+	/**
+	* The world map's Kafra: an npc sprite animated in a canvas
+	*/
+	Navigation$1.renderNpcSprite = function renderNpcSprite(canvas, npcClassId = 117) {
+		if (!canvas) return null;
+		loadSpritePreview(canvas, canvas, {
+			type: "NPC",
+			classId: npcClassId
+		}, null);
+		return () => stopAnimatedSpritePreview(canvas);
+	};
+	/**
+	* CNaviData::FindMobByTitle: the first Navi_Mob entry with that sprite name
+	* (its title), its name in English when the translation has it
+	*
+	* @param {string} title
+	* @return {?object}
+	*/
+	Navigation$1.findMobByTitle = function findMobByTitle(title) {
+		if (!title) return null;
+		for (const info of getNaviInfos()) {
+			const mob = info.mobs.find((object) => object.title === title);
+			if (mob) return mob;
+		}
+		return null;
+	};
+	/**
+	* DrawActionSprite for another window: a Navi_Mob's sprite fitted in a
+	* size x size square of `canvas`, animated, without a background
+	*
+	* @param {HTMLCanvasElement} canvas
+	* @param {object} mob - from findMobByTitle
+	* @param {number} size
+	* @return {function} stops it
+	*/
+	Navigation$1.renderMobSprite = function renderMobSprite(canvas, mob, size) {
+		loadSpritePreview(canvas, canvas, {
+			type: "MOB",
+			id: mobJob(mob),
+			sprite: mob.title
+		}, null, size);
+		return () => stopAnimatedSpritePreview(canvas);
+	};
+	/**
+	* Another window's search (the adventure guide's: searchText, then
+	* UpdateSearchResults, the first group's first entry selected and
+	* SelectNodeState), the window shown on the search
+	*
+	* @param {string} text
+	* @param {number} [searchType] SEARCH.*: what is looked for, whatever type
+	*  the player chose last (the client keeps that one, and so can find nothing)
+	* @return {boolean} whether an entry was found and is shown
+	*/
+	Navigation$1.searchFor = function searchFor(text, searchType) {
+		if (!this.__active) this.append();
+		this.show();
+		if (typeof searchType === "number") setSearchType(searchType);
+		this.getRoot().querySelector(".search-input").value = text;
+		this.onSearch();
+		const found = !!_currentState;
+		_displayMode = DISPLAY.SEARCH;
+		applyLayout();
+		return found;
+	};
+	/**
+	* ID_CHARGE: switch between the route and the search, while there is a route
+	*/
+	Navigation$1.onBack = function onBack() {
+		if (!_finalTargetData) return;
+		_displayMode = _displayMode === DISPLAY.ROUTE ? DISPLAY.SEARCH : DISPLAY.ROUTE;
+		applyLayout();
+	};
+	/**
+	* ID_CLOSE: on the route, ask (MSI_NAVIGATION_GOEXIT) and stop guiding;
+	* on the search, close the window
+	*/
+	Navigation$1.onClose = function onClose() {
+		if (_finalTargetData && _displayMode === DISPLAY.ROUTE) {
+			if (_closePrompt) return;
+			_closePrompt = UIManager.showPromptBox(getWindowMessage(MSI$14.GOEXIT, "Do you want to end navigation?"), "ok", "cancel", () => {
+				_closePrompt = null;
+				this.resetNavigationState({ keepSearch: true });
+				_displayMode = DISPLAY.SEARCH;
+				applyLayout();
+			}, () => {
+				_closePrompt = null;
+			});
+			return;
+		}
+		this.hide();
+	};
+	Navigation_default = UIManager.addComponent(Navigation$1);
 }));
 // src/UI/Components/Captcha/CaptchaAnswer.html?raw
 var CaptchaAnswer_default$2;
@@ -491609,7 +491611,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 	EntryQueueRequest.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$15.REQUEST_JOIN);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$16.REQUEST_JOIN);
 		root.querySelector(".ok").addEventListener("click", () => this.answer(true));
 		root.querySelector(".cancel").addEventListener("click", () => this.answer(false));
 	};
@@ -491619,13 +491621,13 @@ var init_EntryQueueRequest = __esmMin((() => {
 		this._host.style.top = top + "px";
 		const current = queueState.applied;
 		setViewerText(this.getRoot().querySelector(".viewer"), [
-			current ? format$1(MSI$15.START, current.displayName) : "",
-			DB.getMessage(MSI$15.DOYOU_MOVE),
+			current ? format$1(MSI$16.START, current.displayName) : "",
+			DB.getMessage(MSI$16.DOYOU_MOVE),
 			"",
-			DB.getMessage(MSI$15.WARNINGMSG1),
-			DB.getMessage(MSI$15.WARNINGMSG1 + 1),
-			DB.getMessage(MSI$15.WARNINGMSG1 + 2),
-			DB.getMessage(MSI$15.WARNINGMSG1 + 3)
+			DB.getMessage(MSI$16.WARNINGMSG1),
+			DB.getMessage(MSI$16.WARNINGMSG1 + 1),
+			DB.getMessage(MSI$16.WARNINGMSG1 + 2),
+			DB.getMessage(MSI$16.WARNINGMSG1 + 3)
 		]);
 		_start = Date.now();
 		this.tick();
@@ -491641,7 +491643,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 			this.answer(false);
 			return;
 		}
-		this.getRoot().querySelector(".countdown").textContent = format$1(MSI$15.WAITTIME_D, remaining);
+		this.getRoot().querySelector(".countdown").textContent = format$1(MSI$16.WAITTIME_D, remaining);
 	};
 	/**
 	* OK goes to the battle, cancel declines; both close the waiting window too
@@ -491729,7 +491731,7 @@ function onApplyResult(pkt) {
 		setApplied(pkt.name);
 		showStandby();
 		SoundManager.play("se_btg_request.wav");
-		queueNotice(MSI$15.MSG_REQUEST_JOINWAIT, COLOR_QUEUE);
+		queueNotice(MSI$16.MSG_REQUEST_JOINWAIT, COLOR_QUEUE);
 		return;
 	}
 	if (APPLY_ERRORS[pkt.result]) messageBox(APPLY_ERRORS[pkt.result]);
@@ -491761,22 +491763,22 @@ function onStatus(pkt) {
 function onCancelResult(pkt) {
 	switch (pkt.result) {
 		case NOTICE.CANCELLED:
-			messageBox(MSI$15.MSG_CANCEL_JOINWAIT);
+			messageBox(MSI$16.MSG_CANCEL_JOINWAIT);
 			EntryQueueStandby_default.remove();
 			queueState.ready = 0;
 			break;
 		case NOTICE.WRONG_NAME:
-			messageBox(MSI$15.MSG_WRONG_NAME);
+			messageBox(MSI$16.MSG_WRONG_NAME);
 			break;
 		case NOTICE.NOT_RANKED:
-			messageBox(MSI$15.MSG_NOTRANK);
+			messageBox(MSI$16.MSG_NOTRANK);
 			break;
 		case NOTICE.FAIL_CHOICE:
-			messageBox(MSI$15.MSG_FAIL_CHOICE);
+			messageBox(MSI$16.MSG_FAIL_CHOICE);
 			EntryQueueStandby_default.remove();
 			queueState.ready = 0;
 	}
-	queueNotice(MSI$15.MSG_CANCEL_JOIN, COLOR_CANCEL);
+	queueNotice(MSI$16.MSG_CANCEL_JOIN, COLOR_CANCEL);
 	if (!queueState.ready) forgetApplication();
 }
 /**
@@ -491785,8 +491787,8 @@ function onCancelResult(pkt) {
 * @param {object} pkt - PACKET.ZC.REPLY_ACK_ENTRY_QUEUE_ADMISSION
 */
 function onResultNotice(pkt) {
-	if (pkt.result === NOTICE.WRONG_NAME) messageBox(MSI$15.MSG_WRONG_NAME);
-	else if (pkt.result === NOTICE.NOT_RANKED) messageBox(MSI$15.MSG_NOTRANK);
+	if (pkt.result === NOTICE.WRONG_NAME) messageBox(MSI$16.MSG_WRONG_NAME);
+	else if (pkt.result === NOTICE.NOT_RANKED) messageBox(MSI$16.MSG_NOTRANK);
 }
 /**
 * OnReady: the battleground is ready, go now?
@@ -491799,7 +491801,7 @@ function onReady(pkt) {
 		if (EntryQueueRequest_default.__active || queueState.queueName !== pkt.name) return;
 		EntryQueueRequest_default.append();
 		SoundManager.play("se_btg_ready.wav");
-		queueNotice(MSI$15.MSG_DOYOU_JOIN, COLOR_QUEUE);
+		queueNotice(MSI$16.MSG_DOYOU_JOIN, COLOR_QUEUE);
 	});
 }
 /**
@@ -491859,7 +491861,7 @@ function sendCancel() {
 */
 function sendAdmissionReply(accept) {
 	EntryQueueStandby_default.remove();
-	if (accept) ChatBox_default.addText(DB.getMessage(MSI$15.WAIT_PLAYER), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.BATTLEFIELD, COLOR_WAIT);
+	if (accept) ChatBox_default.addText(DB.getMessage(MSI$16.WAIT_PLAYER), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.BATTLEFIELD, COLOR_WAIT);
 	else queueState.ready = 0;
 	if (!queueState.queueName) return;
 	const pkt = new PACKET.CZ.REPLY_LOBBY_ADMISSION();
@@ -491895,16 +491897,16 @@ var init_EntryQueue = __esmMin((() => {
 	init_EntryQueueData();
 	APPLY_ACCEPT = 1;
 	APPLY_ERRORS = {
-		2: MSI$15.MSG_FULL,
-		3: MSI$15.MSG_UNKNOWN_NAME,
-		4: MSI$15.MSG_UNKNOWN_TYPE,
-		5: MSI$15.MSG_MAXOVER,
-		6: MSI$15.MSG_JOIN_NOTLEVEL,
-		7: MSI$15.MSG_JOIN_OVERLAP,
-		8: MSI$15.MSG_RESTART,
-		9: MSI$15.MSG_JOIN_ONLYBOSS,
-		10: MSI$15.MSG_NOTJOB,
-		15: MSI$15.MSG_BUSY_PARTYMEMBER
+		2: MSI$16.MSG_FULL,
+		3: MSI$16.MSG_UNKNOWN_NAME,
+		4: MSI$16.MSG_UNKNOWN_TYPE,
+		5: MSI$16.MSG_MAXOVER,
+		6: MSI$16.MSG_JOIN_NOTLEVEL,
+		7: MSI$16.MSG_JOIN_OVERLAP,
+		8: MSI$16.MSG_RESTART,
+		9: MSI$16.MSG_JOIN_ONLYBOSS,
+		10: MSI$16.MSG_NOTJOB,
+		15: MSI$16.MSG_BUSY_PARTYMEMBER
 	};
 	NOTICE = {
 		CANCELLED: 1,
