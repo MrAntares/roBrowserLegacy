@@ -52,7 +52,7 @@ export function registeredEffect(id) {
  * new client effect for an id, of the class written for it; an id with none (EF_STATUS_STATE: roBrowser shows the status
  * icons in its own UI) gets a plain Effect, which draws nothing and ends on its first tick
  *
- * @param {object} parent EffectActor
+ * @param {object} parent the actor the effect follows
  * @param {number} id EF_*
  * @param {object} [deltaPos] vec3
  * @return {Effect}
@@ -112,7 +112,7 @@ export default class Effect {
 	/**
 	 * new effect, then its Init
 	 *
-	 * @param {object} parent EffectActor: { render: RenderObjectState }, position in client units
+	 * @param {object} parent the actor followed: { render: RenderObjectState }, position in client units
 	 * @param {number} id EF_*
 	 * @param {object} [deltaPos] vec3
 	 */

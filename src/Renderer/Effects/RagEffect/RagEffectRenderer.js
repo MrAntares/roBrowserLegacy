@@ -300,7 +300,7 @@ const AM_MAKE_SLEEP_EFFECT = 69;
 const AM_DELETE_SLEEP_EFFECT = 70;
 
 /**
- * the MsgEffect icon each AM_MAKE_*_EFFECT spawns: emotion.act action,
+ * the message icon each AM_MAKE_*_EFFECT spawns: emotion.act action,
  * or a sprite of its own (Status-sleep, whose slot roBrowser's sleep shares: statusEffects[5])
  */
 const MSG_ICONS = {
@@ -633,14 +633,14 @@ function bindTint(actor, entity) {
 }
 
 /**
- * The EffectActor an effect follows (its parent), standing in for the
+ * The actor an effect follows (its parent), standing in for the
  * roBrowser entity: a RenderObjectState and the few actor methods effects ask.
  *
  * @return {object}
  */
 export function createEffectActor() {
 	const render = makeStruct('RenderObjectState');
-	render.isCharacter = 0; // ActorEffectVisible: not a character, always shown
+	render.isCharacter = 0; // not a character: its effects are always shown
 	render.color = 0xffffffff; // the render object state: white, opaque
 	// The actor's positionDelta (an entity's actor lifts its sprite: bindPositionDelta)
 	return Object.assign(Object.create(ACTOR_PROTOTYPE), {
@@ -662,7 +662,7 @@ export function createEffectActor() {
 const _actors = new WeakMap();
 
 /**
- * The EffectActor standing in for a roBrowser entity, at its current position
+ * The effect actor standing in for a roBrowser entity, at its current position
  *
  * @param {Entity} entity
  * @return {object}
@@ -749,7 +749,7 @@ function syncActor(actor) {
 	const entity = actor.entity;
 	if (entity) {
 		// a player sets isCharacter; the client's state change clears render.enabled on
-		// Hide (state bit 1) and render.visible and enabled on Cloak (bit 2): ActorEffectVisible then
+		// Hide (state bit 1) and render.visible and enabled on Cloak (bit 2): the effect visibility check then
 		// hides the effects of another player who is hidden or cloaked
 		const render = actor.render;
 		const state = entity._effectState | 0;
@@ -861,7 +861,7 @@ export default class RagEffectRenderer {
 	/**
 	 * A converted effect launched from inside another
 	 *
-	 * @param {object} owner EffectActor
+	 * @param {object} owner the actor that launches it
 	 * @param {number} effectId
 	 * @param {object} [deltaPos] vec3
 	 * @return {RagEffectRenderer} with its EffectManager parameters in .params

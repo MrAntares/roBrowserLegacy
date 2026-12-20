@@ -73,7 +73,7 @@ export function createTipTag(id) {
 }
 
 /**
- * The tip a chat link names (ItemLinkMessageId), or null when it is not a
+ * The tip a chat link names, or null when it is not a
  * tip tag
  *
  * @param {string} link - <ITEML>...</ITEML>

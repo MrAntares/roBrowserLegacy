@@ -16,7 +16,7 @@ export { commonCss };
 
 /**
  * @param {string} id - the window's element id
- * @param {object} options - width, height, closeButton (AddCloseButton)
+ * @param {object} options - width, height, closeButton (the title bar's close button)
  * @param {string} inner - the window's own children
  * @return {string} html
  */

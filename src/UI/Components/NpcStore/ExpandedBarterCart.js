@@ -35,7 +35,7 @@ export const MSI = {
 const CASH_POINT_ITEM = 18;
 
 /**
- * Items the window takes one at a time: equipment (IsEquipItemType) or a cash item
+ * Items the window takes one at a time: equipment or a cash item
  *
  * @param {number} type
  * @return {boolean}
@@ -100,7 +100,7 @@ export class ExpandedBarterCart {
 		return entry ? entry.value : 0;
 	}
 
-	/** GetWeightedTotal */
+	/** The cart's weight: each count times its weight factor */
 	weight() {
 		return this.entries.reduce((sum, entry) => sum + entry.value * entry.factor, 0);
 	}
@@ -223,7 +223,7 @@ export class ExpandedBarterCart {
 			return { ok: false, message: { id: MSI.EXCHANGED_FAILED } };
 		}
 
-		// HasItemCount then the stack itself: an item owned but no longer in the bag
+		// the owned count, then the stack itself: an item owned but no longer in the bag
 		for (const chunk of item.chunks) {
 			const owned = player.findItem(chunk.ITID, chunk.refine);
 			if (owned && owned.count <= 0) {
@@ -306,7 +306,7 @@ export class ExpandedBarterCart {
 	 * @return {boolean}
 	 */
 	hasRequiredItems(inventory) {
-		// LoadInventoryItems keys the stacks by refine (a multimap): the lowest refine is
+		// the client keys the bag's stacks by refine (a multimap): the lowest refine is
 		// used first, so a plain cost does not take the copy a refined cost needs
 		const stacks = inventory
 			.filter(item => item.identified !== false)

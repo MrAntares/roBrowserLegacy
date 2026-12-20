@@ -218,7 +218,7 @@ function twinkles(level) {
 	return { texture: 'effect\\freeze_a.bmp', level, alpha: 100 };
 }
 
-/** EmpShockBurst's: from 200, starting again at the effect's 99999998th tick */
+/** the shock bursts' (EF_CIRCLEPOWER, EF_SU_SOUL_ATTACK): from 200, starting again at the effect's 99999998th tick */
 const SHOCKS = { texture: 'effect\\emp shock.tga', level: 0, alpha: 200, burst: true };
 
 /** each id's panels */

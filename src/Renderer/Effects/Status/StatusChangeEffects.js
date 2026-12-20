@@ -840,7 +840,7 @@ handle(EFST.HANDICAPSTATE_FROSTBITE, (actor, status) => {
 	}
 });
 
-// Ice Explosion: tinted ice blue (the off switch of ReceiveStatusChangeNotice returns the colour)
+// Ice Explosion: tinted ice blue (the client's status change notice puts the colour back when it goes off)
 handle(EFST.HANDICAPSTATE_ICEEXPLO, (actor, status) => {
 	if (status.c !== 0) {
 		actor.SendMsg(null, AM_CHANGE_COLOR, 50, 150, 255, 0, 0, 0);
@@ -888,7 +888,7 @@ table(
 	}
 );
 
-// ---------------------------------------------------------------- effects of the CEffect family (EffectLists)
+// ---------------------------------------------------------------- effects of the CEffect family
 
 /** spawned at the origin while on, retired as it ends */
 table(

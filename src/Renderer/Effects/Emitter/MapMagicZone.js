@@ -82,7 +82,7 @@ function randomBelow(range) {
 	return value >= 0 ? value : 0;
 }
 
-/** the client's SafeRandom: none drawn for a range of 0 */
+/** a random number below range, none drawn for a range of 0, as the client does */
 function safeRandom(range) {
 	return range === 0 ? 0 : randomBelow(range);
 }

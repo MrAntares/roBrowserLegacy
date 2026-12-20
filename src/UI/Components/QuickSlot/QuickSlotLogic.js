@@ -99,7 +99,7 @@ export function defaultPosition(bar, screenWidth) {
 }
 
 /**
- * The items DragAndDrop takes: identified, and usable, ammunition or
+ * The items a drag and drop takes: identified, and usable, ammunition or
  * equipment that has a place to be worn
  *
  * @param {object} item - inventory item

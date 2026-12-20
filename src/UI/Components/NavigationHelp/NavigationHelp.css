@@ -54,7 +54,7 @@
 	background-repeat: no-repeat;
 	pointer-events: none;
 }
-/* AddCloseButton at (width - 14, 3) */
+/* the close button at (width - 14, 3) */
 #NavigationHelp .titlebar .close {
 	position: absolute;
 	top: 3px;

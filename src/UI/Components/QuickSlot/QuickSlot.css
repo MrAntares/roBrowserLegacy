@@ -1,6 +1,6 @@
 /*
  * The quick slot window: quickslot.bmp, 77x34, two 24x24 slots at x 5 and 34
- * (SlotX), y 5; the rest moves the bar.
+ * (slotX), y 5; the rest moves the bar.
  */
 :host {
 	top: 0;

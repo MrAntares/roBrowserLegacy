@@ -16,7 +16,7 @@ import { lua as dbLua } from 'DB/Loaders/LuaRuntime.js';
 /** Where the tip's image is drawn: the left half of the window, below the title bar */
 export const IMAGE_AREA = Object.freeze({ width: 240, height: 320, top: 17 });
 
-/** TipBoxImageKind */
+/** The kinds of tip image */
 export const TIP_IMAGE = Object.freeze({ BITMAP: 0, SPRITE: 1, NONE: 2 });
 
 /** An animation of this kind is a line of dots (TIP_BOX_ANIMATION_DOT_TRAIL) */
@@ -38,7 +38,7 @@ const TIPBOX_FILES = ['System/tipbox.lua', 'System/tipbox.lub'];
 const TIPBOX_FUNCTIONS = ['AddTip', 'AddImgcoord', 'AddPageEx', 'AddPage', 'AddIsTag'];
 
 /**
- * TipBoxEntry
+ * An empty tip
  *
  * @return {object}
  */
@@ -358,7 +358,7 @@ TipBoxManager.hasSearchResults = function hasSearchResults() {
 };
 
 /**
- * A title up to its '#' (TrimAt)
+ * A title up to its '#'
  *
  * @param {string} title
  * @return {string}
@@ -369,7 +369,7 @@ export function trimTitle(title) {
 }
 
 /**
- * Sub7ACF50: the image centred in cell 1-9 of a 3x3 grid over the image
+ * The image centred in cell 1-9 of a 3x3 grid over the image
  * area, scaled by imageScalePercent. An interface bitmap is clipped at the
  * area's left and top; a sprite is moved back inside its right and bottom.
  *

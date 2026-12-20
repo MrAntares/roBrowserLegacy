@@ -63,7 +63,7 @@ export function RhwToDepth(rhw) {
 	return Math.fround((1 / rhw - 10) * 1.0067114 * rhw);
 }
 
-// C++ names of the matrix methods (Utility/Math/AffineMatrix)
+// The client's names for the matrix methods, as the converted code calls them
 Object.assign(Matrix.prototype, {
 	Identity() {
 		return this.identity();
@@ -319,7 +319,7 @@ const STRUCT_INIT = {
 			vertex.specular = 0xff000000;
 		}
 	},
-	/** RenderTriangleVertex() on its own (RenderTeiRect's local vertex, copied whole into the triangle) */
+	/** RenderTriangleVertex() on its own (teiRect's local vertex, copied whole into the triangle) */
 	RenderTriangleVertex(vertex) {
 		vertex.specular = 0xff000000;
 	},
@@ -1196,7 +1196,7 @@ const _functions = new Map();
 
 /**
  * The engine's class for a client class the converted code creates with `new`
- * (the effect primitive -> EffectPrimitive)
+ * (by the client's class name, the effect primitive's for one)
  */
 export function registerClass(name, cls) {
 	_classes.set(name, cls);
@@ -1485,7 +1485,7 @@ export function cameraYaw() {
 /**
  * An angle read back from the float matrix is the camera's to within a few
  * millionths of a degree; whole degrees (the client's camera keeps its default
- * 0 and -45 exact) are made whole again, so the int16 casts of FaceCamera
+ * 0 and -45 exact) are made whole again, so the int16 casts of facing the camera
  * truncate as the client's do (-44.99998 would give -44).
  *
  * @param {number} degrees
@@ -1522,7 +1522,7 @@ function uiScaleY() {
 }
 
 /**
- * The camera tangent as the client sets it each frame: tan(-pitch) * projection scale / UiScaleY
+ * The camera tangent as the client sets it each frame: tan(-pitch) * projection scale / uiScaleY()
  * (0.1 for the default -45 at 768 rows). Sprites lean their depth by it (quad.topRhw).
  *
  * @return {number}
@@ -1533,7 +1533,7 @@ export function cameraTangent() {
 	return Math.fround(Math.fround(tangent * PROJECTION_SCALE) / uiScaleY());
 }
 
-/** The camera cotangent as the client sets it: cot(-pitch) * projection scale / UiScaleY */
+/** The camera cotangent as the client sets it: cot(-pitch) * projection scale / uiScaleY() */
 export function cameraCotangent() {
 	const pitch = Math.trunc(-cameraPitch());
 	const cotangent = Math.fround(Math.fround(clientCosine(pitch) / clientSine(pitch)) * PROJECTION_SCALE);
@@ -1693,7 +1693,7 @@ class TextureHandle {
 
 	/**
 	 * the client's texture: the image in its top-left corner, its size rounded up to a power
-	 * of two (AdjustTextureDimensions)
+	 * of two
 	 */
 	TextureWidth() {
 		return powerOfTwo(this.width);
@@ -1874,8 +1874,8 @@ export const g_session = {
 	PlaySkillEffect() {},
 	/**
 	 * The target effects SkillEffectInfoList.lub lists
-	 * (SkillEffectInfo.js): its wave, then each effect on the target, an EffectLists one where it has a class.
-	 * @return {boolean} the list has the skill (HaveSkillEffectInfo): PlaySkillEffect stops there
+	 * (SkillEffectInfo.js): its wave, then each effect on the target, an effect-class one where it has a class.
+	 * @return {boolean} the list has the skill: PlaySkillEffect stops there
 	 */
 	PlaySkillTargetEffect(skillId, level, source, target) {
 		const info = SKILL_EFFECT_INFO[skillId];
@@ -1898,9 +1898,9 @@ export const g_session = {
 	GetSkillActionInfo2() {},
 	/**
 	 * The ground effects SkillEffectInfoList.lub lists
-	 * (SkillEffectInfo.js) at the cell: its wave, then each effect, an EffectLists one where it has a class, else a
+	 * (SkillEffectInfo.js) at the cell: its wave, then each effect, an effect-class one where it has a class, else a
 	 * dummy effect for its lifetime and 10 frames.
-	 * @return {boolean} the list has the skill (HaveSkillEffectInfo): PlayGroundSkillEffect stops there
+	 * @return {boolean} the list has the skill: PlayGroundSkillEffect stops there
 	 */
 	PlaySkillGroundEffect(skillId, position) {
 		const info = SKILL_EFFECT_INFO[skillId];
@@ -1923,7 +1923,7 @@ export const g_session = {
 	 * The source effects of a skill use's default case: the source effects
 	 * SkillEffectInfoList.lub lists (SkillEffectInfo.js `effect`, Espa's EF_SMA_BLACK). Its wave, then each effect, an
 	 * effect-class one where it has a class (toward the target when it is another actor), else a primitive effect on the
-	 * source, moved onto the target when the row says so (IsOnTarget: AM_SETPOS).
+	 * source, moved onto the target when the row says so (onTarget: AM_SETPOS).
 	 * @return {boolean} the list has the skill
 	 */
 	LaunchLuaSkillEffect(skillId, level, source, target) {
@@ -1977,7 +1977,7 @@ export const g_session = {
 	BaseJob(job) {
 		return job;
 	},
-	/** status icons the status column (StatusIconColumn) placed this pass */
+	/** status icons the status column placed this pass */
 	m_statusIconIds: new Array(100).fill(-1),
 	/** the icon texture of a status effect for a priority row, or null */
 	GetEFSTImgFileName(id, type) {
@@ -2026,7 +2026,7 @@ export const g_session = {
 	 * it does not answer leaves the boxes as they are
 	 */
 	m_hotkeyScript: {
-		/** whether TableKeys("hatEffectTable") has the id (the client's hat effects) */
+		/** whether the id is a key of hatEffectTable (the client's hat effects) */
 		HasHatEffectKey(id) {
 			return !!(_hatEffectKey && _hatEffectKey(id));
 		},
@@ -2200,7 +2200,7 @@ registerClass(
 	}
 );
 
-/** The minimap effect markers (a std::map<int, MiniMapEffectMarker>): none in roBrowser */
+/** The minimap effect markers (the client keeps them by id): none in roBrowser */
 export const g_miniMapEffectMarkers = [];
 
 /** The weather effect's darken start / stop (ScreenEffectManager.setNight) */
@@ -2334,7 +2334,7 @@ function drawDecal(matrix, column, row, color, texture, uv, bias) {
 }
 
 const _scene = {
-	/** The world's ground: decals laid on the ground's cells (RenderMagicTarget's grid) */
+	/** The world's ground: decals laid on the ground's cells (the grid ground-target marks are drawn on) */
 	ground: {
 		/** Draws a grid decal */
 		DrawGridDecal(matrix, column, row, color, texture, uv) {
@@ -2720,7 +2720,7 @@ export function CellCenterZ(row) {
 	return Math.fround((row + 0.5) * 5);
 }
 
-/** The client's service, ServiceKorea (0) as the test client's clientinfo */
+/** The client's service, SERVICE_KOREA (0) as the test client's clientinfo */
 export const g_serviceType = 0;
 
 /**

@@ -3,10 +3,10 @@
  *
  * What the navigation window shows, apart from the DOM:
  * the search and its grouped lists, the
- * selected target's lines (BuildTargetRouteLines), the texts above and below
- * the map (DestinationTitle, DestinationText, RouteText, SelectedNodeText,
- * SubDestinationText) and the map projection (FitToSquare, BuildRoute,
- * MapCellToView).
+ * selected target's lines, the texts above and below the map
+ * (destinationTitle, destinationText, routeText, selectedNodeText,
+ * subDestinationText) and the map projection (fitToSquare, mapCellToView,
+ * the route grid).
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -49,7 +49,7 @@ export const MSI = {
 	DESTINATION: 3585
 };
 
-/** NAVIGATION_RESULT_*: the MSI_NAVIGATION_* line ShowRouteResult prints */
+/** NAVIGATION_RESULT_*: the MSI_NAVIGATION_* line the client prints for it */
 export const ROUTE_RESULT = {
 	FAIL_TARGET: 2297,
 	FAIL_ROUTE: 2298,
@@ -62,12 +62,12 @@ export const ROUTE_RESULT = {
 };
 
 /**
- * The cell a navigation link gives for "the map, no cell": InsertNavigationLink
- * turns a missing cell into 1000, and SetDestinationMap reads x == 1000 as the map
+ * The cell a navigation link gives for "the map, no cell": the client's link
+ * turns a missing cell into 1000, and its destination reads x == 1000 as the map
  */
 export const MAP_ONLY_CELL = 1000;
 
-/** The cell grid the route is fitted into (BuildRoute: 126) and its scale to the 266px map */
+/** The cell grid the route is fitted into (126 cells) and its scale to the 266px map */
 export const ROUTE_GRID = 126;
 export const ROUTE_SCALE = 2.078125;
 export const MAP_X = 3;
@@ -153,7 +153,7 @@ export function routeDotPosition(cell) {
 }
 
 /**
- * Case-blind "contains" for every keyword (StrStrIW).
+ * Case-blind "contains" for every keyword.
  */
 function matchesAll(text, keywords) {
 	const lower = String(text || '').toLowerCase();
@@ -259,8 +259,8 @@ export function isSearchableMap(name) {
 
 /**
  * The search over every map, and within each:
- * SearchMap (the map, then all its mobs as map monsters with cell -1000),
- * SearchMobs and SearchNpcs (by name). Sorted by name, last first
+ * the map search (the map, then all its mobs as map monsters with cell -1000),
+ * the mob and NPC searches (by name). Sorted by name, last first
  * (std::sort with std::greater: strcmp).
  *
  * @param {Array<Object>} infos from buildNaviInfos
@@ -274,7 +274,7 @@ export function searchStates(infos, query) {
 		return states;
 	}
 	for (const info of infos) {
-		// SearchMap
+		// the map itself
 		if (isSearchableMap(info.name) && matchesAll(info.name + ' ' + info.title + ' ', keywords)) {
 			states.push({ type: TARGET.MAP, name: info.name, object: info, cellX: 0, cellY: 0 });
 			for (const mob of info.mobs) {
@@ -394,7 +394,7 @@ function objectName(state) {
 }
 
 /**
- * MobName / ObjectLabel's spawn grade: " (<NUM1..5>)" by how many spawn.
+ * A mob's spawn grade, in its name and label: " (<NUM1..5>)" by how many spawn.
  *
  * @param {Object} mob
  * @param {function(number): string} getMessage
@@ -690,8 +690,8 @@ export function isMapCentreRequest(x, y) {
 }
 
 /**
- * A guide on the player's map, once its walk is known (RequestRoute's BuildRoute,
- * then RouteFromPlayer): no walk is NAVIGATION_RESULT_FAIL_ROUTE
+ * A guide on the player's map, once its walk is known (the route is built,
+ * then walked from the player): no walk is NAVIGATION_RESULT_FAIL_ROUTE
  *
  * @param {?Array} path - the walk the path finder returned
  * @param {boolean} isNpc

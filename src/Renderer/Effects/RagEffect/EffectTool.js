@@ -176,7 +176,7 @@ function setFloor(effect, key, a) {
 	}
 }
 
-/** the C functions LuaScript registers for the EffectTool scripts */
+/** the C functions the client registers for the EffectTool scripts */
 export const EFFECT_TOOL_FUNCTIONS = {
 	SetEmitterInfo(index, key, ...a) {
 		const effect = effectLists.At(EF.EF_EMITTER, int(index));

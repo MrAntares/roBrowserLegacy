@@ -2,7 +2,7 @@
  * @module Renderer/Effects/RagEffect/EfstActions
  *
  * The status side of the skill actions: OnEfstBegin, OnEfstEnd and OnEfstUpdate build the status's
- * action (EfstActionRegistrar: Skill/EfstActions.js) and call it. The client reaches them from AM_STATUS_CHANGE's default case for a status with no
+ * action (registered in Skill/EfstActions.js) and call it. The client reaches them from AM_STATUS_CHANGE's default case for a status with no
  * case of its own, and from the player's skill-effect reapplication; HasEfstAction decides which statuses the packet handlers send on to the
  * player (PlayerStatusChangeSent). Shadow Exceed's trail (EF_KAGEMUSYA) ends in the SHADOW_EXCEED status action's OnEfstEnd.
  */

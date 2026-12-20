@@ -120,7 +120,7 @@ export class Arc extends Primitive {
 		});
 	}
 
-	/** two triangles: the piece's outer and inner edge at its far end, then at its near one (RenderTeiRect$13) */
+	/** two triangles: the piece's outer and inner edge at its far end, then at its near one */
 	strip(corners, [top, bottom], color, out) {
 		const channels = this.state.master.state.colorChannels;
 		const [red, green, blue] = color.map((value, channel) =>

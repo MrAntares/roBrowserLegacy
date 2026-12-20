@@ -287,7 +287,7 @@ export function submitOverUI(callback) {
 
 /**
  * The sort key the client's renderer gives: the first vertex's rhw, or the mean of
- * the first two (DepthPrimitive; std::sort puts the smallest rhw, the
+ * the first two (for depth-sorted primitives; std::sort puts the smallest rhw, the
  * farthest, first)
  */
 function rhwKey(v, average) {
@@ -733,7 +733,7 @@ export function flush(gl, screen, fog, twoPass = false, part = 'all') {
 }
 
 /**
- * What lies over roBrowser's windows (submitOverUI): drawn in DrawQueues order into a framebuffer of its
+ * What lies over roBrowser's windows (submitOverUI): drawn in the client's queue order into a framebuffer of its
  * own, with no depth test (the client draws these last, on top), then shown over the windows by
  * UiOverlay. Nothing there: the overlay is hidden.
  *
@@ -874,7 +874,7 @@ function drawAuxiliary(gl, fogOn) {
 	gl.vertexAttribPointer(attribute.aColor, 4, gl.FLOAT, false, stride, 6 * 4);
 }
 
-/** the outline's colour (r, g, b, a): green, as EffectCapture's Outline draws it in the client */
+/** the outline's colour (r, g, b, a): green, as the client's effect capture outline draws it */
 const OUTLINE_COLOR = [0, 1, 0, 1];
 
 /**
@@ -916,12 +916,12 @@ function drawOutline(gl, lines) {
 	gl.drawArrays(gl.LINES, 0, lines.length / STRIDE);
 }
 
-/** std::sort of a DepthPrimitive queue: smallest rhw (farthest) first, ties in submission order */
+/** std::sort of a depth-sorted queue: smallest rhw (farthest) first, ties in submission order */
 function sortQueue(queue) {
 	queue.entries.sort((a, b) => a.depth - b.depth);
 }
 
-/** DepthTest and commandMode both set */
+/** depthTest and commandMode both set */
 function writesDepth(entry) {
 	return (entry.depthFlags & 0xff) !== 0 && (entry.depthFlags & 0xff00) !== 0;
 }
@@ -930,7 +930,7 @@ function writesDepth(entry) {
  * @param {object} gl
  * @param {Queue} queue
  * @param {object} mode fog; sorted; custom (the triangle's blend) or src / dst;
- *   write (depth writes) or perCommandWrite (WritesDepth); ref and less (alpha
+ *   write (depth writes) or perCommandWrite (writesDepth); ref and less (alpha
  *   test, ref 1 by default) or perCommandRef (1 if it writes depth, else ref);
  *   nearAlpha (queue_0234: alpha blend from depth 0.99); keep (draw it again);
  *   wrap (D3DTADDRESS_WRAP; the client's default is clamp)

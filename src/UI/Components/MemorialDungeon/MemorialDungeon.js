@@ -177,7 +177,7 @@ MemorialDungeon.hide = function hide() {
 
 /**
  * CloseWindow(WID_MEMORIALDUNWND): destroyed, its dungeon forgotten
- * (ResetDungeonInfo), and not made again on the next map
+ * and not made again on the next map
  */
 MemorialDungeon.close = function close() {
 	this.windowOpen = false;

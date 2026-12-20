@@ -346,7 +346,7 @@ function onDrop(event, index) {
 	}
 
 	if (data.type === 'item') {
-		// the dragged item itself (LookupClientItemByIdentity), or its first identified copy
+		// the dragged item itself, or its first identified copy
 		let item;
 		switch (data.from) {
 			case 'Inventory':
@@ -446,7 +446,7 @@ function onDragStart(event, index) {
 }
 
 /**
- * OnLBtnDblClk / UM_USE_SHORTEN_ITEM: cast the skill, or use or wear the item
+ * A double click or UM_USE_SHORTEN_ITEM: cast the skill, or use or wear the item
  *
  * @param {number} index
  */
@@ -523,7 +523,7 @@ function showTooltip(index) {
 }
 
 /**
- * The cooldown drawn over a slot (PaintCooldowns)
+ * The cooldown drawn over a slot
  *
  * @param {number} index
  * @param {number} delay - in ms, 0 to clear

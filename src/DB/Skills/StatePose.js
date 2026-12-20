@@ -10,7 +10,7 @@
  *   STAND 0 IDLE, PICKUP 24 PICKUP, ATTACKWAIT 32 READYFIGHT, THROW 40 ATTACK1, ATTACK 80 ATTACK2,
  *   ATTACK2 88 ATTACK3, SKILL 96 SKILL.
  *
- * SetFrameSequence / SetAnimationSequence step a frame every sequenceInterval ProcessMotion calls (one a 16 ms game
+ * SetFrameSequence and an animation sequence step a frame every sequenceInterval motion updates (one a 16 ms game
  * tick: the scene's process step in the game mode's frame-skip loop, at 60 Hz) and hold
  * the last one once the sequence ends (or its deadline passes: isMotionFinished). A pose with frames gives that
  * schedule; one without plays its action once and holds the last frame (SetAction(action, n, 1)).
@@ -19,7 +19,7 @@
 import JobId from 'DB/Jobs/JobConst.js';
 
 /**
- * a ProcessMotion call: the game's 16 ms tick (frameFreq = 1000 / 60), not the 24 ms of an action's frame
+ * a motion update: the game's 16 ms tick (frameFreq = 1000 / 60), not the 24 ms of an action's frame
  * (timeGetTime() / 24), which only SetAction's playback counts in
  */
 export const TICK_MS = 16;
@@ -131,7 +131,7 @@ export function statePose(state, job, random = () => (Math.random() < 0.5 ? 0 : 
 		case 5: // ST_PICKUP: SetAction(SPRITE_ACTION_PICKUP, 6, 1)
 			return { action: 'PICKUP' };
 		case 7: {
-			// ST_SKILL: SetAction(JobActionBase(ST_SKILL), 6, 1), then a frame sequence of the skill action for some
+			// ST_SKILL: SetAction(the job's skill action, 6, 1), then a frame sequence of the skill action for some
 			if (SKILL_HOLD_JOBS.has(job)) {
 				return sequence('SKILL', 4, [0]);
 			}
@@ -184,7 +184,7 @@ export function statePose(state, job, random = () => (Math.random() < 0.5 ? 0 : 
  * The client's states 60-81, the skill classes' cast and attack motions (the Druids', the Alitea's...):
  * SetFrameSequence(action, first, last, action, finish, 1,
  * 500, loop) at sequenceInterval 6, no SetAction. [WeaponActionBase's sprite action, first, last, loop]
- * The finish frame is left out: ProcessMotion shows it only once a sequence that does not loop has passed its last
+ * The finish frame is left out: it shows only once a sequence that does not loop has passed its last
  * frame, and in each of those it is the last frame. A looping one whose finish action is not 0 (all of these) goes
  * back to its first frame until the deadline, so 79's finish frame 4 never shows.
  * State 74 has no case in SetState (WeaponActionBase gives it action 104, but no skill class returns it).

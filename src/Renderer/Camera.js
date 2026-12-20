@@ -141,7 +141,7 @@ class Camera {
 	static altitudeRange = 15;
 	static rotationFrom = -360;
 	static rotationTo = 360;
-	// the default pitch: 180 + 45, the client's -45, as the client's view starts (EffectCapture records it as "cam")
+	// the default pitch: 180 + 45, the client's -45, as the client's view starts
 	static range = 225;
 	static zoomStep = 15;
 	static zoomStepMult = 1;

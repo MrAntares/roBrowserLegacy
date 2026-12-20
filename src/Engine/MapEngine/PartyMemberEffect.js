@@ -7,7 +7,7 @@
  *     cleared but by a new map (a later MAPPROPERTY_NOTHING leaves them)
  *   - a party member entering the view (AM_NEWENTRY / AM_STANDENTRY / AM_MOVEENTRY ...) gets it, once
  *   - a member added to the party list gets it, once
- *   - ClearPartyMembers and a member leaving take it off (AM_DELETE_EFFECT EF_PARTY)
+ *   - clearing the party list and a member leaving take it off (AM_DELETE_EFFECT EF_PARTY)
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -59,7 +59,7 @@ export function addPartyMemberEffect(aid) {
 }
 
 /**
- * AM_DELETE_EFFECT EF_PARTY on the members (ClearPartyMembers, a member leaving)
+ * AM_DELETE_EFFECT EF_PARTY on the members (the party list cleared, a member leaving)
  *
  * @param {Array<number>} aids
  */

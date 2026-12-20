@@ -199,7 +199,7 @@ const SHIELD_ITEM_UNSUPPORTED_JOBS = new Set([
 	JobId.MEISTER_RIDING
 ]);
 
-// Baby carts, indexed like getCartPath (client SpawnMsgEffect MAKETYPE_CART_EFFECT11..20 and the
+// Baby carts, indexed like getCartPath (the client's MAKETYPE_CART_EFFECT11..20 effects and the
 // _MINI_EFFECT carts). Rows 0-5 are actions only (the sprite stays the adult one).
 const BABY_CART_PATHS = [
 	'data/sprite/\xc0\xcc\xc6\xd1\xc6\xae/\xba\xa3\xc0\xcc\xba\xf1\xbd\xb4\xb3\xeb\xbc\xd5\xbc\xf6\xb7\xb9', // 베이비슈노손수레

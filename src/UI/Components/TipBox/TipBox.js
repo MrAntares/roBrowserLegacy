@@ -43,7 +43,7 @@ function msg([id, defaultText]) {
 const WIDTH = 480;
 const HEIGHT = 365;
 
-/** WrapPlainText's width for the title: 30 characters */
+/** wrapPlainText's width for the title: 30 characters */
 const TITLE_WRAP = 30;
 
 const TipBox = new GUIComponent('TipBox', cssText + LINK_CSS);
@@ -378,7 +378,7 @@ TipBox.onFirstMap = function onFirstMap() {
 };
 
 /**
- * ID_REFRESH_TIP: back to page 1, then RefreshTip
+ * ID_REFRESH_TIP: back to page 1, then refreshTip
  */
 TipBox.refreshPageButtons = function refreshPageButtons() {
 	setPageButtons(false, !TipBoxManager.isLastPage());
@@ -514,7 +514,7 @@ TipBox.refreshTip = function refreshTip() {
 };
 
 /**
- * WrapPlainText, for a title: a line after `width` characters, broken after
+ * Wraps plain text, for a title: a line after `width` characters, broken after
  * the last spaces before that when there are some
  *
  * @param {string} text
@@ -551,7 +551,7 @@ export function wrapPlainText(text, width) {
 }
 
 /**
- * Sub7ACF50 needs the picture's size: load it, then lay it out and draw it
+ * The picture's layout needs its size: load it, then lay it out and draw it
  */
 function loadPicture() {
 	const tip = TipBoxManager.currentEntry;

@@ -37,7 +37,7 @@ const _cell = [0, 0];
 const _corners = [new Float32Array(3), new Float32Array(3), new Float32Array(3), new Float32Array(3)];
 
 /**
- * Möller-Trumbore, both sides (IntersectRayTriangle); only hits in front of the origin count
+ * Möller-Trumbore, both sides; only hits in front of the origin count
  *
  * @return {boolean}
  */
@@ -269,7 +269,7 @@ class Altitude {
 	/**
 	 * The cell the ray hits first, as the client picks it:
 	 * each cell is two triangles over its corner heights, split from its top right to its bottom left corner,
-	 * tested both sides (IntersectRayTriangle). The cells are walked along the ray, so the first hit is the
+	 * tested both sides. The cells are walked along the ray, so the first hit is the
 	 * nearest.
 	 *
 	 * @param {vec3} origin ray origin, world units

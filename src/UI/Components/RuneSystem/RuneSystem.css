@@ -54,7 +54,7 @@
 #RuneSystem .titlebar .right {
 	right: 0;
 }
-/* sys_base_off drawn at (3, 3); AddCloseButton at (width - 14, 3) */
+/* sys_base_off drawn at (3, 3); the close button at (width - 14, 3) */
 #RuneSystem .titlebar .base {
 	position: absolute;
 	left: 3px;

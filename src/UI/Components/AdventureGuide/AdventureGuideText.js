@@ -92,7 +92,7 @@ export function itemDescriptionLines(description) {
 }
 
 /**
- * RequestNavigation's target: "map,x,y,..." (Mapinfo); x or y -1 for the map
+ * The Find button's target: "map,x,y,..." (Mapinfo); x or y -1 for the map
  *
  * @param {string} target
  * @return {?{map: string, x: number, y: number, mapOnly: boolean}}
@@ -114,7 +114,7 @@ export function parseNavigationTarget(target) {
 }
 
 /**
- * SearchNavigation's text: the target up to its first comma, none without one
+ * The Move button's search text: the target up to its first comma, none without one
  *
  * @param {string} target
  * @return {?string}
@@ -132,7 +132,7 @@ const ICON_MARK = /\uE002(\d+)\uE003/g;
 /**
  * A text viewer line: colour codes, links and ^i[id] item pictures,
  * which `itemIcon` makes. The spaces
- * after a picture are not drawn: ParseChar adds them to the picture's
+ * after a picture are not drawn: the client adds them to the picture's
  * segment, and the picture's regex leaves them out.
  *
  * @param {string} text

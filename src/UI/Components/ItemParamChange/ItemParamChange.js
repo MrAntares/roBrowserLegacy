@@ -30,7 +30,7 @@ const HEIGHT = 34;
 const DEFAULT_POSITION = { x: 280, y: 246 };
 
 /**
- * DrawParamChangeArrow's three shapes, from (x, 11)
+ * The change arrow's three shapes, from (x, 11)
  */
 const ARROWS = {
 	up: '4,0 0,8 8,8',
@@ -43,7 +43,7 @@ const ItemParamChange = new GUIComponent('ItemParamChange', cssText);
 ItemParamChange.render = () => htmlText;
 
 /**
- * @var {Preference} where it was left (StoreInfo)
+ * @var {Preference} where it was left
  */
 const _preferences = Preferences.get('ItemParamChange', { x: null, y: null }, 1.0);
 
@@ -136,7 +136,7 @@ ItemParamChange.onRemove = function onRemove() {
 	_itemId = 0;
 	const x = parseInt(this._host.style.left, 10);
 	const y = parseInt(this._host.style.top, 10);
-	// StoreInfo, once the player has put it somewhere
+	// its place saved, once the player has put it somewhere
 	if (`${x},${y}` !== _placed) {
 		_preferences.x = x;
 		_preferences.y = y;

@@ -164,7 +164,7 @@ export class Columns extends Primitive {
 		return this.state.stateCnt <= this.state.duration;
 	}
 
-	/** a wall's (or light's) height: up over 90 ticks, down when it sinks (the client's FadeColumnHeight) */
+	/** a wall's (or light's) height: up over 90 ticks, down when it sinks */
 	rise(part) {
 		const kind = this.kind;
 		const at = this.render.position;

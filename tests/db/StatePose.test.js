@@ -5,8 +5,8 @@ import { CAST_MOTION, castMotion } from 'DB/Skills/CastAuraTable.js';
 import { statePose, skillClassPose, TICK_MS } from 'DB/Skills/StatePose.js';
 
 // The pose for the states the skill casting notify sets on a caster
-// (GetSkillActionInfo's motion): the sprite action (WeaponActionBase / JobActionBase, as Entity.ACTION) and the
-// SetFrameSequence / SetAnimationSequence schedule, a frame per sequenceInterval 24 ms ticks
+// (the motion of the client's skill action info): the sprite action (the weapon's or the job's, as Entity.ACTION) and
+// the frame sequence schedule, a frame per sequenceInterval 24 ms ticks
 
 const castPose = (skillId, job = JobId.NOVICE, random) => statePose(castMotion(skillId), job, random);
 

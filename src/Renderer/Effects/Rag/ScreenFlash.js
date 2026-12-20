@@ -2,7 +2,7 @@
  * Renderer/Effects/Rag/ScreenFlash.js
  *
  * Rings and sparks drawn on the screen over a character (the client's PP_2DCIRCLE and PP_2DFLASH primitives, moved
- * with the character's place on the screen and drawn by Render2DCircle and Render2D's flash), and the effects made
+ * with the character's place on the screen and drawn flat on it), and the effects made
  * of them: Over Thrust (EF_OVERTHRUST), Bash (EF_BASH), Adrenaline Rush (EF_HASTEUP), Turn Undead (EF_TURNUNDEAD),
  * Flasher (EF_FLASHER), Summon Slave (EF_SUMMONSLAVE) and Sonic Blow (EF_SONICBLOW), 7 ids.
  *

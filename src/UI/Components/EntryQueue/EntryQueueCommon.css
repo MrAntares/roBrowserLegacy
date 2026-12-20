@@ -60,7 +60,7 @@
 .window .titlebar .right {
 	right: 0;
 }
-/* sys_base_off at (3, 3); AddCloseButton at (width - 14, 3) */
+/* sys_base_off at (3, 3); the close button at (width - 14, 3) */
 .window .titlebar .base {
 	position: absolute;
 	left: 3px;

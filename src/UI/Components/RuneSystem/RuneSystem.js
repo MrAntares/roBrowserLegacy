@@ -66,7 +66,7 @@ import cssText from './RuneSystem.css?raw';
 export const WIDTH = 910;
 export const HEIGHT = 539;
 
-/** RuneSystemTab */
+/** The window's tabs */
 export const TAB = Object.freeze({ RUNESET: 0, RUNE: 1, DECOMPOSE: 2 });
 
 /** The window's button ids */
@@ -161,7 +161,7 @@ RuneSystem.init = function init() {
 		event.stopPropagation();
 		this.close();
 	});
-	// AddCloseButton(MSI_CLOSE)
+	// the close button's tooltip (MSI_CLOSE)
 	attachButtonTooltip(close, message('MSI_CLOSE'));
 
 	canvas.addEventListener('mousedown', event => {
@@ -605,7 +605,7 @@ function decomSetItem(stack) {
 		decom.itemId = itemId;
 		decom.name = itemName(itemId);
 		const info = itemId ? DB.getItemInfo(itemId) : null;
-		// a card shows its card illustration (FindItemCardName), others their resource
+		// a card shows its card illustration, others their resource
 		decom.resource = (info && (info.illustResourcesName || info.identifiedResourceName)) || '';
 		decom.list = RuneSystemManager.getDecomList(itemId, decom.type);
 	}
@@ -1431,7 +1431,7 @@ RuneSystem.paint = function paint() {
 	drawBitmap(ctx, 0, 16, RUNE_PATH + 'bg_left_title.bmp');
 	drawBitmap(ctx, 0, HEIGHT - 36, RUNE_PATH + 'bg_left_down.bmp');
 
-	// its children, in the order OnCreate adds them
+	// its children, in the order the client adds them
 	child(ctx, 9, 18, 265, 26, () => drawBitmap(ctx, 0, 0, `${RUNE_PATH}runesystam_tab_${_state.tab}.bmp`));
 	if (_state.tab === TAB.RUNESET) {
 		child(ctx, 0, 44, 283, 82, () => paintEquipped(ctx));

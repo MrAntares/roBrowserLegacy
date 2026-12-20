@@ -705,7 +705,7 @@ function prettyZeny(val, useStyle) {
 }
 
 /**
- * The item's name, wrapped to two lines as DrawWrappedItemName does
+ * The item's name, wrapped to two lines as the client wraps it
  *
  * @param {Item} item
  * @param {number} width

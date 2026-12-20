@@ -34,7 +34,7 @@ export const sinTable = angleTables.subarray(SIN_TABLE_OFFSET, SIN_TABLE_OFFSET 
 /** @var {Float32Array} cosines of 0..360 degrees, then their negatives from 361 */
 export const cosTable = angleTables.subarray(COS_TABLE_OFFSET, COS_TABLE_OFFSET + ANGLE_TABLE_SIZE);
 
-// CreateTrigonometricTable
+// the angle, sine and cosine tables, their negatives from 361
 for (let index = 0; index <= 360; ++index) {
 	const angle = Math.fround(Math.fround(index / ANGLE_DIVISOR) * Math.fround(PI_APPROX));
 	radTable[index] = angle;
@@ -53,8 +53,8 @@ for (let index = 0; index <= 360; ++index) {
  */
 export function toInt(value) {
 	// NaN and the infinities convert to x86's "integer indefinite" (cvttss2si), INT_MIN: a .str key whose
-	// texture delta is infinite (new_cross_rain_cast_bottom) makes its texture index that, and ClipTexture
-	// then takes texture 0
+	// texture delta is infinite (new_cross_rain_cast_bottom) makes its texture index that, and the client's
+	// texture clamp then takes texture 0
 	if (Number.isNaN(value) || value === Infinity || value === -Infinity) {
 		return -2147483648;
 	}

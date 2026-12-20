@@ -121,7 +121,7 @@ EntryQueue.onAppend = function onAppend() {
 		}
 		_queues = queues;
 		this.fillList();
-		// OnCreate makes the first one current; the list box starts on row 0
+		// on opening, the client makes the first one current; the list box starts on row 0
 		this.select(0);
 	});
 };

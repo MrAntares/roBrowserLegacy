@@ -1783,7 +1783,7 @@ export const SKILL_USE_EFFECT_IDS = [...CASE_BY_SKILL.keys()].sort((a, b) => a -
 /** the game mode's methods (the skill use effect and the target effect), called on it */
 export const SkillUseEffectMethods = {
 	/**
-	 * ReceiveSkillUse's effect switch
+	 * The effect switch of ZC_USE_SKILL
 	 *
 	 * @param {number} skillId
 	 * @param {number} level the packet's level (a heal's amount)

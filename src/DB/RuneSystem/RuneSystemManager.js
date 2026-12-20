@@ -37,7 +37,7 @@ export const INFO_FILE = 'runesystemInfo';
 /** A rune's kind, and the index of a tag's runes */
 export const RUNE_TYPE = Object.freeze({ SET: 0, RUNE: 1 });
 
-/** RuneGradeUpdateResult */
+/** What a grade update did */
 export const GRADE_UPDATE = Object.freeze({
 	NOT_FOUND: -1,
 	NO_INCREASE: 0,
@@ -85,7 +85,7 @@ function luaInt(value) {
 }
 
 /**
- * A rune (kind 1) or, with the RuneSetData members, a set (kind 0)
+ * A rune (kind 1) or, with the set's own members, a set (kind 0)
  *
  * @param {number} type - RUNE_TYPE
  * @param {number} tagId
@@ -264,7 +264,7 @@ const RuneSystemManager = {
 	ownedDecomItems: [],
 
 	/**
-	 * LookupClientItem(itemId).quantity, set by the map engine
+	 * How many of the item the inventory holds, set by the map engine
 	 *
 	 * @param {number} itemId
 	 * @return {number}
@@ -294,7 +294,7 @@ RuneSystemManager.addRune = function addRune(tagId, type, id, resName, activeTyp
 	}
 };
 
-/** InsertTag */
+/** Adds a tag, unlocked and empty */
 RuneSystemManager.insertTag = function insertTag(tagId, name) {
 	this.tables.tags.push({ id: tagId, name, locked: false, activeCount: [0, 0], runes: [[], []] });
 };
@@ -309,7 +309,7 @@ function insertGrade(map, gradeId, index, value) {
 }
 
 /**
- * The Lua functions LoadScripts registers (AddTag, AddRune...), each
+ * The Lua functions the client registers for the rune scripts (AddTag, AddRune...), each
  * answering (true, "good") as the client's do
  *
  * @return {object}
@@ -553,8 +553,8 @@ RuneSystemManager.reset = function reset() {
 
 /**
  * The client's check before a disassembly: weight up to 70%, and the inventory (the equipped
- * arrows are in it) with every equipped item but the arrows (CountDistinctEquippedItems and
- * CountDistinctCostumeItems, as the inventory window's count) leaving room for eight more. The
+ * arrows are in it) with every equipped item but the arrows (the distinct equipped and costume items, as the
+ * inventory window counts them) leaving room for eight more. The
  * client compares with >=: exactly eight free slots is refused too.
  *
  * @param {object} entity - weight, max_weight
@@ -633,7 +633,7 @@ RuneSystemManager.setSelectTag = function setSelectTag(tagId) {
 };
 
 /**
- * FindRune
+ * A rune of a tag, by kind and id
  *
  * @param {number} tagId - -1 for the selected one
  * @param {number} type - RUNE_TYPE
@@ -648,7 +648,7 @@ RuneSystemManager.findRune = function findRune(tagId, type, id) {
 	return tag.runes[type].find(rune => rune.id === id) || null;
 };
 
-/** FindRune with its index (the client's out parameter) */
+/** The rune's index in its tag (the client's out parameter), or -1 */
 RuneSystemManager.findRuneIndex = function findRuneIndex(tagId, type, id) {
 	const tag = this.getTag(tagId);
 	if (!tag || (type !== 0 && type !== 1)) {
@@ -780,7 +780,7 @@ RuneSystemManager.setRuneGrade = function setRuneGrade(tagId, type, id, grade, g
 	return GRADE_UPDATE.NO_INCREASE;
 };
 
-/** SetRewardStep */
+/** Sets a rune set's reward step; false when there is no such set */
 RuneSystemManager.setRewardStep = function setRewardStep(tagId, id, step) {
 	const set = this.getRuneSet(tagId, id);
 	if (!set) {

@@ -8,7 +8,7 @@
  * roll, the lift itself growing ever slower. Its trail is its last places, each dimmer and smaller towards the tail,
  * all drawn with the sprite's current frame (a frame every 4 ticks, over and over), turned by its roll.
  *
- * It fades out with its master if it would outlive it, as the client's LimitAlpha has it.
+ * It fades out with its master if it would outlive it, as the client's do.
  *
  * The numbers are single precision, rounded at each step (Math.fround), with the client's matrices.
  */

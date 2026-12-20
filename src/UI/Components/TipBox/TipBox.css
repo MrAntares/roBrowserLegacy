@@ -71,7 +71,7 @@
 	text-shadow: 1px 1px white;
 	pointer-events: none;
 }
-/* AddCloseButton, moved to (width - 15, 3) */
+/* The close button, moved to (width - 15, 3) */
 #TipBox .titlebar .close {
 	position: absolute;
 	left: 465px;

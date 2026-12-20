@@ -1,8 +1,8 @@
 /**
  * Renderer/Effects/Rag/LineLink.js
  *
- * A tube of light from a character to another: EF_LINELINK, EF_LINELINK4 and EF_LINELINK5 (the client's TrackCloud),
- * EF_LINELINK2 and EF_LINELINK3 (TrackTarget and TrackTargetWide), 5 ids, its PP_LINELINK primitive.
+ * A tube of light from a character to another: EF_LINELINK, EF_LINELINK4 and EF_LINELINK5 (of effect\cloud11.tga),
+ * EF_LINELINK2 and EF_LINELINK3 (of effect\alpha_center.tga), 5 ids, its PP_LINELINK primitive.
  *
  * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *

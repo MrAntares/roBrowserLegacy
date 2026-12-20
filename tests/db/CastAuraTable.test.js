@@ -29,7 +29,7 @@ describe('cast aura', () => {
 });
 
 describe('cast motion', () => {
-	it("gives GetSkillActionInfo's state, the C++ fall-through followed, and none for the default's skills", () => {
+	it("gives the client's cast state, the C++ fall-through followed, and none for the default's skills", () => {
 		// ST_STAND for Chase Walk and Preserve, ST_BEGIN_SKILL for Meteor Assault (falls to EF_BEGINSPELL7's return)
 		expect(castMotion(SK.ST_CHASEWALK)).toBe(0);
 		expect(castMotion(SK.ST_PRESERVE)).toBe(0);

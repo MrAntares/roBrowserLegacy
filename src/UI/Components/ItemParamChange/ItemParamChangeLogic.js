@@ -89,7 +89,7 @@ function wornAt(item) {
 /**
  * The ATK and DEF before and after, and which way each goes
  *
- * SumEquippedStats adds the worn items' values once each; the item chosen
+ * The worn items' values are added once each; the item chosen
  * (UM_PARAM) displaces every distinct worn item in its slots, or only the
  * first matching item when its slot mask represents alternative slots (such
  * as either accessory slot).

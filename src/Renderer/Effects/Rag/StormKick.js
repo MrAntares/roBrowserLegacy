@@ -4,7 +4,7 @@
  * A whirlwind round a character: the Storm Kicks (EF_STORMKICK, EF_STORMKICK1, 2, 3, 6 and 7: a spinning stack of
  * rings over two bursts of cloud), two bursts on their own (EF_PORTAL4, EF_PORTAL5) and the wind's arcs (EF_WIND), 9
  * ids (its PP_STORMKICK primitive;
- * and Cloud11Burst and HealCloudRings, their PP_WIND primitive).
+ * and the cloud bursts and arcs, their PP_WIND primitive).
  *
  * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
@@ -103,7 +103,7 @@ const BURSTS = {
 		still: true,
 		color: [100, 100, 255]
 	},
-	// the portals' (VioletRingCloud): four still arcs 30 wide a quarter turn apart, each [how wide, turned, how far
+	// the portals': four still arcs 30 wide a quarter turn apart, each [how wide, turned, how far
 	// out, how high, how far up], blue (EF_PORTAL2) or pink (EF_PORTAL3)
 	portal: { arcs: PORTAL_ARCS, still: true, color: [100, 100, 255] },
 	portal3: { arcs: PORTAL_ARCS, still: true, color: [255, 89, 182] }

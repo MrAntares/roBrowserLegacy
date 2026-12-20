@@ -64,7 +64,7 @@ function driveFromRender(entity, step, before) {
 /**
  * An effect changed the actor's colour: step it back to white as the client does
  *
- * @param {object} actor EffectActor of a roBrowser entity
+ * @param {object} actor the effect actor of a roBrowser entity
  */
 export function fadeTint(actor) {
 	const entity = actor.entity;

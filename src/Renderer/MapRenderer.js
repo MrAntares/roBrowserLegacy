@@ -759,7 +759,7 @@ function onMapComplete(success, error) {
 	// Apply fog to map
 	this.fog.exist = !!(mapInfo && mapInfo.fog);
 	if (this.fog.exist) {
-		// The client's linear vertex fog (DepthAlpha): from (start * 1490 + 10) to
+		// The client's linear vertex fog: from (start * 1490 + 10) to
 		// (end * 1490 + 10) of view depth, in client units, five times roBrowser's. The density is unused.
 		this.fog.near = (mapInfo.fog.near * 1490 + 10) / 5;
 		this.fog.far = (mapInfo.fog.far * 1490 + 10) / 5;

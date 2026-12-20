@@ -88,7 +88,7 @@ let _own = null;
 let _controls = null;
 
 /**
- * Where the window was last left (StoreInfo)
+ * Where the window was last left
  */
 let _position = null;
 
@@ -364,7 +364,7 @@ AdventurerAgency.loadPage = function loadPage(page) {
 };
 
 /**
- * RequestMyParty, and CompleteMyParty
+ * Asks for the player's own listing, then shows it and whether they are recruiting
  */
 AdventurerAgency.requestOwn = function requestOwn() {
 	AgencyService.requestMyParty().then(info => {
@@ -427,7 +427,7 @@ AdventurerAgency.requestFiltered = function requestFiltered(filter) {
 };
 
 /**
- * ResetSearch (ID_RESET): the bar as it opens
+ * ID_RESET: the bar as it opens
  */
 AdventurerAgency.resetSearch = function resetSearch() {
 	const root = this.getRoot();
@@ -442,7 +442,7 @@ AdventurerAgency.resetSearch = function resetSearch() {
 };
 
 /**
- * The listings, then RefreshRows and UpdatePagination
+ * The listings arrived: fill the rows, then the page text and the arrows
  *
  * @param {number|null} pages - null when the request failed
  */
@@ -462,7 +462,7 @@ AdventurerAgency.onList = function onList(pages) {
 	this.updatePageText();
 	this.registration(AgencyService.registered);
 
-	// UpdatePagination
+	// the page arrows
 	if (_page > _totalPages) {
 		_page = _totalPages;
 	} else if (_page !== _totalPages) {
@@ -566,7 +566,7 @@ AdventurerAgency.openRegister = function openRegister(info) {
 };
 
 /**
- * RequestStop (Cancel Recruitment), and CompleteStopRecruiting
+ * Cancel Recruitment: asks the server to stop, then reports the result
  */
 AdventurerAgency.stopRecruiting = function stopRecruiting() {
 	if (!AgencyService.registered) {

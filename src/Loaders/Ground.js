@@ -289,7 +289,7 @@ class GND {
 					const [b, g, r, a] = tiles[cell.tile_up].color;
 					data.set([r, g, b, a], (x + y * width) * 4);
 				} else {
-					// GroundGeometry lights a corner whose cell has no top with white
+					// The client lights a corner whose cell has no top with white
 					data.set([255, 255, 255, 255], (x + y * width) * 4);
 				}
 			}

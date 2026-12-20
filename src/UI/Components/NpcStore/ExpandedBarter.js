@@ -94,7 +94,7 @@ ExpandedBarter.init = function init() {
 			}
 		});
 
-		// OnMouseHover over the item: what it costs
+		// hovering over the item: what it costs
 		rows.addEventListener('mouseover', event => {
 			const icon = event.target.closest('.row[data-id] > .slot.main');
 			if (!icon) {
@@ -511,7 +511,7 @@ function setRows(rows, html) {
 }
 
 /**
- * DrawItemAndQuantity's count: none for -1 or 0, outlined at icon + (14, 15),
+ * The count drawn with an item: none for -1 or 0, outlined at icon + (14, 15),
  * or from the icon's x from 1000 on
  */
 function countHTML(count, left, top) {

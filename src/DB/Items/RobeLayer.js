@@ -287,7 +287,7 @@ export function isHelmRobe(robe) {
 }
 
 /**
- * Where the robe goes this frame, as the client's SpriteLayerRenderer puts it
+ * Where the robe goes this frame, as the client's sprite layering puts it
  *
  * @returns {string|null} 'none', 'first', 'afterBody', 'last', or null without the lua
  */

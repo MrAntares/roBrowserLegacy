@@ -43,7 +43,7 @@
 #MemorialDungeon .titlebar .right {
 	left: 188px;
 }
-/* AddBaseButton at (3, 3), AddCloseButton at (width - 14, 3) */
+/* the base button at (3, 3), the close button at (width - 14, 3) */
 #MemorialDungeon .titlebar .base {
 	position: absolute;
 	top: 3px;

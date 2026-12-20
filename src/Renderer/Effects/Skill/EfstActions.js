@@ -3,7 +3,7 @@
  *
  * The client's status actions: what a status draws on its
  * actor as it begins (OnEfstBegin), ends (OnEfstEnd) and is sent again (OnEfstUpdate), and the chat messages the
- * player gets for it (GetEfstBeginMessage / GetEfstEndMessage), registered by status id (EfstActionRegistrar).
+ * player gets for it (GetEfstBeginMessage / GetEfstEndMessage), registered by status id.
  *
  * Most statuses only spawn named ez2streffect.bson effects or effects by id on their
  * actor and retire them at the end: those are rows of NAMED_STATUSES, built into classes below. The others (the
@@ -86,7 +86,7 @@ export function setMessageLookup(lookup) {
 	lookupMessage = lookup;
 }
 
-/** EfstActionMessage { text, color } */
+/** A status chat message: { text, color } */
 function message(id, color) {
 	return { text: lookupMessage(id), color };
 }

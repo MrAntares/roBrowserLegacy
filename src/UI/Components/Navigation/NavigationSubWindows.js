@@ -49,7 +49,7 @@ export const HELP_MESSAGES = [
 export const HELP_WRAP_WIDTH = 48;
 
 /**
- * WrapRichText for text without colour codes or item tags: cut a line once it
+ * The client's wrap, for text without colour codes or item tags: cut a line once it
  * reaches `width` characters, after the last run of spaces (which stays on
  * the line), or where it is when the line has no space. A bracketed group
  * that would reach the limit goes to the next line whole.
@@ -140,7 +140,7 @@ export const ROUTE_ICONS = {
  * The route list's rows, as the window writes them:
  * every link of the route as "map (x y)", the first with the start icon,
  * then the destination, with its cell when it has one. A map (or a monster's map)
- * has none: its destination cell is -1 -1 (RouteToSavedTarget), whatever point
+ * has none: its destination cell is -1 -1, whatever point
  * the route was drawn to (route.mapOnly).
  *
  * roBrowser's route (NavigationRouteState) lists the links to take, each on

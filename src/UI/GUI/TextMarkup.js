@@ -8,7 +8,7 @@
  *   <TIPBOX> or <URL> (item links, navi links, ...). The
  *   client draws each link as its own underlined text button over the line,
  *   in the link colour whatever colour code comes before it
- *   (RemoveTextColors). <ITEMLINK> is read as <ITEM>, as roBrowser did.
+ *   (its colour codes taken out). <ITEMLINK> is read as <ITEM>, as roBrowser did.
  */
 
 import { formatMsgToHtml } from 'DB/System/Formatting.js';

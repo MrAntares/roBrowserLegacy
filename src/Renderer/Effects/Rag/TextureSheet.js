@@ -1,7 +1,7 @@
 /**
  * Renderer/Effects/Rag/TextureSheet.js
  *
- * Effects made of the client's plain textured sheet (its PP_3DTEXTURE primitive, moved by MoveEffectPrimitive and
+ * Effects made of the client's plain textured sheet (its PP_3DTEXTURE primitive, moved as its other primitives are and
  * drawn as the client's primitive 15): the violet and green walls standing round a spot (EF_BOTTOM, EF_BOTTOM2), the
  * lock-on ring lying under a target (EF_LOCKON), Water Ball's splash (EF_WATERBALL), Jupitel Thunder's bolt
  * (EF_YUFITEL) and its hit flashes (EF_YUFITELHIT, EF_YUFITEL2), the spray pond (EF_SPRAYPOND), Fire Ivy's flame

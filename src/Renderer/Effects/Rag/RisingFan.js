@@ -50,7 +50,7 @@ const ROLLING = { radius: 13, spread: 1, corners: [45, 135, 225, 315], lift: 30,
 const SECRA = { radius: 21, spread: 3, corners: [35, 145, 215, 325], lift: 40, blend: ADDED, outer: [5, 5, 255] };
 const RED = { ...SECRA, outer: [255, 5, 5] };
 
-/** the turn that faces the camera as it stands now (the client's FaceCamera): yaw and pitch, in degrees */
+/** the turn that faces the camera as it stands now: yaw and pitch, in degrees */
 export function cameraTurn() {
 	const camera = rt.g_modeMgr.GetGameMode().camera.camera;
 	const yaw = toInt16(360 - toInt16(camera.yaw));

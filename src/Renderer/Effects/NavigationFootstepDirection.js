@@ -9,7 +9,7 @@
  * never rotates them.
  */
 
-// Cell step of each direction, as FindPath tries its neighbours
+// Cell step of each direction, in the order the client's path finder tries its neighbours
 export const DIRECTION_STEPS = [
 	[0, 1],
 	[-1, 1],
@@ -48,7 +48,7 @@ export function directionAngle(direction) {
 }
 
 /**
- * The cells DrawRoute marks: every second route point from the start, each with the direction of
+ * The cells the route drawing marks: every second route point from the start, each with the direction of
  * the step that leaves it (the last point is the destination, drawn apart)
  *
  * @param {Array<{x:number, y:number, isWarp?:boolean}>} path route from the cell it was built from
@@ -76,7 +76,7 @@ export function routeMarks(path) {
 }
 
 /**
- * DrawRoute only draws what lies less than 10 cells from the player on both axes
+ * The route is drawn only where it lies less than 10 cells from the player on both axes
  *
  * @param {{x:number, y:number}} cell
  * @param {{x:number, y:number}} player

@@ -33,7 +33,7 @@ import { lua } from 'DB/Loaders/LuaRuntime.js';
 
 const LUA_FOLDER = 'data/luafiles514/lua files/';
 
-/** InitializeLua, in the client's order */
+/** The Lua files, loaded in the client's order */
 export const LUA_FILES = [
 	'EquipmentProperties/EquipmentProperties.lub',
 	'DataInfo/EnumVar.lub',
@@ -42,7 +42,7 @@ export const LUA_FILES = [
 ];
 
 /**
- * The property functions (CM:6666-6772): [name, count, value, index, key]
+ * The property functions: [name, count, value, index, key]
  * positions among the last `count` arguments; -1 for none
  */
 export const PROPERTY_FUNCTIONS = [
@@ -155,7 +155,7 @@ export const PROPERTY_FUNCTIONS = [
 	['SubSpellDelay', 1, 1, -1, -1]
 ];
 
-/** EnumVAR names whose second number is the ExtParam variable of an Item.Stat slot */
+/** EnumVAR names whose second number is the AddExtParam variable of an Item.Stat slot */
 const STAT_VARIABLES = {
 	DEF: 'VAR_ITEMDEFPOWER',
 	MDEF: 'VAR_MDEFPOWER',
@@ -227,7 +227,7 @@ const STAT_LAYOUT = {
 
 const KIND = Object.freeze({ armor: 1, Mweapon: 2, Rweapon: 3, ammo: 4, special: 5 });
 
-/** ExtParam variables of the refine bonus */
+/** AddExtParam variables of the refine bonus */
 const VAR = Object.freeze({ ATK: 41, DEF: 45, MATK: 200, PATK: 242, SMATK: 243, RES: 244, MRES: 245 });
 
 const GRADES = [
@@ -242,7 +242,7 @@ const GRADES = [
 ];
 
 /** Costume and shadow wear masks: no refine bonus */
-/** the rune set's key among the expansions (the pet egg's is 0): AddExpansion keys both by their kind */
+/** the rune set's key among the expansions (the pet egg's is 0): the client keys both by their kind */
 const RUNE_EXPANSION = 'rune';
 
 const COSTUME_OR_SHADOW = 0x2000 | 0x1000 | 0x800 | 0x400 | 0x3f0000;
@@ -519,7 +519,7 @@ const EquipmentPropertiesManager = {
 };
 
 /**
- * InitializeLua, once: true when the equipment properties can be shown
+ * The Lua loaded once: true when the equipment properties can be shown
  *
  * @return {Promise<boolean>}
  */
@@ -663,7 +663,7 @@ EquipmentPropertiesManager._registerFunctions = function _registerFunctions() {
 	}
 };
 
-/** ApplyProperty (CM:3887-3917): the last `count` arguments make the text key */
+/** A property line: the last `count` arguments make the text key */
 EquipmentPropertiesManager._applyProperty = function _applyProperty(
 	name,
 	args,
@@ -703,7 +703,7 @@ function lastNumber(args) {
 	return Number.isFinite(number) ? Math.trunc(number) : NaN;
 }
 
-/** The getters item scripts call (CM:4645-6012) */
+/** The getters item scripts call */
 EquipmentPropertiesManager._getters = function _getters() {
 	const self = this;
 	const withLocation = fn =>
@@ -770,7 +770,7 @@ EquipmentPropertiesManager._job = function _job() {
 	return entity ? entity._job | 0 : 0;
 };
 
-/** get(id) (CM:4761-4841) */
+/** get(id): a value of the player, for item scripts */
 EquipmentPropertiesManager._playerValue = function _playerValue(id) {
 	const entity = Session.Entity;
 	switch (id) {
@@ -824,7 +824,7 @@ EquipmentPropertiesManager._wearableValue = function _wearableValue(location, sl
 	return wearable.info && wearable.info.kind ? wearable.info.values[slot] | 0 : -1;
 };
 
-/** Item[id] as LoadItems keeps it, or null when it is no table */
+/** Item[id] as the client keeps it once the items are loaded, or null when it is no table */
 EquipmentPropertiesManager._itemInfo = function _itemInfo(id) {
 	if (!this._itemCache.has(id)) {
 		const json = lua.doStringSync(`return __eqp_item(${id | 0})`);
@@ -903,7 +903,7 @@ EquipmentPropertiesManager._gradeMultiple = function gradeMultiple(grade, field)
 	return fields ? Number(fields[field]) || 0 : 0;
 };
 
-/** The ExtParam line of a stat */
+/** The AddExtParam line of a stat */
 EquipmentPropertiesManager._addStat = function _addStat(store, variable, value) {
 	addProperty(this._definitions.byName, store, `AddExtParam arg1:0 arg2:${variable}`, 'AddExtParam', -1, value, -1);
 };
@@ -982,7 +982,7 @@ EquipmentPropertiesManager._loadScripted = function _loadScripted(equipment, kin
 	removeDuplicateNames(equipment.store);
 };
 
-/** EquipItem (CM:3921-3952): an item in, maybe completing combos */
+/** An item equipped, maybe completing combos */
 EquipmentPropertiesManager._equipItem = function _equipItem(id) {
 	this._activeItems.set(id, (this._activeItems.get(id) || 0) + 1);
 	const info = this._itemInfo(id);
@@ -999,7 +999,7 @@ EquipmentPropertiesManager._equipItem = function _equipItem(id) {
 	}
 };
 
-/** UnequipItem (CM:3956-3988) */
+/** An item taken off: the combos it completed end */
 EquipmentPropertiesManager._unequipItem = function _unequipItem(id) {
 	const count = (this._activeItems.get(id) || 0) - 1;
 	if (count > 0) {
@@ -1045,7 +1045,7 @@ function wearableOf(item, mask) {
 	return { id: item.ITID | 0, item, mask, location: locationIndex(mask), cards, options };
 }
 
-/** EquipWearable (CM:6616-6642); every item is active (no map item list on rAthena) */
+/** A piece of equipment put on; every item is active (no map item list on rAthena) */
 EquipmentPropertiesManager._equipWearable = function _equipWearable(item, mask) {
 	const wearable = wearableOf(item, mask);
 	this._wearables.delete(wearable.location); // the old one goes without unequipping its combos
@@ -1058,7 +1058,7 @@ EquipmentPropertiesManager._equipWearable = function _equipWearable(item, mask) 
 	this._dirty = true;
 };
 
-/** UnequipWearable (CM:6188-6204) */
+/** The equipment at a wear location taken off */
 EquipmentPropertiesManager._unequipWearable = function _unequipWearable(mask) {
 	const location = locationIndex(mask);
 	const wearable = this._wearables.get(location);
@@ -1072,7 +1072,7 @@ EquipmentPropertiesManager._unequipWearable = function _unequipWearable(mask) {
 	this._dirty = true;
 };
 
-/** Add/RemoveExpansion (CM:4044-4100), the pet egg */
+/** The pet egg's expansion, set or cleared */
 EquipmentPropertiesManager._setPetExpansion = function _setPetExpansion(eggId) {
 	const old = this._expansions.get(0);
 	if (old) {
@@ -1088,7 +1088,7 @@ EquipmentPropertiesManager._setPetExpansion = function _setPetExpansion(eggId) {
 	this._dirty = true;
 };
 
-/** Add/RemoveExpansion(EQUIP_EXPANSION_RUNE): the equipped rune set's Item script, under its own key */
+/** The equipped rune set's Item script, an expansion under its own key */
 EquipmentPropertiesManager._setRuneExpansion = function _setRuneExpansion(setId) {
 	const old = this._expansions.get(RUNE_EXPANSION);
 	if (old) {
@@ -1119,8 +1119,8 @@ EquipmentPropertiesManager._replay = function _replay() {
 	if (this._runeSet) {
 		this._setRuneExpansion(this._runeSet);
 	}
-	// the client loads the Lua at start up and RefreshPretend runs after the
-	// equip list (skill list, stats): scripts that read other slots see them all
+	// the client loads the Lua at start up and runs the scripts that read the player
+	// again after the equip list (skill list, stats): scripts that read other slots see them all
 	this._reloadPretend();
 	this._dirty = true;
 	this._notify();
@@ -1217,7 +1217,7 @@ EquipmentPropertiesManager.setRuneSet = function setRuneSet(setId, slotCount, gr
 	}
 };
 
-/** RefreshPretend (CM:4191-4205): scripts that read the player run again */
+/** Scripts that read the player run again */
 EquipmentPropertiesManager.refreshPretend = function refreshPretend() {
 	if (!this._isLoaded()) {
 		return;
@@ -1228,7 +1228,7 @@ EquipmentPropertiesManager.refreshPretend = function refreshPretend() {
 	}
 };
 
-/** The scripts of RefreshPretend run again: true when there was any */
+/** The scripts that read the player run again: true when there was any */
 EquipmentPropertiesManager._reloadPretend = function _reloadPretend() {
 	let changed = false;
 	for (const wearable of this._wearables.values()) {
@@ -1257,7 +1257,7 @@ EquipmentPropertiesManager.setStat = function setStat(index, value, trait = fals
 		return;
 	}
 	list[index] = value | 0;
-	// ReceiveStatusBonus refreshes even when ZC_STATUS_CHANGE_ACK already set the value
+	// a stat bonus refreshes even when ZC_STATUS_CHANGE_ACK already set the value
 	if (refresh) {
 		this.refreshPretend();
 	}
@@ -1309,7 +1309,7 @@ EquipmentPropertiesManager.reset = function reset() {
 	this._comboCache.clear();
 };
 
-/** Rebuild (CM:4165-4180) */
+/** Every equipment's lines merged into one store, duplicate names removed */
 EquipmentPropertiesManager._rebuild = function _rebuild() {
 	const store = createStore();
 	for (const list of [this._wearables, this._expansions, this._combos]) {

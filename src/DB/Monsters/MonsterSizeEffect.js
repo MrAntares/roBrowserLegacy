@@ -8,7 +8,7 @@
  *
  * - The size multiplies the sprite's distance scale, not its shadow.
  * - The effects play on the actor while it is visible and not cloaked, and are deleted otherwise
- *   (ApplyEffects, on every entry packet and when the status states change).
+ *   (checked on every entry packet and when the status states change).
  *
  * Older clients read `System\monster_size_effect.lub` (sizes only). Without either file nothing changes.
  *
@@ -139,7 +139,7 @@ export async function load(files = FILES) {
 }
 
 /**
- * IsChampion
+ * Whether the job is listed (a champion monster)
  *
  * @param {number} job
  * @returns {boolean}

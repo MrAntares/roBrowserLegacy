@@ -153,7 +153,7 @@ describe('TipBoxManager', () => {
 		expect(trimTitle('Tip Box')).toBe('Tip Box');
 	});
 
-	it('lays the picture out in its cell, clipped at the area (Sub7ACF50)', async () => {
+	it('lays the picture out in its cell, clipped at the area', async () => {
 		await TipBoxManager.load(fakeLua(tipboxLub));
 		const size = () => ({ width: 240, height: 320 });
 

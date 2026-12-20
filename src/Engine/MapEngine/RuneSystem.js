@@ -45,7 +45,7 @@ export function handleResult(result) {
 }
 
 /**
- * The equipment attributes window's rune set (SetCurRuneSet's Remove/AddExpansion, RefreshExpansion): the
+ * The equipment attributes window's rune set (its rows removed, added and refreshed): the
  * equipped set, its active slots and grade
  *
  * @param {boolean} [refresh] - the active slots changed
@@ -163,7 +163,7 @@ export const onCurrent = pkt => applyCurrent(pkt, false);
 export const onCurrentWithGrade = pkt => applyCurrent(pkt, true);
 
 /**
- * ZC_RUNESET_EQUIP_RESULT (ApplyRuneSetResult)
+ * ZC_RUNESET_EQUIP_RESULT
  *
  * @param {object} pkt
  */
@@ -211,7 +211,7 @@ export function onToggle(pkt) {
 }
 
 /**
- * ZC_RUNE_UI_OPEN_REQUEST (RequestWindow169): the client asks back with CZ_RUNE_UI_OPEN 0
+ * ZC_RUNE_UI_OPEN_REQUEST: the client asks back with CZ_RUNE_UI_OPEN 0
  *
  * @param {object} pkt
  */

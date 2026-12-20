@@ -4,7 +4,7 @@
  * The cast aura the official client puts on a caster for a cast time: the skill action info's effect id
  * generated from its switch with the C++ fall-through followed. A skill
  * not listed gets EF_BASH, but the 4th job ranges get none; VARIANT is EF_BEGINSPELL turned by the cast's
- * element. LaunchSkillActorEffect launches it on the caster (AM_MAKE_BEGIN_SPELL) for the cast time.
+ * element. The cast launches it on the caster (AM_MAKE_BEGIN_SPELL) for the cast time.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */

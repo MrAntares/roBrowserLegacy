@@ -447,7 +447,7 @@ function transformPoint(m, v) {
 const scaled = (v, s) => ({ x: f32(v.x * s), y: f32(v.y * s), z: f32(v.z * s) });
 
 /**
- * A .str thrown in an arc (the client's BezierArcThrowEffect): a looping .str flying over 15 ticks (progress 1 down
+ * A .str thrown in an arc: a looping .str flying over 15 ticks (progress 1 down
  * to 0, 0.07 a tick) on a quadratic Bézier from a point 10 units above its character on the screen to its target
  * (SetTarget), the middle point swung a third of a turn either way (the side the target is on the screen), and
  * freed on arrival; it stops if its character goes

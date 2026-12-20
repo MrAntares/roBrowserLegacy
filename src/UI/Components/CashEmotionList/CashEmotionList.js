@@ -51,7 +51,7 @@ import cssText from './CashEmotionList.css?raw';
 /** MSI_EMOTION_LIST: "Emoji List" */
 const MSI_EMOTION_LIST = 542;
 
-/** CashEmotionTab */
+/** The window's tabs */
 export const TAB = { BASIC: 1, PURCHASED: 2, UNPURCHASED: 3, SEARCH: 4 };
 
 const TAB_FILES = {
@@ -461,7 +461,7 @@ CashEmotionList.onAppend = function onAppend() {
 };
 
 CashEmotionList.onRemove = function onRemove() {
-	// StoreInfo
+	// keep where the window was left
 	if (this._host) {
 		_position = { x: parseInt(this._host.style.left, 10) || 0, y: parseInt(this._host.style.top, 10) || 0 };
 	}
@@ -470,7 +470,7 @@ CashEmotionList.onRemove = function onRemove() {
 	closeBuyPrompt();
 };
 
-/** the purchase question: modal in the client (RunModal), so it goes with the window here */
+/** the purchase question: modal in the client, so it goes with the window here */
 let _buyPrompt = null;
 
 function closeBuyPrompt() {

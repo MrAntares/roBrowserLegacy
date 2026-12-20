@@ -47,7 +47,7 @@ export function bindRagEffects(EffectManager) {
 	}
 	_bound = true;
 	setTintHook(fadeTint);
-	// ~EffectActor: an entity removed for good ends the effects it launched
+	// an entity removed for good ends the effects it launched
 	EntityManager.setEffectRelease(releaseActor);
 	// The footprints of Chase Walk and and Running's footprints
 	setFootprintHook(stepFootprints);

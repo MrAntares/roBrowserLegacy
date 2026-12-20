@@ -6,7 +6,7 @@
  *
  * - sprite.images[imageType][index]: { width, height, doubleWidth, doubleHeight,
  *   surface }, the surface being a texture of the frame (PrimRenderQueue)
- * - action.Frame(animation, frame): { cellCount, Cell(i) } with SpriteFrameCell
+ * - action.Frame(animation, frame): { cellCount, Cell(i) } with sprite cell
  *   values, x and y already relative to the image
  *
  * The client loads them at once; here they load in the background. While one

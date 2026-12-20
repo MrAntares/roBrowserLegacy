@@ -79,7 +79,7 @@ export function playDecomposeEffect() {
 }
 
 /**
- * ReceiveRuneGradeResult
+ * The window effect of a rune grade result
  *
  * @param {number} state - GRADE_UPDATE from setRuneGrade
  * @param {number} type - RUNE_TYPE

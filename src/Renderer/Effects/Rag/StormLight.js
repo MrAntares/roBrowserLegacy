@@ -39,7 +39,7 @@ function random(range) {
 	return Math.max(rt.rand() % range, 0);
 }
 
-/** the client's SafeRandom: random(range), or 0 for none */
+/** random(range), or 0 for a range of 0, as the client does */
 function randomOrNone(range) {
 	return range === 0 ? 0 : random(range);
 }
@@ -64,7 +64,7 @@ function drift(angles, at) {
 }
 
 /**
- * the kinds of specks (WhiteLightTrail's): how many to a primitive, how fast they rise and how big they are ([range,
+ * the kinds of specks of the light trails: how many to a primitive, how fast they rise and how big they are ([range,
  * step, least]), how far out they start, and their colour. Storm Kick's are pale blue, four to a primitive; Peong's
  * white, one
  */

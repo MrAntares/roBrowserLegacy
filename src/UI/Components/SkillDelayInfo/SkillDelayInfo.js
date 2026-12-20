@@ -58,8 +58,8 @@ SkillDelayInfo.render = () => htmlText;
 SkillDelayInfo.skillId = -1;
 
 /**
- * The time format: seconds to three decimals, trailing zeros dropped
- * (FormatDecimal(ms / 1000, 3, true)), then the "seconds" word.
+ * The time format: seconds to three decimals, trailing zeros dropped,
+ * then the "seconds" word.
  *
  * @param {number} ms
  * @return {string}

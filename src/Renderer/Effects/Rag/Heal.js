@@ -355,7 +355,7 @@ export const HEALS = new Map([
 ]);
 
 /**
- * Glass Wall's rising columns (GlassWallRising, with its .str): bands standing straight up, each at a random turn
+ * Glass Wall's rising columns (with their .str): bands standing straight up, each at a random turn
  * @param {RagEffect} effect
  * @param {{ tint: number, texture: string, bands: Array<[number, number, number]> }} columns each band's height,
  *   distance and the tick it starts to fade

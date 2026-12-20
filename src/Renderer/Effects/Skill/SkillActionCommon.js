@@ -76,7 +76,7 @@ export class CEfstAction {
 	OnEfstBegin(efstId, value, value2, value3, actor, flag) {}
 	OnEfstEnd(efstId, value, value2, value3, actor) {}
 	OnEfstUpdate(efstId, value, value2, value3, actor) {}
-	/** EfstActionMessage { text, color } */
+	/** the begin message: { text, color } */
 	GetEfstBeginMessage() {
 		return { text: null, color: EFST_BEGIN_MESSAGE_COLOR };
 	}
@@ -95,7 +95,7 @@ export class CSkillObjectAction {
 
 /**
  * The converted action classes that derive from another action class than their family's root (the class
- * declarations); CSkillAction_DamageWereRaptorForm has two bases, AnimalForm first.
+ * declarations); CSkillAction_DamageWereRaptorForm has two bases, CSkillAction_AnimalForm first.
  */
 const DERIVED_FROM = {
 	CEfstAction_ChangeSize: ['CEfstAction_ChangeSizeMonster', 'CEfstAction_ChangeSizeNPC'],

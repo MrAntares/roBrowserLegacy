@@ -15,7 +15,7 @@
  *   on their own, and starting again from the top once it reaches the ground. They brighten as they near the
  *   ground and fade out just above it.
  *
- * EF_MAP_MAGICWALL's motes (MapMagicWall.js, the client's FreezingCircle kind 6) are the same but greenish
+ * EF_MAP_MAGICWALL's motes (MapMagicWall.js, kind 6 of the client's freezing circle) are the same but greenish
  * (70, 120, 100), not wandering, each starting up to 17 to either side along x, from 40 to 79 up, and again from
  * 40 up at another place along x.
  *
@@ -66,7 +66,7 @@ export function randomBelow(range) {
 	return value >= 0 ? value : 0;
 }
 
-/** the client's SafeRandom: none drawn for a range of 0 */
+/** a random number below range: none drawn for a range of 0 */
 function safeRandom(range) {
 	return range === 0 ? 0 : randomBelow(range);
 }

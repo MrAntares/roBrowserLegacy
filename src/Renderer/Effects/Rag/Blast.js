@@ -240,7 +240,7 @@ export class BlastEffect extends Effect {
 }
 
 /**
- * Cart Revolution's blast (the client's CartRevolution, at its 7th and 20th ticks): Magnum Break's, smaller
+ * Cart Revolution's blast (at its 7th and 20th ticks): Magnum Break's, smaller
  * @param {RagEffect} effect
  */
 export function cartBlast(effect) {

@@ -14,7 +14,7 @@
 import * as rt from '../RagEffect/CppRuntime.js';
 import { EFST } from './StatusIds.js';
 
-/** the statuses whose case in ApplyStatusChange's on switch goes on to the last line */
+/** the statuses whose case in the status change handler's on switch goes on to the last line */
 const APPLY_ON = new Set([
 	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
 	31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 54, 55, 56, 57, 61, 64, 68, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81,
@@ -40,7 +40,7 @@ const APPLY_ON = new Set([
 	1688
 ]);
 
-/** of those, the ones whose case in ApplyStatusChange's off switch returns (or that the off switch has no case for) */
+/** of those, the ones whose case in the change handler's off switch returns (or that the off switch has no case for) */
 const APPLY_OFF_RETURNS = new Set([
 	61, 432, 645, 646, 655, 656, 657, 659, 660, 676, 710, 755, 760, 1148, 1150, 1152, 1160, 1161, 1162, 1190, 1194,
 	1196, 1198, 1199, 1200, 1201, 1205, 1206, 1207, 1208, 1209, 1210, 1211, 1212, 1213, 1214, 1215, 1216, 1221, 1228,
@@ -48,7 +48,7 @@ const APPLY_OFF_RETURNS = new Set([
 	1339
 ]);
 
-/** of APPLY_ON, the ones ReceiveStatusChangeNotice's on switch returns for */
+/** of APPLY_ON, the ones the notice handler's on switch returns for */
 const NOTICE_ON_RETURNS = new Set([
 	70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 150, 151, 297, 299, 358, 432, 613, 618, 636, 645, 646,
 	655, 656, 657, 659, 660, 673, 674, 676, 710, 716, 717, 718, 719, 720, 721, 728, 730, 734, 735, 736, 737, 755, 760,
@@ -60,7 +60,7 @@ const NOTICE_ON_RETURNS = new Set([
 ]);
 
 /**
- * ReceiveStatusChangeNotice's off switch has a case that goes on for APPLY_ON but these (Providence, Spell Fist,
+ * The notice handler's off switch has a case that goes on for APPLY_ON but these (Providence, Spell Fist,
  * Ray of Protection, Sound of Destruction)...
  */
 const NOTICE_OFF_LEFT_OUT = new Set([
@@ -70,7 +70,7 @@ const NOTICE_OFF_LEFT_OUT = new Set([
 	EFST.SOUND_OF_DESTRUCTION
 ]);
 
-/** ...and for these too, which ApplyStatusChange's on switch returns for (the monster forms, Abyss Force Weapon) */
+/** ...and for these too, which the change handler's on switch returns for (the monster forms, Abyss Force Weapon) */
 const NOTICE_OFF_ALSO = new Set([
 	EFST.MONSTER_TRANSFORM,
 	EFST.KYOUGAKU,

@@ -1168,7 +1168,7 @@ class RSM {
 		mat4.rotateY(matrix, matrix, (model.rotation[1] / 180) * Math.PI);
 		mat4.scale(matrix, matrix, model.scale);
 
-		// every RSM2 minor (2.1 included) is placed as C3dActorV2 places it
+		// every RSM2 minor (2.1 included) is placed as the client places RSM2 models
 		if (this.main_node.main.version >= 2) {
 			// Apply scaling based on the main node's flip attribute
 			mat4.scale(matrix, matrix, this.main_node.flip);

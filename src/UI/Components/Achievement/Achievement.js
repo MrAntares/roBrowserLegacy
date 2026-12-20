@@ -137,7 +137,7 @@ function bitmap(parent, path, x, y) {
  * @param {number} [style.size] font height, 12 by default
  * @param {boolean} [style.bold]
  * @param {string} [style.color]
- * @param {boolean} [style.outlined] DrawOutlinedText with a white outline
+ * @param {boolean} [style.outlined] drawn with a white outline
  * @param {'left'|'center'|'right'} [style.align] center: within `width` from x; right: ending at x
  * @param {number} [style.width]
  */
@@ -358,7 +358,7 @@ class AchievementComponent extends GUIComponent {
 		this.refresh();
 	}
 
-	/** SetAchievements again, without moving the view or the scroll bar */
+	/** setAchievements again, without moving the view or the scroll bar */
 	reorderAchievements() {
 		const table = this.getTable();
 		this.ids = listOrder(table.groupAchievements(this.group, this.sub), table, this.records(), this.mode);
@@ -515,7 +515,7 @@ class AchievementComponent extends GUIComponent {
 				y += subsShown;
 			}
 			const name = DB.getMessage(entry.msg);
-			// textY = (groupHeight - TextHeight) / 2 + y
+			// textY = (groupHeight - text height) / 2 + y
 			const textY = y + Math.trunc((TAB.GROUP_HEIGHT - 14) / 2);
 			if (group === this.group) {
 				bitmap(layer, 'achievement_re/tab_press.bmp', 0, y);

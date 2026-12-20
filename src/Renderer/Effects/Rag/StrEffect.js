@@ -2,7 +2,7 @@
  * Renderer/Effects/Rag/StrEffect.js
  *
  * The effect ids the client draws with nothing but a .str animation over the actor (the client's .str-only effect
- * and the cases that call its ProcessEZ2STR alone): level ups, potions, foods, the hit sparks of the elements, the
+ * and the cases that only play its .str): level ups, potions, foods, the hit sparks of the elements, the
  * status attacks, Strip, the Sage's spells, the crafting results, the item and firecracker animations, Freeze,
  * Stone Curse, Devotion, Concentration, Two-Hand and Spear Quicken, Dragon Fear, Lord of Vermilion, Self-Destruction,
  * Masquerade, Crash Axe and Crash Earth, Cart Revolution (with Blast's cartBlast), Ignition Break (with a skill aura), Meteor Storm, Glass Wall (with its walls, and its rising columns:

@@ -43,7 +43,7 @@ const SKINS = {
 	press: ['btn_press_left', 'btn_press_mid', 'btn_press_right']
 };
 
-/** The key bitmaps DrawKey uses */
+/** The bitmaps the keys are drawn with */
 const KEY_BITMAPS = [
 	'hotkey_guide/bt_keyboard.bmp',
 	'hotkey_guide/bt_enter2.bmp',

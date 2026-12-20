@@ -57,7 +57,7 @@
 	background-repeat: no-repeat;
 	pointer-events: none;
 }
-/* AddCloseButton at (width - 14, 3) */
+/* the close button at (width - 14, 3) */
 #NavigationRouteList .titlebar .close {
 	position: absolute;
 	top: 3px;
@@ -146,7 +146,7 @@
 	white-space: pre;
 	overflow: hidden;
 }
-/* FillRegion(0, row, width, lineHeight - 1, selectionColor) */
+/* the selection colour over the row: full width, lineHeight - 1 high */
 #NavigationRouteList .row.selected {
 	background: linear-gradient(to bottom, #cedeff 15px, transparent 15px);
 }

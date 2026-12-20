@@ -3,7 +3,7 @@
  *
  * The options the converted effects read: the client's on/off options with
  * the defaults of GameSettings.lub (as the client loads them). Each
- * option's `Default` is flipped for the few "hide" style ids (IsServiceOption).
+ * option's `Default` is flipped for the few "hide" style ids.
  */
 
 import { TT } from './gen/TalkType.gen.js';
@@ -54,7 +54,7 @@ const CLIENT_DEFAULTS_ON = [
 	'TT_PETINFO_ALERT_ONOFF'
 ];
 
-/** the client's defaults for its listed options (on and off), as LoadGameSettings stores them */
+/** the client's defaults for its listed options (on and off), as it stores them on loading the file */
 function clientDefaults() {
 	const out = new Map();
 	for (const name of [

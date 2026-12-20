@@ -711,7 +711,7 @@ export class EffectSprite extends Primitive {
 		return true;
 	}
 
-	/** shrinks it with its actor as the actor fades in or out (the client's ScaleByMaster) */
+	/** shrinks it with its actor as the actor fades in or out */
 	fade(distance) {
 		const actor = this.state.master && this.state.master.state.parent;
 		if (actor) {

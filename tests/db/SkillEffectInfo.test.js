@@ -43,7 +43,7 @@ describe('PlaySkillGroundEffect', () => {
 });
 
 describe('LaunchLuaSkillEffect', () => {
-	// ReceiveSkillUse's default case: side by side, Espa's dark smoke (EF_SMA_BLACK) over its target was missing
+	// a skill with no handling of its own: side by side, Espa's dark smoke (EF_SMA_BLACK) over its target was missing
 	it("launches Espa's source effect and moves it onto the target (IsOnTarget)", () => {
 		vi.spyOn(rt.g_effectMgr, 'HasAllocator').mockReturnValue(false);
 		const sent = [];

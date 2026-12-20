@@ -5,7 +5,7 @@
  * and EF_BOTTOM_TRANSFER (moons), Maelstrom's turning flare and rings (EF_BOTTOM_MAELSTROM) and a manhole's turning
  * twirl with its white ripples (EF_BOTTOM_MANHOLE), and the same with a shaft of light over it (EF_FORESTLIGHT6), 7 ids
  * (its PP_LANDPROTECTOR primitives; the ripples
- * WhiteRingRipple's, CastRing's; the shaft ForestLight's, Emitter/MapForestLight.js' FOREST_GLOW).
+ * CastRing's; the shaft Emitter/MapForestLight.js' FOREST_GLOW).
  *
  * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *

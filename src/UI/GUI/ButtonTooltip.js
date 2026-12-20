@@ -6,7 +6,7 @@
  * game, 20px above the button, kept inside the screen.
  *
  * A window's close button shows the key that toggles the window
- * (GetBeHaviorOfWindow in the client's hotkey.lub), here read from
+ * (as the client's hotkey.lub sets it), here read from
  * roBrowser's own key settings so a changed key shows the new one.
  * Minimize buttons stay quiet, except the basic info window's.
  */

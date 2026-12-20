@@ -5,7 +5,7 @@
  * AdventureGuide bitmaps): arrow buttons as tall as their bitmaps, the track
  * tiled with scroll_bg_mid, a thumb drawn from three bitmaps. The position
  * counts pixels of the content; the arrows, the track and the wheel move it
- * by `step`; dragging the thumb moves it by whole steps (ScrollBy).
+ * by `step`; dragging the thumb moves it by whole steps (scrollBy).
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -24,14 +24,14 @@ export class ScrollModel {
 		this.dragging = false;
 	}
 
-	/** SetTotal */
+	/** The total to scroll through: clamps the visible part and sets the maximum */
 	setTotal(value) {
 		this.total = Math.max(1, value);
 		this.visible = Math.min(this.visible, this.total);
 		this.maximum = this.total - this.visible;
 	}
 
-	/** SetVisible */
+	/** The part on view, at most the total: sets the maximum */
 	setVisible(value) {
 		this.visible = Math.min(value, this.total);
 		this.maximum = this.total - this.visible;
@@ -191,7 +191,7 @@ export function createScrollBar(parent, { x, y, width, height, step, bitmap, onC
 		model.setPosition(model.position + model.step);
 		changed();
 	});
-	// OnLBtnDown on the track: a step towards the click
+	// pressing the track moves a step towards the click
 	track.addEventListener('mousedown', event => {
 		press(event);
 		const pointerY = event.clientY - bar.getBoundingClientRect().top;

@@ -71,7 +71,7 @@ export class WaterPool extends Primitive {
 		this.swell = 0;
 		this.ticks = 0;
 		this.frame = 0;
-		/** whether it turns (6 degrees a tick, its swell 3), and what it is drawn over (TorchDustRing's dust: added) */
+		/** whether it turns (6 degrees a tick, its swell 3), and what it is drawn over (the torch's dust ring: added) */
 		this.spins = false;
 		this.blend = DESTINATION_BLEND;
 		this.triangles = Array.from({ length: 2 }, () => makeStruct('RenderTriangle'));

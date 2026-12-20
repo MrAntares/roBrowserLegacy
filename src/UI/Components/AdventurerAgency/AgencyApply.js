@@ -60,7 +60,7 @@ AgencyApply.render = () => htmlText;
 let _info = null;
 
 /**
- * Where the window was last left (StoreInfo)
+ * Where the window was last left
  */
 let _position = null;
 
@@ -131,7 +131,6 @@ AgencyApply.setInfo = function setInfo(info) {
 /**
  * Ask to join (ID_APPLY): the listing is read again first, and the request
  * goes to the leader only if it still stands and the player fits it
- * (CompletePartyInfo)
  */
 AgencyApply.join = function join() {
 	if (!_info) {

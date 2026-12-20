@@ -44,7 +44,7 @@ function random(range) {
 	return Math.max(rt.rand() % range, 0);
 }
 
-/** the client's SafeRandom: random(range), or 0 for none */
+/** random(range), or 0 for a range of 0 */
 function randomOrNone(range) {
 	return range === 0 ? 0 : random(range);
 }

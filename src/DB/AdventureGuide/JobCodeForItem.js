@@ -9,7 +9,7 @@
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
-/** ItemJobCode */
+/** The job codes that name every job but the novices, and every job */
 export const JOB_CODE_ALL_EXCEPT_NOVICE = 0xffffe;
 export const JOB_CODE_ALL = 0xfffff;
 

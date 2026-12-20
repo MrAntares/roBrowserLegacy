@@ -100,7 +100,7 @@ AgencyService.parse = function parse(json) {
 };
 
 /**
- * RequestList / RequestSearch: one page of listings, all of them or those
+ * One page of listings, all of them or those
  * matching the filter
  *
  * @param {number} page
@@ -211,7 +211,7 @@ AgencyService.requestStop = function requestStop(masterAccountId) {
 	delete fields.GID;
 	fields.MasterAID = masterAccountId;
 	return post('/party/del', fields).then(json => {
-		// CompleteStopRecruiting clears it whoever's listing it was
+		// the client clears it on the reply, whoever's listing it was
 		if (json) {
 			this.registered = false;
 		}

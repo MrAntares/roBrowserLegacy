@@ -1524,21 +1524,21 @@ const REPLACED = {
 	5291: { fields: ['effectId'], name: 'shadow_stab' },
 	6502: { fields: ['effectId'], name: 'dragonic_pierce_bottom' },
 	5454: { fields: ['effectId'], name: 'spiral_pierce_max' },
-	// ReceiveNotifySkill draws the breath and its bomb, not the row's flame (EF_M05) or water
+	// ZC_NOTIFY_SKILL draws the breath and its bomb, not the row's flame (EF_M05) or water
 	2008: { fields: ['hitEffectId'], id: EF.EF_NEW_DRAGONBREATH_BOMB },
-	// DK_DRAGONIC_AURA: ReceiveSkillUse's case (ON_SKILL_EFFECT) draws it, its sounds the effects' own
+	// DK_DRAGONIC_AURA: ZC_USE_SKILL's case (ON_SKILL_EFFECT) draws it, its sounds the effects' own
 	5210: { fields: ['effectIdOnCaster'], id: EF.EF_DRAGONIC_AURA },
 	5004: { fields: ['hitEffectId'], id: EF.EF_NEW_DRAGONBREATH_WATER_BOMB },
-	// ReceiveNotifySkill puts the comet on each target only; its cast is LaunchSkillActorEffect's
+	// ZC_NOTIFY_SKILL puts the comet on each target only; its cast is drawn on the caster during the cast
 	[SK.WL_COMET]: { fields: ['effectId', 'effectIdOnCaster'], id: EF.EF_NEW_COMET },
 	[SK.SO_VARETYR_SPEAR]: { fields: ['beforeHitEffectId'], id: EF.EF_NEW_VARETYRSPEAR },
-	// the cannon is ReceiveSkillUse's (from the caster toward the target), not the row's on the target
+	// the cannon is ZC_USE_SKILL's (from the caster toward the target), not the row's on the target
 	[SK.GN_CARTCANNON]: { fields: ['effectId', 'effectIdOnCaster'], id: EF.EF_NEW_CART_CANNON },
 	[SK.NC_ARMSCANNON]: { fields: ['effectIdOnCaster'], id: EF.EF_NEW_ARMSCANNON_CAST },
 	[SK.WL_JACKFROST]: { fields: ['hitEffectId'], id: EF.EF_NEW_JACKFROST_00 },
 	[SK.SR_FALLENEMPIRE]: { fields: ['effectId', 'hitEffectId'], id: EF.EF_NEW_FALLENEMPIRE },
 	[SK.SR_HOWLINGOFLION]: { fields: ['effectIdOnCaster', 'hitEffectId'], id: EF.EF_NEW_HOWLINGOFLION_HIT },
-	// Ray of Genesis's burst is PlayGroundSkillEffect's (on the ground skill packet), its hit ReceiveNotifySkill's
+	// Ray of Genesis's burst is PlayGroundSkillEffect's (on the ground skill packet), its hit ZC_NOTIFY_SKILL's
 	[SK.LG_RAYOFGENESIS]: { fields: ['effectId', 'effectIdOnCaster', 'hitEffectId'], id: EF.EF_NEW_RAYOFGENESIS_HIT },
 	// the client draws Metallic Sound's circle for the cast time, not on use
 	[SK.WM_METALICSOUND]: { fields: ['effectId', 'hitEffectId'], id: EF.EF_NEW_METALLICSOUND_HIT }
@@ -1783,7 +1783,7 @@ Object.assign(rt.g_skillActionMgr, skillActionMgr);
 // mode, for PlaySkillEffect too
 rt.g_modeMgr.GetGameMode().LaunchTargetEffect = SkillUseEffectMethods.LaunchTargetEffect;
 
-/** the cases of ReceiveSkillUse's effect switch, hand-written (Skill/SkillUseEffect.js) */
+/** the cases of ZC_USE_SKILL's effect switch, hand-written (Skill/SkillUseEffect.js) */
 const SKILL_USE = new Set(SKILL_USE_EFFECT_IDS);
 
 /**
@@ -1856,7 +1856,7 @@ export function onNotifySkill(skillId, level, srcEntity, dstEntity) {
 	return true;
 }
 
-/** ReceiveNotifySkill's switches, hand-written (Skill/NotifySkillEffect.js): the skills with a case there */
+/** ZC_NOTIFY_SKILL's switches, hand-written (Skill/NotifySkillEffect.js): the skills with a case there */
 const NOTIFY = new Set(NOTIFY_SKILL_EFFECT_IDS);
 
 /** The skill action's damage handler */
@@ -1902,7 +1902,7 @@ export function onGroundSkillEffect(skillId, x, y, height, level, srcEntity) {
 }
 
 /**
- * The skill action's ground skill cast, which LaunchSkillCastEffect calls first for every cast (ZC_USESKILL_ACK)
+ * The skill action's ground skill cast, which the cast effects start with, for every cast (ZC_USESKILL_ACK)
  * with the cast's target actor (none for a cell) and the cell's point (CellWorldPosition): Glacier Shard's mark
  * on its target for the cast time
  *
@@ -2150,14 +2150,14 @@ function classSkillCast(skillId, delay, actor, entity) {
 	return true;
 }
 
-/** EF_LOCKON (0x3C): the lock-on circle LaunchSkillCastEffect puts on a skill's target (AM_MAKE_MAGIC_TARGET) */
+/** EF_LOCKON (0x3C): the lock-on circle a cast puts on a skill's target (AM_MAKE_MAGIC_TARGET) */
 export const EF_LOCKON = 0x3c;
 
-/** the magic targets LaunchSkillCastEffect makes (AM_DELETE_MAGIC_TARGET removes the one there is) */
+/** the magic targets a cast makes (AM_DELETE_MAGIC_TARGET removes the one there is) */
 export const MAGIC_TARGET_IDS = [EF_LOCKON, EF.EF_NEW_JACKFROST_ART];
 
 /**
- * LaunchSkillCastEffect for a cast on an actor other than the caster: its effects on the target for the
+ * The cast effects of a cast on an actor other than the caster: its effects on the target for the
  * cast time, and the effect it makes the target's magic target (AM_MAKE_MAGIC_TARGET, 0 for none)
  *
  * @param {number} skillId
@@ -2204,7 +2204,7 @@ export function onTargetSkillCast(skillId, delay, srcEntity, dstEntity) {
 }
 
 /**
- * The skill's cast effects are LaunchSkillActorEffect's, drawn during the cast (onSkillCast): its rows'
+ * The skill's cast effects are drawn on the caster during the cast (onSkillCast): its rows'
  * "_cast" effects on use and its beginCastEffectId are left out, while its first effect can be spawned
  *
  * @param {number} skillId

@@ -105,7 +105,7 @@ function randomBelow(range) {
 	return value >= 0 ? value : 0;
 }
 
-/** the client's SafeRandom: none drawn for a range of 0 */
+/** a random number below range, as the client draws it: none drawn for a range of 0 */
 function safeRandom(range) {
 	return range === 0 ? 0 : randomBelow(range);
 }
@@ -131,7 +131,7 @@ function place(point, x, y, z, scale, turn) {
 	point.z = f(f(sine(turn) * across) + f(cosine(turn) * depth));
 }
 
-/** a drop starts again below the spot (the client's RespawnRotatedPoint) */
+/** a drop starts again below the spot */
 function restart(point, scale, narrow, turn) {
 	const x = narrow ? randomBelow(NARROW_ACROSS) - NARROW_ACROSS_HALF : randomBelow(ACROSS) - ACROSS_HALF;
 	const y = randomBelow(BELOW);

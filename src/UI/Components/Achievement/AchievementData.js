@@ -30,7 +30,7 @@ export const LIST_MODE = { ALL: 0, INCOMPLETE: 1 };
 export const PROGRESS = { CHECK: 0, COUNT: 1 };
 
 /**
- * The client's AchievementInfo, from one achievement_tbl row
+ * An achievement's info, from one achievement_tbl row
  *
  * @param {number} id
  * @param {object} row
@@ -77,7 +77,7 @@ export function achievementInfo(id, row) {
 	};
 }
 
-/** HasReward */
+/** Whether the achievement gives a buff, a title or an item */
 export function hasReward(info) {
 	return !!info && (info.reward.buffId > 0 || info.reward.titleId > 0 || info.reward.itemId > 0);
 }
@@ -160,13 +160,13 @@ export class AchievementTable {
 		return this._keys(group, sub).reduce((count, key) => count + this.groups.get(key).length, 0);
 	}
 
-	/** GetCompletedCount */
+	/** How many achievements of the group (all for group 0) are completed */
 	completedCount(group, sub, records) {
 		const ids = group === 0 ? [...this.achievements.keys()] : this.groupAchievements(group, sub);
 		return ids.filter(id => findRecord(records, id).completed === 1).length;
 	}
 
-	/** FindTab */
+	/** The group and sub group an achievement is listed under */
 	findTab(id) {
 		for (const [key, ids] of this.groups) {
 			if (ids.includes(Number(id))) {

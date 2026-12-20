@@ -2,7 +2,7 @@
  * Renderer/Effects/Skill/SkillActionClasses.js
  *
  * The client's skill action classes, written by hand one module per skill family (SkillAction<Family>.js), and
- * SkillActionRegistrar's map of skill id -> class, in the shape SkillActions.js takes:
+ * the client's map of skill id -> class, in the shape SkillActions.js takes:
  * - SKILL_ACTION_REGISTRY: skill id -> class name;
  * - SkillActionMethods: class name -> the methods the class itself overrides (its prototype's own, a plain object);
  * - SKILL_ACTION_BASES: class name -> its bases (SkillActionCommon's class tree), first base first.

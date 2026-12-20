@@ -23,7 +23,7 @@ export const MIN_PACKETVER = 20230802;
 /** The client date of the collection rewards (ZC_RUNESET_REWARD_STEPS, CZ_RUNESET_REQ_REWARD) */
 export const REWARD_PACKETVER = 20241016;
 
-/** The requests SendRequest knows (packet ids) */
+/** The requests sendRequest knows (packet ids) */
 export const REQUEST = Object.freeze({
 	TAG_INFO: 0xbcb,
 	RUNE_ACTIVATE: 0xbce,
@@ -88,7 +88,7 @@ export const MSI = Object.freeze({
 	MSI_RUNESYSTEM_RUNETITLE: 4239
 });
 
-/** RuneSystemResult and its message */
+/** The rune system's results and their message */
 export const RESULT_MESSAGES = {
 	1: 'MSI_RUNESYSTEM_ALREADY_EXIST',
 	2: 'MSI_RUNESYSTEM_NOT_EXIST',
@@ -104,7 +104,7 @@ export const RESULT_MESSAGES = {
 	13: 'MSI_RUNESYSTEM_INVALID_TABLE_DATA'
 };
 
-/** The decomposition results (RuneDecomposeResult) and their message */
+/** The decomposition results and their message */
 export const DECOMPOSE_MESSAGES = {
 	1: 'MSI_DECOM_FAIL',
 	2: 'MSI_DECOM_CANNOT_FIND_ITEM',
@@ -116,7 +116,7 @@ export const DECOMPOSE_MESSAGES = {
 	8: 'MSI_DECOM_NOT_ENOUGH_ITEM_COUNT'
 };
 
-/** The reward results (RuneRewardResult) and their message */
+/** The reward results and their message */
 export const REWARD_MESSAGES = {
 	1: 'MSI_RUNESYSTEM_REWARD_FAIL',
 	2: 'MSI_RUNESYSTEM_REWARD_CANNOT_FIND_ITEM',
@@ -175,7 +175,7 @@ export function hasRewards() {
 	return PACKETVER.value >= REWARD_PACKETVER;
 }
 
-/** LookupClientItem(itemId).quantity: the first stack's */
+/** How many of the item the inventory holds: the first stack's count */
 function countItem(itemId) {
 	const item = Inventory.getItemById ? Inventory.getItemById(itemId) : null;
 	return item ? item.count || 1 : 0;

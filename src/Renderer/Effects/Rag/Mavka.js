@@ -215,7 +215,7 @@ export class Wisps extends EffectSprite {
 		this.quad(offset, edges, 2, f(2e-4), edges.glow, GLOW);
 	}
 
-	/** the client's DrawTrailSpriteQuad */
+	/** a trail sprite's quad: its edges out by border, its depth nudged by bias */
 	quad(offset, edges, border, bias, color, flags) {
 		const { top, left, bottom, right, y, depth, angle, image, palette } = edges;
 		const quad = makeStruct('SpriteQuad');

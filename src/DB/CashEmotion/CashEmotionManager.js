@@ -34,7 +34,7 @@ export const NYANGVINE_FRUIT = 6909;
 export const BASE_PACK = 0;
 
 /**
- * wasmoon gives Lua strings as bytes; the client reads them as UTF-8 (FromUtf8)
+ * wasmoon gives Lua strings as bytes; the client reads them as UTF-8
  *
  * @param {*} value
  * @return {string}
@@ -99,7 +99,7 @@ export function isPackAvailable(pack, now) {
 	return now >= startTime && now < endTime;
 }
 
-/** _mktime32 of a yyyymmdd date at local midnight, as InsertPackInfo reads it */
+/** _mktime32 of a yyyymmdd date at local midnight, as c_InsertPackInfo reads it */
 function dateToTime(value) {
 	if (!value) {
 		return 0;
@@ -119,13 +119,13 @@ function compareTitles(a, b) {
 
 function newTables() {
 	return {
-		/** packs: id -> CashEmotionPack */
+		/** packs: id -> the pack's info */
 		packs: new Map(),
-		/** packOrder: the packs in InsertPackInfo order */
+		/** packOrder: the packs in c_InsertPackInfo order */
 		packOrder: [],
-		/** pack -> emotion -> CashEmotionData */
+		/** pack -> emotion id -> the emotion */
 		emotionsByPack: new Map(),
-		/** emotionOrder: pack -> emotion ids in InsertOrderList order */
+		/** emotionOrder: pack -> emotion ids in c_InsertOrderList order */
 		emotionOrder: new Map(),
 		/** name -> [pack, emotion], the first one stays */
 		searchIndex: new Map(),
@@ -181,7 +181,7 @@ const CashEmotionManager = {
 
 /**
  * A text of msg_emotion.csv, unescaped, or of
- * msgstringtable (LookupMessage(FindMessageId(key)))
+ * msgstringtable, by the key's MSI_* name
  *
  * @param {string} key - e.g. EMSG_PURCHASE_PRICE
  * @param {?object} [emotion] - the emotion it names
@@ -206,7 +206,7 @@ function addEmotion(tables, packId, emotionId, name, actionIndex, frameIndex, ac
 	return true;
 }
 
-/** AddSearchKey */
+/** Adding a search name: the first one stays */
 function addSearchKey(tables, key, packId, emotionId) {
 	if (key && !tables.searchIndex.has(key)) {
 		tables.searchIndex.set(key, [packId, emotionId]);
@@ -214,7 +214,7 @@ function addSearchKey(tables, key, packId, emotionId) {
 }
 
 /**
- * The c_* functions LoadScripts registers. Chat shortcuts (AddShortcut) are
+ * The c_* functions the client registers for the scripts. Chat shortcuts are
  * not kept: roBrowser's chat commands do not use them.
  *
  * @param {object} tables
@@ -240,7 +240,7 @@ function luaFunctions(tables) {
 			}
 			return 1;
 		},
-		// returns the emotion's name for InsertEmotionMsgListTableAnsiText, or nil
+		// returns the emotion's name, or nil
 		c_InsertEmotionListTable(pack, emotion, key, action, frame, act, spr) {
 			const packId = luaInt(pack);
 			const emotionId = luaInt(emotion);
@@ -414,7 +414,7 @@ CashEmotionManager.reset = function reset() {
 	this.clearOwnedPacks();
 };
 
-/** ClearOwnedPacks (and the per-login state) */
+/** Forget the owned packs (and the per-login state) */
 CashEmotionManager.clearOwnedPacks = function clearOwnedPacks() {
 	this.ownedPacks = [];
 	this.unownedPacks = [];
@@ -431,7 +431,7 @@ CashEmotionManager.getServerTime = function getServerTime(now = Math.trunc(Date.
 	return now - this.serverTimeOffset - this.intendedDelay;
 };
 
-/** SetServerTime */
+/** The server's clock: its offset from the local one */
 CashEmotionManager.setServerTime = function setServerTime(serverTime, now = Math.trunc(Date.now() / 1000)) {
 	this.serverTimeOffset = now - serverTime;
 };
@@ -460,7 +460,7 @@ CashEmotionManager.setServerTimeZone = function setServerTimeZone(serverBias) {
 	});
 };
 
-/** GetEmotionData */
+/** An emotion of a pack, or null */
 CashEmotionManager.getEmotion = function getEmotion(packId, emotionId) {
 	if (packId < 0 || emotionId < 0) {
 		return null;
@@ -468,12 +468,12 @@ CashEmotionManager.getEmotion = function getEmotion(packId, emotionId) {
 	return this.tables.emotionsByPack.get(packId)?.get(emotionId) || null;
 };
 
-/** GetPack */
+/** A pack, or null */
 CashEmotionManager.getPack = function getPack(packId) {
 	return this.tables.packs.get(packId) || null;
 };
 
-/** GetPackTitle */
+/** A pack's title, or null */
 CashEmotionManager.getPackTitle = function getPackTitle(packId) {
 	return this.tables.packs.get(packId)?.name ?? null;
 };
@@ -493,7 +493,7 @@ CashEmotionManager.getPackEmotions = function getPackEmotions(packId) {
 	return (this.tables.emotionOrder.get(packId) || []).slice();
 };
 
-/** GetPackEmotionTable */
+/** Whether the pack has emotions */
 CashEmotionManager.hasPackEmotions = function hasPackEmotions(packId) {
 	return this.tables.emotionsByPack.has(packId);
 };
@@ -525,12 +525,12 @@ CashEmotionManager.findBaseEmotions = function findBaseEmotions(filter) {
 	return matched.concat(others);
 };
 
-/** IsOwnedPack */
+/** Whether the character owns the pack */
 CashEmotionManager.isOwnedPack = function isOwnedPack(packId) {
 	return this.ownedPacks.includes(packId);
 };
 
-/** IsPackAvailable */
+/** Whether the pack is available at `now` */
 CashEmotionManager.isPackAvailable = function isPackAvailableNow(now, packId) {
 	const pack = this.getPack(packId);
 	return pack ? isPackAvailable(pack, now) : false;
@@ -567,12 +567,12 @@ CashEmotionManager.sortPacks = function sortPacks(packs, filter) {
 	return matched.sort(byTitle).concat(others.sort(byTitle));
 };
 
-/** SortOwnedPacks */
+/** The owned packs, sorted by title */
 CashEmotionManager.sortOwnedPacks = function sortOwnedPacks(filter) {
 	return this.sortPacks(this.ownedPacks, filter);
 };
 
-/** SortUnownedPacks */
+/** The packs not owned, sorted by title */
 CashEmotionManager.sortUnownedPacks = function sortUnownedPacks(filter) {
 	return this.sortPacks(this.unownedPacks, filter);
 };
@@ -610,7 +610,7 @@ CashEmotionManager.search = function search(text) {
 };
 
 /**
- * SetOwnedPack
+ * Mark a pack owned, with its expiry
  *
  * @param {number} packId
  * @param {number} expiry - server seconds, 0 for no end

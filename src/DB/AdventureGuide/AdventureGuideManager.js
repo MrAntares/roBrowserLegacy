@@ -14,7 +14,7 @@ import TextEncoding from 'Utils/CodepageManager.js';
 import { isJobAllowed } from './JobCodeForItem.js';
 import { lua } from 'DB/Loaders/LuaRuntime.js';
 
-/** AdventureGuideCategory */
+/** The guide's tab types */
 export const GUIDE = Object.freeze({
 	INTRO: 0,
 	EPISODE: 1,
@@ -107,7 +107,7 @@ function newTables() {
 	return {
 		/** the tabs, by type */
 		intros: new Map(),
-		/** introPage: NewsImage and the intro's rows */
+		/** introPage: the intro page's picture and its rows */
 		introPage: { title: '', texts: new Map() },
 		/** the monster page's rows */
 		episodes: [],

@@ -511,7 +511,7 @@ export class Puff extends Primitive {
 	}
 }
 
-/** EF_AIRTEXTURE (the client's AirTexture): a puff of air where it was put, launched on the player */
+/** EF_AIRTEXTURE: a puff of air where it was put, launched on the player */
 export class AirTextureEffect extends Effect {
 	OnProcess() {
 		const player = this.state.parent;

@@ -74,7 +74,7 @@ describe("a trap's model", () => {
 		const effect = skidTrap();
 		expect(effect.clientModelFrame(5000)).toBe(3);
 		effect.playOnce(1000);
-		// RSM1 update: 33 frames an update (speed 1 / 3 × 100), an update a GetTickCount step
+		// RSM1 update: 33 frames an update (speed 1 / 3 × 100), an update a 15.625 ms system clock tick
 		expect(effect.clientModelFrame(1000)).toBe(0);
 		expect(effect.clientModelFrame(1000 + 15.625 * 10)).toBe(330);
 		expect(effect.clientModelFrame(100000)).toBe(4799);

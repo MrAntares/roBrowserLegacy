@@ -1070,7 +1070,7 @@ function onEntityAction(pkt) {
 				}
 
 				let type = null;
-				// ZC_NOTIFY_ACT3's IsSPDamage: every number of the hit in 0xFF1E90FF
+				// ZC_NOTIFY_ACT3's isSPDamage: every number of the hit in 0xFF1E90FF
 				const spColor = pkt.isSPDamage ? 0xff1e90ff : undefined;
 				switch (pkt.action) {
 					// Single damage
@@ -1797,7 +1797,7 @@ function onEntityUseSkill(pkt) {
 	if (srcEntity) {
 		// the skill's motion: the cast's lock-on circle goes (deleteMagicTarget)
 		deleteMagicTarget(srcEntity);
-		// ReceiveSkillUse's SetState: the hits that follow (a self skill's splash) wait for its motion
+		// ZC_USE_SKILL sets the caster's state: the hits that follow (a self skill's splash) wait for its motion
 		SkillDamage.skillUseMotion(pkt.SKID, srcEntity);
 		// a player's state from it: ST_STAND (0) stands the caster (Reflect Shield, Defender, Steel Body...), -1
 		// leaves its action alone; the others play roBrowser's skill actions
@@ -1851,7 +1851,7 @@ function onEntityUseSkill(pkt) {
 		// In healing skill, the level parameter stored the healed value
 		if (pkt.SKID === SkillId.AL_HEAL || pkt.SKID === SkillId.AB_HIGHNESSHEAL || pkt.SKID === SkillId.AB_CHEAL) {
 			Damage.add(pkt.level, dstEntity, Renderer.tick, null, Damage.TYPE.HEAL);
-			// the client's heal effect plays its own wave (RagEffect's HealBurst); this one is the SkillEffect rows'
+			// the client's heal effect plays its own wave (a RagEffect); this one is the SkillEffect rows'
 			if (!SkillDamage.handlesSkill(pkt.SKID)) {
 				Sound.playPosition('_heal_effect.wav', dstEntity.position);
 			}
@@ -1862,7 +1862,7 @@ function onEntityUseSkill(pkt) {
 			ChatBox.addText('You got ' + pkt.level + ' zeny.', ChatBox.TYPE.BLUE, ChatBox.FILTER.ITEM);
 		}
 
-		// ReceiveSkillUse's TK_SEVENWIND case draws it when the client's code does (SkillDamage.handlesSkill)
+		// ZC_USE_SKILL's TK_SEVENWIND case draws it when the client's code does (SkillDamage.handlesSkill)
 		if (pkt.SKID === SkillId.TK_SEVENWIND && !SkillDamage.handlesSkill(pkt.SKID)) {
 			if (pkt.level) {
 				const EF_Init_Par = {
@@ -2482,7 +2482,7 @@ function onEntityCastSkill(pkt) {
 		SkillActions.onSkillCast(pkt.SKID, pkt.delayTime, srcEntity, cell);
 	}
 
-	// LaunchSkillCastEffect's first call, for any cast with a cast time: the ground skill cast with the
+	// the cast effects' first step, for any cast with a cast time: the ground skill cast with the
 	// target actor (Glacier Shard's mark on it); on a cell there is none and it draws nothing
 	if (pkt.delayTime && SkillActions.HANDLED.groundCast.includes(pkt.SKID)) {
 		bindRagEffects(EffectManager);

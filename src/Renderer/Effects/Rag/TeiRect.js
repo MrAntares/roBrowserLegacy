@@ -20,7 +20,7 @@ const NEAREST = Math.fround(1e-9);
 const WHOLE = [0, 1, 0, 1];
 
 /**
- * @param {EffectPrimitive} primitive with triangles, a texture and a master
+ * @param {Primitive} primitive with triangles, a texture and a master
  * @param {Array} corners [one, two, three, four]: one (u 0, v 1), two (1, 1), three (1, 0), four (0, 0) of the
  *   texture's window
  * @param {number} alpha

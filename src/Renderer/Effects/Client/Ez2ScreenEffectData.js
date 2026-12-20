@@ -2269,7 +2269,7 @@ export const EVENTS = {
 	2408: [['f', 13]]
 };
 
-/** IsAttachedToHead */
+/** The ids drawn attached to the head */
 export const ATTACHED_TO_HEAD = [
 	1061, 1068, 1090, 1094, 1098, 1102, 1103, 1105, 1107, 1108, 1109, 1116, 1119, 1123, 1124, 1127, 1133, 1134, 1136,
 	1138, 1139, 1141, 1142, 1218, 1219, 1220, 1221, 1228, 1229, 1230, 1238, 1239, 1243, 1258, 1259, 1260, 1261, 1262,
@@ -2309,7 +2309,7 @@ export const ATTACHED_TO_HEAD = [
 	2386, 2387, 2388, 2389, 2395, 2396, 2397, 2398, 2399, 2403, 2405, 2406, 2407, 2408, 2409, 2410, 2421, 2422
 ];
 
-/** IsAlive: the ids kept while their character is there */
+/** The ids kept while their character is there */
 export const WHILE_ACTOR = [
 	141, 998, 1119, 1136, 1139, 1221, 1262, 1263, 1264, 1265, 1300, 1301, 1302, 1303, 1304, 1305, 1306, 1307, 1308,
 	1309, 1362, 1467, 1468, 1469, 1470, 1471, 1472, 1473, 1474, 1475, 1476, 1599, 1611, 1612, 1613, 1614, 1615, 1616,
@@ -2319,18 +2319,18 @@ export const WHILE_ACTOR = [
 	2273, 2280, 2302, 2376, 2377, 2378, 2379, 2380, 2381, 2383, 2384, 2385, 2386, 2387, 2388, 2389, 2403
 ];
 
-/** SetId: the hat effects attached to the head (and every id from EF_HAT_EFFECT_BASE) */
+/** The hat effects attached to the head (and every id from EF_HAT_EFFECT_BASE) */
 export const HEAD_IDS = [
 	1012, 1034, 1035, 1036, 1075, 1079, 1083, 1084, 1085, 1086, 1087, 1089, 1091, 1092, 1093, 1095
 ];
 
-/** Open: the ids that loop */
+/** The ids that loop */
 export const LOOP_IDS = [
 	998, 1090, 1119, 1136, 1139, 1221, 1244, 1245, 1246, 1247, 1248, 1249, 1250, 1251, 1252, 1253, 1262, 1263, 1264,
 	1265
 ];
 
-/** Open: the ids that loop and are kept */
+/** The ids that loop and are kept */
 export const RETAINED_IDS = [
 	1362, 1412, 1446, 1543, 1599, 1611, 1612, 1613, 1614, 1615, 1616, 1654, 1710, 1726, 1727, 1741, 1751, 1771, 1777,
 	1793, 1794, 1795, 1810, 1817, 1839, 1852, 1853, 1874, 1878, 1882, 1893, 1894, 1900, 1919, 1962, 1975, 1978, 1981,

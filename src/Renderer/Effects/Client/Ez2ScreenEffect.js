@@ -106,7 +106,7 @@ function hatOffsetY(id, actor) {
 	return offset - 7;
 }
 
-/** a point through a 4x3 matrix (TransformToView, MatrixMult), rounded to a float at each step */
+/** a point through a 4x3 matrix, rounded to a float at each step */
 function transform(v, m) {
 	const row = (a, b, c, d) => f32(f32(f32(f32(v.y * m[b]) + f32(v.x * m[a])) + f32(v.z * m[c])) + m[d]);
 	return { x: row(0, 3, 6, 9), y: row(1, 4, 7, 10), z: row(2, 5, 8, 11) };

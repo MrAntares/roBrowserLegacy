@@ -9,7 +9,7 @@
  */
 
 /**
- * @typedef {object} PackageItem
+ * @typedef {object} PackageBoxItem
  * @property {number} ITID
  * @property {number} count
  * @property {number} hours - rental time, 0 for none
@@ -18,13 +18,13 @@
  * @property {number} enchantgrade
  * @property {number} type - item type
  *
- * @typedef {object} PackageTab
+ * @typedef {object} PackageBoxTab
  * @property {number} id - the group the server gives (BoxIndex)
  * @property {string} name
- * @property {PackageItem[]} items
+ * @property {PackageBoxItem[]} items
  */
 
-/** @type {Map<number, PackageTab[]>} */
+/** @type {Map<number, PackageBoxTab[]>} */
 const _packages = new Map();
 
 /**
@@ -86,7 +86,7 @@ const SelectPackageItemTable = {
 
 	/**
 	 * @param {number} itemId
-	 * @return {PackageTab[]}
+	 * @return {PackageBoxTab[]}
 	 */
 	get(itemId) {
 		return _packages.get(itemId) || [];

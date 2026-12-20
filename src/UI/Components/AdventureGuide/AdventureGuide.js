@@ -355,7 +355,7 @@ function createList(list, { images, rowHeight, itemWidth, bar, bind, onSelect, o
 
 	return {
 		scroll,
-		/** ClearData, the data pushed, UpdateScrollBar */
+		/** The rows cleared, the data set, the scroll bar updated */
 		setData(data) {
 			Array.from(state.elements.keys()).forEach(removeRow);
 			state.data = data;
@@ -466,7 +466,7 @@ function bindIntroRow(row, contents) {
 	desc.textContent = contents.second;
 }
 
-/** BindQuestInfo */
+/** A quest row filled: its stamp, titles, lines and status */
 function bindQuestRow(row, data) {
 	const stamp = el(row, 'stamp');
 	paint(stamp, 'AdventureGuide/stamp_completed.bmp');
@@ -531,7 +531,7 @@ function bindItemRow(row, data) {
 	const options = el(row, 'viewer options bottom');
 	const sources = el(row, 'viewer sources middle');
 
-	// SetStatusLines
+	// The refine, enchant and grade enchant lines
 	const status = (flag, yes, no) => ({
 		text: msg(flag ? yes : no),
 		color: flag ? COLOR.POSSIBLE : COLOR.IMPOSSIBLE
@@ -575,7 +575,7 @@ function showItem(data) {
 }
 
 /**
- * RequestNavigation (Find): the navigation to "map,x,y", to the map when
+ * The Find button: the navigation to "map,x,y", to the map when
  * x or y is -1
  *
  * @param {string} target
@@ -603,7 +603,7 @@ function requestNavigation(target) {
 }
 
 /**
- * SearchNavigation (Move): the map searched in the navigation window, then
+ * The Move button: the map searched in the navigation window, then
  * the Private Airship to it. A quest whose map is not found (an indoor map)
  * is guided to instead.
  *
@@ -833,7 +833,7 @@ function selectSubTab(tab, sub) {
 }
 
 /**
- * The pages' LoadPage
+ * A page's rows loaded for its tab and id
  */
 function loadPage(tab, id) {
 	switch (tab.page) {
@@ -998,7 +998,7 @@ AdventureGuide.onRemove = function onRemove() {
 };
 
 /**
- * MENUICON_ADVENTURE_GUIDE: ToggleWindow
+ * MENUICON_ADVENTURE_GUIDE: the window opened or closed
  */
 AdventureGuide.toggle = function toggle() {
 	if (this.__active) {

@@ -31,12 +31,12 @@ const SU_BASIC_SKILL = 5018;
 /** MM_REQ_EMOTION: one request at a time, 2.5 s apart */
 const REQUEST_DELAY = 2500;
 
-/** CashEmotionUseResult */
+/** The results of using an emotion */
 const USE_EXPIRED = 0;
 const USE_NOT_PURCHASED = 1;
 const USE_SKILL_LEVEL_TOO_LOW = 2;
 
-/** CashEmotionPurchaseResult and the message of each */
+/** The results of buying an emotion expansion, and the message of each */
 const PURCHASE_MESSAGES = {
 	0: 'EMSG_EMOTION_EXPANTION_NOT_ENOUGH_NYANGVINE',
 	1: 'EMSG_EMOTION_EXPANTION_FAIL_DATE',

@@ -118,7 +118,7 @@ class Life {
 		const sp = this.sp > -1 && this.sp_max > -1;
 		const sp_per = this.sp / this.sp_max;
 		// MM_TOGGLE_PLAYERGAGE: only the player's own gauge gets the fourth (AP) row, and
-		// only for a 4th class (IsTreeGroupThree); it is then 13 high even while Max AP is 0
+		// only for a 4th class (isTreeGroupThree); it is then 13 high even while Max AP is 0
 		const ap = this.ap > -1 && this.ap_max > -1 && isTreeGroupThree(this.entity._job);
 
 		const hunger = this.hunger > -1 && this.hunger_max > -1;

@@ -1,6 +1,6 @@
 /*
- * The skill delay info window: 345px wide, everything placed where the client's
- * OnCreate puts it. The fill (#dde7f9) and rim (#aab1d1) are colorchip.bmp
+ * The skill delay info window: 345px wide, everything placed where the client
+ * puts it. The fill (#dde7f9) and rim (#aab1d1) are colorchip.bmp
  * cells (0, 2) and (6, 2), read in its Paint.
  */
 :host {

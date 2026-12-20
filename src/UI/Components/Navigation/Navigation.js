@@ -117,13 +117,13 @@ function createAsyncImage() {
 
 const TRANSPARENT_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
 
-/** The window: 272x338, 134x61 minimized (RefreshLayout) */
+/** The window: 272x338, 134x61 minimized */
 const NAV_WINDOW_WIDTH = 272;
 const NAV_WINDOW_HEIGHT = 338;
 const NAV_MINIMIZED_WIDTH = 134;
 const NAV_MINIMIZED_HEIGHT = 61;
 
-/** StoreInfo keeps x within the screen less 228 (minimized) or 272, y less 338 */
+/** The saved position keeps x within the screen less 228 (minimized) or 272, y less 338 */
 const NAV_CLAMP_MINIMIZED_WIDTH = 228;
 
 /** NAVIGATION_DISPLAY_*: what the window shows */
@@ -249,7 +249,7 @@ function getActorPreviewCacheKey(result) {
 }
 
 /**
- * The sprite shown for an npc or a mob (DrawActionSprite with FitSpriteFrame):
+ * The sprite shown for an npc or a mob:
  * action 0 cycled over 1500 ms, frame 0's box fitted in the 116x116 square,
  * centred, scaled down only, on Anibackground.bmp centred on the sprite's origin
  */
@@ -292,7 +292,7 @@ function renderActorPreviewFrame(runtime, animation, offscreen, offCtx, originX,
 	offCtx.clearRect(0, 0, offscreen.width, offscreen.height);
 	offCtx.imageSmoothingEnabled = false;
 	// RenderCanvas2D draws 17.5px above the point it is given: give it the point below, so the
-	// sprite's origin is (originX, originY), where DrawActionSprite centres Anibackground
+	// sprite's origin is (originX, originY), where the client centres Anibackground
 	SpriteRenderer.bind2DContext(offCtx, originX, originY + SPRITE_2D_LIFT);
 	for (let i = 0; i < animation.layers.length; i++) {
 		runtime.entity.renderLayer(animation.layers[i], runtime.sprite, runtime.sprite, 1.0, runtime.position, false);
@@ -506,7 +506,7 @@ let _finalTargetData = null;
 
 /**
  * @var {?boolean} a new guide on the player's map waits for its walk before it
- * says how it went (RequestRoute finds the walk first): whether it is to an npc
+ * says how it went (the route request finds the walk first): whether it is to an npc
  */
 let _pendingSameMapResult = null;
 
@@ -1214,7 +1214,7 @@ function renderTargetPreview(root) {
 }
 
 /**
- * ID_SELECT_ITEM: a group is chosen, its first entry shown (SelectRoute, SelectNodeState)
+ * ID_SELECT_ITEM: a group is chosen, its first entry shown
  */
 function selectRoute(index) {
 	_selectedPath = index;
@@ -1224,7 +1224,7 @@ function selectRoute(index) {
 }
 
 /**
- * NAVI_SEARCH_LIST: an entry of the group is chosen (SelectRouteNode)
+ * NAVI_SEARCH_LIST: an entry of the group is chosen
  */
 function selectRouteNode(index) {
 	_selectedPathNode = index;
@@ -1761,7 +1761,7 @@ function spawnWorldFootsteps(currentMap) {
 
 /**
  * Keep the floor route in step with the calculated one. When none of its marks is near the
- * player any more, build it again from the player's cell, as DrawRoute does.
+ * player any more, build it again from the player's cell, as the client does when it draws the route.
  */
 function updateWorldFootsteps() {
 	const currentMap = getCurrentMap();
@@ -1854,7 +1854,7 @@ Navigation.init = function init() {
 		walkableType: Altitude.TYPE.WALKABLE
 	};
 
-	// NavigationWindowInfo's default: the screen's centre
+	// The window's default place: the screen's centre
 	this._host.style.top = `${Math.max(0, Math.trunc(Renderer.height * 0.5 - 169))}px`;
 	this._host.style.left = `${Math.max(0, Math.trunc(Renderer.width * 0.5 - 136))}px`;
 	this._host.style.width = NAV_WINDOW_WIDTH + 'px';
@@ -2300,7 +2300,7 @@ Navigation.clear = function clear() {
 
 /**
  * The Move button (the Private Airship), on the search view only
- * (LayoutWithDetails), works on the entry shown there
+ * works on the entry shown there
  */
 Navigation.updateAirshipButton = function updateAirshipButton() {
 	const root = Navigation.getRoot && Navigation.getRoot();
@@ -2404,7 +2404,7 @@ Navigation.renderCanvas = function renderCanvas() {
 		}
 	}
 
-	// The player (PlayerCell, MapCellToView in 266)
+	// The player, at its map cell in the 266 view
 	const player = getPlayerCell();
 	const location = getInterfaceImage('navigation_interface3/ico_location.bmp');
 	if (player && imageReady(location)) {
@@ -2828,7 +2828,7 @@ Navigation.findMobByTitle = function findMobByTitle(title) {
 };
 
 /**
- * DrawActionSprite for another window: a Navi_Mob's sprite fitted in a
+ * The action sprite for another window: a Navi_Mob's sprite fitted in a
  * size x size square of `canvas`, animated, without a background
  *
  * @param {HTMLCanvasElement} canvas

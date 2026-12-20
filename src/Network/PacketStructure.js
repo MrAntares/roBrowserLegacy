@@ -480,7 +480,7 @@ PACKET.CZ.REQ_EMOTION_EXPANSION.prototype.build = function () {
 	return pkt_buf;
 };
 
-// 0xbec: buy an emotion pack with an item (CashEmotionPurchasePacket)
+// 0xbec: buy an emotion pack with an item
 PACKET.CZ.REQ_BUY_EMOTION_EXPANSION = function PACKET_CZ_REQ_BUY_EMOTION_EXPANSION() {
 	this.packId = 0;
 	this.itemId = 0;
@@ -16668,7 +16668,7 @@ PACKET.CZ.RUNE_REQ_TAG_INFO.prototype.build = function () {
 };
 
 /**
- * The tag and rune of 0x0bce, 0x0bd0, 0x0bd2 and 0x0bd6 (RuneItemPacket, RuneSetEquipPacket)
+ * The tag and rune of 0x0bce, 0x0bd0, 0x0bd2 and 0x0bd6
  *
  * @param {number} id - packet id
  * @param {string} name
@@ -16699,7 +16699,7 @@ PACKET.CZ.RUNESET_REQ_UPGRADE = runeRequest(0xbd2, 'PACKET_CZ_RUNESET_REQ_UPGRAD
 // 0x0bd6 - CZ_RUNESET_REQ_EQUIP: rune 0 takes the equipped set off
 PACKET.CZ.RUNESET_REQ_EQUIP = runeRequest(0xbd6, 'PACKET_CZ_RUNESET_REQ_EQUIP');
 
-// 0x0bd8 - CZ_RUNE_REQ_DECOMPOSE: an inventory item, mode 1 or 2 (RuneDecomRequestPacket)
+// 0x0bd8 - CZ_RUNE_REQ_DECOMPOSE: an inventory item, mode 1 or 2
 PACKET.CZ.RUNE_REQ_DECOMPOSE = function PACKET_CZ_RUNE_REQ_DECOMPOSE() {
 	this.itemId = 0;
 	this.index = 0;
@@ -16725,7 +16725,7 @@ PACKET.CZ.RUNE_UI_OPEN.prototype.build = function () {
 	return pkt_buf;
 };
 
-// 0x0c16 - CZ_RUNESET_REQ_REWARD: a set's collection reward, step 1..7 (RuneSelectPacket)
+// 0x0c16 - CZ_RUNESET_REQ_REWARD: a set's collection reward, step 1..7
 PACKET.CZ.RUNESET_REQ_REWARD = function PACKET_CZ_RUNESET_REQ_REWARD() {
 	this.tagId = 0;
 	this.runeId = 0;
@@ -16741,7 +16741,7 @@ PACKET.CZ.RUNESET_REQ_REWARD.prototype.build = function () {
 };
 
 /**
- * The list header the client reads (RuneListPacket): a byte, the tag, the
+ * The list header the client reads: a byte, the tag, the
  * count; the count is taken from the length when the two disagree
  *
  * @param {object} fp
@@ -16831,7 +16831,7 @@ PACKET.ZC.RUNESET_EQUIP_RESULT = runeResult(9, 'PACKET_ZC_RUNESET_EQUIP_RESULT')
 // 0x0bf2 - ZC_RUNESET_CURRENT_WITH_GRADE: the equipped set, its grade and active rune count
 PACKET.ZC.RUNESET_CURRENT_WITH_GRADE = runeResult(13, 'PACKET_ZC_RUNESET_CURRENT_WITH_GRADE');
 
-// 0x0bd9 - ZC_RUNE_DECOMPOSE_RESULT: eight items, their counts, the result (RuneDecomResultPacket)
+// 0x0bd9 - ZC_RUNE_DECOMPOSE_RESULT: eight items, their counts, the result
 PACKET.ZC.RUNE_DECOMPOSE_RESULT = function PACKET_ZC_RUNE_DECOMPOSE_RESULT(fp) {
 	this.itemIds = [];
 	this.counts = [];

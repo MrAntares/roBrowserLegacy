@@ -32,7 +32,7 @@ function random(range) {
 	return Math.max(rt.rand() % range, 0);
 }
 
-/** a point turned and moved by a client matrix, as the client's MatrixMult */
+/** a point turned and moved by a client matrix */
 export function transform(point, values) {
 	const along = row =>
 		f(
@@ -48,7 +48,7 @@ const SCREEN_Z = 9.999999974752427e-7;
 const SCREEN_RHW = 0.9999989867210388;
 
 /**
- * Both fade alike (the client's ProcessAlpha and LimitAlpha): in at their speed up to their most; from their fade-out
+ * Both fade alike, as the client's do: in at their speed up to their most; from their fade-out
  * tick, out by their own end. One launched too late to end with the effect stays dark.
  */
 export class Fading extends Primitive {
@@ -288,7 +288,7 @@ function tinted() {
  * a falling sparkle of a curse (Masquerade's): a streak falling onto the character
  * as the stats' going down does, but a little further out and tinted at random, each of red, green and blue full in
  * one in three; unlike the stats' streaks it moves on ticks only (the client's slot 0 is not set to every frame).
- * Dance's (RisingSparkles) start lower, rise, and are tinted their own way.
+ * Dance's start lower, rise, and are tinted their own way.
  */
 export class Sparkle extends StatusStreak {
 	/**

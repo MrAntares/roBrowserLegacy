@@ -17,7 +17,7 @@ export const MODE = Object.freeze({ SUM: 0, ONE: 1, MAX: 2, SUM_INDEX_AND_VALUE:
 /** valOpt keys (Lua ValueOption) */
 const OPT = Object.freeze({ MIN: 0, MAX: 1, DIV: 2, FLOAT: 3 });
 
-/** ApplyProperty's "no value" marker */
+/** The "no value" marker of a property's value */
 export const NO_VALUE = 0x7fffffff;
 
 /** The random option that also counts as a resistance to the Neutral one */
@@ -157,7 +157,7 @@ function clone(property) {
 	return { ...property };
 }
 
-/** Accumulate (CM:154-156, 5657-5693, 200-247) */
+/** Add a property's value to another of the same property, by its mode */
 function accumulate(target, source) {
 	if (target.shape !== source.shape) {
 		return; // the dynamic_cast fails: the new one is dropped
@@ -321,7 +321,7 @@ export function format(text, ...args) {
 }
 
 /**
- * The number of a value (CM:1036-1064): clamped, divided, floored to the
+ * The number of a value: clamped, divided, floored to the
  * decimals; null when it rounds to 0
  *
  * @return {?{number: string, labelIndex: number}}
@@ -356,7 +356,7 @@ export function formatNumber(definition, value, { detailed = false, negative = f
 }
 
 /**
- * The text of a property, its lines joined by "\n" (CM:1026-1220)
+ * The text of a property, its lines joined by "\n"
  *
  * @param {object} property
  * @param {{skillName: function(number): string, skillGroups: Map<number, number[]>, addDamageSkills: Map<number, number>}} names

@@ -74,7 +74,7 @@ const CONVERTED_IDS = new Set([
 
 /**
  * Ids proven 1:1 against the official client: replayed from the
- * game's own capture (the EffectCapture plugin, launched on a player with no target), every
+ * game's own capture (a capture plugin in the client, launched on a player with no target), every
  * triangle and command they submit over 600 frames matches the game's, and they draw something.
  * The converted ids not here draw nothing without a target, a skill unit or another actor in that
  * capture (141), or differ from it (545 EF_RO2YEAR, 941); ids the client draws with a class of its effect lists

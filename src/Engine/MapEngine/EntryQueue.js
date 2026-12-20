@@ -158,7 +158,7 @@ function onStatus(pkt) {
 }
 
 /**
- * OnCancelResult
+ * The answer to leaving the queue
  *
  * @param {object} pkt - PACKET.ZC.ACK_ENTRY_QUEUE_CANCEL
  */
@@ -188,7 +188,7 @@ function onCancelResult(pkt) {
 }
 
 /**
- * OnResultNotice
+ * The admission answer: a wrong name or an unranked player gets a message box
  *
  * @param {object} pkt - PACKET.ZC.REPLY_ACK_ENTRY_QUEUE_ADMISSION
  */
@@ -252,7 +252,7 @@ function onReset() {
 }
 
 /**
- * SendApply
+ * Apply to a queue
  *
  * @param {number} type - 1 alone, 2 party, 4 guild
  * @param {string} name - BattleFieldName

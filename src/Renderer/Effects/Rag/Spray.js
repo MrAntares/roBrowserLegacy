@@ -212,7 +212,7 @@ export class Sprays extends Primitive {
 	}
 }
 
-/** Intimidate's squares (WhiteSpray), by kind: picture, size, and each square's wait and look */
+/** Intimidate's white squares, by kind: picture, size, and each square's wait and look */
 const WHITE = {
 	0: { texture: 'effect\\white01.bmp', size: 3.5, start: () => [-70 - random(30), 0] },
 	2: { texture: 'effect\\white01.bmp', size: 2.5, start: () => [Math.imul(random(26), -2), 2] },

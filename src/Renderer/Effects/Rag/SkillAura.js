@@ -43,7 +43,7 @@ const TYPES = new Map([
 	[8, { color: [0x8c, 0xff, 0x8c] }]
 ]);
 
-/** a point turned by the sheet's matrix (the client's TransformPrimitiveVertex) */
+/** a point turned by the sheet's matrix */
 function transform(m, point) {
 	return vec3(
 		f(f(f(point.z * m[6]) + f(f(point.y * m[3]) + f(point.x * m[0]))) + m[9]),

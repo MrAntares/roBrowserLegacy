@@ -115,7 +115,7 @@ function corner(point, view, color, u, v) {
  * A quad as the client draws it: two triangles (bottom left, bottom right, top right; then
  * top left, top right, bottom left), each submitted when it is in front of the camera
  *
- * @param {EffectPrimitive} primitive its triangles, render flag, position and master's colour channels
+ * @param {object} primitive its triangles, render flag, position and master's colour channels
  * @param {Array} quad [bottomLeft, bottomRight, topRight, topLeft] around the primitive (vec3)
  * @param {object} look { alpha, color: [r, g, b], blend, texture, top, bottom } (the v of its top and bottom edges)
  */
@@ -392,7 +392,7 @@ export class OldWaterfallSpray extends Primitive {
 
 /**
  * An angle wandering a degree a tick toward the angle after it, which moves on, at random, each time it is
- * reached (the client's DriftSlotAngles, for one pair)
+ * reached (as the client's slot angles drift, for one pair)
  */
 function wander(angles, index) {
 	const angle = angles[index];

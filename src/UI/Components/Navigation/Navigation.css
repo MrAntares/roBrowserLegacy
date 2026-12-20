@@ -114,7 +114,7 @@
 	border: 1px solid #cecece;
 	border-top: none;
 }
-/* FillRegion(0, 0x2b, 0x110, 1, 0xCCCCCC) */
+/* a 0x110 by 1 line at (0, 0x2b), 0xCCCCCC */
 .Navigation .search-line {
 	left: 0;
 	top: 43px;
@@ -229,7 +229,7 @@
 	background-color: #739cef;
 }
 
-/* Route view: FillRegion(1, 0x2c, 0x10e, 0x10e), the map at (3, 0x2e), 0x10a */
+/* Route view: a 0x10e by 0x10e fill at (1, 0x2c), the map at (3, 0x2e), 0x10a */
 .Navigation .route-view,
 .Navigation .search-view {
 	display: none;
@@ -468,7 +468,7 @@
 }
 
 /*
- * Minimized (expandedMap): 134x61 at alpha 0xAA, DrawFilledRoundedOutline
+ * Minimized (expandedMap): 134x61 at alpha 0xAA, filled rounded boxes
  * (0, 0, 0x86, 0x3d, white) and (1, 0x11, 0x84, 0x2b, black), the title at
  * (3, 3), ico_destination at (2, 0x12), the texts at (5, 0x15) and (5, 0x28)
  * in white bold; maximize (width - 32, 2) and close (width - 15, 2).

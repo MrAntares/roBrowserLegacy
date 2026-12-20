@@ -328,7 +328,7 @@ function launchGroundEffects(skill, effectId, duration) {
 	}
 }
 
-/** The LaunchGroundEffects cases of the unit's process: the unit and its effect */
+/** The ground effect cases of the unit's process: the unit and its effect */
 const GROUND_EFFECTS = new Map([
 	[UNT.POISON_MIST, EF.EF_POISON_MIST],
 	[UNT.LAVA_SLIDE, EF.EF_LAVA_SLIDE],

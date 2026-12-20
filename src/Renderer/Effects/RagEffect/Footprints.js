@@ -2,7 +2,7 @@
  * @module Renderer/Effects/RagEffect/Footprints
  *
  * The footprints a player leaves on the ground. The client's player render calls it
- * with kind 1 while the actor's option has the chase walk bit (IsChaseWalking, 0x4000: Chase Walk) and with
+ * with kind 1 while the actor's option has the chase walk bit (0x4000: Chase Walk) and with
  * kind 2 while its render.flags has 0x8000 (EF_RUN sets it: Taekwon's Running). Every `interval` updates it
  * launches EF_FOOT / EF_FOOT2 (kind 1, every 12) or EF_FOOT3 / EF_FOOT4 (kind 2, every 7, once the run is past
  * its first frames) where the last print was, turned the way the player went: LaunchDummyEffect with 333
@@ -15,7 +15,7 @@
 import { g_cosTable, g_modeMgr } from './CppRuntime.js';
 import { RAG_TICK_MS, toClientUnits } from './RagEffectRenderer.js';
 
-/** OPTION_CHASEWALK: IsChaseWalking ((flags >> 14) & 1) */
+/** OPTION_CHASEWALK: the chase walk bit ((flags >> 14) & 1) */
 const OPTION_CHASEWALK = 0x4000;
 
 /** render.flags EF_RUN keeps set on its actor */

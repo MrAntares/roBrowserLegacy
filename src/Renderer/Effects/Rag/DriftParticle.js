@@ -192,7 +192,7 @@ export class Drifter extends SplineParticle {
 		return s.stateCnt <= s.duration;
 	}
 
-	/** the client's ProcessAlpha and LimitAlpha */
+	/** its alpha a tick: pulsing, ending with its master if it would outlive it, fading out from its fade-out tick */
 	fade() {
 		const s = this.state;
 		const master = s.master.state;
@@ -222,7 +222,7 @@ export class Drifter extends SplineParticle {
 		return toUint32((alpha << 24) + (red << 16) + (green << 8) + blue);
 	}
 
-	/** its size on the screen follows its character's pulse (not a snowflake's: ScaleByMaster's PP_3DPARTICLE only) */
+	/** its size on the screen follows its character's pulse (not a snowflake's: PP_3DPARTICLE only) */
 	distance(d) {
 		const distance = { v: d };
 		const actor = this.state.master && this.state.master.state.parent;

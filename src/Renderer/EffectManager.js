@@ -1235,7 +1235,7 @@ class EffectManager {
 			if (_list.SkillObjectProcess) {
 				clean('SkillObjectProcess', uid);
 			}
-			// ~EffectActor: the effects the unit launched on itself lose their master and end
+			// the unit is gone: the effects it launched on itself lose their master and end
 			releaseActor(entity);
 			return;
 		}

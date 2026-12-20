@@ -222,7 +222,7 @@ export class CParticle {
 		this.primitive.depthFlags = value;
 	}
 
-	/** ResetParticle */
+	/** back to a new particle's values */
 	Reset() {
 		this.red = 0xff;
 		this.green = 0xff;
@@ -1217,7 +1217,7 @@ export class CMultiTexParticle extends CParticle {
 	/** reset (the base particle's constructor calls it before this one's fields exist) */
 	Reset() {
 		super.Reset();
-		// A triangle strip (LightmappedCommand's constructor)
+		// A triangle strip, as the client's lightmapped draw command starts out
 		this.command = this.command || {
 			vertices: null,
 			vertexCount: 0,
@@ -1484,7 +1484,7 @@ export class CEffect {
 	}
 
 	UpdateVisibility() {
-		// TT_EFFECT_ON_OFF (8), or forceRender (IsForceRenderEffect, which no Lua of this client defines)
+		// TT_EFFECT_ON_OFF (8), or forceRender (a Lua check that no Lua file of this client defines)
 		if ((rt.g_serviceOptions.Get(8) || this.forceRender) && this.IsVisible() && !this.outsideRange) {
 			this.Render();
 		}
@@ -1573,7 +1573,7 @@ let hatAllocator = null;
 let namedAllocator = null;
 
 /**
- * EffectLists' allocator of an id: the registered classes, then hatEffectTable's ids (CEZ2STRScreenEffect,
+ * The client's effect allocator for an id: the registered classes, then hatEffectTable's ids (CEZ2STRScreenEffect,
  * id + EF_HAT_EFFECT_BASE), then the named effects (CEZ2STREffectEx)
  */
 function allocatorOf(id) {
@@ -1703,7 +1703,7 @@ class CCloud extends CEffect {
 			return;
 		}
 		particle.elapsedFrames = 0;
-		// argument order as the client evaluates SetOffset's call: x, y, z
+		// argument order as the client evaluates its offset call: x, y, z
 		const x = cloudRandom(Math.trunc(this.offsetRangeX));
 		const y = cloudRandom(Math.trunc(this.offsetRangeY));
 		const z = cloudRandom(Math.trunc(this.offsetRangeZ));
@@ -1866,7 +1866,7 @@ export const INDEXED_IDS = new Set([
 // the map's clouds (CCloud) are written here
 const ALLOCATORS = new Map([[EF.EF_MAP_CLOUD, CCloud]]);
 
-/** the ids EffectLists gives one of the client's CEffect classes (DB/Effects/EffectTable.js plays them as CEFFECT) */
+/** the ids the client's effect list gives its CEffect classes (DB/Effects/EffectTable.js plays them as CEFFECT) */
 export const CLIENT_EFFECT_IDS = [
 	...new Set([
 		EF.EF_LEVEL99,

@@ -38,7 +38,7 @@ const ST_MOVE = 1;
 const ST_ATTACK = 2;
 const ST_SKILL = 7;
 const ST_ATTACK2 = 9;
-/** The ST_ATTACK state: the weapons IsItemUsingArrow takes, whose hit lands 8 more frames later */
+/** The ST_ATTACK state: the weapons that use arrows, whose hit lands 8 more frames later */
 const BOW_TYPES = new Set([
 	WeaponType.BOW,
 	WeaponType.CrossBow,
@@ -66,16 +66,16 @@ rt.g_session.GetBeginEffectId = () => -1;
 
 /**
  * The states that call SetAction, which leaves attackMotion -1, with
- * the sprite action they play (WeaponActionBase, JobActionBase): its speed sets render.speed
+ * the sprite action they play (WeaponActionBase, or the job's base action): its speed sets render.speed
  */
 const SET_ACTION_STATES = new Map([
-	[0, 32], // ST_STAND (JobActionBase)
+	[0, 32], // ST_STAND (the job's base action)
 	[1, 0],
 	[3, 0],
 	[4, 48], // ST_DAMAGE: SPRITE_ACTION_DAMAGE
 	[5, 24], // ST_PICKUP
-	[6, 16], // ST_SIT (JobActionBase)
-	[8, 96], // ST_BEGIN_SKILL (JobActionBase)
+	[6, 16], // ST_SIT (the job's base action)
+	[8, 96], // ST_BEGIN_SKILL (the job's base action)
 	[11, 0],
 	[12, 40], // ST_THROW: SPRITE_ACTION_THROW
 	[13, 80], // ST_AUTOCOUNTER: SPRITE_ACTION_ATTACK
@@ -89,7 +89,7 @@ const SET_ACTION_STATES = new Map([
 
 /**
  * The attackMotion SetState(state) leaves on a player: -1 for a state that calls SetAction, 6 for ST_SKILL and
- * the six-frame states, null for an attack (its AttackMotionLength), undefined for a state that only sets a frame
+ * the six-frame states, null for an attack (its attack motion length), undefined for a state that only sets a frame
  * sequence (Thundering Cannon's 57, the Shinkiro casts' 55), which keeps the one before
  *
  * @param {number} state
@@ -106,7 +106,7 @@ export function stateAttackMotion(state) {
 }
 
 /**
- * The state a cast (ZC_USESKILL_ACK) sets on its caster: GetSkillActionInfo's motion (CAST_MOTION) or, for
+ * The state a cast (ZC_USESKILL_ACK) sets on its caster: the skill's motion (CAST_MOTION) or, for
  * a skill its switches do not name, the skill action class's cast motion (ST_BEGIN_SKILL, 8, without one).
  * -1 leaves the caster's state as it is.
  *
@@ -198,11 +198,11 @@ export function skillUseMotion(skillId, srcEntity) {
 /**
  * SetState(motion) inside ProcessSkillMessage, motion being GetSkillActionInfo2's. The hit lands
  * attackMotion × render.speed × 24 ms later (an unsigned delay):
- * - ST_SKILL: the player plays its skill action (JobActionBase: the attack-wait or attack action for some jobs) at that action's
+ * - ST_SKILL: the player plays its skill action (the job's: attack-wait or attack for some jobs) at that action's
  *   speed, attackMotion 6, scaled by SetModifyFactorOfmotionSpeed's attackMT / 432. rAthena sends attackMT 0
  *   for some skills' hits (Fire Dance, Hasty Fire in the Hole), which SetAction skips: those land a full attack motion
  *   later. Solar Burst at 200 AGI (attackMT 70) lands its hits ~180 ms after the packet, plus its 300 (2026-12-07).
- *   ST_ATTACK/ST_ATTACK2 (Savage Impact, Eternal Slash…) are timed the same way: the attack's AttackMotionLength
+ *   ST_ATTACK/ST_ATTACK2 (Savage Impact, Eternal Slash…) are timed the same way: the attack's motion length
  *   is 6 frames for nearly every job.
  * - the skill classes' states that set 6 with a frame sequence (SIX_FRAME_STATES: Ice Totem, Cruel Bite...): no
  *   SetAction, so the speed is the actor's own action's, not scaled by attackMT (Ragexe 2026-12-15).
@@ -225,7 +225,7 @@ function playerSkillMotion(source, entity) {
 	if (!act || !act.actions || !act.actions.length || !entity.ACTION) {
 		return null;
 	}
-	// JobActionBase(ST_SKILL)
+	// the job's ST_SKILL action
 	const index = entity.ACTION[skillActionBase(entity._job)];
 	const action = act.actions[(index * 8) % act.actions.length];
 	const actSpeed = Math.max(Math.fround(((action && action.delay) || 150) / 25), 1);
@@ -234,7 +234,7 @@ function playerSkillMotion(source, entity) {
 		const played = act.actions[animation % act.actions.length];
 		return Math.max(Math.fround(((played && played.delay) || 100) / 25), 1);
 	};
-	// the played action's length: ProcessState ends ST_SKILL and ST_ATTACK once the motion finishes
+	// the played action's length: the state update ends ST_SKILL and ST_ATTACK once the motion finishes
 	// (isMotionFinished: SetState(ST_STAND), whose SetAction leaves attackMotion -1)
 	const lengthOf = (animation, actionSpeed) => {
 		const played = act.actions[animation % act.actions.length];
@@ -275,8 +275,8 @@ function playerSkillMotion(source, entity) {
 	source.SetState = state => {
 		if (state === ST_ATTACK || state === ST_ATTACK2) {
 			// SetState(ST_ATTACK): the attack action (WeaponActionBase: SPRITE_ACTION_ATTACK2 with a weapon the
-			// job may hold), attackMotion AttackMotionLength: 6 (3 for a Shadow Cross's katar), plus 8 / speed for
-			// the BowTypeList weapons (IsItemUsingArrow: bows only); ST_ATTACK2 adds it for a whip or an instrument
+			// job may hold), attackMotion the attack's length: 6 (3 for a Shadow Cross's katar), plus 8 / speed for
+			// the bow-type weapons (those that use arrows: bows only); ST_ATTACK2 adds it for a whip or an instrument
 			stateMotion = 6;
 			const animation = entity._weapon ? 88 : 80;
 			source.render.speed = scaled(speedOf(animation));
@@ -355,8 +355,8 @@ const AM_SETPOS = 14;
 
 /**
  * @param {number} skillId
- * @return {boolean} the skill's effects are the client's own code (ReceiveSkillUse's cases, ProcessSkillMessage,
- * PlayGroundSkillEffect, ReceiveNotifySkill's switches, the skill action classes), not the SkillEffect rows: every
+ * @return {boolean} the skill's effects are the client's own code (ZC_USE_SKILL's cases, ProcessSkillMessage,
+ * PlayGroundSkillEffect, ZC_NOTIFY_SKILL's switches, the skill action classes), not the SkillEffect rows: every
  * skill
  */
 export function handlesSkill(skillId) {
@@ -520,12 +520,12 @@ export function processSkillMessage(pkt, srcEntity, dstEntity, schedule) {
 
 /**
  * ZC_NOTIFY_GROUNDSKILL as the client plays it: the caster's AM_GROUNDSKILL (PlayGroundSkillEffect),
- * then, for a caster that is not a monster, ReceiveNotifyGroundSkill's effect switch (its default the skill's
+ * then, for a caster that is not a monster, the client's effect switch for the packet (its default the skill's
  * skill action's ground skill effect)
  *
  * @param {object} pkt ZC_NOTIFY_GROUNDSKILL (SKID, AID, level, xPos, yPos, startTime)
  * @param {Entity|null} srcEntity
- * @param {boolean} monster the caster is a monster (the client's IsMonsterActor)
+ * @param {boolean} monster the caster is a monster
  * @return {boolean} it ran
  */
 export function groundSkill(pkt, srcEntity, monster) {

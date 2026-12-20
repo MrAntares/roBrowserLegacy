@@ -39,7 +39,7 @@
 	border-right: 1px solid #c8c8c8;
 }
 
-/* FillRegion(29, 46, 268, 1) under the search row */
+/* a 268x1 line at (29, 46) under the search row */
 #CashEmotionList .line {
 	position: absolute;
 	left: 29px;
@@ -113,7 +113,7 @@
 	text-shadow: 1px 1px white;
 	pointer-events: none;
 }
-/* AddBaseButton at (32, 3), AddCloseButton at width - 14 */
+/* the base button at (32, 3), the close button at width - 14 */
 #CashEmotionList .base {
 	position: absolute;
 	left: 32px;

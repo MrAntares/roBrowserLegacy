@@ -41,7 +41,7 @@ function random(range) {
 	return Math.max(rt.rand() % range, 0);
 }
 
-/** the client's SafeRandom: none drawn for a range of 0 */
+/** a random number below range, as the client draws it: none drawn for a range of 0 */
 function safeRandom(range) {
 	return range === 0 ? 0 : random(range);
 }

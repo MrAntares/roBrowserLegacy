@@ -22,7 +22,7 @@ import { parseLine, snapHeight, MIN_HEIGHT } from './PropertyLine.js';
 const MSI_EQUIPMENT_PROPERTIES_TAB0 = 4263;
 
 /**
- * OnCreate's tab labels, written into the client in Korean (an English
+ * The tab labels, written into the client in Korean (an English
  * client draws them as mojibake); the message table's names are tooltips
  */
 const TAB_LABELS = ['전체', '스탯', '어빌', '전투', '속성', '종족', '스킬', '특수'];

@@ -181,7 +181,7 @@ function onSkillToGround(pkt) {
 	position[2] = Altitude.getCellHeight(pkt.xPos, pkt.yPos);
 
 	if (SkillDamage.handlesSkill(pkt.SKID)) {
-		// the client's own code: the caster's PlayGroundSkillEffect and ReceiveNotifyGroundSkill's switch, its
+		// the client's own code: the caster's PlayGroundSkillEffect and the packet's effect switch, its
 		// default the skill's OnGroundSkillEffect (SkillDamage.groundSkill), in place of the SkillEffect rows
 		const caster = EntityManager.get(pkt.AID);
 		bindRagEffects(EffectManager);

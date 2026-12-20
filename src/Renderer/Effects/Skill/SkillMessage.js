@@ -109,7 +109,7 @@ const SKILLS_WITHOUT_ACTION = new Set([
 /** the skills whose caster's arrow is not drawn (with those its skill action says) */
 const NO_ARROW_SKILLS = new Set([SK.SC_TRIANGLESHOT, SK.ABC_CHAIN_REACTION_SHOT, SK.ABC_FRENZY_SHOT]);
 
-/** the splash skills whose message carries the skill's hit and follow effects (FindSkillEffectId, ...FollowEffect) */
+/** the splash skills whose message carries the skill's hit and follow effects (FindSkillEffectId, the follow effect) */
 const SPLASH_EFFECT_SKILLS = new Set([
 	SK.AG_DESTRUCTIVE_HURRICANE,
 	SK.AG_CRYSTAL_IMPACT,
@@ -506,7 +506,7 @@ export const SkillMessageMethods = {
 	 * The skill message, on the caster
 	 *
 	 * @param {object} sender
-	 * @param {object} info ActorSkillInfo: type, hitCount, skillId, level, damage, targetAid, cellX, cellY,
+	 * @param {object} info the skill message: type, hitCount, skillId, level, damage, targetAid, cellX, cellY,
 	 *   attackSpeed, motionSpeed
 	 */
 	ProcessSkillMessage(sender, info, argument2, argument3) {

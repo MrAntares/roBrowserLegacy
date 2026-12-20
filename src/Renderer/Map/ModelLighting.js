@@ -5,7 +5,7 @@
  * corner gets a colour, and the texture is drawn times that colour.
  *
  * - flat and smooth: min(max(dot(normal, light), 0) × diffuse + ambient, 1) per channel, times the placement's colour,
- *   and half of that on a texture vertex the RSM marks as shaded (LitColor);
+ *   and half of that on a texture vertex the RSM marks as shaded;
  * - unlit (shadeType 0): the placement's colour alone (MODEL_SHADE_UNLIT).
  *
  * The placement's colour is the RSW 2.7 record's int (-1 = white), stored in

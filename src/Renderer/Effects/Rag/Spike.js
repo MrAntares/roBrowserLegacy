@@ -34,7 +34,7 @@ function random(range) {
 	return Math.max(rt.rand() % range, 0);
 }
 
-/** a point through a matrix's rotation and translation (the client's MatrixMult) */
+/** a point through a matrix's rotation and translation */
 function transform(point, m) {
 	return vec3(
 		f(f(f(f(point.x * m[0]) + f(point.y * m[3])) + f(point.z * m[6])) + m[9]),

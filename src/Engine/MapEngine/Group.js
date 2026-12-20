@@ -359,7 +359,7 @@ function onPartyMemberLeave(pkt) {
 			return;
 	}
 
-	// AM_DELETE_EFFECT EF_PARTY: the member's ring, or every member's when the player leaves (ClearPartyMembers)
+	// AM_DELETE_EFFECT EF_PARTY: the member's ring, or every member's when the player leaves
 	if (Session.AID === pkt.AID) {
 		removePartyMemberEffects(PartyFriends.getPartyAccounts());
 	} else {

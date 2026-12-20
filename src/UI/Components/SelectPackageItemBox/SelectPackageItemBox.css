@@ -202,7 +202,7 @@
 	right: 0;
 }
 
-/* Basic button: btn_<state>_left, _mid tiled, _right, 42x20 (SetAutoWidth
+/* Basic button: btn_<state>_left, _mid tiled, _right, 42x20 (the auto width
    widens it only past the width of its label in Gulim, so "Confirm" in Arial
    runs over its edges); the label centred, in black over a lighter copy one
    pixel down and right (white under black when hovered) */

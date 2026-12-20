@@ -26,7 +26,7 @@
 	height: 366px;
 }
 
-/* FillRegion(20, 17, width - 40, height - 46) in the skin's list colour */
+/* a (width - 40)x(height - 46) fill at (20, 17) in the skin's list colour */
 #ExpandedBarter .body {
 	position: absolute;
 	left: 20px;
@@ -222,7 +222,7 @@
 	pointer-events: none;
 }
 
-/* DrawWrappedItemName at (76, row + 29), 100 wide; two lines start 6px higher, 13px apart */
+/* the item name, wrapped, at (76, row + 29), 100 wide; two lines start 6px higher, 13px apart */
 #ExpandedBarter .name {
 	position: absolute;
 	left: 76px;

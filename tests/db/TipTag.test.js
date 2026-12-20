@@ -18,7 +18,7 @@ describe('tip tags', () => {
 		TipBoxManager.maxTipId = 0;
 	});
 
-	it('writes the tip id in base 62, two digits at least (ItemLinkNumberText)', () => {
+	it('writes the tip id in base 62, two digits at least', () => {
 		expect(tipTagNumber(5)).toBe('05');
 		expect(tipTagNumber(61)).toBe('0Z');
 		expect(tipTagNumber(62)).toBe('10');

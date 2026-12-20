@@ -90,13 +90,13 @@ DressRoom.open = function open() {
 		}
 		_look = sessionLook();
 		_lists = DressRoomLua.lists(_look.sex, _look.displayJob);
-		// SelectSavedEntries
+		// select the entries the character wears
 		_selected = TABS.map((tab, index) => findEntryIndex(_lists[index], _look[tab.look]));
 		_tab = 0;
 		_direction = 0;
 
 		this.append();
-		// as the client opens a window: CenterOnViewportX(200), ScaleByScreenHeight(200) + 46
+		// as the client opens a window: 200 right of a centred 640 wide view, 200 of 480 rows down, plus 46
 		this._host.style.left = Math.max(0, Math.floor((Renderer.width - 640) / 2) + 200) + 'px';
 		this._host.style.top = Math.max(0, Math.floor((Renderer.height * 200) / 480) + 46) + 'px';
 		this._fixPositionOverflow();
@@ -136,7 +136,7 @@ DressRoom.init = function init() {
 			hoverOption(Number(option.dataset.index));
 		}
 	});
-	// OnLBtnUp picks it
+	// releasing the left button picks it
 	options.addEventListener('mouseup', event => {
 		const option = event.target.closest('.option');
 		if (option) {
@@ -208,7 +208,7 @@ function hoverOption(index) {
 }
 
 /**
- * UM_COMBOBOX_SELECTED and RefreshList
+ * UM_COMBOBOX_SELECTED, and the list refreshed
  *
  * @param {number} tab
  */
@@ -294,7 +294,7 @@ function renderPreview() {
 	entity.action = entity.ACTION.IDLE;
 	entity.animation = _animation;
 
-	// FuncDrawWNDChar at (x + 100, height - 35), the stage's (100, 150); the 2D renderer draws 17.5px above
+	// the character drawn at (x + 100, height - 35), the stage's (100, 150); the 2D renderer draws 17.5px above
 	SpriteRenderer.bind2DContext(ctx, 100, 150 + 18);
 	entity.renderEntity(ctx);
 	entity.effectColor.set(_savedColor);

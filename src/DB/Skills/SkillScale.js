@@ -40,7 +40,7 @@ export function getSkillScale(skillInfo, skillId, level) {
 }
 
 /**
- * SpawnSkillWarningPlanes' cells: width x height from (x - width / 2, y - height / 2), by column then row
+ * The cells of a skill's warning planes: width x height from (x - width / 2, y - height / 2), by column then row
  *
  * @param {number} x - the packet's cell
  * @param {number} y

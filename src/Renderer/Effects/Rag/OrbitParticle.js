@@ -158,7 +158,7 @@ function sound(effect, name) {
 	rt.g_soundMgr.PlayWave(name, f(at.x - player.x), 0, f(at.z - player.z), 250, 40, 1.0, 0);
 }
 
-/** sparkles rising round the character as from a heal (Exit's and HealSP's), fading over their last third */
+/** sparkles rising round the character as from a heal (EF_EXIT's and EF_HEALSP's), fading over their last third */
 function rising(effect, sprite, duration) {
 	rt.rand();
 	const heading = random(360);
@@ -175,7 +175,7 @@ function rising(effect, sprite, duration) {
 	});
 }
 
-/** a pale blue pillar, in three bands each taller and fainter outside (Exit's and HealSP's) */
+/** a pale blue pillar, in three bands each taller and fainter outside (EF_EXIT's and EF_HEALSP's) */
 function pillar(effect, bands, color) {
 	for (const [size, height, alpha] of bands) {
 		effect.band({
@@ -311,7 +311,7 @@ const SCRIPTS = new Map([
 			}
 		}
 	],
-	// the other warp zones (AlphaDownRipples)
+	// the other warp zones
 	...[
 		[EF.EF_WARPZONE2, 'effect\\ring_blue.tga', 0],
 		[EF.EF_WARPZONE3, 'effect\\ring_red.tga', 1]

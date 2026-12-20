@@ -178,7 +178,7 @@ function facing(actor) {
 }
 
 /** per id, what the effect does at a tick: the bands it launches and its sounds */
-/** the Fire Pillar's rings (RingStack): three bands one in another, turning */
+/** the Fire Pillar's rings: three bands one in another, turning */
 function ringStack(effect, texture) {
 	for (let index = 0; index < 3; index++) {
 		effect.band({
@@ -332,7 +332,7 @@ const SCRIPTS = new Map([
 
 /** the master: the bands of its id, at its ticks */
 /**
- * the client's PotionPillar: a faint pillar round its effect's spot, fading in and growing (fast at first)
+ * EF_POTIONPILLAR's pillar: a faint pillar round its effect's spot, fading in and growing (fast at first)
  *
  * @param {RagEffect} effect
  * @param {number} growth how much taller it grows at first, a tick
@@ -386,7 +386,7 @@ export class CylinderEffect extends Effect {
 	}
 
 	/**
-	 * the client's PotionPillar
+	 * EF_POTIONPILLAR's pillar (raisePillar)
 	 *
 	 * @param {number} growth how much taller it grows at first, a tick
 	 * @param {number} duration

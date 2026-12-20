@@ -1,7 +1,7 @@
 /**
  * UI/GUI/Format.js
  *
- * Formatting the client's windows share (Utility/Text/StringUtil).
+ * Formatting the client's windows share.
  */
 
 /**

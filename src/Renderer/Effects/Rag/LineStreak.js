@@ -139,7 +139,7 @@ export class Streaks extends Primitive {
 	}
 
 	/**
-	 * the layered streaks (the client's LineStreakLayered): their own sizes, speeds and colours by kind, and the
+	 * the layered streaks: their own sizes, speeds and colours by kind, and the
 	 * picture line3 (or, from kind 10, line3y)
 	 * @param {number} kind the client's: 0, 10 or 20 (on one side of the caster) and 1, 11 or 21 (the other)
 	 * @param {number} angle their heading

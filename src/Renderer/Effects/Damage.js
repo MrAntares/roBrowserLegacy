@@ -170,7 +170,7 @@ export function numberDrift(entity) {
 }
 
 /**
- * MsgEffectDriftStepped / MsgEffectDriftHeight: where a damage number (or its critical burst) is,
+ * Where a damage number (or its critical burst) is,
  * `frames` frames after it appeared, in roBrowser units (a cell is 5 client units)
  *
  * @param {Damage} damage
@@ -702,7 +702,7 @@ class Damage {
 
 			// Combo total: MET_NUMBER_TOTAL (and its blue burst, MET_BLUE_EFFECT)
 			if (damage.type & Damage.TYPE.COMBO || damage.type & Damage.TYPE.COMBO_B) {
-				// SpawnDamageDigits removes an actor's total when the next one comes
+				// the client removes an actor's total when the next one comes
 				if (damage.startTick < prevCombo[damage.entity.GID]) {
 					continue;
 				}

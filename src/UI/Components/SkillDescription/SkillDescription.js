@@ -173,7 +173,7 @@ SkillDescription.init = function init() {
 
 /**
  * The casting info button: shown for clients that have the window
- * (2025-07-16), off for passive skills (IsPassiveSkill)
+ * (2025-07-16), off for passive skills
  *
  * @param {number} id - skill id
  */

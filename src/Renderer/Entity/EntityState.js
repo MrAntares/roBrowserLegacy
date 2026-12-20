@@ -28,7 +28,7 @@ import JobId from 'DB/Jobs/JobConst.js';
 
 const E = StatusConst.EffectState;
 const DRAGONS = E.DRAGON1 | E.DRAGON2 | E.DRAGON3 | E.DRAGON4 | E.DRAGON5;
-// the client's MountedJob flag per job (IsRidingPeco, IsRidingGreenDragon, IsRidingWarg, IsRidingMadogear)
+// the client's mount flag per job (peco, green dragon, warg, Madogear)
 const MOUNT_FLAGS = {
 	[JobId.DRAGON_KNIGHT]: E.DRAGON1,
 	[JobId.IMPERIAL_GUARD]: E.RIDING,
@@ -181,7 +181,7 @@ function updateVirtue(value) {
 	}
 
 	// Soul link: no tint. The client draws EF_ASURABODY, a blue additive outline (EntityRender's
-	// renderAsuraOutline), started here when the bit comes with the actor (GameModePackets: OPT3_SOULLINK)
+	// renderAsuraOutline), started here when the bit comes with the actor (OPT3_SOULLINK)
 	if (value & StatusConst.OPT3.SOULLINK && this._asuraStart == null) {
 		this._asuraStart = Date.now();
 	}

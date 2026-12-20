@@ -15,7 +15,7 @@
  */
 export const PROBABILITY_TABLE_PACKETVER = 20181024;
 
-/** The rows' colours, by group: the first group white (BindItem, 0xFFFFFFFF / 0xFFFFEFE7) */
+/** The rows' colours, by group: the first group white (0xFFFFFFFF / 0xFFFFEFE7) */
 export const ROW_COLORS = ['#ffffff', '#e7efff'];
 
 /**
@@ -59,7 +59,7 @@ export function resolvePackageId(itemId, packageIdOf) {
  * selectable boxes among them hold
  *
  * @param {Array<number>} sold
- * @param {function(number): ?Map} findPackage - FindPackage
+ * @param {function(number): ?Map} findPackage - a package box's groups, or null
  * @param {function(number): ?Array<Array<number>>} selectPackageItems - a select box's items, per tab, or null
  * @return {Set<number>}
  */
@@ -92,7 +92,7 @@ export function paidItems(sold, findPackage, selectPackageItems) {
  * stable sort, from the lightest), the group colours alternating. Group 0 is
  * always given; the others hold weight / total, rounded to four decimals.
  *
- * @param {?Map} groups - FindPackage's
+ * @param {?Map} groups - a package box's, from findPackage
  * @return {Array<{name: string, value: number, color: string}>} value: the odds in 1/10000 of a percent
  */
 export function packageRows(groups) {

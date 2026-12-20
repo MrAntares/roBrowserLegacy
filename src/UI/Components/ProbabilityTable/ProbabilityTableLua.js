@@ -92,7 +92,7 @@ function packageIdOf(itemId) {
 }
 
 /**
- * FindPackage
+ * The groups of the package an item opens
  *
  * @param {number} itemId
  * @return {?Map} the package's groups

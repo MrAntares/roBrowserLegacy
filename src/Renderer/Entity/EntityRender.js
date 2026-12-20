@@ -120,7 +120,7 @@ function render(modelView, projection, tick) {
 		const perfOn = PerfProbe.enabled;
 		const logicT0 = perfOn ? performance.now() : 0;
 
-		// UpdateFootprints runs before anything is drawn, the player hidden (Chase Walk) included
+		// the footprints are updated before anything is drawn, the player hidden (Chase Walk) included
 		if (_footprints) {
 			_footprints(this);
 		}
@@ -940,10 +940,10 @@ function renderOutline(entity, layers, spr, pal, files, _position, outline, form
 	color[3] = saved[3];
 }
 
-/** DrawBodyOutline's shifts (x, y; y down): left, up-left, up-right, down-left, down-right, right, left */
+/** The body outline's shifts (x, y; y down): left, up-left, up-right, down-left, down-right, right, left */
 const OUTLINE_FORM_SHIFTS = [-1, 0, -1, -1, 1, -1, -1, 1, 1, 1, 1, 0, -1, 0];
 
-/** DrawLayerOutlines' shifts (x, y; y down): up, up-left, down-left, up-right, down-right, down, up */
+/** The layer outlines' shifts (x, y; y down): up, up-left, down-left, up-right, down-right, down, up */
 const OUTLINE_LAYER_SHIFTS = [0, -1, -1, -1, -1, 1, 1, -1, 1, 1, 0, 1, 0, -1];
 
 /**
@@ -1188,7 +1188,7 @@ function renderSecondBody(entity, layers, spr, pal, files, type, _position, opti
  * @param {boolean} is_main - true if it's the main element (body)
  */
 /**
- * The view SpriteLayerRenderer gives OffsetItemPos_GetOffsetForDoram for a Doram player's layer: its three
+ * The view the client's layer renderer gives OffsetItemPos_GetOffsetForDoram for a Doram player's layer: its three
  * headgears' and its robe's (layerViews 2, 3, 4 and 8), none for the other layers
  *
  * @return {number} the view, 0 for none
@@ -1542,7 +1542,7 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 	const isIdle = action === ACTION.IDLE || action === ACTION.SIT;
 	let delay = getAnimationDelay(type, entity, act, baseDelay);
 	// render.speed is the body action's Speed (roBrowser keeps it × 25
-	// as `delay`), at least 1. ReceiveNotifySkill holds some hits by it (Ray of Genesis, Metallic Sound).
+	// as `delay`), at least 1. The client holds some skill hits by it (Ray of Genesis, Metallic Sound).
 	if (type === 'body' && act.delay > 0) {
 		entity._renderSpeed = Math.max(Math.fround(act.delay / 25), 1);
 	}
@@ -1852,7 +1852,7 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 	SpriteRenderer.offset[1] = layer.pos[1] + pos[1];
 	SpriteRenderer.xSize = this.xSize;
 	SpriteRenderer.ySize = this.ySize;
-	// DrawShadow scales by the distance alone: a baby's shadow is not made smaller with its sprite, nor a
+	// the shadow scales by the distance alone: a baby's shadow is not made smaller with its sprite, nor a
 	// champion's larger
 	if (type === 'shadow' && this._jobSpriteScale) {
 		const spriteScale = this._jobSpriteScale * (this._championSize || 1);

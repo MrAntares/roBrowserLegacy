@@ -69,7 +69,7 @@
 	pointer-events: none;
 }
 
-/* AddBaseButton at (3, 3), AddCloseButton at (width - 14, 3) */
+/* the base button at (3, 3), the close button at (width - 14, 3) */
 #HotkeyGuide .sys {
 	position: absolute;
 	top: 3px;
@@ -100,7 +100,7 @@
 	pointer-events: none;
 }
 
-/* Paint's captions: DrawCenteredText at (x, y) across a width */
+/* the captions: centred text at (x, y) across a width */
 #HotkeyGuide .caption {
 	position: absolute;
 	height: 16px;

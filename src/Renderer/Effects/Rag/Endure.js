@@ -29,7 +29,7 @@ function random(range) {
 	return Math.max(rt.rand() % range, 0);
 }
 
-/** a picture on the screen that moves along its heading and may grow or shrink (the client's Move2DPrimitive) */
+/** a picture on the screen that moves along its heading and may grow or shrink */
 export class ScreenPicture extends StatusSign {
 	constructor() {
 		super();

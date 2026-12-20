@@ -1,7 +1,7 @@
 /*
  * What the agency's windows share: their bitmap background (title bar and
- * button bar included), the title and close button DrawTitleBar and
- * AddBigCloseButton add, and the controls of AgencyWidgets.js.
+ * button bar included), the title and the big close button the client adds,
+ * and the controls of AgencyWidgets.js.
  */
 :host {
 	top: 0;
@@ -206,7 +206,7 @@
 	line-height: 12px;
 }
 
-/* SetTooltip */
+/* the tooltip */
 .agency .overlay {
 	position: absolute;
 	display: none;

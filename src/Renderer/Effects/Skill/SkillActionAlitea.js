@@ -6,7 +6,7 @@
  * - the animal form action: a skill a shape-shifted form can use (CanUse), the form's own hit effect;
  *   CSkillAction_DamageWereWolfForm (form 1) and CSkillAction_DamageWereRaptorForm (form 2, with
  *   CSkillAction_Direction's screen directions: the raptor's directional attacks and its feathers);
- * - CSkillAction_Earthing, CSkillAction_Icing, CSkillAction_Thundering (ThunderingBasic, ThunderingExpand): the
+ * - CSkillAction_Earthing, CSkillAction_Icing, CSkillAction_Thundering (its Basic and Expand kinds): the
  *   elemental skills' motions and hits;
  * - the AT_ skills: the claws and fangs (a werewolf's), the raptor's shots and quills, the glacier, roaring and
  *   terra skills, the phases.

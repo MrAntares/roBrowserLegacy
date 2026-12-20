@@ -6,7 +6,7 @@
  * it. Values stay as the file stores them (angles in 1024ths of a turn,
  * colours 0..255), as in the client's memory.
  *
- * The client loads it synchronously; here ResourceMgr.Load starts the download
+ * The client loads it synchronously; here loading it starts the download
  * and returns null until it is in (RagEffectRenderer waits for it).
  */
 
