@@ -1,7 +1,7 @@
 /**
  * Renderer/Effects/Skill/SkillActionImperialGuard.js
  *
- * The Imperial Guard's skill actions (the client's Contents/Skills/SkillActionImperialGuard.cpp):
+ * The Imperial Guard's skill actions:
  * - the stances and shields on the caster (Attack and Guard Stance, Guardian, Holy and Rebound Shield, Ultimate
  *   Sacrifice), each its effect and floor;
  * - Judgement Cross: the shot from the caster's position at the target, on the hit the cross and its floor on the
@@ -12,8 +12,7 @@
  * - Cross Rain: ground scope 9; Grand Judgement: its effect and floor on the target, then 8 small ones on the map
  *   140 ms apart, at random within 8 of the target in three of four quarters (the first and fifth on it).
  *
- * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked call by call against the reference port
- * (tests/renderer/SkillActionsImperialGuardDiff.test.js).
+ * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked against the client's own frames.
  */
 
 import { CSkillAction, RandomInRange, SpawnAt } from './SkillActionCommon.js';
@@ -305,7 +304,7 @@ export const classes = {
 	CSkillAction_IG_ULTIMATE_SACRIFICE
 };
 
-/** SkillActionRegistrar (SkillActionImperialGuard.cpp's end): skill id -> class */
+/** skill id -> class */
 export const registry = {
 	5255: 'CSkillAction_IG_GUARD_STANCE', // IG_GUARD_STANCE
 	5256: 'CSkillAction_IG_GUARDIAN_SHIELD', // IG_GUARDIAN_SHIELD

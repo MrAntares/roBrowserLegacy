@@ -34,5 +34,5 @@ docs/
 webpack.config.js
 rollup.config.js
 
-# Generated from the official client by roBrowser-rodecomp/tools/cpp2js
+# Generated from the official client by a converter
 src/Renderer/Effects/RagEffect/gen/

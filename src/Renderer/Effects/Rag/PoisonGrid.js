@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/PoisonGrid.js
  *
- * A grid of poison over the ground round a character (EF_POISON), 1 id (CRagEffect's POISON, its PP_POISON primitive
- * moved by PrimPoison and drawn by RenderGrid).
+ * A grid of poison over the ground round a character (EF_POISON), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/PoisonGridDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: 10 by 6 squares of effect\\poison_f.bmp, 30 across, from 150 to the one side of the character to
  * 150 to the other and 90 back to 90 forward, 10 up, each turned to face the camera about its corner, white and

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { clientBodyPalette } from 'DB/Jobs/ClientBodyPalette.js';
 
-// CPc::SetBodyPalette -> CSession::GetBodyStyle (Session.cpp): a LOOK_CLOTHES_COLOR of 0 or 1 is remapped
-describe('the body palette the client draws (CSession::GetBodyStyle)', () => {
+// The client's body palette: a LOOK_CLOTHES_COLOR of 0 or 1 is remapped
+describe('the body palette the client draws', () => {
 	it('keeps 2 and up', () => {
 		expect(clientBodyPalette(4060, 2, null)).toBe(2);
 		expect(clientBodyPalette(7, 5, null)).toBe(5);

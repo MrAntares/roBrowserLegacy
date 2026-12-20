@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/SoulLight.js
  *
- * Soul lights drifting off a character (EF_SOULLIGHT, EF_SOULLIGHT2, EF_SOULLIGHT3), 3 ids (CRagEffect's
- * TexturedStorm2, its PP_SOULPARTICLE primitive moved by PrimSoulParticle and drawn by RenderSoulParticle).
+ * Soul lights drifting off a character (EF_SOULLIGHT, EF_SOULLIGHT2, EF_SOULLIGHT3), 3 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/SoulLightDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: two sets of three small squares of effect\\whitelight.tga (1 to 2 across) facing the camera at the
  * effect's target: one rising 0.07 a tick, one sinking as fast, one staying level; each wanders while above the

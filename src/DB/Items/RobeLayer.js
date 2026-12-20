@@ -9,8 +9,8 @@
  * - `IsTopLayer(robe)` (SpriteRobeName_F): a robe drawn on top goes after every layer instead.
  * - `TB_Layer_Priority.IsHelmRobe(robe)`: the robe is drawn as a headgear, never as a robe.
  *
- * - `querytransparentiteminfo(index)` (transparentItem, CSession::LoadRobeAlpha): each robe's alpha, which
- *   replaces its cells' own alpha (SpriteLayerRenderer::DrawRobe), fixed or swinging between two values.
+ * - `querytransparentiteminfo(index)` (transparentItem): each robe's alpha, which
+ *   replaces its cells' own alpha, fixed or swinging between two values.
  *
  * Until the lua is loaded (or with lua turned off) `drawOnTop` returns null and the caller keeps
  * its own guess.
@@ -46,7 +46,7 @@ const NEW_FILES = [
 const ALPHA_FILES = ['transparentitem/transparentitem.lub', 'transparentitem/transparentitem_f.lub'];
 
 const state = {
-	/** @type {Map<number, {from: number, to: number, period: number}>} CSession::m_robeAlpha */
+	/** @type {Map<number, {from: number, to: number, period: number}>} */
 	robeAlpha: new Map(),
 	drawOnTop: null,
 	isTopLayer: null,
@@ -193,7 +193,7 @@ async function readRobeAlpha(onEnd) {
 }
 
 /**
- * CSession::LoadRobeAlpha: indexes 1 to 999 until one gives robe 0. Lua gives the four values at once (a JS call
+ * Loads the robe alphas: indexes 1 to 999 until one gives robe 0. Lua gives the four values at once (a JS call
  * of a lua function keeps only the first), so the list is read in lua.
  *
  * @param {function} onEnd - callback to invoke when loading is complete
@@ -216,7 +216,7 @@ export function setRobeAlpha(list) {
 }
 
 /**
- * CSession::GetRobeAlpha: the robe's alpha now, a triangle wave between `from` and `to` over `period` ms
+ * The robe's alpha now, a triangle wave between `from` and `to` over `period` ms
  *
  * @param {number} robe
  * @param {number} now ms (timeGetTime)

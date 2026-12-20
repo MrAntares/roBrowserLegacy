@@ -40,7 +40,7 @@ function releaseGr2(entity) {
 let _releaseEffects = null;
 
 /**
- * ~EffectActor at the true-removal sites: CGameActor::BeginVanish (AM_OUTOFSIGHT) only hides the actor;
+ * An actor's destruction at the true-removal sites: a vanish (AM_OUTOFSIGHT) only hides the actor;
  * the client deletes it when the vanish ends (a corpse when its fade ends), and its destructor sends
  * AM_MASTER_DEAD to the effects it launched, so the ones that loop until their master goes end then
  * @param {Entity} entity
@@ -61,7 +61,7 @@ function setEffectRelease(release) {
 // O(1) GID lookup map
 const _gidMap = new Map();
 
-// Stationary actor cell registry (matches CGameMode::actorPosList / IsRegisterCell)
+// Stationary actor cell registry (as the client keeps it)
 const _actorPosMap = new Map();
 
 function registerPos(gid, x, y) {

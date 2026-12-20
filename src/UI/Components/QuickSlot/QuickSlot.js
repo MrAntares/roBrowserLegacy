@@ -1,7 +1,7 @@
 /**
  * UI/Components/QuickSlot/QuickSlot.js
  *
- * The quick slot bar (UIQuickSlotWnd, WID_QUIKSLOTWND): two more shortcut
+ * The quick slot bar (WID_QUIKSLOTWND): two more shortcut
  * slots beside the skill bar, the server's hotkeys 36 and 37. A skill or an
  * item dropped on one stays there; a double click uses it, a right click
  * shows what it is, dragging a skill off the bar onto the map takes it away.
@@ -43,7 +43,7 @@ import htmlText from './QuickSlot.html?raw';
 import cssText from './QuickSlot.css?raw';
 
 /**
- * Client message ids (MSGSTRINGID.h)
+ * Client message ids
  */
 const MSI = {
 	EA2: 183, // "%s : %d ea"
@@ -73,7 +73,7 @@ let _drag = null;
 let _available = false;
 
 /**
- * @var {Preference} where the bar was left (UIQuickSlotWnd::StoreInfo)
+ * @var {Preference} where the bar was left
  */
 const _preferences = Preferences.get('QuickSlot', { x: null, y: null }, 1.0);
 
@@ -89,7 +89,7 @@ QuickSlot.init = function init() {
 	const root = this.getRoot();
 	const bar = root.querySelector('#QuickSlot');
 
-	// OnLBtnDown: right of the slots, the bar moves
+	// A left click: right of the slots, the bar moves
 	this.draggable(root.querySelector('.handle'));
 
 	Client.loadFile(DB.INTERFACE_PATH + 'basic_interface/quickslot.bmp', url => {
@@ -182,7 +182,7 @@ QuickSlot.clean = function clean() {
 };
 
 /**
- * ShowWindow(WID_SHORTCUTWND) shows the bar with the skill bar, while
+ * Showing WID_SHORTCUTWND shows the bar with the skill bar, while
  * TT_QUICK_SLOT_ON_OFF is on
  */
 QuickSlot.updateVisibility = function updateVisibility() {
@@ -194,7 +194,7 @@ QuickSlot.updateVisibility = function updateVisibility() {
 };
 
 /**
- * ReceiveShortcutPage: the server's hotkeys 36 and 37 (main bar only)
+ * The shortcut page packet: the server's hotkeys 36 and 37 (main bar only)
  *
  * @param {Array<object>} list - the whole list: {isSkill, ID, count}
  */
@@ -270,7 +270,7 @@ function shownEntry(index) {
 		if (!skill || !skill.level || !SkillInfo[entry.ID]) {
 			return null;
 		}
-		// UseLevel: a skill without levels shows the level it has
+		// A skill without levels shows the level it has
 		const level = usesLevel(entry.ID) ? entry.count : skill.level;
 		return { file: SkillInfo[entry.ID].Name, text: level ? String(level) : '', grade: 0, skill: true };
 	}
@@ -288,7 +288,7 @@ function shownEntry(index) {
 }
 
 /**
- * CSkillInfo::UsesLevel: a skill whose level can be chosen
+ * A skill whose level can be chosen
  *
  * @param {number} id
  * @return {boolean}
@@ -299,7 +299,7 @@ function usesLevel(id) {
 }
 
 /**
- * DragAndDrop: a skill from a skill list or the skill bar, an item from the
+ * A skill from a skill list or the skill bar, an item from the
  * inventory or the skill bar, or the other quick slot
  *
  * @param {DragEvent} event
@@ -367,7 +367,7 @@ function onDrop(event, index) {
 }
 
 /**
- * SetHotkeyEntry, then tell the server about every slot that changed
+ * Each slot is set, then tell the server about every slot that changed
  *
  * @param {boolean} isSkill
  * @param {number} id
@@ -386,7 +386,7 @@ function change(isSkill, id, count, index) {
 }
 
 /**
- * The map was the drop target: a skill leaves the bar (CGameMode, drag from
+ * The map was the drop target: a skill leaves the bar (drag from
  * DRAG_QUICKSLOT), an item stays and the chat says where items go
  *
  * @param {object} data - the drag's data
@@ -410,7 +410,7 @@ QuickSlot.onDropOnMap = function onDropOnMap(data) {
 };
 
 /**
- * OnLBtnDown: drag what the slot holds
+ * A left click: drag what the slot holds
  *
  * @param {DragEvent} event
  * @param {number} index
@@ -468,7 +468,7 @@ function use(index) {
 }
 
 /**
- * OnRBtnDown: the skill's description, or the item's
+ * A right click: the skill's description, or the item's
  *
  * @param {number} index
  */
@@ -496,7 +496,7 @@ function showInfo(index) {
 }
 
 /**
- * OnMouseHover: "Name Use Lv 5 (Sp : 25)" or "Name : 3 ea", 17px above
+ * On hover: "Name Use Lv 5 (Sp : 25)" or "Name : 3 ea", 17px above
  * the slot
  *
  * @param {number} index

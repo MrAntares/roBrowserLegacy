@@ -30,7 +30,7 @@
 	background-color: transparent;
 }
 
-/* The casting info button: 20x20 at (width - 24, 18), as UISkillDescribeWnd
+/* The casting info button: 20x20 at (width - 24, 18), as the client
  * places it. The text's first lines stop short of it. */
 #SkillDescription .delay-info {
 	position: absolute;

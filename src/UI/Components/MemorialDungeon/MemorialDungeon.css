@@ -1,7 +1,6 @@
 /*
- * UIMemorialDunWnd: 200x150 (UIWindowMgr::MakeWindow), white below the
- * title bar and a 0x8E8E8E rim with cut corners, drawn over the title bar
- * (its Paint).
+ * The memorial dungeon window: 200x150, white below the
+ * title bar and a 0x8E8E8E rim with cut corners, drawn over the title bar.
  */
 :host {
 	position: absolute;
@@ -26,7 +25,7 @@
 	width: 200px;
 	height: 17px;
 }
-/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
 #MemorialDungeon .titlebar .piece {
 	position: absolute;
 	top: 0;
@@ -95,7 +94,7 @@
 	pointer-events: none;
 }
 
-/* DrawTextAt / DrawColoredText (x, y): the GDI cell's top at y, its
+/* Text at (x, y): the GDI cell's top at y, its
    capitals from y + 3, as Ragexe draws them */
 #MemorialDungeon .line {
 	position: absolute;

@@ -49,7 +49,7 @@ let _textureAtlas = null;
 let _shadowMap = null;
 
 /**
- * @type {Float32Array} RGB light of each walkable cell (GroundGeometry::lighting)
+ * @type {Float32Array} RGB light of each walkable cell
  */
 let _lighting = null;
 
@@ -284,7 +284,7 @@ function initTextures(gl, textures) {
 
 	function onTextureCompleteBuildAtlas(success, index) {
 		if (success) {
-			// in the client's 16-bit format (TextureCache::Create): a TGA comes as its bytes
+			// in the client's 16-bit format: a TGA comes as its bytes
 			Texture.toClientFormat(this, textures[index] instanceof ArrayBuffer);
 			const x = (index % textureCols) * 258;
 			const y = Math.floor(index / textureCols) * 258;
@@ -402,7 +402,7 @@ function free(gl) {
  */
 /**
  * RGB light of the walkable cell at a position, white with the lightmap off
- * (CRenderObject::PrepareSprite with GroundGeometry::Lighting)
+ * (the sprite's lighting from the ground)
  *
  * @param {number} x - GAT position, cell centres on whole numbers
  * @param {number} y

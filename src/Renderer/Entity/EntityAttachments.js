@@ -170,7 +170,7 @@ class AttachmentManager {
 	 * Render attachments filtered by renderBefore flag
 	 */
 	/**
-	 * Whether an attachment draws behind its entity. `behindFacingAway` follows CMsgEffect::OnProcess
+	 * Whether an attachment draws behind its entity. `behindFacingAway` follows the client's message effect
 	 * (MET_CURSE_EFFECT): depth layer -3 (behind) while the owner's sprite faces left, up-left, up or
 	 * up-right, +3 (in front) otherwise.
 	 */
@@ -355,7 +355,7 @@ class AttachmentManager {
 		const self = this;
 		const zIdx = this._isBefore(attachment) ? 1 : 500;
 
-		// A world offset from the owner in cells, as CMsgEffect::OnProcess moves render.position
+		// A world offset from the owner in cells, as the client's message effect moves render.position
 		const worldOffset = attachment.worldOffset;
 		if (worldOffset) {
 			SpriteRenderer.position[0] += worldOffset[0];

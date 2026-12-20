@@ -169,7 +169,7 @@ Texture.removeMagenta = function removeMagenta(canvas) {
 	const imageData = ctx.getImageData(0, 0, w, h);
 	const data = imageData.data;
 
-	// the client's key (CTextureDX9 / CTextureDX12::UploadCopy): the colour packed to 5 bits a channel is
+	// the client's key (its texture upload): the colour packed to 5 bits a channel is
 	// magenta, 0x7C1F
 	for (let i = 0; i < data.length; i += 4) {
 		if (data[i] >= 248 && data[i + 1] < 8 && data[i + 2] >= 248) {
@@ -181,7 +181,7 @@ Texture.removeMagenta = function removeMagenta(canvas) {
 };
 
 /**
- * A world texture's pixels as the client keeps them (TextureCache::Create, CTextureDX12::UploadCopy): a texture
+ * A world texture's pixels as the client keeps them: a texture
  * with an alpha channel (TGA, PNG) in A4R4G4B4, any other in A1R5G5B5. Each channel loses its low bits and the
  * shader reads it back with the bits repeated (5 bits: v << 3 | v >> 2; 4 bits: v * 17). The pixels whose packed
  * colour is magenta (0x7C1F, 0xF0F) are cleared.

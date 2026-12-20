@@ -253,7 +253,7 @@ NpcStore.onAppend = function onAppend() {
  * Released movement and save preferences
  */
 NpcStore.onRemove = function onRemove() {
-	// The stat change popup goes with the shop (CGameMode closes both)
+	// The stat change popup goes with the shop, as the client does
 	ItemParamChange.remove();
 
 	// MM_RELEASE_QUEST also closes the item description and clears the NPC's picture
@@ -400,7 +400,7 @@ NpcStore.setType = function setType(type) {
 	const AvailableItemsWindow = root.querySelector('.AvailableItemsWindow');
 	const PurchaseResult = root.querySelector('.PurchaseResult');
 
-	// Markets open UIParaItemShopWnd, whose rows start 10px further left
+	// Markets open the market window, whose rows start 10px further left
 	InputWindow.classList.toggle('market', type === NpcStore.Type.MARKETSHOP);
 
 	InputWindow.style.top = `${currentPref.inputWindow.y}px`;
@@ -721,7 +721,7 @@ function nameHTML(item, width) {
 }
 
 /**
- * Counts of 1000 or more start at the icon's x, not 14px in (DrawItemAndQuantity)
+ * Counts of 1000 or more start at the icon's x, not 14px in
  *
  * @param {number} count
  * @return {string} class to add
@@ -732,7 +732,7 @@ function wideCount(count) {
 
 /**
  * The sell cart and a vendor's cart write " 45 Zeny" as one right-aligned text, every other
- * list puts a "Z" at width - 18 (UIItemSellWnd / UIMerchantItemPurchaseWnd ::Paint)
+ * list puts a "Z" at width - 18
  *
  * @param {Element} content element
  * @return {boolean}
@@ -754,22 +754,22 @@ function priceRowNameWidth(content, item) {
 		('discountprice' in item && item.price !== item.discountprice) ||
 		('overchargeprice' in item && item.price !== item.overchargeprice);
 
-	// UIItemPurchaseWnd (110) / UIItemSellWnd (100) / UIMerchantItemPurchaseWnd (90): the cart
+	// the cart (110 when buying, 100 selling, 90 for a vendor's)
 	if (!content.closest('.InputWindow')) {
 		return vending ? 90 : itemNameWidth(_type === NpcStore.Type.SELL ? 100 : 110, item.price, discounted);
 	}
 
-	// UIMerchantItemShopWnd (a vendor's or a buying store's items)
+	// a vendor's or a buying store's items
 	if (vending) {
 		return vendingNameWidth(content.closest('.InputWindow').offsetWidth || 280, prettyZeny(item.price));
 	}
 
-	// UIParaItemShopWnd (a market's items)
+	// a market's items
 	if (_type === NpcStore.Type.MARKETSHOP) {
 		return 120;
 	}
 
-	// UIItemShopWnd / UIItemSellWnd
+	// the shop and sell lists
 	return itemNameWidth(100, item.price, discounted);
 }
 

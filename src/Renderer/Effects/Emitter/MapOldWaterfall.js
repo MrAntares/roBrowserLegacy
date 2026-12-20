@@ -5,10 +5,7 @@
  * 352 (EF_WATERFALL_SMALL_90), 353 (EF_WATERFALL_T2), 354 (EF_WATERFALL_T2_90, on no map, drawn the same way),
  * 355 (EF_WATERFALL_SMALL_T2) and 356 (EF_WATERFALL_SMALL_T2_90), placed by a map's .rsw.
  *
- * Written for roBrowser to draw what the official client draws. It is checked triangle by triangle against
- * the reference port of the client's effect (CRagEffect's Waterfall and FrostScatter, their PP_WATERFALL and
- * PP_FALLING_PETALS primitives), frame by frame (tests/renderer/MapOldWaterfallDiff.test.js), and against the
- * client's own frames (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, all of it lit on the spot's first tick, where the spot was then (it never follows it):
  * - the fall: four sheets one behind another (a unit apart, the first a unit in front of the spot), each as
@@ -115,7 +112,7 @@ function corner(point, view, color, u, v) {
 }
 
 /**
- * A quad as the client's RenderTeiRect draws it: two triangles (bottom left, bottom right, top right; then
+ * A quad as the client draws it: two triangles (bottom left, bottom right, top right; then
  * top left, top right, bottom left), each submitted when it is in front of the camera
  *
  * @param {EffectPrimitive} primitive its triangles, render flag, position and master's colour channels

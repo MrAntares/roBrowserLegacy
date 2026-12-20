@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import SK from 'DB/Skills/SkillConst.js';
 import { castAuraId, castMotion } from 'DB/Skills/CastAuraTable.js';
 
-// CSession::GetSkillActionInfo's effect id: the cast aura LaunchSkillActorEffect puts on the caster
+// The effect id of the cast aura put on the caster
 
 describe('cast aura', () => {
 	it("turns a spell's EF_BEGINSPELL by the cast's element, as the client's ELE_* numbering", () => {
@@ -39,7 +39,7 @@ describe('cast motion', () => {
 		expect(castMotion(SK.KO_BAKURETSU)).toBe(36);
 		expect(castMotion(SK.WL_SUMMONFB)).toBe(7);
 		expect(castMotion(SK.WL_SUMMONSTONE)).toBe(7);
-		// named with no motion of its own: ST_BEGIN_SKILL; not named: CSkillActionMgr::GetSkillCastMotion decides
+		// named with no motion of its own: ST_BEGIN_SKILL; not named: the skill's cast motion decides
 		expect(castMotion(SK.MG_FIREBOLT)).toBe(8);
 		expect(castMotion(SK.NV_FIRSTAID)).toBeUndefined();
 	});

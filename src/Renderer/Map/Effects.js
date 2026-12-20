@@ -8,12 +8,12 @@
  * @author Vincent Thibault
  *
  * A map's effects whose id plays the client's converted code (EffectTable
- * type RAG or CEFFECT) run as the client runs them (CWorld::LoadMapEffects):
- * an id of the CEffect family is spawned once and stays (its CheckRange shows
- * it near the player), any other is relaunched by a CEffectMaker every `delay`
+ * type RAG or CEFFECT) run as the client runs them:
+ * an id of the client's effect family is spawned once and stays (its CheckRange shows
+ * it near the player), any other is relaunched by an effect maker every `delay`
  * ticks while the player is within 130 units, with the record's parameters.
  * The emitters, magic floors and evil's paws are then set up by the map's
- * EffectTool script (EffectLists::LoadMapEffectScript, EffectTool.js).
+ * EffectTool script (EffectTool.js).
  * Other ids keep roBrowser's persistent effect.
  */
 
@@ -70,7 +70,7 @@ const _list = [];
 /** the map's centre in roBrowser's client units (setOrigin) */
 const _origin = { x: 0, z: 0 };
 
-/** CEffectMaker::OnProcess: within this distance (client units, x and z) of the player */
+/** The effect maker's range: within this distance (client units, x and z) of the player */
 const MAKER_RANGE = 130;
 /** ticks caught up at most after a stall (hidden tab) */
 const MAX_CATCH_UP = 30;
@@ -92,7 +92,7 @@ function recordPosition(mapEffect) {
 	return point;
 }
 
-/** CEffectMaker's RandomBelow */
+/** The effect maker's RandomBelow */
 function randomBelow(range) {
 	return range === 0 ? 0 : Math.max(rand() % range, 0);
 }
@@ -103,7 +103,7 @@ function toUnsigned(value) {
 }
 
 /**
- * CEffectMaker::SendMsg(AM_SETPOS): the record's id, interval and parameters
+ * AM_SETPOS: the record's id, interval and parameters
  *
  * @param {object} mapEffect RSW effect record (Loaders/World.js: delay is the file's times 10)
  */
@@ -183,14 +183,14 @@ function mapScriptReady() {
 	return _mapScript.ready;
 }
 
-/** a map record's CEffect, while EffectManager keeps it */
+/** a map record's effect, while EffectManager keeps it */
 function liveEffect(mapEffect) {
 	return mapEffect.renderer && mapEffect.renderer.effect;
 }
 
 /**
- * CWorld::LoadMapEffects's EffectLists::Spawn of the records whose ids have an allocator, then
- * EffectLists::LoadMapEffectScript: the map's EffectTool script sets up its emitters by index.
+ * Spawn of the records whose ids have an allocator, then
+ * then the map's script: the map's EffectTool script sets up its emitters by index.
  */
 function spawnClientEffects() {
 	const missing = _list.filter(mapEffect => mapEffect.kind === 'CEFFECT' && !liveEffect(mapEffect));
@@ -219,7 +219,7 @@ function spawnClientEffects() {
 }
 
 /**
- * EffectLists::Spawn(0, id, position): on no actor, for as long as the map is up. Spawned from spam,
+ * Spawn(0, id, position): on no actor, for as long as the map is up. Spawned from spam,
  * and again when EffectManager dropped it (a teleport on the same map frees every effect).
  */
 function spawnMapEffect(mapEffect) {
@@ -289,7 +289,7 @@ function remove(GID) {
 }
 
 /**
- * CEffectMaker::OnProcess, a tick: launches the effect (with the record's
+ * The effect maker's tick: launches the effect (with the record's
  * parameters) when the player is near and the interval is up
  */
 function processMaker(mapEffect, player, tick) {

@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/SuperAngel.js
  *
  * An angel rising off a character: the Super Novice's (EF_ANGEL2: the angel, its wings and two halos of light) and
- * the hanbok angel (EF_ANGEL3: the angel and its wings), 2 ids (CRagEffect's SuperAngel, its PP_SUPERANGEL primitives
- * moved by PrimSuperAngel and drawn by RenderSegmentSprites2, and two sets of PP_SLASH1 slashes, LevelSlash's).
+ * the hanbok angel (EF_ANGEL3: the angel and its wings), 2 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/SuperAngelDiff.test.js checks every
- * id against the reference port of its CRagEffect case, quad by quad and frame by frame with the client's sprites,
- * and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: each sprite starts 40 above the character (the hanbok angel's 30) and rises 0.1 a tick, on the
  * character; it brightens for its first 49 ticks and from its 31st steps through its frames (to frame 29, a frame

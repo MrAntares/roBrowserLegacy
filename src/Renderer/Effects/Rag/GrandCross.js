@@ -1,13 +1,9 @@
 /**
  * Renderer/Effects/Rag/GrandCross.js
  *
- * Grand Cross (EF_GRANDCROSS) and its dark kind (EF_GRANDCROSS2), 2 ids (CRagEffect's GrandCrossRings, whose PP_GI_3
- * walls are CastRing.js' grandCross, moved by PrimGI3 and drawn by Render3DCasting2, and GRANDCROSS2, whose PP_GRANDCROSS2
- * cross on the ground is moved in CEffectPrim's Process and drawn by RenderGrandCross2).
+ * Grand Cross (EF_GRANDCROSS) and its dark kind (EF_GRANDCROSS2), 2 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/GrandCrossDiff.test.js checks both
- * ids against the reference port of their CRagEffect cases, triangle by triangle and frame by frame, with their
- * sound, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, where the caster was at the effect's first tick, with the Grand Cross sound: four walls a quarter
  * round each, 19.9 out from four points 23 off the middle (CastRing's grandCross), white tinted pink (dark grey,

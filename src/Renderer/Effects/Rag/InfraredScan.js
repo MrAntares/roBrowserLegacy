@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/InfraredScan.js
  *
- * Infrared Scan's sweeping arcs of lightning (EF_INFRAREDSCAN), 1 id (CRagEffect's ElectricFan, twice, its
- * PP_TRAIL_SHIFT primitives moved by PrimTrailShift and drawn by RenderJitterSweeps).
+ * Infrared Scan's sweeping arcs of lightning (EF_INFRAREDSCAN), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/InfraredScanDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, 10 above the character and following it: two fans of four arcs of effect\elec1.tga, added, each arc
  * a half circle 40 across standing out of the character's right side (90 degrees round from where it faces) and

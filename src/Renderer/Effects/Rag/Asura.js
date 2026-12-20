@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/Asura.js
  *
  * The cast of Asura Strike: dark shapes rising and drawing in round the caster (EF_BEGINASURA, and its later
- * pictures EF_BEGINASURA11), 2 ids (CRagEffect's BeginAsura: two casting rings, CastRing's, and PP_ASURACASTING
- * primitives moved by PrimAsuraCasting and drawn by RenderHaloLayers).
+ * pictures EF_BEGINASURA11), 2 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/AsuraDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, round the caster (the effect lasts at least 350 ticks; EF_BEGINASURA counts frames with no tick
  * as ticks):

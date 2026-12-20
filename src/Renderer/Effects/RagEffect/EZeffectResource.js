@@ -1,8 +1,8 @@
 /**
  * @module Renderer/Effects/RagEffect/EZeffectResource
  *
- * The official client's CEZeffectRes (rodecomp Resource/Effects/EZeffectResource.cpp):
- * an EZ2 .str animation as CRagEffect::ProcessEZ2STR and RenderAniClip read
+ * The official client's effect resource loader:
+ * an EZ2 .str animation as the client's effect player reads
  * it. Values stay as the file stores them (angles in 1024ths of a turn,
  * colours 0..255), as in the client's memory.
  *
@@ -62,7 +62,7 @@ class EZeffectClip {
 	}
 
 	/**
-	 * EZeffectClip::Texture: "effect\\<name>", .bmp when it has no extension
+	 * The clip's texture: "effect\\<name>", .bmp when it has no extension
 	 *
 	 * @param {number} index
 	 * @param {string} [prefix]
@@ -109,7 +109,7 @@ export function bareTextureName(name, ownPath) {
  */
 function fromParsedStr(str, texMgr, makeStruct) {
 	// the parse is shared through the file cache: StrEffect's (EffectManager) put its texturePath, the .str's
-	// folder, in front of each name, which the particle's m_texturePrefix adds again
+	// folder, in front of each name, which the particle's texture prefix adds again
 	const ownPath = (str.texturePath || '').replace(/\//g, '\\').toLowerCase();
 	const data = { maximumFrame: str.maxKey, fps: str.fps, clipCount: str.layernum, endLayerCount: 0, clips: [] };
 	for (const layer of str.layers) {
@@ -157,10 +157,10 @@ function fromParsedStr(str, texMgr, makeStruct) {
 }
 
 /**
- * CEZeffectRes::Load
+ * Load the resource
  *
  * @param {ArrayBuffer|object} buffer the .str file, or roBrowser's parse of it (Client.loadFile)
- * @param {object} texMgr g_texMgr, which loads the clips' textures
+ * @param {object} texMgr the texture manager, which loads the clips' textures
  * @param {function} makeStruct CppRuntime's, for EZeffectTransform values
  * @return {object|null} EZeffectData { maximumFrame, fps, clipCount, clips }
  */
@@ -197,7 +197,7 @@ export function parseEZeffect(buffer, texMgr, makeStruct) {
 		}
 		data.clips.push(clip);
 	}
-	// CRagEffect reads clips[0] even when the file has none
+	// the client's effect player reads clips[0] even when the file has none
 	if (!data.clips.length) {
 		data.clips.push(new EZeffectClip(texMgr));
 	}

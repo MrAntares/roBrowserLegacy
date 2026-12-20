@@ -1,7 +1,7 @@
 /**
  * Engine/MapEngine/CameraInfo.js
  *
- * ZC_VIEW_CAMERAINFO (CGameMode::HandleCameraInfo): the server's answer to
+ * ZC_VIEW_CAMERAINFO: the server's answer to
  * /viewpointvalue and /setcamera, or to @camerainfo.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -93,7 +93,7 @@ export function parseSetCamera(args, current) {
 }
 
 /**
- * The window comes back on every map while it is on (CGameMode's map start)
+ * The window comes back on every map while it is on
  */
 export function onMapStart() {
 	if (Session.showCameraInfo) {

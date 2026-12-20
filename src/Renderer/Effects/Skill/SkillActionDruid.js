@@ -1,7 +1,7 @@
 /**
  * Renderer/Effects/Skill/SkillActionDruid.js
  *
- * The Druid's skill actions (the client's Contents/Skills/SkillActionDruid.cpp), on the Alitea's bases
+ * The Druid's skill actions, on the Alitea's bases
  * (SkillActionAlitea.js: the werewolf and wereraptor forms, Earthing, Icing):
  * - the forms: Werewolf and Wereraptor (the shift, unless already in the form), the enrages, Blood Howling,
  *   Nomercy Claw, Preening (on the caster in its form), Cruel Bite (the bite line and bite), Hunger (the mark on
@@ -11,8 +11,7 @@
  * - the elements: Cutting Wind, Wind Bomb (the arc thrown at the target, its blast 300 ms later), the flowers,
  *   the ice cloud and totem, the Truths, Nature Shield.
  *
- * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked call by call against the reference port
- * (tests/renderer/SkillActionsDruidDiff.test.js).
+ * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST).
  */
 
 import { CSkillAction } from './SkillActionCommon.js';
@@ -363,7 +362,7 @@ class CSkillAction_DR_WIND_BOMB extends CSkillAction {
 		return ATTACK_MOTION_SPELL;
 	}
 
-	/** the bomb thrown in an arc (CBezierArcThrowEffect) from the caster to the target, its blast there after it */
+	/** the bomb thrown in an arc from the caster to the target, its blast there after it */
 	OnSkillEffect(level, source, target) {
 		if (!source || !target) {
 			return;
@@ -443,7 +442,7 @@ export const classes = {
 	CSkillAction_DR_WIND_BOMB
 };
 
-/** SkillActionRegistrar (SkillActionDruid.cpp's end): skill id -> class */
+/** Skill action registrar (at the end): skill id -> class */
 export const registry = {
 	6524: 'CSkillAction_DR_WEREWOLF', // DR_WEREWOLF
 	6525: 'CSkillAction_DR_ENRAGE_WOLF', // DR_ENRAGE_WOLF

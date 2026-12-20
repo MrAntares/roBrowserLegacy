@@ -1,12 +1,12 @@
 /**
  * Renderer/Effects/Skill/PlaySkillEffect.js
  *
- * CSession::PlaySkillEffect (JobInheritance.cpp): a skill's effects on its caster and target as its damage is
+ * The skill's effects on its caster and target as its damage is
  * processed (ProcessSkillMessage): Pierce's spear, Jupitel's ball, Judex's lights, the throws, the sounds. The
  * effects skilleffectinfo lists (PlaySkillTargetEffect) come first and stop it.
  *
- * Written for roBrowser to do what the official client does, checked call by call against the reference port
- * (tests/reference/gen/PlaySkillEffect.gen.js) in tests/renderer/PlaySkillEffectDiff.test.js. Most skills are a list of steps
+ * Written for roBrowser to do what the official client does, checked call by call against the client's own
+ * calls. Most skills are a list of steps
  * (launch this on the caster, aim that at the target, play a sound), the rest a function of their own.
  */
 
@@ -18,13 +18,13 @@ import { SHOWER_OFFSETS, cellPoint, pointAroundY, sectorEffect } from './GroundS
 
 const f32 = Math.fround;
 
-/** ActorEnums.h: the messages an effect takes */
+/** The messages an effect takes */
 const AM_SETPOS = 14;
 const AM_SETCOUNT = 44;
-/** ModeMessage.h, Camera.h: the game mode's camera shake */
+/** The game mode's camera shake */
 const MM_QUAKE = 122;
 const CAMERA_SHAKE_DEFAULT = 0;
-/** TalkType.h: the "minimize effects" option (/mineffect) */
+/** The "minimize effects" option (/mineffect) */
 const TT_MIN_EFFECT_ON_OFF = 229;
 /** pi as the client's float holds it */
 const PI = 3.141592025756836;
@@ -53,7 +53,7 @@ function playWave(name) {
 	rt.g_soundMgr.PlayWave(name, 0.0, 0.0, 0.0, 250, 40, 1.0, 0);
 }
 
-/** g_effectMgr->Spawn on an actor (its id), at its place */
+/** spawns an effect (its id) on an actor, at its place */
 function spawnOn(actor, effectId) {
 	return rt.g_effectMgr.Spawn(actor.render.accountId, effectId, vec3(0.0, 0.0, 0.0), 0, -1, 0, 0);
 }
@@ -850,7 +850,7 @@ const SKILL_EFFECTS = {
 
 export const PlaySkillEffectMethods = {
 	/**
-	 * CSession::PlaySkillEffect, on the session
+	 * Plays a skill's effects, on the session
 	 *
 	 * @param {number} skillId
 	 * @param {number} level the skill's level, or its hit count (ProcessSkillMessage passes that)

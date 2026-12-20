@@ -1,10 +1,10 @@
 /**
  * Renderer/Effects/NavigationFootstep.js
  *
- * The navigation route on the floor, as CNavigationManager::DrawRoute draws it:
+ * The navigation route on the floor, as the client draws it:
  * - on every second route cell, the navi_grid<style>_<direction>.tga image of the step leaving the
- *   cell, over that cell and unrotated (GroundGeometry::DrawCellDecal);
- * - on the last cell, the animated location<1-4>.tga, two cells across (DrawTerrainOverlay);
+ *   cell, over that cell and unrotated;
+ * - on the last cell, the animated location<1-4>.tga, two cells across;
  * - only what lies less than 10 cells from the player.
  *
  * If the GRF has no navi_grid images, a drawn yellow arrow turned to the step's direction is shown
@@ -93,7 +93,7 @@ function freeTextureSet(gl, set) {
 }
 
 /**
- * The eight images of the chosen style, as CNavigationManager::BuildGridLabels names them
+ * The eight images of the chosen style, as the client names them
  */
 function requestGridTextures(gl) {
 	const style = Math.max(1, Math.min(8, Number(_selectedRoadIcon) || 1));

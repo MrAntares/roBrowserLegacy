@@ -1,7 +1,7 @@
 /**
  * DB/TipBox/TipBoxManager.js
  *
- * The tip box's tips (the client's CTipBoxMgr): System/tipbox.lua, or
+ * The tip box's tips: System/tipbox.lua, or
  * tipbox.lub, run in Lua with AddTip, AddImgcoord, AddPageEx, AddPage and
  * AddIsTag registered, then its main(). The tip box window
  * (UI/Components/TipBox) shows the tip selected here.
@@ -32,7 +32,7 @@ const INTERFACE_FOLDER = new Uint8Array([
 	0xc0, 0xaf, 0xc0, 0xfa, 0xc0, 0xce, 0xc5, 0xcd, 0xc6, 0xe4, 0xc0, 0xcc, 0xbd, 0xba
 ]);
 
-/** CLuaScript tries tipbox.lua first */
+/** The Lua script tries tipbox.lua first */
 const TIPBOX_FILES = ['System/tipbox.lua', 'System/tipbox.lub'];
 
 const TIPBOX_FUNCTIONS = ['AddTip', 'AddImgcoord', 'AddPageEx', 'AddPage', 'AddIsTag'];
@@ -79,10 +79,10 @@ function luaNumber(value) {
 }
 
 const TipBoxManager = {
-	/** m_entries, by tip id (a std::map: walked in id order) */
+	/** the tips, by tip id (a std::map: walked in id order) */
 	entries: new Map(),
 
-	/** m_randomList: the last random draw's or search's tip ids */
+	/** the last random draw's or search's tip ids */
 	results: [],
 
 	currentTipId: 0,
@@ -92,7 +92,7 @@ const TipBoxManager = {
 	maxTipId: 0,
 	paragraphIndex: 0,
 
-	/** m_image: where Sub7ACF50 laid out the current tip's image */
+	/** where the client laid out the current tip's image */
 	image: { kind: TIP_IMAGE.NONE, path: '', x: 0, y: 0, width: 0, height: 0, scale: 1, clipX: 0, clipY: 0 },
 
 	loaded: false,
@@ -154,7 +154,7 @@ const luaFunctions = {
 
 	AddPage(...args) {
 		const [id, text] = args.slice(-2);
-		// AddParagraph: the file's "\\n" escapes are line breaks
+		// The file's "\\n" escapes are line breaks
 		TipBoxManager.entry(Math.trunc(luaNumber(id))).paragraphs.push(textString(text).replace(/\\n/g, '\n'));
 		return true;
 	},
@@ -182,7 +182,7 @@ TipBoxManager.entry = function entry(id) {
 };
 
 /**
- * GetTip: a missing tip is an empty one
+ * A missing tip is an empty one
  *
  * @param {number} id
  * @return {object}
@@ -196,7 +196,7 @@ function loadFile(path) {
 }
 
 /**
- * CTipBoxMgr::RegisterLuaFunctions, once per client data: true when the tips
+ * The Lua function registration, once per client data: true when the tips
  * are loaded
  *
  * @param {object} [lua] - a wasmoon engine, the DB Lua VM by default
@@ -282,7 +282,7 @@ TipBoxManager.reset = function reset() {
 };
 
 /**
- * SelectTip: page 1 of that tip, its image laid out; an unknown id keeps the
+ * Page 1 of that tip, its image laid out; an unknown id keeps the
  * tip shown
  *
  * @param {number} id
@@ -299,7 +299,7 @@ TipBoxManager.selectTip = function selectTip(id, imageSize) {
 };
 
 /**
- * SelectRandomTip: one of the tips below 1000 that may be drawn at random
+ * One of the tips below 1000 that may be drawn at random
  *
  * @param {function} [imageSize]
  * @param {function} [random] - Math.random

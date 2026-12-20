@@ -1,7 +1,7 @@
 /*
- * UINavigationV4Wnd (WID 203): 272x338, or 134x61 minimized.
- * Positions are LayoutWithoutDetails / LayoutWithDetails / RefreshLayout's,
- * drawing is Paint's, measured against Ragexe 2026-02-19.
+ * The navigation window: 272x338, or 134x61 minimized.
+ * Positions are those of the layouts with and without details,
+ * drawing is the paint's, measured against Ragexe 2026-02-19.
  */
 :host {
 	position: absolute;
@@ -37,7 +37,7 @@
 	padding: 0;
 }
 
-/* DrawTitleBar(true): titlebar_left, titlebar_mid tiled, titlebar_right, sys_base at (3, 3) */
+/* Title bar: titlebar_left, titlebar_mid tiled, titlebar_right, sys_base at (3, 3) */
 .Navigation .titlebar {
 	left: 0;
 	top: 0;
@@ -103,7 +103,7 @@
 	height: 11px;
 }
 
-/* DrawPanelBackground: white with a 0xCECECE rim */
+/* Panel background: white with a 0xCECECE rim */
 .Navigation .panel {
 	left: 0;
 	top: 17px;
@@ -172,7 +172,7 @@
 	height: 18px;
 }
 
-/* UIComboBox_BmpWnd 61x18: bg_combo, the label at (2, 3), dropdown_on at the right */
+/* Bitmap combo box 61x18: bg_combo, the label at (2, 3), dropdown_on at the right */
 .Navigation .search-type {
 	left: 29px;
 	top: 21px;
@@ -199,7 +199,7 @@
 	width: 18px;
 	height: 18px;
 }
-/* UIComboBoxEx: 61x67 under the box, 16px rows, the row under the mouse 0x739CEF */
+/* The combo box: 61x67 under the box, 16px rows, the row under the mouse 0x739CEF */
 .Navigation .combo-list {
 	display: none;
 	left: 0;
@@ -274,7 +274,7 @@
 	width: 266px;
 	height: 266px;
 }
-/* DrawTextAt(10, 0x30 / 0x44 / height - 0x2a, ..., 12, white, bold) */
+/* Text at (10, 0x30 / 0x44 / height - 0x2a), 12, white, bold */
 .Navigation .route-label {
 	left: 10px;
 	width: 258px;
@@ -310,7 +310,7 @@
 	height: 14px;
 	background-repeat: no-repeat;
 }
-/* UIStaticText 100x20 at (20, 48) */
+/* Text 100x20 at (20, 48) */
 .Navigation .summary {
 	left: 20px;
 	top: 48px;
@@ -321,7 +321,7 @@
 }
 
 /*
- * UIListBox_NaviSearch: 16px rows, the icon at (3, top) and the text 11px
+ * The search list: 16px rows, the icon at (3, top) and the text 11px
  * right of it, the last column 0xDEDEEB, the chosen row 0xCEDEFF.
  */
 .Navigation .navi-list {
@@ -329,7 +329,7 @@
 	border-right: 1px solid #dedeef;
 	overflow: hidden;
 }
-/* UIScrollBar_Navi (NaviScrollBar.js), over the list's last 7 columns */
+/* The scroll bar (NaviScrollBar.js), over the list's last 7 columns */
 .Navigation .navi-scrollbar {
 	z-index: 1;
 }
@@ -393,7 +393,7 @@
 .Navigation .preview.has-map .preview-map {
 	display: block;
 }
-/* DrawTextAt(x + 1, y + 1, color) under DrawTextAt(x, y, shadowColor) */
+/* The text at (x + 1, y + 1) in its colour, under the text at (x, y) in the shadow colour */
 .Navigation .preview-line {
 	white-space: nowrap;
 	line-height: 16px;
@@ -405,7 +405,7 @@
 	text-shadow: 1px 1px #c8c8c8;
 }
 
-/* UICheckBox: checkbox_1 / checkbox_0, the text right of it */
+/* The check box: checkbox_1 / checkbox_0, the text right of it */
 .Navigation .check {
 	height: 12px;
 	width: 110px;

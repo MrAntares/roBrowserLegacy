@@ -4,9 +4,7 @@
  * A map's circling ghosts and bats: effect ids 358, 359 and 360 (EF_GHOST, EF_BAT and EF_BAT2, Niflheim's),
  * placed by a map's .rsw.
  *
- * Written for roBrowser to draw what the official client draws. It is checked quad by quad against the
- * reference port of the client's effect (CRagEffect's Ghost, its PP_GHOST primitive), frame by frame
- * (tests/renderer/MapGhostDiff.test.js), and against the client's own frames (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * How they behave:
  * - A spot launches one sprite on each of its first ten ticks (이팩트\유령, a ghost, for EF_GHOST;

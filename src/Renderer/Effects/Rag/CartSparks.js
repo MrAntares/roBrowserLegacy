@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/CartSparks.js
  *
- * Cart Termination's burst of sparks (EF_CARTTER), 1 id (CRagEffect's TexturedTumble, four times, its PP_3DAURA_3
- * primitives moved by PrimParticleSpread and drawn by RenderSoulParticle).
+ * Cart Termination's burst of sparks (EF_CARTTER), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/CartSparksDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, from the character's feet at the effect's 30th tick (with the fire pillar sound, from there) and
  * following it: sixteen groups of three sparks of effect\whitelight.tga, each 5 to 6 across and facing the camera,

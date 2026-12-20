@@ -3,8 +3,8 @@
  *
  * Which of the eight navi_grid<style>_<direction>.tga images the client draws on a route cell.
  *
- * CPathFinder::FindPath numbers each step by where it goes (0 north, then counter-clockwise
- * through west and south to 7 north-east), and CNavigationManager::DrawRoute draws, on a route
+ * The route finder numbers each step by where it goes (0 north, then counter-clockwise
+ * through west and south to 7 north-east), and the navigation draws, on a route
  * cell, the image of the step that leaves it. Each image is drawn for one direction; the client
  * never rotates them.
  */

@@ -18,7 +18,7 @@
 	background-repeat: no-repeat;
 }
 
-/* DrawTitleBar: the title at (18, 0); AddBigCloseButton: close at the right */
+/* The title bar: the title at (18, 0); the big close button: close at the right */
 .agency .titlebar {
 	position: absolute;
 	left: 0;
@@ -48,7 +48,7 @@
 	background-color: transparent;
 }
 
-/* UIStaticText / DrawTextAt: text whose top is at y */
+/* The client's static text: text whose top is at y */
 .agency .text {
 	position: absolute;
 	height: 15px;
@@ -60,7 +60,7 @@
 	text-shadow: 1px 1px #e7e7e7;
 }
 
-/* UIEditCtrl2: a plain box of colour, the text in black */
+/* The client's edit box: a plain box of colour, the text in black */
 .agency input.edit {
 	position: absolute;
 	box-sizing: border-box;
@@ -88,7 +88,7 @@
 	cursor: default;
 }
 
-/* UIBmpTextButton's label and UIBasicButton's: centred, black over a lighter
+/* The label of the client's buttons: centred, black over a lighter
    copy one pixel down and right; white over black when hovered; grey when
    disabled */
 .agency .label {
@@ -112,7 +112,7 @@
 	text-shadow: 1px 1px #e2e2e2;
 }
 
-/* UIBasicButton: btn_<state>_left, _mid tiled, _right, 20 high */
+/* The client's basic button: btn_<state>_left, _mid tiled, _right, 20 high */
 .agency .basic {
 	position: absolute;
 	height: 20px;
@@ -142,7 +142,7 @@
 	display: none !important;
 }
 
-/* UIJobSlotButton: a role, 16x16 */
+/* The client's job slot button: a role, 16x16 */
 .agency .role {
 	position: absolute;
 	width: 16px;
@@ -150,7 +150,7 @@
 	background-repeat: no-repeat;
 }
 
-/* UIComboBoxDef2Wnd: the choice at (2, 3), btn_dropdown at the right, the
+/* The combo box: the choice at (2, 3), btn_dropdown at the right, the
    list of 18px rows dropped under it */
 .agency .combo {
 	position: absolute;

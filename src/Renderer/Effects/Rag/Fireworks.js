@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/Fireworks.js
  *
- * Fireworks over the player (EF_POKJUK), and their sound (EF_POKJUK_SOUND): 2 ids (CRagEffect's PokBurst, its PP_POKJUK
- * primitive drawn by RenderTrailSquares, and Fireworks, which draws nothing).
+ * Fireworks over the player (EF_POKJUK), and their sound (EF_POKJUK_SOUND): 2 ids.
  *
- * Written for roBrowser to draw and sound what the official client does. tests/renderer/FireworksDiff.test.js checks
- * it against the reference port of its CRagEffect cases, triangle by triangle and tick by tick, with its sounds, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw and sound what the official client does, checked against the client's own frames.
  *
  * What is drawn: four sparks, 15 to the left of the player, each set off after 300 to 349 ticks; one rises a quarter
  * a tick for 155 ticks, unseen, then bursts: it flies off along a heading and a slope of its own, at 0.4 to 0.8 a

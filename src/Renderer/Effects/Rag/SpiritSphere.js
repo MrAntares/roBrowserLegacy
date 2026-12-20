@@ -3,12 +3,9 @@
  *
  * The spheres circling a caster: the Monk's spirit spheres (EF_CHOOKGI, EF_CHOOKGI2, EF_CHOOKGI3), the Sura's
  * elemental ones (EF_CHOOKGI_FIRE, EF_CHOOKGI_WIND, EF_CHOOKGI_WATER, EF_CHOOKGI_GROUND) and the Rebellion's coins
- * (EF_RL_B_TRAP), 8 ids (CRagEffect's ElementalOrbit, its PP_CHOOKGI primitive moved by PrimDriftingOrbs and drawn
- * by RenderLayeredGlow).
+ * (EF_RL_B_TRAP), 8 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/SpiritSphereDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: as many spheres as the effect's count (its deltaPos.x, up to 5), each a few squares facing the
  * camera, one over the other: a glow and a smaller core (and for the spheres past 5, or past 10, one or two blue

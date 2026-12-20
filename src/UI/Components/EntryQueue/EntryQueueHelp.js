@@ -1,7 +1,7 @@
 /**
  * UI/Components/EntryQueue/EntryQueueHelp.js
  *
- * The battleground help (UIEntryQueueHelpWnd, WID_ENTRYQUEUEHELPWND), opened
+ * The battleground help, opened
  * by the list's help button: nine paragraphs in a text box. It has no close
  * button in its title bar, only the one under the text.
  *
@@ -17,7 +17,7 @@ import { commonCss, frameHtml, bindFrame, setViewerText } from './EntryQueueFram
 import 'UI/Elements/Elements.js';
 
 const css = `
-/* UITextViewer at (10, 22), 270x225 */
+/* The client's text box at (10, 22), 270x225 */
 #EntryQueueHelp .viewer {
 	left: 10px;
 	top: 22px;
@@ -61,7 +61,7 @@ EntryQueueHelp.toggle = function toggle() {
 };
 
 EntryQueueHelp.onAppend = function onAppend() {
-	// UIWindowMgr makes it at (0, 0)
+	// the client's window manager makes it at (0, 0)
 	this._host.style.left = '0px';
 	this._host.style.top = '0px';
 	const texts = [];

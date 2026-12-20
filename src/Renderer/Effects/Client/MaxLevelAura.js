@@ -1,7 +1,7 @@
 /**
  * Renderer/Effects/Client/MaxLevelAura.js
  *
- * The auras of a character at the maximum level, which the client draws with its CEffect classes (EffectLists):
+ * The auras of a character at the maximum level, which the client draws with its effect classes:
  * - level 99 (EF_LEVEL99, 200): two pulsing sparkles flat on the ground and three tilted rings of 21 blue strips,
  *   turning; with its two kinds of rising orbs, EF_LEVEL99_ORB1 (976: 16 blue lights) and EF_LEVEL99_ORB2 (977: 16
  *   frozen circles);
@@ -10,12 +10,9 @@
  *   with their pulses, the _SUB ids (979, 1023, 1227, 2276): four rings of two shock waves swelling up the body.
  * Each id has its colour.
  *
- * Written for roBrowser to draw what the official client draws (its Level99Effect.cpp, Level99Orb1Effect.cpp,
- * Level99Orb2Effect.cpp and Level150Effect.cpp), checked frame by frame against the reference port of those classes
- * (tests/renderer/MaxLevelAuraDiff.test.js) and against captures of the client (tests/db/ClientEffectCapture.test.js:
- * c200, c976 to c979, c1022, c1023, c1226, c1227, c2275, c2276).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
- * The particles are the client's (CParticle, from ClientEffect.js' pools: the order they are made in is the order
+ * The particles are the client's (from ClientEffect.js' pools: the order they are made in is the order
  * they are drawn in); the numbers are single precision, rounded at each step, with the client's sine and cosine
  * tables, and random numbers come from the client's rand() in the client's order.
  */
@@ -35,7 +32,7 @@ const LIGHT_FLAGS = 5;
 /** a strip of a ring is one 21st of its texture */
 const STRIPS = 21;
 
-/** the client's sine and cosine tables, by whole degree (g_angleTables) */
+/** the client's sine and cosine tables, by whole degree */
 function sine(degrees) {
 	return rt.g_angleTables[786 + degrees];
 }
@@ -56,7 +53,7 @@ function random(range) {
 	return Math.max(rt.rand() % range, 0);
 }
 
-/** a whole-texture quad, as CParticle::Render draws one */
+/** a whole-texture quad, as the client's particle draws one */
 function renderWhole(particle) {
 	particle.Render(0, 0, 1, 0, 1, 0, 1);
 }
@@ -533,7 +530,7 @@ export class Level150Aura extends CEffect {
 		this.shocks.forEach(renderWhole);
 	}
 
-	/** CLevel150Effect::IsFourthJobEffect */
+	/** The fourth job effect test */
 	IsFourthJobEffect() {
 		return this.id === EF.EF_LEVEL4TH;
 	}

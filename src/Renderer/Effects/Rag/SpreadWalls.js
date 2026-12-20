@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/SpreadWalls.js
  *
  * Little round walls scattered on a spot, rising and sinking: EF_REDLINE (three scatters of red ones) and
- * EF_BLUELINE (six of low blue ones), 2 ids (CRagEffect's TexturedSpreadFlat, its PP_HEIGHT_RAMP primitives moved by
- * PrimHeightRamp and drawn by RenderArcWalls; TetraVortex's walls).
+ * EF_BLUELINE (six of low blue ones), 2 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/SpreadWallsDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, where the character was as it began: each scatter is four walls of effect\ring_red.tga (or
  * ring_blue.tga) round their own spots, each an inner faint red ring and an outer one in the scatter's colour,

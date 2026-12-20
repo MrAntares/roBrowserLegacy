@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/GroundSample.js
  *
- * The magic target on the ground (EF_GROUNDSAMPLE), 1 id (CRagEffect's GROUNDSAMPLE, its PP_GROUNDSAMPLE primitive
- * drawn by RenderMagicTarget).
+ * The magic target on the ground (EF_GROUNDSAMPLE), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/GroundSampleDiff.test.js checks it
- * against the reference port of its CRagEffect case, quad by quad and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: effect\magic_target.tga laid on the ground's cells, a square of 7 by 7 about the cell where the effect
  * began (it stays there), turning a degree a tick and breathing (its cells showing 1 to 2 of the texture's sevenths

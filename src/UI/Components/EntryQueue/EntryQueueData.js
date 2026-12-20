@@ -14,7 +14,7 @@ import DB from 'DB/DBManager.js';
 export { wrapRichText } from 'UI/GUI/TextWrap.js';
 
 /**
- * Client message ids (MSGSTRINGID.h)
+ * Client message ids
  */
 export const MSI = Object.freeze({
 	MSG_REQUEST_JOINWAIT: 2099,
@@ -90,7 +90,7 @@ export function format(id, ...values) {
 }
 
 /**
- * CEntryQueueMgr's state: the queue picked in the list, whether an
+ * The entry queue's state: the queue picked in the list, whether an
  * application stands, the battleground the server says it stands for and
  * what its waiting window showed, and the lobby of the last call to the
  * battle (ZC_NOTIFY_LOBBY_ADMISSION).
@@ -143,7 +143,7 @@ export function queueFromLua(id, row) {
 }
 
 /**
- * The seven rows of UIEntryQueueWnd::SelectQueue: name, goal, format, level,
+ * The seven rows of a selected queue: name, goal, format, level,
  * win, draw and loss
  *
  * @param {object} queue - from queueFromLua
@@ -177,7 +177,7 @@ export function detailRows(queue) {
 }
 
 /**
- * Why an apply button refuses, as UIEntryQueueWnd::SendMsg checks it, or 0
+ * Why an apply button refuses, as the client checks it, or 0
  *
  * @param {number} type - APPLY_TYPE
  * @param {object} queue - the selected one
@@ -222,7 +222,7 @@ export function applyError(type, queue, state) {
 }
 
 /**
- * The list, read once (CEntryQueueMgr's constructor calls ReadEntryQueueList)
+ * The list, read once (as the client does when it starts)
  */
 let _list = null;
 

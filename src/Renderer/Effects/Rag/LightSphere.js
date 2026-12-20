@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/LightSphere.js
  *
- * The ball of light round a character (EF_LIGHTSPHERE, EF_LIGHTSPHERE2), 2 ids (CRagEffect's TexturedAura and
- * TexturedSparkle, a PP_EFFECTTEXTURE glow and PP_LIGHTSPHERE primitives drawn by RenderBeam).
+ * The ball of light round a character (EF_LIGHTSPHERE, EF_LIGHTSPHERE2), 2 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/LightSphereDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: a glow facing the camera (GlowAura's kind 0: 1 a tick brighter to tick 300, then fainter), and 320
  * thin beams from 10 above the character's feet, each two crossed quads tapering to a point in some direction, blue

@@ -3,11 +3,11 @@
  *
  * Where a Doram's headgear and robe sit, from the client's lua (OffsetItemPos, OffsetItemPos_F).
  *
- * For a Doram job, SpriteLayerRenderer::GetItemOffset (and CharacterRender for the login screen) asks
+ * For a Doram job, the client's item offset lookup (and the login screen's) asks
  * `OffsetItemPos_GetOffsetForDoram(view, direction, sex)` for each layer: the headgear's or robe's view
  * (the other layers have none), the direction the head looks (the action's direction, one more or one less
  * for headDir 1 or 2, wrapped to 0-7) and the client's sex. The pixels it gives are added to the layer's
- * anchor offset, before the cell's scale (CRenderObject::PrepareSprite). A missing x or y is 0.
+ * anchor offset, before the cell's scale. A missing x or y is 0.
  *
  * A JS call of a lua function keeps only its first value, so the whole table is read once, in lua.
  */

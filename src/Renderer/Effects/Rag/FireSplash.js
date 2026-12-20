@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/FireSplash.js
  *
- * The fire splash's hit (EF_FIRESPLASHHIT), 1 id (its own CRagEffect case: a PP_2DTEXTURE picture moved by
- * Move2DPrimitive and drawn by Render2DPrimitive, Endure.js' ScreenPicture).
+ * The fire splash's hit (EF_FIRESPLASHHIT), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/FireSplashDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, flat on the screen 20 over the character's place (followed tick by tick): a ring of fire
  * (effect\FireRing.tga) 10 across, growing 5.7 a tick each way, turned a random way and spinning back 18 degrees a

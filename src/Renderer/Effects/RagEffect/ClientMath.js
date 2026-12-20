@@ -1,9 +1,7 @@
 /**
  * @module Renderer/Effects/RagEffect/ClientMath
  *
- * The official client's effect math (Ragexe 2026-02-19, rodecomp
- * Utility/Math/ClientAngles.cpp, AffineMatrix.cpp and
- * Contents/Effects/Primitives/EffectPrimitiveMotionHelpers.h), kept as the
+ * The official client's effect math (Ragexe 2026-02-19), kept as the
  * client has it so the effect code ports line for line:
  *  - angles are whole degrees looked up in 722-entry tables, with the
  *    client's own indexing of negative angles;
@@ -15,9 +13,9 @@ const ANGLE_DIVISOR = 180;
 const PI_APPROX = 3.141592;
 
 /**
- * The client's three tables lie one after another in its memory (g_radTable,
- * g_sinTable, g_cosTable: Ragexe.globals), and its code reads past their ends:
- * a riseAngle of -1 reads g_sinTable[-1], the last radian. The converted code
+ * The client's three tables lie one after another in its memory (radians,
+ * sines, cosines), and its code reads past their ends:
+ * a riseAngle of -1 reads the sine table at -1, the last radian. The converted code
  * indexes this one array at the tables' offsets (rt.g_angleTables), so such a
  * read finds what the client's does; zeros stand around them.
  */
@@ -234,7 +232,7 @@ export function vec3(x = 0, y = 0, z = 0) {
 }
 
 /**
- * Forward (EffectPrimitiveMotionHelpers.h): the point distance along the
+ * Forward: the point distance along the
  * matrix's z axis, moved by its translation.
  *
  * @param {object} out vec3

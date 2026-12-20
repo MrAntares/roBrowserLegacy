@@ -49,9 +49,9 @@ export function bindRagEffects(EffectManager) {
 	setTintHook(fadeTint);
 	// ~EffectActor: an entity removed for good ends the effects it launched
 	EntityManager.setEffectRelease(releaseActor);
-	// CPc::Render's UpdateFootprints: Chase Walk's and Running's footprints
+	// The footprints of Chase Walk and and Running's footprints
 	setFootprintHook(stepFootprints);
-	// g_session.m_hotkeyScript: HatEffect_F's hat effects and costume footprints, hatEffectTable's ids
+	// the client's hotkey script: the hat effects and costume footprints, hatEffectTable's ids
 	setHotkeyScript(callHatScript, isHatEffect);
 	bindSpriteLoader(
 		(path, onload, onerror) => Client.loadFile(path, onload, onerror),
@@ -70,18 +70,18 @@ export function bindRagEffects(EffectManager) {
 		() => [[TT.TT_MIN_EFFECT_ON_OFF, !!MapPreferences.mineffect]]
 	);
 	bindEngine({
-		/** ServiceOptions::Get, with GameSettings.lub's defaults */
+		/** The service options getter, with GameSettings.lub's defaults */
 		option: serviceOption,
-		/** CSkillInfo::IdName: the skill's id name (WZ_EARTHSPIKE), which names its icon (item\WZ_EARTHSPIKE.bmp) */
+		/** The skill's id name (WZ_EARTHSPIKE), which names its icon (item\WZ_EARTHSPIKE.bmp) */
 		skillName(skill) {
 			return SkillInfo[skill]?.Name ?? '';
 		},
-		/** CGround height at a client point: y up is negative, 5 units to a cell */
+		/** The ground height at a client point: y up is negative, 5 units to a cell */
 		terrainHeight(x, z) {
 			return -Altitude.getCellHeight(x / 5 - 0.5, z / 5 - 0.5) * 5;
 		},
 		/**
-		 * GroundGeometry::CellRectangle for the GAT cell (column, row): the corners of its GND cell
+		 * The cell rectangle for the GAT cell (column, row): the corners of its GND cell
 		 * (10 units, two GAT cells a side) with the GAT cell's heights. The client centres the map
 		 * (- width / 2); effect space here starts at its corner, as terrainHeight's.
 		 */
@@ -101,7 +101,7 @@ export function bindRagEffects(EffectManager) {
 			return true;
 		},
 		/**
-		 * GroundGeometry::TerrainCellCorners: the GAT cell (5 units) with its own corner heights, in the
+		 * The terrain cell corners: the GAT cell (5 units) with its own corner heights, in the
 		 * order left-top, right-top, left-bottom, right-bottom (effect space starts at the map's corner)
 		 */
 		terrainCellCorners(column, row, out) {
@@ -137,7 +137,7 @@ export function bindRagEffects(EffectManager) {
 			return PartyFriends.isPartyAccount ? PartyFriends.isPartyAccount(aid, onlineOnly) : false;
 		},
 		/**
-		 * EffectLists::Spawn on an actor (CEffect family): played through EffectManager as a CEFFECT
+		 * Spawn on an actor (effect family): played through EffectManager as a CEFFECT
 		 * row is, so it ticks and draws with the others; the actor's position is the effect's own
 		 */
 		hasClientEffect(effectId) {
@@ -146,7 +146,7 @@ export function bindRagEffects(EffectManager) {
 		findClientEffect(aid, effectId) {
 			return effectLists.Find(aid, effectId);
 		},
-		/** EffectLists::Retire(actor, id): the first such effect on the actor; or (actor, instance, id): that instance's */
+		/** Retire(actor, id): the first such effect on the actor; or (actor, instance, id): that instance's */
 		retireClientEffect(aid, effectId, instance) {
 			const effect = instance
 				? effectLists.FindInstance(aid, instance, effectId)
@@ -155,7 +155,7 @@ export function bindRagEffects(EffectManager) {
 				effectLists.Retire(effect);
 			}
 		},
-		/** EffectLists::Retire(effect, removeActive): that effect */
+		/** Retire(effect, removeActive): that effect */
 		retireClientEffectObject(effect) {
 			effectLists.Retire(effect);
 		},
@@ -167,7 +167,7 @@ export function bindRagEffects(EffectManager) {
 					effectID: effectId,
 					// at a point of the map (no actor): no position, as a map's effects, since
 					// EffectManager's 20 cell culling would measure from [0, 0, 0] and never tick it;
-					// CEffect::CheckRange is its own range check
+					// the effect's own range check
 					position: entity ? entity.position : null,
 					clientPosition: entity ? undefined : position,
 					startTick: Date.now()
@@ -189,11 +189,11 @@ export function bindRagEffects(EffectManager) {
 			EffectManager.add(renderer, Params);
 			return renderer.effect;
 		},
-		/** the job tables CSession::GetSkillFactor and IsDoramJob read */
+		/** the job tables GetSkillFactor and IsDoramJob read */
 		isBaby(job) {
 			return DB.isBaby(job);
 		},
-		/** CSession::GetSkillFactor itself, with the client's own baby job list */
+		/** GetSkillFactor itself, with the client's own baby job list */
 		skillFactor(job) {
 			return spriteScale(job);
 		},
@@ -203,12 +203,12 @@ export function bindRagEffects(EffectManager) {
 		get mapName() {
 			return MapRenderer.currentMap;
 		},
-		/** CRenderer::twoPass = the RSW's flag */
+		/** twoPass = the RSW's flag */
 		get twoPass() {
 			return MapRenderer.renderFlag === 1;
 		},
 		/**
-		 * CSoundMgr::PlayWave / PlayData2D: x, y, z from the player (client units); silent from the
+		 * Waves and 2D data: x, y, z from the player (client units); silent from the
 		 * maximum distance, quieter by minimum / distance beyond the minimum
 		 */
 		playSound(name, x, y, z, maximumDistance = 250, minimumDistance = 40, scale = 1) {
@@ -219,19 +219,19 @@ export function bindRagEffects(EffectManager) {
 			const attenuation = distance > minimumDistance ? minimumDistance / distance : 1;
 			Sound.play(name.replace(/\\/g, '/'), attenuation * scale);
 		},
-		/** CGameMode::SendMsg(MM_QUAKE): the screen shake an effect asks for (duration in ms) */
+		/** The MM_QUAKE message: the screen shake an effect asks for (duration in ms) */
 		quake(duration) {
 			Camera.setQuake(Date.now(), duration);
 		},
 		loadFile(path, onload, onerror) {
 			// a .str's parse (Client.js) loads its textures at once from data/texture/effect/<texturePath>: give it
-			// the .str's own folder, where they are (the client's m_texturePrefix), not the effect folder's root
+			// the .str's own folder, where they are (the client's texture prefix), not the effect folder's root
 			const str = /^data\/texture\/effect\/(.*\/)?[^/]+\.str$/i.exec(path);
 			Client.loadFile(path, onload, onerror, str ? { texturePath: str[1] || '' } : {});
 		},
 		/**
-		 * CGameActor::LaunchEffect / CEffectMgr::Spawn: a converted effect on
-		 * the actor, as the client launches a CRagEffect
+		 * LaunchEffect / Spawn: a converted effect on
+		 * the actor, as the client launches an effect
 		 */
 		spawnEffect(owner, effectId, deltaPos) {
 			const renderer = RagEffectRenderer.spawn(owner, effectId, deltaPos);
@@ -240,12 +240,12 @@ export function bindRagEffects(EffectManager) {
 		},
 		/** afterimages: frozen copies of the actor's entity */
 		addWorldObject,
-		/** the player's statuses with an icon (g_activeSkillEffects) */
+		/** the player's statuses with an icon (the client's status effect list) */
 		activeStatuses() {
 			return StatusIcons.getActive();
 		},
 		/**
-		 * CSession::GetEFSTImgFileName: the status's icon in the column's row
+		 * The client's status icon table: the status's icon in the column's row
 		 * `type`: its StateIconImgList row (the Lua tables roBrowser loaded),
 		 * else the client's built-in table (StatusIconRows), else none
 		 */

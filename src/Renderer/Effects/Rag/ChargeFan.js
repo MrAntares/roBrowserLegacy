@@ -3,13 +3,9 @@
  *
  * Twelve blue spokes round a character, a twelfth of a turn apart, 5 under its feet: thin slices over everything
  * (EF_DQ9_CHARGE), short pointed wedges (EF_DQ9_CHARGE2), and rows of squares running in to it, straight
- * (EF_DQ9_CHARGE3) or curling and fading in (EF_DQ9_CHARGE4), 4 ids (CRagEffect's TexturedSpiral, TexturedSpiralSmall,
- * TexturedSpiralTall and TexturedSpiralFade, their PP_FAN_SLICE, PP_FAN_WEDGE, PP_FRAME_SCROLL and
- * PP_CURVED_FAN_TRAIL primitives drawn by RenderFanSlice, RenderFanWedge, RenderFanTrail and RenderCurvedFanTrail).
+ * (EF_DQ9_CHARGE3) or curling and fading in (EF_DQ9_CHARGE4), 4 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/ChargeFanDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: the master sends four spokes a tick for its first three ticks, at (its tick * 4 + which) * 30
  * degrees; they follow the character, added at 255:

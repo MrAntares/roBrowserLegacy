@@ -1,14 +1,14 @@
 /**
  * DB/Monsters/ShadowFactor.js
  *
- * An actor's shadow size as the client takes it from its lua (CSession::GetNpcLocationRadius,
- * CSession::InitNpcLocationRadius; `DataInfo\ShadowTable`, `DataInfo\NpcLocationRadius`):
+ * An actor's shadow size as the client takes it from its lua:
+ * `DataInfo\ShadowTable`, `DataInfo\NpcLocationRadius`:
  *
  * - GetNpcLocationRadius(job) not 0: the shadow is radius × 2 + 1 (the large NPCs);
  * - else ReqshadowFactor(job), asked once for every job under 32003 and kept when it is 0 or more;
  * - else 1.
  *
- * The riding job is the key while riding (CSession::GetRidingJob); roBrowser keeps it as the costume.
+ * The riding job is the key while riding; roBrowser keeps it as the costume.
  * The lua runs in an engine of its own once, at load. Without it, roBrowser's own ShadowTable is used.
  */
 import Client from 'Core/Client.js';
@@ -149,7 +149,7 @@ export async function load(luaPath) {
 }
 
 /**
- * The shadow size of a job (CSession::GetNpcLocationRadius)
+ * The shadow size of a job
  *
  * @param {number} job - the riding job while riding
  * @returns {number}

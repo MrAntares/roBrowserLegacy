@@ -2,12 +2,10 @@
  * Renderer/Effects/Rag/SpriteEffect.js
  *
  * The effect ids the client draws as one sprite (.spr and .act) played over the actor
- * (CRagEffect::TexturedClassChange, and CRagEffect::Vallentine): the Hunter's traps and Elemental spells, the Ninja's and Gunslinger's
+ * (textured class changes, Valentine): the Hunter's traps and Elemental spells, the Ninja's and Gunslinger's
  * skill sprites, the item and firecracker sprites, the Barmund magic circles, the Valentine sprites and others, 87 ids in all.
  *
- * Written for roBrowser to play what the official client plays. tests/renderer/SpriteEffectDiff.test.js
- * checks every id against the reference port of its CRagEffect case, frame by frame with the client's sprites,
- * sounds included, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to play what the official client plays, checked against the client's own frames.
  *
  * What it does:
  * - on its first tick (Triple Action: its 30th), it puts one sprite (EffectSprite) on the actor, set up by the
@@ -473,7 +471,7 @@ export const KINDS = new Map([
 			repeatAnim: 1
 		}
 	],
-	// the Valentine and anniversary sprites (CRagEffect::Vallentine): plainly drawn, but EF_RO2YEAR's
+	// the Valentine and anniversary sprites: plainly drawn, but EF_RO2YEAR's
 	['vallentine', { sprite: EFFECT + 'vallentine', renderFlag: 1, action: 0, wave: [VALENTINE, AT_ACTOR] }],
 	['vallentine2', { sprite: EFFECT + 'vallentine', renderFlag: 1, action: 1, wave: [VALENTINE, AT_ACTOR] }],
 	['05val', { sprite: EFFECT + '05vallentine', renderFlag: 1, action: 0, wave: [VALENTINE, AT_ACTOR] }],
@@ -578,7 +576,7 @@ function draw(value) {
 }
 
 /**
- * the direction (degrees) of x, y as the client finds it in its cosine table (CEffectPrim::Get_Angle)
+ * the direction (degrees) of x, y as the client finds it in its cosine table
  * @return {number}
  */
 function heading(x, y) {
@@ -596,7 +594,7 @@ function heading(x, y) {
 /** a sprite over an actor: plays its action's frames where its master is */
 export class EffectSprite extends Primitive {
 	/**
-	 * set up as a kind says, after the master's defaults (CRagEffect::TexturedClassChange)
+	 * set up as a kind says, after the master's defaults
 	 * @param {object} kind of KINDS
 	 * @param {RagEffect} master
 	 */
@@ -877,7 +875,7 @@ export class SpriteEffect extends Effect {
 }
 
 /**
- * puts a kind's sprite on an effect (the client's TexturedClassChange, without its sound)
+ * puts a kind's sprite on an effect (without its sound)
  * @param {RagEffect} effect
  * @param {number} number of KINDS
  * @return {object} the kind

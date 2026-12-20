@@ -5,12 +5,9 @@
  * map spheres (EF_MAPSPHERE, EF_MAPSPHERE2), a frozen hit (EF_HITTEXTURE), the success and failure marks
  * (EF_TEMP_OK, EF_TEMP_FAIL), a slow cast's clock (EF_NPC_SLOWCAST), White Imprison (EF_WHITEIMPRISON_STATE), a magic
  * circle (EF_MAGIC_CIRCLE_1), Oratio's circle (EF_ORATIO), Analyze's target (EF_NC_ANAL, with a skill aura) and a
- * test picture (EF_PNG_TEST), 15 ids (CRagEffect's TexturedAura, its
- * PP_EFFECTTEXTURE primitive moved by PrimAuraGlow and drawn by RenderTeiFacingSlots).
+ * test picture (EF_PNG_TEST), 15 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/GlowAuraDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sounds, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: a quad facing the camera (a square, or for a few a kite) turned in its own plane, some way below
  * the caster's origin, breathing 5% in and out (2 degrees a tick) for most. How it shows (KINDS): the marks fade in
@@ -237,7 +234,7 @@ export class Glow extends Primitive {
 		}
 	}
 
-	/** two triangles of the picture: the client's RenderTeiRect (overhead: its extra 3) */
+	/** two triangles of the picture: the client's picture quad (overhead: its extra 3) */
 	quad([one, two, three, four], color, blend, out, overhead) {
 		const channels = this.state.master.state.colorChannels;
 		const [red, green, blue] = color.map((value, channel) =>

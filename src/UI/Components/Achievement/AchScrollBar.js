@@ -1,7 +1,7 @@
 /**
  * UI/Components/Achievement/AchScrollBar.js
  *
- * UIAchScrollBar: an 11px UIScrollBar drawn with achievement_re's scroll_v_*
+ * The client's achievement scroll bar: an 11px scroll bar drawn with achievement_re's scroll_v_*
  * bitmaps (the list's and the tab's).
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -10,7 +10,7 @@
 import Client from 'Core/Client.js';
 import DB from 'DB/DBManager.js';
 
-/** UIAchScrollBar(): arrowLength 11, thickness 11 */
+/** arrowLength 11, thickness 11 */
 export const ACH_SCROLL_ARROW = 11;
 export const ACH_SCROLL_WIDTH = 11;
 
@@ -42,7 +42,7 @@ function getImage(key) {
 	return _images[key];
 }
 
-/** UIScrollBar::ThumbLength (the 8px minimum is off: minimumThumb is 0) */
+/** The thumb length (the 8px minimum is off: minimumThumb is 0) */
 export function achThumbLength(height, range) {
 	let length = height - 2 * ACH_SCROLL_ARROW;
 	if (range.total !== 0) {
@@ -51,7 +51,7 @@ export function achThumbLength(height, range) {
 	return Math.max(2, length);
 }
 
-/** UIScrollBar::ThumbOffset */
+/** The thumb offset */
 export function achThumbOffset(height, range, position) {
 	if (!range.maximum) {
 		return 0;
@@ -60,7 +60,7 @@ export function achThumbOffset(height, range, position) {
 	return Math.trunc((travel * position) / range.maximum);
 }
 
-/** UIScrollBar::Part for a vertical bar */
+/** The part under the pointer for a vertical bar */
 export function achScrollPart(height, range, position, y) {
 	if (!range.maximum || y < 0 || y >= height) {
 		return -1;
@@ -81,7 +81,7 @@ export function achScrollPart(height, range, position, y) {
 	return PART.DOWN;
 }
 
-/** UIAchScrollBar::Paint */
+/** Paints the scroll bar */
 function paint(canvas, range, position) {
 	const ctx = canvas.getContext('2d');
 	const height = canvas.height;
@@ -143,7 +143,7 @@ export function createAchScrollBar(parent, onScroll) {
 		}
 	});
 
-	// UIScrollBar::OnMouseMove while captured: rows by how far the thumb was dragged
+	// Mouse move while captured: rows by how far the thumb was dragged
 	const onMove = event => {
 		const travel = canvas.height - 2 * ACH_SCROLL_ARROW - achThumbLength(canvas.height, range);
 		if (!drag || travel <= 0) {
@@ -168,7 +168,7 @@ export function createAchScrollBar(parent, onScroll) {
 		event.stopPropagation();
 	});
 
-	// UIScrollBar::OnLBtnDown (pointer events, so touch drags the thumb too)
+	// Left button down (pointer events, so touch drags the thumb too)
 	canvas.style.touchAction = 'none';
 	canvas.addEventListener('pointerdown', event => {
 		if (event.pointerType === 'mouse' && event.button !== 0) {
@@ -206,7 +206,7 @@ export function createAchScrollBar(parent, onScroll) {
 
 	return {
 		canvas,
-		/** UIScrollBar::Configure / Move */
+		/** Configure / Move */
 		place(x, y, height) {
 			canvas.style.left = x + 'px';
 			canvas.style.top = y + 'px';
@@ -214,13 +214,13 @@ export function createAchScrollBar(parent, onScroll) {
 			canvas.style.height = height + 'px';
 			repaint();
 		},
-		/** UIScrollBar::SetRange */
+		/** Set the range */
 		setRange(maximum, visible, total) {
 			range = { maximum, visible, total };
 			position = Math.min(position, maximum);
 			repaint();
 		},
-		/** UIScrollBar::SetPosition */
+		/** Set the position */
 		setPosition(value) {
 			position = value;
 			repaint();

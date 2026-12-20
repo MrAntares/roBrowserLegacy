@@ -20,7 +20,7 @@ import { hasEfstAction } from 'Renderer/Effects/RagEffect/EfstActions.js';
  */
 export function updateStatusEffects(AID, status, state) {
 	const row = StatusEffectTable[status];
-	// a status with a CEfstAction: the client's class plays it (EfstActions.js, through StatusChange.js)
+	// a status with a status action: the client's class plays it (EfstActions.js, through StatusChange.js)
 	if (!row || hasEfstAction(status)) {
 		return;
 	}
@@ -28,8 +28,8 @@ export function updateStatusEffects(AID, status, state) {
 	const loops = row.loop || [];
 	const entity = EntityManager.get(AID);
 
-	// The client's CEfstAction classes spawn these by name in g_effectMgr (OnEfstBegin, and OnEfstUpdate
-	// for a status sent again) and retire them on OnEfstEnd: drawn by the converted effect code, a screen
+	// The client's status actions spawn these by name through its effect manager when a status begins (and
+	// when one is sent again) and retire them when it ends: drawn by the converted effect code, a screen
 	// effect in front of its actor. roBrowser's own rows are left for names the client manager lacks.
 	if (state == 1) {
 		(row.start || []).forEach(effectId => {
@@ -38,7 +38,7 @@ export function updateStatusEffects(AID, status, state) {
 			}
 		});
 		loops.forEach(effectId => {
-			// an endless effect is retained: spawned again, the running one is kept (EffectLists::Spawn)
+			// an endless effect is retained: spawned again, the running one is kept (as the client's spawn does)
 			if (!spawnStatusEffect(entity, effectId) && !EffectManager.has(AID, effectId)) {
 				EffectManager.spam({ effectId, ownerAID: AID, persistent: true });
 			}

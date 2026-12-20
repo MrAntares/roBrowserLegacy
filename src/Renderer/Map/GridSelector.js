@@ -77,8 +77,8 @@ function init(gl) {
 			canvas.width = WebGL.toPowerOfTwo(this.width);
 			canvas.height = WebGL.toPowerOfTwo(this.height);
 
-			// CGameMode's ground cursor: grid.tga modulated by the vertex colour 0x6600FFAA (GameMode.cpp:9455),
-			// blended SRCALPHA / INVSRCALPHA (GroundDecals.cpp)
+			// the client's ground cursor: grid.tga modulated by the vertex colour 0x6600FFAA,
+			// blended SRCALPHA / INVSRCALPHA
 			ctx.drawImage(this, 0, 0, canvas.width, canvas.height);
 			const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
 			modulateGridCursor(image.data);

@@ -2,8 +2,8 @@
  * UI/Components/NpcStore/ExpandedBarterCart.js
  *
  * The expanded barter shop's list and cart, as Ragexe 2026-02-19 keeps them
- * (CExpandedBarterMarketItemMgr), and the checks of its windows:
- * UIExpandedBarterItemPurchaseWnd::SendMsg UM_DROP and ::Purchase, and the
+ * and the checks of its windows:
+ * dropping an item (UM_DROP) and purchasing, and the
  * item count window's ITEM_DROP_COUNT_EXPANDED_BARTER_* states.
  *
  * No DOM here, so the rules can be tested on their own.
@@ -31,7 +31,7 @@ export const MSI = {
 	TOTAL_NEED_MONEY: 3699
 };
 
-/** TYPE_CASH_POINT_ITEM, the client's "shadow" type for this check (CSession::IsShadowItemType) */
+/** TYPE_CASH_POINT_ITEM, the client's "shadow" type for this check */
 const CASH_POINT_ITEM = 18;
 
 /**
@@ -75,7 +75,7 @@ export function toEntry(item) {
 }
 
 /**
- * CExpandedBarterMarketItemMgr: `items` is the shop list, `entries` the cart,
+ * The list and cart: `items` is the shop list, `entries` the cart,
  * `chunks` the items the cart costs, and `total` its zeny.
  */
 export class ExpandedBarterCart {
@@ -94,7 +94,7 @@ export class ExpandedBarterCart {
 		return this.entries.find(entry => entry.id === id) || null;
 	}
 
-	/** GetValueById: how many of it the cart holds */
+	/** How many of it the cart holds */
 	inCart(id) {
 		const entry = this.findEntry(id);
 		return entry ? entry.value : 0;
@@ -110,7 +110,7 @@ export class ExpandedBarterCart {
 	}
 
 	/**
-	 * AddEntry: the list loses the stock, the cart and its costs grow
+	 * The list loses the stock, the cart and its costs grow
 	 *
 	 * @param {object} item - a shop entry
 	 * @param {number} count
@@ -137,7 +137,7 @@ export class ExpandedBarterCart {
 	}
 
 	/**
-	 * RemoveEntry: back from the cart to the list
+	 * Back from the cart to the list
 	 *
 	 * @param {number} id
 	 * @param {number} count
@@ -183,7 +183,7 @@ export class ExpandedBarterCart {
 		if (requested > MAX_EXCHANGE_COUNT) {
 			return { count: 0, message: { id: MSI.LIMIT_BUY_ITEM } };
 		}
-		// GetItemValueById: the stock, 30000 when unlimited; a stock of 0 doesn't clamp
+		// the stock, 30000 when unlimited; a stock of 0 doesn't clamp
 		const item = this.findItem(id);
 		const limit = item ? (item.unlimited ? MAX_EXCHANGE_COUNT : item.value) : 0;
 		return { count: limit !== 0 ? Math.min(requested, limit) : requested };
@@ -205,7 +205,7 @@ export class ExpandedBarterCart {
 	}
 
 	/**
-	 * UIExpandedBarterItemPurchaseWnd UM_DROP: the checks before an item goes in the cart
+	 * UM_DROP: the checks before an item goes in the cart
 	 *
 	 * @param {number} id - shop entry
 	 * @param {number} count
@@ -260,7 +260,7 @@ export class ExpandedBarterCart {
 	}
 
 	/**
-	 * UIExpandedBarterItemPurchaseWnd::Purchase: the checks before the cart is sent.
+	 * Purchase: the checks before the cart is sent.
 	 * A failed check closes the shop.
 	 *
 	 * @param {object} player
@@ -299,7 +299,7 @@ export class ExpandedBarterCart {
 	}
 
 	/**
-	 * HasRequiredItems: every cost is paid from identified stacks of the item
+	 * Every cost is paid from identified stacks of the item
 	 * at that refine or higher, each stack used once
 	 *
 	 * @param {Array<{ITID: number, refine: number, count: number, identified?: boolean}>} inventory

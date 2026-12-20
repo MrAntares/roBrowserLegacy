@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/Maple.js
  *
- * Leaves falling round a character: maple (EF_MAPLE) and cherry blossom (EF_SAKURA), 2 ids (CRagEffect's Maple and
- * Sakura, their PP_SAKURA primitives moved by PrimSakura and drawn by RenderSegmentSprites2).
+ * Leaves falling round a character: maple (EF_MAPLE) and cherry blossom (EF_SAKURA), 2 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/MapleDiff.test.js checks each against
- * the reference port of its CRagEffect case, quad by quad and frame by frame with the client's sprite, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: a leaf sprite every other tick for 200 ticks (the blossom's 300), 0.35 to 0.4 times the size (the
  * blossom's 0.22 to 0.27, one of its three actions), at alpha 200, starting 200 above a random spot up to 150 either

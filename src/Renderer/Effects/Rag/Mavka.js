@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/Mavka.js
  *
  * Mavka's wisps: copies of the mavka sprite drifting round where a character was (EF_SPR_PARTICLE, faint;
- * EF_SPR_PARTICLE2, brighter), 2 ids (CRagEffect's Mavka, its PP_WANDERING_SLOTS primitives moved by
- * PrimWanderingSlots and drawn by RenderSegmentSpriteTrail).
+ * EF_SPR_PARTICLE2, brighter), 2 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/MavkaDiff.test.js checks every id
- * against the reference port of its CRagEffect case, quad by quad and frame by frame with the client's sprite, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: one set a tick for 10 ticks, each where the character then was, 0.3 times the size, looping a frame
  * every 8 ticks. A set has four wisps of three copies each, which drift apart on the screen 2 pixels a tick along

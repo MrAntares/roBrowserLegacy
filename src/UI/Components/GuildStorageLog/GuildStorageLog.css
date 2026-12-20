@@ -1,6 +1,6 @@
 /*
- * UIGuild_Storage_Log: a 400x250 UIFrameWnd, its tabs and texts placed by
- * OnCreate and Paint.
+ * The guild storage log: a 400x250 frame window, its tabs and texts placed by
+ * its creation and paint code.
  */
 :host {
 	top: 0;
@@ -27,7 +27,7 @@
 	background: white;
 }
 
-/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+/* the title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
 #GuildStorageLog .titlebar {
 	position: absolute;
 	left: 0;
@@ -76,7 +76,7 @@
 	pointer-events: none;
 }
 
-/* UITabControl at (0, 17): three tabs of the same width, 20 high, the chosen
+/* The tab control at (0, 17): three tabs of the same width, 20 high, the chosen
    one filled with 0x2396C8 and open at the bottom */
 #GuildStorageLog .tab {
 	position: absolute;
@@ -191,7 +191,7 @@
 	width: 120px;
 }
 
-/* DrawButtonBar(2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */
+/* The button bar 2: btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */
 #GuildStorageLog .btnbar {
 	position: absolute;
 	left: 0;

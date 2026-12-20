@@ -1,13 +1,9 @@
 /**
  * Renderer/Effects/Rag/TetraVortex.js
  *
- * Tetra Vortex (EF_TETRA, and its four elements EF_TETRA_WIND, WATER, GROUND and FIRE), 5 ids (CRagEffect's
- * TetraVortexPillar, its PP_FRAME_FADE primitive moved by PrimFrameFade and drawn by RenderTeiFacingSlots; and
- * TexturedSpread, its PP_HEIGHT_RAMP moved by PrimHeightRamp and drawn by RenderArcWalls).
+ * Tetra Vortex (EF_TETRA, and its four elements EF_TETRA_WIND, WATER, GROUND and FIRE), 5 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/TetraVortexDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sounds and
- * shakes, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, on the target:
  * - four pillars, one every 25 ticks: the 8 frames of effect\tv-1.bmp to tv-8.bmp, 3 ticks each, on a quad facing
@@ -87,7 +83,7 @@ const WALL_COLORS = {
 	41: [30, 30, 255]
 };
 
-/** two triangles of a picture (the client's RenderTeiRect), corners and their u and v given, moved by at */
+/** two triangles of a picture (the client's picture quad), corners and their u and v given, moved by at */
 function quad(primitive, corners, at, alpha, color, blend, texture, out) {
 	const channels = primitive.state.master.state.colorChannels;
 	const [red, green, blue] = color.map((value, channel) =>
@@ -232,7 +228,7 @@ export class Walls extends Primitive {
 	}
 
 	/**
-	 * the client's TexturedSpreadFlat: on the spot itself
+	 * the client's flat spread of pictures: on the spot itself
 	 * @param {string} texture
 	 * @param {number} kind 3 (red, 5 out), 12 (low blue ones, up to 16 out, risen sooner) or 11 (white, faint, 6 to 9 out,
 	 *   60 to 120 high)

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-// CSession::PlaySkillTargetEffect / PlaySkillGroundEffect (JobInheritance.cpp) read data.grf's
+// The client's target and ground skill effects read data.grf's
 // SkillEffectInfoList.lub (SkillEffectInfo.js). Side by side, Kunai Explosion's smoke bursts (effect 990) were
 // missing: both were stubs that read nothing.
 

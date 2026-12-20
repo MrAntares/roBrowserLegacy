@@ -1140,7 +1140,7 @@ function onGuildMemberStatus(pkt) {
 }
 
 /**
- * GuildInfo::UpdateOnlineMemberCount: a member list, once one came, counts
+ * A member list, once one came, counts
  * the members online as they log in and out (the battleground queue checks it)
  */
 function updateOnlineCount() {

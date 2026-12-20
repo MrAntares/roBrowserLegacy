@@ -1,8 +1,8 @@
 /**
  * UI/Components/ViewCameraInfo/ViewCameraInfo.js
  *
- * The camera's distance, yaw and pitch (the client's UIViewCameraInfoWnd,
- * WID_VIEWCAMERAINFOWND), shown by /viewpointvalue: the server toggles it
+ * The camera's distance, yaw and pitch,
+ * shown by /viewpointvalue: the server toggles it
  * with ZC_VIEW_CAMERAINFO.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -23,7 +23,7 @@ const ViewCameraInfo = new GUIComponent('ViewCameraInfo', cssText);
 
 ViewCameraInfo.render = () => htmlText;
 
-// IsTransmitMouseInput: the map gets the mouse through it
+// The map gets the mouse through it
 ViewCameraInfo.mouseMode = GUIComponent.MouseMode.CROSS;
 
 /** The frame the values are redrawn on (the client paints it every frame) */
@@ -31,7 +31,7 @@ let _frame = 0;
 
 /**
  * EnsureWindow: 200px from the screen's right edge, 200 down. (The client puts
- * it 20px under the full-screen map, UIMiniMapWnd, when that one is open; it
+ * it 20px under the full-screen map when that one is open; it
  * is not the corner minimap, and roBrowser has no such window.)
  */
 function place() {

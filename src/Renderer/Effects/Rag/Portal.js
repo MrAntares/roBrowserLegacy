@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/Portal.js
  *
- * The portals' ring clouds (EF_PORTAL2, blue and violet, and EF_PORTAL3, red and pink): 2 ids (CRagEffect's
- * VioletRingCloud, of CastRing's rings, PP_HEAL and PP_PORTAL, and StormKick's arcs, PP_WIND).
+ * The portals' ring clouds (EF_PORTAL2, blue and violet, and EF_PORTAL3, red and pink): 2 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/PortalDiff.test.js checks it against
- * the reference port of its CRagEffect cases, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, each for the effect's time:
  * - at once, three columns of magic_violet.tga (ring_red.tga for EF_PORTAL3), 50 tall, 4, 3 and 2 out from the

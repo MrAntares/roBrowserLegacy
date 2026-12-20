@@ -58,7 +58,7 @@ export default {
 	petId: 0,
 	pet: {},
 
-	// The summoned elemental's GID, -1 for none (CSession::elementalGid)
+	// The summoned elemental's GID, -1 for none (the client's session)
 	elementalId: -1,
 
 	hasParty: false,
@@ -68,7 +68,7 @@ export default {
 	guildPermission: 0,
 	guildName: '',
 	isGuildMaster: false,
-	guildOnlineCount: 0, // GuildInfo::onlineMemberCount, from ZC_GUILD_INFO
+	guildOnlineCount: 0, // online member count, from ZC_GUILD_INFO
 
 	Playing: false,
 	hasCart: false,
@@ -101,7 +101,7 @@ export default {
 
 	/**
 	 * Synchronized server time in ms with the official 72ms interpolation buffer
-	 * (matches CSession::GetServerTime in ClientTiming.cpp).
+	 * (matches the client).
 	 *
 	 * @param {number} [now=Date.now()]
 	 * @returns {number}
@@ -115,7 +115,7 @@ export default {
 
 	/**
 	 * Initialize server clock offset from an authoritative server timestamp
-	 * (matches CSession::SetServerTime in ClientTiming.cpp).
+	 * (matches the client).
 	 *
 	 * @param {number} serverTime
 	 * @param {number} [now=Date.now()]
@@ -132,7 +132,7 @@ export default {
 
 	/**
 	 * Smoothly synchronize local clock offset against an inbound server timestamp
-	 * (matches CSession::SyncServerTime in ClientTiming.cpp).
+	 * (matches the client).
 	 *
 	 * @param {number} serverTime
 	 * @param {number} [now=Date.now()]
@@ -165,7 +165,7 @@ export default {
 	},
 
 	/**
-	 * Record a ping RTT sample (rolling 3-sample average, matches CSession::AddPingSample).
+	 * Record a ping RTT sample (rolling 3-sample average, as the client does).
 	 *
 	 * @param {number} sample
 	 * @returns {number}
@@ -201,8 +201,8 @@ export default {
 
 	/**
 	 * Server-driven skill cooldown & global post-delay timers
-	 * (matches CSession::m_requestTimers and CSession::IsRequestReady in Session.cpp:2419-2427).
-	 * Global post-delay uses sentinel ID 0x241 (577), matching EFST_POSTDELAY in GameModePackets.cpp:6044-6049.
+	 * (matches the client's request timers).
+	 * Global post-delay uses sentinel ID 0x241 (577), matching EFST_POSTDELAY.
 	 */
 	GLOBAL_POSTDELAY_ID: 0x241,
 	SKILL_REQUEST_TOLERANCE_MS: 100,
@@ -233,7 +233,7 @@ export default {
 		const end = now + duration;
 		for (let i = 0; i < timers.length; ++i) {
 			if (timers[i].id === id) {
-				// Matches desktop GameModePackets.cpp:6072 & ShortcutCooldowns.cpp:196-199:
+				// Matches the desktop client:
 				// overwrite existing timer for the same ID so cooldown reductions apply immediately.
 				timers[i].end = end;
 				timers[i].duration = duration;
@@ -268,8 +268,8 @@ export default {
 	},
 
 	/**
-	 * Check whether a skill request is ready to send, matching desktop CSession::IsRequestReady
-	 * (Session.cpp:2419-2427) with the official 100ms early-send tolerance (end - 100 > now).
+	 * Check whether a skill request is ready to send, matching the desktop client
+	 * with the official 100ms early-send tolerance (end - 100 > now).
 	 *
 	 * @param {number} skillId
 	 * @param {number} [now=Date.now()]
@@ -319,13 +319,13 @@ export default {
 		isBattleField: false
 	},
 
-	/** CSession::playerTeam: our battleground team (ZC_BATTLEFIELD_NOTIFY_CAMPINFO) */
+	/** The player's team: our battleground team (ZC_BATTLEFIELD_NOTIFY_CAMPINFO) */
 	battleTeam: 0,
 
-	/** CSession::battleChat: /battlechat sends what is typed to the battleground team */
+	/** Battle chat: /battlechat sends what is typed to the battleground team */
 	battleChat: false,
 
-	/** CSession::showCameraInfo: the camera info window is on (/viewpointvalue); kept until the page closes */
+	/** Camera info: the camera info window is on (/viewpointvalue); kept until the page closes */
 	showCameraInfo: false,
 
 	requestCashShop: true,

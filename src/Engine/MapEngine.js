@@ -185,7 +185,7 @@ class MapEngine {
 			: typeof ip === 'string'
 				? ip
 				: Network.utils.longToIP(ip);
-		// CRuneSystemMgr::Reset: what the rune tablet knows is the last character's
+		// what the rune tablet knows is the last character's
 		if (isRuneSystemSupported()) {
 			RuneSystemManager.load().then(() => RuneSystemManager.resetState());
 		}
@@ -701,7 +701,7 @@ function onConnectionAccepted(pkt) {
 	BasicInfo.update('jlvl', Session.Entity.joblevel);
 	BasicInfo.update('zeny', Session.Entity.money);
 	BasicInfo.update('name', Session.Entity.display.name);
-	// the character's own job, as CSession::GetDisplayJob reads m_job: `job` is the look (a Madogear armour's 4279 has no name)
+	// the character's own job, as the client reads it: `job` is the look (a Madogear armour's 4279 has no name)
 	BasicInfo.update('job', Session.Entity._job);
 
 	// Fix http://forum.robrowser.com/?topic=32177.0
@@ -734,9 +734,9 @@ function onMapChange(pkt) {
 	onCashEmotionShown();
 	// a new world has no score until the server sends one
 	BattlegroundEngine.onMapChange();
-	// a new world: not party-restricted until ZC_NOTIFY_MAPPROPERTY2 says so (CWorld's constructor)
+	// a new world: not party-restricted until ZC_NOTIFY_MAPPROPERTY2 says so
 	Session.mapState.partyRestricted = false;
-	// nor a PK, siege or event PvP world until the map properties say so (CWorld's constructor)
+	// nor a PK, siege or event PvP world until the map properties say so
 	Session.mapState.isPKZone = false;
 	Session.mapState.isSiegeMode = false;
 	Session.mapState.isEventPVPMode = false;
@@ -806,7 +806,7 @@ function onMapChange(pkt) {
 		// remove stale aura state and load aura in new map
 		Session.Entity.aura.remove(EffectManager);
 		Session.Entity.aura.load(EffectManager);
-		// CPlayer::Initialize: the effects of the player's statuses, once on each map (ReapplySkillEffects)
+		// the effects of the player's statuses, once on each map (ReapplySkillEffects)
 		reapplyPlayerStatuses(Session.Entity);
 
 		// Spawn all signboards for the current map
@@ -861,7 +861,7 @@ function onMapChange(pkt) {
 		Navigation.append();
 		Roulette.append();
 		showCameraInfo();
-		// UIWindowMgr: the tracing window comes back on each map while something is followed
+		// the tracing window comes back on each map while something is followed
 		if (Configs.get('enableAchievements') && PACKETVER.value >= 20150513 && hasTracked()) {
 			AchievementTracing.open();
 		}
@@ -872,7 +872,7 @@ function onMapChange(pkt) {
 
 		Quest.append();
 
-		// CGameMode::OnInit: the memorial dungeon window comes back if it was open
+		// the memorial dungeon window comes back if it was open
 		MemorialDungeon.onMapLoaded();
 
 		if (Configs.get('enableCashShop')) {
@@ -886,7 +886,7 @@ function onMapChange(pkt) {
 		// Reload plugins
 		PluginManager.init();
 
-		// The tip box, on the first map, when it is shown at start-up (CGameMode::OnInit)
+		// The tip box, on the first map, when it is shown at start-up
 		TipBox.onFirstMap();
 
 		// Map loaded
@@ -962,7 +962,7 @@ function cleanGameUI() {
 	clearNavigationForMapExit();
 	SearchStoreEngine.close();
 	WhisperBox.clearAll();
-	// The dungeon belongs to this character's session (CLoginMode clears
+	// The dungeon belongs to this character's session (the client clears
 	// memorialWindowOpen when it connects to a zone server)
 	MemorialDungeon.close();
 	// an engine, not a UI component: it has no __loaded, so the task list below would skip it
@@ -1038,7 +1038,7 @@ function onExitSuccess() {
 	cleanGameUI();
 	Session.Achievement = null;
 	Session.PCGoldTimer = null;
-	// CSession::Init: nothing is followed after a new login
+	// nothing is followed after a new login
 	clearTracked();
 	Mouse.intersect = false;
 	UIManager.removeComponents();
@@ -1156,7 +1156,7 @@ function onRequestTalk(user, text, target) {
 	}
 
 	// /battlechat: everything typed goes to the battleground team, except in a chat room
-	// (CGameMode TT_NORMAL: MM_CHAT_BATTLEFIELD before any other target; ChatRoom calls without a target)
+	// (MM_CHAT_BATTLEFIELD before any other target; ChatRoom calls without a target)
 	if (Session.battleChat && target !== undefined) {
 		BattlegroundEngine.sendChat(text);
 		return;
@@ -1224,7 +1224,7 @@ function onRemoveOption() {
 let _walkTimer = null;
 
 /**
- * @type {number} Last ground click tick (matches CGameMode::leftBtnClickTick)
+ * @type {number} Last ground click tick (matches the client's left button click tick)
  */
 let _walkLastTick = 0;
 
@@ -1239,7 +1239,7 @@ function onRequestWalk() {
 		return;
 	}
 
-	// If sitting, in a chat room, or holding Shift: update direction only (matches GameMode.cpp:9603-9606)
+	// If sitting, in a chat room, or holding Shift: update direction only (as the client does)
 	if (Session.Entity.action === Session.Entity.ACTION.SIT || ChatRoom.isOpen || KEYS.SHIFT) {
 		if (Session.Entity.lookTo(Mouse.world.x, Mouse.world.y)) {
 			let pkt;
@@ -1267,7 +1267,7 @@ function onRequestStopWalk() {
 }
 
 /**
- * Moving function (matches CGameMode::ProcessGroundClick + 600ms hold repeat)
+ * Moving function (matches the client's ground click + 600ms hold repeat)
  *
  * @param {boolean} [isInitialClick=false]
  */
@@ -1282,7 +1282,7 @@ function walkIntervalProcess(isInitialClick = false) {
 		return;
 	}
 
-	// Official desktop client repeats held left-button walk every 600ms (GameMode.cpp:9586).
+	// Official desktop client repeats held left-button walk every 600ms.
 	// Events.setTimeout anchors deadlines to the last processed frame tick, so callbacks can
 	// fire slightly early; rearm for the remaining delay and accept exact deadline equality.
 	if (!isInitialClick) {
@@ -1379,7 +1379,7 @@ function onUseItem(index) {
 		return false;
 	}
 
-	// A selectable package box opens its chooser instead (CSelectPackageItemMgr::OpenItem)
+	// A selectable package box opens its chooser instead
 	if (SelectPackageItemBox.openItem(Inventory.getItemByIndex(index))) {
 		return false;
 	}

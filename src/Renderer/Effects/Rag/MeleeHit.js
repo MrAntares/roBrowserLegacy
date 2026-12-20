@@ -3,13 +3,9 @@
  *
  * The hits of melee skills: EF_HIT1 (a blue ring and four sparks, two of them falling back), EF_HIT3 (two cones of
  * light and eight sparks), EF_HIT4 (one cone and five sparks), the dark hits (EF_HITDARK, EF_DARKATTACK: EF_HIT1's,
- * with dark sparks) and Pierce's (EF_PIERCE: a yellow ring for each level of the skill), 7 ids (CRagEffect's Hit1, Hit3,
- * Hit4, HitDark and RingBurstSparks: their PP_3DCYLINDER bands, Cylinder's, and their PP_3DPARTICLE sparks moved by
- * Prim3DParticle, and PP_3DPARTICLEGRAVITY ones by Prim3DParticleGravity, drawn by RenderSegmentSprites2).
+ * with dark sparks) and Pierce's (EF_PIERCE: a yellow ring for each level of the skill), 7 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/MeleeHitDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame with the client's
- * sprite, sounds included, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, on the effect's first tick, with its sound, where the hit is (it does not follow):
  * - cones of effect\lens2.tga thrown the way the character faces, from 10 up: they go 0.7 a tick, slowing to half

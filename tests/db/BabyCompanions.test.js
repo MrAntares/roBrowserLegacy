@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 
 import DB from 'DB/DBManager.js';
 
-// Client AM_MAKE_CART / AM_MAKE_BIRD / AM_MAKE_WOLF with SpawnMsgEffect: a baby job's companion
+// Client AM_MAKE_CART / AM_MAKE_BIRD / AM_MAKE_WOLF: a baby job's companion
 // pairs a sprite with its own action file.
 const EFFECT = 'data/sprite/\xc0\xcc\xc6\xd1\xc6\xae/';
 const MONSTER = 'data/sprite/\xb8\xf3\xbd\xba\xc5\xcd/';

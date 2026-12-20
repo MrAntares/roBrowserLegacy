@@ -795,8 +795,8 @@ export function createQuest(config) {
 	}
 
 	/**
-	 * Open the window on one quest, as a quest link does
-	 * (CRenewQuestMgr::ShowQuestInfo): show the window, go to the tab that
+	 * Open the window on one quest, as a quest link does:
+	 * show the window, go to the tab that
 	 * lists the quest and show it. A quest in no list gets the client's
 	 * "Not found Quest Info" box.
 	 *

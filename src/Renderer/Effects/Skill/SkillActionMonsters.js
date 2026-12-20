@@ -1,12 +1,11 @@
 /**
  * Renderer/Effects/Skill/SkillActionMonsters.js
  *
- * The monsters' (NPC_) skill actions the client keeps in Contents/Skills/SkillInfo.cpp: each a few reused effects
+ * The monsters' (NPC_) skill actions the client keeps: each a few reused effects
  * on the caster and the target, and its sound heard from the target. The client reads the target for the sound
  * without checking it (a skill without one throws, as in the client).
  *
- * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked call by call against the reference port
- * (tests/renderer/SkillActionsSkillInfoDiff.test.js, with SkillActionFourthJobs.js and SkillActionHeroes.js).
+ * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked against the client's own frames.
  */
 
 import { CSkillAction } from './SkillActionCommon.js';
@@ -46,7 +45,7 @@ class CSkillAction_NPC_BLAZING_ERUPTION extends CSkillAction {
 	}
 }
 
-/** only its cast (SkillInfo.cpp:2949: OnSkillCast, SkillActions.js's CLASS_SKILL_CAST) */
+/** only its cast (SkillActions.js's CLASS_SKILL_CAST) */
 class CSkillAction_NPC_BLOCK_SEAL extends CSkillAction {}
 
 class CSkillAction_NPC_BLOCK_EXPLOSION extends CSkillAction {
@@ -114,7 +113,7 @@ export const classes = {
 	CSkillAction_NPC_RESET_EFST
 };
 
-/** SkillActionRegistrar (SkillInfo.cpp): skill id -> class */
+/** skill id -> class */
 export const registry = {
 	788: 'CSkillAction_NPC_BLOCK_SEAL', // NPC_BLOCK_SEAL
 	786: 'CSkillAction_NPC_AIMED_SHOWER', // NPC_AIMED_SHOWER

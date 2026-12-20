@@ -4,7 +4,7 @@ import JobId from 'DB/Jobs/JobConst.js';
 import { CAST_MOTION, castMotion } from 'DB/Skills/CastAuraTable.js';
 import { statePose, skillClassPose, TICK_MS } from 'DB/Skills/StatePose.js';
 
-// CPc::SetState / CGameActor::SetState's pose for the states CGameMode::NotifySkillCasting sets on a caster
+// The pose for the states the skill casting notify sets on a caster
 // (GetSkillActionInfo's motion): the sprite action (WeaponActionBase / JobActionBase, as Entity.ACTION) and the
 // SetFrameSequence / SetAnimationSequence schedule, a frame per sequenceInterval 24 ms ticks
 
@@ -66,7 +66,7 @@ describe('cast pose', () => {
 		expect(castPose(SK.SU_PICKYPECK)).toEqual({ action: 'ATTACK1', frames: [0], interval: 160, loop: false });
 	});
 
-	it("takes ST_SKILL's action by job (CPc::JobActionBase) and its frame sequence", () => {
+	it("takes ST_SKILL's action by job and its frame sequence", () => {
 		expect(statePose(7, JobId.WIZARD)).toEqual({ action: 'SKILL' });
 		expect(statePose(7, JobId.CRUSADER)).toEqual({ action: 'READYFIGHT' });
 		expect(statePose(7, JobId.DO_SUMMONER)).toEqual({ action: 'ATTACK2' });
@@ -76,7 +76,7 @@ describe('cast pose', () => {
 	});
 });
 
-// CGameActor::SetState 60-81: the Druid / Karnos / Alitea skill classes' motions, a SetFrameSequence at
+// States 60-81: the Druid / Karnos / Alitea skill classes' motions, a SetFrameSequence at
 // sequenceInterval 6 over 500 ms with no SetAction (so no SKILL action, whose frame 5 is the tree)
 describe('skill class pose', () => {
 	it("plays Ice Totem's ATTACK frames 1-7 for 500 ms (state 62)", () => {

@@ -1,10 +1,10 @@
 /**
  * Renderer/Entity/EntityBattleMark.js
  *
- * The mark over a player of the other battleground team (OpenWordDisplay, UIWordDisplayWnd):
+ * The mark over a player of the other battleground team:
  * 유저인터페이스\전장적표시.bmp, 24x24, its top at
  *   y = screenY - int(H * 100 / 480) * distanceScale
- * where screenY is the actor's place on screen (UIWordDisplayWnd::OnProcess).
+ * where screenY is the actor's place on screen.
  *
  * Not copied from the client: it puts the left edge at screenX - int(W * 5 / 640) * distanceScale, about
  * 6 pixels left of the actor for a 24 pixel mark, so the mark leans to the right. Here it is centred.

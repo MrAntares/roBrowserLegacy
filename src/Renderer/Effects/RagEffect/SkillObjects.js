@@ -1,13 +1,13 @@
 /**
  * @module Renderer/Effects/RagEffect/SkillObjects
  *
- * CSkill (Skill.cpp), the skill unit's actor, for the effects it starts and ends:
- * - SendMsg(AM_SKILLSTANDENTRY): the unit's own case in the switch (the 4th job zones' g_effectMgr effects: Abyss
+ * The skill unit's actor, for the effects it starts and ends:
+ * - SendMsg(AM_SKILLSTANDENTRY): the unit's own case in the switch (the 4th job zones' effects: Abyss
  *   Square, Lightning Land, Venom Swamp, Conflagration, the acidified zones, Stratum Tremor...), else the default's
- *   CSkillActionMgr::OnSkillObjectCreate, the unit's CSkillObjectAction (Skill/SkillObjectActions.js, checked
- *   against the converted tests/reference/gen/SkillObjectActionHandlers.gen.js: Glacier Monolith, Cross Rain, Mission Bombard, the totems...);
- * - SendMsg(AM_DISAPPEAR): CSkillObjectAction::OnSkillObjectRemove (Cane of Evil Eye's Finish is not ported).
- * The cases that only set the trap model, a sound or the trap's trigger effect (m_effectId) are left to roBrowser's
+ *   the skill action's object create handler, the unit's skill object action (Skill/SkillObjectActions.js:
+ *   Glacier Monolith, Cross Rain, Mission Bombard, the totems...);
+ * - SendMsg(AM_DISAPPEAR): the skill object action's remove handler (Cane of Evil Eye's Finish is not ported).
+ * The cases that only set the trap model, a sound or the trap's trigger effect are left to roBrowser's
  * SkillUnit rows, as before.
  */
 
@@ -15,7 +15,7 @@ import * as rt from './CppRuntime.js';
 import { EF } from './RagEffectData.js';
 import { createSkillObjectAction, registry as SKILL_OBJECT_ACTION_REGISTRY } from '../Skill/SkillObjectActions.js';
 
-// Skill.cpp's unit ids (SkillUnitId.h; rAthena sends the same)
+// The unit ids (rAthena sends the same)
 const UNT = {
 	PNEUMA: 133,
 	POISON_MIST: 245,
@@ -57,18 +57,18 @@ const UNT = {
 	SOLIDTRAP: 20853,
 	SWIFTTRAP: 20854,
 	FLAMETRAP: 20855,
-	// JobId.h: an NPC "unit" of episode 18
+	// An NPC "unit" of episode 18
 	JT_EP18_ARMED_VILLAGER01: 21292
 };
 
-/** g_effectMgr->Spawn(aid, id, position, 0, frame, 0, 0) */
+/** Spawns the effect id on the actor aid at a position, from a frame */
 function spawn(aid, id, position, frame = -1) {
 	return rt.g_effectMgr.Spawn(aid, id, position, 0, frame, 0, 0);
 }
 
 /**
  * The switch's `if (!Has(aid, id)) Retire(aid, id);` then Spawn: the Retire does nothing when there is none, and
- * EffectLists::Spawn hands back a retained effect already running
+ * Spawn hands back a retained effect already running
  */
 function respawn(aid, id, position, frame = -1) {
 	if (!rt.g_effectMgr.Has(aid, id)) {
@@ -252,7 +252,7 @@ function run(unitId, method, args) {
 
 /**
  * @param {number} unitId the unit's job (ZC_SKILL_ENTRY)
- * @return {boolean} the client's code starts the unit's effects: its own case, or a CSkillObjectAction
+ * @return {boolean} the client's code starts the unit's effects: its own case, or a skill object action
  */
 export function drawsSkillObject(unitId) {
 	return (
@@ -262,7 +262,7 @@ export function drawsSkillObject(unitId) {
 }
 
 /**
- * CSkill::SendMsg(AM_SKILLSTANDENTRY): the unit's effects as it appears
+ * SendMsg(AM_SKILLSTANDENTRY): the unit's effects as it appears
  * @param {number} unitId
  * @param {number} level the unit's skill level
  * @param {object} object the unit's actor (RagEffectRenderer actorFor)
@@ -277,7 +277,7 @@ export function onSkillStandEntry(unitId, level, object, source) {
 }
 
 /**
- * CSkill::SendMsg(AM_DISAPPEAR): CSkillActionMgr::OnSkillObjectRemove
+ * SendMsg(AM_DISAPPEAR): the skill action's object remove handler
  * @param {number} unitId
  * @param {object} object the unit's actor
  */
@@ -288,13 +288,13 @@ export function onSkillObjectRemove(unitId, object) {
 /** the client's process tick: an effect frame (RagEffectRenderer's RAG_TICK_MS) */
 const PROCESS_TICK_MS = 1000 / 60;
 
-/** CSkill::CSkill: m_effectTimer starts at 36000, so a loop below plays on the unit's first frame */
+/** The unit's effect timer starts at 36000, so a loop below plays on the unit's first frame */
 const EFFECT_TIMER_START = 36000;
 
 /**
- * CSkill::LaunchGroundEffects (Skill.cpp): an effect with a CEffect class on the unit (spawned once, `reuse`), then
- * each time the unit's m_effectTimer passes the effect's lifetime - 20 frames, the effect again on every cell of
- * the unit's range (6 client units apart, jittered by up to 1 unit and sunk by up to 4), each a CDummyEffectLauncher
+ * The ground effects launch: an effect with an effect class on the unit (spawned once, `reuse`), then
+ * each time the unit's effect timer passes the effect's lifetime - 20 frames, the effect again on every cell of
+ * the unit's range (6 client units apart, jittered by up to 1 unit and sunk by up to 4), each a dummy effect launcher
  * that lasts that long. Poison Mist's and Volcanic Ash's float 20 units over the ground.
  */
 function launchGroundEffects(skill, effectId, duration) {
@@ -328,7 +328,7 @@ function launchGroundEffects(skill, effectId, duration) {
 	}
 }
 
-/** CSkill::OnProcess's LaunchGroundEffects cases: the unit and its effect */
+/** The LaunchGroundEffects cases of the unit's process: the unit and its effect */
 const GROUND_EFFECTS = new Map([
 	[UNT.POISON_MIST, EF.EF_POISON_MIST],
 	[UNT.LAVA_SLIDE, EF.EF_LAVA_SLIDE],
@@ -342,7 +342,7 @@ const GROUND_EFFECTS = new Map([
 ]);
 
 /**
- * CSkill::OnProcess (MsgEffect.cpp): the cases that play an effect again each time the unit's m_effectTimer passes
+ * The unit's process: the cases that play an effect again each time the unit's effect timer passes
  * the effect's lifetime (the units roBrowser had no row for)
  * @return {boolean} the switch has a case for the unit
  */
@@ -385,7 +385,7 @@ function processCase(unitId, skill) {
 
 /**
  * @param {number} unitId
- * @return {boolean} CSkill::OnProcess loops an effect on the unit (SkillObjectProcess)
+ * @return {boolean} the unit's process loops an effect on the unit (SkillObjectProcess)
  */
 export function processesSkillObject(unitId) {
 	return PROCESS_UNITS.has(unitId);
@@ -401,7 +401,7 @@ const PROCESS_UNITS = new Set([
 ]);
 
 /**
- * A skill unit's CSkill::OnProcess, run once per client frame while the unit stands. EffectManager keeps it with
+ * A skill unit's process, run once per client frame while the unit stands. EffectManager keeps it with
  * the unit's effects (ownerAID: the unit's id), so the unit's removal ends it.
  */
 export class SkillObjectProcess {
@@ -435,7 +435,7 @@ export class SkillObjectProcess {
 	static afterRender() {}
 }
 
-/** CSkillActionMgr: the converted code reaches it as g_skillActionMgr (SkillActions.js, EfstActions.js) */
+/** The skill action manager: the converted code reaches it (SkillActions.js, EfstActions.js) */
 Object.assign(rt.g_skillActionMgr, {
 	OnSkillObjectCreate(unitId, level, object, source) {
 		return run(unitId, 'OnSkillObjectCreate', [level, object, source]);

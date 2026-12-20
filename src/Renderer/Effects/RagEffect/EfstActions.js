@@ -1,11 +1,10 @@
 /**
  * @module Renderer/Effects/RagEffect/EfstActions
  *
- * CSkillActionMgr's status side (SkillInfo.cpp): OnEfstBegin, OnEfstEnd and OnEfstUpdate build the status's
- * CEfstAction (EfstActionRegistrar: Skill/EfstActions.js, checked against the converted tests/reference/gen/EfstActionHandlers.gen.js)
- * and call it. The client reaches them from AM_STATUS_CHANGE's default case (GameObject.cpp) for a status with no
- * case of its own, and from CPlayer::ReapplySkillEffects; HasEfstAction decides which statuses the packet handlers send on to the
- * player (PlayerStatusChangeSent). Shadow Exceed's trail (EF_KAGEMUSYA) ends in CEfstAction_SHADOW_EXCEED::OnEfstEnd.
+ * The status side of the skill actions: OnEfstBegin, OnEfstEnd and OnEfstUpdate build the status's
+ * action (EfstActionRegistrar: Skill/EfstActions.js) and call it. The client reaches them from AM_STATUS_CHANGE's default case for a status with no
+ * case of its own, and from the player's skill-effect reapplication; HasEfstAction decides which statuses the packet handlers send on to the
+ * player (PlayerStatusChangeSent). Shadow Exceed's trail (EF_KAGEMUSYA) ends in the SHADOW_EXCEED status action's OnEfstEnd.
  */
 
 import * as rt from './CppRuntime.js';
@@ -35,7 +34,7 @@ function run(efstId, method, args) {
 }
 
 /**
- * CSkillActionMgr: the converted code reaches it as g_skillActionMgr and CSkillActionMgr::GetInstance() (registered by
+ * The skill action manager: the converted code reaches it as g_skillActionMgr and its GetInstance() (registered by
  * SkillDamage.js, the same object); its skill side is SkillActions.js's
  */
 Object.assign(rt.g_skillActionMgr, {

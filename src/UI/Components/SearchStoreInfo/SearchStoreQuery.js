@@ -3,7 +3,7 @@
  *
  * What the vendor search window does with what is typed and what comes
  * back: item names to ids (SearchItemIds), the price checks of its ID_FIND,
- * and the price as UIWindow::DrawAmount draws it.
+ * and the price as the client draws it.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -22,7 +22,7 @@ export function atoi(text) {
 }
 
 /**
- * SearchItemIds: the items, by ascending id, whose name contains the query
+ * The items, by ascending id, whose name contains the query
  * (or is the query, without "Include similar items?"), and also those whose
  * card name (cardprefixnametable) does; with cardsOnly, only items that
  * have a card name
@@ -88,7 +88,7 @@ export function formatPrice(price) {
 }
 
 /**
- * UIWindow::DrawAmount: the colour by amount. An outlined amount is drawn
+ * The colour by amount. An outlined amount is drawn
  * at x in its first colour, then at x - 1 in its second: here the second
  * colour with a shadow 1px right in the first.
  *

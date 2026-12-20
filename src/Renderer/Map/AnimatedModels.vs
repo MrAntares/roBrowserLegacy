@@ -27,7 +27,7 @@ uniform float uFogNear;
 uniform float uFogFar;  
   
 uniform highp sampler2D uMatrixTexture;  
-// the frame-0 matrices: C3dActor::Assign animates to frame 0 and Prepare lights the model once from there
+// the frame-0 matrices: the client animates the actor to frame 0 and lights the model once from there
 uniform highp sampler2D uLitMatrixTexture;
   
 mat4 fetchMatrix(highp sampler2D matrices, int index) {  
@@ -66,7 +66,7 @@ void main(void) {
     mat3 rotMat = mat3(c0, c1, c2);  
     vec3 normal = normalize(rotMat * aNormal);  
   
-    // C3dActor::Prepare's LitColor: min(dot x diffuse + ambient, 1), halved on a shaded vertex, times the placement
+    // the client's lit colour: min(dot x diffuse + ambient, 1), halved on a shaded vertex, times the placement
     // colour; unlit models take the colour alone. The client reads the RSW light opacity and never uses it.
     float lightWeight = max(dot(normal, uLightDirection), 0.0);  
     vColor = uUnlit ? placement : min(lightWeight * uLightDiffuse + uLightAmbient, vec3(1.0)) * shade * placement;

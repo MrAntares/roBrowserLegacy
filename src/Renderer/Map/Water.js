@@ -44,7 +44,7 @@ let _ambientLit = false;
 let _textures = [];
 
 /**
- * The client's water frame and phase at a game tick (GroundGeometry::UpdateWater runs 60 times a second):
+ * The client's water frame and phase at a game tick (the water updates 60 times a second):
  * the phase adds the zone's speed each update and goes back by 360 above 180, the image moves on every
  * animSpeed updates
  *
@@ -96,7 +96,7 @@ function init(gl, water) {
 		const list = new Array(32);
 		byType.set(type, list);
 		for (let i = 0; i < 32; ++i) {
-			// a JPG: A1R5G5B5 in the client (TextureCache::Create)
+			// a JPG: A1R5G5B5 in the client
 			WebGL.worldTexture(
 				gl,
 				water.images[t * 32 + i],
@@ -144,7 +144,7 @@ function render(gl, modelView, projection, fog, light, tick) {
 
 	const uniform = _program.uniform;
 	const attribute = _program.attribute;
-	// CGameMode updates the water once a game tick, 16 ms (InitTimer(60), Timer.cpp)
+	// The client updates the water once a game tick, 16 ms (timer at 60)
 	const updates = Math.floor(tick / 16);
 
 	gl.useProgram(_program);
@@ -159,7 +159,7 @@ function render(gl, modelView, projection, fog, light, tick) {
 	gl.uniform1f(uniform.uFogFar, fog.far);
 	gl.uniform3fv(uniform.uFogColor, fog.color);
 
-	// GroundGeometry::DrawWaterCell's vertex colour: white at 0x90 alpha, or the map's ambient opaque
+	// The water cell's vertex colour: white at 0x90 alpha, or the map's ambient opaque
 	if (_ambientLit && light && light.ambient) {
 		gl.uniform4f(uniform.uColor, light.ambient[0], light.ambient[1], light.ambient[2], 1.0);
 	} else {

@@ -1,11 +1,9 @@
 /**
  * Renderer/Effects/Rag/Sma.js
  *
- * The comets' trails (EF_SMA, EF_STIN3, EF_SMA_BLACK), 3 ids (CRagEffect's SMA, its PP_SMA primitive moved by
- * PrimSMA and "drawn" by RenderSMA3).
+ * The comets' trails (EF_SMA, EF_STIN3, EF_SMA_BLACK), 3 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/SmaDiff.test.js checks every id
- * against the reference port of its CRagEffect case, frame by frame, with the effects it launches and its sound.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * Nothing is drawn by the trail itself: it is a point starting 10 above the caster (plus a random 0 to 4 down) that,
  * from its fourth tick, glides 0.8 a tick towards the effect's target (the effect's deltaPos, on the ground plane, to

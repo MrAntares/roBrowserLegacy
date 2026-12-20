@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/SoulLink.js
  *
- * The Soul Link (EF_SOULLINK), 1 id (CRagEffect's TexturedOrbit, its PP_SOULLINK primitive moved in CEffectPrim's
- * Process and drawn by RenderSoulLink, and BeginAsura2, two PP_ASURACASTING primitives of Asura's AsuraLayers).
+ * The Soul Link (EF_SOULLINK), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/SoulLinkDiff.test.js checks it against
- * the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sounds and the soul
- * lights it sends, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, round the caster (the effect counts frames with no tick as ticks):
  * - from its first frame, with its first sound, a light (effect\whitelight.tga, blue, added, 2.5 across, facing the

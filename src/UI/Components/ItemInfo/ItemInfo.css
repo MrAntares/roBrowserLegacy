@@ -32,7 +32,7 @@
 	top: 6px;
 	left: 6px;
 }
-/* UIItemCollectionWnd's ID_HELP at (10, 10), shown for a box sold for cash */
+/* The item collection window's ID_HELP at (10, 10), shown for a box sold for cash */
 .ItemInfo .help {
 	display: none;
 	position: absolute;

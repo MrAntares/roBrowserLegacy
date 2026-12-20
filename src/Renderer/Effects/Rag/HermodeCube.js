@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/HermodeCube.js
  *
- * The little spinning block of Hermode's ground (EF_BOTTOM_HERMODE), 1 id (CRagEffect's TexturedSpin, its PP_HERMODE
- * primitive drawn by RenderHermode).
+ * The little spinning block of Hermode's ground (EF_BOTTOM_HERMODE), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/HermodeCubeDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, following the character: a box of effect\white02.bmp, 1.6 high, its corners 1.28 to 1.44 out (as
  * the box breathes, a degree a tick from a random phase) about a point 12 above the character's feet, turning a

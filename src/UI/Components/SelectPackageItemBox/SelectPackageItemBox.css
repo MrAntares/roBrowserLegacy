@@ -1,6 +1,5 @@
 /*
- * CUISelectPackageItemBox: a 387x283 frame, its lists and buttons placed by
- * OnCreate.
+ * The package item box: a 387x283 frame, its lists and buttons placed by the client's create step.
  */
 :host {
 	top: 0;
@@ -85,7 +84,7 @@
 	background-color: transparent;
 }
 
-/* Two CUIListBoxEx, rows 34 high: the tabs at (1, 17), 172x238, their
+/* Two list boxes, rows 34 high: the tabs at (1, 17), 172x238, their
    scroll bar on the left; the items at (173, 17), 213x238, the scroll bar
    on the right */
 #SelectPackageItemBox .list {
@@ -179,7 +178,7 @@
 	text-shadow: 1px 1px #e7e7e7;
 }
 
-/* DrawButtonBar(2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */
+/* The button bar 2: btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */
 #SelectPackageItemBox .btnbar {
 	position: absolute;
 	left: 0;
@@ -203,7 +202,7 @@
 	right: 0;
 }
 
-/* CUIBasicButton: btn_<state>_left, _mid tiled, _right, 42x20 (SetAutoWidth
+/* Basic button: btn_<state>_left, _mid tiled, _right, 42x20 (SetAutoWidth
    widens it only past the width of its label in Gulim, so "Confirm" in Arial
    runs over its edges); the label centred, in black over a lighter copy one
    pixel down and right (white under black when hovered) */

@@ -4,10 +4,7 @@
  * A map's pools of light: effect id 703 (EF_CIRCLELIGHT, the light over the Midgard camp's and the
  * Splendide fields' wells and shrines), placed by a map's .rsw.
  *
- * Written for roBrowser to draw what the official client draws. It is checked triangle by triangle against
- * the reference port of the client's effect (CRagEffect's TexturedBeams and FreezingCircle, their PP_BOBBING
- * and PP_3DAURA_2 primitives), frame by frame (tests/renderer/MapCircleLightDiff.test.js), and against the
- * client's own frames (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn:
  * - Three ten-sided cones of effect\alpha_upper.tga, from the ground 40 up, each a little wider than the one
@@ -42,7 +39,7 @@ const MOTE_COLORS = [[255, 255, 255]];
 const WALL_MOTE_COLORS = [[70, 120, 100]];
 const SOURCE_BLEND = 5;
 const DESTINATION_BLEND = 2;
-/** the cones: their sides, height, alpha, and how much wider they are at the ground (g_effectIconRadius) */
+/** the cones: their sides, height, alpha, and how much wider they are at the ground */
 const SIDES = 10;
 const BEAM_HEIGHT = 40;
 const BEAM_ALPHA = 30;

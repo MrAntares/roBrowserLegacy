@@ -1,7 +1,7 @@
 /**
  * UI/GUI/TextLinks.js
  *
- * What a click on a markup link does (UITextViewer::Activate), for the
+ * What a click on a markup link does, for the
  * windows that show TextMarkup links.
  */
 
@@ -52,7 +52,7 @@ function openNavigation(info, name) {
 /**
  * URL: the client opens it with the system's browser; here a new tab,
  * web addresses only. The client splits the link's info at its commas
- * (SplitTextLinkArguments) and opens the first part (Activate: GetLine(0)),
+ * and opens the first part,
  * so a comma ends the address there too.
  *
  * @param {string} info
@@ -65,7 +65,7 @@ function openUrl(info) {
 }
 
 /**
- * Quest: the quest window on that quest (CRenewQuestMgr::ShowQuestInfo).
+ * Quest: the quest window on that quest.
  * Looked up when clicked: the quest window imports the windows that use
  * these links.
  *
@@ -83,7 +83,7 @@ function openQuest(info) {
 }
 
 /**
- * Tip: the tip box on that tip (UITipboxWnd::ShowTip). Looked up when
+ * Tip: the tip box on that tip. Looked up when
  * clicked: the tip box uses these links.
  *
  * @param {string} info - the tip id
@@ -100,7 +100,7 @@ function openTip(info) {
 }
 
 /**
- * A tip tag in a chat line (UIItemTagButton with a tip): the tip box on
+ * A tip tag in a chat line (an item tag button with a tip): the tip box on
  * that tip
  *
  * @param {MouseEvent} event

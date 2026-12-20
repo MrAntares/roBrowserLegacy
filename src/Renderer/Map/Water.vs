@@ -20,7 +20,7 @@ float clientSine(float degrees) {
     return sin(radians(trunc(degrees)));
 }
 
-// GroundGeometry::DrawWaterCell: the wave height at a diagonal (column + row)
+// The wave height at a diagonal (column + row)
 float waveHeight(float diagonal) {
     return aPosition.y + clientSine(diagonal * uWavePitch + uWavePhase) * uWaveHeight;
 }
@@ -30,7 +30,7 @@ void main(void) {
     float corner = (aPosition.x + aPosition.z) * 0.5 - aDiagonal;
     float middle = waveHeight(aDiagonal);
 
-    // BuildWaterPrimitive: no water on the cell this frame when no ground corner is below the middle
+    // No water on the cell this frame when no ground corner is below the middle
     if (!(aGround > middle)) {
         gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
         vTextureCoord = aTextureCoord;

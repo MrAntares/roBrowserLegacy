@@ -5,9 +5,7 @@
  * (EF_GLOW2), 702 (EF_GLOW12, the glow of Manuk's crystals) and 701 (EF_GLOW11, the teal glow of Morocc's
  * caves and Manuk), placed by a map's .rsw.
  *
- * Written for roBrowser to draw what the official client draws. It is checked triangle by triangle
- * against the reference port of the client's effect (CRagEffect's TexturedAura), frame by frame
- * (tests/renderer/MapGlowDiff.test.js), and against the client's own frames (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * How a glow behaves:
  * - It is one texture (effect\glow01.bmp, glow02.bmp, "glow12b .bmp" or glow11.bmp) on a square facing the camera, centred on

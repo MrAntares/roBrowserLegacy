@@ -2,16 +2,12 @@
  * Renderer/Effects/Rag/ShieldBoomerang.js
  *
  * A shield thrown at a target that comes back, leaving a short trail: EF_SHIELDBOOMERANG, EF_SHIELDBOOMERANG2 and
- * EF_SHIELDBOOMERANG4 (CRagEffect's TexturedShieldThrow, its PP_SHIELDBOOMERANG primitive moved by
- * PrimShieldBoomerang), and shields flung past the character, EF_SHIELDBOOMERANG3 (ShieldBoomerang3, its
- * PP_SHIELDBOOMERANG3 primitives moved by PrimShieldBoomerang3), and the blue ivy of Tanji: EF_TANJI (TANJI, a
- * PP_SHIELDBOOMERANG too) and EF_TANJI2 (TANJI2, its PP_TANJI2 moved by PrimTanji2), 6 ids, all drawn by
- * RenderFieldPanel; and the puff of air EF_TANJI2 leaves, EF_AIRTEXTURE (AirTexture, its PP_AIRTEXTURE drawn by
- * RenderRing).
+ * EF_SHIELDBOOMERANG4 (its PP_SHIELDBOOMERANG primitive), and shields flung past the
+ * character, EF_SHIELDBOOMERANG3 (its PP_SHIELDBOOMERANG3 primitives), and the blue ivy
+ * of Tanji: EF_TANJI (a PP_SHIELDBOOMERANG too) and EF_TANJI2 (its PP_TANJI2), 6 ids; and the puff
+ * of air EF_TANJI2 leaves, EF_AIRTEXTURE (its PP_AIRTEXTURE primitive).
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/ShieldBoomerangDiff.test.js checks
- * every id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound,
- * and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: the shield's picture (EF_SHIELDBOOMERANG2 another, EF_SHIELDBOOMERANG4 an item's), a square 7 across
  * facing the camera, blended, turning 15 degrees a tick. Thrown from 8 above the character's feet, it flies 2 a tick
@@ -31,7 +27,6 @@
  * The puff (emp shock.tga, blue (60, 60, 255), added) is a square standing where it was put, across the way from the
  * player to it, 5 from its middle to each corner and widening 0.1 a tick for 49 ticks; it brightens 50 a tick over 5
  * ticks, then fades 3 a tick.
- * tests/renderer/AirTextureDiff.test.js checks it against the reference port of its case.
  *
  * The numbers are single precision, rounded at each step (Math.fround), with the client's sine and cosine
  * tables. Random numbers: the direction of each of EF_SHIELDBOOMERANG3's shields, and which way EF_TANJI's veers
@@ -516,7 +511,7 @@ export class Puff extends Primitive {
 	}
 }
 
-/** EF_AIRTEXTURE (CRagEffect's AirTexture): a puff of air where it was put, launched on the player */
+/** EF_AIRTEXTURE (the client's AirTexture): a puff of air where it was put, launched on the player */
 export class AirTextureEffect extends Effect {
 	OnProcess() {
 		const player = this.state.parent;

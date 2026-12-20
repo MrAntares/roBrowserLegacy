@@ -3,9 +3,7 @@
  *
  * A map's chimney smoke: effect id 44 (EF_SMOKE), placed by a map's .rsw (152 on Prontera alone).
  *
- * Written for roBrowser to draw what the official client draws. It is checked quad by quad against a
- * capture of the client (tests/db/ClientEffectCapture.test.js, c44) and against the reference port of the
- * client's smoke, frame by frame (tests/renderer/MapSmokeDiff.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * How the smoke behaves:
  * - It has 4 puffs, each the sprite 이팩트\굴뚝연기 (chimney smoke) playing its action. A puff draws nothing

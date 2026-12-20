@@ -1,14 +1,14 @@
 /**
  * @module Renderer/Effects/RagEffect/Footprints
  *
- * CPc::UpdateFootprints (RagEffect.cpp): the footprints a player leaves on the ground. CPc::Render calls it
+ * The footprints a player leaves on the ground. The client's player render calls it
  * with kind 1 while the actor's option has the chase walk bit (IsChaseWalking, 0x4000: Chase Walk) and with
  * kind 2 while its render.flags has 0x8000 (EF_RUN sets it: Taekwon's Running). Every `interval` updates it
  * launches EF_FOOT / EF_FOOT2 (kind 1, every 12) or EF_FOOT3 / EF_FOOT4 (kind 2, every 7, once the run is past
  * its first frames) where the last print was, turned the way the player went: LaunchDummyEffect with 333
  * frames, whose value is the angle.
  *
- * The client calls it from each frame's Render while g_updateTick > 0; here it runs once per 60 Hz client
+ * The client calls it from each frame's render while its update tick is above 0; here it runs once per 60 Hz client
  * tick, from the entity's render call (EntityRender), so it goes on while the player is drawn invisible.
  */
 
@@ -29,13 +29,13 @@ const EF_FOOT4 = 448;
 const MAX_CATCH_UP = 30;
 
 /**
- * One CPc::UpdateFootprints call
+ * One footprints update
  *
- * @param {object} state the CPc members: counter (footprintCounter), position (footprintPosition)
+ * @param {object} state the player members: counter (footprintCounter), position (footprintPosition)
  * @param {{x: number, y: number, z: number}} position the actor's render.position
  * @param {number} kind 1 chase walk, 2 running
  * @param {number} runStartTick the actor's render.runStartTick (kind 2)
- * @param {function(object, number, number, number)} launch CGameMode::LaunchDummyEffect
+ * @param {function(object, number, number, number)} launch the dummy effect launcher
  */
 export function updateFootprints(state, position, kind, runStartTick, launch) {
 	const interval = kind !== 1 ? 7 : 12;
@@ -94,12 +94,12 @@ function copy(target, source) {
 }
 
 /**
- * CPc::Render's footprints for a roBrowser entity, once per client tick since its last call
+ * A player's footprints for a roBrowser entity, once per client tick since its last call
  *
  * @param {Entity} entity
  */
 export function stepFootprints(entity) {
-	// CPc only: players, not their afterimages
+	// players only, not their afterimages
 	if (entity.objecttype !== 0 || entity.isAfterimage || !entity.position) {
 		return;
 	}

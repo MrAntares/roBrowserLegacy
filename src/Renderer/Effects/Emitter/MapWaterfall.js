@@ -4,10 +4,7 @@
  * A map's little waterfalls: effect id 821 (EF_WATERFALL_ANI, the falls of Brasilis and its dungeon, and of
  * Malaya's fields), placed by a map's .rsw.
  *
- * Written for roBrowser to draw what the official client draws. It is checked triangle by triangle against
- * the reference port of the client's effect (CRagEffect's WaterBubble, its PP_WATERFALL_PANELS primitive),
- * frame by frame (tests/renderer/MapWaterfallDiff.test.js), and against the client's own frames
- * (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, for a fall as wide as the record says (40 if it says less than 20), turned as it says: four
  * panels playing animations of 30 frames (27 for the bubbles), a frame a tick, at alpha 230 over what is

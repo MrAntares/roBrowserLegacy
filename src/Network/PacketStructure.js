@@ -7059,7 +7059,7 @@ PACKET.ZC.SPIRITS = function PACKET_ZC_SPIRITS(fp, end) {
 };
 PACKET.ZC.SPIRITS.size = 8;
 
-// 0xb73: a Soul Reaper's / Soul Ascetic's soul energy (CGameMode::ReceiveSoulEnergy's ActorValuePacket)
+// 0xb73: a Soul Reaper's / Soul Ascetic's soul energy (an actor value packet)
 PACKET.ZC.SOULENERGY = function PACKET_ZC_SOULENERGY(fp, end) {
 	this.AID = fp.readULong();
 	this.num = fp.readShort();
@@ -11088,7 +11088,7 @@ PACKET.ZC.NOTIFY_ACT3 = function PACKET_ZC_NOTIFY_ACT3(fp, end) {
 	this.attackMT = fp.readLong();
 	this.attackedMT = fp.readLong();
 	this.damage = fp.readLong();
-	this.isSPDamage = fp.readUChar(); // blue numbers (0xFF1E90FF, CGameActor AM_ATTACKED_*)
+	this.isSPDamage = fp.readUChar(); // blue numbers (0xFF1E90FF, AM_ATTACKED_*)
 	this.count = fp.readShort();
 	this.action = fp.readUChar();
 	this.leftDamage = fp.readLong();
@@ -11167,7 +11167,7 @@ PACKET.ZC.MSG_STATE_CHANGE3 = function PACKET_ZC_MSG_STATE_CHANGE3(fp, end) {
 };
 PACKET.ZC.MSG_STATE_CHANGE3.size = 24;
 
-// Battleground queue (CEntryQueueMgr). Queue names are the 24-byte
+// Battleground queue. Queue names are the 24-byte
 // BattleFieldName of EntryQueueList.lub; the client sends at most 23 of them.
 
 // 0x8d7
@@ -16600,7 +16600,7 @@ PACKET.ZC.CONFIG_INFO_ALL = function PACKET_ZC_CONFIG_INFO_ALL(fp, end) {
 };
 PACKET.ZC.CONFIG_INFO_ALL.size = 10;
 
-// 0xbf3: the completion of quests the adventure guide shows (CRenewQuestMgr::SendQuestStatusRequest)
+// 0xbf3: the completion of quests the adventure guide shows (the quest status request)
 PACKET.CZ.QUEST_STATUS_REQ = function PACKET_CZ_QUEST_STATUS_REQ() {
 	this.questIds = [];
 };
@@ -16615,7 +16615,7 @@ PACKET.CZ.QUEST_STATUS_REQ.prototype.build = function () {
 	return pkt;
 };
 
-// 0xbf4: {questId, state} each, 1 being completed (CGameMode::ReceiveQuestStates)
+// 0xbf4: {questId, state} each, 1 being completed
 PACKET.ZC.QUEST_STATUS_LIST = function PACKET_ZC_QUEST_STATUS_LIST(fp, end) {
 	this.states = [];
 	while (end - fp.tell() >= 5) {
@@ -16653,7 +16653,7 @@ PACKET.ZC.VIEW_CAMERAINFO = function PACKET_ZC_VIEW_CAMERAINFO(fp) {
 PACKET.ZC.VIEW_CAMERAINFO.size = 15;
 
 /*
- * Rune tablet (UIRuneSystemWnd, clients from 2023-08-02; rewards from 2024-10-16)
+ * Rune tablet (clients from 2023-08-02; rewards from 2024-10-16)
  */
 
 // 0x0bcb - CZ_RUNE_REQ_TAG_INFO: the activated runes and sets of a tag (episode)

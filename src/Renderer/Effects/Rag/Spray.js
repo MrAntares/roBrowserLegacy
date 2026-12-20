@@ -2,13 +2,9 @@
  * Renderer/Effects/Rag/Spray.js
  *
  * Squares sprayed out from a spot in every direction: Intimidate's (EF_INTIMIDATE to EF_INTIMIDATE4) and the item
- * pictures of the coin effects (EF_RG_COIN to EF_RG_COIN7, EF_RG_COIN_BLUE, EF_RG_COIN_BLUE_2), 13 ids
- * (CRagEffect's WhiteSpray, TexturedSpray and TexturedSprayKind, their PP_INTIMIDATE primitive moved by
- * PrimIntimidate and drawn by RenderOrbitSquare).
+ * pictures of the coin effects (EF_RG_COIN to EF_RG_COIN7, EF_RG_COIN_BLUE, EF_RG_COIN_BLUE_2), 13 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/SprayDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sounds and
- * what it does to the caster, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: on the first tick, some sets (8 to 30) of four squares at the effect's spot (its deltaPos), each
  * set its own picture. Each square waits a while at random, then flies out from 12 away along a random direction,
@@ -224,7 +220,7 @@ const WHITE = {
 	4: { texture: 'effect\\white03.bmp', size: 3, start: () => [-30 - random(20), toInt8((rt.rand() % 3) + 3)] }
 };
 
-/** a coin effect's pictures (TexturedSprayKind) take the client's looks by kind */
+/** a coin effect's pictures take the client's looks by kind */
 const COIN_LOOKS = { 0: 2, 1: 6, 7: 7, 8: 8, 9: 9, coin: 1 };
 
 const ITEMS = '\xc0\xaf\xc0\xfa\xc0\xce\xc5\xcd\xc6\xe4\xc0\xcc\xbd\xba\\item\\';

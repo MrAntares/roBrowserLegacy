@@ -2,13 +2,9 @@
  * Renderer/Effects/Rag/BottomDust.js
  *
  * Spinning squares of dust or fire on the ground under a character, with white ripples spreading from it: a whirl of
- * dust (EF_BOTTOM_ANI) and three of flame (EF_BOTTOM_BLOODYLUST), 2 ids (CRagEffect's TorchDustRing, its
- * PP_TEXTURE_SPIN primitive drawn by RenderGroundSquare, MapWaterBelow's WaterPool; and WhiteRingRipple's rings,
- * CastRing's).
+ * dust (EF_BOTTOM_ANI) and three of flame (EF_BOTTOM_BLOODYLUST), 2 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/BottomDustDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: a square 18 from its middle to its corners (breathing between 0.8 and 1.0 of that), 2 above the
  * character's feet, added at 200, turning 6 degrees a tick, its breath 3; its picture a frame every 4 ticks, over

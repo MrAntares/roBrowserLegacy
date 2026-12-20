@@ -1,7 +1,7 @@
 /**
  * UI/Components/DressRoom/DressRoomData.js
  *
- * The dress room's four lists (UISecondCostumeWnd::LoadLists), from the
+ * The dress room's four lists, from the
  * client's lua files/dressroom/dress_f.lub and jobdresslist.lub.
  *
  * The client asks `_get_DressHeadPaletteList(sex, index)` and its siblings,
@@ -26,7 +26,7 @@ export const TABS = Object.freeze([
 ]);
 
 /**
- * The table of a sex: `_f` for 0 (female), `_m` for 1, as CSession::GetCurrentSex counts
+ * The table of a sex: `_f` for 0 (female), `_m` for 1, as the client counts the sex
  *
  * @param {string} table
  * @param {number} sex
@@ -64,7 +64,7 @@ export function readEntries(list) {
 }
 
 /**
- * UISecondCostumeWnd::FindEntryIndex: the row holding a value, the first one when none does
+ * The row holding a value, the first one when none does
  *
  * @param {Array<{value: number}>} entries
  * @param {number} value
@@ -76,7 +76,7 @@ export function findEntryIndex(entries, value) {
 }
 
 /**
- * UISecondCostumeWnd::SelectedEntryValue: the selected row's value, 0 without one
+ * The selected row's value, 0 without one
  * (a job missing from _DressList wears its own clothes)
  *
  * @param {Array<{value: number}>} entries
@@ -88,7 +88,7 @@ export function selectedValue(entries, selected) {
 }
 
 /**
- * EquipmentResourceMgr::GetHeadName / GetHeadPalName: Doram sprites only cover
+ * Doram sprites only cover
  * hairstyles 1..10 (anything outside draws style 10).
  */
 export const DORAM_HEAD_MIN = 1;

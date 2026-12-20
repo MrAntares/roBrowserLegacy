@@ -3,13 +3,9 @@
  *
  * Sprites flown from the caster to the target: the Mage's Fire Ball (EF_FIREBALL), the volleys of three waves of
  * fireballs (EF_FIREBALL2 tinted, EF_FIREBALL4 blue, EF_FIREBALL5 pale) and the rocket punches (EF_FIREBALL3,
- * EF_FIREBALL6 green), and the spears of Spear Boomerang (EF_SPEARBMR), 7 ids (CRagEffect's FireBall,
- * ShadedFireballVolley, BlueFireballVolley, PaleFireballVolley, RocketPunch, GreenRocketPunch and SpearBmr, their
- * PP_3DPARTICLE primitives moved by Prim3DParticle).
+ * EF_FIREBALL6 green), and the spears of Spear Boomerang (EF_SPEARBMR), 7 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/FireballsDiff.test.js checks every id
- * against the reference port of its CRagEffect case, quad by quad and frame by frame with the client's sprites,
- * sounds included, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: on given ticks a sprite (SpriteEffect's EffectSprite) is set off from the caster, 15 up, facing the
  * target (the effect's deltaPos), to cover the way there in 20 ticks (the spears: 15); it is gone once within 3 of it or when its time

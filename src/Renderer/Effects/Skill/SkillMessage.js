@@ -1,14 +1,13 @@
 /**
  * Renderer/Effects/Skill/SkillMessage.js
  *
- * A skill's damage (ZC_NOTIFY_SKILL) on its caster, as the official client plays it (RenderObject.cpp):
- *   - CGameActor::IsSkillWithoutAction: the skills whose caster takes no motion for their splash;
- *   - CGameActor::ProcessSkillMessage, the caster's AM_SKILL: its motion, its effects toward the target
- *     (CSession::PlaySkillEffect, the skill's hit effect) and one ActorDamageMessage a hit sent to the target, timed
+ * A skill's damage (ZC_NOTIFY_SKILL) on its caster, as the official client plays it:
+ *   - the skills whose caster takes no motion for their splash;
+ *   - the caster's AM_SKILL: its motion, its effects toward the target
+ *     (the skill's hit effect) and one ActorDamageMessage a hit sent to the target, timed
  *     from the caster's attack motion, with the hit and follow effects the target plays as it lands.
  *
- * Written for roBrowser to do what the official client does, checked call by call against the reference port
- * (tests/reference/gen/SkillMessage.gen.js) in tests/renderer/SkillMessageDiff.test.js.
+ * Written for roBrowser to do what the official client does, checked call by call against the client.
  */
 
 import { EF } from '../RagEffect/RagEffectData.js';
@@ -18,7 +17,7 @@ import SK from 'DB/Skills/SkillConst.js';
 
 const f32 = Math.fround;
 
-/** CombatTypes.h: the damage types */
+/** The damage types */
 const DMG_ENDURE = 4;
 const DMG_SPLASH = 5;
 const DMG_SINGLE = 6;
@@ -42,7 +41,7 @@ const MULTI_HIT_TYPES = new Set([DMG_MULTI_HIT, DMG_MULTI_HIT_ENDURE, DMG_MULTI_
 /** ... and those whose further hits are sent */
 const REPEATED_TYPES = new Set([DMG_SINGLE, DMG_MULTI_HIT, DMG_MULTI_HIT_ENDURE, DMG_MULTI_HIT_CRITICAL]);
 
-/** ActorEnums.h: the messages */
+/** The messages */
 const AM_SETPOS = 14;
 const AM_WILL_BE_ATTACKED = 27;
 const AM_SETCOUNT = 44;
@@ -55,19 +54,19 @@ const AM_ATTACKED_CRITICAL = 93;
 const AM_ATTACKED_SKILL = 96;
 const AM_ATTACKEDNOMOTION_SKILL = 97;
 const AM_ATTACKED_MANYTIMES_CRITICAL = 148;
-/** ActorEnums.h: the states and sprite actions */
+/** The states and sprite actions */
 const ST_ATTACK = 2;
 const ST_ATTACK2 = 9;
 const SPRITE_ACTION_ATTACK2 = 0x58;
 const SPRITE_ACTION_SKILL = 0x60;
-/** ModeMessage.h, Camera.h: the game mode's camera shake */
+/** The game mode's camera shake */
 const MM_QUAKE = 122;
 const CAMERA_SHAKE_DEFAULT = 0;
-/** TalkType.h: the "minimize effects" option (/mineffect) */
+/** The "minimize effects" option (/mineffect) */
 const TT_MIN_EFFECT_ON_OFF = 229;
-/** NoticeEnums.h: a monster's object type */
+/** A monster's object type */
 const NPC_MOB_TYPE = 5;
-/** JobId.h: the archer skeletons, whose hits land 192 ms later */
+/** The archer skeletons, whose hits land 192 ms later */
 const JT_ARCHER_SKELETON = 1016;
 const JT_G_ARCHER_SKELETON = 1420;
 /** the most hits a message keeps (more are one) */
@@ -107,7 +106,7 @@ const SKILLS_WITHOUT_ACTION = new Set([
 	SK.ABC_CHAIN_REACTION_SHOT
 ]);
 
-/** the skills whose caster's arrow is not drawn (with those its CSkillAction says) */
+/** the skills whose caster's arrow is not drawn (with those its skill action says) */
 const NO_ARROW_SKILLS = new Set([SK.SC_TRIANGLESHOT, SK.ABC_CHAIN_REACTION_SHOT, SK.ABC_FRENZY_SHOT]);
 
 /** the splash skills whose message carries the skill's hit and follow effects (FindSkillEffectId, ...FollowEffect) */
@@ -285,7 +284,7 @@ const FOLLOW_EACH_HIT = new Set([
 	SK.MH_BLAZING_AND_FURIOUS
 ]);
 
-/** a frame sequence's duration that is the actor's skill animation value (CSession::FindActorSkillAnimationValue) */
+/** a frame sequence's duration that is the actor's skill animation value */
 const SKILL_ANIMATION = 'skill animation';
 
 /**
@@ -494,7 +493,7 @@ function changeFurtherHit(message, skillId, previous) {
 
 export const SkillMessageMethods = {
 	/**
-	 * CGameActor::IsSkillWithoutAction
+	 * Skills without an action
 	 *
 	 * @param {number} skillId
 	 * @return {boolean}
@@ -504,7 +503,7 @@ export const SkillMessageMethods = {
 	},
 
 	/**
-	 * CGameActor::ProcessSkillMessage, on the caster
+	 * The skill message, on the caster
 	 *
 	 * @param {object} sender
 	 * @param {object} info ActorSkillInfo: type, hitCount, skillId, level, damage, targetAid, cellX, cellY,
@@ -727,7 +726,7 @@ export const SkillMessageMethods = {
 			return;
 		}
 
-		// the further hits, g_multiHitInterval apart (Pierce's 80 ms more), each with the running total
+		// the further hits, the client's multi-hit interval apart (Pierce's 80 ms more), each with the running total
 		const kicks = skillId in FIRST_MESSAGES && FIRST_MESSAGES[skillId][0] === AM_WILL_BE_ATTACKED2;
 		let total = damage;
 		for (let hit = 1; hit < hitCount; hit++) {

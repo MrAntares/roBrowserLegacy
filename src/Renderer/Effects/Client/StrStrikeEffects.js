@@ -1,28 +1,26 @@
 /**
  * Renderer/Effects/Client/StrStrikeEffects.js
  *
- * Skill strikes the client draws with its CEffect classes (EffectLists), each a .str or a few played by .str
+ * Skill strikes the client draws with its effect classes, each a .str or a few played by .str
  * particles:
- * - Savage Impact (EF_SAVAGE_IMPACT 1837, CSavageImpactEffect): its slash at the target, turned on the screen
+ * - Savage Impact (EF_SAVAGE_IMPACT 1837): its slash at the target, turned on the screen
  *   toward the caster;
  * - Crimson Arrow, Rhythm Shooting, Frenzy Shot, Unlucky Rush and Judgement Cross (EF_CRIMSONARROW 1756,
- *   EF_RHYTHMSHOOTING_SHOT 2074, EF_FRENZY_SHOT 2114, EF_UNLUCKY_RUSH 2154, EF_JUDGEMENT_CROSS_SHOT 2195,
- *   CCrimsonArrowEffect): a shot at the target, turned on the screen toward the caster (or away from it);
- * - Petitio (EF_PETITIO 1911, CPetitioEffect): its ground and its strike, with a shake on the sixth frame;
- * - Eternal Slash (EF_ETERNAL_SLASH 1912, CEternalSlashAttackEffect): its ground and its slash;
- * - Eternal Slash's count (EF_ETERNAL_SLASH_COUNT 1913, CEternalSlashCountEffect): the number 1 to 5 (the
+ *   EF_RHYTHMSHOOTING_SHOT 2074, EF_FRENZY_SHOT 2114, EF_UNLUCKY_RUSH 2154, EF_JUDGEMENT_CROSS_SHOT 2195):
+ *   a shot at the target, turned on the screen toward the caster (or away from it);
+ * - Petitio (EF_PETITIO 1911): its ground and its strike, with a shake on the sixth frame;
+ * - Eternal Slash (EF_ETERNAL_SLASH 1912): its ground and its slash;
+ * - Eternal Slash's count (EF_ETERNAL_SLASH_COUNT 1913): the number 1 to 5 (the
  *   effect's level) over the character;
- * - Second Faith and Second Judgement's hits (EF_SECOND_FAITH_HIT 2080, EF_SECOND_JUDGEMENT 2082,
- *   CRandomHitEffect): one of three hits in turn, each placed, turned and delayed its own way;
- * - Fallen Angel's feathers (EF_FALLEN_ANGEL 1140, CFallenAngelEffect): a .str drifting the way the character
+ * - Second Faith and Second Judgement's hits (EF_SECOND_FAITH_HIT 2080, EF_SECOND_JUDGEMENT 2082):
+ *   one of three hits in turn, each placed, turned and delayed its own way;
+ * - Fallen Angel's feathers (EF_FALLEN_ANGEL 1140): a .str drifting the way the character
  *   moved since it opened;
- * - Floral Flare Road (EF_FLORAL_FLARE_ROAD 1804, CFloralFlareRoad): its ground, and fifteen flares at random
+ * - Floral Flare Road (EF_FLORAL_FLARE_ROAD 1804): its ground, and fifteen flares at random
  *   places about it, one every 300 ms.
  *
- * Written for roBrowser to draw what the official client draws (its SavageImpactEffect.cpp,
- * CrimsonArrowEffect.cpp, PetitioEffect.cpp, EternalSlashAttackEffect.cpp, EternalSlashCountEffect.cpp,
- * RandomHitEffect.cpp, FallenAngelEffect.cpp and FloralFlareRoad.cpp), checked frame by frame against the
- * reference port of those classes (tests/renderer/StrStrikeEffectsDiff.test.js). The numbers are single
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the
+ * client's own frames. The numbers are single
  * precision, rounded at each step, and random numbers come from the client's rand() in the client's order.
  */
 
@@ -111,7 +109,7 @@ class SingleStr extends CEffect {
 }
 
 /**
- * Savage Impact (CSavageImpactEffect): the .str savage_impact 12 units over the target, turned the way the
+ * Savage Impact: the .str savage_impact 12 units over the target, turned the way the
  * caster is from it on the screen
  */
 export class SavageImpact extends CEffect {
@@ -145,7 +143,7 @@ export class SavageImpact extends CEffect {
 	}
 }
 
-/** each shot of CCrimsonArrowEffect: its .str, its offset (none: left as it is), whether it points away, its sound */
+/** each Crimson Arrow shot: its .str, its offset (none: left as it is), whether it points away, its sound */
 const SHOTS = {
 	[EF.EF_CRIMSONARROW]: ['crimsonarrow\\crimsonarrow\\crimsonarrow.str', -13, false, 'effect\\AG_CRIMSON_ARROW1.wav'],
 	[EF.EF_RHYTHMSHOOTING_SHOT]: [
@@ -160,7 +158,7 @@ const SHOTS = {
 };
 
 /**
- * A shot (CCrimsonArrowEffect): its .str at the target, moved up by its offset, turned the way the caster is
+ * A shot (Crimson Arrow family): its .str at the target, moved up by its offset, turned the way the caster is
  * from it on the screen (or the other way)
  */
 export class CrimsonArrow extends SingleStr {
@@ -194,7 +192,7 @@ export class CrimsonArrow extends SingleStr {
 	}
 }
 
-/** Petitio (CPetitioEffect): its ground and its strike 12 units over the character, a shake on the sixth frame */
+/** Petitio: its ground and its strike 12 units over the character, a shake on the sixth frame */
 export class Petitio extends CEffect {
 	constructor() {
 		super(0);
@@ -234,7 +232,7 @@ export class Petitio extends CEffect {
 	}
 }
 
-/** Eternal Slash (CEternalSlashAttackEffect): its ground and its slash, 13 units over the character */
+/** Eternal Slash: its ground and its slash, 13 units over the character */
 export class EternalSlash extends CEffect {
 	constructor() {
 		super(0);
@@ -280,7 +278,7 @@ export class EternalSlash extends CEffect {
 	}
 }
 
-/** Eternal Slash's count (CEternalSlashCountEffect): the number (the level, 1 to 5) 25 units over the character */
+/** Eternal Slash's count: the number (the level, 1 to 5) 25 units over the character */
 export class EternalSlashCount extends SingleStr {
 	Open() {
 		if ((toUint32(this.effectLevel) - 1) >>> 0 > 4) {
@@ -304,17 +302,17 @@ export class EternalSlashCount extends SingleStr {
 	}
 }
 
-/** where each of CRandomHitEffect's three hits goes: across, up, its turn */
+/** where each of the random hit effect's three hits goes: across, up, its turn */
 const HITS = [
 	[0, -7, 0],
 	[4, -6, 320],
 	[-4, -5, 40]
 ];
-/** the hit the next CRandomHitEffect plays (the client's static, shared by both skills) */
+/** the hit the next random hit effect plays (the client's static, shared by both skills) */
 let nextHit = 0;
 
 /**
- * Second Faith and Second Judgement's hits (CRandomHitEffect): each effect plays the next of three hits, placed
+ * Second Faith and Second Judgement's hits: each effect plays the next of three hits, placed
  * by its offset, turned, and 200 ms later than the one before
  */
 export class RandomHit extends CEffect {
@@ -366,7 +364,7 @@ export class RandomHit extends CEffect {
 }
 
 /**
- * Fallen Angel's feathers (CFallenAngelEffect): the .str Penne, moving 0.09 units a frame the way the
+ * Fallen Angel's feathers: the .str Penne, moving 0.09 units a frame the way the
  * character has moved since it opened, drawn on the screen from 80 pixels higher
  */
 export class FallenAngel extends CEffect {
@@ -409,8 +407,8 @@ export class FallenAngel extends CEffect {
 	}
 
 	/**
-	 * the feathers moved with the character's fast move (the client's AM_FASTMOVE, GameObject.cpp:4477, calls
-	 * it with the new cell): up by the camera distance the map was entered with (g_cameraDistance)
+	 * the feathers moved with the character's fast move (the client's AM_FASTMOVE, calls
+	 * it with the new cell): up by the camera distance the map was entered with
 	 */
 	SetPosition(position) {
 		const y = f32(position.y + f32(f32(f32(rt.g_cameraDistance - 230) * 0.0625) + 10));
@@ -434,7 +432,7 @@ export class FallenAngel extends CEffect {
 }
 
 /**
- * Floral Flare Road (CFloralFlareRoad): its ground, and fifteen flares 300 ms apart, each up to 19 units off
+ * Floral Flare Road: its ground, and fifteen flares 300 ms apart, each up to 19 units off
  * the character across and along at random, freed once played; all drawn from 80 pixels higher. It lives while
  * its character does.
  */

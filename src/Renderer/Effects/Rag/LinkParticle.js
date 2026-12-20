@@ -1,11 +1,9 @@
 /**
  * Renderer/Effects/Rag/LinkParticle.js
  *
- * The links' soul lights (EF_LINKPARTICLE, EF_LINKPARTICLE2), 2 ids (CRagEffect's TexturedTumbleOrb, its
- * PP_SPIRAL_FADE primitive moved by PrimSpiralFade and "drawn" by RenderLaunchEffects).
+ * The links' soul lights (EF_LINKPARTICLE, EF_LINKPARTICLE2), 2 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/LinkParticleDiff.test.js checks every
- * id against the reference port of its CRagEffect case, frame by frame, with the soul lights it sends.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * Nothing is drawn by the spiral itself: it is a point 25 up circling the caster a turn every 60 ticks (EF_LINKPARTICLE2
  * has two, one each way), 5 out and a twentieth further each tick (to the whole unit). While it has not passed its

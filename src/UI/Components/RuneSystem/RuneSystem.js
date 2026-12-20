@@ -1,13 +1,13 @@
 /**
  * UI/Components/RuneSystem/RuneSystem.js
  *
- * The rune tablet window (UIRuneSystemWnd, WID_RUNESYSTEMWND), opened by the
+ * The rune tablet window opened by the
  * server (ZC_RUNE_UI_TOGGLE): three tabs on the left (rune sets, runes,
  * decomposition) with a tag (episode) bar and a list, the selection's page on
  * the right. A set page has its own tabs: set effects, collection rewards,
  * upgrade. The client's child windows draw on the frame's surface, so the
  * body is one canvas painted in their order; the mouse goes to the child
- * under it as UIWindowMgr would send it.
+ * under it as the client's window manager would send it.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -69,7 +69,7 @@ export const HEIGHT = 539;
 /** RuneSystemTab */
 export const TAB = Object.freeze({ RUNESET: 0, RUNE: 1, DECOMPOSE: 2 });
 
-/** The window's button ids (UIRuneSystemWindows.h) */
+/** The window's button ids */
 export const BUTTON = Object.freeze({
 	UNEQUIP: 344,
 	DECOMPOSE: 407,
@@ -84,14 +84,14 @@ export const BUTTON = Object.freeze({
 	RADIO_2: 'radio1'
 });
 
-/** g_runeSetSlotX, g_runeSetSlotY: a set's six runes on its page */
+/** The places of a set's six runes on its page */
 export const SLOT_X = [87, 201, 19, 269, 87, 201];
 export const SLOT_Y = [70, 70, 207, 207, 344, 344];
 
-/** The reward buttons (UIRuneSet_Info::OnCreate), the seventh at (377, 207) */
+/** The reward buttons (set page), the seventh at (377, 207) */
 const REWARD_X = [398, 486, 540, 540, 486, 398, 377];
 const REWARD_Y = [97, 122, 197, 290, 365, 391, 207];
-/** The reward icons UIRuneSet_Info::Paint draws, by item 1..6 */
+/** The reward icons the set page draws, by item 1..6 */
 const REWARD_ICON_X = [0, 417, 505, 559, 559, 505, 417];
 const REWARD_ICON_Y = [0, 116, 141, 216, 309, 384, 410];
 
@@ -106,11 +106,11 @@ RuneSystem.render = () => htmlText;
 RuneSystem.captureKeyEvents = true;
 
 /**
- * The window's state (UIRuneSystemWnd and its children's members)
+ * The window's state
  */
 const _state = {
 	tab: TAB.RUNESET,
-	// m_lists: rune sets under the equipped set and tags, runes under the tags, decomposable items
+	// The lists: rune sets under the equipped set and tags, runes under the tags, decomposable items
 	lists: [createList(0, 158, 283, 345, 68), createList(0, 76, 283, 427, 47), createList(0, 44, 283, 459, 45)],
 	firstTag: 0,
 	nextTick: 0,
@@ -153,7 +153,7 @@ RuneSystem.init = function init() {
 	_ctx = canvas.getContext('2d', { willReadFrequently: true });
 
 	this.draggable(root.querySelector('.titlebar'));
-	// DrawTitleBar(MSI_RUNESYSTEM_TITLE)
+	// the title bar (MSI_RUNESYSTEM_TITLE)
 	root.querySelector('.titlebar .title').textContent = message('MSI_RUNESYSTEM_TITLE');
 
 	const close = root.querySelector('.titlebar .close');
@@ -217,7 +217,7 @@ RuneSystem.init = function init() {
 };
 
 /**
- * EnsureWindow(WID_RUNESYSTEMWND): ask for the selected tag, close the mail
+ * Opening the window: ask for the selected tag, close the mail
  * and bank windows, centre the window; the constructor tells the server
  */
 RuneSystem.open = function open() {
@@ -242,7 +242,7 @@ RuneSystem.open = function open() {
 };
 
 /**
- * CloseWindow(WID_RUNESYSTEMWND): the destructor tells the server
+ * Closing the window: the destructor tells the server
  */
 RuneSystem.close = function close() {
 	if (!this.__active) {
@@ -284,7 +284,7 @@ RuneSystem.onKeyDown = function onKeyDown(event) {
 };
 
 /**
- * Whether the window is open (CGameMode::IsMenuWindowOpen counts it)
+ * Whether the window is open (the client counts it as an open menu window)
  *
  * @return {boolean}
  */
@@ -293,7 +293,7 @@ RuneSystem.isOpen = function isOpen() {
 };
 
 /**
- * UIRuneSystemWnd::OnCreate: the lists sized to the selected tag, the first tab
+ * On creation: the lists sized to the selected tag, the first tab
  */
 RuneSystem.create = function create() {
 	const mgr = RuneSystemManager;
@@ -322,7 +322,7 @@ RuneSystem.create = function create() {
 };
 
 /**
- * UIRuneSystemWnd::SelectTab
+ * Selecting a tab
  */
 RuneSystem.selectTab = function selectTab() {
 	if (_state.tab === TAB.RUNESET) {
@@ -335,7 +335,7 @@ RuneSystem.selectTab = function selectTab() {
 };
 
 /**
- * UIRuneSystemWnd UM_REFRESH: the open tab's list and page
+ * Refresh: the open tab's list and page
  */
 RuneSystem.refresh = function refresh() {
 	if (!this.__active) {
@@ -402,7 +402,7 @@ function setDisable(ms) {
 	return false;
 }
 
-/** UIRuneSetList UM_REFRESH */
+/** The rune set list's refresh */
 function refreshList(list, count) {
 	if (count > 0 && list.total !== count) {
 		setRange(list, Math.max(count - list.visible, 0), list.visible, count);
@@ -411,7 +411,7 @@ function refreshList(list, count) {
 }
 
 /**
- * The windows the rune tablet closes when it opens (UIWindowMgr::EnsureWindow)
+ * The windows the rune tablet closes when it opens
  */
 function closeOtherWindows() {
 	const Rodex = UIManager.components.Rodex;
@@ -433,10 +433,10 @@ function closeOtherWindows() {
 }
 
 /* ---------------------------------------------------------------------------
- * Set page (UIRuneSet_Info)
+ * Set page
  * ------------------------------------------------------------------------- */
 
-/** UIRuneSet_Info::RefreshDescription: each set effect's header and lines */
+/** Refreshing the set description: each set effect's header and lines */
 function refreshDescription() {
 	const info = _state.setInfo;
 	info.lines = [];
@@ -462,14 +462,14 @@ function refreshDescription() {
 	info.list.position = 0;
 }
 
-/** UIRuneSetinfoList::AddLine: centred */
+/** Set info list line: centred */
 function addLine(text, color, bold) {
 	const width = _ctx ? textWidth(_ctx, text, 12, bold) : 0;
 	const x = Math.trunc(Math.max(0, (_state.setInfo.list.width - width) * 0.5));
 	_state.setInfo.lines.push({ text, color, bold, x });
 }
 
-/** UIRuneSet_Info::Refresh: an inactive set shows only its effects */
+/** Refreshing the set page: an inactive set shows only its effects */
 function refreshSetInfo() {
 	const info = _state.setInfo;
 	if (info.set && !info.set.active) {
@@ -478,7 +478,7 @@ function refreshSetInfo() {
 }
 
 /**
- * What the set page shows (UIRuneSet_Info::Refresh)
+ * What the set page shows
  *
  * @return {object}
  */
@@ -545,10 +545,10 @@ function setView() {
 }
 
 /* ---------------------------------------------------------------------------
- * Decomposition page (UIRune_Decom)
+ * Decomposition page
  * ------------------------------------------------------------------------- */
 
-/** UIRune_Decom::Reset */
+/** Resetting the disassembly page */
 function decomReset() {
 	Object.assign(_state.decom, {
 		itemId: 0,
@@ -583,7 +583,7 @@ function quantity(stack) {
 	return item ? item.count || 1 : 0;
 }
 
-/** ITEM_INFO::DisplayName, identified */
+/** The item display name, identified */
 function itemName(itemId) {
 	if (!itemId) {
 		return '';
@@ -592,7 +592,7 @@ function itemName(itemId) {
 }
 
 /**
- * UIRune_Decom::SetItem: the item's name, its illustration, what it gives
+ * Setting the disassembly item: the item's name, its illustration, what it gives
  *
  * @param {?object} stack - the row's { itemId, index }
  */
@@ -619,7 +619,7 @@ function decomSetItem(stack) {
 }
 
 /**
- * UIRune_Decom::SelectDecomType: one at a time, or thirty at once
+ * Selecting the disassembly type: one at a time, or thirty at once
  *
  * @param {number} type - 0, 1
  */
@@ -652,7 +652,7 @@ function decomImagePath() {
 }
 
 /**
- * UIRune_Decom RUNE_BUTTON_DECOMPOSE: room for eight more items and 30% of the weight
+ * The decompose button: room for eight more items and 30% of the weight
  */
 function decompose() {
 	const decom = _state.decom;
@@ -673,7 +673,7 @@ function decompose() {
 	}
 }
 
-/** g_session.extraInventorySlots + 100, as the inventory window shows it */
+/** The extra inventory slots + 100, as the inventory window shows it */
 function inventoryLimit() {
 	const ui = Inventory.ui;
 	const node = ui && ui.find ? ui.find('.mcnt') : null;
@@ -686,7 +686,7 @@ function inventoryLimit() {
  * ------------------------------------------------------------------------- */
 
 /**
- * A UIBitmapButton: four bitmaps, its size the first's
+ * A bitmap button: four bitmaps, its size the first's
  */
 function bitmapButton(id, x, y, prefix, disabled, disabledSuffix = 'disabled', ext = 'bmp') {
 	const names = ['nomal', 'mouseon', 'pressed', disabledSuffix].map(name => `${RUNE_PATH}${prefix}_${name}.${ext}`);
@@ -778,7 +778,7 @@ function tagListY() {
 }
 
 /**
- * The item boxes (UIRuneSystem_ActiveWnd) shown now, with their item list
+ * The item boxes shown now, with their item list
  *
  * @return {Array<{x: number, y: number, listId: number}>}
  */
@@ -803,7 +803,7 @@ function itemBoxes() {
 }
 
 /**
- * UIRuneSystem_ActiveWnd::HitTestItem
+ * Hit test of an item box
  *
  * @return {number} the entry, -1 for none
  */
@@ -818,7 +818,7 @@ export function activeHitTest(listId, x, y) {
 }
 
 /**
- * A disassembly output slot on the page, as UIRune_Decom::Paint lays them out: four a row,
+ * A disassembly output slot on the page, as the disassembly page lays them out: four a row,
  * two rows, 54 pixels apart; the slot frame at (x - 1, y - 6), the icon at (x + 7, y)
  *
  * @param {number} index - 0..7
@@ -831,7 +831,7 @@ export function decomSlotRect(index) {
 }
 
 /**
- * UIRune_Decom::HitTestItem: the slot under the point, the gutters between slots none
+ * Disassembly hit test: the slot under the point, the gutters between slots none
  *
  * @return {number} the entry, -1 for none
  */
@@ -881,7 +881,7 @@ RuneSystem.onMouseDown = function onMouseDown(x, y) {
 			this.paint();
 			return;
 		}
-		// UIBitmapButton::OnLBtnDown: a disabled one stays as it is (a reward
+		// Bitmap button press: a disabled one stays as it is (a reward
 		// still shows its pressed bitmap)
 		if (!button.disabled || button.reward !== undefined) {
 			_state.pressed = button.id;
@@ -941,7 +941,7 @@ RuneSystem.onMouseDown = function onMouseDown(x, y) {
 };
 
 /**
- * UIScrollBar::OnLBtnDown: the arrows a row, the track a page, the thumb dragged
+ * Scroll bar press: the arrows a row, the track a page, the thumb dragged
  */
 RuneSystem.onScrollBarDown = function onScrollBarDown(list, x, y) {
 	if (list.maximum === 0 || x < list.width - 7) {
@@ -967,7 +967,7 @@ RuneSystem.onScrollBarDown = function onScrollBarDown(list, x, y) {
 	this.paint();
 };
 
-/** UIScrollBar::OnMouseMove while the thumb is held */
+/** Scroll bar drag while the thumb is held */
 RuneSystem.onDrag = function onDrag(x, y) {
 	const { list, position } = _state.drag;
 	const origin = listOrigin(list);
@@ -1002,7 +1002,7 @@ RuneSystem.onMouseUp = function onMouseUp(x, y) {
 	this.paint();
 };
 
-/** UIRuneSetReWard::OnLBtnUp */
+/** Reward button release */
 RuneSystem.onRewardUp = function onRewardUp(button) {
 	switch (button.reward) {
 		case REWARD_STATE.CLAIMABLE:
@@ -1035,7 +1035,7 @@ RuneSystem.command = function command(id) {
 			break;
 		case BUTTON.ACTIVATE:
 			if (_state.tab === TAB.RUNE) {
-				// UIRune_Info: three seconds before the next
+				// three seconds before the next
 				const rune = _state.runeInfo.rune;
 				if (setDisable(3000) && rune) {
 					sendRequest(REQUEST.RUNE_ACTIVATE, rune);
@@ -1079,7 +1079,7 @@ RuneSystem.command = function command(id) {
 	this.paint();
 };
 
-/** UIRuneSystemWnd UM_SELECT_ITEM ID_EQUIP: one set at a time */
+/** Equip selection: one set at a time */
 RuneSystem.equip = function equip(set) {
 	if (RuneSystemManager.curRuneSet) {
 		confirm('MSI_RUNESYSTEM_EQUIP_PUTERR');
@@ -1090,7 +1090,7 @@ RuneSystem.equip = function equip(set) {
 	}
 };
 
-/** UIRuneSystemWnd UM_SELECT_ITEM RUNE_BUTTON_UNEQUIP: asked first */
+/** Unequip selection: asked first */
 RuneSystem.unequip = function unequip() {
 	const set = RuneSystemManager.curRuneSet;
 	if (!set) {
@@ -1107,7 +1107,7 @@ RuneSystem.unequip = function unequip() {
 };
 
 /**
- * UIRuneSystemWnd UM_SELECT_ITEM ID_ITEMS: the row's page (-1: the equipped set)
+ * Item list selection: the row's page (-1: the equipped set)
  *
  * @param {number} index
  */
@@ -1139,7 +1139,7 @@ RuneSystem.selectItem = function selectItem(index) {
 };
 
 /**
- * UIRuneSystem_tagListWnd::OnLBtnDown: select the tag, ask the server for it
+ * Tag list press: select the tag, ask the server for it
  *
  * @param {number} x
  */
@@ -1180,7 +1180,7 @@ function clearEpisodeSelection() {
 }
 
 /**
- * UIRuneSet_Info UM_TAB: an inactive set stays on its effects, with a word why
+ * The set page's tab: an inactive set stays on its effects, with a word why
  *
  * @param {number} index
  */
@@ -1200,12 +1200,12 @@ RuneSystem.onSetTab = function onSetTab(index) {
 };
 
 RuneSystem.onDoubleClick = function onDoubleClick(x, y) {
-	// UIEquipRuneSetWnd::OnLBtnDblClk: take the equipped set off
+	// Equipped set double click: take the equipped set off
 	if (_state.tab === TAB.RUNESET && inside(x, y, 0, 44, 283, 82)) {
 		this.unequip();
 		return;
 	}
-	// UIRuneSet_Info::OnLBtnDblClk: a rune of the set opens on the rune tab
+	// Set page double click: a rune of the set opens on the rune tab
 	const set = _state.setInfo.set;
 	if (_state.tab !== TAB.RUNESET || !set) {
 		return;
@@ -1231,7 +1231,7 @@ RuneSystem.onDoubleClick = function onDoubleClick(x, y) {
 };
 
 /**
- * UIRuneSystemWnd UM_RUNE_SELECT_TAB to the rune tab
+ * Selecting the rune tab
  *
  * @param {number} runeId
  */
@@ -1246,7 +1246,7 @@ RuneSystem.selectRune = function selectRune(runeId) {
 	this.paint();
 };
 
-/** OnRBtnDown: the item's description */
+/** A right click: the item's description */
 RuneSystem.onRightDown = function onRightDown(x, y) {
 	const itemId = this.itemAt(x, y);
 	if (itemId) {
@@ -1279,7 +1279,7 @@ RuneSystem.hoverAt = function hoverAt(x, y) {
 	const mgr = RuneSystemManager;
 	const button = buttonAt(x, y);
 	if (button) {
-		// UIRuneSetReWard::OnMouseHover: the item, unless unknown
+		// Reward hover: the item, unless unknown
 		if (button.reward !== undefined && button.itemId) {
 			const info = DB.getItemInfo(button.itemId);
 			if (info && info.identifiedDisplayName && info.identifiedDisplayName !== 'Unknown Item') {
@@ -1324,7 +1324,7 @@ RuneSystem.hoverAt = function hoverAt(x, y) {
 		return {};
 	}
 
-	// UIRuneSystem_tagListWnd::OnMouseHover
+	// Tag list hover
 	const tagY = tagListY();
 	if (inside(x, y, 0, tagY, 283, 32)) {
 		if (x < 20 || 283 - 23 < x) {
@@ -1339,7 +1339,7 @@ RuneSystem.hoverAt = function hoverAt(x, y) {
 	}
 
 	if (_state.tab === TAB.RUNESET) {
-		// UIEquipRuneSetWnd::OnMouseHover
+		// Equipped set hover
 		if (inside(x, y, 0, 44, 283, 82)) {
 			const set = mgr.curRuneSet;
 			const lx = x;
@@ -1358,7 +1358,7 @@ RuneSystem.hoverAt = function hoverAt(x, y) {
 			const rune = lx - column * 40 - 22 > 37 ? null : set.slots[column];
 			return rune ? { text: rune.name, x: column * 40 + 21, y: 44 + 12 } : {};
 		}
-		// UIRuneSetList::OnMouseHover
+		// Set list hover
 		const list = _state.lists[0];
 		if (inside(x, y, list.x, list.y, list.width, list.height)) {
 			const lx = x - list.x;
@@ -1376,7 +1376,7 @@ RuneSystem.hoverAt = function hoverAt(x, y) {
 			const rune = set && set.slots[column];
 			return rune ? { text: rune.name, x: list.x + column * 40 + 17, y: list.y + row * list.itemHeight + 4 } : {};
 		}
-		// UIRuneSet_Info::OnMouseHover: an active set's runes
+		// Set page hover: an active set's runes
 		const set = _state.setInfo.set;
 		if (set && set.active) {
 			const lx = x - PAGE_X;
@@ -1407,7 +1407,7 @@ RuneSystem.onMouseMove = function onMouseMove(x, y, event) {
 	this.paint();
 };
 
-/** UIRuneSetList::OnWheel: a row at a time */
+/** Set list wheel: a row at a time */
 RuneSystem.onWheel = function onWheel(x, y, step) {
 	const list = listAt(x, y);
 	if (list && scrollBy(list, step)) {
@@ -1427,7 +1427,7 @@ RuneSystem.paint = function paint() {
 	ctx.setTransform(1, 0, 0, 1, 0, 0);
 	ctx.clearRect(0, 0, WIDTH, HEIGHT);
 
-	// UIRuneSystemWnd::Paint
+	// Window paint
 	drawBitmap(ctx, 0, 16, RUNE_PATH + 'bg_left_title.bmp');
 	drawBitmap(ctx, 0, HEIGHT - 36, RUNE_PATH + 'bg_left_down.bmp');
 
@@ -1463,7 +1463,7 @@ RuneSystem.paint = function paint() {
 	paintButtons(ctx);
 };
 
-/** UIEquipRuneSetWnd::Paint */
+/** Equipped set paint */
 function paintEquipped(ctx) {
 	const set = RuneSystemManager.curRuneSet;
 	if (!set) {
@@ -1495,7 +1495,7 @@ function paintEquipped(ctx) {
 	drawBitmap(ctx, 9, 6, `${RUNE_PATH}tag/bt_tag_${set.tagId}_equip.bmp`);
 }
 
-/** UIRuneSystem_tagListWnd::Paint */
+/** Tag list paint */
 function paintTags(ctx, tagY) {
 	const mgr = RuneSystemManager;
 	drawBitmap(ctx, 0, 0, `${RUNE_PATH}bg_tag${tagY === 44 ? 2 : 1}.bmp`);
@@ -1511,7 +1511,7 @@ function paintTags(ctx, tagY) {
 	}
 }
 
-/** UIRuneSetList::DrawRuneIcon */
+/** Set list rune icon */
 function drawRuneIcon(ctx, x, y, resName, active) {
 	drawBitmap(ctx, x, y, RUNE_PATH + 'collection_stroke_small.bmp');
 	const img = drawBitmap(ctx, x + 1, y + 1, `${RUNE_PATH}rune_icon/${resName}.bmp`);
@@ -1520,7 +1520,7 @@ function drawRuneIcon(ctx, x, y, resName, active) {
 	}
 }
 
-/** UIRuneSetList::Paint */
+/** Set list paint */
 function paintSetList(ctx, list) {
 	const mgr = RuneSystemManager;
 	drawBitmap(ctx, 0, 0, RUNE_PATH + 'bg_runeset_list.bmp');
@@ -1561,7 +1561,7 @@ function paintSetList(ctx, list) {
 	drawScrollBar(ctx, list, true);
 }
 
-/** UIRuneList::Paint */
+/** Rune list paint */
 function paintRuneList(ctx, list) {
 	const mgr = RuneSystemManager;
 	drawBitmap(ctx, 0, 0, RUNE_PATH + 'bg_rune_list.bmp');
@@ -1580,7 +1580,7 @@ function paintRuneList(ctx, list) {
 	drawScrollBar(ctx, list, true);
 }
 
-/** UIDecomlist::Paint */
+/** Disassembly list paint */
 function paintDecomList(ctx, list) {
 	const mgr = RuneSystemManager;
 	drawBitmap(ctx, 0, 0, RUNE_PATH + 'bg_decom_list.bmp');
@@ -1604,7 +1604,7 @@ function paintDecomList(ctx, list) {
 	drawScrollBar(ctx, list, false);
 }
 
-/** UIRuneSet_Info::Paint, then its gauge, upgrade title and effects list */
+/** Set page paint, then its gauge, upgrade title and effects list */
 function paintSetInfo(ctx) {
 	const mgr = RuneSystemManager;
 	const info = _state.setInfo;
@@ -1689,14 +1689,14 @@ function paintSetInfo(ctx) {
 
 	const view = setView();
 	if (view.tab) {
-		// UIRuneSystemTab with runeset_tab_%d.bmp
+		// the tab, with runeset_tab_%d.bmp
 		child(ctx, 384, 1, 196, 26, () => drawBitmap(ctx, 0, 0, `${RUNE_PATH}runeset_tab_${info.tab}.bmp`));
 	}
 	if (view.gauge) {
 		child(ctx, 433, 81, 137, 127, () => paintGauge(ctx, view.gaugeMax, view.gaugeValue));
 	}
 	if (view.gradeText) {
-		// UIStaticText with an outline: 0x969696 left, right and below, white on top
+		// the client's static text with an outline: 0x969696 left, right and below, white on top
 		const text = message('MSI_RUNESYSTEM_RUNE_UPGRADEPER');
 		const gx = Math.trunc(500 - textWidth(ctx, text, 12) * 0.5);
 		child(ctx, gx, 130, 137, 127, () => {
@@ -1721,7 +1721,7 @@ function paintSetInfo(ctx) {
 	}
 }
 
-/** UIGage_Circle::Paint: the empty bitmap over the full one, down to the chance */
+/** Circle gauge paint: the empty bitmap over the full one, down to the chance */
 function paintGauge(ctx, max, value) {
 	if (max) {
 		drawBitmap(ctx, 0, 0, RUNE_PATH + 'gage_max.bmp');
@@ -1740,7 +1740,7 @@ function paintGauge(ctx, max, value) {
 	drawText(ctx, x, 69, text, 12, 0xffffff, true);
 }
 
-/** UIRune_Info::Paint */
+/** Rune info paint */
 function paintRuneInfo(ctx) {
 	drawBitmap(ctx, 0, 0, RUNE_PATH + 'bg_main.bmp');
 	const rune = _state.runeInfo.rune;
@@ -1765,7 +1765,7 @@ function paintRuneInfo(ctx) {
 	drawText(ctx, x - 1, 26, name, 13, 0x864d43, true);
 }
 
-/** UIRune_Decom::Paint */
+/** Disassembly page paint */
 function paintDecom(ctx) {
 	const decom = _state.decom;
 	drawBitmap(ctx, 0, 0, RUNE_PATH + 'bg_main.bmp');
@@ -1803,7 +1803,7 @@ function paintDecom(ctx) {
 	}
 }
 
-/** UIRuneSystem_ActiveWnd::Paint: each item, red while short of it */
+/** Item boxes paint: each item, red while short of it */
 function paintItemBoxes(ctx) {
 	const mgr = RuneSystemManager;
 	itemBoxes().forEach(box => {
@@ -1865,7 +1865,7 @@ function paintButtons(ctx) {
 	});
 }
 
-/** UIRuneSystem_Decom_RadioBtn::Paint: "Dismantle %d" beside its bullet */
+/** Disassembly radio button paint: "Dismantle %d" beside its bullet */
 function paintRadio(ctx, button) {
 	const checked = _state.decom.type === button.radio;
 	const img = image(RUNE_PATH + (checked ? 'btn_radio_on.bmp' : 'btn_radio_off.bmp'));

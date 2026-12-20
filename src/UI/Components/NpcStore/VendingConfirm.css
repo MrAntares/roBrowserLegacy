@@ -1,6 +1,6 @@
 /*
- * UIMerchantItemPurchaseMSGWnd: 300x150, drawn by ClearSurface (white),
- * DrawTitleBar and DrawButtonBar(2), with three UIStaticText lines.
+ * The vendor purchase confirmation: 300x150, drawn on a white surface,
+ * with a title bar, a button bar (2) and three static text lines.
  */
 :host {
 	top: 0;
@@ -27,7 +27,7 @@
 	background: white;
 }
 
-/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
 #VendingConfirm .titlebar {
 	position: absolute;
 	left: 0;
@@ -59,7 +59,7 @@
 #VendingConfirm .mid ui-image {
 	width: 100%;
 }
-/* The title, a UIStaticText at (16, 2) with a white shadow. A UIStaticText's text
+/* The title, a text at (16, 2) with a white shadow. The text
    lands 1px lower than in a 15px CSS line box, so each box sits 1px down */
 #VendingConfirm .titlebar .title {
 	position: absolute;
@@ -72,7 +72,7 @@
 	pointer-events: none;
 }
 
-/* UIStaticText lines at (10, 20), (10, 40) and (10, 60) */
+/* Text lines at (10, 20), (10, 40) and (10, 60) */
 #VendingConfirm .line {
 	position: absolute;
 	left: 10px;
@@ -91,7 +91,7 @@
 	top: 61px;
 }
 
-/* DrawButtonBar(2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */
+/* Button bar (2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */
 #VendingConfirm .btnbar {
 	position: absolute;
 	left: 0;

@@ -5,9 +5,7 @@
  * the Moscovia caves and many fields), 714 (EF_YELLOWFLY2, one yellow light bobbing up and down) and 946
  * (EF_YELLOWFLY3, white lights), placed by a map's .rsw.
  *
- * Written for roBrowser to draw what the official client draws. It is checked triangle by triangle
- * against the reference port of the client's effect (CRagEffect's WhiteLightSparkle), frame by frame
- * (tests/renderer/MapFliesDiff.test.js), and against the client's own frames (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * How the lights behave:
  * - There are four swarms of four lights (one swarm, for EF_YELLOWFLY2), each light the texture
@@ -62,7 +60,7 @@ const KINDS = new Map([
 	[EF.EF_YELLOWFLY3, 2]
 ]);
 
-/** CEffectPrim's SafeRandom: a random number below range, 0 for none */
+/** A random number below range, 0 for none */
 function randomBelow(range) {
 	if (range === 0) {
 		return 0;

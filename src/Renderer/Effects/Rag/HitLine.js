@@ -1,14 +1,11 @@
 /**
  * Renderer/Effects/Rag/HitLine.js
  *
- * White sparks flying off a hit: bouncing sparks (EF_HITLINE, EF_HITLINE2, EF_HITLINE8; CRagEffect's WhiteSparks, its
- * PP_HITLINE primitives drawn by RenderHitLine) and arcing streaks (EF_HITLINE3, EF_HITLINE6, EF_HITLINE7;
- * WhiteSparkStreak; EF_HITLINE4, White02Burst; EF_HITLINE5, WhiteSparkRing; their PP_HITLINE3 primitives drawn by
- * RenderHitLine3): 8 ids.
+ * White sparks flying off a hit: bouncing sparks (EF_HITLINE, EF_HITLINE2, EF_HITLINE8; the client's
+ * PP_HITLINE primitives) and arcing streaks (EF_HITLINE3, EF_HITLINE6, EF_HITLINE7; EF_HITLINE4, a burst;
+ * EF_HITLINE5, a ring; their PP_HITLINE3 primitives): 8 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/HitLineDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with the flags and colour
- * of the character, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: each spark is a thin three-sided tube of effect\white02.bmp, added, along the path it has flown
  * (its trail), in a random direction across the ground.
@@ -127,7 +124,7 @@ class Lines extends Primitive {
 		}
 	}
 
-	/** two triangles of the picture (the client's RenderTeiRect, its points as given) */
+	/** two triangles of the picture (the client's picture quad, its points as given) */
 	quad([one, two, three, four], [alpha, ...rgb], out) {
 		const channels = this.state.master.state.colorChannels;
 		const [red, green, blue] = rgb.map((value, channel) =>

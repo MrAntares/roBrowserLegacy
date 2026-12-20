@@ -1,7 +1,7 @@
 /*
- * UINavigationRuideWnd: 150x338, DrawPanelBackground (white, a 0xCECECE rim)
+ * The route list window: 150x338, a panel background (white, a 0xCECECE rim)
  * under the title bar, a one-row button bar at the bottom, and the route in
- * a UIListBox_NaviSearch at (2, 20), 146x293.
+ * a list box at (2, 20), 146x293.
  */
 :host {
 	position: absolute;
@@ -27,7 +27,7 @@
 	width: 150px;
 	height: 17px;
 }
-/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
 #NavigationRouteList .piece {
 	position: absolute;
 	top: 0;
@@ -47,7 +47,7 @@
 #NavigationRouteList .titlebar .right {
 	left: 138px;
 }
-/* DrawTitleBar(true): sys_base at (3, 3) */
+/* The title bar: sys_base at (3, 3) */
 #NavigationRouteList .titlebar .base {
 	position: absolute;
 	left: 3px;
@@ -95,7 +95,7 @@
 	border-radius: 0 0 3px 3px;
 }
 
-/* DrawButtonBar(0, 0, 1): btnbar_left, btnbar_mid tiled, btnbar_right, 21px high */
+/* The button bar (0, 0, 1): btnbar_left, btnbar_mid tiled, btnbar_right, 21px high */
 #NavigationRouteList .btnbar {
 	position: absolute;
 	left: 0;
@@ -120,7 +120,7 @@
 }
 
 /*
- * UIListBox_NaviSearch::Paint: white, its last column 0xDEDEEB, 16px rows;
+ * The route list: white, its last column 0xDEDEEB, 16px rows;
  * the icon at (3, top), the text 11px right of it.
  */
 #NavigationRouteList .list {
@@ -134,7 +134,7 @@
 	border-right: 1px solid #dedeeb;
 	overflow: hidden;
 }
-/* UIScrollBar_Navi (NaviScrollBar.js), over the list's last 7 columns */
+/* The client's scroll bar (NaviScrollBar.js), over the list's last 7 columns */
 #NavigationRouteList .navi-scrollbar {
 	z-index: 1;
 }

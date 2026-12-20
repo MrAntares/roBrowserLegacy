@@ -1,7 +1,7 @@
 /**
  * UI/Components/AdventurerAgency/AdventurerAgency.js
  *
- * The Adventurer's Agency (CUIAdvenPartyBoardWnd, WID_ADVENPARTYBOARDWND):
+ * The Adventurer's Agency:
  * parties looking for members, listed on the web server. A leader lists
  * the party (AgencyRegister); anyone else opens a listing to ask to join
  * (AgencyApply).
@@ -42,7 +42,7 @@ import commonCss from './AgencyCommon.css?raw';
 import cssText from './AdventurerAgency.css?raw';
 
 /**
- * Client message ids (MSGSTRINGID.h)
+ * Client message ids
  */
 const MSI = {
 	PARTY_RECRUIT_ERROR: 2047,
@@ -119,7 +119,7 @@ AdventurerAgency.init = function init() {
 	this.draggable(root.querySelector('.titlebar'));
 	root.querySelector('.titlebar .close').addEventListener('click', () => this.remove());
 
-	// Typing stays in the window; Enter searches (m_message0 = ID_FIND)
+	// Typing stays in the window; Enter searches (ID_FIND)
 	root.querySelectorAll('input').forEach(input => {
 		input.addEventListener('mousedown', event => event.stopPropagation());
 		input.addEventListener('keydown', event => {
@@ -220,7 +220,7 @@ AdventurerAgency.init = function init() {
 };
 
 /**
- * A listing row (UIPartyInfoWnd): its bitmap by state; a click opens the
+ * A listing row: its bitmap by state; a click opens the
  * listing, a right click whispers its leader
  *
  * @param {HTMLElement} row
@@ -264,7 +264,7 @@ function setupRow(row, images, info, onOpen) {
 		event.preventDefault();
 		event.stopPropagation();
 		const value = info();
-		// OnRBtnUp: not to oneself
+		// A right click release: not to oneself
 		if (value && value.accountId !== Session.AID && value.characterId !== Session.GID) {
 			WhisperBox.show(value.characterName);
 		}
@@ -272,7 +272,7 @@ function setupRow(row, images, info, onOpen) {
 }
 
 /**
- * UIPartyInfoWnd::SetInfo / Reset
+ * Set the info / Reset
  *
  * @param {HTMLElement} row
  * @param {object|null} info
@@ -318,7 +318,7 @@ AdventurerAgency.toggle = function toggle() {
 };
 
 /**
- * EnsureWindow(WID_ADVENPARTYBOARDWND): centred the first time, the first
+ * The window: centred the first time, the first
  * page asked for
  */
 AdventurerAgency.open = function open() {
@@ -349,7 +349,7 @@ AdventurerAgency.open = function open() {
 };
 
 /**
- * LoadPage: a page of all listings, and the player's own when leading
+ * A page of all listings, and the player's own when leading
  *
  * @param {number} page
  */
@@ -442,7 +442,7 @@ AdventurerAgency.resetSearch = function resetSearch() {
 };
 
 /**
- * CompleteList: the listings, then RefreshRows and UpdatePagination
+ * The listings, then RefreshRows and UpdatePagination
  *
  * @param {number|null} pages - null when the request failed
  */
@@ -524,7 +524,7 @@ AdventurerAgency.registration = function registration(registered, hideAll) {
 };
 
 /**
- * SetOwnParty: the player's listing, in the row above the others
+ * The player's listing, in the row above the others
  *
  * @param {object|null} info
  */
@@ -608,7 +608,7 @@ AdventurerAgency.refresh = function refresh() {
 };
 
 /**
- * CompletePartyInfo: a listing just read again replaces the one shown
+ * A listing just read again replaces the one shown
  *
  * @param {object} info
  */

@@ -2,11 +2,9 @@
  * Renderer/Effects/Rag/QuadRings.js
  *
  * Four rings round a character: Defender's (EF_DEFENDER, black) and Reflect Shield's (EF_REFLECTSHIELD, yellow),
- * 2 ids (CRagEffect's QuadRingStack, its PP_3DCASTING_2 primitive drawn by Render3DCasting, CastRings' bands).
+ * 2 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/QuadRingsDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: four bands standing straight up round the character, 8 to 7.7 out and 40 to 37 high, each a little
  * inside and under the one before, white and blended, turning (1 or 2 degrees a tick) and waving (30% of their height

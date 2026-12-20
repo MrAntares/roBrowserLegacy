@@ -4,9 +4,7 @@
  * A map's magic floor: effect id 1025 (EF_MAGIC_FLOOR), placed by a map's .rsw (ba_pw02, 1@pop1, 1@pdb,
  * 1@sthb, 1@eom) and set up by the map's EffectTool script (SetMagicFloorInfo).
  *
- * Written for roBrowser to draw what the official client draws. It is checked quad by quad against a
- * capture of the client on 1@pop1 (tests/db/EmitterCapture.test.js, e4) and against the reference port of
- * the client's magic floor, frame by frame (tests/renderer/MapMagicFloorDiff.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * How the floor behaves:
  * - Six flat discs lie on the ground at the effect's place (effect\hero_011, 001, 021, 002, 031, 003), each
@@ -125,7 +123,6 @@ class Segment extends Piece {
 	}
 }
 
-/** RenderVertex::Reset */
 function resetVertex(vertex) {
 	vertex.x = 0;
 	vertex.y = 0;

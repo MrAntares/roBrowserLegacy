@@ -1,7 +1,7 @@
 /**
  * Renderer/Effects/Skill/SkillActionHeroes.js
  *
- * The Hyper Novice's (HN_) skill actions, kept in the client's Contents/Skills/SkillInfo.cpp: the motions of its
+ * The Hyper Novice's (HN_) skill actions, as the client has them: the motions of its
  * strikes (58) and spells (59), and
  * - Hells Drive: a scatter of 3 to 9 (by level) bottoms and blasts round the caster, on a grid shuffled by row and
  *   column, 32 ms apart;
@@ -12,8 +12,8 @@
  * - the buffs and strikes: Breaking Limit, Rule Break, Overcoming Crisis, Double Bowling Bash, Mega Sonic Blow,
  *   Shield Chain Rush, Napalm Vulcan Strike.
  *
- * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked call by call against the reference port
- * (tests/renderer/SkillActionsSkillInfoDiff.test.js, with SkillActionFourthJobs.js and SkillActionMonsters.js).
+ * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked call by call against the client
+ * (with SkillActionFourthJobs.js and SkillActionMonsters.js).
  */
 
 import { CSkillAction, RandomInRange, SpawnAt } from './SkillActionCommon.js';
@@ -230,7 +230,7 @@ class CSkillAction_HN_METEOR_STORM_BUSTER extends CSkillAction {
 	}
 }
 
-/** an effect moved to the position (CEffect::position, set member by member) and shown after the delay */
+/** an effect moved to the position (set member by member) and shown after the delay */
 function placeAt(effect, x, y, z, delay) {
 	effect.position[0] = x;
 	effect.position[1] = y;
@@ -296,7 +296,7 @@ export const classes = {
 	CSkillAction_HN_SPIRAL_PIERCE_MAX
 };
 
-/** SkillActionRegistrar (SkillInfo.cpp): skill id -> class */
+/** skill id -> class */
 export const registry = {
 	5451: 'CSkillAction_HN_DOUBLEBOWLINGBASH', // HN_DOUBLEBOWLINGBASH
 	5452: 'CSkillAction_HN_MEGA_SONIC_BLOW', // HN_MEGA_SONIC_BLOW

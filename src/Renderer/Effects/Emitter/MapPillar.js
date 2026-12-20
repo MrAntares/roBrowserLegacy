@@ -4,10 +4,7 @@
  * A map's pillars of light: effect ids 231 (EF_MAPPILLAR) and 247 (EF_MAPPILLAR2), blue, 259 (EF_MAPPILLAR3),
  * green, and 260 (EF_MAPPILLAR4), red, placed by a map's .rsw.
  *
- * Written for roBrowser to draw what the official client draws. It is checked triangle by triangle against
- * the reference port of the client's effect (CRagEffect's TexturedCrossStaged, its PP_MAPPILLAR primitive drawn
- * by Render3DCasting), frame by frame (tests/renderer/MapPillarDiff.test.js), and against the client's own
- * frames (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: four rings, one inside another, each a band of 20 panels (40 triangles) round the spot,
  * standing almost upright (leaning out at 89 degrees), its texture (effect\ring_blue.tga, magic_green.tga or

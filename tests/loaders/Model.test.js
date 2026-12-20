@@ -196,7 +196,7 @@ describe('RSM Loader', () => {
         expect(rsm.main_node.faces.length).toBe(2);
     });
 
-    describe('half light at coloured texture vertices (C3dNode::Prepare)', () => {
+    describe('half light at coloured texture vertices', () => {
         /** every vertex alpha of the model's compiled mesh */
         function compiledAlphas(data) {
             const rsm = new RSM(data);
@@ -232,7 +232,7 @@ describe('RSM Loader', () => {
         });
     });
 
-    describe('RSM 2.1 (C3dModelResV2::ReadVersion1)', () => {
+    describe('RSM 2.1', () => {
         /** a one-node RSM 2.1: RSM2 header and strings, shared texture indices, fixed 24-byte faces */
         function buildRsm21(childOffset = null) {
             const bytes = [];
@@ -275,7 +275,7 @@ describe('RSM Loader', () => {
             expect(rsm.main_node.faces[0]).toMatchObject({ vertidx: [0, 1, 2], tvertidx: [0, 1, 2], texid: 0, smoothGroup: 1 });
         });
 
-        it('places a child node at its own matrix (C3dNodeV2::Initialize)', () => {
+        it('places a child node at its own matrix', () => {
             const rsm = new RSM(buildRsm21([0, 5, 0]));
             rsm.createInstance({ position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] }, 0, 0);
             const [root, child] = rsm.compile().meshes.map(mesh => Object.values(mesh)[0]);
@@ -286,7 +286,7 @@ describe('RSM Loader', () => {
         });
     });
 
-    describe('RSM 2.3 texture animation (ModelTextureChannels::Read)', () => {
+    describe('RSM 2.3 texture animation', () => {
         /** a one-node RSM 2.3 whose texture slot 0 scrolls on u (channel 0) from 0 to 1 over 30 frames */
         function buildRsm23() {
             const bytes = [];
@@ -326,7 +326,7 @@ describe('RSM Loader', () => {
             rsm.createInstance({ position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1], animType: 2, animSpeed: 0.5 }, 0, 0);
             rsm.createInstance({ position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1], animType: 0, animSpeed: 1 }, 0, 0);
             expect(rsm.instancePlayback).toEqual([{ type: 2, speed: 0.5 }, { type: 0, speed: 1 }]);
-            // CWorld::LoadRsw: a speed of 0, below 0 or above 100 plays at 1
+            // as the client loads it: a speed of 0, below 0 or above 100 plays at 1
             rsm.createInstance({ position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1], animType: 1, animSpeed: 0 }, 0, 0);
             rsm.createInstance({ position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1], animType: 1, animSpeed: 150 }, 0, 0);
             expect(rsm.instancePlayback.slice(2)).toEqual([{ type: 1, speed: 1 }, { type: 1, speed: 1 }]);

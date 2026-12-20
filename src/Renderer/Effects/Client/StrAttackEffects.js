@@ -1,27 +1,23 @@
 /**
  * Renderer/Effects/Client/StrAttackEffects.js
  *
- * Attack effects the client draws with its CEffect classes (EffectLists), each played by .str particles
- * (CEZ2STRParticle):
- * - the axe boomerang (CAxeBoomerang; EF_NEW_AXEBOOMERANG 1657, EF_SHIELD_SHOOTING 2183; AxeBoomerang.cpp);
- * - Triangle Shot's arrow (CTriangleShotArrow; EF_NEW_TRIANGLESHOT_ARROW 1324; TriangleShotArrow.cpp);
- * - Charging Pierce's charges (CChargingPierceNewEffect, EF_DK_CHARGINGPIERCE 2461; CChargingPierceEffect,
- *   EF_NEW_CHARGINGPIERCE 1764; ChargingPierceEffect.cpp);
- * - Shadow Exceed (CShadowExceedNew, EF_SHC_SHADOW_EXCEED 2467, ShadowExceedNewEffect.cpp; CShadowExceed,
- *   EF_SHADOW_EXCEED 1867, ShadowExceedEffect.cpp);
- * - Jupitel Thunderstorm (CJupitelThunderStormEffect; EF_HN_JUPITEL_THUNDER_STORM 2366;
- *   JupitelThunderStormEffect.cpp);
- * - Cart Cannon's ball (CCartCannon; EF_NEW_CART_CANNON 1357; CartCannon.cpp);
- * - Astral Strike (CAstralStrikeEffect; EF_ASTRAL_STRIKE 1768; AstralStrikeEffect.cpp);
- * - Acidified Zone's throw (CAcidifiedThrow; EF_ACIDIFIED_ZONE_FIRE 2206, _WATER 2214, _WIND 2222, _GROUND 2230;
- *   AcidifiedThrow.cpp);
- * - Dancing Knife (CDancingKnifeEffect; EF_DANCING_KNIFE 1829; MonsterSkillEffects.cpp).
+ * Attack effects the client draws with its own effect classes, each played by .str particles:
+ * - the axe boomerang (EF_NEW_AXEBOOMERANG 1657, EF_SHIELD_SHOOTING 2183);
+ * - Triangle Shot's arrow (EF_NEW_TRIANGLESHOT_ARROW 1324);
+ * - Charging Pierce's charges (EF_DK_CHARGINGPIERCE 2461;
+ *   EF_NEW_CHARGINGPIERCE 1764);
+ * - Shadow Exceed (EF_SHC_SHADOW_EXCEED 2467;
+ *   EF_SHADOW_EXCEED 1867);
+ * - Jupitel Thunderstorm (EF_HN_JUPITEL_THUNDER_STORM 2366);
+ * - Cart Cannon's ball (EF_NEW_CART_CANNON 1357);
+ * - Astral Strike (EF_ASTRAL_STRIKE 1768);
+ * - Acidified Zone's throw (EF_ACIDIFIED_ZONE_FIRE 2206, _WATER 2214, _WIND 2222, _GROUND 2230);
+ * - Dancing Knife (EF_DANCING_KNIFE 1829).
  *
  * Where the client creates particles without checking for an empty pool, the class says so (roBrowser's skip a
  * missing one instead).
  *
- * Written for roBrowser to draw what the official client draws, checked frame by frame against the reference port
- * of those classes (tests/renderer/StrAttackEffectsDiff.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  * The numbers are single precision, rounded at each step.
  */
 
@@ -39,7 +35,7 @@ const STR_FLAGS = 5;
 /** the "minimum effects" service option: the mineffect .str files */
 const MINIMUM_EFFECTS = 229;
 
-/** the camera's view (CGameMode's camera frame) */
+/** the camera's view (the game mode's camera frame) */
 const view = () => rt.g_modeMgr.GetGameMode().camera.frame.view;
 
 /** a copy of a point, rounded to floats (as the client's vectors keep it) */
@@ -62,7 +58,7 @@ function bezier(start, control, end, t) {
 }
 
 /**
- * The axe boomerang (CAxeBoomerang): a looping .str (new_axeboomerang, or shield_shooting for Shield Shooting) on
+ * The axe boomerang: a looping .str (new_axeboomerang, or shield_shooting for Shield Shooting) on
  * a Bézier from the thrower to its target (the effect's character): out over 20 ticks (t 1 down to 0, 0.05 a
  * tick), the curve's middle point 20 units from the thrower turned 100 degrees, then back over 50 (0.02 a tick)
  * by a point 40 units out turned 260; it ends back at the thrower, or when its target goes.
@@ -182,7 +178,7 @@ export class AxeBoomerang extends CEffect {
 }
 
 /**
- * Triangle Shot's arrow (CTriangleShotArrow): a looping new_triangleshot_arrow.str from 4 units off the effect's
+ * Triangle Shot's arrow: a looping new_triangleshot_arrow.str from 4 units off the effect's
  * place toward the archer (the source; both 10 units up), an eighth of the way a tick (faster when nearer than 40
  * units, to cover 40) for 8 ticks, turned on the screen along its way; SetDelay holds it back (16 ms a tick).
  *
@@ -321,7 +317,7 @@ const PIERCE_MARKS = [
 ];
 
 /**
- * Charging Pierce's charges (CChargingPierceNewEffect; EF_DK_CHARGINGPIERCE 2461): a held chargingpierce_cast2.str
+ * Charging Pierce's charges (EF_DK_CHARGINGPIERCE 2461): a held chargingpierce_cast2.str
  * (three quarters size) for each charge (SetCount, up to 10), in two rows of five over the character, kept on the
  * screen where the effect's place is; it lasts while its character is there
  */
@@ -410,7 +406,7 @@ const OLD_PIERCE_MARKS = [
 ];
 
 /**
- * The older Charging Pierce's charges (CChargingPierceEffect; EF_NEW_CHARGINGPIERCE 1764): a new_chargingpierce_cast.str
+ * The older Charging Pierce's charges (EF_NEW_CHARGINGPIERCE 1764): a new_chargingpierce_cast.str
  * for each charge (SetCount, up to 10) in two rows of five over the character (3 units higher mounted), kept on the
  * screen where the effect's place is; when one has played its life it turns into an orb (cha_orb.bmp, a camera
  * facing quad one and a half big) there. It lasts while its character is there.
@@ -578,7 +574,7 @@ export class ChargingPierce extends CEffect {
 }
 
 /**
- * Shadow Exceed (CShadowExceedNew; EF_SHC_SHADOW_EXCEED 2467): the shadow and its floor shadow (.str billboards,
+ * Shadow Exceed (EF_SHC_SHADOW_EXCEED 2467): the shadow and its floor shadow (.str billboards,
  * 0.14 big) 5 units in front of the character, the back ones (drawn a little behind) while it faces away from the
  * camera and the front ones otherwise, mirrored by its facing; when either pair has played out it ends and the
  * character takes on the afterimages (EF_KAGEMUSYA), if it has not yet
@@ -687,7 +683,7 @@ export class ShadowExceedNew extends CEffect {
 }
 
 /**
- * The older Shadow Exceed (CShadowExceed; EF_SHADOW_EXCEED 1867): the shadow and its floor shadow (.str) by the
+ * The older Shadow Exceed (EF_SHADOW_EXCEED 1867): the shadow and its floor shadow (.str) by the
  * character as it faced when the effect opened, the back ones while it faces away from the camera (mirrored facing
  * 4 or 5), the front ones otherwise (mirrored facing 0 or 1), set off on the screen by its facing and kept there;
  * when both have played their life the character's afterimages (EF_KAGEMUSYA) start again. It lasts while its
@@ -809,7 +805,7 @@ const STORM_CORNERS = [
 ];
 
 /**
- * Jupitel Thunderstorm (CJupitelThunderStormEffect; EF_HN_JUPITEL_THUNDER_STORM 2366): the thunder ball (a .str
+ * Jupitel Thunderstorm (EF_HN_JUPITEL_THUNDER_STORM 2366): the thunder ball (a .str
  * turned along its way on the screen) flying from the effect's place to the caster over 10 frames, then held there
  * while it plays its life, and the thunderbolts (one of three .str each, every 80 ms up to 900 ms and 150 ms more
  * every two levels) falling at random about the caster's corners in turn, 15 units up; hu_jupitel_thunder_storm.wav
@@ -930,7 +926,7 @@ export class JupitelThunderStorm extends CEffect {
 }
 
 /**
- * Cart Cannon's ball (CCartCannon; EF_NEW_CART_CANNON 1357): a looping new_cart_cannon.str (or its mineffect one) from
+ * Cart Cannon's ball (EF_NEW_CART_CANNON 1357): a looping new_cart_cannon.str (or its mineffect one) from
  * 4 units off the effect's place toward the caster (both 10 units up), a tenth of the way a tick (faster when nearer
  * than 40 units, to cover 40) for 10 ticks, turned on the screen along its way; SetDelay holds it back (16 ms a tick).
  *
@@ -1046,7 +1042,7 @@ const ASTRAL_RANGES = [5, 5, 5, 7, 7, 7, 9, 9, 9, 11];
 const ASTRAL_INTERVALS = [11, 11, 11, 9, 9, 9, 7, 7, 7, 5];
 
 /**
- * Astral Strike (CAstralStrikeEffect; EF_ASTRAL_STRIKE 1768): the strike and its floor (with AG_ASTRAL_STRIKE1.wav)
+ * Astral Strike (EF_ASTRAL_STRIKE 1768): the strike and its floor (with AG_ASTRAL_STRIKE1.wav)
  * on the effect's place; once they have played their life, while its character is there, a smaller strike and its
  * floor (one of three, with AG_ASTRAL_STRIKE2.wav) at random about the place every 11 to 5 frames by the skill's
  * level. It lasts while its character is there.
@@ -1162,7 +1158,7 @@ const ACIDIFIED = {
 };
 
 /**
- * Acidified Zone's throw (CAcidifiedThrow; EF_ACIDIFIED_ZONE_FIRE 2206, _WATER 2214, _WIND 2222, _GROUND 2230): the
+ * Acidified Zone's throw (EF_ACIDIFIED_ZONE_FIRE 2206, _WATER 2214, _WIND 2222, _GROUND 2230): the
  * element's looping bottle (.str) on a curve from the effect's character (10 up on the screen) to the thrower,
  * bowed to the side the thrower is on the screen, over 15 frames; then BO_ACIDIFIED_ZONE.wav and the element's
  * wave, and the burst, its floor and its splash 14 units up by the thrower while they play their life. It ends
@@ -1324,7 +1320,7 @@ export class AcidifiedThrow extends CEffect {
 }
 
 /**
- * Dancing Knife (CDancingKnifeEffect; EF_DANCING_KNIFE 1829): the knives and their floor (.str, with
+ * Dancing Knife (EF_DANCING_KNIFE 1829): the knives and their floor (.str, with
  * SHC_DANCING_KNIFE.wav) 12 units over the effect's place; once they have played their life, the second strike's
  * knives and floor loop there. It lasts while its character is there.
  *

@@ -1,7 +1,7 @@
 /**
  * DB/Skills/SkillScale.js
  *
- * GetSkillScale (skillinfo_f.lub): a skill's warning area in cells at a level, from
+ * (skillinfo_f.lub): a skill's warning area in cells at a level, from
  * SKILL_INFO_LIST[skill].SkillScale[level].x / .y, 0 x 0 when the skill or level has none.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).

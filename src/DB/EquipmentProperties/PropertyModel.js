@@ -1,8 +1,8 @@
 /**
  * DB/EquipmentProperties/PropertyModel.js
  *
- * The property model of Ragexe's EquipmentProperties::CEquipmentPropertiesMgr
- * (ClientMessenger.cpp): definitions built from EquipmentPropertiesOrder, the
+ * The property model of Ragexe's equipment properties manager:
+ * definitions built from EquipmentPropertiesOrder, the
  * property values an item script adds, how they add up and how each becomes
  * the "number#description" lines of the equipment attributes window.
  *
@@ -11,7 +11,7 @@
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
-/** Accumulation modes (EquipmentPropertiesMgr.h, Lua Operation) */
+/** Accumulation modes (Lua Operation) */
 export const MODE = Object.freeze({ SUM: 0, ONE: 1, MAX: 2, SUM_INDEX_AND_VALUE: 3, NONNEGATIVE_MAX: 4 });
 
 /** valOpt keys (Lua ValueOption) */
@@ -51,7 +51,7 @@ function replaceAll(text, from, to) {
 }
 
 /**
- * LoadEquipmentPropertiesOrder: one definition per entry, and the text keys
+ * Loading the properties order: one definition per entry, and the text keys
  * ("AddExtParam arg1:0 arg2:103") the property functions are looked up by
  *
  * @param {object} order - EquipmentPropertiesOrder
@@ -234,7 +234,7 @@ export function sortedProperties(store) {
 }
 
 /**
- * CEquipment::AddProperty: what one call of a property function adds
+ * What one call of a property function adds
  *
  * @param {Map} definitions - text key -> definition
  * @param {Map} store
@@ -268,7 +268,7 @@ export function addProperty(definitions, store, text, name, index, value, key) {
 }
 
 /**
- * A random option of an equipped item (CEquipmentWearable constructor): its
+ * A random option of an equipped item: its
  * value times the display divisor, so it shows as its raw number
  *
  * @param {Map} randomOptions - option id -> definition
@@ -297,7 +297,7 @@ export function addRandomOption(randomOptions, store, option) {
 }
 
 /**
- * RemoveDuplicateNames: the first property of each unique group in (group, id)
+ * The first property of each unique group in (group, id)
  * order stays, the later ones go
  */
 export function removeDuplicateNames(store) {
@@ -447,7 +447,7 @@ function separatorArgument(separator, index, names) {
 }
 
 /**
- * GetDescriptions: the lines of a tab (0 = all), in (group, id) order
+ * The descriptions: the lines of a tab (0 = all), in (group, id) order
  */
 export function describeStore(store, tab, names) {
 	const lines = [];

@@ -1,17 +1,15 @@
 /**
  * Renderer/Effects/Rag/DriftParticle.js
  *
- * Sprite particles drifting from their master (the client's PP_3DPARTICLE primitive, moved by Prim3DParticle and
- * drawn by RenderSegmentSprites2), and the effects made of them: Blessing (EF_BLESSING) and Sightrasher
- * (EF_SIGHTRASHER), snow (EF_SNOW, its PP_3DPARTICLE_NOMASTER flakes, moved by Prim3DParticleNoMaster, keep to
+ * Sprite particles drifting from their master (the client's PP_3DPARTICLE primitive),
+ * and the effects made of them: Blessing (EF_BLESSING) and Sightrasher
+ * (EF_SIGHTRASHER), snow (EF_SNOW, its PP_3DPARTICLE_NOMASTER flakes, keep to
  * where they were let go), Aqua Benedicta (EF_AQUA), chimney smoke (EF_SMOKE), the poison hit (EF_POISONHIT), Dark
  * Breath (EF_DARKBREATH), Venom Dust's sparks (EF_VENOMDUST2), Ruwach (EF_RUWACH), Sight's ring of fire
  * (EF_SIGHT2), the dragon's smoke (EF_DRAGONSMOKE) and the thunderstorm's cloud (EF_THUNDERSTORM2): 12 ids
- * (CRagEffect's Blessing, Sightrasher and Snow, and nine of its own cases).
+ * (the Blessing, Sightrasher and Snow effects, and nine of its own cases).
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/DriftParticleDiff.test.js checks it
- * against the reference port of its CRagEffect cases, sprite by sprite and frame by frame, with its sound, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * A particle is a sprite at a place of its own from its master, moving forward along its heading at its speed,
  * which changes by its own amount a tick (or by so much along each axis, which changes too, both set anew at a tick

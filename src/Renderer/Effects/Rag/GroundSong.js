@@ -3,13 +3,9 @@
  *
  * The bard and dancer songs' marks on the ground: a picture facing the camera, bobbing and breathing above the
  * performer (EF_BOTTOM_HUMMING to EF_BOTTOM_POEMBRAGI), and the walls of light round the dancers (EF_BOTTOM_UGLYDANCE,
- * EF_BOTTOM_DISSONANCE, EF_BOTTOM_ASSASSINCROSS, EF_BOTTOM_DONTFORGETME, EF_BOTTOM_SERVICEFORYOU), 17 ids (CRagEffect's
- * Bottom_Music and TexturedMagicRing, their PP_BOTTOM primitive drawn by RenderFieldPanel and PP_BOTTOM2 by
- * RenderColorPlane).
+ * EF_BOTTOM_DISSONANCE, EF_BOTTOM_ASSASSINCROSS, EF_BOTTOM_DONTFORGETME, EF_BOTTOM_SERVICEFORYOU), 17 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/GroundSongDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: a square of the song's picture (one of a few at random for some songs), turned 45 degrees in its
  * own plane and facing the camera, 6 under the performer's origin, bobbing 3 up and down (a degree a tick) and
@@ -162,7 +158,7 @@ export class SongMark extends Primitive {
 		}
 	}
 
-	/** two triangles of the picture: the client's RenderTeiRect */
+	/** two triangles of the picture: as the client draws it */
 	quad([one, two, three, four], alpha, out) {
 		const channels = this.state.master.state.colorChannels;
 		const [red, green, blue] = this.look.color.map((value, channel) =>
@@ -212,7 +208,7 @@ const WALL_LOOKS = [
 ];
 
 /**
- * the walls of light some songs raise round the performer (PP_BOTTOM2): four faint ones from its feet out to
+ * the walls of light some songs raise round the performer: four faint ones from its feet out to
  * random points (kind 0), four crossing it at random slants (1, 2), or a cross of two (3, 4)
  */
 export class SongWalls extends SongMark {

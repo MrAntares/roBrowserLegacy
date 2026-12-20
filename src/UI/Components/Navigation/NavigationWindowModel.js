@@ -1,9 +1,8 @@
 /**
  * UI/Components/Navigation/NavigationWindowModel.js
  *
- * What the navigation window (UINavigationV4Wnd) shows, apart from the DOM:
- * the search and its grouped lists (CNaviData::Search, CNavigationManager::
- * BuildNodePaths, UINavigationV4Wnd::FillRouteGroups / SelectRoute), the
+ * What the navigation window shows, apart from the DOM:
+ * the search and its grouped lists, the
  * selected target's lines (BuildTargetRouteLines), the texts above and below
  * the map (DestinationTitle, DestinationText, RouteText, SelectedNodeText,
  * SubDestinationText) and the map projection (FitToSquare, BuildRoute,
@@ -76,7 +75,7 @@ export const MAP_Y = 46;
 export const MAP_SIZE = 266;
 
 /**
- * FitToSquare: the scale and offsets that fit a width x height map in a
+ * The scale and offsets that fit a width x height map in a
  * square of `size`, centred on its short side.
  *
  * @param {number} width
@@ -102,7 +101,7 @@ export function fitToSquare(width, height, size) {
 }
 
 /**
- * MapCellToView: a map cell in a square of `size` (y down).
+ * A map cell in a square of `size` (y down).
  *
  * @return {{x: number, y: number}}
  */
@@ -116,7 +115,7 @@ export function mapCellToView(cellX, cellY, width, height, size) {
 }
 
 /**
- * BuildRoute: the route's cells in the 126 grid, each once, in route order.
+ * The route's cells in the 126 grid, each once, in route order.
  *
  * @param {Array<{x:number,y:number}>} path
  * @param {number} width
@@ -162,7 +161,7 @@ function matchesAll(text, keywords) {
 }
 
 /**
- * CNaviData::Search's tokens: the query cut at spaces.
+ * The search's tokens: the query cut at spaces.
  *
  * @param {string} query
  * @return {string[]}
@@ -176,7 +175,7 @@ export function searchKeywords(query) {
 
 /**
  * Index the Navi_* rows by map, in the order the client loads them
- * (CNavigationManager::LoadScript: one CNaviInfo per Navi_Map row, then its
+ * (one entry per Navi_Map row, then its
  * mobs and npcs in table order).
  *
  * Navi_Map: [name, title, type, width, height]
@@ -238,28 +237,28 @@ export function buildNaviInfos(maps, npcs, mobs, titleOf) {
 }
 
 /**
- * CNavi_Object::GetFlag for a mob: how many spawn (the high 16 bits).
+ * A mob's flag: how many spawn (the high 16 bits).
  */
 export function mobCount(mob) {
 	return (mob.index >>> 16) & 0xffff;
 }
 
 /**
- * CNavi_Object::GetIndex for a mob: its sprite's job id (the low 16 bits).
+ * A mob's index: its sprite's job id (the low 16 bits).
  */
 export function mobJob(mob) {
 	return mob.index & 0xffff;
 }
 
 /**
- * CNaviInfo::IsSearchable: indoor maps ("_in") are left out, but gl_in01.
+ * Searchable maps: indoor maps ("_in") are left out, but gl_in01.
  */
 export function isSearchableMap(name) {
 	return name === 'gl_in01' || name.indexOf('_in') === -1;
 }
 
 /**
- * CNaviData::Search over every map, with CNaviInfo::Search:
+ * The search over every map, and within each:
  * SearchMap (the map, then all its mobs as map monsters with cell -1000),
  * SearchMobs and SearchNpcs (by name). Sorted by name, last first
  * (std::sort with std::greater: strcmp).
@@ -305,7 +304,7 @@ function compareBytes(a, b) {
 }
 
 /**
- * CNavigationManager::FindNodePath: the group a state joins: a map's monster
+ * The group a state joins: a map's monster
  * joins its map; an npc or mob joins the first group of the same type and name.
  */
 function findNodePath(paths, states, index) {
@@ -331,7 +330,7 @@ function findNodePath(paths, states, index) {
 }
 
 /**
- * CNavigationManager::BuildNodePaths: maps first, one group each (All/Map),
+ * The groups: maps first, one group each (All/Map),
  * then the other states of the chosen type, grouped.
  *
  * @param {Array<Object>} states
@@ -371,7 +370,7 @@ export function buildNodePaths(states, searchType) {
 }
 
 /**
- * CNavigationManager::SelectNodePath: the group named exactly as the search
+ * The selection: the group named exactly as the search
  * goes first.
  */
 export function selectNodePath(paths, states, query) {
@@ -388,7 +387,7 @@ export function selectNodePath(paths, states, query) {
 }
 
 /**
- * UINavigationV4Wnd::ObjectName
+ * The name of an object
  */
 function objectName(state) {
 	return state.object ? state.object.name : '';
@@ -420,7 +419,7 @@ export function mobGrade(mob, getMessage) {
 }
 
 /**
- * FillRouteGroups: the left list, "[count]name", and the summary label.
+ * The left list, "[count]name", and the summary label.
  *
  * @return {Array<{icon: number, text: string}>}
  */
@@ -432,7 +431,7 @@ export function routeGroupRows(paths, states) {
 }
 
 /**
- * SelectRoute: the right list, one row per state of the chosen group.
+ * The right list, one row per state of the chosen group.
  *
  * @return {Array<{icon: number, text: string}>}
  */
@@ -454,7 +453,7 @@ export function pathRows(path, states, getMessage) {
 }
 
 /**
- * AddWrappedRouteLines: "[text]" cut every 11 characters, a line every 14px.
+ * "[text]" cut every 11 characters, a line every 14px.
  */
 function wrappedLines(x, y, text) {
 	const bracketed = '[' + text;
@@ -468,7 +467,7 @@ function wrappedLines(x, y, text) {
 	return lines;
 }
 
-/** Navi_Mob attributes' element (CNavi_Object cell y >> 16 % 10) to its message */
+/** Navi_Mob attributes' element (the object's cell y >> 16 % 10) to its message */
 const ELEMENT_MESSAGE = {
 	1: MSI.PROPERTY1, // water
 	2: MSI.PROPERTY1 + 1, // earth
@@ -496,7 +495,7 @@ const RACE_MESSAGE = {
 
 /**
  * A mob's element and its level, race and size, and "boss" for a boss
- * (CNavigationManager::GetMobInfo's attributes: element << 16, size << 8, race)
+ * (the client's attributes: element << 16, size << 8, race)
  *
  * @param {Object} mob - a Navi_Mob object
  * @param {function(number): string} getMessage
@@ -519,7 +518,7 @@ export function mobAttributeLines(mob, getMessage) {
 }
 
 /**
- * BuildTargetRouteLines: the selected target's text beside its picture.
+ * The selected target's text beside its picture.
  *
  * @param {Object} state
  * @param {function(number): string} getMessage
@@ -578,7 +577,7 @@ export function previewMapBox(state) {
 }
 
 /**
- * The route's texts (CNavigationManager): `node` is the route's next link on
+ * The route's texts: `node` is the route's next link on
  * this map ({map, x, y}) or null when the target is on this map; `target` is
  * the final target ({map, x, y}); x <= 0 means the map only.
  *
@@ -611,7 +610,7 @@ export function routeTexts(route) {
 }
 
 /**
- * FitSpriteFrame: given the ink box of frame 0 against the sprite origin
+ * Given the ink box of frame 0 against the sprite origin
  * ({left, top, right, bottom}), where the sprite's origin goes in the box, and the scale
  */
 export function fitSpriteFrame(box, width, height) {

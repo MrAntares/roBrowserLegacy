@@ -1,7 +1,7 @@
 /**
  * UI/Components/MergeItem/MergeItem.js
  *
- * The item merge window (CMergeItemWnd, WID_MERGEITEMWND), opened by
+ * The item merge window (WID_MERGEITEMWND), opened by
  * ZC_MERGE_ITEM_OPEN (the "mergeitem" script command): the stacks of an item
  * that the server could put together, each with a check box. OK asks the
  * server to merge the checked ones; cancel and the close button give up.
@@ -25,7 +25,7 @@ import htmlText from './MergeItem.html?raw';
 import cssText from './MergeItem.css?raw';
 
 /**
- * Client message ids (MSGSTRINGID.h)
+ * Client message ids
  */
 const MSI = {
 	EA2: 183, // "%s : %d ea"
@@ -51,9 +51,9 @@ MergeItem.render = () => htmlText;
 MergeItem.captureKeyEvents = true;
 
 /**
- * The window's state (CMergeItemWnd members)
+ * The window's state
  */
-let _entries = []; // m_items: { index, itemId, checked }
+let _entries = []; // the items: { index, itemId, checked }
 let _columns = 5;
 let _rows = 3;
 let _scrollRow = 0;
@@ -87,7 +87,7 @@ MergeItem.init = function init() {
 	root.querySelector('.btn.cancel').addEventListener('click', () => this.cancel());
 	root.querySelector('.btn.ok').addEventListener('click', () => this.requestMerge());
 
-	// OnLBtnDown: the left button, on the window itself (its buttons are its children)
+	// A left click: the left button, on the window itself (its buttons are its children)
 	base.addEventListener('mousedown', event => {
 		event.stopPropagation();
 		if (event.button !== 0 || event.target.closest('ui-button')) {
@@ -99,12 +99,12 @@ MergeItem.init = function init() {
 		}
 	});
 	base.addEventListener('mousemove', event => this.onMouseHover(event));
-	// CMode::ExpireTooltip: gone once the window stops showing it
+	// gone once the window stops showing the tooltip
 	base.addEventListener('mouseleave', () => {
 		root.querySelector('.tooltip').style.display = 'none';
 	});
 
-	// OnWheel: up to three rows at a time, over the scroll bar too
+	// The wheel: up to three rows at a time, over the scroll bar too
 	base.addEventListener(
 		'wheel',
 		event => {
@@ -133,7 +133,7 @@ MergeItem.init = function init() {
 
 /**
  * Open the window on the server's list of inventory indexes
- * (CGameMode::ReceiveWindow227Entries, UM_SETINFO)
+ * (UM_SETINFO)
  *
  * @param {Array<number>} indexes
  */
@@ -180,7 +180,7 @@ MergeItem.onRemove = function onRemove() {
 };
 
 /**
- * RequestMerge: the checked stacks, at least two, in the server's order
+ * The checked stacks, at least two, in the server's order
  *
  * @return {boolean} sent
  */
@@ -199,7 +199,7 @@ MergeItem.requestMerge = function requestMerge() {
 };
 
 /**
- * ZC_ACK_MERGE_ITEM (CGameMode::ReceiveWindow227Result): the merged stack
+ * ZC_ACK_MERGE_ITEM: the merged stack
  * takes the total, and the window closes whatever the result
  *
  * @param {object} pkt
@@ -227,8 +227,8 @@ MergeItem.onResult = function onResult(pkt) {
 };
 
 /**
- * OnLBtnDown: the icon's circle toggles its box, as the box itself does;
- * with Ctrl, SelectSameItems
+ * A left click: the icon's circle toggles its box, as the box itself does;
+ * with Ctrl, selecting the same items
  *
  * @param {number} x
  * @param {number} y
@@ -251,7 +251,7 @@ MergeItem.onClick = function onClick(x, y, ctrl) {
 
 /**
  * The check box under (x, y): the 12px strip at the bottom of its cell
- * (a UICheckBox 120x12, which later boxes cover from their own cell)
+ * (a 120x12 check box, which later boxes cover from their own cell)
  *
  * @param {number} x
  * @param {number} y
@@ -271,7 +271,7 @@ function checkAt(x, y) {
 }
 
 /**
- * OnMouseHover: "<name> : <amount> ea" over the icon
+ * On hover: "<name> : <amount> ea" over the icon
  *
  * @param {MouseEvent} event
  */
@@ -290,7 +290,7 @@ MergeItem.onMouseHover = function onMouseHover(event) {
 	tooltip.textContent = DB.getMessage(MSI.EA2)
 		.replace('%s', DB.getItemName(item))
 		.replace('%d', item.count || 1);
-	// GetItemNameColor: grey while unidentified
+	// The item name colour: grey while unidentified
 	tooltip.style.color = item.IsIdentified ? 'white' : '#AAAAAA';
 	tooltip.style.display = 'block';
 
@@ -323,7 +323,7 @@ MergeItem.resize = function resize(width, height) {
 };
 
 /**
- * UIResizer: drag the corner, the window snaps to the grid as it goes
+ * The resize handle: drag the corner, the window snaps to the grid as it goes
  *
  * @param {HTMLElement} handle
  */
@@ -349,7 +349,7 @@ MergeItem.bindResizer = function bindResizer(handle) {
 };
 
 /**
- * UpdateScroll: keep the first row shown in range and the bar in step
+ * Keep the first row shown in range and the bar in step
  *
  * @param {number} row
  */

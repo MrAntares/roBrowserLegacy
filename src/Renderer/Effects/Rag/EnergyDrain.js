@@ -2,13 +2,9 @@
  * Renderer/Effects/Rag/EnergyDrain.js
  *
  * Particles flung from a character towards (or away from) the one it drains: EF_BLOODDRAIN and EF_BLOODDRAIN2 (red),
- * EF_ENERGYDRAIN (blue) and EF_ENERGYDRAIN2 (pale green, lighting the character blue for a moment), 4 ids
- * (CRagEffect's RedParticleSpray, BloodDrain and EnergyDrain2, their PP_3DPARTICLESPLINE primitives moved by
- * Prim3DParticleSpline and drawn by RenderSegmentSprites2).
+ * EF_ENERGYDRAIN (blue) and EF_ENERGYDRAIN2 (pale green, lighting the character blue for a moment), 4 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/EnergyDrainDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with what it does to
- * the character, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: on its first tick, three particles (one for EF_BLOODDRAIN2) of the sprite 이펙트\particle1 with their
  * trails (SplineParticle), set off 10 above the effect, curling aside one each way and one straight up (EF_BLOODDRAIN2:

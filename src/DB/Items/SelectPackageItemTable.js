@@ -1,8 +1,8 @@
 /**
  * DB/Items/SelectPackageItemTable.js
  *
- * The selectable package boxes of SelectPackage/SelectPackageItem_Cln.lub
- * (CSelectPackageItemMgr): for each box item, its tabs in order, each with
+ * The selectable package boxes of SelectPackage/SelectPackageItem_Cln.lub:
+ * for each box item, its tabs in order, each with
  * a name and the items it gives.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -46,7 +46,7 @@ function sortedEntries(table) {
 
 const SelectPackageItemTable = {
 	/**
-	 * LoadTable: one tab per PackageTbl[box][tab], named by TabNameTbl
+	 * One tab per PackageTbl[box][tab], named by TabNameTbl
 	 *
 	 * @param {object} data - SelectPackageItemData
 	 */

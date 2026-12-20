@@ -17,7 +17,7 @@
  * @property {boolean} next Next frame ready flag
  * @property {number} delay Animation frame delay
  * @property {boolean|Object} save Saved pending action option
- * @property {boolean|Object} sequence Frame schedule {frames, interval ms, loop} (CRenderObject::SetFrameSequence)
+ * @property {boolean|Object} sequence Frame schedule {frames, interval ms, loop} (as the client's frame sequence)
  */
 
 /**
@@ -36,7 +36,7 @@ import Client from 'Core/Client.js';
 import Session from 'Engine/SessionStorage.js';
 import StatusState from 'DB/Status/StatusState.js';
 
-// Desktop client timing constants (RenderObject.cpp:168, Player.cpp:94,595-608)
+// Desktop client timing constants (as the client does)
 const ACT_TICK_MS = 24.0;
 const AVG_ATTACK_SPEED = 432.0;
 const MAX_ATTACK_SPEED = 432;
@@ -90,8 +90,7 @@ function Animation() {
 
 /**
  * Set pending motion speed scale factor from attackMT
- * (matches CPc::SetModifyFactorOfmotionSpeed in Player.cpp:595-608 and
- * CGameActor::SetModifyFactorOfmotionSpeed in RenderObject.cpp:2700-2707).
+ * (matches the client's motion speed modify factor).
  * Consumed and reset to 1.0 on the next setAction() call.
  *
  * @param {number} value attackMT in ms
@@ -115,7 +114,7 @@ function setModifyFactorOfMotionSpeed(value) {
 
 /**
  * Override active animation speed in raw ACT 24ms-tick units
- * (matches CRenderObject::SetAnimationSpeed in RenderObject.cpp:658-665).
+ * (matches the client's animation speed).
  *
  * @param {number} rawSpeed
  */
@@ -172,7 +171,7 @@ function getCachedBodyAction(actionOverride) {
 
 /**
  * Compute active render.speed in raw ACT 24ms-tick units
- * (matches CRenderObject::SetAction in RenderObject.cpp:499-535).
+ * (matches the client's set action).
  *
  * @param {number} [actionOverride]
  * @returns {number}
@@ -193,7 +192,7 @@ function getActiveRenderSpeed(actionOverride) {
 
 /**
  * Scan the entity's current attack action for the "atk" sound frame
- * (matches CGameActor::GetAttackMotion in RenderObject.cpp:2297-2314).
+ * (matches the client's attack motion lookup).
  *
  * @param {number} [actionOverride]
  * @returns {number}
@@ -217,7 +216,7 @@ function getAttackMotionFrame(actionOverride) {
 
 /**
  * Check whether an action represents a special state where walk requests are
- * deferred (pre-engaged) until the state ends (matches CPlayer::IsSpecialState).
+ * deferred (pre-engaged) until the state ends (matches the client).
  *
  * @param {object} entity
  * @param {number} action
@@ -228,7 +227,7 @@ function isSpecialState(entity, action) {
 	if (action === -1 || action === undefined) {
 		return false;
 	}
-	// Matches CPlayer::IsSpecialState (Player.cpp:553-579):
+	// Matches the client's special states:
 	// ST_SKILL and ST_BEGIN_SKILL are intentionally NOT special states so walk
 	// requests are never trapped during cast poses or after a skill fails.
 	return (
@@ -247,7 +246,7 @@ function isSpecialState(entity, action) {
 
 /**
  * Flush any deferred (pre-engaged) move request when leaving a special state
- * (matches CPlayer::SetState lines 5721-5728).
+ * (matches the client).
  *
  * @param {object} entity
  * @param {number} previousAction
@@ -273,7 +272,7 @@ function flushPreengageMove(entity, previousAction) {
 function setAction(option) {
 	const anim = this.animation;
 
-	// CPc::SetState: in ST_NATURE_PROTECTION (the tree) the actor takes no other state but death
+	// The client's set state: in ST_NATURE_PROTECTION (the tree) the actor takes no other state but death
 	if (this.natureProtection && option.action !== this.ACTION.DIE) {
 		return;
 	}
@@ -342,7 +341,7 @@ function setAction(option) {
 	anim.repeat = option.repeat || false;
 	anim.play = typeof option.play !== 'undefined' ? option.play : true;
 
-	// Consume pending motionSpeedScale and reset (matches CRenderObject::SetAction in RenderObject.cpp:517-531)
+	// Consume pending motionSpeedScale and reset (matches the client's set action)
 	anim.speedScale =
 		typeof option.speedScale === 'number' && option.speedScale > 0
 			? option.speedScale
@@ -378,7 +377,7 @@ function setAction(option) {
 }
 
 /**
- * Official-parity state transition (matches CPlayer::SetState -> CPc::SetState -> CGameActor::SetState).
+ * Official-parity state transition (matches the client's set state chain).
  *
  * @param {number} state Target ACTION constant
  * @param {boolean} [resetPosition=true] Whether leaving ST_DAMAGE snaps to damageDestX/Y (false for STOPMOVE_FORCE)
@@ -391,7 +390,7 @@ function setState(state, resetPosition = true, option = null) {
 
 	const prevAction = this.action;
 
-	// CPlayer::SetState
+	// The client's player set state
 	if (this === Session.Entity) {
 		if (state !== this.ACTION.WALK && this.walk) {
 			this.walk.destCellX = -1;
@@ -400,7 +399,7 @@ function setState(state, resetPosition = true, option = null) {
 		flushPreengageMove(this, prevAction);
 	}
 
-	// CPc::SetState / CGameActor::SetState: snap to damage destination when exiting ST_DAMAGE with resetPosition=true
+	// The client's set state: snap to damage destination when exiting ST_DAMAGE with resetPosition=true
 	if (prevAction === this.ACTION.HURT) {
 		if (
 			resetPosition &&
@@ -449,7 +448,7 @@ function setState(state, resetPosition = true, option = null) {
 			if (typeof this.registerPos === 'function') {
 				this.registerPos();
 			}
-			// Matches CPc::SetState(ST_STAND) in Player.cpp:4524-4558:
+			// Matches the client's ST_STAND state:
 			// Exiting ST_ATTACK / ST_DAMAGE / ST_BEGIN_SKILL enters ATTACKWAIT (READYFIGHT).
 			// Exiting ST_WALK always returns to IDLE (even with active healthState buffs such as Angelus).
 			const isPC =

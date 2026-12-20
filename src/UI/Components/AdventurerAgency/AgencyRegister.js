@@ -2,7 +2,7 @@
  * UI/Components/AdventurerAgency/AgencyRegister.js
  *
  * The form a party leader lists the party with, or changes its listing
- * (UIRegisterPartyWnd, WID_REGISTERPARTYWND).
+ * (WID_REGISTERPARTYWND).
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -33,7 +33,7 @@ import commonCss from './AgencyCommon.css?raw';
 import cssText from './AgencyRegister.css?raw';
 
 /**
- * Client message ids (MSGSTRINGID.h)
+ * Client message ids
  */
 const MSI = {
 	LEVEL: 408,
@@ -122,7 +122,7 @@ AgencyRegister.open = function open(info) {
 		this.remove();
 	}
 	this.append();
-	// RegisterPartyWndInfo::Reset
+	// reset the form
 	this.ui.css(_position || { left: 200, top: 200 });
 	this._fixPositionOverflow();
 

@@ -1,7 +1,7 @@
 /**
  * UI/Components/Navigation/NaviPathFinder.js
  *
- * The path the client's navigation draws: CPathFinder::FindPath as CNavigationManager::BuildRoute
+ * The path the client's navigation draws: its path finder as the route builder
  * calls it (a node pool, flag 15). Ties between cells of the same estimate are broken by the order
  * the neighbours are tried and by the MSVC heap, so both are kept as they are; otherwise the route
  * would cross the same ground on other cells than Ragexe's.
@@ -25,7 +25,7 @@ const UNVISITED = 0;
 const OPEN = 1;
 const CLOSED = 2;
 
-// NodeTotalGreater: the heap keeps the lowest estimate on top
+// The heap keeps the lowest estimate on top
 const greater = (left, right) => left.estimatedCost > right.estimatedCost;
 
 /**
@@ -162,7 +162,7 @@ export function findNaviPath(map, startX, startY, destX, destY) {
 					next.estimatedCost = totalCost + estimate(nextX, nextY);
 					next.direction = direction;
 					if (next.state === OPEN) {
-						// UpdateOpenNode: sift it up where it stands
+						// sift it up where it stands
 						const at = heap.indexOf(next);
 						if (at >= 0) {
 							pushHeap(heap, at + 1);

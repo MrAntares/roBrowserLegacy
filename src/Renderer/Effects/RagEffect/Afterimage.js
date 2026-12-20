@@ -1,9 +1,8 @@
 /**
  * @module Renderer/Effects/RagEffect/Afterimage
  *
- * The objects an effect puts in the world beside its primitives (rodecomp
- * Contents/Sound/SoundMaker.cpp): afterimages of an actor (CBlurPC, CHalluPC,
- * CHalluPC2, CHalluNPC) and the Bio5 plant (CHalluPlant). Here they keep the
+ * The objects an effect puts in the world beside its primitives: afterimages of an actor
+ * (blur and hallucination copies of a player or an NPC) and the Bio5 plant. Here they keep the
  * client's state and timing (OnProcess, SendMsg); the engine draws them
  * (CppRuntime addWorldObject), as a frozen copy of the actor's roBrowser
  * entity tinted with render.colorChannels.
@@ -33,12 +32,12 @@ class WorldObject {
 		this.render = makeStruct('RenderObjectState');
 		this.render.color = WHITE;
 		this.render.visible = 1;
-		/** CppRuntime hands objects with this to the engine (CWorld::objects) */
+		/** CppRuntime hands objects with this to the engine (the world's object list) */
 		this.worldObject = true;
 		/** the actor this copies, and the roBrowser entity the engine draws it with */
 		this.source = null;
 		this.entity = null;
-		/** whether the client draws it (CHalluNPC::Render draws nothing) */
+		/** whether the client draws it (the hallucination NPC draws nothing) */
 		this.drawn = true;
 		this.job = -1;
 		this.sex = 0;

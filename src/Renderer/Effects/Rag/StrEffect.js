@@ -1,7 +1,7 @@
 /**
  * Renderer/Effects/Rag/StrEffect.js
  *
- * The effect ids the client draws with nothing but a .str animation over the actor (CRagEffect::EZ2STROnlyEffect
+ * The effect ids the client draws with nothing but a .str animation over the actor (the client's .str-only effect
  * and the cases that call its ProcessEZ2STR alone): level ups, potions, foods, the hit sparks of the elements, the
  * status attacks, Strip, the Sage's spells, the crafting results, the item and firecracker animations, Freeze,
  * Stone Curse, Devotion, Concentration, Two-Hand and Spear Quicken, Dragon Fear, Lord of Vermilion, Self-Destruction,
@@ -12,9 +12,8 @@
  * Aspersio (with OrbitParticle's aspersio: falling drops) and so on, 221 ids in all.
  *
  * Written for roBrowser to play what the official client plays. It is the map .str player (MapStrEffect), which
- * is checked quad by quad against the reference port of the client's EZ2 player, given each id's .str and cue;
- * tests/renderer/StrEffectDiff.test.js checks every id here against the reference port of its CRagEffect case,
- * frame by frame, sounds included, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * is checked quad by quad and frame by frame, sounds included, against the client's own frames, given each id's
+ * .str and cue.
  *
  * What each id does (STR_EFFECTS):
  * - plays its .str (some pick one of several at random, Bubble1 to Bubble4 and the like, with the client's rand()),
@@ -84,7 +83,7 @@ const CONCENTRATE = cue(0, 'effect\\ac_concentration.wav', 0, STAY);
 const CONCENTRATION_POTION = tick => cue(tick, 'effect\\ac_concentration.wav', null);
 /**
  * a body putting a sprite of SpriteEffect's kinds on the character at the effect's first tick, the effect keeping to
- * the character (the client's TexturedClassChange)
+ * the character
  */
 const classSprite = number => (effect, actor, tick) => {
 	const at = effect.render.position;
@@ -200,7 +199,7 @@ export const STR_EFFECTS = new Map([
 	// with its pillar (CastRing's providencePillar)
 	[EF.EF_PROVIDENCE, { name: 'providence.str', pillarOf: true }],
 	[EF.EF_DHOWL_STR, { name: 'dragon_h.str', end: KEEP }],
-	// 합격: the sprite of TexturedClassChange's kind 14 on the character, at its first tick
+	// 합격: the sprite of SpriteEffect's kind 14 on the character, at its first tick
 	[EF.EF_HAPGYEOK, { name: 'itempokjuk.str', body: classSprite(14), end: KEEP }],
 	// a red wash over the screen (ColoredFlash's), fading from its 66th tick
 	[

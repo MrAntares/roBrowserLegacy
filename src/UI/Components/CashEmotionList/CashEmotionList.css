@@ -1,5 +1,5 @@
 /*
- * UICashEmotionListWnd (WID_CASHEMOTIONLISTWND): 298x380, the tabs hang in
+ * The cash emotion list: 298x380, the tabs hang in
  * the transparent 29px on the left; everything else starts at x 29.
  */
 :host {
@@ -26,7 +26,7 @@
 	background-repeat: no-repeat;
 }
 
-/* DrawPanelBackgroundAt(29, 17, 268): white, its sides in palette (14, 6) */
+/* Panel background at (29, 17, 268): white, its sides in palette (14, 6) */
 #CashEmotionList .panel {
 	position: absolute;
 	left: 29px;
@@ -49,7 +49,7 @@
 	background: #cecece;
 }
 
-/* DrawButtonBarAt(2, 29, 268, 1): btnbar_left2, btnbar_right2, then the
+/* Button bar (2, 29, 268, 1): btnbar_left2, btnbar_right2, then the
    btnbar_mid2 tiles over the right one's first 5px */
 #CashEmotionList .btnbar {
 	position: absolute;
@@ -77,7 +77,7 @@
 	background-repeat: repeat-x;
 }
 
-/* DrawTitleBarAt(29, 268): the same, titlebar_mid over titlebar_right's first 8px */
+/* Title bar at (29, 268): the same, titlebar_mid over titlebar_right's first 8px */
 #CashEmotionList .titlebar {
 	position: absolute;
 	left: 29px;
@@ -132,7 +132,7 @@
 	background-repeat: no-repeat;
 }
 
-/* UIBmpRadioBtn2: 30x66 at (0, 46 + 66 n) */
+/* The tab buttons: 30x66 at (0, 46 + 66 n) */
 #CashEmotionList .tab {
 	left: 0;
 	width: 30px;
@@ -151,7 +151,7 @@
 	top: 244px;
 }
 
-/* DrawRectOutline(60, 22, 161, 18) round the edit */
+/* Rectangle outline (60, 22, 161, 18) round the edit */
 #CashEmotionList .edit-outline {
 	position: absolute;
 	left: 60px;
@@ -161,7 +161,7 @@
 	box-sizing: border-box;
 	border: 1px solid #b5b5b5;
 }
-/* UIEditCtrl2: 160x16 at (61, 23), 20 characters; greyed (255 - 30) when off */
+/* The search box: 160x16 at (61, 23), 20 characters; greyed (255 - 30) when off */
 #CashEmotionList .search-edit {
 	position: absolute;
 	left: 61px;
@@ -208,7 +208,7 @@
 	height: 20px;
 }
 
-/* SetPeriod: 200x14 at (39, 359) in red, cut with "..." */
+/* The period: 200x14 at (39, 359) in red, cut with "..." */
 #CashEmotionList .period {
 	position: absolute;
 	left: 39px;
@@ -238,7 +238,7 @@
 	width: 258px;
 }
 
-/* UICashEmotionPiece: a 40x40 sprite button, a rounded outline in palette
+/* A piece: a 40x40 sprite button, a rounded outline in palette
    (14, 6) under the mouse when hoverable */
 #CashEmotionList .piece {
 	width: 40px;
@@ -258,7 +258,7 @@
 	pointer-events: none;
 }
 
-/* UICashEmotionPack: 243x159 (the search ones 243 wide, as tall as their rows) */
+/* A pack: 243x159 (the search ones 243 wide, as tall as their rows) */
 #CashEmotionList .pack {
 	position: absolute;
 	width: 243px;
@@ -316,7 +316,7 @@
 #CashEmotionList .pack-red.cut {
 	text-overflow: ellipsis;
 }
-/* DrawRightAlignedText(233, 42), bold, 0xE68C5A */
+/* Right aligned text at (233, 42), bold, 0xE68C5A */
 #CashEmotionList .pack .price {
 	position: absolute;
 	right: 10px;
@@ -327,7 +327,7 @@
 	color: #5a8ce6;
 }
 
-/* UICashEmotionScrollBar: 11 wide at x 258, an outline, 11x13 arrows and a
+/* The scroll bar: 11 wide at x 258, an outline, 11x13 arrows and a
    thumb of 3px pieces */
 #CashEmotionList .scrollbar {
 	position: absolute;

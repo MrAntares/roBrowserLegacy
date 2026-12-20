@@ -48,8 +48,8 @@ function multiShadow(ctx, text, x, y, offsetX, offsetY, blur) {
 	ctx.fillText(text, x, y);
 }
 
-// The client's outlined text (UIWindow::DrawOutlinedText): the text in the outline colour one pixel left, right,
-// up and down, then in its colour, all with a GDI font made NONANTIALIASED_QUALITY (FontEntry::CreateSystemFont).
+// The client's outlined text: the text in the outline colour one pixel left, right,
+// up and down, then in its colour, all with a GDI font made NONANTIALIASED_QUALITY.
 // The canvas only draws smoothed text, so the glyphs are taken back to one bit (half coverage) first.
 const CRISP_THRESHOLD = 160;
 const _crispCanvas = document.createElement('canvas');

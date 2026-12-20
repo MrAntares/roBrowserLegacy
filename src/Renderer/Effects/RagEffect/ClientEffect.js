@@ -1,15 +1,12 @@
 /**
  * @module Renderer/Effects/RagEffect/ClientEffect
  *
- * The client's other effect family: CEffect objects that EffectLists
- * (g_effectMgr) spawns on an actor and updates each tick, drawing CParticle
- * quads. Here the max level auras (CLevel99Effect, CLevel99Orb1Effect,
- * CLevel99Orb2Effect, CLevel150Effect, CLevel150SubEffect), the chimney smoke
- * and the map emitters the EffectTool scripts set up (CEmitterEffect,
- * CAnimatedEmitterEffect, CMagicFloorEffect, CEvilsPawEffect, CWindEffect), converted from
- * rodecomp (gen/*.gen.js); the objects, the particle pools and the effect
- * manager are written here from the client's Effect.cpp, Particle.cpp,
- * ParticlePool.cpp, EffectMemoryMgr.cpp and EffectLists.cpp.
+ * The client's other effect family: effect objects that the effect list
+ * spawns on an actor and updates each tick, drawing particle
+ * quads. Here the max level auras (level 99 with its two orbs, level 150 with its sub effect), the chimney smoke
+ * and the map emitters the EffectTool scripts set up (emitters, animated emitters, magic floors, evil's paws and
+ * wind), converted from the client's source (gen/*.gen.js); the objects, the particle pools and the effect
+ * manager are written here after the client's.
  */
 
 import * as rt from './CppRuntime.js';
@@ -19,7 +16,6 @@ import { textureLoading } from './PrimRenderQueue.js';
 import { EFFECT_LISTS_CLASSES } from './gen/EffectListsIds.gen.js';
 import { getSprite, getAction } from './SpriteResource.js';
 
-/** RenderVertex::Reset */
 function resetVertex(vertex) {
 	vertex.x = 0;
 	vertex.y = 0;
@@ -31,7 +27,7 @@ function resetVertex(vertex) {
 	vertex.v = 0;
 }
 
-/** RenderPrimitive::RenderPrimitive: its own quad, a triangle strip */
+/** a primitive's own quad, a triangle strip */
 function makePrimitive() {
 	const primitive = rt.g_renderer.primitives.AcquireLocal();
 	primitive.quad.forEach(resetVertex);
@@ -40,7 +36,7 @@ function makePrimitive() {
 }
 
 /**
- * CParticle (Particles/Particle.h): the unions are views of one stored member
+ * A particle: the unions are views of one stored member
  * (animationValues, offset)
  */
 let particleSerial = 0;
@@ -124,7 +120,7 @@ export class CParticle {
 	}
 
 	/**
-	 * CParticle::Render: its quad, a part of its texture (top, bottom, left, right), projected and submitted.
+	 * Render: its quad, a part of its texture (top, bottom, left, right), projected and submitted.
 	 * Called with a ParticleQuad or with its fields (billboard, top, bottom, left, right, unused, depth).
 	 * Not billboarded, the quad is turned to the camera's yaw and moved to the particle, after its transform;
 	 * billboarded, its transform alone places it. Nothing is drawn while its corners are all at 0, or once a
@@ -175,7 +171,7 @@ export class CParticle {
 		return undefined;
 	}
 
-	/** CParticle::SetQuad: the corners' colour (alpha, red, green, blue) and texture coordinates */
+	/** the corners' colour (alpha, red, green, blue) and texture coordinates */
 	SetQuad(vertices, top, bottom, left, right) {
 		const color = toUint32((((((this.alpha << 8) | this.red) << 8) | this.green) << 8) | this.blue);
 		const uv = [
@@ -190,7 +186,7 @@ export class CParticle {
 		}
 	}
 
-	/** CParticle::InitParticleQuad: a square two units across, facing the camera, at depth 1 */
+	/** a square two units across, facing the camera, at depth 1 */
 	InitParticleQuad(vertices) {
 		const corners = [
 			[-1, 1],
@@ -204,7 +200,7 @@ export class CParticle {
 		}
 	}
 
-	/** CParticle::SetColor: -1 leaves a channel as it is */
+	/** sets the colour: -1 leaves a channel as it is */
 	SetColor(red, green, blue) {
 		if (red !== -1) {
 			this.red = red;
@@ -221,7 +217,7 @@ export class CParticle {
 		this.texture = rt.g_texMgr.Load(name, 0, 0, 1, 0);
 	}
 
-	/** CParticle::SetRenderFlag: the primitive's depthFlags */
+	/** sets the primitive's depthFlags */
 	SetRenderFlag(value) {
 		this.primitive.depthFlags = value;
 	}
@@ -260,9 +256,9 @@ export class CParticle {
 	ReleaseResource() {}
 }
 
-/** CSpriteParticle (Particles/SpriteParticle.h): a particle drawing the cells of an .act frame */
+/** a particle drawing the cells of an .act frame */
 export class CSpriteParticle extends CParticle {
-	/** CSpriteParticle::Reset (CParticle's constructor calls it before this one's fields exist) */
+	/** reset (the base particle's constructor calls it before this one's fields exist) */
 	Reset() {
 		super.Reset();
 		this.velocity = this.velocity || vec3();
@@ -287,7 +283,7 @@ export class CSpriteParticle extends CParticle {
 	}
 
 	/**
-	 * the CSprRes / CActRes: the client has them at once, here they load in the
+	 * the sprite and action resources: the client has them at once, here they load in the
 	 * background and the particle draws nothing until they are in
 	 */
 	get sprite() {
@@ -313,7 +309,7 @@ export class CSpriteParticle extends CParticle {
 		this._action = null;
 	}
 
-	/** CSpriteParticle::ScaleByActorFadePulse: its actor's fade pulse scales it ({ v }) */
+	/** its actor's fade pulse scales it ({ v }) */
 	ScaleByActorFadePulse(scale) {
 		const actor = rt.FindRenderObject(this.actorId);
 		if (actor) {
@@ -322,7 +318,7 @@ export class CSpriteParticle extends CParticle {
 	}
 
 	/**
-	 * CSpriteParticle::UpdateFrame: the next frame of its action every frameDelay ticks (every tick for 0); at
+	 * The next frame of its action every frameDelay ticks (every tick for 0); at
 	 * the end it starts again (loop mode 0), dies (1) or holds the last frame (2); mode 3 holds its frame
 	 */
 	UpdateFrame() {
@@ -351,7 +347,7 @@ export class CSpriteParticle extends CParticle {
 	}
 
 	/**
-	 * CSpriteParticle::Draw: each cell of its action's frame, a quad facing the camera like a sprite on the
+	 * Each cell of its action's frame, a quad facing the camera like a sprite on the
 	 * screen. mode 1 moves the frame on first. A cell is sized to its image and scaled for the distance (and
 	 * the actor's fade pulse), turned by its rotation, placed at its offset; then the particle's size, its
 	 * angle, turned to the camera, moved to the particle, and its transform. On an actor (actorId) it is moved
@@ -530,7 +526,7 @@ function cellTexture(image, palette) {
 }
 
 /**
- * CEZ2STRParticle (Particles/Particle.h): a particle playing an EZ2 .str animation (TetraBall, Nyanggrass,
+ * A particle playing an EZ2 .str animation (TetraBall, Nyanggrass,
  * the 4th-job classes). The client loads the .str at once; here the first Open starts the download, and
  * the particle waits for it (Process) instead of dying without its resource.
  */
@@ -582,13 +578,13 @@ export class CEZ2STRParticle extends CParticle {
 		this._resolving = null;
 	}
 
-	/** SubmitParticlePrimitive: the particle's primitive to the renderer */
+	/** The particle's primitive to the renderer */
 	submit(primitive, flags) {
 		rt.g_renderer.Submit(primitive, flags);
 	}
 
 	/**
-	 * CEZ2STRParticle::ResolvePath (Particle.cpp): the min_ copy of a .str in the same folder, for the "minimum
+	 * The min_ copy of a .str in the same folder, for the "minimum
 	 * effects" option, when the GRF has it; else the name. roBrowser learns whether it has it once a load of it is
 	 * back: null until then (Load waits)
 	 *
@@ -611,7 +607,7 @@ export class CEZ2STRParticle extends CParticle {
 		return name;
 	}
 
-	/** CEZ2STRParticle::Open: the .str and the directory its textures are named from (_splitpath) */
+	/** the .str and the directory its textures are named from (_splitpath) */
 	Open(name) {
 		this.m_res = rt.ResourceMgrInstance().Load(name);
 		this.m_name = name;
@@ -693,7 +689,7 @@ export class CEZ2STRParticle extends CParticle {
 		return true;
 	}
 
-	/** CEZ2STRParticle::Load: the min_ .str with the "minimum effects" option (229) */
+	/** the min_ .str with the "minimum effects" option (229) */
 	Load(name) {
 		if (!rt.g_serviceOptions.Get(229)) {
 			this.Open(name);
@@ -710,7 +706,7 @@ export class CEZ2STRParticle extends CParticle {
 		this.Open(path);
 	}
 
-	/** CEZ2STRParticle::Clear: reset, and back to its defaults (no .str) */
+	/** reset, and back to its defaults (no .str) */
 	Clear() {
 		this.Reset();
 		this.m_res = null;
@@ -751,7 +747,7 @@ export class CEZ2STRParticle extends CParticle {
 	}
 
 	/**
-	 * CEZ2STRParticle::Restart: the .str from its first frame, every clip at its first key. A first clip with no
+	 * Restart: the .str from its first frame, every clip at its first key. A first clip with no
 	 * keys is not waited for.
 	 */
 	Restart() {
@@ -772,12 +768,11 @@ export class CEZ2STRParticle extends CParticle {
 		rt.memset(this.m_transforms, 0);
 	}
 
-	/** CEZ2STRParticle::HasScreenRotation */
 	HasScreenRotation() {
 		return this.m_angle > 0 || this.m_pitch > 0 || this.m_yaw > 0;
 	}
 
-	/** CEZ2STRParticle::GetScreenRotation: its angle, pitch and yaw (those over 0), in that order */
+	/** its angle, pitch and yaw (those over 0), in that order */
 	GetScreenRotation(result) {
 		result.Identity();
 		if (this.m_angle > 0) {
@@ -793,7 +788,7 @@ export class CEZ2STRParticle extends CParticle {
 	}
 
 	/**
-	 * CEZ2STRParticle::Process (once its .str is in): a frame of the .str. It waits out its delay (16 a tick);
+	 * A frame of the .str (once it is in). It waits out its delay (16 a tick);
 	 * a life time (in 16ths, counted down from its first frame) ends it. Once every clip played out it holds,
 	 * starts again (looping, or until its end frame and life time, then its repeats), or dies. Each clip then
 	 * moves to its next key when the frame reaches it, and its transform is the key's (a key of type 0) or moves
@@ -886,7 +881,7 @@ export class CEZ2STRParticle extends CParticle {
 	}
 
 	/**
-	 * CEZ2STRParticle::UpdatePosition: where it is on the screen, moved by (x, y, z). A particle on the screen
+	 * Where it is on the screen, moved by (x, y, z). A particle on the screen
 	 * (flags 1|4|512, or with 32) is at the screen's centre, a fifth up, plus its window offset; attached to a
 	 * window, at that window (hidden while it is closed).
 	 */
@@ -923,17 +918,17 @@ export class CEZ2STRParticle extends CParticle {
 		}
 	}
 
-	/** CEZ2STRParticle::DrawBillboards: its clips (after the first) as quads facing the camera */
+	/** its clips (after the first) as quads facing the camera */
 	DrawBillboards(view) {
 		this.drawClips(view, this.RenderBillboard);
 	}
 
-	/** CEZ2STRParticle::DrawScreen: its clips (after the first) on the screen */
+	/** its clips (after the first) on the screen */
 	DrawScreen(view) {
 		this.drawClips(view, this.RenderScreen);
 	}
 
-	/** CEZ2STRParticle::DrawGround: its clips (after the first) lying on the ground */
+	/** its clips (after the first) lying on the ground */
 	DrawGround(view) {
 		this.drawClips(view, this.RenderGround);
 	}
@@ -963,7 +958,7 @@ export class CEZ2STRParticle extends CParticle {
 		return world;
 	}
 
-	/** CEZ2STRParticle::RenderBillboard: a clip facing the camera, at the particle */
+	/** a clip facing the camera, at the particle */
 	RenderBillboard(clip, transform, view, index) {
 		const primitive = rt.g_renderer.AcquirePrimitive();
 		const vertices = primitive.vertices;
@@ -985,7 +980,7 @@ export class CEZ2STRParticle extends CParticle {
 		this.submitClip(primitive, texture, transform);
 	}
 
-	/** CEZ2STRParticle::RenderGround: a clip flat on the ground, following its height (5 units up at most) */
+	/** a clip flat on the ground, following its height (5 units up at most) */
 	RenderGround(clip, transform, view, index) {
 		const primitive = rt.g_renderer.AcquirePrimitive();
 		const vertices = primitive.vertices;
@@ -1011,7 +1006,7 @@ export class CEZ2STRParticle extends CParticle {
 	}
 
 	/**
-	 * CEZ2STRParticle::RenderScreen: a clip on the screen around where the particle is (m_screen), scaled for its
+	 * A clip on the screen around where the particle is, scaled for its
 	 * distance (not on some windows), shaken with the screen, scaled and flipped around the particle, turned by
 	 * its angle, pitch and yaw, moved by its shift, lift and screen shift; drawn at the particle's depth, each
 	 * clip a little nearer
@@ -1084,7 +1079,7 @@ export class CEZ2STRParticle extends CParticle {
 		this.submitClip(primitive, texture, transform);
 	}
 
-	/** ClipTexture: the clip's texture at its frame (in the .str's directory, when it has one) */
+	/** The clip's texture at its frame (in the .str's directory, when it has one) */
 	clipTexture(clip, transform) {
 		const frame = Math.max(toInt(transform.aniframe), 0);
 		return this.m_texturePrefix.length === 0 ? clip.Texture(frame) : clip.Texture(frame, this.m_texturePrefix);
@@ -1112,7 +1107,7 @@ export class CEZ2STRParticle extends CParticle {
 		this.submit(primitive, this.flags);
 	}
 
-	/** CEZ2STRParticle::Advance: so much of the .str played at once (its frames from 80 units up) */
+	/** plays so much of the .str at once (its frames from 80 units up) */
 	Advance(amount) {
 		if (!this.m_res) {
 			return;
@@ -1125,7 +1120,7 @@ export class CEZ2STRParticle extends CParticle {
 }
 
 /**
- * SetClipCorners: a clip's quad from its transform's corners (ax, ay) and texture part (u, v, us, vs), its
+ * A clip's quad from its transform's corners (ax, ay) and texture part (u, v, us, vs), its
  * corners in the order their x and y run
  */
 function setClipCorners(vertices, transform) {
@@ -1146,14 +1141,14 @@ function setClipCorners(vertices, transform) {
 	}
 }
 
-/** ClipColor: the clip's colour, its alpha times the particle's */
+/** The clip's colour, its alpha times the particle's */
 function clipColor(transform, alpha) {
 	const a = toInt(f32(transform.crA * alpha));
 	const [red, green, blue] = [transform.crR, transform.crG, transform.crB].map(toUint8);
 	return toUint32((((((a << 8) + red) << 8) + green) << 8) + blue);
 }
 
-/** MatrixMult: a point through a matrix, summed x first */
+/** A point through a matrix, summed x first */
 function transformPointXFirst(m, point) {
 	const t = m.values;
 	const { x, y, z } = point;
@@ -1214,15 +1209,15 @@ function moveTransform(transform, by, clip, elapsed) {
 }
 
 /**
- * CMultiTexParticle (NyanggrassEffect.cpp): a ground cell drawn with a texture times a second one
- * (CEvilLandEffect), through CRenderer::SubmitAuxiliaryPrimitive. Written out here: its Render hands
- * `&corners[0].x` to GroundGeometry::TerrainCellCorners as a float array.
+ * A multi-texture particle: a ground cell drawn with a texture times a second one
+ * (the evil land effect), submitted as an auxiliary primitive. Written out here: its render hands
+ * `&corners[0].x` to the terrain cell corners as a float array.
  */
 export class CMultiTexParticle extends CParticle {
-	/** CMultiTexParticle::Reset (CParticle's constructor calls it before this one's fields exist) */
+	/** reset (the base particle's constructor calls it before this one's fields exist) */
 	Reset() {
 		super.Reset();
-		// LightmappedBuffer: a triangle strip (LightmappedCommand's constructor)
+		// A triangle strip (LightmappedCommand's constructor)
 		this.command = this.command || {
 			vertices: null,
 			vertexCount: 0,
@@ -1242,7 +1237,7 @@ export class CMultiTexParticle extends CParticle {
 
 	ReleaseResource() {}
 
-	/** CMultiTexParticle::AllocateVertices: count MultiTexVertex (white diffuse and specular) */
+	/** count multi-texture vertices (white diffuse and specular) */
 	AllocateVertices(count) {
 		this.command.indices = null;
 		this.command.indexCount = 0;
@@ -1261,7 +1256,7 @@ export class CMultiTexParticle extends CParticle {
 		}));
 	}
 
-	/** CMultiTexParticle::Render: the GAT cell's four corners, projected, with both texture coordinates */
+	/** the GAT cell's four corners, projected, with both texture coordinates */
 	Render(column, row) {
 		const corners = new Array(12).fill(0);
 		if (!rt.TerrainCellCorners(column, row, corners)) {
@@ -1288,7 +1283,7 @@ export class CMultiTexParticle extends CParticle {
 	}
 }
 
-/** CEffectMemoryPool<T>: freed particles are handed out again, oldest first, after Reset */
+/** The client's particle memory pool: freed particles are handed out again, oldest first, after Reset */
 function particlePool(Class, poolIndex) {
 	const free = [];
 	return {
@@ -1318,7 +1313,7 @@ rt.bindParticles(
 	particlePool(CMultiTexParticle, 3)
 );
 
-/** CEffect (Effects/Core/Effect.h): the base of the family */
+/** the base of the effect family */
 export class CEffect {
 	constructor(id) {
 		this.id = id;
@@ -1381,7 +1376,7 @@ export class CEffect {
 		this.actor = aid;
 	}
 
-	/** CEffect::SetSourceActor: the source actor and where it stands, when it exists */
+	/** the source actor and where it stands, when it exists */
 	SetSourceActor(aid) {
 		const source = aid ? findActor(aid) : null;
 		if (source) {
@@ -1393,12 +1388,12 @@ export class CEffect {
 		}
 	}
 
-	/** CEffect::AddEvent: a sound (kind 0) or a screen shake (kind 1) on a frame */
+	/** a sound (kind 0) or a screen shake (kind 1) on a frame */
 	AddEvent(kind, text, frame, argument) {
 		this.events.push({ kind, text: text || '', frame, argument });
 	}
 
-	/** CEffect::SetEventFrame: move the first event of the kind to the frame (a delayed effect's sound) */
+	/** move the first event of the kind to the frame (a delayed effect's sound) */
 	SetEventFrame(kind, frame) {
 		const event = this.events.find(e => e.kind === kind);
 		if (event) {
@@ -1418,7 +1413,7 @@ export class CEffect {
 		return this.frame >= this.effectLifetime;
 	}
 
-	/** CEffect::InRange: within range of the player */
+	/** within range of the player */
 	InRange() {
 		const player = rt.g_modeMgr.GetGameMode().scene.player;
 		const at = player && player.render ? player.render.position : vec3();
@@ -1430,12 +1425,11 @@ export class CEffect {
 		return distance < this.range;
 	}
 
-	/** CEffect::CheckRange */
 	CheckRange() {
 		this.outsideRange = this.InRange() ? 0 : 1;
 	}
 
-	/** CEffect::Update: follow the actor, play the frame's events, then a tick */
+	/** follow the actor, play the frame's events, then a tick */
 	Update(aid) {
 		const actor = findActor(aid);
 		if (actor) {
@@ -1472,7 +1466,7 @@ export class CEffect {
 		++this.frame;
 	}
 
-	/** CEffect::IsVisible: an effect on another character follows its EffectVisible (the effect options) */
+	/** an effect on another character follows its EffectVisible (the effect options) */
 	IsVisible() {
 		const actor = findActor(this.actor);
 		if (!actor || !actor.render || actor.render.isCharacter === 0) {
@@ -1489,7 +1483,6 @@ export class CEffect {
 		return typeof actor.EffectVisible === 'function' ? !!actor.EffectVisible() : true;
 	}
 
-	/** CEffect::UpdateVisibility */
 	UpdateVisibility() {
 		// TT_EFFECT_ON_OFF (8), or forceRender (IsForceRenderEffect, which no Lua of this client defines)
 		if ((rt.g_serviceOptions.Get(8) || this.forceRender) && this.IsVisible() && !this.outsideRange) {
@@ -1504,7 +1497,7 @@ function findActor(aid) {
 }
 
 /**
- * ParticlePool (Particles/ParticlePool.cpp): a std::map<CParticle*, bool> of which particles are in use. A map
+ * Which particles are in use, kept as the client keeps them: a map of particle to flag. A map
  * runs in key order, so Acquire hands out the free particle lowest in memory (CParticle.address here).
  */
 export class ParticlePool {
@@ -1616,12 +1609,12 @@ export function registerNamedAllocator(Class) {
 	namedAllocator = Class;
 }
 
-/** CloudEffect.cpp's Random: rand() % range, 0 for a range of 0 */
+/** rand() % range, 0 for a range of 0 */
 function cloudRandom(range) {
 	return range === 0 ? 0 : Math.max(rt.rand() % range, 0);
 }
 
-/** CloudEffect.cpp's StepDrift: an angle walks a degree a frame toward its target, which moves on when passed */
+/** an angle walks a degree a frame toward its target, which moves on when passed */
 function stepDrift(angle, target) {
 	let goal = target;
 	if (goal > angle) {
@@ -1639,8 +1632,8 @@ function stepDrift(angle, target) {
 }
 
 /**
- * CCloud (Effects/Skills/CloudEffect.cpp): one of a map's new clouds (EF_MAP_CLOUD), which CMapSkyMgr::CreateClouds
- * spawns from MapSkyData's GetCloudInfo. A textured quad that fades in, drifts, swells and fades out, then starts
+ * One of a map's new clouds (EF_MAP_CLOUD), which the map's sky manager
+ * spawns from the sky data's cloud types. A textured quad that fades in, drifts, swells and fades out, then starts
  * again elsewhere.
  */
 class CCloud extends CEffect {
@@ -1746,7 +1739,6 @@ class CCloud extends CEffect {
 		}
 	}
 
-	/** CCloud::UpdateAlpha */
 	UpdateAlpha() {
 		const f = Math.fround;
 		const particle = this.particle;
@@ -1764,7 +1756,6 @@ class CCloud extends CEffect {
 		return true;
 	}
 
-	/** CCloud::Drift */
 	Drift() {
 		const f = Math.fround;
 		[this.driftX, this.driftTargetX] = stepDrift(this.driftX, this.driftTargetX);
@@ -1782,7 +1773,6 @@ class CCloud extends CEffect {
 		);
 	}
 
-	/** CCloud::UpdateScale */
 	UpdateScale() {
 		const f = Math.fround;
 		this.phase = (this.phase + 1) % 360;
@@ -1791,7 +1781,7 @@ class CCloud extends CEffect {
 		);
 	}
 
-	/** CCloud::UpdateTransform: scaled, then turned by the camera's pitch (CParticle::Render adds its yaw) */
+	/** scaled, then turned by the camera's pitch (the base particle's render adds its yaw) */
 	UpdateTransform() {
 		const scale = new Matrix();
 		scale.SetScale(this.particle.scale, this.particle.scale, 1);
@@ -1806,10 +1796,10 @@ class CCloud extends CEffect {
 }
 
 /**
- * CMapSkyMgr::CreateClouds: a map's new clouds from its MapSkyData cloud types, spawned on no actor, in client
+ * A map's new clouds from its sky data cloud types, spawned on no actor, in client
  * units with the map's centre at width·5/2, height·5/2 (roBrowser's client point, toClientUnits)
  *
- * @param {Array<object>} types MapSkyData clouds (GetCloudInfo)
+ * @param {Array<object>} types MapSkyData clouds
  * @param {number} width GAT width in cells
  * @param {number} height GAT height in cells
  * @return {Array<CCloud>}
@@ -1859,7 +1849,7 @@ export function createClouds(types, width, height) {
 	return clouds;
 }
 
-/** EffectLists::IndexEffect: the ids a map's EffectTool script configures by index (EffectLists::At) */
+/** the ids a map's EffectTool script configures by index */
 export const INDEXED_IDS = new Set([
 	EF.EF_EMITTER,
 	EF.EF_MAGIC_FLOOR,
@@ -1870,7 +1860,7 @@ export const INDEXED_IDS = new Set([
 ]);
 
 /**
- * EffectLists::RegisterAllocators: the ids of the client's CEffect classes (gen/EffectListsIds.gen.js), each played
+ * The ids of the client's effect classes (gen/EffectListsIds.gen.js), each played
  * by the hand-written class its module registers (registerAllocator; Renderer/Effects/Client/, Emitter/)
  */
 // the map's clouds (CCloud) are written here
@@ -2000,28 +1990,28 @@ export function registerAllocator(id, Class) {
 }
 
 /**
- * EffectLists (g_effectMgr): effects by actor, spawned, ticked and drawn as
+ * The effect lists: effects by actor, spawned, ticked and drawn as
  * the client's. Spawn's special cases other than the 150 aura's are not
  * needed by the ids here.
  */
 export const effectLists = {
 	/** @type {Map<number, Array<CEffect>>} */
 	active: new Map(),
-	/** @type {Map<number, Array<CEffect>>} by id, in spawn order, of INDEXED_IDS (EffectLists::indexed) */
+	/** @type {Map<number, Array<CEffect>>} by id, in spawn order, of INDEXED_IDS */
 	indexed: new Map(),
 
 	HasAllocator(id) {
 		return !!allocatorOf(id);
 	},
 
-	/** EffectLists::At(id, index) */
+	/** the indexed effect of an id and index */
 	At(id, index) {
 		const list = this.indexed.get(id);
 		return (list && list[index]) || null;
 	},
 
 	/**
-	 * EffectLists::Clear's part for the indexed effects: a new map. The client keeps retired effects listed
+	 * The part of clearing for the indexed effects: a new map. The client keeps retired effects listed
 	 * there until the map changes.
 	 */
 	ClearIndexed() {
@@ -2033,14 +2023,14 @@ export const effectLists = {
 		return (list && list.find(effect => effect.id === id)) || null;
 	},
 
-	/** EffectLists::Find(actor, instance, id) */
+	/** find an effect by actor, instance and id */
 	FindInstance(actor, instance, id) {
 		const list = this.active.get(actor);
 		return (list && list.find(effect => effect.id === id && effect.instanceId === instance)) || null;
 	},
 
 	/**
-	 * EffectLists::Spawn(actor, id, position, sourceActor, frame, reuse, instance): an instance (> 0: a
+	 * Spawn(actor, id, position, sourceActor, frame, reuse, instance): an instance (> 0: a
 	 * costume's footprints, SetEffectInstance) is spawned once per actor and kept (retained)
 	 */
 	Spawn(actor, id, position, sourceActor = 0, frame = -1, reuse = 0, instance = 0) {
@@ -2086,7 +2076,7 @@ export const effectLists = {
 		this.Index(effect);
 	},
 
-	/** EffectLists::IndexEffect */
+	/** index the effect by its id */
 	Index(effect) {
 		if (INDEXED_IDS.has(effect.id)) {
 			if (!this.indexed.has(effect.id)) {
@@ -2096,7 +2086,7 @@ export const effectLists = {
 		}
 	},
 
-	/** EffectLists::Retire(effect): closed, its particles back to the pool */
+	/** closed, its particles back to the pool */
 	Retire(effect) {
 		for (const [actor, list] of this.active) {
 			const index = list.indexOf(effect);
@@ -2110,13 +2100,13 @@ export const effectLists = {
 		if (effect.retiredFromList) {
 			return;
 		}
-		// ClearRetired: closed and gone; its particle goes back to the pool for the next effect, so the
+		// Closed and gone; its particle goes back to the pool for the next effect, so the
 		// renderer that ticked it must stop (ClientEffectRenderer), or it would tick the new owner's particle too
 		effect.retiredFromList = true;
 		effect.Close();
 	},
 
-	/** EffectLists::Update: a tick of every effect, dropping those whose actor is gone */
+	/** a tick of every effect, dropping those whose actor is gone */
 	Update() {
 		for (const [actor, list] of [...this.active]) {
 			for (const effect of [...list]) {
@@ -2130,7 +2120,6 @@ export const effectLists = {
 		}
 	},
 
-	/** EffectLists::Render */
 	Render() {
 		for (const list of this.active.values()) {
 			for (const effect of list) {

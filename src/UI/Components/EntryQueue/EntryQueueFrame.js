@@ -1,8 +1,8 @@
 /**
  * UI/Components/EntryQueue/EntryQueueFrame.js
  *
- * The frame every battleground queue window draws (UIFrameWnd with
- * DrawTitleBar and DrawPanelBackground(17)), and their text boxes.
+ * The frame every battleground queue window draws (a frame window with
+ * a title bar and a panel background of 17), and their text boxes.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */

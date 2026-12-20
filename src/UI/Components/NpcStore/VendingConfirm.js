@@ -2,7 +2,6 @@
  * UI/Components/NpcStore/VendingConfirm.js
  *
  * The total a vendor's cart costs, asked before buying
- * (UIMerchantItemPurchaseMSGWnd)
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */

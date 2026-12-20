@@ -1,7 +1,7 @@
 /**
  * UI/Components/StylingShop/StylingShopLogic.js
  *
- * What the stylist window (UIStylingShopWnd) works out from stylingshopinfo.lub and the
+ * What the stylist window works out from stylingshopinfo.lub and the
  * character's look: the next style, the costs, which costs are paid, and what to buy. Kept apart
  * from the drawing; every function takes `call`, which runs one of the lua's StylingShop_*
  * functions and returns its results as an array (lua's nil as null).
@@ -25,7 +25,7 @@ export const STYLE = Object.freeze({
 });
 
 /**
- * Client message ids (MSGSTRINGID.h)
+ * Client message ids
  */
 export const MSI = Object.freeze({
 	SKILL_FAIL: 1575,
@@ -53,13 +53,13 @@ const int = value => (typeof value === 'number' ? value | 0 : 0);
 const bool = value => value === true;
 
 /**
- * CSession::IsTreeGroupTwo: the 3rd classes and their mounts, without the 2nd-costume bodies
+ * Whether the job is in tree group two: the 3rd classes and their mounts, without the 2nd-costume bodies
  */
 export function isTreeGroupTwo(job) {
 	return isThirdJob(job) && !(job >= 4332 && job <= 4348);
 }
 
-// the classes CSession::IsThirdJobOrHigher names on top of the two tree groups
+// the classes the client counts as 3rd class or higher on top of the two tree groups
 const THIRD_OR_HIGHER = new Set([
 	4190,
 	4191,
@@ -94,21 +94,21 @@ const THIRD_OR_HIGHER = new Set([
 ]);
 
 /**
- * CSession::IsThirdJobOrHigher
+ * Whether the job is a 3rd class or higher
  */
 export function isThirdJobOrHigher(job) {
 	return isTreeGroupThree(job) || isTreeGroupTwo(job) || THIRD_OR_HIGHER.has(job);
 }
 
 /**
- * Whether the costume tab works for this job (UIStylingShopWnd::OnCreate, SendMsg)
+ * Whether the costume tab works for this job
  */
 export function hasCostumeTab(job) {
 	return isTreeGroupThree(job) || isTreeGroupTwo(job);
 }
 
 /**
- * UIDisplayCharacter::GetStyleTable: the lua table of a style kind, a Doram's own for hair and body
+ * The lua table of a style kind, a Doram's own for hair and body
  */
 export function styleTable(type, displayJob) {
 	const name = {
@@ -133,7 +133,7 @@ export function styleTable(type, displayJob) {
 }
 
 /**
- * The look a preview starts from (UIDisplayCharacter::LoadSessionStyle)
+ * The look a preview starts from
  *
  * @param {object} session - the character's look (see the component's sessionLook)
  */
@@ -151,7 +151,7 @@ export function sessionStyle(session) {
 }
 
 /**
- * A preview (UIDisplayCharacter)
+ * A preview
  */
 export function createDisplay(session) {
 	return Object.assign(
@@ -161,14 +161,14 @@ export function createDisplay(session) {
 			topAccessoryItemId: 0,
 			middleAccessoryItemId: 0,
 			bottomAccessoryItemId: 0,
-			jobs: [] // m_jobs: [job, body style] by job, from LoadCostumes
+			jobs: [] // [job, body style] by job, from the costume load
 		},
 		sessionStyle(session)
 	);
 }
 
 /**
- * UIDisplayCharacter::CopyStyle
+ * Copy a style to another
  */
 export function copyStyle(to, from) {
 	for (const key of [
@@ -191,7 +191,7 @@ export function copyStyle(to, from) {
 }
 
 /**
- * UIDisplayCharacter::LoadCostumes: the bodies the character's job can wear, kept by job
+ * The bodies the character's job can wear, kept by job
  * (a std::map, so walked in job order)
  */
 export function loadCostumes(call, display, session) {
@@ -219,7 +219,7 @@ function isHighFirstClass(job) {
 }
 
 /**
- * UIDisplayCharacter::SelectNextStyle
+ * Select the next style
  *
  * @returns {number} the next goods
  */
@@ -253,7 +253,7 @@ export function selectNextStyle(call, table, goods, session) {
 }
 
 /**
- * UIDisplayCharacter::SelectPreviousStyle
+ * Select the previous style
  *
  * @returns {number} the previous goods
  */
@@ -289,7 +289,7 @@ export function selectPreviousStyle(call, table, goods, session) {
 }
 
 /**
- * Step through the costume bodies (UICostumeChangeWnd::SendMsg, STYLINGSHOP_BUTTON_JOB_PREV/NEXT)
+ * Step through the costume bodies (STYLINGSHOP_BUTTON_JOB_PREV/NEXT)
  */
 export function stepCostume(display, forward) {
 	const jobs = display.jobs;
@@ -306,7 +306,7 @@ export function stepCostume(display, forward) {
 }
 
 /**
- * The cost list's state (UIShowInfoWnd)
+ * The cost list's state
  */
 export function createInfo() {
 	return {
@@ -319,7 +319,7 @@ export function createInfo() {
 }
 
 /**
- * UIShowInfoWnd::ResetCheckBoxes / the reset in CheckColoringGoods
+ * Clear the list, as the client's check box reset does
  */
 export function clearInfo(info) {
 	info.list.length = 0;
@@ -329,7 +329,7 @@ export function clearInfo(info) {
 }
 
 /**
- * UIShowInfoWnd::CheckColoringGoods: the list starts again once a style is put back
+ * The list starts again once a style is put back
  */
 function checkColoringGoods(call, info, display, session) {
 	let coloring = true;
@@ -359,7 +359,7 @@ function checkColoringGoods(call, info, display, session) {
 }
 
 /**
- * UIShowInfoWnd::UpdateChangedStyles: add the styles that differ from the character's
+ * Add the styles that differ from the character's
  */
 export function updateChangedStyles(call, info, display, session) {
 	const coloring = checkColoringGoods(call, info, display, session);
@@ -436,7 +436,7 @@ function paymentGoods(type, display) {
 }
 
 /**
- * UIShowInfoWnd::GetPayment: zeny, or the coupon, and the box the coupon comes in
+ * The payment: zeny, or the coupon, and the box the coupon comes in
  */
 export function getPayment(call, type, display, session) {
 	const result =
@@ -451,7 +451,7 @@ export function getPayment(call, type, display, session) {
 }
 
 /**
- * The item a row pays for or with, for its icon (UIShowInfoWnd::DrawPaymentItem)
+ * The item a row pays for or with, for its icon
  */
 function rowIconItem(type, display, itemId) {
 	switch (type) {
@@ -466,11 +466,11 @@ function rowIconItem(type, display, itemId) {
 }
 
 /**
- * UIShowInfoWnd::DrawPayments, without the drawing: each row's cost and whether it is paid, and
+ * The payment rows, without the drawing: each row's cost and whether it is paid, and
  * whether the whole list can be bought
  *
  * @param {Function} call - lua
- * @param {object} info - the list (UIShowInfoWnd)
+ * @param {object} info - the list
  * @param {object} display - its preview
  * @param {object} session - the character (zeny, bank, hasItem)
  * @returns {Array<object>} rows: {type, zeny, itemId, costumeItemId, payable, kind, iconItem, tooltip}
@@ -487,7 +487,7 @@ export function paymentRows(call, info, display, session) {
 		const { zeny, itemId, costumeItemId } = getPayment(call, type, display, session);
 		const entry = { type, zeny, itemId, costumeItemId, payable: false, kind: 'free', iconItem: 0, tooltip: '' };
 
-		// UIShowInfoWnd::CheckPayment
+		// the payment check
 		if (zeny) {
 			const total = zeny + totalZeny;
 			if (session.zeny >= total) {
@@ -547,7 +547,7 @@ export function paymentRows(call, info, display, session) {
 }
 
 /**
- * UIShowInfoWnd::SendStyleChange: what to buy, as the lua's sequence numbers (0 for none). The
+ * What to buy, as the lua's sequence numbers (0 for none). The
  * 2026 client sends them as CZ_REQ_STYLE_CHANGE_V3 kind/value pairs; servers take them in
  * CZ_REQ_STYLE_CHANGE(2)'s fields.
  *
@@ -620,7 +620,7 @@ export function isSavedStyle(slots, display) {
 }
 
 /**
- * The favourites as the client saves them (savedata\LikeListInfoFile.lua, UIMyStyleWnd::SaveLikeList),
+ * The favourites as the client saves them (savedata\LikeListInfoFile.lua),
  * the other characters' kept as they are
  *
  * @param {string} text - what was saved before
@@ -661,7 +661,7 @@ function formatLikeStyle(name, s) {
 }
 
 /**
- * Read the saved favourites (UIMyStyleWnd::LoadLikeList): "key:value" lines, each style ended by "*"
+ * Read the saved favourites: "key:value" lines, each style ended by "*"
  *
  * @returns {Array<object>} styles
  */

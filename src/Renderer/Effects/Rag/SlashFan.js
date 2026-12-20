@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/SlashFan.js
  *
  * Fans of glowing particles curling round a character as its energy is drained: EF_ENERGYDRAIN3 (green), EF_PEONG_BLACK
- * (white) and EF_ENERGYDRAIN_BLACK (dark), 3 ids (CRagEffect's SonicSlashFan, its PP_3DPARTICLESPLINE primitives
- * moved by Prim3DParticleSpline and drawn by RenderSegmentSprites2).
+ * (white) and EF_ENERGYDRAIN_BLACK (dark), 3 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/SlashFanDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with what it does to
- * the character, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: on each of its first 5 ticks, three particles (the sprite 이펙트\particle1, a frame every 4 ticks
  * over and over), each with a trail of its last 6 places (dimmer and smaller towards the tail), set off 10 above

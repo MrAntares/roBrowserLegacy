@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/MonsterSprites.js
  *
  * Monsters springing up round a character: the plants and summons of EF_SPR_PLANT to EF_SPR_PLANT11 and the Demonic
- * Fires (EF_DEMONICFIRE to 4), 15 ids (CRagEffect's MonsterSpriteBurst, its PP_SEGMENT_SPRITE_GLOW primitives moved
- * by PrimFadeAlpha and drawn by RenderSegmentSpriteGlow).
+ * Fires (EF_DEMONICFIRE to 4), 15 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/MonsterSpritesDiff.test.js checks
- * every id against the reference port of its CRagEffect case, quad by quad and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * Each tick for its first 10 to 50 a monster's sprite stands up on the ground round the character, at a place on a
  * ring (or, for the first plant, anywhere up to 50 out), with an action of its own; it fades in to 150 over 30 ticks

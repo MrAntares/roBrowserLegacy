@@ -12,7 +12,7 @@ function addTip(id, title) {
 	TipBoxManager.maxTipId = Math.max(TipBoxManager.maxTipId, id);
 }
 
-describe('tip tags (UIItemTagCtrl::AddSkillTag, UIChatHisBox)', () => {
+describe('tip tags', () => {
 	beforeEach(() => {
 		TipBoxManager.entries = new Map();
 		TipBoxManager.maxTipId = 0;

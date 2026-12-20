@@ -153,7 +153,7 @@ function init(gl, data) {
 	// Uploaded once every draw is listed: a TGA loads at once, calling back before the loop above would end
 	for (const [key, indices] of users) {
 		const first = indices[0];
-		// in the client's 16-bit format (TextureCache::Create)
+		// in the client's 16-bit format
 		WebGL.worldTexture(gl, data.infos[first].texture, _objects[first].alphaTexture, onTextureLoaded, key);
 	}
 }

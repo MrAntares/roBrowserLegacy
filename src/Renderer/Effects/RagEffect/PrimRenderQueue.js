@@ -1,19 +1,18 @@
 /**
  * @module Renderer/Effects/RagEffect/PrimRenderQueue
  *
- * The official client's triangle submission (rodecomp Render/Primitives/RenderQueues.cpp,
- * Render/DX9/QueuedDrawingDX9.cpp) for its effect primitives.
+ * The official client's triangle submission for its effect primitives.
  *
  * Effect code builds triangles in the client's world units and hands them to
- * submitTriangle(triangle, flags), as it calls g_renderer->SubmitTriangle. The
- * flags pick one of the client's queues as CRenderer::Submit does, and flush()
- * draws them in CRendererDX9::DrawQueues order, each with the client's blend,
+ * submitTriangle(triangle, flags), as it calls the client's renderer. The
+ * flags pick one of the client's queues as the client's renderer does, and flush()
+ * draws them in the client's queue order, each with the client's blend,
  * fog, depth test, depth writes, alpha test and sorting (see QUEUES). The alpha
- * queue draws in two passes on maps whose RSW sets it (CRenderer::twoPass):
+ * queue draws in two passes on maps whose RSW sets it (the client's two-pass flag):
  * first what passes alpha ref 240 with depth writes, then the rest.
  *
  * Vertices are the client's screen points (D3DFVF_XYZRHW): pixels x, y, the
- * client's depth z and rhw, as g_renderer.Project gives them (CppRuntime). The
+ * client's depth z and rhw, as its renderer's projection gives them (CppRuntime). The
  * vertex shader turns them back into clip space, with the depth roBrowser's
  * projection gives the same point, so the map hides them as it hides its own.
  */
@@ -65,7 +64,7 @@ uniform float uDepthOffset;
 
 void main(void) {
 	// distance in front of the camera (client units) from the client's depth:
-	// z = (d - 10) * 1.0067114 / d (CRenderer::Project)
+	// z = (d - 10) * 1.0067114 / d
 	float d  = 10.0 / max(1.0 - aPosition.z / 1.0067114, 1e-4);
 	// roBrowser's camera space is the client's divided by 5, looking along -z
 	float gz = -d * 0.2;
@@ -102,7 +101,7 @@ uniform vec3  uFogColor;
 void main(void) {
 	// TEXTURE_MODE_MODULATE_COLOR_AND_ALPHA, then the queue's alpha test
 	// (D3DCMP_GREATEREQUAL, or D3DCMP_LESS for a second pass)
-	// the auxiliary queue (DrawAuxiliaryQueue): stage 0 the texture alone, stage 1 times the second one
+	// the auxiliary queue: stage 0 the texture alone, stage 1 times the second one
 	fragColor = texture(uDiffuse, vTextureCoord.st) * (uUseLightmap ? texture(uLightmap, vLightCoord) : vColor);
 	float alpha = floor(fragColor.a * 255.0 + 0.5);
 	if (uAlphaLess ? alpha >= uAlphaRef : alpha < uAlphaRef) {
@@ -118,7 +117,7 @@ void main(void) {
 export const STRIDE = 10;
 
 /**
- * A triangle as the client fills one (RenderTriangle): three vertices with
+ * A triangle as the client fills one: three vertices with
  * x, y, z, u, v and diffuse (0xAARRGGBB), a texture name and D3D blend codes.
  */
 export function createTriangle() {
@@ -152,7 +151,7 @@ class Queue {
 
 	/**
 	 * @param {object} triangle
-	 * @param {number} depth sort key: the rhw CRenderer::Submit keys it by (larger is nearer)
+	 * @param {number} depth sort key: the rhw the client's renderer keys it by (larger is nearer)
 	 * @param {Array<object>} [v] its three vertices (default triangle.vertices)
 	 */
 	push(triangle, depth, v = triangle.vertices) {
@@ -181,11 +180,11 @@ class Queue {
 			data[o + 8] = (color & 0xff) / 255;
 			data[o + 9] = ((color >>> 24) & 0xff) / 255;
 		}
-		// a CTexture handle (CppRuntime) is drawn by its name
+		// a texture handle (CppRuntime) is drawn by its name
 		entry.texture = typeof triangle.texture === 'object' ? triangle.texture.name : triangle.texture;
 		entry.sourceBlend = triangle.sourceBlend;
 		entry.destinationBlend = triangle.destinationBlend;
-		// RenderCommand::depthFlags: depthTest (low byte), commandMode (high byte)
+		// The command's depth flags: depthTest (low byte), commandMode (high byte)
 		entry.depthFlags = triangle.depthFlags === undefined ? 1 : triangle.depthFlags;
 		entry.depth = depth;
 		this.entries.push(entry);
@@ -205,13 +204,13 @@ class Queue {
 const LIGHTMAP_STRIDE = 12;
 
 /**
- * CRenderer::queue_0240: LightmappedCommands (CMultiTexParticle), each a texture times a second one
+ * The client's lightmapped command queue (multi-texture particles), each a texture times a second one
  * @var {Array<object>} { data, texture, lightmap, count }
  */
 const _auxiliary = [];
 
 /**
- * CRenderer::SubmitAuxiliaryPrimitive: a LightmappedCommand (vertices with u, v and lightU, lightV),
+ * An auxiliary primitive: a lightmapped command (vertices with u, v and lightU, lightV),
  * a triangle strip unless primitiveType says a list (D3DPT_TRIANGLELIST, 4)
  *
  * @param {object} command { vertices, vertexCount, texture, lightmap, primitiveType }
@@ -248,7 +247,7 @@ export function submitAuxiliaryPrimitive(command) {
 	_auxiliary.push({ data, texture: name(command.texture), lightmap: name(command.lightmap), count: corners.length });
 }
 
-/** the client's queues for effect triangles (CRenderer members), by the flags that pick them */
+/** the client's queues for effect triangles (the renderer's members), by the flags that pick them */
 const newQueues = () => ({
 	topmostCustom: new Queue(), // queue_0210: CUSTOM_BLEND | TOPMOST
 	topmostAlpha: new Queue(), // queue_021C: NO_DEPTH | TOPMOST
@@ -287,7 +286,7 @@ export function submitOverUI(callback) {
 }
 
 /**
- * The sort key CRenderer::Submit gives: the first vertex's rhw, or the mean of
+ * The sort key the client's renderer gives: the first vertex's rhw, or the mean of
  * the first two (DepthPrimitive; std::sort puts the smallest rhw, the
  * farthest, first)
  */
@@ -296,7 +295,7 @@ function rhwKey(v, average) {
 }
 
 /**
- * CRenderer::Submit: the queue for the flags, and whether its key is the
+ * The queue for the flags, and whether its key is the
  * two vertices' mean
  *
  * @return {Array} [Queue, average]
@@ -331,7 +330,7 @@ function pickQueue(flags, depthFlags = 1) {
 }
 
 /**
- * CRenderer::SubmitTriangle
+ * Submit a triangle
  *
  * @param {object} triangle see createTriangle; copied, so it can be reused
  * @param {number} flags RSF_*
@@ -345,7 +344,7 @@ export function submitTriangle(triangle, flags) {
 }
 
 /**
- * CRenderer::Submit of a RenderPrimitive: a quad of 4 screen vertices drawn as
+ * Submit a render primitive: a quad of 4 screen vertices drawn as
  * a triangle strip (0 1 2, 1 2 3), with its own blend
  *
  * @param {object} primitive { vertices, texture, sourceBlend, destinationBlend }
@@ -363,7 +362,7 @@ export function submitPrimitive(primitive, flags) {
 }
 
 /**
- * CRenderer::Submit of a RenderCommand: a triangle list of vertexCount vertices
+ * Submit a render command: a triangle list of vertexCount vertices
  * (the cooldown overlay)
  *
  * @param {object} command { vertices, vertexCount, texture }
@@ -407,7 +406,7 @@ export function textureLoading(name) {
 }
 
 /**
- * Start loading a texture the way g_texMgr.Load names it ("effect\\ring_blue.tga",
+ * Start loading a texture the way the client's texture manager names it ("effect\\ring_blue.tga",
  * under data/texture/). Its name is what triangles carry.
  *
  * @param {string} name client path below data/texture/
@@ -478,7 +477,7 @@ export function registerTexture(name, image) {
 	}
 }
 
-/** DeviceOwnerDX9::AdjustTextureDimensions' rounding: the next power of two */
+/** The client's texture dimension rounding: the next power of two */
 function powerOfTwo(value) {
 	let size = 1;
 	while (size < value) {
@@ -624,15 +623,15 @@ export function clearQueues() {
 }
 
 /**
- * Draw every queued triangle in CRendererDX9::DrawQueues order, then empty the queues
+ * Draw every queued triangle in the client's queue order, then empty the queues
  *
  * @param {object} gl context
  * @param {object} screen the viewport the vertices were projected to (CppRuntime viewport)
  * @param {object} fog
- * @param {boolean} [twoPass] the map's RSW flag (CRenderer::twoPass)
+ * @param {boolean} [twoPass] the map's RSW flag (the client's two-pass flag)
  */
 /**
- * part: 'early' draws what the client draws before the actors' sprites (DrawAuxiliaryQueue, the topmost
+ * part: 'early' draws what the client draws before the actors' sprites (the auxiliary queue, the topmost
  * custom and alpha queues, the depth sorted alpha and additive queues), 'late' the rest after them; 'all' both.
  */
 export function flush(gl, screen, fog, twoPass = false, part = 'all') {
@@ -675,21 +674,21 @@ export function flush(gl, screen, fog, twoPass = false, part = 'all') {
 
 	const early = part !== 'late';
 	const late = part !== 'early';
-	// ApplyFog; alpha ref 1, depth writes on (DrawQueues)
+	// fog; alpha ref 1, depth writes on
 	if (early) {
 		drawAuxiliary(gl, fogOn);
 		drawQueue(gl, q.topmostCustom, { fog: false, custom: true, write: false });
 		gl.disable(gl.DEPTH_TEST);
 		drawQueue(gl, q.topmostAlpha, { fog: fogOn, sorted: true, ...alphaBlend, write: true });
 		gl.enable(gl.DEPTH_TEST);
-		// DrawDepthSortedAlphaQueue: what passes alpha ref 159 writes depth, then the rest
+		// the depth sorted alpha queue: what passes alpha ref 159 writes depth, then the rest
 		sortQueue(q.depthSortedAlpha);
 		drawQueue(gl, q.depthSortedAlpha, { fog: fogOn, ...alphaBlend, write: true, ref: 159, keep: true });
 		drawQueue(gl, q.depthSortedAlpha, { fog: fogOn, ...alphaBlend, write: false, ref: 159, less: true });
 		drawQueue(gl, q.depthSortedAdditive, { fog: fogOn, sorted: true, ...addBlend, write: true });
 	}
 	if (late) {
-		// DrawAlphaQueues (depth writes off)
+		// the alpha queues (depth writes off)
 		sortQueue(q.alpha);
 		sortQueue(q.secondary);
 		if (twoPass) {
@@ -805,7 +804,7 @@ export function flushOverUI(gl, screen) {
 }
 
 /**
- * DrawAuxiliaryQueue: sorted by texture then second texture, alpha blend, alpha ref 1, depth writes
+ * The auxiliary queue: sorted by texture then second texture, alpha blend, alpha ref 1, depth writes
  * on, fog; the texture wraps, the second one clamps
  */
 function drawAuxiliary(gl, fogOn) {
@@ -922,7 +921,7 @@ function sortQueue(queue) {
 	queue.entries.sort((a, b) => a.depth - b.depth);
 }
 
-/** WritesDepth: depthTest and commandMode both set */
+/** DepthTest and commandMode both set */
 function writesDepth(entry) {
 	return (entry.depthFlags & 0xff) !== 0 && (entry.depthFlags & 0xff00) !== 0;
 }

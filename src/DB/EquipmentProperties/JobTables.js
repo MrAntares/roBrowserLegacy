@@ -1,14 +1,14 @@
 /**
  * DB/EquipmentProperties/JobTables.js
  *
- * The job lookups the equipment property getters use (ClientMessenger.cpp
- * GetFirstJob, GetNormalJob, GetNormalThirdJob, GetCategoryJob, CheckJobGroup2),
+ * The job lookups the equipment property getters use (first job, normal job, normal third job,
+ * category job and job group 2 checks),
  * generated from the switch statements of Ragexe 2026-02-19.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
-/** GetFirstJob: the first class of a job line; others 0 */
+/** The first class of a job line; others 0 */
 export const FIRST_JOB = new Map([
 	[1, 1],
 	[2, 2],
@@ -155,7 +155,7 @@ export const FIRST_JOB = new Map([
 	[4355, 4351]
 ]);
 
-/** GetNormalJob: without transcendent or baby; null keeps the job */
+/** Without transcendent or baby; null keeps the job */
 export const NORMAL_JOB = new Map([
 	[0, 0],
 	[1, 1],
@@ -309,7 +309,7 @@ export const NORMAL_JOB = new Map([
 	[4355, 4353]
 ]);
 
-/** GetNormalThirdJob: without transcendent or baby, fourth classes kept; null keeps the job */
+/** Without transcendent or baby, fourth classes kept; null keeps the job */
 export const NORMAL_THIRD_JOB = new Map([
 	[0, 0],
 	[1, 1],

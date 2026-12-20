@@ -2,17 +2,17 @@
  * @module Renderer/Effects/RagEffect/EffectTool
  *
  * A map's EffectTool script (Lua Files\EffectTool\<map>): the client's own Lua configures the map's
- * emitters, magic floors and evil's paws once they are spawned (EffectLists::LoadMapEffectScript, after
- * CWorld::LoadMapEffects). The client's scripts run as they are (effectmsgid, effectfunc,
+ * emitters, magic floors and evil's paws once they are spawned (the map effects' script is loaded after the
+ * map's effects). The client's scripts run as they are (effectmsgid, effectfunc,
  * EffectToolUtil_ver_2, then the map's): they call back SetEmitterInfo and the others, written here from
- * LuaScript.cpp, which set the members of the effect EffectLists::At(id, index) finds.
+ * the client's Lua bindings, which set the members of the effect the id and index find.
  */
 
 import { effectLists } from './ClientEffect.js';
 import { EF } from './RagEffectData.js';
 import { lua } from 'DB/Loaders/LuaRuntime.js';
 
-/** Contents/Effects/Core/EffectMessageId.h */
+/** the effect message ids */
 const MSG = {
 	INIT: 0,
 	SPAWNDIR1: 1,
@@ -331,10 +331,10 @@ export const EFFECT_TOOL_FUNCTIONS = {
 };
 
 const SCRIPT_DIR = 'data/luafiles514/lua files/effecttool/';
-/** CSession's hotkey script loads these at the start (Session.cpp) */
+/** the hotkey script loads these at the start */
 const BASE_SCRIPTS = ['effectmsgid', 'effectfunc', 'EffectToolUtil_ver_2'];
 
-/** CurrentMapScriptName: the RSW's name, its instance number taken out, without extension */
+/** The RSW's name, its instance number taken out, without extension */
 export function mapScriptName(rswName) {
 	let name = rswName.replace(/^.*[\\/]/, '');
 	const at = name.lastIndexOf('@');
@@ -345,7 +345,7 @@ export function mapScriptName(rswName) {
 	return dot === -1 ? name : name.slice(0, dot);
 }
 
-/** EmitterKey: "_<map>_<table>" without its '@' */
+/** "_<map>_<table>" without its '@' */
 function emitterKey(name, table) {
 	return ('_' + name + '_' + table).replace('@', '');
 }
@@ -402,7 +402,7 @@ export async function createEffectToolScript(readFile) {
 		},
 
 		/**
-		 * EffectLists::LoadMapEffectScript, once load(name) resolved
+		 * Run the map's effect script, once load(name) resolved
 		 *
 		 * @param {string} name
 		 * @param {{x: number, z: number}} [origin] the map's centre in roBrowser's client units

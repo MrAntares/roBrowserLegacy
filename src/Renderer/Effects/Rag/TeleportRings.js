@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/TeleportRings.js
  *
- * The teleport's rising rings (EF_TELEPORTATION2), 1 id (CRagEffect's TeleportRings, its PP_TELEPORTATION2 primitive
- * drawn by Render3DCasting, CastRings' bands).
+ * The teleport's rising rings (EF_TELEPORTATION2), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/TeleportRingsDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: where the character was, four bands of effect\\Magic_Violet.tga, tinted blue and added, ever
  * wider (1.5 to 5 out) and lower (100 to 15 high) and fainter (100 to 40), standing almost straight up, each turning

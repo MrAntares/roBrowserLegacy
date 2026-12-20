@@ -1,7 +1,7 @@
 /**
  * UI/Components/EntryQueue/EntryQueue.js
  *
- * The battleground list (UIEntryQueueWnd, WID_JOINTO_BATTLEFIELDWND): the
+ * The battleground list (WID_JOINTO_BATTLEFIELDWND): the
  * battlegrounds of EntryQueueList.lub, the selected one's minimap and
  * details, and the buttons that apply alone, with the party or with the
  * guild, and open the help.
@@ -59,7 +59,7 @@ let _queues = [];
 let _selected = 0;
 
 /**
- * EntryQueueWndInfo: where it was left, (350, 150) when that is off screen
+ * The saved place: where it was left, (350, 150) when that is off screen
  */
 let _position = null;
 
@@ -70,7 +70,7 @@ EntryQueue.init = function init() {
 	root.querySelector('.title').textContent = DB.getMessage(MSI.LIST);
 	root.querySelector('.caption').textContent = DB.getMessage(MSI.LIST2);
 
-	// UIListBox::OnLBtnDown selects, UIEntryQueueListBox::OnLBtnUp shows it
+	// pressing the button selects, releasing it shows it
 	root.querySelector('.list').addEventListener('mousedown', event => {
 		const row = event.target.closest('.row');
 		if (row && event.button === 0) {
@@ -141,7 +141,7 @@ EntryQueue.fillList = function fillList() {
 };
 
 /**
- * SelectQueue: make it current and show its minimap and details
+ * Make it current and show its minimap and details
  *
  * @param {number} index - in the list
  */
@@ -207,7 +207,7 @@ function sessionState() {
 }
 
 /**
- * The apply buttons: say why not, or ask, then apply (CEntryQueueMgr::SendApply)
+ * The apply buttons: say why not, or ask, then apply
  *
  * @param {number} type - APPLY_TYPE
  */
@@ -226,7 +226,7 @@ EntryQueue.apply = function apply(type) {
 		[APPLY_TYPE.PARTY]: MSI.DOYOU_PALTY,
 		[APPLY_TYPE.GUILD]: MSI.DOYOU_GUILD
 	}[type];
-	// ConfirmApply: "%s %s", the battleground and the question
+	// "%s %s", the battleground and the question
 	UIManager.showPromptBox(
 		`${queue.displayName} ${DB.getMessage(question)}`,
 		'ok',

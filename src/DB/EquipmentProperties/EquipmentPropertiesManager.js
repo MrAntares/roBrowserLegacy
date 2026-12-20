@@ -1,11 +1,11 @@
 /**
  * DB/EquipmentProperties/EquipmentPropertiesManager.js
  *
- * Ragexe's EquipmentProperties::CEquipmentPropertiesMgr (ClientMessenger.cpp):
+ * Ragexe's equipment properties manager:
  * runs the OnStartEquip scripts of luafiles514\Lua Files\EquipmentProperties
  * for every equipped item, its cards and enchants, its random options and every
  * complete item combo, and adds up what they give into the lines of the
- * equipment attributes window (UIEquipmentPropertiesWnd).
+ * equipment attributes window.
  *
  * The client loads the Lua at start up. Here it loads the first time the window
  * opens (EquipmentProperties.lub is 8.5 MB), then replays the equipped items.
@@ -178,7 +178,7 @@ const STAT_VARIABLES = {
 };
 
 /**
- * LoadItems: what each Item.Stat slot holds, by item type (CM:6918-7140);
+ * What each Item.Stat slot holds, by item type;
  * v0..v2 are internal values (v1 weapon class, v2 armor/weapon level)
  */
 const STAT_LAYOUT = {
@@ -247,7 +247,7 @@ const RUNE_EXPANSION = 'rune';
 
 const COSTUME_OR_SHADOW = 0x2000 | 0x1000 | 0x800 | 0x400 | 0x3f0000;
 
-/** GetEquipLocationIndex (CM:1946-2039): a wear mask to a location index */
+/** A wear mask to a location index */
 const LOCATION_INDEX = new Map([
 	[0x1, 1],
 	[0x10, 2],
@@ -281,7 +281,7 @@ const LOCATION_INDEX = new Map([
 	[0x100000, 34]
 ]);
 
-/** GetEquipLocationMask (CM:1283-1348): a location index to its wear mask */
+/** A location index to its wear mask */
 const LOCATION_MASK = new Map([
 	[0, 0x8000],
 	[1, 0x1],
@@ -314,7 +314,7 @@ export function locationMask(index) {
 	return LOCATION_MASK.get(index) ?? 0;
 }
 
-/** Pet eggs (PetStatus.cpp:124-126) */
+/** Pet eggs */
 export function isPetEgg(itemId) {
 	return itemId >= 9001 && itemId <= 9499;
 }
@@ -419,7 +419,7 @@ function loadFile(path) {
 	);
 }
 
-/** GetPetRelationship (PetStatus.cpp:19-33) */
+/** The pet relationship */
 export function petRelationship(intimacy) {
 	if (intimacy <= 100) {
 		return 0;
@@ -489,7 +489,7 @@ const EquipmentPropertiesManager = {
 	_equipped: new Map(),
 	_petEgg: 0,
 	_petRelationship: -1,
-	/** the equipped rune set (CRuneSystemMgr::m_curRuneSet), its active slots and grade (get(263), get(264)) */
+	/** the equipped rune set, its active slots and grade (get(263), get(264)) */
 	_runeSet: 0,
 	_runeSlotCount: 0,
 	_runeGrade: 0,
@@ -513,7 +513,7 @@ const EquipmentPropertiesManager = {
 	_store: createStore(),
 	_dirty: false,
 
-	/** The equipment whose script is running (SetCurrentEquipment) */
+	/** The equipment whose script is running (the client sets it before each script) */
 	_current: null,
 	_tempValues: new Map()
 };
@@ -623,7 +623,7 @@ EquipmentPropertiesManager._parse = function _parse(value) {
 	return parseLua(value, this.lookups.charpage());
 };
 
-/** LoadEnumVar, LoadSkillGroup, LoadGradeBonus, LoadADSkill, LoadRefiningBonus, LoadEquipmentPropertiesOrder */
+/** The enum variables, skill groups, grade bonus, AD skills, refining bonus and the property order */
 EquipmentPropertiesManager._readTables = function _readTables(tables) {
 	const definitions = buildDefinitions(tables.order || {});
 	this._definitions = definitions;
@@ -785,7 +785,7 @@ EquipmentPropertiesManager._playerValue = function _playerValue(id) {
 		case 8:
 			return entity && entity.life ? Math.max(0, entity.life.sp_max | 0) : 0;
 		case 263:
-			// PLAYER_VALUE_RUNE_SLOT_COUNT: CRuneSystemMgr::GetCurSlotCount
+			// PLAYER_VALUE_RUNE_SLOT_COUNT: the current rune slot count
 			return this._runeSlotCount;
 		case 264:
 			// PLAYER_VALUE_RUNE_SET_GRADE: the equipped set's grade
@@ -815,7 +815,7 @@ EquipmentPropertiesManager._itemAt = function _itemAt(location) {
 	return null;
 };
 
-/** CEquipment::GetValue of the wearable at a location: -1 without info, 0 without one */
+/** The value of the wearable at a location: -1 without info, 0 without one */
 EquipmentPropertiesManager._wearableValue = function _wearableValue(location, slot) {
 	const wearable = this._wearables.get(location);
 	if (!wearable) {
@@ -872,7 +872,7 @@ EquipmentPropertiesManager._comboInfo = function _comboInfo(id) {
 	return this._comboCache.get(id);
 };
 
-/** SetCurrentEquipment, then the script (kind 1 Item, 2 Combiitem) */
+/** Sets the current equipment, then runs the script (kind 1 Item, 2 Combiitem) */
 EquipmentPropertiesManager._runScript = function _runScript(kind, id, current) {
 	this._current = current;
 	this._tempValues.clear();
@@ -886,7 +886,7 @@ EquipmentPropertiesManager._runScript = function _runScript(kind, id, current) {
 	}
 };
 
-/** GetRefiningBonus (CM:4023-4040) */
+/** The refining bonus of an equipment */
 EquipmentPropertiesManager._refineBonus = function refineBonus(kind, level, refine) {
 	const levels = this._refiningBonus[kind];
 	const values = levels && levels[level];
@@ -896,7 +896,7 @@ EquipmentPropertiesManager._refineBonus = function refineBonus(kind, level, refi
 	return Math.trunc(Number(values[refine]) || 0);
 };
 
-/** GetGradeBonus (CM:5957-5969) */
+/** The grade bonus of an equipment */
 EquipmentPropertiesManager._gradeMultiple = function gradeMultiple(grade, field) {
 	const byGrade = this._gradeBonus.NORMAL_WEAPON;
 	const fields = byGrade && byGrade[GRADES[grade]];
@@ -908,7 +908,7 @@ EquipmentPropertiesManager._addStat = function _addStat(store, variable, value) 
 	addProperty(this._definitions.byName, store, `AddExtParam arg1:0 arg2:${variable}`, 'AddExtParam', -1, value, -1);
 };
 
-/** CEquipmentWearable::Load (CM:850-940) */
+/** Loading a wearable */
 EquipmentPropertiesManager._loadWearable = function _loadWearable(wearable) {
 	wearable.store = createStore();
 	wearable.pretend = false;
@@ -962,7 +962,7 @@ EquipmentPropertiesManager._loadWearable = function _loadWearable(wearable) {
 		addRandomOption(this._randomOptions, wearable.store, option);
 	}
 
-	// CEquipmentAttachable::Load: cards and enchants run with the owner's location
+	// Loading an attachable: cards and enchants run with the owner's location
 	for (const card of wearable.cards) {
 		const store = createStore();
 		this._runScript(1, card, { location: wearable.location, store });
@@ -975,7 +975,7 @@ EquipmentPropertiesManager._loadWearable = function _loadWearable(wearable) {
 	removeDuplicateNames(wearable.store);
 };
 
-/** CEquipmentCombiitem / CEquipmentExpansion::Load: location 0 */
+/** Loading a combo item or an expansion: location 0 */
 EquipmentPropertiesManager._loadScripted = function _loadScripted(equipment, kind) {
 	equipment.store = createStore();
 	this._runScript(kind, equipment.id, { location: 0, store: equipment.store });
@@ -1189,8 +1189,8 @@ EquipmentPropertiesManager.setPetEgg = function setPetEgg(eggId) {
 };
 
 /**
- * The equipped rune set (CRuneSystemMgr::SetCurRuneSet: RemoveExpansion and AddExpansion when the set changes),
- * or its active slots changing (ReceiveRuneGradeResult: RefreshExpansion, which runs its script again)
+ * The equipped rune set (its expansion is removed and added when the set changes),
+ * or its active slots changing (the client runs its script again then)
  *
  * @param {number} setId - 0: none
  * @param {number} slotCount - active slots
@@ -1278,7 +1278,7 @@ EquipmentPropertiesManager.onPetIntimacy = function onPetIntimacy(intimacy) {
 	}
 };
 
-/** ResetEquipment: the character left */
+/** The character left */
 EquipmentPropertiesManager.clear = function clear() {
 	this._equipped.clear();
 	this._petEgg = 0;
@@ -1323,7 +1323,7 @@ EquipmentPropertiesManager._rebuild = function _rebuild() {
 };
 
 /**
- * GetDescriptions: the lines of a tab, "number#description"
+ * The lines of a tab, "number#description"
  *
  * @param {number} tab - 0 all, 1..7 a group of EquipmentPropertiesOrder
  * @return {string[]}
@@ -1342,13 +1342,13 @@ EquipmentPropertiesManager.getDescriptions = function getDescriptions(tab) {
 	});
 };
 
-/** CSkillInfo::DisplayName: the second meteor and carrot beat show as the first */
+/** The skill's display name: the second meteor and carrot beat show as the first */
 EquipmentPropertiesManager._skillName = function _skillName(id) {
 	const same = { 5042: 5028, 5043: 5036 };
 	return this.lookups.skillName(same[id] || id) || '';
 };
 
-/** SetWindow: the window refreshes on changes; opening it loads the Lua */
+/** The window refreshes on changes; opening it loads the Lua */
 EquipmentPropertiesManager.setWindow = function setWindow(win) {
 	this._window = win;
 	if (win && !this._loading) {

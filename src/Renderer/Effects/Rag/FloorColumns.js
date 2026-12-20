@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/FloorColumns.js
  *
  * Square walls round a cell with lights running round them: Basilica (EF_BOTTOM_BASILICA, EF_BOTTOM_BASILICA2),
- * EF_BOTTOM_BLUE and 2, and EF_ALPHA_DOWN_ANIM, 5 ids (CRagEffect's TexturedFourRing, its PP_RECT_UP2 primitives
- * moved by PrimFadingColumns and drawn by RenderRectUp2).
+ * EF_BOTTOM_BLUE and 2, and EF_ALPHA_DOWN_ANIM, 5 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/FloorColumnsDiff.test.js checks
- * every id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its
- * sound, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * Each id puts up two sets, an inner and an outer: each set two low square walls (a little apart in size) that rise
  * over 90 ticks, and two lights, lengths of wall that run round the square half a unit a tick, half a lap apart. Pale
@@ -275,7 +272,7 @@ export class Columns extends Primitive {
 		}
 	}
 
-	/** two triangles of a picture (the client's RenderTeiRect), on the set's place */
+	/** two triangles of a picture, on the set's place */
 	quad([one, two, three, four], alpha, color, out) {
 		const channels = this.state.master.state.colorChannels;
 		const [red, green, blue] = color.map((value, channel) =>

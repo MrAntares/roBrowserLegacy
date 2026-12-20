@@ -1,8 +1,8 @@
 /**
  * Renderer/Effects/SkillUnitQuake.js
  *
- * CSkill::OnProcess (MsgEffect.cpp) for UNT_EARTHSTRAIN: each frame the unit stands it sends MM_QUAKE
- * (CAMERA_SHAKE_DEFAULT), and CView::Start restarts the 650 ms shake every time, so the screen shakes
+ * For UNT_EARTHSTRAIN: each frame the unit stands it sends MM_QUAKE
+ * (CAMERA_SHAKE_DEFAULT), and the view restarts the 650 ms shake every time, so the screen shakes
  * from the unit's first frame until 650 ms after it goes (EffectManager.remove ends this with the unit).
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).

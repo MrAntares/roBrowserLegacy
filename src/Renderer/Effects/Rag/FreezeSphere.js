@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/FreezeSphere.js
  *
- * The frozen spirit spheres circling a caster (EF_CHOOKGI_N), 1 id (CRagEffect's ThunderFreeze, its PP_DRIFTING_SPARKS
- * primitive moved by PrimDriftingSparks and drawn by RenderPillarSquares).
+ * The frozen spirit spheres circling a caster (EF_CHOOKGI_N), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/FreezeSphereDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: as many spheres as the effect's count (its deltaPos.x, up to 5), evenly spaced round the caster, 7 out
  * and 15 up, turning a degree every other tick and wobbling half a unit on three wandering angles. Each is two squares

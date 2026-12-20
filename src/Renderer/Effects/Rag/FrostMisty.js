@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/FrostMisty.js
  *
- * Frost Misty (EF_FROSTMYSTY), 1 id (its own CRagEffect case: SaintWing, its PP_RISING_FAN2 primitive moved by
- * PrimRisingFan2 and drawn by RenderRipple; and SnowFall, its PP_PARTICLE_UP primitives, RisingOrbs.js' Orbs).
+ * Frost Misty (EF_FROSTMYSTY), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/FrostMistyDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: on the character, a fan of ten layers of effect\freeze_a.bmp, one inside another (27 to 0 out of
  * its reach, 24 at first and widening 1% a tick), standing 30 up and turned to face the camera, added: the

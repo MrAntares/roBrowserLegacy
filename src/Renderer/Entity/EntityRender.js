@@ -43,20 +43,20 @@ import PerfProbe from 'Core/PerfProbe.js';
 /**
  * Load dependencies
  */
-// Official client CGameActor::ProcessMotionWithDist (GameActor.cpp:742):
+// Official client walk motion:
 // curMotion = int(dist * 0.37f * 4.0f / render.speed) % frames
-// where dist is in world units (TerrainResource.cpp:14 -> cellSize = 5)
+// where dist is in world units (cellSize = 5)
 // and render.speed is the raw ACT speed in 24ms ticks (clamped >= 1.0).
 const WALK_CELL_SIZE = 5.0;
 const WALK_DIST_TO_MOTION = WALK_CELL_SIZE * 0.37 * 4.0; // = 7.4
-// Desktop MET_CART uses 0.23f stride factor (MsgEffect.cpp:1519)
+// Desktop MET_CART uses 0.23f stride factor
 const CART_DIST_TO_MOTION = WALK_CELL_SIZE * 0.23 * 4.0; // = 4.6
-// Desktop CRenderObject::ProcessMotion runs on 24ms ACT ticks (RenderObject.cpp:168)
+// Desktop motion processing runs on 24ms ACT ticks
 const ACT_TICK_MS = 24.0;
 
-// Jobs CNpc::Render draws without a shadow: warp, effect launcher, hidden NPC, hidden warp NPC
+// Jobs the client draws without a shadow: warp, effect launcher, hidden NPC, hidden warp NPC
 const NO_SHADOW_JOBS = new Set([45, 104, 111, 139]);
-// Desktop CMsgEffect runs on 16ms ticks (InitTimer(60) -> 1000/60 = 16ms)
+// Desktop message effects run on 16ms ticks (1000/60 = 16ms)
 const MSGEFFECT_TICK_MS = 16.0;
 
 // ---------------------------------------------------------------------------
@@ -100,7 +100,7 @@ const _scratchColor = new Float32Array(4);
  * @param {mat4} modelView
  * @param {mat4} projection
  */
-/** CPc::Render's footprints (RagEffect Footprints.js), set when the effect engine binds */
+/** The player's footprints (RagEffect Footprints.js), set when the effect engine binds */
 let _footprints = null;
 
 /** Cached frame timestamp hoisted across render/renderEntity/renderElement/renderLayer */
@@ -120,7 +120,7 @@ function render(modelView, projection, tick) {
 		const perfOn = PerfProbe.enabled;
 		const logicT0 = perfOn ? performance.now() : 0;
 
-		// CPc::Render: UpdateFootprints before anything is drawn, the player hidden (Chase Walk) included
+		// UpdateFootprints runs before anything is drawn, the player hidden (Chase Walk) included
 		if (_footprints) {
 			_footprints(this);
 		}
@@ -151,7 +151,7 @@ function render(modelView, projection, tick) {
 		// Process action
 		this.animations.process();
 
-		// Process queued damage impacts before movement/state step (matches CPlayer::OnProcess order)
+		// Process queued damage impacts before movement/state step (as the client orders them)
 		if (typeof this.processDamageMessages === 'function') {
 			this.processDamageMessages();
 		}
@@ -348,8 +348,8 @@ const renderGUI = (function renderGUIClosure() {
  * Vertical lift renderEntity applies to every sprite before drawing it.
  * The picking rectangle has to use it too, or it lands below the sprite.
  *
- * 0, as in the client: CCharacterRender::BuildDrawList projects the actor's own position (the terrain height at
- * the cell centre, CGameActor) and draws its cells from there. roBrowser lifted every sprite 0.2 (one client
+ * 0, as in the client: the character draw list projects the actor's own position (the terrain height at
+ * the cell centre) and draws its cells from there. roBrowser lifted every sprite 0.2 (one client
  * unit), which stood them about 6 pixels above their place at the usual camera.
  */
 const SPRITE_LIFT = 0;
@@ -450,19 +450,18 @@ function isLookingBack(direction) {
 
 /**
  * The job whose .imf orders the layers: the body style's, else the mount's or the job's
- * (CPc::SetImfFileName)
  */
 function imfJob(entity) {
 	return entity._bodyStyleJob || entity.job;
 }
 
-// CPc sex 0 (female) on a madogear draws no robe
+// A player of sex 0 (female) on a madogear draws no robe
 const MADOGEAR_JOBS = new Set([4086, 4087, 4112]);
 
 /**
  * Where the robe goes among the layers of a character this frame
  *
- * The client asks its lua with the body's action and frame (SpriteLayerRenderer::DrawRobe); the
+ * The client asks its lua with the body's action and frame; the
  * body records them as it draws, so this reads the last frame's.
  *
  * @returns {string} 'none', 'first', 'afterBody', 'afterHats', 'last' or 'helm'
@@ -471,7 +470,7 @@ export function robePlacement(entity, direction) {
 	if (!(entity.robe > 0)) {
 		return 'none';
 	}
-	// TB_Layer_Priority.IsHelmRobe: loaded as a headgear (CPc::SetSprRobe), drawn in the robe's headgear slot
+	// TB_Layer_Priority.IsHelmRobe: loaded as a headgear, drawn in the robe's headgear slot
 	if (entity._robeIsHelm) {
 		return entity.action === entity.ACTION.DIE ? 'none' : 'helm';
 	}
@@ -511,7 +510,7 @@ const renderEntity = (function renderEntityClosure() {
 		}
 
 		// Update shadow
-		// Lit with the ground's RGB light under the actor (CRenderObject::PrepareSprite)
+		// Lit with the ground's RGB light under the actor
 		Ground.getLighting(this.position[0], this.position[1], SpriteRenderer.light);
 		SpriteRenderer.zIndex = 1;
 
@@ -542,10 +541,10 @@ const renderEntity = (function renderEntityClosure() {
 		const behind = direction > 1 && direction < 6;
 		const self = this;
 
-		// Render shadow. A hidden, cloaked or invisible actor drops it (CGameActor::SetState clears
-		// render.shadowVisible, RenderObject.cpp). A player has none sitting or dead (CPc::Render); a monster or NPC
-		// keeps it while dying and as a corpse (CCorpse::Render) but has none while its sprite is not fully opaque
-		// (CNpc::Render checks render.color's alpha), so a fading NPC loses it at once. CNpc::Render draws no shadow for
+		// Render shadow. A hidden, cloaked or invisible actor drops it (the client's state change clears
+		// render.shadowVisible. A player has none sitting or dead; a monster or NPC
+		// keeps it while dying and as a corpse but has none while its sprite is not fully opaque
+		// (the client checks render.color's alpha), so a fading NPC loses it at once. It draws no shadow for
 		// the invisible NPCs: JT_HIDDEN_NPC (111), JT_EFFECTLAUNCHER (104) and JT_HIDDEN_WARP_NPC (139), the markers
 		// scripts place on maps (the KvM steps on bat_c01); a warp (45) has one only with /effect off.
 		const isPc = this.objecttype === this.constructor.TYPE_PC;
@@ -572,7 +571,7 @@ const renderEntity = (function renderEntityClosure() {
 		}
 
 		SpriteRenderer.position.set(self.position);
-		// CGameActor::positionDelta (an effect lifting the actor, CGravityControlEffect): cells, up
+		// the actor's positionDelta (an effect lifting the actor, the gravity control effect): cells, up
 		if (self._effectLift) {
 			SpriteRenderer.position[2] += self._effectLift;
 		}
@@ -627,7 +626,6 @@ const renderEntity = (function renderEntityClosure() {
 
 					// Layers in the client's order: the .imf puts the head over or under the body frame
 					// by frame, the shield is first looking back and last looking front
-					// (SpriteLayerRenderer::Render)
 					const motion = self._bodyMotion;
 					const order = frameLayerOrder(
 						self.objecttype === Entity.TYPE_PC ? Client.loadFile(imfPath(imfJob(self), self._sex)) : null,
@@ -708,7 +706,7 @@ const renderEntity = (function renderEntityClosure() {
 								break;
 
 							case LAYER.ROBE:
-								// a helm robe: after the headgear, hanging from the head as they do (GetSpriteLayerOrder)
+								// a helm robe: after the headgear, hanging from the head as they do
 								if (robeAt === 'helm') {
 									renderElement(self, self.files.robe, 'head', _position, false);
 								}
@@ -770,8 +768,8 @@ const renderEntity = (function renderEntityClosure() {
 				this.setAction(pending.next);
 			}
 		}
-		// drawn: the effects' render.flags go at the actor's next tick (CGameActor::Render's flagsResetPending,
-		// which CRagEffect::OnProcess acts on), so a flag shows only on the ticks an effect sets it
+		// drawn: the effects' render.flags go at the actor's next tick (the actor's flagsResetPending,
+		// which the effects act on), so a flag shows only on the ticks an effect sets it
 		if (self._effectActor) {
 			const actorRender = self._effectActor.render;
 			if (actorRender.flagsResetPending !== 1) {
@@ -831,9 +829,9 @@ function renderCasterMarks(entity, layers, spr, pal, files, _position) {
 /**
  * The glow copies of render flag 8, added (DrawQuad blend 5: source alpha, one) and larger by `spread` on every
  * side, w a sine of the actor's wavePhase (one step a layer drawn, back to 0 after 180):
- *  - a player (CPc::ApplyLayerEffects): two white copies, w = sin + 3 (g_masterReachDistance) at alpha 0x64 and
- *    w = 2 sin + 5 (g_fireflyModeFive) at alpha 0x78, in the sprite's own colours;
- *  - any other actor (CRenderObject::DrawPulseOutline): one copy in the sprite's colour, w = 1.5 sin + 5.
+ *  - a player: two white copies, w = sin + 3 at alpha 0x64 and
+ *    w = 2 sin + 5 at alpha 0x78, in the sprite's own colours;
+ *  - any other actor: one copy in the sprite's colour, w = 1.5 sin + 5.
  * The client's spread is 400 / camera distance x w screen pixels, and a sprite pixel is
  * viewport.scaleX / (7 x distance) of them (ScaleDistance at the actor's depth; scaleX = rows / 2 / tan 7.5°):
  * 2800 w / scaleX = 737 w / rows sprite pixels, rows the window's height.
@@ -888,11 +886,11 @@ function renderPulseGlow(entity, layers, spr, pal, files, _position, isPc) {
 }
 
 /**
- * The outline of an actor's outline colour (CPc::outlineColor, the Insane statuses of Pulse of Madness:
- * yellow, orange, red), drawn before its layers as the client does (SpriteLayerDrawing.cpp):
- *  - in a form (HasAppearanceOverride, DrawBodyOutline): the body's cells seven times, shifted left, up-left,
+ * The outline of an actor's outline colour (the Insane statuses of Pulse of Madness:
+ * yellow, orange, red), drawn before its layers as the client does:
+ *  - in a form: the body's cells seven times, shifted left, up-left,
  *    up-right, down-left, down-right, right and left again, at half the alpha with the minimal effects option;
- *  - else (DrawLayerOutlines): the body and the head, shifted up, up-left, down-left, up-right, down-right, down
+ *  - else: the body and the head, shifted up, up-left, down-left, up-right, down-right, down
  *    and up again.
  * Each copy is the sprite in that colour added to what is under it (DrawQuad blend 5: source alpha, one), behind
  * the sprite (the client draws it a little farther), so the sprite covers it and a rim shows around it.
@@ -949,7 +947,7 @@ const OUTLINE_FORM_SHIFTS = [-1, 0, -1, -1, 1, -1, -1, 1, 1, 1, 1, 0, -1, 0];
 const OUTLINE_LAYER_SHIFTS = [0, -1, -1, -1, -1, 1, 1, -1, 1, 1, 0, 1, 0, -1];
 
 /**
- * EF_ASURABODY's outline (CPlayer's sprite drawing, render flag 0x800): each layer drawn twice more, 1% and 2%
+ * EF_ASURABODY's outline (render flag 0x800): each layer drawn twice more, 1% and 2%
  * larger about the actor's point, in colour 0x3737FF with the effect's age in frames as alpha (up to 200),
  * added to what is under it (DrawQuad blend 5: source alpha, one)
  *
@@ -1257,8 +1255,8 @@ const renderElement = (function renderElementClosure() {
 		const baseSpeed = act.actions[0] ? getRawActionSpeed(act.actions[0]) : 0;
 		const now = _frameTick || Date.now();
 		let animation_id = calcAnimation(entity, action, type, Math.max(0, now - entity.animation.tick), baseSpeed);
-		// Standing or sitting, every layer shows the body's frame, the head direction (CPc curMotion = headDir), and
-		// a layer with fewer frames than that is not drawn (SpriteLayerDrawing.cpp): a one-frame headgear hides
+		// Standing or sitting, every layer shows the body's frame, the head direction (curMotion = headDir), and
+		// a layer with fewer frames than that is not drawn: a one-frame headgear hides
 		// while the head is turned
 		if (
 			entity.headDir > 0 &&
@@ -1291,7 +1289,7 @@ const renderElement = (function renderElementClosure() {
 		}
 		const layers = animation.layers;
 
-		// Play sound (sweep skipped frames within the active playback slice on body to match CRenderObject::PlayFrameSounds)
+		// Play sound (sweep skipped frames within the active playback slice on body to match the client)
 		if (type === 'body' && typeof entity.sound.playRange === 'function') {
 			entity.sound.playRange(act, action, animActionId, animation_id, sliceStart, sliceLength);
 		} else if (animation.sound > -1) {
@@ -1306,7 +1304,7 @@ const renderElement = (function renderElementClosure() {
 			_position[1] = position[1] - animation.pos[0].y;
 		}
 
-		// A Doram's headgear and robe sit where the client's lua puts them (SpriteLayerRenderer::GetItemOffset)
+		// A Doram's headgear and robe sit where the client's lua puts them
 		const itemView = doramItemView(entity, files, type);
 		if (itemView > 0) {
 			const direction = DoramItemOffset.itemDirection(
@@ -1378,10 +1376,10 @@ const renderElement = (function renderElementClosure() {
 
 		// render.flags an effect sets on the actor (or CasterMarks' marks): bit 1 draws the sprite adding light
 		// (DrawQuad blend 5), bit 8 adds the glow copies (renderPulseGlow). A player's are its body, head and
-		// headgear (layers 0-4, CPc::ApplyLayerEffects); any other actor's are all its layers (DrawSpriteEffects)
+		// headgear (layers 0-4); any other actor's are all its layers
 		const isPc = entity.objecttype === entity.constructor.TYPE_PC;
 		const flagged = type !== 'shadow' && type !== 'cartshadow' && (!isPc || type === 'body' || type === 'head');
-		// CGameActor::UpdateStateEffects clears them on every tick of the actor's own, effect or not: here an
+		// The client clears them on every tick of the actor's own, effect or not: here an
 		// effect's tick does it, so once two client ticks (24 ms) pass with no effect on the actor ticking, none
 		// sets them any more (Berserk's EF_REDBODY over, its added light stayed on the body)
 		const effectRender = entity._effectActor && entity._effectActor.render;
@@ -1478,7 +1476,7 @@ const renderElement = (function renderElementClosure() {
 
 /**
  * Resolve raw ACT speed in 24ms ticks (clamped >= 1.0, fallback 4.0)
- * matching CActRes::Speed (ActionResource.cpp:292-298) & CRenderObject::SetAction (RenderObject.cpp:500-516).
+ * matching the client's action speed and action setting.
  *
  * @param {object} act
  * @returns {number}
@@ -1504,8 +1502,8 @@ function getRawActionSpeed(act) {
  * @returns {number} delay in ms
  */
 function getAnimationDelay(type, entity, act, baseSpeed) {
-	// Desktop MET_WARG / MET_BABY_WARG (MsgEffect.cpp:295, 1818):
-	// Uses actRes->Speed(0) directly on 16ms CMsgEffect ticks for all actions (IDLE, WALK, ATTACK, HURT, DIE).
+	// Desktop MET_WARG / MET_BABY_WARG:
+	// Uses actRes->Speed(0) directly on 16ms message effect ticks for all actions (IDLE, WALK, ATTACK, HURT, DIE).
 	if (entity.objecttype === entity.constructor.TYPE_WUG) {
 		const rawSpeed = baseSpeed || getRawActionSpeed(act);
 		return Math.max(rawSpeed * MSGEFFECT_TICK_MS, MSGEFFECT_TICK_MS);
@@ -1543,7 +1541,7 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 	const animLastIndex = animSize - 1;
 	const isIdle = action === ACTION.IDLE || action === ACTION.SIT;
 	let delay = getAnimationDelay(type, entity, act, baseDelay);
-	// CRenderObject::SetAction: render.speed is the body action's CActRes::Speed (roBrowser keeps it × 25
+	// render.speed is the body action's Speed (roBrowser keeps it × 25
 	// as `delay`), at least 1. ReceiveNotifySkill holds some hits by it (Ray of Genesis, Metallic Sound).
 	if (type === 'body' && act.delay > 0) {
 		entity._renderSpeed = Math.max(Math.fround(act.delay / 25), 1);
@@ -1551,7 +1549,7 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 	let headDir = 0;
 	let anim = 0;
 
-	// CRenderObject::SetFrameSequence / SetAnimationSequence: one frame per interval, the last held when the
+	// Frame sequences: one frame per interval, the last held when the
 	// schedule ends (or looped); the client sets curMotion for every layer, the stand's frames included
 	if (animation.sequence) {
 		const sequence = animation.sequence;
@@ -1595,7 +1593,7 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 	// Don't play (or motion frozen by FASTMOVE / STOPMOVE / status), so stop at the current frame.
 	if (animation.play === false || entity.isMotionFreezed) {
 		if (entity.objecttype === entity.constructor.TYPE_FALCON && animation.frame >= animSize) {
-			// Matches CActRes::Frame (ActionResource.cpp:310-315): out-of-range curMotion (e.g. glide frame 8) falls back to frame 0
+			// Matches the client's action frame: out-of-range curMotion (e.g. glide frame 8) falls back to frame 0
 			return 0;
 		}
 		anim += animCount * headDir; // get rid of doridori
@@ -1606,10 +1604,10 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 	}
 
 	// Distance-driven walk animation to keep motion synced to ground distance.
-	// Matches official client CGameActor::ProcessMotionWithDist (GameActor.cpp:742):
+	// Matches official client's walk motion:
 	// floor(dist * cellSize(5.0) * 0.37 * 4.0 / render.speed) % motionCount
 	// Desktop MET_BIRD (TYPE_FALCON) and MET_WARG (TYPE_WUG) animate by tick/speed instead of distance;
-	// MET_CART (TYPE_CART) uses 0.23 stride factor (MsgEffect.cpp:1519).
+	// MET_CART (TYPE_CART) uses 0.23 stride factor.
 	if (
 		action === ACTION.WALK &&
 		entity.walk &&
@@ -1668,7 +1666,7 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 		return anim;
 	}
 
-	// No repeat (MT_ONETIME — matches CRenderObject::ProcessMotion in RenderObject.cpp:331-361)
+	// No repeat (MT_ONETIME — matches the client's motion processing)
 	const safeCount = Math.max(animCount, 1);
 	const safeTick = Math.max(0, tick);
 	const progress = safeTick / delay;
@@ -1712,9 +1710,9 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 }
 
 /**
- * CSession::GetSyncedFrame: a layer whose action has N times the head's frames (N > 1) shows, for the body's
+ * A layer whose action has N times the head's frames (N > 1) shows, for the body's
  * frame f, frame f * N plus the time since the motion started in steps of its own speed, modulo N
- * (SpriteLayerRenderer for the headgears, DrawRobe for the robe, which counts f as 0 in actions 0-7 and 16-22)
+ * (for the headgears, and for the robe, which counts f as 0 in actions 0-7 and 16-22)
  *
  * @param {Entity} entity
  * @param {object} act the layer's act
@@ -1737,14 +1735,14 @@ export function syncedFrame(entity, act, action, robe, now) {
 		return -1;
 	}
 	const ratio = count / baseCount;
-	// CActRes::Speed is the file's factor (roBrowser keeps it × 25 as `delay`), taken as an int
+	// The speed is the file's factor (roBrowser keeps it × 25 as `delay`), taken as an int
 	let speed = Math.trunc(Math.fround(action.delay / 25));
 	if (speed === 0) {
 		speed = 4;
 	}
 	const elapsed = Math.fround((now - entity.animation.tick) / 24);
 	let baseFrame = entity._bodyMotion ? entity._bodyMotion[1] : 0;
-	// DrawRobe: actions 0-7 and 16-22 (the client's own range)
+	// The robe: actions 0-7 and 16-22 (the client's own range)
 	if (robe && ((index >= 0 && index < 8) || (index >= 16 && index <= 22))) {
 		baseFrame = 0;
 	}
@@ -1827,7 +1825,7 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 		SpriteRenderer.color[1] = layer.color[1] * this.effectColor[1];
 		SpriteRenderer.color[2] = layer.color[2] * this.effectColor[2];
 		SpriteRenderer.color[3] = layer.color[3] * this.effectColor[3];
-		// the robe's alpha from transparentItem replaces its cells' own (SpriteLayerRenderer::DrawRobe)
+		// the robe's alpha from transparentItem replaces its cells' own
 		if (type === 'robe') {
 			const robeAlpha = RobeLayer.robeAlpha(this.robe, _frameTick || Date.now());
 			if (robeAlpha !== null) {
@@ -1841,7 +1839,7 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 		SpriteRenderer.color[3] = layer.color[3];
 	}
 
-	// apply disappear (not to the shadow: DrawShadow colours it with the cell alone, GameObject.cpp)
+	// apply disappear (not to the shadow: the client colours it with the cell alone)
 	if (this.remove_tick && type !== 'shadow') {
 		SpriteRenderer.color[3] *= 1 - ((_frameTick || Date.now()) - this.remove_tick) / this.remove_delay;
 	}

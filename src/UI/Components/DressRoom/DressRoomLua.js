@@ -104,10 +104,10 @@ function readTable(name, job) {
 }
 
 /**
- * UISecondCostumeWnd::LoadLists for a character
+ * The lists of the dress room for a character
  *
  * @param {number} sex - 0 female, 1 male
- * @param {number} job - the job shown (CSession::GetDisplayJob)
+ * @param {number} job - the job shown
  * @return {Array<Array<{name: string, value: number}>>} one list per tab
  */
 export function lists(sex, job) {

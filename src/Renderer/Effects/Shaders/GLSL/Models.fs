@@ -15,7 +15,7 @@ uniform vec3  uFogColor;
 
 uniform vec3 uLightEnv;
 
-// The client's alpha test (CRendererDX9::DrawQueues / DrawAlphaQueues), on the texture's 8-bit alpha:
+// The client's alpha test, on the texture's 8-bit alpha:
 // fragments under uAlphaRef go, or with uAlphaBelow only those under it stay (the two-pass queue's second pass).
 // uAlphaOpaque: the opaque queue, drawn without blending.
 uniform float uAlphaRef;
@@ -41,7 +41,7 @@ void main(void) {
 
 	textureSample.rgb *= vColor;
 	textureSample.rgb *= clamp(uLightEnv, 0.0, 1.0);
-	// no RSM alpha: the client colours a model with its actor's alpha (C3dNode::Draw), 255 unless faded
+	// no RSM alpha: the client colours a model with its actor's alpha, 255 unless faded
 	fragColor = textureSample;
 	
 	if (uFogUse) {

@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/Stretch.js
  *
- * Four pale blue shards narrowing over a character, drawn over everything (EF_STRETCH), 1 id (CRagEffect's
- * TexturedDescendingRings, its PP_RISE_FOLLOW primitive moved by PrimRiseFollow and drawn by RenderTaperedQuad).
+ * Four pale blue shards narrowing over a character, drawn over everything (EF_STRETCH), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/StretchDiff.test.js checks it against
- * the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: four quads of effect\freezing_stick.bmp facing the camera, pale blue (100, 100, 255), added, at the
  * screen's nearest depth; 20 long, each 30, 20, 10 and 0 above where the character stood when the effect was made (on

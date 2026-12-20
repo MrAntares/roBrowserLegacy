@@ -186,7 +186,7 @@ const DIR_STEP_DEG = 45;
 
 // Removal-fade toggles — both OFF by default = FAITHFUL. For a genuine 3D (.gr2) actor the
 // official mars26 client instantiates NEITHER the out-of-sight alpha fade NOR the death corpse
-// (CCorpse) — both are 2D-sprite-only; a genuine 3D actor hard-POPS on removal (verified by RE
+// (a corpse) — both are 2D-sprite-only; a genuine 3D actor hard-POPS on removal (verified by RE
 // on mars26; no alpha fade-in on spawn either). Our GR2 roster (guardians, Emperium, guild
 // flag, treasure box) IS that 3D set, so popping is correct. Set a toggle true to A/B a
 // roBrowser-parity fade over remove_delay instead (NON-authentic). Exported -> runtime-mutable:
@@ -974,7 +974,7 @@ function pumpBanks(type, priorityName) {
 }
 
 /**
- * C3dGrannyGameActor::OnProcess (RenderObject.cpp): the model is not snapped to its facing. It starts on it, then
+ * The model is not snapped to its facing. It starts on it, then
  * turns 6 degrees a game tick (16 ms) the short way while current - target, wrapped to 0..360, is over 12: it
  * stops up to 12 degrees short of the facing coming from above, and up to 6 past it coming from below.
  *

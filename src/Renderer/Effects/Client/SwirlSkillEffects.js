@@ -1,23 +1,22 @@
 /**
  * Renderer/Effects/Client/SwirlSkillEffects.js
  *
- * Skill effects the client draws with its CEffect classes (EffectLists) out of rings of textured strips and
- * camera-facing quads (CParticle):
- * - the heals (CHealEffect; EF_ABSORBSPIRITS 253, EF_HEAL 312, EF_HEAL2 313, EF_HEAL3 320, EF_HEAL4 325,
+ * Skill effects the client draws out of rings of textured strips and
+ * camera-facing quads:
+ * - the heals (EF_ABSORBSPIRITS 253, EF_HEAL 312, EF_HEAL2 313, EF_HEAL3 320, EF_HEAL4 325,
  *   EF_HEAL_PURPLE 1113, EF_HEAL_CYAN 1143, EF_HEAL_YELLOW 1144): two rising rings of ring_white, ring_blue or
  *   alpha_down strips waving round the character, for some a leaning cone of two more, and pok1.tga sparks floating
  *   up out of it;
- * - the light spheres (CLightSphereEffect; EF_LIGHTSPHERE_SUN 1197, EF_LIGHTSPHERE_MOON 1198, EF_LIGHTSPHERE_STAR
+ * - the light spheres (EF_LIGHTSPHERE_SUN 1197, EF_LIGHTSPHERE_MOON 1198, EF_LIGHTSPHERE_STAR
  *   1199): a pulsing thunder_center.bmp ball 10 units up and 640 white02.bmp rays round it, shining for 500 ticks;
- * - Thunder Plasma Blast's hit (CJupitelThunderHit; EF_THUNDER_PLAZMA_BLAST 1200): a 7.5 unit flash cycling
+ * - Thunder Plasma Blast's hit (EF_THUNDER_PLAZMA_BLAST 1200): a 7.5 unit flash cycling
  *   through five thunder textures, 5 units up, while its actor lives;
- * - the storm kicks (CStormKickEffect; EF_STORMKICK 435, EF_STORMKICK8 1223): a whirl of ten storm2.tga squares
+ * - the storm kicks (EF_STORMKICK 435, EF_STORMKICK8 1223): a whirl of ten storm2.tga squares
  *   spiralling in round the character and two layers of four rings of cloud11.tga strips spreading out; the
  *   character spins with it.
  *
- * Written for roBrowser to draw what the official client draws (its HealEffect.cpp, LightSphereEffect.cpp,
- * MonsterSkillEffects.cpp and StormKickEffect.cpp), checked frame by frame against the reference port of those
- * classes (tests/renderer/SwirlSkillEffectsDiff.test.js). The numbers are single precision, rounded at each step,
+ * Written for roBrowser to draw what the official client draws,
+ * checked frame by frame against the client's own frames. The numbers are single precision, rounded at each step,
  * with the client's sine and cosine tables, and random numbers come from the client's rand() in the client's order.
  */
 
@@ -118,7 +117,7 @@ const HEAL_SPAWNS = {
 };
 
 /**
- * The heals (CHealEffect), 100 ticks: two rows of 21 strips round the character (the column), waving up and down
+ * The heals , 100 ticks: two rows of 21 strips round the character (the column), waving up and down
  * as they rise over the first 90 ticks, fading in to 180 over 16 ticks and out 2 a tick once their life is over;
  * for some a leaning cone of two rows more; and four pok1.tga sparks at a time drifting up, turning to the camera
  * (twinkling to pok3.tga on their way, but for EF_HEAL's).
@@ -426,7 +425,7 @@ const SPHERE_COLORS = {
 const SPHERE_DEFAULT_RAYS = [null, [0x69, 0x69, 0xff], [0x37, 0x37, 0xff]];
 
 /**
- * The light spheres (CLightSphereEffect): four thunder_center.bmp balls (3.5 units, 10 up) pulsing 5% bigger and
+ * The light spheres : four thunder_center.bmp balls (3.5 units, 10 up) pulsing 5% bigger and
  * smaller, fading in a step a tick for 300 ticks and out after; and 640 thin white02.bmp rays (alpha 40) from the
  * ball's middle, each at its own random angle and pitch, two crossed sets, growing 2% a tick to 10 units and
  * waving in and out, fading from tick 500. It lasts while any of them shows.
@@ -575,7 +574,7 @@ const THUNDER_HITS = {
 };
 
 /**
- * Thunder Plasma Blast's hit (CJupitelThunderHit): after 10 ticks, a 7.5 unit flash 5 units up, facing the camera's
+ * Thunder Plasma Blast's hit: after 10 ticks, a 7.5 unit flash 5 units up, facing the camera's
  * pitch, a texture a tick through thunder_plazma_blast_a and _b and thunder_ball_d to _f, for as long as its actor
  * is there. Under the other ids, a spark (thunder_pang.bmp, or pokjuk_d.bmp) growing 2.5 units a tick for 10 ticks
  * then waiting 10, too, for 250 ticks. The client's pool is not checked: both are always made.
@@ -693,7 +692,7 @@ const STORM_TURNS = {
 };
 
 /**
- * The storm kicks (CStormKickEffect): ten storm2.tga squares (but for EF_STORMKICK8) in a whirl, each lower ring
+ * The storm kicks : ten storm2.tga squares (but for EF_STORMKICK8) in a whirl, each lower ring
  * 45 degrees on and tighter, turning 3 to 5 degrees a tick (fading in 40 ticks, out after 60); and two layers of
  * four rings of 21 cloud11.tga strips, 90 degrees apart, turning 5 degrees a tick and opening out, fading in and
  * out, growing after 12 ticks. EF_STORMKICK and EF_STORMKICK8 spin the character 30 degrees a tick for 48 ticks.

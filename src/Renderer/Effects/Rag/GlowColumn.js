@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/GlowColumn.js
  *
  * A glowing picture standing over a character, facing the camera: Glass Wall 4's tree (Heal.js' EF_GLASSWALL4), the
- * client's TexturedColumn of kind 30, its PP_GLOW_FOLLOW primitive moved by PrimGlowFollow and drawn by
- * RenderPolygonFrames.
+ * client's column of kind 30, a glow primitive.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/HealDiff.test.js checks it against
- * the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: a square of the picture 36 out from its middle to each corner, its bottom edge at the height the
  * character stood at the start, keeping to the character along the ground, turned to face the camera; light green

@@ -1,7 +1,7 @@
 /**
  * Renderer/Effects/Rag/Heading.js
  *
- * The client's CEffectPrim::Get_Angle: the heading of a step on the ground, to the degree.
+ * The client's Get_Angle: the heading of a step on the ground, to the degree.
  */
 
 import * as rt from '../RagEffect/CppRuntime.js';

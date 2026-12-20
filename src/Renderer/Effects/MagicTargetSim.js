@@ -122,7 +122,7 @@ for (const [area, names] of Object.entries(AREAS)) {
 	}
 }
 
-// CSkillActionMgr::GetSkillScopeType, the Druid skill classes' own (SkillActionKarnos.cpp, SkillActionAlitea.cpp),
+// The skill scope types of the Druid skill classes' own,
 // by id: SkillConst has no names for them
 CAST_AREA[6561] = 7; // KR_ICE_PILLAR
 CAST_AREA[6592] = 9; // AT_GLACIER_MONOLITH
@@ -139,7 +139,7 @@ export function castSize(skillId) {
 }
 
 /**
- * CGroundScope::Render's texture by skill (data/texture/effect/...) and its alpha's scale: Poison Smoke,
+ * The ground scope's texture by skill (data/texture/effect/...) and its alpha's scale: Poison Smoke,
  * Comet and Competentia draw their own rune, the rest magic_target.tga. Competentia's alpha is 0.6 of
  * the others'.
  *

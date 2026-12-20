@@ -1,6 +1,5 @@
 /*
- * CUIAdvenPartyBoardWnd: 480x340 on bg_agencyList, controls placed by
- * OnCreate.
+ * The party board window: 480x340 on bg_agencyList, controls placed on creation.
  */
 #AdventurerAgency {
 	width: 480px;
@@ -106,7 +105,7 @@
 	cursor: default;
 }
 
-/* UIPartyInfoWnd::Paint: levels at (11, 5), the purpose at (64, 5), the
+/* The party info: levels at (11, 5), the purpose at (64, 5), the
    roles from (109, 3), the leader at (192, 5) cut to 119, the note at (315, 5) */
 #AdventurerAgency .row .text {
 	top: 5px;

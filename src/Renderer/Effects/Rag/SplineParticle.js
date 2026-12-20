@@ -1,9 +1,7 @@
 /**
  * Renderer/Effects/Rag/SplineParticle.js
  *
- * A sprite particle with a trail, flung along a curve: the client's PP_3DPARTICLESPLINE primitive, moved by
- * Prim3DParticleSpline and drawn by RenderSegmentSprites2. Its effects (SlashFan's, ...) set it off and check it
- * against the reference port in their own tests.
+ * A sprite particle with a trail, flung along a curve: the client's PP_3DPARTICLESPLINE primitive. Its effects (SlashFan's, ...) set it off.
  *
  * How it moves: from a spot a little off where its master is (followed each tick), it goes forward along its heading at
  * its speed, less its fall, which slows as it goes; and it is lifted along an axis turned about its heading by its

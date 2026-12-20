@@ -1,13 +1,10 @@
 /**
  * Renderer/Effects/Rag/HalfSphere.js
  *
- * A pale dome over a character (EF_HALFSPHERE), and with a burst of light (EF_ATTACKENERGY), 2 ids (CRagEffect's
- * TexturedPulse, its PP_HALFSPHERE primitive drawn by RenderHalfSphere, and TexturedBurst, its PP_ATTACKENERGY
- * primitive drawn by RenderCone, CastRing's panels).
+ * A pale dome over a character (EF_HALFSPHERE), and with a burst of light (EF_ATTACKENERGY), 2 ids
+ * (the burst's cone is made of CastRing's panels).
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/HalfSphereDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: half a ball of effect\white02.bmp, 8 across and standing 8 above the character's feet, its open
  * side down, half a turn of its round starting behind the character and 5 out a quarter turn on from there;

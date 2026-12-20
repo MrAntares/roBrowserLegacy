@@ -65,7 +65,7 @@ function reset() {
 	TipBoxManager.currentTipId = 0;
 }
 
-describe('TipBoxManager (CTipBoxMgr)', () => {
+describe('TipBoxManager', () => {
 	beforeAll(() => TextEncoding.setCharset('windows-949'));
 	afterAll(() => TextEncoding.setCharset('windows-1252'));
 

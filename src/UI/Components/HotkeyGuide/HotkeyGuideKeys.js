@@ -1,19 +1,19 @@
 /**
  * UI/Components/HotkeyGuide/HotkeyGuideKeys.js
  *
- * The keyboard the hotkey guide draws (UIHotkeyGuideWnd::OnCreate) and the
+ * The keyboard the hotkey guide draws and the
  * eighteen actions under it, read from roBrowser's own key settings.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
 /**
- * Where a label's text sits in its key (HotkeyGuideKey::align)
+ * Where a label's text sits in its key
  */
 export const ALIGN = Object.freeze({ LEFT: 0, RIGHT: 2, CENTER: 6 });
 
 /**
- * The MSI names of the messages the guide shows (MSGSTRINGID.h), so clients
+ * The MSI names of the messages the guide shows, so clients
  * whose msgstringtable.csv numbers its rows differently still find them
  */
 export const MSI_NAMES = Object.freeze({
@@ -302,7 +302,7 @@ export function entryKeys(name, shortcuts, message, keyName) {
 }
 
 /**
- * The bitmaps that light a key up (UIHotkeyGuideWnd::DrawKey): one square
+ * The bitmaps that light a key up: one square
  * key, the tall Enter / +, or a left end, a middle and a right end
  *
  * @param {Array<number>} key - [x, y, align, width, padding, height]

@@ -1,15 +1,13 @@
 /**
  * Renderer/Effects/RagEffect/Primitive.js
  *
- * What every hand-written effect primitive (the classes in Rag/ and Emitter/) starts from: the client's CEffectPrim,
+ * What every hand-written effect primitive (the classes in Rag/ and Emitter/) starts from: the client's effect primitive,
  * one moving, drawn part of an effect, launched by its master (Effect.js). Each subclass moves itself (onProcess) and
- * draws itself (draw); this gives it the client's starting state (CEffectPrim's constructor), its place when it is
+ * draws itself (draw); this gives it the client's starting state (its constructor), its place when it is
  * launched (Initialize), losing its master (HandleMasterMessage), its trail records (InitSegment), whether it may be
- * seen (IsPartyVisible), and CRenderObject's sprite quad, facing and distance (ObjectGeometry.js).
+ * seen (IsPartyVisible), and the client's sprite quad, facing and distance (ObjectGeometry.js).
  *
- * Written for roBrowser from the client's EffectPrim.cpp, EffectPrimitiveState.cpp, EffectPrimitiveRecords.cpp and
- * EffectPrimitiveSlots.cpp. The generated port of CEffectPrim (tests/reference/EffectPrimitive.js, tests/reference/gen/EffectPrim.gen.js) stays the
- * reference the tests compare against.
+ * Written for roBrowser from the client's effect primitive code.
  */
 
 import * as rt from './CppRuntime.js';
@@ -26,12 +24,12 @@ export default class Primitive {
 	constructor() {
 		/** @var {object} EffectPrimitiveState */
 		this.state = makeStruct('EffectPrimitiveState');
-		/** @var {object} RenderObjectState (CRenderObject) */
+		/** @var {object} RenderObjectState */
 		this.render = makeStruct('RenderObjectState');
 		this.Construct();
 	}
 
-	/** CEffectPrim's constructor: the state every primitive starts from */
+	/** The constructor: the state every primitive starts from */
 	Construct() {
 		const state = this.state;
 		Object.assign(state, {
@@ -137,7 +135,7 @@ export default class Primitive {
 	}
 
 	/**
-	 * CEffectPrim::Initialize: its master, its kind, and its place (the master's, and its offset)
+	 * Initialize: its master, its kind, and its place (the master's, and its offset)
 	 *
 	 * @param {Effect} master
 	 * @param {number} type PP_*
@@ -156,14 +154,14 @@ export default class Primitive {
 		state.isChangeProcessed = 0;
 	}
 
-	/** CEffectPrim::HandleMasterMessage: its master is gone (0x18) */
+	/** HandleMasterMessage: its master is gone (0x18) */
 	HandleMasterMessage(sender, message, a) {
 		if (message === 0x18 && a === 0) {
 			this.state.master = null;
 		}
 	}
 
-	/** CEffectPrim::InitSegment: every trail record where it is now, as it is now */
+	/** InitSegment: every trail record where it is now, as it is now */
 	InitSegment() {
 		const state = this.state;
 		const alpha = toInt(state.alpha);
@@ -207,7 +205,7 @@ export default class Primitive {
 	}
 }
 
-// CEffectPrim : CRenderObject: its defaults, under what the class itself defines (RenderObjectDefaults has stubs
+// The client's effect primitive on top of its render object: its defaults, under what the class itself defines (RenderObjectDefaults has stubs
 // such as SendMsg)
 for (const [key, value] of Object.entries({ ...RenderObjectDefaults, ...ObjectGeometry })) {
 	if (!Object.prototype.hasOwnProperty.call(Primitive.prototype, key)) {

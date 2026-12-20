@@ -225,7 +225,7 @@ export function createEquipmentRules(DB, SexTable) {
 			if (!Number.isInteger(num) || num <= 0) {
 				return false;
 			}
-			// Shield item ID ranges from official client (CSession_sub_D6EAC0):
+			// Shield item ID ranges from official client:
 			// 2101 - 2199 (Classic shields)
 			// 28901 - 28998 (Shadow / specialized shields)
 			// 460000 - 469999 (Modern / renewal shields)
@@ -296,7 +296,7 @@ export function createEquipmentRules(DB, SexTable) {
 
 		/**
 		 * Determine whether a character uses secondary attack mode/motion
-		 * (matches desktop CSession::IsJobWeaponAllowed in JobInheritance.cpp:880-1210,
+		 * (matches the desktop client's job weapon check,
 		 * selecting ST_ATTACK2 / ATTACK_MOTION_SECONDARY vs ST_ATTACK / ATTACK_MOTION_PRIMARY).
 		 *
 		 * Kept separate from isDualWeapon().
@@ -555,7 +555,7 @@ export function createEquipmentRules(DB, SexTable) {
 
 		/**
 		 * PC attack motion hit-frame length
-		 * (matches CSession::AttackMotionLength in AttackMotion.cpp:16-60).
+		 * (matches the client's attack motion length).
 		 *
 		 * @param {number} job
 		 * @param {number} sex (0 = female, 1 = male)

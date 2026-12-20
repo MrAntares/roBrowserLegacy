@@ -58,10 +58,10 @@ SkillUnit[SU.UNT_FORTUNEKISS] = '293_ground'; // Tofix
 SkillUnit[SU.UNT_SERVICEFORYOU] = '294_ground'; // Tofix
 SkillUnit[SU.UNT_GRAFFITI] = EC.EF_NONE; // Todo
 SkillUnit[SU.UNT_DEMONSTRATION] = EC.EF_DEMONSTRATION;
-SkillUnit[SU.UNT_GOSPEL] = EC.EF_BOTTOM_GOSPEL; // CSkill::OnProcess (MsgEffect.cpp): Bottom_Music, cross_old.bmp
+SkillUnit[SU.UNT_GOSPEL] = EC.EF_BOTTOM_GOSPEL; // as the client draws it: Bottom_Music, cross_old.bmp
 SkillUnit[SU.UNT_BASILICA] = EC.EF_BOTTOM_BASILICA;
 SkillUnit[SU.UNT_MOONLIT] = '394_ground'; // Tofix
-SkillUnit[SU.UNT_FOGWALL] = EC.EF_BOTTOM_FOGWALL; // CSkill::OnProcess (MsgEffect.cpp)
+SkillUnit[SU.UNT_FOGWALL] = EC.EF_BOTTOM_FOGWALL; // as the client draws it
 SkillUnit[SU.UNT_SPIDERWEB] = EC.EF_BOTTOM_SPIDER;
 SkillUnit[SU.UNT_GRAVITATION] = '522_ground'; // Tofix
 SkillUnit[SU.UNT_HERMODE] = EC.EF_BOTTOM_HERMODE;
@@ -75,7 +75,7 @@ SkillUnit[SU.UNT_DEATHWAVE] = EC.EF_NONE; // Todo
 SkillUnit[SU.UNT_WATERATTACK] = EC.EF_NONE; // Todo
 SkillUnit[SU.UNT_EVILLAND] = EC.EF_BOTTOM_EVILLAND;
 SkillUnit[SU.UNT_EPICLESIS] = EC.EF_GLASSWALL3;
-// CSkill::OnProcess (MsgEffect.cpp) launches EF_HEAVENSDRIVE (CRagEffect::StoneSpike) on the unit and shakes the
+// The client launches EF_HEAVENSDRIVE (the stone spike) on the unit and shakes the
 // screen every frame it stands (earthstrain_quake)
 SkillUnit[SU.UNT_EARTHSTRAIN] = [EC.EF_HEAVENSDRIVE, 'earthstrain_quake'];
 SkillUnit[SU.UNT_MANHOLE] = EC.EF_BOTTOM_MANHOLE;
@@ -170,7 +170,7 @@ SkillUnitEnd[SU.UNT_KUNAIWAIKYOKU] = ['kunaiarea_01_end'];
 SkillUnitEnd[SU.UNT_SHINKIROU] = ['shinkirou_idle_end'];
 
 /**
- * CSkill::GetModelName (Skill.cpp): the model a unit stands on its cell, for units whose effects the client's own
+ * The model a unit stands on its cell, for units whose effects the client's own
  * code draws (SkillObjects.js), which leaves the model to this table
  */
 export const SkillUnitModel = {};

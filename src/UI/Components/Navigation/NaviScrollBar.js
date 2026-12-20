@@ -1,7 +1,7 @@
 /**
  * UI/Components/Navigation/NaviScrollBar.js
  *
- * UIScrollBar_Navi: the 7px scroll bar of the navigation lists (UIListBox_NaviSearch),
+ * The 7px scroll bar of the navigation lists,
  * drawn with navigation_interface3's Navi_scroll_* and Navi_bar_* bitmaps over the
  * list's last 7 columns. Rows are 16px; the list scrolls by whole rows.
  *
@@ -11,11 +11,11 @@
 import Client from 'Core/Client.js';
 import DB from 'DB/DBManager.js';
 
-/** UIScrollBar_Navi(): arrowLength 7, thickness 7 */
+/** The scroll bar: arrowLength 7, thickness 7 */
 export const NAVI_SCROLL_ARROW = 7;
 export const NAVI_SCROLL_WIDTH = 7;
 
-/** UIListBox_NaviSearch::OnWheel: six rows a notch */
+/** Wheel: six rows a notch */
 export const NAVI_SCROLL_WHEEL = 6;
 
 const PART = { UP: 0, UP_PAGE: 1, THUMB: 2, DOWN_PAGE: 3, DOWN: 4 };
@@ -46,7 +46,7 @@ function getImage(key) {
 }
 
 /**
- * UIListBox_NaviSearch::Refresh: the scroll range of a list
+ * Refresh: the scroll range of a list
  *
  * @param {number} height list height
  * @param {number} count rows
@@ -59,7 +59,7 @@ export function naviScrollRange(height, count, lineHeight = 16) {
 }
 
 /**
- * UIScrollBar::ThumbLength (the minimum of 8 is off once the bar has painted)
+ * Thumb length (the minimum of 8 is off once the bar has painted)
  */
 export function naviThumbLength(height, range) {
 	let length = height - 2 * NAVI_SCROLL_ARROW;
@@ -70,7 +70,7 @@ export function naviThumbLength(height, range) {
 }
 
 /**
- * UIScrollBar::ThumbOffset
+ * Thumb offset
  */
 export function naviThumbOffset(height, range, position) {
 	if (!range.maximum) {
@@ -81,7 +81,7 @@ export function naviThumbOffset(height, range, position) {
 }
 
 /**
- * UIScrollBar::Part for a vertical bar
+ * Scroll bar part for a vertical bar
  *
  * @returns {number} a NAVI_SCROLL_PART, or -1
  */
@@ -106,7 +106,7 @@ export function naviScrollPart(height, range, position, y) {
 }
 
 /**
- * UIListBox::SendMsg(UM_SCROLLVERT / PAGEUP / PAGEDOWN): the new top row
+ * Scroll messages (UM_SCROLLVERT / PAGEUP / PAGEDOWN): the new top row
  *
  * @param {number} top current top row
  * @param {string} kind 'line', 'pageUp' or 'pageDown'
@@ -131,7 +131,7 @@ export function naviScrollTop(top, kind, value, height, count, lineHeight = 16) 
 }
 
 /**
- * UIScrollBar_Navi::Paint: the track tiles, the arrows, then the thumb's three pieces
+ * Paint: the track tiles, the arrows, then the thumb's three pieces
  */
 function paint(canvas, range, position) {
 	const ctx = canvas.getContext('2d');
@@ -243,7 +243,7 @@ export function attachNaviScrollBar(list, lineHeight = 16) {
 	list.addEventListener('wheel', onWheel, { passive: false });
 	canvas.addEventListener('wheel', onWheel, { passive: false });
 
-	// UIScrollBar::OnMouseMove while captured: rows by how far the thumb was dragged
+	// Mouse move while captured: rows by how far the thumb was dragged
 	const onMove = event => {
 		if (!drag) {
 			return;
@@ -265,7 +265,7 @@ export function attachNaviScrollBar(list, lineHeight = 16) {
 		window.removeEventListener('mouseup', onUp);
 	};
 
-	// UIScrollBar::OnLBtnDown
+	// Left button press
 	canvas.addEventListener('mousedown', event => {
 		event.preventDefault();
 		event.stopPropagation();

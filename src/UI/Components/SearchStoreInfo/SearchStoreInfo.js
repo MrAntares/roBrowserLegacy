@@ -1,13 +1,13 @@
 /**
  * UI/Components/SearchStoreInfo/SearchStoreInfo.js
  *
- * The vendor search window (UISerachStoreInfoWnd, WID_SEARCH_STORE_INFO),
+ * The vendor search window (WID_SEARCH_STORE_INFO),
  * opened by a Universal or Limited Catalog (ZC_OPEN_SEARCH_STORE_INFO): an
  * item name and an optional card name become item ids (SearchItemIds), the
  * server answers with the shops that sell or buy them, ten to a page, and a
  * double-click on a shop's name asks the server where it is.
  * Engine/MapEngine/SearchStore.js keeps the state the client keeps in
- * CSession from the packets; this draws it.
+ * the session from the packets; this draws it.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -27,7 +27,7 @@ import htmlText from './SearchStoreInfo.html?raw';
 import cssText from './SearchStoreInfo.css?raw';
 
 /**
- * Client message ids (MSGSTRINGID.h)
+ * Client message ids
  */
 const MSI = {
 	REST_OF_SEARCHES: 1802, // "Attempts: %d"
@@ -70,13 +70,13 @@ SearchStoreInfo.render = () => htmlText;
 SearchStoreInfo.captureKeyEvents = true;
 
 /**
- * The search, as CSession keeps it
+ * The search, as the client keeps it
  */
 SearchStoreInfo.state = {
 	results: [], // storeSearchResults
-	hasNext: false, // m_storeSearchHasNext
+	hasNext: false,
 	count: 0, // storeSearchCount: searches left
-	effect: 0, // m_storeSearchPage: 0 from a vending shop list, else a catalog that opens shops from afar
+	effect: 0, // 0 from a vending shop list, else a catalog that opens shops from afar
 	x: -1, // storeSearchX/Y: the shop the server pointed to
 	y: -1,
 	ownerAID: -1 // storeSearchOwnerAid: its vendor, whose title is drawn yellow
@@ -89,7 +89,7 @@ SearchStoreInfo.state = {
 SearchStoreInfo.onTargetChange = function onTargetChange() {};
 
 /**
- * The window's own state (UISerachStoreInfoWnd members)
+ * The window's own state
  */
 let _page = 1;
 let _hoverRow = -1;
@@ -99,7 +99,7 @@ let _matchOption = true;
 let _statusText = '';
 
 /**
- * CSession::ClearStoreSearchResults, when the window is closed
+ * Clear the store search results, when the window is closed
  */
 SearchStoreInfo.clearState = function clearState() {
 	const state = this.state;
@@ -159,7 +159,7 @@ SearchStoreInfo.init = function init() {
 
 	root.querySelectorAll('input').forEach(input => {
 		input.addEventListener('input', () => updateEdits(root));
-		// m_message0 = ID_FIND: Enter searches
+		// Enter searches
 		input.addEventListener('keydown', event => {
 			if (event.which === KEYS.ENTER) {
 				event.preventDefault();
@@ -181,7 +181,7 @@ SearchStoreInfo.init = function init() {
 
 	const table = root.querySelector('.table');
 	base.addEventListener('mousemove', event => this.onMouseHover(event));
-	// CMode::ExpireTooltip: gone once the window stops showing it
+	// Gone once the window stops showing it
 	base.addEventListener('mouseleave', () => {
 		root.querySelector('.tooltip').style.display = 'none';
 	});
@@ -194,7 +194,7 @@ SearchStoreInfo.init = function init() {
 };
 
 /**
- * Open the window (CGameMode::ReceiveSearchStoreOpen: EnsureWindow)
+ * Open the window
  */
 SearchStoreInfo.open = function open() {
 	if (this.__active) {
@@ -254,7 +254,7 @@ function updateRadios(root) {
 }
 
 /**
- * UISerachStoreInfoWnd::Paint: the card and price boxes and the find button
+ * The card and price boxes and the find button
  * work once an item name is typed
  */
 function updateEdits(root) {
@@ -391,7 +391,7 @@ SearchStoreInfo.refresh = function refresh(fromServer, reason) {
 };
 
 /**
- * UISerachStoreInfoWnd::Paint
+ * How the window is painted
  */
 SearchStoreInfo.draw = function draw() {
 	const root = this.getRoot();
@@ -405,7 +405,7 @@ SearchStoreInfo.draw = function draw() {
 	root.querySelector('.status').textContent = _statusText;
 	root.querySelector('.page').textContent = ` ${_page} `;
 
-	// UITextButton::Enable hides them
+	// enabling a text button hides them
 	root.querySelector('.pager.prev').style.display = _page > 1 ? '' : 'none';
 	root.querySelector('.pager.next').style.display = state.hasNext || _page * ROWS < results.length ? '' : 'none';
 
@@ -501,7 +501,7 @@ function resultItem(entry) {
 }
 
 /**
- * ItemAt: the row under the mouse, and its result
+ * The row under the mouse, and its result
  *
  * @param {MouseEvent} event
  * @return {{x: number, y: number, entry: object|null}}
@@ -524,7 +524,7 @@ SearchStoreInfo.itemAt = function itemAt(event) {
 };
 
 /**
- * OnMouseHover: highlight the row; the shop's name or the item's as a tooltip
+ * Hover: highlight the row; the shop's name or the item's as a tooltip
  */
 SearchStoreInfo.onMouseHover = function onMouseHover(event) {
 	const previous = _hoverRow;

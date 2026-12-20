@@ -1,6 +1,6 @@
 /*
- * UIHotkeyGuideWnd: a 934x498 UIFrameWnd over bg_shortcuts.bmp, its
- * buttons placed by OnCreate and its texts by Paint.
+ * The hotkey guide: a 934x498 window over bg_shortcuts.bmp, with its
+ * buttons placed on creation and its texts painted over it.
  */
 :host {
 	top: 0;
@@ -28,7 +28,7 @@
 	height: 498px;
 }
 
-/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
 #HotkeyGuide .titlebar {
 	position: absolute;
 	left: 0;
@@ -83,14 +83,14 @@
 	left: 920px;
 }
 
-/* The lit keys (DrawKey), under the labels */
+/* The lit keys, under the labels */
 #HotkeyGuide .lit .piece {
 	position: absolute;
 	background-repeat: repeat-x;
 	pointer-events: none;
 }
 
-/* DrawKeyLabel: 12px, 0x2B2625, centred unless the key says otherwise */
+/* The key label: 12px, 0x2B2625, centred unless the key says otherwise */
 #HotkeyGuide .label {
 	position: absolute;
 	box-sizing: border-box;
@@ -142,7 +142,7 @@
 	width: 55px;
 }
 
-/* UIBasicButton (118x20): btn_*_left, btn_*_mid tiled, btn_*_right; the
+/* The client's basic button (118x20): btn_*_left, btn_*_mid tiled, btn_*_right; the
    text centred, with a shadow at (+1, +1) */
 #HotkeyGuide .tab {
 	position: absolute;
@@ -213,7 +213,7 @@
 	pointer-events: none;
 }
 
-/* ID_HOTKEY_SETTINGS (UIBmpTextButton) at (763, 462) */
+/* ID_HOTKEY_SETTINGS at (763, 462) */
 #HotkeyGuide .settings {
 	position: absolute;
 	left: 763px;

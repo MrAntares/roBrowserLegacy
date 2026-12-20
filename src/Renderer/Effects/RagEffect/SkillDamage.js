@@ -2,12 +2,12 @@
  * Renderer/Effects/RagEffect/SkillDamage.js
  *
  * The client's effects of a skill's damage (ZC_NOTIFY_SKILL), run from its own code:
- *   - CGameActor::ProcessSkillMessage (RenderObject.cpp, by hand: Skill/SkillMessage.js), the caster's
- *     AM_SKILL. It launches the skill's effect from the caster toward the target (CSession::FindSkillEffectId)
+ *   - ProcessSkillMessage (by hand: Skill/SkillMessage.js), the caster's
+ *     AM_SKILL. It launches the skill's effect from the caster toward the target (FindSkillEffectId)
  *     and sends the target one ActorDamageMessage per hit: when it lands, its hit effect and follow effect
  *     (FindSkillFollowEffect, the multi-hit and per-skill overrides).
- *   - CGameActor's AM_ATTACKED (GameObject.cpp), as each message's time comes: the hit effect, then the follow
- *     effect unless the skill's CSkillAction draws its own (CSkillActionMgr::OnSkillDamage).
+ *   - The actor's AM_ATTACKED, as each message's time comes: the hit effect, then the follow
+ *     effect unless the skill's action class draws its own (its OnSkillDamage).
  *
  * roBrowser keeps the damage numbers, the sounds and the actions; for a skill run here its SkillEffect rows'
  * beforeHit / hit / effectId effects are left out (EffectManager, replacesField).
@@ -33,12 +33,12 @@ import { getWeaponType } from 'DB/Items/WeaponQueries.js';
 import { castMotion } from 'DB/Skills/CastAuraTable.js';
 import { skillActionBase } from 'DB/Skills/StatePose.js';
 
-/** ActorEnums.h: CGameActor states */
+/** The actor states */
 const ST_MOVE = 1;
 const ST_ATTACK = 2;
 const ST_SKILL = 7;
 const ST_ATTACK2 = 9;
-/** CPc::SetState(ST_ATTACK): the weapons IsItemUsingArrow takes, whose hit lands 8 more frames later */
+/** The ST_ATTACK state: the weapons IsItemUsingArrow takes, whose hit lands 8 more frames later */
 const BOW_TYPES = new Set([
 	WeaponType.BOW,
 	WeaponType.CrossBow,
@@ -47,26 +47,26 @@ const BOW_TYPES = new Set([
 	WeaponType.Hunter_Bow,
 	WeaponType.Bow_Of_Rudra
 ]);
-/** CPc::SetState(ST_ATTACK2): W_WHIP and W_MUSICAL, the same 8 frames */
+/** The ST_ATTACK2 state: W_WHIP and W_MUSICAL, the same 8 frames */
 const STRING_TYPES = new Set([WeaponType.WHIP, WeaponType.INSTRUMENT]);
 /**
- * CGameActor::SetState's states that set attackMotion 6 with a frame sequence (ST_UNKNOWN_62, 64, 67, 70, 73, 78,
+ * The states that set attackMotion 6 with a frame sequence (ST_UNKNOWN_62, 64, 67, 70, 73, 78,
  * 79: the skill classes' attack motions) and that sequence's deadline (ms)
  */
 const SIX_FRAME_STATES = new Set([62, 64, 67, 70, 73, 78, 79]);
 const FRAME_SEQUENCE_MS = 500;
 
-// CSession::GetSkillActionInfo2 (SkillActionInfo.cpp), converted: the motion ProcessSkillMessage sets on the caster
+// GetSkillActionInfo2, converted: the motion ProcessSkillMessage sets on the caster
 rt.g_session.GetSkillActionInfo2 = function (skillId, effectId, motion) {
 	return SkillActionInfoMethods.GetSkillActionInfo2.call(this, skillId, effectId, motion);
 };
-// CSession::GetBeginEffectId: skilleffectinfo's beginEffectID (Kagerou/Oboro, ECLAGE_RECALL) is not read. It only
+// GetBeginEffectId: skilleffectinfo's beginEffectID (Kagerou/Oboro, ECLAGE_RECALL) is not read. It only
 // changes the cast effect, which roBrowser draws itself (ShowsCastEffect); those skills' motion is the same either way.
 rt.g_session.GetBeginEffectId = () => -1;
 
 /**
- * CPc/CGameActor::SetState's states that call SetAction, which leaves attackMotion -1 (CGameActor::SetAction), with
- * the sprite action they play (CGameActor::WeaponActionBase, CPc::JobActionBase): its speed sets render.speed
+ * The states that call SetAction, which leaves attackMotion -1, with
+ * the sprite action they play (WeaponActionBase, JobActionBase): its speed sets render.speed
  */
 const SET_ACTION_STATES = new Map([
 	[0, 32], // ST_STAND (JobActionBase)
@@ -88,7 +88,7 @@ const SET_ACTION_STATES = new Map([
 ]);
 
 /**
- * The attackMotion CPc::SetState(state) leaves on a player: -1 for a state that calls SetAction, 6 for ST_SKILL and
+ * The attackMotion SetState(state) leaves on a player: -1 for a state that calls SetAction, 6 for ST_SKILL and
  * the six-frame states, null for an attack (its AttackMotionLength), undefined for a state that only sets a frame
  * sequence (Thundering Cannon's 57, the Shinkiro casts' 55), which keeps the one before
  *
@@ -106,8 +106,8 @@ export function stateAttackMotion(state) {
 }
 
 /**
- * The state a cast (ZC_USESKILL_ACK) sets on its caster: CSession::GetSkillActionInfo's motion (CAST_MOTION) or, for
- * a skill its switches do not name, the CSkillAction class's GetSkillCastMotion (ST_BEGIN_SKILL, 8, without one).
+ * The state a cast (ZC_USESKILL_ACK) sets on its caster: GetSkillActionInfo's motion (CAST_MOTION) or, for
+ * a skill its switches do not name, the skill action class's cast motion (ST_BEGIN_SKILL, 8, without one).
  * -1 leaves the caster's state as it is.
  *
  * @param {number} skillId
@@ -128,7 +128,7 @@ export function castAttackMotion(skillId) {
 	return stateAttackMotion(castState(skillId));
 }
 
-/** CGameMode::ReceiveSkillUse: the skills whose use leaves the caster's state alone (their combo motions) */
+/** The skill use packet: the skills whose use leaves the caster's state alone (their combo motions) */
 const SKILL_USE_KEEPS_STATE = new Set([
 	SK.MO_TRIPLEATTACK,
 	SK.MO_CHAINCOMBO,
@@ -144,7 +144,7 @@ const SKILL_USE_KEEPS_STATE = new Set([
 ]);
 
 /**
- * The state CGameMode::ReceiveSkillUse leaves a player caster in, for its action: GetSkillActionInfo2's motion
+ * The state the skill use packet leaves a player caster in, for its action: GetSkillActionInfo2's motion
  * (ST_STAND for Reflect Shield, Defender, Steel Body, True Sight...; -1 changes nothing), or undefined for the
  * skills its switch leaves the state of (the combos).
  *
@@ -162,7 +162,7 @@ export function skillUseState(skillId) {
 }
 
 /**
- * CGameMode::ReceiveSkillUse (ZC_USE_SKILL) sets a player caster's state: ST_ATTACK for Auto Guard, then
+ * The skill use packet (ZC_USE_SKILL) sets a player caster's state: ST_ATTACK for Auto Guard, then
  * GetSkillActionInfo2's motion (ST_SKILL for motion 1 unless it walks). The hits sent after it (a self skill's
  * splash: Ignition Break's) are timed from that state's attackMotion, as ProcessSkillMessage reads it before
  * setting its own. Kept on the entity as a skill message's state is (playerSkillMotion).
@@ -196,10 +196,10 @@ export function skillUseMotion(skillId, srcEntity) {
 }
 
 /**
- * CPc::SetState(motion) inside ProcessSkillMessage, motion being GetSkillActionInfo2's. The hit lands
+ * SetState(motion) inside ProcessSkillMessage, motion being GetSkillActionInfo2's. The hit lands
  * attackMotion × render.speed × 24 ms later (an unsigned delay):
- * - ST_SKILL: the player plays its skill action (CPc::JobActionBase: the attack-wait or attack action for some jobs) at that action's
- *   CActRes::Speed, attackMotion 6, scaled by SetModifyFactorOfmotionSpeed's attackMT / 432. rAthena sends attackMT 0
+ * - ST_SKILL: the player plays its skill action (JobActionBase: the attack-wait or attack action for some jobs) at that action's
+ *   speed, attackMotion 6, scaled by SetModifyFactorOfmotionSpeed's attackMT / 432. rAthena sends attackMT 0
  *   for some skills' hits (Fire Dance, Hasty Fire in the Hole), which SetAction skips: those land a full attack motion
  *   later. Solar Burst at 200 AGI (attackMT 70) lands its hits ~180 ms after the packet, plus its 300 (2026-12-07).
  *   ST_ATTACK/ST_ATTACK2 (Savage Impact, Eternal Slash…) are timed the same way: the attack's AttackMotionLength
@@ -208,7 +208,7 @@ export function skillUseMotion(skillId, srcEntity) {
  *   SetAction, so the speed is the actor's own action's, not scaled by attackMT (Ragexe 2026-12-15).
  * - a state that calls SetAction (ST_THROW: Acidified Zone…): attackMotion -1, so the delay wraps and the hit lands
  *   at once, as Ragexe shows.
- * - -1 (CPc::SetState returns) and the states that only set a frame sequence: attackMotion as it was.
+ * - -1 (SetState returns) and the states that only set a frame sequence: attackMotion as it was.
  * roBrowser's actor stand-in has no states, so ProcessSkillMessage's SetModifyFactorOfmotionSpeed and SetState are
  * given these values for the call.
  *
@@ -225,24 +225,24 @@ function playerSkillMotion(source, entity) {
 	if (!act || !act.actions || !act.actions.length || !entity.ACTION) {
 		return null;
 	}
-	// CPc::JobActionBase(ST_SKILL)
+	// JobActionBase(ST_SKILL)
 	const index = entity.ACTION[skillActionBase(entity._job)];
 	const action = act.actions[(index * 8) % act.actions.length];
 	const actSpeed = Math.max(Math.fround(((action && action.delay) || 150) / 25), 1);
-	// CActRes::Speed of a sprite action (CRenderObject::SetAction: 1 at least)
+	// The speed of a sprite action (SetAction: 1 at least)
 	const speedOf = animation => {
 		const played = act.actions[animation % act.actions.length];
 		return Math.max(Math.fround(((played && played.delay) || 100) / 25), 1);
 	};
-	// the played action's length: CPc::ProcessState ends ST_SKILL and ST_ATTACK once the motion finishes
+	// the played action's length: ProcessState ends ST_SKILL and ST_ATTACK once the motion finishes
 	// (isMotionFinished: SetState(ST_STAND), whose SetAction leaves attackMotion -1)
 	const lengthOf = (animation, actionSpeed) => {
 		const played = act.actions[animation % act.actions.length];
 		const frames = (played && played.animations && played.animations.length) || 1;
 		return frames * actionSpeed * 24;
 	};
-	// CPc::SetModifyFactorOfmotionSpeed: render.motionSpeedScale = attackMT / 432 (at most 432 but with a bow), which
-	// ProcessSkillMessage sets before SetState unless the skill keeps its attack speed. CRenderObject::SetAction
+	// SetModifyFactorOfmotionSpeed: render.motionSpeedScale = attackMT / 432 (at most 432 but with a bow), which
+	// ProcessSkillMessage sets before SetState unless the skill keeps its attack speed. SetAction
 	// multiplies the action's speed by it and keeps the product only when it is positive: an attackMT of 0 (rAthena's
 	// ground skills) leaves the action's own speed. 1 until it is set.
 	let factor = 1;
@@ -274,7 +274,7 @@ function playerSkillMotion(source, entity) {
 	};
 	source.SetState = state => {
 		if (state === ST_ATTACK || state === ST_ATTACK2) {
-			// CPc::SetState(ST_ATTACK): the attack action (WeaponActionBase: SPRITE_ACTION_ATTACK2 with a weapon the
+			// SetState(ST_ATTACK): the attack action (WeaponActionBase: SPRITE_ACTION_ATTACK2 with a weapon the
 			// job may hold), attackMotion AttackMotionLength: 6 (3 for a Shadow Cross's katar), plus 8 / speed for
 			// the BowTypeList weapons (IsItemUsingArrow: bows only); ST_ATTACK2 adds it for a whip or an instrument
 			stateMotion = 6;
@@ -346,7 +346,7 @@ function playerSkillMotion(source, entity) {
 	};
 }
 
-/** ActorEnums.h: the messages ProcessSkillMessage queues on the target */
+/** The messages ProcessSkillMessage queues on the target */
 const AM_WILL_BE_ATTACKED = 27;
 const AM_WILL_BE_ATTACKED2 = 130;
 const AM_WILL_BE_ATTACKED2DASH = 133;
@@ -356,19 +356,19 @@ const AM_SETPOS = 14;
 /**
  * @param {number} skillId
  * @return {boolean} the skill's effects are the client's own code (ReceiveSkillUse's cases, ProcessSkillMessage,
- * PlayGroundSkillEffect, ReceiveNotifySkill's switches, the CSkillAction classes), not the SkillEffect rows: every
+ * PlayGroundSkillEffect, ReceiveNotifySkill's switches, the skill action classes), not the SkillEffect rows: every
  * skill
  */
 export function handlesSkill(skillId) {
 	return skillId > 0;
 }
 
-// CSession::PlaySkillEffect, by hand (Skill/PlaySkillEffect.js), on the runtime's session
+// PlaySkillEffect, by hand (Skill/PlaySkillEffect.js), on the runtime's session
 rt.g_session.PlaySkillEffect = function (skillId, level, source, target) {
 	return PlaySkillEffectMethods.PlaySkillEffect.call(this, skillId, level, source, target);
 };
 
-/** CSkill::SendMsg's AM_SKILL (Skill.cpp): a skill unit's hit effect on its target, by skill */
+/** The skill unit's AM_SKILL: a skill unit's hit effect on its target, by skill */
 const UNIT_HIT_EFFECT = {
 	[SK.MG_FIREWALL]: EF.EF_FIREHIT,
 	[SK.PR_MAGNUS]: EF.EF_HOLYHIT,
@@ -391,7 +391,7 @@ const UNIT_HIT_EFFECT = {
 	[SK.WH_SOLIDTRAP]: EF.EF_SOLID_TRAP_HIT,
 	[SK.WH_FLAMETRAP]: EF.EF_FLAME_TRAP_HIT
 };
-/** ... and the skills whose unit hits with their follow effect (CSession::FindSkillFollowEffect) */
+/** ... and the skills whose unit hits with their follow effect (FindSkillFollowEffect) */
 const UNIT_FOLLOW_HIT = new Set([
 	SK.ABC_ABYSS_SQUARE,
 	SK.EM_LIGHTNING_LAND,
@@ -399,12 +399,12 @@ const UNIT_FOLLOW_HIT = new Set([
 	SK.EM_CONFLAGRATION,
 	SK.MH_BLAST_FORGE
 ]);
-/** RenderObject.cpp's g_multiHitInterval: ms between a unit's hits */
+/** The client's multi-hit interval: ms between a unit's hits */
 const MULTI_HIT_INTERVAL = 200;
 
 /**
  * A ZC_NOTIFY_SKILL from a skill unit (its AID no actor's: roBrowser keeps units as effects), as the client's
- * CSkill::SendMsg(AM_SKILL) plays it: one damage message a hit on the target, g_multiHitInterval apart, with the
+ * the skill unit's AM_SKILL plays it: one damage message a hit on the target, the multi-hit interval apart, with the
  * unit's hit effect (no follow effect), then the target's AM_ATTACKED effects as each lands
  *
  * @param {object} pkt ZC_NOTIFY_SKILL
@@ -519,9 +519,9 @@ export function processSkillMessage(pkt, srcEntity, dstEntity, schedule) {
 }
 
 /**
- * ZC_NOTIFY_GROUNDSKILL as the client plays it: the caster's AM_GROUNDSKILL (CGameActor::PlayGroundSkillEffect),
+ * ZC_NOTIFY_GROUNDSKILL as the client plays it: the caster's AM_GROUNDSKILL (PlayGroundSkillEffect),
  * then, for a caster that is not a monster, ReceiveNotifyGroundSkill's effect switch (its default the skill's
- * CSkillAction::OnGroundSkillEffect)
+ * skill action's ground skill effect)
  *
  * @param {object} pkt ZC_NOTIFY_GROUNDSKILL (SKID, AID, level, xPos, yPos, startTime)
  * @param {Entity|null} srcEntity
@@ -564,7 +564,7 @@ export function groundSkill(pkt, srcEntity, monster) {
 	return true;
 }
 
-/** g_effectMgr->Spawn on the actor, else its CRagEffect (LaunchEffect) shown once */
+/** The effect spawned on the actor, else its launched effect (LaunchEffect) shown once */
 function spawnOrLaunch(actor, id, attacker) {
 	if (id < 0) {
 		return;
@@ -582,7 +582,7 @@ function spawnOrLaunch(actor, id, attacker) {
 }
 
 /**
- * CGameActor's AM_ATTACKED family (GameObject.cpp), the effects of one damage message
+ * The actor's AM_ATTACKED family, the effects of one damage message
  *
  * @param {object} actor the target's effect actor
  * @param {object} message ActorDamageMessage

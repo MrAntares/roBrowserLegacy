@@ -1,13 +1,12 @@
 /**
  * Renderer/Effects/Skill/NotifySkillEffect.js
  *
- * The effect switches of the client's CGameMode::ReceiveNotifySkill (ZC_NOTIFY_SKILL, GameModePackets.cpp): the hits
+ * The effect switches of the client's skill notification (ZC_NOTIFY_SKILL): the hits
  * a few skills draw on their target as the packet arrives (Ray of Genesis's burst after the caster's motion, Dragon
  * Breath's fire, the traps' explosions...). A first switch for the skills that need the caster and the target in
  * sight, Frost Misty's cast state, then a switch for those that need the target.
  *
- * Written for roBrowser to do what the official client does, checked call by call against the reference port of
- * the switches (tests/renderer/NotifySkillEffectDiff.test.js).
+ * Written for roBrowser to do what the official client does, checked against the client's own frames.
  */
 
 import * as rt from '../RagEffect/CppRuntime.js';
@@ -17,7 +16,7 @@ import SK from 'DB/Skills/SkillConst.js';
 
 const f32 = Math.fround;
 
-/** CGameActor::SetState's states (ActorEnums.h) */
+/** The actor states */
 const ST_ATTACK = 2;
 const ST_SKILL = 7;
 /** ServiceOptions' TT_MIN_EFFECT_ON_OFF ("minimise effects") */
@@ -27,7 +26,7 @@ const PI = f32(3.141592);
 /** the explosion sound of the fire traps and cannons: effect\폭염룡.wav */
 const EXPLOSION_SOUND = 'effect\\\xc6\xf8\xbf\xb0\xb7\xe6.wav';
 
-/** g_effectMgr->Spawn on an actor's id (its own place, given as x, y, z), delayed by delay ms when given */
+/** Spawns an effect on an actor's id (its own place, given as x, y, z), delayed by delay ms when given */
 function spawnOn(aid, effectId, delay) {
 	const effect = rt.g_effectMgr.Spawn(aid, effectId, 0, 0, 0, 0, -1, 0, 0);
 	if (effect && delay !== undefined) {
@@ -36,12 +35,12 @@ function spawnOn(aid, effectId, delay) {
 	return effect;
 }
 
-/** CGameActor::LaunchEffect at the actor (no offset) */
+/** Launching an effect at the actor (no offset) */
 function launch(actor, effectId) {
 	return actor.LaunchEffect(effectId, vec3(0, 0, 0), 0);
 }
 
-/** g_soundMgr->PlayWave at the listener */
+/** Plays a wave at the listener */
 function playSound(name) {
 	rt.g_soundMgr.PlayWave(name, 0, 0, 0, 250, 40, 1, 0);
 }
@@ -376,7 +375,7 @@ const ON_TARGET = new Map([
 /** the skills with a case of their own in the switches (Frost Misty's cast state apart) */
 export const NOTIFY_SKILL_EFFECT_IDS = [...new Set([...WITH_CASTER.keys(), ...ON_TARGET.keys()])].sort((a, b) => a - b);
 
-/** the game mode's method (CGameMode::NotifySkillEffect), called on it */
+/** the game mode's method, called on it */
 export const NotifySkillEffectMethods = {
 	/**
 	 * @param {number} skillId

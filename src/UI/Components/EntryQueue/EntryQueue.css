@@ -1,8 +1,8 @@
 /*
- * UIEntryQueueWnd (WID_JOINTO_BATTLEFIELDWND), 350x350
+ * The entry queue window (WID_JOINTO_BATTLEFIELDWND), 350x350
  */
 
-/* "Battleground List": DrawShadowedText(10, 23), black over #c0c0c0 at (11, 24) */
+/* "Battleground List": shadowed text at (10, 23), black over #c0c0c0 at (11, 24) */
 #EntryQueue .caption {
 	position: absolute;
 	left: 10px;
@@ -12,7 +12,7 @@
 	text-shadow: 1px 1px #c0c0c0;
 }
 
-/* UIEntryQueueListBox at (10, 40), 130x270, rows 16px, text at x 3; its
+/* The client's list at (10, 40), 130x270, rows 16px, text at x 3; its
    background measures (247, 247, 247) in the client */
 #EntryQueue .list {
 	position: absolute;
@@ -45,7 +45,7 @@
 	top: 25px;
 }
 
-/* SelectQueue: labels at (157, 165 + 20 * row), each value 5px after its
+/* Labels at (157, 165 + 20 * row), each value 5px after its
    label; the window cuts what runs past its edge */
 #EntryQueue .detail {
 	position: absolute;
@@ -53,7 +53,7 @@
 	white-space: pre;
 }
 
-/* DrawButtonBar(2, 0, 1): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */
+/* The button bar (2, 0, 1): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */
 #EntryQueue .btnbar {
 	position: absolute;
 	left: 0;

@@ -1,7 +1,7 @@
 /**
  * UI/Components/DressRoom/DressRoom.js
  *
- * The dress room (UISecondCostumeWnd, WID_SECONDCOSTUMEWND), opened by
+ * The dress room (WID_SECONDCOSTUMEWND), opened by
  * ZC_DRESSROOM_OPEN (the script command opendressroom): try hair colours,
  * hair styles, body colours and body styles on the character, turning it
  * with the arrows. Nothing is bought or sent; it only shows.
@@ -36,10 +36,10 @@ DressRoom.captureKeyEvents = true;
  * The window's state
  */
 let _look = null; // the character's look when the window opened
-let _lists = [[], [], [], []]; // m_entries
-let _selected = [0, 0, 0, 0]; // m_selected
-let _tab = 0; // m_tab
-let _direction = 0; // m_page
+let _lists = [[], [], [], []]; // the entries of each tab
+let _selected = [0, 0, 0, 0]; // the selected row of each tab
+let _tab = 0; // the open tab
+let _direction = 0; // the facing
 let _entity = null;
 let _opening = 0;
 
@@ -77,7 +77,7 @@ function sessionLook() {
 }
 
 /**
- * Open it (CGameMode's ZC_DRESSROOM_OPEN: EnsureWindow, kept if already open)
+ * Open it (ZC_DRESSROOM_OPEN: kept if already open)
  */
 DressRoom.open = function open() {
 	if (this.__active || !Session.Entity) {
@@ -96,7 +96,7 @@ DressRoom.open = function open() {
 		_direction = 0;
 
 		this.append();
-		// UIWindowMgr::EnsureWindow: CenterOnViewportX(200), ScaleByScreenHeight(200) + 46
+		// as the client opens a window: CenterOnViewportX(200), ScaleByScreenHeight(200) + 46
 		this._host.style.left = Math.max(0, Math.floor((Renderer.width - 640) / 2) + 200) + 'px';
 		this._host.style.top = Math.max(0, Math.floor((Renderer.height * 200) / 480) + 46) + 'px';
 		this._fixPositionOverflow();
@@ -121,7 +121,7 @@ DressRoom.init = function init() {
 	});
 
 	const combo = root.querySelector('.combo');
-	// UIComboBoxDefWnd::OnLBtnUp, and its button: open or close the list
+	// the combo box and its button: open or close the list
 	combo.addEventListener('mouseup', event => {
 		if (event.button === 0 && !event.target.closest('.options')) {
 			combo.classList.toggle('expanded');
@@ -129,7 +129,7 @@ DressRoom.init = function init() {
 	});
 	loadCorners(combo);
 	const options = combo.querySelector('.options');
-	// UIComboBoxEx::OnMouseMove: the row under the mouse is the selected one
+	// the row under the mouse is the selected one
 	options.addEventListener('mouseover', event => {
 		const option = event.target.closest('.option');
 		if (option) {
@@ -157,7 +157,7 @@ DressRoom.init = function init() {
 };
 
 /**
- * UIComboBoxEx::Paint's sysboxs_* corners. Their see-through pixels show the
+ * The combo box's sysboxs_* corners. Their see-through pixels show the
  * combo box under the list: its grey edge on the outer column (and bottom
  * row), its fill elsewhere.
  *
@@ -194,7 +194,7 @@ function fillCombo() {
 		option.appendChild(text);
 		options.appendChild(option);
 	});
-	// UIListBox starts on its first row
+	// the client's list starts on its first row
 	hoverOption(0);
 }
 
@@ -230,7 +230,7 @@ function showTab(tab) {
 }
 
 /**
- * What the preview wears (DrawCharacterPreview)
+ * What the preview wears
  */
 function previewLook() {
 	const value = index => selectedValue(_lists[index], _selected[index]);

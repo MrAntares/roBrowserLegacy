@@ -5,7 +5,7 @@ vi.mock('Core/Client.js', () => ({ default: { loadFile } }));
 
 import { parse, key, get, load } from 'DB/Map/ViewPointTable.js';
 
-describe('ViewPointTable (CSession::LoadMapViewParameters)', () => {
+describe('ViewPointTable', () => {
 	const text = [
 		'// range 230 scope 170',
 		'//ex_map02.rsw#\t250#\t250#\t500#\t\t0#\t\t90#\t\t45#\t\t-40#\t\t-65#\t\t-65#',

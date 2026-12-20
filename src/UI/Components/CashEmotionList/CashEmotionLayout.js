@@ -1,13 +1,13 @@
 /**
  * UI/Components/CashEmotionList/CashEmotionLayout.js
  *
- * Where UICashEmotionListWnd's lists put things, and its scroll bar
- * (UICashEmotionScrollBar on UIScrollWnd), without the DOM.
+ * Where the window's lists put things, and its scroll bar
+ * (a scroll window), without the DOM.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
-/** UICashEmotionPiece: 40x40, 47px apart, five to a row */
+/** A piece: 40x40, 47px apart, five to a row */
 export const PIECE_SIZE = 40;
 export const PIECE_STEP = 47;
 export const PIECES_PER_ROW = 5;
@@ -15,14 +15,14 @@ export const PIECES_PER_ROW = 5;
 /** The lists: 271x303 at (28, 47) */
 export const LIST = { x: 28, y: 47, width: 271, height: 303 };
 
-/** UICashEmotionPack (_Purchase, _Unpurchase): 243x159 at x 9 */
+/** A pack (_Purchase, _Unpurchase): 243x159 at x 9 */
 export const PACK = { x: 9, width: 243, height: 159 };
 
-/** UICashEmotionScrollBar: 11px wide, 2px from the list's right edge, 13px arrows */
+/** The scroll bar: 11px wide, 2px from the list's right edge, 13px arrows */
 export const SCROLLBAR = { width: 11, arrow: 13, step: 135, wheel: 15 };
 
 /**
- * UICashEmotionListChildWnd_Basic::Refresh: from (15, 4)
+ * The basic tab: from (15, 4)
  *
  * @param {number} index
  * @return {{x: number, y: number}}
@@ -35,7 +35,7 @@ export function basicPiecePosition(index) {
 }
 
 /**
- * UICashEmotionPack::SetPack: from (8, 63) inside the pack
+ * A pack: from (8, 63) inside the pack
  *
  * @param {number} index
  * @return {{x: number, y: number}}
@@ -48,7 +48,7 @@ export function packPiecePosition(index) {
 }
 
 /**
- * UICashEmotionPack_Search::SetResults: from (8, 39); a new row only when a
+ * The search results: from (8, 39); a new row only when a
  * result is left for it. 50px under the last row, or 10 with no results.
  *
  * @param {number} count
@@ -71,7 +71,7 @@ export function searchPackLayout(count) {
 }
 
 /**
- * UIScrollWnd::UpdateScrollRange and UIScrollBar's thumb, for a list with
+ * The scroll range and the thumb, for a list with
  * content down to bottom (no horizontal bar in these lists)
  *
  * @param {number} bottom - the lowest child's bottom edge
@@ -93,7 +93,7 @@ export function scrollState(bottom, position, height = LIST.height) {
 }
 
 /**
- * UICashEmotionScrollBar::Paint: the thumb's top, middle tiles and bottom.
+ * The scroll bar's paint: the thumb's top, middle tiles and bottom.
  * The top piece starts 2px into the up arrow, the bottom ends 2px into the
  * down one.
  *

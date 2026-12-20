@@ -2,13 +2,9 @@
  * Renderer/Effects/Rag/GumgangBubbles.js
  *
  * The bubbles that float round a character under Steel Body and its kin: EF_GUMGANG, EF_STEELBODY, EF_GUMGANGNPC,
- * EF_DOUBLEGUMGANG, EF_DOUBLEGUMGANG2 and EF_DOUBLEGUMGANG3, 6 ids (CRagEffect's SuperSlashFan, its PP_GUMGANG
- * primitive drawn by RenderOrbitIcons, and SuperSlashSpread, its PP_DOUBLEGUMGANG drawn by RenderDoubleGumGang; both
- * moved by PrimFloatingBubbles).
+ * EF_DOUBLEGUMGANG, EF_DOUBLEGUMGANG2 and EF_DOUBLEGUMGANG3, 6 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/GumgangBubblesDiff.test.js checks
- * every id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, on the character, for as long as the effect lasts:
  * - 1 to 4 rings (EF_GUMGANG 1, EF_STEELBODY 4, EF_GUMGANGNPC and the EF_DOUBLEGUMGANGs 2) of 4 bubbles each, every
@@ -207,7 +203,7 @@ export class Bubbles extends Primitive {
 		this.quad(corners, toInt16(alpha), this.textures[bubble.picture], color, out);
 	}
 
-	/** two triangles of a picture (the client's RenderTeiRect), round the character */
+	/** two triangles of a picture, round the character */
 	quad([one, two, three, four], alpha, texture, color, out) {
 		const channels = this.state.master.state.colorChannels;
 		const [red, green, blue] = color.map((value, channel) =>

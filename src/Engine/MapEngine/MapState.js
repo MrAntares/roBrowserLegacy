@@ -35,14 +35,14 @@ function onMapProperty(pkt) {
 	Session.mapState.flag = pkt.flag ? pkt.flag : 0;
 
 	Session.mapState.isPVPZone = pkt.type == MapProperty.FREEPVPZONE ? true : false;
-	// CWorld::isPKZone / isEventPVPMode: set here, cleared only by a new map (MapEngine resets mapState)
+	// isPKZone / isEventPVPMode: set here, cleared only by a new map (MapEngine resets mapState)
 	if (pkt.type == MapProperty.FREEPVPZONE || pkt.type == MapProperty.PVPSERVERZONE) {
 		Session.mapState.isPKZone = true;
 	} else if (pkt.type == MapProperty.EVENTPVPZONE) {
 		Session.mapState.isEventPVPMode = true;
 	}
 	Session.mapState.isAgitZone = pkt.type == MapProperty.AGITZONE ? true : false;
-	// CWorld::isSiegeMode (kept until a new map, like isPKZone); a siege map forces "minimise effects"
+	// isSiegeMode (kept until a new map, like isPKZone); a siege map forces "minimise effects"
 	if (pkt.type == MapProperty.AGITZONE) {
 		Session.mapState.isSiegeMode = true;
 	}
@@ -67,15 +67,15 @@ function onMapProperty(pkt) {
  *
  * @param {object} pkt
  */
-/** ZC_NOTIFY_MAPPROPERTY2's types that make the client's world party-restricted (CWorld::partyRestricted) */
+/** ZC_NOTIFY_MAPPROPERTY2's types that make the client's world party-restricted (partyRestricted) */
 const PARTY_RESTRICTED_TYPES = new Set([5, 6, 7, 8, 9, 11, 14, 17, 18, 19, 25, 31, 32]);
 
 function onMapType(pkt) {
 	Session.mapState.type = pkt.type;
-	// CSession::IsPvpMap: set by this packet, cleared with each new map (MapEngine onMapChange)
+	// IsPvpMap: set by this packet, cleared with each new map (MapEngine onMapChange)
 	Session.mapState.partyRestricted = PARTY_RESTRICTED_TYPES.has(pkt.type);
 	Session.mapState.isBattleField = pkt.type == MapType.BATTLEFIELD ? true : false;
-	// CWorld::isPKZone: the free PK maps and the battlefields
+	// isPKZone: the free PK maps and the battlefields
 	if (
 		pkt.type == MapType.PENALTY_FREEPKZONE ||
 		pkt.type == MapType.NOPENALTY_FREEPKZONE ||
@@ -91,7 +91,7 @@ function onMapType(pkt) {
 }
 
 /**
- * CGameMode::ReceiveEffectNumber (ZC_NOTIFY_RANKING): on a PvP map, the player's rank and count (the
+ * ZC_NOTIFY_RANKING: on a PvP map, the player's rank and count (the
  * counter, the time attack from first place), and for any actor shown, its rank ring (EF_TOPRANK) while it
  * is in the top ten, red for first and whiter down to tenth (AM_SETCOUNT)
  *

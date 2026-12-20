@@ -8,22 +8,16 @@
  * EF_LEVEL99_5, EF_GREEN99_5), and the spinning rings of the Sage's ground spells (Deluge, Volcano, Violent Gale, Land
  * Protector), Ganbantein, the Monk's Gumgang marks, The One Fighter Rises, and the ripples of Epiclesis' aura
  * (EF_NEW_EPICLESIS_AURA, WhiteRingRippleSized) and a portal getting ready (EF_READYPORTAL2, BlueRingWave), their
- * PP_PORTAL drawn by Render3DCasting too, and Tetra Casting's and the white casting circle's breathing rings
- * (EF_TETRACASTING, EF_BEGINSPELL_RING_WHITE, TexturedQuadRing, PP_BREATHING_WAVE), the bubble rings
+ * PP_PORTAL too, and Tetra Casting's and the white casting circle's breathing rings
+ * (EF_TETRACASTING, EF_BEGINSPELL_RING_WHITE, PP_BREATHING_WAVE), the bubble rings
  * (EF_BEGINSPELL_N1, EF_BEGINSPELL_150), the swirl with twin squares (EF_BEGINSPELL_N2) and Gravitation Field's closing
  * rings (EF_GI_EXPLOSION), Severe Rainstorm's rings of notes (EF_NEW_SEVERERAINSTORM_HIT) and Black Devil's rising
- * rings (EF_BLACKDEVIL, TexturedRisingRing's PP_3DCASTING_5): 83 ids in all (and the rings of OrbitParticle.js' warp
- * zones, FlowerCast.js' flower cast and GrandCross.js' walls, PP_GI_3, moved by PrimGI3, drawn by Render3DCasting2)
- * (CRagEffect's TexturedQuadRingSized, TexturedSpellRings, BlueSpellRings, BlackSpellRings, WhiteYellowRings,
- * QuadRingStackSized, TripleRingStack, BeginSpellSwirl, TexturedCrossKind, TexturedCrossLevel, TexturedQuadSpiral,
- * BubbleSpiralKind, BubbleSpiral, TexturedTwinSpin, TexturedCrossFade and SevereRainstormCylinder, whose PP_GI_1,
- * PP_3DCASTING, PP_3DCASTING_3, PP_WAVE_HEIGHTS, PP_GI_2, PP_GROUND_ARC_STEP, PP_GROUND_ARC, PP_WAVE_HEIGHTS_SLOW and
- * PP_GI_EXPLOSION primitives are drawn by Render3DCasting, RenderGroundArcGlow, RenderGroundArcStep and
- * RenderGroundArc; the twin squares' PP_TWIN_SPIN, DoubleRing's Sparkles, by RenderSizedSquare).
+ * rings (EF_BLACKDEVIL, PP_3DCASTING_5): 83 ids in all (and the rings of OrbitParticle.js' warp
+ * zones, FlowerCast.js' flower cast and GrandCross.js' walls, PP_GI_3)
+ * (their PP_GI_1, PP_3DCASTING, PP_3DCASTING_3, PP_WAVE_HEIGHTS, PP_GI_2, PP_GROUND_ARC_STEP, PP_GROUND_ARC,
+ * PP_WAVE_HEIGHTS_SLOW and PP_GI_EXPLOSION primitives; the twin squares' PP_TWIN_SPIN, DoubleRing's Sparkles).
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/CastRingDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, sounds included,
- * and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: rings of four bands (slots), each a strip of panels round the spot leaning out from upright,
  * its texture laid once round it, tinted and blended by the ring's tint (TINTS):
@@ -191,7 +185,7 @@ const GATHER = 'gather';
 const SLOW = 'slow';
 /** Gravitation Field's explosion's closing rings (PP_GI_EXPLOSION) */
 const CLOSE = 'close';
-/** the bubble rings' other gathering (PrimGI4): nearer in, always starting over, its heights rippling half as much */
+/** the bubble rings' other gathering: nearer in, always starting over, its heights rippling half as much */
 const ARC = 'arc';
 const RISE = 'rise';
 const WALL = 'wall';
@@ -217,7 +211,7 @@ const CROSS_WALLS = [
 const CROSS_LEANS = [450, 270, 90, 630];
 /** the flower cast's rings (PP_FLOWERCAST, FlowerCast.js) */
 const FLOWER = 'flower';
-/** Acid Demon's wall (PP_ACIDDEMON, PrimAcidDemon) */
+/** Acid Demon's wall (PP_ACIDDEMON) */
 const ACID = 'acid';
 /** Providence's pillar (PP_MAPPILLAR) */
 const PILLAR = 'pillar';
@@ -308,7 +302,7 @@ export class CastRings extends Primitive {
 	}
 
 	/**
-	 * a casting circle's ring (TexturedQuadRingSized)
+	 * a casting circle's ring
 	 * @param {number} baseAlpha its faintest band's alpha (the others are 45, 90 and 135 more)
 	 * @param {string} texture
 	 * @param {number} kind
@@ -360,7 +354,7 @@ export class CastRings extends Primitive {
 	}
 
 	/**
-	 * Gravitation Field's explosion (TexturedCrossFade): four rings of three quarters and more (315 degrees) at random
+	 * Gravitation Field's explosion: four rings of three quarters and more (315 degrees) at random
 	 * turns, pale blue and added, 20 out to 18.5, closing in
 	 * @param {string} texture
 	 */
@@ -442,7 +436,7 @@ export class CastRings extends Primitive {
 	}
 
 	/**
-	 * a spinning ring (TexturedCrossKind, or TexturedCrossLevel when slow)
+	 * a spinning ring (the slow kind too)
 	 * @param {string} texture
 	 * @param {number} level 3: blue; 2: lower and less leaning; it also sets the fading's pace
 	 * @param {boolean} slow
@@ -460,7 +454,7 @@ export class CastRings extends Primitive {
 		);
 	}
 
-	/** The One Fighter Rises' ring (TexturedQuadSpiral): slow, from the projection's depth numerator out */
+	/** The One Fighter Rises' ring: slow, from the projection's depth numerator out */
 	spiral(texture) {
 		this.spinning(texture, true, 0);
 		this.bands = [0, 1, 2, 3].map(index =>
@@ -508,7 +502,7 @@ export class CastRings extends Primitive {
 	 * @param {string} texture
 	 */
 	/**
-	 * Heal's columns (PP_HEAL, PrimPulsingColumns): bands standing straight up whose heights pulse round them, rising
+	 * Heal's columns (PP_HEAL): bands standing straight up whose heights pulse round them, rising
 	 * as they start; each brightens 5 a tick to 180 over its first 15 ticks and fades 2 a tick from its alphaT'th
 	 * @param {number} tint
 	 * @param {string} texture
@@ -527,7 +521,7 @@ export class CastRings extends Primitive {
 	}
 
 	/**
-	 * a ground ring's bands (PP_GROUND_RING, TexturedGroundRing): low, leaning bands of 10 panels that drift outward
+	 * a ground ring's bands (PP_GROUND_RING): low, leaning bands of 10 panels that drift outward
 	 * 0.04 a tick, straightening a degree a tick; each brightens 10 a tick (to 200) for its first unit out, then fades
 	 * 2 a tick and starts again from where it began, leaning 74 degrees; their heights wave round them
 	 * @param {number} tint
@@ -551,7 +545,7 @@ export class CastRings extends Primitive {
 	 * @param {number} lag the ticks between its bands
 	 */
 	/**
-	 * a warp zone's rings (PP_3DCASTING_4, LaunchRippleRings): four bands a quarter turn apart, 2.5, 5, 7.5 and 10 out
+	 * a warp zone's rings (PP_3DCASTING_4): four bands a quarter turn apart, 2.5, 5, 7.5 and 10 out
 	 * (and growth further), closing in (closeIn)
 	 * @param {number} tint
 	 * @param {string} texture
@@ -600,7 +594,7 @@ export class CastRings extends Primitive {
 	}
 
 	/**
-	 * Black Devil's rings (PP_3DCASTING_5, TexturedRisingRing): the warp zone's four bands, dark grey (tint 12), spreading
+	 * Black Devil's rings (PP_3DCASTING_5): the warp zone's four bands, dark grey (tint 12), spreading
 	 * out (spreadOut)
 	 * @param {string} texture
 	 * @param {number} turn degrees the bands are turned
@@ -612,7 +606,7 @@ export class CastRings extends Primitive {
 	}
 
 	/**
-	 * the flower cast's rings (TexturedSlashAir): four bands of 315 degrees a quarter turn apart (FLOWER_BANDS), pale
+	 * the flower cast's rings: four bands of 315 degrees a quarter turn apart (FLOWER_BANDS), pale
 	 * blue (tint 4), blooming (bloom)
 	 * @param {string} texture
 	 * @param {number} phase which of its two rings
@@ -634,7 +628,7 @@ export class CastRings extends Primitive {
 	}
 
 	/**
-	 * Acid Demon's wall (TexturedFireWall): four bands, three of 315 degrees a quarter turn apart and a whole one
+	 * Acid Demon's wall: four bands, three of 315 degrees a quarter turn apart and a whole one
 	 * inside, tint 13
 	 * @param {string} texture
 	 */
@@ -651,7 +645,7 @@ export class CastRings extends Primitive {
 	}
 
 	/**
-	 * Providence's pillar (TexturedCross): four whole bands a quarter turn apart, 6 to 7.5 out, leaning 83 to 80
+	 * Providence's pillar: four whole bands a quarter turn apart, 6 to 7.5 out, leaning 83 to 80
 	 * degrees, 120 tall, faint (40), already at their 200th tick
 	 * @param {string} texture
 	 */
@@ -1161,7 +1155,7 @@ export class CastRings extends Primitive {
 		rippleHeights(ring, index);
 	}
 
-	/** a bubble arc's band (PrimGI4): creep's, nearer in, always starting over, and rippling half as much */
+	/** a bubble arc's band: creep's, nearer in, always starting over, and rippling half as much */
 	arc(ring, index) {
 		++ring.process;
 		if (ring.process <= 0) {
@@ -1247,9 +1241,9 @@ export class CastRings extends Primitive {
 		};
 	}
 
-	/** a band's panels, edge to edge round it (Render3DCasting; a swirl's, RenderGroundArcGlow) */
+	/** a band's panels, edge to edge round it (a swirl's are drawn another way) */
 	drawBand(ring, out) {
-		// Heart Casting's (PP_HEAL_LOW, Render3DCasting_LowPolygon) have 10 panels, not 20
+		// Heart Casting's (PP_HEAL_LOW) have 10 panels, not 20
 		const pieces = this.low ? 10 : 20;
 		const step = toInt(ring.fullDisplayAngle / pieces);
 		// a swirl's bands sway in and out as they turn
@@ -1284,7 +1278,7 @@ export class CastRings extends Primitive {
 	}
 
 	/**
-	 * a wall of Grand Cross's (Render3DCasting2): nine edges 10 degrees apart round its quarter, each leaning out its
+	 * a wall of Grand Cross's: nine edges 10 degrees apart round its quarter, each leaning out its
 	 * own way (CROSS_LEANS), the wall moved by its offset
 	 */
 	drawWall(ring, out) {
@@ -1753,7 +1747,7 @@ for (const id of CAST_RINGS.keys()) {
 }
 
 /**
- * Providence's pillar on the character (TexturedCross): the effect keeps to the character, and at its first tick
+ * Providence's pillar on the character: the effect keeps to the character, and at its first tick
  * raises the pillar of effect\ring_yellow.tga
  * @param {RagEffect} effect
  * @param {object} actor

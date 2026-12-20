@@ -1,7 +1,7 @@
 /**
  * Renderer/Effects/Rag/TeiRect.js
  *
- * The client's RenderTeiRect as most primitives call it: a quad of two triangles in world space, one colour and
+ * The client's picture quad as most primitives call it: a quad of two triangles in world space, one colour and
  * alpha, the texture's full square, its source blend 5 and its destination added (2) or blended (6) unless the
  * master's colour channels say otherwise (they may also replace the colour).
  */

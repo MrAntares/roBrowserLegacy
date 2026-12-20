@@ -5,9 +5,7 @@
  * (EF_DUST), placed by a map's .rsw (Endless Tower, the Nidhoggur's Nest and Old Glast Heim instances, the
  * battlegrounds and more).
  *
- * Written for roBrowser to draw what the official client draws. It is checked triangle by triangle
- * against the reference port of the client's effect (CRagEffect's TorchDust), frame by frame
- * (tests/renderer/MapTorchDiff.test.js), and against the client's own frames (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * How the flame behaves:
  * - It is one square, `distance` units from its centre to a corner (the record's first parameter, 20
@@ -64,7 +62,7 @@ const TORCH_ACTION = '\xc0\xcc\xc6\xd1\xc6\xae\\torch_01.act';
 const SPRITE_RISE = -10;
 /** a sprite cell is drawn a little nearer than its depth */
 const RHW_BIAS = 9.999999747378752e-5;
-/** g_fireflyGroundOffset: the size of a flame whose record gives none */
+/** the size of a flame whose record gives none */
 const DEFAULT_DISTANCE = 20;
 
 /** the kinds of flame: their textures, how many, and their alpha */
@@ -110,8 +108,7 @@ function corner(point, view, color, u, v) {
 }
 
 /**
- * A square facing the camera, drawn once for each of its colours, one over another (the client's
- * RenderTeiFacingSlots, for one slot).
+ * A square facing the camera, drawn once for each of its colours, one over another (for one slot).
  *
  * @param {object} square
  * @param {number} square.size from its centre to a corner
@@ -124,7 +121,7 @@ function corner(point, view, color, u, v) {
  * @param {object} square.texture
  * @param {Array} square.colors [red, green, blue] each
  * @param {Array} square.channels the master's colour channels (-1: its own)
- * @param {Array} square.triangles two RenderTriangles for each colour, reused
+ * @param {Array} square.triangles two triangles for each colour, reused
  */
 export function drawFacingSquare({
 	size,
@@ -313,8 +310,7 @@ export class MapTorch extends Effect {
 }
 
 /**
- * Submit a sprite's cells for the camera's view, standing at a point and facing the camera (the client's
- * RenderSegmentSprites2, for one segment)
+ * Submit a sprite's cells for the camera's view, standing at a point and facing the camera (for one segment)
  *
  * @param {object} primitive the sprite's (its sprite, action, frame and render flag)
  * @param {object} at where it stands (vec3)

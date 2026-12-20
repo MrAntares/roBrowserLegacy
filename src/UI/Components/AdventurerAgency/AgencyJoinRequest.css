@@ -1,6 +1,6 @@
 /*
- * UIRequestJoinPartyWnd: 220x160 on bg_agency_admit, controls placed by
- * OnCreate.
+ * The join party request window: 220x160 on bg_agency_admit, controls placed as
+ * the client places them.
  */
 #AgencyJoinRequest {
 	width: 220px;
@@ -22,7 +22,7 @@
 	line-height: 14px;
 }
 
-/* UITextViewer: lines 18px apart from (3, 4) */
+/* The text box: lines 18px apart from (3, 4) */
 #AgencyJoinRequest .details,
 #AgencyJoinRequest .blockText {
 	position: absolute;
@@ -50,7 +50,7 @@
 	background: #bcc6d7;
 }
 
-/* UICheckBox: btn_block_on / _off */
+/* The check box: btn_block_on / _off */
 #AgencyJoinRequest .block {
 	position: absolute;
 	left: 7px;

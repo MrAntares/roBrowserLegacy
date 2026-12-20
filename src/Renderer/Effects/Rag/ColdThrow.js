@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/ColdThrow.js
  *
- * Snow thrown at a character, which flashes blue (EF_COLDTHROW, with its sound; EF_COLDTHROW2), 2 ids (CRagEffect's
- * SnowDrift, its PP_BLADE_TRAIL primitives drawn by RenderBladeTrail).
+ * Snow thrown at a character, which flashes blue (EF_COLDTHROW, with its sound; EF_COLDTHROW2), 2 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/ColdThrowDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound and the
- * colours it gives the character, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: twelve flakes facing the camera, 2.5 to 4.1 across, turning a degree a tick, flying from where the
  * effect points to (its deltaPos) on past the character, 12 up, each a little off the line (160 to 200 degrees from

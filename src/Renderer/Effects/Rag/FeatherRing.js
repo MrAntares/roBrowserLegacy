@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/FeatherRing.js
  *
  * The rings of ivy that wrap round a character (EF_SPHEREWIND, blue; EF_SPHEREWIND2, larger and pink) and the
- * baby's burst of them (EF_BABY), 3 ids (CRagEffect's FeatherRing and FeatherBurst, their PP_SPHEREWIND and
- * PP_SPHEREWIND2 primitives, the burst's moved by PrimSphereWind2, all drawn by RenderSphereWind).
+ * baby's burst of them (EF_BABY), 3 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/FeatherRingDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: five rings (tilted 0, 9, 18, 27 and 36 degrees), each of four arcs of 180 to 270 degrees round the
  * character at 14, tilted a further 45 degrees each, 14 up, 4 to 6 wide, turning 3 to 6 degrees a tick. Each arc is

@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/SkillIcon.js
  *
  * Halos of a picture over the caster: the Asura Strike casts' moons (EF_BEGINASURA1 to EF_BEGINASURA7) and Recognized
- * Spell's skill icons (EF_RECOGNIZED, EF_RECOGNIZED2), 9 ids (CRagEffect's TexturedSkillIcon, its PP_ASURACASTING
- * primitive moved by PrimAsuraCasting and drawn by RenderHaloLayers).
+ * Spell's skill icons (EF_RECOGNIZED, EF_RECOGNIZED2), 9 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/SkillIconDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: ten layers of the picture, each a square facing the camera and turned 45 degrees in its own plane,
  * one inside the other (3 apart for a moon, 1 for an icon), 30 (an icon: 40) up and lit (blended). For 20 ticks the
@@ -134,7 +131,7 @@ export class Halo extends Primitive {
 		}
 	}
 
-	/** two triangles of the picture: the client's RenderTeiRect */
+	/** two triangles of the picture: as the client draws it */
 	quad([one, two, three, four], alpha, out) {
 		const channels = this.state.master.state.colorChannels;
 		const [red, green, blue] = [255, 255, 255].map((value, channel) =>

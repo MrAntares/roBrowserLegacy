@@ -27,7 +27,7 @@ const SlotMachine = new GUIComponent('SlotMachine', cssText);
 SlotMachine.render = () => htmlText;
 
 /**
- * UIWindowMgr: 196 x 256, centred on the screen. Paint draws the sprite from the window's centre;
+ * The window: 196 x 256, centred on the screen. Paint draws the sprite from the window's centre;
  * measured against Ragexe, its frames land 18px lower than roBrowser's sprite origin there
  */
 const WIDTH = 196;
@@ -79,7 +79,7 @@ SlotMachine.init = function init() {
 		}
 	});
 
-	// OnLBtnDown: a click anywhere, once, starts the reels and sends the capture request
+	// A click anywhere, once, starts the reels and sends the capture request
 	canvas.addEventListener('mousedown', event => {
 		event.stopImmediatePropagation();
 		event.preventDefault();

@@ -1,9 +1,9 @@
 /**
  * Renderer/Effects/Skill/SkillActionAlitea.js
  *
- * The Alitea's (Druid's 4th job's) skill actions (the client's Contents/Skills/SkillActionAlitea.cpp), with the
+ * The Alitea's (Druid's 4th job's) skill actions, with the
  * bases the Druid's and Karnos' classes share:
- * - CSkillAction_AnimalForm: a skill a shape-shifted form can use (CanUse), the form's own hit effect;
+ * - the animal form action: a skill a shape-shifted form can use (CanUse), the form's own hit effect;
  *   CSkillAction_DamageWereWolfForm (form 1) and CSkillAction_DamageWereRaptorForm (form 2, with
  *   CSkillAction_Direction's screen directions: the raptor's directional attacks and its feathers);
  * - CSkillAction_Earthing, CSkillAction_Icing, CSkillAction_Thundering (ThunderingBasic, ThunderingExpand): the
@@ -11,8 +11,7 @@
  * - the AT_ skills: the claws and fangs (a werewolf's), the raptor's shots and quills, the glacier, roaring and
  *   terra skills, the phases.
  *
- * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked call by call against the reference port
- * (tests/renderer/SkillActionsAliteaDiff.test.js; the port lost CSkillAction_Direction and g_featherOffsets).
+ * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked against the client's own frames.
  */
 
 import { CSkillAction, ScreenDirection } from './SkillActionCommon.js';
@@ -23,7 +22,7 @@ import { ez2str, launchLine, screenAngle, spawnOn } from './SkillActionHelpers.j
 
 const f32 = Math.fround;
 
-/** the shape-shift forms (CGameActor::GetShapeShift) */
+/** the shape-shift forms (the client's shape shift lookup) */
 const FORM_WEREWOLF = 1;
 const FORM_WERERAPTOR = 2;
 
@@ -784,7 +783,7 @@ export const classes = {
 /** CSkillAction_Direction, not a CSkillAction (CSkillAction_DamageWereRaptorForm's second base) */
 export { CSkillAction_Direction };
 
-/** SkillActionRegistrar (SkillActionAlitea.cpp's end): skill id -> class */
+/** The skill action registrar: skill id -> class */
 export const registry = {
 	6576: 'CSkillAction_AT_PULSE_OF_MADNESS', // AT_PULSE_OF_MADNESS
 	6577: 'CSkillAction_AT_ALPHA_PHASE', // AT_ALPHA_PHASE

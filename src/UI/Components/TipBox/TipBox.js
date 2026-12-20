@@ -1,12 +1,12 @@
 /**
  * UI/Components/TipBox/TipBox.js
  *
- * The tip box (UITipboxWnd, WID_TIPBOXWND): the tip's picture on the left,
+ * The tip box (WID_TIPBOXWND): the tip's picture on the left,
  * its title and pages on the right, a search over the tip titles, and
  * "show at start-up". It opens with Alt + D, /tip, the menu's tip box
  * button, a <TIPBOX> link, the server's ZC_UI_OPEN (TIPBOX_UI), and on the
  * first map when "show at start-up" is ticked. DB/TipBox/TipBoxManager
- * holds the tips, as the client's CTipBoxMgr.
+ * holds the tips, as the client's does.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -26,7 +26,7 @@ import htmlText from './TipBox.html?raw';
 import cssText from './TipBox.css?raw';
 
 /**
- * Client message ids (MSGSTRINGID.h)
+ * Client message ids
  */
 const MSI = {
 	TIPBOX: [3238, 'Tip Box'],
@@ -51,12 +51,12 @@ const TipBox = new GUIComponent('TipBox', cssText + LINK_CSS);
 TipBox.render = () => htmlText;
 
 /**
- * g_window315Enabled: the client shows the tip box on the first map unless
+ * The client shows the tip box on the first map unless
  * this was unticked (SHOWTIPSATSTARTUP, 1 when never saved)
  */
 const _preferences = Preferences.get('TipBox', { showAtStartup: true }, 1.0);
 
-/** The first map has been entered (CGameMode's s_window315Checked) */
+/** The first map has been entered (the client checks it once) */
 let _startupChecked = false;
 
 /** Interface bitmaps already loaded: path -> {uri, width, height} or null */
@@ -129,7 +129,7 @@ let _tagState = 'normal';
 let _selectedResult = -1;
 let _frame = 0;
 
-/** m_animations and m_dots */
+/** the animations and the dots */
 let _animations = [];
 let _dots = [];
 let _buildTime = 0;
@@ -218,7 +218,7 @@ TipBox.init = function init() {
 	q('.viewer').addEventListener('click', onLinkClick);
 };
 
-/** A chat line takes three tags at most (UIChatEditCtrl::InsertItemTag) */
+/** A chat line takes three tags at most */
 const MAX_TAGS = 3;
 
 /**
@@ -281,9 +281,9 @@ function loadTips() {
 }
 
 /**
- * UIWindowMgr::MakeWindow(WID_TIPBOXWND): made centred on a 640 wide
+ * The window WID_TIPBOXWND, made centred on a 640 wide
  * screen, 120px across, at 120/480 of the height, with a random tip
- * (OnCreate). Once made, only shown.
+ * (when it is created). Once made, only shown.
  *
  * @return {Promise<boolean>} whether there is a tip box
  */
@@ -305,7 +305,7 @@ TipBox.ensure = async function ensure() {
 };
 
 /**
- * UITipboxWnd::OnCreate's state: a random tip, page buttons set for it
+ * The state on creation: a random tip, page buttons set for it
  */
 TipBox.create = function create() {
 	_root.querySelector('.search').value = '';
@@ -345,7 +345,7 @@ TipBox.onShortCut = function onShortCut(key) {
 };
 
 /**
- * UITipboxWnd::ShowTip: opened on that tip (a <TIPBOX> link, ZC_UI_OPEN
+ * Showing a tip: opened on that tip (a <TIPBOX> link, ZC_UI_OPEN
  * TIPBOX_UI), brought to the front
  *
  * @param {number} id
@@ -360,7 +360,7 @@ TipBox.showTip = async function showTip(id) {
 };
 
 /**
- * CGameMode::OnInit, on each map: the tips read, and on the first map the
+ * On each map: the tips read, and on the first map the
  * tip box when "show at start-up" is ticked
  */
 TipBox.onFirstMap = function onFirstMap() {
@@ -463,7 +463,7 @@ TipBox.openResult = function openResult(id) {
 };
 
 /**
- * UITipboxWnd::RefreshTip, then OnProcess's refresh: the page number, the
+ * The refresh of a tip: the page number, the
  * title on one or two lines (the page below it), the page's lines, the
  * effects started again
  */
@@ -583,7 +583,7 @@ function loadPicture() {
 }
 
 /**
- * UITipboxWnd::Paint's picture: the search's state while it shows, else the
+ * The picture: the search's state while it shows, else the
  * tip's bitmap (as it is at (1, 17) when centred at 100%, else scaled), else
  * img_noImage
  *
@@ -619,7 +619,7 @@ function drawPicture(bitmap) {
 			place(bitmap.uri, 1, 17);
 			return;
 		}
-		// DrawScaledSurface: the part past clipX, clipY of the scaled bitmap
+		// the part past clipX, clipY of the scaled bitmap
 		const clip = document.createElement('div');
 		clip.className = 'clip';
 		clip.style.left = `${Math.trunc(image.x)}px`;
@@ -644,7 +644,7 @@ function drawPicture(bitmap) {
 }
 
 /**
- * BuildAnimations: each effect from its start, a dot trail as its dots
+ * Each effect from its start, a dot trail as its dots
  * (duration of them, 5 by default) along its line
  */
 function buildAnimations() {
@@ -691,8 +691,8 @@ function buildAnimations() {
 }
 
 /**
- * OnProcess: AdvanceDots, UpdateBlinkingAnimations,
- * UpdateMovingAnimations, each frame
+ * Each frame: the dots advance, and the blinking and
+ * moving animations update
  */
 function processEffects() {
 	const now = performance.now();
@@ -740,7 +740,7 @@ function processEffects() {
 }
 
 /**
- * PaintAnimations: ico_effect<kind> for each effect shown, ico_effect6 for
+ * Ico_effect<kind> for each effect shown, ico_effect6 for
  * each dot shown
  */
 function drawEffects() {
@@ -781,7 +781,7 @@ function drawEffects() {
 }
 
 /**
- * SetPageButtonEnabled: bt_arrow*_on, or bt_arrow*_off when disabled
+ * A page button: bt_arrow*_on, or bt_arrow*_off when disabled
  */
 function setPageButtons(previous, next) {
 	_previousEnabled = previous;

@@ -3,8 +3,8 @@
  *
  * Tip tags in chat: the tip box's tag button puts a tip into the chat line
  * as an <ITEML> link whose item part is "00000T" and the tip id
- * (UIItemTagCtrl::AddSkillTag). The chat shows it as "<title>", in pink,
- * and a click opens the tip box on that tip (UIChatHisBox, UIItemTagButton).
+ * (as the client's skill tags do). The chat shows it as "<title>", in pink,
+ * and a click opens the tip box on that tip.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -13,7 +13,7 @@ import TipBoxManager, { trimTitle } from 'DB/TipBox/TipBoxManager.js';
 
 const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
-/** NavigationLinkParser::ItemLinkMessageId stops at these, or at the end */
+/** the link's message id stops at these, or at the end */
 const DELIMITERS = "!#$%&'()*+,-/";
 
 /** What follows the tip id in a tip tag */
@@ -24,11 +24,11 @@ const TIP_TAG_HEAD = '00000T';
 /** The tag's colour, COLORREF 0x7F00E4 */
 export const TIP_TAG_COLOR = '#e4007f';
 
-/** UIItemTagCtrl::AddSkillTag cuts a title longer than 17 + 4 characters to 17 and "..." */
+/** a title longer than 17 + 4 characters is cut to 17 and "..." */
 const LABEL_WIDTH = 17;
 
 /**
- * UIItemTagCtrl::ItemLinkNumberText: base 62, at least two digits
+ * Base 62, at least two digits
  *
  * @param {number} value
  * @return {string}
@@ -45,7 +45,7 @@ export function tipTagNumber(value) {
 }
 
 /**
- * NavigationLinkParser::DecodeNavigationNumber: characters that are not
+ * Decoding a number: characters that are not
  * base 62 digits count for nothing
  *
  * @param {string} value
@@ -101,11 +101,11 @@ export function tipTagId(link) {
 }
 
 /**
- * CTipBoxMgr::Title(id, &abbreviated, 17): the title up to '#', cut to its
+ * The title up to '#', cut to its
  * first 17 characters and "..." when longer than 21
  *
  * @param {number} id
- * @return {{title: string, label: string}|null} null when there is no such tip (UIChatHisBox::Name)
+ * @return {{title: string, label: string}|null} null when there is no such tip
  */
 export function tipTagTitle(id) {
 	if (id < 0 || TipBoxManager.maxTipId < id) {
@@ -121,7 +121,7 @@ export function tipTagTitle(id) {
 
 /**
  * How a chat line shows a link where the client draws it as text (over a
- * head, UIChatHisBox::Convert): "<title>" for a tip tag, nothing for an
+ * head): "<title>" for a tip tag, nothing for an
  * unknown tip, null for a link that is not a tip tag
  *
  * @param {string} link

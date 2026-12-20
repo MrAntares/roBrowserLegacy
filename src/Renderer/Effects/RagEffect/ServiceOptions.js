@@ -1,17 +1,17 @@
 /**
  * @module Renderer/Effects/RagEffect/ServiceOptions
  *
- * ServiceOptions::Get for the converted effects: the client's on/off options with
- * the defaults of GameSettings.lub (ServiceOptions.cpp, LoadGameSettings). Each
+ * The options the converted effects read: the client's on/off options with
+ * the defaults of GameSettings.lub (as the client loads them). Each
  * option's `Default` is flipped for the few "hide" style ids (IsServiceOption).
  */
 
 import { TT } from './gen/TalkType.gen.js';
 
-/** GameSettings.lub, as ServiceOptions::LoadGameSettings opens it */
+/** GameSettings.lub, as the client opens it */
 export const GAME_SETTINGS_PATH = 'data/luafiles514/lua files/optioninfo/gamesettings.lub';
 
-/** IsServiceOption (ServiceOptions.cpp): their stored value is the opposite of the Default */
+/** Their stored value is the opposite of the Default */
 const INVERTED = new Set([
 	TT.TT_FULL_AURA_ON_OFF,
 	TT.TT_HIDE_AURA_ON_OFF,
@@ -87,7 +87,7 @@ function clientDefaults() {
 const _values = clientDefaults();
 
 /**
- * CSession::m_serviceOption229: the player's own "minimise effects", which a siege map overrides while the
+ * Service option 229: the player's own "minimise effects", which a siege map overrides while the
  * player is on it (the map packets set the option back to it before forcing it)
  */
 let _ownMinEffect = !!_values.get(TT.TT_MIN_EFFECT_ON_OFF);
@@ -164,7 +164,7 @@ export function loadServiceOptions(loadFile, saved = () => []) {
 }
 
 /**
- * ServiceOptions::Get: false for an option the file does not list
+ * Gets an option: false for an option the file does not list
  *
  * @param {number} id TT_ id
  * @return {number} 1 or 0

@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/ElectricArc.js
  *
- * Bolts of lightning snaking from a character toward its target (EF_ELECTRIC2), 1 id (CRagEffect's ElectricArc, its
- * PP_ELECTRIC2 primitives moved by PrimElectric2 and drawn by RenderLightningTube).
+ * Bolts of lightning snaking from a character toward its target (EF_ELECTRIC2), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/ElectricArcDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: at the effect's first tick, twice, four bolts the way of the target, 18 pieces each, from the
  * character's feet; each a thin three-sided tube added in effect\\elec1.tga, blue with random red and green. A bolt

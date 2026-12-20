@@ -3,10 +3,7 @@
  *
  * Juperos's big portals: effect ids 561 (EF_BIG_PORTAL) and 562 (EF_BIG_PORTAL2), placed by a map's .rsw.
  *
- * Written for roBrowser to draw what the official client draws. It is checked triangle by triangle against
- * the reference port of the client's effect (CRagEffect's TexturedMagicRing, its PP_HEAL primitive drawn by
- * Render3DCasting and its PP_WIND primitive drawn by RenderRiseArc), frame by frame
- * (tests/renderer/MapBigPortalDiff.test.js), and against the client's own frames (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, in (100, 100, 255) added to what is behind it (source alpha / one), unless the master's colour
  * channels say another colour or blend:
@@ -105,7 +102,7 @@ function corner(point, view, color, u, v) {
 	return vertex;
 }
 
-/** the panels of a band of upright panels, drawn the client's way (RenderTeiRect) */
+/** the panels of a band of upright panels, drawn the client's way */
 class Bands extends Primitive {
 	constructor(triangles) {
 		super();

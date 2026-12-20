@@ -1,13 +1,13 @@
 /**
  * UI/Components/BattleFieldScore/BattleFieldScore.js
  *
- * The battleground score, as CRenderer::DrawBattleFieldIcon draws it over the scene:
+ * The battleground score, as the client draws it over the scene:
  * - the lion (effect\사자(A).bmp) in (W-280, 26)-(W-232, 74) and the eagle (effect\독수리(B).bmp) in
  *   (W-280, 84)-(W-232, 132), stretched from 36x36 to 48x48, at alpha 0xCD;
  * - each team's score in RankFont digits, centred on y 50 and 108. With a score over 9 on either side both
  *   are laid out two digits wide (ones at W-175, tens at W-207); otherwise the one digit is at W-207.
  *
- * Drawn only on a battlefield map (CSession::GetBattleFieldMode) once the server has sent a score.
+ * Drawn only on a battlefield map once the server has sent a score.
  * Placed from the right edge, so it follows the window's width as the client's does.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -39,7 +39,7 @@ let _digits = null; // [{ canvas, width, height }] for 0-9
 let _scores = null; // [team A, team B], null when not shown
 
 /**
- * CActRes::ReCalcClipXY: a layer at (0, 0) puts the image's top left at minus half its size, rounded up
+ * As the client's act loader does: a layer at (0, 0) puts the image's top left at minus half its size, rounded up
  *
  * @param {number} extent
  * @return {number}

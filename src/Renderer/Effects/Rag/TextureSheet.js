@@ -2,15 +2,12 @@
  * Renderer/Effects/Rag/TextureSheet.js
  *
  * Effects made of the client's plain textured sheet (its PP_3DTEXTURE primitive, moved by MoveEffectPrimitive and
- * drawn by DrawEffectPrimitive15): the violet and green walls standing round a spot (EF_BOTTOM, EF_BOTTOM2), the
+ * drawn as the client's primitive 15): the violet and green walls standing round a spot (EF_BOTTOM, EF_BOTTOM2), the
  * lock-on ring lying under a target (EF_LOCKON), Water Ball's splash (EF_WATERBALL), Jupitel Thunder's bolt
  * (EF_YUFITEL) and its hit flashes (EF_YUFITELHIT, EF_YUFITEL2), the spray pond (EF_SPRAYPOND), Fire Ivy's flame
- * (EF_FIREIVY), the curse mark (EF_CURSEATTACK) and Jack Frost's rune (EF_NEW_JACKFROST_ART): 11 ids (CRagEffect's
- * Bottom, Bottom2, LockOnMarker, WaterBall, Yufitel, YufitelHit and SprayPond, and three of its own cases).
+ * (EF_FIREIVY), the curse mark (EF_CURSEATTACK) and Jack Frost's rune (EF_NEW_JACKFROST_ART): 11 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/TextureSheetDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: each sheet a rectangle, so wide and so tall about its middle (the walls only the half below it, as
  * though standing on the ground), turned by its roll, then its latitude, then its longitude, at its place: the

@@ -47,7 +47,7 @@ function onUIOpen(pkt) {
 
 	switch (pkt.ui_type) {
 		case 1:
-			// CGameMode::ReceiveOpenUI SERVICE_WINDOW_STYLING: the NPC's dialog closes for it
+			// SERVICE_WINDOW_STYLING: the NPC's dialog closes for it
 			if (PACKETVER.value >= 20151104) {
 				if (NpcBox.__active) {
 					NpcBox.remove();
@@ -97,7 +97,7 @@ function onStyleChangeResult(pkt) {
 }
 
 /**
- * CGameMode's ZC_DRESSROOM_OPEN: the dress room (script command opendressroom)
+ * ZC_DRESSROOM_OPEN: the dress room (script command opendressroom)
  */
 function onDressRoomOpen() {
 	DressRoom.open();

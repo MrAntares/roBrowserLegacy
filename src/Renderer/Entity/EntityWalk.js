@@ -5,10 +5,10 @@
  * damage knockback interpolation, and companion (cart/falcon/owl/wug) follow physics.
  *
  * Matches official desktop client movement mechanics:
- * - CPathFinder::BuildMovementRoute / CGameActor::FindRoute (subcell start + 10/13 expired retry)
- * - MovementRouteInterpolation::NextPoint + CGameActor::ProcessState dtNow/dtNext steering
+ * - Movement route building and actor route finding (subcell start + 10/13 expired retry)
+ * - Route interpolation (next point) + dtNow/dtNext steering
  * - AM_STOPMOVE / AM_FASTMOVE / AM_PREMOVE / ST_DAMAGE knockback interpolation
- * - CMsgEffect::FollowOwner / OnProcess / AM_REQ_ATTACK for MET_CART, MET_BIRD, MET_WARG
+ * - Owner following / processing / AM_REQ_ATTACK for MET_CART, MET_BIRD, MET_WARG
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  *
@@ -23,9 +23,9 @@ import StatusState from 'DB/Status/StatusState.js';
 // Server & desktop C++ use a fixed 1.414 factor for diagonal steps
 const DIAGONAL_FACTOR = 1.414;
 
-// Desktop C++ InitTimer(60) -> frameFreq = 1000 / 60 = 16 ms (Timer.cpp:32)
+// Desktop timer at 60 Hz -> frameFreq = 1000 / 60 = 16 ms
 const DESKTOP_EFFECT_TICK_MS = 16;
-// Desktop MET_BIRD explicitly calls SetAnimationSpeed(6.0f) (Player.cpp:5254, MsgEffect.cpp:547)
+// Desktop MET_BIRD explicitly calls SetAnimationSpeed(6.0f)
 const BIRD_ANIM_SPEED_MS = 6 * DESKTOP_EFFECT_TICK_MS;
 // Fallback tick cap for Warg attack if off-screen or ACT not yet loaded
 const WARG_ATTACK_FALLBACK_TICKS = 120;
@@ -37,7 +37,7 @@ const _nextPointScratch = { index: -1, nextTick: 0, x: 0, y: 0 };
 /**
  * Convert world cell-center float coordinate (where integer `c` is the center of cell `c`)
  * into `(col, row, subX, subY)` with `subX, subY` in `[0..15]` (8 = cell center).
- * Matches CGameMode::WorldSubcell.
+ * Matches the client's world subcell conversion.
  *
  * @param {number} x
  * @param {number} y
@@ -72,7 +72,7 @@ export function subcellToCoord(cell, sub = 8) {
 
 /**
  * Build per-waypoint arrival timestamps on `walk.ticks`
- * (matches CPathFinder::BuildMovementRoute in MovementRoute.cpp).
+ * (matches the client's movement route building).
  *
  * @param {WalkStructure} walk
  * @param {number} count Number of waypoints (path pairs)
@@ -112,7 +112,7 @@ export function buildMovementRoute(walk, count, routeStartTick, startX, startY, 
 
 /**
  * Find the active target waypoint for `serverTime`
- * (matches MovementRouteInterpolation::NextPoint in MovementRoute.cpp).
+ * (matches the client's route interpolation).
  *
  * @param {WalkStructure} walk
  * @param {number} serverTime
@@ -210,7 +210,7 @@ function quantizeDir(floatDir) {
 
 /**
  * Check whether this entity should reserve a cell in the stationary actor registry
- * (matches CGameActor::RegisterPos, CPlayer::RegisterPos no-op, and CNpc::RegisterPos exclusions).
+ * (matches the client's position registration: no-op for the player, exclusions for NPCs).
  *
  * @param {object} entity
  * @returns {boolean}
@@ -234,7 +234,7 @@ function isBlockingActor(entity) {
 	) {
 		return false;
 	}
-	// Exclude warp and hidden NPCs (CNpc::RegisterPos in SoundMaker.cpp:477-481)
+	// Exclude warp and hidden NPCs (as the client does when registering NPC positions)
 	if (entity._job === 45 || entity._job === 111 || entity._job === 139) {
 		return false;
 	}
@@ -243,7 +243,7 @@ function isBlockingActor(entity) {
 
 /**
  * Register this actor's current cell in the stationary actor registry
- * (matches CGameActor::RegisterPos; no-op for local player per CPlayer::RegisterPos).
+ * (matches the client's position registration; no-op for the local player).
  */
 function registerPos() {
 	if (!isBlockingActor(this)) {
@@ -259,7 +259,7 @@ function registerPos() {
 
 /**
  * Unregister this actor from the stationary actor registry
- * (matches CGameActor::UnRegisterPos; no-op for local player per CPlayer::UnRegisterPos).
+ * (matches the client's position unregistration; no-op for the local player).
  */
 function unregisterPos() {
 	if (this === Session.Entity) {
@@ -273,7 +273,7 @@ function unregisterPos() {
 
 /**
  * Compute and store a movement route from `(startX, startY, subX, subY)` to `(destX, destY)`
- * (matches CGameActor::FindRoute in ActorMovementRoute.cpp).
+ * (matches the client's actor route finding).
  *
  * @param {number} startX
  * @param {number} startY
@@ -310,7 +310,7 @@ function findRoute(startX, startY, subX, subY, destX, destY, speed, routeStartTi
 
 	buildMovementRoute(this.walk, count, startTick, sCoordX, sCoordY, moveSpeed);
 
-	// Desktop CGameActor::FindRoute: if endTick <= now, retry from now at speed * 10 / 13
+	// Desktop route finding: if endTick <= now, retry from now at speed * 10 / 13
 	const endTick = this.walk.ticks[count - 1];
 	if (((endTick - nowServer) | 0) <= 0) {
 		const retrySpeed = Math.max(1, Math.floor((moveSpeed * 10) / 13));
@@ -360,7 +360,7 @@ function walkTo(
 	subY = 8,
 	isMoveEntryUpdate = false
 ) {
-	// the client's actor stands when the walk ends (CPc::SetState(ST_STAND) → SetAction: attackMotion -1),
+	// the client's actor stands when the walk ends (setting ST_STAND then the action: attackMotion -1),
 	// which the next frame-sequence skill state keeps (SkillDamage.playerSkillMotion)
 	this.attackMotionState = -1;
 	this.attackMotionSpeed = undefined;
@@ -390,7 +390,7 @@ function walkTo(
 
 	let found = this.findRoute(from_x, from_y, subX, subY, to_x, to_y, moveSpeed, moveStartTime, range || 0);
 
-	// CPlayer::SendMsg(AM_MOVE): if server start route fails, retry from player's current world subcell
+	// Player AM_MOVE: if server start route fails, retry from player's current world subcell
 	if (!found && isLocalPlayer) {
 		const sub = worldToSubcell(this.position[0], this.position[1]);
 		found = this.findRoute(sub.col, sub.row, sub.subX, sub.subY, to_x, to_y, moveSpeed, moveStartTime, range || 0);
@@ -418,14 +418,14 @@ function walkTo(
 			this._facingFromPacket = false;
 		}
 	} else if (!isLocalPlayer && !isMoveEntryUpdate) {
-		// CGameActor::SendMsg(AM_MOVE) / AM_INITMOVEENTRY: fall back to ST_STAND
+		// AM_MOVE / AM_INITMOVEENTRY: fall back to ST_STAND
 		this.resetRoute();
 		this.setState(this.ACTION.IDLE, true);
 	}
 }
 
 /**
- * Stop actor movement (matches CGameActor::SendMsg(AM_STOPMOVE) in GameObject.cpp:2350-2401).
+ * Stop actor movement (matches the client's AM_STOPMOVE).
  * Handles both ID_ZC_STOPMOVE (isForce=false, customSpeed=0), ID_ZC_STOPMOVE_FORCE (isForce=true, customSpeed=0),
  * and ID_ZC_FASTMOVE (isForce=false, customSpeed=15).
  *
@@ -454,7 +454,7 @@ function stopMove(x, y, customSpeed = 0, isForce = false) {
 	if (found) {
 		this.unregisterPos();
 		if (customSpeed === 0) {
-			// Standard / forced stop packet (GameObject.cpp:2370-2386)
+			// Standard / forced stop packet
 			this.position[0] = tx;
 			this.position[1] = ty;
 			this.position[2] = Altitude.getCellHeight(tx, ty);
@@ -504,7 +504,7 @@ function stopMove(x, y, customSpeed = 0, isForce = false) {
 }
 
 /**
- * Fast relocation (matches CGameActor::SendMsg(AM_FASTMOVE) in GameObject.cpp:4501-4517).
+ * Fast relocation (matches the client's AM_FASTMOVE).
  *
  * @param {number} x
  * @param {number} y
@@ -548,7 +548,7 @@ function fastMoveTo(to_x, to_y, speed = 15, onEnd = null, keepDirection = false)
 }
 
 /**
- * Desktop AM_PREMOVE handler (Player.cpp:4078-4083).
+ * Desktop AM_PREMOVE handler.
  *
  * @param {number} x
  * @param {number} y
@@ -561,7 +561,7 @@ function preMove(x, y) {
 }
 
 /**
- * Queue a delayed hit impact (matches CGameActor::willBeAttackedList / AM_WILL_BE_ATTACKED).
+ * Queue a delayed hit impact (matches the client's AM_WILL_BE_ATTACKED list).
  *
  * @param {object} msg
  */
@@ -571,8 +571,7 @@ function queueDamage(msg) {
 
 /**
  * Snap entity to any pending knockback destination (`_knockbackDestX/Y` or `damageDestX/Y`)
- * and update terrain height before starting death (matches CGameActor::SetState(ST_DEAD, 1)
- * in RenderObject.cpp:1402-1406).
+ * and update terrain height before starting death (as the client does for ST_DEAD, 1).
  */
 export function applyPendingKnockback() {
 	let destX = null;
@@ -613,7 +612,7 @@ export function applyPendingKnockback() {
 
 /**
  * Process due damage impacts on the frame loop before movement/state processing
- * (matches CGameActor::ProcessDamageMessages + AM_ATTACKED* in GameObject.cpp:1745-2025).
+ * (matches the client's damage message processing + AM_ATTACKED*).
  */
 function processDamageMessages() {
 	const queue = this.damageQueue;
@@ -642,7 +641,7 @@ function processDamageMessages() {
 				typeof msg.cellX === 'number' && typeof msg.cellY === 'number' && msg.cellX >= 0 && msg.cellY >= 0;
 
 			// Enter ST_DAMAGE only when hit deals positive damage, is not endure, actor is alive,
-			// and (for players) not currently in an attack motion (GameObject.cpp:1983-2006)
+			// and (for players) not currently in an attack motion
 			const isPC =
 				this.objecttype === this.constructor.TYPE_PC || this.objecttype === this.constructor.TYPE_DISGUISED;
 			const isAttacking =
@@ -664,7 +663,7 @@ function processDamageMessages() {
 				this.damageDestY = hasKnockback ? msg.cellY : this.position[1];
 				this._knockbackDestX = null;
 				this._knockbackDestY = null;
-				// Matches GameObject.cpp:1988-2002:
+				// Matches the client:
 				// - motionSpeed > 1.0: play at normal ACT speed and hold last frame until progress/count >= motionSpeed
 				// - motionSpeed <= 1.0 (> 0): PC scales ACT speed by motionSpeed; non-PC sets raw speed = motionSpeed
 				const opt = {};
@@ -698,7 +697,7 @@ function processDamageMessages() {
 				}
 			}
 
-			// Matches GameObject.cpp:2021-2023 & RenderObject.cpp:1402-1406:
+			// Matches the client:
 			// apply authoritative knockback destination before starting deferred death (0ms extra delay).
 			if (this.willBeDead && queue.length === 0) {
 				this.willBeDead = false;
@@ -715,7 +714,7 @@ function processDamageMessages() {
 
 /**
  * Process walking and ST_DAMAGE interpolation each frame
- * (matches CPlayer::OnProcess preMoveOn + CGameActor::ProcessState ST_MOVE & ST_DAMAGE).
+ * (matches the client's player preMoveOn + ST_MOVE & ST_DAMAGE state processing).
  */
 function walkProcess() {
 	// Companion entities (Falcon/Owl, Warg/Wolf, Cart) are driven exclusively by owner.entitiesWalkProcess()
@@ -732,7 +731,7 @@ function walkProcess() {
 	const walk = this.walk;
 	const pos = this.position;
 
-	// Desktop CPlayer::OnProcess (Player.cpp:2930-2940): AM_PREMOVE check
+	// Desktop player processing: AM_PREMOVE check
 	if (this === Session.Entity && this.preMoveOn) {
 		const halfPing = (Session.ping && Session.ping.averagePing ? Session.ping.averagePing : 0) >> 1;
 		if (now > halfPing + this.preMoveStartTick) {
@@ -784,7 +783,7 @@ function walkProcess() {
 		}
 	}
 
-	// Desktop CGameActor::ProcessState case ST_DAMAGE (GameActor.cpp:318-339)
+	// Desktop state processing, case ST_DAMAGE
 	if (this.action === this.ACTION.HURT) {
 		const hasDest =
 			typeof this.damageDestX === 'number' &&
@@ -827,7 +826,7 @@ function walkProcess() {
 		return;
 	}
 
-	// Desktop CGameActor::ProcessState case ST_MOVE (GameActor.cpp:189-268).
+	// Desktop state processing, case ST_MOVE.
 	// Advance active fast-move routes (relocation skills with ATTACK/SKILL poses) independently of action.
 	if ((this.action === this.ACTION.WALK || this.isFastMoving) && walk.count >= 2 && walk.ticks[0] !== 0) {
 		const oldX = pos[0];
@@ -899,7 +898,7 @@ function walkProcess() {
 }
 
 /**
- * Trigger companion attack lunge/dive (matches CMsgEffect::SendMsg(AM_REQ_ATTACK) in MsgEffect.cpp:1642-1658).
+ * Trigger companion attack lunge/dive (matches the client's AM_REQ_ATTACK).
  *
  * @param {number} targetX Target cell X
  * @param {number} targetY Target cell Y
@@ -932,7 +931,7 @@ function triggerCompanionAttack(targetX, targetY, targetZ) {
 
 /**
  * Update attached companion entities (Cart, Falcon/Owl/Windhawk Hawk, Wug/Baby Warg/Windhawk Wolf)
- * using exact desktop CMsgEffect::FollowOwner & OnProcess physics (normalized to 60Hz ticks).
+ * using exact desktop owner following & processing physics (normalized to 60Hz ticks).
  *
  * Scale conversion: desktop cellSize = 5.0 world units = 1.0 roBrowser map cell.
  */
@@ -957,7 +956,7 @@ function entitiesWalkProcess() {
 		);
 
 	// -------------------------------------------------------------------------
-	// 1. Cart (MET_CART — MsgEffect.cpp:1499-1524)
+	// 1. Cart (MET_CART)
 	//    Desktop radius = 5.0 world units = 1.0 cell.
 	// -------------------------------------------------------------------------
 	if (this.cart) {
@@ -1002,7 +1001,7 @@ function entitiesWalkProcess() {
 	}
 
 	// -------------------------------------------------------------------------
-	// 2. Bird: Falcon, Owl, Windhawk Hawk (MET_BIRD — MsgEffect.cpp:515-560, 1526-1583)
+	// 2. Bird: Falcon, Owl, Windhawk Hawk (MET_BIRD)
 	//    Desktop thresholds: 25.0 (5.0 cells), 12.0 (2.4 cells), 3.0 (0.6 cells),
 	//    altitude offset = -25.0 world units (+5.0 cells in roBrowser),
 	//    animation speed = SetAnimationSpeed(6.0f) -> 6 * 16ms = 96ms/frame.
@@ -1013,7 +1012,7 @@ function entitiesWalkProcess() {
 		const birdY = bird.position[1];
 
 		if (bird._activeMotion === 1) {
-			// Attack dive/swoop (MsgEffect.cpp:516-539)
+			// Attack dive/swoop
 			const toOwnerX = ownerX - birdX;
 			const toOwnerY = ownerY - birdY;
 			if (toOwnerX !== 0 || toOwnerY !== 0) {
@@ -1048,7 +1047,7 @@ function entitiesWalkProcess() {
 				bird._motionInitialized = false;
 			}
 		} else {
-			// Follow owner (MsgEffect.cpp:1526-1583)
+			// Follow owner
 			const dist = Math.hypot(birdX - ownerX, birdY - ownerY);
 			let approach = false;
 			if (dist > 5.0 && !bird._motionInitialized) {
@@ -1104,7 +1103,7 @@ function entitiesWalkProcess() {
 	}
 
 	// -------------------------------------------------------------------------
-	// 3. Wolf: Warg, Baby Warg, Windhawk Wolf (MET_WARG — MsgEffect.cpp:287-308, 1455-1497)
+	// 3. Wolf: Warg, Baby Warg, Windhawk Wolf (MET_WARG)
 	//    Desktop thresholds: 15.0 (3.0 cells), step 0.7 (0.14 cells/tick), clamp 14.9 (2.98 cells),
 	//    stand settle 16.0 (3.2 cells) / 14.0 (2.8 cells).
 	// -------------------------------------------------------------------------
@@ -1114,7 +1113,7 @@ function entitiesWalkProcess() {
 		const wugY = wug.position[1];
 
 		if (wug._activeMotion === 1) {
-			// Desktop FollowOwner (MsgEffect.cpp:1462-1463): action 2 (ATTACK), facing 180° away from owner
+			// Desktop owner following: action 2 (ATTACK), facing 180° away from owner
 			const toOwnerX = ownerX - wugX;
 			const toOwnerY = ownerY - wugY;
 			if (toOwnerX !== 0 || toOwnerY !== 0) {
@@ -1130,7 +1129,7 @@ function entitiesWalkProcess() {
 				wug.position[1] += wug._velY * moveTicks;
 			}
 			wug._attackTick += dtTick;
-			// Desktop OnProcess (MsgEffect.cpp:297-299): ends when curMotion >= frames - 1 (!animation.play)
+			// Desktop processing: ends when curMotion >= frames - 1 (!animation.play)
 			if (!wug.animation.play || wug._attackTick >= WARG_ATTACK_FALLBACK_TICKS) {
 				wug._activeMotion = 0;
 			}

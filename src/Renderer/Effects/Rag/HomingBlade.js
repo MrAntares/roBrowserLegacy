@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/HomingBlade.js
  *
- * The homing wind blades (EF_STIN2, EF_STIN_BLACK) and waves (EF_STIN4), 3 ids (CRagEffect's TexturedSlashLevel and
- * TexturedSlashWave, their PP_STIN2 and PP_STIN4 primitives moved by PrimSTIN3 and PrimSTIN4 and drawn by
- * RenderFloorSquare2).
+ * The homing wind blades (EF_STIN2, EF_STIN_BLACK) and waves (EF_STIN4), 3 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/HomingBladeDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sounds.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: two blades of effect\270바람.tga, flat squares 25 out from their middle lying 10 above the caster,
  * spinning 30 degrees a tick and gliding 2 a tick; EF_STIN2's blue (80, 80, 255) and added, EF_STIN_BLACK's dark grey

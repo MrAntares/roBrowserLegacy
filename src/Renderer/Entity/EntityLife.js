@@ -117,7 +117,7 @@ class Life {
 		const hp_per = this.hp / this.hp_max;
 		const sp = this.sp > -1 && this.sp_max > -1;
 		const sp_per = this.sp / this.sp_max;
-		// CGameMode MM_TOGGLE_PLAYERGAGE: only the player's own gauge gets the fourth (AP) row, and
+		// MM_TOGGLE_PLAYERGAGE: only the player's own gauge gets the fourth (AP) row, and
 		// only for a 4th class (IsTreeGroupThree); it is then 13 high even while Max AP is 0
 		const ap = this.ap > -1 && this.ap_max > -1 && isTreeGroupThree(this.entity._job);
 
@@ -175,7 +175,7 @@ class Life {
 		}
 
 		if (ap) {
-			// UIPlayerGage::Paint, fourth values: row 8 keeps the border colour, row 9..11 is the
+			// The gauge's fourth values: row 8 keeps the border colour, row 9..11 is the
 			// AP bar in colors[7] (0x60C0FF BGR). ratio = ap / max(max(1, maxAp), ap) as a float,
 			// width truncated, so 0 / 0 draws an empty row and AP above max stays full.
 			const ratio = Math.fround(this.ap / Math.max(1, this.ap_max, this.ap));
@@ -220,9 +220,9 @@ class Life {
 		const px = Math.trunc(_size[0] + _size[0] * (_pos[0] * z));
 		let py = Math.trunc(_size[1] - _size[1] * (_pos[1] * z));
 
-		// Below it as the client moves its gauge (CGameActor monster gauge, CPc gaugeWindow):
-		// int(rows * 12 / 480) times render.distanceScale, truncated. distanceScale is ScaleDistance(rhw) over
-		// g_heightScale (rows * 1.34 / 768); ScaleDistance is scaleY * rhw / 7, with scaleY = rows / 2 / tan 7.5°
+		// Below it as the client moves its gauge (the monster gauge, the player's gauge window):
+		// int(rows * 12 / 480) times render.distanceScale, truncated. distanceScale is the distance scale of rhw over
+		// the height scale (rows * 1.34 / 768); the distance scale is scaleY * rhw / 7, with scaleY = rows / 2 / tan 7.5°
 		// and rhw = 1 / the depth in client units (5 a cell).
 		const distanceScale = ((_size[1] / Math.tan((7.5 * Math.PI) / 180)) * (z / 5 / 7)) / ((rows * 1.34) / 768);
 		py = Math.trunc(Math.trunc((rows * 12) / 480) * distanceScale + py);

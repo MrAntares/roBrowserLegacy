@@ -1,5 +1,5 @@
 /*
- * CUISkillDelayInfo: 345px wide, everything placed where the client's
+ * The skill delay info window: 345px wide, everything placed where the client's
  * OnCreate puts it. The fill (#dde7f9) and rim (#aab1d1) are colorchip.bmp
  * cells (0, 2) and (6, 2), read in its Paint.
  */
@@ -16,7 +16,7 @@
 	background-color: white;
 	border-radius: 3px;
 	/* Every text here is set as "Gulim", which an English client draws in
-	   Arial (TextContext::SetFont family 0 -> 1). SCDream is only the
+	   Arial (font family 0 -> 1). SCDream is only the
 	   client's font family 29, so the page font must not reach this window. */
 	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
 	--fill: #dde7f9;
@@ -30,7 +30,7 @@
 	width: 345px;
 	height: 17px;
 }
-/* CUITitleBar::Paint: titlebar_left (12x17) at 0, titlebar_mid tiled up to
+/* The title bar: titlebar_left (12x17) at 0, titlebar_mid tiled up to
  * titlebar_right at width - 12 */
 #SkillDelayInfo .titlebar .piece {
 	position: absolute;
@@ -183,14 +183,14 @@
 	left: 253px;
 }
 
-/* The level rows from (10, 104), 22px apart: CUIDelayItem::Paint */
+/* The level rows from (10, 104), 22px apart */
 #SkillDelayInfo .rows {
 	position: absolute;
 	left: 10px;
 	top: 104px;
 	width: 325px;
 }
-/* CUIDelayItem::Paint outlines 325x22, then fills from y 0 for 21px, which
+/* The client outlines 325x22, then fills from y 0 for 21px, which
  * paints over the outline's top edge: a row keeps its sides and bottom only */
 #SkillDelayInfo .row {
 	position: relative;

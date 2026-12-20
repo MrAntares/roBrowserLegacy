@@ -7,7 +7,7 @@ const HEAD_ACT = { actions: [action(3), action(3)] };
 
 const { syncedFrame } = await import('Renderer/Entity/EntityRender.js');
 
-// CSession::GetSyncedFrame (Contents/Sprites/SpriteFrameSynchronization.cpp)
+// The client's synced frame
 
 function entity(bodyFrame) {
 	return { files: { head: { act: 'head.act' } }, animation: { tick: 0 }, _bodyMotion: [0, bodyFrame] };

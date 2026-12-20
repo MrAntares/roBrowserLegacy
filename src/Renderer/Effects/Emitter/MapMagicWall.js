@@ -3,10 +3,7 @@
  *
  * A map's magic wall: EF_MAP_MAGICWALL, placed by a map's .rsw.
  *
- * Written for roBrowser to draw what the official client draws. It is checked triangle by triangle against
- * the reference port of the client's effect (CRagEffect's WaterfallSheets kind 10 and FreezingCircle kind 6, their
- * PP_WATERFALL and PP_3DAURA_2 primitives), frame by frame (tests/renderer/MapMagicWallDiff.test.js), and against
- * the client's own frames (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: four still sheets of effect\alpha_down.tga one behind another where the spot was on its first tick,
  * 40 up, magenta at alpha 70 (MapBlueFall.js' sheets, its wall); and two lots of sixteen greenish motes falling

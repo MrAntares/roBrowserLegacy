@@ -1,8 +1,8 @@
 /**
  * DB/Effects/MapSkyData.js
  *
- * The sky of each map from the client's lua (CMapSkyMgr, `Lua Files\MapSkyData\MapSkyData`):
- * background colour, background fog, stars, the new clouds (CCloud) and the old cloud effects.
+ * The sky of each map from the client's lua (`Lua Files\MapSkyData\MapSkyData`):
+ * background colour, background fog, stars, the new clouds and the old cloud effects.
  *
  * The file's functions are called once for every map it lists, in a lua engine of its own, and the
  * answers kept, so the map loader reads them without waiting on lua.
@@ -19,7 +19,7 @@ const skies = {};
 
 let loaded = false;
 
-// GetCloudInfo's 17 answers, in order (CMapSkyMgr::CreateClouds)
+// GetCloudInfo's 17 answers, in order
 const CLOUD_FIELDS = [
 	'count',
 	'range',
@@ -221,7 +221,7 @@ export async function load(luaPath) {
 }
 
 /**
- * The sky of a map, as CMapSkyMgr::Apply reads it
+ * The sky of a map, as the client reads it
  *
  * @param {string} mapname - `prontera.rsw` or `prontera.gat`
  * @returns {object|null} null without the lua (roBrowser's own table is used instead); a map

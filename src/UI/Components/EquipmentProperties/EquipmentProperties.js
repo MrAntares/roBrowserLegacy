@@ -2,7 +2,7 @@
  * UI/Components/EquipmentProperties/EquipmentProperties.js
  *
  * The bonuses of everything the character wears, by kind (the client's
- * CUIEquipmentPropertiesWnd, WID_EQUIPMENTPROPERTIESWND). The equipment
+ * WID_EQUIPMENTPROPERTIESWND window). The equipment
  * window's ability button and its hotkey open it.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -31,13 +31,13 @@ const ROW_HEIGHT = 18;
 // the list is 270px tall in a 308px window
 const LIST_MARGIN = MIN_HEIGHT - 270;
 
-/** CUITabButton colours: the outline and the selected fill */
+/** Tab button colours: the outline and the selected fill */
 const TAB_BORDER = '#cecece';
 const TAB_SELECTED = '#cedeff';
 const TAB_NORMAL = '#ffffff';
 
 /**
- * CUITabButton::OnDraw, orientation 1: a box with its left corners cut by one
+ * A tab button, orientation 1: a box with its left corners cut by one
  * pixel, open on the right when selected and one pixel wider to the left.
  * Drawn pixel by pixel, as CSS rounds the corners with antialiasing.
  *
@@ -82,7 +82,7 @@ EquipmentPropertiesManager.lookups = {
 
 EquipmentProperties.render = () => htmlText;
 
-/** CUIEquipmentPropertiesWnd::currentTab */
+/** The current tab */
 let _tab = 0;
 let _height = MIN_HEIGHT;
 let _placed = false;
@@ -115,7 +115,7 @@ EquipmentProperties.init = function init() {
 
 EquipmentProperties.onAppend = function onAppend() {
 	if (!_placed) {
-		// OnCreate: the top left corner
+		// when created: the top left corner
 		_placed = true;
 		this._host.style.left = '0px';
 		this._host.style.top = '0px';
@@ -157,7 +157,7 @@ EquipmentProperties.toggle = function toggle() {
 };
 
 /**
- * SetTab: the tab's lines from the manager
+ * Set the tab: the tab's lines from the manager
  *
  * @param {number} tab
  * @param {boolean} [force] - redraw although the tab is the same
@@ -219,7 +219,7 @@ EquipmentProperties.resize = function resize(height) {
 };
 
 /**
- * UIResizer: up and down only, in steps of a row
+ * The client's resize handle: up and down only, in steps of a row
  *
  * @param {HTMLElement} handle
  */

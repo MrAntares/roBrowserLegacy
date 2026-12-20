@@ -4,10 +4,7 @@
  * The marks the client lays on the ground under an actor for as long as it stands on a PvP map: effect ids 159
  * (EF_TOPRANK, the rank ring) and 160 (EF_PARTY, the party ring).
  *
- * Written for roBrowser to draw what the official client draws. It is checked triangle by triangle against the
- * reference port of the client's effect (CRagEffect::OnProcess's EF_TOPRANK and EF_PARTY cases and their
- * PP_3DTEXTURE primitive), frame by frame (tests/renderer/ActorMarkDiff.test.js), and against the client's own
- * frames (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn:
  * - One square, 8 units across, lying flat 2 units above the ground under the actor, following it.

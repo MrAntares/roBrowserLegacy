@@ -3,13 +3,9 @@
  *
  * The signs of a stat going up or down over a character: EF_STATUS_PATK_UP and _DOWN, EF_STATUS_SMATK_UP and _DOWN,
  * EF_STATUS_PATK_SMATK_UP, EF_STATUS_RES_UP and _DOWN, EF_STATUS_MRES_UP and _DOWN, EF_STATUS_HPLUS_UP and _DOWN,
- * EF_STATUS_CRATE_UP and _DOWN, 13 ids (CRagEffect's AgilityChange: a PP_2DTEXTURE sign moved by Move2DPrimitive and
- * drawn by Render2DPrimitive, and PP_3DCROSSTEXTURE streaks moved by MoveEffectPrimitive and drawn by
- * RenderCrossPlanes).
+ * EF_STATUS_CRATE_UP and _DOWN, 13 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/StatusChangeDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: the stat's sign, on the screen over the character (at 0.625 of its picture's size), fading in over
  * 15 frames and out over the last 15; going up, it rises from the character, slowing; going down, it starts 80
@@ -289,7 +285,7 @@ function tinted() {
 }
 
 /**
- * a falling sparkle of a curse (Masquerade's, CRagEffect::TintedRisingSparkles): a streak falling onto the character
+ * a falling sparkle of a curse (Masquerade's): a streak falling onto the character
  * as the stats' going down does, but a little further out and tinted at random, each of red, green and blue full in
  * one in three; unlike the stats' streaks it moves on ticks only (the client's slot 0 is not set to every frame).
  * Dance's (RisingSparkles) start lower, rise, and are tinted their own way.

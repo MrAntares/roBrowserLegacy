@@ -1,17 +1,16 @@
 /**
  * Renderer/Effects/Status/StatusChangeEffects.js
  *
- * The client's AM_STATUS_CHANGE (the case of CGameActor::SendMsg in GameObject.cpp): the effects, sounds, looks
- * and screen effects an actor's status (EFST_*) starts and ends. CGameMode::ApplyStatusChange sends it for every
- * actor in sight, and for the player from its last line (PlayerStatusChangeSent); CPlayer::ReapplySkillEffects
- * relaunches the player's on each map. A status with no case of its own goes to its CEfstAction
- * (CSkillActionMgr::OnEfstBegin / OnEfstEnd, EfstActions.js).
+ * The client's AM_STATUS_CHANGE: the effects, sounds, looks
+ * and screen effects an actor's status (EFST_*) starts and ends. The client sends it for every
+ * actor in sight, and for the player from its last line (PlayerStatusChangeSent); it also
+ * relaunches the player's on each map. A status with no case of its own goes to its status action
+ * (EfstActions.js).
  *
  * Most statuses only differ by the effects they keep on the actor, so they are tables here by what the client
  * does with them; the rest are written out one by one.
  *
- * Written for roBrowser to do what the official client does, checked call by call against the reference port
- * (tests/reference/gen/StatusChange.gen.js, tests/renderer/StatusChangeEffectsDiff.test.js).
+ * Written for roBrowser to do what the official client does, checked call by call against the client.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -59,7 +58,7 @@ import { PlayerStatusChangeSent } from './PlayerStatusLists.js';
 import { ReapplySkillEffects } from './ReapplySkillEffects.js';
 import { setSongGlow } from '../SongEffectMode.js';
 
-/** CRenderObject's states (ST_*) and the monster sprite's dead action */
+/** The render object's states (ST_*) and the monster sprite's dead action */
 const ST_STAND = 0;
 const ST_DEAD = 3;
 const ST_R_DODGE = 25;
@@ -67,19 +66,19 @@ const ST_SU_STOOP = 47;
 const ST_SU_HIDE = 48;
 const MONSTER_SPRITE_ACTION_DEAD = 32;
 
-/** g_screenShakeMode */
+/** The client's screen shake mode */
 const SCREEN_SHAKE_DARKNESS = 1;
 const SCREEN_SHAKE_ILLUSION = 2;
 
-/** CGameActor::madogearType */
+/** the actor's Madogear type */
 const MADOGEAR_TYPE_NONE = 0;
 const MADOGEAR_TYPE_GEAR = 1;
 const MADOGEAR_TYPE_ARMOR = 2;
 
-/** UIWindowMgr's WID_DEBUFFREMOVEWND, the window EFST_BLOCK opens */
+/** WID_DEBUFFREMOVEWND, the window EFST_BLOCK opens */
 const WID_DEBUFFREMOVEWND = 10032;
 
-/** CPc::virtue's Steel Body bit (SetHatEffect's appearanceFlags keeps the hat's) */
+/** the Steel Body bit of the virtue flags (SetHatEffect's appearanceFlags keeps the hat's) */
 const STEEL_BODY_LOOK = 0x10;
 
 /** the client's sounds (CP949 names, as the sound manager is given them) */
@@ -88,7 +87,7 @@ const SOUND_TING = 'effect\\T_\xba\xae\xc6\xa8\xb1\xe8.wav'; // T_벽튕김
 const SOUND_MANHOLE = 'effect\\manhole.wav';
 const SOUND_POISON_BUSTER = 'effect\\s\xc6\xf7\xc0\xcc\xc1\xf0\xb9\xf6\xbd\xba\xc5\xcd.wav'; // s포이즌버스터
 
-/** the actor's own or the player's: the account id the client compares with CSession::m_aid */
+/** the actor's own or the player's: the account id the client compares with the session's */
 function isPlayer(actor) {
 	return actor.render.accountId === rt.g_session.m_aid;
 }
@@ -181,7 +180,7 @@ handle(
 
 // ---------------------------------------------------------------- body effects kept while on
 
-/** every CRagEffect of the ids deleted, then launched again while on */
+/** every effect of the ids deleted, then launched again while on */
 function relaunch(actor, on, ids) {
 	for (const id of ids) {
 		deleteAll(actor, id);
@@ -699,7 +698,7 @@ handle(EFST.ALL_RIDING, (actor, status) => {
 	actor.SetSprRobe(0, 1);
 });
 
-/** CGameActor's monster transformation slots: the status keeping each */
+/** the actor's monster transformation slots: the status keeping each */
 export function TransformSlot(efst) {
 	switch (efst) {
 		case EFST.KYOUGAKU:
@@ -1000,7 +999,7 @@ handle(
 	}
 );
 
-/** spawned while on; the very effect found ends with the status (EffectLists::Retire(effect, 1)) */
+/** spawned while on; the very effect found ends with the status (closed with retain 1) */
 table(
 	{
 		[EFST.DEADLY_DEFEASANCE]: { id: EF.EF_DEADLY_PROJECTION },
@@ -1127,7 +1126,7 @@ handle(EFST.KILLING_AURA, (actor, status) => {
 	}
 });
 
-// the cubes' curses: the end restarts the cube's effect (CCurseOfCubeEffect::Restart), which plays out
+// the cubes' curses: the end restarts the cube's effect (the cube effect's Restart), which plays out
 table(
 	{
 		[EFST.CURSE_R_CUBE]: EF.EF_NPC_CURSE_OF_RED_CUBE,
@@ -1331,8 +1330,8 @@ handle(EFST.BLOCK, (actor, status) => {
 export const STATUS_CHANGE_IDS = [...HANDLERS.keys()].sort((a, b) => a - b);
 
 /**
- * CGameActor::SendMsg(AM_STATUS_CHANGE): status b on (c != 0) or off, with its values d, e, g and the flag f (1 for
- * a status the actor already has as it comes into view). A status with no case of its own is its CEfstAction's.
+ * AM_STATUS_CHANGE: status b on (c != 0) or off, with its values d, e, g and the flag f (1 for
+ * a status the actor already has as it comes into view). A status with no case of its own is its status action's.
  */
 export function StatusChange(b, c, d, e, f, g) {
 	const on = c !== 0;
@@ -1349,7 +1348,7 @@ export function StatusChange(b, c, d, e, f, g) {
 	}
 }
 
-/** the CGameActor members of the status code, for the actor stand-in (RagEffectRenderer's ACTOR_PROTOTYPE) */
+/** the actor members of the status code, for the actor stand-in (RagEffectRenderer's ACTOR_PROTOTYPE) */
 export const StatusChangeMethods = {
 	StatusChange,
 	PlayerStatusChangeSent,

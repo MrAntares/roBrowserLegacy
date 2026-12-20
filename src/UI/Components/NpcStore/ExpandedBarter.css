@@ -1,6 +1,6 @@
 /*
- * UIExpandedBartermarketWnd and UIExpandedBarterItemPurchaseWnd: two 366x366
- * frames, rows 64px tall from y 17 (::Paint)
+ * The expanded barter market and item purchase windows: two 366x366
+ * frames, rows 64px tall from y 17
  */
 :host {
 	top: 0;
@@ -51,7 +51,7 @@
 	right: 0;
 }
 
-/* UIWindow::DrawTitleBar: titlebar_left, titlebar_mid tiled, titlebar_right */
+/* The title bar: titlebar_left, titlebar_mid tiled, titlebar_right */
 #ExpandedBarter .titlebar {
 	position: absolute;
 	left: 0;
@@ -94,7 +94,7 @@
 	pointer-events: none;
 }
 
-/* DrawButtonBar(2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */
+/* Button bar (2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */
 #ExpandedBarter .btnbar {
 	position: absolute;
 	left: 0;
@@ -112,7 +112,7 @@
 	width: auto;
 }
 
-/* UIResizer at (width - 15, height - 15) */
+/* The client's resize handle at (width - 15, height - 15) */
 #ExpandedBarter .resize {
 	position: absolute;
 	right: -1px;
@@ -159,7 +159,7 @@
 	overflow: hidden;
 }
 
-/* DrawItemSlotFrame: the item at (40, row + 17), its costs at (72 + 42 * i, row + 49) */
+/* The item slot frame: the item at (40, row + 17), its costs at (72 + 42 * i, row + 49) */
 #ExpandedBarter .slot {
 	position: absolute;
 	width: 32px;
@@ -187,12 +187,12 @@
 	height: 24px;
 	background-repeat: no-repeat;
 }
-/* A sold-out item is drawn grey (DrawItemAndQuantityAuxiliary) */
+/* A sold-out item is drawn grey */
 #ExpandedBarter .row.soldout .icon {
 	filter: grayscale(1) opacity(0.6);
 }
 
-/* DrawItemAndQuantity: the count at icon + (14, 15) in 11px with a white outline,
+/* The count at icon + (14, 15) in 11px with a white outline,
    from the icon's x once it reaches 1000 */
 #ExpandedBarter .count {
 	position: absolute;
@@ -207,7 +207,7 @@
 	pointer-events: none;
 }
 
-/* "+N" refine in bold white with a red outline (DrawOutlinedColoredText, 200) */
+/* "+N" refine in bold white with a red outline */
 #ExpandedBarter .refine {
 	position: absolute;
 	font-weight: bold;
@@ -249,7 +249,7 @@
 	pointer-events: none;
 }
 
-/* The selection covers the cost frames, not the icons and text (::Paint order) */
+/* The selection covers the cost frames, not the icons and text (the client's paint order) */
 #ExpandedBarter .icon,
 #ExpandedBarter .count,
 #ExpandedBarter .refine,

@@ -2,11 +2,9 @@
  * Renderer/Effects/Rag/Blind.js
  *
  * The dark that closes round a blinded character (EF_BLIND) and the Devil card's darkness (EF_DEVIL1 to
- * EF_DEVIL10), 11 ids (CRagEffect's BLIND, its PP_BLIND primitive drawn by RenderBlind).
+ * EF_DEVIL10), 11 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/BlindDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: a square hole of effect\fullb.tga (dark round its edges) and round it a frame of
  * effect\white02.bmp 100 wide, all facing the camera (as it stood at the last tick), in near black (10, 10, 10;

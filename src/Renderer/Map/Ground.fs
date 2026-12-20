@@ -34,7 +34,7 @@ vec3 posterize(vec3 c) {
 
 void main(void) {
     vec4 textureSample = texture(uDiffuse, vTextureCoord.st);
-    // CRendererDX9::DrawQueues: the ground is alpha tested at 207 on its texture's alpha (stage 0 selects it), not
+    // as the client draws it: the ground is alpha tested at 207 on its texture's alpha (stage 0 selects it), not
     // blended
     if (floor(textureSample.a * 255.0 + 0.5) < 207.0)
         discard;

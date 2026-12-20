@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import Texture from 'Utils/Texture.js';
 
-// TextureCache::Create / CTextureDX12::UploadCopy: world textures in A1R5G5B5 (BMP, JPG) or A4R4G4B4 (TGA, PNG)
+// The client's texture upload: world textures in A1R5G5B5 (BMP, JPG) or A4R4G4B4 (TGA, PNG)
 
 const px = (...values) => new Uint8ClampedArray(values);
 

@@ -4,10 +4,7 @@
  * A map's spheres of light: effect ids 681 (EF_MAPSPHERE) and 700 (EF_MAPSPHERE2), the great glows over Dali,
  * the Bifrost field and the Midgard camp, placed by a map's .rsw.
  *
- * Written for roBrowser to draw what the official client draws. It is checked triangle by triangle against
- * the reference port of the client's effect (CRagEffect's TexturedAura, its PP_EFFECTTEXTURE primitive), frame
- * by frame (tests/renderer/MapSphereDiff.test.js), and against the client's own frames
- * (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: four glows (effect\구체*.bmp), squares facing the camera centred on the spot, each at a random
  * angle, swelling and shrinking by a twentieth of its size, round once every 180 ticks. From the record's first

@@ -14,7 +14,7 @@
  *   each, sized 10 to 20, drifting up to 3 units a second sideways and 1 up or down, with no gravity
  *   and no spread.
  *
- * Checked frame by frame against the reference port of the client's (tests/renderer/MapEmitterDiff.test.js).
+ * Checked frame by frame against the client's own frames.
  */
 
 import { MapEmitter } from './MapEmitter.js';

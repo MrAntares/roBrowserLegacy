@@ -1,5 +1,5 @@
 /*
- * UIRuneSystemWnd: a 910x539 UIFrameWnd. Its children draw on its surface,
+ * The rune system window: 910x539. Its children draw on its surface,
  * so the body is one canvas painted as the client's Paint calls do; the
  * title bar is the common one.
  */
@@ -26,7 +26,7 @@
 	height: 539px;
 }
 
-/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
 #RuneSystem .titlebar {
 	position: absolute;
 	left: 0;

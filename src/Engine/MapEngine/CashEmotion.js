@@ -4,7 +4,7 @@
  * The emotion packs' packets (clients from 2023-07-05): owned packs
  * (ZC_CASH_EMOTION_LIST), buying (CZ_REQ_BUY_EMOTION_EXPANSION and its
  * answers), and playing an emotion of a pack (CZ_REQ_EMOTION_EXPANSION,
- * CGameMode::SendMsg MM_REQ_EMOTION).
+ * MM_REQ_EMOTION).
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -54,7 +54,7 @@ const state = {
 	requestTick: -Infinity
 };
 
-/** CEmotionSaleExpireSchedule: the timer for the next sale start or end */
+/** The sale schedule: the timer for the next sale start or end */
 let _saleTimer = null;
 
 /** setTimeout's longest delay */
@@ -87,7 +87,7 @@ export function lookupMessage(key, emotion) {
 
 CashEmotionManager.lookupMessage = lookupMessage;
 
-/** UIM_PUSHINTOCHATHISTORY with a msg_emotion.csv text */
+/** A chat history line with a msg_emotion.csv text */
 function notice(key, color = '#FF0000') {
 	const text = CashEmotionManager.getString(key);
 	if (text) {
@@ -127,7 +127,7 @@ export function hasBasicSkill() {
 }
 
 /**
- * CCashEmotionAction_Play::Execute: the dice and yut emotions roll one of
+ * Playing an emotion: the dice and yut emotions roll one of
  * their faces, then MM_REQ_EMOTION
  *
  * @param {number} packId
@@ -151,7 +151,7 @@ export function playEmotion(packId, emotionId, now = Date.now()) {
 }
 
 /**
- * CGameMode::SendMsg(MM_REQ_EMOTION)
+ * MM_REQ_EMOTION
  *
  * @param {number} packId
  * @param {number} emotionId
@@ -173,7 +173,7 @@ export function requestEmotion(packId, emotionId, now = Date.now()) {
 	if (!CashEmotionManager.getEmotion(packId, emotionId)) {
 		return false;
 	}
-	// as the client (CGameMode MM_REQ_EMOTION, GameMode.cpp:2046): the basic pack goes through this request
+	// as the client does (MM_REQ_EMOTION): the basic pack goes through this request
 	// too, never the old CZ_REQ_EMOTION, and so do typed emotion names (/heart..., playSearchedEmotion): a
 	// server without the expansion packet plays none on such a client, as with Ragexe
 	const pkt = new PACKET.CZ.REQ_EMOTION_EXPANSION();
@@ -287,7 +287,7 @@ function onUseResult(pkt) {
 }
 
 /**
- * ZC_CASH_EMOTION_ACQUIRE: a pack was bought (CCashEmotionMgr::AcquirePack)
+ * ZC_CASH_EMOTION_ACQUIRE: a pack was bought
  *
  * @param {object} pkt - PACKET.ZC.EMOTION_ACQUIRE
  */
@@ -349,7 +349,7 @@ function scheduleSaleBoundary(nextTime) {
 }
 
 /**
- * CEmotionSaleExpireSchedule::Process: a sale started or ended, the packs on sale again, the
+ * The sale schedule: a sale started or ended, the packs on sale again, the
  * window's lists and buy button, and the timer for the next one
  */
 function onSaleBoundary() {
@@ -362,7 +362,7 @@ function onSaleBoundary() {
 }
 
 /**
- * CGameMode::RefreshEmotionSaleSchedule: the packs on sale now, and a timer for the next sale
+ * The packs on sale now, and a timer for the next sale
  * start or end so the Not Purchased list follows them without a new packet
  *
  * @return {{changed: boolean, nextTime: number}}
@@ -410,8 +410,8 @@ function whenSupported(handler) {
  * may be a newer one
  */
 /**
- * CSession::ProcessEmotionShortcut: chat text that starts with an emotion's name (m_searchIndex: the
- * basic names, /ok..., and the packs' /ok_<pack>) plays it (CCashEmotionAction_Play, so MM_REQ_EMOTION and its checks); the rest of the
+ * Chat text that starts with an emotion's name (the search index: the
+ * basic names, /ok..., and the packs' /ok_<pack>) plays it (so MM_REQ_EMOTION and its checks); the rest of the
  * text goes nowhere. The client takes the first word, lowercased; pack titles can hold spaces and capitals
  * ("/ok_2023 Chuseok"), so here the longest name the text starts with counts, without case.
  *

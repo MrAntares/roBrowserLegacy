@@ -244,7 +244,7 @@ function findPath(startX, startY, endX, endY, mapData, existingPath) {
 }
 
 /**
- * The route the client's navigation takes between two cells of the map (CPathFinder::FindPath).
+ * The route the client's navigation takes between two cells of the map.
  * Only a route that needs one of the map's own warps is left to findPath above.
  */
 function clientPath(startX, startY, endX, endY, mapData) {

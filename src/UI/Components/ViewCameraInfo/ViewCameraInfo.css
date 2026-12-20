@@ -1,5 +1,5 @@
 /*
- * UIViewCameraInfoWnd (WID_VIEWCAMERAINFOWND): 150x100, cleared to the colour
+ * The view camera info window (WID_VIEWCAMERAINFOWND): 150x100, cleared to the colour
  * key (nothing drawn), three red lines from (10, 10), 15 apart. The lines sit
  * 2px lower here: the client's text cell starts lower than a 12px CSS line
  * (measured: capitals from y 13, 28, 43 in Ragexe).

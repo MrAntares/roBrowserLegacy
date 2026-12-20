@@ -1,7 +1,7 @@
 /**
  * UI/GUI/BasicButton.js
  *
- * The client's plain text button (UIBasicButton): 20px high, any width,
+ * The client's plain text button: 20px high, any width,
  * drawn from basic_interface/btn_{out,over,press,disable}_{left,mid,right}.bmp
  * with its caption centred on a 1px offset shadow.
  */
@@ -14,7 +14,7 @@ const HEIGHT = 20;
 const EDGE = 6;
 
 /**
- * UIBasicButton::Paint, per state: skin, then the two captions in the order
+ * The button's paint, per state: skin, then the two captions in the order
  * drawn (the second on top), colours as COLORREF read back to CSS
  */
 const STATES = {

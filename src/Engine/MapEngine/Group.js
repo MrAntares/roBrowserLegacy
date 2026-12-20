@@ -277,7 +277,7 @@ function onPartyIsAlive(pkt) {
  */
 function onPartyList(pkt) {
 	let entity;
-	// CSession's AddPartyMember: the members new to the list get the PK map's party ring
+	// Adding a party member: the members new to the list get the PK map's party ring
 	const added = pkt.groupInfo.map(member => member.AID).filter(aid => !PartyFriends.isPartyAccount(aid, false));
 
 	Session.hasParty = true;
@@ -551,7 +551,7 @@ function onAgencyJoinRequest(pkt) {
 
 /**
  * What came of a request to join through the Adventurer's Agency
- * (CGameMode::ReceivePartyJoinResult). The client reads the name at byte 2
+ * The client reads the name at byte 2
  * as the party's and the one at 26 as the player's, so a leader is told
  * about the first and the one who asked about the second.
  *

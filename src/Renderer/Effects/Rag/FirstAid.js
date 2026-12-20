@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/FirstAid.js
  *
- * First Aid's sparkle (EF_FIRSTAID), 1 id (CRagEffect's FirstAid, its PP_FIRSTAID primitive moved by PrimFirstAid and
- * drawn by RenderFieldPanel).
+ * First Aid's sparkle (EF_FIRSTAID), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/FirstAidDiff.test.js checks it against
- * the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: a sparkle facing the camera, 12 above where the character was, 20 across, breathing 5% in and out
  * (3 degrees a tick), pale blue, added; it brightens 4 a tick for 20 ticks and from tick 100 fades 1 a tick (on the

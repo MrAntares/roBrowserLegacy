@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/RisingBubbles.js
  *
  * Bubbles rising off a character for a while: EF_HATED (blue, the character tinted as it starts and ends), EF_HATED2
- * (red, with its sound) and EF_SMA_READY (blue, later), 3 ids (CRagEffect's ParticleTime, its PP_PARTICLE_UP
- * primitives moved by PrimParticleUp and drawn by RenderFieldPanel: RisingOrbs' bubbles).
+ * (red, with its sound) and EF_SMA_READY (blue, later), 3 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/RisingBubblesDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound and
- * what it does to the character, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: every 4 ticks up to its 80th (EF_SMA_READY from its 40th to its 120th), four bubbles start within 5
  * of the character's feet, each a square 2 to 3 across facing the camera, added, that turns 5 degrees a tick as it

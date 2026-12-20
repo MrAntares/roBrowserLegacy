@@ -340,7 +340,7 @@ Bank.onShortCut = function onShortCut(key) {
  */
 Bank.toggle = function toggle() {
 	if (!Bank.__active) {
-		// not while the rune tablet is open (UIWindowMgr::EnsureWindow)
+		// not while the rune tablet is open
 		const RuneSystem = UIManager.components.RuneSystem;
 		if (RuneSystem && RuneSystem.__active) {
 			ChatBox.addText(

@@ -1,5 +1,5 @@
 /*
- * UISecondCostumeWnd (WID_SECONDCOSTUMEWND): 395x205, drawn by its Paint,
+ * The second costume window: 395x205, drawn by its paint code,
  * with a type combo box, a list and the character on dressroomback.bmp.
  */
 :host {
@@ -17,7 +17,7 @@
 	user-select: none;
 }
 
-/* DrawPanelBackground(17): white, framed in the skin's grey on three sides */
+/* The panel background 17: white, framed in the skin's grey on three sides */
 #DressRoom .body {
 	position: absolute;
 	left: 0;
@@ -29,7 +29,7 @@
 	border-top: none;
 }
 
-/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+/* the title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
 #DressRoom .titlebar {
 	position: absolute;
 	left: 0;
@@ -86,7 +86,7 @@
 	pointer-events: none;
 }
 
-/* UIListBoxNavi at (4, 40), width - 212 by 160, background (210, 210, 210), 16px lines */
+/* The client's list at (4, 40), width - 212 by 160, background (210, 210, 210), 16px lines */
 #DressRoom .list {
 	position: absolute;
 	left: 4px;
@@ -146,7 +146,7 @@
 	left: 376px;
 }
 
-/* UIComboBoxDefWnd at (4, 20), width - 212 by 18: border (100, 100, 100), colour (232, 232, 232) */
+/* the combo box at (4, 20), width - 212 by 18: border (100, 100, 100), colour (232, 232, 232) */
 #DressRoom .combo {
 	position: absolute;
 	left: 4px;
@@ -174,7 +174,7 @@
 	background-color: transparent;
 	background-repeat: no-repeat;
 }
-/* its list (UIComboBoxEx), 67px high under the button: white, sysboxs_* corners over the combo's grey */
+/* its list, 67px high under the button: white, sysboxs_* corners over the combo's grey */
 #DressRoom .combo .options {
 	display: none;
 	position: relative;

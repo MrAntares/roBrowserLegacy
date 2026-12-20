@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/MelodyBeam.js
  *
  * The beams of notes toward a target (EF_CHEMICAL_V, EF_CHEMICAL_V2, EF_CHEMICAL_V3, EF_NEW_METALLICSOUND_LINE), 4 ids
- * (CRagEffect's TexturedBeam, its PP_BLADE_FINS fins moved by PrimFlashFade and drawn by RenderBladeFins, and
- * TexturedForkBolt, its PP_WANDERING_FLAMES notes, NoteFlurry.js' fork).
+ * (the client's beam, its PP_BLADE_FINS fins, and its fork, its PP_WANDERING_FLAMES notes, NoteFlurry.js' fork).
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/MelodyBeamDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, toward the effect's target: two fins of its texture 6 above where the effect began (it stays there),
  * each a sliver from there out to 50, 5 wide at its end, 25 degrees either side of the way to the target. They

@@ -1,5 +1,5 @@
 /*
- * UIStylingShopWnd: 480x330, bg_styling over the whole window (its own title bar and tab
+ * The styling shop window: 480x330, bg_styling over the whole window (its own title bar and tab
  * column), the tab pages at (48, 17), 440x283.
  */
 :host {
@@ -83,7 +83,7 @@
 	display: block;
 }
 
-/* UIDisplayCharacter: 0.552 x 0.8 of the tab */
+/* The character display: 0.552 x 0.8 of the tab */
 #StylingShop .display {
 	position: absolute;
 	left: 0;
@@ -98,7 +98,7 @@
 	pointer-events: none;
 }
 
-/* UIShowInfoWnd: right of the preview (hair, costume), under it (accessories) */
+/* The info window: right of the preview (hair, costume), under it (accessories) */
 #StylingShop .info {
 	position: absolute;
 }
@@ -201,7 +201,7 @@
 	height: 20px;
 }
 
-/* UIStaticText at (9, 310), 11px, rgb(132, 90, 90) */
+/* Text at (9, 310), 11px, rgb(132, 90, 90) */
 #StylingShop .onhand {
 	position: absolute;
 	left: 9px;

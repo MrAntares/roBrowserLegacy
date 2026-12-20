@@ -82,7 +82,7 @@ function jsValue(text) {
 }
 
 /**
- * Run one of the StylingShop_* functions, as CLuaScript::Call does
+ * Run one of the StylingShop_* functions, as the client does
  *
  * @param {string} name
  * @param {...(number|string)} args

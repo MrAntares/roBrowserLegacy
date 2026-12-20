@@ -1,11 +1,9 @@
 /**
  * Renderer/Effects/Rag/CallZone.js
  *
- * The call zone (EF_CALLZONE), 1 id (CRagEffect's CALLZONE, its PP_CALLZONE primitive drawn by RenderHalfSphere2).
+ * The call zone (EF_CALLZONE), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/CallZoneDiff.test.js checks it against
- * the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: at tick 100, where the character then is (10 up), ten rounds of 10 panels of effect\white02.bmp
  * on a circle 8 across, pink and added, brightening 1 a tick to 10. The client's half sphere has no height here (its

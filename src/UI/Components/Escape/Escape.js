@@ -106,7 +106,7 @@ Escape.onRemove = function onRemove() {
 Escape.onKeyDown = function onKeyDown(event) {
 	if (event.which === KEYS.ESCAPE || event.key === 'Escape') {
 		if (_savePointPrompt) {
-			// the client's question is modal (g_windowMgr.Confirm): Escape answers it no, the menu stays
+			// the client's question is modal (the client's confirm box): Escape answers it no, the menu stays
 			closeSavePointPrompt();
 		} else if (this._host.style.display === 'none') {
 			this._host.style.display = '';
@@ -145,7 +145,7 @@ function onToggleGraphicUI() {
 let _savePointPrompt = null;
 
 /**
- * Return to last save point: UIEscOptionWnd asks first (MSI_MOVETO_SAVEPOINT, Yes/No) and
+ * Return to last save point: the options window asks first (MSI_MOVETO_SAVEPOINT, Yes/No) and
  * closes the menu only on yes
  */
 function onSavePoint() {
@@ -199,7 +199,7 @@ function onToggleShortcutUI() {
 
 /**
  * Show death menu (called when player dies)
- * UIEscOptionWnd's dead layouts: [Resurrection], Return to last save point, Return to game
+ * The options window's dead layouts: [Resurrection], Return to last save point, Return to game
  */
 Escape.showDeathMenu = function showDeathMenu(hasSiegfried) {
 	const root = this.getRoot();

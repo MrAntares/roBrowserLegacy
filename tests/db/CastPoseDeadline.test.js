@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 import statePose from 'DB/Skills/StatePose.js';
 
-// A skill class's cast pose (CGameActor::SetState 60-81 from NotifySkillCasting) ends at its frame sequence's
-// deadline as a used skill's does (CRenderObject::ProcessMotion), so the caster stands ready to fight after it.
+// A skill class's cast pose (states 60-81, set when a skill starts casting) ends at its frame sequence's
+// deadline as a used skill's does, so the caster stands ready to fight after it.
 // MapEngine/Entity.js is read as text; its pose helpers run on a stand-in entity.
 
 const entitySource = readFileSync(join(process.cwd(), 'src', 'Engine/MapEngine/Entity.js'), 'utf8').replace(/\r\n/g, '\n');
@@ -57,7 +57,7 @@ describe('skill class cast poses', () => {
 	});
 
 	it('are what the cast handler plays, with the deadline after the pose', () => {
-		const start = entitySource.indexOf('// the cast\'s state (CGameMode::NotifySkillCasting');
+		const start = entitySource.indexOf('// the cast\'s state (');
 		const cast = entitySource.slice(start, entitySource.indexOf('\n}\n', start));
 		const pose = cast.indexOf('action: poseAction(srcEntity, pose)');
 		expect(pose).toBeGreaterThan(-1);

@@ -1,17 +1,17 @@
 /**
  * DB/Skills/StatePose.js
  *
- * The pose a player takes in a client state: the sprite action and frame schedule CPc::SetState / CGameActor::SetState
- * (RenderObject.cpp, Player.cpp) give it, for the states CGameMode::NotifySkillCasting sets on a caster
- * (CSession::GetSkillActionInfo's motion, CAST_MOTION in CastAuraTable.js).
+ * The pose a player takes in a client state: the sprite action and frame schedule the client
+ * gives it, for the states the client sets on a caster
+ * (the skill's cast motion, CAST_MOTION in CastAuraTable.js).
  *
- * The client's action is CGameActor::WeaponActionBase(state) (CPc::JobActionBase for ST_SKILL), a sprite action
+ * The client's action is its weapon action for the state (the job's own for ST_SKILL), a sprite action
  * (SPRITE_ACTION_*, 8 directions each); roBrowser's player action is that number / 8, named in Entity.ACTION:
  *   STAND 0 IDLE, PICKUP 24 PICKUP, ATTACKWAIT 32 READYFIGHT, THROW 40 ATTACK1, ATTACK 80 ATTACK2,
  *   ATTACK2 88 ATTACK3, SKILL 96 SKILL.
  *
  * SetFrameSequence / SetAnimationSequence step a frame every sequenceInterval ProcessMotion calls (one a 16 ms game
- * tick: the scene's OnProcess in CGameMode's GetSkipFrameCount loop, InitTimer(60)) and hold
+ * tick: the scene's process step in the game mode's frame-skip loop, at 60 Hz) and hold
  * the last one once the sequence ends (or its deadline passes: isMotionFinished). A pose with frames gives that
  * schedule; one without plays its action once and holds the last frame (SetAction(action, n, 1)).
  */
@@ -24,7 +24,7 @@ import JobId from 'DB/Jobs/JobConst.js';
  */
 export const TICK_MS = 16;
 
-/** CPc::JobActionBase(ST_SKILL): the jobs whose skill action is SPRITE_ACTION_ATTACKWAIT */
+/** ST_SKILL: the jobs whose skill action is SPRITE_ACTION_ATTACKWAIT */
 const SKILL_ATTACKWAIT_JOBS = new Set([
 	JobId.CRUSADER,
 	JobId.BARD,
@@ -48,7 +48,7 @@ const SKILL_ATTACKWAIT_JOBS = new Set([
 	JobId.SKY_EMPEROR2
 ]);
 
-/** CPc::JobActionBase(ST_SKILL): the jobs whose skill action is SPRITE_ACTION_ATTACK */
+/** ST_SKILL: the jobs whose skill action is SPRITE_ACTION_ATTACK */
 const SKILL_ATTACK_JOBS = new Set([
 	JobId.DO_SUMMONER,
 	JobId.DO_CART_SUMMONER1,
@@ -64,7 +64,7 @@ const SKILL_ATTACK_JOBS = new Set([
 ]);
 
 /**
- * CPc::JobActionBase(ST_SKILL): the skill state's sprite action, which SetAction plays (and whose speed sets
+ * ST_SKILL: the skill state's sprite action, which SetAction plays (and whose speed sets
  * render.speed): the attack-wait action for some jobs, the attack for others, else the skill action
  *
  * @param {number} job
@@ -77,7 +77,7 @@ export function skillActionBase(job) {
 	return SKILL_ATTACK_JOBS.has(job) ? 'ATTACK2' : 'SKILL';
 }
 
-/** CPc::SetState(ST_SKILL): the jobs that hold the skill action's frame 0 for 400 ms */
+/** ST_SKILL: the jobs that hold the skill action's frame 0 for 400 ms */
 const SKILL_HOLD_JOBS = new Set([
 	JobId.BARD_H,
 	JobId.DANCER_H,
@@ -115,9 +115,9 @@ function range(first, last) {
 }
 
 /**
- * The pose CPc::SetState(state) gives a player (no monster transform).
+ * The pose the client gives a player in a state (no monster transform).
  *
- * @param {number} state ST_* (ActorEnums.h)
+ * @param {number} state ST_*
  * @param {number} job the player's job
  * @param {function} [random] rand() % 2 for ST_NINJAREADY / ST_GUNREADY: 0 or 1
  * @return {{action: string, frames?: number[], interval?: number, loop?: boolean}|undefined} the Entity.ACTION
@@ -126,7 +126,7 @@ function range(first, last) {
  */
 export function statePose(state, job, random = () => (Math.random() < 0.5 ? 0 : 1)) {
 	switch (state) {
-		case 2: // ST_ATTACK: the attack action (CGameActor::SetState(ST_ATTACK / ST_ATTACK2), SetAction(action, 3, 1))
+		case 2: // ST_ATTACK: the attack action (SetAction(action, 3, 1))
 			return { action: 'ATTACK' };
 		case 5: // ST_PICKUP: SetAction(SPRITE_ACTION_PICKUP, 6, 1)
 			return { action: 'PICKUP' };
@@ -153,9 +153,9 @@ export function statePose(state, job, random = () => (Math.random() < 0.5 ? 0 : 
 			return sequence('SKILL', 10, [1, 2, 3], true);
 		case 18: // ST_READYSHOT: ATTACK2's frame 0, 3000 ms
 			return sequence('ATTACK3', 10, [0]);
-		case 19: // ST_READYJUMP: SetAnimationSequence(THROW 0, 0, 0, 1, 1), 3000 ms
+		case 19: // ST_READYJUMP: animation sequence (THROW 0, 0, 0, 1, 1), 3000 ms
 			return sequence('ATTACK1', 10, [0, 0, 0, 1, 1]);
-		case 28: // ST_THROW2: SetAnimationSequence(THROW 0, 1, 2, 3, 4), 1000 ms
+		case 28: // ST_THROW2: animation sequence (THROW 0, 1, 2, 3, 4), 1000 ms
 			return sequence('ATTACK1', 10, [0, 1, 2, 3, 4]);
 		case 35: // ST_NINJASKILL1: SetFrameSequence(SKILL, 0, 1, ...), 500 ms
 			return sequence('SKILL', 6, range(0, 1));
@@ -167,13 +167,13 @@ export function statePose(state, job, random = () => (Math.random() < 0.5 ? 0 : 
 			return sequence('SKILL', 10, [random() ? 2 : 1]);
 		case 42: // ST_GUNREADY2: THROW's frame 0, 500 ms
 			return sequence('ATTACK1', 10, [0]);
-		case 46: // ST_RL_FALLEN_ANGEL: SetAnimationSequence(STAND 0, 0, 0, 1, 1), interval 20, 3000 ms
+		case 46: // ST_RL_FALLEN_ANGEL: animation sequence (STAND 0, 0, 0, 1, 1), interval 20, 3000 ms
 			return sequence('IDLE', 20, [0, 0, 0, 1, 1]);
 		case 49: // ST_SU_SCRATCH: SetFrameSequence(ATTACK2, 0, 7, ...), 1000 ms
 			return sequence('ATTACK3', 6, range(0, 7));
 		case 50: // ST_SU_BEGIN_SKILL: THROW's frame 0, 9999999 ms
 			return sequence('ATTACK1', 10, [0]);
-		case 51: // ST_SJ_FLASHKICK: SetAnimationSequence(THROW 2, 3, 4, 4, 4), interval 4, 500 ms
+		case 51: // ST_SJ_FLASHKICK: the throw action's frames 2, 3, 4, 4, 4, interval 4, 500 ms
 			return sequence('ATTACK1', 4, [2, 3, 4, 4, 4]);
 		default:
 			return skillClassPose(state);
@@ -181,8 +181,8 @@ export function statePose(state, job, random = () => (Math.random() < 0.5 ? 0 : 
 }
 
 /**
- * CGameActor::SetState's states 60-81, the skill classes' cast and attack motions (GetSkillCastMotion,
- * GetSkillAttackMotion: the Druids', the Alitea's...): SetFrameSequence(action, first, last, action, finish, 1,
+ * The client's states 60-81, the skill classes' cast and attack motions (the Druids', the Alitea's...):
+ * SetFrameSequence(action, first, last, action, finish, 1,
  * 500, loop) at sequenceInterval 6, no SetAction. [WeaponActionBase's sprite action, first, last, loop]
  * The finish frame is left out: ProcessMotion shows it only once a sequence that does not loop has passed its last
  * frame, and in each of those it is the last frame. A looping one whose finish action is not 0 (all of these) goes

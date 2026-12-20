@@ -1,8 +1,8 @@
 /**
  * Renderer/Effects/Status/ActorEffects.js
  *
- * What the client's status code does over and over to an actor's effects (GameObject.cpp, Player.cpp,
- * RenderObject.cpp): the actor messages it sends, and the effect calls it makes.
+ * What the client's status code does over and over to an actor's effects:
+ * the actor messages it sends, and the effect calls it makes.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -12,7 +12,7 @@ import { vec3 } from '../RagEffect/CppRuntime.js';
 import { EF } from '../RagEffect/RagEffectData.js';
 import { EFST } from './StatusIds.js';
 
-/** ACTORMESSAGE (ActorEnums.h): the messages the status code sends an actor or an effect */
+/** ACTORMESSAGE: the messages the status code sends an actor or an effect */
 export const AM_CHAT = 7;
 export const AM_SETPOS = 14;
 export const AM_SETCOUNT = 44;
@@ -37,20 +37,20 @@ export const AM_DELETE_DEEPSILENCE_EFFECT = 157;
 export const SETCOUNT_EFFECT_COLOR = 0xffff;
 export const SETCOUNT_EFFECT_COLOR_RESET = 0xfffe;
 
-/** ServiceOptions: TT_MIN_EFFECT_ON_OFF, the "fewer effects" option */
+/** TT_MIN_EFFECT_ON_OFF, the "fewer effects" option */
 export const TT_MIN_EFFECT_ON_OFF = 229;
 
-/** CGameActor::LaunchEffect(id, {0, 0, 0}, 0): a CRagEffect on the actor, or null */
+/** Launches the effect id on the actor at {0, 0, 0}: an effect on the actor, or null */
 export function launch(actor, effectId) {
 	return actor.LaunchEffect(effectId, vec3(0.0, 0.0, 0.0), 0.0);
 }
 
-/** AM_DELETE_EFFECT: the first CRagEffect of the id the actor launched ends */
+/** AM_DELETE_EFFECT: the first effect of the id the actor launched ends */
 export function deleteEffect(actor, effectId, sender = null) {
 	actor.SendMsg(sender, AM_DELETE_EFFECT, effectId, 0, 0, 0, 0, 0);
 }
 
-/** while the actor has a CRagEffect of the id, AM_DELETE_EFFECT */
+/** while the actor has an effect of the id, AM_DELETE_EFFECT */
 export function deleteAll(actor, effectId, sender = null) {
 	while (actor.HasId(effectId)) {
 		deleteEffect(actor, effectId, sender);
@@ -72,17 +72,17 @@ export function launchTinted(actor, effectId, colorId, mode = SETCOUNT_EFFECT_CO
 	}
 }
 
-/** CEZ2STRScreenEffect & co. (EffectLists::Spawn) on the actor's account id, at the origin or a point */
+/** Spawns a screen effect on the actor's account id, at the origin or a point */
 export function spawn(owner, effectId, position = vec3(0.0, 0.0, 0.0), frame = -1) {
 	return rt.g_effectMgr.Spawn(owner, effectId, position, 0, frame, 0, 0);
 }
 
-/** EffectLists::Retire(owner, id): the first such effect */
+/** Retires the first such effect */
 export function retire(owner, effectId) {
 	rt.g_effectMgr.Retire(owner, effectId);
 }
 
-/** EffectLists::Find then Retire(effect, 1): that very effect ends */
+/** Finds then retires the effect: that very effect ends */
 export function retireFound(owner, effectId) {
 	const effect = rt.g_effectMgr.Find(owner, effectId);
 	if (effect) {
@@ -90,14 +90,14 @@ export function retireFound(owner, effectId) {
 	}
 }
 
-/** g_soundMgr->PlayWave of a sound where the actor is, from the player (the volume and range every status uses) */
+/** Plays a sound where the actor is, from the player (the volume and range every status uses) */
 export function playNear(actor, name) {
 	const player = rt.g_modeMgr.GetGameMode().scene.player.render.position;
 	const at = actor.render.position;
 	rt.g_soundMgr.PlayWave(name, Math.fround(at.x - player.x), 0.0, Math.fround(at.z - player.z), 250, 40, 1.0, 0);
 }
 
-/** g_soundMgr->PlayWave of a sound at (x, y, z) from the listener */
+/** Plays a sound at (x, y, z) from the listener */
 export function playAt(name, x = 0.0, y = 0.0, z = 0.0) {
 	rt.g_soundMgr.PlayWave(name, x, y, z, 250, 40, 1.0, 0);
 }

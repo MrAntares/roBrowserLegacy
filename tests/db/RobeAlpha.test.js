@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { robeAlpha, setRobeAlpha } from 'DB/Items/RobeLayer.js';
 
-// CSession::GetRobeAlpha (Contents/Sprites/RobeOpacity.cpp) over the transparentItem lua's list
+// The client's robe alpha over the transparentItem lua's list
 
 describe('Robe alpha', () => {
 	it('gives a fixed robe its alpha and an unlisted one none', () => {

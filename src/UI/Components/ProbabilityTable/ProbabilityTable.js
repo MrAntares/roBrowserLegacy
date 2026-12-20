@@ -1,7 +1,7 @@
 /**
  * UI/Components/ProbabilityTable/ProbabilityTable.js
  *
- * The probability table (CUIProbabilityTable, WID_PROBABILITYTABLE 10012):
+ * The probability table:
  * what a box sold for cash holds and the odds of each item, opened by the
  * help button of the item's description. A search finds an item in the list
  * and shows the word in red.
@@ -22,7 +22,7 @@ import htmlText from './ProbabilityTable.html?raw';
 import cssText from './ProbabilityTable.css?raw';
 
 /**
- * Client message ids (MSGSTRINGID.h)
+ * Client message ids
  */
 const MSI = {
 	NO_SEARCH_RESULTS: 4114
@@ -36,7 +36,7 @@ const ProbabilityTable = new GUIComponent('ProbabilityTable', cssText);
 
 ProbabilityTable.render = () => htmlText;
 
-/** m_itemId */
+/** the item id */
 ProbabilityTable.itemId = 0;
 
 /** The list's data, its selected row and the row showing the search word */
@@ -68,7 +68,7 @@ ProbabilityTable.init = function init() {
 	q('.find').addEventListener('click', () => this.search());
 
 	const list = q('.list');
-	// OnWheel: a row a step
+	// The wheel: a row a step
 	list.addEventListener(
 		'wheel',
 		event => {
@@ -89,7 +89,7 @@ ProbabilityTable.init = function init() {
 };
 
 /**
- * OnInit: right of the item's description, else in the middle of the screen
+ * Right of the item's description, else in the middle of the screen
  */
 ProbabilityTable.onAppend = function onAppend() {
 	const left = Math.round(Renderer.width / 2);
@@ -136,7 +136,7 @@ ProbabilityTable.open = function open(itemId, anchor) {
 };
 
 /**
- * SetItem: the item's name over the list, its package's rows
+ * The item's name over the list, its package's rows
  *
  * @param {number} itemId
  */
@@ -203,7 +203,7 @@ ProbabilityTable.search = function search() {
 	if (index !== -1) {
 		_found = { index, keyword };
 		bindName(index);
-		// SelectIndex: the scroll bar to the row, then the row selected
+		// The scroll bar to the row, then the row selected
 		root.querySelector('.list').scrollTop = index * ROW_HEIGHT;
 		_selected = index;
 	} else {
@@ -226,7 +226,7 @@ function drawFrame(canvas) {
 	};
 	ctx.clearRect(0, 0, WIDTH, HEIGHT);
 
-	// DrawFilledRoundedOutline / DrawRoundedOutline: corners cut by 3px steps
+	// Rounded outlines: corners cut by 3px steps
 	// 0x808080 and 0x99E5FF come out of the client's 16-bit backbuffer as these
 	const GREY = '#848484';
 	fill(1, 0, WIDTH - 2, HEIGHT - 3, 'white');

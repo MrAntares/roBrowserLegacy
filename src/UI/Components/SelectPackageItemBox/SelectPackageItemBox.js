@@ -1,7 +1,7 @@
 /**
  * UI/Components/SelectPackageItemBox/SelectPackageItemBox.js
  *
- * The package box chooser (CUISelectPackageItemBox, WID_SELECTPACKAGEITEMBOX):
+ * The package box chooser:
  * using a box listed in SelectPackageItem_Cln.lub opens it instead of sending
  * the use. Its sets are listed on the left; choosing one shows what it gives
  * on the right, and Confirm asks, then trades the box for that set
@@ -30,7 +30,7 @@ import htmlText from './SelectPackageItemBox.html?raw';
 import cssText from './SelectPackageItemBox.css?raw';
 
 /**
- * Client message ids (MSGSTRINGID.h)
+ * Client message ids
  */
 const MSI = {
 	CANT_USE_WHEN_OPENED_EXCHANGEWND: 1699,
@@ -43,7 +43,7 @@ const MSI = {
 };
 
 /**
- * CUIBasicButton bitmaps by state
+ * Basic button bitmaps by state
  */
 const BUTTON_FACES = {
 	normal: 'out',
@@ -93,7 +93,7 @@ function loadImage(path, callback) {
 }
 
 /**
- * CUIBasicButton::Paint: left, right and the middle tiled between them
+ * Paint a button: left, right and the middle tiled between them
  *
  * @param {HTMLElement} button
  * @param {string} state - normal, hover, down or disabled
@@ -182,7 +182,7 @@ SelectPackageItemBox.init = function init() {
 };
 
 /**
- * CSelectPackageItemMgr::OpenItem: a box from the table opens here
+ * A box from the table opens here
  *
  * @param {object} item - the box, from the inventory
  * @return {boolean} the box was opened, so the use is not sent
@@ -196,7 +196,7 @@ SelectPackageItemBox.openItem = function openItem(item) {
 };
 
 /**
- * CUISelectPackageItemBox::Open: the box's sets, none chosen
+ * The box's sets, none chosen
  *
  * @param {object} item - the box
  */
@@ -260,7 +260,7 @@ SelectPackageItemBox.renderTabs = function renderTabs() {
 };
 
 /**
- * OnSelectTab: the items of the chosen set
+ * Selecting a tab: the items of the chosen set
  *
  * @param {number} index
  */
@@ -275,7 +275,7 @@ SelectPackageItemBox.select = function select(index) {
 };
 
 /**
- * BindItem: item_list, item_list_time (rented), item_list_ranop (random
+ * Item_list, item_list_time (rented), item_list_ranop (random
  * options) or item_list_timeran, the item with its grade and amount, and
  * its name
  */
@@ -378,7 +378,7 @@ SelectPackageItemBox.showInfo = function showInfo(entry) {
 };
 
 /**
- * OnOk: ask, then send the chosen set
+ * OK: ask, then send the chosen set
  */
 SelectPackageItemBox.confirm = function confirm() {
 	const tab = _tabs[_selected];
@@ -406,7 +406,7 @@ SelectPackageItemBox.confirm = function confirm() {
 };
 
 /**
- * CGameMode MM_USE_PACKAGEITEM: refused while trading, dead, hidden,
+ * Using the box (MM_USE_PACKAGEITEM): refused while trading, dead, hidden,
  * asleep or stoned; otherwise sent, and the window closed
  *
  * @param {object} box - the box
@@ -479,7 +479,7 @@ function closePrompt() {
 }
 
 /**
- * A set's entry as an identified item (CSelectPackageItemMgr::AddItem)
+ * A set's entry as an identified item
  *
  * @param {object} entry
  * @return {object}

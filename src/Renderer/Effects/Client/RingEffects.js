@@ -1,21 +1,20 @@
 /**
  * Renderer/Effects/Client/RingEffects.js
  *
- * Rings and walls the client draws with its CEffect classes (EffectLists) out of textured quads (CParticle) whose
+ * Rings and walls the client draws out of textured quads whose
  * corners it sets itself:
- * - Frigg's Song (CFriggSongEffect; EF_WM_FRIGG_SONG 1059): a wall of ring_blue.tga, 20 segments round the
+ * - Frigg's Song (EF_WM_FRIGG_SONG 1059): a wall of ring_blue.tga, 20 segments round the
  *   character 2.5 units out, leaning out to 120 units tall; it rises over 20 ticks, swells and falls back with a
  *   sine over the next 120, then sinks away, turning a degree a tick;
- * - Power of Gaia's walls (CRectUpEffect; EF_POWER_OF_GAIA 1088): nine little squares of ring_yellow.tga walls
+ * - Power of Gaia's walls (EF_POWER_OF_GAIA 1088): nine little squares of ring_yellow.tga walls
  *   breathing up and down;
- * - the rotating lines (CRotateLineEffect; EF_ROTATE_LINE_GRAY 986, EF_ROTATE_LINE_BLUE 1000): four rings of
+ * - the rotating lines (EF_ROTATE_LINE_GRAY 986, EF_ROTATE_LINE_BLUE 1000): four rings of
  *   cloud11.tga swirling open round the character;
- * - Nova Explosing and Star Emperor's blasts (CStarEmperorEffect; EF_NOVAEXPLOSING 1202, EF_STAR_EMPEROR 1203): a
+ * - Nova Explosing and Star Emperor's blasts (EF_NOVAEXPLOSING 1202, EF_STAR_EMPEROR 1203): a
  *   growing, turning sphere of boom.tga and a flat ring widening out.
  *
- * Written for roBrowser to draw what the official client draws (its FriggSongEffect.cpp, RectUpEffect.cpp,
- * RotateLineEffect.cpp and StarEmperorEffect.cpp), checked frame by frame against the reference port of those
- * classes (tests/renderer/RingEffectsDiff.test.js). The numbers are single precision, rounded at each step.
+ * Written for roBrowser to draw what the official client draws,
+ * checked against the client's own frames. The numbers are single precision, rounded at each step.
  */
 
 import { CEffect, registerAllocator } from '../RagEffect/ClientEffect.js';
@@ -42,7 +41,7 @@ function setCorner(vertex, point) {
 }
 
 /**
- * Frigg's Song (CFriggSongEffect): 22 segments (0 and 21 only carry the edge on), each a quad from the last
+ * Frigg's Song : 22 segments (0 and 21 only carry the edge on), each a quad from the last
  * segment's edge to its own, with its 21st of the texture
  */
 export class FriggSong extends CEffect {
@@ -165,7 +164,7 @@ export class FriggSong extends CEffect {
 const random = range => Math.max(rt.rand() % range, 0);
 
 /**
- * Power of Gaia's walls (CRectUpEffect): nine small squares of ring_yellow.tga walls (3 by 3, 5 units apart), each
+ * Power of Gaia's walls : nine small squares of ring_yellow.tga walls (3 by 3, 5 units apart), each
  * four quads from corner to corner 3.5 units out, 16 tall and breathing with a sine (65% to 100%), rising over 90
  * ticks and fading after 1880; their blue comes and goes. Only Power of Gaia opens any.
  */
@@ -285,7 +284,7 @@ export class RectUp extends CEffect {
 }
 
 /**
- * The rotating lines (CRotateLineEffect; EF_ROTATE_LINE_GRAY 986, EF_ROTATE_LINE_BLUE 1000): four rings of
+ * The rotating lines (EF_ROTATE_LINE_GRAY 986, EF_ROTATE_LINE_BLUE 1000): four rings of
  * cloud11.tga, 21 segments each, 7 to 4 units out and 28 to 13 units up, leaning out at 80 to 100 degrees; each
  * ring's first segment leads the rest round 5 degrees a segment, opening to half a circle, brightening for 12 ticks,
  * then widening and, after 50, fading. Gray is darkened (50, 50, 50; blend 6), blue is (100, 100, 255) and 3 units
@@ -434,7 +433,7 @@ function transformPoint(v, m) {
 }
 
 /**
- * Nova Explosing and Star Emperor's blasts (CStarEmperorEffect; EF_NOVAEXPLOSING 1202, EF_STAR_EMPEROR 1203): a
+ * Nova Explosing and Star Emperor's blasts (EF_NOVAEXPLOSING 1202, EF_STAR_EMPEROR 1203): a
  * sphere of boom.tga (6 bands of 12 quads) growing to about 17 units and turning, and a flat ring of ten
  * ring_white.tga quads widening out to 13 units (12 wide); Nova grows over 30 ticks, fading in and out, Star
  * Emperor over 60, shrinking back in its second half, with two fire pillar sounds.

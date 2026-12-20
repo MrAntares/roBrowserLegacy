@@ -376,8 +376,8 @@ class MapLoader {
 			if (ground && ground.version >= 1.8) {
 				world.water = ground.water;
 			} else {
-				// GroundGeometry::ImportWater: before GND 1.8 one zone holds the RSW's water, with the
-				// speed and pitch kept as whole numbers (GroundBase::SetWater)
+				// before GND 1.8 one zone holds the RSW's water, with the
+				// speed and pitch kept as whole numbers
 				const water = world.water;
 				water.ambientLit = water.type === 4;
 				water.zones = [
@@ -392,7 +392,7 @@ class MapLoader {
 				];
 			}
 			const compiledGround = ground.compile(world.water);
-			// Light under each walkable cell, for the actors (GroundGeometry::InitializeLighting)
+			// Light under each walkable cell, for the actors
 			compiledGround.lighting = ground.createLightingData(
 				loadedAltitude?.cells,
 				loadedAltitude?.width ?? 0,
@@ -437,7 +437,7 @@ class MapLoader {
 		let i, count;
 		const textures = [];
 
-		// Get water textures (GroundGeometry::UpdateWater: water%d%02d.jpg), 32 for each type drawn
+		// Get water textures (water%d%02d.jpg), 32 for each type drawn
 		const types = world.water.types || [];
 		types.forEach(type => {
 			const path = `data\\texture\\\xbf\xf6\xc5\xcd/water${type}`;
@@ -569,7 +569,7 @@ class MapLoader {
 					instanceColors[j % instanceCount] === undefined ? -1 : instanceColors[j % instanceCount]
 				);
 				for (index in meshes) {
-					// C3dActor::Prepare: the face colours are lit once, here
+					// the face colours are lit once, here
 					ModelLighting.bakeMesh(meshes[index], shadeType, color, light);
 					models.push({
 						texture: `data\\texture\\${object.textures[index]}`,
@@ -640,7 +640,7 @@ class MapLoader {
 					flag: flag,
 					vertOffset: offset * fcount,
 					vertCount: size * fcount,
-					// the client's sort key: the part's first vertex (CRenderer::Submit)
+					// the client's sort key: the part's first vertex
 					sortPos: alphaPart ? [object.mesh[0], object.mesh[1], object.mesh[2]] : null
 				};
 			}
@@ -699,7 +699,7 @@ class MapLoader {
 				filename: model.filename,
 				animLen: model.animLen,
 				frameRatePerSecond: model.frameRatePerSecond || 30,
-				// RSM1 and RSM2 advance their frames differently (C3dActorV1/V2::Update)
+				// RSM1 and RSM2 advance their frames differently
 				major: Math.floor(model.version),
 				instancePlayback: (model.instancePlayback || []).slice(),
 				instanceFlags: (model.instanceFlags || []).slice(),
@@ -745,7 +745,7 @@ class MapLoader {
 					posKeyframes: node.posKeyframes || [],
 					scaleKeyFrames: node.scaleKeyFrames || [],
 					textureAnimations: node.textureAnimations || null,
-					// RSM2: the node's whole transform within the model (C3dNodeV2)
+					// RSM2: the node's whole transform within the model
 					baseMatrix: node.baseMatrix ? Array.from(node.baseMatrix) : null
 				});
 			}

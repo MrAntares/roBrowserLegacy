@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/FloatingDust.js
  *
  * Specks rising round a character and fading at its feet (EF_RAIN_PARTICLE; EF_RAIN_PARTICLE2, of stone, with its
- * sound), 2 ids (CRagEffect's TexturedFloatingDust, its PP_ORBIT_FADE primitives moved by PrimOrbitFade and drawn by
- * RenderGlowSquare).
+ * sound), 2 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/FloatingDustDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: every 10 ticks for 1000, four more specks where the effect then is, each somewhere up to 32 from it,
  * 60 to 80 below its origin, facing the camera, 7 to 10 across, white or pink; each over a red one a tenth larger,

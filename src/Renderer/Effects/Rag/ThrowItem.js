@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/ThrowItem.js
  *
  * An item thrown from a character to its target in an arc, leaving a short trail: the Alchemist's throws (EF_THROWITEM
- * to EF_THROWITEM9: potions, bottles, a stone, coins...) and EF_THROWITEM10 (a coin), 11 ids (CRagEffect's
- * ThrowItem, its PP_THROWITEM primitive moved by PrimThrowItem and drawn by RenderFieldPanel).
+ * to EF_THROWITEM9: potions, bottles, a stone, coins...) and EF_THROWITEM10 (a coin), 11 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/ThrowItemDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: the item's picture, a small square facing the camera and turning (10 degrees a tick; the spun ones
  * 45), flies from the character's feet to the target (the effect's deltaPos) in so many steps: a 25th of the way
@@ -217,7 +214,7 @@ export class Thrown extends Primitive {
 		}
 	}
 
-	/** two triangles of the picture: the client's RenderTeiRect */
+	/** two triangles of the picture */
 	quad([one, two, three, four], alpha, color, blend, out) {
 		const channels = this.state.master.state.colorChannels;
 		const [red, green, blue] = color.map((value, channel) =>

@@ -198,7 +198,7 @@ export function loadTexture(gl, url, onload, onerror, options) {
  * @param {function} [onerror]
  * @param {object} [options]
  * @param {boolean} [pad] keep the image at its size in the top-left corner of the power-of-two texture, the
- *   rest transparent black, as the client's textures are (CTextureDX9::Upload into AdjustTextureDimensions'
+ *   rest transparent black, as the client's textures are (the client's texture upload
  *   size), instead of stretching it over the whole texture
  */
 function uploadTexture(gl, url, alpha, onload, onerror, options, pad = false) {

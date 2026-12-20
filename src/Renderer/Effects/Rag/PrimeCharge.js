@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/PrimeCharge.js
  *
  * Sparks drawn in from all round a character, which swirl round it on arriving: the Royal Guard's charges
- * (EF_PRIMECHARGE, EF_PRIMECHARGE2, EF_PRIMECHARGE3, EF_PRIMECHARGE4; CRagEffect's TexturedScatterSphere, its
- * PP_SPIRAL_COLLAPSE primitives moved by PrimSpiralCollapse and drawn by RenderBladeQuads): 4 ids.
+ * (EF_PRIMECHARGE, EF_PRIMECHARGE2, EF_PRIMECHARGE3, EF_PRIMECHARGE4): 4 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/PrimeChargeDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, sounds included,
- * and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, following the character:
  * - 160 sparks, each starting 70 away in a random direction (5 up), set off after up to 100 ticks; each flies in at
@@ -218,7 +215,7 @@ export class Sparks extends Primitive {
 		this.quad(corners, spark, color, out);
 	}
 
-	/** two triangles of the picture (the client's RenderTeiRect), round the spark's place */
+	/** two triangles of the picture, round the spark's place */
 	quad(corners, spark, color, out) {
 		const channels = this.state.master.state.colorChannels;
 		const [red, green, blue] = color.map((value, channel) =>

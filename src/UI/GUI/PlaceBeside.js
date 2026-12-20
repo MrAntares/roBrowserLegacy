@@ -1,7 +1,7 @@
 /**
  * UI/GUI/PlaceBeside.js
  *
- * UIWindow::PlaceBeside: put a window right of another one, or left of it
+ * Put a window right of another one, or left of it
  * when the right side has no room, level with its top and kept on screen.
  */
 

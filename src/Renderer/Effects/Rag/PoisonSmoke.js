@@ -3,12 +3,9 @@
  *
  * Green puffs rising round a character: Enchant Poison and the poison attack (EF_ENCHANTPOISON, EF_PATTACK), and
  * the poison smoke (EF_POISONSMOKE, EF_POISONSMOKE2), Detoxify's white ones (EF_DETOXICATION) and Enchant Deadly
- * Poison's (EF_EDP): 6 ids (CRagEffect's PoisonAttack, Detoxication and EnchantPoison2, their PP_3DPARTICLE primitives
- * moved by Prim3DParticle and drawn by RenderSegmentSprites2).
+ * Poison's (EF_EDP): 6 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/PoisonSmokeDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, sounds included,
- * and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, where the character was when it began (it does not follow):
  * - every 5 ticks (the smoke: every 9) a puff, the sprite 이펙트\particle3 playing its action over and over (a frame

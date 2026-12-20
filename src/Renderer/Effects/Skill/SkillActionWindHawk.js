@@ -1,15 +1,14 @@
 /**
  * Renderer/Effects/Skill/SkillActionWindHawk.js
  *
- * The Wind Hawk's skill actions (the client's Contents/Skills/SkillActionWindHawk.cpp):
+ * The Wind Hawk's skill actions:
  * - Gale Storm: the storm (EF_GALE_STORM, as long as the level says) at the target, a hit on each damage;
  * - Calamity Gale: its effect on the caster;
  * - Crescive Bolt: cast and attack motions of its own, no skill arrow; on the hit, the bolt from the caster
  *   toward the target when the caster's attack lands, a hit on each damage;
  * - Wild Walk: its effect and EF_WH_WILD_WALK on the caster, on each damage a hit turned from the caster.
  *
- * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked call by call against the reference port
- * (tests/renderer/SkillActionsWindHawkDiff.test.js).
+ * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked call by call against the client's own calls.
  */
 
 import { CSkillAction } from './SkillActionCommon.js';
@@ -108,7 +107,7 @@ export const classes = {
 	CSkillAction_WH_WILD_WALK
 };
 
-/** SkillActionRegistrar (SkillActionWindHawk.cpp's end): skill id -> class */
+/** The skill action registrar: skill id -> class */
 export const registry = {
 	5328: 'CSkillAction_WH_CALAMITYGALE', // WH_CALAMITYGALE
 	5330: 'CSkillAction_WH_GALESTORM', // WH_GALESTORM

@@ -1,7 +1,7 @@
 /**
  * UI/Components/SlotMachine/SlotMachineState.js
  *
- * The pet taming lure's animation, as UIPetTamingDeceiveWnd (WID_PETTAMINGDECEIVEWND) runs it:
+ * The pet taming lure's animation, as its window (WID_PETTAMINGDECEIVEWND) runs it:
  * one step per frame the client draws (60 a second), Paint advancing SlotMachine.act and
  * OnProcess closing the window two seconds after the reels stop.
  *
@@ -20,7 +20,6 @@ export const FRAME_FAILURE = 3;
 
 export default class SlotMachineState {
 	constructor() {
-		// UIPetTamingDeceiveWnd::UIPetTamingDeceiveWnd
 		this.delay = 1;
 		this.state = 0;
 		this.tick = 0;
@@ -30,13 +29,13 @@ export default class SlotMachineState {
 		this.started = false;
 	}
 
-	/** The action frame shown now (m_tick / m_delay) */
+	/** The action frame shown now (tick / delay) */
 	get current() {
 		return Math.floor(this.tick / this.delay);
 	}
 
 	/**
-	 * OnLBtnDown: the first click starts the reels (action 1, heading for frame 7)
+	 * A left click: the first click starts the reels (action 1, heading for frame 7)
 	 *
 	 * @return {boolean} true when the click starts them, so the capture request goes out
 	 */

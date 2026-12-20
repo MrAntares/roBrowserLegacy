@@ -50,8 +50,8 @@ mat4 Project( mat4 mat, vec3 pos) {
     return mat;
 }
 
-// The same as SpriteRenderer.vs: the depth (NDC) CRenderObject::PrepareSprite gives a point of the sprite
-// The client's sprite layer index (CRenderObject::PrepareSprite's layer: body 0, head 1, ...): entities
+// The same as SpriteRenderer.vs: the depth (NDC) the client gives a point of the sprite
+// The client's sprite layer index (body 0, head 1, ...): entities
 // number their layers from zIndex 150 (after the effects), the rest from 1. Not the zIndex itself, which
 // would put every entity sprite 15 layers nearer than the client does, in front of what the client draws
 // over it (a Sura's front spirit spheres, say).
@@ -62,7 +62,7 @@ float spriteLayer(float zIndex) {
 // An entity's sprites (zIndex 150 on, and the halo and ghosts drawn under it from 50) keep the zIndex push only
 // relative to the body's 150: clientSpriteDepth already is the client's depth, and the whole push put the body
 // about two client units nearer than the client does, in front of the effects the client draws over its lower
-// half (Heal's column over the robe, CHealEffect)
+// half (Heal's column over the robe)
 float entityZindexBase(float zIndex) {
     return zIndex >= 50.0 ? 150.0 : 0.0;
 }
@@ -71,7 +71,7 @@ float clientSpriteDepth(vec4 viewCenter, float layer) {
     vec4 centerClip = uProjectionMat * viewCenter;
     float below = centerClip.y / centerClip.w - gl_Position.y / gl_Position.w;
     float depth = max(-viewCenter.z + below * uSpriteDepthSlope, 0.000001);
-    // its rhw is then raised by (layer + 3) * g_cameraScaleY + distanceScale * g_cameraScaleX, distanceScale
+    // its rhw is then raised by (layer + 3) * the camera's Y scale + distanceScale * its X scale, distanceScale
     // going with the actor's own rhw: a sprite lies a few client units (5 a world unit) nearer than its
     // place, in front of the effects drawn at the actor
     float rhw = 0.2 / depth + uSpriteRhwBias.x + uSpriteRhwBias.y * clamp(layer, 0.0, 15.0)

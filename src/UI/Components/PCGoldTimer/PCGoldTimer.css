@@ -1,4 +1,4 @@
-/* UIWindowMgr::EnsureWindow: 292px from the right edge (left of the cash shop button), 11px down */
+/* The window's place: 292px from the right edge (left of the cash shop button), 11px down */
 :host {
 	right: 238px;
 	top: 11px;
@@ -19,7 +19,7 @@
 	background-color: transparent;
 	background-repeat: no-repeat;
 	padding: 0;
-	/* UIMileageWnd::Paint: white outlined in black, 12px */
+	/* White outlined in black, 12px */
 	color: white;
 	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
 	font-size: 12px;

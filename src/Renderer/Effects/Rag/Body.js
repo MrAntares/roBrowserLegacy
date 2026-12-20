@@ -7,11 +7,10 @@
  * phase (baby and giant bodies, the quaking, jumping, landing, spined, kicked and pressed bodies, Asura's outline,
  * Taekwon's readiness, running), light it (Aura Blade, Light Blade, Assumptio), play its damage marks or sounds, leave
  * copies of it behind (Kagemusya, Escape) or a Bio5 plant, or nothing at all (Blast Mine, Rain, Telekinesis hit,
- * Stop Run, the flower casts, the rolling cast), 78 ids (cases of CRagEffect's OnProcess, OnProcess2 and OnProcess3 that launch no
- * primitive).
+ * Stop Run, the flower casts, the rolling cast), 78 ids.
  *
- * Written for roBrowser to do what the official client does. tests/renderer/BodyDiff.test.js checks every id against
- * the reference port of its CRagEffect case, tick by tick: the character's flags, phases, angle, motion state and
+ * Written for roBrowser to do what the official client does, checked tick by tick against the client's
+ * own effects: the character's flags, phases, angle, motion state and
  * colours, the messages sent to it and to the game, and the sounds.
  *
  * The character's flags are cleared by the game each time it draws it; an effect adds a flag bit it lacks (by adding:

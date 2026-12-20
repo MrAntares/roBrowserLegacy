@@ -14,7 +14,7 @@
  *  - the skill is not in NO_MOTION_EFFECT_RANGES;
  *  - the packet's level is not -2.
  *
- * The tables follow CSession::GetSkillActionInfo2 (SkillActionInfo.cpp): a
+ * The tables follow the client's skill action info: a
  * skilleffectinfo row's beginEffectID first (only Kagerou/Oboro skills and
  * ECLAGE_RECALL have one), then the switch, then none for 5401-5507,
  * 6001-6006 and 6525-6606, else EF_BASH.

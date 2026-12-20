@@ -3,15 +3,12 @@
  *
  * Streaks of light racing along the ground past a caster, towards where it strikes: Acid Demonstration's
  * (EF_CHEMICAL2DASH3, EF_CHEMICAL2DASH4), Gate of Hell's (EF_NEW_GATEOFHELL), Cross Impact's (EF_NEW_CROSSIMPACT_HIT,
- * EF_ABC_CROSSIMPACT_LINE) and Chasing Break's (EF_ABC_CHASING_LINE) (CRagEffect's LineStreakTextured), and the
- * chemical ones' (EF_CHEMICAL3, EF_CHEMICAL4, EF_CHEMICAL2DASH, EF_CHEMICAL2DASH2; LineStreakLayered), EF_CHEMICAL3S
- * (LineStreakKind: dark blue, on top) and Triple Attack's (EF_NEW_TRIPLEATTACK; LineStreak: the blue ones' sizes on
- * line3y), and the Druid's swirls (EF_CRUEL_BITE_LINE, EF_QUILL_SPEAR_LINE; TexturedSwirl): 14 ids, their
- * PP_CHEMICAL3 primitive moved by PrimChemical3 and drawn by RenderGroundBar.
+ * EF_ABC_CROSSIMPACT_LINE) and Chasing Break's (EF_ABC_CHASING_LINE), and the
+ * chemical ones' (EF_CHEMICAL3, EF_CHEMICAL4, EF_CHEMICAL2DASH, EF_CHEMICAL2DASH2), EF_CHEMICAL3S
+ * (dark blue, on top) and Triple Attack's (EF_NEW_TRIPLEATTACK: the blue ones' sizes on
+ * line3y), and the Druid's swirls (EF_CRUEL_BITE_LINE, EF_QUILL_SPEAR_LINE): 14 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/LineStreakDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: on its first tick the effect sends out bundles of 4 streaks (8 or so bundles), each streak a strip of
  * the picture 6 above the ground, running the way from the caster to the effect's target, off to one side of the
@@ -164,7 +161,7 @@ export class Streaks extends Primitive {
 	}
 
 	/**
-	 * the swirling streaks (the client's TexturedSwirl): white to grey, their numbers drawn in their own order
+	 * the swirling streaks (the client's swirl): white to grey, their numbers drawn in their own order
 	 * @param {string} picture
 	 * @param {number} clockwise 1 on one side of the caster, 0 on the other
 	 * @param {number} angle their heading
@@ -249,7 +246,7 @@ export class Streaks extends Primitive {
 		this.quad(corners, streak, out);
 	}
 
-	/** two triangles of the picture: the client's RenderTeiRect */
+	/** two triangles of the picture */
 	quad([one, two, three, four], streak, out) {
 		const onTop = streak.color >= 30 && streak.color < 125;
 		const channels = this.state.master.state.colorChannels;

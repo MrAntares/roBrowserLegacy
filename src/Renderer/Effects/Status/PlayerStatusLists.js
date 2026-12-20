@@ -1,13 +1,12 @@
 /**
  * Renderer/Effects/Status/PlayerStatusLists.js
  *
- * Which of the player's status changes reach the client's AM_STATUS_CHANGE (CGameActor::PlayerStatusChangeSent).
- * CGameMode::ApplyStatusChange (GameModePackets.cpp) and CGameMode::ReceiveStatusChangeNotice (GameModeNotices.cpp,
+ * Which of the player's status changes reach the client's AM_STATUS_CHANGE.
+ * The client's status change handler and its notice handler (
  * ZC_MSG_STATE_CHANGE) send it to the player only from their last line: a status whose case in their on or off
  * switch returns, or that falls to a default that returns, never gets there.
  *
- * Written for roBrowser to do what the official client does, checked against the reference port
- * (tests/renderer/StatusChangeEffectsDiff.test.js).
+ * Written for roBrowser to do what the official client does, checked against the client.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -79,19 +78,19 @@ const NOTICE_OFF_ALSO = new Set([
 	EFST.ABYSSFORCEWEAPON
 ]);
 
-/** CSkillActionMgr::HasEfstAction: the default case of the switches that go on for a status's CEfstAction */
+/** The skill action manager's HasEfstAction: the default case of the switches that go on for a status's efst action */
 function hasEfstAction(actor, type) {
 	return rt.classMethod('CSkillActionMgr', 'GetInstance').call(actor).HasEfstAction(type);
 }
 
 /**
- * CGameActor::PlayerStatusChangeSent: whether the packet handler's last line sends AM_STATUS_CHANGE to the player.
- * For a status with no case of its own, ApplyStatusChange's on switch and ReceiveStatusChangeNotice's off switch go
- * on if it has a CEfstAction; their other two switches return.
+ * Whether the packet handler's last line sends AM_STATUS_CHANGE to the player.
+ * For a status with no case of its own, the status change handler's on switch and the notice handler's off switch go
+ * on if it has an efst action; their other two switches return.
  *
  * @param {number} type EFST_* id
  * @param {number} on
- * @param {number} notice ZC_MSG_STATE_CHANGE (ReceiveStatusChangeNotice), else ApplyStatusChange
+ * @param {number} notice ZC_MSG_STATE_CHANGE, else a status change
  * @return {boolean}
  */
 export function PlayerStatusChangeSent(type, on, notice) {
@@ -107,6 +106,6 @@ export function PlayerStatusChangeSent(type, on, notice) {
 		}
 		cased = APPLY_ON.has(type);
 	}
-	// the default of ApplyStatusChange's on switch and ReceiveStatusChangeNotice's off switch: the status's CEfstAction
+	// the default of the on switch and the off switch: the status's efst action
 	return cased || hasEfstAction(this, type);
 }

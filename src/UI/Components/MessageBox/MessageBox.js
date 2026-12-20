@@ -1,9 +1,9 @@
 /**
  * UI/Components/MessageBox/MessageBox.js
  *
- * The client's message box (UIMessageBox), which UIWindowMgr::Confirm and
- * AddMessageBox open: a frame window with the title bar, the white panel,
- * the text in a UITextViewer and an OK button, or OK and Cancel.
+ * The client's message box, which the confirm and
+ * add-message-box calls open: a frame window with the title bar, the white panel,
+ * the text in a text viewer and an OK button, or OK and Cancel.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -29,7 +29,7 @@ export const HEIGHT = 120;
 const MSI_MESSAGEWND_TITLE = 3477;
 
 /**
- * UIMessageBox::Configure: where its buttons go, and how long its lines are
+ * Configure: where its buttons go, and how long its lines are
  *
  * @param {number} count - 1 (OK) or 2 (OK and Cancel)
  * @param {number} [width]
@@ -61,7 +61,7 @@ export function messageBoxPosition(screenWidth, screenHeight) {
 }
 
 /**
- * The text as UITextViewer shows it: wrapped, with a colour code carried
+ * The text as the client's text box shows it: wrapped, with a colour code carried
  * to the lines after it
  *
  * @param {string} text

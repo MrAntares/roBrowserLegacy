@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/StormLight.js
  *
  * Specks of light rising round a character after a Storm Kick (EF_STORMKICK4; EF_STORMKICK5, which also sets
- * the character's motion), 2 ids (CRagEffect's WhiteLightTrail, its PP_PEONGUP primitives moved by PrimPeongUp and
- * drawn by RenderPeongUp).
+ * the character's motion), 2 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/StormLightDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound and what
- * it does to the character, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: 120 specks facing the camera, 2 to 2.5 across, pale blue, added, each 3.5 out from where the effect
  * was made, up to 7 up; each waits up to 25 ticks, then brightens 5 a tick (from its 30th, fades 2 a tick) and rises

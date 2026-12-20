@@ -8,7 +8,7 @@ const { actorFor, RAG_TICK_MS } = await import('Renderer/Effects/RagEffect/RagEf
 const { fadeTint } = await import('Renderer/Effects/RagEffect/ActorLookRenderer.js');
 
 // An effect's tint on a roBrowser entity steps back to white by 8 a tick, as
-// the client's CPc::OnProcess does, from the entity's own render call.
+// the client does, from the entity's own render call.
 
 function fakeEntity() {
 	const entity = {

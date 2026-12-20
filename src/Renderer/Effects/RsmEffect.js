@@ -110,9 +110,9 @@ function getRotationAtFrame(ctx, rotKeyframes, frame, animLen) {
 }
 
 /**
- * A C3dNodeV1's rotation keys as the client samples them (LegacyRotationTrack::Sample, ModelAnimation.cpp): the pair
+ * A v1 node's rotation keys as the client samples them: the pair
  * around the frame by an amount it does not clamp (a frame before the second key extrapolates from the first two:
- * a trap's frame 3), and no rotation past the last key, with ModelRotationKey::Interpolate's weights
+ * a trap's frame 3), and no rotation past the last key, with the keys' interpolation weights
  *
  * @return {Float32Array|null} null for no rotation
  */
@@ -439,7 +439,7 @@ function generate_mesh_SMOOTH(node, vert, shadeGroup, mesh) {
 }
 
 /**
- * A node's transform at a frame, after its parent's: C3dNodeV1::Draw draws each child with its parent's transform
+ * A node's transform at a frame, after its parent's: the client draws each child with its parent's transform
  * composed in (combined.Compose(this->transform, parent)), as the static Node.calcBoundingBox chains node.matrix.
  * Without it an animated model's child stood apart from its parent (Skid Trap's sign off its plank).
  *
@@ -448,7 +448,7 @@ function generate_mesh_SMOOTH(node, vert, shadeGroup, mesh) {
  * @param {mat4|null} parentMatrix the parent's transform at this frame
  * @param {number} frame
  * @param {number} animLen
- * @param {boolean} client the client's legacy key sampling (a trap's held frame, CSkill::ShowModel)
+ * @param {boolean} client the client's legacy key sampling (a trap's held frame)
  * @param {mat4} nodeMatrix out
  */
 function getNodeTransformAtFrame(ctx, node, parentMatrix, frame, animLen, client, nodeMatrix) {
@@ -716,7 +716,7 @@ class RsmEffect {
 	constructor(params) {
 		this.position = params.Inst.position;
 		this.size = params.effect.size || 1;
-		// a row may name its extension: CSkill::GetModelName's 4th job traps are .rsm2
+		// a row may name its extension: the 4th job traps are .rsm2
 		this.filename = 'data\\model\\' + params.effect.file + (/\.rsm2?$/i.test(params.effect.file) ? '' : '.rsm');
 		this.objects = [];
 		this.buffer = null;
@@ -729,19 +729,19 @@ class RsmEffect {
 		this.globalParameters = {
 			position: new Float32Array(3),
 			rotation: new Float32Array(3),
-			// a row's own scale: 0.2 is the model at its native size (a map's models, RSW / 5), as CSkill::ShowModel draws it
+			// a row's own scale: 0.2 is the model at its native size (a map's models, RSW / 5), as the client draws it
 			scale: (k => new Float32Array([-k, -k, k]))(params.effect.scale || 0.075),
 			filename: null
 		};
 		this._Params = params;
 		this._scratch = createScratch();
-		// CSkill::ShowModel: a trap's model stands at frame 3 (Animate(3.0), playback 0) until the unit plays it once
+		// A trap's model stands at frame 3 (Animate(3.0), playback 0) until the unit plays it once
 		this.modelFrame = params.effect.modelFrame;
 		this.playTick = -1;
 	}
 
 	/**
-	 * CSkill::SendMsg AM_SKILL / AM_SETJOB (the trap goes off): m_model->playback = MODEL_PLAYBACK_ONCE
+	 * AM_SKILL / AM_SETJOB (the trap goes off): playback = MODEL_PLAYBACK_ONCE
 	 *
 	 * @param {number} tick
 	 */
@@ -752,8 +752,8 @@ class RsmEffect {
 	}
 
 	/**
-	 * The frame CSkill's model is at (C3dActorV1/V2::Update, MODEL_PLAYBACK_ONCE). V1 steps its frame from 0 by
-	 * speed * 100 (SetSpeed(1) keeps 1/3: 33) an update, an update a GetTickCount change (15.625 ms), and holds
+	 * The frame a trap's model is at (MODEL_PLAYBACK_ONCE). V1 steps its frame from 0 by
+	 * speed * 100 (a speed of 1 keeps 1/3: 33) an update, an update a tick-count change (15.625 ms), and holds
 	 * animationLength - 1; V2 is (tick - startTick) ms, the actor made when the model showed, up to its duration - 1,
 	 * at framesPerSecond.
 	 *

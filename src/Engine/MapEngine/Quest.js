@@ -199,7 +199,7 @@ function onDeleteQuest(pkt) {
  * Initialize
  */
 /**
- * The adventure guide's quests: completed or not (CGameMode::ReceiveQuestStates)
+ * The adventure guide's quests: completed or not
  *
  * @param {object} pkt - PACKET.ZC.QUEST_STATUS_LIST
  */

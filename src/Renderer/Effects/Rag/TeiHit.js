@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/TeiHit.js
  *
- * Sparks flying off a hit (EF_TEIHIT2; EF_BACKSTAP, more of them, with its sound), 2 ids (CRagEffect's TEIHIT2, its
- * PP_TEIHIT2 primitives moved by PrimTeiHit2 and drawn by RenderFieldPanel).
+ * Sparks flying off a hit (EF_TEIHIT2; EF_BACKSTAP, more of them, with its sound), 2 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/TeiHitDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: sets of four sparks (5 sets; Backstab's 20) at where the effect points to (its deltaPos), 8 up;
  * each waits 31 to 40 ticks, then flies off away from the character (within 30 degrees), 0.75 to 1.25 a tick, rising

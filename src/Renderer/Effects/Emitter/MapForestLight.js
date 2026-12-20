@@ -5,10 +5,7 @@
  * falling through Glast Heim's, Umbala's and Gefenia's roofs and trees), placed by a map's .rsw; and two that
  * glow up and fade on a character, EF_FORESTLIGHT5 and EF_ITEM_LIGHT.
  *
- * Written for roBrowser to draw what the official client draws. It is checked triangle by triangle against
- * the reference port of the client's effect (CRagEffect's ForestLight, its PP_FOREST primitive), frame by
- * frame (tests/renderer/MapForestLightDiff.test.js), and against the client's own frames
- * (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * How a shaft is drawn:
  * - Four five-sided tubes of effect\cloud11.tga, from the spot up to a point 300 above it and 70 back on x

@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/AcidDemon.js
  *
- * Acid Demonstration's wall (EF_ACIDDEMON), 1 id (its own CRagEffect case and TexturedFireWall, its PP_ACIDDEMON
- * rings moved by PrimAcidDemon and drawn by Render3DCasting, CastRing.js' acid).
+ * Acid Demonstration's wall (EF_ACIDDEMON), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/AcidDemonDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound and its
- * message, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: a wall of effect\ring_black.tga (magenta, tint 13) where the character stood at its first tick,
  * three bands of 315 degrees a quarter turn apart, 2.4 to 3 out, leaning 70, 57 and 45 degrees and 25, 22 and 19 tall,

@@ -20,7 +20,7 @@ uniform sampler2DArray uRGBAAtlas;
 uniform sampler2D uPaletteAtlas;
 uniform vec2 uIndexAtlasSize;
 
-// The client's depth-sorted alpha queue (CRendererDX9::DrawDepthSortedAlphaQueue) is drawn twice, against an
+// The client's depth-sorted alpha queue is drawn twice, against an
 // alpha reference of 159: 1 keeps the fragments at or over it, 2 those under it, 0 every fragment
 uniform int uAlphaPass;
 

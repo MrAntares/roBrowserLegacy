@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { spriteScale } from 'DB/Jobs/JobClassification.js';
 
-describe('Job sprite scale (CSession::GetSkillFactor)', () => {
+describe('Job sprite scale', () => {
 	it('is 1 for every job that is not a baby', () => {
 		for (const job of [0, 7, 23, 1002, 4008, 4054, 4218, 4252, 4302, 4351, 4353]) {
 			expect(spriteScale(job)).toBe(1);

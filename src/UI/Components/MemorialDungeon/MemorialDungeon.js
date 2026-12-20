@@ -1,10 +1,10 @@
 /**
  * UI/Components/MemorialDungeon/MemorialDungeon.js
  *
- * The memorial dungeon window (UIMemorialDunWnd, WID_MEMORIALDUNWND): the
+ * The memorial dungeon window (WID_MEMORIALDUNWND): the
  * instance the party is queued for, its entry deadline once it is ready, and
  * its time limit while it runs. Engine/MapEngine/MemorialDungeon.js keeps
- * the state the client keeps in CSession from the ZC_MEMORIALDUNGEON_*
+ * the state the client keeps from the ZC_MEMORIALDUNGEON_*
  * packets; this draws it.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -26,7 +26,7 @@ import htmlText from './MemorialDungeon.html?raw';
 import cssText from './MemorialDungeon.css?raw';
 
 /**
- * Client message ids (MSGSTRINGID.h)
+ * Client message ids
  */
 const MSI = {
 	TIME_TYPE2: ['MSI_TIME_TYPE2', 1260],
@@ -68,7 +68,6 @@ const BODY_TOP = 17;
 
 /**
  * CZ_MEMORIALDUNGEON_COMMAND: the party leader destroys the instance
- * (CGameMode MM_MEMORIALDUNGEON_COMMAND)
  */
 const COMMAND_DESTROY = 3;
 
@@ -77,7 +76,7 @@ const MemorialDungeon = new GUIComponent('MemorialDungeon', cssText);
 MemorialDungeon.render = () => htmlText;
 
 /**
- * The dungeon, as CSession keeps it
+ * The dungeon, as the client keeps it
  */
 MemorialDungeon.info = {
 	name: '',
@@ -88,18 +87,17 @@ MemorialDungeon.info = {
 };
 
 /**
- * g_session.memorialWindowOpen: shown again after a map change
+ * Whether the window is shown again after a map change
  */
 MemorialDungeon.windowOpen = false;
 
 /**
- * The window exists (shown or hidden by its close button), as the client's
- * g_windowMgr.memorialDunWnd
+ * The window exists (shown or hidden by its close button), as in the client
  */
 MemorialDungeon.created = false;
 
 /**
- * g_session.memorialWindowX/Y, null until moved
+ * Where the window was left, null until moved
  */
 MemorialDungeon.position = null;
 
@@ -132,7 +130,7 @@ MemorialDungeon.onAppend = function onAppend() {
 };
 
 /**
- * UIMemorialDunWnd::Move: remember where it was left
+ * Remember where it was left
  */
 MemorialDungeon.onDragEnd = function onDragEnd() {
 	this.position = {
@@ -142,7 +140,7 @@ MemorialDungeon.onDragEnd = function onDragEnd() {
 };
 
 /**
- * UIWindowMgr::MakeWindow(WID_MEMORIALDUNWND): no window without a dungeon;
+ * Makes the window: no window without a dungeon;
  * placed where it was left, or at (0, 310), when first made
  *
  * @return {object|null} the window, null when there is no dungeon
@@ -194,7 +192,7 @@ MemorialDungeon.close = function close() {
 
 /**
  * A map change destroys every window; the client makes this one again when
- * it was open (CGameMode::OnInit)
+ * it was open
  */
 MemorialDungeon.onMapLoaded = function onMapLoaded() {
 	this.created = false;
@@ -245,7 +243,7 @@ function drawCentered(body, y, text) {
 }
 
 /**
- * UM_REFRESH: UIMemorialDunWnd::ArrangeButtons, then its Paint
+ * UM_REFRESH: the buttons are arranged, then it is painted
  */
 MemorialDungeon.refresh = function refresh() {
 	if (!this.__active) {
