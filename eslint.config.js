@@ -106,7 +106,8 @@ export default [
         FileReaderSync: 'readonly',  
         importScripts: 'readonly',  
         Buffer: 'readonly',  
-        ROConfig: 'readonly',  
+        ROConfig: 'readonly',
+        ROBrowser: 'readonly',
         SEEK_CUR: 'readonly',  
         SEEK_SET: 'readonly',  
         SEEK_END: 'readonly'  
