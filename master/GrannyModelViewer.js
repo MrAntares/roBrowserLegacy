@@ -389268,14 +389268,6 @@ var init_WarlockSphere = __esmMin((() => {
 }));
 // src/Renderer/Effects/RagEffect/RagEffectIds.js
 /**
-* @param {number} id EF_*
-* @return {boolean} whether the id's replay drew and matched the client's (VERIFIED_IDS): not only one
-*   that matched it drawing nothing (MATCHED_SILENT_IDS), whose drawing with a target is not compared yet
-*/
-function drawsVerified(id) {
-	return VERIFIED_IDS.has(id);
-}
-/**
 * @param {boolean} [all] every converted id, not only the verified ones
 * @return {Array<number>}
 */
@@ -409358,9 +409350,9 @@ var init_EffectTable = __esmMin((() => {
 	ALL_CONVERTED = ["all", "override"].includes(Configs.get("ragEffects"));
 	for (const id of ragEffectIds(ALL_CONVERTED)) {
 		if (SONG_IDS.has(id)) continue;
-		if (ALL_CONVERTED || drawsVerified(id) || !(id in EffectTable)) playClientEffect(id, "RAG");
+		if (ALL_CONVERTED || !(id in EffectTable)) playClientEffect(id, "RAG");
 	}
-	for (const id of CLIENT_EFFECT_IDS) playClientEffect(id, "CEFFECT");
+	for (const id of CLIENT_EFFECT_IDS) if (ALL_CONVERTED || !(id in EffectTable)) playClientEffect(id, "CEFFECT");
 }));
 // src/DB/Bootstrap/DBLoadPlan.js
 function createDBLoadPlan(DB, context) {
