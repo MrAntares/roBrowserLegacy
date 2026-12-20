@@ -6,8 +6,6 @@ on:
     workflow_run:
         workflows: [Devin Review Labeler Trigger]
         types: [completed]
-    pull_request_target:
-        types: [opened, synchronize, reopened, ready_for_review]
     # Resolving/unresolving a review thread is a webhook event but NOT an Actions
     # trigger, so the only way to notice it is to re-scan open PRs periodically.
     schedule:
@@ -88,7 +86,7 @@ jobs:
                           const clean = /Devin Review:\s*No Issues Found/i;
                           const cleanReview = prData.reviews.nodes.some(r => isDevin(r) && clean.test(r.body || ''));
                           const cleanComment = prData.comments.nodes.some(c => isDevin(c) && clean.test(c.body || ''));
-                          want = (cleanReview || cleanComment) ? ['Devin Check Passed'] : ['Need Review'];
+                          want = (cleanReview || cleanComment) ? ['Devin Check Passed'] : ['Review Needed'];
                         }
 
                         for (const label of MANAGED.filter(l => !want.includes(l) && labels.includes(l))) {
