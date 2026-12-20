@@ -1,15 +1,11 @@
 /**
  * Renderer/Effects/Rag/Blast.js
  *
- * The bursting spheres (the client's PP_3DSPHERE primitive, moved in CEffectPrim's Process and drawn by
- * RenderSphere) with their flat rings (Ripple's), and the effects made of them: Magnum Break's blast
- * (EF_MAGNUMBREAK), Water Ball's burst (EF_WATERBALL3) and the barrier (EF_BARRIER), 3 ids (CRagEffect's MagnumBreak
- * and WaterBallBurst, and its own EF_BARRIER case), and Cart Revolution's (cartBlast, for StrEffect.js'
+ * The bursting spheres (the client's PP_3DSPHERE primitive) with their flat rings (Ripple's), and the effects made of them: Magnum Break's blast
+ * (EF_MAGNUMBREAK), Water Ball's burst (EF_WATERBALL3) and the barrier (EF_BARRIER), 3 ids, and Cart Revolution's (cartBlast, for StrEffect.js'
  * EF_CARTREVOLUTION).
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/BlastDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * A sphere is 100 triangles, ten slices of 36 degrees round by five from the bottom up, of one texture wrapped once
  * round it, unblended (its triangles keep the blends they were made with, none), its radius growing by its speed,
@@ -244,7 +240,7 @@ export class BlastEffect extends Effect {
 }
 
 /**
- * Cart Revolution's blast (the client's CartRevolution, at its 7th and 20th ticks): Magnum Break's, smaller
+ * Cart Revolution's blast (at its 7th and 20th ticks): Magnum Break's, smaller
  * @param {RagEffect} effect
  */
 export function cartBlast(effect) {

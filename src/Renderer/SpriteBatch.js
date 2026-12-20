@@ -11,8 +11,8 @@
  * with one drawArraysInstanced, in the order the sprites were recorded, so
  * blending and depth come out as they did one sprite at a time.
  *
- * The sprites (not the shadows) are drawn twice, as the client draws its depth-sorted alpha queue
- * (CRendererDX9::DrawDepthSortedAlphaQueue): first the fragments whose alpha is 159 or more, writing depth,
+ * The sprites (not the shadows) are drawn twice, as the client draws its depth-sorted alpha queue:
+ * first the fragments whose alpha is 159 or more, writing depth,
  * then the rest without writing it. A sprite's soft edge so never hides what is drawn after it.
  *
  * Two things make consecutive sprites share a run:
@@ -457,8 +457,8 @@ class SpriteBatch {
 		 * @param {object} queue
 		 * @param {number} base its first instance in the upload
 		 * @param {number} pass 0 every fragment as recorded; 1 the fragments at or over the client's 159, as
-		 * recorded; 2 those under it, without depth (CRendererDX9::DrawDepthSortedAlphaQueue). An additive run
-		 * is drawn whole in the first pass: the client queues it apart (DrawDepthSortedAdditiveQueue).
+		 * recorded; 2 those under it, without depth. An additive run
+		 * is drawn whole in the first pass: the client queues it apart.
 		 */
 		const play = (queue, base, pass) => {
 			let blend = _glState.blendOne;

@@ -17,8 +17,8 @@ import glMatrix from 'Utils/gl-matrix.js';
 const { vec3, vec4 } = glMatrix;
 
 /**
- * A lightmap channel as the client draws it: GroundLightmapSet::Build uploads the lightmaps as A4R4G4B4
- * (TextureFormat 1, SurfaceDX9's PackColorA4R4G4B4 keeps the top four bits), which DX9 samples as n / 15. The
+ * A lightmap channel as the client draws it: the client uploads the lightmaps as A4R4G4B4
+ * (texture format 1, keeping the top four bits), which DX9 samples as n / 15. The
  * common half shadow (alpha 128) then darkens the ground to 136 / 255, not 128 / 255.
  *
  * @param {number} value 0-255
@@ -64,7 +64,7 @@ class GND {
 		this.tiles = this.parseTiles();
 		this.surfaces = this.parseSurfaces();
 
-		// Read water-related parameters (CGndRes::ReadWater): a default record and the split of the map into
+		// Read water-related parameters (as the client reads them): a default record and the split of the map into
 		// zones, then 1.8 a level per zone (the other values are the default's) and 1.9 a full record per zone
 		if (this.version >= 1.8) {
 			const readRecord = () => ({
@@ -79,8 +79,8 @@ class GND {
 			this.water = { ...defaults };
 			this.water.splitWidth = this.fp.readLong();
 			this.water.splitHeight = this.fp.readLong();
-			// GroundGeometry::DrawWaterCell lights the water with the map's ambient when the default type is 4;
-			// 1.9 never sets that default (CGndRes::ReadWater keeps it only for 1.8)
+			// The client lights the water with the map's ambient when the default type is 4;
+			// 1.9 never sets that default (the client keeps it only for 1.8)
 			this.water.ambientLit = this.version < 1.9 && this.water.type === 4;
 			this.water.zones = [];
 			const count = this.water.splitWidth * this.water.splitHeight;
@@ -289,7 +289,7 @@ class GND {
 					const [b, g, r, a] = tiles[cell.tile_up].color;
 					data.set([r, g, b, a], (x + y * width) * 4);
 				} else {
-					// GroundGeometry lights a corner whose cell has no top with white
+					// The client lights a corner whose cell has no top with white
 					data.set([255, 255, 255, 255], (x + y * width) * 4);
 				}
 			}
@@ -300,7 +300,7 @@ class GND {
 
 	/**
 	 * Light of each walkable cell, as RGB: the colour actors are drawn with
-	 * (GroundGeometry::InitializeLighting)
+	 * (as the client lights them)
 	 *
 	 * Each walkable cell (two to a ground tile each way) averages five lightmap samples, its own
 	 * and the four next to it; a sample is texel (1,1), (5,1), (1,5) or (5,5) of the tile's
@@ -547,7 +547,7 @@ class GND {
 		let tile, cell_a, cell_b, n, h_a, h_b;
 		let x, y;
 
-		// Water, a vertex list per zone (GroundGeometry::WaterPartition)
+		// Water, a vertex list per zone
 		const zones = waterInfo.zones && waterInfo.zones.length ? waterInfo.zones : [waterInfo];
 		const columns = zones.length > 1 ? waterInfo.splitWidth : 1;
 		const rows = zones.length > 1 ? waterInfo.splitHeight : 1;
@@ -587,8 +587,8 @@ class GND {
 					n = normals[x + y * width];
 					lightmap_atlas(tile.light);
 
-					// GroundGeometry::Build gives a top tile its corners in the order 0 1 2 3 (x, x + 1, then the next row),
-					// and DrawLightmapped draws them as a triangle strip: the cell splits on its 1-2 diagonal, not 0-3.
+					// The client gives a top tile its corners in the order 0 1 2 3 (x, x + 1, then the next row),
+					// and draws them as a triangle strip: the cell splits on its 1-2 diagonal, not 0-3.
 					// Where the 4 corners are not in one plane (cliff edges) the two splits differ in height.
 					mesh.push(
 						//      vec3 pos           |        vec3 normals          |     vec2 texcoords     |  vec2 lightcoord  |      vec2 tileCoords
@@ -666,7 +666,7 @@ class GND {
 						(y + 1.5) / height
 					);
 
-					// GroundGeometry::DrawWaterCell: the cell's zone gives the level, and the client draws the water
+					// The cell's zone gives the level, and the client draws the water
 					// on a frame where a ground corner is below the wave's middle height. Keep every cell the
 					// waves can reach; the shader drops the others each frame from the lowest corner.
 					const zone = waterZone(x, y);
@@ -675,7 +675,7 @@ class GND {
 					const lowest = Math.max(h_a[0], h_a[1], h_a[2], h_a[3]);
 
 					if (lowest > reach) {
-						// SetWaterTextureCoordinates: a texture covers 4x4 cells
+						// a texture covers 4x4 cells
 						const u0 = (x & 3) * 0.25,
 							v0 = (y & 3) * 0.25;
 						const u1 = u0 + 0.25,
@@ -741,7 +741,7 @@ class GND {
 					h_b = cell_b.height;
 					lightmap_atlas(tile.light);
 
-					// GroundGeometry: the normal is +z in the client when below.heights[0] <= heights[2], else -z
+					// The normal is +z in the client when below.heights[0] <= heights[2], else -z
 					// (roBrowser's normals are the client's negated). The corners take the top colour of the
 					// cells south (x) and south-east (x + 1).
 					const frontNormal = h_b[0] <= h_a[2] ? -1.0 : 1.0;
@@ -831,7 +831,7 @@ class GND {
 					h_b = cell_b.height;
 					lightmap_atlas(tile.light);
 
-					// GroundGeometry: +x in the client when right.heights[0] <= heights[2] (the client compares
+					// +x in the client when right.heights[0] <= heights[2] (the client compares
 					// with heights[2]); the corners take the top colour of the cells east (y) and south-east (y + 1)
 					const rightNormal = h_b[0] <= h_a[2] ? -1.0 : 1.0;
 

@@ -4,11 +4,7 @@
  * A map's magic circles: effect ids 650 (EF_MAP_MAGICZONE), 651 (EF_MAP_MAGICZONE2), 687 (EF_MAP_MAGICZONE3),
  * 688 (EF_MAP_MAGICZONE4), 695 (EF_GLOW4) and EF_GLOW_BLACK, placed by a map's .rsw.
  *
- * Written for roBrowser to draw what the official client draws. It is checked triangle by triangle against
- * the reference port of the client's effect (CRagEffect's Map_MagicZone, Map_Pika, WideTripleRingStack and
- * TexturedOrbitDust, their PP_MAPMAGICZONE, PP_3DAURA, PP_3DCASTING and PP_MAPPARTICLE primitives), frame by
- * frame (tests/renderer/MapMagicZoneDiff.test.js), and against the client's own frames
- * (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn:
  * - Circles: a texture on a square lying on the ground, turning a degree a tick. EF_MAP_MAGICZONE and
@@ -18,7 +14,7 @@
  *   the middle one turning back, in blue (55, 55, 255) at alpha 250, added to what is behind them, as big as
  *   the record's first parameter says (40 when it has none). EF_GLOW4 lays one, effect\glow04.bmp, 30 across,
  *   in green (105, 225, 105) at alpha 250, added. EF_GLOW_BLACK is EF_GLOW4 with effect\glow04_bk.bmp, all of it
- *   in orange (255, 115, 0): the colour its CRagEffect case gives its own colour channels each tick.
+ *   in orange (255, 115, 0): the colour its effect case gives its own colour channels each tick.
  * - EF_MAP_MAGICZONE's sparkle: two squares of effect\pikapika2.bmp lying on the ground, 23 degrees apart, at
  *   alpha 25, swelling and shrinking by a tenth of their size, half a round apart, once every 120 ticks.
  * - EF_MAP_MAGICZONE's rings: three rings of effect\ring_blue.tga (seven eighths of a circle, 21 panels
@@ -86,7 +82,7 @@ function randomBelow(range) {
 	return value >= 0 ? value : 0;
 }
 
-/** the client's SafeRandom: none drawn for a range of 0 */
+/** a random number below range, none drawn for a range of 0, as the client does */
 function safeRandom(range) {
 	return range === 0 ? 0 : randomBelow(range);
 }
@@ -186,7 +182,7 @@ class QuadPrimitive extends Primitive {
 }
 
 /**
- * A square lying on the ground, centred on the spot (the client's RenderSizedSquare, for one slot): its
+ * A square lying on the ground, centred on the spot (for one slot): its
  * corners a quarter turn apart from an angle, swollen by its swell (the sine of an angle, plus one, a tenth
  * of its size)
  */

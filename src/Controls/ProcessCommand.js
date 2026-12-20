@@ -1164,7 +1164,7 @@ if (Configs.get('development')) {
 				SakuraWeatherEffect.stop(ownerAID, Renderer.tick);
 				PokJukWeatherEffect.stop(ownerAID, Renderer.tick);
 				CloudWeatherEffect.stop(ownerAID, Renderer.tick);
-				// the clouds and stars the client draws with CRagEffect (EF_CLOUD..EF_CLOUD10)
+				// the clouds and stars the client draws as rag effects (EF_CLOUD..EF_CLOUD10)
 				EffectManager.remove(null, ownerAID, [229, 230, 233, 515, 516, 592, 697, 698, 945, 1045]);
 
 				this.addText('Weather stopping.', this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
@@ -1381,7 +1381,7 @@ function requestWhisperSetting(name, type) {
 /**
  * Process command
  */
-/** CSession::ProcessEmotionShortcut, once the emotion packs are in (Engine/MapEngine/CashEmotion.js) */
+/** The emotion shortcut handler, once the emotion packs are in (Engine/MapEngine/CashEmotion.js) */
 let _emotionShortcut = null;
 
 /**

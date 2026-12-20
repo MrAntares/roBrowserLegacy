@@ -1,8 +1,8 @@
 /**
  * DB/EquipmentProperties/PropertyModel.js
  *
- * The property model of Ragexe's EquipmentProperties::CEquipmentPropertiesMgr
- * (ClientMessenger.cpp): definitions built from EquipmentPropertiesOrder, the
+ * The property model of Ragexe's equipment properties manager:
+ * definitions built from EquipmentPropertiesOrder, the
  * property values an item script adds, how they add up and how each becomes
  * the "number#description" lines of the equipment attributes window.
  *
@@ -11,13 +11,13 @@
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
-/** Accumulation modes (EquipmentPropertiesMgr.h, Lua Operation) */
+/** Accumulation modes (Lua Operation) */
 export const MODE = Object.freeze({ SUM: 0, ONE: 1, MAX: 2, SUM_INDEX_AND_VALUE: 3, NONNEGATIVE_MAX: 4 });
 
 /** valOpt keys (Lua ValueOption) */
 const OPT = Object.freeze({ MIN: 0, MAX: 1, DIV: 2, FLOAT: 3 });
 
-/** ApplyProperty's "no value" marker */
+/** The "no value" marker of a property's value */
 export const NO_VALUE = 0x7fffffff;
 
 /** The random option that also counts as a resistance to the Neutral one */
@@ -51,7 +51,7 @@ function replaceAll(text, from, to) {
 }
 
 /**
- * LoadEquipmentPropertiesOrder: one definition per entry, and the text keys
+ * Loading the properties order: one definition per entry, and the text keys
  * ("AddExtParam arg1:0 arg2:103") the property functions are looked up by
  *
  * @param {object} order - EquipmentPropertiesOrder
@@ -157,7 +157,7 @@ function clone(property) {
 	return { ...property };
 }
 
-/** Accumulate (CM:154-156, 5657-5693, 200-247) */
+/** Add a property's value to another of the same property, by its mode */
 function accumulate(target, source) {
 	if (target.shape !== source.shape) {
 		return; // the dynamic_cast fails: the new one is dropped
@@ -234,7 +234,7 @@ export function sortedProperties(store) {
 }
 
 /**
- * CEquipment::AddProperty: what one call of a property function adds
+ * What one call of a property function adds
  *
  * @param {Map} definitions - text key -> definition
  * @param {Map} store
@@ -268,7 +268,7 @@ export function addProperty(definitions, store, text, name, index, value, key) {
 }
 
 /**
- * A random option of an equipped item (CEquipmentWearable constructor): its
+ * A random option of an equipped item: its
  * value times the display divisor, so it shows as its raw number
  *
  * @param {Map} randomOptions - option id -> definition
@@ -297,7 +297,7 @@ export function addRandomOption(randomOptions, store, option) {
 }
 
 /**
- * RemoveDuplicateNames: the first property of each unique group in (group, id)
+ * The first property of each unique group in (group, id)
  * order stays, the later ones go
  */
 export function removeDuplicateNames(store) {
@@ -321,7 +321,7 @@ export function format(text, ...args) {
 }
 
 /**
- * The number of a value (CM:1036-1064): clamped, divided, floored to the
+ * The number of a value: clamped, divided, floored to the
  * decimals; null when it rounds to 0
  *
  * @return {?{number: string, labelIndex: number}}
@@ -356,7 +356,7 @@ export function formatNumber(definition, value, { detailed = false, negative = f
 }
 
 /**
- * The text of a property, its lines joined by "\n" (CM:1026-1220)
+ * The text of a property, its lines joined by "\n"
  *
  * @param {object} property
  * @param {{skillName: function(number): string, skillGroups: Map<number, number[]>, addDamageSkills: Map<number, number>}} names
@@ -447,7 +447,7 @@ function separatorArgument(separator, index, names) {
 }
 
 /**
- * GetDescriptions: the lines of a tab (0 = all), in (group, id) order
+ * The descriptions: the lines of a tab (0 = all), in (group, id) order
  */
 export function describeStore(store, tab, names) {
 	const lines = [];

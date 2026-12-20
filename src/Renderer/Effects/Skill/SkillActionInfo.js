@@ -1,12 +1,11 @@
 /**
  * Renderer/Effects/Skill/SkillActionInfo.js
  *
- * CSession::GetSkillActionInfo2 (SkillActionInfo.cpp): the state a skill's caster takes as it hits
+ * GetSkillActionInfo2: the state a skill's caster takes as it hits
  * (ProcessSkillMessage, PlayGroundSkillEffect) and its cast effect: ST_SKILL and EF_BASH unless the skill's
- * begin effect, the client's switch or its CSkillAction class (GetSkillAttackMotion) says otherwise.
+ * begin effect, the client's switch or its skill action class (GetSkillAttackMotion) says otherwise.
  *
- * Written for roBrowser to do what the official client does, checked call by call against the reference port
- * (tests/reference/gen/SkillActionInfo.gen.js) in tests/renderer/SkillActionInfoDiff.test.js.
+ * Written for roBrowser to do what the official client does.
  */
 
 import { EF } from '../RagEffect/RagEffectData.js';
@@ -14,7 +13,7 @@ import * as rt from '../RagEffect/CppRuntime.js';
 import { toInt } from '../RagEffect/CppRuntime.js';
 import SK from 'DB/Skills/SkillConst.js';
 
-/** ActorEnums.h: the states (CGameActor::SetState); -1 sets none */
+/** The actor states; -1 sets none */
 const NO_STATE = -1;
 const ST_STAND = 0;
 const ST_MOVE = 1;
@@ -76,7 +75,7 @@ const NINJA_STATES = {
 
 /**
  * The client's switch: [state, cast effect, skills], null leaving what is set (ST_SKILL, EF_BASH); the skills it
- * names take nothing from their CSkillAction class
+ * names take nothing from their skill action class
  */
 const ACTION_INFO_GROUPS = [
 	[
@@ -986,7 +985,7 @@ const NO_CAST_EFFECT_RANGES = [
 
 export const SkillActionInfoMethods = {
 	/**
-	 * CSession::GetSkillActionInfo2, on the session
+	 * GetSkillActionInfo2, on the session
 	 *
 	 * @param {number} skillId
 	 * @param {{v: number}} effectId out: the cast effect

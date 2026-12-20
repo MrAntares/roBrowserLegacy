@@ -1,33 +1,30 @@
 /**
  * Renderer/Effects/Client/StrFieldEffects.js
  *
- * Skill effects the client draws with its CEffect classes (EffectLists) out of many .str particles, placed,
+ * Skill effects the client draws out of many .str particles, placed,
  * spawned or swapped as they play:
- * - Gale Storm (EF_GALE_STORM 1973, CGaleStorm): storms and arrows at random places over the area (5 to 11
+ * - Gale Storm (EF_GALE_STORM 1973): storms and arrows at random places over the area (5 to 11
  *   cells by level) for the effect's lifetime;
- * - Pneumaticus Procella (EF_PNEUMATICUS_PROCELLA 1957, CPneumaticusProcellaEffect): its ground, and forty
+ * - Pneumaticus Procella (EF_PNEUMATICUS_PROCELLA 1957): its ground, and forty
  *   gusts at random offsets, in four waves;
- * - Hawk Boomerang (EF_HAWK_BOOMERANG 1968, CHawkVumerangEffect): hawks circling from the target round to the
+ * - Hawk Boomerang (EF_HAWK_BOOMERANG 1968): hawks circling from the target round to the
  *   caster, fading one after another;
- * - Gravity Control (EF_GRAVITY_CONTROL 1201, EF_BLOCK_SEAL_GRAVITY_CONTROL 2400, CGravityControlEffect): the
+ * - Gravity Control (EF_GRAVITY_CONTROL 1201, EF_BLOCK_SEAL_GRAVITY_CONTROL 2400): the
  *   character lifted up to 20 units, with a looping .str on it;
- * - From the Abyss (EF_FROM_THE_ABYSS_EFFECT 2109, CFromTheAbyssEffect): up to five shadow balls about the
+ * - From the Abyss (EF_FROM_THE_ABYSS_EFFECT 2109): up to five shadow balls about the
  *   character, made and broken as its level goes up and down;
  * - the dropped item's beam (EF_DROPITEM_PINK 1186, _YELLOW 1189, _PURPLE 1190, _BLUE 1869, _GREEN 1870,
- *   _RED 1871, CDropItemEffect): its two looping .strs while the item lies there;
- * - a costume's footprints (EF_FOOTPRINT_STR 2412, CFootprintStrEffect): the .strs the hat effect's Lua names,
+ *   _RED 1871): its two looping .strs while the item lies there;
+ * - a costume's footprints (EF_FOOTPRINT_STR 2412): the .strs the hat effect's Lua names,
  *   one each stride, left and right of the way the character walks;
- * - Servant Weapon (EF_SERVANTWEAPON 1694, CServantWeaponEffect): five weapons over the character, and their
+ * - Servant Weapon (EF_SERVANTWEAPON 1694): five weapons over the character, and their
  *   shots;
- * - Servant Weapon, the Dragon Knight's (EF_DK_SERVANTWEAPON 2460, CServantWeaponNewEffect): up to five
+ * - Servant Weapon, the Dragon Knight's (EF_DK_SERVANTWEAPON 2460): up to five
  *   weapons circling the character, each shot off in turn.
  *
- * Written for roBrowser to draw what the official client draws (its GaleStorm.cpp, PneumaticusProcellaEffect.cpp,
- * HawkVumerangEffect.cpp, GravityControlEffect.cpp, FromTheAbyssEffect.cpp, DropItemEffect.cpp,
- * FootprintStrEffect.cpp, ServantWeaponEffect.cpp and ServantWeaponNewEffect.cpp), checked frame by frame
- * against the reference port of those classes (tests/renderer/StrFieldEffectsDiff.test.js). The numbers are
- * single precision, rounded at each step, and random numbers come from the client's rand() in the client's
- * order.
+ * Written for roBrowser to draw what the official client draws, checked against the client's own frames.
+ * The numbers are single precision, rounded at each step, and random numbers come from the client's rand() in the
+ * client's order.
  */
 
 import { CEffect, registerAllocator } from '../RagEffect/ClientEffect.js';
@@ -93,7 +90,7 @@ function processLiving(particles, x, y, z) {
 const GALE_CELLS = [5, 5, 5, 5, 7, 7, 7, 9, 9, 11];
 
 /**
- * Gale Storm (CGaleStorm): while the effect lasts, a storm every 100 / cells frames and an arrow every 30 /
+ * Gale Storm: while the effect lasts, a storm every 100 / cells frames and an arrow every 30 /
  * cells frames, each at a random place over the area (5 units a cell); an arrow now and then (1 in 7) with its
  * sound. It ends once its time is over and all have played.
  */
@@ -167,7 +164,7 @@ const GUSTS_X = [-12, -6, 0, 0, 6, 12];
 const GUSTS_Z = [-12, -10, -6, -4, 0, 4, 6, 10, 12];
 
 /**
- * Pneumaticus Procella (CPneumaticusProcellaEffect): its looping ground, sized by level, and forty gusts (one of
+ * Pneumaticus Procella: its looping ground, sized by level, and forty gusts (one of
  * three .strs) 25 units up at random offsets, ten in each of four waves 3 s apart; all drawn from 80 pixels
  * higher
  */
@@ -261,14 +258,13 @@ export class PneumaticusProcella extends CEffect {
 }
 
 /**
- * Hawk Boomerang (CHawkVumerangEffect): its hawks on a circle through the target and the caster, from the target
+ * Hawk Boomerang: its hawks on a circle through the target and the caster, from the target
  * round, a full turn over twice the effect's lifetime in ms; each frame the last hawk moves on to the front,
  * the hawks fading and shrinking down the line. A hawk past the turn stops (kept until the effect closes); the
  * effect ends with the last.
  *
  * Ten hawks, as the client: its constructor sets countLow 10 and countHigh 0, a union with the 64-bit count
- * that Open loops over (MonsterSkillEffects.h:576, MonsterSkillEffects.cpp:1809). The reference port is wrong
- * here: it keeps countLow apart from a count of 0, so it plays no hawk (and its push_front is not an array's).
+ * that Open loops over (a count of 0 kept apart from countLow would play no hawk).
  */
 export class HawkBoomerang extends CEffect {
 	constructor() {
@@ -360,7 +356,7 @@ export class HawkBoomerang extends CEffect {
 }
 
 /**
- * Gravity Control (CGravityControlEffect): the character lifted half a unit a frame, up to 20 units over the
+ * Gravity Control: the character lifted half a unit a frame, up to 20 units over the
  * ground, and put back down on closing (with its sound, for Gravity Control's own id); Gravity Control's looping
  * telekinesis .str on it. The block seal's id only stays.
  */
@@ -460,7 +456,7 @@ const ABYSS_LOOPING = 2;
 const ABYSS_BREAKING = 3;
 
 /**
- * From the Abyss (CFromTheAbyssEffect): a shadow ball for each level (up to five) about the character, kept at
+ * From the Abyss: a shadow ball for each level (up to five) about the character, kept at
  * its place on the screen; a new ball is made then loops, a ball taken away breaks. It stays while its character
  * does.
  */
@@ -588,7 +584,7 @@ const DROP_COLORS = {
 };
 
 /**
- * A dropped item's beam (CDropItemEffect): the colour's beam and ground, looping on the ground at the item, while
+ * A dropped item's beam: the colour's beam and ground, looping on the ground at the item, while
  * the item lies there
  */
 export class DropItem extends CEffect {
@@ -620,7 +616,7 @@ export class DropItem extends CEffect {
 		}
 	}
 
-	/** looping on the ground, and the drop's sound (EffectLists calls it again after Open) */
+	/** looping on the ground, and the drop's sound (called again after Open) */
 	InitEvents() {
 		for (const emitter of this.emitters) {
 			emitter.m_loop = 1;
@@ -669,7 +665,7 @@ function intoField(effect, field) {
 }
 
 /**
- * A costume's footprints (CFootprintStrEffect): each time the character has moved a stride (squared distance)
+ * A costume's footprints: each time the character has moved a stride (squared distance)
  * from the last print, a ground .str and a .str over it (left and right foot's own, from the hat effect's Lua),
  * a foot's gap to the side of the way it walked, the ground one turned that way on the screen if the Lua says
  * so; each freed once played
@@ -838,7 +834,7 @@ const SERVANT_PLACES = [
 ].map(([x, y]) => vec3(x, y, 0));
 
 /**
- * Servant Weapon (CServantWeaponEffect): at each of five places about the character on the screen a weapon's
+ * Servant Weapon: at each of five places about the character on the screen a weapon's
  * cast, then the looping weapon; a shot (SetShoot, SetPhantomShot, SetSignShot) over a place until it has played.
  * It stays while its character does.
  */
@@ -979,7 +975,7 @@ function orbit(effect, emitter) {
 }
 
 /**
- * The Dragon Knight's Servant Weapon (CServantWeaponNewEffect): each weapon added (AddWeapon, up to five) casts
+ * The Dragon Knight's Servant Weapon: each weapon added (AddWeapon, up to five) casts
  * at its place on a circle about the character (72 degrees apart from 90), then loops; each shot (Shoot) takes
  * the last weapon off as its skill's shot, which plays out where the weapon was. It stays while its character
  * does.

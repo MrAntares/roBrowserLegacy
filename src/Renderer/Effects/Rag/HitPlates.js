@@ -1,13 +1,9 @@
 /**
  * Renderer/Effects/Rag/HitPlates.js
  *
- * Long thin plates of light thrown out from a hit: EF_TEIHIT1, EF_TEIHIT1T, EF_TEIHIT1X and EF_TEIHIT3, 4 ids
- * (CRagEffect's TexturedScatter and TexturedScatterLow, their PP_TEIHIT1 primitives moved by PrimExpandPulse and drawn
- * by RenderRotatedPlate).
+ * Long thin plates of light thrown out from a hit: EF_TEIHIT1, EF_TEIHIT1T, EF_TEIHIT1X and EF_TEIHIT3, 4 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/HitPlatesDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, sounds included, with
- * the "mineffect" option on and off, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, where the character was struck (the plates stay there):
  * - on its first tick, 20 sets of 4 plates (EF_TEIHIT1X 24; EF_TEIHIT1T 20, or 6 with the "mineffect" option on),
@@ -166,7 +162,7 @@ export class Plates extends Primitive {
 		);
 	}
 
-	/** two triangles of the picture (the client's RenderTeiRect), round where the plates were set off */
+	/** two triangles of the picture, round where the plates were set off */
 	quad([one, two, three, four], alpha, out) {
 		const channels = this.state.master.state.colorChannels;
 		const [red, green, blue] = this.kind.color.map((value, channel) =>

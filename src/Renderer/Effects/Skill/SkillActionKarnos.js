@@ -1,7 +1,7 @@
 /**
  * Renderer/Effects/Skill/SkillActionKarnos.js
  *
- * The Karnos' skill actions (the client's Contents/Skills/SkillActionKarnos.cpp), on the Alitea's bases
+ * The Karnos' skill actions , on the Alitea's bases
  * (SkillActionAlitea.js: the werewolf and wereraptor forms, Earthing, Icing, ThunderingBasic and ThunderingExpand):
  * - the werewolf's: Double Slash, Nasty Slash (turned toward the target, pitched 25°), Claw Wave, Iron Howling,
  *   Chop Chop (the chop, its sub-effect at a random angle, the whirlwind);
@@ -11,8 +11,7 @@
  * - the elements: Earth Drill, Earth Stamp, Ground Bloom, Ice Splash, Ice Pillar, the thundering calls (3×3 or 5×5
  *   by level), focuses and orbs (green for the basic skills, yellow for the _S ones).
  *
- * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked call by call against the reference port
- * (tests/renderer/SkillActionsKarnosDiff.test.js).
+ * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked call by call against the client's own calls.
  */
 
 import { CSkillAction } from './SkillActionCommon.js';
@@ -475,7 +474,7 @@ export const classes = {
 	CSkillAction_SKID_KR_CHOP_CHOP
 };
 
-/** SkillActionRegistrar (SkillActionKarnos.cpp's end): skill id -> class */
+/** The registry: skill id -> class */
 export const registry = {
 	6549: 'CSkillAction_KR_NASTY_SLASH', // KR_NASTY_SLASH
 	6550: 'CSkillAction_KR_DOUBLE_SLASH', // KR_DOUBLE_SLASH

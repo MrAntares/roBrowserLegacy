@@ -1,7 +1,7 @@
 /**
  * Renderer/Effects/Rag/TeiRect.js
  *
- * The client's RenderTeiRect as most primitives call it: a quad of two triangles in world space, one colour and
+ * The client's picture quad as most primitives call it: a quad of two triangles in world space, one colour and
  * alpha, the texture's full square, its source blend 5 and its destination added (2) or blended (6) unless the
  * master's colour channels say otherwise (they may also replace the colour).
  */
@@ -20,7 +20,7 @@ const NEAREST = Math.fround(1e-9);
 const WHOLE = [0, 1, 0, 1];
 
 /**
- * @param {EffectPrimitive} primitive with triangles, a texture and a master
+ * @param {Primitive} primitive with triangles, a texture and a master
  * @param {Array} corners [one, two, three, four]: one (u 0, v 1), two (1, 1), three (1, 0), four (0, 0) of the
  *   texture's window
  * @param {number} alpha

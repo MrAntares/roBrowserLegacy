@@ -100,7 +100,7 @@ function next() {
 			continue;
 		}
 		// both players of a .str: roBrowser's StrEffect (Client's parse and its materials) and the converted
-		// CEZ2STRParticle (the resource manager's parse and g_texMgr's textures)
+		// STR particle (the resource manager's parse and the texture manager's textures)
 		Client.loadFile(
 			file,
 			() => PreloadResource(file.slice(EFFECT_FOLDER.length).replace(/\//g, '\\')).then(done, done),

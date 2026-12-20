@@ -3,12 +3,12 @@
  *
  * data.grf's lua files/skilleffectinfo/SkillEffectInfoList.lub, as its SkillEffectInfo_F functions read it
  * (HaveSkillEffectInfo, GetTargetEffectNum/ID, GetGroundEffectNum/ID, GetTargetEffectWaveFileName,
- * GetEffectWaveFileName). The client loads it at start (CSession, Session.cpp) for CSession::PlaySkillTargetEffect
- * and PlaySkillGroundEffect (JobInheritance.cpp). Read with Wasmoon after skillinfoz/skillid.lub,
+ * GetEffectWaveFileName). The client loads it at start, for playing the target and ground
+ * effects of a skill. Read with Wasmoon after skillinfoz/skillid.lub,
  * skilleffectinfo/effectid.lub and actorstate.lub; the wave names are CP949.
  *
  * The `effect` ids and `onTarget` are GetEffectNum/GetEffectID and IsOnTarget, for LaunchLuaSkillEffect
- * (ReceiveSkillUse's default case); groundWave is GetEffectWaveFileName, which it plays too.
+ * (the default case of a skill use); groundWave is GetEffectWaveFileName, which it plays too.
  *
  * A listed skill with no effect still counts: HaveSkillEffectInfo is true, so PlaySkillEffect and
  * PlayGroundSkillEffect stop there.

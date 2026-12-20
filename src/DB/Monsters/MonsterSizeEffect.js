@@ -1,14 +1,14 @@
 /**
  * DB/Monsters/MonsterSizeEffect.js
  *
- * The client's champion monsters (CChampionMonsterMgr, rodecomp Contents/Monster/ChampionMonsterMgr.cpp):
+ * The client's champion monsters:
  * `System\monster_size_effect_new.lub` registers, through AddItem(job, size) and AddEffect(job, effect), a
  * sprite size and effects for some jobs (763 in the 2026-02-19 client: every MVP with the green aura
  * 678-680, many monsters drawn 1.2 times their size).
  *
- * - The size multiplies the sprite's distance scale (CRenderObject::DrawSprite), not its shadow.
+ * - The size multiplies the sprite's distance scale, not its shadow.
  * - The effects play on the actor while it is visible and not cloaked, and are deleted otherwise
- *   (ApplyEffects, on every entry packet and on CGameActor::SetStatusStates).
+ *   (checked on every entry packet and when the status states change).
  *
  * Older clients read `System\monster_size_effect.lub` (sizes only). Without either file nothing changes.
  *
@@ -47,7 +47,7 @@ function fetchFile(path) {
 }
 
 /**
- * CChampionMonsterMgr::AddItem: a job's size (the first one kept, as std::map::insert does)
+ * AddItem: a job's size (the first one kept, as std::map::insert does)
  *
  * @param {number} job
  * @param {number} size
@@ -59,7 +59,7 @@ export function addItem(job, size) {
 }
 
 /**
- * CChampionMonsterMgr::AddEffect: an effect for a job that has a size (ignored otherwise)
+ * AddEffect: an effect for a job that has a size (ignored otherwise)
  *
  * @param {number} job
  * @param {number} effect
@@ -118,7 +118,7 @@ export async function load(files = FILES) {
 		lua.mountFile(path, file);
 		try {
 			await lua.doFile(path);
-			// main() answers (ok, message): a false ok fails the load, as CChampionMonsterMgr::Load
+			// main() answers (ok, message): a false ok fails the load, as the client's loader does
 			await lua.doString(
 				"local ok, msg = main() if type(msg) ~= 'string' then error('second return value is not string...') end " +
 					"if not ok then error('error found :' .. msg) end"
@@ -139,7 +139,7 @@ export async function load(files = FILES) {
 }
 
 /**
- * CChampionMonsterMgr::IsChampion
+ * Whether the job is listed (a champion monster)
  *
  * @param {number} job
  * @returns {boolean}
@@ -149,7 +149,7 @@ export function isChampion(job) {
 }
 
 /**
- * CChampionMonsterMgr::GetValue: the job's size, 0 when it has none
+ * GetValue: the job's size, 0 when it has none
  *
  * @param {number} job
  * @returns {number}
@@ -171,7 +171,7 @@ export function getEffects(job) {
 }
 
 /**
- * CChampionMonsterMgr::ApplyEffects: start the job's effects the actor lacks while it is shown and not
+ * Start the job's effects the actor lacks while it is shown and not
  * cloaked, delete them otherwise
  *
  * @param {number} job

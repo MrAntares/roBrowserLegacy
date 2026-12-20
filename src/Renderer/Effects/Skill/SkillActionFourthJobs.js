@@ -1,7 +1,7 @@
 /**
  * Renderer/Effects/Skill/SkillActionFourthJobs.js
  *
- * The 4th jobs' skill actions the client keeps in Contents/Skills/SkillInfo.cpp (with the Ranger's Unlimit):
+ * The 4th jobs' skill actions the client keeps (with the Ranger's Unlimit):
  * - the Abyss Chaser (ABC_): Abyss Flame, the chasing line and its rings (Chasing Break, Chasing Shot), Hit and
  *   Sliding;
  * - the Biolo (BO_): the powders, Mayhemic Thorns, Dust Explosion (three pairs of opposite blasts round the target);
@@ -12,8 +12,7 @@
  *   Slasher, Charging Pierce, Madness Crusher, Vigor;
  * - the Shadow Cross (SHC_): Cross Slash, Dancing Knife, Impact Crater, Shadow Exceed, Shadow Stab.
  *
- * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked call by call against the reference port
- * (tests/renderer/SkillActionsSkillInfoDiff.test.js, with SkillActionHeroes.js and SkillActionMonsters.js).
+ * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked call by call against the client's own calls.
  */
 
 import { CSkillAction, ClampedRandom, RandomInRange, ScreenDirection } from './SkillActionCommon.js';
@@ -284,7 +283,7 @@ class CSkillAction_BO_MYSTERY_POWDER extends CSkillAction {
 const DUST_MIN_DISTANCE = 10;
 
 /**
- * DustExplosionSpawner (SkillInfo.cpp:2044): a blast on the map in the quadrant (0 to 3, 90° each) round the
+ * Dust explosion spawner: a blast on the map in the quadrant (0 to 3, 90° each) round the
  * position: x from one random distance and angle (its sine), z from another (its cosine)
  */
 function spawnDustExplosion(quadrant, position) {
@@ -330,7 +329,7 @@ class CSkillAction_BO_DUST_EXPLOSION extends CSkillAction {
 /** the servant weapon's arrival: 100 ms plus 100 per unit of the caster's speed */
 const servantDelay = actor => toInt(f32(f32(actor.render.speed * 100.0) + 100.0));
 
-/** CServantWeaponNewEffect::Shoot's shot for the servant sign */
+/** The servant weapon's shot for the servant sign */
 const SERVANT_SIGN_SHOT = 0x1453;
 
 class CSkillAction_DK_SERVANTWEAPON_ATK extends CSkillAction {
@@ -659,7 +658,7 @@ class CSkillAction_SHC_DANCING_KNIFE extends CSkillAction {
 	}
 }
 
-/** only its cast (SkillInfo.cpp:1276: OnSkillCast, SkillActions.js's CLASS_SKILL_CAST) */
+/** only its cast (OnSkillCast, SkillActions.js's CLASS_SKILL_CAST) */
 class CSkillAction_SHC_ENCHANTING_SHADOW extends CSkillAction {}
 
 class CSkillAction_SHC_IMPACT_CRATER extends CSkillAction {
@@ -758,7 +757,7 @@ export const classes = {
 	CSkillAction_SHC_SHADOW_STAB
 };
 
-/** SkillActionRegistrar (SkillInfo.cpp): skill id -> class */
+/** Skill action registrar: skill id -> class */
 export const registry = {
 	5293: 'CSkillAction_SHC_ENCHANTING_SHADOW', // SHC_ENCHANTING_SHADOW
 	5202: 'CSkillAction_DK_SERVANTWEAPON_ATK', // DK_SERVANTWEAPON_ATK

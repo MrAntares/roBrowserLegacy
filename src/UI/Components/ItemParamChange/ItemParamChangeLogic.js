@@ -1,7 +1,7 @@
 /**
  * UI/Components/ItemParamChange/ItemParamChangeLogic.js
  *
- * What the item stat change popup (UIItemParamChangeDisplayWnd) counts: the
+ * What the item stat change popup counts: the
  * ATK and DEF of the equipment worn, from the client's itemParamTable.txt,
  * and what they become with another item in place of the one in its slot
  * (itemSlotTable.txt).
@@ -30,7 +30,7 @@ const ALTERNATIVE_SLOTS = new Set([EquipLocation.ACCESSORY1 | EquipLocation.ACCE
 export const LABELS = Object.freeze({ ATK: 269, DEF: 270 });
 
 /**
- * CTableStorage::LoadTokens with '#' separators: the values of a table file,
+ * The tokens of a table file with '#' separators: the values of a table file,
  * without blank tokens and // comments
  *
  * @param {string} text
@@ -89,7 +89,7 @@ function wornAt(item) {
 /**
  * The ATK and DEF before and after, and which way each goes
  *
- * SumEquippedStats adds the worn items' values once each; the item chosen
+ * The worn items' values are added once each; the item chosen
  * (UM_PARAM) displaces every distinct worn item in its slots, or only the
  * first matching item when its slot mask represents alternative slots (such
  * as either accessory slot).
@@ -144,7 +144,7 @@ export function compare(worn, itemId, { params, slots }) {
 }
 
 /**
- * DrawParamChangeArrow: up, level or down
+ * The param change arrow: up, level or down
  *
  * @param {number} before
  * @param {number} after

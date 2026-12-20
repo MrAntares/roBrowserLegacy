@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/GThunder.js
  *
- * The ground thunder (EF_GTHUNDER), 1 id (its own CRagEffect case: TexturedMark's kind 10, StormKick.js' Rings, and
- * TexturedRisingPillar, its PP_RANDOM_SPIN primitive moved by PrimRandomSpin and drawn by RenderSpinSquares).
+ * The ground thunder (EF_GTHUNDER), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/GThunderDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: a column of 14 rings of effect\storm2.tga (StormKick.js' kind 10) from 70 up, 14 out, turning; and
  * where the character was, a spiral of white01.bmp squares facing the camera, two of them every 2 down from the

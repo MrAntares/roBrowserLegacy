@@ -2,9 +2,9 @@
  * UI/Components/NpcStore/NpcStoreRows.js
  *
  * Item names in the shop windows' rows, as Ragexe 2026-02-19 draws them:
- * UIFrameWnd::DrawWrappedItemName at (76, row + 29) with the width each
- * window passes (UIItemShopWnd, UIItemSellWnd, UIItemPurchaseWnd,
- * UIMerchantItemShopWnd, UIMerchantItemPurchaseWnd).
+ * The wrapped item name at (76, row + 29) with the width each
+ * window passes (item shop, item sell, item purchase,
+ * merchant item shop and merchant item purchase windows).
  */
 
 import { textWidth } from 'UI/GUI/TextWrap.js';
@@ -38,7 +38,7 @@ export function itemNameWidth(width, price, discounted) {
 }
 
 /**
- * UIMerchantItemShopWnd::Paint: a vendor's list gives the name what the
+ * The merchant item shop's paint: a vendor's list gives the name what the
  * price " 1,000 " and "Z" leave of the window, at most 130.
  *
  * @param {number} windowWidth
@@ -52,7 +52,7 @@ export function vendingNameWidth(windowWidth, priceText, measure = textWidth) {
 }
 
 /**
- * UIWindow::DrawItemNameSegments: a name narrower than `width` stays on one
+ * The item name segments: a name narrower than `width` stays on one
  * line. A longer one breaks character by character once the line has gone
  * past `width`, and the second line ends in "..." where the rest would
  * not fit.

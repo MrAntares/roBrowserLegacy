@@ -4,8 +4,7 @@
  * The vendor search (Universal / Limited Catalog): ZC_OPEN_SEARCH_STORE_INFO
  * opens the window, ZC_SEARCH_STORE_INFO_ACK(2) bring a page of results,
  * ZC_SEARCH_STORE_INFO_FAILED a reason, and ZC_SSILIST_ITEM_CLICK_ACK the
- * cell of the shop a double-click asked for, which the minimap marks
- * (CGameMode::ReceiveSearchStore*).
+ * cell of the shop a double-click asked for, which the minimap marks.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -18,7 +17,7 @@ import MiniMap from 'UI/Components/MiniMap/MiniMap.js';
 import SearchStoreInfo, { SSI_REFRESH } from 'UI/Components/SearchStoreInfo/SearchStoreInfo.js';
 
 /**
- * The window opens (CGameMode::ReceiveSearchStoreOpen)
+ * The window opens
  *
  * @param {object} pkt - PACKET.ZC.OPEN_SEARCH_STORE_INFO
  */
@@ -30,7 +29,7 @@ function onOpen(pkt) {
 }
 
 /**
- * A page of results (CGameMode::ReceiveSearchStoreItems / ...Old)
+ * A page of results
  *
  * @param {object} pkt - PACKET.ZC.SEARCH_STORE_INFO_ACK / ACK2
  */
@@ -50,7 +49,7 @@ function onResults(pkt) {
 }
 
 /**
- * The search failed (CGameMode::ReceiveWindow181Message)
+ * The search failed
  *
  * @param {object} pkt - PACKET.ZC.SEARCH_STORE_INFO_FAILED
  */

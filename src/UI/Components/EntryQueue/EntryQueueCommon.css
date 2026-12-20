@@ -1,7 +1,7 @@
 /*
  * What the four battleground queue windows draw alike: the title bar
- * (UIWindow::DrawTitleBar), the panel under it (DrawPanelBackground(17)) and
- * their text boxes (UITextViewer).
+ * the panel under it and
+ * their text boxes.
  */
 :host {
 	top: 0;
@@ -18,7 +18,7 @@
 	overflow: hidden;
 }
 
-/* DrawPanelBackground: palette (2, 2) inside a palette (14, 6) outline */
+/* The panel background: palette (2, 2) inside a palette (14, 6) outline */
 .window .body {
 	position: absolute;
 	left: 0;
@@ -60,7 +60,7 @@
 .window .titlebar .right {
 	right: 0;
 }
-/* sys_base_off at (3, 3); AddCloseButton at (width - 14, 3) */
+/* sys_base_off at (3, 3); the close button at (width - 14, 3) */
 .window .titlebar .base {
 	position: absolute;
 	left: 3px;
@@ -92,7 +92,7 @@
 	pointer-events: none;
 }
 
-/* UITextViewer: lines 18px apart, each drawn at (3, row * 18 + 4) */
+/* The text box: lines 18px apart, each drawn at (3, row * 18 + 4) */
 .window .viewer {
 	position: absolute;
 	background: white;

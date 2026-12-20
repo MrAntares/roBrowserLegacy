@@ -4,10 +4,7 @@
  * A map's water mist: effect id 846 (EF_WATER_SMOKE, the spray over the falls and pools of Brasilis and its
  * dungeon), placed by a map's .rsw.
  *
- * Written for roBrowser to draw what the official client draws. It is checked triangle by triangle against
- * the reference port of the client's effect (CRagEffect's FrostSplash, its PP_FALLING_PETALS2 primitive),
- * frame by frame (tests/renderer/MapWaterMistDiff.test.js), and against the client's own frames
- * (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: forty sprays of four groups of four drops, all lit on the mist's first tick. The record
  * gives the mist's rise (its scale, in tenths: 10 at the least, and the record is raised to that), its turn
@@ -108,7 +105,7 @@ function randomBelow(range) {
 	return value >= 0 ? value : 0;
 }
 
-/** the client's SafeRandom: none drawn for a range of 0 */
+/** a random number below range, as the client draws it: none drawn for a range of 0 */
 function safeRandom(range) {
 	return range === 0 ? 0 : randomBelow(range);
 }
@@ -134,7 +131,7 @@ function place(point, x, y, z, scale, turn) {
 	point.z = f(f(sine(turn) * across) + f(cosine(turn) * depth));
 }
 
-/** a drop starts again below the spot (the client's RespawnRotatedPoint) */
+/** a drop starts again below the spot */
 function restart(point, scale, narrow, turn) {
 	const x = narrow ? randomBelow(NARROW_ACROSS) - NARROW_ACROSS_HALF : randomBelow(ACROSS) - ACROSS_HALF;
 	const y = randomBelow(BELOW);

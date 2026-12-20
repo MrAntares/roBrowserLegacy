@@ -2,13 +2,9 @@
  * Renderer/Effects/Rag/ColoredFlash.js
  *
  * A tint washed over the screen round a character: Crystal's blue (EF_CRYSTAL_BLUE) and Bleeding's red (EF_BLEEDING,
- * whose wideb.str is StrEffect's), 2 ids (CRagEffect's ColoredFlash, its PP_COLORED_FLASH primitive moved by
- * PrimPoison and drawn by its own case of Render).
+ * whose wideb.str is StrEffect's), 2 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/ColoredFlashDiff.test.js checks
- * EF_CRYSTAL_BLUE against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/renderer/StrEffectDiff.test.js EF_BLEEDING; tests/db/RagEffectCapture.test.js both against the client's own
- * frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: a square of effect\white02.bmp 400 across, 10 above the character's feet (9 more on its first tick)
  * and facing the camera, blended, in the effect's colour. The blue brightens 5 a tick to 50 and stays; the red

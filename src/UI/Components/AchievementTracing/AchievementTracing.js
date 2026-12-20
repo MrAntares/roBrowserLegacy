@@ -1,7 +1,7 @@
 /**
  * UI/Components/AchievementTracing/AchievementTracing.js
  *
- * The achievement tracing window (UIAchTracingWnd, WID_ACHIEVEMENT_TRACING_WND):
+ * The achievement tracing window:
  * the achievements followed from the achievement list (up to three), each a
  * "● [title]" line that shows or hides its objectives and a "▶" that opens it
  * in the achievement window. Transparent, and the mouse goes through it to the
@@ -15,7 +15,7 @@ import Renderer from 'Renderer/Renderer.js';
 
 import { trackedAchievements, toggleExpanded, hasTracked } from 'UI/Components/Achievement/AchievementTracking.js';
 
-/** UIWindowMgr::EnsureWindow(WID_ACHIEVEMENT_TRACING_WND): 300 x 150 */
+/** 300 x 150 */
 const WIDTH = 300;
 const HEIGHT = 150;
 
@@ -39,7 +39,7 @@ const cssText = `
 	line-height: 14px;
 }
 #AchievementTracing .bold { font-weight: bold; }
-/* UITextButton with an outline: bold black text, white outline, at (1, 1) */
+/* A text button with an outline: bold black text, white outline, at (1, 1) */
 #AchievementTracing .text-button {
 	position: absolute;
 	white-space: pre;
@@ -67,14 +67,14 @@ class AchievementTracingComponent extends GUIComponent {
 	}
 
 	onAppend() {
-		// ACHTRACINGWNDINFO::Reset: beside the right edge, centred down
+		// beside the right edge, centred down
 		this._host.style.left = Renderer.width - 350 + 'px';
 		this._host.style.top = Math.trunc((Renderer.height - HEIGHT) / 2) + 'px';
 		this.refresh();
 	}
 
 	/**
-	 * CSession::ToggleTrackedAchievement and ZC_ACH_UPDATE: shown while
+	 * After a toggle and ZC_ACH_UPDATE: shown while
 	 * something is followed, closed once nothing is
 	 */
 	open() {
@@ -89,7 +89,6 @@ class AchievementTracingComponent extends GUIComponent {
 		}
 	}
 
-	/** UIAchTracingWnd::Paint */
 	refresh() {
 		if (!this.__active) {
 			return;
@@ -122,7 +121,7 @@ class AchievementTracingComponent extends GUIComponent {
 				});
 
 				if (!entry.expanded) {
-					// ResizeToText: the bold label's width + 2 (the element has 1px of it as padding)
+					// The bold label's width + 2 (the element has 1px of it as padding)
 					const buttonWidth = Math.round(toggle.getBoundingClientRect().width) + 1;
 					const count = `(+${entry.objectives.length})`;
 					this.text(root, buttonWidth + 16, y + 1, count, 'white', true);

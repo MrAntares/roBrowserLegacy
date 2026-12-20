@@ -1,15 +1,12 @@
 /**
  * Renderer/Effects/Rag/LightPrints.js
  *
- * A ring of sprites spreading out from a character: EF_SPR_LIGHTPRINT, EF_SPR_LIGHTPRINT2 and EF_SPR_LIGHTPRINT3, 3 ids
- * (CRagEffect's SpriteRing, its PP_3D_SLOT_PARTICLE primitives moved by Prim3DSlotParticle and drawn by
- * RenderSegmentSprites).
+ * A ring of sprites spreading out from a character: EF_SPR_LIGHTPRINT, EF_SPR_LIGHTPRINT2 and EF_SPR_LIGHTPRINT3,
+ * 3 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/LightPrintsDiff.test.js checks every
- * id against the reference port of its CRagEffect case, quad by quad and frame by frame with the client's sprites,
- * and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
- * What is drawn: on each of its first two ticks, four of a sprite (m_ef03, EF_SPR_LIGHTPRINT3's m_ef05) round the
+ * What is drawn: on each of its first two ticks, four of a sprite (its first sprite, EF_SPR_LIGHTPRINT3's second) round the
  * character, 5 out and 5 up, a quarter turn apart (the second four half way between the first), which spread out by
  * 0.3 a tick and play their action once through, a frame every 4 ticks. Each layer is drawn twice, added: as it is,
  * at 85% of its alpha; and 4 larger all round, a little nearer, at half its alpha (a glow).

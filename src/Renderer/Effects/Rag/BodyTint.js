@@ -5,10 +5,10 @@
  * EF_BLUEBODY, EF_MADNESS_BLUE, EF_BLUE_HIT, EF_NEW_GRANDCROSS) or red (EF_REDLIGHTBODY, EF_EARTHSHAKER_BODY,
  * EF_MADNESS_RED, EF_RED_HIT), outlined (EF_DA_SPACE; EF_UNDEADBODY and EF_UNDEADBODY_DEL, undead), sunk into a
  * manhole (EF_MANHOLE), jumping (EF_JUMPBODY1, with its sound) or burning up (EF_SOLAR_EXPLOSION, with its sound):
- * 15 ids, CRagEffect's own cases, drawing nothing.
+ * 15 ids, drawing nothing.
  *
- * Written for roBrowser to do what the official client does. tests/renderer/BodyTintDiff.test.js checks every id
- * against the reference port of its CRagEffect case, tick by tick: the character's flags, tint, outline and phase,
+ * Written for roBrowser to do what the official client does. Every id is checked
+ * against the client's effect, tick by tick: the character's flags, tint, outline and phase,
  * and the sound.
  *
  * What it does: each tick (the game clears the character's marks each time it draws it) it sets its mark (a flag of

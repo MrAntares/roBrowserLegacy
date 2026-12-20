@@ -1,9 +1,9 @@
 /**
  * UI/Components/RuneSystem/RuneSystemDraw.js
  *
- * What the rune tablet's windows draw with, the client's UIWindow surface
- * calls on a canvas: DrawBitmap (magenta already transparent), Dim,
- * DrawTextAt in GDI's place, FillRegion. Bitmaps load once and ask for a
+ * What the rune tablet's windows draw with, the client's window surface
+ * calls on a canvas: bitmap drawing (magenta already transparent), dimming,
+ * text drawing in GDI's place, region filling. Bitmaps load once and ask for a
  * repaint when they arrive.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -110,14 +110,14 @@ export function image(path) {
 	return entry.img;
 }
 
-/** Whether a bitmap is known to be missing (ResourceMgr::Exists) */
+/** Whether a bitmap is known to be missing */
 export function isMissing(path) {
 	const entry = images().get(path);
 	return !!entry && entry.missing;
 }
 
 /**
- * The icon of an item (CSession::IconPath, identified)
+ * The icon of an item (identified)
  *
  * @param {number} itemId
  * @return {string}
@@ -159,7 +159,7 @@ export function font(size, bold) {
 }
 
 /**
- * UIWindow::TextWidth
+ * The width of a text, as the client measures it
  *
  * @return {number}
  */
@@ -169,7 +169,7 @@ export function textWidth(ctx, text, size, bold = false) {
 }
 
 /**
- * UIWindow::DrawTextAt: GDI puts a 12px capital 3px below y
+ * Draws text at a place: GDI puts a 12px capital 3px below y
  */
 export function drawText(ctx, x, y, text, size, color, bold = false) {
 	if (!text) {
@@ -181,7 +181,7 @@ export function drawText(ctx, x, y, text, size, color, bold = false) {
 	ctx.fillText(text, x, y + Math.round(size * 0.92) + 1);
 }
 
-/** UIWindow::DrawBitmap */
+/** Draws a bitmap, as the client does */
 export function drawBitmap(ctx, x, y, path) {
 	const img = typeof path === 'string' ? image(path) : path;
 	if (img) {
@@ -190,14 +190,14 @@ export function drawBitmap(ctx, x, y, path) {
 	return img;
 }
 
-/** UIWindow::FillRegion */
+/** Fills a region, as the client does */
 export function fillRegion(ctx, x, y, w, h, color) {
 	ctx.fillStyle = colorRef(color);
 	ctx.fillRect(x, y, w, h);
 }
 
 /**
- * CDCBitmap::Dim: every colour times (100 - percent) / 100 in the rectangle
+ * Dims: every colour times (100 - percent) / 100 in the rectangle
  * (in the canvas's own pixels: the transform is a translation)
  */
 export function dim(ctx, x, y, w, h, percent = 55) {
@@ -224,7 +224,7 @@ export function dim(ctx, x, y, w, h, percent = 55) {
 }
 
 /**
- * DrawScaledSurface: the image at width / its width, cut to the box
+ * The image at width / its width, cut to the box
  */
 export function drawScaled(ctx, x, y, boxWidth, boxHeight, img) {
 	if (!img) {

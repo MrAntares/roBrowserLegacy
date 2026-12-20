@@ -1,7 +1,7 @@
 /**
  * UI/Components/MergeItem/MergeItemGrid.js
  *
- * What CMergeItemWnd works out for its grid: the size it snaps to, which
+ * What the merge item window works out for its grid: the size it snaps to, which
  * item is under the mouse, how far it scrolls, and which boxes a Ctrl+click
  * checks.
  *
@@ -9,24 +9,24 @@
  */
 
 /**
- * CMergeItemWnd's constructor
+ * The window's constructor
  */
 export const GRID = Object.freeze({
-	CELL: 35, // m_cellSize
-	TOP: 20, // m_gridTop
-	LEFT: 10, // m_gridLeft
-	MARGIN_RIGHT: 10, // m_marginRight
-	MARGIN_BOTTOM: 30, // m_marginBottom
-	SLOT_X: 5, // m_slotOffsetX: the icon in its cell
+	CELL: 35,
+	TOP: 20,
+	LEFT: 10,
+	MARGIN_RIGHT: 10,
+	MARGIN_BOTTOM: 30,
+	SLOT_X: 5, // the icon in its cell
 	SLOT_Y: 2,
-	CHECK_X: 0, // m_checkOffsetX: the check box in its cell
+	CHECK_X: 0, // the check box in its cell
 	CHECK_Y: 20,
-	RADIUS: 10, // m_slotRadius: the icon's clickable circle
-	MIN_SELECTION: 2 // m_minSelection
+	RADIUS: 10, // the icon's clickable circle
+	MIN_SELECTION: 2
 });
 
 /**
- * FitToGrid: the window's size for the one asked, whole cells from 5 to 10
+ * The window's size for the one asked, whole cells from 5 to 10
  * columns and 3 to 6 rows
  *
  * @param {number} width
@@ -53,7 +53,7 @@ export function fitToGrid(width, height) {
 }
 
 /**
- * UpdateScroll: the rows the grid can scroll by. The client counts
+ * The rows the grid can scroll by. The client counts
  * floor(items / columns) + 1 rows, one more than needed when the items fill
  * their last row, and none when they don't fill the first; here it's the
  * rows the items take.
@@ -68,7 +68,7 @@ export function scrollMax(itemCount, columns, rows) {
 }
 
 /**
- * ItemAt: the item whose icon circle is under (x, y), in the window. Only
+ * The item whose icon circle is under (x, y), in the window. Only
  * the rows shown count: below them, the client's test would find the next
  * row scrolled out of sight.
  *

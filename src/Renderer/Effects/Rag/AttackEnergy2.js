@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/AttackEnergy2.js
  *
- * The magic rod's swirl (EF_ATTACKENERGY2), 1 id (CRagEffect's AttackEnergy2, its PP_ATTACKENERGY2 primitives drawn by
- * RenderAttackEnergy2).
+ * The magic rod's swirl (EF_ATTACKENERGY2), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/AttackEnergy2Diff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: two sets (from the effect's first frame and its fifth) of four rings of effect\cloud11.tga, pale blue
  * (100, 100, 255) and added, each drawn twice. A ring stands beside the caster (3 out a quarter turn from behind it,

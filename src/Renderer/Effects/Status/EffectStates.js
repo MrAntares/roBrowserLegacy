@@ -1,12 +1,11 @@
 /**
  * Renderer/Effects/Status/EffectStates.js
  *
- * The CGameActor members of RenderObject.cpp the status code calls: Tetra Vortex's elemental balls
+ * The actor members the status code calls: Tetra Vortex's elemental balls
  * (SetTetraBall), and the head and costume effects a status keeps on an actor (ApplyEffectState, SetHatEffect,
  * SetEffectState, SetEffectInstance).
  *
- * Written for roBrowser to do what the official client does, checked call by call against the reference port
- * (tests/renderer/StatusChangeEffectsDiff.test.js).
+ * Written for roBrowser to do what the official client does, checked call by call against the client's own calls.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -17,7 +16,7 @@ import { EF } from '../RagEffect/RagEffectData.js';
 import { deleteEffect, launch } from './ActorEffects.js';
 
 /**
- * A status's element (value & 3: TETRA_BALL_FIRE, _WIND, _WATER, _EARTH) and the CTetraBallEffect drawing its
+ * A status's element (value & 3: TETRA_BALL_FIRE, _WIND, _WATER, _EARTH) and the tetra ball effect drawing its
  * ball: the effect to spawn for the first ball, the ball's id to add to one already there
  */
 const TETRA_BALLS = [
@@ -27,17 +26,17 @@ const TETRA_BALLS = [
 	EF.EF_TETRA_VORTEX_BALL_4
 ];
 
-/** CSession's hat effect types (GetEffectType in the hat effect Lua) */
+/** The hat effect types (GetEffectType in the hat effect Lua) */
 const HAT_EFFECT_TYPE_EFFECT_STATE = 0;
 const HAT_EFFECT_TYPE_HAT = 1;
 const HAT_EFFECT_TYPE_PAIR = 2;
 const HAT_EFFECT_TYPE_FOOTPRINT_PNG = 3;
 const HAT_EFFECT_TYPE_FOOTPRINT_STR = 4;
 
-/** CPc::appearanceFlags and virtue: the Steel Body look, kept on while either asks for it */
+/** The appearanceFlags and virtue: the Steel Body look, kept on while either asks for it */
 const STEEL_BODY_LOOK = 0x10;
 
-/** the CTetraBallEffect on the actor: the first of the four ball effects found, or null */
+/** the tetra ball effect on the actor: the first of the four ball effects found, or null */
 export function findTetraBall(actor) {
 	let ball = null;
 	for (let id = EF.EF_TETRA_VORTEX_BALL_1; id <= EF.EF_TETRA_VORTEX_BALL_4; ++id) {
@@ -50,7 +49,7 @@ export function findTetraBall(actor) {
 }
 
 /**
- * A ball of the element into slot index: added to the actor's CTetraBallEffect, or a new one spawned with the
+ * A ball of the element into slot index: added to the actor's tetra ball effect, or a new one spawned with the
  * ball moved to the slot (ReapplySkillEffects does not check the spawn, as the client)
  */
 export function addTetraBall(actor, ball, element, index, checked = true) {
@@ -66,7 +65,7 @@ export function addTetraBall(actor, ball, element, index, checked = true) {
 }
 
 /**
- * CGameActor::SetTetraBall (EFST_SUMMON1-5, Tetra Vortex's elements): on with a new value, the slot's ball of
+ * Setting a tetra ball (EFST_SUMMON1-5, Tetra Vortex's elements): on with a new value, the slot's ball of
  * that element; off, the slot's ball leaves (the effect with it if it was the last)
  *
  * @param {number} index slot 0-4
@@ -97,7 +96,7 @@ export function SetTetraBall(index, on, value) {
 }
 
 /**
- * CGameActor::ApplyEffectState: a stacked effect (SetStackedEffect) on or off. An id from EF_HAT_EFFECT_BASE on is
+ * Applying an effect state: a stacked effect (SetStackedEffect) on or off. An id from EF_HAT_EFFECT_BASE on is
  * a hat effect, which the hat effect Lua's GetEffectType says how to draw.
  *
  * @param {number} effectId
@@ -135,7 +134,7 @@ export function ApplyEffectState(effectId, on) {
 }
 
 /**
- * CGameActor::SetHatEffect: the effect GetHatEffectID gives the hat, on the head (a CEffect), or launched on the
+ * Setting a hat effect: the effect GetHatEffectID gives the hat, on the head, or launched on the
  * actor where none is registered. EF_STEELBODY on a player keeps its look while Steel Body or the hat wants it.
  */
 export function SetHatEffect(effectId, on) {
@@ -165,7 +164,7 @@ export function SetHatEffect(effectId, on) {
 	}
 }
 
-/** CGameActor::SetEffectState: the effect on the actor's head while on */
+/** Setting an effect state: the effect on the actor's head while on */
 export function SetEffectState(effectId, on) {
 	if (on) {
 		const effect = rt.g_effectMgr.Spawn(this.render.accountId, effectId, vec3(0.0, 0.0, 0.0), 0, -1, 0, 0);
@@ -177,7 +176,7 @@ export function SetEffectState(effectId, on) {
 	}
 }
 
-/** CGameActor::SetEffectInstance: a costume's footprints, the effect's instance the hat's number */
+/** Setting an effect instance: a costume's footprints, the effect's instance the hat's number */
 export function SetEffectInstance(effectId, instance, on) {
 	if (on) {
 		rt.g_effectMgr.Spawn(this.render.accountId, effectId, vec3(0.0, 0.0, 0.0), 0, -1, 0, instance);

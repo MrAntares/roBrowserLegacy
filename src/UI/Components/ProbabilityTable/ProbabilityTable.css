@@ -1,5 +1,5 @@
 /*
- * CUIProbabilityTable: a 345x455 window, its controls placed by OnCreate and
+ * The probability table window: a 345x455 window, its controls placed on creation and
  * its frame drawn by Paint (on the canvas).
  */
 :host {
@@ -24,7 +24,7 @@
 	top: 0;
 }
 
-/* CUITitleBar 345x17: titlebar_left, titlebar_mid tiled, titlebar_right */
+/* The title bar 345x17: titlebar_left, titlebar_mid tiled, titlebar_right */
 #ProbabilityTable .titlebar {
 	position: absolute;
 	left: 0;
@@ -89,7 +89,7 @@
 	white-space: nowrap;
 }
 
-/* CUIEditBoxEx 130x18 at (180, 30), 0xF7F7F7 in a 0xC6C6C6 border */
+/* The extended edit box 130x18 at (180, 30), 0xF7F7F7 in a 0xC6C6C6 border */
 #ProbabilityTable .search {
 	position: absolute;
 	left: 180px;
@@ -149,7 +149,7 @@
 	width: 312px;
 }
 
-/* CUIItem::Paint: its colour, a line under it, left of it, at 232 and at its right */
+/* The item's paint: its colour, a line under it, left of it, at 232 and at its right */
 #ProbabilityTable .row {
 	position: relative;
 	width: 312px;

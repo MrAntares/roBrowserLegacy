@@ -45,8 +45,8 @@ function skidTrap() {
 	return effect;
 }
 
-describe("a trap's model (CSkill::ShowModel)", () => {
-	it('samples C3dNodeV1 rotation keys as the client does (LegacyRotationTrack::Sample)', () => {
+describe("a trap's model", () => {
+	it('samples RSM1 rotation keys as the client does', () => {
 		const ctx = { quat: new Float32Array(4) };
 		// frame 3 is before the second key: the first two keys' interpolation, extrapolated by (3 - 160) / 320
 		const q = Array.from(getClientRotationAtFrame(ctx, SIGN_KEYS, 3));
@@ -60,7 +60,7 @@ describe("a trap's model (CSkill::ShowModel)", () => {
 		expect(getClientRotationAtFrame(ctx, [SIGN_KEYS[0], SIGN_KEYS[0]], 100)).toBeNull();
 	});
 
-	it("draws a child node after its parent's transform (C3dNodeV1::Draw): the sign stays on the plank", () => {
+	it("draws a child node after its parent's transform: the sign stays on the plank", () => {
 		const effect = skidTrap();
 		updateNodeMatrices(effect, 3, true);
 		// the sign turns about its own origin, which is the plank's position
@@ -74,7 +74,7 @@ describe("a trap's model (CSkill::ShowModel)", () => {
 		const effect = skidTrap();
 		expect(effect.clientModelFrame(5000)).toBe(3);
 		effect.playOnce(1000);
-		// C3dActorV1::Update: 33 frames an update (speed 1 / 3 × 100), an update a GetTickCount step
+		// RSM1 update: 33 frames an update (speed 1 / 3 × 100), an update a 15.625 ms system clock tick
 		expect(effect.clientModelFrame(1000)).toBe(0);
 		expect(effect.clientModelFrame(1000 + 15.625 * 10)).toBe(330);
 		expect(effect.clientModelFrame(100000)).toBe(4799);

@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/Rainbow.js
  *
- * A rainbow over the character (EF_RAINBOW): 1 id (CRagEffect's Rainbow, its PP_RAINBOW primitive drawn by
- * RenderRainbow).
+ * A rainbow over the character (EF_RAINBOW): 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/RainbowDiff.test.js checks it against
- * the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: where the character was when it began, a half circle 50 across and twice as high, standing across
  * the way the camera looked then, in seven bands (red, orange, yellow, green, blue, indigo and violet, each 5 in 100
@@ -123,7 +120,7 @@ export class Arc extends Primitive {
 		});
 	}
 
-	/** two triangles: the piece's outer and inner edge at its far end, then at its near one (RenderTeiRect$13) */
+	/** two triangles: the piece's outer and inner edge at its far end, then at its near one */
 	strip(corners, [top, bottom], color, out) {
 		const channels = this.state.master.state.colorChannels;
 		const [red, green, blue] = color.map((value, channel) =>

@@ -3,12 +3,9 @@
  *
  * Hit sparks drawn flat on the screen over a character: EF_HIT2 (a burst of eight), EF_HIT5 and EF_HIT6 (two
  * crossed flashes), Napalm Vulcan's (EF_NAPALMVALCAN, only its sounds), Napalm Beat's explosions (EF_NAPALMBEAT)
- * and a sand storm blown across the screen (EF_SANDWIND): 6 ids (CRagEffect's Hit2, Hit5, Hit6, NapalmFragments and
- * SandScatter, their PP_2DTEXTURE pictures moved by Move2DPrimitive and drawn by Render2DPrimitive; Endure's pictures).
+ * and a sand storm blown across the screen (EF_SANDWIND): 6 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/ScreenHitDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sounds,
- * and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, 20 above the character's place on the screen (followed tick by tick), with the effect's sound:
  * - EF_HIT2: eight sparks (effect\lens1.tga and lens2.tga in turn) every 45 degrees, each up to 15 degrees off,
@@ -67,7 +64,7 @@ const EXPLOSION = Array.from({ length: 8 }, (_, index) => `effect\\\xc6\xf8\xb9\
 
 /**
  * EF_HIT2's burst of eight sparks, each picture over the effect's screen point (its master.screen)
- * (CRagEffect::Hit2's first tick, but for its sound)
+ * (the first tick of the burst, but for its sound)
  * @param {RagEffect} effect
  * @param {boolean} pale the paler sparks (Hit2's option)
  */

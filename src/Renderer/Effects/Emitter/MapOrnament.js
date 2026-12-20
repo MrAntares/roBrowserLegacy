@@ -4,10 +4,7 @@
  * A map's twinkling ornaments: effect id 165 (EF_BANJJAKII, the Christmas ornaments of Lutie), placed by a
  * map's .rsw.
  *
- * Written for roBrowser to draw what the official client draws. It is checked against the reference port of
- * the client's effect (CRagEffect's EF_BANJJAKII, its PP_3DPARTICLE primitive), frame by frame
- * (tests/renderer/MapOrnamentDiff.test.js), and against the client's own frames
- * (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: the sprite 이팩트\크리스마스.spr, 10 above the spot, facing the camera, playing one of its
  * five actions (picked at random each time the spot lights it) for 125 ticks, a frame every so many ticks as

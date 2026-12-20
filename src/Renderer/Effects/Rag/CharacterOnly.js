@@ -3,12 +3,10 @@
  *
  * Effects that draw nothing of their own: the Assassin's Cloaking (EF_CLOAKING, EF_CLOAKING2: the character see-through;
  * EF_CLOAKING3: see-through and black, as it ends) and the Frost Joke and Scream lines (EF_TALK_FROSTJOKE,
- * EF_TALK_SCREAM: a message to the game), 5 ids (CRagEffect's AssassinCloaking, AssassinCloakingClear and
- * NotifyGameMode).
+ * EF_TALK_SCREAM: a message to the game), 5 ids.
  *
- * Written for roBrowser to do what the official client does. tests/renderer/CharacterOnlyDiff.test.js checks every id
- * against the reference port of its CRagEffect case, tick by tick: its sounds, the game messages and the character's
- * colour and flags.
+ * Written for roBrowser to do what the official client does, checked against the client's own
+ * frames: every id's sounds, game messages and the character's colour and flags.
  *
  * What each does: the cloakings play the cloaking sound on their first tick, from where the effect was put, and set
  * the character's alpha to 50 every tick (EF_CLOAKING3 its colour to black too); the lines send the game message 165

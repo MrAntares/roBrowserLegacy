@@ -2,11 +2,9 @@
  * Renderer/Effects/Rag/FacingSprite.js
  *
  * A sprite left where an effect was aimed, turned to face from there to its character: EF_CHIMTO, EF_CHIMTO2,
- * EF_FVOICE and EF_WINK, 4 ids (CRagEffect's CHIMTO, its PP_CHIMTO primitive drawn by RenderSegmentSprites2).
+ * EF_FVOICE and EF_WINK, 4 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/FacingSpriteDiff.test.js checks every
- * id against the reference port of its CRagEffect case, quad by quad and frame by frame with the client's sprites,
- * sounds included, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: on its first tick one sprite (SpriteEffect's EffectSprite) at the effect's target point, which
  * stays there; its action one of four, by the heading from there to the character as the camera sees it.

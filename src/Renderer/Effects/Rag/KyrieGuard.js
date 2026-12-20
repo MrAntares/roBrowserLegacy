@@ -3,12 +3,9 @@
  *
  * The barrier round a caster: Kyrie Eleison (EF_GUARD), and the same cage in other colours (EF_GUARD3, EF_GUARD5,
  * EF_MAXPAIN, EF_IMMUNE_PROPERTY), and the Blacksmith's Maximize Power cages (EF_GUARD2, EF_GUARD4), 7 ids
- * (CRagEffect's KyrieGuard and BlackMaximize, their PP_GUARD primitive moved by PrimGuard and drawn by
- * RenderSphereCage).
+ * (their PP_GUARD primitive).
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/KyrieGuardDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: the front of a sphere round the caster (7.8 across, 9.8 up), facing the way the caster faces: 5
  * cells round by 3 up, 45 degrees apart, each three panels deep (an inner and a middle one of effect\guardK.tga, an
@@ -200,7 +197,7 @@ export class Cage extends Primitive {
 		this.quad(corners, this.look.colors[layer], lit ? BLENDED : ADDED, this.textures[lit ? 1 : 0], out);
 	}
 
-	/** two triangles of the picture: the client's RenderTeiRect */
+	/** two triangles of the picture */
 	quad([one, two, three, four], color, blend, texture, out) {
 		const channels = this.state.master.state.colorChannels;
 		const [red, green, blue] = color.map((value, channel) =>

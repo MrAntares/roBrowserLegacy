@@ -1,14 +1,13 @@
 /**
  * @module Renderer/Effects/RagEffect/CooldownOwner
  *
- * The client's cooldown clock (rodecomp UI/Cooldowns): a 24-vertex wipe drawn
+ * The client's cooldown clock: a 24-vertex wipe drawn
  * over a 16x16 status icon, turning as the status runs out. The converted
- * status column (EF_STATUS_STATE, Move2DPrimitive / Render2DPrimitive) asks
- * g_cooldownOwner for the state of each status and draws it.
+ * status column (EF_STATUS_STATE) asks
+ * the cooldown owner for the state of each status and draws it.
  *
- * Hand-ported (the converter covers effects, not UI): CooldownState.cpp,
- * CooldownDrawing.cpp, CooldownOwner.cpp. Statuses are registered as the
- * client's GameMode does on its status packets (Register).
+ * Hand-ported (the converter covers effects, not UI). Statuses are registered as the
+ * client does on its status packets (Register).
  */
 
 import { submitTriangleList, WHITE_TEXTURE, RSF_ALPHA, RSF_NO_DEPTH } from './PrimRenderQueue.js';
@@ -22,7 +21,7 @@ function newVertex() {
 	return { x: 0, y: 0, z: 0, rhw: 0, u: 0, v: 0, diffuse: 0 };
 }
 
-/** CooldownNow: timeGetTime */
+/** Now, in ms (timeGetTime) */
 let _now = () => Date.now() >>> 0;
 
 /**
@@ -54,7 +53,7 @@ export class CooldownState {
 		this.edges.clear();
 	}
 
-	/** std::map::insert: an edge already there stays */
+	/** an edge already there stays */
 	AddEdge(key, origin, radius, increasing) {
 		if (!this.edges.has(key)) {
 			this.edges.set(key, { origin, current: origin, radius, increasing });

@@ -2,13 +2,11 @@
  * Renderer/Effects/Rag/GroundGlow.js
  *
  * Rippling bands round a character's feet: the ensemble and stealth glows (EF_BOTTOM_BARRIER, EF_BOTTOM_ETERNALCHAOS,
- * EF_BOTTOM_SIEGFRIED, EF_BOTTOM_STEALTH; CRagEffect's TexturedGlow, its PP_GI_5 primitive drawn by Render3DCasting)
+ * EF_BOTTOM_SIEGFRIED, EF_BOTTOM_STEALTH; its PP_GI_5 primitive)
  * and the flaring rings of the Taekwon floors (EF_BOTTOM_DE, EF_BOTTOM_VI, EF_BOTTOM_VO, EF_BOTTOM_SUITON;
- * TexturedFlare, its PP_GI_4 drawn by Render3DCasting_LowPolygon): 8 ids.
+ * its PP_GI_4 primitive): 8 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/GroundGlowDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, following the character:
  * - a glow: a band of 21 upright panels round 315 degrees of a ring, 25 to 34 high, turning 3 degrees a tick, the
@@ -47,7 +45,7 @@ const SOURCE_BLEND = 5;
 const ADDED = 2;
 const BLENDED = 6;
 
-/** the client's tints by number (of RenderTeiRect's): colour and blend */
+/** the client's tints by number: colour and blend */
 const TINTS = {
 	0: { color: [255, 255, 255], blend: BLENDED },
 	4: { color: [100, 100, 255], blend: ADDED },
@@ -133,7 +131,7 @@ class Band extends Primitive {
 		}
 	}
 
-	/** a panel: its slice of the picture (the client's RenderTeiRect, by the band's tint) */
+	/** a panel: its slice of the picture (by the band's tint) */
 	panel(part, one, two, three, four, out) {
 		const channels = this.state.master.state.colorChannels;
 		const [red, green, blue] = this.tint.color.map((value, channel) =>

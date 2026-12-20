@@ -55,8 +55,8 @@ class DropEffect {
 				const [x, y, z] = this.entity.position;
 				effectManager.spam({
 					ownerAID: this.entity.GID,
-					// on the ground under the item. The client's effect (CItem: the item's x and z at the terrain's
-					// height, Item.cpp) starts there itself; roBrowser's .str rows are lowered from the falling item
+					// on the ground under the item. The client's effect (the item's x and z at the terrain's
+					// height) starts there itself; roBrowser's .str rows are lowered from the falling item
 					position: effectManager.isClientEffect(effect)
 						? [x, y, Altitude.getCellHeight(x, y)]
 						: [x, y, z - 7.5],

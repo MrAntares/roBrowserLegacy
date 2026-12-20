@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/Endure.js
  *
- * The Swordman's Endure: EF_ENDURE, 1 id (CRagEffect's Endure: PP_2DTEXTURE pictures moved by Move2DPrimitive and
- * drawn by Render2DPrimitive; StatusChange's sign, drawn the same).
+ * The Swordman's Endure: EF_ENDURE, 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/EndureDiff.test.js checks it against
- * the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, on the screen over the character (20 up): the picture effect\endure.tga, 150 each way out from
  * its middle, shrinking ever slower until 35 frames before the effect ends, fading in over 20 frames and out over
@@ -32,7 +29,7 @@ function random(range) {
 	return Math.max(rt.rand() % range, 0);
 }
 
-/** a picture on the screen that moves along its heading and may grow or shrink (the client's Move2DPrimitive) */
+/** a picture on the screen that moves along its heading and may grow or shrink */
 export class ScreenPicture extends StatusSign {
 	constructor() {
 		super();

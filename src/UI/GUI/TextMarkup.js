@@ -5,10 +5,10 @@
  * - ^RRGGBB colour codes: the colour runs from the code to the next one
  *   (^000000 is plain black, not a "close")
  * - link tags, Name<INFO>arguments</INFO> inside <ITEM>, <NAVI>, <QUEST>,
- *   <TIPBOX> or <URL> (UITextViewer::AddItemLinks, AddNaviLinks, ...). The
+ *   <TIPBOX> or <URL> (item links, navi links, ...). The
  *   client draws each link as its own underlined text button over the line,
  *   in the link colour whatever colour code comes before it
- *   (RemoveTextColors). <ITEMLINK> is read as <ITEM>, as roBrowser did.
+ *   (its colour codes taken out). <ITEMLINK> is read as <ITEM>, as roBrowser did.
  */
 
 import { formatMsgToHtml } from 'DB/System/Formatting.js';
@@ -19,8 +19,8 @@ const LINK_KIND = { ITEMLINK: 'item', ITEM: 'item', NAVI: 'navi', QUEST: 'quest'
 const LINK_MARK = /\uE000(\d+)\uE001/g;
 
 /**
- * The link buttons' colours (UITextButton: normal, hover), underlined
- * (UITextButton::Paint fills the bottom row in the text colour).
+ * The link buttons' colours (normal, hover), underlined
+ * (the button fills the bottom row in the text colour).
  * The client writes them as COLORREF, red in the low byte:
  * 0x00F4934A / 0x00FF7864 for item, navigation, quest and tip links,
  * 0x00E6A300 / 0x00EFB700 for URLs.

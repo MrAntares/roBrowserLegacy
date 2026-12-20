@@ -4,12 +4,10 @@
  * A picture lying on the ground under a caster, breathing: EF_BOTTOM_LA, EF_BOTTOM_SPIDER (a spider web), EF_BOTTOM_RUNNER
  * and EF_BOTTOM_TRANSFER (moons), Maelstrom's turning flare and rings (EF_BOTTOM_MAELSTROM) and a manhole's turning
  * twirl with its white ripples (EF_BOTTOM_MANHOLE), and the same with a shaft of light over it (EF_FORESTLIGHT6), 7 ids
- * (CRagEffect's TexturedHalo, its PP_LANDPROTECTOR primitives drawn by RenderSizedSquare; the ripples
- * WhiteRingRipple's, CastRing's; the shaft ForestLight's, Emitter/MapForestLight.js' FOREST_GLOW).
+ * (its PP_LANDPROTECTOR primitives; the ripples
+ * CastRing's; the shaft Emitter/MapForestLight.js' FOREST_GLOW).
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/GroundHaloDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: a square of the picture flat on the ground (2 above it), its corners so far out (0.8 of its reach,
  * and up to a tenth more and back as it breathes, 3 degrees of its beat a tick; the web 1). The moons lie turned

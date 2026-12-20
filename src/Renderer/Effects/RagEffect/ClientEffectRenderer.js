@@ -1,11 +1,11 @@
 /**
  * @module Renderer/Effects/RagEffect/ClientEffectRenderer
  *
- * Plays one effect of the client's CEffect family (ClientEffect.js: the max
+ * Plays one effect of the client's effect family (ClientEffect.js: the max
  * level auras) on an entity through roBrowser's EffectManager: spawned as
- * EffectLists::Spawn does, ticked on the client's 60 Hz clock as
- * EffectLists::Update, drawn as EffectLists::Render. Its quads go to the same
- * queue as the converted CRagEffects (PrimRenderQueue).
+ * the client spawns it, ticked on the client's 60 Hz clock as
+ * it updates it, drawn as it renders it. Its quads go to the same
+ * queue as the converted rag effects (PrimRenderQueue).
  */
 
 import { effectLists } from './ClientEffect.js';
@@ -20,7 +20,7 @@ const MAX_CATCH_UP = 4;
 const _ticked = new Set();
 
 /**
- * EffectLists::Render: active is a std::map<int, std::list<CEffect*>>, so the client draws actor by actor in
+ * The client keeps its active effects in a map of lists keyed by actor, so it draws actor by actor in
  * ascending id order (the effects at a map point, actor 0, first), each actor's in spawn order. Their quads go to
  * one queue in that order: Abyss Strike's ground (actor 0) lies under a 4th job's level aura in Ragexe, where
  * drawing in spawn order put it on top.
@@ -50,10 +50,10 @@ export default class ClientEffectRenderer {
 		this.effectId = Number(Params.Inst.effectID);
 		this.startTick = Params.Inst.startTick;
 		this.ticks = 0;
-		// a map's effect (CWorld::LoadMapEffects) gives the record's point in client units
+		// a map's effect gives the record's point in client units
 		const position = Params.Inst.clientPosition || toClientUnits(Params.Inst.position);
-		// the sourceActor EffectLists::Spawn hands to CEffect::SetSourceActor (EF_SHIELD_SHOOTING's target)
-		// and the frame (the effect's level, set before Open: CClimaxEffect picks its bottom by it)
+		// the source actor the client's spawn hands to the effect (EF_SHIELD_SHOOTING's target)
+		// and the frame (the effect's level, set before Open: the Climax effect picks its bottom by it)
 		// and the instance SetEffectInstance gives (a costume's footprints: the FootPrintEffectTable row)
 		this.effect = effectLists.Spawn(
 			this.aid,
@@ -67,10 +67,10 @@ export default class ClientEffectRenderer {
 		if (!this.effect) {
 			this.needCleanUp = true;
 		} else if (typeof Params.Init.spiritNum === 'number' && typeof this.effect.SetCount === 'function') {
-			// CEnergyOrbEffect::SetCount: the spirit spheres' count (ZC_SPIRITS), as CGameActor::SetCharm sets it
+			// the spirit spheres' count (ZC_SPIRITS), as the client sets it on the actor
 			this.effect.SetCount(Params.Init.spiritNum);
 		}
-		// EffectLists::Spawn hands back a retained effect that is already running; the client ticks each
+		// the client's spawn hands back a retained effect that is already running; the client ticks each
 		// listed effect once, so the renderer that owns it keeps ticking it and this one goes away
 		this.spawned = this.effect;
 		if (this.effect) {
@@ -97,7 +97,7 @@ export default class ClientEffectRenderer {
 	}
 
 	render(gl, tick) {
-		// retired by the client code (EffectLists::Retire): it is closed, no more ticks
+		// retired by the client code: it is closed, no more ticks
 		if (this.effect && this.effect.retiredFromList) {
 			this.effect = null;
 		}
@@ -113,7 +113,7 @@ export default class ClientEffectRenderer {
 		const discarded = target > due;
 		while (this.ticks < due) {
 			this.ticks++;
-			// EffectLists::Update: an effect whose actor is gone retires
+			// the client's update: an effect whose actor is gone retires
 			if (!this.effect.IsAlive()) {
 				this.needCleanUp = true;
 				return;
@@ -152,8 +152,8 @@ export default class ClientEffectRenderer {
 ClientEffectRenderer.renderBeforeEntities = true;
 
 /**
- * Effects of the family spawned on no actor and ticked together: a map's new clouds (CMapSkyMgr::CreateClouds),
- * hundreds of CCloud, through one EffectManager entry
+ * Effects of the family spawned on no actor and ticked together: a map's new clouds (the map's clouds),
+ * hundreds of clouds, through one EffectManager entry
  */
 export class ClientEffectGroupRenderer extends ClientEffectRenderer {
 	/**

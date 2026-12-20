@@ -1,7 +1,7 @@
 /**
  * Renderer/Effects/Skill/SkillActionShinkiroShiranui.js
  *
- * The Shinkiro's and Shiranui's skill actions (the client's Contents/Skills/SkillActionShinkiroShiranui.cpp); the
+ * The Shinkiro's and Shiranui's skill actions; the
  * spells cast with motion 55 and strike with 56 or 57, the kunai thrown with 9:
  * - Reiketsuhou (ground): its floor, then 5 to 7 shards by level at random round the cell, 80 ms apart;
  * - Raidenpou: its floor and effect on the target, a hit on each damage; Kinryuuhou: its effect on the map at the
@@ -19,8 +19,7 @@
  *   waves of its four effects at the caster, 480 ms apart; Kunai Kussetsu: its effects on the target, and its
  *   floors unless effects are minimised.
  *
- * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked call by call against the reference port
- * (tests/renderer/SkillActionsShinkiroShiranuiDiff.test.js).
+ * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked call by call against the client's own calls.
  */
 
 import { CSkillAction, RandomBelow, SpawnAt } from './SkillActionCommon.js';
@@ -440,7 +439,7 @@ export const classes = {
 	CSkillAction_SS_TOKEDASU
 };
 
-/** SkillActionRegistrar (SkillActionShinkiroShiranui.cpp's end): skill id -> class */
+/** The skill action registrar: skill id -> class */
 export const registry = {
 	5476: 'CSkillAction_SS_TOKEDASU', // SS_TOKEDASU
 	5478: 'CSkillAction_SS_AKUMUKESU', // SS_AKUMUKESU

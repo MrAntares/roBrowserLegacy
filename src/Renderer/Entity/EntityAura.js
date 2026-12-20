@@ -2,9 +2,9 @@
  * Renderer/Entity/EntityAura.js
  *
  * The max level aura of an entity, as the official client picks and plays it
- * (CGameActor::UpdateMaxLevelAura and its AM_MAKE_LEVEL*_EFFECT messages,
- * rodecomp Contents/Actors): the job's group and its max base level give the
- * aura; the aura is two effects of the client's CEffect family (the main one
+ * (the AM_MAKE_LEVEL*_EFFECT messages):
+ * the job's group and its max base level give the
+ * aura; the aura is two effects of the client's effect family (the main one
  * and its _sub), played by ClientEffectRenderer.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -82,7 +82,7 @@ export function luaSettings() {
 	return out;
 }
 
-/** the client's job ids the groups below use (Contents/Jobs/JobId.h) */
+/** the client's job ids the groups below use */
 const JT = {
 	SUPERNOVICE: 23,
 	MON_BEGIN: 1000,
@@ -131,20 +131,20 @@ const JT = {
 	EXTENDED_JOB_NAME_END: 32000
 };
 
-// CSession::IsTreeGroupTwo: third jobs and their mounts (besides RUNE_KNIGHT..MADOGEAR_B)
+// Third-job group two: third jobs and their mounts (besides RUNE_KNIGHT..MADOGEAR_B)
 const TREE_GROUP_TWO = new Set([
 	4120, 4127, 4129, 4132, 4133, 4140, 4143, 4148, 4151, 4173, 4174, 4175, 4176, 4177, 4178, 4179, 4180, 4182, 4197,
 	4198, 4201, 4202, 4205, 4206, 4208, 4209
 ]);
-// CSession::IsExpandedJob
+// Expanded jobs
 const EXPANDED = new Set([
 	4211, 4212, 4213, 4214, 4215, 4216, 4223, 4224, 4229, 4231, 4232, 4237, 4239, 4240, 4241, 4242, 4243, 4244, 4245,
 	4246, 4247, 4248, 4302, 4303, 4304, 4305, 4306, 4307, 4308, 4309, 4310, 4311, 4312, 4313, 4314, 4315, 4316, 4353,
 	4354, 4359
 ]);
-// CSession::IsDoramJob
+// Doram jobs
 const DORAM = new Set([4217, 4218, 4219, 4220, 4221, 4308, 4315]);
-// CSession::IsBabyJob's single ids
+// The baby jobs' single ids
 const BABY = new Set([
 	JT.SUPERNOVICE_B,
 	JT.SUPERNOVICE2_B,
@@ -188,7 +188,7 @@ const isMonsterClass = job =>
 const pick = (value, fallback) => (value > 0 ? value : fallback);
 
 /**
- * CGameActor::UpdateMaxLevelAura and AM_MAKE_LEVEL*_EFFECT: the aura's [main, sub] effect ids, or null
+ * The aura for AM_MAKE_LEVEL*_EFFECT: the aura's [main, sub] effect ids, or null
  *
  * @param {number} job
  * @param {number} level base level

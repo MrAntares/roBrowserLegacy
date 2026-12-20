@@ -1,14 +1,13 @@
 /**
  * @module Renderer/Effects/RagEffect/SpriteResource
  *
- * The sprites an effect object draws (CRenderObject::SetSpriteName /
- * SetActionName), as the client's CSprRes and CActRes (rodecomp
- * Resource/Sprites): built from roBrowser's parsed SPR and ACT files.
+ * The sprites an effect object draws, as the client's sprite and action resources:
+ * built from roBrowser's parsed SPR and ACT files.
  *
  * - sprite.images[imageType][index]: { width, height, doubleWidth, doubleHeight,
  *   surface }, the surface being a texture of the frame (PrimRenderQueue)
- * - action.Frame(animation, frame): { cellCount, Cell(i) } with SpriteFrameCell
- *   values, x and y already relative to the image (CActRes::ReCalcClipXY)
+ * - action.Frame(animation, frame): { cellCount, Cell(i) } with sprite cell
+ *   values, x and y already relative to the image
  *
  * The client loads them at once; here they load in the background. While one
  * loads, an effect object gets LOADING_ACTION (no cells, no end), and the
@@ -28,7 +27,7 @@ let _frameImage = null;
 
 /**
  * @param {function(string, function(object), function())} load Client.loadFile (roBrowser's parsed SPR / ACT)
- * @param {function(string, object): object} texture registers an image, returns a CTexture handle
+ * @param {function(string, object): object} texture registers an image, returns a texture handle
  * @param {function(object, number): HTMLCanvasElement} frameImage a frame of a parsed SPR as an image
  */
 export function bindSpriteLoader(load, texture, frameImage) {
@@ -38,7 +37,7 @@ export function bindSpriteLoader(load, texture, frameImage) {
 }
 
 /**
- * CActRes::ReCalcClipXY's RelativeCoordinate, in the client's single precision: with a scale like
+ * A cell's relative coordinate, in the client's single precision: with a scale like
  * 0.2, (-29 - 24 * 0.2) / 0.2 is -168.99999... in double but rounds to -169 in float, and the
  * truncation keeps that pixel
  */
@@ -59,7 +58,7 @@ const TYPE_PAL = 0;
  * pixels are no longer the file's. Palette frames are indexes (magenta made 0),
  * colour frames RGBA bytes top row first (the file has A, B, G, R from the
  * bottom row), both centred in a power-of-two square. As the client's
- * CSprRes::Load, here the frame's own size, in RGBA, top row first; index 0
+ * As the client loads it, here the frame's own size, in RGBA, top row first; index 0
  * and magenta clear.
  *
  * @param {object} spr compiled SPR
@@ -98,7 +97,7 @@ export function compiledFrameImage(spr, index) {
 }
 
 /**
- * CSprRes from roBrowser's SPR, as its file manager hands it back (compiled) or
+ * A sprite resource from roBrowser's SPR, as its file manager hands it back (compiled) or
  * as read from the file
  *
  * @param {string} name client path below data/sprite/
@@ -138,10 +137,10 @@ const EMPTY_FRAME = {
 };
 
 /**
- * CActRes from roBrowser's ACT, its cells placed against the sprite's images
+ * An action resource from roBrowser's ACT, its cells placed against the sprite's images
  *
  * @param {ACT} act
- * @param {object} sprite CSprRes
+ * @param {object} sprite the sprite resource
  */
 function makeAction(act, sprite) {
 	const animations = act.actions.map(action =>
@@ -167,7 +166,7 @@ function makeAction(act, sprite) {
 					rotation: layer.angle,
 					imageType
 				};
-				// CActRes::Load: from ACT 2.0 a cell's position is moved from the image's
+				// From ACT 2.0 a cell's position is moved from the image's
 				// centre to its corner, by the size the ACT gives from 2.5 on (else the image's)
 				if (image && act.version >= 2) {
 					const width = act.version >= 2.5 ? layer.width : image.width;
@@ -188,7 +187,7 @@ function makeAction(act, sprite) {
 	const speeds = act.actions.map(action => action.delay / 25);
 	return {
 		animations,
-		// CActRes::Animation / FrameCount / Frame / Speed: indexes are unsigned, an animation past the
+		// Animation / FrameCount / Frame / Speed: indexes are unsigned, an animation past the
 		// end has no frames (still counted as 1), a frame past the end is the animation's first
 		FrameCount(animation) {
 			const frames = animations[animation >>> 0];
@@ -262,10 +261,10 @@ export function spriteLoading(actionName, spriteName) {
 }
 
 /**
- * CRenderObject::GetSprite
+ * The sprite of an effect object
  *
  * @param {string} name
- * @return {object|null} CSprRes once loaded
+ * @return {object|null} the sprite resource once loaded
  */
 export function getSprite(name) {
 	if (!name) {
@@ -285,11 +284,11 @@ export function getSprite(name) {
 }
 
 /**
- * CRenderObject::GetActRes: the action once it and its sprite are loaded
+ * The action once it and its sprite are loaded
  *
  * @param {string} actionName
  * @param {string} spriteName
- * @return {object|null} CActRes
+ * @return {object|null} the action resource
  */
 export function getAction(actionName, spriteName) {
 	if (!actionName) {

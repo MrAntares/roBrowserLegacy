@@ -1,7 +1,7 @@
 /**
  * UI/Components/HotkeyGuide/HotkeyGuide.js
  *
- * The hotkey guide (UIHotkeyGuideWnd, WID_HOTKEYGUIDEWND), opened by the
+ * The hotkey guide (WID_HOTKEYGUIDEWND), opened by the
  * keyboard button of the menu (ID_OPEN_HOTKEY): a keyboard, and under it
  * eighteen actions with the key each has. Holding an action's button lights
  * its keys up on the keyboard; "Set shortcut" opens the key settings on
@@ -23,7 +23,7 @@ import htmlText from './HotkeyGuide.html?raw';
 import cssText from './HotkeyGuide.css?raw';
 
 /**
- * Client message ids (MSGSTRINGID.h)
+ * Client message ids
  */
 const MSI = {
 	OPTION: 3129,
@@ -32,18 +32,18 @@ const MSI = {
 	ZOOM_OUT: 3133
 };
 
-/** UIHotkeyGuideWnd's size (UIWindowMgr::MakeWindow) */
+/** The window's size */
 const WIDTH = 934;
 const HEIGHT = 498;
 
-/** The button skins (UIBasicButton::Paint), by state */
+/** The button skins, by state */
 const SKINS = {
 	out: ['btn_out_left', 'btn_out_mid', 'btn_out_right'],
 	over: ['btn_over_left', 'btn_over_mid', 'btn_over_right'],
 	press: ['btn_press_left', 'btn_press_mid', 'btn_press_right']
 };
 
-/** The key bitmaps DrawKey uses */
+/** The bitmaps the keys are drawn with */
 const KEY_BITMAPS = [
 	'hotkey_guide/bt_keyboard.bmp',
 	'hotkey_guide/bt_enter2.bmp',
@@ -176,7 +176,7 @@ HotkeyGuide.init = function init() {
 };
 
 /**
- * A label on the keyboard (DrawKeyLabel)
+ * A label on the keyboard
  *
  * @param {string} text
  * @param {Array<number>} place - [x, y, align, width, padding, height]
@@ -201,7 +201,7 @@ function keyLabel(text, place) {
 }
 
 /**
- * Open or close it, as the menu's keyboard button does (ToggleWindow)
+ * Open or close it, as the menu's keyboard button does
  */
 HotkeyGuide.toggle = function toggle() {
 	if (this.__active) {
@@ -253,7 +253,7 @@ HotkeyGuide.onKeyDown = function onKeyDown(event) {
 };
 
 /**
- * Read every action's key again (the client reads them once, at OnCreate;
+ * Read every action's key again (the client reads them once, when the window is created;
  * here a key changed in the settings shows the next time the guide opens)
  */
 HotkeyGuide.update = function update() {

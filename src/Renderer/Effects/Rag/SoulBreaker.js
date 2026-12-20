@@ -2,12 +2,10 @@
  * Renderer/Effects/Rag/SoulBreaker.js
  *
  * Waves thrown along the ground at a target: Soul Breaker (EF_SOULBREAKER, EF_SOULBREAKER3 and 4) and Xeno Slasher
- * (EF_XENO_SLASHER), 4 ids (CRagEffect's SonicWave, its PP_SOULBREAKER primitive drawn by RenderFloorSquare); and
- * all round the character (EF_SOULBREAKER2, CRagEffect's PurpleSlash, its PP_SOULBREAKER2 primitives), 5 ids.
+ * (EF_XENO_SLASHER), 4 ids; and
+ * all round the character (EF_SOULBREAKER2, the purple slash, its PP_SOULBREAKER2 primitives), 5 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/SoulBreakerDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound and
- * what it does to the character, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * The character flashes for its first 11 ticks; from its 28th tick four waves, a tick apart, set off from about its
  * waist towards the target, each a little off line (15 degrees either way; the sonic ones 5), a square of the slash
@@ -203,7 +201,7 @@ export class Waves extends Primitive {
 		}
 	}
 
-	/** two triangles of a picture (the client's RenderTeiRect) */
+	/** two triangles of a picture */
 	quad([one, two, three, four], alpha, texture, out) {
 		const channels = this.state.master.state.colorChannels;
 		const [red, green, blue] = this.kind.color.map((value, channel) =>

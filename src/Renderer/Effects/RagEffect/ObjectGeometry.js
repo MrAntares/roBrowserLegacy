@@ -1,12 +1,11 @@
 /**
  * Renderer/Effects/RagEffect/ObjectGeometry.js
  *
- * What the hand-written effects (Effect.js) and their primitives (Primitive.js) need of the client's CRenderObject:
+ * What the hand-written effects (Effect.js) and their primitives (Primitive.js) need of the client's render objects:
  * drawing a sprite quad (DrawQuad), turning to face a spot (Face) and the distance to one along the ground
  * (CalcDist), and what effects ask of the actors they play on (ActorGeometry: the fade pulse, the heading between two
  * spots, the eight directions, the 3D distance, a quad drawn turned over). Written for roBrowser from the client's
- * GameObject.cpp, ActorGeometry.cpp and RenderObject.cpp; the generated port's RenderObject.gen.js is the reference
- * the tests compare against.
+ * game and render objects.
  *
  * The numbers are single precision, rounded at each step (Math.fround), with the client's sine and cosine.
  */
@@ -17,7 +16,7 @@ import { makeStruct, toInt, toUint32, toUint8 } from './CppRuntime.js';
 const f = Math.fround;
 
 /**
- * The client's TransformVert (EffectPrimitiveSlots.cpp): a point on the screen, as a vertex (its depth, rhw...)
+ * The client's TransformVert: a point on the screen, as a vertex (its depth, rhw...)
  *
  * @param {object} view a camera matrix (its .values)
  * @param {object} position vec3, in client units
@@ -43,7 +42,7 @@ const NARROW_PALETTE = 0xd77b;
 
 export const ObjectGeometry = {
 	/**
-	 * CRenderObject::DrawQuad: a sprite's cell on the screen, from its atlas, turned by its angle
+	 * A sprite's cell on the screen, from its atlas, turned by its angle
 	 *
 	 * @param {object} quad its screen rectangle, angle, depths and colour
 	 * @param {{v: number}} palette
@@ -125,7 +124,7 @@ export const ObjectGeometry = {
 	},
 
 	/**
-	 * CRenderObject::Face: its angle toward (x, z), in degrees, unless it is right there
+	 * Its angle toward (x, z), in degrees, unless it is right there
 	 *
 	 * @param {number} x
 	 * @param {number} z
@@ -148,7 +147,7 @@ export const ObjectGeometry = {
 	},
 
 	/**
-	 * CRenderObject::CalcDist: how far (x, z) is along the ground
+	 * How far (x, z) is along the ground
 	 *
 	 * @param {number} x
 	 * @param {number} z
@@ -161,13 +160,13 @@ export const ObjectGeometry = {
 	}
 };
 
-/** where g_sinTable starts in the client's angle tables (ClientMath's g_angleTables) */
+/** where the sine table starts in the client's angle tables (ClientMath's angle tables) */
 const SIN_TABLE = 786;
 
-/** CRenderObject's members only the actors need (RagEffectRenderer.js' stand-in actor) */
+/** The render object's members only the actors need (RagEffectRenderer.js' stand-in actor) */
 export const ActorGeometry = {
 	/**
-	 * CRenderObject::ScaleByFadePulse (RenderObject.cpp): while the actor fades in and out (render flag 0x10), what is
+	 * While the actor fades in and out (render flag 0x10), what is
 	 * drawn on it shrinks with it: by half once the pulse passes 270, else by the pulse's sine
 	 *
 	 * @param {{v: number}} scale changed in place (a float&)
@@ -186,7 +185,7 @@ export const ActorGeometry = {
 	},
 
 	/**
-	 * CRenderObject::Heading (ActorGeometry.cpp): the direction from (x, z) to (targetX, targetZ), 0 to 360
+	 * The direction from (x, z) to (targetX, targetZ), 0 to 360
 	 *
 	 * @return {number}
 	 */
@@ -204,7 +203,7 @@ export const ActorGeometry = {
 	},
 
 	/**
-	 * CGameObject::Get8Dir2 (GameObject.cpp): which of the eight sprite directions a turn shows as, seen from the
+	 * Which of the eight sprite directions a turn shows as, seen from the
 	 * camera; with flag set, the nearest one (down around 0), else the one it is in
 	 *
 	 * @param {number} rot
@@ -234,7 +233,7 @@ export const ActorGeometry = {
 	},
 
 	/**
-	 * CRenderObject::CalcDist (ActorGeometry.cpp): how far (x, y, z) is, the ground distance first
+	 * How far (x, y, z) is, the ground distance first
 	 *
 	 * @return {number}
 	 */
@@ -246,7 +245,7 @@ export const ActorGeometry = {
 		return f(Math.sqrt(f(f(ground * ground) + f(deltaY * deltaY))));
 	},
 
-	/** CRenderObject::DrawFlippedQuad (GameObject.cpp): the quad turned half round, mirrored about (x, y) */
+	/** The quad turned half round, mirrored about (x, y) */
 	DrawFlippedQuad(quad, palette, blend, x, y, depthOffset) {
 		quad.angle = 180;
 		const offsetX = f(f(x - quad.right) + f(x - quad.left));

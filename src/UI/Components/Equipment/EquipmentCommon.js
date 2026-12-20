@@ -488,7 +488,7 @@ export function createEquipment({
 		}
 
 		_list = {};
-		// ResetEquipment
+		// the worn items' properties go too
 		EquipmentPropertiesManager.clear();
 		const root = Component.getRoot();
 		root.querySelectorAll('.col1, .col3, .ammo').forEach(el => {

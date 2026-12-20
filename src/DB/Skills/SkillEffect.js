@@ -294,7 +294,7 @@ SkillEffect[SK.AL_HOLYLIGHT] = { effectId: 152 }; //Holy Light
 SkillEffect[SK.MG_ENERGYCOAT] = { successEffectIdOnCaster: 169 }; //Energy Coat
 // NPC Skills
 SkillEffect[SK.NPC_PIERCINGATT] = { effectIdOnCaster: 148 }; //Piercing Attack
-SkillEffect[SK.MB_M_TELEPORT] = { effectIdOnCaster: 'msg_smoke', effectId: ['msg_smoke', 344] }; //Monster teleport: smoke on both, EF_ENTRY2 on the target (AM_MAKE_SMOKE_FFECT, GameModePackets.cpp)
+SkillEffect[SK.MB_M_TELEPORT] = { effectIdOnCaster: 'msg_smoke', effectId: ['msg_smoke', 344] }; //Monster teleport: smoke on both, EF_ENTRY2 on the target (AM_MAKE_SMOKE_FFECT)
 SkillEffect[SK.NPC_MENTALBREAKER] = { effectId: 181 }; //Spirit Destruction
 SkillEffect[SK.NPC_RANGEATTACK] = {}; //Stand off attack
 SkillEffect[SK.NPC_ATTRICHANGE] = {}; //Attribute Change
@@ -527,7 +527,7 @@ SkillEffect[SK.WS_CREATENUGGET] = {}; //Create Nuggets
 SkillEffect[SK.WS_CARTBOOST] = { effectId: 391 }; //Cart Boost
 SkillEffect[SK.WS_SYSTEMCREATE] = {}; //Auto Attack System
 // Stalker
-SkillEffect[SK.ST_CHASEWALK] = { beginCastEffectId: 501, effectId: 'msg_smoke' }; //Stealth (the smoke puff: AM_MAKE_SMOKE_FFECT, GameModePackets.cpp)
+SkillEffect[SK.ST_CHASEWALK] = { beginCastEffectId: 501, effectId: 'msg_smoke' }; //Stealth (the smoke puff: AM_MAKE_SMOKE_FFECT)
 SkillEffect[SK.ST_REJECTSWORD] = { effectId: 392 }; //Counter Instinct
 // Creator
 SkillEffect[SK.CR_ALCHEMY] = {}; //Alchemy

@@ -760,7 +760,7 @@ export function createInventory(config) {
 			tab = Component.TAB.FAV;
 		}
 
-		// a hatched egg in the lists: the pet's bonuses (AddInventoryEquipItem)
+		// a hatched egg in the lists: the pet's bonuses
 		if (item.IsDamaged && isPetEgg(item.ITID)) {
 			EquipmentPropertiesManager.setPetEgg(item.ITID);
 		}

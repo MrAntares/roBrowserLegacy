@@ -2,7 +2,7 @@
  * UI/Components/CashEmotionList/CashEmotionList.js
  *
  * The emotion list of clients from 2023-07-05 (the client's
- * UICashEmotionListWnd, WID_CASHEMOTIONLISTWND): the basic emotions, the
+ * WID_CASHEMOTIONLISTWND window): the basic emotions, the
  * packs bought, the packs on sale and a search, as vertical tabs. Alt+L and
  * the macro window's emotion button open it instead of the old emotion window.
  * A click puts an emotion's command in the macro or chat input, a double
@@ -51,7 +51,7 @@ import cssText from './CashEmotionList.css?raw';
 /** MSI_EMOTION_LIST: "Emoji List" */
 const MSI_EMOTION_LIST = 542;
 
-/** CashEmotionTab */
+/** The window's tabs */
 export const TAB = { BASIC: 1, PURCHASED: 2, UNPURCHASED: 3, SEARCH: 4 };
 
 const TAB_FILES = {
@@ -63,7 +63,7 @@ const TAB_FILES = {
 
 const FOLDER = 'cashemotion/';
 
-/** CashEmotionListWndInfo::Reset */
+/** Reset the window info */
 const DEFAULT_POSITION = { x: 200, y: 150 };
 
 const CashEmotionList = new GUIComponent('CashEmotionList', cssText);
@@ -73,7 +73,7 @@ CashEmotionList.render = () => htmlText;
 // Escape closes this window before the game menu's handler sees it (that one would open the menu)
 CashEmotionList.captureKeyEvents = true;
 
-/** m_tab */
+/** the open tab */
 let _tab = TAB.BASIC;
 /** Each list's filter (Filter()) and scroll position */
 const _lists = {
@@ -82,7 +82,7 @@ const _lists = {
 	[TAB.UNPURCHASED]: { filter: '', scroll: 0, height: 0 },
 	[TAB.SEARCH]: { filter: '', scroll: 0, height: 0 }
 };
-/** m_placement */
+/** the window's place */
 let _position = null;
 
 // ─── Bitmaps and sprites ────────────────────────────────
@@ -185,7 +185,7 @@ function loadSprite(emotion, callback) {
 }
 
 /**
- * UISpriteButton::Paint: one frame, still, its first layer centred on the
+ * Paint a sprite button: one frame, still, its first layer centred on the
  * button and the others where the .act puts them from it
  *
  * @param {HTMLCanvasElement} canvas - 40x40
@@ -213,7 +213,7 @@ export function drawEmotion(canvas, { spr, act }, emotion) {
 		if (!base) {
 			base = layer.pos;
 		}
-		// the decompiled Paint offsets every layer by the first one's half size,
+		// offsetting every layer by the first one's half size,
 		// which would put a small layer off its bubble: the client draws each
 		// layer centred on its own position, as here
 		const x = (canvas.width >> 1) + layer.pos[0] - base[0] - (image.width >> 1);
@@ -234,7 +234,7 @@ export function drawEmotion(canvas, { spr, act }, emotion) {
 // ─── Actions ────────────────────────────────────────────
 
 /**
- * CCashEmotionAction_Register: the emotion's command into the macro window's
+ * The emotion's command into the macro window's
  * input when that window is open, else into the chat input
  *
  * @param {number} packId
@@ -255,7 +255,7 @@ export function registerEmotion(packId, emotionId) {
 			return true;
 		}
 	}
-	// sent from chat or a macro, a pack's own name (/ok_<pack>) plays it (CSession::ProcessEmotionShortcut)
+	// sent from chat or a macro, a pack's own name (/ok_<pack>) plays it
 	const chat = ChatBox.ui && ChatBox.ui.find('.input .message');
 	if (chat && chat.length) {
 		chat.text(name);
@@ -274,7 +274,7 @@ const DOUBLE_CLICK_TIME = 1000;
 
 /**
  * A double-click plays the emotion. Its first click registered it: in the client that writes into the macro
- * field under the mouse (UIEmotionWnd::SetMacroText(name, -1)), so never into a macro from this list; here
+ * field under the mouse (the emotion window sets the macro text to the name, -1), so never into a macro from this list; here
  * the selected macro gets its command back.
  *
  * @param {number} packId
@@ -294,7 +294,7 @@ export function undoRegister(packId, emotionId, tile = null) {
 }
 
 /**
- * CCashEmotionAction_SelectedUnPurchasedPack: the pack in the Not Purchased
+ * The pack in the Not Purchased
  * tab, or why it cannot be bought
  *
  * @param {number} packId
@@ -326,7 +326,7 @@ function notice(key) {
 // ─── Window ─────────────────────────────────────────────
 
 /**
- * UICashEmotionListWnd's bitmap buttons: normal, over, press, and disable
+ * The window's bitmap buttons: normal, over, press, and disable
  * when the button has one
  *
  * @param {HTMLElement} el
@@ -439,7 +439,7 @@ CashEmotionList.onAppend = function onAppend() {
 	if (!_position) {
 		_position = { ...DEFAULT_POSITION };
 	}
-	// CashEmotionListWndInfo::IsValid: on the screen, else back to (200, 150)
+	// Valid window info: on the screen, else back to (200, 150)
 	if (
 		_position.x < 0 ||
 		_position.y < 0 ||
@@ -451,7 +451,7 @@ CashEmotionList.onAppend = function onAppend() {
 	this._host.style.left = `${_position.x}px`;
 	this._host.style.top = `${_position.y}px`;
 	setWindow(this);
-	// OnCreate: every list from the start, on the basic tab
+	// On creation: every list from the start, on the basic tab
 	_tab = 0;
 	Object.values(_lists).forEach(list => {
 		list.filter = list.filter === null ? null : '';
@@ -461,7 +461,7 @@ CashEmotionList.onAppend = function onAppend() {
 };
 
 CashEmotionList.onRemove = function onRemove() {
-	// StoreInfo
+	// keep where the window was left
 	if (this._host) {
 		_position = { x: parseInt(this._host.style.left, 10) || 0, y: parseInt(this._host.style.top, 10) || 0 };
 	}
@@ -470,7 +470,7 @@ CashEmotionList.onRemove = function onRemove() {
 	closeBuyPrompt();
 };
 
-/** the purchase question: modal in the client (RunModal), so it goes with the window here */
+/** the purchase question: modal in the client, so it goes with the window here */
 let _buyPrompt = null;
 
 function closeBuyPrompt() {
@@ -528,7 +528,7 @@ CashEmotionList.toggle = function toggle() {
 };
 
 /**
- * SetTab (and the radio buttons' states)
+ * Selecting a tab (and the radio buttons' states)
  *
  * @param {number} tab
  */
@@ -543,7 +543,7 @@ CashEmotionList.selectTab = function selectTab(tab) {
 		setBitmap(el, `${FOLDER}${TAB_FILES[el.dataset.tab]}_${selected ? 'press' : 'normal'}.bmp`);
 	});
 	this.refreshSelection();
-	// SetSearchDisabled: nothing to search on the basic tab
+	// Search disabled: nothing to search on the basic tab
 	const basic = tab === TAB.BASIC;
 	const edit = root.querySelector('.search-edit');
 	edit.disabled = basic;
@@ -557,19 +557,19 @@ CashEmotionList.selectTab = function selectTab(tab) {
 };
 
 /**
- * RefreshSelection: the buy button and the period of the pack picked, on
+ * The buy button and the period of the pack picked, on
  * the Not Purchased tab only
  */
 CashEmotionList.refreshSelection = function refreshSelection() {
 	const root = this.getRoot();
 	const packId = _tab === TAB.UNPURCHASED ? CashEmotionManager.selectedPackId : 0;
-	// UIButton::Enable(0) hides it
+	// a disabled button is hidden
 	root.querySelector('.button.buy').style.display = packId > 0 ? '' : 'none';
 	this.setPeriod(packId);
 };
 
 /**
- * SetPeriod: "use for N days" under the list
+ * "use for N days" under the list
  *
  * @param {number} packId
  */
@@ -581,7 +581,7 @@ CashEmotionList.setPeriod = function setPeriod(packId) {
 		el.textContent = text;
 		el.title = '';
 		el.style.display = '';
-		// SetTextFitted: cut with "..." and the whole text as a tooltip
+		// Fitted text: cut with "..." and the whole text as a tooltip
 		if (el.scrollWidth > el.clientWidth) {
 			el.title = text;
 		}
@@ -591,7 +591,7 @@ CashEmotionList.setPeriod = function setPeriod(packId) {
 };
 
 /**
- * RefreshCurrentList: the current list with the edit's text
+ * The current list with the edit's text
  */
 CashEmotionList.refreshCurrentList = function refreshCurrentList() {
 	this.refreshList(_tab, this.getRoot().querySelector('.search-edit').value);
@@ -613,7 +613,7 @@ CashEmotionList.refreshList = function refreshList(tab, filter) {
 };
 
 /**
- * RefreshPackLists: the owned packs changed
+ * The owned packs changed
  */
 CashEmotionList.refreshPackLists = function refreshPackLists() {
 	if (!this.__active) {
@@ -629,7 +629,7 @@ CashEmotionList.refreshPackLists = function refreshPackLists() {
 };
 
 /**
- * ResetLists: a pack was bought
+ * A pack was bought
  */
 CashEmotionList.resetLists = function resetLists() {
 	if (!this.__active) {
@@ -645,7 +645,7 @@ CashEmotionList.resetLists = function resetLists() {
 };
 
 /**
- * ShowPack: the Not Purchased tab with the pack picked
+ * The Not Purchased tab with the pack picked
  *
  * @param {number} packId
  */
@@ -664,7 +664,7 @@ CashEmotionList.showPack = function showPack(packId) {
 	// as the client (UM_CASH_EMOTION_SELECT_PACK, then UM_TOGGLEPUSH): the pack is picked and the
 	// buy button shown whether or not the Not Purchased list holds it; the server answers a pack
 	// not on sale with EMSG_EMOTION_EXPANTION_FAIL_DATE. The client's search result checks only the sale
-	// dates first (CCashEmotionAction_SelectedUnPurchasedPack, CashEmotionMgr.cpp:188), not ZC_CASH_EMOTION_LIST
+	// dates first, not ZC_CASH_EMOTION_LIST
 	this.selectPack(packId);
 };
 
@@ -739,7 +739,7 @@ CashEmotionList.buy = function buy() {
 // ─── Lists ──────────────────────────────────────────────
 
 /**
- * UICashEmotionPiece: an emotion's sprite in a 40x40 button, with a rounded
+ * An emotion's sprite in a 40x40 button, with a rounded
  * outline under the mouse when hoverable
  *
  * @param {number} packId
@@ -762,7 +762,7 @@ function createPiece(packId, emotionId, { tooltip, hoverable, onClick, onDoubleC
 		loadSprite(emotion, data => drawEmotion(canvas, data, emotion));
 	}
 	if (tooltip && emotion.name) {
-		// OnMouseHover: 20px above the button
+		// On hover: 20px above the button
 		el.addEventListener('mouseenter', () => {
 			const rect = el.getBoundingClientRect();
 			showButtonTooltip(emotion.name, rect.left, rect.top - 20);
@@ -809,7 +809,7 @@ function textElement(className, text) {
 const noop = () => {};
 
 /**
- * UICashEmotionListChildWnd_Basic::Refresh
+ * Refresh the basic tab
  *
  * @param {HTMLElement} content
  * @return {number} the content's height
@@ -840,7 +840,7 @@ function drawBasic(content) {
 }
 
 /**
- * The expiry of a pack bought (UICashEmotionPack_Purchase::ShowExpiry):
+ * The expiry of a pack bought:
  * days, hours and minutes left
  *
  * @param {string} format
@@ -860,7 +860,7 @@ export function purchaseExpiryText(format, expiry, now = CashEmotionManager.getS
 }
 
 /**
- * UICashEmotionPack::ShowExpiry: a date, as year, month, day, hour, minute
+ * A date, as year, month, day, hour, minute
  *
  * @param {string} format
  * @param {number} time - seconds
@@ -879,7 +879,7 @@ export function dateText(format, time) {
 }
 
 /**
- * UICashEmotionPack::GetPriceText
+ * The price text of a pack
  *
  * @param {number} packId
  * @return {string}
@@ -897,7 +897,7 @@ export function priceText(packId) {
 }
 
 /**
- * UICashEmotionPack: a pack's background, badges, title, the red line and
+ * A pack's background, badges, title, the red line and
  * its emotions
  *
  * @param {number} packId
@@ -992,7 +992,7 @@ function createPack(packId, owned) {
 }
 
 /**
- * UIStaticText::SetTextFitted: cut with "...", the whole text as a tooltip
+ * Fit a text: cut with "...", the whole text as a tooltip
  *
  * @param {HTMLElement} el
  * @return {HTMLElement}
@@ -1025,7 +1025,7 @@ function drawPacks(content, owned) {
 }
 
 /**
- * UICashEmotionListChildWnd_Search::Refresh: three groups, when anything matched
+ * Refresh the search tab: three groups, when anything matched
  *
  * @param {HTMLElement} content
  * @return {number}
@@ -1054,7 +1054,7 @@ function drawSearch(content) {
 			const piece = createPiece(packId, emotionId, {
 				tooltip: false,
 				hoverable: true,
-				// UICashEmotionPack_Search sends a click to the list (Play); the
+				// The pack search sends a click to the list (Play); the
 				// Not Purchased group picks the pack instead
 				onClick: unowned ? selectUnpurchasedPack : playEmotion,
 				onDoubleClick: noop
@@ -1147,7 +1147,7 @@ CashEmotionList.paintArrows = function paintArrows() {
 };
 
 /**
- * UICashEmotionScrollBar and the wheel (UICashEmotionListChildWnd_Abstract::OnWheel)
+ * The scroll bar and the wheel
  */
 CashEmotionList.bindScroll = function bindScroll() {
 	const root = this.getRoot();

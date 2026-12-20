@@ -1,6 +1,6 @@
 /*
- * CUIEquipmentPropertiesWnd (WID_EQUIPMENTPROPERTIESWND): a skinned
- * CUIFrameWnd, 300x308, that only grows downwards, 18px at a time, to 470.
+ * The equipment properties window (WID_EQUIPMENTPROPERTIESWND): a skinned
+ * frame window, 300x308, that only grows downwards, 18px at a time, to 470.
  * JS sets the height; everything hangs off the edges.
  */
 :host {
@@ -19,7 +19,7 @@
 	user-select: none;
 }
 
-/* CUIFrameWnd::Paint: the background (palette 0, 0) inside a rounded
+/* The frame's background (palette 0, 0) inside a rounded
    outline in the border colour (palette 3, 1) */
 #EquipmentProperties .frame {
 	position: absolute;
@@ -30,7 +30,7 @@
 	box-sizing: border-box;
 }
 
-/* DrawButtonBar(0): btnbar_left, btnbar_mid tiled, btnbar_right on the bottom row */
+/* Button bar (0): btnbar_left, btnbar_mid tiled, btnbar_right on the bottom row */
 #EquipmentProperties .piece {
 	position: absolute;
 	top: 0;
@@ -61,7 +61,7 @@
 	width: 20px;
 }
 
-/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
 #EquipmentProperties .titlebar {
 	position: absolute;
 	left: 0;
@@ -141,7 +141,7 @@
 	background: white;
 }
 
-/* CUIItemEquipmentPropertiesLine: 265x18, the row colour, a 1px line at 44 */
+/* The equipment properties line: 265x18, the row colour, a 1px line at 44 */
 #EquipmentProperties .row {
 	position: relative;
 	width: 265px;
@@ -191,7 +191,7 @@
 	text-overflow: ellipsis;
 }
 
-/* CUITab at (3, 18): eight vertical CUITabButtons, 18x34, 33 apart */
+/* The tab control at (3, 18): eight vertical tab buttons, 18x34, 33 apart */
 #EquipmentProperties .tabs {
 	position: absolute;
 	left: 3px;
@@ -212,7 +212,7 @@
 	color: black;
 	cursor: pointer;
 }
-/* CUITabButton::Paint, orientation 1: a 1px edge in the border colour
+/* The tab button, orientation 1: a 1px edge in the border colour
    (palette 3, 1) around the normal (5, 2) or selected (2, 3) colour; the
    selected one has no right edge, so it opens into the list */
 #EquipmentProperties .tab .face {
@@ -226,7 +226,7 @@
 #EquipmentProperties .tab.selected {
 	z-index: 1;
 }
-/* DrawVerticalText: one character under the other, centred */
+/* Vertical text: one character under the other, centred */
 #EquipmentProperties .tab .text {
 	position: absolute;
 	left: 1px;
@@ -245,7 +245,7 @@
 	top: 0;
 }
 
-/* CUIResizer at (286, 294), 13x13 */
+/* The resizer at (286, 294), 13x13 */
 #EquipmentProperties .resizer {
 	position: absolute;
 	left: 286px;

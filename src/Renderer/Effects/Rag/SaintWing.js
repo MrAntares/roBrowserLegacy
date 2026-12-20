@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/SaintWing.js
  *
- * A pair of wings on a character's back (EF_SAINTWING), 1 id (CRagEffect's TexturedPair, its PP_SAINTWING primitive
- * moved by PrimSaintWing and drawn by RenderSaintWing).
+ * A pair of wings on a character's back (EF_SAINTWING), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/SaintWingDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: two wings of effect\\wing003.bmp, 10.55 up and 2 out, turned 135 and 45 degrees from the way the
  * player's character faces (the player's, whoever wears them), each a fan of ten feathers 10 long: five lit ones

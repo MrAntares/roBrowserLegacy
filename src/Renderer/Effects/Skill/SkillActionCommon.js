@@ -1,37 +1,34 @@
 /**
  * Renderer/Effects/Skill/SkillActionCommon.js
  *
- * What the client's CSkillAction family shares (Contents/Skills/SkillInfo.h, SkillInfo.cpp and the SkillAction*.cpp
- * files' little helpers):
- * - the three action base classes, CSkillAction, CEfstAction and CSkillObjectAction, with their virtual defaults
+ * What the client's skill actions share (the skill info's lists and the actions' little helpers):
+ * - the three action base classes (skill, status and skill object), with their virtual defaults
  *   (all empty, or a fixed answer);
  * - the class tree of the converted actions (which class each one derives from), as C++ resolves their virtual calls;
- * - SkillInfo.cpp's skill lists (IsSupportSkill, IsOptionalSelfTargetSkill, ShowsCastEffect,
+ * - the client's skill lists (IsSupportSkill, IsOptionalSelfTargetSkill, ShowsCastEffect,
  *   HidesUseFailureMessage) and the manager's lookups (GetSkillActionMgr, CreateSkillAction...);
  * - the helpers the action classes call: CellWorldPosition, ScreenDirection, RandomInRange, RandomBelow,
  *   ClampedRandom, SpawnAt, Add.
  *
- * Written for roBrowser to do what the official client does, checked against the reference port of the client
- * (tests/reference/gen/SkillActionHandlers.gen.js, tests/reference/gen/EfstActionHandlers.gen.js, tests/reference/gen/SkillObjectActionHandlers.gen.js, which all
- * begin with the same free functions) by tests/renderer/SkillActionCommonDiff.test.js.
+ * Written for roBrowser to do what the official client does, checked against the client's own frames.
  */
 
 import * as rt from '../RagEffect/CppRuntime.js';
 import { vec3 } from '../RagEffect/CppRuntime.js';
 import SK from 'DB/Skills/SkillConst.js';
 
-// ---------------------------------------------------------------- the base classes (SkillInfo.h)
+// ---------------------------------------------------------------- the base classes
 
-/** CSkillAction's motions (SkillInfo.h): the cast and attack motions an action does not choose itself */
+/** the skill action's motions: the cast and attack motions an action does not choose itself */
 export const DEFAULT_SKILL_CAST_MOTION = 8;
 export const DEFAULT_SKILL_ATTACK_MOTION = 7;
 
-/** CEfstAction::GetEfstBeginMessage / GetEfstEndMessage's colours (SkillActionAlitea.cpp:1702, 1708) */
+/** the colours of a status's begin and end messages */
 export const EFST_BEGIN_MESSAGE_COLOR = 0xffff00;
 export const EFST_END_MESSAGE_COLOR = 0xff;
 
 /**
- * CSkillAction (SkillInfo.h): a skill's handlers, made by CSkillActionMgr for each call. Every virtual does nothing
+ * A skill's handlers, made by the action manager for each call. Every virtual does nothing
  * or answers no, except the motions: cast motion 8, attack motion 7.
  */
 export class CSkillAction {
@@ -74,12 +71,12 @@ export class CSkillAction {
 	OnSkillDamage(source, target, hitIndex) {}
 }
 
-/** CEfstAction (SkillInfo.h): a status's handlers; begin and end messages with no text */
+/** a status's handlers; begin and end messages with no text */
 export class CEfstAction {
 	OnEfstBegin(efstId, value, value2, value3, actor, flag) {}
 	OnEfstEnd(efstId, value, value2, value3, actor) {}
 	OnEfstUpdate(efstId, value, value2, value3, actor) {}
-	/** EfstActionMessage { text, color } */
+	/** the begin message: { text, color } */
 	GetEfstBeginMessage() {
 		return { text: null, color: EFST_BEGIN_MESSAGE_COLOR };
 	}
@@ -88,7 +85,7 @@ export class CEfstAction {
 	}
 }
 
-/** CSkillObjectAction (SkillInfo.h): a skill unit's handlers as it appears and goes */
+/** a skill unit's handlers as it appears and goes */
 export class CSkillObjectAction {
 	OnSkillObjectCreate(level, object, source) {}
 	OnSkillObjectRemove(object) {}
@@ -98,7 +95,7 @@ export class CSkillObjectAction {
 
 /**
  * The converted action classes that derive from another action class than their family's root (the class
- * declarations in SkillAction*.cpp); CSkillAction_DamageWereRaptorForm has two bases, AnimalForm first.
+ * declarations); CSkillAction_DamageWereRaptorForm has two bases, CSkillAction_AnimalForm first.
  */
 const DERIVED_FROM = {
 	CEfstAction_ChangeSize: ['CEfstAction_ChangeSizeMonster', 'CEfstAction_ChangeSizeNPC'],
@@ -201,7 +198,7 @@ for (const [base, classes] of Object.entries(DERIVED_FROM)) {
 const ROOTS = ['CSkillObjectAction', 'CSkillAction', 'CEfstAction'];
 
 /**
- * @param {string} cls a converted action class (CSkillAction_DK_STORMSLASH, CEfstAction_INSANE2...)
+ * @param {string} cls a converted action class
  * @return {string[]} its base classes, first base first (the converted ports' *_BASES[cls]); a family's root has none
  */
 export function baseClassesOf(cls) {
@@ -241,10 +238,10 @@ export function resolveActionMethods(methods, cls, cache = null) {
 	return resolved;
 }
 
-// ---------------------------------------------------------------- the manager (SkillInfo.cpp)
+// ---------------------------------------------------------------- the manager
 
 /**
- * GetSkillActionMgr (SkillInfo.cpp:420): the one CSkillActionMgr, made on first use
+ * The one skill action manager, made on first use
  */
 export function GetSkillActionMgr() {
 	if (!rt.g_state.g_skillActionMgr) {
@@ -253,34 +250,34 @@ export function GetSkillActionMgr() {
 	return rt.g_state.g_skillActionMgr;
 }
 
-/** a new action from a manager's registrar map (id -> factory), or null (SkillInfo.cpp:396-414) */
+/** a new action from a manager's registrar map (id -> factory), or null */
 function createAction(factories, id) {
 	const factory = factories && factories.get(id);
 	return factory ? factory() : null;
 }
 
-/** CreateSkillAction: mgr->m_skillActions' factory for the skill, called; null when it has none */
+/** CreateSkillAction: the manager's skill action factory for the skill, called; null when it has none */
 export function CreateSkillAction(mgr, skillId) {
 	return createAction(mgr.m_skillActions, skillId);
 }
 
-/** CreateEfstAction: mgr->m_efstActions' factory for the status, called; null when it has none */
+/** CreateEfstAction: the manager's status action factory for the status, called; null when it has none */
 export function CreateEfstAction(mgr, efstId) {
 	return createAction(mgr.m_efstActions, efstId);
 }
 
-/** CreateSkillObjectAction: mgr->m_skillObjectActions' factory for the unit, called; null when it has none */
+/** CreateSkillObjectAction: the manager's skill object action factory for the unit, called; null when it has none */
 export function CreateSkillObjectAction(mgr, skillId) {
 	return createAction(mgr.m_skillObjectActions, skillId);
 }
 
-// ---------------------------------------------------------------- SkillInfo.cpp's skill lists
+// ---------------------------------------------------------------- the skill lists
 
-/** the 4th jobs' ids SkillConst.js has no name for (SkillId.h) */
+/** the 4th jobs' ids SkillConst.js has no name for */
 const KR_CHOP_CHOP = 6552;
 const AT_FURIOS_STORM = 6601;
 
-/** IsOptionalSelfTargetSkill (SkillInfo.cpp:625): the skills a player may aim at themself */
+/** IsOptionalSelfTargetSkill: the skills a player may aim at themself */
 const OPTIONAL_SELF_TARGET_SKILLS = new Set([
 	SK.AL_HEAL, SK.AL_INCAGI, SK.AL_DECAGI, SK.AL_BLESSING, SK.AL_CURE, SK.TF_DETOXIFY, SK.ALL_RESURRECTION,
 	SK.PR_IMPOSITIO, SK.PR_SUFFRAGIUM, SK.PR_ASPERSIO, SK.PR_SLOWPOISON, SK.PR_STRECOVERY, SK.PR_KYRIE,
@@ -294,7 +291,7 @@ const OPTIONAL_SELF_TARGET_SKILLS = new Set([
 	SK.SR_GENTLETOUCH_REVITALIZE, SK.SO_STRIKING, SK.AB_SECRAMENT, SK.ML_DEVOTION
 ]); // prettier-ignore
 
-/** IsSupportSkill (SkillInfo.cpp:707): the skills listed as support; any other asks its action (IsSupportAction) */
+/** IsSupportSkill: the skills listed as support; any other asks its action (IsSupportAction) */
 const SUPPORT_SKILLS = new Set([
 	SK.SM_RECOVERY, SK.AL_HEAL, SK.AL_INCAGI, SK.AL_BLESSING, SK.AL_CURE, SK.TF_DETOXIFY, SK.ALL_RESURRECTION,
 	SK.PR_IMPOSITIO, SK.PR_SUFFRAGIUM, SK.PR_ASPERSIO, SK.PR_SLOWPOISON, SK.PR_STRECOVERY, SK.PR_KYRIE,
@@ -321,7 +318,7 @@ const SUPPORT_SKILLS = new Set([
 	SK.MER_MENTALCURE, SK.MER_COMPRESS, SK.MER_KYRIE, SK.MER_BLESSING, SK.MER_INCAGI
 ]); // prettier-ignore
 
-/** ShowsCastEffect (SkillInfo.cpp:890): the skills whose cast shows no cast effect */
+/** ShowsCastEffect: the skills whose cast shows no cast effect */
 const NO_CAST_EFFECT_SKILLS = new Set([
 	SK.MG_NAPALMBEAT, SK.MG_SAFETYWALL, SK.MG_SOULSTRIKE, SK.MG_COLDBOLT, SK.MG_FROSTDIVER, SK.MG_STONECURSE,
 	SK.MG_FIREBALL, SK.MG_FIREWALL, SK.MG_FIREBOLT, SK.MG_LIGHTNINGBOLT, SK.MG_THUNDERSTORM, SK.AL_WARP, SK.AL_INCAGI,
@@ -330,33 +327,33 @@ const NO_CAST_EFFECT_SKILLS = new Set([
 	SK.RK_DRAGONBREATH_WATER
 ]); // prettier-ignore
 
-/** IsOptionalSelfTargetSkill (SkillInfo.cpp:625) */
+/** IsOptionalSelfTargetSkill */
 export function IsOptionalSelfTargetSkill(skillId) {
 	return OPTIONAL_SELF_TARGET_SKILLS.has(skillId);
 }
 
-/** HidesUseFailureMessage (SkillInfo.cpp:695): Chop Chop and Furious Storm fail without a message */
+/** HidesUseFailureMessage: Chop Chop and Furious Storm fail without a message */
 export function HidesUseFailureMessage(skillId) {
 	return skillId === KR_CHOP_CHOP || skillId === AT_FURIOS_STORM;
 }
 
-/** IsSupportSkill (SkillInfo.cpp:707): listed, else the skill's action says (CSkillActionMgr::IsSupportAction) */
+/** IsSupportSkill: listed, else the skill's action says */
 export function IsSupportSkill(skillId) {
 	return SUPPORT_SKILLS.has(skillId) || GetSkillActionMgr().IsSupportAction(skillId);
 }
 
-/** ShowsCastEffect (SkillInfo.cpp:890) */
+/** ShowsCastEffect */
 export function ShowsCastEffect(skillId) {
 	return !NO_CAST_EFFECT_SKILLS.has(skillId);
 }
 
 // ---------------------------------------------------------------- the actions' helpers
 
-/** a cell's size in effect units (C3dAttr::cellSize) */
+/** a cell's size in effect units */
 const CELL_SIZE = 5;
 
 /**
- * CWorld::CellOrigin (TerrainCoordinates.cpp:18): a cell's corner. roBrowser's effect space puts cell (0, 0)'s
+ * A cell's corner. roBrowser's effect space puts cell (0, 0)'s
  * corner at the origin (CppRuntime's CellCenterX), where the client's puts the map's centre.
  */
 function cellOrigin(column, row) {
@@ -364,7 +361,7 @@ function cellOrigin(column, row) {
 }
 
 /**
- * CellWorldPosition (SkillInfo.cpp:1138): a cell's centre, on the ground's height at its corner (the client asks
+ * CellWorldPosition: a cell's centre, on the ground's height at its corner (the client asks
  * the height before it moves half a cell); the origin when there is no game mode, scene or terrain
  */
 export function CellWorldPosition(column, row) {
@@ -385,7 +382,7 @@ export const SCREEN_DOWN = 2;
 export const SCREEN_RIGHT = 3;
 
 /**
- * ScreenDirection (SkillInfo.cpp:2354): a ScreenAngle (degrees) as one of four sides, 120 degrees wide for left and
+ * ScreenDirection: a ScreenAngle (degrees) as one of four sides, 120 degrees wide for left and
  * right, 60 for up and down; -1 outside 0..360 (or NaN)
  */
 export function ScreenDirection(angle) {
@@ -409,7 +406,7 @@ function randomModulo(range) {
 	return rt.rand() % range;
 }
 
-/** RandomInRange (SkillActionImperialGuard.cpp:843): rand() % high, raised to low; 0 for high 0 */
+/** RandomInRange: rand() % high, raised to low; 0 for high 0 */
 export function RandomInRange(low, high) {
 	if (high === 0) {
 		return 0;
@@ -418,13 +415,13 @@ export function RandomInRange(low, high) {
 	return value >= low ? value : low;
 }
 
-/** RandomBelow (SkillActionShinkiroShiranui.cpp:115): rand() % range, at least 0; 0 for range 0 */
+/** RandomBelow: rand() % range, at least 0; 0 for range 0 */
 export function RandomBelow(range) {
 	return range === 0 ? 0 : RandomInRange(0, range);
 }
 
 /**
- * ClampedRandom (SkillActionNightWatch.cpp:25): rand() % range, at least 0. Its range is never 0 in the client
+ * ClampedRandom: rand() % range, at least 0. Its range is never 0 in the client
  * (C's % by 0 is undefined); here that gives the 0 `NaN >= 0 ? NaN : 0` does.
  */
 export function ClampedRandom(range) {
@@ -432,12 +429,12 @@ export function ClampedRandom(range) {
 	return value >= 0 ? value : 0;
 }
 
-/** SpawnAt (SkillActionImperialGuard.cpp:853): an effect of no actor at a position, its own (not reused) */
+/** SpawnAt: an effect of no actor at a position, its own (not reused) */
 export function SpawnAt(effects, id, position) {
 	return effects.Spawn(0, id, position, 0, -1, 0, 0);
 }
 
-/** Add (SkillActionNightWatch.cpp:31): two vectors' float sum */
+/** Add: two vectors' float sum */
 export function Add(left, right) {
 	return vec3(Math.fround(left.x + right.x), Math.fround(left.y + right.y), Math.fround(left.z + right.z));
 }

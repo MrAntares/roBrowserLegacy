@@ -1,7 +1,7 @@
 /**
  * UI/Components/SkillDelayInfo/SkillDelayInfo.js
  *
- * The skill casting info window (CUISkillDelayInfo, WID_SKILLDELAYINFO):
+ * The skill casting info window (WID_SKILLDELAYINFO):
  * fixed and variable cast time, global delay and cooldown for each level of a
  * skill, from the client's SKILL_DELAY_LIST. The skill description window's
  * button opens it (clients from 2025-07-16).
@@ -25,7 +25,7 @@ import htmlText from './SkillDelayInfo.html?raw';
 import cssText from './SkillDelayInfo.css?raw';
 
 /**
- * Client message ids (MSGSTRINGID.h)
+ * Client message ids
  */
 const MSI = {
 	SECOND: ['MSI_SECOND', 1808],
@@ -58,8 +58,8 @@ SkillDelayInfo.render = () => htmlText;
 SkillDelayInfo.skillId = -1;
 
 /**
- * CUITime::SetTime: seconds to three decimals, trailing zeros dropped
- * (FormatDecimal(ms / 1000, 3, true)), then the "seconds" word.
+ * The time format: seconds to three decimals, trailing zeros dropped,
+ * then the "seconds" word.
  *
  * @param {number} ms
  * @return {string}
@@ -70,7 +70,7 @@ function formatDelay(ms) {
 
 /**
  * The skill's name: the first line of its description, as the client takes it
- * from GetSkillDescript, without colour codes.
+ * from the skill description, without colour codes.
  *
  * @param {number} skillId
  * @return {string}
@@ -101,7 +101,7 @@ SkillDelayInfo.onRemove = function onRemove() {
 };
 
 /**
- * CUISkillDelayInfo::SetSkill: fill the table and size the window to it
+ * Set the skill: fill the table and size the window to it
  *
  * @param {number} skillId
  */
@@ -176,7 +176,7 @@ SkillDelayInfo.refresh = function refresh() {
 
 /**
  * Open the window for a skill, beside the window that asked
- * (UISkillDescribeWnd's ID_HELP)
+ * (the skill describe window's ID_HELP)
  *
  * @param {number} skillId
  * @param {HTMLElement} [anchor]

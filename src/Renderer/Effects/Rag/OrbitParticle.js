@@ -1,15 +1,12 @@
 /**
  * Renderer/Effects/Rag/OrbitParticle.js
  *
- * Sprite particles circling their master (the client's PP_3DPARTICLEORBIT primitive, moved by Prim3DParticleOrbit
- * and drawn by RenderSegmentSprites2), and the effects made of them: Remove Trap (EF_REMOVETRAP), the sphere
+ * Sprite particles circling their master (the client's PP_3DPARTICLEORBIT primitive),
+ * and the effects made of them: Remove Trap (EF_REMOVETRAP), the sphere
  * (EF_SPHERE), the exit's and SP recovery's pillars (EF_EXIT, EF_HEALSP), the warp portal and warp zone (EF_WARP,
- * EF_WARPZONE), the cone (EF_CONE): 7 ids (CRagEffect's RemoveTrap, Sphere, Exit, HealSP, Warp and WarpZone, and
- * its own EF_CONE case).
+ * EF_WARPZONE), the cone (EF_CONE): 7 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/OrbitParticleDiff.test.js checks it
- * against the reference port of its CRagEffect cases, sprite by sprite and frame by frame, with its sound, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * A particle is a sprite so far out from its master along its heading, its radius and heading changing by their
  * speeds (and those by theirs) a tick, its radius's at a set tick; it rises or falls by its own speed, which changes
@@ -133,7 +130,7 @@ export class Orbiter extends SplineParticle {
 		return s.stateCnt <= s.duration;
 	}
 
-	/** the client's ProcessAlpha: in at its speed up to its most; from its fade-out tick, out by its end */
+	/** the client's alpha: in at its speed up to its most; from its fade-out tick, out by its end */
 	fade() {
 		const s = this.state;
 		const master = s.master.state;
@@ -161,7 +158,7 @@ function sound(effect, name) {
 	rt.g_soundMgr.PlayWave(name, f(at.x - player.x), 0, f(at.z - player.z), 250, 40, 1.0, 0);
 }
 
-/** sparkles rising round the character as from a heal (Exit's and HealSP's), fading over their last third */
+/** sparkles rising round the character as from a heal (EF_EXIT's and EF_HEALSP's), fading over their last third */
 function rising(effect, sprite, duration) {
 	rt.rand();
 	const heading = random(360);
@@ -178,7 +175,7 @@ function rising(effect, sprite, duration) {
 	});
 }
 
-/** a pale blue pillar, in three bands each taller and fainter outside (Exit's and HealSP's) */
+/** a pale blue pillar, in three bands each taller and fainter outside (EF_EXIT's and EF_HEALSP's) */
 function pillar(effect, bands, color) {
 	for (const [size, height, alpha] of bands) {
 		effect.band({
@@ -314,7 +311,7 @@ const SCRIPTS = new Map([
 			}
 		}
 	],
-	// the other warp zones (AlphaDownRipples)
+	// the other warp zones
 	...[
 		[EF.EF_WARPZONE2, 'effect\\ring_blue.tga', 0],
 		[EF.EF_WARPZONE3, 'effect\\ring_red.tga', 1]

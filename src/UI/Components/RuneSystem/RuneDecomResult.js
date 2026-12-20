@@ -1,8 +1,7 @@
 /**
  * UI/Components/RuneSystem/RuneDecomResult.js
  *
- * What a decomposition gave (UIRuneSystem_DecomResultWnd,
- * WID_RUNESYSTEM_DECOMRESULTWND): 240x180 beside the rune tablet, up to
+ * What a decomposition gave: 240x180 beside the rune tablet, up to
  * eight items with their counts, an OK button.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -40,7 +39,7 @@ RuneDecomResult.init = function init() {
 	const base = root.querySelector('#RuneDecomResult');
 	const canvas = root.querySelector('canvas');
 	_ctx = canvas.getContext('2d');
-	// a UIFrameWnd moves by any point that isn't a button
+	// a frame window moves by any point that isn't a button
 	this.draggable(base);
 
 	canvas.addEventListener(
@@ -138,7 +137,6 @@ function overOk(x, y) {
 	return x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
 }
 
-/** UIRuneSystem_DecomResultWnd::Paint */
 RuneDecomResult.paint = function paint() {
 	if (!_ctx || !this.__active) {
 		return;

@@ -1,11 +1,11 @@
 /**
  * UI/Components/AdventureGuide/GuideScrollBar.js
  *
- * The adventure guide's scroll bars (the client's CUIVScrollBar with the
+ * The adventure guide's scroll bars (the client's vertical scroll bar with the
  * AdventureGuide bitmaps): arrow buttons as tall as their bitmaps, the track
  * tiled with scroll_bg_mid, a thumb drawn from three bitmaps. The position
  * counts pixels of the content; the arrows, the track and the wheel move it
- * by `step`; dragging the thumb moves it by whole steps (ScrollBy).
+ * by `step`; dragging the thumb moves it by whole steps (scrollBy).
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -20,18 +20,18 @@ export class ScrollModel {
 		this.maximum = 0;
 		this.position = 0;
 		this.step = step;
-		/** set while a viewer must not scroll (CUIQuestInfo::OnInit's status line) */
+		/** set while a viewer must not scroll (the quest info's status line) */
 		this.dragging = false;
 	}
 
-	/** SetTotal */
+	/** The total to scroll through: clamps the visible part and sets the maximum */
 	setTotal(value) {
 		this.total = Math.max(1, value);
 		this.visible = Math.min(this.visible, this.total);
 		this.maximum = this.total - this.visible;
 	}
 
-	/** SetVisible */
+	/** The part on view, at most the total: sets the maximum */
 	setVisible(value) {
 		this.visible = Math.min(value, this.total);
 		this.maximum = this.total - this.visible;
@@ -50,12 +50,12 @@ export class ScrollModel {
 		return this.total > this.visible;
 	}
 
-	/** OnWheel: up (positive) a step back, down a step on */
+	/** The wheel: up (positive) a step back, down a step on */
 	wheel(value) {
 		this.setPosition(value > 0 ? this.position - this.step : this.position + this.step);
 	}
 
-	/** ScrollBy: the dragged pixels, as whole steps */
+	/** The dragged pixels, as whole steps */
 	scrollBy(value) {
 		const target = this.position - (value % this.step) + value;
 		if (target !== this.position) {
@@ -63,7 +63,7 @@ export class ScrollModel {
 		}
 	}
 
-	/** UpdateThumb (a thumb of three bitmaps): its length and top in the bar */
+	/** The thumb (three bitmaps): its length and top in the bar */
 	thumb(trackLength, upHeight) {
 		const length = Math.trunc(Math.fround(Math.fround(this.visible / this.total) * trackLength));
 		const offset = Math.fround(Math.fround(trackLength / this.total) * this.position);
@@ -92,7 +92,7 @@ const IMAGES = {
  * @param {number} options.step
  * @param {function(string): Promise<?{uri: string, width: number, height: number}>} options.bitmap
  * @param {function(number)} [options.onChange] - the new position
- * @param {boolean} [options.hidden] - SetHidden: never shown
+ * @param {boolean} [options.hidden] - never shown
  * @return {object}
  */
 export function createScrollBar(parent, { x, y, width, height, step, bitmap, onChange, hidden = false }) {
@@ -143,7 +143,7 @@ export function createScrollBar(parent, { x, y, width, height, step, bitmap, onC
 		}
 	}
 
-	// SetButtonImages: the buttons take their bitmaps' size
+	// the buttons take their bitmaps' size
 	bitmap(IMAGES.up).then(image => {
 		if (image) {
 			upHeight = image.height;
@@ -166,7 +166,7 @@ export function createScrollBar(parent, { x, y, width, height, step, bitmap, onC
 			track.style.background = `url(${image.uri}) left bottom no-repeat, url(${image.uri}) left top repeat-y`;
 		}
 	});
-	// CUIVThumb::Paint: the top, the middle tiled, the bottom at the end
+	// the thumb: the top, the middle tiled, the bottom at the end
 	Promise.all([bitmap(IMAGES.thumbTop), bitmap(IMAGES.thumbMid), bitmap(IMAGES.thumbBottom)]).then(images => {
 		thumbImages = images;
 		const [top, mid, bottom] = images;
@@ -191,7 +191,7 @@ export function createScrollBar(parent, { x, y, width, height, step, bitmap, onC
 		model.setPosition(model.position + model.step);
 		changed();
 	});
-	// OnLBtnDown on the track: a step towards the click
+	// pressing the track moves a step towards the click
 	track.addEventListener('mousedown', event => {
 		press(event);
 		const pointerY = event.clientY - bar.getBoundingClientRect().top;
@@ -204,7 +204,7 @@ export function createScrollBar(parent, { x, y, width, height, step, bitmap, onC
 		}
 		changed();
 	});
-	// CUIVThumb: the pointer against the thumb where it was pressed
+	// the thumb: the pointer against the thumb where it was pressed
 	thumb.addEventListener('mousedown', event => {
 		press(event);
 		const origin = event.clientY - thumb.getBoundingClientRect().top;
@@ -231,7 +231,7 @@ export function createScrollBar(parent, { x, y, width, height, step, bitmap, onC
 	return {
 		model,
 		element: bar,
-		/** UpdateScrollBar: the content's height and what is seen of it */
+		/** The content's height and what is seen of it */
 		update(total, visible) {
 			model.setTotal(total);
 			model.setVisible(visible);
@@ -243,7 +243,7 @@ export function createScrollBar(parent, { x, y, width, height, step, bitmap, onC
 			model.setPosition(value);
 			changed();
 		},
-		/** The owner's OnWheel: the bar takes it while it scrolls; false when it does not */
+		/** The owner's wheel handler: the bar takes it while it scrolls; false when it does not */
 		wheel(value) {
 			if (model.dragging || model.total <= model.visible) {
 				return false;

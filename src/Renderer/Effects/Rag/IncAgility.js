@@ -2,13 +2,9 @@
  * Renderer/Effects/Rag/IncAgility.js
  *
  * The Acolyte's Increase and Decrease Agility on a character, and the agility and dexterity sign: EF_INCAGILITY,
- * EF_DECAGILITY and EF_INCAGIDEX, 3 ids (CRagEffect's IncAgility, DecAgility and IncAgiDex: a PP_2DTEXTURE sign
- * moved by Move2DPrimitive and drawn by Render2DPrimitive, and PP_3DCROSSTEXTURE streaks moved by
- * MoveEffectPrimitive and drawn by RenderCrossPlanes; StatusChange's sign and streaks).
+ * EF_DECAGILITY and EF_INCAGIDEX, 3 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/IncAgilityDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: a sign 40 wide on the screen over the character, with the effect's sound, fading in over 15 frames
  * and out over the last 15: going up (effect\agi_up.bmp, or dex_agi_up.bmp; 20 high) it rises from the character,

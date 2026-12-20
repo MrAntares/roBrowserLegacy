@@ -1,26 +1,24 @@
 /**
  * Renderer/Effects/Client/StrSkillEffects.js
  *
- * Small skill effects the client draws with its CEffect classes (EffectLists), each a .str played by .str
+ * Small skill effects the client draws as effect classes, each a .str played by .str
  * particles:
- * - Crescive Bolt (EF_CRESCIVEBOLT 1951, CCresciveBolt): its bolt on the screen, turned from the caster toward the target;
- * - Competentia's cast (EF_COMPETENTIA_EFFECT 1851, CCompetentia): ten sparkles around the caster on the ground, looping;
- * - CChangeSizeEffect (EF_CHANGE_SIZE 2374): nothing (the client's draws nothing either);
- * - Nyang Grass (1125, which the client's list gives CNyanggrassEffect): a grid of looping grass .strs 5
+ * - Crescive Bolt (EF_CRESCIVEBOLT 1951): its bolt on the screen, turned from the caster toward the target;
+ * - Competentia's cast (EF_COMPETENTIA_EFFECT 1851): ten sparkles around the caster on the ground, looping;
+ * - the change size effect (EF_CHANGE_SIZE 2374): nothing (the client's draws nothing either);
+ * - Nyang Grass (1125): a grid of looping grass .strs 5
  *   units apart, 5x5, 7x7 or 9x9 by level, played but not drawn by the effect itself (it has no Render);
- * - Fuuma Shouaku (EF_SS_FUUMASHOUAKU 2352, CFuumaShouakuEffect): a shuriken flying from the caster to the
+ * - Fuuma Shouaku (EF_SS_FUUMASHOUAKU 2352): a shuriken flying from the caster to the
  *   target at 2 units a tick, then a looping burst at the target;
- * - Storm Cannon (EF_STORM_CANNON 1755, CStormCannonEffect): the cannon and its base moving toward the
+ * - Storm Cannon (EF_STORM_CANNON 1755): the cannon and its base moving toward the
  *   source, fading once past it;
- * - Thundering Orb's orb and Wind Bomb's tornado (EF_KR_THUNDERING_ORB 2441, CThunderingOrb; EF_DR_WIND_BOMB
- *   2468, CWindBomb): a looping .str thrown in an arc from beside the caster to the target over 15 ticks;
- * - Chop Chop's claw marks (EF_KR_CHOP_CHOP 2466, CChopChopClawMarks): a chop_chop.str every 30 ms on a random
+ * - Thundering Orb's orb and Wind Bomb's tornado (EF_KR_THUNDERING_ORB 2441; EF_DR_WIND_BOMB
+ *   2468): a looping .str thrown in an arc from beside the caster to the target over 15 ticks;
+ * - Chop Chop's claw marks (EF_KR_CHOP_CHOP 2466): a chop_chop.str every 30 ms on a random
  *   cell of a ring round the character, for the effect's lifetime in seconds.
  *
- * Written for roBrowser to draw what the official client draws (its CresciveBolt.cpp, Competentia.cpp,
- * ChangeSizeEffect.cpp, NyanggrassEffect.cpp, FuumaShouakuEffect.cpp, StormCannonEffect.cpp, BezierArcThrowEffect.cpp and
- * CharacterParticleBundle.cpp), checked frame by frame against the reference port of those classes
- * (tests/renderer/StrSkillEffectsDiff.test.js). The numbers are single precision, rounded at each step, and
+ * Written for roBrowser to draw what the official client draws,
+ * checked against the client's own frames. The numbers are single precision, rounded at each step, and
  * random numbers come from the client's rand() in the client's order.
  */
 
@@ -51,7 +49,7 @@ function screenOf(position) {
 }
 
 /**
- * Crescive Bolt's bolt (CCresciveBolt): the .str crescivebolt on the screen at the target, 3 units up, turned
+ * Crescive Bolt's bolt: the .str crescivebolt on the screen at the target, 3 units up, turned
  * the way the caster is from it on the screen; drawn from 40 pixels higher while it points right
  */
 export class CresciveBolt extends CEffect {
@@ -118,7 +116,7 @@ export class CresciveBolt extends CEffect {
 }
 
 /**
- * Competentia's cast (CCompetentia): ten looping sparkles at random places within 50 units of the caster, on
+ * Competentia's cast: ten looping sparkles at random places within 50 units of the caster, on
  * the ground, drawn on the screen from 80 pixels higher; it ends once none is left (SetLifeTime ends them)
  */
 export class Competentia extends CEffect {
@@ -183,7 +181,7 @@ export class Competentia extends CEffect {
 	}
 }
 
-/** CChangeSizeEffect: draws nothing, for as long as its actor is there */
+/** The change size effect: draws nothing, for as long as its actor is there */
 export class ChangeSizeEffect extends CEffect {
 	constructor() {
 		super(0);
@@ -194,7 +192,7 @@ export class ChangeSizeEffect extends CEffect {
 const GRASS_GRID = { 1: 5, 2: 5, 3: 7, 4: 7, 5: 9 };
 
 /**
- * Nyang Grass (CNyanggrassEffect): a square of looping grass .strs centred on its place, 5 units apart; it
+ * Nyang Grass : a square of looping grass .strs centred on its place, 5 units apart; it
  * plays them while its actor is there. The effect draws none of them itself: the client's has no Render.
  */
 export class NyangGrass extends CEffect {
@@ -247,7 +245,7 @@ export class NyangGrass extends CEffect {
 }
 
 /**
- * Fuuma Shouaku (CFuumaShouakuEffect): the shuriken .str on the screen, turned toward the target, flies from
+ * Fuuma Shouaku : the shuriken .str on the screen, turned toward the target, flies from
  * the caster's place to the target's at 2 units a tick for half the distance's ticks; then it goes and the
  * burst .str loops at the target (its sound one tick later). Once the burst is on its first frame the effect's
  * frame is held there.
@@ -342,7 +340,7 @@ function lengthBetween(a, b) {
 }
 
 /**
- * Storm Cannon (CStormCannonEffect): two looping .strs on the screen, a base (flags 13) and the cannon, moving
+ * Storm Cannon : two looping .strs on the screen, a base (flags 13) and the cannon, moving
  * from the effect's place toward the source at 1.7 units a tick, 1.5 units left of it and 17 up; past the
  * source they fade by 10 of 255 a tick, and the effect ends when they are gone
  */
@@ -449,7 +447,7 @@ function transformPoint(m, v) {
 const scaled = (v, s) => ({ x: f32(v.x * s), y: f32(v.y * s), z: f32(v.z * s) });
 
 /**
- * A .str thrown in an arc (the client's BezierArcThrowEffect): a looping .str flying over 15 ticks (progress 1 down
+ * A .str thrown in an arc: a looping .str flying over 15 ticks (progress 1 down
  * to 0, 0.07 a tick) on a quadratic Bézier from a point 10 units above its character on the screen to its target
  * (SetTarget), the middle point swung a third of a turn either way (the side the target is on the screen), and
  * freed on arrival; it stops if its character goes
@@ -549,27 +547,27 @@ export class BezierArcThrow extends CEffect {
 	}
 }
 
-/** Thundering Orb's orb (CThunderingOrb; EF_KR_THUNDERING_ORB 2441) */
+/** Thundering Orb's orb (EF_KR_THUNDERING_ORB 2441) */
 export class ThunderingOrb extends BezierArcThrow {
 	constructor() {
 		super('DRUID\\KR_THUNDERING_ORB\\thundering_orb_orb\\thundering_orb_small.str');
 	}
 }
 
-/** Wind Bomb's tornado (CWindBomb; EF_DR_WIND_BOMB 2468) */
+/** Wind Bomb's tornado (EF_DR_WIND_BOMB 2468) */
 export class WindBomb extends BezierArcThrow {
 	constructor() {
 		super('DRUID\\DR_WIND_BOMB\\wind_bomb_tornado\\wind_bomb_tornado.str');
 	}
 }
 
-/** Chop Chop's ring (the client's GetRing(3)): the cells up to 3 out, but not the 3 by 3 around (0, 1) */
+/** Chop Chop's ring (the client's ring of radius 3): the cells up to 3 out, but not the 3 by 3 around (0, 1) */
 function onClawRing(x, y) {
 	return Math.abs(x) <= 3 && Math.abs(y) <= 3 && !(Math.abs(x) <= 1 && y >= 0 && y <= 2);
 }
 
 /**
- * Chop Chop's claw marks (CChopChopClawMarks, the client's CharacterParticleBundle; EF_KR_CHOP_CHOP 2466): a
+ * Chop Chop's claw marks (EF_KR_CHOP_CHOP 2466): a
  * chop_chop.str every 30 ms on a random cell of a ring round the character (5 units a cell, on the screen's plane,
  * moved by the chop_chop record's offset), turned at random, each until its .str is over; for effectLifetime
  * seconds while its character is there

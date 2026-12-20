@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/FloorSlash.js
  *
- * Slashes laid over the ground through a character, the way of its target (EF_CHEMICAL2), 1 id (CRagEffect's
- * SlashFan, its PP_CHEMICAL2 primitives moved by PrimChemical2 and drawn by RenderFloorRect).
+ * Slashes laid over the ground through a character, the way of its target (EF_CHEMICAL2), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/FloorSlashDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound, the
- * screen's shake and the character's colour, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: at the effect's 40th tick, eight strips of effect\\slash01.tga flat on the ground, 2 wide and 200
  * long, centred on the character and running toward the target; four to its one side, 15 to 22.5 out, four to the

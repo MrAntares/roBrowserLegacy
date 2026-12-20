@@ -37,7 +37,7 @@ const _cell = [0, 0];
 const _corners = [new Float32Array(3), new Float32Array(3), new Float32Array(3), new Float32Array(3)];
 
 /**
- * Möller-Trumbore, both sides (IntersectRayTriangle); only hits in front of the origin count
+ * Möller-Trumbore, both sides; only hits in front of the origin count
  *
  * @return {boolean}
  */
@@ -74,7 +74,7 @@ function rayHitsTriangle(o, d, a, b, c) {
 }
 
 /**
- * Whether the ray hits the cell's two triangles (C3dAttr::RayDistance's corners: 0 top left, 1 top right,
+ * Whether the ray hits the cell's two triangles (the client's ray corners: 0 top left, 1 top right,
  * 2 bottom left, 3 bottom right; triangles 0-1-2 and 1-3-2)
  */
 function rayHitsCell(o, d, x, y) {
@@ -267,9 +267,9 @@ class Altitude {
 	}
 
 	/**
-	 * The cell the ray hits first, as the client picks it (CGameMode::PickScreenTerrain, C3dAttr::RayDistance):
+	 * The cell the ray hits first, as the client picks it:
 	 * each cell is two triangles over its corner heights, split from its top right to its bottom left corner,
-	 * tested both sides (IntersectRayTriangle). The cells are walked along the ray, so the first hit is the
+	 * tested both sides. The cells are walked along the ray, so the first hit is the
 	 * nearest.
 	 *
 	 * @param {vec3} origin ray origin, world units

@@ -2,13 +2,9 @@
  * Renderer/Effects/Rag/SoulStrike.js
  *
  * The Mage's Soul Strike: ghostly bolts curling from the caster to the target, one for each hit, EF_SOULSTRIKE (white)
- * and EF_SOULSTRIKE2 (another sprite), and the Water Ball that curls the same way (EF_WATERBALL2), 3 ids (CRagEffect's
- * SoulStrike and WaterBall2, their PP_3DPARTICLESPLINE primitives moved by Prim3DParticleSpline and drawn by
- * RenderSegmentSprites2).
+ * and EF_SOULSTRIKE2 (another sprite), and the Water Ball that curls the same way (EF_WATERBALL2), 3 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/SoulStrikeDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, sounds included, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: one bolt per hit (the effect's count, 1 to 7; none for another count), the first on the effect's 6th
  * tick and the next every 11 ticks, each with the Soul Strike sound: a sprite (이펙트\particle1, or particle5 for

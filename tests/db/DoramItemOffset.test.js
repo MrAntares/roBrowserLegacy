@@ -4,11 +4,11 @@ vi.mock('Core/Client.js', () => ({ default: { loadFile: () => {} } }));
 
 const { itemDirection, offset, reset, setOffsets } = await import('DB/Items/DoramItemOffset.js');
 
-// SpriteLayerRenderer::GetItemOffset asks OffsetItemPos_GetOffsetForDoram(view, direction, sex) for a Doram's
+// The client asks OffsetItemPos_GetOffsetForDoram(view, direction, sex) for a Doram's
 // headgears and robe. From the client's offsetitempos.lub: view 8 moves 3 px left looking left (direction 2)
 // and 3 px right looking right (6), for sex 0 only; view 2748 is 15 px up in every direction, for both sexes.
 describe("a Doram's headgear and robe offsets (OffsetItemPos)", () => {
-	it('turns the direction with the head and wraps it, as GetItemOffset does', () => {
+	it('turns the direction with the head and wraps it, as the client does', () => {
 		expect(itemDirection(2, 0)).toBe(2);
 		expect(itemDirection(2, 1)).toBe(3);
 		expect(itemDirection(2, 2)).toBe(1);

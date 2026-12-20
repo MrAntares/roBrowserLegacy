@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/Sight.js
  *
- * The Mage's Sight: EF_SIGHT, 1 id (CRagEffect's Sight, its PP_3DPARTICLE primitives moved by Prim3DParticle and
- * drawn by RenderSegmentSprites2; PoisonSmoke's puffs, drawn the same).
+ * The Mage's Sight: EF_SIGHT, 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/SightDiff.test.js checks it against
- * the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: every other tick, a flame (the sprite 이펙트\Sight, a frame every 3 ticks over and over) 15 out
  * from the character and 20 up, going round it 10 degrees backwards each time, and its shadow (the sprite Shadow, a

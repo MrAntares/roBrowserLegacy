@@ -2,11 +2,11 @@
  * UI/GUI/ButtonTooltip.js
  *
  * The text box the client shows above a button under the mouse
- * (UIButton::OnMouseHover -> CMode::ShowTooltip): one box for the whole
+ * (on mouse hover): one box for the whole
  * game, 20px above the button, kept inside the screen.
  *
  * A window's close button shows the key that toggles the window
- * (GetBeHaviorOfWindow in the client's hotkey.lub), here read from
+ * (as the client's hotkey.lub sets it), here read from
  * roBrowser's own key settings so a changed key shows the new one.
  * Minimize buttons stay quiet, except the basic info window's.
  */
@@ -16,7 +16,7 @@ import ShortCutControls from 'Preferences/ShortCutControls.js';
 import UIVersionManager from 'UI/UIVersionManager.js';
 
 /**
- * The client's box (UITransBalloonText): 0x88000000 behind, a 0x5C5C5C rim,
+ * The client's box: 0x88000000 behind, a 0x5C5C5C rim,
  * white text with a black shadow in the default font, drawn at (6, 4) in a
  * box of the text's width + 12 by its height (15 at 12px) + 8
  */

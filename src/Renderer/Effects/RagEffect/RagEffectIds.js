@@ -1,14 +1,14 @@
 /**
  * @module Renderer/Effects/RagEffect/RagEffectIds
  *
- * Which effect ids roBrowser plays with the client's CRagEffect code (Effect.js and its classes in Rag/ and
+ * Which effect ids roBrowser plays with the client's own effect code (Effect.js and its classes in Rag/ and
  * Emitter/), and which of them are proven 1:1 against the client: what EffectTable reads to route an id.
  */
 
 import { EFFECT_LISTS_IDS } from './gen/EffectListsIds.gen.js';
 
 /**
- * Ids with a case in the client's CRagEffect::OnProcess* (1,115) that roBrowser plays, each with its class written
+ * Ids with a case in the client's effect code (1,115) that roBrowser plays, each with its class written
  * for roBrowser (Rag/, Emitter/: registerRagEffect): all but EF_STATUS_STATE (164), the column of status icons,
  * which roBrowser shows in its own status UI.
  */
@@ -73,11 +73,11 @@ const CONVERTED_IDS = new Set([
 ]);
 
 /**
- * Ids proven 1:1 against the official client (tests/db/RagEffectCapture.test.js): replayed from the
- * game's own capture (rodecomp-plugins EffectCapture, launched on a player with no target), every
+ * Ids proven 1:1 against the official client: replayed from the
+ * game's own capture (a capture plugin in the client, launched on a player with no target), every
  * triangle and command they submit over 600 frames matches the game's, and they draw something.
  * The converted ids not here draw nothing without a target, a skill unit or another actor in that
- * capture (141), or differ from it (545 EF_RO2YEAR, 941); ids the client draws with an EffectLists class
+ * capture (141), or differ from it (545 EF_RO2YEAR, 941); ids the client draws with a class of its effect lists
  * are left out by ragEffectIds whatever the list says. EffectTable plays the converted code of these ids
  * before a row roBrowser has of its own (kept as its fallback); the others only for testing (config
  * ragEffects: 'all').
@@ -176,8 +176,8 @@ export function hasRagEffect(id) {
  * @return {Array<number>}
  */
 export function ragEffectIds(all = false) {
-	// the client draws an id EffectLists has a class for with that class, never with CRagEffect
-	// (CGameMode::ReceiveNotifyEffect: g_effectMgr->Spawn first): its CRagEffect case is not what a player sees
+	// the client draws an id its effect lists have a class for with that class, never with the rag effect code
+	// (it spawns the listed effect first): the rag effect case is not what a player sees
 	return (
 		all ? [...CONVERTED_IDS] : [...VERIFIED_IDS, ...MATCHED_SILENT_IDS].filter(id => CONVERTED_IDS.has(id))
 	).filter(id => !EFFECT_LISTS_IDS.has(id));

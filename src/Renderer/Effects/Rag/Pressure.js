@@ -4,12 +4,9 @@
  * A picture spiralling down onto a character over a ring spreading on the ground: Pressure and Shield Press
  * (EF_PRESSURE, EF_PRESSURE2, EF_PRESSURE3), the Slim potions (EF_SLIM, EF_SLIM2, EF_SLIM3), the ring alone
  * (EF_GROUNDSHAKE, EF_GROUNDSHAKE2) and Stasis (EF_STASIS: six rings, and the character flashing blue), 9 ids
- * (CRagEffect's TexturedRain and TexturedLevelRing: their PP_PRESSURE primitive moved by PrimBubbleSwirl and drawn
- * by RenderFieldPanel, and their PP_GROUNDSHAKE moved by PrimGrowFollow and drawn by RenderSizedSquare).
+ * (their PP_PRESSURE and PP_GROUNDSHAKE primitives).
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/PressureDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle, sound by sound and frame by frame,
- * and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn:
  * - the falling picture: a square facing the camera, from 115 (Slim's: 80) above the character, turning 15
@@ -82,7 +79,7 @@ const RINGS = {
 	10: { color: [155, 5, 5], onTop: true }
 };
 
-/** two triangles of a picture (the client's RenderTeiRect) */
+/** two triangles of a picture */
 function quad(primitive, [one, two, three, four], alpha, color, blend, onTop, out) {
 	const channels = primitive.state.master.state.colorChannels;
 	const [red, green, blue] = color.map((value, channel) =>

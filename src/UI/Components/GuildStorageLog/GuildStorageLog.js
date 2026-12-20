@@ -1,7 +1,7 @@
 /**
  * UI/Components/GuildStorageLog/GuildStorageLog.js
  *
- * The guild storage log (UIGuild_Storage_Log, WID_GUILD_STORAGE_LOG), opened
+ * The guild storage log (WID_GUILD_STORAGE_LOG), opened
  * by ZC_ACK_GUILDSTORAGE_LOG (the "guildopenstorage_log" script command, e.g.
  * the Guild Warehouse Manager): who put what into the guild storage or took
  * it out, and when, ten entries a page, under the tabs All, In and Out.
@@ -22,7 +22,7 @@ import htmlText from './GuildStorageLog.html?raw';
 import cssText from './GuildStorageLog.css?raw';
 
 /**
- * Client message ids (MSGSTRINGID.h)
+ * Client message ids
  */
 const MSI = {
 	ITEM_IN_OUT: 2542,
@@ -89,7 +89,7 @@ GuildStorageLog.init = function init() {
 };
 
 /**
- * CGameMode::ReceiveGuildStorageLog: entries come until a final packet,
+ * Entries come until a final packet,
  * which opens the window on them
  *
  * @param {object} pkt - PACKET.ZC.ACK_GUILDSTORAGE_LOG

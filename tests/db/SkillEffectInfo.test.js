@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-// CSession::PlaySkillTargetEffect / PlaySkillGroundEffect (JobInheritance.cpp) read data.grf's
+// The client's target and ground skill effects read data.grf's
 // SkillEffectInfoList.lub (SkillEffectInfo.js). Side by side, Kunai Explosion's smoke bursts (effect 990) were
 // missing: both were stubs that read nothing.
 
@@ -43,7 +43,7 @@ describe('PlaySkillGroundEffect', () => {
 });
 
 describe('LaunchLuaSkillEffect', () => {
-	// ReceiveSkillUse's default case: side by side, Espa's dark smoke (EF_SMA_BLACK) over its target was missing
+	// a skill with no handling of its own: side by side, Espa's dark smoke (EF_SMA_BLACK) over its target was missing
 	it("launches Espa's source effect and moves it onto the target (IsOnTarget)", () => {
 		vi.spyOn(rt.g_effectMgr, 'HasAllocator').mockReturnValue(false);
 		const sent = [];

@@ -1,8 +1,8 @@
 /**
  * UI/Components/ItemParamChange/ItemParamChange.js
  *
- * The item stat change popup (UIItemParamChangeDisplayWnd,
- * WID_ITEMPARAMCHANGEDISPLAYWND): a strip that opens with an NPC's buy list
+ * The item stat change popup
+ * (WID_ITEMPARAMCHANGEDISPLAYWND): a strip that opens with an NPC's buy list
  * and shows the ATK and DEF of the equipment worn, and what they become
  * with the item looked at in the list in place of the one worn in its slot.
  * The values are the client's own, from itemParamTable.txt.
@@ -24,13 +24,13 @@ const WIDTH = 280;
 const HEIGHT = 34;
 
 /**
- * ItemParamChangeDisplayWndInfo::Reset: (280, 246), on top of the buy
+ * The window's start position: (280, 246), on top of the buy
  * window's own default (280, 280)
  */
 const DEFAULT_POSITION = { x: 280, y: 246 };
 
 /**
- * DrawParamChangeArrow's three shapes, from (x, 11)
+ * The change arrow's three shapes, from (x, 11)
  */
 const ARROWS = {
 	up: '4,0 0,8 8,8',
@@ -43,7 +43,7 @@ const ItemParamChange = new GUIComponent('ItemParamChange', cssText);
 ItemParamChange.render = () => htmlText;
 
 /**
- * @var {Preference} where it was left (StoreInfo)
+ * @var {Preference} where it was left
  */
 const _preferences = Preferences.get('ItemParamChange', { x: null, y: null }, 1.0);
 
@@ -100,7 +100,7 @@ function loadTables() {
 
 ItemParamChange.init = function init() {
 	const root = this.getRoot();
-	// A UIFrameWnd without a title bar: it moves from anywhere
+	// A window without a title bar: it moves from anywhere
 	this.draggable(root.querySelector('#ItemParamChange'));
 
 	for (const piece of ['lu', 'mu', 'ru', 'lm', 'rm', 'ld', 'md', 'rd']) {
@@ -121,7 +121,7 @@ ItemParamChange.onAppend = function onAppend() {
 		x = _anchor ? Math.round(_anchor.left) : DEFAULT_POSITION.x;
 		y = _anchor ? Math.round(_anchor.top) - HEIGHT : DEFAULT_POSITION.y;
 	}
-	// IsValid: on screen, or back to the default
+	// On screen, or back to the default
 	if (x < 0 || y < 0 || x > Renderer.width - WIDTH || y > Renderer.height - HEIGHT) {
 		x = DEFAULT_POSITION.x;
 		y = DEFAULT_POSITION.y;
@@ -136,7 +136,7 @@ ItemParamChange.onRemove = function onRemove() {
 	_itemId = 0;
 	const x = parseInt(this._host.style.left, 10);
 	const y = parseInt(this._host.style.top, 10);
-	// StoreInfo, once the player has put it somewhere
+	// its place saved, once the player has put it somewhere
 	if (`${x},${y}` !== _placed) {
 		_preferences.x = x;
 		_preferences.y = y;

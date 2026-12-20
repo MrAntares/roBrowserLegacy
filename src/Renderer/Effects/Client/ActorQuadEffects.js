@@ -1,24 +1,23 @@
 /**
  * Renderer/Effects/Client/ActorQuadEffects.js
  *
- * Marks on a character the client draws with its CEffect classes (EffectLists), each a textured quad (CParticle):
- * - the stances (CSunStanceEffect; EF_SUN_STANCE, EF_LUNAR_STANCE, EF_STAR_STANCE, EF_UNIVERSE_STANCE, 1214 to
+ * Marks on a character the client draws with its effect classes, each a textured quad:
+ * - the stances (EF_SUN_STANCE, EF_LUNAR_STANCE, EF_STAR_STANCE, EF_UNIVERSE_STANCE, 1214 to
  *   1217): three quads, 3 units, circling the character 8 units out and 10 up, a third of a turn apart, 0.02
  *   radians a tick, tilted by the camera's pitch; the universe stance shows the sun, the moon and the star;
- * - Soul Unity (CSoulUnityEffect; EF_SOUL_UNITY 1222): soul_unity.bmp, 2.5 units, facing the camera 15 units
+ * - Soul Unity (EF_SOUL_UNITY 1222): soul_unity.bmp, 2.5 units, facing the camera 15 units
  *   above the character (20 when riding), drawn as a billboard from its texture's image;
- * - the rotating item (CRotateItemEffect; EF_ROTATE_HUUMARANKA 984): four shuriken quads circling the character,
+ * - the rotating item (EF_ROTATE_HUUMARANKA 984): four shuriken quads circling the character,
  *   the first leading and the others trailing it, fainter;
- * - Soul Collect (CSoulCollectEffect; EF_SOUL_COLLECT 1225): a ring of up to five souls around the character,
+ * - Soul Collect (EF_SOUL_COLLECT 1225): a ring of up to five souls around the character,
  *   by its level;
- * - the cherry blossom (CCherryBlossomEffect; EF_CHERRYBLOSSOM 1013): sixteen petals falling and drifting around
+ * - the cherry blossom (EF_CHERRYBLOSSOM 1013): sixteen petals falling and drifting around
  *   the character;
- * - energy orbs (CEnergyOrbEffect; EF_CHOOKGI 228, the charms 735 to 738, EF_OB_GENSOU 1005): orbs circling the
+ * - energy orbs (EF_CHOOKGI 228, the charms 735 to 738, EF_OB_GENSOU 1005): orbs circling the
  *   character, bobbing and pulsing.
  *
- * Written for roBrowser to draw what the official client draws (its SunStanceEffect.cpp, SoulUnityEffect.cpp,
- * RotateItemEffect.cpp, SoulCollectEffect.cpp, CherryBlossomEffect.cpp and EnergyOrbEffect.cpp), checked frame
- * by frame against the reference port of those classes (tests/renderer/ActorQuadEffectsDiff.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame
+ * by frame against the client's own frames.
  * The numbers are single precision, rounded at each step.
  */
 
@@ -82,7 +81,7 @@ function stanceTexture(id, index) {
 	}
 }
 
-/** The stances (CSunStanceEffect): three quads circling the character while it is there */
+/** The stances: three quads circling the character while it is there */
 export class SunStance extends CEffect {
 	constructor() {
 		super(0);
@@ -136,7 +135,7 @@ export class SunStance extends CEffect {
 	}
 }
 
-/** Soul Unity (CSoulUnityEffect): its mark above the character, facing the camera, while it is there */
+/** Soul Unity: its mark above the character, facing the camera, while it is there */
 export class SoulUnity extends CEffect {
 	constructor() {
 		super(0);
@@ -211,7 +210,7 @@ export class SoulUnity extends CEffect {
 }
 
 /**
- * The rotating item (CRotateItemEffect; EF_ROTATE_HUUMARANKA 984): four pinkish quads of a shuriken
+ * The rotating item (EF_ROTATE_HUUMARANKA 984): four pinkish quads of a shuriken
  * (유저인터페이스\item\쿠나이_독.bmp), 2.5 units, circling the character 13 units out and 8 up, darkening what is
  * under them; from its fifth tick the first turns 18 degrees a tick and the others trail it 5 degrees apart, ever
  * fainter (150, then 25 less each). Under another id the character itself turns with the first.
@@ -321,7 +320,7 @@ const SOUL_GROUPS = [
 ];
 
 /**
- * Soul Collect (CSoulCollectEffect; EF_SOUL_COLLECT 1225): a soul for each of its level (opened again as it
+ * Soul Collect (EF_SOUL_COLLECT 1225): a soul for each of its level (opened again as it
  * changes), each a pair of soul_collect.bmp quads (the colour, and a white core half its size); the last five
  * circle the character, 10 units out and 10 up, a full turn shared among them, half a degree a tick, fading in by
  * 2 a tick; every five more souls the ring grows and turns from green to red
@@ -452,7 +451,7 @@ function random(range) {
 }
 
 /**
- * The cherry blossom (CCherryBlossomEffect; EF_CHERRYBLOSSOM 1013): sixteen petals (cherry_circle.bmp, 0.55
+ * The cherry blossom (EF_CHERRYBLOSSOM 1013): sixteen petals (cherry_circle.bmp, 0.55
  * units, each drawn twice) falling from up to 100 units above the character at 0.15 units a tick; below it they
  * show and drift, x and z turning toward random headings, fade from 20 under it and start again from 30 under
  */
@@ -591,7 +590,7 @@ function styleOrb(orb, id) {
 }
 
 /**
- * Energy orbs (CEnergyOrbEffect; EF_CHOOKGI 228, EF_CHOOKGI_FIRE to _GROUND 735 to 738, EF_OB_GENSOU 1005): count
+ * Energy orbs (EF_CHOOKGI 228, EF_CHOOKGI_FIRE to _GROUND 735 to 738, EF_OB_GENSOU 1005): count
  * orbs (SetCount, opening them again) spread round the character 8 units out and 12 up, each mode quads deep (the
  * first a darker halo), circling 0.75 degrees a tick, bobbing and pulsing with their own phase and fading in over
  * 200 ticks; the charms are coloured, textured and sized by id, Gensou is a slow fog

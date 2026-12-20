@@ -2,8 +2,8 @@
  * UI/Components/AdventurerAgency/AgencyJoinRequest.js
  *
  * A player found the party in the Adventurer's Agency and asks its leader
- * to join (UIRequestJoinPartyWnd, WID_REQUESTJOINPARTYWND). Requests wait
- * their turn (UIRequestJoinPartyMgr); a refused player can be blocked for
+ * to join (WID_REQUESTJOINPARTYWND). Requests wait
+ * their turn; a refused player can be blocked for
  * the rest of the session.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -23,7 +23,7 @@ import commonCss from './AgencyCommon.css?raw';
 import cssText from './AgencyJoinRequest.css?raw';
 
 /**
- * Client message ids (MSGSTRINGID.h)
+ * Client message ids
  */
 const MSI = {
 	REQUEST_PARTY: 3378,
@@ -81,7 +81,7 @@ AgencyJoinRequest.init = function init() {
 };
 
 /**
- * UICheckBox::SetChecked
+ * Check or uncheck the block box
  *
  * @param {boolean} value
  */
@@ -91,7 +91,7 @@ AgencyJoinRequest.setBlock = function setBlock(value) {
 };
 
 /**
- * UIRequestJoinPartyMgr::Add: shown at once if nothing else is, else queued;
+ * Shown at once if nothing else is, else queued;
  * a blocked account is ignored
  *
  * @param {object} request - { CID, AID, name, level, job }
@@ -164,7 +164,7 @@ AgencyJoinRequest.answer = function answer(accept) {
 };
 
 /**
- * UIRequestJoinPartyMgr::Advance: the next request not blocked, or close
+ * The next request not blocked, or close
  */
 AgencyJoinRequest.advance = function advance() {
 	while (_pending.length) {

@@ -1,7 +1,7 @@
 /**
  * UI/Components/NavigationRouteList/NavigationRouteList.js
  *
- * The route list (UINavigationRuideWnd, WID_NAVIGATIONRUIDEWND), opened and
+ * The route list (WID_NAVIGATIONRUIDEWND), opened and
  * closed by the navigation's route list button (NAVI_BUTTON_ROAD_LIST) while
  * a route is set: every link of the route, "map (x y)", then the
  * destination. It follows the route as it changes and closes when the
@@ -43,7 +43,7 @@ NavigationRouteList.init = function init() {
 	root.querySelector('.titlebar .close').addEventListener('click', () => this.remove());
 	root.querySelector('.titlebar .close').title = DB.getMessage(3045, '');
 
-	// UIListBox::OnLBtnDown selects the row; a double click (ID_SELECT_ITEM)
+	// a click selects the row; a double click (ID_SELECT_ITEM)
 	// makes the window refresh, which clears it
 	const list = root.querySelector('.list');
 	list.addEventListener('mousedown', event => {
@@ -89,7 +89,7 @@ NavigationRouteList.onRemove = function onRemove() {
 };
 
 /**
- * RefreshRoute: the list again, from the current route
+ * The list again, from the current route
  */
 NavigationRouteList.refresh = function refresh() {
 	const list = this.getRoot().querySelector('.list');

@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/SkillAura.js
  *
  * The flash of light that spreads on the ground under a caster: Detecting (EF_DETECTING, EF_DETECT2 to
- * EF_DETECT4), Wind Cutter (EF_WINDCUTTER) and Black Body (EF_BLACKBODY), 6 ids (CRagEffect's TexturedSkillAura,
- * its PP_3DTEXTURE primitive moved by MoveEffectPrimitive and drawn by DrawEffectPrimitive15).
+ * EF_DETECT4), Wind Cutter (EF_WINDCUTTER) and Black Body (EF_BLACKBODY), 6 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/SkillAuraDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sounds
- * and what it does to the caster, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: a square of effect\fashasha.tga lying on the ground 5 above where the effect was put, growing
  * fast (1.5 a tick, faster each tick) for 17 ticks (10 for EF_DETECT3 and Black Body), then slowly (0.1 a tick);
@@ -46,7 +43,7 @@ const TYPES = new Map([
 	[8, { color: [0x8c, 0xff, 0x8c] }]
 ]);
 
-/** a point turned by the sheet's matrix (the client's TransformPrimitiveVertex) */
+/** a point turned by the sheet's matrix */
 function transform(m, point) {
 	return vec3(
 		f(f(f(point.z * m[6]) + f(f(point.y * m[3]) + f(point.x * m[0]))) + m[9]),
@@ -176,7 +173,7 @@ export const SKILL_AURAS = new Map([
 ]);
 
 /**
- * spreads a sheet of a type under an effect, with its sound (CRagEffect::TexturedSkillAura's first tick)
+ * spreads a sheet of a type under an effect, with its sound (on the effect's first tick)
  * @param {RagEffect} effect
  * @param {number} kind of TYPES
  */

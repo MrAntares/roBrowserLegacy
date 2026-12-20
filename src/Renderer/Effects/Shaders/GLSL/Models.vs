@@ -18,6 +18,6 @@ void main(void) {
 
 	vTextureCoord   = aTextureCoord;
 	vWorldPos       = aPosition;
-	// C3dActor::Prepare lights each face corner once, when the map loads
+	// The client lights each face corner once, when the map loads
 	vColor          = aVertexNormal;
 }

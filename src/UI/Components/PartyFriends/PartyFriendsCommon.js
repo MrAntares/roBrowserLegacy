@@ -1235,7 +1235,7 @@ export function createPartyFriends(config) {
 	 * @param {string} character name
 	 */
 	/**
-	 * CSession::IsPartyMember: an account in the party (online, when asked)
+	 * Whether an account is in the party (online, when asked)
 	 *
 	 * @param {number} aid
 	 * @param {boolean} onlineOnly

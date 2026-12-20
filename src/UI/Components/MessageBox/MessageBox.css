@@ -1,6 +1,6 @@
 /*
- * UIMessageBox: 280x120, drawn by its Paint (DrawTitleBar, then
- * DrawPanelBackground(17)) with the text box and buttons Configure adds.
+ * The message box: 280x120 (title bar, then
+ * panel background 17) with the text box and buttons Configure adds.
  */
 :host {
 	top: 0;
@@ -20,7 +20,7 @@
 	overflow: hidden;
 }
 
-/* DrawPanelBackground: palette (2, 2), white, inside a palette (14, 6) outline, 0xCECECE */
+/* The panel background: palette (2, 2), white, inside a palette (14, 6) outline, 0xCECECE */
 #MessageBox .body {
 	position: absolute;
 	left: 0;
@@ -34,7 +34,7 @@
 	box-sizing: border-box;
 }
 
-/* DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
 #MessageBox .titlebar {
 	position: absolute;
 	left: 0;
@@ -84,7 +84,7 @@
 	pointer-events: none;
 }
 
-/* UITextViewer at (10, 22), width - 20 by height - 55: lines 18px apart,
+/* The client's text box at (10, 22), width - 20 by height - 55: lines 18px apart,
    each drawn at (3, row * 18 + 4) */
 #MessageBox .container {
 	position: absolute;

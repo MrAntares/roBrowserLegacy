@@ -1,6 +1,6 @@
 /*
- * UINavigationHelpWnd: 310x200, DrawPanelBackground (white, a 0xCECECE rim)
- * under the title bar, and a UITextViewer at (5, 22), 300x173.
+ * The navigation help window: 310x200, panel background (white, a 0xCECECE rim)
+ * under the title bar, and a text viewer at (5, 22), 300x173.
  */
 :host {
 	position: absolute;
@@ -26,7 +26,7 @@
 	width: 310px;
 	height: 17px;
 }
-/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+/* Title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
 #NavigationHelp .titlebar .piece {
 	position: absolute;
 	top: 0;
@@ -44,7 +44,7 @@
 #NavigationHelp .titlebar .right {
 	left: 298px;
 }
-/* DrawTitleBar(true): sys_base at (3, 3) */
+/* The title bar: sys_base at (3, 3) */
 #NavigationHelp .titlebar .base {
 	position: absolute;
 	left: 3px;
@@ -54,7 +54,7 @@
 	background-repeat: no-repeat;
 	pointer-events: none;
 }
-/* AddCloseButton at (width - 14, 3) */
+/* the close button at (width - 14, 3) */
 #NavigationHelp .titlebar .close {
 	position: absolute;
 	top: 3px;
@@ -93,7 +93,7 @@
 }
 
 /*
- * UITextViewer::Paint: the lines at (3, row * 18 + 4), GDI cells whose
+ * Text viewer paint: the lines at (3, row * 18 + 4), GDI cells whose
  * capitals start 3px lower; a CSS 18px line puts them 1px lower still.
  * It scrolls by rows and draws only the 9 whole rows that fit.
  */

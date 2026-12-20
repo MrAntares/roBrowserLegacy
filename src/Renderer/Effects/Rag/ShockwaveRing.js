@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/ShockwaveRing.js
  *
- * Rays of light flashing out round a character (EF_CHEMICALPROTECTION), 1 id (CRagEffect's ShockwaveRing, its
- * PP_CHEMICALPROTECTION primitives moved by PrimChemical and drawn by RenderChemical).
+ * Rays of light flashing out round a character (EF_CHEMICALPROTECTION), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/ShockwaveRingDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: eight rays from the character's feet, at 30 degrees and every 30 on, each 100 long and turned to
  * face the camera; each a narrow wedge of effect\\shockwave_c.bmp added in white at half its brightness, over a wider

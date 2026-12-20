@@ -1,7 +1,7 @@
 /**
  * @module Renderer/Effects/RagEffect/RagEffectRenderer
  *
- * Plays an effect id ported from the official client's CRagEffect / CEffectPrim
+ * Plays an effect id ported from the official client's effect code
  * through roBrowser's EffectManager.
  *
  * Effect table entry: { type: 'RAG' } (EffectManager.spam). The master runs on
@@ -11,7 +11,7 @@
  */
 
 import { createEffect } from './Effect.js';
-// the effect ids written for roBrowser (registerRagEffect), in place of the converted CRagEffect's cases
+// the effect ids written for roBrowser (registerRagEffect), in place of the converted effect's cases
 import '../Rag/ActorMark.js';
 import '../Rag/StrEffect.js';
 import '../Rag/SpriteEffect.js';
@@ -169,8 +169,8 @@ import {
 import { EF } from './RagEffectData.js';
 
 /**
- * The status texts CRagEffect::AgilityChange draws (EF_STATUS_*_UP/DOWN). It sizes the text once, from the texture,
- * on its first frame; the client's CTexMgr loads synchronously, roBrowser's does not, so a text used for the first
+ * The status texts the client draws (EF_STATUS_*_UP/DOWN). It sizes the text once, from the texture,
+ * on its first frame; the client loads textures synchronously, roBrowser does not, so a text used for the first
  * time drew at size 0 (March of Prontera's "P.ATK UP!", 2026-12-07). Loaded with the queue, they have their size by
  * then.
  */
@@ -200,7 +200,7 @@ import Damage from 'Renderer/Effects/Damage.js';
 import Renderer from 'Renderer/Renderer.js';
 import { skillClassPose } from 'DB/Skills/StatePose.js';
 
-/** ActorEnums.h: ST_NATURE_PROTECTION, the tree */
+/** ST_NATURE_PROTECTION, the tree */
 const ST_NATURE_PROTECTION = 81;
 
 /** the option bits of a mount (EntityState's RIDING): peco, dragons, warg, Madogear */
@@ -215,7 +215,7 @@ const RIDING_STATES =
 	StatusConst.EffectState.MADOGEAR;
 
 /**
- * The sprite side of a status (CGameActor setters StatusChange calls): roBrowser's entity does it
+ * The sprite side of a status (the actor setters StatusChange calls): roBrowser's entity does it
  * (Engine/MapEngine/Entity.js), so on the stand-in they do nothing
  */
 const SPRITE_SETTERS = Object.fromEntries(
@@ -239,7 +239,7 @@ const SPRITE_SETTERS = Object.fromEntries(
 	].map(name => [name, () => {}])
 );
 
-/** @var {number} ms per tick of the client's effect clock: InitTimer(60) keeps an integer frameFreq, 1000 / 60 = 16 ms (62.5 Hz) */
+/** @var {number} ms per tick of the client's effect clock: a 60 Hz timer keeps an integer frameFreq, 1000 / 60 = 16 ms (62.5 Hz) */
 export const RAG_TICK_MS = 16;
 
 /** most ticks run in one frame, so a long stall does not freeze the page */
@@ -280,7 +280,7 @@ export function toRoBrowserUnits(point) {
 const AM_MASTER_DEAD = 24;
 const AM_SETCOUNT = 44;
 const AM_SETPOS = 14;
-/** AM_SET_DURATION: the frames a CRagEffect lasts (EffectActor's AM_MAKE_BEGIN_SPELL / AM_MAKE_MAGIC_TARGET send delay / 16) */
+/** AM_SET_DURATION: the frames an effect lasts (AM_MAKE_BEGIN_SPELL / AM_MAKE_MAGIC_TARGET send delay / 16) */
 const AM_SET_DURATION = 80;
 
 /** EF_CHOOKGI, EF_CHOOKGI2, EF_CHOOKGI3: the spirit spheres, counted by AM_SETPOS */
@@ -293,14 +293,14 @@ const AM_DELETE_MISFORTUNE_EFFECT = 155;
 const AM_MAKE_DEEPSILENCE_EFFECT = 156;
 const AM_DELETE_DEEPSILENCE_EFFECT = 157;
 
-/** CGameActor::SendMsg's AM_MAKE_NUMBER (SpawnDamageDigits), and its MET_NUMBER_HEAL style */
+/** The AM_MAKE_NUMBER message, and its MET_NUMBER_HEAL style */
 const AM_MAKE_NUMBER = 88;
 const MET_NUMBER_HEAL = 114;
 const AM_MAKE_SLEEP_EFFECT = 69;
 const AM_DELETE_SLEEP_EFFECT = 70;
 
 /**
- * the MsgEffect icon each AM_MAKE_*_EFFECT spawns (WorldObjects.cpp, SpawnMsgEffect): emotion.act action,
+ * the message icon each AM_MAKE_*_EFFECT spawns: emotion.act action,
  * or a sprite of its own (Status-sleep, whose slot roBrowser's sleep shares: statusEffects[5])
  */
 const MSG_ICONS = {
@@ -312,7 +312,7 @@ const MSG_ICONS = {
 const AM_CHANGE_COLOR = 127;
 const AM_RETURN_COLOR = 128;
 
-/** CRenderObject members of the stand-in actor */
+/** The render object members of the stand-in actor */
 const ACTOR_PROTOTYPE = Object.assign(
 	{},
 	RenderObjectDefaults,
@@ -320,11 +320,11 @@ const ACTOR_PROTOTYPE = Object.assign(
 	ActorGeometry,
 	SPRITE_SETTERS,
 	StatusChangeMethods,
-	// CGameActor::ProcessSkillMessage and IsSkillWithoutAction (SkillDamage.js runs them)
+	// the client's skill message handling and no-action check (SkillDamage.js runs them)
 	SkillMessageMethods,
 	{
 		/**
-		 * CGameActor::SetStackedEffect (GameActor.cpp): exclusiveEffects is a std::set, kept here as a
+		 * The client's stacked effect setter: exclusiveEffects is a std::set, kept here as a
 		 * sorted array; on, every effect of the set is taken off and put back with the new one
 		 */
 		SetStackedEffect(effectId, on) {
@@ -350,7 +350,7 @@ const ACTOR_PROTOTYPE = Object.assign(
 		},
 
 		/**
-		 * CPc::SetSprJob: EFST_DRESS_UP sets mountedState first, and 1 draws the JT_SUMMER2 outfit
+		 * The client's job sprite setter: EFST_DRESS_UP sets mountedState first, and 1 draws the JT_SUMMER2 outfit
 		 * (EntityState.js costumeJob); the rest of the job's sprite is the entity's own
 		 */
 		SetSprJob() {
@@ -363,7 +363,7 @@ const ACTOR_PROTOTYPE = Object.assign(
 		},
 
 		/**
-		 * CGameActor::SetMadogearType (EFST_MADOGEAR_TYPE): the entity draws its Madogear under the armour's
+		 * The client's madogear type setter (EFST_MADOGEAR_TYPE): the entity draws its Madogear under the armour's
 		 * names for MADOGEAR_TYPE_ARMOR (EntityView's madogearArmorPath), so it loads its body again
 		 */
 		SetMadogearType(type) {
@@ -380,8 +380,8 @@ const ACTOR_PROTOTYPE = Object.assign(
 		},
 
 		/**
-		 * CGameActor::ApplyNatureProtection (EFST_NATURE_PROTECTION): the actor held in ST_NATURE_PROTECTION, the
-		 * tree (the skill action's frame 5, StatePose's state 81), its motion locked (CPc::SetState leaves the state
+		 * The client's nature protection (EFST_NATURE_PROTECTION): the actor held in ST_NATURE_PROTECTION, the
+		 * tree (the skill action's frame 5, StatePose's state 81), its motion locked (the state change leaves the state
 		 * only to die: Entity's natureProtection lock)
 		 */
 		ApplyNatureProtection() {
@@ -402,7 +402,7 @@ const ACTOR_PROTOTYPE = Object.assign(
 			entity.natureProtection = true;
 		},
 
-		/** CGameActor::ApplySavedShapeShift (its end): unlocked, standing again unless dead */
+		/** End of the saved shape shift: unlocked, standing again unless dead */
 		ApplySavedShapeShift() {
 			const entity = this.entity;
 			if (!entity || !entity.natureProtection) {
@@ -414,7 +414,7 @@ const ACTOR_PROTOTYPE = Object.assign(
 			}
 		},
 
-		/** CGameActor::HasShapeShift / GetShapeShift: the Druid's animal form (SkillActions' applyAnimalForm) */
+		/** The actor's shape shift: the Druid's animal form (SkillActions' applyAnimalForm) */
 		HasShapeShift() {
 			return !!this.entity && (this.entity.shapeShift | 0) !== 0;
 		},
@@ -423,14 +423,14 @@ const ACTOR_PROTOTYPE = Object.assign(
 			return this.entity ? this.entity.shapeShift | 0 : 0;
 		},
 
-		/** CGameActor::GetEffectiveJob: the entity's job (its costume jobs are roBrowser's own) */
+		/** The actor's effective job: the entity's job (its costume jobs are roBrowser's own) */
 		GetEffectiveJob() {
 			const entity = this.entity;
 			return entity ? (entity._job ?? entity.job ?? 0) : 0;
 		},
 
 		/**
-		 * CGameActor::GetNameHeight (GameActor.cpp): the head's height in sprite units, which head-attached
+		 * The actor's name height: the head's height in sprite units, which head-attached
 		 * screen effects (Dragonic Aura's buff, hat effects) rise by. 23 for a rider, 19 for a baby or a
 		 * novice-line rider, 18 for anyone else (monsters, NPCs, Doram, Gunslinger/Rebellion/Night Watch).
 		 */
@@ -467,12 +467,12 @@ const ACTOR_PROTOTYPE = Object.assign(
 			}
 		},
 
-		/** EffectActor::EffectVisible (EffectAttachments.cpp) */
+		/** Whether an effect is visible */
 		EffectVisible() {
 			return this.render.visible !== 0 && this.render.enabled !== 0;
 		},
 
-		/** EffectActor::HasId (EffectAttachments.cpp): a CRagEffect of this type still on the actor */
+		/** Whether an effect of this type is still on the actor */
 		HasId(id) {
 			return (this.effectList || []).some(
 				renderer => renderer && !renderer.needCleanUp && renderer.effectId === Number(id)
@@ -480,7 +480,7 @@ const ACTOR_PROTOTYPE = Object.assign(
 		},
 
 		/**
-		 * CGameActor::SendMsg / EffectActor::SendMsg, the messages effects send
+		 * The actor messages effects send
 		 * their actor: a tint, and ending an effect launched on it.
 		 */
 		SendMsg(sender, message, b, c, d) {
@@ -504,7 +504,7 @@ const ACTOR_PROTOTYPE = Object.assign(
 					render.color = (0xff000000 | (Number(b) << 16) | (Number(c) << 8) | Number(d)) >>> 0;
 					break;
 				}
-				// GameObject.cpp: SpawnDamageDigits(sender, b, colour c, style d); the skill actions send MET_NUMBER_HEAL
+				// the damage digits spawn from (sender, b, colour c, style d); the skill actions send MET_NUMBER_HEAL
 				// numbers in a colour of their own: Soul Stealing's SP (0xFF0000FF, blue), the homunculus heal's
 				// HP (0xFF00FF00). b -29999 draws nothing
 				case AM_MAKE_NUMBER:
@@ -516,7 +516,7 @@ const ACTOR_PROTOTYPE = Object.assign(
 					render.savedTintColor = 0;
 					render.colorLocked = 0;
 					break;
-				// AM_MAKE_*_EFFECT (GameObject.cpp): CGameMode::SpawnMsgEffect's looping emotion.spr icons over the
+				// AM_MAKE_*_EFFECT: the client's looping emotion.spr icons over the
 				// head (MET_SILENCE_EFFECT action 10, MET_LASSITUDE_EFFECT 5, MET_MISFORTUNE_EFFECT 28), as
 				// roBrowser draws its own silence icon (EntityState); AM_DELETE_*_EFFECT takes it off
 				case AM_MAKE_SLEEP_EFFECT:
@@ -529,12 +529,12 @@ const ACTOR_PROTOTYPE = Object.assign(
 							frame: icon.action,
 							file: icon.file || 'emotion',
 							uid: icon.uid,
-							// CMsgEffect::OnProcess: 20 client units over the owner
+							// as the client's message effect does: 20 client units over the owner
 							worldOffset: [0, 0, 4],
 							repeat: true,
 							depth: 5.0
 						});
-						// SetState(ST_SLEEP): CNpc breaks a monster's ice as it falls asleep
+						// SetState(ST_SLEEP): the client breaks a monster's ice as it falls asleep
 						if (
 							Number(message) === AM_MAKE_SLEEP_EFFECT &&
 							this.entity.objecttype === this.entity.constructor.TYPE_MOB &&
@@ -568,7 +568,7 @@ const ACTOR_PROTOTYPE = Object.assign(
 );
 
 /**
- * CGameActor::attackMotion: the attack's hit frame, which the skill actions hold an effect to
+ * The actor's attackMotion: the attack's hit frame, which the skill actions hold an effect to
  * (attackMotion * render.speed * 16 ms). roBrowser keeps the attack's whole motion (attack_speed); its hit
  * lands two thirds in.
  */
@@ -580,14 +580,14 @@ Object.defineProperty(ACTOR_PROTOTYPE, 'attackMotion', {
 	}
 });
 
-// CGameActor::charmType: the Soul Reaper / Shiranui charms' element (ZC_SPIRITS_ATTRIBUTE, kept on the entity)
+// The actor's charmType: the Soul Reaper / Shiranui charms' element (ZC_SPIRITS_ATTRIBUTE, kept on the entity)
 Object.defineProperty(ACTOR_PROTOTYPE, 'charmType', {
 	get() {
 		return this.entity ? this.entity.charmType | 0 : 0;
 	}
 });
 
-// CGameActor::stateFlags: the entity's effect state (option bits: hiding, cloaking, invisible…)
+// The actor's stateFlags: the entity's effect state (option bits: hiding, cloaking, invisible…)
 Object.defineProperty(ACTOR_PROTOTYPE, 'stateFlags', {
 	get() {
 		return this.entity ? this.entity._effectState | 0 : 0;
@@ -633,22 +633,22 @@ function bindTint(actor, entity) {
 }
 
 /**
- * The EffectActor a CRagEffect follows (its parent), standing in for the
+ * The actor an effect follows (its parent), standing in for the
  * roBrowser entity: a RenderObjectState and the few actor methods effects ask.
  *
  * @return {object}
  */
 export function createEffectActor() {
 	const render = makeStruct('RenderObjectState');
-	render.isCharacter = 0; // ActorEffectVisible: not a character, always shown
-	render.color = 0xffffffff; // CRenderObjectState: white, opaque
-	// CGameActor::positionDelta (an entity's actor lifts its sprite: bindPositionDelta)
+	render.isCharacter = 0; // not a character: its effects are always shown
+	render.color = 0xffffffff; // the render object state: white, opaque
+	// The actor's positionDelta (an entity's actor lifts its sprite: bindPositionDelta)
 	return Object.assign(Object.create(ACTOR_PROTOTYPE), {
 		render,
 		entity: null,
 		effectList: [],
 		positionDelta: vec3(),
-		// CGameActor members StatusChange keeps: the Tetra Vortex ball per slot, the stacked effects,
+		// The actor members StatusChange keeps: the Tetra Vortex ball per slot, the stacked effects,
 		// a player's virtue / appearance bits (Steel Body)
 		movementState: [0, 0, 0, 0, 0],
 		exclusiveEffects: [],
@@ -662,7 +662,7 @@ export function createEffectActor() {
 const _actors = new WeakMap();
 
 /**
- * The EffectActor standing in for a roBrowser entity, at its current position
+ * The effect actor standing in for a roBrowser entity, at its current position
  *
  * @param {Entity} entity
  * @return {object}
@@ -672,8 +672,8 @@ export function actorFor(entity) {
 	if (!actor) {
 		actor = createEffectActor();
 		actor.entity = entity;
-		// CSkill::range (0x42C), which CCellRangeEffect reads from any owner: on a player the client
-		// reads its imfName's capacity there (CPc's std::string at 0x418), 15 for the short name it has
+		// The skill's range (0x42C), which the cell range effect reads from any owner: on a player the client
+		// reads its imfName's capacity there (the player's std::string at 0x418), 15 for the short name it has
 		Object.defineProperty(actor, 'range', {
 			get: () => (entity.objecttype === 0 ? 15 : entity.range | 0),
 			configurable: true
@@ -689,7 +689,7 @@ export function actorFor(entity) {
 }
 
 /**
- * CGameActor::SendMsg(AM_FASTMOVE) (GameObject.cpp), which ZC_FASTMOVE sends the actor (ReceiveFastMove): a player's
+ * The AM_FASTMOVE message, which ZC_FASTMOVE sends the actor: a player's
  * Fallen Angel moves its feathers to the cell it snaps to, at the height the actor still has. Called before roBrowser
  * moves the entity (Entity.js onEntityFastMove); the after-image and the motion are roBrowser's own.
  *
@@ -709,9 +709,9 @@ export function fastMoveEffects(entity, x, y) {
 }
 
 /**
- * ~EffectActor (EffectActor.cpp): the actor going sends AM_MASTER_DEAD to each effect it launched, and a
- * CRagEffect with no parent ends (OnProcess). CWorld::RemoveSkill deletes the CSkill right after AM_DISAPPEAR,
- * so the effects a unit launches on itself (Magma Eruption's, Ice Mine's CSkill::OnProcess loops) end with it.
+ * Destroying an actor sends AM_MASTER_DEAD to each effect it launched, and a
+ * effect with no parent ends (OnProcess). Removing a skill deletes it right after AM_DISAPPEAR,
+ * so the effects a unit launches on itself (Magma Eruption's, Ice Mine's processing loops) end with it.
  *
  * @param {Entity} entity
  */
@@ -729,7 +729,7 @@ export function releaseActor(entity) {
 }
 
 /**
- * CGameActor::positionDelta, which CGameActor::ProcessState adds to the actor's position: its y
+ * The actor's positionDelta, which its state processing adds to its position: its y
  * (client units, up is negative) lifts the entity's sprite (_effectLift, cells, up is positive)
  */
 function bindPositionDelta(actor, entity) {
@@ -748,8 +748,8 @@ function bindPositionDelta(actor, entity) {
 function syncActor(actor) {
 	const entity = actor.entity;
 	if (entity) {
-		// CPc sets isCharacter (Player.cpp); CRenderObject::OnStateChange clears render.enabled on
-		// Hide (state bit 1) and render.visible and enabled on Cloak (bit 2): ActorEffectVisible then
+		// a player sets isCharacter; the client's state change clears render.enabled on
+		// Hide (state bit 1) and render.visible and enabled on Cloak (bit 2): the effect visibility check then
 		// hides the effects of another player who is hidden or cloaked
 		const render = actor.render;
 		const state = entity._effectState | 0;
@@ -757,7 +757,7 @@ function syncActor(actor) {
 		render.accountId = entity.GID >>> 0;
 		render.visible = state & 0x4 ? 0 : 1;
 		render.enabled = state & 0x6 ? 0 : 1;
-		// CGameActor's render.angle: (server direction + 4) * 45, with roBrowser's direction
+		// The actor's render.angle: (server direction + 4) * 45, with roBrowser's direction
 		// (4 - server direction) & 7. The hit effects (Hit1..Hit6) spray toward 180 - angle.
 		if (typeof entity.direction === 'number') {
 			// an effect that turns its actor (EF_AUTOSHADOWSPELL_ACTIVE's and EF_CASTSPIN's spin, EF_FALCONASSAULT's
@@ -772,14 +772,14 @@ function syncActor(actor) {
 			}
 			actor.syncedAngle = render.angle;
 			actor.syncedDirection = entity.direction;
-			// CRenderObject::previousAnimation, the action drawn: action * 8 + the direction on screen
+			// previousAnimation, the action drawn: action * 8 + the direction on screen
 			// (EntityRender), which the skill actions flip an effect by (% 8 >= 4: facing right)
 			render.previousAnimation = (entity.action | 0) * 8 + ((Camera.direction + entity.direction + 8) % 8);
-			// CRenderObject::animation, the action's first direction: previousAnimation - animation is the
+			// animation, the action's first direction: previousAnimation - animation is the
 			// direction on screen (Axe Stomp's crack picks its file by it)
 			render.animation = (entity.action | 0) * 8;
 		}
-		// CRenderObject's render.speed: the body action's CActRes::Speed (EntityRender's calcAnimation). Not while a
+		// The render.speed: the body action's Speed (EntityRender's calcAnimation). Not while a
 		// skill message sets the caster's state (SkillDamage.playerSkillMotion): ProcessSkillMessage reads
 		// scene->player, which syncs the local player's actor between its SetState and the hit delay
 		if (!actor.skillMotionActive) {
@@ -788,7 +788,7 @@ function syncActor(actor) {
 	}
 	if (actor.entity && actor.entity.position) {
 		vset(actor.render.position, toClientUnits(actor.entity.position));
-		// CGameActor::ProcessState adds positionDelta to the actor's position: effects on it follow
+		// The actor's state processing adds positionDelta to its position: effects on it follow
 		if (actor.entity._effectLift) {
 			actor.render.position.y -= actor.entity._effectLift * 5;
 		}
@@ -802,19 +802,19 @@ export default class RagEffectRenderer {
 	constructor(Params) {
 		// EffectManager keeps this position on the entity
 		this.position = Params.Inst.position;
-		// an effect placed on its owner's entity plays on that actor (CGameActor::LaunchEffect):
+		// an effect placed on its owner's entity plays on that actor:
 		// its tints and afterimages are the entity's
 		const owner = Params.Init && Params.Init.ownerEntity;
 		const onOwner = owner && owner.position && Params.Inst.position === owner.position;
 		this.parent = Params.Inst.parentActor || (onOwner ? actorFor(owner) : createEffectActor());
 		this.followParent = !!Params.Inst.parentActor || !!onOwner;
 		if (this.followParent && this.parent.effectList) {
-			// CGameActor::effectList: the effects still playing on the actor (AM_DELETE_EFFECT)
+			// The actor's effectList: the effects still playing on the actor (AM_DELETE_EFFECT)
 			this.parent.effectList = this.parent.effectList.filter(other => !other.needCleanUp);
 			this.parent.effectList.push(this);
 		}
 		this.deltaPos = Params.Inst.deltaPos || vec3();
-		// a map's effect (CEffectMaker): the record's point in client units, and its parameters (AM_SETPARAM)
+		// a map's effect the record's point in client units, and its parameters (AM_SETPARAM)
 		this.clientPosition = Params.Inst.clientPosition || null;
 		this.param = Params.Inst.param || null;
 		// AM_SETCOUNT the launcher sends after LaunchEffect (EF_TOPRANK's rank)
@@ -823,7 +823,7 @@ export default class RagEffectRenderer {
 		// a cast's aura and lock-on circle last the cast: Init.castDuration ms, sent as delay / 16 frames
 		const castDuration = Params.Init && Params.Init.castDuration;
 		this.stateDuration = castDuration > 0 ? Math.trunc(castDuration / 16) : null;
-		// SetSpiritCount: the spirit spheres' count, sent as AM_SETPOS's x (EF_CHOOKGI, EF_CHOOKGI2, EF_CHOOKGI3)
+		// the spirit spheres' count, sent as AM_SETPOS's x (EF_CHOOKGI, EF_CHOOKGI2, EF_CHOOKGI3)
 		const spirits = Params.Init && Params.Init.spiritNum;
 		this.spiritCount = typeof spirits === 'number' && SPIRIT_IDS.has(Number(Params.Inst.effectID)) ? spirits : null;
 		this.effectId = Number(Params.Inst.effectID); // the effect viewer gives a string
@@ -836,8 +836,8 @@ export default class RagEffectRenderer {
 		const pending = pendingResources();
 		if (pending.length) {
 			this.waiting = true;
-			// the messages the launcher sends the first CRagEffect (AM_SET_DURATION after
-			// EffectActor::LaunchEffect): the new one gets them too
+			// the messages the launcher sends the first effect (AM_SET_DURATION after
+			// launching it): the new one gets them too
 			const first = this.effect;
 			const sent = [];
 			if (first && first.SendMsg) {
@@ -859,9 +859,9 @@ export default class RagEffectRenderer {
 	}
 
 	/**
-	 * A converted effect launched from inside another (CGameActor::LaunchEffect)
+	 * A converted effect launched from inside another
 	 *
-	 * @param {object} owner EffectActor
+	 * @param {object} owner the actor that launches it
 	 * @param {number} effectId
 	 * @param {object} [deltaPos] vec3
 	 * @return {RagEffectRenderer} with its EffectManager parameters in .params
@@ -871,7 +871,7 @@ export default class RagEffectRenderer {
 			effect: { type: 'RAG' },
 			Inst: {
 				effectID: effectId,
-				// an owner with no entity (CDummyEffectLauncher at a cell: Storm Gust's blizzard) keeps its client point:
+				// an owner with no entity (a launcher at a cell: Storm Gust's blizzard) keeps its client point:
 				// EffectManager culls by this position, which at the map's corner hid the effect
 				position:
 					owner && owner.entity
@@ -890,7 +890,7 @@ export default class RagEffectRenderer {
 		return renderer;
 	}
 
-	/** CGameActor::LaunchEffect, then the parameters the launcher sends (CEffectMaker: AM_SETPARAM) */
+	/** Launches the effect, then the parameters the launcher sends (AM_SETPARAM) */
 	launch() {
 		const effect = createEffect(this.parent, this.effectId, this.deltaPos);
 		if (this.param) {
@@ -953,7 +953,7 @@ export default class RagEffectRenderer {
 		const due = Math.min(Math.floor((tick - this.startTick) / RAG_TICK_MS) + 1, this.ticks + MAX_CATCH_UP);
 		if (due - this.ticks >= MAX_CATCH_UP) {
 			// a long stall (hidden tab): no catching up on what nobody saw, or the backlog would play back
-			// at MAX_CATCH_UP ticks a frame (the client runs every missed tick in one frame, GetSkipFrameCount)
+			// at MAX_CATCH_UP ticks a frame (the client runs every missed tick in one frame)
 			this.startTick = tick - this.ticks * RAG_TICK_MS;
 		}
 		try {
@@ -1049,8 +1049,8 @@ export default class RagEffectRenderer {
 RagEffectRenderer.renderBeforeEntities = true;
 
 /**
- * CWorld's render (WorldModelView.cpp) has the scene's objects render, the actors' CRagEffects with them, before
- * g_effectMgr->Render draws the CEffect family (ClientEffectRenderer): their quads reach the shared queues first,
+ * The client's world render has the scene's objects render, the actors' effects with them, before
+ * the client's effect manager draws its effects (ClientEffectRenderer): their quads reach the shared queues first,
  * so All in the Sky's characters (an EZ2STR effect) lie over the turquoise cast cone (EF_BEGINSPELL_N8)
  */
 RagEffectRenderer.renderOrder = -1;

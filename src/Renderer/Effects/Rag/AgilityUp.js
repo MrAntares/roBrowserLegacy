@@ -1,13 +1,9 @@
 /**
  * Renderer/Effects/Rag/AgilityUp.js
  *
- * Streaks of light rising round a character whose agility goes up: EF_AGIUP, EF_AGIUP2 and EF_AGIUP3, 3 ids
- * (CRagEffect's IncAgilityCenter, its PP_3DCROSSTEXTURE primitives moved by MoveEffectPrimitive and drawn by
- * RenderCrossPlanes).
+ * Streaks of light rising round a character whose agility goes up: EF_AGIUP, EF_AGIUP2 and EF_AGIUP3, 3 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/AgilityUpDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound and what
- * it does to the character, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: every other tick, a white streak (StatusChange's, effect\ac_center2.tga, two thin planes crossed)
  * rising from 2 to 8 out round the character, for 50 ticks, fading in to 60 over 20 and out over the last 20; it

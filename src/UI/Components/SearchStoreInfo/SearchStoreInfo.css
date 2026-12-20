@@ -1,6 +1,6 @@
 /*
- * UISerachStoreInfoWnd: 445x380, DrawPanelBackground (white, a 0xCECECE rim)
- * under the title bar, everything else drawn by its Paint at fixed
+ * The search store info window: 445x380, a panel background (white, a 0xCECECE rim)
+ * under the title bar, everything else drawn at fixed
  * positions.
  */
 :host {
@@ -27,7 +27,7 @@
 	width: 445px;
 	height: 17px;
 }
-/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
 #SearchStoreInfo .titlebar .piece {
 	position: absolute;
 	top: 0;
@@ -86,7 +86,7 @@
 	border-radius: 0 0 3px 3px;
 }
 
-/* DrawTextAt (x, y): the GDI cell's top at y, its capitals from y + 3 */
+/* Text at (x, y): the GDI cell's top at y, its capitals from y + 3 */
 #SearchStoreInfo .text {
 	position: absolute;
 	height: 16px;
@@ -94,7 +94,7 @@
 	white-space: pre;
 }
 
-/* DrawOutlinedText(x, 20, ..., 0x7F3CFF, 0xFFFFFF, 11px bold): its capitals
+/* Outlined text at (x, 20, ..., 0x7F3CFF, 0xFFFFFF, 11px bold): its capitals
    from y 23, as Ragexe draws them */
 #SearchStoreInfo .label {
 	top: 19px;
@@ -108,7 +108,7 @@
 		0 1px white;
 }
 
-/* UIRadioBtn: radiobtn_off / radiobtn_on / radiobtn_on1 at (0, 0), the text at (13, 0) */
+/* The radio button: radiobtn_off / radiobtn_on / radiobtn_on1 at (0, 0), the text at (13, 0) */
 #SearchStoreInfo .radio {
 	position: absolute;
 	top: 40px;
@@ -128,7 +128,7 @@
 	top: 0;
 }
 
-/* UIEditCtrl 76x16: 0xC0C0C0 border, 0xE8E8E8 inside, 30 darker when disabled */
+/* The edit box 76x16: 0xC0C0C0 border, 0xE8E8E8 inside, 30 darker when disabled */
 #SearchStoreInfo input {
 	position: absolute;
 	top: 36px;
@@ -150,7 +150,7 @@
 	background-color: #cacaca;
 }
 
-/* UICheckBox 160x12 at (100, 60): the bitmap centred, the text at its width + 3 */
+/* The check box 160x12 at (100, 60): the bitmap centred, the text at its width + 3 */
 #SearchStoreInfo .check {
 	position: absolute;
 	left: 100px;
@@ -206,7 +206,7 @@
 	background-color: #feffdf;
 	border-bottom: 1px solid #c0c0c0;
 }
-/* DrawRectOutline(50, ..., 110, ...) and (330, ..., 30, ...) */
+/* Rectangle outlines (50, ..., 110, ...) and (330, ..., 30, ...) */
 #SearchStoreInfo .col {
 	position: absolute;
 	top: 0;
@@ -260,7 +260,7 @@
 #SearchStoreInfo .row .col {
 	height: 25px;
 }
-/* DrawItemIcon(13, top) and the grade icon at (13, top + 12) */
+/* The item icon (13, top) and the grade icon at (13, top + 12) */
 #SearchStoreInfo .row .icon {
 	position: absolute;
 	left: 7px;
@@ -325,7 +325,7 @@
 	text-align: center;
 }
 
-/* UITextButton: 0x8E8E8E, 0xEFB700 under the mouse, its text at (1, 1) */
+/* The text button: 0x8E8E8E, 0xEFB700 under the mouse, its text at (1, 1) */
 #SearchStoreInfo .pager {
 	top: 360px;
 	color: #8e8e8e;
@@ -341,7 +341,7 @@
 	left: 243px;
 }
 
-/* CMode::ShowTooltip: a UITransBalloonText, 0x88000000 behind a 0x5C5C5C
+/* The tooltip: a translucent balloon, 0x88000000 behind a 0x5C5C5C
    rim, white text with a black shadow at (6, 4), the box the text's size
    + 12 by + 8 */
 #SearchStoreInfo .tooltip {

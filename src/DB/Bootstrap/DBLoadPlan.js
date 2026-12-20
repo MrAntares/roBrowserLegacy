@@ -109,7 +109,7 @@ export function createDBLoadPlan(DB, context) {
 			},
 			onLoad()
 		);
-		// Per-map camera ranges (CSession::LoadMapViewParameters)
+		// Per-map camera ranges (the client's map view parameters)
 		const onViewPoint = onLoad();
 		ViewPointTable.load()
 			.catch(error => console.warn('[ViewPointTable] ', error))
@@ -196,7 +196,7 @@ export function createDBLoadPlan(DB, context) {
 				null,
 				false
 			);
-			// Sky of each map (CMapSkyMgr: MapSkyData)
+			// Sky of each map (MapSkyData)
 			const onMapSky = onLoad();
 			MapSkyData.load(DB.LUA_PATH)
 				.catch(error => console.warn('[MapSkyData] ', error))
@@ -212,13 +212,13 @@ export function createDBLoadPlan(DB, context) {
 				.catch(error => console.warn('[DoramItemOffset] ', error))
 				.finally(() => onDoramOffset());
 
-			// Shadow size of each job (CSession::InitNpcLocationRadius: ShadowTable, NpcLocationRadius)
+			// Shadow size of each job (ShadowTable, NpcLocationRadius)
 			const onShadow = onLoad();
 			ShadowFactor.load(DB.LUA_PATH)
 				.catch(error => console.warn('[ShadowFactor] ', error))
 				.finally(() => onShadow());
 
-			// Champion monsters' sizes and effects (CChampionMonsterMgr::Load: System\monster_size_effect_new.lub)
+			// Champion monsters' sizes and effects (System\monster_size_effect_new.lub)
 			const onMonsterSize = onLoad();
 			MonsterSizeEffect.load(undefined, MonsterSizeEffect.getFiles(usingEnglishProject))
 				.catch(error => console.warn('[MonsterSizeEffect] ', error))
@@ -328,7 +328,7 @@ export function createDBLoadPlan(DB, context) {
 										])
 											.then(([EffectTable, SkillEffect]) => {
 												mergeEz2Effects(EffectTable.default, SkillEffect.default, Ez2streffect);
-												// EffectLists::RegisterAllocators: CEZ2STREffectEx for each named effect (10000 + index)
+												// The client's effect allocators: the extended STR effect for each named effect (10000 + index)
 												return import('Renderer/Effects/RagEffect/CppRuntime.js').then(
 													({ g_ez2strEffectMgr }) => {
 														for (const id of g_ez2strEffectMgr.EffectIds()) {
@@ -551,7 +551,7 @@ export function createDBLoadPlan(DB, context) {
 		ExternalSettings.reset();
 		loadExternalSettings(DB.LUA_PATH + 'service_korea/externalsettings_kr.lub', null, onLoad());
 
-		// Selectable package boxes (CSelectPackageItemMgr::LoadScript), sent back with CZ_USE_PACKAGEITEM
+		// Selectable package boxes (the client's package item script), sent back with CZ_USE_PACKAGEITEM
 		SelectPackageItemTable.fill(null);
 		if (PACKETVER.value >= 20220216) {
 			loadLuaValue(

@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/FrostMotes.js
  *
  * Motes rising round a character: the level 99 auras' frost and lights (EF_LEVEL99_3, EF_LEVEL99_4, EF_GREEN99_3) and
- * the map's ghost (EF_MAP_GHOST), 4 ids (CRagEffect's FreezingCircle, its PP_3DAURA_2 primitive moved by
- * PrimFloatingMotes and drawn by RenderGroundFog).
+ * the map's ghost (EF_MAP_GHOST), 4 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/FrostMotesDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, idle frames included,
- * and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn:
  * - EF_LEVEL99_3: four sets of four motes of effect\\freezing_circle.bmp facing the camera, 1.6 across, white and
@@ -47,7 +44,7 @@ function random(range) {
 	return Math.max(rt.rand() % range, 0);
 }
 
-/** the client's SafeRandom: random(range), or 0 for none */
+/** random(range), or 0 for a range of 0 */
 function randomOrNone(range) {
 	return range === 0 ? 0 : random(range);
 }

@@ -6,8 +6,8 @@ import Client from 'Core/Client.js';
 /**
  * The client's hat effects and costume footprints are its Lua: hateffectinfo/ (HatEFID,
  * hatEffectTable, FootPrintEffectTable) and HatEffect_F's functions over them. The effect runtime asks
- * HatEffect_F through CLuaScript::Call (callHatScript) and draws them as the client does
- * (StatusChange.js equipmentEffect, CEZ2STRScreenEffect, CFootprintEffect, CFootprintStrEffect).
+ * HatEffect_F through the Lua call helper (callHatScript) and draws them as the client does
+ * (StatusChange.js equipmentEffect, the hat screen effect, the footprint effects).
  */
 
 /** HatEffect_F's functions the effect runtime calls */
@@ -39,7 +39,7 @@ const HAT_SCRIPT_FUNCTIONS = new Set([
 const HAT_EFFECT_FILES = ['hateffectids.lub', 'hateffectinfo.lub', 'footprinteffectinfo.lub', 'hateffect_f.lub'];
 
 let hatScriptLoaded = false;
-/** CLuaScript::TableKeys("hatEffectTable") */
+/** the keys of "hatEffectTable" */
 const hatEffectKeys = new Set();
 /**
  * HatEffect_F's functions are lookups in tables that never change once loaded, and the hat effects ask
@@ -50,8 +50,8 @@ const answers = new Map();
 let waiting = [];
 
 /**
- * CLuaScript::TableKeys("hatEffectTable") has the id: EffectLists::RegisterAllocators gives each of
- * them CEZ2STRScreenEffect (id + EF_HAT_EFFECT_BASE)
+ * "hatEffectTable" has the id: the client gives each of
+ * them the hat screen effect (id + EF_HAT_EFFECT_BASE)
  *
  * @param {number} id the hat effect id
  * @return {boolean}
@@ -75,7 +75,7 @@ export function whenHatScriptLoaded(callback) {
 }
 
 /**
- * CLuaScript::Call(name, "inputs>outputs", inputs...) on HatEffect_F
+ * A Lua call (name, "inputs>outputs", inputs...) on HatEffect_F
  *
  * @param {string} name
  * @param {string} format the inputs' and outputs' types: d integer, l number, s string, b boolean
@@ -156,7 +156,7 @@ async function runBuffer(name, buffer) {
 }
 
 /**
- * Loads hateffectinfo/ into the DB Lua VM, as the client's CSession::InitHatEffect does
+ * Loads hateffectinfo/ into the DB Lua VM, as the client does
  *
  * @param {string} luaPath the client's lua files folder
  * @param {function} onEnd called once loaded, or once it has failed

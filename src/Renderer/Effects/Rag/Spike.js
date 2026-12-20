@@ -4,13 +4,9 @@
  * Spikes of ice and stone: Frost Diver's trail (EF_FROSTDIVER, and EF_FROSTDIVER3's flickering one), Earth Spike
  * (EF_EARTHSPIKE) and its ice kind (EF_HYOUSENSOU), Heaven's Drive (EF_HEAVENSDRIVE, EF_NEW_HEAVENS_DRIVE), the frozen
  * one's burst (EF_FROSTDIVER2), Ice Wall and Earth Wall (EF_ICEWALL, EF_EARTHWALL), and Grimtooth (EF_GRIMTOOTH,
- * EF_GRIMTOOTHATK), and Gravitation Field's (EF_GRAVITATION), 12 ids (CRagEffect's FrostDiver, EarthSpike, StoneSpike,
- * FrostDiver2, IceWall, StoneWall, GrimTooth, GrimToothAtk and Gravitation, their PP_3DQUADHORN primitives moved by
- * AdvanceEffectPrimitive, Gravitation's PP_3DQUADHORN2 in CEffectPrim's Process, all drawn by RenderPyramid).
+ * EF_GRIMTOOTHATK), and Gravitation Field's (EF_GRAVITATION), 12 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/SpikeDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sounds and what
- * it sends the game, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * A spike is a four-sided pyramid, tilted at random, that shoots out along its own axis, slowing; it stops at a set
  * tick, and then either fades out (over its last 10 ticks, or with its master) or, the stone ones, sinks back into
@@ -38,7 +34,7 @@ function random(range) {
 	return Math.max(rt.rand() % range, 0);
 }
 
-/** a point through a matrix's rotation and translation (the client's MatrixMult) */
+/** a point through a matrix's rotation and translation */
 function transform(point, m) {
 	return vec3(
 		f(f(f(f(point.x * m[0]) + f(point.y * m[3])) + f(point.z * m[6])) + m[9]),

@@ -1,8 +1,8 @@
 /**
  * Renderer/Effects/Status/StatusIds.js
  *
- * The client's status ids (enum efst_type, EffectTypes.h) that CGameActor's AM_STATUS_CHANGE case and
- * CPlayer::ReapplySkillEffects name: EFST.PROVOKE is the client's EFST_PROVOKE.
+ * The client's status ids (enum efst_type) that its AM_STATUS_CHANGE handling and
+ * status reapplying name: EFST.PROVOKE is the client's EFST_PROVOKE.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */

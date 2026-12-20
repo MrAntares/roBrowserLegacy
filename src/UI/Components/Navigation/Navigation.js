@@ -117,13 +117,13 @@ function createAsyncImage() {
 
 const TRANSPARENT_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
 
-/** UINavigationV4Wnd: 272x338, 134x61 minimized (RefreshLayout) */
+/** The window: 272x338, 134x61 minimized */
 const NAV_WINDOW_WIDTH = 272;
 const NAV_WINDOW_HEIGHT = 338;
 const NAV_MINIMIZED_WIDTH = 134;
 const NAV_MINIMIZED_HEIGHT = 61;
 
-/** StoreInfo keeps x within the screen less 228 (minimized) or 272, y less 338 */
+/** The saved position keeps x within the screen less 228 (minimized) or 272, y less 338 */
 const NAV_CLAMP_MINIMIZED_WIDTH = 228;
 
 /** NAVIGATION_DISPLAY_*: what the window shows */
@@ -249,7 +249,7 @@ function getActorPreviewCacheKey(result) {
 }
 
 /**
- * The sprite shown for an npc or a mob (DrawActionSprite with FitSpriteFrame):
+ * The sprite shown for an npc or a mob:
  * action 0 cycled over 1500 ms, frame 0's box fitted in the 116x116 square,
  * centred, scaled down only, on Anibackground.bmp centred on the sprite's origin
  */
@@ -292,7 +292,7 @@ function renderActorPreviewFrame(runtime, animation, offscreen, offCtx, originX,
 	offCtx.clearRect(0, 0, offscreen.width, offscreen.height);
 	offCtx.imageSmoothingEnabled = false;
 	// RenderCanvas2D draws 17.5px above the point it is given: give it the point below, so the
-	// sprite's origin is (originX, originY), where DrawActionSprite centres Anibackground
+	// sprite's origin is (originX, originY), where the client centres Anibackground
 	SpriteRenderer.bind2DContext(offCtx, originX, originY + SPRITE_2D_LIFT);
 	for (let i = 0; i < animation.layers.length; i++) {
 		runtime.entity.renderLayer(animation.layers[i], runtime.sprite, runtime.sprite, 1.0, runtime.position, false);
@@ -506,7 +506,7 @@ let _finalTargetData = null;
 
 /**
  * @var {?boolean} a new guide on the player's map waits for its walk before it
- * says how it went (RequestRoute finds the walk first): whether it is to an npc
+ * says how it went (the route request finds the walk first): whether it is to an npc
  */
 let _pendingSameMapResult = null;
 
@@ -613,7 +613,7 @@ let _naviInfos = null;
 let _naviInfosKey = '';
 
 /**
- * @var {Array} what the search found (CNavigationManager::states), its groups
+ * @var {Array} what the search found (the client's search states), its groups
  * (nodePaths) and the chosen group and entry
  */
 let _states = [];
@@ -637,7 +637,7 @@ let _routeCtx = null;
 let _closePrompt = null;
 
 /**
- * ShowRouteResult(result, NAVIGATION_RESULT_DISPLAY_CHAT): MSI_NAVIGATION_PRINT_S in the chat, 0x62B0FF
+ * The route result shown in the chat: MSI_NAVIGATION_PRINT_S in the chat, 0x62B0FF
  */
 function printRouteResult(messageId) {
 	const text = getWindowMessage(2315, '%s').replace('%s', getWindowMessage(messageId));
@@ -707,7 +707,7 @@ function getPlayerPosition() {
 }
 
 /**
- * The cell the player stands in (CGameMode::PlayerCell), for what the floor route draws
+ * The cell the player stands in, for what the floor route draws
  */
 function getPlayerCell() {
 	if (!Session.Entity || !Session.Entity.position) {
@@ -891,7 +891,7 @@ function getNaviInfos() {
 }
 
 /**
- * A map's Navi_Map entry (CNavigationManager::FindObject)
+ * A map's Navi_Map entry
  */
 function getNaviInfo(mapName) {
 	mapName = normalizeMapName(mapName);
@@ -922,7 +922,7 @@ function getWindowMessage(id, fallback) {
 }
 
 /**
- * The route's texts for the window (CNavigationManager::DestinationTitle and the others)
+ * The route's texts for the window (the destination title and the others)
  */
 function getRouteTexts() {
 	if (!_finalTargetData || !_finalTargetData.map) {
@@ -993,7 +993,7 @@ function updateSelectedRoadIconButton(root) {
 }
 
 /**
- * A UICheckBox: checkbox_1 when checked, checkbox_0 when not
+ * The client's check box: checkbox_1 when checked, checkbox_0 when not
  */
 function setCheck(element, checked) {
 	element.classList.toggle('checked', !!checked);
@@ -1041,7 +1041,7 @@ function legacyResultOf(state) {
 }
 
 /**
- * The map picture for a map (LoadTargetPreview): the map's bmp, Interior.bmp
+ * The map picture for a map: the map's bmp, Interior.bmp
  * for an indoor map, NoImage.bmp when there is none
  */
 function getMapPreviewPath(mapName) {
@@ -1080,7 +1080,7 @@ function loadPreviewMap(mapName) {
 }
 
 /**
- * DrawMapTexture: black, then the picture scaled to `size` by its width
+ * Black, then the picture scaled to `size` by its width
  */
 function drawMapTexture(ctx, image, x, y, size) {
 	ctx.fillStyle = 'black';
@@ -1092,8 +1092,7 @@ function drawMapTexture(ctx, image, x, y, size) {
 }
 
 /**
- * The search view's lists, picture and lines (FillRouteGroups, SelectRoute,
- * LoadTargetPreview, BuildTargetRouteLines)
+ * The search view's lists, picture and lines
  */
 function renderSearchView() {
 	const root = Navigation.getRoot && Navigation.getRoot();
@@ -1124,10 +1123,10 @@ function renderSearchView() {
 }
 
 /**
- * UIListBox_NaviSearch rows: the icon, then the text
+ * The client's search list rows: the icon, then the text
  */
 function fillNaviList(list, rows, selected, onSelect) {
-	// other rows: UIListBox::Clear, back to the top
+	// other rows: clear the list, back to the top
 	const key = rows.map(row => row.icon + ':' + row.text).join('\n');
 	const changed = list._naviRowsKey !== key;
 	list._naviRowsKey = key;
@@ -1215,7 +1214,7 @@ function renderTargetPreview(root) {
 }
 
 /**
- * ID_SELECT_ITEM: a group is chosen, its first entry shown (SelectRoute, SelectNodeState)
+ * ID_SELECT_ITEM: a group is chosen, its first entry shown
  */
 function selectRoute(index) {
 	_selectedPath = index;
@@ -1225,7 +1224,7 @@ function selectRoute(index) {
 }
 
 /**
- * NAVI_SEARCH_LIST: an entry of the group is chosen (SelectRouteNode)
+ * NAVI_SEARCH_LIST: an entry of the group is chosen
  */
 function selectRouteNode(index) {
 	_selectedPathNode = index;
@@ -1237,7 +1236,7 @@ function selectRouteNode(index) {
 }
 
 /**
- * SelectNodeState: the chosen entry becomes the one shown
+ * The chosen entry becomes the one shown
  */
 function selectNodeState() {
 	const path = _paths[_selectedPath];
@@ -1274,7 +1273,7 @@ function stateDestination(state) {
 }
 
 /**
- * RefreshLayout: the minimized window, or the route view or the search view
+ * The minimized window, or the route view or the search view
  */
 function applyLayout() {
 	const root = Navigation.getRoot && Navigation.getRoot();
@@ -1301,7 +1300,7 @@ function applyLayout() {
 }
 
 /**
- * StoreInfo: keep the window on the screen
+ * Keep the window on the screen
  */
 function clampWindowPosition() {
 	const host = Navigation._host;
@@ -1316,7 +1315,7 @@ function clampWindowPosition() {
 }
 
 /**
- * UIComboBox_BmpWnd with the four search types
+ * The combo box with the four search types
  */
 function initSearchType(root) {
 	const combo = root.querySelector('.search-type');
@@ -1612,7 +1611,7 @@ function publishNavigationRoute(active, routePath, startMap, endMap, displayName
 			)
 		)
 		.join('>');
-	// a map (or a mob's map) has no destination cell (RouteToSavedTarget: SetDestination(info, -1, -1))
+	// a map (or a mob's map) has no destination cell (the destination is set to -1, -1)
 	const mapOnly = !!(active && _finalTargetData && _finalTargetData.mapOnly);
 	const key = active
 		? [
@@ -1724,7 +1723,7 @@ function addWorldFootstep(marker) {
 
 /**
  * Put the marks of the current route on the floor: every second cell and the destination
- * (CNavigationManager::DrawRoute; each mark draws itself only near the player)
+ * (each mark draws itself only near the player)
  */
 function spawnWorldFootsteps(currentMap) {
 	clearWorldFootsteps();
@@ -1762,7 +1761,7 @@ function spawnWorldFootsteps(currentMap) {
 
 /**
  * Keep the floor route in step with the calculated one. When none of its marks is near the
- * player any more, build it again from the player's cell, as DrawRoute does.
+ * player any more, build it again from the player's cell, as the client does when it draws the route.
  */
 function updateWorldFootsteps() {
 	const currentMap = getCurrentMap();
@@ -1846,7 +1845,7 @@ function resetPathFindingWorker() {
 }
 
 /**
- * Initialize component (UINavigationV4Wnd::OnCreate)
+ * Initialize component
  */
 Navigation.init = function init() {
 	const root = Navigation.getRoot();
@@ -1855,7 +1854,7 @@ Navigation.init = function init() {
 		walkableType: Altitude.TYPE.WALKABLE
 	};
 
-	// NavigationWindowInfo's default: the screen's centre
+	// The window's default place: the screen's centre
 	this._host.style.top = `${Math.max(0, Math.trunc(Renderer.height * 0.5 - 169))}px`;
 	this._host.style.left = `${Math.max(0, Math.trunc(Renderer.width * 0.5 - 136))}px`;
 	this._host.style.width = NAV_WINDOW_WIDTH + 'px';
@@ -1891,7 +1890,7 @@ Navigation.init = function init() {
 		return element;
 	};
 
-	// ID_HELP: the help window (UINavigationHelpWnd)
+	// ID_HELP: the help window
 	bind('.titlebar .help', () => NavigationHelp.toggle(), getWindowMessage(MSI_WINDOW.HELP));
 	// ID_MINI / ID_BASE: the small window and back
 	bind('.titlebar .minimize', () => this.setMinimized(true), getWindowMessage(MSI_WINDOW.MINI));
@@ -1907,9 +1906,9 @@ Navigation.init = function init() {
 	bind('.share-button', () => this.shareSelectedSearchResult(), getWindowMessage(MSI_WINDOW.SHARETIP));
 	bind('.find-button', () => this.moveSelectedSearchResult(), getWindowMessage(MSI_WINDOW.TARGETGO));
 	bind('.move-button', () => this.onAirshipMove());
-	// NAVI_BUTTON_ROAD_LIST: the route list (UINavigationRuideWnd)
+	// NAVI_BUTTON_ROAD_LIST: the route list
 	bind('.roadlist-button', () => NavigationRouteList.toggle(this._host), getWindowMessage(MSI_WINDOW.ROADLISTVIEW));
-	// ID_BUTTON1: the road icon window (UINavigationroadiconWnd)
+	// ID_BUTTON1: the road icon window
 	bind(
 		'.roadicon-button',
 		() => NavigationRoadIcon.toggle(this._host, () => _selectedRoadIconIndex, setSelectedRoadIcon),
@@ -2016,7 +2015,7 @@ Navigation.onRemove = function onRemove() {
 
 /**
  * ID_SEARCH: search the Navi_* tables for every word of the edit
- * (CNavigationManager::Search, BuildNodePaths, SelectNodePath)
+ * (the search, building the node paths and selecting one)
  */
 Navigation.onSearch = function onSearch() {
 	const root = Navigation.getRoot();
@@ -2301,7 +2300,7 @@ Navigation.clear = function clear() {
 
 /**
  * The Move button (the Private Airship), on the search view only
- * (LayoutWithDetails), works on the entry shown there
+ * works on the entry shown there
  */
 Navigation.updateAirshipButton = function updateAirshipButton() {
 	const root = Navigation.getRoot && Navigation.getRoot();
@@ -2316,7 +2315,7 @@ Navigation.updateAirshipButton = function updateAirshipButton() {
 
 /**
  * Move button: fly to the shown entry's map with the Private Airship
- * (GetCurrentTargetName). With nothing chosen there is nowhere to fly: a
+ * (the name of the chosen target). With nothing chosen there is nowhere to fly: a
  * route already set is not the search's answer.
  */
 Navigation.onAirshipMove = function onAirshipMove() {
@@ -2374,7 +2373,7 @@ Navigation.renderCanvas = function renderCanvas() {
 		return;
 	}
 
-	// DrawMapTexture(3, 0x2e, 0x10a)
+	// the map picture at (3, 0x2e), 0x10a wide
 	drawMapTexture(_ctx, _map, 0, 0, MAP_SIZE);
 
 	const ctx = _routeCtx;
@@ -2405,7 +2404,7 @@ Navigation.renderCanvas = function renderCanvas() {
 		}
 	}
 
-	// The player (PlayerCell, MapCellToView in 266)
+	// The player, at its map cell in the 266 view
 	const player = getPlayerCell();
 	const location = getInterfaceImage('navigation_interface3/ico_location.bmp');
 	if (player && imageReady(location)) {
@@ -2621,7 +2620,7 @@ Navigation.navigateTo = function navigateTo(options) {
 	const isNewGuide = (options.force || finalTargetChanged) && !options.resumeSegment && !options.silentRecalculate;
 	const sameMap = startMap === endMap;
 
-	// RouteToSavedTarget: a cell that cannot be walked on is refused, and the route stays
+	// A cell that cannot be walked on is refused, and the route stays
 	if (
 		isNewGuide &&
 		sameMap &&
@@ -2653,7 +2652,7 @@ Navigation.navigateTo = function navigateTo(options) {
 	_finalTargetData = nextFinalTarget;
 	_replayTarget = null;
 
-	// A new guide shows the window on its route (SetDisplayMode(NAVIGATION_DISPLAY_ROUTE))
+	// A new guide shows the window on its route
 	if (isNewGuide) {
 		_displayMode = DISPLAY.ROUTE;
 		if (this._host && getComputedStyle(this._host).display === 'none') {
@@ -2662,7 +2661,7 @@ Navigation.navigateTo = function navigateTo(options) {
 	}
 	applyLayout();
 
-	// RouteFromPlayer: a map (or a mob's map) the player is on needs no route
+	// A map (or a mob's map) the player is on needs no route
 	if (nextFinalTarget.mapOnly && sameMap) {
 		_currentSegmentRequestKey = requestKey;
 		_pendingSegmentRequestKey = '';
@@ -2674,7 +2673,7 @@ Navigation.navigateTo = function navigateTo(options) {
 			const isMob = this.targetResult && this.targetResult.type === 'MOB';
 			printRouteResult(isMob ? ROUTE_RESULT.MOB_TO_MAP_SUCCESS : ROUTE_RESULT.MAP_TO_MAP_SUCCESS);
 		}
-		// CancelRoute: the map is reached, so the route ends and the search shows
+		// The map is reached, so the route ends and the search shows
 		// again; leaving the map later must not guide back to it
 		this.resetNavigationState({ keepSearch: true });
 		this.updateAirshipButton();
@@ -2809,7 +2808,7 @@ Navigation.renderNpcSprite = function renderNpcSprite(canvas, npcClassId = 117) 
 };
 
 /**
- * CNaviData::FindMobByTitle: the first Navi_Mob entry with that sprite name
+ * The first Navi_Mob entry with that sprite name
  * (its title), its name in English when the translation has it
  *
  * @param {string} title
@@ -2829,7 +2828,7 @@ Navigation.findMobByTitle = function findMobByTitle(title) {
 };
 
 /**
- * DrawActionSprite for another window: a Navi_Mob's sprite fitted in a
+ * The action sprite for another window: a Navi_Mob's sprite fitted in a
  * size x size square of `canvas`, animated, without a background
  *
  * @param {HTMLCanvasElement} canvas
@@ -2858,8 +2857,8 @@ function setSearchType(type) {
 
 /**
  * Another window's search (the adventure guide's: searchText, then
- * UpdateSearchResults, the first group's first entry selected and
- * SelectNodeState), the window shown on the search
+ * the search results, the first group's first entry selected and
+ * the node state), the window shown on the search
  *
  * @param {string} text
  * @param {number} [searchType] SEARCH.*: what is looked for, whatever type

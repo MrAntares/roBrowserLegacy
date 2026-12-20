@@ -172,7 +172,7 @@ function onDealSelection(pkt) {
 		this.draggable();
 		this._shadow.querySelector('.text').textContent = DB.getMessage(92);
 
-		// UIChooseSellBuyWnd opens at ((width - 640) / 2 + 185, height * 300 / 480)
+		// The buy/sell choice opens at ((width - 640) / 2 + 185, height * 300 / 480)
 		Object.assign(this._host.style, {
 			top: Math.floor((Renderer.height * 300) / 480) + 'px',
 			left: Math.floor((Renderer.width - 640) / 2) + 185 + 'px',

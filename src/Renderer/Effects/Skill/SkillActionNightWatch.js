@@ -1,7 +1,7 @@
 /**
  * Renderer/Effects/Skill/SkillActionNightWatch.js
  *
- * The Night Watch's skill actions (the client's Contents/Skills/SkillActionNightWatch.cpp), all fired with attack
+ * The Night Watch's skill actions, all fired with attack
  * motion 2 but Grenade Fragment:
  * - Intensive Aim and Hidden Card: their effect on the caster;
  * - Grenade Fragment: the fragment of the element chosen (the level) on the caster;
@@ -15,8 +15,7 @@
  *   replaces the last;
  * - Grenades Dropping, Mission Bombard, Hasty Fire, Midnight Fallen: they keep the attack motion; ground scopes.
  *
- * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked call by call against the reference port
- * (tests/renderer/SkillActionsNightWatchDiff.test.js).
+ * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST).
  */
 
 import { Add, CSkillAction, ClampedRandom, SpawnAt } from './SkillActionCommon.js';
@@ -104,7 +103,7 @@ class CSkillAction_NW_GRENADE_FRAGMENT extends CSkillAction {
 	}
 }
 
-/** only its cast (SkillActionNightWatch.cpp:286: OnSkillCast, SkillActions.js's CLASS_SKILL_CAST) */
+/** only its cast (OnSkillCast, SkillActions.js's CLASS_SKILL_CAST) */
 class CSkillAction_NW_THE_VIGILANTE_AT_NIGHT extends CSkillAction {}
 
 class CSkillAction_NW_THE_VIGILANTE_AT_NIGHT_GUN_GATLING extends CSkillAction {
@@ -408,7 +407,7 @@ export const classes = {
 	CSkillAction_NW_WILD_SHOT
 };
 
-/** SkillActionRegistrar (SkillActionNightWatch.cpp's end): skill id -> class */
+/** the skill action registrar: skill id -> class */
 export const registry = {
 	5405: 'CSkillAction_NW_THE_VIGILANTE_AT_NIGHT', // NW_THE_VIGILANTE_AT_NIGHT
 	5403: 'CSkillAction_NW_INTENSIVE_AIM', // NW_INTENSIVE_AIM

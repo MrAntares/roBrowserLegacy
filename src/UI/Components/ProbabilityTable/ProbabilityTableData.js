@@ -2,9 +2,9 @@
  * UI/Components/ProbabilityTable/ProbabilityTableData.js
  *
  * The probability table's rules, apart from the DOM: the package boxes of
- * ProbabilityInfo/PackageItem.lub (CNeoPackageItemMgr), the boxes the help
- * button is shown for (CPaidPackageItemMgr), the rows and odds the window
- * lists (CUIProbabilityTable::SetItem) and its search.
+ * ProbabilityInfo/PackageItem.lub, the boxes the help
+ * button is shown for, the rows and odds the window
+ * lists and its search.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -15,11 +15,11 @@
  */
 export const PROBABILITY_TABLE_PACKETVER = 20181024;
 
-/** The rows' colours, by group: the first group white (BindItem, 0xFFFFFFFF / 0xFFFFEFE7) */
+/** The rows' colours, by group: the first group white (0xFFFFFFFF / 0xFFFFEFE7) */
 export const ROW_COLORS = ['#ffffff', '#e7efff'];
 
 /**
- * CNeoPackageItemMgr::InsertPackage, for each call main() made
+ * Inserting a package, for each call main() made
  *
  * @param {Array<{packageId: number, group: number, itemId: number, name: string, probability: number}>} calls
  * @return {Map<number, Map<number, {total: number, items: Array<{itemId: number, name: string, probability: number}>}>>}
@@ -42,7 +42,7 @@ export function buildPackages(calls) {
 }
 
 /**
- * ResolvePackageId: an item may name another item's package (iteminfo's PackageID)
+ * An item may name another item's package (iteminfo's PackageID)
  *
  * @param {number} itemId
  * @param {function(number): number} packageIdOf - the item's PackageID, or 0
@@ -54,12 +54,12 @@ export function resolvePackageId(itemId, packageIdOf) {
 }
 
 /**
- * CPaidPackageItemMgr: every item SimpleCashShopScript.lub sells (C_AddItemSold)
+ * Every item SimpleCashShopScript.lub sells (C_AddItemSold)
  * that opens a package, and, through AddItem, what those packages and the
  * selectable boxes among them hold
  *
  * @param {Array<number>} sold
- * @param {function(number): ?Map} findPackage - FindPackage
+ * @param {function(number): ?Map} findPackage - a package box's groups, or null
  * @param {function(number): ?Array<Array<number>>} selectPackageItems - a select box's items, per tab, or null
  * @return {Set<number>}
  */
@@ -88,11 +88,11 @@ export function paidItems(sold, findPackage, selectPackageItems) {
 }
 
 /**
- * SetItem: the package's groups in order, each sorted by its weight (a
+ * The package's groups in order, each sorted by its weight (a
  * stable sort, from the lightest), the group colours alternating. Group 0 is
  * always given; the others hold weight / total, rounded to four decimals.
  *
- * @param {?Map} groups - FindPackage's
+ * @param {?Map} groups - a package box's, from findPackage
  * @return {Array<{name: string, value: number, color: string}>} value: the odds in 1/10000 of a percent
  */
 export function packageRows(groups) {
@@ -167,7 +167,7 @@ function escapeHtml(text) {
 }
 
 /**
- * HighlightKeyword: every place the word is, in bold red (^FF0000<B> ... ^000000</B>)
+ * Every place the word is, in bold red (^FF0000<B> ... ^000000</B>)
  *
  * @param {string} name
  * @param {string} keyword - empty for none

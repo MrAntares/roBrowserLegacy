@@ -215,11 +215,11 @@ function refreshHeadState() {
  *
  * @param {number} job id
  */
-/** CGameActor::madogearType for the Mado armour (EFST_MADOGEAR_TYPE) */
+/** The Madogear type of the Mado armour (EFST_MADOGEAR_TYPE) */
 const MADOGEAR_TYPE_ARMOR = 2;
 
 /**
- * CPc::SetSprJob: in the Mado armour the Madogear's shadow is 1.5 (1.12 for the baby's) in place of
+ * Setting the sprite job: in the Mado armour the Madogear's shadow is 1.5 (1.12 for the baby's) in place of
  * the lua's ReqshadowFactor
  *
  * @param {number} job the job drawn (the Madogear's)
@@ -257,7 +257,7 @@ function replaceLast(name, from, to) {
 }
 
 /**
- * CPlayer::LoadEquip and EquipmentResourceMgr::GetBodyPalName: with the Mado armour the Madogear's body and
+ * Loading the equipment and the body palette name: with the Mado armour the Madogear's body and
  * its palette are the armour's, MEISTER_MADOGEAR1 made MEISTER_MADOGEAR2 (the Meister) and 마도기어_ made
  * 마도아머_ (the Mechanic) wherever the name has it (the Mechanic's palette is 미케닉_마도기어_<sex>_<n>)
  *
@@ -274,7 +274,7 @@ export function madogearArmorPath(path) {
 
 /**
  * Whether a loaded body is still the one to draw: the effective job's, or the mount's. A Werewolf or
- * Wereraptor on a cash mount draws the Druid's riding body (CPc::LoadEquip swaps in GetRidingJob of the
+ * Wereraptor on a cash mount draws the Druid's riding body (the client swaps in the riding job of the
  * form) while its effective job stays the form.
  *
  * @param {number} job the job the body was loaded for
@@ -346,9 +346,9 @@ function UpdateBody(job) {
 	}
 
 	// Resize character
-	// The client's sprite scale for this job (CSession::GetSkillFactor): 0.75, 0.8 or 0.82 for babies
+	// The client's sprite scale for this job: 0.75, 0.8 or 0.82 for babies
 	this._jobSpriteScale = spriteScale(job);
-	// a champion's size multiplies the sprite's distance scale (CRenderObject::DrawSprite: 0 changes nothing)
+	// a champion's size multiplies the sprite's distance scale (0 changes nothing)
 	this._championSize = MonsterSizeEffect.getSize(job) || 1;
 	this.xSize = this.ySize = 5 * this._jobSpriteScale * this._championSize;
 
@@ -692,7 +692,7 @@ function UpdateBodyStyle(look) {
 			}
 
 			path = this.isAdmin ? DB.getAdminPath(this._sex) : DB.getBodyPath(job, this._sex, look, cashMountCostume);
-			// CPlayer::LoadEquip: the Mado armour's body, as UpdateBody draws it (this runs after it and replaces it)
+			// The Mado armour's body, as UpdateBody draws it (this runs after it and replaces it)
 			if (path && !this.isAdmin && (this._madogearType | 0) === MADOGEAR_TYPE_ARMOR) {
 				path = madogearArmorPath(path);
 			}
@@ -734,7 +734,7 @@ function UpdateBodyStyle(look) {
 }
 
 /**
- * The palette of a Werewolf or Wereraptor form (CPc::SetBodyPaletteName, ShapeShiftName): palette/몸/<form>_<n>.pal,
+ * The palette of a Werewolf or Wereraptor form: palette/몸/<form>_<n>.pal,
  * without the sex, the form's name numbered for a Karnos (2) or an Alitea (3).
  *
  * @param {number} form the form's job (JobConst.WEREWOLF / WERERAPTOR), if any
@@ -770,10 +770,10 @@ for (const baseJob in AllMountTable) {
  */
 function UpdateBodyPalette(pal) {
 	this._bodypalette = pal;
-	// CPc::SetBodyPalette: the rider's own job decides first what the value means (GetBodyStyle)
+	// The rider's own job decides first what the value means (body style)
 	pal = clientBodyPalette(this._job, pal, this._bodyStyleJob);
 
-	// CPc::SetBodyPaletteName: a Werewolf or Wereraptor, on a cash mount too, is dyed with the form's own
+	// A Werewolf or Wereraptor, on a cash mount too, is dyed with the form's own
 	// palette, before any mount or style is looked at (a monster transformation is not a form)
 	if (!this._active_monster_transform && !this._monster_transform) {
 		const formPal = shapeShiftPalPath(this._job_transform, this._job, pal);
@@ -803,7 +803,7 @@ function UpdateBodyPalette(pal) {
 	const job = this._bodyStyleJob && !hasTransformation.call(this) ? this._bodyStyleJob : getEffectiveJob.call(this);
 	if (!AllMountJobs[job]) {
 		const path = DB.getBodyPalPath(job, pal, this._sex);
-		// GetBodyPalName: the Mado armour is dyed with the armour's palette, as its body is drawn (UpdateBody)
+		// the Mado armour is dyed with the armour's palette, as its body is drawn
 		this.files.body.pal = path && (this._madogearType | 0) === MADOGEAR_TYPE_ARMOR ? madogearArmorPath(path) : path;
 		return;
 	}
@@ -929,7 +929,7 @@ function UpdateGeneric(type, func, fallback) {
 				path = DB[func](val, this.job, this._sex);
 				break;
 			case 'robe':
-				// TB_Layer_Priority.IsHelmRobe: the client loads the robe as an accessory (CPc::SetSprRobe)
+				// TB_Layer_Priority.IsHelmRobe: the client loads the robe as an accessory
 				this._robeIsHelm = RobeLayer.isHelmRobe(val);
 				path = this._robeIsHelm ? DB.getHatPath(val, this._sex) : DB[func](val, this.job, this._sex);
 				break;

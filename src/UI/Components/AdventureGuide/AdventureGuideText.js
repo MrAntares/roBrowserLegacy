@@ -2,8 +2,7 @@
  * UI/Components/AdventureGuide/AdventureGuideText.js
  *
  * What the adventure guide's rows show, from the guide's tables, the tips and
- * the items, without the DOM (CUIQuestInfo::SetTitle, SetTip,
- * CUIItemInfo::SetDescription, CUIItem::RequestNavigation...).
+ * the items, without the DOM.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -12,7 +11,7 @@ import { markupToHtml } from 'UI/GUI/TextMarkup.js';
 
 const WHITESPACE = /^[ \r\n\t\v\f]+|[ \r\n\t\v\f]+$/g;
 
-/** std::string erase(find_first_not_of / find_last_not_of) */
+/** Trims the whitespace at both ends */
 function trim(text) {
 	return String(text).replace(WHITESPACE, '');
 }
@@ -25,7 +24,7 @@ function firstLine(tip) {
 }
 
 /**
- * CUIQuestInfo::SetTitle (episodes and quests): the tip's title, from after
+ * The title of episodes and quests: the tip's title, from after
  * a "Q" to the last "(" when it has them, in bold, then its first line. A
  * tip without title or pages shows its id.
  *
@@ -45,7 +44,7 @@ export function questTitleLines(tip, id) {
 }
 
 /**
- * CUIQuestInfo::SetTip (dungeons): the tip's title up to its "#", in bold,
+ * The title of dungeons: the tip's title up to its "#", in bold,
  * then its first line
  *
  * @param {{title: string, paragraphs: string[]}} tip
@@ -64,7 +63,7 @@ export function dungeonTitleLines(tip, id) {
 }
 
 /**
- * CUIItemInfo::SetDescription: of the item's description lines, those with
+ * Of the item's description lines, those with
  * a ^777777 value, each cut after every ^000000; no more lines are read once
  * seven are shown
  *
@@ -93,7 +92,7 @@ export function itemDescriptionLines(description) {
 }
 
 /**
- * RequestNavigation's target: "map,x,y,..." (Mapinfo); x or y -1 for the map
+ * The Find button's target: "map,x,y,..." (Mapinfo); x or y -1 for the map
  *
  * @param {string} target
  * @return {?{map: string, x: number, y: number, mapOnly: boolean}}
@@ -115,7 +114,7 @@ export function parseNavigationTarget(target) {
 }
 
 /**
- * SearchNavigation's text: the target up to its first comma, none without one
+ * The Move button's search text: the target up to its first comma, none without one
  *
  * @param {string} target
  * @return {?string}
@@ -131,9 +130,9 @@ const ICON_CLOSE = '\uE003';
 const ICON_MARK = /\uE002(\d+)\uE003/g;
 
 /**
- * A text viewer line: colour codes, links and ^i[id] item pictures
- * (CCreateLineInfo::LayoutItemImage), which `itemIcon` makes. The spaces
- * after a picture are not drawn: ParseChar adds them to the picture's
+ * A text viewer line: colour codes, links and ^i[id] item pictures,
+ * which `itemIcon` makes. The spaces
+ * after a picture are not drawn: the client adds them to the picture's
  * segment, and the picture's regex leaves them out.
  *
  * @param {string} text

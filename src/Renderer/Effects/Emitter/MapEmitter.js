@@ -5,9 +5,7 @@
  * EffectTool script (SetEmitterInfo: texture, colour, rate, size, lifetime, speed, gravity...). Smoke,
  * steam, snow, dust and the like on 272 maps.
  *
- * Written for roBrowser to draw what the official client draws. It is checked quad by quad against
- * captures of the client (tests/db/EmitterCapture.test.js) and against the reference port of the
- * client's emitter, frame by frame (tests/renderer/MapEmitterDiff.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * How an emitter behaves:
  * - It owns a fixed set of particles (MAXPARTICLE, 40 unless the script says otherwise). Every tick

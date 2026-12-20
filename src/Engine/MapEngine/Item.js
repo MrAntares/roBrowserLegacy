@@ -120,7 +120,7 @@ function onIventoryRemoveItem(pkt) {
 function onEquipementTakeOff(pkt) {
 	if (pkt.result) {
 		const item = Equipment.unEquip(pkt.index, pkt.wearLocation);
-		// UnequipItem: the stat change popup counts again
+		// The stat change popup counts again
 		ItemParamChange.refresh();
 
 		if (item) {
@@ -212,7 +212,7 @@ function onItemEquip(pkt) {
 			item.wItemSpriteNumber = pkt.viewid;
 		}
 		Equipment.equip(item, pkt.wearLocation);
-		// OnItemEquipped: the stat change popup counts again
+		// when an item is equipped: the stat change popup counts again
 		ItemParamChange.refresh();
 		ChatBox.addText(DB.getItemName(item) + ' ' + DB.getMessage(170), ChatBox.TYPE.BLUE, ChatBox.FILTER.ITEM);
 
@@ -744,7 +744,7 @@ function onSwitchEquipRemove(pkt) {
 }
 
 /**
- * The stacks that can be merged (CGameMode::ReceiveWindow227Entries): none
+ * The stacks that can be merged: none
  * gives up at once, else the merge window opens on them
  *
  * @param {object} pkt - PACKET.ZC.MERGE_ITEM_OPEN
@@ -762,7 +762,7 @@ function onMergeItemOpen(pkt) {
 }
 
 /**
- * The merge's result (CGameMode::ReceiveWindow227Result)
+ * The merge's result
  *
  * @param {object} pkt - PACKET.ZC.ACK_MERGE_ITEM
  */

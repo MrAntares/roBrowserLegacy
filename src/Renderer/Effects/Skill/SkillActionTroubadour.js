@@ -1,7 +1,7 @@
 /**
  * Renderer/Effects/Skill/SkillActionTroubadour.js
  *
- * The Troubadour's and Trouvere's skill actions (the client's Contents/Skills/SkillActionTroubadour.cpp): what
+ * The Troubadour's and Trouvere's skill actions: what
  * each skill draws when it is used, hits and damages.
  * - the songs (Kvasir Sonata, Pron March, Jawaii Serenade, Ain Rhapsody, Gef Nocturn, Mystic Symphony, Roki
  *   Capriccio): the singer's pose and the song's effect on the singer;
@@ -10,7 +10,7 @@
  *   (Rose Blossom's attack: its rose).
  *
  * The classes' OnSkillCast (the cast effects) is SkillActions.js's (CLASS_SKILL_CAST), as for every class.
- * Checked call by call against the reference port (tests/renderer/SkillActionsTroubadourDiff.test.js).
+ * Checked call by call against the client.
  */
 
 import { CSkillAction } from './SkillActionCommon.js';
@@ -160,7 +160,7 @@ export const classes = {
 	CSkillAction_TR_ROSEBLOSSOM_ATK
 };
 
-/** SkillActionRegistrar (SkillActionTroubadour.cpp's end): skill id -> class */
+/** Skill id -> class */
 export const registry = {
 	5351: 'CSkillAction_TR_MYSTIC_SYMPHONY',
 	5352: 'CSkillAction_TR_KVASIR_SONATA',

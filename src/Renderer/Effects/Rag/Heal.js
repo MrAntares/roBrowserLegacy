@@ -4,16 +4,9 @@
  * Heal (EF_HEAL), its stronger kind (EF_HEAL3), the ring heals (EF_HEAL2, EF_HEAL4) and their blue rings
  * (EF_HEAL_BLUE_2, Absorb Spirits' EF_ABSORBSPIRITS), the teleport's spiral (EF_EXIT2), the portal's rings
  * (EF_ENTRY2), the green beam (EF_GRADIUS_LASER), the glass walls (EF_GLASSWALL3, EF_GLASSWALL4), Heart Casting
- * (EF_HEARTCASTING) and a ground ring (EF_BOTTOM_DE2), 13 ids (CRagEffect's HealBurst, HealRingSparkle, TeleportSpiral,
- * PortalRings,
- * TexturedTripleOrbit, TexturedRisingRingStages with WhiteRingWave, RingRedPulse and TexturedGroundRing: PP_HEAL and
- * PP_HEAL_LOW primitives moved by PrimPulsingColumns and drawn by Render3DCasting and Render3DCasting_LowPolygon,
- * here a CastRing's pulse, and PP_GROUND_RING ones, a CastRing's drift; PP_PORTAL
- * ripples, a CastRing's ripple; PP_PARTICLE_UP bubbles, RisingOrbs; and TexturedColumn's PP_GLOW_FOLLOW, GlowColumn).
+ * (EF_HEARTCASTING) and a ground ring (EF_BOTTOM_DE2), 13 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/HealDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sounds, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * Bands of light stand round the character, their heights pulsing round them as they rise over 90 ticks; they
  * brighten over 15 ticks and fade from a set tick. Heal's two (alpha_down.tga) are green and 40 tall (the stronger
@@ -362,7 +355,7 @@ export const HEALS = new Map([
 ]);
 
 /**
- * Glass Wall's rising columns (GlassWallRising, with its .str): bands standing straight up, each at a random turn
+ * Glass Wall's rising columns (with their .str): bands standing straight up, each at a random turn
  * @param {RagEffect} effect
  * @param {{ tint: number, texture: string, bands: Array<[number, number, number]> }} columns each band's height,
  *   distance and the tick it starts to fade

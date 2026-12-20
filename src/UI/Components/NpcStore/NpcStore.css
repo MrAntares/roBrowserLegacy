@@ -63,7 +63,7 @@
 	padding-left: 20px;
 }
 
-/* Rows as UIItemShopWnd::Paint draws them: slot frames from (40, 17), 32px apart */
+/* Rows as the client draws them: slot frames from (40, 17), 32px apart */
 #NpcStore .container {
 	padding-left: 40px;
 	border-right: 1px solid #ccc;
@@ -138,7 +138,7 @@
 	left: 4px;
 }
 /* Buying stores: "%d ea." ends where "  100,000,000Z" (81px) would start before
-   width - 18, so the price never runs into it (UIMerchantItemShopWnd::Paint) */
+   width - 18, so the price never runs into it (as the vendor shop paints it) */
 #NpcStore .content .item .amount.amountBuying {
 	position: absolute;
 	white-space: nowrap;
@@ -157,10 +157,10 @@
 	left: 36px;
 	line-height: 16px;
 	white-space: nowrap;
-	/* DrawShadowedText: a #E0E0E0 copy 1px right and down */
+	/* The shadowed text: a #E0E0E0 copy 1px right and down */
 	text-shadow: 1px 1px #e0e0e0;
 }
-/* Two lines start lineHeight / 2 higher and sit 13px apart (DrawItemNameSegments) */
+/* Two lines start lineHeight / 2 higher and sit 13px apart */
 #NpcStore .content .item .name.wrapped {
 	top: 6px;
 }
@@ -190,7 +190,7 @@
 	text-align: right;
 }
 
-/* UIParaItemShopWnd::Paint (markets): slot frames from (30, 17), name at 70, price still at width - 18 */
+/* The market shop (markets): slot frames from (30, 17), name at 70, price still at width - 18 */
 #NpcStore .InputWindow.market .container {
 	padding-left: 30px;
 }

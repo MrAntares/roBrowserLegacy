@@ -234,7 +234,7 @@ class Entity {
 		let i;
 
 		// Only reset facing and force IDLE on initial spawn or non-moveentry updates
-		// (matches AM_INITMOVEENTRY vs AM_MOVEENTRY in GameObject.cpp / Player.cpp)
+		// (matches AM_INITMOVEENTRY vs AM_MOVEENTRY)
 		if (!isUpdate || !unit.MoveData) {
 			this.direction = 4;
 			this.setAction({
@@ -659,8 +659,7 @@ class Entity {
 
 	/**
 	 * Compute roBrowser 8-way direction [0..7] from (fromX, fromY) to (toX, toY)
-	 * using exact desktop CRenderObject::Heading + CPlayer::AngleToDirection(heading + 22.5)
-	 * (ActorGeometry.cpp:30-43, Player.cpp:547, 4018).
+	 * using exact desktop heading + angle to direction (heading + 22.5)
 	 * Returns -1 when source and target share identical coordinates.
 	 *
 	 * @param {number} to_x
@@ -686,7 +685,7 @@ class Entity {
 
 	/**
 	 * Directly face a target cell/position without 45° body lag or sideways headDir
-	 * (matches CRenderObject::Face in ActorGeometry.cpp:47-62, used by attacks, skills, casts).
+	 * (matches the client's face, used by attacks, skills, casts).
 	 *
 	 * @param {number} to_x
 	 * @param {number} to_y
@@ -697,7 +696,7 @@ class Entity {
 		if (dir < 0) {
 			return false;
 		}
-		// CRenderObject::Face: the angle wrapped to [0, 360) (Damage.numberDrift)
+		// Face: the angle wrapped to [0, 360) (Damage.numberDrift)
 		this._facingFromPacket = false;
 		this.direction = dir;
 		this.headDir = 0;
@@ -706,7 +705,7 @@ class Entity {
 
 	/**
 	 * Interactive head + body turn toward a cell (Shift+click, sitting click, NPC/item turn)
-	 * matching CPlayer::SendMsg(AM_REQ_CHANGE_DIR) (Player.cpp:4009-4076).
+	 * matching AM_REQ_CHANGE_DIR.
 	 * Only applies while IDLE, HURT, or SIT.
 	 *
 	 * @param {number} to_x
@@ -722,7 +721,7 @@ class Entity {
 		if (dir < 0) {
 			return false;
 		}
-		// CRenderObject::Face: the angle wrapped to [0, 360) (Damage.numberDrift)
+		// Face: the angle wrapped to [0, 360) (Damage.numberDrift)
 		this._facingFromPacket = false;
 
 		const prevDirection = ((this.direction % 8) + 8) % 8;

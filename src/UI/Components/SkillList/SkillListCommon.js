@@ -94,7 +94,7 @@ export function createSkillList({
 
 	/**
 	 * Closing the character's skill window closes its casting info too
-	 * (UIWindowMgr::CloseWindow, WID_SKILLLISTWND), however it is closed
+	 *, however it is closed
 	 */
 	function closeCastingInfo() {
 		if (!listOnly && SkillDelayInfo.__active) {

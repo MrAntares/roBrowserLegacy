@@ -37,7 +37,7 @@ function afterRender(gl, modelView, projection, fog, tick) {
 /**
  * ScreenEffectManager Namespace
  */
-/** CWeatherEffect::color (g_weatherEffect is a global: no map resets it) */
+/** the weather colour (a global: no map resets it) */
 const weatherColor = new Float32Array([1, 1, 1]);
 
 class ScreenEffectManager {
@@ -248,9 +248,9 @@ class ScreenEffectManager {
 	}
 
 	/**
-	 * CWeatherEffect::StartDarken / StopDarken (soul link, the souls, SKE on the player). Each frame (60 a second)
+	 * Darkening (soul link, the souls, SKE on the player). Each frame (60 a second)
 	 * of darkening takes red and green 0.005 lower, down to 0.5; the light colour the ground and models are lit
-	 * by is 1 - (1 - fog) * (1 - color) with fog 0 (CWeatherEffect::Process). Stopping only stops the
+	 * by is 1 - (1 - fog) * (1 - color) with fog 0. Stopping only stops the
 	 * darkening: the client climbs back only below its target colour, which it leaves at 0, so the world stays
 	 * as dark as it got, on every map, until the game restarts (seen in the client).
 	 *
@@ -280,7 +280,7 @@ class ScreenEffectManager {
 	}
 
 	/**
-	 * @return {Float32Array} CWeatherEffect::color: kept for the whole session, as the client keeps it
+	 * @return {Float32Array} the weather colour: kept for the whole session, as the client keeps it
 	 */
 	static get weatherColor() {
 		return weatherColor;

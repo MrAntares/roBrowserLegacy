@@ -1,13 +1,9 @@
 /**
  * Renderer/Effects/Rag/Kouenka.js
  *
- * Kouenka, the Ninja's flaming petals (EF_KOUENKA), 1 id (its own CRagEffect case: SakuraFireArrow, its PP_KOUENKA
- * embers moved by PrimKouenka and drawn by RenderSegmentSprites2, and two of TexturedQuadSpin's sets of beams,
- * FanBeam.js' Beams).
+ * Kouenka, the Ninja's flaming petals (EF_KOUENKA), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/KouenkaDiff.test.js checks it against
- * the reference port of its CRagEffect case, quad by quad and triangle by triangle, frame by frame with the client's
- * sprite and sounds, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: for its first 20 ticks a petal a tick (the cherry blossom's sprite, sakura01, one of its three
  * actions, 0.31 to 0.39 times the size) 8 out from the character at a random way, rising 0.3 to 0.6 a tick and

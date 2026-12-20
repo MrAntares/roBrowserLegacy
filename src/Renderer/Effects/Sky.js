@@ -50,12 +50,12 @@ let _color = null;
 let _display = true;
 
 /**
- * @var {number} weather effect the map starts (CWeatherEffect::Play), 0 for none
+ * @var {number} weather effect the map starts, 0 for none
  */
 let _weatherEffect = 0;
 
 /**
- * @var {Array<object>} the map's new cloud types (MapSkyData GetCloudInfo), spawned as CCloud
+ * @var {Array<object>} the map's new cloud types (from the map sky data), spawned as clouds
  */
 let _cloudTypes = [];
 
@@ -70,7 +70,7 @@ let _sky = null;
 const _clearColor = [0, 0, 0, 1];
 
 /**
- * Weather kinds of CWeatherEffect::Play and the effect each launches on the player
+ * Weather kinds and the effect each launches on the player
  */
 export const WEATHER_EFFECTS = {
 	0: 229, // EF_CLOUD
@@ -88,8 +88,8 @@ export const WEATHER_EFFECTS = {
 };
 
 /**
- * The weather effect a map starts: the stars first, then its old cloud effects (CMapSkyMgr::Apply).
- * CWeatherEffect::Play does nothing while an effect it started still plays, so only the first one counts.
+ * The weather effect a map starts: the stars first, then its old cloud effects.
+ * Playing the weather does nothing while an effect it started still plays, so only the first one counts.
  *
  * @param {object} sky - MapSkyData entry
  * @returns {number} effect id, 0 for none
@@ -116,7 +116,7 @@ export function weatherEffect(sky) {
 function init(gl, mapname, fog) {
 	let i;
 
-	// The client's sky data, when its lua is loaded (CMapSkyMgr::Apply)
+	// The client's sky data, when its lua is loaded
 	const sky = MapSkyData.get(mapname);
 	_sky = sky || null;
 	if (sky) {
@@ -167,7 +167,6 @@ function init(gl, mapname, fog) {
 /**
  * Background colour of a map: black without sky data, else its colour, blended with the fog
  * colour by the fog's alpha when the map asks for background fog and has fog
- * (CMapSkyMgr::ApplyBackgroundColor, CRendererDX9::ClearWorld, CRenderer::BlendColor)
  *
  * @param {object} sky - MapSkyData entry
  * @param {object} [fog] - MapRenderer.fog
@@ -215,7 +214,7 @@ function setUpCloudData() {
 		});
 	}
 	if (_cloudTypes.length && Altitude.width) {
-		// CMapSkyMgr::CreateClouds
+		// the map's clouds
 		bindRagEffects(EffectManager);
 		const effects = createClouds(_cloudTypes, Altitude.width, Altitude.height);
 		const Params = {
@@ -343,7 +342,7 @@ function render(gl, modelView, projection, fog, tick) {
 }
 
 /**
- * The clear colour of each frame: CRendererDX9::ClearWorld blends the map's background with the fog as it is
+ * The clear colour of each frame: the client blends the map's background with the fog as it is
  * now, so /fog shows at once
  *
  * @param {object} gl context

@@ -175,7 +175,7 @@ class EntityControl {
 					return true;
 				}
 				MovementController.clearMoveAction();
-				// Matches Player.cpp:3152-3153: AM_REQ_CHANGE_DIR when in range to pick up
+				// As the client does: AM_REQ_CHANGE_DIR when in range to pick up
 				if (Session.Entity.lookTo(this.position[0], this.position[1])) {
 					const dirPkt =
 						PACKETVER.value >= 20180307
@@ -194,7 +194,7 @@ class EntityControl {
 				MovementController.clearMoveAction();
 				//check if already talk to NPC
 				if (!NpcBox.ui || !NpcBox.ui.is(':visible')) {
-					// Update look only when IDLE or SIT (matches GameModeActorPick.cpp:752, 763)
+					// Update look only when IDLE or SIT, as the client does
 					if (
 						(Session.Entity.action === Session.Entity.ACTION.IDLE ||
 							Session.Entity.action === Session.Entity.ACTION.SIT) &&
@@ -569,7 +569,7 @@ class EntityControl {
 		if (this === Session.Entity) {
 			return false;
 		}
-		// On a battlefield, anyone of another team (CGameMode: playerTeam != actor's battleTeam)
+		// On a battlefield, anyone of another team (playerTeam != actor's battleTeam)
 		else if (Session.mapState.showBFCounter || Session.mapState.isBattleField) {
 			return (this.battleTeam || 0) !== Session.battleTeam;
 		}

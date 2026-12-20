@@ -1,6 +1,6 @@
 /*
- * CUIAdventureGuide: 750x468, everything where its OnCreate and its pages'
- * OnCreate put it. Text is the client's Gulim, which an English client draws
+ * The adventure guide: 750x468, everything where its creation code and its pages'
+ * creation code put it. Text is the client's Gulim, which an English client draws
  * in Arial. Colours are the client's COLORREF (0xBBGGRR) turned around.
  */
 :host {
@@ -34,7 +34,7 @@
 	background-repeat: no-repeat;
 }
 
-/* CUITitleBar: 750x17, titlebar_left, titlebar_mid tiled, titlebar_right */
+/* the title bar: 750x17, titlebar_left, titlebar_mid tiled, titlebar_right */
 #AdventureGuide .titlebar {
 	left: 0;
 	top: 0;
@@ -83,7 +83,7 @@
 	text-shadow: 1px 1px 0 #ffffff;
 }
 
-/* CUICharacterInfo at (1, 19), 161x41 */
+/* the character info at (1, 19), 161x41 */
 #AdventureGuide .character {
 	left: 1px;
 	top: 19px;
@@ -172,7 +172,7 @@
 	background-repeat: no-repeat;
 }
 
-/* CUIListBoxEx: rows of rowHeight under the scroll position */
+/* the list box: rows of rowHeight under the scroll position */
 #AdventureGuide .list {
 	overflow: hidden;
 }
@@ -219,7 +219,7 @@
 	display: block;
 }
 
-/* CUIStaticText and CUITextViewer in the rows */
+/* the static text and text viewer in the rows */
 #AdventureGuide .text {
 	white-space: nowrap;
 	overflow: hidden;
@@ -236,7 +236,7 @@
 	display: flex;
 	flex-direction: column;
 }
-/* lines 6px apart (CUITextViewer's lineSpacing), wrapped ones too: 21px
+/* lines 6px apart (the text viewer's lineSpacing), wrapped ones too: 21px
    boxes, each 15px tall in the flow */
 #AdventureGuide .viewer .line {
 	position: relative;
@@ -250,7 +250,7 @@
 	margin-top: 3px;
 }
 /* a link is drawn in the viewer's font, not bold; one that does not fit
-   what is left of the line starts the next (CCreateLineInfo::LayoutLink) */
+   what is left of the line starts the next */
 #AdventureGuide .viewer .ro-link {
 	display: inline-block;
 	max-width: 100%;
@@ -259,8 +259,8 @@
 #AdventureGuide .viewer .bold {
 	font-weight: bold;
 }
-/* UIItemImage, 25x25 at the bottom of its row; the rows of a line 6px
-   apart as the lines are (CCreateLineInfo::ArrangeLines) */
+/* The item image, 25x25 at the bottom of its row; the rows of a line 6px
+   apart as the lines are */
 #AdventureGuide .item-icon {
 	display: inline-block;
 	width: 25px;
@@ -275,7 +275,7 @@
 	top: -1px;
 }
 
-/* the intro's rows (CUITabInfo), centred: GDI 1px under CSS */
+/* the intro's rows (the tab info), centred: GDI 1px under CSS */
 #AdventureGuide .intro .row .title {
 	left: 32px;
 	top: 1px;
@@ -294,7 +294,7 @@
 	color: #5d432a;
 }
 
-/* CUIQuestInfo */
+/* the quest info */
 #AdventureGuide .quest .row .stamp {
 	left: 250px;
 	top: 10px;
@@ -329,7 +329,7 @@
 	padding: 0 3px 0 15px;
 }
 
-/* CUIMonsterInfo */
+/* the monster info */
 #AdventureGuide .monster .row canvas {
 	position: absolute;
 	left: 16px;
@@ -358,7 +358,7 @@
 	height: 118px;
 }
 
-/* CUIItemInfo */
+/* the item info */
 #AdventureGuide .item .row .picture {
 	left: 45px;
 	top: 14px;
@@ -386,7 +386,7 @@
 	height: 90px;
 }
 
-/* the tabs (CUIListBox<CUITab>) at (1, 63), 106x372, their items at x 8 */
+/* the tabs at (1, 63), 106x372, their items at x 8 */
 #AdventureGuide .tabs {
 	left: 1px;
 	top: 63px;

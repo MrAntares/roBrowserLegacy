@@ -1,8 +1,8 @@
 /**
  * Renderer/Effects/Client/Ez2ScreenEffect.js
  *
- * The client's CEZ2STRScreenEffect (EZ2STREffect.cpp): the generic .str effect, one CEZ2STRParticle playing a
- * .str at a character or a spot, under the 1047 ids EffectLists::RegisterAllocators gives it (potions, skill casts and hits, the hat effects, the enchant UI
+ * The client's generic .str screen effect, one particle playing a
+ * .str at a character or a spot, under the 1047 ids the client gives it (potions, skill casts and hits, the hat effects, the enchant UI
  * flashes...). Which .str an id plays, its sounds, flags and which ids loop, stay with their character or sit on
  * its head are per-id data (Ez2ScreenEffectData.js, generated from the client's switches); the logic is here:
  * - the .str follows its character, lifted 80 units or, for the effects on the head, moved on the screen above
@@ -10,11 +10,8 @@
  * - the enchant and rune UI effects darken the screen while they play;
  * - the hat effects (from EF_HAT_EFFECT_BASE) take their .str, offsets and flags from the hat script.
  *
- * Written for roBrowser to draw what the official client draws, checked frame by frame against the reference
- * port of the class (tests/renderer/Ez2ScreenEffectDiff.test.js). Where that port lost what the client does,
- * this follows the client: CRenderObject::ScaleByFadePulse takes its scale by reference (the port passed a
- * number, which throws), and the hat script's bool answer lands in jobScaled as 1 (the port kept true, which
- * never equals 1).
+ * Written for roBrowser to draw what the official client draws, checked against the client's own frames.
+ * The fade pulse scale is taken by reference, and the hat script's bool answer lands in jobScaled as 1.
  *
  * The hat effect ids are registered as a range: the effect lists give a hat id this class only when the hat
  * script's table has it (allocatorOf in ClientEffect.js).
@@ -67,7 +64,7 @@ function askHat(name, format, hat, value) {
 	return answer.v;
 }
 
-/** GetHatEffectOffsetX: how far right of the head an effect sits (by id, by its .str's name, and by its hat) */
+/** How far right of the head an effect sits (by id, by its .str's name, and by its hat) */
 function hatOffsetX(id, name) {
 	let offset = 0;
 	let result = 0;
@@ -90,7 +87,7 @@ function hatOffsetX(id, name) {
 	return result;
 }
 
-/** GetHatEffectOffsetY: how far above the character an effect sits: its name's height (18 riding), by id and hat, less 7 */
+/** How far above the character an effect sits: its name's height (18 riding), by id and hat, less 7 */
 function hatOffsetY(id, actor) {
 	let ignored = false;
 	if (id >= EF.EF_HAT_EFFECT_BASE) {
@@ -109,13 +106,13 @@ function hatOffsetY(id, actor) {
 	return offset - 7;
 }
 
-/** a point through a 4x3 matrix (TransformToView, MatrixMult), rounded to a float at each step */
+/** a point through a 4x3 matrix, rounded to a float at each step */
 function transform(v, m) {
 	const row = (a, b, c, d) => f32(f32(f32(f32(v.y * m[b]) + f32(v.x * m[a])) + f32(v.z * m[c])) + m[d]);
 	return { x: row(0, 3, 6, 9), y: row(1, 4, 7, 10), z: row(2, 5, 8, 11) };
 }
 
-/** where two points are on the screen (CRenderer::ProjectViewport) */
+/** where two points are on the screen */
 function onScreen(position) {
 	const point = makeStruct('ScreenPoint');
 	rt.g_renderer.ProjectViewport(

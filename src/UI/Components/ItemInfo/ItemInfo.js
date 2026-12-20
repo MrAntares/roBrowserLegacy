@@ -197,7 +197,7 @@ ItemInfo.init = function init() {
 
 /**
  * UM_ITEMEXPLANATION: the help button only for a box sold for cash
- * (CPaidPackageItemMgr::IsPaidItem; UIButton::Enable hides it otherwise),
+ * (the button is hidden otherwise),
  * and the probability table of another item closes. Older clients have
  * neither the button nor the ProbabilityInfo files.
  *

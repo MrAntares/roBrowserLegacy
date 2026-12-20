@@ -2,7 +2,7 @@
  * DB/Jobs/ImfNameTable.js
  *
  * Look up: sprite job index -> name of the .imf (head/body order) file, `data/imf/<name>_<sex>.imf`
- * (CSession::m_imfNames). A job above 3950 is looked up at job - 3950 (CSession::GetSpriteJob),
+ * as the client has it. A job above 3950 is looked up at job - 3950,
  * a job missing here uses the novice file.
  */
 

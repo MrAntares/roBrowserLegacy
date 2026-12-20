@@ -9,7 +9,7 @@ import HatTable from 'DB/Items/HatTable.js';
 import RobeTable from 'DB/Items/RobeTable.js';
 import PACKETVER from 'Network/PacketVerManager.js';
 
-// CSession::NormalizeHead (HeadResources.cpp): the head a palette is read for when the head is 0. Novices and Super
+// The client's head normalisation: the head a palette is read for when the head is 0. Novices and Super
 // Novices (normal, high, baby) 1, Swordman 2, Magician 3, Archer 4, Acolyte 5, Merchant 6, Thief 7, anyone else 1.
 const NORMALIZED_HEAD = { 0: 1, 23: 1, 4001: 1, 4023: 1, 4045: 1, 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7 };
 
@@ -17,7 +17,7 @@ export function createActorResourcePaths(DB, SexTable) {
 	return class ActorResourcePaths {
 		/**
 		 * The .act base path for a body when the client pairs a sprite with another action
-		 * (SpawnMsgEffect): baby carts (rows 0-5), the baby falcon (이팩트\매.spr + 베이비매.act)
+		 *: baby carts (rows 0-5), the baby falcon (이팩트\매.spr + 베이비매.act)
 		 * and the baby warg (몬스터\워그.spr + 베이비워그.act). Otherwise the body path itself.
 		 */
 		static getBodyActPath(id, sex, alternative = -1, cashMountCostume = false) {
@@ -176,7 +176,7 @@ export function createActorResourcePaths(DB, SexTable) {
 			// palette number: costume_1/<job>_<sex>_<pal>_1.pal.
 			const costume = String(PaletteTable[id]).startsWith('costume_1/') ? '_1' : '';
 
-			// EquipmentResourceMgr::GetBodyPalName: a Doram's body palettes are in its race's own folder
+			// A Doram's body palettes are in its race's own folder
 			// (palette/도람족/body), a human's in palette/몸
 			const folder = DB.isDoram(id) ? 'data/palette/\xb5\xb5\xb6\xf7\xc1\xb7/body/' : 'data/palette/\xb8\xf6/';
 			return folder + PaletteTable[id] + '_' + SexTable[sex] + '_' + pal + costume + '.pal';
@@ -184,12 +184,12 @@ export function createActorResourcePaths(DB, SexTable) {
 
 		static getHeadPath(id, job, sex, orcish) {
 			// ORC HEAD
-			// a Doram's orc face is its own (SpriteLayerDrawing.cpp)
+			// a Doram's orc face is its own
 			if (orcish) {
 				return 'data/sprite/\xc0\xcc\xc6\xd1\xc6\xae/orcface' + (DB.isDoram(job) ? '_doram' : '');
 			}
 
-			// DORAM: EquipmentResourceMgr::GetHeadName draws a head outside 1..10 as 10, a human's outside 0..45 as 13
+			// DORAM: the client draws a head outside 1..10 as 10, a human's outside 0..45 as 13
 			if (DB.isDoram(job)) {
 				if (!(id >= 1 && id < 11)) {
 					id = 10;
@@ -218,7 +218,7 @@ export function createActorResourcePaths(DB, SexTable) {
 		}
 
 		static getHeadPalPath(id, pal, job, sex) {
-			// EquipmentResourceMgr::GetHeadPalName: every Doram job, a head outside 1..10 drawn as 10
+			// Every Doram job, a head outside 1..10 drawn as 10
 			if (DB.isDoram(job)) {
 				if (!(id >= 1 && id < 11)) {
 					id = 10;
@@ -234,7 +234,7 @@ export function createActorResourcePaths(DB, SexTable) {
 				);
 			}
 
-			// CSession::NormalizeHead: a human's head 0 takes its palette from a per-job default head
+			// The client's head normalisation: a human's head 0 takes its palette from a per-job default head
 			if (id === 0) {
 				id = NORMALIZED_HEAD[job] || 1;
 			}

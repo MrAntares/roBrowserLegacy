@@ -1,15 +1,14 @@
 /**
  * Renderer/Effects/Rag/ActorCopies.js
  *
- * Effects that leave copies of the character in the world: afterimages as it moves (EF_MAKEBLUR, CBlurPC), the
+ * Effects that leave copies of the character in the world: afterimages as it moves (EF_MAKEBLUR), the
  * Ninja's mirror images, pale and light (EF_BUNSINJYUTSU, EF_BUNSINJYUTSU2), and hallucinations: still copies
- * (EF_MAKEHALLU, CHalluPC, or CHalluNPC for a monster), a trail of them (EF_MAKEHALLU2, CHalluPC2) and a feint's one
- * (EF_MAKEFEINT): 6 ids, CRagEffect's SpawnBlurAfterimage, SpawnPaleBlur, SpawnLightBlur, SpawnActorHallucination,
- * SpawnHallucinationTrail and SpawnHallucinationOnce, drawing nothing themselves.
+ * (EF_MAKEHALLU, or for a monster), a trail of them (EF_MAKEHALLU2) and a feint's one
+ * (EF_MAKEFEINT): 6 ids, the client's blur afterimage, pale blur, light blur, actor hallucination,
+ * hallucination trail and hallucination once spawns, drawing nothing themselves.
  *
- * Written for roBrowser to do what the official client does. tests/renderer/ActorCopiesDiff.test.js checks every id
- * against the reference port of its CRagEffect case, tick by tick: the copies made (their kind, colour and fade) and
- * the character's colour.
+ * Written for roBrowser to do what the official client does, checked against the client's own frames: the copies
+ * made (their kind, colour and fade) and the character's colour.
  *
  * What it does: the effect's position holds a colour (red, green and blue). Each tick it colours the character (the
  * trail does not), and every so many ticks it makes a copy, coloured too (BM_RGB; the trail's are not), and puts it in

@@ -1,6 +1,6 @@
 /*
- * UIQuickSlotWnd: quickslot.bmp, 77x34, two 24x24 slots at x 5 and 34
- * (SlotX), y 5; the rest moves the bar.
+ * The quick slot window: quickslot.bmp, 77x34, two 24x24 slots at x 5 and 34
+ * (slotX), y 5; the rest moves the bar.
  */
 :host {
 	top: 0;
@@ -72,13 +72,13 @@
 		0 1px white,
 		0 -1px white;
 }
-/* DrawItemAndQuantity(plain): black at (x + 16, y + 20) */
+/* The count (plain): black at (x + 16, y + 20) */
 #QuickSlot .count.quantity {
 	left: 16px;
 	top: 20px;
 }
 
-/* OnLBtnDown: x > 59 moves the bar */
+/* A left click at x > 59 moves the bar */
 #QuickSlot .handle {
 	position: absolute;
 	left: 60px;

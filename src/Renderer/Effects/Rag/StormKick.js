@@ -3,12 +3,10 @@
  *
  * A whirlwind round a character: the Storm Kicks (EF_STORMKICK, EF_STORMKICK1, 2, 3, 6 and 7: a spinning stack of
  * rings over two bursts of cloud), two bursts on their own (EF_PORTAL4, EF_PORTAL5) and the wind's arcs (EF_WIND), 9
- * ids (CRagEffect's TexturedMark, its PP_STORMKICK primitive moved by PrimSpinFade and drawn by RenderStackedRings;
- * and Cloud11Burst and HealCloudRings, their PP_WIND moved by PrimWind and drawn by RenderRiseArc).
+ * ids (its PP_STORMKICK primitive;
+ * and the cloud bursts and arcs, their PP_WIND primitive).
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/StormKickDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sounds and
- * what it does to the character, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn:
  * - the rings: ten squares of effect\storm2.tga stacked from 50 up to 5 up, each a little smaller and turned 45
@@ -105,13 +103,13 @@ const BURSTS = {
 		still: true,
 		color: [100, 100, 255]
 	},
-	// the portals' (VioletRingCloud): four still arcs 30 wide a quarter turn apart, each [how wide, turned, how far
+	// the portals': four still arcs 30 wide a quarter turn apart, each [how wide, turned, how far
 	// out, how high, how far up], blue (EF_PORTAL2) or pink (EF_PORTAL3)
 	portal: { arcs: PORTAL_ARCS, still: true, color: [100, 100, 255] },
 	portal3: { arcs: PORTAL_ARCS, still: true, color: [255, 89, 182] }
 };
 
-/** two triangles of a picture (the client's RenderTeiRect), corners and their u and v given */
+/** two triangles of a picture, corners and their u and v given */
 function quad(primitive, corners, alpha, color, blend, out) {
 	const channels = primitive.state.master.state.colorChannels;
 	const [red, green, blue] = color.map((value, channel) =>

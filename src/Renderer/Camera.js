@@ -39,26 +39,26 @@ const C_MIN_V_ANGLE_1STPERSON = 90;
 const C_MAX_V_ANGLE_1STPERSON = 270;
 
 /**
- * The client's camera (CGameMode's camera set-up on entering a map, ProcessMouse, ProcessMouseWheel), in
+ * The client's camera (its set-up on entering a map, the mouse and the mouse wheel), in
  * roBrowser's units: a client distance d is a zoom of d * C_CLIENT_DISTANCE, a pitch p an angle[0] of 180 - p,
  * a yaw y an angle[1] of -y.
  */
 // measured: at veins (ViewPointTable distance 400, pitch -50) a zoom of 400 / 2.5 matches the client to 0.4 %
 const C_CLIENT_DISTANCE = 1 / 2.5;
 
-/** CView::Apply's shake being applied (CView::Start), and its amplitudes (function statics there) */
+/** the shake being applied, and its amplitudes */
 let _shake = null;
 let _amplitudes = null;
 
-/** CameraShake.cpp's Jitter: (rand() % 5 - 2) / divisor */
+/** the shake's jitter: (rand() % 5 - 2) / divisor */
 function quakeJitter(divisor) {
 	return (Math.floor(Math.random() * 5) - 2) / divisor;
 }
-const C_CLIENT_MIN_DISTANCE = 230; // g_cameraMinDistance
-const C_CLIENT_BASE_DISTANCE = 300; // g_cameraBaseDistance: indoor maximum, Ctrl double-click
+const C_CLIENT_MIN_DISTANCE = 230; // the client's minimum camera distance
+const C_CLIENT_BASE_DISTANCE = 300; // the client's base camera distance: indoor maximum, Ctrl double-click
 const C_CLIENT_WHEEL_STEP = 24.3;
 const C_CLIENT_INDOOR_YAW = 45; // fixedLongitude, ±20
-const C_CLIENT_INDOOR_PITCH_RANGE = 10; // g_projectionDepthOffset
+const C_CLIENT_INDOOR_PITCH_RANGE = 10; // the client's projection depth offset
 const C_CLIENT_OUTDOOR_PITCH_RANGE = 20;
 
 let _pending = false;
@@ -142,7 +142,7 @@ class Camera {
 	static altitudeRange = 15;
 	static rotationFrom = -360;
 	static rotationTo = 360;
-	// the default pitch: 180 + 45, the client's -45 (CView's default; EffectCapture records it as "cam")
+	// the default pitch: 180 + 45, the client's -45, as the client's view starts
 	static range = 225;
 	static zoomStep = 15;
 	static zoomStepMult = 1;
@@ -155,7 +155,7 @@ class Camera {
 	// Indoor Params
 	static indoorRotationFrom = -60;
 	static indoorRotationTo = -25;
-	// indoors too the client's default pitch is -45 (g_indoorCameraPitch)
+	// indoors too the client's default pitch is -45
 	static indoorRange = 225;
 
 	/**
@@ -217,7 +217,7 @@ class Camera {
 	}
 
 	/**
-	 * The camera as the client has it (CView's distance, yaw and pitch)
+	 * The camera as the client has it (its distance, yaw and pitch)
 	 *
 	 * @return {{distance: number, yaw: number, pitch: number}}
 	 */
@@ -230,7 +230,7 @@ class Camera {
 	}
 
 	/**
-	 * The camera's target view as the client has it (CView's desired distance, yaw and pitch)
+	 * The camera's target view as the client has it (its desired distance, yaw and pitch)
 	 *
 	 * @return {{distance: number, yaw: number, pitch: number}}
 	 */
@@ -243,7 +243,7 @@ class Camera {
 	}
 
 	/**
-	 * Move the camera to a client distance, yaw and pitch (CView's desired
+	 * Move the camera to a client distance, yaw and pitch (its desired
 	 * ones: it gets there as it does after a wheel or a drag)
 	 *
 	 * @param {number} distance
@@ -267,7 +267,7 @@ class Camera {
 	}
 
 	/**
-	 * Set screen quake: CView::Start (CameraShake.cpp). The client keeps one shake; a later one
+	 * Set screen quake. The client keeps one shake; a later one
 	 * replaces it when its start comes.
 	 *
 	 * @param {number} start tick the shake starts at
@@ -277,7 +277,7 @@ class Camera {
 	 * @param {number} zAmt distance amplitude (client units, 0.24)
 	 */
 	static setQuake(start, duration, xAmt, yAmt, zAmt) {
-		// CGameMode::SendMsg(MM_QUAKE): only with the quake option on (TT_QUAKE_ON_OFF, /quake)
+		// only with the quake option on (TT_QUAKE_ON_OFF, /quake)
 		if (Preferences.quake === false) {
 			return;
 		}
@@ -291,7 +291,7 @@ class Camera {
 	}
 
 	/**
-	 * CView::Apply (CameraShake.cpp), after the smoothing as CView::Update runs it: each drawn frame
+	 * The shake as the client applies it, after the smoothing as the client runs it: each drawn frame
 	 * the target moves sideways, the distance and the pitch change, by the amplitude (its sign
 	 * flipping every frame) plus a jitter of rand() % 5 - 2 tenths (fifteenths for the pitch). At the
 	 * end the camera is back on its target, distance and pitch.
@@ -392,7 +392,6 @@ class Camera {
 
 	/**
 	 * @returns {number} the client's farthest outdoor distance: 480 with expand sight, else 400
-	 * (g_serviceOptionJitterScale)
 	 */
 	static clientFarDistance() {
 		return Configs.get('ExpandSight', false) ? 480 : 400;
@@ -479,7 +478,7 @@ class Camera {
 			const max = indoor ? C_CLIENT_BASE_DISTANCE : this.clientFarDistance();
 			this.zoomFinal = Math.min(distance, max) * C_CLIENT_DISTANCE;
 		}
-		// the client sets them at once (CView's distance, pitch and yaw with their targets)
+		// the client sets them at once (distance, pitch and yaw with their targets)
 		this.zoom = this.zoomFinal;
 		this.angle[0] = this.angleFinal[0];
 		this.angle[1] = this.angleFinal[1];
@@ -615,7 +614,7 @@ class Camera {
 	}
 
 	/**
-	 * The client's right-button drag (CGameMode::ProcessMouse, MOUSE_BUTTON_HELD), by the mouse's move since the
+	 * The client's right-button drag (while the button is held), by the mouse's move since the
 	 * last frame: without Alt or Shift it turns the yaw a degree a pixel; Shift (no Alt) moves the pitch and Ctrl
 	 * the distance by half a pixel, in whole steps
 	 */
@@ -657,7 +656,7 @@ class Camera {
 	 * @param {number} delta (zoom)
 	 */
 	static setZoom(delta) {
-		// the client's wheel (CGameMode::ProcessMouseWheel): with Shift 5 degrees of pitch a notch, else 24.3 of
+		// the client's wheel: with Shift 5 degrees of pitch a notch, else 24.3 of
 		// distance, up being farther
 		if (delta && this.clientRules()) {
 			if (KEYS.SHIFT) {
@@ -740,8 +739,8 @@ class Camera {
 	 * @param {number} tick
 	 */
 	static update(tick) {
-		// CameraSmoothing: a tenth of the way each game tick, for the target, yaw, pitch and distance. InitTimer(60) keeps
-		// an integer frameFreq, 1000 / 60 = 16 ms (Timer.cpp)
+		// A tenth of the way each game tick, for the target, yaw, pitch and distance. The client's 60 Hz timer keeps
+		// an integer frameFreq, 1000 / 60 = 16 ms
 		const lerp = 1 - Math.pow(0.9, Math.max(tick - this.lastTick, 0) / 16);
 		this.lastTick = tick;
 

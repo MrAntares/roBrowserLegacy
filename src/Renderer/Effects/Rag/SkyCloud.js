@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/SkyCloud.js
  *
  * The map's drifting clouds, fogs and stars round the player (EF_CLOUD to EF_CLOUD10), Hammer of God's stars
- * (EF_RL_HAMMER_OF_GOD) and the Soul Linker's meteor sky (EF_SU_CN_METEOR), 12 ids (CRagEffect's SkyCloud, its
- * PP_CLOUD primitive moved by PrimFieldFireflies and drawn by RenderFieldPanel).
+ * (EF_RL_HAMMER_OF_GOD) and the Soul Linker's meteor sky (EF_SU_CN_METEOR), 12 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/SkyCloudDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: so many sets (30 to 80, four kinds of 40 for the meteor sky) of four puffs, each a square facing
  * the camera, turned 45 degrees in its own plane, of one of three clouds (or fogs, picked per set), or of six stars
@@ -310,7 +307,7 @@ export class Puffs extends Primitive {
 		}
 	}
 
-	/** two triangles of the picture: the client's RenderTeiRect */
+	/** two triangles of the picture */
 	quad([one, two, three, four], alpha, texture, out) {
 		const look = this.kind.look;
 		const channels = this.state.master.state.colorChannels;

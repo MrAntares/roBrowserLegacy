@@ -1,27 +1,25 @@
 /**
  * Renderer/Effects/Client/StrAreaEffects.js
  *
- * Effects the client draws with its CEffect classes (EffectLists) about a place or a character, each played by .str
- * particles (CEZ2STRParticle):
- * - Tetra Vortex's balls (CTetraBallEffect; EF_TETRA_VORTEX_BALL_1 to 4, 1262 to 1265; TetraBallEffect.cpp);
- * - Violent Quake and All Bloom (CViolentQuakeEffect; EF_VIOLENTQUAKE 1760, EF_ALL_BLOOM_GROUND 1798;
- *   ViolentQuakeEffect.cpp);
- * - the A Machine (CAMachineEffect; EF_A_MACHINE 1839; AMachineEffect.cpp);
- * - Climax (CClimaxEffect; EF_CLIMAX 1800; ClimaxEffect.cpp);
- * - Blast Forge (CBlastForge; EF_BLAST_FORGE 2341; BlastForge.cpp);
- * - the talisman marks (CTalismanMarkEffect; EF_TALISMAN_MARK 2355; TalismanMarkEffect.cpp);
- * - the Cane of Evil Eye (CCaneOfEvilEyeEffect; EF_CANE_OF_EVIL_EYE 2307; CaneOfEvilEyeEffect.cpp);
- * - the Curse of Cube (CCurseOfCubeEffect; EF_NPC_CURSE_OF_RED_CUBE 2305, _BLUE_CUBE 2306; MonsterSkillEffects.cpp);
- * - the rains and storms (CSevereRainStorm; EF_NEW_SEVERERAINSTORM 1276, EF_RAIN_OF_CRYSTAL_PARTICLES 1752,
+ * Effects the client draws about a place or a character, each played by .str
+ * particles:
+ * - Tetra Vortex's balls (EF_TETRA_VORTEX_BALL_1 to 4, 1262 to 1265);
+ * - Violent Quake and All Bloom (EF_VIOLENTQUAKE 1760, EF_ALL_BLOOM_GROUND 1798);
+ * - the A Machine (EF_A_MACHINE 1839);
+ * - Climax (EF_CLIMAX 1800);
+ * - Blast Forge (EF_BLAST_FORGE 2341);
+ * - the talisman marks (EF_TALISMAN_MARK 2355);
+ * - the Cane of Evil Eye (EF_CANE_OF_EVIL_EYE 2307);
+ * - the Curse of Cube (EF_NPC_CURSE_OF_RED_CUBE 2305, _BLUE_CUBE 2306);
+ * - the rains and storms (EF_NEW_SEVERERAINSTORM 1276, EF_RAIN_OF_CRYSTAL_PARTICLES 1752,
  *   EF_DIAMOND_STORM 2026, EF_CROSS_RAIN 2165, EF_SKE_TWINKLING_GALAXY 2348, _STAR 2349, EF_SKE_STAR_CANNON 2350,
- *   EF_NW_GRENADES_DROPPING 2351, EF_NW_MISSION_BOMBARD 2354, EF_IG_CROSS_RAIN 2462; MonsterSkillEffects.cpp).
+ *   EF_NW_GRENADES_DROPPING 2351, EF_NW_MISSION_BOMBARD 2354, EF_IG_CROSS_RAIN 2462).
  *
  * Where the client creates particles without checking for an empty pool, the class says so (roBrowser's skip a
  * missing one instead).
  *
- * Written for roBrowser to draw what the official client draws, checked frame by frame against the reference port
- * of those classes (tests/renderer/StrAreaEffectsDiff.test.js). The numbers are single precision, rounded at each
- * step.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own
+ * frames. The numbers are single precision, rounded at each step.
  */
 
 import { CEffect, registerAllocator } from '../RagEffect/ClientEffect.js';
@@ -38,7 +36,7 @@ const STR_FLAGS = 5;
 /** the "minimum effects" service option: the mineffect .str files */
 const MINIMUM_EFFECTS = 229;
 
-/** the camera's view (CGameMode's camera frame) */
+/** the camera's view */
 const view = () => rt.g_modeMgr.GetGameMode().camera.frame.view;
 
 /** a point through a camera matrix, each axis summed x, y, z */
@@ -73,7 +71,7 @@ const TETRA_BALLS = {
 };
 
 /**
- * Tetra Vortex's balls (CTetraBallEffect; EF_TETRA_VORTEX_BALL_1 to 4, 1262 to 1265): up to five looping .str
+ * Tetra Vortex's balls (EF_TETRA_VORTEX_BALL_1 to 4, 1262 to 1265): up to five looping .str
  * balls (fire, water, wind, earth) on the character, the effect's own id's first; the status that keeps them adds
  * and takes off balls (AddBall, RemoveBall, MoveFirstTo), and two or more play spread out through their animation
  * (each from its slot's share of it). It lasts while its character is there.
@@ -171,7 +169,7 @@ export class TetraBall extends CEffect {
 }
 
 /**
- * Violent Quake's quake and All Bloom's bloom (CViolentQuakeEffect; EF_VIOLENTQUAKE 1760, EF_ALL_BLOOM_GROUND 1798):
+ * Violent Quake's quake and All Bloom's bloom (EF_VIOLENTQUAKE 1760, EF_ALL_BLOOM_GROUND 1798):
  * one of three violentquake .str (8 units up on the screen) with AG_VIOLENT_QUAKE.wav, or one of two allbloom bombs
  * and their floors with AG_ALL_BLOOM.wav, kept where the effect is on the screen; it lasts while any plays its life.
  *
@@ -340,7 +338,7 @@ export class AMachine extends CEffect {
 }
 
 /**
- * Climax (CClimaxEffect; EF_CLIMAX 1800): the looping climax.str and the looping floor of the skill's level
+ * Climax (EF_CLIMAX 1800): the looping climax.str and the looping floor of the skill's level
  * (climax_bottom_1 to 5; none past 5) 10 units up on the screen from the effect's place, while its character is
  * there.
  *
@@ -545,7 +543,7 @@ const CIRCLING = 1;
 const GOING = 2;
 
 /**
- * The talisman marks (CTalismanMarkEffect; EF_TALISMAN_MARK 2355): one guardian for each level up to four (blue
+ * The talisman marks (EF_TALISMAN_MARK 2355): one guardian for each level up to four (blue
  * dragon, white tiger, red phoenix, black tortoise), placed round a circle 8.5 units wide 20 units up on the screen
  * from the character, a quarter round from each other; each plays its coming .str, then loops circling a degree a
  * frame, and on PlayEnd plays its going one and goes. It lasts while its character is there with any guardian.
@@ -698,7 +696,7 @@ const EVIL_EYE_PLACES = [
 const throughView = (camera, inverse, p) => transformYFirst(inverse, transformYFirst(camera, p));
 
 /**
- * The Cane of Evil Eye (CCaneOfEvilEyeEffect; EF_CANE_OF_EVIL_EYE 2307): eight eyes (.str) round the effect's place
+ * The Cane of Evil Eye (EF_CANE_OF_EVIL_EYE 2307): eight eyes (.str) round the effect's place
  * that open, then loop; with them, and again every second, a beam (.str) from 3.5 units over each eye, stretched
  * and turned on the screen to reach the effect's place, that starts and ends. Finish closes the eyes and ends the
  * beams. It lasts while its character is there with any eye or beam.
@@ -893,7 +891,7 @@ export class CaneOfEvilEye extends CEffect {
 }
 
 /**
- * The Curse of Cube (CCurseOfCubeEffect; EF_NPC_CURSE_OF_RED_CUBE 2305, _BLUE_CUBE 2306): the red or blue cube and its
+ * The Curse of Cube (EF_NPC_CURSE_OF_RED_CUBE 2305, _BLUE_CUBE 2306): the red or blue cube and its
  * floor (.str) 10 units up on the screen from the effect's place: starting, then looping once the start has played
  * out; Restart sets off the shock instead. It lasts while its character is there with any of them playing.
  */
@@ -1037,7 +1035,7 @@ const GALAXY = 'SKY_EMPEROR\\SKE_TWINKLING_GALAXY\\twinkling_galaxy';
  * Each drop plays its .str once. The galaxies and the grenades and hits end with their last drop.
  *
  * The client creates several without checking for an empty pool, so the test's pool does not run out for them.
- * Its Imperial Guard's Cross Rain spreads by a ten-level table the reference port lost (it spreads none there).
+ * Its Imperial Guard's Cross Rain spreads by a ten-level table.
  */
 export class SevereRainStorm extends CEffect {
 	constructor() {
@@ -1120,7 +1118,7 @@ export class SevereRainStorm extends CEffect {
 						STR_FLAGS,
 						'diamond_storm\\diamond_storm\\diamond_storm.str',
 						null,
-						// MonsterSkillEffects.cpp:3751 opens it: no min_ copy
+						// opened with no min_ copy
 						true
 					);
 				}

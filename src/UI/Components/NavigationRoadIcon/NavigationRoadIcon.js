@@ -1,7 +1,7 @@
 /**
  * UI/Components/NavigationRoadIcon/NavigationRoadIcon.js
  *
- * The road icon choice (UINavigationroadiconWnd, WID_NAVIGATIONROADICONWND),
+ * The road icon choice,
  * opened and closed by the navigation's road icon button (ID_BUTTON1): eight
  * footstep styles; a click on one sets it and moves the frame to it, and
  * the window stays open.
@@ -37,7 +37,7 @@ NavigationRoadIcon.init = function init() {
 	root.querySelector('.titlebar .close').addEventListener('click', () => this.remove());
 	root.querySelector('.titlebar .close').title = DB.getMessage(3045, '');
 
-	// OnLBtnUp: the slot under the pointer, if any
+	// a left button release: the slot under the pointer, if any
 	frame.addEventListener('mouseup', event => {
 		if (event.button !== 0) {
 			return;

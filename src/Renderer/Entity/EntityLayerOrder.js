@@ -1,14 +1,14 @@
 /**
  * Renderer/Entity/EntityLayerOrder.js
  *
- * The order the client draws the layers of a character in (SpriteLayerRenderer::Render with
- * GetSpriteLayerOrder): the job's .imf says, frame by frame, whether the head is drawn over the
+ * The order the client draws the layers of a character in:
+ * the job's .imf says, frame by frame, whether the head is drawn over the
  * body or under it.
  */
 import ImfNameTable, { IMF_DEFAULT_NAME, JOB_SPRITE_INDEX_OFFSET } from 'DB/Jobs/ImfNameTable.js';
 import { getLayer } from 'Loaders/Imf.js';
 
-// Client layer slots (SpriteLayerId); the hats as the client loads them (CPc::SetSprAccessory*)
+// Client layer slots; the hats as the client loads them
 export const LAYER = {
 	BODY: 0,
 	HEAD: 1,
@@ -27,7 +27,7 @@ const _imfPathCache = new Map();
 /**
  * @param {number} job - the job whose body is drawn
  * @param {number} sex - 0 female, 1 male
- * @returns {string} path of the job's .imf (EquipmentResourceMgr::GetBodyImfName)
+ * @returns {string} path of the job's .imf
  */
 export function imfPath(job, sex) {
 	const sexIdx = SEX_NAMES[sex] ? sex : 1;

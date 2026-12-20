@@ -65,7 +65,7 @@ function reset() {
 	TipBoxManager.currentTipId = 0;
 }
 
-describe('TipBoxManager (CTipBoxMgr)', () => {
+describe('TipBoxManager', () => {
 	beforeAll(() => TextEncoding.setCharset('windows-949'));
 	afterAll(() => TextEncoding.setCharset('windows-1252'));
 
@@ -153,7 +153,7 @@ describe('TipBoxManager (CTipBoxMgr)', () => {
 		expect(trimTitle('Tip Box')).toBe('Tip Box');
 	});
 
-	it('lays the picture out in its cell, clipped at the area (Sub7ACF50)', async () => {
+	it('lays the picture out in its cell, clipped at the area', async () => {
 		await TipBoxManager.load(fakeLua(tipboxLub));
 		const size = () => ({ width: 240, height: 320 });
 

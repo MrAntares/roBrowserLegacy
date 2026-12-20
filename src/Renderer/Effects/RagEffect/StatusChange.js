@@ -1,11 +1,11 @@
 /**
  * Renderer/Effects/RagEffect/StatusChange.js
  *
- * CGameActor::SendMsg(AM_STATUS_CHANGE) (Status/StatusChangeEffects.js, from GameObject.cpp): the
+ * The client's AM_STATUS_CHANGE (Status/StatusChangeEffects.js): the
  * effects, sounds and screen effects the client starts or ends on an actor when one of its statuses
- * (EFST_*) turns on or off. CGameMode::ApplyStatusChange (GameModePackets.cpp) sends it for every
+ * (EFST_*) turns on or off. The status change handler sends it for every
  * other actor, and for the player from its last line, which only some statuses reach
- * (PlayerStatusChangeSent); CPlayer::ReapplySkillEffects relaunches the player's on a new map.
+ * (PlayerStatusChangeSent); the client relaunches the player's on a new map.
  *
  * roBrowser's own handler (Engine/MapEngine/Entity.js onEntityStatusChange) keeps the statuses it
  * already draws, and the sprite side of every status (state, action, job, palettes, riding): on the
@@ -32,7 +32,7 @@ const CLIENT_IDS = new Set(STATUS_CHANGE_IDS);
  */
 const ROBROWSER_IDS = new Set();
 
-/** the songs ZC_MSG_STATE_CHANGE2 drops (CGameMode::ReceiveStatusChangeExtended) */
+/** the songs ZC_MSG_STATE_CHANGE2 drops */
 const EXTENDED_DROPPED = new Set(
 	[
 		'WHISTLE',
@@ -58,8 +58,8 @@ const EXTENDED_DROPPED = new Set(
 );
 
 /**
- * CGameMode::ReceiveStatusChangeExtended: whether ZC_MSG_STATE_CHANGE2 (0x43f) drops the status before
- * ApplyStatusChange (a song), and so its icon and effects
+ * Whether ZC_MSG_STATE_CHANGE2 (0x43f) drops the status before
+ * the status change handler (a song), and so its icon and effects
  *
  * @param {number} type the EFST
  * @return {boolean}
@@ -83,12 +83,12 @@ export function setRoBrowserStatusIds(ids) {
  * @return {boolean} the converted AM_STATUS_CHANGE plays this status
  */
 export function playsStatus(status) {
-	// a status with no case of its own reaches the default, its CEfstAction (EfstActions.js)
+	// a status with no case of its own reaches the default, its status action (EfstActions.js)
 	return (CLIENT_IDS.has(status) || hasEfstAction(status)) && !ROBROWSER_IDS.has(status);
 }
 
 /**
- * CGameMode::ApplyStatusChange, or CGameMode::ReceiveStatusChangeNotice for ZC_MSG_STATE_CHANGE (0x196, no values,
+ * The status change handler, or the status change notice handler for ZC_MSG_STATE_CHANGE (0x196, no values,
  * the packet a status's end comes in): AM_STATUS_CHANGE on the actor
  *
  * @param {Entity} entity
@@ -99,7 +99,7 @@ export function playsStatus(status) {
  * @param {boolean} notice ZC_MSG_STATE_CHANGE: its handler's own route to the player
  */
 export function clientStatusChange(entity, status, on, values = [], flag = 0, notice = false) {
-	// ApplyStatusChange takes EFST_WEAPONPROPERTY (64) as value1 + 897, the status of that element; the notice keeps it
+	// The handler takes EFST_WEAPONPROPERTY (64) as value1 + 897, the status of that element; the notice keeps it
 	const type = status === EFST_WEAPONPROPERTY && !notice ? (values[0] | 0) + 897 : status;
 	if (!entity) {
 		return;
@@ -108,7 +108,7 @@ export function clientStatusChange(entity, status, on, values = [], flag = 0, no
 	if (player) {
 		notePlayerStatus(type, on, values, notice);
 	}
-	// CEfstAction_WEREWOLF / CEfstAction_WERERAPTOR: the form the form skills' effects need
+	// The werewolf / wereraptor status actions: the form the form skills' effects need
 	applyAnimalForm(entity, type, !!on);
 	if (!ROBROWSER_IDS.has(type)) {
 		applyStatusChangeOwn(entity, type, on, values, player, notice);
@@ -117,7 +117,7 @@ export function clientStatusChange(entity, status, on, values = [], flag = 0, no
 	if (!on && ROBROWSER_IDS.has(type)) {
 		endCastBodyEffects(entity, type);
 	}
-	// ReceiveStatusChangeNotice: another actor gets AM_STATUS_CHANGE first, then the off switch runs (for the
+	// The notice handler: another actor gets AM_STATUS_CHANGE first, then the off switch runs (for the
 	// player and online party members); the player's own AM_STATUS_CHANGE comes after it, from the last line
 	const noticeOff = notice && !on && !ROBROWSER_IDS.has(type);
 	if (noticeOff && player) {
@@ -180,7 +180,7 @@ function endCastBodyEffects(entity, type) {
 	}
 }
 
-/** the effects CGameMode::ApplyStatusChange launches itself (GameModePackets.cpp), apart from AM_STATUS_CHANGE */
+/** the effects the status change handler launches itself, apart from AM_STATUS_CHANGE */
 const PLAYER_LAUNCHES = {
 	434: EF.EF_HEARTASURA, // EFST_SIREN
 	439: EF.EF_CIRCLEPOWER3, // EFST_SONG_OF_MANA
@@ -210,10 +210,10 @@ function spawnSpellFist(aid, value3) {
 }
 
 /**
- * CGameMode::ApplyStatusChange's own effects: Spell Fist on another actor (before anything else, on or
+ * The status change handler's own effects: Spell Fist on another actor (before anything else, on or
  * off); for the player or an online party member its on switch (Soul Curse, Spell Fist) and off switch
  * (Soul Curse); for the player alone a few launches of its own, and the deletes of its off switch.
- * CGameMode::ReceiveStatusChangeNotice (notice) has none of the on ones: its on switch only plays Chase Walk's
+ * The status change notice handler (notice) has none of the on ones: its on switch only plays Chase Walk's
  * sound; its off switch ends Soul Curse and Deep Sleep as this one (the rest is applyNoticeOff).
  */
 function applyStatusChangeOwn(entity, type, on, values, player, notice) {
@@ -238,7 +238,7 @@ function applyStatusChangeOwn(entity, type, on, values, player, notice) {
 		}
 		return;
 	}
-	// Chase Walk's step, on either packet (GameModePackets.cpp:6326, GameModeNotices.cpp:5943)
+	// Chase Walk's step, on either packet
 	if (player && type === EFST_CHASEWALK2) {
 		rt.g_soundMgr.PlayWave(CHASEWALK_WAVE, 0, 0, 0, 250, 40, 1, 0);
 	}
@@ -278,7 +278,7 @@ function applyStatusChangeOwn(entity, type, on, values, player, notice) {
 }
 
 /**
- * CGameMode::ApplyStatusChange's off switch for the player, its deletes (GameModePackets.cpp:6995-7330): the elemental
+ * The status change handler's off switch for the player, its deletes: the elemental
  * charm of Summon's stage, and the ends of Rolling Cutter's count, Siren's heart, Netherworld's stop and Warg Dash's
  * copies, as the notice's off switch has them
  */
@@ -297,7 +297,7 @@ function applyStatusChangeOff(entity, type, values) {
 }
 
 /**
- * CGameMode::ReceiveStatusChangeNotice's off switch (ZC_MSG_STATE_CHANGE, state 0), its effect lines: for the
+ * The status change notice handler's off switch (ZC_MSG_STATE_CHANGE, state 0), its effect lines: for the
  * player and online party members. For the player it is the only place these end, AM_STATUS_CHANGE being sent
  * to the player only from the handler's last line. Soul Curse's (EF_QSCARABA_VISUAL) is in applyStatusChangeOwn.
  */
@@ -411,16 +411,16 @@ const EFST_ABYSSFORCEWEAPON = 1244;
 const EFST_DAILYSENDMAILCNT = 824;
 /** EFST_ATTACK_PROPERTY_NOTHING: the first of the ten element statuses EFST_WEAPONPROPERTY turns into */
 const EFST_ATTACK_PROPERTY_FIRST = 897;
-/** the player's own AM_STATUS_CHANGE from their case in ApplyStatusChange's on switch (GameModePackets.cpp:6707-6724) */
+/** the player's own AM_STATUS_CHANGE from their case in the status change handler's on switch */
 const PLAYER_SENT_FROM_CASE = new Set([EFST_FLOWER_LEAF, EFST_RAY_OF_PROTECTION, EFST_HANDICAPSTATE_ICEEXPLO]);
 /** the elemental charms of EFST_SUMMON1-5's stage (value1 & 3): fire, wind, water, ground */
 const SUMMON_CHARMS = [EF.EF_CHOOKGI_FIRE, EF.EF_CHOOKGI_WIND, EF.EF_CHOOKGI_WATER, EF.EF_CHOOKGI_GROUND];
 const CHASEWALK_WAVE = 'lava_golem_move.wav';
-/** CGameMode::IsExcludedSkillEffectId (GameMode.cpp:1338): EFST_ATTHASTE_INFINITY, EFST_MOVHASTE_INFINITY */
+/** The excluded skill effect ids: EFST_ATTHASTE_INFINITY, EFST_MOVHASTE_INFINITY */
 const EXCLUDED_SKILL_EFFECT_IDS = new Set([40, 42]);
 
 /**
- * g_activeSkillEffects (ReceiveStatusChangeNotice / ApplyStatusChange): the player's statuses, newest
+ * The active skill effects (the notice and status change handlers): the player's statuses, newest
  * last; a status sent again replaces its entry (a head equipment effect, each value its own)
  */
 const _playerStatuses = [];
@@ -434,7 +434,7 @@ function removePlayerStatuses(matches) {
 }
 
 /**
- * ApplyStatusChange's ActiveSkillEffect (GameModePackets.cpp:6000-6025): the values it keeps of the packet's, the
+ * The active skill effect of the status change handler: the values it keeps of the packet's, the
  * others 0 (uninitialised in the client)
  */
 function activeSkillEffect(type, values) {
@@ -458,12 +458,12 @@ function activeSkillEffect(type, values) {
 }
 
 /**
- * The player's g_activeSkillEffects as the packet handlers keep them
+ * The player's active skill effects as the packet handlers keep them
  *
- * @param {number} type EFST_* id (EFST_WEAPONPROPERTY already its element's on ApplyStatusChange)
+ * @param {number} type EFST_* id (EFST_WEAPONPROPERTY already its element's on the status change handler)
  * @param {number} on
  * @param {Array<number>} values
- * @param {boolean} notice ReceiveStatusChangeNotice (GameModeNotices.cpp:5822-5850, 6300-6340)
+ * @param {boolean} notice the status change notice handler
  */
 function notePlayerStatus(type, on, values, notice) {
 	if (notice) {
@@ -498,11 +498,11 @@ function notePlayerStatus(type, on, values, notice) {
 }
 
 /**
- * CGameMode::ReceiveStatusChangeList (ZC_EQUIPMENT_EFFECT): each id is EFST_HEAD_EQUIPMENT_EFFECT, whose
- * case is CGameActor::SetStackedEffect(id + EF_HAT_EFFECT_BASE). ApplyEffectState then follows HatEffect_F's
- * GetEffectType: 0 SetEffectState (the id's CEZ2STRScreenEffect), 1 SetHatEffect (GetHatEffectID's EF
- * effect), 2 both, 3 / 4 the costume's footprints (SetEffectInstance EF_FOOTPRINT / EF_FOOTPRINT_STR).
- * GetEffectType's 0 stands for an id it does not know, whose CEZ2STRScreenEffect has no allocator unless
+ * The status change list (ZC_EQUIPMENT_EFFECT): each id is EFST_HEAD_EQUIPMENT_EFFECT, whose
+ * case is a stacked effect (id + EF_HAT_EFFECT_BASE). The effect state then follows the hat effect's
+ * effect type: 0 sets the effect state (the id's screen effect), 1 sets the hat effect (its EF
+ * effect), 2 both, 3 / 4 the costume's footprints (effect instance EF_FOOTPRINT / EF_FOOTPRINT_STR).
+ * The effect type 0 stands for an id it does not know, whose screen effect has no allocator unless
  * hatEffectTable has it: nothing is drawn.
  *
  * @param {Entity} entity any unit: a player, monster, NPC
@@ -519,7 +519,7 @@ export function clearPlayerStatuses() {
 }
 
 /**
- * CPlayer::Initialize on a new map: CPlayer::ReapplySkillEffects relaunches the effects of the
+ * On a new map the client relaunches the effects of the
  * player's statuses.
  * roBrowser's own handler keeps the statuses it draws.
  *
@@ -529,7 +529,7 @@ export function reapplyPlayerStatuses(entity) {
 	if (!entity) {
 		return;
 	}
-	// g_activeSkillEffects is the status column's too (synced from the icons each pass): for this call
+	// the active skill effects are the status column's too (synced from the icons each pass): for this call
 	// it holds the statuses as the client keeps them, values included
 	const column = rt.g_activeSkillEffects.splice(0);
 	rt.g_activeSkillEffects.push(..._playerStatuses.filter(entry => !ROBROWSER_IDS.has(entry.id)));

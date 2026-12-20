@@ -1,9 +1,8 @@
 /**
  * Renderer/Effects/Skill/SkillActionClasses.js
  *
- * The client's CSkillAction classes, written by hand one module per client source (SkillAction<Family>.js), and
- * SkillActionRegistrar's map of skill id -> class, in the shape the converted port (tests/reference/gen/SkillActionHandlers.gen.js)
- * gives SkillActions.js:
+ * The client's skill action classes, written by hand one module per skill family (SkillAction<Family>.js), and
+ * the client's map of skill id -> class, in the shape SkillActions.js takes:
  * - SKILL_ACTION_REGISTRY: skill id -> class name;
  * - SkillActionMethods: class name -> the methods the class itself overrides (its prototype's own, a plain object);
  * - SKILL_ACTION_BASES: class name -> its bases (SkillActionCommon's class tree), first base first.
@@ -32,7 +31,7 @@ import * as Troubadour from './SkillActionTroubadour.js';
 import * as WindHawk from './SkillActionWindHawk.js';
 
 /**
- * the modules: one per client source (SkillAction<Family>.cpp), SkillInfo.cpp's classes in three (FourthJobs,
+ * the modules: one per family of the client's skill actions, the rest of its classes in three (FourthJobs,
  * Heroes, Monsters); Alitea's has the bases the Druid's and Karnos' classes extend
  */
 const FAMILIES = [
@@ -56,7 +55,7 @@ const FAMILIES = [
 /** class name -> class */
 export const SKILL_ACTION_CLASSES = Object.assign({}, ...FAMILIES.map(family => family.classes));
 
-/** SkillActionRegistrar: skill id -> class name */
+/** Skill id -> class name */
 export const SKILL_ACTION_REGISTRY = Object.assign({}, ...FAMILIES.map(family => family.registry));
 
 /** the methods a class's own prototype defines (its overrides), as a plain object */

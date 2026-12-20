@@ -54,7 +54,7 @@ class ACT {
 				this.sounds[i] = this.fp.readBinaryString(40);
 			}
 
-			// Delay (raw ACT speed in 24ms ticks; matches CActRes::Load & CRenderObject::ProcessMotion)
+			// Delay (raw ACT speed in 24ms ticks; matches the client's act loader and motion processing)
 			if (this.version >= 2.2) {
 				for (i = 0, count = this.actions.length; i < count; ++i) {
 					const speed = this.fp.readFloat();
@@ -171,7 +171,7 @@ class ACT {
 	 */
 	compile() {
 		return {
-			// the converted client effects place a cell from its image's corner from ACT 2.0 on (CActRes::Load)
+			// the converted client effects place a cell from its image's corner from ACT 2.0 on (the client's act loader)
 			version: this.version,
 			actions: this.actions,
 			sounds: this.sounds

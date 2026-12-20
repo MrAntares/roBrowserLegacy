@@ -1,8 +1,7 @@
 /**
  * UI/Components/EntryQueue/EntryQueueStandby.js
  *
- * The queue's waiting window (UIEntryQueueStandByWnd,
- * WID_ENTRYQUEUESTANDBYWND): which battleground, how many it needs, how many
+ * The queue's waiting window: which battleground, how many it needs, how many
  * are queued, and a button to leave the queue.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -16,7 +15,7 @@ import { commonCss, frameHtml, bindFrame, setViewerText, queueWindowPosition } f
 import 'UI/Elements/Elements.js';
 
 const css = `
-/* UITextViewer at (10, 22), 260x65 */
+/* A text box at (10, 22), 260x65 */
 #EntryQueueStandby .viewer {
 	left: 10px;
 	top: 22px;
@@ -82,7 +81,7 @@ EntryQueueStandby.setInfo = function setInfo(name, waiting, ranking) {
 };
 
 /**
- * Callbacks, set by the engine: CEntryQueueMgr::SendCancel
+ * Callbacks, set by the engine: cancel
  */
 EntryQueueStandby.onCancel = function onCancel() {};
 

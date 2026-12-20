@@ -75,7 +75,7 @@ class RSW {
 		longitude: 45,
 		latitude: 45,
 		diffuse: [1.0, 1.0, 1.0],
-		// CWorld::LoadRsw's defaults for an RSW before 1.5 (WorldResource.cpp)
+		// the defaults for an RSW before 1.5
 		ambient: [0.3, 0.3, 0.3],
 		opacity: 1.0,
 		direction: glMatrix.vec3.create()
@@ -101,7 +101,7 @@ class RSW {
 			this.files.buildnumber = fp.readLong();
 		}
 
-		// the client's CRenderer::twoPass: its alpha queue draws in two passes on this map
+		// the client's two-pass rendering: its alpha queue draws in two passes on this map
 		this.renderFlag = 0;
 		if (version >= 2.2) {
 			this.renderFlag = fp.readUByte();
@@ -199,7 +199,7 @@ class RSW {
 						animSpeed: version >= 1.3 ? fp.readFloat() : 1.0,
 						blockType: version >= 1.3 ? fp.readLong() : 0,
 						UnknownByte: version >= 2.6 && this.files.buildnumber >= 186 ? fp.readByte() : 0,
-						// the placement's colour (WorldModelRecord::index -> C3dActor::color), -1 = white
+						// the placement's colour (kept as the actor's colour), -1 = white
 						UnknownByte2: version >= 2.7 ? fp.readLong() : -1,
 						filename: fp.readBinaryString(80),
 						nodename: fp.readBinaryString(80),

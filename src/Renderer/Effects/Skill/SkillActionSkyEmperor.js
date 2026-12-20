@@ -1,7 +1,7 @@
 /**
  * Renderer/Effects/Skill/SkillActionSkyEmperor.js
  *
- * The Sky Emperor's skill actions (the client's Contents/Skills/SkillActionSkyEmperor.cpp):
+ * The Sky Emperor's skill actions:
  * - All in the Sky: its effect on the target as the cast begins;
  * - the kicks and blasts with an attack motion of their own (52, 53): Dawn Break and Midnight Kick on the caster,
  *   Noon Blast on the target, Rising Sun and Rising Moon only the motion;
@@ -10,8 +10,7 @@
  * - Star Light Kick: the caster's forced animation 27, the kick and its floor on the target, a hit on each damage;
  * - Star Burst, Star Cannon and Twinkling Galaxy: they keep the attack motion (and the last two its speed).
  *
- * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked call by call against the reference port
- * (tests/renderer/SkillActionsSkyEmperorDiff.test.js).
+ * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked call by call against the client.
  */
 
 import { CSkillAction, ClampedRandom } from './SkillActionCommon.js';
@@ -51,7 +50,7 @@ function scatterSmallBlasts(target, smallEffectId) {
 	}
 }
 
-/** only its cast (SkillActionSkyEmperor.cpp:202: OnSkillCast, SkillActions.js's CLASS_SKILL_CAST) */
+/** only its cast (OnSkillCast, SkillActions.js's CLASS_SKILL_CAST) */
 class CSkillAction_SKE_ENCHANTING_SKY extends CSkillAction {}
 
 class CSkillAction_SKE_ALL_IN_THE_SKY extends CSkillAction {
@@ -237,7 +236,7 @@ export const classes = {
 	CSkillAction_SKE_TWINKLING_GALAXY
 };
 
-/** SkillActionRegistrar (SkillActionSkyEmperor.cpp's end): skill id -> class */
+/** Skill id -> class */
 export const registry = {
 	5475: 'CSkillAction_SKE_ENCHANTING_SKY', // SKE_ENCHANTING_SKY
 	5465: 'CSkillAction_SKE_RISING_SUN', // SKE_RISING_SUN

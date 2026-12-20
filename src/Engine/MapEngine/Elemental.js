@@ -1,8 +1,8 @@
 /**
  * Engine/MapEngine/Elemental.js
  *
- * The player's summoned elemental, as the client keeps it in
- * CSession::elementalGid: set by ZC_EL_INIT, cleared when that actor
+ * The player's summoned elemental, as the client keeps it:
+ * the elemental's gid, set by ZC_EL_INIT, cleared when that actor
  * vanishes. Windows that depend on it (the casting info window shows
  * Elemental Action's cooldown from the elemental's size) refresh on change.
  */
@@ -13,7 +13,7 @@ import Session from 'Engine/SessionStorage.js';
 import SkillDelayInfo from 'UI/Components/SkillDelayInfo/SkillDelayInfo.js';
 
 /**
- * CSession::SetElementalGid
+ * Set the elemental's gid
  *
  * @param {number} id - the elemental's GID, -1 for none
  */

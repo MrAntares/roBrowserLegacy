@@ -4,10 +4,7 @@
  * A map's pools of light: effect id 703 (EF_CIRCLELIGHT, the light over the Midgard camp's and the
  * Splendide fields' wells and shrines), placed by a map's .rsw.
  *
- * Written for roBrowser to draw what the official client draws. It is checked triangle by triangle against
- * the reference port of the client's effect (CRagEffect's TexturedBeams and FreezingCircle, their PP_BOBBING
- * and PP_3DAURA_2 primitives), frame by frame (tests/renderer/MapCircleLightDiff.test.js), and against the
- * client's own frames (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn:
  * - Three ten-sided cones of effect\alpha_upper.tga, from the ground 40 up, each a little wider than the one
@@ -18,7 +15,7 @@
  *   on their own, and starting again from the top once it reaches the ground. They brighten as they near the
  *   ground and fade out just above it.
  *
- * EF_MAP_MAGICWALL's motes (MapMagicWall.js, the client's FreezingCircle kind 6) are the same but greenish
+ * EF_MAP_MAGICWALL's motes (MapMagicWall.js, kind 6 of the client's freezing circle) are the same but greenish
  * (70, 120, 100), not wandering, each starting up to 17 to either side along x, from 40 to 79 up, and again from
  * 40 up at another place along x.
  *
@@ -42,7 +39,7 @@ const MOTE_COLORS = [[255, 255, 255]];
 const WALL_MOTE_COLORS = [[70, 120, 100]];
 const SOURCE_BLEND = 5;
 const DESTINATION_BLEND = 2;
-/** the cones: their sides, height, alpha, and how much wider they are at the ground (g_effectIconRadius) */
+/** the cones: their sides, height, alpha, and how much wider they are at the ground */
 const SIDES = 10;
 const BEAM_HEIGHT = 40;
 const BEAM_ALPHA = 30;
@@ -69,7 +66,7 @@ export function randomBelow(range) {
 	return value >= 0 ? value : 0;
 }
 
-/** the client's SafeRandom: none drawn for a range of 0 */
+/** a random number below range: none drawn for a range of 0 */
 function safeRandom(range) {
 	return range === 0 ? 0 : randomBelow(range);
 }

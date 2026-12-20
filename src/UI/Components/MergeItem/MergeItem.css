@@ -1,5 +1,5 @@
 /*
- * CMergeItemWnd: a UIFrameWnd drawn by its Paint. The size follows the grid
+ * The merge item window, drawn by its paint. The size follows the grid
  * of 35px cells (FitToGrid), so JS sets it and moves the pieces that hang
  * off the right and bottom edges.
  */
@@ -29,7 +29,7 @@
 	background: white;
 }
 
-/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
 #MergeItem .titlebar {
 	position: absolute;
 	left: 0;
@@ -89,7 +89,7 @@
 	pointer-events: none;
 }
 
-/* DrawItemSlotFrame: itemwin_mid.bmp at each cell of the grid */
+/* The item slot frame: itemwin_mid.bmp at each cell of the grid */
 #MergeItem .slot {
 	position: absolute;
 	width: 32px;
@@ -136,7 +136,7 @@
 	background-repeat: no-repeat;
 }
 
-/* DrawButtonBar(2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */
+/* Button bar (2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */
 #MergeItem .btnbar {
 	position: absolute;
 	left: 0;
@@ -196,7 +196,7 @@
 	width: 1px;
 }
 
-/* UIResizer at (width - 15, height - 15) */
+/* The client's resize handle at (width - 15, height - 15) */
 #MergeItem .resizer {
 	position: absolute;
 	right: -1px;
@@ -207,7 +207,7 @@
 	cursor: nwse-resize;
 }
 
-/* CMode::ShowTooltip: a UITransBalloonText, 0x88000000 behind a 0x5C5C5C
+/* The tooltip: a translucent balloon, 0x88000000 behind a 0x5C5C5C
    rim, the text with a black shadow */
 #MergeItem .tooltip {
 	position: fixed;

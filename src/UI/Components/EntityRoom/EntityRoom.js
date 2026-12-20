@@ -138,7 +138,7 @@ EntityRoom.setTitle = function setTitle(title, url) {
 
 /**
  * The title of the shop the store search pointed to, 0x7DFAFF instead of
- * white (UIMerchantShopTitle::Paint)
+ * white, as the client paints it
  *
  * @param {boolean} on
  */

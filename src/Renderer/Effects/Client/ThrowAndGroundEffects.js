@@ -1,23 +1,23 @@
 /**
  * Renderer/Effects/Client/ThrowAndGroundEffects.js
  *
- * Effects the client draws with its CEffect classes (EffectLists) out of textured quads (CParticle): things thrown
+ * Effects the client draws out of textured quads: things thrown
  * at a target, and what stays on the ground:
- * - the thrown items (CThrowItemEffect; EF_THROWITEM 298, EF_THROWITEM2 299, EF_THROWITEM3 308, EF_THROWITEM4 539,
+ * - the thrown items (EF_THROWITEM 298, EF_THROWITEM2 299, EF_THROWITEM3 308, EF_THROWITEM4 539,
  *   EF_THROWITEM5 541, EF_THROWITEM6 600, EF_THROWITEM7 to EF_THROWITEM10 613-616, EF_THROWITEM11 914,
  *   EF_THROWITEM4_1 980, EF_THROW_HAPPOKUNAI 981, EF_THROW_MULTIPLE_COIN 982, EF_THROW_BAKURETSU 983, EF_KAIHOU
  *   989): bottles, stones, kunai, coins and charms flying in an arc from the thrower to the target, spinning, with
  *   fading copies trailing them;
- * - the random option glows (CRandomOptEffect; EF_RANDOMOPT_SILVER 1187, EF_RANDOMOPT_BLUE 1188,
+ * - the random option glows (EF_RANDOMOPT_SILVER 1187, EF_RANDOMOPT_BLUE 1188,
  *   EF_RANDOMOPT_ORANGE 1191): three turning rings of alpha_down.tga strips round an item on the ground;
- * - the new Cloud Kill (CNewCloudKillEffect; EF_NEW_CLOUD_KILL 1196): a turning circle on the ground, a hundred
+ * - the new Cloud Kill (EF_NEW_CLOUD_KILL 1196): a turning circle on the ground, a hundred
  *   puffs of cloud rising off it, smoke and mist billowing and a lightning cloud flashing above;
- * - the footprints (CFootprintEffect; EF_FOOTPRINT 2411): the footprint images the hotkey script gives, left and
+ * - the footprints (EF_FOOTPRINT 2411): the footprint images the hotkey script gives, left and
  *   right, laid on the ground at every stride of the character, fading.
  *
- * Written for roBrowser to draw what the official client draws (its ThrowEffects.cpp and MonsterSkillEffects.cpp),
- * checked frame by frame against the reference port of those classes
- * (tests/renderer/ThrowAndGroundEffectsDiff.test.js). The numbers are single precision, rounded at each step, with
+ * Written for roBrowser to draw what the official client draws (its throw and monster skill effects),
+ * checked against the client's own frames.
+ * The numbers are single precision, rounded at each step, with
  * the client's sine and cosine tables, and random numbers come from the client's rand() in the client's order.
  */
 
@@ -94,7 +94,7 @@ const CHARMS = [
 ];
 
 /**
- * The thrown items (CThrowItemEffect): from the thrower (or 8 units off) to the target, each thrown thing (eight
+ * The thrown items (the thrown item effect): from the thrower (or 8 units off) to the target, each thrown thing (eight
  * kunai fanned round for Happo Kunai, ten coins, or one per charm) flies at its speed with an arc (30 units high
  * for bottles and potions, 10 for stones and coins, 1 for the rest), turning 45 degrees a tick, its trail of three
  * copies a tick behind and fainter; once there it fades 20 a tick. Happo Kunai spins the thrower as well.
@@ -258,7 +258,7 @@ export class ThrowItem extends CEffect {
 	}
 
 	/**
-	 * InitTrajectory: its heading (fanned out round the circle for Happo Kunai) and distance to the thrower, and
+	 * Its heading (fanned out round the circle for Happo Kunai) and distance to the thrower, and
 	 * the ticks it takes there at its speed
 	 */
 	aim(item) {
@@ -388,7 +388,7 @@ const OPTION_COLORS = {
 };
 
 /**
- * The random option glows (CRandomOptEffect): three rings of 22 alpha_down.tga strips round an item on the ground
+ * The random option glows: three rings of 22 alpha_down.tga strips round an item on the ground
  * (alpha 50, 40 and 30, starting 120 degrees apart), each a wave of strips rising to 100, 90 and 80 units and
  * leaning out, turning 3, 4 and 5 degrees a tick; while the item is on the ground.
  */
@@ -497,7 +497,7 @@ export class RandomOpt extends CEffect {
 const CLOUD_KILL = 'effect\\new_cloud_kill\\';
 
 /**
- * The new Cloud Kill (CNewCloudKillEffect), while its actor lives, every 5 seconds over again: a circle
+ * The new Cloud Kill (the new Cloud Kill effect), while its actor lives, every 5 seconds over again: a circle
  * (ef_cloud_circle.tga, 20 units) flat on the ground turning a degree a tick and fading over 60 ticks; a hundred
  * puffs (ef_cloud_kill.tga's third row) on a circle 18 units out, rising and shrinking as they fade; 30 smoke
  * clouds (its first row) and 30 wisps of mist (its third row, first frame) billowing up from near the middle,
@@ -825,7 +825,7 @@ export class NewCloudKill extends CEffect {
 }
 
 /**
- * The footprints (CFootprintEffect): the images, size, alpha, how long they last and the stride the hotkey script
+ * The footprints (the footprint effect): the images, size, alpha, how long they last and the stride the hotkey script
  * gives for the instance (GetFootprintPngFile, GetFootprintPngScale, GetFootprintPngAplha, GetFootprintPngDuration,
  * GetFootprintStride); at every stride the character walks, a print, left then right, laid flat along the way it
  * walked on the ground (no more than 5 units above the last print), fading to nothing over its life. Hidden on

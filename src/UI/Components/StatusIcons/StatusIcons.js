@@ -77,7 +77,7 @@ StatusIcons.onRemove = function onRemove() {
 };
 
 /**
- * The statuses shown, as the client keeps them (g_activeSkillEffects): the
+ * The statuses shown, as the client keeps them: the
  * converted status column (RagEffect EF_STATUS_STATE) reads them.
  *
  * @return {Array<{id: number, start: number, end: number, total: number}>} end Infinity when it has none

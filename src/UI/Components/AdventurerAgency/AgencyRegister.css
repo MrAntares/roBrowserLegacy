@@ -1,6 +1,6 @@
 /*
- * UIRegisterPartyWnd: 220x215 (its bitmap is 190 high), controls placed by
- * OnCreate.
+ * The register party window: 220x215 (its bitmap is 190 high), controls placed by
+ * the window's creation.
  */
 #AgencyRegister {
 	width: 220px;

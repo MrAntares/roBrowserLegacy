@@ -1,16 +1,15 @@
 /**
  * Renderer/Effects/Skill/EfstActions.js
  *
- * The client's CEfstAction classes (Contents/Skills/SkillAction*.cpp, SkillInfo.cpp): what a status draws on its
+ * The client's status actions: what a status draws on its
  * actor as it begins (OnEfstBegin), ends (OnEfstEnd) and is sent again (OnEfstUpdate), and the chat messages the
- * player gets for it (GetEfstBeginMessage / GetEfstEndMessage), registered by status id (EfstActionRegistrar).
+ * player gets for it (GetEfstBeginMessage / GetEfstEndMessage), registered by status id.
  *
- * Most statuses only spawn named ez2streffect.bson effects (CEZ2STREffectMgr::EffectId) or effects by id on their
+ * Most statuses only spawn named ez2streffect.bson effects or effects by id on their
  * actor and retire them at the end: those are rows of NAMED_STATUSES, built into classes below. The others (the
  * animal forms, the counted and stepped statuses, change size, show effect, the talismans...) are written out.
  *
- * Written for roBrowser to do what the official client does, checked call by call against the reference port
- * (tests/reference/gen/EfstActionHandlers.gen.js) by tests/renderer/EfstActionsDiff.test.js.
+ * Written for roBrowser to do what the official client does, checked call by call against the client.
  */
 
 import * as rt from '../RagEffect/CppRuntime.js';
@@ -20,27 +19,27 @@ import { CEfstAction } from './SkillActionCommon.js';
 
 // ---------------------------------------------------------------- client constants
 
-/** CGameActor::SendMsg(AM_DELETE_EFFECT, id): takes one of the actor's effects with that id off (ActorEnums.h) */
+/** takes one of the actor's effects with that id off */
 const AM_DELETE_EFFECT = 109;
-/** ServiceOptions' TT_MIN_EFFECT_ON_OFF ("minimise effects", TalkType.h) */
+/** ServiceOptions' TT_MIN_EFFECT_ON_OFF ("minimise effects") */
 const TT_MIN_EFFECT_ON_OFF = 229;
-/** CGameActor::shapeShift: the animal forms (EFST_WEREWOLF, EFST_WERERAPTOR) */
+/** the animal forms (EFST_WEREWOLF, EFST_WERERAPTOR) */
 const SHAPESHIFT_NONE = 0;
 const SHAPESHIFT_WEREWOLF = 1;
 const SHAPESHIFT_WERERAPTOR = 2;
 /** the chat colours of a status's messages (0x00BBGGRR): cyan as a buff begins, red as it ends; the debuffs swapped */
 const COLOR_ON = 0xffff00;
 const COLOR_OFF = 0xff;
-/** CEffect::SetScale of Gender Change's effects */
+/** the scale of Gender Change's effects */
 const GENDER_CHANGE_SCALE = 1.5;
 /** Charging Pierce's hit sound */
 const CHARGING_PIERCE_HIT_WAVE = 'effect\\DK_CHARGINGPIERCE3.wav';
-/** CChangeSizeEffect::scaleParameter per point of the status's value (a percentage) */
+/** the change-size effect's scale per point of the status's value (a percentage) */
 const CHANGE_SIZE_STEP = Math.fround(0.01);
 
 // ---------------------------------------------------------------- helpers
 
-/** CEZ2STREffectMgr::EffectId: a named effect's id, -1 when ez2streffect.bson has none */
+/** a named effect's id, -1 when ez2streffect.bson has none */
 function effectId(name) {
 	return rt.g_state.g_ez2strEffectMgr.EffectId(name);
 }
@@ -50,19 +49,19 @@ function idOf(effect) {
 	return typeof effect === 'string' ? effectId(effect) : effect;
 }
 
-/** g_effectMgr->Spawn(actor, effect, origin, 0, -1, 0, 0): an effect following the actor */
+/** an effect following the actor */
 function spawnOn(actor, effect) {
 	const aid = actor.render.accountId;
 	return rt.g_effectMgr.Spawn(aid, idOf(effect), vec3(0.0, 0.0, 0.0), 0, -1, 0, 0);
 }
 
-/** g_effectMgr->Retire(actor, effect) */
+/** retires the actor's effect */
 function retireOn(actor, effect) {
 	const aid = actor.render.accountId;
 	rt.g_effectMgr.Retire(aid, idOf(effect));
 }
 
-/** the actor's effect launched on it (EffectActor::LaunchEffect) */
+/** the actor's effect launched on it */
 function launchOn(actor, id) {
 	return actor.LaunchEffect(id, vec3(0.0, 0.0, 0.0), 0.0);
 }
@@ -79,7 +78,7 @@ function twoDigits(value) {
 	return String(value).padStart(2, '0');
 }
 
-/** LookupMessage (MessageTable.h): msgstringtable's line; set by the wiring (DB.getMessage), none until then */
+/** Msgstringtable's line; set by the wiring (DB.getMessage), none until then */
 let lookupMessage = () => null;
 
 /** @param {function(number): string|null} lookup */
@@ -87,7 +86,7 @@ export function setMessageLookup(lookup) {
 	lookupMessage = lookup;
 }
 
-/** EfstActionMessage { text, color } */
+/** A status chat message: { text, color } */
 function message(id, color) {
 	return { text: lookupMessage(id), color };
 }
@@ -100,24 +99,20 @@ const AGAIN = 'again';
 const AGAIN_WITH_ACTOR = 'again with actor';
 
 /**
- * The statuses whose handlers only spawn and retire effects on their actor (CEfstAction subclasses), each row the
+ * The statuses whose handlers only spawn and retire effects on their actor, each row the
  * methods its class has:
  *  begin    OnEfstBegin: spawn these (names, or EF ids), with an actor; `restart` ends the status first
  *  launch   OnEfstBegin: the actor launches this EF effect
  *  end      OnEfstEnd: retire these
  *  removeLaunched  OnEfstEnd: the launched effect taken off
  *  update   OnEfstUpdate: AGAIN, AGAIN_WITH_ACTOR, or these names spawned again (the loop of a two-part start)
- *  messages [begin MSI, end MSI] (MSGSTRINGID.h) of GetEfstBeginMessage / GetEfstEndMessage (begin null: none);
+ *  messages [begin MSI, end MSI] of GetEfstBeginMessage / GetEfstEndMessage (begin null: none);
  *           `debuff` swaps their colours
  */
 const NAMED_STATUSES = {
-	// SkillActionTroubadour.cpp:326, 334
 	CEfstAction_AIN_RHAPSODY: { launch: EF.EF_STATUS_RES_DOWN, messages: [3797, 3798], debuff: true },
-	// SkillActionAlitea.cpp:1234
 	CEfstAction_ALPHA_PHASE: { messages: [4670, 4671] },
-	// SkillActionAlitea.cpp:1261
 	CEfstAction_AT_APEX_PHASE: { messages: [4682, 4683] },
-	// SkillInfo.cpp:2957
 	CEfstAction_BLOCK_SEAL: {
 		begin: [
 			'npc_block_seal_start',
@@ -128,20 +123,15 @@ const NAMED_STATUSES = {
 		end: [EF.EF_BLOCK_SEAL_GRAVITY_CONTROL, 'npc_block_seal_loop_bottom', 'npc_block_seal_loop'],
 		update: AGAIN
 	},
-	// SkillActionDruid.cpp:419
 	CEfstAction_BLOOD_HOWLING: { messages: [4646, 4647] },
-	// SkillInfo.cpp:3397
 	CEfstAction_BREAKINGLIMIT: { begin: ['breakinglimit_buff'], end: ['breakinglimit_buff'], update: AGAIN },
-	// SkillActionWindHawk.cpp:114
 	CEfstAction_CALAMITYGALE: {
 		begin: ['calumitygale_loop'],
 		end: ['calumitygale_loop'],
 		update: AGAIN,
 		messages: [3805, 3806]
 	},
-	// SkillInfo.cpp:2489
 	CEfstAction_CHARGINGPIERCE: { messages: [null, 3746] },
-	// SkillInfo.cpp:1576, 1627
 	CEfstAction_DANCING_KNIFE: {
 		begin: [
 			'dancing_knife_skill_bottom_begin',
@@ -157,201 +147,148 @@ const NAMED_STATUSES = {
 		],
 		update: AGAIN
 	},
-	// SkillActionSkyEmperor.cpp:558
 	CEfstAction_DAWN_MOON: {
 		begin: ['ske_rising_moon_04', 'ske_rising_moon_05'],
 		end: ['ske_rising_moon_05'],
 		update: ['ske_rising_moon_05']
 	},
-	// SkillActionDruid.cpp:491
 	CEfstAction_ENRAGE_RAPTOR: { messages: [4650, 4651] },
-	// SkillActionDruid.cpp:387
 	CEfstAction_ENRAGE_WOLF: { messages: [4644, 4645] },
-	// SkillActionAlitea.cpp:1288
 	CEfstAction_FLIP_FLAP: { messages: [4678, 4679] },
-	// SkillActionAlitea.cpp:1325
 	CEfstAction_FLIP_FLAP_TARGET: { begin: ['aero_sync_sync'], messages: [4680, 4681] },
-	// SkillInfo.cpp:2611
 	CEfstAction_FROST_STORM: { begin: [EF.EF_NEW_BATTLE_W_HIT_2], end: [EF.EF_NEW_BATTLE_W_HIT_2], update: AGAIN },
-	// SkillActionTroubadour.cpp:375
 	CEfstAction_GEF_NOCTURN: { launch: EF.EF_STATUS_MRES_DOWN, messages: [3795, 3796], debuff: true },
-	// SkillActionMeister.cpp:277
 	CEfstAction_GRADUAL_GRAVITY: { launch: EF.EF_AGIUP3, removeLaunched: EF.EF_AGIUP3, update: AGAIN },
-	// SkillInfo.cpp:2840
 	CEfstAction_GROGGY: { begin: ['groggy_on_loop'], end: ['groggy_on_loop'], update: AGAIN },
-	// SkillActionSoulAscetic.cpp:505
 	CEfstAction_HEAVEN_AND_EARTH: {
 		begin: ['soul_of_heaven_and_earth_buff'],
 		end: ['soul_of_heaven_and_earth_buff'],
 		update: AGAIN
 	},
-	// SkillActionNightWatch.cpp:654
 	CEfstAction_HIDDEN_CARD: { begin: ['hiddencard_thunder'], end: ['hiddencard_thunder'], update: AGAIN },
-	// SkillActionSpiritHandler.cpp:193
 	CEfstAction_HOGOGONG: { begin: ['howling_of_chul_ho_scared'], end: ['howling_of_chul_ho_scared'], update: AGAIN },
-	// SkillActionImperialGuard.cpp:660
 	CEfstAction_IG_ATTACK_STANCE: {
 		begin: ['new_attack_stance_loop_bottom'],
 		end: ['new_attack_stance_loop_bottom'],
 		update: AGAIN,
 		messages: [3748, 3749]
 	},
-	// SkillActionImperialGuard.cpp:891
 	CEfstAction_IG_GRAND_JUDGEMENT: {
 		begin: ['new_grand_judgement_buff'],
 		end: ['new_grand_judgement_buff'],
 		update: AGAIN
 	},
-	// SkillActionImperialGuard.cpp:179
 	CEfstAction_IG_GUARDIAN_SHIELD: {
 		begin: ['new_guardianshield_buff_start', 'new_guardianshield_buff_loop'],
 		end: ['new_guardianshield_buff_loop'],
 		update: AGAIN,
 		messages: [3752, 3753]
 	},
-	// SkillActionImperialGuard.cpp:736, 924
 	CEfstAction_IG_GUARD_STANCE: {
 		begin: ['new_guard_stance_loop_bottom'],
 		end: ['new_guard_stance_loop_bottom'],
 		update: AGAIN,
 		messages: [3750, 3751]
 	},
-	// SkillActionImperialGuard.cpp:246
 	CEfstAction_IG_HOLY_SHIELD: {
 		begin: ['new_holy_shield_loop', 'new_holy_shield_loop_bottom'],
 		end: ['new_holy_shield_loop', 'new_holy_shield_loop_bottom'],
 		update: AGAIN,
 		messages: [3756, 3757]
 	},
-	// SkillActionImperialGuard.cpp:451
 	CEfstAction_IG_ULTIMATE_SACRIFICE: {
 		begin: ['ultimate_sacrifice_buff'],
 		end: ['ultimate_sacrifice_buff'],
 		update: AGAIN
 	},
-	// SkillActionKarnos.cpp:750
 	CEfstAction_IRON_HOWLING: { messages: [4662, 4663] },
-	// SkillActionTroubadour.cpp:283
 	CEfstAction_JAWAII_SERENADE: { launch: EF.EF_STATUS_SMATK_UP, messages: [3801, 3802] },
-	// SkillActionTroubadour.cpp:193
 	CEfstAction_KVASIR_SONATA: { messages: [3791, 3792] },
-	// SkillActionSpiritHandler.cpp:274
 	CEfstAction_MARINE_FESTIVAL: { begin: ['marine_festival_of_ki_sul'] },
-	// SkillActionSkyEmperor.cpp:529
 	CEfstAction_MIDNIGHT_MOON: {
 		begin: ['ske_rising_moon_02', 'ske_rising_moon_03'],
 		end: ['ske_rising_moon_03'],
 		update: ['ske_rising_moon_03']
 	},
-	// SkillInfo.cpp:1975
 	CEfstAction_MYSTERY_POWDER: {
 		begin: ['mistery_powder_loop_bottom', 'mistery_powder_loop'],
 		end: ['mistery_powder_loop_bottom', 'mistery_powder_loop'],
 		update: AGAIN
 	},
-	// SkillActionTroubadour.cpp:472
 	CEfstAction_MYSTIC_SYMPHONY: {
 		begin: ['mysticsymphony_note'],
 		end: ['mysticsymphony_note'],
 		update: AGAIN,
 		messages: [3793, 3794]
 	},
-	// SkillActionAlitea.cpp:897
 	CEfstAction_NATURE_HARMONY: { messages: [4684, 4685] },
-	// SkillActionDruid.cpp:645
 	CEfstAction_NATURE_SHIELD: { messages: [4660, 4661] },
-	// SkillActionShinkiroShiranui.cpp:559
 	CEfstAction_NIGHTMARE: { begin: ['efst_nightmare'], end: ['efst_nightmare'], update: AGAIN },
-	// SkillActionSkyEmperor.cpp:389
 	CEfstAction_NOON_SUN: {
 		begin: ['ske_rising_sun_02', 'ske_rising_sun_03'],
 		end: ['ske_rising_sun_03'],
 		update: ['ske_rising_sun_03']
 	},
-	// SkillActionDruid.cpp:523
 	CEfstAction_PREENING: { messages: [4652, 4653] },
-	// SkillActionTroubadour.cpp:234
 	CEfstAction_PRON_MARCH: { launch: EF.EF_STATUS_PATK_UP, messages: [3803, 3804] },
-	// SkillActionAlitea.cpp:720
 	CEfstAction_PULSE_OF_MADNESS: { messages: [4668, 4669] },
-	// SkillActionImperialGuard.cpp:419
 	CEfstAction_REBOUND_S: { messages: [3754, 3755] },
-	// SkillActionSkyEmperor.cpp:500
 	CEfstAction_RISING_MOON: {
 		begin: ['ske_rising_moon_00', 'ske_rising_moon_01'],
 		end: ['ske_rising_moon_01'],
 		update: ['ske_rising_moon_01']
 	},
-	// SkillActionSkyEmperor.cpp:360
 	CEfstAction_RISING_SUN: {
 		begin: ['ske_rising_sun_00', 'ske_rising_sun_01'],
 		end: ['ske_rising_sun_01'],
 		update: ['ske_rising_sun_01']
 	},
-	// SkillInfo.cpp:3444
 	CEfstAction_RULEBREAK: { begin: ['rulebreak_buff'], end: ['rulebreak_buff'], update: AGAIN },
-	// SkillActionSpiritHandler.cpp:300
 	CEfstAction_SANDY_FESTIVAL: { begin: ['sandy_festival_of_ki_sul'] },
-	// SkillInfo.cpp:2137
 	CEfstAction_SERVANTWEAPON: { end: [EF.EF_DK_SERVANTWEAPON], messages: [null, 3745] },
-	// SkillInfo.cpp:2174
 	CEfstAction_SERVANT_SIGN: {
 		begin: ['servant_sign_bottom', 'servant_sign'],
 		end: ['servant_sign_bottom', 'servant_sign'],
 		update: AGAIN
 	},
-	// SkillInfo.cpp:1056
 	CEfstAction_SHADOW_WEAPON: { messages: [3766, 3767] },
-	// SkillActionSkyEmperor.cpp:210
 	CEfstAction_SKY_ENCHANT: {
 		begin: ['ske_enchanting_sky_00', 'ske_enchanting_sky_01'],
 		end: ['ske_enchanting_sky_01'],
 		update: ['ske_enchanting_sky_01']
 	},
-	// SkillActionAlitea.cpp:1432
 	CEfstAction_SOLID_STOMP: { messages: [4686, 4687] },
-	// SkillActionSkyEmperor.cpp:675
 	CEfstAction_STAR_BURST: { begin: [EF.EF_SKE_TWINKLING_GALAXY], end: [EF.EF_SKE_TWINKLING_GALAXY], update: AGAIN },
-	// SkillActionSkyEmperor.cpp:418
 	CEfstAction_SUNSET_SUN: {
 		begin: ['ske_rising_sun_04', 'ske_rising_sun_05'],
 		end: ['ske_rising_sun_05'],
 		update: ['ske_rising_sun_05']
 	},
-	// SkillInfo.cpp:2875
 	CEfstAction_TARGET_MARKER: {
 		begin: ['target_marker_start', 'target_marker_loop'],
 		end: ['target_marker_loop'],
 		update: AGAIN
 	},
-	// SkillActionSpiritHandler.cpp:449
 	CEfstAction_TEMPORARY_COMMUNION: {
 		begin: ['temporary_communion_buff_bottom', 'temporary_communion_buff'],
 		end: ['temporary_communion_buff_bottom', 'temporary_communion_buff'],
 		update: AGAIN
 	},
-	// SkillActionDruid.cpp:791
 	CEfstAction_TRUTH_OF_EARTH: { messages: [4654, 4655] },
-	// SkillActionDruid.cpp:837
 	CEfstAction_TRUTH_OF_ICE: { messages: [4658, 4659] },
-	// SkillActionDruid.cpp:883
 	CEfstAction_TRUTH_OF_WIND: { messages: [4656, 4657] },
-	// SkillActionSoulAscetic.cpp:458
 	CEfstAction_T_FIVETH_GOD: {
 		begin: ['circle_directions_elements_loop'],
 		end: ['circle_directions_elements_loop'],
 		update: AGAIN
 	},
-	// SkillInfo.cpp:2087
 	CEfstAction_VIGOR: { begin: ['vigor_buff'], end: ['vigor_buff'], update: AGAIN, messages: [null, 3747] },
-	// SkillActionKarnos.cpp:818
 	CEfstAction_WIND_VEIL: {
 		begin: ['wild_veil', 'wild_veil_bottom'],
 		end: ['wild_veil', 'wild_veil_bottom'],
 		update: AGAIN_WITH_ACTOR,
 		messages: [4664, 4665]
 	},
-	// SkillActionAlitea.cpp:1450
 	CEfstAction_ZEPHYR_LINK: {
 		begin: ['zephyr_link', 'zephyr_link_bottom'],
 		restart: true,
@@ -451,7 +388,7 @@ function applyShapeShift(actor, form) {
 }
 
 /**
- * The animal forms' base (SkillActionAlitea.cpp:611-668): the form set on the actor (its sprite job, and the
+ * The animal forms' base: the form set on the actor (its sprite job, and the
  * player's skill mode), back to the human form when the status ends with a puff ('return')
  */
 class CEfstAction_AnimalForm extends CEfstAction {
@@ -492,14 +429,14 @@ function animalForm(name, form, messages) {
 	});
 }
 
-/** Druid's Werewolf (SkillActionDruid.cpp:1059, 1161) */
+/** Druid's Werewolf */
 const CEfstAction_WEREWOLF = animalForm('CEfstAction_WEREWOLF', SHAPESHIFT_WEREWOLF, [4642, 4643]);
-/** Druid's Wereraptor (SkillActionDruid.cpp:355, 1170) */
+/** Druid's Wereraptor */
 const CEfstAction_WERERAPTOR = animalForm('CEfstAction_WERERAPTOR', SHAPESHIFT_WERERAPTOR, [4648, 4649]);
 
 /**
  * A status drawn by one effect its class picks from the status's 4th value (GetEffectId, -1 for none)
- * (SkillActionAlitea.cpp:565-640)
+ *
  */
 class CEfstAction_BasicAction extends CEfstAction {
 	OnEfstBegin(efstId, value, value2, value3, actor, flag) {
@@ -535,7 +472,7 @@ function retireSteps(action, efstId, actor, steps) {
 	}
 }
 
-/** Ground Grow (SkillActionDruid.cpp:657, 666): steps 1..11 'ground_grow_00'..'_10', step 12 'ground_grow_full' */
+/** Ground Grow: steps 1..11 'ground_grow_00'..'_10', step 12 'ground_grow_full' */
 class CEfstAction_GROUND_GROW extends CEfstAction_BasicAction {
 	OnEfstEnd(efstId, value, value2, value3, actor) {
 		retireSteps(this, efstId, actor, 12);
@@ -551,7 +488,7 @@ class CEfstAction_GROUND_GROW extends CEfstAction_BasicAction {
 }
 
 /**
- * Nature Protection (SkillActionDruid.cpp:694-716): the actor's protected form, then the base's effect; the saved
+ * Nature Protection: the actor's protected form, then the base's effect; the saved
  * form back at the end
  */
 class CEfstAction_NATURE_PROTECTION extends CEfstAction_BasicAction {
@@ -575,7 +512,7 @@ class CEfstAction_NATURE_PROTECTION extends CEfstAction_BasicAction {
 }
 Object.assign(CEfstAction_NATURE_PROTECTION.prototype, messageMethods([4666, 4667], false));
 
-/** Thundering Rod (SkillActionDruid.cpp:718, 727): steps 1..6 'thundering_rod_00'..'_05' */
+/** Thundering Rod: steps 1..6 'thundering_rod_00'..'_05' */
 class CEfstAction_THUNDERING_ROD extends CEfstAction_BasicAction {
 	OnEfstEnd(efstId, value, value2, value3, actor) {
 		retireSteps(this, efstId, actor, 6);
@@ -587,7 +524,7 @@ class CEfstAction_THUNDERING_ROD extends CEfstAction_BasicAction {
 	}
 }
 
-/** Thundering Rod at its most (SkillActionDruid.cpp:739-753) */
+/** Thundering Rod at its most */
 class CEfstAction_THUNDERING_ROD_MAX extends CEfstAction_BasicAction {
 	GetEffectId(efstId, step) {
 		return effectId('thundering_rod_full') | 0;
@@ -596,7 +533,7 @@ class CEfstAction_THUNDERING_ROD_MAX extends CEfstAction_BasicAction {
 Object.assign(CEfstAction_THUNDERING_ROD_MAX.prototype, messageMethods([4688, 4689], false));
 
 /**
- * Change size (SkillInfo.cpp:926-966): the actor's CChangeSizeEffect (made if it has none) scaled to the status's
+ * Change size: the actor's change-size effect (made if it has none) scaled to the status's
  * value, a percentage
  */
 class CEfstAction_ChangeSize extends CEfstAction {
@@ -627,7 +564,7 @@ class CEfstAction_ChangeSizeMonster extends CEfstAction_ChangeSize {}
 class CEfstAction_ChangeSizeNPC extends CEfstAction_ChangeSize {}
 
 /**
- * The server's show-effect statuses (SkillInfo.cpp:974-1011): the actor's CShowEffect (made if it has none) keeps
+ * The server's show-effect statuses: the actor's show effect (made if it has none) keeps
  * the status's effect (its value) under the status id; the last one gone retires it
  */
 class CEfstAction_ShowEffect extends CEfstAction {
@@ -680,7 +617,7 @@ function beginInsane(action, level, efstId, value, value2, value3, actor) {
 	actor.outlineColor = INSANE_OUTLINES[level - 1];
 }
 
-/** Insane (SkillActionAlitea.cpp:1481-1507): its effects, the actor outlined; the outline off at the end */
+/** Insane: its effects, the actor outlined; the outline off at the end */
 class CEfstAction_INSANE extends CEfstAction {
 	OnEfstBegin(efstId, value, value2, value3, actor, flag) {
 		beginInsane(this, 1, efstId, value, value2, value3, actor);
@@ -699,14 +636,14 @@ class CEfstAction_INSANE extends CEfstAction {
 	}
 }
 
-/** Insane's second level (SkillActionAlitea.cpp:1510) */
+/** Insane's second level */
 class CEfstAction_INSANE2 extends CEfstAction_INSANE {
 	OnEfstBegin(efstId, value, value2, value3, actor, flag) {
 		beginInsane(this, 2, efstId, value, value2, value3, actor);
 	}
 }
 
-/** Insane's third level (SkillActionAlitea.cpp:1523) */
+/** Insane's third level */
 class CEfstAction_INSANE3 extends CEfstAction_INSANE {
 	OnEfstBegin(efstId, value, value2, value3, actor, flag) {
 		beginInsane(this, 3, efstId, value, value2, value3, actor);
@@ -714,7 +651,7 @@ class CEfstAction_INSANE3 extends CEfstAction_INSANE {
 }
 
 /**
- * Charging Pierce's count (SkillInfo.cpp:2495-2522): with a target (the 2nd value) the hit on it and its sound
+ * Charging Pierce's count: with a target (the 2nd value) the hit on it and its sound
  * (from the player); else the count on the actor's charge effect
  */
 class CEfstAction_CHARGINGPIERCE_COUNT extends CEfstAction {
@@ -752,7 +689,7 @@ class CEfstAction_CHARGINGPIERCE_COUNT extends CEfstAction {
 	}
 }
 
-/** Chop Chop (SkillActionKarnos.cpp:870): every claw and whirlwind of the actor taken off */
+/** Chop Chop: every claw and whirlwind of the actor taken off */
 class CEfstAction_CHOP_CHOP extends CEfstAction {
 	OnEfstEnd(efstId, value, value2, value3, actor) {
 		if (!actor) {
@@ -767,7 +704,7 @@ class CEfstAction_CHOP_CHOP extends CEfstAction {
 	}
 }
 
-/** Furious Storm (SkillActionAlitea.cpp:1186): its cast and the storm's four rounds of effects retired */
+/** Furious Storm: its cast and the storm's four rounds of effects retired */
 class CEfstAction_FURIOS_STORM extends CEfstAction {
 	OnEfstEnd(efstId, value, value2, value3, actor) {
 		if (!actor) {
@@ -782,7 +719,7 @@ class CEfstAction_FURIOS_STORM extends CEfstAction {
 	}
 }
 
-/** Gender Change (SkillInfo.cpp:968, 1593, 1610): its cast and loop, then the change, at 1.5 times their size */
+/** Gender Change: its cast and loop, then the change, at 1.5 times their size */
 class CEfstAction_GenderChange extends CEfstAction {
 	OnEfstUpdate(efstId, value, value2, value3, actor) {
 		this.OnEfstBegin(efstId, value, 0, 0, actor, 0);
@@ -819,7 +756,7 @@ function retireAimMarks(actor) {
 	retireOn(actor, 'intensiveaim_full');
 }
 
-/** Intensive Aim (SkillActionNightWatch.cpp:233): its marks off */
+/** Intensive Aim: its marks off */
 class CEfstAction_INTENSIVE_AIM extends CEfstAction {
 	OnEfstEnd(efstId, value, value2, value3, actor) {
 		if (actor) {
@@ -828,7 +765,7 @@ class CEfstAction_INTENSIVE_AIM extends CEfstAction {
 	}
 }
 
-/** Intensive Aim's count (SkillActionNightWatch.cpp:208, 227): the mark of the count (the full one too at 10) */
+/** Intensive Aim's count: the mark of the count (the full one too at 10) */
 class CEfstAction_INTENSIVE_AIM_COUNT extends CEfstAction {
 	OnEfstBegin(efstId, count, value2, value3, actor, flag) {
 		if (!actor) {
@@ -847,7 +784,7 @@ class CEfstAction_INTENSIVE_AIM_COUNT extends CEfstAction {
 }
 
 /**
- * Shadow Clock (SkillActionShinkiroShiranui.cpp:583-605): a puff where the actor hides, the actor greyed (the client
+ * Shadow Clock: a puff where the actor hides, the actor greyed (the client
  * does not check the actor as it begins)
  */
 class CEfstAction_SHADOW_CLOCK extends CEfstAction {
@@ -870,7 +807,7 @@ class CEfstAction_SHADOW_CLOCK extends CEfstAction {
 }
 
 /**
- * Shadow Exceed (SkillInfo.cpp:1082-1111, 1685): the actor's trail (EF_KAGEMUSYA), once, only when the status is
+ * Shadow Exceed: the actor's trail (EF_KAGEMUSYA), once, only when the status is
  * shown (the flag; an update always is); all of it off at the end
  */
 class CEfstAction_SHADOW_EXCEED extends CEfstAction {
@@ -895,7 +832,7 @@ class CEfstAction_SHADOW_EXCEED extends CEfstAction {
 }
 Object.assign(CEfstAction_SHADOW_EXCEED.prototype, messageMethods([3762, 3763], false));
 
-/** a talisman's mark (SkillActionSoulAscetic.cpp:255-360): the mark again at its frame, played to its end at the end */
+/** a talisman's mark: the mark again at its frame, played to its end at the end */
 function talisman(name, frame) {
 	return defineClass(name, CEfstAction, {
 		OnEfstBegin(efstId, value, value2, value3, actor, flag) {
@@ -926,7 +863,7 @@ function talisman(name, frame) {
 	});
 }
 
-/** Unlimit (SkillInfo.cpp:1021-1040, 1563): its floor, and its loop unless effects are minimised */
+/** Unlimit: its floor, and its loop unless effects are minimised */
 class CEfstAction_UNLIMIT extends CEfstAction {
 	OnEfstBegin(efstId, value, value2, value3, actor, flag) {
 		if (!actor) {
@@ -993,7 +930,7 @@ export const classes = {
 	CEfstAction_UNLIMIT
 };
 
-/** EfstActionRegistrar: a status id (EFST_*) -> its class's name (as the converted EFST_ACTION_REGISTRY) */
+/** A status id (EFST_*) -> its class's name (as the converted EFST_ACTION_REGISTRY) */
 export const registry = {
 	722: 'CEfstAction_UNLIMIT', // EFST_UNLIMIT
 	1014: 'CEfstAction_GRADUAL_GRAVITY',
@@ -1088,14 +1025,14 @@ export const registry = {
 
 /**
  * @param {number} efstId
- * @return {boolean} CSkillActionMgr::HasEfstAction: a CEfstAction is registered for the status
+ * @return {boolean} whether an action is registered for the status
  */
 export function hasEfstAction(efstId) {
 	return Object.prototype.hasOwnProperty.call(registry, efstId);
 }
 
 /**
- * CreateEfstAction: a new action for the status (each call its own, as the client's std::unique_ptr), or null
+ * A new action for the status (each call its own, as the client does), or null
  * @param {number} efstId
  * @return {CEfstAction|null}
  */

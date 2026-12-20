@@ -50,7 +50,7 @@ PCGoldTimer.init = function init() {
 	const container = root.querySelector('.container');
 	if (container) {
 		container.addEventListener('click', onClickPCGoldTimer);
-		// UIMileageWnd::OnMouseHover: the help 20px above, 10px in
+		// the help 20px above, 10px in, on mouse hover
 		container.addEventListener('mouseenter', () => {
 			const rect = container.getBoundingClientRect();
 			// By name: msgstringtable rows are not always in id order
@@ -117,7 +117,7 @@ PCGoldTimer.setData = function setData(packet) {
 };
 
 function onClickPCGoldTimer() {
-	// UIMileageWnd::OnLBtnUp: not on PvP tournament maps
+	// on left button up: not on PvP tournament maps
 	if (Session.mapState && Session.mapState.type === MapState.MapType.PVP_TOURNAMENT) {
 		return;
 	}
@@ -156,7 +156,7 @@ PCGoldTimer.onRemove = function onRemove() {
 };
 
 /**
- * UIMileageWnd::Paint: the time left in the hour as "%02d : %02d", counting whole seconds,
+ * The time left in the hour as "%02d : %02d", counting whole seconds,
  * or "-- : --" once the points are full
  *
  * @param {number} point

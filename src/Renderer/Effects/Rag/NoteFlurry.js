@@ -2,13 +2,10 @@
  * Renderer/Effects/Rag/NoteFlurry.js
  *
  * Notes that wander off a character in pairs (EF_CHEMICAL_ALLRANGE, with red glows; EF_NEW_REVERBERATION_NOTE, the
- * new Reverberation's, one note each), 2 ids (CRagEffect's TexturedSpinShards, its PP_WANDERING_FLAMES2 primitives
- * moved by PrimWanderingFlames2 and drawn by RenderTwinGlowSquares). MelodyBeam.js' notes, forked off toward their
- * effect's target (TexturedForkBolt's PP_WANDERING_FLAMES, moved by PrimWanderingFlames), are NoteFlurry's too.
+ * new Reverberation's, one note each), 2 ids. MelodyBeam.js' notes, forked off toward their
+ * effect's target (PP_WANDERING_FLAMES), are NoteFlurry's too.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/NoteFlurryDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: at ticks 0, 10 and 20, four sets (the new Reverberation: two) of four notes 5 above the character's
  * feet. Each note flies off at 0.4 to 0.42 a tick along a heading that turns 2 degrees a tick toward a new random one,
@@ -153,7 +150,7 @@ export class NoteFlurry extends Primitive {
 	}
 
 	/**
-	 * one note (and its twin) toward the effect's target (TexturedForkBolt)
+	 * one note (and its twin) toward the effect's target
 	 * @param {string} texture
 	 * @param {number} kind
 	 * @param {object} at where the effect is

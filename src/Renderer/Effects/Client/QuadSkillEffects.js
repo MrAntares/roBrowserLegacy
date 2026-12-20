@@ -1,23 +1,22 @@
 /**
  * Renderer/Effects/Client/QuadSkillEffects.js
  *
- * Skill and status effects the client draws with its CEffect classes (EffectLists) out of a few textured quads
- * (CParticle):
- * - the warning plane (CWarningPlaneEffect; EF_WARNING_PLANE 1114): red warning_plane.tga squares, 2.5 units, flat
+ * Skill and status effects the client draws out of a few textured quads:
+ * - the warning plane (EF_WARNING_PLANE 1114): red warning_plane.tga squares, 2.5 units, flat
  *   on the ground where the client adds them, breathing between alpha 50 and 250 until the effect expires;
- * - Niflheim's casting cylinder (CCylinderEffect; EF_NIFLHEIM_CAST_CYLINDER 2077): nip_cast.tga wrapped round a
+ * - Niflheim's casting cylinder (EF_NIFLHEIM_CAST_CYLINDER 2077): nip_cast.tga wrapped round a
  *   cylinder of 21 columns, 4.5 units across, leaning 70 degrees out to 25 units, turning 3 degrees a tick;
- * - the frostbite screen (CFullScreenEffect; EF_FROSTBITE_SCREEN 2272): frostbite_screen.tga over the whole
+ * - the frostbite screen (EF_FROSTBITE_SCREEN 2272): frostbite_screen.tga over the whole
  *   screen, mirrored into its four quarters;
- * - Rich's coins (CRichsCoinEffect; EF_RL_B_TRAP 1135): up to five spinning coins (rcoin1 to rcoin5.bmp, the frame
+ * - Rich's coins (EF_RL_B_TRAP 1135): up to five spinning coins (rcoin1 to rcoin5.bmp, the frame
  *   facing the camera) circling the character 7 units out and 10 up, and a light (light.bmp) for each coin past
  *   five;
- * - the map's chains (CMapChainEffect; EF_MAPCHAIN 1024): five tilted bands of hero_005.tga rings, each six
+ * - the map's chains (EF_MAPCHAIN 1024): five tilted bands of hero_005.tga rings, each six
  *   rings of 21 segments twice over (the second brightening the first, fading out and in every 600 ticks),
  *   turning a degree a tick.
  *
- * Written for roBrowser to draw what the official client draws (its MonsterSkillEffects.cpp and MapChainEffect.cpp),
- * checked frame by frame against the reference port of those classes (tests/renderer/QuadSkillEffectsDiff.test.js).
+ * Written for roBrowser to draw what the official client draws (its monster skill and map chain effects),
+ * checked frame by frame against the client's own frames.
  * The numbers are single precision, rounded at each step, with the client's sine and cosine tables where it uses
  * them.
  */
@@ -46,7 +45,7 @@ function setCorner(vertex, x, y, z) {
 }
 
 /**
- * The warning plane (CWarningPlaneEffect): red squares of warning_plane.tga (2.5 units, alpha 150 at first) laid
+ * The warning plane : red squares of warning_plane.tga (2.5 units, alpha 150 at first) laid
  * flat on the ground where the client adds them (AddPlane), all breathing together between alpha 50 and 250, 2 a
  * tick; drawn only once the effect has an expiry time, and gone after it (or with its actor).
  */
@@ -130,7 +129,7 @@ export class WarningPlane extends CEffect {
 	}
 }
 
-/** a column edge of the cylinder at the angle (CylinderSlice::ComputePoints): its foot on the circle, its top */
+/** a column edge of the cylinder at the angle: its foot on the circle, its top */
 function cylinderEdge(angle, radius, pitch, height) {
 	const s = f32(Math.sin(f32(angle)));
 	const c = f32(Math.cos(f32(angle)));
@@ -148,7 +147,7 @@ function cylinderEdge(angle, radius, pitch, height) {
 }
 
 /**
- * Niflheim's casting cylinder (CCylinderEffect): 21 columns, each a 21st of nip_cast.tga, round a circle 4.5 units
+ * Niflheim's casting cylinder: 21 columns, each a 21st of nip_cast.tga, round a circle 4.5 units
  * out at the character's feet, leaning out 70 degrees to 25 units; it turns 3 degrees (0.0524 radians) a tick and
  * lasts 60 milliseconds. Under another id the columns keep a particle's defaults and have no texture.
  */
@@ -221,7 +220,7 @@ export class Cylinder extends CEffect {
 	}
 }
 
-/** a screen-space vertex (SetScreenVertex): in front of everything, opaque black specular */
+/** a screen-space vertex: in front of everything, opaque black specular */
 function screenVertex(vertex, x, y, color, u, v) {
 	vertex.x = x;
 	vertex.y = y;
@@ -234,7 +233,7 @@ function screenVertex(vertex, x, y, color, u, v) {
 }
 
 /**
- * The frostbite screen (CFullScreenEffect): frostbite_screen.tga in each quarter of the screen, mirrored about
+ * The frostbite screen : frostbite_screen.tga in each quarter of the screen, mirrored about
  * the screen's centre lines (the image's left edge along the middle, its top along the screen's top and bottom); kept (retained, one per
  * actor) while its actor exists. Another id, or a pool run out, leaves it unloaded and gone.
  */
@@ -313,7 +312,7 @@ export class FullScreen extends CEffect {
 }
 
 /**
- * Rich's coins (CRichsCoinEffect): the coins the client counts (coinCount, set before it opens the effect again):
+ * Rich's coins : the coins the client counts (coinCount, set before it opens the effect again):
  * up to five coins spread round a circle 7 units out and 10 up, turning 0.015 radians a tick, each showing the
  * frame of rcoin1 to rcoin5.bmp for its angle to the camera; past five, a light.bmp (1.5 times, alpha 70) for each
  * more, 72 degrees apart.
@@ -406,7 +405,7 @@ export class RichsCoin extends CEffect {
 const CHAIN_TILTS = [25, 50, 95, 120, 165];
 
 /**
- * The map's chains (CMapChainEffect): five bands (tilted 25, 50, 95, 120 and 165 degrees) of six rings each,
+ * The map's chains : five bands (tilted 25, 50, 95, 120 and 165 degrees) of six rings each,
  * 60 degrees apart, 14 units out and 14 up, of 21 segments of hero_005.tga 20 units wide (the first only starts
  * the edge), each band drawn twice: once darkening, then brightening at alpha 255 that fades out 3 a tick from
  * the 251st tick of every 600 and back in after. Every ring turns a degree a tick.

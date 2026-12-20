@@ -6,11 +6,11 @@
  * darkens behind them. They are drawn over the windows (UiOverlay.js) and hide once the tablet is closed, as
  * the client's do.
  *
- * - ReceiveRuneRewardPacket: a disassembly, EF_RUNE_BROKEN at (598, 219)
- * - ReceiveRuneGradeResult: a grade up EF_RUNESET_UPGRADE_SUCCESS, a level up EF_RUNESET_UPGRADE_FAIL, both at
+ * - The rune reward packet: a disassembly, EF_RUNE_BROKEN at (598, 219)
+ * - The rune grade result: a grade up EF_RUNESET_UPGRADE_SUCCESS, a level up EF_RUNESET_UPGRADE_FAIL, both at
  *   (784, 161); else an activation, a set's EF_RUNESET_ACTIVE at (473, 286) or a rune's EF_RUNE_ACTIVE_FINISH
  *   at (598, 271)
- * - UIRuneSystemWnd UM_RUNE_REWARD_EFFECT (ReceiveRuneRewardResult, step > 0): the reward circle's step,
+ * - The rune system window's reward effect (step > 0): the reward circle's step,
  *   EF_RUNE_SLOT_SMALL on the six around it, EF_RUNE_SLOT_BIG on the middle one
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -28,7 +28,7 @@ import RuneSystem from 'UI/Components/RuneSystem/RuneSystem.js';
 /** the client's WID_RUNESYSTEMWND */
 export const WID_RUNESYSTEMWND = 361;
 
-/** UIRuneSystemWnd's UM_RUNE_REWARD_EFFECT: each reward step's place on the tablet, and its effect */
+/** The rune system window's reward effect: each reward step's place on the tablet, and its effect */
 const REWARD_PLACES = [
 	[712, 144],
 	[799, 169],
@@ -58,7 +58,7 @@ function registerWindow() {
 }
 
 /**
- * EffectLists::Spawn on the player, then SetWindowOffset(offset, 1, WID_RUNESYSTEMWND)
+ * Spawn on the player, then SetWindowOffset(offset, 1, WID_RUNESYSTEMWND)
  *
  * @param {number} effectId
  * @param {number} x - on the tablet
@@ -73,13 +73,13 @@ export function playWindowEffect(effectId, x, y) {
 	}
 }
 
-/** ReceiveRuneRewardPacket: a disassembly went through */
+/** A disassembly went through */
 export function playDecomposeEffect() {
 	playWindowEffect(EF.EF_RUNE_BROKEN, 598, 219);
 }
 
 /**
- * ReceiveRuneGradeResult
+ * The window effect of a rune grade result
  *
  * @param {number} state - GRADE_UPDATE from setRuneGrade
  * @param {number} type - RUNE_TYPE
@@ -97,7 +97,7 @@ export function playGradeEffect(state, type) {
 }
 
 /**
- * ReceiveRuneRewardResult: the step just rewarded (from 1), while the tablet is open
+ * The step just rewarded (from 1), while the tablet is open
  *
  * @param {number} step
  */

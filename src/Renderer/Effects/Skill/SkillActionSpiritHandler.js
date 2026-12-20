@@ -1,7 +1,7 @@
 /**
  * Renderer/Effects/Skill/SkillActionSpiritHandler.js
  *
- * The Spirit Handler's skill actions (the client's Contents/Skills/SkillActionSpiritHandler.cpp); Chul Ho's
+ * The Spirit Handler's skill actions; Chul Ho's
  * attacks use attack motion 54:
  * - Chul Ho Sonic Claw: the claw on the caster, and toward the target the wave of the screen direction it faces
  *   (twelve 30° sectors, each with its wave's .str);
@@ -16,8 +16,7 @@
  *   mirrored every other hit;
  * - Hyun Rok Spirit Power: its effect and floor on the target, a hit on each damage.
  *
- * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked call by call against the reference port
- * (tests/renderer/SkillActionsSpiritHandlerDiff.test.js; the port lost Sonic Claw's table of waves).
+ * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST).
  */
 
 import { CSkillAction } from './SkillActionCommon.js';
@@ -236,7 +235,7 @@ export const classes = {
 	CSkillAction_SH_TEMPORARY_COMMUNION
 };
 
-/** SkillActionRegistrar (SkillActionSpiritHandler.cpp's end): skill id -> class */
+/** the skill action registrar: skill id -> class */
 export const registry = {
 	5435: 'CSkillAction_SH_CHUL_HO_SONIC_CLAW', // SH_CHUL_HO_SONIC_CLAW
 	5436: 'CSkillAction_SH_HOWLING_OF_CHUL_HO', // SH_HOWLING_OF_CHUL_HO

@@ -158,7 +158,7 @@ function onBarterBuyList(pkt) {
  * @param {object} pkt - PACKET.ZC.NPC_EXPANDED_BARTER_MARKET_ITEMINFO
  */
 function onExpandedBarterBuyList(pkt) {
-	// UIExpandedBartermarketWnd and UIExpandedBarterItemPurchaseWnd
+	// the expanded barter market and its item purchase window
 	ExpandedBarter.onClose = () => {
 		Network.sendPacket(new PACKET.CZ.NPC_EXPANDED_BARTER_MARKET_CLOSE());
 	};
@@ -207,7 +207,7 @@ function onBuyResult(pkt) {
 let _lastVendingItems = [];
 
 /**
- * Received the result of a purchase from a vendor (CGameMode::ReceiveEquipItemNotice):
+ * Received the result of a purchase from a vendor:
  * the windows already closed on Buy
  *
  * @param {object} pkt - PACKET_ZC_PC_PURCHASE_RESULT_FROMMC
@@ -294,7 +294,7 @@ function onSellToBuyingStoreResult(pkt) {
 }
 
 /**
- * Chat line for a failed sale to a buying store, as CGameMode::ReceiveBuyingStoreSellResult
+ * Chat line for a failed sale to a buying store, as the client
  * prints it: nothing for results it doesn't know
  *
  * @param {number} result - 5 deal failed, 6 more than the buyer wants, 7 buyer lacks zeny
@@ -368,7 +368,7 @@ function onVendingStoreList(_pkt) {
 		NpcStore.setClosePacketSent(true);
 		NpcStore.remove();
 
-		// UIMerchantItemPurchaseMSGWnd asks first; its buy sends nothing for an empty cart
+		// the client asks first; its buy sends nothing for an empty cart
 		const total = itemList.reduce((sum, item) => sum + item.price * item.count, 0);
 		VendingConfirm.open(total, () => {
 			if (itemList.length) {

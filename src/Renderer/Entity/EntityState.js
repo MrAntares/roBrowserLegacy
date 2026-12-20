@@ -28,7 +28,7 @@ import JobId from 'DB/Jobs/JobConst.js';
 
 const E = StatusConst.EffectState;
 const DRAGONS = E.DRAGON1 | E.DRAGON2 | E.DRAGON3 | E.DRAGON4 | E.DRAGON5;
-// the client's MountedJob flag per job (IsRidingPeco, IsRidingGreenDragon, IsRidingWarg, IsRidingMadogear)
+// the client's mount flag per job (peco, green dragon, warg, Madogear)
 const MOUNT_FLAGS = {
 	[JobId.DRAGON_KNIGHT]: E.DRAGON1,
 	[JobId.IMPERIAL_GUARD]: E.RIDING,
@@ -42,7 +42,7 @@ function mountFlags(job) {
 }
 
 /**
- * Where CMsgEffect::OnProcess puts the sleep, stun and silence icons: the owner's position,
+ * Where the client puts the sleep, stun and silence icons: the owner's position,
  * 20 client units up (4 cells), turning with the camera as any world point does.
  */
 const HEAD_ICON_OFFSET = [0, 0, 4];
@@ -181,7 +181,7 @@ function updateVirtue(value) {
 	}
 
 	// Soul link: no tint. The client draws EF_ASURABODY, a blue additive outline (EntityRender's
-	// renderAsuraOutline), started here when the bit comes with the actor (GameModePackets: OPT3_SOULLINK)
+	// renderAsuraOutline), started here when the bit comes with the actor (OPT3_SOULLINK)
 	if (value & StatusConst.OPT3.SOULLINK && this._asuraStart == null) {
 		this._asuraStart = Date.now();
 	}
@@ -275,7 +275,7 @@ function updateBodyState(value) {
 				frame: 0,
 				uid: 'status-sleep',
 				file: 'status-sleep',
-				// CMsgEffect::OnProcess (MET_SLEEP_EFFECT): 20 client units over the owner
+				// MET_SLEEP_EFFECT: 20 client units over the owner
 				worldOffset: HEAD_ICON_OFFSET
 			});
 			break;
@@ -413,7 +413,7 @@ function updateEffectState(value) {
 	// Riding
 	// ------------------------
 
-	// CGameActor::MountedJob: each job mounts on its own flag only (a Dragon Knight on the green dragon,
+	// The mounted job: each job mounts on its own flag only (a Dragon Knight on the green dragon,
 	// an Imperial Guard on the peco, a Windhawk on the warg, a Meister on the Madogear): a Dragon Knight
 	// with the peco flag is drawn unmounted
 	if (value & mountFlags(this._job) && this._job in MountTable) {
@@ -571,7 +571,7 @@ function isDead() {
  */
 /**
  * AM_DELETE_ICEEFFECT then AM_MAKE_ICEBREAKE_FFECT: the ice overlay gives way to its break
- * (MET_ICEBREAKEFFECT, MsgEffect.cpp: action 1 at elapsed frames * 1.2, 20 ms a frame).
+ * (MET_ICEBREAKEFFECT: action 1 at elapsed frames * 1.2, 20 ms a frame).
  */
 function breakIce() {
 	this.attachments.add({
@@ -583,8 +583,8 @@ function breakIce() {
 }
 
 /**
- * The actor dies (CGameActor / CNpc ProcessState, ST_DEAD), or a monster falls asleep (CNpc,
- * ST_SLEEP, set by AM_MAKE_SLEEP_EFFECT): if it is still frozen, the client breaks the ice there,
+ * The actor dies (ST_DEAD), or a monster falls asleep
+ * (ST_SLEEP, set by AM_MAKE_SLEEP_EFFECT): if it is still frozen, the client breaks the ice there,
  * without the sound the freeze's own end plays.
  */
 function breakIceIfFrozen() {
@@ -599,7 +599,7 @@ export default function Init() {
 	this._effectStateColor = new Float32Array([1, 1, 1, 1]);
 	this._virtueColor = new Float32Array([1, 1, 1, 1]);
 	this._flashColor = new Float32Array([1, 1, 1, 1]);
-	// the colour a converted client effect gives the actor (RagEffect CRenderObject::SetColor)
+	// the colour a converted client effect gives the actor (set colour)
 	this._effectTint = new Float32Array([1, 1, 1, 1]);
 	this.effectColor = new Float32Array([1, 1, 1, 1]);
 	this.isVisible = isVisible.bind(this);

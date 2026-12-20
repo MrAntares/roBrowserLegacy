@@ -46,7 +46,7 @@ describe('caster motion effect table', () => {
 		expect(getMotionEffect(5401)).toBe(null); // 4th jobs
 	});
 
-	it('takes a skilleffectinfo beginEffectID first, then the switch, then the 4th-job ranges (GetSkillActionInfo2)', () => {
+	it('takes a skilleffectinfo beginEffectID first, then the switch, then the 4th-job ranges', () => {
 		expect(getMotionEffect(3011)).toBe(57); // KO_MEIKYOUSISUI: EF_BEGINSPELL5 from skilleffectinfo
 		expect(getMotionEffect(3035)).toBe(12); // ECLAGE_RECALL: EF_BEGINSPELL from skilleffectinfo
 		expect(getMotionEffect(3004)).toBe(16); // KO_JYUMONJIKIRI: a row with no beginEffectID

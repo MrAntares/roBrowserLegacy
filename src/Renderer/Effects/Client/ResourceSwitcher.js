@@ -1,7 +1,7 @@
 /**
  * Renderer/Effects/Client/ResourceSwitcher.js
  *
- * The client's EffectResourceSwitcher (EffectResourceSwitcher.cpp: EF_KR_ICE_PILLAR_LOOP 2472 and its floor
+ * The client's effect resource switcher (EF_KR_ICE_PILLAR_LOOP 2472 and its floor
  * 2473): no picture of its own. SetNames spawns the first named effect on its actor (Ice Pillar's loop); Start
  * ends that effect's loop, and once it has played out the second named effect (the pillar's end) is spawned
  * where the actor stood, an effect of no actor. It lives while the effect it holds does.
@@ -14,7 +14,7 @@ import { EF } from '../RagEffect/RagEffectData.js';
 import * as rt from '../RagEffect/CppRuntime.js';
 import { vec3, vcopy } from '../RagEffect/CppRuntime.js';
 
-/** CEZ2STREffectMgr::EffectId: a named effect's id, -1 when ez2streffect.bson has none */
+/** A named effect's id, -1 when ez2streffect.bson has none */
 function effectId(name) {
 	return rt.g_state.g_ez2strEffectMgr.EffectId(name);
 }

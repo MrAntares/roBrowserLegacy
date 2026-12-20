@@ -4,7 +4,7 @@ vi.mock('Core/Client.js', () => ({ default: { loadFile: () => {} } }));
 
 import ShadowFactor from 'DB/Monsters/ShadowFactor.js';
 
-describe('Shadow size (CSession::GetNpcLocationRadius)', () => {
+describe('Shadow size', () => {
 	it('uses roBrowser own table before the lua is loaded', () => {
 		expect(ShadowFactor.get(1002)).toBe(1.0);
 		expect(ShadowFactor.get(1008)).toBe(0.3);

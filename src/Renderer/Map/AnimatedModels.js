@@ -336,7 +336,7 @@ function add(gl, modelData) {
 		nodes.push(node);
 	}
 
-	// RSM2 (C3dNodeV2::Initialize): a node's transform within its parent, its whole one with the parent's taken out
+	// RSM2: a node's transform within its parent, its whole one with the parent's taken out
 	for (const node of nodes) {
 		if (!node.baseMatrix) {
 			continue;
@@ -351,7 +351,7 @@ function add(gl, modelData) {
 		}
 	}
 
-	// the RSM's own animLen: 0 stays on frame 0, as C3dActorV1/V2::Update leave it (playbackFrame)
+	// the RSM's own animLen: 0 stays on frame 0, as the client leaves it (playbackFrame)
 	const animLen = modelData.animLen || 0;
 
 	// Build Mesh Layout Plan (Group by Texture -> Node -> Instance)
@@ -529,10 +529,10 @@ function add(gl, modelData) {
 		meshInfos: meshInfos,
 		alphaParts: alphaParts,
 
-		// Playback (C3dActorV1/V2::Update): each placement's type and speed, and the frame it shows
+		// Playback: each placement's type and speed, and the frame it shows
 		major: modelData.major || 1,
 		instancePlayback: modelData.instancePlayback || [],
-		// each placement's colour (C3dActor::color), carried in the matrices' unused fourth row (AnimatedModels.vs)
+		// each placement's colour (the actor colour), carried in the matrices' unused fourth row (AnimatedModels.vs)
 		instanceColors: instances.map((_, i) =>
 			placementColor(
 				modelData.instanceColors && modelData.instanceColors[i] !== undefined ? modelData.instanceColors[i] : -1
@@ -606,7 +606,7 @@ function add(gl, modelData) {
 	// Force first update to calculate and upload initial matrices
 	updateModelBuffer(gl, animModel, 0, true);
 
-	// C3dActor::Assign animates to frame 0 and Prepare lights the faces once from that pose (ModelLighting.cpp):
+	// The client animates to frame 0 on assign and lights the faces once from that pose on prepare:
 	// keep frame 0's matrices for the lighting while the model moves. A model that never moves shares its texture.
 	animModel.litMatrixTexture = matrixTexture;
 	if (hasAnyAnimation) {
@@ -638,7 +638,7 @@ function loadTexture(gl, model, path, index) {
 	Client.loadFile(
 		path,
 		function (data) {
-			// in the client's 16-bit format (TextureCache::Create)
+			// in the client's 16-bit format
 			WebGL.worldTexture(gl, data, isAlphaTexture(path), function (texture) {
 				// moving texture coordinates repeat the texture (the client draws them with a wrapping sampler)
 				if (model.uvTextures && model.uvTextures.has(index)) {
@@ -657,8 +657,8 @@ function loadTexture(gl, model, path, index) {
 	);
 }
 
-// Before an RSM2 track's first key the client blends from the node's base pose at frame 0 (ModelPositionTrack,
-// ModelRotationTrack, ModelScaleTrack::Sample): `start` is that base value. Without it, the first key holds.
+// Before an RSM2 track's first key the client blends from the node's base pose at frame 0 (position,
+// rotation and scale track sampling): `start` is that base value. Without it, the first key holds.
 export function getPositionAtFrame(keyframes, frame, out, start) {
 	if (!keyframes || keyframes.length === 0) {
 		return null;
@@ -755,7 +755,7 @@ export function getScaleAtFrame(keyframes, frame, out, start) {
 }
 
 /**
- * The keyframe a placement shows (C3dActorV1/V2::Update and Animate). Type 1 plays once, 2 loops, anything
+ * The keyframe a placement shows. Type 1 plays once, 2 loops, anything
  * else stays on frame 0. RSM2 runs on the clock: elapsed ms times the speed, in frames at the model's
  * fps, restarting after animLen frames. RSM1 moves on by trunc(speed / 3 * 100) frames at each update
  * (a 16 ms game tick), back to 0 once past animLen.
@@ -786,7 +786,7 @@ function playbackFrame(model, playback, elapsed) {
 	if (step <= 0 || length <= 0) {
 		return 0;
 	}
-	// one update a game tick: InitTimer(60) keeps an integer frameFreq of 16 ms (Timer.cpp)
+	// one update a game tick: the 60 Hz timer keeps an integer frameFreq of 16 ms
 	const updates = Math.floor(elapsed / 16);
 	if (playback.type === 1) {
 		return Math.min(updates * step, length - 1);
@@ -807,7 +807,7 @@ function nodeAnimatesTexture(node, textureId) {
 }
 
 /**
- * ModelTextureChannels::Sample: each channel (u offset, v offset, u scale, v scale, rotation) between its
+ * Texture channel sampling: each channel (u offset, v offset, u scale, v scale, rotation) between its
  * keys, the last value after the last key
  *
  * @param {object} channels - {channel: [{frame, value}]}
@@ -843,7 +843,7 @@ function sampleTextureChannels(channels, frame, out) {
 }
 
 /**
- * TransformModelUV: rotate around the texture centre, scale, then offset
+ * Rotate around the texture centre, scale, then offset
  *
  * @param {number} u
  * @param {number} v
@@ -970,7 +970,7 @@ function writeNodeGeometry(node, textureId, offset, buffer, alpha, matrixIndex, 
 }
 
 /**
- * C3dNodeV2::Animate: the scale keys', then the rotation keys' (or, without any, the node's own transform),
+ * RSM2 node animation: the scale keys', then the rotation keys' (or, without any, the node's own transform),
  * then the position keys' translation (or the node's own); the parent's is chained in after
  *
  * @param {object} node
@@ -1038,7 +1038,7 @@ function computeNodeFinals(model, frame, finals) {
 			const animPos = getPositionAtFrame(node.posKeyframes, frame, _tempVec3);
 			mat4.translate(globalMatrix, globalMatrix, animPos || node.pos);
 
-			// C3dNodeV1::Animate samples its keys at the integer frame (LegacyRotationTrack::Sample): before the
+			// RSM1 node animation samples its keys at the integer frame: before the
 			// second key it extrapolates from the first two, and past the last key there is no rotation at all
 			if (node.rotKeyframes && node.rotKeyframes.length) {
 				const animRot = getClientRotationAtFrame(_legacyCtx, node.rotKeyframes, Math.floor(frame));
@@ -1215,7 +1215,7 @@ function drawModels(gl, filter) {
 			continue;
 		}
 
-		// MODEL_SHADE_UNLIT: the placement colour alone (ModelLighting.cpp)
+		// MODEL_SHADE_UNLIT: the placement colour alone
 		gl.uniform1i(_program.uniform.uUnlit, model.shadeType === 0 ? 1 : 0);
 
 		// Bind model's matrix textures to TEXTURE1 (this frame) and TEXTURE2 (frame 0, the lighting)

@@ -1,13 +1,13 @@
 /**
  * UI/Components/ViewCameraInfo/CameraLines.js
  *
- * UIViewCameraInfoWnd::Paint's text
+ * The text of the camera info window
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
 /**
- * FormatString("%4.3f"): three decimals, at least four characters
+ * Three decimals, at least four characters
  *
  * @param {number} value
  * @return {string}

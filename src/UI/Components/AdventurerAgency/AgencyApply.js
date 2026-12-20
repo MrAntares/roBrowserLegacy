@@ -2,7 +2,7 @@
  * UI/Components/AdventurerAgency/AgencyApply.js
  *
  * Another party's listing, to whisper its leader or ask to join
- * (UIApplyForPartyWnd, WID_APPLYFORPARTYWND).
+ * (the apply for party window).
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -33,7 +33,7 @@ import commonCss from './AgencyCommon.css?raw';
 import cssText from './AgencyApply.css?raw';
 
 /**
- * Client message ids (MSGSTRINGID.h)
+ * Client message ids
  */
 const MSI = {
 	YOU_ARE_ALREADY_IN_PARTY: 79,
@@ -60,7 +60,7 @@ AgencyApply.render = () => htmlText;
 let _info = null;
 
 /**
- * Where the window was last left (StoreInfo)
+ * Where the window was last left
  */
 let _position = null;
 
@@ -96,14 +96,14 @@ AgencyApply.init = function init() {
 };
 
 /**
- * EnsureWindow(WID_APPLYFORPARTYWND), then SetInfo
+ * Opening the window, then setting the info
  *
  * @param {object} info - the listing
  */
 AgencyApply.open = function open(info) {
 	if (!this.__active) {
 		this.append();
-		// ApplyForPartyWndInfo::Reset
+		// Resetting the party info
 		this.ui.css(_position || { left: 200, top: 200 });
 		this._fixPositionOverflow();
 	}
@@ -131,7 +131,6 @@ AgencyApply.setInfo = function setInfo(info) {
 /**
  * Ask to join (ID_APPLY): the listing is read again first, and the request
  * goes to the leader only if it still stands and the player fits it
- * (CompletePartyInfo)
  */
 AgencyApply.join = function join() {
 	if (!_info) {

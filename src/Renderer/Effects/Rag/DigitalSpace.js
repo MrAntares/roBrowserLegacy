@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/DigitalSpace.js
  *
- * Soul Reaper's collecting space (EF_SOUL_REAPER_COLLECT), 1 id (CRagEffect's DigitalSpace, its PP_GROUND_SPRITE
- * primitive moved by FollowMasterAndAdvance and drawn by RenderGroundSprite).
+ * Soul Reaper's collecting space (EF_SOUL_REAPER_COLLECT), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/DigitalSpaceDiff.test.js checks it
- * against the reference port of its CRagEffect case, quad by quad and frame by frame with the client's sprites, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: the sprite 이펙트\digital_space on the ground under the character (at the ground's height there, not
  * the character's), in its layers' own colours, a frame every 8 ticks, over and over; at full alpha, or 70 while the

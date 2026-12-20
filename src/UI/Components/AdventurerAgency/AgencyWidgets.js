@@ -1,10 +1,10 @@
 /**
  * UI/Components/AdventurerAgency/AgencyWidgets.js
  *
- * The controls the agency's windows are built from: UIBitmapButton and
- * UIBmpTextButton (a bitmap per state, a centred label), UIBasicButton (the
- * three-piece text button), UIJobSlotButton (a role that toggles) and
- * UIComboBoxDef2Wnd (the purpose list).
+ * The controls the agency's windows are built from: bitmap buttons and
+ * bitmap text buttons (a bitmap per state, a centred label), basic buttons (the
+ * three-piece text button), job slot buttons (a role that toggles) and
+ * the combo box (the purpose list).
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -56,7 +56,7 @@ export function paintImage(element, path) {
 }
 
 /**
- * Width of a text in the windows' font (CFrameWnd::TextWidth)
+ * Width of a text in the windows' font
  */
 const _canvas = document.createElement('canvas').getContext('2d');
 export function textWidth(text, size = 12) {
@@ -124,7 +124,7 @@ function stateButton(element, paint, onClick) {
 }
 
 /**
- * UIBitmapButton / UIBmpTextButton: a bitmap per state, an optional label
+ * A bitmap button: a bitmap per state, an optional label
  * centred on it
  *
  * @param {HTMLElement} element
@@ -159,7 +159,7 @@ export function agencyImages(name, normal = name) {
 }
 
 /**
- * CUIBasicButton bitmaps by state
+ * Basic button bitmaps by state
  */
 const BASIC_FACES = {
 	normal: 'out',
@@ -169,7 +169,7 @@ const BASIC_FACES = {
 };
 
 /**
- * UIBasicButton::Configure(width, label): btn_<state>_left, _mid tiled,
+ * Basic button configuration (width, label): btn_<state>_left, _mid tiled,
  * _right, 20 high; the label centred over a lighter copy
  *
  * @param {HTMLElement} element - with a .face and a .label
@@ -224,7 +224,7 @@ export function roleImage(role, on) {
 }
 
 /**
- * UIJobSlotButton: on or off, a click toggles it; pressed it shows the other
+ * A job slot button: on or off, a click toggles it; pressed it shows the other
  * look
  *
  * @param {HTMLElement} element
@@ -257,7 +257,7 @@ export function jobSlot(element, role, selected) {
 }
 
 /**
- * The purposes a party is listed for (UIPartyInfoWnd::TypeName)
+ * The purposes a party is listed for
  */
 export const PURPOSES = [3377, 3360, 3361, 3362, 3363, 3364, 3365];
 
@@ -272,7 +272,7 @@ export function purposeName(type) {
 }
 
 /**
- * UIComboBoxDef2Wnd: the chosen purpose, btn_dropdown at its right, and the
+ * The combo box: the chosen purpose, btn_dropdown at its right, and the
  * list it drops below
  *
  * @param {HTMLElement} element - with .label, .arrow and .options
@@ -347,7 +347,7 @@ export function isDigits(text) {
 }
 
 /**
- * SetTooltip: the label of whatever under the mouse has one, by it
+ * The tooltip: the label of whatever under the mouse has one, by it
  *
  * @param {HTMLElement} frame - the window
  * @param {HTMLElement} overlay
@@ -370,7 +370,7 @@ export function tooltips(frame, overlay) {
 }
 
 /**
- * WrapPlainText: lines of at most `width` characters, broken between words
+ * Lines of at most `width` characters, broken between words
  * where it can
  *
  * @param {string} text

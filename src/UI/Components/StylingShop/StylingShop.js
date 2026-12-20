@@ -1,7 +1,7 @@
 /**
  * UI/Components/StylingShop/StylingShop.js
  *
- * The stylist (UIStylingShopWnd, WID_STYLINGSHOPWND), opened by ZC_UI_OPEN type 1: hair style and
+ * The stylist (WID_STYLINGSHOPWND), opened by ZC_UI_OPEN type 1: hair style and
  * colour, clothes colour, the accessories the shop sells and the 2nd-costume body are tried on a
  * preview of the character, their costs listed beside it (zeny or a coupon), and bought together.
  * Two looks can be kept as favourites. The costs and the order of the styles come from
@@ -94,7 +94,7 @@ const ARROW_R = ['arrow_chr_r_upper_out', 'arrow_chr_r_upper_over', 'arrow_chr_r
 let _session = null; // the character's look when the window opened
 let _tabs = {}; // tab id -> { el, display, info, entity }
 let _visible = TAB.BASE;
-let _preview = null; // m_preview: carries the look from one tab to the next
+let _preview = null; // the preview: carries the look from one tab to the next
 let _slots = [null, null]; // the favourites: { display, info, entity }
 let _selectedSlot = 0;
 let _paletteSelected = -2; // the pressed colour button, -1 the default one, -2 none
@@ -127,7 +127,7 @@ function loadBmp(path) {
 }
 
 /**
- * A bitmap greyed as the client draws a disabled icon (CBitmapRes::CreateAuxiliary, grayscale):
+ * A bitmap greyed as the client draws a disabled icon (grayscale):
  * each opaque pixel the mean of its channels, at least 120
  */
 function loadGreyBmp(path) {
@@ -188,7 +188,7 @@ function setBmp(el, path, sized = true, grey = false) {
 }
 
 /**
- * A bitmap button (UIBitmapButton): out, over and pressed bitmaps; a sticky one keeps its
+ * A bitmap button: out, over and pressed bitmaps; a sticky one keeps its
  * pressed bitmap after a click, until set back
  */
 function skinButton(el, bitmaps) {
@@ -232,12 +232,12 @@ function setPressed(el, pressed) {
 }
 
 /**
- * The character's look, as CSession keeps it
+ * The character's look, as the client keeps it
  */
 function sessionLook() {
 	const entity = Session.Entity;
 	const job = entity._job;
-	// CPc's body costume. Up to PACKETVER 20231220 LOOK_BODY2 is a flag, the body drawn for 1 the
+	// The body costume. Up to PACKETVER 20231220 LOOK_BODY2 is a flag, the body drawn for 1 the
 	// job's 2nd costume (the one the entity view loaded); after it, the costume's job, 0 or 1 none
 	let bodyCostume = job;
 	if (PACKETVER.value <= 20231220) {
@@ -262,7 +262,7 @@ function sessionLook() {
 		robe: entity.robe,
 		// CZ_REQ_STYLE_CHANGE (before CZ_REQ_STYLE_CHANGE2) has no body style to buy
 		buysBodyStyle: PACKETVER.value >= 20180516,
-		// read when the costs are worked out, as CheckPayment reads g_session
+		// read when the costs are worked out, as the client reads its session
 		get zeny() {
 			return Session.zeny;
 		},
@@ -297,7 +297,7 @@ StylingShop.open = function open() {
 };
 
 /**
- * UIStylingShopWnd::OnCreate and its tabs'
+ * The stylist's window and its tabs'
  */
 StylingShop.create = function create() {
 	_session = sessionLook();
@@ -335,7 +335,7 @@ StylingShop.init = function init() {
 	const buy = root.querySelector('.buy');
 	buy.addEventListener('click', () => this.buy());
 
-	// the tooltips (UIWindow::SetTooltip)
+	// the tooltips
 	const base = root.querySelector('#StylingShop');
 	const tooltip = root.querySelector('.tooltip');
 	base.addEventListener('mousemove', event => {
@@ -377,11 +377,11 @@ StylingShop.onKeyDown = function onKeyDown(event) {
 };
 
 /**
- * ZC_STYLE_CHANGE_RES (CGameMode::ReceiveCharacterRenameResult)
+ * ZC_STYLE_CHANGE_RES
  */
 StylingShop.onResult = function onResult(flag) {
 	if (flag === 0) {
-		// UIMyStyleWnd::RemoveSelectedStyle: the favourite bought is taken off the list, once it is
+		// the favourite bought is taken off the list, once it is
 		const bought = _purchase && _purchase.slot ? _slots.indexOf(_purchase.slot) : -1;
 		_purchase = null;
 		if (bought >= 0) {
@@ -452,7 +452,7 @@ function setBusy(busy) {
 }
 
 /**
- * The tab buttons (UIStylingShopWnd::AddTab) and their pages
+ * The tab buttons and their pages
  */
 function createTabs(root) {
 	const column = root.querySelector('.tabs');
@@ -476,7 +476,7 @@ function createTabs(root) {
 }
 
 /**
- * UIStylingShopWnd::SendMsg ID_BASE..: the look carries over to the tab opened
+ * ID_BASE..: the look carries over to the tab opened
  */
 function showTab(id) {
 	if (id === TAB.COSTUME && !hasCostumeTab(_session.displayJob)) {
@@ -505,7 +505,7 @@ function showTab(id) {
 }
 
 /**
- * A preview: its canvas, shadow and, outside the favourites, its buttons (UIDisplayCharacter::CreateButtons)
+ * A preview: its canvas, shadow and, outside the favourites, its buttons
  */
 function createDisplayElements(container, width, height, withButtons, display) {
 	container.innerHTML = '';
@@ -598,7 +598,7 @@ function createDisplays(root) {
 }
 
 /**
- * The hair colours (UIBasicStylingWnd::OnCreate): one button per HeadPalette goods, and the
+ * The hair colours: one button per HeadPalette goods, and the
  * default colour
  */
 function createPalettes(root) {
@@ -651,7 +651,7 @@ function createPalettes(root) {
 }
 
 /**
- * The accessories on sale (UIAccessoryShowCase::LoadAccessories): five to a row, top, middle
+ * The accessories on sale: five to a row, top, middle
  * then lower headgear
  */
 function createShowcase(root) {
@@ -717,7 +717,7 @@ function createShowcase(root) {
 }
 
 /**
- * UIAccessoryShowCase::ToggleStylingAccessory: put it on, or off again
+ * Put an accessory on, or off again
  */
 function toggleAccessory(display, itemId, slot) {
 	const view = DB.getItemInfo(itemId).ClassNum | 0;
@@ -736,7 +736,7 @@ function toggleAccessory(display, itemId, slot) {
 }
 
 /**
- * The favourites (UIMyStyleWnd::OnCreate, LoadLikeList)
+ * The favourites
  */
 function createFavorites(root) {
 	const page = _tabs[TAB.FAVORITE];
@@ -826,7 +826,7 @@ function createFavorites(root) {
 }
 
 /**
- * The accessory a saved view id was bought as (LoadLikeList)
+ * The accessory a saved view id was bought as
  */
 function accessoryItemId(table, view) {
 	if (!view) {
@@ -843,7 +843,7 @@ function accessoryItemId(table, view) {
 }
 
 /**
- * A favourite's page (UISlotOfMyStyleWnd): its preview, and its costs under it
+ * A favourite's page: its preview, and its costs under it
  */
 function addSlot(index, from) {
 	const page = _tabs[TAB.FAVORITE];
@@ -888,7 +888,7 @@ function updateSlotButtons() {
 }
 
 /**
- * ID_BOOKMARK (UIStylingShopWnd::AddToMyStyle): keep the look in the first free slot
+ * ID_BOOKMARK: keep the look in the first free slot
  */
 function addFavorite(display, button) {
 	if (button._favorite) {
@@ -907,7 +907,7 @@ function addFavorite(display, button) {
 }
 
 /**
- * UIMyStyleWnd::SaveLikeList, kept in the browser instead of savedata\LikeListInfoFile.lua
+ * The favourites list, kept in the browser instead of savedata\LikeListInfoFile.lua
  */
 function saveFavorites() {
 	if (!_session) {
@@ -962,7 +962,7 @@ function refresh() {
 }
 
 /**
- * UIStylingShopWnd::RefreshFavoriteButton: the heart is full for a look already kept
+ * The heart is full for a look already kept
  */
 function refreshFavoriteButton() {
 	if (_visible === TAB.FAVORITE) {
@@ -999,7 +999,7 @@ function setBuyEnabled(root, enabled) {
 }
 
 /**
- * UIShowInfoWnd::Paint: the changed styles, their costs and the check boxes
+ * The changed styles, their costs and the check boxes
  *
  * @param {HTMLElement} el
  * @param {object} info
@@ -1081,7 +1081,7 @@ function drawInfo(el, info, display, layout, rowHeight) {
 	el.innerHTML = html;
 	el.querySelectorAll('[data-bmp]').forEach(node => setBmp(node, node.dataset.bmp));
 	el.querySelectorAll('[data-icon]').forEach(node => setBmp(node, node.dataset.icon, true, !!node.dataset.grey));
-	// FillRegion(x - 2, y + 5, width + 2, 1): the struck-through costs
+	// The struck-through costs
 	el.querySelectorAll('[data-strike]').forEach(node => {
 		const line = document.createElement('div');
 		line.className = 'strike';
@@ -1108,7 +1108,7 @@ function escapeHtml(text) {
 const escapeAttr = escapeHtml;
 
 /**
- * The previews (UIDisplayCharacter::Paint): the character with the look tried on, each frame
+ * The previews: the character with the look tried on, each frame
  */
 const _entities = new Map();
 const _animation = {
@@ -1139,7 +1139,7 @@ function previewEntity(key, display) {
 		_entities.set(key, entity);
 	}
 
-	// CSession::GetBodyStyle: the body a costume draws, by the packet version's meaning of LOOK_BODY2
+	// The body a costume draws, by the packet version's meaning of LOOK_BODY2
 	const body = display.job === _session.job ? 0 : PACKETVER.value > 20231220 ? display.job : display.job > 1 ? 1 : 0;
 	const look = {
 		head: display.head,

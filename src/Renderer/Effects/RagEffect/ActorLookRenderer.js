@@ -4,8 +4,8 @@
  * What converted effects do to actors, drawn with roBrowser's entities:
  *
  * - tints: an effect's SetColor / AM_CHANGE_COLOR lands in the entity's
- *   _effectTint (RagEffectRenderer bindTint); as the client's CPc / CNpc
- *   OnProcess does, the colour steps back to white by 8 a tick
+ *   _effectTint (RagEffectRenderer bindTint); as the client does for players and NPCs
+ *   each tick, the colour steps back to white by 8 a tick
  *   (ModifyArgb(8, 8, 8, 8)) unless it is locked (colorLocked).
  * - afterimages (Afterimage.js): a frozen copy of the actor's entity (body,
  *   head, weapon, shield: the client's copies drop headgear and robe),
@@ -64,7 +64,7 @@ function driveFromRender(entity, step, before) {
 /**
  * An effect changed the actor's colour: step it back to white as the client does
  *
- * @param {object} actor EffectActor of a roBrowser entity
+ * @param {object} actor the effect actor of a roBrowser entity
  */
 export function fadeTint(actor) {
 	const entity = actor.entity;
@@ -119,7 +119,7 @@ function copyLook(ghost, source) {
 }
 
 /**
- * CWorld::objects.push of an afterimage: draw it with a copy of its source's entity
+ * An afterimage joins the world's objects: draw it with a copy of its source's entity
  *
  * @param {object} object Afterimage.js object
  */
@@ -138,7 +138,7 @@ export function addWorldObject(object) {
 	if (object.drawn && source) {
 		frozen = copyLook(ghost, source);
 	} else if (object.drawn && object.job >= 0) {
-		// CHalluPlant: a monster sprite, standing
+		// A hallucination plant: a monster sprite, standing
 		ghost.objecttype = Entity.TYPE_MOB;
 		ghost.job = object.job;
 		ghost.setAction({ action: ghost.ACTION.IDLE, frame: 0, play: false, repeat: false });

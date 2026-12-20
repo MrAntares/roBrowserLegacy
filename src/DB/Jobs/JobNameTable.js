@@ -109,8 +109,8 @@ JobNameTable[JobId.TROUBADOUR] = 'troubadour';
 JobNameTable[JobId.TROUVERE] = 'trouvere';
 
 JobNameTable[JobId.WINDHAWK2] = 'wolf_windhawk';
-// CSession's bodyJobNames[329]: the Madogear itself. The client swaps in MEISTER_MADOGEAR2 (the Mado armour)
-// only when the player's madogearType is MADOGEAR_TYPE_ARMOR (BodyResources, CPlayer::LoadEquip)
+// The client's bodyJobNames[329]: the Madogear itself. The client swaps in MEISTER_MADOGEAR2 (the Mado armour)
+// only when the player's madogearType is MADOGEAR_TYPE_ARMOR
 JobNameTable[JobId.MEISTER2] = 'meister_madogear1';
 JobNameTable[JobId.DRAGON_KNIGHT2] = 'dragon_knight_chicken';
 JobNameTable[JobId.IMPERIAL_GUARD2] = 'imperial_guard_chicken';
@@ -211,7 +211,7 @@ JobNameTable[JobId.ELEMENTAL_MASTER_RIDING] = 'elemetal_master_riding'; // sic, 
 JobNameTable[JobId.INQUISITOR_RIDING] = 'inquisitor_riding';
 JobNameTable[JobId.TROUBADOUR_RIDING] = 'troubadour_riding';
 JobNameTable[JobId.TROUVERE_RIDING] = 'trouvere_riding';
-// the expanded 4th jobs' cash mounts (CSession's jobSpriteNames[359..365])
+// the expanded 4th jobs' cash mounts (the client's jobSpriteNames[359..365])
 JobNameTable[JobId.SKY_EMPEROR_RIDING] = 'sky_emperor_riding';
 JobNameTable[JobId.SOUL_ASCETIC_RIDING] = 'soul_ascetic_riding';
 JobNameTable[JobId.SHINKIRO_RIDING] = 'shinkiro_riding';

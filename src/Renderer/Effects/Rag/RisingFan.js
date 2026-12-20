@@ -3,12 +3,9 @@
  *
  * A fan of sheets rising round the caster, facing the camera: the Guillotine Cross's rolling cutter stacks
  * (EF_ROLLING1 to EF_ROLLING10), the Archbishop's Secra (EF_SECRA, EF_SECRA2) and the heart burst of
- * EF_HEARTASURA, 13 ids (CRagEffect's TexturedSlam, whose PP_RISING_FAN primitive is drawn by
- * RenderHaloLayers).
+ * EF_HEARTASURA, 13 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/RisingFanDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: ten layers, one inside another, each a quad of the texture standing over the caster, turned
  * to face the camera (as the camera stood at the last tick), and round each a copy a tenth larger tinted blue
@@ -53,7 +50,7 @@ const ROLLING = { radius: 13, spread: 1, corners: [45, 135, 225, 315], lift: 30,
 const SECRA = { radius: 21, spread: 3, corners: [35, 145, 215, 325], lift: 40, blend: ADDED, outer: [5, 5, 255] };
 const RED = { ...SECRA, outer: [255, 5, 5] };
 
-/** the turn that faces the camera as it stands now (the client's FaceCamera): yaw and pitch, in degrees */
+/** the turn that faces the camera as it stands now: yaw and pitch, in degrees */
 export function cameraTurn() {
 	const camera = rt.g_modeMgr.GetGameMode().camera.camera;
 	const yaw = toInt16(360 - toInt16(camera.yaw));

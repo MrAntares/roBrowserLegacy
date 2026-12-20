@@ -3,12 +3,9 @@
  *
  * The slashes of light round a character reaching job level 50 (EF_JOBLVUP50, whose JobLvUP.str is StrEffect's, and
  * EF_JOBLVUP50_2, which has none), the shorter blue ones of a stop (EF_STOPEFFECT), and Kaizel's (EF_KAIZEL), 4 ids
- * (CRagEffect's JobLvUp50, RunStop and JobLvUp50_2, their PP_SLASH1 primitives drawn by RenderSlash1).
+ * (their PP_SLASH1 primitives).
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/LevelSlashDiff.test.js checks
- * EF_JOBLVUP50_2 against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/renderer/StrEffectDiff.test.js EF_JOBLVUP50; tests/db/RagEffectCapture.test.js both against the client's
- * own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: at the 5th tick, two sets of four slashes (a quarter turn apart, the second set turned 45 degrees),
  * flat strokes on the ground pointing out from the character that run outward 2 a tick and stand up to 4 high,

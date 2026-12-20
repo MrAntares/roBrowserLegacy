@@ -205,7 +205,7 @@ function RecordCanvas3D(isBlendModeOne) {
 	data[o++] = (this.offset[1] / 175.0) * this.ySize - 0.5;
 	data[o++] = (this.size[0] / 175.0) * this.xSize;
 	data[o++] = (this.size[1] / 175.0) * this.ySize;
-	// CRenderObject::DrawShadow colours the shadow with its cell alone, unlit (GameObject.cpp)
+	// the client colours the shadow with its cell alone, unlit
 	const light = this.shadowQueue ? _unlit : this.light;
 	data[o++] = this.color[0] * light[0];
 	data[o++] = this.color[1] * light[1];
@@ -326,7 +326,7 @@ function fillImageData(imageData, frame, pal, color) {
 
 /**
  * How much further a sprite point lies for each NDC unit it is below its actor on screen (SpriteRenderer.vs).
- * The client's g_tangent (CameraSmoothing): 0.16 * tan(-pitch) * 480 / rows client units a pixel, with
+ * The client's camera tangent: 0.16 * tan(-pitch) * 480 / rows client units a pixel, with
  * rows / 2 pixels an NDC unit and 5 client units a world unit.
  *
  * @param {number} latitude the camera's -pitch (Camera.getLatitude), in degrees
@@ -339,10 +339,10 @@ export function spriteDepthSlope(latitude) {
 }
 
 /**
- * The client's rhw bias of a sprite point (CRenderObject::PrepareSprite), as SpriteRenderer.vs adds it:
- * (depthLayer + 3 + layer) * g_cameraScaleY + distanceScale * g_cameraScaleX. CameraSmoothing scales both by
- * 300 / the camera distance, g_cameraScaleY by sin(-pitch) / sin 45; distanceScale is the actor's rhw times
- * viewport.scaleX / 7 / g_heightScale, which is 384 / (1.34 * 7 * tan 7.5deg) at any window size.
+ * The client's rhw bias of a sprite point, as SpriteRenderer.vs adds it:
+ * (depthLayer + 3 + layer) * the vertical camera scale + distanceScale * the horizontal camera scale. The client
+ * scales both by 300 / the camera distance, the vertical one also by sin(-pitch) / sin 45; distanceScale is the
+ * actor's rhw times viewport.scaleX / 7 / the height scale, which is 384 / (1.34 * 7 * tan 7.5deg) at any window size.
  *
  * @param {number} latitude the camera's -pitch (Camera.getLatitude), in degrees
  * @param {number} zoom Camera.zoom: the client's camera distance / 2.5
@@ -628,7 +628,7 @@ class SpriteRenderer {
 
 	/**
 	 * @type {Float32Array} light the sprite colour is multiplied by: the ground's RGB light under an
-	 * actor (CRenderObject::PrepareSprite), else white
+	 * actor, else white
 	 */
 	static light = new Float32Array([1, 1, 1]);
 

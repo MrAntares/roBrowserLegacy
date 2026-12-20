@@ -2,10 +2,10 @@
  * UI/Components/ProbabilityTable/ProbabilityTableLua.js
  *
  * The probability table's data: ProbabilityInfo/PackageItem.lub, whose main()
- * calls InsertPackage for every item of every package box
- * (CNeoPackageItemMgr::LoadScript), and SimpleCashShopScript.lub, whose
- * LoadItemSoldTbl() calls C_AddItemSold for the items sold for cash
- * (CPaidPackageItemMgr::LoadScript). The client runs both at start-up; they
+ * calls InsertPackage for every item of every package box,
+ * and SimpleCashShopScript.lub, whose
+ * LoadItemSoldTbl() calls C_AddItemSold for the items sold for cash.
+ * The client runs both at start-up; they
  * are run here the first time an item's description is shown.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -81,7 +81,7 @@ function text(value) {
 }
 
 /**
- * GetPackageId: the iteminfo's PackageID, or 0
+ * The iteminfo's PackageID, or 0
  *
  * @param {number} itemId
  * @return {number}
@@ -92,7 +92,7 @@ function packageIdOf(itemId) {
 }
 
 /**
- * FindPackage
+ * The groups of the package an item opens
  *
  * @param {number} itemId
  * @return {?Map} the package's groups
@@ -105,7 +105,7 @@ export function findPackage(itemId) {
 }
 
 /**
- * IsPaidItem: the help button is shown for it
+ * The help button is shown for it
  *
  * @param {number} itemId
  * @return {boolean}

@@ -1,11 +1,11 @@
 /**
  * UI/GUI/Format.js
  *
- * Formatting the client's windows share (Utility/Text/StringUtil).
+ * Formatting the client's windows share.
  */
 
 /**
- * FormatDecimal: round to `precision` decimals and, with trimZeros, drop the
+ * Round to `precision` decimals and, with trimZeros, drop the
  * trailing zeros and a dangling point (1.500 -> "1.5", 2.000 -> "2").
  *
  * @param {number} value

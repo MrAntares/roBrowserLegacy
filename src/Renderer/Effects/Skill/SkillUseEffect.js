@@ -1,16 +1,16 @@
 /**
  * Renderer/Effects/Skill/SkillUseEffect.js
  *
- * The effect switch of the client's CGameMode::ReceiveSkillUse (ZC_USE_SKILL / ZC_USE_SKILL2, GameModePackets.cpp),
+ * The effect switch of the client's skill use handling (ZC_USE_SKILL / ZC_USE_SKILL2),
  * run after the caster and the target are found and turned: what a skill with a case of its own launches on them,
  * the sounds it plays, the effects it spawns. A skill without a case draws its SkillEffectInfoList.lub row instead
- * (SkillActions.js). Also CGameMode::LaunchTargetEffect (WorldObjects.cpp), the thrown potions' effect.
+ * (SkillActions.js). Also the thrown potions' effect.
  *
  * Most cases launch a few effects on one of the two actors and play a sound: they are rows of a table (CASES), each
  * a list of blocks that run their steps on the caster or the target when it is there. The others are written out.
  *
- * Written for roBrowser to do what the official client does, checked call by call against the reference port of
- * the switch (tests/renderer/SkillUseEffectDiff.test.js).
+ * Written for roBrowser to do what the official client does, checked call by call against the client's
+ * switch.
  */
 
 import * as rt from '../RagEffect/CppRuntime.js';
@@ -24,7 +24,7 @@ const f32 = Math.fround;
 const EVT_FULL_THROTTLE = 5071;
 const AG_DESTRUCTIVE_HURRICANE_CLIMAX = 5306;
 
-/** the actor messages the cases send (ActorEnums.h) */
+/** the actor messages the cases send */
 const AM_SETPOS = 14;
 const AM_REQ_ATTACK = 29;
 const AM_SETCOUNT = 44;
@@ -35,38 +35,38 @@ const AM_MAKE_NUMBER = 88;
 const AM_DELETE_EFFECT = 109;
 const AM_MAKE_GUARD = 126;
 const AM_CASH_EMOTION = 160;
-/** AM_SETCOUNT's first value for an effect's colour or place (ActorEnums.h) */
+/** AM_SETCOUNT's first value for an effect's colour or place */
 const SETCOUNT_EFFECT_COLOR = 0xffff;
-/** CGameActor::SetState's states (ActorEnums.h) */
+/** the actor's states */
 const ST_ATTACK = 2;
 const ST_AUTOCOUNTER = 13;
-/** the game mode's screen shake (ModeMessage.h) */
+/** the game mode's screen shake */
 const MM_QUAKE = 122;
-/** AM_MAKE_NUMBER's kind for a heal (GameModeEnums.h), and its colours (ARGB): green HP, blue SP */
+/** AM_MAKE_NUMBER's kind for a heal, and its colours (ARGB): green HP, blue SP */
 const MET_NUMBER_HEAL = 114;
 const HP_NUMBER_COLOR = 0xff00ff00;
 const SP_NUMBER_COLOR = 0xff0000ff;
 /** ServiceOptions' TT_MIN_EFFECT_ON_OFF ("minimise effects") */
 const TT_MIN_EFFECT_ON_OFF = 229;
-/** g_serviceType's ServiceKorea */
+/** the Korean service type */
 const SERVICE_KOREA = 0;
-/** g_soundMgr->PlayWave's last arguments in every case: heard up to 250, full up to 40, scale 1 */
+/** the last sound arguments in every case: heard up to 250, full up to 40, scale 1 */
 const SOUND_MAX_DISTANCE = 250;
 const SOUND_MIN_DISTANCE = 40;
-/** the special emotion Wink Charm shows (CCashEmotionMgr::GetSpecialEmotion) */
+/** the special emotion Wink Charm shows */
 const WINK_EMOTION = 4;
 
-/** CGameActor::LaunchEffect at the actor (no offset): the effect, or null */
+/** the actor launches an effect on itself (no offset): the effect, or null */
 function launch(actor, effectId) {
 	return actor.LaunchEffect(effectId, vec3(0, 0, 0), 0);
 }
 
-/** g_soundMgr->PlayWave: x, y, z the sound's place from the listener */
+/** plays a sound: x, y, z the sound's place from the listener */
 function playSound(name, x = 0, y = 0, z = 0) {
 	rt.g_soundMgr.PlayWave(name, x, y, z, SOUND_MAX_DISTANCE, SOUND_MIN_DISTANCE, 1, 0);
 }
 
-/** g_effectMgr->Spawn on an actor's id (its own place), delayed by delay ms when given: the effect, or null */
+/** spawns an effect on an actor's id (its own place), delayed by delay ms when given: the effect, or null */
 function spawnOn(aid, effectId, delay) {
 	const effect = rt.g_effectMgr.Spawn(aid, effectId, vec3(0, 0, 0), 0, -1, 0, 0);
 	if (effect && delay !== undefined) {
@@ -156,17 +156,17 @@ function message(id) {
 	return (context, actor) => actor.SendMsg(null, id, 0, 0, 0, 0, 0, 0);
 }
 
-/** CGameActor::SetState(state, 1) */
+/** the actor's state set, with 1 */
 function state(id) {
 	return (context, actor) => actor.SetState(id, 1);
 }
 
-/** CRenderObject::SetFrameSequence: the actor plays those frames of an action */
+/** the actor plays those frames of an action */
 function frames(...sequence) {
 	return (context, actor) => actor.SetFrameSequence(...sequence);
 }
 
-/** CRenderObject::SetSequenceInterval */
+/** the interval between the frames of the actor's sequence */
 function interval(value) {
 	return (context, actor) => actor.SetSequenceInterval(value);
 }
@@ -208,12 +208,12 @@ function playerOnly(effectId) {
 	};
 }
 
-/** g_effectMgr->Spawn on the actor, delayed by delay ms when given */
+/** spawns an effect on the actor, delayed by delay ms when given */
 function spawn(effectId, delay) {
 	return (context, actor) => spawnOn(actor.render.accountId, effectId, delay);
 }
 
-/** g_effectMgr->Spawn on the actor at its place (given as x, y, z) */
+/** spawns an effect on the actor at its place (given as x, y, z) */
 function spawnAt(effectId) {
 	return (context, actor) => {
 		const at = actor.render.position;
@@ -221,7 +221,7 @@ function spawnAt(effectId) {
 	};
 }
 
-/** g_effectMgr->Spawn on no actor, at the actor's place: it stays there */
+/** spawns an effect on no actor, at the actor's place: it stays there */
 function spawnGround(effectId) {
 	return (context, actor) => {
 		const at = actor.render.position;
@@ -229,7 +229,7 @@ function spawnGround(effectId) {
 	};
 }
 
-/** g_effectMgr->Spawn of a missile from the actor's place to the other actor, on the actor */
+/** spawns a missile from the actor's place to the other actor, on the actor */
 function shoot(effectId) {
 	return (context, actor, other) => {
 		const at = actor.render.position;
@@ -286,17 +286,17 @@ function whenMinimised(ifMinimised, otherwise) {
 	return (context, actor, other) => perform(minimised() ? ifMinimised : otherwise, context, actor, other);
 }
 
-/** LaunchRollingCutterEffect (GameModePackets.cpp): the rolling cutter's count on the actor */
+/** LaunchRollingCutterEffect: the rolling cutter's count on the actor */
 function rollingCutter(context, actor) {
 	rt.LaunchRollingCutterEffect(actor);
 }
 
-/** g_effectMgr->Spawn on the target's id from the packet, whether it is in sight or not */
+/** spawns an effect on the target's id from the packet, whether it is in sight or not */
 function spawnOnTargetId(effectId, delay) {
 	return context => spawnOn(context.targetAid, effectId, delay);
 }
 
-/** CWorld::GetSkillByAID: the skill unit (a trap) of the packet's target id */
+/** the skill unit (a trap) of the packet's target id */
 function skillUnit(context) {
 	return context.mode.scene.GetSkillByAID(context.targetAid);
 }
@@ -308,7 +308,7 @@ function healNumber(actor, value, color) {
 
 // ---------------------------------------------------------------- the written-out cases
 
-/** CGameMode::LaunchTargetEffect: an effect flying from the caster to the target, false if none could start */
+/** an effect flying from the caster to the target, false if none could start */
 function LaunchTargetEffect(effectId, source, target, argument) {
 	if (!source || !target) {
 		return false;
@@ -368,7 +368,7 @@ const TETRA_CORNERS = [
 	[-1, -1],
 	[-1, 1]
 ];
-/** Tetra Vortex's scatter starts a cell (g_fireflyModeFive, 5) toward -z of the target */
+/** Tetra Vortex's scatter starts 5 units toward -z of the target */
 const TETRA_SCATTER_SHIFT = 5;
 
 /**
@@ -673,8 +673,8 @@ function abrSupport(effectId, aura) {
 }
 
 /**
- * the elementals' protections: the effect on the target and on its summoner (CGameActor::emblemVersion holds a
- * summoned elemental's master), with the summoner's sound. The client reads the target's summoner without checking
+ * the elementals' protections: the effect on the target and on its summoner (a summoned elemental's master is held
+ * in the actor), with the summoner's sound. The client reads the target's summoner without checking
  * the target: it fails (throws) when the target is out of sight.
  */
 function summonerShield(effectId, soundName) {
@@ -1780,10 +1780,10 @@ for (const skillId of NO_EFFECT) {
 /** the skills with a case of their own in the switch (the rest draw their SkillEffectInfoList.lub row) */
 export const SKILL_USE_EFFECT_IDS = [...CASE_BY_SKILL.keys()].sort((a, b) => a - b);
 
-/** the game mode's methods (CGameMode::SkillUseEffect, CGameMode::LaunchTargetEffect), called on it */
+/** the game mode's methods (the skill use effect and the target effect), called on it */
 export const SkillUseEffectMethods = {
 	/**
-	 * ReceiveSkillUse's effect switch
+	 * The effect switch of ZC_USE_SKILL
 	 *
 	 * @param {number} skillId
 	 * @param {number} level the packet's level (a heal's amount)

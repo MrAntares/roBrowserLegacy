@@ -286,7 +286,7 @@ Rodex.toggle = function toggle() {
  */
 Rodex.open = function open() {
 	const isOpen = this.__active && this._host && this._host.style.display !== 'none';
-	// not while the rune tablet is open (UIOpenMailBoxWnd)
+	// not while the rune tablet is open
 	const RuneSystem = UIManager.components.RuneSystem;
 	if (!isOpen && RuneSystem && RuneSystem.__active) {
 		ChatBox.addText(

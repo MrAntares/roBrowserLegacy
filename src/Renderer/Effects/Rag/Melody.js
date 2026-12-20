@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/Melody.js
  *
  * The note that bobs over a character after Reverberation (EF_BOT_REVERB, its halo white; EF_BOT_REVERB2, blue; the
- * new one, EF_NEW_REVERBERATION, added, with white ripples), 3 ids (CRagEffect's TexturedDrop, its PP_HOVER_FOLLOW
- * primitive moved by PrimHoverFollow and drawn by RenderJitterQuads; the ripples WhiteRingRippleSized's, CastRing's).
+ * new one, EF_NEW_REVERBERATION, added, with white ripples), 3 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/MelodyDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: the note facing the camera, 6 across, breathing 5% in and out (5 degrees a tick), 6 above the
  * character's feet and bobbing 3 up and down (1 degree a tick), blended, at alpha 120; and four copies of it at half

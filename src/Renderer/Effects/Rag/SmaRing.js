@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/SmaRing.js
  *
- * The comet trails' rings (EF_SMA2, EF_SMA_BLACK2), 2 ids (CRagEffect's TexturedBlueRing and BlueRingStack, their
- * PP_SMA2 primitive drawn by RenderSMA2).
+ * The comet trails' rings (EF_SMA2, EF_SMA_BLACK2), 2 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/SmaRingDiff.test.js checks it against
- * the reference port of its CRagEffect cases, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: where the trail (Sma.js) was when it launched them (the effect's deltaPos), three open rings of
  * effect\ring_blue.tga, each 315 degrees of a circle in 21 steps, the texture's width along it: 3.4, 3.6 and 3.8 out

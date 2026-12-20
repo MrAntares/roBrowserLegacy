@@ -1,7 +1,7 @@
 /**
  * UI/Components/QuickSlot/QuickSlotLogic.js
  *
- * The quick slot bar's rules (UIQuickSlotWnd, CSession::SetHotkeyEntry),
+ * The quick slot bar's rules (setting a hotkey entry),
  * kept apart from the DOM: where its two slots are, what may go in them and
  * how a new entry replaces an old one.
  *
@@ -14,7 +14,7 @@ import ItemType from 'DB/Items/ItemType.js';
 export const FIRST_INDEX = 36;
 export const SLOTS = 2;
 
-/** UIQuickSlotWnd's size (wndInfo.lub, UIQuikSlotWnd) */
+/** the bar's size (wndInfo.lub) */
 export const WIDTH = 77;
 export const HEIGHT = 34;
 
@@ -25,11 +25,11 @@ export const DEFAULT_Y = 0;
 /** Space left between the skill bar and the quick slots when placed beside it */
 export const DEFAULT_GAP = 4;
 
-/** Right of this the bar is a handle that moves it (OnLBtnDown: x > 59) */
+/** Right of this the bar is a handle that moves it (a left click at x > 59) */
 export const HANDLE_X = 60;
 
 /**
- * SlotX: a slot's left edge
+ * A slot's left edge
  *
  * @param {number} slot
  * @return {number}
@@ -39,7 +39,7 @@ export function slotX(slot) {
 }
 
 /**
- * LookupClientItem(id, requireIdentified): the first identified copy of an
+ * The first identified copy of an
  * item in the inventory, so an unidentified one does not hide it
  *
  * @param {Array<object>} list - inventory items
@@ -99,7 +99,7 @@ export function defaultPosition(bar, screenWidth) {
 }
 
 /**
- * The items DragAndDrop takes: identified, and usable, ammunition or
+ * The items a drag and drop takes: identified, and usable, ammunition or
  * equipment that has a place to be worn
  *
  * @param {object} item - inventory item
@@ -125,7 +125,7 @@ export function acceptsItem(item) {
 }
 
 /**
- * CSession::SetHotkeyEntry: put an entry in a slot. An entry already on the
+ * Put an entry in a slot. An entry already on the
  * bar that is the same (same skill and level, or the same item) is cleared
  * first, so a thing is never on the bar twice; a skill without levels is
  * the same whatever level it was saved with.
@@ -161,7 +161,7 @@ export function setEntry(entries, isSkill, id, count, slot, usesLevel = () => tr
 }
 
 /**
- * SkillUseTextFlat: "Name Use Lv 5 (Sp : 25)"
+ * "Name Use Lv 5 (Sp : 25)"
  *
  * @param {string} name
  * @param {number} level

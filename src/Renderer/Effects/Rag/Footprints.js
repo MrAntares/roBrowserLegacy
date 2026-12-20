@@ -2,11 +2,9 @@
  * Renderer/Effects/Rag/Footprints.js
  *
  * A footprint on the ground: EF_FOOT and EF_FOOT2 (a left and a right one), EF_FOOT3 and EF_FOOT4 (bigger ones), 4
- * ids (CRagEffect's TexturedRise, its PP_FOOT primitive drawn by RenderSizedSquare).
+ * ids (a PP_FOOT primitive).
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/FootprintsDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * The footprint's picture lies on a square just above the ground under the character, turned the way the record
  * gives (its target's x), and follows it; it starts at 150 and fades by one every other tick. The small ones are
@@ -107,7 +105,7 @@ export class Footprint extends Primitive {
 		}
 	}
 
-	/** two triangles of a picture (the client's RenderTeiRect), on the footprint's place */
+	/** two triangles of a picture, on the footprint's place */
 	quad([one, two, three, four], blend, out) {
 		const channels = this.state.master.state.colorChannels;
 		const [red, green, blue] = [255, 255, 255].map((value, channel) =>

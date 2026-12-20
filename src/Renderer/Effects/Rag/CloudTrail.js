@@ -4,12 +4,9 @@
  * Trails streaking from behind a character toward what it strikes: Triple Attack's clouds (EF_TRIPLEATTACK, yellow),
  * its fourth blow's (EF_TRIPLEATTACK4, blue, on top), Dark Piercing's (EF_DARKPIERCING, grey, on top, wider and much
  * longer), and the thin white and pink streaks of its second and third blows (EF_TRIPLEATTACK2, EF_TRIPLEATTACK3),
- * 5 ids (CRagEffect's CloudDrift, CloudBurst, CloudSpread, AlphaCenterTrail and AlphaCenterStream, their
- * PP_TRIPLEATTACK primitives drawn by RenderPentaRing).
+ * 5 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/CloudTrailDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sounds, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: at each of the effect's first ticks (2 for the clouds, 4 and 9 for the streaks), four trails, from a
  * random spot near the character (3 to either side; Dark Piercing's 15, the streaks' 4), a little behind it (up to

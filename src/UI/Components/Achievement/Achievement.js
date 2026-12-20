@@ -1,11 +1,9 @@
 /**
  * UI/Components/Achievement/Achievement.js
  *
- * The achievement window (UIAchievementWnd, WID_ACHIEVEMENTWND): an upper bar
- * (UIAchUpperWnd), the tabs (UIAchTab), the list (UIAchListWnd), the details
- * (UIAchViewWnd) and the summary (UIAchSummaryWnd), each drawn as its Paint
- * draws it. Clicking a row's icon follows the achievement in the tracing
- * window (UIAchTracingWnd).
+ * The achievement window (WID_ACHIEVEMENTWND): an upper bar, the tabs, the list, the details
+ * and the summary, each drawn as the client draws it. Clicking a row's icon follows the achievement in the tracing
+ * window.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -70,13 +68,13 @@ const COLOR = {
 	TRACING_FULL: '#FFFF64' // 0x64FFFF
 };
 
-/** UICustomGageBar(): the default colours, and the ones the lists and summary give it */
+/** The gauge bar: the default colours, and the ones the lists and summary give it */
 const GAUGE_DEFAULT = { bar: '#527BCE', background: '#FFFFFF', outer: '#E7E7EF', inner: '#ADADAD' };
 const GAUGE_BLUE = { bar: '#718AC7', background: '#FFFFFF', outer: '#FFFFFF', inner: '#96A8DA' };
 
-/** UIAchListWnd::Create(320, 405, 5) */
+/** The list: created at 320 x 405, 5 */
 const LIST = { WIDTH: 320, HEIGHT: 405, ROWS: 5, ROW_HEIGHT: 81, SCROLL_WIDTH: 11 };
-/** UIAchTV: UITextViewer's line height */
+/** The text box's line height */
 const TV_LINE_HEIGHT = 18;
 
 const _bitmaps = {};
@@ -113,7 +111,7 @@ function loadBitmap(path, callback) {
 	_bitmaps[path].waiting.push(callback);
 }
 
-/** UIWindow::DrawBitmap */
+/** Draws a bitmap, as the client does */
 function bitmap(parent, path, x, y) {
 	const el = document.createElement('div');
 	el.className = 'bmp';
@@ -129,7 +127,7 @@ function bitmap(parent, path, x, y) {
 }
 
 /**
- * UIWindow::DrawTextAt and friends
+ * Draws text at a place, as the client does
  *
  * @param {HTMLElement} parent
  * @param {number} x
@@ -139,7 +137,7 @@ function bitmap(parent, path, x, y) {
  * @param {number} [style.size] font height, 12 by default
  * @param {boolean} [style.bold]
  * @param {string} [style.color]
- * @param {boolean} [style.outlined] DrawOutlinedText with a white outline
+ * @param {boolean} [style.outlined] drawn with a white outline
  * @param {'left'|'center'|'right'} [style.align] center: within `width` from x; right: ending at x
  * @param {number} [style.width]
  */
@@ -167,14 +165,14 @@ function text(parent, x, y, str, style = {}) {
 }
 
 /**
- * UICustomGageBar
+ * The gauge bar
  */
 function gauge(parent, x, y, width, height, colors, value, maximum, label) {
 	const el = document.createElement('div');
 	el.className = 'gauge';
 	Object.assign(el.style, { left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px' });
 	parent.appendChild(el);
-	// UICustomGageBar::Paint draws nothing for a value out of range
+	// The gauge bar draws nothing for a value out of range
 	if (value < 0 || maximum < 0 || value > maximum) {
 		return el;
 	}
@@ -196,7 +194,7 @@ function gauge(parent, x, y, width, height, colors, value, maximum, label) {
 		fill.style.top = '1px';
 		el.appendChild(fill);
 	}
-	// UICustomGageBar::OnMouseHover: "%s( %d / %d )" 20px above
+	// The gauge bar on mouse hover: "%s( %d / %d )" 20px above
 	el.addEventListener('mouseenter', () => {
 		const rect = el.getBoundingClientRect();
 		showButtonTooltip(`${label || ''}( ${value} / ${maximum} )`, rect.left, rect.top - 20);
@@ -253,7 +251,7 @@ class AchievementComponent extends GUIComponent {
 		list.addEventListener('mousedown', event => this.onListDown(event));
 		list.addEventListener('wheel', event => {
 			event.preventDefault();
-			// UIAchListWnd::OnWheel: three rows
+			// The list on the wheel: three rows
 			if (this.ids.length > LIST.ROWS) {
 				this.scrollList('line', event.deltaY > 0 ? 3 : -3);
 			}
@@ -264,7 +262,7 @@ class AchievementComponent extends GUIComponent {
 	}
 
 	onAppend() {
-		// UIWindowMgr::EnsureWindow(WID_ACHIEVEMENTWND): centred, on the summary
+		// WID_ACHIEVEMENTWND is ensured: centred, on the summary
 		this._host.style.left = Math.trunc((Renderer.width - 750) / 2) + 'px';
 		this._host.style.top = Math.trunc((Renderer.height - 468) / 2) + 'px';
 		this.group = 0;
@@ -292,7 +290,7 @@ class AchievementComponent extends GUIComponent {
 		}
 	}
 
-	/** CAchievementMgr, rebuilt when the table is cleared or loaded again (another server) */
+	/** The achievement manager, rebuilt when the table is cleared or loaded again (another server) */
 	getTable() {
 		const version = DB.getAchievementTableVersion();
 		if (!this.table || this._tableVersion !== version) {
@@ -307,7 +305,7 @@ class AchievementComponent extends GUIComponent {
 	}
 
 	/**
-	 * UIAchievementWnd::SelectTab
+	 * Selects a tab
 	 */
 	selectTab(group, sub) {
 		const root = this.getRoot();
@@ -321,7 +319,7 @@ class AchievementComponent extends GUIComponent {
 		this.refresh();
 	}
 
-	/** UIAchListWnd::SetAchievements */
+	/** Sets the list's achievements */
 	setAchievements() {
 		const table = this.getTable();
 		this.ids = listOrder(table.groupAchievements(this.group, this.sub), table, this.records(), this.mode);
@@ -360,7 +358,7 @@ class AchievementComponent extends GUIComponent {
 		this.refresh();
 	}
 
-	/** SetAchievements again, without moving the view or the scroll bar */
+	/** setAchievements again, without moving the view or the scroll bar */
 	reorderAchievements() {
 		const table = this.getTable();
 		this.ids = listOrder(table.groupAchievements(this.group, this.sub), table, this.records(), this.mode);
@@ -370,7 +368,7 @@ class AchievementComponent extends GUIComponent {
 	}
 
 	/**
-	 * UIAchievementWnd::SelectAchievement: its tab, then its row
+	 * Selects an achievement: its tab, then its row
 	 */
 	selectAchievement(id) {
 		const tab = this.getTable().findTab(id);
@@ -378,7 +376,7 @@ class AchievementComponent extends GUIComponent {
 			return;
 		}
 		this.selectTab(tab.group, tab.sub);
-		// UIAchListWnd::SelectAchievementById
+		// Selects an achievement of the list by its id
 		let index = this.ids.indexOf(Number(id));
 		if (index === -1 && this.mode !== LIST_MODE.ALL) {
 			// Not copied: the client selects past the end and shows an empty view
@@ -406,7 +404,7 @@ class AchievementComponent extends GUIComponent {
 
 	// ---------------------------------------------------------------- upper
 
-	/** UIAchUpperWnd::Paint */
+	/** Paints the upper bar */
 	paintUpper() {
 		const upper = this.getRoot().querySelector('.upper');
 		upper.innerHTML = '';
@@ -433,7 +431,7 @@ class AchievementComponent extends GUIComponent {
 				});
 				radio.addEventListener('mousedown', event => {
 					event.stopPropagation();
-					// UIAchUpperWnd::SendMsg(ID_RADIOBTN): the list again, in this mode
+					// On the radio button: the list again, in this mode
 					this.mode = index;
 					this.selectTab(this.group, this.sub);
 				});
@@ -458,7 +456,7 @@ class AchievementComponent extends GUIComponent {
 		gauge(upper, 47, 24, 84, 10, GAUGE_DEFAULT, current, next, DB.getMessage(MSI.NEXT_GRADE));
 	}
 
-	/** UIAchTab::Label; the upper bar shows the total's name on the summary */
+	/** A tab's label; the upper bar shows the total's name on the summary */
 	tabLabel(group, sub) {
 		const tab = ACHIEVEMENT_TABS[group];
 		if (!tab) {
@@ -469,7 +467,7 @@ class AchievementComponent extends GUIComponent {
 
 	// ---------------------------------------------------------------- tab
 
-	/** UIAchTab::UpdateScrollBar */
+	/** Updates a tab's scroll bar */
 	updateTabScroll() {
 		const tab = this.getRoot().querySelector('.tab');
 		if (!this.tabScrollBar) {
@@ -483,7 +481,7 @@ class AchievementComponent extends GUIComponent {
 		this.tabScrollBar.setPosition(overflow ? this.tabScroll : 0);
 	}
 
-	/** UIAchTab::SendMsg(UM_SCROLLVERT...) */
+	/** A tab's UM_SCROLLVERT... */
 	scrollTab(kind, value) {
 		const count = ACHIEVEMENT_TABS[this.group].subs.length;
 		if (count <= TAB.VISIBLE_SUBS) {
@@ -502,7 +500,7 @@ class AchievementComponent extends GUIComponent {
 		return this.tabScroll - previous;
 	}
 
-	/** UIAchTab::Paint, DrawGroup */
+	/** Paints a tab and its groups */
 	paintTab() {
 		const tab = this.getRoot().querySelector('.tab');
 		tab.querySelectorAll(':scope > :not(.ach-scrollbar)').forEach(el => el.remove());
@@ -517,7 +515,7 @@ class AchievementComponent extends GUIComponent {
 				y += subsShown;
 			}
 			const name = DB.getMessage(entry.msg);
-			// textY = (groupHeight - TextHeight) / 2 + y
+			// textY = (groupHeight - text height) / 2 + y
 			const textY = y + Math.trunc((TAB.GROUP_HEIGHT - 14) / 2);
 			if (group === this.group) {
 				bitmap(layer, 'achievement_re/tab_press.bmp', 0, y);
@@ -564,7 +562,7 @@ class AchievementComponent extends GUIComponent {
 		return hit;
 	}
 
-	/** UIAchTab::OnLBtnDown: NotifySelection */
+	/** A tab's left button down: notifies the selection */
 	onTabDown(event) {
 		if (event.target.closest('.ach-scrollbar')) {
 			return;
@@ -580,7 +578,7 @@ class AchievementComponent extends GUIComponent {
 		this.selectTab(hit.group, hit.sub);
 	}
 
-	/** UIAchTab::OnMouseMove */
+	/** A tab's mouse move */
 	onTabMove(event) {
 		const hit = this.tabHit(event) || { group: -1, sub: -1 };
 		if (hit.group !== this.hoverGroup || hit.sub !== this.hoverSub) {
@@ -592,7 +590,7 @@ class AchievementComponent extends GUIComponent {
 
 	// ---------------------------------------------------------------- list
 
-	/** UIAchListWnd::UpdateScroll */
+	/** Updates the list's scroll */
 	updateListScroll() {
 		const list = this.getRoot().querySelector('.list');
 		if (!this.listScroll) {
@@ -605,7 +603,7 @@ class AchievementComponent extends GUIComponent {
 		this.listScroll.setPosition(this.firstRow);
 	}
 
-	/** UIAchListWnd::SendMsg(UM_SCROLLVERT...) */
+	/** The list's UM_SCROLLVERT... */
 	scrollList(kind, value) {
 		const previous = this.firstRow;
 		if (kind === 'pageUp') {
@@ -620,7 +618,7 @@ class AchievementComponent extends GUIComponent {
 		return this.firstRow - previous;
 	}
 
-	/** UIAchListWnd::Paint */
+	/** Paints the list */
 	paintList() {
 		const list = this.getRoot().querySelector('.list');
 		list.querySelectorAll(':scope > :not(.ach-scrollbar)').forEach(el => el.remove());
@@ -675,7 +673,7 @@ class AchievementComponent extends GUIComponent {
 			}
 		}
 
-		// UIAchListWnd::Create: a 30 x 30 button over each row's icon (UM_COMMAND: track it)
+		// On creating the list: a 30 x 30 button over each row's icon (UM_COMMAND: track it)
 		for (let row = 0; row < LIST.ROWS; row++) {
 			const index = this.firstRow + row;
 			if (index >= this.ids.length) {
@@ -692,7 +690,7 @@ class AchievementComponent extends GUIComponent {
 	}
 
 	/**
-	 * UIAchListWnd::SendMsg(UM_COMMAND): CSession::ToggleTrackedAchievement
+	 * The list's UM_COMMAND: toggles the tracked achievement
 	 */
 	toggleTracking(id) {
 		const result = toggleTracked(id, this.getTable(), this.records());
@@ -714,7 +712,7 @@ class AchievementComponent extends GUIComponent {
 		this.paintList();
 	}
 
-	/** UIAchListWnd::OnLBtnDown */
+	/** The list's left button down */
 	onListDown(event) {
 		if (event.target.closest('.ach-scrollbar')) {
 			return;
@@ -739,7 +737,7 @@ class AchievementComponent extends GUIComponent {
 
 	// ---------------------------------------------------------------- view
 
-	/** UIAchViewWnd::UpdateInfo and Paint */
+	/** Updates and paints the details */
 	paintView() {
 		const view = this.getRoot().querySelector('.view');
 		view.innerHTML = '';
@@ -754,7 +752,7 @@ class AchievementComponent extends GUIComponent {
 		}
 		text(view, 15, 14, info.title, { bold: true, color: COLOR.TEXT });
 
-		// the description: a UIAchTV at (12, 34), 300 x 60, outlined
+		// the description: a text box at (12, 34), 300 x 60, outlined
 		this.textViewer(view, 12, 34, 60, wrapRichText(info.description, 50), {
 			color: COLOR.DESCRIPTION,
 			outlined: true
@@ -782,7 +780,7 @@ class AchievementComponent extends GUIComponent {
 				underline: done,
 				width: 280
 			});
-			// UIAchTV::OnLBtnDown: an objective that is an achievement of its own opens it
+			// On a click on the objectives: an objective that is an achievement of its own opens it
 			if (reward.conditionId !== -1) {
 				viewer.style.pointerEvents = 'auto';
 				viewer.addEventListener('mousedown', event => {
@@ -827,7 +825,7 @@ class AchievementComponent extends GUIComponent {
 	}
 
 	/**
-	 * UIAchTV::Paint: the lines that fit, at (3, 18 * row + 4); "underline" is
+	 * The objectives' paint: the lines that fit, at (3, 18 * row + 4); "underline" is
 	 * a 1px line across the middle of the text
 	 */
 	textViewer(parent, x, y, height, lines, style) {
@@ -860,7 +858,7 @@ class AchievementComponent extends GUIComponent {
 	}
 
 	/**
-	 * UIAchViewWnd: the rewards' UIToolTipBitmapWnd, centred at y 304, 70px apart
+	 * The details' rewards (tool tip bitmaps), centred at y 304, 70px apart
 	 */
 	paintRewards(view, info) {
 		if (!hasReward(info)) {
@@ -871,7 +869,7 @@ class AchievementComponent extends GUIComponent {
 			rewards.push({ file: 'reward_title', tooltip: DB.getTitleString(info.reward.titleId) });
 		}
 		if (info.reward.buffId > 0) {
-			// GetStateIconDescript(buff, 1): the state's first line
+			// the state's first line
 			const state = StatusInfo[info.reward.buffId];
 			const line = state && state.descript && state.descript[0] ? state.descript[0][0] : '';
 			rewards.push({ file: 'reward_buff', tooltip: String(line || '').replace(/\^[0-9a-fA-F]{6}/g, '') });
@@ -891,7 +889,7 @@ class AchievementComponent extends GUIComponent {
 				if (item && item.identifiedResourceName) {
 					bitmap(el, `item/${item.identifiedResourceName}.bmp`, 20, 15);
 				}
-				// UIToolTipBitmapWnd::OnRBtnDown on the icon: the item's description
+				// A right click on the icon: the item's description
 				el.addEventListener('contextmenu', event => {
 					event.preventDefault();
 					event.stopPropagation();
@@ -923,7 +921,7 @@ class AchievementComponent extends GUIComponent {
 
 	// ---------------------------------------------------------------- summary
 
-	/** UIAchSummaryWnd::UpdateInfo and Paint */
+	/** Updates and paints the summary */
 	paintSummary() {
 		const summary = this.getRoot().querySelector('.summary');
 		summary.innerHTML = '';
@@ -981,7 +979,7 @@ class AchievementComponent extends GUIComponent {
 				outlined: true
 			});
 
-			// The title is a UITextButton at (62, 325): it opens the achievement
+			// The title is a text button at (62, 325): it opens the achievement
 			const link = document.createElement('span');
 			link.className = 'text-button';
 			link.style.left = offset + 62 + 'px';

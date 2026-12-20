@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/Dance.js
  *
  * Sparkles rising round a dancing character as it flickers pink or violet: EF_DANCE1 (pink), EF_DANCE2 (violet) and
- * EF_ENERVATION7 (violet, with Masquerade's falling sparkles as well), 3 ids (CRagEffect's RisingSparkles and
- * TintedRisingSparkles, their PP_3DCROSSTEXTURE primitives drawn as StatusChange's Sparkle).
+ * EF_ENERVATION7 (violet, with Masquerade's falling sparkles as well), 3 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/DanceDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with what it does to
- * the character, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: on every even tick a sparkle (effect\ac_center2.tga) 3 to 9 out from the character and 5 up, rising,
  * 3 to 9 wide, fading in over 20 ticks and out over its last 20 of 50: red with a random green and blue alike (pink),

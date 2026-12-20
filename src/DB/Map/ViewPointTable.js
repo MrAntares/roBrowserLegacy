@@ -1,7 +1,7 @@
 /**
  * DB/Map/ViewPointTable.js
  *
- * The client's per-map camera (`data\viewpointtable.txt`, CSession::LoadMapViewParameters): for a listed map the
+ * The client's per-map camera (`data\viewpointtable.txt`): for a listed map the
  * camera's distance, yaw and pitch are held to the map's own ranges and set to its own values on entry.
  *
  * A record is the map name and nine values, each closed by '#':
@@ -63,7 +63,7 @@ function toInt16(value) {
 }
 
 /**
- * The key the client looks a map up by (CSession::GetMapViewParameters): an instance copy `xxxx1@name` loses the
+ * The key the client looks a map up by: an instance copy `xxxx1@name` loses the
  * three characters four before its '@'
  *
  * @param {string} mapname `prontera.rsw` or `prontera.gat`

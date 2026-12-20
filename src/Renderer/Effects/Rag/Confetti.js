@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/Confetti.js
  *
- * The wedding's confetti (EF_COLORPAPER, with its sound, and EF_COLORPAPER2, without), 2 ids (CRagEffect's
- * WeddingBurst, its PP_COLORPAPER primitives drawn by RenderColorPaper).
+ * The wedding's confetti (EF_COLORPAPER, with its sound, and EF_COLORPAPER2, without), 2 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/ConfettiDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: fifty handfuls of four little squares of paper, each its own colour, falling from 110 to 160 above a spot near the
  * character (up to 50 each way) and tumbling, two degrees a tick. Each falls at its own speed, brightening 5 a tick

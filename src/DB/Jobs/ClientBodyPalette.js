@@ -3,7 +3,7 @@
  */
 
 /**
- * The palette the client draws (CPc::SetBodyPalette runs the value through CSession::GetBodyStyle): 2 and up as
+ * The palette the client draws: 2 and up as
  * sent, and any value with a 2nd-job costume body (4332..4349); otherwise 0 and 1 both mean palette 1 for High
  * Novice to High Thief and the sprite's own palette for everyone else.
  *

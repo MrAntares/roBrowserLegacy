@@ -4,8 +4,7 @@
  * A map's wind: effect id 2343 (EF_WIND_EFFECT), placed by a map's .rsw (the Hero's Trace maps, 1@whl,
  * herosria, kindlbrk and many more) and set up by the map's EffectTool script (SetWindEffectInfo).
  *
- * Written for roBrowser to draw what the official client draws. It is checked quad by quad against the
- * reference port of the client's wind, frame by frame (tests/renderer/MapWindDiff.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * How the wind behaves:
  * - It is `ringCount` rings (4 unless the script says otherwise) stacked `height` units high, each of 21
@@ -247,7 +246,7 @@ function transformPoint(m, point) {
 	};
 }
 
-/** RenderPrimitive::RenderPrimitive: its own quad, a triangle strip */
+/** The primitive's own quad, a triangle strip */
 function makePrimitive() {
 	const primitive = rt.g_renderer.primitives.AcquireLocal();
 	primitive.primitiveType = 5;

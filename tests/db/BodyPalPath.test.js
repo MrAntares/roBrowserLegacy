@@ -24,7 +24,7 @@ describe('DB.getBodyPalPath', () => {
 	});
 });
 
-// EquipmentResourceMgr::GetBodyPalName / GetHeadPalName: a Doram's palettes are under palette/도람족 (cp949)
+// A Doram's palettes are under palette/도람족 (cp949)
 describe("a Doram's palettes", () => {
 	const DORAM = '\xb5\xb5\xb6\xf7\xc1\xb7';
 
@@ -41,7 +41,7 @@ describe("a Doram's palettes", () => {
 	});
 });
 
-// CSession::NormalizeHead and EquipmentResourceMgr::GetHeadName (HeadResources.cpp)
+// The client's head normalisation and head name
 describe("a human's head 0 and out-of-range heads", () => {
 	it('reads head 0\'s palette from the job\'s default head', () => {
 		// Acolyte (4) -> head 5, Swordman (1) -> head 2, a Knight (7) -> head 1
@@ -56,7 +56,7 @@ describe("a human's head 0 and out-of-range heads", () => {
 	});
 });
 
-// CSession's m_palJobNames: a dyed rider keeps the dye on the newer cash mounts and on the Druid group
+// The palette job names: a dyed rider keeps the dye on the newer cash mounts and on the Druid group
 describe('the expanded 4th job and Druid group palettes', () => {
 	it('names a palette for every new cash mount', () => {
 		for (const [job, name] of [
@@ -82,7 +82,7 @@ describe('the expanded 4th job and Druid group palettes', () => {
 	});
 });
 
-// CSession::GetRidingJob of the effective job: the forms ride the Druid's mount, whoever is in them
+// The riding job of the effective job: the forms ride the Druid's mount, whoever is in them
 describe('the cash mount of a rider in a form', () => {
 	it("is the Druid's for a Werewolf or Wereraptor of any Druid-group job", () => {
 		for (const job of [JobId.DRUID, JobId.KARNOS, JobId.ALITEA]) {

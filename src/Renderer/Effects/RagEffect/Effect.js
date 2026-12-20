@@ -1,15 +1,14 @@
 /**
  * Renderer/Effects/RagEffect/Effect.js
  *
- * What every hand-written effect (the classes in Rag/ and Emitter/) starts from: the client's CRagEffect, an effect
+ * What every hand-written effect (the classes in Rag/ and Emitter/) starts from: the client's effect, an effect
  * id played on an actor or a spot, with its primitives (Primitive.js). Each subclass plays its id itself (OnProcess);
- * this gives it the client's starting state (CRagEffect's constructor and the common part of Init), its ticks with
+ * this gives it the client's starting state (its constructor and the common part of Init), its ticks with
  * its primitives' (tick), the messages the game sends it (SendMsg), its primitives' launch (LaunchEffectPrim),
- * whether it may be seen (PartyEffectVisible), the .str layers it draws (Render, RenderAniClip), and CRenderObject's
+ * whether it may be seen (PartyEffectVisible), the .str layers it draws (Render, RenderAniClip), and the client's
  * facing and distance (ObjectGeometry.js). It also keeps which class plays which id (registerRagEffect).
  *
- * Written for roBrowser from the client's RagEffect.cpp, EffectPrim.cpp and EffectVisibility.cpp. The generated
- * port of CRagEffect (tests/reference/RagEffect.js, tests/reference/gen/RagEffect.gen.js) stays the reference the tests compare against, and plays
+ * Written for roBrowser from the client's effect code. The converted effect code plays
  * the one id with no class here (EF_STATUS_STATE, the status icon column).
  */
 
@@ -25,7 +24,7 @@ import {
 } from './CppRuntime.js';
 import { EF, LIFETIME } from './RagEffectData.js';
 import { ObjectGeometry, transformVert } from './ObjectGeometry.js';
-// the afterimages and hallucinations some effects put in the world (CBlurPC, CHalluPC...)
+// the afterimages and hallucinations some effects put in the world
 import './Afterimage.js';
 
 const f = Math.fround;
@@ -50,10 +49,10 @@ export function registeredEffect(id) {
 }
 
 /**
- * new CRagEffect for an id, of the class written for it; an id with none (EF_STATUS_STATE: roBrowser shows the status
+ * new client effect for an id, of the class written for it; an id with none (EF_STATUS_STATE: roBrowser shows the status
  * icons in its own UI) gets a plain Effect, which draws nothing and ends on its first tick
  *
- * @param {object} parent EffectActor
+ * @param {object} parent the actor the effect follows
  * @param {number} id EF_*
  * @param {object} [deltaPos] vec3
  * @return {Effect}
@@ -64,7 +63,7 @@ export function createEffect(parent, id, deltaPos) {
 }
 
 /**
- * The client's ActorEffectVisible (EffectVisibility.cpp): whether an actor's effects show. Anything but a character
+ * The client's check of whether an actor's effects show. Anything but a character
  * shows them; the player's own, and a party member's in PvP, always (unless restricted); others as the actor says.
  *
  * @param {object} actor
@@ -90,7 +89,7 @@ function actorEffectVisible(actor, restricted) {
 }
 
 /**
- * The client's SetAniClipCorners (RagEffect.cpp): a .str layer's four corners and texture coordinates, its corners
+ * A .str layer's four corners and texture coordinates, its corners
  * ordered so its quad is never turned inside out
  *
  * @param {Array} vertices the quad's four
@@ -111,16 +110,16 @@ function setAniClipCorners(vertices, transform) {
 
 export default class Effect {
 	/**
-	 * new CRagEffect, then its Init
+	 * new effect, then its Init
 	 *
-	 * @param {object} parent EffectActor: { render: RenderObjectState }, position in client units
+	 * @param {object} parent the actor followed: { render: RenderObjectState }, position in client units
 	 * @param {number} id EF_*
 	 * @param {object} [deltaPos] vec3
 	 */
 	constructor(parent, id, deltaPos = { x: 0, y: 0, z: 0 }) {
 		/** @var {object} RagEffectState */
 		this.state = makeStruct('RagEffectState');
-		/** @var {object} RenderObjectState (CRenderObject) */
+		/** @var {object} RenderObjectState */
 		this.render = makeStruct('RenderObjectState');
 		this.Construct();
 		if (parent) {
@@ -138,7 +137,7 @@ export default class Effect {
 		if (this.alive !== false) {
 			this.alive = !!this.OnProcess();
 			if (!this.alive) {
-				// ~CRagEffect: HandleMasterMessage tells each primitive its master is gone
+				// On destruction, HandleMasterMessage tells each primitive its master is gone
 				for (const prim of this.state.primList) {
 					prim.HandleMasterMessage(null, 0x18, 0, 0, 0, 0, 0, 0, 0);
 				}
@@ -172,7 +171,7 @@ export default class Effect {
 		return false;
 	}
 
-	/** CRagEffect's constructor: the state every effect starts from */
+	/** The constructor: the state every effect starts from */
 	Construct() {
 		const state = this.state;
 		Object.assign(state, {
@@ -205,7 +204,7 @@ export default class Effect {
 	}
 
 	/**
-	 * CRagEffect::Init: its id, its actor and place, its lifetime, and its offset. (The ids that play a .str have
+	 * Init: its id, its actor and place, its lifetime, and its offset. (The ids that play a .str have
 	 * MapStrEffect's own.)
 	 *
 	 * @param {object} parent
@@ -229,7 +228,7 @@ export default class Effect {
 	}
 
 	/**
-	 * CRagEffect::LaunchEffectPrim: a primitive of its own class, set up, listed and put in the scene
+	 * LaunchEffectPrim: a primitive of its own class, set up, listed and put in the scene
 	 *
 	 * @param {number} type PP_*
 	 * @param {object} deltaPos vec3
@@ -245,7 +244,7 @@ export default class Effect {
 	}
 
 	/**
-	 * CRagEffect::SendMsg: what the game (or another effect) tells it
+	 * SendMsg: what the game (or another effect) tells it
 	 * - 14: a place (deltaPos), and a second (deltaPos2);
 	 * - 24: its actor is gone; 25: a primitive is done with (or, with first set, all of them);
 	 * - 44: its count, at most 50 (Tanji's size...), or, with 65535 / 65534, a body effect's colour or place;
@@ -345,7 +344,7 @@ export default class Effect {
 	}
 
 	/**
-	 * The client's CRagEffect::PartyEffectVisible: whether its effects show (the game's option for others' effects,
+	 * The client's PartyEffectVisible: whether its effects show (the game's option for others' effects,
 	 * unless it is forced; a line link's other end; its actor)
 	 *
 	 * @return {boolean}
@@ -365,7 +364,7 @@ export default class Effect {
 	}
 
 	/**
-	 * CRagEffect::Render: the layers of its .str drawn this tick, each a quad on the screen
+	 * Render: the layers of its .str drawn this tick, each a quad on the screen
 	 *
 	 * @param {object} view the camera's
 	 */
@@ -387,7 +386,7 @@ export default class Effect {
 	}
 
 	/**
-	 * CRagEffect::RenderAniClip: a .str layer's quad, in the 640 by 480 frame of the .str, scaled by how far the actor
+	 * RenderAniClip: a .str layer's quad, in the 640 by 480 frame of the .str, scaled by how far the actor
 	 * is and placed on the screen at it, turned, coloured and blended as the layer's key says
 	 *
 	 * @param {object} clip the layer
@@ -447,7 +446,7 @@ export default class Effect {
 	}
 }
 
-// CRagEffect : CRenderObject: its defaults, under what the class itself defines (RenderObjectDefaults has stubs
+// The client's effect on top of its render object: its defaults, under what the class itself defines (RenderObjectDefaults has stubs
 // such as SendMsg)
 for (const [key, value] of Object.entries({ ...RenderObjectDefaults, ...ObjectGeometry })) {
 	if (!Object.prototype.hasOwnProperty.call(Effect.prototype, key)) {
@@ -458,6 +457,6 @@ for (const [key, value] of Object.entries({ ...RenderObjectDefaults, ...ObjectGe
 // what the converted modules still in the game (ClientEffect.js) and the effects call through CppRuntime
 registerFunctions({
 	TransformVert: transformVert,
-	/** EffectLifetime (EffectTypes.cpp) */
+	/** EffectLifetime */
 	EffectLifetime: id => LIFETIME.get(id) || 0
 });

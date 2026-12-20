@@ -1,7 +1,7 @@
 /**
  * DB/CashEmotion/CashEmotionManager.js
  *
- * The emotion packs of clients from 2023-07 on (the client's CCashEmotionMgr):
+ * The emotion packs of clients from 2023-07 on:
  * Common.lub and the five files of luafiles514\Lua Files\CashEmotion run in a
  * Lua state of their own with the c_Insert* functions registered, then
  * main_emotion(). It keeps the packs, their emotions and order, the search
@@ -15,7 +15,7 @@ import Client from 'Core/Client.js';
 import TextEncoding from 'Utils/CodepageManager.js';
 import { lua } from 'DB/Loaders/LuaRuntime.js';
 
-/** CCashEmotionMgr::LoadScripts, in its order; Common.lub defines enum() */
+/** Loading the scripts, in their order; Common.lub defines enum() */
 export const CASH_EMOTION_FILES = [
 	'Common.lub',
 	'CashEmotion/CashEmotionClientSetting.lub',
@@ -30,11 +30,11 @@ const LUA_FOLDER = 'data/luafiles514/lua files/';
 /** ITEMID_NYANGVINE_FRUIT: what a pack is paid with */
 export const NYANGVINE_FRUIT = 6909;
 
-/** CCashEmotionMgr::basePackId */
+/** The base pack id */
 export const BASE_PACK = 0;
 
 /**
- * wasmoon gives Lua strings as bytes; the client reads them as UTF-8 (FromUtf8)
+ * wasmoon gives Lua strings as bytes; the client reads them as UTF-8
  *
  * @param {*} value
  * @return {string}
@@ -53,7 +53,7 @@ function luaInt(value) {
 }
 
 /**
- * CSimpleStringMgr::TransformFields: the escapes of msg_emotion.csv
+ * Field transformation: the escapes of msg_emotion.csv
  *
  * @param {string} text
  * @return {string}
@@ -79,7 +79,7 @@ export function formatMessage(format, ...args) {
 }
 
 /**
- * CashEmotionPack::IsAvailable
+ * Whether the pack is available
  *
  * @param {object} pack
  * @param {number} now - server seconds
@@ -99,7 +99,7 @@ export function isPackAvailable(pack, now) {
 	return now >= startTime && now < endTime;
 }
 
-/** _mktime32 of a yyyymmdd date at local midnight, as InsertPackInfo reads it */
+/** _mktime32 of a yyyymmdd date at local midnight, as c_InsertPackInfo reads it */
 function dateToTime(value) {
 	if (!value) {
 		return 0;
@@ -119,17 +119,17 @@ function compareTitles(a, b) {
 
 function newTables() {
 	return {
-		/** packs: id -> CashEmotionPack */
+		/** packs: id -> the pack's info */
 		packs: new Map(),
-		/** packOrder: the packs in InsertPackInfo order */
+		/** packOrder: the packs in c_InsertPackInfo order */
 		packOrder: [],
-		/** m_emotionsByPack: pack -> emotion -> CashEmotionData */
+		/** pack -> emotion id -> the emotion */
 		emotionsByPack: new Map(),
-		/** emotionOrder: pack -> emotion ids in InsertOrderList order */
+		/** emotionOrder: pack -> emotion ids in c_InsertOrderList order */
 		emotionOrder: new Map(),
-		/** m_searchIndex: name -> [pack, emotion], the first one stays */
+		/** name -> [pack, emotion], the first one stays */
 		searchIndex: new Map(),
-		/** m_emotionIds: ET_* -> emotion id */
+		/** ET_* -> emotion id */
 		emotionIds: new Map()
 	};
 }
@@ -140,19 +140,19 @@ const CashEmotionManager = {
 	/** IntendedDelay (CashEmotionClientSetting) */
 	intendedDelay: 0,
 
-	/** SetServerTime: local - server seconds */
+	/** Local - server seconds */
 	serverTimeOffset: 0,
 
-	/** SetServerTimeZone: (server bias - local bias) * 60 */
+	/** (server bias - local bias) * 60 */
 	serverTimezoneOffset: 0,
 
-	/** m_ownedPacks */
+	/** the packs owned */
 	ownedPacks: [],
 
-	/** m_expiry: pack -> expiry time (server seconds) */
+	/** pack -> expiry time (server seconds) */
 	expiry: new Map(),
 
-	/** m_unownedPacks */
+	/** the packs not owned */
 	unownedPacks: [],
 
 	/** selectedPackId: the pack picked in the Not Purchased tab */
@@ -161,7 +161,7 @@ const CashEmotionManager = {
 	/** purchaseItemId */
 	purchaseItemId: NYANGVINE_FRUIT,
 
-	/** Whether a ZC_CASH_EMOTION_LIST came: the client fills m_unownedPacks only then */
+	/** Whether a ZC_CASH_EMOTION_LIST came: the client fills the unowned packs only then */
 	listReceived: false,
 
 	/**
@@ -180,8 +180,8 @@ const CashEmotionManager = {
 };
 
 /**
- * A text of msg_emotion.csv (CSimpleStringMgr::GetString), unescaped, or of
- * msgstringtable (LookupMessage(FindMessageId(key)))
+ * A text of msg_emotion.csv, unescaped, or of
+ * msgstringtable, by the key's MSI_* name
  *
  * @param {string} key - e.g. EMSG_PURCHASE_PRICE
  * @param {?object} [emotion] - the emotion it names
@@ -192,7 +192,7 @@ CashEmotionManager.getString = function getString(key, emotion = null) {
 	return typeof text === 'string' && text ? unescapeSimpleString(text) : null;
 };
 
-/** CCashEmotionMgr::AddEmotion: try_emplace, the first one stays */
+/** Adding an emotion: try_emplace, the first one stays */
 function addEmotion(tables, packId, emotionId, name, actionIndex, frameIndex, act, spr) {
 	let table = tables.emotionsByPack.get(packId);
 	if (!table) {
@@ -206,7 +206,7 @@ function addEmotion(tables, packId, emotionId, name, actionIndex, frameIndex, ac
 	return true;
 }
 
-/** AddSearchKey */
+/** Adding a search name: the first one stays */
 function addSearchKey(tables, key, packId, emotionId) {
 	if (key && !tables.searchIndex.has(key)) {
 		tables.searchIndex.set(key, [packId, emotionId]);
@@ -214,7 +214,7 @@ function addSearchKey(tables, key, packId, emotionId) {
 }
 
 /**
- * The c_* functions LoadScripts registers. Chat shortcuts (AddShortcut) are
+ * The c_* functions the client registers for the scripts. Chat shortcuts are
  * not kept: roBrowser's chat commands do not use them.
  *
  * @param {object} tables
@@ -240,7 +240,7 @@ function luaFunctions(tables) {
 			}
 			return 1;
 		},
-		// returns the emotion's name for InsertEmotionMsgListTableAnsiText, or nil
+		// returns the emotion's name, or nil
 		c_InsertEmotionListTable(pack, emotion, key, action, frame, act, spr) {
 			const packId = luaInt(pack);
 			const emotionId = luaInt(emotion);
@@ -272,7 +272,7 @@ function luaFunctions(tables) {
 			// a chat shortcut only
 			return 1;
 		},
-		// CCashEmotionMgr::InsertEmotion: "<base name>_<pack name>"
+		// Inserting an emotion: "<base name>_<pack name>"
 		c_InsertEmotionVarientListTable(pack, emotion, action, frame, act, spr) {
 			const packId = luaInt(pack);
 			const emotionId = luaInt(emotion);
@@ -339,7 +339,7 @@ function loadFile(path) {
 }
 
 /**
- * CCashEmotionMgr::LoadScripts, once per client data
+ * Loading the scripts, once per client data
  *
  * @return {Promise<boolean>} whether the client has emotion packs
  */
@@ -414,7 +414,7 @@ CashEmotionManager.reset = function reset() {
 	this.clearOwnedPacks();
 };
 
-/** ClearOwnedPacks (and the per-login state) */
+/** Forget the owned packs (and the per-login state) */
 CashEmotionManager.clearOwnedPacks = function clearOwnedPacks() {
 	this.ownedPacks = [];
 	this.unownedPacks = [];
@@ -426,18 +426,18 @@ CashEmotionManager.clearOwnedPacks = function clearOwnedPacks() {
 	this._serverBias = undefined;
 };
 
-/** GetServerTime: seconds on the server's clock */
+/** Seconds on the server's clock */
 CashEmotionManager.getServerTime = function getServerTime(now = Math.trunc(Date.now() / 1000)) {
 	return now - this.serverTimeOffset - this.intendedDelay;
 };
 
-/** SetServerTime */
+/** The server's clock: its offset from the local one */
 CashEmotionManager.setServerTime = function setServerTime(serverTime, now = Math.trunc(Date.now() / 1000)) {
 	this.serverTimeOffset = now - serverTime;
 };
 
 /**
- * SetServerTimeZone: the packs' sale dates are the server's local dates
+ * The packs' sale dates are the server's local dates
  *
  * @param {number} [serverBias] - minutes east of UTC; undefined keeps the dates
  */
@@ -460,7 +460,7 @@ CashEmotionManager.setServerTimeZone = function setServerTimeZone(serverBias) {
 	});
 };
 
-/** GetEmotionData */
+/** An emotion of a pack, or null */
 CashEmotionManager.getEmotion = function getEmotion(packId, emotionId) {
 	if (packId < 0 || emotionId < 0) {
 		return null;
@@ -468,38 +468,38 @@ CashEmotionManager.getEmotion = function getEmotion(packId, emotionId) {
 	return this.tables.emotionsByPack.get(packId)?.get(emotionId) || null;
 };
 
-/** GetPack */
+/** A pack, or null */
 CashEmotionManager.getPack = function getPack(packId) {
 	return this.tables.packs.get(packId) || null;
 };
 
-/** GetPackTitle */
+/** A pack's title, or null */
 CashEmotionManager.getPackTitle = function getPackTitle(packId) {
 	return this.tables.packs.get(packId)?.name ?? null;
 };
 
-/** GetPackPrice: -1 for no such pack */
+/** The pack's price: -1 for no such pack */
 CashEmotionManager.getPackPrice = function getPackPrice(packId) {
 	return this.tables.packs.get(packId)?.price ?? -1;
 };
 
-/** GetPackPeriod: hours of use after buying, 0 for ever */
+/** The pack's period: hours of use after buying, 0 for ever */
 CashEmotionManager.getPackPeriod = function getPackPeriod(packId) {
 	return this.tables.packs.get(packId)?.period ?? 0;
 };
 
-/** GetPackEmotions: in InsertOrderList order */
+/** The pack's emotions: in the order they were inserted */
 CashEmotionManager.getPackEmotions = function getPackEmotions(packId) {
 	return (this.tables.emotionOrder.get(packId) || []).slice();
 };
 
-/** GetPackEmotionTable */
+/** Whether the pack has emotions */
 CashEmotionManager.hasPackEmotions = function hasPackEmotions(packId) {
 	return this.tables.emotionsByPack.has(packId);
 };
 
 /**
- * FindBaseEmotions: the basic emotions in order. With a filter, the ones
+ * The basic emotions in order. With a filter, the ones
  * whose name holds it first, by pack title order (which, for basic
  * emotions, compares no titles and keeps them as they are)
  *
@@ -525,19 +525,19 @@ CashEmotionManager.findBaseEmotions = function findBaseEmotions(filter) {
 	return matched.concat(others);
 };
 
-/** IsOwnedPack */
+/** Whether the character owns the pack */
 CashEmotionManager.isOwnedPack = function isOwnedPack(packId) {
 	return this.ownedPacks.includes(packId);
 };
 
-/** IsPackAvailable */
+/** Whether the pack is available at `now` */
 CashEmotionManager.isPackAvailable = function isPackAvailableNow(now, packId) {
 	const pack = this.getPack(packId);
 	return pack ? isPackAvailable(pack, now) : false;
 };
 
 /**
- * SortPacks: by title (_stricmp); with a filter, the titles holding it first
+ * By title (_stricmp); with a filter, the titles holding it first
  *
  * @param {Array<number>} packs
  * @param {?string} filter
@@ -567,12 +567,12 @@ CashEmotionManager.sortPacks = function sortPacks(packs, filter) {
 	return matched.sort(byTitle).concat(others.sort(byTitle));
 };
 
-/** SortOwnedPacks */
+/** The owned packs, sorted by title */
 CashEmotionManager.sortOwnedPacks = function sortOwnedPacks(filter) {
 	return this.sortPacks(this.ownedPacks, filter);
 };
 
-/** SortUnownedPacks */
+/** The packs not owned, sorted by title */
 CashEmotionManager.sortUnownedPacks = function sortUnownedPacks(filter) {
 	return this.sortPacks(this.unownedPacks, filter);
 };
@@ -610,7 +610,7 @@ CashEmotionManager.search = function search(text) {
 };
 
 /**
- * SetOwnedPack
+ * Mark a pack owned, with its expiry
  *
  * @param {number} packId
  * @param {number} expiry - server seconds, 0 for no end
@@ -634,7 +634,7 @@ CashEmotionManager.setOwnedPack = function setOwnedPack(packId, expiry) {
 };
 
 /**
- * RemoveOwnedPack: back with the packs for sale
+ * Back with the packs for sale
  *
  * @param {number} packId
  * @param {boolean} clearExpiry
@@ -653,7 +653,7 @@ CashEmotionManager.removeOwnedPack = function removeOwnedPack(packId, clearExpir
 };
 
 /**
- * RemoveExpiredPacks (and UpdatePurchasedPackExpiry)
+ * Expired packs are removed (and the purchased packs' expiry updated)
  *
  * @param {number} [now] - server seconds
  * @return {boolean} whether one ran out
@@ -670,7 +670,7 @@ CashEmotionManager.removeExpiredPacks = function removeExpiredPacks(now = this.g
 };
 
 /**
- * RefreshUnownedPacks: the packs on sale now that the character does not own
+ * The packs on sale now that the character does not own
  *
  * @param {number} [now] - server seconds
  * @return {{changed: boolean, nextTime: number}} nextTime: the next sale start or end

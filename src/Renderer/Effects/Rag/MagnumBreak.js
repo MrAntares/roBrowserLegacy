@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/MagnumBreak.js
  *
- * Magnum Break's fire rings (EF_MAGNUM2), 1 id (CRagEffect's Magnum2, its PP_MAGNUM2 primitives drawn by
- * RenderMagnum2).
+ * Magnum Break's fire rings (EF_MAGNUM2), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/MagnumBreakDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sounds, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: every 3 ticks from tick 27 to 54, a ring of effect\ring_yellow.tga round the character, each wider
  * (5, then 0.2 more a tick of the effect) and lower than the one before; a ring is two bands of 20 panels leaning

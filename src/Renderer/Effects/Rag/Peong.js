@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/Peong.js
  *
  * Puffs of smoke bursting out round where something pops in or out: EF_PEONG (at its 35th tick, with white specks
- * rising) and EF_MOVE_COORDINATE (at once, with Storm Kick's pale blue specks), 2 ids (CRagEffect's TexturedScatterArc,
- * its PP_PEONG primitives moved by PrimPeong and drawn by RenderPeong, and WhiteLightTrail, StormLight's Specks).
+ * rising) and EF_MOVE_COORDINATE (at once, with Storm Kick's pale blue specks), 2 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/PeongDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, where the effect was made: 30 primitives of specks (StormLight's), then for each quarter of the turn
  * four primitives of puffs (effect\peong1.tga, peong2, peong3 and peong2 again), each of four puffs facing the camera,

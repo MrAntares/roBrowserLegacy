@@ -2958,7 +2958,7 @@ const EffectTable = {
 			attachedEntity: true
 		},
 		{
-			// CRagEffect::OnProcess EF_LORD (RagEffect.cpp): MM_QUAKE, 650 ms, every 50th stateCnt below 300 while
+			// EF_LORD: MM_QUAKE, 650 ms, every 50th stateCnt below 300 while
 			// Lord.str runs (60 frames a second); its last key is frame 240, so 50, 100, 150 and 200
 			type: 'FUNC',
 			attachedEntity: false,
@@ -2988,7 +2988,7 @@ const EffectTable = {
 			attachedEntity: true
 		},
 		{
-			// CRagEffect::MeteorStorm (RagEffect.cpp): MM_QUAKE, 650 ms, at stateCnt 40 (60 frames a second)
+			// Meteor Storm: MM_QUAKE, 650 ms, at stateCnt 40 (60 frames a second)
 			type: 'FUNC',
 			attachedEntity: false,
 			func: function (Params) {
@@ -3160,7 +3160,7 @@ const EffectTable = {
 			attachedEntity: false
 		},
 		{
-			// CRagEffect::FirePillarBomb (RagEffect.cpp): MM_QUAKE, 650 ms, at stateCnt 35 (60 frames a second)
+			// Fire Pillar's bomb: MM_QUAKE, 650 ms, at stateCnt 35 (60 frames a second)
 			type: 'FUNC',
 			attachedEntity: false,
 			func: function (Params) {
@@ -3696,7 +3696,7 @@ const EffectTable = {
 			attachedEntity: false
 		},
 		{
-			// CRagEffect::StoneSpike (RagEffect.cpp): MM_QUAKE, CAMERA_SHAKE_DEFAULT (650 ms), at stateCnt 0
+			// Stone Spike: MM_QUAKE, CAMERA_SHAKE_DEFAULT (650 ms), at stateCnt 0
 			type: 'FUNC',
 			attachedEntity: false,
 			func: function (Params) {
@@ -3992,7 +3992,7 @@ const EffectTable = {
 			wav: 'effect/ef_hit2'
 		},
 		{
-			// CRagEffect::OnProcess EF_SUI_EXPLOSION (RagEffect.cpp): CAMERA_SHAKE_SHORT (200 ms) at stateCnt 3,
+			// EF_SUI_EXPLOSION: CAMERA_SHAKE_SHORT (200 ms) at stateCnt 3,
 			// 7 and 9 (60 frames a second)
 			type: 'FUNC',
 			attachedEntity: false,
@@ -4542,7 +4542,7 @@ const EffectTable = {
 			attachedEntity: true
 		},
 		{
-			// CRagEffect::Potion_Berserk (RagEffect.cpp): CAMERA_SHAKE_SHORT (200 ms) at stateCnt 18 (60 frames a
+			// Berserk Potion: CAMERA_SHAKE_SHORT (200 ms) at stateCnt 18 (60 frames a
 			// second)
 			type: 'FUNC',
 			attachedEntity: false,
@@ -6236,7 +6236,7 @@ const EffectTable = {
 	303: [
 		{
 			//EF_CHEMICAL2
-			// CRagEffect::OnProcess2 EF_CHEMICAL2 (RagEffect.cpp): MM_QUAKE, 650 ms, at stateCnt 44 (60 frames a
+			// EF_CHEMICAL2: MM_QUAKE, 650 ms, at stateCnt 44 (60 frames a
 			// second)
 			type: 'FUNC',
 			attachedEntity: false,
@@ -8171,7 +8171,7 @@ const EffectTable = {
 			file: 'effect/cross_old.bmp'
 		},
 		{
-			// CEffectPrim::PrimBubbleSwirl (PP_PRESSURE, TexturedRain kind 0): MM_QUAKE, 650 ms, at the
+			// PP_PRESSURE, kind 0: MM_QUAKE, 650 ms, at the
 			// primitive's process 33, the master's frame 32 (60 frames a second)
 			type: 'FUNC',
 			attachedEntity: false,
@@ -8599,7 +8599,7 @@ const EffectTable = {
 			wav: 'effect/\xb8\xc5\xc1\xf7\x20\xc5\xa9\xb7\xa1\xbd\xac'
 		},
 		{
-			// CRagEffect::OnProcess EF_MAGICCRASHER (RagEffect.cpp): MM_QUAKE, 650 ms, at stateCnt 30 (60 frames a
+			// EF_MAGICCRASHER: MM_QUAKE, 650 ms, at stateCnt 30 (60 frames a
 			// second)
 			type: 'FUNC',
 			attachedEntity: false,
@@ -8675,7 +8675,7 @@ const EffectTable = {
 			attachedEntity: true
 		},
 		{
-			// CRagEffect::OnProcess EF_FALCONASSAULT (RagEffect.cpp): MM_QUAKE, 650 ms, at stateCnt 30 (60 frames
+			// EF_FALCONASSAULT: MM_QUAKE, 650 ms, at stateCnt 30 (60 frames
 			// a second)
 			type: 'FUNC',
 			attachedEntity: false,
@@ -10870,7 +10870,7 @@ const EffectTable = {
 	512: [
 		{
 			//EF_CHEMICAL2DASH	   Chain Crush Combo
-			// CRagEffect::OnProcess3 EF_CHEMICAL2DASH (RagEffect.cpp): MM_QUAKE, 650 ms, at stateCnt 44 (60
+			// EF_CHEMICAL2DASH: MM_QUAKE, 650 ms, at stateCnt 44 (60
 			// frames a second)
 			type: 'FUNC',
 			attachedEntity: false,
@@ -10966,8 +10966,8 @@ const EffectTable = {
 			}
 		},
 		{
-			// UNT_GRAVITATION: CSkill::OnProcess (MsgEffect.cpp) launches EF_GRAVITATION, whose
-			// CRagEffect::Gravitation sends MM_QUAKE, CAMERA_SHAKE_DEFAULT (650 ms), at stateCnt 0
+			// UNT_GRAVITATION launches EF_GRAVITATION, whose
+			// the effect sends MM_QUAKE, CAMERA_SHAKE_DEFAULT (650 ms), at stateCnt 0
 			type: 'FUNC',
 			attachedEntity: false,
 			func: function (Params) {
@@ -11218,7 +11218,7 @@ const EffectTable = {
 	537: [
 		{
 			//EF_ACIDDEMON	   Acid Demonstration
-			// CRagEffect::OnProcess3 EF_ACIDDEMON (RagEffect.cpp): MM_QUAKE, 650 ms, at stateCnt 5 (60 frames a
+			// EF_ACIDDEMON: MM_QUAKE, 650 ms, at stateCnt 5 (60 frames a
 			// second)
 			type: 'FUNC',
 			attachedEntity: false,
@@ -11287,7 +11287,7 @@ const EffectTable = {
 	563: [
 		{
 			//EF_SCREEN_QUAKE	   Earthquake Effect (Juperos Elevator)
-			// CRagEffect::OnProcess3 EF_SCREEN_QUAKE (RagEffect.cpp): MM_QUAKE, 650 ms, every 5th frame of the
+			// EF_SCREEN_QUAKE: MM_QUAKE, 650 ms, every 5th frame of the
 			// first 100 (60 frames a second): the shake goes on from frame 0 to 650 ms after frame 95
 			type: 'FUNC',
 			attachedEntity: false,
@@ -11999,7 +11999,7 @@ const EffectTable = {
 			attachedEntity: true
 		},
 		{
-			// CRagEffect::EarthSpike(2) (RagEffect.cpp): CAMERA_SHAKE_SHORT (200 ms) at stateCnt 0
+			// Earth Spike: CAMERA_SHAKE_SHORT (200 ms) at stateCnt 0
 			type: 'FUNC',
 			attachedEntity: false,
 			func: function (Params) {
@@ -12323,7 +12323,7 @@ const EffectTable = {
 			attachedEntity: true
 		},
 		{
-			// CRagEffect::OnProcess3 EF_NPC_EARTHQUAKE (RagEffect.cpp): MM_QUAKE, 650 ms, at stateCnt 0, 35 and
+			// EF_NPC_EARTHQUAKE: MM_QUAKE, 650 ms, at stateCnt 0, 35 and
 			// 70 (60 frames a second)
 			type: 'FUNC',
 			attachedEntity: false,
@@ -12344,7 +12344,7 @@ const EffectTable = {
 			attachedEntity: true
 		},
 		{
-			// CRagEffect::OnProcess3 EF_DRAGONFEAR (RagEffect.cpp): MM_QUAKE, 650 ms, at stateCnt 1 (60 frames a
+			// EF_DRAGONFEAR: MM_QUAKE, 650 ms, at stateCnt 1 (60 frames a
 			// second)
 			type: 'FUNC',
 			attachedEntity: false,
@@ -13245,7 +13245,7 @@ const EffectTable = {
 			attachedEntity: true
 		},
 		{
-			// CRagEffect::Potion_Awakening (RagEffect.cpp): CAMERA_SHAKE_SHORT (200 ms) at stateCnt 18 (60 frames
+			// Awakening Potion: CAMERA_SHAKE_SHORT (200 ms) at stateCnt 18 (60 frames
 			// a second)
 			type: 'FUNC',
 			attachedEntity: false,
@@ -14254,7 +14254,7 @@ const EffectTable = {
 			attachedEntity: true
 		},
 		{
-			// CRagEffect::FirePillarBomb (RagEffect.cpp): MM_QUAKE, 650 ms, at stateCnt 35 (60 frames a second)
+			// Fire Pillar's bomb: MM_QUAKE, 650 ms, at stateCnt 35 (60 frames a second)
 			type: 'FUNC',
 			attachedEntity: false,
 			func: function (Params) {
@@ -14357,7 +14357,7 @@ const EffectTable = {
 			wav: 'effect/wl_tetravortex'
 		},
 		{
-			// CRagEffect::OnProcess3 EF_TETRA (RagEffect.cpp): MM_QUAKE, 650 ms, at stateCnt 0, 40 and 80 (60
+			// EF_TETRA: MM_QUAKE, 650 ms, at stateCnt 0, 40 and 80 (60
 			// frames a second)
 			type: 'FUNC',
 			attachedEntity: false,
@@ -15574,7 +15574,7 @@ const EffectTable = {
 			wav: 'effect/lg_shieldpress'
 		},
 		{
-			// CEffectPrim::PrimBubbleSwirl (PP_PRESSURE, TexturedRain kind 0): MM_QUAKE, 650 ms, at the
+			// PP_PRESSURE, kind 0: MM_QUAKE, 650 ms, at the
 			// primitive's process 33, the master's frame 32 (60 frames a second)
 			type: 'FUNC',
 			attachedEntity: false,
@@ -15715,7 +15715,7 @@ const EffectTable = {
 			file: 'effect/cross1.bmp'
 		},
 		{
-			// CEffectPrim::PrimBubbleSwirl (PP_PRESSURE) for each of TexturedRain's three kind 4 spears: falling,
+			// PP_PRESSURE for each of the three kind 4 spears: falling,
 			// it sends MM_QUAKE (650 ms) the frame it is at y -60 or lower and faces 250..280 degrees, and again
 			// at its process 33 if that came first (60 frames a second)
 			type: 'FUNC',
@@ -15895,7 +15895,7 @@ const EffectTable = {
 
 	976: [
 		{
-			// EF_LEVEL99_ORB1 - Blue falling aura orbs (CLevel99Orb1Effect)
+			// EF_LEVEL99_ORB1 - Blue falling aura orbs
 			type: 'FUNC',
 			attachedEntity: true,
 			func: function (Params) {
@@ -15912,7 +15912,7 @@ const EffectTable = {
 
 	977: [
 		{
-			// EF_LEVEL99_ORB2 - Baby falling aura rings (CLevel99Orb2Effect)
+			// EF_LEVEL99_ORB2 - Baby falling aura rings
 			type: 'FUNC',
 			attachedEntity: true,
 			func: function (Params) {
@@ -15964,7 +15964,7 @@ const EffectTable = {
 	986: [
 		{
 			//EF_ROTATE_LINE_GRAY	   Gray ribbons spiralling around the caster (Huuma / Kunai cast)
-			// The official client's CRotateLineEffect: four cloud11.tga ribbons for the cast time (RotateLineSim.js).
+			// The official client's rotating line effect: four cloud11.tga ribbons for the cast time (RotateLineSim.js).
 			type: 'FUNC',
 			attachedEntity: true,
 			castLoop: true,
@@ -21625,7 +21625,7 @@ const EffectTable = {
 	ef_arrow_projectile: [
 		{
 			// effect to show the arrow projectile (normal attack or skill with arrow projectile)
-			// Official CArrowEffect: 2 cells up (y -= 10), full opacity, action 0, target re-aimed at release,
+			// Official arrow effect: 2 cells up (y -= 10), full opacity, action 0, target re-aimed at release,
 			// 8 frames of 24 ms flight (shorter under 8 cells, ArrowFlight.js)
 			type: '3D',
 			alphaMax: 1,
@@ -22918,7 +22918,7 @@ const EffectTable = {
 
 	earthstrain_quake: [
 		{
-			// UNT_EARTHSTRAIN: CSkill::OnProcess (MsgEffect.cpp) sends MM_QUAKE, CAMERA_SHAKE_DEFAULT, every frame
+			// UNT_EARTHSTRAIN sends MM_QUAKE, CAMERA_SHAKE_DEFAULT, every frame
 			// the unit stands: the screen shakes until 650 ms after it goes
 			type: 'FUNC',
 			attachedEntity: false,
@@ -23091,7 +23091,7 @@ const EffectTable = {
 		}
 	],
 
-	// CSkill::GetModelName (Skill.cpp): the Windhawk trap's model on its cell
+	// The Windhawk trap's model on its cell
 	ef_trap_4_deepblind: [
 		{
 			type: 'RSM',
@@ -23102,7 +23102,7 @@ const EffectTable = {
 		}
 	],
 
-	// CSkill::GetModelName (Skill.cpp): the Windhawk trap's model on its cell
+	// The Windhawk trap's model on its cell
 	ef_trap_4_solid: [
 		{
 			type: 'RSM',
@@ -23113,7 +23113,7 @@ const EffectTable = {
 		}
 	],
 
-	// CSkill::GetModelName (Skill.cpp): the Windhawk trap's model on its cell
+	// The Windhawk trap's model on its cell
 	ef_trap_4_swift: [
 		{
 			type: 'RSM',
@@ -23124,7 +23124,7 @@ const EffectTable = {
 		}
 	],
 
-	// CSkill::GetModelName (Skill.cpp): the Windhawk trap's model on its cell
+	// The Windhawk trap's model on its cell
 	ef_trap_4_flame: [
 		{
 			type: 'RSM',
@@ -24726,7 +24726,7 @@ const EffectTable = {
 
 	ground_scope: [
 		{
-			// CGroundScope (LaunchSkillCastEffect): the rotating magic_target.tga on a ground skill's target cell
+			// The ground target scope: the rotating magic_target.tga on a ground skill's target cell
 			// for the cast time. The client makes it itself, not through an effect id: its EF_GROUNDSAMPLE (513)
 			// is a blue sample decal with no end, which RagEffect plays for 513.
 			type: 'FUNC',
@@ -24771,9 +24771,9 @@ const EffectTable = {
 };
 
 /**
- * The client's own effect code plays every id proven 1:1 against it: the converted CRagEffect /
- * CEffectPrim ids whose replay drew what the client draws (RagEffectIds.js drawsVerified) and the CEffect
- * family's ids ported from it (ClientEffect.js). A row written above for such an id stays on it as its
+ * The client's own effect code plays every id proven 1:1 against it: the converted
+ * effect ids whose replay drew what the client draws (RagEffectIds.js drawsVerified) and the effect
+ * family ids ported from it (ClientEffect.js). A row written above for such an id stays on it as its
  * fallback (row.fallback). The converted ids that matched the client drawing nothing (MATCHED_SILENT_IDS:
  * they wait for a target, a unit or a map record) play only where no row is written above; the rows
  * written above play for every other id.

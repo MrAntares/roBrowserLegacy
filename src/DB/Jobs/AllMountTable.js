@@ -81,7 +81,7 @@ AllMountTable[JobId.ELEMENTAL_MASTER] = JobId.ELEMENTAL_MASTER_RIDING;
 AllMountTable[JobId.INQUISITOR] = JobId.INQUISITOR_RIDING;
 AllMountTable[JobId.TROUBADOUR] = JobId.TROUBADOUR_RIDING;
 AllMountTable[JobId.TROUVERE] = JobId.TROUVERE_RIDING;
-// CSession::GetRidingJob: the expanded 4th jobs (Sky Emperor's second form too)
+// the expanded 4th jobs (Sky Emperor's second form too)
 AllMountTable[JobId.SKY_EMPEROR] = JobId.SKY_EMPEROR_RIDING;
 AllMountTable[JobId.SKY_EMPEROR2] = JobId.SKY_EMPEROR_RIDING;
 AllMountTable[JobId.SOUL_ASCETIC] = JobId.SOUL_ASCETIC_RIDING;
@@ -93,7 +93,7 @@ AllMountTable[JobId.SPIRIT_HANDLER] = JobId.SPIRIT_HANDLER_RIDING1;
 
 AllMountTable[JobId.DRUID] = JobId.DRUID_RIDING;
 AllMountTable[JobId.ALITEA] = JobId.ALITEA_RIDING;
-// GetRidingJob: the baby Druid and Karnos, and the Druid's werewolf and wereraptor forms
+// The riding job: the baby Druid and Karnos, and the Druid's werewolf and wereraptor forms
 AllMountTable[JobId.DRUID_B] = JobId.DRUID_RIDING;
 AllMountTable[JobId.KARNOS_B] = JobId.KARNOS_RIDING;
 AllMountTable[JobId.WEREWOLF] = JobId.DRUID_RIDING;
@@ -220,7 +220,7 @@ duplicateEntry(JobId.ROYAL_GUARD, JobId.ROYAL_GUARD2_2ND);
 duplicateEntry(JobId.SHADOW_CHASER, JobId.SHADOW_CHASER_2ND);
 
 /**
- * The cash mount a rider is drawn on (CSession::GetRidingJob of CPc::GetEffectiveJob): a Werewolf or
+ * The cash mount a rider is drawn on (the riding job of the effective job): a Werewolf or
  * Wereraptor form rides the Druid's mount, whatever the rider's own job.
  *
  * @param {number} job the rider's job

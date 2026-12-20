@@ -5,9 +5,7 @@
  * maps' fires and fields), placed by a map's .rsw. The map's effect maker launches one spark at a time, at
  * a jittered interval.
  *
- * Written for roBrowser to draw what the official client draws. It is checked quad by quad against the
- * reference port of the client's effect (CRagEffect's FireSparks), frame by frame
- * (tests/renderer/MapFireflyDiff.test.js), and against the client's own frames (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * How a spark behaves:
  * - It is the sprite 이팩트\particle1 playing its action (a frame every 4 ticks, over and over), facing the
@@ -35,7 +33,7 @@ const SPRITE = '\xc0\xcc\xc6\xd1\xc6\xae\\particle1.spr';
 const ACTION = '\xc0\xcc\xc6\xd1\xc6\xae\\particle1.act';
 /** how long a spark lasts */
 const LIFE = 140;
-/** it starts this far above its spot (g_projectionDepthOffset) */
+/** it starts this far above its spot */
 const RISE = 10;
 /** a frame of its action every so many ticks */
 const TICKS_PER_FRAME = 4;

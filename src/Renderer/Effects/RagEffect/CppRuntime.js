@@ -2,15 +2,15 @@
  * @module Renderer/Effects/RagEffect/CppRuntime
  *
  * What the code converted from the official client (gen/*.gen.js, made by
- * roBrowser-rodecomp/tools/cpp2js) needs to run in roBrowser:
+ * the conversion tool) needs to run in roBrowser:
  *
  * - helpers for C++ value semantics: integer narrowing, vector3d and struct
  *   copies, arrays, out-parameter boxes;
- * - the client globals it reads (g_renderer, g_texMgr, g_modeMgr, ...), as
+ * - the client globals it reads (the renderer, texture manager, mode manager, ...), as
  *   small shims over roBrowser. The engine binds the parts that need roBrowser
  *   state with bindEngine().
  *
- * Coordinates stay in client units: g_renderer.Project keeps the world point
+ * Coordinates stay in client units: the renderer's projection keeps the world point
  * (the GPU does the view and projection), so vertices reach the queue in world
  * space with rhw 1.
  */
@@ -58,12 +58,12 @@ export const GetRadian = getRadian;
 export const ClientSine = clientSine;
 export const ClientCosine = clientCosine;
 
-/** Render/Primitives/DepthAlpha.cpp */
+/** The client's depth alpha helper */
 export function RhwToDepth(rhw) {
 	return Math.fround((1 / rhw - 10) * 1.0067114 * rhw);
 }
 
-// C++ names of the matrix methods (Utility/Math/AffineMatrix)
+// The client's names for the matrix methods, as the converted code calls them
 Object.assign(Matrix.prototype, {
 	Identity() {
 		return this.identity();
@@ -139,7 +139,7 @@ Object.assign(Matrix.prototype, {
 	},
 	/** matrix::MakeTransform(rotaxis, rotangle): rotation about an axis, no translation */
 	MakeTransform(axis, angle) {
-		const omega = angle * 0.5; // g_depthAverageHalf
+		const omega = angle * 0.5; // half the angle
 		const s = Math.sin(omega);
 		const qx = s * axis[0];
 		const qy = s * axis[1];
@@ -214,7 +214,7 @@ export function vset(a, b) {
 	return a;
 }
 
-/** a = { x, y, z } (ZeroVector3d::Set) */
+/** a = { x, y, z } (the client's vector zeroing) */
 export function vsetxyz(a, x, y, z) {
 	a.x = f32(x);
 	a.y = f32(y);
@@ -282,7 +282,7 @@ export function padArray(items, size, make) {
 /** methods the converted code calls on struct values */
 const STRUCT_METHODS = {
 	CylinderSlice: {
-		/** CylinderSlice::ComputePoints (MonsterSkillEffects.cpp:4638): the bottom and top of one column edge */
+		/** The client's cylinder slice: the bottom and top of one column edge */
 		ComputePoints(angle) {
 			const sin = Math.fround(Math.sin(Math.fround(angle)));
 			const cos = Math.fround(Math.cos(Math.fround(angle)));
@@ -301,7 +301,7 @@ const STRUCT_METHODS = {
 		}
 	},
 	RenderTriangle: {
-		/** RenderTriangle::Visible: every vertex in front of the camera */
+		/** The client's triangle visibility test: every vertex in front of the camera */
 		Visible() {
 			const v = this.vertices;
 			return v[0].rhw > 0 && v[1].rhw > 0 && v[2].rhw > 0;
@@ -310,8 +310,8 @@ const STRUCT_METHODS = {
 };
 
 /**
- * What a struct's C++ constructor sets beyond zeros: RenderTriangle() makes its
- * vertices RenderTriangleVertex, whose specular is opaque black.
+ * What a struct's C++ constructor sets beyond zeros: a render triangle makes its
+ * vertices render triangle vertices, whose specular is opaque black.
  */
 const STRUCT_INIT = {
 	RenderTriangle(triangle) {
@@ -319,17 +319,17 @@ const STRUCT_INIT = {
 			vertex.specular = 0xff000000;
 		}
 	},
-	/** RenderTriangleVertex() on its own (RenderTeiRect's local vertex, copied whole into the triangle) */
+	/** RenderTriangleVertex() on its own (teiRect's local vertex, copied whole into the triangle) */
 	RenderTriangleVertex(vertex) {
 		vertex.specular = 0xff000000;
 	},
-	/** RenderPrimitive's constructor: its quad is QuadVertex, RenderVertex::Reset (opaque black specular) */
+	/** A render primitive's constructor: its quad of vertices reset to opaque black specular */
 	RenderPrimitive(primitive) {
 		for (const vertex of primitive.quad) {
 			vertex.specular = 0xff000000;
 		}
 	},
-	/** CRenderObjectState's constructor (RenderObjectState.cpp): its non-zero fields */
+	/** A render object state's constructor: its non-zero fields */
 	RenderObjectState(render) {
 		render.scale = 1;
 		render.shadowScale = 1;
@@ -338,7 +338,7 @@ const STRUCT_INIT = {
 		render.enabled = 1;
 		render.color = 0xffffffff;
 		render.overrideColor = 0xffff0000;
-		// the screen-space offsets of effects drawn over a head (RenderTeiRect extra 3) scale by it
+		// the screen-space offsets of effects drawn over a head (the picture quad's extra 3) scale by it
 		render.distanceScale = 1;
 		render.motionFinishThreshold = 1;
 		render.motionSpeedScale = 1;
@@ -704,7 +704,7 @@ export function cursorAdd(pointer, n) {
 }
 
 /**
- * (int64)high << 32 | (uint32)low: the 64-bit words of CRagEffect::SendMsg.
+ * (int64)high << 32 | (uint32)low: the 64-bit words of an effect's messages.
  * A pointer passed in the low word (an object here) comes through as it is.
  */
 export function joinInt64(high, low) {
@@ -761,7 +761,7 @@ export function memcpy(target, source) {
 			}
 		}
 	} else if ((Array.isArray(source) || ArrayBuffer.isView(source)) && 'x' in target) {
-		// a float[3] (CEffect::position) into a vector3d: the same three floats
+		// a float[3] (an effect's position) into a vector3d: the same three floats
 		target.x = source[0];
 		target.y = source[1];
 		target.z = source[2];
@@ -857,7 +857,7 @@ export function MulDiv(a, b, c) {
 }
 
 /**
- * ShuffledSequence (SkillActionShinkiroShiranui.cpp): 0..count-1 in a random order (std::shuffle with a
+ * A shuffled sequence: 0..count-1 in a random order (std::shuffle with a
  * std::mt19937 seeded from std::random_device: not the CRT's rand(), nothing to replay)
  */
 export function ShuffledSequence(count) {
@@ -893,7 +893,7 @@ export function srand(seed) {
 	_seed = seed >>> 0;
 }
 
-/** Replay::Instance: no replay plays in roBrowser (g_replayAnimationScaling is 0) */
+/** The client's replay: no replay plays in roBrowser (its animation scaling is 0) */
 const _replay = { elapsed: 0 };
 
 export function ReplayInstance() {
@@ -928,11 +928,11 @@ export function ShowErrorDialog(message) {
 	console.error('[RagEffect]', message);
 }
 
-// ---------------------------------------------------------------- CRenderObject defaults
+// ---------------------------------------------------------------- render object defaults
 
 /**
- * CRenderObject / actor members the effect code calls, other than the
- * generated ones (tests/reference/gen/RenderObject.gen.js, installed over these): sprites come
+ * Render object / actor members the effect code calls, other than the
+ * generated ones (the generated render object module, installed over these): sprites come
  * from SpriteResource; actor tints, jobs and colours are kept and not drawn.
  */
 const EMPTY_FRAME = {
@@ -963,7 +963,7 @@ export const RenderObjectDefaults = {
 		this.render.actName = action;
 	},
 	/**
-	 * CRenderObject::SetAction: the action drawn from now (previousAnimation is the one Frame() reads).
+	 * Sets the action: the action drawn from now (previousAnimation is the one Frame() reads).
 	 * Its speed comes from the actor's own ACT, which an effect primitive has none of (it reads animSpeed).
 	 */
 	SetAction(animation, motion, repeat) {
@@ -980,7 +980,7 @@ export const RenderObjectDefaults = {
 		render.timedSequenceActive = 0;
 	},
 	SetActorJob() {},
-	/** CRenderObject::SetColor: -1 keeps a channel */
+	/** Sets the colour: -1 keeps a channel */
 	SetColor(alpha, red, green, blue) {
 		const channels = this.render.colorChannels;
 		if (alpha !== -1) {
@@ -996,7 +996,7 @@ export const RenderObjectDefaults = {
 			channels.blue = blue & 0xff;
 		}
 	},
-	/** CRenderObject::ModifyArgb: steps the colour, unless it is locked */
+	/** Steps the colour, unless it is locked */
 	ModifyArgb(alpha, red, green, blue) {
 		if (this.render.colorLocked === 0) {
 			const channels = this.render.colorChannels;
@@ -1011,10 +1011,10 @@ export const RenderObjectDefaults = {
 		}
 	},
 	SetFrameSequence() {},
-	/** CGameActor::Face: roBrowser's entity turns itself (the packet's direction) */
+	/** The actor's facing: roBrowser's entity turns itself (the packet's direction) */
 	Face() {},
 	/**
-	 * CGameActor::statusEffects: the actor's own effect objects by slot (0: its falcon, which Detecting sends to the
+	 * The actor's own effect objects by slot (0: its falcon, which Detecting sends to the
 	 * cell); roBrowser keeps the falcon on its entity, so the slots start empty, one array an actor
 	 */
 	get statusEffects() {
@@ -1022,10 +1022,10 @@ export const RenderObjectDefaults = {
 		Object.defineProperty(this, 'statusEffects', { value: slots, writable: true, configurable: true });
 		return slots;
 	},
-	/** CRenderObject::SetSequenceInterval and CGameActor::SetState: roBrowser's entity plays its own action */
+	/** The sequence interval and state: roBrowser's entity plays its own action */
 	SetSequenceInterval() {},
 	SetState() {},
-	/** CGameActor's motion and arrow settings in ProcessSkillMessage: roBrowser's entity keeps its own */
+	/** The actor's motion and arrow settings when a skill message is processed: roBrowser's entity keeps its own */
 	SetModifyFactorOfmotionSpeed() {},
 	SetArrowEffectSuppressed() {},
 	SetAnimationSpeed() {},
@@ -1033,7 +1033,7 @@ export const RenderObjectDefaults = {
 	GetEffectCounter() {
 		return 0;
 	},
-	/** CRenderObject::GetActRes: while the files load, LOADING_ACTION; without them, one empty frame */
+	/** The actor's act resource: while the files load, LOADING_ACTION; without them, one empty frame */
 	GetActRes() {
 		const action = getAction(this.render.actName, this.render.sprName);
 		if (action) {
@@ -1044,7 +1044,7 @@ export const RenderObjectDefaults = {
 	SendMsg() {
 		return 0;
 	},
-	/** CRenderObject::GetSprite */
+	/** The actor's sprite */
 	GetSprite() {
 		return getSprite(this.render.sprName);
 	},
@@ -1060,21 +1060,21 @@ export const RenderObjectDefaults = {
 	GetEffectiveJob() {
 		return 0;
 	},
-	/** CGameActor::GetNameHeight: 18 for a character on foot (23 mounted, which the stand-in does not know) */
+	/** The name height: 18 for a character on foot (23 mounted, which the stand-in does not know) */
 	GetNameHeight() {
 		return 18;
 	},
-	/** CGameActor::GetMonsterTransformJob: no transformation */
+	/** The monster transformation job: no transformation */
 	GetMonsterTransformJob() {
 		return -1;
 	},
-	/** CGameActor::GetExtent (a CPc's is its sprite's size, which the stand-in does not have) */
+	/** The actor's extent (a character's is its sprite's size, which the stand-in does not have) */
 	GetExtent(extent) {
 		extent[0] = 0;
 		extent[1] = 0;
 		return extent;
 	},
-	/** CGameActor::LaunchEffect: another effect on this actor, returns its CRagEffect (none for an id out of range) */
+	/** Launches another effect on this actor, returns it (none for an id out of range) */
 	LaunchEffect(effectId, position, ...rest) {
 		if (effectId < 0 || effectId > 60000) {
 			return null;
@@ -1086,7 +1086,7 @@ export const RenderObjectDefaults = {
 // ---------------------------------------------------------------- client globals
 
 /**
- * Frames the client advanced this update (CGameMode::OnUpdate). The engine runs
+ * Frames the client advanced this update (the game mode's update). The engine runs
  * one 60 Hz tick per call, so it is 1 while ticking.
  */
 export let g_updateTick = 1;
@@ -1106,19 +1106,19 @@ const _engine = {
 	terrainHeight: () => 0,
 	isPvpMap: () => false,
 	isPartyMember: () => false,
-	// the CEffect family (EffectLists): bound by the engine to ClientEffect.js's effectLists
+	// the effect family: bound by the engine to ClientEffect.js's effectLists
 	hasClientEffect: () => false,
 	spawnClientEffect: () => null,
 	retireClientEffect: () => {},
-	/** EffectLists::Retire(effect, removeActive): that effect */
+	/** Retires that effect (removeActive) */
 	retireClientEffectObject: () => {},
 	findClientEffect: () => null,
 	/**
-	 * GroundGeometry::CellRectangle: fills out (12 floats: 4 corners x, y, z) with the GAT cell
+	 * Fills out (12 floats: 4 corners x, y, z) with the GAT cell
 	 * (column, row) and its heights; false outside the map
 	 */
 	cellRectangle: () => false,
-	/** GroundGeometry::TerrainCellCorners for the GAT cell (column, row); false outside the map */
+	/** The terrain corners of the GAT cell (column, row); false outside the map */
 	terrainCellCorners: () => false,
 	/** the GAT cells before x and z 0 (the client's width / 2, height / 2; 0 in roBrowser's effect space) */
 	terrainOrigin: () => [0, 0],
@@ -1133,7 +1133,7 @@ const _engine = {
 	/** Client.loadFile: (path, onload(ArrayBuffer), onerror) */
 	loadFile: (path, onload, onerror) => onerror(),
 	statusIconName: () => null,
-	/** the map's RSW flag: CRenderer::twoPass */
+	/** the map's RSW flag: the renderer's two-pass flag */
 	twoPass: false,
 	/** the player's statuses: [{ id, start, end (Infinity for none), total }] (syncStatuses), or null */
 	activeStatuses: () => null,
@@ -1144,7 +1144,7 @@ const _engine = {
 /**
  * @param {object} hooks see _engine
  */
-/** the CEffect family's particle pools (ClientEffect.js, by poolIndex): CreateParticle / FreeParticle */
+/** the effect family's particle pools (ClientEffect.js, by poolIndex): CreateParticle / FreeParticle */
 let _particlePools = [];
 export function bindParticles(...pools) {
 	_particlePools = pools;
@@ -1152,15 +1152,15 @@ export function bindParticles(...pools) {
 export function CreateParticle(position, flags) {
 	return _particlePools[0].create(position, flags);
 }
-/** EffectMemoryMgr.cpp's CreateSpriteParticle: pool 1 */
+/** The client's sprite particle creator: pool 1 */
 export function CreateSpriteParticle(position, flags) {
 	return _particlePools[1].create(position, flags);
 }
-/** EffectMemoryMgr.cpp's CreateEZ2STRParticle: pool 2 */
+/** The client's EZ2 .str particle creator: pool 2 */
 export function CreateEZ2STRParticle(position, flags) {
 	return _particlePools[2].create(position, flags);
 }
-/** EffectMemoryMgr.cpp's CreateMultiTexParticle: pool 3 */
+/** The client's multi-texture particle creator: pool 3 */
 export function CreateMultiTexParticle(position, flags) {
 	return _particlePools[3].create(position, flags);
 }
@@ -1168,7 +1168,7 @@ export function FreeParticle(particle) {
 	_particlePools[particle.poolIndex].free(particle);
 }
 
-/** Particle.cpp's RandomRange: a tenth step between the two */
+/** The client's random range: a tenth step between the two */
 export function RandomRange(minimum, maximum) {
 	if (minimum === maximum) {
 		return minimum;
@@ -1196,20 +1196,20 @@ const _functions = new Map();
 
 /**
  * The engine's class for a client class the converted code creates with `new`
- * (CEffectPrim -> EffectPrimitive)
+ * (by the client's class name, the effect primitive's for one)
  */
 export function registerClass(name, cls) {
 	_classes.set(name, cls);
 }
 
-/** Base::Method(...) from a derived class's method: the registered class's own */
+/** A base class's method called from a derived class's method: the registered class's own */
 export function classMethod(name, method) {
 	return _classes.get(name).prototype[method];
 }
 
 /**
- * `new CEffectPrim()`. A client class the engine has no class for (an
- * afterimage CHalluPC...) gets a stand-in with the CRenderObject defaults.
+ * `new` of the effect primitive. A client class the engine has no class for (an
+ * afterimage...) gets a stand-in with the render object defaults.
  */
 export function newObject(name, ...args) {
 	const cls = _classes.get(name);
@@ -1243,12 +1243,12 @@ export function TransformVert(...args) {
 	return callRegistered('TransformVert', args);
 }
 
-/** EffectLifetime (EffectTypes.cpp), registered with the effect data */
+/** The effect lifetime, registered with the effect data */
 export function EffectLifetime(type) {
 	return callRegistered('EffectLifetime', [type]);
 }
 
-/** CSkillInfo::IdName: the skill's id name */
+/** The skill's id name */
 export function SkillIdName(skill) {
 	return _engine.skillName(skill);
 }
@@ -1268,11 +1268,11 @@ export function argsRightToLeft(values) {
 const _resources = new Map();
 /** loads started since pendingResources() was last asked */
 let _pending = [];
-/** .str names the GRF turned out not to have (ResourceMgr::Exists) */
+/** .str names the GRF turned out not to have (the resource manager's existence check) */
 const _missing = new Set();
 
 /**
- * ResourceMgr: the EZ2 .str animations a CRagEffect plays (CEZeffectRes),
+ * The resource manager: the EZ2 .str animations an effect plays,
  * from data/texture/effect/. The client loads them at once; here the first
  * Load starts the download and returns null, and the engine plays the effect
  * again once it is in (pendingResources).
@@ -1288,7 +1288,7 @@ const _resourceMgr = {
 	},
 
 	/**
-	 * ResourceMgr::Exists: whether the GRF has the file. roBrowser only knows once a load of it is back: this starts
+	 * Whether the GRF has the file. roBrowser only knows once a load of it is back: this starts
 	 * one (quiet: a missing file is no error here), and answers null while it is out, for the caller to ask again
 	 *
 	 * @param {string} name - under data/texture/effect/, with backslashes
@@ -1358,7 +1358,7 @@ function fetchResource(name, quiet = false) {
 
 /**
  * The effect preload (Renderer/Effects/EffectPreload.js): a .str and its textures loaded ahead of the effect's
- * first use, as CEZ2STRParticle::Open would load them (the textures named under the .str's own folder)
+ * first use, as the client's particle would load them (the textures named under the .str's own folder)
  *
  * @param {string} name - under data/texture/effect/, with backslashes
  * @return {Promise}
@@ -1394,7 +1394,7 @@ export function ResourceMgrInstance() {
 // ---------------------------------------------------------------- client globals
 
 /**
- * CRenderer::viewport: the screen the client projects to. setView fills it
+ * The viewport: the screen the client projects to. setView fills it
  * from roBrowser's camera each frame; the defaults are a 640x480 screen.
  */
 const _viewport = {
@@ -1418,7 +1418,7 @@ _view.values.set([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 300]);
 
 /**
  * The frame's camera, from roBrowser's matrices: the client's view matrix
- * (camera.frame.view) and viewport, so g_renderer.Project and ProjectViewport
+ * (camera.frame.view) and viewport, so the client's Project and ProjectViewport
  * give the client's screen points.
  *
  * roBrowser's world is the client's divided by 5 (both y down); its camera
@@ -1465,8 +1465,8 @@ export function setCameraAngles(angles) {
 }
 
 /**
- * CameraState::yaw, in degrees [0, 360), read from the view setView built. The
- * client's CView::Refresh puts the eye at the target plus (0, 0, -distance)
+ * The camera yaw, in degrees [0, 360), read from the view setView built. The
+ * client's view refresh puts the eye at the target plus (0, 0, -distance)
  * turned by its pitch then its yaw, which leaves the eye at (-sin yaw, -cos yaw)
  * from the target on the ground plane: the camera looks along (sin yaw, cos yaw),
  * the view's z axis (values 2, 5, 8).
@@ -1485,7 +1485,7 @@ export function cameraYaw() {
 /**
  * An angle read back from the float matrix is the camera's to within a few
  * millionths of a degree; whole degrees (the client's camera keeps its default
- * 0 and -45 exact) are made whole again, so the int16 casts of FaceCamera
+ * 0 and -45 exact) are made whole again, so the int16 casts of facing the camera
  * truncate as the client's do (-44.99998 would give -44).
  *
  * @param {number} degrees
@@ -1497,8 +1497,8 @@ function snapDegrees(degrees) {
 }
 
 /**
- * CameraState::pitch, in degrees (the client's default is -45: looking down),
- * read from the view setView built. CView::Refresh turns (0, 0, 1) by
+ * The camera pitch, in degrees (the client's default is -45: looking down),
+ * read from the view setView built. the client's view refresh turns (0, 0, 1) by
  * MakeXRotation(pitch) then the yaw: the camera looks along a y of -sin pitch
  * (y down), the y of the view's z axis.
  *
@@ -1513,16 +1513,16 @@ export function cameraPitch() {
 	return snapDegrees((-Math.asin(Math.max(-1, Math.min(1, v[5] / length))) * 180) / Math.PI);
 }
 
-/** g_projectionScale (ActorPickNode.cpp) */
+/** the client's projection scale */
 const PROJECTION_SCALE = Math.fround(0.16);
 
-/** CRenderer::UiScaleY: rows / 480 */
+/** the renderer's UI Y scale: rows / 480 */
 function uiScaleY() {
 	return Math.fround(_viewport.height / 480);
 }
 
 /**
- * g_tangent as CameraSmoothing sets it each frame: tan(-pitch) * g_projectionScale / UiScaleY
+ * The camera tangent as the client sets it each frame: tan(-pitch) * projection scale / uiScaleY()
  * (0.1 for the default -45 at 768 rows). Sprites lean their depth by it (quad.topRhw).
  *
  * @return {number}
@@ -1533,14 +1533,14 @@ export function cameraTangent() {
 	return Math.fround(Math.fround(tangent * PROJECTION_SCALE) / uiScaleY());
 }
 
-/** g_cotangent as CameraSmoothing sets it: cot(-pitch) * g_projectionScale / UiScaleY */
+/** The camera cotangent as the client sets it: cot(-pitch) * projection scale / uiScaleY() */
 export function cameraCotangent() {
 	const pitch = Math.trunc(-cameraPitch());
 	const cotangent = Math.fround(Math.fround(clientCosine(pitch) / clientSine(pitch)) * PROJECTION_SCALE);
 	return Math.fround(cotangent / uiScaleY());
 }
 
-/** @return {boolean} CRenderer::twoPass: the map's alpha queue draws in two passes */
+/** @return {boolean} the renderer's two-pass flag: the map's alpha queue draws in two passes */
 export function renderTwoPass() {
 	return !!_engine.twoPass;
 }
@@ -1550,7 +1550,7 @@ export function viewport() {
 	return _viewport;
 }
 
-/** @return {Matrix} the view CEffectPrim::Render is given (camera.frame.view) */
+/** @return {Matrix} the view an effect primitive is rendered with (camera.frame.view) */
 export function cameraView() {
 	return _view;
 }
@@ -1560,11 +1560,11 @@ function matrixValues(matrix) {
 	return matrix instanceof Matrix ? matrix.values : matrix;
 }
 
-/** CRenderer: triangles go to the effect queue (PrimRenderQueue) in screen space, as the client's */
+/** The renderer: triangles go to the effect queue (PrimRenderQueue) in screen space, as the client's */
 export const g_renderer = {
 	viewport: _viewport,
 
-	/** CRendererDX9::twoPass: alpha-tested sprites drawn in one pass */
+	/** The two-pass flag: alpha-tested sprites drawn in one pass */
 	twoPass: 0,
 
 	/** the sprite atlas, for sprite images without their own texture: every image here has one */
@@ -1578,7 +1578,7 @@ export const g_renderer = {
 	},
 
 	/**
-	 * CRenderer::Project (Render/Projection/RenderProjection.cpp), in the client's single precision
+	 * Projects a vertex, in the client's single precision
 	 * and order: a vertex near the camera plane magnifies any other rounding (EF_GROUNDSHAKE's
 	 * growing square).
 	 */
@@ -1599,7 +1599,7 @@ export const g_renderer = {
 		return output;
 	},
 
-	/** CRenderer::ProjectViewport (Render/Projection/ViewportProjection.cpp), in single precision */
+	/** Projects to the viewport, in single precision */
 	ProjectViewport(position, matrix, x, y, reciprocalDepth) {
 		const f = Math.fround;
 		const m = matrixValues(matrix);
@@ -1619,7 +1619,7 @@ export const g_renderer = {
 		return y;
 	},
 
-	/** CRenderer::ScaleDistance */
+	/** Scales a distance */
 	ScaleDistance(distance) {
 		return Math.fround(Math.fround(_viewport.scaleX * distance) / 7);
 	},
@@ -1628,9 +1628,9 @@ export const g_renderer = {
 		submitTriangle(triangle, flags);
 	},
 
-	/** RenderPrimitive pool: quads in screen space (CRenderer::Submit) */
+	/** The render primitive pool: quads in screen space (submitted by the renderer) */
 	primitives: {
-		/** a RenderPrimitive whose vertices are its own quad (RenderPrimitive::RenderPrimitive) */
+		/** a render primitive whose vertices are its own quad (a render primitive's constructor) */
 		AcquireLocal() {
 			const primitive = makeStruct('RenderPrimitive');
 			primitive.vertices = primitive.quad;
@@ -1644,18 +1644,18 @@ export const g_renderer = {
 		submitPrimitive(primitive, flags);
 	},
 
-	/** CRenderer::SubmitAuxiliaryPrimitive: a LightmappedCommand (ApplyAuxiliaryDepthAlpha is the fog) */
+	/** Submits an auxiliary primitive: a lightmapped command (the auxiliary depth alpha is the fog) */
 	SubmitAuxiliaryPrimitive(command) {
 		submitAuxiliaryPrimitive(command);
 	},
 
-	/** CRenderer::AcquirePrimitive (RenderPrimitivePool.cpp) */
+	/** Acquires a primitive from the pool */
 	AcquirePrimitive() {
 		return this.primitives.AcquireLocal();
 	}
 };
 
-/** DeviceOwnerDX9::AdjustTextureDimensions' rounding: the next power of two, 1 for 0 */
+/** The texture dimension rounding: the next power of two, 1 for 0 */
 function powerOfTwo(value) {
 	let size = 1;
 	while (size < value) {
@@ -1665,7 +1665,7 @@ function powerOfTwo(value) {
 }
 
 /**
- * A CTexture: its client path (what PrimRenderQueue loads and draws by) and
+ * A texture: its client path (what PrimRenderQueue loads and draws by) and
  * its size once the image has loaded.
  */
 class TextureHandle {
@@ -1693,7 +1693,7 @@ class TextureHandle {
 
 	/**
 	 * the client's texture: the image in its top-left corner, its size rounded up to a power
-	 * of two (AdjustTextureDimensions)
+	 * of two
 	 */
 	TextureWidth() {
 		return powerOfTwo(this.width);
@@ -1711,7 +1711,7 @@ class TextureHandle {
 const _textureHandles = new Map();
 
 /**
- * A CTexture for an image the engine has (a sprite frame), drawn by name
+ * A texture for an image the engine has (a sprite frame), drawn by name
  *
  * @param {string} name
  * @param {HTMLCanvasElement} image
@@ -1726,7 +1726,7 @@ export function imageTexture(name, image) {
 	return handle;
 }
 
-/** CTexMgr: one handle per client path, in any case (GRF names are case-insensitive); PrimRenderQueue loads the image */
+/** The texture manager: one handle per client path, in any case (GRF names are case-insensitive); PrimRenderQueue loads the image */
 export const g_texMgr = {
 	Load(name) {
 		if (!name) {
@@ -1748,7 +1748,7 @@ export const g_texMgr = {
 	},
 
 	/**
-	 * CTexMgr::Default: the renderer's empty texture. D3D's fixed-function
+	 * The default texture: the renderer's empty texture. D3D's fixed-function
 	 * stage reads an unbound texture as opaque white, so what uses it draws
 	 * its vertex colour.
 	 */
@@ -1767,7 +1767,7 @@ export const g_texMgr = {
 const MM_QUAKE = 122;
 
 /**
- * CGameMode::SendMsg(MM_QUAKE): shake the screen, for 200 ms (CAMERA_SHAKE_SHORT, 1), the given
+ * The game mode's MM_QUAKE message: shake the screen, for 200 ms (CAMERA_SHAKE_SHORT, 1), the given
  * time (650 ms or more) or 650 ms (CAMERA_SHAKE_DEFAULT)
  *
  * @param {number} kind CAMERA_SHAKE_DEFAULT (0), CAMERA_SHAKE_SHORT (1) or a duration
@@ -1785,7 +1785,7 @@ export const g_soundMgr = {
 };
 
 /**
- * g_activeSkillEffects: the player's status effects (id EFST_*, expiration in
+ * The player's status effects (id EFST_*, expiration in
  * timeGetTime ms, 0 or 999999 for none) as the engine last set them
  */
 export const g_activeSkillEffects = [];
@@ -1797,12 +1797,12 @@ export function setActiveSkillEffects(effects) {
 }
 
 /**
- * CLuaScript::Call's answers: (name, format, args) gives the function's results in the format's output
+ * The Lua script call's answers: (name, format, args) gives the function's results in the format's output
  * types, or null where the script has no such function; null until the hat effect files are loaded
  */
 let _hotkeyScript = null;
 
-/** CLuaScript::TableKeys's "hatEffectTable": whether the id is one of its keys */
+/** The "hatEffectTable" keys: whether the id is one of its keys */
 let _hatEffectKey = null;
 
 /**
@@ -1821,8 +1821,8 @@ export const g_cooldownOwner = new CooldownOwner();
 const _statusKeys = new Map();
 
 /**
- * g_activeSkillEffects and the cooldown clocks from the engine's statuses
- * (activeStatuses), as the client's GameMode keeps them from its status
+ * The status effect list and the cooldown clocks from the engine's statuses
+ * (activeStatuses), as the client's game mode keeps them from its status
  * packets: a status that changed gets its clock again (Register), one that
  * went loses it (Remove). Called once a frame.
  */
@@ -1860,7 +1860,7 @@ export function syncStatuses() {
 }
 
 export const g_session = {
-	/** CSession::FindSkillEffectId / FindSkillFollowEffect: InitSkillEffectIds' tables, -1 for none */
+	/** The skill effect id and follow effect lookups: the skill effect id tables, -1 for none */
 	FindSkillEffectId(skillId) {
 		return SKILL_EFFECT_IDS[skillId] ?? -1;
 	},
@@ -1868,14 +1868,14 @@ export const g_session = {
 		return SKILL_FOLLOW_EFFECTS[skillId] ?? -1;
 	},
 	/**
-	 * CSession::PlaySkillEffect (JobInheritance.cpp): a skill's effects on the caster or target as its damage is
+	 * A skill's effects on the caster or target as its damage is
 	 * processed (Pierce, Jupitel...), by hand (Skill/PlaySkillEffect.js); SkillDamage.js sets it
 	 */
 	PlaySkillEffect() {},
 	/**
-	 * CSession::PlaySkillTargetEffect (JobInheritance.cpp): the target effects SkillEffectInfoList.lub lists
-	 * (SkillEffectInfo.js): its wave, then each effect on the target, an EffectLists one where it has a class.
-	 * @return {boolean} the list has the skill (HaveSkillEffectInfo): PlaySkillEffect stops there
+	 * The target effects SkillEffectInfoList.lub lists
+	 * (SkillEffectInfo.js): its wave, then each effect on the target, an effect-class one where it has a class.
+	 * @return {boolean} the list has the skill: PlaySkillEffect stops there
 	 */
 	PlaySkillTargetEffect(skillId, level, source, target) {
 		const info = SKILL_EFFECT_INFO[skillId];
@@ -1894,13 +1894,13 @@ export const g_session = {
 		}
 		return true;
 	},
-	/** CSession::GetSkillActionInfo2: its cast effect is roBrowser's spamSkillMotion (SkillMotionEffect.js) */
+	/** The skill action info's cast effect is roBrowser's spamSkillMotion (SkillMotionEffect.js) */
 	GetSkillActionInfo2() {},
 	/**
-	 * CSession::PlaySkillGroundEffect (JobInheritance.cpp): the ground effects SkillEffectInfoList.lub lists
-	 * (SkillEffectInfo.js) at the cell: its wave, then each effect, an EffectLists one where it has a class, else a
+	 * The ground effects SkillEffectInfoList.lub lists
+	 * (SkillEffectInfo.js) at the cell: its wave, then each effect, an effect-class one where it has a class, else a
 	 * dummy effect for its lifetime and 10 frames.
-	 * @return {boolean} the list has the skill (HaveSkillEffectInfo): PlayGroundSkillEffect stops there
+	 * @return {boolean} the list has the skill: PlayGroundSkillEffect stops there
 	 */
 	PlaySkillGroundEffect(skillId, position) {
 		const info = SKILL_EFFECT_INFO[skillId];
@@ -1920,10 +1920,10 @@ export const g_session = {
 		return true;
 	},
 	/**
-	 * LaunchLuaSkillEffect (JobInheritance.cpp), ReceiveSkillUse's default case: the source effects
+	 * The source effects of a skill use's default case: the source effects
 	 * SkillEffectInfoList.lub lists (SkillEffectInfo.js `effect`, Espa's EF_SMA_BLACK). Its wave, then each effect, an
-	 * EffectLists one where it has a class (toward the target when it is another actor), else a CRagEffect on the
-	 * source, moved onto the target when the row says so (IsOnTarget: AM_SETPOS).
+	 * effect-class one where it has a class (toward the target when it is another actor), else a primitive effect on the
+	 * source, moved onto the target when the row says so (onTarget: AM_SETPOS).
 	 * @return {boolean} the list has the skill
 	 */
 	LaunchLuaSkillEffect(skillId, level, source, target) {
@@ -1949,9 +1949,9 @@ export const g_session = {
 		}
 		return true;
 	},
-	/** CSession::SetPlayerSkillMode: the player's animal form, which roBrowser keeps on its entity (applyAnimalForm) */
+	/** The player's animal form, which roBrowser keeps on its entity (applyAnimalForm) */
 	SetPlayerSkillMode() {},
-	/** CSession::FindActorSkillAnimationValue: a frame sequence's time, which roBrowser's actions keep */
+	/** A frame sequence's time, which roBrowser's actions keep */
 	FindActorSkillAnimationValue() {
 		return 0;
 	},
@@ -1962,22 +1962,22 @@ export const g_session = {
 	get m_gid() {
 		return _engine.characterId ?? 0;
 	},
-	/** CSession::m_level: the player's base level */
+	/** The player's base level */
 	get m_level() {
 		return _engine.baseLevel ?? 0;
 	},
 	/** set by StatusChange (EFST_MADOGEAR / EFST_DRESS_UP): the player's madogear and costume looks */
 	madogearType: 0,
 	playerAppearanceState: 0,
-	/** CSession::IsMonsterClass (GameActor.cpp) */
+	/** Whether the class is a monster's */
 	IsMonsterClass(job) {
 		return (job > 1000 && job < 3999) || (job - 20021) >>> 0 <= 32000 - 20021 - 1;
 	},
-	/** CSession::BaseJob: a riding job's job on foot (the sprite side is roBrowser's, so the job itself) */
+	/** A riding job's job on foot (the sprite side is roBrowser's, so the job itself) */
 	BaseJob(job) {
 		return job;
 	},
-	/** status icons the status column (StatusIconColumn) placed this pass */
+	/** status icons the status column placed this pass */
 	m_statusIconIds: new Array(100).fill(-1),
 	/** the icon texture of a status effect for a priority row, or null */
 	GetEFSTImgFileName(id, type) {
@@ -1987,7 +1987,7 @@ export const g_session = {
 		return true;
 	},
 	/**
-	 * CSession::IsPlayerJob (JobInheritance.cpp): JT_NOVICE..JT_SUMMER2 (0-30) or JT_NOVICE_H..JT_MER_BEGIN - 1
+	 * Whether the job is a player's: JT_NOVICE..JT_SUMMER2 (0-30) or JT_NOVICE_H..JT_MER_BEGIN - 1
 	 * (4001-5999), the transcendent, 3rd and 4th jobs included
 	 */
 	IsPlayerJob(job) {
@@ -1997,12 +1997,12 @@ export const g_session = {
 	IsScreenShakeActive() {
 		return false;
 	},
-	/** CSession::IsDoramJob */
+	/** Whether the job is a Doram's */
 	IsDoramJob(job) {
 		return _engine.isDoram ? !!_engine.isDoram(job) : false;
 	},
 	/**
-	 * CSession::GetSkillFactor (ClientSkills.cpp): how much smaller a baby class's effects are drawn: 0.8 for a
+	 * The skill factor: how much smaller a baby class's effects are drawn: 0.8 for a
 	 * Doram, 0.75 for the first baby classes and the baby super novices, else 0.82; 1 for every other job
 	 */
 	GetSkillFactor(job) {
@@ -2021,12 +2021,12 @@ export const g_session = {
 		return Math.fround(0.82);
 	},
 	/**
-	 * CLuaScript::Call(name, "inputs>outputs", inputs..., outputs...): the hotkey Lua's function, its results
+	 * Call(name, "inputs>outputs", inputs..., outputs...): the hotkey Lua's function, its results
 	 * written to the output boxes ({v}). It answers HatEffect_F's functions (setHotkeyScript); a function
 	 * it does not answer leaves the boxes as they are
 	 */
 	m_hotkeyScript: {
-		/** whether TableKeys("hatEffectTable") has the id (EffectLists::RegisterAllocators' hat effects) */
+		/** whether the id is a key of hatEffectTable (the client's hat effects) */
 		HasHatEffectKey(id) {
 			return !!(_hatEffectKey && _hatEffectKey(id));
 		},
@@ -2046,15 +2046,15 @@ export const g_session = {
 			return true;
 		}
 	},
-	/** CSession::IsPvpMap: the world is party-restricted (ZC_NOTIFY_MAPPROPERTY2) */
+	/** Whether the map is a PvP one: the world is party-restricted (ZC_NOTIFY_MAPPROPERTY2) */
 	IsPvpMap() {
 		return !!_engine.isPvpMap();
 	},
-	/** CSession::IsPartyMember(aid, onlineOnly) */
+	/** Whether the actor is a party member (aid, onlineOnly) */
 	IsPartyMember(aid, onlineOnly) {
 		return _engine.isPartyMember(aid, !!onlineOnly) ? 1 : 0;
 	},
-	/** CSession::GetAttrWaveName: a hit sound of the element, picked with rand() as the client */
+	/** A hit sound of the element, picked with rand() as the client */
 	GetAttrWaveName(element) {
 		if (element === 3 || element === 4) {
 			// ELE_FIRE, ELE_WIND
@@ -2071,7 +2071,7 @@ export const g_serviceOptions = {
 	}
 };
 
-/** EffectLists.cpp's DirectionAngle: the heading (degrees, 0 along +x, growing toward +z) of a ground vector */
+/** The direction angle: the heading (degrees, 0 along +x, growing toward +z) of a ground vector */
 export function DirectionAngle(x, z) {
 	const length = Math.fround(Math.sqrt(Math.fround(Math.fround(x * x) + Math.fround(z * z))));
 	const angle = Math.fround(
@@ -2081,7 +2081,7 @@ export function DirectionAngle(x, z) {
 }
 
 /**
- * EffectLists.cpp's ScreenAngle: the screen direction (degrees, 0 to the right, growing downward) from one
+ * The screen angle: the screen direction (degrees, 0 to the right, growing downward) from one
  * point to another
  */
 export function ScreenAngle(from, to) {
@@ -2103,7 +2103,7 @@ export function ScreenAngle(from, to) {
 	return angle;
 }
 
-/** ScreenRectangle.cpp's DrawBlendedRectangle: a coloured rectangle over the screen (alpha blended, on top) */
+/** Draws a blended rectangle: a coloured rectangle over the screen (alpha blended, on top) */
 export function DrawBlendedRectangle(x, y, width, height, color) {
 	if (((color >>> 0) & 0xff000000) === 0) {
 		return;
@@ -2130,10 +2130,10 @@ export function DrawBlendedRectangle(x, y, width, height, color) {
 const _effectWindows = new Map();
 
 /**
- * A window effects can be placed on (CEZ2STRScreenEffect::SetWindowOffset): its id, and what gives its
+ * A window effects can be placed on : its id, and what gives its
  * top left on the game's canvas while it is open (null when closed); no lookup takes it away
  *
- * @param {number} windowId - the client's WID_*
+ * @param {number} windowId - the client's window id
  * @param {?function(): ?object} lookup
  */
 export function setEffectWindow(windowId, lookup) {
@@ -2144,13 +2144,14 @@ export function setEffectWindow(windowId, lookup) {
 	}
 }
 
-/** UIWindowMgr: the windows an EZ2STR particle can follow (one not registered is closed: the particle hides) */
+/** The client's window manager: the windows an EZ2STR particle can follow (one not registered is closed: the
+ * particle hides) */
 export const g_windowMgr = {
 	LookupWindow(windowId) {
 		const lookup = _effectWindows.get(windowId);
 		return lookup ? lookup() : null;
 	},
-	/** the debuff-removal window (WID_DEBUFFREMOVEWND) StatusChange opens: not roBrowser's */
+	/** the debuff-removal window StatusChange opens: not roBrowser's */
 	EnsureWindow() {
 		return null;
 	},
@@ -2159,7 +2160,7 @@ export const g_windowMgr = {
 
 /**
  * client globals the converted code writes (an ES module's own exports are read-only), and the singletons it
- * creates when they are null (g_skillActionMgr, g_ez2strEffectMgr: set below, so never null here)
+ * creates when they are null (the skill action manager, the EZ2STR effect manager: set below, so never null here)
  */
 export const g_state = {
 	g_screenShakeDuration: 0,
@@ -2169,8 +2170,8 @@ export const g_state = {
 };
 
 /**
- * CSkillActionMgr's status side (OnEfstBegin / OnEfstEnd / OnEfstUpdate / HasEfstAction): EfstActions.js fills it
- * with the converted CEfstAction classes; until it loads, nothing
+ * The skill action manager's status side (begin / end / update / has-action): EfstActions.js fills it
+ * with the converted status action classes; until it loads, nothing
  */
 export const g_skillActionMgr = {
 	OnEfstBegin() {
@@ -2189,7 +2190,7 @@ export const g_skillActionMgr = {
 
 g_state.g_skillActionMgr = g_skillActionMgr;
 
-/** CSkillActionMgr::GetInstance(), as the converted code calls it: the same object */
+/** The skill action manager's instance, as the converted code calls it: the same object */
 registerClass(
 	'CSkillActionMgr',
 	class {
@@ -2199,10 +2200,10 @@ registerClass(
 	}
 );
 
-/** std::map<int, MiniMapEffectMarker> g_miniMapEffectMarkers (CGameMode.h): none in roBrowser */
+/** The minimap effect markers (the client keeps them by id): none in roBrowser */
 export const g_miniMapEffectMarkers = [];
 
-/** CWeatherEffect::StartDarken / StopDarken (ScreenEffectManager.setNight) */
+/** The weather effect's darken start / stop (ScreenEffectManager.setNight) */
 export const g_weatherEffect = {
 	StartDarken() {
 		_engine.setNight?.(true);
@@ -2212,7 +2213,7 @@ export const g_weatherEffect = {
 	}
 };
 
-/** ActorStateFlags.cpp: the bits of an actor's state flags (roBrowser's effectState) */
+/** The bits of an actor's state flags (roBrowser's effectState) */
 export function IsHiding(flags) {
 	return (flags >>> 1) & 1;
 }
@@ -2223,11 +2224,11 @@ export function IsInvisible(flags) {
 	return (flags >>> 6) & 1;
 }
 
-/** CEffectMgr::Spawn: another effect from inside one */
+/** Spawns another effect from inside one */
 export const g_effectMgr = {
 	/**
-	 * EffectLists::Spawn(actor, id, position or x, y, z, sourceActor, frame, …): an effect of the CEffect
-	 * family on the actor; for an id with none, a CRagEffect where no actor is given (the map's own),
+	 * Spawn(actor, id, position or x, y, z, sourceActor, frame, …): an effect of the effect-class
+	 * family on the actor; for an id with none, a primitive effect where no actor is given (the map's own),
 	 * else nothing, as the client
 	 */
 	Spawn(owner, effectId, ...args) {
@@ -2243,7 +2244,7 @@ export const g_effectMgr = {
 		return _engine.spawnEffect(owner, effectId, position, ...args.slice(numbers ? 3 : 1));
 	},
 	/**
-	 * EffectLists::Retire(actor, id), or (actor, instance, id): the first such effect on the actor; or
+	 * Retire(actor, id), or (actor, instance, id): the first such effect on the actor; or
 	 * Retire(effect, removeActive): that effect (a status's end: D-Machine's bubble, Climax...)
 	 */
 	Retire(owner, ...rest) {
@@ -2260,18 +2261,18 @@ export const g_effectMgr = {
 		}
 		_engine.retireClientEffect(owner, rest[0]);
 	},
-	/** EffectLists::Find(actor, id) */
+	/** Find(actor, id) */
 	Find(owner, effectId) {
 		return _engine.findClientEffect(owner, effectId);
 	},
-	/** EffectLists::Has(actor, id) */
+	/** Has(actor, id) */
 	Has(owner, effectId) {
 		return !!_engine.findClientEffect(owner, effectId);
 	},
 	HasAllocator(effectId) {
 		return _engine.hasClientEffect(effectId);
 	},
-	/** EffectLists::SpawnLevel99 (a status's level 99 aura): the auras are roBrowser's (EntityAura.js) */
+	/** Spawns a level 99 aura (a status's level 99 aura): the auras are roBrowser's (EntityAura.js) */
 	SpawnLevel99() {}
 };
 
@@ -2281,7 +2282,7 @@ const _nobody = Object.assign(Object.create(RenderObjectDefaults), { render: mak
 const _cellRectangle = new Float32Array(12);
 
 /**
- * GroundDecals.cpp's DrawDecal: the GAT cell (column, row) is a quarter of a GND cell, its corners
+ * Draws a decal: the GAT cell (column, row) is a quarter of a GND cell, its corners
  * moved halfway in to the cell; projected, a little nearer (bias), and submitted as one quad.
  */
 function drawDecal(matrix, column, row, color, texture, uv, bias) {
@@ -2333,13 +2334,13 @@ function drawDecal(matrix, column, row, color, texture, uv, bias) {
 }
 
 const _scene = {
-	/** CWorld::ground: decals laid on the ground's cells (RenderMagicTarget's grid) */
+	/** The world's ground: decals laid on the ground's cells (the grid ground-target marks are drawn on) */
 	ground: {
-		/** GroundGeometry::DrawGridDecal */
+		/** Draws a grid decal */
 		DrawGridDecal(matrix, column, row, color, texture, uv) {
 			drawDecal(matrix, column, row, color, texture, uv, Math.fround(3.0517578e-5));
 		},
-		/** GroundGeometry::DrawCellDecal */
+		/** Draws a cell decal */
 		DrawCellDecal(matrix, column, row, color, texture, uv) {
 			drawDecal(matrix, column, row, color, texture, uv, Math.fround(0.10003052));
 		}
@@ -2349,7 +2350,7 @@ const _scene = {
 			return _engine.terrainHeight(x, z);
 		},
 		/**
-		 * C3dAttr::PlaneHeight (TerrainPlane.cpp): the height at (x, z) of the plane through the GAT cell's
+		 * The plane height: the height at (x, z) of the plane through the GAT cell's
 		 * first three corners (left-top, right-top, left-bottom), 0 outside the map. Ground-rendered EZ2STR
 		 * particles (Chasing Break's marks, EnableGroundRender) lay their corners on it.
 		 */
@@ -2372,7 +2373,7 @@ const _scene = {
 		}
 	},
 	/**
-	 * CWorld::objects: the client's scene ticks and draws them. Primitives are
+	 * The world's objects: the client's scene ticks and draws them. Primitives are
 	 * ticked by their RagEffect; the others (afterimages) go to the engine.
 	 */
 	objects: {
@@ -2385,14 +2386,14 @@ const _scene = {
 	get player() {
 		return _engine.player || _nobody;
 	},
-	/** CWorld::GetItemByAID: a ground item; roBrowser's entities hold the items too */
+	/** Gets an item by AID: a ground item; roBrowser's entities hold the items too */
 	GetItemByAID(aid) {
 		return actorOf(aid);
 	},
 	GetGameActorByAID(aid) {
 		return actorOf(aid);
 	},
-	/** CWorld::GetSkillByAID: a skill unit as the target; roBrowser's units are not actors */
+	/** Gets a skill by AID: a skill unit as the target; roBrowser's units are not actors */
 	GetSkillByAID() {
 		return null;
 	},
@@ -2455,7 +2456,7 @@ const _camera = {
 			return cameraPitch();
 		}
 	},
-	/** CCamera::SetUp (Illusion's tilted view, EFST_ILLUSION): roBrowser's camera keeps its own up */
+	/** The camera's up vector (Illusion's tilted view, EFST_ILLUSION): roBrowser's camera keeps its own up */
 	SetUp() {}
 };
 
@@ -2463,14 +2464,14 @@ const _gameMode = {
 	scene: _scene,
 	camera: _camera,
 	/**
-	 * CGameMode::LaunchDummyEffect (GameMode.cpp) and CDummyEffectLauncher's AM_SETPOS: the effect at a position,
-	 * an EffectLists one if it has a class, else a CRagEffect on an invisible stand-in there (an x value for 333)
+	 * The dummy effect launcher (AM_SETPOS): the effect at a position,
+	 * an effect-class one if it has a class, else a primitive effect on an invisible stand-in there (an x value for 333)
 	 */
 	LaunchDummyEffect(position, effectId, lifeFrames, value) {
 		if (lifeFrames <= 0) {
 			return 0;
 		}
-		// EffectLists::Spawn is null for an id with no CEffect allocator: the CRagEffect plays on the stand-in at the
+		// The spawn is null for an id with no effect allocator: the primitive effect plays on the stand-in at the
 		// cell (Storm Gust's blizzard), not on the map's origin
 		if (
 			g_effectMgr.HasAllocator(effectId) &&
@@ -2496,7 +2497,7 @@ const _gameMode = {
 		return _engine.mapName;
 	},
 	/**
-	 * CGameMode::WorldCell: the GAT cell (5 units) of a point. The client's map is centred (half its
+	 * The world cell: the GAT cell (5 units) of a point. The client's map is centred (half its
 	 * cells before 0); effect space here starts at the map's corner (terrainOrigin 0, 0).
 	 */
 	WorldCell(x, z, column, row) {
@@ -2504,16 +2505,16 @@ const _gameMode = {
 		column.v = Math.floor(Math.fround(halfWidth + Math.fround(x / 5)));
 		row.v = Math.floor(Math.fround(halfHeight + Math.fround(z / 5)));
 	},
-	/** CGameMode::SendMsg: MM_QUAKE (122) shakes the screen; the other messages do nothing here */
+	/** The game mode's messages: MM_QUAKE (122) shakes the screen; the other messages do nothing here */
 	SendMsg(message, argument1) {
 		if (message === MM_QUAKE) {
 			quake(argument1);
 		}
 		return 0;
 	},
-	/** CGameMode::SpawnArrowEffectToPosition (Arrow Shower's arrows): roBrowser draws its own projectiles */
+	/** Spawns the arrow effect at a position (Arrow Shower's arrows): roBrowser draws its own projectiles */
 	SpawnArrowEffectToPosition() {},
-	/** CGameMode::CameraDesiredYaw (GameMode.cpp:1246) */
+	/** The camera's desired yaw */
 	CameraDesiredYaw() {
 		return _camera.camera.desiredYaw;
 	}
@@ -2528,12 +2529,12 @@ export const g_modeMgr = {
 	}
 };
 
-/** IsNullOrEmpty (StringUtil.cpp:133) */
+/** Whether the string is null or empty */
 export function IsNullOrEmpty(text) {
 	return text == null || text.length === 0;
 }
 
-/** RandomDiscPoint (Particle.cpp:130): a uniform random point of a disc */
+/** A uniform random point of a disc */
 export function RandomDiscPoint(center, radius) {
 	const turn = rand() / 32767.0;
 	const distance = Math.fround(Math.fround(Math.sqrt(Math.fround(rand() / 32767.0))) * radius);
@@ -2599,7 +2600,7 @@ export function mapErase(entries, key) {
 const _planeCorners = new Float32Array(12);
 
 /**
- * GroundGeometry::TerrainCellCorners: the GAT cell's corners (x, height, z four times, the cell's own
+ * The terrain cell corners: the GAT cell's corners (x, height, z four times, the cell's own
  * heights), false outside the map
  */
 export function TerrainCellCorners(column, row, vertices) {
@@ -2615,7 +2616,7 @@ const _ez2strByName = new Map();
 const _ez2strById = new Map();
 
 /**
- * CEZ2STREffectMgr::Load's InfoInserter over ez2streffect.bson's records (roBrowser keeps them by name,
+ * The loader's insertion of ez2streffect.bson's records (roBrowser keeps them by name,
  * DB/Effects/Ez2EffectData.js, filled by DBLoadPlan): in the order of their names (std::map), each record with a FilePath gets
  * the next id; names are kept lower case and the first of two that differ only in case wins.
  */
@@ -2669,20 +2670,20 @@ function ez2strInfos() {
 	}
 }
 
-/** Singleton<CEZ2STREffectMgr> (EffectResourceSwitcher.cpp) */
+/** The EZ2 .str effect manager (a singleton) */
 export const g_ez2strEffectMgr = {
-	/** CEZ2STREffectMgr::FindById: the info of effect id (10000 + its index) */
+	/** Finds by id: the info of effect id (10000 + its index) */
 	FindById(id) {
 		ez2strInfos();
 		return _ez2strById.get(Number(id)) || null;
 	},
-	/** CEZ2STREffectMgr::EffectId: the effect id of a name, -1 when it has none */
+	/** The effect id: the effect id of a name, -1 when it has none */
 	EffectId(name) {
 		ez2strInfos();
 		const info = _ez2strByName.get(String(name).toLowerCase());
 		return info ? info.id + 10000 : -1;
 	},
-	/** CEZ2STREffectMgr::EffectIds */
+	/** The effect ids */
 	EffectIds() {
 		ez2strInfos();
 		return [..._ez2strById.keys()];
@@ -2691,7 +2692,7 @@ export const g_ez2strEffectMgr = {
 g_state.g_ez2strEffectMgr = g_ez2strEffectMgr;
 
 /**
- * LaunchRollingCutterEffect (GameModePackets.cpp): EF_ROLLINGCAST on the actor. The client also counts the
+ * The rolling cutter effect: EF_ROLLINGCAST on the actor. The client also counts the
  * rolls in the actor's instant slots; roBrowser's entity keeps that count (RollCounter).
  */
 export function LaunchRollingCutterEffect(actor) {
@@ -2701,7 +2702,7 @@ export function LaunchRollingCutterEffect(actor) {
 }
 
 /**
- * ShowsCastEffect (RenderObject.cpp): whether ProcessSkillMessage launches GetSkillActionInfo2's cast effect on the
+ * Whether a skill message launches the skill action info's cast effect on the
  * caster. roBrowser draws that effect itself (EffectManager.spamSkillMotion), so the converted code does not.
  */
 export function ShowsCastEffect() {
@@ -2709,7 +2710,7 @@ export function ShowsCastEffect() {
 }
 
 /**
- * CGameMode::CellCenter's out-parameters (extract_groundskill.py rewrites the call to these): a cell's centre in
+ * The cell centre's out-parameters (the converter rewrites the call to these): a cell's centre in
  * effect space, as toClientUnits places roBrowser's cells
  */
 export function CellCenterX(column) {
@@ -2719,12 +2720,12 @@ export function CellCenterZ(row) {
 	return Math.fround((row + 0.5) * 5);
 }
 
-/** g_serviceType (ServiceConfiguration.cpp): the client's service, ServiceKorea (0) as the test client's clientinfo */
+/** The client's service, SERVICE_KOREA (0) as the test client's clientinfo */
 export const g_serviceType = 0;
 
 /**
- * g_cashEmotionMgr: the special emotions an effect shows on the actor (AM_EMOTION); roBrowser draws emotions from
- * its own packet, so none here
+ * The cash emotion manager: the special emotions an effect shows on the actor (AM_EMOTION); roBrowser draws
+ * emotions from its own packet, so none here
  */
 export const g_cashEmotionMgr = {
 	GetSpecialEmotion() {

@@ -4,9 +4,7 @@
  * A map's evil's paw: effect id 1039 (EF_EVILS_PAW), placed by a map's .rsw (76 of them on 1@eom) and set
  * up by the map's EffectTool script (SetEvilsPawInfo).
  *
- * Written for roBrowser to draw what the official client draws. It is checked quad by quad against a
- * capture of the client on 1@eom (tests/db/EmitterCapture.test.js, e6) and against the reference port of
- * the client's evil's paw, frame by frame (tests/renderer/MapEvilsPawDiff.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * How the paw behaves:
  * - It is one quad, `offset` from the effect's place (40 units up unless the script says otherwise),
@@ -157,7 +155,7 @@ export class MapEvilsPaw extends CEffect {
 	}
 }
 
-/** RenderPrimitive::RenderPrimitive: its own quad, a triangle strip */
+/** A primitive's own quad, a triangle strip */
 function makePrimitive() {
 	const primitive = rt.g_renderer.primitives.AcquireLocal();
 	primitive.primitiveType = 5;

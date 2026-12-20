@@ -59,7 +59,7 @@ describe('PrimRenderQueue textures', () => {
 });
 
 describe('PrimRenderQueue engine images', () => {
-	// CTextureDX9::Upload: the image in the top-left corner of a power-of-two texture, the rest 0,
+	// The texture upload: the image in the top-left corner of a power-of-two texture, the rest 0,
 	// which TextureWidth / TextureHeight and ImageWidth / TextureWidth UVs assume
 	it('pads an image to a power of two, leaving it in the top-left corner', () => {
 		const uploads = [];
@@ -75,7 +75,7 @@ describe('PrimRenderQueue engine images', () => {
 	});
 });
 
-describe('g_texMgr', () => {
+describe('texture manager', () => {
 	it('asks the queue again for a texture it dropped (freeQueue)', async () => {
 		const { g_texMgr } = await import('Renderer/Effects/RagEffect/CppRuntime.js');
 		initQueue(gl);
@@ -136,7 +136,7 @@ describe('RagEffectRenderer', () => {
 	});
 });
 
-describe('PrimRenderQueue queues (CRenderer::Submit, CRendererDX9::DrawQueues)', () => {
+describe('PrimRenderQueue queues', () => {
 	/** a context that records each draw with the state it was drawn in */
 	function recordingContext() {
 		const draws = [];

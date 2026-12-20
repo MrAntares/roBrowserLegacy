@@ -2,7 +2,7 @@
  * DB/Skills/SkillDelayList.js
  *
  * The client's SKILL_DELAY_LIST (skillinfoz/skilldelaylist.lub), read by
- * CSession::LoadSkillDelayList for the skill casting info window. Clients
+ * the client for the skill casting info window. Clients
  * from 2025-07-16 ship it.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -12,7 +12,7 @@ import SkillInfo from 'DB/Skills/SkillInfo.js';
 import SKID from 'DB/Skills/SkillConst.js';
 
 /**
- * The client's own column order: g_skillDelayFields.
+ * The client's own column order.
  */
 export const SKILL_DELAY_FIELDS = Object.freeze([
 	'SkillCastFixedDelay',
@@ -31,7 +31,7 @@ export const SKILL_DELAY_FLAG = Object.freeze({
 
 /**
  * The globals SkillFlag lists name: the client sets them itself before
- * running its Lua (LuaScript::RegisterFunctions), the file never does.
+ * running its Lua, the file never does.
  */
 export const SKILL_DELAY_LUA_GLOBALS = Object.freeze({
 	SKFLAG_NOREDUCT: SKILL_DELAY_FLAG.NOREDUCT,
@@ -73,7 +73,7 @@ function _levelEntries(value) {
 }
 
 /**
- * CSession::LoadSkillDelayList: one row per level up to the skill's MaxLv,
+ * One row per level up to the skill's MaxLv,
  * each holding the four delays (ms) the table gives for it, and the sum of
  * the skill's SkillFlag values.
  *
@@ -114,7 +114,7 @@ export function getSkillDelayList(skillId, { elementalSize = 0 } = {}) {
 }
 
 /**
- * CSession::GetElementalSize: 1 small, 2 medium, 3 large (and the Elemental
+ * The elemental's size: 1 small, 2 medium, 3 large (and the Elemental
  * Master's spirits), 0 for anything else
  *
  * @param {number} job - the elemental actor's job

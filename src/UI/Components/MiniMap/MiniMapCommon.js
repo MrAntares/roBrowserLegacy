@@ -125,7 +125,7 @@ export function createMiniMap({
 	const _searchStore = createAsyncImage();
 
 	/**
-	 * @var {object|null} its cell, as g_session.storeSearchX/Y
+	 * @var {object|null} its cell, as the client's session keeps it
 	 */
 	let _searchStoreMark = null;
 
@@ -636,7 +636,7 @@ export function createMiniMap({
 				_ctx.fill();
 			}
 
-			// The store search's shop: search_store.bmp in an 8x8 square (DrawMiniMapMarker, size 4)
+			// The store search's shop: search_store.bmp in an 8x8 square
 			if (_searchStoreMark && _searchStore.complete && _searchStore.width) {
 				_ctx.drawImage(
 					_searchStore,

@@ -2,14 +2,13 @@
  * Renderer/Effects/Skill/GroundSkillEffect.js
  *
  * A ground skill's effects (ZC_NOTIFY_GROUNDSKILL), as the official client plays them:
- *   - CGameActor::PlayGroundSkillEffect (RenderObject.cpp), the caster's AM_GROUNDSKILL: its motion toward the
+ *   - the caster's AM_GROUNDSKILL: its motion toward the
  *     cell (or the last frame of its second attack), then the skill's effect at the cell;
- *   - CGameMode::ReceiveNotifyGroundSkill's effect switch (GameModeNotices.cpp), which roBrowser runs as
- *     CGameMode::GroundSkillEffect: the sounds and effects the game mode adds, for a caster that is not a monster,
- *     its default the skill's CSkillAction::OnGroundSkillEffect.
+ *   - the game mode's effect switch for the notice, which roBrowser runs as
+ *     its ground skill effect: the sounds and effects the game mode adds, for a caster that is not a monster,
+ *     its default the skill action's ground skill effect.
  *
- * Written for roBrowser to do what the official client does, checked call by call against the reference port of
- * both (tests/reference/gen/GroundSkillActor.gen.js, tests/reference/gen/GroundSkillMode.gen.js) in tests/renderer/GroundSkillEffectDiff.test.js.
+ * Written for roBrowser to do what the official client does.
  */
 
 import { EF } from '../RagEffect/RagEffectData.js';
@@ -19,17 +18,17 @@ import SK from 'DB/Skills/SkillConst.js';
 
 const f32 = Math.fround;
 
-/** ActorEnums.h: the sprite actions */
+/** the sprite actions */
 const SPRITE_ACTION_PICKUP = 0x18;
 const SPRITE_ACTION_ATTACK2 = 0x58;
 const SPRITE_ACTION_SKILL = 0x60;
-/** ActorEnums.h: the messages an effect or actor takes */
+/** the messages an effect or actor takes */
 const AM_SETPOS = 14;
 const AM_REQ_ATTACK = 29;
-/** ModeMessage.h, Camera.h: the game mode's camera shake */
+/** the game mode's camera shake */
 const MM_QUAKE = 122;
 const CAMERA_SHAKE_DEFAULT = 0;
-/** TalkType.h: the "minimize effects" option (/mineffect) */
+/** the "minimize effects" option (/mineffect) */
 const TT_MIN_EFFECT_ON_OFF = 229;
 /** pi as the client's float holds it */
 const PI = 3.141592025756836;
@@ -39,7 +38,7 @@ function playWave(name) {
 	rt.g_soundMgr.PlayWave(name, 0.0, 0.0, 0.0, 250, 40, 1.0, 0);
 }
 
-/** g_effectMgr->Spawn(0, id, position, 0, -1, 0, 0): an effect of the map's own at a point */
+/** an effect of the map's own at a point (no actor, frame -1) */
 function spawnAt(id, position) {
 	return rt.g_effectMgr.Spawn(0, id, position, 0, -1, 0, 0);
 }
@@ -49,7 +48,7 @@ function launchDummy(mode, position, effectId, lifetimeOf = effectId) {
 	mode.LaunchDummyEffect(position, effectId, rt.EffectLifetime(lifetimeOf) + 10, 0);
 }
 
-/** a cell's centre on the ground, as CGameMode::CellCenter and the terrain's Height place it */
+/** a cell's centre on the ground, as the client places it */
 export function cellPoint(mode, cellX, cellY) {
 	const x = rt.CellCenterX(cellX);
 	const z = rt.CellCenterZ(cellY);
@@ -90,7 +89,7 @@ export function sectorEffect(angle, effects) {
 	return angle >= 337.0 && angle <= 360.0 ? effects[0] : 0;
 }
 
-// ---------------------------------------------------------------- CGameActor::PlayGroundSkillEffect
+// ---------------------------------------------------------------- the caster's ground skill effect
 
 /** the skills whose caster stops on the last frame of its second attack rather than taking the skill's motion */
 const LAST_FRAME_SKILLS = new Set([
@@ -264,7 +263,7 @@ function playCellEffect(actor, mode, skillId, level, position) {
 
 export const GroundSkillActorMethods = {
 	/**
-	 * CGameActor::PlayGroundSkillEffect: the caster's AM_GROUNDSKILL
+	 * The caster's AM_GROUNDSKILL
 	 *
 	 * @param {number} sender
 	 * @param {number[]} skill the message: skill id, start time, cell x, cell y, level
@@ -325,7 +324,7 @@ export const GroundSkillActorMethods = {
 	}
 };
 
-// ---------------------------------------------------------------- CGameMode::GroundSkillEffect
+// ---------------------------------------------------------------- the game mode's ground skill effect
 
 /** AC_SHOWER's arrows: the caster's own cell, then the eight around the target cell */
 export const SHOWER_OFFSETS = [
@@ -405,7 +404,7 @@ function earthGraveSpikes(center) {
 
 export const GroundSkillModeMethods = {
 	/**
-	 * CGameMode::ReceiveNotifyGroundSkill's effect switch, on the game mode
+	 * The game mode's effect switch for the notice, on the game mode
 	 *
 	 * @param {number} skillId
 	 * @param {number} cellX

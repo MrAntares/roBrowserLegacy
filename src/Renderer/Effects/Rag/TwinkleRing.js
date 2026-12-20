@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/TwinkleRing.js
  *
  * Circle Power's twinkles round a character (EF_CIRCLEPOWER, EF_CIRCLEPOWER2 to EF_CIRCLEPOWER8, EF_SU_SOUL_ATTACK),
- * 9 ids (CRagEffect's TexturedTwinkleRing and EmpShockBurst, their PP_COLOR_PANEL primitive drawn by
- * RenderColorPanel).
+ * 9 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/TwinkleRingDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: at the effect's first tick and again at its tenth, four panels of effect\\freeze_a.bmp standing up
  * round the character, one coming in every 20 ticks; each faces its own random way and is as wide as it is tall,
@@ -216,12 +213,12 @@ export class TwinkleRingEffect extends Effect {
 	}
 }
 
-/** a TexturedTwinkleRing's panels, of a level */
+/** a twinkle ring's panels, of a level */
 function twinkles(level) {
 	return { texture: 'effect\\freeze_a.bmp', level, alpha: 100 };
 }
 
-/** EmpShockBurst's: from 200, starting again at the effect's 99999998th tick */
+/** the shock bursts' (EF_CIRCLEPOWER, EF_SU_SOUL_ATTACK): from 200, starting again at the effect's 99999998th tick */
 const SHOCKS = { texture: 'effect\\emp shock.tga', level: 0, alpha: 200, burst: true };
 
 /** each id's panels */

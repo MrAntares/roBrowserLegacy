@@ -199,7 +199,7 @@ const SHIELD_ITEM_UNSUPPORTED_JOBS = new Set([
 	JobId.MEISTER_RIDING
 ]);
 
-// Baby carts, indexed like getCartPath (client SpawnMsgEffect MAKETYPE_CART_EFFECT11..20 and the
+// Baby carts, indexed like getCartPath (the client's MAKETYPE_CART_EFFECT11..20 effects and the
 // _MINI_EFFECT carts). Rows 0-5 are actions only (the sprite stays the adult one).
 const BABY_CART_PATHS = [
 	'data/sprite/\xc0\xcc\xc6\xd1\xc6\xae/\xba\xa3\xc0\xcc\xba\xf1\xbd\xb4\xb3\xeb\xbc\xd5\xbc\xf6\xb7\xb9', // 베이비슈노손수레
@@ -225,7 +225,7 @@ export function createEquipmentRules(DB, SexTable) {
 			if (!Number.isInteger(num) || num <= 0) {
 				return false;
 			}
-			// Shield item ID ranges from official client (CSession_sub_D6EAC0):
+			// Shield item ID ranges from official client:
 			// 2101 - 2199 (Classic shields)
 			// 28901 - 28998 (Shadow / specialized shields)
 			// 460000 - 469999 (Modern / renewal shields)
@@ -296,7 +296,7 @@ export function createEquipmentRules(DB, SexTable) {
 
 		/**
 		 * Determine whether a character uses secondary attack mode/motion
-		 * (matches desktop CSession::IsJobWeaponAllowed in JobInheritance.cpp:880-1210,
+		 * (matches the desktop client's job weapon check,
 		 * selecting ST_ATTACK2 / ATTACK_MOTION_SECONDARY vs ST_ATTACK / ATTACK_MOTION_PRIMARY).
 		 *
 		 * Kept separate from isDualWeapon().
@@ -555,7 +555,7 @@ export function createEquipmentRules(DB, SexTable) {
 
 		/**
 		 * PC attack motion hit-frame length
-		 * (matches CSession::AttackMotionLength in AttackMotion.cpp:16-60).
+		 * (matches the client's attack motion length).
 		 *
 		 * @param {number} job
 		 * @param {number} sex (0 = female, 1 = male)

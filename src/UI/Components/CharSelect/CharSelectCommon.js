@@ -559,7 +559,7 @@ export function createCharSelect(config) {
 
 			_entitySlots[character.CharNum] = new Entity();
 			_entitySlots[character.CharNum].set(character);
-			// UINewSelectCharWnd draws a slot from the character's job alone (body, head, headgear, robe):
+			// The character select window draws a slot from the character's job alone (body, head, headgear, robe):
 			// its effect state is never read, so a Mado Gear, a mount or a cart is not shown.
 			_entitySlots[character.CharNum].effectState = 0;
 			_entitySlots[character.CharNum].hideShadow = true;

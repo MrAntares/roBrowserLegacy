@@ -2,13 +2,9 @@
  * Renderer/Effects/Rag/ElectricRing.js
  *
  * Arcs of lightning bursting out round a character: the ring that opens a spell (EF_ELECTRIC3, flickering green and
- * red), and the later ones (EF_ELECTRIC4, EF_ELECTRIC), 3 ids (CRagEffect's ElectricRingEarly, ElectricRing and
- * ElectricRingLate, their PP_ELECTRIC primitives moved by the primitive's ELECTRIC case and drawn by
- * RenderLightningArc).
+ * red), and the later ones (EF_ELECTRIC4, EF_ELECTRIC), 3 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/ElectricRingDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sounds, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: at each of four ticks (the first four; EF_ELECTRIC4's 11th to 14th; EF_ELECTRIC's 20th to 23rd)
  * two sets of four arcs, one set at 0, 45, 90 and 135 degrees and the other at 180 to 315, from the character's feet

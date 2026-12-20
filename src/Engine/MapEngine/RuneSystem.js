@@ -4,8 +4,8 @@
  * The rune tablet's packets (clients from 2023-08-02): the window toggled by
  * the server (ZC_RUNE_UI_TOGGLE), the activated runes and sets of a tag, the
  * results of activating, upgrading and equipping, decomposition, and the
- * sets' collection rewards (clients from 2024-10-16). Requests follow
- * CRuneSystemMgr::SendRequest; results follow the CGameMode handlers.
+ * sets' collection rewards (clients from 2024-10-16). Requests and results
+ * follow the client's.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -33,7 +33,7 @@ import {
 
 export { MIN_PACKETVER, REWARD_PACKETVER, isSupported } from './RuneSystemRequest.js';
 
-/** CGameMode::HandleRuneResult: the message of a failure; the result back */
+/** The message of a failure; the result back */
 export function handleResult(result) {
 	const name = RESULT_MESSAGES[result];
 	if (name) {
@@ -45,7 +45,7 @@ export function handleResult(result) {
 }
 
 /**
- * The equipment attributes window's rune set (SetCurRuneSet's Remove/AddExpansion, RefreshExpansion): the
+ * The equipment attributes window's rune set (its rows removed, added and refreshed): the
  * equipped set, its active slots and grade
  *
  * @param {boolean} [refresh] - the active slots changed
@@ -65,7 +65,7 @@ function refreshPressed() {
 }
 
 /**
- * ZC_RUNE_ACTIVATION_LIST (ReceiveRuneActivation)
+ * ZC_RUNE_ACTIVATION_LIST
  *
  * @param {object} pkt
  */
@@ -83,7 +83,7 @@ export function onActivationList(pkt) {
 }
 
 /**
- * ZC_RUNESET_GRADE_LIST (ReceiveRuneSetGrades): the tag is now known
+ * ZC_RUNESET_GRADE_LIST: the tag is now known
  *
  * @param {object} pkt
  */
@@ -99,7 +99,7 @@ export function onGradeList(pkt) {
 		tag.locked = true;
 		if (mgr.curRuneSet && mgr.curRuneSet.tagId === pkt.tagId) {
 			// get(264) reads the equipped set's grade when a script runs: the grade learnt here, without running
-			// it again (the client refreshes neither here nor in ReceiveRuneActivation)
+			// it again (the client refreshes neither here nor on an activation list)
 			syncEquipmentRuneSet();
 		}
 		RuneSystem.refresh();
@@ -107,7 +107,7 @@ export function onGradeList(pkt) {
 }
 
 /**
- * ReceiveRuneGradeResult: a rune or set activated, a set upgraded
+ * The grade result: a rune or set activated, a set upgraded
  *
  * @param {number} type - RUNE_TYPE
  * @return {function(object)}
@@ -139,7 +139,7 @@ export const onRuneActivateResult = onGradeResult(RUNE_TYPE.RUNE);
 export const onRuneSetResult = onGradeResult(RUNE_TYPE.SET);
 
 /**
- * ApplyRuneSetResultWithRequest: the equipped set, then the tag's state
+ * The equipped set, then the tag's state
  *
  * @param {object} pkt
  * @param {boolean} withGrade - ZC_RUNESET_CURRENT_WITH_GRADE
@@ -163,7 +163,7 @@ export const onCurrent = pkt => applyCurrent(pkt, false);
 export const onCurrentWithGrade = pkt => applyCurrent(pkt, true);
 
 /**
- * ZC_RUNESET_EQUIP_RESULT (ApplyRuneSetResult)
+ * ZC_RUNESET_EQUIP_RESULT
  *
  * @param {object} pkt
  */
@@ -178,7 +178,7 @@ export function onEquipResult(pkt) {
 }
 
 /**
- * ZC_RUNE_DECOMPOSE_RESULT (ReceiveRuneRewardPacket)
+ * ZC_RUNE_DECOMPOSE_RESULT
  *
  * @param {object} pkt
  */
@@ -198,7 +198,7 @@ export function onDecomposeResult(pkt) {
 }
 
 /**
- * ZC_RUNE_UI_TOGGLE (ToggleWindow169)
+ * ZC_RUNE_UI_TOGGLE
  *
  * @param {object} pkt
  */
@@ -211,7 +211,7 @@ export function onToggle(pkt) {
 }
 
 /**
- * ZC_RUNE_UI_OPEN_REQUEST (RequestWindow169): the client asks back with CZ_RUNE_UI_OPEN 0
+ * ZC_RUNE_UI_OPEN_REQUEST: the client asks back with CZ_RUNE_UI_OPEN 0
  *
  * @param {object} pkt
  */
@@ -226,7 +226,7 @@ export function onOpenRequest(pkt) {
 }
 
 /**
- * ZC_RUNESET_REWARD_STEPS (ReceiveRuneRewardSteps)
+ * ZC_RUNESET_REWARD_STEPS
  *
  * @param {object} pkt
  */
@@ -238,7 +238,7 @@ export function onRewardSteps(pkt) {
 }
 
 /**
- * ZC_RUNESET_REWARD_RESULT (ReceiveRuneRewardResult)
+ * ZC_RUNESET_REWARD_RESULT
  *
  * @param {object} pkt
  */

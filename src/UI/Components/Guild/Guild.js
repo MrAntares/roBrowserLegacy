@@ -1407,7 +1407,7 @@ Guild.getMemberName = function getMemberName(GID) {
 };
 
 /**
- * GuildInfo::UpdateOnlineMemberCount: the members online, from the list
+ * The members online, from the list
  *
  * @return {number|null} null before the list came
  */

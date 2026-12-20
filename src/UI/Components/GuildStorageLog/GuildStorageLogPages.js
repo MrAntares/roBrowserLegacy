@@ -1,8 +1,7 @@
 /**
  * UI/Components/GuildStorageLog/GuildStorageLogPages.js
  *
- * How the guild storage log window sorts, splits and pages its entries
- * (CGameMode::ReceiveGuildStorageLog, UIGuild_Storage_Log).
+ * How the guild storage log window sorts, splits and pages its entries.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */

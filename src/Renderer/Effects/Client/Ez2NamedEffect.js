@@ -1,15 +1,15 @@
 /**
  * Renderer/Effects/Client/Ez2NamedEffect.js
  *
- * The client's CEZ2STREffectEx (EffectResourceSwitcher.cpp, EZ2STREffectEx.cpp): a named .str of
- * ez2streffect.bson, under the id EffectLists gives each name (10000 + its index, CEZ2STREffectMgr::EffectIds).
- * One CEZ2STRParticle plays the record's .str, shifted on the screen by the record's offsets, looping while its
+ * The client's named .str effect: a named .str of
+ * ez2streffect.bson, under the id the client gives each name (10000 + its index).
+ * One particle plays the record's .str, shifted on the screen by the record's offsets, looping while its
  * character is there if the record says so, flat on the ground or above the interface by its flags, and steered
  * by the skill actions' setters (alpha, angle, scale, delay, fade out). Also ScreenAngle, the screen direction
  * from one point to another the skill actions turn these effects by.
  *
- * Written for roBrowser to draw what the official client draws, checked frame by frame against the reference
- * port of the class (tests/renderer/Ez2NamedEffectDiff.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's
+ * own frames.
  */
 
 import { CEffect, registerNamedAllocator } from '../RagEffect/ClientEffect.js';
@@ -18,7 +18,7 @@ import { toInt, toUint8, vec3 } from '../RagEffect/CppRuntime.js';
 
 const f32 = Math.fround;
 
-/** the record's flags (CEZ2STREffectMgr's InfoInserter) */
+/** the record's flags */
 const LOOPING = 1;
 const ON_FLOOR = 2;
 const ABOVE_UI = 4;
@@ -32,7 +32,7 @@ const EVENT_SOUND = 0;
 const EVENT_QUAKE = 1;
 
 /**
- * ScreenAngle (EZ2STREffectEx.cpp): the direction on the screen from one point to another, in degrees from the
+ * The direction on the screen from one point to another, in degrees from the
  * right, going round downwards (y grows down the screen) and on through 360 upwards; 0 when they meet
  *
  * @param {object|Array} from
@@ -58,7 +58,7 @@ export function ScreenAngle(from, to, matrix) {
 	return fromY.v > toY.v ? f32(360 - angle) : angle;
 }
 
-/** CEZ2STREffectEx: a named .str of ez2streffect.bson */
+/** a named .str of ez2streffect.bson */
 export class Ez2NamedEffect extends CEffect {
 	constructor() {
 		super(0);

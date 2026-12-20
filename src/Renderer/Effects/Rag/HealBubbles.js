@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/HealBubbles.js
  *
  * The sweep of bubbles round a character, flashing it (EF_HEAL_N, white bubbles, the character blue; EF_HEAL_N2,
- * green, the character green), and Sonic Wave's sweeps (EF_NEW_SONICWAVE), 3 ids (CRagEffect's BubbleFanSweep and
- * TexturedFanSweep, their PP_DRIFTING_RINGS primitives moved by PrimDriftingRings and drawn by RenderTrailingArc).
+ * green, the character green), and Sonic Wave's sweeps (EF_NEW_SONICWAVE), 3 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/HealBubblesDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with the colours it
- * gives the character, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: four bands of animated bubbles (13 pictures, one a tick), each an arc of 315 degrees round where the
  * character was, from behind where it faces (195 degrees round), starting 8 ticks apart, 3 out (each next a tenth

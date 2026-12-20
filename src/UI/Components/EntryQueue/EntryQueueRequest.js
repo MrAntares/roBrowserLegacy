@@ -1,7 +1,7 @@
 /**
  * UI/Components/EntryQueue/EntryQueueRequest.js
  *
- * The call to the battle (UIEntryQueueRequestWnd, WID_ENTRYQUEUEREQUESTWND):
+ * The call to the battle (WID_ENTRYQUEUEREQUESTWND):
  * the battleground is ready, go now or decline; 20 seconds to answer.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -15,7 +15,7 @@ import { commonCss, frameHtml, bindFrame, setViewerText, queueWindowPosition } f
 import 'UI/Elements/Elements.js';
 
 const css = `
-/* UITextViewer at (10, 22), 280 wide; the client makes it 305 high, past
+/* The text box at (10, 22), 280 wide; the client makes it 305 high, past
    the window and under its buttons, so it stops above them here */
 #EntryQueueRequest .viewer {
 	left: 10px;
@@ -36,7 +36,7 @@ const css = `
 	width: 42px;
 	height: 20px;
 }
-/* The countdown, a UIStaticText at (10, height - 20) */
+/* The countdown, a static text at (10, height - 20) */
 #EntryQueueRequest .countdown {
 	position: absolute;
 	left: 10px;
@@ -131,7 +131,7 @@ EntryQueueRequest.onRemove = function onRemove() {
 };
 
 /**
- * Callbacks, set by the engine: CEntryQueueMgr::SendAdmissionReply
+ * Callbacks, set by the engine: the admission reply
  *
  * @param {boolean} accept
  */

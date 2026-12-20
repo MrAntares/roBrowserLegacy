@@ -1,9 +1,7 @@
 /**
  * UI/Components/NpcStore/ExpandedBarter.js
  *
- * The expanded barter shop: the shop's list (UIExpandedBartermarketWnd,
- * WID_EXPANDEDBARTERMARKETWND) and the items to exchange
- * (UIExpandedBarterItemPurchaseWnd, WID_EXPANDEDBARTERITEMPURCHASEWND),
+ * The expanded barter shop: the shop's list and the items to exchange,
  * opened by ZC_NPC_EXPANDED_BARTER_MARKET_ITEMINFO.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -37,7 +35,7 @@ ExpandedBarter.render = () => htmlText;
 ExpandedBarter.captureKeyEvents = true;
 ExpandedBarter.mouseMode = GUIComponent.MouseMode.FREEZE;
 
-/** UIWindowMgr::MakeWindow: both 366x366, at (200, 200) and (586, 200) */
+/** both 366x366, at (200, 200) and (586, 200) */
 const WINDOW_SIZE = 366;
 const ROW_HEIGHT = 64;
 /** UM_RESIZE: heights 366 to 549 (snapped to 64), the list also 366 to 439 wide */
@@ -72,7 +70,7 @@ ExpandedBarter.init = function init() {
 			ExpandedBarter.focus();
 		});
 
-		// OnLBtnDown: the row is marked and starts a drag
+		// A left click: the row is marked and starts a drag
 		rows.addEventListener('mousedown', event => {
 			const row = event.target.closest('.row[data-id]');
 			if (!row || event.button !== 0) {
@@ -86,7 +84,7 @@ ExpandedBarter.init = function init() {
 			}
 		});
 
-		// OnRBtnDown: the item's (or a cost's) description
+		// A right click: the item's (or a cost's) description
 		rows.addEventListener('contextmenu', event => {
 			const target = event.target.closest('[data-itid]');
 			event.preventDefault();
@@ -96,7 +94,7 @@ ExpandedBarter.init = function init() {
 			}
 		});
 
-		// OnMouseHover over the item: what it costs
+		// hovering over the item: what it costs
 		rows.addEventListener('mouseover', event => {
 			const icon = event.target.closest('.row[data-id] > .slot.main');
 			if (!icon) {
@@ -107,7 +105,7 @@ ExpandedBarter.init = function init() {
 		});
 		rows.addEventListener('mouseleave', () => hideButtonTooltip());
 
-		// OnWheel: up to three rows, never more than a page
+		// The wheel: up to three rows, never more than a page
 		rows.addEventListener(
 			'wheel',
 			event => {
@@ -208,7 +206,7 @@ ExpandedBarter.open = function open(itemList, onBuy) {
 };
 
 /**
- * Buy (ID_OK): the checks of ::Purchase, then the cart is sent and the shop closes.
+ * Buy (ID_OK): the purchase checks, then the cart is sent and the shop closes.
  * A failed check closes the shop too.
  */
 ExpandedBarter.buy = function buy() {
@@ -259,7 +257,7 @@ ExpandedBarter.onKeyDown = function onKeyDown(event) {
 };
 
 /**
- * List -> cart (UIExpandedBarterItemPurchaseWnd::DragAndDrop): equipment and
+ * List -> cart (drag and drop): equipment and
  * cash items go in one at a time, anything else asks a quantity
  *
  * @param {number} id
@@ -285,7 +283,7 @@ function dropOnCart(id) {
 }
 
 /**
- * Cart -> list (UIExpandedBartermarketWnd::DragAndDrop): one goes back at once,
+ * Cart -> list (drag and drop): one goes back at once,
  * more asks how many
  *
  * @param {number} id
@@ -325,7 +323,7 @@ function addToCart(id, count) {
 }
 
 /**
- * UIItemDropCntWnd, starting at 1
+ * The drop count window, starting at 1
  *
  * @param {function(number)} onCount
  */
@@ -433,7 +431,7 @@ function refresh() {
 }
 
 /**
- * ::Paint: one row per entry, and empty frames to fill the window
+ * One row per entry, and empty frames to fill the window
  *
  * @param {Element} rows
  * @param {string} side
@@ -513,7 +511,7 @@ function setRows(rows, html) {
 }
 
 /**
- * DrawItemAndQuantity's count: none for -1 or 0, outlined at icon + (14, 15),
+ * The count drawn with an item: none for -1 or 0, outlined at icon + (14, 15),
  * or from the icon's x from 1000 on
  */
 function countHTML(count, left, top) {
@@ -665,7 +663,7 @@ function makeDraggable(win, handle) {
 }
 
 /**
- * UIResizer: the cart only grows down, the list also sideways
+ * The resize handle: the cart only grows down, the list also sideways
  */
 function startResize(event, side) {
 	event.preventDefault();

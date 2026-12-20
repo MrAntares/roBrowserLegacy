@@ -1,11 +1,10 @@
 /**
  * @module Renderer/Map/ModelAlpha
  *
- * The client's queues for world models (C3dNode::Draw, CRenderer::Submit, CRendererDX9::DrawQueues and
- * DrawAlphaQueues):
+ * The client's queues for world models (the alpha queues):
  *
  *  - A BMP or JPG texture (A1R5G5B5) goes to the opaque queue: alpha tested at 207, no blending, depth written.
- *  - A TGA or PNG texture (A4R4G4B4, `CBitmapRes` sets its alpha flag) goes to the alpha queue, drawn after the
+ *  - A TGA or PNG texture (A4R4G4B4, the client sets its alpha flag) goes to the alpha queue, drawn after the
  *    sprites, blended:
  *    - on a map whose RSW flag sets two passes: first the fragments at or over the reference with depth written,
  *      then those under it without; the reference is 1 for a placement whose RSW flag is set, else 240;
@@ -98,8 +97,8 @@ export function viewDepth(modelView, x, y, z) {
 }
 
 /**
- * The client's alpha queue order: CRenderer::Submit keys each model draw (one node's faces of one texture) on its
- * first vertex's rhw and CRendererDX9::DrawAlphaQueues sorts the queue by it, smallest first: far to near.
+ * The client's alpha queue order: it keys each model draw (one node's faces of one texture) on its
+ * first vertex's rhw and sorts the queue by it, smallest first: far to near.
  *
  * @param {Array<{depth: number}>} entries
  * @returns {Array} entries, sorted in place

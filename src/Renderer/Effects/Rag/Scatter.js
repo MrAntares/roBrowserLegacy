@@ -2,13 +2,9 @@
  * Renderer/Effects/Rag/Scatter.js
  *
  * Things thrown up round a character to fall and bounce: Steal's sparkles (EF_STEAL) and Mammonite's coins
- * (EF_COIN, whose Maemor.str is StrEffect's), 2 ids (CRagEffect's Steal and Coin, their PP_3DPARTICLEGRAVITY
- * sprites, MeleeHit's Spark).
+ * (EF_COIN, whose Maemor.str is StrEffect's), 2 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/ScatterDiff.test.js checks EF_STEAL
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame with the client's
- * sprite, and tests/renderer/StrEffectDiff.test.js EF_COIN; tests/db/RagEffectCapture.test.js both against the
- * client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, from 10 above where the effect was made:
  * - Steal: with its sound, ten of the sprite 이펙트\particle7 set off every way, up to 50 degrees up or down, from 4 to

@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/FanBeam.js
  *
  * Beams of light bursting out from a hit or a caster: the bash bursts (EF_BASH3D to EF_BASH3D6), True Sight
- * (EF_TRUESIGHT) and the Wind Hawk's Wild Walk (EF_WH_WILD_WALK), 8 ids (CRagEffect's TexturedQuadSpin, its
- * PP_BASH3D primitive drawn by RenderFanBeam).
+ * (EF_TRUESIGHT) and the Wind Hawk's Wild Walk (EF_WH_WILD_WALK), 8 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/FanBeamDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sounds and
- * what it does to the caster, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: on the first tick, some sets (5 to 12) of four beams, each a narrow fan of effect\alpha_center.tga
  * (alpha_center_green.tga for Wild Walk) from a point 12 up at the caster, a quarter turn apart and turned a
@@ -215,7 +212,7 @@ export class Beams extends Primitive {
 		this.quad([edge(left), edge(right), origin, origin], beam.alpha, fan, out);
 	}
 
-	/** two triangles of the texture: the client's RenderTeiRect */
+	/** two triangles of the texture */
 	quad(corners, alpha, fan, out) {
 		const at = this.render.position;
 		const [first, second, third, fourth] = corners.map(point =>

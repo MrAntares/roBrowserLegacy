@@ -3,11 +3,9 @@
  *
  * Items scattered round the player, drifting and turning: the Twilight Alchemy pharmacies, EF_TWILIGHT1 (a red herb),
  * EF_TWILIGHT2 (white slim potions) and EF_TWILIGHT3 (fire, acid and plant bottles, one of the three per set), 3 ids
- * (CRagEffect's ScatterItemIcons, its PP_TWILIGHT primitives moved by PrimTwilight and drawn by RenderFieldPanel).
+ * (their PP_TWILIGHT primitives).
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/TwilightDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: 80 sets of four of the item's picture, each a square 3 to 4 across facing the camera, added, somewhere
  * within 80 of the player (as of the start) and 5 to 70 above the ground there. Each breathes 5% in and out a degree

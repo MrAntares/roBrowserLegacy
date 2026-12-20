@@ -1,15 +1,15 @@
 /**
  * DB/Items/SelectPackageItemTable.js
  *
- * The selectable package boxes of SelectPackage/SelectPackageItem_Cln.lub
- * (CSelectPackageItemMgr): for each box item, its tabs in order, each with
+ * The selectable package boxes of SelectPackage/SelectPackageItem_Cln.lub:
+ * for each box item, its tabs in order, each with
  * a name and the items it gives.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
 /**
- * @typedef {object} PackageItem
+ * @typedef {object} PackageBoxItem
  * @property {number} ITID
  * @property {number} count
  * @property {number} hours - rental time, 0 for none
@@ -18,13 +18,13 @@
  * @property {number} enchantgrade
  * @property {number} type - item type
  *
- * @typedef {object} PackageTab
+ * @typedef {object} PackageBoxTab
  * @property {number} id - the group the server gives (BoxIndex)
  * @property {string} name
- * @property {PackageItem[]} items
+ * @property {PackageBoxItem[]} items
  */
 
-/** @type {Map<number, PackageTab[]>} */
+/** @type {Map<number, PackageBoxTab[]>} */
 const _packages = new Map();
 
 /**
@@ -46,7 +46,7 @@ function sortedEntries(table) {
 
 const SelectPackageItemTable = {
 	/**
-	 * LoadTable: one tab per PackageTbl[box][tab], named by TabNameTbl
+	 * One tab per PackageTbl[box][tab], named by TabNameTbl
 	 *
 	 * @param {object} data - SelectPackageItemData
 	 */
@@ -86,7 +86,7 @@ const SelectPackageItemTable = {
 
 	/**
 	 * @param {number} itemId
-	 * @return {PackageTab[]}
+	 * @return {PackageBoxTab[]}
 	 */
 	get(itemId) {
 		return _packages.get(itemId) || [];

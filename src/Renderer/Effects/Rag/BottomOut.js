@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/BottomOut.js
  *
- * Rokisweil's ground (EF_BOTTOM_ROKISWEIL), 1 id (CRagEffect's Bottom_Out, its PP_BOTTOMOUT primitive moved by
- * PrimBottomOut and drawn by RenderFieldPanel).
+ * Rokisweil's ground (EF_BOTTOM_ROKISWEIL), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/BottomOutDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: two glows of effect\safeline.bmp (130, 130, 250, added) facing the camera, each 5 to 10 across and
  * breathing 5% in and out (5 degrees a tick), over the character. Each brightens 25 a tick for 10 ticks, then dims 5

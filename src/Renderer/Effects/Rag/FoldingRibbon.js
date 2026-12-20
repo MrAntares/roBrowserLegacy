@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/FoldingRibbon.js
  *
- * The scroll's folding ribbons (EF_SELFSCROLL), 1 id (CRagEffect's TexturedDoubleSpiral, its PP_FOLDING_RIBBON
- * primitives moved by PrimFramePhase and drawn by RenderFoldingRibbon).
+ * The scroll's folding ribbons (EF_SELFSCROLL), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/FoldingRibbonDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: sixteen ribbons of effect\shockwave_c.bmp lying flat 5 above the caster, 45 degrees apart (eight at the
  * effect's first tick, eight at its second, a half turn on), each a band 24 long standing 12 out from the middle,

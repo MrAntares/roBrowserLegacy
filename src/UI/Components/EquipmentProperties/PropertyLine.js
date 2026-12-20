@@ -1,7 +1,7 @@
 /**
  * UI/Components/EquipmentProperties/PropertyLine.js
  *
- * CUIEquipmentPropertiesWnd::BindLine: how a description line reads
+ * How a description line reads
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -25,13 +25,13 @@ export function parseLine(text) {
 	return { label: '', value: parts[0], special: false };
 }
 
-/** The window's height: 308 to 470, in 18px steps (UIResizer) */
+/** The window's height: 308 to 470, in 18px steps */
 export const MIN_HEIGHT = 308;
 export const MAX_HEIGHT = 470;
 export const STEP = 18;
 
 /**
- * UIResizer's height for a drag: whole steps from the minimum, kept in range
+ * The resize handle's height for a drag: whole steps from the minimum, kept in range
  *
  * @param {number} height
  * @return {number}

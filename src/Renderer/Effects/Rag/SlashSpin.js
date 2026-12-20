@@ -2,13 +2,9 @@
  * Renderer/Effects/Rag/SlashSpin.js
  *
  * Spinning squares of light shooting from a character toward its target, each with a trail of three after it: flat
- * on the ground and blue (EF_STIN), or stood on end and green, five together (EF_STIN5), 2 ids (CRagEffect's
- * TexturedSlashFan and TexturedSlashCross, their PP_STIN and PP_STIN5 primitives moved by the primitive's STIN and
- * STIN5 cases and drawn by RenderFloorSquare2 and RenderRotatedRing).
+ * on the ground and blue (EF_STIN), or stood on end and green, five together (EF_STIN5), 2 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/SlashSpinDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: a square of effect\\270바람.tga, 20 from its middle to its corners, starting 6 to 10 below the
  * character, waits 3 ticks, then turns toward the target and slides there, turning 30 degrees a tick as it goes,

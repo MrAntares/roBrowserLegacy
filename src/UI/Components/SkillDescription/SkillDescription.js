@@ -155,7 +155,7 @@ SkillDescription.init = function init() {
 		closeBtn.addEventListener('click', () => SkillDescription.remove());
 	}
 
-	// The casting info button (UISkillDescribeWnd's m_delayButton, ID_HELP),
+	// The casting info button (ID_HELP),
 	// with MSI_SKILL_DELAY_INFO as its tooltip
 	const delayBtn = root.querySelector('.delay-info');
 	if (delayBtn) {
@@ -173,7 +173,7 @@ SkillDescription.init = function init() {
 
 /**
  * The casting info button: shown for clients that have the window
- * (2025-07-16), off for passive skills (IsPassiveSkill)
+ * (2025-07-16), off for passive skills
  *
  * @param {number} id - skill id
  */
@@ -186,8 +186,8 @@ function updateDelayButton(root, id) {
 		delayBtn.style.display = 'none';
 		return;
 	}
-	// UISkillDescribeWnd: m_delayButton->Enable(!IsPassiveSkill(id)), and
-	// UIButton::Enable(0) also makes the button invisible. Without the
+	// The button is enabled for non-passive skills, and
+	// disabling it also makes the button invisible. Without the
 	// client's skilldelaylist (no Lua, or no file) there is nothing to show.
 	delayBtn.style.display = SkillInfo[id]?.IsPassive || !hasSkillDelayList() ? 'none' : '';
 }

@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/PulseWall.js
  *
  * A low square wall round a cell that rises and breathes: EF_BOTTOM_MAG (Magnus Exorcismus' cells), EF_BOTTOM_SANC
- * (Sanctuary's), EF_BOTTOM_FOGWALL (Fog Wall's) and EF_POWER_OF_GAIA, 4 ids (CRagEffect's TexturedPulseKind, its
- * PP_RECT_UP primitive moved by PrimPulseRing and drawn by RenderRectUp).
+ * (Sanctuary's), EF_BOTTOM_FOGWALL (Fog Wall's) and EF_POWER_OF_GAIA, 4 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/PulseWallDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * Four walls of the kind's picture stand on the sides of a square (10 wide; Magnus' 5 wide), rising over 90 ticks to
  * a height that then breathes between 30% and 100% of its top, a degree a tick from a phase picked at random; Magnus'
@@ -204,7 +201,7 @@ export class PulseWall extends Primitive {
 		}
 	}
 
-	/** two triangles of a picture (the client's RenderTeiRect), on the wall's place */
+	/** two triangles of a picture, on the wall's place */
 	quad([one, two, three, four], alpha, color, out) {
 		const channels = this.state.master.state.colorChannels;
 		const [red, green, blue] = color.map((value, channel) =>

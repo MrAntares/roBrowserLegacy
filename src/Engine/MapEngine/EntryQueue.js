@@ -1,7 +1,7 @@
 /**
  * Engine/MapEngine/EntryQueue.js
  *
- * Battleground queue (CEntryQueueMgr): applying to a battleground, the
+ * Battleground queue: applying to a battleground, the
  * waiting window, and the call to the battle.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -119,7 +119,7 @@ function showStandby() {
 }
 
 /**
- * OnApplyResult: waiting, or why not
+ * The apply result: waiting, or why not
  *
  * @param {object} pkt - PACKET.ZC.ACK_ENTRY_QUEUE_APPLY
  */
@@ -138,7 +138,7 @@ function onApplyResult(pkt) {
 }
 
 /**
- * OnStatus: the waiting window with the queue's count; the list closes
+ * The status: the waiting window with the queue's count; the list closes
  *
  * @param {object} pkt - PACKET.ZC.NOTIFY_ENTRY_QUEUE_APPLY
  */
@@ -158,7 +158,7 @@ function onStatus(pkt) {
 }
 
 /**
- * OnCancelResult
+ * The answer to leaving the queue
  *
  * @param {object} pkt - PACKET.ZC.ACK_ENTRY_QUEUE_CANCEL
  */
@@ -188,7 +188,7 @@ function onCancelResult(pkt) {
 }
 
 /**
- * OnResultNotice
+ * The admission answer: a wrong name or an unranked player gets a message box
  *
  * @param {object} pkt - PACKET.ZC.REPLY_ACK_ENTRY_QUEUE_ADMISSION
  */
@@ -201,7 +201,7 @@ function onResultNotice(pkt) {
 }
 
 /**
- * OnReady: the battleground is ready, go now?
+ * Ready: the battleground is ready, go now?
  *
  * @param {object} pkt - PACKET.ZC.NOTIFY_LOBBY_ADMISSION
  */
@@ -218,7 +218,7 @@ function onReady(pkt) {
 }
 
 /**
- * OnNotify: someone accepted, the gong
+ * The notice: someone accepted, the gong
  *
  * @param {object} pkt - PACKET.ZC.REPLY_ACK_LOBBY_ADMISSION
  */
@@ -241,7 +241,7 @@ function forgetApplication() {
 }
 
 /**
- * ResetCurrent: the queue is over (in the battleground, declined, or the
+ * The queue is over (in the battleground, declined, or the
  * server let it expire). The client leaves the waiting window up, where
  * Cancel then does nothing; here it closes with the call to the battle.
  */
@@ -252,7 +252,7 @@ function onReset() {
 }
 
 /**
- * SendApply
+ * Apply to a queue
  *
  * @param {number} type - 1 alone, 2 party, 4 guild
  * @param {string} name - BattleFieldName
@@ -265,7 +265,7 @@ function sendApply(type, name) {
 }
 
 /**
- * SendCancel: leave the current queue
+ * Leave the current queue
  */
 function sendCancel() {
 	if (!queueState.queueName) {

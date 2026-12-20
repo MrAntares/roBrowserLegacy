@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/GroundSprite.js
  *
  * A sprite on the ground under a character: Demonstration's (EF_DEMONSTRATION, left where it was cast) and the NPC
- * stops' (EF_NPC_STOP, EF_NPC_STOP2, on the character), 3 ids (CRagEffect's Demonstration and NpcStop, their
- * PP_BOTTOMSPR primitive drawn by RenderSegmentSprites2).
+ * stops' (EF_NPC_STOP, EF_NPC_STOP2, on the character), 3 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/GroundSpriteDiff.test.js checks every
- * id against the reference port of its CRagEffect case, quad by quad and frame by frame with the client's sprites,
- * and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: one sprite (SpriteEffect's EffectSprite), in a single colour at a fixed alpha:
  * - EF_DEMONSTRATION: 1.2 times the size, alpha 200, 1 under where the character was, looping a frame every 4 ticks;

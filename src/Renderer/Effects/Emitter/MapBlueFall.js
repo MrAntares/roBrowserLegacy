@@ -4,10 +4,7 @@
  * The blue falls of Juperos: effect ids 557 (EF_BLUEFALL), 558 (EF_BLUEFALL_90), 559 (EF_FASTBLUEFALL) and 560
  * (EF_FASTBLUEFALL_90), placed by a map's .rsw.
  *
- * Written for roBrowser to draw what the official client draws. It is checked triangle by triangle against
- * the reference port of the client's effect (CRagEffect's WaterfallSheets, its PP_WATERFALL primitive, drawn by
- * RenderScrollColumn), frame by frame (tests/renderer/MapBlueFallDiff.test.js), and against the client's own
- * frames (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: four sheets of falling water, one behind another, standing where the spot was placed on its
  * first tick (the spot never follows its actor after that). Sheet n (0 to 3):

@@ -4,10 +4,7 @@
  * The pools at the foot of a map's waterfalls: effect id 838 (EF_WATER_BELOW, below the falls of Brasilis and
  * its dungeon), placed by a map's .rsw.
  *
- * Written for roBrowser to draw what the official client draws. It is checked triangle by triangle against
- * the reference port of the client's effect (CRagEffect's TorchDustRing, its PP_TEXTURE_SPIN primitive), frame
- * by frame (tests/renderer/MapWaterBelowDiff.test.js), and against the client's own frames
- * (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: a square of churning water (effect\W_c_*.tga, 51 frames, a frame every 4 ticks) lying 2
  * above the ground at alpha 200 over what is behind it, turned as the record says (45 if it says nothing
@@ -74,7 +71,7 @@ export class WaterPool extends Primitive {
 		this.swell = 0;
 		this.ticks = 0;
 		this.frame = 0;
-		/** whether it turns (6 degrees a tick, its swell 3), and what it is drawn over (TorchDustRing's dust: added) */
+		/** whether it turns (6 degrees a tick, its swell 3), and what it is drawn over (the torch's dust ring: added) */
 		this.spins = false;
 		this.blend = DESTINATION_BLEND;
 		this.triangles = Array.from({ length: 2 }, () => makeStruct('RenderTriangle'));

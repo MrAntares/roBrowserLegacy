@@ -54,8 +54,8 @@ export class Room {
 	};
 
 	/**
-	 * g_session.storeSearchOwnerAid: the vendor the store search pointed
-	 * to, whose shop title is drawn yellow (UIMerchantShopTitle::Paint)
+	 * The vendor the store search pointed
+	 * to, whose shop title is drawn yellow
 	 */
 	static highlightedAID = -1;
 

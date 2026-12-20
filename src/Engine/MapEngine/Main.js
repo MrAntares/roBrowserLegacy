@@ -233,8 +233,8 @@ const TRAITS = [
 ];
 
 /**
- * What equipment property scripts read: ReceiveStatusBonus and ReceiveParChange
- * run them again (RefreshPretend)
+ * What equipment property scripts read: a stat bonus or a parameter change
+ * runs them again
  *
  * @param {number} type - status property
  * @param {number} value

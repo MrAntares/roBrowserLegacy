@@ -1,7 +1,7 @@
 /**
  * Engine/MapEngine/MemorialDungeon.js
  *
- * The memorial dungeon (instance) packets, as CGameMode handles them: they
+ * The memorial dungeon (instance) packets, as the client handles them: they
  * keep the dungeon's state and open, refresh or close its window.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -14,7 +14,7 @@ import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import MemorialDungeon, { MEMORIAL_STATE } from 'UI/Components/MemorialDungeon/MemorialDungeon.js';
 
 /**
- * Client message ids (MSGSTRINGID.h)
+ * Client message ids
  */
 const MSI = {
 	CANCEL: ['MSI_MEMORIAL_DUN_CANCEL', 1345],
@@ -24,7 +24,7 @@ const MSI = {
 };
 
 /**
- * ZC_MEMORIALDUNGEON_NOTIFY types (GameModeEnums.h)
+ * ZC_MEMORIALDUNGEON_NOTIFY types
  */
 const NOTIFY = {
 	NOTIFY: 0,
@@ -34,7 +34,7 @@ const NOTIFY = {
 };
 
 /**
- * UIM_PUSHINTOCHATHISTORY with 0x64FFFF
+ * pushed into the chat history with 0x64FFFF
  */
 function notice([name, id]) {
 	ChatBox.addText(DB.getClientMessage(name, id, ''), null, ChatBox.FILTER.PUBLIC_LOG, '#FFFF64');
@@ -47,7 +47,7 @@ function refresh() {
 }
 
 /**
- * CGameMode::ReceiveMemorialDungeonSubscriptionInfo: queued
+ * Subscription info: queued
  *
  * @param {object} pkt - PACKET.ZC.MEMORIALDUNGEON_SUBSCRIPTION_INFO
  */
@@ -60,7 +60,7 @@ export function onSubscriptionInfo(pkt) {
 }
 
 /**
- * CGameMode::ReceiveMemorialDungeonSubscriptionNotify: a new place in the
+ * Subscription notify: a new place in the
  * queue, or the reservation cancelled (below 0)
  *
  * @param {object} pkt - PACKET.ZC.MEMORIALDUNGEON_SUBSCRIPTION_NOTIFY
@@ -81,7 +81,7 @@ export function onSubscriptionNotify(pkt) {
 }
 
 /**
- * CGameMode::ReceiveMemorialDungeonInfo: ready to enter until the entry
+ * Dungeon info: ready to enter until the entry
  * deadline, or running until it is destroyed
  *
  * @param {object} pkt - PACKET.ZC.MEMORIALDUNGEON_INFO
@@ -99,7 +99,7 @@ export function onInfo(pkt) {
 }
 
 /**
- * CGameMode::ReceiveMemorialDungeonNotify: a new entry deadline, or the end
+ * Dungeon notify: a new entry deadline, or the end
  * of the dungeon
  *
  * @param {object} pkt - PACKET.ZC.MEMORIALDUNGEON_NOTIFY

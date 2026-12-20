@@ -192,7 +192,7 @@ export function createSkillLoaders(DB, getUserCharpage) {
 								return 1;
 							};
 
-							// IsPassiveSkill: the skill description hides its casting info
+							// The skill description hides its casting info
 							// button for these
 							ctx.SetSkillPassive = skillId => {
 								if (skills[skillId]) {

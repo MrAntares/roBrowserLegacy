@@ -1,13 +1,10 @@
 /**
  * Renderer/Effects/Rag/LineLink.js
  *
- * A tube of light from a character to another: EF_LINELINK, EF_LINELINK4 and EF_LINELINK5 (CRagEffect's TrackCloud),
- * EF_LINELINK2 and EF_LINELINK3 (TrackTarget and TrackTargetWide), 5 ids, its PP_LINELINK primitive moved by
- * PrimLineLink and drawn by RenderTube.
+ * A tube of light from a character to another: EF_LINELINK, EF_LINELINK4 and EF_LINELINK5 (of effect\cloud11.tga),
+ * EF_LINELINK2 and EF_LINELINK3 (of effect\alpha_center.tga), 5 ids, its PP_LINELINK primitive.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/LineLinkDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with the other end the
- * player, another character, or no one, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: a tube of effect\cloud11.tga, 0.4 round, from 8 below the character to 8 below the one whose
  * account id the effect was given (its deltaPos.y), reaching it over its first 15 ticks and following both after;
@@ -222,7 +219,7 @@ export class Tube extends Primitive {
 		}
 	}
 
-	/** two triangles of the picture (the client's RenderTeiRect), where they are */
+	/** two triangles of the picture, where they are */
 	quad([one, two, three, four], alpha, color, blend, out) {
 		const channels = this.state.master.state.colorChannels;
 		const [red, green, blue] = color.map((value, channel) =>

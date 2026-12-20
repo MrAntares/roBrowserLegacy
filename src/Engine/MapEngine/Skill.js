@@ -106,7 +106,7 @@ function onSpecialEffect(pkt) {
  * @param {object} pkt - PACKET.ZC.NOTIFY_EFFECT2
  */
 /**
- * CGameMode::ReceiveActorStatusValuePacket (ZC_NOTIFY_EFFECT3): the numbers some effect ids draw on the
+ * ZC_NOTIFY_EFFECT3: the numbers some effect ids draw on the
  * actor, as MET_NUMBER_HEAL in their colour (0xAARRGGBB)
  */
 const NUMBER_COLORS = {
@@ -181,7 +181,7 @@ function onSkillToGround(pkt) {
 	position[2] = Altitude.getCellHeight(pkt.xPos, pkt.yPos);
 
 	if (SkillDamage.handlesSkill(pkt.SKID)) {
-		// the client's own code: the caster's PlayGroundSkillEffect and ReceiveNotifyGroundSkill's switch, its
+		// the client's own code: the caster's PlayGroundSkillEffect and the packet's effect switch, its
 		// default the skill's OnGroundSkillEffect (SkillDamage.groundSkill), in place of the SkillEffect rows
 		const caster = EntityManager.get(pkt.AID);
 		bindRagEffects(EffectManager);
@@ -190,7 +190,7 @@ function onSkillToGround(pkt) {
 		EffectManager.spamSkill(pkt.SKID, pkt.AID, position, null, pkt.AID, pkt.level);
 	}
 
-	// ZC_NOTIFY_GROUNDSKILL's default case: CSkillActionMgr::OnGroundSkillEffect (the caster its actor)
+	// ZC_NOTIFY_GROUNDSKILL's default case: the ground skill effect (the caster its actor)
 	if (!SkillDamage.handlesSkill(pkt.SKID) && SkillActions.HANDLED.ground.includes(pkt.SKID)) {
 		bindRagEffects(EffectManager);
 		SkillActions.onGroundSkillEffect(
@@ -203,13 +203,13 @@ function onSkillToGround(pkt) {
 		);
 	}
 
-	// Matches RenderObject.cpp:1060: caster faces ground skill target cell
+	// As the client does: caster faces ground skill target cell
 	const caster = EntityManager.get(pkt.AID);
 	if (caster) {
 		caster.faceTo(pkt.xPos, pkt.yPos);
 	}
 
-	// Ground Truth / Canonical C++ (GameActorMsgHandler.cpp line 1069):
+	// As the client does:
 	// Relocation skills on ground: SKID_MO_BODYRELOCATION, SKID_NJ_SHADOWJUMP, SKID_RL_FALLEN_ANGEL, SKID_SU_LOPE
 	switch (pkt.SKID) {
 		case SkillId.HT_DETECTING: {
@@ -281,7 +281,7 @@ function onSkillToGround(pkt) {
  * @param {object} pkt - PACKET.ZC.ACK_TOUSESKILL
  */
 function onSkillResult(pkt) {
-	// Matches CGameMode::ReceiveSkillFailure (GameModePackets.cpp:10729)
+	// As the client does for a skill failure
 	if (Session.Entity) {
 		Session.Entity.isMotionFreezed = false;
 	}
@@ -459,7 +459,7 @@ function onSkillAdded(pkt) {
 }
 
 // Skill ID currently triggered by ZC_AUTORUN_SKILL (item/scroll/flywing),
-// matching desktop CGameMode::ignoreSkillInterval (GameMode.cpp:3930, 4038, 4118).
+// matching the desktop client's ignoreSkillInterval.
 let _autoCastBypassSkillId = 0;
 
 /**
@@ -836,7 +836,7 @@ function onUseSkill(id, level, targetID) {
 	}
 
 	// Server-driven cooldown & global post-delay gate with 100ms early-send tolerance
-	// (matches CGameMode + CSession::IsRequestReady in GameMode.cpp:4038/4118, Session.cpp:2419-2427).
+	// (as the desktop client does).
 	// Bypass when triggered by ZC_AUTORUN_SKILL (ignoreSkillInterval: Fly Wing, scrolls, item skills).
 	const bypassInterval = _autoCastBypassSkillId !== 0 && _autoCastBypassSkillId === id;
 	if (bypassInterval) {
@@ -949,7 +949,7 @@ SkillTargetSelection.onUseSkillToPos = function onUseSkillToPos(id, level, x, y)
 	}
 
 	// Server-driven cooldown & global post-delay gate with 100ms early-send tolerance
-	// (matches CGameMode + CSession::IsRequestReady in GameMode.cpp:4038/4118, Session.cpp:2419-2427).
+	// (as the desktop client does).
 	// Bypass when triggered by ZC_AUTORUN_SKILL (ignoreSkillInterval: Fly Wing, scrolls, item skills).
 	const bypassInterval = _autoCastBypassSkillId !== 0 && _autoCastBypassSkillId === id;
 	if (bypassInterval) {
@@ -1023,7 +1023,7 @@ SkillTargetSelection.onUseSkillToPos = function onUseSkillToPos(id, level, x, y)
 };
 
 function onSpiritSphere(pkt) {
-	// CGameMode::UpdateActorSpiritCount: the Dragon Knight's count is its servant weapons, the Abyss
+	// The spirit count: the Dragon Knight's count is its servant weapons, the Abyss
 	// Chaser's From the Abyss, the Rebellion's and Night Watch's coins; spirit spheres for the rest
 	if (SkillActions.updateSpiritCount(EntityManager.get(pkt.AID), pkt.num)) {
 		return;
@@ -1033,7 +1033,7 @@ function onSpiritSphere(pkt) {
 	if (pkt.num > 0) {
 		const entity = EntityManager.get(pkt.AID);
 		if (entity) {
-			// CGameMode::Zc_Spirits2: EF_CHOOKGI2 for the baby Monk, EF_CHOOKGI3 for the gun jobs, EF_CHOOKGI for
+			// EF_CHOOKGI2 for the baby Monk, EF_CHOOKGI3 for the gun jobs, EF_CHOOKGI for
 			// the rest (Monk, Champion and Sura too), its count sent with AM_SETPOS
 			const job = entity._job;
 			const gun = [JobId.GUNSLINGER, JobId.REBELLION, JobId.GUNSLINGER_B, JobId.REBELLION_B, JobId.NIGHT_WATCH];
@@ -1043,7 +1043,7 @@ function onSpiritSphere(pkt) {
 					: gun.includes(job)
 						? EffectConst.EF_CHOOKGI3
 						: EffectConst.EF_CHOOKGI;
-			// actor->LaunchEffect: always a CRagEffect on the actor (EF_CHOOKGI's CEnergyOrbEffect is the charms'),
+			// Always a client effect on the actor (EF_CHOOKGI's own effect is the charms'),
 			// its count sent with AM_SETPOS (RagEffectRenderer's spiritCount)
 			bindRagEffects(EffectManager);
 			const Params = {
@@ -1063,8 +1063,8 @@ function onSpiritSphere(pkt) {
 }
 
 /**
- * CGameMode::ReceiveSoulEnergy (GameModePackets.cpp): the soul spheres around a Soul Reaper or Soul Ascetic,
- * EF_SOUL_COLLECT (CSoulCollectEffect) with the count as its level, opened again on every change
+ * The soul spheres around a Soul Reaper or Soul Ascetic,
+ * EF_SOUL_COLLECT with the count as its level, opened again on every change
  *
  * @param {object} pkt - PACKET.ZC.SOULENERGY
  */
@@ -1091,8 +1091,8 @@ function onSoulEnergy(pkt) {
 
 /**
  * ZC_SKILL_SCALE (ZC_EF_WARNING_PLANE, sent with a cast the server marks ShowScale):
- * CGameMode::SpawnSkillWarningPlanes. A red warning square on every cell of the skill's
- * GetSkillScale area (width x height cells centred on the packet's cell), on the caster
+ * A red warning square on every cell of the skill's
+ * The skill's scale area (width x height cells centred on the packet's cell), on the caster
  * (EF_WARNING_PLANE), for the packet's duration.
  *
  * @param {object} pkt - PACKET.ZC.SKILL_SCALE

@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/FireThrow.js
  *
- * A jet of flame from a character to where it is aimed (EF_FIRETHROW), 1 id (CRagEffect's TorchRedRing, its
- * PP_ANIMATED_FLASH primitive moved by PrimAnimatedFlash and drawn by RenderSpiralBlades).
+ * A jet of flame from a character to where it is aimed (EF_FIRETHROW), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/FireThrowDiff.test.js checks it against
- * the reference port of its CRagEffect case, triangle by triangle and frame by frame, each aimed at a point near its
- * character, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, from 12 above where the character stood when the effect was made toward the point it is aimed at
  * (the effect's deltaPos): fourteen quads facing the camera, pinkish red (255, 150, 150), added, from 4 to 17 twelfths

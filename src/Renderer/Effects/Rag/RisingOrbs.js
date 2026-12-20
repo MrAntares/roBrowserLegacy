@@ -3,13 +3,9 @@
  *
  * Bubbles rising off a character as something comes back to it: EF_HPTIME, EF_SPTIME, EF_HALLUTIME, EF_REPAIRTIME
  * and EF_CLEARTIME; Sprinkle Sand's sparks (EF_SPRINKLESAND); and the balls of light rising off a target
- * (EF_SMA3), 7 ids (CRagEffect's TexturedRisingOrbs, ThunderSparks and TexturedComet, their PP_PARTICLE_UP
- * primitives moved by PrimParticleUp and drawn by RenderFieldPanel; and for EF_CLEARTIME the stack of rings of
- * TexturedMark, StormKick's Rings).
+ * (EF_SMA3), 7 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/RisingOrbsDiff.test.js checks every
- * id against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sounds, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * Every 4 ticks for its first 20, four bubbles (two for the repair kit's) start about the character's feet, each a
  * square facing the camera that turns 5 degrees a tick as it rises at its own speed; they brighten over 10 ticks,
@@ -281,7 +277,7 @@ export class Orbs extends Primitive {
 		}
 	}
 
-	/** two triangles of a picture (the client's RenderTeiRect) */
+	/** two triangles of a picture (the client's picture quad) */
 	quad([one, two, three, four], alpha, texture, out) {
 		const channels = this.state.master.state.colorChannels;
 		const [red, green, blue] = this.kind.color.map((value, channel) =>

@@ -2,15 +2,11 @@
  * Renderer/Effects/Rag/ScreenFlash.js
  *
  * Rings and sparks drawn on the screen over a character (the client's PP_2DCIRCLE and PP_2DFLASH primitives, moved
- * with the character's place on the screen and drawn by Render2DCircle and Render2D's flash), and the effects made
+ * with the character's place on the screen and drawn flat on it), and the effects made
  * of them: Over Thrust (EF_OVERTHRUST), Bash (EF_BASH), Adrenaline Rush (EF_HASTEUP), Turn Undead (EF_TURNUNDEAD),
- * Flasher (EF_FLASHER), Summon Slave (EF_SUMMONSLAVE) and Sonic Blow (EF_SONICBLOW), 7 ids (CRagEffect's
- * StoneCurseRing, Bash, HasteUp, TurnUndead, Flasher and AlphaCenterRise, and its own EF_SONICBLOW case; HasteUp's
- * circling sparkles are OrbitParticle's, Turn Undead's ring on the ground and Flasher's flash TextureSheet's).
+ * Flasher (EF_FLASHER), Summon Slave (EF_SUMMONSLAVE) and Sonic Blow (EF_SONICBLOW), 7 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/ScreenFlashDiff.test.js checks it
- * against the reference port of its CRagEffect cases, triangle by triangle and frame by frame, with its sounds, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * A ring is a circle of pieces on the screen (one every so many degrees), from its radius in to its width less;
  * while its radius is less than its width it is a disc. Its radius grows by its speed, and that by its own amount, a

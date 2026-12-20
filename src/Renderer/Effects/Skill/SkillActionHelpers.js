@@ -1,7 +1,7 @@
 /**
  * Renderer/Effects/Skill/SkillActionHelpers.js
  *
- * What the client's CSkillAction classes (Contents/Skills/SkillAction*.cpp, SkillInfo.cpp) write over and over,
+ * What the client's skill actions write over and over,
  * named once: an ez2str effect's id by its name, an effect spawned on an actor, the
  * screen angle from one actor to another, the caster's song pose.
  *
@@ -13,7 +13,7 @@ import * as rt from '../RagEffect/CppRuntime.js';
 import { toInt, vec3 } from '../RagEffect/CppRuntime.js';
 
 /**
- * CEZ2STREffectMgr::GetInstance(): ez2str.EffectId(name), an ez2str effect's id by its name (-1 when there is
+ * ez2str.EffectId(name), an ez2str effect's id by its name (-1 when there is
  * none). Called as a member, so the name stays next to `.EffectId(` in a handler's source once bundled or
  * transformed (SkillActions.js's classEffectReady looks for it there).
  */
@@ -24,7 +24,7 @@ export const ez2str = {
 };
 
 /**
- * g_effectMgr->Spawn(actor->render.accountId, id, {0, 0, 0}, 0, -1, 0, 0): the effect on the actor, following
+ * Spawns the effect id on the actor's account id at {0, 0, 0}, frame -1: the effect on the actor, following
  * it; the effect, or null
  */
 export function spawnOn(actor, effectId) {
@@ -76,7 +76,7 @@ export function facesOtherSide(actor) {
 /** an AM_SETPOS message: an actor's effect is told where to go */
 const AM_SETPOS = 14;
 
-/** EffectActor::LaunchEffect(id, {0, 0, 0}, 0.0f): a CRagEffect on the actor; the effect, or null */
+/** Launch an effect on the actor (id, {0, 0, 0}, 0.0f); the effect, or null */
 export function launchEffect(actor, effectId) {
 	return actor.LaunchEffect(effectId, vec3(0.0, 0.0, 0.0), 0.0);
 }
@@ -93,13 +93,13 @@ export function launchLine(source, effectId, target) {
 /** the service option "minimised effects" (TT_MIN_EFFECT_ON_OFF) */
 const TT_MIN_EFFECT_ON_OFF = 229;
 
-/** g_serviceOptions.Get(TT_MIN_EFFECT_ON_OFF): the player asked for fewer effects (some floors are left out) */
+/** The TT_MIN_EFFECT_ON_OFF option: the player asked for fewer effects (some floors are left out) */
 export function minimizedEffects() {
 	return rt.g_serviceOptions.Get(TT_MIN_EFFECT_ON_OFF);
 }
 
 /**
- * g_soundMgr->PlayWave(wave, x, 0, z, 250, 40, 1.0f, 0) at a point relative to the player (the listener): the
+ * Plays a wave (250, 40, 1.0f, 0 after its position) at a point relative to the player (the listener): the
  * skill's sound heard from where it happens
  */
 export function playWaveAt(wave, position) {

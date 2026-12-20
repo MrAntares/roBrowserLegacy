@@ -991,14 +991,14 @@ class EffectManager {
 				EffectManager.add(new EffectPrim(Params.effect, Params.Inst, Params.Init), Params);
 				break;
 
-			// An effect id ported from the client's CRagEffect / CEffectPrim
+			// An effect id ported from the client's effect classes
 			case 'RAG':
 				// the converted client effects read the map, actors and camera through these
 				bindRagEffects(EffectManager);
 				EffectManager.add(new RagEffectRenderer(Params), Params);
 				break;
 
-			// An effect id of the client's CEffect family (EffectLists) ported from it: the max level auras
+			// An effect id of the client's effect family ported from it: the max level auras
 			case 'CEFFECT':
 				bindRagEffects(EffectManager);
 				Params.Init.ownerAID =
@@ -1085,7 +1085,7 @@ class EffectManager {
 		}
 
 		// a trap that went off (clif_changetraplook: the client's AM_SETJOB) keeps its model, which plays once
-		// (CSkill::GetTrapModelName has no model for UNT_USED_TRAPS, so ShowModel leaves the old one)
+		// (the client has no trap model for UNT_USED_TRAPS, so it leaves the old one)
 		if (unit_id === SU.UNT_USED_TRAPS) {
 			EffectManager.playUnitModel(uid, Renderer.tick);
 		}
@@ -1095,7 +1095,7 @@ class EffectManager {
 			return;
 		}
 
-		// the client's own code starts this unit's effects (CSkill AM_SKILLSTANDENTRY, SkillObjects.js)
+		// the client's own code starts this unit's effects (AM_SKILLSTANDENTRY, SkillObjects.js)
 		const clientDraws = drawsSkillObject(unit_id);
 		if (!clientDraws && !(unit_id in SkillUnit)) {
 			return;
@@ -1130,7 +1130,7 @@ class EffectManager {
 				: entity.constructor.TYPE_EFFECT;
 		entity.creatorGID = creatorUid;
 		entity.skillUnitId = unit_id;
-		// CSkill::range, from the packet (CSkill::LaunchGroundEffects covers it)
+		// the range, from the packet (the client's ground effects cover it)
 		if (range !== undefined) {
 			entity.range = range;
 		}
@@ -1141,14 +1141,14 @@ class EffectManager {
 			bindRagEffects(EffectManager);
 			const creator = creatorUid ? EntityManager.get(creatorUid) : null;
 			onSkillStandEntry(unit_id, level, actorFor(entity), creator ? actorFor(creator) : null);
-			// CSkill::OnProcess: the effects the unit plays again on its own timer (Fire Rain, Severe Rainstorm...)
+			// the effects the unit plays again on its own timer (Fire Rain, Severe Rainstorm...)
 			if (processesSkillObject(unit_id)) {
 				EffectManager.add(new SkillObjectProcess(unit_id, entity, actorFor, Renderer.tick), {
 					Init: { ownerAID: uid },
 					Inst: { position: entity.position }
 				});
 			}
-			// the unit's model (CSkill::GetModelName), which that code does not draw
+			// the unit's model, which that code does not draw
 			if (unit_id in SkillUnitModel && SkillUnitModel[unit_id] in EffectDB) {
 				EffectManager.spam({
 					effectId: SkillUnitModel[unit_id],
@@ -1189,7 +1189,7 @@ class EffectManager {
 	 * @param {number} uid skill unique id
 	 */
 	/**
-	 * CSkill::SendMsg AM_SKILL, and AM_SETJOB to UNT_USED_TRAPS: the unit's trap model plays once (MODEL_PLAYBACK_ONCE)
+	 * AM_SKILL, and AM_SETJOB to UNT_USED_TRAPS: the unit's trap model plays once (MODEL_PLAYBACK_ONCE)
 	 *
 	 * @param {number} uid the unit's id
 	 * @param {number} tick
@@ -1205,8 +1205,8 @@ class EffectManager {
 	}
 
 	/**
-	 * CWorld::RemoveSkill only sends the unit AM_DISAPPEAR: the effects EffectLists::Spawn put on the unit's id
-	 * (CSkillObjectAction::OnSkillObjectCreate: Grenades Dropping's grenades) play on until they end or the
+	 * The client only sends the unit AM_DISAPPEAR: the effects it spawns on the unit's id
+	 * (Grenades Dropping's grenades) play on until they end or the
 	 * unit's OnSkillObjectRemove retires them. Takes them out of the unit's ownership so remove(null, uid) keeps them.
 	 *
 	 * @param {number} uid the unit's id
@@ -1229,13 +1229,13 @@ class EffectManager {
 
 		const entity = EntityManager.get(uid);
 		if (entity && drawsSkillObject(entity.skillUnitId)) {
-			// CSkill AM_DISAPPEAR: the unit's CSkillObjectAction ends its own effects
+			// AM_DISAPPEAR: the unit ends its own effects
 			onSkillObjectRemove(entity.skillUnitId, actorFor(entity));
-			// the CSkill actor goes, and its OnProcess loop with it (Magma Eruption's eruptions)
+			// the skill actor goes, and its OnProcess loop with it (Magma Eruption's eruptions)
 			if (_list.SkillObjectProcess) {
 				clean('SkillObjectProcess', uid);
 			}
-			// ~EffectActor: the effects the unit launched on itself lose their master and end
+			// the unit is gone: the effects it launched on itself lose their master and end
 			releaseActor(entity);
 			return;
 		}
@@ -1263,7 +1263,7 @@ class EffectManager {
 			return;
 		}
 
-		// the client's CSkillActionMgr handler (SkillActions.js) draws it turned toward the target
+		// the client's skill action handler (SkillActions.js) draws it turned toward the target
 		if (SkillEffect[skillId].effectId && !replacesField(skillId, 'effectId')) {
 			if (typeof SkillEffect[skillId].effectId === 'function') effects = SkillEffect[skillId].effectId(srcAID);
 			else effects = SkillEffect[skillId].effectId;
@@ -1619,7 +1619,7 @@ class EffectManager {
 			return;
 		}
 
-		// 0 is an effect too: the hit flash (EF_HIT1). A CSkillActionMgr handler (SkillActions.js)
+		// 0 is an effect too: the hit flash (EF_HIT1). A skill action handler (SkillActions.js)
 		// draws some turned toward the target instead.
 		if (SkillEffect[skillId].hitEffectId != null && !replacesField(skillId, 'hitEffectId')) {
 			effects = Array.isArray(SkillEffect[skillId].hitEffectId)

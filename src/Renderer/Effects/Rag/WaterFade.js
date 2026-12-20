@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/WaterFade.js
  *
- * A square of water on the ground fading between two pictures of it (EF_WATER_FADE), 1 id (CRagEffect's
- * TexturedDualSpin, its PP_GROUND_SQUARE_BLEND primitive drawn by RenderGroundSquareBlend).
+ * A square of water on the ground fading between two pictures of it (EF_WATER_FADE), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/WaterFadeDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: a square 2 above the ground where the character stands, its corners as far out as the record's first
  * number (20 if under 5) times 0.8 to 1, by chance, turned as the record's second number says (45 if outside 0 to

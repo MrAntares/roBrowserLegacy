@@ -1,16 +1,16 @@
 /**
  * UI/Components/Achievement/AchievementTracking.js
  *
- * CSession::trackedAchievements: up to three achievements followed in the
- * tracing window (UIAchTracingWnd), chosen from the achievement list.
- * CSession::Init empties it, so it lasts until the next login.
+ * The tracked achievements: up to three achievements followed in the
+ * tracing window, chosen from the achievement list.
+ * It is emptied at login, so it lasts until the next login.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
 import { findRecord, trackedObjectives } from './AchievementData.js';
 
-/** CSession::ToggleTrackedAchievement: no more than three */
+/** toggle one: no more than three */
 export const MAX_TRACKED = 3;
 
 /** @type {Array<{id: number, completed: number, title: string, objectives: Array, expanded: boolean}>} */
@@ -20,23 +20,23 @@ export function trackedAchievements() {
 	return _tracked;
 }
 
-/** CSession::HasTrackedAchievement */
+/** whether the achievement is tracked */
 export function isTracked(id) {
 	return _tracked.some(entry => entry.id === Number(id));
 }
 
-/** CSession::HasTrackedAchievements */
+/** whether any achievement is tracked */
 export function hasTracked() {
 	return _tracked.length > 0;
 }
 
-/** CSession::Init */
+/** empty the list (a new login) */
 export function clearTracked() {
 	_tracked.length = 0;
 }
 
 /**
- * CSession::ToggleTrackedAchievement
+ * Toggle a tracked achievement
  *
  * @param {number} id
  * @param {AchievementTable} table
@@ -63,14 +63,14 @@ export function toggleTracked(id, table, records) {
 		completed: record.completed,
 		title: info.title,
 		objectives: trackedObjectives(info, record),
-		// SessionRecord6178's first byte, which UIAchTracingWnd reads as "expanded": 0
+		// the record's first byte, which the tracing window reads as "expanded": 0
 		expanded: false
 	});
 	return 'added';
 }
 
 /**
- * CSession::RefreshTrackedAchievement: after ZC_ACH_UPDATE
+ * Refresh a tracked achievement: after ZC_ACH_UPDATE
  */
 export function refreshTracked(id, table, records) {
 	const entry = _tracked.find(tracked => tracked.id === Number(id));
@@ -83,7 +83,7 @@ export function refreshTracked(id, table, records) {
 	entry.objectives = trackedObjectives(info, record);
 }
 
-/** UIAchTracingWnd: ID_TOGGLE_TRACKED_ACHIEVEMENT */
+/** the tracing window's ID_TOGGLE_TRACKED_ACHIEVEMENT */
 export function toggleExpanded(id) {
 	const entry = _tracked.find(tracked => tracked.id === Number(id));
 	if (entry) {

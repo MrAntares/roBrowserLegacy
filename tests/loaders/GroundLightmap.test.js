@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import GND, { lightmapTexel } from 'Loaders/Ground.js';
 
-// GroundLightmapSet::Build uploads the lightmaps as A4R4G4B4 (PackColorA4R4G4B4 keeps the top four bits) and DX9
+// The client uploads the lightmaps as A4R4G4B4 (the packing keeps the top four bits) and DX9
 // samples them as n / 15. Side by side on ein_fild06 the tree shadows (alpha 128) were about 5.5% darker in
 // roBrowser than in Ragexe, lit ground the same; with the client's four bits the shadows come within about 2.7%.
-describe('the ground lightmap (GroundLightmapSet::Build)', () => {
+describe('the ground lightmap', () => {
 	it('keeps four bits a channel, as A4R4G4B4', () => {
 		expect(lightmapTexel(255)).toBe(255);
 		expect(lightmapTexel(128)).toBe(136);

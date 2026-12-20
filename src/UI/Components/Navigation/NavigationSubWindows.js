@@ -2,14 +2,14 @@
  * UI/Components/Navigation/NavigationSubWindows.js
  *
  * What the navigation's three side windows show, apart from the DOM:
- * the help text (UINavigationHelpWnd), the route list (UINavigationRuideWnd)
- * and the road icon choice (UINavigationroadiconWnd).
+ * the help text, the route list
+ * and the road icon choice.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
 /**
- * The help window's messages, in the order UINavigationHelpWnd::OnCreate
+ * The help window's messages, in the order the window
  * adds them; null is the blank line it adds between groups.
  */
 export const HELP_MESSAGES = [
@@ -49,7 +49,7 @@ export const HELP_MESSAGES = [
 export const HELP_WRAP_WIDTH = 48;
 
 /**
- * WrapRichText for text without colour codes or item tags: cut a line once it
+ * The client's wrap, for text without colour codes or item tags: cut a line once it
  * reaches `width` characters, after the last run of spaces (which stays on
  * the line), or where it is when the line has no space. A bracketed group
  * that would reach the limit goes to the next line whole.
@@ -129,7 +129,7 @@ export function helpLines(message) {
 	return lines;
 }
 
-/** The route list's icons (UIListBox_NaviSearch::Paint: 100, 200, 300) */
+/** The route list's icons (100, 200, 300) */
 export const ROUTE_ICONS = {
 	start: 'navigation_interface3/icon_list_start.bmp',
 	route: 'navigation_interface3/icon_list_riute.bmp',
@@ -137,10 +137,10 @@ export const ROUTE_ICONS = {
 };
 
 /**
- * The route list's rows, as UINavigationRuideWnd::RefreshRoute writes them:
+ * The route list's rows, as the window writes them:
  * every link of the route as "map (x y)", the first with the start icon,
  * then the destination, with its cell when it has one. A map (or a monster's map)
- * has none: its destination cell is -1 -1 (RouteToSavedTarget), whatever point
+ * has none: its destination cell is -1 -1, whatever point
  * the route was drawn to (route.mapOnly).
  *
  * roBrowser's route (NavigationRouteState) lists the links to take, each on
@@ -178,7 +178,7 @@ const SLOT_ROWS = [
 ];
 
 /**
- * UINavigationroadiconWnd::OnLBtnUp: the slot (1-8) under a point of the
+ * The slot (1-8) under a point of the
  * window, or 0
  *
  * @param {number} x
@@ -214,7 +214,7 @@ export function roadIconMarker(slot) {
 	};
 }
 
-/** The side windows' sizes (UIWindowMgr::MakeWindow) */
+/** The side windows' sizes */
 export const HELP_SIZE = { width: 310, height: 200 };
 export const ROAD_ICON_SIZE = { width: 158, height: 102 };
 export const ROUTE_LIST_SIZE = { width: 150, height: 338 };

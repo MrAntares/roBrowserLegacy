@@ -1,24 +1,23 @@
 /**
  * Renderer/Effects/Client/SpriteEffects.js
  *
- * Effects the client draws with its CEffect classes (EffectLists) out of sprites (CSpriteParticle: an .spr and
+ * Effects the client draws out of sprites (an .spr and
  * its .act):
- * - Scatter (CScatterEffect; EF_KO_HUUMARANKA 1002): fifty sakura petals from the character, each drifting its own
+ * - Scatter (EF_KO_HUUMARANKA 1002): fifty sakura petals from the character, each drifting its own
  *   way and rising, fading over 84 ticks.
- * - Meteor (CMeteorEffect; 1099, 1106, 1111, 1112): a meteor, or a shower of 3 to 7 by level, shaking the screen.
- * - Cloud Kill (CCloudKillEffect; EF_CLOUD_KILL 1080): rising puffs and grids of clouds while its caster is there.
- * - Root Twist (CRootTwistEffect; 1110), Stem Spear (CStemSpearEffect; 1100), Spirit (CSvgSpiritEffect; 1128),
- *   Tuna Party (CTunaPartyEffect; 1097), Sprite Mable (CSpriteMableEffect; 1096) and a monster's arrow
- *   (CSprArrowEffect; 2404): the summoner and monster sprites of MonsterSkillEffects.cpp.
- * - Powdering (CPowderingEffect; 1104): green smoke and sparkles over a square by level (with quads too).
- * - SpriteEffect (CSpriteEffect; 39 ids, SPRITE_LOOKS): one sprite on a character or a spot, its look by id.
+ * - Meteor (1099, 1106, 1111, 1112): a meteor, or a shower of 3 to 7 by level, shaking the screen.
+ * - Cloud Kill (EF_CLOUD_KILL 1080): rising puffs and grids of clouds while its caster is there.
+ * - Root Twist (1110), Stem Spear (1100), Spirit (1128),
+ *   Tuna Party (1097), Sprite Mable (1096) and a monster's arrow
+ *   (2404): the summoner and monster sprites.
+ * - Powdering (1104): green smoke and sparkles over a square by level (with quads too).
+ * - SpriteEffect (39 ids, SPRITE_LOOKS): one sprite on a character or a spot, its look by id.
  *
  * Cloud Kill and the spirit use their particles without checking the pool gave one, as the client does.
  *
- * Written for roBrowser to draw what the official client draws (its ScatterEffect.cpp, MeteorEffect.cpp,
- * CloudKillEffect.cpp, MonsterSkillEffects.cpp, PowderingEffect.cpp and SpriteEffect.cpp), checked frame by frame
- * against the reference port of those classes (tests/renderer/SpriteEffectsDiff.test.js). The numbers are single
- * precision, rounded at each step, and random numbers come from the client's rand() in the client's order.
+ * Written for roBrowser to draw what the official client draws (its scatter, meteor, cloud kill,
+ * monster skill, powdering and sprite effects), checked against the client's own frames.
+ * The numbers are single precision, rounded at each step, and random numbers come from the client's rand() in the client's order.
  */
 
 import { CEffect, registerAllocator } from '../RagEffect/ClientEffect.js';
@@ -35,7 +34,7 @@ const EFFECT_SPRITES = '\xc0\xcc\xc6\xd1\xc6\xae\\';
 const random = range => Math.max(rt.rand() % range, 0);
 
 /**
- * Scatter (CScatterEffect): fifty sakura01 sprites (22 to 27 seventieths of their size) on the character, each
+ * Scatter: fifty sakura01 sprites (22 to 27 seventieths of their size) on the character, each
  * turned at random, drifting 0.2 units a tick its own way and rising 0.3 to 0.6 units a tick faster each tick,
  * from 40 units up; they fade 3 a tick. Only Huumaranka's (1002) are set up; the class on another id has blank
  * sprites.
@@ -131,7 +130,7 @@ function setUpMeteor(sprite, id, column, name) {
 const SHOWER_COUNTS = [3, 3, 5, 5, 7];
 
 /**
- * Meteors (CMeteorEffect; EF_SU_CN_METEOR_FALL 1106 and _FALL2 1112: one su_cn_meteor sprite;
+ * Meteors (EF_SU_CN_METEOR_FALL 1106 and _FALL2 1112: one su_cn_meteor sprite;
  * EF_SU_LUNATIC_CARROT_BEAT_METEOR_SHOWER 1099 and _SHOWER2 1111: 3 to 7 su_lunaticcarrotbeat sprites by level,
  * each at a random spot of a square 5 units a meteor wide), played once; the first of each pair is faint (alpha
  * 100). The camera shakes when a meteor shows its 12th frame; the effect ends with its last meteor.
@@ -255,7 +254,7 @@ function fadeCloud(sprite, lifetimeFrames) {
 }
 
 /**
- * Cloud Kill (CCloudKillEffect; EF_CLOUD_KILL 1080): particle3 puffs while its caster is there, every 5 ticks a
+ * Cloud Kill (EF_CLOUD_KILL 1080): particle3 puffs while its caster is there, every 5 ticks a
  * puff rising from the spot (0.25 to 0.49 units a tick, slowing) for 10 ticks, and every 9 ticks a 6 by 6 grid of
  * clouds 4 units apart, each 2 to 7 units off its cell, rising (0.3 to 0.59 a tick, slowing) for 40 ticks; they
  * spin, brighten, then fade. When its caster goes the puffs stop and the effect ends 50 ticks later. The client
@@ -384,7 +383,7 @@ export class CloudKill extends CEffect {
 }
 
 /**
- * Root Twist (CRootTwistEffect; EF_SU_SV_ROOTTWIST 1110): su_sv_roottwist's roots, a sprite
+ * Root Twist (EF_SU_SV_ROOTTWIST 1110): su_sv_roottwist's roots, a sprite
  * played a frame every 8 ticks 3 units above the character, for as long as the character is there; the skill's
  * sound with EF_SU_SV_ROOTTWIST.
  */
@@ -492,7 +491,7 @@ function flyToSource(effect, sprite) {
 }
 
 /**
- * Stem Spear (CStemSpearEffect; EF_SU_SV_STEMSPEAR_EFFECT 1100): four sv_stemspear spears, one every 4 ticks, each flying
+ * Stem Spear (EF_SU_SV_STEMSPEAR_EFFECT 1100): four sv_stemspear spears, one every 4 ticks, each flying
  * from the target to the caster in 16 ticks at the ground's height, turned along the way, fading out from the
  * effect's 10th tick; it ends when the last has flown.
  */
@@ -552,7 +551,7 @@ export class StemSpear extends CEffect {
 }
 
 /**
- * Spirit (CSvgSpiritEffect; EF_SU_SVG_SPIRIT_EFFECT 1128): a svg_spirit sprite flying from the target to the caster in 16
+ * Spirit (EF_SU_SVG_SPIRIT_EFFECT 1128): a svg_spirit sprite flying from the target to the caster in 16
  * ticks, 10 units below the target's height, turned along the way, fading out from its 10th tick. The client uses
  * its sprite without checking it was made.
  */
@@ -610,7 +609,7 @@ export class SvgSpirit extends CEffect {
 }
 
 /**
- * Tuna Party (CTunaPartyEffect; EF_TUNAPARTY 1097): a su_tunaparty fish circling the character 10 units out and
+ * Tuna Party (EF_TUNAPARTY 1097): a su_tunaparty fish circling the character 10 units out and
  * 10 units down, 0.05 radians a tick, its frame the one of its 8 directions it faces against the camera, while the
  * character is there.
  */
@@ -675,7 +674,7 @@ export class TunaParty extends CEffect {
 const MABLE_COLOURS = ['green', 'red', 'blue'];
 
 /**
- * Sprite Mable (CSpriteMableEffect; EF_SPRITEMABLE 1096): green, red and blue spirits a third of a turn apart
+ * Sprite Mable (EF_SPRITEMABLE 1096): green, red and blue spirits a third of a turn apart
  * circling the character 6 units out (0.02 radians a tick) and bobbing 3 units about 6 below it, each frame the
  * one of its 12 directions it faces against the camera; drawn only with the option to show them (240), while the
  * character is there.
@@ -749,7 +748,7 @@ function randomSpan(range) {
 }
 
 /**
- * Powdering (CPowderingEffect; EF_SU_CN_POWDERING 1104): over a square 5 units a cell wide (3 by 3 cells at levels
+ * Powdering (EF_SU_CN_POWDERING 1104): over a square 5 units a cell wide (3 by 3 cells at levels
  * 1 and 2, 5 by 5 at 3 and 4, 7 by 7 at 5; nothing at other levels), a green smoke2 puff per cell 10 units below
  * the character, growing and facing the camera's pitch, brightening to a random alpha and fading again, and a
  * particle2 sparkle per cell at a random spot 7 to 13 units up, rising a little at random, flickering up and down.
@@ -991,7 +990,7 @@ const BULLETS = new Map(
 const MONSTER_SPRITES = '\xb8\xf3\xbd\xba\xc5\xcd\\';
 
 /**
- * A monster's arrow (CSprArrowEffect; EF_SPR_ARROW 2404): its bullet sprite (by the monster's job, set with
+ * A monster's arrow (EF_SPR_ARROW 2404): its bullet sprite (by the monster's job, set with
  * SetBulletSprite) leaving the target 2.5 units toward the shooter and 10 units up, at its heading against the
  * camera, flying to the shooter in 8 steps of 24 ms (faster below 40 units, to cover 40 units in them) once its
  * delay is over, timed by the clock. It waits, undrawn, while its sprite's action is not loaded.
@@ -1339,7 +1338,7 @@ function liftOf(id, actor) {
 }
 
 /**
- * A sprite on a character or a spot (CSpriteEffect; EF_GROUND_EXPLOSION 990, EF_BAKURETSU_HADOU 1130, EF_POPCORN
+ * A sprite on a character or a spot (EF_GROUND_EXPLOSION 990, EF_BAKURETSU_HADOU 1130, EF_POPCORN
  * 1147, the immune property marks 1151 to 1160, EF_RANDOM_OPT_YELLOW 1192, the subject auras 1211 to 1213, the
  * books, curse and soul sprites 1231 to 1237 and 1242, EF_VALKYRIE_WING 1377, EF_C_AMDARAIS_EFFECT 1419, the black
  * bubbles 1617 to 1619, EF_SERPENT_SHADOW 2394, EF_VIOLEN_HIT 2420, EF_C_AURA_OF_GHOST_S 2424,

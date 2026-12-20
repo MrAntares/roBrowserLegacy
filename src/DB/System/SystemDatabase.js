@@ -501,7 +501,7 @@ export function createSystemDatabase(DB, getUserCharpage) {
 
 		/**
 		 * A client message by name, as the client finds msgstringtable.csv
-		 * rows (InsertMessageRow -> FindMessageId); by id for a client with
+		 * rows by name; by id for a client with
 		 * msgstringtable.txt, which has no names
 		 *
 		 * @param {string} name - e.g. 'MSI_MEMORIAL_DUN'

@@ -1,15 +1,12 @@
 /**
  * Renderer/Effects/Rag/Cylinder.js
  *
- * The client's band of light about a point (its PP_3DCYLINDER primitive, moved by Prim3DCylinder and drawn by
- * RenderArcBand), and the effects made of it: the pillar of a potion drunk (EF_POTIONPILLAR), arriving (EF_ENTRY), Sonic
+ * The client's band of light about a point (its cylinder primitive),
+ * and the effects made of it: the pillar of a potion drunk (EF_POTIONPILLAR), arriving (EF_ENTRY), Sonic
  * Blow's hit (EF_SONICBLOWHIT), the Fire Pillar's rings (EF_FIREPILLARON; EF_FIREPILLARON2 white, with white walls,
- * TetraVortex's), Resurrection's rings (EF_REVIVE) and the teleport's (EF_TELEPORTATION), 7 ids (CRagEffect's
- * PotionPillar, RingStack and TexturedSpreadFlat, and their cases).
+ * TetraVortex's), Resurrection's rings (EF_REVIVE) and the teleport's (EF_TELEPORTATION), 7 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/CylinderDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * A band is a ring of pieces (one every 36 degrees, unless set otherwise), its top edge a circle of its inner size
  * and its bottom one of its outer size, its height below; each piece a quarter of its texture across, the texture
@@ -181,7 +178,7 @@ function facing(actor) {
 }
 
 /** per id, what the effect does at a tick: the bands it launches and its sounds */
-/** the Fire Pillar's rings (RingStack): three bands one in another, turning */
+/** the Fire Pillar's rings: three bands one in another, turning */
 function ringStack(effect, texture) {
 	for (let index = 0; index < 3; index++) {
 		effect.band({
@@ -335,7 +332,7 @@ const SCRIPTS = new Map([
 
 /** the master: the bands of its id, at its ticks */
 /**
- * the client's PotionPillar: a faint pillar round its effect's spot, fading in and growing (fast at first)
+ * EF_POTIONPILLAR's pillar: a faint pillar round its effect's spot, fading in and growing (fast at first)
  *
  * @param {RagEffect} effect
  * @param {number} growth how much taller it grows at first, a tick
@@ -389,7 +386,7 @@ export class CylinderEffect extends Effect {
 	}
 
 	/**
-	 * the client's PotionPillar
+	 * EF_POTIONPILLAR's pillar (raisePillar)
 	 *
 	 * @param {number} growth how much taller it grows at first, a tick
 	 * @param {number} duration

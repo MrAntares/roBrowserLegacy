@@ -799,7 +799,7 @@ ShortCut.setSkillDelay = function setSkillDelay(ID, delay) {
 };
 
 /**
- * Check whether a skill request is ready (100ms early-send tolerance, matches CSession::IsRequestReady).
+ * Check whether a skill request is ready (100ms early-send tolerance, matches the client).
  *
  * @param {number} skillId
  * @param {number} [now]

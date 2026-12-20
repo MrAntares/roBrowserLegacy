@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/ColdHit.js
  *
- * The cold hit (EF_COLDHIT), 1 id (CRagEffect's ColdHit, its PP_2DQUAD shards drawn by Render2DDiamond and PP_2DTEXTURE
- * smoke drawn by Render2DPrimitive, both moved by Move2DPrimitive).
+ * The cold hit (EF_COLDHIT), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/ColdHitDiff.test.js checks it against
- * the reference port of its CRagEffect case, triangle by triangle and frame by frame, and tests/db/RagEffectCapture.test.js
- * against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn, flat on the screen over the character's place (followed frame by frame): nine shards of
  * effect\ice.tga flying out every 40 degrees (each up to 15 back and 44 on), starting 0 to 4 out and 20 up. Every

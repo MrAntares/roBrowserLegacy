@@ -1,15 +1,15 @@
 /**
  * Renderer/Map/ModelLighting.js
  *
- * A world model's lighting as C3dActor::Prepare bakes it (ModelLighting.cpp): once, when the map loads, every face
+ * A world model's lighting as the client bakes it: once, when the map loads, every face
  * corner gets a colour, and the texture is drawn times that colour.
  *
  * - flat and smooth: min(max(dot(normal, light), 0) × diffuse + ambient, 1) per channel, times the placement's colour,
- *   and half of that on a texture vertex the RSM marks as shaded (LitColor);
+ *   and half of that on a texture vertex the RSM marks as shaded;
  * - unlit (shadeType 0): the placement's colour alone (MODEL_SHADE_UNLIT).
  *
- * The placement's colour is the RSW 2.7 record's int (WorldModelRecord::index, -1 = white), stored in
- * C3dActor::color as B, G, R, A bytes. Its alpha is replaced by the actor's.
+ * The placement's colour is the RSW 2.7 record's int (-1 = white), stored in
+ * the actor's colour as B, G, R, A bytes. Its alpha is replaced by the actor's.
  *
  * Static map meshes are 9 floats a vertex (position, normal, uv, alpha; RSM.vertexAlpha adds 2 to the alpha of a
  * shaded corner). bakeMesh writes the colour over the normal and takes the 2 back out.

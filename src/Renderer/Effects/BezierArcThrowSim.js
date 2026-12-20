@@ -11,7 +11,7 @@
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
-/** Official ticks: InitTimer(60) keeps an integer frameFreq, 1000 / 60 = 16 ms. */
+/** Official ticks: the client's timer set up for 60 keeps an integer frameFreq, 1000 / 60 = 16 ms. */
 export const TICK_MS = 16;
 
 /** How much of the path is left drops by this much each tick, from 1. */

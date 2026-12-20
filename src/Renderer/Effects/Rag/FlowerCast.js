@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/FlowerCast.js
  *
- * The flower cast (EF_FLOWERCAST), 1 id (CRagEffect's FLOWERCAST case and TexturedSlashAir, its PP_FLOWERCAST rings
- * moved by PrimFlowerCast and drawn by Render3DCasting, CastRing.js' flower).
+ * The flower cast (EF_FLOWERCAST), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/FlowerCastDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, with its sound and the
- * caster's outline, and tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: two rings of effect\ring_blue.tga round the caster (keeping to it), each four pale blue bands of 315
  * degrees a quarter turn apart, 4.5 to 6.5 out, leaning 50 to 85 degrees and 27 to 30 tall (CastRing.js' flower).

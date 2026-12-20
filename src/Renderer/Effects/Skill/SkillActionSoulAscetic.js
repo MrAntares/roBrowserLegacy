@@ -1,7 +1,7 @@
 /**
  * Renderer/Effects/Skill/SkillActionSoulAscetic.js
  *
- * The Soul Ascetic's skill actions (the client's Contents/Skills/SkillActionSoulAscetic.cpp): most draw the
+ * The Soul Ascetic's skill actions: most draw the
  * talisman's effect on its target (a few with a floor first or after), the support ones say so (IsSupport);
  * - Soul of Heaven and Earth: its effect on the caster;
  * - Talisman of Soul Stealing: EF_ABSORBSPIRITS on the target and the level shown over it as a heal number in
@@ -9,8 +9,7 @@
  * - Talisman of Black Tortoise: its floor and effect on the ground cell, ground scope 9;
  * - Totem of Tutelary: only its scope (7).
  *
- * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked call by call against the reference port
- * (tests/renderer/SkillActionsSoulAsceticDiff.test.js).
+ * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked against the client's own frames.
  */
 
 import { CSkillAction } from './SkillActionCommon.js';
@@ -22,7 +21,7 @@ import { ez2str, launchEffect, spawnOn } from './SkillActionHelpers.js';
 const SCOPE_BLACK_TORTOISE = 9;
 const SCOPE_TOTEM_OF_TUTELARY = 7;
 
-/** CGameActor::SendMsg's AM_MAKE_NUMBER: a number over the actor, of the kind MET_NUMBER_HEAL, in a colour */
+/** AM_MAKE_NUMBER: a number over the actor, of the kind MET_NUMBER_HEAL, in a colour */
 const AM_MAKE_NUMBER = 88;
 const MET_NUMBER_HEAL = 114;
 /** 0xAARRGGBB: opaque red */
@@ -202,7 +201,7 @@ export const classes = {
 	CSkillAction_SOA_TOTEM_OF_TUTELARY
 };
 
-/** SkillActionRegistrar (SkillActionSoulAscetic.cpp's end): skill id -> class */
+/** The skill action registrar: skill id -> class */
 export const registry = {
 	5418: 'CSkillAction_SOA_TALISMAN_OF_PROTECTION', // SOA_TALISMAN_OF_PROTECTION
 	5419: 'CSkillAction_SOA_TALISMAN_OF_WARRIOR', // SOA_TALISMAN_OF_WARRIOR

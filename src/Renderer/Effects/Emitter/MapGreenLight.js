@@ -4,10 +4,7 @@
  * A map's green lights: effect ids 710 (EF_MAP_GREENLIGHT) and 712 (EF_MAP_GREENLIGHT2, its rosier twin),
  * placed by a map's .rsw.
  *
- * Written for roBrowser to draw what the official client draws. It is checked triangle by triangle against
- * the reference port of the client's effect (CRagEffect's TexturedAura and FreezingCircle, their
- * PP_EFFECTTEXTURE and PP_3DAURA_2 primitives), frame by frame (tests/renderer/MapGreenLightDiff.test.js),
- * and against the client's own frames (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn:
  * - Three glows, squares facing the camera centred on the spot, each drawn at alpha 100 in four colours one

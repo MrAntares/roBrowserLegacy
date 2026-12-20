@@ -8,7 +8,7 @@
  *   unit (158..175, UNT_LULLABY..UNT_SERVICEFORYOU); once one comes, the song units draw their pre-renewal
  *   ground marks (EF_BOTTOM_DISSONANCE..EF_BOTTOM_SERVICEFORYOU, Songs.js) and those songs' statuses no longer
  *   glow, the glows already drawn ending then. A renewal server sends no song unit: the songs' statuses draw
- *   their glow on the players they buff, as the current official client does (its skill units, SkillUnitId.h,
+ *   their glow on the players they buff, as the current official client does (its skill units
  *   have no song units, so it draws nothing for one).
  * - 'new': always the glow, never the ground marks (the current client, whatever the server).
  * - 'old': always the ground marks, never the glow.
@@ -18,7 +18,7 @@
 import Configs from 'Core/Configs.js';
 import SU from 'DB/Skills/SkillUnitConst.js';
 
-/** CRagEffect's message that its master is gone, which ends it (RagEffectRenderer's AM_MASTER_DEAD) */
+/** The effect's message that its master is gone, which ends it (RagEffectRenderer's AM_MASTER_DEAD) */
 const AM_MASTER_DEAD = 24;
 
 export const SONG_EFFECT_MODES = ['auto', 'new', 'old', 'both'];
@@ -93,7 +93,7 @@ export function drawsSongGlow() {
 	}
 }
 
-/** CGameActor's effect list holds that very instance (RagEffectRenderer: effectList, one renderer an effect) */
+/** the actor's effect list holds that very instance (RagEffectRenderer: effectList, one renderer an effect) */
 function lists(actor, effect) {
 	return (actor.effectList || []).some(renderer => renderer.effect === effect);
 }

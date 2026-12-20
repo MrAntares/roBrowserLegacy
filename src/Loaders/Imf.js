@@ -2,9 +2,9 @@
  * Loaders/Imf.js
  *
  * Loader for Gravity .imf files: for each layer (0: body, 1: head) of each action and frame of a
- * job, its priority and its anchor point (CImfRes::Load).
+ * job, its priority and its anchor point.
  *
- * The renderer asks which layer has a priority (CImfRes::GetLayer): the head and body swap places
+ * The renderer asks which layer has a priority: the head and body swap places
  * in the frames where the body comes over the head (sitting, picking up, some attacks).
  */
 import BinaryReader from 'Utils/BinaryReader.js';
@@ -54,7 +54,7 @@ class IMF {
 }
 
 /**
- * The layer with a priority in a frame (CImfRes::GetLayer)
+ * The layer with a priority in a frame
  *
  * The client checks the action and frame against the counts of the layer numbered like the
  * priority, and gives -1 out of them. A plain function: a file read in the worker comes back

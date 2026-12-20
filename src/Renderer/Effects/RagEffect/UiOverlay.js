@@ -1,8 +1,8 @@
 /**
  * @module Renderer/Effects/RagEffect/UiOverlay
  *
- * The client draws its windows into the same render queues as its effects (UIWindowMgr::DrawWindows, then
- * CRenderer::Draw), so an effect a window carries (CEZ2STRParticle::m_attachToWindow: the rune tablet's
+ * The client draws its windows into the same render queues as its effects (the windows first, then
+ * the renderer), so an effect a window carries (attached to the window: the rune tablet's
  * flashes) and the screen dimming behind it lie over the windows. roBrowser's windows are HTML over the
  * WebGL canvas, so those primitives are drawn into a framebuffer of their own (PrimRenderQueue.flushOverUI)
  * and shown here, on a canvas over the windows that lets the mouse through.

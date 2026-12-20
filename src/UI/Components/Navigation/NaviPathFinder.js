@@ -1,7 +1,7 @@
 /**
  * UI/Components/Navigation/NaviPathFinder.js
  *
- * The path the client's navigation draws: CPathFinder::FindPath as CNavigationManager::BuildRoute
+ * The path the client's navigation draws: its path finder as the route builder
  * calls it (a node pool, flag 15). Ties between cells of the same estimate are broken by the order
  * the neighbours are tried and by the MSVC heap, so both are kept as they are; otherwise the route
  * would cross the same ground on other cells than Ragexe's.
@@ -9,7 +9,7 @@
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
-// Neighbours in the order FindPath tries them, with the direction it records (0 north, 2 west...)
+// Neighbours in the order the path search tries them, with the direction it records (0 north, 2 west...)
 const NEIGHBOURS = [
 	[1, -1, 5],
 	[1, 0, 6],
@@ -25,7 +25,7 @@ const UNVISITED = 0;
 const OPEN = 1;
 const CLOSED = 2;
 
-// NodeTotalGreater: the heap keeps the lowest estimate on top
+// The heap keeps the lowest estimate on top
 const greater = (left, right) => left.estimatedCost > right.estimatedCost;
 
 /**
@@ -117,7 +117,7 @@ export function findNaviPath(map, startX, startY, destX, destY) {
 
 	const estimate = (x, y) => 10 * (Math.abs(x - destX) + Math.abs(y - destY));
 
-	// CanMove with flag 15: the cell, and both sides of a diagonal, must be open
+	// a move with flag 15: the cell, and both sides of a diagonal, must be open
 	const canMove = (fromX, fromY, toX, toY) => {
 		if (toX < 0 || toY < 0 || toX >= width || toY >= height || blocked(toX, toY)) {
 			return false;
@@ -152,7 +152,7 @@ export function findNaviPath(map, startX, startY, destX, destY) {
 				continue;
 			}
 
-			// AddNeighbor
+			// The neighbour reached: 10 straight, 14 diagonal, kept when cheaper
 			const totalCost = current.cost + (dx !== 0 && dy !== 0 ? 14 : 10);
 			const next = node(nextX, nextY);
 			if (next.state !== UNVISITED) {
@@ -162,7 +162,7 @@ export function findNaviPath(map, startX, startY, destX, destY) {
 					next.estimatedCost = totalCost + estimate(nextX, nextY);
 					next.direction = direction;
 					if (next.state === OPEN) {
-						// UpdateOpenNode: sift it up where it stands
+						// sift it up where it stands
 						const at = heap.indexOf(next);
 						if (at >= 0) {
 							pushHeap(heap, at + 1);

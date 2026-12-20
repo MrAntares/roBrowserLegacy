@@ -364,7 +364,7 @@ function onDrop(event) {
 		}
 	}
 
-	// A quick slot dragged onto the map (CGameMode: drag from DRAG_QUICKSLOT)
+	// A quick slot dragged onto the map (drag from DRAG_QUICKSLOT)
 	if (data.from === 'QuickSlot') {
 		QuickSlot.onDropOnMap(data);
 		return;
@@ -410,7 +410,7 @@ let _autoFollowTargetGID = -1;
 let _autoFollowTimer = null;
 
 /**
- * Auto follow logic (matches CGameMode::Update lines 9704-9753: 1000ms interval, 10s lost timeout)
+ * Auto follow logic (matches the client: 1000ms interval, 10s lost timeout)
  */
 function onAutoFollow() {
 	_autoFollowTimer = null;

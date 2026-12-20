@@ -110,10 +110,10 @@ class Node {
 				tvertices[j + 2] = fp.readUByte() / 255;
 				tvertices[j + 3] = fp.readUByte() / 255;
 			} else {
-				// C3dModelRes::Load: a 1.1 file has no colour, and the client takes 0xFFFFFFFF
+				// A 1.1 file has no colour, and the client takes 0xFFFFFFFF
 				tvertices[j + 0] = tvertices[j + 1] = tvertices[j + 2] = tvertices[j + 3] = 1;
 			}
-			// the file's coordinates, as the client draws them (C3dNode::Prepare only scales them by the image's
+			// the file's coordinates, as the client draws them (it only scales them by the image's
 			// share of its power-of-two texture, which roBrowser's stretched textures don't need)
 			tvertices[j + 4] = fp.readFloat();
 			tvertices[j + 5] = fp.readFloat();
@@ -752,7 +752,7 @@ class RSM {
 	static Box = Box;
 
 	/**
-	 * A mesh vertex's alpha, carrying C3dNode::Prepare's half light: a lit (flat or smooth) model takes
+	 * A mesh vertex's alpha, carrying the node's half light: a lit (flat or smooth) model takes
 	 * half the light at a texture vertex whose colour is not 0. The model shaders read an alpha of 1.5 or
 	 * more as that flag (alpha + 2), which keeps the mesh at 9 floats a vertex.
 	 *
@@ -797,7 +797,7 @@ class RSM {
 		// former implementation used the RSM1 reader for both formats, which
 		// only happened to work for a subset of old files and lost all faces on
 		// real RSM2.2/RSM2.3 assets.
-		// Every RSM2 minor (C3dModelResV2::ReadVersion1-3) has the RSM2 header and node layout: 2.1 differs
+		// Every RSM2 minor has the RSM2 header and node layout: 2.1 differs
 		// from 2.2 only in its faces, which are not length-prefixed.
 		if (major === 2) {
 			this.loadRsm2(fp, minor);
@@ -1067,7 +1067,7 @@ class RSM {
 				};
 			}
 
-			// RSM 2.3 texture animation (C3dModelResV2::ReadVersion3, ModelTextureChannels::Read): for a node
+			// RSM 2.3 texture animation: for a node
 			// texture slot, keys {frame, value} on channels 0-4 (u offset, v offset, u scale, v scale, rotation)
 			const textureAnimations = {};
 			if (minor === 3) {
@@ -1168,7 +1168,7 @@ class RSM {
 		mat4.rotateY(matrix, matrix, (model.rotation[1] / 180) * Math.PI);
 		mat4.scale(matrix, matrix, model.scale);
 
-		// every RSM2 minor (2.1 included) is placed as C3dActorV2 places it
+		// every RSM2 minor (2.1 included) is placed as the client places RSM2 models
 		if (this.main_node.main.version >= 2) {
 			// Apply scaling based on the main node's flip attribute
 			mat4.scale(matrix, matrix, this.main_node.flip);
@@ -1185,21 +1185,21 @@ class RSM {
 
 		this.instances.push(matrix);
 
-		// The placement's playback (C3dActor::playback: 1 once, 2 loop, else still) and speed
+		// The placement's playback (1 once, 2 loop, else still) and speed
 		if (!this.instancePlayback) {
 			this.instancePlayback = [];
 		}
-		// CWorld::LoadRsw resets a placement speed above 100 or not above 0 to 1 (WorldResource.cpp)
+		// A placement speed above 100 or not above 0 is reset to 1
 		const speed = Number(model.animSpeed);
 		this.instancePlayback.push({ type: model.animType | 0, speed: speed > 0 && speed <= 100 ? speed : 1 });
 
-		// The placement's RSW flag (C3dActor::commandMode): its depth writes in the alpha queue (ModelAlpha.js)
+		// The placement's RSW flag: its depth writes in the alpha queue (ModelAlpha.js)
 		if (!this.instanceFlags) {
 			this.instanceFlags = [];
 		}
 		this.instanceFlags.push(model.UnknownByte ? 1 : 0);
 
-		// The placement's colour (C3dActor::color), lit into the model when the map loads (ModelLighting.js)
+		// The placement's colour, lit into the model when the map loads (ModelLighting.js)
 		if (!this.instanceColors) {
 			this.instanceColors = [];
 		}
@@ -1220,7 +1220,7 @@ class RSM {
 
 		mat4.identity(matrix);
 		if (this.main_node.absoluteTransform) {
-			// RSM2: every node's matrix is its whole transform within the model (C3dNodeV2::Initialize takes the
+			// RSM2: every node's matrix is its whole transform within the model (the client takes the
 			// parent's back out, then Draw chains it in again), so each node starts from the model's origin
 			for (j = 0; j < count; ++j) {
 				nodes[j].calcBoundingBox(matrix);

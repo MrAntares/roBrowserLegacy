@@ -1,14 +1,10 @@
 /**
  * Renderer/Effects/Rag/CrossStreak.js
  *
- * Streaks of two thin planes crossed (the client's PP_3DCROSSTEXTURE primitive, moved by MoveEffectPrimitive and
- * drawn by RenderCrossTexture), and the effects made of them: EF_ENHANCE, Blitz Beat (EF_BLITZBEAT), Fire Arrow
- * (EF_FIREARROW) and Cold Bolt (EF_ICEARROW), 4 ids (CRagEffect's Enhance, BlitzBeat, FireArrow and IceArrow; Fire
- * Arrow's sparks are DriftParticle's).
+ * Streaks of two thin planes crossed (the client's PP_3DCROSSTEXTURE primitive), and the effects made of them: EF_ENHANCE, Blitz Beat (EF_BLITZBEAT), Fire Arrow
+ * (EF_FIREARROW) and Cold Bolt (EF_ICEARROW), 4 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/CrossStreakDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * A streak (StatusChange's StatusStreak) is two planes so wide and so thick, crossed along its heading, at a place of
  * its own from its master and moving on along its heading by its speed a tick (on ticks only: the client's slot 0

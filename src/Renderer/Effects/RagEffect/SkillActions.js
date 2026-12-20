@@ -1,16 +1,16 @@
 /**
  * Renderer/Effects/RagEffect/SkillActions.js
  *
- * The client's CSkillActionMgr handlers that pick or turn a skill's effect by where the target is on
+ * The client's skill action handlers that pick or turn a skill's effect by where the target is on
  * screen from the caster (ScreenAngle): Sonic Claw's wave, Radiant Spear's side, Dragonic Pierce's
  * horizontal or vertical stroke, the shots turned toward the target. Ported by hand from
- * Contents/Skills/SkillAction*.cpp and SkillInfo.cpp (Ragexe 2026-02-19, rodecomp); every function
- * names its source.
+ * the client's skill action code (Ragexe 2026-02-19); every function
+ * says what it ports.
  *
  * The client calls them from four places, which roBrowser's packet handlers call here:
- *   OnSkillEffect      CGameMode::ReceiveSkillUse (ZC_USE_SKILL / ZC_USE_SKILL2), its default case
- *   OnSkillHit         CGameMode::ReceiveNotifySkill (ZC_NOTIFY_SKILL), as the packet arrives
- *   OnSkillDamage      CGameActor's AM_ATTACKED handler, for each hit of a skill's damage
+ *   OnSkillEffect      the skill use packet (ZC_USE_SKILL / ZC_USE_SKILL2), its default case
+ *   OnSkillHit         the skill notify packet (ZC_NOTIFY_SKILL), as the packet arrives
+ *   OnSkillDamage      the actor's AM_ATTACKED handler, for each hit of a skill's damage
  *   OnGroundSkillEffect ZC_NOTIFY_GROUNDSKILL's default case, the caster as its actor
  *
  * The effects are ez2streffect.bson's named .str (CEZ2STREffectEx). Without that file (older client
@@ -50,17 +50,17 @@ export function isFourthJobSkill(skillId) {
 
 /** ServiceOptions' TT_MIN_EFFECT_ON_OFF ("minimise effects") */
 const TT_MIN_EFFECT_ON_OFF = 229;
-/** ActorEnums.h AM_SETPOS */
+/** AM_SETPOS */
 const AM_SETPOS = 14;
 
-/** CGameActor::shapeShift (SHAPESHIFT_*): set by EFST_WEREWOLF / EFST_WERERAPTOR (CEfstAction_AnimalForm) */
+/** The actor's shape shift (SHAPESHIFT_*): set by EFST_WEREWOLF / EFST_WERERAPTOR */
 export const SHAPESHIFT_NONE = 0;
 export const SHAPESHIFT_WEREWOLF = 1;
 export const SHAPESHIFT_WERERAPTOR = 2;
 export const EFST_WEREWOLF = 1675;
 export const EFST_WERERAPTOR = 1680;
 
-/** SkillActionAlitea.cpp g_featherOffsets */
+/** The client's feather offsets */
 const FEATHER_OFFSETS = [0, 0.1, -0.1];
 
 /** SH_CHUL_HO_SONIC_CLAW's wave by 30 degree sector of (angle + 105) */
@@ -69,7 +69,7 @@ const SONIC_CLAW_WAVES = [12, 1, 1, 3, 5, 5, 6, 7, 7, 9, 11, 11];
 // ---------------------------------------------------------------- direction helpers
 
 /**
- * CSkillAction_Direction::GetDirection (SkillActionAlitea.cpp) and SkillInfo.cpp's ScreenDirection:
+ * The client's screen direction of a target:
  * 0 down (60, 120], 1 left (120, 240], 2 up (240, 300], 3 right (300, 360] or [0, 60]; -1 otherwise
  *
  * @param {number} angle screen degrees, 0 to the right, growing downward
@@ -91,7 +91,7 @@ export function getDirection(angle) {
 	return -1;
 }
 
-/** CSkillAction_Direction::IsValidDirection */
+/** Whether the direction is valid */
 export function isValidDirection(direction) {
 	return direction >>> 0 <= 3;
 }
@@ -101,7 +101,7 @@ export function rotated(angle, offset) {
 	return (toInt(angle + offset) + 360) % 360;
 }
 
-/** CSkillAction_SH_CHUL_HO_SONIC_CLAW::OnSkillEffect: the wave's number, or -1 */
+/** Sonic Claw (SH_CHUL_HO_SONIC_CLAW): the wave's number, or -1 */
 export function sonicClawWave(angle) {
 	const index = toInt((toInt(angle + 105) % 360) / 30);
 	return index >= 0 && index < SONIC_CLAW_WAVES.length ? SONIC_CLAW_WAVES[index] : -1;
@@ -127,13 +127,13 @@ export function pierceStroke(angle) {
 
 // ---------------------------------------------------------------- spawning
 
-/** ClientSin (AffineMatrix.h): sin of a float angle, in float */
+/** The client's sin: sin of a float angle, in float */
 function clientSin(radians) {
 	return Math.fround(Math.sin(Math.fround(radians)));
 }
 
 /**
- * DustExplosionSpawner::operator() (SkillInfo.cpp, by hand: cpp2js does not convert operator()): "dust_explosion"
+ * The dust explosion spawner (by hand: the converter does not convert operator()): "dust_explosion"
  * 10 to 19 units from the position, at a random angle in the quadrant (x and z drawn apart)
  */
 rt.registerFunctor('DustExplosionSpawner', (quadrant, position) => {
@@ -155,7 +155,7 @@ rt.registerFunctor('DustExplosionSpawner', (quadrant, position) => {
 	return rt.g_effectMgr.Spawn(0, effectId('dust_explosion'), at, 0, -1, 0, 0);
 });
 
-/** RandomInRange (SkillInfo.cpp): rand() % high, at least low; 0 when high is 0 */
+/** The client's random in range: rand() % high, at least low; 0 when high is 0 */
 function randomInRange(low, high) {
 	if (high === 0) {
 		return 0;
@@ -164,12 +164,12 @@ function randomInRange(low, high) {
 	return value >= low ? value : low;
 }
 
-/** CEZ2STREffectMgr::EffectId */
+/** The effect id of a named .str effect */
 function effectId(name) {
 	return rt.g_ez2strEffectMgr.EffectId(name);
 }
 
-/** g_effectMgr->Spawn(actor, EffectId(name), {0, 0, 0}): the named effect on the actor */
+/** the named effect on the actor */
 function spawnOn(actor, name) {
 	const id = effectId(name);
 	if (id < 0 || !actor) {
@@ -178,7 +178,7 @@ function spawnOn(actor, name) {
 	return rt.g_effectMgr.Spawn(actor.render.accountId, id, vec3(0, 0, 0), 0, -1, 0, 0);
 }
 
-/** g_effectMgr->Spawn(0, EffectId(name), position): the named effect at a point of the map */
+/** the named effect at a point of the map */
 function spawnAt(position, name) {
 	const id = effectId(name);
 	if (id < 0) {
@@ -188,7 +188,7 @@ function spawnAt(position, name) {
 }
 
 /**
- * EZ2STREffectEx.cpp's ScreenAngle(from, to, view): the screen direction (degrees, 0 to the right,
+ * The screen direction (degrees, 0 to the right,
  * growing downward) from one point to another, 0 when they meet
  */
 function screenAngle(from, to) {
@@ -209,17 +209,17 @@ function hitDelay(entity) {
 	return toInt((motion * 2) / 3);
 }
 
-/** CGameActor::GetShapeShift */
+/** The actor's shape shift */
 function shapeShift(entity) {
 	return entity.shapeShift | 0;
 }
 
-/** CSkillAction_Damage*Form::CanUse: the actor in that form (HasShapeShift && IsInForm) */
+/** The actor is in that form */
 function inForm(entity, form) {
 	return !!entity && shapeShift(entity) !== SHAPESHIFT_NONE && shapeShift(entity) === form;
 }
 
-/** CSkillAction_DamageWere*Form::SpawnDirectionalEffect: attack_00 / attack_01 on the target */
+/** The were-form damage skills' directional effect: attack_00 / attack_01 on the target */
 function spawnDirectionalEffect(source, target, name) {
 	const angle = angleOf(source, target);
 	const direction = getDirection(angle);
@@ -235,7 +235,7 @@ function spawnDirectionalEffect(source, target, name) {
 }
 
 /**
- * CSkillAction_DamageWereRaptorForm::SpawnAttack02Effect: a fan of feathers from the caster toward
+ * The were-raptor form's second attack effect: a fan of feathers from the caster toward
  * the target, three rows of 1, 3 and 5, each feather left out at random
  */
 function spawnAttack02Effect(source, target) {
@@ -305,8 +305,8 @@ function spawnAttack02Effect(source, target) {
  * The skills' OnSkillEffect (ZC_USE_SKILL), by skill id: (level, source, target, sourceEntity)
  */
 const ON_SKILL_EFFECT = {
-	// CGameMode::ReceiveSkillUse's DK_DRAGONIC_AURA case: the aura and its bottom on the caster, the hit and its
-	// bottom on the target 100 ms later (their sounds are the effects' own, CEZ2STRScreenEffect::Open)
+	// The DK_DRAGONIC_AURA case of the skill use: the aura and its bottom on the caster, the hit and its
+	// bottom on the target 100 ms later (their sounds are the effects' own)
 	[SK.DK_DRAGONIC_AURA](level, source, target) {
 		if (!source || !target) {
 			return;
@@ -321,7 +321,7 @@ const ON_SKILL_EFFECT = {
 			}
 		}
 	},
-	// CGameMode::ReceiveSkillUse's GN_CARTCANNON case (ZC_USE_SKILL, before the hits): the cannon on the target,
+	// The GN_CARTCANNON case of the skill use (ZC_USE_SKILL, before the hits): the cannon on the target,
 	// starting from the caster's position, held 200 ms, and "effect\mon_침투경.wav" (CP949)
 	[SK.GN_CARTCANNON](level, source, target) {
 		if (!source || !target) {
@@ -334,7 +334,7 @@ const ON_SKILL_EFFECT = {
 		}
 		rt.g_soundMgr.PlayWave('effect\\mon_\u00c4\u00a7\u00c5\u00f5\u00b0\u00e6.wav', 0, 0, 0, 250, 40, 1.0, 0);
 	},
-	// CSkillAction_HN_HELLS_DRIVE (SkillInfo.cpp, by hand: cpp2js does not read its lambda): count x count cells
+	// HN_HELLS_DRIVE (by hand: the converter does not read its lambda): count x count cells
 	// around the caster, in two shuffled orders (std::mt19937: not rand()), a bottom and one of three bursts
 	// each, 32 ms apart
 	[SK.HN_HELLS_DRIVE](level, source) {
@@ -361,7 +361,7 @@ const ON_SKILL_EFFECT = {
 			place(rt.g_effectMgr.Spawn(0, effectId(burst), vcopy(source.render.position), 0, -1, 0, 0));
 		}
 	},
-	// CSkillAction_AT_FRENZY_FANG (SkillActionAlitea.cpp): were-wolf form, flipped unless the target is left
+	// AT_FRENZY_FANG: were-wolf form, flipped unless the target is left
 	6582(level, source, target, entity) {
 		if (!inForm(entity, SHAPESHIFT_WEREWOLF) || !target) {
 			return;
@@ -372,7 +372,7 @@ const ON_SKILL_EFFECT = {
 			effect.SetFlipX(!(angle >= 90 && angle <= 270));
 		}
 	},
-	// CSkillAction_AT_PINION_SHOT: were-raptor form
+	// AT_PINION_SHOT: were-raptor form
 	6586(level, source, target, entity) {
 		if (!target || !inForm(entity, SHAPESHIFT_WERERAPTOR)) {
 			return;
@@ -382,13 +382,13 @@ const ON_SKILL_EFFECT = {
 			effect.SetAngle(angleOf(source, target));
 		}
 	},
-	// CSkillAction_AT_QUILL_SPEAR / _S: were-raptor form, and the quill line to the target
+	// AT_QUILL_SPEAR / _S: were-raptor form, and the quill line to the target
 	6588: (level, source, target, entity) => quillSpear(source, target, entity, 'quill_spear_3x7'),
 	6589: (level, source, target, entity) => quillSpear(source, target, entity, 'quill_spear_5x7'),
-	// CSkillAction_AT_ROARING_PIERCER / _S: turned from the target to the caster
+	// AT_ROARING_PIERCER / _S: turned from the target to the caster
 	6597: (level, source, target) => roaringPiercer(source, target, 'roaring_piercer_g'),
 	6598: (level, source, target) => roaringPiercer(source, target, 'roaring_piercer_y'),
-	// CSkillAction_DR_LOW_FLIGHT (SkillActionDruid.cpp): were-raptor form, Dragonic Pierce's strokes
+	// DR_LOW_FLIGHT: were-raptor form, Dragonic Pierce's strokes
 	6535(level, source, target, entity) {
 		if (!target || !inForm(entity, SHAPESHIFT_WERERAPTOR)) {
 			return;
@@ -399,7 +399,7 @@ const ON_SKILL_EFFECT = {
 		}
 		strokes(source, target, angle, 'low_flight', entity);
 	},
-	// CSkillAction_DR_CUTTING_WIND: turned from the target to the caster
+	// DR_CUTTING_WIND: turned from the target to the caster
 	6542(level, source, target) {
 		if (!target || !source) {
 			return;
@@ -409,7 +409,7 @@ const ON_SKILL_EFFECT = {
 			effect.SetAngle(angleOf(target, source));
 		}
 	},
-	// CSkillAction_DR_SHOOTING_FEATHER: were-raptor form
+	// DR_SHOOTING_FEATHER: were-raptor form
 	6533(level, source, target, entity) {
 		if (!target || !inForm(entity, SHAPESHIFT_WERERAPTOR)) {
 			return;
@@ -419,7 +419,7 @@ const ON_SKILL_EFFECT = {
 			effect.SetAngle(angleOf(source, target));
 		}
 	},
-	// CSkillAction_KR_NASTY_SLASH (SkillActionKarnos.cpp): were-wolf form
+	// KR_NASTY_SLASH: were-wolf form
 	6549(level, source, target, entity) {
 		if (!inForm(entity, SHAPESHIFT_WEREWOLF) || !target) {
 			return;
@@ -431,7 +431,7 @@ const ON_SKILL_EFFECT = {
 			effect.SetPitch(25);
 		}
 	},
-	// CSkillAction_KR_SHARPEN_GUST: were-raptor form
+	// KR_SHARPEN_GUST: were-raptor form
 	6555(level, source, target, entity) {
 		if (!inForm(entity, SHAPESHIFT_WERERAPTOR) || !target) {
 			return;
@@ -445,7 +445,7 @@ const ON_SKILL_EFFECT = {
 			}
 		}
 	},
-	// CSkillAction_MT_ENERGY_CANNONADE (SkillActionMeister.cpp): at the caster, turned away from the target
+	// MT_ENERGY_CANNONADE: at the caster, turned away from the target
 	6508(level, source, target) {
 		if (!source || !target) {
 			return;
@@ -456,7 +456,7 @@ const ON_SKILL_EFFECT = {
 			effect.SetAngle(angle + 180);
 		}
 	},
-	// CSkillAction_MT_POWERFUL_SWING: the swing's ground under the caster, the swing on the target
+	// MT_POWERFUL_SWING: the swing's ground under the caster, the swing on the target
 	// flipped as the caster's sprite faces (previousAnimation % 8 >= 4)
 	6507(level, source, target, entity) {
 		if (!source || !target) {
@@ -473,7 +473,7 @@ const ON_SKILL_EFFECT = {
 			effect.SetFlipX(spriteDirection(entity) >= 4);
 		}
 	},
-	// CSkillAction_SS_KINRYUUHOU (SkillActionShinkiro.cpp): at the caster, toward the target
+	// SS_KINRYUUHOU: at the caster, toward the target
 	5491(level, source, target) {
 		if (source && target) {
 			const angle = angleOf(source, target);
@@ -483,7 +483,7 @@ const ON_SKILL_EFFECT = {
 			}
 		}
 	},
-	// CSkillAction_SH_CHUL_HO_SONIC_CLAW (SkillActionSpiritHandler.cpp): the claw, and the wave of the
+	// SH_CHUL_HO_SONIC_CLAW: the claw, and the wave of the
 	// target's 30 degree sector
 	5435(level, source, target) {
 		if (!source) {
@@ -498,7 +498,7 @@ const ON_SKILL_EFFECT = {
 			spawnOn(source, `chul_ho_sonic_claw_wave_${wave}`);
 		}
 	},
-	// CSkillAction_SH_HYUN_ROK_CANNON: at the caster, toward the target
+	// SH_HYUN_ROK_CANNON: at the caster, toward the target
 	5446(level, source, target) {
 		if (!source || !target) {
 			return;
@@ -509,7 +509,7 @@ const ON_SKILL_EFFECT = {
 			effect.SetAngle(angle);
 		}
 	},
-	// CSkillAction_TR_RHYTHMSHOOTING (SkillActionTroubadour.cpp): the shot on the caster, turned away
+	// TR_RHYTHMSHOOTING: the shot on the caster, turned away
 	5355(level, source, target) {
 		if (!source || !target) {
 			return;
@@ -519,7 +519,7 @@ const ON_SKILL_EFFECT = {
 			effect.SetAngle(angleOf(source, target) + 180);
 		}
 	},
-	// CSkillAction_TR_ROSEBLOSSOM
+	// TR_ROSEBLOSSOM
 	5353(level, source, target) {
 		if (source && target) {
 			const effect = spawnOn(source, 'roseblossom_shot');
@@ -528,7 +528,7 @@ const ON_SKILL_EFFECT = {
 			}
 		}
 	},
-	// CSkillAction_SHC_SHADOW_STAB (SkillActionShadowCross.cpp): on the caster, toward the target
+	// SHC_SHADOW_STAB: on the caster, toward the target
 	5291(level, source, target) {
 		if (!source || !target) {
 			return;
@@ -539,14 +539,14 @@ const ON_SKILL_EFFECT = {
 			effect.SetAngle(angle);
 		}
 	},
-	// CSkillAction_DK_DRAGONIC_PIERCE (SkillInfo.cpp): the stroke and its ground on the target
+	// DK_DRAGONIC_PIERCE: the stroke and its ground on the target
 	6502(level, source, target, entity) {
 		if (!source || !target) {
 			return;
 		}
 		strokes(source, target, angleOf(source, target), 'dragonic_pierce', entity);
 	},
-	// CSkillAction_HN_SPIRAL_PIERCE_MAX (SkillActionHyperNovice.cpp): the auras on the caster, the spear
+	// HN_SPIRAL_PIERCE_MAX: the auras on the caster, the spear
 	// at the caster toward the target
 	5454(level, source, target) {
 		if (!source || !target) {
@@ -564,7 +564,7 @@ const ON_SKILL_EFFECT = {
 	}
 };
 
-/** CSkillAction_AT_QUILL_SPEAR(_S)::OnSkillEffect */
+/** AT_QUILL_SPEAR(_S), on skill effect */
 function quillSpear(source, target, entity, name) {
 	if (!target || !inForm(entity, SHAPESHIFT_WERERAPTOR)) {
 		return;
@@ -579,7 +579,7 @@ function quillSpear(source, target, entity, name) {
 	}
 }
 
-/** CSkillAction_AT_ROARING_PIERCER(_S)::OnSkillEffect */
+/** AT_ROARING_PIERCER(_S), on skill effect */
 function roaringPiercer(source, target, name) {
 	if (!source || !target) {
 		return;
@@ -626,22 +626,22 @@ function spriteDirection(entity) {
 
 /** The skills' OnSkillHit (ZC_NOTIFY_SKILL): (source, target, sourceEntity) */
 const ON_SKILL_HIT = {
-	// CSkillAction_AT_PINION_SHOT::OnSkillHit
+	// AT_PINION_SHOT, on hit
 	6586: (source, target) => source && target && spawnDirectionalEffect(source, target, 'attack_01'),
-	// CSkillAction_DR_SHOOTING_FEATHER::OnSkillHit
+	// DR_SHOOTING_FEATHER, on hit
 	6533: (source, target) => source && target && spawnDirectionalEffect(source, target, 'attack_00'),
-	// CSkillAction_KR_FEATHER_SPRINKLE::OnSkillHit
+	// KR_FEATHER_SPRINKLE, on hit
 	6558: (source, target) => source && target && spawnDirectionalEffect(source, target, 'attack_01'),
-	// CSkillAction_KR_SHARPEN_GUST::OnSkillHit
+	// KR_SHARPEN_GUST, on hit
 	6555(source, target) {
 		if (source && target) {
 			spawnDirectionalEffect(source, target, 'attack_01');
 			spawnAttack02Effect(source, target);
 		}
 	},
-	// CSkillAction_KR_SHARPEN_HAIL::OnSkillHit
+	// KR_SHARPEN_HAIL, on hit
 	6556: (source, target) => source && target && spawnDirectionalEffect(source, target, 'attack_01'),
-	// CSkillAction_WH_CRESCIVE_BOLT::OnSkillHit (SkillActionWindHawk.cpp): on the caster, turned away,
+	// WH_CRESCIVE_BOLT, on hit: on the caster, turned away,
 	// held to its hit
 	5334(source, target, entity) {
 		if (source && target) {
@@ -656,7 +656,7 @@ const ON_SKILL_HIT = {
 
 /** The skills' OnSkillDamage (each hit): (source, target, hitIndex) */
 const ON_SKILL_DAMAGE = {
-	// CSkillAction_NW_ONLY_ONE_BULLET::OnSkillDamage (SkillActionNightWatch.cpp)
+	// NW_ONLY_ONE_BULLET, on damage
 	5406(source, target) {
 		if (!source || !target) {
 			return;
@@ -667,7 +667,7 @@ const ON_SKILL_DAMAGE = {
 			effect.SetAngle(angle);
 		}
 	},
-	// CSkillAction_WH_WILD_WALK::OnSkillDamage
+	// WH_WILD_WALK, on damage
 	6520(source, target) {
 		if (source && target) {
 			const effect = spawnOn(target, 'wild_walk_hit');
@@ -680,7 +680,7 @@ const ON_SKILL_DAMAGE = {
 
 /** The skills' OnGroundSkillEffect: (position, level, caster) */
 const ON_GROUND_SKILL_EFFECT = {
-	// CSkillAction_SS_KUNAIWAIKYOKU::OnGroundSkillEffect: at the caster, toward the cell
+	// SS_KUNAIWAIKYOKU, on ground skill effect: at the caster, toward the cell
 	5485(position, level, shadow) {
 		if (shadow) {
 			const angle = screenAngle(shadow.render.position, position);
@@ -715,7 +715,7 @@ export function breathDirection(angle, ids) {
 	return ids[3];
 }
 
-/** g_effectMgr->Spawn(actor, id, {0, 0, 0}), held delay ms when one is given */
+/** the effect on the actor, held delay ms when one is given */
 function spawnIdOn(actor, id, delay = 0) {
 	if (!actor) {
 		return null;
@@ -732,7 +732,7 @@ function minimised() {
 	return !!rt.g_serviceOptions.Get(TT_MIN_EFFECT_ON_OFF);
 }
 
-/** CRenderObject's render.speed: the body action's CActRes::Speed, at least 1 (EntityRender's calcAnimation) */
+/** The render's speed: the body action's speed, at least 1 (EntityRender's calcAnimation) */
 function renderSpeed(actor) {
 	const speed = actor && actor.entity && actor.entity._renderSpeed;
 	return speed > 0 ? speed : 1;
@@ -749,10 +749,10 @@ function castPair(name) {
 }
 
 /**
- * LaunchSkillActorEffect's cases: the effects on the caster for the cast time (g_effectMgr->Spawn on the
- * actor, then SetLifeTime(delay)), [normal, minimised] when "minimise effects" picks others. The element
+ * The client's actor effect launches: the effects on the caster for the cast time (spawned on the
+ * actor, then their life time set to delay), [normal, minimised] when "minimise effects" picks others. The element
  * aura (AM_MAKE_BEGIN_SPELL) is roBrowser's cast aura. Left out: Poison Smoke, Recognized Spell,
- * Maelstrom and El Cure (CRagEffects on the actor). Competentia's CCompetentia is onSkillCast's own case.
+ * Maelstrom and El Cure (effects on the actor). Competentia's effect is onSkillCast's own case.
  */
 const ON_SKILL_CAST = {
 	[SK.RK_IGNITIONBREAK]: [[castId(EF.EF_NEW_IGNITIONBREAK_CAST)]],
@@ -842,7 +842,7 @@ const ON_SKILL_CAST = {
 };
 
 /**
- * LaunchSkillActorEffect's default case, for a skill with no CSkillAction (CSkillActionMgr::OnSkillCast false):
+ * The default case of the skill actor effect launch, for a skill with no skill action class:
  * its primaryEffects / secondaryEffects maps
  */
 const CAST_DEFAULT_MAP = {
@@ -873,10 +873,10 @@ const CAST_DEFAULT_MAP = {
 };
 
 /**
- * CSkillActionMgr::OnSkillCast (LaunchSkillActorEffect's default case): the skill's CSkillAction*::OnSkillCast
- * (Contents/Skills/SkillAction*.cpp, generated: a class without its own takes its base's), in order: ['launch', id,
- * withDuration] (EffectActor::LaunchEffect, held for the cast time in frames), ['spawn', name or id, lifeOffset]
- * (g_effectMgr->Spawn on the caster, SetLifeTime(delay + offset) unless null), ['sound', file]; ['guard', 'raptor']
+ * The skill's cast list (the default case of the skill actor effect launch), in the skill's action class
+ * (generated: a class without its own takes its base's), in order: ['launch', id,
+ * withDuration] (the actor's effect launch, held for the cast time in frames), ['spawn', name or id, lifeOffset]
+ * (spawned on the caster, their life time set to delay + offset unless null), ['sound', file]; ['guard', 'raptor']
  * first: only in the were-raptor form (CanUse)
  */
 const CLASS_SKILL_CAST = {
@@ -1151,7 +1151,7 @@ const CLASS_SKILL_CAST = {
 		['spawn', 'wild_walk_cast', 0],
 		['spawn', 'wild_walk_cast_bottom', 0]
 	],
-	// SkillInfo.cpp's CSkillAction classes (Dragon Knight, Shadow Cross, Abyss Chaser, Hyper Novice, ...):
+	// The skill action classes (Dragon Knight, Shadow Cross, Abyss Chaser, Hyper Novice, ...):
 	// their OnSkillCast. HN_JACK_FROST_NOVA's minimised EF_MINEFFECT_JACKFROST_CAST is not taken
 	[6516 /* AG_ENERGY_CONVERSION */]: [
 		['spawn', 'energy_conversion_cast', 0],
@@ -1217,9 +1217,9 @@ const CLASS_SKILL_CAST = {
 	[5454 /* HN_SPIRAL_PIERCE_MAX */]: [['launch', EF.EF_PIERCEBODY, 1]]
 };
 
-/** the skills with a CSkillAction (SkillActionRegistrar): their OnSkillCast answers true, so the default maps go */
+/** the skills with a skill action class: their OnSkillCast answers true, so the default maps go */
 const SKILL_ACTION_IDS = new Set([
-	// SkillInfo.cpp's registrars
+	// The skill action registrars
 	6516 /* AG_ENERGY_CONVERSION */,
 	6518 /* CD_DIVINUS_FLOS */,
 	6511 /* SHC_CROSS_SLASH */,
@@ -1524,21 +1524,21 @@ const REPLACED = {
 	5291: { fields: ['effectId'], name: 'shadow_stab' },
 	6502: { fields: ['effectId'], name: 'dragonic_pierce_bottom' },
 	5454: { fields: ['effectId'], name: 'spiral_pierce_max' },
-	// ReceiveNotifySkill draws the breath and its bomb, not the row's flame (EF_M05) or water
+	// ZC_NOTIFY_SKILL draws the breath and its bomb, not the row's flame (EF_M05) or water
 	2008: { fields: ['hitEffectId'], id: EF.EF_NEW_DRAGONBREATH_BOMB },
-	// DK_DRAGONIC_AURA: ReceiveSkillUse's case (ON_SKILL_EFFECT) draws it, its sounds the effects' own
+	// DK_DRAGONIC_AURA: ZC_USE_SKILL's case (ON_SKILL_EFFECT) draws it, its sounds the effects' own
 	5210: { fields: ['effectIdOnCaster'], id: EF.EF_DRAGONIC_AURA },
 	5004: { fields: ['hitEffectId'], id: EF.EF_NEW_DRAGONBREATH_WATER_BOMB },
-	// ReceiveNotifySkill puts the comet on each target only; its cast is LaunchSkillActorEffect's
+	// ZC_NOTIFY_SKILL puts the comet on each target only; its cast is drawn on the caster during the cast
 	[SK.WL_COMET]: { fields: ['effectId', 'effectIdOnCaster'], id: EF.EF_NEW_COMET },
 	[SK.SO_VARETYR_SPEAR]: { fields: ['beforeHitEffectId'], id: EF.EF_NEW_VARETYRSPEAR },
-	// the cannon is ReceiveSkillUse's (from the caster toward the target), not the row's on the target
+	// the cannon is ZC_USE_SKILL's (from the caster toward the target), not the row's on the target
 	[SK.GN_CARTCANNON]: { fields: ['effectId', 'effectIdOnCaster'], id: EF.EF_NEW_CART_CANNON },
 	[SK.NC_ARMSCANNON]: { fields: ['effectIdOnCaster'], id: EF.EF_NEW_ARMSCANNON_CAST },
 	[SK.WL_JACKFROST]: { fields: ['hitEffectId'], id: EF.EF_NEW_JACKFROST_00 },
 	[SK.SR_FALLENEMPIRE]: { fields: ['effectId', 'hitEffectId'], id: EF.EF_NEW_FALLENEMPIRE },
 	[SK.SR_HOWLINGOFLION]: { fields: ['effectIdOnCaster', 'hitEffectId'], id: EF.EF_NEW_HOWLINGOFLION_HIT },
-	// Ray of Genesis's burst is PlayGroundSkillEffect's (on the ground skill packet), its hit ReceiveNotifySkill's
+	// Ray of Genesis's burst is PlayGroundSkillEffect's (on the ground skill packet), its hit ZC_NOTIFY_SKILL's
 	[SK.LG_RAYOFGENESIS]: { fields: ['effectId', 'effectIdOnCaster', 'hitEffectId'], id: EF.EF_NEW_RAYOFGENESIS_HIT },
 	// the client draws Metallic Sound's circle for the cast time, not on use
 	[SK.WM_METALICSOUND]: { fields: ['effectId', 'hitEffectId'], id: EF.EF_NEW_METALLICSOUND_HIT }
@@ -1552,13 +1552,13 @@ const REPLACED = {
 export function replacesField(skillId, field) {
 	const entry = REPLACED[skillId];
 	if (!entry) {
-		// ZC_USE_SKILL draws a skill with a case of its own in ReceiveSkillUse (Skill/SkillUseEffect.js): the row's
+		// ZC_USE_SKILL draws a skill with a case of its own in the skill use handler (Skill/SkillUseEffect.js): the row's
 		// effects on use, on the target and the caster, are that case's
 		if (SKILL_USE.has(skillId) && (field === 'effectId' || field === 'effectIdOnCaster')) {
 			return true;
 		}
-		// the client draws a skill with a CSkillAction class through its handlers only (GameObject.cpp's
-		// damage falls back to the skill's hit effect when there is no class), a part ported by hand included
+		// the client draws a skill with a skill action class through its handlers only (the
+		// client's damage falls back to the skill's hit effect when there is no class), a part ported by hand included
 		return classReplaces(skillId, field);
 	}
 	if (!entry.fields.includes(field)) {
@@ -1570,7 +1570,7 @@ export function replacesField(skillId, field) {
 // ---------------------------------------------------------------- the converted classes
 
 /**
- * The methods of a CSkillAction class with its bases' (tests/reference/gen/SkillActionHandlers.gen.js, converted by cpp2js):
+ * The methods of a skill action class with its bases':
  * the first base's chain under the others', the class's own over all, as C++ resolves a virtual call
  */
 const _classMethods = new Map();
@@ -1599,7 +1599,7 @@ function classAction(skillId, method) {
 	if (!cls) {
 		return null;
 	}
-	// CreateSkillAction: a new action for each call (SkillInfo.cpp's std::unique_ptr), so none keeps state
+	// A new action for each call (a unique_ptr in the client), so none keeps state
 	const action = Object.create(classMethods(cls));
 	return typeof action[method] === 'function' ? action : null;
 }
@@ -1636,8 +1636,8 @@ function runClassAction(skillId, method, ...args) {
  * to know whether ez2streffect.bson has it, an EF id's allocator, or true for a handler that spawns none
  */
 function classEffectReady(skillId, methods) {
-	// CreateSkillAction: any class takes the field over, its handler drawing nothing included (CSkillAction's
-	// own are empty; GameObject.cpp draws the skill's follow effect only for a skill with no class)
+	// Any class takes the field over, its handler drawing nothing included (the base class's
+	// own are empty; the client draws the skill's follow effect only for a skill with no class)
 	const action = classAction(skillId, methods[0]) || classAction(skillId, methods[1]);
 	if (!action) {
 		return methods[0] === 'OnSkillDamage' && !!SKILL_ACTION_REGISTRY[skillId];
@@ -1681,9 +1681,9 @@ function actorOf(entity) {
 }
 
 /**
- * CGameMode::ReceiveSkillUse's effect switch (GameModePackets.cpp), after its `if (!result) return;`: a case of its own
+ * The skill use packet's effect switch, after its `if (!result) return;`: a case of its own
  * (Skill/SkillUseEffect.js), else the default's LaunchLuaSkillEffect (SkillEffectInfoList.lub's source effects:
- * Espa's dark smoke) and CSkillActionMgr::OnSkillEffect
+ * Espa's dark smoke) and the skill action's OnSkillEffect
  *
  * @param {number} skillId
  * @param {number} level
@@ -1701,7 +1701,7 @@ export function receiveSkillUse(skillId, level, srcEntity, dstEntity, targetAid 
 }
 
 /**
- * CSkillActionMgr::OnSkillEffect
+ * The skill action's OnSkillEffect
  *
  * @param {number} skillId
  * @param {number} level
@@ -1711,8 +1711,8 @@ export function receiveSkillUse(skillId, level, srcEntity, dstEntity, targetAid 
  */
 export function onSkillEffect(skillId, level, srcEntity, dstEntity, targetAid = 0) {
 	const handler = ON_SKILL_EFFECT[skillId];
-	// ReceiveSkillUse's switch runs without a source actor too (srcAID 0: rAthena's clif_skill_nodamage with no
-	// source, Mediale Votum's heal ticks); its cases check the source themselves. CSkillActionMgr's need one
+	// The skill use switch runs without a source actor too (srcAID 0: rAthena's clif_skill_nodamage with no
+	// source, Mediale Votum's heal ticks); its cases check the source themselves. The skill actions need one
 	if (!handler && SKILL_USE.has(skillId)) {
 		return skillUseEffect(skillId, level, srcEntity, dstEntity, targetAid);
 	}
@@ -1727,7 +1727,7 @@ export function onSkillEffect(skillId, level, srcEntity, dstEntity, targetAid = 
 }
 
 /**
- * CSkillActionMgr's questions about a skill's motion (SkillInfo.cpp): each asks the skill's CSkillAction class,
+ * The skill actions' questions about a skill's motion: each asks the skill's action class,
  * false without one or when the class does not override it
  */
 export const skillActionMgr = {};
@@ -1745,8 +1745,8 @@ for (const method of [
 	};
 }
 /**
- * CSkillActionMgr::GetSkillCastMotion / GetSkillAttackMotion (SkillInfo.cpp), for GetSkillActionInfo2: the pair
- * {has a class, its motion}; a class that does not override the method gives CSkillAction's 8 or 7
+ * The skill's cast / attack motion, for the skill action info: the pair
+ * {has a class, its motion}; a class that does not override the method gives the base class's 8 or 7
  */
 for (const [method, base] of [
 	['GetSkillCastMotion', 8],
@@ -1761,7 +1761,7 @@ for (const [method, base] of [
 	};
 }
 /**
- * CSkillActionMgr::OnGroundSkillEffect (ReceiveNotifyGroundSkill's default): the skill's class on the cell's centre
+ * The skill action's ground skill effect (the ground skill notify's default): the skill's class on the cell's centre
  * (CellWorldPosition), with the caster's actor
  */
 skillActionMgr.OnGroundSkillEffect = (skillId, column, row, level, actor) => {
@@ -1776,18 +1776,18 @@ skillActionMgr.OnGroundSkillEffect = (skillId, column, row, level, actor) => {
 	return runClassAction(skillId, 'OnGroundSkillEffect', position, level, actor);
 };
 
-// the client's one manager (g_skillActionMgr) answers these too; its status side is EfstActions.js's
+// the client's one skill action manager answers these too; its status side is EfstActions.js's
 Object.assign(rt.g_skillActionMgr, skillActionMgr);
 
-// CGameMode::LaunchTargetEffect (WorldObjects.cpp), converted with ReceiveSkillUse's cases: on the runtime's game
+// The client's target effect launch, converted with the skill use cases: on the runtime's game
 // mode, for PlaySkillEffect too
 rt.g_modeMgr.GetGameMode().LaunchTargetEffect = SkillUseEffectMethods.LaunchTargetEffect;
 
-/** the cases of ReceiveSkillUse's effect switch, hand-written (Skill/SkillUseEffect.js) */
+/** the cases of ZC_USE_SKILL's effect switch, hand-written (Skill/SkillUseEffect.js) */
 const SKILL_USE = new Set(SKILL_USE_EFFECT_IDS);
 
 /**
- * CGameMode::ReceiveSkillUse's effect switch, a case of its own (after the actors are found and turned)
+ * The skill use packet's effect switch, a case of its own (after the actors are found and turned)
  *
  * @return {boolean} the case ran
  */
@@ -1798,7 +1798,7 @@ function skillUseEffect(skillId, level, srcEntity, dstEntity, targetAid) {
 	const sourceAid = source ? source.render.accountId : 0;
 	const aid = target ? target.render.accountId : targetAid >>> 0;
 	const mode = rt.g_modeMgr.GetGameMode();
-	// CGameMode::LaunchTargetEffect (WorldObjects.cpp), converted with the cases
+	// The client's target effect launch, converted with the cases
 	if (!mode.LaunchTargetEffect) {
 		mode.LaunchTargetEffect = SkillUseEffectMethods.LaunchTargetEffect;
 	}
@@ -1812,7 +1812,7 @@ function skillUseEffect(skillId, level, srcEntity, dstEntity, targetAid) {
 	return true;
 }
 
-/** CSkillActionMgr::OnSkillHit */
+/** The skill action's hit handler */
 export function onSkillHit(skillId, srcEntity, dstEntity) {
 	const handler = ON_SKILL_HIT[skillId];
 	if (!srcEntity) {
@@ -1826,7 +1826,7 @@ export function onSkillHit(skillId, srcEntity, dstEntity) {
 }
 
 /**
- * CGameMode::ReceiveNotifySkill's switch, for a target in view
+ * The skill notify packet's switch, for a target in view
  *
  * @param {number} skillId
  * @param {number} level
@@ -1856,10 +1856,10 @@ export function onNotifySkill(skillId, level, srcEntity, dstEntity) {
 	return true;
 }
 
-/** ReceiveNotifySkill's switches, hand-written (Skill/NotifySkillEffect.js): the skills with a case there */
+/** ZC_NOTIFY_SKILL's switches, hand-written (Skill/NotifySkillEffect.js): the skills with a case there */
 const NOTIFY = new Set(NOTIFY_SKILL_EFFECT_IDS);
 
-/** CSkillActionMgr::OnSkillDamage */
+/** The skill action's damage handler */
 export function onSkillDamage(skillId, srcEntity, dstEntity, hitIndex = 0) {
 	const handler = ON_SKILL_DAMAGE[skillId];
 	if (!srcEntity || !dstEntity) {
@@ -1873,7 +1873,7 @@ export function onSkillDamage(skillId, srcEntity, dstEntity, hitIndex = 0) {
 }
 
 /**
- * CSkillActionMgr::OnGroundSkillEffect: the cell's centre on the ground (CGameMode::CellCenter)
+ * The skill action's ground skill effect: the cell's centre on the ground
  *
  * @param {number} skillId
  * @param {number} x cell
@@ -1902,7 +1902,7 @@ export function onGroundSkillEffect(skillId, x, y, height, level, srcEntity) {
 }
 
 /**
- * CSkillActionMgr::OnGroundSkillCast, which LaunchSkillCastEffect calls first for every cast (ZC_USESKILL_ACK)
+ * The skill action's ground skill cast, which the cast effects start with, for every cast (ZC_USESKILL_ACK)
  * with the cast's target actor (none for a cell) and the cell's point (CellWorldPosition): Glacier Shard's mark
  * on its target for the cast time
  *
@@ -1918,7 +1918,7 @@ export function onGroundSkillCast(skillId, delay, dstEntity, cell) {
 }
 
 /**
- * CEfstAction_AnimalForm::ApplyAnimalForm / ResetAnimalForm: the form a status puts the actor in.
+ * Applies or resets the animal form a status puts the actor in.
  * The form's sprite (SetSprJob) is not ported: roBrowser draws the job it is sent.
  *
  * @param {Entity} entity
@@ -1933,8 +1933,8 @@ export function applyAnimalForm(entity, status, on) {
 }
 
 /**
- * A status's ez2streffect.bson effect on the actor, as the client's CEfstAction classes draw them
- * (CEfstAction_VIGOR::OnEfstBegin: g_effectMgr->Spawn(actor, EffectId(name))). An endless (infinite)
+ * A status's ez2streffect.bson effect on the actor, as the client's status actions draw them
+ * (spawned by name on the actor). An endless (infinite)
  * one is retained, so a status sent again finds the running one instead of starting another.
  *
  * @param {Entity} entity
@@ -1951,7 +1951,7 @@ export function spawnStatusEffect(entity, name) {
 	return true;
 }
 
-/** OnEfstEnd: g_effectMgr->Retire(actor, EffectId(name)) */
+/** when a status ends: retires the named effect of the actor */
 export function retireStatusEffect(entity, name) {
 	const id = effectId(name);
 	if (!entity || id < 0) {
@@ -1961,16 +1961,16 @@ export function retireStatusEffect(entity, name) {
 	return true;
 }
 
-// CGameMode::UpdateActorSpiritCount: the jobs whose spirit count is not spirit spheres (JobId.h)
+// The jobs whose spirit count is not spirit spheres
 const JT_DRAGON_KNIGHTS = [4252, 4265, 4280]; // JT_DRAGON_KNIGHT, _RIDING, _CHICKEN
 const JT_ABYSS_CHASER = 4260;
 const JT_COIN_JOBS = [4215, 4229, 4306]; // JT_REBELLION, JT_REBELLION_B, JT_NIGHT_WATCH
 
 /**
- * CGameMode::UpdateActorSpiritCount (ZC_SPIRITS) for the jobs whose count is a CEffect of their own:
- * the Dragon Knight's servant weapons (CServantWeaponNewEffect, a weapon added per count, shot away
+ * The spirit count packet (ZC_SPIRITS) for the jobs whose count is an effect of their own:
+ * the Dragon Knight's servant weapons (a weapon added per count, shot away
  * when the count drops), the Abyss Chaser's From the Abyss (its level) and the Rebellion/Night Watch
- * coins (CRichsCoinEffect). The other jobs draw spirit spheres (EF_CHOOKGI…), left to the caller.
+ * coins. The other jobs draw spirit spheres (EF_CHOOKGI…), left to the caller.
  *
  * @param {Entity} entity
  * @param {number} count
@@ -2041,7 +2041,7 @@ export function updateSpiritCount(entity, count) {
 }
 
 /**
- * LaunchSkillActorEffect (CGameMode::NotifySkillCasting, for a cast with a cast time): the skill's own
+ * The skill actor effect launch (the skill casting notify, for a cast with a cast time): the skill's own
  * effects on the caster, or on the target cell, for the cast time
  *
  * @param {number} skillId
@@ -2060,8 +2060,8 @@ export function onSkillCast(skillId, delay, srcEntity, cell) {
 		return true;
 	}
 	if (skillId === SK.CD_COMPETENTIA) {
-		// CCompetentia at the caster's position (its particles scattered around it there), unless effects are
-		// minimised; the client's ground scope (CGroundScope) is a targeting overlay, left out
+		// The Competentia effect at the caster's position (its particles scattered around it there), unless effects are
+		// minimised; the client's ground scope is a targeting overlay, left out
 		if (!minimised()) {
 			const effect = rt.g_effectMgr.Spawn(
 				actor.render.accountId,
@@ -2091,7 +2091,7 @@ export function onSkillCast(skillId, delay, srcEntity, cell) {
 	}
 	let cases = ON_SKILL_CAST[skillId];
 	if (!cases) {
-		// the default case: the skill's CSkillAction if it has one, else the default maps
+		// the default case: the skill's action class if it has one, else the default maps
 		if (SKILL_ACTION_IDS.has(skillId)) {
 			return classSkillCast(skillId, delay, actor, srcEntity);
 		}
@@ -2118,10 +2118,10 @@ export function onSkillCast(skillId, delay, srcEntity, cell) {
 	return true;
 }
 
-/** AM_SET_DURATION: how many frames a launched CRagEffect lasts */
+/** AM_SET_DURATION: how many frames a launched effect lasts */
 const AM_SET_DURATION = 80;
 
-/** CSkillAction*::OnSkillCast's steps (CLASS_SKILL_CAST) on the caster, for a cast of delay ms */
+/** The skill action's cast steps (CLASS_SKILL_CAST) on the caster, for a cast of delay ms */
 function classSkillCast(skillId, delay, actor, entity) {
 	const steps = CLASS_SKILL_CAST[skillId];
 	if (!steps) {
@@ -2133,7 +2133,7 @@ function classSkillCast(skillId, delay, actor, entity) {
 				return true;
 			}
 		} else if (kind === 'launch') {
-			// EffectActor::LaunchEffect(id, delay / 16): the CRagEffect, then AM_SET_DURATION
+			// Launch the effect (id, delay / 16), then AM_SET_DURATION
 			const effect = actor.LaunchEffect(what, vec3(0, 0, 0), 0);
 			if (effect && extra && effect.SendMsg) {
 				effect.SendMsg(null, AM_SET_DURATION, 0, toInt(delay / 16), 0, 0, 0, 0);
@@ -2150,15 +2150,15 @@ function classSkillCast(skillId, delay, actor, entity) {
 	return true;
 }
 
-/** EF_LOCKON (0x3C): the lock-on circle LaunchSkillCastEffect puts on a skill's target (AM_MAKE_MAGIC_TARGET) */
+/** EF_LOCKON (0x3C): the lock-on circle a cast puts on a skill's target (AM_MAKE_MAGIC_TARGET) */
 export const EF_LOCKON = 0x3c;
 
-/** the magic targets LaunchSkillCastEffect makes (AM_DELETE_MAGIC_TARGET removes the one there is) */
+/** the magic targets a cast makes (AM_DELETE_MAGIC_TARGET removes the one there is) */
 export const MAGIC_TARGET_IDS = [EF_LOCKON, EF.EF_NEW_JACKFROST_ART];
 
 /**
- * LaunchSkillCastEffect for a cast on an actor other than the caster: its effects on the target for the
- * cast time, and the CRagEffect it makes the target's magic target (AM_MAKE_MAGIC_TARGET, 0 for none)
+ * The cast effects of a cast on an actor other than the caster: its effects on the target for the
+ * cast time, and the effect it makes the target's magic target (AM_MAKE_MAGIC_TARGET, 0 for none)
  *
  * @param {number} skillId
  * @param {number} delay cast time, ms
@@ -2171,7 +2171,7 @@ export function onTargetSkillCast(skillId, delay, srcEntity, dstEntity) {
 	if (!target) {
 		return EF_LOCKON;
 	}
-	// CSkillActionMgr::OnTargetSkillCast: the skill's own effect on the target (Only One Bullet, All in the Sky)
+	// The skill action's cast on a target: the skill's own effect on the target (Only One Bullet, All in the Sky)
 	runClassAction(skillId, 'OnTargetSkillCast', actorOf(srcEntity), target, delay);
 	const lasting = (id, life) => {
 		const effect = spawnIdOn(target, id);
@@ -2204,7 +2204,7 @@ export function onTargetSkillCast(skillId, delay, srcEntity, dstEntity) {
 }
 
 /**
- * The skill's cast effects are LaunchSkillActorEffect's, drawn during the cast (onSkillCast): its rows'
+ * The skill's cast effects are drawn on the caster during the cast (onSkillCast): its rows'
  * "_cast" effects on use and its beginCastEffectId are left out, while its first effect can be spawned
  *
  * @param {number} skillId

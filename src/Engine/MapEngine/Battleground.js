@@ -1,7 +1,7 @@
 /**
  * Engine/MapEngine/Battleground.js
  *
- * What the client does inside a battleground (CGameMode::OnPacket, ZC_BATTLEFIELD_*):
+ * What the client does inside a battleground (ZC_BATTLEFIELD_*):
  * the score, the team of each player, the team chat, and the teammates' places and HP.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -15,11 +15,11 @@ import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import MiniMap from 'UI/Components/MiniMap/MiniMap.js';
 import BattleFieldScore from 'UI/Components/BattleFieldScore/BattleFieldScore.js';
 
-/** The colour the client gives team chat (UIM_PUSHINTOCHATHISTORY 0x9B00FF, a COLORREF) */
+/** The colour the client gives team chat (0x9B00FF, a COLORREF) */
 const CHAT_COLOR = '#FF009B';
 
 /**
- * CSession::GetBattleFieldMode: CWorld::isBattleFieldMode, set by the battlefield map flag
+ * Whether the map is a battlefield, set by the battlefield map flag
  * (ZC_NOTIFY_MAPPROPERTY2) or the battlefield map type
  *
  * @return {boolean}
@@ -29,7 +29,7 @@ function isBattleFieldMode() {
 }
 
 /**
- * Show or hide an actor's enemy mark (OpenWordDisplay / UIWordDisplayWnd)
+ * Show or hide an actor's enemy mark
  *
  * @param {Entity} entity
  */
@@ -62,7 +62,7 @@ function onCampInfo(pkt) {
 }
 
 /**
- * ZC_BATTLEFIELD_NOTIFY_POINT: the two teams' scores (CSession::m_score1 / m_score2)
+ * ZC_BATTLEFIELD_NOTIFY_POINT: the two teams' scores
  *
  * @param {object} pkt
  */
@@ -105,7 +105,7 @@ function onLife(pkt) {
 }
 
 /**
- * ZC_BATTLEFIELD_CHAT (CGameMode::ReceiveActorBroadcastText): "name : message" in the chat, and over the
+ * ZC_BATTLEFIELD_CHAT: "name : message" in the chat, and over the
  * speaker's head
  *
  * @param {object} pkt
@@ -136,7 +136,7 @@ function sendChat(text) {
 }
 
 /**
- * A new map: no score until the server sends one (CWorld's constructor sets m_score1/2 to -1)
+ * A new map: no score until the server sends one (the client starts both scores at -1)
  */
 function onMapChange() {
 	BattleFieldScore.clear();

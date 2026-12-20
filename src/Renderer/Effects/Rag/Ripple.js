@@ -1,13 +1,11 @@
 /**
  * Renderer/Effects/Rag/Ripple.js
  *
- * The client's flat ring (its PP_3DCIRCLE primitive, moved by Prim3DCircle and drawn by RenderRecordRings), and the
+ * The client's flat ring (its PP_3DCIRCLE primitive), and the
  * effects made of it: the warp portal (EF_PORTAL), Bowling Bash (EF_BOWLINGBASH) and the portal being readied
- * (EF_READYPORTAL), 3 ids (CRagEffect's Portal and BowlingBash, and its own EF_READYPORTAL case).
+ * (EF_READYPORTAL), 3 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/RippleDiff.test.js checks it against
- * the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * A ring is a circle of pieces (one every 36 degrees), from its radius in to its width less; while its radius is
  * less than its width it is a disc. It lies turned about x by its latitude; its radius grows by its speed, and that

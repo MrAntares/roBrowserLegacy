@@ -97,7 +97,7 @@ function onAchievementUpdate(pkt) {
 	const ui = UIManager.components.Achievement;
 	if (ui) ui.updateHeaderAndView();
 
-	// CSession::RefreshTrackedAchievement: the tracing window follows the change
+	// Refreshing the tracked achievement: the tracing window follows the change
 	if (ui) {
 		pkt.ach_list.forEach(ach => refreshTracked(ach.ach_id, ui.getTable(), Session.Achievement.list));
 	}

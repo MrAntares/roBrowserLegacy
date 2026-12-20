@@ -12,7 +12,7 @@
  *  - 'ring':     a flat textured band (an outer and an inner circle), growing outwards.
  *  - 'sphere':   a textured sphere, growing and spinning around the vertical axis.
  *  - 'quad':     a flat textured square lying level, centred on the position (official type 15).
- *  - 'cylinder': a 3D frustum/cylinder band (official PP_3DCYLINDER / RenderArcBand),
+ *  - 'cylinder': a 3D frustum/cylinder band (official PP_3DCYLINDER),
  *                tilted by latitude/longitude and advancing along its local up axis.
  *
  * Effect description keys (all optional except prim and texture):
@@ -133,7 +133,7 @@ export function stepPrim(state) {
 	state.sizeSpeed += state.sizeAccel;
 	state.size += state.sizeSpeed;
 
-	// PP_3DCYLINDER updates (Prim3DCylinder)
+	// PP_3DCYLINDER updates
 	state.speed += state.accel;
 	state.travel += state.speed;
 	state.innerSpeed += state.innerAccel;
@@ -328,7 +328,7 @@ function rotateLatLon(px, py, pz, cosLat, sinLat, cosLon, sinLon) {
 }
 
 /**
- * Build the 3D cylinder band (official PP_3DCYLINDER / RenderArcBand):
+ * Build the 3D cylinder band (official PP_3DCYLINDER):
  * inner ring at local y = 0 (v = 1), outer ring at local y = -heightSize (v = 0),
  * rotated by MakeXRotation(latitude) then AppendYRotation(longitude), translated by
  * offsetUp and Upward(travel, transform).

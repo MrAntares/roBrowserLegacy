@@ -1,6 +1,6 @@
 /*
- * UITipboxWnd: 480x365 (UIWindowMgr::MakeWindow), everything placed where
- * its OnCreate puts it and drawn in its Paint's order: the title bar,
+ * The tip box: 480x365, everything placed where
+ * the client puts it and drawn in the client's order: the title bar,
  * TipboxBG, the tip's image, its effects, bg_tipbox, btnbar_bottom.
  */
 :host {
@@ -26,7 +26,7 @@
 	position: absolute;
 }
 
-/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
 #TipBox .titlebar {
 	left: 0;
 	top: 0;
@@ -71,7 +71,7 @@
 	text-shadow: 1px 1px white;
 	pointer-events: none;
 }
-/* AddCloseButton, moved to (width - 15, 3) */
+/* The close button, moved to (width - 15, 3) */
 #TipBox .titlebar .close {
 	position: absolute;
 	left: 465px;
@@ -122,7 +122,7 @@
 	background-repeat: no-repeat;
 }
 
-/* UIEditCtrl4 193x15 at (253, 22), white, its placeholder 0xB1B1B1; PaintText draws at x 3 */
+/* The client's edit box 193x15 at (253, 22), white, its placeholder 0xB1B1B1, the text drawn at x 3 */
 #TipBox .search {
 	left: 253px;
 	top: 22px;
@@ -171,7 +171,7 @@
 }
 
 /*
- * UITagTextViewer: colorchip (2, 2) behind, its lines 188px wide from
+ * The client's tagged text view: colorchip (2, 2) behind, its lines 188px wide from
  * (3, 4), 6px apart, a scroll bar when they overflow
  */
 #TipBox .viewer {
@@ -193,7 +193,7 @@
 	min-height: 18px;
 }
 
-/* UIListBoxID at (250, 50) 216x266, (240, 240, 240), 16px rows */
+/* The client's list at (250, 50) 216x266, (240, 240, 240), 16px rows */
 #TipBox .results {
 	left: 250px;
 	top: 50px;
@@ -225,7 +225,7 @@
 	background-repeat: no-repeat;
 }
 
-/* UpdatePageText: "n" bold and "/total" centred together across x 426-462, at y 320 */
+/* The page text: "n" bold and "/total" centred together across x 426-462, at y 320 */
 #TipBox .page {
 	left: 426px;
 	top: 320px;
@@ -263,7 +263,7 @@
 	left: 462px;
 }
 
-/* UICheckBox at (9, 347), its 10x10 box centred in 14px, the text 3px after it */
+/* The client's check box at (9, 347), its 10x10 box centred in 14px, the text 3px after it */
 #TipBox .startup {
 	left: 9px;
 	top: 347px;
@@ -285,7 +285,7 @@
 	padding-left: 13px;
 }
 
-/* UIBmpTextButton 60x20 at (415, 341): MSI_BOOK_CLOSE centred, a shadow 1px down-right */
+/* The client's button 60x20 at (415, 341): MSI_BOOK_CLOSE centred, a shadow 1px down-right */
 #TipBox .close-button {
 	left: 415px;
 	top: 341px;

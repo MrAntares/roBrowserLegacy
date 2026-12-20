@@ -2,7 +2,7 @@
  * UI/Components/AdventurerAgency/AgencyRegister.js
  *
  * The form a party leader lists the party with, or changes its listing
- * (UIRegisterPartyWnd, WID_REGISTERPARTYWND).
+ * (WID_REGISTERPARTYWND).
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -33,7 +33,7 @@ import commonCss from './AgencyCommon.css?raw';
 import cssText from './AgencyRegister.css?raw';
 
 /**
- * Client message ids (MSGSTRINGID.h)
+ * Client message ids
  */
 const MSI = {
 	LEVEL: 408,
@@ -60,7 +60,7 @@ AgencyRegister.render = () => htmlText;
 let _controls = null;
 
 /**
- * Where the window was last left (StoreInfo)
+ * Where the window was last left
  */
 let _position = null;
 
@@ -122,7 +122,7 @@ AgencyRegister.open = function open(info) {
 		this.remove();
 	}
 	this.append();
-	// RegisterPartyWndInfo::Reset
+	// reset the form
 	this.ui.css(_position || { left: 200, top: 200 });
 	this._fixPositionOverflow();
 
@@ -135,7 +135,7 @@ AgencyRegister.open = function open(info) {
 	_controls.types.select(0);
 	_controls.roles.forEach(role => role.setSelected(true));
 
-	// Edit once listed, Register before (as OnCreate reads it)
+	// Edit once listed, Register before (as the client reads it when the window opens)
 	const registered = AgencyService.registered;
 	this.button = basicButton(
 		resetButton(root.querySelector('.register')),
@@ -183,7 +183,7 @@ AgencyRegister.submit = function submit() {
 		return;
 	}
 
-	// NormalizeLevels
+	// Levels that are not digits fall back to the defaults
 	const minimum = root.querySelector('.minimum');
 	const maximum = root.querySelector('.maximum');
 	const [low, high] = defaultLevels((Session.Entity && Session.Entity.clevel) || 1);
@@ -207,7 +207,7 @@ AgencyRegister.submit = function submit() {
 		characterName: Session.Entity ? Session.Entity.display.name : ''
 	};
 
-	// CompleteRegistration
+	// The registration sent; a failure is told in the chat
 	AgencyService.requestRegistration(info).then(done => {
 		if (!done) {
 			ChatBox.addText(

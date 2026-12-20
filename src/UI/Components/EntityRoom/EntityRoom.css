@@ -74,7 +74,7 @@
 	white-space: nowrap;
 }
 
-/* the vendor the store search pointed to (UIMerchantShopTitle: 0x7DFAFF) */
+/* the vendor the store search pointed to (0x7DFAFF) */
 .EntityRoom.search-target {
 	background-color: #fffa7d;
 }

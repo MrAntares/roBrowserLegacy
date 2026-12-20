@@ -1,7 +1,7 @@
 /**
  * DB/AdventureGuide/JobCodeForItem.js
  *
- * The client's CJobCodeForItem: the job code GetEquipJob gives an item
+ * The client's job code for an item: the job code GetEquipJob gives an item
  * (AdventureGuide/AvailableJobList.lub) names a set of jobs, made of job
  * groups and single jobs. The numbers are the client's JT_* job ids, which
  * are the server's.
@@ -9,11 +9,11 @@
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
-/** ItemJobCode */
+/** The job codes that name every job but the novices, and every job */
 export const JOB_CODE_ALL_EXCEPT_NOVICE = 0xffffe;
 export const JOB_CODE_ALL = 0xfffff;
 
-/** InitJobGroups: group -> jobs */
+/** Group -> jobs */
 const JOB_GROUPS = {
 	19: [4024, 4025, 4026, 4027, 4028, 4029],
 	20: [4030, 4031, 4032, 4033, 4034, 4035, 4037, 4038, 4039, 4040, 4041, 4042, 4043],
@@ -88,7 +88,7 @@ const JOB_GROUPS = {
 	67: [4353, 4355, 4354]
 };
 
-/** InitJobCodes, in its order: [code, groups, jobs]; a code added twice gets both */
+/** In the client's order: [code, groups, jobs]; a code added twice gets both */
 const JOB_CODES = [
 	[0x1, [0], []],
 	[0x40, [27], []],
@@ -289,7 +289,7 @@ function build() {
 }
 
 /**
- * CJobCodeForItem::IsJobAllowed
+ * Whether the job is allowed
  *
  * @param {number} job - the character's job id
  * @param {number} code - GetEquipJob's code (0 for an item it does not list)

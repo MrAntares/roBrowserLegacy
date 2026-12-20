@@ -13,7 +13,7 @@ export function isNPC(jobid) {
 }
 
 /**
- * CSession::IsTreeGroupThree: the 4th classes by id range, riding and baby forms included
+ * The 4th classes by id range, riding and baby forms included
  * (Dragon Knight 4252 .. 4299, Sky Emperor 4302 .. 4329, Alitea 4355 / 4360)
  */
 export function isTreeGroupThree(jobid) {
@@ -80,7 +80,7 @@ const THIRD_JOB_MOUNTS = new Set([
 ]);
 
 /**
- * 3rd classes and their riding/baby/2nd-costume variants (CSession::IsTreeGroupTwo).
+ * 3rd classes and their riding/baby/2nd-costume variants.
  *
  * @param {number} jobid
  * @return {boolean}
@@ -94,7 +94,7 @@ export function isThirdJob(jobid) {
 }
 
 /**
- * 4th classes and 4th expanded/Doram classes (CSession::IsTreeGroupThree).
+ * 4th classes and 4th expanded/Doram classes.
  *
  * @param {number} jobid
  * @return {boolean}
@@ -109,7 +109,7 @@ export function isFourthJob(jobid) {
 }
 
 /**
- * Super Novice Expanded (2nd) variants (CSession::IsSuperNovice2Job).
+ * Super Novice Expanded (2nd) variants.
  *
  * @param {number} jobid
  * @return {boolean}
@@ -153,7 +153,7 @@ const EXPANDED_UPPER_JOBS = new Set([
 
 /**
  * Expanded upper jobs (Kagerou/Oboro, Rebellion, Star Emperor, Soul Reaper, etc.;
- * CSession::IsExpandedJob excluding 4th jobs which take priority).
+ * the expanded job test excluding 4th jobs which take priority).
  *
  * @param {number} jobid
  * @return {boolean}
@@ -163,7 +163,7 @@ export function isExpandedUpperJob(jobid) {
 }
 
 /**
- * Homunculus S (new homunculus tier, CSession::IsNewMercenaryJob).
+ * Homunculus S (new homunculus tier).
  *
  * @param {number} jobid
  * @return {boolean}
@@ -177,8 +177,8 @@ export function isBaby(jobid) {
 }
 
 /**
- * A job's sprite scale (CSession::GetSkillFactor): the client multiplies the actor's distance scale by it for
- * its body, head and equipment layers (CCharacterRender::BuildDrawList), not for its shadow.
+ * A job's sprite scale: the client multiplies the actor's distance scale by it for
+ * its body, head and equipment layers, not for its shadow.
  * The first-class babies and the baby Super Novices are 0.75, the baby Doram 0.8, the other baby jobs 0.82,
  * everyone else 1.
  *

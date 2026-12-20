@@ -1,24 +1,21 @@
 /**
  * Renderer/Effects/Client/GroundRangeEffects.js
  *
- * Range marks on the ground the client draws with its CEffect classes (EffectLists), each a textured quad
- * (CParticle):
- * - the square range (CSquareRangeEffect; the client's list gives it EF_KG_KAGEHUMI 991): SquareRange.tga lying
+ * Range marks on the ground the client draws, each a textured quad:
+ * - the square range (the client's list gives it EF_KG_KAGEHUMI 991): SquareRange.tga lying
  *   flat, 2.5 units a unit of size; Kagehumi's is 7 units, grey, darkening what is under it (destination blend 6),
  *   for 300 ticks;
- * - the cell range (CCellRangeEffect; EF_KO_MAKIBISHI 1007): a quad on each cell within its actor's range,
+ * - the cell range (EF_KO_MAKIBISHI 1007): a quad on each cell within its actor's range,
  *   5 units apart, on the ground and turned to face the camera's pitch; Makibishi's show makibishi.bmp, 2.5
  *   units, darkening (the Zenkai ids would cycle water, stone, fire or lightning frames, but the client's list
  *   gives them no class);
- * - Bind Trap (CBindTrapEffect; EF_BIND_TRAP1 to 3, 1069 to 1071): hero_011.tga flat on the ground, 9, 15 or 21
+ * - Bind Trap (EF_BIND_TRAP1 to 3, 1069 to 1071): hero_011.tga flat on the ground, 9, 15 or 21
  *   units, turned with the camera;
- * - Evil Land (CEvilLandEffect; EF_EVILLAND 1555): level × level ground cells of demonground.tga, scrolling;
- * - Unlimit's floor (CCommonFloorEffect; EF_RA_UNLIMIT 1056): two turning ra_unlimit.tga quads on the ground.
+ * - Evil Land (EF_EVILLAND 1555): level × level ground cells of demonground.tga, scrolling;
+ * - Unlimit's floor (EF_RA_UNLIMIT 1056): two turning ra_unlimit.tga quads on the ground.
  *
- * Written for roBrowser to draw what the official client draws (its SquareRangeEffect.cpp,
- * CellRangeEffect.cpp, BindTrapEffect.cpp,
- * EvilLandEffect.cpp and CommonFloorEffect.cpp), checked frame by frame against the reference port of those classes
- * (tests/renderer/GroundRangeEffectsDiff.test.js). The numbers are single precision, rounded at each step.
+ * Written for roBrowser to draw what the official client draws, checked against the client's own frames.
+ * The numbers are single precision, rounded at each step.
  */
 
 import { CEffect, registerAllocator } from '../RagEffect/ClientEffect.js';
@@ -68,7 +65,7 @@ function tag(particle, id, column, row) {
 }
 
 /**
- * The square range (CSquareRangeEffect): one quad lying flat at the effect's place, size × 2.5 units (the size
+ * The square range: one quad lying flat at the effect's place, size × 2.5 units (the size
  * set again when resize is set); Kagehumi's lasts 300 ticks, the others for ever
  */
 export class SquareRange extends CEffect {
@@ -131,7 +128,7 @@ export class SquareRange extends CEffect {
 }
 
 /**
- * The cell range (CCellRangeEffect): a quad on every cell within its actor's range (none without its actor),
+ * The cell range: a quad on every cell within its actor's range (none without its actor),
  * cellSize apart, 1.2 units into the ground there, tilted by the camera's pitch and turned over; 8 units, with
  * the effect's texture (re-picked as it draws)
  */
@@ -211,7 +208,7 @@ export class CellRange extends CEffect {
 const BIND_TRAP_STEPS = { [EF.EF_BIND_TRAP1]: 0, [EF.EF_BIND_TRAP2]: 1, [EF.EF_BIND_TRAP3]: 2 };
 
 /**
- * Bind Trap (CBindTrapEffect): hero_011.tga flat on the ground at the trap, 9, 15 or 21 units by id, turned with
+ * Bind Trap: hero_011.tga flat on the ground at the trap, 9, 15 or 21 units by id, turned with
  * the camera's yaw; it lasts while its actor is there
  */
 export class BindTrap extends CEffect {
@@ -277,8 +274,8 @@ function imageSteps(texture, parts) {
 }
 
 /**
- * Evil Land (CEvilLandEffect; EF_EVILLAND 1555): a square of level × level ground cells centred on the effect's
- * cell, each drawn on the cell's own corners (CMultiTexParticle) with its share of demonground.tga and of its
+ * Evil Land (EF_EVILLAND 1555): a square of level × level ground cells centred on the effect's
+ * cell, each drawn on the cell's own corners with its share of demonground.tga and of its
  * alpha (demonground_alpha_translucent.tga); the ground texture scrolls down 0.001 a tick
  */
 export class EvilLand extends CEffect {
@@ -354,7 +351,7 @@ export class EvilLand extends CEffect {
 }
 
 /**
- * Unlimit's floor (CCommonFloorEffect; EF_RA_UNLIMIT 1056): two ra_unlimit.tga quads, 15 units, flat on the ground,
+ * Unlimit's floor (EF_RA_UNLIMIT 1056): two ra_unlimit.tga quads, 15 units, flat on the ground,
  * faint (alpha 90), half a turn apart and turning 6 degrees a tick, while its actor is there. A map's script may
  * colour it, give it another texture or set it up again (ResetParticles: its scale, angle, alpha, blend 5 / 7).
  */

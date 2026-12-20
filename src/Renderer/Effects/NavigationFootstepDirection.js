@@ -3,13 +3,13 @@
  *
  * Which of the eight navi_grid<style>_<direction>.tga images the client draws on a route cell.
  *
- * CPathFinder::FindPath numbers each step by where it goes (0 north, then counter-clockwise
- * through west and south to 7 north-east), and CNavigationManager::DrawRoute draws, on a route
+ * The route finder numbers each step by where it goes (0 north, then counter-clockwise
+ * through west and south to 7 north-east), and the navigation draws, on a route
  * cell, the image of the step that leaves it. Each image is drawn for one direction; the client
  * never rotates them.
  */
 
-// Cell step of each direction, as FindPath tries its neighbours
+// Cell step of each direction, in the order the client's path finder tries its neighbours
 export const DIRECTION_STEPS = [
 	[0, 1],
 	[-1, 1],
@@ -48,7 +48,7 @@ export function directionAngle(direction) {
 }
 
 /**
- * The cells DrawRoute marks: every second route point from the start, each with the direction of
+ * The cells the route drawing marks: every second route point from the start, each with the direction of
  * the step that leaves it (the last point is the destination, drawn apart)
  *
  * @param {Array<{x:number, y:number, isWarp?:boolean}>} path route from the cell it was built from
@@ -76,7 +76,7 @@ export function routeMarks(path) {
 }
 
 /**
- * DrawRoute only draws what lies less than 10 cells from the player on both axes
+ * The route is drawn only where it lies less than 10 cells from the player on both axes
  *
  * @param {{x:number, y:number}} cell
  * @param {{x:number, y:number}} player

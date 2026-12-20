@@ -1,7 +1,7 @@
 /**
  * UI/Components/NavigationHelp/NavigationHelp.js
  *
- * How to use the navigation (UINavigationHelpWnd, WID_NAVIGATIONHELPWND),
+ * How to use the navigation (WID_NAVIGATIONHELPWND),
  * opened and closed by the navigation's help button (ID_HELP): the
  * navigation help messages in a scrolling text viewer.
  *
@@ -30,7 +30,7 @@ NavigationHelp.init = function init() {
 };
 
 /**
- * OnCreate: fill the viewer. UIWindowMgr::MakeWindow puts the window at
+ * Fill the viewer. The window is put at
  * (100, 100).
  */
 NavigationHelp.onAppend = function onAppend() {

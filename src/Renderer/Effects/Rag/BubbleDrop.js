@@ -2,11 +2,9 @@
  * Renderer/Effects/Rag/BubbleDrop.js
  *
  * A bubble rising from deep under a character, a short trail of fainter ones behind it (EF_BUBBLE_DROP), 1 id
- * (CRagEffect's Bubble_Drop, its PP_BUBBLE_DROP primitive moved by PrimBubbleDrop and drawn by RenderFieldPanel).
+ * (the effect Bubble_Drop, its PP_BUBBLE_DROP primitive).
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/BubbleDropDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: a square of effect\\슬로우포이즌파티클.tga, 1 from its middle to its corners, facing the camera and
  * spinning 15 degrees a tick, rising 1 a tick from as deep under the character as the effect's first parameter says

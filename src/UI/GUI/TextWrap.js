@@ -35,7 +35,7 @@ function charWidth(char, size = 12) {
 }
 
 /**
- * UIWindow::TextWidth: the sum of the characters' advances, markup included
+ * The sum of the characters' advances, markup included
  *
  * @param {string} text
  * @param {number} [size] font height, 12 by default
@@ -50,7 +50,7 @@ export function textWidth(text, size = 12) {
 }
 
 /**
- * UIWindow::ColoredTextWidth: the width without the ^RRGGBB codes
+ * The width without the ^RRGGBB codes
  *
  * @param {string} text
  * @return {number}
@@ -60,7 +60,7 @@ export function coloredTextWidth(text) {
 }
 
 /**
- * UIWindow::WrapPixelText: break text into lines no wider than `width`,
+ * Break text into lines no wider than `width`,
  * character by character (not at spaces), a [bracketed] run moved whole to
  * the next line when it fits there, a colour code taking no room. A colour
  * set on one line does not carry over to the next. English words are cut in
@@ -135,7 +135,7 @@ export function wrapPixelText(text, width, { measure = textWidth } = {}) {
 }
 
 /**
- * WrapRichText, as UITextViewer's UM_SETTEXT calls it: lines of at
+ * As the client's text box wraps its text: lines of at
  * most `width` characters, broken after the last space, ']' or colour code
  * before the limit (or at the limit when there is none). Colour codes
  * (^RRGGBB) take no room. (The client's special case for [bracketed] groups

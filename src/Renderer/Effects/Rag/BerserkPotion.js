@@ -1,14 +1,12 @@
 /**
  * Renderer/Effects/Rag/BerserkPotion.js
  *
- * What the berserk potions add to their .str (StrEffect's EF_POTION_BERSERK and EF_POTION_BERSERK2; CRagEffect's
- * Potion_Berserk and Potion_Awakening): the character lit red (or yellow) and a faint pillar (Cylinder's) on the
+ * What the berserk potions add to their .str (StrEffect's EF_POTION_BERSERK and EF_POTION_BERSERK2; the client's
+ * berserk and awakening potion cases): the character lit red (or yellow) and a faint pillar (Cylinder's) on the
  * first tick; on the 18th the screen shakes (and the berserk one sounds, at the player); from the 16th to the 108th,
  * every 4th tick, an ember rising (StatusChange's streak, PP_3DCROSSTEXTURE): effect\\ac_center2.tga, two thin
  * planes crossed, 2 to 8 out round the character, 3 to 9 long, rising 0.33 to 1.15 a tick, fading in to 180 over 20
  * ticks and out over its last 20 of 40. After the 150th tick the effect ends and the character's light goes out.
- *
- * Checked against the reference port by tests/renderer/StrEffectDiff.test.js.
  */
 
 import { PP } from '../RagEffect/RagEffectData.js';

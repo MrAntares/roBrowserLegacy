@@ -1,7 +1,7 @@
 /**
  * UI/Components/RuneSystem/RuneSystemList.js
  *
- * The rune tablet's lists (UIRuneSetList, a UIScrollBar): a position from 0
+ * The rune tablet's lists (each with a scroll bar): a position from 0
  * to maximum, rows of a fixed height, a 7px scroll bar at the right with 6px
  * arrows.
  *
@@ -10,7 +10,7 @@
 
 import { RUNE_PATH, drawBitmap, fillRegion } from './RuneSystemDraw.js';
 
-/** UIScrollBar::Part */
+/** The scroll bar's parts */
 export const PART = Object.freeze({ NONE: -1, UP: 0, PAGE_UP: 1, THUMB: 2, PAGE_DOWN: 3, DOWN: 4 });
 
 /**
@@ -37,7 +37,7 @@ export function createList(x, y, width, height, itemHeight) {
 	};
 }
 
-/** UIScrollBar::SetRange */
+/** Set the scroll bar's range */
 export function setRange(list, maximum, visible, total) {
 	list.maximum = maximum;
 	list.visible = visible;
@@ -47,20 +47,20 @@ export function setRange(list, maximum, visible, total) {
 	}
 }
 
-/** UIRuneSetList::ScrollBy, OnWheel */
+/** Scroll by a delta, and the wheel */
 export function scrollBy(list, delta) {
 	const previous = list.position;
 	list.position = Math.min(Math.max(previous + delta, 0), list.maximum);
 	return list.position !== previous;
 }
 
-/** UIRuneSetList::Select */
+/** Select a row */
 export function select(list, index) {
 	list.position = Math.min(index, list.maximum);
 	list.selected = index;
 }
 
-/** UIScrollBar::ThumbLength */
+/** The thumb's length */
 export function thumbLength(list) {
 	let length = list.height - 2 * list.arrowLength;
 	if (list.total !== 0) {
@@ -69,17 +69,17 @@ export function thumbLength(list) {
 	return Math.max(2, length);
 }
 
-/** UIScrollBar::Travel */
+/** The thumb's travel */
 export function travel(list) {
 	return list.height - 2 * list.arrowLength - thumbLength(list);
 }
 
-/** UIScrollBar::ThumbOffset */
+/** The thumb's offset */
 export function thumbOffset(list) {
 	return list.maximum ? Math.trunc((travel(list) * list.position) / list.maximum) : 0;
 }
 
-/** UIScrollBar::Part (vertical) */
+/** The part under the point (vertical) */
 export function part(list, x, y) {
 	if (list.maximum === 0 || x < 0 || x >= list.width || y < 0 || y >= list.height) {
 		return PART.NONE;
@@ -102,7 +102,7 @@ export function part(list, x, y) {
 }
 
 /**
- * UIRuneSetList::OnLBtnDown: the row under the point, or -1 off the rows
+ * Left button down: the row under the point, or -1 off the rows
  * (the scroll bar, the space under the last row)
  *
  * @return {number}
@@ -118,7 +118,7 @@ export function rowAt(list, x, y) {
 }
 
 /**
- * UIRuneSetList::DrawScrollBar
+ * Draw the scroll bar
  *
  * @param {CanvasRenderingContext2D} ctx - at the list's origin
  * @param {object} list

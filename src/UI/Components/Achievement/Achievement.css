@@ -1,5 +1,5 @@
 /*
- * UIAchievementWnd (WID_ACHIEVEMENTWND): 750 x 468, a white surface with
+ * The achievement window (WID_ACHIEVEMENTWND): 750 x 468, a white surface with
  * its title bar and five children drawn by their own Paint.
  */
 :host {
@@ -20,7 +20,7 @@
 	overflow: hidden;
 }
 
-/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
+/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */
 #Achievement .titlebar {
 	position: absolute;
 	left: 0;
@@ -46,7 +46,7 @@
 #Achievement .titlebar .right {
 	right: 0;
 }
-/* sys_base_off drawn at (3, 3); AddCloseButton at (width - 14, 3) */
+/* sys_base_off drawn at (3, 3); the close button at (width - 14, 3) */
 #Achievement .titlebar .base {
 	position: absolute;
 	left: 3px;
@@ -86,7 +86,7 @@
 	position: absolute;
 	overflow: hidden;
 }
-/* UIAchievementWnd::OnCreate */
+/* The window's controls */
 #Achievement .upper {
 	left: 0;
 	top: 17px;
@@ -124,7 +124,7 @@
 	pointer-events: none;
 }
 
-/* UIWindow::DrawTextAt and friends: GDI text whose cell starts at y */
+/* Text drawing and friends: GDI text whose cell starts at y */
 #Achievement .t {
 	position: absolute;
 	white-space: pre;
@@ -142,7 +142,7 @@
 	font-size: 10px;
 	line-height: 12px;
 }
-/* DrawOutlinedText: the outline colour one pixel left, right, up and down */
+/* Outlined text: the outline colour one pixel left, right, up and down */
 #Achievement .t.outlined {
 	text-shadow:
 		-1px 0 white,
@@ -155,7 +155,7 @@
 	text-underline-offset: 1px;
 }
 
-/* UICustomGageBar::Paint */
+/* The custom gauge bar */
 #Achievement .gauge {
 	position: absolute;
 	box-sizing: border-box;
@@ -174,7 +174,7 @@
 	top: 2px;
 }
 
-/* UIRadioBtn: radiobtn_off / radiobtn_on, 12 x 12 */
+/* The radio button: radiobtn_off / radiobtn_on, 12 x 12 */
 #Achievement .radio {
 	position: absolute;
 	width: 12px;
@@ -182,7 +182,7 @@
 	background-repeat: no-repeat;
 }
 
-/* The invisible 30 x 30 UIButton over each list row's icon */
+/* The invisible 30 x 30 button over each list row's icon */
 #Achievement .pin-button {
 	position: absolute;
 	width: 30px;
@@ -193,7 +193,7 @@
 	position: absolute;
 }
 
-/* UITextButton: the text at (1, 1), outlined */
+/* The text button: the text at (1, 1), outlined */
 #Achievement .text-button {
 	position: absolute;
 	white-space: pre;

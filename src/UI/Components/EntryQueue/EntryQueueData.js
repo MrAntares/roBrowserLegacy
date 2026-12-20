@@ -2,9 +2,9 @@
  * UI/Components/EntryQueue/EntryQueueData.js
  *
  * What the battleground queue windows read, without the DOM: the client's
- * list of battlegrounds (Lua Files\EntryQueue\EntryQueueList, read by
- * ReadEntryQueueList/AddEntryQueue), the text of the list window's details,
- * the checks of its apply buttons and the client's 38-character text wrap.
+ * list of battlegrounds (Lua Files\EntryQueue\EntryQueueList), the text of the
+ * list window's details, the checks of its apply buttons and the client's
+ * 38-character text wrap.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -14,7 +14,7 @@ import DB from 'DB/DBManager.js';
 export { wrapRichText } from 'UI/GUI/TextWrap.js';
 
 /**
- * Client message ids (MSGSTRINGID.h)
+ * Client message ids
  */
 export const MSI = Object.freeze({
 	MSG_REQUEST_JOINWAIT: 2099,
@@ -90,7 +90,7 @@ export function format(id, ...values) {
 }
 
 /**
- * CEntryQueueMgr's state: the queue picked in the list, whether an
+ * The entry queue's state: the queue picked in the list, whether an
  * application stands, the battleground the server says it stands for and
  * what its waiting window showed, and the lobby of the last call to the
  * battle (ZC_NOTIFY_LOBBY_ADMISSION).
@@ -109,10 +109,10 @@ export const queueState = {
 };
 
 /**
- * EntryQueueList's fields, under the names AddEntryQueue gives them in
- * EntryQueueInfo: AllianceNum and EnemyNum go to minLevel and maxLevel and
- * the rewards and victory condition to description, rulesText, rewardText
- * and extraText. The names here say what the fields hold.
+ * EntryQueueList's fields. The client keeps AllianceNum and EnemyNum as a
+ * minimum and maximum level, and the rewards and victory condition as a
+ * description, rules, reward and extra text; the names here say what the
+ * fields hold.
  *
  * @param {number} id - the table's key
  * @param {object} row - its fields
@@ -143,7 +143,7 @@ export function queueFromLua(id, row) {
 }
 
 /**
- * The seven rows of UIEntryQueueWnd::SelectQueue: name, goal, format, level,
+ * The seven rows of a selected queue: name, goal, format, level,
  * win, draw and loss
  *
  * @param {object} queue - from queueFromLua
@@ -177,7 +177,7 @@ export function detailRows(queue) {
 }
 
 /**
- * Why an apply button refuses, as UIEntryQueueWnd::SendMsg checks it, or 0
+ * Why an apply button refuses, as the client checks it, or 0
  *
  * @param {number} type - APPLY_TYPE
  * @param {object} queue - the selected one
@@ -222,7 +222,7 @@ export function applyError(type, queue, state) {
 }
 
 /**
- * The list, read once (CEntryQueueMgr's constructor calls ReadEntryQueueList)
+ * The list, read once (as the client does when it starts)
  */
 let _list = null;
 
@@ -259,7 +259,7 @@ export function resetQueues() {
 
 /**
  * Run the client's EntryQueueList and read its table field by field (Lua to
- * JS calls with many arguments break in wasmoon, so not through AddEntryQueue)
+ * JS calls with many arguments break in wasmoon, so not a row per call)
  *
  * @param {string} filename
  * @return {Promise<object>}

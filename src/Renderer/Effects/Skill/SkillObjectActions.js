@@ -1,15 +1,14 @@
 /**
  * Renderer/Effects/Skill/SkillObjectActions.js
  *
- * The client's CSkillObjectAction classes (Contents/Skills/SkillAction*.cpp, SkillInfo.cpp): what a 4th job's skill
- * unit draws as it appears (OnSkillObjectCreate, from CSkill's AM_SKILLSTANDENTRY default case) and as it goes
- * (OnSkillObjectRemove, from AM_DISAPPEAR), registered by unit id (CSkillObjectActionRegistration).
+ * The client's skill object actions: what a 4th job's skill
+ * unit draws as it appears (OnSkillObjectCreate, from the skill's AM_SKILLSTANDENTRY default case) and as it goes
+ * (OnSkillObjectRemove, from AM_DISAPPEAR), registered by unit id.
  *
- * Most draw named ez2streffect.bson effects (CEZ2STREffectMgr::EffectId) on the unit: a start, a loop, and on removal
+ * Most draw named ez2streffect.bson effects on the unit: a start, a loop, and on removal
  * the loop retired and an end on the unit's position. A loop the client delays (SetDelay(990)) waits out its start.
  *
- * Written for roBrowser to do what the official client does, checked call by call against the reference port
- * (tests/reference/gen/SkillObjectActionHandlers.gen.js) by tests/renderer/SkillObjectActionsDiff.test.js.
+ * Written for roBrowser to do what the official client does.
  */
 
 import * as rt from '../RagEffect/CppRuntime.js';
@@ -20,12 +19,12 @@ import { CSkillObjectAction } from './SkillActionCommon.js';
 /** the frames a unit's loop waits for its start (SetDelay(990): Glacier Monolith's, Ice Pillar's) */
 const LOOP_DELAY = 990;
 
-/** CEZ2STREffectMgr::EffectId: a named effect's id, -1 when ez2streffect.bson has none */
+/** A named effect's id, -1 when ez2streffect.bson has none */
 function effectId(name) {
 	return rt.g_state.g_ez2strEffectMgr.EffectId(name);
 }
 
-/** g_effectMgr->Spawn(aid, id, position, 0, frame, 0, 0): a new effect */
+/** a new effect (for an actor, at a position, from a frame) */
 function spawn(aid, id, position, frame = -1) {
 	return rt.g_effectMgr.Spawn(aid, id, position, 0, frame, 0, 0);
 }
@@ -51,12 +50,12 @@ function spawnAtObject(object, name) {
 	return spawn(0, effectId(name), object.render.position);
 }
 
-/** the unit's named effect taken off (EffectLists::Retire) */
+/** the unit's named effect taken off */
 function retire(object, name) {
 	rt.g_effectMgr.Retire(object.render.accountId, effectId(name));
 }
 
-/** the unit's effect (EffectLists::Find), or null; a name's id is asked after the unit's (as the client's calls) */
+/** the unit's effect, or null; a name's id is asked after the unit's (as the client's calls) */
 function find(object, id) {
 	const aid = object.render.accountId;
 	return rt.g_effectMgr.Find(aid, typeof id === 'string' ? effectId(id) : id);
@@ -77,12 +76,12 @@ function removeNamed(object, removal) {
 	}
 }
 
-/** a unit's one CEffect where it stands, from the frame the unit gives (its level argument) */
+/** a unit's one effect where it stands, from the frame the unit gives (its level argument) */
 function spawnAtUnit(object, id, frame) {
 	spawn(object.render.accountId, id, object.render.position, frame);
 }
 
-/** Glacier Monolith (SkillActionAlitea.cpp:979, 1001): its start, then its loop 990 frames on; the end on removal */
+/** Glacier Monolith: its start, then its loop 990 frames on; the end on removal */
 export class CSkillObjectAction_AT_GLACIER_MONOLITH extends CSkillObjectAction {
 	OnSkillObjectCreate(level, object, source) {
 		if (!object) {
@@ -105,7 +104,7 @@ export class CSkillObjectAction_AT_GLACIER_MONOLITH extends CSkillObjectAction {
 }
 
 /**
- * Ground Gravitation (SkillInfo.cpp:3325, 3338): its start and loop; on removal the loops end when their time is up
+ * Ground Gravitation: its start and loop; on removal the loops end when their time is up
  * (EnableTimeLimit). The client does not check the unit here (a null one would crash; here it throws).
  */
 export class CSkillObjectAction_HN_GROUND_GRAVITATION extends CSkillObjectAction {
@@ -128,7 +127,7 @@ export class CSkillObjectAction_HN_GROUND_GRAVITATION extends CSkillObjectAction
 	}
 }
 
-/** Jack Frost Nova (SkillInfo.cpp:3204, 3219): its start and loop; its end where it stood, the loops left to run out */
+/** Jack Frost Nova: its start and loop; its end where it stood, the loops left to run out */
 export class CSkillObjectAction_HN_JACK_FROST_NOVA extends CSkillObjectAction {
 	OnSkillObjectCreate(level, object, source) {
 		if (object) {
@@ -148,7 +147,7 @@ export class CSkillObjectAction_HN_JACK_FROST_NOVA extends CSkillObjectAction {
 	}
 }
 
-/** Cross Rain (SkillActionImperialGuard.cpp:815): its floor, and the rain from the frame the unit gives (level) */
+/** Cross Rain: its floor, and the rain from the frame the unit gives (level) */
 export class CSkillObjectAction_IG_CROSS_RAIN extends CSkillObjectAction {
 	OnSkillObjectCreate(frame, object, source) {
 		if (object && source) {
@@ -159,7 +158,7 @@ export class CSkillObjectAction_IG_CROSS_RAIN extends CSkillObjectAction {
 }
 
 /**
- * Ice Pillar (SkillActionKarnos.cpp:554, 578): its start, then two CEZ2STRLoopEffect (their loop and end names), 990
+ * Ice Pillar: its start, then two loop effects (their loop and end names), 990
  * frames on; on removal each loop goes on to its end (Start)
  */
 export class CSkillObjectAction_KR_ICE_PILLAR extends CSkillObjectAction {
@@ -194,7 +193,7 @@ export class CSkillObjectAction_KR_ICE_PILLAR extends CSkillObjectAction {
 	}
 }
 
-/** the NPC's Fuuma Shuriken (SkillActionShinkiroShiranui.cpp:790): thrown from its source, the unit as the target */
+/** the NPC's Fuuma Shuriken: thrown from its source, the unit as the target */
 export class CSkillObjectAction_NPC_FUUMA extends CSkillObjectAction {
 	OnSkillObjectCreate(level, object, source) {
 		if (object && source) {
@@ -204,7 +203,7 @@ export class CSkillObjectAction_NPC_FUUMA extends CSkillObjectAction {
 	}
 }
 
-/** Grenades Dropping (SkillActionNightWatch.cpp:598): from the frame the unit gives */
+/** Grenades Dropping: from the frame the unit gives */
 export class CSkillObjectAction_NW_GRENADES_DROPPING extends CSkillObjectAction {
 	OnSkillObjectCreate(frame, object, source) {
 		if (object) {
@@ -213,7 +212,7 @@ export class CSkillObjectAction_NW_GRENADES_DROPPING extends CSkillObjectAction 
 	}
 }
 
-/** Mission Bombard (SkillActionNightWatch.cpp:704): its named marks, then the bombard (from its first frame) */
+/** Mission Bombard: its named marks, then the bombard (from its first frame) */
 export class CSkillObjectAction_NW_MISSION_BOMBARD extends CSkillObjectAction {
 	OnSkillObjectCreate(level, object, source) {
 		if (object) {
@@ -223,7 +222,7 @@ export class CSkillObjectAction_NW_MISSION_BOMBARD extends CSkillObjectAction {
 	}
 }
 
-/** Hyun Rok's Breeze (SkillActionSpiritHandler.cpp:396) */
+/** Hyun Rok's Breeze */
 export class CSkillObjectAction_SH_HYUN_ROKS_BREEZE extends CSkillObjectAction {
 	OnSkillObjectCreate(level, object, source) {
 		if (object) {
@@ -232,7 +231,7 @@ export class CSkillObjectAction_SH_HYUN_ROKS_BREEZE extends CSkillObjectAction {
 	}
 }
 
-/** Star Cannon (SkillActionSkyEmperor.cpp:171): from the frame the unit gives */
+/** Star Cannon: from the frame the unit gives */
 export class CSkillObjectAction_SKE_STAR_CANNON extends CSkillObjectAction {
 	OnSkillObjectCreate(frame, object, source) {
 		if (object) {
@@ -241,7 +240,7 @@ export class CSkillObjectAction_SKE_STAR_CANNON extends CSkillObjectAction {
 	}
 }
 
-/** Twinkling Galaxy (SkillActionSkyEmperor.cpp:653): its stars, from the frame the unit gives */
+/** Twinkling Galaxy: its stars, from the frame the unit gives */
 export class CSkillObjectAction_SKE_TWINKLING_GALAXY extends CSkillObjectAction {
 	OnSkillObjectCreate(frame, object, source) {
 		if (object) {
@@ -250,7 +249,7 @@ export class CSkillObjectAction_SKE_TWINKLING_GALAXY extends CSkillObjectAction 
 	}
 }
 
-/** Totem of Tutelary (SkillActionSoulAscetic.cpp:631, 646): each loop retired, then its end */
+/** Totem of Tutelary: each loop retired, then its end */
 export class CSkillObjectAction_SOA_TOTEM_OF_TUTELARY extends CSkillObjectAction {
 	OnSkillObjectCreate(level, object, source) {
 		if (object) {
@@ -273,7 +272,7 @@ export class CSkillObjectAction_SOA_TOTEM_OF_TUTELARY extends CSkillObjectAction
 	}
 }
 
-/** Kunai trap (SkillActionShinkiroShiranui.cpp:633, 644) */
+/** Kunai trap */
 export class CSkillObjectAction_SS_KUNAITRAP extends CSkillObjectAction {
 	OnSkillObjectCreate(level, object, source) {
 		if (object) {
@@ -288,7 +287,7 @@ export class CSkillObjectAction_SS_KUNAITRAP extends CSkillObjectAction {
 	}
 }
 
-/** Shinkirou's shadow clone (SkillActionShinkiroShiranui.cpp:609, 620): its start and loop retired, then its end */
+/** Shinkirou's shadow clone: its start and loop retired, then its end */
 export class CSkillObjectAction_SS_SBUNSHIN extends CSkillObjectAction {
 	OnSkillObjectCreate(level, object, source) {
 		if (object) {
@@ -325,7 +324,7 @@ export const classes = {
 };
 
 /**
- * CSkillObjectActionRegistration: a unit id (the unit's job in ZC_SKILL_ENTRY; the client names none of them) -> its
+ * The registration: a unit id (the unit's job in ZC_SKILL_ENTRY; the client names none of them) -> its
  * class's name (as the converted SKILL_OBJECT_ACTION_REGISTRY)
  */
 export const registry = {
@@ -346,7 +345,7 @@ export const registry = {
 };
 
 /**
- * CreateSkillObjectAction: a new action for the unit (each call its own, as the client's std::unique_ptr), or null
+ * A new action for the unit (each call its own, as the client's std::unique_ptr), or null
  * @param {number} unitId
  * @return {CSkillObjectAction|null}
  */

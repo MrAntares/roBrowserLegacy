@@ -1,7 +1,7 @@
 /**
  * Engine/MapEngine/RuneSystemRequest.js
  *
- * The rune tablet's requests (CRuneSystemMgr::SendRequest and the window's
+ * The rune tablet's requests (and the window's
  * own packets) and its messages, shared by the window and the packet
  * handlers.
  *
@@ -17,13 +17,13 @@ import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import Inventory from 'UI/Components/Inventory/Inventory.js';
 import RuneSystemManager, { getSetGradeList } from 'DB/RuneSystem/RuneSystemManager.js';
 
-/** The client date of the rune tablet packets and UIRuneSystemWnd */
+/** The client date of the rune tablet packets and the rune tablet window */
 export const MIN_PACKETVER = 20230802;
 
 /** The client date of the collection rewards (ZC_RUNESET_REWARD_STEPS, CZ_RUNESET_REQ_REWARD) */
 export const REWARD_PACKETVER = 20241016;
 
-/** The requests SendRequest knows (packet ids) */
+/** The requests sendRequest knows (packet ids) */
 export const REQUEST = Object.freeze({
 	TAG_INFO: 0xbcb,
 	RUNE_ACTIVATE: 0xbce,
@@ -33,7 +33,7 @@ export const REQUEST = Object.freeze({
 	RUNESET_REWARD: 0xc16
 });
 
-/** The ids of the messages (MSGSTRINGID.h), for clients with msgstringtable.txt */
+/** The ids of the messages for clients with msgstringtable.txt */
 export const MSI = Object.freeze({
 	MSI_CLOSE: 3045,
 	MSI_RUNESYSTEM_EQUIP_OUT: 4040,
@@ -88,7 +88,7 @@ export const MSI = Object.freeze({
 	MSI_RUNESYSTEM_RUNETITLE: 4239
 });
 
-/** RuneSystemResult and its message (CGameMode::HandleRuneResult) */
+/** The rune system's results and their message */
 export const RESULT_MESSAGES = {
 	1: 'MSI_RUNESYSTEM_ALREADY_EXIST',
 	2: 'MSI_RUNESYSTEM_NOT_EXIST',
@@ -104,7 +104,7 @@ export const RESULT_MESSAGES = {
 	13: 'MSI_RUNESYSTEM_INVALID_TABLE_DATA'
 };
 
-/** The decomposition results (RuneDecomposeResult) and their message */
+/** The decomposition results and their message */
 export const DECOMPOSE_MESSAGES = {
 	1: 'MSI_DECOM_FAIL',
 	2: 'MSI_DECOM_CANNOT_FIND_ITEM',
@@ -116,7 +116,7 @@ export const DECOMPOSE_MESSAGES = {
 	8: 'MSI_DECOM_NOT_ENOUGH_ITEM_COUNT'
 };
 
-/** The reward results (RuneRewardResult) and their message */
+/** The reward results and their message */
 export const REWARD_MESSAGES = {
 	1: 'MSI_RUNESYSTEM_REWARD_FAIL',
 	2: 'MSI_RUNESYSTEM_REWARD_CANNOT_FIND_ITEM',
@@ -127,7 +127,7 @@ export const REWARD_MESSAGES = {
 	7: 'MSI_RUNESYSTEM_REWARD_TABLE_NOT_EXIT'
 };
 
-/** UIM_PUSHINTOCHATHISTORY colours: 0xFF red, 0x64FFFF yellow */
+/** Chat history colours: 0xFF red, 0x64FFFF yellow */
 export const RED = '#FF0000';
 export const YELLOW = '#FFFF64';
 
@@ -141,7 +141,7 @@ export function message(name) {
 	return DB.getClientMessage(name, MSI[name] || 0, '') || '';
 }
 
-/** UIM_PUSHINTOCHATHISTORY */
+/** Pushed into the chat history */
 export function notice(name, color = RED) {
 	const text = message(name);
 	if (text) {
@@ -149,7 +149,7 @@ export function notice(name, color = RED) {
 	}
 }
 
-/** UIWindowMgr::Confirm with an OK button */
+/** A confirm box with an OK button */
 export function confirm(name) {
 	const text = message(name);
 	if (text) {
@@ -175,13 +175,13 @@ export function hasRewards() {
 	return PACKETVER.value >= REWARD_PACKETVER;
 }
 
-/** LookupClientItem(itemId).quantity: the first stack's */
+/** How many of the item the inventory holds: the first stack's count */
 function countItem(itemId) {
 	const item = Inventory.getItemById ? Inventory.getItemById(itemId) : null;
 	return item ? item.count || 1 : 0;
 }
 
-/** GetInventoryItemAt(i) for every item: each stack with its inventory index */
+/** Every item: each stack with its inventory index */
 function inventoryStacks() {
 	return (Inventory.list || []).map(item => ({ itemId: item.ITID, index: item.index, count: item.count || 1 }));
 }
@@ -190,7 +190,7 @@ RuneSystemManager.countItem = countItem;
 RuneSystemManager.inventoryStacks = inventoryStacks;
 
 /**
- * CRuneSystemMgr::SendRequest
+ * Send a request
  *
  * @param {number} id - REQUEST
  * @param {?object} rune - the rune or set, unused for TAG_INFO
@@ -265,7 +265,7 @@ export function sendEquip(tagId, runeId) {
 }
 
 /**
- * CZ_RUNE_REQ_DECOMPOSE (UIRune_Decom::SendMsg)
+ * CZ_RUNE_REQ_DECOMPOSE (decompose)
  *
  * @param {object} item - the inventory item
  * @param {number} type - 1 or 2

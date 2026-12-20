@@ -5,10 +5,7 @@
  * Izlude's undersea dungeon), 110 (EF_GASPUSH, the gas of the Ant Hell) and 199 (EF_PONG, the drips of
  * Moscovia's, Niflheim's and Umbala's interiors), placed by a map's .rsw.
  *
- * Written for roBrowser to draw what the official client draws. It is checked quad by quad against the
- * reference port of the client's effect (CRagEffect's EZ2 .str player: Init's .str name, ProcessEZ2STR,
- * Render and RenderAniClip), frame by frame (tests/renderer/MapStrEffectDiff.test.js), and against the
- * client's own frames (tests/db/RagEffectCapture.test.js).
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is played:
  * - one .str of data\texture\effect\: Bubble1 to Bubble4.str (one of the four at random), GasPush.str, or

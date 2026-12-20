@@ -118,10 +118,10 @@ const _rgbaFrame = { type: 1 };
  */
 const prevCombo = [];
 
-/** CMsgEffect::GetElapsedFrames: a frame is 24 ms */
+/** A frame is 24 ms */
 const MSG_FRAME_MS = 24;
 
-/** CMsgEffect::OnProcess (MET_NUMBER, MET_NUMBER_CRITICAL, MET_CRITICAL_EFFECT): gone after 70 frames */
+/** A message effect's (MET_NUMBER, MET_NUMBER_CRITICAL, MET_CRITICAL_EFFECT): gone after 70 frames */
 const NUMBER_FRAMES = 70;
 
 /** MET_NUMBER_TOTAL and MET_BLUE_EFFECT: gone after 120 frames */
@@ -130,12 +130,12 @@ const TOTAL_FRAMES = 120;
 /** MET_MISS: gone after 80 frames */
 const MISS_FRAMES = 80;
 
-/** SpawnDamageDigits (RenderObject.cpp): digit n of a number sits at spriteOffsetX (count - 2n) * 4 - 4 */
+/** Damage digits: digit n of a number sits at spriteOffsetX (count - 2n) * 4 - 4 */
 const DIGIT_PITCH = 8;
 
 /**
- * MsgEffectDriftDirection (MsgEffect.cpp): the number's drift on the ground, in client units a frame
- * step, from the damage direction option (g_session.m_damageSkinMode, the equipment window's choice).
+ * The number's drift on the ground, in client units a frame
+ * step, from the damage direction option (the equipment window's choice).
  * 0 follows the owner's facing ((direction + 4) * 45, server directions, not wrapped when a packet set
  * it); 1, 2 and 3 are turned with the camera's yaw.
  *
@@ -147,7 +147,7 @@ export function numberDrift(entity) {
 	if (mode === 0) {
 		// roBrowser's direction is (4 - server direction) & 7. A facing from a packet is the client's
 		// 45 * (server direction + 4), not wrapped: 360..495 for directions 4..7, past every quadrant test
-		// (+x +z); a walk or CRenderObject::Face wraps it to [0, 360)
+		// (+x +z); a walk or a face change wraps it to [0, 360)
 		const serverDir = (4 - (entity.direction | 0)) & 7;
 		const angle = entity._facingFromPacket ? 45 * (serverDir + 4) : (45 * (serverDir + 4)) % 360;
 		if (angle < 90) {
@@ -170,7 +170,7 @@ export function numberDrift(entity) {
 }
 
 /**
- * MsgEffectDriftStepped / MsgEffectDriftHeight: where a damage number (or its critical burst) is,
+ * Where a damage number (or its critical burst) is,
  * `frames` frames after it appeared, in roBrowser units (a cell is 5 client units)
  *
  * @param {Damage} damage
@@ -551,7 +551,7 @@ class Damage {
 			return;
 		}
 
-		// the client draws one sprite a digit, centred DIGIT_PITCH pixels apart (SpawnDamageDigits); a
+		// the client draws one sprite a digit, centred DIGIT_PITCH pixels apart; a
 		// damage number (MET_NUMBER) is one texture here with the digits at those places
 		const pitched = true;
 		let widest = 0;
@@ -702,7 +702,7 @@ class Damage {
 
 			// Combo total: MET_NUMBER_TOTAL (and its blue burst, MET_BLUE_EFFECT)
 			if (damage.type & Damage.TYPE.COMBO || damage.type & Damage.TYPE.COMBO_B) {
-				// SpawnDamageDigits removes an actor's total when the next one comes
+				// the client removes an actor's total when the next one comes
 				if (damage.startTick < prevCombo[damage.entity.GID]) {
 					continue;
 				}

@@ -2,12 +2,9 @@
  * Renderer/Effects/Rag/DoubleRing.js
  *
  * The level 99 aura's sparkle (EF_LEVEL99_2, EF_LEVEL99_6), its green (EF_GREEN99_6) and its blue rings for the
- * 150 aura (EF_LEVEL99_150), 4 ids (CRagEffect's TexturedDoubleRing, its PP_3DAURA primitive drawn by
- * RenderSizedSquare).
+ * 150 aura (EF_LEVEL99_150), 4 ids.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/DoubleRingDiff.test.js checks every id
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: two flat squares of effect\\pikapika2.bmp lying 1 above the ground under the character, the
  * second turned 23 degrees from the first, white at alpha 200 and added; each breathes in and out (by its own phase,
@@ -53,7 +50,7 @@ export class Sparkles extends Primitive {
 	/**
 	 * @param {string} texture
 	 * @param {object} [look] how far out, in what colour, how bright, and whether it fades over its last 25 ticks
-	 * (8 a tick: the swirling cast's twin squares, TexturedTwinSpin's PP_TWIN_SPIN)
+	 * (8 a tick: the swirling cast's twin squares, PP_TWIN_SPIN)
 	 */
 	lay(texture, { distance = DISTANCE, color = WHITE, alpha = 200, fades = false } = {}) {
 		this.texture = rt.g_texMgr.Load(texture, 0, 0, 1, 0);

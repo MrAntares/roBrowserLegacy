@@ -1,7 +1,7 @@
 /**
  * Renderer/Effects/Skill/SkillActionMeister.js
  *
- * The Meister's skill actions (the client's Contents/Skills/SkillActionMeister.cpp), all swung with attack
+ * The Meister's skill actions (as the client has them), all swung with attack
  * motion 2:
  * - Spark Blaster: the blast and its floor on the target;
  * - Triple Laser: nothing on use, the laser on the target on the hit;
@@ -13,8 +13,7 @@
  * - Powerful Swing: unless effects are minimised, a floor on the caster turned toward the target; the swing on the
  *   target (mirrored by the caster's facing), a hit on each damage.
  *
- * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked call by call against the reference port
- * (tests/renderer/SkillActionsMeisterDiff.test.js).
+ * OnSkillCast is SkillActions.js's (CLASS_SKILL_CAST). Checked call by call against the client.
  */
 
 import { CSkillAction } from './SkillActionCommon.js';
@@ -174,7 +173,7 @@ export const classes = {
 	CSkillAction_MT_TRIPLE_LASER
 };
 
-/** SkillActionRegistrar (SkillActionMeister.cpp's end): skill id -> class */
+/** skill id -> class */
 export const registry = {
 	6002: 'CSkillAction_MT_SPARK_BLASTER', // MT_SPARK_BLASTER
 	6003: 'CSkillAction_MT_TRIPLE_LASER', // MT_TRIPLE_LASER

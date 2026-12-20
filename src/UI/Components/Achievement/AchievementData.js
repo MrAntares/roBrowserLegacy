@@ -1,15 +1,15 @@
 /**
  * UI/Components/Achievement/AchievementData.js
  *
- * The client's achievement data (CAchievementMgr, filled by achievement_list.lub's
+ * The client's achievement data (filled by achievement_list.lub's
  * main() through InsertAchieveInfo, InsertAchieveResource, InsertAchieveReward*,
  * InsertAchieveUIType and SetAchieveIDByTab), the player's records
- * (CSession::achievements) and what the windows compute from them.
+ * and what the windows compute from them.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
-/** UIAchievementWnd::CreateTab: the groups and their subs, by message id */
+/** The achievement window's groups and their subs, by message id */
 export const ACHIEVEMENT_TABS = [
 	{ msg: 2656, subs: [] },
 	{ msg: 2657, subs: [2658, 2659, 2660] },
@@ -20,17 +20,17 @@ export const ACHIEVEMENT_TABS = [
 	{ msg: 2678, subs: [] }
 ];
 
-/** UIAchievementWnd::CreateTab: the tab's sizes */
+/** The achievement window's tab sizes */
 export const TAB = { WIDTH: 102, GROUP_HEIGHT: 40, SUB_HEIGHT: 26, VISIBLE_SUBS: 3 };
 
-/** Achievement mode of UIAchUpperWnd's radio buttons (UIAchListWnd::SetAchievements) */
+/** Achievement mode of the achievement upper window's radio buttons */
 export const LIST_MODE = { ALL: 0, INCOMPLETE: 1 };
 
-/** AchievementInfo::progressMode (InsertAchieveUIType's type) */
+/** The achievement's progress mode (the UI type's type) */
 export const PROGRESS = { CHECK: 0, COUNT: 1 };
 
 /**
- * The client's AchievementInfo, from one achievement_tbl row
+ * An achievement's info, from one achievement_tbl row
  *
  * @param {number} id
  * @param {object} row
@@ -62,7 +62,7 @@ export function achievementInfo(id, row) {
 		iconName: String(data.group || ''),
 		group: Number(data.major) || 0,
 		sub: Number(data.minor) || 0,
-		// InsertAchieveResource(id, text, count, shortcut): a missing count is 0, a missing shortcut -1
+		// A missing count is 0, a missing shortcut -1
 		rewards: resources.map(({ entry: resource, progressIndex }) => ({
 			text: String(resource.text || ''),
 			targetCount: Number(resource.count) || 0,
@@ -77,13 +77,13 @@ export function achievementInfo(id, row) {
 	};
 }
 
-/** HasReward */
+/** Whether the achievement gives a buff, a title or an item */
 export function hasReward(info) {
 	return !!info && (info.reward.buffId > 0 || info.reward.titleId > 0 || info.reward.itemId > 0);
 }
 
 /**
- * CSession::FindAchievementRecord: the player's record, or an empty one
+ * The player's record, or an empty one
  *
  * @param {object} records - Session.Achievement.list
  * @param {number} id
@@ -101,7 +101,7 @@ export function findRecord(records, id) {
 }
 
 /**
- * CAchievementMgr: the achievements by id and the tabs they are listed in
+ * The achievements by id and the tabs they are listed in
  */
 export class AchievementTable {
 	/**
@@ -144,7 +144,7 @@ export class AchievementTable {
 	}
 
 	/**
-	 * GetGroupAchievements: the ids of a tab, in id order (a std::map)
+	 * The ids of a tab, in id order (a std::map)
 	 */
 	groupAchievements(group, sub) {
 		const ids = [];
@@ -152,7 +152,7 @@ export class AchievementTable {
 		return ids.sort((a, b) => a - b);
 	}
 
-	/** GetAchievementCount: the Summary tab (group 0) counts every achievement */
+	/** The Summary tab (group 0) counts every achievement */
 	achievementCount(group, sub) {
 		if (group === 0) {
 			return this.achievements.size;
@@ -160,13 +160,13 @@ export class AchievementTable {
 		return this._keys(group, sub).reduce((count, key) => count + this.groups.get(key).length, 0);
 	}
 
-	/** GetCompletedCount */
+	/** How many achievements of the group (all for group 0) are completed */
 	completedCount(group, sub, records) {
 		const ids = group === 0 ? [...this.achievements.keys()] : this.groupAchievements(group, sub);
 		return ids.filter(id => findRecord(records, id).completed === 1).length;
 	}
 
-	/** FindTab */
+	/** The group and sub group an achievement is listed under */
 	findTab(id) {
 		for (const [key, ids] of this.groups) {
 			if (ids.includes(Number(id))) {
@@ -179,7 +179,7 @@ export class AchievementTable {
 }
 
 /**
- * UIAchListWnd::SetAchievements: the completed ones by completion time, then
+ * The achievement list's contents: the completed ones by completion time, then
  * the others; with Incomplete, only the completed ones whose reward is still
  * to be claimed come first
  *
@@ -203,7 +203,7 @@ export function listOrder(ids, table, records, mode) {
 }
 
 /**
- * CSession::FindLatestCompletedAchievements: the last two completed, latest first
+ * The last two completed, latest first
  *
  * @param {object} records
  * @return {Array<number>} up to two ids
@@ -242,7 +242,7 @@ export function completionDate(completedAt) {
 }
 
 /**
- * CSession::ToggleTrackedAchievement / RefreshTrackedAchievement: the lines a
+ * Toggle / refresh the tracked achievement: the lines a
  * tracked achievement shows, cut at 40 characters
  *
  * @param {object} info
@@ -267,7 +267,7 @@ export function trackedObjectives(info, record) {
 }
 
 /**
- * UIAchTab::HitTestTab: the (group, sub) a click at y picks; a group row gives sub -1
+ * The (group, sub) a click at y picks; a group row gives sub -1
  *
  * @param {number} y
  * @param {number} selectedGroup

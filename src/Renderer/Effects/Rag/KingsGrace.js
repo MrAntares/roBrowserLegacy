@@ -1,12 +1,9 @@
 /**
  * Renderer/Effects/Rag/KingsGrace.js
  *
- * King's Grace (EF_LG_KINGS_GRACE), 1 id (its own CRagEffect case: four PP_GLOW_DISC primitives, moved in
- * CEffectPrim's Process and drawn by RenderGlowDisc).
+ * King's Grace (EF_LG_KINGS_GRACE), 1 id.
  *
- * Written for roBrowser to draw what the official client draws. tests/renderer/KingsGraceDiff.test.js checks it
- * against the reference port of its CRagEffect case, triangle by triangle and frame by frame, and
- * tests/db/RagEffectCapture.test.js against the client's own frames.
+ * Written for roBrowser to draw what the official client draws, checked frame by frame against the client's own frames.
  *
  * What is drawn: four discs of effect\lg_kings_grace.tga a quarter turn apart, 15 out round the character and 8 up,
  * facing the camera, following the character. Each brightens 4 a tick to 255, then dims 2 a tick to nothing, over and

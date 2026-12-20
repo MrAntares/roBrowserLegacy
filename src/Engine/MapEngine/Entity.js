@@ -108,11 +108,11 @@ import { setElementalId } from './Elemental.js';
 import MonsterSizeEffect from 'DB/Monsters/MonsterSizeEffect.js';
 import { onEmotionShown } from './CashEmotion.js';
 
-/** ApplyActorSkillState: the skills whose cast freezes the caster's motion (KN_BRANDISHSPEAR, KN_BOWLINGBASH,
+/** The skills whose cast freezes the caster's motion (KN_BRANDISHSPEAR, KN_BOWLINGBASH,
  * HN_DOUBLEBOWLINGBASH) */
 const FREEZE_ON_CAST = new Set([SkillId.KN_BRANDISHSPEAR, SkillId.KN_BOWLINGBASH, SkillId.HN_DOUBLEBOWLINGBASH]);
 
-/** ApplyActorSkillState: casts that hold a sprite action's first frame (SetFrameSequence(88, 0, 0, ...): ATTACK2,
+/** Casts that hold a sprite action's first frame (SetFrameSequence(88, 0, 0, ...): ATTACK2,
  * roBrowser's ATTACK3, the drawn bow) */
 const CAST_FRAME_SEQUENCE = { [SkillId.ABC_CHAIN_REACTION_SHOT]: 'ATTACK3' };
 
@@ -158,10 +158,10 @@ const SkillBlueCombo = [
 	SkillId.SR_RAMPAGEBLASTER
 ];
 
-const C_MULTIHIT_DELAY = 200; // PLUSATTACKED_MOTIONTIME (g_multiHitInterval in RenderObject.cpp:106)
+const C_MULTIHIT_DELAY = 200; // PLUSATTACKED_MOTIONTIME (the client's multi-hit interval)
 
 // Skills that keep their base ACT speed instead of scaling by attackMT
-// (matches CGameActor::ProcessSkillMessage in RenderObject.cpp:5547 + CSkillActionMgr::KeepSkillAttackSpeed)
+// (as the client keeps them)
 const KEEP_SKILL_ATTACK_SPEED = new Set(
 	[
 		SkillId.NC_BOOSTKNUCKLE,
@@ -176,15 +176,15 @@ const KEEP_SKILL_ATTACK_SPEED = new Set(
 );
 const AVG_ATTACK_SPEED = 432;
 const AVG_ATTACKED_SPEED = 288;
-const DEFAULT_ZERO_MT = 0x5a0; // 1440 (ReceiveActorAction fallback in GameModePackets.cpp:11759-11764)
+const DEFAULT_ZERO_MT = 0x5a0; // 1440 (the client's fallback for an actor action)
 const ACT_TICK_MS = 24.0;
-/** ST_DANCE and ST_SING (ActorEnums.h): GetSkillActionInfo2's motion for the songs and dances */
+/** ST_DANCE and ST_SING : the skill action's motion for the songs and dances */
 const ST_DANCE = 16;
 const ST_SING = 17;
 
 /**
  * Monster-specific attack impact delay bonuses in ms
- * (matches CGameActor::ProcessHitMessage / ProcessSkillMessage in RenderObject.cpp:3808-3814, 5618-5620).
+ * (as the client does).
  *
  * @param {number} job
  * @param {boolean} [isSkill=false]
@@ -215,7 +215,7 @@ const clanEmblems = {};
 
 /**
  * Spawn or update an entity's companion (Falcon/Owl/Hawk or Wug/Wolf),
- * placing newly created companions 1.0 cell behind owner (matches MsgEffect.cpp:1693-1694).
+ * placing newly created companions 1.0 cell behind owner (as the client does).
  */
 function ensureCompanionEntity(entity, kind) {
 	const isFalcon = kind === 'falcon';
@@ -402,10 +402,10 @@ function onEntitySpam(pkt) {
 	// load others aura
 	entity.aura.load(EffectManager);
 
-	// CChampionMonsterMgr::ApplyEffects, on every entry packet: the packet's job
+	// The champion monster's effects, on every entry packet: the packet's job
 	MonsterSizeEffect.applyEffects(pkt.job, entity, EffectManager, entity.isVisible());
 
-	// CGameActor::ShowPartyMemberEffect: a party member coming into view on a PK map gets its ring
+	// A party member coming into view on a PK map gets its ring
 	if (entity.objecttype === Entity.TYPE_PC) {
 		showPartyMemberEffect(entity.GID);
 	}
@@ -417,7 +417,7 @@ function onEntitySpam(pkt) {
  * @param {object} pkt - PACKET.ZC.NOTIFY_VANISH
  */
 function onEntityVanish(pkt) {
-	// CGameMode::ReceiveActorDisappear: our elemental is gone
+	// On the actor disappearing: our elemental is gone
 	if (pkt.GID === Session.elementalId) {
 		setElementalId(-1);
 	}
@@ -520,7 +520,7 @@ function onEntityVanish(pkt) {
 		// lookup entry and keeps the entity in the render list, so the death /
 		// fade-out animation continues independently. Deferring removeGID would
 		// leave the GID mapped to a dying entity and let a reused GID collide.
-		// CGameMode::ReceiveActorDisappear(CLR_DEAD) only sends a player AM_WILL_BE_DEAD: its corpse
+		// The actor disappearing (CLR_DEAD) only sends a player AM_WILL_BE_DEAD: its corpse
 		// stays an actor (its account id is its own), which ZC_RESURRECTION and the skills cast on it
 		// still find, until it goes out of sight.
 		if (!(pkt.type === Entity.VT.DEAD && entity.objecttype === Entity.TYPE_PC)) {
@@ -528,7 +528,7 @@ function onEntityVanish(pkt) {
 		}
 		MovementController.clearCompanionMoveAction(pkt.GID);
 
-		// Matches GameObject.cpp:1701-1706 & 2021-2023:
+		// As the client does:
 		// For non-PC death while queued damage impacts are still pending, defer ST_DEAD
 		// until the last queued hit lands (0ms extra offset).
 		if (
@@ -571,7 +571,7 @@ function onEntityMove(pkt) {
 }
 
 /**
- * Stop actor move helper (matches CGameMode::StopActorMove in GameModeNotices.cpp:569-575)
+ * Stop actor move helper (as the client does)
  *
  * @param {number} aid
  * @param {number} xPos
@@ -604,7 +604,7 @@ function onEntityStopMoveForce(pkt) {
 }
 
 /**
- * Move entity to a point (matches ID_ZC_HIGHJUMP in GameModePackets.cpp:25348-25366)
+ * Move entity to a point (as the client does for ID_ZC_HIGHJUMP)
  *
  * @param {object} pkt - PACKET_ZC_HIGHJUMP
  */
@@ -629,14 +629,14 @@ function onEntityJump(pkt) {
 }
 
 /**
- * Fast relocation packet support (matches CGameMode::ReceiveFastMove -> AM_FASTMOVE)
+ * Fast relocation packet support (as the client does: AM_FASTMOVE)
  *
  * @param {object} pkt - PACKET.ZC.FASTMOVE
  */
 function onEntityFastMove(pkt) {
 	const entity = EntityManager.get(pkt.AID);
 	if (entity) {
-		// the client's AM_FASTMOVE (ReceiveFastMove): a player's Fallen Angel follows it, from where it stands
+		// the client's AM_FASTMOVE: a player's Fallen Angel follows it, from where it stands
 		bindRagEffects(EffectManager);
 		fastMoveEffects(entity, pkt.targetXpos, pkt.targetYpos);
 		entity.fastMove(pkt.targetXpos, pkt.targetYpos);
@@ -645,13 +645,13 @@ function onEntityFastMove(pkt) {
 
 /**
  * Perform Entity Action with forced position relocation (knockback / slide)
- * Matches ID_ZC_NOTIFY_ACT_POSITION (GameModePackets.cpp:26828-26854):
+ * As the client does for ID_ZC_NOTIFY_ACT_POSITION:
  * passes target cell into the queued damage message so knockback runs at hit impact via ST_DAMAGE.
  *
  * @param {object} pkt - PACKET.ZC.NOTIFY_ACT_POSITION
  */
 function onEntityActionPosition(pkt) {
-	// Matches ID_ZC_NOTIFY_ACT_POSITION (GameModePackets.cpp:26843-26844):
+	// As the client does for ID_ZC_NOTIFY_ACT_POSITION:
 	// Desktop hardcodes attackMT = 432 and attackedMT = 288 while cellX/cellY come from packet.
 	const normalizedPkt = {
 		...pkt,
@@ -678,7 +678,7 @@ function onEntityEmotion(pkt) {
 			frame: Emotions.indexes[pkt.type],
 			file: 'emotion',
 			play: true,
-			// CMsgEffect::OnProcess (MET_EMOTION): 20 client units over the owner
+			// MET_EMOTION: 20 client units over the owner
 			worldOffset: [0, 0, 4],
 			depth: 5.0
 		});
@@ -729,8 +729,8 @@ function onEntityResurect(pkt) {
  * @param {object} pkt - PACKET.ZC.NOTIFY_ACT
  */
 /**
- * CGameActor entering ST_DAMAGE (its attack or skill motion): AM_DELETE_MAGIC_TARGET to the actor its cast
- * aimed at (hitTargetAid, set by LaunchSkillCastEffect), so the lock-on circle goes as the skill is released
+ * An actor entering ST_DAMAGE (its attack or skill motion): AM_DELETE_MAGIC_TARGET to the actor its cast
+ * aimed at (hitTargetAid, set when the cast starts), so the lock-on circle goes as the skill is released
  *
  * @param {Entity} srcEntity
  */
@@ -742,7 +742,7 @@ function deleteMagicTarget(srcEntity) {
 }
 
 /**
- * CPc::SetState(GetSkillActionInfo2's motion) for a skill class's state 60-81 (the Druids', the Alitea's...): its
+ * The state set from the skill action's motion for a skill class's state 60-81 (the Druids', the Alitea's...): its
  * frame sequence (StatePose's skillClassPose), no SetAction, then the ready-to-fight stand when the sequence's
  * deadline passes (isMotionFinished; Ragexe cycles ATTACKWAIT after Flip Flap, 2026-12-15)
  *
@@ -783,7 +783,7 @@ function poseAction(entity, pose) {
 }
 
 /**
- * A skill class's frame sequence ends at its deadline (CRenderObject::ProcessMotion: frameSequenceActive 0,
+ * A skill class's frame sequence ends at its deadline (frameSequenceActive 0,
  * isMotionFinished), cast or use alike: the actor then stands ready to fight. A pose without a deadline, or with
  * none (the tree's), keeps its last frame. setAction drops this follow-up when another action comes first.
  *
@@ -805,7 +805,7 @@ function readyAtDeadline(entity, pose) {
 }
 
 /**
- * The skill's default action: CPc::JobActionBase(ST_SKILL)'s attack action for the Doram and the Druids, the
+ * The skill's default action: the attack action for the Doram and the Druids, the
  * Monk's stand, else the skill action
  *
  * @param {Entity} entity
@@ -823,7 +823,7 @@ function defaultSkillAction(entity, pkt) {
 }
 
 function onEntityAction(pkt) {
-	// Matches CGameMode::ReceiveActorAction & ID_ZC_NOTIFY_ACT_POSITION (GameModePackets.cpp:11743, 26830)
+	// As the client does for the actor action and ID_ZC_NOTIFY_ACT_POSITION packets
 	if (pkt.damage === -30000) {
 		return;
 	}
@@ -856,7 +856,7 @@ function onEntityAction(pkt) {
 		case 11: // lucky
 		case 13: {
 			deleteMagicTarget(srcEntity);
-			// Matches CGameMode::ReceiveActorAction (GameModePackets.cpp:11756-11764):
+			// As the client does for the actor action packet:
 			// attackMT == 0 -> 0x5A0 (1440); attackedMT == 0 && !IsType0Or4(type) -> 0x5A0 (1440).
 			const rawAttackMT = typeof pkt.attackMT === 'number' && pkt.attackMT !== 0 ? pkt.attackMT : DEFAULT_ZERO_MT;
 			const isType0Or4 = pkt.action === 0 || pkt.action === 4;
@@ -882,11 +882,11 @@ function onEntityAction(pkt) {
 			/*var weaponSoundLeft = WSndL ? WSndL[0] : false;
 				let weaponSoundReleaseLeft = WSndL ? WSndL[1] : false;*/ // UNUSED
 
-			// CPc::SetState(ST_ATTACK): attackMotion is the attack's own again
+			// ST_ATTACK: attackMotion is the attack's own again
 			srcEntity.attackMotionState = null;
 			srcEntity.attackMotionSpeed = undefined;
 			srcEntity.attackMotionUntil = undefined;
-			// Matches CGameActor::ProcessHitMessage (RenderObject.cpp:3801-3814):
+			// As the client does for the hit message:
 			// 1) SetModifyFactorOfmotionSpeed(attackSpeed)
 			// 2) SetState(ST_ATTACK, 1) -> consumes motionSpeedScale into render.speed
 			// 3) delay = floor(attackMotion * render.speed * 24.0) + monster bonuses
@@ -948,7 +948,7 @@ function onEntityAction(pkt) {
 				}
 				hitDelayMs = Math.floor(attackMotion * renderSpeed * ACT_TICK_MS);
 
-				// Bows: as in the official client (Player.cpp:4638-4646), the arrow leaves at
+				// Bows: as in the official client , the arrow leaves at
 				// attackMotion * render.speed * 24ms and the hit lands 8 arrow frames (192ms) later.
 				if (DB.isBow(DB.getWeaponType(srcEntity.weapon, true))) {
 					const bow = bowAttackTiming(attackMotion, renderSpeed);
@@ -1014,7 +1014,7 @@ function onEntityAction(pkt) {
 				// only if damage and do not have endure
 				// and damage isn't absorbed (healing)
 
-				// Update entity direction directly toward target (matches CRenderObject::Face)
+				// Update entity direction directly toward target (as the client does)
 				srcEntity.faceTo(dstEntity.position[0], dstEntity.position[1]);
 
 				// Will be hit actions
@@ -1053,7 +1053,7 @@ function onEntityAction(pkt) {
 						}
 					};
 
-					// Matches CGameActor::ProcessHitMessage (RenderObject.cpp:3896-3938)
+					// As the client does for the hit message
 					if (pkt.leftDamage > 0) {
 						if (pkt.damage > 0) {
 							spawnAttackHit(baseTick);
@@ -1070,7 +1070,7 @@ function onEntityAction(pkt) {
 				}
 
 				let type = null;
-				// ZC_NOTIFY_ACT3's IsSPDamage: every number of the hit in 0xFF1E90FF (GameObject.cpp)
+				// ZC_NOTIFY_ACT3's isSPDamage: every number of the hit in 0xFF1E90FF
 				const spColor = pkt.isSPDamage ? 0xff1e90ff : undefined;
 				switch (pkt.action) {
 					// Single damage
@@ -1102,8 +1102,8 @@ function onEntityAction(pkt) {
 							dstEntity.objecttype === Entity.TYPE_NPC_ABR ||
 							dstEntity.objecttype === Entity.TYPE_NPC_BIONIC;
 
-						// CGameActor's DMG_MULTI_HIT* (RenderObject.cpp): count hits (1..36) of damage / count
-						// each, g_multiHitInterval (200 ms) apart. On a monster each hit after the first is
+						// DMG_MULTI_HIT*: count hits (1..36) of damage / count
+						// each, the client's multi-hit interval (200 ms) apart. On a monster each hit after the first is
 						// AM_ATTACKED_MANYTIMES: its own number (MET_NUMBER_HALF) and the running total
 						// (MET_NUMBER_TOTAL, the hits so far times the per-hit damage).
 						const hits = pkt.count > 0 && pkt.count <= 36 ? pkt.count : 1;
@@ -1541,7 +1541,7 @@ function onEntityQuestNotifyEffect(pkt) {
 	const entity = EntityManager.get(pkt.npcID);
 	let color = 0;
 
-	// CNpc::UpdateMinimapMarker (SoundMaker.cpp): one marker an NPC, replaced by the next; quest
+	// The NPC's minimap marker: one marker an NPC, replaced by the next; quest
 	// type n is MAKETYPE_QUEST_MARKER_n, emotion.act action 80 + n (types 0-5) or 93 + n - 6 (6-10)
 	if (entity) {
 		entity.attachments.remove('quest-marker');
@@ -1555,7 +1555,7 @@ function onEntityQuestNotifyEffect(pkt) {
 				play: true,
 				repeat: true,
 				depth: 5.0,
-				// CMsgEffect::OnProcess (MET_QUEST_MARKER_*): the owner's position, x - 3 and
+				// MET_QUEST_MARKER_*: the owner's position, x - 3 and
 				// 20 client units up (a cell is 5 units)
 				worldOffset: [-0.6, 0, 4]
 			});
@@ -1649,7 +1649,7 @@ function onEntityViewChange(pkt) {
 						BasicInfo.append();
 					}
 					// Update UI for all client versions: the character's own job, not a mount's look (the job setter maps
-					// MountTable / AllMountTable looks back to it), as CSession::GetDisplayJob reads m_job
+					// MountTable / AllMountTable looks back to it), as the client reads the job it displays
 					BasicInfo.update('job', entity._job);
 				}
 				entity.aura.load(EffectManager);
@@ -1739,7 +1739,7 @@ function onEntityViewChange(pkt) {
 			break;
 		case 13:
 			entity.body = pkt.value;
-			// Refresh bird/wolf sprites on costume body change (matches GameModeNotices.cpp:4870-4880)
+			// Refresh bird/wolf sprites on costume body change (as the client does)
 			if (entity.falcon && entity.effectState & StatusState.EffectState.FALCON) {
 				ensureCompanionEntity(entity, 'falcon');
 			}
@@ -1797,7 +1797,7 @@ function onEntityUseSkill(pkt) {
 	if (srcEntity) {
 		// the skill's motion: the cast's lock-on circle goes (deleteMagicTarget)
 		deleteMagicTarget(srcEntity);
-		// ReceiveSkillUse's SetState: the hits that follow (a self skill's splash) wait for its motion
+		// ZC_USE_SKILL sets the caster's state: the hits that follow (a self skill's splash) wait for its motion
 		SkillDamage.skillUseMotion(pkt.SKID, srcEntity);
 		// a player's state from it: ST_STAND (0) stands the caster (Reflect Shield, Defender, Steel Body...), -1
 		// leaves its action alone; the others play roBrowser's skill actions
@@ -1805,13 +1805,13 @@ function onEntityUseSkill(pkt) {
 		if (srcEntity.action === srcEntity.ACTION.DIE || srcEntity.action === srcEntity.ACTION.SIT || useState === -1) {
 			// nothing
 		} else if (useState === 0) {
-			// CPc::SetState(ST_STAND): out of an attack, a hit or a cast, JobActionBase's ready-to-fight action; a
-			// standing caster stays as it is (CGameActor::SetState's stand) and a walking one walks on
+			// ST_STAND: out of an attack, a hit or a cast, the ready-to-fight action; a
+			// standing caster stays as it is and a walking one walks on
 			if (srcEntity.action !== srcEntity.ACTION.WALK && srcEntity.action !== srcEntity.ACTION.IDLE) {
 				srcEntity.setAction({ action: srcEntity.ACTION.READYFIGHT, frame: 0, repeat: true, play: true });
 			}
 		} else if (useState === ST_DANCE || useState === ST_SING) {
-			// the songs and dances: CGameActor::SetState's frame sequence (SKILL 1-3 every 10 ticks, a dance back and
+			// the songs and dances: the frame sequence (SKILL 1-3 every 10 ticks, a dance back and
 			// forth), not an action played at its own speed
 			const pose = statePose(useState, srcEntity._job);
 			srcEntity.setAction({
@@ -1839,7 +1839,7 @@ function onEntityUseSkill(pkt) {
 			srcEntity.faceTo(dstEntity.position[0], dstEntity.position[1]);
 		}
 
-		// Matches HT_SPRINGTRAP in GameModePackets.cpp:21578-21588
+		// As the client does for HT_SPRINGTRAP
 		if (pkt.SKID === SkillId.HT_SPRINGTRAP && srcEntity && srcEntity.falcon) {
 			srcEntity.falcon.triggerCompanionAttack(
 				dstEntity.position[0],
@@ -1851,7 +1851,7 @@ function onEntityUseSkill(pkt) {
 		// In healing skill, the level parameter stored the healed value
 		if (pkt.SKID === SkillId.AL_HEAL || pkt.SKID === SkillId.AB_HIGHNESSHEAL || pkt.SKID === SkillId.AB_CHEAL) {
 			Damage.add(pkt.level, dstEntity, Renderer.tick, null, Damage.TYPE.HEAL);
-			// the client's heal effect plays its own wave (RagEffect's HealBurst); this one is the SkillEffect rows'
+			// the client's heal effect plays its own wave (a RagEffect); this one is the SkillEffect rows'
 			if (!SkillDamage.handlesSkill(pkt.SKID)) {
 				Sound.playPosition('_heal_effect.wav', dstEntity.position);
 			}
@@ -1862,7 +1862,7 @@ function onEntityUseSkill(pkt) {
 			ChatBox.addText('You got ' + pkt.level + ' zeny.', ChatBox.TYPE.BLUE, ChatBox.FILTER.ITEM);
 		}
 
-		// ReceiveSkillUse's TK_SEVENWIND case draws it when the client's code does (SkillDamage.handlesSkill)
+		// ZC_USE_SKILL's TK_SEVENWIND case draws it when the client's code does (SkillDamage.handlesSkill)
 		if (pkt.SKID === SkillId.TK_SEVENWIND && !SkillDamage.handlesSkill(pkt.SKID)) {
 			if (pkt.level) {
 				const EF_Init_Par = {
@@ -1874,8 +1874,8 @@ function onEntityUseSkill(pkt) {
 			}
 		}
 
-		// a skill whose effects are the client's own code (SkillDamage.handlesSkill): ReceiveSkillUse's case or
-		// CSkillAction draws them below, not the SkillEffect rows
+		// a skill whose effects are the client's own code (SkillDamage.handlesSkill): the client's case or
+		// its skill action draws them below, not the SkillEffect rows
 		if (!SkillDamage.handlesSkill(pkt.SKID)) {
 			EffectManager.spamSkill(pkt.SKID, pkt.targetAID, null, null, pkt.srcAID);
 
@@ -1885,10 +1885,10 @@ function onEntityUseSkill(pkt) {
 		}
 	}
 
-	// CGameMode::ReceiveSkillUse's effect switch: its own cases, else LaunchLuaSkillEffect and
-	// CSkillActionMgr::OnSkillEffect, the effects the client turns toward the target on screen (Sonic Claw's wave,
+	// The client's effect switch for a skill use: its own cases, else LaunchLuaSkillEffect and
+	// the skill effect handler, the effects the client turns toward the target on screen (Sonic Claw's wave,
 	// Dragonic Pierce's stroke; SkillActions.receiveSkillUse). The whole switch
-	// follows ReceiveSkillUse's `if (!result) return;`: a failed use (Strip Shadow on a target with nothing to
+	// follows the client's `if (!result) return;`: a failed use (Strip Shadow on a target with nothing to
 	// strip) draws nothing
 	if (pkt.result) {
 		bindRagEffects(EffectManager);
@@ -1949,12 +1949,12 @@ function onEntityUseSkillToAttack(pkt) {
 	const dstEntity = EntityManager.get(pkt.targetID);
 	let srcWeapon;
 
-	// Matches CGameActor::ProcessSkillMessage (RenderObject.cpp:5385-5389)
+	// As the client does for the skill message
 	if (typeof pkt.count !== 'number' || pkt.count <= 0 || pkt.count > 36) {
 		pkt.count = 1;
 	}
 	// the packet's own attackMT for the client's ProcessSkillMessage: 0 leaves the caster's motion unscaled
-	// (CRenderObject::SetAction skips a 0 product)
+	// (setting an action skips a 0 product)
 	const packetAttackMT = pkt.attackMT;
 
 	if (srcEntity) {
@@ -1993,7 +1993,7 @@ function onEntityUseSkillToAttack(pkt) {
 			srcEntity.faceTo(pkt.xPos, pkt.yPos);
 		}
 
-		// Matches CGameActor::ProcessSkillMessage (RenderObject.cpp:5457-5577):
+		// As the client does for the skill message:
 		// Apply attackMT motion scaling only when we actually invoke setAction (avoiding leaks on DIE/SIT/null action).
 		const isSplashStartMark =
 			pkt.action === SkillAction.SPLASH &&
@@ -2031,7 +2031,7 @@ function onEntityUseSkillToAttack(pkt) {
 			maybeTriggerPetHuntingTalk(srcEntity);
 		}
 
-		// Compute hit impact delay matching desktop ProcessSkillMessage (RenderObject.cpp:5466, 5520, 5617-5620):
+		// Compute hit impact delay as the desktop client does:
 		// delay = floor(attackMotion * render.speed * 24.0) + arrow flight (for bow attack-pose skills) + monster bonus
 		const renderSpeed =
 			typeof srcEntity.getActiveRenderSpeed === 'function'
@@ -2050,7 +2050,7 @@ function onEntityUseSkillToAttack(pkt) {
 						srcEntity.weapon,
 						DB.isSecondaryAttackMode(srcEntity._job, srcEntity._sex, srcEntity.weapon)
 					)
-				: 6.0; // ST_SKILL sets attackMotion = 6.0f (Player.cpp:4585)
+				: 6.0; // ST_SKILL sets attackMotion = 6.0f , as the client does
 			if (isAttackPose) {
 				// Clamp impact frame within sliced attack poses (e.g. Monk/Champion/Sura/Doram combos)
 				// so the first hit always lands before the slice finishes and returns to READYFIGHT.
@@ -2065,7 +2065,7 @@ function onEntityUseSkillToAttack(pkt) {
 				}
 			}
 			if (isAttackPose && DB.isBow(DB.getWeaponType(srcEntity.weapon, true))) {
-				// Matches CPc::SetState(ST_ATTACK) (Player.cpp:4638-4646): adds 8.0f / render.speed (+192ms)
+				// As ST_ATTACK does in the client: adds 8.0f / render.speed (+192ms)
 				// even when arrow visual is suppressed (e.g. SC_TRIANGLESHOT).
 				pkt.attackMT = Math.floor(bowAttackTiming(attackMotion, renderSpeed).hitMs);
 			} else {
@@ -2095,7 +2095,7 @@ function onEntityUseSkillToAttack(pkt) {
 		}
 
 		if (srcEntity.falcon && dstEntity) {
-			// Matches IsFalconAttackSkill in GameActor.cpp:893-903
+			// As the client's falcon attack skill check does
 			if (
 				pkt.SKID == SkillId.HT_BLITZBEAT ||
 				pkt.SKID == SkillId.SN_FALCONASSAULT ||
@@ -2112,7 +2112,7 @@ function onEntityUseSkillToAttack(pkt) {
 		}
 
 		if (srcEntity.wug && dstEntity) {
-			// Matches IsWugAttackSkill in GameActor.cpp:907-914
+			// As the client's wug attack skill check does
 			if (pkt.SKID == SkillId.RA_WUGSTRIKE || pkt.SKID == SkillId.RA_WUGBITE) {
 				srcEntity.wug.triggerCompanionAttack(dstEntity.position[0], dstEntity.position[1]);
 			}
@@ -2131,15 +2131,15 @@ function onEntityUseSkillToAttack(pkt) {
 			// Will be hit actions
 			onEntityWillBeHitSub(pkt, dstEntity);
 
-			// a skill unit's hits (no actor has the source's AID: the client's CSkill::SendMsg) always carry the running
+			// a skill unit's hits (no actor has the source's AID: the client sends them itself) always carry the running
 			// total (AM_WILL_BE_ATTACKED with it: AM_ATTACKED_MANYTIMES), one hit included; an actor's only past one hit
 			const isCombo =
 				target.objecttype !== Entity.TYPE_PC &&
 				(pkt.count > 1 || (!srcEntity && SkillDamage.handlesSkill(pkt.SKID)));
 			const isBlueCombo = SkillBlueCombo.includes(pkt.SKID);
 
-			// the client's own code draws the skill's hits (CGameActor::ProcessSkillMessage, or a skill unit's
-			// CSkill::SendMsg when no actor has the source's AID, below)
+			// the client's own code draws the skill's hits (the actor's skill message, or a skill unit's
+			// message when no actor has the source's AID, below)
 			const clientHits = SkillDamage.handlesSkill(pkt.SKID);
 
 			const addDamage = function (i, startTick) {
@@ -2158,7 +2158,7 @@ function onEntityUseSkillToAttack(pkt) {
 						Damage.TYPE.COMBO_B | (i + 1 === pkt.count ? Damage.TYPE.COMBO_FINAL : 0)
 					);
 				} else if (!(isCombo && clientBlue)) {
-					// AM_ATTACKED_MANYTIMES2 over a monster-class target (GameObject.cpp) is the blue burst and the running
+					// AM_ATTACKED_MANYTIMES2 over a monster-class target is the blue burst and the running
 					// total only: no number of its own for each hit (Solar Burst)
 					Damage.add(pkt.damage / pkt.count, target, startTick, srcWeapon); // Normal
 				}
@@ -2195,7 +2195,7 @@ function onEntityUseSkillToAttack(pkt) {
 				}
 			}
 
-			// CGameActor's AM_ATTACKED: CSkillActionMgr::OnSkillDamage as each hit lands
+			// An actor's AM_ATTACKED: the skill's damage handling as each hit lands
 			if (srcEntity && !clientHits && SkillActions.HANDLED.damage.includes(pkt.SKID)) {
 				for (let i = 0; i < pkt.count; ++i) {
 					Events.setTimeout(
@@ -2222,7 +2222,7 @@ function onEntityUseSkillToAttack(pkt) {
 		}
 	}
 
-	// CGameMode::ReceiveNotifySkill: CSkillActionMgr::OnSkillHit as the packet arrives
+	// The skill notify packet: the skill's hit handling as the packet arrives
 	if (srcEntity && SkillActions.HANDLED.hit.includes(pkt.SKID)) {
 		bindRagEffects(EffectManager);
 		SkillActions.onSkillHit(pkt.SKID, srcEntity, dstEntity || null);
@@ -2233,7 +2233,7 @@ function onEntityUseSkillToAttack(pkt) {
 		SkillActions.onNotifySkill(pkt.SKID, pkt.level, srcEntity || null, dstEntity);
 	}
 
-	// CGameActor::ProcessSkillMessage (the caster's AM_SKILL), converted: the effect launched toward the target and
+	// The skill message (the caster's AM_SKILL), converted: the effect launched toward the target and
 	// each hit's effects as it lands (OnSkillDamage included), in place of the rows below
 	const clientSkill = SkillDamage.handlesSkill(pkt.SKID);
 	if (clientSkill) {
@@ -2252,12 +2252,12 @@ function onEntityUseSkillToAttack(pkt) {
 				clientBlue = true;
 			}
 		} else {
-			// the source is a skill unit (the client's CSkill, GetSkillByAID): its AM_SKILL
+			// the source is a skill unit (the client looks it up by its AID): its AM_SKILL
 			SkillDamage.unitSkillMessage(pkt, dstEntity || null, schedule);
-			// ... which plays the unit's trap model once (m_model->playback = MODEL_PLAYBACK_ONCE)
+			// ... which plays the unit's trap model once
 			EffectManager.playUnitModel(pkt.AID, Renderer.tick);
 		}
-		// CGameActor shows a hit's number as its damage message lands (attackMotion × render.speed × 24 ms after,
+		// The client shows a hit's number as its damage message lands (attackMotion × render.speed × 24 ms after,
 		// not the packet's attackMT); hits past the messages keep roBrowser's spacing
 		if (clientDamage) {
 			const first = hitDelays && hitDelays.length ? hitDelays : [pkt.attackMT];
@@ -2273,7 +2273,7 @@ function onEntityUseSkillToAttack(pkt) {
 	if (!clientSkill) {
 		EffectManager.spamSkillDamage(pkt.SKID, pkt.targetID, Renderer.tick, pkt.AID, undefined, pkt.count);
 	}
-	// the caster's own effect (GetSkillActionInfo2): an actor's AM_SKILL, none for a skill unit's (CSkill)
+	// the caster's own effect (the skill action's effect): an actor's AM_SKILL, none for a skill unit's
 	if (srcEntity) {
 		EffectManager.spamSkillMotion(
 			pkt.SKID,
@@ -2332,7 +2332,7 @@ function onEntityCastSkill(pkt) {
 	};
 
 	if (pkt.delayTime) {
-		// the cast's CPc::SetState: ST_BEGIN_SKILL plays it with SetAction, which leaves attackMotion -1, so a skill
+		// the cast's state: ST_BEGIN_SKILL plays it as an action, which leaves attackMotion -1, so a skill
 		// whose state only sets a frame sequence (Thundering Cannon's 57) then hits at once; a class's own cast motion
 		// (the Shinkiro casts' 55) keeps the one before (SkillDamage.playerSkillMotion)
 		const castMotion = SkillDamage.castAttackMotion(pkt.SKID);
@@ -2351,18 +2351,18 @@ function onEntityCastSkill(pkt) {
 		next = false;
 	}
 
-	// the cast's state (CGameMode::NotifySkillCasting: SetState(GetSkillActionInfo's motion)): ST_STAND (0) keeps the
-	// caster standing (Chase Walk, Preserve, Blessing...), -1 leaves its action alone (CPc::SetState returns)
+	// the cast's state (SetState to the skill action's motion): ST_STAND (0) keeps the
+	// caster standing (Chase Walk, Preserve, Blessing...), -1 leaves its action alone
 	const castState = pkt.delayTime ? SkillDamage.castState(pkt.SKID) : 8;
 
 	if (srcEntity.objecttype === Entity.TYPE_PC && castState !== -1) {
 		//monsters don't use ACTION.SKILL animation
 
-		// the other states' pose (CGameActor::SetState: ST_ATTACK, ST_PICKUP, ST_THROW2's crouch, ST_READYSHOT's
+		// the other states' pose (ST_ATTACK, ST_PICKUP, ST_THROW2's crouch, ST_READYSHOT's
 		// drawn bow, ST_DANCE...): their sprite action and frame schedule (StatePose)
 		const pose = castState !== 0 && castState !== 8 ? statePose(castState, srcEntity._job) : undefined;
 
-		// ApplyActorSkillState (GameModePackets.cpp): Brandish Spear and the Bowling Bashes freeze the caster's motion
+		// The actor's skill state: Brandish Spear and the Bowling Bashes freeze the caster's motion
 		// for the cast (isMotionFreezed until freezeEndTick), so the attack's first frame holds until it lands
 		const freeze = pkt.delayTime > 0 && FREEZE_ON_CAST.has(pkt.SKID);
 
@@ -2421,8 +2421,8 @@ function onEntityCastSkill(pkt) {
 		}
 
 		// ST_BEGIN_SKILL (and other cast poses such as ST_PICKUP) ends in ST_STAND when the cast gauge runs out
-		// or the cast is dispelled with no result to take over (CGameActor::Render after AM_DELETE_SKILL_RECHARGEGAGE,
-		// CGameMode::ReceiveDispel): a cast the server answers with nothing (a failed Tarot Card or trap) does not hold the pose
+		// or the cast is dispelled with no result to take over (AM_DELETE_SKILL_RECHARGEGAGE, then the dispel received):
+		// a cast the server answers with nothing (a failed Tarot Card or trap) does not hold the pose
 		const cast = srcEntity.cast;
 		if (castState !== 0 && pkt.delayTime && !hideCastBar && (!cast.onComplete || cast.onComplete.castStand)) {
 			const castAction = srcEntity.action;
@@ -2430,7 +2430,7 @@ function onEntityCastSkill(pkt) {
 			const castStand = function () {
 				if (srcEntity.action === castAction && srcEntity.animation.tick === castTick) {
 					srcEntity._castPose = null;
-					// CPc::SetState(ST_STAND) out of ST_BEGIN_SKILL: JobActionBase's stand, the ready-to-fight action
+					// ST_STAND out of ST_BEGIN_SKILL: the stand, the ready-to-fight action
 					srcEntity.setAction({ action: srcEntity.ACTION.READYFIGHT, frame: 0, repeat: true, play: true });
 				}
 			};
@@ -2475,14 +2475,14 @@ function onEntityCastSkill(pkt) {
 	//Spells like Bash, Hide, Double Strafe etc. has special casting effect
 	EffectManager.spamSkillCast(pkt.SKID, pkt.AID, null, pkt.targetID, pkt.delayTime);
 
-	// LaunchSkillActorEffect: the skill's own effects on the caster (or the target cell) for the cast time
+	// The skill's own effects on the caster (or the target cell) for the cast time
 	if (pkt.delayTime && SkillActions.HANDLED.cast.includes(pkt.SKID)) {
 		bindRagEffects(EffectManager);
 		const cell = pkt.xPos || pkt.yPos ? [pkt.xPos, pkt.yPos, Altitude.getCellHeight(pkt.xPos, pkt.yPos)] : null;
 		SkillActions.onSkillCast(pkt.SKID, pkt.delayTime, srcEntity, cell);
 	}
 
-	// LaunchSkillCastEffect's first call, for any cast with a cast time: CSkillActionMgr::OnGroundSkillCast with the
+	// the cast effects' first step, for any cast with a cast time: the ground skill cast with the
 	// target actor (Glacier Shard's mark on it); on a cell there is none and it draws nothing
 	if (pkt.delayTime && SkillActions.HANDLED.groundCast.includes(pkt.SKID)) {
 		bindRagEffects(EffectManager);
@@ -2495,7 +2495,7 @@ function onEntityCastSkill(pkt) {
 
 	if (dstEntity && dstEntity !== srcEntity) {
 		srcEntity.faceTo(dstEntity.position[0], dstEntity.position[1]);
-		// LaunchSkillCastEffect: source->hitTargetAid = targetAid
+		// the source keeps the target as hitTargetAid
 		srcEntity._hitTargetAid = dstEntity.GID;
 		if (pkt.delayTime) {
 			// the skill's own effects on the target, and its magic target (EF_LOCKON unless the skill has its own)
@@ -2516,7 +2516,7 @@ function onEntityCastSkill(pkt) {
 		srcEntity.faceTo(pkt.xPos, pkt.yPos);
 		if (pkt.delayTime) {
 			const EF_Init_Par = {
-				// CGroundScope, ended at the cast's end (AM_SETTIME timeGetTime() + delay) or with the cast
+				// The ground scope, ended at the cast's end (AM_SETTIME timeGetTime() + delay) or with the cast
 				effectId: 'ground_scope',
 				ownerAID: srcEntity.GID,
 				skillId: pkt.SKID,
@@ -2529,9 +2529,9 @@ function onEntityCastSkill(pkt) {
 		}
 	}
 
-	// The cast aura: CSession::GetSkillActionInfo's effect id (DB/Skills/CastAuraTable.js: by skill, EF_BEGINSPELL
+	// The cast aura: the skill action's effect id (DB/Skills/CastAuraTable.js: by skill, EF_BEGINSPELL
 	// turned by the cast's element for most spells, none for some), launched on the caster for the cast time
-	// (LaunchSkillActorEffect: AM_MAKE_BEGIN_SPELL). A SkillEffect castAuraEffectId row still takes its place.
+	// (AM_MAKE_BEGIN_SPELL). A SkillEffect castAuraEffectId row still takes its place.
 	const castSkill = pkt.SKID in SkillEffect ? SkillEffect[pkt.SKID] : null;
 	const auraId = castAuraId(pkt.SKID, pkt.property, srcEntity._job, !!serviceOption(229));
 	// roBrowser's own cast aura row, unless the client's cast effects are drawn instead (SkillActions.onSkillCast)
@@ -2600,7 +2600,7 @@ function onEntityCastCancel(pkt) {
 		EffectManager.remove(LockOnTarget, entity.GID);
 		EffectManager.remove(MagicTarget, entity.GID);
 		EffectManager.remove(MagicRing, entity.GID);
-		// ReceiveDispel: the cast's warning squares (ZC_SKILL_SCALE) go with it
+		// the cast's warning squares (ZC_SKILL_SCALE) go with it
 		g_effectMgr.Retire(pkt.AID, EF.EF_WARNING_PLANE);
 
 		if (entity === Session.Entity) {
@@ -2626,7 +2626,7 @@ function onEntityCastCancel(pkt) {
  */
 /**
  * the statuses onEntityStatusChange draws itself: its cases, and the rows of StatusEffectTable whose status has no
- * CEfstAction (a status with one is the client's: EfstActions.js)
+ * a skill status action (a status with one is the client's: EfstActions.js)
  */
 setRoBrowserStatusIds([
 	StatusConst.CLAIRVOYANCE,
@@ -2710,7 +2710,7 @@ setRoBrowserStatusIds([
 ]);
 
 function onEntityStatusChange(pkt) {
-	// ReceiveStatusChangeExtended (0x43f) goes no further for the songs: no icon, effect or line
+	// The extended status change (0x43f) goes no further for the songs: no icon, effect or line
 	if (pkt instanceof PACKET.ZC.MSG_STATE_CHANGE2 && droppedByExtended(pkt.index)) {
 		return;
 	}
@@ -2799,7 +2799,7 @@ function onEntityStatusChange(pkt) {
 			break;
 
 		case StatusConst.HIDING: {
-			// CGameActor::SetStatusStates (RenderObject.cpp): a puff of smoke on hiding and unhiding
+			// The status states: a puff of smoke on hiding and unhiding
 			// (AM_MAKE_SMOKE_FFECT), and EF_BASH on hiding for any job but the Ninja's
 			EffectManager.spam({
 				effectId: 'msg_smoke',
@@ -2858,7 +2858,7 @@ function onEntityStatusChange(pkt) {
 			}
 			break;
 
-		// Soul Reaper's souls: as soul link (CGameActor::SendMsg, the cast in GameModePackets)
+		// Soul Reaper's souls: as soul link
 		case StatusConst.SOULSHADOW:
 		case StatusConst.SOULFAIRY:
 		case StatusConst.SOULFALCON:
@@ -2957,7 +2957,7 @@ function onEntityStatusChange(pkt) {
 			break;
 
 		case StatusConst.ROLLINGCUTTER: {
-			// CGameActor's EFST_ROLLINGCUTTER (GameObject.cpp): the count over the actor, EF_NEW_ROLLINGCUTTER_COUNT_<n>
+			// The EFST_ROLLINGCUTTER status: the count over the actor, EF_NEW_ROLLINGCUTTER_COUNT_<n>
 			// (EF_MINEFFECT_ROLLINGCUTTER_<n> with the lighter effects), the last count's taken away first; all of
 			// them when the status ends
 			const count = pkt.state == 1 ? pkt.val[0] : 0;
@@ -3253,8 +3253,8 @@ function onEntityStatusChange(pkt) {
 	bindRagEffects(EffectManager);
 	updateStatusEffects(pkt.AID, pkt.index, statusOn);
 	// the client's AM_STATUS_CHANGE for the statuses the cases above do not draw
-	// the client's flag is 1 for those (ZC_EFST_SET_ENTER, CGameMode::ReceiveStatusChangeEntry); ZC_MSG_STATE_CHANGE
-	// (0x196, no values) goes through its own handler (ReceiveStatusChangeNotice), as a status's end does
+	// the client's flag is 1 for those (ZC_EFST_SET_ENTER); ZC_MSG_STATE_CHANGE
+	// (0x196, no values) goes through its own handler, as a status's end does
 	const entering = !Object.prototype.hasOwnProperty.call(pkt, 'state');
 	const notice = !entering && !Object.prototype.hasOwnProperty.call(pkt, 'val');
 	clientStatusChange(entity, pkt.index, statusOn, pkt.val || [], entering ? 1 : 0, notice);
@@ -3312,7 +3312,7 @@ function onEntityOptionChange(pkt) {
 
 	// for changes in effectState (HIDING, CLOAK)
 	entity.aura.load(EffectManager);
-	// CGameActor::SetStatusStates: the champion's effects go while hidden or cloaked, and come back
+	// The status states: the champion's effects go while hidden or cloaked, and come back
 	MonsterSizeEffect.applyEffects(entity._effectiveJob || entity._job, entity, EffectManager, entity.isVisible());
 
 	if (!entity.falcon && entity.effectState & StatusState.EffectState.FALCON) {
@@ -3566,7 +3566,7 @@ function onEntityWillBeHitSub(pkt, dstEntity) {
 		const cellX = hasKnockback ? pkt.xPos : -1;
 		const cellY = hasKnockback ? pkt.yPos : -1;
 
-		// Matches CGameActor::ProcessHitMessage (RenderObject.cpp:3896-3938):
+		// As the client does for the hit message:
 		// - Without leftDamage: hits at delay + 200 * i
 		// - With leftDamage: main-hand hit 0 at delay, remaining main-hand hits at delay + 100,
 		//   off-hand (leftDamage) hit at delay + 350 (C_MULTIHIT_DELAY * 1.75)
@@ -3625,9 +3625,9 @@ function haveSiegfriedItem() {
 			const item = Inventory.getItemById(id);
 			return item ? item.count : 0;
 		},
-		// CWorld::isPKZone / isSiegeMode / isEventPVPMode (MapState.js keeps them on Session.mapState). As in
+		// The PK zone, siege mode and event PvP flags (MapState.js keeps them on Session.mapState). As in
 		// the client, a later MAPPROPERTY_NOTHING (PvP turned off) leaves them set until the next map
-		// (CGameMode::HasResurrectionItem reads the same flags)
+		// (the resurrection item check reads the same flags)
 		!!(
 			Session.mapState &&
 			(Session.mapState.isPKZone || Session.mapState.isSiegeMode || Session.mapState.isEventPVPMode)
@@ -3659,7 +3659,7 @@ function addStateEffect(AID, OldState, NewState, Status, EffectId) {
 
 /**
  * ZC_EQUIPMENT_EFFECT: a unit's hat effects and costume footprints (PCs, monsters, NPCs, any unit
- * rAthena's hateffect gives them to). The client's CGameActor::ReceiveStatusChangeList takes each as
+ * rAthena's hateffect gives them to). The client takes each as
  * EFST_HEAD_EQUIPMENT_EFFECT: SetStackedEffect(id + EF_HAT_EFFECT_BASE), with HatEffect_F's answers.
  */
 function onHatEffects(pkt) {
@@ -3701,8 +3701,8 @@ function processBlockStatus(entity, pkt) {
  * Initialize
  */
 /**
- * Soul link and the soul statuses (CGameActor::SendMsg EFST_SOULLINK..EFST_SOULGOLEM): on the player, the world
- * darkens (CWeatherEffect::StartDarken) and stops darkening when it ends. Every actor linked glows (EF_ASURABODY,
+ * Soul link and the soul statuses (EFST_SOULLINK..EFST_SOULGOLEM): on the player, the world
+ * darkens and stops darkening when it ends. Every actor linked glows (EF_ASURABODY,
  * launched when the link lands) until it ends.
  *
  * @param {Entity} entity
