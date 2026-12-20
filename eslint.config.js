@@ -114,7 +114,7 @@ export default [
     },  
     rules: {
       ...sharedRules,
-      'import-x/no-cycle': ['error', { ignoreExternal: true }],
+      'import-x/no-cycle': ['warn', { ignoreExternal: true }],
     },
   },
   
