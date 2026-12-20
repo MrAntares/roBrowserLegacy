@@ -82345,6 +82345,8 @@ var init_Controls = __esmMin((() => {
 		noshift: false,
 		snap: false,
 		itemsnap: false,
+		quickspell: false,
+		quickspell2: false,
 		attackTargetMode: 0,
 		joyQuick: 0,
 		joyDeadline: .1,
@@ -274698,6 +274700,34 @@ var init_ProcessCommand = __esmMin((() => {
 				Controls_default.save();
 			}
 		},
+		quickspell: {
+			description: "Enables the skill on the F9 hotkey by right clicking",
+			callback: function() {
+				Controls_default.quickspell = !Controls_default.quickspell;
+				this.addText(Controls_default.quickspell ? DB.getClientMessage("MSI_QUICKSPELL_ON", 765, "Quick Spell ON") : DB.getClientMessage("MSI_QUICKSPELL_OFF", 766, "Quick Spell OFF"), this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				Controls_default.save();
+				setServiceOption(TT.TT_QUICKSPELL_ON_OFF, Controls_default.quickspell);
+			},
+			aliases: ["quickspell1", "q1"]
+		},
+		quickspell2: {
+			description: "Enables the skills on the F7 and F8 hotkeys by mouse-scrolling down (F7) and up (F8)",
+			callback: function() {
+				Controls_default.quickspell2 = !Controls_default.quickspell2;
+				this.addText(Controls_default.quickspell2 ? DB.getClientMessage("MSI_QUICKSPELL2_ON", 768, "Quick Spell 2 ON") : DB.getClientMessage("MSI_QUICKSPELL2_OFF", 769, "Quick Spell 2 OFF"), this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+				Controls_default.save();
+				setServiceOption(TT.TT_QUICKSPELL2_ON_OFF, Controls_default.quickspell2);
+			},
+			aliases: ["q2"]
+		},
+		quickspell3: {
+			description: "Toggles both /quickspell (/q1) and /quickspell2 (/q2)",
+			callback: function() {
+				CommandStore.quickspell.callback.call(this);
+				CommandStore.quickspell2.callback.call(this);
+			},
+			aliases: ["q3"]
+		},
 		window: {
 			description: "Toggles snapping/magnetism between windows",
 			callback: function() {
@@ -353500,7 +353530,11 @@ function bindRagEffects(EffectManager) {
 		if (!(spr instanceof SPR)) Object.setPrototypeOf(spr, SPR.prototype);
 		return spr.getCanvasFromFrame(index);
 	});
-	loadServiceOptions((path, onload, onerror) => Client.loadFile(path, onload, onerror), () => [[TT.TT_MIN_EFFECT_ON_OFF, !!Map_default.mineffect]]);
+	loadServiceOptions((path, onload, onerror) => Client.loadFile(path, onload, onerror), () => [
+		[TT.TT_MIN_EFFECT_ON_OFF, !!Map_default.mineffect],
+		[TT.TT_QUICKSPELL_ON_OFF, !!Controls_default.quickspell],
+		[TT.TT_QUICKSPELL2_ON_OFF, !!Controls_default.quickspell2]
+	]);
 	bindEngine({
 		/** ServiceOptions::Get, with GameSettings.lub's defaults */
 		option: serviceOption,
@@ -353717,6 +353751,7 @@ var init_RagEffectEngine = __esmMin((() => {
 	init_ServiceOptions();
 	init_TalkType_gen();
 	init_Map();
+	init_Controls();
 	init_Footprints();
 	init_EntityRender();
 	_bound = false;
@@ -376346,6 +376381,7 @@ var init_Camera = __esmMin((() => {
 	init_MouseEventHandler();
 	init_Events();
 	init_Camera$1();
+	init_Controls();
 	init_SessionStorage();
 	init_gl_matrix();
 	init_Configs();
@@ -376733,7 +376769,7 @@ var init_Camera = __esmMin((() => {
 					if (!ViewPointTable_default.get(this.currentMap)) {
 						if (KEYS.CTRL) this.zoomFinal = C_CLIENT_BASE_DISTANCE * C_CLIENT_DISTANCE;
 						if (KEYS.SHIFT) this.angleFinal[0] = 230;
-						if (!KEYS.SHIFT && !KEYS.CTRL && !DB.isIndoor(this.currentMap)) this.angleFinal[1] = 0;
+						if (!Controls_default.quickspell && !KEYS.SHIFT && !KEYS.CTRL && !DB.isIndoor(this.currentMap)) this.angleFinal[1] = 0;
 					}
 				} else {
 					if (KEYS.SHIFT) {
@@ -376741,8 +376777,10 @@ var init_Camera = __esmMin((() => {
 						else this.angleFinal[0] = +this.range;
 					}
 					if (KEYS.CTRL) this.zoomFinal = 125;
-					else if (DB.isIndoor(this.currentMap)) this.angleFinal[1] = this.indoorRotationTo;
-					else this.angleFinal[1] = 0;
+					else if (!Controls_default.quickspell) {
+						if (DB.isIndoor(this.currentMap)) this.angleFinal[1] = this.indoorRotationTo;
+						else this.angleFinal[1] = 0;
+					}
 				}
 			}
 			action.x = Mouse.screen.x;
@@ -454950,7 +454988,10 @@ function onMouseUpCapture(event) {
 */
 function onMouseDown(event) {
 	const action = event && event.which || 1;
-	if (Mouse.state === Mouse.MOUSE_STATE.USESKILL && SkillTargetSelection_default.onMapMouseDown(event)) return;
+	if (Mouse.state === Mouse.MOUSE_STATE.USESKILL) {
+		if (action === 3) _rightClickCancelledSkill = true;
+		if (SkillTargetSelection_default.onMapMouseDown(event)) return;
+	} else if (action === 3) _rightClickCancelledSkill = false;
 	if (!Mouse.intersect) return;
 	const entityFocus = EntityManager.getFocusEntity();
 	const entityOver = EntityManager.getOverEntity();
@@ -455033,19 +455074,33 @@ function onMouseUp(event) {
 			}
 			if (this.onRequestStopWalk) this.onRequestStopWalk();
 			break;
-		case 3:
+		case 3: {
 			Cursor.setType(Cursor.ACTION.DEFAULT);
 			Camera.rotate(false);
-			if (_rightClickPosition[0] === Mouse.screen.x && _rightClickPosition[1] === Mouse.screen.y && !KEYS.SHIFT) {
-				entity = EntityManager.getOverEntity();
-				if (entity && entity !== SessionStorage_default.Entity) entity.onContextMenu();
+			const cancelledSkill = _rightClickCancelledSkill;
+			_rightClickCancelledSkill = false;
+			if (_rightClickPosition[0] === Mouse.screen.x && _rightClickPosition[1] === Mouse.screen.y) {
+				if (Controls_default.quickspell && ShortCut_default.__active && !cancelledSkill && !KEYS.SHIFT && !KEYS.ALT && !KEYS.CTRL) {
+					ShortCut_default.onShortCut({ cmd: "EXECUTE8" });
+					break;
+				}
+				if (!KEYS.SHIFT) {
+					entity = EntityManager.getOverEntity();
+					if (entity && entity !== SessionStorage_default.Entity) entity.onContextMenu();
+				}
 			}
+			break;
+		}
 	}
 }
 /**
 * Zoom feature
 */
 function onMouseWheel(event) {
+	if (Mouse.intersect && Controls_default.quickspell2 && ShortCut_default.__active && event.deltaY !== 0) {
+		ShortCut_default.onShortCut({ cmd: event.deltaY < 0 ? "EXECUTE7" : "EXECUTE6" });
+		return;
+	}
 	if (Mouse.state === Mouse.MOUSE_STATE.USESKILL) {
 		if (event.deltaY < 0) SkillTargetSelection_default.setSkillLevelDelta(1);
 		else SkillTargetSelection_default.setSkillLevelDelta(-1);
@@ -455144,7 +455199,7 @@ function onAutoFollow() {
 	}
 	_autoFollowTimer = Events.setTimeout(onAutoFollow, 1e3);
 }
-var _rightClickPosition, MapControl, _autoFollowLostTick, _autoFollowTargetGID, _autoFollowTimer;
+var _rightClickPosition, _rightClickCancelledSkill, MapControl, _autoFollowLostTick, _autoFollowTargetGID, _autoFollowTimer;
 var init_MapControl = __esmMin((() => {
 	init_DBManager();
 	init_UIManager();
@@ -455172,8 +455227,10 @@ var init_MapControl = __esmMin((() => {
 	init_MovementController();
 	init_ChatRoom$1();
 	init_QuickSlot();
+	init_ShortCut();
 	init_ScreenShot();
 	_rightClickPosition = /* @__PURE__ */ new Int16Array(2);
+	_rightClickCancelledSkill = false;
 	MapControl = class {
 		/**
 		* Callback used when requesting to move somewhere
