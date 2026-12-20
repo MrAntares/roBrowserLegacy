@@ -6,7 +6,6 @@
  */
 
 import ItemInfo from 'UI/Components/ItemInfo/ItemInfo.js';
-import Navigation from 'UI/Components/Navigation/Navigation.js';
 import UIManager from 'UI/UIManager.js';
 
 /**
@@ -39,6 +38,7 @@ function openNavigation(info, name) {
 	if (!info) {
 		return;
 	}
+	const Navigation = UIManager.getComponent('Navigation');
 	const shown = Navigation._host && getComputedStyle(Navigation._host).display !== 'none';
 	if (Navigation.uid === info && shown) {
 		Navigation.hide();

@@ -115,7 +115,7 @@ export default [
     },  
     rules: {
       ...sharedRules,
-      'import-x/no-cycle': ['warn', { ignoreExternal: true }],
+      'import-x/no-cycle': ['warn', { ignoreExternal: true, allowUnsafeDynamicCyclicDependency: true }],
     },
   },
   

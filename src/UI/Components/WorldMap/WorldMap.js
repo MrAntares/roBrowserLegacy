@@ -20,7 +20,6 @@ import MAPS from 'DB/Map/WorldMap.js';
 import { isEpisodeInRange } from 'DB/Map/NavigationEra.js';
 import htmlText from './WorldMap.html?raw';
 import cssText from './WorldMap.css?raw';
-import Navigation from 'UI/Components/Navigation/Navigation.js';
 import {
 	renderWorldMapMonsterPanel,
 	createWorldMapRecommendedLevelBadge,
@@ -188,6 +187,7 @@ function onWorldMapSectionClick(e) {
 
 	const displayName = section.getAttribute('data-displayname') || '';
 	const mapId = section.id;
+	const Navigation = UIManager.getComponent('Navigation');
 
 	Navigation.show();
 	const input = Navigation.getRoot().querySelector('.search-input');

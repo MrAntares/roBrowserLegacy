@@ -34,7 +34,6 @@ import CheckAttendance from 'UI/Components/CheckAttendance/CheckAttendance.js';
 import ChatRoomCreate from 'UI/Components/ChatRoomCreate/ChatRoomCreate.js';
 import Rodex from 'UI/Components/Rodex/Rodex.js';
 import WinStats from 'UI/Components/WinStats/WinStats.js';
-import Navigation from 'UI/Components/Navigation/Navigation.js';
 import SkillList from 'UI/Components/SkillList/SkillList.js';
 import Quest from 'UI/Components/Quest/Quest.js';
 import Achievement from 'UI/Components/Achievement/Achievement.js';
@@ -145,7 +144,10 @@ export function createBasicInfo(config) {
 				Rodex.toggle();
 				break;
 			case 'navigation':
-				Navigation.toggle();
+				{
+					const Navigation = UIManager.getComponent('Navigation');
+					Navigation.toggle();
+				}
 				break;
 			case 'attendance':
 				if (Configs.get('enableCheckAttendance') && PACKETVER.value >= 20180307) {
