@@ -1,6 +1,8 @@
 import globals from 'globals';
 import js from '@eslint/js';
 import eslintConfigPrettier from 'eslint-config-prettier';
+import { importX, createNodeResolver } from 'eslint-plugin-import-x';
+import { aliasResolver } from './eslint-resolver.js';
 
 const sharedRules = {  
   // STYLE (prettier resolve)  
@@ -86,6 +88,15 @@ export default [
   js.configs.recommended,
   {
     files: ['src/**/*.js'],
+    plugins: {
+      'import-x': importX,
+    },
+    settings: {
+      'import-x/resolver-next': [
+        aliasResolver,
+        createNodeResolver(),
+      ],
+    },
     languageOptions: {  
       ecmaVersion: 2022,  
       sourceType: 'module',  
@@ -101,7 +112,10 @@ export default [
         SEEK_END: 'readonly'  
       }  
     },  
-    rules: sharedRules
+    rules: {
+      ...sharedRules,
+      'import-x/no-cycle': ['error', { ignoreExternal: true }],
+    },
   },
   
   {
