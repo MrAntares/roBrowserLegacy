@@ -33,6 +33,7 @@ import { addWorldObject, fadeTint } from './ActorLookRenderer.js';
 import { loadServiceOptions, serviceOption } from './ServiceOptions.js';
 import { TT } from './gen/TalkType.gen.js';
 import MapPreferences from 'Preferences/Map.js';
+import ControlPreferences from 'Preferences/Controls.js';
 import { stepFootprints } from './Footprints.js';
 import { setFootprintHook } from 'Renderer/Entity/EntityRender.js';
 
@@ -67,7 +68,11 @@ export function bindRagEffects(EffectManager) {
 	// /mineffect's saved choice (MapPreferences) over GameSettings.lub's default
 	loadServiceOptions(
 		(path, onload, onerror) => Client.loadFile(path, onload, onerror),
-		() => [[TT.TT_MIN_EFFECT_ON_OFF, !!MapPreferences.mineffect]]
+		() => [
+			[TT.TT_MIN_EFFECT_ON_OFF, !!MapPreferences.mineffect],
+			[TT.TT_QUICKSPELL_ON_OFF, !!ControlPreferences.quickspell],
+			[TT.TT_QUICKSPELL2_ON_OFF, !!ControlPreferences.quickspell2]
+		]
 	);
 	bindEngine({
 		/** ServiceOptions::Get, with GameSettings.lub's defaults */

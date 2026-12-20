@@ -324,6 +324,52 @@ const CommandStore = {
 			return;
 		}
 	},
+
+	quickspell: {
+		description: 'Enables the skill on the F9 hotkey by right clicking',
+		callback: function () {
+			ControlPreferences.quickspell = !ControlPreferences.quickspell;
+			this.addText(
+				ControlPreferences.quickspell
+					? DB.getClientMessage('MSI_QUICKSPELL_ON', 765, 'Quick Spell ON')
+					: DB.getClientMessage('MSI_QUICKSPELL_OFF', 766, 'Quick Spell OFF'),
+				this.TYPE.INFO,
+				this.FILTER.PUBLIC_LOG
+			);
+			ControlPreferences.save();
+			setServiceOption(TT.TT_QUICKSPELL_ON_OFF, ControlPreferences.quickspell);
+			return;
+		},
+		aliases: ['quickspell1', 'q1']
+	},
+
+	quickspell2: {
+		description: 'Enables the skills on the F7 and F8 hotkeys by mouse-scrolling down (F7) and up (F8)',
+		callback: function () {
+			ControlPreferences.quickspell2 = !ControlPreferences.quickspell2;
+			this.addText(
+				ControlPreferences.quickspell2
+					? DB.getClientMessage('MSI_QUICKSPELL2_ON', 768, 'Quick Spell 2 ON')
+					: DB.getClientMessage('MSI_QUICKSPELL2_OFF', 769, 'Quick Spell 2 OFF'),
+				this.TYPE.INFO,
+				this.FILTER.PUBLIC_LOG
+			);
+			ControlPreferences.save();
+			setServiceOption(TT.TT_QUICKSPELL2_ON_OFF, ControlPreferences.quickspell2);
+			return;
+		},
+		aliases: ['q2']
+	},
+
+	quickspell3: {
+		description: 'Toggles both /quickspell (/q1) and /quickspell2 (/q2)',
+		callback: function () {
+			CommandStore.quickspell.callback.call(this);
+			CommandStore.quickspell2.callback.call(this);
+			return;
+		},
+		aliases: ['q3']
+	},
 	window: {
 		description: 'Toggles snapping/magnetism between windows',
 		callback: function () {

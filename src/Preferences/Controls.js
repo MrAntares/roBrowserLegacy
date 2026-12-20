@@ -20,6 +20,8 @@ export default Preferences.get(
 		noshift: false,
 		snap: false,
 		itemsnap: false,
+		quickspell: false,
+		quickspell2: false,
 		/* Joystick */
 		attackTargetMode: 0,
 		joyQuick: 0,
