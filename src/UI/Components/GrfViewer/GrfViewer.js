@@ -754,8 +754,8 @@ const onObjectClick = (() => {
 		if (typeof ROBrowser === 'undefined') return false;
 		App = new ROBrowser({
 			target: element,
-			type: ROBrowser.TYPE.FRAME, // eslint-disable-line no-undef
-			application: ROBrowser.APP.MODELVIEWER, // eslint-disable-line no-undef
+			type: ROBrowser.TYPE.FRAME,
+			application: ROBrowser.APP.MODELVIEWER,
 			development: Configs.get('development', false),
 			api: true,
 			width: 500,
@@ -856,8 +856,8 @@ const onEffectClick = (() => {
 		if (typeof ROBrowser === 'undefined') return false;
 		App = new ROBrowser({
 			target: element,
-			type: ROBrowser.TYPE.FRAME, // eslint-disable-line no-undef
-			application: ROBrowser.APP.STRVIEWER, // eslint-disable-line no-undef
+			type: ROBrowser.TYPE.FRAME,
+			application: ROBrowser.APP.STRVIEWER,
 			development: Configs.get('development', false),
 			api: true,
 			width: 400,
@@ -960,8 +960,8 @@ const onWorldClick = (() => {
 		if (typeof ROBrowser === 'undefined') return false;
 		App = new ROBrowser({
 			target: element,
-			type: ROBrowser.TYPE.FRAME, // eslint-disable-line no-undef
-			application: ROBrowser.APP.MAPVIEWER, // eslint-disable-line no-undef
+			type: ROBrowser.TYPE.FRAME,
+			application: ROBrowser.APP.MAPVIEWER,
 			development: Configs.get('development', false),
 			api: true,
 			width: 600,
@@ -1138,8 +1138,8 @@ const onGrannyClick = (() => {
 		if (typeof ROBrowser === 'undefined') return false;
 		App = new ROBrowser({
 			target: element,
-			type: ROBrowser.TYPE.FRAME, // eslint-disable-line no-undef
-			application: ROBrowser.APP.GRANNYMODELVIEWER, // eslint-disable-line no-undef
+			type: ROBrowser.TYPE.FRAME,
+			application: ROBrowser.APP.GRANNYMODELVIEWER,
 			development: Configs.get('development', false),
 			api: true,
 			width: 500,

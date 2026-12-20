@@ -284,7 +284,6 @@ async function compressImage(data) {
 	const reader = compressedStream.getReader();
 	const chunks = [];
 
-	// eslint-disable-next-line no-constant-condition
 	while (true) {
 		const { value, done } = await reader.read();
 		if (done) {
@@ -328,7 +327,6 @@ async function decompressImage(gzipUint8Array) {
 	const reader = decompressedStream.getReader();
 	const chunks = [];
 
-	// eslint-disable-next-line no-constant-condition
 	while (true) {
 		const { value, done } = await reader.read();
 		if (done) {

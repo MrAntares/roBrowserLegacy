@@ -1,4 +1,4 @@
-/* eslint-disable */
+ 
 /**
  * @module Renderer/Effects/RagEffect/gen/SkillEffectIds.gen
  *
