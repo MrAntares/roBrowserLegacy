@@ -455925,7 +455925,7 @@ function onMouseUp(event) {
 			const cancelledSkill = _rightClickCancelledSkill;
 			_rightClickCancelledSkill = false;
 			if (_rightClickPosition[0] === Mouse.screen.x && _rightClickPosition[1] === Mouse.screen.y) {
-				if (Controls_default.quickspell && !cancelledSkill && !KEYS.SHIFT && !KEYS.ALT && !KEYS.CTRL) {
+				if (Controls_default.quickspell && ShortCut_default.__active && !cancelledSkill && !KEYS.SHIFT && !KEYS.ALT && !KEYS.CTRL) {
 					ShortCut_default.onShortCut({ cmd: "EXECUTE8" });
 					break;
 				}
@@ -455942,7 +455942,7 @@ function onMouseUp(event) {
 * Zoom feature
 */
 function onMouseWheel(event) {
-	if (Controls_default.quickspell2 && event.deltaY !== 0) {
+	if (Mouse.intersect && Controls_default.quickspell2 && ShortCut_default.__active && event.deltaY !== 0) {
 		ShortCut_default.onShortCut({ cmd: event.deltaY < 0 ? "EXECUTE7" : "EXECUTE6" });
 		return;
 	}
