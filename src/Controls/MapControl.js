@@ -278,7 +278,14 @@ function onMouseUp(event) {
 			// Seems like it's how the official client handle the contextmenu
 			// Just check for the same position on mousedown and mouseup
 			if (_rightClickPosition[0] === Mouse.screen.x && _rightClickPosition[1] === Mouse.screen.y) {
-				if (Preferences.quickspell && !cancelledSkill && !KEYS.SHIFT && !KEYS.ALT && !KEYS.CTRL) {
+				if (
+					Preferences.quickspell &&
+					ShortCut.__active &&
+					!cancelledSkill &&
+					!KEYS.SHIFT &&
+					!KEYS.ALT &&
+					!KEYS.CTRL
+				) {
 					ShortCut.onShortCut({ cmd: 'EXECUTE8' });
 					break;
 				}
@@ -300,7 +307,7 @@ function onMouseUp(event) {
  * Zoom feature
  */
 function onMouseWheel(event) {
-	if (Preferences.quickspell2 && event.deltaY !== 0) {
+	if (Mouse.intersect && Preferences.quickspell2 && ShortCut.__active && event.deltaY !== 0) {
 		ShortCut.onShortCut({ cmd: event.deltaY < 0 ? 'EXECUTE7' : 'EXECUTE6' });
 		return;
 	}
