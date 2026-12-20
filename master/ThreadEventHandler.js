@@ -16445,8 +16445,8 @@
 	*/
 	const { vec3: vec3$1, vec4 } = gl_matrix_default;
 	/**
-	* A lightmap channel as the client draws it: GroundLightmapSet::Build uploads the lightmaps as A4R4G4B4
-	* (TextureFormat 1, SurfaceDX9's PackColorA4R4G4B4 keeps the top four bits), which DX9 samples as n / 15. The
+	* A lightmap channel as the client draws it: the client uploads the lightmaps as A4R4G4B4
+	* (texture format 1, keeping the top four bits), which DX9 samples as n / 15. The
 	* common half shadow (alpha 128) then darkens the ground to 136 / 255, not 128 / 255.
 	*
 	* @param {number} value 0-255
@@ -16683,7 +16683,7 @@
 		}
 		/**
 		* Light of each walkable cell, as RGB: the colour actors are drawn with
-		* (GroundGeometry::InitializeLighting)
+		* (as the client lights them)
 		*
 		* Each walkable cell (two to a ground tile each way) averages five lightmap samples, its own
 		* and the four next to it; a sample is texel (1,1), (5,1), (1,5) or (5,5) of the tile's
@@ -17617,7 +17617,7 @@
 		*/
 		static Box = Box;
 		/**
-		* A mesh vertex's alpha, carrying C3dNode::Prepare's half light: a lit (flat or smooth) model takes
+		* A mesh vertex's alpha, carrying the node's half light: a lit (flat or smooth) model takes
 		* half the light at a texture vertex whose colour is not 0. The model shaders read an alpha of 1.5 or
 		* more as that flag (alpha + 2), which keeps the mesh at 9 floats a vertex.
 		*
@@ -18995,9 +18995,9 @@
 	* Loaders/Imf.js
 	*
 	* Loader for Gravity .imf files: for each layer (0: body, 1: head) of each action and frame of a
-	* job, its priority and its anchor point (CImfRes::Load).
+	* job, its priority and its anchor point.
 	*
-	* The renderer asks which layer has a priority (CImfRes::GetLayer): the head and body swap places
+	* The renderer asks which layer has a priority: the head and body swap places
 	* in the frames where the body comes over the head (sitting, picking up, some attacks).
 	*/
 	var IMF = class {
@@ -20968,15 +20968,15 @@
 	/**
 	* Renderer/Map/ModelLighting.js
 	*
-	* A world model's lighting as C3dActor::Prepare bakes it (ModelLighting.cpp): once, when the map loads, every face
+	* A world model's lighting as the client bakes it: once, when the map loads, every face
 	* corner gets a colour, and the texture is drawn times that colour.
 	*
 	* - flat and smooth: min(max(dot(normal, light), 0) × diffuse + ambient, 1) per channel, times the placement's colour,
-	*   and half of that on a texture vertex the RSM marks as shaded (LitColor);
+	*   and half of that on a texture vertex the RSM marks as shaded;
 	* - unlit (shadeType 0): the placement's colour alone (MODEL_SHADE_UNLIT).
 	*
-	* The placement's colour is the RSW 2.7 record's int (WorldModelRecord::index, -1 = white), stored in
-	* C3dActor::color as B, G, R, A bytes. Its alpha is replaced by the actor's.
+	* The placement's colour is the RSW 2.7 record's int (-1 = white), stored in
+	* the actor's colour as B, G, R, A bytes. Its alpha is replaced by the actor's.
 	*
 	* Static map meshes are 9 floats a vertex (position, normal, uv, alpha; RSM.vertexAlpha adds 2 to the alpha of a
 	* shaded corner). bakeMesh writes the colour over the normal and takes the 2 back out.

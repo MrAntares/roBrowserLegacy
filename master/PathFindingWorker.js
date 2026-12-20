@@ -3,7 +3,7 @@
 	/**
 	* UI/Components/Navigation/NaviPathFinder.js
 	*
-	* The path the client's navigation draws: CPathFinder::FindPath as CNavigationManager::BuildRoute
+	* The path the client's navigation draws: its path finder as the route builder
 	* calls it (a node pool, flag 15). Ties between cells of the same estimate are broken by the order
 	* the neighbours are tried and by the MSVC heap, so both are kept as they are; otherwise the route
 	* would cross the same ground on other cells than Ragexe's.
@@ -347,7 +347,7 @@
 		return [];
 	}
 	/**
-	* The route the client's navigation takes between two cells of the map (CPathFinder::FindPath).
+	* The route the client's navigation takes between two cells of the map.
 	* Only a route that needs one of the map's own warps is left to findPath above.
 	*/
 	function clientPath(startX, startY, endX, endY, mapData) {

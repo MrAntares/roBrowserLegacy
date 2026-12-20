@@ -81299,7 +81299,7 @@ var init_SessionStorage = __esmMin((() => {
 		serverTimeInitialized: false,
 		/**
 		* Synchronized server time in ms with the official 72ms interpolation buffer
-		* (matches CSession::GetServerTime in ClientTiming.cpp).
+		* (matches the client).
 		*
 		* @param {number} [now=Date.now()]
 		* @returns {number}
@@ -81310,7 +81310,7 @@ var init_SessionStorage = __esmMin((() => {
 		},
 		/**
 		* Initialize server clock offset from an authoritative server timestamp
-		* (matches CSession::SetServerTime in ClientTiming.cpp).
+		* (matches the client).
 		*
 		* @param {number} serverTime
 		* @param {number} [now=Date.now()]
@@ -81326,7 +81326,7 @@ var init_SessionStorage = __esmMin((() => {
 		},
 		/**
 		* Smoothly synchronize local clock offset against an inbound server timestamp
-		* (matches CSession::SyncServerTime in ClientTiming.cpp).
+		* (matches the client).
 		*
 		* @param {number} serverTime
 		* @param {number} [now=Date.now()]
@@ -81350,7 +81350,7 @@ var init_SessionStorage = __esmMin((() => {
 			return serverTime + 144 >>> 0;
 		},
 		/**
-		* Record a ping RTT sample (rolling 3-sample average, matches CSession::AddPingSample).
+		* Record a ping RTT sample (rolling 3-sample average, as the client does).
 		*
 		* @param {number} sample
 		* @returns {number}
@@ -81380,8 +81380,8 @@ var init_SessionStorage = __esmMin((() => {
 		},
 		/**
 		* Server-driven skill cooldown & global post-delay timers
-		* (matches CSession::m_requestTimers and CSession::IsRequestReady in Session.cpp:2419-2427).
-		* Global post-delay uses sentinel ID 0x241 (577), matching EFST_POSTDELAY in GameModePackets.cpp:6044-6049.
+		* (matches the client's request timers).
+		* Global post-delay uses sentinel ID 0x241 (577), matching EFST_POSTDELAY.
 		*/
 		GLOBAL_POSTDELAY_ID: 577,
 		SKILL_REQUEST_TOLERANCE_MS: 100,
@@ -81436,8 +81436,8 @@ var init_SessionStorage = __esmMin((() => {
 			this.requestTimers.length = 0;
 		},
 		/**
-		* Check whether a skill request is ready to send, matching desktop CSession::IsRequestReady
-		* (Session.cpp:2419-2427) with the official 100ms early-send tolerance (end - 100 > now).
+		* Check whether a skill request is ready to send, matching the desktop client
+		* with the official 100ms early-send tolerance (end - 100 > now).
 		*
 		* @param {number} skillId
 		* @param {number} [now=Date.now()]
@@ -81479,11 +81479,11 @@ var init_SessionStorage = __esmMin((() => {
 			showBFCounter: false,
 			isBattleField: false
 		},
-		/** CSession::playerTeam: our battleground team (ZC_BATTLEFIELD_NOTIFY_CAMPINFO) */
+		/** The player's team: our battleground team (ZC_BATTLEFIELD_NOTIFY_CAMPINFO) */
 		battleTeam: 0,
-		/** CSession::battleChat: /battlechat sends what is typed to the battleground team */
+		/** Battle chat: /battlechat sends what is typed to the battleground team */
 		battleChat: false,
-		/** CSession::showCameraInfo: the camera info window is on (/viewpointvalue); kept until the page closes */
+		/** Camera info: the camera info window is on (/viewpointvalue); kept until the page closes */
 		showCameraInfo: false,
 		requestCashShop: true,
 		captchaGetIdOnEntityClick: false,
@@ -87002,7 +87002,7 @@ var init_Texture = __esmMin((() => {
 		ctx.putImageData(imageData, 0, 0);
 	};
 	/**
-	* A world texture's pixels as the client keeps them (TextureCache::Create, CTextureDX12::UploadCopy): a texture
+	* A world texture's pixels as the client keeps them: a texture
 	* with an alpha channel (TGA, PNG) in A4R4G4B4, any other in A1R5G5B5. Each channel loses its low bits and the
 	* shader reads it back with the bits repeated (5 bits: v << 3 | v >> 2; 4 bits: v * 17). The pixels whose packed
 	* colour is magenta (0x7C1F, 0xF0F) are cleared.
@@ -87210,7 +87210,7 @@ function loadTexture$9(gl, url, onload, onerror, options) {
 * @param {function} [onerror]
 * @param {object} [options]
 * @param {boolean} [pad] keep the image at its size in the top-left corner of the power-of-two texture, the
-*   rest transparent black, as the client's textures are (CTextureDX9::Upload into AdjustTextureDimensions'
+*   rest transparent black, as the client's textures are (the client's texture upload
 *   size), instead of stretching it over the whole texture
 */
 function uploadTexture(gl, url, alpha, onload, onerror, options, pad = false) {
@@ -87649,7 +87649,7 @@ var init_VerticalFlip = __esmMin((() => {
 }));
 // src/Renderer/Map/Altitude.js
 /**
-* Möller-Trumbore, both sides (IntersectRayTriangle); only hits in front of the origin count
+* Möller-Trumbore, both sides; only hits in front of the origin count
 *
 * @return {boolean}
 */
@@ -87673,7 +87673,7 @@ function rayHitsTriangle(o, d, a, b, c) {
 	return (qx * e2x + qy * e2y + qz * e2z) * inv >= 0;
 }
 /**
-* Whether the ray hits the cell's two triangles (C3dAttr::RayDistance's corners: 0 top left, 1 top right,
+* Whether the ray hits the cell's two triangles (the client's ray corners: 0 top left, 1 top right,
 * 2 bottom left, 3 bottom right; triangles 0-1-2 and 1-3-2)
 */
 function rayHitsCell(o, d, x, y) {
@@ -87830,9 +87830,9 @@ var init_Altitude = __esmMin((() => {
 			return true;
 		}
 		/**
-		* The cell the ray hits first, as the client picks it (CGameMode::PickScreenTerrain, C3dAttr::RayDistance):
+		* The cell the ray hits first, as the client picks it:
 		* each cell is two triangles over its corner heights, split from its top right to its bottom left corner,
-		* tested both sides (IntersectRayTriangle). The cells are walked along the ray, so the first hit is the
+		* tested both sides. The cells are walked along the ray, so the first hit is the
 		* nearest.
 		*
 		* @param {vec3} origin ray origin, world units
@@ -111990,7 +111990,7 @@ async function load$9(luaPath) {
 	return loaded$2;
 }
 /**
-* The sky of a map, as CMapSkyMgr::Apply reads it
+* The sky of a map, as the client reads it
 *
 * @param {string} mapname - `prontera.rsw` or `prontera.gat`
 * @returns {object|null} null without the lua (roBrowser's own table is used instead); a map
@@ -112175,7 +112175,7 @@ async function readRobeAlpha(onEnd) {
 	}
 }
 /**
-* CSession::LoadRobeAlpha: indexes 1 to 999 until one gives robe 0. Lua gives the four values at once (a JS call
+* Loads the robe alphas: indexes 1 to 999 until one gives robe 0. Lua gives the four values at once (a JS call
 * of a lua function keeps only the first), so the list is read in lua.
 *
 * @param {function} onEnd - callback to invoke when loading is complete
@@ -112198,7 +112198,7 @@ function setRobeAlpha(list) {
 	}
 }
 /**
-* CSession::GetRobeAlpha: the robe's alpha now, a triangle wave between `from` and `to` over `period` ms
+* The robe's alpha now, a triangle wave between `from` and `to` over `period` ms
 *
 * @param {number} robe
 * @param {number} now ms (timeGetTime)
@@ -112260,7 +112260,7 @@ function isHelmRobe(robe) {
 	return call$2(state$2.isHelmRobe, state$2.helmCache, robe, [robe], false);
 }
 /**
-* Where the robe goes this frame, as the client's SpriteLayerRenderer puts it
+* Where the robe goes this frame, as the client's sprite layering puts it
 *
 * @returns {string|null} 'none', 'first', 'afterBody', 'last', or null without the lua
 */
@@ -112297,7 +112297,7 @@ var init_RobeLayer = __esmMin((() => {
 	];
 	ALPHA_FILES = ["transparentitem/transparentitem.lub", "transparentitem/transparentitem_f.lub"];
 	state$2 = {
-		/** @type {Map<number, {from: number, to: number, period: number}>} CSession::m_robeAlpha */
+		/** @type {Map<number, {from: number, to: number, period: number}>} */
 		robeAlpha: /* @__PURE__ */ new Map(),
 		drawOnTop: null,
 		isTopLayer: null,
@@ -112845,7 +112845,7 @@ async function load$6(luaPath) {
 	return loaded$1;
 }
 /**
-* The shadow size of a job (CSession::GetNpcLocationRadius)
+* The shadow size of a job
 *
 * @param {number} job - the riding job while riding
 * @returns {number}
@@ -113007,7 +113007,7 @@ function fetchFile$3(path) {
 	});
 }
 /**
-* CChampionMonsterMgr::AddItem: a job's size (the first one kept, as std::map::insert does)
+* AddItem: a job's size (the first one kept, as std::map::insert does)
 *
 * @param {number} job
 * @param {number} size
@@ -113019,7 +113019,7 @@ function addItem$2(job, size) {
 	});
 }
 /**
-* CChampionMonsterMgr::AddEffect: an effect for a job that has a size (ignored otherwise)
+* AddEffect: an effect for a job that has a size (ignored otherwise)
 *
 * @param {number} job
 * @param {number} effect
@@ -113080,7 +113080,7 @@ async function load$5(files = FILES$3) {
 	return loaded;
 }
 /**
-* CChampionMonsterMgr::IsChampion
+* Whether the job is listed (a champion monster)
 *
 * @param {number} job
 * @returns {boolean}
@@ -113089,7 +113089,7 @@ function isChampion(job) {
 	return items.has(job);
 }
 /**
-* CChampionMonsterMgr::GetValue: the job's size, 0 when it has none
+* GetValue: the job's size, 0 when it has none
 *
 * @param {number} job
 * @returns {number}
@@ -113109,7 +113109,7 @@ function getEffects(job) {
 	return item ? item.effects : [];
 }
 /**
-* CChampionMonsterMgr::ApplyEffects: start the job's effects the actor lacks while it is shown and not
+* Start the job's effects the actor lacks while it is shown and not
 * cloaked, delete them otherwise
 *
 * @param {number} job
@@ -113206,7 +113206,7 @@ function toInt16$1(value) {
 	return (Math.trunc(value) + 32768 & 65535) - 32768;
 }
 /**
-* The key the client looks a map up by (CSession::GetMapViewParameters): an instance copy `xxxx1@name` loses the
+* The key the client looks a map up by: an instance copy `xxxx1@name` loses the
 * three characters four before its '@'
 *
 * @param {string} mapname `prontera.rsw` or `prontera.gat`
@@ -144948,7 +144948,7 @@ function _levelEntries(value) {
 	return [];
 }
 /**
-* CSession::LoadSkillDelayList: one row per level up to the skill's MaxLv,
+* One row per level up to the skill's MaxLv,
 * each holding the four delays (ms) the table gives for it, and the sum of
 * the skill's SkillFlag values.
 *
@@ -144981,7 +144981,7 @@ function getSkillDelayList(skillId, { elementalSize = 0 } = {}) {
 	};
 }
 /**
-* CSession::GetElementalSize: 1 small, 2 medium, 3 large (and the Elemental
+* The elemental's size: 1 small, 2 medium, 3 large (and the Elemental
 * Master's spirits), 0 for anything else
 *
 * @param {number} job - the elemental actor's job
@@ -147292,7 +147292,7 @@ var init_SelectPackageItemTable = __esmMin((() => {
 	_packages$1 = /* @__PURE__ */ new Map();
 	SelectPackageItemTable = {
 		/**
-		* LoadTable: one tab per PackageTbl[box][tab], named by TabNameTbl
+		* One tab per PackageTbl[box][tab], named by TabNameTbl
 		*
 		* @param {object} data - SelectPackageItemData
 		*/
@@ -147327,7 +147327,7 @@ var init_SelectPackageItemTable = __esmMin((() => {
 		},
 		/**
 		* @param {number} itemId
-		* @return {PackageTab[]}
+		* @return {PackageBoxTab[]}
 		*/
 		get(itemId) {
 			return _packages$1.get(itemId) || [];
@@ -148303,7 +148303,7 @@ var init_Ground$2 = __esmMin((() => {
 // src/Renderer/Map/Ground.fs?raw
 var Ground_default$1;
 var init_Ground$1 = __esmMin((() => {
-	Ground_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nin vec2 vLightmapCoord;\r\nin vec2 vTileColorCoord;\r\nin float vLightWeighting;\r\nout vec4 fragColor;\r\n\r\nuniform sampler2D uDiffuse;\r\nuniform sampler2D uLightmap;\r\nuniform sampler2D uTileColor;\r\nuniform bool uLightMapUse;\r\nuniform bool uPosterize;\r\nuniform bool uGammaCorrection;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\nuniform vec3  uLightAmbient;\r\nuniform vec3  uLightDiffuse;\r\nuniform float uLightOpacity;\r\nuniform vec3  uLightDirection;\r\nuniform vec3 uLightEnv;\r\n\r\nvec3 posterize(vec3 c) {\r\n    c *= 255.0;\r\n    c = floor(c / 16.0) * 16.0;\r\n    c /= 255.0;\r\n    return c;\r\n}\r\n\r\nvoid main(void) {\r\n    vec4 textureSample = texture(uDiffuse, vTextureCoord.st);\r\n    // CRendererDX9::DrawQueues: the ground is alpha tested at 207 on its texture's alpha (stage 0 selects it), not\r\n    // blended\r\n    if (floor(textureSample.a * 255.0 + 0.5) < 207.0)\r\n        discard;\r\n    textureSample.a = 1.0;\r\n\r\n    // the tile colour is the vertex colour: it tints, its alpha is not used\r\n    if (vTileColorCoord.st != vec2(0.0,0.0)) {\r\n        textureSample.rgb *= texture( uTileColor, vTileColorCoord.st).rgb;\r\n    }\r\n\r\n    vec3 color = (vLightWeighting * uLightDiffuse + uLightAmbient);\r\n    textureSample.rgb *= clamp(color, 0.0, 1.0);\r\n    textureSample.rgb *= clamp(uLightEnv, 0.0, 1.0);\r\n\r\n    if (uLightMapUse) {\r\n        vec4 lightmap = texture( uLightmap, vLightmapCoord.st);\r\n        if(uPosterize) {\r\n            lightmap.rgb = posterize(lightmap.rgb);\r\n        } else if(uGammaCorrection){\r\n            lightmap.rgb = pow(lightmap.rgb, vec3(1.1));\r\n        }\r\n        textureSample.rgb *= lightmap.a;\r\n        textureSample.rgb += clamp(lightmap.rgb, 0.0, 1.0);\r\n    }\r\n\r\n    fragColor = textureSample;\r\n\r\n    if (uFogUse) {\r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n        float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);\r\n        fragColor    = mix( fragColor, vec4(uFogColor, fragColor.w), fogFactor );\r\n    }\r\n\r\n}";
+	Ground_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nin vec2 vLightmapCoord;\r\nin vec2 vTileColorCoord;\r\nin float vLightWeighting;\r\nout vec4 fragColor;\r\n\r\nuniform sampler2D uDiffuse;\r\nuniform sampler2D uLightmap;\r\nuniform sampler2D uTileColor;\r\nuniform bool uLightMapUse;\r\nuniform bool uPosterize;\r\nuniform bool uGammaCorrection;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\nuniform vec3  uLightAmbient;\r\nuniform vec3  uLightDiffuse;\r\nuniform float uLightOpacity;\r\nuniform vec3  uLightDirection;\r\nuniform vec3 uLightEnv;\r\n\r\nvec3 posterize(vec3 c) {\r\n    c *= 255.0;\r\n    c = floor(c / 16.0) * 16.0;\r\n    c /= 255.0;\r\n    return c;\r\n}\r\n\r\nvoid main(void) {\r\n    vec4 textureSample = texture(uDiffuse, vTextureCoord.st);\r\n    // as the client draws it: the ground is alpha tested at 207 on its texture's alpha (stage 0 selects it), not\r\n    // blended\r\n    if (floor(textureSample.a * 255.0 + 0.5) < 207.0)\r\n        discard;\r\n    textureSample.a = 1.0;\r\n\r\n    // the tile colour is the vertex colour: it tints, its alpha is not used\r\n    if (vTileColorCoord.st != vec2(0.0,0.0)) {\r\n        textureSample.rgb *= texture( uTileColor, vTileColorCoord.st).rgb;\r\n    }\r\n\r\n    vec3 color = (vLightWeighting * uLightDiffuse + uLightAmbient);\r\n    textureSample.rgb *= clamp(color, 0.0, 1.0);\r\n    textureSample.rgb *= clamp(uLightEnv, 0.0, 1.0);\r\n\r\n    if (uLightMapUse) {\r\n        vec4 lightmap = texture( uLightmap, vLightmapCoord.st);\r\n        if(uPosterize) {\r\n            lightmap.rgb = posterize(lightmap.rgb);\r\n        } else if(uGammaCorrection){\r\n            lightmap.rgb = pow(lightmap.rgb, vec3(1.1));\r\n        }\r\n        textureSample.rgb *= lightmap.a;\r\n        textureSample.rgb += clamp(lightmap.rgb, 0.0, 1.0);\r\n    }\r\n\r\n    fragColor = textureSample;\r\n\r\n    if (uFogUse) {\r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n        float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);\r\n        fragColor    = mix( fragColor, vec4(uFogColor, fragColor.w), fogFactor );\r\n    }\r\n\r\n}";
 }));
 // src/Renderer/Map/Ground.js
 /**
@@ -148534,7 +148534,7 @@ function free$8(gl) {
 */
 /**
 * RGB light of the walkable cell at a position, white with the lightmap off
-* (CRenderObject::PrepareSprite with GroundGeometry::Lighting)
+* (the sprite's lighting from the ground)
 *
 * @param {number} x - GAT position, cell centres on whole numbers
 * @param {number} y
@@ -149015,12 +149015,12 @@ var init_SpriteAtlas = __esmMin((() => {
 // src/Renderer/SpriteBatch.vs?raw
 var SpriteBatch_default$1;
 var init_SpriteBatch$2 = __esmMin((() => {
-	SpriteBatch_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\n// The quad, shared by every sprite\r\nin vec2 aPosition;\r\nin vec2 aTextureCoord;\r\n\r\n// One sprite per instance; see SpriteBatch.js for how these are packed\r\nin vec4 aPositionZIndex;  // xyz world position, w zIndex\r\nin vec4 aOffsetSize;      // xy offset, zw size (both in world units)\r\nin vec4 aColor;\r\nin vec4 aUV;              // xy top-left, zw bottom-right, in the texture\r\nin vec4 aAngleDepthShadowCap; // angle (degrees), depth, shadow, padding\r\nin vec3 aSource;          // where the pixels are, atlas layer, palette row (see SpriteBatch.js)\r\n\r\nout vec2 vTextureCoord;\r\nflat out vec4 vUV;\r\nflat out vec4 vColor;\r\nflat out float vShadow;\r\nflat out vec3 vSource;    // source, atlas layer, palette row\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uViewModelMat;\r\nuniform mat4 uProjectionMat;\r\n\r\nuniform float uCameraZoom;\r\nuniform bool  uDisableDepthCorrection;\r\nuniform float uSpriteDepthSlope; // see SpriteRenderer.vs\r\nuniform vec3  uSpriteRhwBias;    // the client's rhw bias: per sprite, per layer, times the actor's rhw (client units)\r\n\r\n// The same as SpriteRenderer.vs, with the per-sprite uniforms read from the instance.\r\nmat4 Project( mat4 mat, vec3 pos) {\r\n\r\n    // xyz = x(-z)y + middle of cell (0.5)\r\n    float x =  pos.x + 0.5;\r\n    float y = -pos.z;\r\n    float z =  pos.y + 0.5;\r\n\r\n    // Matrix translation\r\n    mat[3].x += mat[0].x * x + mat[1].x * y + mat[2].x * z;\r\n    mat[3].y += mat[0].y * x + mat[1].y * y + mat[2].y * z;\r\n    mat[3].z += (mat[0].z * x + mat[1].z * y + mat[2].z * z);\r\n    mat[3].w += mat[0].w * x + mat[1].w * y + mat[2].w * z;\r\n\r\n    // Spherical billboard\r\n    mat[0].xyz = vec3( 1.0, 0.0, 0.0 );\r\n    mat[1].xyz = vec3( 0.0, 1.0, 0.0 );\r\n    mat[2].xyz = vec3( 0.0, 0.0, 1.0 );\r\n\r\n    return mat;\r\n}\r\n\r\n// The same as SpriteRenderer.vs: the depth (NDC) CRenderObject::PrepareSprite gives a point of the sprite\r\n// The client's sprite layer index (CRenderObject::PrepareSprite's layer: body 0, head 1, ...): entities\r\n// number their layers from zIndex 150 (after the effects), the rest from 1. Not the zIndex itself, which\r\n// would put every entity sprite 15 layers nearer than the client does, in front of what the client draws\r\n// over it (a Sura's front spirit spheres, say).\r\nfloat spriteLayer(float zIndex) {\r\n    return zIndex >= 150.0 ? zIndex - 150.0 : zIndex - 1.0;\r\n}\r\n\r\n// An entity's sprites (zIndex 150 on, and the halo and ghosts drawn under it from 50) keep the zIndex push only\r\n// relative to the body's 150: clientSpriteDepth already is the client's depth, and the whole push put the body\r\n// about two client units nearer than the client does, in front of the effects the client draws over its lower\r\n// half (Heal's column over the robe, CHealEffect)\r\nfloat entityZindexBase(float zIndex) {\r\n    return zIndex >= 50.0 ? 150.0 : 0.0;\r\n}\r\n\r\nfloat clientSpriteDepth(vec4 viewCenter, float layer) {\r\n    vec4 centerClip = uProjectionMat * viewCenter;\r\n    float below = centerClip.y / centerClip.w - gl_Position.y / gl_Position.w;\r\n    float depth = max(-viewCenter.z + below * uSpriteDepthSlope, 0.000001);\r\n    // its rhw is then raised by (layer + 3) * g_cameraScaleY + distanceScale * g_cameraScaleX, distanceScale\r\n    // going with the actor's own rhw: a sprite lies a few client units (5 a world unit) nearer than its\r\n    // place, in front of the effects drawn at the actor\r\n    float rhw = 0.2 / depth + uSpriteRhwBias.x + uSpriteRhwBias.y * clamp(layer, 0.0, 15.0)\r\n        + uSpriteRhwBias.z * 0.2 / max(-viewCenter.z, 0.000001);\r\n    depth = 0.2 / rhw;\r\n    return (uProjectionMat[2][2] * -depth + uProjectionMat[3][2]) / depth;\r\n}\r\n\r\nvoid main(void) {\r\n    // Rotation, as mat4.rotateZ(-angle) in SpriteRenderer.js\r\n    float angle = -aAngleDepthShadowCap.x / 180.0 * 3.14159265358979;\r\n    float c = cos(angle);\r\n    float s = sin(angle);\r\n    vec2 scaled = aPosition * aOffsetSize.zw;\r\n    vec4 position = vec4( c * scaled.x - s * scaled.y, s * scaled.x + c * scaled.y, 0.0, 1.0 );\r\n    position.x   += aOffsetSize.x;\r\n    position.y   -= aOffsetSize.y + 0.5;\r\n\r\n    mat4 modelView = Project(uModelViewMat, aPositionZIndex.xyz);\r\n    vec4 viewPosition = modelView * position;\r\n    vec4 viewCenter   = modelView * vec4( 0.0, 0.0, 0.0, 1.0 );\r\n\r\n    gl_Position = uProjectionMat * viewPosition;\r\n\r\n    float zIndexPush = aPositionZIndex.w;\r\n    if (!uDisableDepthCorrection) {\r\n        // See SpriteRenderer.vs\r\n        gl_Position.z = clientSpriteDepth(viewCenter, spriteLayer(aPositionZIndex.w)) * gl_Position.w;\r\n        zIndexPush -= entityZindexBase(aPositionZIndex.w);\r\n    }\r\n    gl_Position.z -= (zIndexPush * 0.01 + aAngleDepthShadowCap.y) / max(uCameraZoom, 1.0);\r\n\r\n    vTextureCoord = aTextureCoord;\r\n    vUV     = aUV;\r\n    vColor  = aColor;\r\n    vShadow = aAngleDepthShadowCap.z;\r\n    vSource = aSource;\r\n}";
+	SpriteBatch_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\n// The quad, shared by every sprite\r\nin vec2 aPosition;\r\nin vec2 aTextureCoord;\r\n\r\n// One sprite per instance; see SpriteBatch.js for how these are packed\r\nin vec4 aPositionZIndex;  // xyz world position, w zIndex\r\nin vec4 aOffsetSize;      // xy offset, zw size (both in world units)\r\nin vec4 aColor;\r\nin vec4 aUV;              // xy top-left, zw bottom-right, in the texture\r\nin vec4 aAngleDepthShadowCap; // angle (degrees), depth, shadow, padding\r\nin vec3 aSource;          // where the pixels are, atlas layer, palette row (see SpriteBatch.js)\r\n\r\nout vec2 vTextureCoord;\r\nflat out vec4 vUV;\r\nflat out vec4 vColor;\r\nflat out float vShadow;\r\nflat out vec3 vSource;    // source, atlas layer, palette row\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uViewModelMat;\r\nuniform mat4 uProjectionMat;\r\n\r\nuniform float uCameraZoom;\r\nuniform bool  uDisableDepthCorrection;\r\nuniform float uSpriteDepthSlope; // see SpriteRenderer.vs\r\nuniform vec3  uSpriteRhwBias;    // the client's rhw bias: per sprite, per layer, times the actor's rhw (client units)\r\n\r\n// The same as SpriteRenderer.vs, with the per-sprite uniforms read from the instance.\r\nmat4 Project( mat4 mat, vec3 pos) {\r\n\r\n    // xyz = x(-z)y + middle of cell (0.5)\r\n    float x =  pos.x + 0.5;\r\n    float y = -pos.z;\r\n    float z =  pos.y + 0.5;\r\n\r\n    // Matrix translation\r\n    mat[3].x += mat[0].x * x + mat[1].x * y + mat[2].x * z;\r\n    mat[3].y += mat[0].y * x + mat[1].y * y + mat[2].y * z;\r\n    mat[3].z += (mat[0].z * x + mat[1].z * y + mat[2].z * z);\r\n    mat[3].w += mat[0].w * x + mat[1].w * y + mat[2].w * z;\r\n\r\n    // Spherical billboard\r\n    mat[0].xyz = vec3( 1.0, 0.0, 0.0 );\r\n    mat[1].xyz = vec3( 0.0, 1.0, 0.0 );\r\n    mat[2].xyz = vec3( 0.0, 0.0, 1.0 );\r\n\r\n    return mat;\r\n}\r\n\r\n// The same as SpriteRenderer.vs: the depth (NDC) the client gives a point of the sprite\r\n// The client's sprite layer index (body 0, head 1, ...): entities\r\n// number their layers from zIndex 150 (after the effects), the rest from 1. Not the zIndex itself, which\r\n// would put every entity sprite 15 layers nearer than the client does, in front of what the client draws\r\n// over it (a Sura's front spirit spheres, say).\r\nfloat spriteLayer(float zIndex) {\r\n    return zIndex >= 150.0 ? zIndex - 150.0 : zIndex - 1.0;\r\n}\r\n\r\n// An entity's sprites (zIndex 150 on, and the halo and ghosts drawn under it from 50) keep the zIndex push only\r\n// relative to the body's 150: clientSpriteDepth already is the client's depth, and the whole push put the body\r\n// about two client units nearer than the client does, in front of the effects the client draws over its lower\r\n// half (Heal's column over the robe)\r\nfloat entityZindexBase(float zIndex) {\r\n    return zIndex >= 50.0 ? 150.0 : 0.0;\r\n}\r\n\r\nfloat clientSpriteDepth(vec4 viewCenter, float layer) {\r\n    vec4 centerClip = uProjectionMat * viewCenter;\r\n    float below = centerClip.y / centerClip.w - gl_Position.y / gl_Position.w;\r\n    float depth = max(-viewCenter.z + below * uSpriteDepthSlope, 0.000001);\r\n    // its rhw is then raised by (layer + 3) * the camera's Y scale + distanceScale * its X scale, distanceScale\r\n    // going with the actor's own rhw: a sprite lies a few client units (5 a world unit) nearer than its\r\n    // place, in front of the effects drawn at the actor\r\n    float rhw = 0.2 / depth + uSpriteRhwBias.x + uSpriteRhwBias.y * clamp(layer, 0.0, 15.0)\r\n        + uSpriteRhwBias.z * 0.2 / max(-viewCenter.z, 0.000001);\r\n    depth = 0.2 / rhw;\r\n    return (uProjectionMat[2][2] * -depth + uProjectionMat[3][2]) / depth;\r\n}\r\n\r\nvoid main(void) {\r\n    // Rotation, as mat4.rotateZ(-angle) in SpriteRenderer.js\r\n    float angle = -aAngleDepthShadowCap.x / 180.0 * 3.14159265358979;\r\n    float c = cos(angle);\r\n    float s = sin(angle);\r\n    vec2 scaled = aPosition * aOffsetSize.zw;\r\n    vec4 position = vec4( c * scaled.x - s * scaled.y, s * scaled.x + c * scaled.y, 0.0, 1.0 );\r\n    position.x   += aOffsetSize.x;\r\n    position.y   -= aOffsetSize.y + 0.5;\r\n\r\n    mat4 modelView = Project(uModelViewMat, aPositionZIndex.xyz);\r\n    vec4 viewPosition = modelView * position;\r\n    vec4 viewCenter   = modelView * vec4( 0.0, 0.0, 0.0, 1.0 );\r\n\r\n    gl_Position = uProjectionMat * viewPosition;\r\n\r\n    float zIndexPush = aPositionZIndex.w;\r\n    if (!uDisableDepthCorrection) {\r\n        // See SpriteRenderer.vs\r\n        gl_Position.z = clientSpriteDepth(viewCenter, spriteLayer(aPositionZIndex.w)) * gl_Position.w;\r\n        zIndexPush -= entityZindexBase(aPositionZIndex.w);\r\n    }\r\n    gl_Position.z -= (zIndexPush * 0.01 + aAngleDepthShadowCap.y) / max(uCameraZoom, 1.0);\r\n\r\n    vTextureCoord = aTextureCoord;\r\n    vUV     = aUV;\r\n    vColor  = aColor;\r\n    vShadow = aAngleDepthShadowCap.z;\r\n    vSource = aSource;\r\n}";
 }));
 // src/Renderer/SpriteBatch.fs?raw
 var SpriteBatch_default;
 var init_SpriteBatch$1 = __esmMin((() => {
-	SpriteBatch_default = "#version 300 es\r\nprecision highp float;\r\nprecision highp sampler2DArray;\r\n\r\nin vec2 vTextureCoord;  // 0..1 across the frame, as in SpriteRenderer.fs\r\nflat in vec4 vUV;       // the frame's rectangle in the texture\r\nflat in vec4 vColor;\r\nflat in float vShadow;\r\nflat in vec3 vSource;   // source, atlas layer, palette row (see SpriteBatch.js)\r\nout vec4 fragColor;\r\n\r\n// The sprite's own texture and palette (source 0, palette row -2)\r\nuniform sampler2D uDiffuse;\r\nuniform sampler2D uPalette;\r\nuniform vec2 uTextSize;\r\n\r\n// The shared atlas (SpriteAtlas.js)\r\nuniform sampler2DArray uIndexAtlas;\r\nuniform sampler2DArray uRGBAAtlas;\r\nuniform sampler2D uPaletteAtlas;\r\nuniform vec2 uIndexAtlasSize;\r\n\r\n// The client's depth-sorted alpha queue (CRendererDX9::DrawDepthSortedAlphaQueue) is drawn twice, against an\r\n// alpha reference of 159: 1 keeps the fragments at or over it, 2 those under it, 0 every fragment\r\nuniform int uAlphaPass;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\n// Where a point of the frame (0..1) is in the texture\r\nvec2 toTexture(vec2 uv) {\r\n    return mix(vUV.xy, vUV.zw, uv);\r\n}\r\n\r\n// One texel of the frame, as NEAREST with CLAMP_TO_EDGE picks it on the\r\n// frame's own texture. Done in the frame's texels, not the atlas's, so the\r\n// rounding is the frame's: a sample that falls on a texel's edge picks the\r\n// same side it did before.\r\nfloat fetchIndex(vec2 uv, vec2 size, vec2 origin) {\r\n    ivec2 texel = ivec2(origin + clamp(floor(uv * size), vec2(0.0), size - 1.0));\r\n    if (vSource.x > 0.5) {\r\n        return texelFetch(uIndexAtlas, ivec3(texel, int(vSource.y + 0.5)), 0).x;\r\n    }\r\n    return texelFetch(uDiffuse, texel, 0).x;\r\n}\r\n\r\n// A palette colour; index is the texel's value, k / 255. On its own texture,\r\n// texture(LUT, vec2(index, 1.0)) reads colour k, except for 255: 1.0 wraps\r\n// around (palette textures REPEAT) and reads colour 0. The atlas does the same.\r\nvec4 lookup(float index) {\r\n    if (vSource.z > -0.5) {\r\n        int k = int(index * 255.0 + 0.5);\r\n        return vec4(texelFetch(uPaletteAtlas, ivec2(k == 255 ? 0 : k, int(vSource.z + 0.5)), 0).rgb, 1.0);\r\n    }\r\n    return vec4(texture(uPalette, vec2(index, 1.0)).rgb, 1.0);\r\n}\r\n\r\n// The same as SpriteRenderer.fs, on the frame's own coordinates.\r\nvec4 bilinearSample(vec2 uv) {\r\n    vec2 atlasSize = vSource.x > 0.5 ? uIndexAtlasSize : uTextSize * 0.5;\r\n    vec2 size      = floor((vUV.zw - vUV.xy) * atlasSize + 0.5);\r\n    vec2 origin    = floor(vUV.xy * atlasSize + 0.5);\r\n    vec2 textSize  = size * 2.0;\r\n    vec2 TextInterval = 1.0 / textSize;\r\n\r\n    float tlLUT = fetchIndex(uv, size, origin);\r\n    float trLUT = fetchIndex(uv + vec2(TextInterval.x, 0.0), size, origin);\r\n    float blLUT = fetchIndex(uv + vec2(0.0, TextInterval.y), size, origin);\r\n    float brLUT = fetchIndex(uv + TextInterval, size, origin);\r\n\r\n    vec4 transparent = vec4( 0.0, 0.0, 0.0, 0.0);\r\n\r\n    vec4 tl = tlLUT == 0.0 ? transparent : lookup(tlLUT);\r\n    vec4 tr = trLUT == 0.0 ? transparent : lookup(trLUT);\r\n    vec4 bl = blLUT == 0.0 ? transparent : lookup(blLUT);\r\n    vec4 br = brLUT == 0.0 ? transparent : lookup(brLUT);\r\n\r\n    vec2 f  = fract( uv.xy * textSize );\r\n    vec4 tA = mix( tl, tr, f.x );\r\n    vec4 tB = mix( bl, br, f.x );\r\n\r\n    return mix( tA, tB, f.y );\r\n}\r\n\r\n\r\nvoid main(void) {\r\n\r\n    // Don't render if it's not shown.\r\n    if (vColor.a == 0.0) {\r\n        discard;\r\n    }\r\n\r\n    // Calculate texture\r\n    vec4 textureSample;\r\n    if (abs(vSource.z + 1.0) > 0.5) { // a palette: not -1\r\n        textureSample = bilinearSample( vTextureCoord );\r\n    }\r\n    else if (vSource.x > 1.5) {\r\n        textureSample = texture( uRGBAAtlas, vec3(toTexture(vTextureCoord.st), vSource.y) );\r\n    }\r\n    else {\r\n        textureSample = texture( uDiffuse, toTexture(vTextureCoord.st) );\r\n    }\r\n\r\n    // No alpha, skip.\r\n    if ( textureSample.a == 0.0 )\r\n        discard;\r\n\r\n    // Apply shadow, apply color\r\n    textureSample.rgb   *= vShadow;\r\n    fragColor   = textureSample * vColor;\r\n\r\n    // D3D's alpha test, on the 8-bit alpha\r\n    if (uAlphaPass != 0) {\r\n        bool high = floor(fragColor.a * 255.0 + 0.5) >= 159.0;\r\n        if (high != (uAlphaPass == 1)) {\r\n            discard;\r\n        }\r\n    }\r\n\r\n    // Fog feature\r\n    if (uFogUse) {\r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n        float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);\r\n        fragColor    = mix( fragColor, vec4( uFogColor, fragColor.w ), fogFactor );\r\n    }\r\n}\r\n";
+	SpriteBatch_default = "#version 300 es\r\nprecision highp float;\r\nprecision highp sampler2DArray;\r\n\r\nin vec2 vTextureCoord;  // 0..1 across the frame, as in SpriteRenderer.fs\r\nflat in vec4 vUV;       // the frame's rectangle in the texture\r\nflat in vec4 vColor;\r\nflat in float vShadow;\r\nflat in vec3 vSource;   // source, atlas layer, palette row (see SpriteBatch.js)\r\nout vec4 fragColor;\r\n\r\n// The sprite's own texture and palette (source 0, palette row -2)\r\nuniform sampler2D uDiffuse;\r\nuniform sampler2D uPalette;\r\nuniform vec2 uTextSize;\r\n\r\n// The shared atlas (SpriteAtlas.js)\r\nuniform sampler2DArray uIndexAtlas;\r\nuniform sampler2DArray uRGBAAtlas;\r\nuniform sampler2D uPaletteAtlas;\r\nuniform vec2 uIndexAtlasSize;\r\n\r\n// The client's depth-sorted alpha queue is drawn twice, against an\r\n// alpha reference of 159: 1 keeps the fragments at or over it, 2 those under it, 0 every fragment\r\nuniform int uAlphaPass;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\n// Where a point of the frame (0..1) is in the texture\r\nvec2 toTexture(vec2 uv) {\r\n    return mix(vUV.xy, vUV.zw, uv);\r\n}\r\n\r\n// One texel of the frame, as NEAREST with CLAMP_TO_EDGE picks it on the\r\n// frame's own texture. Done in the frame's texels, not the atlas's, so the\r\n// rounding is the frame's: a sample that falls on a texel's edge picks the\r\n// same side it did before.\r\nfloat fetchIndex(vec2 uv, vec2 size, vec2 origin) {\r\n    ivec2 texel = ivec2(origin + clamp(floor(uv * size), vec2(0.0), size - 1.0));\r\n    if (vSource.x > 0.5) {\r\n        return texelFetch(uIndexAtlas, ivec3(texel, int(vSource.y + 0.5)), 0).x;\r\n    }\r\n    return texelFetch(uDiffuse, texel, 0).x;\r\n}\r\n\r\n// A palette colour; index is the texel's value, k / 255. On its own texture,\r\n// texture(LUT, vec2(index, 1.0)) reads colour k, except for 255: 1.0 wraps\r\n// around (palette textures REPEAT) and reads colour 0. The atlas does the same.\r\nvec4 lookup(float index) {\r\n    if (vSource.z > -0.5) {\r\n        int k = int(index * 255.0 + 0.5);\r\n        return vec4(texelFetch(uPaletteAtlas, ivec2(k == 255 ? 0 : k, int(vSource.z + 0.5)), 0).rgb, 1.0);\r\n    }\r\n    return vec4(texture(uPalette, vec2(index, 1.0)).rgb, 1.0);\r\n}\r\n\r\n// The same as SpriteRenderer.fs, on the frame's own coordinates.\r\nvec4 bilinearSample(vec2 uv) {\r\n    vec2 atlasSize = vSource.x > 0.5 ? uIndexAtlasSize : uTextSize * 0.5;\r\n    vec2 size      = floor((vUV.zw - vUV.xy) * atlasSize + 0.5);\r\n    vec2 origin    = floor(vUV.xy * atlasSize + 0.5);\r\n    vec2 textSize  = size * 2.0;\r\n    vec2 TextInterval = 1.0 / textSize;\r\n\r\n    float tlLUT = fetchIndex(uv, size, origin);\r\n    float trLUT = fetchIndex(uv + vec2(TextInterval.x, 0.0), size, origin);\r\n    float blLUT = fetchIndex(uv + vec2(0.0, TextInterval.y), size, origin);\r\n    float brLUT = fetchIndex(uv + TextInterval, size, origin);\r\n\r\n    vec4 transparent = vec4( 0.0, 0.0, 0.0, 0.0);\r\n\r\n    vec4 tl = tlLUT == 0.0 ? transparent : lookup(tlLUT);\r\n    vec4 tr = trLUT == 0.0 ? transparent : lookup(trLUT);\r\n    vec4 bl = blLUT == 0.0 ? transparent : lookup(blLUT);\r\n    vec4 br = brLUT == 0.0 ? transparent : lookup(brLUT);\r\n\r\n    vec2 f  = fract( uv.xy * textSize );\r\n    vec4 tA = mix( tl, tr, f.x );\r\n    vec4 tB = mix( bl, br, f.x );\r\n\r\n    return mix( tA, tB, f.y );\r\n}\r\n\r\n\r\nvoid main(void) {\r\n\r\n    // Don't render if it's not shown.\r\n    if (vColor.a == 0.0) {\r\n        discard;\r\n    }\r\n\r\n    // Calculate texture\r\n    vec4 textureSample;\r\n    if (abs(vSource.z + 1.0) > 0.5) { // a palette: not -1\r\n        textureSample = bilinearSample( vTextureCoord );\r\n    }\r\n    else if (vSource.x > 1.5) {\r\n        textureSample = texture( uRGBAAtlas, vec3(toTexture(vTextureCoord.st), vSource.y) );\r\n    }\r\n    else {\r\n        textureSample = texture( uDiffuse, toTexture(vTextureCoord.st) );\r\n    }\r\n\r\n    // No alpha, skip.\r\n    if ( textureSample.a == 0.0 )\r\n        discard;\r\n\r\n    // Apply shadow, apply color\r\n    textureSample.rgb   *= vShadow;\r\n    fragColor   = textureSample * vColor;\r\n\r\n    // D3D's alpha test, on the 8-bit alpha\r\n    if (uAlphaPass != 0) {\r\n        bool high = floor(fragColor.a * 255.0 + 0.5) >= 159.0;\r\n        if (high != (uAlphaPass == 1)) {\r\n            discard;\r\n        }\r\n    }\r\n\r\n    // Fog feature\r\n    if (uFogUse) {\r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n        float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);\r\n        fragColor    = mix( fragColor, vec4( uFogColor, fragColor.w ), fogFactor );\r\n    }\r\n}\r\n";
 }));
 // src/Renderer/SpriteBatch.js
 /**
@@ -149390,8 +149390,8 @@ var init_SpriteBatch = __esmMin((() => {
 			* @param {object} queue
 			* @param {number} base its first instance in the upload
 			* @param {number} pass 0 every fragment as recorded; 1 the fragments at or over the client's 159, as
-			* recorded; 2 those under it, without depth (CRendererDX9::DrawDepthSortedAlphaQueue). An additive run
-			* is drawn whole in the first pass: the client queues it apart (DrawDepthSortedAdditiveQueue).
+			* recorded; 2 those under it, without depth. An additive run
+			* is drawn whole in the first pass: the client queues it apart.
 			*/
 			const play = (queue, base, pass) => {
 				let blend = _glState.blendOne;
@@ -149459,7 +149459,7 @@ var init_SpriteBatch = __esmMin((() => {
 // src/Renderer/SpriteRenderer.vs?raw
 var SpriteRenderer_default$1;
 var init_SpriteRenderer$2 = __esmMin((() => {
-	SpriteRenderer_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 aPosition;\r\nin vec2 aTextureCoord;\r\n\r\nout vec2 vTextureCoord;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uViewModelMat;\r\nuniform mat4 uProjectionMat;\r\n\r\nuniform float uCameraZoom;\r\nuniform float uCameraLatitude;\r\n\r\nuniform vec2 uSpriteRendererSize;\r\nuniform vec2 uSpriteRendererOffset;\r\nuniform mat4 uSpriteRendererAngle;\r\nuniform vec3 uSpriteRendererPosition;\r\nuniform float uSpriteRendererDepth;\r\nuniform float uSpriteRendererZindex;\r\nuniform bool  uDisableDepthCorrection;\r\nuniform float uSpriteDepthSlope;  // the client's g_tangent per NDC unit of screen height, in world units\r\nuniform vec3  uSpriteRhwBias;    // the client's rhw bias: per sprite, per layer, times the actor's rhw (client units)\r\n\r\nmat4 Project( mat4 mat, vec3 pos) {\r\n\r\n    // xyz = x(-z)y + middle of cell (0.5)\r\n    float x =  pos.x + 0.5;\r\n    float y = -pos.z;\r\n    float z =  pos.y + 0.5;\r\n\r\n    // Matrix translation\r\n    mat[3].x += mat[0].x * x + mat[1].x * y + mat[2].x * z;\r\n    mat[3].y += mat[0].y * x + mat[1].y * y + mat[2].y * z;\r\n    mat[3].z += (mat[0].z * x + mat[1].z * y + mat[2].z * z);\r\n    mat[3].w += mat[0].w * x + mat[1].w * y + mat[2].w * z;\r\n\r\n    // Spherical billboard\r\n    mat[0].xyz = vec3( 1.0, 0.0, 0.0 );\r\n    mat[1].xyz = vec3( 0.0, 1.0, 0.0 );\r\n    mat[2].xyz = vec3( 0.0, 0.0, 1.0 );\r\n\r\n    return mat;\r\n}\r\n\r\n// CRenderObject::PrepareSprite: a point of the sprite takes the actor's depth plus g_tangent for each pixel\r\n// it is below the actor on screen (less above it). The quad is in the view plane, so only its depth changes:\r\n// a vertex half the screen below the actor is uSpriteDepthSlope further. As NDC.\r\n// The client's sprite layer index (CRenderObject::PrepareSprite's layer: body 0, head 1, ...): entities\r\n// number their layers from zIndex 150 (after the effects), the rest from 1. Not the zIndex itself, which\r\n// would put every entity sprite 15 layers nearer than the client does, in front of what the client draws\r\n// over it (a Sura's front spirit spheres, say).\r\nfloat spriteLayer(float zIndex) {\r\n    return zIndex >= 150.0 ? zIndex - 150.0 : zIndex - 1.0;\r\n}\r\n\r\n// An entity's sprites (zIndex 150 on, and the halo and ghosts drawn under it from 50) keep the zIndex push only\r\n// relative to the body's 150: clientSpriteDepth already is the client's depth, and the whole push put the body\r\n// about two client units nearer than the client does, in front of the effects the client draws over its lower\r\n// half (Heal's column over the robe, CHealEffect)\r\nfloat entityZindexBase(float zIndex) {\r\n    return zIndex >= 50.0 ? 150.0 : 0.0;\r\n}\r\n\r\nfloat clientSpriteDepth(vec4 viewCenter, float layer) {\r\n    vec4 centerClip = uProjectionMat * viewCenter;\r\n    float below = centerClip.y / centerClip.w - gl_Position.y / gl_Position.w;\r\n    float depth = max(-viewCenter.z + below * uSpriteDepthSlope, 0.000001);\r\n    // its rhw is then raised by (layer + 3) * g_cameraScaleY + distanceScale * g_cameraScaleX, distanceScale\r\n    // going with the actor's own rhw: a sprite lies a few client units (5 a world unit) nearer than its\r\n    // place, in front of the effects drawn at the actor\r\n    float rhw = 0.2 / depth + uSpriteRhwBias.x + uSpriteRhwBias.y * clamp(layer, 0.0, 15.0)\r\n        + uSpriteRhwBias.z * 0.2 / max(-viewCenter.z, 0.000001);\r\n    depth = 0.2 / rhw;\r\n    return (uProjectionMat[2][2] * -depth + uProjectionMat[3][2]) / depth;\r\n}\r\n\r\nvoid main(void) {\r\n    // Calculate position base on angle and sprite offset/size\r\n    vec4 position = uSpriteRendererAngle * vec4( aPosition.x * uSpriteRendererSize.x, aPosition.y * uSpriteRendererSize.y, 0.0, 1.0 );\r\n    position.x   += uSpriteRendererOffset.x;\r\n    position.y   -= uSpriteRendererOffset.y + 0.5;\r\n\r\n    mat4 modelView = Project(uModelViewMat, uSpriteRendererPosition);\r\n    vec4 viewPosition = modelView * position;\r\n    vec4 viewCenter   = modelView * vec4( 0.0, 0.0, 0.0, 1.0 );\r\n\r\n    gl_Position = uProjectionMat * viewPosition;\r\n\r\n    float zIndexPush = uSpriteRendererZindex;\r\n    if (!uDisableDepthCorrection) {\r\n        gl_Position.z = clientSpriteDepth(viewCenter, spriteLayer(uSpriteRendererZindex)) * gl_Position.w;\r\n        zIndexPush -= entityZindexBase(uSpriteRendererZindex);\r\n    }\r\n    gl_Position.z -= (zIndexPush * 0.01 + uSpriteRendererDepth) / max(uCameraZoom, 1.0);\r\n\r\n    vTextureCoord = aTextureCoord;\r\n}";
+	SpriteRenderer_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 aPosition;\r\nin vec2 aTextureCoord;\r\n\r\nout vec2 vTextureCoord;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uViewModelMat;\r\nuniform mat4 uProjectionMat;\r\n\r\nuniform float uCameraZoom;\r\nuniform float uCameraLatitude;\r\n\r\nuniform vec2 uSpriteRendererSize;\r\nuniform vec2 uSpriteRendererOffset;\r\nuniform mat4 uSpriteRendererAngle;\r\nuniform vec3 uSpriteRendererPosition;\r\nuniform float uSpriteRendererDepth;\r\nuniform float uSpriteRendererZindex;\r\nuniform bool  uDisableDepthCorrection;\r\nuniform float uSpriteDepthSlope;  // the client's camera tangent per NDC unit of screen height, in world units\r\nuniform vec3  uSpriteRhwBias;    // the client's rhw bias: per sprite, per layer, times the actor's rhw (client units)\r\n\r\nmat4 Project( mat4 mat, vec3 pos) {\r\n\r\n    // xyz = x(-z)y + middle of cell (0.5)\r\n    float x =  pos.x + 0.5;\r\n    float y = -pos.z;\r\n    float z =  pos.y + 0.5;\r\n\r\n    // Matrix translation\r\n    mat[3].x += mat[0].x * x + mat[1].x * y + mat[2].x * z;\r\n    mat[3].y += mat[0].y * x + mat[1].y * y + mat[2].y * z;\r\n    mat[3].z += (mat[0].z * x + mat[1].z * y + mat[2].z * z);\r\n    mat[3].w += mat[0].w * x + mat[1].w * y + mat[2].w * z;\r\n\r\n    // Spherical billboard\r\n    mat[0].xyz = vec3( 1.0, 0.0, 0.0 );\r\n    mat[1].xyz = vec3( 0.0, 1.0, 0.0 );\r\n    mat[2].xyz = vec3( 0.0, 0.0, 1.0 );\r\n\r\n    return mat;\r\n}\r\n\r\n// The client: a point of the sprite takes the actor's depth plus the camera tangent for each pixel\r\n// it is below the actor on screen (less above it). The quad is in the view plane, so only its depth changes:\r\n// a vertex half the screen below the actor is uSpriteDepthSlope further. As NDC.\r\n// The client's sprite layer index (the layer: body 0, head 1, ...): entities\r\n// number their layers from zIndex 150 (after the effects), the rest from 1. Not the zIndex itself, which\r\n// would put every entity sprite 15 layers nearer than the client does, in front of what the client draws\r\n// over it (a Sura's front spirit spheres, say).\r\nfloat spriteLayer(float zIndex) {\r\n    return zIndex >= 150.0 ? zIndex - 150.0 : zIndex - 1.0;\r\n}\r\n\r\n// An entity's sprites (zIndex 150 on, and the halo and ghosts drawn under it from 50) keep the zIndex push only\r\n// relative to the body's 150: clientSpriteDepth already is the client's depth, and the whole push put the body\r\n// about two client units nearer than the client does, in front of the effects the client draws over its lower\r\n// half (Heal's column over the robe)\r\nfloat entityZindexBase(float zIndex) {\r\n    return zIndex >= 50.0 ? 150.0 : 0.0;\r\n}\r\n\r\nfloat clientSpriteDepth(vec4 viewCenter, float layer) {\r\n    vec4 centerClip = uProjectionMat * viewCenter;\r\n    float below = centerClip.y / centerClip.w - gl_Position.y / gl_Position.w;\r\n    float depth = max(-viewCenter.z + below * uSpriteDepthSlope, 0.000001);\r\n    // its rhw is then raised by (layer + 3) * the camera Y scale + distanceScale * the camera X scale, distanceScale\r\n    // going with the actor's own rhw: a sprite lies a few client units (5 a world unit) nearer than its\r\n    // place, in front of the effects drawn at the actor\r\n    float rhw = 0.2 / depth + uSpriteRhwBias.x + uSpriteRhwBias.y * clamp(layer, 0.0, 15.0)\r\n        + uSpriteRhwBias.z * 0.2 / max(-viewCenter.z, 0.000001);\r\n    depth = 0.2 / rhw;\r\n    return (uProjectionMat[2][2] * -depth + uProjectionMat[3][2]) / depth;\r\n}\r\n\r\nvoid main(void) {\r\n    // Calculate position base on angle and sprite offset/size\r\n    vec4 position = uSpriteRendererAngle * vec4( aPosition.x * uSpriteRendererSize.x, aPosition.y * uSpriteRendererSize.y, 0.0, 1.0 );\r\n    position.x   += uSpriteRendererOffset.x;\r\n    position.y   -= uSpriteRendererOffset.y + 0.5;\r\n\r\n    mat4 modelView = Project(uModelViewMat, uSpriteRendererPosition);\r\n    vec4 viewPosition = modelView * position;\r\n    vec4 viewCenter   = modelView * vec4( 0.0, 0.0, 0.0, 1.0 );\r\n\r\n    gl_Position = uProjectionMat * viewPosition;\r\n\r\n    float zIndexPush = uSpriteRendererZindex;\r\n    if (!uDisableDepthCorrection) {\r\n        gl_Position.z = clientSpriteDepth(viewCenter, spriteLayer(uSpriteRendererZindex)) * gl_Position.w;\r\n        zIndexPush -= entityZindexBase(uSpriteRendererZindex);\r\n    }\r\n    gl_Position.z -= (zIndexPush * 0.01 + uSpriteRendererDepth) / max(uCameraZoom, 1.0);\r\n\r\n    vTextureCoord = aTextureCoord;\r\n}";
 }));
 // src/Renderer/SpriteRenderer.fs?raw
 var SpriteRenderer_default;
@@ -149650,7 +149650,7 @@ function fillImageData(imageData, frame, pal, color) {
 }
 /**
 * How much further a sprite point lies for each NDC unit it is below its actor on screen (SpriteRenderer.vs).
-* The client's g_tangent (CameraSmoothing): 0.16 * tan(-pitch) * 480 / rows client units a pixel, with
+* The client's camera tangent: 0.16 * tan(-pitch) * 480 / rows client units a pixel, with
 * rows / 2 pixels an NDC unit and 5 client units a world unit.
 *
 * @param {number} latitude the camera's -pitch (Camera.getLatitude), in degrees
@@ -149660,10 +149660,10 @@ function spriteDepthSlope(latitude) {
 	return 7.68 * Math.tan(Math.min(Math.max(Math.trunc(latitude), 0), 89) * Math.PI / 180);
 }
 /**
-* The client's rhw bias of a sprite point (CRenderObject::PrepareSprite), as SpriteRenderer.vs adds it:
-* (depthLayer + 3 + layer) * g_cameraScaleY + distanceScale * g_cameraScaleX. CameraSmoothing scales both by
-* 300 / the camera distance, g_cameraScaleY by sin(-pitch) / sin 45; distanceScale is the actor's rhw times
-* viewport.scaleX / 7 / g_heightScale, which is 384 / (1.34 * 7 * tan 7.5deg) at any window size.
+* The client's rhw bias of a sprite point, as SpriteRenderer.vs adds it:
+* (depthLayer + 3 + layer) * the vertical camera scale + distanceScale * the horizontal camera scale. The client
+* scales both by 300 / the camera distance, the vertical one also by sin(-pitch) / sin 45; distanceScale is the
+* actor's rhw times viewport.scaleX / 7 / the height scale, which is 384 / (1.34 * 7 * tan 7.5deg) at any window size.
 *
 * @param {number} latitude the camera's -pitch (Camera.getLatitude), in degrees
 * @param {number} zoom Camera.zoom: the client's camera distance / 2.5
@@ -149835,7 +149835,7 @@ var init_SpriteRenderer = __esmMin((() => {
 		static render = null;
 		/**
 		* @type {Float32Array} light the sprite colour is multiplied by: the ground's RGB light under an
-		* actor (CRenderObject::PrepareSprite), else white
+		* actor, else white
 		*/
 		static light = new Float32Array([
 			1,
@@ -150097,7 +150097,7 @@ var init_SpriteRenderer = __esmMin((() => {
 // src/Renderer/Map/Water.vs?raw
 var Water_default$2;
 var init_Water$2 = __esmMin((() => {
-	Water_default$2 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec3 aPosition;\r\nin vec2 aTextureCoord;\r\nin float aGround;\r\nin float aDiagonal;\r\n\r\nout vec2 vTextureCoord;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uProjectionMat;\r\n\r\nuniform float uWaveHeight;\r\nuniform float uWavePitch;\r\nuniform float uWavePhase;\r\n\r\n// ClientSine: the sine table read at whole degrees\r\nfloat clientSine(float degrees) {\r\n    return sin(radians(trunc(degrees)));\r\n}\r\n\r\n// GroundGeometry::DrawWaterCell: the wave height at a diagonal (column + row)\r\nfloat waveHeight(float diagonal) {\r\n    return aPosition.y + clientSine(diagonal * uWavePitch + uWavePhase) * uWaveHeight;\r\n}\r\n\r\nvoid main(void) {\r\n    // The cell's corners at x + y = d, d + 1, d + 2 take the waves of d - 1, d and d + 1\r\n    float corner = (aPosition.x + aPosition.z) * 0.5 - aDiagonal;\r\n    float middle = waveHeight(aDiagonal);\r\n\r\n    // BuildWaterPrimitive: no water on the cell this frame when no ground corner is below the middle\r\n    if (!(aGround > middle)) {\r\n        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\r\n        vTextureCoord = aTextureCoord;\r\n        return;\r\n    }\r\n\r\n    float height = waveHeight(aDiagonal + corner - 1.0);\r\n    gl_Position   = uProjectionMat * uModelViewMat * vec4(aPosition.x, height, aPosition.z, 1.0);\r\n    vTextureCoord = aTextureCoord;\r\n}\r\n";
+	Water_default$2 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec3 aPosition;\r\nin vec2 aTextureCoord;\r\nin float aGround;\r\nin float aDiagonal;\r\n\r\nout vec2 vTextureCoord;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uProjectionMat;\r\n\r\nuniform float uWaveHeight;\r\nuniform float uWavePitch;\r\nuniform float uWavePhase;\r\n\r\n// ClientSine: the sine table read at whole degrees\r\nfloat clientSine(float degrees) {\r\n    return sin(radians(trunc(degrees)));\r\n}\r\n\r\n// The wave height at a diagonal (column + row)\r\nfloat waveHeight(float diagonal) {\r\n    return aPosition.y + clientSine(diagonal * uWavePitch + uWavePhase) * uWaveHeight;\r\n}\r\n\r\nvoid main(void) {\r\n    // The cell's corners at x + y = d, d + 1, d + 2 take the waves of d - 1, d and d + 1\r\n    float corner = (aPosition.x + aPosition.z) * 0.5 - aDiagonal;\r\n    float middle = waveHeight(aDiagonal);\r\n\r\n    // No water on the cell this frame when no ground corner is below the middle\r\n    if (!(aGround > middle)) {\r\n        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\r\n        vTextureCoord = aTextureCoord;\r\n        return;\r\n    }\r\n\r\n    float height = waveHeight(aDiagonal + corner - 1.0);\r\n    gl_Position   = uProjectionMat * uModelViewMat * vec4(aPosition.x, height, aPosition.z, 1.0);\r\n    vTextureCoord = aTextureCoord;\r\n}\r\n";
 }));
 // src/Renderer/Map/Water.fs?raw
 var Water_default$1;
@@ -150106,7 +150106,7 @@ var init_Water$1 = __esmMin((() => {
 }));
 // src/Renderer/Map/Water.js
 /**
-* The client's water frame and phase at a game tick (GroundGeometry::UpdateWater runs 60 times a second):
+* The client's water frame and phase at a game tick (the water updates 60 times a second):
 * the phase adds the zone's speed each update and goes back by 360 above 180, the image moves on every
 * animSpeed updates
 *
@@ -150256,12 +150256,12 @@ var init_Water = __esmMin((() => {
 // src/Renderer/Effects/Shaders/GLSL/Models.vs?raw
 var Models_default$2;
 var init_Models$2 = __esmMin((() => {
-	Models_default$2 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec3 aPosition;\r\nin vec3 aVertexNormal; // the face colour MapLoader baked (ModelLighting.js), not a normal\r\nin vec2 aTextureCoord;\r\n\r\nout vec2 vTextureCoord;\r\nout vec3 vColor;\r\nout vec3 vWorldPos;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uProjectionMat;\r\n\r\n\r\nvoid main(void) {\r\n	gl_Position     = uProjectionMat * uModelViewMat * vec4( aPosition, 1.0);\r\n\r\n	vTextureCoord   = aTextureCoord;\r\n	vWorldPos       = aPosition;\r\n	// C3dActor::Prepare lights each face corner once, when the map loads\r\n	vColor          = aVertexNormal;\r\n}";
+	Models_default$2 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec3 aPosition;\r\nin vec3 aVertexNormal; // the face colour MapLoader baked (ModelLighting.js), not a normal\r\nin vec2 aTextureCoord;\r\n\r\nout vec2 vTextureCoord;\r\nout vec3 vColor;\r\nout vec3 vWorldPos;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uProjectionMat;\r\n\r\n\r\nvoid main(void) {\r\n	gl_Position     = uProjectionMat * uModelViewMat * vec4( aPosition, 1.0);\r\n\r\n	vTextureCoord   = aTextureCoord;\r\n	vWorldPos       = aPosition;\r\n	// The client lights each face corner once, when the map loads\r\n	vColor          = aVertexNormal;\r\n}";
 }));
 // src/Renderer/Effects/Shaders/GLSL/Models.fs?raw
 var Models_default$1;
 var init_Models$1 = __esmMin((() => {
-	Models_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nin vec3 vColor;\r\nin vec3 vWorldPos;\r\nout vec4 fragColor;\r\n\r\nuniform sampler2D uDiffuse;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\nuniform vec3 uLightEnv;\r\n\r\n// The client's alpha test (CRendererDX9::DrawQueues / DrawAlphaQueues), on the texture's 8-bit alpha:\r\n// fragments under uAlphaRef go, or with uAlphaBelow only those under it stay (the two-pass queue's second pass).\r\n// uAlphaOpaque: the opaque queue, drawn without blending.\r\nuniform float uAlphaRef;\r\nuniform bool  uAlphaBelow;\r\nuniform bool  uAlphaOpaque;\r\n\r\n// #include OccluderFade.glsl\r\n\r\nvoid main(void) {\r\n	vec4 textureSample  = texture( uDiffuse,  vTextureCoord.st );\r\n\r\n	float alpha8 = floor(textureSample.a * 255.0 + 0.5);\r\n	if (alpha8 == 0.0 || (uAlphaBelow ? alpha8 >= uAlphaRef : alpha8 < uAlphaRef)) {\r\n		discard;\r\n	}\r\n	if (uAlphaOpaque) {\r\n		textureSample.a = 1.0;\r\n	}\r\n\r\n	if (!occluderFade(vWorldPos, textureSample.a)) {\r\n		discard;\r\n	}\r\n\r\n	textureSample.rgb *= vColor;\r\n	textureSample.rgb *= clamp(uLightEnv, 0.0, 1.0);\r\n	// no RSM alpha: the client colours a model with its actor's alpha (C3dNode::Draw), 255 unless faded\r\n	fragColor = textureSample;\r\n	\r\n	if (uFogUse) {\r\n		float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n		float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);\r\n		fragColor    = mix( fragColor, vec4( uFogColor, fragColor.w ), fogFactor );\r\n	}\r\n\r\n}";
+	Models_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;\r\nin vec3 vColor;\r\nin vec3 vWorldPos;\r\nout vec4 fragColor;\r\n\r\nuniform sampler2D uDiffuse;\r\n\r\nuniform bool  uFogUse;\r\nuniform float uFogNear;\r\nuniform float uFogFar;\r\nuniform vec3  uFogColor;\r\n\r\nuniform vec3 uLightEnv;\r\n\r\n// The client's alpha test, on the texture's 8-bit alpha:\r\n// fragments under uAlphaRef go, or with uAlphaBelow only those under it stay (the two-pass queue's second pass).\r\n// uAlphaOpaque: the opaque queue, drawn without blending.\r\nuniform float uAlphaRef;\r\nuniform bool  uAlphaBelow;\r\nuniform bool  uAlphaOpaque;\r\n\r\n// #include OccluderFade.glsl\r\n\r\nvoid main(void) {\r\n	vec4 textureSample  = texture( uDiffuse,  vTextureCoord.st );\r\n\r\n	float alpha8 = floor(textureSample.a * 255.0 + 0.5);\r\n	if (alpha8 == 0.0 || (uAlphaBelow ? alpha8 >= uAlphaRef : alpha8 < uAlphaRef)) {\r\n		discard;\r\n	}\r\n	if (uAlphaOpaque) {\r\n		textureSample.a = 1.0;\r\n	}\r\n\r\n	if (!occluderFade(vWorldPos, textureSample.a)) {\r\n		discard;\r\n	}\r\n\r\n	textureSample.rgb *= vColor;\r\n	textureSample.rgb *= clamp(uLightEnv, 0.0, 1.0);\r\n	// no RSM alpha: the client colours a model with its actor's alpha, 255 unless faded\r\n	fragColor = textureSample;\r\n	\r\n	if (uFogUse) {\r\n		float depth     = gl_FragCoord.z / gl_FragCoord.w;\r\n		float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);\r\n		fragColor    = mix( fragColor, vec4( uFogColor, fragColor.w ), fogFactor );\r\n	}\r\n\r\n}";
 }));
 // src/Renderer/Effects/Shaders/GLSL/OccluderFade.glsl?raw
 var OccluderFade_default;
@@ -150545,8 +150545,8 @@ function viewDepth(modelView, x, y, z) {
 	return -(modelView[2] * x + modelView[6] * y + modelView[10] * z + modelView[14]);
 }
 /**
-* The client's alpha queue order: CRenderer::Submit keys each model draw (one node's faces of one texture) on its
-* first vertex's rhw and CRendererDX9::DrawAlphaQueues sorts the queue by it, smallest first: far to near.
+* The client's alpha queue order: it keys each model draw (one node's faces of one texture) on its
+* first vertex's rhw and sorts the queue by it, smallest first: far to near.
 *
 * @param {Array<{depth: number}>} entries
 * @returns {Array} entries, sorted in place
@@ -150880,12 +150880,12 @@ var init_Models = __esmMin((() => {
 // src/Renderer/Map/AnimatedModels.vs?raw
 var AnimatedModels_default$2;
 var init_AnimatedModels$2 = __esmMin((() => {
-	AnimatedModels_default$2 = "#version 300 es  \r\nprecision highp float;  \r\n  \r\nin vec3 aPosition;  \r\nin vec3 aNormal;  \r\nin vec2 aTextureCoord;  \r\nin float aAlpha;  \r\nin float aMatrixIndex;  \r\n  \r\nout vec2 vTextureCoord;  \r\nout vec3 vColor;\r\nout float vAlpha;  \r\nout float vFogFactor;  \r\nout vec3 vWorldPos;  \r\n  \r\nuniform mat4 uModelViewMat;  \r\nuniform mat4 uProjectionMat;  \r\nuniform mat3 uNormalMat;  \r\n  \r\nuniform vec3 uLightDirection;  \r\nuniform bool uUnlit;\r\nuniform vec3 uLightAmbient;  \r\nuniform vec3 uLightDiffuse;  \r\n  \r\nuniform bool uFogUse;  \r\nuniform float uFogNear;  \r\nuniform float uFogFar;  \r\n  \r\nuniform highp sampler2D uMatrixTexture;  \r\n// the frame-0 matrices: C3dActor::Assign animates to frame 0 and Prepare lights the model once from there\r\nuniform highp sampler2D uLitMatrixTexture;\r\n  \r\nmat4 fetchMatrix(highp sampler2D matrices, int index) {  \r\n    int width = textureSize(matrices, 0).x;  \r\n    int pixelIndex = index * 4;  \r\n    ivec2 base = ivec2(pixelIndex % width, pixelIndex / width);  \r\n    vec4 row0 = texelFetch(matrices, base, 0);  \r\n    vec4 row1 = texelFetch(matrices, base + ivec2(1, 0), 0);  \r\n    vec4 row2 = texelFetch(matrices, base + ivec2(2, 0), 0);  \r\n    vec4 row3 = texelFetch(matrices, base + ivec2(3, 0), 0);  \r\n    return mat4(row0, row1, row2, row3);  \r\n}  \r\n  \r\nvoid main(void) {  \r\n    mat4 M = fetchMatrix(uMatrixTexture, int(aMatrixIndex));  \r\n    // the placement's colour rides in the fourth row, which an affine matrix leaves 0\r\n    vec3 placement = vec3(M[0].w, M[1].w, M[2].w);\r\n    M[0].w = 0.0;\r\n    M[1].w = 0.0;\r\n    M[2].w = 0.0;\r\n    vec4 worldPos = M * vec4(aPosition, 1.0);  \r\n    vec4 position = uModelViewMat * worldPos;  \r\n    gl_Position = uProjectionMat * position;  \r\n  \r\n    vTextureCoord = aTextureCoord;  \r\n    // an alpha of 1.5 or more is alpha + 2: the vertex takes half the light (RSM.vertexAlpha)\r\n    float halved = step(1.5, aAlpha);\r\n    vAlpha = aAlpha - 2.0 * halved;\r\n    float shade = 1.0 - 0.5 * halved;\r\n    vWorldPos = worldPos.xyz;  \r\n  \r\n    mat4 L = fetchMatrix(uLitMatrixTexture, int(aMatrixIndex));\r\n    vec3 c0 = normalize(L[0].xyz);  \r\n    vec3 c1 = normalize(L[1].xyz);  \r\n    vec3 c2 = normalize(L[2].xyz);  \r\n    mat3 rotMat = mat3(c0, c1, c2);  \r\n    vec3 normal = normalize(rotMat * aNormal);  \r\n  \r\n    // C3dActor::Prepare's LitColor: min(dot x diffuse + ambient, 1), halved on a shaded vertex, times the placement\r\n    // colour; unlit models take the colour alone. The client reads the RSW light opacity and never uses it.\r\n    float lightWeight = max(dot(normal, uLightDirection), 0.0);  \r\n    vColor = uUnlit ? placement : min(lightWeight * uLightDiffuse + uLightAmbient, vec3(1.0)) * shade * placement;\r\n  \r\n    if (uFogUse) {  \r\n        float depth = length(position.xyz);  \r\n        vFogFactor = clamp((uFogFar - depth) / (uFogFar - uFogNear), 0.0, 1.0);  \r\n    } else {  \r\n        vFogFactor = 1.0;  \r\n    }  \r\n}";
+	AnimatedModels_default$2 = "#version 300 es  \r\nprecision highp float;  \r\n  \r\nin vec3 aPosition;  \r\nin vec3 aNormal;  \r\nin vec2 aTextureCoord;  \r\nin float aAlpha;  \r\nin float aMatrixIndex;  \r\n  \r\nout vec2 vTextureCoord;  \r\nout vec3 vColor;\r\nout float vAlpha;  \r\nout float vFogFactor;  \r\nout vec3 vWorldPos;  \r\n  \r\nuniform mat4 uModelViewMat;  \r\nuniform mat4 uProjectionMat;  \r\nuniform mat3 uNormalMat;  \r\n  \r\nuniform vec3 uLightDirection;  \r\nuniform bool uUnlit;\r\nuniform vec3 uLightAmbient;  \r\nuniform vec3 uLightDiffuse;  \r\n  \r\nuniform bool uFogUse;  \r\nuniform float uFogNear;  \r\nuniform float uFogFar;  \r\n  \r\nuniform highp sampler2D uMatrixTexture;  \r\n// the frame-0 matrices: the client animates the actor to frame 0 and lights the model once from there\r\nuniform highp sampler2D uLitMatrixTexture;\r\n  \r\nmat4 fetchMatrix(highp sampler2D matrices, int index) {  \r\n    int width = textureSize(matrices, 0).x;  \r\n    int pixelIndex = index * 4;  \r\n    ivec2 base = ivec2(pixelIndex % width, pixelIndex / width);  \r\n    vec4 row0 = texelFetch(matrices, base, 0);  \r\n    vec4 row1 = texelFetch(matrices, base + ivec2(1, 0), 0);  \r\n    vec4 row2 = texelFetch(matrices, base + ivec2(2, 0), 0);  \r\n    vec4 row3 = texelFetch(matrices, base + ivec2(3, 0), 0);  \r\n    return mat4(row0, row1, row2, row3);  \r\n}  \r\n  \r\nvoid main(void) {  \r\n    mat4 M = fetchMatrix(uMatrixTexture, int(aMatrixIndex));  \r\n    // the placement's colour rides in the fourth row, which an affine matrix leaves 0\r\n    vec3 placement = vec3(M[0].w, M[1].w, M[2].w);\r\n    M[0].w = 0.0;\r\n    M[1].w = 0.0;\r\n    M[2].w = 0.0;\r\n    vec4 worldPos = M * vec4(aPosition, 1.0);  \r\n    vec4 position = uModelViewMat * worldPos;  \r\n    gl_Position = uProjectionMat * position;  \r\n  \r\n    vTextureCoord = aTextureCoord;  \r\n    // an alpha of 1.5 or more is alpha + 2: the vertex takes half the light (RSM.vertexAlpha)\r\n    float halved = step(1.5, aAlpha);\r\n    vAlpha = aAlpha - 2.0 * halved;\r\n    float shade = 1.0 - 0.5 * halved;\r\n    vWorldPos = worldPos.xyz;  \r\n  \r\n    mat4 L = fetchMatrix(uLitMatrixTexture, int(aMatrixIndex));\r\n    vec3 c0 = normalize(L[0].xyz);  \r\n    vec3 c1 = normalize(L[1].xyz);  \r\n    vec3 c2 = normalize(L[2].xyz);  \r\n    mat3 rotMat = mat3(c0, c1, c2);  \r\n    vec3 normal = normalize(rotMat * aNormal);  \r\n  \r\n    // the client's lit colour: min(dot x diffuse + ambient, 1), halved on a shaded vertex, times the placement\r\n    // colour; unlit models take the colour alone. The client reads the RSW light opacity and never uses it.\r\n    float lightWeight = max(dot(normal, uLightDirection), 0.0);  \r\n    vColor = uUnlit ? placement : min(lightWeight * uLightDiffuse + uLightAmbient, vec3(1.0)) * shade * placement;\r\n  \r\n    if (uFogUse) {  \r\n        float depth = length(position.xyz);  \r\n        vFogFactor = clamp((uFogFar - depth) / (uFogFar - uFogNear), 0.0, 1.0);  \r\n    } else {  \r\n        vFogFactor = 1.0;  \r\n    }  \r\n}";
 }));
 // src/Renderer/Map/AnimatedModels.fs?raw
 var AnimatedModels_default$1;
 var init_AnimatedModels$1 = __esmMin((() => {
-	AnimatedModels_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;  \r\nin vec3 vColor;\r\nin float vAlpha;  \r\nin vec3 vWorldPos;\r\nout vec4 fragColor;  \r\n  \r\nuniform sampler2D uDiffuse;  \r\n  \r\nuniform bool  uFogUse;  \r\nuniform float uFogNear;  \r\nuniform float uFogFar;  \r\nuniform vec3  uFogColor;  \r\n  \r\nuniform vec3  uLightEnv;\r\n\r\n// The client's alpha test (CRendererDX9::DrawQueues / DrawAlphaQueues), on the texture's 8-bit alpha:\r\n// fragments under uAlphaRef go, or with uAlphaBelow only those under it stay (the two-pass queue's second pass).\r\n// uAlphaOpaque: the opaque queue, drawn without blending.\r\nuniform float uAlphaRef;\r\nuniform bool  uAlphaBelow;\r\nuniform bool  uAlphaOpaque;\r\n\r\n// #include OccluderFade.glsl\r\n\r\nvoid main(void) {\r\n    vec4 textureSample = texture(uDiffuse, vTextureCoord.st);  \r\n    float alpha8 = floor(textureSample.a * 255.0 + 0.5);\r\n	if (alpha8 == 0.0 || (uAlphaBelow ? alpha8 >= uAlphaRef : alpha8 < uAlphaRef)) {\r\n		discard;\r\n	}\r\n	if (uAlphaOpaque) {\r\n		textureSample.a = 1.0;\r\n	}  \r\n\r\n    if (!occluderFade(vWorldPos, textureSample.a)) {\r\n        discard;\r\n    }\r\n  \r\n    textureSample.rgb *= vColor;\r\n    textureSample.rgb *= clamp(uLightEnv, 0.0, 1.0);  \r\n	// no RSM alpha: the client colours a model with its actor's alpha (C3dNode::Draw), 255 unless faded\r\n	fragColor = textureSample;  \r\n  \r\n    if (uFogUse) {  \r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;  \r\n        float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);  \r\n        fragColor    = mix(fragColor, vec4(uFogColor, fragColor.w), fogFactor);  \r\n    } \r\n}";
+	AnimatedModels_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 vTextureCoord;  \r\nin vec3 vColor;\r\nin float vAlpha;  \r\nin vec3 vWorldPos;\r\nout vec4 fragColor;  \r\n  \r\nuniform sampler2D uDiffuse;  \r\n  \r\nuniform bool  uFogUse;  \r\nuniform float uFogNear;  \r\nuniform float uFogFar;  \r\nuniform vec3  uFogColor;  \r\n  \r\nuniform vec3  uLightEnv;\r\n\r\n// The client's alpha test, on the texture's 8-bit alpha:\r\n// fragments under uAlphaRef go, or with uAlphaBelow only those under it stay (the two-pass queue's second pass).\r\n// uAlphaOpaque: the opaque queue, drawn without blending.\r\nuniform float uAlphaRef;\r\nuniform bool  uAlphaBelow;\r\nuniform bool  uAlphaOpaque;\r\n\r\n// #include OccluderFade.glsl\r\n\r\nvoid main(void) {\r\n    vec4 textureSample = texture(uDiffuse, vTextureCoord.st);  \r\n    float alpha8 = floor(textureSample.a * 255.0 + 0.5);\r\n	if (alpha8 == 0.0 || (uAlphaBelow ? alpha8 >= uAlphaRef : alpha8 < uAlphaRef)) {\r\n		discard;\r\n	}\r\n	if (uAlphaOpaque) {\r\n		textureSample.a = 1.0;\r\n	}  \r\n\r\n    if (!occluderFade(vWorldPos, textureSample.a)) {\r\n        discard;\r\n    }\r\n  \r\n    textureSample.rgb *= vColor;\r\n    textureSample.rgb *= clamp(uLightEnv, 0.0, 1.0);  \r\n	// no RSM alpha: the client colours a model with its actor's alpha, 255 unless faded\r\n	fragColor = textureSample;  \r\n  \r\n    if (uFogUse) {  \r\n        float depth     = gl_FragCoord.z / gl_FragCoord.w;  \r\n        float fogFactor = clamp((depth - uFogNear) / max(uFogFar - uFogNear, 0.0001), 0.0, 1.0);  \r\n        fragColor    = mix(fragColor, vec4(uFogColor, fragColor.w), fogFactor);  \r\n    } \r\n}";
 }));
 // src/Loaders/Model.js
 /**
@@ -151570,7 +151570,7 @@ var init_Model = __esmMin((() => {
 		*/
 		static Box = Box;
 		/**
-		* A mesh vertex's alpha, carrying C3dNode::Prepare's half light: a lit (flat or smooth) model takes
+		* A mesh vertex's alpha, carrying the node's half light: a lit (flat or smooth) model takes
 		* half the light at a texture vertex whose colour is not 0. The model shaders read an alpha of 1.5 or
 		* more as that flag (alpha + 2), which keeps the mesh at 9 floats a vertex.
 		*
@@ -152128,9 +152128,9 @@ function getRotationAtFrame$1(ctx, rotKeyframes, frame, animLen) {
 	return slerpQuat(ctx, rotKeyframes[prevIdx].q, rotKeyframes[nextIdx].q, t);
 }
 /**
-* A C3dNodeV1's rotation keys as the client samples them (LegacyRotationTrack::Sample, ModelAnimation.cpp): the pair
+* A v1 node's rotation keys as the client samples them: the pair
 * around the frame by an amount it does not clamp (a frame before the second key extrapolates from the first two:
-* a trap's frame 3), and no rotation past the last key, with ModelRotationKey::Interpolate's weights
+* a trap's frame 3), and no rotation past the last key, with the keys' interpolation weights
 *
 * @return {Float32Array|null} null for no rotation
 */
@@ -152365,7 +152365,7 @@ function generate_mesh_SMOOTH(node, vert, shadeGroup, mesh) {
 	}
 }
 /**
-* A node's transform at a frame, after its parent's: C3dNodeV1::Draw draws each child with its parent's transform
+* A node's transform at a frame, after its parent's: the client draws each child with its parent's transform
 * composed in (combined.Compose(this->transform, parent)), as the static Node.calcBoundingBox chains node.matrix.
 * Without it an animated model's child stood apart from its parent (Skid Trap's sign off its plank).
 *
@@ -152374,7 +152374,7 @@ function generate_mesh_SMOOTH(node, vert, shadeGroup, mesh) {
 * @param {mat4|null} parentMatrix the parent's transform at this frame
 * @param {number} frame
 * @param {number} animLen
-* @param {boolean} client the client's legacy key sampling (a trap's held frame, CSkill::ShowModel)
+* @param {boolean} client the client's legacy key sampling (a trap's held frame)
 * @param {mat4} nodeMatrix out
 */
 function getNodeTransformAtFrame(ctx, node, parentMatrix, frame, animLen, client, nodeMatrix) {
@@ -152609,7 +152609,7 @@ var init_RsmEffect = __esmMin((() => {
 			this.playTick = -1;
 		}
 		/**
-		* CSkill::SendMsg AM_SKILL / AM_SETJOB (the trap goes off): m_model->playback = MODEL_PLAYBACK_ONCE
+		* AM_SKILL / AM_SETJOB (the trap goes off): playback = MODEL_PLAYBACK_ONCE
 		*
 		* @param {number} tick
 		*/
@@ -152617,8 +152617,8 @@ var init_RsmEffect = __esmMin((() => {
 			if (this.modelFrame !== void 0 && this.playTick < 0) this.playTick = tick;
 		}
 		/**
-		* The frame CSkill's model is at (C3dActorV1/V2::Update, MODEL_PLAYBACK_ONCE). V1 steps its frame from 0 by
-		* speed * 100 (SetSpeed(1) keeps 1/3: 33) an update, an update a GetTickCount change (15.625 ms), and holds
+		* The frame a trap's model is at (MODEL_PLAYBACK_ONCE). V1 steps its frame from 0 by
+		* speed * 100 (a speed of 1 keeps 1/3: 33) an update, an update a tick-count change (15.625 ms), and holds
 		* animationLength - 1; V2 is (tick - startTick) ms, the actor made when the model showed, up to its duration - 1,
 		* at framesPerSecond.
 		*
@@ -153324,7 +153324,7 @@ function getScaleAtFrame(keyframes, frame, out, start) {
 	return vec3$4.lerp(out, prev._vec, next._vec, t);
 }
 /**
-* The keyframe a placement shows (C3dActorV1/V2::Update and Animate). Type 1 plays once, 2 loops, anything
+* The keyframe a placement shows. Type 1 plays once, 2 loops, anything
 * else stays on frame 0. RSM2 runs on the clock: elapsed ms times the speed, in frames at the model's
 * fps, restarting after animLen frames. RSM1 moves on by trunc(speed / 3 * 100) frames at each update
 * (a 16 ms game tick), back to 0 once past animLen.
@@ -153359,7 +153359,7 @@ function nodeAnimatesTexture(node, textureId) {
 	return false;
 }
 /**
-* ModelTextureChannels::Sample: each channel (u offset, v offset, u scale, v scale, rotation) between its
+* Texture channel sampling: each channel (u offset, v offset, u scale, v scale, rotation) between its
 * keys, the last value after the last key
 *
 * @param {object} channels - {channel: [{frame, value}]}
@@ -153389,7 +153389,7 @@ function sampleTextureChannels(channels, frame, out) {
 	return out;
 }
 /**
-* TransformModelUV: rotate around the texture centre, scale, then offset
+* Rotate around the texture centre, scale, then offset
 *
 * @param {number} u
 * @param {number} v
@@ -153486,7 +153486,7 @@ function writeNodeGeometry(node, textureId, offset, buffer, alpha, matrixIndex, 
 	}
 }
 /**
-* C3dNodeV2::Animate: the scale keys', then the rotation keys' (or, without any, the node's own transform),
+* RSM2 node animation: the scale keys', then the rotation keys' (or, without any, the node's own transform),
 * then the position keys' translation (or the node's own); the parent's is chained in after
 *
 * @param {object} node
@@ -158030,7 +158030,7 @@ function pumpBanks(type, priorityName) {
 	});
 }
 /**
-* C3dGrannyGameActor::OnProcess (RenderObject.cpp): the model is not snapped to its facing. It starts on it, then
+* The model is not snapped to its facing. It starts on it, then
 * turns 6 degrees a game tick (16 ms) the short way while current - target, wrapped to 0..360, is over 12: it
 * stops up to 12 degrees short of the facing coming from above, and up to 6 past it coming from below.
 *
@@ -163867,7 +163867,7 @@ function searchStoreItemSize(second) {
 	return 88 + idSize + 1 + 4 + 2 + 1 + idSize * 4 + options + (second ? 1 : 0);
 }
 /**
-* The tag and rune of 0x0bce, 0x0bd0, 0x0bd2 and 0x0bd6 (RuneItemPacket, RuneSetEquipPacket)
+* The tag and rune of 0x0bce, 0x0bd0, 0x0bd2 and 0x0bd6
 *
 * @param {number} id - packet id
 * @param {string} name
@@ -163889,7 +163889,7 @@ function runeRequest(id, name) {
 	return Packet;
 }
 /**
-* The list header the client reads (RuneListPacket): a byte, the tag, the
+* The list header the client reads: a byte, the tag, the
 * count; the count is taken from the length when the two disagree
 *
 * @param {object} fp
@@ -214280,7 +214280,7 @@ var init_History = __esmMin((() => {
 }));
 // src/DB/TipBox/TipBoxManager.js
 /**
-* TipBoxEntry
+* An empty tip
 *
 * @return {object}
 */
@@ -214316,7 +214316,7 @@ function loadFile$5(path) {
 	return new Promise((resolve, reject) => Client.loadFile(path, resolve, reject));
 }
 /**
-* A title up to its '#' (TrimAt)
+* A title up to its '#'
 *
 * @param {string} title
 * @return {string}
@@ -214366,16 +214366,16 @@ var init_TipBoxManager = __esmMin((() => {
 	];
 	textString = (value) => luaString$4(value, TipBoxManager.textCharset);
 	TipBoxManager = {
-		/** m_entries, by tip id (a std::map: walked in id order) */
+		/** the tips, by tip id (a std::map: walked in id order) */
 		entries: /* @__PURE__ */ new Map(),
-		/** m_randomList: the last random draw's or search's tip ids */
+		/** the last random draw's or search's tip ids */
 		results: [],
 		currentTipId: 0,
 		currentEntry: newEntry(),
 		/** the highest tip id AddTip was given: chat tip tags past it are not shown */
 		maxTipId: 0,
 		paragraphIndex: 0,
-		/** m_image: where Sub7ACF50 laid out the current tip's image */
+		/** where the client laid out the current tip's image */
 		image: {
 			kind: TIP_IMAGE.NONE,
 			path: "",
@@ -214453,7 +214453,7 @@ var init_TipBoxManager = __esmMin((() => {
 		return tip;
 	};
 	/**
-	* GetTip: a missing tip is an empty one
+	* A missing tip is an empty one
 	*
 	* @param {number} id
 	* @return {object}
@@ -214462,7 +214462,7 @@ var init_TipBoxManager = __esmMin((() => {
 		return this.entries.get(id) || newEntry();
 	};
 	/**
-	* CTipBoxMgr::RegisterLuaFunctions, once per client data: true when the tips
+	* The Lua function registration, once per client data: true when the tips
 	* are loaded
 	*
 	* @param {object} [lua] - a wasmoon engine, the DB Lua VM by default
@@ -214540,7 +214540,7 @@ var init_TipBoxManager = __esmMin((() => {
 		this.generation++;
 	};
 	/**
-	* SelectTip: page 1 of that tip, its image laid out; an unknown id keeps the
+	* Page 1 of that tip, its image laid out; an unknown id keeps the
 	* tip shown
 	*
 	* @param {number} id
@@ -214556,7 +214556,7 @@ var init_TipBoxManager = __esmMin((() => {
 		this.layoutImage(imageSize);
 	};
 	/**
-	* SelectRandomTip: one of the tips below 1000 that may be drawn at random
+	* One of the tips below 1000 that may be drawn at random
 	*
 	* @param {function} [imageSize]
 	* @param {function} [random] - Math.random
@@ -214599,7 +214599,7 @@ var init_TipBoxManager = __esmMin((() => {
 		return this.results.length > 0;
 	};
 	/**
-	* Sub7ACF50: the image centred in cell 1-9 of a 3x3 grid over the image
+	* The image centred in cell 1-9 of a 3x3 grid over the image
 	* area, scaled by imageScalePercent. An interface bitmap is clipped at the
 	* area's left and top; a sprite is moved back inside its right and bottom.
 	*
@@ -214662,7 +214662,7 @@ var init_TipBoxManager = __esmMin((() => {
 }));
 // src/DB/TipBox/TipTag.js
 /**
-* UIItemTagCtrl::ItemLinkNumberText: base 62, at least two digits
+* Base 62, at least two digits
 *
 * @param {number} value
 * @return {string}
@@ -214678,7 +214678,7 @@ function tipTagNumber(value) {
 	return reversed.reverse().join("");
 }
 /**
-* NavigationLinkParser::DecodeNavigationNumber: characters that are not
+* Decoding a number: characters that are not
 * base 62 digits count for nothing
 *
 * @param {string} value
@@ -214702,7 +214702,7 @@ function createTipTag(id) {
 	return `<ITEML>${TIP_TAG_HEAD}${tipTagNumber(id)}${TIP_TAG_TAIL}</ITEML>`;
 }
 /**
-* The tip a chat link names (ItemLinkMessageId), or null when it is not a
+* The tip a chat link names, or null when it is not a
 * tip tag
 *
 * @param {string} link - <ITEML>...</ITEML>
@@ -214724,11 +214724,11 @@ function tipTagId(link) {
 	return -1;
 }
 /**
-* CTipBoxMgr::Title(id, &abbreviated, 17): the title up to '#', cut to its
+* The title up to '#', cut to its
 * first 17 characters and "..." when longer than 21
 *
 * @param {number} id
-* @return {{title: string, label: string}|null} null when there is no such tip (UIChatHisBox::Name)
+* @return {{title: string, label: string}|null} null when there is no such tip
 */
 function tipTagTitle(id) {
 	if (id < 0 || TipBoxManager.maxTipId < id) return null;
@@ -214741,7 +214741,7 @@ function tipTagTitle(id) {
 }
 /**
 * How a chat line shows a link where the client draws it as text (over a
-* head, UIChatHisBox::Convert): "<title>" for a tip tag, nothing for an
+* head): "<title>" for a tip tag, nothing for an
 * unknown tip, null for a link that is not a tip tag
 *
 * @param {string} link
@@ -216058,7 +216058,7 @@ var init_ItemInfo$2 = __esmMin((() => {
 // src/UI/Components/ItemInfo/ItemInfo.css?raw
 var ItemInfo_default$1;
 var init_ItemInfo$1 = __esmMin((() => {
-	ItemInfo_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n\r\n.ItemInfo {\r\n	position: relative;\r\n	width: 280px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n.ItemInfo .container {\r\n	height: 140px;\r\n	position: relative;\r\n	box-shadow:\r\n		white 0px 0px 0px 3px inset,\r\n		rgb(192, 192, 192) 0px 0px 0px 4px inset;\r\n	background-repeat: no-repeat;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .event_view {\r\n	position: absolute;\r\n}\r\n.ItemInfo .event_view .view {\r\n	position: absolute;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	top: 6px;\r\n	left: 6px;\r\n}\r\n/* UIItemCollectionWnd's ID_HELP at (10, 10), shown for a box sold for cash */\r\n.ItemInfo .help {\r\n	display: none;\r\n	position: absolute;\r\n	top: 10px;\r\n	left: 10px;\r\n	width: 20px;\r\n	height: 20px;\r\n	padding: 0;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	z-index: 1;\r\n}\r\n.ItemInfo .help.shown {\r\n	display: block;\r\n}\r\n.ItemInfo .collection {\r\n	position: absolute;\r\n	top: 11px;\r\n	left: 10px;\r\n	width: 75px;\r\n	height: 100px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n.ItemInfo .title {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 86px;\r\n	width: 185px;\r\n	height: 14px;\r\n	padding-left: 4px;\r\n	padding-top: 6px;\r\n	text-shadow: 1px 1px 0px white;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n.ItemInfo .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	display: block;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n}\r\n.ItemInfo .description {\r\n	position: absolute;\r\n	top: 35px;\r\n	left: 100px;\r\n	line-height: 18px;\r\n	width: 170px;\r\n	height: 75px;\r\n	overflow-y: auto;\r\n}\r\n.ItemInfo .description .description-inner {\r\n	width: 150px;\r\n	white-space: pre-wrap;\r\n}\r\n.ItemInfo .extend {\r\n	position: absolute;\r\n	right: 4px;\r\n	bottom: 3px;\r\n	width: 13px;\r\n	height: 13px;\r\n	border: none;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n.ItemInfo .cardlist {\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	margin-top: 3px;\r\n}\r\n.ItemInfo .cardlist .border {\r\n	border: 1px solid #c1c6c2;\r\n	padding-top: 2px;\r\n	padding-left: 5px;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .cardlist .item {\r\n	position: relative;\r\n	display: inline-block;\r\n}\r\n.ItemInfo .cardlist .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n.ItemInfo .cardlist .item .name {\r\n	position: absolute;\r\n	top: -20px;\r\n	left: -20px;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n.ItemInfo .cardlist .item:hover .name {\r\n	display: block;\r\n}\r\n\r\n.ItemInfo .book_open {\r\n	margin-top: 6px;\r\n	margin-left: 7px;\r\n}\r\n.ItemInfo .book_read {\r\n	position: absolute;\r\n	margin-top: 7px;\r\n}\r\n\r\n.ItemInfo .overlay_open {\r\n	pointer-events: none;\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	color: white;\r\n	text-shadow: black 1px 1px;\r\n	top: -7px;\r\n	left: 7px;\r\n	text-align: center;\r\n	padding: 3px 4px 1px 4px;\r\n	display: none;\r\n}\r\n.ItemInfo .overlay_read {\r\n	pointer-events: none;\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	color: white;\r\n	text-shadow: black 1px 1px;\r\n	top: -7px;\r\n	left: 27px;\r\n	text-align: center;\r\n	padding: 3px 4px 1px 4px;\r\n	display: none;\r\n}\r\n\r\n.ItemInfo .optionlist {\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	margin-top: 3px;\r\n}\r\n.ItemInfo .optionlist .border {\r\n	border: 1px solid #c1c6c2;\r\n	padding-top: 2px;\r\n	padding-left: 5px;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .optionlist .item {\r\n	position: relative;\r\n	display: inline-block;\r\n}\r\n.ItemInfo .optionlist .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n.ItemInfo .optionlist .item .name {\r\n	position: absolute;\r\n	top: -20px;\r\n	left: -20px;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n.ItemInfo .optionlist .item:hover .name {\r\n	display: block;\r\n}\r\n\r\n.ItemInfo .title.damaged {\r\n	text-shadow: red 1px 1px 0px;\r\n}\r\n\r\n.ItemInfo .preview-action {\r\n	padding-top: 115px;\r\n	padding-left: 9px;\r\n}\r\n\r\n.moveinfo-label {\r\n	color: #000000;\r\n	display: block;\r\n	text-decoration: underline;\r\n}\r\n\r\n#moveinfo-tooltip {\r\n	position: absolute;\r\n	display: none;\r\n	pointer-events: none;\r\n	z-index: 9999;\r\n	background: #e6e7ef;\r\n	border: 2px solid #bdbdee;\r\n	padding: 6px 8px;\r\n	color: #183984;\r\n	white-space: nowrap;\r\n	border-radius: 8px;\r\n}\r\n\r\n.ItemInfo .btn_mounting {\r\n	border: 0;\r\n	width: 80px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n";
+	ItemInfo_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n\r\n.ItemInfo {\r\n	position: relative;\r\n	width: 280px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n.ItemInfo .container {\r\n	height: 140px;\r\n	position: relative;\r\n	box-shadow:\r\n		white 0px 0px 0px 3px inset,\r\n		rgb(192, 192, 192) 0px 0px 0px 4px inset;\r\n	background-repeat: no-repeat;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .event_view {\r\n	position: absolute;\r\n}\r\n.ItemInfo .event_view .view {\r\n	position: absolute;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	top: 6px;\r\n	left: 6px;\r\n}\r\n/* The item collection window's ID_HELP at (10, 10), shown for a box sold for cash */\r\n.ItemInfo .help {\r\n	display: none;\r\n	position: absolute;\r\n	top: 10px;\r\n	left: 10px;\r\n	width: 20px;\r\n	height: 20px;\r\n	padding: 0;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	z-index: 1;\r\n}\r\n.ItemInfo .help.shown {\r\n	display: block;\r\n}\r\n.ItemInfo .collection {\r\n	position: absolute;\r\n	top: 11px;\r\n	left: 10px;\r\n	width: 75px;\r\n	height: 100px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n.ItemInfo .title {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 86px;\r\n	width: 185px;\r\n	height: 14px;\r\n	padding-left: 4px;\r\n	padding-top: 6px;\r\n	text-shadow: 1px 1px 0px white;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n.ItemInfo .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	display: block;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n}\r\n.ItemInfo .description {\r\n	position: absolute;\r\n	top: 35px;\r\n	left: 100px;\r\n	line-height: 18px;\r\n	width: 170px;\r\n	height: 75px;\r\n	overflow-y: auto;\r\n}\r\n.ItemInfo .description .description-inner {\r\n	width: 150px;\r\n	white-space: pre-wrap;\r\n}\r\n.ItemInfo .extend {\r\n	position: absolute;\r\n	right: 4px;\r\n	bottom: 3px;\r\n	width: 13px;\r\n	height: 13px;\r\n	border: none;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n.ItemInfo .cardlist {\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	margin-top: 3px;\r\n}\r\n.ItemInfo .cardlist .border {\r\n	border: 1px solid #c1c6c2;\r\n	padding-top: 2px;\r\n	padding-left: 5px;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .cardlist .item {\r\n	position: relative;\r\n	display: inline-block;\r\n}\r\n.ItemInfo .cardlist .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n.ItemInfo .cardlist .item .name {\r\n	position: absolute;\r\n	top: -20px;\r\n	left: -20px;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n.ItemInfo .cardlist .item:hover .name {\r\n	display: block;\r\n}\r\n\r\n.ItemInfo .book_open {\r\n	margin-top: 6px;\r\n	margin-left: 7px;\r\n}\r\n.ItemInfo .book_read {\r\n	position: absolute;\r\n	margin-top: 7px;\r\n}\r\n\r\n.ItemInfo .overlay_open {\r\n	pointer-events: none;\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	color: white;\r\n	text-shadow: black 1px 1px;\r\n	top: -7px;\r\n	left: 7px;\r\n	text-align: center;\r\n	padding: 3px 4px 1px 4px;\r\n	display: none;\r\n}\r\n.ItemInfo .overlay_read {\r\n	pointer-events: none;\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	color: white;\r\n	text-shadow: black 1px 1px;\r\n	top: -7px;\r\n	left: 27px;\r\n	text-align: center;\r\n	padding: 3px 4px 1px 4px;\r\n	display: none;\r\n}\r\n\r\n.ItemInfo .optionlist {\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	margin-top: 3px;\r\n}\r\n.ItemInfo .optionlist .border {\r\n	border: 1px solid #c1c6c2;\r\n	padding-top: 2px;\r\n	padding-left: 5px;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .optionlist .item {\r\n	position: relative;\r\n	display: inline-block;\r\n}\r\n.ItemInfo .optionlist .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n.ItemInfo .optionlist .item .name {\r\n	position: absolute;\r\n	top: -20px;\r\n	left: -20px;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n.ItemInfo .optionlist .item:hover .name {\r\n	display: block;\r\n}\r\n\r\n.ItemInfo .title.damaged {\r\n	text-shadow: red 1px 1px 0px;\r\n}\r\n\r\n.ItemInfo .preview-action {\r\n	padding-top: 115px;\r\n	padding-left: 9px;\r\n}\r\n\r\n.moveinfo-label {\r\n	color: #000000;\r\n	display: block;\r\n	text-decoration: underline;\r\n}\r\n\r\n#moveinfo-tooltip {\r\n	position: absolute;\r\n	display: none;\r\n	pointer-events: none;\r\n	z-index: 9999;\r\n	background: #e6e7ef;\r\n	border: 2px solid #bdbdee;\r\n	padding: 6px 8px;\r\n	color: #183984;\r\n	white-space: nowrap;\r\n	border-radius: 8px;\r\n}\r\n\r\n.ItemInfo .btn_mounting {\r\n	border: 0;\r\n	width: 80px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n";
 }));
 // src/DB/Status/StatusConst.js
 var StatusConst_default;
@@ -222073,7 +222073,7 @@ function createMiniMap({ name, htmlText, cssText, worldMap = null, townInfoToggl
 	*/
 	const _searchStore = createAsyncImage();
 	/**
-	* @var {object|null} its cell, as g_session.storeSearchX/Y
+	* @var {object|null} its cell, as the client's session keeps it
 	*/
 	let _searchStoreMark = null;
 	/**
@@ -229719,7 +229719,7 @@ var init_Mail$1 = __esmMin((() => {
 }));
 // src/UI/Components/AdventurerAgency/AgencyService.js
 /**
-* ResolveAccountServiceBase: the web server, reached on the page's own
+* The web server, reached on the page's own
 * address (proxied) unless the page is not served over http
 *
 * @param {string} path
@@ -229731,7 +229731,7 @@ function serviceUrl(path) {
 	return base + path;
 }
 /**
-* CCURLPostHander: a multipart form, answered with JSON
+* A multipart form, answered with JSON
 *
 * @param {string} path
 * @param {object} fields
@@ -229776,7 +229776,7 @@ var init_AgencyService = __esmMin((() => {
 		registered: false
 	};
 	/**
-	* CAdvenPartyInfo from the server's JSON, with the client's defaults
+	* A party info from the server's JSON, with the client's defaults
 	*
 	* @param {object} json
 	* @return {object}
@@ -229798,11 +229798,11 @@ var init_AgencyService = __esmMin((() => {
 		};
 	};
 	/**
-	* RequestList / RequestSearch: one page of listings, all of them or those
+	* One page of listings, all of them or those
 	* matching the filter
 	*
 	* @param {number} page
-	* @param {object|null} filter - CAdvenPartyInfo, or null to browse
+	* @param {object|null} filter - the party info, or null to browse
 	* @return {Promise<number|null>} the number of pages, 0 when the server
 	*   gives none, or null when it failed
 	*/
@@ -229827,7 +229827,7 @@ var init_AgencyService = __esmMin((() => {
 		});
 	};
 	/**
-	* RequestMyParty: the player's own listing
+	* The player's own listing
 	*
 	* @return {Promise<object|null|undefined>} the listing, null when there is
 	*   none, undefined when it failed
@@ -229844,7 +229844,7 @@ var init_AgencyService = __esmMin((() => {
 		});
 	};
 	/**
-	* RequestInfo: one leader's listing, as it is now
+	* One leader's listing, as it is now
 	*
 	* @param {number} accountId - the leader
 	* @return {Promise<object|null|undefined>} the listing, null when it is
@@ -229861,9 +229861,9 @@ var init_AgencyService = __esmMin((() => {
 		});
 	};
 	/**
-	* RequestRegistration: list the player's party, or change its listing
+	* List the player's party, or change its listing
 	*
-	* @param {object} info - CAdvenPartyInfo
+	* @param {object} info - the party info
 	* @return {Promise<boolean>}
 	*/
 	AgencyService.requestRegistration = function requestRegistration(info) {
@@ -229883,7 +229883,7 @@ var init_AgencyService = __esmMin((() => {
 		});
 	};
 	/**
-	* RequestStop: take a listing down (the player's own, or one whose leader
+	* Take a listing down (the player's own, or one whose leader
 	* is gone)
 	*
 	* @param {number} masterAccountId
@@ -229985,7 +229985,7 @@ function stateButton(element, paint, onClick) {
 	};
 }
 /**
-* UIBitmapButton / UIBmpTextButton: a bitmap per state, an optional label
+* A bitmap button: a bitmap per state, an optional label
 * centred on it
 *
 * @param {HTMLElement} element
@@ -230018,7 +230018,7 @@ function agencyImages(name, normal = name) {
 	};
 }
 /**
-* UIBasicButton::Configure(width, label): btn_<state>_left, _mid tiled,
+* Basic button configuration (width, label): btn_<state>_left, _mid tiled,
 * _right, 20 high; the label centred over a lighter copy
 *
 * @param {HTMLElement} element - with a .face and a .label
@@ -230056,7 +230056,7 @@ function roleImage(role, on) {
 	return `${AGENCY_PATH}btn_job_${role.image}_${on ? "on" : "off"}.bmp`;
 }
 /**
-* UIJobSlotButton: on or off, a click toggles it; pressed it shows the other
+* A job slot button: on or off, a click toggles it; pressed it shows the other
 * look
 *
 * @param {HTMLElement} element
@@ -230096,7 +230096,7 @@ function purposeName(type) {
 	return PURPOSES[type] ? message$5(PURPOSES[type]) : "";
 }
 /**
-* UIComboBoxDef2Wnd: the chosen purpose, btn_dropdown at its right, and the
+* The combo box: the chosen purpose, btn_dropdown at its right, and the
 * list it drops below
 *
 * @param {HTMLElement} element - with .label, .arrow and .options
@@ -230159,7 +230159,7 @@ function isDigits(text) {
 	return /^[0-9]+$/.test(text);
 }
 /**
-* SetTooltip: the label of whatever under the mouse has one, by it
+* The tooltip: the label of whatever under the mouse has one, by it
 *
 * @param {HTMLElement} frame - the window
 * @param {HTMLElement} overlay
@@ -230181,7 +230181,7 @@ function tooltips(frame, overlay) {
 	frame.addEventListener("mouseleave", () => overlay.style.display = "none");
 }
 /**
-* WrapPlainText: lines of at most `width` characters, broken between words
+* Lines of at most `width` characters, broken between words
 * where it can
 *
 * @param {string} text
@@ -230275,12 +230275,12 @@ var init_AgencyRegister$2 = __esmMin((() => {
 // src/UI/Components/AdventurerAgency/AgencyCommon.css?raw
 var AgencyCommon_default;
 var init_AgencyCommon = __esmMin((() => {
-	AgencyCommon_default = "/*\r\n * What the agency's windows share: their bitmap background (title bar and\r\n * button bar included), the title and close button DrawTitleBar and\r\n * AddBigCloseButton add, and the controls of AgencyWidgets.js.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n.agency {\r\n	position: relative;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* DrawTitleBar: the title at (18, 0); AddBigCloseButton: close at the right */\r\n.agency .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n.agency .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 16px;\r\n	height: 17px;\r\n	line-height: 19px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n.agency .titlebar .close {\r\n	position: absolute;\r\n	right: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n}\r\n\r\n/* UIStaticText / DrawTextAt: text whose top is at y */\r\n.agency .text {\r\n	position: absolute;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n.agency .text.shadow {\r\n	text-shadow: 1px 1px #e7e7e7;\r\n}\r\n\r\n/* UIEditCtrl2: a plain box of colour, the text in black */\r\n.agency input.edit {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	margin: 0;\r\n	padding: 0 0 0 2px;\r\n	border: none;\r\n	outline: none;\r\n	font: inherit;\r\n	color: black;\r\n	line-height: 14px;\r\n	user-select: text;\r\n}\r\n.agency input.edit::placeholder {\r\n	color: #646464;\r\n	opacity: 1;\r\n}\r\n\r\n/* A button drawn from a bitmap per state */\r\n.agency .bmp {\r\n	position: absolute;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n.agency .bmp.disabled {\r\n	cursor: default;\r\n}\r\n\r\n/* UIBmpTextButton's label and UIBasicButton's: centred, black over a lighter\r\n   copy one pixel down and right; white over black when hovered; grey when\r\n   disabled */\r\n.agency .label {\r\n	position: absolute;\r\n	left: 50%;\r\n	top: 0;\r\n	transform: translateX(-50%);\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px #d7d7d7;\r\n	pointer-events: none;\r\n}\r\n.agency .hover > .label {\r\n	text-shadow: -1px -1px white;\r\n	transform: translate(calc(1px - 50%), 1px);\r\n}\r\n.agency .down > .label {\r\n	text-shadow: 1px 1px #c7a796;\r\n}\r\n.agency .disabled > .label {\r\n	color: #6f6f6f;\r\n	text-shadow: 1px 1px #e2e2e2;\r\n}\r\n\r\n/* UIBasicButton: btn_<state>_left, _mid tiled, _right, 20 high */\r\n.agency .basic {\r\n	position: absolute;\r\n	height: 20px;\r\n	cursor: pointer;\r\n}\r\n.agency .basic .face {\r\n	position: absolute;\r\n	inset: 0;\r\n	background-repeat: no-repeat, no-repeat, repeat-x;\r\n	background-position:\r\n		left top,\r\n		right top,\r\n		6px top;\r\n	background-size:\r\n		6px 20px,\r\n		6px 20px,\r\n		calc(100% - 12px) 20px;\r\n}\r\n.agency .basic .label {\r\n	height: 20px;\r\n	line-height: 20px;\r\n}\r\n.agency .basic.disabled {\r\n	cursor: default;\r\n}\r\n.agency .hidden {\r\n	display: none !important;\r\n}\r\n\r\n/* UIJobSlotButton: a role, 16x16 */\r\n.agency .role {\r\n	position: absolute;\r\n	width: 16px;\r\n	height: 16px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* UIComboBoxDef2Wnd: the choice at (2, 3), btn_dropdown at the right, the\r\n   list of 18px rows dropped under it */\r\n.agency .combo {\r\n	position: absolute;\r\n	height: 18px;\r\n}\r\n.agency .combo .label {\r\n	left: 2px;\r\n	top: 3px;\r\n	transform: none;\r\n	height: 12px;\r\n	line-height: 14px;\r\n	text-shadow: 1px 1px #e7e7e7;\r\n}\r\n.agency .combo .arrow {\r\n	right: 0;\r\n	top: 0;\r\n	width: 18px;\r\n	height: 18px;\r\n}\r\n.agency .combo .options {\r\n	display: none;\r\n	position: absolute;\r\n	left: 0;\r\n	top: 18px;\r\n	right: 0;\r\n	z-index: 10;\r\n	border: 1px solid #7b9cd6;\r\n	background: white;\r\n}\r\n.agency .combo.open .options {\r\n	display: block;\r\n}\r\n.agency .combo .option {\r\n	height: 18px;\r\n	line-height: 19px;\r\n	padding-left: 2px;\r\n	white-space: nowrap;\r\n	cursor: pointer;\r\n}\r\n.agency .combo .option.selected,\r\n.agency .combo .option:hover {\r\n	background: #c6d6ff;\r\n}\r\n\r\n/* The warning under the forms: red, 11px, 12px apart */\r\n.agency .warning {\r\n	position: absolute;\r\n	left: 9px;\r\n	top: 136px;\r\n	width: 202px;\r\n	color: red;\r\n	font-size: 11px;\r\n	line-height: 12px;\r\n}\r\n\r\n/* SetTooltip */\r\n.agency .overlay {\r\n	position: absolute;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	border-radius: 3px;\r\n	padding: 4px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n	pointer-events: none;\r\n}\r\n";
+	AgencyCommon_default = "/*\r\n * What the agency's windows share: their bitmap background (title bar and\r\n * button bar included), the title and the big close button the client adds,\r\n * and the controls of AgencyWidgets.js.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n.agency {\r\n	position: relative;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The title bar: the title at (18, 0); the big close button: close at the right */\r\n.agency .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n.agency .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 16px;\r\n	height: 17px;\r\n	line-height: 19px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n.agency .titlebar .close {\r\n	position: absolute;\r\n	right: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n}\r\n\r\n/* The client's static text: text whose top is at y */\r\n.agency .text {\r\n	position: absolute;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n.agency .text.shadow {\r\n	text-shadow: 1px 1px #e7e7e7;\r\n}\r\n\r\n/* The client's edit box: a plain box of colour, the text in black */\r\n.agency input.edit {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	margin: 0;\r\n	padding: 0 0 0 2px;\r\n	border: none;\r\n	outline: none;\r\n	font: inherit;\r\n	color: black;\r\n	line-height: 14px;\r\n	user-select: text;\r\n}\r\n.agency input.edit::placeholder {\r\n	color: #646464;\r\n	opacity: 1;\r\n}\r\n\r\n/* A button drawn from a bitmap per state */\r\n.agency .bmp {\r\n	position: absolute;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n.agency .bmp.disabled {\r\n	cursor: default;\r\n}\r\n\r\n/* The label of the client's buttons: centred, black over a lighter\r\n   copy one pixel down and right; white over black when hovered; grey when\r\n   disabled */\r\n.agency .label {\r\n	position: absolute;\r\n	left: 50%;\r\n	top: 0;\r\n	transform: translateX(-50%);\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px #d7d7d7;\r\n	pointer-events: none;\r\n}\r\n.agency .hover > .label {\r\n	text-shadow: -1px -1px white;\r\n	transform: translate(calc(1px - 50%), 1px);\r\n}\r\n.agency .down > .label {\r\n	text-shadow: 1px 1px #c7a796;\r\n}\r\n.agency .disabled > .label {\r\n	color: #6f6f6f;\r\n	text-shadow: 1px 1px #e2e2e2;\r\n}\r\n\r\n/* The client's basic button: btn_<state>_left, _mid tiled, _right, 20 high */\r\n.agency .basic {\r\n	position: absolute;\r\n	height: 20px;\r\n	cursor: pointer;\r\n}\r\n.agency .basic .face {\r\n	position: absolute;\r\n	inset: 0;\r\n	background-repeat: no-repeat, no-repeat, repeat-x;\r\n	background-position:\r\n		left top,\r\n		right top,\r\n		6px top;\r\n	background-size:\r\n		6px 20px,\r\n		6px 20px,\r\n		calc(100% - 12px) 20px;\r\n}\r\n.agency .basic .label {\r\n	height: 20px;\r\n	line-height: 20px;\r\n}\r\n.agency .basic.disabled {\r\n	cursor: default;\r\n}\r\n.agency .hidden {\r\n	display: none !important;\r\n}\r\n\r\n/* The client's job slot button: a role, 16x16 */\r\n.agency .role {\r\n	position: absolute;\r\n	width: 16px;\r\n	height: 16px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The combo box: the choice at (2, 3), btn_dropdown at the right, the\r\n   list of 18px rows dropped under it */\r\n.agency .combo {\r\n	position: absolute;\r\n	height: 18px;\r\n}\r\n.agency .combo .label {\r\n	left: 2px;\r\n	top: 3px;\r\n	transform: none;\r\n	height: 12px;\r\n	line-height: 14px;\r\n	text-shadow: 1px 1px #e7e7e7;\r\n}\r\n.agency .combo .arrow {\r\n	right: 0;\r\n	top: 0;\r\n	width: 18px;\r\n	height: 18px;\r\n}\r\n.agency .combo .options {\r\n	display: none;\r\n	position: absolute;\r\n	left: 0;\r\n	top: 18px;\r\n	right: 0;\r\n	z-index: 10;\r\n	border: 1px solid #7b9cd6;\r\n	background: white;\r\n}\r\n.agency .combo.open .options {\r\n	display: block;\r\n}\r\n.agency .combo .option {\r\n	height: 18px;\r\n	line-height: 19px;\r\n	padding-left: 2px;\r\n	white-space: nowrap;\r\n	cursor: pointer;\r\n}\r\n.agency .combo .option.selected,\r\n.agency .combo .option:hover {\r\n	background: #c6d6ff;\r\n}\r\n\r\n/* The warning under the forms: red, 11px, 12px apart */\r\n.agency .warning {\r\n	position: absolute;\r\n	left: 9px;\r\n	top: 136px;\r\n	width: 202px;\r\n	color: red;\r\n	font-size: 11px;\r\n	line-height: 12px;\r\n}\r\n\r\n/* the tooltip */\r\n.agency .overlay {\r\n	position: absolute;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	border-radius: 3px;\r\n	padding: 4px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n	pointer-events: none;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyRegister.css?raw
 var AgencyRegister_default$1;
 var init_AgencyRegister$1 = __esmMin((() => {
-	AgencyRegister_default$1 = "/*\r\n * UIRegisterPartyWnd: 220x215 (its bitmap is 190 high), controls placed by\r\n * OnCreate.\r\n */\r\n#AgencyRegister {\r\n	width: 220px;\r\n	height: 215px;\r\n}\r\n\r\n#AgencyRegister .leaderLabel {\r\n	left: 10px;\r\n	top: 23px;\r\n	width: 40px;\r\n}\r\n#AgencyRegister .leader {\r\n	left: 60px;\r\n	top: 23px;\r\n	width: 119px;\r\n}\r\n#AgencyRegister .levelLabel {\r\n	left: 10px;\r\n	top: 49px;\r\n	width: 40px;\r\n}\r\n#AgencyRegister .minimum,\r\n#AgencyRegister .maximum {\r\n	top: 47px;\r\n	width: 25px;\r\n	height: 16px;\r\n	background: #e8e8e8;\r\n}\r\n#AgencyRegister .minimum {\r\n	left: 60px;\r\n}\r\n#AgencyRegister .maximum {\r\n	left: 96px;\r\n}\r\n#AgencyRegister .tilde {\r\n	left: 86px;\r\n	top: 50px;\r\n}\r\n#AgencyRegister .purposeLabel {\r\n	left: 10px;\r\n	top: 73px;\r\n}\r\n#AgencyRegister .types {\r\n	left: 60px;\r\n	top: 70px;\r\n	width: 63px;\r\n}\r\n#AgencyRegister .jobLabel {\r\n	left: 10px;\r\n	top: 97px;\r\n}\r\n#AgencyRegister .role {\r\n	top: 95px;\r\n}\r\n#AgencyRegister .role[data-role='0'] {\r\n	left: 60px;\r\n}\r\n#AgencyRegister .role[data-role='1'] {\r\n	left: 78px;\r\n}\r\n#AgencyRegister .role[data-role='2'] {\r\n	left: 96px;\r\n}\r\n#AgencyRegister .role[data-role='3'] {\r\n	left: 114px;\r\n}\r\n#AgencyRegister .memoLabel {\r\n	left: 10px;\r\n	top: 121px;\r\n	width: 188px;\r\n}\r\n#AgencyRegister .memo {\r\n	left: 60px;\r\n	top: 119px;\r\n	width: 139px;\r\n	height: 14px;\r\n	background: #e8e8e8;\r\n}\r\n\r\n#AgencyRegister .register {\r\n	left: 108px;\r\n	top: 165px;\r\n}\r\n#AgencyRegister .closebutton {\r\n	left: 173px;\r\n	top: 165px;\r\n	width: 42px;\r\n	height: 20px;\r\n}\r\n";
+	AgencyRegister_default$1 = "/*\r\n * The register party window: 220x215 (its bitmap is 190 high), controls placed by\r\n * the window's creation.\r\n */\r\n#AgencyRegister {\r\n	width: 220px;\r\n	height: 215px;\r\n}\r\n\r\n#AgencyRegister .leaderLabel {\r\n	left: 10px;\r\n	top: 23px;\r\n	width: 40px;\r\n}\r\n#AgencyRegister .leader {\r\n	left: 60px;\r\n	top: 23px;\r\n	width: 119px;\r\n}\r\n#AgencyRegister .levelLabel {\r\n	left: 10px;\r\n	top: 49px;\r\n	width: 40px;\r\n}\r\n#AgencyRegister .minimum,\r\n#AgencyRegister .maximum {\r\n	top: 47px;\r\n	width: 25px;\r\n	height: 16px;\r\n	background: #e8e8e8;\r\n}\r\n#AgencyRegister .minimum {\r\n	left: 60px;\r\n}\r\n#AgencyRegister .maximum {\r\n	left: 96px;\r\n}\r\n#AgencyRegister .tilde {\r\n	left: 86px;\r\n	top: 50px;\r\n}\r\n#AgencyRegister .purposeLabel {\r\n	left: 10px;\r\n	top: 73px;\r\n}\r\n#AgencyRegister .types {\r\n	left: 60px;\r\n	top: 70px;\r\n	width: 63px;\r\n}\r\n#AgencyRegister .jobLabel {\r\n	left: 10px;\r\n	top: 97px;\r\n}\r\n#AgencyRegister .role {\r\n	top: 95px;\r\n}\r\n#AgencyRegister .role[data-role='0'] {\r\n	left: 60px;\r\n}\r\n#AgencyRegister .role[data-role='1'] {\r\n	left: 78px;\r\n}\r\n#AgencyRegister .role[data-role='2'] {\r\n	left: 96px;\r\n}\r\n#AgencyRegister .role[data-role='3'] {\r\n	left: 114px;\r\n}\r\n#AgencyRegister .memoLabel {\r\n	left: 10px;\r\n	top: 121px;\r\n	width: 188px;\r\n}\r\n#AgencyRegister .memo {\r\n	left: 60px;\r\n	top: 119px;\r\n	width: 139px;\r\n	height: 14px;\r\n	background: #e8e8e8;\r\n}\r\n\r\n#AgencyRegister .register {\r\n	left: 108px;\r\n	top: 165px;\r\n}\r\n#AgencyRegister .closebutton {\r\n	left: 173px;\r\n	top: 165px;\r\n	width: 42px;\r\n	height: 20px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyRegister.js
 /**
@@ -230466,7 +230466,7 @@ var init_AgencyApply$2 = __esmMin((() => {
 // src/UI/Components/AdventurerAgency/AgencyApply.css?raw
 var AgencyApply_default$1;
 var init_AgencyApply$1 = __esmMin((() => {
-	AgencyApply_default$1 = "/*\r\n * UIApplyForPartyWnd: 220x190 on bg_agency_register, drawn by Paint.\r\n */\r\n#AgencyApply {\r\n	width: 220px;\r\n	height: 190px;\r\n}\r\n\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .leader {\r\n	top: 25px;\r\n}\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .levels {\r\n	top: 49px;\r\n}\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .purpose {\r\n	top: 73px;\r\n}\r\n#AgencyApply .jobLabel {\r\n	top: 97px;\r\n}\r\n#AgencyApply .memoLabel,\r\n#AgencyApply .memo {\r\n	top: 121px;\r\n}\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .jobLabel,\r\n#AgencyApply .memoLabel {\r\n	left: 10px;\r\n	width: 48px;\r\n}\r\n#AgencyApply .leader {\r\n	left: 60px;\r\n	width: 119px;\r\n}\r\n#AgencyApply .levels,\r\n#AgencyApply .purpose,\r\n#AgencyApply .memo {\r\n	left: 60px;\r\n	width: 156px;\r\n}\r\n#AgencyApply .role {\r\n	top: 95px;\r\n}\r\n#AgencyApply .role[data-role='0'] {\r\n	left: 60px;\r\n}\r\n#AgencyApply .role[data-role='1'] {\r\n	left: 78px;\r\n}\r\n#AgencyApply .role[data-role='2'] {\r\n	left: 96px;\r\n}\r\n#AgencyApply .role[data-role='3'] {\r\n	left: 114px;\r\n}\r\n\r\n#AgencyApply .basic {\r\n	top: 165px;\r\n}\r\n#AgencyApply .whisper {\r\n	left: 51px;\r\n}\r\n#AgencyApply .join {\r\n	left: 108px;\r\n}\r\n#AgencyApply .closebutton {\r\n	left: 173px;\r\n}\r\n";
+	AgencyApply_default$1 = "/*\r\n * The apply for party window: 220x190 on bg_agency_register, drawn by Paint.\r\n */\r\n#AgencyApply {\r\n	width: 220px;\r\n	height: 190px;\r\n}\r\n\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .leader {\r\n	top: 25px;\r\n}\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .levels {\r\n	top: 49px;\r\n}\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .purpose {\r\n	top: 73px;\r\n}\r\n#AgencyApply .jobLabel {\r\n	top: 97px;\r\n}\r\n#AgencyApply .memoLabel,\r\n#AgencyApply .memo {\r\n	top: 121px;\r\n}\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .jobLabel,\r\n#AgencyApply .memoLabel {\r\n	left: 10px;\r\n	width: 48px;\r\n}\r\n#AgencyApply .leader {\r\n	left: 60px;\r\n	width: 119px;\r\n}\r\n#AgencyApply .levels,\r\n#AgencyApply .purpose,\r\n#AgencyApply .memo {\r\n	left: 60px;\r\n	width: 156px;\r\n}\r\n#AgencyApply .role {\r\n	top: 95px;\r\n}\r\n#AgencyApply .role[data-role='0'] {\r\n	left: 60px;\r\n}\r\n#AgencyApply .role[data-role='1'] {\r\n	left: 78px;\r\n}\r\n#AgencyApply .role[data-role='2'] {\r\n	left: 96px;\r\n}\r\n#AgencyApply .role[data-role='3'] {\r\n	left: 114px;\r\n}\r\n\r\n#AgencyApply .basic {\r\n	top: 165px;\r\n}\r\n#AgencyApply .whisper {\r\n	left: 51px;\r\n}\r\n#AgencyApply .join {\r\n	left: 108px;\r\n}\r\n#AgencyApply .closebutton {\r\n	left: 173px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyApply.js
 var MSI$21, AgencyApply, _info, _position$5, AgencyApply_default;
@@ -230527,7 +230527,7 @@ var init_AgencyApply = __esmMin((() => {
 		tooltips(frame, root.querySelector(".overlay"));
 	};
 	/**
-	* EnsureWindow(WID_APPLYFORPARTYWND), then SetInfo
+	* Opening the window, then setting the info
 	*
 	* @param {object} info - the listing
 	*/
@@ -230562,7 +230562,6 @@ var init_AgencyApply = __esmMin((() => {
 	/**
 	* Ask to join (ID_APPLY): the listing is read again first, and the request
 	* goes to the leader only if it still stands and the player fits it
-	* (CompletePartyInfo)
 	*/
 	AgencyApply.join = function join() {
 		if (!_info) return;
@@ -230618,7 +230617,7 @@ var init_AdventurerAgency$2 = __esmMin((() => {
 // src/UI/Components/AdventurerAgency/AdventurerAgency.css?raw
 var AdventurerAgency_default$1;
 var init_AdventurerAgency$1 = __esmMin((() => {
-	AdventurerAgency_default$1 = "/*\r\n * CUIAdvenPartyBoardWnd: 480x340 on bg_agencyList, controls placed by\r\n * OnCreate.\r\n */\r\n#AdventurerAgency {\r\n	width: 480px;\r\n	height: 340px;\r\n}\r\n\r\n/* The search bar */\r\n#AdventurerAgency .minimum,\r\n#AdventurerAgency .maximum {\r\n	top: 24px;\r\n	width: 25px;\r\n	height: 14px;\r\n	background: #f2f2f2;\r\n}\r\n#AdventurerAgency .minimum {\r\n	left: 10px;\r\n}\r\n#AdventurerAgency .maximum {\r\n	left: 46px;\r\n}\r\n#AdventurerAgency .tilde {\r\n	left: 36px;\r\n	top: 25px;\r\n}\r\n#AdventurerAgency .types {\r\n	left: 76px;\r\n	top: 22px;\r\n	width: 76px;\r\n}\r\n#AdventurerAgency .role {\r\n	top: 23px;\r\n}\r\n#AdventurerAgency .role[data-role='0'] {\r\n	left: 160px;\r\n}\r\n#AdventurerAgency .role[data-role='1'] {\r\n	left: 178px;\r\n}\r\n#AdventurerAgency .role[data-role='2'] {\r\n	left: 196px;\r\n}\r\n#AdventurerAgency .role[data-role='3'] {\r\n	left: 214px;\r\n}\r\n#AdventurerAgency .memo {\r\n	left: 238px;\r\n	top: 24px;\r\n	width: 116px;\r\n	height: 14px;\r\n	background: white;\r\n}\r\n#AdventurerAgency .search {\r\n	left: 354px;\r\n	top: 22px;\r\n	width: 40px;\r\n	height: 18px;\r\n}\r\n#AdventurerAgency .reset {\r\n	left: 401px;\r\n	top: 22px;\r\n	width: 44px;\r\n	height: 18px;\r\n}\r\n#AdventurerAgency .search .label,\r\n#AdventurerAgency .reset .label {\r\n	line-height: 19px;\r\n}\r\n#AdventurerAgency .refresh {\r\n	left: 452px;\r\n	top: 22px;\r\n	width: 18px;\r\n	height: 18px;\r\n}\r\n\r\n/* The player's own listing, or the button to list the party, at (1, 49);\r\n   the others below, 24px apart */\r\n#AdventurerAgency .recruit {\r\n	left: 1px;\r\n	top: 49px;\r\n	width: 478px;\r\n	height: 22px;\r\n}\r\n#AdventurerAgency .rows {\r\n	position: absolute;\r\n	left: 1px;\r\n	top: 73px;\r\n}\r\n#AdventurerAgency .row {\r\n	position: relative;\r\n	width: 478px;\r\n	height: 22px;\r\n	margin-bottom: 2px;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n#AdventurerAgency .row.own {\r\n	position: absolute;\r\n	left: 1px;\r\n	top: 49px;\r\n}\r\n#AdventurerAgency .row.empty {\r\n	background: none !important;\r\n	cursor: default;\r\n}\r\n\r\n/* UIPartyInfoWnd::Paint: levels at (11, 5), the purpose at (64, 5), the\r\n   roles from (109, 3), the leader at (192, 5) cut to 119, the note at (315, 5) */\r\n#AdventurerAgency .row .text {\r\n	top: 5px;\r\n}\r\n#AdventurerAgency .row .levels {\r\n	left: 11px;\r\n}\r\n#AdventurerAgency .row .purpose {\r\n	left: 64px;\r\n}\r\n#AdventurerAgency .row .role {\r\n	top: 3px;\r\n}\r\n#AdventurerAgency .row .name {\r\n	left: 192px;\r\n	width: 119px;\r\n}\r\n#AdventurerAgency .row .note {\r\n	left: 315px;\r\n	width: 160px;\r\n}\r\n\r\n/* Pages, centred on the window at y 319, the arrows 3px off the text */\r\n#AdventurerAgency .previous,\r\n#AdventurerAgency .next {\r\n	top: 319px;\r\n	width: 16px;\r\n	height: 16px;\r\n}\r\n#AdventurerAgency .page {\r\n	top: 319px;\r\n	height: 16px;\r\n	line-height: 17px;\r\n}\r\n\r\n#AdventurerAgency .basic {\r\n	top: 317px;\r\n}\r\n#AdventurerAgency .closebutton {\r\n	right: 10px;\r\n}\r\n";
+	AdventurerAgency_default$1 = "/*\r\n * The party board window: 480x340 on bg_agencyList, controls placed on creation.\r\n */\r\n#AdventurerAgency {\r\n	width: 480px;\r\n	height: 340px;\r\n}\r\n\r\n/* The search bar */\r\n#AdventurerAgency .minimum,\r\n#AdventurerAgency .maximum {\r\n	top: 24px;\r\n	width: 25px;\r\n	height: 14px;\r\n	background: #f2f2f2;\r\n}\r\n#AdventurerAgency .minimum {\r\n	left: 10px;\r\n}\r\n#AdventurerAgency .maximum {\r\n	left: 46px;\r\n}\r\n#AdventurerAgency .tilde {\r\n	left: 36px;\r\n	top: 25px;\r\n}\r\n#AdventurerAgency .types {\r\n	left: 76px;\r\n	top: 22px;\r\n	width: 76px;\r\n}\r\n#AdventurerAgency .role {\r\n	top: 23px;\r\n}\r\n#AdventurerAgency .role[data-role='0'] {\r\n	left: 160px;\r\n}\r\n#AdventurerAgency .role[data-role='1'] {\r\n	left: 178px;\r\n}\r\n#AdventurerAgency .role[data-role='2'] {\r\n	left: 196px;\r\n}\r\n#AdventurerAgency .role[data-role='3'] {\r\n	left: 214px;\r\n}\r\n#AdventurerAgency .memo {\r\n	left: 238px;\r\n	top: 24px;\r\n	width: 116px;\r\n	height: 14px;\r\n	background: white;\r\n}\r\n#AdventurerAgency .search {\r\n	left: 354px;\r\n	top: 22px;\r\n	width: 40px;\r\n	height: 18px;\r\n}\r\n#AdventurerAgency .reset {\r\n	left: 401px;\r\n	top: 22px;\r\n	width: 44px;\r\n	height: 18px;\r\n}\r\n#AdventurerAgency .search .label,\r\n#AdventurerAgency .reset .label {\r\n	line-height: 19px;\r\n}\r\n#AdventurerAgency .refresh {\r\n	left: 452px;\r\n	top: 22px;\r\n	width: 18px;\r\n	height: 18px;\r\n}\r\n\r\n/* The player's own listing, or the button to list the party, at (1, 49);\r\n   the others below, 24px apart */\r\n#AdventurerAgency .recruit {\r\n	left: 1px;\r\n	top: 49px;\r\n	width: 478px;\r\n	height: 22px;\r\n}\r\n#AdventurerAgency .rows {\r\n	position: absolute;\r\n	left: 1px;\r\n	top: 73px;\r\n}\r\n#AdventurerAgency .row {\r\n	position: relative;\r\n	width: 478px;\r\n	height: 22px;\r\n	margin-bottom: 2px;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n#AdventurerAgency .row.own {\r\n	position: absolute;\r\n	left: 1px;\r\n	top: 49px;\r\n}\r\n#AdventurerAgency .row.empty {\r\n	background: none !important;\r\n	cursor: default;\r\n}\r\n\r\n/* The party info: levels at (11, 5), the purpose at (64, 5), the\r\n   roles from (109, 3), the leader at (192, 5) cut to 119, the note at (315, 5) */\r\n#AdventurerAgency .row .text {\r\n	top: 5px;\r\n}\r\n#AdventurerAgency .row .levels {\r\n	left: 11px;\r\n}\r\n#AdventurerAgency .row .purpose {\r\n	left: 64px;\r\n}\r\n#AdventurerAgency .row .role {\r\n	top: 3px;\r\n}\r\n#AdventurerAgency .row .name {\r\n	left: 192px;\r\n	width: 119px;\r\n}\r\n#AdventurerAgency .row .note {\r\n	left: 315px;\r\n	width: 160px;\r\n}\r\n\r\n/* Pages, centred on the window at y 319, the arrows 3px off the text */\r\n#AdventurerAgency .previous,\r\n#AdventurerAgency .next {\r\n	top: 319px;\r\n	width: 16px;\r\n	height: 16px;\r\n}\r\n#AdventurerAgency .page {\r\n	top: 319px;\r\n	height: 16px;\r\n	line-height: 17px;\r\n}\r\n\r\n#AdventurerAgency .basic {\r\n	top: 317px;\r\n}\r\n#AdventurerAgency .closebutton {\r\n	right: 10px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AdventurerAgency.js
 /**
@@ -230638,7 +230637,7 @@ function playerLevel() {
 	return SessionStorage_default.Entity && SessionStorage_default.Entity.clevel || 1;
 }
 /**
-* A listing row (UIPartyInfoWnd): its bitmap by state; a click opens the
+* A listing row: its bitmap by state; a click opens the
 * listing, a right click whispers its leader
 *
 * @param {HTMLElement} row
@@ -230682,7 +230681,7 @@ function setupRow(row, images, info, onOpen) {
 	});
 }
 /**
-* UIPartyInfoWnd::SetInfo / Reset
+* Set the info / Reset
 *
 * @param {HTMLElement} row
 * @param {object|null} info
@@ -230844,7 +230843,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		else this.open();
 	};
 	/**
-	* EnsureWindow(WID_ADVENPARTYBOARDWND): centred the first time, the first
+	* The window: centred the first time, the first
 	* page asked for
 	*/
 	AdventurerAgency.open = function open() {
@@ -230869,7 +230868,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		this.loadPage(1);
 	};
 	/**
-	* LoadPage: a page of all listings, and the player's own when leading
+	* A page of all listings, and the player's own when leading
 	*
 	* @param {number} page
 	*/
@@ -230881,7 +230880,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (isLeader()) this.requestOwn();
 	};
 	/**
-	* RequestMyParty, and CompleteMyParty
+	* Asks for the player's own listing, then shows it and whether they are recruiting
 	*/
 	AdventurerAgency.requestOwn = function requestOwn() {
 		AgencyService.requestMyParty().then((info) => {
@@ -230934,7 +230933,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		AgencyService.requestList(_page$3, filter).then((pages) => this.onList(pages));
 	};
 	/**
-	* ResetSearch (ID_RESET): the bar as it opens
+	* ID_RESET: the bar as it opens
 	*/
 	AdventurerAgency.resetSearch = function resetSearch() {
 		const root = this.getRoot();
@@ -230946,7 +230945,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		_controls.roles.forEach((role) => role.setSelected(false));
 	};
 	/**
-	* CompleteList: the listings, then RefreshRows and UpdatePagination
+	* The listings arrived: fill the rows, then the page text and the arrows
 	*
 	* @param {number|null} pages - null when the request failed
 	*/
@@ -231012,7 +231011,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		}
 	};
 	/**
-	* SetOwnParty: the player's listing, in the row above the others
+	* The player's listing, in the row above the others
 	*
 	* @param {object|null} info
 	*/
@@ -231047,7 +231046,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		AgencyRegister_default.open(info);
 	};
 	/**
-	* RequestStop (Cancel Recruitment), and CompleteStopRecruiting
+	* Cancel Recruitment: asks the server to stop, then reports the result
 	*/
 	AdventurerAgency.stopRecruiting = function stopRecruiting() {
 		if (!AgencyService.registered) return;
@@ -231074,7 +231073,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		this.loadPage(1);
 	};
 	/**
-	* CompletePartyInfo: a listing just read again replaces the one shown
+	* A listing just read again replaces the one shown
 	*
 	* @param {object} info
 	*/
@@ -231902,7 +231901,7 @@ function createPartyFriends(config) {
 	* @param {string} character name
 	*/
 	/**
-	* CSession::IsPartyMember: an account in the party (online, when asked)
+	* Whether an account is in the party (online, when asked)
 	*
 	* @param {number} aid
 	* @param {boolean} onlineOnly
@@ -232766,7 +232765,7 @@ var init_GuildCompanion = __esmMin((() => {
 /**
 * UI/GUI/PlaceBeside.js
 *
-* UIWindow::PlaceBeside: put a window right of another one, or left of it
+* Put a window right of another one, or left of it
 * when the right side has no room, level with its top and kept on screen.
 */
 /**
@@ -232836,10 +232835,10 @@ function placeBeside(host, anchorElement, screenWidth, screenHeight) {
 /**
 * UI/GUI/Format.js
 *
-* Formatting the client's windows share (Utility/Text/StringUtil).
+* Formatting the client's windows share.
 */
 /**
-* FormatDecimal: round to `precision` decimals and, with trimZeros, drop the
+* Round to `precision` decimals and, with trimZeros, drop the
 * trailing zeros and a dangling point (1.500 -> "1.5", 2.000 -> "2").
 *
 * @param {number} value
@@ -232884,7 +232883,7 @@ var init_SkillDelayInfo$2 = __esmMin((() => {
 // src/UI/Components/SkillDelayInfo/SkillDelayInfo.css?raw
 var SkillDelayInfo_default$1;
 var init_SkillDelayInfo$1 = __esmMin((() => {
-	SkillDelayInfo_default$1 = "/*\r\n * CUISkillDelayInfo: 345px wide, everything placed where the client's\r\n * OnCreate puts it. The fill (#dde7f9) and rim (#aab1d1) are colorchip.bmp\r\n * cells (0, 2) and (6, 2), read in its Paint.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#SkillDelayInfo {\r\n	position: relative;\r\n	width: 345px;\r\n	height: 114px;\r\n	background-color: white;\r\n	border-radius: 3px;\r\n	/* Every text here is set as \"Gulim\", which an English client draws in\r\n	   Arial (TextContext::SetFont family 0 -> 1). SCDream is only the\r\n	   client's font family 29, so the page font must not reach this window. */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	--fill: #dde7f9;\r\n	--rim: #aab1d1;\r\n}\r\n\r\n#SkillDelayInfo .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 345px;\r\n	height: 17px;\r\n}\r\n/* CUITitleBar::Paint: titlebar_left (12x17) at 0, titlebar_mid tiled up to\r\n * titlebar_right at width - 12 */\r\n#SkillDelayInfo .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#SkillDelayInfo .titlebar .left {\r\n	left: 0;\r\n}\r\n#SkillDelayInfo .titlebar .mid {\r\n	left: 12px;\r\n	width: 321px;\r\n}\r\n#SkillDelayInfo .titlebar .right {\r\n	left: 333px;\r\n}\r\n#SkillDelayInfo .titlebar .base {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#SkillDelayInfo .titlebar .close {\r\n	left: 331px;\r\n}\r\n#SkillDelayInfo .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	/* The client's box is 100px, sized for the Korean title; translations\r\n	   outgrow it (\"Casting Informatio\"), so it runs up to the close button */\r\n	width: 311px;\r\n	height: 17px;\r\n	line-height: 19px;\r\n	font-size: 12px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n}\r\n\r\n/* The skill name's box: rim at (10, 27) 325x25, filled inside */\r\n#SkillDelayInfo .skill-name {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 27px;\r\n	width: 323px;\r\n	height: 23px;\r\n	border: 1px solid var(--rim);\r\n	background-color: var(--fill);\r\n	font-size: 13px;\r\n	font-weight: bold;\r\n	line-height: 25px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n\r\n/* The table head: rim at (10, 58) 325x46 */\r\n#SkillDelayInfo .head {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 58px;\r\n	width: 323px;\r\n	height: 44px;\r\n	border: 1px solid var(--rim);\r\n	background-color: var(--fill);\r\n}\r\n#SkillDelayInfo .head .line {\r\n	position: absolute;\r\n	background-color: var(--rim);\r\n}\r\n/* (11, 81) 323x1 */\r\n#SkillDelayInfo .head .line.h {\r\n	left: 0;\r\n	top: 22px;\r\n	width: 323px;\r\n	height: 1px;\r\n}\r\n#SkillDelayInfo .head .line.v {\r\n	top: 0;\r\n	width: 1px;\r\n	height: 44px;\r\n}\r\n/* (124, 83) and (264, 83), 1x21: only under the column names */\r\n#SkillDelayInfo .head .line.v.short {\r\n	top: 24px;\r\n	height: 21px;\r\n}\r\n#SkillDelayInfo .head .x54 {\r\n	left: 43px;\r\n}\r\n#SkillDelayInfo .head .x124 {\r\n	left: 113px;\r\n}\r\n#SkillDelayInfo .head .x194 {\r\n	left: 183px;\r\n}\r\n#SkillDelayInfo .head .x264 {\r\n	left: 253px;\r\n}\r\n/* GDI centres a line 1px lower than CSS does: every line box here is 2px\r\n * taller than its cell, which moves the text down 1px (measured against\r\n * the exe, cell by cell) */\r\n#SkillDelayInfo .head .label,\r\n#SkillDelayInfo .head .column {\r\n	position: absolute;\r\n	height: 22px;\r\n	line-height: 24px;\r\n	text-align: center;\r\n	font-weight: bold;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n#SkillDelayInfo .head .label {\r\n	top: -1px;\r\n	width: 140px;\r\n	font-size: 13px;\r\n}\r\n#SkillDelayInfo .head .casting {\r\n	left: 43px;\r\n}\r\n#SkillDelayInfo .head .cooltime {\r\n	left: 183px;\r\n}\r\n#SkillDelayInfo .head .column {\r\n	top: 23px;\r\n	width: 70px;\r\n	font-size: 12px;\r\n}\r\n#SkillDelayInfo .head .level {\r\n	left: -1px;\r\n	width: 44px;\r\n}\r\n#SkillDelayInfo .head .c0 {\r\n	left: 43px;\r\n}\r\n#SkillDelayInfo .head .c1 {\r\n	left: 113px;\r\n}\r\n#SkillDelayInfo .head .c2 {\r\n	left: 183px;\r\n}\r\n#SkillDelayInfo .head .c3 {\r\n	left: 253px;\r\n}\r\n\r\n/* The level rows from (10, 104), 22px apart: CUIDelayItem::Paint */\r\n#SkillDelayInfo .rows {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 104px;\r\n	width: 325px;\r\n}\r\n/* CUIDelayItem::Paint outlines 325x22, then fills from y 0 for 21px, which\r\n * paints over the outline's top edge: a row keeps its sides and bottom only */\r\n#SkillDelayInfo .row {\r\n	position: relative;\r\n	width: 323px;\r\n	height: 21px;\r\n	border: 1px solid var(--rim);\r\n	border-top: none;\r\n	background-color: white;\r\n	font-size: 12px;\r\n	line-height: 23px;\r\n}\r\n#SkillDelayInfo .row .level-cell {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 43px;\r\n	height: 21px;\r\n	background-color: var(--fill);\r\n	text-align: center;\r\n}\r\n#SkillDelayInfo .row .time {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 69px;\r\n	height: 21px;\r\n	border-left: 1px solid var(--rim);\r\n	text-align: center;\r\n	white-space: nowrap;\r\n}\r\n#SkillDelayInfo .row .t0 {\r\n	left: 43px;\r\n}\r\n#SkillDelayInfo .row .t1 {\r\n	left: 113px;\r\n}\r\n#SkillDelayInfo .row .t2 {\r\n	left: 183px;\r\n}\r\n#SkillDelayInfo .row .t3 {\r\n	left: 253px;\r\n}\r\n\r\n/* The notes under the table: a text viewer 330px wide, 3px padding, 11px red\r\n * text with 6px between lines */\r\n#SkillDelayInfo .description {\r\n	position: absolute;\r\n	left: 11px;\r\n	width: 324px;\r\n	padding: 3px;\r\n	background-color: white;\r\n	color: #ff0000;\r\n	font-size: 11px;\r\n	line-height: 17px;\r\n	white-space: pre-wrap;\r\n	display: none;\r\n}\r\n";
+	SkillDelayInfo_default$1 = "/*\r\n * The skill delay info window: 345px wide, everything placed where the client\r\n * puts it. The fill (#dde7f9) and rim (#aab1d1) are colorchip.bmp\r\n * cells (0, 2) and (6, 2), read in its Paint.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#SkillDelayInfo {\r\n	position: relative;\r\n	width: 345px;\r\n	height: 114px;\r\n	background-color: white;\r\n	border-radius: 3px;\r\n	/* Every text here is set as \"Gulim\", which an English client draws in\r\n	   Arial (font family 0 -> 1). SCDream is only the\r\n	   client's font family 29, so the page font must not reach this window. */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	--fill: #dde7f9;\r\n	--rim: #aab1d1;\r\n}\r\n\r\n#SkillDelayInfo .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 345px;\r\n	height: 17px;\r\n}\r\n/* The title bar: titlebar_left (12x17) at 0, titlebar_mid tiled up to\r\n * titlebar_right at width - 12 */\r\n#SkillDelayInfo .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#SkillDelayInfo .titlebar .left {\r\n	left: 0;\r\n}\r\n#SkillDelayInfo .titlebar .mid {\r\n	left: 12px;\r\n	width: 321px;\r\n}\r\n#SkillDelayInfo .titlebar .right {\r\n	left: 333px;\r\n}\r\n#SkillDelayInfo .titlebar .base {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#SkillDelayInfo .titlebar .close {\r\n	left: 331px;\r\n}\r\n#SkillDelayInfo .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	/* The client's box is 100px, sized for the Korean title; translations\r\n	   outgrow it (\"Casting Informatio\"), so it runs up to the close button */\r\n	width: 311px;\r\n	height: 17px;\r\n	line-height: 19px;\r\n	font-size: 12px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n}\r\n\r\n/* The skill name's box: rim at (10, 27) 325x25, filled inside */\r\n#SkillDelayInfo .skill-name {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 27px;\r\n	width: 323px;\r\n	height: 23px;\r\n	border: 1px solid var(--rim);\r\n	background-color: var(--fill);\r\n	font-size: 13px;\r\n	font-weight: bold;\r\n	line-height: 25px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n\r\n/* The table head: rim at (10, 58) 325x46 */\r\n#SkillDelayInfo .head {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 58px;\r\n	width: 323px;\r\n	height: 44px;\r\n	border: 1px solid var(--rim);\r\n	background-color: var(--fill);\r\n}\r\n#SkillDelayInfo .head .line {\r\n	position: absolute;\r\n	background-color: var(--rim);\r\n}\r\n/* (11, 81) 323x1 */\r\n#SkillDelayInfo .head .line.h {\r\n	left: 0;\r\n	top: 22px;\r\n	width: 323px;\r\n	height: 1px;\r\n}\r\n#SkillDelayInfo .head .line.v {\r\n	top: 0;\r\n	width: 1px;\r\n	height: 44px;\r\n}\r\n/* (124, 83) and (264, 83), 1x21: only under the column names */\r\n#SkillDelayInfo .head .line.v.short {\r\n	top: 24px;\r\n	height: 21px;\r\n}\r\n#SkillDelayInfo .head .x54 {\r\n	left: 43px;\r\n}\r\n#SkillDelayInfo .head .x124 {\r\n	left: 113px;\r\n}\r\n#SkillDelayInfo .head .x194 {\r\n	left: 183px;\r\n}\r\n#SkillDelayInfo .head .x264 {\r\n	left: 253px;\r\n}\r\n/* GDI centres a line 1px lower than CSS does: every line box here is 2px\r\n * taller than its cell, which moves the text down 1px (measured against\r\n * the exe, cell by cell) */\r\n#SkillDelayInfo .head .label,\r\n#SkillDelayInfo .head .column {\r\n	position: absolute;\r\n	height: 22px;\r\n	line-height: 24px;\r\n	text-align: center;\r\n	font-weight: bold;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n#SkillDelayInfo .head .label {\r\n	top: -1px;\r\n	width: 140px;\r\n	font-size: 13px;\r\n}\r\n#SkillDelayInfo .head .casting {\r\n	left: 43px;\r\n}\r\n#SkillDelayInfo .head .cooltime {\r\n	left: 183px;\r\n}\r\n#SkillDelayInfo .head .column {\r\n	top: 23px;\r\n	width: 70px;\r\n	font-size: 12px;\r\n}\r\n#SkillDelayInfo .head .level {\r\n	left: -1px;\r\n	width: 44px;\r\n}\r\n#SkillDelayInfo .head .c0 {\r\n	left: 43px;\r\n}\r\n#SkillDelayInfo .head .c1 {\r\n	left: 113px;\r\n}\r\n#SkillDelayInfo .head .c2 {\r\n	left: 183px;\r\n}\r\n#SkillDelayInfo .head .c3 {\r\n	left: 253px;\r\n}\r\n\r\n/* The level rows from (10, 104), 22px apart */\r\n#SkillDelayInfo .rows {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 104px;\r\n	width: 325px;\r\n}\r\n/* The client outlines 325x22, then fills from y 0 for 21px, which\r\n * paints over the outline's top edge: a row keeps its sides and bottom only */\r\n#SkillDelayInfo .row {\r\n	position: relative;\r\n	width: 323px;\r\n	height: 21px;\r\n	border: 1px solid var(--rim);\r\n	border-top: none;\r\n	background-color: white;\r\n	font-size: 12px;\r\n	line-height: 23px;\r\n}\r\n#SkillDelayInfo .row .level-cell {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 43px;\r\n	height: 21px;\r\n	background-color: var(--fill);\r\n	text-align: center;\r\n}\r\n#SkillDelayInfo .row .time {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 69px;\r\n	height: 21px;\r\n	border-left: 1px solid var(--rim);\r\n	text-align: center;\r\n	white-space: nowrap;\r\n}\r\n#SkillDelayInfo .row .t0 {\r\n	left: 43px;\r\n}\r\n#SkillDelayInfo .row .t1 {\r\n	left: 113px;\r\n}\r\n#SkillDelayInfo .row .t2 {\r\n	left: 183px;\r\n}\r\n#SkillDelayInfo .row .t3 {\r\n	left: 253px;\r\n}\r\n\r\n/* The notes under the table: a text viewer 330px wide, 3px padding, 11px red\r\n * text with 6px between lines */\r\n#SkillDelayInfo .description {\r\n	position: absolute;\r\n	left: 11px;\r\n	width: 324px;\r\n	padding: 3px;\r\n	background-color: white;\r\n	color: #ff0000;\r\n	font-size: 11px;\r\n	line-height: 17px;\r\n	white-space: pre-wrap;\r\n	display: none;\r\n}\r\n";
 }));
 // src/UI/Components/SkillDelayInfo/SkillDelayInfo.js
 /**
@@ -232898,8 +232897,8 @@ function msg$5([name, id], defaultText) {
 	return DB.getClientMessage(name, id, defaultText);
 }
 /**
-* CUITime::SetTime: seconds to three decimals, trailing zeros dropped
-* (FormatDecimal(ms / 1000, 3, true)), then the "seconds" word.
+* The time format: seconds to three decimals, trailing zeros dropped,
+* then the "seconds" word.
 *
 * @param {number} ms
 * @return {string}
@@ -232909,7 +232908,7 @@ function formatDelay(ms) {
 }
 /**
 * The skill's name: the first line of its description, as the client takes it
-* from GetSkillDescript, without colour codes.
+* from the skill description, without colour codes.
 *
 * @param {number} skillId
 * @return {string}
@@ -232962,7 +232961,7 @@ var init_SkillDelayInfo = __esmMin((() => {
 		this.skillId = -1;
 	};
 	/**
-	* CUISkillDelayInfo::SetSkill: fill the table and size the window to it
+	* Set the skill: fill the table and size the window to it
 	*
 	* @param {number} skillId
 	*/
@@ -233020,7 +233019,7 @@ var init_SkillDelayInfo = __esmMin((() => {
 	};
 	/**
 	* Open the window for a skill, beside the window that asked
-	* (UISkillDescribeWnd's ID_HELP)
+	* (the skill describe window's ID_HELP)
 	*
 	* @param {number} skillId
 	* @param {HTMLElement} [anchor]
@@ -233181,7 +233180,7 @@ var init_SkillDescription$2 = __esmMin((() => {
 // src/UI/Components/SkillDescription/SkillDescription.css?raw
 var SkillDescription_default$1;
 var init_SkillDescription$1 = __esmMin((() => {
-	SkillDescription_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n\r\n#SkillDescription {\r\n	position: absolute;\r\n	border-radius: 5px;\r\n	padding: 1px;\r\n	border: 1px solid #c5c5c5;\r\n	line-height: 18px;\r\n	letter-spacing: 0px;\r\n}\r\n#SkillDescription .content {\r\n	padding: 5px;\r\n	border-radius: 5px;\r\n	background-color: white;\r\n	width: 278px;\r\n}\r\n#SkillDescription .close {\r\n	position: absolute;\r\n	right: 3px;\r\n	top: 3px;\r\n	border: none;\r\n	width: 9px;\r\n	height: 10px;\r\n	padding: 0px;\r\n	margin: 0px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n/* The casting info button: 20x20 at (width - 24, 18), as UISkillDescribeWnd\r\n * places it. The text's first lines stop short of it. */\r\n#SkillDescription .delay-info {\r\n	position: absolute;\r\n	right: 3px;\r\n	top: 17px;\r\n	width: 20px;\r\n	height: 20px;\r\n	border: none;\r\n	padding: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#SkillDescription .delay-gap {\r\n	float: right;\r\n	width: 22px;\r\n	height: 26px;\r\n}\r\n";
+	SkillDescription_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n\r\n#SkillDescription {\r\n	position: absolute;\r\n	border-radius: 5px;\r\n	padding: 1px;\r\n	border: 1px solid #c5c5c5;\r\n	line-height: 18px;\r\n	letter-spacing: 0px;\r\n}\r\n#SkillDescription .content {\r\n	padding: 5px;\r\n	border-radius: 5px;\r\n	background-color: white;\r\n	width: 278px;\r\n}\r\n#SkillDescription .close {\r\n	position: absolute;\r\n	right: 3px;\r\n	top: 3px;\r\n	border: none;\r\n	width: 9px;\r\n	height: 10px;\r\n	padding: 0px;\r\n	margin: 0px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n/* The casting info button: 20x20 at (width - 24, 18), as the client\r\n * places it. The text's first lines stop short of it. */\r\n#SkillDescription .delay-info {\r\n	position: absolute;\r\n	right: 3px;\r\n	top: 17px;\r\n	width: 20px;\r\n	height: 20px;\r\n	border: none;\r\n	padding: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#SkillDescription .delay-gap {\r\n	float: right;\r\n	width: 22px;\r\n	height: 26px;\r\n}\r\n";
 }));
 // src/UI/Components/SkillDescription/SkillDescription.js
 /**
@@ -233237,7 +233236,7 @@ function _formatROText(value, jobId = null) {
 }
 /**
 * The casting info button: shown for clients that have the window
-* (2025-07-16), off for passive skills (IsPassiveSkill)
+* (2025-07-16), off for passive skills
 *
 * @param {number} id - skill id
 */
@@ -234947,7 +234946,7 @@ var init_Guild$1 = __esmMin((() => {
 		return name || DB.getMessage(581, "Nameless");
 	};
 	/**
-	* GuildInfo::UpdateOnlineMemberCount: the members online, from the list
+	* The members online, from the list
 	*
 	* @return {number|null} null before the list came
 	*/
@@ -236830,7 +236829,7 @@ function onToggleGraphicUI() {
 	else GraphicsOption_default.remove();
 }
 /**
-* Return to last save point: UIEscOptionWnd asks first (MSI_MOVETO_SAVEPOINT, Yes/No) and
+* Return to last save point: the options window asks first (MSI_MOVETO_SAVEPOINT, Yes/No) and
 * closes the menu only on yes
 */
 function onSavePoint() {
@@ -236959,7 +236958,7 @@ var init_Escape = __esmMin((() => {
 	_savePointPrompt = null;
 	/**
 	* Show death menu (called when player dies)
-	* UIEscOptionWnd's dead layouts: [Resurrection], Return to last save point, Return to game
+	* The options window's dead layouts: [Resurrection], Return to last save point, Return to game
 	*/
 	Escape.showDeathMenu = function showDeathMenu(hasSiegfried) {
 		const root = this.getRoot();
@@ -237093,7 +237092,7 @@ function entryKeys(name, shortcuts, message, keyName) {
 	};
 }
 /**
-* The bitmaps that light a key up (UIHotkeyGuideWnd::DrawKey): one square
+* The bitmaps that light a key up: one square
 * key, the tall Enter / +, or a left end, a middle and a right end
 *
 * @param {Array<number>} key - [x, y, align, width, padding, height]
@@ -238028,7 +238027,7 @@ var init_HotkeyGuide$2 = __esmMin((() => {
 // src/UI/Components/HotkeyGuide/HotkeyGuide.css?raw
 var HotkeyGuide_default$1;
 var init_HotkeyGuide$1 = __esmMin((() => {
-	HotkeyGuide_default$1 = "/*\r\n * UIHotkeyGuideWnd: a 934x498 UIFrameWnd over bg_shortcuts.bmp, its\r\n * buttons placed by OnCreate and its texts by Paint.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#HotkeyGuide {\r\n	position: relative;\r\n	width: 934px;\r\n	height: 498px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	/* GDI puts a 12px capital 3px under the text's y; a 16px line does too */\r\n	line-height: 16px;\r\n	color: #25262b;\r\n	user-select: none;\r\n}\r\n\r\n#HotkeyGuide .bg {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 934px;\r\n	height: 498px;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#HotkeyGuide .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#HotkeyGuide .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#HotkeyGuide .titlebar .left {\r\n	left: 0;\r\n}\r\n#HotkeyGuide .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#HotkeyGuide .titlebar .right {\r\n	right: 0;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#HotkeyGuide .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 20px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	color: black;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* AddBaseButton at (3, 3), AddCloseButton at (width - 14, 3) */\r\n#HotkeyGuide .sys {\r\n	position: absolute;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#HotkeyGuide .sys.base {\r\n	left: 3px;\r\n}\r\n#HotkeyGuide .sys.close {\r\n	left: 920px;\r\n}\r\n\r\n/* The lit keys (DrawKey), under the labels */\r\n#HotkeyGuide .lit .piece {\r\n	position: absolute;\r\n	background-repeat: repeat-x;\r\n	pointer-events: none;\r\n}\r\n\r\n/* DrawKeyLabel: 12px, 0x2B2625, centred unless the key says otherwise */\r\n#HotkeyGuide .label {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	height: 16px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n\r\n/* Paint's captions: DrawCenteredText at (x, y) across a width */\r\n#HotkeyGuide .caption {\r\n	position: absolute;\r\n	height: 16px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n#HotkeyGuide .caption.option {\r\n	left: 4px;\r\n	top: 32px;\r\n	width: 75px;\r\n}\r\n#HotkeyGuide .caption.skills {\r\n	left: 207px;\r\n	top: 34px;\r\n	width: 159px;\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n	color: #242c5b;\r\n}\r\n#HotkeyGuide .caption.capture {\r\n	left: 604px;\r\n	top: 32px;\r\n	width: 75px;\r\n}\r\n#HotkeyGuide .caption.zoom {\r\n	left: 791px;\r\n	top: 313px;\r\n	width: 102px;\r\n}\r\n#HotkeyGuide .caption.move {\r\n	left: 770px;\r\n	top: 346px;\r\n	width: 55px;\r\n}\r\n#HotkeyGuide .caption.rotate {\r\n	left: 859px;\r\n	top: 346px;\r\n	width: 55px;\r\n}\r\n\r\n/* UIBasicButton (118x20): btn_*_left, btn_*_mid tiled, btn_*_right; the\r\n   text centred, with a shadow at (+1, +1) */\r\n#HotkeyGuide .tab {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	width: 118px;\r\n	height: 20px;\r\n	padding: 0 6px;\r\n	line-height: 20px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	touch-action: none;\r\n	color: black;\r\n	text-shadow: 1px 1px #d7d7d7;\r\n	background-image: var(--out-mid);\r\n	background-repeat: repeat-x;\r\n	background-clip: content-box;\r\n	background-origin: content-box;\r\n}\r\n#HotkeyGuide .tab::before,\r\n#HotkeyGuide .tab::after {\r\n	content: '';\r\n	position: absolute;\r\n	top: 0;\r\n	width: 6px;\r\n	height: 20px;\r\n}\r\n#HotkeyGuide .tab::before {\r\n	left: 0;\r\n	background-image: var(--out-left);\r\n}\r\n#HotkeyGuide .tab::after {\r\n	right: 0;\r\n	background-image: var(--out-right);\r\n}\r\n#HotkeyGuide .tab:hover {\r\n	text-shadow: 1px 1px #96a7c7;\r\n	background-image: var(--over-mid);\r\n}\r\n#HotkeyGuide .tab:hover::before {\r\n	background-image: var(--over-left);\r\n}\r\n#HotkeyGuide .tab:hover::after {\r\n	background-image: var(--over-right);\r\n}\r\n/* Pressed: white at (x, y) under black at (x + 1, y + 1) */\r\n#HotkeyGuide .tab.pressed {\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n	background-image: var(--press-mid);\r\n}\r\n#HotkeyGuide .tab.pressed::before {\r\n	background-image: var(--press-left);\r\n}\r\n#HotkeyGuide .tab.pressed::after {\r\n	background-image: var(--press-right);\r\n}\r\n\r\n/* Each action's key: bold, 0x3951A5, centred in 100px at (156, 315) */\r\n#HotkeyGuide .entries .key {\r\n	position: absolute;\r\n	width: 100px;\r\n	height: 16px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	font-weight: bold;\r\n	color: #3951a5;\r\n	pointer-events: none;\r\n}\r\n\r\n/* ID_HOTKEY_SETTINGS (UIBmpTextButton) at (763, 462) */\r\n#HotkeyGuide .settings {\r\n	position: absolute;\r\n	left: 763px;\r\n	top: 462px;\r\n	width: 156px;\r\n	height: 25px;\r\n	line-height: 26px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	color: black;\r\n	text-shadow: 1px 1px #d7d7d7;\r\n}\r\n#HotkeyGuide .settings:hover {\r\n	text-shadow: 1px 1px #96a7c7;\r\n}\r\n#HotkeyGuide .settings:active {\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n";
+	HotkeyGuide_default$1 = "/*\r\n * The hotkey guide: a 934x498 window over bg_shortcuts.bmp, with its\r\n * buttons placed on creation and its texts painted over it.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#HotkeyGuide {\r\n	position: relative;\r\n	width: 934px;\r\n	height: 498px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	/* GDI puts a 12px capital 3px under the text's y; a 16px line does too */\r\n	line-height: 16px;\r\n	color: #25262b;\r\n	user-select: none;\r\n}\r\n\r\n#HotkeyGuide .bg {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 934px;\r\n	height: 498px;\r\n}\r\n\r\n/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#HotkeyGuide .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#HotkeyGuide .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#HotkeyGuide .titlebar .left {\r\n	left: 0;\r\n}\r\n#HotkeyGuide .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#HotkeyGuide .titlebar .right {\r\n	right: 0;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#HotkeyGuide .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 20px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	color: black;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* the base button at (3, 3), the close button at (width - 14, 3) */\r\n#HotkeyGuide .sys {\r\n	position: absolute;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#HotkeyGuide .sys.base {\r\n	left: 3px;\r\n}\r\n#HotkeyGuide .sys.close {\r\n	left: 920px;\r\n}\r\n\r\n/* The lit keys, under the labels */\r\n#HotkeyGuide .lit .piece {\r\n	position: absolute;\r\n	background-repeat: repeat-x;\r\n	pointer-events: none;\r\n}\r\n\r\n/* The key label: 12px, 0x2B2625, centred unless the key says otherwise */\r\n#HotkeyGuide .label {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	height: 16px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n\r\n/* the captions: centred text at (x, y) across a width */\r\n#HotkeyGuide .caption {\r\n	position: absolute;\r\n	height: 16px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n#HotkeyGuide .caption.option {\r\n	left: 4px;\r\n	top: 32px;\r\n	width: 75px;\r\n}\r\n#HotkeyGuide .caption.skills {\r\n	left: 207px;\r\n	top: 34px;\r\n	width: 159px;\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n	color: #242c5b;\r\n}\r\n#HotkeyGuide .caption.capture {\r\n	left: 604px;\r\n	top: 32px;\r\n	width: 75px;\r\n}\r\n#HotkeyGuide .caption.zoom {\r\n	left: 791px;\r\n	top: 313px;\r\n	width: 102px;\r\n}\r\n#HotkeyGuide .caption.move {\r\n	left: 770px;\r\n	top: 346px;\r\n	width: 55px;\r\n}\r\n#HotkeyGuide .caption.rotate {\r\n	left: 859px;\r\n	top: 346px;\r\n	width: 55px;\r\n}\r\n\r\n/* The client's basic button (118x20): btn_*_left, btn_*_mid tiled, btn_*_right; the\r\n   text centred, with a shadow at (+1, +1) */\r\n#HotkeyGuide .tab {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	width: 118px;\r\n	height: 20px;\r\n	padding: 0 6px;\r\n	line-height: 20px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	touch-action: none;\r\n	color: black;\r\n	text-shadow: 1px 1px #d7d7d7;\r\n	background-image: var(--out-mid);\r\n	background-repeat: repeat-x;\r\n	background-clip: content-box;\r\n	background-origin: content-box;\r\n}\r\n#HotkeyGuide .tab::before,\r\n#HotkeyGuide .tab::after {\r\n	content: '';\r\n	position: absolute;\r\n	top: 0;\r\n	width: 6px;\r\n	height: 20px;\r\n}\r\n#HotkeyGuide .tab::before {\r\n	left: 0;\r\n	background-image: var(--out-left);\r\n}\r\n#HotkeyGuide .tab::after {\r\n	right: 0;\r\n	background-image: var(--out-right);\r\n}\r\n#HotkeyGuide .tab:hover {\r\n	text-shadow: 1px 1px #96a7c7;\r\n	background-image: var(--over-mid);\r\n}\r\n#HotkeyGuide .tab:hover::before {\r\n	background-image: var(--over-left);\r\n}\r\n#HotkeyGuide .tab:hover::after {\r\n	background-image: var(--over-right);\r\n}\r\n/* Pressed: white at (x, y) under black at (x + 1, y + 1) */\r\n#HotkeyGuide .tab.pressed {\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n	background-image: var(--press-mid);\r\n}\r\n#HotkeyGuide .tab.pressed::before {\r\n	background-image: var(--press-left);\r\n}\r\n#HotkeyGuide .tab.pressed::after {\r\n	background-image: var(--press-right);\r\n}\r\n\r\n/* Each action's key: bold, 0x3951A5, centred in 100px at (156, 315) */\r\n#HotkeyGuide .entries .key {\r\n	position: absolute;\r\n	width: 100px;\r\n	height: 16px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	font-weight: bold;\r\n	color: #3951a5;\r\n	pointer-events: none;\r\n}\r\n\r\n/* ID_HOTKEY_SETTINGS at (763, 462) */\r\n#HotkeyGuide .settings {\r\n	position: absolute;\r\n	left: 763px;\r\n	top: 462px;\r\n	width: 156px;\r\n	height: 25px;\r\n	line-height: 26px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	color: black;\r\n	text-shadow: 1px 1px #d7d7d7;\r\n}\r\n#HotkeyGuide .settings:hover {\r\n	text-shadow: 1px 1px #96a7c7;\r\n}\r\n#HotkeyGuide .settings:active {\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n";
 }));
 // src/UI/Components/HotkeyGuide/HotkeyGuide.js
 /**
@@ -238048,7 +238047,7 @@ function loadBitmap$5(path, callback) {
 	});
 }
 /**
-* A label on the keyboard (DrawKeyLabel)
+* A label on the keyboard
 *
 * @param {string} text
 * @param {Array<number>} place - [x, y, align, width, padding, height]
@@ -238188,7 +238187,7 @@ var init_HotkeyGuide = __esmMin((() => {
 		root.querySelector(".settings").addEventListener("click", () => this.openSettings());
 	};
 	/**
-	* Open or close it, as the menu's keyboard button does (ToggleWindow)
+	* Open or close it, as the menu's keyboard button does
 	*/
 	HotkeyGuide.toggle = function toggle() {
 		if (this.__active) this.remove();
@@ -238231,7 +238230,7 @@ var init_HotkeyGuide = __esmMin((() => {
 		return true;
 	};
 	/**
-	* Read every action's key again (the client reads them once, at OnCreate;
+	* Read every action's key again (the client reads them once, when the window is created;
 	* here a key changed in the settings shows the next time the guide opens)
 	*/
 	HotkeyGuide.update = function update() {
@@ -238901,7 +238900,7 @@ function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnM
 	const isPinnedHere = () => SkillDescription_default.__active && SkillDescription_default.pinned === Component;
 	/**
 	* Closing the character's skill window closes its casting info too
-	* (UIWindowMgr::CloseWindow, WID_SKILLLISTWND), however it is closed
+	*, however it is closed
 	*/
 	function closeCastingInfo() {
 		if (!listOnly && SkillDelayInfo_default.__active) SkillDelayInfo_default.remove();
@@ -240330,8 +240329,8 @@ function createQuest(config) {
 		Quest.ui.hide();
 	}
 	/**
-	* Open the window on one quest, as a quest link does
-	* (CRenewQuestMgr::ShowQuestInfo): show the window, go to the tab that
+	* Open the window on one quest, as a quest link does:
+	* show the window, go to the tab that
 	* lists the quest and show it. A quest in no list gets the client's
 	* "Not found Quest Info" box.
 	*
@@ -244041,7 +244040,7 @@ function charWidth(char, size = 12) {
 	return width;
 }
 /**
-* UIWindow::TextWidth: the sum of the characters' advances, markup included
+* The sum of the characters' advances, markup included
 *
 * @param {string} text
 * @param {number} [size] font height, 12 by default
@@ -244053,7 +244052,7 @@ function textWidth$1(text, size = 12) {
 	return width;
 }
 /**
-* UIWindow::ColoredTextWidth: the width without the ^RRGGBB codes
+* The width without the ^RRGGBB codes
 *
 * @param {string} text
 * @return {number}
@@ -244062,7 +244061,7 @@ function coloredTextWidth(text) {
 	return textWidth$1(String(text).replace(COLOR_CODES, ""));
 }
 /**
-* UIWindow::WrapPixelText: break text into lines no wider than `width`,
+* Break text into lines no wider than `width`,
 * character by character (not at spaces), a [bracketed] run moved whole to
 * the next line when it fits there, a colour code taking no room. A colour
 * set on one line does not carry over to the next. English words are cut in
@@ -244119,7 +244118,7 @@ function wrapPixelText(text, width, { measure = textWidth$1 } = {}) {
 	return lines;
 }
 /**
-* WrapRichText, as UITextViewer's UM_SETTEXT calls it: lines of at
+* As the client's text box wraps its text: lines of at
 * most `width` characters, broken after the last space, ']' or colour code
 * before the limit (or at the limit when there is none). Colour codes
 * (^RRGGBB) take no room. (The client's special case for [bracketed] groups
@@ -244177,7 +244176,7 @@ var init_TextWrap = __esmMin((() => {
 }));
 // src/UI/Components/Achievement/AchievementData.js
 /**
-* The client's AchievementInfo, from one achievement_tbl row
+* An achievement's info, from one achievement_tbl row
 *
 * @param {number} id
 * @param {object} row
@@ -244222,12 +244221,12 @@ function achievementInfo(id, row) {
 		}
 	};
 }
-/** HasReward */
+/** Whether the achievement gives a buff, a title or an item */
 function hasReward(info) {
 	return !!info && (info.reward.buffId > 0 || info.reward.titleId > 0 || info.reward.itemId > 0);
 }
 /**
-* CSession::FindAchievementRecord: the player's record, or an empty one
+* The player's record, or an empty one
 *
 * @param {object} records - Session.Achievement.list
 * @param {number} id
@@ -244242,7 +244241,7 @@ function findRecord(records, id) {
 	};
 }
 /**
-* UIAchListWnd::SetAchievements: the completed ones by completion time, then
+* The achievement list's contents: the completed ones by completion time, then
 * the others; with Incomplete, only the completed ones whose reward is still
 * to be claimed come first
 *
@@ -244263,7 +244262,7 @@ function listOrder(ids, table, records, mode) {
 	return first.concat(rest);
 }
 /**
-* CSession::FindLatestCompletedAchievements: the last two completed, latest first
+* The last two completed, latest first
 *
 * @param {object} records
 * @return {Array<number>} up to two ids
@@ -244297,7 +244296,7 @@ function completionDate(completedAt) {
 	return `${pad(date.getFullYear(), 4)}.${pad(date.getMonth() + 1, 2)}.${pad(date.getDate(), 2)}`;
 }
 /**
-* CSession::ToggleTrackedAchievement / RefreshTrackedAchievement: the lines a
+* Toggle / refresh the tracked achievement: the lines a
 * tracked achievement shows, cut at 40 characters
 *
 * @param {object} info
@@ -244322,7 +244321,7 @@ function trackedObjectives(info, record) {
 	});
 }
 /**
-* UIAchTab::HitTestTab: the (group, sub) a click at y picks; a group row gives sub -1
+* The (group, sub) a click at y picks; a group row gives sub -1
 *
 * @param {number} y
 * @param {number} selectedGroup
@@ -244439,23 +244438,23 @@ var init_AchievementData = __esmMin((() => {
 			return [...this.groups.keys()].filter((key) => Number(key.split(":")[0]) === group);
 		}
 		/**
-		* GetGroupAchievements: the ids of a tab, in id order (a std::map)
+		* The ids of a tab, in id order (a std::map)
 		*/
 		groupAchievements(group, sub) {
 			const ids = [];
 			this._keys(group, sub).forEach((key) => ids.push(...this.groups.get(key)));
 			return ids.sort((a, b) => a - b);
 		}
-		/** GetAchievementCount: the Summary tab (group 0) counts every achievement */
+		/** The Summary tab (group 0) counts every achievement */
 		achievementCount(group, sub) {
 			if (group === 0) return this.achievements.size;
 			return this._keys(group, sub).reduce((count, key) => count + this.groups.get(key).length, 0);
 		}
-		/** GetCompletedCount */
+		/** How many achievements of the group (all for group 0) are completed */
 		completedCount(group, sub, records) {
 			return (group === 0 ? [...this.achievements.keys()] : this.groupAchievements(group, sub)).filter((id) => findRecord(records, id).completed === 1).length;
 		}
-		/** FindTab */
+		/** The group and sub group an achievement is listed under */
 		findTab(id) {
 			for (const [key, ids] of this.groups) if (ids.includes(Number(id))) {
 				const [group, sub] = key.split(":").map(Number);
@@ -244472,20 +244471,20 @@ var init_AchievementData = __esmMin((() => {
 function trackedAchievements() {
 	return _tracked;
 }
-/** CSession::HasTrackedAchievement */
+/** whether the achievement is tracked */
 function isTracked(id) {
 	return _tracked.some((entry) => entry.id === Number(id));
 }
-/** CSession::HasTrackedAchievements */
+/** whether any achievement is tracked */
 function hasTracked() {
 	return _tracked.length > 0;
 }
-/** CSession::Init */
+/** empty the list (a new login) */
 function clearTracked() {
 	_tracked.length = 0;
 }
 /**
-* CSession::ToggleTrackedAchievement
+* Toggle a tracked achievement
 *
 * @param {number} id
 * @param {AchievementTable} table
@@ -244513,7 +244512,7 @@ function toggleTracked(id, table, records) {
 	return "added";
 }
 /**
-* CSession::RefreshTrackedAchievement: after ZC_ACH_UPDATE
+* Refresh a tracked achievement: after ZC_ACH_UPDATE
 */
 function refreshTracked(id, table, records) {
 	const entry = _tracked.find((tracked) => tracked.id === Number(id));
@@ -244523,7 +244522,7 @@ function refreshTracked(id, table, records) {
 	entry.completed = record.completed;
 	entry.objectives = trackedObjectives(info, record);
 }
-/** UIAchTracingWnd: ID_TOGGLE_TRACKED_ACHIEVEMENT */
+/** the tracing window's ID_TOGGLE_TRACKED_ACHIEVEMENT */
 function toggleExpanded(id) {
 	const entry = _tracked.find((tracked) => tracked.id === Number(id));
 	if (entry) entry.expanded = !entry.expanded;
@@ -244545,19 +244544,19 @@ function getImage$1(key) {
 	}
 	return _images$5[key];
 }
-/** UIScrollBar::ThumbLength (the 8px minimum is off: minimumThumb is 0) */
+/** The thumb length (the 8px minimum is off: minimumThumb is 0) */
 function achThumbLength(height, range) {
 	let length = height - 22;
 	if (range.total !== 0) length = Math.trunc(length * range.visible / range.total);
 	return Math.max(2, length);
 }
-/** UIScrollBar::ThumbOffset */
+/** The thumb offset */
 function achThumbOffset(height, range, position) {
 	if (!range.maximum) return 0;
 	const travel = height - 22 - achThumbLength(height, range);
 	return Math.trunc(travel * position / range.maximum);
 }
-/** UIScrollBar::Part for a vertical bar */
+/** The part under the pointer for a vertical bar */
 function achScrollPart(height, range, position, y) {
 	if (!range.maximum || y < 0 || y >= height) return -1;
 	if (y < 11) return PART$2.UP;
@@ -244567,7 +244566,7 @@ function achScrollPart(height, range, position, y) {
 	if (y < height - 11) return PART$2.DOWN_PAGE;
 	return PART$2.DOWN;
 }
-/** UIAchScrollBar::Paint */
+/** Paints the scroll bar */
 function paint$4(canvas, range, position) {
 	const ctx = canvas.getContext("2d");
 	const height = canvas.height;
@@ -244668,7 +244667,7 @@ function createAchScrollBar(parent, onScroll) {
 	});
 	return {
 		canvas,
-		/** UIScrollBar::Configure / Move */
+		/** Configure / Move */
 		place(x, y, height) {
 			canvas.style.left = x + "px";
 			canvas.style.top = y + "px";
@@ -244676,7 +244675,7 @@ function createAchScrollBar(parent, onScroll) {
 			canvas.style.height = height + "px";
 			repaint();
 		},
-		/** UIScrollBar::SetRange */
+		/** Set the range */
 		setRange(maximum, visible, total) {
 			range = {
 				maximum,
@@ -244686,7 +244685,7 @@ function createAchScrollBar(parent, onScroll) {
 			position = Math.min(position, maximum);
 			repaint();
 		},
-		/** UIScrollBar::SetPosition */
+		/** Set the position */
 		setPosition(value) {
 			position = value;
 			repaint();
@@ -244765,7 +244764,7 @@ var init_Achievement$3 = __esmMin((() => {
 // src/UI/Components/Achievement/Achievement.css?raw
 var Achievement_default$1;
 var init_Achievement$2 = __esmMin((() => {
-	Achievement_default$1 = "/*\r\n * UIAchievementWnd (WID_ACHIEVEMENTWND): 750 x 468, a white surface with\r\n * its title bar and five children drawn by their own Paint.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#Achievement {\r\n	position: relative;\r\n	width: 750px;\r\n	height: 468px;\r\n	background: white;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n	overflow: hidden;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#Achievement .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#Achievement .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#Achievement .titlebar .left {\r\n	left: 0;\r\n}\r\n#Achievement .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#Achievement .titlebar .right {\r\n	right: 0;\r\n}\r\n/* sys_base_off drawn at (3, 3); AddCloseButton at (width - 14, 3) */\r\n#Achievement .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#Achievement .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#Achievement .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 18px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n#Achievement .upper,\r\n#Achievement .tab,\r\n#Achievement .list,\r\n#Achievement .view,\r\n#Achievement .summary {\r\n	position: absolute;\r\n	overflow: hidden;\r\n}\r\n/* UIAchievementWnd::OnCreate */\r\n#Achievement .upper {\r\n	left: 0;\r\n	top: 17px;\r\n	width: 750px;\r\n	height: 46px;\r\n}\r\n#Achievement .tab {\r\n	left: 0;\r\n	top: 63px;\r\n	width: 102px;\r\n	height: 405px;\r\n}\r\n#Achievement .list {\r\n	left: 102px;\r\n	top: 63px;\r\n	width: 320px;\r\n	height: 405px;\r\n}\r\n#Achievement .view {\r\n	left: 422px;\r\n	top: 63px;\r\n	width: 328px;\r\n	height: 405px;\r\n}\r\n#Achievement .summary {\r\n	left: 102px;\r\n	top: 63px;\r\n	width: 648px;\r\n	height: 404px;\r\n}\r\n\r\n#Achievement .bmp {\r\n	position: absolute;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n\r\n/* UIWindow::DrawTextAt and friends: GDI text whose cell starts at y */\r\n#Achievement .t {\r\n	position: absolute;\r\n	white-space: pre;\r\n	line-height: 14px;\r\n	pointer-events: none;\r\n}\r\n#Achievement .t.bold {\r\n	font-weight: bold;\r\n}\r\n#Achievement .t.s11 {\r\n	font-size: 11px;\r\n	line-height: 13px;\r\n}\r\n#Achievement .t.s10 {\r\n	font-size: 10px;\r\n	line-height: 12px;\r\n}\r\n/* DrawOutlinedText: the outline colour one pixel left, right, up and down */\r\n#Achievement .t.outlined {\r\n	text-shadow:\r\n		-1px 0 white,\r\n		1px 0 white,\r\n		0 -1px white,\r\n		0 1px white;\r\n}\r\n#Achievement .t.underline {\r\n	text-decoration: underline;\r\n	text-underline-offset: 1px;\r\n}\r\n\r\n/* UICustomGageBar::Paint */\r\n#Achievement .gauge {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n}\r\n#Achievement .gauge .inner {\r\n	position: absolute;\r\n	left: 1px;\r\n	top: 1px;\r\n	right: 1px;\r\n	bottom: 1px;\r\n	box-sizing: border-box;\r\n}\r\n#Achievement .gauge .fill {\r\n	position: absolute;\r\n	left: 2px;\r\n	top: 2px;\r\n}\r\n\r\n/* UIRadioBtn: radiobtn_off / radiobtn_on, 12 x 12 */\r\n#Achievement .radio {\r\n	position: absolute;\r\n	width: 12px;\r\n	height: 12px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The invisible 30 x 30 UIButton over each list row's icon */\r\n#Achievement .pin-button {\r\n	position: absolute;\r\n	width: 30px;\r\n	height: 30px;\r\n}\r\n\r\n#Achievement .hit {\r\n	position: absolute;\r\n}\r\n\r\n/* UITextButton: the text at (1, 1), outlined */\r\n#Achievement .text-button {\r\n	position: absolute;\r\n	white-space: pre;\r\n	line-height: 14px;\r\n	font-weight: bold;\r\n	padding: 1px 0 0 1px;\r\n	text-shadow:\r\n		-1px 0 white,\r\n		1px 0 white,\r\n		0 -1px white,\r\n		0 1px white;\r\n}\r\n\r\n#Achievement .ach-scrollbar {\r\n	z-index: 1;\r\n}\r\n";
+	Achievement_default$1 = "/*\r\n * The achievement window (WID_ACHIEVEMENTWND): 750 x 468, a white surface with\r\n * its title bar and five children drawn by their own Paint.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#Achievement {\r\n	position: relative;\r\n	width: 750px;\r\n	height: 468px;\r\n	background: white;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n	overflow: hidden;\r\n}\r\n\r\n/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#Achievement .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#Achievement .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#Achievement .titlebar .left {\r\n	left: 0;\r\n}\r\n#Achievement .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#Achievement .titlebar .right {\r\n	right: 0;\r\n}\r\n/* sys_base_off drawn at (3, 3); the close button at (width - 14, 3) */\r\n#Achievement .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#Achievement .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#Achievement .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 18px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n#Achievement .upper,\r\n#Achievement .tab,\r\n#Achievement .list,\r\n#Achievement .view,\r\n#Achievement .summary {\r\n	position: absolute;\r\n	overflow: hidden;\r\n}\r\n/* The window's controls */\r\n#Achievement .upper {\r\n	left: 0;\r\n	top: 17px;\r\n	width: 750px;\r\n	height: 46px;\r\n}\r\n#Achievement .tab {\r\n	left: 0;\r\n	top: 63px;\r\n	width: 102px;\r\n	height: 405px;\r\n}\r\n#Achievement .list {\r\n	left: 102px;\r\n	top: 63px;\r\n	width: 320px;\r\n	height: 405px;\r\n}\r\n#Achievement .view {\r\n	left: 422px;\r\n	top: 63px;\r\n	width: 328px;\r\n	height: 405px;\r\n}\r\n#Achievement .summary {\r\n	left: 102px;\r\n	top: 63px;\r\n	width: 648px;\r\n	height: 404px;\r\n}\r\n\r\n#Achievement .bmp {\r\n	position: absolute;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n\r\n/* Text drawing and friends: GDI text whose cell starts at y */\r\n#Achievement .t {\r\n	position: absolute;\r\n	white-space: pre;\r\n	line-height: 14px;\r\n	pointer-events: none;\r\n}\r\n#Achievement .t.bold {\r\n	font-weight: bold;\r\n}\r\n#Achievement .t.s11 {\r\n	font-size: 11px;\r\n	line-height: 13px;\r\n}\r\n#Achievement .t.s10 {\r\n	font-size: 10px;\r\n	line-height: 12px;\r\n}\r\n/* Outlined text: the outline colour one pixel left, right, up and down */\r\n#Achievement .t.outlined {\r\n	text-shadow:\r\n		-1px 0 white,\r\n		1px 0 white,\r\n		0 -1px white,\r\n		0 1px white;\r\n}\r\n#Achievement .t.underline {\r\n	text-decoration: underline;\r\n	text-underline-offset: 1px;\r\n}\r\n\r\n/* The custom gauge bar */\r\n#Achievement .gauge {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n}\r\n#Achievement .gauge .inner {\r\n	position: absolute;\r\n	left: 1px;\r\n	top: 1px;\r\n	right: 1px;\r\n	bottom: 1px;\r\n	box-sizing: border-box;\r\n}\r\n#Achievement .gauge .fill {\r\n	position: absolute;\r\n	left: 2px;\r\n	top: 2px;\r\n}\r\n\r\n/* The radio button: radiobtn_off / radiobtn_on, 12 x 12 */\r\n#Achievement .radio {\r\n	position: absolute;\r\n	width: 12px;\r\n	height: 12px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The invisible 30 x 30 button over each list row's icon */\r\n#Achievement .pin-button {\r\n	position: absolute;\r\n	width: 30px;\r\n	height: 30px;\r\n}\r\n\r\n#Achievement .hit {\r\n	position: absolute;\r\n}\r\n\r\n/* The text button: the text at (1, 1), outlined */\r\n#Achievement .text-button {\r\n	position: absolute;\r\n	white-space: pre;\r\n	line-height: 14px;\r\n	font-weight: bold;\r\n	padding: 1px 0 0 1px;\r\n	text-shadow:\r\n		-1px 0 white,\r\n		1px 0 white,\r\n		0 -1px white,\r\n		0 1px white;\r\n}\r\n\r\n#Achievement .ach-scrollbar {\r\n	z-index: 1;\r\n}\r\n";
 }));
 // src/UI/Components/Achievement/Achievement.js
 /**
@@ -244800,7 +244799,7 @@ function loadBitmap$4(path, callback) {
 	}
 	_bitmaps$4[path].waiting.push(callback);
 }
-/** UIWindow::DrawBitmap */
+/** Draws a bitmap, as the client does */
 function bitmap(parent, path, x, y) {
 	const el = document.createElement("div");
 	el.className = "bmp";
@@ -244815,7 +244814,7 @@ function bitmap(parent, path, x, y) {
 	return el;
 }
 /**
-* UIWindow::DrawTextAt and friends
+* Draws text at a place, as the client does
 *
 * @param {HTMLElement} parent
 * @param {number} x
@@ -244825,7 +244824,7 @@ function bitmap(parent, path, x, y) {
 * @param {number} [style.size] font height, 12 by default
 * @param {boolean} [style.bold]
 * @param {string} [style.color]
-* @param {boolean} [style.outlined] DrawOutlinedText with a white outline
+* @param {boolean} [style.outlined] drawn with a white outline
 * @param {'left'|'center'|'right'} [style.align] center: within `width` from x; right: ending at x
 * @param {number} [style.width]
 */
@@ -244849,7 +244848,7 @@ function text$3(parent, x, y, str, style = {}) {
 	return el;
 }
 /**
-* UICustomGageBar
+* The gauge bar
 */
 function gauge(parent, x, y, width, height, colors, value, maximum, label) {
 	const el = document.createElement("div");
@@ -245016,7 +245015,7 @@ var init_Achievement$1 = __esmMin((() => {
 		onShortCut(key) {
 			if (key.cmd === "TOGGLE") this.toggle();
 		}
-		/** CAchievementMgr, rebuilt when the table is cleared or loaded again (another server) */
+		/** The achievement manager, rebuilt when the table is cleared or loaded again (another server) */
 		getTable() {
 			const version = DB.getAchievementTableVersion();
 			if (!this.table || this._tableVersion !== version) {
@@ -245029,7 +245028,7 @@ var init_Achievement$1 = __esmMin((() => {
 			return SessionStorage_default.Achievement && SessionStorage_default.Achievement.list || {};
 		}
 		/**
-		* UIAchievementWnd::SelectTab
+		* Selects a tab
 		*/
 		selectTab(group, sub) {
 			const root = this.getRoot();
@@ -245042,7 +245041,7 @@ var init_Achievement$1 = __esmMin((() => {
 			this.setAchievements();
 			this.refresh();
 		}
-		/** UIAchListWnd::SetAchievements */
+		/** Sets the list's achievements */
 		setAchievements() {
 			const table = this.getTable();
 			this.ids = listOrder(table.groupAchievements(this.group, this.sub), table, this.records(), this.mode);
@@ -245074,7 +245073,7 @@ var init_Achievement$1 = __esmMin((() => {
 			if (this.__active && this.group !== 0) this.reorderAchievements();
 			this.refresh();
 		}
-		/** SetAchievements again, without moving the view or the scroll bar */
+		/** setAchievements again, without moving the view or the scroll bar */
 		reorderAchievements() {
 			const table = this.getTable();
 			this.ids = listOrder(table.groupAchievements(this.group, this.sub), table, this.records(), this.mode);
@@ -245082,7 +245081,7 @@ var init_Achievement$1 = __esmMin((() => {
 			this.updateListScroll();
 		}
 		/**
-		* UIAchievementWnd::SelectAchievement: its tab, then its row
+		* Selects an achievement: its tab, then its row
 		*/
 		selectAchievement(id) {
 			const tab = this.getTable().findTab(id);
@@ -245107,7 +245106,7 @@ var init_Achievement$1 = __esmMin((() => {
 			this.paintList();
 			this.paintView();
 		}
-		/** UIAchUpperWnd::Paint */
+		/** Paints the upper bar */
 		paintUpper() {
 			const upper = this.getRoot().querySelector(".upper");
 			upper.innerHTML = "";
@@ -245167,13 +245166,13 @@ var init_Achievement$1 = __esmMin((() => {
 			});
 			gauge(upper, 47, 24, 84, 10, GAUGE_DEFAULT, current, next, DB.getMessage(MSI$17.NEXT_GRADE));
 		}
-		/** UIAchTab::Label; the upper bar shows the total's name on the summary */
+		/** A tab's label; the upper bar shows the total's name on the summary */
 		tabLabel(group, sub) {
 			const tab = ACHIEVEMENT_TABS[group];
 			if (!tab) return "";
 			return DB.getMessage(sub === -1 ? tab.msg : tab.subs[sub]);
 		}
-		/** UIAchTab::UpdateScrollBar */
+		/** Updates a tab's scroll bar */
 		updateTabScroll() {
 			const tab = this.getRoot().querySelector(".tab");
 			if (!this.tabScrollBar) this.tabScrollBar = createAchScrollBar(tab, (kind, value) => this.scrollTab(kind, value));
@@ -245184,7 +245183,7 @@ var init_Achievement$1 = __esmMin((() => {
 			this.tabScrollBar.setRange(overflow, TAB$3.VISIBLE_SUBS, count);
 			this.tabScrollBar.setPosition(overflow ? this.tabScroll : 0);
 		}
-		/** UIAchTab::SendMsg(UM_SCROLLVERT...) */
+		/** A tab's UM_SCROLLVERT... */
 		scrollTab(kind, value) {
 			if (ACHIEVEMENT_TABS[this.group].subs.length <= TAB$3.VISIBLE_SUBS) return 0;
 			const previous = this.tabScroll;
@@ -245194,7 +245193,7 @@ var init_Achievement$1 = __esmMin((() => {
 			if (previous !== this.tabScroll) this.paintTab();
 			return this.tabScroll - previous;
 		}
-		/** UIAchTab::Paint, DrawGroup */
+		/** Paints a tab and its groups */
 		paintTab() {
 			const tab = this.getRoot().querySelector(".tab");
 			tab.querySelectorAll(":scope > :not(.ach-scrollbar)").forEach((el) => el.remove());
@@ -245251,7 +245250,7 @@ var init_Achievement$1 = __esmMin((() => {
 			if (!hit || hit.group >= ACHIEVEMENT_TABS.length) return null;
 			return hit;
 		}
-		/** UIAchTab::OnLBtnDown: NotifySelection */
+		/** A tab's left button down: notifies the selection */
 		onTabDown(event) {
 			if (event.target.closest(".ach-scrollbar")) return;
 			event.stopPropagation();
@@ -245260,7 +245259,7 @@ var init_Achievement$1 = __esmMin((() => {
 			if (hit.group !== this.group) this.tabScroll = 0;
 			this.selectTab(hit.group, hit.sub);
 		}
-		/** UIAchTab::OnMouseMove */
+		/** A tab's mouse move */
 		onTabMove(event) {
 			const hit = this.tabHit(event) || {
 				group: -1,
@@ -245272,7 +245271,7 @@ var init_Achievement$1 = __esmMin((() => {
 				this.paintTab();
 			}
 		}
-		/** UIAchListWnd::UpdateScroll */
+		/** Updates the list's scroll */
 		updateListScroll() {
 			const list = this.getRoot().querySelector(".list");
 			if (!this.listScroll) {
@@ -245284,7 +245283,7 @@ var init_Achievement$1 = __esmMin((() => {
 			this.listScroll.setRange(overflow, LIST$1.ROWS, this.ids.length);
 			this.listScroll.setPosition(this.firstRow);
 		}
-		/** UIAchListWnd::SendMsg(UM_SCROLLVERT...) */
+		/** The list's UM_SCROLLVERT... */
 		scrollList(kind, value) {
 			const previous = this.firstRow;
 			if (kind === "pageUp") this.firstRow = previous - LIST$1.ROWS + 1;
@@ -245293,7 +245292,7 @@ var init_Achievement$1 = __esmMin((() => {
 			if (previous !== this.firstRow) this.paintList();
 			return this.firstRow - previous;
 		}
-		/** UIAchListWnd::Paint */
+		/** Paints the list */
 		paintList() {
 			const list = this.getRoot().querySelector(".list");
 			list.querySelectorAll(":scope > :not(.ach-scrollbar)").forEach((el) => el.remove());
@@ -245350,7 +245349,7 @@ var init_Achievement$1 = __esmMin((() => {
 			}
 		}
 		/**
-		* UIAchListWnd::SendMsg(UM_COMMAND): CSession::ToggleTrackedAchievement
+		* The list's UM_COMMAND: toggles the tracked achievement
 		*/
 		toggleTracking(id) {
 			const result = toggleTracked(id, this.getTable(), this.records());
@@ -245362,7 +245361,7 @@ var init_Achievement$1 = __esmMin((() => {
 			}
 			this.paintList();
 		}
-		/** UIAchListWnd::OnLBtnDown */
+		/** The list's left button down */
 		onListDown(event) {
 			if (event.target.closest(".ach-scrollbar")) return;
 			event.stopPropagation();
@@ -245377,7 +245376,7 @@ var init_Achievement$1 = __esmMin((() => {
 			this.paintList();
 			this.paintView();
 		}
-		/** UIAchViewWnd::UpdateInfo and Paint */
+		/** Updates and paints the details */
 		paintView() {
 			const view = this.getRoot().querySelector(".view");
 			view.innerHTML = "";
@@ -245452,7 +245451,7 @@ var init_Achievement$1 = __esmMin((() => {
 			}
 		}
 		/**
-		* UIAchTV::Paint: the lines that fit, at (3, 18 * row + 4); "underline" is
+		* The objectives' paint: the lines that fit, at (3, 18 * row + 4); "underline" is
 		* a 1px line across the middle of the text
 		*/
 		textViewer(parent, x, y, height, lines, style) {
@@ -245487,7 +245486,7 @@ var init_Achievement$1 = __esmMin((() => {
 			return el;
 		}
 		/**
-		* UIAchViewWnd: the rewards' UIToolTipBitmapWnd, centred at y 304, 70px apart
+		* The details' rewards (tool tip bitmaps), centred at y 304, 70px apart
 		*/
 		paintRewards(view, info) {
 			if (!hasReward(info)) return;
@@ -245551,7 +245550,7 @@ var init_Achievement$1 = __esmMin((() => {
 				x += 70;
 			});
 		}
-		/** UIAchSummaryWnd::UpdateInfo and Paint */
+		/** Updates and paints the summary */
 		paintSummary() {
 			const summary = this.getRoot().querySelector(".summary");
 			summary.innerHTML = "";
@@ -247953,9 +247952,9 @@ var init_ScreenEffectManager = __esmMin((() => {
 			afterRender(gl, modelView, projection, fog, tick);
 		}
 		/**
-		* CWeatherEffect::StartDarken / StopDarken (soul link, the souls, SKE on the player). Each frame (60 a second)
+		* Darkening (soul link, the souls, SKE on the player). Each frame (60 a second)
 		* of darkening takes red and green 0.005 lower, down to 0.5; the light colour the ground and models are lit
-		* by is 1 - (1 - fog) * (1 - color) with fog 0 (CWeatherEffect::Process). Stopping only stops the
+		* by is 1 - (1 - fog) * (1 - color) with fog 0. Stopping only stops the
 		* darkening: the client climbs back only below its target colour, which it leaves at 0, so the world stays
 		* as dark as it got, on every map, until the game restarts (seen in the client).
 		*
@@ -247976,7 +247975,7 @@ var init_ScreenEffectManager = __esmMin((() => {
 			}, 1e3 / 60);
 		}
 		/**
-		* @return {Float32Array} CWeatherEffect::color: kept for the whole session, as the client keeps it
+		* @return {Float32Array} the weather colour: kept for the whole session, as the client keeps it
 		*/
 		static get weatherColor() {
 			return weatherColor;
@@ -248274,7 +248273,7 @@ var init_StatusIcons = __esmMin((() => {
 		Renderer.stop(rendering$2);
 	};
 	/**
-	* The statuses shown, as the client keeps them (g_activeSkillEffects): the
+	* The statuses shown, as the client keeps them: the
 	* converted status column (RagEffect EF_STATUS_STATE) reads them.
 	*
 	* @return {Array<{id: number, start: number, end: number, total: number}>} end Infinity when it has none
@@ -248349,10 +248348,10 @@ function format$1(id, ...values) {
 	return DB.getMessage(id).replace(/%[ds]/g, () => String(values[index++] ?? ""));
 }
 /**
-* EntryQueueList's fields, under the names AddEntryQueue gives them in
-* EntryQueueInfo: AllianceNum and EnemyNum go to minLevel and maxLevel and
-* the rewards and victory condition to description, rulesText, rewardText
-* and extraText. The names here say what the fields hold.
+* EntryQueueList's fields. The client keeps AllianceNum and EnemyNum as a
+* minimum and maximum level, and the rewards and victory condition as a
+* description, rules, reward and extra text; the names here say what the
+* fields hold.
 *
 * @param {number} id - the table's key
 * @param {object} row - its fields
@@ -248382,7 +248381,7 @@ function queueFromLua(id, row) {
 	};
 }
 /**
-* The seven rows of UIEntryQueueWnd::SelectQueue: name, goal, format, level,
+* The seven rows of a selected queue: name, goal, format, level,
 * win, draw and loss
 *
 * @param {object} queue - from queueFromLua
@@ -248416,7 +248415,7 @@ function detailRows(queue) {
 	}));
 }
 /**
-* Why an apply button refuses, as UIEntryQueueWnd::SendMsg checks it, or 0
+* Why an apply button refuses, as the client checks it, or 0
 *
 * @param {number} type - APPLY_TYPE
 * @param {object} queue - the selected one
@@ -248463,7 +248462,7 @@ function resetQueues() {
 }
 /**
 * Run the client's EntryQueueList and read its table field by field (Lua to
-* JS calls with many arguments break in wasmoon, so not through AddEntryQueue)
+* JS calls with many arguments break in wasmoon, so not a row per call)
 *
 * @param {string} filename
 * @return {Promise<object>}
@@ -248577,12 +248576,12 @@ var init_EntryQueueData = __esmMin((() => {
 // src/UI/Components/EntryQueue/EntryQueueCommon.css?raw
 var EntryQueueCommon_default;
 var init_EntryQueueCommon = __esmMin((() => {
-	EntryQueueCommon_default = "/*\r\n * What the four battleground queue windows draw alike: the title bar\r\n * (UIWindow::DrawTitleBar), the panel under it (DrawPanelBackground(17)) and\r\n * their text boxes (UITextViewer).\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n.window {\r\n	position: relative;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n	overflow: hidden;\r\n}\r\n\r\n/* DrawPanelBackground: palette (2, 2) inside a palette (14, 6) outline */\r\n.window .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n	border: 1px solid #c8c8c8;\r\n	border-top: none;\r\n	border-radius: 0 0 3px 3px;\r\n	box-sizing: border-box;\r\n}\r\n\r\n/* titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n.window .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n.window .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n.window .titlebar .left {\r\n	left: 0;\r\n}\r\n.window .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n.window .titlebar .mid ui-image {\r\n	width: 100%;\r\n}\r\n.window .titlebar .right {\r\n	right: 0;\r\n}\r\n/* sys_base_off at (3, 3); AddCloseButton at (width - 14, 3) */\r\n.window .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n.window .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n.window .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 18px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* UITextViewer: lines 18px apart, each drawn at (3, row * 18 + 4) */\r\n.window .viewer {\r\n	position: absolute;\r\n	background: white;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n	padding: 4px 0 0 3px;\r\n	box-sizing: border-box;\r\n	/* The client draws whole lines only: --rows is the height of the ones that\r\n	   fit, and the scroll bar on the right stays whole */\r\n	mask:\r\n		linear-gradient(#000, #000) 0 0 / 100% var(--rows, 100%) no-repeat,\r\n		linear-gradient(#000, #000) 100% 0 / 14px 100% no-repeat;\r\n}\r\n.window .viewer .line {\r\n	height: 18px;\r\n	line-height: 16px;\r\n	white-space: pre;\r\n}\r\n\r\n.window ui-button {\r\n	position: absolute;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n";
+	EntryQueueCommon_default = "/*\r\n * What the four battleground queue windows draw alike: the title bar\r\n * the panel under it and\r\n * their text boxes.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n.window {\r\n	position: relative;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n	overflow: hidden;\r\n}\r\n\r\n/* The panel background: palette (2, 2) inside a palette (14, 6) outline */\r\n.window .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n	border: 1px solid #c8c8c8;\r\n	border-top: none;\r\n	border-radius: 0 0 3px 3px;\r\n	box-sizing: border-box;\r\n}\r\n\r\n/* titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n.window .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n.window .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n.window .titlebar .left {\r\n	left: 0;\r\n}\r\n.window .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n.window .titlebar .mid ui-image {\r\n	width: 100%;\r\n}\r\n.window .titlebar .right {\r\n	right: 0;\r\n}\r\n/* sys_base_off at (3, 3); the close button at (width - 14, 3) */\r\n.window .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n.window .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n.window .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 18px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* The text box: lines 18px apart, each drawn at (3, row * 18 + 4) */\r\n.window .viewer {\r\n	position: absolute;\r\n	background: white;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n	padding: 4px 0 0 3px;\r\n	box-sizing: border-box;\r\n	/* The client draws whole lines only: --rows is the height of the ones that\r\n	   fit, and the scroll bar on the right stays whole */\r\n	mask:\r\n		linear-gradient(#000, #000) 0 0 / 100% var(--rows, 100%) no-repeat,\r\n		linear-gradient(#000, #000) 100% 0 / 14px 100% no-repeat;\r\n}\r\n.window .viewer .line {\r\n	height: 18px;\r\n	line-height: 16px;\r\n	white-space: pre;\r\n}\r\n\r\n.window ui-button {\r\n	position: absolute;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n";
 }));
 // src/UI/Components/EntryQueue/EntryQueueFrame.js
 /**
 * @param {string} id - the window's element id
-* @param {object} options - width, height, closeButton (AddCloseButton)
+* @param {object} options - width, height, closeButton (the title bar's close button)
 * @param {string} inner - the window's own children
 * @return {string} html
 */
@@ -248655,7 +248654,7 @@ var init_EntryQueueHelp = __esmMin((() => {
 	init_EntryQueueFrame();
 	init_Elements();
 	EntryQueueHelp = new GUIComponent("EntryQueueHelp", EntryQueueCommon_default + `
-/* UITextViewer at (10, 22), 270x225 */
+/* The client's text box at (10, 22), 270x225 */
 #EntryQueueHelp .viewer {
 	left: 10px;
 	top: 22px;
@@ -248714,7 +248713,7 @@ var init_EntryQueueStandby = __esmMin((() => {
 	init_EntryQueueFrame();
 	init_Elements();
 	EntryQueueStandby = new GUIComponent("EntryQueueStandby", EntryQueueCommon_default + `
-/* UITextViewer at (10, 22), 260x65 */
+/* A text box at (10, 22), 260x65 */
 #EntryQueueStandby .viewer {
 	left: 10px;
 	top: 22px;
@@ -248770,7 +248769,7 @@ var init_EntryQueueStandby = __esmMin((() => {
 		]);
 	};
 	/**
-	* Callbacks, set by the engine: CEntryQueueMgr::SendCancel
+	* Callbacks, set by the engine: cancel
 	*/
 	EntryQueueStandby.onCancel = function onCancel() {};
 	EntryQueueStandby_default = UIManager.addComponent(EntryQueueStandby);
@@ -248778,7 +248777,7 @@ var init_EntryQueueStandby = __esmMin((() => {
 // src/UI/Components/EntryQueue/EntryQueue.css?raw
 var EntryQueue_default$1;
 var init_EntryQueue$2 = __esmMin((() => {
-	EntryQueue_default$1 = "/*\r\n * UIEntryQueueWnd (WID_JOINTO_BATTLEFIELDWND), 350x350\r\n */\r\n\r\n/* \"Battleground List\": DrawShadowedText(10, 23), black over #c0c0c0 at (11, 24) */\r\n#EntryQueue .caption {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 23px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px #c0c0c0;\r\n}\r\n\r\n/* UIEntryQueueListBox at (10, 40), 130x270, rows 16px, text at x 3; its\r\n   background measures (247, 247, 247) in the client */\r\n#EntryQueue .list {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 40px;\r\n	width: 130px;\r\n	height: 270px;\r\n	background: #f7f7f7;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#EntryQueue .list .row {\r\n	position: relative;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	padding-left: 3px;\r\n	white-space: pre;\r\n	overflow: hidden;\r\n	cursor: pointer;\r\n}\r\n/* The selection fills lineHeight - 1 rows in the skin's selection colour */\r\n#EntryQueue .list .row.selected {\r\n	background: linear-gradient(#cedeff, #cedeff) 0 0 / 100% 15px no-repeat;\r\n}\r\n\r\n/* The queue's minimap file under battle_field\\, at (157, 25) */\r\n#EntryQueue .map {\r\n	position: absolute;\r\n	left: 157px;\r\n	top: 25px;\r\n}\r\n\r\n/* SelectQueue: labels at (157, 165 + 20 * row), each value 5px after its\r\n   label; the window cuts what runs past its edge */\r\n#EntryQueue .detail {\r\n	position: absolute;\r\n	line-height: 16px;\r\n	white-space: pre;\r\n}\r\n\r\n/* DrawButtonBar(2, 0, 1): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */\r\n#EntryQueue .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 29px;\r\n}\r\n#EntryQueue .btnbar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 21px;\r\n	height: 29px;\r\n}\r\n#EntryQueue .btnbar .left {\r\n	left: 0;\r\n}\r\n#EntryQueue .btnbar .mid {\r\n	left: 21px;\r\n	right: 21px;\r\n	width: auto;\r\n}\r\n#EntryQueue .btnbar .mid ui-image {\r\n	width: 100%;\r\n}\r\n#EntryQueue .btnbar .right {\r\n	right: 0;\r\n}\r\n\r\n/* The apply buttons at x 8, 101 and 194, help at width - 62; height - 24 */\r\n#EntryQueue .apply,\r\n#EntryQueue .help {\r\n	top: 326px;\r\n	height: 20px;\r\n}\r\n#EntryQueue .apply {\r\n	width: 85px;\r\n}\r\n#EntryQueue .apply[data-type='1'] {\r\n	left: 8px;\r\n}\r\n#EntryQueue .apply[data-type='2'] {\r\n	left: 101px;\r\n}\r\n#EntryQueue .apply[data-type='4'] {\r\n	left: 194px;\r\n}\r\n#EntryQueue .help {\r\n	left: 288px;\r\n	width: 54px;\r\n}\r\n";
+	EntryQueue_default$1 = "/*\r\n * The entry queue window (WID_JOINTO_BATTLEFIELDWND), 350x350\r\n */\r\n\r\n/* \"Battleground List\": shadowed text at (10, 23), black over #c0c0c0 at (11, 24) */\r\n#EntryQueue .caption {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 23px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px #c0c0c0;\r\n}\r\n\r\n/* The client's list at (10, 40), 130x270, rows 16px, text at x 3; its\r\n   background measures (247, 247, 247) in the client */\r\n#EntryQueue .list {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 40px;\r\n	width: 130px;\r\n	height: 270px;\r\n	background: #f7f7f7;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#EntryQueue .list .row {\r\n	position: relative;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	padding-left: 3px;\r\n	white-space: pre;\r\n	overflow: hidden;\r\n	cursor: pointer;\r\n}\r\n/* The selection fills lineHeight - 1 rows in the skin's selection colour */\r\n#EntryQueue .list .row.selected {\r\n	background: linear-gradient(#cedeff, #cedeff) 0 0 / 100% 15px no-repeat;\r\n}\r\n\r\n/* The queue's minimap file under battle_field\\, at (157, 25) */\r\n#EntryQueue .map {\r\n	position: absolute;\r\n	left: 157px;\r\n	top: 25px;\r\n}\r\n\r\n/* Labels at (157, 165 + 20 * row), each value 5px after its\r\n   label; the window cuts what runs past its edge */\r\n#EntryQueue .detail {\r\n	position: absolute;\r\n	line-height: 16px;\r\n	white-space: pre;\r\n}\r\n\r\n/* The button bar (2, 0, 1): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */\r\n#EntryQueue .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 29px;\r\n}\r\n#EntryQueue .btnbar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 21px;\r\n	height: 29px;\r\n}\r\n#EntryQueue .btnbar .left {\r\n	left: 0;\r\n}\r\n#EntryQueue .btnbar .mid {\r\n	left: 21px;\r\n	right: 21px;\r\n	width: auto;\r\n}\r\n#EntryQueue .btnbar .mid ui-image {\r\n	width: 100%;\r\n}\r\n#EntryQueue .btnbar .right {\r\n	right: 0;\r\n}\r\n\r\n/* The apply buttons at x 8, 101 and 194, help at width - 62; height - 24 */\r\n#EntryQueue .apply,\r\n#EntryQueue .help {\r\n	top: 326px;\r\n	height: 20px;\r\n}\r\n#EntryQueue .apply {\r\n	width: 85px;\r\n}\r\n#EntryQueue .apply[data-type='1'] {\r\n	left: 8px;\r\n}\r\n#EntryQueue .apply[data-type='2'] {\r\n	left: 101px;\r\n}\r\n#EntryQueue .apply[data-type='4'] {\r\n	left: 194px;\r\n}\r\n#EntryQueue .help {\r\n	left: 288px;\r\n	width: 54px;\r\n}\r\n";
 }));
 // src/UI/Components/EntryQueue/EntryQueue.js
 /**
@@ -248898,7 +248897,7 @@ var init_EntryQueue$1 = __esmMin((() => {
 		list.innerHTML = _queues$1.map((queue, index) => `<div class="row" data-index="${index}" title="${escapeHtml$4(queue.displayName)}">${escapeHtml$4(queue.displayName)}</div>`).join("");
 	};
 	/**
-	* SelectQueue: make it current and show its minimap and details
+	* Make it current and show its minimap and details
 	*
 	* @param {number} index - in the list
 	*/
@@ -248923,7 +248922,7 @@ var init_EntryQueue$1 = __esmMin((() => {
 		});
 	};
 	/**
-	* The apply buttons: say why not, or ask, then apply (CEntryQueueMgr::SendApply)
+	* The apply buttons: say why not, or ask, then apply
 	*
 	* @param {number} type - APPLY_TYPE
 	*/
@@ -248983,7 +248982,7 @@ var init_TipBox$2 = __esmMin((() => {
 // src/UI/Components/TipBox/TipBox.css?raw
 var TipBox_default$1;
 var init_TipBox$1 = __esmMin((() => {
-	TipBox_default$1 = "/*\r\n * UITipboxWnd: 480x365 (UIWindowMgr::MakeWindow), everything placed where\r\n * its OnCreate puts it and drawn in its Paint's order: the title bar,\r\n * TipboxBG, the tip's image, its effects, bg_tipbox, btnbar_bottom.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#TipBox {\r\n	position: relative;\r\n	width: 480px;\r\n	height: 365px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n}\r\n\r\n#TipBox > div,\r\n#TipBox > input,\r\n#TipBox > button,\r\n#TipBox > ui-button {\r\n	position: absolute;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#TipBox .titlebar {\r\n	left: 0;\r\n	top: 0;\r\n	width: 480px;\r\n	height: 17px;\r\n}\r\n#TipBox .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#TipBox .titlebar .left {\r\n	left: 0;\r\n}\r\n#TipBox .titlebar .mid {\r\n	left: 12px;\r\n	width: 456px;\r\n}\r\n#TipBox .titlebar .right {\r\n	left: 468px;\r\n}\r\n/* sys_base_off at (3, 3), a picture, not a button */\r\n#TipBox .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#TipBox .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 440px;\r\n	height: 17px;\r\n	line-height: 19px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n/* AddCloseButton, moved to (width - 15, 3) */\r\n#TipBox .titlebar .close {\r\n	position: absolute;\r\n	left: 465px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#TipBox .background {\r\n	left: 0;\r\n	top: 17px;\r\n	width: 241px;\r\n	height: 320px;\r\n	background-repeat: no-repeat;\r\n}\r\n#TipBox .picture,\r\n#TipBox .effects {\r\n	left: 0;\r\n	top: 0;\r\n	width: 480px;\r\n	height: 365px;\r\n	pointer-events: none;\r\n}\r\n#TipBox .picture img,\r\n#TipBox .effects img,\r\n#TipBox .picture .clip {\r\n	position: absolute;\r\n	display: block;\r\n}\r\n#TipBox .picture .clip {\r\n	overflow: hidden;\r\n}\r\n#TipBox .side {\r\n	left: 241px;\r\n	top: 17px;\r\n	width: 239px;\r\n	height: 320px;\r\n	background-repeat: no-repeat;\r\n}\r\n#TipBox .bottom {\r\n	left: 0;\r\n	top: 337px;\r\n	width: 480px;\r\n	height: 28px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* UIEditCtrl4 193x15 at (253, 22), white, its placeholder 0xB1B1B1; PaintText draws at x 3 */\r\n#TipBox .search {\r\n	left: 253px;\r\n	top: 22px;\r\n	width: 193px;\r\n	height: 15px;\r\n	margin: 0;\r\n	padding: 4px 0 0 3px;\r\n	box-sizing: border-box;\r\n	border: none;\r\n	outline: none;\r\n	background: white;\r\n	font: inherit;\r\n	color: black;\r\n}\r\n#TipBox .search::placeholder {\r\n	color: #b1b1b1;\r\n}\r\n#TipBox .find {\r\n	left: 448px;\r\n	top: 21px;\r\n	width: 26px;\r\n	height: 18px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The title: two 220x18 static texts at (254, 50) and (254, 70), bold 13px, (44, 77, 160) */\r\n#TipBox .tip-title {\r\n	left: 254px;\r\n	width: 220px;\r\n	height: 18px;\r\n	line-height: 18px;\r\n	font-size: 13px;\r\n	font-weight: bold;\r\n	color: #2c4da0;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	pointer-events: none;\r\n}\r\n#TipBox .tip-title.first {\r\n	top: 50px;\r\n}\r\n#TipBox .tip-title.second {\r\n	top: 70px;\r\n}\r\n\r\n/*\r\n * UITagTextViewer: colorchip (2, 2) behind, its lines 188px wide from\r\n * (3, 4), 6px apart, a scroll bar when they overflow\r\n */\r\n#TipBox .viewer {\r\n	left: 250px;\r\n	top: 70px;\r\n	width: 226px;\r\n	height: 245px;\r\n	background: white;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#TipBox .viewer .text {\r\n	width: 188px;\r\n	padding: 4px 0 0 3px;\r\n	line-height: 18px;\r\n	overflow-wrap: anywhere;\r\n}\r\n#TipBox .viewer .line {\r\n	min-height: 18px;\r\n}\r\n\r\n/* UIListBoxID at (250, 50) 216x266, (240, 240, 240), 16px rows */\r\n#TipBox .results {\r\n	left: 250px;\r\n	top: 50px;\r\n	width: 216px;\r\n	height: 266px;\r\n	background: #f0f0f0;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n	display: none;\r\n}\r\n#TipBox .results .row {\r\n	height: 15px;\r\n	margin-bottom: 1px;\r\n	padding-left: 3px;\r\n	line-height: 15px;\r\n	white-space: nowrap;\r\n	cursor: default;\r\n}\r\n/* the selection: colorchip cell (3, 2) */\r\n#TipBox .results .row.selected {\r\n	background: #cadffb;\r\n}\r\n\r\n#TipBox .tag {\r\n	left: 450px;\r\n	top: 47px;\r\n	width: 24px;\r\n	height: 18px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* UpdatePageText: \"n\" bold and \"/total\" centred together across x 426-462, at y 320 */\r\n#TipBox .page {\r\n	left: 426px;\r\n	top: 320px;\r\n	width: 36px;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	color: #2c4da0;\r\n	pointer-events: none;\r\n}\r\n#TipBox .page .current {\r\n	font-weight: bold;\r\n}\r\n#TipBox .arrow {\r\n	top: 319px;\r\n	width: 11px;\r\n	height: 12px;\r\n	margin: 0;\r\n	padding: 0;\r\n	border: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#TipBox .arrow:focus {\r\n	outline: none;\r\n}\r\n#TipBox .arrow:focus-visible {\r\n	outline: 1px dotted #000;\r\n}\r\n#TipBox .arrow.prev {\r\n	left: 415px;\r\n}\r\n#TipBox .arrow.next {\r\n	left: 462px;\r\n}\r\n\r\n/* UICheckBox at (9, 347), its 10x10 box centred in 14px, the text 3px after it */\r\n#TipBox .startup {\r\n	left: 9px;\r\n	top: 347px;\r\n	display: flex;\r\n	height: 14px;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n	cursor: default;\r\n}\r\n#TipBox .startup .box {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 2px;\r\n	width: 10px;\r\n	height: 10px;\r\n	background-repeat: no-repeat;\r\n}\r\n#TipBox .startup .label {\r\n	padding-left: 13px;\r\n}\r\n\r\n/* UIBmpTextButton 60x20 at (415, 341): MSI_BOOK_CLOSE centred, a shadow 1px down-right */\r\n#TipBox .close-button {\r\n	left: 415px;\r\n	top: 341px;\r\n	width: 60px;\r\n	height: 20px;\r\n	border: none;\r\n	padding: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	text-align: center;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px #d7d7d7;\r\n}\r\n#TipBox .close-button:hover {\r\n	text-shadow: 1px 1px #96a7c7;\r\n}\r\n";
+	TipBox_default$1 = "/*\r\n * The tip box: 480x365, everything placed where\r\n * the client puts it and drawn in the client's order: the title bar,\r\n * TipboxBG, the tip's image, its effects, bg_tipbox, btnbar_bottom.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#TipBox {\r\n	position: relative;\r\n	width: 480px;\r\n	height: 365px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n}\r\n\r\n#TipBox > div,\r\n#TipBox > input,\r\n#TipBox > button,\r\n#TipBox > ui-button {\r\n	position: absolute;\r\n}\r\n\r\n/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#TipBox .titlebar {\r\n	left: 0;\r\n	top: 0;\r\n	width: 480px;\r\n	height: 17px;\r\n}\r\n#TipBox .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#TipBox .titlebar .left {\r\n	left: 0;\r\n}\r\n#TipBox .titlebar .mid {\r\n	left: 12px;\r\n	width: 456px;\r\n}\r\n#TipBox .titlebar .right {\r\n	left: 468px;\r\n}\r\n/* sys_base_off at (3, 3), a picture, not a button */\r\n#TipBox .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#TipBox .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 440px;\r\n	height: 17px;\r\n	line-height: 19px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n/* The close button, moved to (width - 15, 3) */\r\n#TipBox .titlebar .close {\r\n	position: absolute;\r\n	left: 465px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#TipBox .background {\r\n	left: 0;\r\n	top: 17px;\r\n	width: 241px;\r\n	height: 320px;\r\n	background-repeat: no-repeat;\r\n}\r\n#TipBox .picture,\r\n#TipBox .effects {\r\n	left: 0;\r\n	top: 0;\r\n	width: 480px;\r\n	height: 365px;\r\n	pointer-events: none;\r\n}\r\n#TipBox .picture img,\r\n#TipBox .effects img,\r\n#TipBox .picture .clip {\r\n	position: absolute;\r\n	display: block;\r\n}\r\n#TipBox .picture .clip {\r\n	overflow: hidden;\r\n}\r\n#TipBox .side {\r\n	left: 241px;\r\n	top: 17px;\r\n	width: 239px;\r\n	height: 320px;\r\n	background-repeat: no-repeat;\r\n}\r\n#TipBox .bottom {\r\n	left: 0;\r\n	top: 337px;\r\n	width: 480px;\r\n	height: 28px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The client's edit box 193x15 at (253, 22), white, its placeholder 0xB1B1B1, the text drawn at x 3 */\r\n#TipBox .search {\r\n	left: 253px;\r\n	top: 22px;\r\n	width: 193px;\r\n	height: 15px;\r\n	margin: 0;\r\n	padding: 4px 0 0 3px;\r\n	box-sizing: border-box;\r\n	border: none;\r\n	outline: none;\r\n	background: white;\r\n	font: inherit;\r\n	color: black;\r\n}\r\n#TipBox .search::placeholder {\r\n	color: #b1b1b1;\r\n}\r\n#TipBox .find {\r\n	left: 448px;\r\n	top: 21px;\r\n	width: 26px;\r\n	height: 18px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The title: two 220x18 static texts at (254, 50) and (254, 70), bold 13px, (44, 77, 160) */\r\n#TipBox .tip-title {\r\n	left: 254px;\r\n	width: 220px;\r\n	height: 18px;\r\n	line-height: 18px;\r\n	font-size: 13px;\r\n	font-weight: bold;\r\n	color: #2c4da0;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	pointer-events: none;\r\n}\r\n#TipBox .tip-title.first {\r\n	top: 50px;\r\n}\r\n#TipBox .tip-title.second {\r\n	top: 70px;\r\n}\r\n\r\n/*\r\n * The client's tagged text view: colorchip (2, 2) behind, its lines 188px wide from\r\n * (3, 4), 6px apart, a scroll bar when they overflow\r\n */\r\n#TipBox .viewer {\r\n	left: 250px;\r\n	top: 70px;\r\n	width: 226px;\r\n	height: 245px;\r\n	background: white;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#TipBox .viewer .text {\r\n	width: 188px;\r\n	padding: 4px 0 0 3px;\r\n	line-height: 18px;\r\n	overflow-wrap: anywhere;\r\n}\r\n#TipBox .viewer .line {\r\n	min-height: 18px;\r\n}\r\n\r\n/* The client's list at (250, 50) 216x266, (240, 240, 240), 16px rows */\r\n#TipBox .results {\r\n	left: 250px;\r\n	top: 50px;\r\n	width: 216px;\r\n	height: 266px;\r\n	background: #f0f0f0;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n	display: none;\r\n}\r\n#TipBox .results .row {\r\n	height: 15px;\r\n	margin-bottom: 1px;\r\n	padding-left: 3px;\r\n	line-height: 15px;\r\n	white-space: nowrap;\r\n	cursor: default;\r\n}\r\n/* the selection: colorchip cell (3, 2) */\r\n#TipBox .results .row.selected {\r\n	background: #cadffb;\r\n}\r\n\r\n#TipBox .tag {\r\n	left: 450px;\r\n	top: 47px;\r\n	width: 24px;\r\n	height: 18px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The page text: \"n\" bold and \"/total\" centred together across x 426-462, at y 320 */\r\n#TipBox .page {\r\n	left: 426px;\r\n	top: 320px;\r\n	width: 36px;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	color: #2c4da0;\r\n	pointer-events: none;\r\n}\r\n#TipBox .page .current {\r\n	font-weight: bold;\r\n}\r\n#TipBox .arrow {\r\n	top: 319px;\r\n	width: 11px;\r\n	height: 12px;\r\n	margin: 0;\r\n	padding: 0;\r\n	border: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#TipBox .arrow:focus {\r\n	outline: none;\r\n}\r\n#TipBox .arrow:focus-visible {\r\n	outline: 1px dotted #000;\r\n}\r\n#TipBox .arrow.prev {\r\n	left: 415px;\r\n}\r\n#TipBox .arrow.next {\r\n	left: 462px;\r\n}\r\n\r\n/* The client's check box at (9, 347), its 10x10 box centred in 14px, the text 3px after it */\r\n#TipBox .startup {\r\n	left: 9px;\r\n	top: 347px;\r\n	display: flex;\r\n	height: 14px;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n	cursor: default;\r\n}\r\n#TipBox .startup .box {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 2px;\r\n	width: 10px;\r\n	height: 10px;\r\n	background-repeat: no-repeat;\r\n}\r\n#TipBox .startup .label {\r\n	padding-left: 13px;\r\n}\r\n\r\n/* The client's button 60x20 at (415, 341): MSI_BOOK_CLOSE centred, a shadow 1px down-right */\r\n#TipBox .close-button {\r\n	left: 415px;\r\n	top: 341px;\r\n	width: 60px;\r\n	height: 20px;\r\n	border: none;\r\n	padding: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	text-align: center;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px #d7d7d7;\r\n}\r\n#TipBox .close-button:hover {\r\n	text-shadow: 1px 1px #96a7c7;\r\n}\r\n";
 }));
 // src/UI/Components/TipBox/TipBox.js
 function msg$4([id, defaultText]) {
@@ -249055,7 +249054,7 @@ function loadTips() {
 	return TipBoxManager.load(void 0, { charset: DB.userCharpage || null });
 }
 /**
-* WrapPlainText, for a title: a line after `width` characters, broken after
+* Wraps plain text, for a title: a line after `width` characters, broken after
 * the last spaces before that when there are some
 *
 * @param {string} text
@@ -249089,7 +249088,7 @@ function wrapPlainText(text, width) {
 	return lines;
 }
 /**
-* Sub7ACF50 needs the picture's size: load it, then lay it out and draw it
+* The picture's layout needs its size: load it, then lay it out and draw it
 */
 function loadPicture() {
 	const tip = TipBoxManager.currentEntry;
@@ -249120,7 +249119,7 @@ function loadPicture() {
 	});
 }
 /**
-* UITipboxWnd::Paint's picture: the search's state while it shows, else the
+* The picture: the search's state while it shows, else the
 * tip's bitmap (as it is at (1, 17) when centred at 100%, else scaled), else
 * img_noImage
 *
@@ -249168,7 +249167,7 @@ function drawPicture(bitmap) {
 	if (image.kind === TIP_IMAGE.NONE) loadInterface$1("tipbox/img_noImage.bmp").then((none) => none && TipBoxManager.image.kind === TIP_IMAGE.NONE && !_searching && place(none.uri, 1, 17));
 }
 /**
-* BuildAnimations: each effect from its start, a dot trail as its dots
+* Each effect from its start, a dot trail as its dots
 * (duration of them, 5 by default) along its line
 */
 function buildAnimations() {
@@ -249206,8 +249205,8 @@ function buildAnimations() {
 	if (_animations$1.length || _dots.length) _frame$1 = requestAnimationFrame(processEffects);
 }
 /**
-* OnProcess: AdvanceDots, UpdateBlinkingAnimations,
-* UpdateMovingAnimations, each frame
+* Each frame: the dots advance, and the blinking and
+* moving animations update
 */
 function processEffects() {
 	const now = performance.now();
@@ -249246,7 +249245,7 @@ function processEffects() {
 	_frame$1 = requestAnimationFrame(processEffects);
 }
 /**
-* PaintAnimations: ico_effect<kind> for each effect shown, ico_effect6 for
+* Ico_effect<kind> for each effect shown, ico_effect6 for
 * each dot shown
 */
 function drawEffects() {
@@ -249281,7 +249280,7 @@ function drawEffects() {
 	});
 }
 /**
-* SetPageButtonEnabled: bt_arrow*_on, or bt_arrow*_off when disabled
+* A page button: bt_arrow*_on, or bt_arrow*_off when disabled
 */
 function setPageButtons(previous, next) {
 	_previousEnabled = previous;
@@ -249439,9 +249438,9 @@ var init_TipBox = __esmMin((() => {
 		focused.focus();
 	};
 	/**
-	* UIWindowMgr::MakeWindow(WID_TIPBOXWND): made centred on a 640 wide
+	* The window WID_TIPBOXWND, made centred on a 640 wide
 	* screen, 120px across, at 120/480 of the height, with a random tip
-	* (OnCreate). Once made, only shown.
+	* (when it is created). Once made, only shown.
 	*
 	* @return {Promise<boolean>} whether there is a tip box
 	*/
@@ -249459,7 +249458,7 @@ var init_TipBox = __esmMin((() => {
 		return true;
 	};
 	/**
-	* UITipboxWnd::OnCreate's state: a random tip, page buttons set for it
+	* The state on creation: a random tip, page buttons set for it
 	*/
 	TipBox.create = function create() {
 		_root$15.querySelector(".search").value = "";
@@ -249489,7 +249488,7 @@ var init_TipBox = __esmMin((() => {
 		if (key.cmd === "TOGGLE") this.toggle();
 	};
 	/**
-	* UITipboxWnd::ShowTip: opened on that tip (a <TIPBOX> link, ZC_UI_OPEN
+	* Showing a tip: opened on that tip (a <TIPBOX> link, ZC_UI_OPEN
 	* TIPBOX_UI), brought to the front
 	*
 	* @param {number} id
@@ -249501,7 +249500,7 @@ var init_TipBox = __esmMin((() => {
 		this.focus();
 	};
 	/**
-	* CGameMode::OnInit, on each map: the tips read, and on the first map the
+	* On each map: the tips read, and on the first map the
 	* tip box when "show at start-up" is ticked
 	*/
 	TipBox.onFirstMap = function onFirstMap() {
@@ -249511,7 +249510,7 @@ var init_TipBox = __esmMin((() => {
 		if (_preferences$31.showAtStartup) this.ensure();
 	};
 	/**
-	* ID_REFRESH_TIP: back to page 1, then RefreshTip
+	* ID_REFRESH_TIP: back to page 1, then refreshTip
 	*/
 	TipBox.refreshPageButtons = function refreshPageButtons() {
 		setPageButtons(false, !TipBoxManager.isLastPage());
@@ -249584,7 +249583,7 @@ var init_TipBox = __esmMin((() => {
 		this.refreshPageButtons();
 	};
 	/**
-	* UITipboxWnd::RefreshTip, then OnProcess's refresh: the page number, the
+	* The refresh of a tip: the page number, the
 	* title on one or two lines (the page below it), the page's lines, the
 	* effects started again
 	*/
@@ -249630,7 +249629,7 @@ var init_TipBox = __esmMin((() => {
 }));
 // src/UI/Components/Navigation/NavigationWindowModel.js
 /**
-* FitToSquare: the scale and offsets that fit a width x height map in a
+* The scale and offsets that fit a width x height map in a
 * square of `size`, centred on its short side.
 *
 * @param {number} width
@@ -249657,7 +249656,7 @@ function fitToSquare(width, height, size) {
 	};
 }
 /**
-* MapCellToView: a map cell in a square of `size` (y down).
+* A map cell in a square of `size` (y down).
 *
 * @return {{x: number, y: number}}
 */
@@ -249670,7 +249669,7 @@ function mapCellToView(cellX, cellY, width, height, size) {
 	};
 }
 /**
-* BuildRoute: the route's cells in the 126 grid, each once, in route order.
+* The route's cells in the 126 grid, each once, in route order.
 *
 * @param {Array<{x:number,y:number}>} path
 * @param {number} width
@@ -249704,14 +249703,14 @@ function routeDotPosition(cell) {
 	};
 }
 /**
-* Case-blind "contains" for every keyword (StrStrIW).
+* Case-blind "contains" for every keyword.
 */
 function matchesAll(text, keywords) {
 	const lower = String(text || "").toLowerCase();
 	return keywords.every((keyword) => lower.indexOf(keyword) !== -1);
 }
 /**
-* CNaviData::Search's tokens: the query cut at spaces.
+* The search's tokens: the query cut at spaces.
 *
 * @param {string} query
 * @return {string[]}
@@ -249721,7 +249720,7 @@ function searchKeywords(query) {
 }
 /**
 * Index the Navi_* rows by map, in the order the client loads them
-* (CNavigationManager::LoadScript: one CNaviInfo per Navi_Map row, then its
+* (one entry per Navi_Map row, then its
 * mobs and npcs in table order).
 *
 * Navi_Map: [name, title, type, width, height]
@@ -249776,27 +249775,27 @@ function buildNaviInfos(maps, npcs, mobs, titleOf) {
 	return infos;
 }
 /**
-* CNavi_Object::GetFlag for a mob: how many spawn (the high 16 bits).
+* A mob's flag: how many spawn (the high 16 bits).
 */
 function mobCount(mob) {
 	return mob.index >>> 16 & 65535;
 }
 /**
-* CNavi_Object::GetIndex for a mob: its sprite's job id (the low 16 bits).
+* A mob's index: its sprite's job id (the low 16 bits).
 */
 function mobJob(mob) {
 	return mob.index & 65535;
 }
 /**
-* CNaviInfo::IsSearchable: indoor maps ("_in") are left out, but gl_in01.
+* Searchable maps: indoor maps ("_in") are left out, but gl_in01.
 */
 function isSearchableMap(name) {
 	return name === "gl_in01" || name.indexOf("_in") === -1;
 }
 /**
-* CNaviData::Search over every map, with CNaviInfo::Search:
-* SearchMap (the map, then all its mobs as map monsters with cell -1000),
-* SearchMobs and SearchNpcs (by name). Sorted by name, last first
+* The search over every map, and within each:
+* the map search (the map, then all its mobs as map monsters with cell -1000),
+* the mob and NPC searches (by name). Sorted by name, last first
 * (std::sort with std::greater: strcmp).
 *
 * @param {Array<Object>} infos from buildNaviInfos
@@ -249848,7 +249847,7 @@ function compareBytes(a, b) {
 	return a < b ? -1 : a > b ? 1 : 0;
 }
 /**
-* CNavigationManager::FindNodePath: the group a state joins: a map's monster
+* The group a state joins: a map's monster
 * joins its map; an npc or mob joins the first group of the same type and name.
 */
 function findNodePath(paths, states, index) {
@@ -249865,7 +249864,7 @@ function findNodePath(paths, states, index) {
 	return -1;
 }
 /**
-* CNavigationManager::BuildNodePaths: maps first, one group each (All/Map),
+* The groups: maps first, one group each (All/Map),
 * then the other states of the chosen type, grouped.
 *
 * @param {Array<Object>} states
@@ -249888,7 +249887,7 @@ function buildNodePaths(states, searchType) {
 	return paths;
 }
 /**
-* CNavigationManager::SelectNodePath: the group named exactly as the search
+* The selection: the group named exactly as the search
 * goes first.
 */
 function selectNodePath(paths, states, query) {
@@ -249902,13 +249901,13 @@ function selectNodePath(paths, states, query) {
 	return paths;
 }
 /**
-* UINavigationV4Wnd::ObjectName
+* The name of an object
 */
 function objectName(state) {
 	return state.object ? state.object.name : "";
 }
 /**
-* MobName / ObjectLabel's spawn grade: " (<NUM1..5>)" by how many spawn.
+* A mob's spawn grade, in its name and label: " (<NUM1..5>)" by how many spawn.
 *
 * @param {Object} mob
 * @param {function(number): string} getMessage
@@ -249925,7 +249924,7 @@ function mobGrade(mob, getMessage) {
 	return " (" + getMessage(message) + ")";
 }
 /**
-* FillRouteGroups: the left list, "[count]name", and the summary label.
+* The left list, "[count]name", and the summary label.
 *
 * @return {Array<{icon: number, text: string}>}
 */
@@ -249939,7 +249938,7 @@ function routeGroupRows(paths, states) {
 	});
 }
 /**
-* SelectRoute: the right list, one row per state of the chosen group.
+* The right list, one row per state of the chosen group.
 *
 * @return {Array<{icon: number, text: string}>}
 */
@@ -249958,7 +249957,7 @@ function pathRows(path, states, getMessage) {
 	});
 }
 /**
-* AddWrappedRouteLines: "[text]" cut every 11 characters, a line every 14px.
+* "[text]" cut every 11 characters, a line every 14px.
 */
 function wrappedLines(x, y, text) {
 	const bracketed = "[" + text;
@@ -249975,7 +249974,7 @@ function wrappedLines(x, y, text) {
 }
 /**
 * A mob's element and its level, race and size, and "boss" for a boss
-* (CNavigationManager::GetMobInfo's attributes: element << 16, size << 8, race)
+* (the client's attributes: element << 16, size << 8, race)
 *
 * @param {Object} mob - a Navi_Mob object
 * @param {function(number): string} getMessage
@@ -249995,7 +249994,7 @@ function mobAttributeLines(mob, getMessage) {
 	return lines;
 }
 /**
-* BuildTargetRouteLines: the selected target's text beside its picture.
+* The selected target's text beside its picture.
 *
 * @param {Object} state
 * @param {function(number): string} getMessage
@@ -250079,7 +250078,7 @@ function previewMapBox(state) {
 	};
 }
 /**
-* The route's texts (CNavigationManager): `node` is the route's next link on
+* The route's texts: `node` is the route's next link on
 * this map ({map, x, y}) or null when the target is on this map; `target` is
 * the final target ({map, x, y}); x <= 0 means the map only.
 *
@@ -250107,7 +250106,7 @@ function routeTexts(route) {
 	};
 }
 /**
-* FitSpriteFrame: given the ink box of frame 0 against the sprite origin
+* Given the ink box of frame 0 against the sprite origin
 * ({left, top, right, bottom}), where the sprite's origin goes in the box, and the scale
 */
 function fitSpriteFrame(box, width, height) {
@@ -250182,8 +250181,8 @@ function isMapCentreRequest(x, y) {
 	return x === -1 && y === -1;
 }
 /**
-* A guide on the player's map, once its walk is known (RequestRoute's BuildRoute,
-* then RouteFromPlayer): no walk is NAVIGATION_RESULT_FAIL_ROUTE
+* A guide on the player's map, once its walk is known (the route is built,
+* then walked from the player): no walk is NAVIGATION_RESULT_FAIL_ROUTE
 *
 * @param {?Array} path - the walk the path finder returned
 * @param {boolean} isNpc
@@ -250297,7 +250296,7 @@ function build() {
 	return jobCodes;
 }
 /**
-* CJobCodeForItem::IsJobAllowed
+* Whether the job is allowed
 *
 * @param {number} job - the character's job id
 * @param {number} code - GetEquipJob's code (0 for an item it does not list)
@@ -252297,14 +252296,14 @@ function findHolder(menus, id) {
 }
 function newTables$1() {
 	return {
-		/** m_intros: the tabs, by type */
+		/** the tabs, by type */
 		intros: /* @__PURE__ */ new Map(),
-		/** introPage: NewsImage and the intro's rows */
+		/** introPage: the intro page's picture and its rows */
 		introPage: {
 			title: "",
 			texts: /* @__PURE__ */ new Map()
 		},
-		/** m_episodes: the monster page's rows */
+		/** the monster page's rows */
 		episodes: [],
 		episodeContents: /* @__PURE__ */ new Map(),
 		questContents: /* @__PURE__ */ new Map(),
@@ -252319,7 +252318,7 @@ function failed(message) {
 	console.warn("[AdventureGuide] " + message);
 	return false;
 }
-/** InsertGuideMenu: a tab, its type being its id */
+/** A tab, its type being its id */
 function insertGuideMenu(type, id, name, label) {
 	if (type !== id) return failed("GuideType Error");
 	tryEmplace(AdventureGuideManager.tables.intros, id, {
@@ -252391,7 +252390,7 @@ async function readJobCodes(files, tables) {
 	`)).split(",");
 	return new Map(list.map((id, i) => [id, Math.trunc(Number(values[i])) || 0]));
 }
-/** AdventureGuideEpisodeInfo / AdventureGuideContents::IsAvailable */
+/** Whether the level is within an entry's range */
 function inLevel(entry, level) {
 	return entry.minLevel <= level && level <= entry.maxLevel;
 }
@@ -252558,7 +252557,7 @@ var init_AdventureGuideManager = __esmMin((() => {
 		};
 	}
 	/**
-	* CAdventureGuideMgr::Create: once per client data
+	* Once per client data
 	*
 	* @param {{charset?: ?string:}} [options] - the player's codepage for
 	*  the text; the Lua states, for tests
@@ -252619,7 +252618,7 @@ var init_AdventureGuideManager = __esmMin((() => {
 		this._loading = null;
 	};
 	/**
-	* The tabs, by type (m_intros)
+	* The tabs, by type
 	*
 	* @return {Array<object>}
 	*/
@@ -252635,7 +252634,7 @@ var init_AdventureGuideManager = __esmMin((() => {
 		return sortedEntries(this.tables.introPage.texts).map(([, contents]) => contents);
 	};
 	/**
-	* GetEpisodeList: the monsters for a level
+	* The monsters for a level
 	*
 	* @param {number} level
 	* @return {Array<object>}
@@ -252644,7 +252643,7 @@ var init_AdventureGuideManager = __esmMin((() => {
 		return this.tables.episodes.filter((episode) => inLevel(episode, level));
 	};
 	/**
-	* GetContentsList: a sub tab's quests for a level, by their lowest level
+	* A sub tab's quests for a level, by their lowest level
 	*
 	* @param {number} type
 	* @param {number} id - the sub tab
@@ -252661,7 +252660,7 @@ var init_AdventureGuideManager = __esmMin((() => {
 		})).sort((a, b) => a.contents.minLevel - b.contents.minLevel);
 	};
 	/**
-	* GetEntryList: a sub tab's items, all of them, by their lowest level
+	* A sub tab's items, all of them, by their lowest level
 	*
 	* @param {number} type
 	* @param {number} id - the sub tab
@@ -252677,14 +252676,14 @@ var init_AdventureGuideManager = __esmMin((() => {
 		})).sort((a, b) => a.entry.minLevel - b.entry.minLevel);
 	};
 	/**
-	* IsAvailable: whether a sub tab is shown, one of its rows being for the
+	* Whether a sub tab is shown, one of its rows being for the
 	* level (a sub tab without rows is shown)
 	*
 	* @param {number} type
 	* @param {number} id - the sub tab
 	* @param {number} level
 	* @param {number} job - the character's job id: an item row is for the jobs
-	*  its GetEquipJob code allows (AdventureGuideEntry::IsAvailable)
+	*  its GetEquipJob code allows
 	* @return {boolean}
 	*/
 	AdventureGuideManager.isAvailable = function isAvailable(type, id, level, job) {
@@ -252696,7 +252695,7 @@ var init_AdventureGuideManager = __esmMin((() => {
 		return false;
 	};
 	/**
-	* The job half of AdventureGuideEntry::IsAvailable
+	* The job half of an entry's availability check
 	*
 	* @param {number} itemId
 	* @param {number} job
@@ -252720,7 +252719,7 @@ var init_AdventureGuideManager = __esmMin((() => {
 * @param {number} options.step
 * @param {function(string): Promise<?{uri: string, width: number, height: number}>} options.bitmap
 * @param {function(number)} [options.onChange] - the new position
-* @param {boolean} [options.hidden] - SetHidden: never shown
+* @param {boolean} [options.hidden] - never shown
 * @return {object}
 */
 function createScrollBar(parent, { x, y, width, height, step, bitmap, onChange, hidden = false }) {
@@ -252846,7 +252845,7 @@ function createScrollBar(parent, { x, y, width, height, step, bitmap, onChange, 
 	return {
 		model,
 		element: bar,
-		/** UpdateScrollBar: the content's height and what is seen of it */
+		/** The content's height and what is seen of it */
 		update(total, visible) {
 			model.setTotal(total);
 			model.setVisible(visible);
@@ -252858,7 +252857,7 @@ function createScrollBar(parent, { x, y, width, height, step, bitmap, onChange, 
 			model.setPosition(value);
 			changed();
 		},
-		/** The owner's OnWheel: the bar takes it while it scrolls; false when it does not */
+		/** The owner's wheel handler: the bar takes it while it scrolls; false when it does not */
 		wheel(value) {
 			if (model.dragging || model.total <= model.visible) return false;
 			model.wheel(value);
@@ -252879,16 +252878,16 @@ var init_GuideScrollBar = __esmMin((() => {
 			this.maximum = 0;
 			this.position = 0;
 			this.step = step;
-			/** set while a viewer must not scroll (CUIQuestInfo::OnInit's status line) */
+			/** set while a viewer must not scroll (the quest info's status line) */
 			this.dragging = false;
 		}
-		/** SetTotal */
+		/** The total to scroll through: clamps the visible part and sets the maximum */
 		setTotal(value) {
 			this.total = Math.max(1, value);
 			this.visible = Math.min(this.visible, this.total);
 			this.maximum = this.total - this.visible;
 		}
-		/** SetVisible */
+		/** The part on view, at most the total: sets the maximum */
 		setVisible(value) {
 			this.visible = Math.min(value, this.total);
 			this.maximum = this.total - this.visible;
@@ -252902,16 +252901,16 @@ var init_GuideScrollBar = __esmMin((() => {
 		get shown() {
 			return this.total > this.visible;
 		}
-		/** OnWheel: up (positive) a step back, down a step on */
+		/** The wheel: up (positive) a step back, down a step on */
 		wheel(value) {
 			this.setPosition(value > 0 ? this.position - this.step : this.position + this.step);
 		}
-		/** ScrollBy: the dragged pixels, as whole steps */
+		/** The dragged pixels, as whole steps */
 		scrollBy(value) {
 			const target = this.position - value % this.step + value;
 			if (target !== this.position) this.setPosition(target);
 		}
-		/** UpdateThumb (a thumb of three bitmaps): its length and top in the bar */
+		/** The thumb (three bitmaps): its length and top in the bar */
 		thumb(trackLength, upHeight) {
 			const length = Math.trunc(Math.fround(Math.fround(this.visible / this.total) * trackLength));
 			const offset = Math.fround(Math.fround(trackLength / this.total) * this.position);
@@ -252931,7 +252930,7 @@ var init_GuideScrollBar = __esmMin((() => {
 	};
 }));
 // src/UI/Components/AdventureGuide/AdventureGuideText.js
-/** std::string erase(find_first_not_of / find_last_not_of) */
+/** Trims the whitespace at both ends */
 function trim(text) {
 	return String(text).replace(WHITESPACE, "");
 }
@@ -252942,7 +252941,7 @@ function firstLine(tip) {
 	return trim(at === -1 ? text : text.slice(0, at));
 }
 /**
-* CUIQuestInfo::SetTitle (episodes and quests): the tip's title, from after
+* The title of episodes and quests: the tip's title, from after
 * a "Q" to the last "(" when it has them, in bold, then its first line. A
 * tip without title or pages shows its id.
 *
@@ -252965,7 +252964,7 @@ function questTitleLines(tip, id) {
 	}];
 }
 /**
-* CUIQuestInfo::SetTip (dungeons): the tip's title up to its "#", in bold,
+* The title of dungeons: the tip's title up to its "#", in bold,
 * then its first line
 *
 * @param {{title: string, paragraphs: string[]}} tip
@@ -252987,7 +252986,7 @@ function dungeonTitleLines(tip, id) {
 	}];
 }
 /**
-* CUIItemInfo::SetDescription: of the item's description lines, those with
+* Of the item's description lines, those with
 * a ^777777 value, each cut after every ^000000; no more lines are read once
 * seven are shown
 *
@@ -253011,7 +253010,7 @@ function itemDescriptionLines(description) {
 	return lines;
 }
 /**
-* RequestNavigation's target: "map,x,y,..." (Mapinfo); x or y -1 for the map
+* The Find button's target: "map,x,y,..." (Mapinfo); x or y -1 for the map
 *
 * @param {string} target
 * @return {?{map: string, x: number, y: number, mapOnly: boolean}}
@@ -253035,7 +253034,7 @@ function parseNavigationTarget(target) {
 	};
 }
 /**
-* SearchNavigation's text: the target up to its first comma, none without one
+* The Move button's search text: the target up to its first comma, none without one
 *
 * @param {string} target
 * @return {?string}
@@ -253045,9 +253044,9 @@ function navigationSearchText(target) {
 	return at === -1 ? null : target.slice(0, at);
 }
 /**
-* A text viewer line: colour codes, links and ^i[id] item pictures
-* (CCreateLineInfo::LayoutItemImage), which `itemIcon` makes. The spaces
-* after a picture are not drawn: ParseChar adds them to the picture's
+* A text viewer line: colour codes, links and ^i[id] item pictures,
+* which `itemIcon` makes. The spaces
+* after a picture are not drawn: the client adds them to the picture's
 * segment, and the picture's regex leaves them out.
 *
 * @param {string} text
@@ -253077,7 +253076,7 @@ var init_AdventureGuide$2 = __esmMin((() => {
 // src/UI/Components/AdventureGuide/AdventureGuide.css?raw
 var AdventureGuide_default$1;
 var init_AdventureGuide$1 = __esmMin((() => {
-	AdventureGuide_default$1 = "/*\r\n * CUIAdventureGuide: 750x468, everything where its OnCreate and its pages'\r\n * OnCreate put it. Text is the client's Gulim, which an English client draws\r\n * in Arial. Colours are the client's COLORREF (0xBBGGRR) turned around.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#AdventureGuide {\r\n	position: relative;\r\n	width: 750px;\r\n	height: 468px;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n	overflow: hidden;\r\n}\r\n\r\n#AdventureGuide div,\r\n#AdventureGuide ui-button {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n}\r\n\r\n#AdventureGuide .background {\r\n	left: 0;\r\n	top: 0;\r\n	width: 750px;\r\n	height: 468px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* CUITitleBar: 750x17, titlebar_left, titlebar_mid tiled, titlebar_right */\r\n#AdventureGuide .titlebar {\r\n	left: 0;\r\n	top: 0;\r\n	width: 750px;\r\n	height: 17px;\r\n}\r\n#AdventureGuide .titlebar .piece {\r\n	top: 0;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#AdventureGuide .titlebar .left {\r\n	left: 0;\r\n	width: 12px;\r\n}\r\n#AdventureGuide .titlebar .mid {\r\n	left: 12px;\r\n	width: 726px;\r\n}\r\n#AdventureGuide .titlebar .right {\r\n	left: 738px;\r\n	width: 12px;\r\n}\r\n#AdventureGuide .titlebar .base,\r\n#AdventureGuide .titlebar .close {\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#AdventureGuide .titlebar .base {\r\n	left: 3px;\r\n}\r\n#AdventureGuide .titlebar .close {\r\n	left: 736px;\r\n}\r\n/* the title at (18, 0), 100x17, centred in height, with a white shadow */\r\n#AdventureGuide .titlebar .title {\r\n	left: 18px;\r\n	top: 0;\r\n	width: 100px;\r\n	height: 17px;\r\n	padding-top: 1px;\r\n	line-height: 17px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px 0 #ffffff;\r\n}\r\n\r\n/* CUICharacterInfo at (1, 19), 161x41 */\r\n#AdventureGuide .character {\r\n	left: 1px;\r\n	top: 19px;\r\n	width: 161px;\r\n	height: 41px;\r\n}\r\n#AdventureGuide .character .job {\r\n	left: 10px;\r\n	top: 8px;\r\n	width: 25px;\r\n	height: 25px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* static texts 12px tall at the top: GDI's glyphs sit 2px under a 12px\r\n   CSS line; 16px tall so that descenders are not cut as the client cuts them */\r\n#AdventureGuide .character .level,\r\n#AdventureGuide .character .job-level,\r\n#AdventureGuide .character .name,\r\n#AdventureGuide .monster .row .name,\r\n#AdventureGuide .item .row .name {\r\n	height: 16px;\r\n	padding-top: 2px;\r\n	line-height: 12px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px 0 #ffffff;\r\n}\r\n#AdventureGuide .character .level {\r\n	left: 46px;\r\n	top: 6px;\r\n	width: 50px;\r\n}\r\n#AdventureGuide .character .job-level {\r\n	left: 97px;\r\n	top: 6px;\r\n	width: 50px;\r\n}\r\n#AdventureGuide .character .name {\r\n	left: 45px;\r\n	top: 22px;\r\n	width: 100px;\r\n}\r\n\r\n/* the tab's title at (362, 28), 104x20, 14px bold, centred */\r\n#AdventureGuide .heading {\r\n	left: 362px;\r\n	top: 28px;\r\n	width: 104px;\r\n	height: 20px;\r\n	line-height: 20px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	font-size: 14px;\r\n	font-weight: bold;\r\n	color: #1b2689;\r\n}\r\n\r\n#AdventureGuide .page {\r\n	left: 122px;\r\n	top: 81px;\r\n	width: 627px;\r\n	height: 387px;\r\n	display: none;\r\n}\r\n#AdventureGuide .page.shown {\r\n	display: block;\r\n}\r\n#AdventureGuide .page.intro {\r\n	left: 112px;\r\n	top: 63px;\r\n	width: 637px;\r\n	height: 373px;\r\n}\r\n#AdventureGuide .intro .banner {\r\n	left: 0;\r\n	top: 0;\r\n	width: 630px;\r\n	height: 216px;\r\n	background-repeat: no-repeat;\r\n}\r\n#AdventureGuide .intro .news {\r\n	left: 22px;\r\n	top: 27px;\r\n	width: 583px;\r\n	height: 162px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* CUIListBoxEx: rows of rowHeight under the scroll position */\r\n#AdventureGuide .list {\r\n	overflow: hidden;\r\n}\r\n#AdventureGuide .list .rows {\r\n	left: 0;\r\n	top: 0;\r\n	width: 100%;\r\n}\r\n#AdventureGuide .row {\r\n	left: 0;\r\n	background-repeat: no-repeat;\r\n	overflow: hidden;\r\n}\r\n#AdventureGuide .intro .list {\r\n	left: 10px;\r\n	top: 207px;\r\n	width: 603px;\r\n	height: 166px;\r\n}\r\n#AdventureGuide .quest .list,\r\n#AdventureGuide .monster .list,\r\n#AdventureGuide .item .list {\r\n	left: 0;\r\n	top: 0;\r\n	width: 627px;\r\n	height: 355px;\r\n}\r\n#AdventureGuide .page .find,\r\n#AdventureGuide .page .move,\r\n#AdventureGuide .page .navi {\r\n	top: 363px;\r\n	width: 62px;\r\n	height: 20px;\r\n	display: none;\r\n}\r\n#AdventureGuide .page .find {\r\n	left: 471px;\r\n}\r\n#AdventureGuide .page .move,\r\n#AdventureGuide .page .navi {\r\n	left: 540px;\r\n}\r\n#AdventureGuide .page .shown {\r\n	display: block;\r\n}\r\n\r\n/* CUIStaticText and CUITextViewer in the rows */\r\n#AdventureGuide .text {\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	line-height: 12px;\r\n}\r\n#AdventureGuide .viewer {\r\n	overflow: hidden;\r\n}\r\n/* moved down for the centred and bottom viewers (viewerObserver) */\r\n#AdventureGuide .viewer .content {\r\n	position: relative;\r\n	top: 0;\r\n	left: 0;\r\n	display: flex;\r\n	flex-direction: column;\r\n}\r\n/* lines 6px apart (CUITextViewer's lineSpacing), wrapped ones too: 21px\r\n   boxes, each 15px tall in the flow */\r\n#AdventureGuide .viewer .line {\r\n	position: relative;\r\n	top: 1px;\r\n	flex: none;\r\n	line-height: 21px;\r\n	margin: -3px 0;\r\n	overflow-wrap: anywhere;\r\n}\r\n#AdventureGuide .viewer .line + .line {\r\n	margin-top: 3px;\r\n}\r\n/* a link is drawn in the viewer's font, not bold; one that does not fit\r\n   what is left of the line starts the next (CCreateLineInfo::LayoutLink) */\r\n#AdventureGuide .viewer .ro-link {\r\n	display: inline-block;\r\n	max-width: 100%;\r\n	font-weight: normal;\r\n}\r\n#AdventureGuide .viewer .bold {\r\n	font-weight: bold;\r\n}\r\n/* UIItemImage, 25x25 at the bottom of its row; the rows of a line 6px\r\n   apart as the lines are (CCreateLineInfo::ArrangeLines) */\r\n#AdventureGuide .item-icon {\r\n	display: inline-block;\r\n	width: 25px;\r\n	height: 25px;\r\n	margin: 3px 0;\r\n	vertical-align: bottom;\r\n	background-repeat: no-repeat;\r\n}\r\n/* the line's 1px is for the glyphs only */\r\n#AdventureGuide .viewer .item-icon {\r\n	position: relative;\r\n	top: -1px;\r\n}\r\n\r\n/* the intro's rows (CUITabInfo), centred: GDI 1px under CSS */\r\n#AdventureGuide .intro .row .title {\r\n	left: 32px;\r\n	top: 1px;\r\n	width: 90px;\r\n	height: 44px;\r\n	line-height: 44px;\r\n	font-weight: bold;\r\n	color: #485a81;\r\n}\r\n#AdventureGuide .intro .row .desc {\r\n	left: 140px;\r\n	top: 1px;\r\n	width: 442px;\r\n	height: 44px;\r\n	line-height: 44px;\r\n	color: #5d432a;\r\n}\r\n\r\n/* CUIQuestInfo */\r\n#AdventureGuide .quest .row .stamp {\r\n	left: 250px;\r\n	top: 10px;\r\n	width: 85px;\r\n	height: 70px;\r\n	background-repeat: no-repeat;\r\n	display: none;\r\n}\r\n#AdventureGuide .quest .row .stamp.shown {\r\n	display: block;\r\n}\r\n#AdventureGuide .quest .row .titles {\r\n	left: 25px;\r\n	top: 13px;\r\n	width: 360px;\r\n	height: 57px;\r\n	padding: 5px 5px 5px 15px;\r\n}\r\n#AdventureGuide .quest .row .lines {\r\n	left: 400px;\r\n	top: 5px;\r\n	width: 200px;\r\n	height: 87px;\r\n	padding: 5px 5px 5px 15px;\r\n	font-weight: bold;\r\n}\r\n#AdventureGuide .quest .row .status {\r\n	left: 25px;\r\n	top: 73px;\r\n	width: 360px;\r\n	height: 13px;\r\n	padding: 0 3px 0 15px;\r\n}\r\n\r\n/* CUIMonsterInfo */\r\n#AdventureGuide .monster .row canvas {\r\n	position: absolute;\r\n	left: 16px;\r\n	top: 2px;\r\n	width: 124px;\r\n	height: 124px;\r\n}\r\n#AdventureGuide .monster .row .name {\r\n	left: 165px;\r\n	top: 19px;\r\n	width: 280px;\r\n	color: #526bce;\r\n	text-shadow: 1px 1px 0 #dedede;\r\n}\r\n#AdventureGuide .monster .row .details {\r\n	left: 165px;\r\n	top: 39px;\r\n	width: 288px;\r\n	height: 84px;\r\n}\r\n#AdventureGuide .monster .row .values,\r\n#AdventureGuide .item .row .sources {\r\n	left: 480px;\r\n	top: 5px;\r\n	width: 108px;\r\n	height: 118px;\r\n}\r\n\r\n/* CUIItemInfo */\r\n#AdventureGuide .item .row .picture {\r\n	left: 45px;\r\n	top: 14px;\r\n	width: 75px;\r\n	height: 100px;\r\n	background-repeat: no-repeat;\r\n}\r\n#AdventureGuide .item .row .name {\r\n	left: 165px;\r\n	top: 13px;\r\n	width: 280px;\r\n	font-weight: bold;\r\n	color: #526bce;\r\n}\r\n#AdventureGuide .item .row .description {\r\n	left: 165px;\r\n	top: 26px;\r\n	width: 173px;\r\n	height: 97px;\r\n}\r\n#AdventureGuide .item .row .options {\r\n	left: 338px;\r\n	top: 26px;\r\n	width: 115px;\r\n	height: 90px;\r\n}\r\n\r\n/* the tabs (CUIListBox<CUITab>) at (1, 63), 106x372, their items at x 8 */\r\n#AdventureGuide .tabs {\r\n	left: 1px;\r\n	top: 63px;\r\n	width: 106px;\r\n	height: 372px;\r\n	overflow: hidden;\r\n}\r\n#AdventureGuide .tabs .items {\r\n	left: 0;\r\n	top: 0;\r\n	width: 106px;\r\n}\r\n#AdventureGuide .tab {\r\n	position: relative !important;\r\n	margin-left: 8px;\r\n	width: 98px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* centred: GDI 1px under CSS; a label wider than the tab is cut on both sides */\r\n#AdventureGuide .tab .label,\r\n#AdventureGuide .subtab .label {\r\n	left: 0;\r\n	top: 1px;\r\n	width: 98px;\r\n	display: flex;\r\n	justify-content: center;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	font-weight: bold;\r\n	color: #2c3c5f;\r\n}\r\n#AdventureGuide .tab > .label {\r\n	height: 40px;\r\n	line-height: 40px;\r\n}\r\n#AdventureGuide .tab .subtabs {\r\n	left: 0;\r\n	top: 40px;\r\n	width: 98px;\r\n	display: none;\r\n}\r\n#AdventureGuide .tab.open .subtabs {\r\n	display: block;\r\n}\r\n#AdventureGuide .subtab {\r\n	position: relative !important;\r\n	width: 98px;\r\n	height: 26px;\r\n	background-repeat: no-repeat;\r\n}\r\n#AdventureGuide .subtab .label {\r\n	height: 26px;\r\n	line-height: 26px;\r\n}\r\n#AdventureGuide .subtab .stamp {\r\n	left: 58px;\r\n	top: 0;\r\n	width: 40px;\r\n	height: 26px;\r\n	background-repeat: no-repeat;\r\n	display: none;\r\n}\r\n#AdventureGuide .subtab .stamp.shown {\r\n	display: block;\r\n}\r\n";
+	AdventureGuide_default$1 = "/*\r\n * The adventure guide: 750x468, everything where its creation code and its pages'\r\n * creation code put it. Text is the client's Gulim, which an English client draws\r\n * in Arial. Colours are the client's COLORREF (0xBBGGRR) turned around.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#AdventureGuide {\r\n	position: relative;\r\n	width: 750px;\r\n	height: 468px;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n	overflow: hidden;\r\n}\r\n\r\n#AdventureGuide div,\r\n#AdventureGuide ui-button {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n}\r\n\r\n#AdventureGuide .background {\r\n	left: 0;\r\n	top: 0;\r\n	width: 750px;\r\n	height: 468px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* the title bar: 750x17, titlebar_left, titlebar_mid tiled, titlebar_right */\r\n#AdventureGuide .titlebar {\r\n	left: 0;\r\n	top: 0;\r\n	width: 750px;\r\n	height: 17px;\r\n}\r\n#AdventureGuide .titlebar .piece {\r\n	top: 0;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#AdventureGuide .titlebar .left {\r\n	left: 0;\r\n	width: 12px;\r\n}\r\n#AdventureGuide .titlebar .mid {\r\n	left: 12px;\r\n	width: 726px;\r\n}\r\n#AdventureGuide .titlebar .right {\r\n	left: 738px;\r\n	width: 12px;\r\n}\r\n#AdventureGuide .titlebar .base,\r\n#AdventureGuide .titlebar .close {\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#AdventureGuide .titlebar .base {\r\n	left: 3px;\r\n}\r\n#AdventureGuide .titlebar .close {\r\n	left: 736px;\r\n}\r\n/* the title at (18, 0), 100x17, centred in height, with a white shadow */\r\n#AdventureGuide .titlebar .title {\r\n	left: 18px;\r\n	top: 0;\r\n	width: 100px;\r\n	height: 17px;\r\n	padding-top: 1px;\r\n	line-height: 17px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px 0 #ffffff;\r\n}\r\n\r\n/* the character info at (1, 19), 161x41 */\r\n#AdventureGuide .character {\r\n	left: 1px;\r\n	top: 19px;\r\n	width: 161px;\r\n	height: 41px;\r\n}\r\n#AdventureGuide .character .job {\r\n	left: 10px;\r\n	top: 8px;\r\n	width: 25px;\r\n	height: 25px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* static texts 12px tall at the top: GDI's glyphs sit 2px under a 12px\r\n   CSS line; 16px tall so that descenders are not cut as the client cuts them */\r\n#AdventureGuide .character .level,\r\n#AdventureGuide .character .job-level,\r\n#AdventureGuide .character .name,\r\n#AdventureGuide .monster .row .name,\r\n#AdventureGuide .item .row .name {\r\n	height: 16px;\r\n	padding-top: 2px;\r\n	line-height: 12px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px 0 #ffffff;\r\n}\r\n#AdventureGuide .character .level {\r\n	left: 46px;\r\n	top: 6px;\r\n	width: 50px;\r\n}\r\n#AdventureGuide .character .job-level {\r\n	left: 97px;\r\n	top: 6px;\r\n	width: 50px;\r\n}\r\n#AdventureGuide .character .name {\r\n	left: 45px;\r\n	top: 22px;\r\n	width: 100px;\r\n}\r\n\r\n/* the tab's title at (362, 28), 104x20, 14px bold, centred */\r\n#AdventureGuide .heading {\r\n	left: 362px;\r\n	top: 28px;\r\n	width: 104px;\r\n	height: 20px;\r\n	line-height: 20px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	font-size: 14px;\r\n	font-weight: bold;\r\n	color: #1b2689;\r\n}\r\n\r\n#AdventureGuide .page {\r\n	left: 122px;\r\n	top: 81px;\r\n	width: 627px;\r\n	height: 387px;\r\n	display: none;\r\n}\r\n#AdventureGuide .page.shown {\r\n	display: block;\r\n}\r\n#AdventureGuide .page.intro {\r\n	left: 112px;\r\n	top: 63px;\r\n	width: 637px;\r\n	height: 373px;\r\n}\r\n#AdventureGuide .intro .banner {\r\n	left: 0;\r\n	top: 0;\r\n	width: 630px;\r\n	height: 216px;\r\n	background-repeat: no-repeat;\r\n}\r\n#AdventureGuide .intro .news {\r\n	left: 22px;\r\n	top: 27px;\r\n	width: 583px;\r\n	height: 162px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* the list box: rows of rowHeight under the scroll position */\r\n#AdventureGuide .list {\r\n	overflow: hidden;\r\n}\r\n#AdventureGuide .list .rows {\r\n	left: 0;\r\n	top: 0;\r\n	width: 100%;\r\n}\r\n#AdventureGuide .row {\r\n	left: 0;\r\n	background-repeat: no-repeat;\r\n	overflow: hidden;\r\n}\r\n#AdventureGuide .intro .list {\r\n	left: 10px;\r\n	top: 207px;\r\n	width: 603px;\r\n	height: 166px;\r\n}\r\n#AdventureGuide .quest .list,\r\n#AdventureGuide .monster .list,\r\n#AdventureGuide .item .list {\r\n	left: 0;\r\n	top: 0;\r\n	width: 627px;\r\n	height: 355px;\r\n}\r\n#AdventureGuide .page .find,\r\n#AdventureGuide .page .move,\r\n#AdventureGuide .page .navi {\r\n	top: 363px;\r\n	width: 62px;\r\n	height: 20px;\r\n	display: none;\r\n}\r\n#AdventureGuide .page .find {\r\n	left: 471px;\r\n}\r\n#AdventureGuide .page .move,\r\n#AdventureGuide .page .navi {\r\n	left: 540px;\r\n}\r\n#AdventureGuide .page .shown {\r\n	display: block;\r\n}\r\n\r\n/* the static text and text viewer in the rows */\r\n#AdventureGuide .text {\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	line-height: 12px;\r\n}\r\n#AdventureGuide .viewer {\r\n	overflow: hidden;\r\n}\r\n/* moved down for the centred and bottom viewers (viewerObserver) */\r\n#AdventureGuide .viewer .content {\r\n	position: relative;\r\n	top: 0;\r\n	left: 0;\r\n	display: flex;\r\n	flex-direction: column;\r\n}\r\n/* lines 6px apart (the text viewer's lineSpacing), wrapped ones too: 21px\r\n   boxes, each 15px tall in the flow */\r\n#AdventureGuide .viewer .line {\r\n	position: relative;\r\n	top: 1px;\r\n	flex: none;\r\n	line-height: 21px;\r\n	margin: -3px 0;\r\n	overflow-wrap: anywhere;\r\n}\r\n#AdventureGuide .viewer .line + .line {\r\n	margin-top: 3px;\r\n}\r\n/* a link is drawn in the viewer's font, not bold; one that does not fit\r\n   what is left of the line starts the next */\r\n#AdventureGuide .viewer .ro-link {\r\n	display: inline-block;\r\n	max-width: 100%;\r\n	font-weight: normal;\r\n}\r\n#AdventureGuide .viewer .bold {\r\n	font-weight: bold;\r\n}\r\n/* The item image, 25x25 at the bottom of its row; the rows of a line 6px\r\n   apart as the lines are */\r\n#AdventureGuide .item-icon {\r\n	display: inline-block;\r\n	width: 25px;\r\n	height: 25px;\r\n	margin: 3px 0;\r\n	vertical-align: bottom;\r\n	background-repeat: no-repeat;\r\n}\r\n/* the line's 1px is for the glyphs only */\r\n#AdventureGuide .viewer .item-icon {\r\n	position: relative;\r\n	top: -1px;\r\n}\r\n\r\n/* the intro's rows (the tab info), centred: GDI 1px under CSS */\r\n#AdventureGuide .intro .row .title {\r\n	left: 32px;\r\n	top: 1px;\r\n	width: 90px;\r\n	height: 44px;\r\n	line-height: 44px;\r\n	font-weight: bold;\r\n	color: #485a81;\r\n}\r\n#AdventureGuide .intro .row .desc {\r\n	left: 140px;\r\n	top: 1px;\r\n	width: 442px;\r\n	height: 44px;\r\n	line-height: 44px;\r\n	color: #5d432a;\r\n}\r\n\r\n/* the quest info */\r\n#AdventureGuide .quest .row .stamp {\r\n	left: 250px;\r\n	top: 10px;\r\n	width: 85px;\r\n	height: 70px;\r\n	background-repeat: no-repeat;\r\n	display: none;\r\n}\r\n#AdventureGuide .quest .row .stamp.shown {\r\n	display: block;\r\n}\r\n#AdventureGuide .quest .row .titles {\r\n	left: 25px;\r\n	top: 13px;\r\n	width: 360px;\r\n	height: 57px;\r\n	padding: 5px 5px 5px 15px;\r\n}\r\n#AdventureGuide .quest .row .lines {\r\n	left: 400px;\r\n	top: 5px;\r\n	width: 200px;\r\n	height: 87px;\r\n	padding: 5px 5px 5px 15px;\r\n	font-weight: bold;\r\n}\r\n#AdventureGuide .quest .row .status {\r\n	left: 25px;\r\n	top: 73px;\r\n	width: 360px;\r\n	height: 13px;\r\n	padding: 0 3px 0 15px;\r\n}\r\n\r\n/* the monster info */\r\n#AdventureGuide .monster .row canvas {\r\n	position: absolute;\r\n	left: 16px;\r\n	top: 2px;\r\n	width: 124px;\r\n	height: 124px;\r\n}\r\n#AdventureGuide .monster .row .name {\r\n	left: 165px;\r\n	top: 19px;\r\n	width: 280px;\r\n	color: #526bce;\r\n	text-shadow: 1px 1px 0 #dedede;\r\n}\r\n#AdventureGuide .monster .row .details {\r\n	left: 165px;\r\n	top: 39px;\r\n	width: 288px;\r\n	height: 84px;\r\n}\r\n#AdventureGuide .monster .row .values,\r\n#AdventureGuide .item .row .sources {\r\n	left: 480px;\r\n	top: 5px;\r\n	width: 108px;\r\n	height: 118px;\r\n}\r\n\r\n/* the item info */\r\n#AdventureGuide .item .row .picture {\r\n	left: 45px;\r\n	top: 14px;\r\n	width: 75px;\r\n	height: 100px;\r\n	background-repeat: no-repeat;\r\n}\r\n#AdventureGuide .item .row .name {\r\n	left: 165px;\r\n	top: 13px;\r\n	width: 280px;\r\n	font-weight: bold;\r\n	color: #526bce;\r\n}\r\n#AdventureGuide .item .row .description {\r\n	left: 165px;\r\n	top: 26px;\r\n	width: 173px;\r\n	height: 97px;\r\n}\r\n#AdventureGuide .item .row .options {\r\n	left: 338px;\r\n	top: 26px;\r\n	width: 115px;\r\n	height: 90px;\r\n}\r\n\r\n/* the tabs at (1, 63), 106x372, their items at x 8 */\r\n#AdventureGuide .tabs {\r\n	left: 1px;\r\n	top: 63px;\r\n	width: 106px;\r\n	height: 372px;\r\n	overflow: hidden;\r\n}\r\n#AdventureGuide .tabs .items {\r\n	left: 0;\r\n	top: 0;\r\n	width: 106px;\r\n}\r\n#AdventureGuide .tab {\r\n	position: relative !important;\r\n	margin-left: 8px;\r\n	width: 98px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* centred: GDI 1px under CSS; a label wider than the tab is cut on both sides */\r\n#AdventureGuide .tab .label,\r\n#AdventureGuide .subtab .label {\r\n	left: 0;\r\n	top: 1px;\r\n	width: 98px;\r\n	display: flex;\r\n	justify-content: center;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	font-weight: bold;\r\n	color: #2c3c5f;\r\n}\r\n#AdventureGuide .tab > .label {\r\n	height: 40px;\r\n	line-height: 40px;\r\n}\r\n#AdventureGuide .tab .subtabs {\r\n	left: 0;\r\n	top: 40px;\r\n	width: 98px;\r\n	display: none;\r\n}\r\n#AdventureGuide .tab.open .subtabs {\r\n	display: block;\r\n}\r\n#AdventureGuide .subtab {\r\n	position: relative !important;\r\n	width: 98px;\r\n	height: 26px;\r\n	background-repeat: no-repeat;\r\n}\r\n#AdventureGuide .subtab .label {\r\n	height: 26px;\r\n	line-height: 26px;\r\n}\r\n#AdventureGuide .subtab .stamp {\r\n	left: 58px;\r\n	top: 0;\r\n	width: 40px;\r\n	height: 26px;\r\n	background-repeat: no-repeat;\r\n	display: none;\r\n}\r\n#AdventureGuide .subtab .stamp.shown {\r\n	display: block;\r\n}\r\n";
 }));
 // src/UI/Components/AdventureGuide/AdventureGuide.js
 function msg$3([id, defaultText]) {
@@ -253137,7 +253136,7 @@ function el(parent, className, tag = "div") {
 	parent.appendChild(element);
 	return element;
 }
-/** ^i[id]: the item's icon (UIItemImage), filled once in the page */
+/** ^i[id]: the item's icon, filled once in the page */
 function itemIconHtml(id) {
 	return `<span class="item-icon" data-item="${id}"></span>`;
 }
@@ -253149,7 +253148,7 @@ function paintItemIcons(root) {
 	});
 }
 /**
-* CUITextViewer: its lines, each wrapped, under the viewer's own style
+* The text viewer: its lines, each wrapped, under the viewer's own style
 *
 * @param {HTMLElement} viewer
 * @param {Array<{text: string, bold?: boolean, color?: string}>} lines
@@ -253179,7 +253178,7 @@ function viewerObserver() {
 	return _viewerObserver;
 }
 /**
-* CUIListBoxEx: rows of `rowHeight`, those of `data`, under a scroll bar;
+* The list box: rows of `rowHeight`, those of `data`, under a scroll bar;
 * a row's bitmap is list_N_normal, _over under the mouse, _press when chosen
 *
 * @param {HTMLElement} list
@@ -253273,7 +253272,7 @@ function createList$1(list, { images, rowHeight, itemWidth, bar, bind, onSelect,
 	});
 	return {
 		scroll,
-		/** ClearData, the data pushed, UpdateScrollBar */
+		/** The rows cleared, the data set, the scroll bar updated */
 		setData(data) {
 			Array.from(state.elements.keys()).forEach(removeRow);
 			state.data = data;
@@ -253299,7 +253298,7 @@ function characterLevel() {
 	return SessionStorage_default.Entity && SessionStorage_default.Entity.clevel || 0;
 }
 /**
-* Build the pages' lists (their OnCreate)
+* Build the pages' lists (when the window is created)
 */
 function createPages() {
 	const bar = (x, height, step = 20) => ({
@@ -253355,14 +253354,14 @@ function createPages() {
 		onRightClick: (row, data) => showItem(data)
 	});
 }
-/** CUIIntro::BindContents */
+/** Binding the intro contents */
 function bindIntroRow(row, contents) {
 	const title = el(row, "text title");
 	title.textContent = contents.first;
 	const desc = el(row, "text desc");
 	desc.textContent = contents.second;
 }
-/** BindQuestInfo */
+/** A quest row filled: its stamp, titles, lines and status */
 function bindQuestRow(row, data) {
 	const stamp = el(row, "stamp");
 	paint$2(stamp, "AdventureGuide/stamp_completed.bmp");
@@ -253380,7 +253379,7 @@ function bindQuestRow(row, data) {
 	row._questId = data.type === GUIDE.EPISODE ? data.contents.questId : 0;
 	stamp.classList.toggle("shown", !!row._questId && _completedQuests.has(row._questId));
 }
-/** CUIMonster::BindMonster, CUIMonsterInfo::SetMonster */
+/** Binding a monster and its info */
 function bindMonsterRow(row, data) {
 	const canvas = el(row, "sprite", "canvas");
 	canvas.width = 124;
@@ -253403,7 +253402,7 @@ function bindMonsterRow(row, data) {
 	})));
 	row._dispose = Navigation.renderMobSprite(canvas, mob, 124);
 }
-/** CUIItem::BindItem */
+/** Binding an item */
 function bindItemRow(row, data) {
 	const it = DB.getItemInfo(data.id) || {};
 	const picture = el(row, "picture");
@@ -253427,7 +253426,7 @@ function bindItemRow(row, data) {
 	row._target = data.entry.text;
 }
 /**
-* OnSelectQuest, OnSelectMonster, OnSelectItem: the row's target kept, the
+* Selecting a quest, a monster or an item: the row's target kept, the
 * page's buttons shown while there is one
 */
 function selectTarget(page, target) {
@@ -253436,7 +253435,7 @@ function selectTarget(page, target) {
 	_root$14.querySelectorAll(`.${page} ui-button`).forEach((button) => button.classList.toggle("shown", shown));
 }
 /**
-* CUIItemInfo::OnRBtnDown: the item's description
+* Item info right click: the item's description
 */
 function showItem(data) {
 	if (ItemInfo_default.uid === data.id) ItemInfo_default.remove();
@@ -253448,7 +253447,7 @@ function showItem(data) {
 	});
 }
 /**
-* RequestNavigation (Find): the navigation to "map,x,y", to the map when
+* The Find button: the navigation to "map,x,y", to the map when
 * x or y is -1
 *
 * @param {string} target
@@ -253472,7 +253471,7 @@ function requestNavigation(target) {
 	});
 }
 /**
-* SearchNavigation (Move): the map searched in the navigation window, then
+* The Move button: the map searched in the navigation window, then
 * the Private Airship to it. A quest whose map is not found (an indoor map)
 * is guided to instead.
 *
@@ -253493,7 +253492,7 @@ function searchNavigation(target, quest) {
 	Navigation.onAirshipMove();
 }
 /**
-* CUIMonster::SearchNavigation (Navi): the monster searched in the
+* Monster navigation search: the monster searched in the
 * navigation window
 *
 * @param {string} name
@@ -253502,7 +253501,7 @@ function searchMonster(name) {
 	if (name) UIManager.getComponent("Navigation").searchFor(name, SEARCH.MOB);
 }
 /**
-* CUICharacterInfo::OnInit
+* Character info initialisation
 */
 function fillCharacter() {
 	const entity = SessionStorage_default.Entity;
@@ -253513,7 +253512,7 @@ function fillCharacter() {
 	q(".character .name").textContent = entity.display ? entity.display.name : "";
 }
 /**
-* CUIAdventureGuide::OnInit: a tab for each of the guide's menus, with the
+* Initialisation: a tab for each of the guide's menus, with the
 * sub tabs that have something for the level, the first tab chosen
 */
 function createTabs$1() {
@@ -253607,15 +253606,14 @@ function setHovered(tab) {
 		refreshTab(other);
 	});
 }
-/** The tabs' heights, under their scroll bar (CUIListBox::UpdateScrollBar) */
+/** The tabs' heights, under their scroll bar */
 function updateTabScroll() {
 	const total = _tabs$2.reduce((sum, tab) => sum + 40 + (tab.open ? tab.subTabs.length * 26 : 0), 0);
 	_tabScroll.update(total, 372);
 }
 /**
-* CUIListBox<CUITab>::SelectItem: the other tabs closed, this one chosen;
+* Selecting a tab: the other tabs closed, this one chosen;
 * choosing the chosen tab again opens or closes its sub tabs
-* (CUITab::SetSelected)
 */
 function selectTab(tab) {
 	for (const other of _tabs$2) if (other !== tab) setTabSelected(other, false);
@@ -253634,7 +253632,7 @@ function setTabSelected(tab, selected) {
 	if (tab.page) q(".page." + tab.page).classList.toggle("shown", selected);
 }
 /**
-* CUIAdventureGuide::OnSelectTab: the tab's title, its first sub tab
+* Selecting a tab: the tab's title, its first sub tab
 * chosen, its page loaded
 */
 function onSelectTab(tab) {
@@ -253646,7 +253644,7 @@ function onSelectTab(tab) {
 		loadPage(tab, tab.selectedSub.id);
 	} else loadPage(tab, 0);
 }
-/** CUITab::OnSelectSubTab */
+/** Selecting a sub tab */
 function selectSubTab(tab, sub) {
 	if (tab.selectedSub === sub) return;
 	tab.selectedSub = sub;
@@ -253654,7 +253652,7 @@ function selectSubTab(tab, sub) {
 	loadPage(tab, sub.id);
 }
 /**
-* The pages' LoadPage
+* A page's rows loaded for its tab and id
 */
 function loadPage(tab, id) {
 	switch (tab.page) {
@@ -253686,7 +253684,7 @@ function hideButtons(page) {
 	_root$14.querySelectorAll(`.${page} ui-button`).forEach((button) => button.classList.remove("shown"));
 }
 /**
-* CRenewQuestMgr::SendQuestStatusRequest: the episodes' quests not known
+* Sending the quest status request: the episodes' quests not known
 * to be completed
 */
 function sendQuestStatusRequest() {
@@ -253695,7 +253693,7 @@ function sendQuestStatusRequest() {
 	pkt.questIds = Array.from(_statusRequests);
 	Network.sendPacket(pkt);
 }
-/** CUIAdventureGuide::MarkQuest */
+/** Marking a quest */
 function markQuest(questId) {
 	for (const tab of _tabs$2) {
 		if (tab.type !== GUIDE.EPISODE) continue;
@@ -253792,7 +253790,7 @@ var init_AdventureGuide = __esmMin((() => {
 	};
 	_tabImages = [];
 	/**
-	* CGameMode::ReceiveQuestStates: completed quests get their stamp
+	* Receiving quest states: completed quests get their stamp
 	*
 	* @param {Array<{questId: number, state: number}>} states
 	*/
@@ -253805,7 +253803,7 @@ var init_AdventureGuide = __esmMin((() => {
 		} else if (state === QUEST_STATE.UNKNOWN) _statusRequests.delete(questId);
 	};
 	/**
-	* Open: centred (CUIAdventureGuide::Initialize), filled for the character
+	* Open: centred, filled for the character
 	*/
 	AdventureGuide.open = async function open() {
 		const charset = DB.userCharpage || null;
@@ -253851,7 +253849,7 @@ var init_AdventureGuide = __esmMin((() => {
 		createTabs$1();
 	};
 	/**
-	* CloseWindow(WID_ADVENTUREGUIDE)
+	* Close
 	*/
 	AdventureGuide.close = function close() {
 		this.remove();
@@ -253862,14 +253860,14 @@ var init_AdventureGuide = __esmMin((() => {
 		_selectedTab = null;
 	};
 	/**
-	* MENUICON_ADVENTURE_GUIDE: ToggleWindow
+	* MENUICON_ADVENTURE_GUIDE: the window opened or closed
 	*/
 	AdventureGuide.toggle = function toggle() {
 		if (this.__active) this.close();
 		else this.open();
 	};
 	/**
-	* Whether the client data has a guide (CAdventureGuideMgr::Create), read
+	* Whether the client data has a guide, read
 	* once per client data on the first map
 	*
 	* @return {Promise<boolean>}
@@ -258743,7 +258741,7 @@ function replaceAll(text, from, to) {
 	return text.split(from).join(to);
 }
 /**
-* LoadEquipmentPropertiesOrder: one definition per entry, and the text keys
+* Loading the properties order: one definition per entry, and the text keys
 * ("AddExtParam arg1:0 arg2:103") the property functions are looked up by
 *
 * @param {object} order - EquipmentPropertiesOrder
@@ -258837,7 +258835,7 @@ function clone(property) {
 	};
 	return { ...property };
 }
-/** Accumulate (CM:154-156, 5657-5693, 200-247) */
+/** Add a property's value to another of the same property, by its mode */
 function accumulate(target, source) {
 	if (target.shape !== source.shape) return;
 	const mode = target.definition.mode;
@@ -258894,7 +258892,7 @@ function sortedProperties(store) {
 	return [...store.values()].sort((a, b) => a.definition.group - b.definition.group || a.definition.id - b.definition.id);
 }
 /**
-* CEquipment::AddProperty: what one call of a property function adds
+* What one call of a property function adds
 *
 * @param {Map} definitions - text key -> definition
 * @param {Map} store
@@ -258919,7 +258917,7 @@ function addProperty(definitions, store, text, name, index, value, key) {
 	addToStore(store, twoDimensional(definition, index, value * sign));
 }
 /**
-* A random option of an equipped item (CEquipmentWearable constructor): its
+* A random option of an equipped item: its
 * value times the display divisor, so it shows as its raw number
 *
 * @param {Map} randomOptions - option id -> definition
@@ -258941,7 +258939,7 @@ function addRandomOption(randomOptions, store, option) {
 	}
 }
 /**
-* RemoveDuplicateNames: the first property of each unique group in (group, id)
+* The first property of each unique group in (group, id)
 * order stays, the later ones go
 */
 function removeDuplicateNames(store) {
@@ -258958,7 +258956,7 @@ function format(text, ...args) {
 	return text.replace(/\{(\d)\}/g, (match, n) => Number(n) < args.length ? String(args[Number(n)]) : match);
 }
 /**
-* The number of a value (CM:1036-1064): clamped, divided, floored to the
+* The number of a value: clamped, divided, floored to the
 * decimals; null when it rounds to 0
 *
 * @return {?{number: string, labelIndex: number}}
@@ -258984,7 +258982,7 @@ function formatNumber(definition, value, { detailed = false, negative = false } 
 	};
 }
 /**
-* The text of a property, its lines joined by "\n" (CM:1026-1220)
+* The text of a property, its lines joined by "\n"
 *
 * @param {object} property
 * @param {{skillName: function(number): string, skillGroups: Map<number, number[]>, addDamageSkills: Map<number, number>}} names
@@ -259044,7 +259042,7 @@ function separatorArgument(separator, index, names) {
 	}
 }
 /**
-* GetDescriptions: the lines of a tab (0 = all), in (group, id) order
+* The descriptions: the lines of a tab (0 = all), in (group, id) order
 */
 function describeStore(store, tab, names) {
 	const lines = [];
@@ -259838,7 +259836,7 @@ function locationIndex(mask) {
 function locationMask(index) {
 	return LOCATION_MASK.get(index) ?? 0;
 }
-/** Pet eggs (PetStatus.cpp:124-126) */
+/** Pet eggs */
 function isPetEgg(itemId) {
 	return itemId >= 9001 && itemId <= 9499;
 }
@@ -259872,7 +259870,7 @@ function luaNumber(value) {
 function loadFile$3(path) {
 	return new Promise((resolve) => Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null)));
 }
-/** GetPetRelationship (PetStatus.cpp:19-33) */
+/** The pet relationship */
 function petRelationship(intimacy) {
 	if (intimacy <= 100) return 0;
 	if (intimacy <= 250) return 1;
@@ -260953,7 +260951,7 @@ end
 		_equipped: /* @__PURE__ */ new Map(),
 		_petEgg: 0,
 		_petRelationship: -1,
-		/** the equipped rune set (CRuneSystemMgr::m_curRuneSet), its active slots and grade (get(263), get(264)) */
+		/** the equipped rune set, its active slots and grade (get(263), get(264)) */
 		_runeSet: 0,
 		_runeSlotCount: 0,
 		_runeGrade: 0,
@@ -260974,12 +260972,12 @@ end
 		_activeItems: /* @__PURE__ */ new Map(),
 		_store: createStore(),
 		_dirty: false,
-		/** The equipment whose script is running (SetCurrentEquipment) */
+		/** The equipment whose script is running (the client sets it before each script) */
 		_current: null,
 		_tempValues: /* @__PURE__ */ new Map()
 	};
 	/**
-	* InitializeLua, once: true when the equipment properties can be shown
+	* The Lua loaded once: true when the equipment properties can be shown
 	*
 	* @return {Promise<boolean>}
 	*/
@@ -261060,7 +261058,7 @@ end
 	EquipmentPropertiesManager._parse = function _parse(value) {
 		return parseLua(value, this.lookups.charpage());
 	};
-	/** LoadEnumVar, LoadSkillGroup, LoadGradeBonus, LoadADSkill, LoadRefiningBonus, LoadEquipmentPropertiesOrder */
+	/** The enum variables, skill groups, grade bonus, AD skills, refining bonus and the property order */
 	EquipmentPropertiesManager._readTables = function _readTables(tables) {
 		const definitions = buildDefinitions(tables.order || {});
 		this._definitions = definitions;
@@ -261084,7 +261082,7 @@ end
 		});
 		for (const [name, fn] of Object.entries(this._getters())) lua.global.set(name, fn);
 	};
-	/** ApplyProperty (CM:3887-3917): the last `count` arguments make the text key */
+	/** A property line: the last `count` arguments make the text key */
 	EquipmentPropertiesManager._applyProperty = function _applyProperty(name, args, count, valuePosition, indexPosition, keyPosition) {
 		let value = NO_VALUE;
 		let index = -1;
@@ -261101,7 +261099,7 @@ end
 		}
 		if (this._current) addProperty(this._definitions.byName, this._current.store, text, name, index, value, key);
 	};
-	/** The getters item scripts call (CM:4645-6012) */
+	/** The getters item scripts call */
 	EquipmentPropertiesManager._getters = function _getters() {
 		const self = this;
 		const withLocation = (fn) => function(...args) {
@@ -261161,7 +261159,7 @@ end
 		const entity = SessionStorage_default.Entity;
 		return entity ? entity._job | 0 : 0;
 	};
-	/** get(id) (CM:4761-4841) */
+	/** get(id): a value of the player, for item scripts */
 	EquipmentPropertiesManager._playerValue = function _playerValue(id) {
 		const entity = SessionStorage_default.Entity;
 		switch (id) {
@@ -261185,13 +261183,13 @@ end
 		for (const { item, mask: wearMask } of this._equipped.values()) if (wearMask & mask) return item;
 		return null;
 	};
-	/** CEquipment::GetValue of the wearable at a location: -1 without info, 0 without one */
+	/** The value of the wearable at a location: -1 without info, 0 without one */
 	EquipmentPropertiesManager._wearableValue = function _wearableValue(location, slot) {
 		const wearable = this._wearables.get(location);
 		if (!wearable) return 0;
 		return wearable.info && wearable.info.kind ? wearable.info.values[slot] | 0 : -1;
 	};
-	/** Item[id] as LoadItems keeps it, or null when it is no table */
+	/** Item[id] as the client keeps it once the items are loaded, or null when it is no table */
 	EquipmentPropertiesManager._itemInfo = function _itemInfo(id) {
 		if (!this._itemCache.has(id)) {
 			const json = lua.doStringSync(`return __eqp_item(${id | 0})`);
@@ -261241,7 +261239,7 @@ end
 		}
 		return this._comboCache.get(id);
 	};
-	/** SetCurrentEquipment, then the script (kind 1 Item, 2 Combiitem) */
+	/** Sets the current equipment, then runs the script (kind 1 Item, 2 Combiitem) */
 	EquipmentPropertiesManager._runScript = function _runScript(kind, id, current) {
 		this._current = current;
 		this._tempValues.clear();
@@ -261252,24 +261250,24 @@ end
 			this._current = null;
 		}
 	};
-	/** GetRefiningBonus (CM:4023-4040) */
+	/** The refining bonus of an equipment */
 	EquipmentPropertiesManager._refineBonus = function refineBonus(kind, level, refine) {
 		const levels = this._refiningBonus[kind];
 		const values = levels && levels[level];
 		if (!values || refine === 0 || refine > Object.keys(values).length) return 0;
 		return Math.trunc(Number(values[refine]) || 0);
 	};
-	/** GetGradeBonus (CM:5957-5969) */
+	/** The grade bonus of an equipment */
 	EquipmentPropertiesManager._gradeMultiple = function gradeMultiple(grade, field) {
 		const byGrade = this._gradeBonus.NORMAL_WEAPON;
 		const fields = byGrade && byGrade[GRADES[grade]];
 		return fields ? Number(fields[field]) || 0 : 0;
 	};
-	/** The ExtParam line of a stat */
+	/** The AddExtParam line of a stat */
 	EquipmentPropertiesManager._addStat = function _addStat(store, variable, value) {
 		addProperty(this._definitions.byName, store, `AddExtParam arg1:0 arg2:${variable}`, "AddExtParam", -1, value, -1);
 	};
-	/** CEquipmentWearable::Load (CM:850-940) */
+	/** Loading a wearable */
 	EquipmentPropertiesManager._loadWearable = function _loadWearable(wearable) {
 		wearable.store = createStore();
 		wearable.pretend = false;
@@ -261327,7 +261325,7 @@ end
 		}
 		removeDuplicateNames(wearable.store);
 	};
-	/** CEquipmentCombiitem / CEquipmentExpansion::Load: location 0 */
+	/** Loading a combo item or an expansion: location 0 */
 	EquipmentPropertiesManager._loadScripted = function _loadScripted(equipment, kind) {
 		equipment.store = createStore();
 		this._runScript(kind, equipment.id, {
@@ -261336,7 +261334,7 @@ end
 		});
 		removeDuplicateNames(equipment.store);
 	};
-	/** EquipItem (CM:3921-3952): an item in, maybe completing combos */
+	/** An item equipped, maybe completing combos */
 	EquipmentPropertiesManager._equipItem = function _equipItem(id) {
 		this._activeItems.set(id, (this._activeItems.get(id) || 0) + 1);
 		const info = this._itemInfo(id);
@@ -261353,7 +261351,7 @@ end
 			}
 		}
 	};
-	/** UnequipItem (CM:3956-3988) */
+	/** An item taken off: the combos it completed end */
 	EquipmentPropertiesManager._unequipItem = function _unequipItem(id) {
 		const count = (this._activeItems.get(id) || 0) - 1;
 		if (count > 0) this._activeItems.set(id, count);
@@ -261369,7 +261367,7 @@ end
 		254,
 		65280
 	]);
-	/** EquipWearable (CM:6616-6642); every item is active (no map item list on rAthena) */
+	/** A piece of equipment put on; every item is active (no map item list on rAthena) */
 	EquipmentPropertiesManager._equipWearable = function _equipWearable(item, mask) {
 		const wearable = wearableOf(item, mask);
 		this._wearables.delete(wearable.location);
@@ -261379,7 +261377,7 @@ end
 		for (const card of wearable.cards) this._equipItem(card);
 		this._dirty = true;
 	};
-	/** UnequipWearable (CM:6188-6204) */
+	/** The equipment at a wear location taken off */
 	EquipmentPropertiesManager._unequipWearable = function _unequipWearable(mask) {
 		const location = locationIndex(mask);
 		const wearable = this._wearables.get(location);
@@ -261390,7 +261388,7 @@ end
 		}
 		this._dirty = true;
 	};
-	/** Add/RemoveExpansion (CM:4044-4100), the pet egg */
+	/** The pet egg's expansion, set or cleared */
 	EquipmentPropertiesManager._setPetExpansion = function _setPetExpansion(eggId) {
 		const old = this._expansions.get(0);
 		if (old) {
@@ -261408,7 +261406,7 @@ end
 		}
 		this._dirty = true;
 	};
-	/** Add/RemoveExpansion(EQUIP_EXPANSION_RUNE): the equipped rune set's Item script, under its own key */
+	/** The equipped rune set's Item script, an expansion under its own key */
 	EquipmentPropertiesManager._setRuneExpansion = function _setRuneExpansion(setId) {
 		const old = this._expansions.get(RUNE_EXPANSION);
 		if (old) {
@@ -261491,8 +261489,8 @@ end
 		}
 	};
 	/**
-	* The equipped rune set (CRuneSystemMgr::SetCurRuneSet: RemoveExpansion and AddExpansion when the set changes),
-	* or its active slots changing (ReceiveRuneGradeResult: RefreshExpansion, which runs its script again)
+	* The equipped rune set (its expansion is removed and added when the set changes),
+	* or its active slots changing (the client runs its script again then)
 	*
 	* @param {number} setId - 0: none
 	* @param {number} slotCount - active slots
@@ -261518,7 +261516,7 @@ end
 			this._notify();
 		}
 	};
-	/** RefreshPretend (CM:4191-4205): scripts that read the player run again */
+	/** Scripts that read the player run again */
 	EquipmentPropertiesManager.refreshPretend = function refreshPretend() {
 		if (!this._isLoaded()) return;
 		if (this._reloadPretend()) {
@@ -261526,7 +261524,7 @@ end
 			this._notify();
 		}
 	};
-	/** The scripts of RefreshPretend run again: true when there was any */
+	/** The scripts that read the player run again: true when there was any */
 	EquipmentPropertiesManager._reloadPretend = function _reloadPretend() {
 		let changed = false;
 		for (const wearable of this._wearables.values()) if (wearable.pretend) {
@@ -261562,7 +261560,7 @@ end
 			this._notify();
 		}
 	};
-	/** ResetEquipment: the character left */
+	/** The character left */
 	EquipmentPropertiesManager.clear = function clear() {
 		this._equipped.clear();
 		this._petEgg = 0;
@@ -261591,7 +261589,7 @@ end
 		this._itemCache.clear();
 		this._comboCache.clear();
 	};
-	/** Rebuild (CM:4165-4180) */
+	/** Every equipment's lines merged into one store, duplicate names removed */
 	EquipmentPropertiesManager._rebuild = function _rebuild() {
 		const store = createStore();
 		for (const list of [
@@ -261604,7 +261602,7 @@ end
 		this._dirty = false;
 	};
 	/**
-	* GetDescriptions: the lines of a tab, "number#description"
+	* The lines of a tab, "number#description"
 	*
 	* @param {number} tab - 0 all, 1..7 a group of EquipmentPropertiesOrder
 	* @return {string[]}
@@ -261618,14 +261616,14 @@ end
 			addDamageSkills: this._addDamageSkills
 		});
 	};
-	/** CSkillInfo::DisplayName: the second meteor and carrot beat show as the first */
+	/** The skill's display name: the second meteor and carrot beat show as the first */
 	EquipmentPropertiesManager._skillName = function _skillName(id) {
 		return this.lookups.skillName({
 			5042: 5028,
 			5043: 5036
 		}[id] || id) || "";
 	};
-	/** SetWindow: the window refreshes on changes; opening it loads the Lua */
+	/** The window refreshes on changes; opening it loads the Lua */
 	EquipmentPropertiesManager.setWindow = function setWindow(win) {
 		this._window = win;
 		if (win && !this._loading) this.load().then(() => this._notify());
@@ -264247,13 +264245,13 @@ var init_EquipmentProperties$2 = __esmMin((() => {
 // src/UI/Components/EquipmentProperties/EquipmentProperties.css?raw
 var EquipmentProperties_default$1;
 var init_EquipmentProperties$1 = __esmMin((() => {
-	EquipmentProperties_default$1 = "/*\r\n * CUIEquipmentPropertiesWnd (WID_EQUIPMENTPROPERTIESWND): a skinned\r\n * CUIFrameWnd, 300x308, that only grows downwards, 18px at a time, to 470.\r\n * JS sets the height; everything hangs off the edges.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#EquipmentProperties {\r\n	position: relative;\r\n	width: 300px;\r\n	height: 308px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n/* CUIFrameWnd::Paint: the background (palette 0, 0) inside a rounded\r\n   outline in the border colour (palette 3, 1) */\r\n#EquipmentProperties .frame {\r\n	position: absolute;\r\n	inset: 0;\r\n	background: #f7f7f7;\r\n	border: 1px solid #c6c6c6;\r\n	border-radius: 3px;\r\n	box-sizing: border-box;\r\n}\r\n\r\n/* DrawButtonBar(0): btnbar_left, btnbar_mid tiled, btnbar_right on the bottom row */\r\n#EquipmentProperties .piece {\r\n	position: absolute;\r\n	top: 0;\r\n}\r\n#EquipmentProperties .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 21px;\r\n	overflow: hidden;\r\n}\r\n#EquipmentProperties .btnbar .piece {\r\n	height: 21px;\r\n	background-repeat: no-repeat;\r\n}\r\n#EquipmentProperties .btnbar .left {\r\n	left: 0;\r\n	width: 20px;\r\n}\r\n#EquipmentProperties .btnbar .mid {\r\n	left: 20px;\r\n	right: 20px;\r\n	background-repeat: repeat-x;\r\n}\r\n#EquipmentProperties .btnbar .right {\r\n	right: 0;\r\n	width: 20px;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#EquipmentProperties .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#EquipmentProperties .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n	overflow: hidden;\r\n}\r\n#EquipmentProperties .titlebar .left {\r\n	left: 0;\r\n}\r\n#EquipmentProperties .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n	background-repeat: repeat-x;\r\n}\r\n#EquipmentProperties .titlebar .right {\r\n	right: 0;\r\n}\r\n/* sys_base at (3, 3), the close button at (286, 3) */\r\n#EquipmentProperties .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#EquipmentProperties .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 286px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 0), 18px high and centred on it, with a white shadow */\r\n#EquipmentProperties .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	height: 18px;\r\n	line-height: 18px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* Paint: itemwin_left tiled down the list's left, and the list's left and\r\n   bottom edges in the border colour */\r\n#EquipmentProperties .itemwin {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 20px;\r\n	background-repeat: repeat-y;\r\n}\r\n#EquipmentProperties .list {\r\n	position: absolute;\r\n	left: 21px;\r\n	top: 17px;\r\n	width: 278px;\r\n	height: 270px;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n	box-shadow:\r\n		-1px 0 0 #cecece,\r\n		-1px 1px 0 #cecece,\r\n		1px 1px 0 #cecece,\r\n		0 1px 0 #cecece;\r\n	background: white;\r\n}\r\n\r\n/* CUIItemEquipmentPropertiesLine: 265x18, the row colour, a 1px line at 44 */\r\n#EquipmentProperties .row {\r\n	position: relative;\r\n	width: 265px;\r\n	height: 18px;\r\n	background: #ffffff;\r\n}\r\n#EquipmentProperties .row.odd {\r\n	background: #dee7ff;\r\n}\r\n#EquipmentProperties .row::after {\r\n	content: '';\r\n	position: absolute;\r\n	left: 44px;\r\n	top: 0;\r\n	width: 1px;\r\n	height: 18px;\r\n	background: #dee7ff;\r\n}\r\n/* the label (44x12 at (0, 4), centred) in blue, or red for a {~} one */\r\n#EquipmentProperties .row .label {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 4px;\r\n	width: 44px;\r\n	/* GDI draws the 12px text 3px below y: a 16px line lands on it */\r\n	height: 16px;\r\n	line-height: 16px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	color: #002aff;\r\n}\r\n#EquipmentProperties .row .label.special {\r\n	color: #ff003c;\r\n}\r\n/* the value (216x12 at (49, 4)), cut with \"...\" */\r\n#EquipmentProperties .row .value {\r\n	position: absolute;\r\n	left: 49px;\r\n	top: 4px;\r\n	width: 216px;\r\n	/* GDI draws the 12px text 3px below y: a 16px line lands on it */\r\n	height: 16px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n/* CUITab at (3, 18): eight vertical CUITabButtons, 18x34, 33 apart */\r\n#EquipmentProperties .tabs {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 18px;\r\n	width: 18px;\r\n	height: 265px;\r\n}\r\n#EquipmentProperties .tab {\r\n	position: absolute;\r\n	left: 0;\r\n	width: 18px;\r\n	height: 34px;\r\n	padding: 0;\r\n	margin: 0;\r\n	border: 0;\r\n	background: transparent;\r\n	font: inherit;\r\n	color: black;\r\n	cursor: pointer;\r\n}\r\n/* CUITabButton::Paint, orientation 1: a 1px edge in the border colour\r\n   (palette 3, 1) around the normal (5, 2) or selected (2, 3) colour; the\r\n   selected one has no right edge, so it opens into the list */\r\n#EquipmentProperties .tab .face {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 18px;\r\n	height: 34px;\r\n}\r\n/* the selected tab is drawn over its neighbours */\r\n#EquipmentProperties .tab.selected {\r\n	z-index: 1;\r\n}\r\n/* DrawVerticalText: one character under the other, centred */\r\n#EquipmentProperties .tab .text {\r\n	position: absolute;\r\n	left: 1px;\r\n	top: 1px;\r\n	right: 0;\r\n	bottom: 0;\r\n	display: flex;\r\n	flex-direction: column;\r\n	align-items: center;\r\n	justify-content: center;\r\n	line-height: 13px;\r\n	pointer-events: none;\r\n}\r\n#EquipmentProperties .tab.selected .text {\r\n	left: 0;\r\n	top: 0;\r\n}\r\n\r\n/* CUIResizer at (286, 294), 13x13 */\r\n#EquipmentProperties .resizer {\r\n	position: absolute;\r\n	left: 286px;\r\n	bottom: 1px;\r\n	width: 13px;\r\n	height: 13px;\r\n	cursor: ns-resize;\r\n}\r\n";
+	EquipmentProperties_default$1 = "/*\r\n * The equipment properties window (WID_EQUIPMENTPROPERTIESWND): a skinned\r\n * frame window, 300x308, that only grows downwards, 18px at a time, to 470.\r\n * JS sets the height; everything hangs off the edges.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#EquipmentProperties {\r\n	position: relative;\r\n	width: 300px;\r\n	height: 308px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n/* The frame's background (palette 0, 0) inside a rounded\r\n   outline in the border colour (palette 3, 1) */\r\n#EquipmentProperties .frame {\r\n	position: absolute;\r\n	inset: 0;\r\n	background: #f7f7f7;\r\n	border: 1px solid #c6c6c6;\r\n	border-radius: 3px;\r\n	box-sizing: border-box;\r\n}\r\n\r\n/* Button bar (0): btnbar_left, btnbar_mid tiled, btnbar_right on the bottom row */\r\n#EquipmentProperties .piece {\r\n	position: absolute;\r\n	top: 0;\r\n}\r\n#EquipmentProperties .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 21px;\r\n	overflow: hidden;\r\n}\r\n#EquipmentProperties .btnbar .piece {\r\n	height: 21px;\r\n	background-repeat: no-repeat;\r\n}\r\n#EquipmentProperties .btnbar .left {\r\n	left: 0;\r\n	width: 20px;\r\n}\r\n#EquipmentProperties .btnbar .mid {\r\n	left: 20px;\r\n	right: 20px;\r\n	background-repeat: repeat-x;\r\n}\r\n#EquipmentProperties .btnbar .right {\r\n	right: 0;\r\n	width: 20px;\r\n}\r\n\r\n/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#EquipmentProperties .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#EquipmentProperties .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n	overflow: hidden;\r\n}\r\n#EquipmentProperties .titlebar .left {\r\n	left: 0;\r\n}\r\n#EquipmentProperties .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n	background-repeat: repeat-x;\r\n}\r\n#EquipmentProperties .titlebar .right {\r\n	right: 0;\r\n}\r\n/* sys_base at (3, 3), the close button at (286, 3) */\r\n#EquipmentProperties .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#EquipmentProperties .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 286px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 0), 18px high and centred on it, with a white shadow */\r\n#EquipmentProperties .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	height: 18px;\r\n	line-height: 18px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* Paint: itemwin_left tiled down the list's left, and the list's left and\r\n   bottom edges in the border colour */\r\n#EquipmentProperties .itemwin {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 20px;\r\n	background-repeat: repeat-y;\r\n}\r\n#EquipmentProperties .list {\r\n	position: absolute;\r\n	left: 21px;\r\n	top: 17px;\r\n	width: 278px;\r\n	height: 270px;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n	box-shadow:\r\n		-1px 0 0 #cecece,\r\n		-1px 1px 0 #cecece,\r\n		1px 1px 0 #cecece,\r\n		0 1px 0 #cecece;\r\n	background: white;\r\n}\r\n\r\n/* The equipment properties line: 265x18, the row colour, a 1px line at 44 */\r\n#EquipmentProperties .row {\r\n	position: relative;\r\n	width: 265px;\r\n	height: 18px;\r\n	background: #ffffff;\r\n}\r\n#EquipmentProperties .row.odd {\r\n	background: #dee7ff;\r\n}\r\n#EquipmentProperties .row::after {\r\n	content: '';\r\n	position: absolute;\r\n	left: 44px;\r\n	top: 0;\r\n	width: 1px;\r\n	height: 18px;\r\n	background: #dee7ff;\r\n}\r\n/* the label (44x12 at (0, 4), centred) in blue, or red for a {~} one */\r\n#EquipmentProperties .row .label {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 4px;\r\n	width: 44px;\r\n	/* GDI draws the 12px text 3px below y: a 16px line lands on it */\r\n	height: 16px;\r\n	line-height: 16px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	color: #002aff;\r\n}\r\n#EquipmentProperties .row .label.special {\r\n	color: #ff003c;\r\n}\r\n/* the value (216x12 at (49, 4)), cut with \"...\" */\r\n#EquipmentProperties .row .value {\r\n	position: absolute;\r\n	left: 49px;\r\n	top: 4px;\r\n	width: 216px;\r\n	/* GDI draws the 12px text 3px below y: a 16px line lands on it */\r\n	height: 16px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n/* The tab control at (3, 18): eight vertical tab buttons, 18x34, 33 apart */\r\n#EquipmentProperties .tabs {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 18px;\r\n	width: 18px;\r\n	height: 265px;\r\n}\r\n#EquipmentProperties .tab {\r\n	position: absolute;\r\n	left: 0;\r\n	width: 18px;\r\n	height: 34px;\r\n	padding: 0;\r\n	margin: 0;\r\n	border: 0;\r\n	background: transparent;\r\n	font: inherit;\r\n	color: black;\r\n	cursor: pointer;\r\n}\r\n/* The tab button, orientation 1: a 1px edge in the border colour\r\n   (palette 3, 1) around the normal (5, 2) or selected (2, 3) colour; the\r\n   selected one has no right edge, so it opens into the list */\r\n#EquipmentProperties .tab .face {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 18px;\r\n	height: 34px;\r\n}\r\n/* the selected tab is drawn over its neighbours */\r\n#EquipmentProperties .tab.selected {\r\n	z-index: 1;\r\n}\r\n/* Vertical text: one character under the other, centred */\r\n#EquipmentProperties .tab .text {\r\n	position: absolute;\r\n	left: 1px;\r\n	top: 1px;\r\n	right: 0;\r\n	bottom: 0;\r\n	display: flex;\r\n	flex-direction: column;\r\n	align-items: center;\r\n	justify-content: center;\r\n	line-height: 13px;\r\n	pointer-events: none;\r\n}\r\n#EquipmentProperties .tab.selected .text {\r\n	left: 0;\r\n	top: 0;\r\n}\r\n\r\n/* The resizer at (286, 294), 13x13 */\r\n#EquipmentProperties .resizer {\r\n	position: absolute;\r\n	left: 286px;\r\n	bottom: 1px;\r\n	width: 13px;\r\n	height: 13px;\r\n	cursor: ns-resize;\r\n}\r\n";
 }));
 // src/UI/Components/EquipmentProperties/PropertyLine.js
 /**
 * UI/Components/EquipmentProperties/PropertyLine.js
 *
-* CUIEquipmentPropertiesWnd::BindLine: how a description line reads
+* How a description line reads
 *
 * This file is part of ROBrowser, (http://www.robrowser.com/).
 */
@@ -264286,7 +264284,7 @@ function parseLine(text) {
 	};
 }
 /**
-* UIResizer's height for a drag: whole steps from the minimum, kept in range
+* The resize handle's height for a drag: whole steps from the minimum, kept in range
 *
 * @param {number} height
 * @return {number}
@@ -264298,7 +264296,7 @@ function snapHeight(height) {
 var init_PropertyLine = __esmMin((() => {}));
 // src/UI/Components/EquipmentProperties/EquipmentProperties.js
 /**
-* CUITabButton::OnDraw, orientation 1: a box with its left corners cut by one
+* A tab button, orientation 1: a box with its left corners cut by one
 * pixel, open on the right when selected and one pixel wider to the left.
 * Drawn pixel by pixel, as CSS rounds the corners with antialiasing.
 *
@@ -264418,7 +264416,7 @@ var init_EquipmentProperties = __esmMin((() => {
 		else this.append();
 	};
 	/**
-	* SetTab: the tab's lines from the manager
+	* Set the tab: the tab's lines from the manager
 	*
 	* @param {number} tab
 	* @param {boolean} [force] - redraw although the tab is the same
@@ -264471,7 +264469,7 @@ var init_EquipmentProperties = __esmMin((() => {
 		root.querySelector(".itemwin").style.height = `${_height - LIST_MARGIN + 1}px`;
 	};
 	/**
-	* UIResizer: up and down only, in steps of a row
+	* The client's resize handle: up and down only, in steps of a row
 	*
 	* @param {HTMLElement} handle
 	*/
@@ -265488,7 +265486,7 @@ var init_Equipment = __esmMin((() => {
 }));
 // src/UI/Components/ProbabilityTable/ProbabilityTableData.js
 /**
-* CNeoPackageItemMgr::InsertPackage, for each call main() made
+* Inserting a package, for each call main() made
 *
 * @param {Array<{packageId: number, group: number, itemId: number, name: string, probability: number}>} calls
 * @return {Map<number, Map<number, {total: number, items: Array<{itemId: number, name: string, probability: number}>}>>}
@@ -265513,7 +265511,7 @@ function buildPackages(calls) {
 	return packages;
 }
 /**
-* ResolvePackageId: an item may name another item's package (iteminfo's PackageID)
+* An item may name another item's package (iteminfo's PackageID)
 *
 * @param {number} itemId
 * @param {function(number): number} packageIdOf - the item's PackageID, or 0
@@ -265523,12 +265521,12 @@ function resolvePackageId(itemId, packageIdOf) {
 	return (packageIdOf ? packageIdOf(itemId) : 0) || itemId;
 }
 /**
-* CPaidPackageItemMgr: every item SimpleCashShopScript.lub sells (C_AddItemSold)
+* Every item SimpleCashShopScript.lub sells (C_AddItemSold)
 * that opens a package, and, through AddItem, what those packages and the
 * selectable boxes among them hold
 *
 * @param {Array<number>} sold
-* @param {function(number): ?Map} findPackage - FindPackage
+* @param {function(number): ?Map} findPackage - a package box's groups, or null
 * @param {function(number): ?Array<Array<number>>} selectPackageItems - a select box's items, per tab, or null
 * @return {Set<number>}
 */
@@ -265550,11 +265548,11 @@ function paidItems(sold, findPackage, selectPackageItems) {
 	return items;
 }
 /**
-* SetItem: the package's groups in order, each sorted by its weight (a
+* The package's groups in order, each sorted by its weight (a
 * stable sort, from the lightest), the group colours alternating. Group 0 is
 * always given; the others hold weight / total, rounded to four decimals.
 *
-* @param {?Map} groups - FindPackage's
+* @param {?Map} groups - a package box's, from findPackage
 * @return {Array<{name: string, value: number, color: string}>} value: the odds in 1/10000 of a percent
 */
 function packageRows(groups) {
@@ -265616,7 +265614,7 @@ function escapeHtml$3(text) {
 	})[c]);
 }
 /**
-* HighlightKeyword: every place the word is, in bold red (^FF0000<B> ... ^000000</B>)
+* Every place the word is, in bold red (^FF0000<B> ... ^000000</B>)
 *
 * @param {string} name
 * @param {string} keyword - empty for none
@@ -265675,7 +265673,7 @@ function text$1(value) {
 	return value instanceof Uint8Array ? CodepageManager.decode(value) : String(value || "");
 }
 /**
-* GetPackageId: the iteminfo's PackageID, or 0
+* The iteminfo's PackageID, or 0
 *
 * @param {number} itemId
 * @return {number}
@@ -265685,7 +265683,7 @@ function packageIdOf(itemId) {
 	return info && Number(info.PackageID) || 0;
 }
 /**
-* FindPackage
+* The groups of the package an item opens
 *
 * @param {number} itemId
 * @return {?Map} the package's groups
@@ -265695,7 +265693,7 @@ function findPackage(itemId) {
 	return _packages.get(resolvePackageId(itemId, packageIdOf)) || null;
 }
 /**
-* IsPaidItem: the help button is shown for it
+* The help button is shown for it
 *
 * @param {number} itemId
 * @return {boolean}
@@ -265791,7 +265789,7 @@ var init_ProbabilityTable$2 = __esmMin((() => {
 // src/UI/Components/ProbabilityTable/ProbabilityTable.css?raw
 var ProbabilityTable_default$1;
 var init_ProbabilityTable$1 = __esmMin((() => {
-	ProbabilityTable_default$1 = "/*\r\n * CUIProbabilityTable: a 345x455 window, its controls placed by OnCreate and\r\n * its frame drawn by Paint (on the canvas).\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#ProbabilityTable {\r\n	position: relative;\r\n	width: 345px;\r\n	height: 455px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#ProbabilityTable .frame {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n}\r\n\r\n/* CUITitleBar 345x17: titlebar_left, titlebar_mid tiled, titlebar_right */\r\n#ProbabilityTable .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 345px;\r\n	height: 17px;\r\n}\r\n#ProbabilityTable .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#ProbabilityTable .titlebar .left {\r\n	left: 0;\r\n}\r\n#ProbabilityTable .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#ProbabilityTable .titlebar .right {\r\n	right: 0;\r\n}\r\n#ProbabilityTable .titlebar .base,\r\n#ProbabilityTable .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#ProbabilityTable .titlebar .base {\r\n	left: 3px;\r\n}\r\n#ProbabilityTable .titlebar .close {\r\n	left: 331px;\r\n}\r\n/* The title 310 wide at (18, 0), black with a white shadow */\r\n#ProbabilityTable .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 310px;\r\n	height: 17px;\r\n	line-height: 19px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* \"Search\" right-aligned in 160x18 at (10, 30) */\r\n#ProbabilityTable .search-label {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 30px;\r\n	width: 160px;\r\n	height: 18px;\r\n	line-height: 20px;\r\n	text-align: right;\r\n	white-space: nowrap;\r\n}\r\n\r\n/* CUIEditBoxEx 130x18 at (180, 30), 0xF7F7F7 in a 0xC6C6C6 border */\r\n#ProbabilityTable .search {\r\n	position: absolute;\r\n	left: 180px;\r\n	top: 30px;\r\n	width: 130px;\r\n	height: 18px;\r\n	box-sizing: border-box;\r\n	margin: 0;\r\n	padding: 0 3px;\r\n	border: 1px solid #c6c6c6;\r\n	background: #f7f7f7;\r\n	font: inherit;\r\n	color: black;\r\n	outline: none;\r\n}\r\n\r\n#ProbabilityTable .find {\r\n	position: absolute;\r\n	left: 310px;\r\n	top: 30px;\r\n	width: 25px;\r\n	height: 18px;\r\n}\r\n\r\n/* The item's name, bold, centred in 220x24 at (16, 61); the header 68x24 at (248, 61) */\r\n#ProbabilityTable .item-name,\r\n#ProbabilityTable .head-probability {\r\n	position: absolute;\r\n	top: 61px;\r\n	height: 24px;\r\n	line-height: 26px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n#ProbabilityTable .item-name {\r\n	left: 16px;\r\n	width: 220px;\r\n	font-weight: bold;\r\n}\r\n#ProbabilityTable .head-probability {\r\n	left: 248px;\r\n	width: 68px;\r\n}\r\n\r\n/* The list 325x360 at (10, 85): 30px rows 312 wide, the scroll bar right of them */\r\n#ProbabilityTable .list {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 85px;\r\n	width: 325px;\r\n	height: 360px;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#ProbabilityTable .rows {\r\n	width: 312px;\r\n}\r\n\r\n/* CUIItem::Paint: its colour, a line under it, left of it, at 232 and at its right */\r\n#ProbabilityTable .row {\r\n	position: relative;\r\n	width: 312px;\r\n	height: 30px;\r\n	box-sizing: border-box;\r\n	border-left: 1px solid #a5adce;\r\n	border-right: 1px solid #a5adce;\r\n	border-bottom: 1px solid #a5adce;\r\n}\r\n#ProbabilityTable .row::after {\r\n	content: '';\r\n	position: absolute;\r\n	left: 231px;\r\n	top: 0;\r\n	width: 1px;\r\n	height: 29px;\r\n	background: #a5adce;\r\n}\r\n/* The name 10px in, the odds right-aligned 10px from the right, both 7px down */\r\n#ProbabilityTable .row .name,\r\n#ProbabilityTable .row .value {\r\n	position: absolute;\r\n	top: 0;\r\n	height: 29px;\r\n	line-height: 30px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n#ProbabilityTable .row .name {\r\n	left: 10px;\r\n	width: 221px;\r\n}\r\n#ProbabilityTable .row .value {\r\n	left: 232px;\r\n	width: 68px;\r\n	text-align: right;\r\n}\r\n#ProbabilityTable .row .found {\r\n	color: #ff0000;\r\n}\r\n";
+	ProbabilityTable_default$1 = "/*\r\n * The probability table window: a 345x455 window, its controls placed on creation and\r\n * its frame drawn by Paint (on the canvas).\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#ProbabilityTable {\r\n	position: relative;\r\n	width: 345px;\r\n	height: 455px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#ProbabilityTable .frame {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n}\r\n\r\n/* The title bar 345x17: titlebar_left, titlebar_mid tiled, titlebar_right */\r\n#ProbabilityTable .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 345px;\r\n	height: 17px;\r\n}\r\n#ProbabilityTable .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#ProbabilityTable .titlebar .left {\r\n	left: 0;\r\n}\r\n#ProbabilityTable .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#ProbabilityTable .titlebar .right {\r\n	right: 0;\r\n}\r\n#ProbabilityTable .titlebar .base,\r\n#ProbabilityTable .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#ProbabilityTable .titlebar .base {\r\n	left: 3px;\r\n}\r\n#ProbabilityTable .titlebar .close {\r\n	left: 331px;\r\n}\r\n/* The title 310 wide at (18, 0), black with a white shadow */\r\n#ProbabilityTable .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 310px;\r\n	height: 17px;\r\n	line-height: 19px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* \"Search\" right-aligned in 160x18 at (10, 30) */\r\n#ProbabilityTable .search-label {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 30px;\r\n	width: 160px;\r\n	height: 18px;\r\n	line-height: 20px;\r\n	text-align: right;\r\n	white-space: nowrap;\r\n}\r\n\r\n/* The extended edit box 130x18 at (180, 30), 0xF7F7F7 in a 0xC6C6C6 border */\r\n#ProbabilityTable .search {\r\n	position: absolute;\r\n	left: 180px;\r\n	top: 30px;\r\n	width: 130px;\r\n	height: 18px;\r\n	box-sizing: border-box;\r\n	margin: 0;\r\n	padding: 0 3px;\r\n	border: 1px solid #c6c6c6;\r\n	background: #f7f7f7;\r\n	font: inherit;\r\n	color: black;\r\n	outline: none;\r\n}\r\n\r\n#ProbabilityTable .find {\r\n	position: absolute;\r\n	left: 310px;\r\n	top: 30px;\r\n	width: 25px;\r\n	height: 18px;\r\n}\r\n\r\n/* The item's name, bold, centred in 220x24 at (16, 61); the header 68x24 at (248, 61) */\r\n#ProbabilityTable .item-name,\r\n#ProbabilityTable .head-probability {\r\n	position: absolute;\r\n	top: 61px;\r\n	height: 24px;\r\n	line-height: 26px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n#ProbabilityTable .item-name {\r\n	left: 16px;\r\n	width: 220px;\r\n	font-weight: bold;\r\n}\r\n#ProbabilityTable .head-probability {\r\n	left: 248px;\r\n	width: 68px;\r\n}\r\n\r\n/* The list 325x360 at (10, 85): 30px rows 312 wide, the scroll bar right of them */\r\n#ProbabilityTable .list {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 85px;\r\n	width: 325px;\r\n	height: 360px;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#ProbabilityTable .rows {\r\n	width: 312px;\r\n}\r\n\r\n/* The item's paint: its colour, a line under it, left of it, at 232 and at its right */\r\n#ProbabilityTable .row {\r\n	position: relative;\r\n	width: 312px;\r\n	height: 30px;\r\n	box-sizing: border-box;\r\n	border-left: 1px solid #a5adce;\r\n	border-right: 1px solid #a5adce;\r\n	border-bottom: 1px solid #a5adce;\r\n}\r\n#ProbabilityTable .row::after {\r\n	content: '';\r\n	position: absolute;\r\n	left: 231px;\r\n	top: 0;\r\n	width: 1px;\r\n	height: 29px;\r\n	background: #a5adce;\r\n}\r\n/* The name 10px in, the odds right-aligned 10px from the right, both 7px down */\r\n#ProbabilityTable .row .name,\r\n#ProbabilityTable .row .value {\r\n	position: absolute;\r\n	top: 0;\r\n	height: 29px;\r\n	line-height: 30px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n#ProbabilityTable .row .name {\r\n	left: 10px;\r\n	width: 221px;\r\n}\r\n#ProbabilityTable .row .value {\r\n	left: 232px;\r\n	width: 68px;\r\n	text-align: right;\r\n}\r\n#ProbabilityTable .row .found {\r\n	color: #ff0000;\r\n}\r\n";
 }));
 // src/UI/Components/ProbabilityTable/ProbabilityTable.js
 /**
@@ -265853,7 +265851,7 @@ var init_ProbabilityTable = __esmMin((() => {
 	ROW_HEIGHT$2 = 30;
 	ProbabilityTable = new GUIComponent("ProbabilityTable", ProbabilityTable_default$1);
 	ProbabilityTable.render = () => ProbabilityTable_default$2;
-	/** m_itemId */
+	/** the item id */
 	ProbabilityTable.itemId = 0;
 	_rows$1 = [];
 	_selected$3 = -1;
@@ -265890,7 +265888,7 @@ var init_ProbabilityTable = __esmMin((() => {
 		drawFrame(q(".frame"));
 	};
 	/**
-	* OnInit: right of the item's description, else in the middle of the screen
+	* Right of the item's description, else in the middle of the screen
 	*/
 	ProbabilityTable.onAppend = function onAppend() {
 		const left = Math.round(Renderer.width / 2);
@@ -265930,7 +265928,7 @@ var init_ProbabilityTable = __esmMin((() => {
 		if (anchor) placeBeside(this._host, anchor, Renderer.width, Renderer.height);
 	};
 	/**
-	* SetItem: the item's name over the list, its package's rows
+	* The item's name over the list, its package's rows
 	*
 	* @param {number} itemId
 	*/
@@ -265997,7 +265995,7 @@ function _escapeHTML$1(text) {
 }
 /**
 * UM_ITEMEXPLANATION: the help button only for a box sold for cash
-* (CPaidPackageItemMgr::IsPaidItem; UIButton::Enable hides it otherwise),
+* (the button is hidden otherwise),
 * and the probability table of another item closes. Older clients have
 * neither the button nor the ProbabilityInfo files.
 *
@@ -266591,7 +266589,7 @@ function openNavigation(info, name) {
 /**
 * URL: the client opens it with the system's browser; here a new tab,
 * web addresses only. The client splits the link's info at its commas
-* (SplitTextLinkArguments) and opens the first part (Activate: GetLine(0)),
+* and opens the first part,
 * so a comma ends the address there too.
 *
 * @param {string} info
@@ -266601,7 +266599,7 @@ function openUrl(info) {
 	if (/^https?:\/\//i.test(url)) window.open(url, "_blank", "noopener,noreferrer");
 }
 /**
-* Quest: the quest window on that quest (CRenewQuestMgr::ShowQuestInfo).
+* Quest: the quest window on that quest.
 * Looked up when clicked: the quest window imports the windows that use
 * these links.
 *
@@ -266614,7 +266612,7 @@ function openQuest(info) {
 	if (typeof Quest.showQuestInfo === "function") Quest.showQuestInfo(questID);
 }
 /**
-* Tip: the tip box on that tip (UITipboxWnd::ShowTip). Looked up when
+* Tip: the tip box on that tip. Looked up when
 * clicked: the tip box uses these links.
 *
 * @param {string} info - the tip id
@@ -266626,7 +266624,7 @@ function openTip(info) {
 	if (typeof TipBox.showTip === "function") TipBox.showTip(id);
 }
 /**
-* A tip tag in a chat line (UIItemTagButton with a tip): the tip box on
+* A tip tag in a chat line (an item tag button with a tip): the tip box on
 * that tip
 *
 * @param {MouseEvent} event
@@ -268182,18 +268180,18 @@ var init_ViewCameraInfo$2 = __esmMin((() => {
 // src/UI/Components/ViewCameraInfo/ViewCameraInfo.css?raw
 var ViewCameraInfo_default$1;
 var init_ViewCameraInfo$1 = __esmMin((() => {
-	ViewCameraInfo_default$1 = "/*\r\n * UIViewCameraInfoWnd (WID_VIEWCAMERAINFOWND): 150x100, cleared to the colour\r\n * key (nothing drawn), three red lines from (10, 10), 15 apart. The lines sit\r\n * 2px lower here: the client's text cell starts lower than a 12px CSS line\r\n * (measured: capitals from y 13, 28, 43 in Ragexe).\r\n */\r\n:host {\r\n	position: absolute;\r\n	pointer-events: none;\r\n}\r\n#ViewCameraInfo {\r\n	position: relative;\r\n	width: 150px;\r\n	height: 100px;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	font-weight: bold;\r\n	color: #ff0000;\r\n	white-space: pre;\r\n}\r\n#ViewCameraInfo .line {\r\n	position: absolute;\r\n	left: 10px;\r\n	height: 12px;\r\n	line-height: 12px;\r\n}\r\n#ViewCameraInfo .range {\r\n	top: 12px;\r\n}\r\n#ViewCameraInfo .rotation {\r\n	top: 27px;\r\n}\r\n#ViewCameraInfo .latitude {\r\n	top: 42px;\r\n}\r\n";
+	ViewCameraInfo_default$1 = "/*\r\n * The view camera info window (WID_VIEWCAMERAINFOWND): 150x100, cleared to the colour\r\n * key (nothing drawn), three red lines from (10, 10), 15 apart. The lines sit\r\n * 2px lower here: the client's text cell starts lower than a 12px CSS line\r\n * (measured: capitals from y 13, 28, 43 in Ragexe).\r\n */\r\n:host {\r\n	position: absolute;\r\n	pointer-events: none;\r\n}\r\n#ViewCameraInfo {\r\n	position: relative;\r\n	width: 150px;\r\n	height: 100px;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	font-weight: bold;\r\n	color: #ff0000;\r\n	white-space: pre;\r\n}\r\n#ViewCameraInfo .line {\r\n	position: absolute;\r\n	left: 10px;\r\n	height: 12px;\r\n	line-height: 12px;\r\n}\r\n#ViewCameraInfo .range {\r\n	top: 12px;\r\n}\r\n#ViewCameraInfo .rotation {\r\n	top: 27px;\r\n}\r\n#ViewCameraInfo .latitude {\r\n	top: 42px;\r\n}\r\n";
 }));
 // src/UI/Components/ViewCameraInfo/CameraLines.js
 /**
 * UI/Components/ViewCameraInfo/CameraLines.js
 *
-* UIViewCameraInfoWnd::Paint's text
+* The text of the camera info window
 *
 * This file is part of ROBrowser, (http://www.robrowser.com/).
 */
 /**
-* FormatString("%4.3f"): three decimals, at least four characters
+* Three decimals, at least four characters
 *
 * @param {number} value
 * @return {string}
@@ -268217,7 +268215,7 @@ function cameraLines(view) {
 // src/UI/Components/ViewCameraInfo/ViewCameraInfo.js
 /**
 * EnsureWindow: 200px from the screen's right edge, 200 down. (The client puts
-* it 20px under the full-screen map, UIMiniMapWnd, when that one is open; it
+* it 20px under the full-screen map when that one is open; it
 * is not the corner minimap, and roBrowser has no such window.)
 */
 function place$4() {
@@ -268328,7 +268326,7 @@ function parseSetCamera(args, current) {
 	return view;
 }
 /**
-* The window comes back on every map while it is on (CGameMode's map start)
+* The window comes back on every map while it is on
 */
 function onMapStart() {
 	if (SessionStorage_default.showCameraInfo) ViewCameraInfo_default.append();
@@ -268649,7 +268647,7 @@ var init_TalkType_gen = __esmMin((() => {
 	};
 }));
 // src/Renderer/Effects/RagEffect/ServiceOptions.js
-/** the client's defaults for its listed options (on and off), as LoadGameSettings stores them */
+/** the client's defaults for its listed options (on and off), as it stores them on loading the file */
 function clientDefaults() {
 	const out = /* @__PURE__ */ new Map();
 	for (const name of [
@@ -268733,7 +268731,7 @@ function loadServiceOptions(loadFile, saved = () => []) {
 	}, () => {});
 }
 /**
-* ServiceOptions::Get: false for an option the file does not list
+* Gets an option: false for an option the file does not list
 *
 * @param {number} id TT_ id
 * @return {number} 1 or 0
@@ -269144,7 +269142,7 @@ var init_AgencyJoinRequest$2 = __esmMin((() => {
 // src/UI/Components/AdventurerAgency/AgencyJoinRequest.css?raw
 var AgencyJoinRequest_default$1;
 var init_AgencyJoinRequest$1 = __esmMin((() => {
-	AgencyJoinRequest_default$1 = "/*\r\n * UIRequestJoinPartyWnd: 220x160 on bg_agency_admit, controls placed by\r\n * OnCreate.\r\n */\r\n#AgencyJoinRequest {\r\n	width: 220px;\r\n	height: 160px;\r\n}\r\n\r\n/* The job's icon, its name as tooltip, the level centred under it */\r\n#AgencyJoinRequest .job {\r\n	position: absolute;\r\n	left: 12px;\r\n	top: 29px;\r\n	width: 25px;\r\n	height: 25px;\r\n	background-repeat: no-repeat;\r\n}\r\n#AgencyJoinRequest .level {\r\n	top: 56px;\r\n	height: 14px;\r\n	line-height: 14px;\r\n}\r\n\r\n/* UITextViewer: lines 18px apart from (3, 4) */\r\n#AgencyJoinRequest .details,\r\n#AgencyJoinRequest .blockText {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	padding: 2px 3px 0;\r\n	overflow: hidden;\r\n	word-wrap: break-word;\r\n}\r\n#AgencyJoinRequest .details {\r\n	left: 43px;\r\n	top: 30px;\r\n	width: 167px;\r\n	height: 60px;\r\n	line-height: 18px;\r\n}\r\n#AgencyJoinRequest .details.wrapped {\r\n	top: 20px;\r\n}\r\n#AgencyJoinRequest .blockText {\r\n	left: 31px;\r\n	top: 81px;\r\n	width: 182px;\r\n	height: 47px;\r\n	line-height: 15px;\r\n	background: #bcc6d7;\r\n}\r\n\r\n/* UICheckBox: btn_block_on / _off */\r\n#AgencyJoinRequest .block {\r\n	position: absolute;\r\n	left: 7px;\r\n	top: 81px;\r\n	width: 24px;\r\n	height: 47px;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n\r\n#AgencyJoinRequest .basic {\r\n	top: 136px;\r\n}\r\n#AgencyJoinRequest .accept {\r\n	left: 122px;\r\n}\r\n#AgencyJoinRequest .refuse {\r\n	left: 169px;\r\n}\r\n";
+	AgencyJoinRequest_default$1 = "/*\r\n * The join party request window: 220x160 on bg_agency_admit, controls placed as\r\n * the client places them.\r\n */\r\n#AgencyJoinRequest {\r\n	width: 220px;\r\n	height: 160px;\r\n}\r\n\r\n/* The job's icon, its name as tooltip, the level centred under it */\r\n#AgencyJoinRequest .job {\r\n	position: absolute;\r\n	left: 12px;\r\n	top: 29px;\r\n	width: 25px;\r\n	height: 25px;\r\n	background-repeat: no-repeat;\r\n}\r\n#AgencyJoinRequest .level {\r\n	top: 56px;\r\n	height: 14px;\r\n	line-height: 14px;\r\n}\r\n\r\n/* The text box: lines 18px apart from (3, 4) */\r\n#AgencyJoinRequest .details,\r\n#AgencyJoinRequest .blockText {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	padding: 2px 3px 0;\r\n	overflow: hidden;\r\n	word-wrap: break-word;\r\n}\r\n#AgencyJoinRequest .details {\r\n	left: 43px;\r\n	top: 30px;\r\n	width: 167px;\r\n	height: 60px;\r\n	line-height: 18px;\r\n}\r\n#AgencyJoinRequest .details.wrapped {\r\n	top: 20px;\r\n}\r\n#AgencyJoinRequest .blockText {\r\n	left: 31px;\r\n	top: 81px;\r\n	width: 182px;\r\n	height: 47px;\r\n	line-height: 15px;\r\n	background: #bcc6d7;\r\n}\r\n\r\n/* The check box: btn_block_on / _off */\r\n#AgencyJoinRequest .block {\r\n	position: absolute;\r\n	left: 7px;\r\n	top: 81px;\r\n	width: 24px;\r\n	height: 47px;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n\r\n#AgencyJoinRequest .basic {\r\n	top: 136px;\r\n}\r\n#AgencyJoinRequest .accept {\r\n	left: 122px;\r\n}\r\n#AgencyJoinRequest .refuse {\r\n	left: 169px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyJoinRequest.js
 var MSI$11, WIDTH$9, HEIGHT$16, AgencyJoinRequest, _request, _pending$4, _blocked, _block, AgencyJoinRequest_default;
@@ -269198,7 +269196,7 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		tooltips(frame, root.querySelector(".overlay"));
 	};
 	/**
-	* UICheckBox::SetChecked
+	* Check or uncheck the block box
 	*
 	* @param {boolean} value
 	*/
@@ -269207,7 +269205,7 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		paintImage(this.getRoot().querySelector(".block"), `${AGENCY_PATH}btn_block_${_block ? "on" : "off"}.bmp`);
 	};
 	/**
-	* UIRequestJoinPartyMgr::Add: shown at once if nothing else is, else queued;
+	* Shown at once if nothing else is, else queued;
 	* a blocked account is ignored
 	*
 	* @param {object} request - { CID, AID, name, level, job }
@@ -269267,7 +269265,7 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		this.advance();
 	};
 	/**
-	* UIRequestJoinPartyMgr::Advance: the next request not blocked, or close
+	* The next request not blocked, or close
 	*/
 	AgencyJoinRequest.advance = function advance() {
 		while (_pending$4.length) {
@@ -269307,12 +269305,12 @@ var init_AgencyJoinRequest = __esmMin((() => {
 	AgencyJoinRequest_default = UIManager.addComponent(AgencyJoinRequest);
 }));
 // src/Engine/MapEngine/PartyMemberEffect.js
-/** @return {boolean} CWorld::isPKZone || CWorld::isEventPVPMode */
+/** @return {boolean} isPKZone || isEventPVPMode */
 function inPkZone() {
 	return !!(SessionStorage_default.mapState && (SessionStorage_default.mapState.isPKZone || SessionStorage_default.mapState.isEventPVPMode));
 }
 /**
-* EffectActor::LaunchEffect(EF_PARTY) unless the actor has one (HasId)
+* Launch EF_PARTY on the actor unless the actor has one (HasId)
 *
 * @param {number} aid
 */
@@ -269326,7 +269324,7 @@ function launchPartyEffect(aid) {
 	});
 }
 /**
-* CGameActor::ShowPartyMemberEffect: an actor that just came into view
+* Show the party member effect: an actor that just came into view
 *
 * @param {number} aid
 */
@@ -269334,7 +269332,7 @@ function showPartyMemberEffect(aid) {
 	if (inPkZone() && controller.isPartyAccount && controller.isPartyAccount(aid, false)) launchPartyEffect(aid);
 }
 /**
-* CSession's AddPartyMember: a member new to the list
+* Adding a party member: a member new to the list
 *
 * @param {number} aid
 */
@@ -269342,7 +269340,7 @@ function addPartyMemberEffect(aid) {
 	if (inPkZone()) launchPartyEffect(aid);
 }
 /**
-* AM_DELETE_EFFECT EF_PARTY on the members (ClearPartyMembers, a member leaving)
+* AM_DELETE_EFFECT EF_PARTY on the members (the party list cleared, a member leaving)
 *
 * @param {Array<number>} aids
 */
@@ -269590,7 +269588,7 @@ function onAgencyJoinRequest(pkt) {
 }
 /**
 * What came of a request to join through the Adventurer's Agency
-* (CGameMode::ReceivePartyJoinResult). The client reads the name at byte 2
+* The client reads the name at byte 2
 * as the party's and the one at 26 as the player's, so a leader is told
 * about the first and the one who asked about the second.
 *
@@ -270693,7 +270691,7 @@ var init_GuildStorageLog$2 = __esmMin((() => {
 // src/UI/Components/GuildStorageLog/GuildStorageLog.css?raw
 var GuildStorageLog_default$1;
 var init_GuildStorageLog$1 = __esmMin((() => {
-	GuildStorageLog_default$1 = "/*\r\n * UIGuild_Storage_Log: a 400x250 UIFrameWnd, its tabs and texts placed by\r\n * OnCreate and Paint.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#GuildStorageLog {\r\n	position: relative;\r\n	width: 400px;\r\n	height: 250px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#GuildStorageLog .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#GuildStorageLog .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#GuildStorageLog .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	background-repeat: repeat-x;\r\n}\r\n#GuildStorageLog .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#GuildStorageLog .titlebar .left {\r\n	left: 0;\r\n}\r\n#GuildStorageLog .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#GuildStorageLog .titlebar .right {\r\n	right: 0;\r\n}\r\n#GuildStorageLog .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#GuildStorageLog .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 4px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* UITabControl at (0, 17): three tabs of the same width, 20 high, the chosen\r\n   one filled with 0x2396C8 and open at the bottom */\r\n#GuildStorageLog .tab {\r\n	position: absolute;\r\n	top: 18px;\r\n	width: 67px;\r\n	height: 18px;\r\n	border: 1px solid #c6c6c6;\r\n	border-radius: 2px 2px 0 0;\r\n	background: white;\r\n	text-align: center;\r\n	line-height: 23px;\r\n	cursor: pointer;\r\n}\r\n#GuildStorageLog .tab[data-category='0'] {\r\n	left: 0;\r\n}\r\n#GuildStorageLog .tab[data-category='1'] {\r\n	left: 68px;\r\n}\r\n#GuildStorageLog .tab[data-category='2'] {\r\n	left: 136px;\r\n}\r\n#GuildStorageLog .tab.on {\r\n	background: #2194ce;\r\n	border-bottom-color: #2194ce;\r\n}\r\n\r\n/* MSI_GUILD_STORAGE_LOG_CAUTION at (234, 23), red, 11px */\r\n#GuildStorageLog .caution {\r\n	position: absolute;\r\n	left: 234px;\r\n	top: 23px;\r\n	font-size: 11px;\r\n	color: red;\r\n	white-space: nowrap;\r\n}\r\n\r\n/* The column headings at y 47 */\r\n#GuildStorageLog .head {\r\n	position: absolute;\r\n	top: 48px;\r\n	white-space: nowrap;\r\n}\r\n#GuildStorageLog .head.inout {\r\n	left: 6px;\r\n}\r\n#GuildStorageLog .head.item {\r\n	left: 70px;\r\n}\r\n#GuildStorageLog .head.count {\r\n	left: 150px;\r\n}\r\n#GuildStorageLog .head.name {\r\n	left: 200px;\r\n}\r\n#GuildStorageLog .head.time {\r\n	left: 320px;\r\n}\r\n\r\n/* Ten rows from y 60, 15 apart: in.bmp or out.bmp at x 6, then the item\r\n   (x 50), the amount (x 150), who (x 190) and when (x 280), each cut to its\r\n   width */\r\n#GuildStorageLog .rows {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 60px;\r\n	right: 0;\r\n	height: 150px;\r\n}\r\n#GuildStorageLog .row {\r\n	position: relative;\r\n	height: 15px;\r\n	line-height: 15px;\r\n}\r\n#GuildStorageLog .row.broken {\r\n	color: red;\r\n}\r\n#GuildStorageLog .row .icon {\r\n	position: absolute;\r\n	left: 6px;\r\n	top: 0;\r\n	width: 32px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n}\r\n#GuildStorageLog .row .icon.out {\r\n	height: 10px;\r\n}\r\n#GuildStorageLog .row .cell {\r\n	position: absolute;\r\n	top: 1px;\r\n	overflow: hidden;\r\n	white-space: nowrap;\r\n	text-overflow: ellipsis;\r\n}\r\n#GuildStorageLog .row .item {\r\n	left: 50px;\r\n	width: 100px;\r\n}\r\n/* The client gives the amount 20px, which cuts \"120\" to \"1...\"; it gets\r\n   the room up to the next column here */\r\n#GuildStorageLog .row .count {\r\n	left: 150px;\r\n	width: 40px;\r\n}\r\n#GuildStorageLog .row .name {\r\n	left: 190px;\r\n	width: 80px;\r\n}\r\n#GuildStorageLog .row .time {\r\n	left: 280px;\r\n	width: 120px;\r\n}\r\n\r\n/* DrawButtonBar(2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */\r\n#GuildStorageLog .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 29px;\r\n}\r\n#GuildStorageLog .btnbar .piece {\r\n	width: 21px;\r\n	height: 29px;\r\n}\r\n#GuildStorageLog .btnbar .left {\r\n	left: 0;\r\n}\r\n#GuildStorageLog .btnbar .mid {\r\n	left: 21px;\r\n	right: 21px;\r\n	width: auto;\r\n}\r\n#GuildStorageLog .btnbar .right {\r\n	right: 0;\r\n}\r\n\r\n/* Previous at (160, 229), the page at (175, 228), next at (215, 229),\r\n   close at (350, 225) */\r\n#GuildStorageLog .btn {\r\n	position: absolute;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#GuildStorageLog .btn.prev {\r\n	left: 160px;\r\n	top: 229px;\r\n	width: 14px;\r\n	height: 9px;\r\n}\r\n#GuildStorageLog .btn.next {\r\n	left: 215px;\r\n	top: 229px;\r\n	width: 14px;\r\n	height: 9px;\r\n}\r\n#GuildStorageLog .btn.close {\r\n	left: 350px;\r\n	top: 225px;\r\n	width: 42px;\r\n	height: 20px;\r\n}\r\n#GuildStorageLog .page {\r\n	position: absolute;\r\n	left: 175px;\r\n	top: 229px;\r\n	white-space: nowrap;\r\n}\r\n";
+	GuildStorageLog_default$1 = "/*\r\n * The guild storage log: a 400x250 frame window, its tabs and texts placed by\r\n * its creation and paint code.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#GuildStorageLog {\r\n	position: relative;\r\n	width: 400px;\r\n	height: 250px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#GuildStorageLog .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n}\r\n\r\n/* the title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#GuildStorageLog .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#GuildStorageLog .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	background-repeat: repeat-x;\r\n}\r\n#GuildStorageLog .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#GuildStorageLog .titlebar .left {\r\n	left: 0;\r\n}\r\n#GuildStorageLog .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#GuildStorageLog .titlebar .right {\r\n	right: 0;\r\n}\r\n#GuildStorageLog .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#GuildStorageLog .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 4px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* The tab control at (0, 17): three tabs of the same width, 20 high, the chosen\r\n   one filled with 0x2396C8 and open at the bottom */\r\n#GuildStorageLog .tab {\r\n	position: absolute;\r\n	top: 18px;\r\n	width: 67px;\r\n	height: 18px;\r\n	border: 1px solid #c6c6c6;\r\n	border-radius: 2px 2px 0 0;\r\n	background: white;\r\n	text-align: center;\r\n	line-height: 23px;\r\n	cursor: pointer;\r\n}\r\n#GuildStorageLog .tab[data-category='0'] {\r\n	left: 0;\r\n}\r\n#GuildStorageLog .tab[data-category='1'] {\r\n	left: 68px;\r\n}\r\n#GuildStorageLog .tab[data-category='2'] {\r\n	left: 136px;\r\n}\r\n#GuildStorageLog .tab.on {\r\n	background: #2194ce;\r\n	border-bottom-color: #2194ce;\r\n}\r\n\r\n/* MSI_GUILD_STORAGE_LOG_CAUTION at (234, 23), red, 11px */\r\n#GuildStorageLog .caution {\r\n	position: absolute;\r\n	left: 234px;\r\n	top: 23px;\r\n	font-size: 11px;\r\n	color: red;\r\n	white-space: nowrap;\r\n}\r\n\r\n/* The column headings at y 47 */\r\n#GuildStorageLog .head {\r\n	position: absolute;\r\n	top: 48px;\r\n	white-space: nowrap;\r\n}\r\n#GuildStorageLog .head.inout {\r\n	left: 6px;\r\n}\r\n#GuildStorageLog .head.item {\r\n	left: 70px;\r\n}\r\n#GuildStorageLog .head.count {\r\n	left: 150px;\r\n}\r\n#GuildStorageLog .head.name {\r\n	left: 200px;\r\n}\r\n#GuildStorageLog .head.time {\r\n	left: 320px;\r\n}\r\n\r\n/* Ten rows from y 60, 15 apart: in.bmp or out.bmp at x 6, then the item\r\n   (x 50), the amount (x 150), who (x 190) and when (x 280), each cut to its\r\n   width */\r\n#GuildStorageLog .rows {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 60px;\r\n	right: 0;\r\n	height: 150px;\r\n}\r\n#GuildStorageLog .row {\r\n	position: relative;\r\n	height: 15px;\r\n	line-height: 15px;\r\n}\r\n#GuildStorageLog .row.broken {\r\n	color: red;\r\n}\r\n#GuildStorageLog .row .icon {\r\n	position: absolute;\r\n	left: 6px;\r\n	top: 0;\r\n	width: 32px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n}\r\n#GuildStorageLog .row .icon.out {\r\n	height: 10px;\r\n}\r\n#GuildStorageLog .row .cell {\r\n	position: absolute;\r\n	top: 1px;\r\n	overflow: hidden;\r\n	white-space: nowrap;\r\n	text-overflow: ellipsis;\r\n}\r\n#GuildStorageLog .row .item {\r\n	left: 50px;\r\n	width: 100px;\r\n}\r\n/* The client gives the amount 20px, which cuts \"120\" to \"1...\"; it gets\r\n   the room up to the next column here */\r\n#GuildStorageLog .row .count {\r\n	left: 150px;\r\n	width: 40px;\r\n}\r\n#GuildStorageLog .row .name {\r\n	left: 190px;\r\n	width: 80px;\r\n}\r\n#GuildStorageLog .row .time {\r\n	left: 280px;\r\n	width: 120px;\r\n}\r\n\r\n/* The button bar 2: btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */\r\n#GuildStorageLog .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 29px;\r\n}\r\n#GuildStorageLog .btnbar .piece {\r\n	width: 21px;\r\n	height: 29px;\r\n}\r\n#GuildStorageLog .btnbar .left {\r\n	left: 0;\r\n}\r\n#GuildStorageLog .btnbar .mid {\r\n	left: 21px;\r\n	right: 21px;\r\n	width: auto;\r\n}\r\n#GuildStorageLog .btnbar .right {\r\n	right: 0;\r\n}\r\n\r\n/* Previous at (160, 229), the page at (175, 228), next at (215, 229),\r\n   close at (350, 225) */\r\n#GuildStorageLog .btn {\r\n	position: absolute;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#GuildStorageLog .btn.prev {\r\n	left: 160px;\r\n	top: 229px;\r\n	width: 14px;\r\n	height: 9px;\r\n}\r\n#GuildStorageLog .btn.next {\r\n	left: 215px;\r\n	top: 229px;\r\n	width: 14px;\r\n	height: 9px;\r\n}\r\n#GuildStorageLog .btn.close {\r\n	left: 350px;\r\n	top: 225px;\r\n	width: 42px;\r\n	height: 20px;\r\n}\r\n#GuildStorageLog .page {\r\n	position: absolute;\r\n	left: 175px;\r\n	top: 229px;\r\n	white-space: nowrap;\r\n}\r\n";
 }));
 // src/UI/Components/GuildStorageLog/GuildStorageLog.js
 /**
@@ -270758,7 +270756,7 @@ var init_GuildStorageLog = __esmMin((() => {
 		root.querySelector(".btn.close").addEventListener("click", () => this.remove());
 	};
 	/**
-	* CGameMode::ReceiveGuildStorageLog: entries come until a final packet,
+	* Entries come until a final packet,
 	* which opens the window on them
 	*
 	* @param {object} pkt - PACKET.ZC.ACK_GUILDSTORAGE_LOG
@@ -271736,7 +271734,7 @@ var init_ShortCut = __esmMin((() => {
 		ShortCut.onDelay(ID, delay);
 	};
 	/**
-	* Check whether a skill request is ready (100ms early-send tolerance, matches CSession::IsRequestReady).
+	* Check whether a skill request is ready (100ms early-send tolerance, matches the client).
 	*
 	* @param {number} skillId
 	* @param {number} [now]
@@ -272155,7 +272153,7 @@ function onGuildMemberStatus(pkt) {
 	updateOnlineCount();
 }
 /**
-* GuildInfo::UpdateOnlineMemberCount: a member list, once one came, counts
+* A member list, once one came, counts
 * the members online as they log in and out (the battleground queue checks it)
 */
 function updateOnlineCount() {
@@ -274170,7 +274168,7 @@ var init_PCGoldTimer$3 = __esmMin((() => {
 // src/UI/Components/PCGoldTimer/PCGoldTimer.css?raw
 var PCGoldTimer_default$1;
 var init_PCGoldTimer$2 = __esmMin((() => {
-	PCGoldTimer_default$1 = "/* UIWindowMgr::EnsureWindow: 292px from the right edge (left of the cash shop button), 11px down */\r\n:host {\r\n	right: 238px;\r\n	top: 11px;\r\n	width: 54px;\r\n	height: 49px;\r\n}\r\n\r\n#PCGoldTimer {\r\n	position: absolute;\r\n	width: 54px;\r\n	height: 49px;\r\n}\r\n\r\n#PCGoldTimer .container {\r\n	width: 54px;\r\n	height: 49px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	padding: 0;\r\n	/* UIMileageWnd::Paint: white outlined in black, 12px */\r\n	color: white;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	line-height: 14px;\r\n	text-shadow:\r\n		-1px 0 black,\r\n		1px 0 black,\r\n		0 -1px black,\r\n		0 1px black;\r\n}\r\n\r\n/* centred, 15px down */\r\n#PCGoldTimer .timer-text-value {\r\n	position: absolute;\r\n	top: 15px;\r\n	left: 0;\r\n	right: 0;\r\n	text-align: center;\r\n	white-space: pre;\r\n}\r\n\r\n/* 9px from the right, 16px from the bottom */\r\n#PCGoldTimer .total-points-value {\r\n	position: absolute;\r\n	bottom: 2px;\r\n	right: 9px;\r\n}\r\n";
+	PCGoldTimer_default$1 = "/* The window's place: 292px from the right edge (left of the cash shop button), 11px down */\r\n:host {\r\n	right: 238px;\r\n	top: 11px;\r\n	width: 54px;\r\n	height: 49px;\r\n}\r\n\r\n#PCGoldTimer {\r\n	position: absolute;\r\n	width: 54px;\r\n	height: 49px;\r\n}\r\n\r\n#PCGoldTimer .container {\r\n	width: 54px;\r\n	height: 49px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	padding: 0;\r\n	/* White outlined in black, 12px */\r\n	color: white;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	line-height: 14px;\r\n	text-shadow:\r\n		-1px 0 black,\r\n		1px 0 black,\r\n		0 -1px black,\r\n		0 1px black;\r\n}\r\n\r\n/* centred, 15px down */\r\n#PCGoldTimer .timer-text-value {\r\n	position: absolute;\r\n	top: 15px;\r\n	left: 0;\r\n	right: 0;\r\n	text-align: center;\r\n	white-space: pre;\r\n}\r\n\r\n/* 9px from the right, 16px from the bottom */\r\n#PCGoldTimer .total-points-value {\r\n	position: absolute;\r\n	bottom: 2px;\r\n	right: 9px;\r\n}\r\n";
 }));
 // src/DB/Map/MapState.js
 var MapState_default;
@@ -274330,7 +274328,7 @@ var init_PCGoldTimer$1 = __esmMin((() => {
 		hideButtonTooltip();
 	};
 	/**
-	* UIMileageWnd::Paint: the time left in the hour as "%02d : %02d", counting whole seconds,
+	* The time left in the hour as "%02d : %02d", counting whole seconds,
 	* or "-- : --" once the points are full
 	*
 	* @param {number} point
@@ -276226,7 +276224,7 @@ function rotateLatLon(px, py, pz, cosLat, sinLat, cosLon, sinLon) {
 	];
 }
 /**
-* Build the 3D cylinder band (official PP_3DCYLINDER / RenderArcBand):
+* Build the 3D cylinder band (official PP_3DCYLINDER):
 * inner ring at local y = 0 (v = 1), outer ring at local y = -heightSize (v = 0),
 * rotated by MakeXRotation(latitude) then AppendYRotation(longitude), translated by
 * offsetUp and Upward(travel, transform).
@@ -279109,7 +279107,7 @@ void main(void) {
 }));
 // src/Renderer/Effects/RagEffect/PrimRenderQueue.js
 /**
-* CRenderer::SubmitAuxiliaryPrimitive: a LightmappedCommand (vertices with u, v and lightU, lightV),
+* An auxiliary primitive: a lightmapped command (vertices with u, v and lightU, lightV),
 * a triangle strip unless primitiveType says a list (D3DPT_TRIANGLELIST, 4)
 *
 * @param {object} command { vertices, vertexCount, texture, lightmap, primitiveType }
@@ -279157,15 +279155,15 @@ function submitOverUI(callback) {
 	}
 }
 /**
-* The sort key CRenderer::Submit gives: the first vertex's rhw, or the mean of
-* the first two (DepthPrimitive; std::sort puts the smallest rhw, the
+* The sort key the client's renderer gives: the first vertex's rhw, or the mean of
+* the first two (for depth-sorted primitives; std::sort puts the smallest rhw, the
 * farthest, first)
 */
 function rhwKey(v, average) {
 	return average ? (v[0].rhw - v[1].rhw) * .5 + v[1].rhw : v[0].rhw;
 }
 /**
-* CRenderer::Submit: the queue for the flags, and whether its key is the
+* The queue for the flags, and whether its key is the
 * two vertices' mean
 *
 * @return {Array} [Queue, average]
@@ -279187,7 +279185,7 @@ function pickQueue(flags, depthFlags = 1) {
 	return [(depthFlags & 255) === 1 ? q.alpha : q.alphaNoDepthTest, false];
 }
 /**
-* CRenderer::SubmitTriangle
+* Submit a triangle
 *
 * @param {object} triangle see createTriangle; copied, so it can be reused
 * @param {number} flags RSF_*
@@ -279198,7 +279196,7 @@ function submitTriangle(triangle, flags) {
 	queue.push(triangle, rhwKey(triangle.vertices, average));
 }
 /**
-* CRenderer::Submit of a RenderPrimitive: a quad of 4 screen vertices drawn as
+* Submit a render primitive: a quad of 4 screen vertices drawn as
 * a triangle strip (0 1 2, 1 2 3), with its own blend
 *
 * @param {object} primitive { vertices, texture, sourceBlend, destinationBlend }
@@ -279221,7 +279219,7 @@ function submitPrimitive(primitive, flags) {
 	]);
 }
 /**
-* CRenderer::Submit of a RenderCommand: a triangle list of vertexCount vertices
+* Submit a render command: a triangle list of vertexCount vertices
 * (the cooldown overlay)
 *
 * @param {object} command { vertices, vertexCount, texture }
@@ -279249,7 +279247,7 @@ function textureLoading(name) {
 	return !!name && _textures$7.has(name) && _textures$7.get(name) === null;
 }
 /**
-* Start loading a texture the way g_texMgr.Load names it ("effect\\ring_blue.tga",
+* Start loading a texture the way the client's texture manager names it ("effect\\ring_blue.tga",
 * under data/texture/). Its name is what triangles carry.
 *
 * @param {string} name client path below data/texture/
@@ -279299,7 +279297,7 @@ function registerTexture(name, image) {
 	_sizes.set(name, [image.width, image.height]);
 	if (_gl$2) uploadImage(name);
 }
-/** DeviceOwnerDX9::AdjustTextureDimensions' rounding: the next power of two */
+/** The client's texture dimension rounding: the next power of two */
 function powerOfTwo$1(value) {
 	let size = 1;
 	while (size < value) size *= 2;
@@ -279355,15 +279353,15 @@ function clearQueues() {
 	hideOverlay$1();
 }
 /**
-* Draw every queued triangle in CRendererDX9::DrawQueues order, then empty the queues
+* Draw every queued triangle in the client's queue order, then empty the queues
 *
 * @param {object} gl context
 * @param {object} screen the viewport the vertices were projected to (CppRuntime viewport)
 * @param {object} fog
-* @param {boolean} [twoPass] the map's RSW flag (CRenderer::twoPass)
+* @param {boolean} [twoPass] the map's RSW flag (the client's two-pass flag)
 */
 /**
-* part: 'early' draws what the client draws before the actors' sprites (DrawAuxiliaryQueue, the topmost
+* part: 'early' draws what the client draws before the actors' sprites (the auxiliary queue, the topmost
 * custom and alpha queues, the depth sorted alpha and additive queues), 'late' the rest after them; 'all' both.
 */
 function flush(gl, screen, fog, twoPass = false, part = "all") {
@@ -279526,7 +279524,7 @@ function flush(gl, screen, fog, twoPass = false, part = "all") {
 	gl.disableVertexAttribArray(attribute.aColor);
 }
 /**
-* What lies over roBrowser's windows (submitOverUI): drawn in DrawQueues order into a framebuffer of its
+* What lies over roBrowser's windows (submitOverUI): drawn in the client's queue order into a framebuffer of its
 * own, with no depth test (the client draws these last, on top), then shown over the windows by
 * UiOverlay. Nothing there: the overlay is hidden.
 *
@@ -279657,7 +279655,7 @@ function flushOverUI(gl, screen) {
 	gl.disableVertexAttribArray(attribute.aColor);
 }
 /**
-* DrawAuxiliaryQueue: sorted by texture then second texture, alpha blend, alpha ref 1, depth writes
+* The auxiliary queue: sorted by texture then second texture, alpha blend, alpha ref 1, depth writes
 * on, fog; the texture wraps, the second one clamps
 */
 function drawAuxiliary(gl, fogOn) {
@@ -279749,11 +279747,11 @@ function drawOutline(gl, lines) {
 	gl.bufferData(gl.ARRAY_BUFFER, lines, gl.STREAM_DRAW);
 	gl.drawArrays(gl.LINES, 0, lines.length / 10);
 }
-/** std::sort of a DepthPrimitive queue: smallest rhw (farthest) first, ties in submission order */
+/** std::sort of a depth-sorted queue: smallest rhw (farthest) first, ties in submission order */
 function sortQueue(queue) {
 	queue.entries.sort((a, b) => a.depth - b.depth);
 }
-/** WritesDepth: depthTest and commandMode both set */
+/** depthTest and commandMode both set */
 function writesDepth(entry) {
 	return (entry.depthFlags & 255) !== 0 && (entry.depthFlags & 65280) !== 0;
 }
@@ -279761,7 +279759,7 @@ function writesDepth(entry) {
 * @param {object} gl
 * @param {Queue} queue
 * @param {object} mode fog; sorted; custom (the triangle's blend) or src / dst;
-*   write (depth writes) or perCommandWrite (WritesDepth); ref and less (alpha
+*   write (depth writes) or perCommandWrite (writesDepth); ref and less (alpha
 *   test, ref 1 by default) or perCommandRef (1 if it writes depth, else ref);
 *   nearAlpha (queue_0234: alpha blend from depth 0.99); keep (draw it again);
 *   wrap (D3DTADDRESS_WRAP; the client's default is clamp)
@@ -279907,7 +279905,7 @@ uniform float uDepthOffset;
 
 void main(void) {
 	// distance in front of the camera (client units) from the client's depth:
-	// z = (d - 10) * 1.0067114 / d (CRenderer::Project)
+	// z = (d - 10) * 1.0067114 / d
 	float d  = 10.0 / max(1.0 - aPosition.z / 1.0067114, 1e-4);
 	// roBrowser's camera space is the client's divided by 5, looking along -z
 	float gz = -d * 0.2;
@@ -279943,7 +279941,7 @@ uniform vec3  uFogColor;
 void main(void) {
 	// TEXTURE_MODE_MODULATE_COLOR_AND_ALPHA, then the queue's alpha test
 	// (D3DCMP_GREATEREQUAL, or D3DCMP_LESS for a second pass)
-	// the auxiliary queue (DrawAuxiliaryQueue): stage 0 the texture alone, stage 1 times the second one
+	// the auxiliary queue: stage 0 the texture alone, stage 1 times the second one
 	fragColor = texture(uDiffuse, vTextureCoord.st) * (uUseLightmap ? texture(uLightmap, vLightCoord) : vColor);
 	float alpha = floor(fragColor.a * 255.0 + 0.5);
 	if (uAlphaLess ? alpha >= uAlphaRef : alpha < uAlphaRef) {
@@ -279964,7 +279962,7 @@ void main(void) {
 		}
 		/**
 		* @param {object} triangle
-		* @param {number} depth sort key: the rhw CRenderer::Submit keys it by (larger is nearer)
+		* @param {number} depth sort key: the rhw the client's renderer keys it by (larger is nearer)
 		* @param {Array<object>} [v] its three vertices (default triangle.vertices)
 		*/
 		push(triangle, depth, v = triangle.vertices) {
@@ -280071,7 +280069,7 @@ void main(void) {
 // src/Renderer/Effects/RagEffect/SpriteResource.js
 /**
 * @param {function(string, function(object), function())} load Client.loadFile (roBrowser's parsed SPR / ACT)
-* @param {function(string, object): object} texture registers an image, returns a CTexture handle
+* @param {function(string, object): object} texture registers an image, returns a texture handle
 * @param {function(object, number): HTMLCanvasElement} frameImage a frame of a parsed SPR as an image
 */
 function bindSpriteLoader(load, texture, frameImage) {
@@ -280080,7 +280078,7 @@ function bindSpriteLoader(load, texture, frameImage) {
 	_frameImage = frameImage;
 }
 /**
-* CActRes::ReCalcClipXY's RelativeCoordinate, in the client's single precision: with a scale like
+* A cell's relative coordinate, in the client's single precision: with a scale like
 * 0.2, (-29 - 24 * 0.2) / 0.2 is -168.99999... in double but rounds to -169 in float, and the
 * truncation keeps that pixel
 */
@@ -280096,7 +280094,7 @@ function relativeCoordinate(position, extent, scale) {
 * pixels are no longer the file's. Palette frames are indexes (magenta made 0),
 * colour frames RGBA bytes top row first (the file has A, B, G, R from the
 * bottom row), both centred in a power-of-two square. As the client's
-* CSprRes::Load, here the frame's own size, in RGBA, top row first; index 0
+* As the client loads it, here the frame's own size, in RGBA, top row first; index 0
 * and magenta clear.
 *
 * @param {object} spr compiled SPR
@@ -280136,7 +280134,7 @@ function compiledFrameImage(spr, index) {
 	};
 }
 /**
-* CSprRes from roBrowser's SPR, as its file manager hands it back (compiled) or
+* A sprite resource from roBrowser's SPR, as its file manager hands it back (compiled) or
 * as read from the file
 *
 * @param {string} name client path below data/sprite/
@@ -280169,10 +280167,10 @@ function makeSprite(name, spr) {
 	};
 }
 /**
-* CActRes from roBrowser's ACT, its cells placed against the sprite's images
+* An action resource from roBrowser's ACT, its cells placed against the sprite's images
 *
 * @param {ACT} act
-* @param {object} sprite CSprRes
+* @param {object} sprite the sprite resource
 */
 function makeAction(act, sprite) {
 	const animations = act.actions.map((action) => action.animations.map((animation) => {
@@ -280259,10 +280257,10 @@ function spriteLoading(actionName, spriteName) {
 	return _loading$3.has(actionName) || _loading$3.has(spriteName);
 }
 /**
-* CRenderObject::GetSprite
+* The sprite of an effect object
 *
 * @param {string} name
-* @return {object|null} CSprRes once loaded
+* @return {object|null} the sprite resource once loaded
 */
 function getSprite(name) {
 	if (!name) return null;
@@ -280277,11 +280275,11 @@ function getSprite(name) {
 	return null;
 }
 /**
-* CRenderObject::GetActRes: the action once it and its sprite are loaded
+* The action once it and its sprite are loaded
 *
 * @param {string} actionName
 * @param {string} spriteName
-* @return {object|null} CActRes
+* @return {object|null} the action resource
 */
 function getAction(actionName, spriteName) {
 	if (!actionName) return null;
@@ -280436,10 +280434,10 @@ function fromParsedStr(str, texMgr, makeStruct) {
 	return data;
 }
 /**
-* CEZeffectRes::Load
+* Load the resource
 *
 * @param {ArrayBuffer|object} buffer the .str file, or roBrowser's parse of it (Client.loadFile)
-* @param {object} texMgr g_texMgr, which loads the clips' textures
+* @param {object} texMgr the texture manager, which loads the clips' textures
 * @param {function} makeStruct CppRuntime's, for EZeffectTransform values
 * @return {object|null} EZeffectData { maximumFrame, fps, clipCount, clips }
 */
@@ -280502,7 +280500,7 @@ var init_EZeffectResource = __esmMin((() => {
 			this.textures = [];
 		}
 		/**
-		* EZeffectClip::Texture: "effect\\<name>", .bmp when it has no extension
+		* The clip's texture: "effect\\<name>", .bmp when it has no extension
 		*
 		* @param {number} index
 		* @param {string} [prefix]
@@ -280560,7 +280558,7 @@ var init_CooldownOwner = __esmMin((() => {
 		ClearEdges() {
 			this.edges.clear();
 		}
-		/** std::map::insert: an edge already there stays */
+		/** an edge already there stays */
 		AddEdge(key, origin, radius, increasing) {
 			if (!this.edges.has(key)) this.edges.set(key, {
 				origin,
@@ -281655,7 +281653,7 @@ var CppRuntime_exports = /* @__PURE__ */ __exportAll({
 	vset: () => vset,
 	vsetxyz: () => vsetxyz
 });
-/** Render/Primitives/DepthAlpha.cpp */
+/** The client's depth alpha helper */
 function RhwToDepth(rhw) {
 	return Math.fround((1 / rhw - 10) * 1.0067114 * rhw);
 }
@@ -281688,7 +281686,7 @@ function vset(a, b) {
 	a.z = f32$29(b.z);
 	return a;
 }
-/** a = { x, y, z } (ZeroVector3d::Set) */
+/** a = { x, y, z } (the client's vector zeroing) */
 function vsetxyz(a, x, y, z) {
 	a.x = f32$29(x);
 	a.y = f32$29(y);
@@ -281884,7 +281882,7 @@ function fields(obj, names) {
 	});
 }
 /**
-* (int64)high << 32 | (uint32)low: the 64-bit words of CRagEffect::SendMsg.
+* (int64)high << 32 | (uint32)low: the 64-bit words of an effect's messages.
 * A pointer passed in the low word (an object here) comes through as it is.
 */
 function joinInt64(high, low) {
@@ -281977,7 +281975,7 @@ function MulDiv(a, b, c) {
 	return result > 0x7fffffff || result < -0x80000000 ? -1 : result;
 }
 /**
-* ShuffledSequence (SkillActionShinkiroShiranui.cpp): 0..count-1 in a random order (std::shuffle with a
+* A shuffled sequence: 0..count-1 in a random order (std::shuffle with a
 * std::mt19937 seeded from std::random_device: not the CRT's rand(), nothing to replay)
 */
 function ShuffledSequence(count) {
@@ -282006,22 +282004,22 @@ function bindParticles(...pools) {
 function CreateParticle(position, flags) {
 	return _particlePools[0].create(position, flags);
 }
-/** EffectMemoryMgr.cpp's CreateSpriteParticle: pool 1 */
+/** The client's sprite particle creator: pool 1 */
 function CreateSpriteParticle(position, flags) {
 	return _particlePools[1].create(position, flags);
 }
-/** EffectMemoryMgr.cpp's CreateEZ2STRParticle: pool 2 */
+/** The client's EZ2 .str particle creator: pool 2 */
 function CreateEZ2STRParticle(position, flags) {
 	return _particlePools[2].create(position, flags);
 }
-/** EffectMemoryMgr.cpp's CreateMultiTexParticle: pool 3 */
+/** The client's multi-texture particle creator: pool 3 */
 function CreateMultiTexParticle(position, flags) {
 	return _particlePools[3].create(position, flags);
 }
 function FreeParticle(particle) {
 	_particlePools[particle.poolIndex].free(particle);
 }
-/** Particle.cpp's RandomRange: a tenth step between the two */
+/** The client's random range: a tenth step between the two */
 function RandomRange(minimum, maximum) {
 	if (minimum === maximum) return minimum;
 	const low = toInt(Math.fround(minimum * 10));
@@ -282038,18 +282036,18 @@ function bindEngine(hooks) {
 }
 /**
 * The engine's class for a client class the converted code creates with `new`
-* (CEffectPrim -> EffectPrimitive)
+* (by the client's class name, the effect primitive's for one)
 */
 function registerClass(name, cls) {
 	_classes.set(name, cls);
 }
-/** Base::Method(...) from a derived class's method: the registered class's own */
+/** A base class's method called from a derived class's method: the registered class's own */
 function classMethod(name, method) {
 	return _classes.get(name).prototype[method];
 }
 /**
-* `new CEffectPrim()`. A client class the engine has no class for (an
-* afterimage CHalluPC...) gets a stand-in with the CRenderObject defaults.
+* `new` of the effect primitive. A client class the engine has no class for (an
+* afterimage...) gets a stand-in with the render object defaults.
 */
 function newObject(name, ...args) {
 	const cls = _classes.get(name);
@@ -282071,11 +282069,11 @@ function callRegistered(name, args) {
 function TransformVert(...args) {
 	return callRegistered("TransformVert", args);
 }
-/** EffectLifetime (EffectTypes.cpp), registered with the effect data */
+/** The effect lifetime, registered with the effect data */
 function EffectLifetime(type) {
 	return callRegistered("EffectLifetime", [type]);
 }
-/** CSkillInfo::IdName: the skill's id name */
+/** The skill's id name */
 function SkillIdName(skill) {
 	return _engine.skillName(skill);
 }
@@ -282116,7 +282114,7 @@ function fetchResource(name, quiet = false) {
 }
 /**
 * The effect preload (Renderer/Effects/EffectPreload.js): a .str and its textures loaded ahead of the effect's
-* first use, as CEZ2STRParticle::Open would load them (the textures named under the .str's own folder)
+* first use, as the client's particle would load them (the textures named under the .str's own folder)
 *
 * @param {string} name - under data/texture/effect/, with backslashes
 * @return {Promise}
@@ -282143,7 +282141,7 @@ function ResourceMgrInstance() {
 }
 /**
 * The frame's camera, from roBrowser's matrices: the client's view matrix
-* (camera.frame.view) and viewport, so g_renderer.Project and ProjectViewport
+* (camera.frame.view) and viewport, so the client's Project and ProjectViewport
 * give the client's screen points.
 *
 * roBrowser's world is the client's divided by 5 (both y down); its camera
@@ -282184,8 +282182,8 @@ function setView$1(modelView, projection, width, height) {
 	});
 }
 /**
-* CameraState::yaw, in degrees [0, 360), read from the view setView built. The
-* client's CView::Refresh puts the eye at the target plus (0, 0, -distance)
+* The camera yaw, in degrees [0, 360), read from the view setView built. The
+* client's view refresh puts the eye at the target plus (0, 0, -distance)
 * turned by its pitch then its yaw, which leaves the eye at (-sin yaw, -cos yaw)
 * from the target on the ground plane: the camera looks along (sin yaw, cos yaw),
 * the view's z axis (values 2, 5, 8).
@@ -282201,7 +282199,7 @@ function cameraYaw() {
 /**
 * An angle read back from the float matrix is the camera's to within a few
 * millionths of a degree; whole degrees (the client's camera keeps its default
-* 0 and -45 exact) are made whole again, so the int16 casts of FaceCamera
+* 0 and -45 exact) are made whole again, so the int16 casts of facing the camera
 * truncate as the client's do (-44.99998 would give -44).
 *
 * @param {number} degrees
@@ -282212,8 +282210,8 @@ function snapDegrees(degrees) {
 	return Math.abs(degrees - whole) < .001 ? whole : degrees;
 }
 /**
-* CameraState::pitch, in degrees (the client's default is -45: looking down),
-* read from the view setView built. CView::Refresh turns (0, 0, 1) by
+* The camera pitch, in degrees (the client's default is -45: looking down),
+* read from the view setView built. the client's view refresh turns (0, 0, 1) by
 * MakeXRotation(pitch) then the yaw: the camera looks along a y of -sin pitch
 * (y down), the y of the view's z axis.
 *
@@ -282225,12 +282223,12 @@ function cameraPitch$2() {
 	const length = Math.hypot(v[2], v[5], v[8]) || 1;
 	return snapDegrees(-Math.asin(Math.max(-1, Math.min(1, v[5] / length))) * 180 / Math.PI);
 }
-/** CRenderer::UiScaleY: rows / 480 */
+/** the renderer's UI Y scale: rows / 480 */
 function uiScaleY() {
 	return Math.fround(_viewport.height / 480);
 }
 /**
-* g_tangent as CameraSmoothing sets it each frame: tan(-pitch) * g_projectionScale / UiScaleY
+* The camera tangent as the client sets it each frame: tan(-pitch) * projection scale / uiScaleY()
 * (0.1 for the default -45 at 768 rows). Sprites lean their depth by it (quad.topRhw).
 *
 * @return {number}
@@ -282240,13 +282238,13 @@ function cameraTangent() {
 	const tangent = Math.fround(clientSine(pitch) / clientCosine(pitch));
 	return Math.fround(Math.fround(tangent * PROJECTION_SCALE) / uiScaleY());
 }
-/** g_cotangent as CameraSmoothing sets it: cot(-pitch) * g_projectionScale / UiScaleY */
+/** The camera cotangent as the client sets it: cot(-pitch) * projection scale / uiScaleY() */
 function cameraCotangent() {
 	const pitch = Math.trunc(-cameraPitch$2());
 	const cotangent = Math.fround(Math.fround(clientCosine(pitch) / clientSine(pitch)) * PROJECTION_SCALE);
 	return Math.fround(cotangent / uiScaleY());
 }
-/** @return {boolean} CRenderer::twoPass: the map's alpha queue draws in two passes */
+/** @return {boolean} the renderer's two-pass flag: the map's alpha queue draws in two passes */
 function renderTwoPass() {
 	return !!_engine.twoPass;
 }
@@ -282254,7 +282252,7 @@ function renderTwoPass() {
 function viewport() {
 	return _viewport;
 }
-/** @return {Matrix} the view CEffectPrim::Render is given (camera.frame.view) */
+/** @return {Matrix} the view an effect primitive is rendered with (camera.frame.view) */
 function cameraView() {
 	return _view;
 }
@@ -282262,14 +282260,14 @@ function cameraView() {
 function matrixValues(matrix) {
 	return matrix instanceof Matrix ? matrix.values : matrix;
 }
-/** DeviceOwnerDX9::AdjustTextureDimensions' rounding: the next power of two, 1 for 0 */
+/** The texture dimension rounding: the next power of two, 1 for 0 */
 function powerOfTwo(value) {
 	let size = 1;
 	while (size < value) size *= 2;
 	return size;
 }
 /**
-* A CTexture for an image the engine has (a sprite frame), drawn by name
+* A texture for an image the engine has (a sprite frame), drawn by name
 *
 * @param {string} name
 * @param {HTMLCanvasElement} image
@@ -282284,7 +282282,7 @@ function imageTexture(name, image) {
 	return handle;
 }
 /**
-* CGameMode::SendMsg(MM_QUAKE): shake the screen, for 200 ms (CAMERA_SHAKE_SHORT, 1), the given
+* The game mode's MM_QUAKE message: shake the screen, for 200 ms (CAMERA_SHAKE_SHORT, 1), the given
 * time (650 ms or more) or 650 ms (CAMERA_SHAKE_DEFAULT)
 *
 * @param {number} kind CAMERA_SHAKE_DEFAULT (0), CAMERA_SHAKE_SHORT (1) or a duration
@@ -282306,8 +282304,8 @@ function setHotkeyScript(call, hatEffectKey = null) {
 	_hatEffectKey = hatEffectKey;
 }
 /**
-* g_activeSkillEffects and the cooldown clocks from the engine's statuses
-* (activeStatuses), as the client's GameMode keeps them from its status
+* The status effect list and the cooldown clocks from the engine's statuses
+* (activeStatuses), as the client's game mode keeps them from its status
 * packets: a status that changed gets its clock again (Register), one that
 * went loses it (Remove). Called once a frame.
 */
@@ -282342,14 +282340,14 @@ function syncStatuses() {
 	}
 	setActiveSkillEffects(effects);
 }
-/** EffectLists.cpp's DirectionAngle: the heading (degrees, 0 along +x, growing toward +z) of a ground vector */
+/** The direction angle: the heading (degrees, 0 along +x, growing toward +z) of a ground vector */
 function DirectionAngle(x, z) {
 	const length = Math.fround(Math.sqrt(Math.fround(Math.fround(x * x) + Math.fround(z * z))));
 	const angle = Math.fround(Math.fround(Math.fround(Math.acos(Math.fround(Math.fround(1 / length) * x))) / 3.141592) * 180);
 	return z < 0 ? Math.fround(360 - angle) : angle;
 }
 /**
-* EffectLists.cpp's ScreenAngle: the screen direction (degrees, 0 to the right, growing downward) from one
+* The screen angle: the screen direction (degrees, 0 to the right, growing downward) from one
 * point to another
 */
 function ScreenAngle$1(from, to) {
@@ -282368,7 +282366,7 @@ function ScreenAngle$1(from, to) {
 	if (fromY.v > toY.v) angle = 360 - angle;
 	return angle;
 }
-/** ScreenRectangle.cpp's DrawBlendedRectangle: a coloured rectangle over the screen (alpha blended, on top) */
+/** Draws a blended rectangle: a coloured rectangle over the screen (alpha blended, on top) */
 function DrawBlendedRectangle(x, y, width, height, color) {
 	if ((color >>> 0 & 0xff000000) === 0) return;
 	const primitive = g_renderer.AcquirePrimitive();
@@ -282398,17 +282396,17 @@ function DrawBlendedRectangle(x, y, width, height, color) {
 	g_renderer.Submit(primitive, 517);
 }
 /**
-* A window effects can be placed on (CEZ2STRScreenEffect::SetWindowOffset): its id, and what gives its
+* A window effects can be placed on : its id, and what gives its
 * top left on the game's canvas while it is open (null when closed); no lookup takes it away
 *
-* @param {number} windowId - the client's WID_*
+* @param {number} windowId - the client's window id
 * @param {?function(): ?object} lookup
 */
 function setEffectWindow(windowId, lookup) {
 	if (lookup) _effectWindows.set(windowId, lookup);
 	else _effectWindows.delete(windowId);
 }
-/** ActorStateFlags.cpp: the bits of an actor's state flags (roBrowser's effectState) */
+/** The bits of an actor's state flags (roBrowser's effectState) */
 function IsHiding(flags) {
 	return flags >>> 1 & 1;
 }
@@ -282419,7 +282417,7 @@ function IsInvisible(flags) {
 	return flags >>> 6 & 1;
 }
 /**
-* GroundDecals.cpp's DrawDecal: the GAT cell (column, row) is a quarter of a GND cell, its corners
+* Draws a decal: the GAT cell (column, row) is a quarter of a GND cell, its corners
 * moved halfway in to the cell; projected, a little nearer (bias), and submitted as one quad.
 */
 function drawDecal(matrix, column, row, color, texture, uv, bias) {
@@ -282499,11 +282497,11 @@ function inverseView() {
 	out[11] = -(tx * r[2] + ty * r[5] + tz * r[8]);
 	return _inverseView;
 }
-/** IsNullOrEmpty (StringUtil.cpp:133) */
+/** Whether the string is null or empty */
 function IsNullOrEmpty(text) {
 	return text == null || text.length === 0;
 }
-/** RandomDiscPoint (Particle.cpp:130): a uniform random point of a disc */
+/** A uniform random point of a disc */
 function RandomDiscPoint(center, radius) {
 	const turn = rand$3() / 32767;
 	const distance = Math.fround(Math.fround(Math.sqrt(Math.fround(rand$3() / 32767))) * radius);
@@ -282552,14 +282550,14 @@ function mapErase(entries, key) {
 	return 1;
 }
 /**
-* GroundGeometry::TerrainCellCorners: the GAT cell's corners (x, height, z four times, the cell's own
+* The terrain cell corners: the GAT cell's corners (x, height, z four times, the cell's own
 * heights), false outside the map
 */
 function TerrainCellCorners(column, row, vertices) {
 	return _engine.terrainCellCorners(column, row, vertices);
 }
 /**
-* CEZ2STREffectMgr::Load's InfoInserter over ez2streffect.bson's records (roBrowser keeps them by name,
+* The loader's insertion of ez2streffect.bson's records (roBrowser keeps them by name,
 * DB/Effects/Ez2EffectData.js, filled by DBLoadPlan): in the order of their names (std::map), each record with a FilePath gets
 * the next id; names are kept lower case and the first of two that differ only in case wins.
 */
@@ -282598,7 +282596,7 @@ function ez2strInfos() {
 	}
 }
 /**
-* LaunchRollingCutterEffect (GameModePackets.cpp): EF_ROLLINGCAST on the actor. The client also counts the
+* The rolling cutter effect: EF_ROLLINGCAST on the actor. The client also counts the
 * rolls in the actor's instant slots; roBrowser's entity keeps that count (RollCounter).
 */
 function LaunchRollingCutterEffect(actor) {
@@ -282609,14 +282607,14 @@ function LaunchRollingCutterEffect(actor) {
 	}, 0);
 }
 /**
-* ShowsCastEffect (RenderObject.cpp): whether ProcessSkillMessage launches GetSkillActionInfo2's cast effect on the
+* Whether a skill message launches the skill action info's cast effect on the
 * caster. roBrowser draws that effect itself (EffectManager.spamSkillMotion), so the converted code does not.
 */
 function ShowsCastEffect() {
 	return false;
 }
 /**
-* CGameMode::CellCenter's out-parameters (extract_groundskill.py rewrites the call to these): a cell's centre in
+* The cell centre's out-parameters (the converter rewrites the call to these): a cell's centre in
 * effect space, as toClientUnits places roBrowser's cells
 */
 function CellCenterX(column) {
@@ -282770,7 +282768,7 @@ var init_CppRuntime = __esmMin((() => {
 	f32$29 = Math.fround;
 	STRUCT_METHODS = {
 		CylinderSlice: { 
-		/** CylinderSlice::ComputePoints (MonsterSkillEffects.cpp:4638): the bottom and top of one column edge */
+		/** The client's cylinder slice: the bottom and top of one column edge */
 ComputePoints(angle) {
 			const sin = Math.fround(Math.sin(Math.fround(angle)));
 			const cos = Math.fround(Math.cos(Math.fround(angle)));
@@ -282794,7 +282792,7 @@ ComputePoints(angle) {
 			};
 		} },
 		RenderTriangle: { 
-		/** RenderTriangle::Visible: every vertex in front of the camera */
+		/** The client's triangle visibility test: every vertex in front of the camera */
 Visible() {
 			const v = this.vertices;
 			return v[0].rhw > 0 && v[1].rhw > 0 && v[2].rhw > 0;
@@ -282804,15 +282802,15 @@ Visible() {
 		RenderTriangle(triangle) {
 			for (const vertex of triangle.vertices) vertex.specular = 0xff000000;
 		},
-		/** RenderTriangleVertex() on its own (RenderTeiRect's local vertex, copied whole into the triangle) */
+		/** RenderTriangleVertex() on its own (teiRect's local vertex, copied whole into the triangle) */
 		RenderTriangleVertex(vertex) {
 			vertex.specular = 0xff000000;
 		},
-		/** RenderPrimitive's constructor: its quad is QuadVertex, RenderVertex::Reset (opaque black specular) */
+		/** A render primitive's constructor: its quad of vertices reset to opaque black specular */
 		RenderPrimitive(primitive) {
 			for (const vertex of primitive.quad) vertex.specular = 0xff000000;
 		},
-		/** CRenderObjectState's constructor (RenderObjectState.cpp): its non-zero fields */
+		/** A render object state's constructor: its non-zero fields */
 		RenderObjectState(render) {
 			render.scale = 1;
 			render.shadowScale = 1;
@@ -282867,7 +282865,7 @@ Visible() {
 			this.render.actName = action;
 		},
 		/**
-		* CRenderObject::SetAction: the action drawn from now (previousAnimation is the one Frame() reads).
+		* Sets the action: the action drawn from now (previousAnimation is the one Frame() reads).
 		* Its speed comes from the actor's own ACT, which an effect primitive has none of (it reads animSpeed).
 		*/
 		SetAction(animation, motion, repeat) {
@@ -282884,7 +282882,7 @@ Visible() {
 			render.timedSequenceActive = 0;
 		},
 		SetActorJob() {},
-		/** CRenderObject::SetColor: -1 keeps a channel */
+		/** Sets the colour: -1 keeps a channel */
 		SetColor(alpha, red, green, blue) {
 			const channels = this.render.colorChannels;
 			if (alpha !== -1) channels.alpha = alpha & 255;
@@ -282892,7 +282890,7 @@ Visible() {
 			if (green !== -1) channels.green = green & 255;
 			if (blue !== -1) channels.blue = blue & 255;
 		},
-		/** CRenderObject::ModifyArgb: steps the colour, unless it is locked */
+		/** Steps the colour, unless it is locked */
 		ModifyArgb(alpha, red, green, blue) {
 			if (this.render.colorLocked === 0) {
 				const channels = this.render.colorChannels;
@@ -282907,10 +282905,10 @@ Visible() {
 			}
 		},
 		SetFrameSequence() {},
-		/** CGameActor::Face: roBrowser's entity turns itself (the packet's direction) */
+		/** The actor's facing: roBrowser's entity turns itself (the packet's direction) */
 		Face() {},
 		/**
-		* CGameActor::statusEffects: the actor's own effect objects by slot (0: its falcon, which Detecting sends to the
+		* The actor's own effect objects by slot (0: its falcon, which Detecting sends to the
 		* cell); roBrowser keeps the falcon on its entity, so the slots start empty, one array an actor
 		*/
 		get statusEffects() {
@@ -282922,10 +282920,10 @@ Visible() {
 			});
 			return slots;
 		},
-		/** CRenderObject::SetSequenceInterval and CGameActor::SetState: roBrowser's entity plays its own action */
+		/** The sequence interval and state: roBrowser's entity plays its own action */
 		SetSequenceInterval() {},
 		SetState() {},
-		/** CGameActor's motion and arrow settings in ProcessSkillMessage: roBrowser's entity keeps its own */
+		/** The actor's motion and arrow settings when a skill message is processed: roBrowser's entity keeps its own */
 		SetModifyFactorOfmotionSpeed() {},
 		SetArrowEffectSuppressed() {},
 		SetAnimationSpeed() {},
@@ -282933,7 +282931,7 @@ Visible() {
 		GetEffectCounter() {
 			return 0;
 		},
-		/** CRenderObject::GetActRes: while the files load, LOADING_ACTION; without them, one empty frame */
+		/** The actor's act resource: while the files load, LOADING_ACTION; without them, one empty frame */
 		GetActRes() {
 			const action = getAction(this.render.actName, this.render.sprName);
 			if (action) return action;
@@ -282942,7 +282940,7 @@ Visible() {
 		SendMsg() {
 			return 0;
 		},
-		/** CRenderObject::GetSprite */
+		/** The actor's sprite */
 		GetSprite() {
 			return getSprite(this.render.sprName);
 		},
@@ -282958,21 +282956,21 @@ Visible() {
 		GetEffectiveJob() {
 			return 0;
 		},
-		/** CGameActor::GetNameHeight: 18 for a character on foot (23 mounted, which the stand-in does not know) */
+		/** The name height: 18 for a character on foot (23 mounted, which the stand-in does not know) */
 		GetNameHeight() {
 			return 18;
 		},
-		/** CGameActor::GetMonsterTransformJob: no transformation */
+		/** The monster transformation job: no transformation */
 		GetMonsterTransformJob() {
 			return -1;
 		},
-		/** CGameActor::GetExtent (a CPc's is its sprite's size, which the stand-in does not have) */
+		/** The actor's extent (a character's is its sprite's size, which the stand-in does not have) */
 		GetExtent(extent) {
 			extent[0] = 0;
 			extent[1] = 0;
 			return extent;
 		},
-		/** CGameActor::LaunchEffect: another effect on this actor, returns its CRagEffect (none for an id out of range) */
+		/** Launches another effect on this actor, returns it (none for an id out of range) */
 		LaunchEffect(effectId, position, ...rest) {
 			if (effectId < 0 || effectId > 6e4) return null;
 			return _engine.spawnEffect(this, effectId, position, ...rest);
@@ -282987,15 +282985,15 @@ Visible() {
 		hasClientEffect: () => false,
 		spawnClientEffect: () => null,
 		retireClientEffect: () => {},
-		/** EffectLists::Retire(effect, removeActive): that effect */
+		/** Retires that effect (removeActive) */
 		retireClientEffectObject: () => {},
 		findClientEffect: () => null,
 		/**
-		* GroundGeometry::CellRectangle: fills out (12 floats: 4 corners x, y, z) with the GAT cell
+		* Fills out (12 floats: 4 corners x, y, z) with the GAT cell
 		* (column, row) and its heights; false outside the map
 		*/
 		cellRectangle: () => false,
-		/** GroundGeometry::TerrainCellCorners for the GAT cell (column, row); false outside the map */
+		/** The terrain corners of the GAT cell (column, row); false outside the map */
 		terrainCellCorners: () => false,
 		/** the GAT cells before x and z 0 (the client's width / 2, height / 2; 0 in roBrowser's effect space) */
 		terrainOrigin: () => [0, 0],
@@ -283010,7 +283008,7 @@ Visible() {
 		/** Client.loadFile: (path, onload(ArrayBuffer), onerror) */
 		loadFile: (path, onload, onerror) => onerror(),
 		statusIconName: () => null,
-		/** the map's RSW flag: CRenderer::twoPass */
+		/** the map's RSW flag: the renderer's two-pass flag */
 		twoPass: false,
 		/** the player's statuses: [{ id, start, end (Infinity for none), total }] (syncStatuses), or null */
 		activeStatuses: () => null,
@@ -283032,7 +283030,7 @@ Visible() {
 			return null;
 		},
 		/**
-		* ResourceMgr::Exists: whether the GRF has the file. roBrowser only knows once a load of it is back: this starts
+		* Whether the GRF has the file. roBrowser only knows once a load of it is back: this starts
 		* one (quiet: a missing file is no error here), and answers null while it is out, for the caller to ask again
 		*
 		* @param {string} name - under data/texture/effect/, with backslashes
@@ -283083,7 +283081,7 @@ Visible() {
 	PROJECTION_SCALE = Math.fround(.16);
 	g_renderer = {
 		viewport: _viewport,
-		/** CRendererDX9::twoPass: alpha-tested sprites drawn in one pass */
+		/** The two-pass flag: alpha-tested sprites drawn in one pass */
 		twoPass: 0,
 		/** the sprite atlas, for sprite images without their own texture: every image here has one */
 		atlas: {
@@ -283095,7 +283093,7 @@ Visible() {
 			}
 		},
 		/**
-		* CRenderer::Project (Render/Projection/RenderProjection.cpp), in the client's single precision
+		* Projects a vertex, in the client's single precision
 		* and order: a vertex near the camera plane magnifies any other rounding (EF_GROUNDSHAKE's
 		* growing square).
 		*/
@@ -283113,7 +283111,7 @@ Visible() {
 			output.z = depth;
 			return output;
 		},
-		/** CRenderer::ProjectViewport (Render/Projection/ViewportProjection.cpp), in single precision */
+		/** Projects to the viewport, in single precision */
 		ProjectViewport(position, matrix, x, y, reciprocalDepth) {
 			const f = Math.fround;
 			const m = matrixValues(matrix);
@@ -283126,16 +283124,16 @@ Visible() {
 			y.v = f(f(f(f(f(f(f(m[1] * px) + f(m[4] * py)) + f(m[7] * pz)) + m[10]) * inverse) * _viewport.scaleY) + _viewport.clipCenterY);
 			return y;
 		},
-		/** CRenderer::ScaleDistance */
+		/** Scales a distance */
 		ScaleDistance(distance) {
 			return Math.fround(Math.fround(_viewport.scaleX * distance) / 7);
 		},
 		SubmitTriangle(triangle, flags) {
 			submitTriangle(triangle, flags);
 		},
-		/** RenderPrimitive pool: quads in screen space (CRenderer::Submit) */
+		/** The render primitive pool: quads in screen space (submitted by the renderer) */
 		primitives: { 
-		/** a RenderPrimitive whose vertices are its own quad (RenderPrimitive::RenderPrimitive) */
+		/** a render primitive whose vertices are its own quad (a render primitive's constructor) */
 AcquireLocal() {
 			const primitive = makeStruct("RenderPrimitive");
 			primitive.vertices = primitive.quad;
@@ -283146,11 +283144,11 @@ AcquireLocal() {
 		Submit(primitive, flags) {
 			submitPrimitive(primitive, flags);
 		},
-		/** CRenderer::SubmitAuxiliaryPrimitive: a LightmappedCommand (ApplyAuxiliaryDepthAlpha is the fog) */
+		/** Submits an auxiliary primitive: a lightmapped command (the auxiliary depth alpha is the fog) */
 		SubmitAuxiliaryPrimitive(command) {
 			submitAuxiliaryPrimitive(command);
 		},
-		/** CRenderer::AcquirePrimitive (RenderPrimitivePool.cpp) */
+		/** Acquires a primitive from the pool */
 		AcquirePrimitive() {
 			return this.primitives.AcquireLocal();
 		}
@@ -283175,7 +283173,7 @@ AcquireLocal() {
 		}
 		/**
 		* the client's texture: the image in its top-left corner, its size rounded up to a power
-		* of two (AdjustTextureDimensions)
+		* of two
 		*/
 		TextureWidth() {
 			return powerOfTwo(this.width);
@@ -283203,7 +283201,7 @@ AcquireLocal() {
 			return handle;
 		},
 		/**
-		* CTexMgr::Default: the renderer's empty texture. D3D's fixed-function
+		* The default texture: the renderer's empty texture. D3D's fixed-function
 		* stage reads an unbound texture as opaque white, so what uses it draws
 		* its vertex colour.
 		*/
@@ -283228,7 +283226,7 @@ AcquireLocal() {
 	g_cooldownOwner = new CooldownOwner();
 	_statusKeys = /* @__PURE__ */ new Map();
 	g_session = {
-		/** CSession::FindSkillEffectId / FindSkillFollowEffect: InitSkillEffectIds' tables, -1 for none */
+		/** The skill effect id and follow effect lookups: the skill effect id tables, -1 for none */
 		FindSkillEffectId(skillId) {
 			return SKILL_EFFECT_IDS[skillId] ?? -1;
 		},
@@ -283236,14 +283234,14 @@ AcquireLocal() {
 			return SKILL_FOLLOW_EFFECTS[skillId] ?? -1;
 		},
 		/**
-		* CSession::PlaySkillEffect (JobInheritance.cpp): a skill's effects on the caster or target as its damage is
+		* A skill's effects on the caster or target as its damage is
 		* processed (Pierce, Jupitel...), by hand (Skill/PlaySkillEffect.js); SkillDamage.js sets it
 		*/
 		PlaySkillEffect() {},
 		/**
-		* CSession::PlaySkillTargetEffect (JobInheritance.cpp): the target effects SkillEffectInfoList.lub lists
-		* (SkillEffectInfo.js): its wave, then each effect on the target, an EffectLists one where it has a class.
-		* @return {boolean} the list has the skill (HaveSkillEffectInfo): PlaySkillEffect stops there
+		* The target effects SkillEffectInfoList.lub lists
+		* (SkillEffectInfo.js): its wave, then each effect on the target, an effect-class one where it has a class.
+		* @return {boolean} the list has the skill: PlaySkillEffect stops there
 		*/
 		PlaySkillTargetEffect(skillId, level, source, target) {
 			const info = SKILL_EFFECT_INFO[skillId];
@@ -283253,13 +283251,13 @@ AcquireLocal() {
 			else target.LaunchEffect(effectId, vec3$3(0, 0, 0), 0);
 			return true;
 		},
-		/** CSession::GetSkillActionInfo2: its cast effect is roBrowser's spamSkillMotion (SkillMotionEffect.js) */
+		/** The skill action info's cast effect is roBrowser's spamSkillMotion (SkillMotionEffect.js) */
 		GetSkillActionInfo2() {},
 		/**
-		* CSession::PlaySkillGroundEffect (JobInheritance.cpp): the ground effects SkillEffectInfoList.lub lists
-		* (SkillEffectInfo.js) at the cell: its wave, then each effect, an EffectLists one where it has a class, else a
+		* The ground effects SkillEffectInfoList.lub lists
+		* (SkillEffectInfo.js) at the cell: its wave, then each effect, an effect-class one where it has a class, else a
 		* dummy effect for its lifetime and 10 frames.
-		* @return {boolean} the list has the skill (HaveSkillEffectInfo): PlayGroundSkillEffect stops there
+		* @return {boolean} the list has the skill: PlayGroundSkillEffect stops there
 		*/
 		PlaySkillGroundEffect(skillId, position) {
 			const info = SKILL_EFFECT_INFO[skillId];
@@ -283270,10 +283268,10 @@ AcquireLocal() {
 			return true;
 		},
 		/**
-		* LaunchLuaSkillEffect (JobInheritance.cpp), ReceiveSkillUse's default case: the source effects
+		* The source effects of a skill use's default case: the source effects
 		* SkillEffectInfoList.lub lists (SkillEffectInfo.js `effect`, Espa's EF_SMA_BLACK). Its wave, then each effect, an
-		* EffectLists one where it has a class (toward the target when it is another actor), else a CRagEffect on the
-		* source, moved onto the target when the row says so (IsOnTarget: AM_SETPOS).
+		* effect-class one where it has a class (toward the target when it is another actor), else a primitive effect on the
+		* source, moved onto the target when the row says so (onTarget: AM_SETPOS).
 		* @return {boolean} the list has the skill
 		*/
 		LaunchLuaSkillEffect(skillId, level, source, target) {
@@ -283290,9 +283288,9 @@ AcquireLocal() {
 			}
 			return true;
 		},
-		/** CSession::SetPlayerSkillMode: the player's animal form, which roBrowser keeps on its entity (applyAnimalForm) */
+		/** The player's animal form, which roBrowser keeps on its entity (applyAnimalForm) */
 		SetPlayerSkillMode() {},
-		/** CSession::FindActorSkillAnimationValue: a frame sequence's time, which roBrowser's actions keep */
+		/** A frame sequence's time, which roBrowser's actions keep */
 		FindActorSkillAnimationValue() {
 			return 0;
 		},
@@ -283303,22 +283301,22 @@ AcquireLocal() {
 		get m_gid() {
 			return _engine.characterId ?? 0;
 		},
-		/** CSession::m_level: the player's base level */
+		/** The player's base level */
 		get m_level() {
 			return _engine.baseLevel ?? 0;
 		},
 		/** set by StatusChange (EFST_MADOGEAR / EFST_DRESS_UP): the player's madogear and costume looks */
 		madogearType: 0,
 		playerAppearanceState: 0,
-		/** CSession::IsMonsterClass (GameActor.cpp) */
+		/** Whether the class is a monster's */
 		IsMonsterClass(job) {
 			return job > 1e3 && job < 3999 || job - 20021 >>> 0 <= 11978;
 		},
-		/** CSession::BaseJob: a riding job's job on foot (the sprite side is roBrowser's, so the job itself) */
+		/** A riding job's job on foot (the sprite side is roBrowser's, so the job itself) */
 		BaseJob(job) {
 			return job;
 		},
-		/** status icons the status column (StatusIconColumn) placed this pass */
+		/** status icons the status column placed this pass */
 		m_statusIconIds: new Array(100).fill(-1),
 		/** the icon texture of a status effect for a priority row, or null */
 		GetEFSTImgFileName(id, type) {
@@ -283328,7 +283326,7 @@ AcquireLocal() {
 			return true;
 		},
 		/**
-		* CSession::IsPlayerJob (JobInheritance.cpp): JT_NOVICE..JT_SUMMER2 (0-30) or JT_NOVICE_H..JT_MER_BEGIN - 1
+		* Whether the job is a player's: JT_NOVICE..JT_SUMMER2 (0-30) or JT_NOVICE_H..JT_MER_BEGIN - 1
 		* (4001-5999), the transcendent, 3rd and 4th jobs included
 		*/
 		IsPlayerJob(job) {
@@ -283338,12 +283336,12 @@ AcquireLocal() {
 		IsScreenShakeActive() {
 			return false;
 		},
-		/** CSession::IsDoramJob */
+		/** Whether the job is a Doram's */
 		IsDoramJob(job) {
 			return _engine.isDoram ? !!_engine.isDoram(job) : false;
 		},
 		/**
-		* CSession::GetSkillFactor (ClientSkills.cpp): how much smaller a baby class's effects are drawn: 0.8 for a
+		* The skill factor: how much smaller a baby class's effects are drawn: 0.8 for a
 		* Doram, 0.75 for the first baby classes and the baby super novices, else 0.82; 1 for every other job
 		*/
 		GetSkillFactor(job) {
@@ -283354,12 +283352,12 @@ AcquireLocal() {
 			return Math.fround(.82);
 		},
 		/**
-		* CLuaScript::Call(name, "inputs>outputs", inputs..., outputs...): the hotkey Lua's function, its results
+		* Call(name, "inputs>outputs", inputs..., outputs...): the hotkey Lua's function, its results
 		* written to the output boxes ({v}). It answers HatEffect_F's functions (setHotkeyScript); a function
 		* it does not answer leaves the boxes as they are
 		*/
 		m_hotkeyScript: {
-			/** whether TableKeys("hatEffectTable") has the id (EffectLists::RegisterAllocators' hat effects) */
+			/** whether the id is a key of hatEffectTable (the client's hat effects) */
 			HasHatEffectKey(id) {
 				return !!(_hatEffectKey && _hatEffectKey(id));
 			},
@@ -283373,15 +283371,15 @@ AcquireLocal() {
 				return true;
 			}
 		},
-		/** CSession::IsPvpMap: the world is party-restricted (ZC_NOTIFY_MAPPROPERTY2) */
+		/** Whether the map is a PvP one: the world is party-restricted (ZC_NOTIFY_MAPPROPERTY2) */
 		IsPvpMap() {
 			return !!_engine.isPvpMap();
 		},
-		/** CSession::IsPartyMember(aid, onlineOnly) */
+		/** Whether the actor is a party member (aid, onlineOnly) */
 		IsPartyMember(aid, onlineOnly) {
 			return _engine.isPartyMember(aid, !!onlineOnly) ? 1 : 0;
 		},
-		/** CSession::GetAttrWaveName: a hit sound of the element, picked with rand() as the client */
+		/** A hit sound of the element, picked with rand() as the client */
 		GetAttrWaveName(element) {
 			if (element === 3 || element === 4) return `_enemy_hit_${element === 3 ? "fire" : "wind"}${Math.max(rand$3() % 2, 0) + 1}.wav`;
 			return `_enemy_hit_normal${Math.max(rand$3() % 4, 0) + 1}.wav`;
@@ -283396,7 +283394,7 @@ AcquireLocal() {
 			const lookup = _effectWindows.get(windowId);
 			return lookup ? lookup() : null;
 		},
-		/** the debuff-removal window (WID_DEBUFFREMOVEWND) StatusChange opens: not roBrowser's */
+		/** the debuff-removal window StatusChange opens: not roBrowser's */
 		EnsureWindow() {
 			return null;
 		},
@@ -283423,7 +283421,7 @@ AcquireLocal() {
 		}
 	};
 	g_state.g_skillActionMgr = g_skillActionMgr;
-	/** CSkillActionMgr::GetInstance(), as the converted code calls it: the same object */
+	/** The skill action manager's instance, as the converted code calls it: the same object */
 	registerClass("CSkillActionMgr", class {
 		GetInstance() {
 			return g_skillActionMgr;
@@ -283440,8 +283438,8 @@ AcquireLocal() {
 	};
 	g_effectMgr = {
 		/**
-		* EffectLists::Spawn(actor, id, position or x, y, z, sourceActor, frame, …): an effect of the CEffect
-		* family on the actor; for an id with none, a CRagEffect where no actor is given (the map's own),
+		* Spawn(actor, id, position or x, y, z, sourceActor, frame, …): an effect of the effect-class
+		* family on the actor; for an id with none, a primitive effect where no actor is given (the map's own),
 		* else nothing, as the client
 		*/
 		Spawn(owner, effectId, ...args) {
@@ -283453,7 +283451,7 @@ AcquireLocal() {
 			return _engine.spawnEffect(owner, effectId, position, ...args.slice(numbers ? 3 : 1));
 		},
 		/**
-		* EffectLists::Retire(actor, id), or (actor, instance, id): the first such effect on the actor; or
+		* Retire(actor, id), or (actor, instance, id): the first such effect on the actor; or
 		* Retire(effect, removeActive): that effect (a status's end: D-Machine's bubble, Climax...)
 		*/
 		Retire(owner, ...rest) {
@@ -283467,30 +283465,30 @@ AcquireLocal() {
 			}
 			_engine.retireClientEffect(owner, rest[0]);
 		},
-		/** EffectLists::Find(actor, id) */
+		/** Find(actor, id) */
 		Find(owner, effectId) {
 			return _engine.findClientEffect(owner, effectId);
 		},
-		/** EffectLists::Has(actor, id) */
+		/** Has(actor, id) */
 		Has(owner, effectId) {
 			return !!_engine.findClientEffect(owner, effectId);
 		},
 		HasAllocator(effectId) {
 			return _engine.hasClientEffect(effectId);
 		},
-		/** EffectLists::SpawnLevel99 (a status's level 99 aura): the auras are roBrowser's (EntityAura.js) */
+		/** Spawns a level 99 aura (a status's level 99 aura): the auras are roBrowser's (EntityAura.js) */
 		SpawnLevel99() {}
 	};
 	_nobody = Object.assign(Object.create(RenderObjectDefaults), { render: makeStruct("RenderObjectState") });
 	_cellRectangle = /* @__PURE__ */ new Float32Array(12);
 	_scene = {
-		/** CWorld::ground: decals laid on the ground's cells (RenderMagicTarget's grid) */
+		/** The world's ground: decals laid on the ground's cells (the grid ground-target marks are drawn on) */
 		ground: {
-			/** GroundGeometry::DrawGridDecal */
+			/** Draws a grid decal */
 			DrawGridDecal(matrix, column, row, color, texture, uv) {
 				drawDecal(matrix, column, row, color, texture, uv, Math.fround(30517578e-12));
 			},
-			/** GroundGeometry::DrawCellDecal */
+			/** Draws a cell decal */
 			DrawCellDecal(matrix, column, row, color, texture, uv) {
 				drawDecal(matrix, column, row, color, texture, uv, Math.fround(.10003052));
 			}
@@ -283500,7 +283498,7 @@ AcquireLocal() {
 				return _engine.terrainHeight(x, z);
 			},
 			/**
-			* C3dAttr::PlaneHeight (TerrainPlane.cpp): the height at (x, z) of the plane through the GAT cell's
+			* The plane height: the height at (x, z) of the plane through the GAT cell's
 			* first three corners (left-top, right-top, left-bottom), 0 outside the map. Ground-rendered EZ2STR
 			* particles (Chasing Break's marks, EnableGroundRender) lay their corners on it.
 			*/
@@ -283519,7 +283517,7 @@ AcquireLocal() {
 			}
 		},
 		/**
-		* CWorld::objects: the client's scene ticks and draws them. Primitives are
+		* The world's objects: the client's scene ticks and draws them. Primitives are
 		* ticked by their RagEffect; the others (afterimages) go to the engine.
 		*/
 		objects: { push(object) {
@@ -283528,14 +283526,14 @@ AcquireLocal() {
 		get player() {
 			return _engine.player || _nobody;
 		},
-		/** CWorld::GetItemByAID: a ground item; roBrowser's entities hold the items too */
+		/** Gets an item by AID: a ground item; roBrowser's entities hold the items too */
 		GetItemByAID(aid) {
 			return actorOf$1(aid);
 		},
 		GetGameActorByAID(aid) {
 			return actorOf$1(aid);
 		},
-		/** CWorld::GetSkillByAID: a skill unit as the target; roBrowser's units are not actors */
+		/** Gets a skill by AID: a skill unit as the target; roBrowser's units are not actors */
 		GetSkillByAID() {
 			return null;
 		},
@@ -283564,15 +283562,15 @@ AcquireLocal() {
 				return cameraPitch$2();
 			}
 		},
-		/** CCamera::SetUp (Illusion's tilted view, EFST_ILLUSION): roBrowser's camera keeps its own up */
+		/** The camera's up vector (Illusion's tilted view, EFST_ILLUSION): roBrowser's camera keeps its own up */
 		SetUp() {}
 	};
 	_gameMode = {
 		scene: _scene,
 		camera: _camera,
 		/**
-		* CGameMode::LaunchDummyEffect (GameMode.cpp) and CDummyEffectLauncher's AM_SETPOS: the effect at a position,
-		* an EffectLists one if it has a class, else a CRagEffect on an invisible stand-in there (an x value for 333)
+		* The dummy effect launcher (AM_SETPOS): the effect at a position,
+		* an effect-class one if it has a class, else a primitive effect on an invisible stand-in there (an x value for 333)
 		*/
 		LaunchDummyEffect(position, effectId, lifeFrames, value) {
 			if (lifeFrames <= 0) return 0;
@@ -283593,7 +283591,7 @@ AcquireLocal() {
 			return _engine.mapName;
 		},
 		/**
-		* CGameMode::WorldCell: the GAT cell (5 units) of a point. The client's map is centred (half its
+		* The world cell: the GAT cell (5 units) of a point. The client's map is centred (half its
 		* cells before 0); effect space here starts at the map's corner (terrainOrigin 0, 0).
 		*/
 		WorldCell(x, z, column, row) {
@@ -283601,14 +283599,14 @@ AcquireLocal() {
 			column.v = Math.floor(Math.fround(halfWidth + Math.fround(x / 5)));
 			row.v = Math.floor(Math.fround(halfHeight + Math.fround(z / 5)));
 		},
-		/** CGameMode::SendMsg: MM_QUAKE (122) shakes the screen; the other messages do nothing here */
+		/** The game mode's messages: MM_QUAKE (122) shakes the screen; the other messages do nothing here */
 		SendMsg(message, argument1) {
 			if (message === MM_QUAKE$4) quake$2(argument1);
 			return 0;
 		},
-		/** CGameMode::SpawnArrowEffectToPosition (Arrow Shower's arrows): roBrowser draws its own projectiles */
+		/** Spawns the arrow effect at a position (Arrow Shower's arrows): roBrowser draws its own projectiles */
 		SpawnArrowEffectToPosition() {},
-		/** CGameMode::CameraDesiredYaw (GameMode.cpp:1246) */
+		/** The camera's desired yaw */
 		CameraDesiredYaw() {
 			return _camera.camera.desiredYaw;
 		}
@@ -283627,18 +283625,18 @@ AcquireLocal() {
 	_ez2strByName = /* @__PURE__ */ new Map();
 	_ez2strById = /* @__PURE__ */ new Map();
 	g_ez2strEffectMgr = {
-		/** CEZ2STREffectMgr::FindById: the info of effect id (10000 + its index) */
+		/** Finds by id: the info of effect id (10000 + its index) */
 		FindById(id) {
 			ez2strInfos();
 			return _ez2strById.get(Number(id)) || null;
 		},
-		/** CEZ2STREffectMgr::EffectId: the effect id of a name, -1 when it has none */
+		/** The effect id: the effect id of a name, -1 when it has none */
 		EffectId(name) {
 			ez2strInfos();
 			const info = _ez2strByName.get(String(name).toLowerCase());
 			return info ? info.id + 1e4 : -1;
 		},
-		/** CEZ2STREffectMgr::EffectIds */
+		/** The effect ids */
 		EffectIds() {
 			ez2strInfos();
 			return [..._ez2strById.keys()];
@@ -288776,7 +288774,7 @@ var init_RagEffectData = __esmMin((() => {
 }));
 // src/Renderer/Effects/RagEffect/ObjectGeometry.js
 /**
-* The client's TransformVert (EffectPrimitiveSlots.cpp): a point on the screen, as a vertex (its depth, rhw...)
+* The client's TransformVert: a point on the screen, as a vertex (its depth, rhw...)
 *
 * @param {object} view a camera matrix (its .values)
 * @param {object} position vec3, in client units
@@ -288803,7 +288801,7 @@ var init_ObjectGeometry = __esmMin((() => {
 	NARROW_PALETTE = 55163;
 	ObjectGeometry = {
 		/**
-		* CRenderObject::DrawQuad: a sprite's cell on the screen, from its atlas, turned by its angle
+		* A sprite's cell on the screen, from its atlas, turned by its angle
 		*
 		* @param {object} quad its screen rectangle, angle, depths and colour
 		* @param {{v: number}} palette
@@ -288901,7 +288899,7 @@ var init_ObjectGeometry = __esmMin((() => {
 			g_renderer.Submit(primitive, flags);
 		},
 		/**
-		* CRenderObject::Face: its angle toward (x, z), in degrees, unless it is right there
+		* Its angle toward (x, z), in degrees, unless it is right there
 		*
 		* @param {number} x
 		* @param {number} z
@@ -288919,7 +288917,7 @@ var init_ObjectGeometry = __esmMin((() => {
 			if (angle < 0) this.render.angle = f$162(angle + 360);
 		},
 		/**
-		* CRenderObject::CalcDist: how far (x, z) is along the ground
+		* How far (x, z) is along the ground
 		*
 		* @param {number} x
 		* @param {number} z
@@ -288934,7 +288932,7 @@ var init_ObjectGeometry = __esmMin((() => {
 	SIN_TABLE$1 = 786;
 	ActorGeometry = {
 		/**
-		* CRenderObject::ScaleByFadePulse (RenderObject.cpp): while the actor fades in and out (render flag 0x10), what is
+		* While the actor fades in and out (render flag 0x10), what is
 		* drawn on it shrinks with it: by half once the pulse passes 270, else by the pulse's sine
 		*
 		* @param {{v: number}} scale changed in place (a float&)
@@ -288950,7 +288948,7 @@ var init_ObjectGeometry = __esmMin((() => {
 			scale.v = f$162(f$162(f$162(f$162(sine + 1) * .25) + g_depthAverageHalf) * scale.v);
 		},
 		/**
-		* CRenderObject::Heading (ActorGeometry.cpp): the direction from (x, z) to (targetX, targetZ), 0 to 360
+		* The direction from (x, z) to (targetX, targetZ), 0 to 360
 		*
 		* @return {number}
 		*/
@@ -288963,7 +288961,7 @@ var init_ObjectGeometry = __esmMin((() => {
 			return angle;
 		},
 		/**
-		* CGameObject::Get8Dir2 (GameObject.cpp): which of the eight sprite directions a turn shows as, seen from the
+		* Which of the eight sprite directions a turn shows as, seen from the
 		* camera; with flag set, the nearest one (down around 0), else the one it is in
 		*
 		* @param {number} rot
@@ -288981,7 +288979,7 @@ var init_ObjectGeometry = __esmMin((() => {
 			return toInt((relative + 22.5) / 45);
 		},
 		/**
-		* CRenderObject::CalcDist (ActorGeometry.cpp): how far (x, y, z) is, the ground distance first
+		* How far (x, y, z) is, the ground distance first
 		*
 		* @return {number}
 		*/
@@ -288992,7 +288990,7 @@ var init_ObjectGeometry = __esmMin((() => {
 			const ground = f$162(Math.sqrt(f$162(f$162(deltaZ * deltaZ) + f$162(deltaX * deltaX))));
 			return f$162(Math.sqrt(f$162(f$162(ground * ground) + f$162(deltaY * deltaY))));
 		},
-		/** CRenderObject::DrawFlippedQuad (GameObject.cpp): the quad turned half round, mirrored about (x, y) */
+		/** The quad turned half round, mirrored about (x, y) */
 		DrawFlippedQuad(quad, palette, blend, x, y, depthOffset) {
 			quad.angle = 180;
 			const offsetX = f$162(f$162(x - quad.right) + f$162(x - quad.left));
@@ -289025,12 +289023,12 @@ var init_Afterimage = __esmMin((() => {
 			this.render = makeStruct("RenderObjectState");
 			this.render.color = WHITE$15;
 			this.render.visible = 1;
-			/** CppRuntime hands objects with this to the engine (CWorld::objects) */
+			/** CppRuntime hands objects with this to the engine (the world's object list) */
 			this.worldObject = true;
 			/** the actor this copies, and the roBrowser entity the engine draws it with */
 			this.source = null;
 			this.entity = null;
-			/** whether the client draws it (CHalluNPC::Render draws nothing) */
+			/** whether the client draws it (the hallucination NPC draws nothing) */
 			this.drawn = true;
 			this.job = -1;
 			this.sex = 0;
@@ -289176,10 +289174,10 @@ function registerRagEffect(id, Class) {
 	CLASSES.set(id, Class);
 }
 /**
-* new CRagEffect for an id, of the class written for it; an id with none (EF_STATUS_STATE: roBrowser shows the status
+* new client effect for an id, of the class written for it; an id with none (EF_STATUS_STATE: roBrowser shows the status
 * icons in its own UI) gets a plain Effect, which draws nothing and ends on its first tick
 *
-* @param {object} parent EffectActor
+* @param {object} parent the actor the effect follows
 * @param {number} id EF_*
 * @param {object} [deltaPos] vec3
 * @return {Effect}
@@ -289188,7 +289186,7 @@ function createEffect(parent, id, deltaPos) {
 	return new ((CLASSES.get(id)) || Effect)(parent, id, deltaPos);
 }
 /**
-* The client's ActorEffectVisible (EffectVisibility.cpp): whether an actor's effects show. Anything but a character
+* The client's check of whether an actor's effects show. Anything but a character
 * shows them; the player's own, and a party member's in PvP, always (unless restricted); others as the actor says.
 *
 * @param {object} actor
@@ -289205,7 +289203,7 @@ function actorEffectVisible(actor, restricted) {
 	return actor.EffectVisible();
 }
 /**
-* The client's SetAniClipCorners (RagEffect.cpp): a .str layer's four corners and texture coordinates, its corners
+* A .str layer's four corners and texture coordinates, its corners
 * ordered so its quad is never turned inside out
 *
 * @param {Array} vertices the quad's four
@@ -289276,9 +289274,9 @@ var init_Effect = __esmMin((() => {
 	CLASSES = /* @__PURE__ */ new Map();
 	Effect = class {
 		/**
-		* new CRagEffect, then its Init
+		* new effect, then its Init
 		*
-		* @param {object} parent EffectActor: { render: RenderObjectState }, position in client units
+		* @param {object} parent the actor followed: { render: RenderObjectState }, position in client units
 		* @param {number} id EF_*
 		* @param {object} [deltaPos] vec3
 		*/
@@ -289289,7 +289287,7 @@ var init_Effect = __esmMin((() => {
 		}) {
 			/** @var {object} RagEffectState */
 			this.state = makeStruct("RagEffectState");
-			/** @var {object} RenderObjectState (CRenderObject) */
+			/** @var {object} RenderObjectState */
 			this.render = makeStruct("RenderObjectState");
 			this.Construct();
 			if (parent) this.Init(parent, id, deltaPos);
@@ -289322,7 +289320,7 @@ var init_Effect = __esmMin((() => {
 		OnProcess() {
 			return false;
 		}
-		/** CRagEffect's constructor: the state every effect starts from */
+		/** The constructor: the state every effect starts from */
 		Construct() {
 			const state = this.state;
 			Object.assign(state, {
@@ -289358,7 +289356,7 @@ var init_Effect = __esmMin((() => {
 			for (let channel = 0; channel < 4; channel++) state.colorChannels[channel] = -1;
 		}
 		/**
-		* CRagEffect::Init: its id, its actor and place, its lifetime, and its offset. (The ids that play a .str have
+		* Init: its id, its actor and place, its lifetime, and its offset. (The ids that play a .str have
 		* MapStrEffect's own.)
 		*
 		* @param {object} parent
@@ -289388,7 +289386,7 @@ var init_Effect = __esmMin((() => {
 			this.state.duration = duration;
 		}
 		/**
-		* CRagEffect::LaunchEffectPrim: a primitive of its own class, set up, listed and put in the scene
+		* LaunchEffectPrim: a primitive of its own class, set up, listed and put in the scene
 		*
 		* @param {number} type PP_*
 		* @param {object} deltaPos vec3
@@ -289403,7 +289401,7 @@ var init_Effect = __esmMin((() => {
 			return primitive;
 		}
 		/**
-		* CRagEffect::SendMsg: what the game (or another effect) tells it
+		* SendMsg: what the game (or another effect) tells it
 		* - 14: a place (deltaPos), and a second (deltaPos2);
 		* - 24: its actor is gone; 25: a primitive is done with (or, with first set, all of them);
 		* - 44: its count, at most 50 (Tanji's size...), or, with 65535 / 65534, a body effect's colour or place;
@@ -289484,7 +289482,7 @@ var init_Effect = __esmMin((() => {
 			}
 		}
 		/**
-		* The client's CRagEffect::PartyEffectVisible: whether its effects show (the game's option for others' effects,
+		* The client's PartyEffectVisible: whether its effects show (the game's option for others' effects,
 		* unless it is forced; a line link's other end; its actor)
 		*
 		* @return {boolean}
@@ -289498,7 +289496,7 @@ var init_Effect = __esmMin((() => {
 			return actorEffectVisible(state.parent, state.visibilityFlags !== 0);
 		}
 		/**
-		* CRagEffect::Render: the layers of its .str drawn this tick, each a quad on the screen
+		* Render: the layers of its .str drawn this tick, each a quad on the screen
 		*
 		* @param {object} view the camera's
 		*/
@@ -289513,7 +289511,7 @@ var init_Effect = __esmMin((() => {
 			}
 		}
 		/**
-		* CRagEffect::RenderAniClip: a .str layer's quad, in the 640 by 480 frame of the .str, scaled by how far the actor
+		* RenderAniClip: a .str layer's quad, in the 640 by 480 frame of the .str, scaled by how far the actor
 		* is and placed on the screen at it, turned, coloured and blended as the layer's key says
 		*
 		* @param {object} clip the layer
@@ -289580,7 +289578,7 @@ var init_Effect = __esmMin((() => {
 	})) if (!Object.prototype.hasOwnProperty.call(Effect.prototype, key)) Effect.prototype[key] = value;
 	registerFunctions({
 		TransformVert: transformVert,
-		/** EffectLifetime (EffectTypes.cpp) */
+		/** EffectLifetime */
 		EffectLifetime: (id) => LIFETIME$1.get(id) || 0
 	});
 }));
@@ -289596,11 +289594,11 @@ var init_Primitive = __esmMin((() => {
 		constructor() {
 			/** @var {object} EffectPrimitiveState */
 			this.state = makeStruct("EffectPrimitiveState");
-			/** @var {object} RenderObjectState (CRenderObject) */
+			/** @var {object} RenderObjectState */
 			this.render = makeStruct("RenderObjectState");
 			this.Construct();
 		}
-		/** CEffectPrim's constructor: the state every primitive starts from */
+		/** The constructor: the state every primitive starts from */
 		Construct() {
 			const state = this.state;
 			Object.assign(state, {
@@ -289707,7 +289705,7 @@ var init_Primitive = __esmMin((() => {
 			memset(state.slots, 0);
 		}
 		/**
-		* CEffectPrim::Initialize: its master, its kind, and its place (the master's, and its offset)
+		* Initialize: its master, its kind, and its place (the master's, and its offset)
 		*
 		* @param {Effect} master
 		* @param {number} type PP_*
@@ -289733,11 +289731,11 @@ var init_Primitive = __esmMin((() => {
 			});
 			state.isChangeProcessed = 0;
 		}
-		/** CEffectPrim::HandleMasterMessage: its master is gone (0x18) */
+		/** HandleMasterMessage: its master is gone (0x18) */
 		HandleMasterMessage(sender, message, a) {
 			if (message === 24 && a === 0) this.state.master = null;
 		}
-		/** CEffectPrim::InitSegment: every trail record where it is now, as it is now */
+		/** InitSegment: every trail record where it is now, as it is now */
 		InitSegment() {
 			const state = this.state;
 			const alpha = toInt(state.alpha);
@@ -290320,7 +290318,7 @@ var init_MapStrEffect = __esmMin((() => {
 function random$73(range) {
 	return Math.max(rand$3() % range, 0);
 }
-/** a point turned and moved by a client matrix, as the client's MatrixMult */
+/** a point turned and moved by a client matrix */
 function transform$6(point, values) {
 	const along = (row) => f$157(f$157(f$157(f$157(point.y * values[3 + row]) + f$157(point.x * values[row])) + f$157(point.z * values[6 + row])) + values[9 + row]);
 	return vec3$3(along(0), along(1), along(2));
@@ -290710,12 +290708,12 @@ var init_StatusChange$1 = __esmMin((() => {
 	for (const id of STATUS_CHANGES.keys()) registerRagEffect(id, StatusChangeEffect);
 }));
 // src/Renderer/Effects/Rag/SkillAura.js
-/** a point turned by the sheet's matrix (the client's TransformPrimitiveVertex) */
+/** a point turned by the sheet's matrix */
 function transform$5(m, point) {
 	return vec3$3(f$156(f$156(f$156(point.z * m[6]) + f$156(f$156(point.y * m[3]) + f$156(point.x * m[0]))) + m[9]), f$156(f$156(f$156(point.z * m[7]) + f$156(f$156(point.y * m[4]) + f$156(point.x * m[1]))) + m[10]), f$156(f$156(f$156(point.z * m[8]) + f$156(f$156(point.y * m[5]) + f$156(point.x * m[2]))) + m[11]));
 }
 /**
-* spreads a sheet of a type under an effect, with its sound (CRagEffect::TexturedSkillAura's first tick)
+* spreads a sheet of a type under an effect, with its sound (on the effect's first tick)
 * @param {RagEffect} effect
 * @param {number} kind of TYPES
 */
@@ -290942,7 +290940,7 @@ function sine$90(degrees) {
 function cosine$95(degrees) {
 	return g_angleTables[1508 + degrees];
 }
-/** the turn that faces the camera as it stands now (the client's FaceCamera): yaw and pitch, in degrees */
+/** the turn that faces the camera as it stands now: yaw and pitch, in degrees */
 function cameraTurn() {
 	const camera = g_modeMgr.GetGameMode().camera.camera;
 	const yaw = toInt16(360 - toInt16(camera.yaw));
@@ -291183,7 +291181,7 @@ function cosine$94(degrees) {
 function random$72(range) {
 	return Math.max(rand$3() % range, 0);
 }
-/** two triangles of a picture (the client's RenderTeiRect), corners and their u and v given, moved by at */
+/** two triangles of a picture (the client's picture quad), corners and their u and v given, moved by at */
 function quad$2(primitive, corners, at, alpha, color, blend, texture, out) {
 	const channels = primitive.state.master.state.colorChannels;
 	const [red, green, blue] = color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -291445,7 +291443,7 @@ var init_TetraVortex = __esmMin((() => {
 			});
 		}
 		/**
-		* the client's TexturedSpreadFlat: on the spot itself
+		* the client's flat spread of pictures: on the spot itself
 		* @param {string} texture
 		* @param {number} kind 3 (red, 5 out), 12 (low blue ones, up to 16 out, risen sooner) or 11 (white, faint, 6 to 9 out,
 		*   60 to 120 high)
@@ -291646,7 +291644,7 @@ function facing$1(actor) {
 	return toInt(f$153(180 - actor.render.angle));
 }
 /** per id, what the effect does at a tick: the bands it launches and its sounds */
-/** the Fire Pillar's rings (RingStack): three bands one in another, turning */
+/** the Fire Pillar's rings: three bands one in another, turning */
 function ringStack(effect, texture) {
 	for (let index = 0; index < 3; index++) effect.band({
 		texture,
@@ -291672,7 +291670,7 @@ function ringStack(effect, texture) {
 }
 /** the master: the bands of its id, at its ticks */
 /**
-* the client's PotionPillar: a faint pillar round its effect's spot, fading in and growing (fast at first)
+* EF_POTIONPILLAR's pillar: a faint pillar round its effect's spot, fading in and growing (fast at first)
 *
 * @param {RagEffect} effect
 * @param {number} growth how much taller it grows at first, a tick
@@ -292044,7 +292042,7 @@ var init_Cylinder = __esmMin((() => {
 			return band;
 		}
 		/**
-		* the client's PotionPillar
+		* EF_POTIONPILLAR's pillar (raisePillar)
 		*
 		* @param {number} growth how much taller it grows at first, a tick
 		* @param {number} duration
@@ -292917,7 +292915,7 @@ var init_TextureSheet = __esmMin((() => {
 function random$70(range) {
 	return Math.max(rand$3() % range, 0);
 }
-/** a point through a matrix's rotation and translation (the client's MatrixMult) */
+/** a point through a matrix's rotation and translation */
 function transform$3(point, m) {
 	return vec3$3(f$150(f$150(f$150(f$150(point.x * m[0]) + f$150(point.y * m[3])) + f$150(point.z * m[6])) + m[9]), f$150(f$150(f$150(f$150(point.x * m[1]) + f$150(point.y * m[4])) + f$150(point.z * m[7])) + m[10]), f$150(f$150(f$150(f$150(point.x * m[2]) + f$150(point.y * m[5])) + f$150(point.z * m[8])) + m[11]));
 }
@@ -294267,7 +294265,7 @@ function random$67(range) {
 }
 /**
 * EF_HIT2's burst of eight sparks, each picture over the effect's screen point (its master.screen)
-* (CRagEffect::Hit2's first tick, but for its sound)
+* (the first tick of the burst, but for its sound)
 * @param {RagEffect} effect
 * @param {boolean} pale the paler sparks (Hit2's option)
 */
@@ -294512,7 +294510,7 @@ var init_ScreenHit = __esmMin((() => {
 }));
 // src/Renderer/Effects/Rag/TeiRect.js
 /**
-* @param {EffectPrimitive} primitive with triangles, a texture and a master
+* @param {Primitive} primitive with triangles, a texture and a master
 * @param {Array} corners [one, two, three, four]: one (u 0, v 1), two (1, 1), three (1, 0), four (0, 0) of the
 *   texture's window
 * @param {number} alpha
@@ -294605,7 +294603,7 @@ var init_DoubleRing = __esmMin((() => {
 		/**
 		* @param {string} texture
 		* @param {object} [look] how far out, in what colour, how bright, and whether it fades over its last 25 ticks
-		* (8 a tick: the swirling cast's twin squares, TexturedTwinSpin's PP_TWIN_SPIN)
+		* (8 a tick: the swirling cast's twin squares, PP_TWIN_SPIN)
 		*/
 		lay(texture, { distance = DISTANCE$1, color = WHITE$12, alpha = 200, fades = false } = {}) {
 			this.texture = g_texMgr.Load(texture, 0, 0, 1, 0);
@@ -294748,7 +294746,7 @@ function band(values) {
 	};
 }
 /**
-* Providence's pillar on the character (TexturedCross): the effect keeps to the character, and at its first tick
+* Providence's pillar on the character: the effect keeps to the character, and at its first tick
 * raises the pillar of effect\ring_yellow.tga
 * @param {RagEffect} effect
 * @param {object} actor
@@ -295199,7 +295197,7 @@ var init_CastRing$1 = __esmMin((() => {
 			this.triangles = Array.from({ length: 336 }, () => makeStruct("RenderTriangle"));
 		}
 		/**
-		* a casting circle's ring (TexturedQuadRingSized)
+		* a casting circle's ring
 		* @param {number} baseAlpha its faintest band's alpha (the others are 45, 90 and 135 more)
 		* @param {string} texture
 		* @param {number} kind
@@ -295228,7 +295226,7 @@ var init_CastRing$1 = __esmMin((() => {
 			}));
 		}
 		/**
-		* Severe Rainstorm's notes (SevereRainstormCylinder): four bands of a third of a turn, a quarter turn apart, 20
+		* Severe Rainstorm's notes: four bands of a third of a turn, a quarter turn apart, 20
 		* tall, leaning 55 to 70 degrees, of its 9 frames (a frame a tick), white and blended
 		* @param {string} texture the frames' names, numbered from 1
 		* @param {number} distance how far out
@@ -295253,7 +295251,7 @@ var init_CastRing$1 = __esmMin((() => {
 			}));
 		}
 		/**
-		* Gravitation Field's explosion (TexturedCrossFade): four rings of three quarters and more (315 degrees) at random
+		* Gravitation Field's explosion: four rings of three quarters and more (315 degrees) at random
 		* turns, pale blue and added, 20 out to 18.5, closing in
 		* @param {string} texture
 		*/
@@ -295275,7 +295273,7 @@ var init_CastRing$1 = __esmMin((() => {
 			}));
 		}
 		/**
-		* a bubble ring (BubbleSpiralKind's PP_GROUND_ARC_STEP; BubbleSpiral's PP_GROUND_ARC, arc): a casting circle's
+		* a bubble ring (PP_GROUND_ARC_STEP; the arc's PP_GROUND_ARC): a casting circle's
 		* bands, of the 27 frames of effect\W_bubble01 to 27.tga, a frame a tick; kind 1 pale blue and added, 0 blended.
 		* The arc's bands stand nearer in (3.5), start over whenever they fade out, ripple half as much and stand 5 lower,
 		* (the client would start them apart in casts of up to 60 ticks, but makes each cast at least 100)
@@ -295303,7 +295301,7 @@ var init_CastRing$1 = __esmMin((() => {
 			}));
 		}
 		/**
-		* a stacked circle's ring (QuadRingStackSized)
+		* a stacked circle's ring
 		* @param {string} texture
 		* @param {number} kind its tint (33: the wall kind, tint 0)
 		*/
@@ -295347,7 +295345,7 @@ var init_CastRing$1 = __esmMin((() => {
 			];
 		}
 		/**
-		* the level 99 aura's ring (TripleRingStack): three fainter, lower bands, tint 4 (7 when large)
+		* the level 99 aura's ring: three fainter, lower bands, tint 4 (7 when large)
 		* @param {string} texture
 		* @param {number} large 1 for the large one
 		*/
@@ -295384,7 +295382,7 @@ var init_CastRing$1 = __esmMin((() => {
 			];
 		}
 		/**
-		* a spinning ring (TexturedCrossKind, or TexturedCrossLevel when slow)
+		* a spinning ring (the slow kind too)
 		* @param {string} texture
 		* @param {number} level 3: blue; 2: lower and less leaning; it also sets the fading's pace
 		* @param {boolean} slow
@@ -295404,7 +295402,7 @@ var init_CastRing$1 = __esmMin((() => {
 				alphaT: level
 			}));
 		}
-		/** The One Fighter Rises' ring (TexturedQuadSpiral): slow, from the projection's depth numerator out */
+		/** The One Fighter Rises' ring: slow, from the projection's depth numerator out */
 		spiral(texture) {
 			this.spinning(texture, true, 0);
 			this.bands = [
@@ -295427,7 +295425,7 @@ var init_CastRing$1 = __esmMin((() => {
 			this.textures = [g_texMgr.Load(texture, 0, 0, 1, 0)];
 		}
 		/**
-		* a swirling cast's ring (BeginSpellSwirl): four bands of animated bubbles (fire for kind 10), each with a
+		* a swirling cast's ring: four bands of animated bubbles (fire for kind 10), each with a
 		* tinted glow over it, leaning from 75 to 40 degrees
 		* @param {number} kind
 		*/
@@ -295449,14 +295447,14 @@ var init_CastRing$1 = __esmMin((() => {
 			}));
 		}
 		/**
-		* a white ripple's rings (WhiteRingRipple, WhiteRingRippleSized): three low bands, 10 ticks apart, spreading from
+		* a white ripple's rings: three low bands, 10 ticks apart, spreading from
 		* the middle and fading, again and again
 		* @param {number} tint
 		* @param {number} pace how fast they fade (4: slowest and faintest; 5; else fastest), and so when they stop
 		* @param {string} texture
 		*/
 		/**
-		* Heal's columns (PP_HEAL, PrimPulsingColumns): bands standing straight up whose heights pulse round them, rising
+		* Heal's columns (PP_HEAL): bands standing straight up whose heights pulse round them, rising
 		* as they start; each brightens 5 a tick to 180 over its first 15 ticks and fades 2 a tick from its alphaT'th
 		* @param {number} tint
 		* @param {string} texture
@@ -295481,7 +295479,7 @@ var init_CastRing$1 = __esmMin((() => {
 			}) : band({ life: 0 }));
 		}
 		/**
-		* a ground ring's bands (PP_GROUND_RING, TexturedGroundRing): low, leaning bands of 10 panels that drift outward
+		* a ground ring's bands (PP_GROUND_RING): low, leaning bands of 10 panels that drift outward
 		* 0.04 a tick, straightening a degree a tick; each brightens 10 a tick (to 200) for its first unit out, then fades
 		* 2 a tick and starts again from where it began, leaning 74 degrees; their heights wave round them
 		* @param {number} tint
@@ -295507,7 +295505,7 @@ var init_CastRing$1 = __esmMin((() => {
 		* @param {number} lag the ticks between its bands
 		*/
 		/**
-		* a warp zone's rings (PP_3DCASTING_4, LaunchRippleRings): four bands a quarter turn apart, 2.5, 5, 7.5 and 10 out
+		* a warp zone's rings (PP_3DCASTING_4): four bands a quarter turn apart, 2.5, 5, 7.5 and 10 out
 		* (and growth further), closing in (closeIn)
 		* @param {number} tint
 		* @param {string} texture
@@ -295533,7 +295531,7 @@ var init_CastRing$1 = __esmMin((() => {
 			});
 		}
 		/**
-		* Grand Cross's walls (PP_GI_3, GrandCrossRings): four bands a quarter round each, 19.9 out from four points 23 off
+		* Grand Cross's walls (PP_GI_3): four bands a quarter round each, 19.9 out from four points 23 off
 		* the middle (CROSS_WALLS), upright, standing up and down (stand), staying where they began
 		* @param {string} texture
 		* @param {number} tint
@@ -295554,7 +295552,7 @@ var init_CastRing$1 = __esmMin((() => {
 			}));
 		}
 		/**
-		* Black Devil's rings (PP_3DCASTING_5, TexturedRisingRing): the warp zone's four bands, dark grey (tint 12), spreading
+		* Black Devil's rings (PP_3DCASTING_5): the warp zone's four bands, dark grey (tint 12), spreading
 		* out (spreadOut)
 		* @param {string} texture
 		* @param {number} turn degrees the bands are turned
@@ -295565,7 +295563,7 @@ var init_CastRing$1 = __esmMin((() => {
 			this.motion = OUTWARD;
 		}
 		/**
-		* the flower cast's rings (TexturedSlashAir): four bands of 315 degrees a quarter turn apart (FLOWER_BANDS), pale
+		* the flower cast's rings: four bands of 315 degrees a quarter turn apart (FLOWER_BANDS), pale
 		* blue (tint 4), blooming (bloom)
 		* @param {string} texture
 		* @param {number} phase which of its two rings
@@ -295583,7 +295581,7 @@ var init_CastRing$1 = __esmMin((() => {
 			}));
 		}
 		/**
-		* Acid Demon's wall (TexturedFireWall): four bands, three of 315 degrees a quarter turn apart and a whole one
+		* Acid Demon's wall: four bands, three of 315 degrees a quarter turn apart and a whole one
 		* inside, tint 13
 		* @param {string} texture
 		*/
@@ -295623,7 +295621,7 @@ var init_CastRing$1 = __esmMin((() => {
 			];
 		}
 		/**
-		* Providence's pillar (TexturedCross): four whole bands a quarter turn apart, 6 to 7.5 out, leaning 83 to 80
+		* Providence's pillar: four whole bands a quarter turn apart, 6 to 7.5 out, leaning 83 to 80
 		* degrees, 120 tall, faint (40), already at their 200th tick
 		* @param {string} texture
 		*/
@@ -296004,7 +296002,7 @@ var init_CastRing$1 = __esmMin((() => {
 			if (ring.process > this.state.duration - 46) ring.alphaB = Math.max(0, toInt16(ring.alphaB - 4));
 			rippleHeights(ring, index);
 		}
-		/** a bubble arc's band (PrimGI4): creep's, nearer in, always starting over, and rippling half as much */
+		/** a bubble arc's band: creep's, nearer in, always starting over, and rippling half as much */
 		arc(ring, index) {
 			++ring.process;
 			if (ring.process <= 0) return;
@@ -296064,7 +296062,7 @@ var init_CastRing$1 = __esmMin((() => {
 				bottom: tint.bottom
 			};
 		}
-		/** a band's panels, edge to edge round it (Render3DCasting; a swirl's, RenderGroundArcGlow) */
+		/** a band's panels, edge to edge round it (a swirl's are drawn another way) */
 		drawBand(ring, out) {
 			const pieces = this.low ? 10 : 20;
 			const step = toInt(ring.fullDisplayAngle / pieces);
@@ -296094,7 +296092,7 @@ var init_CastRing$1 = __esmMin((() => {
 			}
 		}
 		/**
-		* a wall of Grand Cross's (Render3DCasting2): nine edges 10 degrees apart round its quarter, each leaning out its
+		* a wall of Grand Cross's: nine edges 10 degrees apart round its quarter, each leaning out its
 		* own way (CROSS_LEANS), the wall moved by its offset
 		*/
 		drawWall(ring, out) {
@@ -296599,7 +296597,7 @@ var init_CastRing$1 = __esmMin((() => {
 			if ((actor.render.flags & 8) === 0) actor.render.flags = actor.render.flags + 8 >>> 0;
 			if (color) actor.SetColor(-1, ...color);
 		}
-		/** the BeginSpell sound from the caster, relative to the player, so far up */
+		/** the casting sound from the caster, relative to the player, so far up */
 		playSound(height) {
 			if (height === AT_PLAYER$1) {
 				g_soundMgr.PlayWave(BEGIN_SPELL, 0, 0, 0, 250, 40, 1, 0);
@@ -296712,7 +296710,7 @@ function cosine$90(degrees) {
 function random$66(range) {
 	return Math.max(rand$3() % range, 0);
 }
-/** two triangles of a picture (the client's RenderTeiRect), corners and their u and v given */
+/** two triangles of a picture, corners and their u and v given */
 function quad$1(primitive, corners, alpha, color, blend, out) {
 	const channels = primitive.state.master.state.colorChannels;
 	const [red, green, blue] = color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -297559,7 +297557,7 @@ var init_RisingOrbs = __esmMin((() => {
 				], alpha, this.textures[bubble.flash], out);
 			}
 		}
-		/** two triangles of a picture (the client's RenderTeiRect) */
+		/** two triangles of a picture (the client's picture quad) */
 		quad([one, two, three, four], alpha, texture, out) {
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = this.kind.color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -297760,7 +297758,7 @@ function random$63(range) {
 	return Math.max(rand$3() % range, 0);
 }
 /**
-* Glass Wall's rising columns (GlassWallRising, with its .str): bands standing straight up, each at a random turn
+* Glass Wall's rising columns (with their .str): bands standing straight up, each at a random turn
 * @param {RagEffect} effect
 * @param {{ tint: number, texture: string, bands: Array<[number, number, number]> }} columns each band's height,
 *   distance and the tick it starts to fade
@@ -298371,7 +298369,7 @@ function draw$1(value) {
 	return typeof value === "function" ? value() : value;
 }
 /**
-* the direction (degrees) of x, y as the client finds it in its cosine table (CEffectPrim::Get_Angle)
+* the direction (degrees) of x, y as the client finds it in its cosine table
 * @return {number}
 */
 function heading$13(x, y) {
@@ -298398,7 +298396,7 @@ function facingAction(facing, master) {
 	return facing[3];
 }
 /**
-* puts a kind's sprite on an effect (the client's TexturedClassChange, without its sound)
+* puts a kind's sprite on an effect (without its sound)
 * @param {RagEffect} effect
 * @param {number} number of KINDS
 * @return {object} the kind
@@ -299134,7 +299132,7 @@ var init_SpriteEffect = __esmMin((() => {
 	]);
 	EffectSprite = class extends Primitive {
 		/**
-		* set up as a kind says, after the master's defaults (CRagEffect::TexturedClassChange)
+		* set up as a kind says, after the master's defaults
 		* @param {object} kind of KINDS
 		* @param {RagEffect} master
 		*/
@@ -299217,7 +299215,7 @@ var init_SpriteEffect = __esmMin((() => {
 			render.curMotion = toUint32(render.curMotion % (frames | 0)) | 0;
 			return true;
 		}
-		/** shrinks it with its actor as the actor fades in or out (the client's ScaleByMaster) */
+		/** shrinks it with its actor as the actor fades in or out */
 		fade(distance) {
 			const actor = this.state.master && this.state.master.state.parent;
 			if (actor) actor.ScaleByFadePulse(distance);
@@ -300121,7 +300119,7 @@ function sound$4(effect, name) {
 	const player = g_modeMgr.GetGameMode().scene.player.render.position;
 	g_soundMgr.PlayWave(name, f$133(at.x - player.x), 0, f$133(at.z - player.z), 250, 40, 1, 0);
 }
-/** sparkles rising round the character as from a heal (Exit's and HealSP's), fading over their last third */
+/** sparkles rising round the character as from a heal (EF_EXIT's and EF_HEALSP's), fading over their last third */
 function rising(effect, sprite, duration) {
 	rand$3();
 	const heading = random$59(360);
@@ -300145,7 +300143,7 @@ function rising(effect, sprite, duration) {
 		fadeOutCnt: duration - toInt(duration / 3)
 	});
 }
-/** a pale blue pillar, in three bands each taller and fainter outside (Exit's and HealSP's) */
+/** a pale blue pillar, in three bands each taller and fainter outside (EF_EXIT's and EF_HEALSP's) */
 function pillar(effect, bands, color) {
 	for (const [size, height, alpha] of bands) effect.band({
 		texture: "effect\\alpha_down.tga",
@@ -300287,7 +300285,7 @@ var init_OrbitParticle = __esmMin((() => {
 			++s.stateCnt;
 			return s.stateCnt <= s.duration;
 		}
-		/** the client's ProcessAlpha: in at its speed up to its most; from its fade-out tick, out by its end */
+		/** the client's alpha: in at its speed up to its most; from its fade-out tick, out by its end */
 		fade() {
 			const s = this.state;
 			const master = s.master.state;
@@ -301267,7 +301265,7 @@ function blast(texture, duration, fadeOutCnt) {
 	};
 }
 /**
-* Cart Revolution's blast (the client's CartRevolution, at its 7th and 20th ticks): Magnum Break's, smaller
+* Cart Revolution's blast (at its 7th and 20th ticks): Magnum Break's, smaller
 * @param {RagEffect} effect
 */
 function cartBlast(effect) {
@@ -303014,7 +303012,7 @@ var init_FanBeam = __esmMin((() => {
 				origin
 			], beam.alpha, fan, out);
 		}
-		/** two triangles of the texture: the client's RenderTeiRect */
+		/** two triangles of the texture */
 		quad(corners, alpha, fan, out) {
 			const at = this.render.position;
 			const [first, second, third, fourth] = corners.map((point) => vec3$3(f$128(point.x + at.x), f$128(point.y + at.y), f$128(point.z + at.z)));
@@ -303345,7 +303343,7 @@ var init_GroundSong = __esmMin((() => {
 				], spot.alpha, out);
 			}
 		}
-		/** two triangles of the picture: the client's RenderTeiRect */
+		/** two triangles of the picture: as the client draws it */
 		quad([one, two, three, four], alpha, out) {
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = this.look.color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -303724,7 +303722,7 @@ var init_SkillIcon = __esmMin((() => {
 				], toInt16(alpha), out);
 			}
 		}
-		/** two triangles of the picture: the client's RenderTeiRect */
+		/** two triangles of the picture: as the client draws it */
 		quad([one, two, three, four], alpha, out) {
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = [
@@ -304166,7 +304164,7 @@ var init_GlowAura = __esmMin((() => {
 			];
 			for (const color of look.colors) this.quad(corners, color, look.lit ? BLENDED$11 : ADDED$23, out, look.overhead);
 		}
-		/** two triangles of the picture: the client's RenderTeiRect (overhead: its extra 3) */
+		/** two triangles of the picture: the client's picture quad (overhead: its extra 3) */
 		quad([one, two, three, four], color, blend, out, overhead) {
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -304369,8 +304367,7 @@ function corner$10(point, view, color, u, v) {
 	return vertex;
 }
 /**
-* A square facing the camera, drawn once for each of its colours, one over another (the client's
-* RenderTeiFacingSlots, for one slot).
+* A square facing the camera, drawn once for each of its colours, one over another (for one slot).
 *
 * @param {object} square
 * @param {number} square.size from its centre to a corner
@@ -304383,7 +304380,7 @@ function corner$10(point, view, color, u, v) {
 * @param {object} square.texture
 * @param {Array} square.colors [red, green, blue] each
 * @param {Array} square.channels the master's colour channels (-1: its own)
-* @param {Array} square.triangles two RenderTriangles for each colour, reused
+* @param {Array} square.triangles two triangles for each colour, reused
 */
 function drawFacingSquare({ size, angle, aboutX, aboutY, offset, base, alpha, texture, colors, channels, triangles }) {
 	const view = cameraView();
@@ -304435,8 +304432,7 @@ function drawFacingSquare({ size, angle, aboutX, aboutY, offset, base, alpha, te
 	});
 }
 /**
-* Submit a sprite's cells for the camera's view, standing at a point and facing the camera (the client's
-* RenderSegmentSprites2, for one segment)
+* Submit a sprite's cells for the camera's view, standing at a point and facing the camera (for one segment)
 *
 * @param {object} primitive the sprite's (its sprite, action, frame and render flag)
 * @param {object} at where it stands (vec3)
@@ -305418,7 +305414,7 @@ var init_KyrieGuard = __esmMin((() => {
 			const lit = layer === 2 && this.look.outerLit;
 			this.quad(corners, this.look.colors[layer], lit ? BLENDED$10 : ADDED$21, this.textures[lit ? 1 : 0], out);
 		}
-		/** two triangles of the picture: the client's RenderTeiRect */
+		/** two triangles of the picture */
 		quad([one, two, three, four], color, blend, texture, out) {
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -306772,7 +306768,7 @@ var init_SkyCloud = __esmMin((() => {
 				this.quad(corners, puff.alpha, this.textures[puff.picture], out);
 			}
 		}
-		/** two triangles of the picture: the client's RenderTeiRect */
+		/** two triangles of the picture */
 		quad([one, two, three, four], alpha, texture, out) {
 			const look = this.kind.look;
 			const channels = this.state.master.state.colorChannels;
@@ -307107,7 +307103,7 @@ var init_ThrowItem = __esmMin((() => {
 				this.quad(corners, place.alpha, color, lit ? BLENDED$8 : ADDED$17, out);
 			}
 		}
-		/** two triangles of the picture: the client's RenderTeiRect */
+		/** two triangles of the picture */
 		quad([one, two, three, four], alpha, color, blend, out) {
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -307388,7 +307384,7 @@ var init_LineStreak = __esmMin((() => {
 			});
 		}
 		/**
-		* the layered streaks (the client's LineStreakLayered): their own sizes, speeds and colours by kind, and the
+		* the layered streaks: their own sizes, speeds and colours by kind, and the
 		* picture line3 (or, from kind 10, line3y)
 		* @param {number} kind the client's: 0, 10 or 20 (on one side of the caster) and 1, 11 or 21 (the other)
 		* @param {number} angle their heading
@@ -307413,7 +307409,7 @@ var init_LineStreak = __esmMin((() => {
 			});
 		}
 		/**
-		* the swirling streaks (the client's TexturedSwirl): white to grey, their numbers drawn in their own order
+		* the swirling streaks (the client's swirl): white to grey, their numbers drawn in their own order
 		* @param {string} picture
 		* @param {number} clockwise 1 on one side of the caster, 0 on the other
 		* @param {number} angle their heading
@@ -307484,7 +307480,7 @@ var init_LineStreak = __esmMin((() => {
 			];
 			this.quad(corners, streak, out);
 		}
-		/** two triangles of the picture: the client's RenderTeiRect */
+		/** two triangles of the picture */
 		quad([one, two, three, four], streak, out) {
 			const onTop = streak.color >= 30 && streak.color < 125;
 			const channels = this.state.master.state.colorChannels;
@@ -307695,7 +307691,7 @@ function cosine$75(degrees) {
 function quarterOn$4(angle) {
 	return angle + 90 < 360 ? angle + 90 : angle - 270;
 }
-/** two triangles of a picture (the client's RenderTeiRect) */
+/** two triangles of a picture */
 function quad(primitive, [one, two, three, four], alpha, color, blend, onTop, out) {
 	const channels = primitive.state.master.state.colorChannels;
 	const [red, green, blue] = color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -308332,7 +308328,7 @@ var init_PulseWall = __esmMin((() => {
 				], alpha, color, out);
 			}
 		}
-		/** two triangles of a picture (the client's RenderTeiRect), on the wall's place */
+		/** two triangles of a picture, on the wall's place */
 		quad([one, two, three, four], alpha, color, out) {
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -308475,7 +308471,7 @@ var init_Footprints$1 = __esmMin((() => {
 			}
 			for (let time = 0; time < (this.big ? 2 : 1); time++) this.quad(corners, this.big ? ADDED$13 : BLENDED$4, out);
 		}
-		/** two triangles of a picture (the client's RenderTeiRect), on the footprint's place */
+		/** two triangles of a picture, on the footprint's place */
 		quad([one, two, three, four], blend, out) {
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = [
@@ -308766,7 +308762,7 @@ var init_SoulBreaker = __esmMin((() => {
 				this.quad(corners, wave.alpha, this.textures[frame], out);
 			}
 		}
-		/** two triangles of a picture (the client's RenderTeiRect) */
+		/** two triangles of a picture */
 		quad([one, two, three, four], alpha, texture, out) {
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = this.kind.color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -309287,7 +309283,7 @@ var init_GroundGlow = __esmMin((() => {
 				};
 			}
 		}
-		/** a panel: its slice of the picture (the client's RenderTeiRect, by the band's tint) */
+		/** a panel: its slice of the picture (by the band's tint) */
 		panel(part, one, two, three, four, out) {
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = this.tint.color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -309753,7 +309749,7 @@ var init_FloorColumns = __esmMin((() => {
 			++this.state.stateCnt;
 			return this.state.stateCnt <= this.state.duration;
 		}
-		/** a wall's (or light's) height: up over 90 ticks, down when it sinks (the client's FadeColumnHeight) */
+		/** a wall's (or light's) height: up over 90 ticks, down when it sinks */
 		rise(part) {
 			const kind = this.kind;
 			const at = this.render.position;
@@ -309908,7 +309904,7 @@ var init_FloorColumns = __esmMin((() => {
 				if (bent > 0) this.quad(sides[(side + 1) % 4], light.alpha, color, out);
 			}
 		}
-		/** two triangles of a picture (the client's RenderTeiRect), on the set's place */
+		/** two triangles of a picture, on the set's place */
 		quad([one, two, three, four], alpha, color, out) {
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -310130,7 +310126,7 @@ var init_HitPlates = __esmMin((() => {
 				corner(inner, back)
 			], plate.alpha, out);
 		}
-		/** two triangles of the picture (the client's RenderTeiRect), round where the plates were set off */
+		/** two triangles of the picture, round where the plates were set off */
 		quad([one, two, three, four], alpha, out) {
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = this.kind.color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -310575,7 +310571,7 @@ var init_GumgangBubbles = __esmMin((() => {
 			if (this.kind.capped && alpha > each.process) alpha = each.process;
 			this.quad(corners, toInt16(alpha), this.textures[bubble.picture], color, out);
 		}
-		/** two triangles of a picture (the client's RenderTeiRect), round the character */
+		/** two triangles of a picture, round the character */
 		quad([one, two, three, four], alpha, texture, color, out) {
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -310755,7 +310751,7 @@ var init_HitLine = __esmMin((() => {
 				lastB = nextB;
 			}
 		}
-		/** two triangles of the picture (the client's RenderTeiRect, its points as given) */
+		/** two triangles of the picture (the client's picture quad, its points as given) */
 		quad([one, two, three, four], [alpha, ...rgb], out) {
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = rgb.map((value, channel) => toUint8(channels[channel] !== -1 ? channels[channel] : value));
@@ -311221,7 +311217,7 @@ var init_PrimeCharge = __esmMin((() => {
 			];
 			this.quad(corners, spark, color, out);
 		}
-		/** two triangles of the picture (the client's RenderTeiRect), round the spark's place */
+		/** two triangles of the picture, round the spark's place */
 		quad(corners, spark, color, out) {
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -311706,7 +311702,7 @@ var init_LineLink = __esmMin((() => {
 				}
 			}
 		}
-		/** two triangles of the picture (the client's RenderTeiRect), where they are */
+		/** two triangles of the picture, where they are */
 		quad([one, two, three, four], alpha, color, blend, out) {
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -314854,7 +314850,7 @@ var init_NoteFlurry = __esmMin((() => {
 			}
 		}
 		/**
-		* one note (and its twin) toward the effect's target (TexturedForkBolt)
+		* one note (and its twin) toward the effect's target
 		* @param {string} texture
 		* @param {number} kind
 		* @param {object} at where the effect is
@@ -315743,7 +315739,7 @@ function cosine$51(degrees) {
 function random$32(range) {
 	return Math.max(rand$3() % range, 0);
 }
-/** the client's SafeRandom: random(range), or 0 for none */
+/** random(range), or 0 for a range of 0, as the client does */
 function randomOrNone$4(range) {
 	return range === 0 ? 0 : random$32(range);
 }
@@ -316639,7 +316635,7 @@ var init_Mavka = __esmMin((() => {
 			this.quad(offset, edges, 0, f$72(1e-4), color, COPY);
 			this.quad(offset, edges, 2, f$72(2e-4), edges.glow, GLOW$1);
 		}
-		/** the client's DrawTrailSpriteQuad */
+		/** a trail sprite's quad: its edges out by border, its depth nudged by bias */
 		quad(offset, edges, border, bias, color, flags) {
 			const { top, left, bottom, right, y, depth, angle, image, palette } = edges;
 			const quad = makeStruct("SpriteQuad");
@@ -317012,7 +317008,7 @@ function cosine$46(degrees) {
 function random$29(range) {
 	return Math.max(rand$3() % range, 0);
 }
-/** the client's SafeRandom: random(range), or 0 for none */
+/** random(range), or 0 for a range of 0 */
 function randomOrNone$2(range) {
 	return range === 0 ? 0 : random$29(range);
 }
@@ -318804,7 +318800,7 @@ var init_MapWaterBelow = __esmMin((() => {
 			this.swell = 0;
 			this.ticks = 0;
 			this.frame = 0;
-			/** whether it turns (6 degrees a tick, its swell 3), and what it is drawn over (TorchDustRing's dust: added) */
+			/** whether it turns (6 degrees a tick, its swell 3), and what it is drawn over (the torch's dust ring: added) */
 			this.spins = false;
 			this.blend = DESTINATION_BLEND$8;
 			this.triangles = Array.from({ length: 2 }, () => makeStruct("RenderTriangle"));
@@ -320812,7 +320808,7 @@ var init_Rainbow = __esmMin((() => {
 				}
 			});
 		}
-		/** two triangles: the piece's outer and inner edge at its far end, then at its near one (RenderTeiRect$13) */
+		/** two triangles: the piece's outer and inner edge at its far end, then at its near one */
 		strip(corners, [top, bottom], color, out) {
 			const channels = this.state.master.state.colorChannels;
 			const [red, green, blue] = color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
@@ -321018,7 +321014,7 @@ var init_DriftParticle = __esmMin((() => {
 			++s.stateCnt;
 			return s.stateCnt <= s.duration;
 		}
-		/** the client's ProcessAlpha and LimitAlpha */
+		/** its alpha a tick: pulsing, ending with its master if it would outlive it, fading out from its fade-out tick */
 		fade() {
 			const s = this.state;
 			const master = s.master.state;
@@ -321042,7 +321038,7 @@ var init_DriftParticle = __esmMin((() => {
 			const { alpha, red, green, blue } = cell.colorChannels;
 			return toUint32((alpha << 24) + (red << 16) + (green << 8) + blue);
 		}
-		/** its size on the screen follows its character's pulse (not a snowflake's: ScaleByMaster's PP_3DPARTICLE only) */
+		/** its size on the screen follows its character's pulse (not a snowflake's: PP_3DPARTICLE only) */
 		distance(d) {
 			const distance = { v: d };
 			const actor = this.state.master && this.state.master.state.parent;
@@ -321804,7 +321800,7 @@ function colour$1(level, index) {
 		];
 	}
 }
-/** a TexturedTwinkleRing's panels, of a level */
+/** a twinkle ring's panels, of a level */
 function twinkles(level) {
 	return {
 		texture: "effect\\freeze_a.bmp",
@@ -321976,7 +321972,7 @@ function cosine$24(degrees) {
 function random$15(range) {
 	return Math.max(rand$3() % range, 0);
 }
-/** the client's SafeRandom: none drawn for a range of 0 */
+/** a random number below range, as the client draws it: none drawn for a range of 0 */
 function safeRandom$3(range) {
 	return range === 0 ? 0 : random$15(range);
 }
@@ -322250,7 +322246,7 @@ function cosine$23(degrees) {
 function random$13(range) {
 	return Math.max(rand$3() % range, 0);
 }
-/** the client's SafeRandom: none drawn for a range of 0 */
+/** random(range), as the client draws it: none drawn for a range of 0 */
 function randomOrNone$1(range) {
 	return range === 0 ? 0 : random$13(range);
 }
@@ -325305,15 +325301,15 @@ var init_StatusIds = __esmMin((() => {
 	});
 }));
 // src/Renderer/Effects/Status/ActorEffects.js
-/** CGameActor::LaunchEffect(id, {0, 0, 0}, 0): a CRagEffect on the actor, or null */
+/** Launches the effect id on the actor at {0, 0, 0}: an effect on the actor, or null */
 function launch$3(actor, effectId) {
 	return actor.LaunchEffect(effectId, vec3$3(0, 0, 0), 0);
 }
-/** AM_DELETE_EFFECT: the first CRagEffect of the id the actor launched ends */
+/** AM_DELETE_EFFECT: the first effect of the id the actor launched ends */
 function deleteEffect$1(actor, effectId, sender = null) {
 	actor.SendMsg(sender, 109, effectId, 0, 0, 0, 0, 0);
 }
-/** while the actor has a CRagEffect of the id, AM_DELETE_EFFECT */
+/** while the actor has an effect of the id, AM_DELETE_EFFECT */
 function deleteAll(actor, effectId, sender = null) {
 	while (actor.HasId(effectId)) deleteEffect$1(actor, effectId, sender);
 }
@@ -325326,26 +325322,26 @@ function launchTinted(actor, effectId, colorId, mode = SETCOUNT_EFFECT_COLOR$1) 
 	const effect = launch$3(actor, effectId);
 	if (effect) effect.SendMsg(null, 44, 0, mode, colorId, 0, 0, 0);
 }
-/** CEZ2STRScreenEffect & co. (EffectLists::Spawn) on the actor's account id, at the origin or a point */
+/** Spawns a screen effect on the actor's account id, at the origin or a point */
 function spawn$3(owner, effectId, position = vec3$3(0, 0, 0), frame = -1) {
 	return g_effectMgr.Spawn(owner, effectId, position, 0, frame, 0, 0);
 }
-/** EffectLists::Retire(owner, id): the first such effect */
+/** Retires the first such effect */
 function retire$1(owner, effectId) {
 	g_effectMgr.Retire(owner, effectId);
 }
-/** EffectLists::Find then Retire(effect, 1): that very effect ends */
+/** Finds then retires the effect: that very effect ends */
 function retireFound(owner, effectId) {
 	const effect = g_effectMgr.Find(owner, effectId);
 	if (effect) g_effectMgr.Retire(effect, 1);
 }
-/** g_soundMgr->PlayWave of a sound where the actor is, from the player (the volume and range every status uses) */
+/** Plays a sound where the actor is, from the player (the volume and range every status uses) */
 function playNear(actor, name) {
 	const player = g_modeMgr.GetGameMode().scene.player.render.position;
 	const at = actor.render.position;
 	g_soundMgr.PlayWave(name, Math.fround(at.x - player.x), 0, Math.fround(at.z - player.z), 250, 40, 1, 0);
 }
-/** g_soundMgr->PlayWave of a sound at (x, y, z) from the listener */
+/** Plays a sound at (x, y, z) from the listener */
 function playAt(name, x = 0, y = 0, z = 0) {
 	g_soundMgr.PlayWave(name, x, y, z, 250, 40, 1, 0);
 }
@@ -325368,7 +325364,7 @@ var init_ActorEffects = __esmMin((() => {
 	SOUND_WIND_RELEASE = "effect\\t_¹Ù¶÷¹æÃâ.wav";
 }));
 // src/Renderer/Effects/Status/EffectStates.js
-/** the CTetraBallEffect on the actor: the first of the four ball effects found, or null */
+/** the tetra ball effect on the actor: the first of the four ball effects found, or null */
 function findTetraBall(actor) {
 	let ball = null;
 	for (let id = EF.EF_TETRA_VORTEX_BALL_1; id <= EF.EF_TETRA_VORTEX_BALL_4; ++id) {
@@ -325378,7 +325374,7 @@ function findTetraBall(actor) {
 	return ball;
 }
 /**
-* A ball of the element into slot index: added to the actor's CTetraBallEffect, or a new one spawned with the
+* A ball of the element into slot index: added to the actor's tetra ball effect, or a new one spawned with the
 * ball moved to the slot (ReapplySkillEffects does not check the spawn, as the client)
 */
 function addTetraBall(actor, ball, element, index, checked = true) {
@@ -325391,7 +325387,7 @@ function addTetraBall(actor, ball, element, index, checked = true) {
 	if (spawned || !checked) spawned.MoveFirstTo(index);
 }
 /**
-* CGameActor::SetTetraBall (EFST_SUMMON1-5, Tetra Vortex's elements): on with a new value, the slot's ball of
+* Setting a tetra ball (EFST_SUMMON1-5, Tetra Vortex's elements): on with a new value, the slot's ball of
 * that element; off, the slot's ball leaves (the effect with it if it was the last)
 *
 * @param {number} index slot 0-4
@@ -325416,7 +325412,7 @@ function SetTetraBall(index, on, value) {
 	this.movementState[index] = 0;
 }
 /**
-* CGameActor::ApplyEffectState: a stacked effect (SetStackedEffect) on or off. An id from EF_HAT_EFFECT_BASE on is
+* Applying an effect state: a stacked effect (SetStackedEffect) on or off. An id from EF_HAT_EFFECT_BASE on is
 * a hat effect, which the hat effect Lua's GetEffectType says how to draw.
 *
 * @param {number} effectId
@@ -325451,7 +325447,7 @@ function ApplyEffectState(effectId, on) {
 	return false;
 }
 /**
-* CGameActor::SetHatEffect: the effect GetHatEffectID gives the hat, on the head (a CEffect), or launched on the
+* Setting a hat effect: the effect GetHatEffectID gives the hat, on the head, or launched on the
 * actor where none is registered. EF_STEELBODY on a player keeps its look while Steel Body or the hat wants it.
 */
 function SetHatEffect(effectId, on) {
@@ -325472,14 +325468,14 @@ function SetHatEffect(effectId, on) {
 	const ragEffect = launch$3(this, id);
 	if (ragEffect) ragEffect.state.visibilityFlags = 1;
 }
-/** CGameActor::SetEffectState: the effect on the actor's head while on */
+/** Setting an effect state: the effect on the actor's head while on */
 function SetEffectState(effectId, on) {
 	if (on) {
 		const effect = g_effectMgr.Spawn(this.render.accountId, effectId, vec3$3(0, 0, 0), 0, -1, 0, 0);
 		if (effect) effect.headAttached = 1;
 	} else g_effectMgr.Retire(this.render.accountId, effectId);
 }
-/** CGameActor::SetEffectInstance: a costume's footprints, the effect's instance the hat's number */
+/** Setting an effect instance: a costume's footprints, the effect's instance the hat's number */
 function SetEffectInstance(effectId, instance, on) {
 	if (on) g_effectMgr.Spawn(this.render.accountId, effectId, vec3$3(0, 0, 0), 0, -1, 0, instance);
 	else g_effectMgr.Retire(this.render.accountId, instance, effectId);
@@ -325503,18 +325499,18 @@ var init_EffectStates = __esmMin((() => {
 	STEEL_BODY_LOOK$1 = 16;
 }));
 // src/Renderer/Effects/Status/PlayerStatusLists.js
-/** CSkillActionMgr::HasEfstAction: the default case of the switches that go on for a status's CEfstAction */
+/** The skill action manager's HasEfstAction: the default case of the switches that go on for a status's efst action */
 function hasEfstAction$1(actor, type) {
 	return classMethod("CSkillActionMgr", "GetInstance").call(actor).HasEfstAction(type);
 }
 /**
-* CGameActor::PlayerStatusChangeSent: whether the packet handler's last line sends AM_STATUS_CHANGE to the player.
-* For a status with no case of its own, ApplyStatusChange's on switch and ReceiveStatusChangeNotice's off switch go
-* on if it has a CEfstAction; their other two switches return.
+* Whether the packet handler's last line sends AM_STATUS_CHANGE to the player.
+* For a status with no case of its own, the status change handler's on switch and the notice handler's off switch go
+* on if it has an efst action; their other two switches return.
 *
 * @param {number} type EFST_* id
 * @param {number} on
-* @param {number} notice ZC_MSG_STATE_CHANGE (ReceiveStatusChangeNotice), else ApplyStatusChange
+* @param {number} notice ZC_MSG_STATE_CHANGE, else a status change
 * @return {boolean}
 */
 function PlayerStatusChangeSent(type, on, notice) {
@@ -326243,7 +326239,7 @@ function table$1(entries, makeHandler) {
 }
 /**
 * The default: a headgear's effect stacked again, the stacked effects' statuses sent again, the rest given to
-* their CEfstAction
+* their efst action
 */
 function reapplyOther(player, type, value, argument3, argument4) {
 	if (type === EFST.HEAD_EQUIPMENT_EFFECT) player.ApplyEffectState(value + EF.EF_HAT_EFFECT_BASE, 1);
@@ -326254,7 +326250,7 @@ function reapplyOther(player, type, value, argument3, argument4) {
 	}
 }
 /**
-* CPlayer::ReapplySkillEffects: each of g_activeSkillEffects (id, value1, value2, value3) as it stands, with
+* Each of the player's active skill effects (id, value1, value2, value3) as it stands, with
 * Tetra Vortex's balls looked for once, before
 */
 function ReapplySkillEffects() {
@@ -326667,7 +326663,7 @@ function drawsSongGlow() {
 		default: return true;
 	}
 }
-/** CGameActor's effect list holds that very instance (RagEffectRenderer: effectList, one renderer an effect) */
+/** the actor's effect list holds that very instance (RagEffectRenderer: effectList, one renderer an effect) */
 function lists$1(actor, effect) {
 	return (actor.effectList || []).some((renderer) => renderer.effect === effect);
 }
@@ -326741,7 +326737,7 @@ var init_SongEffectMode = __esmMin((() => {
 	glows = /* @__PURE__ */ new Set();
 }));
 // src/Renderer/Effects/Status/StatusChangeEffects.js
-/** the actor's own or the player's: the account id the client compares with CSession::m_aid */
+/** the actor's own or the player's: the account id the client compares with the session's */
 function isPlayer$1(actor) {
 	return actor.render.accountId === g_session.m_aid;
 }
@@ -326756,7 +326752,7 @@ function handle(types, handler) {
 function table(entries, makeHandler) {
 	for (const [type, value] of Object.entries(entries)) handle(Number(type), makeHandler(value));
 }
-/** every CRagEffect of the ids deleted, then launched again while on */
+/** every effect of the ids deleted, then launched again while on */
 function relaunch$1(actor, on, ids) {
 	for (const id of ids) deleteAll(actor, id);
 	if (on) for (const id of ids) launch$3(actor, id);
@@ -326783,7 +326779,7 @@ function standUp(actor) {
 	actor.render.trackBounds = 1;
 	actor.SetState(ST_STAND$1, 1);
 }
-/** CGameActor's monster transformation slots: the status keeping each */
+/** the actor's monster transformation slots: the status keeping each */
 function TransformSlot(efst) {
 	switch (efst) {
 		case EFST.KYOUGAKU: return 1;
@@ -326792,8 +326788,8 @@ function TransformSlot(efst) {
 	}
 }
 /**
-* CGameActor::SendMsg(AM_STATUS_CHANGE): status b on (c != 0) or off, with its values d, e, g and the flag f (1 for
-* a status the actor already has as it comes into view). A status with no case of its own is its CEfstAction's.
+* AM_STATUS_CHANGE: status b on (c != 0) or off, with its values d, e, g and the flag f (1 for
+* a status the actor already has as it comes into view). A status with no case of its own is its status action's.
 */
 function StatusChange(b, c, d, e, f, g) {
 	const on = c !== 0;
@@ -327436,7 +327432,7 @@ var init_StatusChangeEffects = __esmMin((() => {
 		if (status.on) spawn$3(aid, id);
 		else if (g_effectMgr.Has(aid, id)) retire$1(aid, id);
 	});
-	/** spawned while on; the very effect found ends with the status (EffectLists::Retire(effect, 1)) */
+	/** spawned while on; the very effect found ends with the status (closed with retain 1) */
 	table({
 		[EFST.DEADLY_DEFEASANCE]: { id: EF.EF_DEADLY_PROJECTION },
 		[EFST.SOUNDBLEND]: { id: EF.EF_SOUND_BLEND },
@@ -328217,7 +328213,7 @@ var init_SkillMessage = __esmMin((() => {
 	};
 	SkillMessageMethods = {
 		/**
-		* CGameActor::IsSkillWithoutAction
+		* Skills without an action
 		*
 		* @param {number} skillId
 		* @return {boolean}
@@ -328226,10 +328222,10 @@ var init_SkillMessage = __esmMin((() => {
 			return SKILLS_WITHOUT_ACTION.has(skillId) || g_skillActionMgr.IsSkillWithoutMotion(skillId);
 		},
 		/**
-		* CGameActor::ProcessSkillMessage, on the caster
+		* The skill message, on the caster
 		*
 		* @param {object} sender
-		* @param {object} info ActorSkillInfo: type, hitCount, skillId, level, damage, targetAid, cellX, cellY,
+		* @param {object} info the skill message: type, hitCount, skillId, level, damage, targetAid, cellX, cellY,
 		*   attackSpeed, motionSpeed
 		*/
 		ProcessSkillMessage(sender, info, argument2, argument3) {
@@ -328407,8 +328403,8 @@ function renderDamageSprite() {
 	SpriteRenderer.render();
 }
 /**
-* MsgEffectDriftDirection (MsgEffect.cpp): the number's drift on the ground, in client units a frame
-* step, from the damage direction option (g_session.m_damageSkinMode, the equipment window's choice).
+* The number's drift on the ground, in client units a frame
+* step, from the damage direction option (the equipment window's choice).
 * 0 follows the owner's facing ((direction + 4) * 45, server directions, not wrapped when a packet set
 * it); 1, 2 and 3 are turned with the camera's yaw.
 *
@@ -328432,7 +328428,7 @@ function numberDrift(entity) {
 	return [drift[0] * cos + drift[1] * sin, -drift[0] * sin + drift[1] * cos];
 }
 /**
-* MsgEffectDriftStepped / MsgEffectDriftHeight: where a damage number (or its critical burst) is,
+* Where a damage number (or its critical burst) is,
 * `frames` frames after it appeared, in roBrowser units (a cell is 5 client units)
 *
 * @param {Damage} damage
@@ -328947,7 +328943,7 @@ var init_Damage = __esmMin((() => {
 }));
 // src/DB/Skills/StatePose.js
 /**
-* CPc::JobActionBase(ST_SKILL): the skill state's sprite action, which SetAction plays (and whose speed sets
+* ST_SKILL: the skill state's sprite action, which SetAction plays (and whose speed sets
 * render.speed): the attack-wait action for some jobs, the attack for others, else the skill action
 *
 * @param {number} job
@@ -328977,9 +328973,9 @@ function range(first, last) {
 	return frames;
 }
 /**
-* The pose CPc::SetState(state) gives a player (no monster transform).
+* The pose the client gives a player in a state (no monster transform).
 *
-* @param {number} state ST_* (ActorEnums.h)
+* @param {number} state ST_*
 * @param {number} job the player's job
 * @param {function} [random] rand() % 2 for ST_NINJAREADY / ST_GUNREADY: 0 or 1
 * @return {{action: string, frames?: number[], interval?: number, loop?: boolean}|undefined} the Entity.ACTION
@@ -329292,7 +329288,7 @@ function bindTint(actor, entity) {
 	});
 }
 /**
-* The EffectActor a CRagEffect follows (its parent), standing in for the
+* The actor an effect follows (its parent), standing in for the
 * roBrowser entity: a RenderObjectState and the few actor methods effects ask.
 *
 * @return {object}
@@ -329320,7 +329316,7 @@ function createEffectActor() {
 	});
 }
 /**
-* The EffectActor standing in for a roBrowser entity, at its current position
+* The effect actor standing in for a roBrowser entity, at its current position
 *
 * @param {Entity} entity
 * @return {object}
@@ -329347,7 +329343,7 @@ function actorFor(entity) {
 	return actor;
 }
 /**
-* CGameActor::SendMsg(AM_FASTMOVE) (GameObject.cpp), which ZC_FASTMOVE sends the actor (ReceiveFastMove): a player's
+* The AM_FASTMOVE message, which ZC_FASTMOVE sends the actor: a player's
 * Fallen Angel moves its feathers to the cell it snaps to, at the height the actor still has. Called before roBrowser
 * moves the entity (Entity.js onEntityFastMove); the after-image and the motion are roBrowser's own.
 *
@@ -329362,9 +329358,9 @@ function fastMoveEffects(entity, x, y) {
 	if (fallenAngel) fallenAngel.SetPosition(vec3$3(CellCenterX(x), actor.render.position.y, CellCenterZ(y)));
 }
 /**
-* ~EffectActor (EffectActor.cpp): the actor going sends AM_MASTER_DEAD to each effect it launched, and a
-* CRagEffect with no parent ends (OnProcess). CWorld::RemoveSkill deletes the CSkill right after AM_DISAPPEAR,
-* so the effects a unit launches on itself (Magma Eruption's, Ice Mine's CSkill::OnProcess loops) end with it.
+* Destroying an actor sends AM_MASTER_DEAD to each effect it launched, and a
+* effect with no parent ends (OnProcess). Removing a skill deletes it right after AM_DISAPPEAR,
+* so the effects a unit launches on itself (Magma Eruption's, Ice Mine's processing loops) end with it.
 *
 * @param {Entity} entity
 */
@@ -329375,7 +329371,7 @@ function releaseActor(entity) {
 	actor.effectList = [];
 }
 /**
-* CGameActor::positionDelta, which CGameActor::ProcessState adds to the actor's position: its y
+* The actor's positionDelta, which its state processing adds to its position: its y
 * (client units, up is negative) lifts the entity's sprite (_effectLift, cells, up is positive)
 */
 function bindPositionDelta(actor, entity) {
@@ -329649,7 +329645,7 @@ var init_RagEffectRenderer = __esmMin((() => {
 	AM_RETURN_COLOR$1 = 128;
 	ACTOR_PROTOTYPE = Object.assign({}, RenderObjectDefaults, ObjectGeometry, ActorGeometry, SPRITE_SETTERS, StatusChangeMethods, SkillMessageMethods, {
 		/**
-		* CGameActor::SetStackedEffect (GameActor.cpp): exclusiveEffects is a std::set, kept here as a
+		* The client's stacked effect setter: exclusiveEffects is a std::set, kept here as a
 		* sorted array; on, every effect of the set is taken off and put back with the new one
 		*/
 		SetStackedEffect(effectId, on) {
@@ -329668,7 +329664,7 @@ var init_RagEffectRenderer = __esmMin((() => {
 			}
 		},
 		/**
-		* CPc::SetSprJob: EFST_DRESS_UP sets mountedState first, and 1 draws the JT_SUMMER2 outfit
+		* The client's job sprite setter: EFST_DRESS_UP sets mountedState first, and 1 draws the JT_SUMMER2 outfit
 		* (EntityState.js costumeJob); the rest of the job's sprite is the entity's own
 		*/
 		SetSprJob() {
@@ -329680,7 +329676,7 @@ var init_RagEffectRenderer = __esmMin((() => {
 			}
 		},
 		/**
-		* CGameActor::SetMadogearType (EFST_MADOGEAR_TYPE): the entity draws its Madogear under the armour's
+		* The client's madogear type setter (EFST_MADOGEAR_TYPE): the entity draws its Madogear under the armour's
 		* names for MADOGEAR_TYPE_ARMOR (EntityView's madogearArmorPath), so it loads its body again
 		*/
 		SetMadogearType(type) {
@@ -329694,8 +329690,8 @@ var init_RagEffectRenderer = __esmMin((() => {
 			}
 		},
 		/**
-		* CGameActor::ApplyNatureProtection (EFST_NATURE_PROTECTION): the actor held in ST_NATURE_PROTECTION, the
-		* tree (the skill action's frame 5, StatePose's state 81), its motion locked (CPc::SetState leaves the state
+		* The client's nature protection (EFST_NATURE_PROTECTION): the actor held in ST_NATURE_PROTECTION, the
+		* tree (the skill action's frame 5, StatePose's state 81), its motion locked (the state change leaves the state
 		* only to die: Entity's natureProtection lock)
 		*/
 		ApplyNatureProtection() {
@@ -329717,7 +329713,7 @@ var init_RagEffectRenderer = __esmMin((() => {
 			});
 			entity.natureProtection = true;
 		},
-		/** CGameActor::ApplySavedShapeShift (its end): unlocked, standing again unless dead */
+		/** End of the saved shape shift: unlocked, standing again unless dead */
 		ApplySavedShapeShift() {
 			const entity = this.entity;
 			if (!entity || !entity.natureProtection) return;
@@ -329730,20 +329726,20 @@ var init_RagEffectRenderer = __esmMin((() => {
 				next: false
 			});
 		},
-		/** CGameActor::HasShapeShift / GetShapeShift: the Druid's animal form (SkillActions' applyAnimalForm) */
+		/** The actor's shape shift: the Druid's animal form (SkillActions' applyAnimalForm) */
 		HasShapeShift() {
 			return !!this.entity && (this.entity.shapeShift | 0) !== 0;
 		},
 		GetShapeShift() {
 			return this.entity ? this.entity.shapeShift | 0 : 0;
 		},
-		/** CGameActor::GetEffectiveJob: the entity's job (its costume jobs are roBrowser's own) */
+		/** The actor's effective job: the entity's job (its costume jobs are roBrowser's own) */
 		GetEffectiveJob() {
 			const entity = this.entity;
 			return entity ? entity._job ?? entity.job ?? 0 : 0;
 		},
 		/**
-		* CGameActor::GetNameHeight (GameActor.cpp): the head's height in sprite units, which head-attached
+		* The actor's name height: the head's height in sprite units, which head-attached
 		* screen effects (Dragonic Aura's buff, hat effects) rise by. 23 for a rider, 19 for a baby or a
 		* novice-line rider, 18 for anyone else (monsters, NPCs, Doram, Gunslinger/Rebellion/Night Watch).
 		*/
@@ -329768,16 +329764,16 @@ var init_RagEffectRenderer = __esmMin((() => {
 				default: return 23;
 			}
 		},
-		/** EffectActor::EffectVisible (EffectAttachments.cpp) */
+		/** Whether an effect is visible */
 		EffectVisible() {
 			return this.render.visible !== 0 && this.render.enabled !== 0;
 		},
-		/** EffectActor::HasId (EffectAttachments.cpp): a CRagEffect of this type still on the actor */
+		/** Whether an effect of this type is still on the actor */
 		HasId(id) {
 			return (this.effectList || []).some((renderer) => renderer && !renderer.needCleanUp && renderer.effectId === Number(id));
 		},
 		/**
-		* CGameActor::SendMsg / EffectActor::SendMsg, the messages effects send
+		* The actor messages effects send
 		* their actor: a tint, and ending an effect launched on it.
 		*/
 		SendMsg(sender, message, b, c, d) {
@@ -329849,7 +329845,7 @@ var init_RagEffectRenderer = __esmMin((() => {
 		}
 	});
 	/**
-	* CGameActor::attackMotion: the attack's hit frame, which the skill actions hold an effect to
+	* The actor's attackMotion: the attack's hit frame, which the skill actions hold an effect to
 	* (attackMotion * render.speed * 16 ms). roBrowser keeps the attack's whole motion (attack_speed); its hit
 	* lands two thirds in.
 	*/
@@ -329914,9 +329910,9 @@ var init_RagEffectRenderer = __esmMin((() => {
 			}
 		}
 		/**
-		* A converted effect launched from inside another (CGameActor::LaunchEffect)
+		* A converted effect launched from inside another
 		*
-		* @param {object} owner EffectActor
+		* @param {object} owner the actor that launches it
 		* @param {number} effectId
 		* @param {object} [deltaPos] vec3
 		* @return {RagEffectRenderer} with its EffectManager parameters in .params
@@ -329945,7 +329941,7 @@ var init_RagEffectRenderer = __esmMin((() => {
 			renderer.params = params;
 			return renderer;
 		}
-		/** CGameActor::LaunchEffect, then the parameters the launcher sends (CEffectMaker: AM_SETPARAM) */
+		/** Launches the effect, then the parameters the launcher sends (AM_SETPARAM) */
 		launch() {
 			const effect = createEffect(this.parent, this.effectId, this.deltaPos);
 			if (this.param) for (let i = 0; i < 4; ++i) effect.state.param[i] = Math.fround(this.param[i]);
@@ -330055,8 +330051,8 @@ var init_RagEffectRenderer = __esmMin((() => {
 	/** before EffectManager adds the first one (it reads this then): see init */
 	RagEffectRenderer.renderBeforeEntities = true;
 	/**
-	* CWorld's render (WorldModelView.cpp) has the scene's objects render, the actors' CRagEffects with them, before
-	* g_effectMgr->Render draws the CEffect family (ClientEffectRenderer): their quads reach the shared queues first,
+	* The client's world render has the scene's objects render, the actors' effects with them, before
+	* the client's effect manager draws its effects (ClientEffectRenderer): their quads reach the shared queues first,
 	* so All in the Sky's characters (an EZ2STR effect) lie over the turquoise cast cone (EF_BEGINSPELL_N8)
 	*/
 	RagEffectRenderer.renderOrder = -1;
@@ -331356,7 +331352,6 @@ var init_EffectListsIds_gen = __esmMin((() => {
 	EFFECT_LISTS_IDS = new Set(Object.values(EFFECT_LISTS_CLASSES).flat());
 }));
 // src/Renderer/Effects/RagEffect/ClientEffect.js
-/** RenderVertex::Reset */
 function resetVertex$1(vertex) {
 	vertex.x = 0;
 	vertex.y = 0;
@@ -331367,7 +331362,7 @@ function resetVertex$1(vertex) {
 	vertex.u = 0;
 	vertex.v = 0;
 }
-/** RenderPrimitive::RenderPrimitive: its own quad, a triangle strip */
+/** a primitive's own quad, a triangle strip */
 function makePrimitive$2() {
 	const primitive = g_renderer.primitives.AcquireLocal();
 	primitive.quad.forEach(resetVertex$1);
@@ -331428,7 +331423,7 @@ function cellTexture(image, palette) {
 	return [atlas.Find(image, palette, record) || atlas.Insert(image, palette, record), record];
 }
 /**
-* SetClipCorners: a clip's quad from its transform's corners (ax, ay) and texture part (u, v, us, vs), its
+* A clip's quad from its transform's corners (ax, ay) and texture part (u, v, us, vs), its
 * corners in the order their x and y run
 */
 function setClipCorners(vertices, transform) {
@@ -331487,7 +331482,7 @@ function setClipCorners(vertices, transform) {
 		vertices[i].v = vs[i];
 	}
 }
-/** ClipColor: the clip's colour, its alpha times the particle's */
+/** The clip's colour, its alpha times the particle's */
 function clipColor(transform, alpha) {
 	const a = toInt(f32$27(transform.crA * alpha));
 	const [red, green, blue] = [
@@ -331497,7 +331492,7 @@ function clipColor(transform, alpha) {
 	].map(toUint8);
 	return toUint32((((a << 8) + red << 8) + green << 8) + blue);
 }
-/** MatrixMult: a point through a matrix, summed x first */
+/** A point through a matrix, summed x first */
 function transformPointXFirst(m, point) {
 	const t = m.values;
 	const { x, y, z } = point;
@@ -331562,7 +331557,7 @@ function moveTransform(transform, by, clip, elapsed) {
 		}
 	}
 }
-/** CEffectMemoryPool<T>: freed particles are handed out again, oldest first, after Reset */
+/** The client's particle memory pool: freed particles are handed out again, oldest first, after Reset */
 function particlePool(Class, poolIndex) {
 	const free = [];
 	return {
@@ -331587,7 +331582,7 @@ function findActor$1(aid) {
 	return g_modeMgr.GetGameMode().scene.GetGameActorByAidIncludeMe(aid);
 }
 /**
-* EffectLists' allocator of an id: the registered classes, then hatEffectTable's ids (CEZ2STRScreenEffect,
+* The client's effect allocator for an id: the registered classes, then hatEffectTable's ids (CEZ2STRScreenEffect,
 * id + EF_HAT_EFFECT_BASE), then the named effects (CEZ2STREffectEx)
 */
 function allocatorOf(id) {
@@ -331612,11 +331607,11 @@ function registerHatAllocator(Class) {
 function registerNamedAllocator(Class) {
 	namedAllocator = Class;
 }
-/** CloudEffect.cpp's Random: rand() % range, 0 for a range of 0 */
+/** rand() % range, 0 for a range of 0 */
 function cloudRandom(range) {
 	return range === 0 ? 0 : Math.max(rand$3() % range, 0);
 }
-/** CloudEffect.cpp's StepDrift: an angle walks a degree a frame toward its target, which moves on when passed */
+/** an angle walks a degree a frame toward its target, which moves on when passed */
 function stepDrift(angle, target) {
 	let goal = target;
 	if (goal > angle) {
@@ -331629,10 +331624,10 @@ function stepDrift(angle, target) {
 	return [angle, goal];
 }
 /**
-* CMapSkyMgr::CreateClouds: a map's new clouds from its MapSkyData cloud types, spawned on no actor, in client
+* A map's new clouds from its sky data cloud types, spawned on no actor, in client
 * units with the map's centre at width·5/2, height·5/2 (roBrowser's client point, toClientUnits)
 *
-* @param {Array<object>} types MapSkyData clouds (GetCloudInfo)
+* @param {Array<object>} types MapSkyData clouds
 * @param {number} width GAT width in cells
 * @param {number} height GAT height in cells
 * @return {Array<CCloud>}
@@ -331769,7 +331764,7 @@ var init_ClientEffect = __esmMin((() => {
 			this.offset.z = Math.fround(value);
 		}
 		/**
-		* CParticle::Render: its quad, a part of its texture (top, bottom, left, right), projected and submitted.
+		* Render: its quad, a part of its texture (top, bottom, left, right), projected and submitted.
 		* Called with a ParticleQuad or with its fields (billboard, top, bottom, left, right, unused, depth).
 		* Not billboarded, the quad is turned to the camera's yaw and moved to the particle, after its transform;
 		* billboarded, its transform alone places it. Nothing is drawn while its corners are all at 0, or once a
@@ -331812,7 +331807,7 @@ var init_ClientEffect = __esmMin((() => {
 			this.primitive.destinationBlend = toUint32(this.destinationBlend);
 			g_renderer.Submit(this.primitive, this.flags);
 		}
-		/** CParticle::SetQuad: the corners' colour (alpha, red, green, blue) and texture coordinates */
+		/** the corners' colour (alpha, red, green, blue) and texture coordinates */
 		SetQuad(vertices, top, bottom, left, right) {
 			const color = toUint32(((this.alpha << 8 | this.red) << 8 | this.green) << 8 | this.blue);
 			const uv = [
@@ -331826,7 +331821,7 @@ var init_ClientEffect = __esmMin((() => {
 				[vertices[i].u, vertices[i].v] = uv[i];
 			}
 		}
-		/** CParticle::InitParticleQuad: a square two units across, facing the camera, at depth 1 */
+		/** a square two units across, facing the camera, at depth 1 */
 		InitParticleQuad(vertices) {
 			const corners = [
 				[-1, 1],
@@ -331839,7 +331834,7 @@ var init_ClientEffect = __esmMin((() => {
 				vertices[i].z = 1;
 			}
 		}
-		/** CParticle::SetColor: -1 leaves a channel as it is */
+		/** sets the colour: -1 leaves a channel as it is */
 		SetColor(red, green, blue) {
 			if (red !== -1) this.red = red;
 			if (green !== -1) this.green = green;
@@ -331848,11 +331843,11 @@ var init_ClientEffect = __esmMin((() => {
 		SetTexture(name) {
 			this.texture = g_texMgr.Load(name, 0, 0, 1, 0);
 		}
-		/** CParticle::SetRenderFlag: the primitive's depthFlags */
+		/** sets the primitive's depthFlags */
 		SetRenderFlag(value) {
 			this.primitive.depthFlags = value;
 		}
-		/** ResetParticle */
+		/** back to a new particle's values */
 		Reset() {
 			this.red = 255;
 			this.green = 255;
@@ -331884,7 +331879,7 @@ var init_ClientEffect = __esmMin((() => {
 		ReleaseResource() {}
 	};
 	CSpriteParticle = class extends CParticle {
-		/** CSpriteParticle::Reset (CParticle's constructor calls it before this one's fields exist) */
+		/** reset (the base particle's constructor calls it before this one's fields exist) */
 		Reset() {
 			super.Reset();
 			this.velocity = this.velocity || vec3$3();
@@ -331908,7 +331903,7 @@ var init_ClientEffect = __esmMin((() => {
 			this.actorId = 0;
 		}
 		/**
-		* the CSprRes / CActRes: the client has them at once, here they load in the
+		* the sprite and action resources: the client has them at once, here they load in the
 		* background and the particle draws nothing until they are in
 		*/
 		get sprite() {
@@ -331927,13 +331922,13 @@ var init_ClientEffect = __esmMin((() => {
 			this.actionName = name;
 			this._action = null;
 		}
-		/** CSpriteParticle::ScaleByActorFadePulse: its actor's fade pulse scales it ({ v }) */
+		/** its actor's fade pulse scales it ({ v }) */
 		ScaleByActorFadePulse(scale) {
 			const actor = FindRenderObject(this.actorId);
 			if (actor) actor.ScaleByFadePulse(scale);
 		}
 		/**
-		* CSpriteParticle::UpdateFrame: the next frame of its action every frameDelay ticks (every tick for 0); at
+		* The next frame of its action every frameDelay ticks (every tick for 0); at
 		* the end it starts again (loop mode 0), dies (1) or holds the last frame (2); mode 3 holds its frame
 		*/
 		UpdateFrame() {
@@ -331952,7 +331947,7 @@ var init_ClientEffect = __esmMin((() => {
 			return this.life === 0 || Math.fround(this.life * 60) > this.elapsedFrames;
 		}
 		/**
-		* CSpriteParticle::Draw: each cell of its action's frame, a quad facing the camera like a sprite on the
+		* Each cell of its action's frame, a quad facing the camera like a sprite on the
 		* screen. mode 1 moves the frame on first. A cell is sized to its image and scaled for the distance (and
 		* the actor's fade pulse), turned by its rotation, placed at its offset; then the particle's size, its
 		* angle, turned to the camera, moved to the particle, and its transform. On an actor (actorId) it is moved
@@ -332093,12 +332088,12 @@ var init_ClientEffect = __esmMin((() => {
 			this._pending = null;
 			this._resolving = null;
 		}
-		/** SubmitParticlePrimitive: the particle's primitive to the renderer */
+		/** The particle's primitive to the renderer */
 		submit(primitive, flags) {
 			g_renderer.Submit(primitive, flags);
 		}
 		/**
-		* CEZ2STRParticle::ResolvePath (Particle.cpp): the min_ copy of a .str in the same folder, for the "minimum
+		* The min_ copy of a .str in the same folder, for the "minimum
 		* effects" option, when the GRF has it; else the name. roBrowser learns whether it has it once a load of it is
 		* back: null until then (Load waits)
 		*
@@ -332115,7 +332110,7 @@ var init_ClientEffect = __esmMin((() => {
 			}
 			return name;
 		}
-		/** CEZ2STRParticle::Open: the .str and the directory its textures are named from (_splitpath) */
+		/** the .str and the directory its textures are named from (_splitpath) */
 		Open(name) {
 			this.m_res = ResourceMgrInstance().Load(name);
 			this.m_name = name;
@@ -332171,7 +332166,7 @@ var init_ClientEffect = __esmMin((() => {
 			}
 			return true;
 		}
-		/** CEZ2STRParticle::Load: the min_ .str with the "minimum effects" option (229) */
+		/** the min_ .str with the "minimum effects" option (229) */
 		Load(name) {
 			if (!g_serviceOptions.Get(229)) {
 				this.Open(name);
@@ -332186,7 +332181,7 @@ var init_ClientEffect = __esmMin((() => {
 			}
 			this.Open(path);
 		}
-		/** CEZ2STRParticle::Clear: reset, and back to its defaults (no .str) */
+		/** reset, and back to its defaults (no .str) */
 		Clear() {
 			this.Reset();
 			this.m_res = null;
@@ -332226,7 +332221,7 @@ var init_ClientEffect = __esmMin((() => {
 			});
 		}
 		/**
-		* CEZ2STRParticle::Restart: the .str from its first frame, every clip at its first key. A first clip with no
+		* Restart: the .str from its first frame, every clip at its first key. A first clip with no
 		* keys is not waited for.
 		*/
 		Restart() {
@@ -332240,11 +332235,10 @@ var init_ClientEffect = __esmMin((() => {
 			for (let i = 0; i < this.m_data.clipCount; ++i) this.m_cursors[i] = 0;
 			memset(this.m_transforms, 0);
 		}
-		/** CEZ2STRParticle::HasScreenRotation */
 		HasScreenRotation() {
 			return this.m_angle > 0 || this.m_pitch > 0 || this.m_yaw > 0;
 		}
-		/** CEZ2STRParticle::GetScreenRotation: its angle, pitch and yaw (those over 0), in that order */
+		/** its angle, pitch and yaw (those over 0), in that order */
 		GetScreenRotation(result) {
 			result.Identity();
 			if (this.m_angle > 0) result.AppendZRotation(toRadians(this.m_angle));
@@ -332253,7 +332247,7 @@ var init_ClientEffect = __esmMin((() => {
 			return result;
 		}
 		/**
-		* CEZ2STRParticle::Process (once its .str is in): a frame of the .str. It waits out its delay (16 a tick);
+		* A frame of the .str (once it is in). It waits out its delay (16 a tick);
 		* a life time (in 16ths, counted down from its first frame) ends it. Once every clip played out it holds,
 		* starts again (looping, or until its end frame and life time, then its repeats), or dies. Each clip then
 		* moves to its next key when the frame reaches it, and its transform is the key's (a key of type 0) or moves
@@ -332323,7 +332317,7 @@ var init_ClientEffect = __esmMin((() => {
 			return clip.frames[at].frame === this.m_frame;
 		}
 		/**
-		* CEZ2STRParticle::UpdatePosition: where it is on the screen, moved by (x, y, z). A particle on the screen
+		* Where it is on the screen, moved by (x, y, z). A particle on the screen
 		* (flags 1|4|512, or with 32) is at the screen's centre, a fifth up, plus its window offset; attached to a
 		* window, at that window (hidden while it is closed).
 		*/
@@ -332357,15 +332351,15 @@ var init_ClientEffect = __esmMin((() => {
 				}
 			}
 		}
-		/** CEZ2STRParticle::DrawBillboards: its clips (after the first) as quads facing the camera */
+		/** its clips (after the first) as quads facing the camera */
 		DrawBillboards(view) {
 			this.drawClips(view, this.RenderBillboard);
 		}
-		/** CEZ2STRParticle::DrawScreen: its clips (after the first) on the screen */
+		/** its clips (after the first) on the screen */
 		DrawScreen(view) {
 			this.drawClips(view, this.RenderScreen);
 		}
-		/** CEZ2STRParticle::DrawGround: its clips (after the first) lying on the ground */
+		/** its clips (after the first) lying on the ground */
 		DrawGround(view) {
 			this.drawClips(view, this.RenderGround);
 		}
@@ -332386,7 +332380,7 @@ var init_ClientEffect = __esmMin((() => {
 			world.AppendScale(scaleX, scaleY, 1);
 			return world;
 		}
-		/** CEZ2STRParticle::RenderBillboard: a clip facing the camera, at the particle */
+		/** a clip facing the camera, at the particle */
 		RenderBillboard(clip, transform, view, index) {
 			const primitive = g_renderer.AcquirePrimitive();
 			const vertices = primitive.vertices;
@@ -332407,7 +332401,7 @@ var init_ClientEffect = __esmMin((() => {
 			}
 			this.submitClip(primitive, texture, transform);
 		}
-		/** CEZ2STRParticle::RenderGround: a clip flat on the ground, following its height (5 units up at most) */
+		/** a clip flat on the ground, following its height (5 units up at most) */
 		RenderGround(clip, transform, view, index) {
 			const primitive = g_renderer.AcquirePrimitive();
 			const vertices = primitive.vertices;
@@ -332430,7 +332424,7 @@ var init_ClientEffect = __esmMin((() => {
 			this.submitClip(primitive, texture, transform);
 		}
 		/**
-		* CEZ2STRParticle::RenderScreen: a clip on the screen around where the particle is (m_screen), scaled for its
+		* A clip on the screen around where the particle is, scaled for its
 		* distance (not on some windows), shaken with the screen, scaled and flipped around the particle, turned by
 		* its angle, pitch and yaw, moved by its shift, lift and screen shift; drawn at the particle's depth, each
 		* clip a little nearer
@@ -332500,7 +332494,7 @@ var init_ClientEffect = __esmMin((() => {
 			}
 			this.submitClip(primitive, texture, transform);
 		}
-		/** ClipTexture: the clip's texture at its frame (in the .str's directory, when it has one) */
+		/** The clip's texture at its frame (in the .str's directory, when it has one) */
 		clipTexture(clip, transform) {
 			const frame = Math.max(toInt(transform.aniframe), 0);
 			return this.m_texturePrefix.length === 0 ? clip.Texture(frame) : clip.Texture(frame, this.m_texturePrefix);
@@ -332526,7 +332520,7 @@ var init_ClientEffect = __esmMin((() => {
 			this.flags |= 32;
 			this.submit(primitive, this.flags);
 		}
-		/** CEZ2STRParticle::Advance: so much of the .str played at once (its frames from 80 units up) */
+		/** plays so much of the .str at once (its frames from 80 units up) */
 		Advance(amount) {
 			if (!this.m_res) return;
 			const count = toInt(f32$27(this.m_data.maximumFrame * amount));
@@ -332534,7 +332528,7 @@ var init_ClientEffect = __esmMin((() => {
 		}
 	};
 	CMultiTexParticle = class extends CParticle {
-		/** CMultiTexParticle::Reset (CParticle's constructor calls it before this one's fields exist) */
+		/** reset (the base particle's constructor calls it before this one's fields exist) */
 		Reset() {
 			super.Reset();
 			this.command = this.command || {
@@ -332554,7 +332548,7 @@ var init_ClientEffect = __esmMin((() => {
 			this.offsetV = 0;
 		}
 		ReleaseResource() {}
-		/** CMultiTexParticle::AllocateVertices: count MultiTexVertex (white diffuse and specular) */
+		/** count multi-texture vertices (white diffuse and specular) */
 		AllocateVertices(count) {
 			this.command.indices = null;
 			this.command.indexCount = 0;
@@ -332572,7 +332566,7 @@ var init_ClientEffect = __esmMin((() => {
 				lightV: 0
 			}));
 		}
-		/** CMultiTexParticle::Render: the GAT cell's four corners, projected, with both texture coordinates */
+		/** the GAT cell's four corners, projected, with both texture coordinates */
 		Render(column, row) {
 			const corners = new Array(12).fill(0);
 			if (!TerrainCellCorners(column, row, corners)) return;
@@ -332652,7 +332646,7 @@ var init_ClientEffect = __esmMin((() => {
 		SetActor(aid) {
 			this.actor = aid;
 		}
-		/** CEffect::SetSourceActor: the source actor and where it stands, when it exists */
+		/** the source actor and where it stands, when it exists */
 		SetSourceActor(aid) {
 			const source = aid ? findActor$1(aid) : null;
 			if (source) {
@@ -332663,7 +332657,7 @@ var init_ClientEffect = __esmMin((() => {
 				this.sourcePosition[2] = at.z;
 			}
 		}
-		/** CEffect::AddEvent: a sound (kind 0) or a screen shake (kind 1) on a frame */
+		/** a sound (kind 0) or a screen shake (kind 1) on a frame */
 		AddEvent(kind, text, frame, argument) {
 			this.events.push({
 				kind,
@@ -332672,7 +332666,7 @@ var init_ClientEffect = __esmMin((() => {
 				argument
 			});
 		}
-		/** CEffect::SetEventFrame: move the first event of the kind to the frame (a delayed effect's sound) */
+		/** move the first event of the kind to the frame (a delayed effect's sound) */
 		SetEventFrame(kind, frame) {
 			const event = this.events.find((e) => e.kind === kind);
 			if (event) event.frame = frame;
@@ -332686,7 +332680,7 @@ var init_ClientEffect = __esmMin((() => {
 		IsFinished() {
 			return this.frame >= this.effectLifetime;
 		}
-		/** CEffect::InRange: within range of the player */
+		/** within range of the player */
 		InRange() {
 			const player = g_modeMgr.GetGameMode().scene.player;
 			const at = player && player.render ? player.render.position : vec3$3();
@@ -332696,11 +332690,10 @@ var init_ClientEffect = __esmMin((() => {
 			const z = f(at.z - this.position[2]);
 			return f(Math.sqrt(f(f(f(y * y) + f(x * x)) + f(z * z)))) < this.range;
 		}
-		/** CEffect::CheckRange */
 		CheckRange() {
 			this.outsideRange = this.InRange() ? 0 : 1;
 		}
-		/** CEffect::Update: follow the actor, play the frame's events, then a tick */
+		/** follow the actor, play the frame's events, then a tick */
 		Update(aid) {
 			const actor = findActor$1(aid);
 			if (actor) this.positionVector = actor.render.position;
@@ -332719,7 +332712,7 @@ var init_ClientEffect = __esmMin((() => {
 			this.OnProcess();
 			++this.frame;
 		}
-		/** CEffect::IsVisible: an effect on another character follows its EffectVisible (the effect options) */
+		/** an effect on another character follows its EffectVisible (the effect options) */
 		IsVisible() {
 			const actor = findActor$1(this.actor);
 			if (!actor || !actor.render || actor.render.isCharacter === 0) return true;
@@ -332729,7 +332722,6 @@ var init_ClientEffect = __esmMin((() => {
 			}
 			return typeof actor.EffectVisible === "function" ? !!actor.EffectVisible() : true;
 		}
-		/** CEffect::UpdateVisibility */
 		UpdateVisibility() {
 			if ((g_serviceOptions.Get(8) || this.forceRender) && this.IsVisible() && !this.outsideRange) this.Render();
 		}
@@ -332825,7 +332817,6 @@ var init_ClientEffect = __esmMin((() => {
 		Render() {
 			if (this.particle) this.particle.Render(0, 0, 1, 0, 1, 0, 1);
 		}
-		/** CCloud::UpdateAlpha */
 		UpdateAlpha() {
 			const f = Math.fround;
 			const particle = this.particle;
@@ -332841,7 +332832,6 @@ var init_ClientEffect = __esmMin((() => {
 			particle.alpha = Math.trunc(this.alpha);
 			return true;
 		}
-		/** CCloud::Drift */
 		Drift() {
 			const f = Math.fround;
 			[this.driftX, this.driftTargetX] = stepDrift(this.driftX, this.driftTargetX);
@@ -332851,13 +332841,12 @@ var init_ClientEffect = __esmMin((() => {
 			particle.offsetZ = f(f(g_sinTable[this.driftZ] * f(.05)) + particle.offsetZ);
 			vset(particle.position, vec3$3(f(this.position[0] + particle.offsetX), f(this.position[1] + particle.offsetY), f(this.position[2] + particle.offsetZ)));
 		}
-		/** CCloud::UpdateScale */
 		UpdateScale() {
 			const f = Math.fround;
 			this.phase = (this.phase + 1) % 360;
 			this.particle.scale = f(f(f(this.baseScale * this.scaleAmplitude) * g_sinTable[this.phase]) + this.baseScale);
 		}
-		/** CCloud::UpdateTransform: scaled, then turned by the camera's pitch (CParticle::Render adds its yaw) */
+		/** scaled, then turned by the camera's pitch (the base particle's render adds its yaw) */
 		UpdateTransform() {
 			const scale = new Matrix();
 			scale.SetScale(this.particle.scale, this.particle.scale, 1);
@@ -332989,18 +332978,18 @@ var init_ClientEffect = __esmMin((() => {
 	effectLists = {
 		/** @type {Map<number, Array<CEffect>>} */
 		active: /* @__PURE__ */ new Map(),
-		/** @type {Map<number, Array<CEffect>>} by id, in spawn order, of INDEXED_IDS (EffectLists::indexed) */
+		/** @type {Map<number, Array<CEffect>>} by id, in spawn order, of INDEXED_IDS */
 		indexed: /* @__PURE__ */ new Map(),
 		HasAllocator(id) {
 			return !!allocatorOf(id);
 		},
-		/** EffectLists::At(id, index) */
+		/** the indexed effect of an id and index */
 		At(id, index) {
 			const list = this.indexed.get(id);
 			return list && list[index] || null;
 		},
 		/**
-		* EffectLists::Clear's part for the indexed effects: a new map. The client keeps retired effects listed
+		* The part of clearing for the indexed effects: a new map. The client keeps retired effects listed
 		* there until the map changes.
 		*/
 		ClearIndexed() {
@@ -333010,13 +332999,13 @@ var init_ClientEffect = __esmMin((() => {
 			const list = this.active.get(actor);
 			return list && list.find((effect) => effect.id === id) || null;
 		},
-		/** EffectLists::Find(actor, instance, id) */
+		/** find an effect by actor, instance and id */
 		FindInstance(actor, instance, id) {
 			const list = this.active.get(actor);
 			return list && list.find((effect) => effect.id === id && effect.instanceId === instance) || null;
 		},
 		/**
-		* EffectLists::Spawn(actor, id, position, sourceActor, frame, reuse, instance): an instance (> 0: a
+		* Spawn(actor, id, position, sourceActor, frame, reuse, instance): an instance (> 0: a
 		* costume's footprints, SetEffectInstance) is spawned once per actor and kept (retained)
 		*/
 		Spawn(actor, id, position, sourceActor = 0, frame = -1, reuse = 0, instance = 0) {
@@ -333048,14 +333037,14 @@ var init_ClientEffect = __esmMin((() => {
 			this.active.get(actor).push(effect);
 			this.Index(effect);
 		},
-		/** EffectLists::IndexEffect */
+		/** index the effect by its id */
 		Index(effect) {
 			if (INDEXED_IDS.has(effect.id)) {
 				if (!this.indexed.has(effect.id)) this.indexed.set(effect.id, []);
 				this.indexed.get(effect.id).push(effect);
 			}
 		},
-		/** EffectLists::Retire(effect): closed, its particles back to the pool */
+		/** closed, its particles back to the pool */
 		Retire(effect) {
 			for (const [actor, list] of this.active) {
 				const index = list.indexOf(effect);
@@ -333068,21 +333057,20 @@ var init_ClientEffect = __esmMin((() => {
 			effect.retiredFromList = true;
 			effect.Close();
 		},
-		/** EffectLists::Update: a tick of every effect, dropping those whose actor is gone */
+		/** a tick of every effect, dropping those whose actor is gone */
 		Update() {
 			for (const [actor, list] of [...this.active]) {
 				for (const effect of [...list]) if (!effect.IsAlive()) this.Retire(effect);
 				for (const effect of this.active.get(actor) || []) effect.Update(actor);
 			}
 		},
-		/** EffectLists::Render */
 		Render() {
 			for (const list of this.active.values()) for (const effect of list) effect.UpdateVisibility();
 		}
 	};
 }));
 // src/Renderer/Effects/Client/MaxLevelAura.js
-/** the client's sine and cosine tables, by whole degree (g_angleTables) */
+/** the client's sine and cosine tables, by whole degree */
 function sine$1(degrees) {
 	return g_angleTables[786 + degrees];
 }
@@ -333098,7 +333086,7 @@ function random$6(range) {
 	if (range === 0) return 0;
 	return Math.max(rand$3() % range, 0);
 }
-/** a whole-texture quad, as CParticle::Render draws one */
+/** a whole-texture quad, as the client's particle draws one */
 function renderWhole(particle) {
 	particle.Render(0, 0, 1, 0, 1, 0, 1);
 }
@@ -333604,7 +333592,7 @@ var init_MaxLevelAura = __esmMin((() => {
 			}
 			this.shocks.forEach(renderWhole);
 		}
-		/** CLevel150Effect::IsFourthJobEffect */
+		/** The fourth job effect test */
 		IsFourthJobEffect() {
 			return this.id === EF.EF_LEVEL4TH;
 		}
@@ -333822,7 +333810,7 @@ function transformPoint$6(m, v) {
 		z: f32$26(f32$26(f32$26(f32$26(v.x * m[2]) + f32$26(v.y * m[5])) + f32$26(v.z * m[8])) + m[11])
 	};
 }
-/** Chop Chop's ring (the client's GetRing(3)): the cells up to 3 out, but not the 3 by 3 around (0, 1) */
+/** Chop Chop's ring (the client's ring of radius 3): the cells up to 3 out, but not the 3 by 3 around (0, 1) */
 function onClawRing(x, y) {
 	return Math.abs(x) <= 3 && Math.abs(y) <= 3 && !(Math.abs(x) <= 1 && y >= 0 && y <= 2);
 }
@@ -337045,7 +337033,7 @@ var init_ShowEffect = __esmMin((() => {
 	registerAllocator(EF.EF_SHOW_EFFECT, ShowEffect);
 }));
 // src/Renderer/Effects/Client/ResourceSwitcher.js
-/** CEZ2STREffectMgr::EffectId: a named effect's id, -1 when ez2streffect.bson has none */
+/** A named effect's id, -1 when ez2streffect.bson has none */
 function effectId$3(name) {
 	return g_state.g_ez2strEffectMgr.EffectId(name);
 }
@@ -337425,8 +337413,8 @@ var init_StrStrikeEffects = __esmMin((() => {
 			emitter.elapsedFrames++;
 		}
 		/**
-		* the feathers moved with the character's fast move (the client's AM_FASTMOVE, GameObject.cpp:4477, calls
-		* it with the new cell): up by the camera distance the map was entered with (g_cameraDistance)
+		* the feathers moved with the character's fast move (the client's AM_FASTMOVE, calls
+		* it with the new cell): up by the camera distance the map was entered with
 		*/
 		SetPosition(position) {
 			const y = f32$21(position.y + f32$21(f32$21(f32$21(70) * .0625) + 10));
@@ -338003,7 +337991,7 @@ var init_StrFieldEffects = __esmMin((() => {
 				emitter.position.z = this.position[2];
 			}
 		}
-		/** looping on the ground, and the drop's sound (EffectLists calls it again after Open) */
+		/** looping on the ground, and the drop's sound (called again after Open) */
 		InitEvents() {
 			for (const emitter of this.emitters) {
 				emitter.m_loop = 1;
@@ -340620,7 +340608,7 @@ function setCorner$2(vertex, x, y, z) {
 	vertex.y = y;
 	vertex.z = z;
 }
-/** a column edge of the cylinder at the angle (CylinderSlice::ComputePoints): its foot on the circle, its top */
+/** a column edge of the cylinder at the angle: its foot on the circle, its top */
 function cylinderEdge(angle, radius, pitch, height) {
 	const s = f32$17(Math.sin(f32$17(angle)));
 	const c = f32$17(Math.cos(f32$17(angle)));
@@ -340636,7 +340624,7 @@ function cylinderEdge(angle, radius, pitch, height) {
 		topZ: f32$17(f32$17(s * (height * pitchCos)) + footZ)
 	};
 }
-/** a screen-space vertex (SetScreenVertex): in front of everything, opaque black specular */
+/** a screen-space vertex: in front of everything, opaque black specular */
 function screenVertex(vertex, x, y, color, u, v) {
 	vertex.x = x;
 	vertex.y = y;
@@ -342407,7 +342395,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			}
 		}
 		/**
-		* InitTrajectory: its heading (fanned out round the circle for Happo Kunai) and distance to the thrower, and
+		* Its heading (fanned out round the circle for Happo Kunai) and distance to the thrower, and
 		* the ticks it takes there at its speed
 		*/
 		aim(item) {
@@ -348322,7 +348310,7 @@ function askHat(name, format, hat, value) {
 	g_session.m_hotkeyScript.Call(name, format, hat, answer);
 	return answer.v;
 }
-/** GetHatEffectOffsetX: how far right of the head an effect sits (by id, by its .str's name, and by its hat) */
+/** How far right of the head an effect sits (by id, by its .str's name, and by its hat) */
 function hatOffsetX(id, name) {
 	let offset = 0;
 	let result = 0;
@@ -348338,7 +348326,7 @@ function hatOffsetX(id, name) {
 	if (id >= EF.EF_HAT_EFFECT_BASE) result = f32$14(offset + askHat("GetHatEfPosX", "d>l", id - EF.EF_HAT_EFFECT_BASE, 0));
 	return result;
 }
-/** GetHatEffectOffsetY: how far above the character an effect sits: its name's height (18 riding), by id and hat, less 7 */
+/** How far above the character an effect sits: its name's height (18 riding), by id and hat, less 7 */
 function hatOffsetY(id, actor) {
 	let ignored = false;
 	if (id >= EF.EF_HAT_EFFECT_BASE) ignored = askHat("IsIgnoredRidingState_Include_AttachedToHead", "d>b", id - EF.EF_HAT_EFFECT_BASE, false);
@@ -348349,7 +348337,7 @@ function hatOffsetY(id, actor) {
 	if (id >= EF.EF_HAT_EFFECT_BASE) offset += askHat("GetHatEfPos", "d>d", id - EF.EF_HAT_EFFECT_BASE, 0);
 	return offset - 7;
 }
-/** a point through a 4x3 matrix (TransformToView, MatrixMult), rounded to a float at each step */
+/** a point through a 4x3 matrix, rounded to a float at each step */
 function transform$1(v, m) {
 	const row = (a, b, c, d) => f32$14(f32$14(f32$14(f32$14(v.y * m[b]) + f32$14(v.x * m[a])) + f32$14(v.z * m[c])) + m[d]);
 	return {
@@ -348358,7 +348346,7 @@ function transform$1(v, m) {
 		z: row(2, 5, 8, 11)
 	};
 }
-/** where two points are on the screen (CRenderer::ProjectViewport) */
+/** where two points are on the screen */
 function onScreen(position) {
 	const point = makeStruct("ScreenPoint");
 	g_renderer.ProjectViewport(position, g_modeMgr.GetGameMode().camera.frame.view.values, ref(point, "x"), ref(point, "y"), { v: 0 });
@@ -348683,7 +348671,7 @@ var init_Ez2ScreenEffect = __esmMin((() => {
 }));
 // src/Renderer/Effects/Client/Ez2NamedEffect.js
 /**
-* ScreenAngle (EZ2STREffectEx.cpp): the direction on the screen from one point to another, in degrees from the
+* The direction on the screen from one point to another, in degrees from the
 * right, going round downwards (y grows down the screen) and on through 360 upwards; 0 when they meet
 *
 * @param {object|Array} from
@@ -349530,7 +349518,6 @@ var init_MapSmoke = __esmMin((() => {
 function degreesToRadians$1(degrees) {
 	return f$16(f$16(degrees / 180) * PI$7);
 }
-/** RenderVertex::Reset */
 function resetVertex(vertex) {
 	vertex.x = 0;
 	vertex.y = 0;
@@ -349816,7 +349803,7 @@ var init_MapMagicFloor = __esmMin((() => {
 function degreesToRadians(degrees) {
 	return f$15(f$15(degrees / 180) * PI$6);
 }
-/** RenderPrimitive::RenderPrimitive: its own quad, a triangle strip */
+/** A primitive's own quad, a triangle strip */
 function makePrimitive$1() {
 	const primitive = g_renderer.primitives.AcquireLocal();
 	primitive.primitiveType = 5;
@@ -349970,7 +349957,7 @@ function transformPoint(m, point) {
 		z: f$14(f$14(f$14(f$14(y * v[5]) + f$14(x * v[2])) + f$14(z * v[8])) + v[11])
 	};
 }
-/** RenderPrimitive::RenderPrimitive: its own quad, a triangle strip */
+/** The primitive's own quad, a triangle strip */
 function makePrimitive() {
 	const primitive = g_renderer.primitives.AcquireLocal();
 	primitive.primitiveType = 5;
@@ -350214,7 +350201,7 @@ var init_AllClientEffects = __esmMin((() => {
 }));
 // src/Renderer/Effects/RagEffect/ClientEffectRenderer.js
 /**
-* EffectLists::Render: active is a std::map<int, std::list<CEffect*>>, so the client draws actor by actor in
+* The client keeps its active effects in a map of lists keyed by actor, so it draws actor by actor in
 * ascending id order (the effects at a map point, actor 0, first), each actor's in spawn order. Their quads go to
 * one queue in that order: Abyss Strike's ground (actor 0) lies under a 4th job's level aura in Ragexe, where
 * drawing in spawn order put it on top.
@@ -350448,7 +350435,7 @@ function isNPC(jobid) {
 	return jobid > 45 && jobid < 130 || jobid >= 401 && jobid < 1e3 || jobid >= 10001 && jobid < 19999 || jobid > 22300 && jobid < 22313 || jobid == 32767 || jobid == -1;
 }
 /**
-* CSession::IsTreeGroupThree: the 4th classes by id range, riding and baby forms included
+* The 4th classes by id range, riding and baby forms included
 * (Dragon Knight 4252 .. 4299, Sky Emperor 4302 .. 4329, Alitea 4355 / 4360)
 */
 function isTreeGroupThree$1(jobid) {
@@ -350470,7 +350457,7 @@ function isDoram(jobid) {
 	return jobid >= 4217 && jobid <= 4220 || jobid === 4308 || jobid === 4315;
 }
 /**
-* 3rd classes and their riding/baby/2nd-costume variants (CSession::IsTreeGroupTwo).
+* 3rd classes and their riding/baby/2nd-costume variants.
 *
 * @param {number} jobid
 * @return {boolean}
@@ -350479,7 +350466,7 @@ function isThirdJob(jobid) {
 	return jobid >= JobConst_default.RUNE_KNIGHT && jobid <= JobConst_default.MECHANIC2_B || jobid >= JobConst_default.RUNE_KNIGHT_2ND && jobid <= JobConst_default.ROYAL_GUARD2_2ND || THIRD_JOB_MOUNTS.has(jobid);
 }
 /**
-* 4th classes and 4th expanded/Doram classes (CSession::IsTreeGroupThree).
+* 4th classes and 4th expanded/Doram classes.
 *
 * @param {number} jobid
 * @return {boolean}
@@ -350488,7 +350475,7 @@ function isFourthJob(jobid) {
 	return jobid >= JobConst_default.DRAGON_KNIGHT && jobid <= JobConst_default.IMPERIAL_GUARD2 || jobid >= JobConst_default.SKY_EMPEROR && jobid <= JobConst_default.SKY_EMPEROR2 || jobid === JobConst_default.ALITEA || jobid === JobConst_default.ALITEA_RIDING;
 }
 /**
-* Super Novice Expanded (2nd) variants (CSession::IsSuperNovice2Job).
+* Super Novice Expanded (2nd) variants.
 *
 * @param {number} jobid
 * @return {boolean}
@@ -350498,7 +350485,7 @@ function isSuperNovice2$1(jobid) {
 }
 /**
 * Expanded upper jobs (Kagerou/Oboro, Rebellion, Star Emperor, Soul Reaper, etc.;
-* CSession::IsExpandedJob excluding 4th jobs which take priority).
+* the expanded job test excluding 4th jobs which take priority).
 *
 * @param {number} jobid
 * @return {boolean}
@@ -350507,7 +350494,7 @@ function isExpandedUpperJob(jobid) {
 	return EXPANDED_UPPER_JOBS.has(jobid);
 }
 /**
-* Homunculus S (new homunculus tier, CSession::IsNewMercenaryJob).
+* Homunculus S (new homunculus tier).
 *
 * @param {number} jobid
 * @return {boolean}
@@ -350519,8 +350506,8 @@ function isBaby$1(jobid) {
 	return BabyTable_default.indexOf(jobid) > -1;
 }
 /**
-* A job's sprite scale (CSession::GetSkillFactor): the client multiplies the actor's distance scale by it for
-* its body, head and equipment layers (CCharacterRender::BuildDrawList), not for its shadow.
+* A job's sprite scale: the client multiplies the actor's distance scale by it for
+* its body, head and equipment layers, not for its shadow.
 * The first-class babies and the baby Super Novices are 0.75, the baby Doram 0.8, the other baby jobs 0.82,
 * everyone else 1.
 *
@@ -350751,8 +350738,8 @@ var init_JobClassification = __esmMin((() => {
 }));
 // src/DB/Effects/HatEffectLoader.js
 /**
-* CLuaScript::TableKeys("hatEffectTable") has the id: EffectLists::RegisterAllocators gives each of
-* them CEZ2STRScreenEffect (id + EF_HAT_EFFECT_BASE)
+* "hatEffectTable" has the id: the client gives each of
+* them the hat screen effect (id + EF_HAT_EFFECT_BASE)
 *
 * @param {number} id the hat effect id
 * @return {boolean}
@@ -350771,7 +350758,7 @@ function whenHatScriptLoaded(callback) {
 	else callback();
 }
 /**
-* CLuaScript::Call(name, "inputs>outputs", inputs...) on HatEffect_F
+* A Lua call (name, "inputs>outputs", inputs...) on HatEffect_F
 *
 * @param {string} name
 * @param {string} format the inputs' and outputs' types: d integer, l number, s string, b boolean
@@ -350832,7 +350819,7 @@ async function runBuffer(name, buffer) {
 	}
 }
 /**
-* Loads hateffectinfo/ into the DB Lua VM, as the client's CSession::InitHatEffect does
+* Loads hateffectinfo/ into the DB Lua VM, as the client does
 *
 * @param {string} luaPath the client's lua files folder
 * @param {function} onEnd called once loaded, or once it has failed
@@ -351331,7 +351318,7 @@ function driveFromRender(entity, step, before) {
 /**
 * An effect changed the actor's colour: step it back to white as the client does
 *
-* @param {object} actor EffectActor of a roBrowser entity
+* @param {object} actor the effect actor of a roBrowser entity
 */
 function fadeTint(actor) {
 	const entity = actor.entity;
@@ -351381,7 +351368,7 @@ function copyLook(ghost, source) {
 	return Date.now() - source.animation.tick;
 }
 /**
-* CWorld::objects.push of an afterimage: draw it with a copy of its source's entity
+* An afterimage joins the world's objects: draw it with a copy of its source's entity
 *
 * @param {object} object Afterimage.js object
 */
@@ -351426,13 +351413,13 @@ var init_ActorLookRenderer = __esmMin((() => {
 }));
 // src/Renderer/Effects/RagEffect/Footprints.js
 /**
-* One CPc::UpdateFootprints call
+* One footprints update
 *
-* @param {object} state the CPc members: counter (footprintCounter), position (footprintPosition)
+* @param {object} state the player members: counter (footprintCounter), position (footprintPosition)
 * @param {{x: number, y: number, z: number}} position the actor's render.position
 * @param {number} kind 1 chase walk, 2 running
 * @param {number} runStartTick the actor's render.runStartTick (kind 2)
-* @param {function(object, number, number, number)} launch CGameMode::LaunchDummyEffect
+* @param {function(object, number, number, number)} launch the dummy effect launcher
 */
 function updateFootprints(state, position, kind, runStartTick, launch) {
 	const interval = kind !== 1 ? 7 : 12;
@@ -351471,7 +351458,7 @@ function copy(target, source) {
 	target.z = source.z;
 }
 /**
-* CPc::Render's footprints for a roBrowser entity, once per client tick since its last call
+* A player's footprints for a roBrowser entity, once per client tick since its last call
 *
 * @param {Entity} entity
 */
@@ -352167,7 +352154,7 @@ var init_ImfNameTable = __esmMin((() => {
 }));
 // src/Loaders/Imf.js
 /**
-* The layer with a priority in a frame (CImfRes::GetLayer)
+* The layer with a priority in a frame
 *
 * The client checks the action and frame against the counts of the layer numbered like the
 * priority, and gives -1 out of them. A plain function: a file read in the worker comes back
@@ -352196,7 +352183,7 @@ var init_Imf = __esmMin((() => {
 /**
 * @param {number} job - the job whose body is drawn
 * @param {number} sex - 0 female, 1 male
-* @returns {string} path of the job's .imf (EquipmentResourceMgr::GetBodyImfName)
+* @returns {string} path of the job's .imf
 */
 function imfPath(job, sex) {
 	const sexIdx = SEX_NAMES[sex] ? sex : 1;
@@ -352386,7 +352373,6 @@ function isLookingBack(direction) {
 }
 /**
 * The job whose .imf orders the layers: the body style's, else the mount's or the job's
-* (CPc::SetImfFileName)
 */
 function imfJob(entity) {
 	return entity._bodyStyleJob || entity.job;
@@ -352394,7 +352380,7 @@ function imfJob(entity) {
 /**
 * Where the robe goes among the layers of a character this frame
 *
-* The client asks its lua with the body's action and frame (SpriteLayerRenderer::DrawRobe); the
+* The client asks its lua with the body's action and frame; the
 * body records them as it draws, so this reads the last frame's.
 *
 * @returns {string} 'none', 'first', 'afterBody', 'afterHats', 'last' or 'helm'
@@ -352456,9 +352442,9 @@ function renderCasterMarks(entity, layers, spr, pal, files, _position) {
 /**
 * The glow copies of render flag 8, added (DrawQuad blend 5: source alpha, one) and larger by `spread` on every
 * side, w a sine of the actor's wavePhase (one step a layer drawn, back to 0 after 180):
-*  - a player (CPc::ApplyLayerEffects): two white copies, w = sin + 3 (g_masterReachDistance) at alpha 0x64 and
-*    w = 2 sin + 5 (g_fireflyModeFive) at alpha 0x78, in the sprite's own colours;
-*  - any other actor (CRenderObject::DrawPulseOutline): one copy in the sprite's colour, w = 1.5 sin + 5.
+*  - a player: two white copies, w = sin + 3 at alpha 0x64 and
+*    w = 2 sin + 5 at alpha 0x78, in the sprite's own colours;
+*  - any other actor: one copy in the sprite's colour, w = 1.5 sin + 5.
 * The client's spread is 400 / camera distance x w screen pixels, and a sprite pixel is
 * viewport.scaleX / (7 x distance) of them (ScaleDistance at the actor's depth; scaleX = rows / 2 / tan 7.5°):
 * 2800 w / scaleX = 737 w / rows sprite pixels, rows the window's height.
@@ -352513,11 +352499,11 @@ function renderPulseGlow(entity, layers, spr, pal, files, _position, isPc) {
 	color[3] = saved[3];
 }
 /**
-* The outline of an actor's outline colour (CPc::outlineColor, the Insane statuses of Pulse of Madness:
-* yellow, orange, red), drawn before its layers as the client does (SpriteLayerDrawing.cpp):
-*  - in a form (HasAppearanceOverride, DrawBodyOutline): the body's cells seven times, shifted left, up-left,
+* The outline of an actor's outline colour (the Insane statuses of Pulse of Madness:
+* yellow, orange, red), drawn before its layers as the client does:
+*  - in a form: the body's cells seven times, shifted left, up-left,
 *    up-right, down-left, down-right, right and left again, at half the alpha with the minimal effects option;
-*  - else (DrawLayerOutlines): the body and the head, shifted up, up-left, down-left, up-right, down-right, down
+*  - else: the body and the head, shifted up, up-left, down-left, up-right, down-right, down
 *    and up again.
 * Each copy is the sprite in that colour added to what is under it (DrawQuad blend 5: source alpha, one), behind
 * the sprite (the client draws it a little farther), so the sprite covers it and a rim shows around it.
@@ -352567,7 +352553,7 @@ function renderOutline(entity, layers, spr, pal, files, _position, outline, form
 	color[3] = saved[3];
 }
 /**
-* EF_ASURABODY's outline (CPlayer's sprite drawing, render flag 0x800): each layer drawn twice more, 1% and 2%
+* EF_ASURABODY's outline (render flag 0x800): each layer drawn twice more, 1% and 2%
 * larger about the actor's point, in colour 0x3737FF with the effect's age in frames as alpha (up to 200),
 * added to what is under it (DrawQuad blend 5: source alpha, one)
 *
@@ -352742,7 +352728,7 @@ function renderSecondBody(entity, layers, spr, pal, files, type, _position, opti
 * @param {boolean} is_main - true if it's the main element (body)
 */
 /**
-* The view SpriteLayerRenderer gives OffsetItemPos_GetOffsetForDoram for a Doram player's layer: its three
+* The view the client's layer renderer gives OffsetItemPos_GetOffsetForDoram for a Doram player's layer: its three
 * headgears' and its robe's (layerViews 2, 3, 4 and 8), none for the other layers
 *
 * @return {number} the view, 0 for none
@@ -352758,7 +352744,7 @@ function doramItemView(entity, files, type) {
 }
 /**
 * Resolve raw ACT speed in 24ms ticks (clamped >= 1.0, fallback 4.0)
-* matching CActRes::Speed (ActionResource.cpp:292-298) & CRenderObject::SetAction (RenderObject.cpp:500-516).
+* matching the client's action speed and action setting.
 *
 * @param {object} act
 * @returns {number}
@@ -352883,9 +352869,9 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 	return Math.max(0, Math.min(anim, animSize - 1));
 }
 /**
-* CSession::GetSyncedFrame: a layer whose action has N times the head's frames (N > 1) shows, for the body's
+* A layer whose action has N times the head's frames (N > 1) shows, for the body's
 * frame f, frame f * N plus the time since the motion started in steps of its own speed, modulo N
-* (SpriteLayerRenderer for the headgears, DrawRobe for the robe, which counts f as 0 in actions 0-7 and 16-22)
+* (for the headgears, and for the robe, which counts f as 0 in actions 0-7 and 16-22)
 *
 * @param {Entity} entity
 * @param {object} act the layer's act
@@ -353547,18 +353533,18 @@ function bindRagEffects(EffectManager) {
 		[TT.TT_QUICKSPELL2_ON_OFF, !!Controls_default.quickspell2]
 	]);
 	bindEngine({
-		/** ServiceOptions::Get, with GameSettings.lub's defaults */
+		/** The service options getter, with GameSettings.lub's defaults */
 		option: serviceOption,
-		/** CSkillInfo::IdName: the skill's id name (WZ_EARTHSPIKE), which names its icon (item\WZ_EARTHSPIKE.bmp) */
+		/** The skill's id name (WZ_EARTHSPIKE), which names its icon (item\WZ_EARTHSPIKE.bmp) */
 		skillName(skill) {
 			return SkillInfo[skill]?.Name ?? "";
 		},
-		/** CGround height at a client point: y up is negative, 5 units to a cell */
+		/** The ground height at a client point: y up is negative, 5 units to a cell */
 		terrainHeight(x, z) {
 			return -Altitude.getCellHeight(x / 5 - .5, z / 5 - .5) * 5;
 		},
 		/**
-		* GroundGeometry::CellRectangle for the GAT cell (column, row): the corners of its GND cell
+		* The cell rectangle for the GAT cell (column, row): the corners of its GND cell
 		* (10 units, two GAT cells a side) with the GAT cell's heights. The client centres the map
 		* (- width / 2); effect space here starts at its corner, as terrainHeight's.
 		*/
@@ -353585,7 +353571,7 @@ function bindRagEffects(EffectManager) {
 			return true;
 		},
 		/**
-		* GroundGeometry::TerrainCellCorners: the GAT cell (5 units) with its own corner heights, in the
+		* The terrain cell corners: the GAT cell (5 units) with its own corner heights, in the
 		* order left-top, right-top, left-bottom, right-bottom (effect space starts at the map's corner)
 		*/
 		terrainCellCorners(column, row, out) {
@@ -353628,7 +353614,7 @@ function bindRagEffects(EffectManager) {
 			return controller.isPartyAccount ? controller.isPartyAccount(aid, onlineOnly) : false;
 		},
 		/**
-		* EffectLists::Spawn on an actor (CEffect family): played through EffectManager as a CEFFECT
+		* Spawn on an actor (effect family): played through EffectManager as a CEFFECT
 		* row is, so it ticks and draws with the others; the actor's position is the effect's own
 		*/
 		hasClientEffect(effectId) {
@@ -353637,12 +353623,12 @@ function bindRagEffects(EffectManager) {
 		findClientEffect(aid, effectId) {
 			return effectLists.Find(aid, effectId);
 		},
-		/** EffectLists::Retire(actor, id): the first such effect on the actor; or (actor, instance, id): that instance's */
+		/** Retire(actor, id): the first such effect on the actor; or (actor, instance, id): that instance's */
 		retireClientEffect(aid, effectId, instance) {
 			const effect = instance ? effectLists.FindInstance(aid, instance, effectId) : effectLists.Find(aid, effectId);
 			if (effect) effectLists.Retire(effect);
 		},
-		/** EffectLists::Retire(effect, removeActive): that effect */
+		/** Retire(effect, removeActive): that effect */
 		retireClientEffectObject(effect) {
 			effectLists.Retire(effect);
 		},
@@ -353670,11 +353656,11 @@ function bindRagEffects(EffectManager) {
 			EffectManager.add(renderer, Params);
 			return renderer.effect;
 		},
-		/** the job tables CSession::GetSkillFactor and IsDoramJob read */
+		/** the job tables GetSkillFactor and IsDoramJob read */
 		isBaby(job) {
 			return DB.isBaby(job);
 		},
-		/** CSession::GetSkillFactor itself, with the client's own baby job list */
+		/** GetSkillFactor itself, with the client's own baby job list */
 		skillFactor(job) {
 			return spriteScale(job);
 		},
@@ -353684,12 +353670,12 @@ function bindRagEffects(EffectManager) {
 		get mapName() {
 			return MapRenderer.currentMap;
 		},
-		/** CRenderer::twoPass = the RSW's flag */
+		/** twoPass = the RSW's flag */
 		get twoPass() {
 			return MapRenderer.renderFlag === 1;
 		},
 		/**
-		* CSoundMgr::PlayWave / PlayData2D: x, y, z from the player (client units); silent from the
+		* Waves and 2D data: x, y, z from the player (client units); silent from the
 		* maximum distance, quieter by minimum / distance beyond the minimum
 		*/
 		playSound(name, x, y, z, maximumDistance = 250, minimumDistance = 40, scale = 1) {
@@ -353698,7 +353684,7 @@ function bindRagEffects(EffectManager) {
 			const attenuation = distance > minimumDistance ? minimumDistance / distance : 1;
 			SoundManager.play(name.replace(/\\/g, "/"), attenuation * scale);
 		},
-		/** CGameMode::SendMsg(MM_QUAKE): the screen shake an effect asks for (duration in ms) */
+		/** The MM_QUAKE message: the screen shake an effect asks for (duration in ms) */
 		quake(duration) {
 			Camera.setQuake(Date.now(), duration);
 		},
@@ -353707,8 +353693,8 @@ function bindRagEffects(EffectManager) {
 			Client.loadFile(path, onload, onerror, str ? { texturePath: str[1] || "" } : {});
 		},
 		/**
-		* CGameActor::LaunchEffect / CEffectMgr::Spawn: a converted effect on
-		* the actor, as the client launches a CRagEffect
+		* LaunchEffect / Spawn: a converted effect on
+		* the actor, as the client launches an effect
 		*/
 		spawnEffect(owner, effectId, deltaPos) {
 			const renderer = RagEffectRenderer.spawn(owner, effectId, deltaPos);
@@ -353717,12 +353703,12 @@ function bindRagEffects(EffectManager) {
 		},
 		/** afterimages: frozen copies of the actor's entity */
 		addWorldObject,
-		/** the player's statuses with an icon (g_activeSkillEffects) */
+		/** the player's statuses with an icon (the client's status effect list) */
 		activeStatuses() {
 			return StatusIcons_default.getActive();
 		},
 		/**
-		* CSession::GetEFSTImgFileName: the status's icon in the column's row
+		* The client's status icon table: the status's icon in the column's row
 		* `type`: its StateIconImgList row (the Lua tables roBrowser loaded),
 		* else the client's built-in table (StatusIconRows), else none
 		*/
@@ -353769,7 +353755,7 @@ var init_RagEffectEngine = __esmMin((() => {
 }));
 // src/Renderer/Effects/Skill/SkillActionCommon.js
 /**
-* @param {string} cls a converted action class (CSkillAction_DK_STORMSLASH, CEfstAction_INSANE2...)
+* @param {string} cls a converted action class
 * @return {string[]} its base classes, first base first (the converted ports' *_BASES[cls]); a family's root has none
 */
 function baseClassesOf(cls) {
@@ -353779,7 +353765,7 @@ function baseClassesOf(cls) {
 	return root ? [root] : [];
 }
 /**
-* ScreenDirection (SkillInfo.cpp:2354): a ScreenAngle (degrees) as one of four sides, 120 degrees wide for left and
+* ScreenDirection: a ScreenAngle (degrees) as one of four sides, 120 degrees wide for left and
 * right, 60 for up and down; -1 outside 0..360 (or NaN)
 */
 function ScreenDirection(angle) {
@@ -353793,29 +353779,29 @@ function ScreenDirection(angle) {
 function randomModulo(range) {
 	return rand$3() % range;
 }
-/** RandomInRange (SkillActionImperialGuard.cpp:843): rand() % high, raised to low; 0 for high 0 */
+/** RandomInRange: rand() % high, raised to low; 0 for high 0 */
 function RandomInRange(low, high) {
 	if (high === 0) return 0;
 	const value = randomModulo(high);
 	return value >= low ? value : low;
 }
-/** RandomBelow (SkillActionShinkiroShiranui.cpp:115): rand() % range, at least 0; 0 for range 0 */
+/** RandomBelow: rand() % range, at least 0; 0 for range 0 */
 function RandomBelow(range) {
 	return range === 0 ? 0 : RandomInRange(0, range);
 }
 /**
-* ClampedRandom (SkillActionNightWatch.cpp:25): rand() % range, at least 0. Its range is never 0 in the client
+* ClampedRandom: rand() % range, at least 0. Its range is never 0 in the client
 * (C's % by 0 is undefined); here that gives the 0 `NaN >= 0 ? NaN : 0` does.
 */
 function ClampedRandom(range) {
 	const value = randomModulo(range);
 	return value >= 0 ? value : 0;
 }
-/** SpawnAt (SkillActionImperialGuard.cpp:853): an effect of no actor at a position, its own (not reused) */
+/** SpawnAt: an effect of no actor at a position, its own (not reused) */
 function SpawnAt(effects, id, position) {
 	return effects.Spawn(0, id, position, 0, -1, 0, 0);
 }
-/** Add (SkillActionNightWatch.cpp:31): two vectors' float sum */
+/** Add: two vectors' float sum */
 function Add(left, right) {
 	return vec3$3(Math.fround(left.x + right.x), Math.fround(left.y + right.y), Math.fround(left.z + right.z));
 }
@@ -353867,7 +353853,7 @@ var init_SkillActionCommon = __esmMin((() => {
 		OnEfstBegin(efstId, value, value2, value3, actor, flag) {}
 		OnEfstEnd(efstId, value, value2, value3, actor) {}
 		OnEfstUpdate(efstId, value, value2, value3, actor) {}
-		/** EfstActionMessage { text, color } */
+		/** the begin message: { text, color } */
 		GetEfstBeginMessage() {
 			return {
 				text: null,
@@ -353989,11 +353975,11 @@ var init_SkillActionCommon = __esmMin((() => {
 	SkillConst_default.MG_NAPALMBEAT, SkillConst_default.MG_SAFETYWALL, SkillConst_default.MG_SOULSTRIKE, SkillConst_default.MG_COLDBOLT, SkillConst_default.MG_FROSTDIVER, SkillConst_default.MG_STONECURSE, SkillConst_default.MG_FIREBALL, SkillConst_default.MG_FIREWALL, SkillConst_default.MG_FIREBOLT, SkillConst_default.MG_LIGHTNINGBOLT, SkillConst_default.MG_THUNDERSTORM, SkillConst_default.AL_WARP, SkillConst_default.AL_INCAGI, SkillConst_default.AL_DECAGI, SkillConst_default.AL_CRUCIS, SkillConst_default.AL_ANGELUS, SkillConst_default.PR_TURNUNDEAD, SkillConst_default.WZ_WATERBALL, SkillConst_default.NPC_DARKSTRIKE, SkillConst_default.CASH_INCAGI, SkillConst_default.NPC_DRAGONBREATH, SkillConst_default.RK_DRAGONBREATH, SkillConst_default.ALL_ODINS_RECALL, SkillConst_default.RETURN_TO_ELDICASTES, SkillConst_default.ALL_GUARDIAN_RECALL, SkillConst_default.RK_DRAGONBREATH_WATER;
 }));
 // src/Renderer/Effects/Skill/SkillObjectActions.js
-/** CEZ2STREffectMgr::EffectId: a named effect's id, -1 when ez2streffect.bson has none */
+/** A named effect's id, -1 when ez2streffect.bson has none */
 function effectId$2(name) {
 	return g_state.g_ez2strEffectMgr.EffectId(name);
 }
-/** g_effectMgr->Spawn(aid, id, position, 0, frame, 0, 0): a new effect */
+/** a new effect (for an actor, at a position, from a frame) */
 function spawn$2(aid, id, position, frame = -1) {
 	return g_effectMgr.Spawn(aid, id, position, 0, frame, 0, 0);
 }
@@ -354011,11 +353997,11 @@ function spawnAllOn(object, names) {
 function spawnAtObject(object, name) {
 	return spawn$2(0, effectId$2(name), object.render.position);
 }
-/** the unit's named effect taken off (EffectLists::Retire) */
+/** the unit's named effect taken off */
 function retire(object, name) {
 	g_effectMgr.Retire(object.render.accountId, effectId$2(name));
 }
-/** the unit's effect (EffectLists::Find), or null; a name's id is asked after the unit's (as the client's calls) */
+/** the unit's effect, or null; a name's id is asked after the unit's (as the client's calls) */
 function find(object, id) {
 	const aid = object.render.accountId;
 	return g_effectMgr.Find(aid, typeof id === "string" ? effectId$2(id) : id);
@@ -354030,12 +354016,12 @@ function removeNamed(object, removal) {
 		if (end) spawnAtObject(object, end);
 	}
 }
-/** a unit's one CEffect where it stands, from the frame the unit gives (its level argument) */
+/** a unit's one effect where it stands, from the frame the unit gives (its level argument) */
 function spawnAtUnit(object, id, frame) {
 	spawn$2(object.render.accountId, id, object.render.position, frame);
 }
 /**
-* CreateSkillObjectAction: a new action for the unit (each call its own, as the client's std::unique_ptr), or null
+* A new action for the unit (each call its own, as the client's std::unique_ptr), or null
 * @param {number} unitId
 * @return {CSkillObjectAction|null}
 */
@@ -354233,13 +354219,13 @@ var init_SkillObjectActions = __esmMin((() => {
 	};
 }));
 // src/Renderer/Effects/RagEffect/SkillObjects.js
-/** g_effectMgr->Spawn(aid, id, position, 0, frame, 0, 0) */
+/** Spawns the effect id on the actor aid at a position, from a frame */
 function spawn$1(aid, id, position, frame = -1) {
 	return g_effectMgr.Spawn(aid, id, position, 0, frame, 0, 0);
 }
 /**
 * The switch's `if (!Has(aid, id)) Retire(aid, id);` then Spawn: the Retire does nothing when there is none, and
-* EffectLists::Spawn hands back a retained effect already running
+* Spawn hands back a retained effect already running
 */
 function respawn(aid, id, position, frame = -1) {
 	if (!g_effectMgr.Has(aid, id)) g_effectMgr.Retire(aid, id);
@@ -354405,13 +354391,13 @@ function run$1(unitId, method, args) {
 }
 /**
 * @param {number} unitId the unit's job (ZC_SKILL_ENTRY)
-* @return {boolean} the client's code starts the unit's effects: its own case, or a CSkillObjectAction
+* @return {boolean} the client's code starts the unit's effects: its own case, or a skill object action
 */
 function drawsSkillObject(unitId) {
 	return Object.values(UNT).includes(unitId) || Object.prototype.hasOwnProperty.call(registry$16, unitId);
 }
 /**
-* CSkill::SendMsg(AM_SKILLSTANDENTRY): the unit's effects as it appears
+* SendMsg(AM_SKILLSTANDENTRY): the unit's effects as it appears
 * @param {number} unitId
 * @param {number} level the unit's skill level
 * @param {object} object the unit's actor (RagEffectRenderer actorFor)
@@ -354427,7 +354413,7 @@ function onSkillStandEntry(unitId, level, object, source) {
 	]);
 }
 /**
-* CSkill::SendMsg(AM_DISAPPEAR): CSkillActionMgr::OnSkillObjectRemove
+* SendMsg(AM_DISAPPEAR): the skill action's object remove handler
 * @param {number} unitId
 * @param {object} object the unit's actor
 */
@@ -354435,9 +354421,9 @@ function onSkillObjectRemove(unitId, object) {
 	return run$1(unitId, "OnSkillObjectRemove", [object]);
 }
 /**
-* CSkill::LaunchGroundEffects (Skill.cpp): an effect with a CEffect class on the unit (spawned once, `reuse`), then
-* each time the unit's m_effectTimer passes the effect's lifetime - 20 frames, the effect again on every cell of
-* the unit's range (6 client units apart, jittered by up to 1 unit and sunk by up to 4), each a CDummyEffectLauncher
+* The ground effects launch: an effect with an effect class on the unit (spawned once, `reuse`), then
+* each time the unit's effect timer passes the effect's lifetime - 20 frames, the effect again on every cell of
+* the unit's range (6 client units apart, jittered by up to 1 unit and sunk by up to 4), each a dummy effect launcher
 * that lasts that long. Poison Mist's and Volcanic Ash's float 20 units over the ground.
 */
 function launchGroundEffects(skill, effectId, duration) {
@@ -354461,7 +354447,7 @@ function launchGroundEffects(skill, effectId, duration) {
 	}
 }
 /**
-* CSkill::OnProcess (MsgEffect.cpp): the cases that play an effect again each time the unit's m_effectTimer passes
+* The unit's process: the cases that play an effect again each time the unit's effect timer passes
 * the effect's lifetime (the units roBrowser had no row for)
 * @return {boolean} the switch has a case for the unit
 */
@@ -354503,7 +354489,7 @@ function processCase(unitId, skill) {
 }
 /**
 * @param {number} unitId
-* @return {boolean} CSkill::OnProcess loops an effect on the unit (SkillObjectProcess)
+* @return {boolean} the unit's process loops an effect on the unit (SkillObjectProcess)
 */
 function processesSkillObject(unitId) {
 	return PROCESS_UNITS.has(unitId);
@@ -354605,7 +354591,7 @@ var init_SkillObjects = __esmMin((() => {
 		static beforeRender() {}
 		static afterRender() {}
 	};
-	/** CSkillActionMgr: the converted code reaches it as g_skillActionMgr (SkillActions.js, EfstActions.js) */
+	/** The skill action manager: the converted code reaches it (SkillActions.js, EfstActions.js) */
 	Object.assign(g_skillActionMgr, {
 		OnSkillObjectCreate(unitId, level, object, source) {
 			return run$1(unitId, "OnSkillObjectCreate", [
@@ -354621,7 +354607,7 @@ var init_SkillObjects = __esmMin((() => {
 }));
 // src/Renderer/Effects/Skill/SkillActionHelpers.js
 /**
-* g_effectMgr->Spawn(actor->render.accountId, id, {0, 0, 0}, 0, -1, 0, 0): the effect on the actor, following
+* Spawns the effect id on the actor's account id at {0, 0, 0}, frame -1: the effect on the actor, following
 * it; the effect, or null
 */
 function spawnOn$5(actor, effectId) {
@@ -354661,7 +354647,7 @@ function attackHitDelay(actor) {
 function facesOtherSide(actor) {
 	return +(actor.render.previousAnimation % 8 >= 4);
 }
-/** EffectActor::LaunchEffect(id, {0, 0, 0}, 0.0f): a CRagEffect on the actor; the effect, or null */
+/** Launch an effect on the actor (id, {0, 0, 0}, 0.0f); the effect, or null */
 function launchEffect(actor, effectId) {
 	return actor.LaunchEffect(effectId, vec3$3(0, 0, 0), 0);
 }
@@ -354671,12 +354657,12 @@ function launchLine(source, effectId, target) {
 	if (effect) effect.SendMsg(null, AM_SETPOS$5, 0, target.render.position, 0, 0, 0, 0);
 	return effect;
 }
-/** g_serviceOptions.Get(TT_MIN_EFFECT_ON_OFF): the player asked for fewer effects (some floors are left out) */
+/** The TT_MIN_EFFECT_ON_OFF option: the player asked for fewer effects (some floors are left out) */
 function minimizedEffects() {
 	return g_serviceOptions.Get(TT_MIN_EFFECT_ON_OFF$7);
 }
 /**
-* g_soundMgr->PlayWave(wave, x, 0, z, 250, 40, 1.0f, 0) at a point relative to the player (the listener): the
+* Plays a wave (250, 40, 1.0f, 0 after its position) at a point relative to the player (the listener): the
 * skill's sound heard from where it happens
 */
 function playWaveAt(wave, position) {
@@ -355566,7 +355552,7 @@ var init_SkillActionDruid = __esmMin((() => {
 		GetSkillAttackMotion() {
 			return ATTACK_MOTION_SPELL$2;
 		}
-		/** the bomb thrown in an arc (CBezierArcThrowEffect) from the caster to the target, its blast there after it */
+		/** the bomb thrown in an arc from the caster to the target, its blast there after it */
 		OnSkillEffect(level, source, target) {
 			if (!source || !target) return;
 			const bomb = spawnOn$5(source, EF.EF_DR_WIND_BOMB);
@@ -355658,7 +355644,7 @@ function spawnBoth(actor, firstId, secondId) {
 	spawnOn$5(actor, secondId);
 }
 /**
-* DustExplosionSpawner (SkillInfo.cpp:2044): a blast on the map in the quadrant (0 to 3, 90° each) round the
+* Dust explosion spawner: a blast on the map in the quadrant (0 to 3, 90° each) round the
 * position: x from one random distance and angle (its sine), z from another (its cosine)
 */
 function spawnDustExplosion(quadrant, position) {
@@ -356172,7 +356158,7 @@ var SkillActionHeroes_exports = /* @__PURE__ */ __exportAll({
 	classes: () => classes$12,
 	registry: () => registry$12
 });
-/** an effect moved to the position (CEffect::position, set member by member) and shown after the delay */
+/** an effect moved to the position (set member by member) and shown after the delay */
 function placeAt(effect, x, y, z, delay) {
 	effect.position[0] = x;
 	effect.position[1] = y;
@@ -358578,15 +358564,15 @@ var init_SkillActionClasses = __esmMin((() => {
 	SKILL_ACTION_BASES = Object.fromEntries(Object.keys(SKILL_ACTION_CLASSES).map((name) => [name, baseClassesOf(name)]));
 }));
 // src/Renderer/Effects/Skill/SkillUseEffect.js
-/** CGameActor::LaunchEffect at the actor (no offset): the effect, or null */
+/** the actor launches an effect on itself (no offset): the effect, or null */
 function launch$1(actor, effectId) {
 	return actor.LaunchEffect(effectId, vec3$3(0, 0, 0), 0);
 }
-/** g_soundMgr->PlayWave: x, y, z the sound's place from the listener */
+/** plays a sound: x, y, z the sound's place from the listener */
 function playSound$1(name, x = 0, y = 0, z = 0) {
 	g_soundMgr.PlayWave(name, x, y, z, SOUND_MAX_DISTANCE, SOUND_MIN_DISTANCE, 1, 0);
 }
-/** g_effectMgr->Spawn on an actor's id (its own place), delayed by delay ms when given: the effect, or null */
+/** spawns an effect on an actor's id (its own place), delayed by delay ms when given: the effect, or null */
 function spawnOn$4(aid, effectId, delay) {
 	const effect = g_effectMgr.Spawn(aid, effectId, vec3$3(0, 0, 0), 0, -1, 0, 0);
 	if (effect && delay !== void 0) effect.SetDelay(delay);
@@ -358637,15 +358623,15 @@ function clearEffect(effectId) {
 function message$3(id) {
 	return (context, actor) => actor.SendMsg(null, id, 0, 0, 0, 0, 0, 0);
 }
-/** CGameActor::SetState(state, 1) */
+/** the actor's state set, with 1 */
 function state$1(id) {
 	return (context, actor) => actor.SetState(id, 1);
 }
-/** CRenderObject::SetFrameSequence: the actor plays those frames of an action */
+/** the actor plays those frames of an action */
 function frames(...sequence) {
 	return (context, actor) => actor.SetFrameSequence(...sequence);
 }
-/** CRenderObject::SetSequenceInterval */
+/** the interval between the frames of the actor's sequence */
 function interval(value) {
 	return (context, actor) => actor.SetSequenceInterval(value);
 }
@@ -358679,25 +358665,25 @@ function playerOnly(effectId) {
 		if (actor === context.mode.scene.player) launch$1(actor, effectId);
 	};
 }
-/** g_effectMgr->Spawn on the actor, delayed by delay ms when given */
+/** spawns an effect on the actor, delayed by delay ms when given */
 function spawn(effectId, delay) {
 	return (context, actor) => spawnOn$4(actor.render.accountId, effectId, delay);
 }
-/** g_effectMgr->Spawn on the actor at its place (given as x, y, z) */
+/** spawns an effect on the actor at its place (given as x, y, z) */
 function spawnAt$2(effectId) {
 	return (context, actor) => {
 		const at = actor.render.position;
 		g_effectMgr.Spawn(actor.render.accountId, effectId, at.x, at.y, at.z, 0, -1, 0, 0);
 	};
 }
-/** g_effectMgr->Spawn on no actor, at the actor's place: it stays there */
+/** spawns an effect on no actor, at the actor's place: it stays there */
 function spawnGround(effectId) {
 	return (context, actor) => {
 		const at = actor.render.position;
 		g_effectMgr.Spawn(0, effectId, at.x, at.y, at.z, 0, -1, 0, 0);
 	};
 }
-/** g_effectMgr->Spawn of a missile from the actor's place to the other actor, on the actor */
+/** spawns a missile from the actor's place to the other actor, on the actor */
 function shoot(effectId) {
 	return (context, actor, other) => {
 		const at = actor.render.position;
@@ -358745,15 +358731,15 @@ function linkTo(effectId) {
 function whenMinimised(ifMinimised, otherwise) {
 	return (context, actor, other) => perform(minimised$2() ? ifMinimised : otherwise, context, actor, other);
 }
-/** LaunchRollingCutterEffect (GameModePackets.cpp): the rolling cutter's count on the actor */
+/** LaunchRollingCutterEffect: the rolling cutter's count on the actor */
 function rollingCutter(context, actor) {
 	LaunchRollingCutterEffect(actor);
 }
-/** g_effectMgr->Spawn on the target's id from the packet, whether it is in sight or not */
+/** spawns an effect on the target's id from the packet, whether it is in sight or not */
 function spawnOnTargetId(effectId, delay) {
 	return (context) => spawnOn$4(context.targetAid, effectId, delay);
 }
-/** CWorld::GetSkillByAID: the skill unit (a trap) of the packet's target id */
+/** the skill unit (a trap) of the packet's target id */
 function skillUnit(context) {
 	return context.mode.scene.GetSkillByAID(context.targetAid);
 }
@@ -358761,7 +358747,7 @@ function skillUnit(context) {
 function healNumber(actor, value, color) {
 	actor.SendMsg(null, AM_MAKE_NUMBER, value, color, MET_NUMBER_HEAL, 0, 0, 0);
 }
-/** CGameMode::LaunchTargetEffect: an effect flying from the caster to the target, false if none could start */
+/** an effect flying from the caster to the target, false if none could start */
 function LaunchTargetEffect(effectId, source, target, argument) {
 	if (!source || !target) return false;
 	if (g_effectMgr.HasAllocator(effectId)) {
@@ -358979,8 +358965,8 @@ function abrSupport(effectId, aura) {
 	};
 }
 /**
-* the elementals' protections: the effect on the target and on its summoner (CGameActor::emblemVersion holds a
-* summoned elemental's master), with the summoner's sound. The client reads the target's summoner without checking
+* the elementals' protections: the effect on the target and on its summoner (a summoned elemental's master is held
+* in the actor), with the summoner's sound. The client reads the target's summoner without checking
 * the target: it fails (throws) when the target is out of sight.
 */
 function summonerShield(effectId, soundName) {
@@ -359818,7 +359804,7 @@ var init_SkillUseEffect = __esmMin((() => {
 	SKILL_USE_EFFECT_IDS = [...CASE_BY_SKILL.keys()].sort((a, b) => a - b);
 	SkillUseEffectMethods = {
 		/**
-		* ReceiveSkillUse's effect switch
+		* The effect switch of ZC_USE_SKILL
 		*
 		* @param {number} skillId
 		* @param {number} level the packet's level (a heal's amount)
@@ -359847,17 +359833,17 @@ var init_SkillUseEffect = __esmMin((() => {
 	};
 }));
 // src/Renderer/Effects/Skill/NotifySkillEffect.js
-/** g_effectMgr->Spawn on an actor's id (its own place, given as x, y, z), delayed by delay ms when given */
+/** Spawns an effect on an actor's id (its own place, given as x, y, z), delayed by delay ms when given */
 function spawnOn$3(aid, effectId, delay) {
 	const effect = g_effectMgr.Spawn(aid, effectId, 0, 0, 0, 0, -1, 0, 0);
 	if (effect && delay !== void 0) effect.SetDelay(delay);
 	return effect;
 }
-/** CGameActor::LaunchEffect at the actor (no offset) */
+/** Launching an effect at the actor (no offset) */
 function launch(actor, effectId) {
 	return actor.LaunchEffect(effectId, vec3$3(0, 0, 0), 0);
 }
-/** g_soundMgr->PlayWave at the listener */
+/** Plays a wave at the listener */
 function playSound(name) {
 	g_soundMgr.PlayWave(name, 0, 0, 0, 250, 40, 1, 0);
 }
@@ -360108,7 +360094,7 @@ NotifySkillEffect(skillId, level, source, target) {
 }));
 // src/Renderer/Effects/RagEffect/SkillActions.js
 /**
-* CSkillAction_Direction::GetDirection (SkillActionAlitea.cpp) and SkillInfo.cpp's ScreenDirection:
+* The client's screen direction of a target:
 * 0 down (60, 120], 1 left (120, 240], 2 up (240, 300], 3 right (300, 360] or [0, 60]; -1 otherwise
 *
 * @param {number} angle screen degrees, 0 to the right, growing downward
@@ -360121,7 +360107,7 @@ function getDirection(angle) {
 	if (angle > 300 && angle <= 360 || angle >= 0 && angle <= 60) return 3;
 	return -1;
 }
-/** CSkillAction_Direction::IsValidDirection */
+/** Whether the direction is valid */
 function isValidDirection(direction) {
 	return direction >>> 0 <= 3;
 }
@@ -360129,7 +360115,7 @@ function isValidDirection(direction) {
 function rotated(angle, offset) {
 	return (toInt(angle + offset) + 360) % 360;
 }
-/** CSkillAction_SH_CHUL_HO_SONIC_CLAW::OnSkillEffect: the wave's number, or -1 */
+/** Sonic Claw (SH_CHUL_HO_SONIC_CLAW): the wave's number, or -1 */
 function sonicClawWave(angle) {
 	const index = toInt(toInt(angle + 105) % 360 / 30);
 	return index >= 0 && index < SONIC_CLAW_WAVES.length ? SONIC_CLAW_WAVES[index] : -1;
@@ -360152,34 +360138,34 @@ function pierceStroke(angle) {
 		rotation: rotated(angle, horizontal ? flip ? 0 : -180 : flip ? -90 : -270)
 	};
 }
-/** ClientSin (AffineMatrix.h): sin of a float angle, in float */
+/** The client's sin: sin of a float angle, in float */
 function clientSin(radians) {
 	return Math.fround(Math.sin(Math.fround(radians)));
 }
-/** RandomInRange (SkillInfo.cpp): rand() % high, at least low; 0 when high is 0 */
+/** The client's random in range: rand() % high, at least low; 0 when high is 0 */
 function randomInRange(low, high) {
 	if (high === 0) return 0;
 	const value = rand$3() % high;
 	return value >= low ? value : low;
 }
-/** CEZ2STREffectMgr::EffectId */
+/** The effect id of a named .str effect */
 function effectId$1(name) {
 	return g_ez2strEffectMgr.EffectId(name);
 }
-/** g_effectMgr->Spawn(actor, EffectId(name), {0, 0, 0}): the named effect on the actor */
+/** the named effect on the actor */
 function spawnOn$2(actor, name) {
 	const id = effectId$1(name);
 	if (id < 0 || !actor) return null;
 	return g_effectMgr.Spawn(actor.render.accountId, id, vec3$3(0, 0, 0), 0, -1, 0, 0);
 }
-/** g_effectMgr->Spawn(0, EffectId(name), position): the named effect at a point of the map */
+/** the named effect at a point of the map */
 function spawnAt$1(position, name) {
 	const id = effectId$1(name);
 	if (id < 0) return null;
 	return g_effectMgr.Spawn(0, id, vcopy(position), 0, -1, 0, 0);
 }
 /**
-* EZ2STREffectEx.cpp's ScreenAngle(from, to, view): the screen direction (degrees, 0 to the right,
+* The screen direction (degrees, 0 to the right,
 * growing downward) from one point to another, 0 when they meet
 */
 function screenAngle$2(from, to) {
@@ -360196,15 +360182,15 @@ function angleOf(from, to) {
 function hitDelay(entity) {
 	return toInt((typeof entity.attack_speed === "number" && entity.attack_speed > 0 ? entity.attack_speed : 300) * 2 / 3);
 }
-/** CGameActor::GetShapeShift */
+/** The actor's shape shift */
 function shapeShift(entity) {
 	return entity.shapeShift | 0;
 }
-/** CSkillAction_Damage*Form::CanUse: the actor in that form (HasShapeShift && IsInForm) */
+/** The actor is in that form */
 function inForm(entity, form) {
 	return !!entity && shapeShift(entity) !== 0 && shapeShift(entity) === form;
 }
-/** CSkillAction_DamageWere*Form::SpawnDirectionalEffect: attack_00 / attack_01 on the target */
+/** The were-form damage skills' directional effect: attack_00 / attack_01 on the target */
 function spawnDirectionalEffect(source, target, name) {
 	const angle = angleOf(source, target);
 	const direction = getDirection(angle);
@@ -360217,7 +360203,7 @@ function spawnDirectionalEffect(source, target, name) {
 	}
 }
 /**
-* CSkillAction_DamageWereRaptorForm::SpawnAttack02Effect: a fan of feathers from the caster toward
+* The were-raptor form's second attack effect: a fan of feathers from the caster toward
 * the target, three rows of 1, 3 and 5, each feather left out at random
 */
 function spawnAttack02Effect(source, target) {
@@ -360267,7 +360253,7 @@ function spawnAttack02Effect(source, target) {
 		++row;
 	}
 }
-/** CSkillAction_AT_QUILL_SPEAR(_S)::OnSkillEffect */
+/** AT_QUILL_SPEAR(_S), on skill effect */
 function quillSpear(source, target, entity, name) {
 	if (!target || !inForm(entity, 2)) return;
 	const effect = spawnOn$2(source, name);
@@ -360277,7 +360263,7 @@ function quillSpear(source, target, entity, name) {
 		if (line && line.SendMsg) line.SendMsg(null, AM_SETPOS$3, 0, target.render.position, 0, 0, 0, 0);
 	}
 }
-/** CSkillAction_AT_ROARING_PIERCER(_S)::OnSkillEffect */
+/** AT_ROARING_PIERCER(_S), on skill effect */
 function roaringPiercer(source, target, name) {
 	if (!source || !target) return;
 	const effect = spawnOn$2(source, name);
@@ -360322,7 +360308,7 @@ function breathDirection(angle, ids) {
 	if (angle >= 180 && angle < 270) return ids[2];
 	return ids[3];
 }
-/** g_effectMgr->Spawn(actor, id, {0, 0, 0}), held delay ms when one is given */
+/** the effect on the actor, held delay ms when one is given */
 function spawnIdOn(actor, id, delay = 0) {
 	if (!actor) return null;
 	const effect = g_effectMgr.Spawn(actor.render.accountId, id, vec3$3(0, 0, 0), 0, -1, 0, 0);
@@ -360333,7 +360319,7 @@ function spawnIdOn(actor, id, delay = 0) {
 function minimised() {
 	return !!g_serviceOptions.Get(TT_MIN_EFFECT_ON_OFF$4);
 }
-/** CRenderObject's render.speed: the body action's CActRes::Speed, at least 1 (EntityRender's calcAnimation) */
+/** The render's speed: the body action's speed, at least 1 (EntityRender's calcAnimation) */
 function renderSpeed(actor) {
 	const speed = actor && actor.entity && actor.entity._renderSpeed;
 	return speed > 0 ? speed : 1;
@@ -360466,9 +360452,9 @@ function actorOf(entity) {
 	return entity ? actorFor(entity) : null;
 }
 /**
-* CGameMode::ReceiveSkillUse's effect switch (GameModePackets.cpp), after its `if (!result) return;`: a case of its own
+* The skill use packet's effect switch, after its `if (!result) return;`: a case of its own
 * (Skill/SkillUseEffect.js), else the default's LaunchLuaSkillEffect (SkillEffectInfoList.lub's source effects:
-* Espa's dark smoke) and CSkillActionMgr::OnSkillEffect
+* Espa's dark smoke) and the skill action's OnSkillEffect
 *
 * @param {number} skillId
 * @param {number} level
@@ -360481,7 +360467,7 @@ function receiveSkillUse(skillId, level, srcEntity, dstEntity, targetAid = 0) {
 	if (HANDLED.effect.includes(skillId)) onSkillEffect(skillId, level, srcEntity, dstEntity, targetAid);
 }
 /**
-* CSkillActionMgr::OnSkillEffect
+* The skill action's OnSkillEffect
 *
 * @param {number} skillId
 * @param {number} level
@@ -360498,7 +360484,7 @@ function onSkillEffect(skillId, level, srcEntity, dstEntity, targetAid = 0) {
 	return true;
 }
 /**
-* CGameMode::ReceiveSkillUse's effect switch, a case of its own (after the actors are found and turned)
+* The skill use packet's effect switch, a case of its own (after the actors are found and turned)
 *
 * @return {boolean} the case ran
 */
@@ -360518,7 +360504,7 @@ function skillUseEffect(skillId, level, srcEntity, dstEntity, targetAid) {
 	}
 	return true;
 }
-/** CSkillActionMgr::OnSkillHit */
+/** The skill action's hit handler */
 function onSkillHit(skillId, srcEntity, dstEntity) {
 	const handler = ON_SKILL_HIT[skillId];
 	if (!srcEntity) return false;
@@ -360527,7 +360513,7 @@ function onSkillHit(skillId, srcEntity, dstEntity) {
 	return true;
 }
 /**
-* CGameMode::ReceiveNotifySkill's switch, for a target in view
+* The skill notify packet's switch, for a target in view
 *
 * @param {number} skillId
 * @param {number} level
@@ -360546,7 +360532,7 @@ function onNotifySkill(skillId, level, srcEntity, dstEntity) {
 	}
 	return true;
 }
-/** CSkillActionMgr::OnSkillDamage */
+/** The skill action's damage handler */
 function onSkillDamage(skillId, srcEntity, dstEntity, hitIndex = 0) {
 	const handler = ON_SKILL_DAMAGE[skillId];
 	if (!srcEntity || !dstEntity) return false;
@@ -360555,7 +360541,7 @@ function onSkillDamage(skillId, srcEntity, dstEntity, hitIndex = 0) {
 	return true;
 }
 /**
-* CSkillActionMgr::OnGroundSkillEffect: the cell's centre on the ground (CGameMode::CellCenter)
+* The skill action's ground skill effect: the cell's centre on the ground
 *
 * @param {number} skillId
 * @param {number} x cell
@@ -360577,7 +360563,7 @@ function onGroundSkillEffect(skillId, x, y, height, level, srcEntity) {
 	return true;
 }
 /**
-* CSkillActionMgr::OnGroundSkillCast, which LaunchSkillCastEffect calls first for every cast (ZC_USESKILL_ACK)
+* The skill action's ground skill cast, which the cast effects start with, for every cast (ZC_USESKILL_ACK)
 * with the cast's target actor (none for a cell) and the cell's point (CellWorldPosition): Glacier Shard's mark
 * on its target for the cast time
 *
@@ -360592,7 +360578,7 @@ function onGroundSkillCast(skillId, delay, dstEntity, cell) {
 	return runClassAction(skillId, "OnGroundSkillCast", delay, actorOf(dstEntity), vec3$3(point.x, point.y, point.z));
 }
 /**
-* CEfstAction_AnimalForm::ApplyAnimalForm / ResetAnimalForm: the form a status puts the actor in.
+* Applies or resets the animal form a status puts the actor in.
 * The form's sprite (SetSprJob) is not ported: roBrowser draws the job it is sent.
 *
 * @param {Entity} entity
@@ -360604,8 +360590,8 @@ function applyAnimalForm(entity, status, on) {
 	entity.shapeShift = on ? status === 1675 ? 1 : 2 : 0;
 }
 /**
-* A status's ez2streffect.bson effect on the actor, as the client's CEfstAction classes draw them
-* (CEfstAction_VIGOR::OnEfstBegin: g_effectMgr->Spawn(actor, EffectId(name))). An endless (infinite)
+* A status's ez2streffect.bson effect on the actor, as the client's status actions draw them
+* (spawned by name on the actor). An endless (infinite)
 * one is retained, so a status sent again finds the running one instead of starting another.
 *
 * @param {Entity} entity
@@ -360619,7 +360605,7 @@ function spawnStatusEffect(entity, name) {
 	g_effectMgr.Spawn(actor.render.accountId, id, vec3$3(0, 0, 0), 0, -1, 0, 0);
 	return true;
 }
-/** OnEfstEnd: g_effectMgr->Retire(actor, EffectId(name)) */
+/** when a status ends: retires the named effect of the actor */
 function retireStatusEffect(entity, name) {
 	const id = effectId$1(name);
 	if (!entity || id < 0) return false;
@@ -360627,10 +360613,10 @@ function retireStatusEffect(entity, name) {
 	return true;
 }
 /**
-* CGameMode::UpdateActorSpiritCount (ZC_SPIRITS) for the jobs whose count is a CEffect of their own:
-* the Dragon Knight's servant weapons (CServantWeaponNewEffect, a weapon added per count, shot away
+* The spirit count packet (ZC_SPIRITS) for the jobs whose count is an effect of their own:
+* the Dragon Knight's servant weapons (a weapon added per count, shot away
 * when the count drops), the Abyss Chaser's From the Abyss (its level) and the Rebellion/Night Watch
-* coins (CRichsCoinEffect). The other jobs draw spirit spheres (EF_CHOOKGI…), left to the caller.
+* coins. The other jobs draw spirit spheres (EF_CHOOKGI…), left to the caller.
 *
 * @param {Entity} entity
 * @param {number} count
@@ -360681,7 +360667,7 @@ function updateSpiritCount(entity, count) {
 	return true;
 }
 /**
-* LaunchSkillActorEffect (CGameMode::NotifySkillCasting, for a cast with a cast time): the skill's own
+* The skill actor effect launch (the skill casting notify, for a cast with a cast time): the skill's own
 * effects on the caster, or on the target cell, for the cast time
 *
 * @param {number} skillId
@@ -360727,7 +360713,7 @@ function onSkillCast(skillId, delay, srcEntity, cell) {
 	}
 	return true;
 }
-/** CSkillAction*::OnSkillCast's steps (CLASS_SKILL_CAST) on the caster, for a cast of delay ms */
+/** The skill action's cast steps (CLASS_SKILL_CAST) on the caster, for a cast of delay ms */
 function classSkillCast(skillId, delay, actor, entity) {
 	const steps = CLASS_SKILL_CAST[skillId];
 	if (!steps) return false;
@@ -360743,8 +360729,8 @@ function classSkillCast(skillId, delay, actor, entity) {
 	return true;
 }
 /**
-* LaunchSkillCastEffect for a cast on an actor other than the caster: its effects on the target for the
-* cast time, and the CRagEffect it makes the target's magic target (AM_MAKE_MAGIC_TARGET, 0 for none)
+* The cast effects of a cast on an actor other than the caster: its effects on the target for the
+* cast time, and the effect it makes the target's magic target (AM_MAKE_MAGIC_TARGET, 0 for none)
 *
 * @param {number} skillId
 * @param {number} delay cast time, ms
@@ -360781,7 +360767,7 @@ function onTargetSkillCast(skillId, delay, srcEntity, dstEntity) {
 	}
 }
 /**
-* The skill's cast effects are LaunchSkillActorEffect's, drawn during the cast (onSkillCast): its rows'
+* The skill's cast effects are drawn on the caster during the cast (onSkillCast): its rows'
 * "_cast" effects on use and its beginCastEffectId are left out, while its first effect can be spawned
 *
 * @param {number} skillId
@@ -360838,7 +360824,7 @@ var init_SkillActions = __esmMin((() => {
 		11
 	];
 	/**
-	* DustExplosionSpawner::operator() (SkillInfo.cpp, by hand: cpp2js does not convert operator()): "dust_explosion"
+	* The dust explosion spawner (by hand: the converter does not convert operator()): "dust_explosion"
 	* 10 to 19 units from the position, at a random angle in the quadrant (x and z drawn apart)
 	*/
 	registerFunctor("DustExplosionSpawner", (quadrant, position) => {
@@ -362622,8 +362608,8 @@ var init_SkillActions = __esmMin((() => {
 		return action ? !!action[method](...args) : false;
 	};
 	/**
-	* CSkillActionMgr::GetSkillCastMotion / GetSkillAttackMotion (SkillInfo.cpp), for GetSkillActionInfo2: the pair
-	* {has a class, its motion}; a class that does not override the method gives CSkillAction's 8 or 7
+	* The skill's cast / attack motion, for the skill action info: the pair
+	* {has a class, its motion}; a class that does not override the method gives the base class's 8 or 7
 	*/
 	for (const [method, base] of [["GetSkillCastMotion", 8], ["GetSkillAttackMotion", 7]]) skillActionMgr[method] = (skillId) => {
 		if (!SKILL_ACTION_REGISTRY[skillId]) return {
@@ -362637,7 +362623,7 @@ var init_SkillActions = __esmMin((() => {
 		};
 	};
 	/**
-	* CSkillActionMgr::OnGroundSkillEffect (ReceiveNotifyGroundSkill's default): the skill's class on the cell's centre
+	* The skill action's ground skill effect (the ground skill notify's default): the skill's class on the cell's centre
 	* (CellWorldPosition), with the caster's actor
 	*/
 	skillActionMgr.OnGroundSkillEffect = (skillId, column, row, level, actor) => {
@@ -367006,7 +366992,7 @@ var init_EffectManager = __esmMin((() => {
 		* @param {number} uid skill unique id
 		*/
 		/**
-		* CSkill::SendMsg AM_SKILL, and AM_SETJOB to UNT_USED_TRAPS: the unit's trap model plays once (MODEL_PLAYBACK_ONCE)
+		* AM_SKILL, and AM_SETJOB to UNT_USED_TRAPS: the unit's trap model plays once (MODEL_PLAYBACK_ONCE)
 		*
 		* @param {number} uid the unit's id
 		* @param {number} tick
@@ -367017,8 +367003,8 @@ var init_EffectManager = __esmMin((() => {
 			});
 		}
 		/**
-		* CWorld::RemoveSkill only sends the unit AM_DISAPPEAR: the effects EffectLists::Spawn put on the unit's id
-		* (CSkillObjectAction::OnSkillObjectCreate: Grenades Dropping's grenades) play on until they end or the
+		* The client only sends the unit AM_DISAPPEAR: the effects it spawns on the unit's id
+		* (Grenades Dropping's grenades) play on until they end or the
 		* unit's OnSkillObjectRemove retires them. Takes them out of the unit's ownership so remove(null, uid) keeps them.
 		*
 		* @param {number} uid the unit's id
@@ -367664,7 +367650,7 @@ function setFloor(effect, key, a) {
 		default: if (key >= MSG$1.HEIGHT0 && key <= MSG$1.HEIGHT20) effect.heights[key - MSG$1.HEIGHT0] = f32$3(int$1(a[0]));
 	}
 }
-/** CurrentMapScriptName: the RSW's name, its instance number taken out, without extension */
+/** The RSW's name, its instance number taken out, without extension */
 function mapScriptName(rswName) {
 	let name = rswName.replace(/^.*[\\/]/, "");
 	const at = name.lastIndexOf("@");
@@ -367672,7 +367658,7 @@ function mapScriptName(rswName) {
 	const dot = name.indexOf(".");
 	return dot === -1 ? name : name.slice(0, dot);
 }
-/** EmitterKey: "_<map>_<table>" without its '@' */
+/** "_<map>_<table>" without its '@' */
 function emitterKey(name, table) {
 	return ("_" + name + "_" + table).replace("@", "");
 }
@@ -367712,7 +367698,7 @@ async function createEffectToolScript(readFile) {
 			return loaded.get(name);
 		},
 		/**
-		* EffectLists::LoadMapEffectScript, once load(name) resolved
+		* Run the map's effect script, once load(name) resolved
 		*
 		* @param {string} name
 		* @param {{x: number, z: number}} [origin] the map's centre in roBrowser's client units
@@ -368051,7 +368037,7 @@ var init_MapGlow = __esmMin((() => {
 	for (const id of KINDS$6.keys()) registerRagEffect(id, MapGlow);
 }));
 // src/Renderer/Effects/Emitter/MapFlies.js
-/** CEffectPrim's SafeRandom: a random number below range, 0 for none */
+/** A random number below range, 0 for none */
 function randomBelow$6(range) {
 	if (range === 0) return 0;
 	const value = rand$3() % range;
@@ -368681,7 +368667,7 @@ function randomBelow$3(range) {
 	const value = rand$3() % range;
 	return value >= 0 ? value : 0;
 }
-/** the client's SafeRandom: none drawn for a range of 0 */
+/** a random number below range: none drawn for a range of 0 */
 function safeRandom$2(range) {
 	return range === 0 ? 0 : randomBelow$3(range);
 }
@@ -369731,7 +369717,7 @@ function randomBelow$2(range) {
 	const value = rand$3() % range;
 	return value >= 0 ? value : 0;
 }
-/** the client's SafeRandom: none drawn for a range of 0 */
+/** a random number below range, as the client draws it: none drawn for a range of 0 */
 function safeRandom$1(range) {
 	return range === 0 ? 0 : randomBelow$2(range);
 }
@@ -369754,7 +369740,7 @@ function place$1(point, x, y, z, scale, turn) {
 	point.x = f$4(f$4(cosine$4(turn) * across) - f$4(sine$78(turn) * depth));
 	point.z = f$4(f$4(sine$78(turn) * across) + f$4(cosine$4(turn) * depth));
 }
-/** a drop starts again below the spot (the client's RespawnRotatedPoint) */
+/** a drop starts again below the spot */
 function restart(point, scale, narrow, turn) {
 	place$1(point, narrow ? randomBelow$2(NARROW_ACROSS) - NARROW_ACROSS_HALF : randomBelow$2(ACROSS) - ACROSS_HALF, randomBelow$2(BELOW), randomBelow$2(DEPTH) - DEPTH_HALF, scale, turn);
 }
@@ -370015,10 +370001,10 @@ function corner$3(point, view, color, u, v) {
 	return vertex;
 }
 /**
-* A quad as the client's RenderTeiRect draws it: two triangles (bottom left, bottom right, top right; then
+* A quad as the client draws it: two triangles (bottom left, bottom right, top right; then
 * top left, top right, bottom left), each submitted when it is in front of the camera
 *
-* @param {EffectPrimitive} primitive its triangles, render flag, position and master's colour channels
+* @param {object} primitive its triangles, render flag, position and master's colour channels
 * @param {Array} quad [bottomLeft, bottomRight, topRight, topLeft] around the primitive (vec3)
 * @param {object} look { alpha, color: [r, g, b], blend, texture, top, bottom } (the v of its top and bottom edges)
 */
@@ -370050,7 +370036,7 @@ function drawQuad(primitive, quad, { alpha, color, blend, texture, top, bottom }
 }
 /**
 * An angle wandering a degree a tick toward the angle after it, which moves on, at random, each time it is
-* reached (the client's DriftSlotAngles, for one pair)
+* reached (as the client's slot angles drift, for one pair)
 */
 function wander(angles, index) {
 	const angle = angles[index];
@@ -370424,7 +370410,7 @@ function randomBelow$1(range) {
 	const value = rand$3() % range;
 	return value >= 0 ? value : 0;
 }
-/** the client's SafeRandom: none drawn for a range of 0 */
+/** a random number below range, none drawn for a range of 0, as the client does */
 function safeRandom(range) {
 	return range === 0 ? 0 : randomBelow$1(range);
 }
@@ -370449,7 +370435,7 @@ function facing() {
 	};
 }
 /**
-* A square lying on the ground, centred on the spot (the client's RenderSizedSquare, for one slot): its
+* A square lying on the ground, centred on the spot (for one slot): its
 * corners a quarter turn apart from an angle, swollen by its swell (the sine of an angle, plus one, a tenth
 * of its size)
 */
@@ -371483,7 +371469,7 @@ function recordPosition(mapEffect) {
 	point.y = Math.fround(point.y + 5);
 	return point;
 }
-/** CEffectMaker's RandomBelow */
+/** The effect maker's RandomBelow */
 function randomBelow(range) {
 	return range === 0 ? 0 : Math.max(rand$3() % range, 0);
 }
@@ -371492,7 +371478,7 @@ function toUnsigned(value) {
 	return Number(BigInt.asUintN(32, BigInt(Math.trunc(value))));
 }
 /**
-* CEffectMaker::SendMsg(AM_SETPOS): the record's id, interval and parameters
+* AM_SETPOS: the record's id, interval and parameters
 *
 * @param {object} mapEffect RSW effect record (Loaders/World.js: delay is the file's times 10)
 */
@@ -371555,13 +371541,13 @@ function mapScriptReady() {
 	}
 	return _mapScript.ready;
 }
-/** a map record's CEffect, while EffectManager keeps it */
+/** a map record's effect, while EffectManager keeps it */
 function liveEffect(mapEffect) {
 	return mapEffect.renderer && mapEffect.renderer.effect;
 }
 /**
-* CWorld::LoadMapEffects's EffectLists::Spawn of the records whose ids have an allocator, then
-* EffectLists::LoadMapEffectScript: the map's EffectTool script sets up its emitters by index.
+* Spawn of the records whose ids have an allocator, then
+* then the map's script: the map's EffectTool script sets up its emitters by index.
 */
 function spawnClientEffects() {
 	const missing = _list$1.filter((mapEffect) => mapEffect.kind === "CEFFECT" && !liveEffect(mapEffect));
@@ -371582,7 +371568,7 @@ function spawnClientEffects() {
 	}
 }
 /**
-* EffectLists::Spawn(0, id, position): on no actor, for as long as the map is up. Spawned from spam,
+* Spawn(0, id, position): on no actor, for as long as the map is up. Spawned from spam,
 * and again when EffectManager dropped it (a teleport on the same map frees every effect).
 */
 function spawnMapEffect(mapEffect) {
@@ -371643,7 +371629,7 @@ function remove(GID) {
 	if (index !== -1) _list$1.splice(index, 1);
 }
 /**
-* CEffectMaker::OnProcess, a tick: launches the effect (with the record's
+* The effect maker's tick: launches the effect (with the record's
 * parameters) when the player is near and the interval is up
 */
 function processMaker(mapEffect, player, tick) {
@@ -371995,8 +371981,8 @@ var init_SignboardManager = __esmMin((() => {
 }));
 // src/Renderer/Effects/Sky.js
 /**
-* The weather effect a map starts: the stars first, then its old cloud effects (CMapSkyMgr::Apply).
-* CWeatherEffect::Play does nothing while an effect it started still plays, so only the first one counts.
+* The weather effect a map starts: the stars first, then its old cloud effects.
+* Playing the weather does nothing while an effect it started still plays, so only the first one counts.
 *
 * @param {object} sky - MapSkyData entry
 * @returns {number} effect id, 0 for none
@@ -372048,7 +372034,6 @@ function init$10(gl, mapname, fog) {
 /**
 * Background colour of a map: black without sky data, else its colour, blended with the fog
 * colour by the fog's alpha when the map asks for background fog and has fog
-* (CMapSkyMgr::ApplyBackgroundColor, CRendererDX9::ClearWorld, CRenderer::BlendColor)
 *
 * @param {object} sky - MapSkyData entry
 * @param {object} [fog] - MapRenderer.fog
@@ -372179,7 +372164,7 @@ function render$5(gl, modelView, projection, fog, tick) {
 	SpriteRenderer.unbind(gl);
 }
 /**
-* The clear colour of each frame: CRendererDX9::ClearWorld blends the map's background with the fog as it is
+* The clear colour of each frame: the client blends the map's background with the fog as it is
 * now, so /fog shows at once
 *
 * @param {object} gl context
@@ -372576,7 +372561,7 @@ var init_JoystickShortcutMapper = __esmMin((() => {
 /**
 * Convert world cell-center float coordinate (where integer `c` is the center of cell `c`)
 * into `(col, row, subX, subY)` with `subX, subY` in `[0..15]` (8 = cell center).
-* Matches CGameMode::WorldSubcell.
+* Matches the client's world subcell conversion.
 *
 * @param {number} x
 * @param {number} y
@@ -372609,7 +372594,7 @@ function subcellToCoord(cell, sub = 8) {
 }
 /**
 * Build per-waypoint arrival timestamps on `walk.ticks`
-* (matches CPathFinder::BuildMovementRoute in MovementRoute.cpp).
+* (matches the client's movement route building).
 *
 * @param {WalkStructure} walk
 * @param {number} count Number of waypoints (path pairs)
@@ -372642,7 +372627,7 @@ function buildMovementRoute(walk, count, routeStartTick, startX, startY, speed) 
 }
 /**
 * Find the active target waypoint for `serverTime`
-* (matches MovementRouteInterpolation::NextPoint in MovementRoute.cpp).
+* (matches the client's route interpolation).
 *
 * @param {WalkStructure} walk
 * @param {number} serverTime
@@ -372724,7 +372709,7 @@ function quantizeDir(floatDir) {
 }
 /**
 * Check whether this entity should reserve a cell in the stationary actor registry
-* (matches CGameActor::RegisterPos, CPlayer::RegisterPos no-op, and CNpc::RegisterPos exclusions).
+* (matches the client's position registration: no-op for the player, exclusions for NPCs).
 *
 * @param {object} entity
 * @returns {boolean}
@@ -372740,7 +372725,7 @@ function isBlockingActor(entity) {
 }
 /**
 * Register this actor's current cell in the stationary actor registry
-* (matches CGameActor::RegisterPos; no-op for local player per CPlayer::RegisterPos).
+* (matches the client's position registration; no-op for the local player).
 */
 function registerPos$1() {
 	if (!isBlockingActor(this)) return;
@@ -372751,7 +372736,7 @@ function registerPos$1() {
 }
 /**
 * Unregister this actor from the stationary actor registry
-* (matches CGameActor::UnRegisterPos; no-op for local player per CPlayer::UnRegisterPos).
+* (matches the client's position unregistration; no-op for the local player).
 */
 function unregisterPos$1() {
 	if (this === SessionStorage_default.Entity) return;
@@ -372760,7 +372745,7 @@ function unregisterPos$1() {
 }
 /**
 * Compute and store a movement route from `(startX, startY, subX, subY)` to `(destX, destY)`
-* (matches CGameActor::FindRoute in ActorMovementRoute.cpp).
+* (matches the client's actor route finding).
 *
 * @param {number} startX
 * @param {number} startY
@@ -372864,7 +372849,7 @@ function walkTo(from_x, from_y, to_x, to_y, range, moveStartTime, moveEndTime, i
 	}
 }
 /**
-* Stop actor movement (matches CGameActor::SendMsg(AM_STOPMOVE) in GameObject.cpp:2350-2401).
+* Stop actor movement (matches the client's AM_STOPMOVE).
 * Handles both ID_ZC_STOPMOVE (isForce=false, customSpeed=0), ID_ZC_STOPMOVE_FORCE (isForce=true, customSpeed=0),
 * and ID_ZC_FASTMOVE (isForce=false, customSpeed=15).
 *
@@ -372928,7 +372913,7 @@ function stopMove(x, y, customSpeed = 0, isForce = false) {
 	return false;
 }
 /**
-* Fast relocation (matches CGameActor::SendMsg(AM_FASTMOVE) in GameObject.cpp:4501-4517).
+* Fast relocation (matches the client's AM_FASTMOVE).
 *
 * @param {number} x
 * @param {number} y
@@ -372962,7 +372947,7 @@ function fastMoveTo(to_x, to_y, speed = 15, onEnd = null, keepDirection = false)
 	return started;
 }
 /**
-* Desktop AM_PREMOVE handler (Player.cpp:4078-4083).
+* Desktop AM_PREMOVE handler.
 *
 * @param {number} x
 * @param {number} y
@@ -372974,7 +372959,7 @@ function preMove(x, y) {
 	this.preMoveDestY = y | 0;
 }
 /**
-* Queue a delayed hit impact (matches CGameActor::willBeAttackedList / AM_WILL_BE_ATTACKED).
+* Queue a delayed hit impact (matches the client's AM_WILL_BE_ATTACKED list).
 *
 * @param {object} msg
 */
@@ -372983,8 +372968,7 @@ function queueDamage(msg) {
 }
 /**
 * Snap entity to any pending knockback destination (`_knockbackDestX/Y` or `damageDestX/Y`)
-* and update terrain height before starting death (matches CGameActor::SetState(ST_DEAD, 1)
-* in RenderObject.cpp:1402-1406).
+* and update terrain height before starting death (as the client does for ST_DEAD, 1).
 */
 function applyPendingKnockback() {
 	let destX = null;
@@ -373009,7 +372993,7 @@ function applyPendingKnockback() {
 }
 /**
 * Process due damage impacts on the frame loop before movement/state processing
-* (matches CGameActor::ProcessDamageMessages + AM_ATTACKED* in GameObject.cpp:1745-2025).
+* (matches the client's damage message processing + AM_ATTACKED*).
 */
 function processDamageMessages() {
 	const queue = this.damageQueue;
@@ -373071,7 +373055,7 @@ function processDamageMessages() {
 }
 /**
 * Process walking and ST_DAMAGE interpolation each frame
-* (matches CPlayer::OnProcess preMoveOn + CGameActor::ProcessState ST_MOVE & ST_DAMAGE).
+* (matches the client's player preMoveOn + ST_MOVE & ST_DAMAGE state processing).
 */
 function walkProcess() {
 	if (this.objecttype === this.constructor.TYPE_FALCON || this.objecttype === this.constructor.TYPE_WUG || this.objecttype === this.constructor.TYPE_CART) return;
@@ -373194,7 +373178,7 @@ function walkProcess() {
 	walk.lastServerTime = serverTime;
 }
 /**
-* Trigger companion attack lunge/dive (matches CMsgEffect::SendMsg(AM_REQ_ATTACK) in MsgEffect.cpp:1642-1658).
+* Trigger companion attack lunge/dive (matches the client's AM_REQ_ATTACK).
 *
 * @param {number} targetX Target cell X
 * @param {number} targetY Target cell Y
@@ -373226,7 +373210,7 @@ function triggerCompanionAttack(targetX, targetY, targetZ) {
 }
 /**
 * Update attached companion entities (Cart, Falcon/Owl/Windhawk Hawk, Wug/Baby Warg/Windhawk Wolf)
-* using exact desktop CMsgEffect::FollowOwner & OnProcess physics (normalized to 60Hz ticks).
+* using exact desktop owner following & processing physics (normalized to 60Hz ticks).
 *
 * Scale conversion: desktop cellSize = 5.0 world units = 1.0 roBrowser map cell.
 */
@@ -376376,7 +376360,7 @@ var init_MapRenderer = __esmMin((() => {
 	};
 }));
 // src/Renderer/Camera.js
-/** CameraShake.cpp's Jitter: (rand() % 5 - 2) / divisor */
+/** the shake's jitter: (rand() % 5 - 2) / divisor */
 function quakeJitter(divisor) {
 	return (Math.floor(Math.random() * 5) - 2) / divisor;
 }
@@ -376541,7 +376525,7 @@ var init_Camera = __esmMin((() => {
 			this.target = target;
 		}
 		/**
-		* The camera as the client has it (CView's distance, yaw and pitch)
+		* The camera as the client has it (its distance, yaw and pitch)
 		*
 		* @return {{distance: number, yaw: number, pitch: number}}
 		*/
@@ -376553,7 +376537,7 @@ var init_Camera = __esmMin((() => {
 			};
 		}
 		/**
-		* The camera's target view as the client has it (CView's desired distance, yaw and pitch)
+		* The camera's target view as the client has it (its desired distance, yaw and pitch)
 		*
 		* @return {{distance: number, yaw: number, pitch: number}}
 		*/
@@ -376565,7 +376549,7 @@ var init_Camera = __esmMin((() => {
 			};
 		}
 		/**
-		* Move the camera to a client distance, yaw and pitch (CView's desired
+		* Move the camera to a client distance, yaw and pitch (its desired
 		* ones: it gets there as it does after a wheel or a drag)
 		*
 		* @param {number} distance
@@ -376587,7 +376571,7 @@ var init_Camera = __esmMin((() => {
 			return this.angle[0] - 180;
 		}
 		/**
-		* Set screen quake: CView::Start (CameraShake.cpp). The client keeps one shake; a later one
+		* Set screen quake. The client keeps one shake; a later one
 		* replaces it when its start comes.
 		*
 		* @param {number} start tick the shake starts at
@@ -376607,7 +376591,7 @@ var init_Camera = __esmMin((() => {
 			});
 		}
 		/**
-		* CView::Apply (CameraShake.cpp), after the smoothing as CView::Update runs it: each drawn frame
+		* The shake as the client applies it, after the smoothing as the client runs it: each drawn frame
 		* the target moves sideways, the distance and the pitch change, by the amplitude (its sign
 		* flipping every frame) plus a jitter of rand() % 5 - 2 tenths (fifteenths for the pitch). At the
 		* end the camera is back on its target, distance and pitch.
@@ -376682,7 +376666,6 @@ var init_Camera = __esmMin((() => {
 		}
 		/**
 		* @returns {number} the client's farthest outdoor distance: 480 with expand sight, else 400
-		* (g_serviceOptionJitterScale)
 		*/
 		static clientFarDistance() {
 			return Configs.get("ExpandSight", false) ? 480 : 400;
@@ -376849,7 +376832,7 @@ var init_Camera = __esmMin((() => {
 			this.save();
 		}
 		/**
-		* The client's right-button drag (CGameMode::ProcessMouse, MOUSE_BUTTON_HELD), by the mouse's move since the
+		* The client's right-button drag (while the button is held), by the mouse's move since the
 		* last frame: without Alt or Shift it turns the yaw a degree a pixel; Shift (no Alt) moves the pitch and Ctrl
 		* the distance by half a pixel, in whole steps
 		*/
@@ -380017,7 +380000,7 @@ function createSystemDatabase(DB, getUserCharpage) {
 		}
 		/**
 		* A client message by name, as the client finds msgstringtable.csv
-		* rows (InsertMessageRow -> FindMessageId); by id for a client with
+		* rows by name; by id for a client with
 		* msgstringtable.txt, which has no names
 		*
 		* @param {string} name - e.g. 'MSI_MEMORIAL_DUN'
@@ -380508,7 +380491,7 @@ function castSize(skillId) {
 	return Math.max(0, area + 2);
 }
 /**
-* CGroundScope::Render's texture by skill (data/texture/effect/...) and its alpha's scale: Poison Smoke,
+* The ground scope's texture by skill (data/texture/effect/...) and its alpha's scale: Poison Smoke,
 * Comet and Competentia draw their own rune, the rest magic_target.tga. Competentia's alpha is 0.6 of
 * the others'.
 *
@@ -387905,9 +387888,9 @@ function attachedOwnerEffect(createEffect) {
 	};
 }
 /**
-* The client's own effect code plays every id proven 1:1 against it: the converted CRagEffect /
-* CEffectPrim ids whose replay drew what the client draws (RagEffectIds.js drawsVerified) and the CEffect
-* family's ids ported from it (ClientEffect.js). A row written above for such an id stays on it as its
+* The client's own effect code plays every id proven 1:1 against it: the converted
+* effect ids whose replay drew what the client draws (RagEffectIds.js drawsVerified) and the effect
+* family ids ported from it (ClientEffect.js). A row written above for such an id stays on it as its
 * fallback (row.fallback). The converted ids that matched the client drawing nothing (MATCHED_SILENT_IDS:
 * they wait for a target, a unit or a map record) play only where no row is written above; the rows
 * written above play for every other id.
@@ -409416,7 +409399,7 @@ function createActorResourcePaths(DB, SexTable) {
 	return class ActorResourcePaths {
 		/**
 		* The .act base path for a body when the client pairs a sprite with another action
-		* (SpawnMsgEffect): baby carts (rows 0-5), the baby falcon (이팩트\매.spr + 베이비매.act)
+		*: baby carts (rows 0-5), the baby falcon (이팩트\매.spr + 베이비매.act)
 		* and the baby warg (몬스터\워그.spr + 베이비워그.act). Otherwise the body path itself.
 		*/
 		static getBodyActPath(id, sex, alternative = -1, cashMountCostume = false) {
@@ -419142,7 +419125,7 @@ function createEquipmentRules(DB, SexTable) {
 		}
 		/**
 		* Determine whether a character uses secondary attack mode/motion
-		* (matches desktop CSession::IsJobWeaponAllowed in JobInheritance.cpp:880-1210,
+		* (matches the desktop client's job weapon check,
 		* selecting ST_ATTACK2 / ATTACK_MOTION_SECONDARY vs ST_ATTACK / ATTACK_MOTION_PRIMARY).
 		*
 		* Kept separate from isDualWeapon().
@@ -419340,7 +419323,7 @@ function createEquipmentRules(DB, SexTable) {
 		}
 		/**
 		* PC attack motion hit-frame length
-		* (matches CSession::AttackMotionLength in AttackMotion.cpp:16-60).
+		* (matches the client's attack motion length).
 		*
 		* @param {number} job
 		* @param {number} sex (0 = female, 1 = male)
@@ -439064,7 +439047,7 @@ var init_LuaTableLoader = __esmMin((() => {
 }));
 // src/DB/CashEmotion/CashEmotionManager.js
 /**
-* wasmoon gives Lua strings as bytes; the client reads them as UTF-8 (FromUtf8)
+* wasmoon gives Lua strings as bytes; the client reads them as UTF-8
 *
 * @param {*} value
 * @return {string}
@@ -439079,7 +439062,7 @@ function luaInt$1(value) {
 	return Number.isFinite(number) ? Math.trunc(number) : 0;
 }
 /**
-* CSimpleStringMgr::TransformFields: the escapes of msg_emotion.csv
+* Field transformation: the escapes of msg_emotion.csv
 *
 * @param {string} text
 * @return {string}
@@ -439107,7 +439090,7 @@ function formatMessage$1(format, ...args) {
 	});
 }
 /**
-* CashEmotionPack::IsAvailable
+* Whether the pack is available
 *
 * @param {object} pack
 * @param {number} now - server seconds
@@ -439120,7 +439103,7 @@ function isPackAvailable(pack, now) {
 	if (startTime === 0 && now < endTime) return true;
 	return now >= startTime && now < endTime;
 }
-/** _mktime32 of a yyyymmdd date at local midnight, as InsertPackInfo reads it */
+/** _mktime32 of a yyyymmdd date at local midnight, as c_InsertPackInfo reads it */
 function dateToTime(value) {
 	if (!value) return 0;
 	const year = Math.trunc(value / 1e4);
@@ -439136,21 +439119,21 @@ function compareTitles(a, b) {
 }
 function newTables() {
 	return {
-		/** packs: id -> CashEmotionPack */
+		/** packs: id -> the pack's info */
 		packs: /* @__PURE__ */ new Map(),
-		/** packOrder: the packs in InsertPackInfo order */
+		/** packOrder: the packs in c_InsertPackInfo order */
 		packOrder: [],
-		/** m_emotionsByPack: pack -> emotion -> CashEmotionData */
+		/** pack -> emotion id -> the emotion */
 		emotionsByPack: /* @__PURE__ */ new Map(),
-		/** emotionOrder: pack -> emotion ids in InsertOrderList order */
+		/** emotionOrder: pack -> emotion ids in c_InsertOrderList order */
 		emotionOrder: /* @__PURE__ */ new Map(),
-		/** m_searchIndex: name -> [pack, emotion], the first one stays */
+		/** name -> [pack, emotion], the first one stays */
 		searchIndex: /* @__PURE__ */ new Map(),
-		/** m_emotionIds: ET_* -> emotion id */
+		/** ET_* -> emotion id */
 		emotionIds: /* @__PURE__ */ new Map()
 	};
 }
-/** CCashEmotionMgr::AddEmotion: try_emplace, the first one stays */
+/** Adding an emotion: try_emplace, the first one stays */
 function addEmotion(tables, packId, emotionId, name, actionIndex, frameIndex, act, spr) {
 	let table = tables.emotionsByPack.get(packId);
 	if (!table) {
@@ -439169,12 +439152,12 @@ function addEmotion(tables, packId, emotionId, name, actionIndex, frameIndex, ac
 	});
 	return true;
 }
-/** AddSearchKey */
+/** Adding a search name: the first one stays */
 function addSearchKey(tables, key, packId, emotionId) {
 	if (key && !tables.searchIndex.has(key)) tables.searchIndex.set(key, [packId, emotionId]);
 }
 /**
-* The c_* functions LoadScripts registers. Chat shortcuts (AddShortcut) are
+* The c_* functions the client registers for the scripts. Chat shortcuts are
 * not kept: roBrowser's chat commands do not use them.
 *
 * @param {object} tables
@@ -439292,21 +439275,21 @@ var init_CashEmotionManager = __esmMin((() => {
 		tables: newTables(),
 		/** IntendedDelay (CashEmotionClientSetting) */
 		intendedDelay: 0,
-		/** SetServerTime: local - server seconds */
+		/** Local - server seconds */
 		serverTimeOffset: 0,
-		/** SetServerTimeZone: (server bias - local bias) * 60 */
+		/** (server bias - local bias) * 60 */
 		serverTimezoneOffset: 0,
-		/** m_ownedPacks */
+		/** the packs owned */
 		ownedPacks: [],
-		/** m_expiry: pack -> expiry time (server seconds) */
+		/** pack -> expiry time (server seconds) */
 		expiry: /* @__PURE__ */ new Map(),
-		/** m_unownedPacks */
+		/** the packs not owned */
 		unownedPacks: [],
 		/** selectedPackId: the pack picked in the Not Purchased tab */
 		selectedPackId: -1,
 		/** purchaseItemId */
 		purchaseItemId: NYANGVINE_FRUIT$1,
-		/** Whether a ZC_CASH_EMOTION_LIST came: the client fills m_unownedPacks only then */
+		/** Whether a ZC_CASH_EMOTION_LIST came: the client fills the unowned packs only then */
 		listReceived: false,
 		/**
 		* A message by key: msg_emotion.csv (EMSG_*), then msgstringtable by
@@ -439321,8 +439304,8 @@ var init_CashEmotionManager = __esmMin((() => {
 		_loading: null
 	};
 	/**
-	* A text of msg_emotion.csv (CSimpleStringMgr::GetString), unescaped, or of
-	* msgstringtable (LookupMessage(FindMessageId(key)))
+	* A text of msg_emotion.csv, unescaped, or of
+	* msgstringtable, by the key's MSI_* name
 	*
 	* @param {string} key - e.g. EMSG_PURCHASE_PRICE
 	* @param {?object} [emotion] - the emotion it names
@@ -439333,7 +439316,7 @@ var init_CashEmotionManager = __esmMin((() => {
 		return typeof text === "string" && text ? unescapeSimpleString(text) : null;
 	};
 	/**
-	* CCashEmotionMgr::LoadScripts, once per client data
+	* Loading the scripts, once per client data
 	*
 	* @return {Promise<boolean>} whether the client has emotion packs
 	*/
@@ -439386,7 +439369,7 @@ var init_CashEmotionManager = __esmMin((() => {
 		this.intendedDelay = 0;
 		this.clearOwnedPacks();
 	};
-	/** ClearOwnedPacks (and the per-login state) */
+	/** Forget the owned packs (and the per-login state) */
 	CashEmotionManager.clearOwnedPacks = function clearOwnedPacks() {
 		this.ownedPacks = [];
 		this.unownedPacks = [];
@@ -439397,16 +439380,16 @@ var init_CashEmotionManager = __esmMin((() => {
 		this.serverTimezoneOffset = 0;
 		this._serverBias = void 0;
 	};
-	/** GetServerTime: seconds on the server's clock */
+	/** Seconds on the server's clock */
 	CashEmotionManager.getServerTime = function getServerTime(now = Math.trunc(Date.now() / 1e3)) {
 		return now - this.serverTimeOffset - this.intendedDelay;
 	};
-	/** SetServerTime */
+	/** The server's clock: its offset from the local one */
 	CashEmotionManager.setServerTime = function setServerTime(serverTime, now = Math.trunc(Date.now() / 1e3)) {
 		this.serverTimeOffset = now - serverTime;
 	};
 	/**
-	* SetServerTimeZone: the packs' sale dates are the server's local dates
+	* The packs' sale dates are the server's local dates
 	*
 	* @param {number} [serverBias] - minutes east of UTC; undefined keeps the dates
 	*/
@@ -439420,37 +439403,37 @@ var init_CashEmotionManager = __esmMin((() => {
 			if (pack.originalEndTime) pack.endTime = pack.originalEndTime - shift(pack.originalEndTime);
 		});
 	};
-	/** GetEmotionData */
+	/** An emotion of a pack, or null */
 	CashEmotionManager.getEmotion = function getEmotion(packId, emotionId) {
 		if (packId < 0 || emotionId < 0) return null;
 		return this.tables.emotionsByPack.get(packId)?.get(emotionId) || null;
 	};
-	/** GetPack */
+	/** A pack, or null */
 	CashEmotionManager.getPack = function getPack(packId) {
 		return this.tables.packs.get(packId) || null;
 	};
-	/** GetPackTitle */
+	/** A pack's title, or null */
 	CashEmotionManager.getPackTitle = function getPackTitle(packId) {
 		return this.tables.packs.get(packId)?.name ?? null;
 	};
-	/** GetPackPrice: -1 for no such pack */
+	/** The pack's price: -1 for no such pack */
 	CashEmotionManager.getPackPrice = function getPackPrice(packId) {
 		return this.tables.packs.get(packId)?.price ?? -1;
 	};
-	/** GetPackPeriod: hours of use after buying, 0 for ever */
+	/** The pack's period: hours of use after buying, 0 for ever */
 	CashEmotionManager.getPackPeriod = function getPackPeriod(packId) {
 		return this.tables.packs.get(packId)?.period ?? 0;
 	};
-	/** GetPackEmotions: in InsertOrderList order */
+	/** The pack's emotions: in the order they were inserted */
 	CashEmotionManager.getPackEmotions = function getPackEmotions(packId) {
 		return (this.tables.emotionOrder.get(packId) || []).slice();
 	};
-	/** GetPackEmotionTable */
+	/** Whether the pack has emotions */
 	CashEmotionManager.hasPackEmotions = function hasPackEmotions(packId) {
 		return this.tables.emotionsByPack.has(packId);
 	};
 	/**
-	* FindBaseEmotions: the basic emotions in order. With a filter, the ones
+	* The basic emotions in order. With a filter, the ones
 	* whose name holds it first, by pack title order (which, for basic
 	* emotions, compares no titles and keeps them as they are)
 	*
@@ -439469,17 +439452,17 @@ var init_CashEmotionManager = __esmMin((() => {
 		});
 		return matched.concat(others);
 	};
-	/** IsOwnedPack */
+	/** Whether the character owns the pack */
 	CashEmotionManager.isOwnedPack = function isOwnedPack(packId) {
 		return this.ownedPacks.includes(packId);
 	};
-	/** IsPackAvailable */
+	/** Whether the pack is available at `now` */
 	CashEmotionManager.isPackAvailable = function isPackAvailableNow(now, packId) {
 		const pack = this.getPack(packId);
 		return pack ? isPackAvailable(pack, now) : false;
 	};
 	/**
-	* SortPacks: by title (_stricmp); with a filter, the titles holding it first
+	* By title (_stricmp); with a filter, the titles holding it first
 	*
 	* @param {Array<number>} packs
 	* @param {?string} filter
@@ -439502,11 +439485,11 @@ var init_CashEmotionManager = __esmMin((() => {
 		});
 		return matched.sort(byTitle).concat(others.sort(byTitle));
 	};
-	/** SortOwnedPacks */
+	/** The owned packs, sorted by title */
 	CashEmotionManager.sortOwnedPacks = function sortOwnedPacks(filter) {
 		return this.sortPacks(this.ownedPacks, filter);
 	};
-	/** SortUnownedPacks */
+	/** The packs not owned, sorted by title */
 	CashEmotionManager.sortUnownedPacks = function sortUnownedPacks(filter) {
 		return this.sortPacks(this.unownedPacks, filter);
 	};
@@ -439536,7 +439519,7 @@ var init_CashEmotionManager = __esmMin((() => {
 		return result;
 	};
 	/**
-	* SetOwnedPack
+	* Mark a pack owned, with its expiry
 	*
 	* @param {number} packId
 	* @param {number} expiry - server seconds, 0 for no end
@@ -439552,7 +439535,7 @@ var init_CashEmotionManager = __esmMin((() => {
 		else this.expiry.delete(packId);
 	};
 	/**
-	* RemoveOwnedPack: back with the packs for sale
+	* Back with the packs for sale
 	*
 	* @param {number} packId
 	* @param {boolean} clearExpiry
@@ -439564,7 +439547,7 @@ var init_CashEmotionManager = __esmMin((() => {
 		if (clearExpiry) this.expiry.delete(packId);
 	};
 	/**
-	* RemoveExpiredPacks (and UpdatePurchasedPackExpiry)
+	* Expired packs are removed (and the purchased packs' expiry updated)
 	*
 	* @param {number} [now] - server seconds
 	* @return {boolean} whether one ran out
@@ -439580,7 +439563,7 @@ var init_CashEmotionManager = __esmMin((() => {
 		return expired;
 	};
 	/**
-	* RefreshUnownedPacks: the packs on sale now that the character does not own
+	* The packs on sale now that the character does not own
 	*
 	* @param {number} [now] - server seconds
 	* @return {{changed: boolean, nextTime: number}} nextTime: the next sale start or end
@@ -439634,7 +439617,7 @@ function luaInt(value) {
 	return Number.isFinite(number) ? Math.trunc(number) : 0;
 }
 /**
-* RuneData: a rune (kind 1) or, with the RuneSetData members, a set (kind 0)
+* A rune (kind 1) or, with the set's own members, a set (kind 0)
 *
 * @param {number} type - RUNE_TYPE
 * @param {number} tagId
@@ -439673,24 +439656,24 @@ function createRune(type, tagId, id, resName, activeType) {
 	});
 	return rune;
 }
-/** RuneData::IsSame */
+/** Whether two runes are the same */
 function isSameRune(a, b) {
 	return !!a && !!b && a.id === b.id && a.tagId === b.tagId;
 }
-/** RuneSetData::CountSlots */
+/** Counting a set's slots */
 function countSlots(set) {
 	return set.slots.filter(Boolean).length;
 }
-/** RuneSetData::CountActiveSlots */
+/** Counting a set's active slots */
 function countActiveSlots(set) {
 	return set.slots.reduce((count, rune) => count + (rune && rune.active ? 1 : 0), 0);
 }
-/** RuneSetData::GetGradeValue: the item list of the next upgrade */
+/** Grade value: the item list of the next upgrade */
 function getSetGradeList(set) {
 	return set.grade < 15 ? set.gradeList[set.grade] : 0;
 }
 /**
-* RuneSetData::FindLastReward: the last slot below count with a reward
+* Finding the last reward: the last slot below count with a reward
 * (slot 0 never counts, as in the client)
 *
 * @param {object} set
@@ -439703,7 +439686,7 @@ function findLastReward(set, count) {
 	return -1;
 }
 /**
-* RuneSetData::IsRewardStep: whether the reward at this step (0..6) is the next to claim
+* Whether the reward at this step (0..6) is the next to claim
 *
 * @param {object} set
 * @param {number} step
@@ -439714,7 +439697,7 @@ function isRewardStep(set, step) {
 	return set.rewardStep === findLastReward(set, step + 1);
 }
 /**
-* UIRuneSet_Info::UpdateRewards: each of the seven reward buttons' item and state
+* Updating the rewards: each of the seven reward buttons' item and state
 *
 * @param {?object} set
 * @return {Array<{itemId: number, state: number}>}
@@ -439744,7 +439727,7 @@ function rewardStates(set) {
 	return states;
 }
 /**
-* The decomposition chance as UIRune_Decom::Paint writes it: per 100000,
+* The decomposition chance as the disassembly page writes it: per 100000,
 * with up to three decimals ("100%", "2.5%", "0.025%")
 *
 * @param {number} percent
@@ -439831,14 +439814,14 @@ var init_RuneSystemManager = __esmMin((() => {
 		requestPending: false,
 		ownedDecomItems: [],
 		/**
-		* LookupClientItem(itemId).quantity, set by the map engine
+		* How many of the item the inventory holds, set by the map engine
 		*
 		* @param {number} itemId
 		* @return {number}
 		*/
 		countItem: () => 0,
 		/**
-		* The inventory's stacks (GetInventoryItemAt), set by the map engine
+		* The inventory's stacks, set by the map engine
 		*
 		* @return {Array<{itemId: number, index: number, count: number}>}
 		*/
@@ -439855,7 +439838,7 @@ var init_RuneSystemManager = __esmMin((() => {
 		const tag = this.getTag(tagId);
 		if (tag) tag.runes[type].push(createRune(type, tagId, id, resName, activeType));
 	};
-	/** InsertTag */
+	/** Adds a tag, unlocked and empty */
 	RuneSystemManager.insertTag = function insertTag(tagId, name) {
 		this.tables.tags.push({
 			id: tagId,
@@ -439866,7 +439849,7 @@ var init_RuneSystemManager = __esmMin((() => {
 		});
 	};
 	/**
-	* The Lua functions LoadScripts registers (AddTag, AddRune...), each
+	* The Lua functions the client registers for the rune scripts (AddTag, AddRune...), each
 	* answering (true, "good") as the client's do
 	*
 	* @return {object}
@@ -439964,7 +439947,7 @@ var init_RuneSystemManager = __esmMin((() => {
 		};
 	};
 	/**
-	* CRuneSystemMgr::LoadScripts, once per client data
+	* Loading the scripts, once per client data
 	*
 	* @return {Promise<boolean>} whether the client has the rune tablet tables
 	*/
@@ -440044,8 +440027,8 @@ var init_RuneSystemManager = __esmMin((() => {
 	};
 	/**
 	* The client's check before a disassembly: weight up to 70%, and the inventory (the equipped
-	* arrows are in it) with every equipped item but the arrows (CountDistinctEquippedItems and
-	* CountDistinctCostumeItems, as the inventory window's count) leaving room for eight more. The
+	* arrows are in it) with every equipped item but the arrows (the distinct equipped and costume items, as the
+	* inventory window counts them) leaving room for eight more. The
 	* client compares with >=: exactly eight free slots is refused too.
 	*
 	* @param {object} entity - weight, max_weight
@@ -440058,14 +440041,14 @@ var init_RuneSystemManager = __esmMin((() => {
 		if (entity.weight > entity.max_weight * .7) return false;
 		return inventoryCount + equippedCount + 8 < limit;
 	};
-	/** LoadDefaultTag: GetDefultTag() if it names a tag, else the first */
+	/** The default tag: GetDefultTag() if it names a tag, else the first */
 	RuneSystemManager.loadDefaultTag = function loadDefaultTag() {
 		const tags = this.tables.tags;
 		if (!tags.length) return;
 		this.selectTag = this.getTag(this.defaultTag) ? this.defaultTag : tags[0].id;
 	};
 	/**
-	* CRuneSystemMgr::Reset, on each connection to a map server: nothing known
+	* Reset, on each connection to a map server: nothing known
 	* of the character, every tag to be asked again
 	*/
 	RuneSystemManager.resetState = function resetState() {
@@ -440086,7 +440069,7 @@ var init_RuneSystemManager = __esmMin((() => {
 		this.curSlotCount = 0;
 		this.requestPending = false;
 	};
-	/** GetTag: -1 is the selected tag */
+	/** The tag at an index: -1 is the selected tag */
 	RuneSystemManager.getTag = function getTag(tagId) {
 		if (tagId === -1) tagId = this.selectTag;
 		if (tagId > 0) return this.tables.tags.find((tag) => tag.id === tagId) || null;
@@ -440098,14 +440081,14 @@ var init_RuneSystemManager = __esmMin((() => {
 	RuneSystemManager.getTagCount = function getTagCount() {
 		return this.tables.tags.length;
 	};
-	/** SetSelectTag: an unknown tag selects the first */
+	/** Selecting a tag: an unknown tag selects the first */
 	RuneSystemManager.setSelectTag = function setSelectTag(tagId) {
 		const tags = this.tables.tags;
 		if (!tags.length) return;
 		this.selectTag = this.getTag(tagId) ? tagId : tags[0].id;
 	};
 	/**
-	* FindRune
+	* A rune of a tag, by kind and id
 	*
 	* @param {number} tagId - -1 for the selected one
 	* @param {number} type - RUNE_TYPE
@@ -440117,7 +440100,7 @@ var init_RuneSystemManager = __esmMin((() => {
 		if (!tag || type !== 0 && type !== 1) return null;
 		return tag.runes[type].find((rune) => rune.id === id) || null;
 	};
-	/** FindRune with its index (the client's out parameter) */
+	/** The rune's index in its tag (the client's out parameter), or -1 */
 	RuneSystemManager.findRuneIndex = function findRuneIndex(tagId, type, id) {
 		const tag = this.getTag(tagId);
 		if (!tag || type !== 0 && type !== 1) return -1;
@@ -440126,22 +440109,22 @@ var init_RuneSystemManager = __esmMin((() => {
 	RuneSystemManager.getRuneSet = function getRuneSet(tagId, id) {
 		return this.findRune(tagId, RUNE_TYPE.SET, id);
 	};
-	/** GetCurrentRune: the selected tag's rune or set at this index */
+	/** The current rune: the selected tag's rune or set at this index */
 	RuneSystemManager.getCurrentRune = function getCurrentRune(type, index) {
 		const tag = this.getTag(-1);
 		if (!tag || index < 0) return null;
 		return tag.runes[type][index] || null;
 	};
-	/** CTagData::GetRuneCount */
+	/** A tag's rune count */
 	RuneSystemManager.getRuneCount = function getRuneCount(type) {
 		const tag = this.getTag(-1);
 		return tag ? tag.runes[type].length : 0;
 	};
-	/** CTagData::UpdateActiveCount */
+	/** Updating a tag's active count */
 	RuneSystemManager.updateActiveCount = function updateActiveCount(tag, type) {
 		tag.activeCount[type] = tag.runes[type].reduce((count, rune) => count + (rune.active ? 1 : 0), 0);
 	};
-	/** GetItemListEntry: [itemId, count], [0, 0] past the list */
+	/** An entry of the item list: [itemId, count], [0, 0] past the list */
 	RuneSystemManager.getItemListEntry = function getItemListEntry(listId, index) {
 		const list = this.tables.itemLists.get(listId);
 		return list && list[index] || [0, 0];
@@ -440150,13 +440133,13 @@ var init_RuneSystemManager = __esmMin((() => {
 		const list = this.tables.itemLists.get(listId);
 		return list ? list.length : 0;
 	};
-	/** HasRequiredItems: every item of the list in the inventory, enough of each */
+	/** Every item of the list in the inventory, enough of each */
 	RuneSystemManager.hasRequiredItems = function hasRequiredItems(listId) {
 		const list = this.tables.itemLists.get(listId);
 		if (!list) return false;
 		return list.every(([itemId, count]) => count <= this.countItem(itemId));
 	};
-	/** GetGradeFailValue: what a failed upgrade adds to the chance, per 100000 */
+	/** The grade fail value: what a failed upgrade adds to the chance, per 100000 */
 	RuneSystemManager.getGradeFailValue = function getGradeFailValue(set) {
 		if (set) {
 			const list = this.tables.gradeFailTypes.get(set.gradeFailType);
@@ -440164,7 +440147,7 @@ var init_RuneSystemManager = __esmMin((() => {
 		}
 		return 0;
 	};
-	/** GetGradeValue: the upgrade chance, per 100000 */
+	/** The grade value: the upgrade chance, per 100000 */
 	RuneSystemManager.getGradeValue = function getGradeValue(set) {
 		if (set) {
 			const list = this.tables.gradeTypes.get(set.gradeType);
@@ -440172,17 +440155,17 @@ var init_RuneSystemManager = __esmMin((() => {
 		}
 		return 0;
 	};
-	/** GetDecomItem: how many of an item each decomposition mode takes (1, 30) */
+	/** Decomposition cost: how many of an item each decomposition mode takes (1, 30) */
 	RuneSystemManager.getDecomItem = function getDecomItem(index) {
 		return this.tables.decomItems[index] || 0;
 	};
-	/** GetDecomList: what a mode (0, 1) of an item gives */
+	/** Decomposition result: what a mode (0, 1) of an item gives */
 	RuneSystemManager.getDecomList = function getDecomList(itemId, which) {
 		const types = this.tables.itemDecoms.get(itemId);
 		if (!types) return null;
 		return this.tables.decomTypes.get(which === 0 ? types.first : types.second) || null;
 	};
-	/** UpdateOwnedDecomItems: the inventory's stacks that can be decomposed, one row per stack */
+	/** The owned decomposable items: the inventory's stacks that can be decomposed, one row per stack */
 	RuneSystemManager.updateOwnedDecomItems = function updateOwnedDecomItems() {
 		this.ownedDecomItems = this.inventoryStacks().filter((stack) => this.tables.itemDecoms.has(stack.itemId));
 		return this.ownedDecomItems.length;
@@ -440197,7 +440180,7 @@ var init_RuneSystemManager = __esmMin((() => {
 		return this.ownedDecomItems[index] || null;
 	};
 	/**
-	* SetRuneGrade: a rune or set the server says is active, with a set's grade
+	* Set a rune grade: a rune or set the server says is active, with a set's grade
 	*
 	* @return {number} GRADE_UPDATE
 	*/
@@ -440215,7 +440198,7 @@ var init_RuneSystemManager = __esmMin((() => {
 		}
 		return GRADE_UPDATE.NO_INCREASE;
 	};
-	/** SetRewardStep */
+	/** Sets a rune set's reward step; false when there is no such set */
 	RuneSystemManager.setRewardStep = function setRewardStep(tagId, id, step) {
 		const set = this.getRuneSet(tagId, id);
 		if (!set) return false;
@@ -440223,7 +440206,7 @@ var init_RuneSystemManager = __esmMin((() => {
 		return true;
 	};
 	/**
-	* SetCurRuneSet: the equipped set (id 0: none); grade and slot count -1 keep theirs
+	* Set the current rune set: the equipped set (id 0: none); grade and slot count -1 keep theirs
 	*/
 	RuneSystemManager.setCurRuneSet = function setCurRuneSet(tagId, id, grade = -1, slotCount = -1) {
 		if (!id) {
@@ -443802,8 +443785,7 @@ function Animation() {
 }
 /**
 * Set pending motion speed scale factor from attackMT
-* (matches CPc::SetModifyFactorOfmotionSpeed in Player.cpp:595-608 and
-* CGameActor::SetModifyFactorOfmotionSpeed in RenderObject.cpp:2700-2707).
+* (matches the client's motion speed modify factor).
 * Consumed and reset to 1.0 on the next setAction() call.
 *
 * @param {number} value attackMT in ms
@@ -443819,7 +443801,7 @@ function setModifyFactorOfMotionSpeed(value) {
 }
 /**
 * Override active animation speed in raw ACT 24ms-tick units
-* (matches CRenderObject::SetAnimationSpeed in RenderObject.cpp:658-665).
+* (matches the client's animation speed).
 *
 * @param {number} rawSpeed
 */
@@ -443858,7 +443840,7 @@ function getCachedBodyAction(actionOverride) {
 }
 /**
 * Compute active render.speed in raw ACT 24ms-tick units
-* (matches CRenderObject::SetAction in RenderObject.cpp:499-535).
+* (matches the client's set action).
 *
 * @param {number} [actionOverride]
 * @returns {number}
@@ -443872,7 +443854,7 @@ function getActiveRenderSpeed(actionOverride) {
 }
 /**
 * Scan the entity's current attack action for the "atk" sound frame
-* (matches CGameActor::GetAttackMotion in RenderObject.cpp:2297-2314).
+* (matches the client's attack motion lookup).
 *
 * @param {number} [actionOverride]
 * @returns {number}
@@ -443891,7 +443873,7 @@ function getAttackMotionFrame(actionOverride) {
 }
 /**
 * Check whether an action represents a special state where walk requests are
-* deferred (pre-engaged) until the state ends (matches CPlayer::IsSpecialState).
+* deferred (pre-engaged) until the state ends (matches the client).
 *
 * @param {object} entity
 * @param {number} action
@@ -443904,7 +443886,7 @@ function isSpecialState(entity, action) {
 }
 /**
 * Flush any deferred (pre-engaged) move request when leaving a special state
-* (matches CPlayer::SetState lines 5721-5728).
+* (matches the client).
 *
 * @param {object} entity
 * @param {number} previousAction
@@ -443983,7 +443965,7 @@ function setAction(option) {
 	if (prevAction !== newAction) flushPreengageMove(this, prevAction);
 }
 /**
-* Official-parity state transition (matches CPlayer::SetState -> CPc::SetState -> CGameActor::SetState).
+* Official-parity state transition (matches the client's set state chain).
 *
 * @param {number} state Target ACTION constant
 * @param {boolean} [resetPosition=true] Whether leaving ST_DAMAGE snaps to damageDestX/Y (false for STOPMOVE_FORCE)
@@ -445246,7 +445228,7 @@ function duplicateEntry(origin) {
 	for (let i = 1, count = arguments.length; i < count; ++i) AllMountTable[arguments[i]] = value;
 }
 /**
-* The cash mount a rider is drawn on (CSession::GetRidingJob of CPc::GetEffectiveJob): a Werewolf or
+* The cash mount a rider is drawn on (the riding job of the effective job): a Werewolf or
 * Wereraptor form rides the Druid's mount, whatever the rider's own job.
 *
 * @param {number} job the rider's job
@@ -445430,7 +445412,7 @@ var init_AllMountTable = __esmMin((() => {
 * DB/Jobs/ClientBodyPalette.js
 */
 /**
-* The palette the client draws (CPc::SetBodyPalette runs the value through CSession::GetBodyStyle): 2 and up as
+* The palette the client draws: 2 and up as
 * sent, and any value with a 2nd-job costume body (4332..4349); otherwise 0 and 1 both mean palette 1 for High
 * Novice to High Thief and the sprite's own palette for everyone else.
 *
@@ -445545,7 +445527,7 @@ function refreshHeadState() {
 	else if (!this.costume) restoreHeadSprites.call(this);
 }
 /**
-* CPc::SetSprJob: in the Mado armour the Madogear's shadow is 1.5 (1.12 for the baby's) in place of
+* Setting the sprite job: in the Mado armour the Madogear's shadow is 1.5 (1.12 for the baby's) in place of
 * the lua's ReqshadowFactor
 *
 * @param {number} job the job drawn (the Madogear's)
@@ -445576,7 +445558,7 @@ function replaceLast(name, from, to) {
 	return at === -1 ? name : name.slice(0, at) + to + name.slice(at + from.length);
 }
 /**
-* CPlayer::LoadEquip and EquipmentResourceMgr::GetBodyPalName: with the Mado armour the Madogear's body and
+* Loading the equipment and the body palette name: with the Mado armour the Madogear's body and
 * its palette are the armour's, MEISTER_MADOGEAR1 made MEISTER_MADOGEAR2 (the Meister) and 마도기어_ made
 * 마도아머_ (the Mechanic) wherever the name has it (the Mechanic's palette is 미케닉_마도기어_<sex>_<n>)
 *
@@ -445592,7 +445574,7 @@ function madogearArmorPath(path) {
 }
 /**
 * Whether a loaded body is still the one to draw: the effective job's, or the mount's. A Werewolf or
-* Wereraptor on a cash mount draws the Druid's riding body (CPc::LoadEquip swaps in GetRidingJob of the
+* Wereraptor on a cash mount draws the Druid's riding body (the client swaps in the riding job of the
 * form) while its effective job stays the form.
 *
 * @param {number} job the job the body was loaded for
@@ -445876,7 +445858,7 @@ function UpdateBodyStyle(look) {
 	}.bind(this), 50);
 }
 /**
-* The palette of a Werewolf or Wereraptor form (CPc::SetBodyPaletteName, ShapeShiftName): palette/몸/<form>_<n>.pal,
+* The palette of a Werewolf or Wereraptor form: palette/몸/<form>_<n>.pal,
 * without the sex, the form's name numbered for a Karnos (2) or an Alitea (3).
 *
 * @param {number} form the form's job (JobConst.WEREWOLF / WERERAPTOR), if any
@@ -446272,7 +446254,7 @@ var init_EntityRoom$3 = __esmMin((() => {
 // src/UI/Components/EntityRoom/EntityRoom.css?raw
 var EntityRoom_default$1;
 var init_EntityRoom$2 = __esmMin((() => {
-	EntityRoom_default$1 = ":host {\r\n	width: 140px;\r\n	height: 26px;\r\n}\r\n\r\n.EntityRoom {\r\n	box-sizing: border-box;\r\n	position: absolute;\r\n	z-index: 45;\r\n	width: 140px;\r\n	max-height: 26px;\r\n	border-radius: 5px;\r\n	background-color: white;\r\n	padding: 2px;\r\n	letter-spacing: 0px;\r\n}\r\n\r\n.EntityRoom button {\r\n	width: 100%;\r\n	text-align: left;\r\n	padding: 0px;\r\n	border-radius: 5px;\r\n	border: 1px solid #c1c6c2;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	background-position: left center;\r\n	white-space: nowrap;\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n\r\n.EntityRoom button::after {\r\n	content: '';\r\n	position: absolute;\r\n	bottom: -12px;\r\n	left: 50%;\r\n	margin-left: -10px;\r\n	z-index: -1;\r\n	width: 0;\r\n	height: 0;\r\n	border-style: solid;\r\n	border-width: 0 10.5px 26px 10.5px;\r\n	border-color: transparent transparent #fff transparent;\r\n	transform: rotate(220deg);\r\n}\r\n\r\n.EntityRoom .image {\r\n	width: 24px;\r\n	height: 24px;\r\n	margin-right: 5px;\r\n	margin-top: -1px;\r\n	margin-bottom: -3px;\r\n}\r\n\r\n.EntityRoom .title {\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n	white-space: nowrap;\r\n	min-width: 0;\r\n	flex: 1;\r\n}\r\n\r\n.EntityRoom .overlay {\r\n	display: none;\r\n	position: absolute;\r\n	top: 0;\r\n	left: 26px;\r\n	z-index: 900;\r\n	padding: 5px;\r\n	background-color: rgba(0, 0, 0, 0.6);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n	border: 1px solid #5a5a5a;\r\n	white-space: nowrap;\r\n}\r\n\r\n/* the vendor the store search pointed to (UIMerchantShopTitle: 0x7DFAFF) */\r\n.EntityRoom.search-target {\r\n	background-color: #fffa7d;\r\n}\r\n\r\n.EntityRoom.search-target button::after {\r\n	border-color: transparent transparent #fffa7d transparent;\r\n}\r\n";
+	EntityRoom_default$1 = ":host {\r\n	width: 140px;\r\n	height: 26px;\r\n}\r\n\r\n.EntityRoom {\r\n	box-sizing: border-box;\r\n	position: absolute;\r\n	z-index: 45;\r\n	width: 140px;\r\n	max-height: 26px;\r\n	border-radius: 5px;\r\n	background-color: white;\r\n	padding: 2px;\r\n	letter-spacing: 0px;\r\n}\r\n\r\n.EntityRoom button {\r\n	width: 100%;\r\n	text-align: left;\r\n	padding: 0px;\r\n	border-radius: 5px;\r\n	border: 1px solid #c1c6c2;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	background-position: left center;\r\n	white-space: nowrap;\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n\r\n.EntityRoom button::after {\r\n	content: '';\r\n	position: absolute;\r\n	bottom: -12px;\r\n	left: 50%;\r\n	margin-left: -10px;\r\n	z-index: -1;\r\n	width: 0;\r\n	height: 0;\r\n	border-style: solid;\r\n	border-width: 0 10.5px 26px 10.5px;\r\n	border-color: transparent transparent #fff transparent;\r\n	transform: rotate(220deg);\r\n}\r\n\r\n.EntityRoom .image {\r\n	width: 24px;\r\n	height: 24px;\r\n	margin-right: 5px;\r\n	margin-top: -1px;\r\n	margin-bottom: -3px;\r\n}\r\n\r\n.EntityRoom .title {\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n	white-space: nowrap;\r\n	min-width: 0;\r\n	flex: 1;\r\n}\r\n\r\n.EntityRoom .overlay {\r\n	display: none;\r\n	position: absolute;\r\n	top: 0;\r\n	left: 26px;\r\n	z-index: 900;\r\n	padding: 5px;\r\n	background-color: rgba(0, 0, 0, 0.6);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n	border: 1px solid #5a5a5a;\r\n	white-space: nowrap;\r\n}\r\n\r\n/* the vendor the store search pointed to (0x7DFAFF) */\r\n.EntityRoom.search-target {\r\n	background-color: #fffa7d;\r\n}\r\n\r\n.EntityRoom.search-target button::after {\r\n	border-color: transparent transparent #fffa7d transparent;\r\n}\r\n";
 }));
 // src/UI/Components/EntityRoom/EntityRoom.js
 var EntityRoom, EntityRoom_default;
@@ -446369,7 +446351,7 @@ var init_EntityRoom$1 = __esmMin((() => {
 	};
 	/**
 	* The title of the shop the store search pointed to, 0x7DFAFF instead of
-	* white (UIMerchantShopTitle::Paint)
+	* white, as the client paints it
 	*
 	* @param {boolean} on
 	*/
@@ -446414,8 +446396,8 @@ var init_EntityRoom = __esmMin((() => {
 			PRIVATE_CHAT: 3
 		};
 		/**
-		* g_session.storeSearchOwnerAid: the vendor the store search pointed
-		* to, whose shop title is drawn yellow (UIMerchantShopTitle::Paint)
+		* The vendor the store search pointed
+		* to, whose shop title is drawn yellow
 		*/
 		static highlightedAID = -1;
 		/**
@@ -446853,7 +446835,7 @@ function isDead() {
 */
 /**
 * AM_DELETE_ICEEFFECT then AM_MAKE_ICEBREAKE_FFECT: the ice overlay gives way to its break
-* (MET_ICEBREAKEFFECT, MsgEffect.cpp: action 1 at elapsed frames * 1.2, 20 ms a frame).
+* (MET_ICEBREAKEFFECT: action 1 at elapsed frames * 1.2, 20 ms a frame).
 */
 function breakIce() {
 	this.attachments.add({
@@ -446864,8 +446846,8 @@ function breakIce() {
 	});
 }
 /**
-* The actor dies (CGameActor / CNpc ProcessState, ST_DEAD), or a monster falls asleep (CNpc,
-* ST_SLEEP, set by AM_MAKE_SLEEP_EFFECT): if it is still frozen, the client breaks the ice there,
+* The actor dies (ST_DEAD), or a monster falls asleep
+* (ST_SLEEP, set by AM_MAKE_SLEEP_EFFECT): if it is still frozen, the client breaks the ice there,
 * without the sound the freeze's own end plays.
 */
 function breakIceIfFrozen() {
@@ -447123,7 +447105,7 @@ var init_EntityAttachments = __esmMin((() => {
 		* Render attachments filtered by renderBefore flag
 		*/
 		/**
-		* Whether an attachment draws behind its entity. `behindFacingAway` follows CMsgEffect::OnProcess
+		* Whether an attachment draws behind its entity. `behindFacingAway` follows the client's message effect
 		* (MET_CURSE_EFFECT): depth layer -3 (behind) while the owner's sprite faces left, up-left, up or
 		* up-right, +3 (in front) otherwise.
 		*/
@@ -447316,7 +447298,7 @@ function luaSettings() {
 	return out;
 }
 /**
-* CGameActor::UpdateMaxLevelAura and AM_MAKE_LEVEL*_EFFECT: the aura's [main, sub] effect ids, or null
+* The aura for AM_MAKE_LEVEL*_EFFECT: the aura's [main, sub] effect ids, or null
 *
 * @param {number} job
 * @param {number} level base level
@@ -448338,8 +448320,7 @@ var init_Entity$1 = __esmMin((() => {
 		}
 		/**
 		* Compute roBrowser 8-way direction [0..7] from (fromX, fromY) to (toX, toY)
-		* using exact desktop CRenderObject::Heading + CPlayer::AngleToDirection(heading + 22.5)
-		* (ActorGeometry.cpp:30-43, Player.cpp:547, 4018).
+		* using exact desktop heading + angle to direction (heading + 22.5)
 		* Returns -1 when source and target share identical coordinates.
 		*
 		* @param {number} to_x
@@ -448366,7 +448347,7 @@ var init_Entity$1 = __esmMin((() => {
 		}
 		/**
 		* Directly face a target cell/position without 45° body lag or sideways headDir
-		* (matches CRenderObject::Face in ActorGeometry.cpp:47-62, used by attacks, skills, casts).
+		* (matches the client's face, used by attacks, skills, casts).
 		*
 		* @param {number} to_x
 		* @param {number} to_y
@@ -448382,7 +448363,7 @@ var init_Entity$1 = __esmMin((() => {
 		}
 		/**
 		* Interactive head + body turn toward a cell (Shift+click, sitting click, NPC/item turn)
-		* matching CPlayer::SendMsg(AM_REQ_CHANGE_DIR) (Player.cpp:4009-4076).
+		* matching AM_REQ_CHANGE_DIR.
 		* Only applies while IDLE, HURT, or SIT.
 		*
 		* @param {number} to_x
@@ -448554,7 +448535,7 @@ function releaseGr2(entity) {
 	}
 }
 /**
-* ~EffectActor at the true-removal sites: CGameActor::BeginVanish (AM_OUTOFSIGHT) only hides the actor;
+* An actor's destruction at the true-removal sites: a vanish (AM_OUTOFSIGHT) only hides the actor;
 * the client deletes it when the vanish ends (a corpse when its fade ends), and its destructor sends
 * AM_MASTER_DEAD to the effects it launched, so the ones that loop until their master goes end then
 * @param {Entity} entity
@@ -451109,11 +451090,11 @@ var init_MessageBox$2 = __esmMin((() => {
 // src/UI/Components/MessageBox/MessageBox.css?raw
 var MessageBox_default;
 var init_MessageBox$1 = __esmMin((() => {
-	MessageBox_default = "/*\r\n * UIMessageBox: 280x120, drawn by its Paint (DrawTitleBar, then\r\n * DrawPanelBackground(17)) with the text box and buttons Configure adds.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#MessageBox {\r\n	position: relative;\r\n	width: 280px;\r\n	height: 120px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	font-weight: normal;\r\n	color: black;\r\n	user-select: none;\r\n	overflow: hidden;\r\n}\r\n\r\n/* DrawPanelBackground: palette (2, 2), white, inside a palette (14, 6) outline, 0xCECECE */\r\n#MessageBox .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n	border-radius: 0 0 3px 3px;\r\n	box-sizing: border-box;\r\n}\r\n\r\n/* DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#MessageBox .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#MessageBox .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#MessageBox .titlebar .left {\r\n	left: 0;\r\n}\r\n#MessageBox .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#MessageBox .titlebar .mid ui-image {\r\n	width: 100%;\r\n}\r\n#MessageBox .titlebar .right {\r\n	right: 0;\r\n}\r\n/* sys_base_off at (3, 3): a picture, the box has no close button */\r\n#MessageBox .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#MessageBox .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 18px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* UITextViewer at (10, 22), width - 20 by height - 55: lines 18px apart,\r\n   each drawn at (3, row * 18 + 4) */\r\n#MessageBox .container {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 22px;\r\n	width: 260px;\r\n	height: 65px;\r\n	background: white;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#MessageBox .text {\r\n	padding: 4px 0 0 3px;\r\n	line-height: 18px;\r\n}\r\n/* The client clips a line wider than the box; here it wraps again so a\r\n   wide name stays readable. Lines that fit keep the client's 18px rows */\r\n#MessageBox .text .line {\r\n	min-height: 18px;\r\n	line-height: 16px;\r\n	white-space: pre-wrap;\r\n	overflow-wrap: anywhere;\r\n}\r\n\r\n/* Configure puts the buttons on one row, height - 24 */\r\n#MessageBox .btn {\r\n	position: absolute;\r\n	top: 96px;\r\n	width: 42px;\r\n	height: 20px;\r\n	padding: 0;\r\n	border: 0;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n";
+	MessageBox_default = "/*\r\n * The message box: 280x120 (title bar, then\r\n * panel background 17) with the text box and buttons Configure adds.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#MessageBox {\r\n	position: relative;\r\n	width: 280px;\r\n	height: 120px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	font-weight: normal;\r\n	color: black;\r\n	user-select: none;\r\n	overflow: hidden;\r\n}\r\n\r\n/* The panel background: palette (2, 2), white, inside a palette (14, 6) outline, 0xCECECE */\r\n#MessageBox .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n	border-radius: 0 0 3px 3px;\r\n	box-sizing: border-box;\r\n}\r\n\r\n/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#MessageBox .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#MessageBox .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#MessageBox .titlebar .left {\r\n	left: 0;\r\n}\r\n#MessageBox .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#MessageBox .titlebar .mid ui-image {\r\n	width: 100%;\r\n}\r\n#MessageBox .titlebar .right {\r\n	right: 0;\r\n}\r\n/* sys_base_off at (3, 3): a picture, the box has no close button */\r\n#MessageBox .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#MessageBox .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 18px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* The client's text box at (10, 22), width - 20 by height - 55: lines 18px apart,\r\n   each drawn at (3, row * 18 + 4) */\r\n#MessageBox .container {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 22px;\r\n	width: 260px;\r\n	height: 65px;\r\n	background: white;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#MessageBox .text {\r\n	padding: 4px 0 0 3px;\r\n	line-height: 18px;\r\n}\r\n/* The client clips a line wider than the box; here it wraps again so a\r\n   wide name stays readable. Lines that fit keep the client's 18px rows */\r\n#MessageBox .text .line {\r\n	min-height: 18px;\r\n	line-height: 16px;\r\n	white-space: pre-wrap;\r\n	overflow-wrap: anywhere;\r\n}\r\n\r\n/* Configure puts the buttons on one row, height - 24 */\r\n#MessageBox .btn {\r\n	position: absolute;\r\n	top: 96px;\r\n	width: 42px;\r\n	height: 20px;\r\n	padding: 0;\r\n	border: 0;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n";
 }));
 // src/UI/Components/MessageBox/MessageBox.js
 /**
-* UIMessageBox::Configure: where its buttons go, and how long its lines are
+* Configure: where its buttons go, and how long its lines are
 *
 * @param {number} count - 1 (OK) or 2 (OK and Cancel)
 * @param {number} [width]
@@ -451141,7 +451122,7 @@ function messageBoxPosition(screenWidth, screenHeight) {
 	};
 }
 /**
-* The text as UITextViewer shows it: wrapped, with a colour code carried
+* The text as the client's text box shows it: wrapped, with a colour code carried
 * to the lines after it
 *
 * @param {string} text
@@ -452636,7 +452617,7 @@ var init_Mobile = __esmMin((() => {
 }));
 // src/UI/Components/QuickSlot/QuickSlotLogic.js
 /**
-* SlotX: a slot's left edge
+* A slot's left edge
 *
 * @param {number} slot
 * @return {number}
@@ -452645,7 +452626,7 @@ function slotX(slot) {
 	return slot * 29 + 5;
 }
 /**
-* LookupClientItem(id, requireIdentified): the first identified copy of an
+* The first identified copy of an
 * item in the inventory, so an unidentified one does not hide it
 *
 * @param {Array<object>} list - inventory items
@@ -452707,7 +452688,7 @@ function defaultPosition(bar, screenWidth) {
 	};
 }
 /**
-* The items DragAndDrop takes: identified, and usable, ammunition or
+* The items a drag and drop takes: identified, and usable, ammunition or
 * equipment that has a place to be worn
 *
 * @param {object} item - inventory item
@@ -452727,7 +452708,7 @@ function acceptsItem(item) {
 	}
 }
 /**
-* CSession::SetHotkeyEntry: put an entry in a slot. An entry already on the
+* Put an entry in a slot. An entry already on the
 * bar that is the same (same skill and level, or the same item) is cleared
 * first, so a thing is never on the bar twice; a skill without levels is
 * the same whatever level it was saved with.
@@ -452769,7 +452750,7 @@ function setEntry(entries, isSkill, id, count, slot, usesLevel = () => true) {
 	return changed;
 }
 /**
-* SkillUseTextFlat: "Name Use Lv 5 (Sp : 25)"
+* "Name Use Lv 5 (Sp : 25)"
 *
 * @param {string} name
 * @param {number} level
@@ -452790,7 +452771,7 @@ var init_QuickSlot$2 = __esmMin((() => {
 // src/UI/Components/QuickSlot/QuickSlot.css?raw
 var QuickSlot_default$1;
 var init_QuickSlot$1 = __esmMin((() => {
-	QuickSlot_default$1 = "/*\r\n * UIQuickSlotWnd: quickslot.bmp, 77x34, two 24x24 slots at x 5 and 34\r\n * (SlotX), y 5; the rest moves the bar.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 900px;\r\n	width: 77px;\r\n	height: 34px;\r\n}\r\n\r\n#QuickSlot {\r\n	position: relative;\r\n	width: 77px;\r\n	height: 34px;\r\n	background-repeat: no-repeat;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 11px;\r\n	user-select: none;\r\n}\r\n\r\n#QuickSlot .slot {\r\n	position: absolute;\r\n	top: 5px;\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n/* Paint: the slot under the mouse, in the skin's \"selected\" colour */\r\n#QuickSlot .slot:hover {\r\n	background-color: #b5ffb5;\r\n}\r\n#QuickSlot .slot.dragging .icon,\r\n#QuickSlot .slot.dragging .count {\r\n	visibility: hidden;\r\n}\r\n\r\n#QuickSlot .icon,\r\n#QuickSlot .cooldown {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* grade_icon%d.bmp at (x, 17) */\r\n#QuickSlot .grade {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 12px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n\r\n#QuickSlot .count {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	line-height: 14px;\r\n	color: black;\r\n	pointer-events: none;\r\n}\r\n/* A skill's level: black at (x + 14, 20) over white copies one pixel around */\r\n#QuickSlot .count.level {\r\n	left: 14px;\r\n	top: 15px;\r\n	text-shadow:\r\n		1px 0 white,\r\n		-1px 0 white,\r\n		0 1px white,\r\n		0 -1px white;\r\n}\r\n/* DrawItemAndQuantity(plain): black at (x + 16, y + 20) */\r\n#QuickSlot .count.quantity {\r\n	left: 16px;\r\n	top: 20px;\r\n}\r\n\r\n/* OnLBtnDown: x > 59 moves the bar */\r\n#QuickSlot .handle {\r\n	position: absolute;\r\n	left: 60px;\r\n	top: 0;\r\n	width: 17px;\r\n	height: 34px;\r\n}\r\n";
+	QuickSlot_default$1 = "/*\r\n * The quick slot window: quickslot.bmp, 77x34, two 24x24 slots at x 5 and 34\r\n * (slotX), y 5; the rest moves the bar.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 900px;\r\n	width: 77px;\r\n	height: 34px;\r\n}\r\n\r\n#QuickSlot {\r\n	position: relative;\r\n	width: 77px;\r\n	height: 34px;\r\n	background-repeat: no-repeat;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 11px;\r\n	user-select: none;\r\n}\r\n\r\n#QuickSlot .slot {\r\n	position: absolute;\r\n	top: 5px;\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n/* Paint: the slot under the mouse, in the skin's \"selected\" colour */\r\n#QuickSlot .slot:hover {\r\n	background-color: #b5ffb5;\r\n}\r\n#QuickSlot .slot.dragging .icon,\r\n#QuickSlot .slot.dragging .count {\r\n	visibility: hidden;\r\n}\r\n\r\n#QuickSlot .icon,\r\n#QuickSlot .cooldown {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* grade_icon%d.bmp at (x, 17) */\r\n#QuickSlot .grade {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 12px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n\r\n#QuickSlot .count {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	line-height: 14px;\r\n	color: black;\r\n	pointer-events: none;\r\n}\r\n/* A skill's level: black at (x + 14, 20) over white copies one pixel around */\r\n#QuickSlot .count.level {\r\n	left: 14px;\r\n	top: 15px;\r\n	text-shadow:\r\n		1px 0 white,\r\n		-1px 0 white,\r\n		0 1px white,\r\n		0 -1px white;\r\n}\r\n/* The count (plain): black at (x + 16, y + 20) */\r\n#QuickSlot .count.quantity {\r\n	left: 16px;\r\n	top: 20px;\r\n}\r\n\r\n/* A left click at x > 59 moves the bar */\r\n#QuickSlot .handle {\r\n	position: absolute;\r\n	left: 60px;\r\n	top: 0;\r\n	width: 17px;\r\n	height: 34px;\r\n}\r\n";
 }));
 // src/UI/Components/QuickSlot/QuickSlot.js
 function clearEntries() {
@@ -452831,7 +452812,7 @@ function shownEntry(index) {
 	};
 }
 /**
-* CSkillInfo::UsesLevel: a skill whose level can be chosen
+* A skill whose level can be chosen
 *
 * @param {number} id
 * @return {boolean}
@@ -452841,7 +452822,7 @@ function usesLevel(id) {
 	return !info || info.bSeperateLv !== false;
 }
 /**
-* DragAndDrop: a skill from a skill list or the skill bar, an item from the
+* A skill from a skill list or the skill bar, an item from the
 * inventory or the skill bar, or the other quick slot
 *
 * @param {DragEvent} event
@@ -452896,7 +452877,7 @@ function onDrop$7(event, index) {
 	}
 }
 /**
-* SetHotkeyEntry, then tell the server about every slot that changed
+* Each slot is set, then tell the server about every slot that changed
 *
 * @param {boolean} isSkill
 * @param {number} id
@@ -452912,7 +452893,7 @@ function change(isSkill, id, count, index) {
 	QuickSlot.refresh();
 }
 /**
-* OnLBtnDown: drag what the slot holds
+* A left click: drag what the slot holds
 *
 * @param {DragEvent} event
 * @param {number} index
@@ -452950,7 +452931,7 @@ function onDragStart$2(event, index) {
 	}));
 }
 /**
-* OnLBtnDblClk / UM_USE_SHORTEN_ITEM: cast the skill, or use or wear the item
+* A double click or UM_USE_SHORTEN_ITEM: cast the skill, or use or wear the item
 *
 * @param {number} index
 */
@@ -452967,7 +452948,7 @@ function use(index) {
 	if (item) InventoryController.useItem(item);
 }
 /**
-* OnRBtnDown: the skill's description, or the item's
+* A right click: the skill's description, or the item's
 *
 * @param {number} index
 */
@@ -452991,7 +452972,7 @@ function showInfo(index) {
 	ItemInfo_default.setItem(identifiedItem(InventoryController.list, entry.ID));
 }
 /**
-* OnMouseHover: "Name Use Lv 5 (Sp : 25)" or "Name : 3 ea", 17px above
+* On hover: "Name Use Lv 5 (Sp : 25)" or "Name : 3 ea", 17px above
 * the slot
 *
 * @param {number} index
@@ -453017,7 +452998,7 @@ function showTooltip$1(index) {
 	showButtonTooltip(text, rect.left + slotX(index) - 1, rect.top - 17);
 }
 /**
-* The cooldown drawn over a slot (PaintCooldowns)
+* The cooldown drawn over a slot
 *
 * @param {number} index
 * @param {number} delay - in ms, 0 to clear
@@ -453163,7 +453144,7 @@ var init_QuickSlot = __esmMin((() => {
 		if (this.__loaded) this.refresh();
 	};
 	/**
-	* ShowWindow(WID_SHORTCUTWND) shows the bar with the skill bar, while
+	* Showing WID_SHORTCUTWND shows the bar with the skill bar, while
 	* TT_QUICK_SLOT_ON_OFF is on
 	*/
 	QuickSlot.updateVisibility = function updateVisibility() {
@@ -453172,7 +453153,7 @@ var init_QuickSlot = __esmMin((() => {
 		this._host.style.display = shown ? "" : "none";
 	};
 	/**
-	* ReceiveShortcutPage: the server's hotkeys 36 and 37 (main bar only)
+	* The shortcut page packet: the server's hotkeys 36 and 37 (main bar only)
 	*
 	* @param {Array<object>} list - the whole list: {isSkill, ID, count}
 	*/
@@ -453222,7 +453203,7 @@ var init_QuickSlot = __esmMin((() => {
 		});
 	};
 	/**
-	* The map was the drop target: a skill leaves the bar (CGameMode, drag from
+	* The map was the drop target: a skill leaves the bar (drag from
 	* DRAG_QUICKSLOT), an item stays and the chat says where items go
 	*
 	* @param {object} data - the drag's data
@@ -455165,7 +455146,7 @@ function onDrop$6(event) {
 	} else MapControl.onRequestDropItem(item.index, 1);
 }
 /**
-* Auto follow logic (matches CGameMode::Update lines 9704-9753: 1000ms interval, 10s lost timeout)
+* Auto follow logic (matches the client: 1000ms interval, 10s lost timeout)
 */
 function onAutoFollow() {
 	_autoFollowTimer = null;
@@ -460095,7 +460076,7 @@ var init_SelectPackageItemBox$2 = __esmMin((() => {
 // src/UI/Components/SelectPackageItemBox/SelectPackageItemBox.css?raw
 var SelectPackageItemBox_default$1;
 var init_SelectPackageItemBox$1 = __esmMin((() => {
-	SelectPackageItemBox_default$1 = "/*\r\n * CUISelectPackageItemBox: a 387x283 frame, its lists and buttons placed by\r\n * OnCreate.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#SelectPackageItemBox {\r\n	position: relative;\r\n	width: 387px;\r\n	height: 283px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#SelectPackageItemBox .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n}\r\n\r\n/* Title bar: titlebar_left, titlebar_mid tiled, titlebar_right; the system\r\n   button at (3, 3), the box's name at (18, 0), close at (373, 3) */\r\n#SelectPackageItemBox .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#SelectPackageItemBox .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	background-repeat: repeat-x;\r\n}\r\n#SelectPackageItemBox .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#SelectPackageItemBox .titlebar .left {\r\n	left: 0;\r\n}\r\n#SelectPackageItemBox .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#SelectPackageItemBox .titlebar .right {\r\n	right: 0;\r\n}\r\n#SelectPackageItemBox .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#SelectPackageItemBox .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 250px;\r\n	height: 17px;\r\n	line-height: 19px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n#SelectPackageItemBox .titlebar .close {\r\n	position: absolute;\r\n	left: 373px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n}\r\n\r\n/* Two CUIListBoxEx, rows 34 high: the tabs at (1, 17), 172x238, their\r\n   scroll bar on the left; the items at (173, 17), 213x238, the scroll bar\r\n   on the right */\r\n#SelectPackageItemBox .list {\r\n	position: absolute;\r\n	top: 17px;\r\n	height: 238px;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#SelectPackageItemBox .list.tabs {\r\n	left: 1px;\r\n	width: 172px;\r\n	/* the tabs stay at x 13, with or without the bar */\r\n	padding-right: 0 !important;\r\n}\r\n#SelectPackageItemBox .list.tabs > .ro-custom-scrollbar {\r\n	left: 0;\r\n	right: auto;\r\n}\r\n#SelectPackageItemBox .list.items {\r\n	left: 173px;\r\n	width: 213px;\r\n}\r\n\r\n/* A tab: btn_set_list, or btn_set_press when chosen or under the mouse; its\r\n   name at (11, 0) in 148x34, centred on the row */\r\n#SelectPackageItemBox .tab {\r\n	position: relative;\r\n	width: 159px;\r\n	height: 34px;\r\n	margin-left: 13px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SelectPackageItemBox .tab .name {\r\n	position: absolute;\r\n	left: 11px;\r\n	top: 0;\r\n	width: 148px;\r\n	height: 34px;\r\n	line-height: 36px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n\r\n/* An item: item_list (_time, _ranop, _timeran), the item at (6, 5), its\r\n   name at (45, 5) in 148x24, centred and cut to fit */\r\n#SelectPackageItemBox .item {\r\n	position: relative;\r\n	width: 200px;\r\n	height: 34px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SelectPackageItemBox .item .icon {\r\n	position: absolute;\r\n	left: 6px;\r\n	top: 5px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SelectPackageItemBox .item .grade {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 12px;\r\n	width: 12px;\r\n	height: 12px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SelectPackageItemBox .item .count {\r\n	position: absolute;\r\n	right: -1px;\r\n	bottom: -1px;\r\n	font-size: 11px;\r\n	line-height: 11px;\r\n	text-shadow:\r\n		1px 0 white,\r\n		-1px 0 white,\r\n		0 1px white,\r\n		0 -1px white;\r\n}\r\n#SelectPackageItemBox .item .name {\r\n	position: absolute;\r\n	left: 45px;\r\n	top: 5px;\r\n	width: 148px;\r\n	height: 24px;\r\n	line-height: 26px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n	text-shadow: 1px 1px #e7e7e7;\r\n}\r\n\r\n/* DrawButtonBar(2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */\r\n#SelectPackageItemBox .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 29px;\r\n}\r\n#SelectPackageItemBox .btnbar .piece {\r\n	width: 21px;\r\n	height: 29px;\r\n}\r\n#SelectPackageItemBox .btnbar .left {\r\n	left: 0;\r\n}\r\n#SelectPackageItemBox .btnbar .mid {\r\n	left: 21px;\r\n	right: 21px;\r\n	width: auto;\r\n}\r\n#SelectPackageItemBox .btnbar .right {\r\n	right: 0;\r\n}\r\n\r\n/* CUIBasicButton: btn_<state>_left, _mid tiled, _right, 42x20 (SetAutoWidth\r\n   widens it only past the width of its label in Gulim, so \"Confirm\" in Arial\r\n   runs over its edges); the label centred, in black over a lighter copy one\r\n   pixel down and right (white under black when hovered) */\r\n#SelectPackageItemBox .button {\r\n	position: absolute;\r\n	top: 259px;\r\n	width: 42px;\r\n	height: 20px;\r\n	cursor: pointer;\r\n}\r\n#SelectPackageItemBox .button.ok {\r\n	left: 279px;\r\n}\r\n#SelectPackageItemBox .button.cancel {\r\n	left: 331px;\r\n}\r\n#SelectPackageItemBox .button .face {\r\n	position: absolute;\r\n	inset: 0;\r\n	background-repeat: no-repeat, no-repeat, repeat-x;\r\n	background-position:\r\n		left top,\r\n		right top,\r\n		6px top;\r\n	background-size:\r\n		6px 20px,\r\n		6px 20px,\r\n		calc(100% - 12px) 20px;\r\n}\r\n#SelectPackageItemBox .button .label {\r\n	position: absolute;\r\n	left: 50%;\r\n	top: 0;\r\n	transform: translateX(-50%);\r\n	height: 20px;\r\n	line-height: 20px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px #d7d7d7;\r\n}\r\n#SelectPackageItemBox .button.hover .label {\r\n	text-shadow: -1px -1px white;\r\n	transform: translate(calc(1px - 50%), 1px);\r\n}\r\n#SelectPackageItemBox .button.down .label {\r\n	text-shadow: 1px 1px #c7a796;\r\n}\r\n#SelectPackageItemBox .button.disabled {\r\n	cursor: default;\r\n}\r\n#SelectPackageItemBox .button.disabled .label {\r\n	color: #6f6f6f;\r\n	text-shadow: 1px 1px #e2e2e2;\r\n}\r\n\r\n/* The item's name under the mouse */\r\n#SelectPackageItemBox .overlay {\r\n	position: absolute;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	border-radius: 3px;\r\n	padding: 4px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n	pointer-events: none;\r\n}\r\n";
+	SelectPackageItemBox_default$1 = "/*\r\n * The package item box: a 387x283 frame, its lists and buttons placed by the client's create step.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#SelectPackageItemBox {\r\n	position: relative;\r\n	width: 387px;\r\n	height: 283px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#SelectPackageItemBox .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n}\r\n\r\n/* Title bar: titlebar_left, titlebar_mid tiled, titlebar_right; the system\r\n   button at (3, 3), the box's name at (18, 0), close at (373, 3) */\r\n#SelectPackageItemBox .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#SelectPackageItemBox .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	background-repeat: repeat-x;\r\n}\r\n#SelectPackageItemBox .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#SelectPackageItemBox .titlebar .left {\r\n	left: 0;\r\n}\r\n#SelectPackageItemBox .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#SelectPackageItemBox .titlebar .right {\r\n	right: 0;\r\n}\r\n#SelectPackageItemBox .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#SelectPackageItemBox .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 250px;\r\n	height: 17px;\r\n	line-height: 19px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n#SelectPackageItemBox .titlebar .close {\r\n	position: absolute;\r\n	left: 373px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n}\r\n\r\n/* Two list boxes, rows 34 high: the tabs at (1, 17), 172x238, their\r\n   scroll bar on the left; the items at (173, 17), 213x238, the scroll bar\r\n   on the right */\r\n#SelectPackageItemBox .list {\r\n	position: absolute;\r\n	top: 17px;\r\n	height: 238px;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#SelectPackageItemBox .list.tabs {\r\n	left: 1px;\r\n	width: 172px;\r\n	/* the tabs stay at x 13, with or without the bar */\r\n	padding-right: 0 !important;\r\n}\r\n#SelectPackageItemBox .list.tabs > .ro-custom-scrollbar {\r\n	left: 0;\r\n	right: auto;\r\n}\r\n#SelectPackageItemBox .list.items {\r\n	left: 173px;\r\n	width: 213px;\r\n}\r\n\r\n/* A tab: btn_set_list, or btn_set_press when chosen or under the mouse; its\r\n   name at (11, 0) in 148x34, centred on the row */\r\n#SelectPackageItemBox .tab {\r\n	position: relative;\r\n	width: 159px;\r\n	height: 34px;\r\n	margin-left: 13px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SelectPackageItemBox .tab .name {\r\n	position: absolute;\r\n	left: 11px;\r\n	top: 0;\r\n	width: 148px;\r\n	height: 34px;\r\n	line-height: 36px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n\r\n/* An item: item_list (_time, _ranop, _timeran), the item at (6, 5), its\r\n   name at (45, 5) in 148x24, centred and cut to fit */\r\n#SelectPackageItemBox .item {\r\n	position: relative;\r\n	width: 200px;\r\n	height: 34px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SelectPackageItemBox .item .icon {\r\n	position: absolute;\r\n	left: 6px;\r\n	top: 5px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SelectPackageItemBox .item .grade {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 12px;\r\n	width: 12px;\r\n	height: 12px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SelectPackageItemBox .item .count {\r\n	position: absolute;\r\n	right: -1px;\r\n	bottom: -1px;\r\n	font-size: 11px;\r\n	line-height: 11px;\r\n	text-shadow:\r\n		1px 0 white,\r\n		-1px 0 white,\r\n		0 1px white,\r\n		0 -1px white;\r\n}\r\n#SelectPackageItemBox .item .name {\r\n	position: absolute;\r\n	left: 45px;\r\n	top: 5px;\r\n	width: 148px;\r\n	height: 24px;\r\n	line-height: 26px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n	text-shadow: 1px 1px #e7e7e7;\r\n}\r\n\r\n/* The button bar 2: btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */\r\n#SelectPackageItemBox .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 29px;\r\n}\r\n#SelectPackageItemBox .btnbar .piece {\r\n	width: 21px;\r\n	height: 29px;\r\n}\r\n#SelectPackageItemBox .btnbar .left {\r\n	left: 0;\r\n}\r\n#SelectPackageItemBox .btnbar .mid {\r\n	left: 21px;\r\n	right: 21px;\r\n	width: auto;\r\n}\r\n#SelectPackageItemBox .btnbar .right {\r\n	right: 0;\r\n}\r\n\r\n/* Basic button: btn_<state>_left, _mid tiled, _right, 42x20 (the auto width\r\n   widens it only past the width of its label in Gulim, so \"Confirm\" in Arial\r\n   runs over its edges); the label centred, in black over a lighter copy one\r\n   pixel down and right (white under black when hovered) */\r\n#SelectPackageItemBox .button {\r\n	position: absolute;\r\n	top: 259px;\r\n	width: 42px;\r\n	height: 20px;\r\n	cursor: pointer;\r\n}\r\n#SelectPackageItemBox .button.ok {\r\n	left: 279px;\r\n}\r\n#SelectPackageItemBox .button.cancel {\r\n	left: 331px;\r\n}\r\n#SelectPackageItemBox .button .face {\r\n	position: absolute;\r\n	inset: 0;\r\n	background-repeat: no-repeat, no-repeat, repeat-x;\r\n	background-position:\r\n		left top,\r\n		right top,\r\n		6px top;\r\n	background-size:\r\n		6px 20px,\r\n		6px 20px,\r\n		calc(100% - 12px) 20px;\r\n}\r\n#SelectPackageItemBox .button .label {\r\n	position: absolute;\r\n	left: 50%;\r\n	top: 0;\r\n	transform: translateX(-50%);\r\n	height: 20px;\r\n	line-height: 20px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px #d7d7d7;\r\n}\r\n#SelectPackageItemBox .button.hover .label {\r\n	text-shadow: -1px -1px white;\r\n	transform: translate(calc(1px - 50%), 1px);\r\n}\r\n#SelectPackageItemBox .button.down .label {\r\n	text-shadow: 1px 1px #c7a796;\r\n}\r\n#SelectPackageItemBox .button.disabled {\r\n	cursor: default;\r\n}\r\n#SelectPackageItemBox .button.disabled .label {\r\n	color: #6f6f6f;\r\n	text-shadow: 1px 1px #e2e2e2;\r\n}\r\n\r\n/* The item's name under the mouse */\r\n#SelectPackageItemBox .overlay {\r\n	position: absolute;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	border-radius: 3px;\r\n	padding: 4px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n	pointer-events: none;\r\n}\r\n";
 }));
 // src/UI/Components/SelectPackageItemBox/SelectPackageItemBox.js
 /**
@@ -460115,7 +460096,7 @@ function loadImage$1(path, callback) {
 	});
 }
 /**
-* CUIBasicButton::Paint: left, right and the middle tiled between them
+* Paint a button: left, right and the middle tiled between them
 *
 * @param {HTMLElement} button
 * @param {string} state - normal, hover, down or disabled
@@ -460170,7 +460151,7 @@ function closePrompt() {
 	_prompt$1 = null;
 }
 /**
-* A set's entry as an identified item (CSelectPackageItemMgr::AddItem)
+* A set's entry as an identified item
 *
 * @param {object} entry
 * @return {object}
@@ -460275,7 +460256,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 		});
 	};
 	/**
-	* CSelectPackageItemMgr::OpenItem: a box from the table opens here
+	* A box from the table opens here
 	*
 	* @param {object} item - the box, from the inventory
 	* @return {boolean} the box was opened, so the use is not sent
@@ -460286,7 +460267,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 		return true;
 	};
 	/**
-	* CUISelectPackageItemBox::Open: the box's sets, none chosen
+	* The box's sets, none chosen
 	*
 	* @param {object} item - the box
 	*/
@@ -460337,7 +460318,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 		});
 	};
 	/**
-	* OnSelectTab: the items of the chosen set
+	* Selecting a tab: the items of the chosen set
 	*
 	* @param {number} index
 	*/
@@ -460349,7 +460330,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 		this.renderItems();
 	};
 	/**
-	* BindItem: item_list, item_list_time (rented), item_list_ranop (random
+	* Item_list, item_list_time (rented), item_list_ranop (random
 	* options) or item_list_timeran, the item with its grade and amount, and
 	* its name
 	*/
@@ -460427,7 +460408,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 		ItemInfo_default.setItem(item);
 	};
 	/**
-	* OnOk: ask, then send the chosen set
+	* OK: ask, then send the chosen set
 	*/
 	SelectPackageItemBox.confirm = function confirm() {
 		const tab = _tabs$1[_selected$2];
@@ -460443,7 +460424,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 		});
 	};
 	/**
-	* CGameMode MM_USE_PACKAGEITEM: refused while trading, dead, hidden,
+	* Using the box (MM_USE_PACKAGEITEM): refused while trading, dead, hidden,
 	* asleep or stoned; otherwise sent, and the window closed
 	*
 	* @param {object} box - the box
@@ -460946,7 +460927,7 @@ function directionAngle(direction) {
 	return Math.atan2(dy, dx) - Math.PI / 2;
 }
 /**
-* The cells DrawRoute marks: every second route point from the start, each with the direction of
+* The cells the route drawing marks: every second route point from the start, each with the direction of
 * the step that leaves it (the last point is the destination, drawn apart)
 *
 * @param {Array<{x:number, y:number, isWarp?:boolean}>} path route from the cell it was built from
@@ -460969,7 +460950,7 @@ function routeMarks(path) {
 	return marks;
 }
 /**
-* DrawRoute only draws what lies less than 10 cells from the player on both axes
+* The route is drawn only where it lies less than 10 cells from the player on both axes
 *
 * @param {{x:number, y:number}} cell
 * @param {{x:number, y:number}} player
@@ -461026,7 +461007,7 @@ var init_NavigationFootstepDirection = __esmMin((() => {
 // src/Renderer/Effects/NavigationFootstep.vs?raw
 var NavigationFootstep_default$1;
 var init_NavigationFootstep$2 = __esmMin((() => {
-	NavigationFootstep_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 aPosition;\r\nout vec2 vLocal;\r\nout vec2 vTextureCoord;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uProjectionMat;\r\nuniform vec3 uPosition;\r\nuniform float uSize;\r\nuniform float uAngle;\r\n\r\nvoid main(void) {\r\n    float c = cos(uAngle);\r\n    float s = sin(uAngle);\r\n    vec2 local = aPosition * uSize;\r\n    vec2 rotated = vec2(local.x * c - local.y * s, local.x * s + local.y * c);\r\n\r\n    vec4 position = vec4(\r\n        uPosition.x + 0.5 + rotated.x,\r\n        -uPosition.z,\r\n        uPosition.y + 0.5 + rotated.y,\r\n        1.0\r\n    );\r\n\r\n    gl_Position = uProjectionMat * uModelViewMat * position;\r\n    gl_Position.z -= 0.012;\r\n    vLocal = aPosition;\r\n    // The image's top row on the south edge of the cell, as the client's g_groundGridUV puts it\r\n    vTextureCoord = vec2((aPosition.x + 1.0) * 0.5, (aPosition.y + 1.0) * 0.5);\r\n}\r\n";
+	NavigationFootstep_default$1 = "#version 300 es\r\nprecision highp float;\r\n\r\nin vec2 aPosition;\r\nout vec2 vLocal;\r\nout vec2 vTextureCoord;\r\n\r\nuniform mat4 uModelViewMat;\r\nuniform mat4 uProjectionMat;\r\nuniform vec3 uPosition;\r\nuniform float uSize;\r\nuniform float uAngle;\r\n\r\nvoid main(void) {\r\n    float c = cos(uAngle);\r\n    float s = sin(uAngle);\r\n    vec2 local = aPosition * uSize;\r\n    vec2 rotated = vec2(local.x * c - local.y * s, local.x * s + local.y * c);\r\n\r\n    vec4 position = vec4(\r\n        uPosition.x + 0.5 + rotated.x,\r\n        -uPosition.z,\r\n        uPosition.y + 0.5 + rotated.y,\r\n        1.0\r\n    );\r\n\r\n    gl_Position = uProjectionMat * uModelViewMat * position;\r\n    gl_Position.z -= 0.012;\r\n    vLocal = aPosition;\r\n    // The image's top row on the south edge of the cell, as the client puts it\r\n    vTextureCoord = vec2((aPosition.x + 1.0) * 0.5, (aPosition.y + 1.0) * 0.5);\r\n}\r\n";
 }));
 // src/Renderer/Effects/NavigationFootstep.fs?raw
 var NavigationFootstep_default;
@@ -461080,7 +461061,7 @@ function freeTextureSet(gl, set) {
 	}
 }
 /**
-* The eight images of the chosen style, as CNavigationManager::BuildGridLabels names them
+* The eight images of the chosen style, as the client names them
 */
 function requestGridTextures(gl) {
 	const style = Math.max(1, Math.min(8, Number(_selectedRoadIcon) || 1));
@@ -461261,7 +461242,7 @@ function getImage(key) {
 	return _images$2[key];
 }
 /**
-* UIListBox_NaviSearch::Refresh: the scroll range of a list
+* Refresh: the scroll range of a list
 *
 * @param {number} height list height
 * @param {number} count rows
@@ -461277,7 +461258,7 @@ function naviScrollRange(height, count, lineHeight = 16) {
 	};
 }
 /**
-* UIScrollBar::ThumbLength (the minimum of 8 is off once the bar has painted)
+* Thumb length (the minimum of 8 is off once the bar has painted)
 */
 function naviThumbLength(height, range) {
 	let length = height - 14;
@@ -461285,7 +461266,7 @@ function naviThumbLength(height, range) {
 	return Math.max(2, length);
 }
 /**
-* UIScrollBar::ThumbOffset
+* Thumb offset
 */
 function naviThumbOffset(height, range, position) {
 	if (!range.maximum) return 0;
@@ -461293,7 +461274,7 @@ function naviThumbOffset(height, range, position) {
 	return Math.trunc(travel * position / range.maximum);
 }
 /**
-* UIScrollBar::Part for a vertical bar
+* Scroll bar part for a vertical bar
 *
 * @returns {number} a NAVI_SCROLL_PART, or -1
 */
@@ -461307,7 +461288,7 @@ function naviScrollPart(height, range, position, y) {
 	return PART$1.DOWN;
 }
 /**
-* UIListBox::SendMsg(UM_SCROLLVERT / PAGEUP / PAGEDOWN): the new top row
+* Scroll messages (UM_SCROLLVERT / PAGEUP / PAGEDOWN): the new top row
 *
 * @param {number} top current top row
 * @param {string} kind 'line', 'pageUp' or 'pageDown'
@@ -461325,7 +461306,7 @@ function naviScrollTop(top, kind, value, height, count, lineHeight = 16) {
 	return Math.max(0, next);
 }
 /**
-* UIScrollBar_Navi::Paint: the track tiles, the arrows, then the thumb's three pieces
+* Paint: the track tiles, the arrows, then the thumb's three pieces
 */
 function paint(canvas, range, position) {
 	const ctx = canvas.getContext("2d");
@@ -461488,12 +461469,12 @@ var init_NaviScrollBar = __esmMin((() => {
 // src/UI/Components/Navigation/Navigation.html?raw
 var Navigation_default$2;
 var init_Navigation$2 = __esmMin((() => {
-	Navigation_default$2 = "<div class=\"Navigation\">\r\n	<!-- UINavigationV4Wnd::Paint: title bar, DrawPanelBackground, the line under the search row, bg_down -->\r\n	<div class=\"panel\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<div class=\"title\"></div>\r\n		<ui-button\r\n			class=\"help\"\r\n			bg=\"navigation_interface/navihelp_off.bmp\"\r\n			hover=\"navigation_interface/navihelp_on.bmp\"\r\n			down=\"navigation_interface/navihelp_on.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"minimize\"\r\n			bg=\"basic_interface/sys_mini_off.bmp\"\r\n			hover=\"basic_interface/sys_mini_on.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"search-line\"></div>\r\n	<div class=\"bottom\"><ui-image src=\"navigation_interface3/bg_down.bmp\"></ui-image></div>\r\n\r\n	<!-- The search row: back, the type combo, the edit, search and data buttons -->\r\n	<ui-button\r\n		class=\"back-button\"\r\n		bg=\"navigation_interface3/bt_back.bmp\"\r\n		hover=\"navigation_interface3/bt_back_on.bmp\"\r\n		down=\"navigation_interface3/bt_back_on.bmp\"\r\n	></ui-button>\r\n	<div class=\"search-edit\">\r\n		<ui-image src=\"navigation_interface3/bg_search.bmp\"></ui-image>\r\n		<input type=\"text\" class=\"search-input\" maxlength=\"30\" />\r\n	</div>\r\n	<ui-button\r\n		class=\"search-button\"\r\n		bg=\"navigation_interface3/btn_searchbar_normal.bmp\"\r\n		hover=\"navigation_interface3/btn_searchbar_over.bmp\"\r\n		down=\"navigation_interface3/btn_searchbar_press.bmp\"\r\n	></ui-button>\r\n	<ui-button\r\n		class=\"data-button\"\r\n		bg=\"navigation_interface3/btn_navidata_open_normal.bmp\"\r\n		hover=\"navigation_interface3/btn_navidata_open_over.bmp\"\r\n		down=\"navigation_interface3/btn_navidata_open_press.bmp\"\r\n	></ui-button>\r\n\r\n	<!-- Route view: the map with the route, the destination above, the route below -->\r\n	<div class=\"route-view\">\r\n		<div class=\"map-frame\"></div>\r\n		<div class=\"map-display\"></div>\r\n		<div class=\"route-label destination-title\"></div>\r\n		<div class=\"route-label destination-text\"></div>\r\n		<div class=\"route-label route-text\"></div>\r\n	</div>\r\n\r\n	<!-- Search view: the groups found, the chosen group's entries and the chosen entry -->\r\n	<div class=\"search-view\">\r\n		<div class=\"divider\"></div>\r\n		<div class=\"search-dot\"><ui-image src=\"navigation_interface3/bg_dot.bmp\"></ui-image></div>\r\n		<div class=\"summary\"></div>\r\n		<div class=\"navi-list road-list\"></div>\r\n		<div class=\"preview\">\r\n			<canvas class=\"preview-sprite\" width=\"116\" height=\"116\"></canvas>\r\n			<canvas class=\"preview-map\" width=\"100\" height=\"100\"></canvas>\r\n			<div class=\"preview-lines\"></div>\r\n		</div>\r\n		<div class=\"navi-list search-list\"></div>\r\n		<div class=\"check filter-check\">\r\n			<div class=\"box\"></div>\r\n			<span class=\"label\">service</span>\r\n		</div>\r\n		<ui-button\r\n			class=\"share-button\"\r\n			bg=\"private_airplane/btn_share_normal.bmp\"\r\n			hover=\"private_airplane/btn_share_over.bmp\"\r\n			down=\"private_airplane/btn_share_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"find-button\"\r\n			bg=\"private_airplane/btn_find_normal.bmp\"\r\n			hover=\"private_airplane/btn_find_over.bmp\"\r\n			down=\"private_airplane/btn_find_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"move-button\"\r\n			bg=\"private_airplane/btn_move_normal.bmp\"\r\n			hover=\"private_airplane/btn_move_over.bmp\"\r\n			down=\"private_airplane/btn_move_press.bmp\"\r\n		></ui-button>\r\n	</div>\r\n\r\n	<!-- The bottom row -->\r\n	<div class=\"check minimize-check\">\r\n		<div class=\"box\"></div>\r\n		<span class=\"label\">Minimize</span>\r\n	</div>\r\n	<ui-button\r\n		class=\"roadlist-button\"\r\n		bg=\"navigation_interface3/btn_roadlistwnd_normal.bmp\"\r\n		hover=\"navigation_interface3/btn_roadlistwnd_over.bmp\"\r\n		down=\"navigation_interface3/btn_roadlistwnd_press.bmp\"\r\n	></ui-button>\r\n	<ui-button\r\n		class=\"roadicon-button\"\r\n		bg=\"navigation_interface3/btn_roadiocn_select1_normal.bmp\"\r\n		hover=\"navigation_interface3/btn_roadiocn_select1_over.bmp\"\r\n		down=\"navigation_interface3/btn_roadiocn_select1_press.bmp\"\r\n	></ui-button>\r\n\r\n	<!-- UIComboBox_BmpWnd, last so its list opens over the lists below -->\r\n	<div class=\"search-type\">\r\n		<ui-image src=\"navigation_interface3/bg_combo.bmp\"></ui-image>\r\n		<div class=\"combo-label\"></div>\r\n		<ui-button\r\n			class=\"combo-button\"\r\n			bg=\"navigation_interface3/dropdown_on_out.bmp\"\r\n			hover=\"navigation_interface3/dropdown_on_over.bmp\"\r\n			down=\"navigation_interface3/dropdown_on_press.bmp\"\r\n		></ui-button>\r\n		<div class=\"combo-list\"></div>\r\n	</div>\r\n\r\n	<!-- The minimized window (expandedMap): two rounded boxes, the next stop and the destination -->\r\n	<div class=\"mini\">\r\n		<div class=\"mini-frame\"></div>\r\n		<div class=\"mini-box\"></div>\r\n		<div class=\"mini-title\"></div>\r\n		<div class=\"mini-icon\"><ui-image src=\"navigation_interface3/ico_destination.bmp\"></ui-image></div>\r\n		<div class=\"mini-text mini-current\"></div>\r\n		<div class=\"mini-text mini-target\"></div>\r\n		<ui-button\r\n			class=\"maximize-button\"\r\n			bg=\"navigation_interface3/btn_maximize_normal.bmp\"\r\n			hover=\"navigation_interface3/btn_maximize_over.bmp\"\r\n			down=\"navigation_interface3/btn_maximize_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"mini-close\"\r\n			bg=\"navigation_interface3/btn_close_normal.bmp\"\r\n			hover=\"navigation_interface3/btn_close_over.bmp\"\r\n			down=\"navigation_interface3/btn_close_press.bmp\"\r\n		></ui-button>\r\n	</div>\r\n</div>\r\n";
+	Navigation_default$2 = "<div class=\"Navigation\">\r\n	<!-- title bar, the panel background, the line under the search row, bg_down -->\r\n	<div class=\"panel\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<div class=\"title\"></div>\r\n		<ui-button\r\n			class=\"help\"\r\n			bg=\"navigation_interface/navihelp_off.bmp\"\r\n			hover=\"navigation_interface/navihelp_on.bmp\"\r\n			down=\"navigation_interface/navihelp_on.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"minimize\"\r\n			bg=\"basic_interface/sys_mini_off.bmp\"\r\n			hover=\"basic_interface/sys_mini_on.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n	<div class=\"search-line\"></div>\r\n	<div class=\"bottom\"><ui-image src=\"navigation_interface3/bg_down.bmp\"></ui-image></div>\r\n\r\n	<!-- The search row: back, the type combo, the edit, search and data buttons -->\r\n	<ui-button\r\n		class=\"back-button\"\r\n		bg=\"navigation_interface3/bt_back.bmp\"\r\n		hover=\"navigation_interface3/bt_back_on.bmp\"\r\n		down=\"navigation_interface3/bt_back_on.bmp\"\r\n	></ui-button>\r\n	<div class=\"search-edit\">\r\n		<ui-image src=\"navigation_interface3/bg_search.bmp\"></ui-image>\r\n		<input type=\"text\" class=\"search-input\" maxlength=\"30\" />\r\n	</div>\r\n	<ui-button\r\n		class=\"search-button\"\r\n		bg=\"navigation_interface3/btn_searchbar_normal.bmp\"\r\n		hover=\"navigation_interface3/btn_searchbar_over.bmp\"\r\n		down=\"navigation_interface3/btn_searchbar_press.bmp\"\r\n	></ui-button>\r\n	<ui-button\r\n		class=\"data-button\"\r\n		bg=\"navigation_interface3/btn_navidata_open_normal.bmp\"\r\n		hover=\"navigation_interface3/btn_navidata_open_over.bmp\"\r\n		down=\"navigation_interface3/btn_navidata_open_press.bmp\"\r\n	></ui-button>\r\n\r\n	<!-- Route view: the map with the route, the destination above, the route below -->\r\n	<div class=\"route-view\">\r\n		<div class=\"map-frame\"></div>\r\n		<div class=\"map-display\"></div>\r\n		<div class=\"route-label destination-title\"></div>\r\n		<div class=\"route-label destination-text\"></div>\r\n		<div class=\"route-label route-text\"></div>\r\n	</div>\r\n\r\n	<!-- Search view: the groups found, the chosen group's entries and the chosen entry -->\r\n	<div class=\"search-view\">\r\n		<div class=\"divider\"></div>\r\n		<div class=\"search-dot\"><ui-image src=\"navigation_interface3/bg_dot.bmp\"></ui-image></div>\r\n		<div class=\"summary\"></div>\r\n		<div class=\"navi-list road-list\"></div>\r\n		<div class=\"preview\">\r\n			<canvas class=\"preview-sprite\" width=\"116\" height=\"116\"></canvas>\r\n			<canvas class=\"preview-map\" width=\"100\" height=\"100\"></canvas>\r\n			<div class=\"preview-lines\"></div>\r\n		</div>\r\n		<div class=\"navi-list search-list\"></div>\r\n		<div class=\"check filter-check\">\r\n			<div class=\"box\"></div>\r\n			<span class=\"label\">service</span>\r\n		</div>\r\n		<ui-button\r\n			class=\"share-button\"\r\n			bg=\"private_airplane/btn_share_normal.bmp\"\r\n			hover=\"private_airplane/btn_share_over.bmp\"\r\n			down=\"private_airplane/btn_share_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"find-button\"\r\n			bg=\"private_airplane/btn_find_normal.bmp\"\r\n			hover=\"private_airplane/btn_find_over.bmp\"\r\n			down=\"private_airplane/btn_find_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"move-button\"\r\n			bg=\"private_airplane/btn_move_normal.bmp\"\r\n			hover=\"private_airplane/btn_move_over.bmp\"\r\n			down=\"private_airplane/btn_move_press.bmp\"\r\n		></ui-button>\r\n	</div>\r\n\r\n	<!-- The bottom row -->\r\n	<div class=\"check minimize-check\">\r\n		<div class=\"box\"></div>\r\n		<span class=\"label\">Minimize</span>\r\n	</div>\r\n	<ui-button\r\n		class=\"roadlist-button\"\r\n		bg=\"navigation_interface3/btn_roadlistwnd_normal.bmp\"\r\n		hover=\"navigation_interface3/btn_roadlistwnd_over.bmp\"\r\n		down=\"navigation_interface3/btn_roadlistwnd_press.bmp\"\r\n	></ui-button>\r\n	<ui-button\r\n		class=\"roadicon-button\"\r\n		bg=\"navigation_interface3/btn_roadiocn_select1_normal.bmp\"\r\n		hover=\"navigation_interface3/btn_roadiocn_select1_over.bmp\"\r\n		down=\"navigation_interface3/btn_roadiocn_select1_press.bmp\"\r\n	></ui-button>\r\n\r\n	<!-- the combo box, last so its list opens over the lists below -->\r\n	<div class=\"search-type\">\r\n		<ui-image src=\"navigation_interface3/bg_combo.bmp\"></ui-image>\r\n		<div class=\"combo-label\"></div>\r\n		<ui-button\r\n			class=\"combo-button\"\r\n			bg=\"navigation_interface3/dropdown_on_out.bmp\"\r\n			hover=\"navigation_interface3/dropdown_on_over.bmp\"\r\n			down=\"navigation_interface3/dropdown_on_press.bmp\"\r\n		></ui-button>\r\n		<div class=\"combo-list\"></div>\r\n	</div>\r\n\r\n	<!-- The minimized window (expandedMap): two rounded boxes, the next stop and the destination -->\r\n	<div class=\"mini\">\r\n		<div class=\"mini-frame\"></div>\r\n		<div class=\"mini-box\"></div>\r\n		<div class=\"mini-title\"></div>\r\n		<div class=\"mini-icon\"><ui-image src=\"navigation_interface3/ico_destination.bmp\"></ui-image></div>\r\n		<div class=\"mini-text mini-current\"></div>\r\n		<div class=\"mini-text mini-target\"></div>\r\n		<ui-button\r\n			class=\"maximize-button\"\r\n			bg=\"navigation_interface3/btn_maximize_normal.bmp\"\r\n			hover=\"navigation_interface3/btn_maximize_over.bmp\"\r\n			down=\"navigation_interface3/btn_maximize_press.bmp\"\r\n		></ui-button>\r\n		<ui-button\r\n			class=\"mini-close\"\r\n			bg=\"navigation_interface3/btn_close_normal.bmp\"\r\n			hover=\"navigation_interface3/btn_close_over.bmp\"\r\n			down=\"navigation_interface3/btn_close_press.bmp\"\r\n		></ui-button>\r\n	</div>\r\n</div>\r\n";
 }));
 // src/UI/Components/Navigation/Navigation.css?raw
 var Navigation_default$1;
 var init_Navigation$1 = __esmMin((() => {
-	Navigation_default$1 = "/*\r\n * UINavigationV4Wnd (WID 203): 272x338, or 134x61 minimized.\r\n * Positions are LayoutWithoutDetails / LayoutWithDetails / RefreshLayout's,\r\n * drawing is Paint's, measured against Ragexe 2026-02-19.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 200px;\r\n	left: 200px;\r\n}\r\n\r\n.Navigation {\r\n	position: relative;\r\n	width: 272px;\r\n	height: 338px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n	z-index: 50;\r\n}\r\n\r\n.Navigation > *,\r\n.Navigation .route-view > *,\r\n.Navigation .search-view > *,\r\n.Navigation .mini > * {\r\n	position: absolute;\r\n}\r\n\r\n/* ui-button and ui-image draw their bitmap at the top left */\r\n.Navigation ui-button {\r\n	display: block;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	padding: 0;\r\n}\r\n\r\n/* DrawTitleBar(true): titlebar_left, titlebar_mid tiled, titlebar_right, sys_base at (3, 3) */\r\n.Navigation .titlebar {\r\n	left: 0;\r\n	top: 0;\r\n	width: 272px;\r\n	height: 17px;\r\n}\r\n.Navigation .titlebar > * {\r\n	position: absolute;\r\n}\r\n.Navigation .titlebar .piece {\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n.Navigation .titlebar .left {\r\n	left: 0;\r\n}\r\n.Navigation .titlebar .mid {\r\n	left: 12px;\r\n	width: 248px;\r\n}\r\n.Navigation .titlebar .right {\r\n	left: 260px;\r\n}\r\n.Navigation .titlebar .base {\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n.Navigation .titlebar .title {\r\n	left: 18px;\r\n	top: 0;\r\n	width: 200px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n/* help (width - 42, 3), minimize (width - 28, 3), close (width - 14, 3) */\r\n.Navigation .titlebar .help {\r\n	left: 230px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n.Navigation .titlebar .minimize {\r\n	left: 244px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n.Navigation .titlebar .close {\r\n	left: 258px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n\r\n/* DrawPanelBackground: white with a 0xCECECE rim */\r\n.Navigation .panel {\r\n	left: 0;\r\n	top: 17px;\r\n	width: 272px;\r\n	height: 321px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n}\r\n/* FillRegion(0, 0x2b, 0x110, 1, 0xCCCCCC) */\r\n.Navigation .search-line {\r\n	left: 0;\r\n	top: 43px;\r\n	width: 272px;\r\n	height: 1px;\r\n	background-color: #cecece;\r\n}\r\n/* bg_down at (0, height - 0x18) */\r\n.Navigation .bottom {\r\n	left: 0;\r\n	top: 314px;\r\n	width: 272px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The search row */\r\n.Navigation .back-button {\r\n	left: 4px;\r\n	top: 21px;\r\n	width: 22px;\r\n	height: 18px;\r\n}\r\n.Navigation .search-edit {\r\n	left: 94px;\r\n	top: 21px;\r\n	width: 113px;\r\n	height: 18px;\r\n	background-repeat: no-repeat;\r\n}\r\n.Navigation .search-input {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 2px;\r\n	width: 106px;\r\n	height: 14px;\r\n	padding: 0;\r\n	margin: 0;\r\n	border: none;\r\n	outline: none;\r\n	background: transparent;\r\n	font: inherit;\r\n	color: black;\r\n}\r\n.Navigation .search-button {\r\n	left: 207px;\r\n	top: 21px;\r\n	width: 24px;\r\n	height: 18px;\r\n}\r\n.Navigation .data-button {\r\n	left: 236px;\r\n	top: 21px;\r\n	width: 30px;\r\n	height: 18px;\r\n}\r\n\r\n/* UIComboBox_BmpWnd 61x18: bg_combo, the label at (2, 3), dropdown_on at the right */\r\n.Navigation .search-type {\r\n	left: 29px;\r\n	top: 21px;\r\n	width: 61px;\r\n	height: 18px;\r\n	background-repeat: no-repeat;\r\n}\r\n.Navigation .search-type > * {\r\n	position: absolute;\r\n}\r\n.Navigation .combo-label {\r\n	left: 2px;\r\n	top: 0;\r\n	width: 41px;\r\n	height: 18px;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	pointer-events: none;\r\n}\r\n.Navigation .combo-button {\r\n	left: 43px;\r\n	top: 0;\r\n	width: 18px;\r\n	height: 18px;\r\n}\r\n/* UIComboBoxEx: 61x67 under the box, 16px rows, the row under the mouse 0x739CEF */\r\n.Navigation .combo-list {\r\n	display: none;\r\n	left: 0;\r\n	top: 18px;\r\n	width: 61px;\r\n	height: 67px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #d6d6d6;\r\n	border-radius: 3px;\r\n	z-index: 2;\r\n}\r\n.Navigation .search-type.open .combo-list {\r\n	display: block;\r\n}\r\n.Navigation .combo-row {\r\n	position: absolute;\r\n	left: 2px;\r\n	width: 55px;\r\n	height: 14px;\r\n	line-height: 16px;\r\n	padding-left: 1px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n.Navigation .combo-row.hover {\r\n	background-color: #739cef;\r\n}\r\n\r\n/* Route view: FillRegion(1, 0x2c, 0x10e, 0x10e), the map at (3, 0x2e), 0x10a */\r\n.Navigation .route-view,\r\n.Navigation .search-view {\r\n	display: none;\r\n	left: 0;\r\n	top: 0;\r\n	width: 272px;\r\n	height: 338px;\r\n	pointer-events: none;\r\n}\r\n.Navigation .route-view > *,\r\n.Navigation .search-view > * {\r\n	pointer-events: auto;\r\n}\r\n.Navigation.route-mode .route-view,\r\n.Navigation.search-mode .search-view {\r\n	display: block;\r\n}\r\n.Navigation .map-frame {\r\n	left: 1px;\r\n	top: 44px;\r\n	width: 270px;\r\n	height: 270px;\r\n	background-color: #cecece;\r\n}\r\n.Navigation .map-display {\r\n	left: 3px;\r\n	top: 46px;\r\n	width: 266px;\r\n	height: 266px;\r\n	background-color: black;\r\n}\r\n/* The route's dots and the icons go over the texts */\r\n.Navigation .route-view .route-overlay {\r\n	left: 0;\r\n	top: 0;\r\n	width: 272px;\r\n	height: 338px;\r\n	pointer-events: none;\r\n}\r\n.Navigation .map-display canvas {\r\n	display: block;\r\n	width: 266px;\r\n	height: 266px;\r\n}\r\n/* DrawTextAt(10, 0x30 / 0x44 / height - 0x2a, ..., 12, white, bold) */\r\n.Navigation .route-label {\r\n	left: 10px;\r\n	width: 258px;\r\n	height: 14px;\r\n	line-height: 16px;\r\n	color: white;\r\n	font-weight: bold;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n.Navigation .destination-title {\r\n	top: 48px;\r\n}\r\n.Navigation .destination-text {\r\n	top: 68px;\r\n}\r\n.Navigation .route-text {\r\n	top: 296px;\r\n}\r\n\r\n/* Search view: the lines at x 0x8a and y 0xf2, bg_dot at (5, 0x2e) */\r\n.Navigation .divider {\r\n	left: 138px;\r\n	top: 44px;\r\n	width: 1px;\r\n	height: 270px;\r\n	background-color: #cecece;\r\n}\r\n.Navigation .search-dot {\r\n	left: 5px;\r\n	top: 46px;\r\n	width: 14px;\r\n	height: 14px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* UIStaticText 100x20 at (20, 48) */\r\n.Navigation .summary {\r\n	left: 20px;\r\n	top: 48px;\r\n	width: 116px;\r\n	height: 20px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n}\r\n\r\n/*\r\n * UIListBox_NaviSearch: 16px rows, the icon at (3, top) and the text 11px\r\n * right of it, the last column 0xDEDEEB, the chosen row 0xCEDEFF.\r\n */\r\n.Navigation .navi-list {\r\n	box-sizing: border-box;\r\n	border-right: 1px solid #dedeef;\r\n	overflow: hidden;\r\n}\r\n/* UIScrollBar_Navi (NaviScrollBar.js), over the list's last 7 columns */\r\n.Navigation .navi-scrollbar {\r\n	z-index: 1;\r\n}\r\n.Navigation .road-list {\r\n	left: 1px;\r\n	top: 70px;\r\n	width: 138px;\r\n	height: 244px;\r\n	background-color: white;\r\n}\r\n.Navigation .search-list {\r\n	left: 139px;\r\n	top: 166px;\r\n	width: 132px;\r\n	height: 80px;\r\n	background-color: #f7f7ff;\r\n}\r\n.Navigation .navi-list .row {\r\n	position: relative;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	padding-left: 14px;\r\n	white-space: pre;\r\n	overflow: hidden;\r\n}\r\n.Navigation .navi-list .row.selected {\r\n	background: linear-gradient(to bottom, #cedeff 15px, transparent 15px);\r\n}\r\n.Navigation .navi-list .row .icon {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 0;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The chosen entry: its sprite on Anibackground at (0x93, 0x2d), its map, its lines */\r\n.Navigation .preview {\r\n	left: 139px;\r\n	top: 44px;\r\n	width: 132px;\r\n	height: 122px;\r\n	overflow: hidden;\r\n	pointer-events: none;\r\n}\r\n.Navigation .preview > * {\r\n	position: absolute;\r\n}\r\n.Navigation .preview-sprite {\r\n	display: none;\r\n	left: 8px;\r\n	top: 1px;\r\n	width: 116px;\r\n	height: 116px;\r\n}\r\n.Navigation .preview-map {\r\n	display: none;\r\n}\r\n.Navigation .preview.object .preview-sprite,\r\n.Navigation .preview.has-map .preview-map {\r\n	display: block;\r\n}\r\n/* DrawTextAt(x + 1, y + 1, color) under DrawTextAt(x, y, shadowColor) */\r\n.Navigation .preview-line {\r\n	white-space: nowrap;\r\n	line-height: 16px;\r\n	color: #546bcb;\r\n	text-shadow: 1px 1px #dcdcdc;\r\n}\r\n.Navigation .preview-line.boss {\r\n	color: #ff0000;\r\n	text-shadow: 1px 1px #c8c8c8;\r\n}\r\n\r\n/* UICheckBox: checkbox_1 / checkbox_0, the text right of it */\r\n.Navigation .check {\r\n	height: 12px;\r\n	width: 110px;\r\n	cursor: pointer;\r\n}\r\n.Navigation .check .box {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 1px;\r\n	width: 10px;\r\n	height: 10px;\r\n	background-repeat: no-repeat;\r\n}\r\n.Navigation .check .label {\r\n	position: absolute;\r\n	left: 14px;\r\n	top: 0;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n}\r\n.Navigation .filter-check {\r\n	left: 146px;\r\n	top: 247px;\r\n}\r\n.Navigation .share-button {\r\n	left: 145px;\r\n	top: 263px;\r\n	width: 58px;\r\n	height: 20px;\r\n}\r\n.Navigation .find-button {\r\n	left: 207px;\r\n	top: 263px;\r\n	width: 58px;\r\n	height: 20px;\r\n}\r\n.Navigation .move-button {\r\n	left: 145px;\r\n	top: 288px;\r\n	width: 120px;\r\n	height: 20px;\r\n}\r\n\r\n/* The bottom row */\r\n.Navigation .minimize-check {\r\n	left: 9px;\r\n	top: 321px;\r\n}\r\n.Navigation .roadlist-button {\r\n	left: 203px;\r\n	top: 317px;\r\n	width: 26px;\r\n	height: 18px;\r\n}\r\n.Navigation .roadicon-button {\r\n	left: 237px;\r\n	top: 317px;\r\n	width: 26px;\r\n	height: 18px;\r\n}\r\n\r\n/*\r\n * Minimized (expandedMap): 134x61 at alpha 0xAA, DrawFilledRoundedOutline\r\n * (0, 0, 0x86, 0x3d, white) and (1, 0x11, 0x84, 0x2b, black), the title at\r\n * (3, 3), ico_destination at (2, 0x12), the texts at (5, 0x15) and (5, 0x28)\r\n * in white bold; maximize (width - 32, 2) and close (width - 15, 2).\r\n */\r\n.Navigation .mini {\r\n	display: none;\r\n	left: 0;\r\n	top: 0;\r\n	width: 134px;\r\n	height: 61px;\r\n}\r\n.Navigation.mini-mode {\r\n	width: 134px;\r\n	height: 61px;\r\n	opacity: 0.667;\r\n}\r\n.Navigation.mini-mode > * {\r\n	display: none;\r\n}\r\n.Navigation.mini-mode > .mini {\r\n	display: block;\r\n}\r\n.Navigation .mini-frame {\r\n	left: 0;\r\n	top: 0;\r\n	width: 134px;\r\n	height: 61px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #9c9c9c;\r\n	border-radius: 3px;\r\n}\r\n.Navigation .mini-box {\r\n	left: 1px;\r\n	top: 17px;\r\n	width: 132px;\r\n	height: 43px;\r\n	background-color: black;\r\n	border-radius: 3px;\r\n}\r\n.Navigation .mini-title {\r\n	left: 3px;\r\n	top: 0;\r\n	height: 17px;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n.Navigation .mini-icon {\r\n	display: none;\r\n	left: 2px;\r\n	top: 18px;\r\n	width: 16px;\r\n	height: 23px;\r\n	background-repeat: no-repeat;\r\n}\r\n.Navigation .mini.has-route .mini-icon {\r\n	display: block;\r\n}\r\n.Navigation .mini-text {\r\n	left: 5px;\r\n	width: 126px;\r\n	line-height: 16px;\r\n	color: white;\r\n	font-weight: bold;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	pointer-events: none;\r\n}\r\n.Navigation .mini-current {\r\n	top: 21px;\r\n}\r\n.Navigation .mini-target {\r\n	top: 40px;\r\n}\r\n.Navigation .maximize-button {\r\n	left: 102px;\r\n	top: 2px;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n.Navigation .mini-close {\r\n	left: 119px;\r\n	top: 2px;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n.Navigation .move-button.disabled {\r\n	pointer-events: none;\r\n}\r\n";
+	Navigation_default$1 = "/*\r\n * The navigation window: 272x338, or 134x61 minimized.\r\n * Positions are those of the layouts with and without details,\r\n * drawing is the paint's, measured against Ragexe 2026-02-19.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 200px;\r\n	left: 200px;\r\n}\r\n\r\n.Navigation {\r\n	position: relative;\r\n	width: 272px;\r\n	height: 338px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n	z-index: 50;\r\n}\r\n\r\n.Navigation > *,\r\n.Navigation .route-view > *,\r\n.Navigation .search-view > *,\r\n.Navigation .mini > * {\r\n	position: absolute;\r\n}\r\n\r\n/* ui-button and ui-image draw their bitmap at the top left */\r\n.Navigation ui-button {\r\n	display: block;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	padding: 0;\r\n}\r\n\r\n/* Title bar: titlebar_left, titlebar_mid tiled, titlebar_right, sys_base at (3, 3) */\r\n.Navigation .titlebar {\r\n	left: 0;\r\n	top: 0;\r\n	width: 272px;\r\n	height: 17px;\r\n}\r\n.Navigation .titlebar > * {\r\n	position: absolute;\r\n}\r\n.Navigation .titlebar .piece {\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n.Navigation .titlebar .left {\r\n	left: 0;\r\n}\r\n.Navigation .titlebar .mid {\r\n	left: 12px;\r\n	width: 248px;\r\n}\r\n.Navigation .titlebar .right {\r\n	left: 260px;\r\n}\r\n.Navigation .titlebar .base {\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n.Navigation .titlebar .title {\r\n	left: 18px;\r\n	top: 0;\r\n	width: 200px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n/* help (width - 42, 3), minimize (width - 28, 3), close (width - 14, 3) */\r\n.Navigation .titlebar .help {\r\n	left: 230px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n.Navigation .titlebar .minimize {\r\n	left: 244px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n.Navigation .titlebar .close {\r\n	left: 258px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n\r\n/* Panel background: white with a 0xCECECE rim */\r\n.Navigation .panel {\r\n	left: 0;\r\n	top: 17px;\r\n	width: 272px;\r\n	height: 321px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n}\r\n/* a 0x110 by 1 line at (0, 0x2b), 0xCCCCCC */\r\n.Navigation .search-line {\r\n	left: 0;\r\n	top: 43px;\r\n	width: 272px;\r\n	height: 1px;\r\n	background-color: #cecece;\r\n}\r\n/* bg_down at (0, height - 0x18) */\r\n.Navigation .bottom {\r\n	left: 0;\r\n	top: 314px;\r\n	width: 272px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The search row */\r\n.Navigation .back-button {\r\n	left: 4px;\r\n	top: 21px;\r\n	width: 22px;\r\n	height: 18px;\r\n}\r\n.Navigation .search-edit {\r\n	left: 94px;\r\n	top: 21px;\r\n	width: 113px;\r\n	height: 18px;\r\n	background-repeat: no-repeat;\r\n}\r\n.Navigation .search-input {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 2px;\r\n	width: 106px;\r\n	height: 14px;\r\n	padding: 0;\r\n	margin: 0;\r\n	border: none;\r\n	outline: none;\r\n	background: transparent;\r\n	font: inherit;\r\n	color: black;\r\n}\r\n.Navigation .search-button {\r\n	left: 207px;\r\n	top: 21px;\r\n	width: 24px;\r\n	height: 18px;\r\n}\r\n.Navigation .data-button {\r\n	left: 236px;\r\n	top: 21px;\r\n	width: 30px;\r\n	height: 18px;\r\n}\r\n\r\n/* Bitmap combo box 61x18: bg_combo, the label at (2, 3), dropdown_on at the right */\r\n.Navigation .search-type {\r\n	left: 29px;\r\n	top: 21px;\r\n	width: 61px;\r\n	height: 18px;\r\n	background-repeat: no-repeat;\r\n}\r\n.Navigation .search-type > * {\r\n	position: absolute;\r\n}\r\n.Navigation .combo-label {\r\n	left: 2px;\r\n	top: 0;\r\n	width: 41px;\r\n	height: 18px;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	pointer-events: none;\r\n}\r\n.Navigation .combo-button {\r\n	left: 43px;\r\n	top: 0;\r\n	width: 18px;\r\n	height: 18px;\r\n}\r\n/* The combo box: 61x67 under the box, 16px rows, the row under the mouse 0x739CEF */\r\n.Navigation .combo-list {\r\n	display: none;\r\n	left: 0;\r\n	top: 18px;\r\n	width: 61px;\r\n	height: 67px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #d6d6d6;\r\n	border-radius: 3px;\r\n	z-index: 2;\r\n}\r\n.Navigation .search-type.open .combo-list {\r\n	display: block;\r\n}\r\n.Navigation .combo-row {\r\n	position: absolute;\r\n	left: 2px;\r\n	width: 55px;\r\n	height: 14px;\r\n	line-height: 16px;\r\n	padding-left: 1px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n.Navigation .combo-row.hover {\r\n	background-color: #739cef;\r\n}\r\n\r\n/* Route view: a 0x10e by 0x10e fill at (1, 0x2c), the map at (3, 0x2e), 0x10a */\r\n.Navigation .route-view,\r\n.Navigation .search-view {\r\n	display: none;\r\n	left: 0;\r\n	top: 0;\r\n	width: 272px;\r\n	height: 338px;\r\n	pointer-events: none;\r\n}\r\n.Navigation .route-view > *,\r\n.Navigation .search-view > * {\r\n	pointer-events: auto;\r\n}\r\n.Navigation.route-mode .route-view,\r\n.Navigation.search-mode .search-view {\r\n	display: block;\r\n}\r\n.Navigation .map-frame {\r\n	left: 1px;\r\n	top: 44px;\r\n	width: 270px;\r\n	height: 270px;\r\n	background-color: #cecece;\r\n}\r\n.Navigation .map-display {\r\n	left: 3px;\r\n	top: 46px;\r\n	width: 266px;\r\n	height: 266px;\r\n	background-color: black;\r\n}\r\n/* The route's dots and the icons go over the texts */\r\n.Navigation .route-view .route-overlay {\r\n	left: 0;\r\n	top: 0;\r\n	width: 272px;\r\n	height: 338px;\r\n	pointer-events: none;\r\n}\r\n.Navigation .map-display canvas {\r\n	display: block;\r\n	width: 266px;\r\n	height: 266px;\r\n}\r\n/* Text at (10, 0x30 / 0x44 / height - 0x2a), 12, white, bold */\r\n.Navigation .route-label {\r\n	left: 10px;\r\n	width: 258px;\r\n	height: 14px;\r\n	line-height: 16px;\r\n	color: white;\r\n	font-weight: bold;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n.Navigation .destination-title {\r\n	top: 48px;\r\n}\r\n.Navigation .destination-text {\r\n	top: 68px;\r\n}\r\n.Navigation .route-text {\r\n	top: 296px;\r\n}\r\n\r\n/* Search view: the lines at x 0x8a and y 0xf2, bg_dot at (5, 0x2e) */\r\n.Navigation .divider {\r\n	left: 138px;\r\n	top: 44px;\r\n	width: 1px;\r\n	height: 270px;\r\n	background-color: #cecece;\r\n}\r\n.Navigation .search-dot {\r\n	left: 5px;\r\n	top: 46px;\r\n	width: 14px;\r\n	height: 14px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* Text 100x20 at (20, 48) */\r\n.Navigation .summary {\r\n	left: 20px;\r\n	top: 48px;\r\n	width: 116px;\r\n	height: 20px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n}\r\n\r\n/*\r\n * The search list: 16px rows, the icon at (3, top) and the text 11px\r\n * right of it, the last column 0xDEDEEB, the chosen row 0xCEDEFF.\r\n */\r\n.Navigation .navi-list {\r\n	box-sizing: border-box;\r\n	border-right: 1px solid #dedeef;\r\n	overflow: hidden;\r\n}\r\n/* The scroll bar (NaviScrollBar.js), over the list's last 7 columns */\r\n.Navigation .navi-scrollbar {\r\n	z-index: 1;\r\n}\r\n.Navigation .road-list {\r\n	left: 1px;\r\n	top: 70px;\r\n	width: 138px;\r\n	height: 244px;\r\n	background-color: white;\r\n}\r\n.Navigation .search-list {\r\n	left: 139px;\r\n	top: 166px;\r\n	width: 132px;\r\n	height: 80px;\r\n	background-color: #f7f7ff;\r\n}\r\n.Navigation .navi-list .row {\r\n	position: relative;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	padding-left: 14px;\r\n	white-space: pre;\r\n	overflow: hidden;\r\n}\r\n.Navigation .navi-list .row.selected {\r\n	background: linear-gradient(to bottom, #cedeff 15px, transparent 15px);\r\n}\r\n.Navigation .navi-list .row .icon {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 0;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The chosen entry: its sprite on Anibackground at (0x93, 0x2d), its map, its lines */\r\n.Navigation .preview {\r\n	left: 139px;\r\n	top: 44px;\r\n	width: 132px;\r\n	height: 122px;\r\n	overflow: hidden;\r\n	pointer-events: none;\r\n}\r\n.Navigation .preview > * {\r\n	position: absolute;\r\n}\r\n.Navigation .preview-sprite {\r\n	display: none;\r\n	left: 8px;\r\n	top: 1px;\r\n	width: 116px;\r\n	height: 116px;\r\n}\r\n.Navigation .preview-map {\r\n	display: none;\r\n}\r\n.Navigation .preview.object .preview-sprite,\r\n.Navigation .preview.has-map .preview-map {\r\n	display: block;\r\n}\r\n/* The text at (x + 1, y + 1) in its colour, under the text at (x, y) in the shadow colour */\r\n.Navigation .preview-line {\r\n	white-space: nowrap;\r\n	line-height: 16px;\r\n	color: #546bcb;\r\n	text-shadow: 1px 1px #dcdcdc;\r\n}\r\n.Navigation .preview-line.boss {\r\n	color: #ff0000;\r\n	text-shadow: 1px 1px #c8c8c8;\r\n}\r\n\r\n/* The check box: checkbox_1 / checkbox_0, the text right of it */\r\n.Navigation .check {\r\n	height: 12px;\r\n	width: 110px;\r\n	cursor: pointer;\r\n}\r\n.Navigation .check .box {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 1px;\r\n	width: 10px;\r\n	height: 10px;\r\n	background-repeat: no-repeat;\r\n}\r\n.Navigation .check .label {\r\n	position: absolute;\r\n	left: 14px;\r\n	top: 0;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n}\r\n.Navigation .filter-check {\r\n	left: 146px;\r\n	top: 247px;\r\n}\r\n.Navigation .share-button {\r\n	left: 145px;\r\n	top: 263px;\r\n	width: 58px;\r\n	height: 20px;\r\n}\r\n.Navigation .find-button {\r\n	left: 207px;\r\n	top: 263px;\r\n	width: 58px;\r\n	height: 20px;\r\n}\r\n.Navigation .move-button {\r\n	left: 145px;\r\n	top: 288px;\r\n	width: 120px;\r\n	height: 20px;\r\n}\r\n\r\n/* The bottom row */\r\n.Navigation .minimize-check {\r\n	left: 9px;\r\n	top: 321px;\r\n}\r\n.Navigation .roadlist-button {\r\n	left: 203px;\r\n	top: 317px;\r\n	width: 26px;\r\n	height: 18px;\r\n}\r\n.Navigation .roadicon-button {\r\n	left: 237px;\r\n	top: 317px;\r\n	width: 26px;\r\n	height: 18px;\r\n}\r\n\r\n/*\r\n * Minimized (expandedMap): 134x61 at alpha 0xAA, filled rounded boxes\r\n * (0, 0, 0x86, 0x3d, white) and (1, 0x11, 0x84, 0x2b, black), the title at\r\n * (3, 3), ico_destination at (2, 0x12), the texts at (5, 0x15) and (5, 0x28)\r\n * in white bold; maximize (width - 32, 2) and close (width - 15, 2).\r\n */\r\n.Navigation .mini {\r\n	display: none;\r\n	left: 0;\r\n	top: 0;\r\n	width: 134px;\r\n	height: 61px;\r\n}\r\n.Navigation.mini-mode {\r\n	width: 134px;\r\n	height: 61px;\r\n	opacity: 0.667;\r\n}\r\n.Navigation.mini-mode > * {\r\n	display: none;\r\n}\r\n.Navigation.mini-mode > .mini {\r\n	display: block;\r\n}\r\n.Navigation .mini-frame {\r\n	left: 0;\r\n	top: 0;\r\n	width: 134px;\r\n	height: 61px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #9c9c9c;\r\n	border-radius: 3px;\r\n}\r\n.Navigation .mini-box {\r\n	left: 1px;\r\n	top: 17px;\r\n	width: 132px;\r\n	height: 43px;\r\n	background-color: black;\r\n	border-radius: 3px;\r\n}\r\n.Navigation .mini-title {\r\n	left: 3px;\r\n	top: 0;\r\n	height: 17px;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n.Navigation .mini-icon {\r\n	display: none;\r\n	left: 2px;\r\n	top: 18px;\r\n	width: 16px;\r\n	height: 23px;\r\n	background-repeat: no-repeat;\r\n}\r\n.Navigation .mini.has-route .mini-icon {\r\n	display: block;\r\n}\r\n.Navigation .mini-text {\r\n	left: 5px;\r\n	width: 126px;\r\n	line-height: 16px;\r\n	color: white;\r\n	font-weight: bold;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	pointer-events: none;\r\n}\r\n.Navigation .mini-current {\r\n	top: 21px;\r\n}\r\n.Navigation .mini-target {\r\n	top: 40px;\r\n}\r\n.Navigation .maximize-button {\r\n	left: 102px;\r\n	top: 2px;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n.Navigation .mini-close {\r\n	left: 119px;\r\n	top: 2px;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n.Navigation .move-button.disabled {\r\n	pointer-events: none;\r\n}\r\n";
 }));
 // src/UI/Components/Navigation/MapPathFinder.js
 function normalizeMapName$1(mapName) {
@@ -462007,7 +461988,7 @@ var init_PrivateAirship = __esmMin((() => {
 }));
 // src/UI/Components/Navigation/NavigationSubWindows.js
 /**
-* WrapRichText for text without colour codes or item tags: cut a line once it
+* The client's wrap, for text without colour codes or item tags: cut a line once it
 * reaches `width` characters, after the last run of spaces (which stays on
 * the line), or where it is when the line has no space. A bracketed group
 * that would reach the limit goes to the next line whole.
@@ -462074,10 +462055,10 @@ function helpLines(message) {
 	return lines;
 }
 /**
-* The route list's rows, as UINavigationRuideWnd::RefreshRoute writes them:
+* The route list's rows, as the window writes them:
 * every link of the route as "map (x y)", the first with the start icon,
 * then the destination, with its cell when it has one. A map (or a monster's map)
-* has none: its destination cell is -1 -1 (RouteToSavedTarget), whatever point
+* has none: its destination cell is -1 -1, whatever point
 * the route was drawn to (route.mapOnly).
 *
 * roBrowser's route (NavigationRouteState) lists the links to take, each on
@@ -462102,7 +462083,7 @@ function routeRows(route) {
 	return rows;
 }
 /**
-* UINavigationroadiconWnd::OnLBtnUp: the slot (1-8) under a point of the
+* The slot (1-8) under a point of the
 * window, or 0
 *
 * @param {number} x
@@ -462229,7 +462210,7 @@ var init_NavigationHelp$2 = __esmMin((() => {
 // src/UI/Components/NavigationHelp/NavigationHelp.css?raw
 var NavigationHelp_default$1;
 var init_NavigationHelp$1 = __esmMin((() => {
-	NavigationHelp_default$1 = "/*\r\n * UINavigationHelpWnd: 310x200, DrawPanelBackground (white, a 0xCECECE rim)\r\n * under the title bar, and a UITextViewer at (5, 22), 300x173.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#NavigationHelp {\r\n	position: relative;\r\n	width: 310px;\r\n	height: 200px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#NavigationHelp .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 310px;\r\n	height: 17px;\r\n}\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#NavigationHelp .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#NavigationHelp .titlebar .left {\r\n	left: 0;\r\n}\r\n#NavigationHelp .titlebar .mid {\r\n	left: 12px;\r\n	width: 286px;\r\n}\r\n#NavigationHelp .titlebar .right {\r\n	left: 298px;\r\n}\r\n/* DrawTitleBar(true): sys_base at (3, 3) */\r\n#NavigationHelp .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* AddCloseButton at (width - 14, 3) */\r\n#NavigationHelp .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 296px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#NavigationHelp .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 270px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n#NavigationHelp .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 310px;\r\n	height: 183px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n	border-radius: 0 0 3px 3px;\r\n}\r\n\r\n/*\r\n * UITextViewer::Paint: the lines at (3, row * 18 + 4), GDI cells whose\r\n * capitals start 3px lower; a CSS 18px line puts them 1px lower still.\r\n * It scrolls by rows and draws only the 9 whole rows that fit.\r\n */\r\n#NavigationHelp .viewer {\r\n	position: absolute;\r\n	left: 5px;\r\n	top: 22px;\r\n	width: 300px;\r\n	height: 173px;\r\n	box-sizing: border-box;\r\n	padding: 3px 0 0 3px;\r\n	scroll-padding-top: 3px;\r\n	scroll-snap-type: y mandatory;\r\n	background-color: #f7f7f7;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#NavigationHelp .viewer .line {\r\n	height: 18px;\r\n	line-height: 18px;\r\n	white-space: pre;\r\n	scroll-snap-align: start;\r\n}\r\n/* What is left under the 9th row, left of the scroll bar */\r\n#NavigationHelp .viewer-foot {\r\n	position: absolute;\r\n	left: 5px;\r\n	top: 187px;\r\n	width: 288px;\r\n	height: 8px;\r\n	background-color: #f7f7f7;\r\n	pointer-events: none;\r\n}\r\n";
+	NavigationHelp_default$1 = "/*\r\n * The navigation help window: 310x200, panel background (white, a 0xCECECE rim)\r\n * under the title bar, and a text viewer at (5, 22), 300x173.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#NavigationHelp {\r\n	position: relative;\r\n	width: 310px;\r\n	height: 200px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#NavigationHelp .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 310px;\r\n	height: 17px;\r\n}\r\n/* Title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#NavigationHelp .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#NavigationHelp .titlebar .left {\r\n	left: 0;\r\n}\r\n#NavigationHelp .titlebar .mid {\r\n	left: 12px;\r\n	width: 286px;\r\n}\r\n#NavigationHelp .titlebar .right {\r\n	left: 298px;\r\n}\r\n/* The title bar: sys_base at (3, 3) */\r\n#NavigationHelp .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* the close button at (width - 14, 3) */\r\n#NavigationHelp .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 296px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#NavigationHelp .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 270px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n#NavigationHelp .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 310px;\r\n	height: 183px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n	border-radius: 0 0 3px 3px;\r\n}\r\n\r\n/*\r\n * Text viewer paint: the lines at (3, row * 18 + 4), GDI cells whose\r\n * capitals start 3px lower; a CSS 18px line puts them 1px lower still.\r\n * It scrolls by rows and draws only the 9 whole rows that fit.\r\n */\r\n#NavigationHelp .viewer {\r\n	position: absolute;\r\n	left: 5px;\r\n	top: 22px;\r\n	width: 300px;\r\n	height: 173px;\r\n	box-sizing: border-box;\r\n	padding: 3px 0 0 3px;\r\n	scroll-padding-top: 3px;\r\n	scroll-snap-type: y mandatory;\r\n	background-color: #f7f7f7;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#NavigationHelp .viewer .line {\r\n	height: 18px;\r\n	line-height: 18px;\r\n	white-space: pre;\r\n	scroll-snap-align: start;\r\n}\r\n/* What is left under the 9th row, left of the scroll bar */\r\n#NavigationHelp .viewer-foot {\r\n	position: absolute;\r\n	left: 5px;\r\n	top: 187px;\r\n	width: 288px;\r\n	height: 8px;\r\n	background-color: #f7f7f7;\r\n	pointer-events: none;\r\n}\r\n";
 }));
 // src/UI/Components/NavigationHelp/NavigationHelp.js
 var NavigationHelp, NavigationHelp_default;
@@ -462250,7 +462231,7 @@ var init_NavigationHelp = __esmMin((() => {
 		root.querySelector(".titlebar .close").title = DB.getMessage(2202, "");
 	};
 	/**
-	* OnCreate: fill the viewer. UIWindowMgr::MakeWindow puts the window at
+	* Fill the viewer. The window is put at
 	* (100, 100).
 	*/
 	NavigationHelp.onAppend = function onAppend() {
@@ -462285,7 +462266,7 @@ var init_NavigationRoadIcon$2 = __esmMin((() => {
 // src/UI/Components/NavigationRoadIcon/NavigationRoadIcon.css?raw
 var NavigationRoadIcon_default$1;
 var init_NavigationRoadIcon$1 = __esmMin((() => {
-	NavigationRoadIcon_default$1 = "/*\r\n * UINavigationroadiconWnd: 158x102, the title bar and bg_roadIocn_select\r\n * under it; img_roadIocn_bg_select frames the chosen icon.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#NavigationRoadIcon {\r\n	position: relative;\r\n	width: 158px;\r\n	height: 102px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#NavigationRoadIcon .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 158px;\r\n	height: 17px;\r\n}\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#NavigationRoadIcon .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#NavigationRoadIcon .titlebar .left {\r\n	left: 0;\r\n}\r\n#NavigationRoadIcon .titlebar .mid {\r\n	left: 12px;\r\n	width: 134px;\r\n}\r\n#NavigationRoadIcon .titlebar .right {\r\n	left: 146px;\r\n}\r\n/* DrawTitleBar(true): sys_base at (3, 3) */\r\n#NavigationRoadIcon .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* AddCloseButton at (width - 14, 3) */\r\n#NavigationRoadIcon .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 144px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4), cut at the close button */\r\n#NavigationRoadIcon .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 126px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* Paint: bg_roadIocn_select under the title bar */\r\n#NavigationRoadIcon .slots {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 158px;\r\n	height: 85px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The UIStaticBitmap OnCreate places over the chosen slot */\r\n#NavigationRoadIcon .marker {\r\n	position: absolute;\r\n	width: 32px;\r\n	height: 32px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n";
+	NavigationRoadIcon_default$1 = "/*\r\n * The navigation road icon window: 158x102, the title bar and bg_roadIocn_select\r\n * under it; img_roadIocn_bg_select frames the chosen icon.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#NavigationRoadIcon {\r\n	position: relative;\r\n	width: 158px;\r\n	height: 102px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#NavigationRoadIcon .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 158px;\r\n	height: 17px;\r\n}\r\n/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#NavigationRoadIcon .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#NavigationRoadIcon .titlebar .left {\r\n	left: 0;\r\n}\r\n#NavigationRoadIcon .titlebar .mid {\r\n	left: 12px;\r\n	width: 134px;\r\n}\r\n#NavigationRoadIcon .titlebar .right {\r\n	left: 146px;\r\n}\r\n/* Title bar: sys_base at (3, 3) */\r\n#NavigationRoadIcon .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* The close button at (width - 14, 3) */\r\n#NavigationRoadIcon .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 144px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4), cut at the close button */\r\n#NavigationRoadIcon .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 126px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* Paint: bg_roadIocn_select under the title bar */\r\n#NavigationRoadIcon .slots {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 158px;\r\n	height: 85px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The bitmap the client places over the chosen slot */\r\n#NavigationRoadIcon .marker {\r\n	position: absolute;\r\n	width: 32px;\r\n	height: 32px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n";
 }));
 // src/UI/Components/NavigationRoadIcon/NavigationRoadIcon.js
 var NavigationRoadIcon, _current, _select, NavigationRoadIcon_default;
@@ -462369,7 +462350,7 @@ var init_NavigationRouteList$2 = __esmMin((() => {
 // src/UI/Components/NavigationRouteList/NavigationRouteList.css?raw
 var NavigationRouteList_default$1;
 var init_NavigationRouteList$1 = __esmMin((() => {
-	NavigationRouteList_default$1 = "/*\r\n * UINavigationRuideWnd: 150x338, DrawPanelBackground (white, a 0xCECECE rim)\r\n * under the title bar, a one-row button bar at the bottom, and the route in\r\n * a UIListBox_NaviSearch at (2, 20), 146x293.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#NavigationRouteList {\r\n	position: relative;\r\n	width: 150px;\r\n	height: 338px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#NavigationRouteList .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 150px;\r\n	height: 17px;\r\n}\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#NavigationRouteList .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	background-repeat: repeat-x;\r\n}\r\n#NavigationRouteList .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#NavigationRouteList .titlebar .left {\r\n	left: 0;\r\n}\r\n#NavigationRouteList .titlebar .mid {\r\n	left: 12px;\r\n	width: 126px;\r\n}\r\n#NavigationRouteList .titlebar .right {\r\n	left: 138px;\r\n}\r\n/* DrawTitleBar(true): sys_base at (3, 3) */\r\n#NavigationRouteList .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* AddCloseButton at (width - 14, 3) */\r\n#NavigationRouteList .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 136px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#NavigationRouteList .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 114px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n#NavigationRouteList .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 150px;\r\n	height: 321px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n	border-radius: 0 0 3px 3px;\r\n}\r\n\r\n/* DrawButtonBar(0, 0, 1): btnbar_left, btnbar_mid tiled, btnbar_right, 21px high */\r\n#NavigationRouteList .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 317px;\r\n	width: 150px;\r\n	height: 21px;\r\n}\r\n#NavigationRouteList .btnbar .piece {\r\n	height: 21px;\r\n}\r\n#NavigationRouteList .btnbar .left {\r\n	left: 0;\r\n	width: 21px;\r\n}\r\n#NavigationRouteList .btnbar .mid {\r\n	left: 21px;\r\n	width: 108px;\r\n}\r\n#NavigationRouteList .btnbar .right {\r\n	left: 129px;\r\n	width: 21px;\r\n}\r\n\r\n/*\r\n * UIListBox_NaviSearch::Paint: white, its last column 0xDEDEEB, 16px rows;\r\n * the icon at (3, top), the text 11px right of it.\r\n */\r\n#NavigationRouteList .list {\r\n	position: absolute;\r\n	left: 2px;\r\n	top: 20px;\r\n	width: 146px;\r\n	height: 293px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border-right: 1px solid #dedeeb;\r\n	overflow: hidden;\r\n}\r\n/* UIScrollBar_Navi (NaviScrollBar.js), over the list's last 7 columns */\r\n#NavigationRouteList .navi-scrollbar {\r\n	z-index: 1;\r\n}\r\n#NavigationRouteList .row {\r\n	position: relative;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	padding-left: 14px;\r\n	white-space: pre;\r\n	overflow: hidden;\r\n}\r\n/* FillRegion(0, row, width, lineHeight - 1, selectionColor) */\r\n#NavigationRouteList .row.selected {\r\n	background: linear-gradient(to bottom, #cedeff 15px, transparent 15px);\r\n}\r\n#NavigationRouteList .row .icon {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 0;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n}\r\n";
+	NavigationRouteList_default$1 = "/*\r\n * The route list window: 150x338, a panel background (white, a 0xCECECE rim)\r\n * under the title bar, a one-row button bar at the bottom, and the route in\r\n * a list box at (2, 20), 146x293.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#NavigationRouteList {\r\n	position: relative;\r\n	width: 150px;\r\n	height: 338px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#NavigationRouteList .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 150px;\r\n	height: 17px;\r\n}\r\n/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#NavigationRouteList .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	background-repeat: repeat-x;\r\n}\r\n#NavigationRouteList .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#NavigationRouteList .titlebar .left {\r\n	left: 0;\r\n}\r\n#NavigationRouteList .titlebar .mid {\r\n	left: 12px;\r\n	width: 126px;\r\n}\r\n#NavigationRouteList .titlebar .right {\r\n	left: 138px;\r\n}\r\n/* The title bar: sys_base at (3, 3) */\r\n#NavigationRouteList .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n/* the close button at (width - 14, 3) */\r\n#NavigationRouteList .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 136px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#NavigationRouteList .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 114px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n#NavigationRouteList .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 150px;\r\n	height: 321px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n	border-radius: 0 0 3px 3px;\r\n}\r\n\r\n/* The button bar (0, 0, 1): btnbar_left, btnbar_mid tiled, btnbar_right, 21px high */\r\n#NavigationRouteList .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 317px;\r\n	width: 150px;\r\n	height: 21px;\r\n}\r\n#NavigationRouteList .btnbar .piece {\r\n	height: 21px;\r\n}\r\n#NavigationRouteList .btnbar .left {\r\n	left: 0;\r\n	width: 21px;\r\n}\r\n#NavigationRouteList .btnbar .mid {\r\n	left: 21px;\r\n	width: 108px;\r\n}\r\n#NavigationRouteList .btnbar .right {\r\n	left: 129px;\r\n	width: 21px;\r\n}\r\n\r\n/*\r\n * The route list: white, its last column 0xDEDEEB, 16px rows;\r\n * the icon at (3, top), the text 11px right of it.\r\n */\r\n#NavigationRouteList .list {\r\n	position: absolute;\r\n	left: 2px;\r\n	top: 20px;\r\n	width: 146px;\r\n	height: 293px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border-right: 1px solid #dedeeb;\r\n	overflow: hidden;\r\n}\r\n/* The client's scroll bar (NaviScrollBar.js), over the list's last 7 columns */\r\n#NavigationRouteList .navi-scrollbar {\r\n	z-index: 1;\r\n}\r\n#NavigationRouteList .row {\r\n	position: relative;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	padding-left: 14px;\r\n	white-space: pre;\r\n	overflow: hidden;\r\n}\r\n/* the selection colour over the row: full width, lineHeight - 1 high */\r\n#NavigationRouteList .row.selected {\r\n	background: linear-gradient(to bottom, #cedeff 15px, transparent 15px);\r\n}\r\n#NavigationRouteList .row .icon {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 0;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n}\r\n";
 }));
 // src/UI/Components/NavigationRouteList/NavigationRouteList.js
 var NavigationRouteList, _icons, _onRouteChanged, NavigationRouteList_default;
@@ -462427,7 +462408,7 @@ var init_NavigationRouteList = __esmMin((() => {
 		}
 	};
 	/**
-	* RefreshRoute: the list again, from the current route
+	* The list again, from the current route
 	*/
 	NavigationRouteList.refresh = function refresh() {
 		const list = this.getRoot().querySelector(".list");
@@ -462691,7 +462672,7 @@ function setSelectedRoadIcon(index) {
 	}
 }
 /**
-* ShowRouteResult(result, NAVIGATION_RESULT_DISPLAY_CHAT): MSI_NAVIGATION_PRINT_S in the chat, 0x62B0FF
+* The route result shown in the chat: MSI_NAVIGATION_PRINT_S in the chat, 0x62B0FF
 */
 function printRouteResult(messageId) {
 	const text = getWindowMessage(2315, "%s").replace("%s", getWindowMessage(messageId));
@@ -462733,7 +462714,7 @@ function getPlayerPosition() {
 	};
 }
 /**
-* The cell the player stands in (CGameMode::PlayerCell), for what the floor route draws
+* The cell the player stands in, for what the floor route draws
 */
 function getPlayerCell() {
 	if (!SessionStorage_default.Entity || !SessionStorage_default.Entity.position) return null;
@@ -462876,7 +462857,7 @@ function getNaviInfos() {
 	return _naviInfos;
 }
 /**
-* A map's Navi_Map entry (CNavigationManager::FindObject)
+* A map's Navi_Map entry
 */
 function getNaviInfo(mapName) {
 	mapName = normalizeMapName(mapName);
@@ -462905,7 +462886,7 @@ function getWindowMessage(id, fallback) {
 	return DB.getMessage(id, fallback || "");
 }
 /**
-* The route's texts for the window (CNavigationManager::DestinationTitle and the others)
+* The route's texts for the window (the destination title and the others)
 */
 function getRouteTexts() {
 	if (!_finalTargetData || !_finalTargetData.map) {
@@ -462968,7 +462949,7 @@ function updateSelectedRoadIconButton(root) {
 	button.setAttribute("down", "navigation_interface3/btn_roadiocn_select" + index + "_press.bmp");
 }
 /**
-* A UICheckBox: checkbox_1 when checked, checkbox_0 when not
+* The client's check box: checkbox_1 when checked, checkbox_0 when not
 */
 function setCheck(element, checked) {
 	element.classList.toggle("checked", !!checked);
@@ -463025,7 +463006,7 @@ function legacyResultOf(state) {
 	};
 }
 /**
-* The map picture for a map (LoadTargetPreview): the map's bmp, Interior.bmp
+* The map picture for a map: the map's bmp, Interior.bmp
 * for an indoor map, NoImage.bmp when there is none
 */
 function getMapPreviewPath(mapName) {
@@ -463049,7 +463030,7 @@ function loadPreviewMap(mapName) {
 	}, noImage);
 }
 /**
-* DrawMapTexture: black, then the picture scaled to `size` by its width
+* Black, then the picture scaled to `size` by its width
 */
 function drawMapTexture(ctx, image, x, y, size) {
 	ctx.fillStyle = "black";
@@ -463060,8 +463041,7 @@ function drawMapTexture(ctx, image, x, y, size) {
 	}
 }
 /**
-* The search view's lists, picture and lines (FillRouteGroups, SelectRoute,
-* LoadTargetPreview, BuildTargetRouteLines)
+* The search view's lists, picture and lines
 */
 function renderSearchView() {
 	const root = Navigation$1.getRoot && Navigation$1.getRoot();
@@ -463079,7 +463059,7 @@ function renderSearchView() {
 	Navigation$1.updateAirshipButton();
 }
 /**
-* UIListBox_NaviSearch rows: the icon, then the text
+* The client's search list rows: the icon, then the text
 */
 function fillNaviList(list, rows, selected, onSelect) {
 	const key = rows.map((row) => row.icon + ":" + row.text).join("\n");
@@ -463147,7 +463127,7 @@ function renderTargetPreview(root) {
 	else stopAnimatedSpritePreview(preview);
 }
 /**
-* ID_SELECT_ITEM: a group is chosen, its first entry shown (SelectRoute, SelectNodeState)
+* ID_SELECT_ITEM: a group is chosen, its first entry shown
 */
 function selectRoute(index) {
 	_selectedPath = index;
@@ -463156,7 +463136,7 @@ function selectRoute(index) {
 	renderSearchView();
 }
 /**
-* NAVI_SEARCH_LIST: an entry of the group is chosen (SelectRouteNode)
+* NAVI_SEARCH_LIST: an entry of the group is chosen
 */
 function selectRouteNode(index) {
 	_selectedPathNode = index;
@@ -463167,7 +463147,7 @@ function selectRouteNode(index) {
 	renderSearchView();
 }
 /**
-* SelectNodeState: the chosen entry becomes the one shown
+* The chosen entry becomes the one shown
 */
 function selectNodeState() {
 	const path = _paths[_selectedPath];
@@ -463214,7 +463194,7 @@ function stateDestination(state) {
 	};
 }
 /**
-* RefreshLayout: the minimized window, or the route view or the search view
+* The minimized window, or the route view or the search view
 */
 function applyLayout() {
 	const root = Navigation$1.getRoot && Navigation$1.getRoot();
@@ -463234,7 +463214,7 @@ function applyLayout() {
 	Navigation$1.updateAirshipButton();
 }
 /**
-* StoreInfo: keep the window on the screen
+* Keep the window on the screen
 */
 function clampWindowPosition() {
 	const host = Navigation$1._host;
@@ -463246,7 +463226,7 @@ function clampWindowPosition() {
 	host.style.top = y + "px";
 }
 /**
-* UIComboBox_BmpWnd with the four search types
+* The combo box with the four search types
 */
 function initSearchType(root) {
 	const combo = root.querySelector(".search-type");
@@ -463531,7 +463511,7 @@ function addWorldFootstep(marker) {
 }
 /**
 * Put the marks of the current route on the floor: every second cell and the destination
-* (CNavigationManager::DrawRoute; each mark draws itself only near the player)
+* (each mark draws itself only near the player)
 */
 function spawnWorldFootsteps(currentMap) {
 	clearWorldFootsteps();
@@ -463569,7 +463549,7 @@ function spawnWorldFootsteps(currentMap) {
 }
 /**
 * Keep the floor route in step with the calculated one. When none of its marks is near the
-* player any more, build it again from the player's cell, as DrawRoute does.
+* player any more, build it again from the player's cell, as the client does when it draws the route.
 */
 function updateWorldFootsteps() {
 	const currentMap = getCurrentMap();
@@ -463768,7 +463748,7 @@ var init_Navigation = __esmMin((() => {
 		205
 	];
 	/**
-	* Initialize component (UINavigationV4Wnd::OnCreate)
+	* Initialize component
 	*/
 	Navigation$1.init = function init() {
 		const root = Navigation$1.getRoot();
@@ -463886,7 +463866,7 @@ var init_Navigation = __esmMin((() => {
 	};
 	/**
 	* ID_SEARCH: search the Navi_* tables for every word of the edit
-	* (CNavigationManager::Search, BuildNodePaths, SelectNodePath)
+	* (the search, building the node paths and selecting one)
 	*/
 	Navigation$1.onSearch = function onSearch() {
 		const text = Navigation$1.getRoot().querySelector(".search-input").value.trim();
@@ -464092,7 +464072,7 @@ var init_Navigation = __esmMin((() => {
 	};
 	/**
 	* The Move button (the Private Airship), on the search view only
-	* (LayoutWithDetails), works on the entry shown there
+	* works on the entry shown there
 	*/
 	Navigation$1.updateAirshipButton = function updateAirshipButton() {
 		const root = Navigation$1.getRoot && Navigation$1.getRoot();
@@ -464104,7 +464084,7 @@ var init_Navigation = __esmMin((() => {
 	};
 	/**
 	* Move button: fly to the shown entry's map with the Private Airship
-	* (GetCurrentTargetName). With nothing chosen there is nowhere to fly: a
+	* (the name of the chosen target). With nothing chosen there is nowhere to fly: a
 	* route already set is not the search's answer.
 	*/
 	Navigation$1.onAirshipMove = function onAirshipMove() {
@@ -464433,7 +464413,7 @@ var init_Navigation = __esmMin((() => {
 		return () => stopAnimatedSpritePreview(canvas);
 	};
 	/**
-	* CNaviData::FindMobByTitle: the first Navi_Mob entry with that sprite name
+	* The first Navi_Mob entry with that sprite name
 	* (its title), its name in English when the translation has it
 	*
 	* @param {string} title
@@ -464448,7 +464428,7 @@ var init_Navigation = __esmMin((() => {
 		return null;
 	};
 	/**
-	* DrawActionSprite for another window: a Navi_Mob's sprite fitted in a
+	* The action sprite for another window: a Navi_Mob's sprite fitted in a
 	* size x size square of `canvas`, animated, without a background
 	*
 	* @param {HTMLCanvasElement} canvas
@@ -464466,8 +464446,8 @@ var init_Navigation = __esmMin((() => {
 	};
 	/**
 	* Another window's search (the adventure guide's: searchText, then
-	* UpdateSearchResults, the first group's first entry selected and
-	* SelectNodeState), the window shown on the search
+	* the search results, the first group's first entry selected and
+	* the node state), the window shown on the search
 	*
 	* @param {string} text
 	* @param {number} [searchType] SEARCH.*: what is looked for, whatever type
@@ -465830,7 +465810,7 @@ var init_AchievementTracing = __esmMin((() => {
 	line-height: 14px;
 }
 #AchievementTracing .bold { font-weight: bold; }
-/* UITextButton with an outline: bold black text, white outline, at (1, 1) */
+/* A text button with an outline: bold black text, white outline, at (1, 1) */
 #AchievementTracing .text-button {
 	position: absolute;
 	white-space: pre;
@@ -465859,7 +465839,7 @@ var init_AchievementTracing = __esmMin((() => {
 			this.refresh();
 		}
 		/**
-		* CSession::ToggleTrackedAchievement and ZC_ACH_UPDATE: shown while
+		* After a toggle and ZC_ACH_UPDATE: shown while
 		* something is followed, closed once nothing is
 		*/
 		open() {
@@ -465870,7 +465850,6 @@ var init_AchievementTracing = __esmMin((() => {
 			if (this.__active) this.refresh();
 			else this.append();
 		}
-		/** UIAchTracingWnd::Paint */
 		refresh() {
 			if (!this.__active) return;
 			const root = this.getRoot().querySelector("#AchievementTracing");
@@ -466188,12 +466167,12 @@ var init_SlotMachineState = __esmMin((() => {
 			this.finishTime = -1;
 			this.started = false;
 		}
-		/** The action frame shown now (m_tick / m_delay) */
+		/** The action frame shown now (tick / delay) */
 		get current() {
 			return Math.floor(this.tick / this.delay);
 		}
 		/**
-		* OnLBtnDown: the first click starts the reels (action 1, heading for frame 7)
+		* A left click: the first click starts the reels (action 1, heading for frame 7)
 		*
 		* @return {boolean} true when the click starts them, so the capture request goes out
 		*/
@@ -467233,8 +467212,8 @@ function onStatusParameterUpdateAnswer(pkt) {
 	}
 }
 /**
-* What equipment property scripts read: ReceiveStatusBonus and ReceiveParChange
-* run them again (RefreshPretend)
+* What equipment property scripts read: a stat bonus or a parameter change
+* runs them again
 *
 * @param {number} type - status property
 * @param {number} value
@@ -467822,7 +467801,7 @@ function onMapType(pkt) {
 	applyMapMinEffect(siege);
 }
 /**
-* CGameMode::ReceiveEffectNumber (ZC_NOTIFY_RANKING): on a PvP map, the player's rank and count (the
+* ZC_NOTIFY_RANKING: on a PvP map, the player's rank and count (the
 * counter, the time attack from first place), and for any actor shown, its rank ring (EF_TOPRANK) while it
 * is in the top ten, red for first and whiter down to tenth (AM_SETCOUNT)
 *
@@ -468261,7 +468240,7 @@ function noAuraByDefault(skillId) {
 /**
 * @param {number} skillId
 * @return {number|undefined} the cast's state, or undefined for a skill the switches do not name: their default
-*   takes CSkillActionMgr::GetSkillCastMotion
+*   takes the client's default cast motion
 */
 function castMotion(skillId) {
 	return CAST_MOTION[skillId];
@@ -470468,7 +470447,7 @@ var init_AttackEffectTable = __esmMin((() => {
 	AE.SPAWN[JOB.ENTWEIHEN] = AE.SPAWN[JOB.G_ENTWEIHEN_R] = AE.SPAWN[JOB.G_ENTWEIHEN_H] = AE.SPAWN[JOB.G_ENTWEIHEN_M] = AE.SPAWN[JOB.G_ENTWEIHEN_S] = AE.SPAWN[JOB.VH_ENTWEIHEN] = AE.SPAWN[JOB.VH_ENTWEIHEN_R] = AE.SPAWN[JOB.VH_ENTWEIHEN_H] = AE.SPAWN[JOB.VH_ENTWEIHEN_M] = AE.SPAWN[JOB.VH_ENTWEIHEN_S] = AE.SPAWN[JOB.MD_G_ENTWEIHEN_M] = "ef_entweihen_attack";
 }));
 // src/Renderer/Effects/Skill/EfstActions.js
-/** CEZ2STREffectMgr::EffectId: a named effect's id, -1 when ez2streffect.bson has none */
+/** a named effect's id, -1 when ez2streffect.bson has none */
 function effectId(name) {
 	return g_state.g_ez2strEffectMgr.EffectId(name);
 }
@@ -470476,17 +470455,17 @@ function effectId(name) {
 function idOf(effect) {
 	return typeof effect === "string" ? effectId(effect) : effect;
 }
-/** g_effectMgr->Spawn(actor, effect, origin, 0, -1, 0, 0): an effect following the actor */
+/** an effect following the actor */
 function spawnOn$1(actor, effect) {
 	const aid = actor.render.accountId;
 	return g_effectMgr.Spawn(aid, idOf(effect), vec3$3(0, 0, 0), 0, -1, 0, 0);
 }
-/** g_effectMgr->Retire(actor, effect) */
+/** retires the actor's effect */
 function retireOn(actor, effect) {
 	const aid = actor.render.accountId;
 	g_effectMgr.Retire(aid, idOf(effect));
 }
-/** the actor's effect launched on it (EffectActor::LaunchEffect) */
+/** the actor's effect launched on it */
 function launchOn(actor, id) {
 	return actor.LaunchEffect(id, vec3$3(0, 0, 0), 0);
 }
@@ -470498,7 +470477,7 @@ function deleteLaunched(actor, id) {
 function twoDigits(value) {
 	return String(value).padStart(2, "0");
 }
-/** EfstActionMessage { text, color } */
+/** A status chat message: { text, color } */
 function message$1(id, color) {
 	return {
 		text: lookupMessage$1(id),
@@ -470593,7 +470572,7 @@ function retireAimMarks(actor) {
 	for (let count = 0; count <= 10; ++count) retireOn(actor, "intensive_aim_" + twoDigits(count));
 	retireOn(actor, "intensiveaim_full");
 }
-/** a talisman's mark (SkillActionSoulAscetic.cpp:255-360): the mark again at its frame, played to its end at the end */
+/** a talisman's mark: the mark again at its frame, played to its end at the end */
 function talisman(name, frame) {
 	return defineClass(name, CEfstAction, {
 		OnEfstBegin(efstId, value, value2, value3, actor, flag) {
@@ -470615,13 +470594,13 @@ function talisman(name, frame) {
 }
 /**
 * @param {number} efstId
-* @return {boolean} CSkillActionMgr::HasEfstAction: a CEfstAction is registered for the status
+* @return {boolean} whether an action is registered for the status
 */
 function hasEfstAction(efstId) {
 	return Object.prototype.hasOwnProperty.call(registry, efstId);
 }
 /**
-* CreateEfstAction: a new action for the status (each call its own, as the client's std::unique_ptr), or null
+* A new action for the status (each call its own, as the client does), or null
 * @param {number} efstId
 * @return {CEfstAction|null}
 */
@@ -471303,7 +471282,7 @@ var init_EfstActions = __esmMin((() => {
 	init_EfstActions$1();
 	_failed = /* @__PURE__ */ new Set();
 	/**
-	* CSkillActionMgr: the converted code reaches it as g_skillActionMgr and CSkillActionMgr::GetInstance() (registered by
+	* The skill action manager: the converted code reaches it as g_skillActionMgr and its GetInstance() (registered by
 	* SkillDamage.js, the same object); its skill side is SkillActions.js's
 	*/
 	Object.assign(g_skillActionMgr, {
@@ -471400,8 +471379,8 @@ var init_Resurrection = __esmMin((() => {
 }));
 // src/Renderer/Effects/RagEffect/StatusChange.js
 /**
-* CGameMode::ReceiveStatusChangeExtended: whether ZC_MSG_STATE_CHANGE2 (0x43f) drops the status before
-* ApplyStatusChange (a song), and so its icon and effects
+* Whether ZC_MSG_STATE_CHANGE2 (0x43f) drops the status before
+* the status change handler (a song), and so its icon and effects
 *
 * @param {number} type the EFST
 * @return {boolean}
@@ -471424,7 +471403,7 @@ function playsStatus(status) {
 	return (CLIENT_IDS.has(status) || hasEfstAction(status)) && !ROBROWSER_IDS.has(status);
 }
 /**
-* CGameMode::ApplyStatusChange, or CGameMode::ReceiveStatusChangeNotice for ZC_MSG_STATE_CHANGE (0x196, no values,
+* The status change handler, or the status change notice handler for ZC_MSG_STATE_CHANGE (0x196, no values,
 * the packet a status's end comes in): AM_STATUS_CHANGE on the actor
 *
 * @param {Entity} entity
@@ -471482,10 +471461,10 @@ function spawnSpellFist(aid, value3) {
 	for (const id of ids) g_effectMgr.Spawn(aid, id, vec3$3(0, 0, 0), 0, -1, 0, 0);
 }
 /**
-* CGameMode::ApplyStatusChange's own effects: Spell Fist on another actor (before anything else, on or
+* The status change handler's own effects: Spell Fist on another actor (before anything else, on or
 * off); for the player or an online party member its on switch (Soul Curse, Spell Fist) and off switch
 * (Soul Curse); for the player alone a few launches of its own, and the deletes of its off switch.
-* CGameMode::ReceiveStatusChangeNotice (notice) has none of the on ones: its on switch only plays Chase Walk's
+* The status change notice handler (notice) has none of the on ones: its on switch only plays Chase Walk's
 * sound; its off switch ends Soul Curse and Deep Sleep as this one (the rest is applyNoticeOff).
 */
 function applyStatusChangeOwn(entity, type, on, values, player, notice) {
@@ -471514,7 +471493,7 @@ function applyStatusChangeOwn(entity, type, on, values, player, notice) {
 	else if (type === EFST_MARSHOFABYSS) actor.LaunchEffect(EF.EF_SPR_MASH, vec3$3(0, 0, 0), 0);
 }
 /**
-* CGameMode::ApplyStatusChange's off switch for the player, its deletes (GameModePackets.cpp:6995-7330): the elemental
+* The status change handler's off switch for the player, its deletes: the elemental
 * charm of Summon's stage, and the ends of Rolling Cutter's count, Siren's heart, Netherworld's stop and Warg Dash's
 * copies, as the notice's off switch has them
 */
@@ -471524,7 +471503,7 @@ function applyStatusChangeOff(entity, type, values) {
 	else if (type === EFST_ROLLINGCUTTER || type === EFST_SIREN || type === EFST_NETHERWORLD || type === EFST_WUGDASH) applyNoticeOff(entity, type, true);
 }
 /**
-* CGameMode::ReceiveStatusChangeNotice's off switch (ZC_MSG_STATE_CHANGE, state 0), its effect lines: for the
+* The status change notice handler's off switch (ZC_MSG_STATE_CHANGE, state 0), its effect lines: for the
 * player and online party members. For the player it is the only place these end, AM_STATUS_CHANGE being sent
 * to the player only from the handler's last line. Soul Curse's (EF_QSCARABA_VISUAL) is in applyStatusChangeOwn.
 */
@@ -471588,7 +471567,7 @@ function removePlayerStatuses(matches) {
 	for (let index = _playerStatuses.length - 1; index >= 0; index--) if (matches(_playerStatuses[index])) _playerStatuses.splice(index, 1);
 }
 /**
-* ApplyStatusChange's ActiveSkillEffect (GameModePackets.cpp:6000-6025): the values it keeps of the packet's, the
+* The active skill effect of the status change handler: the values it keeps of the packet's, the
 * others 0 (uninitialised in the client)
 */
 function activeSkillEffect(type, values) {
@@ -471615,12 +471594,12 @@ function activeSkillEffect(type, values) {
 	return entry;
 }
 /**
-* The player's g_activeSkillEffects as the packet handlers keep them
+* The player's active skill effects as the packet handlers keep them
 *
-* @param {number} type EFST_* id (EFST_WEAPONPROPERTY already its element's on ApplyStatusChange)
+* @param {number} type EFST_* id (EFST_WEAPONPROPERTY already its element's on the status change handler)
 * @param {number} on
 * @param {Array<number>} values
-* @param {boolean} notice ReceiveStatusChangeNotice (GameModeNotices.cpp:5822-5850, 6300-6340)
+* @param {boolean} notice the status change notice handler
 */
 function notePlayerStatus(type, on, values, notice) {
 	if (notice) {
@@ -471649,11 +471628,11 @@ function notePlayerStatus(type, on, values, notice) {
 	_playerStatuses.push(entry);
 }
 /**
-* CGameMode::ReceiveStatusChangeList (ZC_EQUIPMENT_EFFECT): each id is EFST_HEAD_EQUIPMENT_EFFECT, whose
-* case is CGameActor::SetStackedEffect(id + EF_HAT_EFFECT_BASE). ApplyEffectState then follows HatEffect_F's
-* GetEffectType: 0 SetEffectState (the id's CEZ2STRScreenEffect), 1 SetHatEffect (GetHatEffectID's EF
-* effect), 2 both, 3 / 4 the costume's footprints (SetEffectInstance EF_FOOTPRINT / EF_FOOTPRINT_STR).
-* GetEffectType's 0 stands for an id it does not know, whose CEZ2STRScreenEffect has no allocator unless
+* The status change list (ZC_EQUIPMENT_EFFECT): each id is EFST_HEAD_EQUIPMENT_EFFECT, whose
+* case is a stacked effect (id + EF_HAT_EFFECT_BASE). The effect state then follows the hat effect's
+* effect type: 0 sets the effect state (the id's screen effect), 1 sets the hat effect (its EF
+* effect), 2 both, 3 / 4 the costume's footprints (effect instance EF_FOOTPRINT / EF_FOOTPRINT_STR).
+* The effect type 0 stands for an id it does not know, whose screen effect has no allocator unless
 * hatEffectTable has it: nothing is drawn.
 *
 * @param {Entity} entity any unit: a player, monster, NPC
@@ -471664,7 +471643,7 @@ function equipmentEffect(entity, id, on) {
 	actorFor(entity).SetStackedEffect(id + EF.EF_HAT_EFFECT_BASE, on);
 }
 /**
-* CPlayer::Initialize on a new map: CPlayer::ReapplySkillEffects relaunches the effects of the
+* On a new map the client relaunches the effects of the
 * player's statuses.
 * roBrowser's own handler keeps the statuses it draws.
 *
@@ -471796,7 +471775,7 @@ var init_StatusChange = __esmMin((() => {
 function playWave$1(name) {
 	g_soundMgr.PlayWave(name, 0, 0, 0, 250, 40, 1, 0);
 }
-/** g_effectMgr->Spawn(0, id, position, 0, -1, 0, 0): an effect of the map's own at a point */
+/** an effect of the map's own at a point (no actor, frame -1) */
 function spawnAt(id, position) {
 	return g_effectMgr.Spawn(0, id, position, 0, -1, 0, 0);
 }
@@ -471804,7 +471783,7 @@ function spawnAt(id, position) {
 function launchDummy(mode, position, effectId, lifetimeOf = effectId) {
 	mode.LaunchDummyEffect(position, effectId, EffectLifetime(lifetimeOf) + 10, 0);
 }
-/** a cell's centre on the ground, as CGameMode::CellCenter and the terrain's Height place it */
+/** a cell's centre on the ground, as the client places it */
 function cellPoint(mode, cellX, cellY) {
 	const x = CellCenterX(cellX);
 	const z = CellCenterZ(cellY);
@@ -472060,7 +472039,7 @@ var init_GroundSkillEffect = __esmMin((() => {
 	};
 	GroundSkillActorMethods = { 
 	/**
-	* CGameActor::PlayGroundSkillEffect: the caster's AM_GROUNDSKILL
+	* The caster's AM_GROUNDSKILL
 	*
 	* @param {number} sender
 	* @param {number[]} skill the message: skill id, start time, cell x, cell y, level
@@ -472133,7 +472112,7 @@ PlayGroundSkillEffect(sender, skill, argument3, argument4) {
 	];
 	GroundSkillModeMethods = { 
 	/**
-	* CGameMode::ReceiveNotifyGroundSkill's effect switch, on the game mode
+	* The game mode's effect switch for the notice, on the game mode
 	*
 	* @param {number} skillId
 	* @param {number} cellX
@@ -472244,7 +472223,7 @@ GroundSkillEffect(skillId, cellX, cellY, level, actor) {
 function playWave(name) {
 	g_soundMgr.PlayWave(name, 0, 0, 0, 250, 40, 1, 0);
 }
-/** g_effectMgr->Spawn on an actor (its id), at its place */
+/** spawns an effect (its id) on an actor, at its place */
 function spawnOn(actor, effectId) {
 	return g_effectMgr.Spawn(actor.render.accountId, effectId, vec3$3(0, 0, 0), 0, -1, 0, 0);
 }
@@ -472868,7 +472847,7 @@ var init_PlaySkillEffect = __esmMin((() => {
 	};
 	PlaySkillEffectMethods = { 
 	/**
-	* CSession::PlaySkillEffect, on the session
+	* Plays a skill's effects, on the session
 	*
 	* @param {number} skillId
 	* @param {number} level the skill's level, or its hit count (ProcessSkillMessage passes that)
@@ -474071,7 +474050,7 @@ var init_SkillActionInfo = __esmMin((() => {
 	];
 	SkillActionInfoMethods = { 
 	/**
-	* CSession::GetSkillActionInfo2, on the session
+	* GetSkillActionInfo2, on the session
 	*
 	* @param {number} skillId
 	* @param {{v: number}} effectId out: the cast effect
@@ -474100,8 +474079,8 @@ GetSkillActionInfo2(skillId, effectId, motion) {
 }));
 // src/Renderer/Effects/RagEffect/SkillDamage.js
 /**
-* The attackMotion CPc::SetState(state) leaves on a player: -1 for a state that calls SetAction, 6 for ST_SKILL and
-* the six-frame states, null for an attack (its AttackMotionLength), undefined for a state that only sets a frame
+* The attackMotion SetState(state) leaves on a player: -1 for a state that calls SetAction, 6 for ST_SKILL and
+* the six-frame states, null for an attack (its attack motion length), undefined for a state that only sets a frame
 * sequence (Thundering Cannon's 57, the Shinkiro casts' 55), which keeps the one before
 *
 * @param {number} state
@@ -474113,8 +474092,8 @@ function stateAttackMotion(state) {
 	return SET_ACTION_STATES.has(state) ? -1 : void 0;
 }
 /**
-* The state a cast (ZC_USESKILL_ACK) sets on its caster: CSession::GetSkillActionInfo's motion (CAST_MOTION) or, for
-* a skill its switches do not name, the CSkillAction class's GetSkillCastMotion (ST_BEGIN_SKILL, 8, without one).
+* The state a cast (ZC_USESKILL_ACK) sets on its caster: the skill's motion (CAST_MOTION) or, for
+* a skill its switches do not name, the skill action class's cast motion (ST_BEGIN_SKILL, 8, without one).
 * -1 leaves the caster's state as it is.
 *
 * @param {number} skillId
@@ -474134,7 +474113,7 @@ function castAttackMotion(skillId) {
 	return stateAttackMotion(castState(skillId));
 }
 /**
-* The state CGameMode::ReceiveSkillUse leaves a player caster in, for its action: GetSkillActionInfo2's motion
+* The state the skill use packet leaves a player caster in, for its action: GetSkillActionInfo2's motion
 * (ST_STAND for Reflect Shield, Defender, Steel Body, True Sight...; -1 changes nothing), or undefined for the
 * skills its switch leaves the state of (the combos).
 *
@@ -474149,7 +474128,7 @@ function skillUseState(skillId) {
 	return motion.v;
 }
 /**
-* CGameMode::ReceiveSkillUse (ZC_USE_SKILL) sets a player caster's state: ST_ATTACK for Auto Guard, then
+* The skill use packet (ZC_USE_SKILL) sets a player caster's state: ST_ATTACK for Auto Guard, then
 * GetSkillActionInfo2's motion (ST_SKILL for motion 1 unless it walks). The hits sent after it (a self skill's
 * splash: Ignition Break's) are timed from that state's attackMotion, as ProcessSkillMessage reads it before
 * setting its own. Kept on the entity as a skill message's state is (playerSkillMotion).
@@ -474176,19 +474155,19 @@ function skillUseMotion(skillId, srcEntity) {
 	}
 }
 /**
-* CPc::SetState(motion) inside ProcessSkillMessage, motion being GetSkillActionInfo2's. The hit lands
+* SetState(motion) inside ProcessSkillMessage, motion being GetSkillActionInfo2's. The hit lands
 * attackMotion × render.speed × 24 ms later (an unsigned delay):
-* - ST_SKILL: the player plays its skill action (CPc::JobActionBase: the attack-wait or attack action for some jobs) at that action's
-*   CActRes::Speed, attackMotion 6, scaled by SetModifyFactorOfmotionSpeed's attackMT / 432. rAthena sends attackMT 0
+* - ST_SKILL: the player plays its skill action (the job's: attack-wait or attack for some jobs) at that action's
+*   speed, attackMotion 6, scaled by SetModifyFactorOfmotionSpeed's attackMT / 432. rAthena sends attackMT 0
 *   for some skills' hits (Fire Dance, Hasty Fire in the Hole), which SetAction skips: those land a full attack motion
 *   later. Solar Burst at 200 AGI (attackMT 70) lands its hits ~180 ms after the packet, plus its 300 (2026-12-07).
-*   ST_ATTACK/ST_ATTACK2 (Savage Impact, Eternal Slash…) are timed the same way: the attack's AttackMotionLength
+*   ST_ATTACK/ST_ATTACK2 (Savage Impact, Eternal Slash…) are timed the same way: the attack's motion length
 *   is 6 frames for nearly every job.
 * - the skill classes' states that set 6 with a frame sequence (SIX_FRAME_STATES: Ice Totem, Cruel Bite...): no
 *   SetAction, so the speed is the actor's own action's, not scaled by attackMT (Ragexe 2026-12-15).
 * - a state that calls SetAction (ST_THROW: Acidified Zone…): attackMotion -1, so the delay wraps and the hit lands
 *   at once, as Ragexe shows.
-* - -1 (CPc::SetState returns) and the states that only set a frame sequence: attackMotion as it was.
+* - -1 (SetState returns) and the states that only set a frame sequence: attackMotion as it was.
 * roBrowser's actor stand-in has no states, so ProcessSkillMessage's SetModifyFactorOfmotionSpeed and SetState are
 * given these values for the call.
 *
@@ -474283,8 +474262,8 @@ function playerSkillMotion(source, entity) {
 }
 /**
 * @param {number} skillId
-* @return {boolean} the skill's effects are the client's own code (ReceiveSkillUse's cases, ProcessSkillMessage,
-* PlayGroundSkillEffect, ReceiveNotifySkill's switches, the CSkillAction classes), not the SkillEffect rows: every
+* @return {boolean} the skill's effects are the client's own code (ZC_USE_SKILL's cases, ProcessSkillMessage,
+* PlayGroundSkillEffect, ZC_NOTIFY_SKILL's switches, the skill action classes), not the SkillEffect rows: every
 * skill
 */
 function handlesSkill(skillId) {
@@ -474292,7 +474271,7 @@ function handlesSkill(skillId) {
 }
 /**
 * A ZC_NOTIFY_SKILL from a skill unit (its AID no actor's: roBrowser keeps units as effects), as the client's
-* CSkill::SendMsg(AM_SKILL) plays it: one damage message a hit on the target, g_multiHitInterval apart, with the
+* the skill unit's AM_SKILL plays it: one damage message a hit on the target, the multi-hit interval apart, with the
 * unit's hit effect (no follow effect), then the target's AM_ATTACKED effects as each lands
 *
 * @param {object} pkt ZC_NOTIFY_SKILL
@@ -474387,13 +474366,13 @@ function processSkillMessage(pkt, srcEntity, dstEntity, schedule) {
 	return hitDelays;
 }
 /**
-* ZC_NOTIFY_GROUNDSKILL as the client plays it: the caster's AM_GROUNDSKILL (CGameActor::PlayGroundSkillEffect),
-* then, for a caster that is not a monster, ReceiveNotifyGroundSkill's effect switch (its default the skill's
-* CSkillAction::OnGroundSkillEffect)
+* ZC_NOTIFY_GROUNDSKILL as the client plays it: the caster's AM_GROUNDSKILL (PlayGroundSkillEffect),
+* then, for a caster that is not a monster, the client's effect switch for the packet (its default the skill's
+* skill action's ground skill effect)
 *
 * @param {object} pkt ZC_NOTIFY_GROUNDSKILL (SKID, AID, level, xPos, yPos, startTime)
 * @param {Entity|null} srcEntity
-* @param {boolean} monster the caster is a monster (the client's IsMonsterActor)
+* @param {boolean} monster the caster is a monster
 * @return {boolean} it ran
 */
 function groundSkill(pkt, srcEntity, monster) {
@@ -474416,7 +474395,7 @@ function groundSkill(pkt, srcEntity, monster) {
 	}
 	return true;
 }
-/** g_effectMgr->Spawn on the actor, else its CRagEffect (LaunchEffect) shown once */
+/** The effect spawned on the actor, else its launched effect (LaunchEffect) shown once */
 function spawnOrLaunch(actor, id, attacker) {
 	if (id < 0) return;
 	if (g_effectMgr.Spawn(actor.render.accountId, id, vec3$3(0, 0, 0), 0, -1, 0, 0)) return;
@@ -474427,7 +474406,7 @@ function spawnOrLaunch(actor, id, attacker) {
 	}
 }
 /**
-* CGameActor's AM_ATTACKED family (GameObject.cpp), the effects of one damage message
+* The actor's AM_ATTACKED family, the effects of one damage message
 *
 * @param {object} actor the target's effect actor
 * @param {object} message ActorDamageMessage
@@ -474577,7 +474556,7 @@ var init_SkillDamage = __esmMin((() => {
 }));
 // src/Engine/MapEngine/Elemental.js
 /**
-* CSession::SetElementalGid
+* Set the elemental's gid
 *
 * @param {number} id - the elemental's GID, -1 for none
 */
@@ -474621,7 +474600,7 @@ function lookupMessage(key, emotion) {
 	if (sprite !== void 0 && Emotions_default.names[sprite]) return "/" + Emotions_default.names[sprite];
 	return null;
 }
-/** UIM_PUSHINTOCHATHISTORY with a msg_emotion.csv text */
+/** A chat history line with a msg_emotion.csv text */
 function notice$3(key, color = "#FF0000") {
 	const text = CashEmotionManager.getString(key);
 	if (text) ChatBox_default.addText(text, ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG, color);
@@ -474655,7 +474634,7 @@ function hasBasicSkill() {
 	return doram ? level > 0 : level > 1;
 }
 /**
-* CCashEmotionAction_Play::Execute: the dice and yut emotions roll one of
+* Playing an emotion: the dice and yut emotions roll one of
 * their faces, then MM_REQ_EMOTION
 *
 * @param {number} packId
@@ -474673,7 +474652,7 @@ function playEmotion(packId, emotionId, now = Date.now()) {
 	return requestEmotion(packId, emotionId, now);
 }
 /**
-* CGameMode::SendMsg(MM_REQ_EMOTION)
+* MM_REQ_EMOTION
 *
 * @param {number} packId
 * @param {number} emotionId
@@ -474796,7 +474775,7 @@ function onUseResult(pkt) {
 	onEmotionShown();
 }
 /**
-* ZC_CASH_EMOTION_ACQUIRE: a pack was bought (CCashEmotionMgr::AcquirePack)
+* ZC_CASH_EMOTION_ACQUIRE: a pack was bought
 *
 * @param {object} pkt - PACKET.ZC.EMOTION_ACQUIRE
 */
@@ -474849,7 +474828,7 @@ function scheduleSaleBoundary(nextTime) {
 	if (delay > 0) _saleTimer = setTimeout(onSaleBoundary, Math.min(delay, MAX_TIMEOUT));
 }
 /**
-* CEmotionSaleExpireSchedule::Process: a sale started or ended, the packs on sale again, the
+* The sale schedule: a sale started or ended, the packs on sale again, the
 * window's lists and buy button, and the timer for the next one
 */
 function onSaleBoundary() {
@@ -474859,7 +474838,7 @@ function onSaleBoundary() {
 	scheduleSaleBoundary(refresh.nextTime);
 }
 /**
-* CGameMode::RefreshEmotionSaleSchedule: the packs on sale now, and a timer for the next sale
+* The packs on sale now, and a timer for the next sale
 * start or end so the Not Purchased list follows them without a new packet
 *
 * @return {{changed: boolean, nextTime: number}}
@@ -474898,8 +474877,8 @@ function whenSupported(handler) {
 * may be a newer one
 */
 /**
-* CSession::ProcessEmotionShortcut: chat text that starts with an emotion's name (m_searchIndex: the
-* basic names, /ok..., and the packs' /ok_<pack>) plays it (CCashEmotionAction_Play, so MM_REQ_EMOTION and its checks); the rest of the
+* Chat text that starts with an emotion's name (the search index: the
+* basic names, /ok..., and the packs' /ok_<pack>) plays it (so MM_REQ_EMOTION and its checks); the rest of the
 * text goes nowhere. The client takes the first word, lowercased; pack titles can hold spaces and capitals
 * ("/ok_2023 Chuseok"), so here the longest name the text starts with counts, without case.
 *
@@ -474978,7 +474957,7 @@ function maybeTriggerPetHuntingTalk(srcEntity) {
 }
 /**
 * Monster-specific attack impact delay bonuses in ms
-* (matches CGameActor::ProcessHitMessage / ProcessSkillMessage in RenderObject.cpp:3808-3814, 5618-5620).
+* (as the client does).
 *
 * @param {number} job
 * @param {boolean} [isSkill=false]
@@ -474994,7 +474973,7 @@ function getMonsterAttackDelayBonus(job, isSkill = false) {
 }
 /**
 * Spawn or update an entity's companion (Falcon/Owl/Hawk or Wug/Wolf),
-* placing newly created companions 1.0 cell behind owner (matches MsgEffect.cpp:1693-1694).
+* placing newly created companions 1.0 cell behind owner (as the client does).
 */
 function ensureCompanionEntity(entity, kind) {
 	const isFalcon = kind === "falcon";
@@ -475218,7 +475197,7 @@ function onEntityMove(pkt) {
 	if (entity) entity.walkTo(pkt.MoveData[0], pkt.MoveData[1], pkt.MoveData[2], pkt.MoveData[3], void 0, pkt.moveStartTime, pkt.moveServerEndTime || pkt.moveEndTime, false, void 0, pkt.MoveData[4], pkt.MoveData[5], false);
 }
 /**
-* Stop actor move helper (matches CGameMode::StopActorMove in GameModeNotices.cpp:569-575)
+* Stop actor move helper (as the client does)
 *
 * @param {number} aid
 * @param {number} xPos
@@ -475246,7 +475225,7 @@ function onEntityStopMoveForce(pkt) {
 	stopActorMove(pkt.AID, pkt.xPos, pkt.yPos, true);
 }
 /**
-* Move entity to a point (matches ID_ZC_HIGHJUMP in GameModePackets.cpp:25348-25366)
+* Move entity to a point (as the client does for ID_ZC_HIGHJUMP)
 *
 * @param {object} pkt - PACKET_ZC_HIGHJUMP
 */
@@ -475266,7 +475245,7 @@ function onEntityJump(pkt) {
 	}
 }
 /**
-* Fast relocation packet support (matches CGameMode::ReceiveFastMove -> AM_FASTMOVE)
+* Fast relocation packet support (as the client does: AM_FASTMOVE)
 *
 * @param {object} pkt - PACKET.ZC.FASTMOVE
 */
@@ -475280,7 +475259,7 @@ function onEntityFastMove(pkt) {
 }
 /**
 * Perform Entity Action with forced position relocation (knockback / slide)
-* Matches ID_ZC_NOTIFY_ACT_POSITION (GameModePackets.cpp:26828-26854):
+* As the client does for ID_ZC_NOTIFY_ACT_POSITION:
 * passes target cell into the queued damage message so knockback runs at hit impact via ST_DAMAGE.
 *
 * @param {object} pkt - PACKET.ZC.NOTIFY_ACT_POSITION
@@ -475343,8 +475322,8 @@ function onEntityResurect(pkt) {
 * @param {object} pkt - PACKET.ZC.NOTIFY_ACT
 */
 /**
-* CGameActor entering ST_DAMAGE (its attack or skill motion): AM_DELETE_MAGIC_TARGET to the actor its cast
-* aimed at (hitTargetAid, set by LaunchSkillCastEffect), so the lock-on circle goes as the skill is released
+* An actor entering ST_DAMAGE (its attack or skill motion): AM_DELETE_MAGIC_TARGET to the actor its cast
+* aimed at (hitTargetAid, set when the cast starts), so the lock-on circle goes as the skill is released
 *
 * @param {Entity} srcEntity
 */
@@ -475355,7 +475334,7 @@ function deleteMagicTarget(srcEntity) {
 	}
 }
 /**
-* CPc::SetState(GetSkillActionInfo2's motion) for a skill class's state 60-81 (the Druids', the Alitea's...): its
+* The state set from the skill action's motion for a skill class's state 60-81 (the Druids', the Alitea's...): its
 * frame sequence (StatePose's skillClassPose), no SetAction, then the ready-to-fight stand when the sequence's
 * deadline passes (isMotionFinished; Ragexe cycles ATTACKWAIT after Flip Flap, 2026-12-15)
 *
@@ -475394,7 +475373,7 @@ function poseAction(entity, pose) {
 	return typeof pose.action === "number" ? pose.action : entity.ACTION[pose.action];
 }
 /**
-* A skill class's frame sequence ends at its deadline (CRenderObject::ProcessMotion: frameSequenceActive 0,
+* A skill class's frame sequence ends at its deadline (frameSequenceActive 0,
 * isMotionFinished), cast or use alike: the actor then stands ready to fight. A pose without a deadline, or with
 * none (the tree's), keeps its last frame. setAction drops this follow-up when another action comes first.
 *
@@ -475413,7 +475392,7 @@ function readyAtDeadline(entity, pose) {
 	});
 }
 /**
-* The skill's default action: CPc::JobActionBase(ST_SKILL)'s attack action for the Doram and the Druids, the
+* The skill's default action: the attack action for the Doram and the Druids, the
 * Monk's stand, else the skill action
 *
 * @param {Entity} entity
@@ -477049,7 +477028,7 @@ function addStateEffect(AID, OldState, NewState, Status, EffectId) {
 }
 /**
 * ZC_EQUIPMENT_EFFECT: a unit's hat effects and costume footprints (PCs, monsters, NPCs, any unit
-* rAthena's hateffect gives them to). The client's CGameActor::ReceiveStatusChangeList takes each as
+* rAthena's hateffect gives them to). The client takes each as
 * EFST_HEAD_EQUIPMENT_EFFECT: SetStackedEffect(id + EF_HAT_EFFECT_BASE), with HatEffect_F's answers.
 */
 function onHatEffects(pkt) {
@@ -477079,8 +477058,8 @@ function processBlockStatus(entity, pkt) {
 * Initialize
 */
 /**
-* Soul link and the soul statuses (CGameActor::SendMsg EFST_SOULLINK..EFST_SOULGOLEM): on the player, the world
-* darkens (CWeatherEffect::StartDarken) and stops darkening when it ends. Every actor linked glows (EF_ASURABODY,
+* Soul link and the soul statuses (EFST_SOULLINK..EFST_SOULGOLEM): on the player, the world
+* darkens and stops darkening when it ends. Every actor linked glows (EF_ASURABODY,
 * launched when the link lands) until it ends.
 *
 * @param {Entity} entity
@@ -477328,7 +477307,7 @@ var init_Entity = __esmMin((() => {
 	*/
 	/**
 	* the statuses onEntityStatusChange draws itself: its cases, and the rows of StatusEffectTable whose status has no
-	* CEfstAction (a status with one is the client's: EfstActions.js)
+	* a skill status action (a status with one is the client's: EfstActions.js)
 	*/
 	setRoBrowserStatusIds([
 		StatusConst_default.CLAIRVOYANCE,
@@ -478658,7 +478637,7 @@ var init_ItemListWindowSelection = __esmMin((() => {
 }));
 // src/UI/Components/MergeItem/MergeItemGrid.js
 /**
-* FitToGrid: the window's size for the one asked, whole cells from 5 to 10
+* The window's size for the one asked, whole cells from 5 to 10
 * columns and 3 to 6 rows
 *
 * @param {number} width
@@ -478681,7 +478660,7 @@ function fitToGrid(width, height) {
 	};
 }
 /**
-* UpdateScroll: the rows the grid can scroll by. The client counts
+* The rows the grid can scroll by. The client counts
 * floor(items / columns) + 1 rows, one more than needed when the items fill
 * their last row, and none when they don't fill the first; here it's the
 * rows the items take.
@@ -478695,7 +478674,7 @@ function scrollMax(itemCount, columns, rows) {
 	return Math.max(0, Math.ceil(itemCount / columns) - rows);
 }
 /**
-* ItemAt: the item whose icon circle is under (x, y), in the window. Only
+* The item whose icon circle is under (x, y), in the window. Only
 * the rows shown count: below them, the client's test would find the next
 * row scrolled out of sight.
 *
@@ -478763,7 +478742,7 @@ var init_MergeItem$2 = __esmMin((() => {
 // src/UI/Components/MergeItem/MergeItem.css?raw
 var MergeItem_default$1;
 var init_MergeItem$1 = __esmMin((() => {
-	MergeItem_default$1 = "/*\r\n * CMergeItemWnd: a UIFrameWnd drawn by its Paint. The size follows the grid\r\n * of 35px cells (FitToGrid), so JS sets it and moves the pieces that hang\r\n * off the right and bottom edges.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#MergeItem {\r\n	position: relative;\r\n	width: 195px;\r\n	height: 155px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n/* FillRegion(0, 17, width, height) in colorchip.bmp (2, 2): white */\r\n#MergeItem .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#MergeItem .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#MergeItem .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	background-repeat: repeat-x;\r\n}\r\n#MergeItem .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#MergeItem .titlebar .left {\r\n	left: 0;\r\n}\r\n#MergeItem .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#MergeItem .titlebar .right {\r\n	right: 0;\r\n}\r\n/* sys_base_off drawn at (3, 3); AddCloseButton at (width - 14, 3) */\r\n#MergeItem .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#MergeItem .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#MergeItem .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 18px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* DrawItemSlotFrame: itemwin_mid.bmp at each cell of the grid */\r\n#MergeItem .slot {\r\n	position: absolute;\r\n	width: 32px;\r\n	height: 32px;\r\n	pointer-events: none;\r\n}\r\n\r\n/* DrawItemAndQuantity at (cell + 5, cell + 2) */\r\n#MergeItem .item {\r\n	position: absolute;\r\n	width: 35px;\r\n	height: 35px;\r\n	pointer-events: none;\r\n}\r\n#MergeItem .item .icon {\r\n	position: absolute;\r\n	left: 5px;\r\n	top: 2px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The amount in black over white copies one pixel around it, at x + 14\r\n   (x below 1000) and y + 15 from the icon */\r\n#MergeItem .item .amount {\r\n	position: absolute;\r\n	top: 17px;\r\n	font-size: 11px;\r\n	line-height: 13px;\r\n	white-space: nowrap;\r\n	text-shadow:\r\n		1px 0 white,\r\n		-1px 0 white,\r\n		0 1px white,\r\n		0 -1px white;\r\n}\r\n/* The check box, at (cell, cell + 20) */\r\n#MergeItem .item .check {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 20px;\r\n	width: 10px;\r\n	height: 10px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* DrawButtonBar(2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */\r\n#MergeItem .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 29px;\r\n}\r\n#MergeItem .btnbar .piece {\r\n	width: 21px;\r\n	height: 29px;\r\n}\r\n#MergeItem .btnbar .left {\r\n	left: 0;\r\n}\r\n#MergeItem .btnbar .mid {\r\n	left: 21px;\r\n	right: 21px;\r\n	width: auto;\r\n}\r\n#MergeItem .btnbar .right {\r\n	right: 0;\r\n}\r\n\r\n/* OK at (width - 110, height - 25), cancel at (width - 60, height - 25) */\r\n#MergeItem .btn {\r\n	position: absolute;\r\n	bottom: 5px;\r\n	width: 42px;\r\n	height: 20px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#MergeItem .btn.ok {\r\n	right: 68px;\r\n}\r\n#MergeItem .btn.cancel {\r\n	right: 18px;\r\n}\r\n\r\n/* The scroll bar at (width - 15, 17), height - 38 high, drawn only when the\r\n   items don't fit */\r\n#MergeItem .scroll {\r\n	position: absolute;\r\n	top: 17px;\r\n	right: 2px;\r\n	width: 13px;\r\n	bottom: 21px;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n	visibility: hidden;\r\n}\r\n#MergeItem .scroll.on {\r\n	visibility: visible;\r\n}\r\n#MergeItem .scroll .spacer {\r\n	width: 1px;\r\n}\r\n\r\n/* UIResizer at (width - 15, height - 15) */\r\n#MergeItem .resizer {\r\n	position: absolute;\r\n	right: -1px;\r\n	bottom: -1px;\r\n	width: 16px;\r\n	height: 16px;\r\n	background-repeat: no-repeat;\r\n	cursor: nwse-resize;\r\n}\r\n\r\n/* CMode::ShowTooltip: a UITransBalloonText, 0x88000000 behind a 0x5C5C5C\r\n   rim, the text with a black shadow */\r\n#MergeItem .tooltip {\r\n	position: fixed;\r\n	display: none;\r\n	z-index: 10;\r\n	line-height: 15px;\r\n	padding: 4px 5px 2px;\r\n	white-space: pre;\r\n	border: 1px solid #5c5c5c;\r\n	border-radius: 3px;\r\n	background: rgba(0, 0, 0, 0.533);\r\n	color: white;\r\n	text-shadow: 1px 1px 0 black;\r\n	pointer-events: none;\r\n}\r\n";
+	MergeItem_default$1 = "/*\r\n * The merge item window, drawn by its paint. The size follows the grid\r\n * of 35px cells (FitToGrid), so JS sets it and moves the pieces that hang\r\n * off the right and bottom edges.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#MergeItem {\r\n	position: relative;\r\n	width: 195px;\r\n	height: 155px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n/* FillRegion(0, 17, width, height) in colorchip.bmp (2, 2): white */\r\n#MergeItem .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n}\r\n\r\n/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#MergeItem .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#MergeItem .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	background-repeat: repeat-x;\r\n}\r\n#MergeItem .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#MergeItem .titlebar .left {\r\n	left: 0;\r\n}\r\n#MergeItem .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#MergeItem .titlebar .right {\r\n	right: 0;\r\n}\r\n/* sys_base_off drawn at (3, 3); AddCloseButton at (width - 14, 3) */\r\n#MergeItem .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#MergeItem .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#MergeItem .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 18px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* The item slot frame: itemwin_mid.bmp at each cell of the grid */\r\n#MergeItem .slot {\r\n	position: absolute;\r\n	width: 32px;\r\n	height: 32px;\r\n	pointer-events: none;\r\n}\r\n\r\n/* DrawItemAndQuantity at (cell + 5, cell + 2) */\r\n#MergeItem .item {\r\n	position: absolute;\r\n	width: 35px;\r\n	height: 35px;\r\n	pointer-events: none;\r\n}\r\n#MergeItem .item .icon {\r\n	position: absolute;\r\n	left: 5px;\r\n	top: 2px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The amount in black over white copies one pixel around it, at x + 14\r\n   (x below 1000) and y + 15 from the icon */\r\n#MergeItem .item .amount {\r\n	position: absolute;\r\n	top: 17px;\r\n	font-size: 11px;\r\n	line-height: 13px;\r\n	white-space: nowrap;\r\n	text-shadow:\r\n		1px 0 white,\r\n		-1px 0 white,\r\n		0 1px white,\r\n		0 -1px white;\r\n}\r\n/* The check box, at (cell, cell + 20) */\r\n#MergeItem .item .check {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 20px;\r\n	width: 10px;\r\n	height: 10px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* Button bar (2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */\r\n#MergeItem .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 29px;\r\n}\r\n#MergeItem .btnbar .piece {\r\n	width: 21px;\r\n	height: 29px;\r\n}\r\n#MergeItem .btnbar .left {\r\n	left: 0;\r\n}\r\n#MergeItem .btnbar .mid {\r\n	left: 21px;\r\n	right: 21px;\r\n	width: auto;\r\n}\r\n#MergeItem .btnbar .right {\r\n	right: 0;\r\n}\r\n\r\n/* OK at (width - 110, height - 25), cancel at (width - 60, height - 25) */\r\n#MergeItem .btn {\r\n	position: absolute;\r\n	bottom: 5px;\r\n	width: 42px;\r\n	height: 20px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#MergeItem .btn.ok {\r\n	right: 68px;\r\n}\r\n#MergeItem .btn.cancel {\r\n	right: 18px;\r\n}\r\n\r\n/* The scroll bar at (width - 15, 17), height - 38 high, drawn only when the\r\n   items don't fit */\r\n#MergeItem .scroll {\r\n	position: absolute;\r\n	top: 17px;\r\n	right: 2px;\r\n	width: 13px;\r\n	bottom: 21px;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n	visibility: hidden;\r\n}\r\n#MergeItem .scroll.on {\r\n	visibility: visible;\r\n}\r\n#MergeItem .scroll .spacer {\r\n	width: 1px;\r\n}\r\n\r\n/* The client's resize handle at (width - 15, height - 15) */\r\n#MergeItem .resizer {\r\n	position: absolute;\r\n	right: -1px;\r\n	bottom: -1px;\r\n	width: 16px;\r\n	height: 16px;\r\n	background-repeat: no-repeat;\r\n	cursor: nwse-resize;\r\n}\r\n\r\n/* The tooltip: a translucent balloon, 0x88000000 behind a 0x5C5C5C\r\n   rim, the text with a black shadow */\r\n#MergeItem .tooltip {\r\n	position: fixed;\r\n	display: none;\r\n	z-index: 10;\r\n	line-height: 15px;\r\n	padding: 4px 5px 2px;\r\n	white-space: pre;\r\n	border: 1px solid #5c5c5c;\r\n	border-radius: 3px;\r\n	background: rgba(0, 0, 0, 0.533);\r\n	color: white;\r\n	text-shadow: 1px 1px 0 black;\r\n	pointer-events: none;\r\n}\r\n";
 }));
 // src/UI/Components/MergeItem/MergeItem.js
 /**
@@ -478778,7 +478757,7 @@ function loadBitmap$1(path) {
 }
 /**
 * The check box under (x, y): the 12px strip at the bottom of its cell
-* (a UICheckBox 120x12, which later boxes cover from their own cell)
+* (a 120x12 check box, which later boxes cover from their own cell)
 *
 * @param {number} x
 * @param {number} y
@@ -478886,7 +478865,7 @@ var init_MergeItem = __esmMin((() => {
 	};
 	/**
 	* Open the window on the server's list of inventory indexes
-	* (CGameMode::ReceiveWindow227Entries, UM_SETINFO)
+	* (UM_SETINFO)
 	*
 	* @param {Array<number>} indexes
 	*/
@@ -478928,7 +478907,7 @@ var init_MergeItem = __esmMin((() => {
 		_entries = [];
 	};
 	/**
-	* RequestMerge: the checked stacks, at least two, in the server's order
+	* The checked stacks, at least two, in the server's order
 	*
 	* @return {boolean} sent
 	*/
@@ -478944,7 +478923,7 @@ var init_MergeItem = __esmMin((() => {
 		return true;
 	};
 	/**
-	* ZC_ACK_MERGE_ITEM (CGameMode::ReceiveWindow227Result): the merged stack
+	* ZC_ACK_MERGE_ITEM: the merged stack
 	* takes the total, and the window closes whatever the result
 	*
 	* @param {object} pkt
@@ -478963,8 +478942,8 @@ var init_MergeItem = __esmMin((() => {
 		if (this.__active) this.remove();
 	};
 	/**
-	* OnLBtnDown: the icon's circle toggles its box, as the box itself does;
-	* with Ctrl, SelectSameItems
+	* A left click: the icon's circle toggles its box, as the box itself does;
+	* with Ctrl, selecting the same items
 	*
 	* @param {number} x
 	* @param {number} y
@@ -478978,7 +478957,7 @@ var init_MergeItem = __esmMin((() => {
 		this.drawChecks();
 	};
 	/**
-	* OnMouseHover: "<name> : <amount> ea" over the icon
+	* On hover: "<name> : <amount> ea" over the icon
 	*
 	* @param {MouseEvent} event
 	*/
@@ -479021,7 +479000,7 @@ var init_MergeItem = __esmMin((() => {
 		this.scrollTo(_scrollRow);
 	};
 	/**
-	* UIResizer: drag the corner, the window snaps to the grid as it goes
+	* The resize handle: drag the corner, the window snaps to the grid as it goes
 	*
 	* @param {HTMLElement} handle
 	*/
@@ -479044,7 +479023,7 @@ var init_MergeItem = __esmMin((() => {
 		});
 	};
 	/**
-	* UpdateScroll: keep the first row shown in range and the bar in step
+	* Keep the first row shown in range and the bar in step
 	*
 	* @param {number} row
 	*/
@@ -479126,7 +479105,7 @@ var init_MergeItem = __esmMin((() => {
 }));
 // src/UI/Components/ItemParamChange/ItemParamChangeLogic.js
 /**
-* CTableStorage::LoadTokens with '#' separators: the values of a table file,
+* The tokens of a table file with '#' separators: the values of a table file,
 * without blank tokens and // comments
 *
 * @param {string} text
@@ -479171,7 +479150,7 @@ function wornAt(item) {
 /**
 * The ATK and DEF before and after, and which way each goes
 *
-* SumEquippedStats adds the worn items' values once each; the item chosen
+* The worn items' values are added once each; the item chosen
 * (UM_PARAM) displaces every distinct worn item in its slots, or only the
 * first matching item when its slot mask represents alternative slots (such
 * as either accessory slot).
@@ -479218,7 +479197,7 @@ function compare(worn, itemId, { params, slots }) {
 	};
 }
 /**
-* DrawParamChangeArrow: up, level or down
+* The param change arrow: up, level or down
 *
 * @param {number} before
 * @param {number} after
@@ -479246,7 +479225,7 @@ var init_ItemParamChange$2 = __esmMin((() => {
 // src/UI/Components/ItemParamChange/ItemParamChange.css?raw
 var ItemParamChange_default$1;
 var init_ItemParamChange$1 = __esmMin((() => {
-	ItemParamChange_default$1 = "#ItemParamChange {\r\n	position: relative;\r\n	width: 280px;\r\n	height: 34px;\r\n	cursor: default;\r\n	user-select: none;\r\n}\r\n/* DrawBorder: sysbox corners, edges tiled every 14px, the inside filled */\r\n#ItemParamChange .box {\r\n	position: absolute;\r\n	background-repeat: repeat;\r\n}\r\n#ItemParamChange .lu {\r\n	left: 0;\r\n	top: 0;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n#ItemParamChange .mu {\r\n	left: 14px;\r\n	top: 0;\r\n	width: 252px;\r\n	height: 14px;\r\n}\r\n#ItemParamChange .ru {\r\n	right: 0;\r\n	top: 0;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n#ItemParamChange .lm {\r\n	left: 0;\r\n	top: 14px;\r\n	width: 14px;\r\n	height: 6px;\r\n}\r\n#ItemParamChange .mm {\r\n	left: 14px;\r\n	top: 14px;\r\n	width: 252px;\r\n	height: 6px;\r\n	background-color: #ffffff;\r\n}\r\n#ItemParamChange .rm {\r\n	right: 0;\r\n	top: 14px;\r\n	width: 14px;\r\n	height: 6px;\r\n}\r\n#ItemParamChange .ld {\r\n	left: 0;\r\n	bottom: 0;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n#ItemParamChange .md {\r\n	left: 14px;\r\n	bottom: 0;\r\n	width: 252px;\r\n	height: 14px;\r\n}\r\n#ItemParamChange .rd {\r\n	right: 0;\r\n	bottom: 0;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n/* DrawTextAt(x, 10), 12px, black: GDI puts the glyphs 1px lower than CSS */\r\n#ItemParamChange .text {\r\n	position: absolute;\r\n	top: 11px;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	line-height: 14px;\r\n	color: #000000;\r\n	white-space: nowrap;\r\n}\r\n/* DrawParamChangeArrow: from y 11 to 19 */\r\n#ItemParamChange .arrow {\r\n	position: absolute;\r\n	top: 11px;\r\n	overflow: visible;\r\n}\r\n#ItemParamChange .arrow.up polygon {\r\n	fill: #ff0000;\r\n}\r\n#ItemParamChange .arrow.same polygon {\r\n	fill: #505050;\r\n}\r\n#ItemParamChange .arrow.down polygon {\r\n	fill: #0000ff;\r\n}\r\n";
+	ItemParamChange_default$1 = "#ItemParamChange {\r\n	position: relative;\r\n	width: 280px;\r\n	height: 34px;\r\n	cursor: default;\r\n	user-select: none;\r\n}\r\n/* The border: sysbox corners, edges tiled every 14px, the inside filled */\r\n#ItemParamChange .box {\r\n	position: absolute;\r\n	background-repeat: repeat;\r\n}\r\n#ItemParamChange .lu {\r\n	left: 0;\r\n	top: 0;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n#ItemParamChange .mu {\r\n	left: 14px;\r\n	top: 0;\r\n	width: 252px;\r\n	height: 14px;\r\n}\r\n#ItemParamChange .ru {\r\n	right: 0;\r\n	top: 0;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n#ItemParamChange .lm {\r\n	left: 0;\r\n	top: 14px;\r\n	width: 14px;\r\n	height: 6px;\r\n}\r\n#ItemParamChange .mm {\r\n	left: 14px;\r\n	top: 14px;\r\n	width: 252px;\r\n	height: 6px;\r\n	background-color: #ffffff;\r\n}\r\n#ItemParamChange .rm {\r\n	right: 0;\r\n	top: 14px;\r\n	width: 14px;\r\n	height: 6px;\r\n}\r\n#ItemParamChange .ld {\r\n	left: 0;\r\n	bottom: 0;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n#ItemParamChange .md {\r\n	left: 14px;\r\n	bottom: 0;\r\n	width: 252px;\r\n	height: 14px;\r\n}\r\n#ItemParamChange .rd {\r\n	right: 0;\r\n	bottom: 0;\r\n	width: 14px;\r\n	height: 14px;\r\n}\r\n/* Text at (x, 10), 12px, black: GDI puts the glyphs 1px lower than CSS */\r\n#ItemParamChange .text {\r\n	position: absolute;\r\n	top: 11px;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	line-height: 14px;\r\n	color: #000000;\r\n	white-space: nowrap;\r\n}\r\n/* The param change arrow: from y 11 to 19 */\r\n#ItemParamChange .arrow {\r\n	position: absolute;\r\n	top: 11px;\r\n	overflow: visible;\r\n}\r\n#ItemParamChange .arrow.up polygon {\r\n	fill: #ff0000;\r\n}\r\n#ItemParamChange .arrow.same polygon {\r\n	fill: #505050;\r\n}\r\n#ItemParamChange .arrow.down polygon {\r\n	fill: #0000ff;\r\n}\r\n";
 }));
 // src/UI/Components/ItemParamChange/ItemParamChange.js
 /**
@@ -479856,7 +479835,7 @@ function onSwitchEquipRemove(pkt) {
 	}
 }
 /**
-* The stacks that can be merged (CGameMode::ReceiveWindow227Entries): none
+* The stacks that can be merged: none
 * gives up at once, else the merge window opens on them
 *
 * @param {object} pkt - PACKET.ZC.MERGE_ITEM_OPEN
@@ -479870,7 +479849,7 @@ function onMergeItemOpen(pkt) {
 	MergeItem_default.open(pkt.indexes);
 }
 /**
-* The merge's result (CGameMode::ReceiveWindow227Result)
+* The merge's result
 *
 * @param {object} pkt - PACKET.ZC.ACK_MERGE_ITEM
 */
@@ -480807,7 +480786,7 @@ var init_Storage = __esmMin((() => {
 /**
 * DB/Skills/SkillScale.js
 *
-* GetSkillScale (skillinfo_f.lub): a skill's warning area in cells at a level, from
+* (skillinfo_f.lub): a skill's warning area in cells at a level, from
 * SKILL_INFO_LIST[skill].SkillScale[level].x / .y, 0 x 0 when the skill or level has none.
 *
 * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -480839,7 +480818,7 @@ function getSkillScale(skillInfo, skillId, level) {
 	return [Math.trunc(Number(x)) || 0, Math.trunc(Number(y)) || 0];
 }
 /**
-* SpawnSkillWarningPlanes' cells: width x height from (x - width / 2, y - height / 2), by column then row
+* The cells of a skill's warning planes: width x height from (x - width / 2, y - height / 2), by column then row
 *
 * @param {number} x - the packet's cell
 * @param {number} y
@@ -482020,8 +481999,8 @@ function onSpiritSphere(pkt) {
 	}
 }
 /**
-* CGameMode::ReceiveSoulEnergy (GameModePackets.cpp): the soul spheres around a Soul Reaper or Soul Ascetic,
-* EF_SOUL_COLLECT (CSoulCollectEffect) with the count as its level, opened again on every change
+* The soul spheres around a Soul Reaper or Soul Ascetic,
+* EF_SOUL_COLLECT with the count as its level, opened again on every change
 *
 * @param {object} pkt - PACKET.ZC.SOULENERGY
 */
@@ -482045,8 +482024,8 @@ function onSoulEnergy(pkt) {
 }
 /**
 * ZC_SKILL_SCALE (ZC_EF_WARNING_PLANE, sent with a cast the server marks ShowScale):
-* CGameMode::SpawnSkillWarningPlanes. A red warning square on every cell of the skill's
-* GetSkillScale area (width x height cells centred on the packet's cell), on the caster
+* A red warning square on every cell of the skill's
+* The skill's scale area (width x height cells centred on the packet's cell), on the caster
 * (EF_WARNING_PLANE), for the packet's duration.
 *
 * @param {object} pkt - PACKET.ZC.SKILL_SCALE
@@ -483077,7 +483056,7 @@ var init_MemorialDungeon$3 = __esmMin((() => {
 // src/UI/Components/MemorialDungeon/MemorialDungeon.css?raw
 var MemorialDungeon_default$1;
 var init_MemorialDungeon$2 = __esmMin((() => {
-	MemorialDungeon_default$1 = "/*\r\n * UIMemorialDunWnd: 200x150 (UIWindowMgr::MakeWindow), white below the\r\n * title bar and a 0x8E8E8E rim with cut corners, drawn over the title bar\r\n * (its Paint).\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#MemorialDungeon {\r\n	position: relative;\r\n	width: 200px;\r\n	height: 150px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n}\r\n\r\n#MemorialDungeon .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 200px;\r\n	height: 17px;\r\n}\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#MemorialDungeon .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#MemorialDungeon .titlebar .left {\r\n	left: 0;\r\n}\r\n#MemorialDungeon .titlebar .mid {\r\n	left: 12px;\r\n	width: 176px;\r\n}\r\n#MemorialDungeon .titlebar .right {\r\n	left: 188px;\r\n}\r\n/* AddBaseButton at (3, 3), AddCloseButton at (width - 14, 3) */\r\n#MemorialDungeon .titlebar .base {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#MemorialDungeon .titlebar .close {\r\n	left: 186px;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4): its capitals\r\n   from y 6 to 14, as Ragexe draws them */\r\n#MemorialDungeon .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 168px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n#MemorialDungeon .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 200px;\r\n	height: 133px;\r\n	background-color: white;\r\n	border-radius: 0 0 2px 2px;\r\n}\r\n\r\n#MemorialDungeon .frame {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 200px;\r\n	height: 150px;\r\n	box-sizing: border-box;\r\n	border: 1px solid #8e8e8e;\r\n	border-radius: 2px;\r\n	pointer-events: none;\r\n}\r\n\r\n/* DrawTextAt / DrawColoredText (x, y): the GDI cell's top at y, its\r\n   capitals from y + 3, as Ragexe draws them */\r\n#MemorialDungeon .line {\r\n	position: absolute;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	white-space: pre;\r\n}\r\n";
+	MemorialDungeon_default$1 = "/*\r\n * The memorial dungeon window: 200x150, white below the\r\n * title bar and a 0x8E8E8E rim with cut corners, drawn over the title bar.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#MemorialDungeon {\r\n	position: relative;\r\n	width: 200px;\r\n	height: 150px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n}\r\n\r\n#MemorialDungeon .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 200px;\r\n	height: 17px;\r\n}\r\n/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#MemorialDungeon .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#MemorialDungeon .titlebar .left {\r\n	left: 0;\r\n}\r\n#MemorialDungeon .titlebar .mid {\r\n	left: 12px;\r\n	width: 176px;\r\n}\r\n#MemorialDungeon .titlebar .right {\r\n	left: 188px;\r\n}\r\n/* the base button at (3, 3), the close button at (width - 14, 3) */\r\n#MemorialDungeon .titlebar .base {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#MemorialDungeon .titlebar .close {\r\n	left: 186px;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4): its capitals\r\n   from y 6 to 14, as Ragexe draws them */\r\n#MemorialDungeon .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 168px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n#MemorialDungeon .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 200px;\r\n	height: 133px;\r\n	background-color: white;\r\n	border-radius: 0 0 2px 2px;\r\n}\r\n\r\n#MemorialDungeon .frame {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 200px;\r\n	height: 150px;\r\n	box-sizing: border-box;\r\n	border: 1px solid #8e8e8e;\r\n	border-radius: 2px;\r\n	pointer-events: none;\r\n}\r\n\r\n/* Text at (x, y): the GDI cell's top at y, its\r\n   capitals from y + 3, as Ragexe draws them */\r\n#MemorialDungeon .line {\r\n	position: absolute;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	white-space: pre;\r\n}\r\n";
 }));
 // src/UI/Components/MemorialDungeon/MemorialDungeon.js
 /**
@@ -483146,7 +483125,7 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 	MemorialDungeon = new GUIComponent("MemorialDungeon", MemorialDungeon_default$1);
 	MemorialDungeon.render = () => MemorialDungeon_default$2;
 	/**
-	* The dungeon, as CSession keeps it
+	* The dungeon, as the client keeps it
 	*/
 	MemorialDungeon.info = {
 		name: "",
@@ -483156,16 +483135,15 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 		state: MEMORIAL_STATE.WAITING
 	};
 	/**
-	* g_session.memorialWindowOpen: shown again after a map change
+	* Whether the window is shown again after a map change
 	*/
 	MemorialDungeon.windowOpen = false;
 	/**
-	* The window exists (shown or hidden by its close button), as the client's
-	* g_windowMgr.memorialDunWnd
+	* The window exists (shown or hidden by its close button), as in the client
 	*/
 	MemorialDungeon.created = false;
 	/**
-	* g_session.memorialWindowX/Y, null until moved
+	* Where the window was left, null until moved
 	*/
 	MemorialDungeon.position = null;
 	_destroyButton = null;
@@ -483193,7 +483171,7 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 		this.refresh();
 	};
 	/**
-	* UIMemorialDunWnd::Move: remember where it was left
+	* Remember where it was left
 	*/
 	MemorialDungeon.onDragEnd = function onDragEnd() {
 		this.position = {
@@ -483202,7 +483180,7 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 		};
 	};
 	/**
-	* UIWindowMgr::MakeWindow(WID_MEMORIALDUNWND): no window without a dungeon;
+	* Makes the window: no window without a dungeon;
 	* placed where it was left, or at (0, 310), when first made
 	*
 	* @return {object|null} the window, null when there is no dungeon
@@ -483233,7 +483211,7 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 	};
 	/**
 	* CloseWindow(WID_MEMORIALDUNWND): destroyed, its dungeon forgotten
-	* (ResetDungeonInfo), and not made again on the next map
+	* and not made again on the next map
 	*/
 	MemorialDungeon.close = function close() {
 		this.windowOpen = false;
@@ -483247,7 +483225,7 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 	};
 	/**
 	* A map change destroys every window; the client makes this one again when
-	* it was open (CGameMode::OnInit)
+	* it was open
 	*/
 	MemorialDungeon.onMapLoaded = function onMapLoaded() {
 		this.created = false;
@@ -483265,7 +483243,7 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 		else this.append();
 	};
 	/**
-	* UM_REFRESH: UIMemorialDunWnd::ArrangeButtons, then its Paint
+	* UM_REFRESH: the buttons are arranged, then it is painted
 	*/
 	MemorialDungeon.refresh = function refresh() {
 		if (!this.__active) return;
@@ -483300,7 +483278,7 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 }));
 // src/Engine/MapEngine/MemorialDungeon.js
 /**
-* UIM_PUSHINTOCHATHISTORY with 0x64FFFF
+* pushed into the chat history with 0x64FFFF
 */
 function notice$2([name, id]) {
 	ChatBox_default.addText(DB.getClientMessage(name, id, ""), null, ChatBox_default.FILTER.PUBLIC_LOG, "#FFFF64");
@@ -483309,7 +483287,7 @@ function refresh$2() {
 	if (MemorialDungeon_default.ensure()) MemorialDungeon_default.refresh();
 }
 /**
-* CGameMode::ReceiveMemorialDungeonSubscriptionInfo: queued
+* Subscription info: queued
 *
 * @param {object} pkt - PACKET.ZC.MEMORIALDUNGEON_SUBSCRIPTION_INFO
 */
@@ -483321,7 +483299,7 @@ function onSubscriptionInfo(pkt) {
 	refresh$2();
 }
 /**
-* CGameMode::ReceiveMemorialDungeonSubscriptionNotify: a new place in the
+* Subscription notify: a new place in the
 * queue, or the reservation cancelled (below 0)
 *
 * @param {object} pkt - PACKET.ZC.MEMORIALDUNGEON_SUBSCRIPTION_NOTIFY
@@ -483339,7 +483317,7 @@ function onSubscriptionNotify(pkt) {
 	notice$2(MSI$5.CANCEL);
 }
 /**
-* CGameMode::ReceiveMemorialDungeonInfo: ready to enter until the entry
+* Dungeon info: ready to enter until the entry
 * deadline, or running until it is destroyed
 *
 * @param {object} pkt - PACKET.ZC.MEMORIALDUNGEON_INFO
@@ -483354,7 +483332,7 @@ function onInfo(pkt) {
 	if (info.state !== previous || previous !== MEMORIAL_STATE.IN_PROGRESS || MemorialDungeon_default.windowOpen) refresh$2();
 }
 /**
-* CGameMode::ReceiveMemorialDungeonNotify: a new entry deadline, or the end
+* Dungeon notify: a new entry deadline, or the end
 * of the dungeon
 *
 * @param {object} pkt - PACKET.ZC.MEMORIALDUNGEON_NOTIFY
@@ -483422,7 +483400,7 @@ function itemNameWidth(width, price, discounted) {
 	return width;
 }
 /**
-* UIMerchantItemShopWnd::Paint: a vendor's list gives the name what the
+* The merchant item shop's paint: a vendor's list gives the name what the
 * price " 1,000 " and "Z" leave of the window, at most 130.
 *
 * @param {number} windowWidth
@@ -483435,7 +483413,7 @@ function vendingNameWidth(windowWidth, priceText, measure = textWidth$1) {
 	return Math.min(windowWidth - used - 40 - 66, 130);
 }
 /**
-* UIWindow::DrawItemNameSegments: a name narrower than `width` stays on one
+* The item name segments: a name narrower than `width` stays on one
 * line. A longer one breaks character by character once the line has gone
 * past `width`, and the second line ends in "..." where the rest would
 * not fit.
@@ -483479,7 +483457,7 @@ function isOneEach(type) {
 	return ONE_EACH_TYPES.has(type);
 }
 /**
-* What UIItemPurchaseWnd's UM_DROP does with an item put in the purchase cart
+* What the purchase window's UM_DROP does with an item put in the purchase cart
 *
 * @param {object} deal
 * @param {number} deal.type - item type
@@ -483523,7 +483501,7 @@ function purchaseDrop({ type, requested, inCart, price, cartTotal, budget }) {
 	};
 }
 /**
-* Chat line for ZC_PC_PURCHASE_RESULT (CGameMode::ReceiveItem1718Result)
+* Chat line for ZC_PC_PURCHASE_RESULT
 *
 * @param {number} result
 * @return {{id: number, success: boolean}|null} message id, and whether it is the cyan
@@ -483594,7 +483572,7 @@ function sellResultMessage(result) {
 	}
 }
 /**
-* What UIMerchantItemPurchaseWnd's UM_DROP does with an item put in a vendor's cart, or,
+* What the vendor purchase window's UM_DROP does with an item put in a vendor's cart, or,
 * for a buying store, in the cart of items to sell
 *
 * @param {object} deal
@@ -483652,7 +483630,7 @@ function merchantDrop({ buyingStore, requested, inCart, limit, price, pending, z
 	};
 }
 /**
-* Chat line for ZC_PC_PURCHASE_RESULT_FROMMC (CGameMode::ReceiveEquipItemNotice): nothing on
+* Chat line for ZC_PC_PURCHASE_RESULT_FROMMC: nothing on
 * success; the arguments fill the message's %s and %d in order, a {message} one being
 * another message's text
 *
@@ -483743,7 +483721,7 @@ var init_NpcStore$2 = __esmMin((() => {
 // src/UI/Components/NpcStore/NpcStore.css?raw
 var NpcStore_default$1;
 var init_NpcStore$1 = __esmMin((() => {
-	NpcStore_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#NpcStore {\r\n	position: absolute;\r\n	top: 0px;\r\n	left: 0px;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n#NpcStore .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n	text-shadow: 1px 1px white;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n#NpcStore .titlebar .text {\r\n	position: relative;\r\n	top: 2px;\r\n	left: 15px;\r\n	white-space: nowrap;\r\n}\r\n#NpcStore .footer {\r\n	width: 100%;\r\n	height: 27px;\r\n	background-repeat: repeat-x;\r\n	background-color: transparent;\r\n	position: relative;\r\n	border-radius: 0px 0px 3px 3px;\r\n}\r\n#NpcStore .resize {\r\n	position: absolute;\r\n	right: 1px;\r\n	bottom: 1px;\r\n	width: 13px;\r\n	height: 13px;\r\n}\r\n#NpcStore .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	margin: 0;\r\n}\r\n#NpcStore .selectall {\r\n	display: inline-block;\r\n	vertical-align: 2px;\r\n	width: 10px;\r\n	height: 10px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n#NpcStore .ask_quantity {\r\n	padding-top: 7px;\r\n	padding-left: 20px;\r\n}\r\n\r\n/* Rows as UIItemShopWnd::Paint draws them: slot frames from (40, 17), 32px apart */\r\n#NpcStore .container {\r\n	padding-left: 40px;\r\n	border-right: 1px solid #ccc;\r\n	background: white;\r\n	background-repeat: repeat-y;\r\n	padding-right: 2px;\r\n	padding-top: 0;\r\n	padding-bottom: 10px;\r\n}\r\n#NpcStore .content {\r\n	overflow-y: auto;\r\n	overflow-x: hidden;\r\n	width: 100%;\r\n	height: 100%;\r\n	min-height: 65px;\r\n	background-color: transparent;\r\n	background-repeat: repeat-y;\r\n	background-attachment: local;\r\n}\r\n#NpcStore .content.contentAvailable {\r\n	background-repeat: repeat;\r\n	overflow-y: unset;\r\n}\r\n#NpcStore .content .item {\r\n	display: block;\r\n	position: relative;\r\n	height: 28px;\r\n	padding-top: 4px;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n}\r\n\r\n#NpcStore .content .item.selected {\r\n	background-color: #346ae180;\r\n}\r\n#NpcStore .content .item.itemAvailable {\r\n	display: block;\r\n	float: left;\r\n	width: 28px;\r\n	position: relative;\r\n	height: 28px;\r\n	padding-top: 4px;\r\n}\r\n#NpcStore .content .item.itemAvailable.selected {\r\n	background-color: transparent;\r\n}\r\n\r\n#NpcStore .content .item .icon {\r\n	position: absolute;\r\n	top: 4px;\r\n	left: 4px;\r\n	width: 24px;\r\n	height: 24px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#NpcStore .content .item .amount {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	top: 19px;\r\n	left: 18px;\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n	text-align: left;\r\n	text-shadow:\r\n		1px 0 white,\r\n		-1px 0 white,\r\n		0 1px white,\r\n		0 -1px white;\r\n}\r\n#NpcStore .content .item .amount.wide {\r\n	left: 4px;\r\n}\r\n/* Buying stores: \"%d ea.\" ends where \"  100,000,000Z\" (81px) would start before\r\n   width - 18, so the price never runs into it (UIMerchantItemShopWnd::Paint) */\r\n#NpcStore .content .item .amount.amountBuying {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	top: 12px;\r\n	left: auto;\r\n	font-size: 12px;\r\n	right: calc(100% - 141px);\r\n	line-height: 16px;\r\n	text-align: right;\r\n	text-shadow: -1px -1px white;\r\n	color: red;\r\n}\r\n#NpcStore .content .item .name {\r\n	position: absolute;\r\n	top: 12px;\r\n	left: 36px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	/* DrawShadowedText: a #E0E0E0 copy 1px right and down */\r\n	text-shadow: 1px 1px #e0e0e0;\r\n}\r\n/* Two lines start lineHeight / 2 higher and sit 13px apart (DrawItemNameSegments) */\r\n#NpcStore .content .item .name.wrapped {\r\n	top: 6px;\r\n}\r\n#NpcStore .content .item .name.wrapped > div {\r\n	height: 13px;\r\n}\r\n/* Fixed x whether the scroll bar shows or not: the price ends at 251 and the\r\n   \"Z\" at width - 18 = 262 (rows start at 40, so 211 and 222 into the row) */\r\n#NpcStore .content .item .price {\r\n	position: absolute;\r\n	top: 12px;\r\n	right: calc(100% - 211px);\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-align: right;\r\n}\r\n/* \" 45 Zeny\" ends at width - 18 */\r\n#NpcStore .content .item .price.zeny {\r\n	right: calc(100% - 222px);\r\n}\r\n#NpcStore .content .item .unity {\r\n	position: absolute;\r\n	top: 12px;\r\n	right: calc(100% - 222px);\r\n	width: 10px;\r\n	line-height: 16px;\r\n	text-align: right;\r\n}\r\n\r\n/* UIParaItemShopWnd::Paint (markets): slot frames from (30, 17), name at 70, price still at width - 18 */\r\n#NpcStore .InputWindow.market .container {\r\n	padding-left: 30px;\r\n}\r\n#NpcStore .InputWindow.market .content .item .name {\r\n	left: 40px;\r\n}\r\n#NpcStore .InputWindow.market .content .item .price {\r\n	right: calc(100% - 221px);\r\n}\r\n#NpcStore .InputWindow.market .content .item .unity {\r\n	right: calc(100% - 232px);\r\n}\r\n\r\n#NpcStore .footer .total,\r\n#NpcStore .footer .totalP,\r\n#NpcStore .footer .cashuser {\r\n	padding-left: 10px;\r\n	padding-top: 8px;\r\n}\r\n#NpcStore .footer .total,\r\n#NpcStore .footer .totalP,\r\n#NpcStore .footer .limitZeny {\r\n	padding-left: 10px;\r\n	padding-top: 8px;\r\n}\r\n#NpcStore .InputWindow,\r\n#NpcStore .OutputWindow,\r\n#NpcStore .AvailableItemsWindow,\r\n#NpcStore .PurchaseResult {\r\n	width: 280px;\r\n	position: absolute;\r\n	z-index: 50;\r\n	pointer-events: auto;\r\n}\r\n#NpcStore .btn.buy,\r\n#NpcStore .btn.sell {\r\n	position: absolute;\r\n	top: 4px;\r\n	right: 62px;\r\n}\r\n#NpcStore .btn.ok {\r\n	position: absolute;\r\n	top: 4px;\r\n	right: 20px;\r\n}\r\n#NpcStore .btn.cancel {\r\n	position: absolute;\r\n	top: 4px;\r\n	right: 15px;\r\n}\r\n\r\n#NpcStore .content .item .nameOverlay {\r\n	position: relative;\r\n	display: none;\r\n	top: -17px;\r\n	left: 0px;\r\n	background-color: rgba(0, 0, 0, 0.6);\r\n	text-shadow: 1px 1px black;\r\n	color: white;\r\n	padding: 5px;\r\n	white-space: nowrap;\r\n	font-size: 0.6rem;\r\n}\r\n#NpcStore .content .item:hover .nameOverlay {\r\n	display: table;\r\n}\r\n#NpcStore .content .item .nameOverlay {\r\n	display: none;\r\n}\r\n\r\n#NpcStore .content .item .currency_icon {\r\n	position: absolute;\r\n	top: 4px;\r\n	left: 170px;\r\n	width: 24px;\r\n	height: 24px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#NpcStore .content .item .currency_amount {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	top: 12px;\r\n	right: calc(100% - 215px);\r\n	line-height: 16px;\r\n	text-align: left;\r\n	text-shadow: -1px -1px white;\r\n}\r\n#NpcStore .content .item .currency_nameOverlay {\r\n	position: relative;\r\n	display: none;\r\n	top: -17px;\r\n	left: 0px;\r\n	background-color: rgba(0, 0, 0, 0.6);\r\n	text-shadow: 1px 1px black;\r\n	color: white;\r\n	padding: 5px;\r\n	white-space: nowrap;\r\n	font-size: 0.6rem;\r\n}\r\n#NpcStore .content .item:hover .currency_nameOverlay {\r\n	display: table;\r\n}\r\n#NpcStore .content .item .currency_nameOverlay {\r\n	display: none;\r\n}\r\n";
+	NpcStore_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#NpcStore {\r\n	position: absolute;\r\n	top: 0px;\r\n	left: 0px;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n#NpcStore .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n	text-shadow: 1px 1px white;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n#NpcStore .titlebar .text {\r\n	position: relative;\r\n	top: 2px;\r\n	left: 15px;\r\n	white-space: nowrap;\r\n}\r\n#NpcStore .footer {\r\n	width: 100%;\r\n	height: 27px;\r\n	background-repeat: repeat-x;\r\n	background-color: transparent;\r\n	position: relative;\r\n	border-radius: 0px 0px 3px 3px;\r\n}\r\n#NpcStore .resize {\r\n	position: absolute;\r\n	right: 1px;\r\n	bottom: 1px;\r\n	width: 13px;\r\n	height: 13px;\r\n}\r\n#NpcStore .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	margin: 0;\r\n}\r\n#NpcStore .selectall {\r\n	display: inline-block;\r\n	vertical-align: 2px;\r\n	width: 10px;\r\n	height: 10px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n#NpcStore .ask_quantity {\r\n	padding-top: 7px;\r\n	padding-left: 20px;\r\n}\r\n\r\n/* Rows as the client draws them: slot frames from (40, 17), 32px apart */\r\n#NpcStore .container {\r\n	padding-left: 40px;\r\n	border-right: 1px solid #ccc;\r\n	background: white;\r\n	background-repeat: repeat-y;\r\n	padding-right: 2px;\r\n	padding-top: 0;\r\n	padding-bottom: 10px;\r\n}\r\n#NpcStore .content {\r\n	overflow-y: auto;\r\n	overflow-x: hidden;\r\n	width: 100%;\r\n	height: 100%;\r\n	min-height: 65px;\r\n	background-color: transparent;\r\n	background-repeat: repeat-y;\r\n	background-attachment: local;\r\n}\r\n#NpcStore .content.contentAvailable {\r\n	background-repeat: repeat;\r\n	overflow-y: unset;\r\n}\r\n#NpcStore .content .item {\r\n	display: block;\r\n	position: relative;\r\n	height: 28px;\r\n	padding-top: 4px;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n}\r\n\r\n#NpcStore .content .item.selected {\r\n	background-color: #346ae180;\r\n}\r\n#NpcStore .content .item.itemAvailable {\r\n	display: block;\r\n	float: left;\r\n	width: 28px;\r\n	position: relative;\r\n	height: 28px;\r\n	padding-top: 4px;\r\n}\r\n#NpcStore .content .item.itemAvailable.selected {\r\n	background-color: transparent;\r\n}\r\n\r\n#NpcStore .content .item .icon {\r\n	position: absolute;\r\n	top: 4px;\r\n	left: 4px;\r\n	width: 24px;\r\n	height: 24px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#NpcStore .content .item .amount {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	top: 19px;\r\n	left: 18px;\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n	text-align: left;\r\n	text-shadow:\r\n		1px 0 white,\r\n		-1px 0 white,\r\n		0 1px white,\r\n		0 -1px white;\r\n}\r\n#NpcStore .content .item .amount.wide {\r\n	left: 4px;\r\n}\r\n/* Buying stores: \"%d ea.\" ends where \"  100,000,000Z\" (81px) would start before\r\n   width - 18, so the price never runs into it (as the vendor shop paints it) */\r\n#NpcStore .content .item .amount.amountBuying {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	top: 12px;\r\n	left: auto;\r\n	font-size: 12px;\r\n	right: calc(100% - 141px);\r\n	line-height: 16px;\r\n	text-align: right;\r\n	text-shadow: -1px -1px white;\r\n	color: red;\r\n}\r\n#NpcStore .content .item .name {\r\n	position: absolute;\r\n	top: 12px;\r\n	left: 36px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	/* The shadowed text: a #E0E0E0 copy 1px right and down */\r\n	text-shadow: 1px 1px #e0e0e0;\r\n}\r\n/* Two lines start lineHeight / 2 higher and sit 13px apart */\r\n#NpcStore .content .item .name.wrapped {\r\n	top: 6px;\r\n}\r\n#NpcStore .content .item .name.wrapped > div {\r\n	height: 13px;\r\n}\r\n/* Fixed x whether the scroll bar shows or not: the price ends at 251 and the\r\n   \"Z\" at width - 18 = 262 (rows start at 40, so 211 and 222 into the row) */\r\n#NpcStore .content .item .price {\r\n	position: absolute;\r\n	top: 12px;\r\n	right: calc(100% - 211px);\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-align: right;\r\n}\r\n/* \" 45 Zeny\" ends at width - 18 */\r\n#NpcStore .content .item .price.zeny {\r\n	right: calc(100% - 222px);\r\n}\r\n#NpcStore .content .item .unity {\r\n	position: absolute;\r\n	top: 12px;\r\n	right: calc(100% - 222px);\r\n	width: 10px;\r\n	line-height: 16px;\r\n	text-align: right;\r\n}\r\n\r\n/* The market shop (markets): slot frames from (30, 17), name at 70, price still at width - 18 */\r\n#NpcStore .InputWindow.market .container {\r\n	padding-left: 30px;\r\n}\r\n#NpcStore .InputWindow.market .content .item .name {\r\n	left: 40px;\r\n}\r\n#NpcStore .InputWindow.market .content .item .price {\r\n	right: calc(100% - 221px);\r\n}\r\n#NpcStore .InputWindow.market .content .item .unity {\r\n	right: calc(100% - 232px);\r\n}\r\n\r\n#NpcStore .footer .total,\r\n#NpcStore .footer .totalP,\r\n#NpcStore .footer .cashuser {\r\n	padding-left: 10px;\r\n	padding-top: 8px;\r\n}\r\n#NpcStore .footer .total,\r\n#NpcStore .footer .totalP,\r\n#NpcStore .footer .limitZeny {\r\n	padding-left: 10px;\r\n	padding-top: 8px;\r\n}\r\n#NpcStore .InputWindow,\r\n#NpcStore .OutputWindow,\r\n#NpcStore .AvailableItemsWindow,\r\n#NpcStore .PurchaseResult {\r\n	width: 280px;\r\n	position: absolute;\r\n	z-index: 50;\r\n	pointer-events: auto;\r\n}\r\n#NpcStore .btn.buy,\r\n#NpcStore .btn.sell {\r\n	position: absolute;\r\n	top: 4px;\r\n	right: 62px;\r\n}\r\n#NpcStore .btn.ok {\r\n	position: absolute;\r\n	top: 4px;\r\n	right: 20px;\r\n}\r\n#NpcStore .btn.cancel {\r\n	position: absolute;\r\n	top: 4px;\r\n	right: 15px;\r\n}\r\n\r\n#NpcStore .content .item .nameOverlay {\r\n	position: relative;\r\n	display: none;\r\n	top: -17px;\r\n	left: 0px;\r\n	background-color: rgba(0, 0, 0, 0.6);\r\n	text-shadow: 1px 1px black;\r\n	color: white;\r\n	padding: 5px;\r\n	white-space: nowrap;\r\n	font-size: 0.6rem;\r\n}\r\n#NpcStore .content .item:hover .nameOverlay {\r\n	display: table;\r\n}\r\n#NpcStore .content .item .nameOverlay {\r\n	display: none;\r\n}\r\n\r\n#NpcStore .content .item .currency_icon {\r\n	position: absolute;\r\n	top: 4px;\r\n	left: 170px;\r\n	width: 24px;\r\n	height: 24px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#NpcStore .content .item .currency_amount {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	top: 12px;\r\n	right: calc(100% - 215px);\r\n	line-height: 16px;\r\n	text-align: left;\r\n	text-shadow: -1px -1px white;\r\n}\r\n#NpcStore .content .item .currency_nameOverlay {\r\n	position: relative;\r\n	display: none;\r\n	top: -17px;\r\n	left: 0px;\r\n	background-color: rgba(0, 0, 0, 0.6);\r\n	text-shadow: 1px 1px black;\r\n	color: white;\r\n	padding: 5px;\r\n	white-space: nowrap;\r\n	font-size: 0.6rem;\r\n}\r\n#NpcStore .content .item:hover .currency_nameOverlay {\r\n	display: table;\r\n}\r\n#NpcStore .content .item .currency_nameOverlay {\r\n	display: none;\r\n}\r\n";
 }));
 // src/UI/Components/NpcStore/NpcStore.js
 /**
@@ -483818,7 +483796,7 @@ function prettyZeny(val, useStyle) {
 	return str;
 }
 /**
-* The item's name, wrapped to two lines as DrawWrappedItemName does
+* The item's name, wrapped to two lines as the client wraps it
 *
 * @param {Item} item
 * @param {number} width
@@ -483829,7 +483807,7 @@ function nameHTML$1(item, width) {
 	return `<div class="name${lines.length > 1 ? " wrapped" : ""}">` + lines.map((line) => `<div>${_escapeHTML(line)}</div>`).join("") + `</div>`;
 }
 /**
-* Counts of 1000 or more start at the icon's x, not 14px in (DrawItemAndQuantity)
+* Counts of 1000 or more start at the icon's x, not 14px in
 *
 * @param {number} count
 * @return {string} class to add
@@ -483839,7 +483817,7 @@ function wideCount(count) {
 }
 /**
 * The sell cart and a vendor's cart write " 45 Zeny" as one right-aligned text, every other
-* list puts a "Z" at width - 18 (UIItemSellWnd / UIMerchantItemPurchaseWnd ::Paint)
+* list puts a "Z" at width - 18
 *
 * @param {Element} content element
 * @return {boolean}
@@ -484749,7 +484727,7 @@ var init_VendingConfirm$2 = __esmMin((() => {
 // src/UI/Components/NpcStore/VendingConfirm.css?raw
 var VendingConfirm_default$1;
 var init_VendingConfirm$1 = __esmMin((() => {
-	VendingConfirm_default$1 = "/*\r\n * UIMerchantItemPurchaseMSGWnd: 300x150, drawn by ClearSurface (white),\r\n * DrawTitleBar and DrawButtonBar(2), with three UIStaticText lines.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#VendingConfirm {\r\n	position: relative;\r\n	width: 300px;\r\n	height: 150px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#VendingConfirm .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#VendingConfirm .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#VendingConfirm .piece {\r\n	position: absolute;\r\n	top: 0;\r\n}\r\n#VendingConfirm .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#VendingConfirm .titlebar .left,\r\n#VendingConfirm .btnbar .left {\r\n	left: 0;\r\n}\r\n#VendingConfirm .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#VendingConfirm .titlebar .right,\r\n#VendingConfirm .btnbar .right {\r\n	right: 0;\r\n}\r\n#VendingConfirm .mid ui-image {\r\n	width: 100%;\r\n}\r\n/* The title, a UIStaticText at (16, 2) with a white shadow. A UIStaticText's text\r\n   lands 1px lower than in a 15px CSS line box, so each box sits 1px down */\r\n#VendingConfirm .titlebar .title {\r\n	position: absolute;\r\n	left: 16px;\r\n	top: 3px;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* UIStaticText lines at (10, 20), (10, 40) and (10, 60) */\r\n#VendingConfirm .line {\r\n	position: absolute;\r\n	left: 10px;\r\n	width: 200px;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	white-space: nowrap;\r\n}\r\n#VendingConfirm .first {\r\n	top: 21px;\r\n}\r\n#VendingConfirm .second {\r\n	top: 41px;\r\n}\r\n#VendingConfirm .third {\r\n	top: 61px;\r\n}\r\n\r\n/* DrawButtonBar(2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */\r\n#VendingConfirm .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 29px;\r\n}\r\n#VendingConfirm .btnbar .piece {\r\n	width: 21px;\r\n	height: 29px;\r\n}\r\n#VendingConfirm .btnbar .mid {\r\n	left: 21px;\r\n	right: 21px;\r\n	width: auto;\r\n}\r\n\r\n/* buy at (width - 106, height - 24), cancel at (width - 61, height - 24) */\r\n#VendingConfirm .btn {\r\n	position: absolute;\r\n	top: 126px;\r\n	width: 42px;\r\n	height: 20px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#VendingConfirm .btn.buy {\r\n	left: 194px;\r\n}\r\n#VendingConfirm .btn.cancel {\r\n	left: 239px;\r\n}\r\n";
+	VendingConfirm_default$1 = "/*\r\n * The vendor purchase confirmation: 300x150, drawn on a white surface,\r\n * with a title bar, a button bar (2) and three static text lines.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#VendingConfirm {\r\n	position: relative;\r\n	width: 300px;\r\n	height: 150px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#VendingConfirm .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n}\r\n\r\n/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#VendingConfirm .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#VendingConfirm .piece {\r\n	position: absolute;\r\n	top: 0;\r\n}\r\n#VendingConfirm .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#VendingConfirm .titlebar .left,\r\n#VendingConfirm .btnbar .left {\r\n	left: 0;\r\n}\r\n#VendingConfirm .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#VendingConfirm .titlebar .right,\r\n#VendingConfirm .btnbar .right {\r\n	right: 0;\r\n}\r\n#VendingConfirm .mid ui-image {\r\n	width: 100%;\r\n}\r\n/* The title, a text at (16, 2) with a white shadow. The text\r\n   lands 1px lower than in a 15px CSS line box, so each box sits 1px down */\r\n#VendingConfirm .titlebar .title {\r\n	position: absolute;\r\n	left: 16px;\r\n	top: 3px;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* Text lines at (10, 20), (10, 40) and (10, 60) */\r\n#VendingConfirm .line {\r\n	position: absolute;\r\n	left: 10px;\r\n	width: 200px;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	white-space: nowrap;\r\n}\r\n#VendingConfirm .first {\r\n	top: 21px;\r\n}\r\n#VendingConfirm .second {\r\n	top: 41px;\r\n}\r\n#VendingConfirm .third {\r\n	top: 61px;\r\n}\r\n\r\n/* Button bar (2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */\r\n#VendingConfirm .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 29px;\r\n}\r\n#VendingConfirm .btnbar .piece {\r\n	width: 21px;\r\n	height: 29px;\r\n}\r\n#VendingConfirm .btnbar .mid {\r\n	left: 21px;\r\n	right: 21px;\r\n	width: auto;\r\n}\r\n\r\n/* buy at (width - 106, height - 24), cancel at (width - 61, height - 24) */\r\n#VendingConfirm .btn {\r\n	position: absolute;\r\n	top: 126px;\r\n	width: 42px;\r\n	height: 20px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#VendingConfirm .btn.buy {\r\n	left: 194px;\r\n}\r\n#VendingConfirm .btn.cancel {\r\n	left: 239px;\r\n}\r\n";
 }));
 // src/UI/Components/NpcStore/VendingConfirm.js
 var MSI_SHOP_ITEM_BAY_MAG2, VendingConfirm, _onBuy$1, VendingConfirm_default;
@@ -484814,7 +484792,7 @@ var init_VendingConfirm = __esmMin((() => {
 }));
 // src/UI/Components/NpcStore/ExpandedBarterCart.js
 /**
-* Items the window takes one at a time: equipment (IsEquipItemType) or a cash item
+* Items the window takes one at a time: equipment or a cash item
 *
 * @param {number} type
 * @return {boolean}
@@ -484885,12 +484863,12 @@ var init_ExpandedBarterCart = __esmMin((() => {
 		findEntry(id) {
 			return this.entries.find((entry) => entry.id === id) || null;
 		}
-		/** GetValueById: how many of it the cart holds */
+		/** How many of it the cart holds */
 		inCart(id) {
 			const entry = this.findEntry(id);
 			return entry ? entry.value : 0;
 		}
-		/** GetWeightedTotal */
+		/** The cart's weight: each count times its weight factor */
 		weight() {
 			return this.entries.reduce((sum, entry) => sum + entry.value * entry.factor, 0);
 		}
@@ -484898,7 +484876,7 @@ var init_ExpandedBarterCart = __esmMin((() => {
 			this.total = this.entries.reduce((sum, entry) => sum + entry.price * entry.value, 0);
 		}
 		/**
-		* AddEntry: the list loses the stock, the cart and its costs grow
+		* The list loses the stock, the cart and its costs grow
 		*
 		* @param {object} item - a shop entry
 		* @param {number} count
@@ -484923,7 +484901,7 @@ var init_ExpandedBarterCart = __esmMin((() => {
 			this.recalculateTotal();
 		}
 		/**
-		* RemoveEntry: back from the cart to the list
+		* Back from the cart to the list
 		*
 		* @param {number} id
 		* @param {number} count
@@ -484976,7 +484954,7 @@ var init_ExpandedBarterCart = __esmMin((() => {
 			return Math.min(requested, owned);
 		}
 		/**
-		* UIExpandedBarterItemPurchaseWnd UM_DROP: the checks before an item goes in the cart
+		* UM_DROP: the checks before an item goes in the cart
 		*
 		* @param {number} id - shop entry
 		* @param {number} count
@@ -485030,7 +485008,7 @@ var init_ExpandedBarterCart = __esmMin((() => {
 			return { ok: true };
 		}
 		/**
-		* UIExpandedBarterItemPurchaseWnd::Purchase: the checks before the cart is sent.
+		* Purchase: the checks before the cart is sent.
 		* A failed check closes the shop.
 		*
 		* @param {object} player
@@ -485060,7 +485038,7 @@ var init_ExpandedBarterCart = __esmMin((() => {
 			return null;
 		}
 		/**
-		* HasRequiredItems: every cost is paid from identified stacks of the item
+		* Every cost is paid from identified stacks of the item
 		* at that refine or higher, each stack used once
 		*
 		* @param {Array<{ITID: number, refine: number, count: number, identified?: boolean}>} inventory
@@ -485090,11 +485068,11 @@ var init_ExpandedBarter$2 = __esmMin((() => {
 // src/UI/Components/NpcStore/ExpandedBarter.css?raw
 var ExpandedBarter_default$1;
 var init_ExpandedBarter$1 = __esmMin((() => {
-	ExpandedBarter_default$1 = "/*\r\n * UIExpandedBartermarketWnd and UIExpandedBarterItemPurchaseWnd: two 366x366\r\n * frames, rows 64px tall from y 17 (::Paint)\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n	width: 0;\r\n	height: 0;\r\n}\r\n\r\n#ExpandedBarter {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#ExpandedBarter .win {\r\n	position: absolute;\r\n	width: 366px;\r\n	height: 366px;\r\n}\r\n\r\n/* FillRegion(20, 17, width - 40, height - 46) in the skin's list colour */\r\n#ExpandedBarter .body {\r\n	position: absolute;\r\n	left: 20px;\r\n	top: 17px;\r\n	right: 20px;\r\n	bottom: 29px;\r\n	background: white;\r\n}\r\n\r\n/* itemwin_left at x 0 and itemwin_right at width - its width, tiled every 8px from y 17 */\r\n#ExpandedBarter .side {\r\n	position: absolute;\r\n	top: 17px;\r\n	bottom: 29px;\r\n	width: 20px;\r\n	background-repeat: repeat-y;\r\n}\r\n#ExpandedBarter .side.left {\r\n	left: 0;\r\n}\r\n#ExpandedBarter .side.right {\r\n	right: 0;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left, titlebar_mid tiled, titlebar_right */\r\n#ExpandedBarter .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n	cursor: default;\r\n}\r\n#ExpandedBarter .piece {\r\n	position: absolute;\r\n	top: 0;\r\n}\r\n#ExpandedBarter .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#ExpandedBarter .piece.left {\r\n	left: 0;\r\n}\r\n#ExpandedBarter .piece.right {\r\n	right: 0;\r\n}\r\n#ExpandedBarter .piece.mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n	background-repeat: repeat-x;\r\n}\r\n#ExpandedBarter .mid ui-image {\r\n	width: 100%;\r\n}\r\n/* The title at (18, 3), with a white copy at (19, 4) */\r\n#ExpandedBarter .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 3px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* DrawButtonBar(2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */\r\n#ExpandedBarter .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 29px;\r\n}\r\n#ExpandedBarter .btnbar .piece {\r\n	width: 21px;\r\n	height: 29px;\r\n}\r\n#ExpandedBarter .btnbar .piece.mid {\r\n	left: 21px;\r\n	right: 21px;\r\n	width: auto;\r\n}\r\n\r\n/* UIResizer at (width - 15, height - 15) */\r\n#ExpandedBarter .resize {\r\n	position: absolute;\r\n	right: -1px;\r\n	bottom: -1px;\r\n	width: 16px;\r\n	height: 16px;\r\n	background-repeat: no-repeat;\r\n	cursor: nwse-resize;\r\n}\r\n#ExpandedBarter .cart .resize {\r\n	cursor: ns-resize;\r\n}\r\n\r\n/* buy at (width - 105, height - 24), cancel at (width - 60, height - 24) */\r\n#ExpandedBarter .btn {\r\n	position: absolute;\r\n	bottom: 4px;\r\n	width: 42px;\r\n	height: 20px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#ExpandedBarter .btn.buy {\r\n	right: 63px;\r\n}\r\n#ExpandedBarter .btn.cancel {\r\n	right: 18px;\r\n}\r\n\r\n/* The rows; the scroll bar sits at width - 15 */\r\n#ExpandedBarter .rows {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 2px;\r\n	height: 320px;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#ExpandedBarter .row {\r\n	position: relative;\r\n	height: 64px;\r\n	overflow: hidden;\r\n}\r\n\r\n/* DrawItemSlotFrame: the item at (40, row + 17), its costs at (72 + 42 * i, row + 49) */\r\n#ExpandedBarter .slot {\r\n	position: absolute;\r\n	width: 32px;\r\n	height: 32px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The row last clicked: palette colour (6, 2) at (72, row + 19), width - 90 by 60 */\r\n#ExpandedBarter .row .selection {\r\n	position: absolute;\r\n	left: 72px;\r\n	top: 2px;\r\n	height: 60px;\r\n	background: #739cef;\r\n	display: none;\r\n	z-index: 1;\r\n}\r\n#ExpandedBarter .row.selected .selection {\r\n	display: block;\r\n}\r\n\r\n#ExpandedBarter .icon {\r\n	position: absolute;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* A sold-out item is drawn grey (DrawItemAndQuantityAuxiliary) */\r\n#ExpandedBarter .row.soldout .icon {\r\n	filter: grayscale(1) opacity(0.6);\r\n}\r\n\r\n/* DrawItemAndQuantity: the count at icon + (14, 15) in 11px with a white outline,\r\n   from the icon's x once it reaches 1000 */\r\n#ExpandedBarter .count {\r\n	position: absolute;\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n	text-shadow:\r\n		1px 0 white,\r\n		-1px 0 white,\r\n		0 1px white,\r\n		0 -1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* \"+N\" refine in bold white with a red outline (DrawOutlinedColoredText, 200) */\r\n#ExpandedBarter .refine {\r\n	position: absolute;\r\n	font-weight: bold;\r\n	line-height: 16px;\r\n	color: white;\r\n	white-space: nowrap;\r\n	text-shadow:\r\n		1px 0 #c80000,\r\n		-1px 0 #c80000,\r\n		0 1px #c80000,\r\n		0 -1px #c80000;\r\n	pointer-events: none;\r\n}\r\n\r\n/* DrawWrappedItemName at (76, row + 29), 100 wide; two lines start 6px higher, 13px apart */\r\n#ExpandedBarter .name {\r\n	position: absolute;\r\n	left: 76px;\r\n	top: 12px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px #e0e0e0;\r\n	pointer-events: none;\r\n}\r\n#ExpandedBarter .name.wrapped {\r\n	top: 6px;\r\n}\r\n#ExpandedBarter .name.wrapped > div {\r\n	height: 13px;\r\n}\r\n\r\n/* \"%d z\" right-aligned at (width - 20, row + 60) */\r\n#ExpandedBarter .price {\r\n	position: absolute;\r\n	top: 43px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-align: right;\r\n	pointer-events: none;\r\n}\r\n\r\n/* The selection covers the cost frames, not the icons and text (::Paint order) */\r\n#ExpandedBarter .icon,\r\n#ExpandedBarter .count,\r\n#ExpandedBarter .refine,\r\n#ExpandedBarter .name,\r\n#ExpandedBarter .price {\r\n	z-index: 2;\r\n}\r\n";
+	ExpandedBarter_default$1 = "/*\r\n * The expanded barter market and item purchase windows: two 366x366\r\n * frames, rows 64px tall from y 17\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n	width: 0;\r\n	height: 0;\r\n}\r\n\r\n#ExpandedBarter {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#ExpandedBarter .win {\r\n	position: absolute;\r\n	width: 366px;\r\n	height: 366px;\r\n}\r\n\r\n/* a (width - 40)x(height - 46) fill at (20, 17) in the skin's list colour */\r\n#ExpandedBarter .body {\r\n	position: absolute;\r\n	left: 20px;\r\n	top: 17px;\r\n	right: 20px;\r\n	bottom: 29px;\r\n	background: white;\r\n}\r\n\r\n/* itemwin_left at x 0 and itemwin_right at width - its width, tiled every 8px from y 17 */\r\n#ExpandedBarter .side {\r\n	position: absolute;\r\n	top: 17px;\r\n	bottom: 29px;\r\n	width: 20px;\r\n	background-repeat: repeat-y;\r\n}\r\n#ExpandedBarter .side.left {\r\n	left: 0;\r\n}\r\n#ExpandedBarter .side.right {\r\n	right: 0;\r\n}\r\n\r\n/* The title bar: titlebar_left, titlebar_mid tiled, titlebar_right */\r\n#ExpandedBarter .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n	cursor: default;\r\n}\r\n#ExpandedBarter .piece {\r\n	position: absolute;\r\n	top: 0;\r\n}\r\n#ExpandedBarter .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#ExpandedBarter .piece.left {\r\n	left: 0;\r\n}\r\n#ExpandedBarter .piece.right {\r\n	right: 0;\r\n}\r\n#ExpandedBarter .piece.mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n	background-repeat: repeat-x;\r\n}\r\n#ExpandedBarter .mid ui-image {\r\n	width: 100%;\r\n}\r\n/* The title at (18, 3), with a white copy at (19, 4) */\r\n#ExpandedBarter .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 3px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* Button bar (2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */\r\n#ExpandedBarter .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 29px;\r\n}\r\n#ExpandedBarter .btnbar .piece {\r\n	width: 21px;\r\n	height: 29px;\r\n}\r\n#ExpandedBarter .btnbar .piece.mid {\r\n	left: 21px;\r\n	right: 21px;\r\n	width: auto;\r\n}\r\n\r\n/* The client's resize handle at (width - 15, height - 15) */\r\n#ExpandedBarter .resize {\r\n	position: absolute;\r\n	right: -1px;\r\n	bottom: -1px;\r\n	width: 16px;\r\n	height: 16px;\r\n	background-repeat: no-repeat;\r\n	cursor: nwse-resize;\r\n}\r\n#ExpandedBarter .cart .resize {\r\n	cursor: ns-resize;\r\n}\r\n\r\n/* buy at (width - 105, height - 24), cancel at (width - 60, height - 24) */\r\n#ExpandedBarter .btn {\r\n	position: absolute;\r\n	bottom: 4px;\r\n	width: 42px;\r\n	height: 20px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#ExpandedBarter .btn.buy {\r\n	right: 63px;\r\n}\r\n#ExpandedBarter .btn.cancel {\r\n	right: 18px;\r\n}\r\n\r\n/* The rows; the scroll bar sits at width - 15 */\r\n#ExpandedBarter .rows {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 2px;\r\n	height: 320px;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#ExpandedBarter .row {\r\n	position: relative;\r\n	height: 64px;\r\n	overflow: hidden;\r\n}\r\n\r\n/* The item slot frame: the item at (40, row + 17), its costs at (72 + 42 * i, row + 49) */\r\n#ExpandedBarter .slot {\r\n	position: absolute;\r\n	width: 32px;\r\n	height: 32px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The row last clicked: palette colour (6, 2) at (72, row + 19), width - 90 by 60 */\r\n#ExpandedBarter .row .selection {\r\n	position: absolute;\r\n	left: 72px;\r\n	top: 2px;\r\n	height: 60px;\r\n	background: #739cef;\r\n	display: none;\r\n	z-index: 1;\r\n}\r\n#ExpandedBarter .row.selected .selection {\r\n	display: block;\r\n}\r\n\r\n#ExpandedBarter .icon {\r\n	position: absolute;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* A sold-out item is drawn grey */\r\n#ExpandedBarter .row.soldout .icon {\r\n	filter: grayscale(1) opacity(0.6);\r\n}\r\n\r\n/* The count at icon + (14, 15) in 11px with a white outline,\r\n   from the icon's x once it reaches 1000 */\r\n#ExpandedBarter .count {\r\n	position: absolute;\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n	text-shadow:\r\n		1px 0 white,\r\n		-1px 0 white,\r\n		0 1px white,\r\n		0 -1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* \"+N\" refine in bold white with a red outline */\r\n#ExpandedBarter .refine {\r\n	position: absolute;\r\n	font-weight: bold;\r\n	line-height: 16px;\r\n	color: white;\r\n	white-space: nowrap;\r\n	text-shadow:\r\n		1px 0 #c80000,\r\n		-1px 0 #c80000,\r\n		0 1px #c80000,\r\n		0 -1px #c80000;\r\n	pointer-events: none;\r\n}\r\n\r\n/* the item name, wrapped, at (76, row + 29), 100 wide; two lines start 6px higher, 13px apart */\r\n#ExpandedBarter .name {\r\n	position: absolute;\r\n	left: 76px;\r\n	top: 12px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px #e0e0e0;\r\n	pointer-events: none;\r\n}\r\n#ExpandedBarter .name.wrapped {\r\n	top: 6px;\r\n}\r\n#ExpandedBarter .name.wrapped > div {\r\n	height: 13px;\r\n}\r\n\r\n/* \"%d z\" right-aligned at (width - 20, row + 60) */\r\n#ExpandedBarter .price {\r\n	position: absolute;\r\n	top: 43px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-align: right;\r\n	pointer-events: none;\r\n}\r\n\r\n/* The selection covers the cost frames, not the icons and text (the client's paint order) */\r\n#ExpandedBarter .icon,\r\n#ExpandedBarter .count,\r\n#ExpandedBarter .refine,\r\n#ExpandedBarter .name,\r\n#ExpandedBarter .price {\r\n	z-index: 2;\r\n}\r\n";
 }));
 // src/UI/Components/NpcStore/ExpandedBarter.js
 /**
-* List -> cart (UIExpandedBarterItemPurchaseWnd::DragAndDrop): equipment and
+* List -> cart (drag and drop): equipment and
 * cash items go in one at a time, anything else asks a quantity
 *
 * @param {number} id
@@ -485113,7 +485091,7 @@ function dropOnCart(id) {
 	});
 }
 /**
-* Cart -> list (UIExpandedBartermarketWnd::DragAndDrop): one goes back at once,
+* Cart -> list (drag and drop): one goes back at once,
 * more asks how many
 *
 * @param {number} id
@@ -485150,7 +485128,7 @@ function addToCart(id, count) {
 	refresh$1();
 }
 /**
-* UIItemDropCntWnd, starting at 1
+* The drop count window, starting at 1
 *
 * @param {function(number)} onCount
 */
@@ -485241,7 +485219,7 @@ function refresh$1() {
 	drawRows(root.querySelector(".win.cart .rows"), "cart", _cart.entries);
 }
 /**
-* ::Paint: one row per entry, and empty frames to fill the window
+* One row per entry, and empty frames to fill the window
 *
 * @param {Element} rows
 * @param {string} side
@@ -485301,7 +485279,7 @@ function setRows(rows, html) {
 	}
 }
 /**
-* DrawItemAndQuantity's count: none for -1 or 0, outlined at icon + (14, 15),
+* The count drawn with an item: none for -1 or 0, outlined at icon + (14, 15),
 * or from the icon's x from 1000 on
 */
 function countHTML(count, left, top) {
@@ -485416,7 +485394,7 @@ function makeDraggable(win, handle) {
 	}, { passive: false });
 }
 /**
-* UIResizer: the cart only grows down, the list also sideways
+* The resize handle: the cart only grows down, the list also sideways
 */
 function startResize(event, side) {
 	event.preventDefault();
@@ -485616,7 +485594,7 @@ var init_ExpandedBarter = __esmMin((() => {
 		refresh$1();
 	};
 	/**
-	* Buy (ID_OK): the checks of ::Purchase, then the cart is sent and the shop closes.
+	* Buy (ID_OK): the purchase checks, then the cart is sent and the shop closes.
 	* A failed check closes the shop too.
 	*/
 	ExpandedBarter.buy = function buy() {
@@ -485795,7 +485773,7 @@ function onBuyResult(pkt) {
 	if (NpcStore_default.getCurrentType() >= 4 && NpcStore_default.getCurrentType() != NpcStore_default.Type.CASH_SHOP) NpcStore_default.closeStore();
 }
 /**
-* Received the result of a purchase from a vendor (CGameMode::ReceiveEquipItemNotice):
+* Received the result of a purchase from a vendor:
 * the windows already closed on Buy
 *
 * @param {object} pkt - PACKET_ZC_PC_PURCHASE_RESULT_FROMMC
@@ -485863,7 +485841,7 @@ function onSellToBuyingStoreResult(pkt) {
 	if (text) ChatBox_default.addText(text, ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 }
 /**
-* Chat line for a failed sale to a buying store, as CGameMode::ReceiveBuyingStoreSellResult
+* Chat line for a failed sale to a buying store, as the client
 * prints it: nothing for results it doesn't know
 *
 * @param {number} result - 5 deal failed, 6 more than the buyer wants, 7 buyer lacks zeny
@@ -486125,7 +486103,7 @@ function atoi(text) {
 	return match ? parseInt(match[0], 10) | 0 : 0;
 }
 /**
-* SearchItemIds: the items, by ascending id, whose name contains the query
+* The items, by ascending id, whose name contains the query
 * (or is the query, without "Include similar items?"), and also those whose
 * card name (cardprefixnametable) does; with cardsOnly, only items that
 * have a card name
@@ -486175,7 +486153,7 @@ function formatPrice(price) {
 	return `${String(price).replace(/\B(?=(\d{3})+(?!\d))/g, ",")} Z`;
 }
 /**
-* UIWindow::DrawAmount: the colour by amount. An outlined amount is drawn
+* The colour by amount. An outlined amount is drawn
 * at x in its first colour, then at x - 1 in its second: here the second
 * colour with a shadow 1px right in the first.
 *
@@ -486254,7 +486232,7 @@ var init_SearchStoreInfo$2 = __esmMin((() => {
 // src/UI/Components/SearchStoreInfo/SearchStoreInfo.css?raw
 var SearchStoreInfo_default$1;
 var init_SearchStoreInfo$1 = __esmMin((() => {
-	SearchStoreInfo_default$1 = "/*\r\n * UISerachStoreInfoWnd: 445x380, DrawPanelBackground (white, a 0xCECECE rim)\r\n * under the title bar, everything else drawn by its Paint at fixed\r\n * positions.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#SearchStoreInfo {\r\n	position: relative;\r\n	width: 445px;\r\n	height: 380px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#SearchStoreInfo .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 445px;\r\n	height: 17px;\r\n}\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#SearchStoreInfo .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#SearchStoreInfo .titlebar .left {\r\n	left: 0;\r\n}\r\n#SearchStoreInfo .titlebar .mid {\r\n	left: 12px;\r\n	width: 421px;\r\n}\r\n#SearchStoreInfo .titlebar .right {\r\n	left: 433px;\r\n}\r\n/* AddBaseButton at (3, 3), AddCloseButton at (width - 14, 3) */\r\n#SearchStoreInfo .titlebar .base {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#SearchStoreInfo .titlebar .close {\r\n	left: 431px;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#SearchStoreInfo .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 400px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n#SearchStoreInfo .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 445px;\r\n	height: 363px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n	border-radius: 0 0 3px 3px;\r\n}\r\n\r\n/* DrawTextAt (x, y): the GDI cell's top at y, its capitals from y + 3 */\r\n#SearchStoreInfo .text {\r\n	position: absolute;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	white-space: pre;\r\n}\r\n\r\n/* DrawOutlinedText(x, 20, ..., 0x7F3CFF, 0xFFFFFF, 11px bold): its capitals\r\n   from y 23, as Ragexe draws them */\r\n#SearchStoreInfo .label {\r\n	top: 19px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n	color: #ff3c7f;\r\n	text-shadow:\r\n		-1px 0 white,\r\n		1px 0 white,\r\n		0 -1px white,\r\n		0 1px white;\r\n}\r\n\r\n/* UIRadioBtn: radiobtn_off / radiobtn_on / radiobtn_on1 at (0, 0), the text at (13, 0) */\r\n#SearchStoreInfo .radio {\r\n	position: absolute;\r\n	top: 40px;\r\n	height: 12px;\r\n	cursor: pointer;\r\n}\r\n#SearchStoreInfo .bmp {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 12px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SearchStoreInfo .radio .text {\r\n	left: 13px;\r\n	top: 0;\r\n}\r\n\r\n/* UIEditCtrl 76x16: 0xC0C0C0 border, 0xE8E8E8 inside, 30 darker when disabled */\r\n#SearchStoreInfo input {\r\n	position: absolute;\r\n	top: 36px;\r\n	width: 76px;\r\n	height: 16px;\r\n	box-sizing: border-box;\r\n	margin: 0;\r\n	padding: 0 1px;\r\n	border: 1px solid #c0c0c0;\r\n	border-radius: 0;\r\n	outline: none;\r\n	background-color: #e8e8e8;\r\n	font-family: inherit;\r\n	font-size: 12px;\r\n	line-height: 14px;\r\n	color: black;\r\n}\r\n#SearchStoreInfo input:disabled {\r\n	background-color: #cacaca;\r\n}\r\n\r\n/* UICheckBox 160x12 at (100, 60): the bitmap centred, the text at its width + 3 */\r\n#SearchStoreInfo .check {\r\n	position: absolute;\r\n	left: 100px;\r\n	top: 60px;\r\n	width: 160px;\r\n	height: 12px;\r\n	cursor: pointer;\r\n}\r\n/* checkbox_0/1 are 10x10: at y 1, the text at x 13 */\r\n#SearchStoreInfo .check .bmp {\r\n	top: 1px;\r\n	width: 10px;\r\n	height: 10px;\r\n}\r\n#SearchStoreInfo .check .text {\r\n	left: 13px;\r\n	top: 0;\r\n}\r\n\r\n/* btn_find at (width - 45, 56) */\r\n#SearchStoreInfo .find {\r\n	position: absolute;\r\n	left: 400px;\r\n	top: 56px;\r\n	width: 42px;\r\n	height: 20px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The list: a 0xFEFFDF header from y 80, 10 rows of 25 below it */\r\n#SearchStoreInfo .table {\r\n	position: absolute;\r\n	left: 5px;\r\n	top: 80px;\r\n	width: 435px;\r\n	height: 271px;\r\n	box-sizing: border-box;\r\n	border: 1px solid #c0c0c0;\r\n	border-radius: 3px;\r\n	overflow: hidden;\r\n}\r\n/* Inside the outline, (6, 81) in the window: the header fill to y 99, the\r\n   line at y 100, the row of the result r from y 101 + 25r and its line at\r\n   y 125 + 25r */\r\n#SearchStoreInfo .table .header {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 433px;\r\n	height: 19px;\r\n	background-color: #feffdf;\r\n	border-bottom: 1px solid #c0c0c0;\r\n}\r\n/* DrawRectOutline(50, ..., 110, ...) and (330, ..., 30, ...) */\r\n#SearchStoreInfo .col {\r\n	position: absolute;\r\n	top: 0;\r\n	height: 100%;\r\n	box-sizing: border-box;\r\n	border-left: 1px solid #c0c0c0;\r\n	border-right: 1px solid #c0c0c0;\r\n}\r\n#SearchStoreInfo .col.shop {\r\n	left: 44px;\r\n	width: 110px;\r\n}\r\n#SearchStoreInfo .col.qty {\r\n	left: 324px;\r\n	width: 30px;\r\n}\r\n/* The headings centred in 50-160, 160-330, 330-360 and 360-435, at y 85 */\r\n#SearchStoreInfo .head {\r\n	top: 4px;\r\n	text-align: center;\r\n}\r\n#SearchStoreInfo .head.shop {\r\n	left: 44px;\r\n	width: 110px;\r\n}\r\n#SearchStoreInfo .head.item {\r\n	left: 154px;\r\n	width: 170px;\r\n}\r\n#SearchStoreInfo .head.qty {\r\n	left: 324px;\r\n	width: 30px;\r\n}\r\n#SearchStoreInfo .head.price {\r\n	left: 354px;\r\n	width: 75px;\r\n}\r\n\r\n#SearchStoreInfo .row {\r\n	position: absolute;\r\n	left: 0;\r\n	width: 433px;\r\n	height: 24px;\r\n}\r\n#SearchStoreInfo .row.hover {\r\n	background-color: #cadffb;\r\n}\r\n#SearchStoreInfo .row.lined {\r\n	border-bottom: 1px solid #c0c0c0;\r\n}\r\n#SearchStoreInfo .row .col {\r\n	height: 25px;\r\n}\r\n/* DrawItemIcon(13, top) and the grade icon at (13, top + 12) */\r\n#SearchStoreInfo .row .icon {\r\n	position: absolute;\r\n	left: 7px;\r\n	top: -1px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SearchStoreInfo .row .grade {\r\n	position: absolute;\r\n	left: 7px;\r\n	top: 11px;\r\n	width: 12px;\r\n	height: 12px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The texts at y top + 7: the shop name at x 55 in 100 pixels, the item at\r\n   165 in 160, the amount centred in 330-360, the price ending at 435 */\r\n#SearchStoreInfo .row .text {\r\n	top: 6px;\r\n}\r\n#SearchStoreInfo .row .shop {\r\n	left: 49px;\r\n	width: 100px;\r\n}\r\n#SearchStoreInfo .row .name {\r\n	left: 159px;\r\n	width: 160px;\r\n}\r\n#SearchStoreInfo .row .clip {\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n#SearchStoreInfo .row .qty {\r\n	left: 324px;\r\n	width: 30px;\r\n	text-align: center;\r\n}\r\n/* The client lets a long price run left over the amount column; here it\r\n   keeps to its own column and is narrowed to fit */\r\n#SearchStoreInfo .row .price {\r\n	left: 355px;\r\n	right: 5px;\r\n	text-align: right;\r\n}\r\n#SearchStoreInfo .row .price span {\r\n	display: inline-block;\r\n	/* a wider span overflows from the left edge, so it narrows towards it */\r\n	transform-origin: left center;\r\n}\r\n\r\n#SearchStoreInfo .status {\r\n	left: 5px;\r\n	top: 360px;\r\n	color: #ff0000;\r\n}\r\n\r\n#SearchStoreInfo .page {\r\n	left: 0;\r\n	top: 360px;\r\n	width: 445px;\r\n	text-align: center;\r\n}\r\n\r\n/* UITextButton: 0x8E8E8E, 0xEFB700 under the mouse, its text at (1, 1) */\r\n#SearchStoreInfo .pager {\r\n	top: 360px;\r\n	color: #8e8e8e;\r\n	cursor: pointer;\r\n}\r\n#SearchStoreInfo .pager:hover {\r\n	color: #00b7ef;\r\n}\r\n#SearchStoreInfo .pager.prev {\r\n	right: 242px;\r\n}\r\n#SearchStoreInfo .pager.next {\r\n	left: 243px;\r\n}\r\n\r\n/* CMode::ShowTooltip: a UITransBalloonText, 0x88000000 behind a 0x5C5C5C\r\n   rim, white text with a black shadow at (6, 4), the box the text's size\r\n   + 12 by + 8 */\r\n#SearchStoreInfo .tooltip {\r\n	position: absolute;\r\n	display: none;\r\n	z-index: 10;\r\n	line-height: 15px;\r\n	padding: 4px 5px 2px;\r\n	white-space: pre;\r\n	border: 1px solid #5c5c5c;\r\n	border-radius: 3px;\r\n	background: rgba(0, 0, 0, 0.533);\r\n	color: white;\r\n	text-shadow: 1px 1px 0 black;\r\n	pointer-events: none;\r\n}\r\n";
+	SearchStoreInfo_default$1 = "/*\r\n * The search store info window: 445x380, a panel background (white, a 0xCECECE rim)\r\n * under the title bar, everything else drawn at fixed\r\n * positions.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#SearchStoreInfo {\r\n	position: relative;\r\n	width: 445px;\r\n	height: 380px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#SearchStoreInfo .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 445px;\r\n	height: 17px;\r\n}\r\n/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#SearchStoreInfo .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#SearchStoreInfo .titlebar .left {\r\n	left: 0;\r\n}\r\n#SearchStoreInfo .titlebar .mid {\r\n	left: 12px;\r\n	width: 421px;\r\n}\r\n#SearchStoreInfo .titlebar .right {\r\n	left: 433px;\r\n}\r\n/* AddBaseButton at (3, 3), AddCloseButton at (width - 14, 3) */\r\n#SearchStoreInfo .titlebar .base {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#SearchStoreInfo .titlebar .close {\r\n	left: 431px;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#SearchStoreInfo .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 400px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n#SearchStoreInfo .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	width: 445px;\r\n	height: 363px;\r\n	box-sizing: border-box;\r\n	background-color: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n	border-radius: 0 0 3px 3px;\r\n}\r\n\r\n/* Text at (x, y): the GDI cell's top at y, its capitals from y + 3 */\r\n#SearchStoreInfo .text {\r\n	position: absolute;\r\n	height: 16px;\r\n	line-height: 16px;\r\n	white-space: pre;\r\n}\r\n\r\n/* Outlined text at (x, 20, ..., 0x7F3CFF, 0xFFFFFF, 11px bold): its capitals\r\n   from y 23, as Ragexe draws them */\r\n#SearchStoreInfo .label {\r\n	top: 19px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n	color: #ff3c7f;\r\n	text-shadow:\r\n		-1px 0 white,\r\n		1px 0 white,\r\n		0 -1px white,\r\n		0 1px white;\r\n}\r\n\r\n/* The radio button: radiobtn_off / radiobtn_on / radiobtn_on1 at (0, 0), the text at (13, 0) */\r\n#SearchStoreInfo .radio {\r\n	position: absolute;\r\n	top: 40px;\r\n	height: 12px;\r\n	cursor: pointer;\r\n}\r\n#SearchStoreInfo .bmp {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 12px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SearchStoreInfo .radio .text {\r\n	left: 13px;\r\n	top: 0;\r\n}\r\n\r\n/* The edit box 76x16: 0xC0C0C0 border, 0xE8E8E8 inside, 30 darker when disabled */\r\n#SearchStoreInfo input {\r\n	position: absolute;\r\n	top: 36px;\r\n	width: 76px;\r\n	height: 16px;\r\n	box-sizing: border-box;\r\n	margin: 0;\r\n	padding: 0 1px;\r\n	border: 1px solid #c0c0c0;\r\n	border-radius: 0;\r\n	outline: none;\r\n	background-color: #e8e8e8;\r\n	font-family: inherit;\r\n	font-size: 12px;\r\n	line-height: 14px;\r\n	color: black;\r\n}\r\n#SearchStoreInfo input:disabled {\r\n	background-color: #cacaca;\r\n}\r\n\r\n/* The check box 160x12 at (100, 60): the bitmap centred, the text at its width + 3 */\r\n#SearchStoreInfo .check {\r\n	position: absolute;\r\n	left: 100px;\r\n	top: 60px;\r\n	width: 160px;\r\n	height: 12px;\r\n	cursor: pointer;\r\n}\r\n/* checkbox_0/1 are 10x10: at y 1, the text at x 13 */\r\n#SearchStoreInfo .check .bmp {\r\n	top: 1px;\r\n	width: 10px;\r\n	height: 10px;\r\n}\r\n#SearchStoreInfo .check .text {\r\n	left: 13px;\r\n	top: 0;\r\n}\r\n\r\n/* btn_find at (width - 45, 56) */\r\n#SearchStoreInfo .find {\r\n	position: absolute;\r\n	left: 400px;\r\n	top: 56px;\r\n	width: 42px;\r\n	height: 20px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The list: a 0xFEFFDF header from y 80, 10 rows of 25 below it */\r\n#SearchStoreInfo .table {\r\n	position: absolute;\r\n	left: 5px;\r\n	top: 80px;\r\n	width: 435px;\r\n	height: 271px;\r\n	box-sizing: border-box;\r\n	border: 1px solid #c0c0c0;\r\n	border-radius: 3px;\r\n	overflow: hidden;\r\n}\r\n/* Inside the outline, (6, 81) in the window: the header fill to y 99, the\r\n   line at y 100, the row of the result r from y 101 + 25r and its line at\r\n   y 125 + 25r */\r\n#SearchStoreInfo .table .header {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 433px;\r\n	height: 19px;\r\n	background-color: #feffdf;\r\n	border-bottom: 1px solid #c0c0c0;\r\n}\r\n/* Rectangle outlines (50, ..., 110, ...) and (330, ..., 30, ...) */\r\n#SearchStoreInfo .col {\r\n	position: absolute;\r\n	top: 0;\r\n	height: 100%;\r\n	box-sizing: border-box;\r\n	border-left: 1px solid #c0c0c0;\r\n	border-right: 1px solid #c0c0c0;\r\n}\r\n#SearchStoreInfo .col.shop {\r\n	left: 44px;\r\n	width: 110px;\r\n}\r\n#SearchStoreInfo .col.qty {\r\n	left: 324px;\r\n	width: 30px;\r\n}\r\n/* The headings centred in 50-160, 160-330, 330-360 and 360-435, at y 85 */\r\n#SearchStoreInfo .head {\r\n	top: 4px;\r\n	text-align: center;\r\n}\r\n#SearchStoreInfo .head.shop {\r\n	left: 44px;\r\n	width: 110px;\r\n}\r\n#SearchStoreInfo .head.item {\r\n	left: 154px;\r\n	width: 170px;\r\n}\r\n#SearchStoreInfo .head.qty {\r\n	left: 324px;\r\n	width: 30px;\r\n}\r\n#SearchStoreInfo .head.price {\r\n	left: 354px;\r\n	width: 75px;\r\n}\r\n\r\n#SearchStoreInfo .row {\r\n	position: absolute;\r\n	left: 0;\r\n	width: 433px;\r\n	height: 24px;\r\n}\r\n#SearchStoreInfo .row.hover {\r\n	background-color: #cadffb;\r\n}\r\n#SearchStoreInfo .row.lined {\r\n	border-bottom: 1px solid #c0c0c0;\r\n}\r\n#SearchStoreInfo .row .col {\r\n	height: 25px;\r\n}\r\n/* The item icon (13, top) and the grade icon at (13, top + 12) */\r\n#SearchStoreInfo .row .icon {\r\n	position: absolute;\r\n	left: 7px;\r\n	top: -1px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n}\r\n#SearchStoreInfo .row .grade {\r\n	position: absolute;\r\n	left: 7px;\r\n	top: 11px;\r\n	width: 12px;\r\n	height: 12px;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The texts at y top + 7: the shop name at x 55 in 100 pixels, the item at\r\n   165 in 160, the amount centred in 330-360, the price ending at 435 */\r\n#SearchStoreInfo .row .text {\r\n	top: 6px;\r\n}\r\n#SearchStoreInfo .row .shop {\r\n	left: 49px;\r\n	width: 100px;\r\n}\r\n#SearchStoreInfo .row .name {\r\n	left: 159px;\r\n	width: 160px;\r\n}\r\n#SearchStoreInfo .row .clip {\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n#SearchStoreInfo .row .qty {\r\n	left: 324px;\r\n	width: 30px;\r\n	text-align: center;\r\n}\r\n/* The client lets a long price run left over the amount column; here it\r\n   keeps to its own column and is narrowed to fit */\r\n#SearchStoreInfo .row .price {\r\n	left: 355px;\r\n	right: 5px;\r\n	text-align: right;\r\n}\r\n#SearchStoreInfo .row .price span {\r\n	display: inline-block;\r\n	/* a wider span overflows from the left edge, so it narrows towards it */\r\n	transform-origin: left center;\r\n}\r\n\r\n#SearchStoreInfo .status {\r\n	left: 5px;\r\n	top: 360px;\r\n	color: #ff0000;\r\n}\r\n\r\n#SearchStoreInfo .page {\r\n	left: 0;\r\n	top: 360px;\r\n	width: 445px;\r\n	text-align: center;\r\n}\r\n\r\n/* The text button: 0x8E8E8E, 0xEFB700 under the mouse, its text at (1, 1) */\r\n#SearchStoreInfo .pager {\r\n	top: 360px;\r\n	color: #8e8e8e;\r\n	cursor: pointer;\r\n}\r\n#SearchStoreInfo .pager:hover {\r\n	color: #00b7ef;\r\n}\r\n#SearchStoreInfo .pager.prev {\r\n	right: 242px;\r\n}\r\n#SearchStoreInfo .pager.next {\r\n	left: 243px;\r\n}\r\n\r\n/* The tooltip: a translucent balloon, 0x88000000 behind a 0x5C5C5C\r\n   rim, white text with a black shadow at (6, 4), the box the text's size\r\n   + 12 by + 8 */\r\n#SearchStoreInfo .tooltip {\r\n	position: absolute;\r\n	display: none;\r\n	z-index: 10;\r\n	line-height: 15px;\r\n	padding: 4px 5px 2px;\r\n	white-space: pre;\r\n	border: 1px solid #5c5c5c;\r\n	border-radius: 3px;\r\n	background: rgba(0, 0, 0, 0.533);\r\n	color: white;\r\n	text-shadow: 1px 1px 0 black;\r\n	pointer-events: none;\r\n}\r\n";
 }));
 // src/UI/Components/SearchStoreInfo/SearchStoreInfo.js
 /**
@@ -486267,7 +486245,7 @@ function updateRadios(root) {
 	});
 }
 /**
-* UISerachStoreInfoWnd::Paint: the card and price boxes and the find button
+* The card and price boxes and the find button
 * work once an item name is typed
 */
 function updateEdits(root) {
@@ -486390,7 +486368,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 	SearchStoreInfo.render = () => SearchStoreInfo_default$2;
 	SearchStoreInfo.captureKeyEvents = true;
 	/**
-	* The search, as CSession keeps it
+	* The search, as the client keeps it
 	*/
 	SearchStoreInfo.state = {
 		results: [],
@@ -486413,7 +486391,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 	_matchOption = true;
 	_statusText = "";
 	/**
-	* CSession::ClearStoreSearchResults, when the window is closed
+	* Clear the store search results, when the window is closed
 	*/
 	SearchStoreInfo.clearState = function clearState() {
 		const state = this.state;
@@ -486490,7 +486468,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 		});
 	};
 	/**
-	* Open the window (CGameMode::ReceiveSearchStoreOpen: EnsureWindow)
+	* Open the window
 	*/
 	SearchStoreInfo.open = function open() {
 		if (this.__active) return;
@@ -486636,7 +486614,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 		this.draw();
 	};
 	/**
-	* UISerachStoreInfoWnd::Paint
+	* How the window is painted
 	*/
 	SearchStoreInfo.draw = function draw() {
 		const root = this.getRoot();
@@ -486654,7 +486632,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 		rows.querySelectorAll(".price").forEach(fitPrice);
 	};
 	/**
-	* ItemAt: the row under the mouse, and its result
+	* The row under the mouse, and its result
 	*
 	* @param {MouseEvent} event
 	* @return {{x: number, y: number, entry: object|null}}
@@ -486678,7 +486656,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 		};
 	};
 	/**
-	* OnMouseHover: highlight the row; the shop's name or the item's as a tooltip
+	* Hover: highlight the row; the shop's name or the item's as a tooltip
 	*/
 	SearchStoreInfo.onMouseHover = function onMouseHover(event) {
 		const previous = _hoverRow;
@@ -486733,7 +486711,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 }));
 // src/Engine/MapEngine/SearchStore.js
 /**
-* The window opens (CGameMode::ReceiveSearchStoreOpen)
+* The window opens
 *
 * @param {object} pkt - PACKET.ZC.OPEN_SEARCH_STORE_INFO
 */
@@ -486744,7 +486722,7 @@ function onOpen(pkt) {
 	SearchStoreInfo_default.refresh(0);
 }
 /**
-* A page of results (CGameMode::ReceiveSearchStoreItems / ...Old)
+* A page of results
 *
 * @param {object} pkt - PACKET.ZC.SEARCH_STORE_INFO_ACK / ACK2
 */
@@ -486760,7 +486738,7 @@ function onResults(pkt) {
 	SearchStoreInfo_default.refresh(1, SSI_REFRESH.RESULTS);
 }
 /**
-* The search failed (CGameMode::ReceiveWindow181Message)
+* The search failed
 *
 * @param {object} pkt - PACKET.ZC.SEARCH_STORE_INFO_FAILED
 */
@@ -487047,7 +487025,7 @@ function jsValue(text) {
 	return Number.isNaN(number) ? text : number;
 }
 /**
-* Run one of the StylingShop_* functions, as CLuaScript::Call does
+* Run one of the StylingShop_* functions, as the client does
 *
 * @param {string} name
 * @param {...(number|string)} args
@@ -487080,25 +487058,25 @@ var init_StylingShopLua = __esmMin((() => {
 }));
 // src/UI/Components/StylingShop/StylingShopLogic.js
 /**
-* CSession::IsTreeGroupTwo: the 3rd classes and their mounts, without the 2nd-costume bodies
+* Whether the job is in tree group two: the 3rd classes and their mounts, without the 2nd-costume bodies
 */
 function isTreeGroupTwo(job) {
 	return isThirdJob(job) && !(job >= 4332 && job <= 4348);
 }
 /**
-* CSession::IsThirdJobOrHigher
+* Whether the job is a 3rd class or higher
 */
 function isThirdJobOrHigher(job) {
 	return isTreeGroupThree$1(job) || isTreeGroupTwo(job) || THIRD_OR_HIGHER.has(job);
 }
 /**
-* Whether the costume tab works for this job (UIStylingShopWnd::OnCreate, SendMsg)
+* Whether the costume tab works for this job
 */
 function hasCostumeTab(job) {
 	return isTreeGroupThree$1(job) || isTreeGroupTwo(job);
 }
 /**
-* UIDisplayCharacter::GetStyleTable: the lua table of a style kind, a Doram's own for hair and body
+* The lua table of a style kind, a Doram's own for hair and body
 */
 function styleTable(type, displayJob) {
 	const name = {
@@ -487119,7 +487097,7 @@ function styleTable(type, displayJob) {
 	}
 }
 /**
-* The look a preview starts from (UIDisplayCharacter::LoadSessionStyle)
+* The look a preview starts from
 *
 * @param {object} session - the character's look (see the component's sessionLook)
 */
@@ -487136,7 +487114,7 @@ function sessionStyle(session) {
 	};
 }
 /**
-* A preview (UIDisplayCharacter)
+* A preview
 */
 function createDisplay(session) {
 	return Object.assign({
@@ -487149,7 +487127,7 @@ function createDisplay(session) {
 	}, sessionStyle(session));
 }
 /**
-* UIDisplayCharacter::CopyStyle
+* Copy a style to another
 */
 function copyStyle(to, from) {
 	for (const key of [
@@ -487169,7 +487147,7 @@ function copyStyle(to, from) {
 	]) to[key] = from[key];
 }
 /**
-* UIDisplayCharacter::LoadCostumes: the bodies the character's job can wear, kept by job
+* The bodies the character's job can wear, kept by job
 * (a std::map, so walked in job order)
 */
 function loadCostumes(call, display, session) {
@@ -487193,7 +487171,7 @@ function isHighFirstClass(job) {
 	return job > 4e3 && job <= 4007;
 }
 /**
-* UIDisplayCharacter::SelectNextStyle
+* Select the next style
 *
 * @returns {number} the next goods
 */
@@ -487211,7 +487189,7 @@ function selectNextStyle(call, table, goods, session) {
 	return goods;
 }
 /**
-* UIDisplayCharacter::SelectPreviousStyle
+* Select the previous style
 *
 * @returns {number} the previous goods
 */
@@ -487230,7 +487208,7 @@ function selectPreviousStyle(call, table, goods, session) {
 	return goods;
 }
 /**
-* Step through the costume bodies (UICostumeChangeWnd::SendMsg, STYLINGSHOP_BUTTON_JOB_PREV/NEXT)
+* Step through the costume bodies (STYLINGSHOP_BUTTON_JOB_PREV/NEXT)
 */
 function stepCostume(display, forward) {
 	const jobs = display.jobs;
@@ -487241,7 +487219,7 @@ function stepCostume(display, forward) {
 	display.job = jobs[index][0];
 }
 /**
-* The cost list's state (UIShowInfoWnd)
+* The cost list's state
 */
 function createInfo() {
 	return {
@@ -487269,7 +487247,7 @@ function createInfo() {
 	};
 }
 /**
-* UIShowInfoWnd::ResetCheckBoxes / the reset in CheckColoringGoods
+* Clear the list, as the client's check box reset does
 */
 function clearInfo(info) {
 	info.list.length = 0;
@@ -487278,7 +487256,7 @@ function clearInfo(info) {
 	info.checks.fill(false);
 }
 /**
-* UIShowInfoWnd::CheckColoringGoods: the list starts again once a style is put back
+* The list starts again once a style is put back
 */
 function checkColoringGoods(call, info, display, session) {
 	let coloring = true;
@@ -487289,7 +487267,7 @@ function checkColoringGoods(call, info, display, session) {
 	return coloring;
 }
 /**
-* UIShowInfoWnd::UpdateChangedStyles: add the styles that differ from the character's
+* Add the styles that differ from the character's
 */
 function updateChangedStyles(call, info, display, session) {
 	const coloring = checkColoringGoods(call, info, display, session);
@@ -487344,7 +487322,7 @@ function paymentGoods(type, display) {
 	return 0;
 }
 /**
-* UIShowInfoWnd::GetPayment: zeny, or the coupon, and the box the coupon comes in
+* The payment: zeny, or the coupon, and the box the coupon comes in
 */
 function getPayment(call, type, display, session) {
 	const result = type === STYLE.BODY_STYLE ? call("StylingShop_GetPaymentChangeCostume", session.job, display.job) : call("StylingShop_GetPayment_by_goods", styleTable(type, session.displayJob), paymentGoods(type, display));
@@ -487355,7 +487333,7 @@ function getPayment(call, type, display, session) {
 	};
 }
 /**
-* The item a row pays for or with, for its icon (UIShowInfoWnd::DrawPaymentItem)
+* The item a row pays for or with, for its icon
 */
 function rowIconItem(type, display, itemId) {
 	switch (type) {
@@ -487366,11 +487344,11 @@ function rowIconItem(type, display, itemId) {
 	return itemId;
 }
 /**
-* UIShowInfoWnd::DrawPayments, without the drawing: each row's cost and whether it is paid, and
+* The payment rows, without the drawing: each row's cost and whether it is paid, and
 * whether the whole list can be bought
 *
 * @param {Function} call - lua
-* @param {object} info - the list (UIShowInfoWnd)
+* @param {object} info - the list
 * @param {object} display - its preview
 * @param {object} session - the character (zeny, bank, hasItem)
 * @returns {Array<object>} rows: {type, zeny, itemId, costumeItemId, payable, kind, iconItem, tooltip}
@@ -487429,7 +487407,7 @@ function paymentRows(call, info, display, session) {
 	return rows;
 }
 /**
-* UIShowInfoWnd::SendStyleChange: what to buy, as the lua's sequence numbers (0 for none). The
+* What to buy, as the lua's sequence numbers (0 for none). The
 * 2026 client sends them as CZ_REQ_STYLE_CHANGE_V3 kind/value pairs; servers take them in
 * CZ_REQ_STYLE_CHANGE(2)'s fields.
 *
@@ -487485,7 +487463,7 @@ function isSavedStyle(slots, display) {
 	return slots.some((saved) => saved && saved.head === display.head && saved.headPalette === display.headPalette && saved.bodyStyle === display.bodyStyle && saved.topAccessory === display.topAccessory && saved.middleAccessory === display.middleAccessory && saved.bottomAccessory === display.bottomAccessory && saved.job === display.job);
 }
 /**
-* The favourites as the client saves them (savedata\LikeListInfoFile.lua, UIMyStyleWnd::SaveLikeList),
+* The favourites as the client saves them (savedata\LikeListInfoFile.lua),
 * the other characters' kept as they are
 *
 * @param {string} text - what was saved before
@@ -487514,7 +487492,7 @@ function formatLikeStyle(name, s) {
 	return `characterName:${name}\nslotNum:${s.slotNum}\nheadPaletteNum:${s.headPaletteNum}\nheadStyle:${s.headStyle}\nbodyStyle:${s.bodyStyle}\nbodyPaletteNum:${s.bodyPaletteNum}\ntopAccNum:${s.topAccNum}\nmidAccNum:${s.midAccNum}\nbottomAccNum:${s.bottomAccNum}\nRobe:${s.robe}\n*\n`;
 }
 /**
-* Read the saved favourites (UIMyStyleWnd::LoadLikeList): "key:value" lines, each style ended by "*"
+* Read the saved favourites: "key:value" lines, each style ended by "*"
 *
 * @returns {Array<object>} styles
 */
@@ -487609,12 +487587,12 @@ var init_StylingShopLogic = __esmMin((() => {
 // src/UI/Components/StylingShop/StylingShop.html?raw
 var StylingShop_default$2;
 var init_StylingShop$2 = __esmMin((() => {
-	StylingShop_default$2 = "<div id=\"StylingShop\">\r\n	<div class=\"bg bmp\" data-bmp=\"bg_styling.bmp\"></div>\r\n	<div class=\"titlebar\"></div>\r\n	<ui-button\r\n		class=\"close\"\r\n		bg=\"basic_interface/sys_close_off.bmp\"\r\n		hover=\"basic_interface/sys_close_on.bmp\"\r\n	></ui-button>\r\n\r\n	<div class=\"tabs\"></div>\r\n\r\n	<!-- UIBasicStylingWnd -->\r\n	<div class=\"tab base\">\r\n		<div class=\"bmp\" data-bmp=\"line_dotted_2px.bmp\" style=\"left: 249px; top: 5px\"></div>\r\n		<div class=\"bmp\" data-bmp=\"bg_styling_color.bmp\" style=\"left: 71px; top: 233px\"></div>\r\n		<div class=\"display\"></div>\r\n		<div class=\"palettes\"></div>\r\n		<div class=\"info wide\"></div>\r\n	</div>\r\n\r\n	<!-- UIAccessoryCusWnd -->\r\n	<div class=\"tab accessory\">\r\n		<div class=\"bmp\" data-bmp=\"line_dotted_2px.bmp\" style=\"left: 249px; top: 5px\"></div>\r\n		<div class=\"display\"></div>\r\n		<div class=\"info narrow\"></div>\r\n		<div class=\"showcase\"></div>\r\n	</div>\r\n\r\n	<!-- UICostumeChangeWnd -->\r\n	<div class=\"tab costume\">\r\n		<div class=\"bmp\" data-bmp=\"line_dotted_2px.bmp\" style=\"left: 249px; top: 0px\"></div>\r\n		<div class=\"display\"></div>\r\n		<div class=\"jobname\"></div>\r\n		<div class=\"btn job prev\" style=\"left: 19px; top: 248px\"></div>\r\n		<div class=\"btn job next\" style=\"left: 220px; top: 248px\"></div>\r\n		<div class=\"info wide\"></div>\r\n	</div>\r\n\r\n	<!-- UIMyStyleWnd -->\r\n	<div class=\"tab favorite\">\r\n		<div class=\"bmp\" data-bmp=\"line_dotted_2px.bmp\" style=\"left: 218px; top: 0px\"></div>\r\n		<div class=\"slots\"></div>\r\n		<div class=\"select\"></div>\r\n		<div class=\"btn delete\" data-slot=\"0\" style=\"left: 7px; top: 4px\"></div>\r\n		<div class=\"btn delete\" data-slot=\"1\" style=\"left: 227px; top: 4px\"></div>\r\n		<div class=\"btn rotate left\" data-slot=\"0\" style=\"left: 89px; top: 213px\"></div>\r\n		<div class=\"btn rotate right\" data-slot=\"0\" style=\"left: 110px; top: 213px\"></div>\r\n		<div class=\"btn rotate left\" data-slot=\"1\" style=\"left: 309px; top: 213px\"></div>\r\n		<div class=\"btn rotate right\" data-slot=\"1\" style=\"left: 330px; top: 213px\"></div>\r\n	</div>\r\n\r\n	<div class=\"btn buy\"></div>\r\n	<div class=\"onhand\"></div>\r\n	<div class=\"tooltip\"></div>\r\n</div>\r\n";
+	StylingShop_default$2 = "<div id=\"StylingShop\">\r\n	<div class=\"bg bmp\" data-bmp=\"bg_styling.bmp\"></div>\r\n	<div class=\"titlebar\"></div>\r\n	<ui-button\r\n		class=\"close\"\r\n		bg=\"basic_interface/sys_close_off.bmp\"\r\n		hover=\"basic_interface/sys_close_on.bmp\"\r\n	></ui-button>\r\n\r\n	<div class=\"tabs\"></div>\r\n\r\n	<!-- the base styling tab -->\r\n	<div class=\"tab base\">\r\n		<div class=\"bmp\" data-bmp=\"line_dotted_2px.bmp\" style=\"left: 249px; top: 5px\"></div>\r\n		<div class=\"bmp\" data-bmp=\"bg_styling_color.bmp\" style=\"left: 71px; top: 233px\"></div>\r\n		<div class=\"display\"></div>\r\n		<div class=\"palettes\"></div>\r\n		<div class=\"info wide\"></div>\r\n	</div>\r\n\r\n	<!-- the accessory tab -->\r\n	<div class=\"tab accessory\">\r\n		<div class=\"bmp\" data-bmp=\"line_dotted_2px.bmp\" style=\"left: 249px; top: 5px\"></div>\r\n		<div class=\"display\"></div>\r\n		<div class=\"info narrow\"></div>\r\n		<div class=\"showcase\"></div>\r\n	</div>\r\n\r\n	<!-- the costume tab -->\r\n	<div class=\"tab costume\">\r\n		<div class=\"bmp\" data-bmp=\"line_dotted_2px.bmp\" style=\"left: 249px; top: 0px\"></div>\r\n		<div class=\"display\"></div>\r\n		<div class=\"jobname\"></div>\r\n		<div class=\"btn job prev\" style=\"left: 19px; top: 248px\"></div>\r\n		<div class=\"btn job next\" style=\"left: 220px; top: 248px\"></div>\r\n		<div class=\"info wide\"></div>\r\n	</div>\r\n\r\n	<!-- the favorite styles tab -->\r\n	<div class=\"tab favorite\">\r\n		<div class=\"bmp\" data-bmp=\"line_dotted_2px.bmp\" style=\"left: 218px; top: 0px\"></div>\r\n		<div class=\"slots\"></div>\r\n		<div class=\"select\"></div>\r\n		<div class=\"btn delete\" data-slot=\"0\" style=\"left: 7px; top: 4px\"></div>\r\n		<div class=\"btn delete\" data-slot=\"1\" style=\"left: 227px; top: 4px\"></div>\r\n		<div class=\"btn rotate left\" data-slot=\"0\" style=\"left: 89px; top: 213px\"></div>\r\n		<div class=\"btn rotate right\" data-slot=\"0\" style=\"left: 110px; top: 213px\"></div>\r\n		<div class=\"btn rotate left\" data-slot=\"1\" style=\"left: 309px; top: 213px\"></div>\r\n		<div class=\"btn rotate right\" data-slot=\"1\" style=\"left: 330px; top: 213px\"></div>\r\n	</div>\r\n\r\n	<div class=\"btn buy\"></div>\r\n	<div class=\"onhand\"></div>\r\n	<div class=\"tooltip\"></div>\r\n</div>\r\n";
 }));
 // src/UI/Components/StylingShop/StylingShop.css?raw
 var StylingShop_default$1;
 var init_StylingShop$1 = __esmMin((() => {
-	StylingShop_default$1 = "/*\r\n * UIStylingShopWnd: 480x330, bg_styling over the whole window (its own title bar and tab\r\n * column), the tab pages at (48, 17), 440x283.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#StylingShop {\r\n	position: relative;\r\n	width: 480px;\r\n	height: 330px;\r\n	overflow: hidden;\r\n	background-color: white;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n/* the confirmation of a purchase is open: nothing in the window takes a click */\r\n#StylingShop.busy::after {\r\n	content: '';\r\n	position: absolute;\r\n	inset: 0;\r\n	z-index: 1000;\r\n}\r\n\r\n#StylingShop .bmp,\r\n#StylingShop .btn,\r\n#StylingShop .icon,\r\n#StylingShop .check,\r\n#StylingShop .text {\r\n	position: absolute;\r\n	background-repeat: no-repeat;\r\n}\r\n#StylingShop .bmp,\r\n#StylingShop .icon,\r\n#StylingShop .text {\r\n	pointer-events: none;\r\n}\r\n\r\n#StylingShop .bg {\r\n	left: 0;\r\n	top: 0;\r\n	width: 480px;\r\n	height: 330px;\r\n}\r\n\r\n#StylingShop .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 480px;\r\n	height: 17px;\r\n}\r\n\r\n/* AddCloseButton at (width - 14, 3) */\r\n#StylingShop .close {\r\n	position: absolute;\r\n	left: 466px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#StylingShop .tab {\r\n	position: absolute;\r\n	left: 48px;\r\n	top: 17px;\r\n	width: 440px;\r\n	height: 283px;\r\n	overflow: hidden;\r\n	display: none;\r\n}\r\n#StylingShop .tab.visible {\r\n	display: block;\r\n}\r\n\r\n/* UIDisplayCharacter: 0.552 x 0.8 of the tab */\r\n#StylingShop .display {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 243px;\r\n	height: 226px;\r\n}\r\n#StylingShop .display canvas {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	pointer-events: none;\r\n}\r\n\r\n/* UIShowInfoWnd: right of the preview (hair, costume), under it (accessories) */\r\n#StylingShop .info {\r\n	position: absolute;\r\n}\r\n#StylingShop .info.wide {\r\n	left: 243px;\r\n	top: 13px;\r\n	width: 197px;\r\n	height: 283px;\r\n}\r\n#StylingShop .info.narrow {\r\n	left: 0;\r\n	top: 226px;\r\n	width: 243px;\r\n	height: 113px;\r\n}\r\n/* GDI draws text 1px lower than CSS line-height centring */\r\n#StylingShop .info .text {\r\n	margin-top: 1px;\r\n	white-space: nowrap;\r\n	line-height: 14px;\r\n	font-size: 12px;\r\n}\r\n#StylingShop .info.narrow .text,\r\n#StylingShop .slot .info .text {\r\n	font-size: 11px;\r\n}\r\n#StylingShop .info .strike {\r\n	position: absolute;\r\n	height: 1px;\r\n	background-color: #bfbfbf;\r\n}\r\n/*\r\n * The opening comment, a line every 35px (WrapPixelText): the client breaks it mid-word about\r\n * 160px in (\"...choose the st\" / \"yle you want.\"); here it breaks between words at that width\r\n */\r\n#StylingShop .info .comment {\r\n	position: absolute;\r\n	left: 20px;\r\n	top: 6px;\r\n	width: 162px;\r\n	font-size: 11px;\r\n	line-height: 35px;\r\n	margin-top: -10px;\r\n	white-space: normal;\r\n	pointer-events: none;\r\n}\r\n\r\n#StylingShop .jobname {\r\n	position: absolute;\r\n	left: 43px;\r\n	top: 249px;\r\n	width: 161px;\r\n	text-align: center;\r\n	font-size: 11px;\r\n	line-height: 13px;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n\r\n#StylingShop .showcase {\r\n	position: absolute;\r\n	left: 264px;\r\n	top: 13px;\r\n	width: 202px;\r\n	height: 283px;\r\n}\r\n\r\n#StylingShop .slot {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 220px;\r\n	height: 308px;\r\n}\r\n#StylingShop .slot .display {\r\n	width: 218px;\r\n	height: 225px;\r\n}\r\n#StylingShop .slot .info {\r\n	left: 0;\r\n	top: 236px;\r\n	width: 220px;\r\n	height: 111px;\r\n}\r\n#StylingShop .select {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 440px;\r\n	height: 283px;\r\n}\r\n\r\n#StylingShop .btn.hidden {\r\n	display: none;\r\n}\r\n\r\n#StylingShop .buy {\r\n	left: 396px;\r\n	top: 306px;\r\n	width: 80px;\r\n	height: 20px;\r\n}\r\n\r\n/* UIStaticText at (9, 310), 11px, rgb(132, 90, 90) */\r\n#StylingShop .onhand {\r\n	position: absolute;\r\n	left: 9px;\r\n	top: 311px;\r\n	width: 200px;\r\n	font-size: 11px;\r\n	line-height: 13px;\r\n	color: rgb(132, 90, 90);\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n\r\n#StylingShop .tooltip {\r\n	position: absolute;\r\n	display: none;\r\n	padding: 2px 4px;\r\n	border: 1px solid #b5b5b5;\r\n	border-radius: 3px;\r\n	background-color: white;\r\n	font-size: 11px;\r\n	line-height: 13px;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n	z-index: 10;\r\n}\r\n";
+	StylingShop_default$1 = "/*\r\n * The styling shop window: 480x330, bg_styling over the whole window (its own title bar and tab\r\n * column), the tab pages at (48, 17), 440x283.\r\n */\r\n:host {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#StylingShop {\r\n	position: relative;\r\n	width: 480px;\r\n	height: 330px;\r\n	overflow: hidden;\r\n	background-color: white;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n/* the confirmation of a purchase is open: nothing in the window takes a click */\r\n#StylingShop.busy::after {\r\n	content: '';\r\n	position: absolute;\r\n	inset: 0;\r\n	z-index: 1000;\r\n}\r\n\r\n#StylingShop .bmp,\r\n#StylingShop .btn,\r\n#StylingShop .icon,\r\n#StylingShop .check,\r\n#StylingShop .text {\r\n	position: absolute;\r\n	background-repeat: no-repeat;\r\n}\r\n#StylingShop .bmp,\r\n#StylingShop .icon,\r\n#StylingShop .text {\r\n	pointer-events: none;\r\n}\r\n\r\n#StylingShop .bg {\r\n	left: 0;\r\n	top: 0;\r\n	width: 480px;\r\n	height: 330px;\r\n}\r\n\r\n#StylingShop .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 480px;\r\n	height: 17px;\r\n}\r\n\r\n/* AddCloseButton at (width - 14, 3) */\r\n#StylingShop .close {\r\n	position: absolute;\r\n	left: 466px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#StylingShop .tab {\r\n	position: absolute;\r\n	left: 48px;\r\n	top: 17px;\r\n	width: 440px;\r\n	height: 283px;\r\n	overflow: hidden;\r\n	display: none;\r\n}\r\n#StylingShop .tab.visible {\r\n	display: block;\r\n}\r\n\r\n/* The character display: 0.552 x 0.8 of the tab */\r\n#StylingShop .display {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 243px;\r\n	height: 226px;\r\n}\r\n#StylingShop .display canvas {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	pointer-events: none;\r\n}\r\n\r\n/* The info window: right of the preview (hair, costume), under it (accessories) */\r\n#StylingShop .info {\r\n	position: absolute;\r\n}\r\n#StylingShop .info.wide {\r\n	left: 243px;\r\n	top: 13px;\r\n	width: 197px;\r\n	height: 283px;\r\n}\r\n#StylingShop .info.narrow {\r\n	left: 0;\r\n	top: 226px;\r\n	width: 243px;\r\n	height: 113px;\r\n}\r\n/* GDI draws text 1px lower than CSS line-height centring */\r\n#StylingShop .info .text {\r\n	margin-top: 1px;\r\n	white-space: nowrap;\r\n	line-height: 14px;\r\n	font-size: 12px;\r\n}\r\n#StylingShop .info.narrow .text,\r\n#StylingShop .slot .info .text {\r\n	font-size: 11px;\r\n}\r\n#StylingShop .info .strike {\r\n	position: absolute;\r\n	height: 1px;\r\n	background-color: #bfbfbf;\r\n}\r\n/*\r\n * The opening comment, a line every 35px (WrapPixelText): the client breaks it mid-word about\r\n * 160px in (\"...choose the st\" / \"yle you want.\"); here it breaks between words at that width\r\n */\r\n#StylingShop .info .comment {\r\n	position: absolute;\r\n	left: 20px;\r\n	top: 6px;\r\n	width: 162px;\r\n	font-size: 11px;\r\n	line-height: 35px;\r\n	margin-top: -10px;\r\n	white-space: normal;\r\n	pointer-events: none;\r\n}\r\n\r\n#StylingShop .jobname {\r\n	position: absolute;\r\n	left: 43px;\r\n	top: 249px;\r\n	width: 161px;\r\n	text-align: center;\r\n	font-size: 11px;\r\n	line-height: 13px;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n\r\n#StylingShop .showcase {\r\n	position: absolute;\r\n	left: 264px;\r\n	top: 13px;\r\n	width: 202px;\r\n	height: 283px;\r\n}\r\n\r\n#StylingShop .slot {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 220px;\r\n	height: 308px;\r\n}\r\n#StylingShop .slot .display {\r\n	width: 218px;\r\n	height: 225px;\r\n}\r\n#StylingShop .slot .info {\r\n	left: 0;\r\n	top: 236px;\r\n	width: 220px;\r\n	height: 111px;\r\n}\r\n#StylingShop .select {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 440px;\r\n	height: 283px;\r\n}\r\n\r\n#StylingShop .btn.hidden {\r\n	display: none;\r\n}\r\n\r\n#StylingShop .buy {\r\n	left: 396px;\r\n	top: 306px;\r\n	width: 80px;\r\n	height: 20px;\r\n}\r\n\r\n/* Text at (9, 310), 11px, rgb(132, 90, 90) */\r\n#StylingShop .onhand {\r\n	position: absolute;\r\n	left: 9px;\r\n	top: 311px;\r\n	width: 200px;\r\n	font-size: 11px;\r\n	line-height: 13px;\r\n	color: rgb(132, 90, 90);\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n\r\n#StylingShop .tooltip {\r\n	position: absolute;\r\n	display: none;\r\n	padding: 2px 4px;\r\n	border: 1px solid #b5b5b5;\r\n	border-radius: 3px;\r\n	background-color: white;\r\n	font-size: 11px;\r\n	line-height: 13px;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n	z-index: 10;\r\n}\r\n";
 }));
 // src/UI/Components/StylingShop/StylingShop.js
 /**
@@ -487631,7 +487609,7 @@ function loadBmp(path) {
 	return _bmpCache.get(path);
 }
 /**
-* A bitmap greyed as the client draws a disabled icon (CBitmapRes::CreateAuxiliary, grayscale):
+* A bitmap greyed as the client draws a disabled icon (grayscale):
 * each opaque pixel the mean of its channels, at least 120
 */
 function loadGreyBmp(path) {
@@ -487679,7 +487657,7 @@ function setBmp(el, path, sized = true, grey = false) {
 	});
 }
 /**
-* A bitmap button (UIBitmapButton): out, over and pressed bitmaps; a sticky one keeps its
+* A bitmap button: out, over and pressed bitmaps; a sticky one keeps its
 * pressed bitmap after a click, until set back
 */
 function skinButton(el, bitmaps) {
@@ -487719,7 +487697,7 @@ function setPressed(el, pressed) {
 	paintButton(el);
 }
 /**
-* The character's look, as CSession keeps it
+* The character's look, as the client keeps it
 */
 function sessionLook$1() {
 	const entity = SessionStorage_default.Entity;
@@ -487757,7 +487735,7 @@ function setBusy(busy) {
 	if (ui) ui.classList.toggle("busy", busy);
 }
 /**
-* The tab buttons (UIStylingShopWnd::AddTab) and their pages
+* The tab buttons and their pages
 */
 function createTabs(root) {
 	const column = root.querySelector(".tabs");
@@ -487783,7 +487761,7 @@ function createTabs(root) {
 	});
 }
 /**
-* UIStylingShopWnd::SendMsg ID_BASE..: the look carries over to the tab opened
+* ID_BASE..: the look carries over to the tab opened
 */
 function showTab$1(id) {
 	if (id === TAB$2.COSTUME && !hasCostumeTab(_session.displayJob)) return;
@@ -487803,7 +487781,7 @@ function showTab$1(id) {
 	refresh();
 }
 /**
-* A preview: its canvas, shadow and, outside the favourites, its buttons (UIDisplayCharacter::CreateButtons)
+* A preview: its canvas, shadow and, outside the favourites, its buttons
 */
 function createDisplayElements(container, width, height, withButtons, display) {
 	container.innerHTML = "";
@@ -487907,7 +487885,7 @@ function createDisplays(root) {
 	next.onclick = step(true);
 }
 /**
-* The hair colours (UIBasicStylingWnd::OnCreate): one button per HeadPalette goods, and the
+* The hair colours: one button per HeadPalette goods, and the
 * default colour
 */
 function createPalettes(root) {
@@ -487956,7 +487934,7 @@ function createPalettes(root) {
 	container.appendChild(defaultButton);
 }
 /**
-* The accessories on sale (UIAccessoryShowCase::LoadAccessories): five to a row, top, middle
+* The accessories on sale: five to a row, top, middle
 * then lower headgear
 */
 function createShowcase(root) {
@@ -488014,7 +487992,7 @@ function createShowcase(root) {
 	});
 }
 /**
-* UIAccessoryShowCase::ToggleStylingAccessory: put it on, or off again
+* Put an accessory on, or off again
 */
 function toggleAccessory(display, itemId, slot) {
 	const view = DB.getItemInfo(itemId).ClassNum | 0;
@@ -488032,7 +488010,7 @@ function toggleAccessory(display, itemId, slot) {
 	}
 }
 /**
-* The favourites (UIMyStyleWnd::OnCreate, LoadLikeList)
+* The favourites
 */
 function createFavorites(root) {
 	const page = _tabs[TAB$2.FAVORITE];
@@ -488115,7 +488093,7 @@ function createFavorites(root) {
 	updateSlotButtons();
 }
 /**
-* The accessory a saved view id was bought as (LoadLikeList)
+* The accessory a saved view id was bought as
 */
 function accessoryItemId(table, view) {
 	if (!view) return 0;
@@ -488127,7 +488105,7 @@ function accessoryItemId(table, view) {
 	return 0;
 }
 /**
-* A favourite's page (UISlotOfMyStyleWnd): its preview, and its costs under it
+* A favourite's page: its preview, and its costs under it
 */
 function addSlot(index, from) {
 	const page = _tabs[TAB$2.FAVORITE];
@@ -488165,7 +488143,7 @@ function updateSlotButtons() {
 	});
 }
 /**
-* ID_BOOKMARK (UIStylingShopWnd::AddToMyStyle): keep the look in the first free slot
+* ID_BOOKMARK: keep the look in the first free slot
 */
 function addFavorite(display, button) {
 	if (button._favorite) return;
@@ -488181,7 +488159,7 @@ function addFavorite(display, button) {
 	UIManager.showMessageBox(DB.getMessage(MSI$2.REGISTER_BOOKMARK), "ok");
 }
 /**
-* UIMyStyleWnd::SaveLikeList, kept in the browser instead of savedata\LikeListInfoFile.lua
+* The favourites list, kept in the browser instead of savedata\LikeListInfoFile.lua
 */
 function saveFavorites() {
 	if (!_session) return;
@@ -488215,7 +488193,7 @@ function refresh() {
 	}
 }
 /**
-* UIStylingShopWnd::RefreshFavoriteButton: the heart is full for a look already kept
+* The heart is full for a look already kept
 */
 function refreshFavoriteButton() {
 	if (_visible === TAB$2.FAVORITE) return;
@@ -488248,7 +488226,7 @@ function setBuyEnabled(root, enabled) {
 	]);
 }
 /**
-* UIShowInfoWnd::Paint: the changed styles, their costs and the check boxes
+* The changed styles, their costs and the check boxes
 *
 * @param {HTMLElement} el
 * @param {object} info
@@ -488496,7 +488474,7 @@ var init_StylingShop = __esmMin((() => {
 		});
 	};
 	/**
-	* UIStylingShopWnd::OnCreate and its tabs'
+	* The stylist's window and its tabs'
 	*/
 	StylingShop.create = function create() {
 		_session = sessionLook$1();
@@ -488561,7 +488539,7 @@ var init_StylingShop = __esmMin((() => {
 		return true;
 	};
 	/**
-	* ZC_STYLE_CHANGE_RES (CGameMode::ReceiveCharacterRenameResult)
+	* ZC_STYLE_CHANGE_RES
 	*/
 	StylingShop.onResult = function onResult(flag) {
 		if (flag === 0) {
@@ -488642,7 +488620,7 @@ var init_StylingShop = __esmMin((() => {
 }));
 // src/UI/Components/DressRoom/DressRoomData.js
 /**
-* The table of a sex: `_f` for 0 (female), `_m` for 1, as CSession::GetCurrentSex counts
+* The table of a sex: `_f` for 0 (female), `_m` for 1, as the client counts the sex
 *
 * @param {string} table
 * @param {number} sex
@@ -488675,7 +488653,7 @@ function readEntries(list) {
 	return entries;
 }
 /**
-* UISecondCostumeWnd::FindEntryIndex: the row holding a value, the first one when none does
+* The row holding a value, the first one when none does
 *
 * @param {Array<{value: number}>} entries
 * @param {number} value
@@ -488686,7 +488664,7 @@ function findEntryIndex(entries, value) {
 	return index < 0 ? 0 : index;
 }
 /**
-* UISecondCostumeWnd::SelectedEntryValue: the selected row's value, 0 without one
+* The selected row's value, 0 without one
 * (a job missing from _DressList wears its own clothes)
 *
 * @param {Array<{value: number}>} entries
@@ -488814,10 +488792,10 @@ function readTable(name, job) {
 	}
 }
 /**
-* UISecondCostumeWnd::LoadLists for a character
+* The lists of the dress room for a character
 *
 * @param {number} sex - 0 female, 1 male
-* @param {number} job - the job shown (CSession::GetDisplayJob)
+* @param {number} job - the job shown
 * @return {Array<Array<{name: string, value: number}>>} one list per tab
 */
 function lists(sex, job) {
@@ -488847,7 +488825,7 @@ var init_DressRoom$2 = __esmMin((() => {
 // src/UI/Components/DressRoom/DressRoom.css?raw
 var DressRoom_default$1;
 var init_DressRoom$1 = __esmMin((() => {
-	DressRoom_default$1 = "/*\r\n * UISecondCostumeWnd (WID_SECONDCOSTUMEWND): 395x205, drawn by its Paint,\r\n * with a type combo box, a list and the character on dressroomback.bmp.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#DressRoom {\r\n	position: relative;\r\n	width: 395px;\r\n	height: 205px;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n/* DrawPanelBackground(17): white, framed in the skin's grey on three sides */\r\n#DressRoom .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#DressRoom .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#DressRoom .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#DressRoom .titlebar .left {\r\n	left: 0;\r\n}\r\n#DressRoom .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#DressRoom .titlebar .right {\r\n	right: 0;\r\n}\r\n#DressRoom .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#DressRoom .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#DressRoom .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 18px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* UIListBoxNavi at (4, 40), width - 212 by 160, background (210, 210, 210), 16px lines */\r\n#DressRoom .list {\r\n	position: absolute;\r\n	left: 4px;\r\n	top: 40px;\r\n	width: 183px;\r\n	height: 160px;\r\n	background: #d2d2d2;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#DressRoom .list .row {\r\n	height: 15px;\r\n	margin-bottom: 1px;\r\n	padding-left: 3px;\r\n	line-height: 15px;\r\n	white-space: nowrap;\r\n	cursor: default;\r\n}\r\n/* the selection: colorchip cell (3, 2) */\r\n#DressRoom .list .row.selected {\r\n	background: #cadffb;\r\n}\r\n\r\n/* dressroomback.bmp at (width - 204, title + 3); the character stands at (x + 100, height - 35) */\r\n#DressRoom .stage {\r\n	position: absolute;\r\n	left: 191px;\r\n	top: 20px;\r\n	width: 200px;\r\n	height: 180px;\r\n	overflow: hidden;\r\n}\r\n#DressRoom .stage .back,\r\n#DressRoom .stage canvas {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n}\r\n#DressRoom .stage canvas {\r\n	pointer-events: none;\r\n}\r\n\r\n/* scroll1left at (width - 202, 110), scroll1right at (width - 19, 110) */\r\n#DressRoom .turn {\r\n	position: absolute;\r\n	top: 110px;\r\n	width: 13px;\r\n	height: 13px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#DressRoom .turn.left {\r\n	left: 193px;\r\n}\r\n#DressRoom .turn.right {\r\n	left: 376px;\r\n}\r\n\r\n/* UIComboBoxDefWnd at (4, 20), width - 212 by 18: border (100, 100, 100), colour (232, 232, 232) */\r\n#DressRoom .combo {\r\n	position: absolute;\r\n	left: 4px;\r\n	top: 20px;\r\n	width: 183px;\r\n	z-index: 2;\r\n}\r\n#DressRoom .combo .label {\r\n	box-sizing: border-box;\r\n	height: 18px;\r\n	padding: 3px 0 0 2px;\r\n	line-height: 14px;\r\n	background: #e8e8e8;\r\n	border: 1px solid #646464;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n#DressRoom .combo .open {\r\n	position: absolute;\r\n	right: 0;\r\n	top: 0;\r\n	width: 18px;\r\n	height: 18px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* its list (UIComboBoxEx), 67px high under the button: white, sysboxs_* corners over the combo's grey */\r\n#DressRoom .combo .options {\r\n	display: none;\r\n	position: relative;\r\n	height: 67px;\r\n	background: white;\r\n	overflow: hidden;\r\n}\r\n#DressRoom .combo.expanded .options {\r\n	display: block;\r\n}\r\n/* Open, the combo is one box down to the list's bottom: no line under the label */\r\n#DressRoom .combo.expanded .label {\r\n	border-bottom: none;\r\n}\r\n#DressRoom .combo .corner {\r\n	position: absolute;\r\n	width: 7px;\r\n	height: 7px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n#DressRoom .combo .corner.lu {\r\n	left: 0;\r\n	top: 0;\r\n}\r\n#DressRoom .combo .corner.ru {\r\n	right: 0;\r\n	top: 0;\r\n}\r\n#DressRoom .combo .corner.ld {\r\n	left: 0;\r\n	bottom: 0;\r\n}\r\n#DressRoom .combo .corner.rd {\r\n	right: 0;\r\n	bottom: 0;\r\n}\r\n/* rows of 16px, text at (3, 2); the row under the mouse filled at (3, 1), width - 6 by 14 */\r\n#DressRoom .combo .option {\r\n	position: relative;\r\n	height: 16px;\r\n	padding-left: 4px;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	cursor: default;\r\n}\r\n#DressRoom .combo .option.hover::before {\r\n	content: '';\r\n	position: absolute;\r\n	left: 3px;\r\n	right: 3px;\r\n	top: 1px;\r\n	height: 14px;\r\n	background: #739cef;\r\n}\r\n#DressRoom .combo .option span {\r\n	position: relative;\r\n}\r\n";
+	DressRoom_default$1 = "/*\r\n * The second costume window: 395x205, drawn by its paint code,\r\n * with a type combo box, a list and the character on dressroomback.bmp.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#DressRoom {\r\n	position: relative;\r\n	width: 395px;\r\n	height: 205px;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n/* The panel background 17: white, framed in the skin's grey on three sides */\r\n#DressRoom .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n}\r\n\r\n/* the title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#DressRoom .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#DressRoom .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#DressRoom .titlebar .left {\r\n	left: 0;\r\n}\r\n#DressRoom .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#DressRoom .titlebar .right {\r\n	right: 0;\r\n}\r\n#DressRoom .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#DressRoom .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#DressRoom .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 18px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* The client's list at (4, 40), width - 212 by 160, background (210, 210, 210), 16px lines */\r\n#DressRoom .list {\r\n	position: absolute;\r\n	left: 4px;\r\n	top: 40px;\r\n	width: 183px;\r\n	height: 160px;\r\n	background: #d2d2d2;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#DressRoom .list .row {\r\n	height: 15px;\r\n	margin-bottom: 1px;\r\n	padding-left: 3px;\r\n	line-height: 15px;\r\n	white-space: nowrap;\r\n	cursor: default;\r\n}\r\n/* the selection: colorchip cell (3, 2) */\r\n#DressRoom .list .row.selected {\r\n	background: #cadffb;\r\n}\r\n\r\n/* dressroomback.bmp at (width - 204, title + 3); the character stands at (x + 100, height - 35) */\r\n#DressRoom .stage {\r\n	position: absolute;\r\n	left: 191px;\r\n	top: 20px;\r\n	width: 200px;\r\n	height: 180px;\r\n	overflow: hidden;\r\n}\r\n#DressRoom .stage .back,\r\n#DressRoom .stage canvas {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n}\r\n#DressRoom .stage canvas {\r\n	pointer-events: none;\r\n}\r\n\r\n/* scroll1left at (width - 202, 110), scroll1right at (width - 19, 110) */\r\n#DressRoom .turn {\r\n	position: absolute;\r\n	top: 110px;\r\n	width: 13px;\r\n	height: 13px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#DressRoom .turn.left {\r\n	left: 193px;\r\n}\r\n#DressRoom .turn.right {\r\n	left: 376px;\r\n}\r\n\r\n/* the combo box at (4, 20), width - 212 by 18: border (100, 100, 100), colour (232, 232, 232) */\r\n#DressRoom .combo {\r\n	position: absolute;\r\n	left: 4px;\r\n	top: 20px;\r\n	width: 183px;\r\n	z-index: 2;\r\n}\r\n#DressRoom .combo .label {\r\n	box-sizing: border-box;\r\n	height: 18px;\r\n	padding: 3px 0 0 2px;\r\n	line-height: 14px;\r\n	background: #e8e8e8;\r\n	border: 1px solid #646464;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n#DressRoom .combo .open {\r\n	position: absolute;\r\n	right: 0;\r\n	top: 0;\r\n	width: 18px;\r\n	height: 18px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* its list, 67px high under the button: white, sysboxs_* corners over the combo's grey */\r\n#DressRoom .combo .options {\r\n	display: none;\r\n	position: relative;\r\n	height: 67px;\r\n	background: white;\r\n	overflow: hidden;\r\n}\r\n#DressRoom .combo.expanded .options {\r\n	display: block;\r\n}\r\n/* Open, the combo is one box down to the list's bottom: no line under the label */\r\n#DressRoom .combo.expanded .label {\r\n	border-bottom: none;\r\n}\r\n#DressRoom .combo .corner {\r\n	position: absolute;\r\n	width: 7px;\r\n	height: 7px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n#DressRoom .combo .corner.lu {\r\n	left: 0;\r\n	top: 0;\r\n}\r\n#DressRoom .combo .corner.ru {\r\n	right: 0;\r\n	top: 0;\r\n}\r\n#DressRoom .combo .corner.ld {\r\n	left: 0;\r\n	bottom: 0;\r\n}\r\n#DressRoom .combo .corner.rd {\r\n	right: 0;\r\n	bottom: 0;\r\n}\r\n/* rows of 16px, text at (3, 2); the row under the mouse filled at (3, 1), width - 6 by 14 */\r\n#DressRoom .combo .option {\r\n	position: relative;\r\n	height: 16px;\r\n	padding-left: 4px;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	cursor: default;\r\n}\r\n#DressRoom .combo .option.hover::before {\r\n	content: '';\r\n	position: absolute;\r\n	left: 3px;\r\n	right: 3px;\r\n	top: 1px;\r\n	height: 14px;\r\n	background: #739cef;\r\n}\r\n#DressRoom .combo .option span {\r\n	position: relative;\r\n}\r\n";
 }));
 // src/UI/Components/DressRoom/DressRoom.js
 /**
@@ -488870,7 +488848,7 @@ function sessionLook() {
 	};
 }
 /**
-* UIComboBoxEx::Paint's sysboxs_* corners. Their see-through pixels show the
+* The combo box's sysboxs_* corners. Their see-through pixels show the
 * combo box under the list: its grey edge on the outer column (and bottom
 * row), its fill elsewhere.
 *
@@ -488913,7 +488891,7 @@ function hoverOption(index) {
 	DressRoom.getRoot().querySelectorAll(".combo .option").forEach((option) => option.classList.toggle("hover", Number(option.dataset.index) === index));
 }
 /**
-* UM_COMBOBOX_SELECTED and RefreshList
+* UM_COMBOBOX_SELECTED, and the list refreshed
 *
 * @param {number} tab
 */
@@ -488933,7 +488911,7 @@ function showTab(tab) {
 	list.scrollTop = 0;
 }
 /**
-* What the preview wears (DrawCharacterPreview)
+* What the preview wears
 */
 function previewLook() {
 	const value = (index) => selectedValue(_lists$1[index], _selected[index]);
@@ -489046,7 +489024,7 @@ var init_DressRoom = __esmMin((() => {
 	]);
 	_savedColor = /* @__PURE__ */ new Float32Array(4);
 	/**
-	* Open it (CGameMode's ZC_DRESSROOM_OPEN: EnsureWindow, kept if already open)
+	* Open it (ZC_DRESSROOM_OPEN: kept if already open)
 	*/
 	DressRoom.open = function open() {
 		if (this.__active || !SessionStorage_default.Entity) return;
@@ -489174,7 +489152,7 @@ function onStyleChangeResult(pkt) {
 	StylingShop_default.onResult(pkt.flag);
 }
 /**
-* CGameMode's ZC_DRESSROOM_OPEN: the dress room (script command opendressroom)
+* ZC_DRESSROOM_OPEN: the dress room (script command opendressroom)
 */
 function onDressRoomOpen() {
 	DressRoom_default.open();
@@ -489367,7 +489345,7 @@ function onDeleteQuest(pkt) {
 * Initialize
 */
 /**
-* The adventure guide's quests: completed or not (CGameMode::ReceiveQuestStates)
+* The adventure guide's quests: completed or not
 *
 * @param {object} pkt - PACKET.ZC.QUEST_STATUS_LIST
 */
@@ -490304,7 +490282,7 @@ var init_Captcha = __esmMin((() => {
 }));
 // src/UI/Components/BattleFieldScore/BattleFieldScore.js
 /**
-* CActRes::ReCalcClipXY: a layer at (0, 0) puts the image's top left at minus half its size, rounded up
+* As the client's act loader does: a layer at (0, 0) puts the image's top left at minus half its size, rounded up
 *
 * @param {number} extent
 * @return {number}
@@ -490454,7 +490432,7 @@ var init_BattleFieldScore = __esmMin((() => {
 }));
 // src/Engine/MapEngine/Battleground.js
 /**
-* CSession::GetBattleFieldMode: CWorld::isBattleFieldMode, set by the battlefield map flag
+* Whether the map is a battlefield, set by the battlefield map flag
 * (ZC_NOTIFY_MAPPROPERTY2) or the battlefield map type
 *
 * @return {boolean}
@@ -490463,7 +490441,7 @@ function isBattleFieldMode() {
 	return !!(SessionStorage_default.mapState && (SessionStorage_default.mapState.showBFCounter || SessionStorage_default.mapState.isBattleField));
 }
 /**
-* Show or hide an actor's enemy mark (OpenWordDisplay / UIWordDisplayWnd)
+* Show or hide an actor's enemy mark
 *
 * @param {Entity} entity
 */
@@ -490490,7 +490468,7 @@ function onCampInfo(pkt) {
 	}
 }
 /**
-* ZC_BATTLEFIELD_NOTIFY_POINT: the two teams' scores (CSession::m_score1 / m_score2)
+* ZC_BATTLEFIELD_NOTIFY_POINT: the two teams' scores
 *
 * @param {object} pkt
 */
@@ -490527,7 +490505,7 @@ function onLife(pkt) {
 	}
 }
 /**
-* ZC_BATTLEFIELD_CHAT (CGameMode::ReceiveActorBroadcastText): "name : message" in the chat, and over the
+* ZC_BATTLEFIELD_CHAT: "name : message" in the chat, and over the
 * speaker's head
 *
 * @param {object} pkt
@@ -490550,7 +490528,7 @@ function sendChat(text) {
 	Network.sendPacket(pkt);
 }
 /**
-* A new map: no score until the server sends one (CWorld's constructor sets m_score1/2 to -1)
+* A new map: no score until the server sends one (the client starts both scores at -1)
 */
 function onMapChange$1() {
 	BattleFieldScore_default.clear();
@@ -490787,7 +490765,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 	init_EntryQueueFrame();
 	init_Elements();
 	css = `
-/* UITextViewer at (10, 22), 280 wide; the client makes it 305 high, past
+/* The text box at (10, 22), 280 wide; the client makes it 305 high, past
    the window and under its buttons, so it stops above them here */
 #EntryQueueRequest .viewer {
 	left: 10px;
@@ -490808,7 +490786,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 	width: 42px;
 	height: 20px;
 }
-/* The countdown, a UIStaticText at (10, height - 20) */
+/* The countdown, a static text at (10, height - 20) */
 #EntryQueueRequest .countdown {
 	position: absolute;
 	left: 10px;
@@ -490883,7 +490861,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 		_timer = null;
 	};
 	/**
-	* Callbacks, set by the engine: CEntryQueueMgr::SendAdmissionReply
+	* Callbacks, set by the engine: the admission reply
 	*
 	* @param {boolean} accept
 	*/
@@ -490944,7 +490922,7 @@ function showStandby() {
 	if (info) EntryQueueStandby_default.setInfo(info.name, info.waiting, info.ranking);
 }
 /**
-* OnApplyResult: waiting, or why not
+* The apply result: waiting, or why not
 *
 * @param {object} pkt - PACKET.ZC.ACK_ENTRY_QUEUE_APPLY
 */
@@ -490960,7 +490938,7 @@ function onApplyResult(pkt) {
 	if (APPLY_ERRORS[pkt.result]) messageBox(APPLY_ERRORS[pkt.result]);
 }
 /**
-* OnStatus: the waiting window with the queue's count; the list closes
+* The status: the waiting window with the queue's count; the list closes
 *
 * @param {object} pkt - PACKET.ZC.NOTIFY_ENTRY_QUEUE_APPLY
 */
@@ -490979,7 +490957,7 @@ function onStatus(pkt) {
 	if (EntryQueue_default.__active) EntryQueue_default.remove();
 }
 /**
-* OnCancelResult
+* The answer to leaving the queue
 *
 * @param {object} pkt - PACKET.ZC.ACK_ENTRY_QUEUE_CANCEL
 */
@@ -491005,7 +490983,7 @@ function onCancelResult(pkt) {
 	if (!queueState.ready) forgetApplication();
 }
 /**
-* OnResultNotice
+* The admission answer: a wrong name or an unranked player gets a message box
 *
 * @param {object} pkt - PACKET.ZC.REPLY_ACK_ENTRY_QUEUE_ADMISSION
 */
@@ -491014,7 +490992,7 @@ function onResultNotice(pkt) {
 	else if (pkt.result === NOTICE.NOT_RANKED) messageBox(MSI$16.MSG_NOTRANK);
 }
 /**
-* OnReady: the battleground is ready, go now?
+* Ready: the battleground is ready, go now?
 *
 * @param {object} pkt - PACKET.ZC.NOTIFY_LOBBY_ADMISSION
 */
@@ -491028,7 +491006,7 @@ function onReady(pkt) {
 	});
 }
 /**
-* OnNotify: someone accepted, the gong
+* The notice: someone accepted, the gong
 *
 * @param {object} pkt - PACKET.ZC.REPLY_ACK_LOBBY_ADMISSION
 */
@@ -491047,7 +491025,7 @@ function forgetApplication() {
 	queueState.standby = null;
 }
 /**
-* ResetCurrent: the queue is over (in the battleground, declined, or the
+* The queue is over (in the battleground, declined, or the
 * server let it expire). The client leaves the waiting window up, where
 * Cancel then does nothing; here it closes with the call to the battle.
 */
@@ -491057,7 +491035,7 @@ function onReset() {
 	forgetApplication();
 }
 /**
-* SendApply
+* Apply to a queue
 *
 * @param {number} type - 1 alone, 2 party, 4 guild
 * @param {string} name - BattleFieldName
@@ -491069,7 +491047,7 @@ function sendApply(type, name) {
 	Network.sendPacket(pkt);
 }
 /**
-* SendCancel: leave the current queue
+* Leave the current queue
 */
 function sendCancel() {
 	if (!queueState.queueName) return;
@@ -491248,7 +491226,7 @@ var init_Achievement = __esmMin((() => {
 }));
 // src/UI/Components/CashEmotionList/CashEmotionLayout.js
 /**
-* UICashEmotionListChildWnd_Basic::Refresh: from (15, 4)
+* The basic tab: from (15, 4)
 *
 * @param {number} index
 * @return {{x: number, y: number}}
@@ -491260,7 +491238,7 @@ function basicPiecePosition(index) {
 	};
 }
 /**
-* UICashEmotionPack::SetPack: from (8, 63) inside the pack
+* A pack: from (8, 63) inside the pack
 *
 * @param {number} index
 * @return {{x: number, y: number}}
@@ -491272,7 +491250,7 @@ function packPiecePosition(index) {
 	};
 }
 /**
-* UICashEmotionPack_Search::SetResults: from (8, 39); a new row only when a
+* The search results: from (8, 39); a new row only when a
 * result is left for it. 50px under the last row, or 10 with no results.
 *
 * @param {number} count
@@ -491298,7 +491276,7 @@ function searchPackLayout(count) {
 	};
 }
 /**
-* UIScrollWnd::UpdateScrollRange and UIScrollBar's thumb, for a list with
+* The scroll range and the thumb, for a list with
 * content down to bottom (no horizontal bar in these lists)
 *
 * @param {number} bottom - the lowest child's bottom edge
@@ -491325,7 +491303,7 @@ function scrollState(bottom, position, height = LIST.height) {
 	};
 }
 /**
-* UICashEmotionScrollBar::Paint: the thumb's top, middle tiles and bottom.
+* The scroll bar's paint: the thumb's top, middle tiles and bottom.
 * The top piece starts 2px into the up arrow, the bottom ends 2px into the
 * down one.
 *
@@ -491372,7 +491350,7 @@ var init_CashEmotionList$2 = __esmMin((() => {
 // src/UI/Components/CashEmotionList/CashEmotionList.css?raw
 var CashEmotionList_default$1;
 var init_CashEmotionList$1 = __esmMin((() => {
-	CashEmotionList_default$1 = "/*\r\n * UICashEmotionListWnd (WID_CASHEMOTIONLISTWND): 298x380, the tabs hang in\r\n * the transparent 29px on the left; everything else starts at x 29.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#CashEmotionList {\r\n	position: relative;\r\n	width: 298px;\r\n	height: 380px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#CashEmotionList .bmp,\r\n#CashEmotionList .piece,\r\n#CashEmotionList .button,\r\n#CashEmotionList .tab {\r\n	position: absolute;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* DrawPanelBackgroundAt(29, 17, 268): white, its sides in palette (14, 6) */\r\n#CashEmotionList .panel {\r\n	position: absolute;\r\n	left: 29px;\r\n	top: 17px;\r\n	width: 268px;\r\n	height: 363px;\r\n	box-sizing: border-box;\r\n	background: #ffffff;\r\n	border-left: 1px solid #c8c8c8;\r\n	border-right: 1px solid #c8c8c8;\r\n}\r\n\r\n/* FillRegion(29, 46, 268, 1) under the search row */\r\n#CashEmotionList .line {\r\n	position: absolute;\r\n	left: 29px;\r\n	top: 46px;\r\n	width: 268px;\r\n	height: 1px;\r\n	background: #cecece;\r\n}\r\n\r\n/* DrawButtonBarAt(2, 29, 268, 1): btnbar_left2, btnbar_right2, then the\r\n   btnbar_mid2 tiles over the right one's first 5px */\r\n#CashEmotionList .btnbar {\r\n	position: absolute;\r\n	left: 29px;\r\n	top: 351px;\r\n	width: 268px;\r\n	height: 29px;\r\n	overflow: hidden;\r\n}\r\n#CashEmotionList .btnbar .piece {\r\n	top: 0;\r\n	height: 29px;\r\n}\r\n#CashEmotionList .btnbar .left {\r\n	left: 0;\r\n	width: 21px;\r\n}\r\n#CashEmotionList .btnbar .right {\r\n	left: 247px;\r\n	width: 21px;\r\n}\r\n#CashEmotionList .btnbar .mid {\r\n	left: 21px;\r\n	width: 231px;\r\n	background-repeat: repeat-x;\r\n}\r\n\r\n/* DrawTitleBarAt(29, 268): the same, titlebar_mid over titlebar_right's first 8px */\r\n#CashEmotionList .titlebar {\r\n	position: absolute;\r\n	left: 29px;\r\n	top: 0;\r\n	width: 268px;\r\n	height: 17px;\r\n	overflow: hidden;\r\n}\r\n#CashEmotionList .titlebar .piece {\r\n	top: 0;\r\n	height: 17px;\r\n}\r\n#CashEmotionList .titlebar .left {\r\n	left: 0;\r\n	width: 12px;\r\n}\r\n#CashEmotionList .titlebar .right {\r\n	left: 256px;\r\n	width: 12px;\r\n}\r\n#CashEmotionList .titlebar .mid {\r\n	left: 12px;\r\n	width: 252px;\r\n	background-repeat: repeat-x;\r\n}\r\n/* the title at (18, 3) with a white shadow 1px under and right */\r\n#CashEmotionList .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 3px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n/* AddBaseButton at (32, 3), AddCloseButton at width - 14 */\r\n#CashEmotionList .base {\r\n	position: absolute;\r\n	left: 32px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#CashEmotionList .sys-close {\r\n	position: absolute;\r\n	left: 284px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* UIBmpRadioBtn2: 30x66 at (0, 46 + 66 n) */\r\n#CashEmotionList .tab {\r\n	left: 0;\r\n	width: 30px;\r\n	height: 66px;\r\n}\r\n#CashEmotionList .tab[data-tab='1'] {\r\n	top: 46px;\r\n}\r\n#CashEmotionList .tab[data-tab='2'] {\r\n	top: 112px;\r\n}\r\n#CashEmotionList .tab[data-tab='3'] {\r\n	top: 178px;\r\n}\r\n#CashEmotionList .tab[data-tab='4'] {\r\n	top: 244px;\r\n}\r\n\r\n/* DrawRectOutline(60, 22, 161, 18) round the edit */\r\n#CashEmotionList .edit-outline {\r\n	position: absolute;\r\n	left: 60px;\r\n	top: 22px;\r\n	width: 161px;\r\n	height: 18px;\r\n	box-sizing: border-box;\r\n	border: 1px solid #b5b5b5;\r\n}\r\n/* UIEditCtrl2: 160x16 at (61, 23), 20 characters; greyed (255 - 30) when off */\r\n#CashEmotionList .search-edit {\r\n	position: absolute;\r\n	left: 61px;\r\n	top: 23px;\r\n	width: 159px;\r\n	height: 16px;\r\n	box-sizing: border-box;\r\n	margin: 0;\r\n	/* the client's text starts 3px in and sits 2px lower than a centred line */\r\n	padding: 4px 0 0 3px;\r\n	border: none;\r\n	outline: none;\r\n	background: #ffffff;\r\n	font: inherit;\r\n	line-height: 12px;\r\n	color: black;\r\n}\r\n#CashEmotionList .search-edit:disabled {\r\n	background: #e1e1e1;\r\n}\r\n\r\n#CashEmotionList .button.back {\r\n	left: 36px;\r\n	top: 22px;\r\n	width: 20px;\r\n	height: 18px;\r\n}\r\n#CashEmotionList .button.search {\r\n	left: 221px;\r\n	top: 22px;\r\n	width: 26px;\r\n	height: 18px;\r\n}\r\n#CashEmotionList .button.shortcut {\r\n	left: 252px;\r\n	top: 22px;\r\n	width: 37px;\r\n	height: 18px;\r\n}\r\n#CashEmotionList .button.buy {\r\n	left: 247px;\r\n	top: 355px;\r\n	width: 42px;\r\n	height: 20px;\r\n}\r\n\r\n/* SetPeriod: 200x14 at (39, 359) in red, cut with \"...\" */\r\n#CashEmotionList .period {\r\n	position: absolute;\r\n	left: 39px;\r\n	top: 359px;\r\n	width: 200px;\r\n	height: 14px;\r\n	line-height: 16px;\r\n	color: rgb(214, 24, 16);\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n/* The lists: 271x303 at (28, 47) */\r\n#CashEmotionList .list {\r\n	position: absolute;\r\n	left: 28px;\r\n	top: 47px;\r\n	width: 271px;\r\n	height: 303px;\r\n	overflow: hidden;\r\n}\r\n#CashEmotionList .list .content {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 258px;\r\n}\r\n\r\n/* UICashEmotionPiece: a 40x40 sprite button, a rounded outline in palette\r\n   (14, 6) under the mouse when hoverable */\r\n#CashEmotionList .piece {\r\n	width: 40px;\r\n	height: 40px;\r\n}\r\n#CashEmotionList .piece canvas {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n}\r\n#CashEmotionList .piece.hoverable:hover::after {\r\n	content: '';\r\n	position: absolute;\r\n	inset: 0;\r\n	border: 1px solid #c8c8c8;\r\n	border-radius: 2px;\r\n	pointer-events: none;\r\n}\r\n\r\n/* UICashEmotionPack: 243x159 (the search ones 243 wide, as tall as their rows) */\r\n#CashEmotionList .pack {\r\n	position: absolute;\r\n	width: 243px;\r\n	height: 159px;\r\n}\r\n#CashEmotionList .pack .bg {\r\n	position: absolute;\r\n	inset: 0;\r\n	background-repeat: no-repeat;\r\n}\r\n#CashEmotionList .pack.search .bg {\r\n	bottom: auto;\r\n	height: 33px;\r\n}\r\n#CashEmotionList .pack .badge {\r\n	position: absolute;\r\n	left: 171px;\r\n	top: 12px;\r\n	width: 72px;\r\n	height: 16px;\r\n}\r\n#CashEmotionList .pack .limited {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 33px;\r\n	height: 33px;\r\n}\r\n/* the title: 145x14 at (33, 14) with a white shadow */\r\n#CashEmotionList .pack-title {\r\n	position: absolute;\r\n	left: 33px;\r\n	top: 14px;\r\n	width: 145px;\r\n	height: 14px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n}\r\n/* the expiry or sale end: 145x14 at (10, 42), 11px, red */\r\n#CashEmotionList .pack-red {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 42px;\r\n	width: 145px;\r\n	height: 14px;\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	color: rgb(214, 24, 16);\r\n}\r\n#CashEmotionList .pack-title.cut,\r\n#CashEmotionList .pack-red.cut {\r\n	text-overflow: ellipsis;\r\n}\r\n/* DrawRightAlignedText(233, 42), bold, 0xE68C5A */\r\n#CashEmotionList .pack .price {\r\n	position: absolute;\r\n	right: 10px;\r\n	top: 42px;\r\n	line-height: 16px;\r\n	font-weight: bold;\r\n	white-space: nowrap;\r\n	color: #5a8ce6;\r\n}\r\n\r\n/* UICashEmotionScrollBar: 11 wide at x 258, an outline, 11x13 arrows and a\r\n   thumb of 3px pieces */\r\n#CashEmotionList .scrollbar {\r\n	position: absolute;\r\n	left: 258px;\r\n	top: 0;\r\n	width: 11px;\r\n	height: 303px;\r\n	box-sizing: border-box;\r\n	border: 1px solid #bdcede;\r\n}\r\n#CashEmotionList .scrollbar .arrow {\r\n	position: absolute;\r\n	left: -1px;\r\n	width: 11px;\r\n	height: 13px;\r\n	background-repeat: no-repeat;\r\n}\r\n#CashEmotionList .scrollbar .arrow.up {\r\n	top: -2px;\r\n}\r\n#CashEmotionList .scrollbar .arrow.down {\r\n	top: 290px;\r\n}\r\n#CashEmotionList .scrollbar .thumb {\r\n	position: absolute;\r\n	left: -1px;\r\n	width: 11px;\r\n}\r\n#CashEmotionList .thumb > div {\r\n	position: absolute;\r\n	left: 0;\r\n	width: 11px;\r\n	height: 3px;\r\n	background-repeat: no-repeat;\r\n}\r\n#CashEmotionList .thumb .thumb-top {\r\n	top: 0;\r\n}\r\n#CashEmotionList .thumb .thumb-mid {\r\n	top: 3px;\r\n	background-repeat: repeat-y;\r\n}\r\n";
+	CashEmotionList_default$1 = "/*\r\n * The cash emotion list: 298x380, the tabs hang in\r\n * the transparent 29px on the left; everything else starts at x 29.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#CashEmotionList {\r\n	position: relative;\r\n	width: 298px;\r\n	height: 380px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#CashEmotionList .bmp,\r\n#CashEmotionList .piece,\r\n#CashEmotionList .button,\r\n#CashEmotionList .tab {\r\n	position: absolute;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* Panel background at (29, 17, 268): white, its sides in palette (14, 6) */\r\n#CashEmotionList .panel {\r\n	position: absolute;\r\n	left: 29px;\r\n	top: 17px;\r\n	width: 268px;\r\n	height: 363px;\r\n	box-sizing: border-box;\r\n	background: #ffffff;\r\n	border-left: 1px solid #c8c8c8;\r\n	border-right: 1px solid #c8c8c8;\r\n}\r\n\r\n/* a 268x1 line at (29, 46) under the search row */\r\n#CashEmotionList .line {\r\n	position: absolute;\r\n	left: 29px;\r\n	top: 46px;\r\n	width: 268px;\r\n	height: 1px;\r\n	background: #cecece;\r\n}\r\n\r\n/* Button bar (2, 29, 268, 1): btnbar_left2, btnbar_right2, then the\r\n   btnbar_mid2 tiles over the right one's first 5px */\r\n#CashEmotionList .btnbar {\r\n	position: absolute;\r\n	left: 29px;\r\n	top: 351px;\r\n	width: 268px;\r\n	height: 29px;\r\n	overflow: hidden;\r\n}\r\n#CashEmotionList .btnbar .piece {\r\n	top: 0;\r\n	height: 29px;\r\n}\r\n#CashEmotionList .btnbar .left {\r\n	left: 0;\r\n	width: 21px;\r\n}\r\n#CashEmotionList .btnbar .right {\r\n	left: 247px;\r\n	width: 21px;\r\n}\r\n#CashEmotionList .btnbar .mid {\r\n	left: 21px;\r\n	width: 231px;\r\n	background-repeat: repeat-x;\r\n}\r\n\r\n/* Title bar at (29, 268): the same, titlebar_mid over titlebar_right's first 8px */\r\n#CashEmotionList .titlebar {\r\n	position: absolute;\r\n	left: 29px;\r\n	top: 0;\r\n	width: 268px;\r\n	height: 17px;\r\n	overflow: hidden;\r\n}\r\n#CashEmotionList .titlebar .piece {\r\n	top: 0;\r\n	height: 17px;\r\n}\r\n#CashEmotionList .titlebar .left {\r\n	left: 0;\r\n	width: 12px;\r\n}\r\n#CashEmotionList .titlebar .right {\r\n	left: 256px;\r\n	width: 12px;\r\n}\r\n#CashEmotionList .titlebar .mid {\r\n	left: 12px;\r\n	width: 252px;\r\n	background-repeat: repeat-x;\r\n}\r\n/* the title at (18, 3) with a white shadow 1px under and right */\r\n#CashEmotionList .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 3px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n/* the base button at (32, 3), the close button at width - 14 */\r\n#CashEmotionList .base {\r\n	position: absolute;\r\n	left: 32px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#CashEmotionList .sys-close {\r\n	position: absolute;\r\n	left: 284px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The tab buttons: 30x66 at (0, 46 + 66 n) */\r\n#CashEmotionList .tab {\r\n	left: 0;\r\n	width: 30px;\r\n	height: 66px;\r\n}\r\n#CashEmotionList .tab[data-tab='1'] {\r\n	top: 46px;\r\n}\r\n#CashEmotionList .tab[data-tab='2'] {\r\n	top: 112px;\r\n}\r\n#CashEmotionList .tab[data-tab='3'] {\r\n	top: 178px;\r\n}\r\n#CashEmotionList .tab[data-tab='4'] {\r\n	top: 244px;\r\n}\r\n\r\n/* Rectangle outline (60, 22, 161, 18) round the edit */\r\n#CashEmotionList .edit-outline {\r\n	position: absolute;\r\n	left: 60px;\r\n	top: 22px;\r\n	width: 161px;\r\n	height: 18px;\r\n	box-sizing: border-box;\r\n	border: 1px solid #b5b5b5;\r\n}\r\n/* The search box: 160x16 at (61, 23), 20 characters; greyed (255 - 30) when off */\r\n#CashEmotionList .search-edit {\r\n	position: absolute;\r\n	left: 61px;\r\n	top: 23px;\r\n	width: 159px;\r\n	height: 16px;\r\n	box-sizing: border-box;\r\n	margin: 0;\r\n	/* the client's text starts 3px in and sits 2px lower than a centred line */\r\n	padding: 4px 0 0 3px;\r\n	border: none;\r\n	outline: none;\r\n	background: #ffffff;\r\n	font: inherit;\r\n	line-height: 12px;\r\n	color: black;\r\n}\r\n#CashEmotionList .search-edit:disabled {\r\n	background: #e1e1e1;\r\n}\r\n\r\n#CashEmotionList .button.back {\r\n	left: 36px;\r\n	top: 22px;\r\n	width: 20px;\r\n	height: 18px;\r\n}\r\n#CashEmotionList .button.search {\r\n	left: 221px;\r\n	top: 22px;\r\n	width: 26px;\r\n	height: 18px;\r\n}\r\n#CashEmotionList .button.shortcut {\r\n	left: 252px;\r\n	top: 22px;\r\n	width: 37px;\r\n	height: 18px;\r\n}\r\n#CashEmotionList .button.buy {\r\n	left: 247px;\r\n	top: 355px;\r\n	width: 42px;\r\n	height: 20px;\r\n}\r\n\r\n/* The period: 200x14 at (39, 359) in red, cut with \"...\" */\r\n#CashEmotionList .period {\r\n	position: absolute;\r\n	left: 39px;\r\n	top: 359px;\r\n	width: 200px;\r\n	height: 14px;\r\n	line-height: 16px;\r\n	color: rgb(214, 24, 16);\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n/* The lists: 271x303 at (28, 47) */\r\n#CashEmotionList .list {\r\n	position: absolute;\r\n	left: 28px;\r\n	top: 47px;\r\n	width: 271px;\r\n	height: 303px;\r\n	overflow: hidden;\r\n}\r\n#CashEmotionList .list .content {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 258px;\r\n}\r\n\r\n/* A piece: a 40x40 sprite button, a rounded outline in palette\r\n   (14, 6) under the mouse when hoverable */\r\n#CashEmotionList .piece {\r\n	width: 40px;\r\n	height: 40px;\r\n}\r\n#CashEmotionList .piece canvas {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n}\r\n#CashEmotionList .piece.hoverable:hover::after {\r\n	content: '';\r\n	position: absolute;\r\n	inset: 0;\r\n	border: 1px solid #c8c8c8;\r\n	border-radius: 2px;\r\n	pointer-events: none;\r\n}\r\n\r\n/* A pack: 243x159 (the search ones 243 wide, as tall as their rows) */\r\n#CashEmotionList .pack {\r\n	position: absolute;\r\n	width: 243px;\r\n	height: 159px;\r\n}\r\n#CashEmotionList .pack .bg {\r\n	position: absolute;\r\n	inset: 0;\r\n	background-repeat: no-repeat;\r\n}\r\n#CashEmotionList .pack.search .bg {\r\n	bottom: auto;\r\n	height: 33px;\r\n}\r\n#CashEmotionList .pack .badge {\r\n	position: absolute;\r\n	left: 171px;\r\n	top: 12px;\r\n	width: 72px;\r\n	height: 16px;\r\n}\r\n#CashEmotionList .pack .limited {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 33px;\r\n	height: 33px;\r\n}\r\n/* the title: 145x14 at (33, 14) with a white shadow */\r\n#CashEmotionList .pack-title {\r\n	position: absolute;\r\n	left: 33px;\r\n	top: 14px;\r\n	width: 145px;\r\n	height: 14px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n}\r\n/* the expiry or sale end: 145x14 at (10, 42), 11px, red */\r\n#CashEmotionList .pack-red {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 42px;\r\n	width: 145px;\r\n	height: 14px;\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	color: rgb(214, 24, 16);\r\n}\r\n#CashEmotionList .pack-title.cut,\r\n#CashEmotionList .pack-red.cut {\r\n	text-overflow: ellipsis;\r\n}\r\n/* Right aligned text at (233, 42), bold, 0xE68C5A */\r\n#CashEmotionList .pack .price {\r\n	position: absolute;\r\n	right: 10px;\r\n	top: 42px;\r\n	line-height: 16px;\r\n	font-weight: bold;\r\n	white-space: nowrap;\r\n	color: #5a8ce6;\r\n}\r\n\r\n/* The scroll bar: 11 wide at x 258, an outline, 11x13 arrows and a\r\n   thumb of 3px pieces */\r\n#CashEmotionList .scrollbar {\r\n	position: absolute;\r\n	left: 258px;\r\n	top: 0;\r\n	width: 11px;\r\n	height: 303px;\r\n	box-sizing: border-box;\r\n	border: 1px solid #bdcede;\r\n}\r\n#CashEmotionList .scrollbar .arrow {\r\n	position: absolute;\r\n	left: -1px;\r\n	width: 11px;\r\n	height: 13px;\r\n	background-repeat: no-repeat;\r\n}\r\n#CashEmotionList .scrollbar .arrow.up {\r\n	top: -2px;\r\n}\r\n#CashEmotionList .scrollbar .arrow.down {\r\n	top: 290px;\r\n}\r\n#CashEmotionList .scrollbar .thumb {\r\n	position: absolute;\r\n	left: -1px;\r\n	width: 11px;\r\n}\r\n#CashEmotionList .thumb > div {\r\n	position: absolute;\r\n	left: 0;\r\n	width: 11px;\r\n	height: 3px;\r\n	background-repeat: no-repeat;\r\n}\r\n#CashEmotionList .thumb .thumb-top {\r\n	top: 0;\r\n}\r\n#CashEmotionList .thumb .thumb-mid {\r\n	top: 3px;\r\n	background-repeat: repeat-y;\r\n}\r\n";
 }));
 // src/UI/Components/CashEmotionList/CashEmotionList.js
 /**
@@ -491452,7 +491430,7 @@ function loadSprite(emotion, callback) {
 	else entry.waiting.push(callback);
 }
 /**
-* UISpriteButton::Paint: one frame, still, its first layer centred on the
+* Paint a sprite button: one frame, still, its first layer centred on the
 * button and the others where the .act puts them from it
 *
 * @param {HTMLCanvasElement} canvas - 40x40
@@ -491485,7 +491463,7 @@ function drawEmotion(canvas, { spr, act }, emotion) {
 	});
 }
 /**
-* CCashEmotionAction_Register: the emotion's command into the macro window's
+* The emotion's command into the macro window's
 * input when that window is open, else into the chat input
 *
 * @param {number} packId
@@ -491516,7 +491494,7 @@ function registerEmotion(packId, emotionId) {
 }
 /**
 * A double-click plays the emotion. Its first click registered it: in the client that writes into the macro
-* field under the mouse (UIEmotionWnd::SetMacroText(name, -1)), so never into a macro from this list; here
+* field under the mouse (the emotion window sets the macro text to the name, -1), so never into a macro from this list; here
 * the selected macro gets its command back.
 *
 * @param {number} packId
@@ -491530,7 +491508,7 @@ function undoRegister(packId, emotionId, tile = null) {
 	if (Date.now() - last.time <= DOUBLE_CLICK_TIME) ShortCuts_default.setMacro(last.slot, last.previous);
 }
 /**
-* CCashEmotionAction_SelectedUnPurchasedPack: the pack in the Not Purchased
+* The pack in the Not Purchased
 * tab, or why it cannot be bought
 *
 * @param {number} packId
@@ -491551,7 +491529,7 @@ function notice$1(key) {
 	if (text) ChatBox_default.addText(text, ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG, "#FF0000");
 }
 /**
-* UICashEmotionListWnd's bitmap buttons: normal, over, press, and disable
+* The window's bitmap buttons: normal, over, press, and disable
 * when the button has one
 *
 * @param {HTMLElement} el
@@ -491604,7 +491582,7 @@ function closeBuyPrompt() {
 	if (prompt && prompt.__active) prompt.remove();
 }
 /**
-* UICashEmotionPiece: an emotion's sprite in a 40x40 button, with a rounded
+* An emotion's sprite in a 40x40 button, with a rounded
 * outline under the mouse when hoverable
 *
 * @param {number} packId
@@ -491659,7 +491637,7 @@ function textElement(className, text) {
 	return el;
 }
 /**
-* UICashEmotionListChildWnd_Basic::Refresh
+* Refresh the basic tab
 *
 * @param {HTMLElement} content
 * @return {number} the content's height
@@ -491682,7 +491660,7 @@ function drawBasic(content) {
 	return bottom;
 }
 /**
-* The expiry of a pack bought (UICashEmotionPack_Purchase::ShowExpiry):
+* The expiry of a pack bought:
 * days, hours and minutes left
 *
 * @param {string} format
@@ -491699,7 +491677,7 @@ function purchaseExpiryText(format, expiry, now = CashEmotionManager.getServerTi
 	return formatMessage$1(format, days, hours, Math.trunc(remaining / 60));
 }
 /**
-* UICashEmotionPack::ShowExpiry: a date, as year, month, day, hour, minute
+* A date, as year, month, day, hour, minute
 *
 * @param {string} format
 * @param {number} time - seconds
@@ -491710,7 +491688,7 @@ function dateText(format, time) {
 	return formatMessage$1(format, date.getFullYear(), date.getMonth() + 1, date.getDate(), date.getHours(), date.getMinutes());
 }
 /**
-* UICashEmotionPack::GetPriceText
+* The price text of a pack
 *
 * @param {number} packId
 * @return {string}
@@ -491725,7 +491703,7 @@ function priceText(packId) {
 	return "";
 }
 /**
-* UICashEmotionPack: a pack's background, badges, title, the red line and
+* A pack's background, badges, title, the red line and
 * its emotions
 *
 * @param {number} packId
@@ -491799,7 +491777,7 @@ function createPack(packId, owned) {
 	return el;
 }
 /**
-* UIStaticText::SetTextFitted: cut with "...", the whole text as a tooltip
+* Fit a text: cut with "...", the whole text as a tooltip
 *
 * @param {HTMLElement} el
 * @return {HTMLElement}
@@ -491831,7 +491809,7 @@ function drawPacks(content, owned) {
 	return y;
 }
 /**
-* UICashEmotionListChildWnd_Search::Refresh: three groups, when anything matched
+* Refresh the search tab: three groups, when anything matched
 *
 * @param {HTMLElement} content
 * @return {number}
@@ -492048,7 +492026,7 @@ var init_CashEmotionList = __esmMin((() => {
 		});
 	};
 	/**
-	* SetTab (and the radio buttons' states)
+	* Selecting a tab (and the radio buttons' states)
 	*
 	* @param {number} tab
 	*/
@@ -492071,7 +492049,7 @@ var init_CashEmotionList = __esmMin((() => {
 		this.drawList();
 	};
 	/**
-	* RefreshSelection: the buy button and the period of the pack picked, on
+	* The buy button and the period of the pack picked, on
 	* the Not Purchased tab only
 	*/
 	CashEmotionList.refreshSelection = function refreshSelection() {
@@ -492081,7 +492059,7 @@ var init_CashEmotionList = __esmMin((() => {
 		this.setPeriod(packId);
 	};
 	/**
-	* SetPeriod: "use for N days" under the list
+	* "use for N days" under the list
 	*
 	* @param {number} packId
 	*/
@@ -492097,7 +492075,7 @@ var init_CashEmotionList = __esmMin((() => {
 		} else el.style.display = "none";
 	};
 	/**
-	* RefreshCurrentList: the current list with the edit's text
+	* The current list with the edit's text
 	*/
 	CashEmotionList.refreshCurrentList = function refreshCurrentList() {
 		this.refreshList(_tab, this.getRoot().querySelector(".search-edit").value);
@@ -492115,7 +492093,7 @@ var init_CashEmotionList = __esmMin((() => {
 		if (tab === _tab) this.drawList();
 	};
 	/**
-	* RefreshPackLists: the owned packs changed
+	* The owned packs changed
 	*/
 	CashEmotionList.refreshPackLists = function refreshPackLists() {
 		if (!this.__active) return;
@@ -492132,7 +492110,7 @@ var init_CashEmotionList = __esmMin((() => {
 		this.drawList();
 	};
 	/**
-	* ResetLists: a pack was bought
+	* A pack was bought
 	*/
 	CashEmotionList.resetLists = function resetLists() {
 		if (!this.__active) return;
@@ -492149,7 +492127,7 @@ var init_CashEmotionList = __esmMin((() => {
 		this.drawList();
 	};
 	/**
-	* ShowPack: the Not Purchased tab with the pack picked
+	* The Not Purchased tab with the pack picked
 	*
 	* @param {number} packId
 	*/
@@ -492277,7 +492255,7 @@ var init_CashEmotionList = __esmMin((() => {
 		});
 	};
 	/**
-	* UICashEmotionScrollBar and the wheel (UICashEmotionListChildWnd_Abstract::OnWheel)
+	* The scroll bar and the wheel
 	*/
 	CashEmotionList.bindScroll = function bindScroll() {
 		const root = this.getRoot();
@@ -492349,12 +492327,12 @@ var init_CashEmotionList = __esmMin((() => {
 function message(name) {
 	return DB.getClientMessage(name, MSI$1[name] || 0, "") || "";
 }
-/** UIM_PUSHINTOCHATHISTORY */
+/** Pushed into the chat history */
 function notice(name, color = RED) {
 	const text = message(name);
 	if (text) ChatBox_default.addText(text, ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG, color);
 }
-/** UIWindowMgr::Confirm with an OK button */
+/** A confirm box with an OK button */
 function confirm(name) {
 	const text = message(name);
 	if (text) UIManager.showMessageBox(text, "ok", null, true);
@@ -492375,12 +492353,12 @@ function isSupported() {
 function hasRewards() {
 	return PacketVerManager_default.value >= REWARD_PACKETVER;
 }
-/** LookupClientItem(itemId).quantity: the first stack's */
+/** How many of the item the inventory holds: the first stack's count */
 function countItem(itemId) {
 	const item = InventoryController.getItemById ? InventoryController.getItemById(itemId) : null;
 	return item ? item.count || 1 : 0;
 }
-/** GetInventoryItemAt(i) for every item: each stack with its inventory index */
+/** Every item: each stack with its inventory index */
 function inventoryStacks() {
 	return (InventoryController.list || []).map((item) => ({
 		itemId: item.ITID,
@@ -492389,7 +492367,7 @@ function inventoryStacks() {
 	}));
 }
 /**
-* CRuneSystemMgr::SendRequest
+* Send a request
 *
 * @param {number} id - REQUEST
 * @param {?object} rune - the rune or set, unused for TAG_INFO
@@ -492449,7 +492427,7 @@ function sendEquip(tagId, runeId) {
 	Network.sendPacket(pkt);
 }
 /**
-* CZ_RUNE_REQ_DECOMPOSE (UIRune_Decom::SendMsg)
+* CZ_RUNE_REQ_DECOMPOSE (decompose)
 *
 * @param {object} item - the inventory item
 * @param {number} type - 1 or 2
@@ -492658,13 +492636,13 @@ function image(path) {
 	}
 	return entry.img;
 }
-/** Whether a bitmap is known to be missing (ResourceMgr::Exists) */
+/** Whether a bitmap is known to be missing */
 function isMissing(path) {
 	const entry = images().get(path);
 	return !!entry && entry.missing;
 }
 /**
-* The icon of an item (CSession::IconPath, identified)
+* The icon of an item (identified)
 *
 * @param {number} itemId
 * @return {string}
@@ -492700,7 +492678,7 @@ function font(size, bold) {
 	return `${bold ? "bold " : ""}${size}px Arial, 'Liberation Sans', Arimo, sans-serif`;
 }
 /**
-* UIWindow::TextWidth
+* The width of a text, as the client measures it
 *
 * @return {number}
 */
@@ -492709,7 +492687,7 @@ function textWidth(ctx, text, size, bold = false) {
 	return Math.round(ctx.measureText(text).width);
 }
 /**
-* UIWindow::DrawTextAt: GDI puts a 12px capital 3px below y
+* Draws text at a place: GDI puts a 12px capital 3px below y
 */
 function drawText(ctx, x, y, text, size, color, bold = false) {
 	if (!text) return;
@@ -492718,19 +492696,19 @@ function drawText(ctx, x, y, text, size, color, bold = false) {
 	ctx.fillStyle = colorRef(color);
 	ctx.fillText(text, x, y + Math.round(size * .92) + 1);
 }
-/** UIWindow::DrawBitmap */
+/** Draws a bitmap, as the client does */
 function drawBitmap(ctx, x, y, path) {
 	const img = typeof path === "string" ? image(path) : path;
 	if (img) ctx.drawImage(img, x, y);
 	return img;
 }
-/** UIWindow::FillRegion */
+/** Fills a region, as the client does */
 function fillRegion(ctx, x, y, w, h, color) {
 	ctx.fillStyle = colorRef(color);
 	ctx.fillRect(x, y, w, h);
 }
 /**
-* CDCBitmap::Dim: every colour times (100 - percent) / 100 in the rectangle
+* Dims: every colour times (100 - percent) / 100 in the rectangle
 * (in the canvas's own pixels: the transform is a translation)
 */
 function dim(ctx, x, y, w, h, percent = 55) {
@@ -492752,7 +492730,7 @@ function dim(ctx, x, y, w, h, percent = 55) {
 	ctx.putImageData(data, left, top);
 }
 /**
-* DrawScaledSurface: the image at width / its width, cut to the box
+* The image at width / its width, cut to the box
 */
 function drawScaled(ctx, x, y, boxWidth, boxHeight, img) {
 	if (!img) return;
@@ -492813,39 +492791,39 @@ function createList(x, y, width, height, itemHeight) {
 		selected: -1
 	};
 }
-/** UIScrollBar::SetRange */
+/** Set the scroll bar's range */
 function setRange(list, maximum, visible, total) {
 	list.maximum = maximum;
 	list.visible = visible;
 	list.total = total;
 	if (list.position > list.maximum) list.position = list.maximum;
 }
-/** UIRuneSetList::ScrollBy, OnWheel */
+/** Scroll by a delta, and the wheel */
 function scrollBy(list, delta) {
 	const previous = list.position;
 	list.position = Math.min(Math.max(previous + delta, 0), list.maximum);
 	return list.position !== previous;
 }
-/** UIRuneSetList::Select */
+/** Select a row */
 function select(list, index) {
 	list.position = Math.min(index, list.maximum);
 	list.selected = index;
 }
-/** UIScrollBar::ThumbLength */
+/** The thumb's length */
 function thumbLength(list) {
 	let length = list.height - 2 * list.arrowLength;
 	if (list.total !== 0) length = Math.trunc(length * list.visible / list.total);
 	return Math.max(2, length);
 }
-/** UIScrollBar::Travel */
+/** The thumb's travel */
 function travel(list) {
 	return list.height - 2 * list.arrowLength - thumbLength(list);
 }
-/** UIScrollBar::ThumbOffset */
+/** The thumb's offset */
 function thumbOffset(list) {
 	return list.maximum ? Math.trunc(travel(list) * list.position / list.maximum) : 0;
 }
-/** UIScrollBar::Part (vertical) */
+/** The part under the point (vertical) */
 function part(list, x, y) {
 	if (list.maximum === 0 || x < 0 || x >= list.width || y < 0 || y >= list.height) return PART.NONE;
 	const arrow = list.arrowLength;
@@ -492857,7 +492835,7 @@ function part(list, x, y) {
 	return PART.DOWN;
 }
 /**
-* UIRuneSetList::OnLBtnDown: the row under the point, or -1 off the rows
+* Left button down: the row under the point, or -1 off the rows
 * (the scroll bar, the space under the last row)
 *
 * @return {number}
@@ -492868,7 +492846,7 @@ function rowAt(list, x, y) {
 	return -1;
 }
 /**
-* UIRuneSetList::DrawScrollBar
+* Draw the scroll bar
 *
 * @param {CanvasRenderingContext2D} ctx - at the list's origin
 * @param {object} list
@@ -493024,7 +493002,6 @@ var init_RuneDecomResult = __esmMin((() => {
 		}
 		return true;
 	};
-	/** UIRuneSystem_DecomResultWnd::Paint */
 	RuneDecomResult.paint = function paint() {
 		if (!_ctx$1 || !this.__active) return;
 		const ctx = _ctx$1;
@@ -493054,7 +493031,7 @@ var init_RuneSystem$3 = __esmMin((() => {
 // src/UI/Components/RuneSystem/RuneSystem.css?raw
 var RuneSystem_default$1;
 var init_RuneSystem$2 = __esmMin((() => {
-	RuneSystem_default$1 = "/*\r\n * UIRuneSystemWnd: a 910x539 UIFrameWnd. Its children draw on its surface,\r\n * so the body is one canvas painted as the client's Paint calls do; the\r\n * title bar is the common one.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#RuneSystem {\r\n	position: relative;\r\n	width: 910px;\r\n	height: 539px;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#RuneSystem .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 910px;\r\n	height: 539px;\r\n}\r\n\r\n/* UIWindow::DrawTitleBar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#RuneSystem .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#RuneSystem .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	background-repeat: repeat-x;\r\n}\r\n#RuneSystem .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#RuneSystem .titlebar .left {\r\n	left: 0;\r\n}\r\n#RuneSystem .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#RuneSystem .titlebar .right {\r\n	right: 0;\r\n}\r\n/* sys_base_off drawn at (3, 3); AddCloseButton at (width - 14, 3) */\r\n#RuneSystem .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#RuneSystem .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#RuneSystem .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 18px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n";
+	RuneSystem_default$1 = "/*\r\n * The rune system window: 910x539. Its children draw on its surface,\r\n * so the body is one canvas painted as the client's Paint calls do; the\r\n * title bar is the common one.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#RuneSystem {\r\n	position: relative;\r\n	width: 910px;\r\n	height: 539px;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#RuneSystem .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 910px;\r\n	height: 539px;\r\n}\r\n\r\n/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#RuneSystem .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#RuneSystem .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	background-repeat: repeat-x;\r\n}\r\n#RuneSystem .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#RuneSystem .titlebar .left {\r\n	left: 0;\r\n}\r\n#RuneSystem .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#RuneSystem .titlebar .right {\r\n	right: 0;\r\n}\r\n/* sys_base_off drawn at (3, 3); the close button at (width - 14, 3) */\r\n#RuneSystem .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#RuneSystem .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#RuneSystem .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 18px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n";
 }));
 // src/UI/Components/RuneSystem/RuneSystem.js
 /**
@@ -493071,7 +493048,7 @@ function setDisable(ms) {
 	}
 	return false;
 }
-/** UIRuneSetList UM_REFRESH */
+/** The rune set list's refresh */
 function refreshList(list, count) {
 	if (count > 0 && list.total !== count) {
 		setRange(list, Math.max(count - list.visible, 0), list.visible, count);
@@ -493079,7 +493056,7 @@ function refreshList(list, count) {
 	}
 }
 /**
-* The windows the rune tablet closes when it opens (UIWindowMgr::EnsureWindow)
+* The windows the rune tablet closes when it opens
 */
 function closeOtherWindows() {
 	const Rodex = UIManager.components.Rodex;
@@ -493097,7 +493074,7 @@ function closeOtherWindows() {
 		notice("MSI_RUNESYSTEM_CLOSE_BANKING");
 	}
 }
-/** UIRuneSet_Info::RefreshDescription: each set effect's header and lines */
+/** Refreshing the set description: each set effect's header and lines */
 function refreshDescription() {
 	const info = _state.setInfo;
 	info.lines = [];
@@ -493118,7 +493095,7 @@ function refreshDescription() {
 	setRange(info.list, Math.max(total - visible, 0), visible, total);
 	info.list.position = 0;
 }
-/** UIRuneSetinfoList::AddLine: centred */
+/** Set info list line: centred */
 function addLine(text, color, bold) {
 	const width = _ctx ? textWidth(_ctx, text, 12, bold) : 0;
 	const x = Math.trunc(Math.max(0, (_state.setInfo.list.width - width) * .5));
@@ -493129,13 +493106,13 @@ function addLine(text, color, bold) {
 		x
 	});
 }
-/** UIRuneSet_Info::Refresh: an inactive set shows only its effects */
+/** Refreshing the set page: an inactive set shows only its effects */
 function refreshSetInfo() {
 	const info = _state.setInfo;
 	if (info.set && !info.set.active) info.tab = 0;
 }
 /**
-* What the set page shows (UIRuneSet_Info::Refresh)
+* What the set page shows
 *
 * @return {object}
 */
@@ -493190,7 +493167,7 @@ function setView() {
 	} else view.infoList = true;
 	return view;
 }
-/** UIRune_Decom::Reset */
+/** Resetting the disassembly page */
 function decomReset() {
 	Object.assign(_state.decom, {
 		itemId: 0,
@@ -493220,7 +493197,7 @@ function quantity(stack) {
 	const item = stackItem(stack);
 	return item ? item.count || 1 : 0;
 }
-/** ITEM_INFO::DisplayName, identified */
+/** The item display name, identified */
 function itemName(itemId) {
 	if (!itemId) return "";
 	return DB.getItemName({
@@ -493229,7 +493206,7 @@ function itemName(itemId) {
 	});
 }
 /**
-* UIRune_Decom::SetItem: the item's name, its illustration, what it gives
+* Setting the disassembly item: the item's name, its illustration, what it gives
 *
 * @param {?object} stack - the row's { itemId, index }
 */
@@ -493251,7 +493228,7 @@ function decomSetItem(stack) {
 	else decom.disabled = true;
 }
 /**
-* UIRune_Decom::SelectDecomType: one at a time, or thirty at once
+* Selecting the disassembly type: one at a time, or thirty at once
 *
 * @param {number} type - 0, 1
 */
@@ -493276,7 +493253,7 @@ function decomImagePath() {
 	return isMissing(card) ? "" : card;
 }
 /**
-* UIRune_Decom RUNE_BUTTON_DECOMPOSE: room for eight more items and 30% of the weight
+* The decompose button: room for eight more items and 30% of the weight
 */
 function decompose() {
 	const decom = _state.decom;
@@ -493290,7 +493267,7 @@ function decompose() {
 	const item = stackItem(decom);
 	if (item) sendDecompose(item, decom.type + 1);
 }
-/** g_session.extraInventorySlots + 100, as the inventory window shows it */
+/** The extra inventory slots + 100, as the inventory window shows it */
 function inventoryLimit() {
 	const ui = InventoryController.ui;
 	const node = ui && ui.find ? ui.find(".mcnt") : null;
@@ -493298,7 +493275,7 @@ function inventoryLimit() {
 	return Number.isFinite(value) && value > 0 ? value : 100;
 }
 /**
-* A UIBitmapButton: four bitmaps, its size the first's
+* A bitmap button: four bitmaps, its size the first's
 */
 function bitmapButton(id, x, y, prefix, disabled, disabledSuffix = "disabled", ext = "bmp") {
 	const names = [
@@ -493392,7 +493369,7 @@ function tagListY() {
 	return _state.tab === TAB.RUNESET ? 126 : 44;
 }
 /**
-* The item boxes (UIRuneSystem_ActiveWnd) shown now, with their item list
+* The item boxes shown now, with their item list
 *
 * @return {Array<{x: number, y: number, listId: number}>}
 */
@@ -493428,7 +493405,7 @@ function itemBoxes() {
 	return boxes;
 }
 /**
-* UIRuneSystem_ActiveWnd::HitTestItem
+* Hit test of an item box
 *
 * @return {number} the entry, -1 for none
 */
@@ -493439,7 +493416,7 @@ function activeHitTest(listId, x, y) {
 	return RuneSystemManager.getItemListCount(listId) > index ? index : -1;
 }
 /**
-* A disassembly output slot on the page, as UIRune_Decom::Paint lays them out: four a row,
+* A disassembly output slot on the page, as the disassembly page lays them out: four a row,
 * two rows, 54 pixels apart; the slot frame at (x - 1, y - 6), the icon at (x + 7, y)
 *
 * @param {number} index - 0..7
@@ -493456,7 +493433,7 @@ function decomSlotRect(index) {
 	};
 }
 /**
-* UIRune_Decom::HitTestItem: the slot under the point, the gutters between slots none
+* Disassembly hit test: the slot under the point, the gutters between slots none
 *
 * @return {number} the entry, -1 for none
 */
@@ -493504,7 +493481,7 @@ function clearEpisodeSelection() {
 	_state.runeInfo.rune = null;
 	if (_state.tab === TAB.RUNESET) refreshDescription();
 }
-/** UIEquipRuneSetWnd::Paint */
+/** Equipped set paint */
 function paintEquipped(ctx) {
 	const set = RuneSystemManager.curRuneSet;
 	if (!set) {
@@ -493531,7 +493508,7 @@ function paintEquipped(ctx) {
 	drawText(ctx, titleX, 11, title, 13, 8801603, true);
 	drawBitmap(ctx, 9, 6, `${RUNE_PATH}tag/bt_tag_${set.tagId}_equip.bmp`);
 }
-/** UIRuneSystem_tagListWnd::Paint */
+/** Tag list paint */
 function paintTags(ctx, tagY) {
 	const mgr = RuneSystemManager;
 	drawBitmap(ctx, 0, 0, `${RUNE_PATH}bg_tag${tagY === 44 ? 2 : 1}.bmp`);
@@ -493546,13 +493523,13 @@ function paintTags(ctx, tagY) {
 		drawBitmap(ctx, x, 4, `${RUNE_PATH}tag/bt_tag_${tag.id}${selected === tag ? "_1" : "_0"}.bmp`);
 	}
 }
-/** UIRuneSetList::DrawRuneIcon */
+/** Set list rune icon */
 function drawRuneIcon(ctx, x, y, resName, active) {
 	drawBitmap(ctx, x, y, RUNE_PATH + "collection_stroke_small.bmp");
 	const img = drawBitmap(ctx, x + 1, y + 1, `${RUNE_PATH}rune_icon/${resName}.bmp`);
 	if (img && !active) dim(ctx, x + 1, y + 1, img.width, img.height);
 }
-/** UIRuneSetList::Paint */
+/** Set list paint */
 function paintSetList(ctx, list) {
 	const mgr = RuneSystemManager;
 	drawBitmap(ctx, 0, 0, RUNE_PATH + "bg_runeset_list.bmp");
@@ -493583,7 +493560,7 @@ function paintSetList(ctx, list) {
 	}
 	drawScrollBar(ctx, list, true);
 }
-/** UIRuneList::Paint */
+/** Rune list paint */
 function paintRuneList(ctx, list) {
 	const mgr = RuneSystemManager;
 	drawBitmap(ctx, 0, 0, RUNE_PATH + "bg_rune_list.bmp");
@@ -493599,7 +493576,7 @@ function paintRuneList(ctx, list) {
 	}
 	drawScrollBar(ctx, list, true);
 }
-/** UIDecomlist::Paint */
+/** Disassembly list paint */
 function paintDecomList(ctx, list) {
 	const mgr = RuneSystemManager;
 	drawBitmap(ctx, 0, 0, RUNE_PATH + "bg_decom_list.bmp");
@@ -493620,7 +493597,7 @@ function paintDecomList(ctx, list) {
 	}
 	drawScrollBar(ctx, list, false);
 }
-/** UIRuneSet_Info::Paint, then its gauge, upgrade title and effects list */
+/** Set page paint, then its gauge, upgrade title and effects list */
 function paintSetInfo(ctx) {
 	const mgr = RuneSystemManager;
 	const info = _state.setInfo;
@@ -493712,7 +493689,7 @@ function paintSetInfo(ctx) {
 		});
 	}
 }
-/** UIGage_Circle::Paint: the empty bitmap over the full one, down to the chance */
+/** Circle gauge paint: the empty bitmap over the full one, down to the chance */
 function paintGauge(ctx, max, value) {
 	if (max) {
 		drawBitmap(ctx, 0, 0, RUNE_PATH + "gage_max.bmp");
@@ -493727,7 +493704,7 @@ function paintGauge(ctx, max, value) {
 	const text = Math.fround(value * Math.fround(.001)).toFixed(2) + "%";
 	drawText(ctx, Math.trunc((137 - textWidth(ctx, text, 12)) * .5), 69, text, 12, 0xffffff, true);
 }
-/** UIRune_Info::Paint */
+/** Rune info paint */
 function paintRuneInfo(ctx) {
 	drawBitmap(ctx, 0, 0, RUNE_PATH + "bg_main.bmp");
 	const rune = _state.runeInfo.rune;
@@ -493748,7 +493725,7 @@ function paintRuneInfo(ctx) {
 	drawText(ctx, x, 25, name, 13, 0xfff0e1, true);
 	drawText(ctx, x - 1, 26, name, 13, 8801603, true);
 }
-/** UIRune_Decom::Paint */
+/** Disassembly page paint */
 function paintDecom(ctx) {
 	const decom = _state.decom;
 	drawBitmap(ctx, 0, 0, RUNE_PATH + "bg_main.bmp");
@@ -493781,7 +493758,7 @@ function paintDecom(ctx) {
 		drawText(ctx, x - Math.trunc(width * .5) + 19, y + 35, range, 11, 8871761);
 	}
 }
-/** UIRuneSystem_ActiveWnd::Paint: each item, red while short of it */
+/** Item boxes paint: each item, red while short of it */
 function paintItemBoxes(ctx) {
 	const mgr = RuneSystemManager;
 	itemBoxes().forEach((box) => {
@@ -493832,7 +493809,7 @@ function paintButtons(ctx) {
 		drawBitmap(ctx, button.x, button.y, path);
 	});
 }
-/** UIRuneSystem_Decom_RadioBtn::Paint: "Dismantle %d" beside its bullet */
+/** Disassembly radio button paint: "Dismantle %d" beside its bullet */
 function paintRadio(ctx, button) {
 	const checked = _state.decom.type === button.radio;
 	const img = image(RUNE_PATH + (checked ? "btn_radio_on.bmp" : "btn_radio_off.bmp"));
@@ -494046,7 +494023,7 @@ var init_RuneSystem$1 = __esmMin((() => {
 		};
 	};
 	/**
-	* EnsureWindow(WID_RUNESYSTEMWND): ask for the selected tag, close the mail
+	* Opening the window: ask for the selected tag, close the mail
 	* and bank windows, centre the window; the constructor tells the server
 	*/
 	RuneSystem.open = function open() {
@@ -494065,7 +494042,7 @@ var init_RuneSystem$1 = __esmMin((() => {
 		});
 	};
 	/**
-	* CloseWindow(WID_RUNESYSTEMWND): the destructor tells the server
+	* Closing the window: the destructor tells the server
 	*/
 	RuneSystem.close = function close() {
 		if (!this.__active) return;
@@ -494097,7 +494074,7 @@ var init_RuneSystem$1 = __esmMin((() => {
 		return true;
 	};
 	/**
-	* Whether the window is open (CGameMode::IsMenuWindowOpen counts it)
+	* Whether the window is open (the client counts it as an open menu window)
 	*
 	* @return {boolean}
 	*/
@@ -494105,7 +494082,7 @@ var init_RuneSystem$1 = __esmMin((() => {
 		return !!this.__active;
 	};
 	/**
-	* UIRuneSystemWnd::OnCreate: the lists sized to the selected tag, the first tab
+	* On creation: the lists sized to the selected tag, the first tab
 	*/
 	RuneSystem.create = function create() {
 		const mgr = RuneSystemManager;
@@ -494132,7 +494109,7 @@ var init_RuneSystem$1 = __esmMin((() => {
 		this.selectTab();
 	};
 	/**
-	* UIRuneSystemWnd::SelectTab
+	* Selecting a tab
 	*/
 	RuneSystem.selectTab = function selectTab() {
 		if (_state.tab === TAB.RUNESET) refreshDescription();
@@ -494143,7 +494120,7 @@ var init_RuneSystem$1 = __esmMin((() => {
 		this.refresh();
 	};
 	/**
-	* UIRuneSystemWnd UM_REFRESH: the open tab's list and page
+	* Refresh: the open tab's list and page
 	*/
 	RuneSystem.refresh = function refresh() {
 		if (!this.__active) return;
@@ -494241,7 +494218,7 @@ var init_RuneSystem$1 = __esmMin((() => {
 		}
 	};
 	/**
-	* UIScrollBar::OnLBtnDown: the arrows a row, the track a page, the thumb dragged
+	* Scroll bar press: the arrows a row, the track a page, the thumb dragged
 	*/
 	RuneSystem.onScrollBarDown = function onScrollBarDown(list, x, y) {
 		if (list.maximum === 0 || x < list.width - 7) return;
@@ -494266,7 +494243,7 @@ var init_RuneSystem$1 = __esmMin((() => {
 		}
 		this.paint();
 	};
-	/** UIScrollBar::OnMouseMove while the thumb is held */
+	/** Scroll bar drag while the thumb is held */
 	RuneSystem.onDrag = function onDrag(x, y) {
 		const { list, position } = _state.drag;
 		const origin = listOrigin(list);
@@ -494292,7 +494269,7 @@ var init_RuneSystem$1 = __esmMin((() => {
 		}
 		this.paint();
 	};
-	/** UIRuneSetReWard::OnLBtnUp */
+	/** Reward button release */
 	RuneSystem.onRewardUp = function onRewardUp(button) {
 		switch (button.reward) {
 			case REWARD_STATE.CLAIMABLE:
@@ -494345,13 +494322,13 @@ var init_RuneSystem$1 = __esmMin((() => {
 		}
 		this.paint();
 	};
-	/** UIRuneSystemWnd UM_SELECT_ITEM ID_EQUIP: one set at a time */
+	/** Equip selection: one set at a time */
 	RuneSystem.equip = function equip(set) {
 		if (RuneSystemManager.curRuneSet) confirm("MSI_RUNESYSTEM_EQUIP_PUTERR");
 		else if (!set) confirm("MSI_RUNESYSTEM_EQUIP_NOTPUT");
 		else sendEquip(set.tagId, set.id);
 	};
-	/** UIRuneSystemWnd UM_SELECT_ITEM RUNE_BUTTON_UNEQUIP: asked first */
+	/** Unequip selection: asked first */
 	RuneSystem.unequip = function unequip() {
 		const set = RuneSystemManager.curRuneSet;
 		if (!set) {
@@ -494361,7 +494338,7 @@ var init_RuneSystem$1 = __esmMin((() => {
 		UIManager.showPromptBox(message("MSI_RUNESYSTEM_EQUIP_OUT"), "ok", "cancel", () => sendEquip(set.tagId, 0), () => {});
 	};
 	/**
-	* UIRuneSystemWnd UM_SELECT_ITEM ID_ITEMS: the row's page (-1: the equipped set)
+	* Item list selection: the row's page (-1: the equipped set)
 	*
 	* @param {number} index
 	*/
@@ -494386,7 +494363,7 @@ var init_RuneSystem$1 = __esmMin((() => {
 		this.paint();
 	};
 	/**
-	* UIRuneSystem_tagListWnd::OnLBtnDown: select the tag, ask the server for it
+	* Tag list press: select the tag, ask the server for it
 	*
 	* @param {number} x
 	*/
@@ -494403,7 +494380,7 @@ var init_RuneSystem$1 = __esmMin((() => {
 		}
 	};
 	/**
-	* UIRuneSet_Info UM_TAB: an inactive set stays on its effects, with a word why
+	* The set page's tab: an inactive set stays on its effects, with a word why
 	*
 	* @param {number} index
 	*/
@@ -494444,7 +494421,7 @@ var init_RuneSystem$1 = __esmMin((() => {
 		this.selectRune(set.slots[slot].id);
 	};
 	/**
-	* UIRuneSystemWnd UM_RUNE_SELECT_TAB to the rune tab
+	* Selecting the rune tab
 	*
 	* @param {number} runeId
 	*/
@@ -494458,7 +494435,7 @@ var init_RuneSystem$1 = __esmMin((() => {
 		}
 		this.paint();
 	};
-	/** OnRBtnDown: the item's description */
+	/** A right click: the item's description */
 	RuneSystem.onRightDown = function onRightDown(x, y) {
 		const itemId = this.itemAt(x, y);
 		if (itemId) {
@@ -494608,7 +494585,7 @@ var init_RuneSystem$1 = __esmMin((() => {
 		} else hideButtonTooltip();
 		this.paint();
 	};
-	/** UIRuneSetList::OnWheel: a row at a time */
+	/** Set list wheel: a row at a time */
 	RuneSystem.onWheel = function onWheel(x, y, step) {
 		const list = listAt(x, y);
 		if (list && scrollBy(list, step)) this.paint();
@@ -494658,7 +494635,7 @@ function registerWindow() {
 	});
 }
 /**
-* EffectLists::Spawn on the player, then SetWindowOffset(offset, 1, WID_RUNESYSTEMWND)
+* Spawn on the player, then SetWindowOffset(offset, 1, WID_RUNESYSTEMWND)
 *
 * @param {number} effectId
 * @param {number} x - on the tablet
@@ -494674,12 +494651,12 @@ function playWindowEffect(effectId, x, y) {
 		z: 0
 	}, 1, 361);
 }
-/** ReceiveRuneRewardPacket: a disassembly went through */
+/** A disassembly went through */
 function playDecomposeEffect() {
 	playWindowEffect(EF.EF_RUNE_BROKEN, 598, 219);
 }
 /**
-* ReceiveRuneGradeResult
+* The window effect of a rune grade result
 *
 * @param {number} state - GRADE_UPDATE from setRuneGrade
 * @param {number} type - RUNE_TYPE
@@ -494691,7 +494668,7 @@ function playGradeEffect(state, type) {
 	else playWindowEffect(EF.EF_RUNE_ACTIVE_FINISH, 598, 271);
 }
 /**
-* ReceiveRuneRewardResult: the step just rewarded (from 1), while the tablet is open
+* The step just rewarded (from 1), while the tablet is open
 *
 * @param {number} step
 */
@@ -494722,7 +494699,7 @@ var init_RuneSystemEffects = __esmMin((() => {
 	_registered = false;
 }));
 // src/Engine/MapEngine/RuneSystem.js
-/** CGameMode::HandleRuneResult: the message of a failure; the result back */
+/** The message of a failure; the result back */
 function handleResult(result) {
 	const name = RESULT_MESSAGES[result];
 	if (name) {
@@ -494732,7 +494709,7 @@ function handleResult(result) {
 	return result;
 }
 /**
-* The equipment attributes window's rune set (SetCurRuneSet's Remove/AddExpansion, RefreshExpansion): the
+* The equipment attributes window's rune set (its rows removed, added and refreshed): the
 * equipped set, its active slots and grade
 *
 * @param {boolean} [refresh] - the active slots changed
@@ -494750,7 +494727,7 @@ function refreshPressed() {
 	}
 }
 /**
-* ZC_RUNE_ACTIVATION_LIST (ReceiveRuneActivation)
+* ZC_RUNE_ACTIVATION_LIST
 *
 * @param {object} pkt
 */
@@ -494765,7 +494742,7 @@ function onActivationList(pkt) {
 	});
 }
 /**
-* ZC_RUNESET_GRADE_LIST (ReceiveRuneSetGrades): the tag is now known
+* ZC_RUNESET_GRADE_LIST: the tag is now known
 *
 * @param {object} pkt
 */
@@ -494782,7 +494759,7 @@ function onGradeList(pkt) {
 	});
 }
 /**
-* ReceiveRuneGradeResult: a rune or set activated, a set upgraded
+* The grade result: a rune or set activated, a set upgraded
 *
 * @param {number} type - RUNE_TYPE
 * @return {function(object)}
@@ -494805,7 +494782,7 @@ function onGradeResult(type) {
 	});
 }
 /**
-* ApplyRuneSetResultWithRequest: the equipped set, then the tag's state
+* The equipped set, then the tag's state
 *
 * @param {object} pkt
 * @param {boolean} withGrade - ZC_RUNESET_CURRENT_WITH_GRADE
@@ -494823,7 +494800,7 @@ function applyCurrent(pkt, withGrade) {
 	});
 }
 /**
-* ZC_RUNESET_EQUIP_RESULT (ApplyRuneSetResult)
+* ZC_RUNESET_EQUIP_RESULT
 *
 * @param {object} pkt
 */
@@ -494837,7 +494814,7 @@ function onEquipResult(pkt) {
 	});
 }
 /**
-* ZC_RUNE_DECOMPOSE_RESULT (ReceiveRuneRewardPacket)
+* ZC_RUNE_DECOMPOSE_RESULT
 *
 * @param {object} pkt
 */
@@ -494854,7 +494831,7 @@ function onDecomposeResult(pkt) {
 	refreshPressed();
 }
 /**
-* ZC_RUNE_UI_TOGGLE (ToggleWindow169)
+* ZC_RUNE_UI_TOGGLE
 *
 * @param {object} pkt
 */
@@ -494863,7 +494840,7 @@ function onToggle(pkt) {
 	else RuneSystem_default.close();
 }
 /**
-* ZC_RUNE_UI_OPEN_REQUEST (RequestWindow169): the client asks back with CZ_RUNE_UI_OPEN 0
+* ZC_RUNE_UI_OPEN_REQUEST: the client asks back with CZ_RUNE_UI_OPEN 0
 *
 * @param {object} pkt
 */
@@ -494873,7 +494850,7 @@ function onOpenRequest(pkt) {
 	} else RuneSystem_default.close();
 }
 /**
-* ZC_RUNESET_REWARD_STEPS (ReceiveRuneRewardSteps)
+* ZC_RUNESET_REWARD_STEPS
 *
 * @param {object} pkt
 */
@@ -494884,7 +494861,7 @@ function onRewardSteps(pkt) {
 	});
 }
 /**
-* ZC_RUNESET_REWARD_RESULT (ReceiveRuneRewardResult)
+* ZC_RUNESET_REWARD_RESULT
 *
 * @param {object} pkt
 */
@@ -495479,7 +495456,7 @@ function onRequestStopWalk() {
 	_walkTimer = null;
 }
 /**
-* Moving function (matches CGameMode::ProcessGroundClick + 600ms hold repeat)
+* Moving function (matches the client's ground click + 600ms hold repeat)
 *
 * @param {boolean} [isInitialClick=false]
 */
