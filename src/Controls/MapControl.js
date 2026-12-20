@@ -34,12 +34,18 @@ import CaptchaSelector from 'UI/Components/Captcha/CaptchaSelector.js';
 import MovementController from 'Engine/MapEngine/MovementController.js';
 import ChatRoom from 'UI/Components/ChatRoom/ChatRoom.js';
 import QuickSlot from 'UI/Components/QuickSlot/QuickSlot.js';
+import ShortCut from 'UI/Components/ShortCut/ShortCut.js';
 import 'Controls/ScreenShot.js';
 
 /**
  * @var {int16[2]} screen position
  */
 const _rightClickPosition = new Int16Array(2);
+
+/**
+ * @var {boolean} right-click mousedown cancelled an active skill target selection
+ */
+let _rightClickCancelledSkill = false;
 
 /**
  * @namespace MapControl
@@ -104,8 +110,15 @@ function onMouseDown(event) {
 	const action = (event && event.which) || 1;
 
 	// Skill target selection handles the click itself (right click just cancels it)
-	if (Mouse.state === Mouse.MOUSE_STATE.USESKILL && SkillTargetSelection.onMapMouseDown(event)) {
-		return;
+	if (Mouse.state === Mouse.MOUSE_STATE.USESKILL) {
+		if (action === 3) {
+			_rightClickCancelledSkill = true;
+		}
+		if (SkillTargetSelection.onMapMouseDown(event)) {
+			return;
+		}
+	} else if (action === 3) {
+		_rightClickCancelledSkill = false;
 	}
 
 	if (!Mouse.intersect) {
@@ -255,20 +268,38 @@ function onMouseUp(event) {
 			break;
 
 		// Right Click
-		case 3:
+		case 3: {
 			Cursor.setType(Cursor.ACTION.DEFAULT);
 			Camera.rotate(false);
 
+			const cancelledSkill = _rightClickCancelledSkill;
+			_rightClickCancelledSkill = false;
+
 			// Seems like it's how the official client handle the contextmenu
 			// Just check for the same position on mousedown and mouseup
-			if (_rightClickPosition[0] === Mouse.screen.x && _rightClickPosition[1] === Mouse.screen.y && !KEYS.SHIFT) {
-				entity = EntityManager.getOverEntity();
+			if (_rightClickPosition[0] === Mouse.screen.x && _rightClickPosition[1] === Mouse.screen.y) {
+				if (
+					Preferences.quickspell &&
+					ShortCut.__active &&
+					!cancelledSkill &&
+					!KEYS.SHIFT &&
+					!KEYS.ALT &&
+					!KEYS.CTRL
+				) {
+					ShortCut.onShortCut({ cmd: 'EXECUTE8' });
+					break;
+				}
 
-				if (entity && entity !== Session.Entity) {
-					entity.onContextMenu();
+				if (!KEYS.SHIFT) {
+					entity = EntityManager.getOverEntity();
+
+					if (entity && entity !== Session.Entity) {
+						entity.onContextMenu();
+					}
 				}
 			}
 			break;
+		}
 	}
 }
 
@@ -276,6 +307,11 @@ function onMouseUp(event) {
  * Zoom feature
  */
 function onMouseWheel(event) {
+	if (Mouse.intersect && Preferences.quickspell2 && ShortCut.__active && event.deltaY !== 0) {
+		ShortCut.onShortCut({ cmd: event.deltaY < 0 ? 'EXECUTE7' : 'EXECUTE6' });
+		return;
+	}
+
 	if (Mouse.state === Mouse.MOUSE_STATE.USESKILL) {
 		if (event.deltaY < 0) {
 			SkillTargetSelection.setSkillLevelDelta(1);

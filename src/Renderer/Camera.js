@@ -12,6 +12,7 @@ import KEYS from 'Controls/KeyEventHandler.js';
 import Mouse from 'Controls/MouseEventHandler.js';
 import Events from 'Core/Events.js';
 import Preferences from 'Preferences/Camera.js';
+import ControlPreferences from 'Preferences/Controls.js';
 import Session from 'Engine/SessionStorage.js';
 import glMatrix from 'Utils/gl-matrix.js';
 import Configs from 'Core/Configs.js';
@@ -516,7 +517,7 @@ class Camera {
 					if (KEYS.SHIFT) {
 						this.angleFinal[0] = 180 + 50;
 					}
-					if (!KEYS.SHIFT && !KEYS.CTRL && !DB.isIndoor(this.currentMap)) {
+					if (!ControlPreferences.quickspell && !KEYS.SHIFT && !KEYS.CTRL && !DB.isIndoor(this.currentMap)) {
 						this.angleFinal[1] = 0.0;
 					}
 				}
@@ -530,7 +531,7 @@ class Camera {
 				}
 				if (KEYS.CTRL) {
 					this.zoomFinal = 125.0;
-				} else {
+				} else if (!ControlPreferences.quickspell) {
 					if (DB.isIndoor(this.currentMap)) {
 						this.angleFinal[1] = this.indoorRotationTo;
 					} else {
