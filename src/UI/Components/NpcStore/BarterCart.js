@@ -1,7 +1,7 @@
 /**
  * UI/Components/NpcStore/BarterCart.js
  *
- * The barter shop's list and cart, as Ragexe 2026-02-19 keeps them, and the
+ * The barter shop's list, cart and the
  * checks of its windows: dropping an item in the cart, buying, and the item
  * count window's ITEM_DROP_COUNT_BARTER_* states.
  *
