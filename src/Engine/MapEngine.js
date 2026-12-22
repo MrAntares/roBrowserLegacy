@@ -806,8 +806,13 @@ function onMapChange(pkt) {
 		// remove stale aura state and load aura in new map
 		Session.Entity.aura.remove(EffectManager);
 		Session.Entity.aura.load(EffectManager);
-		// the effects of the player's statuses, once on each map (ReapplySkillEffects)
-		reapplyPlayerStatuses(Session.Entity);
+		// CPlayer::Initialize: the effects of the player's statuses, once on each map (ReapplySkillEffects).
+		// Only effects: one that fails must not stop the map from finishing its load.
+		try {
+			reapplyPlayerStatuses(Session.Entity);
+		} catch (error) {
+			console.error('[MapEngine] reapplying the player status effects failed:', error);
+		}
 
 		// Spawn all signboards for the current map
 		const mapName = MapRenderer.currentMap.replace('.gat', '').toLowerCase();

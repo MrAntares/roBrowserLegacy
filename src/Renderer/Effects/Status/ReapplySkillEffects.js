@@ -40,6 +40,23 @@ import { findTetraBall, addTetraBall } from './EffectStates.js';
 const SKID_SG_DEVIL = 0x1b9;
 const SKID_SJ_PURIFY = 0xa1d;
 
+/**
+ * The level the player has of a skill, from CSession's skill bundle. roBrowser keeps no m_skillBundle
+ * (its skills are in the skill window): without one the level reads 0, rather than throwing out of the
+ * map's load, which then never finished (a Star Gladiator's Devil, back on the map after a swap).
+ *
+ * @param {number} skillId
+ * @return {number}
+ */
+function sessionSkillLevel(skillId) {
+	const bundle = rt.g_session && rt.g_session.m_skillBundle;
+	if (!bundle || typeof bundle.Lookup !== 'function') {
+		return 0;
+	}
+	const skill = bundle.Lookup(skillId);
+	return (skill && skill.level) | 0;
+}
+
 /** WID_DEBUFFREMOVEWND (EFST_BLOCK) */
 const WID_DEBUFFREMOVEWND = 10032;
 
@@ -215,9 +232,9 @@ reapply(EFST.MANHOLE, player => {
 
 // Devil: the darkness of the skill's level (5 with its upgrade learned)
 reapply(EFST.DEVIL1, player => {
-	let level = rt.g_session.m_skillBundle.Lookup(SKID_SG_DEVIL).level;
+	let level = sessionSkillLevel(SKID_SG_DEVIL);
 	if (level > 0) {
-		if (rt.g_session.m_skillBundle.Lookup(SKID_SJ_PURIFY).level > 0) {
+		if (sessionSkillLevel(SKID_SJ_PURIFY) > 0) {
 			level = 5;
 		}
 		const effectId = level + EF.EF_DEVIL1 - 1;
