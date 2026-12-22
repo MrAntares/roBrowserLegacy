@@ -374,6 +374,7 @@ function walkTo(
 	const isLocalPlayer = this === Session.Entity;
 	if (isLocalPlayer) {
 		this.preMoveOn = false;
+		this._preMoveFallback = null; // the server answered a predicted walk (movePrediction)
 	}
 
 	// If position is completely uninitialized (0,0) and we're starting a walk, seed from server start + subcell
@@ -445,6 +446,7 @@ function stopMove(x, y, customSpeed = 0, isForce = false) {
 
 	if (this === Session.Entity) {
 		this.preMoveOn = false;
+		this._preMoveFallback = null;
 	}
 
 	const found = this.findRoute(sub.col, sub.row, sub.subX, sub.subY, tx, ty, speed, routeStartTick);
@@ -753,6 +755,13 @@ function walkProcess() {
 				walk.pathStartCell = 0;
 			}
 		}
+	}
+
+	// movePrediction: a predicted walk the server never answered goes back to where the server has the player
+	if (this === Session.Entity && this._preMoveFallback && now > this._preMoveFallback.deadline) {
+		const fallback = this._preMoveFallback;
+		this._preMoveFallback = null;
+		this.stopMove(fallback.x, fallback.y);
 	}
 
 	// Apply server-provided knockback displacement independently when hurt pose was skipped

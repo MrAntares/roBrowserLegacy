@@ -18,6 +18,7 @@ import PACKETVER from 'Network/PacketVerManager.js';
 import Altitude from 'Renderer/Map/Altitude.js';
 import EntityManager from 'Renderer/EntityManager.js';
 import PathFinding from 'Utils/PathFinding.js';
+import Configs from 'Core/Configs.js';
 import SkillId from 'DB/Skills/SkillConst.js';
 import { worldToSubcell } from 'Renderer/Entity/EntityWalk.js';
 
@@ -39,6 +40,11 @@ const HOLD_MOVE_INTERVAL_MS = 600; // CGameMode::ProcessGroundClick: leftBtnClic
 const NO_MOVE_TIMEOUT_MS = 5000; // CGameMode::ProcessInput: noMoveStartTick + 5000
 const PENDING_MOVE_ACTION_GRACE_MS = 1000; // Wait window for server ZC_NOTIFY_PLAYERMOVE before treating approach as cancelled
 const MOVE_ACTION_ARRIVED_GRACE_MS = 250; // Window for onWalkEnd 50ms post-arrival dispatch
+// movePrediction: rAthena's walk limits (max_walk_path 17 in a straight line, 14 when the path bends), so a walk
+// the server would refuse is never seen to start
+const PREDICT_MAX_WALK_PATH = 17;
+const PREDICT_MAX_BENT_PATH = 14;
+const _predictPath = new Int16Array(PathFinding.MAX_WALKPATH * 2);
 
 let _menuWindowCheck = null;
 let _lastRequestedDestX = -1;
@@ -252,7 +258,64 @@ export function requestMovePrimitive(x, y, now = Date.now()) {
 	pkt.dest[0] = tx;
 	pkt.dest[1] = ty;
 	Network.sendPacket(pkt);
+	if (Configs.get('movePrediction', true)) {
+		predictMove(player, tx, ty, now);
+	}
 	return true;
+}
+
+/**
+ * movePrediction (enabled by default; set movePrediction: false in config to disable): start walking before the
+ * server answers, through the client's own AM_PREMOVE (Entity.preMove: the walk starts half a ping after the
+ * request, on the server's timeline, and the server's ZC_NOTIFY_PLAYERMOVE takes it over). Only from where the
+ * server would also start a walk right away, and within its path limits. A request the server never answers walks
+ * back, after max(400 ms, 2 x ping + 250 ms), to where the server has the player.
+ *
+ * @param {Entity} player
+ * @param {number} x
+ * @param {number} y
+ * @param {number} now
+ */
+function predictMove(player, x, y, now) {
+	const action = player.action;
+	if (
+		player.isFastMoving ||
+		player._bodyState ||
+		(player.cast && player.cast.display) ||
+		(action !== player.ACTION.IDLE && action !== player.ACTION.WALK && action !== player.ACTION.READYFIGHT)
+	) {
+		return;
+	}
+	const curX = Math.round(player.position[0]);
+	const curY = Math.round(player.position[1]);
+	if (curX === x && curY === y) {
+		return;
+	}
+	const steps = PathFinding.search(curX, curY, x, y, 0, _predictPath) - 1;
+	if (
+		steps < 1 ||
+		steps > PREDICT_MAX_WALK_PATH ||
+		(steps > PREDICT_MAX_BENT_PATH && !PathFinding.searchLong(curX, curY, x, y, 0, _predictPath).success)
+	) {
+		return;
+	}
+	// Where the server has the player until it answers: the end of the walk it confirmed, or the cell it stands on
+	const walk = player.walk;
+	const walking = walk && walk.count > 1 && walk.destCellX >= 0;
+	// Already on the way there (holding the button resends the same cell every 600 ms)
+	if (
+		(walking && walk.destCellX === x && walk.destCellY === y) ||
+		(player.preMoveOn && player.preMoveDestX === x && player.preMoveDestY === y)
+	) {
+		return;
+	}
+	const ping = Session.ping && Session.ping.averagePing > 0 ? Session.ping.averagePing : 0;
+	player.preMove(x, y);
+	player._preMoveFallback = {
+		x: walking ? walk.destCellX : curX,
+		y: walking ? walk.destCellY : curY,
+		deadline: now + Math.max(400, 2 * ping + 250)
+	};
 }
 
 /**

@@ -502,6 +502,7 @@ class Entity {
 		this._knockbackDestX = null;
 		this._knockbackDestY = null;
 		this.preMoveOn = false;
+		this._preMoveFallback = null; // movePrediction: where to go back if the server never answers
 		this.isPreengageMove = false;
 		this.preengageX = -1;
 		this.preengageY = -1;
