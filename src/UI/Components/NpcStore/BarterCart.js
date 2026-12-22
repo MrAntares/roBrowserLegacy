@@ -151,9 +151,10 @@ export class BarterCart {
 	}
 
 	/**
-	 * ITEM_DROP_COUNT_BARTER_PURCHASE: more than 30000 adds nothing (MSI 807);
-	 * otherwise the count is cut to the stock, with an unlimited one counting as
-	 * 30000 and an empty one not cutting
+	 * How many of a typed count go in the cart: more than 30000 adds nothing
+	 * (MSI 807); otherwise the count is cut to the stock, with an unlimited one
+	 * counting as 30000. A sold-out offer adds one whatever is typed, as in the
+	 * client, and the server answers for the stock
 	 *
 	 * @param {number} id
 	 * @param {number} requested
@@ -171,11 +172,11 @@ export class BarterCart {
 		if (limit === -1) {
 			limit = MAX_EXCHANGE_COUNT;
 		}
-		return { count: limit !== 0 ? Math.min(requested, limit) : requested, message: null };
+		return { count: limit !== 0 ? Math.min(requested, limit) : 1, message: null };
 	}
 
 	/**
-	 * ITEM_DROP_COUNT_BARTER_MARKET: at most what the cart holds
+	 * Taking back from the cart: at most what it holds
 	 *
 	 * @param {number} id
 	 * @param {number} requested
@@ -235,7 +236,7 @@ export class BarterCart {
 	}
 
 	/**
-	 * ::Purchase: inventory room, the currency items, and 30000 of an item
+	 * The client's checks before the cart is sent: inventory room, the currency items, and 30000 of an item
 	 *
 	 * @param {object} player
 	 * @param {number} player.slots - inventory items, plus the worn ones

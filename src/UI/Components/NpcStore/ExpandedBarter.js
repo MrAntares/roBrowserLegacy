@@ -241,6 +241,8 @@ ExpandedBarter.buy = function buy() {
 ExpandedBarter.onRemove = function onRemove() {
 	hideButtonTooltip();
 	InputBox.remove();
+	// The client closes the item description with the shop, and so its try-on
+	ItemInfo.remove();
 	_cart = null;
 	_onBuy = null;
 	ExpandedBarter.onClose();

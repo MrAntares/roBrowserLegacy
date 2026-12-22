@@ -229,7 +229,7 @@ Barter.open = function open(itemList, onBuy) {
 };
 
 /**
- * Buy (ID_OK): the checks of ::Purchase, then the cart is sent and the shop closes.
+ * Buy: the client's checks, then the cart is sent and the shop closes.
  * A failed check closes the shop too.
  */
 Barter.buy = function buy() {
@@ -242,7 +242,7 @@ Barter.buy = function buy() {
 		this.remove();
 		return;
 	}
-	// MM_NPC_BARTER_MARKET_PURCHASE, then MM_RELEASE_QUEST closes the windows,
+	// The purchase goes first, then the windows close,
 	// so the close packet follows the purchase
 	const list = _cart.entries.map(entry => ({
 		ITID: entry.ITID,
@@ -259,6 +259,8 @@ Barter.buy = function buy() {
 Barter.onRemove = function onRemove() {
 	hideButtonTooltip();
 	InputBox.remove();
+	// The client closes the item description with the shop, and so its try-on
+	ItemInfo.remove();
 	const root = this.getRoot();
 	['list', 'cart'].forEach(side => {
 		const win = root.querySelector(`.win.${side}`);
@@ -280,7 +282,7 @@ Barter.onRemove = function onRemove() {
 };
 
 /**
- * Sends the close packet (closing the purchase window sends MM_NPC_BARTER_MARKET_CLOSE)
+ * Sends the close packet
  */
 Barter.onClose = function onClose() {};
 
@@ -445,7 +447,7 @@ function rowCount(side) {
 }
 
 /**
- * UM_RESIZE: width 232 to 320 and height 120 to 336, snapped to 32 from 280 and 120
+ * The client's sizes: width 232 to 320 and height 120 to 336, snapped to 32 from 280 and 120
  */
 function snapSize(width, height) {
 	const w = Math.min(Math.max(width, 232), 320);
@@ -485,7 +487,7 @@ function scrollHeight(side) {
 }
 
 /**
- * Redraw both windows (UM_REFRESHITEM)
+ * Redraw both windows
  */
 function refresh() {
 	if (!_cart) {
@@ -497,7 +499,7 @@ function refresh() {
 }
 
 /**
- * ::Paint: one row per entry, and empty frames to fill the window
+ * One row per entry, and empty frames to fill the window
  *
  * @param {Element} rows
  * @param {string} side
