@@ -149485,14 +149485,14 @@ function RenderCanvas3D(isBlendModeOne) {
 	}
 	_offset[0] = this.offset[0] / 175 * this.xSize;
 	_offset[1] = this.offset[1] / 175 * this.ySize - .5;
-	_size$9[0] = this.size[0] / 175 * this.xSize;
-	_size$9[1] = this.size[1] / 175 * this.ySize;
+	_size$10[0] = this.size[0] / 175 * this.xSize;
+	_size$10[1] = this.size[1] / 175 * this.ySize;
 	_litColor[0] = this.color[0] * this.light[0];
 	_litColor[1] = this.color[1] * this.light[1];
 	_litColor[2] = this.color[2] * this.light[2];
 	_litColor[3] = this.color[3];
 	gl.uniform4fv(uniform.uSpriteRendererColor, _litColor);
-	gl.uniform2fv(uniform.uSpriteRendererSize, _size$9);
+	gl.uniform2fv(uniform.uSpriteRendererSize, _size$10);
 	gl.uniform2fv(uniform.uSpriteRendererOffset, _offset);
 	gl.uniform1i(uniform.uIsRGBA, this.sprite ? this.sprite.type : 1);
 	if (_groupId !== _lastGroupId || _texture$6 !== this.image.texture) {
@@ -149723,7 +149723,7 @@ function syncAfterBatch() {
 	_texture$6 = null;
 	_groupId++;
 }
-var mat4$23, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$39, _buffer$22, _ctx$6, _gl$4, _groupId, _lastGroupId, _shadow, _unlit, _litColor, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$6, _usepal, _pos$9, _matrix$7, _size$9, _offset, SpriteRenderer;
+var mat4$23, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$39, _buffer$22, _ctx$6, _gl$4, _groupId, _lastGroupId, _shadow, _unlit, _litColor, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$6, _usepal, _pos$9, _matrix$7, _size$10, _offset, SpriteRenderer;
 var init_SpriteRenderer = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -149747,21 +149747,21 @@ var init_SpriteRenderer = __esmMin((() => {
 			const frame = this.sprite;
 			const width = frame.width;
 			const height = frame.height;
-			_size$9.set(this.size);
-			if (_size$9[0] < 0) {
+			_size$10.set(this.size);
+			if (_size$10[0] < 0) {
 				scale_x *= -1;
-				_size$9[0] *= -1;
+				_size$10[0] *= -1;
 			}
-			if (_size$9[1] < 0) {
+			if (_size$10[1] < 0) {
 				scale_y *= -1;
-				_size$9[1] *= -1;
+				_size$10[1] *= -1;
 			}
 			const canvas = getFrameCanvas(_cache, frame, pal, this.color);
 			_ctx$6.save();
 			_ctx$6.translate(_x | 0, _y | 0);
 			_ctx$6.rotate(this.angle / 180 * Math.PI);
 			_ctx$6.scale(scale_x, scale_y);
-			_ctx$6.drawImage(canvas, 0, 0, width, height, -_size$9[0] >> 1, -_size$9[1] >> 1, _size$9[0] | 0, _size$9[1] | 0);
+			_ctx$6.drawImage(canvas, 0, 0, width, height, -_size$10[0] >> 1, -_size$10[1] >> 1, _size$10[0] | 0, _size$10[1] | 0);
 			_ctx$6.restore();
 		};
 	})();
@@ -149788,7 +149788,7 @@ var init_SpriteRenderer = __esmMin((() => {
 	_usepal = null;
 	_pos$9 = /* @__PURE__ */ new Int16Array(2);
 	_matrix$7 = /* @__PURE__ */ new Float32Array(16);
-	_size$9 = /* @__PURE__ */ new Float32Array(2);
+	_size$10 = /* @__PURE__ */ new Float32Array(2);
 	_offset = /* @__PURE__ */ new Float32Array(2);
 	SpriteRenderer = class {
 		static get gl() {
@@ -215220,7 +215220,7 @@ function onClose$8(e) {
 	} catch (_error) {}
 	_BOOK_INFORMATION["book_open"] = false;
 	_BOOK_INFORMATION.save();
-	if (_preferences$45.show) MakeReadBook.onRemove();
+	if (_preferences$46.show) MakeReadBook.onRemove();
 }
 function page() {
 	const root = MakeReadBook.getRoot();
@@ -215240,7 +215240,7 @@ function adjustButtons$1() {
 	const prevBtn = root.querySelector(".previous_btn");
 	if (prevBtn) prevBtn.disabled = _BOOK_INFORMATION["pagesize"] <= 1 || _BOOK_INFORMATION["page"] == 0;
 }
-var sleepNow, MakeReadBook, _BOOK_INFORMATION, _preferences$45, MakeReadBook_default;
+var sleepNow, MakeReadBook, _BOOK_INFORMATION, _preferences$46, MakeReadBook_default;
 var init_MakeReadBook = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -215272,7 +215272,7 @@ var init_MakeReadBook = __esmMin((() => {
 	* Store MakeReadBook items
 	*/
 	MakeReadBook.list = [];
-	_preferences$45 = Preferences.get("MakeReadBook", {
+	_preferences$46 = Preferences.get("MakeReadBook", {
 		x: 0,
 		y: 172,
 		width: 7,
@@ -215413,7 +215413,7 @@ var init_MakeReadBook = __esmMin((() => {
 		});
 	};
 	MakeReadBook.highlighter = async function highlighter() {
-		if (_preferences$45.show) onClose$8();
+		if (_preferences$46.show) onClose$8();
 		let index = _BOOK_INFORMATION["bookmark_activated"] ? _BOOK_INFORMATION["bookmark_activated_page"] : 0;
 		let newText = "";
 		for (; index < _BOOK_INFORMATION["contents"].length; index++) newText = newText + "\n" + _BOOK_INFORMATION["contents"][index];
@@ -215424,12 +215424,12 @@ var init_MakeReadBook = __esmMin((() => {
 	*/
 	MakeReadBook.onAppend = function OnAppend() {
 		this._host.style.display = "";
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$45.y), Renderer.height - 455)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$45.x), Renderer.width - 555)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$46.y), Renderer.height - 455)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$46.x), Renderer.width - 555)}px`;
 		_BOOK_INFORMATION["book_open"] = true;
 		_BOOK_INFORMATION.save();
-		_preferences$45.show = true;
-		_preferences$45.save();
+		_preferences$46.show = true;
+		_preferences$46.save();
 		const root = MakeReadBook.getRoot();
 		this.draggable(root.querySelector(".titlebar"));
 	};
@@ -215438,19 +215438,19 @@ var init_MakeReadBook = __esmMin((() => {
 	*/
 	MakeReadBook.onRemove = function OnRemove() {
 		try {
-			if (_preferences$45.show) this._host.style.display = "none";
-			_preferences$45.show = this._host.style.display !== "none";
-			_preferences$45.reduce = false;
-			_preferences$45.y = parseInt(this._host.style.top, 10) || 0;
-			_preferences$45.x = parseInt(this._host.style.left, 10) || 0;
-			_preferences$45.magnet_top = this.magnet.TOP;
-			_preferences$45.magnet_bottom = this.magnet.BOTTOM;
-			_preferences$45.magnet_left = this.magnet.LEFT;
-			_preferences$45.magnet_right = this.magnet.RIGHT;
-			_preferences$45.save();
+			if (_preferences$46.show) this._host.style.display = "none";
+			_preferences$46.show = this._host.style.display !== "none";
+			_preferences$46.reduce = false;
+			_preferences$46.y = parseInt(this._host.style.top, 10) || 0;
+			_preferences$46.x = parseInt(this._host.style.left, 10) || 0;
+			_preferences$46.magnet_top = this.magnet.TOP;
+			_preferences$46.magnet_bottom = this.magnet.BOTTOM;
+			_preferences$46.magnet_left = this.magnet.LEFT;
+			_preferences$46.magnet_right = this.magnet.RIGHT;
+			_preferences$46.save();
 		} catch (_error) {
-			_preferences$45.show = false;
-			_preferences$45.save();
+			_preferences$46.show = false;
+			_preferences$46.save();
 		}
 	};
 	/**
@@ -226277,7 +226277,7 @@ function onWorldMapMouseOver(e) {
 	const section = e.target.closest(".section");
 	if (!section || section === _hoveredSection) return;
 	_hoveredSection = section;
-	showTooltip$2(section);
+	showTooltip$3(section);
 	const mapView = section.closest(".map-view");
 	if (mapView) renderWorldMapServiceOverlay({
 		mapView,
@@ -226304,7 +226304,7 @@ function onWorldMapMouseOut(e) {
 * Show tooltip
 * @param {*} section
 */
-function showTooltip$2(section) {
+function showTooltip$3(section) {
 	const tooltip = WorldMap.getRoot().querySelector("#map-tooltip");
 	if (!tooltip) return;
 	const displayName = section.getAttribute("data-displayname") || "";
@@ -226497,7 +226497,7 @@ function onShowLVL() {
 		if (!WorldMap.showLVLMode) worldmapEl.classList.remove("show-lvls");
 		else worldmapEl.classList.add("show-lvls");
 	}
-	if (_hoveredSection) showTooltip$2(_hoveredSection);
+	if (_hoveredSection) showTooltip$3(_hoveredSection);
 }
 /**
 * Stop event propagation
@@ -226515,7 +226515,7 @@ function onClose$7() {
 	hideTooltip();
 	WorldMap._host.style.display = "none";
 }
-var WorldMap, _preferences$44, _partyMembersByMap, _hoveredSection, _activeWorldMapData, _navigationRoute, _routeListenerAttached, _worldRouteIconURI, C_TITLEBARHEIGHT, C_BASEWIDTH, C_BASEHEIGHT, C_ASPECTX, C_ASPECTY, WorldMap_default;
+var WorldMap, _preferences$45, _partyMembersByMap, _hoveredSection, _activeWorldMapData, _navigationRoute, _routeListenerAttached, _worldRouteIconURI, C_TITLEBARHEIGHT, C_BASEWIDTH, C_BASEHEIGHT, C_ASPECTX, C_ASPECTY, WorldMap_default;
 var init_WorldMap = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -226537,7 +226537,7 @@ var init_WorldMap = __esmMin((() => {
 	WorldMap = new GUIComponent("WorldMap", WorldMap_default$1);
 	WorldMap.responsiveMode = "fixed";
 	WorldMap.render = () => WorldMap_default$2;
-	_preferences$44 = Preferences.get("WorldMap", {
+	_preferences$45 = Preferences.get("WorldMap", {
 		x: 0,
 		y: 0,
 		width: window.innerWidth,
@@ -226585,7 +226585,7 @@ var init_WorldMap = __esmMin((() => {
 			document.addEventListener("roBrowserNavigationRouteChanged", onNavigationRouteChanged);
 			_routeListenerAttached = true;
 		}
-		if (!_preferences$44.show) this._host.style.display = "none";
+		if (!_preferences$45.show) this._host.style.display = "none";
 		this.settings = {
 			episode: 98,
 			add: [],
@@ -226615,12 +226615,12 @@ var init_WorldMap = __esmMin((() => {
 		_navigationRoute = null;
 		clearWorldMapServiceState();
 		hideTooltip();
-		_preferences$44.show = this._host.style.display !== "none";
-		_preferences$44.y = 0;
-		_preferences$44.x = 0;
-		_preferences$44.width = 0;
-		_preferences$44.height = 0;
-		_preferences$44.save();
+		_preferences$45.show = this._host.style.display !== "none";
+		_preferences$45.y = 0;
+		_preferences$45.x = 0;
+		_preferences$45.width = 0;
+		_preferences$45.height = 0;
+		_preferences$45.save();
 	};
 	/**
 	* Show/Hide UI
@@ -227453,7 +227453,7 @@ function initResizable(instance) {
 		window.addEventListener("mouseup", stopResize);
 	});
 }
-var WhisperBox, _preferences$43;
+var WhisperBox, _preferences$44;
 var init_WhisperBox = __esmMin((() => {
 	init_DBManager();
 	init_UIManager();
@@ -227492,7 +227492,7 @@ var init_WhisperBox = __esmMin((() => {
 		open1to1Friend: true,
 		alarm1to1: true
 	}, 1);
-	_preferences$43 = WhisperBox.preferences;
+	_preferences$44 = WhisperBox.preferences;
 	WhisperBox.mouseMode = GUIComponent.MouseMode.STOP;
 	WhisperBox.captureKeyEvents = true;
 	/**
@@ -227525,7 +227525,7 @@ var init_WhisperBox = __esmMin((() => {
 			this.instances[nickname].focus();
 			return this.instances[nickname];
 		}
-		if (_preferences$43.alarm1to1 && bHasMessage) SoundManager.play("¹öÆ°¼Ò¸®.wav");
+		if (_preferences$44.alarm1to1 && bHasMessage) SoundManager.play("¹öÆ°¼Ò¸®.wav");
 		const instance = this.clone(nickname);
 		instance.nickname = nickname;
 		instance.name = `WhisperBox:${nickname}`;
@@ -227623,8 +227623,8 @@ var init_WhisperBox = __esmMin((() => {
 		initResizable(instance);
 		const offset = this._spawnCounter % 10 * 20;
 		this._spawnCounter++;
-		instance._host.style.top = `${Math.min(Math.max(0, _preferences$43.y + offset), Renderer.height - 156)}px`;
-		instance._host.style.left = `${Math.min(Math.max(0, _preferences$43.x + offset), Renderer.width - 280)}px`;
+		instance._host.style.top = `${Math.min(Math.max(0, _preferences$44.y + offset), Renderer.height - 156)}px`;
+		instance._host.style.left = `${Math.min(Math.max(0, _preferences$44.x + offset), Renderer.width - 280)}px`;
 		this.instances[nickname] = instance;
 		return instance;
 	};
@@ -228431,9 +228431,9 @@ function onClickClose$2(e) {
 	e.stopImmediatePropagation();
 	Rodex.openType = 0;
 	Rodex.closeRodexBox();
-	_preferences$42.y = parseInt(Rodex._host.style.top, 10);
-	_preferences$42.x = parseInt(Rodex._host.style.left, 10);
-	_preferences$42.save();
+	_preferences$43.y = parseInt(Rodex._host.style.top, 10);
+	_preferences$43.x = parseInt(Rodex._host.style.left, 10);
+	_preferences$43.save();
 	Rodex._host.style.display = "none";
 }
 function onClickRefresh(e) {
@@ -228529,7 +228529,7 @@ function onClickReplyMail(e) {
 	const sender = e.currentTarget.getAttribute("sender");
 	Rodex.requestOpenWriteRodex(sender);
 }
-var Rodex, _preferences$42, Rodex_default;
+var Rodex, _preferences$43, Rodex_default;
 var init_Rodex$1 = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -228573,7 +228573,7 @@ var init_Rodex$1 = __esmMin((() => {
 		6: "basic_interface/rodexsystem/renewal/icon_zeny_n_item.bmp",
 		12: "basic_interface/rodexsystem/renewal/icon_zeny_n_item.bmp"
 	};
-	_preferences$42 = Preferences.get("Rodex", {
+	_preferences$43 = Preferences.get("Rodex", {
 		x: 350,
 		y: 350,
 		show: false
@@ -228605,8 +228605,8 @@ var init_Rodex$1 = __esmMin((() => {
 	*/
 	Rodex.onAppend = function OnAppend() {
 		const root = _root$21();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$42.y), Renderer.height - this._host.offsetHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$42.x), Renderer.width - this._host.offsetWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$43.y), Renderer.height - this._host.offsetHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$43.x), Renderer.width - this._host.offsetWidth)}px`;
 		root.querySelector(".search").value = "";
 		Rodex.openType = 0;
 		root.querySelectorAll(".nav-item.active").forEach((el) => el.classList.remove("active"));
@@ -228619,10 +228619,10 @@ var init_Rodex$1 = __esmMin((() => {
 	*/
 	Rodex.onRemove = function OnRemove() {
 		this.list.length = 0;
-		_preferences$42.show = this._host.style.display !== "none";
-		_preferences$42.y = parseInt(this._host.style.top, 10);
-		_preferences$42.x = parseInt(this._host.style.left, 10);
-		_preferences$42.save();
+		_preferences$43.show = this._host.style.display !== "none";
+		_preferences$43.y = parseInt(this._host.style.top, 10);
+		_preferences$43.x = parseInt(this._host.style.left, 10);
+		_preferences$43.save();
 		Rodex.openType = 0;
 	};
 	/**
@@ -229279,18 +229279,18 @@ function onDrop$12(event) {
 			Mail.parseMailWinopen(1);
 			if (data.from == "Inventory") InventoryController.removeItem(item.index, parseInt(count, 10));
 			Mail.parseMailSetattach(item.index, parseInt(count, 10));
-			_preferences$41.item_add_email = item;
-			_preferences$41.item_add_email.count = parseInt(count, 10);
-			_preferences$41.save();
+			_preferences$42.item_add_email = item;
+			_preferences$42.item_add_email.count = parseInt(count, 10);
+			_preferences$42.save();
 		};
 		return;
 	}
 	if (data.from == "Inventory") InventoryController.removeItem(item.index, 1);
 	Mail.parseMailWinopen(1);
 	Mail.parseMailSetattach(item.index, 1);
-	_preferences$41.item_add_email = item;
-	_preferences$41.item_add_email.count = 1;
-	_preferences$41.save();
+	_preferences$42.item_add_email = item;
+	_preferences$42.item_add_email.count = 1;
+	_preferences$42.save();
 }
 /**
 * Show item name when mouse is over
@@ -229402,7 +229402,7 @@ function onDropText$2(event) {
 function sleep(time) {
 	return new Promise((resolve) => setTimeout(resolve, time));
 }
-var Mail, _preferences$41, Mail_default;
+var Mail, _preferences$42, Mail_default;
 var init_Mail$1 = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -229433,7 +229433,7 @@ var init_Mail$1 = __esmMin((() => {
 	* know which page is current
 	*/
 	Mail.page = 0;
-	_preferences$41 = Preferences.get("Mail", {
+	_preferences$42 = Preferences.get("Mail", {
 		x: 0,
 		y: 172,
 		width: 7,
@@ -229511,8 +229511,8 @@ var init_Mail$1 = __esmMin((() => {
 		onWindowMailbox();
 		const hostHeight = this._host.offsetHeight || 0;
 		const hostWidth = this._host.offsetWidth || 0;
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$41.y), Renderer.height - hostHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$41.x), Renderer.width - hostWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$42.y), Renderer.height - hostHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$42.x), Renderer.width - hostWidth)}px`;
 		this.draggable(".titlebar");
 	};
 	/**
@@ -229520,7 +229520,7 @@ var init_Mail$1 = __esmMin((() => {
 	*/
 	Mail.addItemSub = function AddItemSub(Index) {
 		const root = _root$19();
-		const item = _preferences$41.item_add_email;
+		const item = _preferences$42.item_add_email;
 		if (item.index !== Index) return false;
 		if (item.WearState && item.type !== ItemType_default.AMMO && item.type !== ItemType_default.CARD) return false;
 		const it = DB.getItemInfo(item.ITID);
@@ -229555,15 +229555,15 @@ var init_Mail$1 = __esmMin((() => {
 	*/
 	Mail.onRemove = function OnRemove() {
 		this.list.length = 0;
-		_preferences$41.show = this._host.style.display !== "none";
-		_preferences$41.reduce = false;
-		_preferences$41.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$41.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$41.magnet_top = this.magnet.TOP;
-		_preferences$41.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$41.magnet_left = this.magnet.LEFT;
-		_preferences$41.magnet_right = this.magnet.RIGHT;
-		_preferences$41.save();
+		_preferences$42.show = this._host.style.display !== "none";
+		_preferences$42.reduce = false;
+		_preferences$42.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$42.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$42.magnet_top = this.magnet.TOP;
+		_preferences$42.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$42.magnet_left = this.magnet.LEFT;
+		_preferences$42.magnet_right = this.magnet.RIGHT;
+		_preferences$42.save();
 	};
 	/**
 	* Extend Mail window size
@@ -229613,7 +229613,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Search in a list for an item by its index
 	*/
 	Mail.getItemByIndex = function getItemByIndex(index) {
-		const list = _preferences$41.item_add_email;
+		const list = _preferences$42.item_add_email;
 		if (list.index == index) return list;
 		return null;
 	};
@@ -230272,7 +230272,7 @@ function resetButton(element) {
 	element.replaceWith(copy);
 	return copy;
 }
-var MSI$22, AgencyRegister, _controls$1, _position$6, AgencyRegister_default;
+var MSI$23, AgencyRegister, _controls$1, _position$6, AgencyRegister_default;
 var init_AgencyRegister = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -230285,7 +230285,7 @@ var init_AgencyRegister = __esmMin((() => {
 	init_AgencyRegister$2();
 	init_AgencyCommon();
 	init_AgencyRegister$1();
-	MSI$22 = {
+	MSI$23 = {
 		LEVEL: 408,
 		JOB: 504,
 		REGISTER_ADVENTURER_AGENCY: 3356,
@@ -230307,14 +230307,14 @@ var init_AgencyRegister = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyRegister");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$5(MSI$22.REGISTER_ADVENTURER_AGENCY);
+		root.querySelector(".title").textContent = message$5(MSI$23.REGISTER_ADVENTURER_AGENCY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$5(MSI$22.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$5(MSI$22.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$5(MSI$22.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$5(MSI$22.JOB);
-		root.querySelector(".memoLabel").textContent = message$5(MSI$22.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$5(MSI$23.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$5(MSI$23.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$5(MSI$23.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$5(MSI$23.JOB);
+		root.querySelector(".memoLabel").textContent = message$5(MSI$23.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll("input").forEach((input) => {
 			input.addEventListener("mousedown", (event) => event.stopPropagation());
@@ -230360,7 +230360,7 @@ var init_AgencyRegister = __esmMin((() => {
 		_controls$1.types.select(0);
 		_controls$1.roles.forEach((role) => role.setSelected(true));
 		const registered = AgencyService.registered;
-		this.button = basicButton(resetButton(root.querySelector(".register")), message$5(registered ? MSI$22.ADVEN_REWRITE : MSI$22.ADVEN_REGISTER), null, () => this.submit());
+		this.button = basicButton(resetButton(root.querySelector(".register")), message$5(registered ? MSI$23.ADVEN_REWRITE : MSI$23.ADVEN_REGISTER), null, () => this.submit());
 		if (info) {
 			_controls$1.roles.forEach((role, index) => role.setSelected(info[ROLES[index].key]));
 			root.querySelector(".minimum").value = String(info.minimumLevel);
@@ -230377,7 +230377,7 @@ var init_AgencyRegister = __esmMin((() => {
 	AgencyRegister.submit = function submit() {
 		const root = this.getRoot();
 		if (!(SessionStorage_default.hasParty && SessionStorage_default.isPartyLeader)) {
-			ChatBox_default.addText(message$5(MSI$22.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$5(MSI$23.NOT_PARTYMASTER_CANNOT_REGISTER_ADVENTURER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			this.remove();
 			return;
 		}
@@ -230387,7 +230387,7 @@ var init_AgencyRegister = __esmMin((() => {
 		if (!isDigits(minimum.value)) minimum.value = low;
 		if (!isDigits(maximum.value)) maximum.value = high;
 		if (Number(minimum.value) > Number(maximum.value)) {
-			ChatBox_default.addText(message$5(MSI$22.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(message$5(MSI$23.CHECK_LEVEL_BEFORE_REGISTER_AGENCY), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			return;
 		}
 		const info = {
@@ -230403,10 +230403,10 @@ var init_AgencyRegister = __esmMin((() => {
 		};
 		AgencyService.requestRegistration(info).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$5(MSI$22.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$5(MSI$23.ADVENTURER_AGENCY_REGIST_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$5(MSI$22.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$5(MSI$23.ADVENTURER_AGENCY_REGIST_SUCCESSED), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			const board = UIManager.getComponent("AdventurerAgency");
 			if (board.__active) board.refresh();
 			else board.open();
@@ -230447,7 +230447,7 @@ var init_AgencyApply$1 = __esmMin((() => {
 	AgencyApply_default$1 = "/*\r\n * The apply for party window: 220x190 on bg_agency_register, drawn by Paint.\r\n */\r\n#AgencyApply {\r\n	width: 220px;\r\n	height: 190px;\r\n}\r\n\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .leader {\r\n	top: 25px;\r\n}\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .levels {\r\n	top: 49px;\r\n}\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .purpose {\r\n	top: 73px;\r\n}\r\n#AgencyApply .jobLabel {\r\n	top: 97px;\r\n}\r\n#AgencyApply .memoLabel,\r\n#AgencyApply .memo {\r\n	top: 121px;\r\n}\r\n#AgencyApply .leaderLabel,\r\n#AgencyApply .levelLabel,\r\n#AgencyApply .purposeLabel,\r\n#AgencyApply .jobLabel,\r\n#AgencyApply .memoLabel {\r\n	left: 10px;\r\n	width: 48px;\r\n}\r\n#AgencyApply .leader {\r\n	left: 60px;\r\n	width: 119px;\r\n}\r\n#AgencyApply .levels,\r\n#AgencyApply .purpose,\r\n#AgencyApply .memo {\r\n	left: 60px;\r\n	width: 156px;\r\n}\r\n#AgencyApply .role {\r\n	top: 95px;\r\n}\r\n#AgencyApply .role[data-role='0'] {\r\n	left: 60px;\r\n}\r\n#AgencyApply .role[data-role='1'] {\r\n	left: 78px;\r\n}\r\n#AgencyApply .role[data-role='2'] {\r\n	left: 96px;\r\n}\r\n#AgencyApply .role[data-role='3'] {\r\n	left: 114px;\r\n}\r\n\r\n#AgencyApply .basic {\r\n	top: 165px;\r\n}\r\n#AgencyApply .whisper {\r\n	left: 51px;\r\n}\r\n#AgencyApply .join {\r\n	left: 108px;\r\n}\r\n#AgencyApply .closebutton {\r\n	left: 173px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyApply.js
-var MSI$21, AgencyApply, _info, _position$5, AgencyApply_default;
+var MSI$22, AgencyApply, _info, _position$5, AgencyApply_default;
 var init_AgencyApply = __esmMin((() => {
 	init_SessionStorage();
 	init_UIManager();
@@ -230463,7 +230463,7 @@ var init_AgencyApply = __esmMin((() => {
 	init_AgencyApply$2();
 	init_AgencyCommon();
 	init_AgencyApply$1();
-	MSI$21 = {
+	MSI$22 = {
 		YOU_ARE_ALREADY_IN_PARTY: 79,
 		LEVEL: 408,
 		JOB: 504,
@@ -230485,23 +230485,23 @@ var init_AgencyApply = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyApply");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_register.bmp`);
-		root.querySelector(".title").textContent = message$5(MSI$21.ADVEN_JOIN_PARTY);
+		root.querySelector(".title").textContent = message$5(MSI$22.ADVEN_JOIN_PARTY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		root.querySelector(".leaderLabel").textContent = message$5(MSI$21.PARTY_MASTER);
-		root.querySelector(".levelLabel").textContent = message$5(MSI$21.LEVEL);
-		root.querySelector(".purposeLabel").textContent = message$5(MSI$21.ADVEN_PURPOSE);
-		root.querySelector(".jobLabel").textContent = message$5(MSI$21.JOB);
-		root.querySelector(".memoLabel").textContent = message$5(MSI$21.ADVEN_MEMO);
+		root.querySelector(".leaderLabel").textContent = message$5(MSI$22.PARTY_MASTER);
+		root.querySelector(".levelLabel").textContent = message$5(MSI$22.LEVEL);
+		root.querySelector(".purposeLabel").textContent = message$5(MSI$22.ADVEN_PURPOSE);
+		root.querySelector(".jobLabel").textContent = message$5(MSI$22.JOB);
+		root.querySelector(".memoLabel").textContent = message$5(MSI$22.ADVEN_MEMO);
 		fillWarning(root.querySelector(".warning"));
 		root.querySelectorAll(".role").forEach((element, index) => {
 			element.dataset.tooltip = message$5(ROLES[index].msg);
 		});
-		basicButton(root.querySelector(".whisper"), message$5(MSI$21.CHAT_WITH_PARTYMASTER), null, () => {
+		basicButton(root.querySelector(".whisper"), message$5(MSI$22.CHAT_WITH_PARTYMASTER), null, () => {
 			if (_info) WhisperBox.show(_info.characterName);
 		});
-		basicButton(root.querySelector(".join"), message$5(MSI$21.ASK_JOIN), null, () => this.join());
-		basicButton(root.querySelector(".closebutton"), message$5(MSI$21.CLOSE), null, () => this.remove());
+		basicButton(root.querySelector(".join"), message$5(MSI$22.ASK_JOIN), null, () => this.join());
+		basicButton(root.querySelector(".closebutton"), message$5(MSI$22.CLOSE), null, () => this.remove());
 		tooltips(frame, root.querySelector(".overlay"));
 	};
 	/**
@@ -230547,15 +230547,15 @@ var init_AgencyApply = __esmMin((() => {
 		AgencyService.requestInfo(_info.accountId).then((info) => {
 			if (info === void 0) return;
 			if (info === null) {
-				error(MSI$21.NO_PARTY_FOUND);
+				error(MSI$22.NO_PARTY_FOUND);
 				this.remove();
 				return;
 			}
 			UIManager.getComponent("AdventurerAgency").updateListing(info);
 			if (this.__active) this.setInfo(info);
 			const level = SessionStorage_default.Entity && SessionStorage_default.Entity.clevel || 1;
-			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$21.CANNOT_APPLY_LEVEL);
-			else if (SessionStorage_default.hasParty) error(MSI$21.YOU_ARE_ALREADY_IN_PARTY);
+			if (info.minimumLevel > level || info.maximumLevel < level) error(MSI$22.CANNOT_APPLY_LEVEL);
+			else if (SessionStorage_default.hasParty) error(MSI$22.YOU_ARE_ALREADY_IN_PARTY);
 			else {
 				const pkt = new PACKET.CZ.PARTY_REQ_MASTER_TO_JOIN();
 				pkt.CID = info.characterId;
@@ -230691,7 +230691,7 @@ function fillRow(row, info) {
 	text("note", info.memo);
 	row.repaint();
 }
-var MSI$20, WIDTH$15, HEIGHT$22, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$2, _own, _controls, _position$4, AdventurerAgency_default;
+var MSI$21, WIDTH$15, HEIGHT$22, ROWS$3, AdventurerAgency, _page$3, _totalPages, _searching$1, _filter, _rows$2, _own, _controls, _position$4, AdventurerAgency_default;
 var init_AdventurerAgency = __esmMin((() => {
 	init_SessionStorage();
 	init_Renderer();
@@ -230708,7 +230708,7 @@ var init_AdventurerAgency = __esmMin((() => {
 	init_AdventurerAgency$2();
 	init_AgencyCommon();
 	init_AdventurerAgency$1();
-	MSI$20 = {
+	MSI$21 = {
 		PARTY_RECRUIT_ERROR: 2047,
 		CLOSE: 3045,
 		ADVEN_SEARCH: 3366,
@@ -230736,7 +230736,7 @@ var init_AdventurerAgency = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AdventurerAgency");
 		paintImage(frame, `${AGENCY_PATH}bg_agencylist.bmp`);
-		root.querySelector(".title").textContent = message$5(MSI$20.ADVENTURER_AGENCY_LIST);
+		root.querySelector(".title").textContent = message$5(MSI$21.ADVENTURER_AGENCY_LIST);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
 		root.querySelectorAll("input").forEach((input) => {
@@ -230747,14 +230747,14 @@ var init_AdventurerAgency = __esmMin((() => {
 				if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) this.search(false);
 			});
 		});
-		root.querySelector(".memo").placeholder = message$5(MSI$20.INPUT_SEARCH_TEXT);
+		root.querySelector(".memo").placeholder = message$5(MSI$21.INPUT_SEARCH_TEXT);
 		const roles = ROLES.map((role, index) => jobSlot(root.querySelector(`.role[data-role="${index}"]`), role, false));
 		const types = comboBox(root.querySelector(".types"), () => {});
 		const search = root.querySelector(".search");
-		search.querySelector(".label").textContent = message$5(MSI$20.ADVEN_SEARCH);
+		search.querySelector(".label").textContent = message$5(MSI$21.ADVEN_SEARCH);
 		bitmapButton$1(search, agencyImages("btn_search"), () => this.search(false));
 		const reset = root.querySelector(".reset");
-		reset.querySelector(".label").textContent = message$5(MSI$20.ADVEN_RESET);
+		reset.querySelector(".label").textContent = message$5(MSI$21.ADVEN_RESET);
 		bitmapButton$1(reset, agencyImages("btn_initialize", "btn_initialize"), () => this.resetSearch());
 		const refresh = bitmapButton$1(root.querySelector(".refresh"), agencyImages("btn_refresh"), () => {
 			_page$3 = 1;
@@ -230795,9 +230795,9 @@ var init_AdventurerAgency = __esmMin((() => {
 			down: `${AGENCY_PATH}btn_recruiting_press.bmp`,
 			disabled: `${AGENCY_PATH}btn_recruiting_disable.bmp`
 		}, () => _own, (info) => this.openRegister(info));
-		basicButton(root.querySelector(".closebutton"), message$5(MSI$20.CLOSE), 42, () => this.remove());
+		basicButton(root.querySelector(".closebutton"), message$5(MSI$21.CLOSE), 42, () => this.remove());
 		const stopElement = root.querySelector(".stop");
-		const stop = basicButton(stopElement, message$5(MSI$20.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
+		const stop = basicButton(stopElement, message$5(MSI$21.STOP_RECRUITING_PARTY), null, () => this.stopRecruiting());
 		stopElement.style.right = `57px`;
 		tooltips(frame, root.querySelector(".overlay"));
 		_controls = {
@@ -230981,7 +230981,7 @@ var init_AdventurerAgency = __esmMin((() => {
 			show(stopElement, registered);
 			stop.setDisabled(!registered);
 		} else {
-			recruitElement.dataset.tooltip = message$5(MSI$20.PARTY_RECRUIT_ERROR);
+			recruitElement.dataset.tooltip = message$5(MSI$21.PARTY_RECRUIT_ERROR);
 			show(ownElement, false);
 			show(recruitElement, true);
 			recruit.setDisabled(true);
@@ -231030,10 +231030,10 @@ var init_AdventurerAgency = __esmMin((() => {
 		if (!AgencyService.registered) return;
 		AgencyService.requestStop(SessionStorage_default.AID).then((done) => {
 			if (!done) {
-				ChatBox_default.addText(message$5(MSI$20.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(message$5(MSI$21.ADVENTURER_AGENCY_RECRUIT_STOP_FAILED), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			}
-			ChatBox_default.addText(message$5(MSI$20.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
+			ChatBox_default.addText(message$5(MSI$21.ADVENTURER_AGENCY_RECRUIT_STOP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#64FFFF");
 			if (this.__active) {
 				_controls.stop.setDisabled(true);
 				this.refresh();
@@ -232882,7 +232882,7 @@ function msg$5([name, id], defaultText) {
 * @return {string}
 */
 function formatDelay(ms) {
-	return formatDecimal(ms / 1e3, 3, true) + msg$5(MSI$19.SECOND, " sec");
+	return formatDecimal(ms / 1e3, 3, true) + msg$5(MSI$20.SECOND, " sec");
 }
 /**
 * The skill's name: the first line of its description, as the client takes it
@@ -232894,7 +232894,7 @@ function formatDelay(ms) {
 function skillTitle(skillId) {
 	return (String(DB.getSkillDescription(skillId) || "").split(/\r?\n/)[0] || "").replace(/\^[0-9a-fA-F]{6}/g, "").trim() || DB.getSkillName(skillId) || "";
 }
-var MSI$19, LIST_TOP, ROW_HEIGHT$3, SkillDelayInfo, SkillDelayInfo_default;
+var MSI$20, LIST_TOP, ROW_HEIGHT$4, SkillDelayInfo, SkillDelayInfo_default;
 var init_SkillDelayInfo = __esmMin((() => {
 	init_DBManager();
 	init_SkillConst();
@@ -232908,14 +232908,14 @@ var init_SkillDelayInfo = __esmMin((() => {
 	init_Elements();
 	init_SkillDelayInfo$2();
 	init_SkillDelayInfo$1();
-	MSI$19 = {
+	MSI$20 = {
 		SECOND: ["MSI_SECOND", 1808],
 		DISABLE_FIXEDCASTING_REDUCTION: ["MSI_SKILL_DELAY_FLAG_DISABLE_FIXEDCASTING_REDUCTION", 4329],
 		NOREDUCT: ["MSI_SKILL_DELAY_FLAG_NOREDUCT", 4330],
 		SO_EL_ACTION: ["MSI_SKILL_DELAY_INFO_SO_EL_ACTION", 4335]
 	};
 	LIST_TOP = 104;
-	ROW_HEIGHT$3 = 22;
+	ROW_HEIGHT$4 = 22;
 	SkillDelayInfo = new GUIComponent("SkillDelayInfo", SkillDelayInfo_default$1);
 	SkillDelayInfo.render = () => SkillDelayInfo_default$2;
 	/**
@@ -232967,16 +232967,16 @@ var init_SkillDelayInfo = __esmMin((() => {
 			list.appendChild(el);
 		});
 		const lines = [];
-		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$5(MSI$19.DISABLE_FIXEDCASTING_REDUCTION, ""));
+		if (flag & SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION) lines.push(msg$5(MSI$20.DISABLE_FIXEDCASTING_REDUCTION, ""));
 		if (flag & SKILL_DELAY_FLAG.NOREDUCT) {
 			if (lines.length) lines.push("");
-			lines.push(msg$5(MSI$19.NOREDUCT, ""));
+			lines.push(msg$5(MSI$20.NOREDUCT, ""));
 		}
 		if (skillId === SkillConst_default.SO_EL_ACTION) {
-			const text = msg$5(MSI$19.SO_EL_ACTION, "");
+			const text = msg$5(MSI$20.SO_EL_ACTION, "");
 			if (text) lines.push(text);
 		}
-		const listBottom = LIST_TOP + rows.length * ROW_HEIGHT$3;
+		const listBottom = LIST_TOP + rows.length * ROW_HEIGHT$4;
 		const description = root.querySelector(".description");
 		const body = root.querySelector("#SkillDelayInfo");
 		if (!lines.length) {
@@ -235467,7 +235467,7 @@ function reqCloseBank() {
 	pkt.AID = SessionStorage_default.AID;
 	Network.sendPacket(pkt);
 }
-var Bank, maxInt, _preferences$40, Bank_default;
+var Bank, maxInt, _preferences$41, Bank_default;
 var init_Bank$1 = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -235490,7 +235490,7 @@ var init_Bank$1 = __esmMin((() => {
 	*/
 	Bank.render = () => Bank_default$2;
 	maxInt = 0x7fffffff;
-	_preferences$40 = Preferences.get("Bank", {
+	_preferences$41 = Preferences.get("Bank", {
 		x: 230,
 		y: 295
 	}, 2);
@@ -235555,8 +235555,8 @@ var init_Bank$1 = __esmMin((() => {
 	*/
 	Bank.onAppend = function onAppend() {
 		const root = this.getRoot();
-		this._host.style.top = Math.min(Math.max(0, _preferences$40.y), Renderer.height - this._host.offsetHeight) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$40.x), Renderer.width - this._host.offsetWidth) + "px";
+		this._host.style.top = Math.min(Math.max(0, _preferences$41.y), Renderer.height - this._host.offsetHeight) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$41.x), Renderer.width - this._host.offsetWidth) + "px";
 		const input = root.querySelector(".depo");
 		input.value = "";
 		input.focus();
@@ -235613,9 +235613,9 @@ var init_Bank$1 = __esmMin((() => {
 	* Remove Bank from window
 	*/
 	Bank.onRemove = function onRemove() {
-		_preferences$40.y = parseInt(this._host.style.top, 10);
-		_preferences$40.x = parseInt(this._host.style.left, 10);
-		_preferences$40.save();
+		_preferences$41.y = parseInt(this._host.style.top, 10);
+		_preferences$41.x = parseInt(this._host.style.left, 10);
+		_preferences$41.save();
 		const error = this.getRoot().querySelector(".errorupdate");
 		if (error) error.textContent = "";
 	};
@@ -235693,7 +235693,7 @@ function onToggleBGM() {
 	if (Audio_default.BGM.play) BGM.play(BGM.filename);
 	else BGM.stop();
 }
-var SoundOption, _preferences$39, SoundOption_default;
+var SoundOption, _preferences$40, SoundOption_default;
 var init_SoundOption = __esmMin((() => {
 	init_Preferences$1();
 	init_Audio();
@@ -235706,7 +235706,7 @@ var init_SoundOption = __esmMin((() => {
 	init_SoundOption$1();
 	SoundOption = new GUIComponent("SoundOption", SoundOption_default$1);
 	SoundOption.render = () => SoundOption_default$2;
-	_preferences$39 = Preferences.get("SoundOption", {
+	_preferences$40 = Preferences.get("SoundOption", {
 		x: 300,
 		y: 300
 	}, 1);
@@ -235731,8 +235731,8 @@ var init_SoundOption = __esmMin((() => {
 		this.draggable(".titlebar");
 	};
 	SoundOption.onAppend = function onAppend() {
-		this._host.style.top = _preferences$39.y + "px";
-		this._host.style.left = _preferences$39.x + "px";
+		this._host.style.top = _preferences$40.y + "px";
+		this._host.style.left = _preferences$40.x + "px";
 		const root = this.getRoot();
 		const soundSlider = root.querySelector(".sound");
 		if (soundSlider) soundSlider.value = Audio_default.Sound.volume * 100;
@@ -235744,9 +235744,9 @@ var init_SoundOption = __esmMin((() => {
 		if (bgmState) bgmState.checked = Audio_default.BGM.play;
 	};
 	SoundOption.onRemove = function onRemove() {
-		_preferences$39.x = parseInt(this._host.style.left, 10);
-		_preferences$39.y = parseInt(this._host.style.top, 10);
-		_preferences$39.save();
+		_preferences$40.x = parseInt(this._host.style.left, 10);
+		_preferences$40.y = parseInt(this._host.style.top, 10);
+		_preferences$40.save();
 	};
 	SoundOption_default = UIManager.addComponent(SoundOption);
 }));
@@ -235891,7 +235891,7 @@ var init_FPS$1 = __esmMin((() => {
 	FPS_default$1 = ":host {\r\n	top: 100px;\r\n	left: 100px;\r\n	width: 80px;\r\n	height: 20px;\r\n}\r\n\r\n#FPS {\r\n	position: absolute;\r\n	background: white;\r\n	border-radius: 2px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n#FPS .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#FPS .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n";
 }));
 // src/UI/Components/FPS/FPS.js
-var FPS, _maxFPSRegistered, _minFPSRegistered, _tickFn, _preferences$38, FPS_default;
+var FPS, _maxFPSRegistered, _minFPSRegistered, _tickFn, _preferences$39, FPS_default;
 var init_FPS = __esmMin((() => {
 	init_Preferences$1();
 	init_Renderer();
@@ -235906,7 +235906,7 @@ var init_FPS = __esmMin((() => {
 	_maxFPSRegistered = 0;
 	_minFPSRegistered = 1e400;
 	_tickFn = null;
-	_preferences$38 = Preferences.get("FPS", {
+	_preferences$39 = Preferences.get("FPS", {
 		show: false,
 		x: 100,
 		y: 100
@@ -235930,9 +235930,9 @@ var init_FPS = __esmMin((() => {
 	* When appended to DOM
 	*/
 	FPS.onAppend = function onAppend() {
-		this._host.style.top = _preferences$38.y + "px";
-		this._host.style.left = _preferences$38.x + "px";
-		this._host.style.display = _preferences$38.show ? "" : "none";
+		this._host.style.top = _preferences$39.y + "px";
+		this._host.style.left = _preferences$39.x + "px";
+		this._host.style.display = _preferences$39.show ? "" : "none";
 		const root = this.getRoot();
 		const fpsEl = root.querySelector("#fpsCounter");
 		const fpsRoot = root.querySelector("#FPS");
@@ -235997,21 +235997,21 @@ var init_FPS = __esmMin((() => {
 			Renderer.stop(_tickFn);
 			_tickFn = null;
 		}
-		_preferences$38.x = parseInt(this._host.style.left, 10);
-		_preferences$38.y = parseInt(this._host.style.top, 10);
-		_preferences$38.show = this._host.style.display !== "none";
-		_preferences$38.save();
+		_preferences$39.x = parseInt(this._host.style.left, 10);
+		_preferences$39.y = parseInt(this._host.style.top, 10);
+		_preferences$39.show = this._host.style.display !== "none";
+		_preferences$39.save();
 	};
 	/**
 	* Show/Hide UI
 	*/
 	FPS.toggle = function toggle(isVisible) {
-		_preferences$38.x = parseInt(this._host.style.left, 10);
-		_preferences$38.y = parseInt(this._host.style.top, 10);
+		_preferences$39.x = parseInt(this._host.style.left, 10);
+		_preferences$39.y = parseInt(this._host.style.top, 10);
 		if (typeof isVisible === "boolean") this._host.style.display = isVisible ? "" : "none";
 		else this._host.style.display = this._host.style.display === "none" ? "" : "none";
-		_preferences$38.show = this._host.style.display !== "none";
-		_preferences$38.save();
+		_preferences$39.show = this._host.style.display !== "none";
+		_preferences$39.save();
 		if (this._host.style.display !== "none") this.focus();
 	};
 	FPS_default = UIManager.addComponent(FPS);
@@ -236285,7 +236285,7 @@ function onResetToDefaults() {
 	for (let i = 0; i < sprFiles.length; i++) MemoryManager.remove(gl, sprFiles[i]);
 	GraphicsOption.onAppend();
 }
-var GraphicsOption, _preferences$37, GraphicsOption_default;
+var GraphicsOption, _preferences$38, GraphicsOption_default;
 var init_GraphicsOption = __esmMin((() => {
 	init_FPS();
 	init_Configs();
@@ -236299,7 +236299,7 @@ var init_GraphicsOption = __esmMin((() => {
 	init_GraphicsOption$1();
 	init_MemoryManager();
 	GraphicsOption = new GUIComponent("GraphicsOption", GraphicsOption_default$1);
-	_preferences$37 = Preferences.get("GraphicsOption", {
+	_preferences$38 = Preferences.get("GraphicsOption", {
 		x: 300,
 		y: 300
 	}, 1.1);
@@ -236368,8 +236368,8 @@ var init_GraphicsOption = __esmMin((() => {
 	* When append the element to html
 	*/
 	GraphicsOption.onAppend = function onAppend() {
-		this._host.style.top = `${_preferences$37.y}px`;
-		this._host.style.left = `${_preferences$37.x}px`;
+		this._host.style.top = `${_preferences$38.y}px`;
+		this._host.style.left = `${_preferences$38.x}px`;
 		const root = this.getRoot();
 		root.querySelector(".details").value = GraphicsSettings.quality;
 		root.querySelector(".screensize").value = GraphicsSettings.screensize;
@@ -236403,9 +236403,9 @@ var init_GraphicsOption = __esmMin((() => {
 	* Once remove, save preferences
 	*/
 	GraphicsOption.onRemove = function onRemove() {
-		_preferences$37.x = parseInt(this._host.style.left, 10);
-		_preferences$37.y = parseInt(this._host.style.top, 10);
-		_preferences$37.save();
+		_preferences$38.x = parseInt(this._host.style.left, 10);
+		_preferences$38.y = parseInt(this._host.style.top, 10);
+		_preferences$38.save();
 	};
 	GraphicsOption.needFocus = true;
 	GraphicsOption.mouseMode = GUIComponent.MouseMode.STOP;
@@ -236589,7 +236589,7 @@ function onUpdateDisableVirtualMouse() {
 	Controls_default.joyDisableVirtualMouse = !!this.checked;
 	Controls_default.save();
 }
-var ShortCutOption, ShortCuts$1, ShortCutsTemp, _preferences$36, ShortCutOption_default;
+var ShortCutOption, ShortCuts$1, ShortCutsTemp, _preferences$37, ShortCutOption_default;
 var init_ShortCutOption = __esmMin((() => {
 	init_KeyEventHandler();
 	init_Preferences$1();
@@ -236605,7 +236605,7 @@ var init_ShortCutOption = __esmMin((() => {
 	ShortCuts$1 = ShortCutPreferences.ShortCuts;
 	ShortCutsTemp = {};
 	ShortCutOption.isCapturing = false;
-	_preferences$36 = Preferences.get("ShortCutOption", {
+	_preferences$37 = Preferences.get("ShortCutOption", {
 		x: 300,
 		y: 300
 	}, 1);
@@ -236699,17 +236699,17 @@ var init_ShortCutOption = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	ShortCutOption.onAppend = function() {
-		this._host.style.left = _preferences$36.x + "px";
-		this._host.style.top = _preferences$36.y + "px";
+		this._host.style.left = _preferences$37.x + "px";
+		this._host.style.top = _preferences$37.y + "px";
 		this._host.style.zIndex = 100;
 	};
 	/**
 	* Remove from window (and so clean up)
 	*/
 	ShortCutOption.onRemove = function() {
-		_preferences$36.x = parseInt(this._host.style.left, 10);
-		_preferences$36.y = parseInt(this._host.style.top, 10);
-		_preferences$36.save();
+		_preferences$37.x = parseInt(this._host.style.left, 10);
+		_preferences$37.y = parseInt(this._host.style.top, 10);
+		_preferences$37.save();
 	};
 	/**
 	* Process key
@@ -238048,7 +238048,7 @@ function keyLabel(text, place) {
 	}
 	return label;
 }
-var MSI$18, WIDTH$14, HEIGHT$21, SKINS, KEY_BITMAPS, message$4, HotkeyGuide, _entries$2, _bitmaps$5, HotkeyGuide_default;
+var MSI$19, WIDTH$14, HEIGHT$21, SKINS, KEY_BITMAPS, message$4, HotkeyGuide, _entries$2, _bitmaps$5, HotkeyGuide_default;
 var init_HotkeyGuide = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -238062,7 +238062,7 @@ var init_HotkeyGuide = __esmMin((() => {
 	init_Elements();
 	init_HotkeyGuide$2();
 	init_HotkeyGuide$1();
-	MSI$18 = {
+	MSI$19 = {
 		OPTION: 3129,
 		CLOSE: 3045,
 		ZOOM_IN: 3132,
@@ -238129,8 +238129,8 @@ var init_HotkeyGuide = __esmMin((() => {
 			const text = message$4(Number(element.dataset.msg));
 			if (text) element.textContent = text;
 		});
-		root.querySelector(".caption.option").textContent = `${message$4(MSI$18.OPTION)} / ${message$4(MSI$18.CLOSE)}`;
-		root.querySelector(".caption.zoom").textContent = `${message$4(MSI$18.ZOOM_IN)} / ${message$4(MSI$18.ZOOM_OUT)}`;
+		root.querySelector(".caption.option").textContent = `${message$4(MSI$19.OPTION)} / ${message$4(MSI$19.CLOSE)}`;
+		root.querySelector(".caption.zoom").textContent = `${message$4(MSI$19.ZOOM_IN)} / ${message$4(MSI$19.ZOOM_OUT)}`;
 		const entries = root.querySelector(".entries");
 		ENTRIES.forEach(([id], index) => {
 			const left = Math.floor(index / 6) * 246;
@@ -238299,7 +238299,7 @@ function onClickAttendance(e) {
 	const _pkt = new PACKET.CZ.REQ_CHECK_ATTENDANCE();
 	Network.sendPacket(_pkt);
 }
-var CheckAttendance, _checkAttendanceData, _CheckAttendanceInfo, _preferences$35, CheckAttendance_default;
+var CheckAttendance, _checkAttendanceData, _CheckAttendanceInfo, _preferences$36, CheckAttendance_default;
 var init_CheckAttendance = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -238314,7 +238314,7 @@ var init_CheckAttendance = __esmMin((() => {
 	init_Elements();
 	CheckAttendance = new GUIComponent("CheckAttendance", CheckAttendance_default$1);
 	CheckAttendance.render = () => CheckAttendance_default$2;
-	_preferences$35 = Preferences.get("CheckAttendance", {
+	_preferences$36 = Preferences.get("CheckAttendance", {
 		x: 200,
 		y: 200
 	}, 1);
@@ -238339,10 +238339,10 @@ var init_CheckAttendance = __esmMin((() => {
 	*/
 	CheckAttendance.onAppend = function onAppend() {
 		Object.assign(this._host.style, {
-			top: `${Math.min(Math.max(0, _preferences$35.y), Renderer.height - this._host.getBoundingClientRect().height)}px`,
-			left: `${Math.min(Math.max(0, _preferences$35.x), Renderer.width - this._host.getBoundingClientRect().width)}px`
+			top: `${Math.min(Math.max(0, _preferences$36.y), Renderer.height - this._host.getBoundingClientRect().height)}px`,
+			left: `${Math.min(Math.max(0, _preferences$36.x), Renderer.width - this._host.getBoundingClientRect().width)}px`
 		});
-		if (!_preferences$35.show) this._host.style.display = "none";
+		if (!_preferences$36.show) this._host.style.display = "none";
 		if (_checkAttendanceData >= 0 && _CheckAttendanceInfo.Config) {
 			CheckAttendance.updateUI();
 			this.focus();
@@ -238486,7 +238486,7 @@ function parseChatSetup() {
 	this.requestRoom();
 	this.hide();
 }
-var ChatRoomCreate, _preferences$34, ChatRoomCreate_default;
+var ChatRoomCreate, _preferences$35, ChatRoomCreate_default;
 var init_ChatRoomCreate = __esmMin((() => {
 	init_DBManager();
 	init_KeyEventHandler();
@@ -238522,7 +238522,7 @@ var init_ChatRoomCreate = __esmMin((() => {
 	* @var {string} password
 	*/
 	ChatRoomCreate.password = "";
-	_preferences$34 = Preferences.get("ChatRoomCreate", {
+	_preferences$35 = Preferences.get("ChatRoomCreate", {
 		x: 480,
 		y: 200,
 		show: false
@@ -238556,18 +238556,18 @@ var init_ChatRoomCreate = __esmMin((() => {
 	* Once append to body
 	*/
 	ChatRoomCreate.onAppend = function onAppend() {
-		if (!_preferences$34.show) this._host.style.display = "none";
-		this._host.style.top = Math.min(Math.max(0, _preferences$34.y), Renderer.height - this._host.offsetHeight) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$34.x), Renderer.width - this._host.offsetWidth) + "px";
+		if (!_preferences$35.show) this._host.style.display = "none";
+		this._host.style.top = Math.min(Math.max(0, _preferences$35.y), Renderer.height - this._host.offsetHeight) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$35.x), Renderer.width - this._host.offsetWidth) + "px";
 	};
 	/**
 	* Once removed from DOM, save preferences
 	*/
 	ChatRoomCreate.onRemove = function onRemove() {
-		_preferences$34.show = this._host.style.display !== "none";
-		_preferences$34.y = parseInt(this._host.style.top, 10);
-		_preferences$34.x = parseInt(this._host.style.left, 10);
-		_preferences$34.save();
+		_preferences$35.show = this._host.style.display !== "none";
+		_preferences$35.y = parseInt(this._host.style.top, 10);
+		_preferences$35.x = parseInt(this._host.style.left, 10);
+		_preferences$35.save();
 		ChatRoomCreate.editMode = false;
 	};
 	/**
@@ -238577,7 +238577,7 @@ var init_ChatRoomCreate = __esmMin((() => {
 		this._host.style.display = "";
 		this.getRoot().querySelector(".title").focus();
 		this._fixPositionOverflow();
-		_preferences$34.show = true;
+		_preferences$35.show = true;
 	};
 	/**
 	* Hide the setup ui
@@ -238586,7 +238586,7 @@ var init_ChatRoomCreate = __esmMin((() => {
 		this._host.style.display = "none";
 		this.getRoot().querySelector(".setup").reset();
 		ChatRoomCreate.editMode = false;
-		_preferences$34.show = false;
+		_preferences$35.show = false;
 	};
 	/**
 	* Pre-fill form with values (used by ChatRoom.openRoomSettings)
@@ -240612,14 +240612,14 @@ function isInCooldown(quest) {
 	if (quest.end_time > epoch_seconds) return true;
 	return false;
 }
-var _preferences$33, QuestWindow, QuestWindow_default;
+var _preferences$34, QuestWindow, QuestWindow_default;
 var init_QuestWindow = __esmMin((() => {
 	init_Preferences$1();
 	init_UIManager();
 	init_GUIComponent();
 	init_QuestWindow$2();
 	init_QuestWindow$1();
-	_preferences$33 = Preferences.get("Quest", {
+	_preferences$34 = Preferences.get("Quest", {
 		x: 200,
 		y: 200,
 		show: false,
@@ -240639,7 +240639,7 @@ var init_QuestWindow = __esmMin((() => {
 	* Once append to the DOM, start to position the UI
 	*/
 	QuestWindow.onAppend = function onAppend() {
-		if (!_preferences$33.showwindow) this.ui.hide();
+		if (!_preferences$34.showwindow) this.ui.hide();
 	};
 	/**
 	* Clean up UI
@@ -244863,7 +244863,7 @@ function gauge(parent, x, y, width, height, colors, value, maximum, label) {
 	el.addEventListener("mouseleave", hideButtonTooltip);
 	return el;
 }
-var MSI$17, COLOR$10, GAUGE_DEFAULT, GAUGE_BLUE, LIST$1, TV_LINE_HEIGHT, _bitmaps$4, AchievementComponent, Achievement, Achievement_default;
+var MSI$18, COLOR$10, GAUGE_DEFAULT, GAUGE_BLUE, LIST$1, TV_LINE_HEIGHT, _bitmaps$4, AchievementComponent, Achievement, Achievement_default;
 var init_Achievement$1 = __esmMin((() => {
 	init_GUIComponent();
 	init_UIManager();
@@ -244884,7 +244884,7 @@ var init_Achievement$1 = __esmMin((() => {
 	init_AchScrollBar();
 	init_Achievement$3();
 	init_Achievement$2();
-	MSI$17 = {
+	MSI$18 = {
 		RECENT_ACHIEVEMENT: 2651,
 		TAB_TOTAL: 2679,
 		FAIL_ADD_ACHIEVEMENT_TRACING: 2680,
@@ -245094,8 +245094,8 @@ var init_Achievement$1 = __esmMin((() => {
 			bitmap(upper, "achievement_re/bg_upper.bmp", 0, 0);
 			if (!isTotal) {
 				bitmap(upper, "achievement_re/upper_trophy.bmp", 575, 3);
-				text$3(upper, 169, 11, DB.getMessage(MSI$17.THE_WHOLE));
-				text$3(upper, 169, 26, DB.getMessage(MSI$17.INCOMPLETE));
+				text$3(upper, 169, 11, DB.getMessage(MSI$18.THE_WHOLE));
+				text$3(upper, 169, 26, DB.getMessage(MSI$18.INCOMPLETE));
 				text$3(upper, 614, 15, this.tabLabel(this.group, this.sub), {
 					size: 11,
 					color: COLOR$10.UPPER
@@ -245142,7 +245142,7 @@ var init_Achievement$1 = __esmMin((() => {
 				align: "center",
 				width: 15
 			});
-			gauge(upper, 47, 24, 84, 10, GAUGE_DEFAULT, current, next, DB.getMessage(MSI$17.NEXT_GRADE));
+			gauge(upper, 47, 24, 84, 10, GAUGE_DEFAULT, current, next, DB.getMessage(MSI$18.NEXT_GRADE));
 		}
 		/** A tab's label; the upper bar shows the total's name on the summary */
 		tabLabel(group, sub) {
@@ -245332,7 +245332,7 @@ var init_Achievement$1 = __esmMin((() => {
 		toggleTracking(id) {
 			const result = toggleTracked(id, this.getTable(), this.records());
 			const Tracing = UIManager.components.AchievementTracing;
-			if (result === "full") ChatBox_default.addText(DB.getMessage(MSI$17.FAIL_ADD_ACHIEVEMENT_TRACING), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, COLOR$10.TRACING_FULL);
+			if (result === "full") ChatBox_default.addText(DB.getMessage(MSI$18.FAIL_ADD_ACHIEVEMENT_TRACING), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, COLOR$10.TRACING_FULL);
 			else if (Tracing) {
 				if (hasTracked()) Tracing.open();
 				else Tracing.remove();
@@ -245541,7 +245541,7 @@ var init_Achievement$1 = __esmMin((() => {
 				total: table.achievementCount(index, -1)
 			});
 			const all = counts(0);
-			text$3(summary, 82, 27, DB.getMessage(MSI$17.TAB_TOTAL), {
+			text$3(summary, 82, 27, DB.getMessage(MSI$18.TAB_TOTAL), {
 				bold: true,
 				color: COLOR$10.TEXT
 			});
@@ -245566,7 +245566,7 @@ var init_Achievement$1 = __esmMin((() => {
 				});
 				gauge(summary, column * 304 + 43, row + 123, 254, 10, GAUGE_BLUE, count.completed, count.total);
 			}
-			text$3(summary, 9, 292, DB.getMessage(MSI$17.RECENT_ACHIEVEMENT), {
+			text$3(summary, 9, 292, DB.getMessage(MSI$18.RECENT_ACHIEVEMENT), {
 				bold: true,
 				color: COLOR$10.RECENT
 			});
@@ -245959,7 +245959,7 @@ function clearHighlights() {
 		el.dataset.highlight = "false";
 	});
 }
-var Reputation, _preferences$32, bg, bg_highlight, indicator_empty, indicator_blue, indicator_red, Reputation_default;
+var Reputation, _preferences$33, bg, bg_highlight, indicator_empty, indicator_blue, indicator_red, Reputation_default;
 var init_Reputation = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -245972,7 +245972,7 @@ var init_Reputation = __esmMin((() => {
 	init_Reputation$2();
 	init_Reputation$1();
 	Reputation = new GUIComponent("Reputation", Reputation_default$1);
-	_preferences$32 = Preferences.get("Reputation", {
+	_preferences$33 = Preferences.get("Reputation", {
 		x: 400,
 		y: 200,
 		show: true
@@ -246055,8 +246055,8 @@ var init_Reputation = __esmMin((() => {
 	* binding group selector events and rendering the default view.
 	*/
 	Reputation.onAppend = function onAppend() {
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$32.y), window.innerHeight - (this._host.offsetHeight || 0))}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$32.x), window.innerWidth - (this._host.offsetWidth || 0))}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$33.y), window.innerHeight - (this._host.offsetHeight || 0))}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$33.x), window.innerWidth - (this._host.offsetWidth || 0))}px`;
 		buildGroupSelector();
 		bindGroupSelector();
 		bindSearch();
@@ -246067,10 +246067,10 @@ var init_Reputation = __esmMin((() => {
 	* Once remove from body, save user preferences
 	*/
 	Reputation.onRemove = function onRemove() {
-		_preferences$32.show = this._host.style.display !== "none";
-		_preferences$32.y = parseInt(this._host.style.top, 10);
-		_preferences$32.x = parseInt(this._host.style.left, 10);
-		_preferences$32.save();
+		_preferences$33.show = this._host.style.display !== "none";
+		_preferences$33.y = parseInt(this._host.style.top, 10);
+		_preferences$33.x = parseInt(this._host.style.left, 10);
+		_preferences$33.save();
 	};
 	/**
 	* Request to toggle open/close reputation
@@ -248369,26 +248369,26 @@ function detailRows(queue) {
 	let level;
 	switch (queue.limitType) {
 		case LEVEL_LIMIT.MAX:
-			level = format$1(MSI$16.LEVELDOWN_D, queue.limitValue);
+			level = format$1(MSI$17.LEVELDOWN_D, queue.limitValue);
 			break;
 		case LEVEL_LIMIT.MIN:
-			level = format$1(MSI$16.LEVELUP_D, queue.limitValue);
+			level = format$1(MSI$17.LEVELUP_D, queue.limitValue);
 			break;
 		case LEVEL_LIMIT.RANGE:
-			level = format$1(MSI$16.LEVEL_D_D, queue.limitValue, queue.limitValueEnd);
+			level = format$1(MSI$17.LEVEL_D_D, queue.limitValue, queue.limitValueEnd);
 			break;
-		default: level = DB.getMessage(MSI$16.LIMITLESS);
+		default: level = DB.getMessage(MSI$17.LIMITLESS);
 	}
 	return [
 		queue.displayName,
 		queue.victory,
-		format$1(MSI$16.D_VS_D, queue.alliance, queue.enemy),
+		format$1(MSI$17.D_VS_D, queue.alliance, queue.enemy),
 		level,
 		queue.rewardWin,
 		queue.rewardDraw,
 		queue.rewardLose
 	].map((value, index) => ({
-		label: DB.getMessage(MSI$16.DP_TITLE + index),
+		label: DB.getMessage(MSI$17.DP_TITLE + index),
 		value
 	}));
 }
@@ -248402,18 +248402,18 @@ function detailRows(queue) {
 * @return {number} a message id, or 0 to ask whether to apply
 */
 function applyError(type, queue, state) {
-	if (state.battlefieldMap) return MSI$16.MSG_NOT_JOINMAP;
-	if (state.applyDelay) return MSI$16.MSG_WAIT_1MM;
+	if (state.battlefieldMap) return MSI$17.MSG_NOT_JOINMAP;
+	if (state.applyDelay) return MSI$17.MSG_WAIT_1MM;
 	switch (type) {
 		case APPLY_TYPE.PARTY:
-			if (!state.party.count) return MSI$16.MSG_PLZ_PALTYJOIN;
-			if (!state.party.leader) return MSI$16.MSG_NOT_PALTYBOSS;
-			if (queue.alliance < state.party.online) return MSI$16.MSG_OVER_PARTYMEMBER;
+			if (!state.party.count) return MSI$17.MSG_PLZ_PALTYJOIN;
+			if (!state.party.leader) return MSI$17.MSG_NOT_PALTYBOSS;
+			if (queue.alliance < state.party.online) return MSI$17.MSG_OVER_PARTYMEMBER;
 			return 0;
 		case APPLY_TYPE.GUILD:
-			if (state.guild.id < 1) return MSI$16.MSG_PLZ_GUILDJOIN;
-			if (!state.guild.master) return MSI$16.MSG_NOT_GUILDBOSS;
-			if (queue.alliance < state.guild.online) return MSI$16.MSG_OVER_GUILDMEMBER;
+			if (state.guild.id < 1) return MSI$17.MSG_PLZ_GUILDJOIN;
+			if (!state.guild.master) return MSI$17.MSG_NOT_GUILDBOSS;
+			if (queue.alliance < state.guild.online) return MSI$17.MSG_OVER_GUILDMEMBER;
 			return 0;
 		default: return 0;
 	}
@@ -248476,12 +248476,12 @@ async function readLuaList(filename) {
 	}
 	return table;
 }
-var MSI$16, APPLY_TYPE, LEVEL_LIMIT, queueState, _list$5;
+var MSI$17, APPLY_TYPE, LEVEL_LIMIT, queueState, _list$5;
 var init_EntryQueueData = __esmMin((() => {
 	init_DBManager();
 	init_TextWrap();
 	init_preload_helper();
-	MSI$16 = Object.freeze({
+	MSI$17 = Object.freeze({
 		MSG_REQUEST_JOINWAIT: 2099,
 		MSG_FULL: 2100,
 		MSG_UNKNOWN_NAME: 2101,
@@ -248657,7 +248657,7 @@ var init_EntryQueueHelp = __esmMin((() => {
 	EntryQueueHelp.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$16.HELP10);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$17.HELP10);
 		root.querySelector(".close-button").addEventListener("click", () => this.remove());
 	};
 	EntryQueueHelp.toggle = function toggle() {
@@ -248668,7 +248668,7 @@ var init_EntryQueueHelp = __esmMin((() => {
 		this._host.style.left = "0px";
 		this._host.style.top = "0px";
 		const texts = [];
-		for (let i = 0; i < 9; ++i) texts.push(DB.getMessage(MSI$16.HELP1 + i));
+		for (let i = 0; i < 9; ++i) texts.push(DB.getMessage(MSI$17.HELP1 + i));
 		setViewerText(this.getRoot().querySelector(".viewer"), texts);
 	};
 	EntryQueueHelp.onKeyDown = function onKeyDown(event) {
@@ -248722,7 +248722,7 @@ var init_EntryQueueStandby = __esmMin((() => {
 	EntryQueueStandby.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$16.STATE_JOINWAIT);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$17.STATE_JOINWAIT);
 		root.querySelector(".cancel").addEventListener("click", () => this.onCancel());
 		root.querySelector(".close-button").addEventListener("click", () => this.remove());
 	};
@@ -248741,9 +248741,9 @@ var init_EntryQueueStandby = __esmMin((() => {
 	EntryQueueStandby.setInfo = function setInfo(name, waiting, ranking) {
 		if (!this.__active) return;
 		setViewerText(this.getRoot().querySelector(".viewer"), [
-			format$1(MSI$16.NAME_S, name),
-			format$1(MSI$16.MEMBER_D, waiting),
-			format$1(MSI$16.MYRANK_D, ranking)
+			format$1(MSI$17.NAME_S, name),
+			format$1(MSI$17.MEMBER_D, waiting),
+			format$1(MSI$17.MYRANK_D, ranking)
 		]);
 	};
 	/**
@@ -248825,8 +248825,8 @@ var init_EntryQueue$1 = __esmMin((() => {
 	EntryQueue.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$16.LIST);
-		root.querySelector(".caption").textContent = DB.getMessage(MSI$16.LIST2);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$17.LIST);
+		root.querySelector(".caption").textContent = DB.getMessage(MSI$17.LIST2);
 		root.querySelector(".list").addEventListener("mousedown", (event) => {
 			const row = event.target.closest(".row");
 			if (row && event.button === 0) this.select(Number(row.dataset.index));
@@ -248913,9 +248913,9 @@ var init_EntryQueue$1 = __esmMin((() => {
 			return;
 		}
 		const question = {
-			[APPLY_TYPE.INDIVIDUAL]: MSI$16.DOYOU_SINGLE,
-			[APPLY_TYPE.PARTY]: MSI$16.DOYOU_PALTY,
-			[APPLY_TYPE.GUILD]: MSI$16.DOYOU_GUILD
+			[APPLY_TYPE.INDIVIDUAL]: MSI$17.DOYOU_SINGLE,
+			[APPLY_TYPE.PARTY]: MSI$17.DOYOU_PALTY,
+			[APPLY_TYPE.GUILD]: MSI$17.DOYOU_GUILD
 		}[type];
 		UIManager.showPromptBox(`${queue.displayName} ${DB.getMessage(question)}`, "ok", "cancel", () => this.onApply(type, queue.name), () => {});
 	};
@@ -249282,14 +249282,14 @@ function setTagState(state) {
 	paint$3(_root$15.querySelector(".tag"), `tipbox/bt_tagcatch_${_tagEnabled ? _tagState : "disabled"}.bmp`);
 }
 function drawStartup() {
-	paint$3(_root$15.querySelector(".startup .box"), `tipbox/${_preferences$31.showAtStartup ? "checkBox_check" : "checkBox"}.bmp`);
+	paint$3(_root$15.querySelector(".startup .box"), `tipbox/${_preferences$32.showAtStartup ? "checkBox_check" : "checkBox"}.bmp`);
 }
 function drawResultSelection() {
 	_root$15.querySelectorAll(".results .row").forEach((row) => {
 		row.classList.toggle("selected", Number(row.dataset.index) === _selectedResult);
 	});
 }
-var MSI$15, WIDTH$13, HEIGHT$20, TITLE_WRAP, TipBox, _preferences$31, _startupChecked, _bitmaps$3, _bitmapsGeneration, _root$15, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
+var MSI$16, WIDTH$13, HEIGHT$20, TITLE_WRAP, TipBox, _preferences$32, _startupChecked, _bitmaps$3, _bitmapsGeneration, _root$15, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
 var init_TipBox = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -249304,7 +249304,7 @@ var init_TipBox = __esmMin((() => {
 	init_Elements();
 	init_TipBox$2();
 	init_TipBox$1();
-	MSI$15 = {
+	MSI$16 = {
 		TIPBOX: [3238, "Tip Box"],
 		ENTER_THE_SEARCH_WORD: [3253, "Please enter a search word."],
 		TIPBOX_START_OPEN: [3939, "Open the Tip Box at start-up"],
@@ -249316,7 +249316,7 @@ var init_TipBox = __esmMin((() => {
 	TITLE_WRAP = 30;
 	TipBox = new GUIComponent("TipBox", TipBox_default$1 + LINK_CSS);
 	TipBox.render = () => TipBox_default$2;
-	_preferences$31 = Preferences.get("TipBox", { showAtStartup: true }, 1);
+	_preferences$32 = Preferences.get("TipBox", { showAtStartup: true }, 1);
 	_startupChecked = false;
 	_bitmaps$3 = /* @__PURE__ */ new Map();
 	_bitmapsGeneration = 0;
@@ -249336,12 +249336,12 @@ var init_TipBox = __esmMin((() => {
 		_root$15 = this.getRoot();
 		const q = (selector) => _root$15.querySelector(selector);
 		this.draggable(q(".titlebar"));
-		q(".titlebar .title").textContent = msg$4(MSI$15.TIPBOX);
+		q(".titlebar .title").textContent = msg$4(MSI$16.TIPBOX);
 		q(".titlebar .close").addEventListener("click", () => this.close());
-		q(".close-button span").textContent = msg$4(MSI$15.BOOK_CLOSE);
+		q(".close-button span").textContent = msg$4(MSI$16.BOOK_CLOSE);
 		q(".close-button").addEventListener("click", () => this.close());
 		const search = q(".search");
-		search.placeholder = msg$4(MSI$15.ENTER_THE_SEARCH_WORD);
+		search.placeholder = msg$4(MSI$16.ENTER_THE_SEARCH_WORD);
 		search.addEventListener("keydown", (event) => {
 			event.stopPropagation();
 			if (event.isComposing || event.keyCode === 229) return;
@@ -249369,10 +249369,10 @@ var init_TipBox = __esmMin((() => {
 		});
 		tag.addEventListener("mouseup", () => setTagState("mouseon"));
 		tag.addEventListener("click", () => this.catchTipTag());
-		q(".startup .label").textContent = msg$4(MSI$15.TIPBOX_START_OPEN);
+		q(".startup .label").textContent = msg$4(MSI$16.TIPBOX_START_OPEN);
 		q(".startup").addEventListener("click", () => {
-			_preferences$31.showAtStartup = !_preferences$31.showAtStartup;
-			_preferences$31.save();
+			_preferences$32.showAtStartup = !_preferences$32.showAtStartup;
+			_preferences$32.save();
 			drawStartup();
 		});
 		const results = q(".results");
@@ -249397,7 +249397,7 @@ var init_TipBox = __esmMin((() => {
 		const focused = focusedElement();
 		if (!(focused && (focused.isContentEditable || focused.tagName === "INPUT" || focused.tagName === "TEXTAREA"))) {
 			const ChatBox = UIManager.getComponent("ChatBox");
-			ChatBox.addText(msg$4(MSI$15.TIPTAG_FOCUS_WARNING), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
+			ChatBox.addText(msg$4(MSI$16.TIPTAG_FOCUS_WARNING), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
 			return;
 		}
 		if (!focused.matches(".input-chatbox, .input-whisper")) return;
@@ -249485,7 +249485,7 @@ var init_TipBox = __esmMin((() => {
 		loadTips();
 		if (_startupChecked) return;
 		_startupChecked = true;
-		if (_preferences$31.showAtStartup) this.ensure();
+		if (_preferences$32.showAtStartup) this.ensure();
 	};
 	/**
 	* ID_REFRESH_TIP: back to page 1, then refreshTip
@@ -249894,11 +249894,11 @@ function objectName(state) {
 function mobGrade(mob, getMessage) {
 	const count = mobCount(mob);
 	if (count <= 0) return "";
-	let message = MSI$14.NUM1 + 4;
-	if (count > 99) message = MSI$14.NUM1;
-	else if (count > 49) message = MSI$14.NUM1 + 1;
-	else if (count >= 20) message = MSI$14.NUM1 + 2;
-	else if (count >= 5) message = MSI$14.NUM1 + 3;
+	let message = MSI$15.NUM1 + 4;
+	if (count > 99) message = MSI$15.NUM1;
+	else if (count > 49) message = MSI$15.NUM1 + 1;
+	else if (count >= 20) message = MSI$15.NUM1 + 2;
+	else if (count >= 5) message = MSI$15.NUM1 + 3;
 	return " (" + getMessage(message) + ")";
 }
 /**
@@ -249962,11 +249962,11 @@ function mobAttributeLines(mob, getMessage) {
 	const attributes = mob.y;
 	const property = attributes >>> 16 & 255;
 	const element = property % 10;
-	const lines = [{ text: formatNumber$1(getMessage(ELEMENT_MESSAGE[element] || MSI$14.PROPERTY0), Math.floor(property / 20)) }, { text: getMessage(RACE_MESSAGE[attributes & 255] || MSI$14.RACE0) }];
+	const lines = [{ text: formatNumber$1(getMessage(ELEMENT_MESSAGE[element] || MSI$15.PROPERTY0), Math.floor(property / 20)) }, { text: getMessage(RACE_MESSAGE[attributes & 255] || MSI$15.RACE0) }];
 	const size = attributes & 65280;
-	lines.push({ text: getMessage(size === 256 ? MSI$14.SCALE1 : size === 512 ? MSI$14.SCALE1 + 1 : MSI$14.SCALE1 + 2) });
+	lines.push({ text: getMessage(size === 256 ? MSI$15.SCALE1 : size === 512 ? MSI$15.SCALE1 + 1 : MSI$15.SCALE1 + 2) });
 	if (mob.type === 301) lines.push({
-		text: getMessage(MSI$14.BOSS),
+		text: getMessage(MSI$15.BOSS),
 		boss: true
 	});
 	return lines;
@@ -250078,7 +250078,7 @@ function routeTexts(route) {
 	return {
 		destinationTitle: title(shown.map),
 		destinationText: cellText(shown, " "),
-		routeText: hasCell ? "[" + getMessage(MSI$14.DESTINATION) + "] -> " + cellText(target, " ") : "[" + getMessage(MSI$14.DESTINATION) + "] " + target.map,
+		routeText: hasCell ? "[" + getMessage(MSI$15.DESTINATION) + "] -> " + cellText(target, " ") : "[" + getMessage(MSI$15.DESTINATION) + "] " + target.map,
 		selectedNodeText: cellText(shown, " ") + "...",
 		subDestinationText: hasCell ? ">." + cellText(target, " ") : ">." + target.map
 	};
@@ -250195,7 +250195,7 @@ function arrivalCell(target) {
 function isAtCell(position, cell) {
 	return !!cell && Math.abs(position.x - cell.x) <= 1 && Math.abs(position.y - cell.y) <= 1;
 }
-var TARGET$3, SEARCH, MSI$14, ROUTE_RESULT, MAP_ONLY_CELL, ROUTE_SCALE, ELEMENT_MESSAGE, RACE_MESSAGE;
+var TARGET$3, SEARCH, MSI$15, ROUTE_RESULT, MAP_ONLY_CELL, ROUTE_SCALE, ELEMENT_MESSAGE, RACE_MESSAGE;
 var init_NavigationWindowModel = __esmMin((() => {
 	TARGET$3 = {
 		CELL: 0,
@@ -250209,7 +250209,7 @@ var init_NavigationWindowModel = __esmMin((() => {
 		NPC: 2,
 		MOB: 3
 	};
-	MSI$14 = {
+	MSI$15 = {
 		NAVI: 2221,
 		BOSS: 2230,
 		GOEXIT: 2239,
@@ -250240,26 +250240,26 @@ var init_NavigationWindowModel = __esmMin((() => {
 	MAP_ONLY_CELL = 1e3;
 	ROUTE_SCALE = 2.078125;
 	ELEMENT_MESSAGE = {
-		1: MSI$14.PROPERTY1,
-		2: MSI$14.PROPERTY1 + 1,
-		3: MSI$14.PROPERTY1 + 2,
-		4: MSI$14.PROPERTY1 + 3,
-		5: MSI$14.PROPERTY1 + 4,
-		6: MSI$14.PROPERTY1 + 5,
-		7: MSI$14.PROPERTY1 + 6,
-		8: MSI$14.PROPERTY1 + 7,
-		9: MSI$14.PROPERTY1 + 8
+		1: MSI$15.PROPERTY1,
+		2: MSI$15.PROPERTY1 + 1,
+		3: MSI$15.PROPERTY1 + 2,
+		4: MSI$15.PROPERTY1 + 3,
+		5: MSI$15.PROPERTY1 + 4,
+		6: MSI$15.PROPERTY1 + 5,
+		7: MSI$15.PROPERTY1 + 6,
+		8: MSI$15.PROPERTY1 + 7,
+		9: MSI$15.PROPERTY1 + 8
 	};
 	RACE_MESSAGE = {
-		1: MSI$14.RACE1,
-		2: MSI$14.RACE1 + 1,
-		3: MSI$14.RACE1 + 2,
-		4: MSI$14.RACE1 + 3,
-		5: MSI$14.RACE1 + 4,
-		6: MSI$14.RACE1 + 5,
-		7: MSI$14.RACE1 + 6,
-		8: MSI$14.RACE1 + 7,
-		9: MSI$14.RACE1 + 8
+		1: MSI$15.RACE1,
+		2: MSI$15.RACE1 + 1,
+		3: MSI$15.RACE1 + 2,
+		4: MSI$15.RACE1 + 3,
+		5: MSI$15.RACE1 + 4,
+		6: MSI$15.RACE1 + 5,
+		7: MSI$15.RACE1 + 6,
+		8: MSI$15.RACE1 + 7,
+		9: MSI$15.RACE1 + 8
 	};
 }));
 // src/DB/AdventureGuide/JobCodeForItem.js
@@ -253395,9 +253395,9 @@ function bindItemRow(row, data) {
 		color: flag ? COLOR$9.POSSIBLE : COLOR$9.IMPOSSIBLE
 	});
 	setViewerLines(options, [
-		status(data.entry.firstFlag, MSI$13.REFINING_POSSIBLE, MSI$13.REFINING_IMPOSSIBLE),
-		status(data.entry.secondFlag, MSI$13.ENCHANT_POSSIBLE, MSI$13.ENCHANT_IMPOSSIBLE),
-		status(data.entry.thirdFlag, MSI$13.GRADE_ENCHANT_POSSIBLE, MSI$13.GRADE_ENCHANT_IMPOSSIBLE)
+		status(data.entry.firstFlag, MSI$14.REFINING_POSSIBLE, MSI$14.REFINING_IMPOSSIBLE),
+		status(data.entry.secondFlag, MSI$14.ENCHANT_POSSIBLE, MSI$14.ENCHANT_IMPOSSIBLE),
+		status(data.entry.thirdFlag, MSI$14.GRADE_ENCHANT_POSSIBLE, MSI$14.GRADE_ENCHANT_IMPOSSIBLE)
 	]);
 	setViewerLines(description, itemDescriptionLines(it.identifiedDescriptionName).map((text) => ({ text })));
 	setViewerLines(sources, data.entry.values.map((text) => ({ text })));
@@ -253463,7 +253463,7 @@ function searchNavigation(target, quest) {
 	const found = Navigation.searchFor(text, SEARCH.ALL);
 	if (!found && quest) {
 		requestNavigation(target);
-		ChatBox_default.addText(msg$3(MSI$13.CANNOT_MOVE_INDOOR_MAP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG);
+		ChatBox_default.addText(msg$3(MSI$14.CANNOT_MOVE_INDOOR_MAP), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG);
 		return;
 	}
 	if (!found) return;
@@ -253681,7 +253681,7 @@ function markQuest(questId) {
 	const row = _lists$3.quest.rows().find((other) => other._questId === questId);
 	if (row) row.querySelector(".stamp").classList.add("shown");
 }
-var MSI$13, WIDTH$12, HEIGHT$19, QUEST_STATUS_PACKETVER, QUEST_STATE, PAGE_OF_TYPE, COLOR$9, AdventureGuide, _completedQuests, _statusRequests, _questsOf, _bitmaps$2, _viewerObserver, _root$14, _tabs$2, _selectedTab, _tabScroll, _lists$3, _targets, _tabImages, AdventureGuide_default;
+var MSI$14, WIDTH$12, HEIGHT$19, QUEST_STATUS_PACKETVER, QUEST_STATE, PAGE_OF_TYPE, COLOR$9, AdventureGuide, _completedQuests, _statusRequests, _questsOf, _bitmaps$2, _viewerObserver, _root$14, _tabs$2, _selectedTab, _tabScroll, _lists$3, _targets, _tabImages, AdventureGuide_default;
 var init_AdventureGuide = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -253705,7 +253705,7 @@ var init_AdventureGuide = __esmMin((() => {
 	init_Elements();
 	init_AdventureGuide$2();
 	init_AdventureGuide$1();
-	MSI$13 = {
+	MSI$14 = {
 		ADVENTURE_GUIDE: [4053, "Adventure Guide"],
 		REFINING_POSSIBLE: [4034, "Refineable"],
 		REFINING_IMPOSSIBLE: [4035, "Cannot be refined"],
@@ -253793,7 +253793,7 @@ var init_AdventureGuide = __esmMin((() => {
 		const height = Renderer.height || window.innerHeight;
 		this._host.style.left = `${Math.trunc((width - WIDTH$12) / 2)}px`;
 		this._host.style.top = `${Math.trunc((height - HEIGHT$19) / 2)}px`;
-		q(".titlebar .title").textContent = msg$3(MSI$13.ADVENTURE_GUIDE);
+		q(".titlebar .title").textContent = msg$3(MSI$14.ADVENTURE_GUIDE);
 		_root$14.querySelectorAll(".page .list").forEach((list) => list.innerHTML = "");
 		_root$14.querySelectorAll(".guide-scroll").forEach((bar) => bar.remove());
 		_lists$3 = {};
@@ -256989,7 +256989,7 @@ function hideHoverOverlay() {
 	const overlay = root.querySelector(".overlay");
 	if (overlay) overlay.style.display = "none";
 }
-function showItemInfo$1(item) {
+function showItemInfo$2(item) {
 	if (!item) return false;
 	if (ItemInfo_default.uid === item.ITID) {
 		ItemInfo_default.remove();
@@ -257850,7 +257850,7 @@ function onIconInfo(event) {
 	event.preventDefault();
 	event.stopImmediatePropagation();
 	const context = resolveItemContext(event.currentTarget);
-	if (context && context.item) showItemInfo$1(context.item);
+	if (context && context.item) showItemInfo$2(context.item);
 }
 function onActionSelect(event) {
 	const action = event.currentTarget.dataset.action;
@@ -263918,7 +263918,7 @@ function onItemUsed$1(event) {
 	event.stopImmediatePropagation();
 	event.preventDefault();
 }
-var CartItems, _realSize$1, _preferences$30, CartItems_default;
+var CartItems, _realSize$1, _preferences$31, CartItems_default;
 var init_CartItems = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -263946,7 +263946,7 @@ var init_CartItems = __esmMin((() => {
 	*/
 	CartItems.list = [];
 	_realSize$1 = 0;
-	_preferences$30 = Preferences.get("CartItems", {
+	_preferences$31 = Preferences.get("CartItems", {
 		x: 200,
 		y: 200,
 		width: 7,
@@ -264008,12 +264008,12 @@ var init_CartItems = __esmMin((() => {
 	*/
 	CartItems.onAppend = function OnAppend() {
 		if (SessionStorage_default.Entity.hasCart === false) this._host.style.display = "none";
-		if (!_preferences$30.show) this._host.style.display = "none";
-		this.resize(_preferences$30.width, _preferences$30.height);
+		if (!_preferences$31.show) this._host.style.display = "none";
+		this.resize(_preferences$31.width, _preferences$31.height);
 		const hostRect = this._host.getBoundingClientRect();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$30.y), Renderer.height - hostRect.height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$30.x), Renderer.width - hostRect.width)}px`;
-		_realSize$1 = _preferences$30.reduce ? 0 : hostRect.height;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$31.y), Renderer.height - hostRect.height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$31.x), Renderer.width - hostRect.width)}px`;
+		_realSize$1 = _preferences$31.reduce ? 0 : hostRect.height;
 		const miniBtn = this.getRoot().querySelector(".titlebar .mini");
 		if (miniBtn) miniBtn.dispatchEvent(new Event("mousedown"));
 	};
@@ -264025,14 +264025,14 @@ var init_CartItems = __esmMin((() => {
 		if (content) content.innerHTML = "";
 		this.list.length = 0;
 		document.querySelectorAll(".ItemInfo").forEach((el) => el.remove());
-		_preferences$30.show = this._host.style.display !== "none";
-		_preferences$30.reduce = !!_realSize$1;
-		_preferences$30.y = parseInt(this._host.style.top, 10);
-		_preferences$30.x = parseInt(this._host.style.left, 10);
+		_preferences$31.show = this._host.style.display !== "none";
+		_preferences$31.reduce = !!_realSize$1;
+		_preferences$31.y = parseInt(this._host.style.top, 10);
+		_preferences$31.x = parseInt(this._host.style.left, 10);
 		const hostRect = this._host.getBoundingClientRect();
-		_preferences$30.width = Math.floor((hostRect.width - 25) / 32);
-		_preferences$30.height = Math.floor((hostRect.height - 20) / 32);
-		_preferences$30.save();
+		_preferences$31.width = Math.floor((hostRect.width - 25) / 32);
+		_preferences$31.height = Math.floor((hostRect.height - 20) / 32);
+		_preferences$31.save();
 	};
 	/**
 	* Process shortcut
@@ -265811,7 +265811,7 @@ function drawFrame(canvas) {
 	fill(242, 60, 1, 385, LINE);
 	fill(321, 60, 1, 385, LINE);
 }
-var MSI$12, WIDTH$11, HEIGHT$18, ROW_HEIGHT$2, ProbabilityTable, _rows$1, _selected$3, _found, _lastSearch, ProbabilityTable_default;
+var MSI$13, WIDTH$11, HEIGHT$18, ROW_HEIGHT$3, ProbabilityTable, _rows$1, _selected$4, _found, _lastSearch, ProbabilityTable_default;
 var init_ProbabilityTable = __esmMin((() => {
 	init_DBManager();
 	init_Renderer();
@@ -265823,16 +265823,16 @@ var init_ProbabilityTable = __esmMin((() => {
 	init_ProbabilityTableData();
 	init_ProbabilityTable$2();
 	init_ProbabilityTable$1();
-	MSI$12 = { NO_SEARCH_RESULTS: 4114 };
+	MSI$13 = { NO_SEARCH_RESULTS: 4114 };
 	WIDTH$11 = 345;
 	HEIGHT$18 = 455;
-	ROW_HEIGHT$2 = 30;
+	ROW_HEIGHT$3 = 30;
 	ProbabilityTable = new GUIComponent("ProbabilityTable", ProbabilityTable_default$1);
 	ProbabilityTable.render = () => ProbabilityTable_default$2;
 	/** the item id */
 	ProbabilityTable.itemId = 0;
 	_rows$1 = [];
-	_selected$3 = -1;
+	_selected$4 = -1;
 	_found = {
 		index: -1,
 		keyword: ""
@@ -265857,11 +265857,11 @@ var init_ProbabilityTable = __esmMin((() => {
 		list.addEventListener("wheel", (event) => {
 			event.preventDefault();
 			event.stopPropagation();
-			list.scrollTop += Math.sign(event.deltaY) * ROW_HEIGHT$2;
+			list.scrollTop += Math.sign(event.deltaY) * ROW_HEIGHT$3;
 		}, { passive: false });
 		q(".rows").addEventListener("mousedown", (event) => {
 			const row = event.target.closest(".row");
-			if (row) _selected$3 = Number(row.dataset.index);
+			if (row) _selected$4 = Number(row.dataset.index);
 		});
 		drawFrame(q(".frame"));
 	};
@@ -265879,7 +265879,7 @@ var init_ProbabilityTable = __esmMin((() => {
 		const search = this.getRoot()?.querySelector(".search");
 		if (search) search.value = "";
 		_rows$1 = [];
-		_selected$3 = -1;
+		_selected$4 = -1;
 		_found = {
 			index: -1,
 			keyword: ""
@@ -265918,7 +265918,7 @@ var init_ProbabilityTable = __esmMin((() => {
 			IsIdentified: true
 		});
 		_rows$1 = packageRows(findPackage(itemId));
-		_selected$3 = -1;
+		_selected$4 = -1;
 		_found = {
 			index: -1,
 			keyword: ""
@@ -265947,16 +265947,16 @@ var init_ProbabilityTable = __esmMin((() => {
 			_lastSearch = keyword;
 			return;
 		}
-		const index = findRow(_rows$1.map((row) => row.name), keyword, _selected$3, _lastSearch);
+		const index = findRow(_rows$1.map((row) => row.name), keyword, _selected$4, _lastSearch);
 		if (index !== -1) {
 			_found = {
 				index,
 				keyword
 			};
 			bindName(index);
-			root.querySelector(".list").scrollTop = index * ROW_HEIGHT$2;
-			_selected$3 = index;
-		} else UIManager.showMessageBox(DB.getMessage(MSI$12.NO_SEARCH_RESULTS), "ok");
+			root.querySelector(".list").scrollTop = index * ROW_HEIGHT$3;
+			_selected$4 = index;
+		} else UIManager.showMessageBox(DB.getMessage(MSI$13.NO_SEARCH_RESULTS), "ok");
 		_lastSearch = keyword;
 	};
 	ProbabilityTable_default = UIManager.addComponent(ProbabilityTable);
@@ -266747,10 +266747,10 @@ function resize$3(height) {
 	if (list) list.style.height = height * 32 - 31 + "px";
 	const inner = root.querySelector("#ChatBoxSettings");
 	if (inner) ChatBoxSettings._host.style.height = inner.offsetHeight + "px";
-	_preferences$29.height = height;
-	_preferences$29.save();
+	_preferences$30.height = height;
+	_preferences$30.save();
 }
-var ChatBoxSettings, _preferences$29, ChatBoxSettings_default;
+var ChatBoxSettings, _preferences$30, ChatBoxSettings_default;
 var init_ChatBoxSettings = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -266772,7 +266772,7 @@ var init_ChatBoxSettings = __esmMin((() => {
 	ChatBoxSettings.isOpen = false;
 	ChatBoxSettings.tabOption = [];
 	ChatBoxSettings.activeTab = 0;
-	_preferences$29 = Preferences.get("ChatBoxSettings", {
+	_preferences$30 = Preferences.get("ChatBoxSettings", {
 		x: 480,
 		y: 200,
 		width: 7,
@@ -266805,10 +266805,10 @@ var init_ChatBoxSettings = __esmMin((() => {
 	* Once in HTML
 	*/
 	ChatBoxSettings.onAppend = function onAppend() {
-		resize$3(_preferences$29.height);
+		resize$3(_preferences$30.height);
 		const rect = this._host.getBoundingClientRect();
-		this._host.style.top = Math.min(Math.max(0, _preferences$29.y), Renderer.height - rect.height) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$29.x), Renderer.width - rect.width) + "px";
+		this._host.style.top = Math.min(Math.max(0, _preferences$30.y), Renderer.height - rect.height) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$30.x), Renderer.width - rect.width) + "px";
 		this._host.style.display = "none";
 	};
 	/**
@@ -266843,9 +266843,9 @@ var init_ChatBoxSettings = __esmMin((() => {
 		updateAllOn();
 	};
 	ChatBoxSettings.onRemove = function onRemove() {
-		_preferences$29.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$29.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$29.save();
+		_preferences$30.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$30.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$30.save();
 	};
 	ChatBoxSettings.mouseMode = GUIComponent.MouseMode.STOP;
 	ChatBoxSettings_default = UIManager.addComponent(ChatBoxSettings);
@@ -267055,8 +267055,8 @@ function onChangeTargetMessage(type) {
 }
 function setChatFontScale(scale) {
 	return function setChatFontScaleClosure() {
-		_preferences$28.fontScale = clampChatFontScale(scale);
-		_preferences$28.save();
+		_preferences$29.fontScale = clampChatFontScale(scale);
+		_preferences$29.save();
 		ChatBox.applyFontScale();
 	};
 }
@@ -267120,7 +267120,7 @@ function makeResizableDiv() {
 		window.addEventListener("mouseup", stopResize);
 	});
 }
-var MAX_MSG, MAX_LENGTH, MAGIC_NUMBER, _historyMessage, _historyNickName, _heightIndex, _messageBuffer, _rafScheduled, _preferences$28, ChatBox, ITEM_LINK, ChatBox_default;
+var MAX_MSG, MAX_LENGTH, MAGIC_NUMBER, _historyMessage, _historyNickName, _heightIndex, _messageBuffer, _rafScheduled, _preferences$29, ChatBox, ITEM_LINK, ChatBox_default;
 var init_ChatBox = __esmMin((() => {
 	init_DBManager();
 	init_Renderer();
@@ -267153,7 +267153,7 @@ var init_ChatBox = __esmMin((() => {
 	_heightIndex = 2;
 	_messageBuffer = [];
 	_rafScheduled = false;
-	_preferences$28 = Preferences.get("ChatBox", {
+	_preferences$29 = Preferences.get("ChatBox", {
 		x: 0,
 		y: 1e400,
 		height: 2,
@@ -267238,15 +267238,15 @@ var init_ChatBox = __esmMin((() => {
 	ChatBox.init = function init() {
 		const root = _root$9();
 		if (!ContextMenu_default.__loaded) ContextMenu_default.prepare();
-		_heightIndex = _preferences$28.height - 1;
+		_heightIndex = _preferences$29.height - 1;
 		ChatBox.updateHeight();
 		ChatBox.applyFontScale();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$28.y - (this._host.offsetHeight || 0)), Renderer.height - (this._host.offsetHeight || 0))}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$28.x), Renderer.width - (this._host.offsetWidth || 0))}px`;
-		this.magnet.TOP = _preferences$28.magnet_top;
-		this.magnet.BOTTOM = _preferences$28.magnet_bottom;
-		this.magnet.LEFT = _preferences$28.magnet_left;
-		this.magnet.RIGHT = _preferences$28.magnet_right;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$29.y - (this._host.offsetHeight || 0)), Renderer.height - (this._host.offsetHeight || 0))}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$29.x), Renderer.width - (this._host.offsetWidth || 0))}px`;
+		this.magnet.TOP = _preferences$29.magnet_top;
+		this.magnet.BOTTOM = _preferences$29.magnet_bottom;
+		this.magnet.LEFT = _preferences$29.magnet_left;
+		this.magnet.RIGHT = _preferences$29.magnet_right;
 		this.draggable(".input");
 		this.draggable(".battlemode");
 		root.querySelectorAll(".input, .chat-function, .battlemode, .event_add_cursor").forEach((el) => {
@@ -267558,13 +267558,13 @@ var init_ChatBox = __esmMin((() => {
 			ChatBox.toggleChatBattleOption();
 		});
 		ChatBoxSettings_default.append();
-		if (_preferences$28.tabs.length > 0 && _preferences$28.tabs.length == _preferences$28.tabOption.length) {
-			for (let i = 0; i < _preferences$28.tabs.length; i++) if (_preferences$28.tabs[i]) {
-				const tabName = _preferences$28.tabs[i].name;
-				const tabSettings = _preferences$28.tabOption[i];
+		if (_preferences$29.tabs.length > 0 && _preferences$29.tabs.length == _preferences$29.tabOption.length) {
+			for (let i = 0; i < _preferences$29.tabs.length; i++) if (_preferences$29.tabs[i]) {
+				const tabName = _preferences$29.tabs[i].name;
+				const tabSettings = _preferences$29.tabOption[i];
 				ChatBox.addNewTab(tabName, tabSettings);
 			}
-			if (_preferences$28.activeTab !== void 0 && ChatBox.tabs[_preferences$28.activeTab]) ChatBox.switchTab(_preferences$28.activeTab);
+			if (_preferences$29.activeTab !== void 0 && ChatBox.tabs[_preferences$29.activeTab]) ChatBox.switchTab(_preferences$29.activeTab);
 		} else {
 			const firstTab = ChatBox.addNewTab(DB.getMessage(1291), [
 				ChatBox.FILTER.PUBLIC_LOG,
@@ -267719,17 +267719,17 @@ var init_ChatBox = __esmMin((() => {
 	* Stop custom scroll
 	*/
 	ChatBox.onRemove = function OnRemove() {
-		_preferences$28.y = (parseInt(this._host.style.top, 10) || 0) + (this._host.offsetHeight || 0);
-		_preferences$28.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$28.height = _heightIndex;
-		_preferences$28.magnet_top = this.magnet.TOP;
-		_preferences$28.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$28.magnet_left = this.magnet.LEFT;
-		_preferences$28.magnet_right = this.magnet.RIGHT;
-		_preferences$28.tabs = this.tabs;
-		_preferences$28.tabOption = ChatBoxSettings_default.tabOption;
-		_preferences$28.activeTab = this.activeTab;
-		_preferences$28.save();
+		_preferences$29.y = (parseInt(this._host.style.top, 10) || 0) + (this._host.offsetHeight || 0);
+		_preferences$29.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$29.height = _heightIndex;
+		_preferences$29.magnet_top = this.magnet.TOP;
+		_preferences$29.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$29.magnet_left = this.magnet.LEFT;
+		_preferences$29.magnet_right = this.magnet.RIGHT;
+		_preferences$29.tabs = this.tabs;
+		_preferences$29.tabOption = ChatBoxSettings_default.tabOption;
+		_preferences$29.activeTab = this.activeTab;
+		_preferences$29.save();
 	};
 	/**
 	* @param {number} key id to check
@@ -268090,14 +268090,14 @@ var init_ChatBox = __esmMin((() => {
 	};
 	ChatBox.applyFontScale = function applyFontScale() {
 		const root = _root$9();
-		const scale = clampChatFontScale(_preferences$28.fontScale || 1);
+		const scale = clampChatFontScale(_preferences$29.fontScale || 1);
 		const baseFont = 12;
 		const baseLineHeight = 14;
 		const baseInputLineHeight = 18;
 		const fontSize = Math.max(10, Math.round(baseFont * scale));
 		const lineHeight = Math.max(12, Math.round(baseLineHeight * scale));
 		const inputLineHeight = Math.max(14, Math.round(baseInputLineHeight * scale));
-		_preferences$28.fontScale = scale;
+		_preferences$29.fontScale = scale;
 		root.querySelectorAll(".content").forEach((el) => {
 			el.style.fontSize = `${fontSize}px`;
 			el.style.lineHeight = `${lineHeight}px`;
@@ -268196,7 +268196,7 @@ function cameraLines(view) {
 * it 20px under the full-screen map when that one is open; it
 * is not the corner minimap, and roBrowser has no such window.)
 */
-function place$4() {
+function place$5() {
 	Object.assign(this._host.style, {
 		left: `${Renderer.width - 200}px`,
 		top: "200px",
@@ -268232,7 +268232,7 @@ var init_ViewCameraInfo = __esmMin((() => {
 	ViewCameraInfo.mouseMode = GUIComponent.MouseMode.CROSS;
 	_frame = 0;
 	ViewCameraInfo.onAppend = function onAppend() {
-		place$4.call(this);
+		place$5.call(this);
 		cancelAnimationFrame(_frame);
 		paint$1();
 	};
@@ -268890,7 +268890,7 @@ function resize$2(width, height) {
 		if (inner) ChatRoom._host.style.height = inner.offsetHeight + "px";
 	}
 }
-var ChatRoom, _gridWidth, _gridHeight, _preferences$27, ChatRoom_default;
+var ChatRoom, _gridWidth, _gridHeight, _preferences$28, ChatRoom_default;
 var init_ChatRoom$1 = __esmMin((() => {
 	init_Preferences$1();
 	init_Renderer();
@@ -268947,7 +268947,7 @@ var init_ChatRoom$1 = __esmMin((() => {
 	ChatRoom.isOpen = false;
 	_gridWidth = 7;
 	_gridHeight = 3;
-	_preferences$27 = Preferences.get("ChatRoom", {
+	_preferences$28 = Preferences.get("ChatRoom", {
 		x: 480,
 		y: 200,
 		width: 7,
@@ -268976,11 +268976,11 @@ var init_ChatRoom$1 = __esmMin((() => {
 	ChatRoom.onAppend = function onAppend() {
 		const root = this.getRoot();
 		this.isOpen = true;
-		_gridWidth = _preferences$27.width;
-		_gridHeight = _preferences$27.height;
+		_gridWidth = _preferences$28.width;
+		_gridHeight = _preferences$28.height;
 		resize$2(_gridWidth, _gridHeight);
-		this._host.style.top = Math.min(Math.max(0, _preferences$27.y), Renderer.height - this._host.getBoundingClientRect().height) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$27.x), Renderer.width - this._host.getBoundingClientRect().width) + "px";
+		this._host.style.top = Math.min(Math.max(0, _preferences$28.y), Renderer.height - this._host.getBoundingClientRect().height) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$28.x), Renderer.width - this._host.getBoundingClientRect().width) + "px";
 		root.querySelector(".sendmsg").focus();
 		this.updateChat();
 	};
@@ -268997,11 +268997,11 @@ var init_ChatRoom$1 = __esmMin((() => {
 		this.isOpen = false;
 		const messages = this.getRoot().querySelector(".messages");
 		if (messages) messages.innerHTML = "";
-		_preferences$27.y = parseInt(this._host.style.top, 10);
-		_preferences$27.x = parseInt(this._host.style.left, 10);
-		_preferences$27.width = _gridWidth;
-		_preferences$27.height = _gridHeight;
-		_preferences$27.save();
+		_preferences$28.y = parseInt(this._host.style.top, 10);
+		_preferences$28.x = parseInt(this._host.style.left, 10);
+		_preferences$28.width = _gridWidth;
+		_preferences$28.height = _gridHeight;
+		_preferences$28.save();
 		this.exitRoom();
 	};
 	/**
@@ -269123,7 +269123,7 @@ var init_AgencyJoinRequest$1 = __esmMin((() => {
 	AgencyJoinRequest_default$1 = "/*\r\n * The join party request window: 220x160 on bg_agency_admit, controls placed as\r\n * the client places them.\r\n */\r\n#AgencyJoinRequest {\r\n	width: 220px;\r\n	height: 160px;\r\n}\r\n\r\n/* The job's icon, its name as tooltip, the level centred under it */\r\n#AgencyJoinRequest .job {\r\n	position: absolute;\r\n	left: 12px;\r\n	top: 29px;\r\n	width: 25px;\r\n	height: 25px;\r\n	background-repeat: no-repeat;\r\n}\r\n#AgencyJoinRequest .level {\r\n	top: 56px;\r\n	height: 14px;\r\n	line-height: 14px;\r\n}\r\n\r\n/* The text box: lines 18px apart from (3, 4) */\r\n#AgencyJoinRequest .details,\r\n#AgencyJoinRequest .blockText {\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	padding: 2px 3px 0;\r\n	overflow: hidden;\r\n	word-wrap: break-word;\r\n}\r\n#AgencyJoinRequest .details {\r\n	left: 43px;\r\n	top: 30px;\r\n	width: 167px;\r\n	height: 60px;\r\n	line-height: 18px;\r\n}\r\n#AgencyJoinRequest .details.wrapped {\r\n	top: 20px;\r\n}\r\n#AgencyJoinRequest .blockText {\r\n	left: 31px;\r\n	top: 81px;\r\n	width: 182px;\r\n	height: 47px;\r\n	line-height: 15px;\r\n	background: #bcc6d7;\r\n}\r\n\r\n/* The check box: btn_block_on / _off */\r\n#AgencyJoinRequest .block {\r\n	position: absolute;\r\n	left: 7px;\r\n	top: 81px;\r\n	width: 24px;\r\n	height: 47px;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n\r\n#AgencyJoinRequest .basic {\r\n	top: 136px;\r\n}\r\n#AgencyJoinRequest .accept {\r\n	left: 122px;\r\n}\r\n#AgencyJoinRequest .refuse {\r\n	left: 169px;\r\n}\r\n";
 }));
 // src/UI/Components/AdventurerAgency/AgencyJoinRequest.js
-var MSI$11, WIDTH$9, HEIGHT$16, AgencyJoinRequest, _request, _pending$4, _blocked, _block, AgencyJoinRequest_default;
+var MSI$12, WIDTH$9, HEIGHT$16, AgencyJoinRequest, _request, _pending$4, _blocked, _block, AgencyJoinRequest_default;
 var init_AgencyJoinRequest = __esmMin((() => {
 	init_Renderer();
 	init_UIManager();
@@ -269137,7 +269137,7 @@ var init_AgencyJoinRequest = __esmMin((() => {
 	init_AgencyJoinRequest$2();
 	init_AgencyCommon();
 	init_AgencyJoinRequest$1();
-	MSI$11 = {
+	MSI$12 = {
 		REQUEST_PARTY: 3378,
 		ACCEPT: 3489,
 		REFUSE: 3490,
@@ -269156,12 +269156,12 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		const root = this.getRoot();
 		const frame = root.querySelector("#AgencyJoinRequest");
 		paintImage(frame, `${AGENCY_PATH}bg_agency_admit.bmp`);
-		root.querySelector(".title").textContent = message$5(MSI$11.REQUEST_JOIN_PARTY);
+		root.querySelector(".title").textContent = message$5(MSI$12.REQUEST_JOIN_PARTY);
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.answer(false));
 		const blockText = root.querySelector(".blockText");
 		blockText.textContent = "";
-		wrapText(message$5(MSI$11.D0_NOT_RECEIVE_THE_USER_REQUEST_TODAY), 30).forEach((line) => {
+		wrapText(message$5(MSI$12.D0_NOT_RECEIVE_THE_USER_REQUEST_TODAY), 30).forEach((line) => {
 			const div = document.createElement("div");
 			div.textContent = line;
 			blockText.appendChild(div);
@@ -269169,8 +269169,8 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		const block = root.querySelector(".block");
 		block.addEventListener("mousedown", (event) => event.stopPropagation());
 		block.addEventListener("click", () => this.setBlock(!_block));
-		basicButton(root.querySelector(".accept"), message$5(MSI$11.ACCEPT), null, () => this.answer(true));
-		basicButton(root.querySelector(".refuse"), message$5(MSI$11.REFUSE), null, () => this.answer(false));
+		basicButton(root.querySelector(".accept"), message$5(MSI$12.ACCEPT), null, () => this.answer(true));
+		basicButton(root.querySelector(".refuse"), message$5(MSI$12.REFUSE), null, () => this.answer(false));
 		tooltips(frame, root.querySelector(".overlay"));
 	};
 	/**
@@ -269218,7 +269218,7 @@ var init_AgencyJoinRequest = __esmMin((() => {
 		level.style.left = `${25 - Math.floor(textWidth$2(level.textContent) / 2)}px`;
 		const details = root.querySelector(".details");
 		const text = document.createElement("span");
-		text.textContent = message$5(MSI$11.REQUEST_PARTY).replace("%s", request.name);
+		text.textContent = message$5(MSI$12.REQUEST_PARTY).replace("%s", request.name);
 		details.textContent = "";
 		details.appendChild(text);
 		details.classList.toggle("wrapped", text.getClientRects().length === 3);
@@ -270684,7 +270684,7 @@ function plainText$1(html) {
 	template.innerHTML = html;
 	return template.content.textContent;
 }
-var MSI$10, GUILDSTORAGE_LOG, GuildStorageLog, _received, _lists$2, _category, _page$2, GuildStorageLog_default;
+var MSI$11, GUILDSTORAGE_LOG, GuildStorageLog, _received, _lists$2, _category, _page$2, GuildStorageLog_default;
 var init_GuildStorageLog = __esmMin((() => {
 	init_DBManager();
 	init_Renderer();
@@ -270697,7 +270697,7 @@ var init_GuildStorageLog = __esmMin((() => {
 	init_Elements();
 	init_GuildStorageLog$2();
 	init_GuildStorageLog$1();
-	MSI$10 = {
+	MSI$11 = {
 		ITEM_IN_OUT: 2542,
 		LOG_FINISH: 2543,
 		UNKNOWN_ERROR: 2571
@@ -270722,7 +270722,7 @@ var init_GuildStorageLog = __esmMin((() => {
 	GuildStorageLog.init = function init() {
 		const root = this.getRoot();
 		this.draggable(root.querySelector(".titlebar"));
-		root.querySelector(".head.inout").textContent = DB.getMessage(MSI$10.ITEM_IN_OUT, "") || "In/Out";
+		root.querySelector(".head.inout").textContent = DB.getMessage(MSI$11.ITEM_IN_OUT, "") || "In/Out";
 		root.querySelectorAll(".tab").forEach((tab) => {
 			tab.addEventListener("mousedown", (event) => {
 				event.stopPropagation();
@@ -270752,11 +270752,11 @@ var init_GuildStorageLog = __esmMin((() => {
 				return;
 			case GUILDSTORAGE_LOG.EMPTY:
 				_received = [];
-				ChatBox_default.addText(DB.getMessage(MSI$10.LOG_FINISH), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(DB.getMessage(MSI$11.LOG_FINISH), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 				return;
 			default:
 				_received = [];
-				ChatBox_default.addText(DB.getMessage(MSI$10.UNKNOWN_ERROR), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+				ChatBox_default.addText(DB.getMessage(MSI$11.UNKNOWN_ERROR), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 		}
 	};
 	/**
@@ -271016,8 +271016,8 @@ function onResize$3(event) {
 		h = Math.min(Math.max(h, 1), _rowCount);
 		if (h === lastHeight) return;
 		host.style.height = `${h * 34}px`;
-		_preferences$26.size = h;
-		_preferences$26.save();
+		_preferences$27.size = h;
+		_preferences$27.save();
 		ShortCut.onSizeChange(h);
 		lastHeight = h;
 	}
@@ -271210,8 +271210,8 @@ function clickElement(index) {
 */
 function onClose$5() {
 	ShortCut._host.style.height = "0px";
-	_preferences$26.size = 0;
-	_preferences$26.save();
+	_preferences$27.size = 0;
+	_preferences$27.save();
 	ShortCut.onSizeChange(0);
 }
 /**
@@ -271387,7 +271387,7 @@ function haveHotkeysChanged(currentData) {
 	if (!_lastServerHotkeys) return true;
 	return JSON.stringify(currentData) !== JSON.stringify(_lastServerHotkeys);
 }
-var ShortCut, _list$4, _rowCount, _lastServerHotkeys, _activeAnimations, _preferences$26, ShortCut_default;
+var ShortCut, _list$4, _rowCount, _lastServerHotkeys, _activeAnimations, _preferences$27, ShortCut_default;
 var init_ShortCut = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -271419,7 +271419,7 @@ var init_ShortCut = __esmMin((() => {
 	_rowCount = 0;
 	_lastServerHotkeys = null;
 	_activeAnimations = /* @__PURE__ */ new Map();
-	_preferences$26 = Preferences.get("ShortCut", {
+	_preferences$27 = Preferences.get("ShortCut", {
 		x: 480,
 		y: 0,
 		size: 1,
@@ -271485,15 +271485,15 @@ var init_ShortCut = __esmMin((() => {
 	* Append to body
 	*/
 	ShortCut.onAppend = function onAppend() {
-		this._host.style.height = `${34 * _preferences$26.size}px`;
-		ShortCut.onSizeChange(_preferences$26.size);
+		this._host.style.height = `${34 * _preferences$27.size}px`;
+		ShortCut.onSizeChange(_preferences$27.size);
 		const rect = this._host.getBoundingClientRect();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$26.y), Renderer.height - rect.height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$26.x), Renderer.width - rect.width)}px`;
-		this.magnet.TOP = _preferences$26.magnet_top;
-		this.magnet.BOTTOM = _preferences$26.magnet_bottom;
-		this.magnet.LEFT = _preferences$26.magnet_left;
-		this.magnet.RIGHT = _preferences$26.magnet_right;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$27.y), Renderer.height - rect.height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$27.x), Renderer.width - rect.width)}px`;
+		this.magnet.TOP = _preferences$27.magnet_top;
+		this.magnet.BOTTOM = _preferences$27.magnet_bottom;
+		this.magnet.LEFT = _preferences$27.magnet_left;
+		this.magnet.RIGHT = _preferences$27.magnet_right;
 		Controller$4.onUpdateSkill = onUpdateSkill;
 		updateEmptySlotTooltips();
 	};
@@ -271505,14 +271505,14 @@ var init_ShortCut = __esmMin((() => {
 		if (tooltip) tooltip.classList.remove("show");
 		for (const [index, animationId] of _activeAnimations.entries()) cancelAnimationFrame(animationId);
 		_activeAnimations.clear();
-		_preferences$26.y = parseInt(this._host.style.top, 10);
-		_preferences$26.x = parseInt(this._host.style.left, 10);
-		_preferences$26.size = Math.floor(parseInt(this._host.style.height, 10) / 34);
-		_preferences$26.magnet_top = this.magnet.TOP;
-		_preferences$26.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$26.magnet_left = this.magnet.LEFT;
-		_preferences$26.magnet_right = this.magnet.RIGHT;
-		_preferences$26.save();
+		_preferences$27.y = parseInt(this._host.style.top, 10);
+		_preferences$27.x = parseInt(this._host.style.left, 10);
+		_preferences$27.size = Math.floor(parseInt(this._host.style.height, 10) / 34);
+		_preferences$27.magnet_top = this.magnet.TOP;
+		_preferences$27.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$27.magnet_left = this.magnet.LEFT;
+		_preferences$27.magnet_right = this.magnet.RIGHT;
+		_preferences$27.save();
 	};
 	/**
 	* Request to clean the list
@@ -271537,10 +271537,10 @@ var init_ShortCut = __esmMin((() => {
 				clickElement(parseInt(key.cmd.match(/\d+$/).toString(), 10));
 				break;
 			case "EXTEND":
-				_preferences$26.size = (_preferences$26.size + 1) % (_rowCount + 1);
-				_preferences$26.save();
-				this._host.style.height = `${_preferences$26.size * 34}px`;
-				ShortCut.onSizeChange(_preferences$26.size);
+				_preferences$27.size = (_preferences$27.size + 1) % (_rowCount + 1);
+				_preferences$27.save();
+				this._host.style.height = `${_preferences$27.size * 34}px`;
+				ShortCut.onSizeChange(_preferences$27.size);
 		}
 	};
 	ShortCut.useSkill = function useSkill(id, level) {
@@ -271618,7 +271618,7 @@ var init_ShortCut = __esmMin((() => {
 	* @return {number}
 	*/
 	ShortCut.getSize = function getSize() {
-		return _preferences$26.size;
+		return _preferences$27.size;
 	};
 	/**
 	* Hook: a skill or an item the bars may show changed (set by QuickSlot)
@@ -273132,7 +273132,7 @@ var init_HomunInformations$1 = __esmMin((() => {
 * Checks if homun should be fed or not
 */
 function autoFeedCheck() {
-	if (_preferences$25.autoFeed != 1) return;
+	if (_preferences$26.autoFeed != 1) return;
 	const player = SessionStorage_default.Entity;
 	if (!player) return;
 	if (player.life.hp <= 0) return;
@@ -273147,11 +273147,11 @@ function autoFeedCheck() {
 * Toggle AutoFeed
 */
 function homunToggleAutoFeed() {
-	HomunInformations.setFeedConfig(_preferences$25.autoFeed == 1 ? 0 : 1);
+	HomunInformations.setFeedConfig(_preferences$26.autoFeed == 1 ? 0 : 1);
 	if (PacketVerManager_default.value < 20170920) return;
-	HomunInformations.onConfigUpdate(3, _preferences$25.autoFeed ? 1 : 0);
+	HomunInformations.onConfigUpdate(3, _preferences$26.autoFeed ? 1 : 0);
 }
-var autoFeedInterval, autoFeedIntervalMs, autoFeedPercent, HomunInformations, _preferences$25, HomunInformations_default;
+var autoFeedInterval, autoFeedIntervalMs, autoFeedPercent, HomunInformations, _preferences$26, HomunInformations_default;
 var init_HomunInformations = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -273174,7 +273174,7 @@ var init_HomunInformations = __esmMin((() => {
 	HomunInformations = new GUIComponent("HomunInformations", HomunInformations_default$1);
 	HomunInformations.render = () => HomunInformations_default$2;
 	HomunInformations.captureKeyEvents = true;
-	_preferences$25 = Preferences.get("HomunInformations", {
+	_preferences$26 = Preferences.get("HomunInformations", {
 		x: 100,
 		y: 200,
 		show: false,
@@ -273214,7 +273214,7 @@ var init_HomunInformations = __esmMin((() => {
 		if (autoFeedBtn) autoFeedBtn.addEventListener("click", () => {
 			homunToggleAutoFeed();
 		});
-		if (!_preferences$25.show) this._host.style.display = "none";
+		if (!_preferences$26.show) this._host.style.display = "none";
 		const skillBtn = root.querySelector(".skill");
 		if (skillBtn) skillBtn.addEventListener("mousedown", () => {
 			SkillListMH_default.homunculus.toggle();
@@ -273224,7 +273224,7 @@ var init_HomunInformations = __esmMin((() => {
 	};
 	HomunInformations.onAppend = function onAppend() {
 		const root = HomunInformations.getRoot();
-		Client.loadFile(DB.INTERFACE_PATH + `checkbox_${_preferences$25.autoFeed ? "1" : "0"}.bmp`, (data) => {
+		Client.loadFile(DB.INTERFACE_PATH + `checkbox_${_preferences$26.autoFeed ? "1" : "0"}.bmp`, (data) => {
 			const el = root.querySelector(".homun_auto_feed");
 			if (el) el.style.backgroundImage = `url(${data})`;
 		});
@@ -273235,8 +273235,8 @@ var init_HomunInformations = __esmMin((() => {
 				if (feeding) feeding.style.display = "none";
 			}
 		}
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$25.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$25.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$26.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$26.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
 	};
 	HomunInformations.startAutoFeed = function startAutoFeed() {
 		window.clearInterval(autoFeedInterval);
@@ -273250,10 +273250,10 @@ var init_HomunInformations = __esmMin((() => {
 	* Once remove from body, save user preferences
 	*/
 	HomunInformations.onRemove = function onRemove() {
-		_preferences$25.show = this._host.style.display !== "none";
-		_preferences$25.y = parseInt(this._host.style.top, 10);
-		_preferences$25.x = parseInt(this._host.style.left, 10);
-		_preferences$25.save();
+		_preferences$26.show = this._host.style.display !== "none";
+		_preferences$26.y = parseInt(this._host.style.top, 10);
+		_preferences$26.x = parseInt(this._host.style.left, 10);
+		_preferences$26.save();
 		HomunInformations.stopAutoFeed();
 		this.stopAI();
 	};
@@ -273496,10 +273496,10 @@ var init_HomunInformations = __esmMin((() => {
 		this.startAI();
 	};
 	HomunInformations.setFeedConfig = function setFeedConfig(flag) {
-		_preferences$25.autoFeed = flag;
-		_preferences$25.save();
+		_preferences$26.autoFeed = flag;
+		_preferences$26.save();
 		const root = HomunInformations.getRoot();
-		if (root) Client.loadFile(DB.INTERFACE_PATH + `checkbox_${_preferences$25.autoFeed ? "1" : "0"}.bmp`, (data) => {
+		if (root) Client.loadFile(DB.INTERFACE_PATH + `checkbox_${_preferences$26.autoFeed ? "1" : "0"}.bmp`, (data) => {
 			const el = root.querySelector(".homun_auto_feed");
 			if (el) el.style.backgroundImage = `url(${data})`;
 		});
@@ -273528,7 +273528,7 @@ var init_MercenaryInformations$1 = __esmMin((() => {
 	MercenaryInformations_default$1 = ":host {\r\n	width: 280px;\r\n	height: 190px;\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n\r\n#MercenaryInformations {\r\n	position: absolute;\r\n	width: 280px;\r\n	height: 190px;\r\n	font-size: 12px;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n\r\n#MercenaryInformations .content {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#MercenaryInformations .content .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n#MercenaryInformations .content .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	/* chrome bug */\r\n	display: inline-block;\r\n	width: 50px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#MercenaryInformations .content .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n#MercenaryInformations .content .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n#MercenaryInformations .content .clear {\r\n	clear: both;\r\n}\r\n\r\n#MercenaryInformations .content {\r\n	background-repeat: no-repeat;\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#MercenaryInformations .title_name {\r\n	position: absolute;\r\n	top: 25px;\r\n	left: 100px;\r\n}\r\n#MercenaryInformations .name {\r\n	position: absolute;\r\n	top: 25px;\r\n	left: 140px;\r\n	border: none;\r\n	background-color: #eee;\r\n	margin: 0px;\r\n	width: 85px;\r\n	color: black;\r\n}\r\n\r\n#MercenaryInformations .title_level {\r\n	position: absolute;\r\n	top: 47px;\r\n	left: 100px;\r\n}\r\n#MercenaryInformations .level {\r\n	position: absolute;\r\n	top: 47px;\r\n	left: 140px;\r\n}\r\n\r\n#MercenaryInformations .skill {\r\n	position: absolute;\r\n	top: 45px;\r\n	right: 5px;\r\n	border: 0;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n#MercenaryInformations .dismiss {\r\n	position: absolute;\r\n	top: 45px;\r\n	right: 50px;\r\n	border: 0;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n#MercenaryInformations .stats {\r\n	position: absolute;\r\n	top: 20px;\r\n	width: 80px;\r\n	height: 160px;\r\n}\r\n#MercenaryInformations .stats .atk {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .Matk {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .hit {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .critical {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .def {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .Mdef {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .flee {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .aspd {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n\r\n#MercenaryInformations .hp {\r\n	position: absolute;\r\n	top: 70px;\r\n	left: 140px;\r\n}\r\n#MercenaryInformations .sp {\r\n	position: absolute;\r\n	top: 85px;\r\n	left: 140px;\r\n}\r\n\r\n#MercenaryInformations .hp_bar {\r\n	position: absolute;\r\n	top: 73px;\r\n	left: 118px;\r\n	height: 8px;\r\n}\r\n#MercenaryInformations .hp_bar div {\r\n	width: 4px;\r\n	height: 8px;\r\n	float: left;\r\n}\r\n#MercenaryInformations div.hp_bar_perc {\r\n	text-align: center;\r\n	width: 80px;\r\n	position: absolute;\r\n	top: -2px;\r\n}\r\n#MercenaryInformations .hp_perc {\r\n	position: absolute;\r\n	top: 50px;\r\n	right: 20px;\r\n}\r\n\r\n#MercenaryInformations .hp2 {\r\n	position: absolute;\r\n	top: 70px;\r\n	left: 210px;\r\n}\r\n#MercenaryInformations .sp2 {\r\n	position: absolute;\r\n	top: 85px;\r\n	left: 210px;\r\n}\r\n\r\n#MercenaryInformations .sp_bar {\r\n	position: absolute;\r\n	top: 88px;\r\n	left: 118px;\r\n	height: 8px;\r\n}\r\n#MercenaryInformations .sp_bar div {\r\n	width: 4px;\r\n	height: 8px;\r\n	float: left;\r\n}\r\n#MercenaryInformations div.sp_bar_perc {\r\n	text-align: center;\r\n	width: 80px;\r\n	position: absolute;\r\n	top: -2px;\r\n}\r\n#MercenaryInformations .sp_perc {\r\n	position: absolute;\r\n	top: 50px;\r\n	right: 20px;\r\n}\r\n\r\n#MercenaryInformations .block2 {\r\n	position: absolute;\r\n	top: 105px;\r\n	left: 100px;\r\n	width: 170px;\r\n	height: 70px;\r\n}\r\n\r\n#MercenaryInformations .block2 .title_timeleft {\r\n	width: 100%;\r\n}\r\n#MercenaryInformations .block2 .timeleft {\r\n	width: 50px;\r\n	float: right;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations canvas.life.title_timeleft {\r\n	position: relative;\r\n	top: -3px;\r\n}\r\n\r\n#MercenaryInformations .block2 .title_kills {\r\n	width: 100%;\r\n	position: absolute;\r\n	top: 27px;\r\n}\r\n#MercenaryInformations .block2 .kills {\r\n	width: 50px;\r\n	float: right;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations canvas.life.title_kills {\r\n	position: relative;\r\n	top: 10px;\r\n}\r\n\r\n#MercenaryInformations .block2 .title_faith {\r\n	width: 100%;\r\n	position: absolute;\r\n	top: 55px;\r\n}\r\n#MercenaryInformations .block2 .faith {\r\n	width: 50px;\r\n	float: right;\r\n	text-align: right;\r\n}\r\n";
 }));
 // src/UI/Components/MercenaryInformations/MercenaryInformations.js
-var MercenaryInformations, _preferences$24, MercenaryInformations_default;
+var MercenaryInformations, _preferences$25, MercenaryInformations_default;
 var init_MercenaryInformations = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -273546,7 +273546,7 @@ var init_MercenaryInformations = __esmMin((() => {
 	init_MercenaryInformations$1();
 	MercenaryInformations = new GUIComponent("MercenaryInformations", MercenaryInformations_default$1);
 	MercenaryInformations.render = () => MercenaryInformations_default$2;
-	_preferences$24 = Preferences.get("MercenaryInformations", {
+	_preferences$25 = Preferences.get("MercenaryInformations", {
 		x: 100,
 		y: 100,
 		show: false,
@@ -273575,7 +273575,7 @@ var init_MercenaryInformations = __esmMin((() => {
 		if (dismissBtn) dismissBtn.addEventListener("click", () => {
 			MercenaryInformations.reqDeleteMercenary();
 		});
-		if (!_preferences$24.show) this._host.style.display = "none";
+		if (!_preferences$25.show) this._host.style.display = "none";
 		const skillBtn = root.querySelector(".skill");
 		if (skillBtn) skillBtn.addEventListener("mousedown", () => {
 			SkillListMH_default.mercenary.toggle();
@@ -273587,18 +273587,18 @@ var init_MercenaryInformations = __esmMin((() => {
 	* Once append to body
 	*/
 	MercenaryInformations.onAppend = function onAppend() {
-		if (!_preferences$24.show) this._host.style.display = "none";
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$24.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$24.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
+		if (!_preferences$25.show) this._host.style.display = "none";
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$25.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$25.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
 	};
 	/**
 	* Once remove from body
 	*/
 	MercenaryInformations.onRemove = function onRemove() {
-		_preferences$24.show = this._host.style.display !== "none";
-		_preferences$24.y = parseInt(this._host.style.top, 10);
-		_preferences$24.x = parseInt(this._host.style.left, 10);
-		_preferences$24.save();
+		_preferences$25.show = this._host.style.display !== "none";
+		_preferences$25.y = parseInt(this._host.style.top, 10);
+		_preferences$25.x = parseInt(this._host.style.left, 10);
+		_preferences$25.save();
 		this.stopAI();
 	};
 	/**
@@ -273827,7 +273827,7 @@ var init_CaptchaUpload$1 = __esmMin((() => {
 	CaptchaUpload_default$1 = ":host {\r\n	position: absolute;\r\n	width: 280px;\r\n	height: 200px;\r\n}\r\n\r\n#CaptchaUpload {\r\n	width: 100%;\r\n	height: 100%;\r\n	background-color: #ffffff;\r\n	font-size: 12px;\r\n	border-radius: 3px;\r\n}\r\n\r\n#CaptchaUpload .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaUpload .titlebar {\r\n	width: 280px;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n\r\n#CaptchaUpload .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#CaptchaUpload .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	display: inline-block;\r\n	width: 32px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#CaptchaUpload .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n\r\n#CaptchaUpload .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n\r\n#CaptchaUpload .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaUpload .container {\r\n	padding: 10px;\r\n	text-align: center;\r\n}\r\n\r\n#CaptchaUpload .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: 0;\r\n	margin-left: 5px;\r\n}\r\n\r\n/* Custom File Input Styles */\r\n#CaptchaUpload .custom_file_input {\r\n	margin-bottom: 10px;\r\n	display: flex;\r\n	justify-content: center;\r\n	align-items: center;\r\n}\r\n\r\n#CaptchaUpload .captcha_file_text {\r\n	width: 170px;\r\n	border: 1px solid #7f9db9;\r\n	background-color: #fff;\r\n	color: #000;\r\n	height: 14px;\r\n}\r\n\r\n#CaptchaUpload .btn_browse {\r\n	width: 18px;\r\n	height: 18px;\r\n	cursor: pointer;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#CaptchaUpload .btn_browse:active {\r\n	border-color: #696969 #fff #fff #696969;\r\n}\r\n\r\n#CaptchaUpload .preview_box {\r\n	width: 220px;\r\n	height: 90px;\r\n	border: 1px solid #999;\r\n	margin: 0 auto 10px auto;\r\n	background-color: transparent;\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	overflow: hidden;\r\n}\r\n\r\n#CaptchaUpload .preview_box img {\r\n	max-width: 100%;\r\n	max-height: 100%;\r\n}\r\n\r\n#CaptchaUpload input[type='text'].answer_input {\r\n	width: 150px;\r\n	margin-right: 5px;\r\n	border: 1px solid #7f9db9;\r\n}\r\n\r\n#CaptchaUpload .controls {\r\n	display: flex;\r\n	justify-content: center;\r\n	align-items: center;\r\n}\r\n";
 }));
 // src/UI/Components/Captcha/CaptchaUpload.js
-var CaptchaUpload, _preferences$23, CaptchaUpload_default;
+var CaptchaUpload, _preferences$24, CaptchaUpload_default;
 var init_CaptchaUpload = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
@@ -273838,7 +273838,7 @@ var init_CaptchaUpload = __esmMin((() => {
 	init_CaptchaUpload$2();
 	init_CaptchaUpload$1();
 	CaptchaUpload = new GUIComponent("CaptchaUpload", CaptchaUpload_default$1);
-	_preferences$23 = Preferences.get("CaptchaUpload", {
+	_preferences$24 = Preferences.get("CaptchaUpload", {
 		x: 230,
 		y: 295
 	}, 2);
@@ -273909,16 +273909,16 @@ var init_CaptchaUpload = __esmMin((() => {
 	* Append to DOM
 	*/
 	CaptchaUpload.onAppend = function onAppend() {
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$23.y), Renderer.height - this._host.offsetHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$23.x), Renderer.width - this._host.offsetWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$24.y), Renderer.height - this._host.offsetHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$24.x), Renderer.width - this._host.offsetWidth)}px`;
 	};
 	/**
 	* Remove data from UI
 	*/
 	CaptchaUpload.onRemove = function onRemove() {
-		_preferences$23.y = parseInt(this._host.style.top, 10);
-		_preferences$23.x = parseInt(this._host.style.left, 10);
-		_preferences$23.save();
+		_preferences$24.y = parseInt(this._host.style.top, 10);
+		_preferences$24.x = parseInt(this._host.style.left, 10);
+		_preferences$24.save();
 		const root = this.getRoot();
 		const previewBox = root.querySelector(".preview_box");
 		if (previewBox) previewBox.innerHTML = "";
@@ -273953,7 +273953,7 @@ var init_CaptchaSelector$1 = __esmMin((() => {
 	CaptchaSelector_default$1 = ":host {\r\n	position: absolute;\r\n	width: 210px;\r\n	height: 310px;\r\n	z-index: 50;\r\n}\r\n\r\n#CaptchaSelector {\r\n	width: 100%;\r\n	height: 100%;\r\n	background-color: #ffffff;\r\n	font-size: 12px;\r\n}\r\n\r\n#CaptchaSelector .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaSelector .titlebar {\r\n	width: 210px;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n\r\n#CaptchaSelector .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#CaptchaSelector .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	display: inline-block;\r\n	width: 32px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#CaptchaSelector .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n\r\n#CaptchaSelector .titlebar .right,\r\n#CaptchaSelector .character_info .close-character {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n\r\n#CaptchaSelector .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaSelector .container {\r\n	height: 293px;\r\n}\r\n\r\n#CaptchaSelector .options {\r\n	height: 22px;\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n\r\n#CaptchaSelector .player_list {\r\n	height: 247px;\r\n	overflow-y: auto;\r\n	list-style: none;\r\n	margin: 0px 10px;\r\n	padding: 0;\r\n}\r\n\r\n#CaptchaSelector .player_list li {\r\n	width: 190px;\r\n	height: 24px;\r\n	margin: 2px 0;\r\n	background-color: #e5e5e5;\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 5px;\r\n}\r\n\r\n#CaptchaSelector .footer {\r\n	display: flex;\r\n	justify-content: end;\r\n	align-items: center;\r\n	height: 24px;\r\n}\r\n\r\n#CaptchaSelector .range_val {\r\n	appearance: none;\r\n	width: 20px;\r\n	border: 1px solid;\r\n	margin-left: 3px;\r\n}\r\n\r\n#CaptchaSelector .range_val::-webkit-inner-spin-button,\r\n#CaptchaSelector .range_val::-webkit-outer-spin-button {\r\n	-webkit-appearance: none;\r\n	margin: 0;\r\n	border: 1px solid;\r\n	margin-left: 3px;\r\n}\r\n\r\n#CaptchaSelector .btn_active,\r\n#CaptchaSelector .footer .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: 0;\r\n}\r\n\r\n#CaptchaSelector .btn_active {\r\n	margin-left: 15px;\r\n}\r\n\r\n#CaptchaSelector .footer .btn {\r\n	margin-right: 10px;\r\n}\r\n\r\n#CaptchaSelector .character_info {\r\n	position: absolute;\r\n	bottom: 0;\r\n	left: 0;\r\n	width: 200px;\r\n	height: 35px;\r\n	background-color: #ffffff;\r\n	border-radius: 3px;\r\n	display: none;\r\n}\r\n\r\n#CaptchaSelector li a {\r\n	text-decoration: underline;\r\n	color: black;\r\n}\r\n\r\n#CaptchaSelector .player_list li .remove {\r\n	width: 11px;\r\n	height: 11px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n";
 }));
 // src/UI/Components/Captcha/CaptchaSelector.js
-var CaptchaSelector, _preferences$22, _aidList, _aidInformation, _range, _active$1, CaptchaSelector_default;
+var CaptchaSelector, _preferences$23, _aidList, _aidInformation, _range, _active$1, CaptchaSelector_default;
 var init_CaptchaSelector = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
@@ -273967,7 +273967,7 @@ var init_CaptchaSelector = __esmMin((() => {
 	init_CaptchaSelector$2();
 	init_CaptchaSelector$1();
 	CaptchaSelector = new GUIComponent("CaptchaSelector", CaptchaSelector_default$1);
-	_preferences$22 = Preferences.get("CaptchaSelector", {
+	_preferences$23 = Preferences.get("CaptchaSelector", {
 		x: 230,
 		y: 295
 	}, 2);
@@ -274030,16 +274030,16 @@ var init_CaptchaSelector = __esmMin((() => {
 	* Append to DOM
 	*/
 	CaptchaSelector.onAppend = function onAppend() {
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$22.y), Renderer.height - this._host.offsetHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$22.x), Renderer.width - this._host.offsetWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$23.y), Renderer.height - this._host.offsetHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$23.x), Renderer.width - this._host.offsetWidth)}px`;
 	};
 	/**
 	* Remove data from UI
 	*/
 	CaptchaSelector.onRemove = function onRemove() {
-		_preferences$22.y = parseInt(this._host.style.top, 10);
-		_preferences$22.x = parseInt(this._host.style.left, 10);
-		_preferences$22.save();
+		_preferences$23.y = parseInt(this._host.style.top, 10);
+		_preferences$23.x = parseInt(this._host.style.left, 10);
+		_preferences$23.save();
 		const charInfo = this.getRoot().querySelector(".character_info");
 		if (charInfo) charInfo.style.display = "none";
 		this.cleanUIList();
@@ -274208,7 +274208,7 @@ function onClickPCGoldTimer() {
 	packet.name = "GOLDPCCAFE";
 	Network.sendPacket(packet);
 }
-var MAX_GOLDPC_VAR, MSI_MILEAGE_HELP, _preferences$21, _data, PCGoldTimer, PCGoldTimer_default;
+var MAX_GOLDPC_VAR, MSI_MILEAGE_HELP, _preferences$22, _data, PCGoldTimer, PCGoldTimer_default;
 var init_PCGoldTimer$1 = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
@@ -274224,7 +274224,7 @@ var init_PCGoldTimer$1 = __esmMin((() => {
 	init_ButtonTooltip();
 	MAX_GOLDPC_VAR = 300;
 	MSI_MILEAGE_HELP = 2619;
-	_preferences$21 = Preferences.get("PCGoldTimer", { show: true }, 1);
+	_preferences$22 = Preferences.get("PCGoldTimer", { show: true }, 1);
 	_data = {
 		isActive: 0,
 		mode: 0,
@@ -274263,15 +274263,15 @@ var init_PCGoldTimer$1 = __esmMin((() => {
 	* Shown while the cafe is active, unless /goldpc turned it off
 	*/
 	PCGoldTimer.open = function open() {
-		if (SessionStorage_default.PCGoldTimer && _preferences$21.show) this.append();
+		if (SessionStorage_default.PCGoldTimer && _preferences$22.show) this.append();
 		else this.remove();
 	};
 	/**
 	* /goldpc
 	*/
 	PCGoldTimer.toggle = function toggle() {
-		_preferences$21.show = !_preferences$21.show;
-		_preferences$21.save();
+		_preferences$22.show = !_preferences$22.show;
+		_preferences$22.save();
 		this.open();
 	};
 	PCGoldTimer.setData = function setData(packet) {
@@ -303161,7 +303161,7 @@ function cosine$86(degrees) {
 	return g_angleTables[1508 + degrees];
 }
 /** a place the mark is drawn at: the mark itself, then (the Battle Drum's) the trail behind it */
-function place$3() {
+function place$4() {
 	return {
 		alpha: 0,
 		size: 0,
@@ -303230,7 +303230,7 @@ var init_GroundSong = __esmMin((() => {
 			super();
 			this.texture = null;
 			this.look = BLUE$4;
-			this.places = [place$3()];
+			this.places = [place$4()];
 			this.process = 0;
 			this.bob = 0;
 			this.turns = false;
@@ -303254,7 +303254,7 @@ var init_GroundSong = __esmMin((() => {
 			mark.size = song.size;
 			mark.angle = 45;
 			this.bob = toInt16(Math.max(rand$3() % 360, 0));
-			if (song.trail) this.places.push(place$3(), place$3(), place$3());
+			if (song.trail) this.places.push(place$4(), place$4(), place$4());
 		}
 		onProcess() {
 			const master = this.state.master;
@@ -320146,7 +320146,7 @@ function cosine$29(degrees) {
 	return g_angleTables[1508 + degrees];
 }
 /** where the dome stands from the character, and the way round it starts, given the character's angle */
-function place$2(angle) {
+function place$3(angle) {
 	let turn = toInt16(f$49(angle + 180));
 	if (turn >= 360) turn = toInt16(turn - 360);
 	const side = turn + (turn < 270 ? 90 : -270);
@@ -320277,7 +320277,7 @@ var init_HalfSphere = __esmMin((() => {
 				if (ring.round >= 360) ring.round = toInt16(ring.round - 360);
 				if (ring.alpha < 40) ring.alpha = toInt16(ring.alpha + 5);
 			});
-			({turn: this.turn, offset: this.offset} = place$2(master.state.parent.render.angle));
+			({turn: this.turn, offset: this.offset} = place$3(master.state.parent.render.angle));
 			++this.state.stateCnt;
 			return this.state.stateCnt <= this.state.duration;
 		}
@@ -369709,7 +369709,7 @@ function face(point, aboutX, aboutY) {
 	point.z = f$4(f$4(turned * cosine$4(aboutY)) + f$4(x * sine$78(aboutY)));
 }
 /** a drop's start, scaled and turned by the mist's turn */
-function place$1(point, x, y, z, scale, turn) {
+function place$2(point, x, y, z, scale, turn) {
 	point.x = f$4(scale * x);
 	point.z = f$4(scale * z);
 	point.y = f$4(scale * y);
@@ -369720,7 +369720,7 @@ function place$1(point, x, y, z, scale, turn) {
 }
 /** a drop starts again below the spot */
 function restart(point, scale, narrow, turn) {
-	place$1(point, narrow ? randomBelow$2(NARROW_ACROSS) - NARROW_ACROSS_HALF : randomBelow$2(ACROSS) - ACROSS_HALF, randomBelow$2(BELOW), randomBelow$2(DEPTH) - DEPTH_HALF, scale, turn);
+	place$2(point, narrow ? randomBelow$2(NARROW_ACROSS) - NARROW_ACROSS_HALF : randomBelow$2(ACROSS) - ACROSS_HALF, randomBelow$2(BELOW), randomBelow$2(DEPTH) - DEPTH_HALF, scale, turn);
 }
 /** the angles a group's drops wander on drift a degree a tick toward targets of their own, picked again once reached */
 function drift(angles) {
@@ -369848,13 +369848,13 @@ var init_MapWaterMist = __esmMin((() => {
 				for (let a = 0; a < 4; ++a) angles[a] = randomBelow$2(FULL_TURN);
 				const x = randomBelow$2(ACROSS) - ACROSS_HALF;
 				const z = randomBelow$2(DEPTH) - DEPTH_HALF;
-				place$1(points[2], x, y, z, scale, turn);
+				place$2(points[2], x, y, z, scale, turn);
 				for (const { point, angleX } of DROPS$1.slice(1)) {
 					const across = randomBelow$2(ACROSS) - ACROSS_HALF;
 					const height = randomBelow$2(BELOW);
 					const depth = randomBelow$2(DEPTH) - DEPTH_HALF;
 					for (let a = angleX; a < angleX + 4; ++a) angles[a] = randomBelow$2(FULL_TURN);
-					place$1(points[point], across, height, depth, scale, turn);
+					place$2(points[point], across, height, depth, scale, turn);
 				}
 				this.groups.push({
 					turn,
@@ -371866,7 +371866,7 @@ var init_EntitySignboard = __esmMin((() => {
 	EntitySignboard_default = UIManager.addComponent(EntitySignboard);
 }));
 // src/Renderer/SignboardManager.js
-var signboards, mat4$12, vec4$7, _matrix$3, _vector, _pos$8, _size$8, SignboardManager;
+var signboards, mat4$12, vec4$7, _matrix$3, _vector, _pos$8, _size$9, SignboardManager;
 var init_SignboardManager = __esmMin((() => {
 	init_gl_matrix();
 	init_Renderer();
@@ -371880,7 +371880,7 @@ var init_SignboardManager = __esmMin((() => {
 	_matrix$3 = mat4$12.create();
 	_vector = vec4$7.create();
 	_pos$8 = /* @__PURE__ */ new Float32Array(4);
-	_size$8 = /* @__PURE__ */ new Float32Array(2);
+	_size$9 = /* @__PURE__ */ new Float32Array(2);
 	SignboardManager = class {
 		/**
 		* Adds a new signboard to the manager.
@@ -371909,8 +371909,8 @@ var init_SignboardManager = __esmMin((() => {
 		}
 		static render(gl, modelView, projection) {
 			if (!signboards.length || !Renderer.width || !Renderer.height) return;
-			_size$8[0] = Renderer.width / 2;
-			_size$8[1] = Renderer.height / 2;
+			_size$9[0] = Renderer.width / 2;
+			_size$9[1] = Renderer.height / 2;
 			signboards.forEach((signboard) => {
 				const ui = signboard.ui.ui[0];
 				_vector[0] = signboard.x + .5;
@@ -371937,8 +371937,8 @@ var init_SignboardManager = __esmMin((() => {
 					return;
 				}
 				const z = 1 / _pos$8[3];
-				_pos$8[0] = _size$8[0] + Math.round(_size$8[0] * (_pos$8[0] * z));
-				_pos$8[1] = _size$8[1] - Math.round(_size$8[1] * (_pos$8[1] * z));
+				_pos$8[0] = _size$9[0] + Math.round(_size$9[0] * (_pos$8[0] * z));
+				_pos$8[1] = _size$9[1] - Math.round(_size$9[1] * (_pos$8[1] * z));
 				if (VerticalFlip.isActive()) _pos$8[1] = Renderer.height - _pos$8[1];
 				const left = _pos$8[0] - signboard.posY | 0;
 				const top = _pos$8[1] | 0;
@@ -442682,7 +442682,7 @@ var init_PetInformations$1 = __esmMin((() => {
 	PetInformations_default$1 = ":host {\r\n	width: 280px;\r\n	height: 180px;\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n\r\n#PetInformations {\r\n	position: absolute;\r\n	width: 280px;\r\n	height: 180px;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n\r\n#PetInformations .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#PetInformations .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n#PetInformations .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	display: inline-block;\r\n	width: 50px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#PetInformations .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n#PetInformations .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n#PetInformations .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#PetInformations .content {\r\n	background-repeat: no-repeat;\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#PetInformations .title_name {\r\n	position: absolute;\r\n	top: 5px;\r\n	left: 100px;\r\n}\r\n#PetInformations .name {\r\n	position: absolute;\r\n	top: 5px;\r\n	left: 150px;\r\n	border: none;\r\n	background-color: #eee;\r\n	margin: 0px;\r\n	width: 70px;\r\n	color: black;\r\n}\r\n\r\n#PetInformations .modify {\r\n	position: absolute;\r\n	background-color: grey;\r\n	top: 5px;\r\n	right: 5px;\r\n	border: 0;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n#PetInformations .name.disabled {\r\n	color: black;\r\n	text-shadow: 1px 1px 0px #00ff00;\r\n	background-color: transparent;\r\n}\r\n#PetInformations .modify.disabled {\r\n	display: none;\r\n}\r\n\r\n#PetInformations .title_level {\r\n	position: absolute;\r\n	top: 30px;\r\n	left: 100px;\r\n}\r\n#PetInformations .level {\r\n	position: absolute;\r\n	top: 30px;\r\n	left: 150px;\r\n}\r\n\r\n#PetInformations .title_hunger {\r\n	position: absolute;\r\n	top: 55px;\r\n	left: 100px;\r\n}\r\n#PetInformations .hunger {\r\n	position: absolute;\r\n	top: 55px;\r\n	left: 150px;\r\n}\r\n\r\n#PetInformations .title_intimacy {\r\n	position: absolute;\r\n	top: 75px;\r\n	left: 100px;\r\n}\r\n#PetInformations .intimacy {\r\n	position: absolute;\r\n	top: 75px;\r\n	left: 150px;\r\n}\r\n\r\n#PetInformations .title_accessory {\r\n	position: absolute;\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n#PetInformations .accessory {\r\n	position: absolute;\r\n	top: 120px;\r\n	left: 100px;\r\n}\r\n#PetInformations .feeding {\r\n	position: absolute;\r\n	top: 140px;\r\n	left: 100px;\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n#PetInformations .feeding .pet_auto_feed {\r\n	width: 10px;\r\n	height: 12px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	margin-left: 5px;\r\n}\r\n\r\n#PetInformations .command {\r\n	position: absolute;\r\n	top: 27px;\r\n	right: 5px;\r\n	width: 105px;\r\n}\r\n";
 }));
 // src/UI/Components/PetInformations/PetInformations.js
-var PetInformations, _preferences$20, petAutoFeeding, PetInformations_default;
+var PetInformations, _preferences$21, petAutoFeeding, PetInformations_default;
 var init_PetInformations = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -442697,7 +442697,7 @@ var init_PetInformations = __esmMin((() => {
 	PetInformations = new GUIComponent("PetInformations", PetInformations_default$1);
 	PetInformations.render = () => PetInformations_default$2;
 	PetInformations.captureKeyEvents = true;
-	_preferences$20 = Preferences.get("PetInformations", {
+	_preferences$21 = Preferences.get("PetInformations", {
 		x: 100,
 		y: 200,
 		show: true
@@ -442759,18 +442759,18 @@ var init_PetInformations = __esmMin((() => {
 			const feeding = root.querySelector(".feeding");
 			if (feeding) feeding.style.display = "none";
 		}
-		if (!_preferences$20.show) this._host.style.display = "none";
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$20.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$20.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
+		if (!_preferences$21.show) this._host.style.display = "none";
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$21.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$21.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
 	};
 	/**
 	* Once remove from body, save user preferences
 	*/
 	PetInformations.onRemove = function onRemove() {
-		_preferences$20.show = this._host.style.display !== "none";
-		_preferences$20.y = parseInt(this._host.style.top, 10);
-		_preferences$20.x = parseInt(this._host.style.left, 10);
-		_preferences$20.save();
+		_preferences$21.show = this._host.style.display !== "none";
+		_preferences$21.y = parseInt(this._host.style.top, 10);
+		_preferences$21.x = parseInt(this._host.style.left, 10);
+		_preferences$21.save();
 	};
 	/**
 	* Process shortcut
@@ -444242,14 +444242,14 @@ var init_EntityOverlay = __esmMin((() => {
 function Init$8() {
 	this.cast = new Cast();
 }
-var vec4$6, _pos$6, _size$7, Cast;
+var vec4$6, _pos$6, _size$8, Cast;
 var init_EntityCast = __esmMin((() => {
 	init_gl_matrix();
 	init_EntityOverlay();
 	init_MouseEventHandler();
 	vec4$6 = gl_matrix_default.vec4;
 	_pos$6 = /* @__PURE__ */ new Float32Array(4);
-	_size$7 = /* @__PURE__ */ new Float32Array(2);
+	_size$8 = /* @__PURE__ */ new Float32Array(2);
 	Cast = class {
 		constructor() {
 			this.tick = 0;
@@ -444353,12 +444353,12 @@ var init_EntityCast = __esmMin((() => {
 			_pos$6[1] = 90 / 35;
 			_pos$6[2] = 0;
 			_pos$6[3] = 1;
-			_size$7[0] = (Mouse.screen.width || window.innerWidth) * .5;
-			_size$7[1] = (Mouse.screen.height || window.innerHeight) * .5;
+			_size$8[0] = (Mouse.screen.width || window.innerWidth) * .5;
+			_size$8[1] = (Mouse.screen.height || window.innerHeight) * .5;
 			vec4$6.transformMat4(_pos$6, _pos$6, matrix);
 			const z = _pos$6[3] === 0 ? 1 : 1 / _pos$6[3];
-			const px = _size$7[0] + Math.round(_size$7[0] * (_pos$6[0] * z));
-			const py = _size$7[1] - Math.round(_size$7[1] * (_pos$6[1] * z));
+			const px = _size$8[0] + Math.round(_size$8[0] * (_pos$6[0] * z));
+			const py = _size$8[1] - Math.round(_size$8[1] * (_pos$6[1] * z));
 			const x = px - canvas.width / 2 | 0;
 			const y = py | 0;
 			if (x !== this._lastX || y !== this._lastY) {
@@ -444378,7 +444378,7 @@ function Init$7() {
 	this.life = new Life();
 	this.life.entity = this;
 }
-var vec4$5, _pos$5, _size$6, Life;
+var vec4$5, _pos$5, _size$7, Life;
 var init_EntityLife = __esmMin((() => {
 	init_gl_matrix();
 	init_JobClassification();
@@ -444386,7 +444386,7 @@ var init_EntityLife = __esmMin((() => {
 	init_MouseEventHandler();
 	vec4$5 = gl_matrix_default.vec4;
 	_pos$5 = /* @__PURE__ */ new Float32Array(4);
-	_size$6 = /* @__PURE__ */ new Float32Array(2);
+	_size$7 = /* @__PURE__ */ new Float32Array(2);
 	Life = class {
 		constructor() {
 			this.hp = -1;
@@ -444505,13 +444505,13 @@ var init_EntityLife = __esmMin((() => {
 			_pos$5[3] = 1;
 			const vw = Mouse.screen.width || window.innerWidth;
 			const rows = Mouse.screen.height || window.innerHeight;
-			_size$6[0] = vw * .5;
-			_size$6[1] = rows * .5;
+			_size$7[0] = vw * .5;
+			_size$7[1] = rows * .5;
 			vec4$5.transformMat4(_pos$5, _pos$5, matrix);
 			const z = _pos$5[3] === 0 ? 1 : 1 / _pos$5[3];
-			const px = Math.trunc(_size$6[0] + _size$6[0] * (_pos$5[0] * z));
-			let py = Math.trunc(_size$6[1] - _size$6[1] * (_pos$5[1] * z));
-			const distanceScale = _size$6[1] / Math.tan(7.5 * Math.PI / 180) * (z / 5 / 7) / (rows * 1.34 / 768);
+			const px = Math.trunc(_size$7[0] + _size$7[0] * (_pos$5[0] * z));
+			let py = Math.trunc(_size$7[1] - _size$7[1] * (_pos$5[1] * z));
+			const distanceScale = _size$7[1] / Math.tan(7.5 * Math.PI / 180) * (z / 5 / 7) / (rows * 1.34 / 768);
 			py = Math.trunc(Math.trunc(rows * 12 / 480) * distanceScale + py);
 			if (window.VerticalFlip && window.VerticalFlip.isActive()) py = rows - py;
 			const x = px - canvas.width / 2 | 0;
@@ -444605,7 +444605,7 @@ function drawCrispOutlinedText(ctx, text, x, y, color, outline) {
 function Init$6() {
 	this.display = new Display();
 }
-var vec4$4, _pos$4, _size$5, dpr, procCanvas, procCtx, CRISP_THRESHOLD, _crispCanvas, _crispCtx, _colorCtx, _colorCache, _segmenter, _isUglyShadow, Display;
+var vec4$4, _pos$4, _size$6, dpr, procCanvas, procCtx, CRISP_THRESHOLD, _crispCanvas, _crispCtx, _colorCtx, _colorCache, _segmenter, _isUglyShadow, Display;
 var init_EntityDisplay = __esmMin((() => {
 	init_gl_matrix();
 	init_Map();
@@ -444614,7 +444614,7 @@ var init_EntityDisplay = __esmMin((() => {
 	init_Configs();
 	vec4$4 = gl_matrix_default.vec4;
 	_pos$4 = /* @__PURE__ */ new Float32Array(4);
-	_size$5 = /* @__PURE__ */ new Float32Array(2);
+	_size$6 = /* @__PURE__ */ new Float32Array(2);
 	dpr = window.devicePixelRatio || 1;
 	procCanvas = document.createElement("canvas");
 	procCtx = procCanvas.getContext("2d", { willReadFrequently: true });
@@ -444869,12 +444869,12 @@ var init_EntityDisplay = __esmMin((() => {
 			_pos$4[1] = -.5;
 			_pos$4[2] = 0;
 			_pos$4[3] = 1;
-			_size$5[0] = (Mouse.screen.width || window.innerWidth) * .5;
-			_size$5[1] = (Mouse.screen.height || window.innerHeight) * .5;
+			_size$6[0] = (Mouse.screen.width || window.innerWidth) * .5;
+			_size$6[1] = (Mouse.screen.height || window.innerHeight) * .5;
 			vec4$4.transformMat4(_pos$4, _pos$4, matrix);
 			const z = _pos$4[3] === 0 ? 1 : 1 / _pos$4[3];
-			const px = _size$5[0] + Math.round(_size$5[0] * (_pos$4[0] * z));
-			const py = _size$5[1] - Math.round(_size$5[1] * (_pos$4[1] * z));
+			const px = _size$6[0] + Math.round(_size$6[0] * (_pos$4[0] * z));
+			const py = _size$6[1] - Math.round(_size$6[1] * (_pos$4[1] * z));
 			const cssW = canvas.width / dpr;
 			const cssH = canvas.height / dpr;
 			if (cssW !== this._lastW || cssH !== this._lastH) {
@@ -444914,7 +444914,7 @@ function roundRect(ctx, x, y, width, height, radius) {
 function Init$5() {
 	this.dialog = new Dialog();
 }
-var vec4$3, _pos$3, _size$4, Dialog;
+var vec4$3, _pos$3, _size$5, Dialog;
 var init_EntityDialog = __esmMin((() => {
 	init_gl_matrix();
 	init_Events();
@@ -444922,7 +444922,7 @@ var init_EntityDialog = __esmMin((() => {
 	init_MouseEventHandler();
 	vec4$3 = gl_matrix_default.vec4;
 	_pos$3 = /* @__PURE__ */ new Float32Array(4);
-	_size$4 = /* @__PURE__ */ new Float32Array(2);
+	_size$5 = /* @__PURE__ */ new Float32Array(2);
 	Dialog = class {
 		constructor() {
 			this.text = "";
@@ -445032,12 +445032,12 @@ var init_EntityDialog = __esmMin((() => {
 			_pos$3[1] = 90 / 35;
 			_pos$3[2] = 0;
 			_pos$3[3] = 1;
-			_size$4[0] = (Mouse.screen.width || window.innerWidth) * .5;
-			_size$4[1] = (Mouse.screen.height || window.innerHeight) * .5;
+			_size$5[0] = (Mouse.screen.width || window.innerWidth) * .5;
+			_size$5[1] = (Mouse.screen.height || window.innerHeight) * .5;
 			vec4$3.transformMat4(_pos$3, _pos$3, matrix);
 			const z = _pos$3[3] === 0 ? 1 : 1 / _pos$3[3];
-			const px = _size$4[0] + Math.round(_size$4[0] * (_pos$3[0] * z));
-			const py = _size$4[1] - Math.round(_size$4[1] * (_pos$3[1] * z));
+			const px = _size$5[0] + Math.round(_size$5[0] * (_pos$3[0] * z));
+			const py = _size$5[1] - Math.round(_size$5[1] * (_pos$3[1] * z));
 			const x = px - canvas.width / 2 | 0;
 			const y = py - canvas.height - 2 | 0;
 			if (x !== this._lastX || y !== this._lastY) {
@@ -446350,7 +446350,7 @@ var init_EntityRoom$1 = __esmMin((() => {
 function Init$3() {
 	this.room = new Room(this);
 }
-var vec4$2, _pos$2, _size$3, ROOM_HALF_WIDTH, MAX_NODE_POOL, _nodePool, Room;
+var vec4$2, _pos$2, _size$4, ROOM_HALF_WIDTH, MAX_NODE_POOL, _nodePool, Room;
 var init_EntityRoom = __esmMin((() => {
 	init_gl_matrix();
 	init_Client();
@@ -446359,7 +446359,7 @@ var init_EntityRoom = __esmMin((() => {
 	init_EntityRoom$1();
 	vec4$2 = gl_matrix_default.vec4;
 	_pos$2 = /* @__PURE__ */ new Float32Array(4);
-	_size$3 = /* @__PURE__ */ new Float32Array(2);
+	_size$4 = /* @__PURE__ */ new Float32Array(2);
 	ROOM_HALF_WIDTH = 70;
 	MAX_NODE_POOL = 128;
 	_nodePool = [];
@@ -446494,12 +446494,12 @@ var init_EntityRoom = __esmMin((() => {
 			_pos$2[1] = 120 / 35;
 			_pos$2[2] = 0;
 			_pos$2[3] = 1;
-			_size$3[0] = (Mouse.screen.width || window.innerWidth) * .5;
-			_size$3[1] = (Mouse.screen.height || window.innerHeight) * .5;
+			_size$4[0] = (Mouse.screen.width || window.innerWidth) * .5;
+			_size$4[1] = (Mouse.screen.height || window.innerHeight) * .5;
 			vec4$2.transformMat4(_pos$2, _pos$2, matrix);
 			const z = _pos$2[3] === 0 ? 1 : 1 / _pos$2[3];
-			const px = _size$3[0] + Math.round(_size$3[0] * (_pos$2[0] * z));
-			const py = _size$3[1] - Math.round(_size$3[1] * (_pos$2[1] * z));
+			const px = _size$4[0] + Math.round(_size$4[0] * (_pos$2[0] * z));
+			const py = _size$4[1] - Math.round(_size$4[1] * (_pos$2[1] * z));
 			const x = px - ROOM_HALF_WIDTH | 0;
 			const y = py | 0;
 			if (x !== this._lastX || y !== this._lastY) {
@@ -447638,14 +447638,14 @@ function Init$1() {
 	this.emblem = new Emblem();
 	this.emblem.entity = this;
 }
-var vec4$1, _pos$1, _size$2, Emblem;
+var vec4$1, _pos$1, _size$3, Emblem;
 var init_EntityEmblem = __esmMin((() => {
 	init_gl_matrix();
 	init_EntityOverlay();
 	init_MouseEventHandler();
 	vec4$1 = gl_matrix_default.vec4;
 	_pos$1 = /* @__PURE__ */ new Float32Array(4);
-	_size$2 = /* @__PURE__ */ new Float32Array(2);
+	_size$3 = /* @__PURE__ */ new Float32Array(2);
 	Emblem = class {
 		constructor() {
 			this.emblem = null;
@@ -447712,12 +447712,12 @@ var init_EntityEmblem = __esmMin((() => {
 			_pos$1[1] = 4;
 			_pos$1[2] = 0;
 			_pos$1[3] = 1;
-			_size$2[0] = (Mouse.screen.width || window.innerWidth) * .5;
-			_size$2[1] = (Mouse.screen.height || window.innerHeight) * .5;
+			_size$3[0] = (Mouse.screen.width || window.innerWidth) * .5;
+			_size$3[1] = (Mouse.screen.height || window.innerHeight) * .5;
 			vec4$1.transformMat4(_pos$1, _pos$1, matrix);
 			const z = _pos$1[3] === 0 ? 1 : 1 / _pos$1[3];
-			const px = _size$2[0] + Math.round(_size$2[0] * (_pos$1[0] * z));
-			const py = _size$2[1] - Math.round(_size$2[1] * (_pos$1[1] * z));
+			const px = _size$3[0] + Math.round(_size$3[0] * (_pos$1[0] * z));
+			const py = _size$3[1] - Math.round(_size$3[1] * (_pos$1[1] * z));
 			const x = px - canvas.width / 2 | 0;
 			const y = py | 0;
 			if (x !== this._lastX || y !== this._lastY) {
@@ -451313,7 +451313,7 @@ function showGuide() {
 		MobileUI._host.style.display = "block";
 		root.querySelector("#MobileUI").classList.add("guideOnly");
 	}
-	root.querySelector("#guideNeverShow").checked = _preferences$19.guideNeverShow;
+	root.querySelector("#guideNeverShow").checked = _preferences$20.guideNeverShow;
 	root.querySelector("#guideBody").scrollTop = 0;
 	guide.classList.remove("disabled");
 	guideShownThisSession = true;
@@ -451337,7 +451337,7 @@ function hideGuide() {
 * @returns {boolean} guide got opened
 */
 function showGuideOnActivate() {
-	if (guideShownThisSession || _preferences$19.guideNeverShow) return false;
+	if (guideShownThisSession || _preferences$20.guideNeverShow) return false;
 	showGuide();
 	return true;
 }
@@ -451371,8 +451371,8 @@ function setupGuide(root) {
 		event.preventDefault();
 	}, { passive: false });
 	root.querySelector("#guideNeverShow").addEventListener("change", (event) => {
-		_preferences$19.guideNeverShow = event.target.checked;
-		_preferences$19.save();
+		_preferences$20.guideNeverShow = event.target.checked;
+		_preferences$20.save();
 	});
 	bindButton$1(root, "#guideCloseButton", (e) => {
 		hideGuide();
@@ -452031,7 +452031,7 @@ function isFreeCell(x, y) {
 	});
 	return free;
 }
-var vec2, mat2, direction$1, rotate, targetPos, movementTimer, MobileUI, _preferences$19, C_LANG_FILE, _texts, guideShownThisSession, GUIDE_SECTIONS, showButtons, C_AUTOTARGET_DELAY, C_TOUCH_CLICK_GUARD, C_LONG_PRESS_DELAY, C_TOUCH_MOVE_TOLERANCE, centerX, centerY, maxDistance, normalizedX, normalizedY, _joystickBase, _joystickThumb, MobileUI_default;
+var vec2, mat2, direction$1, rotate, targetPos, movementTimer, MobileUI, _preferences$20, C_LANG_FILE, _texts, guideShownThisSession, GUIDE_SECTIONS, showButtons, C_AUTOTARGET_DELAY, C_TOUCH_CLICK_GUARD, C_LONG_PRESS_DELAY, C_TOUCH_MOVE_TOLERANCE, centerX, centerY, maxDistance, normalizedX, normalizedY, _joystickBase, _joystickThumb, MobileUI_default;
 var init_MobileUI = __esmMin((() => {
 	init_Context();
 	init_UIManager();
@@ -452065,7 +452065,7 @@ var init_MobileUI = __esmMin((() => {
 	MobileUI = new GUIComponent("MobileUI", MobileUI_default$1);
 	MobileUI.render = () => MobileUI_default$2;
 	MobileUI.needFocus = false;
-	_preferences$19 = Preferences.get("MobileUI", {
+	_preferences$20 = Preferences.get("MobileUI", {
 		x: 0,
 		y: 0,
 		zIndex: 1e3,
@@ -452335,12 +452335,12 @@ var init_MobileUI = __esmMin((() => {
 	* Removes MobileUI
 	*/
 	MobileUI.onRemove = function onRemove() {
-		_preferences$19.y = 0;
-		_preferences$19.x = 0;
-		_preferences$19.zIndex = 1e3;
-		_preferences$19.width = Renderer.width;
-		_preferences$19.height = Renderer.height;
-		_preferences$19.save();
+		_preferences$20.y = 0;
+		_preferences$20.x = 0;
+		_preferences$20.zIndex = 1e3;
+		_preferences$20.width = Renderer.width;
+		_preferences$20.height = Renderer.height;
+		_preferences$20.save();
 		if (SessionStorage_default.AutoTargeting) toggleAutoTargeting();
 	};
 	/**
@@ -452955,7 +452955,7 @@ function showInfo(index) {
 *
 * @param {number} index
 */
-function showTooltip$1(index) {
+function showTooltip$2(index) {
 	const entry = _entries$1[index];
 	if (!entry.ID || !shownEntry(index)) {
 		hideButtonTooltip();
@@ -452970,7 +452970,7 @@ function showTooltip$1(index) {
 		text = skillText(SkillInfo[entry.ID].SkillName, level, sp);
 	} else {
 		const item = identifiedItem(InventoryController.list, entry.ID);
-		text = DB.getMessage(MSI$9.EA2).replace("%s", DB.getItemName(item)).replace("%d", item.count);
+		text = DB.getMessage(MSI$10.EA2).replace("%s", DB.getItemName(item)).replace("%d", item.count);
 	}
 	const rect = QuickSlot._host.getBoundingClientRect();
 	showButtonTooltip(text, rect.left + slotX(index) - 1, rect.top - 17);
@@ -453008,7 +453008,7 @@ function setDelay(index, delay) {
 	};
 	_animations[index] = requestAnimationFrame(step);
 }
-var MSI$9, QuickSlot, _entries$1, _delays, _animations, _shortCutShown, _drag, _available, _preferences$18, QuickSlot_default;
+var MSI$10, QuickSlot, _entries$1, _delays, _animations, _shortCutShown, _drag, _available, _preferences$19, QuickSlot_default;
 var init_QuickSlot = __esmMin((() => {
 	init_DBManager();
 	init_SkillInfo();
@@ -453029,7 +453029,7 @@ var init_QuickSlot = __esmMin((() => {
 	init_QuickSlotLogic();
 	init_QuickSlot$2();
 	init_QuickSlot$1();
-	MSI$9 = {
+	MSI$10 = {
 		EA2: 183,
 		CAN_DROP_ITEM_TO_ITEMWND: 1696
 	};
@@ -453041,7 +453041,7 @@ var init_QuickSlot = __esmMin((() => {
 	_shortCutShown = true;
 	_drag = null;
 	_available = false;
-	_preferences$18 = Preferences.get("QuickSlot", {
+	_preferences$19 = Preferences.get("QuickSlot", {
 		x: null,
 		y: null
 	}, 1);
@@ -453073,7 +453073,7 @@ var init_QuickSlot = __esmMin((() => {
 				showInfo(index);
 			});
 			slot.addEventListener("mousedown", (event) => event.stopImmediatePropagation());
-			slot.addEventListener("mouseenter", () => showTooltip$1(index));
+			slot.addEventListener("mouseenter", () => showTooltip$2(index));
 			slot.addEventListener("mouseleave", hideButtonTooltip);
 		});
 		ShortCut_default.onUpdateElement = () => this.refresh();
@@ -453088,8 +453088,8 @@ var init_QuickSlot = __esmMin((() => {
 		};
 	};
 	QuickSlot.onAppend = function onAppend() {
-		let x = _preferences$18.x;
-		let y = _preferences$18.y;
+		let x = _preferences$19.x;
+		let y = _preferences$19.y;
 		if (x === null || y === null) {
 			const host = ShortCut_default._host;
 			const bar = host ? shortCutBox(host.getBoundingClientRect(), host.style) : null;
@@ -453105,9 +453105,9 @@ var init_QuickSlot = __esmMin((() => {
 	};
 	QuickSlot.onRemove = function onRemove() {
 		hideButtonTooltip();
-		_preferences$18.x = parseInt(this._host.style.left, 10);
-		_preferences$18.y = parseInt(this._host.style.top, 10);
-		_preferences$18.save();
+		_preferences$19.x = parseInt(this._host.style.left, 10);
+		_preferences$19.y = parseInt(this._host.style.top, 10);
+		_preferences$19.save();
 	};
 	/**
 	* Logging out: the slots belong to the character
@@ -453193,7 +453193,7 @@ var init_QuickSlot = __esmMin((() => {
 		const entry = _entries$1[drag.slot];
 		if (!entry || entry.ID !== drag.ID || entry.isSkill !== drag.isSkill) return;
 		if (drag.isSkill) change(false, 0, 0, drag.slot);
-		else ChatBox_default.addText(DB.getMessage(MSI$9.CAN_DROP_ITEM_TO_ITEMWND), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+		else ChatBox_default.addText(DB.getMessage(MSI$10.CAN_DROP_ITEM_TO_ITEMWND), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
 	};
 	QuickSlot_default = UIManager.addComponent(QuickSlot);
 }));
@@ -455535,7 +455535,7 @@ function onItemOut$9() {
 	const overlay = Vending.getRoot().querySelector(".overlay");
 	if (overlay) overlay.style.display = "none";
 }
-var Vending, _preferences$17, _input$1, _output$1, _slots$1, _type$2, transferItem$1, Vending_default;
+var Vending, _preferences$18, _input$1, _output$1, _slots$1, _type$2, transferItem$1, Vending_default;
 var init_Vending = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -455565,7 +455565,7 @@ var init_Vending = __esmMin((() => {
 		VENDING_STORE: 0,
 		BUYING_STORE: 1
 	};
-	_preferences$17 = Preferences.get("Vending", {
+	_preferences$18 = Preferences.get("Vending", {
 		inputWindow: {
 			x: 100,
 			y: 100,
@@ -455678,12 +455678,12 @@ var init_Vending = __esmMin((() => {
 		const outputWin = root.querySelector(".OutputWindow");
 		const inputContent = inputWin.querySelector(".content");
 		const outputContent = outputWin.querySelector(".content");
-		inputWin.style.top = `${Math.min(Math.max(0, _preferences$17.inputWindow.y), Renderer.height - inputContent.offsetHeight)}px`;
-		inputWin.style.left = `${Math.min(Math.max(0, _preferences$17.inputWindow.x), Renderer.width - inputContent.offsetWidth)}px`;
-		outputWin.style.top = `${Math.min(Math.max(0, _preferences$17.outputWindow.y), Renderer.height - outputContent.offsetHeight)}px`;
-		outputWin.style.left = `${Math.min(Math.max(0, _preferences$17.outputWindow.x), Renderer.width - outputContent.offsetWidth)}px`;
-		resize$1(inputContent, _preferences$17.inputWindow.height);
-		resize$1(outputContent, _preferences$17.outputWindow.height);
+		inputWin.style.top = `${Math.min(Math.max(0, _preferences$18.inputWindow.y), Renderer.height - inputContent.offsetHeight)}px`;
+		inputWin.style.left = `${Math.min(Math.max(0, _preferences$18.inputWindow.x), Renderer.width - inputContent.offsetWidth)}px`;
+		outputWin.style.top = `${Math.min(Math.max(0, _preferences$18.outputWindow.y), Renderer.height - outputContent.offsetHeight)}px`;
+		outputWin.style.left = `${Math.min(Math.max(0, _preferences$18.outputWindow.x), Renderer.width - outputContent.offsetWidth)}px`;
+		resize$1(inputContent, _preferences$18.inputWindow.height);
+		resize$1(outputContent, _preferences$18.outputWindow.height);
 		this._host.style.display = "none";
 	};
 	Vending.setType = function setType(type) {
@@ -455719,13 +455719,13 @@ var init_Vending = __esmMin((() => {
 		const outputWin = root.querySelector(".OutputWindow");
 		_input$1.length = 0;
 		_output$1.length = 0;
-		_preferences$17.inputWindow.x = parseInt(inputWin.style.left, 10);
-		_preferences$17.inputWindow.y = parseInt(inputWin.style.top, 10);
-		_preferences$17.inputWindow.height = inputWin.querySelector(".content").offsetHeight / 32 | 0;
-		_preferences$17.outputWindow.x = parseInt(outputWin.style.left, 10);
-		_preferences$17.outputWindow.y = parseInt(outputWin.style.top, 10);
-		_preferences$17.outputWindow.height = outputWin.querySelector(".content").offsetHeight / 32 | 0;
-		_preferences$17.save();
+		_preferences$18.inputWindow.x = parseInt(inputWin.style.left, 10);
+		_preferences$18.inputWindow.y = parseInt(inputWin.style.top, 10);
+		_preferences$18.inputWindow.height = inputWin.querySelector(".content").offsetHeight / 32 | 0;
+		_preferences$18.outputWindow.x = parseInt(outputWin.style.left, 10);
+		_preferences$18.outputWindow.y = parseInt(outputWin.style.top, 10);
+		_preferences$18.outputWindow.height = outputWin.querySelector(".content").offsetHeight / 32 | 0;
+		_preferences$18.save();
 		root.querySelectorAll(".content").forEach((el) => {
 			el.innerHTML = "";
 		});
@@ -455992,7 +455992,7 @@ function onItemUsed(event, itemEl) {
 	event.stopImmediatePropagation();
 	event.preventDefault();
 }
-var VendingShop, _realSize, _type$1, _preferences$16, VendingShop_default;
+var VendingShop, _realSize, _type$1, _preferences$17, VendingShop_default;
 var init_VendingShop = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -456024,7 +456024,7 @@ var init_VendingShop = __esmMin((() => {
 	*/
 	VendingShop.list = [];
 	_realSize = 0;
-	_preferences$16 = Preferences.get("VendingShop", {
+	_preferences$17 = Preferences.get("VendingShop", {
 		x: 200,
 		y: 200,
 		width: 8,
@@ -456078,11 +456078,11 @@ var init_VendingShop = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	VendingShop.onAppend = function onAppend() {
-		this.resize(_preferences$16.width, _preferences$16.height);
+		this.resize(_preferences$17.width, _preferences$17.height);
 		const hostRect = this._host.getBoundingClientRect();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$16.y), Renderer.height - hostRect.height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$16.x), Renderer.width - hostRect.width)}px`;
-		_realSize = _preferences$16.reduce ? 0 : hostRect.height;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$17.y), Renderer.height - hostRect.height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$17.x), Renderer.width - hostRect.width)}px`;
+		_realSize = _preferences$17.reduce ? 0 : hostRect.height;
 		const messageText = DB.getMessage(226);
 		const titleShop = Vending_default._shopname.length > 25 ? `${Vending_default._shopname.substring(0, 25)}...` : Vending_default._shopname;
 		const shopnameEl = this.getRoot().querySelector(".text.shopname");
@@ -456105,12 +456105,12 @@ var init_VendingShop = __esmMin((() => {
 		this.list.length = 0;
 		const itemInfoEl = document.querySelector(".ItemInfo");
 		if (itemInfoEl) itemInfoEl.remove();
-		_preferences$16.reduce = !!_realSize;
-		_preferences$16.y = parseInt(this._host.style.top, 10);
-		_preferences$16.x = parseInt(this._host.style.left, 10);
-		_preferences$16.width = Math.floor((this._host.getBoundingClientRect().width - 25) / 32);
-		_preferences$16.height = Math.floor((this._host.getBoundingClientRect().height - 20) / 32);
-		_preferences$16.save();
+		_preferences$17.reduce = !!_realSize;
+		_preferences$17.y = parseInt(this._host.style.top, 10);
+		_preferences$17.x = parseInt(this._host.style.left, 10);
+		_preferences$17.width = Math.floor((this._host.getBoundingClientRect().width - 25) / 32);
+		_preferences$17.height = Math.floor((this._host.getBoundingClientRect().height - 20) / 32);
+		_preferences$17.save();
 		this._host.style.display = "none";
 	};
 	/**
@@ -456402,7 +456402,7 @@ function formatUnixDate(unixTimestamp) {
 	const d = /* @__PURE__ */ new Date(unixTimestamp * 1e3);
 	return String(d.getMonth() + 1).padStart(2, "0") + "/" + String(d.getDate()).padStart(2, "0") + " - " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0");
 }
-var VendingReport, VendingReportTable, _preferences$15, VendingReport_default;
+var VendingReport, VendingReportTable, _preferences$16, VendingReport_default;
 var init_VendingReport = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -456428,7 +456428,7 @@ var init_VendingReport = __esmMin((() => {
 	VendingReport._startHeight = 0;
 	VendingReport._boundResizeDrag = null;
 	VendingReport._boundResizeStop = null;
-	_preferences$15 = Preferences.get("VendingReport", {
+	_preferences$16 = Preferences.get("VendingReport", {
 		x: 200,
 		y: 200,
 		width: 400,
@@ -456490,9 +456490,9 @@ var init_VendingReport = __esmMin((() => {
 	VendingReport.onRemove = function OnRemove() {
 		VendingReport.reset();
 		ItemInfo_default.remove();
-		_preferences$15.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$15.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$15.save();
+		_preferences$16.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$16.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$16.save();
 		this._host.style.display = "none";
 	};
 	VendingReport.reset = function reset() {
@@ -457006,7 +457006,7 @@ function refreshList$1(contentEl) {
 		index++;
 	}
 }
-var Emoticons, _page$1, EMOTICONS_PER_PAGE, TOTAL_PAGES, EMOTICONS_COUNT, _action, _sprite, _entity$2, _preferences$14, Emoticons_default;
+var Emoticons, _page$1, EMOTICONS_PER_PAGE, TOTAL_PAGES, EMOTICONS_COUNT, _action, _sprite, _entity$2, _preferences$15, Emoticons_default;
 var init_Emoticons = __esmMin((() => {
 	init_Emotions();
 	init_Client();
@@ -457031,7 +457031,7 @@ var init_Emoticons = __esmMin((() => {
 	TOTAL_PAGES = 0;
 	EMOTICONS_COUNT = Object.keys(Emotions_default.order).length;
 	_entity$2 = new Entity();
-	_preferences$14 = Preferences.get("Emoticons", {
+	_preferences$15 = Preferences.get("Emoticons", {
 		x: 600,
 		y: 200,
 		show: false
@@ -457078,18 +457078,18 @@ var init_Emoticons = __esmMin((() => {
 	* Appending to html
 	*/
 	Emoticons.onAppend = function onAppend() {
-		if (!_preferences$14.show) this._host.style.display = "none";
-		this._host.style.top = Math.min(Math.max(0, _preferences$14.y), Renderer.height - this._host.offsetHeight) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$14.x), Renderer.width - this._host.offsetWidth) + "px";
+		if (!_preferences$15.show) this._host.style.display = "none";
+		this._host.style.top = Math.min(Math.max(0, _preferences$15.y), Renderer.height - this._host.offsetHeight) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$15.x), Renderer.width - this._host.offsetWidth) + "px";
 	};
 	/**
 	* Once removed from DOM, save preferences
 	*/
 	Emoticons.onRemove = function onRemove() {
-		_preferences$14.show = this._host.style.display !== "none";
-		_preferences$14.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$14.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$14.save();
+		_preferences$15.show = this._host.style.display !== "none";
+		_preferences$15.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$15.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$15.save();
 	};
 	/**
 	* Update page
@@ -457209,7 +457209,7 @@ function onDropText(event) {
 	if (data.type === "item") return;
 	event.currentTarget.value = data;
 }
-var ShortCuts, _MACRO_INIT, _FLAG_INIT, _preferences$13, ShortCuts_default;
+var ShortCuts, _MACRO_INIT, _FLAG_INIT, _preferences$14, ShortCuts_default;
 var init_ShortCuts = __esmMin((() => {
 	init_Preferences$1();
 	init_Renderer();
@@ -457253,7 +457253,7 @@ var init_ShortCuts = __esmMin((() => {
 	* Store ShortCuts items
 	*/
 	ShortCuts.list = [];
-	_preferences$13 = Preferences.get("ShortCuts", {
+	_preferences$14 = Preferences.get("ShortCuts", {
 		x: 0,
 		y: 172,
 		width: 7,
@@ -457319,10 +457319,10 @@ var init_ShortCuts = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	ShortCuts.onAppend = function onAppend() {
-		if (!_preferences$13.show) this._host.style.display = "none";
+		if (!_preferences$14.show) this._host.style.display = "none";
 		const rect = this._host.getBoundingClientRect();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$13.y), Renderer.height - rect.height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$13.x), Renderer.width - rect.width)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$14.y), Renderer.height - rect.height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$14.x), Renderer.width - rect.width)}px`;
 	};
 	/**
 	* Remove ShortCuts from window (and so clean up items)
@@ -457332,18 +457332,18 @@ var init_ShortCuts = __esmMin((() => {
 		if (content) content.innerHTML = "";
 		this.list.length = 0;
 		document.querySelectorAll(".ItemInfo").forEach((el) => el.remove());
-		_preferences$13.show = this._host.style.display !== "none";
-		_preferences$13.reduce = false;
-		_preferences$13.y = parseInt(this._host.style.top, 10);
-		_preferences$13.x = parseInt(this._host.style.left, 10);
+		_preferences$14.show = this._host.style.display !== "none";
+		_preferences$14.reduce = false;
+		_preferences$14.y = parseInt(this._host.style.top, 10);
+		_preferences$14.x = parseInt(this._host.style.left, 10);
 		const hostRect = this._host.getBoundingClientRect();
-		_preferences$13.width = Math.floor((hostRect.width - 25) / 32);
-		_preferences$13.height = Math.floor((hostRect.height - 20) / 32);
-		_preferences$13.magnet_top = this.magnet.TOP;
-		_preferences$13.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$13.magnet_left = this.magnet.LEFT;
-		_preferences$13.magnet_right = this.magnet.RIGHT;
-		_preferences$13.save();
+		_preferences$14.width = Math.floor((hostRect.width - 25) / 32);
+		_preferences$14.height = Math.floor((hostRect.height - 20) / 32);
+		_preferences$14.magnet_top = this.magnet.TOP;
+		_preferences$14.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$14.magnet_left = this.magnet.LEFT;
+		_preferences$14.magnet_right = this.magnet.RIGHT;
+		_preferences$14.save();
 	};
 	/**
 	* Process shortcut
@@ -457850,7 +457850,7 @@ function stopPropagation$6(event) {
 	event.preventDefault();
 	return false;
 }
-var CashShop, _preferences$12, CashShop_default;
+var CashShop, _preferences$13, CashShop_default;
 var init_CashShop$1 = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -457874,7 +457874,7 @@ var init_CashShop$1 = __esmMin((() => {
 	* Store cash shop items
 	*/
 	CashShop.list = [];
-	_preferences$12 = Preferences.get("CashShop", {
+	_preferences$13 = Preferences.get("CashShop", {
 		x: 80,
 		y: 100,
 		magnet_top: false,
@@ -458051,25 +458051,25 @@ var init_CashShop$1 = __esmMin((() => {
 	CashShop.onAppend = function OnAppend() {
 		const hostHeight = this._host.offsetHeight || 540;
 		const hostWidth = this._host.offsetWidth || 723;
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$12.y), Renderer.height - hostHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$12.x), Renderer.width - hostWidth)}px`;
-		this.magnet.TOP = _preferences$12.magnet_top;
-		this.magnet.BOTTOM = _preferences$12.magnet_bottom;
-		this.magnet.LEFT = _preferences$12.magnet_left;
-		this.magnet.RIGHT = _preferences$12.magnet_right;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$13.y), Renderer.height - hostHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$13.x), Renderer.width - hostWidth)}px`;
+		this.magnet.TOP = _preferences$13.magnet_top;
+		this.magnet.BOTTOM = _preferences$13.magnet_bottom;
+		this.magnet.LEFT = _preferences$13.magnet_left;
+		this.magnet.RIGHT = _preferences$13.magnet_right;
 		CashShop.loadComponentCashShop();
 	};
 	/**
 	* Remove Cash shop
 	*/
 	CashShop.onRemove = function onRemove() {
-		_preferences$12.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$12.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$12.magnet_top = this.magnet.TOP;
-		_preferences$12.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$12.magnet_left = this.magnet.LEFT;
-		_preferences$12.magnet_right = this.magnet.RIGHT;
-		_preferences$12.save();
+		_preferences$13.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$13.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$13.magnet_top = this.magnet.TOP;
+		_preferences$13.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$13.magnet_left = this.magnet.LEFT;
+		_preferences$13.magnet_right = this.magnet.RIGHT;
+		_preferences$13.save();
 		CashShop.stopBannerRotation();
 		CashShop.csListItemSearchResult = [];
 		CashShop.cashShopBannerTable = [];
@@ -460163,7 +460163,7 @@ function plainText(html) {
 	template.innerHTML = html;
 	return template.content.textContent;
 }
-var MSI$8, BUTTON_FACES, SelectPackageItemBox, _box, _tabs$1, _selected$2, _prompt$1, _images$3, SelectPackageItemBox_default;
+var MSI$9, BUTTON_FACES, SelectPackageItemBox, _box, _tabs$1, _selected$3, _prompt$1, _images$3, SelectPackageItemBox_default;
 var init_SelectPackageItemBox = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -460183,7 +460183,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 	init_Elements();
 	init_SelectPackageItemBox$2();
 	init_SelectPackageItemBox$1();
-	MSI$8 = {
+	MSI$9 = {
 		CANT_USE_WHEN_OPENED_EXCHANGEWND: 1699,
 		SWAP_EQUIPITEM_FAIL_DEAD: 2999,
 		CLOSE: 3045,
@@ -460203,15 +460203,15 @@ var init_SelectPackageItemBox = __esmMin((() => {
 	SelectPackageItemBox.captureKeyEvents = true;
 	_box = null;
 	_tabs$1 = [];
-	_selected$2 = -1;
+	_selected$3 = -1;
 	_prompt$1 = null;
 	_images$3 = {};
 	SelectPackageItemBox.init = function init() {
 		const root = this.getRoot();
 		this.draggable(root.querySelector(".titlebar"));
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.remove());
-		setupButton(root.querySelector(".button.ok"), DB.getMessage(MSI$8.OK, "OK"), () => this.confirm());
-		setupButton(root.querySelector(".button.cancel"), DB.getMessage(MSI$8.CLOSE, "Close"), () => this.remove());
+		setupButton(root.querySelector(".button.ok"), DB.getMessage(MSI$9.OK, "OK"), () => this.confirm());
+		setupButton(root.querySelector(".button.cancel"), DB.getMessage(MSI$9.CLOSE, "Close"), () => this.remove());
 		root.querySelectorAll(".list").forEach((list) => {
 			list.addEventListener("wheel", (event) => {
 				event.preventDefault();
@@ -460230,7 +460230,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 			event.preventDefault();
 			event.stopPropagation();
 			const row = event.target.closest(".item");
-			if (row) this.showInfo(_tabs$1[_selected$2].items[Number(row.dataset.index)]);
+			if (row) this.showInfo(_tabs$1[_selected$3].items[Number(row.dataset.index)]);
 		});
 	};
 	/**
@@ -460253,7 +460253,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 		if (this.__active) this.remove();
 		_box = item;
 		_tabs$1 = SelectPackageItemTable.get(item.ITID);
-		_selected$2 = -1;
+		_selected$3 = -1;
 		this.append();
 		const root = this.getRoot();
 		const it = DB.getItemInfo(item.ITID);
@@ -460284,7 +460284,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 			name.textContent = tab.name;
 			row.appendChild(name);
 			const paint = (hover) => {
-				loadImage$1(`selectpackage/btn_set_${hover || index === _selected$2 ? "press" : "list"}.bmp`, (url) => row.style.backgroundImage = `url(${url})`);
+				loadImage$1(`selectpackage/btn_set_${hover || index === _selected$3 ? "press" : "list"}.bmp`, (url) => row.style.backgroundImage = `url(${url})`);
 			};
 			paint(false);
 			row.addEventListener("mouseenter", () => paint(true));
@@ -460301,8 +460301,8 @@ var init_SelectPackageItemBox = __esmMin((() => {
 	* @param {number} index
 	*/
 	SelectPackageItemBox.select = function select(index) {
-		if (index === _selected$2) return;
-		_selected$2 = index;
+		if (index === _selected$3) return;
+		_selected$3 = index;
 		this.renderTabs();
 		this.getRoot().querySelector(".list.items").scrollTop = 0;
 		this.renderItems();
@@ -460316,7 +460316,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 		const list = this.getRoot().querySelector(".list.items");
 		list.textContent = "";
 		this.showName(null);
-		const tab = _tabs$1[_selected$2];
+		const tab = _tabs$1[_selected$3];
 		if (!tab) return;
 		tab.items.forEach((entry, index) => {
 			const item = toItem(entry);
@@ -460356,7 +460356,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 	*/
 	SelectPackageItemBox.showName = function showName(row) {
 		const overlay = this.getRoot().querySelector(".overlay");
-		const tab = _tabs$1[_selected$2];
+		const tab = _tabs$1[_selected$3];
 		if (!row || !tab) {
 			overlay.style.display = "none";
 			return;
@@ -460389,10 +460389,10 @@ var init_SelectPackageItemBox = __esmMin((() => {
 	* OK: ask, then send the chosen set
 	*/
 	SelectPackageItemBox.confirm = function confirm() {
-		const tab = _tabs$1[_selected$2];
+		const tab = _tabs$1[_selected$3];
 		if (!tab || !_box) return;
 		const box = _box;
-		const text = DB.getMessage(MSI$8.PACKAGEITEM_SELECT).replace("%s", tab.name);
+		const text = DB.getMessage(MSI$9.PACKAGEITEM_SELECT).replace("%s", tab.name);
 		closePrompt();
 		_prompt$1 = UIManager.showPromptBox(text, "ok", "cancel", () => {
 			_prompt$1 = null;
@@ -460411,10 +460411,10 @@ var init_SelectPackageItemBox = __esmMin((() => {
 	SelectPackageItemBox.use = function use(box, group) {
 		const entity = SessionStorage_default.Entity;
 		let message = 0;
-		if (Trade_default.__active) message = MSI$8.CANT_USE_WHEN_OPENED_EXCHANGEWND;
-		else if (entity && entity.action === entity.ACTION.DIE) message = MSI$8.SWAP_EQUIPITEM_FAIL_DEAD;
-		else if (entity && entity.effectState & StatusState_default.EffectState.HIDE) message = MSI$8.PACKAGEITEM_BURROWFAIL;
-		else if (entity && (entity.bodyState === StatusState_default.BodyState.SLEEP || entity.bodyState === StatusState_default.BodyState.STONE)) message = MSI$8.PACKAGEITEM_SLEEPSTONECURSEFAIL;
+		if (Trade_default.__active) message = MSI$9.CANT_USE_WHEN_OPENED_EXCHANGEWND;
+		else if (entity && entity.action === entity.ACTION.DIE) message = MSI$9.SWAP_EQUIPITEM_FAIL_DEAD;
+		else if (entity && entity.effectState & StatusState_default.EffectState.HIDE) message = MSI$9.PACKAGEITEM_BURROWFAIL;
+		else if (entity && (entity.bodyState === StatusState_default.BodyState.SLEEP || entity.bodyState === StatusState_default.BodyState.STONE)) message = MSI$9.PACKAGEITEM_SLEEPSTONECURSEFAIL;
 		if (message) {
 			ChatBox_default.addText(DB.getMessage(message), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			return;
@@ -460445,7 +460445,7 @@ var init_SelectPackageItemBox = __esmMin((() => {
 		closePrompt();
 		_box = null;
 		_tabs$1 = [];
-		_selected$2 = -1;
+		_selected$3 = -1;
 		if (this.__loaded) this.showName(null);
 	};
 	SelectPackageItemBox_default = UIManager.addComponent(SelectPackageItemBox);
@@ -460550,7 +460550,7 @@ function addRouletteIcon() {
 		if (_iconBtn) _iconBtn.style.backgroundImage = `url(${data})`;
 	});
 }
-var Roulette, _preferences$11, _rouletteInfo, _isSpinning, _responseTimeout, _iconBtn, Roulette_default;
+var Roulette, _preferences$12, _rouletteInfo, _isSpinning, _responseTimeout, _iconBtn, Roulette_default;
 var init_Roulette$1 = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -460568,7 +460568,7 @@ var init_Roulette$1 = __esmMin((() => {
 	* Render HTML
 	*/
 	Roulette.render = () => Roulette_default$2;
-	_preferences$11 = Preferences.get("Roulette", {
+	_preferences$12 = Preferences.get("Roulette", {
 		x: 200,
 		y: 200,
 		show: false
@@ -460607,9 +460607,9 @@ var init_Roulette$1 = __esmMin((() => {
 	* Once append to the DOM
 	*/
 	Roulette.onAppend = function onAppend() {
-		this._host.style.top = Math.min(Math.max(0, _preferences$11.y), Renderer.height - this._host.offsetHeight) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$11.x), Renderer.width - this._host.offsetWidth) + "px";
-		if (!_preferences$11.show) this._host.style.display = "none";
+		this._host.style.top = Math.min(Math.max(0, _preferences$12.y), Renderer.height - this._host.offsetHeight) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$12.x), Renderer.width - this._host.offsetWidth) + "px";
+		if (!_preferences$12.show) this._host.style.display = "none";
 		if (ROConfig.enableRoulette === false) return;
 		if (PacketVerManager_default.value < 20141008) return;
 		addRouletteIcon();
@@ -460623,10 +460623,10 @@ var init_Roulette$1 = __esmMin((() => {
 			_iconBtn.remove();
 			_iconBtn = null;
 		}
-		_preferences$11.show = this._host.style.display !== "none";
-		_preferences$11.x = parseInt(this._host.style.left, 10);
-		_preferences$11.y = parseInt(this._host.style.top, 10);
-		_preferences$11.save();
+		_preferences$12.show = this._host.style.display !== "none";
+		_preferences$12.x = parseInt(this._host.style.left, 10);
+		_preferences$12.y = parseInt(this._host.style.top, 10);
+		_preferences$12.save();
 	};
 	/**
 	* Open Roulette Window
@@ -461741,7 +461741,7 @@ function message$2(id) {
 * @param {number} itemId
 * @return {string}
 */
-function itemName$3(itemId) {
+function itemName$4(itemId) {
 	const info = DB.getItemInfo(itemId);
 	if (!info || info === DB.getItemInfo(-1)) return "";
 	return info.identifiedDisplayName || "";
@@ -461889,7 +461889,7 @@ var init_PrivateAirship = __esmMin((() => {
 		let row = 0;
 		for (let i = 0; i < items.length; i++) {
 			const itemId = items[i];
-			const name = itemName$3(itemId);
+			const name = itemName$4(itemId);
 			if (!name) continue;
 			row++;
 			const button = document.createElement("div");
@@ -463025,7 +463025,7 @@ function renderSearchView() {
 	const root = Navigation$1.getRoot && Navigation$1.getRoot();
 	if (!root) return;
 	const summary = root.querySelector(".summary");
-	summary.textContent = _searchText ? formatNumber$1(getWindowMessage(MSI$14.SEARCH_02, "Search result[%d]"), _paths.length) : getWindowMessage(MSI$14.SEARCH_01, "Search result");
+	summary.textContent = _searchText ? formatNumber$1(getWindowMessage(MSI$15.SEARCH_02, "Search result[%d]"), _paths.length) : getWindowMessage(MSI$15.SEARCH_01, "Search result");
 	fillNaviList(root.querySelector(".road-list"), routeGroupRows(_paths, _states), _selectedPath, (index) => {
 		selectRoute(index);
 	});
@@ -463211,10 +463211,10 @@ function initSearchType(root) {
 	const label = combo.querySelector(".combo-label");
 	const list = combo.querySelector(".combo-list");
 	const options = [
-		MSI$14.ALL,
-		MSI$14.MAP,
-		MSI$14.NPC,
-		MSI$14.MOB
+		MSI$15.ALL,
+		MSI$15.MAP,
+		MSI$15.NPC,
+		MSI$15.MOB
 	].map((id) => getWindowMessage(id));
 	list.textContent = "";
 	options.forEach((text, index) => {
@@ -463604,10 +463604,10 @@ function setSearchType(type) {
 	const root = Navigation$1.getRoot && Navigation$1.getRoot();
 	const label = root && root.querySelector(".search-type .combo-label");
 	if (label) label.textContent = getWindowMessage([
-		MSI$14.ALL,
-		MSI$14.MAP,
-		MSI$14.NPC,
-		MSI$14.MOB
+		MSI$15.ALL,
+		MSI$15.MAP,
+		MSI$15.NPC,
+		MSI$15.MOB
 	][type]) || "";
 }
 var PRIVATE_AIRSHIP_PACKETVER, Navigation$1, TRANSPARENT_PIXEL, NAV_WINDOW_WIDTH, NAV_WINDOW_HEIGHT, NAV_MINIMIZED_WIDTH, NAV_MINIMIZED_HEIGHT, NAV_CLAMP_MINIMIZED_WIDTH, DISPLAY, MSI_WINDOW, NAVI_ICON_FILES, _spritePreviewCache, SPRITE_BOX, SPRITE_INTERVAL, SPRITE_ORIGIN_X, SPRITE_ORIGIN_Y, SPRITE_2D_LIFT, _map, _ctx$2, _path, _pathUpdateLock, _pathFindingWorker, _mapData, _targetData, _finalTargetData, _pendingSameMapResult, _replayTarget, _selectedRoadIconIndex, _documentClickHandler, _isMinimized, _loadingMapName, _navigationFootstepOwnerAID, _navigationFootstepEffectID, _navigationFootstepKey, _navigationFootstepMap, _navigationFootstepMarkers, _lastPublishedNavigationRouteKey, _currentSegmentRequestKey, _pendingSegmentRequestKey, _navigationBacktrackRecalculateTick, _navigationBacktrackRecalculateThrottle, _displayMode, _searchType$1, _searchText, _naviInfos, _naviInfosKey, _states, _paths, _selectedPath, _selectedPathNode, _currentState, _routeCtx, _closePrompt, _allowServices, _interfaceImages, _previewMapImage, _previewMapName, WALK_NAV_LINK_TYPES, SERVICE_NAV_LINK_TYPES, Navigation_default;
@@ -463746,7 +463746,7 @@ var init_Navigation = __esmMin((() => {
 		routeCanvas.height = NAV_WINDOW_HEIGHT;
 		_routeCtx = routeCanvas.getContext("2d");
 		root.querySelector(".route-view").appendChild(routeCanvas);
-		const title = getWindowMessage(MSI$14.NAVI, "Navigation");
+		const title = getWindowMessage(MSI$15.NAVI, "Navigation");
 		root.querySelector(".titlebar .title").textContent = title;
 		root.querySelector(".mini-title").textContent = title;
 		const bind = (selector, handler, tip) => {
@@ -464458,7 +464458,7 @@ var init_Navigation = __esmMin((() => {
 	Navigation$1.onClose = function onClose() {
 		if (_finalTargetData && _displayMode === DISPLAY.ROUTE) {
 			if (_closePrompt) return;
-			_closePrompt = UIManager.showPromptBox(getWindowMessage(MSI$14.GOEXIT, "Do you want to end navigation?"), "ok", "cancel", () => {
+			_closePrompt = UIManager.showPromptBox(getWindowMessage(MSI$15.GOEXIT, "Do you want to end navigation?"), "ok", "cancel", () => {
 				_closePrompt = null;
 				this.resetNavigationState({ keepSearch: true });
 				_displayMode = DISPLAY.SEARCH;
@@ -464483,7 +464483,7 @@ var init_CaptchaAnswer$1 = __esmMin((() => {
 	CaptchaAnswer_default$1 = ":host {\r\n	position: absolute;\r\n	width: 340px;\r\n	height: 290px;\r\n}\r\n\r\n#CaptchaAnswer {\r\n	width: 100%;\r\n	height: 100%;\r\n	background-color: rgba(255, 255, 255, 0.85);\r\n}\r\n\r\n#CaptchaAnswer .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaAnswer .titlebar {\r\n	width: 340px;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n\r\n#CaptchaAnswer .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#CaptchaAnswer .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	display: inline-block;\r\n	width: 32px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#CaptchaAnswer .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n\r\n#CaptchaAnswer .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n\r\n#CaptchaAnswer .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaAnswer .container {\r\n	padding: 10px;\r\n	text-align: center;\r\n}\r\n\r\n#CaptchaAnswer .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: 0;\r\n	margin-left: 5px;\r\n}\r\n\r\n#CaptchaAnswer .preview_box {\r\n	width: 220px;\r\n	height: 90px;\r\n	border: 1px solid #999;\r\n	margin: 0 auto 10px auto;\r\n	background-color: transparent;\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	overflow: hidden;\r\n}\r\n\r\n#CaptchaAnswer .preview_box img {\r\n	max-width: 100%;\r\n	max-height: 100%;\r\n}\r\n\r\n#CaptchaAnswer input[type='text'].answer_input {\r\n	width: 150px;\r\n	margin-right: 5px;\r\n	border: 1px solid #7f9db9;\r\n}\r\n\r\n#CaptchaAnswer .controls {\r\n	display: flex;\r\n	justify-content: center;\r\n	align-items: center;\r\n}\r\n\r\n#CaptchaAnswer .image_container {\r\n	width: 260px;\r\n	height: 100px;\r\n	margin: 10px auto;\r\n	background-color: #000;\r\n	border: 1px solid #333;\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	position: relative;\r\n	overflow: hidden;\r\n}\r\n\r\n#CaptchaAnswer .status {\r\n	display: flex;\r\n	justify-content: center;\r\n	gap: 80px;\r\n}\r\n\r\n#CaptchaAnswer .image_container img {\r\n	max-width: 100%;\r\n	max-height: 100%;\r\n}\r\n\r\n#CaptchaAnswer .timer_bar_bg {\r\n	width: 260px;\r\n	height: 30px;\r\n	background-color: #ccc;\r\n	margin: 5px auto;\r\n	border: 1px solid #999;\r\n}\r\n\r\n#CaptchaAnswer .timer_bar_fill {\r\n	width: 100%;\r\n	height: 100%;\r\n	background-color: #f00;\r\n}\r\n\r\n#CaptchaAnswer .answer_field {\r\n	width: 180px;\r\n	margin-right: 5px;\r\n}\r\n\r\n#CaptchaAnswer .message {\r\n	margin-bottom: 10px;\r\n}\r\n\r\n#CaptchaAnswer .message,\r\n#CaptchaAnswer .retry_count,\r\n#CaptchaAnswer .timer_text {\r\n	font-size: 12px;\r\n	font-weight: bold;\r\n}\r\n\r\n#CaptchaAnswer .retry_count {\r\n	color: rgb(130, 0, 0);\r\n}\r\n\r\n#CaptchaAnswer .timer_text {\r\n	color: rgb(0, 0, 130);\r\n}\r\n\r\n#CaptchaAnswer .error_text {\r\n	display: inline-block;\r\n	min-width: 15px;\r\n	min-height: 15px;\r\n	font-weight: normal;\r\n	color: red;\r\n}\r\n";
 }));
 // src/UI/Components/Captcha/CaptchaAnswer.js
-var CaptchaAnswer, _preferences$10, timer, CaptchaAnswer_default;
+var CaptchaAnswer, _preferences$11, timer, CaptchaAnswer_default;
 var init_CaptchaAnswer = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
@@ -464494,7 +464494,7 @@ var init_CaptchaAnswer = __esmMin((() => {
 	init_CaptchaAnswer$2();
 	init_CaptchaAnswer$1();
 	CaptchaAnswer = new GUIComponent("CaptchaAnswer", CaptchaAnswer_default$1);
-	_preferences$10 = Preferences.get("CaptchaAnswer", {
+	_preferences$11 = Preferences.get("CaptchaAnswer", {
 		x: 230,
 		y: 295
 	}, 2);
@@ -464525,8 +464525,8 @@ var init_CaptchaAnswer = __esmMin((() => {
 	* Append to DOM
 	*/
 	CaptchaAnswer.onAppend = function onAppend() {
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$10.y), Renderer.height - this._host.offsetHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$10.x), Renderer.width - this._host.offsetWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$11.y), Renderer.height - this._host.offsetHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$11.x), Renderer.width - this._host.offsetWidth)}px`;
 	};
 	/**
 	* Set Image
@@ -464580,9 +464580,9 @@ var init_CaptchaAnswer = __esmMin((() => {
 	* Remove data from UI
 	*/
 	CaptchaAnswer.onRemove = function onRemove() {
-		_preferences$10.y = parseInt(this._host.style.top, 10);
-		_preferences$10.x = parseInt(this._host.style.left, 10);
-		_preferences$10.save();
+		_preferences$11.y = parseInt(this._host.style.top, 10);
+		_preferences$11.x = parseInt(this._host.style.left, 10);
+		_preferences$11.save();
 		const root = this.getRoot();
 		const imageContainer = root.querySelector(".image_container");
 		if (imageContainer) imageContainer.innerHTML = "";
@@ -464614,7 +464614,7 @@ var init_CaptchaPreview$1 = __esmMin((() => {
 	CaptchaPreview_default$1 = ":host {\r\n	position: absolute;\r\n	width: 220px;\r\n	height: 107px;\r\n}\r\n\r\n#CaptchaPreview {\r\n	width: 100%;\r\n	height: 100%;\r\n	background-color: #ffffff;\r\n	border-radius: 3px;\r\n}\r\n\r\n#CaptchaPreview .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaPreview .titlebar {\r\n	width: 220px;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n\r\n#CaptchaPreview .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#CaptchaPreview .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	display: inline-block;\r\n	width: 32px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#CaptchaPreview .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n\r\n#CaptchaPreview .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n\r\n#CaptchaPreview .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaPreview .preview_box {\r\n	width: 220px;\r\n	height: 90px;\r\n	background-color: transparent;\r\n	overflow: hidden;\r\n}\r\n\r\n#CaptchaPreview .preview_box img {\r\n	max-width: 100%;\r\n	max-height: 100%;\r\n}\r\n";
 }));
 // src/UI/Components/Captcha/CaptchaPreview.js
-var CaptchaPreview, _preferences$9, CaptchaPreview_default;
+var CaptchaPreview, _preferences$10, CaptchaPreview_default;
 var init_CaptchaPreview = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
@@ -464624,7 +464624,7 @@ var init_CaptchaPreview = __esmMin((() => {
 	init_CaptchaPreview$2();
 	init_CaptchaPreview$1();
 	CaptchaPreview = new GUIComponent("CaptchaPreview", CaptchaPreview_default$1);
-	_preferences$9 = Preferences.get("CaptchaPreview", {
+	_preferences$10 = Preferences.get("CaptchaPreview", {
 		x: 230,
 		y: 295
 	}, 2);
@@ -464641,16 +464641,16 @@ var init_CaptchaPreview = __esmMin((() => {
 	* Append to DOM
 	*/
 	CaptchaPreview.onAppend = function onAppend() {
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$9.y), Renderer.height - this._host.offsetHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$9.x), Renderer.width - this._host.offsetWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$10.y), Renderer.height - this._host.offsetHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$10.x), Renderer.width - this._host.offsetWidth)}px`;
 	};
 	/**
 	* Remove data from UI
 	*/
 	CaptchaPreview.onRemove = function onRemove() {
-		_preferences$9.y = parseInt(this._host.style.top, 10);
-		_preferences$9.x = parseInt(this._host.style.left, 10);
-		_preferences$9.save();
+		_preferences$10.y = parseInt(this._host.style.top, 10);
+		_preferences$10.x = parseInt(this._host.style.left, 10);
+		_preferences$10.save();
 		const previewBox = this.getRoot().querySelector(".preview_box");
 		if (previewBox) previewBox.innerHTML = "";
 	};
@@ -464681,7 +464681,7 @@ var init_Clan$2 = __esmMin((() => {
 	Clan_default$1 = ":host {\r\n	top: 150px;\r\n	left: 150px;\r\n	width: 400px;\r\n	height: 317px;\r\n}\r\n\r\n#Clan {\r\n	position: absolute;\r\n	width: 400px;\r\n	height: 317px;\r\n}\r\n\r\n#Clan .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n\r\n#Clan .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#Clan .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n\r\n#Clan .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#Clan .panel {\r\n	background-color: white;\r\n	padding-right: 2px;\r\n}\r\n\r\n#Clan .content {\r\n	position: relative;\r\n	box-sizing: border-box;\r\n	overflow-y: auto;\r\n	padding: 2px;\r\n	border-top: 1px solid #c6c6c6;\r\n	height: 250px;\r\n}\r\n\r\n#Clan .tabs {\r\n	height: 23px;\r\n	background-color: #b5b6b5;\r\n	white-space: nowrap;\r\n}\r\n\r\n#Clan .tabs button.active {\r\n	background-color: #fff;\r\n}\r\n\r\n#Clan .tabs button {\r\n	width: 64px;\r\n	height: 23px;\r\n	margin-left: 1px;\r\n	margin-right: 1px;\r\n	margin-top: 1px;\r\n	padding: 0;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n	white-space: nowrap;\r\n	background-color: #cecece;\r\n	border: 0px;\r\n	padding: 3px;\r\n}\r\n\r\n#Clan .footer {\r\n	width: 100%;\r\n	height: 27px;\r\n	background-repeat: repeat-x;\r\n	background-color: transparent;\r\n	position: relative;\r\n	border-radius: 0px 0px 3px 3px;\r\n}\r\n\r\n#Clan .footer .btn_ok {\r\n	display: none;\r\n	position: absolute;\r\n	bottom: 4px;\r\n	right: 4px;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n}\r\n\r\n/*\r\n * Clan Info CSS\r\n */\r\n#Clan .content.info .exp,\r\n#Clan .content.info .emblem,\r\n#Clan .content.info .tax,\r\n#Clan .content.info .ally,\r\n#Clan .content.info .ally_list,\r\n#Clan .content.info .hostile,\r\n#Clan .content.info .hostile_list {\r\n	position: absolute;\r\n	left: 201px;\r\n}\r\n\r\n#Clan .content.info .name {\r\n	position: absolute;\r\n	left: 9px;\r\n	top: 13px;\r\n}\r\n\r\n#Clan .content.info .level {\r\n	position: absolute;\r\n	left: 9px;\r\n	top: 28px;\r\n}\r\n\r\n#Clan .content.info .master {\r\n	position: absolute;\r\n	left: 9px;\r\n	top: 45px;\r\n}\r\n\r\n#Clan .content.info .members {\r\n	position: absolute;\r\n	left: 9px;\r\n	top: 61px;\r\n}\r\n\r\n#Clan .content.info .territory {\r\n	position: absolute;\r\n	left: 9px;\r\n	top: 77px;\r\n}\r\n\r\n#Clan .content.info .clan_illust {\r\n	position: absolute;\r\n	left: 9px;\r\n	top: 99px;\r\n	width: 180px;\r\n	height: 134px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#Clan .content.info .members ui-button {\r\n	margin-left: 5px;\r\n	vertical-align: -4px;\r\n	border: none;\r\n	width: 15px;\r\n	height: 15px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n#Clan .content.info .emblem {\r\n	position: absolute;\r\n	left: 201px;\r\n	top: 37px;\r\n}\r\n\r\n#Clan .content.info .ally {\r\n	position: absolute;\r\n	left: 201px;\r\n	top: 99px;\r\n}\r\n\r\n#Clan .content.info .ally_list {\r\n	position: absolute;\r\n	left: 201px;\r\n	top: 114px;\r\n	white-space: pre;\r\n	width: 168px;\r\n	height: 48px;\r\n	background: #cecece;\r\n}\r\n\r\n#Clan .content.info .hostile {\r\n	position: absolute;\r\n	left: 201px;\r\n	top: 173px;\r\n}\r\n\r\n#Clan .content.info .hostile_list {\r\n	position: absolute;\r\n	left: 201px;\r\n	top: 188px;\r\n	white-space: pre;\r\n	width: 168px;\r\n	height: 48px;\r\n	background: #cecece;\r\n}\r\n\r\n#Clan .content.info .ally_list div,\r\n#Clan .content.info .hostile_list div {\r\n	padding: 2px;\r\n}\r\n\r\n#Clan .content.info .ally_list div.active,\r\n#Clan .content.info .hostile_list div.active {\r\n	background-color: #739eef;\r\n	padding: 2px;\r\n}\r\n\r\n#Clan .content.info .emblem_container {\r\n	width: 24px;\r\n	height: 24px;\r\n	position: absolute;\r\n	top: 29px;\r\n	left: 300px;\r\n	background-color: #709ce7;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#Clan .content.info .emblem_edit {\r\n	position: absolute;\r\n	top: 34px;\r\n	left: 330px;\r\n	width: 42px;\r\n	height: 20px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	overflow: hidden;\r\n}\r\n\r\n#Clan .content.info .emblem_edit input {\r\n	opacity: 0;\r\n}\r\n";
 }));
 // src/UI/Components/Clan/Clan.js
-var Clan, _preferences$8, Clan_default;
+var Clan, _preferences$9, Clan_default;
 var init_Clan$1 = __esmMin((() => {
 	init_KeyEventHandler();
 	init_SessionStorage();
@@ -464694,7 +464694,7 @@ var init_Clan$1 = __esmMin((() => {
 	init_Clan$3();
 	init_Clan$2();
 	Clan = new GUIComponent("Clan", Clan_default$1);
-	_preferences$8 = Preferences.get("Clan", {
+	_preferences$9 = Preferences.get("Clan", {
 		x: 150,
 		y: 150
 	}, 1);
@@ -464709,13 +464709,13 @@ var init_Clan$1 = __esmMin((() => {
 		this.ui.hide();
 	};
 	Clan.onAppend = function onAppend() {
-		this._host.style.left = `${_preferences$8.x}px`;
-		this._host.style.top = `${_preferences$8.y}px`;
+		this._host.style.left = `${_preferences$9.x}px`;
+		this._host.style.top = `${_preferences$9.y}px`;
 	};
 	Clan.onRemove = function onRemove() {
-		_preferences$8.x = parseInt(this._host.style.left, 10);
-		_preferences$8.y = parseInt(this._host.style.top, 10);
-		_preferences$8.save();
+		_preferences$9.x = parseInt(this._host.style.left, 10);
+		_preferences$9.y = parseInt(this._host.style.top, 10);
+		_preferences$9.save();
 	};
 	Clan.onShortCut = function onShortCut(key) {
 		if (key.cmd === "TOGGLE") this.toggle();
@@ -466547,7 +466547,7 @@ function onPetEvolveResult(pkt) {
 		case 6: if (PetEvolution._host) PetEvolution._host.style.display = "none";
 	}
 }
-var PetEvolution, currentMaterials, targetEvoPetEggId, _preferences$7, PetEvolution_default;
+var PetEvolution, currentMaterials, targetEvoPetEggId, _preferences$8, PetEvolution_default;
 var init_PetEvolution = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -466566,7 +466566,7 @@ var init_PetEvolution = __esmMin((() => {
 	PetEvolution.render = () => PetEvolution_default$2;
 	currentMaterials = [];
 	targetEvoPetEggId = 0;
-	_preferences$7 = Preferences.get("PetEvolution", {
+	_preferences$8 = Preferences.get("PetEvolution", {
 		x: 200,
 		y: 200,
 		show: true
@@ -466597,17 +466597,17 @@ var init_PetEvolution = __esmMin((() => {
 		const rect = this._host.getBoundingClientRect();
 		const hostHeight = rect.height || 380;
 		const hostWidth = rect.width || 280;
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$7.y), Renderer.height - hostHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$7.x), Renderer.width - hostWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$8.y), Renderer.height - hostHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$8.x), Renderer.width - hostWidth)}px`;
 	};
 	/**
 	* Once remove from body, save user preferences
 	*/
 	PetEvolution.onRemove = function onRemove() {
-		_preferences$7.show = this._host.style.display !== "none";
-		_preferences$7.y = parseInt(this._host.style.top, 10);
-		_preferences$7.x = parseInt(this._host.style.left, 10);
-		_preferences$7.save();
+		_preferences$8.show = this._host.style.display !== "none";
+		_preferences$8.y = parseInt(this._host.style.top, 10);
+		_preferences$8.x = parseInt(this._host.style.left, 10);
+		_preferences$8.save();
 		currentMaterials = [];
 		targetEvoPetEggId = 0;
 	};
@@ -478053,7 +478053,7 @@ function onItemOver$2() {
 	if (item.IsIdentified) overlay.classList.remove("grey");
 	else overlay.classList.add("grey");
 }
-var _preferences$6, ConvertItems, ConvertItems_default;
+var _preferences$7, ConvertItems, ConvertItems_default;
 var init_ConvertItems = __esmMin((() => {
 	init_DBManager();
 	init_ItemInfo();
@@ -478069,7 +478069,7 @@ var init_ConvertItems = __esmMin((() => {
 	init_Elements();
 	init_ConvertItems$2();
 	init_ConvertItems$1();
-	_preferences$6 = Preferences.get("ConvertItems", {
+	_preferences$7 = Preferences.get("ConvertItems", {
 		x: 200,
 		y: 500,
 		height: 8
@@ -478092,7 +478092,7 @@ var init_ConvertItems = __esmMin((() => {
 		root.querySelector(".footer .extend").addEventListener("mousedown", onResize$2);
 		root.querySelector("ui-button.trade").addEventListener("click", onMessageModel);
 		root.querySelector("ui-button.cancel").addEventListener("click", onClose$1);
-		resizeHeight$1(_preferences$6.height);
+		resizeHeight$1(_preferences$7.height);
 		const mainEl = root.querySelector("#ConvertItems");
 		mainEl.addEventListener("drop", onDrop$2);
 		mainEl.addEventListener("dragover", stopPropagation$2);
@@ -478324,8 +478324,8 @@ function onItemDragStart(event) {
 */
 function onToggleSelectAmount$1() {
 	const root = ItemListWindowSelection.getRoot();
-	_preferences$5.select_all = !_preferences$5.select_all;
-	Client.loadFile(DB.INTERFACE_PATH + "checkbox_" + (_preferences$5.select_all ? 1 : 0) + ".bmp", (data) => {
+	_preferences$6.select_all = !_preferences$6.select_all;
+	Client.loadFile(DB.INTERFACE_PATH + "checkbox_" + (_preferences$6.select_all ? 1 : 0) + ".bmp", (data) => {
 		const btn = root.querySelector(".selectall");
 		if (btn) btn.style.backgroundImage = `url(${data})`;
 	});
@@ -478425,7 +478425,7 @@ function onItemOver$1() {
 	if (item.IsIdentified) overlay.classList.remove("grey");
 	else overlay.classList.add("grey");
 }
-var _preferences$5, ItemListWindowSelection, ItemListWindowSelection_default;
+var _preferences$6, ItemListWindowSelection, ItemListWindowSelection_default;
 var init_ItemListWindowSelection = __esmMin((() => {
 	init_DBManager();
 	init_ItemInfo();
@@ -478441,7 +478441,7 @@ var init_ItemListWindowSelection = __esmMin((() => {
 	init_Elements();
 	init_ItemListWindowSelection$2();
 	init_ItemListWindowSelection$1();
-	_preferences$5 = Preferences.get("ItemListWindowSelection", {
+	_preferences$6 = Preferences.get("ItemListWindowSelection", {
 		x: 200,
 		y: 500,
 		height: 8,
@@ -478464,7 +478464,7 @@ var init_ItemListWindowSelection = __esmMin((() => {
 		this.draggable(root.querySelector(".head"));
 		root.querySelector(".footer .extend").addEventListener("mousedown", onResize$1);
 		root.querySelector(".event_selectall").addEventListener("mousedown", onToggleSelectAmount$1);
-		resizeHeight(_preferences$5.height);
+		resizeHeight(_preferences$6.height);
 		const mainEl = root.querySelector("#ItemListWindowSelection");
 		mainEl.addEventListener("drop", onDrop$1);
 		mainEl.addEventListener("dragover", stopPropagation$1);
@@ -478608,7 +478608,7 @@ var init_ItemListWindowSelection = __esmMin((() => {
 		return null;
 	};
 	ItemListWindowSelection.getSelectAll = function getSelectAll() {
-		return _preferences$5.select_all;
+		return _preferences$6.select_all;
 	};
 	ItemListWindowSelection.onItemListWindowSelected = function onItemListWindowSelected() {};
 	ItemListWindowSelection_default = UIManager.addComponent(ItemListWindowSelection);
@@ -478762,7 +478762,7 @@ function localPoint$2(base, event) {
 		y: Math.floor(event.clientY - rect.top)
 	};
 }
-var MSI$7, MERGE_ITEM_ACK, MergeItem, _entries, _columns, _rows, _scrollRow, _size$1, _bitmaps$1, MergeItem_default;
+var MSI$8, MERGE_ITEM_ACK, MergeItem, _entries, _columns, _rows, _scrollRow, _size$2, _bitmaps$1, MergeItem_default;
 var init_MergeItem = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -478778,7 +478778,7 @@ var init_MergeItem = __esmMin((() => {
 	init_Elements();
 	init_MergeItem$2();
 	init_MergeItem$1();
-	MSI$7 = {
+	MSI$8 = {
 		EA2: 183,
 		SELECT_ITEM_TO_MERGE: 2170,
 		MERGE_ITEM_SUCCESS: 2171,
@@ -478797,7 +478797,7 @@ var init_MergeItem = __esmMin((() => {
 	_columns = 5;
 	_rows = 3;
 	_scrollRow = 0;
-	_size$1 = {
+	_size$2 = {
 		width: 195,
 		height: 155
 	};
@@ -478863,7 +478863,7 @@ var init_MergeItem = __esmMin((() => {
 			this._host.style.left = Math.floor(Renderer.width * .5) + "px";
 			this._host.style.top = Math.floor(Renderer.height * .5) + "px";
 			this._fixPositionOverflow();
-		} else this.resize(_size$1.width, _size$1.height);
+		} else this.resize(_size$2.width, _size$2.height);
 	};
 	/**
 	* ID_CANCEL, ID_CLOSE: tell the server and close
@@ -478892,7 +478892,7 @@ var init_MergeItem = __esmMin((() => {
 	MergeItem.requestMerge = function requestMerge() {
 		const indexes = _entries.filter((entry) => entry.checked).map((entry) => entry.index);
 		if (indexes.length < GRID.MIN_SELECTION) {
-			ChatBox_default.addText(DB.getMessage(MSI$7.SELECT_ITEM_TO_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+			ChatBox_default.addText(DB.getMessage(MSI$8.SELECT_ITEM_TO_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
 			return false;
 		}
 		const pkt = new PACKET.CZ.REQ_MERGE_ITEM();
@@ -478909,13 +478909,13 @@ var init_MergeItem = __esmMin((() => {
 	MergeItem.onResult = function onResult(pkt) {
 		switch (pkt.result) {
 			case MERGE_ITEM_ACK.SUCCESS:
-				ChatBox_default.addText(DB.getMessage(MSI$7.MERGE_ITEM_SUCCESS), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.ITEM, "#FFFF64");
+				ChatBox_default.addText(DB.getMessage(MSI$8.MERGE_ITEM_SUCCESS), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.ITEM, "#FFFF64");
 				if (this.__active && pkt.count > 0) InventoryController.updateItem(pkt.index, pkt.count);
 				break;
 			case MERGE_ITEM_ACK.FAILED_NOT_MERGE:
-				ChatBox_default.addText(DB.getMessage(MSI$7.MERGE_ITEM_FAILED_NOT_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+				ChatBox_default.addText(DB.getMessage(MSI$8.MERGE_ITEM_FAILED_NOT_MERGE), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
 				break;
-			case MERGE_ITEM_ACK.FAILED_MAX_COUNT: ChatBox_default.addText(DB.getMessage(MSI$7.MERGE_ITEM_FAILED_MAX_COUNT), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+			case MERGE_ITEM_ACK.FAILED_MAX_COUNT: ChatBox_default.addText(DB.getMessage(MSI$8.MERGE_ITEM_FAILED_MAX_COUNT), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
 		}
 		if (this.__active) this.remove();
 	};
@@ -478949,7 +478949,7 @@ var init_MergeItem = __esmMin((() => {
 			tooltip.style.display = "none";
 			return;
 		}
-		tooltip.textContent = DB.getMessage(MSI$7.EA2).replace("%s", DB.getItemName(item)).replace("%d", item.count || 1);
+		tooltip.textContent = DB.getMessage(MSI$8.EA2).replace("%s", DB.getItemName(item)).replace("%d", item.count || 1);
 		tooltip.style.color = item.IsIdentified ? "white" : "#AAAAAA";
 		tooltip.style.display = "block";
 		const left = Math.max(-3, Math.min(event.clientX, Renderer.width - tooltip.offsetWidth + 3));
@@ -478965,7 +478965,7 @@ var init_MergeItem = __esmMin((() => {
 	*/
 	MergeItem.resize = function resize(width, height) {
 		const fit = fitToGrid(width, height);
-		_size$1 = {
+		_size$2 = {
 			width: fit.width,
 			height: fit.height
 		};
@@ -478988,7 +478988,7 @@ var init_MergeItem = __esmMin((() => {
 			event.preventDefault();
 			const startX = event.clientX;
 			const startY = event.clientY;
-			const start = { ..._size$1 };
+			const start = { ..._size$2 };
 			const onMove = (moveEvent) => {
 				this.resize(start.width + moveEvent.clientX - startX, start.height + moveEvent.clientY - startY);
 			};
@@ -479240,7 +479240,7 @@ function loadTables() {
 		promise: _tables
 	};
 }
-var WIDTH$3, HEIGHT$4, DEFAULT_POSITION$1, ARROWS, ItemParamChange, _preferences$4, _tables, _tablesGeneration, _itemId, _anchor, _placed, ItemParamChange_default;
+var WIDTH$3, HEIGHT$4, DEFAULT_POSITION$1, ARROWS, ItemParamChange, _preferences$5, _tables, _tablesGeneration, _itemId, _anchor, _placed, ItemParamChange_default;
 var init_ItemParamChange = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -479265,7 +479265,7 @@ var init_ItemParamChange = __esmMin((() => {
 	};
 	ItemParamChange = new GUIComponent("ItemParamChange", ItemParamChange_default$1);
 	ItemParamChange.render = () => ItemParamChange_default$2;
-	_preferences$4 = Preferences.get("ItemParamChange", {
+	_preferences$5 = Preferences.get("ItemParamChange", {
 		x: null,
 		y: null
 	}, 1);
@@ -479293,8 +479293,8 @@ var init_ItemParamChange = __esmMin((() => {
 		root.querySelector(".label.def").textContent = DB.getMessage(LABELS.DEF);
 	};
 	ItemParamChange.onAppend = function onAppend() {
-		let x = _preferences$4.x;
-		let y = _preferences$4.y;
+		let x = _preferences$5.x;
+		let y = _preferences$5.y;
 		if (x === null || y === null) {
 			x = _anchor ? Math.round(_anchor.left) : DEFAULT_POSITION$1.x;
 			y = _anchor ? Math.round(_anchor.top) - HEIGHT$4 : DEFAULT_POSITION$1.y;
@@ -479313,9 +479313,9 @@ var init_ItemParamChange = __esmMin((() => {
 		const x = parseInt(this._host.style.left, 10);
 		const y = parseInt(this._host.style.top, 10);
 		if (`${x},${y}` !== _placed) {
-			_preferences$4.x = x;
-			_preferences$4.y = y;
-			_preferences$4.save();
+			_preferences$5.x = x;
+			_preferences$5.y = y;
+			_preferences$5.save();
 		}
 	};
 	/**
@@ -480045,8 +480045,8 @@ function addItemSub(itemMail) {
 			if (box) box.style.display = "none";
 		});
 	}
-	_preferences$3.item_add_email = itemMail;
-	_preferences$3.save();
+	_preferences$4.item_add_email = itemMail;
+	_preferences$4.save();
 	if (inforEl) inforEl.addEventListener("click", (event) => {
 		event.stopImmediatePropagation();
 		if (!validItemMoneyExists()) {
@@ -480071,7 +480071,7 @@ function onItemOut(event) {
 function onItemOver(event) {
 	const root = _root$2();
 	event.stopImmediatePropagation();
-	const item = _preferences$3.item_add_email;
+	const item = _preferences$4.item_add_email;
 	if (!item) return;
 	const overlay = root.querySelector(".container_item .overlay");
 	if (overlay) {
@@ -480086,7 +480086,7 @@ function onItemOver(event) {
 */
 function onItemInfo$1(event) {
 	event.stopImmediatePropagation();
-	const item = _preferences$3.item_add_email;
+	const item = _preferences$4.item_add_email;
 	if (!item) return;
 	if (ItemInfo_default.uid === item.ITID) {
 		ItemInfo_default.remove();
@@ -480113,10 +480113,10 @@ function deleteMail(event) {
 	} else ChatBox_default.addText(DB.getMessage(1105), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 }
 function validItemMoneyExists() {
-	let validItem = _preferences$3.item_add_email.count === 0 && _preferences$3.item_add_email.ITID === 0;
-	validItem = _preferences$3.item_add_email.ITID === void 0 ? true : validItem;
-	let validMoney = _preferences$3.item_add_email.Money === 0;
-	validMoney = _preferences$3.item_add_email.Money === void 0 ? true : validMoney;
+	let validItem = _preferences$4.item_add_email.count === 0 && _preferences$4.item_add_email.ITID === 0;
+	validItem = _preferences$4.item_add_email.ITID === void 0 ? true : validItem;
+	let validMoney = _preferences$4.item_add_email.Money === 0;
+	validMoney = _preferences$4.item_add_email.Money === void 0 ? true : validMoney;
 	return validItem && validMoney;
 }
 function returnMail(event) {
@@ -480150,7 +480150,7 @@ function removeValueItemZeny() {
 	const zenyInput = root.querySelector(".input_zeny_amt");
 	if (zenyInput) zenyInput.value = "";
 }
-var ReadMail, _preferences$3, ReadMail_default;
+var ReadMail, _preferences$4, ReadMail_default;
 var init_ReadMail = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -480170,7 +480170,7 @@ var init_ReadMail = __esmMin((() => {
 	* Store ReadMail items
 	*/
 	ReadMail.list = [];
-	_preferences$3 = Preferences.get("ReadMail", {
+	_preferences$4 = Preferences.get("ReadMail", {
 		x: 0,
 		y: 172,
 		width: 7,
@@ -480217,15 +480217,15 @@ var init_ReadMail = __esmMin((() => {
 	*/
 	ReadMail.onRemove = function OnRemove() {
 		this.list.length = 0;
-		_preferences$3.show = this._host.style.display !== "none";
-		_preferences$3.reduce = false;
-		_preferences$3.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$3.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$3.magnet_top = this.magnet.TOP;
-		_preferences$3.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$3.magnet_left = this.magnet.LEFT;
-		_preferences$3.magnet_right = this.magnet.RIGHT;
-		_preferences$3.save();
+		_preferences$4.show = this._host.style.display !== "none";
+		_preferences$4.reduce = false;
+		_preferences$4.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$4.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$4.magnet_top = this.magnet.TOP;
+		_preferences$4.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$4.magnet_left = this.magnet.LEFT;
+		_preferences$4.magnet_right = this.magnet.RIGHT;
+		_preferences$4.save();
 	};
 	ReadMail.openEmail = function openEmail(inforMail) {
 		ReadMail.remove();
@@ -480247,8 +480247,8 @@ var init_ReadMail = __esmMin((() => {
 	};
 	ReadMail.resetItemZeny = function resetItemZeny() {
 		const root = _root$2();
-		_preferences$3.item_add_email = {};
-		_preferences$3.save();
+		_preferences$4.item_add_email = {};
+		_preferences$4.save();
 		removeValueItemZeny();
 		const infoBox = root.querySelector(".zeny_item_infor_box");
 		if (infoBox) infoBox.remove();
@@ -483065,7 +483065,7 @@ function drawText$1(body, x, y, text, markup = true) {
 function drawCentered(body, y, text) {
 	drawText$1(body, Math.trunc((WIDTH$2 - coloredTextWidth(text)) / 2), y, text);
 }
-var MSI$6, MEMORIAL_STATE, WIDTH$2, HEIGHT$2, BODY_TOP, COMMAND_DESTROY, MemorialDungeon, _destroyButton, MemorialDungeon_default;
+var MSI$7, MEMORIAL_STATE, WIDTH$2, HEIGHT$2, BODY_TOP, COMMAND_DESTROY, MemorialDungeon, _destroyButton, MemorialDungeon_default;
 var init_MemorialDungeon$1 = __esmMin((() => {
 	init_DBManager();
 	init_SessionStorage();
@@ -483079,7 +483079,7 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 	init_Elements();
 	init_MemorialDungeon$3();
 	init_MemorialDungeon$2();
-	MSI$6 = {
+	MSI$7 = {
 		TIME_TYPE2: ["MSI_TIME_TYPE2", 1260],
 		STATE: [
 			["MSI_MEMORIAL_DUN_WAITING", 1337],
@@ -483130,7 +483130,7 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 		root.querySelector(".titlebar .close").addEventListener("click", () => this.hide());
 		this.draggable(root.querySelector(".titlebar"));
 		_destroyButton = createBasicButton({
-			text: msg$1(MSI$6.DESTROY, "Destroy instance"),
+			text: msg$1(MSI$7.DESTROY, "Destroy instance"),
 			width: 125,
 			onClick: () => {
 				if (SessionStorage_default.isPartyLeader) {
@@ -483230,12 +483230,12 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 		body.textContent = "";
 		_destroyButton.element.style.display = SessionStorage_default.isPartyLeader && state === MEMORIAL_STATE.READY ? "" : "none";
 		const label = `^4169E1[${name}]^000000`;
-		drawCentered(body, 30, msg$1(MSI$6.STATE[state], "%s").replace("%s", label));
-		if (state === MEMORIAL_STATE.WAITING) drawCentered(body, Math.trunc(66.5), msg$1(MSI$6.PRIORITY, "%d").replace("%d", queue));
+		drawCentered(body, 30, msg$1(MSI$7.STATE[state], "%s").replace("%s", label));
+		if (state === MEMORIAL_STATE.WAITING) drawCentered(body, Math.trunc(66.5), msg$1(MSI$7.PRIORITY, "%d").replace("%d", queue));
 		else if (state === MEMORIAL_STATE.READY) {
 			if (enterLimitTime) {
-				const time = formatClientTime(msg$1(MSI$6.TIME_TYPE2, "%m/%d %H:%M"), enterLimitTime);
-				const text = msg$1(MSI$6.NOTIFY, "%s").replace("%s", time);
+				const time = formatClientTime(msg$1(MSI$7.TIME_TYPE2, "%m/%d %H:%M"), enterLimitTime);
+				const text = msg$1(MSI$7.NOTIFY, "%s").replace("%s", time);
 				const lines = wrapPixelText(text, 180);
 				if (lines.length > 1) {
 					let y = Math.trunc((HEIGHT$2 - lines.length * 17 - 72) / 2) + 40;
@@ -483247,8 +483247,8 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 			}
 		} else if (state === MEMORIAL_STATE.IN_PROGRESS) {
 			if (destroyTime) {
-				drawText$1(body, 10, 55, msg$1(MSI$6.NOTIFY2, ""), false);
-				drawCentered(body, 75, `^ff0000${formatClientTime(msg$1(MSI$6.TIME_TYPE2, "%m/%d %H:%M"), destroyTime)}^ffffff`);
+				drawText$1(body, 10, 55, msg$1(MSI$7.NOTIFY2, ""), false);
+				drawCentered(body, 75, `^ff0000${formatClientTime(msg$1(MSI$7.TIME_TYPE2, "%m/%d %H:%M"), destroyTime)}^ffffff`);
 			}
 		}
 	};
@@ -483261,7 +483261,7 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 function notice$2([name, id]) {
 	ChatBox_default.addText(DB.getClientMessage(name, id, ""), null, ChatBox_default.FILTER.PUBLIC_LOG, "#FFFF64");
 }
-function refresh$2() {
+function refresh$3() {
 	if (MemorialDungeon_default.ensure()) MemorialDungeon_default.refresh();
 }
 /**
@@ -483274,7 +483274,7 @@ function onSubscriptionInfo(pkt) {
 	info.name = pkt.MemorialDungeonName;
 	info.queue = pkt.PriorityOrderNum;
 	info.state = MEMORIAL_STATE.WAITING;
-	refresh$2();
+	refresh$3();
 }
 /**
 * Subscription notify: a new place in the
@@ -483292,7 +483292,7 @@ function onSubscriptionNotify(pkt) {
 		return;
 	}
 	MemorialDungeon_default.close();
-	notice$2(MSI$5.CANCEL);
+	notice$2(MSI$6.CANCEL);
 }
 /**
 * Dungeon info: ready to enter until the entry
@@ -483307,7 +483307,7 @@ function onInfo(pkt) {
 	info.enterLimitTime = pkt.EnterTimeOutDate;
 	const previous = info.state;
 	info.state = pkt.EnterTimeOutDate ? MEMORIAL_STATE.READY : MEMORIAL_STATE.IN_PROGRESS;
-	if (info.state !== previous || previous !== MEMORIAL_STATE.IN_PROGRESS || MemorialDungeon_default.windowOpen) refresh$2();
+	if (info.state !== previous || previous !== MEMORIAL_STATE.IN_PROGRESS || MemorialDungeon_default.windowOpen) refresh$3();
 }
 /**
 * Dungeon notify: a new entry deadline, or the end
@@ -483322,13 +483322,13 @@ function onNotify$1(pkt) {
 	info.enterLimitTime = time;
 	info.state = time ? MEMORIAL_STATE.READY : MEMORIAL_STATE.IN_PROGRESS;
 	if (pkt.Type === NOTIFY.NOTIFY) {
-		if (previous !== info.state || time || MemorialDungeon_default.windowOpen) refresh$2();
+		if (previous !== info.state || time || MemorialDungeon_default.windowOpen) refresh$3();
 		return;
 	}
 	MemorialDungeon_default.close();
-	if (pkt.Type === NOTIFY.LIVE_TIMEOUT) notice$2(MSI$5.LIVE_TIME_OUT);
-	else if (pkt.Type === NOTIFY.ENTER_TIMEOUT) notice$2(MSI$5.ENTER_TIME_OUT);
-	else if (pkt.Type === NOTIFY.DESTROY_REQUEST) notice$2(MSI$5.DESTROY_REQUEST);
+	if (pkt.Type === NOTIFY.LIVE_TIMEOUT) notice$2(MSI$6.LIVE_TIME_OUT);
+	else if (pkt.Type === NOTIFY.ENTER_TIMEOUT) notice$2(MSI$6.ENTER_TIME_OUT);
+	else if (pkt.Type === NOTIFY.DESTROY_REQUEST) notice$2(MSI$6.DESTROY_REQUEST);
 }
 /**
 * Initialize
@@ -483339,14 +483339,14 @@ function MemorialDungeonEngine() {
 	Network.hookPacket(PACKET.ZC.MEMORIALDUNGEON_INFO, onInfo);
 	Network.hookPacket(PACKET.ZC.MEMORIALDUNGEON_NOTIFY, onNotify$1);
 }
-var MSI$5, NOTIFY;
+var MSI$6, NOTIFY;
 var init_MemorialDungeon = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
 	init_PacketStructure();
 	init_ChatBox();
 	init_MemorialDungeon$1();
-	MSI$5 = {
+	MSI$6 = {
 		CANCEL: ["MSI_MEMORIAL_DUN_CANCEL", 1345],
 		LIVE_TIME_OUT: ["MSI_MEMORIAL_DUN_LIVE_TIME_OUT", 1346],
 		ENTER_TIME_OUT: ["MSI_MEMORIAL_DUN_ENTER_TIME_OUT", 1347],
@@ -483699,7 +483699,7 @@ var init_NpcStore$2 = __esmMin((() => {
 // src/UI/Components/NpcStore/NpcStore.css?raw
 var NpcStore_default$1;
 var init_NpcStore$1 = __esmMin((() => {
-	NpcStore_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#NpcStore {\r\n	position: absolute;\r\n	top: 0px;\r\n	left: 0px;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n#NpcStore .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n	text-shadow: 1px 1px white;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n#NpcStore .titlebar .text {\r\n	position: relative;\r\n	top: 2px;\r\n	left: 15px;\r\n	white-space: nowrap;\r\n}\r\n#NpcStore .footer {\r\n	width: 100%;\r\n	height: 27px;\r\n	background-repeat: repeat-x;\r\n	background-color: transparent;\r\n	position: relative;\r\n	border-radius: 0px 0px 3px 3px;\r\n}\r\n#NpcStore .resize {\r\n	position: absolute;\r\n	right: 1px;\r\n	bottom: 1px;\r\n	width: 13px;\r\n	height: 13px;\r\n}\r\n#NpcStore .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	margin: 0;\r\n}\r\n#NpcStore .selectall {\r\n	display: inline-block;\r\n	vertical-align: 2px;\r\n	width: 10px;\r\n	height: 10px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n#NpcStore .ask_quantity {\r\n	padding-top: 7px;\r\n	padding-left: 20px;\r\n}\r\n\r\n/* Rows as the client draws them: slot frames from (40, 17), 32px apart */\r\n#NpcStore .container {\r\n	padding-left: 40px;\r\n	border-right: 1px solid #ccc;\r\n	background: white;\r\n	background-repeat: repeat-y;\r\n	padding-right: 2px;\r\n	padding-top: 0;\r\n	padding-bottom: 10px;\r\n}\r\n#NpcStore .content {\r\n	overflow-y: auto;\r\n	overflow-x: hidden;\r\n	width: 100%;\r\n	height: 100%;\r\n	min-height: 65px;\r\n	background-color: transparent;\r\n	background-repeat: repeat-y;\r\n	background-attachment: local;\r\n}\r\n#NpcStore .content.contentAvailable {\r\n	background-repeat: repeat;\r\n	overflow-y: unset;\r\n}\r\n#NpcStore .content .item {\r\n	display: block;\r\n	position: relative;\r\n	height: 28px;\r\n	padding-top: 4px;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n}\r\n\r\n#NpcStore .content .item.selected {\r\n	background-color: #346ae180;\r\n}\r\n#NpcStore .content .item.itemAvailable {\r\n	display: block;\r\n	float: left;\r\n	width: 28px;\r\n	position: relative;\r\n	height: 28px;\r\n	padding-top: 4px;\r\n}\r\n#NpcStore .content .item.itemAvailable.selected {\r\n	background-color: transparent;\r\n}\r\n\r\n#NpcStore .content .item .icon {\r\n	position: absolute;\r\n	top: 4px;\r\n	left: 4px;\r\n	width: 24px;\r\n	height: 24px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#NpcStore .content .item .amount {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	top: 19px;\r\n	left: 18px;\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n	text-align: left;\r\n	text-shadow:\r\n		1px 0 white,\r\n		-1px 0 white,\r\n		0 1px white,\r\n		0 -1px white;\r\n}\r\n#NpcStore .content .item .amount.wide {\r\n	left: 4px;\r\n}\r\n/* Buying stores: \"%d ea.\" ends where \"  100,000,000Z\" (81px) would start before\r\n   width - 18, so the price never runs into it (as the vendor shop paints it) */\r\n#NpcStore .content .item .amount.amountBuying {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	top: 12px;\r\n	left: auto;\r\n	font-size: 12px;\r\n	right: calc(100% - 141px);\r\n	line-height: 16px;\r\n	text-align: right;\r\n	text-shadow: -1px -1px white;\r\n	color: red;\r\n}\r\n#NpcStore .content .item .name {\r\n	position: absolute;\r\n	top: 12px;\r\n	left: 36px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	/* The shadowed text: a #E0E0E0 copy 1px right and down */\r\n	text-shadow: 1px 1px #e0e0e0;\r\n}\r\n/* Two lines start lineHeight / 2 higher and sit 13px apart */\r\n#NpcStore .content .item .name.wrapped {\r\n	top: 6px;\r\n}\r\n#NpcStore .content .item .name.wrapped > div {\r\n	height: 13px;\r\n}\r\n/* Fixed x whether the scroll bar shows or not: the price ends at 251 and the\r\n   \"Z\" at width - 18 = 262 (rows start at 40, so 211 and 222 into the row) */\r\n#NpcStore .content .item .price {\r\n	position: absolute;\r\n	top: 12px;\r\n	right: calc(100% - 211px);\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-align: right;\r\n}\r\n/* \" 45 Zeny\" ends at width - 18 */\r\n#NpcStore .content .item .price.zeny {\r\n	right: calc(100% - 222px);\r\n}\r\n#NpcStore .content .item .unity {\r\n	position: absolute;\r\n	top: 12px;\r\n	right: calc(100% - 222px);\r\n	width: 10px;\r\n	line-height: 16px;\r\n	text-align: right;\r\n}\r\n\r\n/* The market shop (markets): slot frames from (30, 17), name at 70, price still at width - 18 */\r\n#NpcStore .InputWindow.market .container {\r\n	padding-left: 30px;\r\n}\r\n#NpcStore .InputWindow.market .content .item .name {\r\n	left: 40px;\r\n}\r\n#NpcStore .InputWindow.market .content .item .price {\r\n	right: calc(100% - 221px);\r\n}\r\n#NpcStore .InputWindow.market .content .item .unity {\r\n	right: calc(100% - 232px);\r\n}\r\n\r\n#NpcStore .footer .total,\r\n#NpcStore .footer .totalP,\r\n#NpcStore .footer .cashuser {\r\n	padding-left: 10px;\r\n	padding-top: 8px;\r\n}\r\n#NpcStore .footer .total,\r\n#NpcStore .footer .totalP,\r\n#NpcStore .footer .limitZeny {\r\n	padding-left: 10px;\r\n	padding-top: 8px;\r\n}\r\n#NpcStore .InputWindow,\r\n#NpcStore .OutputWindow,\r\n#NpcStore .AvailableItemsWindow,\r\n#NpcStore .PurchaseResult {\r\n	width: 280px;\r\n	position: absolute;\r\n	z-index: 50;\r\n	pointer-events: auto;\r\n}\r\n#NpcStore .btn.buy,\r\n#NpcStore .btn.sell {\r\n	position: absolute;\r\n	top: 4px;\r\n	right: 62px;\r\n}\r\n#NpcStore .btn.ok {\r\n	position: absolute;\r\n	top: 4px;\r\n	right: 20px;\r\n}\r\n#NpcStore .btn.cancel {\r\n	position: absolute;\r\n	top: 4px;\r\n	right: 15px;\r\n}\r\n\r\n#NpcStore .content .item .nameOverlay {\r\n	position: relative;\r\n	display: none;\r\n	top: -17px;\r\n	left: 0px;\r\n	background-color: rgba(0, 0, 0, 0.6);\r\n	text-shadow: 1px 1px black;\r\n	color: white;\r\n	padding: 5px;\r\n	white-space: nowrap;\r\n	font-size: 0.6rem;\r\n}\r\n#NpcStore .content .item:hover .nameOverlay {\r\n	display: table;\r\n}\r\n#NpcStore .content .item .nameOverlay {\r\n	display: none;\r\n}\r\n\r\n#NpcStore .content .item .currency_icon {\r\n	position: absolute;\r\n	top: 4px;\r\n	left: 170px;\r\n	width: 24px;\r\n	height: 24px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#NpcStore .content .item .currency_amount {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	top: 12px;\r\n	right: calc(100% - 215px);\r\n	line-height: 16px;\r\n	text-align: left;\r\n	text-shadow: -1px -1px white;\r\n}\r\n#NpcStore .content .item .currency_nameOverlay {\r\n	position: relative;\r\n	display: none;\r\n	top: -17px;\r\n	left: 0px;\r\n	background-color: rgba(0, 0, 0, 0.6);\r\n	text-shadow: 1px 1px black;\r\n	color: white;\r\n	padding: 5px;\r\n	white-space: nowrap;\r\n	font-size: 0.6rem;\r\n}\r\n#NpcStore .content .item:hover .currency_nameOverlay {\r\n	display: table;\r\n}\r\n#NpcStore .content .item .currency_nameOverlay {\r\n	display: none;\r\n}\r\n";
+	NpcStore_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#NpcStore {\r\n	position: absolute;\r\n	top: 0px;\r\n	left: 0px;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n#NpcStore .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n	text-shadow: 1px 1px white;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n#NpcStore .titlebar .text {\r\n	position: relative;\r\n	top: 2px;\r\n	left: 15px;\r\n	white-space: nowrap;\r\n}\r\n#NpcStore .footer {\r\n	width: 100%;\r\n	height: 27px;\r\n	background-repeat: repeat-x;\r\n	background-color: transparent;\r\n	position: relative;\r\n	border-radius: 0px 0px 3px 3px;\r\n}\r\n#NpcStore .resize {\r\n	position: absolute;\r\n	right: 1px;\r\n	bottom: 1px;\r\n	width: 13px;\r\n	height: 13px;\r\n}\r\n#NpcStore .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	margin: 0;\r\n}\r\n#NpcStore .selectall {\r\n	display: inline-block;\r\n	vertical-align: 2px;\r\n	width: 10px;\r\n	height: 10px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	cursor: pointer;\r\n}\r\n#NpcStore .ask_quantity {\r\n	padding-top: 7px;\r\n	padding-left: 20px;\r\n}\r\n\r\n/* Rows as the client draws them: slot frames from (40, 17), 32px apart */\r\n#NpcStore .container {\r\n	padding-left: 40px;\r\n	border-right: 1px solid #ccc;\r\n	background: white;\r\n	background-repeat: repeat-y;\r\n	padding-right: 2px;\r\n	padding-top: 0;\r\n	padding-bottom: 10px;\r\n}\r\n#NpcStore .content {\r\n	overflow-y: auto;\r\n	overflow-x: hidden;\r\n	width: 100%;\r\n	height: 100%;\r\n	min-height: 65px;\r\n	background-color: transparent;\r\n	background-repeat: repeat-y;\r\n	background-attachment: local;\r\n}\r\n#NpcStore .content.contentAvailable {\r\n	background-repeat: repeat;\r\n	overflow-y: unset;\r\n}\r\n#NpcStore .content .item {\r\n	display: block;\r\n	position: relative;\r\n	height: 28px;\r\n	padding-top: 4px;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n}\r\n\r\n#NpcStore .content .item.selected {\r\n	background-color: #346ae180;\r\n}\r\n#NpcStore .content .item.itemAvailable {\r\n	display: block;\r\n	float: left;\r\n	width: 28px;\r\n	position: relative;\r\n	height: 28px;\r\n	padding-top: 4px;\r\n}\r\n#NpcStore .content .item.itemAvailable.selected {\r\n	background-color: transparent;\r\n}\r\n\r\n#NpcStore .content .item .icon {\r\n	position: absolute;\r\n	top: 4px;\r\n	left: 4px;\r\n	width: 24px;\r\n	height: 24px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#NpcStore .content .item .amount {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	top: 19px;\r\n	left: 18px;\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n	text-align: left;\r\n	text-shadow:\r\n		1px 0 white,\r\n		-1px 0 white,\r\n		0 1px white,\r\n		0 -1px white;\r\n}\r\n#NpcStore .content .item .amount.wide {\r\n	left: 4px;\r\n}\r\n/* Buying stores: \"%d ea.\" ends where \"  100,000,000Z\" (81px) would start before\r\n   width - 18, so the price never runs into it (as the vendor shop paints it) */\r\n#NpcStore .content .item .amount.amountBuying {\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	top: 12px;\r\n	left: auto;\r\n	font-size: 12px;\r\n	right: calc(100% - 141px);\r\n	line-height: 16px;\r\n	text-align: right;\r\n	text-shadow: -1px -1px white;\r\n	color: red;\r\n}\r\n#NpcStore .content .item .name {\r\n	position: absolute;\r\n	top: 12px;\r\n	left: 36px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	/* The shadowed text: a #E0E0E0 copy 1px right and down */\r\n	text-shadow: 1px 1px #e0e0e0;\r\n}\r\n/* Two lines start lineHeight / 2 higher and sit 13px apart */\r\n#NpcStore .content .item .name.wrapped {\r\n	top: 6px;\r\n}\r\n#NpcStore .content .item .name.wrapped > div {\r\n	height: 13px;\r\n}\r\n/* Fixed x whether the scroll bar shows or not: the price ends at 251 and the\r\n   \"Z\" at width - 18 = 262 (rows start at 40, so 211 and 222 into the row) */\r\n#NpcStore .content .item .price {\r\n	position: absolute;\r\n	top: 12px;\r\n	right: calc(100% - 211px);\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-align: right;\r\n}\r\n/* \" 45 Zeny\" ends at width - 18 */\r\n#NpcStore .content .item .price.zeny {\r\n	right: calc(100% - 222px);\r\n}\r\n#NpcStore .content .item .unity {\r\n	position: absolute;\r\n	top: 12px;\r\n	right: calc(100% - 222px);\r\n	width: 10px;\r\n	line-height: 16px;\r\n	text-align: right;\r\n}\r\n\r\n/* The market shop (markets): slot frames from (30, 17), name at 70, price still at width - 18 */\r\n#NpcStore .InputWindow.market .container {\r\n	padding-left: 30px;\r\n}\r\n#NpcStore .InputWindow.market .content .item .name {\r\n	left: 40px;\r\n}\r\n#NpcStore .InputWindow.market .content .item .price {\r\n	right: calc(100% - 221px);\r\n}\r\n#NpcStore .InputWindow.market .content .item .unity {\r\n	right: calc(100% - 232px);\r\n}\r\n\r\n#NpcStore .footer .total,\r\n#NpcStore .footer .totalP,\r\n#NpcStore .footer .cashuser {\r\n	padding-left: 10px;\r\n	padding-top: 8px;\r\n}\r\n#NpcStore .footer .total,\r\n#NpcStore .footer .totalP,\r\n#NpcStore .footer .limitZeny {\r\n	padding-left: 10px;\r\n	padding-top: 8px;\r\n}\r\n#NpcStore .InputWindow,\r\n#NpcStore .OutputWindow,\r\n#NpcStore .AvailableItemsWindow,\r\n#NpcStore .PurchaseResult {\r\n	width: 280px;\r\n	position: absolute;\r\n	z-index: 50;\r\n	pointer-events: auto;\r\n}\r\n#NpcStore .btn.buy,\r\n#NpcStore .btn.sell {\r\n	position: absolute;\r\n	top: 4px;\r\n	right: 62px;\r\n}\r\n#NpcStore .btn.ok {\r\n	position: absolute;\r\n	top: 4px;\r\n	right: 20px;\r\n}\r\n#NpcStore .btn.cancel {\r\n	position: absolute;\r\n	top: 4px;\r\n	right: 15px;\r\n}\r\n\r\n#NpcStore .content .item .nameOverlay {\r\n	position: relative;\r\n	display: none;\r\n	top: -17px;\r\n	left: 0px;\r\n	background-color: rgba(0, 0, 0, 0.6);\r\n	text-shadow: 1px 1px black;\r\n	color: white;\r\n	padding: 5px;\r\n	white-space: nowrap;\r\n	font-size: 0.6rem;\r\n}\r\n#NpcStore .content .item:hover .nameOverlay {\r\n	display: table;\r\n}\r\n#NpcStore .content .item .nameOverlay {\r\n	display: none;\r\n}\r\n";
 }));
 // src/UI/Components/NpcStore/NpcStore.js
 /**
@@ -483780,7 +483780,7 @@ function prettyZeny(val, useStyle) {
 * @param {number} width
 * @return {string} html
 */
-function nameHTML$1(item, width) {
+function nameHTML$2(item, width) {
 	const lines = itemNameLines(DB.getItemName(item), width);
 	return `<div class="name${lines.length > 1 ? " wrapped" : ""}">` + lines.map((line) => `<div>${_escapeHTML(line)}</div>`).join("") + `</div>`;
 }
@@ -483826,15 +483826,9 @@ function priceRowNameWidth(content, item) {
 */
 function addItem(content, item) {
 	const it = DB.getItemInfo(item.ITID);
-	const currencyit = DB.getItemInfo(item.currencyITID);
 	const element = content.querySelector(`.item[data-index="${item.index}"]`);
 	let price;
 	let amountText;
-	let currency_item;
-	if (_type === NpcStore.Type.BARTER_MARKET) {
-		currency_item = { ...item };
-		currency_item.ITID = item.currencyITID;
-	}
 	if (item.count === 0) {
 		if (element) element.remove();
 		return;
@@ -483845,16 +483839,13 @@ function addItem(content, item) {
 		if (amountEl) amountEl.textContent = isFinite(item.count) ? item.count + amountText : "";
 		return;
 	}
-	if (!content.classList.contains("contentAvailable") && _type !== NpcStore.Type.BARTER_MARKET && _type !== NpcStore.Type.BARTER_MARKET_EXTENDED) {
+	if (!content.classList.contains("contentAvailable")) {
 		price = prettyZeny(item.price, _type === NpcStore.Type.VENDING_STORE || _type === NpcStore.Type.BUYING_STORE);
 		if ("discountprice" in item && item.price !== item.discountprice) price += " -> " + prettyZeny(item.discountprice);
 		else if ("overchargeprice" in item && item.price !== item.overchargeprice) price += " -> " + prettyZeny(item.overchargeprice);
 		const buyingClass = _type === NpcStore.Type.BUYING_STORE ? " amountBuying" : "";
 		amountText = _type === NpcStore.Type.BUYING_STORE ? " ea." : "";
-		const html = `<div class="item" draggable="${!(_type === NpcStore.Type.BUYING_STORE && content.closest(".InputWindow"))}" data-index="${item.index}"><div class="icon"></div><div class="amount${buyingClass}${wideCount(item.count)}">` + (isFinite(item.count) ? item.count : _type === NpcStore.Type.BUYING_STORE ? 0 : "") + amountText + `</div>` + nameHTML$1(item, priceRowNameWidth(content, item)) + (zenyUnit(content) ? `<div class="price zeny">${price} Zeny</div>` : `<div class="price">${price}</div><div class="unity">Z</div>`) + `</div>`;
-		content.insertAdjacentHTML("beforeend", html);
-	} else if (_type === NpcStore.Type.BARTER_MARKET) {
-		const html = `<div class="item" draggable="true" data-index="${item.index}" data-weight="${item.weight}" data-location="${item.location}" data-viewSprite="${item.viewSprite}"><div class="icon"></div><div class="amount${wideCount(item.count)}">${isFinite(item.count) ? item.count : ""}</div>` + nameHTML$1(item, 100) + `<div class="currency_icon" data-item="${item.currencyITID}"></div><div class="currency_amount">${item.currencyamount}</div><div class="currency_nameOverlay">${_escapeHTML(DB.getItemName(currency_item))} ${item.currencyamount} ea</div></div>`;
+		const html = `<div class="item" draggable="${!(_type === NpcStore.Type.BUYING_STORE && content.closest(".InputWindow"))}" data-index="${item.index}"><div class="icon"></div><div class="amount${buyingClass}${wideCount(item.count)}">` + (isFinite(item.count) ? item.count : _type === NpcStore.Type.BUYING_STORE ? 0 : "") + amountText + `</div>` + nameHTML$2(item, priceRowNameWidth(content, item)) + (zenyUnit(content) ? `<div class="price zeny">${price} Zeny</div>` : `<div class="price">${price}</div><div class="unity">Z</div>`) + `</div>`;
 		content.insertAdjacentHTML("beforeend", html);
 	} else {
 		const html = `<div class="item itemAvailable" draggable="true" data-index="${item.index}"><div class="icon"></div><div class="amount${wideCount(item.count)}">${isFinite(item.count) ? item.count : ""}</div><div class="nameOverlay">${_escapeHTML(DB.getItemName(item))}</div></div>`;
@@ -483862,11 +483853,6 @@ function addItem(content, item) {
 	}
 	Client.loadFile(DB.INTERFACE_PATH + "item/" + (item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName) + ".bmp", function(data) {
 		content.querySelectorAll(`.item[data-index="${item.index}"] .icon`).forEach((icon) => {
-			icon.style.backgroundImage = `url(${data})`;
-		});
-	});
-	Client.loadFile(DB.INTERFACE_PATH + "item/" + (item.IsIdentified ? currencyit.identifiedResourceName : currencyit.unidentifiedResourceName) + ".bmp", function(data) {
-		content.querySelectorAll(`.item[data-index="${item.index}"] .currency_icon`).forEach((icon) => {
 			icon.style.backgroundImage = `url(${data})`;
 		});
 	});
@@ -483912,16 +483898,15 @@ function onResize(ui) {
 function requestMoveItem(index, fromContent, toContent, isAdding, transferAll = false) {
 	let count;
 	const item = isAdding ? _input[index] : _output[index];
-	const barter = _type === NpcStore.Type.BARTER_MARKET || _type === NpcStore.Type.BARTER_MARKET_EXTENDED;
-	const isStackable = !isOneEach(item.type) && !(barter && item.type === 18);
-	if (isAdding) count = _type === NpcStore.Type.BUY || _type === NpcStore.Type.VENDING_STORE || barter ? 1 : isFinite(_input[index].count) ? _input[index].count : 1;
+	const isStackable = !isOneEach(item.type);
+	if (isAdding) count = _type === NpcStore.Type.BUY || _type === NpcStore.Type.VENDING_STORE ? 1 : isFinite(_input[index].count) ? _input[index].count : 1;
 	else count = _output[index].count;
 	if (_type === NpcStore.Type.VENDING_STORE && !isStackable && isAdding && _output[index].count) {
 		ChatBox_default.addText(DB.getMessage(119), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 		return false;
 	}
 	const single = item.count === 1 && !(_type === NpcStore.Type.VENDING_STORE && isAdding);
-	if (transferAll || single || _type === NpcStore.Type.SELL && _preferences$2.select_all || !isStackable) {
+	if (transferAll || single || _type === NpcStore.Type.SELL && _preferences$3.select_all || !isStackable) {
 		transferItem(fromContent, toContent, isAdding, index, isFinite(item.count) ? item.count : 1);
 		return false;
 	}
@@ -483930,10 +483915,6 @@ function requestMoveItem(index, fromContent, toContent, isAdding, transferAll = 
 	InputBox_default.onSubmitRequest = function(_count) {
 		InputBox_default.remove();
 		if (_count > 0) {
-			if (barter && isAdding && _count > 3e4) {
-				ChatBox_default.addText(DB.getMessage(807), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
-				return;
-			}
 			if (_type === NpcStore.Type.BUY && isAdding && _count > 3e4) {
 				_count = MAX_PURCHASE_COUNT;
 				ChatBox_default.addText(DB.getMessage(1704).replace("%d", MAX_PURCHASE_COUNT), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
@@ -483996,8 +483977,8 @@ function onItemInfo(event) {
 */
 function onItemSelected() {
 	let from, to;
-	if ((_type === NpcStore.Type.BUY || _type === NpcStore.Type.CASH_SHOP || _type === NpcStore.Type.VENDING_STORE || _type === NpcStore.Type.BUYING_STORE || _type === NpcStore.Type.BARTER_MARKET || _type === NpcStore.Type.BARTER_MARKET_EXTENDED) && !SessionStorage_default.isTouchDevice) return;
-	if (_type === NpcStore.Type.SELL && !_preferences$2.select_all && !SessionStorage_default.isTouchDevice) return;
+	if ((_type === NpcStore.Type.BUY || _type === NpcStore.Type.CASH_SHOP || _type === NpcStore.Type.VENDING_STORE || _type === NpcStore.Type.BUYING_STORE) && !SessionStorage_default.isTouchDevice) return;
+	if (_type === NpcStore.Type.SELL && !_preferences$3.select_all && !SessionStorage_default.isTouchDevice) return;
 	const root = NpcStore.getRoot();
 	const input = root.querySelector(".InputWindow");
 	if (input.contains(this)) {
@@ -484007,7 +483988,7 @@ function onItemSelected() {
 		from = root.querySelector(".OutputWindow");
 		to = input;
 	}
-	requestMoveItem(parseInt(this.getAttribute("data-index"), 10), from.querySelector(".content"), to.querySelector(".content"), from === input, _type === NpcStore.Type.SELL && _preferences$2.select_all);
+	requestMoveItem(parseInt(this.getAttribute("data-index"), 10), from.querySelector(".content"), to.querySelector(".content"), from === input, _type === NpcStore.Type.SELL && _preferences$3.select_all);
 }
 /**
 * Focus an item
@@ -484059,8 +484040,8 @@ function onDragStart(event) {
 * Option to automatically buy/sell all items instead of specify the amount
 */
 function onToggleSelectAmount() {
-	_preferences$2.select_all = !_preferences$2.select_all;
-	Client.loadFile(DB.INTERFACE_PATH + "checkbox_" + (_preferences$2.select_all ? 1 : 0) + ".bmp", function(data) {
+	_preferences$3.select_all = !_preferences$3.select_all;
+	Client.loadFile(DB.INTERFACE_PATH + "checkbox_" + (_preferences$3.select_all ? 1 : 0) + ".bmp", function(data) {
 		this.style.backgroundImage = `url(${data})`;
 	}.bind(this));
 }
@@ -484068,10 +484049,10 @@ function onToggleSelectAmount() {
 * Returns the current preference for NPCStore Type
 */
 function getCurrentPref() {
-	if (!_preferences$2[_type]) _preferences$2[_type] = JSON.parse(JSON.stringify(initialPreferences[_type] || initialPreferences.DEFAULT));
-	return _preferences$2[_type];
+	if (!_preferences$3[_type]) _preferences$3[_type] = JSON.parse(JSON.stringify(initialPreferences[_type] || initialPreferences.DEFAULT));
+	return _preferences$3[_type];
 }
-var NpcStore, initialPreferences, _preferences$2, _input, _output, _type, _closePacketSent, transferItem, WINDOW_KEYS, NpcStore_default;
+var NpcStore, initialPreferences, _preferences$3, _input, _output, _type, _closePacketSent, transferItem, WINDOW_KEYS, NpcStore_default;
 var init_NpcStore = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -484138,8 +484119,8 @@ var init_NpcStore = __esmMin((() => {
 			height: 2
 		}
 	} };
-	_preferences$2 = Preferences.get("NpcStore", {}, 1);
-	if (typeof _preferences$2.select_all === "undefined") _preferences$2.select_all = true;
+	_preferences$3 = Preferences.get("NpcStore", {}, 1);
+	if (typeof _preferences$3.select_all === "undefined") _preferences$3.select_all = true;
 	_input = [];
 	_output = [];
 	_closePacketSent = false;
@@ -484220,7 +484201,7 @@ var init_NpcStore = __esmMin((() => {
 	*/
 	NpcStore.onAppend = function onAppend() {
 		_closePacketSent = false;
-		Client.loadFile(DB.INTERFACE_PATH + "checkbox_" + (_preferences$2.select_all ? 1 : 0) + ".bmp", function(data) {
+		Client.loadFile(DB.INTERFACE_PATH + "checkbox_" + (_preferences$3.select_all ? 1 : 0) + ".bmp", function(data) {
 			const selectall = NpcStore.getRoot().querySelector(".selectall");
 			if (selectall) selectall.style.backgroundImage = `url(${data})`;
 		});
@@ -484254,7 +484235,7 @@ var init_NpcStore = __esmMin((() => {
 		currentPref.PurchaseResult.x = parseInt(PurchaseResult.style.left, 10);
 		currentPref.PurchaseResult.y = parseInt(PurchaseResult.style.top, 10);
 		currentPref.PurchaseResult.height = PurchaseResult.querySelector(".content").offsetHeight / 32 | 0;
-		_preferences$2.save();
+		_preferences$3.save();
 		root.querySelectorAll(".content").forEach((c) => {
 			c.innerHTML = "";
 		});
@@ -484302,12 +484283,6 @@ var init_NpcStore = __esmMin((() => {
 				root.querySelectorAll(".contentAvailable").forEach((c) => {
 					c.style.height = "65px";
 				});
-				break;
-			case NpcStore.Type.BARTER_MARKET:
-			case NpcStore.Type.BARTER_MARKET_EXTENDED:
-				_hideAll(root, ".WinSell, .WinVendingStore, .WinCash, .WinBuyingStore, .AvailableItemsWindow, .PurchaseResult");
-				_showAll(root, ".WinBuy");
-				_hideAll(root, ".total");
 				break;
 			case NpcStore.Type.CASH_SHOP:
 				_hideAll(root, ".WinSell, .WinVendingStore, .WinBuyingStore, .AvailableItemsWindow, .PurchaseResult, .total");
@@ -484396,19 +484371,6 @@ var init_NpcStore = __esmMin((() => {
 					}
 				}
 				break;
-			case NpcStore.Type.BARTER_MARKET:
-			case NpcStore.Type.BARTER_MARKET_EXTENDED:
-				for (i = 0, count = items.length; i < count; ++i) {
-					if (!("index" in items[i])) items[i].index = i;
-					items[i].count = items[i].count || 1e400;
-					items[i].IsIdentified = true;
-					out = Object.assign({}, items[i]);
-					out.count = 0;
-					addItem(content, items[i]);
-					_input[items[i].index] = items[i];
-					_output[items[i].index] = out;
-				}
-				break;
 			case NpcStore.Type.SELL: {
 				const InventoryVersion = UIManager.getComponent("Inventory").name;
 				for (i = 0, count = items.length; i < count; ++i) {
@@ -484454,11 +484416,6 @@ var init_NpcStore = __esmMin((() => {
 			NpcStore.remove();
 			return;
 		}
-		if (_type === NpcStore.Type.BARTER_MARKET || _type === NpcStore.Type.BARTER_MARKET_EXTENDED) {
-			if (output.length) NpcStore.onSubmit(output);
-			NpcStore.remove();
-			return;
-		}
 		if (NpcStore.onSubmit(output) === false) return;
 		const root = NpcStore.getRoot();
 		const outputContent = root.querySelector(".OutputWindow .content");
@@ -484483,7 +484440,6 @@ var init_NpcStore = __esmMin((() => {
 		root.querySelectorAll(".totalP .resultP").forEach((r) => {
 			r.textContent = prettyZeny(total);
 		});
-		if (_type === NpcStore.Type.BARTER_MARKET) _hideAll(root, ".total");
 		return total;
 	};
 	/**
@@ -484514,7 +484470,6 @@ var init_NpcStore = __esmMin((() => {
 		return function(fromContent, toContent, isAdding, index, count) {
 			const inputItem = _input[index];
 			const outputItem = _output[index];
-			const root = NpcStore.getRoot();
 			if (isAdding && _type === NpcStore.Type.BUY) {
 				const deal = purchaseDrop({
 					type: inputItem.type,
@@ -484554,51 +484509,16 @@ var init_NpcStore = __esmMin((() => {
 					ChatBox_default.addText(DB.getMessage(55), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 					return;
 				}
-				const originalCount = outputItem.count;
 				outputItem.count = Math.min(outputItem.count + count, inputItem.count);
-				if (_type === NpcStore.Type.BARTER_MARKET) {
-					const inputCurrency = root.querySelector(`.InputWindow .item[data-index="${index}"]`);
-					const inputCurrencyDiv = root.querySelector(`.InputWindow .item[data-index="${index}"] .currency_amount`);
-					const currencyItemWeight = parseInt(inputCurrency.getAttribute("data-weight"), 10);
-					const currencyAmount = parseInt(inputCurrencyDiv.textContent, 10);
-					const additionalWeight = currencyItemWeight * (outputItem.count - originalCount);
-					if (SessionStorage_default.Entity.weight + NpcStore.calculateWeight() + additionalWeight > SessionStorage_default.Entity.max_weight) {
-						ChatBox_default.addText(DB.getMessage(56), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
-						outputItem.count = originalCount;
-						return;
-					}
-					outputItem.total_weight = currencyItemWeight * outputItem.count;
+				if (_type !== NpcStore.Type.VENDING_STORE) {
 					updateTmpItem(inputItem, outputItem);
 					addItem(fromContent, tmpItem);
-					addItem(toContent, outputItem);
-					const outputCurrencyDiv = root.querySelector(`.OutputWindow .item[data-index="${index}"] .currency_amount`);
-					const currencyItemDiv = root.querySelector(`.OutputWindow .item[data-index="${index}"] .currency_icon`);
-					const currencyItem = parseInt(currencyItemDiv.getAttribute("data-item"), 10);
-					const currencyTotal = currencyAmount * outputItem.count;
-					outputCurrencyDiv.textContent = currencyTotal;
-					outputItem.shopIndex = index;
-					outputItem.matcurrency = currencyItem;
-					outputItem.matcurrencyamount = currencyTotal;
-				} else {
-					if (_type !== NpcStore.Type.VENDING_STORE) {
-						updateTmpItem(inputItem, outputItem);
-						addItem(fromContent, tmpItem);
-					}
-					addItem(toContent, outputItem);
 				}
+				addItem(toContent, outputItem);
 			} else {
 				count = Math.min(count, outputItem.count);
 				if (!count) return;
 				outputItem.count -= count;
-				if (_type === NpcStore.Type.BARTER_MARKET) {
-					const inputCurrency = root.querySelector(`.InputWindow .item[data-index="${index}"]`);
-					outputItem.total_weight = parseInt(inputCurrency.getAttribute("data-weight"), 10) * outputItem.count;
-					const inputCurrencyDiv = root.querySelector(`.InputWindow .item[data-index="${index}"] .currency_amount`);
-					const outputCurrencyDiv = root.querySelector(`.OutputWindow .item[data-index="${index}"] .currency_amount`);
-					const currencyTotal = parseInt(inputCurrencyDiv.textContent, 10) * outputItem.count;
-					outputCurrencyDiv.textContent = currencyTotal;
-					outputItem.matcurrencyamount = currencyTotal;
-				}
 				addItem(fromContent, outputItem);
 				if (_type !== NpcStore.Type.VENDING_STORE) {
 					updateTmpItem(inputItem, outputItem);
@@ -484708,7 +484628,7 @@ var init_VendingConfirm$1 = __esmMin((() => {
 	VendingConfirm_default$1 = "/*\r\n * The vendor purchase confirmation: 300x150, drawn on a white surface,\r\n * with a title bar, a button bar (2) and three static text lines.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#VendingConfirm {\r\n	position: relative;\r\n	width: 300px;\r\n	height: 150px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#VendingConfirm .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n}\r\n\r\n/* The title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#VendingConfirm .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#VendingConfirm .piece {\r\n	position: absolute;\r\n	top: 0;\r\n}\r\n#VendingConfirm .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#VendingConfirm .titlebar .left,\r\n#VendingConfirm .btnbar .left {\r\n	left: 0;\r\n}\r\n#VendingConfirm .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#VendingConfirm .titlebar .right,\r\n#VendingConfirm .btnbar .right {\r\n	right: 0;\r\n}\r\n#VendingConfirm .mid ui-image {\r\n	width: 100%;\r\n}\r\n/* The title, a text at (16, 2) with a white shadow. The text\r\n   lands 1px lower than in a 15px CSS line box, so each box sits 1px down */\r\n#VendingConfirm .titlebar .title {\r\n	position: absolute;\r\n	left: 16px;\r\n	top: 3px;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* Text lines at (10, 20), (10, 40) and (10, 60) */\r\n#VendingConfirm .line {\r\n	position: absolute;\r\n	left: 10px;\r\n	width: 200px;\r\n	height: 15px;\r\n	line-height: 15px;\r\n	white-space: nowrap;\r\n}\r\n#VendingConfirm .first {\r\n	top: 21px;\r\n}\r\n#VendingConfirm .second {\r\n	top: 41px;\r\n}\r\n#VendingConfirm .third {\r\n	top: 61px;\r\n}\r\n\r\n/* Button bar (2): btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */\r\n#VendingConfirm .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 29px;\r\n}\r\n#VendingConfirm .btnbar .piece {\r\n	width: 21px;\r\n	height: 29px;\r\n}\r\n#VendingConfirm .btnbar .mid {\r\n	left: 21px;\r\n	right: 21px;\r\n	width: auto;\r\n}\r\n\r\n/* buy at (width - 106, height - 24), cancel at (width - 61, height - 24) */\r\n#VendingConfirm .btn {\r\n	position: absolute;\r\n	top: 126px;\r\n	width: 42px;\r\n	height: 20px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#VendingConfirm .btn.buy {\r\n	left: 194px;\r\n}\r\n#VendingConfirm .btn.cancel {\r\n	left: 239px;\r\n}\r\n";
 }));
 // src/UI/Components/NpcStore/VendingConfirm.js
-var MSI_SHOP_ITEM_BAY_MAG2, VendingConfirm, _onBuy$1, VendingConfirm_default;
+var MSI_SHOP_ITEM_BAY_MAG2, VendingConfirm, _onBuy$2, VendingConfirm_default;
 var init_VendingConfirm = __esmMin((() => {
 	init_DBManager();
 	init_Renderer();
@@ -484722,7 +484642,7 @@ var init_VendingConfirm = __esmMin((() => {
 	VendingConfirm = new GUIComponent("VendingConfirm", VendingConfirm_default$1);
 	VendingConfirm.render = () => VendingConfirm_default$2;
 	VendingConfirm.captureKeyEvents = true;
-	_onBuy$1 = null;
+	_onBuy$2 = null;
 	VendingConfirm.init = function init() {
 		const root = this.getRoot();
 		this.draggable(root.querySelector(".titlebar"));
@@ -484738,7 +484658,7 @@ var init_VendingConfirm = __esmMin((() => {
 	*/
 	VendingConfirm.open = function open(total, onBuy) {
 		this.remove();
-		_onBuy$1 = onBuy;
+		_onBuy$2 = onBuy;
 		this.append();
 		Object.assign(this._host.style, {
 			left: Math.floor((Renderer.width - 300) / 2) + "px",
@@ -484751,12 +484671,12 @@ var init_VendingConfirm = __esmMin((() => {
 	* Buy: ID_OK sends the cart, and both buttons close the window
 	*/
 	VendingConfirm.buy = function buy() {
-		const onBuy = _onBuy$1;
+		const onBuy = _onBuy$2;
 		this.remove();
 		if (onBuy) onBuy();
 	};
 	VendingConfirm.onRemove = function onRemove() {
-		_onBuy$1 = null;
+		_onBuy$2 = null;
 	};
 	VendingConfirm.onKeyDown = function onKeyDown(event) {
 		if (event.which === KEYS.ESCAPE || event.key === "Escape") {
@@ -484785,7 +484705,7 @@ function isSingleItem(type) {
 * @param {object} item - packet item
 * @return {object}
 */
-function toEntry(item) {
+function toEntry$1(item) {
 	const stock = item.amount > 0x7fffffff ? item.amount - 4294967296 : item.amount;
 	return {
 		id: item.index,
@@ -484806,11 +484726,11 @@ function toEntry(item) {
 		}))
 	};
 }
-var MAX_EXCHANGE_COUNT, MSI$4, CASH_POINT_ITEM, ExpandedBarterCart;
+var MAX_EXCHANGE_COUNT, MSI$5, CASH_POINT_ITEM, ExpandedBarterCart;
 var init_ExpandedBarterCart = __esmMin((() => {
 	init_NpcStoreDeals();
 	MAX_EXCHANGE_COUNT = 3e4;
-	MSI$4 = {
+	MSI$5 = {
 		INSUFFICIENT_MONEY: 55,
 		OVER_WEIGHT: 56,
 		EQUIPITEM_OLNY_ONE: 119,
@@ -484830,7 +484750,7 @@ var init_ExpandedBarterCart = __esmMin((() => {
 	CASH_POINT_ITEM = 18;
 	ExpandedBarterCart = class {
 		constructor(items = []) {
-			this.items = items.map(toEntry);
+			this.items = items.map(toEntry$1);
 			this.entries = [];
 			this.chunks = [];
 			this.total = 0;
@@ -484913,7 +484833,7 @@ var init_ExpandedBarterCart = __esmMin((() => {
 			if (requested <= 0) return { count: 0 };
 			if (requested > 3e4) return {
 				count: 0,
-				message: { id: MSI$4.LIMIT_BUY_ITEM }
+				message: { id: MSI$5.LIMIT_BUY_ITEM }
 			};
 			const item = this.findItem(id);
 			const limit = item ? item.unlimited ? MAX_EXCHANGE_COUNT : item.value : 0;
@@ -484948,27 +484868,27 @@ var init_ExpandedBarterCart = __esmMin((() => {
 			const item = this.findItem(id);
 			if (!item) return {
 				ok: false,
-				message: { id: MSI$4.EXCHANGED_FAILED }
+				message: { id: MSI$5.EXCHANGED_FAILED }
 			};
 			for (const chunk of item.chunks) {
 				const owned = player.findItem(chunk.ITID, chunk.refine);
 				if (owned && owned.count <= 0) return {
 					ok: false,
-					message: { id: MSI$4.CANNOT_EXCHANGE_ITEMS }
+					message: { id: MSI$5.CANNOT_EXCHANGE_ITEMS }
 				};
 			}
 			if (isOneEach(item.type) && this.findEntry(id)) return {
 				ok: false,
-				message: { id: MSI$4.EQUIPITEM_OLNY_ONE }
+				message: { id: MSI$5.EQUIPITEM_OLNY_ONE }
 			};
 			if (item.type === CASH_POINT_ITEM && this.findEntry(id)) return {
 				ok: false,
-				message: { id: MSI$4.BUY_ONE_AT_A_TIME }
+				message: { id: MSI$5.BUY_ONE_AT_A_TIME }
 			};
 			if (count + this.inCart(id) > 3e4) return {
 				ok: false,
 				message: {
-					id: MSI$4.EXCHANGE_ITEM_CNT,
+					id: MSI$5.EXCHANGE_ITEM_CNT,
 					value: MAX_EXCHANGE_COUNT
 				}
 			};
@@ -484976,12 +484896,12 @@ var init_ExpandedBarterCart = __esmMin((() => {
 				const remaining = Math.trunc(player.maxWeight / 10) - Math.trunc(player.weight / 10) - this.weight();
 				if (Math.trunc(Math.trunc(remaining) / item.factor) < count) return {
 					ok: false,
-					message: { id: MSI$4.OVER_WEIGHT }
+					message: { id: MSI$5.OVER_WEIGHT }
 				};
 			}
 			if (count * item.price + this.total > player.zeny) return {
 				ok: false,
-				message: { id: MSI$4.INSUFFICIENT_MONEY }
+				message: { id: MSI$5.INSUFFICIENT_MONEY }
 			};
 			return { ok: true };
 		}
@@ -485000,8 +484920,8 @@ var init_ExpandedBarterCart = __esmMin((() => {
 			this.entries.forEach((entry) => {
 				if (isSingleItem(entry.type)) slots += 1;
 			});
-			if (slots > player.maxSlots) return { id: MSI$4.EXCEED_LIMITED_ITEMNUM };
-			if (!this.hasRequiredItems(player.inventory)) return { id: MSI$4.NO_ITEM_FOR_EXCHANGE };
+			if (slots > player.maxSlots) return { id: MSI$5.EXCEED_LIMITED_ITEMNUM };
+			if (!this.hasRequiredItems(player.inventory)) return { id: MSI$5.NO_ITEM_FOR_EXCHANGE };
 			const totals = /* @__PURE__ */ new Map();
 			this.entries.forEach((entry) => {
 				totals.set(entry.ITID, (totals.get(entry.ITID) || 0) + entry.value);
@@ -485009,7 +484929,7 @@ var init_ExpandedBarterCart = __esmMin((() => {
 			for (const [ITID, count] of totals) {
 				const owned = player.inventory.find((item) => item.ITID === ITID);
 				if (count + (owned ? owned.count : 0) > 3e4) return {
-					id: MSI$4.LIMIT_HAVE_ITEM_CNT,
+					id: MSI$5.LIMIT_HAVE_ITEM_CNT,
 					value: MAX_EXCHANGE_COUNT
 				};
 			}
@@ -485055,17 +484975,17 @@ var init_ExpandedBarter$1 = __esmMin((() => {
 *
 * @param {number} id
 */
-function dropOnCart(id) {
-	const item = _cart.findItem(id);
+function dropOnCart$1(id) {
+	const item = _cart$1.findItem(id);
 	if (!item) return;
 	if (isSingleItem(item.type)) {
-		addToCart(id, 1);
+		addToCart$1(id, 1);
 		return;
 	}
-	askCount((requested) => {
-		const { count, message } = _cart.purchaseCount(id, requested);
-		if (message) printMessage(message);
-		if (count > 0) addToCart(id, count);
+	askCount$1((requested) => {
+		const { count, message } = _cart$1.purchaseCount(id, requested);
+		if (message) printMessage$1(message);
+		if (count > 0) addToCart$1(id, count);
 	});
 }
 /**
@@ -485074,23 +484994,23 @@ function dropOnCart(id) {
 *
 * @param {number} id
 */
-function dropOnList(id) {
-	if (_cart.inCart(id) === 1) {
-		_cart.remove(id, 1);
-		refresh$1();
+function dropOnList$1(id) {
+	if (_cart$1.inCart(id) === 1) {
+		_cart$1.remove(id, 1);
+		refresh$2();
 		return;
 	}
-	askCount((requested) => {
-		const count = _cart.returnCount(id, requested);
+	askCount$1((requested) => {
+		const count = _cart$1.returnCount(id, requested);
 		if (count > 0) {
-			_cart.remove(id, count);
-			refresh$1();
+			_cart$1.remove(id, count);
+			refresh$2();
 		}
 	});
 }
-function addToCart(id, count) {
-	const bag = playerItems().inventory;
-	const check = _cart.checkDrop(id, count, {
+function addToCart$1(id, count) {
+	const bag = playerItems$1().inventory;
+	const check = _cart$1.checkDrop(id, count, {
 		zeny: SessionStorage_default.zeny,
 		weight: SessionStorage_default.Entity.weight,
 		maxWeight: SessionStorage_default.Entity.max_weight,
@@ -485099,18 +485019,18 @@ function addToCart(id, count) {
 		}
 	});
 	if (!check.ok) {
-		printMessage(check.message);
+		printMessage$1(check.message);
 		return;
 	}
-	_cart.add(_cart.findItem(id), count);
-	refresh$1();
+	_cart$1.add(_cart$1.findItem(id), count);
+	refresh$2();
 }
 /**
 * The drop count window, starting at 1
 *
 * @param {function(number)} onCount
 */
-function askCount(onCount) {
+function askCount$1(onCount) {
 	InputBox_default.append();
 	InputBox_default.setType("number", false, 1);
 	InputBox_default.onSubmitRequest = function onSubmitRequest(count) {
@@ -485121,7 +485041,7 @@ function askCount(onCount) {
 /**
 * The player's items for the checks: the bag, and how many slots it uses
 */
-function playerItems() {
+function playerItems$1() {
 	const items = (InventoryController.list || []).map((item) => ({
 		ITID: item.ITID,
 		refine: item.RefiningLevel || 0,
@@ -485135,7 +485055,7 @@ function playerItems() {
 		maxSlots: label > 100 ? label : 100
 	};
 }
-function printMessage(message) {
+function printMessage$1(message) {
 	const text = DB.getMessage(message.id);
 	ChatBox_default.addText("value" in message ? formatMessage(text, [message.value]) : text, ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 }
@@ -485145,10 +485065,10 @@ function printMessage(message) {
 * @param {string} side
 * @return {number}
 */
-function rowCount(side) {
-	return Math.floor((_size[side].height - 46) / ROW_HEIGHT$1);
+function rowCount$1(side) {
+	return Math.floor((_size$1[side].height - 46) / ROW_HEIGHT$2);
 }
-function place(win, x, y) {
+function place$1(win, x, y) {
 	win.style.left = `${x}px`;
 	win.style.top = `${y}px`;
 }
@@ -485165,36 +485085,36 @@ function placeWindows(root) {
 		y: Math.max(0, Math.min(y, Renderer.height - size.height))
 	});
 	let list, cart;
-	const room = Renderer.width - _size.list.width - _size.cart.width;
-	const below = Renderer.height - _size.list.height - _size.cart.height;
+	const room = Renderer.width - _size$1.list.width - _size$1.cart.width;
+	const below = Renderer.height - _size$1.list.height - _size$1.cart.height;
 	if (room >= 0) {
-		const cartX = Math.min(586, Renderer.width - _size.cart.width);
-		list = onScreen(Math.min(200, cartX - Math.min(20, room) - _size.list.width), 200, _size.list);
-		cart = onScreen(cartX, 200, _size.cart);
+		const cartX = Math.min(586, Renderer.width - _size$1.cart.width);
+		list = onScreen(Math.min(200, cartX - Math.min(20, room) - _size$1.list.width), 200, _size$1.list);
+		cart = onScreen(cartX, 200, _size$1.cart);
 	} else if (below >= 0) {
-		list = onScreen(200, Math.min(200, below), _size.list);
-		cart = onScreen(list.x, list.y + _size.list.height, _size.cart);
+		list = onScreen(200, Math.min(200, below), _size$1.list);
+		cart = onScreen(list.x, list.y + _size$1.list.height, _size$1.cart);
 	} else {
-		list = onScreen(0, 0, _size.list);
-		cart = onScreen(Renderer.width, Renderer.height, _size.cart);
+		list = onScreen(0, 0, _size$1.list);
+		cart = onScreen(Renderer.width, Renderer.height, _size$1.cart);
 	}
-	place(root.querySelector(".win.list"), list.x, list.y);
-	place(root.querySelector(".win.cart"), cart.x, cart.y);
+	place$1(root.querySelector(".win.list"), list.x, list.y);
+	place$1(root.querySelector(".win.cart"), cart.x, cart.y);
 }
-function applySize(side) {
+function applySize$1(side) {
 	const win = ExpandedBarter.getRoot().querySelector(`.win.${side}`);
-	win.style.width = `${_size[side].width}px`;
-	win.style.height = `${_size[side].height}px`;
-	win.querySelector(".rows").style.height = `${_size[side].height - 46}px`;
+	win.style.width = `${_size$1[side].width}px`;
+	win.style.height = `${_size$1[side].height}px`;
+	win.querySelector(".rows").style.height = `${_size$1[side].height - 46}px`;
 }
 /**
 * Redraw both windows (UM_REFRESHITEM)
 */
-function refresh$1() {
-	if (!_cart) return;
+function refresh$2() {
+	if (!_cart$1) return;
 	const root = ExpandedBarter.getRoot();
-	drawRows(root.querySelector(".win.list .rows"), "list", _cart.items);
-	drawRows(root.querySelector(".win.cart .rows"), "cart", _cart.entries);
+	drawRows$1(root.querySelector(".win.list .rows"), "list", _cart$1.items);
+	drawRows$1(root.querySelector(".win.cart .rows"), "cart", _cart$1.entries);
 }
 /**
 * One row per entry, and empty frames to fill the window
@@ -485203,29 +485123,29 @@ function refresh$1() {
 * @param {string} side
 * @param {Array} entries
 */
-function drawRows(rows, side, entries) {
-	const width = _size[side].width;
+function drawRows$1(rows, side, entries) {
+	const width = _size$1[side].width;
 	const cart = side === "cart";
 	let html = "";
 	entries.forEach((entry, index) => {
 		const classes = ["row"];
-		if (_selected$1[side] === index) classes.push("selected");
+		if (_selected$2[side] === index) classes.push("selected");
 		if (!cart && !entry.unlimited && entry.value === 0) classes.push("soldout");
 		const count = cart ? entry.value : entry.unlimited ? -1 : entry.value;
 		html += `<div class="${classes.join(" ")}" data-id="${entry.id}" draggable="true">`;
 		html += `<div class="selection" style="width:${width - 90}px"></div>`;
-		html += `<div class="slot main" style="left:40px;top:0" data-itid="${entry.ITID}" data-refine="${entry.refine}">`;
+		html += `<div class="slot main" style="left:40px;top:0" data-itid="${entry.ITID}" data-refine="${entry.refine}" data-location="${entry.location || 0}" data-sprite="${entry.viewSprite || 0}">`;
 		html += `<div class="icon" data-icon="${entry.ITID}" style="left:4px;top:4px"></div>`;
-		html += countHTML(count, 18, 19);
+		html += countHTML$1(count, 18, 19);
 		html += "</div>";
-		html += nameHTML(entry);
+		html += nameHTML$1(entry);
 		if (entry.refine > 0) html += `<div class="refine" style="left:50px;top:1px">+${entry.refine}</div>`;
 		entry.chunks.forEach((chunk, i) => {
 			const x = 72 + i * 42;
 			const amount = cart ? chunk.amount * entry.value : chunk.amount;
 			html += `<div class="slot cost" style="left:${x}px;top:32px" data-itid="${chunk.ITID}" data-refine="${chunk.refine}">`;
 			html += `<div class="icon" data-icon="${chunk.ITID}" style="left:4px;top:0"></div>`;
-			html += countHTML(amount, 18, 15);
+			html += countHTML$1(amount, 18, 15);
 			html += "</div>";
 			if (chunk.refine > 0) html += `<div class="refine" style="left:${x + 12}px;top:32px">+${chunk.refine}</div>`;
 		});
@@ -485233,21 +485153,21 @@ function drawRows(rows, side, entries) {
 		html += `<div class="price" style="left:0;width:${width - 20}px">${price} z</div>`;
 		html += "</div>";
 	});
-	for (let i = entries.length; i < rowCount(side); i++) {
+	for (let i = entries.length; i < rowCount$1(side); i++) {
 		html += "<div class=\"row empty\">";
 		html += "<div class=\"slot\" style=\"left:40px;top:0\"></div>";
 		html += "<div class=\"slot\" style=\"left:72px;top:32px\"></div>";
 		html += "<div class=\"slot\" style=\"left:114px;top:32px\"></div>";
 		html += "</div>";
 	}
-	setRows(rows, html);
-	loadImages(rows);
+	setRows$1(rows, html);
+	loadImages$1(rows);
 }
 /**
 * Replaces the rows but keeps the shared scrollbar they carry: rebuilt on each
 * redraw, it would leave its old timer and wheel listener behind
 */
-function setRows(rows, html) {
+function setRows$1(rows, html) {
 	const bar = rows.querySelector(":scope > .ro-custom-scrollbar");
 	rows.innerHTML = html;
 	if (bar) {
@@ -485260,22 +485180,22 @@ function setRows(rows, html) {
 * The count drawn with an item: none for -1 or 0, outlined at icon + (14, 15),
 * or from the icon's x from 1000 on
 */
-function countHTML(count, left, top) {
+function countHTML$1(count, left, top) {
 	if (count === -1 || count === 0) return "";
 	return `<div class="count" style="left:${count < 1e3 ? left : 4}px;top:${top}px">${count}</div>`;
 }
-function nameHTML(entry) {
-	const lines = itemNameLines(itemName$2(entry.ITID, entry.refine), 100);
+function nameHTML$1(entry) {
+	const lines = itemNameLines(itemName$3(entry.ITID, entry.refine), 100);
 	return `<div class="name${lines.length > 1 ? " wrapped" : ""}">` + lines.map((line) => `<div>${escapeHtml$4(line)}</div>`).join("") + "</div>";
 }
-function itemName$2(ITID, refine) {
+function itemName$3(ITID, refine) {
 	return DB.getItemName({
 		ITID,
 		RefiningLevel: refine,
 		IsIdentified: true
 	});
 }
-function loadImages(rows) {
+function loadImages$1(rows) {
 	Client.loadFile(DB.INTERFACE_PATH + "basic_interface/itemwin_mid.bmp", (data) => {
 		rows.querySelectorAll(".slot").forEach((slot) => {
 			slot.style.backgroundImage = `url(${data})`;
@@ -485290,31 +485210,33 @@ function loadImages(rows) {
 		});
 	});
 }
-function showItemInfo(ITID, refine) {
+function showItemInfo$1(ITID, refine, extra = {}) {
 	if (ItemInfo_default.uid === ITID) {
 		ItemInfo_default.remove();
 		return;
 	}
+	if (ItemInfo_default.__active) ItemInfo_default.remove();
 	ItemInfo_default.append();
 	ItemInfo_default.uid = ITID;
 	ItemInfo_default.setItem({
 		ITID,
 		RefiningLevel: refine,
-		IsIdentified: true
+		IsIdentified: true,
+		...extra
 	});
 }
 /**
 * "+N name %d ea" per cost (MSI_BARTERITEM_NAME_COUNT), counted for the whole
 * cart in the purchase window
 */
-function costLine(chunk, count) {
+function costLine$1(chunk, count) {
 	const name = DB.getItemName({
 		ITID: chunk.ITID,
 		IsIdentified: true
 	});
-	return (chunk.refine > 0 ? `+${chunk.refine} ` : "") + formatMessage(DB.getMessage(MSI$4.BARTERITEM_NAME_COUNT, "%s %d ea"), [name, count]);
+	return (chunk.refine > 0 ? `+${chunk.refine} ` : "") + formatMessage(DB.getMessage(MSI$5.BARTERITEM_NAME_COUNT, "%s %d ea"), [name, count]);
 }
-function showTooltip(text, x, y) {
+function showTooltip$1(text, x, y) {
 	const box = showButtonTooltip(text, x, y);
 	if (box) {
 		box.style.whiteSpace = "pre";
@@ -485322,30 +485244,30 @@ function showTooltip(text, x, y) {
 	}
 }
 function showCostTooltip(side, id, event) {
-	const entry = side === "cart" ? _cart && _cart.findEntry(id) : _cart && _cart.findItem(id);
+	const entry = side === "cart" ? _cart$1 && _cart$1.findEntry(id) : _cart$1 && _cart$1.findItem(id);
 	if (!entry || !entry.chunks.length) return;
-	const text = entry.chunks.map((chunk) => costLine(chunk, side === "cart" ? chunk.amount * entry.value : chunk.amount)).join("\n");
+	const text = entry.chunks.map((chunk) => costLine$1(chunk, side === "cart" ? chunk.amount * entry.value : chunk.amount)).join("\n");
 	const row = event.target.closest(".row");
-	showTooltip(text, event.clientX, row.getBoundingClientRect().top + 1);
+	showTooltip$1(text, event.clientX, row.getBoundingClientRect().top + 1);
 }
 /**
 * The buy button's tooltip: everything the cart costs, at most 30 lines, and the zeny
 */
-function showBuyTooltip(button) {
-	if (!_cart) return;
-	const lines = _cart.chunks.slice(0, 30).map((chunk) => costLine(chunk, chunk.amount));
-	if (_cart.chunks.length > 30) lines.push("...");
-	if (_cart.total > 0) lines.push(formatMessage(DB.getMessage(MSI$4.TOTAL_NEED_MONEY, "%d"), [_cart.total]));
+function showBuyTooltip$1(button) {
+	if (!_cart$1) return;
+	const lines = _cart$1.chunks.slice(0, 30).map((chunk) => costLine$1(chunk, chunk.amount));
+	if (_cart$1.chunks.length > 30) lines.push("...");
+	if (_cart$1.total > 0) lines.push(formatMessage(DB.getMessage(MSI$5.TOTAL_NEED_MONEY, "%d"), [_cart$1.total]));
 	if (!lines.length) return;
 	const rect = button.getBoundingClientRect();
-	showTooltip(lines.join("\n"), rect.left, rect.top - 4 - Math.min(_cart.chunks.length, 30) * 16);
+	showTooltip$1(lines.join("\n"), rect.left, rect.top - 4 - Math.min(_cart$1.chunks.length, 30) * 16);
 }
-function makeDraggable(win, handle) {
+function makeDraggable$1(win, handle) {
 	handle.addEventListener("mousedown", (event) => {
 		if (event.button !== 0) return;
 		const dx = win.offsetLeft - event.pageX;
 		const dy = win.offsetTop - event.pageY;
-		const move = (ev) => place(win, ev.pageX + dx, ev.pageY + dy);
+		const move = (ev) => place$1(win, ev.pageX + dx, ev.pageY + dy);
 		const up = () => {
 			window.removeEventListener("mousemove", move);
 			window.removeEventListener("mouseup", up, true);
@@ -485359,7 +485281,7 @@ function makeDraggable(win, handle) {
 		const dy = win.offsetTop - event.touches[0].pageY;
 		const move = (ev) => {
 			ev.preventDefault();
-			place(win, ev.touches[0].pageX + dx, ev.touches[0].pageY + dy);
+			place$1(win, ev.touches[0].pageX + dx, ev.touches[0].pageY + dy);
 		};
 		const end = () => {
 			handle.removeEventListener("touchmove", move);
@@ -485374,26 +485296,26 @@ function makeDraggable(win, handle) {
 /**
 * The resize handle: the cart only grows down, the list also sideways
 */
-function startResize(event, side) {
+function startResize$1(event, side) {
 	event.preventDefault();
 	event.stopPropagation();
 	const start = {
 		x: event.pageX,
 		y: event.pageY,
-		..._size[side]
+		..._size$1[side]
 	};
 	const move = (ev) => {
 		let height = Math.min(Math.max(start.height + ev.pageY - start.y, MIN_SIZE), MAX_HEIGHT);
-		height = Math.floor(height / ROW_HEIGHT$1) * ROW_HEIGHT$1;
+		height = Math.floor(height / ROW_HEIGHT$2) * ROW_HEIGHT$2;
 		let width = start.width;
 		if (side === "list") width = Math.min(Math.max(start.width + ev.pageX - start.x, MIN_SIZE), MAX_WIDTH);
-		if (width !== _size[side].width || height !== _size[side].height) {
-			_size[side] = {
+		if (width !== _size$1[side].width || height !== _size$1[side].height) {
+			_size$1[side] = {
 				width,
 				height
 			};
-			applySize(side);
-			refresh$1();
+			applySize$1(side);
+			refresh$2();
 		}
 	};
 	const up = () => {
@@ -485403,7 +485325,7 @@ function startResize(event, side) {
 	window.addEventListener("mousemove", move);
 	window.addEventListener("mouseup", up, true);
 }
-var ExpandedBarter, WINDOW_SIZE, ROW_HEIGHT$1, MIN_SIZE, MAX_HEIGHT, MAX_WIDTH, _cart, _onBuy, _selected$1, _size, ExpandedBarter_default;
+var ExpandedBarter, WINDOW_SIZE, ROW_HEIGHT$2, MIN_SIZE, MAX_HEIGHT, MAX_WIDTH, _cart$1, _onBuy$1, _selected$2, _size$1, ExpandedBarter_default;
 var init_ExpandedBarter = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -485430,17 +485352,17 @@ var init_ExpandedBarter = __esmMin((() => {
 	ExpandedBarter.captureKeyEvents = true;
 	ExpandedBarter.mouseMode = GUIComponent.MouseMode.FREEZE;
 	WINDOW_SIZE = 366;
-	ROW_HEIGHT$1 = 64;
+	ROW_HEIGHT$2 = 64;
 	MIN_SIZE = 366;
 	MAX_HEIGHT = 549;
 	MAX_WIDTH = 439;
-	_cart = null;
-	_onBuy = null;
-	_selected$1 = {
+	_cart$1 = null;
+	_onBuy$1 = null;
+	_selected$2 = {
 		list: 0,
 		cart: 0
 	};
-	_size = {
+	_size$1 = {
 		list: {
 			width: WINDOW_SIZE,
 			height: WINDOW_SIZE
@@ -485455,8 +485377,8 @@ var init_ExpandedBarter = __esmMin((() => {
 		["list", "cart"].forEach((side) => {
 			const win = root.querySelector(`.win.${side}`);
 			const rows = win.querySelector(".rows");
-			makeDraggable(win, win.querySelector(".titlebar"));
-			win.querySelector(".resize").addEventListener("mousedown", (event) => startResize(event, side));
+			makeDraggable$1(win, win.querySelector(".titlebar"));
+			win.querySelector(".resize").addEventListener("mousedown", (event) => startResize$1(event, side));
 			win.addEventListener("mousedown", (event) => {
 				event.stopPropagation();
 				ExpandedBarter.focus();
@@ -485464,18 +485386,24 @@ var init_ExpandedBarter = __esmMin((() => {
 			rows.addEventListener("mousedown", (event) => {
 				const row = event.target.closest(".row[data-id]");
 				if (!row || event.button !== 0) return;
-				_selected$1[side] = [...rows.querySelectorAll(".row[data-id]")].indexOf(row);
+				_selected$2[side] = [...rows.querySelectorAll(".row[data-id]")].indexOf(row);
 				rows.querySelectorAll(".row").forEach((r) => r.classList.toggle("selected", r === row));
 				if (side === "list" && row.classList.contains("soldout")) {
 					event.preventDefault();
-					printMessage({ id: MSI$4.ITEM_OUT_OF_STOCK });
+					printMessage$1({ id: MSI$5.ITEM_OUT_OF_STOCK });
 				}
 			});
 			rows.addEventListener("contextmenu", (event) => {
 				const target = event.target.closest("[data-itid]");
 				event.preventDefault();
 				event.stopImmediatePropagation();
-				if (target) showItemInfo(Number(target.dataset.itid), Number(target.dataset.refine || 0));
+				if (target) {
+					const extra = "location" in target.dataset ? {
+						location: Number(target.dataset.location),
+						wItemSpriteNumber: Number(target.dataset.sprite)
+					} : {};
+					showItemInfo$1(Number(target.dataset.itid), Number(target.dataset.refine || 0), extra);
+				}
 			});
 			rows.addEventListener("mouseover", (event) => {
 				const icon = event.target.closest(".row[data-id] > .slot.main");
@@ -485489,9 +485417,9 @@ var init_ExpandedBarter = __esmMin((() => {
 			rows.addEventListener("wheel", (event) => {
 				event.preventDefault();
 				event.stopImmediatePropagation();
-				const step = Math.max(1, Math.min(3, rowCount(side) - 1));
-				const top = Math.round(rows.scrollTop / ROW_HEIGHT$1) + (event.deltaY > 0 ? step : -step);
-				rows.scrollTop = Math.max(0, top) * ROW_HEIGHT$1;
+				const step = Math.max(1, Math.min(3, rowCount$1(side) - 1));
+				const top = Math.round(rows.scrollTop / ROW_HEIGHT$2) + (event.deltaY > 0 ? step : -step);
+				rows.scrollTop = Math.max(0, top) * ROW_HEIGHT$2;
 			}, {
 				capture: true,
 				passive: false
@@ -485544,14 +485472,14 @@ var init_ExpandedBarter = __esmMin((() => {
 					return;
 				}
 				if (data.type !== "item" || data.from !== "ExpandedBarter" || data.side === side) return;
-				if (side === "cart") dropOnCart(data.id);
-				else dropOnList(data.id);
+				if (side === "cart") dropOnCart$1(data.id);
+				else dropOnList$1(data.id);
 			});
 		});
 		root.querySelector(".btn.buy").addEventListener("click", () => this.buy());
 		root.querySelector(".btn.cancel").addEventListener("click", () => this.remove());
 		const buy = root.querySelector(".btn.buy");
-		buy.addEventListener("mouseenter", () => showBuyTooltip(buy));
+		buy.addEventListener("mouseenter", () => showBuyTooltip$1(buy));
 		buy.addEventListener("mouseleave", () => hideButtonTooltip());
 	};
 	/**
@@ -485562,40 +485490,41 @@ var init_ExpandedBarter = __esmMin((() => {
 	*/
 	ExpandedBarter.open = function open(itemList, onBuy) {
 		this.remove();
-		_cart = new ExpandedBarterCart(itemList);
-		_onBuy = onBuy;
-		_selected$1.list = 0;
-		_selected$1.cart = 0;
+		_cart$1 = new ExpandedBarterCart(itemList);
+		_onBuy$1 = onBuy;
+		_selected$2.list = 0;
+		_selected$2.cart = 0;
 		this.append();
 		placeWindows(this.getRoot());
-		["list", "cart"].forEach(applySize);
-		refresh$1();
+		["list", "cart"].forEach(applySize$1);
+		refresh$2();
 	};
 	/**
 	* Buy (ID_OK): the purchase checks, then the cart is sent and the shop closes.
 	* A failed check closes the shop too.
 	*/
 	ExpandedBarter.buy = function buy() {
-		if (!_cart) return;
-		const message = _cart.checkPurchase(playerItems());
+		if (!_cart$1) return;
+		const message = _cart$1.checkPurchase(playerItems$1());
 		if (message) {
-			printMessage(message);
+			printMessage$1(message);
 			this.remove();
 			return;
 		}
-		const list = _cart.entries.map((entry) => ({
+		const list = _cart$1.entries.map((entry) => ({
 			ITID: entry.ITID,
 			index: entry.id,
 			count: entry.value
 		}));
-		if (_onBuy && list.length) _onBuy(list);
+		if (_onBuy$1 && list.length) _onBuy$1(list);
 		this.remove();
 	};
 	ExpandedBarter.onRemove = function onRemove() {
 		hideButtonTooltip();
 		InputBox_default.remove();
-		_cart = null;
-		_onBuy = null;
+		ItemInfo_default.remove();
+		_cart$1 = null;
+		_onBuy$1 = null;
 		ExpandedBarter.onClose();
 	};
 	/**
@@ -485610,12 +485539,864 @@ var init_ExpandedBarter = __esmMin((() => {
 				InputBox_default.remove();
 				return false;
 			}
+			if (ItemInfo_default.__active) {
+				ItemInfo_default.onKeyDown(event);
+				if (!ItemInfo_default.__active) return false;
+			}
 			this.remove();
 			return false;
 		}
 		return true;
 	};
 	ExpandedBarter_default = UIManager.addComponent(ExpandedBarter);
+}));
+// src/UI/Components/NpcStore/BarterCart.js
+/**
+* One shop entry from ZC_NPC_BARTER_MARKET_ITEMINFO. A stock of -1 is
+* unlimited (flag_38): the list draws the icon without a count, and the
+* stock never goes down.
+*
+* @param {object} item - packet item
+* @return {object}
+*/
+function toEntry(item) {
+	const stock = item.amount > 0x7fffffff ? item.amount - 4294967296 : item.amount;
+	return {
+		id: item.index,
+		ITID: item.ITID,
+		type: item.type,
+		value: stock,
+		unlimited: stock === -1,
+		weight: Math.trunc(item.weight / 10),
+		currency: item.currencyITID,
+		currencyAmount: item.currencyamount,
+		viewSprite: item.viewSprite,
+		location: item.location
+	};
+}
+var MSI$4, BarterCart;
+var init_BarterCart = __esmMin((() => {
+	init_ExpandedBarterCart();
+	MSI$4 = {
+		OVER_WEIGHT: 56,
+		EQUIPITEM_OLNY_ONE: 119,
+		SHOPITEMS: 186,
+		LIMIT_BUY_ITEM: 807,
+		LIMIT_BUY_ITEM2: 1704,
+		BARTERITEM_NAME_COUNT: 3553,
+		EXCHANGED_FAILED: 3554,
+		NO_ITEM_FOR_EXCHANGE: 3556,
+		LIMIT_BUY_ITEM3: 3567,
+		EXCEED_LIMITED_ITEMNUM: 3568,
+		BUY_ONE_AT_A_TIME: 3569,
+		CANNOT_EXCHANGE_ITEMS: 3665,
+		BARTER_ITEMLIST: 3689
+	};
+	BarterCart = class {
+		constructor(items = []) {
+			this.items = items.map(toEntry);
+			this.entries = [];
+		}
+		/** An item in the list */
+		findItem(id) {
+			return this.items.find((item) => item.id === id) || null;
+		}
+		/** An entry in the cart */
+		findEntry(id) {
+			return this.entries.find((entry) => entry.id === id) || null;
+		}
+		/** How many of it the cart holds */
+		inCart(id) {
+			const entry = this.findEntry(id);
+			return entry ? entry.value : 0;
+		}
+		/** The cart's count of an item id, over every entry */
+		inCartById(ITID) {
+			return this.entries.reduce((sum, entry) => sum + (entry.ITID === ITID ? entry.value : 0), 0);
+		}
+		/** The cart's weight */
+		weight() {
+			return this.entries.reduce((sum, entry) => sum + entry.weight * entry.value, 0);
+		}
+		/**
+		* What the cart costs, per currency item, in the order first met
+		*
+		* @return {Array<{ITID: number, amount: number}>}
+		*/
+		totals() {
+			const totals = /* @__PURE__ */ new Map();
+			this.entries.forEach((entry) => {
+				totals.set(entry.currency, (totals.get(entry.currency) || 0) + entry.currencyAmount * entry.value);
+			});
+			return [...totals].sort((a, b) => a[0] - b[0]).map(([ITID, amount]) => ({
+				ITID,
+				amount
+			}));
+		}
+		/**
+		* Adds to the cart: the cart grows and the list loses the stock, dropping an
+		* item it has no more of
+		*
+		* @param {object} item - a list entry
+		* @param {number} count
+		*/
+		add(item, count) {
+			const entry = this.findEntry(item.id);
+			if (entry) entry.value += count;
+			else this.entries.push({
+				...item,
+				value: count
+			});
+			const listed = this.findItem(item.id);
+			if (listed && !listed.unlimited) {
+				listed.value -= count;
+				if (listed.value <= 0) this.items.splice(this.items.indexOf(listed), 1);
+			}
+		}
+		/**
+		* Takes from the cart: the cart shrinks and the list gets the stock back; an
+		* item it had dropped comes back at the end
+		*
+		* @param {number} id
+		* @param {number} count
+		*/
+		remove(id, count) {
+			const entry = this.findEntry(id);
+			if (!entry) return;
+			entry.value -= count;
+			if (entry.value <= 0) this.entries.splice(this.entries.indexOf(entry), 1);
+			const listed = this.findItem(id);
+			if (listed) {
+				if (!listed.unlimited) listed.value += count;
+			} else this.items.push({
+				...entry,
+				value: count
+			});
+		}
+		/**
+		* How many of a typed count go in the cart: more than 30000 adds nothing
+		* (MSI 807); otherwise the count is cut to the stock, with an unlimited one
+		* counting as 30000. A sold-out offer adds one whatever is typed, as in the
+		* client, and the server answers for the stock
+		*
+		* @param {number} id
+		* @param {number} requested
+		* @return {{count: number, message: object|null}}
+		*/
+		purchaseCount(id, requested) {
+			if (requested <= 0) return {
+				count: 0,
+				message: null
+			};
+			if (requested > 3e4) return {
+				count: 0,
+				message: { id: MSI$4.LIMIT_BUY_ITEM }
+			};
+			const item = this.findItem(id);
+			let limit = item ? item.value : 0;
+			if (limit === -1) limit = MAX_EXCHANGE_COUNT;
+			return {
+				count: limit !== 0 ? Math.min(requested, limit) : 1,
+				message: null
+			};
+		}
+		/**
+		* Taking back from the cart: at most what it holds
+		*
+		* @param {number} id
+		* @param {number} requested
+		* @return {number}
+		*/
+		returnCount(id, requested) {
+			const inCart = this.inCart(id);
+			if (requested <= 0 || inCart <= 0) return 0;
+			return Math.min(requested, inCart);
+		}
+		/**
+		* Dropping an item in the cart: the client's checks, in its order
+		*
+		* @param {number} id
+		* @param {number} count
+		* @param {object} player
+		* @param {function(number): boolean} player.isEquipped - whether the item is worn
+		* @param {number} player.weight
+		* @param {number} player.maxWeight
+		* @return {{ok: boolean, message?: object}}
+		*/
+		checkDrop(id, count, { isEquipped, weight, maxWeight }) {
+			const item = this.findItem(id);
+			if (!item) return {
+				ok: false,
+				message: { id: MSI$4.EXCHANGED_FAILED }
+			};
+			if (isEquipped(item.currency)) return {
+				ok: false,
+				message: { id: MSI$4.CANNOT_EXCHANGE_ITEMS }
+			};
+			if (this.inCartById(item.ITID) > 0 && isSingleItem(item.type)) return {
+				ok: false,
+				message: { id: item.type === 18 ? MSI$4.BUY_ONE_AT_A_TIME : MSI$4.EQUIPITEM_OLNY_ONE }
+			};
+			if (count + this.inCartById(item.ITID) > 3e4) return {
+				ok: false,
+				message: {
+					id: MSI$4.LIMIT_BUY_ITEM2,
+					value: MAX_EXCHANGE_COUNT
+				}
+			};
+			if (item.weight > 0) {
+				const remaining = Math.trunc(maxWeight / 10) - Math.trunc(weight / 10) - this.weight();
+				if (Math.trunc(Math.trunc(remaining) / item.weight) < count) return {
+					ok: false,
+					message: { id: MSI$4.OVER_WEIGHT }
+				};
+			}
+			return { ok: true };
+		}
+		/**
+		* The client's checks before the cart is sent: inventory room, the currency items, and 30000 of an item
+		*
+		* @param {object} player
+		* @param {number} player.slots - inventory items, plus the worn ones
+		* @param {number} player.maxSlots
+		* @param {Array<{ITID: number, count: number}>} player.inventory
+		* @return {object|null} the message of the first check that fails
+		*/
+		checkPurchase({ slots, maxSlots, inventory }) {
+			const owned = (ITID) => {
+				const item = inventory.find((it) => it.ITID === ITID);
+				return item ? item.count : 0;
+			};
+			let count = slots;
+			this.entries.forEach((entry) => {
+				if (isSingleItem(entry.type) || owned(entry.ITID) === 0) count++;
+			});
+			if (count > maxSlots) return { id: MSI$4.EXCEED_LIMITED_ITEMNUM };
+			if (this.totals().some((total) => total.amount > owned(total.ITID))) return { id: MSI$4.NO_ITEM_FOR_EXCHANGE };
+			const counts = /* @__PURE__ */ new Map();
+			this.entries.forEach((entry) => counts.set(entry.ITID, (counts.get(entry.ITID) || 0) + entry.value));
+			for (const [ITID, total] of counts) if (total + owned(ITID) > 3e4) return {
+				id: MSI$4.LIMIT_BUY_ITEM3,
+				value: MAX_EXCHANGE_COUNT
+			};
+			return null;
+		}
+	};
+}));
+// src/UI/Components/NpcStore/Barter.html?raw
+var Barter_default$2;
+var init_Barter$2 = __esmMin((() => {
+	Barter_default$2 = "<div id=\"Barter\">\r\n	<div class=\"win list\">\r\n		<div class=\"body\"></div>\r\n		<div class=\"side left\"><ui-image src=\"basic_interface/itemwin_left.bmp\"></ui-image></div>\r\n		<div class=\"side right\"><ui-image src=\"basic_interface/itemwin_right.bmp\"></ui-image></div>\r\n		<div class=\"titlebar\">\r\n			<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n			<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n			<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n			<ui-text class=\"title\" msg=\"186\">Shop Items</ui-text>\r\n		</div>\r\n		<div class=\"rows\"></div>\r\n		<div class=\"rest\"></div>\r\n		<div class=\"btnbar\">\r\n			<div class=\"piece left\"><ui-image src=\"basic_interface/btnbar_left2.bmp\"></ui-image></div>\r\n			<div class=\"piece mid\"><ui-image src=\"basic_interface/btnbar_mid2.bmp\"></ui-image></div>\r\n			<div class=\"piece right\"><ui-image src=\"basic_interface/btnbar_right2.bmp\"></ui-image></div>\r\n		</div>\r\n		<div class=\"resize\"><ui-image src=\"btn_resize.bmp\"></ui-image></div>\r\n	</div>\r\n\r\n	<div class=\"win cart\">\r\n		<div class=\"body\"></div>\r\n		<div class=\"side left\"><ui-image src=\"basic_interface/itemwin_left.bmp\"></ui-image></div>\r\n		<div class=\"side right\"><ui-image src=\"basic_interface/itemwin_right.bmp\"></ui-image></div>\r\n		<div class=\"titlebar\">\r\n			<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n			<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n			<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n			<ui-text class=\"title\" msg=\"3689\">Items you want to exchange</ui-text>\r\n		</div>\r\n		<div class=\"rows\"></div>\r\n		<div class=\"rest\"></div>\r\n		<div class=\"btnbar\">\r\n			<div class=\"piece left\"><ui-image src=\"basic_interface/btnbar_left2.bmp\"></ui-image></div>\r\n			<div class=\"piece mid\"><ui-image src=\"basic_interface/btnbar_mid2.bmp\"></ui-image></div>\r\n			<div class=\"piece right\"><ui-image src=\"basic_interface/btnbar_right2.bmp\"></ui-image></div>\r\n		</div>\r\n		<ui-button class=\"btn buy\" bg=\"btn_buy.bmp\" hover=\"btn_buy_a.bmp\" down=\"btn_buy_b.bmp\"></ui-button>\r\n		<ui-button class=\"btn cancel\" bg=\"btn_cancel.bmp\" hover=\"btn_cancel_a.bmp\" down=\"btn_cancel_b.bmp\"></ui-button>\r\n		<div class=\"resize\"><ui-image src=\"btn_resize.bmp\"></ui-image></div>\r\n	</div>\r\n</div>\r\n";
+}));
+// src/UI/Components/NpcStore/Barter.css?raw
+var Barter_default$1;
+var init_Barter$1 = __esmMin((() => {
+	Barter_default$1 = "/*\r\n * The client's barter windows: frames 280 wide, rows 32px tall from y 17\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n	width: 0;\r\n	height: 0;\r\n}\r\n\r\n#Barter {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n#Barter .win {\r\n	position: absolute;\r\n	width: 280px;\r\n	height: 312px;\r\n}\r\n\r\n/* filled in the skin's list colour, between the sides and above the button bar */\r\n#Barter .body {\r\n	position: absolute;\r\n	left: 20px;\r\n	top: 17px;\r\n	right: 20px;\r\n	bottom: 29px;\r\n	background: white;\r\n}\r\n\r\n/* itemwin_left at x 0 and itemwin_right at width - its width, tiled every 8px from y 17 */\r\n#Barter .side {\r\n	position: absolute;\r\n	top: 17px;\r\n	bottom: 29px;\r\n	width: 20px;\r\n	background-repeat: repeat-y;\r\n}\r\n#Barter .side.left {\r\n	left: 0;\r\n}\r\n#Barter .side.right {\r\n	right: 0;\r\n}\r\n\r\n/* The client's title bar: titlebar_left, titlebar_mid tiled, titlebar_right */\r\n#Barter .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n	cursor: default;\r\n	/* over the rows scrolled up, under their scroll bar */\r\n	z-index: 60;\r\n}\r\n#Barter .piece {\r\n	position: absolute;\r\n	top: 0;\r\n}\r\n#Barter .titlebar .piece {\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n#Barter .piece.left {\r\n	left: 0;\r\n}\r\n#Barter .piece.right {\r\n	right: 0;\r\n}\r\n#Barter .piece.mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n	background-repeat: repeat-x;\r\n}\r\n#Barter .mid ui-image {\r\n	width: 100%;\r\n}\r\n/* The title at (18, 3), with a white copy at (19, 4) */\r\n#Barter .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 3px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* the button bar: btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */\r\n#Barter .btnbar {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	height: 29px;\r\n}\r\n#Barter .btnbar .piece {\r\n	width: 21px;\r\n	height: 29px;\r\n}\r\n#Barter .btnbar .piece.mid {\r\n	left: 21px;\r\n	right: 21px;\r\n	width: auto;\r\n}\r\n\r\n/* The resize handle at (width - 15, height - 15) */\r\n#Barter .resize {\r\n	position: absolute;\r\n	right: -1px;\r\n	bottom: -1px;\r\n	width: 16px;\r\n	height: 16px;\r\n	background-repeat: no-repeat;\r\n	cursor: nwse-resize;\r\n}\r\n\r\n/* buy at (width - 106, height - 24), cancel at (width - 61, height - 24) */\r\n#Barter .btn {\r\n	position: absolute;\r\n	bottom: 4px;\r\n	width: 42px;\r\n	height: 20px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#Barter .btn.buy {\r\n	right: 64px;\r\n}\r\n#Barter .btn.cancel {\r\n	right: 19px;\r\n}\r\n\r\n/* The rows from y 17, in a box as tall as the scroll bar, which sits at (width - 15, 14) */\r\n#Barter .rows {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 14px;\r\n	right: 2px;\r\n	height: 266px;\r\n	box-sizing: border-box;\r\n	padding-top: 3px;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n/* Under the last whole row the list stays white (the scroll bar, z-index 100, stays on top) */\r\n#Barter .rest {\r\n	position: absolute;\r\n	left: 20px;\r\n	right: 20px;\r\n	background: white;\r\n	z-index: 50;\r\n}\r\n#Barter .row {\r\n	position: relative;\r\n	height: 32px;\r\n	overflow: hidden;\r\n}\r\n\r\n/* the item's slot frame at (40, row + 17) */\r\n#Barter .slot {\r\n	position: absolute;\r\n	left: 40px;\r\n	top: 0;\r\n	width: 32px;\r\n	height: 32px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* The row last clicked: palette colour (6, 2) at (72, row + 19), 28 high */\r\n#Barter .row .selection {\r\n	position: absolute;\r\n	left: 72px;\r\n	top: 2px;\r\n	height: 28px;\r\n	background: #739cef;\r\n	display: none;\r\n}\r\n#Barter .row.selected .selection {\r\n	display: block;\r\n}\r\n\r\n#Barter .icon {\r\n	position: absolute;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n/* the count at icon + (14, 15) in 11px with a white outline,\r\n   from the icon's x once it reaches 1000 */\r\n#Barter .count {\r\n	position: absolute;\r\n	font-size: 11px;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n	text-shadow:\r\n		1px 0 white,\r\n		-1px 0 white,\r\n		0 1px white,\r\n		0 -1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* the item's name at (76, row + 29); two lines start 6px higher, 13px apart */\r\n#Barter .name {\r\n	position: absolute;\r\n	left: 76px;\r\n	top: 12px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-shadow: 1px 1px #e0e0e0;\r\n	pointer-events: none;\r\n}\r\n#Barter .name.wrapped {\r\n	top: 6px;\r\n}\r\n#Barter .name.wrapped > div {\r\n	height: 13px;\r\n}\r\n\r\n/* The currency's amount, right-aligned at (width - 25, row + 29) */\r\n#Barter .amount {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 12px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-align: right;\r\n	pointer-events: none;\r\n}\r\n";
+}));
+// src/UI/Components/NpcStore/Barter.js
+/**
+* List -> cart, as the client drops it: equipment and cash items
+* go in one at a time, anything else asks a quantity
+*
+* @param {number} id
+*/
+function dropOnCart(id) {
+	const item = _cart.findItem(id);
+	if (!item) return;
+	if (isSingleItem(item.type)) {
+		addToCart(id, 1);
+		return;
+	}
+	askCount((requested) => {
+		const { count, message } = _cart.purchaseCount(id, requested);
+		if (message) printMessage(message);
+		if (count > 0) addToCart(id, count);
+	});
+}
+/**
+* Cart -> list, as the client drops it: one goes back at once, more asks how many
+*
+* @param {number} id
+*/
+function dropOnList(id) {
+	if (_cart.inCart(id) === 1) {
+		_cart.remove(id, 1);
+		refresh$1();
+		return;
+	}
+	askCount((requested) => {
+		const count = _cart.returnCount(id, requested);
+		if (count > 0) {
+			_cart.remove(id, count);
+			refresh$1();
+		}
+	});
+}
+function addToCart(id, count) {
+	const check = _cart.checkDrop(id, count, {
+		isEquipped,
+		weight: SessionStorage_default.Entity.weight,
+		maxWeight: SessionStorage_default.Entity.max_weight
+	});
+	if (!check.ok) {
+		printMessage(check.message);
+		return;
+	}
+	_cart.add(_cart.findItem(id), count);
+	refresh$1();
+}
+/**
+* Whether the item is worn, as gear, costume or the arrows, as the client checks it
+*
+* @param {number} ITID
+* @return {boolean}
+*/
+function isEquipped(ITID) {
+	if (EquipmentController.getEquippedItems().some((item) => item.ITID === ITID)) return true;
+	return (InventoryController.list || []).some((item) => item.ITID === ITID && item.WearState > 0);
+}
+/**
+* The client's item count window, starting at 1
+*
+* @param {function(number)} onCount
+*/
+function askCount(onCount) {
+	InputBox_default.append();
+	InputBox_default.setType("number", false, 1);
+	InputBox_default.onSubmitRequest = function onSubmitRequest(count) {
+		InputBox_default.remove();
+		onCount(Number(count) || 0);
+	};
+}
+/**
+* The player's items for the checks: the bag, and how many slots it uses
+*/
+function playerItems() {
+	const items = (InventoryController.list || []).map((item) => ({
+		ITID: item.ITID,
+		count: item.count || 1
+	}));
+	const label = InventoryController.ui && InventoryController.ui.find ? parseInt(InventoryController.ui.find(".mcnt").text(), 10) : NaN;
+	return {
+		inventory: items,
+		slots: items.length + EquipmentController.getNumber(),
+		maxSlots: label > 100 ? label : 100
+	};
+}
+function printMessage(message) {
+	const text = DB.getMessage(message.id);
+	ChatBox_default.addText("value" in message ? formatMessage(text, [message.value]) : text, ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+}
+function findEntry(side, id) {
+	if (!_cart) return null;
+	return side === "cart" ? _cart.findEntry(id) : _cart.findItem(id);
+}
+/**
+* The 32px column under the mouse, from x 40 to width - 20
+*/
+function columnAt(row, event) {
+	const x = event.clientX - row.getBoundingClientRect().left;
+	const side = row.closest(".win").classList.contains("cart") ? "cart" : "list";
+	if (x < 40 || x >= _size[side].width - 20) return -1;
+	return Math.floor((x - 40) / 32);
+}
+/**
+* Rows a window shows: the list (height - 46) / 32, the cart (height - 38) / 32
+*
+* @param {string} side
+* @return {number}
+*/
+function rowCount(side) {
+	return Math.floor(scrollHeight(side) / ROW_HEIGHT$1);
+}
+/**
+* The client's sizes: width 232 to 320 and height 120 to 336, snapped to 32 from 280 and 120
+*/
+function snapSize(width, height) {
+	const w = Math.min(Math.max(width, 232), 320);
+	const h = Math.min(Math.max(height, 120), 336);
+	return {
+		width: Math.trunc((w - 280) / 32) * 32 + 280,
+		height: Math.trunc((h - 120) / 32) * 32 + 120
+	};
+}
+function place(win, x, y) {
+	win.style.left = `${x}px`;
+	win.style.top = `${y}px`;
+}
+function applySize(side) {
+	const win = Barter.getRoot().querySelector(`.win.${side}`);
+	win.style.width = `${_size[side].width}px`;
+	win.style.height = `${_size[side].height}px`;
+	const rows = rowCount(side) * ROW_HEIGHT$1;
+	win.querySelector(".rows").style.height = `${scrollHeight(side)}px`;
+	const mask = win.querySelector(".rest");
+	mask.style.top = `${17 + rows}px`;
+	mask.style.height = `${Math.max(0, _size[side].height - 29 - 17 - rows)}px`;
+}
+/**
+* The scroll bar's height: the list's height - 46, the cart's height - 38
+*
+* @param {string} side
+* @return {number}
+*/
+function scrollHeight(side) {
+	return _size[side].height - (side === "cart" ? 38 : 46);
+}
+/**
+* Redraw both windows
+*/
+function refresh$1() {
+	if (!_cart) return;
+	const root = Barter.getRoot();
+	drawRows(root.querySelector(".win.list .rows"), "list", _cart.items);
+	drawRows(root.querySelector(".win.cart .rows"), "cart", _cart.entries);
+}
+/**
+* One row per entry, and empty frames to fill the window
+*
+* @param {Element} rows
+* @param {string} side
+* @param {Array} entries
+*/
+function drawRows(rows, side, entries) {
+	const width = _size[side].width;
+	const cart = side === "cart";
+	let html = "";
+	entries.forEach((entry, index) => {
+		const classes = ["row"];
+		if (_selected$1[side] === index) classes.push("selected");
+		const count = cart ? entry.value : entry.unlimited ? -1 : entry.value;
+		const amount = cart ? entry.value * entry.currencyAmount : entry.currencyAmount;
+		html += `<div class="${classes.join(" ")}" data-id="${entry.id}" draggable="true">`;
+		html += `<div class="selection" style="width:${cart ? 191 : width - 88}px"></div>`;
+		html += "<div class=\"slot\">";
+		html += `<div class="icon" data-icon="${entry.ITID}" style="left:4px;top:4px"></div>`;
+		html += countHTML(count);
+		html += "</div>";
+		html += nameHTML(entry.ITID, cart ? 100 : 120);
+		html += `<div class="icon" data-icon="${entry.currency}" style="left:${width - 70}px;top:4px"></div>`;
+		if (entry.currencyAmount > 0) html += `<div class="amount" style="width:${width - 25}px">${amount}</div>`;
+		html += "</div>";
+	});
+	for (let i = entries.length; i < rowCount(side); i++) html += "<div class=\"row empty\"><div class=\"slot\"></div></div>";
+	html += `<div class="pad" style="height:${Math.max(0, scrollHeight(side) - 3 - rowCount(side) * ROW_HEIGHT$1)}px"></div>`;
+	setRows(rows, html);
+	loadImages(rows);
+}
+/**
+* Replaces the rows but keeps the shared scrollbar they carry: rebuilt on each
+* redraw, it would leave its old timer and wheel listener behind
+*/
+function setRows(rows, html) {
+	const bar = rows.querySelector(":scope > .ro-custom-scrollbar");
+	rows.innerHTML = html;
+	if (bar) {
+		bar.style.top = "0px";
+		rows.appendChild(bar);
+		rows._roScrollbarRestart?.();
+	}
+}
+/**
+* The item's count: none for -1 or 0, outlined at icon + (14, 15),
+* or from the icon's x from 1000 on
+*/
+function countHTML(count) {
+	if (count === -1 || count === 0) return "";
+	return `<div class="count" style="left:${count < 1e3 ? 18 : 4}px;top:19px">${count}</div>`;
+}
+function nameHTML(ITID, width) {
+	const lines = itemNameLines(itemName$2(ITID), width);
+	return `<div class="name${lines.length > 1 ? " wrapped" : ""}">` + lines.map((line) => `<div>${escapeHtml$4(line)}</div>`).join("") + "</div>";
+}
+function itemName$2(ITID) {
+	return DB.getItemName({
+		ITID,
+		IsIdentified: true
+	});
+}
+function loadImages(rows) {
+	Client.loadFile(DB.INTERFACE_PATH + "basic_interface/itemwin_mid.bmp", (data) => {
+		rows.querySelectorAll(".slot").forEach((slot) => {
+			slot.style.backgroundImage = `url(${data})`;
+		});
+	});
+	new Set([...rows.querySelectorAll(".icon")].map((icon) => icon.dataset.icon)).forEach((ITID) => {
+		const it = DB.getItemInfo(Number(ITID));
+		Client.loadFile(DB.INTERFACE_PATH + "item/" + it.identifiedResourceName + ".bmp", (data) => {
+			rows.querySelectorAll(`.icon[data-icon="${ITID}"]`).forEach((icon) => {
+				icon.style.backgroundImage = `url(${data})`;
+			});
+		});
+	});
+}
+function showItemInfo(ITID, extra = {}) {
+	if (ItemInfo_default.uid === ITID) {
+		ItemInfo_default.remove();
+		return;
+	}
+	if (ItemInfo_default.__active) ItemInfo_default.remove();
+	ItemInfo_default.append();
+	ItemInfo_default.uid = ITID;
+	ItemInfo_default.setItem({
+		ITID,
+		IsIdentified: true,
+		...extra
+	});
+}
+/** "name %d ea" (MSI_BARTERITEM_NAME_COUNT) */
+function costLine(ITID, count) {
+	return formatMessage(DB.getMessage(MSI$4.BARTERITEM_NAME_COUNT, "%s %d ea"), [itemName$2(ITID), count]);
+}
+function showTooltip(text, x, y) {
+	const box = showButtonTooltip(text, x, y);
+	if (box) {
+		box.style.whiteSpace = "pre";
+		showButtonTooltip(text, x, y);
+	}
+}
+/**
+* The buy button's hover text: what the cart costs per currency; the 30th
+* line is "..." and the list stops there
+*/
+function showBuyTooltip(button) {
+	if (!_cart) return;
+	const totals = _cart.totals();
+	if (!totals.length) return;
+	const lines = [];
+	for (let i = 0; i < totals.length; i++) {
+		if (i === 29) {
+			lines.push("...");
+			break;
+		}
+		lines.push(costLine(totals[i].ITID, totals[i].amount));
+	}
+	const rect = button.getBoundingClientRect();
+	showTooltip(lines.join("\n"), rect.left, rect.top - 4 - lines.length * 16);
+}
+function makeDraggable(win, handle) {
+	handle.addEventListener("mousedown", (event) => {
+		if (event.button !== 0) return;
+		const dx = win.offsetLeft - event.pageX;
+		const dy = win.offsetTop - event.pageY;
+		const move = (ev) => place(win, ev.pageX + dx, ev.pageY + dy);
+		const up = () => {
+			window.removeEventListener("mousemove", move);
+			window.removeEventListener("mouseup", up, true);
+		};
+		window.addEventListener("mousemove", move);
+		window.addEventListener("mouseup", up, true);
+	});
+	handle.addEventListener("touchstart", (event) => {
+		if (event.touches.length !== 1) return;
+		const dx = win.offsetLeft - event.touches[0].pageX;
+		const dy = win.offsetTop - event.touches[0].pageY;
+		const move = (ev) => {
+			ev.preventDefault();
+			place(win, ev.touches[0].pageX + dx, ev.touches[0].pageY + dy);
+		};
+		const end = () => {
+			handle.removeEventListener("touchmove", move);
+			handle.removeEventListener("touchend", end);
+			handle.removeEventListener("touchcancel", end);
+		};
+		handle.addEventListener("touchmove", move, { passive: false });
+		handle.addEventListener("touchend", end);
+		handle.addEventListener("touchcancel", end);
+	}, { passive: false });
+}
+/**
+* Both windows resize both ways, in 32px steps
+*/
+function startResize(event, side) {
+	event.preventDefault();
+	event.stopPropagation();
+	const start = {
+		x: event.pageX,
+		y: event.pageY,
+		..._size[side]
+	};
+	const move = (ev) => {
+		const size = snapSize(start.width + ev.pageX - start.x, start.height + ev.pageY - start.y);
+		if (size.width !== _size[side].width || size.height !== _size[side].height) {
+			_size[side] = size;
+			applySize(side);
+			refresh$1();
+		}
+	};
+	const up = () => {
+		window.removeEventListener("mousemove", move);
+		window.removeEventListener("mouseup", up, true);
+	};
+	window.addEventListener("mousemove", move);
+	window.addEventListener("mouseup", up, true);
+}
+var Barter, ROW_HEIGHT$1, _preferences$2, _cart, _onBuy, _selected$1, _opened, _size, Barter_default;
+var init_Barter = __esmMin((() => {
+	init_DBManager();
+	init_Client();
+	init_Preferences$1();
+	init_SessionStorage();
+	init_KeyEventHandler();
+	init_UIManager();
+	init_GUIComponent();
+	init_Elements();
+	init_ChatBox();
+	init_InputBox();
+	init_ItemInfo();
+	init_Inventory();
+	init_Equipment();
+	init_ButtonTooltip();
+	init_Renderer();
+	init_HtmlHelper();
+	init_NpcStoreRows();
+	init_NpcStoreDeals();
+	init_ExpandedBarterCart();
+	init_BarterCart();
+	init_Barter$2();
+	init_Barter$1();
+	Barter = new GUIComponent("Barter", Barter_default$1);
+	Barter.render = () => Barter_default$2;
+	Barter.captureKeyEvents = true;
+	Barter.mouseMode = GUIComponent.MouseMode.FREEZE;
+	ROW_HEIGHT$1 = 32;
+	_preferences$2 = Preferences.get("Barter", {
+		list: {
+			x: 0,
+			y: 120,
+			width: 280,
+			height: 312
+		},
+		cart: {
+			x: 280,
+			y: 280,
+			width: 280,
+			height: 152
+		}
+	}, 1);
+	_cart = null;
+	_onBuy = null;
+	_selected$1 = {
+		list: -1,
+		cart: -1
+	};
+	_opened = {
+		list: null,
+		cart: null
+	};
+	_size = {
+		list: {
+			width: 280,
+			height: 312
+		},
+		cart: {
+			width: 280,
+			height: 152
+		}
+	};
+	Barter.init = function init() {
+		const root = this.getRoot();
+		["list", "cart"].forEach((side) => {
+			const win = root.querySelector(`.win.${side}`);
+			const rows = win.querySelector(".rows");
+			makeDraggable(win, win.querySelector(".titlebar"));
+			win.querySelector(".resize").addEventListener("mousedown", (event) => startResize(event, side));
+			win.addEventListener("mousedown", (event) => {
+				event.stopPropagation();
+				Barter.focus();
+			});
+			rows.addEventListener("mousedown", (event) => {
+				const row = event.target.closest(".row[data-id]");
+				if (!row || event.button !== 0) return;
+				_selected$1[side] = [...rows.querySelectorAll(".row[data-id]")].indexOf(row);
+				rows.querySelectorAll(".row").forEach((r) => r.classList.toggle("selected", r === row));
+			});
+			rows.addEventListener("contextmenu", (event) => {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				const row = event.target.closest(".row[data-id]");
+				const entry = row && findEntry(side, Number(row.dataset.id));
+				if (!entry) return;
+				if (columnAt(row, event) === 0) showItemInfo(entry.ITID, {
+					location: entry.location,
+					wItemSpriteNumber: entry.viewSprite
+				});
+				else showItemInfo(entry.currency);
+			});
+			rows.addEventListener("mousemove", (event) => {
+				const row = event.target.closest(".row[data-id]");
+				const entry = row && findEntry(side, Number(row.dataset.id));
+				const column = row ? columnAt(row, event) : -1;
+				if (!entry || column < 0) {
+					hideButtonTooltip();
+					return;
+				}
+				const count = side === "cart" ? entry.value * entry.currencyAmount : entry.currencyAmount;
+				const rect = win.getBoundingClientRect();
+				const rowTop = row.getBoundingClientRect().top - rect.top - 17;
+				showTooltip(costLine(entry.currency, count), rect.left + column * 32 + 40, rect.top + rowTop + 1);
+			});
+			rows.addEventListener("mouseleave", () => hideButtonTooltip());
+			rows.addEventListener("wheel", (event) => {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				const step = Math.max(1, Math.min(3, rowCount(side) - 1));
+				const top = Math.round(rows.scrollTop / ROW_HEIGHT$1) + (event.deltaY > 0 ? step : -step);
+				rows.scrollTop = Math.max(0, top) * ROW_HEIGHT$1;
+			}, {
+				capture: true,
+				passive: false
+			});
+			rows.addEventListener("dragstart", (event) => {
+				const row = event.target.closest(".row[data-id]");
+				if (!row) {
+					event.preventDefault();
+					return;
+				}
+				hideButtonTooltip();
+				const icon = row.querySelector(".slot .icon");
+				const match = icon && icon.style.backgroundImage.match(/url\(["']?([^"')]+)["']?\)/);
+				if (match) {
+					const img = new Image();
+					img.src = match[1];
+					event.dataTransfer.setDragImage(img, 12, 12);
+				}
+				event.dataTransfer.setData("Text", JSON.stringify(window._OBJ_DRAG_ = {
+					type: "item",
+					from: "Barter",
+					side,
+					id: Number(row.dataset.id)
+				}));
+			});
+			rows.addEventListener("dragend", () => {
+				delete window._OBJ_DRAG_;
+			});
+			attachTouchDrag(rows, {
+				itemSelector: ".row[data-id]",
+				getPayload: (row) => ({
+					type: "item",
+					from: "Barter",
+					side,
+					id: Number(row.dataset.id)
+				}),
+				createGhost: (row) => (row.querySelector(".slot .icon") || row).cloneNode(true)
+			});
+			win.addEventListener("dragover", (event) => {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+			});
+			win.addEventListener("drop", (event) => {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				let data;
+				try {
+					data = JSON.parse(event.dataTransfer.getData("Text"));
+				} catch (_e) {
+					return;
+				}
+				if (data.type !== "item" || data.from !== "Barter" || data.side === side) return;
+				if (side === "cart") dropOnCart(data.id);
+				else dropOnList(data.id);
+			});
+		});
+		root.querySelector(".btn.buy").addEventListener("click", () => this.buy());
+		root.querySelector(".btn.cancel").addEventListener("click", () => this.remove());
+		const buy = root.querySelector(".btn.buy");
+		buy.addEventListener("mouseenter", () => showBuyTooltip(buy));
+		buy.addEventListener("mouseleave", () => hideButtonTooltip());
+	};
+	/**
+	* Open the shop
+	*
+	* @param {Array} itemList - ZC_NPC_BARTER_MARKET_ITEMINFO items
+	* @param {function(Array<{ITID: number, index: number, count: number, currency: number}>)} onBuy
+	*/
+	Barter.open = function open(itemList, onBuy) {
+		this.remove();
+		_cart = new BarterCart(itemList);
+		_onBuy = onBuy;
+		_selected$1.list = -1;
+		_selected$1.cart = -1;
+		this.append();
+		const root = this.getRoot();
+		["list", "cart"].forEach((side) => {
+			const saved = _preferences$2[side];
+			_size[side] = snapSize(saved.width, saved.height);
+			const x = Math.max(0, Math.min(saved.x, Renderer.width - _size[side].width));
+			const y = Math.max(0, Math.min(saved.y, Renderer.height - _size[side].height));
+			place(root.querySelector(`.win.${side}`), x, y);
+			_opened[side] = {
+				x,
+				y
+			};
+			applySize(side);
+		});
+		refresh$1();
+	};
+	/**
+	* Buy: the client's checks, then the cart is sent and the shop closes.
+	* A failed check closes the shop too.
+	*/
+	Barter.buy = function buy() {
+		if (!_cart) return;
+		const message = _cart.checkPurchase(playerItems());
+		if (message) {
+			printMessage(message);
+			this.remove();
+			return;
+		}
+		const list = _cart.entries.map((entry) => ({
+			ITID: entry.ITID,
+			index: entry.id,
+			count: entry.value,
+			currency: entry.currency
+		}));
+		if (_onBuy && list.length) _onBuy(list);
+		this.remove();
+	};
+	Barter.onRemove = function onRemove() {
+		hideButtonTooltip();
+		InputBox_default.remove();
+		ItemInfo_default.remove();
+		const root = this.getRoot();
+		["list", "cart"].forEach((side) => {
+			const win = root.querySelector(`.win.${side}`);
+			const x = parseInt(win.style.left, 10) || 0;
+			const y = parseInt(win.style.top, 10) || 0;
+			const opened = _opened[side];
+			const moved = !opened || opened.x !== x || opened.y !== y;
+			_preferences$2[side] = {
+				x: moved ? x : _preferences$2[side].x,
+				y: moved ? y : _preferences$2[side].y,
+				..._size[side]
+			};
+		});
+		_preferences$2.save();
+		_cart = null;
+		_onBuy = null;
+		Barter.onClose();
+	};
+	/**
+	* Sends the close packet
+	*/
+	Barter.onClose = function onClose() {};
+	Barter.onKeyDown = function onKeyDown(event) {
+		if (event.which === KEYS.ESCAPE || event.key === "Escape") {
+			event.stopImmediatePropagation();
+			if (InputBox_default.__active) {
+				InputBox_default.remove();
+				return false;
+			}
+			if (ItemInfo_default.__active) {
+				ItemInfo_default.onKeyDown(event);
+				if (!ItemInfo_default.__active) return false;
+			}
+			this.remove();
+			return false;
+		}
+		return true;
+	};
+	Barter_default = UIManager.addComponent(Barter);
 }));
 // src/Engine/MapEngine/Store.js
 /**
@@ -485692,24 +486473,22 @@ function onBuyList(pkt) {
 * @param {object} pkt - PACKET.ZC.NPC_BARTER_MARKET_ITEMINFO
 */
 function onBarterBuyList(pkt) {
-	NpcStore_default.append();
-	NpcStore_default.setType(NpcStore_default.Type.BARTER_MARKET);
-	NpcStore_default.setList(pkt.itemList);
-	NpcStore_default.onSubmit = (itemList) => {
-		const _pkt = new PACKET.CZ.NPC_BARTER_MARKET_PURCHASE();
-		const count = itemList.length;
-		for (let i = 0; i < count; ++i) {
-			const item = InventoryController.getItemById(itemList[i].matcurrency);
-			const item_index = item ? item.index : -1;
-			_pkt.itemList.push({
-				itemId: itemList[i].ITID,
-				amount: itemList[i].count,
-				invIndex: item_index,
-				shopIndex: itemList[i].shopIndex
-			});
-		}
-		Network.sendPacket(_pkt);
+	Barter_default.onClose = () => {
+		Network.sendPacket(new PACKET.CZ.NPC_BARTER_MARKET_CLOSE());
 	};
+	Barter_default.open(pkt.itemList, (list) => {
+		const _pkt = new PACKET.CZ.NPC_BARTER_MARKET_PURCHASE();
+		list.forEach((entry) => {
+			const item = InventoryController.getItemById(entry.currency);
+			_pkt.itemList.push({
+				itemId: entry.ITID,
+				amount: entry.count,
+				invIndex: item ? item.index : -1,
+				shopIndex: entry.index
+			});
+		});
+		Network.sendPacket(_pkt);
+	});
 }
 /**
 * Received items list to from expanded barter NPC
@@ -486063,6 +486842,7 @@ var init_Store = __esmMin((() => {
 	init_VendingShop();
 	init_VendingConfirm();
 	init_ExpandedBarter();
+	init_Barter();
 	init_ChatBox();
 	init_ItemParamChange();
 	init_NpcStoreDeals();
@@ -490790,7 +491570,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 	EntryQueueRequest.init = function init() {
 		const root = this.getRoot();
 		bindFrame(this, () => this.remove());
-		root.querySelector(".title").textContent = DB.getMessage(MSI$16.REQUEST_JOIN);
+		root.querySelector(".title").textContent = DB.getMessage(MSI$17.REQUEST_JOIN);
 		root.querySelector(".ok").addEventListener("click", () => this.answer(true));
 		root.querySelector(".cancel").addEventListener("click", () => this.answer(false));
 	};
@@ -490800,13 +491580,13 @@ var init_EntryQueueRequest = __esmMin((() => {
 		this._host.style.top = top + "px";
 		const current = queueState.applied;
 		setViewerText(this.getRoot().querySelector(".viewer"), [
-			current ? format$1(MSI$16.START, current.displayName) : "",
-			DB.getMessage(MSI$16.DOYOU_MOVE),
+			current ? format$1(MSI$17.START, current.displayName) : "",
+			DB.getMessage(MSI$17.DOYOU_MOVE),
 			"",
-			DB.getMessage(MSI$16.WARNINGMSG1),
-			DB.getMessage(MSI$16.WARNINGMSG1 + 1),
-			DB.getMessage(MSI$16.WARNINGMSG1 + 2),
-			DB.getMessage(MSI$16.WARNINGMSG1 + 3)
+			DB.getMessage(MSI$17.WARNINGMSG1),
+			DB.getMessage(MSI$17.WARNINGMSG1 + 1),
+			DB.getMessage(MSI$17.WARNINGMSG1 + 2),
+			DB.getMessage(MSI$17.WARNINGMSG1 + 3)
 		]);
 		_start = Date.now();
 		this.tick();
@@ -490822,7 +491602,7 @@ var init_EntryQueueRequest = __esmMin((() => {
 			this.answer(false);
 			return;
 		}
-		this.getRoot().querySelector(".countdown").textContent = format$1(MSI$16.WAITTIME_D, remaining);
+		this.getRoot().querySelector(".countdown").textContent = format$1(MSI$17.WAITTIME_D, remaining);
 	};
 	/**
 	* OK goes to the battle, cancel declines; both close the waiting window too
@@ -490910,7 +491690,7 @@ function onApplyResult(pkt) {
 		setApplied(pkt.name);
 		showStandby();
 		SoundManager.play("se_btg_request.wav");
-		queueNotice(MSI$16.MSG_REQUEST_JOINWAIT, COLOR_QUEUE);
+		queueNotice(MSI$17.MSG_REQUEST_JOINWAIT, COLOR_QUEUE);
 		return;
 	}
 	if (APPLY_ERRORS[pkt.result]) messageBox(APPLY_ERRORS[pkt.result]);
@@ -490942,22 +491722,22 @@ function onStatus(pkt) {
 function onCancelResult(pkt) {
 	switch (pkt.result) {
 		case NOTICE.CANCELLED:
-			messageBox(MSI$16.MSG_CANCEL_JOINWAIT);
+			messageBox(MSI$17.MSG_CANCEL_JOINWAIT);
 			EntryQueueStandby_default.remove();
 			queueState.ready = 0;
 			break;
 		case NOTICE.WRONG_NAME:
-			messageBox(MSI$16.MSG_WRONG_NAME);
+			messageBox(MSI$17.MSG_WRONG_NAME);
 			break;
 		case NOTICE.NOT_RANKED:
-			messageBox(MSI$16.MSG_NOTRANK);
+			messageBox(MSI$17.MSG_NOTRANK);
 			break;
 		case NOTICE.FAIL_CHOICE:
-			messageBox(MSI$16.MSG_FAIL_CHOICE);
+			messageBox(MSI$17.MSG_FAIL_CHOICE);
 			EntryQueueStandby_default.remove();
 			queueState.ready = 0;
 	}
-	queueNotice(MSI$16.MSG_CANCEL_JOIN, COLOR_CANCEL);
+	queueNotice(MSI$17.MSG_CANCEL_JOIN, COLOR_CANCEL);
 	if (!queueState.ready) forgetApplication();
 }
 /**
@@ -490966,8 +491746,8 @@ function onCancelResult(pkt) {
 * @param {object} pkt - PACKET.ZC.REPLY_ACK_ENTRY_QUEUE_ADMISSION
 */
 function onResultNotice(pkt) {
-	if (pkt.result === NOTICE.WRONG_NAME) messageBox(MSI$16.MSG_WRONG_NAME);
-	else if (pkt.result === NOTICE.NOT_RANKED) messageBox(MSI$16.MSG_NOTRANK);
+	if (pkt.result === NOTICE.WRONG_NAME) messageBox(MSI$17.MSG_WRONG_NAME);
+	else if (pkt.result === NOTICE.NOT_RANKED) messageBox(MSI$17.MSG_NOTRANK);
 }
 /**
 * Ready: the battleground is ready, go now?
@@ -490980,7 +491760,7 @@ function onReady(pkt) {
 		if (EntryQueueRequest_default.__active || queueState.queueName !== pkt.name) return;
 		EntryQueueRequest_default.append();
 		SoundManager.play("se_btg_ready.wav");
-		queueNotice(MSI$16.MSG_DOYOU_JOIN, COLOR_QUEUE);
+		queueNotice(MSI$17.MSG_DOYOU_JOIN, COLOR_QUEUE);
 	});
 }
 /**
@@ -491040,7 +491820,7 @@ function sendCancel() {
 */
 function sendAdmissionReply(accept) {
 	EntryQueueStandby_default.remove();
-	if (accept) ChatBox_default.addText(DB.getMessage(MSI$16.WAIT_PLAYER), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.BATTLEFIELD, COLOR_WAIT);
+	if (accept) ChatBox_default.addText(DB.getMessage(MSI$17.WAIT_PLAYER), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.BATTLEFIELD, COLOR_WAIT);
 	else queueState.ready = 0;
 	if (!queueState.queueName) return;
 	const pkt = new PACKET.CZ.REPLY_LOBBY_ADMISSION();
@@ -491076,16 +491856,16 @@ var init_EntryQueue = __esmMin((() => {
 	init_EntryQueueData();
 	APPLY_ACCEPT = 1;
 	APPLY_ERRORS = {
-		2: MSI$16.MSG_FULL,
-		3: MSI$16.MSG_UNKNOWN_NAME,
-		4: MSI$16.MSG_UNKNOWN_TYPE,
-		5: MSI$16.MSG_MAXOVER,
-		6: MSI$16.MSG_JOIN_NOTLEVEL,
-		7: MSI$16.MSG_JOIN_OVERLAP,
-		8: MSI$16.MSG_RESTART,
-		9: MSI$16.MSG_JOIN_ONLYBOSS,
-		10: MSI$16.MSG_NOTJOB,
-		15: MSI$16.MSG_BUSY_PARTYMEMBER
+		2: MSI$17.MSG_FULL,
+		3: MSI$17.MSG_UNKNOWN_NAME,
+		4: MSI$17.MSG_UNKNOWN_TYPE,
+		5: MSI$17.MSG_MAXOVER,
+		6: MSI$17.MSG_JOIN_NOTLEVEL,
+		7: MSI$17.MSG_JOIN_OVERLAP,
+		8: MSI$17.MSG_RESTART,
+		9: MSI$17.MSG_JOIN_ONLYBOSS,
+		10: MSI$17.MSG_NOTJOB,
+		15: MSI$17.MSG_BUSY_PARTYMEMBER
 	};
 	NOTICE = {
 		CANCELLED: 1,
