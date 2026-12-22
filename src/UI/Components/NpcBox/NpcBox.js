@@ -22,6 +22,7 @@ import { LINK_CSS, markupToHtml } from 'UI/GUI/TextMarkup.js';
 import { onLinkClick } from 'UI/GUI/TextLinks.js';
 import { SYSBOX_CSS, SYSBOX_HTML, loadSysBox } from 'UI/GUI/SysBox.js';
 import { DIALOG, passSendGate, placeWindow } from 'UI/Components/NpcMenu/NpcDialogLayout.js';
+import { saveDraggedPlace } from 'UI/Components/NpcMenu/DraggedPlace.js';
 
 /**
  * Create NpcBox component
@@ -85,6 +86,7 @@ NpcBox.init = function init() {
 	root.addEventListener('click', onLinkClick);
 
 	this.draggable();
+	_endDrag = saveDraggedPlace(this._host, _preferences);
 };
 
 /**
@@ -92,6 +94,7 @@ NpcBox.init = function init() {
  */
 const _preferences = Preferences.get('NpcBox', { x: null, y: null }, 1.0);
 let _placed = false;
+let _endDrag = () => {};
 
 NpcBox.onAppend = function onAppend() {
 	// append() runs again for each message: place it only when it opens
@@ -104,17 +107,8 @@ NpcBox.onAppend = function onAppend() {
 	_placed = true;
 };
 
-/**
- * Only a drag saves the place: being pushed back inside a small screen does
- * not, nor Item Reform moving the dialog with the pointer
- */
-NpcBox.onDragEnd = function onDragEnd() {
-	_preferences.x = parseInt(this._host.style.left, 10);
-	_preferences.y = parseInt(this._host.style.top, 10);
-	_preferences.save();
-};
-
 NpcBox.onRemove = function onRemove() {
+	_endDrag();
 	_placed = false;
 
 	const root = NpcBox.getRoot();

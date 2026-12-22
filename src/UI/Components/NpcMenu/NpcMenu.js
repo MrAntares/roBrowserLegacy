@@ -20,6 +20,7 @@ import cssText from './NpcMenu.css?raw';
 import InputBox from 'UI/Components/InputBox/InputBox.js';
 import { SYSBOX_CSS, SYSBOX_HTML, loadSysBox } from 'UI/GUI/SysBox.js';
 import { MENU, menuLines, passSendGate, placeWindow } from './NpcDialogLayout.js';
+import { saveDraggedPlace } from './DraggedPlace.js';
 
 /**
  * MSI_REF_UNEQUIP: a menu line with this text is left out
@@ -75,6 +76,7 @@ NpcMenu.init = function init() {
 
 	loadSysBox(root);
 	this.draggable();
+	_endDrag = saveDraggedPlace(this._host, _preferences);
 
 	const content = root.querySelector('.content');
 	if (content) {
@@ -112,6 +114,7 @@ NpcMenu.init = function init() {
  */
 const _preferences = Preferences.get('NpcMenu', { x: null, y: null }, 1.0);
 let _placed = false;
+let _endDrag = () => {};
 
 NpcMenu.onAppend = function onAppend() {
 	if (_placed) {
@@ -123,16 +126,8 @@ NpcMenu.onAppend = function onAppend() {
 	_placed = true;
 };
 
-/**
- * Only a drag saves the place: being pushed back inside a small screen does not
- */
-NpcMenu.onDragEnd = function onDragEnd() {
-	_preferences.x = parseInt(this._host.style.left, 10);
-	_preferences.y = parseInt(this._host.style.top, 10);
-	_preferences.save();
-};
-
 NpcMenu.onRemove = function onRemove() {
+	_endDrag();
 	_placed = false;
 
 	const root = NpcMenu.getRoot();
