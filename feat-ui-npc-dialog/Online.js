@@ -230290,23 +230290,24 @@ var init_NpcMenu = __esmMin((() => {
 		x: null,
 		y: null
 	}, 1);
-	_placed$3 = "";
+	_placed$3 = false;
 	NpcMenu.onAppend = function onAppend() {
 		if (_placed$3) return;
 		const { x, y } = placeWindow(_preferences$45, MENU, Renderer.width, Renderer.height);
 		this._host.style.left = `${x}px`;
 		this._host.style.top = `${y}px`;
-		_placed$3 = `${x},${y}`;
+		_placed$3 = true;
+	};
+	/**
+	* Only a drag saves the place: being pushed back inside a small screen does not
+	*/
+	NpcMenu.onDragEnd = function onDragEnd() {
+		_preferences$45.x = parseInt(this._host.style.left, 10);
+		_preferences$45.y = parseInt(this._host.style.top, 10);
+		_preferences$45.save();
 	};
 	NpcMenu.onRemove = function onRemove() {
-		const x = parseInt(this._host.style.left, 10);
-		const y = parseInt(this._host.style.top, 10);
-		if (_placed$3 && `${x},${y}` !== _placed$3) {
-			_preferences$45.x = x;
-			_preferences$45.y = y;
-			_preferences$45.save();
-		}
-		_placed$3 = "";
+		_placed$3 = false;
 		const root = NpcMenu.getRoot();
 		const content = root.querySelector(".content");
 		if (content) content.innerHTML = "";
@@ -230362,7 +230363,7 @@ var init_NpcMenu = __esmMin((() => {
 		const content = NpcMenu.getRoot().querySelector(".content");
 		const list = menuLines(menu, {
 			itemName: (id) => DB.getItemInfo(id).identifiedDisplayName,
-			unequip: DB.getMessage(MSI_REF_UNEQUIP, null)
+			unequip: DB.getClientMessage("MSI_REF_UNEQUIP", MSI_REF_UNEQUIP, null)
 		});
 		_ownerID = gid;
 		_index = 0;
@@ -230387,7 +230388,7 @@ var init_NpcMenu = __esmMin((() => {
 function _isVisible$1(el) {
 	return !!el && getComputedStyle(el).display !== "none";
 }
-var NpcBox, _needCleanUp, _preferences$44, _placed$2, _grabbed, NpcBox_default;
+var NpcBox, _needCleanUp, _preferences$44, _placed$2, NpcBox_default;
 var init_NpcBox = __esmMin((() => {
 	init_KeyEventHandler();
 	init_Renderer();
@@ -230438,38 +230439,30 @@ var init_NpcBox = __esmMin((() => {
 		}
 		root.addEventListener("click", onLinkClick);
 		this.draggable();
-		const grab = () => {
-			_grabbed = true;
-		};
-		this._host.addEventListener("mousedown", grab, true);
-		this._host.addEventListener("touchstart", grab, {
-			capture: true,
-			passive: true
-		});
 	};
 	_preferences$44 = Preferences.get("NpcBox", {
 		x: null,
 		y: null
 	}, 1);
-	_placed$2 = "";
-	_grabbed = false;
+	_placed$2 = false;
 	NpcBox.onAppend = function onAppend() {
 		if (_placed$2) return;
 		const { x, y } = placeWindow(_preferences$44, DIALOG, Renderer.width, Renderer.height);
 		this._host.style.left = `${x}px`;
 		this._host.style.top = `${y}px`;
-		_placed$2 = `${x},${y}`;
+		_placed$2 = true;
+	};
+	/**
+	* Only a drag saves the place: being pushed back inside a small screen does
+	* not, nor Item Reform moving the dialog with the pointer
+	*/
+	NpcBox.onDragEnd = function onDragEnd() {
+		_preferences$44.x = parseInt(this._host.style.left, 10);
+		_preferences$44.y = parseInt(this._host.style.top, 10);
+		_preferences$44.save();
 	};
 	NpcBox.onRemove = function onRemove() {
-		const x = parseInt(this._host.style.left, 10);
-		const y = parseInt(this._host.style.top, 10);
-		if (_placed$2 && _grabbed && `${x},${y}` !== _placed$2) {
-			_preferences$44.x = x;
-			_preferences$44.y = y;
-			_preferences$44.save();
-		}
-		_placed$2 = "";
-		_grabbed = false;
+		_placed$2 = false;
 		const root = NpcBox.getRoot();
 		const nextBtn = root.querySelector(".next");
 		if (nextBtn) nextBtn.style.display = "none";
