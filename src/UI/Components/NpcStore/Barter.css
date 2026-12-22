@@ -1,0 +1,241 @@
+/*
+ * The client's barter windows: frames 280 wide, rows 32px tall from y 17
+ */
+:host {
+	top: 0;
+	left: 0;
+	width: 0;
+	height: 0;
+}
+
+#Barter {
+	position: absolute;
+	left: 0;
+	top: 0;
+	/* "Gulim" text, which an English client draws in Arial */
+	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;
+	font-size: 12px;
+	color: black;
+	user-select: none;
+}
+
+#Barter .win {
+	position: absolute;
+	width: 280px;
+	height: 312px;
+}
+
+/* filled in the skin's list colour, between the sides and above the button bar */
+#Barter .body {
+	position: absolute;
+	left: 20px;
+	top: 17px;
+	right: 20px;
+	bottom: 29px;
+	background: white;
+}
+
+/* itemwin_left at x 0 and itemwin_right at width - its width, tiled every 8px from y 17 */
+#Barter .side {
+	position: absolute;
+	top: 17px;
+	bottom: 29px;
+	width: 20px;
+	background-repeat: repeat-y;
+}
+#Barter .side.left {
+	left: 0;
+}
+#Barter .side.right {
+	right: 0;
+}
+
+/* The client's title bar: titlebar_left, titlebar_mid tiled, titlebar_right */
+#Barter .titlebar {
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	height: 17px;
+	cursor: default;
+	/* over the rows scrolled up, under their scroll bar */
+	z-index: 60;
+}
+#Barter .piece {
+	position: absolute;
+	top: 0;
+}
+#Barter .titlebar .piece {
+	width: 12px;
+	height: 17px;
+}
+#Barter .piece.left {
+	left: 0;
+}
+#Barter .piece.right {
+	right: 0;
+}
+#Barter .piece.mid {
+	left: 12px;
+	right: 12px;
+	width: auto;
+	background-repeat: repeat-x;
+}
+#Barter .mid ui-image {
+	width: 100%;
+}
+/* The title at (18, 3), with a white copy at (19, 4) */
+#Barter .titlebar .title {
+	position: absolute;
+	left: 18px;
+	top: 3px;
+	line-height: 16px;
+	white-space: nowrap;
+	text-shadow: 1px 1px white;
+	pointer-events: none;
+}
+
+/* the button bar: btnbar_left2, btnbar_mid2 tiled, btnbar_right2, 29px high */
+#Barter .btnbar {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 29px;
+}
+#Barter .btnbar .piece {
+	width: 21px;
+	height: 29px;
+}
+#Barter .btnbar .piece.mid {
+	left: 21px;
+	right: 21px;
+	width: auto;
+}
+
+/* The resize handle at (width - 15, height - 15) */
+#Barter .resize {
+	position: absolute;
+	right: -1px;
+	bottom: -1px;
+	width: 16px;
+	height: 16px;
+	background-repeat: no-repeat;
+	cursor: nwse-resize;
+}
+
+/* buy at (width - 106, height - 24), cancel at (width - 61, height - 24) */
+#Barter .btn {
+	position: absolute;
+	bottom: 4px;
+	width: 42px;
+	height: 20px;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+}
+#Barter .btn.buy {
+	right: 64px;
+}
+#Barter .btn.cancel {
+	right: 19px;
+}
+
+/* The rows from y 17, in a box as tall as the scroll bar, which sits at (width - 15, 14) */
+#Barter .rows {
+	position: absolute;
+	left: 0;
+	top: 14px;
+	right: 2px;
+	height: 266px;
+	box-sizing: border-box;
+	padding-top: 3px;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+/* Under the last whole row the list stays white (the scroll bar, z-index 100, stays on top) */
+#Barter .rest {
+	position: absolute;
+	left: 20px;
+	right: 20px;
+	background: white;
+	z-index: 50;
+}
+#Barter .row {
+	position: relative;
+	height: 32px;
+	overflow: hidden;
+}
+
+/* the item's slot frame at (40, row + 17) */
+#Barter .slot {
+	position: absolute;
+	left: 40px;
+	top: 0;
+	width: 32px;
+	height: 32px;
+	background-repeat: no-repeat;
+}
+
+/* The row last clicked: palette colour (6, 2) at (72, row + 19), 28 high */
+#Barter .row .selection {
+	position: absolute;
+	left: 72px;
+	top: 2px;
+	height: 28px;
+	background: #739cef;
+	display: none;
+}
+#Barter .row.selected .selection {
+	display: block;
+}
+
+#Barter .icon {
+	position: absolute;
+	width: 24px;
+	height: 24px;
+	background-repeat: no-repeat;
+}
+
+/* the count at icon + (14, 15) in 11px with a white outline,
+   from the icon's x once it reaches 1000 */
+#Barter .count {
+	position: absolute;
+	font-size: 11px;
+	line-height: 14px;
+	white-space: nowrap;
+	text-shadow:
+		1px 0 white,
+		-1px 0 white,
+		0 1px white,
+		0 -1px white;
+	pointer-events: none;
+}
+
+/* the item's name at (76, row + 29); two lines start 6px higher, 13px apart */
+#Barter .name {
+	position: absolute;
+	left: 76px;
+	top: 12px;
+	line-height: 16px;
+	white-space: nowrap;
+	text-shadow: 1px 1px #e0e0e0;
+	pointer-events: none;
+}
+#Barter .name.wrapped {
+	top: 6px;
+}
+#Barter .name.wrapped > div {
+	height: 13px;
+}
+
+/* The currency's amount, right-aligned at (width - 25, row + 29) */
+#Barter .amount {
+	position: absolute;
+	left: 0;
+	top: 12px;
+	line-height: 16px;
+	white-space: nowrap;
+	text-align: right;
+	pointer-events: none;
+}
