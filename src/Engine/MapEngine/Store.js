@@ -574,7 +574,7 @@ function onMarketShopResult(pkt) {
 		ChatBox.addText(DB.getMessage(MARKET_FAIL_MSG[result]), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
 	}
 
-	// Nothing bought: the market closes (MM_NPC_MARKET_CLOSE)
+	// Nothing bought: the market closes
 	if (!pkt.itemList || pkt.itemList.length === 0) {
 		NpcStore.closeStore();
 		return;

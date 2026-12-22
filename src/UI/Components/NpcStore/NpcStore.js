@@ -264,7 +264,7 @@ NpcStore.onRemove = function onRemove() {
 	ItemParamChange.remove();
 
 	// MM_RELEASE_QUEST also closes the item description and clears the NPC's picture
-	if (_type === NpcStore.Type.BUY || _type === NpcStore.Type.SELL) {
+	if ([NpcStore.Type.BUY, NpcStore.Type.SELL, NpcStore.Type.MARKETSHOP].includes(_type)) {
 		ItemInfo.remove();
 		document.getElementById('cutin')?.remove();
 	}
@@ -274,6 +274,13 @@ NpcStore.onRemove = function onRemove() {
 	const OutputWindow = root.querySelector('.OutputWindow');
 	const AvailableItemsWindow = root.querySelector('.AvailableItemsWindow');
 	const PurchaseResult = root.querySelector('.PurchaseResult');
+
+	// The market's receipt hid its two windows: show them again for the next
+	// shop, before their heights are saved
+	if (_type === NpcStore.Type.MARKETSHOP) {
+		InputWindow.style.display = '';
+		OutputWindow.style.display = '';
+	}
 
 	_input.length = 0;
 	_output.length = 0;
@@ -1383,15 +1390,12 @@ NpcStore.closeStore = function () {
  * Handles packet to close store based on the store type
  */
 NpcStore.StoreClosePacket = function (type) {
-	const root = NpcStore.getRoot();
-	const inputWindow = root.querySelector('.InputWindow');
-	const outputWindow = root.querySelector('.OutputWindow');
-
 	InputBox.remove();
 
 	let pkt;
 
-	if (PACKETVER.value < 20131223) {
+	// A market sends its own close packet on every version that has markets
+	if (type !== NpcStore.Type.MARKETSHOP && PACKETVER.value < 20131223) {
 		if (type === NpcStore.Type.SELL) {
 			pkt = new PACKET.CZ.PC_SELL_ITEMLIST();
 		} else {
@@ -1401,8 +1405,6 @@ NpcStore.StoreClosePacket = function (type) {
 		switch (type) {
 			case NpcStore.Type.MARKETSHOP:
 				pkt = new PACKET.CZ.NPC_MARKET_CLOSE();
-				inputWindow.style.display = '';
-				outputWindow.style.display = '';
 				break;
 			case NpcStore.Type.BARTER_MARKET:
 				pkt = new PACKET.CZ.NPC_BARTER_MARKET_CLOSE();
@@ -1490,7 +1492,7 @@ NpcStore.onMarketShopResultUI = function (itemList) {
 		r.textContent = prettyZeny(total);
 	});
 
-	// UM_SETTITLE: one row per item past two, centred on the screen
+	// One row per item past two, centred on the screen
 	resize(resultUIContent, Math.max(itemList.length, 2));
 	resultUI.style.left = `${Math.floor((Renderer.width - resultUI.offsetWidth) / 2)}px`;
 	resultUI.style.top = `${Math.floor((Renderer.height - resultUI.offsetHeight) / 2)}px`;
