@@ -108,13 +108,10 @@ NpcMenu.init = function init() {
 };
 
 /**
- * Clean up events
- */
-/**
  * Where the player left it, or (200, 300), as the client keeps it
  */
 const _preferences = Preferences.get('NpcMenu', { x: null, y: null }, 1.0);
-let _placed = '';
+let _placed = false;
 
 NpcMenu.onAppend = function onAppend() {
 	if (_placed) {
@@ -123,19 +120,20 @@ NpcMenu.onAppend = function onAppend() {
 	const { x, y } = placeWindow(_preferences, MENU, Renderer.width, Renderer.height);
 	this._host.style.left = `${x}px`;
 	this._host.style.top = `${y}px`;
-	_placed = `${x},${y}`;
+	_placed = true;
+};
+
+/**
+ * Only a drag saves the place: being pushed back inside a small screen does not
+ */
+NpcMenu.onDragEnd = function onDragEnd() {
+	_preferences.x = parseInt(this._host.style.left, 10);
+	_preferences.y = parseInt(this._host.style.top, 10);
+	_preferences.save();
 };
 
 NpcMenu.onRemove = function onRemove() {
-	// its place is saved once the player has moved it
-	const x = parseInt(this._host.style.left, 10);
-	const y = parseInt(this._host.style.top, 10);
-	if (_placed && `${x},${y}` !== _placed) {
-		_preferences.x = x;
-		_preferences.y = y;
-		_preferences.save();
-	}
-	_placed = '';
+	_placed = false;
 
 	const root = NpcMenu.getRoot();
 	const content = root.querySelector('.content');
@@ -213,7 +211,7 @@ NpcMenu.setMenu = function setMenu(menu, gid) {
 	const content = root.querySelector('.content');
 	const list = menuLines(menu, {
 		itemName: id => DB.getItemInfo(id).identifiedDisplayName,
-		unequip: DB.getMessage(MSI_REF_UNEQUIP, null)
+		unequip: DB.getClientMessage('MSI_REF_UNEQUIP', MSI_REF_UNEQUIP, null)
 	});
 
 	_ownerID = gid;
@@ -239,7 +237,7 @@ NpcMenu.setMenu = function setMenu(menu, gid) {
  * Submit an index
  */
 function validate() {
-	// ID_OK: an answer within 300ms of the last one is dropped
+	// An answer within 300ms of the last one is dropped
 	if (!passSendGate(Date.now())) {
 		return;
 	}

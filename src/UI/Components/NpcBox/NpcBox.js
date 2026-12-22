@@ -85,25 +85,13 @@ NpcBox.init = function init() {
 	root.addEventListener('click', onLinkClick);
 
 	this.draggable();
-
-	// Only a position the player dragged it to is kept: Item Reform moves
-	// the dialog with the pointer, and that must not be saved
-	const grab = () => {
-		_grabbed = true;
-	};
-	this._host.addEventListener('mousedown', grab, true);
-	this._host.addEventListener('touchstart', grab, { capture: true, passive: true });
 };
 
-/**
- * Once NPC Box is removed from HTML, clean up data
- */
 /**
  * Where the player left it, or (200, 100), as the client keeps it
  */
 const _preferences = Preferences.get('NpcBox', { x: null, y: null }, 1.0);
-let _placed = '';
-let _grabbed = false;
+let _placed = false;
 
 NpcBox.onAppend = function onAppend() {
 	// append() runs again for each message: place it only when it opens
@@ -113,20 +101,21 @@ NpcBox.onAppend = function onAppend() {
 	const { x, y } = placeWindow(_preferences, DIALOG, Renderer.width, Renderer.height);
 	this._host.style.left = `${x}px`;
 	this._host.style.top = `${y}px`;
-	_placed = `${x},${y}`;
+	_placed = true;
+};
+
+/**
+ * Only a drag saves the place: being pushed back inside a small screen does
+ * not, nor Item Reform moving the dialog with the pointer
+ */
+NpcBox.onDragEnd = function onDragEnd() {
+	_preferences.x = parseInt(this._host.style.left, 10);
+	_preferences.y = parseInt(this._host.style.top, 10);
+	_preferences.save();
 };
 
 NpcBox.onRemove = function onRemove() {
-	// its place is saved once the player has moved it
-	const x = parseInt(this._host.style.left, 10);
-	const y = parseInt(this._host.style.top, 10);
-	if (_placed && _grabbed && `${x},${y}` !== _placed) {
-		_preferences.x = x;
-		_preferences.y = y;
-		_preferences.save();
-	}
-	_placed = '';
-	_grabbed = false;
+	_placed = false;
 
 	const root = NpcBox.getRoot();
 
@@ -262,7 +251,7 @@ NpcBox.addClose = function addClose(gid) {
  * Press "next" button
  */
 NpcBox.next = function next() {
-	// ID_NEXT: a second press within 300ms does nothing
+	// A second press within 300ms does nothing
 	if (!passSendGate(Date.now())) {
 		return;
 	}
@@ -279,7 +268,7 @@ NpcBox.next = function next() {
  * Press "close" button
  */
 NpcBox.close = function close() {
-	// Close is ID_NEXT too, under the same 300ms guard
+	// Close is under the same 300ms guard as Next
 	if (!passSendGate(Date.now())) {
 		return;
 	}

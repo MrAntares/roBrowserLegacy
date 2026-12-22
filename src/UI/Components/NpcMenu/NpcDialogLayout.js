@@ -40,8 +40,8 @@ export function placeWindow(saved, info, screenWidth, screenHeight) {
 }
 
 /**
- * Next and the menu's OK share g_session.m_itemSendTick: an answer within
- * 300ms of the last one is dropped
+ * Next and the menu's OK share one guard: an answer within 300ms
+ * of the last one is dropped
  */
 let _lastSend = -Infinity;
 
@@ -55,13 +55,6 @@ export function passSendGate(now) {
 	}
 	_lastSend = now;
 	return true;
-}
-
-/**
- * For the tests
- */
-export function resetSendGate() {
-	_lastSend = -Infinity;
 }
 
 const ITEM_TAG = /^\^nItemID\^(\d+)/;
