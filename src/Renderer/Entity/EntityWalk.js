@@ -642,6 +642,11 @@ function processDamageMessages() {
 			const hasKnockback =
 				typeof msg.cellX === 'number' && typeof msg.cellY === 'number' && msg.cellX >= 0 && msg.cellY >= 0;
 
+			if (this === Session.Entity && hasKnockback) {
+				this.preMoveOn = false;
+				this._preMoveFallback = null;
+			}
+
 			// Enter ST_DAMAGE only when hit deals positive damage, is not endure, actor is alive,
 			// and (for players) not currently in an attack motion
 			const isPC =
@@ -766,9 +771,11 @@ function walkProcess() {
 
 	// movePrediction: a predicted walk the server never answered goes back to where the server has the player
 	if (this === Session.Entity && this._preMoveFallback && now > this._preMoveFallback.deadline) {
-		const fallback = this._preMoveFallback;
-		this._preMoveFallback = null;
-		if (this.action !== this.ACTION.DIE && this.action !== this.ACTION.HURT && this.action !== this.ACTION.SIT) {
+		if (this.action === this.ACTION.DIE) {
+			this._preMoveFallback = null;
+		} else if (this.action !== this.ACTION.HURT && this.action !== this.ACTION.SIT) {
+			const fallback = this._preMoveFallback;
+			this._preMoveFallback = null;
 			this.stopMove(fallback.x, fallback.y);
 		}
 	}

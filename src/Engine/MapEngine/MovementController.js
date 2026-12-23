@@ -258,14 +258,14 @@ export function requestMovePrimitive(x, y, now = Date.now()) {
 	pkt.dest[0] = tx;
 	pkt.dest[1] = ty;
 	Network.sendPacket(pkt);
-	if (Configs.get('movePrediction', true)) {
+	if (Configs.get('movePrediction', false)) {
 		predictMove(player, tx, ty, now);
 	}
 	return true;
 }
 
 /**
- * movePrediction (enabled by default; set movePrediction: false in config to disable): start walking before the
+ * movePrediction (disabled by default; set movePrediction: true in config to enable): start walking before the
  * server answers, through the client's own AM_PREMOVE (Entity.preMove: the walk starts half a ping after the
  * request, on the server's timeline, and the server's ZC_NOTIFY_PLAYERMOVE takes it over). Only when standing and
  * idle (where the server starts a walk right away from the current cell, rather than finishing a step along an
