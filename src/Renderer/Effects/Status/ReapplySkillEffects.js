@@ -40,6 +40,23 @@ import { findTetraBall, addTetraBall } from './EffectStates.js';
 const SKID_SG_DEVIL = 0x1b9;
 const SKID_SJ_PURIFY = 0xa1d;
 
+/**
+ * The level the player has of a skill: reads from CSession's skill bundle if present, otherwise from
+ * the engine's skillLevel hook (SkillList). Returns 0 when not learned or unavailable, so map
+ * loading never throws on a missing skill bundle.
+ *
+ * @param {number} skillId
+ * @return {number}
+ */
+function sessionSkillLevel(skillId) {
+	const bundle = rt.g_session && rt.g_session.m_skillBundle;
+	if (bundle && typeof bundle.Lookup === 'function') {
+		const skill = bundle.Lookup(skillId);
+		return (skill && skill.level) | 0;
+	}
+	return rt.skillLevel(skillId);
+}
+
 /** WID_DEBUFFREMOVEWND (EFST_BLOCK) */
 const WID_DEBUFFREMOVEWND = 10032;
 
@@ -215,9 +232,9 @@ reapply(EFST.MANHOLE, player => {
 
 // Devil: the darkness of the skill's level (5 with its upgrade learned)
 reapply(EFST.DEVIL1, player => {
-	let level = rt.g_session.m_skillBundle.Lookup(SKID_SG_DEVIL).level;
+	let level = sessionSkillLevel(SKID_SG_DEVIL);
 	if (level > 0) {
-		if (rt.g_session.m_skillBundle.Lookup(SKID_SJ_PURIFY).level > 0) {
+		if (sessionSkillLevel(SKID_SJ_PURIFY) > 0) {
 			level = 5;
 		}
 		const effectId = level + EF.EF_DEVIL1 - 1;

@@ -1130,6 +1130,7 @@ const _engine = {
 	spawnEffect: () => null,
 	option: id => (id === TT_EFFECT_ON_OFF ? 1 : 0),
 	skillName: () => '',
+	skillLevel: () => 0,
 	/** Client.loadFile: (path, onload(ArrayBuffer), onerror) */
 	loadFile: (path, onload, onerror) => onerror(),
 	statusIconName: () => null,
@@ -1251,6 +1252,11 @@ export function EffectLifetime(type) {
 /** The skill's id name */
 export function SkillIdName(skill) {
 	return _engine.skillName(skill);
+}
+
+/** Learned level of a skill from the bound engine hook (0 if unlearned or unbound) */
+export function skillLevel(skillId) {
+	return _engine.skillLevel ? _engine.skillLevel(skillId) | 0 : 0;
 }
 
 /**
