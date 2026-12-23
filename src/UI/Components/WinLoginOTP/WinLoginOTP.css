@@ -136,13 +136,13 @@
 
 #WinLoginOTP input.otp-code {
 	position: absolute;
-	left: 99px;
+	left: 90px;
 	top: 95px;
-	width: 80px;
+	width: 90px;
 	height: 16px;
 	box-sizing: border-box;
-	border: 1px solid #c0c0c0;
-	background-color: rgb(243, 243, 243);
+	border: none;
+	background-color: transparent;
 	padding: 0 3px;
 	font-size: 12px;
 	color: #000000;

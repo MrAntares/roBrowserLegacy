@@ -31,21 +31,6 @@ const AgencyService = {
 };
 
 /**
- * The web server, reached on the page's own
- * address (proxied) unless the page is not served over http
- *
- * @param {string} path
- * @return {string}
- */
-function serviceUrl(path) {
-	let base = '';
-	if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') {
-		base = Configs.get('webserverAddress', 'http://127.0.0.1:8888');
-	}
-	return base + path;
-}
-
-/**
  * A multipart form, answered with JSON
  *
  * @param {string} path
@@ -56,7 +41,7 @@ function post(path, fields) {
 	const form = new FormData();
 	Object.keys(fields).forEach(key => form.append(key, String(fields[key])));
 
-	return fetch(serviceUrl(path), { method: 'POST', body: form })
+	return fetch(Configs.getWebServerUrl(path), { method: 'POST', body: form })
 		.then(response => (response.ok ? response.json() : null))
 		.then(json => (json && !FAILED.includes(Number(json.Type)) ? json : null))
 		.catch(() => null);

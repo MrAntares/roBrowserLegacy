@@ -1253,11 +1253,7 @@ ShortCut.saveToServer = function saveToServer() {
 		formData.append('data', hotkeys);
 
 		const xhr = new XMLHttpRequest();
-		let webserverAddress = '';
-		if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') {
-			webserverAddress = Configs.get('webserverAddress', 'http://127.0.0.1:8888');
-		}
-		xhr.open('POST', `${webserverAddress}/userconfig/save`, true);
+		xhr.open('POST', Configs.getWebServerUrl('/userconfig/save'), true);
 		xhr.timeout = 5000;
 		xhr.onload = () => {
 			if (xhr.status === 200) {
@@ -1284,11 +1280,7 @@ ShortCut.loadFromServer = function loadFromServer(callback) {
 		formData.append('AuthToken', Session.WebToken);
 
 		const xhr = new XMLHttpRequest();
-		let webserverAddress = '';
-		if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') {
-			webserverAddress = Configs.get('webserverAddress', 'http://127.0.0.1:8888');
-		}
-		xhr.open('POST', `${webserverAddress}/userconfig/load`, true);
+		xhr.open('POST', Configs.getWebServerUrl('/userconfig/load'), true);
 		xhr.timeout = 5000;
 		xhr.onload = () => {
 			if (xhr.status === 200) {

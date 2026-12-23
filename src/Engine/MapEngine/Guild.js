@@ -226,12 +226,7 @@ class GuildEngine {
 
 			const xhr = new XMLHttpRequest();
 
-			let webserverAddress = '';
-			if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') {
-				webserverAddress = Configs.get('webserverAddress', 'http://127.0.0.1:8888');
-			}
-
-			xhr.open('POST', webserverAddress + '/emblem/download', true);
+			xhr.open('POST', Configs.getWebServerUrl('/emblem/download'), true);
 			xhr.responseType = 'blob';
 
 			xhr.timeout = 5000;
@@ -591,11 +586,7 @@ class GuildEngine {
 
 			const xhr = new XMLHttpRequest();
 
-			let webserverAddress = '';
-			if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') {
-				webserverAddress = Configs.get('webserverAddress', 'http://127.0.0.1:8888');
-			}
-			xhr.open('POST', webserverAddress + '/emblem/upload', true);
+			xhr.open('POST', Configs.getWebServerUrl('/emblem/upload'), true);
 
 			xhr.timeout = 5000;
 			xhr.onload = () => {

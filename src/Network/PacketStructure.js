@@ -14514,7 +14514,7 @@ PACKET.ZC.ITEM_FALL_ENTRY3 = function PACKET_ZC_ITEM_FALL_ENTRY3(fp, end) {
 	this.subY = fp.readUChar();
 	this.count = fp.readUShort();
 	this.showdropeffect = fp.readUChar();
-	this.dropeffectmode = fp.readShort();
+	this.dropeffectmode = fp.readUShort();
 };
 PACKET.ZC.ITEM_FALL_ENTRY3.size = PACKETVER.value >= 20181121 ? 24 : 22;
 

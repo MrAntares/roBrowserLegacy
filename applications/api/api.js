@@ -169,7 +169,7 @@
 		/**
 		 * @type {string} web-server api: 'http://<yourserverip>:<port>/' (used only to electron build)
 		 */
-		webserverAddress: null,
+		webserverAddress: 'http://127.0.0.1:8888',
 
 		/**
 		 * @type {boolean}dump packet as hex in console ?

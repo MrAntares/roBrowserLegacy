@@ -1562,25 +1562,27 @@ function onEntityQuestNotifyEffect(pkt) {
 		}
 	}
 
-	switch (pkt.color + 1) {
+	if (pkt.xPos < 0 || pkt.yPos < 0) {
+		MiniMap.removeNpcMark(pkt.npcID);
+		return;
+	}
+
+	switch (pkt.color) {
 		case 1:
 			// yellow
 			color = 0xffff00;
 			break;
 		case 2:
-			// orange
-			color = 0xffa500;
-			break;
-		case 3:
 			// green
 			color = 0x00e16a;
 			break;
-		case 4:
+		case 3:
 			// purple
 			color = 0x800080;
 			break;
 		case 0:
 		default:
+			MiniMap.removeNpcMark(pkt.npcID);
 			return;
 	}
 
