@@ -61,6 +61,23 @@ class Configs {
 	static getServer = () => {
 		return _server;
 	};
+	/**
+	 * Build a web server API URL, using webserverAddress when configured and
+	 * falling back to a relative path over HTTP/HTTPS or the local default.
+	 *
+	 * @param {string} path
+	 * @return {string}
+	 */
+	static getWebServerUrl = path => {
+		const configured = Configs.get('webserverAddress');
+		let base = typeof configured === 'string' ? configured.trim().replace(/\/+$/, '') : '';
+		if (!base) {
+			const protocol = typeof window !== 'undefined' ? window.location.protocol : '';
+			const isHttp = protocol === 'http:' || protocol === 'https:';
+			base = isHttp ? '' : 'http://127.0.0.1:8888';
+		}
+		return base + path;
+	};
 }
 
 /**
