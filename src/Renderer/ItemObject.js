@@ -30,7 +30,7 @@ class ItemObject {
 	 * @param {number} y
 	 * @param {number} z
 	 * @param {number} dropeffectmode
-	 * @param {boolean} showdropeffect
+	 * @param {number} showdropeffect
 	 */
 	static add(gid, itemid, identify, count, x, y, z, dropeffectmode, showdropeffect) {
 		const it = DB.getItemInfo(itemid);
@@ -54,8 +54,8 @@ class ItemObject {
 		// the shadow is drawn at render.scale * 0.4, as the client does
 		entity.files.shadow.size = 0.4;
 
-		if (showdropeffect) {
-			entity.dropEffect.load(EffectManager, dropeffectmode);
+		if (showdropeffect === 1) {
+			entity.dropEffect.load(EffectManager, dropeffectmode, it.EffectID);
 		}
 
 		// Item falling
