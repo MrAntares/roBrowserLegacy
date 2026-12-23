@@ -630,7 +630,7 @@ function processDamageMessages() {
 	}
 
 	const now = Date.now();
-	for (let i = 0; i < queue.length;) {
+	for (let i = 0; i < queue.length; ) {
 		const msg = queue[i];
 		if (now >= msg.time) {
 			queue.splice(i, 1);
@@ -735,24 +735,31 @@ function walkProcess() {
 
 	// Desktop player processing: AM_PREMOVE check
 	if (this === Session.Entity && this.preMoveOn) {
-		const halfPing = (Session.ping && Session.ping.averagePing ? Session.ping.averagePing : 0) >> 1;
-		if (now > halfPing + this.preMoveStartTick) {
+		if (this.action !== this.ACTION.IDLE && this.action !== this.ACTION.READYFIGHT) {
 			this.preMoveOn = false;
-			const sub = worldToSubcell(pos[0], pos[1]);
-			if (
-				this.findRoute(
-					sub.col,
-					sub.row,
-					sub.subX,
-					sub.subY,
-					this.preMoveDestX,
-					this.preMoveDestY,
-					walk.speed,
-					serverTime
-				)
-			) {
-				this.setState(this.ACTION.WALK, true);
-				walk.pathStartCell = 0;
+			this._preMoveFallback = null;
+		} else {
+			const halfPing = (Session.ping && Session.ping.averagePing ? Session.ping.averagePing : 0) >> 1;
+			if (now > halfPing + this.preMoveStartTick) {
+				this.preMoveOn = false;
+				const sub = worldToSubcell(pos[0], pos[1]);
+				if (
+					this.findRoute(
+						sub.col,
+						sub.row,
+						sub.subX,
+						sub.subY,
+						this.preMoveDestX,
+						this.preMoveDestY,
+						walk.speed,
+						serverTime
+					)
+				) {
+					this.setState(this.ACTION.WALK, true);
+					walk.pathStartCell = 0;
+				} else {
+					this._preMoveFallback = null;
+				}
 			}
 		}
 	}
@@ -761,7 +768,9 @@ function walkProcess() {
 	if (this === Session.Entity && this._preMoveFallback && now > this._preMoveFallback.deadline) {
 		const fallback = this._preMoveFallback;
 		this._preMoveFallback = null;
-		this.stopMove(fallback.x, fallback.y);
+		if (this.action !== this.ACTION.DIE && this.action !== this.ACTION.HURT && this.action !== this.ACTION.SIT) {
+			this.stopMove(fallback.x, fallback.y);
+		}
 	}
 
 	// Apply server-provided knockback displacement independently when hurt pose was skipped
