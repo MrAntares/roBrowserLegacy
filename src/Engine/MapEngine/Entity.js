@@ -1562,7 +1562,12 @@ function onEntityQuestNotifyEffect(pkt) {
 		}
 	}
 
-	switch (pkt.color + 1) {
+	if (pkt.effect === 9999 || pkt.xPos < 0 || pkt.yPos < 0) {
+		MiniMap.removeNpcMark(pkt.npcID);
+		return;
+	}
+
+	switch (pkt.color) {
 		case 1:
 			// yellow
 			color = 0xffff00;
@@ -1581,6 +1586,7 @@ function onEntityQuestNotifyEffect(pkt) {
 			break;
 		case 0:
 		default:
+			MiniMap.removeNpcMark(pkt.npcID);
 			return;
 	}
 
