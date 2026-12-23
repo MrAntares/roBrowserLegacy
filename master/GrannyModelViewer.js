@@ -176633,12 +176633,12 @@ var init_PacketStructure = __esmMin((() => {
 		this.serial = fp.readLong();
 		this.step = fp.readChar();
 		this.idx = fp.readChar();
-		this.additionItemID = fp.readUShort();
+		this.additionItemID = PacketVerManager_default.value >= 20181121 ? fp.readULong() : fp.readUShort();
 		this.goldPoint = fp.readLong();
 		this.silverPoint = fp.readLong();
 		this.bronzePoint = fp.readLong();
 	};
-	PACKET.ZC.ACK_OPEN_ROULETTE.size = 23;
+	PACKET.ZC.ACK_OPEN_ROULETTE.size = PacketVerManager_default.value >= 20181121 ? 25 : 23;
 	PACKET.CZ.REQ_ROULETTE_INFO = function PACKET_CZ_REQ_ROULETTE_INFO() {};
 	PACKET.CZ.REQ_ROULETTE_INFO.prototype.build = function() {
 		const pkt_buf = new BinaryWriter(2);
@@ -176646,15 +176646,16 @@ var init_PacketStructure = __esmMin((() => {
 		return pkt_buf;
 	};
 	PACKET.ZC.ACK_ROULETTE_INFO = function PACKET_ZC_ACK_ROULETTE_INFO(fp, end) {
-		fp.readUShort();
 		this.serial = fp.readULong();
 		this.items = [];
-		while (fp.tell() < end) {
+		const rowSize = PacketVerManager_default.value >= 20180511 ? 12 : 8;
+		while (fp.tell() + rowSize <= end) {
 			const item = {};
 			item.row = fp.readUShort();
 			item.position = fp.readUShort();
-			item.itemId = fp.readUShort();
+			item.itemId = PacketVerManager_default.value >= 20180511 ? fp.readULong() : fp.readUShort();
 			item.count = fp.readUShort();
+			if (PacketVerManager_default.value >= 20180511) fp.readUShort();
 			this.items.push(item);
 		}
 	};
@@ -176679,12 +176680,12 @@ var init_PacketStructure = __esmMin((() => {
 		this.result = fp.readUChar();
 		this.step = fp.readUShort();
 		this.idx = fp.readUShort();
-		this.additionItemID = fp.readUShort();
+		this.additionItemID = PacketVerManager_default.value >= 20181121 ? fp.readULong() : fp.readUShort();
 		this.remainGold = fp.readLong();
 		this.remainSilver = fp.readLong();
 		this.remainBronze = fp.readLong();
 	};
-	PACKET.ZC.ACK_GENERATE_ROULETTE.size = 21;
+	PACKET.ZC.ACK_GENERATE_ROULETTE.size = PacketVerManager_default.value >= 20181121 ? 23 : 21;
 	PACKET.CZ.RECV_ROULETTE_ITEM = function PACKET_CZ_RECV_ROULETTE_ITEM() {
 		this.condition = 0;
 	};
@@ -176696,9 +176697,9 @@ var init_PacketStructure = __esmMin((() => {
 	};
 	PACKET.ZC.RECV_ROULETTE_ITEM = function PACKET_ZC_RECV_ROULETTE_ITEM(fp, end) {
 		this.result = fp.readUChar();
-		this.additionItemID = fp.readUShort();
+		this.additionItemID = PacketVerManager_default.value >= 20181121 ? fp.readULong() : fp.readUShort();
 	};
-	PACKET.ZC.RECV_ROULETTE_ITEM.size = 5;
+	PACKET.ZC.RECV_ROULETTE_ITEM.size = PacketVerManager_default.value >= 20181121 ? 7 : 5;
 	PACKET.ZC.SELECTCART = function PACKET_ZC_SELECTCART(fp, end) {
 		this.identity = fp.readLong();
 		this.typeList = [];
@@ -281628,6 +281629,7 @@ var CppRuntime_exports = /* @__PURE__ */ __exportAll({
 	setEffectWindow: () => setEffectWindow,
 	setHotkeyScript: () => setHotkeyScript,
 	setView: () => setView$1,
+	skillLevel: () => skillLevel,
 	syncStatuses: () => syncStatuses,
 	timeGetTime: () => timeGetTime,
 	toInt: () => toInt,
@@ -282065,6 +282067,10 @@ function EffectLifetime(type) {
 /** The skill's id name */
 function SkillIdName(skill) {
 	return _engine.skillName(skill);
+}
+/** Learned level of a skill from the bound engine hook (0 if unlearned or unbound) */
+function skillLevel(skillId) {
+	return _engine.skillLevel ? _engine.skillLevel(skillId) | 0 : 0;
 }
 /**
 * Start loading a .str into the resource cache
@@ -282994,6 +283000,7 @@ Visible() {
 		spawnEffect: () => null,
 		option: (id) => id === TT_EFFECT_ON_OFF ? 1 : 0,
 		skillName: () => "",
+		skillLevel: () => 0,
 		/** Client.loadFile: (path, onload(ArrayBuffer), onerror) */
 		loadFile: (path, onload, onerror) => onerror(),
 		statusIconName: () => null,
@@ -325438,6 +325445,7 @@ function ApplyEffectState(effectId, on) {
 /**
 * Setting a hat effect: the effect GetHatEffectID gives the hat, on the head, or launched on the
 * actor where none is registered. EF_STEELBODY on a player keeps its look while Steel Body or the hat wants it.
+* Off ends both kinds: the spawned head effect stayed on the actor until the next map otherwise.
 */
 function SetHatEffect(effectId, on) {
 	const hatEffect = { v: 0 };
@@ -325445,6 +325453,7 @@ function SetHatEffect(effectId, on) {
 	const id = hatEffect.v;
 	if (id <= 0) return;
 	deleteEffect$1(this, id, this);
+	if (!on) g_effectMgr.Retire(this.render.accountId, id);
 	if (id === EF.EF_STEELBODY && g_session.IsPlayerJob(this.GetEffectiveJob(-1))) {
 		this.appearanceFlags = on ? this.appearanceFlags | STEEL_BODY_LOOK$1 : this.appearanceFlags ^ STEEL_BODY_LOOK$1;
 		if ((this.virtue & STEEL_BODY_LOOK$1) === 0 && (this.appearanceFlags & STEEL_BODY_LOOK$1) === 0) return;
@@ -326220,6 +326229,22 @@ var init_PlayerStatusLists = __esmMin((() => {
 	]);
 }));
 // src/Renderer/Effects/Status/ReapplySkillEffects.js
+/**
+* The level the player has of a skill: reads from CSession's skill bundle if present, otherwise from
+* the engine's skillLevel hook (SkillList). Returns 0 when not learned or unavailable, so map
+* loading never throws on a missing skill bundle.
+*
+* @param {number} skillId
+* @return {number}
+*/
+function sessionSkillLevel(skillId) {
+	const bundle = g_session && g_session.m_skillBundle;
+	if (bundle && typeof bundle.Lookup === "function") {
+		const skill = bundle.Lookup(skillId);
+		return (skill && skill.level) | 0;
+	}
+	return skillLevel(skillId);
+}
 function reapply(types, handler) {
 	for (const type of [].concat(types)) REAPPLY.set(type, handler);
 }
@@ -326406,9 +326431,9 @@ var init_ReapplySkillEffects = __esmMin((() => {
 		launch$3(player, EF.EF_MANHOLE);
 	});
 	reapply(EFST.DEVIL1, (player) => {
-		let level = g_session.m_skillBundle.Lookup(SKID_SG_DEVIL).level;
+		let level = sessionSkillLevel(SKID_SG_DEVIL);
 		if (level > 0) {
-			if (g_session.m_skillBundle.Lookup(SKID_SJ_PURIFY).level > 0) level = 5;
+			if (sessionSkillLevel(SKID_SJ_PURIFY) > 0) level = 5;
 			const effectId = level + EF.EF_DEVIL1 - 1;
 			if (!player.HasId(effectId)) {
 				launch$3(player, EF.EF_BLACKDEVIL);
@@ -353528,6 +353553,12 @@ function bindRagEffects(EffectManager) {
 		skillName(skill) {
 			return SkillInfo[skill]?.Name ?? "";
 		},
+		/** Learned level of a skill from SkillList */
+		skillLevel(skillId) {
+			const ui = Controller$4.getUI();
+			const skill = ui && typeof ui.getSkillById === "function" ? ui.getSkillById(skillId) : null;
+			return (skill && skill.level) | 0;
+		},
 		/** The ground height at a client point: y up is negative, 5 units to a cell */
 		terrainHeight(x, z) {
 			return -Altitude.getCellHeight(x / 5 - .5, z / 5 - .5) * 5;
@@ -353723,6 +353754,7 @@ var init_RagEffectEngine = __esmMin((() => {
 	init_Sprite();
 	init_StatusIcons();
 	init_PartyFriends();
+	init_SkillList();
 	init_StatusInfo();
 	init_DBManager();
 	init_SkillInfo();
@@ -372802,7 +372834,10 @@ function walkTo(from_x, from_y, to_x, to_y, range, moveStartTime, moveEndTime, i
 		return;
 	}
 	const isLocalPlayer = this === SessionStorage_default.Entity;
-	if (isLocalPlayer) this.preMoveOn = false;
+	if (isLocalPlayer) {
+		this.preMoveOn = false;
+		this._preMoveFallback = null;
+	}
 	const curX = this.position[0];
 	const curY = this.position[1];
 	if (!isFinite(curX) || !isFinite(curY) || curX === 0 && curY === 0) {
@@ -372855,7 +372890,10 @@ function stopMove(x, y, customSpeed = 0, isForce = false) {
 	const sub = worldToSubcell(this.position[0], this.position[1]);
 	const speed = customSpeed === 0 ? this.isAsuraAttack ? 55 : 2 : customSpeed;
 	const resetPosition = !isForce;
-	if (this === SessionStorage_default.Entity) this.preMoveOn = false;
+	if (this === SessionStorage_default.Entity) {
+		this.preMoveOn = false;
+		this._preMoveFallback = null;
+	}
 	const found = this.findRoute(sub.col, sub.row, sub.subX, sub.subY, tx, ty, speed, routeStartTick);
 	this.walk.destCellX = tx;
 	this.walk.destCellY = ty;
@@ -373061,6 +373099,11 @@ function walkProcess() {
 				walk.pathStartCell = 0;
 			}
 		}
+	}
+	if (this === SessionStorage_default.Entity && this._preMoveFallback && now > this._preMoveFallback.deadline) {
+		const fallback = this._preMoveFallback;
+		this._preMoveFallback = null;
+		this.stopMove(fallback.x, fallback.y);
 	}
 	if (typeof this._knockbackDestX === "number" && typeof this._knockbackDestY === "number" && isFinite(this._knockbackDestX) && isFinite(this._knockbackDestY)) {
 		const remaining = this._knockbackStartTick - now + 200;
@@ -373635,7 +373678,39 @@ function requestMovePrimitive(x, y, now = Date.now()) {
 	pkt.dest[0] = tx;
 	pkt.dest[1] = ty;
 	Network.sendPacket(pkt);
+	if (Configs.get("movePrediction", true)) predictMove(player, tx, ty, now);
 	return true;
+}
+/**
+* movePrediction (enabled by default; set movePrediction: false in config to disable): start walking before the
+* server answers, through the client's own AM_PREMOVE (Entity.preMove: the walk starts half a ping after the
+* request, on the server's timeline, and the server's ZC_NOTIFY_PLAYERMOVE takes it over). Only from where the
+* server would also start a walk right away, and within its path limits. A request the server never answers walks
+* back, after max(400 ms, 2 x ping + 250 ms), to where the server has the player.
+*
+* @param {Entity} player
+* @param {number} x
+* @param {number} y
+* @param {number} now
+*/
+function predictMove(player, x, y, now) {
+	const action = player.action;
+	if (player.isFastMoving || player._bodyState || player.cast && player.cast.display || action !== player.ACTION.IDLE && action !== player.ACTION.WALK && action !== player.ACTION.READYFIGHT) return;
+	const curX = Math.round(player.position[0]);
+	const curY = Math.round(player.position[1]);
+	if (curX === x && curY === y) return;
+	const steps = PathFinding_default.search(curX, curY, x, y, 0, _predictPath) - 1;
+	if (steps < 1 || steps > PREDICT_MAX_WALK_PATH || steps > PREDICT_MAX_BENT_PATH && !PathFinding_default.searchLong(curX, curY, x, y, 0, _predictPath).success) return;
+	const walk = player.walk;
+	const walking = walk && walk.count > 1 && walk.destCellX >= 0;
+	if (walking && walk.destCellX === x && walk.destCellY === y || player.preMoveOn && player.preMoveDestX === x && player.preMoveDestY === y) return;
+	const ping = SessionStorage_default.ping && SessionStorage_default.ping.averagePing > 0 ? SessionStorage_default.ping.averagePing : 0;
+	player.preMove(x, y);
+	player._preMoveFallback = {
+		x: walking ? walk.destCellX : curX,
+		y: walking ? walk.destCellY : curY,
+		deadline: now + Math.max(400, 2 * ping + 250)
+	};
 }
 /**
 * Bind a post-walk action packet together with its destination cell (for callers that
@@ -373883,7 +373958,7 @@ function requestMove(x, y, now = Date.now()) {
 	player.preengageY = -1;
 	return requestMovePrimitive(x, y, now);
 }
-var CLOSEST_OFFSETS, MOVE_THROTTLE_MS, HOLD_MOVE_INTERVAL_MS, NO_MOVE_TIMEOUT_MS, PENDING_MOVE_ACTION_GRACE_MS, MOVE_ACTION_ARRIVED_GRACE_MS, _menuWindowCheck, _lastRequestedDestX, _lastRequestedDestY, _moveActionRef, _moveActionDestX, _moveActionDestY, _moveActionTick, _moveActionArrivedTick, _companionMoveActions, MovementController_default;
+var CLOSEST_OFFSETS, MOVE_THROTTLE_MS, HOLD_MOVE_INTERVAL_MS, NO_MOVE_TIMEOUT_MS, PENDING_MOVE_ACTION_GRACE_MS, MOVE_ACTION_ARRIVED_GRACE_MS, PREDICT_MAX_WALK_PATH, PREDICT_MAX_BENT_PATH, _predictPath, _menuWindowCheck, _lastRequestedDestX, _lastRequestedDestY, _moveActionRef, _moveActionDestX, _moveActionDestY, _moveActionTick, _moveActionArrivedTick, _companionMoveActions, MovementController_default;
 var init_MovementController = __esmMin((() => {
 	init_SessionStorage();
 	init_Events();
@@ -373893,6 +373968,7 @@ var init_MovementController = __esmMin((() => {
 	init_Altitude();
 	init_EntityManager();
 	init_PathFinding();
+	init_Configs();
 	init_SkillConst();
 	init_EntityWalk();
 	CLOSEST_OFFSETS = [
@@ -373911,6 +373987,9 @@ var init_MovementController = __esmMin((() => {
 	NO_MOVE_TIMEOUT_MS = 5e3;
 	PENDING_MOVE_ACTION_GRACE_MS = 1e3;
 	MOVE_ACTION_ARRIVED_GRACE_MS = 250;
+	PREDICT_MAX_WALK_PATH = 17;
+	PREDICT_MAX_BENT_PATH = 14;
+	_predictPath = new Int16Array(PathFinding_default.MAX_WALKPATH * 2);
 	_menuWindowCheck = null;
 	_lastRequestedDestX = -1;
 	_lastRequestedDestY = -1;
@@ -448190,6 +448269,7 @@ var init_Entity$1 = __esmMin((() => {
 			this._knockbackDestX = null;
 			this._knockbackDestY = null;
 			this.preMoveOn = false;
+			this._preMoveFallback = null;
 			this.isPreengageMove = false;
 			this.preengageX = -1;
 			this.preengageY = -1;
@@ -496072,7 +496152,11 @@ function onMapChange(pkt) {
 		}
 		SessionStorage_default.Entity.aura.remove(EffectManager);
 		SessionStorage_default.Entity.aura.load(EffectManager);
-		reapplyPlayerStatuses(SessionStorage_default.Entity);
+		try {
+			reapplyPlayerStatuses(SessionStorage_default.Entity);
+		} catch (error) {
+			console.error("[MapEngine] reapplying the player status effects failed:", error);
+		}
 		const mapName = MapRenderer.currentMap.replace(".gat", "").toLowerCase();
 		const signboards = DB.getAllSignboardsForMap(mapName);
 		if (signboards) for (const x in signboards) for (const y in signboards[x]) {
