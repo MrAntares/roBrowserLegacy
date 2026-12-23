@@ -60,6 +60,10 @@
 }
 
 #EquipmentV1 .tab a {
+	overflow: hidden;
+}
+
+#EquipmentV1 .tab a {
 	width: 60px;
 	height: 100%;
 	color: #42454a;

@@ -193,9 +193,11 @@
 	left: 0px;
 	top: 9px;
 	width: 220px;
-	height: 132px;
+	display: grid;
+	grid-template-columns: auto auto auto auto auto;
 	background-repeat: no-repeat;
-	background-position: bottom; /* alinha o fundo pela base */
+	justify-items: center;
+	background-position: left bottom;
 }
 #BasicInfoV5 .bt_menu {
 	position: absolute;

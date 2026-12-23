@@ -18,5 +18,6 @@ export default createEquipment({
 	cssText,
 	enchantGrade: true,
 	switchEquip: true,
-	titles: true
+	titles: true,
+	embedWinStats: false
 });

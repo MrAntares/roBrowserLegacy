@@ -20,5 +20,6 @@ export default createEquipment({
 	switchEquip: true,
 	titles: true,
 	costumeConfig: true,
-	damageSkin: true
+	damageSkin: true,
+	embedWinStats: false
 });
