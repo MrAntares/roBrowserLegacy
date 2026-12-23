@@ -11,6 +11,7 @@
  */
 
 import * as rt from '../RagEffect/CppRuntime.js';
+import SkillList from 'UI/Components/SkillList/SkillList.js';
 import { toUint16, vec3 } from '../RagEffect/CppRuntime.js';
 import { EF } from '../RagEffect/RagEffectData.js';
 import { EFST } from './StatusIds.js';
@@ -41,20 +42,25 @@ const SKID_SG_DEVIL = 0x1b9;
 const SKID_SJ_PURIFY = 0xa1d;
 
 /**
- * The level the player has of a skill, from CSession's skill bundle. roBrowser keeps no m_skillBundle
- * (its skills are in the skill window): without one the level reads 0, rather than throwing out of the
- * map's load, which then never finished (a Star Gladiator's Devil, back on the map after a swap).
+ * The level the player has of a skill: reads from CSession's skill bundle if present, otherwise from
+ * roBrowser's SkillList UI model (getSkillById). Returns 0 when not learned or unavailable, so map
+ * loading never throws on a missing skill bundle.
  *
  * @param {number} skillId
  * @return {number}
  */
 function sessionSkillLevel(skillId) {
 	const bundle = rt.g_session && rt.g_session.m_skillBundle;
-	if (!bundle || typeof bundle.Lookup !== 'function') {
-		return 0;
+	if (bundle && typeof bundle.Lookup === 'function') {
+		const skill = bundle.Lookup(skillId);
+		return (skill && skill.level) | 0;
 	}
-	const skill = bundle.Lookup(skillId);
-	return (skill && skill.level) | 0;
+	const ui = SkillList && typeof SkillList.getUI === 'function' ? SkillList.getUI() : null;
+	if (ui && typeof ui.getSkillById === 'function') {
+		const skill = ui.getSkillById(skillId);
+		return (skill && skill.level) | 0;
+	}
+	return 0;
 }
 
 /** WID_DEBUFFREMOVEWND (EFST_BLOCK) */
