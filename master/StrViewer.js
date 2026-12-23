@@ -50,7 +50,7 @@ var _global$1, _server$2, Configs;
 var init_Configs = __esmMin((() => {
 	_global$1 = {};
 	_server$2 = {};
-	Configs = class {
+	Configs = class Configs {
 		/**
 		* Get the value of a config
 		*
@@ -86,6 +86,21 @@ var init_Configs = __esmMin((() => {
 		*/
 		static getServer = () => {
 			return _server$2;
+		};
+		/**
+		* Build a web server API URL, using a relative path over HTTP/HTTPS (proxied)
+		* and webserverAddress config on Electron protocol.
+		*
+		* @param {string} path
+		* @return {string}
+		*/
+		static getWebServerUrl = (path) => {
+			const protocol = typeof window !== "undefined" ? window.location.protocol : "";
+			if (protocol !== "http:" && protocol !== "https:") {
+				const configured = Configs.get("webserverAddress");
+				return `${(typeof configured === "string" ? configured.trim().replace(/\/+$/, "") : "") || "http://127.0.0.1:8888"}${path}`;
+			}
+			return path;
 		};
 	};
 	/**
@@ -147567,8 +147582,8 @@ var init_Background = __esmMin((() => {
 				Background._loading = loading;
 				return;
 			}
-			Background._loading.length = 10;
-			for (i = 1; i <= 10; ++i) Background._loading[i - 1] = `loading${i < 10 ? "0" + i : i}.jpg`;
+			Background._loading.length = 5;
+			for (i = 1; i <= 5; ++i) Background._loading[i - 1] = `loading${i < 10 ? "0" + i : i}.jpg`;
 		}
 		/**
 		* Resize the background
@@ -175119,7 +175134,7 @@ var init_PacketStructure = __esmMin((() => {
 		this.subY = fp.readUChar();
 		this.count = fp.readUShort();
 		this.showdropeffect = fp.readUChar();
-		this.dropeffectmode = fp.readShort();
+		this.dropeffectmode = fp.readUShort();
 	};
 	PACKET.ZC.ITEM_FALL_ENTRY3.size = PacketVerManager_default.value >= 20181121 ? 24 : 22;
 	PACKET.ZC.RECOVER_PENALTY_OVERWEIGHT = function PACKET_ZC_RECOVER_PENALTY_OVERWEIGHT(fp, end) {
@@ -229698,18 +229713,6 @@ var init_Mail$1 = __esmMin((() => {
 }));
 // src/UI/Components/AdventurerAgency/AgencyService.js
 /**
-* The web server, reached on the page's own
-* address (proxied) unless the page is not served over http
-*
-* @param {string} path
-* @return {string}
-*/
-function serviceUrl(path) {
-	let base = "";
-	if (window.location.protocol !== "http:" && window.location.protocol !== "https:") base = Configs.get("webserverAddress", "http://127.0.0.1:8888");
-	return base + path;
-}
-/**
 * A multipart form, answered with JSON
 *
 * @param {string} path
@@ -229719,7 +229722,7 @@ function serviceUrl(path) {
 function post(path, fields) {
 	const form = new FormData();
 	Object.keys(fields).forEach((key) => form.append(key, String(fields[key])));
-	return fetch(serviceUrl(path), {
+	return fetch(Configs.getWebServerUrl(path), {
 		method: "POST",
 		body: form
 	}).then((response) => response.ok ? response.json() : null).then((json) => json && !FAILED.includes(Number(json.Type)) ? json : null).catch(() => null);
@@ -271776,9 +271779,7 @@ var init_ShortCut = __esmMin((() => {
 			formData.append("AuthToken", SessionStorage_default.WebToken);
 			formData.append("data", hotkeys);
 			const xhr = new XMLHttpRequest();
-			let webserverAddress = "";
-			if (window.location.protocol !== "http:" && window.location.protocol !== "https:") webserverAddress = Configs.get("webserverAddress", "http://127.0.0.1:8888");
-			xhr.open("POST", `${webserverAddress}/userconfig/save`, true);
+			xhr.open("POST", Configs.getWebServerUrl("/userconfig/save"), true);
 			xhr.timeout = 5e3;
 			xhr.onload = () => {
 				if (xhr.status === 200) console.log("Hotkeys saved to server successfully");
@@ -271800,9 +271801,7 @@ var init_ShortCut = __esmMin((() => {
 			formData.append("WorldName", SessionStorage_default.ServerName);
 			formData.append("AuthToken", SessionStorage_default.WebToken);
 			const xhr = new XMLHttpRequest();
-			let webserverAddress = "";
-			if (window.location.protocol !== "http:" && window.location.protocol !== "https:") webserverAddress = Configs.get("webserverAddress", "http://127.0.0.1:8888");
-			xhr.open("POST", `${webserverAddress}/userconfig/load`, true);
+			xhr.open("POST", Configs.getWebServerUrl("/userconfig/load"), true);
 			xhr.timeout = 5e3;
 			xhr.onload = () => {
 				if (xhr.status === 200) try {
@@ -272433,9 +272432,7 @@ var init_Guild = __esmMin((() => {
 				formData.append("AuthToken", SessionStorage_default.WebToken);
 				formData.append("AID", SessionStorage_default.AID);
 				const xhr = new XMLHttpRequest();
-				let webserverAddress = "";
-				if (window.location.protocol !== "http:" && window.location.protocol !== "https:") webserverAddress = Configs.get("webserverAddress", "http://127.0.0.1:8888");
-				xhr.open("POST", webserverAddress + "/emblem/download", true);
+				xhr.open("POST", Configs.getWebServerUrl("/emblem/download"), true);
 				xhr.responseType = "blob";
 				xhr.timeout = 5e3;
 				const commit = (img, gifCanvas) => {
@@ -272717,9 +272714,7 @@ var init_Guild = __esmMin((() => {
 				formData.append("Img", new Blob([data], { type: fileInfo.type }));
 				formData.append("ImgType", fileInfo.imgType);
 				const xhr = new XMLHttpRequest();
-				let webserverAddress = "";
-				if (window.location.protocol !== "http:" && window.location.protocol !== "https:") webserverAddress = Configs.get("webserverAddress", "http://127.0.0.1:8888");
-				xhr.open("POST", webserverAddress + "/emblem/upload", true);
+				xhr.open("POST", Configs.getWebServerUrl("/emblem/upload"), true);
 				xhr.timeout = 5e3;
 				xhr.onload = () => {
 					if (xhr.status !== 200) {
@@ -367514,6 +367509,16 @@ var init_EffectManager = __esmMin((() => {
 			console.log("%c[DEBUG] EffectManager _list: ", "color:#F5B342", _list$2);
 		}
 		/**
+		* Whether an effect id is present in EffectDB with at least one effect row
+		*
+		* @param {number} effectID
+		* @return {boolean}
+		*/
+		static hasEffect(effectID) {
+			const rows = EffectTable[effectID];
+			return !!rows && rows.length > 0;
+		}
+		/**
 		* Whether an effect id plays the client's own effect code (RAG or CEFFECT) in place of roBrowser's rows
 		*
 		* @param {number} effectID
@@ -447665,55 +447670,79 @@ var init_EntityAura = __esmMin((() => {
 function init$4() {
 	this.dropEffect = new DropEffect(this);
 }
-var dropEffects, DropEffect;
+var gradeDropEffects, allGradeEffects, DropEffect;
 var init_EntityDropEffect = __esmMin((() => {
 	init_EffectConst();
 	init_Altitude();
-	dropEffects = [
-		EffectConst_default.DROPEFFECT_PINK,
+	gradeDropEffects = [
+		null,
 		EffectConst_default.DROPEFFECT_BLUE,
 		EffectConst_default.DROPEFFECT_YELLOW,
 		EffectConst_default.DROPEFFECT_PURPLE,
 		EffectConst_default.DROPEFFECT_GREEN,
 		EffectConst_default.DROPEFFECT_RED
 	];
+	allGradeEffects = [EffectConst_default.DROPEFFECT_PINK, ...gradeDropEffects.filter(Boolean)];
 	DropEffect = class {
 		constructor(entity) {
 			this.isLoaded = false;
+			this.effectIds = [];
 			this.entity = entity;
 		}
 		/**
-		* Show drop effect
+		* Spawn a single drop effect at the entity's ground position.
+		*
+		* @param {object} effectManager
+		* @param {number} effectId
 		*/
-		load(effectManager, dropEffectMode) {
-			const effect = dropEffects[dropEffectMode];
-			if (!effect) return;
-			if (this.entity.isVisible()) {
-				if (!this.isLoaded) {
-					const [x, y, z] = this.entity.position;
-					effectManager.spam({
-						ownerAID: this.entity.GID,
-						position: effectManager.isClientEffect(effect) ? [
-							x,
-							y,
-							Altitude.getCellHeight(x, y)
-						] : [
-							x,
-							y,
-							z - 7.5
-						],
-						effectId: effect,
-						persistent: true
-					});
-					this.isLoaded = true;
-				}
-			} else this.remove(effectManager);
+		_spawn(effectManager, effectId) {
+			const [x, y, z] = this.entity.position;
+			effectManager.spam({
+				ownerAID: this.entity.GID,
+				ownerEntity: this.entity,
+				position: effectManager.isClientEffect(effectId) ? [
+					x,
+					y,
+					Altitude.getCellHeight(x, y)
+				] : [
+					x,
+					y,
+					z - 7.5
+				],
+				effectId,
+				persistent: true
+			});
+			this.effectIds.push(effectId);
+		}
+		/**
+		* Show drop effect (matches CItem::SendMsg in rodecomp Item.cpp:
+		* itemInfo.EffectID when > 0, plus grade pillar for grades 1..5).
+		*
+		* @param {object} effectManager
+		* @param {number} dropEffectMode - packet grade (0 = none, 1..5 = pillar color)
+		* @param {number|null} [itemEffectId] - itemInfo.lub EffectID if present
+		*/
+		load(effectManager, dropEffectMode, itemEffectId = null) {
+			const hasItemEffect = typeof itemEffectId === "number" && itemEffectId > 0 && (typeof effectManager.hasEffect !== "function" || effectManager.hasEffect(itemEffectId));
+			const gradeEffect = Number.isInteger(dropEffectMode) && dropEffectMode >= 1 && dropEffectMode <= 5 ? gradeDropEffects[dropEffectMode] : null;
+			const fallbackEffect = !hasItemEffect && dropEffectMode === 0 ? EffectConst_default.DROPEFFECT_PINK : null;
+			if (!hasItemEffect && !gradeEffect && !fallbackEffect) return;
+			if (!this.entity.isVisible()) {
+				this.remove(effectManager);
+				return;
+			}
+			if (this.isLoaded) return;
+			if (hasItemEffect) this._spawn(effectManager, itemEffectId);
+			if (gradeEffect && gradeEffect !== itemEffectId) this._spawn(effectManager, gradeEffect);
+			if (fallbackEffect) this._spawn(effectManager, fallbackEffect);
+			this.isLoaded = this.effectIds.length > 0;
 		}
 		/**
 		* Hide drop effect
 		*/
 		remove(effectManager) {
-			effectManager.remove(null, this.entity.GID, dropEffects);
+			const ids = this.effectIds.length > 0 ? [...this.effectIds] : allGradeEffects;
+			effectManager.remove(null, this.entity.GID, ids);
 			this.free();
 		}
 		/**
@@ -447721,6 +447750,7 @@ var init_EntityDropEffect = __esmMin((() => {
 		*/
 		free() {
 			this.isLoaded = false;
+			this.effectIds.length = 0;
 		}
 	};
 }));
@@ -475858,20 +475888,23 @@ function onEntityQuestNotifyEffect(pkt) {
 			]
 		});
 	}
-	switch (pkt.color + 1) {
+	if (pkt.xPos < 0 || pkt.yPos < 0) {
+		Controller$5.removeNpcMark(pkt.npcID);
+		return;
+	}
+	switch (pkt.color) {
 		case 1:
 			color = 0xffff00;
 			break;
 		case 2:
-			color = 0xffa500;
-			break;
-		case 3:
 			color = 57706;
 			break;
-		case 4:
+		case 3:
 			color = 8388736;
 			break;
-		default: return;
+		default:
+			Controller$5.removeNpcMark(pkt.npcID);
+			return;
 	}
 	Controller$5.addNpcMark(pkt.npcID, pkt.xPos, pkt.yPos, color, 1e400);
 }
@@ -477481,7 +477514,7 @@ var init_ItemObject = __esmMin((() => {
 		* @param {number} y
 		* @param {number} z
 		* @param {number} dropeffectmode
-		* @param {boolean} showdropeffect
+		* @param {number} showdropeffect
 		*/
 		static add(gid, itemid, identify, count, x, y, z, dropeffectmode, showdropeffect) {
 			const it = DB.getItemInfo(itemid);
@@ -477499,13 +477532,13 @@ var init_ItemObject = __esmMin((() => {
 			entity.files.body.spr = path + ".spr";
 			entity.files.body.act = path + ".act";
 			entity.files.shadow.size = .4;
-			if (showdropeffect) entity.dropEffect.load(EffectManager, dropeffectmode);
-			entity.animations.add(function(tick) {
-				const level = Altitude.getCellHeight(entity.position[0], entity.position[1]);
-				entity.position[2] = Math.max(level, z - tick / 40);
-				return entity.position[2] === level;
+			const registered = EntityManager.add(entity);
+			registered.animations.add(function(tick) {
+				const level = Altitude.getCellHeight(registered.position[0], registered.position[1]);
+				registered.position[2] = Math.max(level, z - tick / 40);
+				return registered.position[2] === level;
 			});
-			EntityManager.add(entity);
+			if (showdropeffect === 1) registered.dropEffect.load(EffectManager, dropeffectmode, it.EffectID);
 		}
 		/**
 		* Remove an object from ground
@@ -503171,7 +503204,7 @@ var init_WinLoginOTP$2 = __esmMin((() => {
 // src/UI/Components/WinLoginOTP/WinLoginOTP.css?raw
 var WinLoginOTP_default$1;
 var init_WinLoginOTP$1 = __esmMin((() => {
-	WinLoginOTP_default$1 = "/*\r\n * UILoginOTPWnd (WID_LOGINOTPWND): 280x142 (UIWindowMgr::MakeWindow)\r\n */\r\n:host {\r\n	width: 280px;\r\n	height: 142px;\r\n	top: 60%;\r\n	left: calc(50% - 140px);\r\n}\r\n\r\n#WinLoginOTP {\r\n	position: relative;\r\n	width: 280px;\r\n	height: 142px;\r\n	box-sizing: border-box;\r\n	background-repeat: no-repeat;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: #000000;\r\n	user-select: none;\r\n}\r\n\r\n#WinLoginOTP .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 280px;\r\n	height: 17px;\r\n}\r\n\r\n#WinLoginOTP .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#WinLoginOTP .titlebar .left {\r\n	left: 0;\r\n}\r\n#WinLoginOTP .titlebar .mid {\r\n	left: 12px;\r\n	width: 256px;\r\n}\r\n#WinLoginOTP .titlebar .right {\r\n	left: 268px;\r\n}\r\n\r\n#WinLoginOTP .titlebar .base {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n\r\n#WinLoginOTP .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 242px;\r\n	height: 17px;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px #ffffff;\r\n	pointer-events: none;\r\n}\r\n\r\n#WinLoginOTP .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#WinLoginOTP .desc {\r\n	position: absolute;\r\n	left: 10px;\r\n	width: 260px;\r\n	text-align: center;\r\n	font-size: 12px;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n#WinLoginOTP .desc1 {\r\n	top: 28px;\r\n}\r\n#WinLoginOTP .desc2 {\r\n	top: 42px;\r\n}\r\n\r\n#WinLoginOTP .timer-label {\r\n	position: absolute;\r\n	right: 139px;\r\n	top: 67px;\r\n	font-size: 12px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-align: right;\r\n}\r\n\r\n#WinLoginOTP .timer-value {\r\n	position: absolute;\r\n	left: 150px;\r\n	top: 66px;\r\n	font-size: 14px;\r\n	font-weight: bold;\r\n	line-height: 16px;\r\n	color: rgb(205, 19, 41);\r\n	white-space: nowrap;\r\n}\r\n\r\n#WinLoginOTP .code-label {\r\n	position: absolute;\r\n	left: 4px;\r\n	top: 98px;\r\n	width: 90px;\r\n	font-size: 12px;\r\n	font-weight: bold;\r\n	line-height: 14px;\r\n	color: rgb(64, 64, 64);\r\n	text-align: right;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n#WinLoginOTP input.otp-code {\r\n	position: absolute;\r\n	left: 99px;\r\n	top: 95px;\r\n	width: 80px;\r\n	height: 16px;\r\n	box-sizing: border-box;\r\n	border: 1px solid #c0c0c0;\r\n	background-color: rgb(243, 243, 243);\r\n	padding: 0 3px;\r\n	font-size: 12px;\r\n	color: #000000;\r\n	outline: none;\r\n}\r\n\r\n#WinLoginOTP .btn.confirm {\r\n	position: absolute;\r\n	left: 186px;\r\n	top: 92px;\r\n	width: 65px;\r\n	height: 22px;\r\n	border: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	display: inline-flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	font-size: 12px;\r\n	font-weight: bold;\r\n	color: #313131;\r\n}\r\n";
+	WinLoginOTP_default$1 = "/*\r\n * UILoginOTPWnd (WID_LOGINOTPWND): 280x142 (UIWindowMgr::MakeWindow)\r\n */\r\n:host {\r\n	width: 280px;\r\n	height: 142px;\r\n	top: 60%;\r\n	left: calc(50% - 140px);\r\n}\r\n\r\n#WinLoginOTP {\r\n	position: relative;\r\n	width: 280px;\r\n	height: 142px;\r\n	box-sizing: border-box;\r\n	background-repeat: no-repeat;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: #000000;\r\n	user-select: none;\r\n}\r\n\r\n#WinLoginOTP .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 280px;\r\n	height: 17px;\r\n}\r\n\r\n#WinLoginOTP .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#WinLoginOTP .titlebar .left {\r\n	left: 0;\r\n}\r\n#WinLoginOTP .titlebar .mid {\r\n	left: 12px;\r\n	width: 256px;\r\n}\r\n#WinLoginOTP .titlebar .right {\r\n	left: 268px;\r\n}\r\n\r\n#WinLoginOTP .titlebar .base {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n\r\n#WinLoginOTP .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	width: 242px;\r\n	height: 17px;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px #ffffff;\r\n	pointer-events: none;\r\n}\r\n\r\n#WinLoginOTP .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#WinLoginOTP .desc {\r\n	position: absolute;\r\n	left: 10px;\r\n	width: 260px;\r\n	text-align: center;\r\n	font-size: 12px;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n#WinLoginOTP .desc1 {\r\n	top: 28px;\r\n}\r\n#WinLoginOTP .desc2 {\r\n	top: 42px;\r\n}\r\n\r\n#WinLoginOTP .timer-label {\r\n	position: absolute;\r\n	right: 139px;\r\n	top: 67px;\r\n	font-size: 12px;\r\n	line-height: 16px;\r\n	white-space: nowrap;\r\n	text-align: right;\r\n}\r\n\r\n#WinLoginOTP .timer-value {\r\n	position: absolute;\r\n	left: 150px;\r\n	top: 66px;\r\n	font-size: 14px;\r\n	font-weight: bold;\r\n	line-height: 16px;\r\n	color: rgb(205, 19, 41);\r\n	white-space: nowrap;\r\n}\r\n\r\n#WinLoginOTP .code-label {\r\n	position: absolute;\r\n	left: 4px;\r\n	top: 98px;\r\n	width: 90px;\r\n	font-size: 12px;\r\n	font-weight: bold;\r\n	line-height: 14px;\r\n	color: rgb(64, 64, 64);\r\n	text-align: right;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n#WinLoginOTP input.otp-code {\r\n	position: absolute;\r\n	left: 90px;\r\n	top: 95px;\r\n	width: 90px;\r\n	height: 16px;\r\n	box-sizing: border-box;\r\n	border: none;\r\n	background-color: transparent;\r\n	padding: 0 3px;\r\n	font-size: 12px;\r\n	color: #000000;\r\n	outline: none;\r\n}\r\n\r\n#WinLoginOTP .btn.confirm {\r\n	position: absolute;\r\n	left: 186px;\r\n	top: 92px;\r\n	width: 65px;\r\n	height: 22px;\r\n	border: 0;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	display: inline-flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	font-size: 12px;\r\n	font-weight: bold;\r\n	color: #313131;\r\n}\r\n";
 }));
 // src/UI/Components/WinLoginOTP/WinLoginOTP.js
 /**
