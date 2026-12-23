@@ -372881,6 +372881,10 @@ function processDamageMessages() {
 			queue.splice(i, 1);
 			if (typeof msg.onImpact === "function") msg.onImpact();
 			const hasKnockback = typeof msg.cellX === "number" && typeof msg.cellY === "number" && msg.cellX >= 0 && msg.cellY >= 0;
+			if (this === SessionStorage_default.Entity && hasKnockback) {
+				this.preMoveOn = false;
+				this._preMoveFallback = null;
+			}
 			const isPC = this.objecttype === this.constructor.TYPE_PC || this.objecttype === this.constructor.TYPE_DISGUISED;
 			const isAttacking = this.action === this.ACTION.ATTACK || this.action === this.ACTION.ATTACK1 || this.action === this.ACTION.ATTACK2 || this.action === this.ACTION.ATTACK3;
 			const motionSpeed = typeof msg.attackedMT === "number" ? msg.attackedMT / 288 : 1;
@@ -372933,19 +372937,25 @@ function walkProcess() {
 	const walk = this.walk;
 	const pos = this.position;
 	if (this === SessionStorage_default.Entity && this.preMoveOn) {
-		if (now > ((SessionStorage_default.ping && SessionStorage_default.ping.averagePing ? SessionStorage_default.ping.averagePing : 0) >> 1) + this.preMoveStartTick) {
+		if (this.action !== this.ACTION.IDLE && this.action !== this.ACTION.READYFIGHT) {
+			this.preMoveOn = false;
+			this._preMoveFallback = null;
+		} else if (now > ((SessionStorage_default.ping && SessionStorage_default.ping.averagePing ? SessionStorage_default.ping.averagePing : 0) >> 1) + this.preMoveStartTick) {
 			this.preMoveOn = false;
 			const sub = worldToSubcell(pos[0], pos[1]);
 			if (this.findRoute(sub.col, sub.row, sub.subX, sub.subY, this.preMoveDestX, this.preMoveDestY, walk.speed, serverTime)) {
 				this.setState(this.ACTION.WALK, true);
 				walk.pathStartCell = 0;
-			}
+			} else this._preMoveFallback = null;
 		}
 	}
 	if (this === SessionStorage_default.Entity && this._preMoveFallback && now > this._preMoveFallback.deadline) {
-		const fallback = this._preMoveFallback;
-		this._preMoveFallback = null;
-		this.stopMove(fallback.x, fallback.y);
+		if (this.action === this.ACTION.DIE) this._preMoveFallback = null;
+		else if (this.action !== this.ACTION.HURT && this.action !== this.ACTION.SIT) {
+			const fallback = this._preMoveFallback;
+			this._preMoveFallback = null;
+			this.stopMove(fallback.x, fallback.y);
+		}
 	}
 	if (typeof this._knockbackDestX === "number" && typeof this._knockbackDestY === "number" && isFinite(this._knockbackDestX) && isFinite(this._knockbackDestY)) {
 		const remaining = this._knockbackStartTick - now + 200;
@@ -373520,15 +373530,16 @@ function requestMovePrimitive(x, y, now = Date.now()) {
 	pkt.dest[0] = tx;
 	pkt.dest[1] = ty;
 	Network.sendPacket(pkt);
-	if (Configs.get("movePrediction", true)) predictMove(player, tx, ty, now);
+	if (Configs.get("movePrediction", false)) predictMove(player, tx, ty, now);
 	return true;
 }
 /**
-* movePrediction (enabled by default; set movePrediction: false in config to disable): start walking before the
+* movePrediction (disabled by default; set movePrediction: true in config to enable): start walking before the
 * server answers, through the client's own AM_PREMOVE (Entity.preMove: the walk starts half a ping after the
-* request, on the server's timeline, and the server's ZC_NOTIFY_PLAYERMOVE takes it over). Only from where the
-* server would also start a walk right away, and within its path limits. A request the server never answers walks
-* back, after max(400 ms, 2 x ping + 250 ms), to where the server has the player.
+* request, on the server's timeline, and the server's ZC_NOTIFY_PLAYERMOVE takes it over). Only when standing and
+* idle (where the server starts a walk right away from the current cell, rather than finishing a step along an
+* active route first) and with no unconfirmed prediction in flight. A request the server never answers walks back,
+* after max(400 ms, 2 x ping + 250 ms), to where the server has the player.
 *
 * @param {Entity} player
 * @param {number} x
@@ -373537,20 +373548,18 @@ function requestMovePrimitive(x, y, now = Date.now()) {
 */
 function predictMove(player, x, y, now) {
 	const action = player.action;
-	if (player.isFastMoving || player._bodyState || player.cast && player.cast.display || action !== player.ACTION.IDLE && action !== player.ACTION.WALK && action !== player.ACTION.READYFIGHT) return;
+	const walk = player.walk;
+	if (player.isFastMoving || player._bodyState || player.cast && player.cast.display || action !== player.ACTION.IDLE && action !== player.ACTION.READYFIGHT || walk && walk.count > 1 || player.preMoveOn || player._preMoveFallback) return;
 	const curX = Math.round(player.position[0]);
 	const curY = Math.round(player.position[1]);
 	if (curX === x && curY === y) return;
 	const steps = PathFinding_default.search(curX, curY, x, y, 0, _predictPath) - 1;
 	if (steps < 1 || steps > PREDICT_MAX_WALK_PATH || steps > PREDICT_MAX_BENT_PATH && !PathFinding_default.searchLong(curX, curY, x, y, 0, _predictPath).success) return;
-	const walk = player.walk;
-	const walking = walk && walk.count > 1 && walk.destCellX >= 0;
-	if (walking && walk.destCellX === x && walk.destCellY === y || player.preMoveOn && player.preMoveDestX === x && player.preMoveDestY === y) return;
 	const ping = SessionStorage_default.ping && SessionStorage_default.ping.averagePing > 0 ? SessionStorage_default.ping.averagePing : 0;
 	player.preMove(x, y);
 	player._preMoveFallback = {
-		x: walking ? walk.destCellX : curX,
-		y: walking ? walk.destCellY : curY,
+		x: curX,
+		y: curY,
 		deadline: now + Math.max(400, 2 * ping + 250)
 	};
 }
@@ -373831,7 +373840,7 @@ var init_MovementController = __esmMin((() => {
 	MOVE_ACTION_ARRIVED_GRACE_MS = 250;
 	PREDICT_MAX_WALK_PATH = 17;
 	PREDICT_MAX_BENT_PATH = 14;
-	_predictPath = new Int16Array(PathFinding_default.MAX_WALKPATH * 2);
+	_predictPath = new Int16Array((PathFinding_default.MAX_WALKPATH + 1) * 2);
 	_menuWindowCheck = null;
 	_lastRequestedDestX = -1;
 	_lastRequestedDestY = -1;
