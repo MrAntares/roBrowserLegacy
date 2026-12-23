@@ -63,20 +63,19 @@ class Configs {
 	};
 	/**
 	 * Build a web server API URL, using a relative path over HTTP/HTTPS (proxied)
-	 * and webserverAddress (or the local default) on non-browser protocols.
+	 * and webserverAddress config on Electron protocol.
 	 *
 	 * @param {string} path
 	 * @return {string}
 	 */
 	static getWebServerUrl = path => {
 		const protocol = typeof window !== 'undefined' ? window.location.protocol : '';
-		if (protocol === 'http:' || protocol === 'https:') {
-			return path;
+		if (protocol !== 'http:' && protocol !== 'https:') {
+			const configured = Configs.get('webserverAddress', 'http://127.0.0.1:8888');
+			const base = typeof configured === 'string' ? configured.trim().replace(/\/+$/, '') : '';
+			return base + path;
 		}
-
-		const configured = Configs.get('webserverAddress');
-		const base = typeof configured === 'string' ? configured.trim().replace(/\/+$/, '') : '';
-		return (base || 'http://127.0.0.1:8888') + path;
+		return path;
 	};
 }
 
