@@ -107,8 +107,8 @@ class Background {
 		}
 
 		// Generate default loadings
-		Background._loading.length = 10;
-		for (i = 1; i <= 10; ++i) {
+		Background._loading.length = 5;
+		for (i = 1; i <= 5; ++i) {
 			Background._loading[i - 1] = `loading${i < 10 ? '0' + i : i}.jpg`;
 		}
 	}
