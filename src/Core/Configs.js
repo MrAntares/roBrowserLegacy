@@ -71,9 +71,9 @@ class Configs {
 	static getWebServerUrl = path => {
 		const protocol = typeof window !== 'undefined' ? window.location.protocol : '';
 		if (protocol !== 'http:' && protocol !== 'https:') {
-			const configured = Configs.get('webserverAddress', 'http://127.0.0.1:8888');
+			const configured = Configs.get('webserverAddress');
 			const base = typeof configured === 'string' ? configured.trim().replace(/\/+$/, '') : '';
-			return base + path;
+			return `${base || 'http://127.0.0.1:8888'}${path}`;
 		}
 		return path;
 	};
