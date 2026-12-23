@@ -20,7 +20,7 @@ const gradeDropEffects = [
 	EffectConst.DROPEFFECT_GREEN,
 	EffectConst.DROPEFFECT_RED
 ];
-const allGradeEffects = gradeDropEffects.filter(Boolean);
+const allGradeEffects = [EffectConst.DROPEFFECT_PINK, ...gradeDropEffects.filter(Boolean)];
 
 /**
  * DropEffect class — item drop visual column light effect (cards, rare items)
@@ -73,31 +73,14 @@ class DropEffect {
 			Number.isInteger(dropEffectMode) && dropEffectMode >= 1 && dropEffectMode <= 5
 				? gradeDropEffects[dropEffectMode]
 				: null;
+		const fallbackEffect = !hasItemEffect && dropEffectMode === 0 ? EffectConst.DROPEFFECT_PINK : null;
 
-		if (!hasItemEffect && !gradeEffect) {
+		if (!hasItemEffect && !gradeEffect && !fallbackEffect) {
 			return;
 		}
 
 		// check if entity is visible
-		if (this.entity.isVisible()) {
-			// drop effect is already loaded
-			if (!this.isLoaded) {
-				// add drop effect
-				const [x, y, z] = this.entity.position;
-				effectManager.spam({
-					ownerAID: this.entity.GID,
-					// on the ground under the item. The client's effect (the item's x and z at the terrain's
-					// height) starts there itself; roBrowser's .str rows are lowered from the falling item
-					position: effectManager.isClientEffect(effect)
-						? [x, y, Altitude.getCellHeight(x, y)]
-						: [x, y, z - 7.5],
-					effectId: effect,
-					persistent: true
-				});
-				// set flag to avoid duplicate drop effects
-				this.isLoaded = true;
-			}
-		} else {
+		if (!this.entity.isVisible()) {
 			// remove drop effect if entity is invisible
 			this.remove(effectManager);
 			return;
@@ -112,6 +95,9 @@ class DropEffect {
 		}
 		if (gradeEffect && gradeEffect !== itemEffectId) {
 			this._spawn(effectManager, gradeEffect);
+		}
+		if (fallbackEffect) {
+			this._spawn(effectManager, fallbackEffect);
 		}
 
 		this.isLoaded = this.effectIds.length > 0;

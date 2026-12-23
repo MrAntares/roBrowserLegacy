@@ -1573,14 +1573,10 @@ function onEntityQuestNotifyEffect(pkt) {
 			color = 0xffff00;
 			break;
 		case 2:
-			// orange
-			color = 0xffa500;
-			break;
-		case 3:
 			// green
 			color = 0x00e16a;
 			break;
-		case 4:
+		case 3:
 			// purple
 			color = 0x800080;
 			break;
