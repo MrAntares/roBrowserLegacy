@@ -19,6 +19,7 @@ import Sound from 'Audio/SoundManager.js';
 import SPR from 'Loaders/Sprite.js';
 import StatusIcons from 'UI/Components/StatusIcons/StatusIcons.js';
 import PartyFriends from 'UI/Components/PartyFriends/PartyFriends.js';
+import SkillList from 'UI/Components/SkillList/SkillList.js';
 import StatusTable from 'DB/Status/StatusInfo.js';
 import DB from 'DB/DBManager.js';
 import SkillInfo from 'DB/Skills/SkillInfo.js';
@@ -80,6 +81,12 @@ export function bindRagEffects(EffectManager) {
 		/** The skill's id name (WZ_EARTHSPIKE), which names its icon (item\WZ_EARTHSPIKE.bmp) */
 		skillName(skill) {
 			return SkillInfo[skill]?.Name ?? '';
+		},
+		/** Learned level of a skill from SkillList */
+		skillLevel(skillId) {
+			const ui = SkillList.getUI();
+			const skill = ui && typeof ui.getSkillById === 'function' ? ui.getSkillById(skillId) : null;
+			return (skill && skill.level) | 0;
 		},
 		/** The ground height at a client point: y up is negative, 5 units to a cell */
 		terrainHeight(x, z) {

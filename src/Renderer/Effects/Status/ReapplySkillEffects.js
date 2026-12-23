@@ -11,7 +11,6 @@
  */
 
 import * as rt from '../RagEffect/CppRuntime.js';
-import SkillList from 'UI/Components/SkillList/SkillList.js';
 import { toUint16, vec3 } from '../RagEffect/CppRuntime.js';
 import { EF } from '../RagEffect/RagEffectData.js';
 import { EFST } from './StatusIds.js';
@@ -43,7 +42,7 @@ const SKID_SJ_PURIFY = 0xa1d;
 
 /**
  * The level the player has of a skill: reads from CSession's skill bundle if present, otherwise from
- * roBrowser's SkillList UI model (getSkillById). Returns 0 when not learned or unavailable, so map
+ * the engine's skillLevel hook (SkillList). Returns 0 when not learned or unavailable, so map
  * loading never throws on a missing skill bundle.
  *
  * @param {number} skillId
@@ -55,12 +54,7 @@ function sessionSkillLevel(skillId) {
 		const skill = bundle.Lookup(skillId);
 		return (skill && skill.level) | 0;
 	}
-	const ui = SkillList && typeof SkillList.getUI === 'function' ? SkillList.getUI() : null;
-	if (ui && typeof ui.getSkillById === 'function') {
-		const skill = ui.getSkillById(skillId);
-		return (skill && skill.level) | 0;
-	}
-	return 0;
+	return rt.skillLevel(skillId);
 }
 
 /** WID_DEBUFFREMOVEWND (EFST_BLOCK) */
