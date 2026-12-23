@@ -3,10 +3,10 @@
  *
  * Shared factory for every Equipment window version (V0 - V4).
  *
- * Version differences are passed as capability flags; the WinStats status
- * window is anchored through the embed/unembed model for every version
- * (the legacy .status_component / WinStats._host path used by V3/V4 was dead
- * code after the WinStats refactor and is converged here).
+ * Version differences are passed as capability flags; versions with a status
+ * toggle button (V0-V2) anchor the WinStats window through the embed/unembed
+ * model, while V3/V4 disable embedding (embedWinStats: false) and keep
+ * WinStats standalone.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  *
@@ -96,7 +96,8 @@ export function createEquipment({
 	titles = false,
 	costumeConfig = false,
 	damageSkin = false,
-	statsDefault = true
+	statsDefault = true,
+	embedWinStats = true
 }) {
 	const Component = new GUIComponent(name, cssText);
 
@@ -214,7 +215,7 @@ export function createEquipment({
 		const removeOptBtn = root.querySelector('.removeOption');
 		if (removeOptBtn) removeOptBtn.addEventListener('mousedown', onRemoveOption);
 		const viewStatusBtn = root.querySelector('.view_status');
-		if (viewStatusBtn) viewStatusBtn.addEventListener('mousedown', toggleStatus);
+		if (embedWinStats && viewStatusBtn) viewStatusBtn.addEventListener('mousedown', toggleStatus);
 		const showEquipBtn = root.querySelector('.show_equip');
 		if (showEquipBtn) showEquipBtn.addEventListener('mousedown', toggleEquip);
 		if (costumeConfig) {
@@ -450,7 +451,7 @@ export function createEquipment({
 			if (panel) panel.style.display = 'none';
 		}
 
-		if (UIVersionManager.getEquipmentVersion() > 0) {
+		if (embedWinStats && UIVersionManager.getEquipmentVersion() > 0) {
 			if (_preferences.stats && _preferences.show) {
 				const winStats = WinStats;
 				winStats.embed(Component._host);
@@ -498,9 +499,11 @@ export function createEquipment({
 		_preferences.show = this._host.style.display !== 'none';
 		const panel = root.querySelector('.panel');
 		_preferences.reduce = panel ? panel.style.display === 'none' : false;
-		const winStats = WinStats;
-		_preferences.stats = winStats.isEmbedded();
-		hideStatus();
+		if (embedWinStats) {
+			const winStats = WinStats;
+			_preferences.stats = winStats.isEmbedded();
+			hideStatus();
+		}
 		_preferences.y = parseInt(this._host.style.top, 10);
 		_preferences.x = parseInt(this._host.style.left, 10);
 		_preferences.save();
@@ -512,7 +515,7 @@ export function createEquipment({
 			Renderer.render(renderCharacter);
 			if (UIVersionManager.getEquipmentVersion() > 0) {
 				if (_btnLevelUp && _btnLevelUp.parentNode) _btnLevelUp.remove();
-				if (_preferences.stats) {
+				if (embedWinStats && _preferences.stats) {
 					WinStats.embed(Component._host);
 				}
 			}
@@ -687,6 +690,7 @@ export function createEquipment({
 	};
 
 	function hideStatus() {
+		if (!embedWinStats) return;
 		const winStats = WinStats;
 		if (winStats.isEmbedded()) {
 			winStats.unembed();
@@ -694,6 +698,7 @@ export function createEquipment({
 	}
 
 	function toggleStatus() {
+		if (!embedWinStats) return;
 		const root = Component.getRoot();
 		const self = root.querySelector('.view_status');
 		const winStats = WinStats;
