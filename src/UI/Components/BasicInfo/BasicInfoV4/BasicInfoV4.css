@@ -170,6 +170,7 @@
 	width: 220px;
 	display: grid;
 	grid-template-columns: auto auto auto auto auto;
+	background-repeat: no-repeat;
 	justify-items: center;
 	background-position: left bottom;
 }
