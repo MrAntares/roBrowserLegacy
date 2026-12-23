@@ -1562,7 +1562,7 @@ function onEntityQuestNotifyEffect(pkt) {
 		}
 	}
 
-	if (pkt.effect === 9999 || pkt.xPos < 0 || pkt.yPos < 0) {
+	if (pkt.xPos < 0 || pkt.yPos < 0) {
 		MiniMap.removeNpcMark(pkt.npcID);
 		return;
 	}

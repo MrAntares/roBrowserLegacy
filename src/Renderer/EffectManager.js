@@ -1873,6 +1873,17 @@ class EffectManager {
 	}
 
 	/**
+	 * Whether an effect id is present in EffectDB with at least one effect row
+	 *
+	 * @param {number} effectID
+	 * @return {boolean}
+	 */
+	static hasEffect(effectID) {
+		const rows = EffectDB[effectID];
+		return !!rows && rows.length > 0;
+	}
+
+	/**
 	 * Whether an effect id plays the client's own effect code (RAG or CEFFECT) in place of roBrowser's rows
 	 *
 	 * @param {number} effectID

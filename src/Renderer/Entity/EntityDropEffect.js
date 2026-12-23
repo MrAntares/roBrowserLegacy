@@ -47,6 +47,7 @@ class DropEffect {
 		const [x, y, z] = this.entity.position;
 		effectManager.spam({
 			ownerAID: this.entity.GID,
+			ownerEntity: this.entity,
 			// on the ground under the item. The client's effect (CItem: the item's x and z at the terrain's
 			// height, Item.cpp) starts there itself; roBrowser's .str rows are lowered from the falling item
 			position: effectManager.isClientEffect(effectId) ? [x, y, Altitude.getCellHeight(x, y)] : [x, y, z - 7.5],
@@ -68,7 +69,10 @@ class DropEffect {
 		// TODO the dropEffectMode 0 means that we need to get the EffectID from the lua file
 		// Right now, it's only used for cards and they all have the pink drop effect.
 		// But we should load the EffectID from ItemInfo.lua when we implement it.
-		const hasItemEffect = typeof itemEffectId === 'number' && itemEffectId > 0;
+		const hasItemEffect =
+			typeof itemEffectId === 'number' &&
+			itemEffectId > 0 &&
+			(typeof effectManager.hasEffect !== 'function' || effectManager.hasEffect(itemEffectId));
 		const gradeEffect =
 			Number.isInteger(dropEffectMode) && dropEffectMode >= 1 && dropEffectMode <= 5
 				? gradeDropEffects[dropEffectMode]
