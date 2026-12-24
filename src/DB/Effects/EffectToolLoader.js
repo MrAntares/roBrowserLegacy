@@ -5,16 +5,16 @@
  * fallback when `.lub` is missing) and pure JS translations of `effectmsgid.lua`, `effectfunc.lua`,
  * and `EffectToolUtil_ver_2.lua`.
  *
- * Each map's script is loaded once on demand (when `Configs.get('loadLua')` is enabled), cached in
- * memory (both in-flight promises and completed results) and persisted via `ParsedTableCache`, with
- * Lua globals cleaned up immediately after extraction. At runtime, pure JS readers and fail-safe
- * getters supply values without touching the Lua VM.
+ * Each map's script is loaded once on demand (independently of `Configs.get('loadLua')`, matching
+ * `DBBootstrap` and default Web/PWA builds), cached in memory (both in-flight promises and completed
+ * results) and persisted via `ParsedTableCache`, with Lua globals cleaned up immediately after
+ * extraction. At runtime, pure JS readers and fail-safe getters supply values without touching the
+ * Lua VM.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
 import Client from 'Core/Client.js';
-import Configs from 'Core/Configs.js';
 import LuaModuleLoader from 'Core/LuaModuleLoader.js';
 import { lua } from 'DB/Loaders/LuaRuntime.js';
 import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
@@ -299,10 +299,19 @@ function isDefined(value) {
 }
 
 /**
+ * Determine the index base once for a plain object extracted from Lua:
+ * if key `'0'` is present, treat it as 0-based; otherwise treat it as 1-based.
+ */
+function resolveObjectIndexBase(raw) {
+	return Object.prototype.hasOwnProperty.call(raw, '0') ? 0 : 1;
+}
+
+/**
  * Read index 0..n-1 from a JS array, a 1-based Lua table object ({"1": v, ...}),
  * a 0-based object ({"0": v, ...}), or a scalar at index 0.
+ * Never mixes bases across indices; returns undefined for missing keys.
  */
-function readSlot(raw, index = 0) {
+function readSlot(raw, index = 0, indexBase = undefined) {
 	if (!isDefined(raw)) {
 		return undefined;
 	}
@@ -310,15 +319,9 @@ function readSlot(raw, index = 0) {
 		return raw[index];
 	}
 	if (typeof raw === 'object') {
-		const luaKey = String(index + 1);
-		if (Object.prototype.hasOwnProperty.call(raw, luaKey)) {
-			return raw[luaKey];
-		}
-		const zeroKey = String(index);
-		if (Object.prototype.hasOwnProperty.call(raw, zeroKey)) {
-			return raw[zeroKey];
-		}
-		return undefined;
+		const base = indexBase !== undefined ? indexBase : resolveObjectIndexBase(raw);
+		const key = String(index + base);
+		return Object.prototype.hasOwnProperty.call(raw, key) ? raw[key] : undefined;
 	}
 	return index === 0 ? raw : undefined;
 }
@@ -377,10 +380,11 @@ export function getEntryVector(entry, key, length, kind = 'float', fallbackCompo
 			return null;
 		}
 	}
+	const indexBase = typeof raw === 'object' && !Array.isArray(raw) ? resolveObjectIndexBase(raw) : 0;
 	const out = new Array(length);
 	let hasAny = false;
 	for (let i = 0; i < length; ++i) {
-		const num = parseFiniteNumber(readSlot(raw, i));
+		const num = parseFiniteNumber(readSlot(raw, i, indexBase));
 		if (num !== undefined) {
 			hasAny = true;
 			out[i] = kind === 'int' ? Math.trunc(num) | 0 : f32(num);
@@ -424,7 +428,8 @@ export function applyEffectToolData(name, data) {
 		return;
 	}
 	const normalized = {
-		effectVersion: parseFiniteNumber(data.effectVersion) !== undefined ? Math.trunc(Number(data.effectVersion)) | 0 : 0,
+		effectVersion:
+			parseFiniteNumber(data.effectVersion) !== undefined ? Math.trunc(Number(data.effectVersion)) | 0 : 0,
 		emitterInfoVersion:
 			parseFiniteNumber(data.emitterInfoVersion) !== undefined
 				? Math.trunc(Number(data.emitterInfoVersion)) | 0
@@ -724,7 +729,7 @@ export function getWindEffectEntries(name) {
 
 /**
  * Lazy-load a map's EffectTool Lua tables into plain JS objects once.
- * - Gated by `Configs.get('loadLua')`.
+ * - Loads independently of `Configs.get('loadLua')` so default Web/PWA builds configure map effects.
  * - Caches both in-flight Promises and completed results.
  * - Tries `<name>.lub` first, falling back to `<name>.lua` only when `.lub` is missing.
  * - Injects `MSG_SET_*` constants into Lua during extraction and cleans up all globals afterward.
@@ -734,7 +739,7 @@ export function getWindEffectEntries(name) {
  * @returns {Promise<boolean>} true if a table was loaded for this map
  */
 export function loadEffectTool(name, luaPath = DEFAULT_LUA_PATH) {
-	if (!name || !Configs.get('loadLua')) {
+	if (!name) {
 		return Promise.resolve(false);
 	}
 	if (mapTables.has(name)) {

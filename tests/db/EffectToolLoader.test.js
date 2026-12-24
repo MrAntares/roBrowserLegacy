@@ -35,7 +35,7 @@ describe('EffectToolLoader', () => {
 
 	beforeEach(() => {
 		resetEffectTool();
-		Configs.set('loadLua', true);
+		Configs.set('loadLua', false);
 	});
 
 	afterEach(() => {
@@ -285,6 +285,10 @@ describe('EffectToolLoader', () => {
 	it('returns fail-safe values when properties are omitted, partial, null, or malformed', () => {
 		const partialEntry = {
 			partialVec: [10],
+			zeroBasedVec: { 0: 100, 1: 20, 2: 300 },
+			sparseZeroBasedVec: { 0: 100, 2: 300 },
+			sparseOneBasedVec: { 1: 100, 3: 300 },
+			missingFirstOneBasedVec: { 2: 20, 3: 300 },
 			badScalar: 'not-a-number',
 			boolScalar: true,
 			nullField: null,
@@ -302,8 +306,24 @@ describe('EffectToolLoader', () => {
 		expect(getEntryVector(partialEntry, 'missing', 3, 'float')).toBe(null);
 		expect(getEntryVector(partialEntry, 'badScalar', 3, 'float')).toBe(null);
 		expect(getEntryVector(partialEntry, 'partialVec', 3, 'float', 0)).toEqual([10, 0, 0]);
+		expect(getEntryVector(partialEntry, 'zeroBasedVec', 3, 'float', 0)).toEqual([100, 20, 300]);
+		expect(getEntryVector(partialEntry, 'sparseZeroBasedVec', 3, 'float', 0)).toEqual([100, 0, 300]);
+		expect(getEntryVector(partialEntry, 'sparseOneBasedVec', 3, 'float', 0)).toEqual([100, 0, 300]);
+		expect(getEntryVector(partialEntry, 'missingFirstOneBasedVec', 3, 'float', 0)).toEqual([0, 20, 300]);
 		expect(getEntryHeights(null)).toHaveLength(21);
 		expect(getEntryHeights(partialEntry)[0]).toBeUndefined();
+
+		applyEffectToolData('wind_sparse', {
+			effectVersion: 2,
+			windEffectInfo: {
+				0: { pos: { 0: 100, 1: 20, 2: 300 }, color: { 1: 220, 3: 150 } },
+				1: { pos: { 1: 100, 3: 300 } }
+			}
+		});
+		const sparseWinds = getWindEffectEntries('wind_sparse');
+		expect(sparseWinds[0].pos).toEqual([100, 20, 300]);
+		expect(sparseWinds[0].color).toEqual([220, 255, 150, 255]);
+		expect(sparseWinds[1].pos).toEqual([100, 0, 300]);
 
 		applyEffectToolData('partial_map', {
 			effectVersion: 2,
@@ -347,13 +367,20 @@ describe('EffectToolLoader', () => {
 		expect(getWindEffectEntries('partial_map')).toHaveLength(1);
 	});
 
-	it('skips loading when Configs loadLua is false', async () => {
+	it('attempts to load EffectTool scripts even when Configs loadLua is false', async () => {
 		Configs.set('loadLua', false);
-		const loadSpy = vi.spyOn(Client, 'loadFile');
+		const requestedPaths = [];
+		const loadSpy = vi.spyOn(Client, 'loadFile').mockImplementation((path, _onLoad, onError) => {
+			requestedPaths.push(path);
+			setTimeout(() => onError(new Error('not found')), 0);
+		});
 		try {
-			const loaded = await loadEffectTool('prontera');
+			const loaded = await loadEffectTool('1@whl');
 			expect(loaded).toBe(false);
-			expect(loadSpy).not.toHaveBeenCalled();
+			expect(requestedPaths).toEqual([
+				'data/luafiles514/lua files/effecttool/1@whl.lub',
+				'data/luafiles514/lua files/effecttool/1@whl.lua'
+			]);
 		} finally {
 			loadSpy.mockRestore();
 		}
