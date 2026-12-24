@@ -29,8 +29,9 @@ const effectHatItemSet = new Set();
 const callResultCache = new Map();
 
 let hatScriptLoaded = false;
-/** whenHatScriptLoaded's callbacks waiting for the load */
-let waiting = [];
+/** whenHatScriptLoaded's callbacks waiting for an active load; null when no load is pending */
+let waiting = null;
+let loadGeneration = 0;
 
 function toInt(value, fallback) {
 	if (value === undefined || value === null || value === '') {
@@ -222,16 +223,17 @@ export function applyHatEffectData(data) {
 
 /**
  * Clear loaded hat effect tables and reset loader state (e.g. on server switch).
+ * Keeps the callback queue closed so packets arriving when Lua loading is skipped
+ * do not accumulate closures in memory.
  */
 export function resetHatEffectInfo() {
+	loadGeneration++;
 	hatEffectTable.clear();
 	footPrintEffectTable.clear();
 	effectHatItemSet.clear();
 	callResultCache.clear();
 	hatScriptLoaded = false;
-	if (!waiting) {
-		waiting = [];
-	}
+	waiting = null;
 }
 
 /**
@@ -425,10 +427,10 @@ export function getFootprintStrFileBottom(id) {
 /** Function #18: GetFootprintStrFileTop(EffectID) */
 export function getFootprintStrFileTop(id) {
 	const fp = footPrintEffectTable.get(Number(id));
-	if (fp && isDefined(fp.StrFile_Top_Left) && isDefined(fp.StrFile_Top_Right)) {
-		return [String(fp.StrFile_Top_Left), String(fp.StrFile_Top_Right)];
-	}
-	return ['', ''];
+	return [
+		isDefined(fp?.StrFile_Top_Left) ? String(fp.StrFile_Top_Left) : undefined,
+		isDefined(fp?.StrFile_Top_Right) ? String(fp.StrFile_Top_Right) : undefined
+	];
 }
 
 /** Function #19: GetFootprintStrScale(EffectID) */
@@ -555,6 +557,8 @@ export function callHatScript(name, format, inputs) {
  */
 export async function loadHatEffectInfo(luaPath, onEnd) {
 	resetHatEffectInfo();
+	const generation = loadGeneration;
+	waiting = [];
 	const dir = luaPath + 'hateffectinfo/';
 	try {
 		const loadedFiles = [];
@@ -562,6 +566,9 @@ export async function loadHatEffectInfo(luaPath, onEnd) {
 			// an older client may lack footprinteffectinfo.lub
 			try {
 				const raw = await loadFile(dir + name);
+				if (generation !== loadGeneration) {
+					return;
+				}
 				const buffer = raw instanceof ArrayBuffer ? new Uint8Array(raw) : raw;
 				if (buffer && buffer.byteLength > 0) {
 					loadedFiles.push({ name, path: dir + name, buffer });
@@ -569,6 +576,10 @@ export async function loadHatEffectInfo(luaPath, onEnd) {
 			} catch (error) {
 				console.warn('[HatEffect] ' + name, error);
 			}
+		}
+
+		if (generation !== loadGeneration) {
+			return;
 		}
 
 		if (loadedFiles.length === 0) {
@@ -613,6 +624,10 @@ export async function loadHatEffectInfo(luaPath, onEnd) {
 			}
 		});
 
+		if (generation !== loadGeneration) {
+			return;
+		}
+
 		if (fromCache) {
 			console.log('Loaded "' + dir + 'hateffectinfo.lub" from parsed cache.');
 		}
@@ -621,11 +636,13 @@ export async function loadHatEffectInfo(luaPath, onEnd) {
 	} catch (error) {
 		console.error('[HatEffect] load error', error);
 	} finally {
-		const callbacks = waiting;
-		waiting = null;
-		if (callbacks) {
-			for (const callback of callbacks) {
-				callback();
+		if (generation === loadGeneration) {
+			const callbacks = waiting;
+			waiting = null;
+			if (callbacks) {
+				for (const callback of callbacks) {
+					callback();
+				}
 			}
 		}
 		if (typeof onEnd === 'function') {

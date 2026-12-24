@@ -154,7 +154,15 @@ describe('HatEffectLoader', () => {
 					IsAdjustAngle: true
 				},
 				// Partial footprint entry with all optional props omitted
-				12: {}
+				12: {},
+				// Explicit empty strings suppress top footprint deliberately
+				13: {
+					Type: 4,
+					StrFile_Bottom_Left: 'bot_l.str',
+					StrFile_Bottom_Right: 'bot_r.str',
+					StrFile_Top_Left: '',
+					StrFile_Top_Right: ''
+				}
 			},
 			effectHatItemTable: [5001, 5002]
 		});
@@ -205,15 +213,20 @@ describe('HatEffectLoader', () => {
 		expect(getFootprintPngDuration(10)).toBe(15);
 		expect(getFootprintStride(10)).toBe(40);
 
-		// STR footprint #11 (top files omitted -> fail-safe ['', ''])
+		// STR footprint #11 (top files omitted -> [undefined, undefined] so renderer reuses bottom files)
 		expect(getEffectType(11)).toBe(4);
 		expect(getFootprintStrFileBottom(11)).toEqual(['bot_l.str', 'bot_r.str']);
-		expect(getFootprintStrFileTop(11)).toEqual(['', '']);
+		expect(getFootprintStrFileTop(11)).toEqual([undefined, undefined]);
+		expect(callHatScript('GetFootprintStrFileTop', 'd>ss', [11])).toEqual([undefined, undefined]);
 		expect(getFootprintStrScale(11)).toEqual([0.2, 0.3]);
 		expect(getFootprintStrTopHeight(11)).toBe(12);
 		expect(getFootprintStride(11)).toBe(50);
 		expect(getFootprintStrGap(11)).toBe(4);
 		expect(isFootprintStrAdjustAngle(11)).toBe(true);
+
+		// Explicit empty strings on #13 suppress top files deliberately
+		expect(getFootprintStrFileTop(13)).toEqual(['', '']);
+		expect(callHatScript('GetFootprintStrFileTop', 'd>ss', [13])).toEqual(['', '']);
 
 		// Empty footprint #12 and completely missing ID #999 -> fail-safe defaults
 		for (const id of [12, 999]) {
@@ -223,7 +236,7 @@ describe('HatEffectLoader', () => {
 			expect(getFootprintPngAlpha(id)).toBe(250);
 			expect(getFootprintPngDuration(id)).toBe(10);
 			expect(getFootprintStrFileBottom(id)).toEqual(['', '']);
-			expect(getFootprintStrFileTop(id)).toEqual(['', '']);
+			expect(getFootprintStrFileTop(id)).toEqual([undefined, undefined]);
 			expect(getFootprintStrScale(id)).toEqual([0.05, 0.05]);
 			expect(getFootprintStrTopHeight(id)).toBe(0);
 			expect(getFootprintStride(id)).toBe(50);
