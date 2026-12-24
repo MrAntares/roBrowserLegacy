@@ -26,8 +26,7 @@ import { bindRagEffects } from 'Renderer/Effects/RagEffect/RagEffectEngine.js';
 import { rand } from 'Renderer/Effects/RagEffect/CppRuntime.js';
 import { EF } from 'Renderer/Effects/RagEffect/RagEffectData.js';
 import { effectLists, INDEXED_IDS } from 'Renderer/Effects/RagEffect/ClientEffect.js';
-import { createEffectToolScript, mapScriptName } from 'Renderer/Effects/RagEffect/EffectTool.js';
-import Client from 'Core/Client.js';
+import { loadEffectTool, runEffectTool, mapScriptName } from 'Renderer/Effects/RagEffect/EffectTool.js';
 import MapRenderer from 'Renderer/MapRenderer.js';
 // the map emitters (EF_EMITTER, EF_ANIMATED_EMITTER) are drawn by roBrowser's own emitters
 import 'Renderer/Effects/Emitter/MapEmitter.js';
@@ -141,21 +140,7 @@ function add(mapEffect) {
 	}
 }
 
-/** the Lua the EffectTool scripts run in (the client's hotkey script): made once */
-let _effectTool = null;
-function effectTool() {
-	if (!_effectTool) {
-		_effectTool = createEffectToolScript(
-			file =>
-				new Promise(resolve => {
-					Client.loadFile(file, resolve, () => resolve(null));
-				})
-		);
-	}
-	return _effectTool;
-}
-
-/** the current map's EffectTool script: { name, ready, script } */
+/** the current map's EffectTool script: { name, ready } */
 let _mapScript = null;
 
 /**
@@ -165,20 +150,17 @@ let _mapScript = null;
 function mapScriptReady() {
 	const name = mapScriptName(String(MapRenderer.currentMap || ''));
 	if (!_mapScript || _mapScript.name !== name) {
-		const state = { name, ready: false, script: null };
+		const state = { name, ready: false };
 		_mapScript = state;
-		effectTool()
-			.then(script => script.load(name).then(() => script))
-			.then(
-				script => {
-					state.script = script;
-					state.ready = true;
-				},
-				error => {
-					console.error('[Effects] no EffectTool script for', name, error);
-					state.ready = true;
-				}
-			);
+		loadEffectTool(name).then(
+			() => {
+				state.ready = true;
+			},
+			error => {
+				console.error('[Effects] no EffectTool script for', name, error);
+				state.ready = true;
+			}
+		);
 	}
 	return _mapScript.ready;
 }
@@ -212,8 +194,8 @@ function spawnClientEffects() {
 				effectLists.Index(effect);
 			}
 		}
-		if (_mapScript.script) {
-			_mapScript.script.run(_mapScript.name, _origin);
+		if (_mapScript) {
+			runEffectTool(_mapScript.name, _origin);
 		}
 	}
 }

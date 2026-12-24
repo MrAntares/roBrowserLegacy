@@ -40,6 +40,7 @@ import { createSkillLoaders } from 'DB/Skills/SkillLoaders.js';
 import mergeEz2Effects from 'DB/Effects/Ez2EffectMerge.js';
 import Ez2streffect from 'DB/Effects/Ez2EffectData.js';
 import { loadHatEffectInfo, resetHatEffectInfo } from 'DB/Effects/HatEffectLoader.js';
+import { resetEffectTool } from 'DB/Effects/EffectToolLoader.js';
 import { mergeMapSkyData, resetMapSkyData } from 'DB/Effects/WeatherEffect.js';
 import PrivateAirship from 'DB/Map/PrivateAirship.js';
 import ExternalSettings, { loadExternalSettings } from 'DB/System/ExternalSettings.js';
@@ -145,6 +146,7 @@ export function createDBServices(DB) {
 			signBoards.resetSignBoardData();
 			resetMapSkyData();
 			resetHatEffectInfo();
+			resetEffectTool();
 			ExternalSettings.reset();
 			TipBoxManager.reset();
 			AdventureGuideManager.reset();
