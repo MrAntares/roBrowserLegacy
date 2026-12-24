@@ -48,7 +48,22 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 // src/Core/Configs.js
 var _global$1, _server$2, Configs;
 var init_Configs = __esmMin((() => {
+	/**
+	* Core/Configs.js
+	*
+	* Manage application configurations
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
+	/**
+	* @var {object} global configs
+	*/
 	_global$1 = {};
+	/**
+	* @var {object} server configs
+	*/
 	_server$2 = {};
 	Configs = class Configs {
 		/**
@@ -475,9 +490,24 @@ function updateOverlay() {
 var MAX_FRAMES, DETAIL_RING, HITCH_MS, SLOW_MS, MAX_SLOW, MAX_LOAF, DRAW_CALLS, TEX_UPLOAD_CALLS, BUFFER_UPLOAD_CALLS, GL_SYNC_CALLS, SHADER_COMPILE_CALLS, PHASE_DEFS, PHASE$1, PHASE_COUNT, PHASE_LABELS, PHASE_GROUPS, COUNTER_DEFS, COUNTER, COUNTER_COUNT, COUNTER_LABELS, _interval, _work, _outside, _rafDelay, _draws, _total$1, _pending$6, _pendingOutside, _pendingRafDelay, _windowStart, _frameStart, _lastFrameEnd, _frameTime$1, _lastFrameStart, _frameDraws, _frameVertices, _totalVertices, _framePhaseMs, _framePhaseCalls, _phaseTotalMs, _phaseTotalCalls, _phaseMaxMs, _phaseLastMs, _phaseRing, _frameCounter, _counterTotal, _counterMax, _counterLast, _counterRing, _effectStats, _packetStats, _callbackStats, _postProcessStats, _loafEntries, _loafTotal, _loafBlockingSum, _loafStyleLayoutSum, _loafObserver, _longTaskObserver, _gl$7, _overlay$1, _overlayTimer, _overlayMode, _liveTimer, _liveIntervalMs, _mapStart, _mapName$6, _mapReady, _slow, _slowTotal, _marks, PerfProbe;
 var init_PerfProbe = __esmMin((() => {
 	init_Configs();
+	/**
+	* Frames kept per window, as a ring: the statistics cover the last this many
+	* (ten minutes at 60 fps, about twenty seconds uncapped)
+	*/
 	MAX_FRAMES = 36e3;
+	/**
+	* Per-phase / per-counter history ring length for percentiles (~68s at 60fps,
+	* ~3.4min at 20fps). Keeps total probe memory under ~2 MB.
+	*/
 	DETAIL_RING = 4096;
+	/**
+	* A frame slower than this (ms, frame to frame) counts as a hitch
+	*/
 	HITCH_MS = 50;
+	/**
+	* A frame slower than this (ms) goes in the slow frame log, and into a
+	* performance.measure that Chrome traces show ('roPerf slow frame')
+	*/
 	SLOW_MS = 33;
 	MAX_SLOW = 1e3;
 	MAX_LOAF = 200;
@@ -504,6 +534,10 @@ var init_PerfProbe = __esmMin((() => {
 		"checkFramebufferStatus"
 	];
 	SHADER_COMPILE_CALLS = ["compileShader", "linkProgram"];
+	/**
+	* Static phase registry: integer IDs for zero-allocation hot-path timing.
+	* Each entry: [key, group, label]
+	*/
 	PHASE_DEFS = [
 		[
 			"EVENTS",
@@ -865,6 +899,10 @@ var init_PerfProbe = __esmMin((() => {
 		PHASE_GROUPS[i] = PHASE_DEFS[i][1];
 		PHASE_LABELS[i] = PHASE_DEFS[i][2];
 	}
+	/**
+	* Static per-frame counter registry.
+	* Each entry: [key, label]
+	*/
 	COUNTER_DEFS = [
 		["ENTITIES_TOTAL", "entities.total"],
 		["ENTITIES_RENDERED", "entities.rendered"],
@@ -1732,14 +1770,34 @@ function scheduleFallback() {
 var _memory$1, _queue$1, _queueHead, _budgeted, _fallbackTimer, _hook, _uid$1, _origin$1, _source, Thread;
 var init_Thread = __esmMin((() => {
 	init_PerfProbe();
+	/**
+	* Memory to get back data
+	* @var List
+	*/
 	_memory$1 = {};
+	/**
+	* Deferred asset-callback FIFO queue (drained within a per-frame budget)
+	*/
 	_queue$1 = [];
 	_queueHead = 0;
 	_budgeted = false;
 	_fallbackTimer = 0;
+	/**
+	* List of hook callback
+	* @var List
+	*/
 	_hook = {};
+	/**
+	* @var {number} uid
+	*/
 	_uid$1 = 0;
+	/**
+	* @var {mixed} origin for security
+	*/
 	_origin$1 = [];
+	/**
+	* @var {window|Worker} context to send data to
+	*/
 	_source = null;
 	Thread = class Thread {
 		/**
@@ -1867,7 +1925,18 @@ var init_Thread = __esmMin((() => {
 		static init = () => {
 			if (!_source) _source = new Worker(new URL(
 				/* @vite-ignore */
-				new URL("ThreadEventHandler.js", import.meta.url).href,
+				new URL("ThreadEventHandler.js", import.meta.
+				/**
+				* Core/Thread.js
+				*
+				* Client Thread
+				* Manage the Client Thread to send data to it (let another Thread do the hard job : loading files, ...)
+				*
+				* This file is part of ROBrowser (http://www.robrowser.com/).
+				*
+				* @author Vincent Thibault
+				*/
+				url).href,
 				"" + import.meta.url
 			), { type: "module" });
 			if (_source instanceof Worker) _source.addEventListener("message", Thread.receive, false);
@@ -12430,6 +12499,9 @@ function detectEncodingByLangtype(langType, disableKorean) {
 var CodepageManager;
 var init_CodepageManager = __esmMin((() => {
 	init_iconv_lite();
+	/**
+	* Exports
+	*/
 	CodepageManager = {
 		setCharset: function setCharset(charset) {
 			if ([
@@ -12793,6 +12865,9 @@ function isROExec(file) {
 var _fp$1, Executable_default;
 var init_Executable = __esmMin((() => {
 	init_BinaryReader();
+	/**
+	* Exports
+	*/
 	Executable_default = {
 		getDate,
 		isROExec
@@ -12801,7 +12876,26 @@ var init_Executable = __esmMin((() => {
 // src/Core/MemoryItem.js
 var _cachedTick, MemoryItem;
 var init_MemoryItem = __esmMin((() => {
+	/**
+	* Core/MemoryItem.js
+	*
+	* Cache Item into memory
+	* Used to manage each object in cache, manage callbacks etc.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
+	/**
+	* Cached frame tick updated once per animation frame by Renderer.
+	* Falls back to Date.now() when 0 (outside active render loop or in tests).
+	* @var {number}
+	*/
 	_cachedTick = 0;
+	/**
+	* Object stored in cache
+	* @var MemoryItem
+	*/
 	MemoryItem = class {
 		/**
 		* Update the shared frame tick so hot-path cache reads avoid per-read Date.now() syscalls.
@@ -12908,10 +13002,31 @@ var init_MemoryManager = __esmMin((() => {
 	init_MemoryItem();
 	init_Configs();
 	init_PerfProbe();
+	/**
+	* List of files in memory
+	* @var List MemoryItem
+	*/
 	_memory = {};
+	/**
+	* Remove files from memory if not used until a period of time.
+	* PHP servers: 30s is safe to avoid high memory usage on shared hosting.
+	* Node.js (RemoteClient-JS): 120-300s recommended, heap is usually abundant.
+	* @var {number}
+	*/
 	_rememberTime = Configs.get("memoryCacheTTL", 3e5);
+	/**
+	* @var {number} last time we clean up variables
+	*/
 	_lastCheckTick = 0;
+	/**
+	* @var {number} perform the clean up every 30 secs
+	*/
 	_cleanUpInterval = 3e4;
+	/**
+	* Async cleanup state tracking.
+	* These variables are used to split memory cleanup into small chunks
+	* to avoid blocking the main thread during large clean operations.
+	*/
 	_cleaningInProgress = false;
 	_cleanIndex = 0;
 	_filesToClean = [];
@@ -13493,7 +13608,25 @@ function init$41(packetver) {
 }
 var length_list$22, packets2003_len_main_default;
 var init_packets2003_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2003_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	* This file is based in a part of Hercules.
+	* http://herc.ws - http://github.com/HerculesWS/Hercules
+	*
+	* Copyright (C) 2018-2023 Hercules Dev Team
+	* Copyright (C) 2018-2022 Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$22 = new Array();
+	/**
+	* Export
+	*/
 	packets2003_len_main_default = { init: init$41 };
 }));
 // src/Network/Packets/packets2004_len_main.js
@@ -14105,7 +14238,25 @@ function init$40(packetver) {
 }
 var length_list$21, packets2004_len_main_default;
 var init_packets2004_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2004_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	* This file is based in a part of Hercules.
+	* http://herc.ws - http://github.com/HerculesWS/Hercules
+	*
+	* Copyright (C) 2018-2023 Hercules Dev Team
+	* Copyright (C) 2018-2022 Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$21 = new Array();
+	/**
+	* Export
+	*/
 	packets2004_len_main_default = { init: init$40 };
 }));
 // src/Network/Packets/packets2005_len_main.js
@@ -14734,7 +14885,25 @@ function init$39(packetver) {
 }
 var length_list$20, packets2005_len_main_default;
 var init_packets2005_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2005_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	* This file is based in a part of Hercules.
+	* http://herc.ws - http://github.com/HerculesWS/Hercules
+	*
+	* Copyright (C) 2018-2023 Hercules Dev Team
+	* Copyright (C) 2018-2022 Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$20 = new Array();
+	/**
+	* Export
+	*/
 	packets2005_len_main_default = { init: init$39 };
 }));
 // src/Network/Packets/packets2006_len_main.js
@@ -15332,7 +15501,25 @@ function init$38(packetver) {
 }
 var length_list$19, packets2006_len_main_default;
 var init_packets2006_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2006_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	* This file is based in a part of Hercules.
+	* http://herc.ws - http://github.com/HerculesWS/Hercules
+	*
+	* Copyright (C) 2018-2023 Hercules Dev Team
+	* Copyright (C) 2018-2022 Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$19 = new Array();
+	/**
+	* Export
+	*/
 	packets2006_len_main_default = { init: init$38 };
 }));
 // src/Network/Packets/packets2007_len_main.js
@@ -16023,7 +16210,25 @@ function init$37(packetver) {
 }
 var length_list$18, packets2007_len_main_default;
 var init_packets2007_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2007_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	* This file is based in a part of Hercules.
+	* http://herc.ws - http://github.com/HerculesWS/Hercules
+	*
+	* Copyright (C) 2018-2023 Hercules Dev Team
+	* Copyright (C) 2018-2022 Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$18 = new Array();
+	/**
+	* Export
+	*/
 	packets2007_len_main_default = { init: init$37 };
 }));
 // src/Network/Packets/packets2008_len_main.js
@@ -34211,7 +34416,25 @@ function init$36(packetver) {
 }
 var length_list$17, packets2008_len_main_default;
 var init_packets2008_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2008_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	* This file is based in a part of Hercules.
+	* http://herc.ws - http://github.com/HerculesWS/Hercules
+	*
+	* Copyright (C) 2018-2023 Hercules Dev Team
+	* Copyright (C) 2018-2022 Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$17 = new Array();
+	/**
+	* Export
+	*/
 	packets2008_len_main_default = { init: init$36 };
 }));
 // src/Network/Packets/packets2009_len_main.js
@@ -40452,7 +40675,25 @@ function init$35(packetver) {
 }
 var length_list$16, packets2009_len_main_default;
 var init_packets2009_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2009_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	* This file is based in a part of Hercules.
+	* http://herc.ws - http://github.com/HerculesWS/Hercules
+	*
+	* Copyright (C) 2018-2023 Hercules Dev Team
+	* Copyright (C) 2018-2022 Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$16 = new Array();
+	/**
+	* Export
+	*/
 	packets2009_len_main_default = { init: init$35 };
 }));
 // src/Network/Packets/packets2010_len_main.js
@@ -41930,7 +42171,25 @@ function init$34(packetver) {
 }
 var length_list$15, packets2010_len_main_default;
 var init_packets2010_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2010_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	* This file is based in a part of Hercules.
+	* http://herc.ws - http://github.com/HerculesWS/Hercules
+	*
+	* Copyright (C) 2018-2023 Hercules Dev Team
+	* Copyright (C) 2018-2022 Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$15 = new Array();
+	/**
+	* Export
+	*/
 	packets2010_len_main_default = { init: init$34 };
 }));
 // src/Network/Packets/packets2011_len_main.js
@@ -44864,7 +45123,25 @@ function init$33(packetver) {
 }
 var length_list$14, packets2011_len_main_default;
 var init_packets2011_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2011_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	* This file is based in a part of Hercules.
+	* http://herc.ws - http://github.com/HerculesWS/Hercules
+	*
+	* Copyright (C) 2018-2023 Hercules Dev Team
+	* Copyright (C) 2018-2022 Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$14 = new Array();
+	/**
+	* Export
+	*/
 	packets2011_len_main_default = { init: init$33 };
 }));
 // src/Network/Packets/packets2012_len_main.js
@@ -48283,7 +48560,25 @@ function init$32(packetver) {
 }
 var length_list$13, packets2012_len_main_default;
 var init_packets2012_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2012_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	* This file is based in a part of Hercules.
+	* http://herc.ws - http://github.com/HerculesWS/Hercules
+	*
+	* Copyright (C) 2018-2023 Hercules Dev Team
+	* Copyright (C) 2018-2022 Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$13 = new Array();
+	/**
+	* Export
+	*/
 	packets2012_len_main_default = { init: init$32 };
 }));
 // src/Network/Packets/packets2013_len_main.js
@@ -51776,7 +52071,25 @@ function init$31(packetver) {
 }
 var length_list$12, packets2013_len_main_default;
 var init_packets2013_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2013_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	* This file is based in a part of Hercules.
+	* http://herc.ws - http://github.com/HerculesWS/Hercules
+	*
+	* Copyright (C) 2018-2023 Hercules Dev Team
+	* Copyright (C) 2018-2022 Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$12 = new Array();
+	/**
+	* Export
+	*/
 	packets2013_len_main_default = { init: init$31 };
 }));
 // src/Network/Packets/packets2014_len_main.js
@@ -55360,7 +55673,25 @@ function init$30(packetver) {
 }
 var length_list$11, packets2014_len_main_default;
 var init_packets2014_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2014_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	* This file is based in a part of Hercules.
+	* http://herc.ws - http://github.com/HerculesWS/Hercules
+	*
+	* Copyright (C) 2018-2023 Hercules Dev Team
+	* Copyright (C) 2018-2022 Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$11 = new Array();
+	/**
+	* Export
+	*/
 	packets2014_len_main_default = { init: init$30 };
 }));
 // src/Network/Packets/packets2015_len_main.js
@@ -58796,7 +59127,25 @@ function init$29(packetver) {
 }
 var length_list$10, packets2015_len_main_default;
 var init_packets2015_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2015_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	* This file is based in a part of Hercules.
+	* http://herc.ws - http://github.com/HerculesWS/Hercules
+	*
+	* Copyright (C) 2018-2023 Hercules Dev Team
+	* Copyright (C) 2018-2022 Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$10 = new Array();
+	/**
+	* Export
+	*/
 	packets2015_len_main_default = { init: init$29 };
 }));
 // src/Network/Packets/packets2016_len_main.js
@@ -62398,7 +62747,25 @@ function init$28(packetver) {
 }
 var length_list$9, packets2016_len_main_default;
 var init_packets2016_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2016_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	* This file is based in a part of Hercules.
+	* http://herc.ws - http://github.com/HerculesWS/Hercules
+	*
+	* Copyright (C) 2018-2023 Hercules Dev Team
+	* Copyright (C) 2018-2022 Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$9 = new Array();
+	/**
+	* Export
+	*/
 	packets2016_len_main_default = { init: init$28 };
 }));
 // src/Network/Packets/packets2017_len_main.js
@@ -65980,7 +66347,25 @@ function init$27(packetver) {
 }
 var length_list$8, packets2017_len_main_default;
 var init_packets2017_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2017_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	* This file is based in a part of Hercules.
+	* http://herc.ws - http://github.com/HerculesWS/Hercules
+	*
+	* Copyright (C) 2018-2023 Hercules Dev Team
+	* Copyright (C) 2018-2022 Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$8 = new Array();
+	/**
+	* Export
+	*/
 	packets2017_len_main_default = { init: init$27 };
 }));
 // src/Network/Packets/packets2018_len_main.js
@@ -67888,7 +68273,25 @@ function init$26(packetver) {
 }
 var length_list$7, packets2018_len_main_default;
 var init_packets2018_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2018_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	* This file is based in a part of Hercules.
+	* http://herc.ws - http://github.com/HerculesWS/Hercules
+	*
+	* Copyright (C) 2018-2023 Hercules Dev Team
+	* Copyright (C) 2018-2022 Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$7 = new Array();
+	/**
+	* Export
+	*/
 	packets2018_len_main_default = { init: init$26 };
 }));
 // src/Network/Packets/packets2019_len_main.js
@@ -69470,7 +69873,25 @@ function init$25(packetver) {
 }
 var length_list$6, packets2019_len_main_default;
 var init_packets2019_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2019_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	* This file is based in a part of Hercules.
+	* http://herc.ws - http://github.com/HerculesWS/Hercules
+	*
+	* Copyright (C) 2018-2023 Hercules Dev Team
+	* Copyright (C) 2018-2022 Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$6 = new Array();
+	/**
+	* Export
+	*/
 	packets2019_len_main_default = { init: init$25 };
 }));
 // src/Network/Packets/packets2020_len_main.js
@@ -71059,7 +71480,25 @@ function init$24(packetver) {
 }
 var length_list$5, packets2020_len_main_default;
 var init_packets2020_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2020_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	* This file is based in a part of Hercules.
+	* http://herc.ws - http://github.com/HerculesWS/Hercules
+	*
+	* Copyright (C) 2018-2023 Hercules Dev Team
+	* Copyright (C) 2018-2022 Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$5 = new Array();
+	/**
+	* Export
+	*/
 	packets2020_len_main_default = { init: init$24 };
 }));
 // src/Network/Packets/packets2021_len_main.js
@@ -72669,7 +73108,25 @@ function init$23(packetver) {
 }
 var length_list$4, packets2021_len_main_default;
 var init_packets2021_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2021_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	* This file is based in a part of Hercules.
+	* http://herc.ws - http://github.com/HerculesWS/Hercules
+	*
+	* Copyright (C) 2018-2023 Hercules Dev Team
+	* Copyright (C) 2018-2022 Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$4 = new Array();
+	/**
+	* Export
+	*/
 	packets2021_len_main_default = { init: init$23 };
 }));
 // src/Network/Packets/packets2022_len_main.js
@@ -74285,7 +74742,25 @@ function init$22(packetver) {
 }
 var length_list$3, packets2022_len_main_default;
 var init_packets2022_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2022_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	* This file is based in a part of Hercules.
+	* http://herc.ws - http://github.com/HerculesWS/Hercules
+	*
+	* Copyright (C) 2018-2023 Hercules Dev Team
+	* Copyright (C) 2018-2022 Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$3 = new Array();
+	/**
+	* Export
+	*/
 	packets2022_len_main_default = { init: init$22 };
 }));
 // src/Network/Packets/packets2023_len_main.js
@@ -75955,7 +76430,22 @@ function init$21(packetver) {
 }
 var length_list$2, packets2023_len_main_default;
 var init_packets2023_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2023_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* Thanks to Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$2 = new Array();
+	/**
+	* Export
+	*/
 	packets2023_len_main_default = { init: init$21 };
 }));
 // src/Network/Packets/packets2024_len_main.js
@@ -77665,7 +78155,22 @@ function init$20(packetver) {
 }
 var length_list$1, packets2024_len_main_default;
 var init_packets2024_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2024_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* Thanks to Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list$1 = new Array();
+	/**
+	* Export
+	*/
 	packets2024_len_main_default = { init: init$20 };
 }));
 // src/Network/Packets/packets2025_len_main.js
@@ -79420,7 +79925,22 @@ function init$19(packetver) {
 }
 var length_list, packets2025_len_main_default;
 var init_packets2025_len_main = __esmMin((() => {
+	/**
+	* Network/Packets/packets2025_len_main.js
+	*
+	* Network Packet Length
+	* Manage packets length
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* Thanks to Andrei Karas (4144)
+	*
+	* @author Alison Serafim
+	*/
 	length_list = new Array();
+	/**
+	* Export
+	*/
 	packets2025_len_main_default = { init: init$19 };
 }));
 // src/Network/PacketLength.js
@@ -79531,13 +80051,16 @@ var init_PacketLength = __esmMin((() => {
 		"./Packets/packets2025_len_main.js": packets2025_len_main_exports
 	};
 	packets_len = new Array();
+	/**
+	* Export
+	*/
 	PacketLength_default = {
 		init: init$18,
 		getPacketLength
 	};
 }));
 // \0vite/preload-helper.js
-var scriptRel, assetsURL, seen, failedCssLinks, isCssPreloadUrl, preloadOnce, __vitePreload;
+var scriptRel, assetsURL, seen, failedCssLinks, isCssPreloadUrl, preloadOnce, __vitePreload, __vitePreloadThunk;
 var init_preload_helper = __esmMin((() => {
 	scriptRel = "modulepreload";
 	assetsURL = function(dep, importerUrl) {
@@ -79645,6 +80168,7 @@ var init_preload_helper = __esmMin((() => {
 			return baseModule().catch(handlePreloadError);
 		});
 	};
+	__vitePreloadThunk = (factory, deps, importerUrl) => __vitePreload(factory, deps, importerUrl).then((thunk) => thunk?.());
 }));
 // src/UI/Common.css?raw
 var Common_default$1;
@@ -79654,6 +80178,18 @@ var init_Common$1 = __esmMin((() => {
 // src/Controls/KeyEventHandler.js
 var KEYS, onKeyEvent;
 var init_KeyEventHandler = __esmMin((() => {
+	/**
+	* Controls/KeyEventHandler.js
+	*
+	* Key Manager
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
+	/**
+	* Keys Constants
+	*/
 	KEYS = {
 		CTRL: false,
 		SHIFT: false,
@@ -79812,6 +80348,9 @@ var init_KeyEventHandler = __esmMin((() => {
 			return str.join(" + ");
 		}
 	});
+	/**
+	* Keys CTRL/ALT/SHIFT Manager
+	*/
 	onKeyEvent = (event) => {
 		KEYS.SHIFT = !!event.shiftKey;
 		KEYS.CTRL = !!event.ctrlKey;
@@ -79853,6 +80392,15 @@ function selfSave() {
 }
 var Storage, Preferences;
 var init_Preferences$1 = __esmMin((() => {
+	/**
+	* Core/Preferences.js
+	*
+	* Store informations in local storage (window position, noctrl, etc.)
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
 	Storage = {
 		get: function Get(key, fn) {
 			const out = {};
@@ -81157,6 +81705,11 @@ var init_ButtonTooltip = __esmMin((() => {
 	init_KeyEventHandler();
 	init_ShortCutControls();
 	init_UIVersionManager();
+	/**
+	* The client's box: 0x88000000 behind, a 0x5C5C5C rim,
+	* white text with a black shadow in the default font, drawn at (6, 4) in a
+	* box of the text's width + 12 by its height (15 at 12px) + 8
+	*/
 	BOX_STYLE = {
 		position: "fixed",
 		zIndex: "2147483000",
@@ -81173,14 +81726,29 @@ var init_ButtonTooltip = __esmMin((() => {
 		borderRadius: "3px",
 		padding: "4px 5px 2px"
 	};
+	/** The client lifts the box 20px above the button */
 	LIFT$2 = 20;
+	/** and lets it go 3px past the screen edge */
 	EDGE$2 = 3;
 	_box$1 = null;
+	/** The button the shown tooltip belongs to */
 	_owner = null;
 }));
 // src/Controls/MouseEventHandler.js
 var Mouse, trackPointer;
 var init_MouseEventHandler = __esmMin((() => {
+	/**
+	* Controls/MouseEventHandler.js
+	*
+	* Mouse Event Handler
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
+	/**
+	* Mouse object
+	*/
 	Mouse = class {
 		/**
 		* Mouse screen position (2D)
@@ -81213,6 +81781,9 @@ var init_MouseEventHandler = __esmMin((() => {
 		*/
 		static state = 0;
 	};
+	/**
+	* Track mouse move event (native, passive)
+	*/
 	trackPointer = (event) => {
 		Mouse.screen.x = event.pageX;
 		Mouse.screen.y = event.pageY;
@@ -81226,6 +81797,16 @@ var init_MouseEventHandler = __esmMin((() => {
 // src/Engine/SessionStorage.js
 var SessionStorage_default;
 var init_SessionStorage = __esmMin((() => {
+	/**
+	* Engine/SessionStorage.js
+	*
+	* Session Storage
+	* Manage session variables
+	*
+	* @author Vincent Thibault
+	*/
+	/** @typedef {import('Renderer/Entity/Player.js').default} Player */
+	/** @typedef {import('Renderer/Entity/Entity.js').default} Entity */
 	SessionStorage_default = {
 		isTouchDevice: false,
 		isRenewal: false,
@@ -81572,6 +82153,21 @@ function whenDrawn(element, callback) {
 }
 var _pending$5, _observer;
 var init_WhenDrawn = __esmMin((() => {
+	/**
+	* UI/WhenDrawn.js
+	*
+	* Run a callback once, the first time an element is drawn on screen.
+	*
+	* Entering the map prepares dozens of windows and appends several of them
+	* hidden, and each used to fetch all its art at once: hundreds of requests
+	* for windows the player may never open. Window art waits for this instead.
+	* An element inside a display:none window, or in a tab not shown, is not
+	* drawn, so its art is fetched when it first is.
+	*
+	* Without IntersectionObserver the callback runs at once, as before.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
 	_pending$5 = /* @__PURE__ */ new WeakMap();
 	_observer = null;
 	/**
@@ -81656,6 +82252,9 @@ var init_Graphics = __esmMin((() => {
 		occluderFadeOpacity: .25,
 		occluderFadeRadius: 5
 	};
+	/**
+	* Export
+	*/
 	cleanDefaults = JSON.parse(JSON.stringify(defaultGraphicsSettings));
 	GraphicsSettings = Preferences.get("Graphics", defaultGraphicsSettings, 1.1);
 	GraphicsSettings.defaults = cleanDefaults;
@@ -81696,6 +82295,11 @@ var PALETTE_CONVERT_WASM_BASE64, getPaletteConvertWasm;
 var init_paletteConvert = __esmMin((() => {
 	init_wasmLoader();
 	PALETTE_CONVERT_WASM_BASE64 = "AGFzbQEAAAABCQFgBX9/f39/AAMCAQAFAwEAAQcXAgZtZW1vcnkCAApjb252ZXJ0UGFsAAAKdwF1AQV/IANBAnQhCUEAIQUCQANAIAUgBE8NASABIAUgA2xqIQcgAiAEIAVrQQFrIAlsaiEIQQAhBgJAA0AgBiADTw0BIAggBkECdGogACAHIAZqLQAAQQJ0aigCADYCACAGQQFqIQYMAAsLIAVBAWohBQwACwsL";
+	/**
+	* Lazily loads and returns the compiled WASM converter instance.
+	* Returns null if WebAssembly is not supported or instantiation fails.
+	* @returns {object|null}
+	*/
 	getPaletteConvertWasm = createWasmLoader(PALETTE_CONVERT_WASM_BASE64, "paletteConvert");
 }));
 // src/Loaders/wasm/spriteCompile.js
@@ -81703,6 +82307,11 @@ var SPRITE_COMPILE_WASM_BASE64, getSpriteCompileWasm;
 var init_spriteCompile = __esmMin((() => {
 	init_wasmLoader();
 	SPRITE_COMPILE_WASM_BASE64 = "AGFzbQEAAAABJgRgCX9/f39/f39/fwBgB39/f39/f38AYAR/f39/AGAFf39/f38AAwUEAAECAwUDAQABB0wFBm1lbW9yeQIACmNvbXBpbGVQYWwAAAtjb21waWxlUmdiYQABEWZyYW1lUmdiYVRvQ2FudmFzAAIQZnJhbWVQYWxUb0NhbnZhcwADCqcEBIQBAQV/QQAhCQJAA0AgCSAETw0BIAEgCSADbGohCyACIAkgCGogBWwgB2pqIQxBACEKAkADQCAKIANPDQEgCyAKai0AACENIAAgDUECdGooAgBB/4F8RgRAIAwgCmpBADoAAAUgDCAKaiANOgAACyAKQQFqIQoMAAsLIAlBAWohCQwACwsLsQEBCX8gAkECdCEJQQAhBwJAA0AgByADTw0BIAAgAyAHa0EBayAJbGohCiABIAcgBmogBGwgBWpBAnRqIQtBACEIAkADQCAIIAJPDQEgCiAIQQJ0aiEMIAsgCEECdGohDSAMLQAAIQ4gDkUEQCANQQA2AgAFIA5BGHQgDC0AAUEQdHIgDC0AAkEIdCAMLQADcnIhDyANIA82AgALIAhBAWohCAwACwsgB0EBaiEHDAALCwuhAQEHfyACQQJ0IQZBACEEAkADQCAEIANPDQEgACAEIAZsaiEHIAEgAyAEa0EBayAGbGohCEEAIQUCQANAIAUgAk8NASAHIAVBAnRqKAIAIQkgCUH/AXFBGHQgCUGA/gNxQQh0ciAJQYCA/AdxQQh2IAlBgICAeHFBGHZyciEKIAggBUECdGogCjYCACAFQQFqIQUMAAsLIARBAWohBAwACwsLSQEEfyADIARsIQZBACEFAkADQCAFIAZPDQEgASAFai0AACEHIAAgB0ECdGooAgAhCCACIAVBAnRqIAg2AgAgBUEBaiEFDAALCws=";
+	/**
+	* Lazily loads and returns the compiled WASM converter instance.
+	* Returns null if WebAssembly is not supported or instantiation fails.
+	* @returns {object|null}
+	*/
 	getSpriteCompileWasm = createWasmLoader(SPRITE_COMPILE_WASM_BASE64, "spriteCompile");
 }));
 // src/Loaders/Sprite.js
@@ -81711,6 +82320,11 @@ var init_Sprite = __esmMin((() => {
 	init_BinaryReader();
 	init_paletteConvert();
 	init_spriteCompile();
+	/**
+	* Sprite Constructor
+	*
+	* @param {ArrayBuffer} data - optional data to work with
+	*/
 	SPR = class SPR {
 		constructor(data) {
 			if (data) this.load(data);
@@ -82217,6 +82831,11 @@ var init_Sprite = __esmMin((() => {
 var ACT;
 var init_Action = __esmMin((() => {
 	init_BinaryReader();
+	/**
+	* Action class loader
+	*
+	* @param {ArrayBuffer} data - optional
+	*/
 	ACT = class {
 		constructor(data) {
 			this.fp = null;
@@ -82355,6 +82974,9 @@ var init_Action = __esmMin((() => {
 var Controls_default;
 var init_Controls = __esmMin((() => {
 	init_Preferences$1();
+	/**
+	* Export
+	*/
 	Controls_default = Preferences.get("Controls", {
 		noctrl: true,
 		noshift: false,
@@ -82374,10 +82996,20 @@ var init_Controls = __esmMin((() => {
 // src/Vendors/gl-matrix.js
 var exports$3, GLMAT_EPSILON, GLMAT_ARRAY_TYPE, GLMAT_RANDOM, glMatrix, vec2$4, vec3$9, vec4$10, mat2$1, mat2d, mat3$6, mat4$28, quat$2;
 var init_gl_matrix$1 = __esmMin((() => {
+	/**
+	* @fileoverview gl-matrix - High performance matrix and vector operations
+	* @author Brandon Jones
+	* @author Colin MacKenzie IV
+	* @version 2.2.0
+	*/
 	exports$3 = {};
 	if (!GLMAT_EPSILON) GLMAT_EPSILON = 1e-6;
 	if (!GLMAT_ARRAY_TYPE) GLMAT_ARRAY_TYPE = typeof Float32Array !== "undefined" ? Float32Array : Array;
 	if (!GLMAT_RANDOM) GLMAT_RANDOM = Math.random;
+	/**
+	* @class Common utilities
+	* @name glMatrix
+	*/
 	glMatrix = {};
 	/**
 	* Sets the type of array used when creating new vectors and matricies
@@ -82388,6 +83020,10 @@ var init_gl_matrix$1 = __esmMin((() => {
 		GLMAT_ARRAY_TYPE = type;
 	};
 	if (typeof exports$3 !== "undefined") exports$3.glMatrix = glMatrix;
+	/**
+	* @class 2 Dimensional Vector
+	* @name vec2
+	*/
 	vec2$4 = {};
 	/**
 	* Creates a new, empty vec2
@@ -82814,6 +83450,10 @@ var init_gl_matrix$1 = __esmMin((() => {
 		return "vec2(" + a[0] + ", " + a[1] + ")";
 	};
 	if (typeof exports$3 !== "undefined") exports$3.vec2 = vec2$4;
+	/**
+	* @class 3 Dimensional Vector
+	* @name vec3
+	*/
 	vec3$9 = {};
 	/**
 	* Creates a new, empty vec3
@@ -83250,6 +83890,10 @@ var init_gl_matrix$1 = __esmMin((() => {
 		return "vec3(" + a[0] + ", " + a[1] + ", " + a[2] + ")";
 	};
 	if (typeof exports$3 !== "undefined") exports$3.vec3 = vec3$9;
+	/**
+	* @class 4 Dimensional Vector
+	* @name vec4
+	*/
 	vec4$10 = {};
 	/**
 	* Creates a new, empty vec4
@@ -83676,6 +84320,10 @@ var init_gl_matrix$1 = __esmMin((() => {
 		return "vec4(" + a[0] + ", " + a[1] + ", " + a[2] + ", " + a[3] + ")";
 	};
 	if (typeof exports$3 !== "undefined") exports$3.vec4 = vec4$10;
+	/**
+	* @class 2x2 Matrix
+	* @name mat2
+	*/
 	mat2$1 = {};
 	/**
 	* Creates a new identity mat2
@@ -83856,6 +84504,25 @@ var init_gl_matrix$1 = __esmMin((() => {
 		return "mat2(" + a[0] + ", " + a[1] + ", " + a[2] + ", " + a[3] + ")";
 	};
 	if (typeof exports$3 !== "undefined") exports$3.mat2 = mat2$1;
+	/**
+	* @class 2x3 Matrix
+	* @name mat2d
+	* 
+	* @description 
+	* A mat2d contains six elements defined as:
+	* <pre>
+	* [a, b,
+	*  c, d,
+	*  tx,ty]
+	* </pre>
+	* This is a short form for the 3x3 matrix:
+	* <pre>
+	* [a, b, 0
+	*  c, d, 0
+	*  tx,ty,1]
+	* </pre>
+	* The last column is ignored so the array is shorter and operations are faster.
+	*/
 	mat2d = {};
 	/**
 	* Creates a new identity mat2d
@@ -84034,6 +84701,10 @@ var init_gl_matrix$1 = __esmMin((() => {
 		return "mat2d(" + a[0] + ", " + a[1] + ", " + a[2] + ", " + a[3] + ", " + a[4] + ", " + a[5] + ")";
 	};
 	if (typeof exports$3 !== "undefined") exports$3.mat2d = mat2d;
+	/**
+	* @class 3x3 Matrix
+	* @name mat3
+	*/
 	mat3$6 = {};
 	/**
 	* Creates a new identity mat3
@@ -84371,6 +85042,10 @@ var init_gl_matrix$1 = __esmMin((() => {
 		return "mat3(" + a[0] + ", " + a[1] + ", " + a[2] + ", " + a[3] + ", " + a[4] + ", " + a[5] + ", " + a[6] + ", " + a[7] + ", " + a[8] + ")";
 	};
 	if (typeof exports$3 !== "undefined") exports$3.mat3 = mat3$6;
+	/**
+	* @class 4x4 Matrix
+	* @name mat4
+	*/
 	mat4$28 = {};
 	/**
 	* Creates a new identity mat4
@@ -85085,6 +85760,10 @@ var init_gl_matrix$1 = __esmMin((() => {
 		return "mat4(" + a[0] + ", " + a[1] + ", " + a[2] + ", " + a[3] + ", " + a[4] + ", " + a[5] + ", " + a[6] + ", " + a[7] + ", " + a[8] + ", " + a[9] + ", " + a[10] + ", " + a[11] + ", " + a[12] + ", " + a[13] + ", " + a[14] + ", " + a[15] + ")";
 	};
 	if (typeof exports$3 !== "undefined") exports$3.mat4 = mat4$28;
+	/**
+	* @class Quaternion
+	* @name quat
+	*/
 	quat$2 = {};
 	/**
 	* Creates a new identity quat
@@ -85865,6 +86544,18 @@ function canFindPath(x0, y0, x1, y1) {
 }
 var GAT, MAX_HEAP, MAX_WALKPATH, MOVE_COST, MOVE_DIAGONAL_COST, _heap, _heap_clean, short_clean, char_clean, _x, _y, _dist, _cost, _before, _flag$1, _canFindPathScratch, PathFinding_default;
 var init_PathFinding = __esmMin((() => {
+	/**
+	* Utils/PathFinding.js
+	*
+	* Path Finding Algorithm (A*)
+	*
+	* Trying to find the shortest path between two positions.
+	* This file is based on eAthena/rAthena code, optimized for JS : http://svn.code.sf.net/p/rathena/svn/trunk/src/map/path.c
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
 	GAT = {
 		width: 0,
 		height: 0,
@@ -85912,6 +86603,11 @@ var TARGA_WASM_BASE64, getTargaWasm;
 var init_targa = __esmMin((() => {
 	init_wasmLoader();
 	TARGA_WASM_BASE64 = "AGFzbQEAAAABCgFgBX9/f39/AX8DAgEABQMBAAEHFgIGbWVtb3J5AgAJZGVjb2RlUkxFAAAKuwIBuAIBCn9BACEFQQAhDAJAA0AgDCADTw0BQQAhBiAFIAJJBEAgACAFai0AACEGCyAFQQFqIQUgBkH/AHEhByAHQQFqIQcgBkGAAXEEQCAFIQsgACALaiEKIAUgBGohBSAMIAcgBGxqIANLBEBBfw8LQQAhCQJAA0AgCSAHTw0BIAwgA08NAUEAIQgCQANAIAggBE8NASAMIANPDQFBACEOIAsgCGogAkkEQCAKIAhqLQAAIQ4LIAEgDGogDjoAACAMQQFqIQwgCEEBaiEIDAALCyAJQQFqIQkMAAsLBSAHIARsIQ1BACEIAkADQCAIIA1PDQEgDCADTw0BQQAhDiAFIAJJBEAgACAFai0AACEOCyABIAxqIA46AAAgBUEBaiEFIAxBAWohDCAIQQFqIQgMAAsLCwwACwsgDAs=";
+	/**
+	* Lazily loads and returns the compiled WASM targa instance.
+	* Returns null if WebAssembly is not supported or instantiation fails.
+	* @returns {object|null}
+	*/
 	getTargaWasm = createWasmLoader(TARGA_WASM_BASE64, "targa");
 }));
 // src/Loaders/Targa.js
@@ -85962,6 +86658,10 @@ function decodeRLE(data, offset, pixelSize, outputSize) {
 var Targa;
 var init_Targa = __esmMin((() => {
 	init_targa();
+	/**
+	* TGA Namespace
+	* @constructor
+	*/
 	Targa = class Targa {
 		constructor() {}
 		/**
@@ -86220,6 +86920,9 @@ var init_libgif = __esmMin((() => {
 		for (var i = 7; i >= 0; i--) a.push(!!(bite & 1 << i));
 		return a;
 	};
+	/**
+	* @constructor
+	*/
 	Stream = function(data) {
 		this.data = data;
 		this.len = this.data.length;
@@ -86877,6 +87580,9 @@ var Texture;
 var init_Texture = __esmMin((() => {
 	init_Targa();
 	init_libgif();
+	/**
+	* Namespace
+	*/
 	Texture = {};
 	/**
 	* Texture Constructor
@@ -87320,6 +88026,9 @@ var WebGL_default;
 var init_WebGL = __esmMin((() => {
 	init_Texture();
 	init_Configs();
+	/**
+	* Export
+	*/
 	WebGL_default = {
 		getContext: getContext$1,
 		compileShader,
@@ -87692,7 +88401,13 @@ var init_Altitude = __esmMin((() => {
 	init_PathFinding();
 	init_MouseEventHandler();
 	init_VerticalFlip();
+	/**
+	* @var {array} Cells where stored altitude
+	*/
 	_cells = null;
+	/**
+	* @var {array} Altitudes cells type
+	*/
 	_types$1 = null;
 	({mat4: mat4$27, vec3: vec3$8, vec4: vec4$9} = exports$3);
 	_from = vec3$8.create();
@@ -87711,6 +88426,9 @@ var init_Altitude = __esmMin((() => {
 		/* @__PURE__ */ new Float32Array(3),
 		/* @__PURE__ */ new Float32Array(3)
 	];
+	/**
+	* Altitude Namespace
+	*/
 	Altitude = class Altitude {
 		/**
 		* Initialize Altitude mesh
@@ -87995,6 +88713,10 @@ var init_Altitude = __esmMin((() => {
 	* @var {number} ray intersection count
 	*/
 	Altitude.MAX_INTERSECT_COUNT = 200;
+	/**
+	* Taken from *athena at src/map/map.c
+	* I don't know if it's a good source but it's a good idea to match this references for now
+	*/
 	TYPE_TABLE = {
 		0: Altitude.TYPE.WALKABLE | Altitude.TYPE.SNIPABLE,
 		1: Altitude.TYPE.NONE,
@@ -88477,6 +89199,18 @@ function mergeMapSkyData(luaTable) {
 }
 var WEATHER_EFFECT, DEFAULT_SKY, Weather;
 var init_WeatherEffect = __esmMin((() => {
+	/**
+	* DB/Effects/WeatherEffect.js
+	*
+	* Weather and MapSkyData DB (converted from official client MapSkyData.lub / MapSkyMgr.h)
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
+	/**
+	* WeatherEffectKind enum matching MapSkyMgr.h
+	*/
 	WEATHER_EFFECT = {
 		CLOUD: 0,
 		CLOUD2: 1,
@@ -89250,6 +89984,12 @@ var init_LuaModuleLoader = __esmMin((() => {
 	init_Configs();
 	init_MemoryManager();
 	init_CodepageManager();
+	/**
+	* Default module search path templates used to populate Lua's `package.path`.
+	* Supports standard Lua modules, Ragnarok Online AI scripts, and System/data Lua/LUB files.
+	*
+	* @type {ReadonlyArray<string>}
+	*/
 	DEFAULT_SEARCH_PATHS = Object.freeze([
 		"./?.lua",
 		"./?.lub",
@@ -89266,17 +90006,87 @@ var init_LuaModuleLoader = __esmMin((() => {
 		"data/luafiles514/lua files/?.lub",
 		"data/luafiles514/lua files/?.lua"
 	]);
+	/**
+	* Runtime-generated AI state files that may not exist in the static GRF/VFS
+	* and should not cause preloading warnings when absent.
+	*
+	* @type {ReadonlyArray<string>}
+	*/
 	OPTIONAL_RUNTIME_PATTERNS = Object.freeze(["Timeouts", "AggressiveRelogPath"]);
+	/**
+	* Shared binary buffer cache keyed by canonical candidate path/URL.
+	* Maps canonical path -> Uint8Array.
+	*
+	* @type {Map<string, Uint8Array>}
+	*/
 	_bufferCache = /* @__PURE__ */ new Map();
+	/**
+	* In-flight asynchronous fetch/load promises keyed by canonical candidate path/URL.
+	* Prevents duplicate concurrent requests for the same resource.
+	*
+	* @type {Map<string, Promise<Uint8Array>>}
+	*/
 	_inflight = /* @__PURE__ */ new Map();
+	/**
+	* Negative lookup diagnostics keyed by canonical candidate path/URL.
+	* Records the most recent failure message for error reporting and avoids
+	* redundant VFS/network requests for known-missing candidates within the same archive generation.
+	*
+	* @type {Map<string, string>}
+	*/
 	_failureReasons = /* @__PURE__ */ new Map();
+	/**
+	* Monotonically increasing cache generation counter for VFS requests.
+	* Incremented on `clearCache()` or when `Client.loadFile` / `vfsLoader` changes so
+	* in-flight requests from a previous client archive or loader cannot repopulate the cache.
+	*
+	* @type {number}
+	*/
 	_vfsGeneration = 0;
+	/**
+	* Monotonically increasing cache generation counter for remote URL requests.
+	* Incremented on `clearCache()` or when `urlFetcher` / `remoteBaseUrl` changes so
+	* in-flight requests from a previous remote configuration cannot repopulate the cache.
+	*
+	* @type {number}
+	*/
 	_remoteGeneration = 0;
+	/**
+	* Tracks the last seen `Client.loadFile` function reference so negative cache entries
+	* are invalidated automatically if `Client.loadFile` is replaced in tests or runtime.
+	*
+	* @type {Function}
+	*/
 	_lastClientLoadFile = Client.loadFile;
+	/**
+	* Per-Lua-VM metadata store.
+	*
+	* @type {WeakMap<object, object>}
+	*/
 	_vmState = /* @__PURE__ */ new WeakMap();
+	/**
+	* Active per-VM dependency trackers keyed by Wasmoon Lua instance.
+	* Each tracker stores `{ lookups: Map<string, object>, untracked: boolean }`.
+	*
+	* @type {WeakMap<object, { lookups: Map<string, object>, untracked: boolean }>}
+	*/
 	_dependencyTrackers = /* @__PURE__ */ new WeakMap();
+	/**
+	* Per-VM provenance for modules loaded via `require(modname)`.
+	* Maps `modname` -> `{ lookups: Map<string, object>, untracked: boolean }`.
+	*
+	* @type {WeakMap<object, Map<string, { lookups: Map<string, object>, untracked: boolean }>>}
+	*/
 	_vmProvenance = /* @__PURE__ */ new WeakMap();
+	/**
+	* Per-VM stack of in-progress `require(modname)` frames to propagate transitive lookups.
+	*
+	* @type {WeakMap<object, Array<{ modname: string, lookups: Map<string, object>, untracked: boolean }>>}
+	*/
 	_requireStacks = /* @__PURE__ */ new WeakMap();
+	/**
+	* Built-in Lua 5.1 standard library modules that are immutable across sessions.
+	*/
 	BUILTIN_LUA_MODULES = /* @__PURE__ */ new Set([
 		"_G",
 		"base",
@@ -89290,12 +90100,32 @@ var init_LuaModuleLoader = __esmMin((() => {
 		"debug",
 		"bit"
 	]);
+	/**
+	* Global loader configuration state.
+	*/
 	_config$1 = {
 		searchPaths: [...DEFAULT_SEARCH_PATHS],
 		vfsLoader: null,
 		urlFetcher: null,
 		remoteBaseUrl: ""
 	};
+	/**
+	* Pure-Lua bootstrap script installed into each configured Wasmoon Lua 5.1 VM.
+	*
+	* Key design features:
+	* 1. Preserves standard Lua 5.1 `package.loaded`, `package.preload`, `package.path`,
+	*    and `package.loaders` (and aliases `package.searchers = package.loaders`).
+	* 2. Implements `require()`, `loadfile()`, and `dofile()` in pure Lua so that when
+	*    executed inside an async Wasmoon coroutine (`lua.doString` / `lua.doFile`),
+	*    missing unmounted modules can yield a JS Promise across `coroutine.yield`
+	*    without hitting Lua 5.1's `attempt to yield across metamethod/C-call boundary`.
+	* 3. Provides a coroutine-transparent `pcall` / `xpcall` wrapper when running inside
+	*    a coroutine so `pcall(require, ...)` and `pcall(dofile, ...)` can also yield
+	*    transparently during async module loading.
+	* 4. Detects circular `require()` chains using a unique sentinel table and supports
+	*    cooperative circular modules that assign `package.loaded[modname]` before
+	*    requiring a dependent module.
+	*/
 	LUA_BOOTSTRAP_SCRIPT = `
 do
 	local _raw_loadfile = _G.__ro_orig_loadfile or loadfile
@@ -91010,7 +91840,9 @@ var require_lodash = /* @__PURE__ */ __commonJSMin(((exports, module, this$2) =>
 		/** Used to ensure capturing order of template delimiters. */
 		var reNoMatch = /($^)/;
 		/** Used to match unescaped characters in compiled string literals. */
-		var reUnescapedString = /['\n\r\u2028\u2029\\]/g, rsAstralRange = "\\ud800-\\udfff", rsComboRange = "\\u0300-\\u036f\\ufe20-\\ufe2f\\u20d0-\\u20ff", rsDingbatRange = "\\u2700-\\u27bf", rsLowerRange = "a-z\\xdf-\\xf6\\xf8-\\xff", rsUpperRange = "A-Z\\xc0-\\xd6\\xd8-\\xde", rsVarRange = "\\ufe0e\\ufe0f", rsBreakRange = "\\xac\\xb1\\xd7\\xf7\\x00-\\x2f\\x3a-\\x40\\x5b-\\x60\\x7b-\\xbf\\u2000-\\u206f \\t\\x0b\\f\\xa0\\ufeff\\n\\r\\u2028\\u2029\\u1680\\u180e\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u202f\\u205f\\u3000";
+		var reUnescapedString = /['\n\r\u2028\u2029\\]/g, 
+		/** Used to compose unicode character classes. */
+		rsAstralRange = "\\ud800-\\udfff", rsComboRange = "\\u0300-\\u036f\\ufe20-\\ufe2f\\u20d0-\\u20ff", rsDingbatRange = "\\u2700-\\u27bf", rsLowerRange = "a-z\\xdf-\\xf6\\xf8-\\xff", rsUpperRange = "A-Z\\xc0-\\xd6\\xd8-\\xde", rsVarRange = "\\ufe0e\\ufe0f", rsBreakRange = "\\xac\\xb1\\xd7\\xf7\\x00-\\x2f\\x3a-\\x40\\x5b-\\x60\\x7b-\\xbf\\u2000-\\u206f \\t\\x0b\\f\\xa0\\ufeff\\n\\r\\u2028\\u2029\\u1680\\u180e\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u202f\\u205f\\u3000";
 		/** Used to compose unicode capture groups. */
 		var rsApos = "['’]", rsAstral = "[" + rsAstralRange + "]", rsBreak = "[" + rsBreakRange + "]", rsCombo = "[" + rsComboRange + "]", rsDigits = "\\d+", rsDingbat = "[" + rsDingbatRange + "]", rsLower = "[" + rsLowerRange + "]", rsMisc = "[^" + rsAstralRange + rsBreakRange + rsDigits + rsDingbatRange + rsLowerRange + rsUpperRange + "]", rsFitz = "\\ud83c[\\udffb-\\udfff]", rsModifier = "(?:" + rsCombo + "|" + rsFitz + ")", rsNonAstral = "[^" + rsAstralRange + "]", rsRegional = "(?:\\ud83c[\\udde6-\\uddff]){2}", rsSurrPair = "[\\ud800-\\udbff][\\udc00-\\udfff]", rsUpper = "[" + rsUpperRange + "]", rsZWJ = "\\u200d";
 		/** Used to compose unicode regexes. */
@@ -94256,7 +95088,7 @@ var require_lodash = /* @__PURE__ */ __commonJSMin(((exports, module, this$2) =>
 				if (isArray(value)) return arrayMap(value, baseToString) + "";
 				if (isSymbol(value)) return symbolToString ? symbolToString.call(value) : "";
 				var result = value + "";
-				return result == "0" && 1 / value == -1e400 ? "-0" : result;
+				return result == "0" && 1 / value == -INFINITY ? "-0" : result;
 			}
 			/**
 			* The base implementation of `_.uniqBy` without support for iteratee shorthands.
@@ -96129,7 +96961,7 @@ var require_lodash = /* @__PURE__ */ __commonJSMin(((exports, module, this$2) =>
 			function toKey(value) {
 				if (typeof value == "string" || isSymbol(value)) return value;
 				var result = value + "";
-				return result == "0" && 1 / value == -1e400 ? "-0" : result;
+				return result == "0" && 1 / value == -INFINITY ? "-0" : result;
 			}
 			/**
 			* Converts `func` to its source code.
@@ -101206,7 +102038,7 @@ var require_lodash = /* @__PURE__ */ __commonJSMin(((exports, module, this$2) =>
 			function toFinite(value) {
 				if (!value) return value === 0 ? value : 0;
 				value = toNumber(value);
-				if (value === INFINITY || value === -1e400) return (value < 0 ? -1 : 1) * MAX_INTEGER;
+				if (value === INFINITY || value === -INFINITY) return (value < 0 ? -1 : 1) * MAX_INTEGER;
 				return value === value ? value : 0;
 			}
 			/**
@@ -109063,13 +109895,13 @@ var init_wasmoon_lua5_1 = __esmMin((() => {
 					}
 					function p(k) {
 						switch (k.getDay()) {
-							case 0: return new Date(k.getFullYear() - 1, 11, 29);
+							case 0: return /* @__PURE__ */ new Date(k.getFullYear() - 1, 11, 29);
 							case 1: return k;
 							case 2: return new Date(k.getFullYear(), 0, 3);
 							case 3: return new Date(k.getFullYear(), 0, 2);
 							case 4: return new Date(k.getFullYear(), 0, 1);
-							case 5: return new Date(k.getFullYear() - 1, 11, 31);
-							case 6: return new Date(k.getFullYear() - 1, 11, 30);
+							case 5: return /* @__PURE__ */ new Date(k.getFullYear() - 1, 11, 31);
+							case 6: return /* @__PURE__ */ new Date(k.getFullYear() - 1, 11, 30);
 						}
 					}
 					function y(k) {
@@ -110450,6 +111282,15 @@ function awaitTransaction$1(tx) {
 }
 var DB_VERSION, STORE_NAME, PARSED_TABLES_STORE, META_STORE_NAME, TOTAL_SIZE_KEY, DEFAULT_MAX_CACHE_SIZE, TOUCH_THROTTLE_MS$1, BLOCKED_OPEN_TIMEOUT_MS, _db, _openPromise, _disabled, _pendingWrites$1, ResourceCache;
 var init_ResourceCache = __esmMin((() => {
+	/**
+	* Core/ResourceCache.js
+	*
+	* Persistent IndexedDB-backed resource cache for remote game assets.
+	* Stores raw resource bytes alongside HTTP caching metadata (ETag, Cache-Control,
+	* Last-Modified) and namespaces entries by remote client URL and optional cache version.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
 	DB_VERSION = 3;
 	STORE_NAME = "resources";
 	PARSED_TABLES_STORE = "parsedTables";
@@ -112006,6 +112847,9 @@ var init_MapSkyData = __esmMin((() => {
 	init_WeatherEffect();
 	init_LuaRuntime();
 	init_ParsedTableCache();
+	/**
+	* @type {Object<string, object>} sky by map name (`prontera.rsw`, lower case)
+	*/
 	skies = {};
 	loaded$2 = false;
 	CLOUD_FIELDS = [
@@ -112389,6 +113233,7 @@ var init_DoramItemOffset = __esmMin((() => {
 	init_LuaRuntime();
 	init_ParsedTableCache();
 	FILES$5 = ["offsetitempos/offsetitempos_f.lub", "offsetitempos/offsetitempos.lub"];
+	/** @type {Map<string, Array<number>>} "view:direction:sex" to [x, y] */
 	offsets = /* @__PURE__ */ new Map();
 	DoramItemOffset_default = {
 		load: load$7,
@@ -112401,6 +113246,15 @@ var init_DoramItemOffset = __esmMin((() => {
 // src/DB/Monsters/ShadowTable.js
 var ShadowTable_default;
 var init_ShadowTable = __esmMin((() => {
+	/**
+	* DB/Monsters/ShadowTable.js
+	*
+	* Store shadow size based on monster
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
 	ShadowTable_default = {
 		111: 0,
 		139: 0,
@@ -112959,6 +113813,14 @@ function tryLoadLuaAliases(rFunc, files, callBack, onEnd, loadAll = false) {
 }
 var ENGLISH_PROJECT_PATHS;
 var init_LuaAliases = __esmMin((() => {
+	/**
+	* Mapping from canonical kRO `System/` base paths (lowercased, without extension
+	* or variant suffix) to llchrisll's English Translation Project (`SystemEN/`)
+	* paths from WARP's `CustomPath.qjs` (plus `Sign_Data`).
+	*
+	* Entries ending with `.lua` prefer `.lua` then `.lub`; entries ending with `.lub`
+	* or without an extension (prefix) prefer `.lub` then `.lua`.
+	*/
 	ENGLISH_PROJECT_PATHS = Object.freeze({
 		"system/iteminfo": "SystemEN/iteminfo.lua",
 		"system/achievement_list": "SystemEN/achievements.lub",
@@ -113140,6 +114002,7 @@ var init_MonsterSizeEffect = __esmMin((() => {
 	init_LuaRuntime();
 	init_ParsedTableCache();
 	FILES$3 = getFiles(false);
+	/** @type {Map<number, {size: number, effects: number[]}>} */
 	items = /* @__PURE__ */ new Map();
 	loaded = false;
 	MonsterSizeEffect_default = {
@@ -113249,6 +114112,9 @@ function load$4() {
 var table$2, ViewPointTable_default;
 var init_ViewPointTable = __esmMin((() => {
 	init_Client();
+	/**
+	* @type {Map<string, number[]>} values by map name, as written (`ecl_hub01.rsw`)
+	*/
 	table$2 = /* @__PURE__ */ new Map();
 	ViewPointTable_default = {
 		parse: parse$1,
@@ -113260,6 +114126,15 @@ var init_ViewPointTable = __esmMin((() => {
 // src/DB/Skills/SkillConst.js
 var SkillConst_default;
 var init_SkillConst = __esmMin((() => {
+	/**
+	* DB/Skills/SkillConst.js
+	*
+	* Skill ID const
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
 	SkillConst_default = {
 		NV_BASIC: 1,
 		SM_SWORD: 2,
@@ -115095,6 +115970,15 @@ var init_SkillConst = __esmMin((() => {
 // src/DB/Jobs/JobConst.js
 var JobConst_default;
 var init_JobConst = __esmMin((() => {
+	/**
+	* DB/Jobs/JobConst.js
+	*
+	* Manage skills
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault, Antares
+	*/
 	JobConst_default = {
 		NOVICE: 0,
 		SWORDMAN: 1,
@@ -144989,16 +145873,26 @@ var SKILL_DELAY_FIELDS, SKILL_DELAY_FLAG, SKILL_DELAY_LUA_GLOBALS, _list$7;
 var init_SkillDelayList = __esmMin((() => {
 	init_SkillInfo();
 	init_SkillConst();
+	/**
+	* The client's own column order.
+	*/
 	SKILL_DELAY_FIELDS = Object.freeze([
 		"SkillCastFixedDelay",
 		"SkillCastStatDelay",
 		"SkillGlobalPostDelay",
 		"SkillSinglePostDelay"
 	]);
+	/**
+	* SkillFlag bits the window explains under the table.
+	*/
 	SKILL_DELAY_FLAG = Object.freeze({
 		NOREDUCT: 4,
 		DISABLE_FIXEDCASTING_REDUCTION: 4096
 	});
+	/**
+	* The globals SkillFlag lists name: the client sets them itself before
+	* running its Lua, the file never does.
+	*/
 	SKILL_DELAY_LUA_GLOBALS = Object.freeze({
 		SKFLAG_NOREDUCT: SKILL_DELAY_FLAG.NOREDUCT,
 		SKFLAG_DISABLE_FIXEDCASTING_REDUCTION: SKILL_DELAY_FLAG.DISABLE_FIXEDCASTING_REDUCTION
@@ -146842,7 +147736,20 @@ var isSkill, BuiltInSkillTreeView, BuiltInTreeGroup;
 var init_SkillTreeMerge = __esmMin((() => {
 	init_SkillTreeView();
 	isSkill = (key) => /^\d+$/.test(key);
+	/**
+	* The built-in layout, copied when this module is first evaluated: before any
+	* client's skilltreeview.lub has replaced an entry of SkillTreeView. Loading a
+	* second client (a server switch) must start from this, not from what the
+	* first client's file left behind.
+	*/
 	BuiltInSkillTreeView = Object.freeze(Object.fromEntries(Object.entries(SkillTreeView).map(([jobId, entry]) => [jobId, Object.freeze({ ...entry })])));
+	/**
+	* Jobs that share one tree in the built-in layout, such as a baby job and the
+	* job it copies, each mapped to the first job of its group. Read from
+	* SkillTreeView's shared objects before anything replaces an entry: a reset
+	* and a client file both give every job its own copy, so after either the
+	* shared object can no longer tell an alias from its job.
+	*/
 	BuiltInTreeGroup = (() => {
 		const first = /* @__PURE__ */ new Map();
 		const group = {};
@@ -147282,6 +148189,31 @@ function sortedEntries$1(table) {
 }
 var _packages$1, SelectPackageItemTable;
 var init_SelectPackageItemTable = __esmMin((() => {
+	/**
+	* DB/Items/SelectPackageItemTable.js
+	*
+	* The selectable package boxes of SelectPackage/SelectPackageItem_Cln.lub:
+	* for each box item, its tabs in order, each with
+	* a name and the items it gives.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
+	/**
+	* @typedef {object} PackageBoxItem
+	* @property {number} ITID
+	* @property {number} count
+	* @property {number} hours - rental time, 0 for none
+	* @property {number} RefiningLevel
+	* @property {boolean} randomOption - comes with random options
+	* @property {number} enchantgrade
+	* @property {number} type - item type
+	*
+	* @typedef {object} PackageBoxTab
+	* @property {number} id - the group the server gives (BoxIndex)
+	* @property {string} name
+	* @property {PackageBoxItem[]} items
+	*/
+	/** @type {Map<number, PackageBoxTab[]>} */
 	_packages$1 = /* @__PURE__ */ new Map();
 	SelectPackageItemTable = {
 		/**
@@ -147331,9 +148263,21 @@ var init_SelectPackageItemTable = __esmMin((() => {
 var _events, _tick$1, _uid, Events;
 var init_Events = __esmMin((() => {
 	init_PerfProbe();
+	/**
+	* @var {Array} events list
+	*/
 	_events = [];
+	/**
+	* @var {number} game tick (get from rendering loop)
+	*/
 	_tick$1 = 0;
+	/**
+	* @var {number} unique id
+	*/
 	_uid = 0;
+	/**
+	* @Constructor
+	*/
 	Events = class {
 		/**
 		* Alias for setTimeout using the rendering loop getting
@@ -147460,11 +148404,28 @@ function animateElement(element, props, duration, callback) {
 }
 var _allowedTags$1, _pixelProps;
 var init_HtmlHelper = __esmMin((() => {
+	/**
+	* Sanitize HTML by stripping all tags except a whitelist.
+	* Preserves <font>, <i>, and <b> tags.
+	*
+	* @param {string} text
+	* @returns {string} sanitized HTML string
+	*/
 	_allowedTags$1 = /* @__PURE__ */ new Set([
 		"font",
 		"i",
 		"b"
 	]);
+	/**
+	* Animate CSS properties on an element using requestAnimationFrame.
+	* Replaces jQuery.animate() for simple numeric/opacity transitions.
+	*
+	* @param {HTMLElement} element
+	* @param {Object} props - CSS properties to animate (e.g. { opacity: 1.0 })
+	* @param {number} duration - Animation duration in ms
+	* @param {function} [callback] - Called when animation completes
+	* @returns {{ stop: function }} - Handle to cancel the animation
+	*/
 	_pixelProps = /* @__PURE__ */ new Set([
 		"left",
 		"top",
@@ -147523,6 +148484,9 @@ var init_Background = __esmMin((() => {
 	init_Configs();
 	init_PacketVerManager();
 	init_HtmlHelper();
+	/**
+	* @var {HTMLElement} Background overlay (used for transition)
+	*/
 	_overlay = document.createElement("div");
 	Object.assign(_overlay.style, {
 		position: "absolute",
@@ -147542,6 +148506,9 @@ var init_Background = __esmMin((() => {
 		height: "100%",
 		backgroundColor: "black"
 	});
+	/**
+	* @var {HTMLCanvasElement} Background canvas element
+	*/
 	_canvas$2 = document.createElement("canvas");
 	Object.assign(_canvas$2.style, {
 		position: "absolute",
@@ -147549,7 +148516,13 @@ var init_Background = __esmMin((() => {
 		left: "0",
 		zIndex: "2"
 	});
+	/**
+	* @var {CanvasRenderingContext2D} Background context
+	*/
 	_ctx$7 = _canvas$2.getContext("2d");
+	/**
+	* Background Namespace
+	*/
 	Background = class Background {
 		/**
 		* Background loading progress
@@ -147755,6 +148728,9 @@ var init_Background = __esmMin((() => {
 var Camera_default;
 var init_Camera$1 = __esmMin((() => {
 	init_Preferences$1();
+	/**
+	* Export
+	*/
 	Camera_default = Preferences.get("Camera", {
 		smooth: true,
 		zoom: 125,
@@ -147765,6 +148741,9 @@ var init_Camera$1 = __esmMin((() => {
 var Audio_default;
 var init_Audio = __esmMin((() => {
 	init_Preferences$1();
+	/**
+	* Export
+	*/
 	Audio_default = Preferences.get("Audio", {
 		BGM: {
 			play: true,
@@ -147846,11 +148825,27 @@ var init_SoundManager = __esmMin((() => {
 	init_SessionStorage();
 	C_MAX_SOUND_INSTANCES = 10;
 	C_SAME_SOUND_DELAY = 100;
+	/**
+	* Sound memory: currently playing instances per filename
+	* { [filename]: { instances: [{ source, gain, vol }], lastTick } }
+	*/
 	_sounds = {};
+	/**
+	* Decoded sounds: { [filename]: Promise<AudioBuffer|null> }
+	*/
 	_buffers = {};
 	_playGen = 0;
+	/**
+	* Per-filename generation, bumped by stop(filename) to cancel pending plays
+	*/
 	_fileGen = {};
+	/**
+	* Shared audio context, created lazily
+	*/
 	_context$1 = null;
+	/**
+	* @Constructor
+	*/
 	SoundManager = class SoundManager {
 		/**
 		* @var {float} sound volume
@@ -147965,6 +148960,9 @@ var init_BGM = __esmMin((() => {
 	init_Client();
 	init_Audio();
 	_playToken = 0;
+	/**
+	* BGM NameSpace
+	*/
 	BGM = class BGM {
 		static filename = null;
 		static volume = Audio_default.BGM.volume;
@@ -148201,10 +149199,26 @@ var init_GridSelector = __esmMin((() => {
 	init_Configs();
 	init_GridSelector$2();
 	init_GridSelector$1();
+	/**
+	* @var {WebGLProgram}
+	*/
 	_program$43 = null;
+	/**
+	* param {WebGLBuffer}
+	*/
 	_buffer$24 = null;
+	/**
+	* @var {WebGLTexture} texture of the grid
+	*/
 	_texture$7 = null;
+	/**
+	* @var {string} last position rendered
+	*/
 	_xy = null;
+	/**
+	* WebGL buffer array
+	* x, y, z, u, v
+	*/
 	_buffer_data = new Float32Array([
 		0,
 		0,
@@ -148227,6 +149241,9 @@ var init_GridSelector = __esmMin((() => {
 		1,
 		1
 	]);
+	/**
+	* Export
+	*/
 	GridSelector_default = {
 		init: init$17,
 		free: free$10,
@@ -148237,6 +149254,9 @@ var init_GridSelector = __esmMin((() => {
 var Map_default;
 var init_Map = __esmMin((() => {
 	init_Preferences$1();
+	/**
+	* Export
+	*/
 	Map_default = Preferences.get("Map", {
 		/**
 		* Display the fog ?
@@ -148569,16 +149589,49 @@ var init_Ground = __esmMin((() => {
 	init_Ground$1();
 	procCanvas$2 = document.createElement("canvas");
 	procCtx$2 = procCanvas$2.getContext("2d", { willReadFrequently: true });
+	/**
+	* @var {WebGLProgram}
+	*/
 	_program$42 = null;
+	/**
+	* @var {WebGBLuffer}
+	*/
 	_buffer$23 = null;
+	/**
+	* @var {WebGLTexture}
+	*/
 	_lightmap = null;
+	/**
+	* @var {WebGLTexture}
+	*/
 	_tileColor = null;
+	/**
+	* @var {WebGLTexture}
+	*/
 	_textureAtlas = null;
+	/**
+	* @var {WebGLTexture}
+	*/
 	_shadowMap = null;
+	/**
+	* @type {Float32Array} RGB light of each walkable cell
+	*/
 	_lighting = null;
+	/**
+	* @var {number} total vertices count
+	*/
 	_vertCount$1 = 0;
+	/**
+	* @var {number} Ground width
+	*/
 	_width = 0;
+	/**
+	* @var {number} Ground height
+	*/
 	_height$1 = 0;
+	/**
+	* Export
+	*/
 	Ground_default = {
 		init: init$16,
 		free: free$9,
@@ -148651,10 +149704,21 @@ var PALETTE_ROWS, UNIT_INDEX, UNIT_RGBA, UNIT_PALETTES, SHELF_BUCKETS, _uploadIn
 var init_SpriteAtlas = __esmMin((() => {
 	init_Graphics();
 	init_PerfProbe();
+	/**
+	* Rows of the palette texture.
+	*/
 	PALETTE_ROWS = 1024;
+	/**
+	* Texture units SpriteBatch binds the atlas to, clear of the ones other
+	* passes use (0-2).
+	*/
 	UNIT_INDEX = 5;
 	UNIT_RGBA = 6;
 	UNIT_PALETTES = 7;
+	/**
+	* Height buckets for shelf packing (px). Keeps small frames and tall frames on
+	* separate shelves so on-demand per-frame packing does not waste vertical space.
+	*/
 	SHELF_BUCKETS = [
 		32,
 		64,
@@ -148663,8 +149727,12 @@ var init_SpriteAtlas = __esmMin((() => {
 		512,
 		2048
 	];
+	/** Reusable scratch buffers for single-frame atlas uploads (avoids per-pack allocations) */
 	_uploadIndexBuf = /* @__PURE__ */ new Uint8Array(65536);
 	_uploadRgbaBuf = /* @__PURE__ */ new Uint32Array(65536);
+	/**
+	* One texture array, its layers packed in height-bucketed shelves.
+	*/
 	ArrayAtlas = class {
 		/**
 		* @param {WebGL2RenderingContext} gl
@@ -148892,6 +149960,9 @@ var init_SpriteAtlas = __esmMin((() => {
 	_palettes = null;
 	_paletteRows = /* @__PURE__ */ new WeakMap();
 	_paletteNext = 0;
+	/**
+	* Sprite atlas namespace
+	*/
 	SpriteAtlas = class {
 		/**
 		* @type {number} rows of the palette texture
@@ -149096,15 +150167,38 @@ var init_SpriteBatch = __esmMin((() => {
 	init_SpriteBatch$2();
 	init_SpriteBatch$1();
 	mat4$26 = gl_matrix_default.mat4;
+	/**
+	* Floats per sprite in the instance buffer:
+	*  0- 3 position xyz, zIndex
+	*  4- 7 offset xy, size xy (world units)
+	*  8-11 color
+	* 12-15 texture rectangle (u0, v0, u1, v1)
+	* 16-19 angle, depth, shadow, padding
+	* 20-23 source (see below), atlas layer, palette row, padding
+	*
+	* The source is where the sprite's pixels are: SOURCE_OWN its own texture
+	* (the run's), SOURCE_INDEX or SOURCE_RGBA the atlas. The palette row is the
+	* palette's row in the atlas, PALETTE_NONE for RGBA, or PALETTE_OWN for the
+	* run's own palette texture.
+	*/
 	FLOATS = 24;
 	STRIDE$1 = 96;
+	/**
+	* @const {number} sources and palettes, as the shaders read them
+	*/
 	SOURCE_OWN = 0;
 	SOURCE_INDEX = 1;
 	SOURCE_RGBA = 2;
 	PALETTE_NONE = -1;
 	PALETTE_OWN = -2;
+	/**
+	* @const {number} queue ids
+	*/
 	QUEUE_SHADOW = 0;
 	QUEUE_MAIN = 1;
+	/**
+	* One queue of recorded sprites, and its runs.
+	*/
 	Queue$2 = class {
 		constructor() {
 			this.data = new Float32Array(FLOATS * 256);
@@ -149125,6 +150219,9 @@ var init_SpriteBatch = __esmMin((() => {
 			this.runCount = 0;
 		}
 	};
+	/**
+	* The state a sprite was drawn with. Sprites in one run share all of it.
+	*/
 	Run = class {
 		constructor() {
 			this.start = 0;
@@ -149168,6 +150265,9 @@ var init_SpriteBatch = __esmMin((() => {
 		depthMask: true,
 		blendOne: null
 	};
+	/**
+	* Sprite batch namespace
+	*/
 	SpriteBatch = class SpriteBatch {
 		/**
 		* @type {boolean} set false to draw every sprite on its own (Config `spriteBatching`)
@@ -149747,8 +150847,14 @@ var init_SpriteRenderer = __esmMin((() => {
 	init_SpriteBatch();
 	init_SpriteRenderer$2();
 	init_SpriteRenderer$1();
+	/**
+	* Import
+	*/
 	mat4$25 = gl_matrix_default.mat4;
 	MAX_COLORS_PER_PALETTE = 8;
+	/**
+	* Render in 2D
+	*/
 	RenderCanvas2D = (function RenderCanvas2DClosure() {
 		const _cache = /* @__PURE__ */ new WeakMap();
 		return function() {
@@ -149780,31 +150886,94 @@ var init_SpriteRenderer = __esmMin((() => {
 			_ctx$6.restore();
 		};
 	})();
+	/**
+	* @type {WebGLProgram}
+	*/
 	_program$40 = null;
+	/**
+	* @type {WebGLBuffer}
+	*/
 	_buffer$22 = null;
+	/**
+	* @type {CanvasRenderingContext2D} canvas context
+	*/
 	_ctx$6 = null;
+	/**
+	* @type {WebGLRenderingContext} 3d context
+	*/
 	_gl$4 = null;
+	/**
+	* @type {number} group id
+	*/
 	_groupId = 0;
+	/**
+	* @type {number} last group id
+	*/
 	_lastGroupId = 0;
+	/**
+	* @type {number} last shadow used
+	*/
 	_shadow = null;
+	/**
+	* @type {Float32Array} sprite colour times its light
+	*/
 	_unlit = [
 		1,
 		1,
 		1
 	];
 	_litColor = /* @__PURE__ */ new Float32Array(4);
+	/**
+	* @type {number} last rotation angle used
+	*/
 	_angle = null;
+	/**
+	* @type {number} last depth operation
+	*/
 	_depth = null;
+	/**
+	* @type {boolean} cached disable depth correction state
+	*/
 	_disableDepthCorrection = false;
+	/**
+	* @type {boolean} cached depth mask state
+	*/
 	_depthMask = true;
+	/**
+	* @type {boolean} cached depth test state
+	*/
 	_depthTest = true;
+	/**
+	* @type {boolean|null} blend of the last sprite recorded in a batch (null: not set yet)
+	*/
 	_blendOne = null;
+	/**
+	* @type {object} last texture used
+	*/
 	_texture$6 = null;
+	/**
+	* @type {boolean} do we use palette ?
+	*/
 	_usepal = null;
+	/**
+	* @const {Int16Array} position in 2D canvas
+	*/
 	_pos$9 = /* @__PURE__ */ new Int16Array(2);
+	/**
+	* @const {Float32Array} last generated matrix (used for rotation)
+	*/
 	_matrix$7 = /* @__PURE__ */ new Float32Array(16);
+	/**
+	* @const {Float32Array} sprite size
+	*/
 	_size$10 = /* @__PURE__ */ new Float32Array(2);
+	/**
+	* @const {Float32Array} sprite offset position
+	*/
 	_offset = /* @__PURE__ */ new Float32Array(2);
+	/**
+	* Sprite Renderer NameSpace
+	*/
 	SpriteRenderer = class {
 		static get gl() {
 			return _gl$4;
@@ -150233,12 +151402,33 @@ var init_Water = __esmMin((() => {
 	init_SpriteRenderer();
 	init_Water$2();
 	init_Water$1();
+	/**
+	* @var {WebGLProgram}
+	*/
 	_program$39 = null;
+	/**
+	* @var {WebGLBuffer}
+	*/
 	_buffer$21 = null;
+	/**
+	* @var {number} total vertices
+	*/
 	_vertCount = 0;
+	/**
+	* @var {Array<object>} the zones drawn: their parameters, vertices and textures
+	*/
 	_zones = [];
+	/**
+	* @var {boolean} lit with the map's ambient, opaque (the default type is 4)
+	*/
 	_ambientLit = false;
+	/**
+	* @var {Array<WebGLTexture>} every texture made, to free them
+	*/
 	_textures$9 = [];
+	/**
+	* Export
+	*/
 	Water_default = {
 		init: init$14,
 		free: free$8,
@@ -150271,6 +151461,9 @@ var init_OccluderFade = __esmMin((() => {
 	init_gl_matrix();
 	({mat4: mat4$24, vec3: vec3$7} = gl_matrix_default);
 	SHADER_INCLUDE = "// #include OccluderFade.glsl";
+	/**
+	* Shader-side modes (uOccluderFadeMode)
+	*/
 	MODE$1 = {
 		OFF: 0,
 		DITHER: 1,
@@ -150278,16 +151471,28 @@ var init_OccluderFade = __esmMin((() => {
 		ALPHA_BLEND: 3,
 		QUERY: 4
 	};
+	/**
+	* Preference values
+	*/
 	SETTING = {
 		OFF: "off",
 		DITHER: "dither",
 		ALPHA: "alpha"
 	};
+	/**
+	* Occlusion query slots, one per model renderer
+	*/
 	QUERY = {
 		MODELS: 0,
 		ANIMATED: 1
 	};
+	/**
+	* Radius (cells) of the line of sight capsule used to detect occluders
+	*/
 	QUERY_RADIUS = .7;
+	/**
+	* Time (ms) for the fade to fully ease in / out
+	*/
 	FADE_IN_MS = 150;
 	FADE_OUT_MS = 300;
 	_inverse = mat4$24.create();
@@ -150837,12 +152042,33 @@ var init_Models = __esmMin((() => {
 	init_WebGL();
 	init_OccluderFade();
 	init_ModelAlpha();
+	/**
+	* @let {WebGLProgram}
+	*/
 	_program$38 = null;
+	/**
+	* @let {WebGLBuffer}
+	*/
 	_buffer$20 = null;
+	/**
+	* @let {Array} list of meshes
+	*/
 	_objects = [];
+	/**
+	* @let {Array} batched draw calls (grouped by texture)
+	*/
 	_batches$1 = [];
+	/**
+	* @let {boolean} whether all textures are loaded and batches are built
+	*/
 	_batchesReady = false;
+	/**
+	* @let {number} count of textures still loading
+	*/
 	_pendingTextures$1 = 0;
+	/**
+	* The binding the shared alpha queue switches to for a static model part (ModelAlpha.drawSortedAlphaQueue)
+	*/
 	_alphaOwner$1 = {
 		gl: null,
 		uniform: null,
@@ -150861,6 +152087,9 @@ var init_Models = __esmMin((() => {
 			unbind(this.gl);
 		}
 	};
+	/**
+	* Export
+	*/
 	Models_default = {
 		init: init$13,
 		render: render$12,
@@ -151010,6 +152239,9 @@ var vec3$6, mat3$5, mat4$23, Box, Node, RSM;
 var init_Model = __esmMin((() => {
 	init_BinaryReader();
 	init_gl_matrix();
+	/**
+	* Import
+	*/
 	vec3$6 = gl_matrix_default.vec3;
 	mat3$5 = gl_matrix_default.mat3;
 	mat4$23 = gl_matrix_default.mat4;
@@ -151546,6 +152778,11 @@ var init_Model = __esmMin((() => {
 			}
 		}
 	};
+	/**
+	* Model class loader
+	*
+	* @param {ArrayBuffer} data - optional
+	*/
 	RSM = class RSM {
 		constructor(data) {
 			if (data) this.load(data);
@@ -153781,13 +155018,22 @@ var init_AnimatedModels = __esmMin((() => {
 	mat4$20 = gl_matrix_default.mat4;
 	vec3$4 = gl_matrix_default.vec3;
 	quat = gl_matrix_default.quat;
+	/**
+	* Scratchpads to evade GC (Garbage Collector)
+	*/
 	_tempVec3 = vec3$4.create();
 	_tempVec3Scale = vec3$4.create();
 	_tempQuat = quat.create();
 	_legacyCtx = { quat: /* @__PURE__ */ new Float32Array(4) };
 	_tempMat4 = mat4$20.create();
 	_tempMat4Node = mat4$20.create();
+	/**
+	* Shader program
+	*/
 	_program$36 = null;
+	/**
+	* List of animated models
+	*/
 	_animatedModels = [];
 	_uvChannels = [
 		0,
@@ -153797,6 +155043,9 @@ var init_AnimatedModels = __esmMin((() => {
 		0
 	];
 	_uv = [0, 0];
+	/**
+	* The binding the shared alpha queue switches to for an animated model part (ModelAlpha.drawSortedAlphaQueue)
+	*/
 	_alphaOwner = {
 		gl: null,
 		uniform: null,
@@ -153822,6 +155071,9 @@ var init_AnimatedModels = __esmMin((() => {
 			this.gl.bindVertexArray(null);
 		}
 	};
+	/**
+	* Export
+	*/
 	AnimatedModels_default = {
 		playbackFrame,
 		animationElapsed,
@@ -156424,39 +157676,33 @@ var init_granny_ro_wasm_esm = __esmMin((() => {
 		0xfb16df8,
 		0x7e8c7284,
 		503322974
-	];
-	t = [
+	], t = [
 		0xc06cde29,
 		726901946,
 		0xa5b7f525,
 		0xeee266f6
-	];
-	n = [
+	], n = [
 		0xb595110e,
 		0x4bb5a56a,
 		0x502828eb,
 		78870565
-	];
-	r$2 = [
+	], r$2 = [
 		0x5e499be5,
 		337601391,
 		0xa9eb131e,
 		0xc4edbe90
-	];
-	i$1 = [
+	], i$1 = [
 		0xe3d49531,
 		0x624fdc20,
 		986724044,
 		0x89ff82b1
-	];
-	s = {
+	], s = {
 		0: `none`,
 		1: `oodle0`,
 		2: `oodle1`,
 		3: `bitknit`,
 		4: `bitknit2`
-	};
-	c = {
+	}, c = {
 		0: `main`,
 		1: `rigid_vertex`,
 		2: `rigid_index`,
@@ -156471,14 +157717,12 @@ var init_granny_ro_wasm_esm = __esmMin((() => {
 		192,
 		256,
 		512
-	];
-	v = 0x7fffffff;
+	], v = 0x7fffffff;
 	y = class extends Error {
 		constructor(e) {
 			super(e), this.name = `DecompressionError`;
 		}
-	};
-	b = class {
+	}, b = class {
 		constructor(e, t, n) {
 			this.max_offset_and_byte = e >>> 0, this.uniq_offset_and_byte = t >>> 0, this.uniq_lens = n >>> 0;
 		}
@@ -156523,8 +157767,7 @@ var init_granny_ro_wasm_esm = __esmMin((() => {
 			let e = w(this.data, this.cur);
 			return this.cur += 4, this.bits = e >>> 1, this.bitlen = 31, e & 1;
 		}
-	};
-	D = class {
+	}, D = class {
 		constructor(e, t) {
 			this.vbits = new E$1(e, t), this.high = v, this.low = 0, this.code = T(this.vbits.get(31), 31);
 		}
@@ -156556,8 +157799,7 @@ var init_granny_ro_wasm_esm = __esmMin((() => {
 		constructor(e) {
 			this.index = e;
 		}
-	};
-	A = class {
+	}, A = class {
 		constructor(e) {
 			if (e > 2097152) throw new y(`oodle0 arith alphabet ${e} exceeds cap 2097152`);
 			this.unique_values = e;
@@ -156645,8 +157887,7 @@ var init_granny_ro_wasm_esm = __esmMin((() => {
 			let c = 0;
 			for (let e = 0; e < 16; e++) c += r[e], this.totals[e] = c & 65535;
 		}
-	};
-	te = class {
+	}, te = class {
 		constructor(e) {
 			this.max_bytes = e.max_byte_value, this.max_offsets = e.max_offset, this.max_offset_low = Math.min(this.max_offsets, 4), this.bytes = new A(e.unique_byte_values);
 			let t = Array(65);
@@ -156708,8 +157949,7 @@ var init_granny_ro_wasm_esm = __esmMin((() => {
 		20: `uint32`,
 		21: `real16`,
 		22: `empty_reference`
-	};
-	ae = {
+	}, ae = {
 		10: 4,
 		11: 1,
 		12: 1,
@@ -156722,9 +157962,7 @@ var init_granny_ro_wasm_esm = __esmMin((() => {
 		19: 4,
 		20: 4,
 		21: 2
-	};
-	oe = 268435456;
-	se = 1048576;
+	}, oe = 268435456, se = 1048576;
 	ge = new TextDecoder(`utf-8`, { fatal: !1 });
 	et = typeof process < `u` && {}.IGC_ARITH_VERIFY === `1`;
 	tt = 0;
@@ -156745,8 +157983,7 @@ var init_granny_ro_wasm_esm = __esmMin((() => {
 		11,
 		7,
 		15
-	]);
-	rt = new Uint8Array([
+	]), rt = new Uint8Array([
 		0,
 		4,
 		2,
@@ -156755,8 +157992,7 @@ var init_granny_ro_wasm_esm = __esmMin((() => {
 		5,
 		3,
 		7
-	]);
-	it = (() => {
+	]), it = (() => {
 		let e = /* @__PURE__ */ new Uint8Array(256);
 		for (let t = 0; t < 256; t++) e[t] = V[t & 15] << 4 | V[t >>> 4 & 15];
 		return e;
@@ -156767,27 +158003,17 @@ var init_granny_ro_wasm_esm = __esmMin((() => {
 		256,
 		512,
 		1024
-	];
-	Et = [
+	], Et = [
 		512,
 		1024,
 		2048,
 		3072
 	];
-	Pt = /* @__PURE__ */ new Int32Array(8);
-	Ft = /* @__PURE__ */ new Int32Array(8);
-	It = /* @__PURE__ */ new Int32Array(80);
-	Lt = /* @__PURE__ */ new Int32Array(84);
-	Rt = /* @__PURE__ */ new Int32Array(4);
-	zt = /* @__PURE__ */ new Int32Array(5);
+	Pt = /* @__PURE__ */ new Int32Array(8), Ft = /* @__PURE__ */ new Int32Array(8), It = /* @__PURE__ */ new Int32Array(80), Lt = /* @__PURE__ */ new Int32Array(84), Rt = /* @__PURE__ */ new Int32Array(4), zt = /* @__PURE__ */ new Int32Array(5);
 	Zt = `AGFzbQEAAAABYQxgAn9/AX9gA39/fwBgCH9/f39/f39/AGAHf39/f39/fwF/YAZ/f39/f38AYAR/f39/AGABfwF/YAJ/fwBgAAF/YAZ/f39/f38Bf2AOf39/f39/f39/f39/f38Bf2ABfwADGBcDAAAEBQYAAQEDAgIABwEIAgQJCgELAAUDAQABBhADfwFBAAt/AUEAC38BQQALB8YBDQtzY3JhdGNoQmFzZQAPCHl1dlRvUkdCAAgMYXJpdGhCaXRzR2V0ABYPYXJpdGhCaXRzUmVtb3ZlAAQRYXJpdGhCaXRzR2V0VmFsdWUAAgxhcml0aEJpdE9wZW4ADglhcml0aE9wZW4ADBRhcml0aFNldERlY29tcHJlc3NlZAAUD2FyaXRoRGVjb21wcmVzcwABC3BsYW5lRGVjb2RlAAkGaURXVDJEAAMQZGVjb2RlSUdDVGV4dHVyZQASBm1lbW9yeQIADAEFCo5yF+QRARN/IwEEQEEADwsCfyABKAIIIQggASgCDCIJQRBIBEAgASgCBCIKIAEoAgBqKAIAIQsgASAKQQRqNgIEIAEgC0EQIAlrdjYCCCABIAlBEGo2AgwgCCALIAl0ckH//wNxDAELIAEgCEEQdjYCCCABIAlBEGs2AgwgCEH//wNxCyEPAn8gASgCDCIIRQRAIAEoAgQiCCABKAIAaigCACEJIAEgCEEEajYCBCABIAlBAXY2AgggAUEfNgIMIAlBAXEMAQsgASABKAIIIglBAXY2AgggASAIQQFrNgIMIAlBAXELBEACfyABKAIIIQAgASgCDCIHQRBIBEAgASgCBCIIIAEoAgBqKAIAIQkgASAIQQRqNgIEIAEgCUEQIAdrdjYCCCABIAdBEGo2AgwgACAJIAd0ckH//wNxDAELIAEgAEEQdjYCCCABIAdBEGs2AgwgAEH//wNxC8EgD2whByAEIAVrIQRBACEBA0AgASAGSARAQQAhAANAIAAgBUgEQCACIANBAXRqIAc7AQAgA0EBaiEDIABBAWohAAwBCwsgAyAEaiEDIAFBAWohAQwBCwtBAA8LAn8gASgCCCEIIAEoAgwiCUEQSARAIAEoAgQiCiABKAIAaigCACELIAEgCkEEajYCBCABIAtBECAJa3Y2AgggASAJQRBqNgIMIAggCyAJdHJB//8DcQwBCyABIAhBEHY2AgggASAJQRBrNgIMIAhB//8DcQsiCEEBaiEQAkAgCCAPbCIIRQ0AQQ8hByAIQYCAAU8NAEEAIQcDQCAIBEAgB0EBaiEHIAhBAXYhCAwBCwsLIAdBAWohByAQQQVqQXxxQQJ0QSxqIRRBACEIA0AgByAISgRAIBAQBSEJIwEEQEEADwsgESAJIAgbIREgCEEBaiEIDAELC0HAABAFIRJBgAIQBSETIAYhDSAEIAVrIRUgACAQEAIiBwRAQQACfyABKAIMIgZFBEAgASgCBCIGIAEoAgBqKAIAIQggASAGQQRqNgIEIAEgCEEBdjYCCCABQR82AgwgCEEBcQwBCyABIAEoAggiCEEBdjYCCCABIAZBAWs2AgwgCEEBcQtrIgYgB3MgBmsgD2whBwsgAiADQQF0aiAHOwEAIAciCCEJIAMiDEEBaiEDIAVBAUYEQCAAIAEgAiADIAQgBSARIBQgEiATIBAgDyAVIA0QEw8LIAVBAWshCgNAIBIgABABIgZBAEgEQAJ/IAEoAgghCyABKAIMIg5BBkgEQCABKAIEIhcgASgCAGooAgAhGCABIBdBBGo2AgQgASAYQQYgDmt2NgIIIAEgDkEaajYCDCALIBggDnRyQT9xDAELIAEgC0EGdjYCCCABIA5BBms2AgwgC0E/cQshCyASIBIvAShBBWpBfHFBAXRqQQAgBmtBAXRqIAs7ASogCyEGCyAGQTxOBH8gBkECdEHwCGooAgAFIAYLIgsgEyAAEAEiBkEASARAAn8gASgCCCEXIAEoAgwiGEEISARAIAEoAgQiGSABKAIAaigCACEOIAEgGUEEajYCBCABIA5BCCAYa3Y2AgggASAYQRhqNgIMIBcgDiAYdHJB/wFxDAELIAEgF0EIdjYCCCABIBhBCGs2AgwgF0H/AXELIQ4gEyATLwEoQQVqQXxxQQF0akEAIAZrQQF0aiAOOwEqIA4hBgsgBkH8AU4EfyAGQQJ0KAKAA0ECagUgBkECaiAGIAYbCyIGcgRAQQAhFgUgFkEBaiIWQcAASgRAQQEPCwsDQCALQQBKBEAgCkEBTAR/IAoEQEEAIAlBAXQiCWsgCSAJQQBIG0EAIAhrIAggCEEASBtqQQAgB2sgByAHQQBIG2pBAnYhCEEAIQcCQCAIRQ0AQQ8hByAIQYCAAU8NAEEAIQcDQCAIBEAgB0EBaiEHIAhBAXYhCAwBCwsLIBEgByAUbGoiCCAAEAEiB0EASARAIAAgEBACIQkgCCAILwEoQQVqQXxxQQF0akEAIAdrQQF0aiAJOwEqIAkhBwsgAiADQQF0aiAHBH9BAAJ/IAEoAgwiCEUEQCABKAIEIgggASgCAGooAgAhCSABIAhBBGo2AgQgASAJQQF2NgIIIAFBHzYCDCAJQQFxDAELIAEgASgCCCIJQQF2NgIIIAEgCEEBazYCDCAJQQFxC2siCCAHcyAIayAPbAUgBws7AQAgC0EBayELIANBAWohAwsgDUEBayINRQRAQQAPCyACIAMgFWoiAyAEayIIQQF0ai4BACEHIAhBAWohDCAHIgghCSAFBUEAIAlrIAkgCUEASBtBACAIayAIIAhBAEgbakEAIAdrIAcgB0EASBtqQQAgAiAMQQF0ai4BACIOayAOIA5BAEgbakECdiEJQQAhCAJAIAlFDQBBDyEIIAlBgIABTw0AQQAhCANAIAkEQCAIQQFqIQggCUEBdiEJDAELCwsgESAIIBRsaiIIIAAQASIJQQBIBEAgACAQEAIhFyAIIAgvAShBBWpBfHFBAXRqQQAgCWtBAXRqIBc7ASogFyEJCyAJBEBBAAJ/IAEoAgwiCEUEQCABKAIEIgggASgCAGooAgAhFyABIAhBBGo2AgQgASAXQQF2NgIIIAFBHzYCDCAXQQFxDAELIAEgASgCCCIXQQF2NgIIIAEgCEEBazYCDCAXQQFxC2siCCAJcyAIayAPbCEJCyACIANBAXRqIAk7AQAgByEIIA4hByADQQFqIQMgDEEBaiEMIAtBAWshCyAKQQFrCyEKDAELCwNAIAZBAEoEQCAGIApOBH8gBiAKayEGA0AgCkEASgRAIAIgA0EBdGpBADsBACADQQFqIQMgCkEBayEKDAELCyANQQFrIg1FBEBBAA8LIAUhCiACIAMgFWoiAyAEayIIQQF0ai4BACEHIAhBAWohDCAHIgkFIAogBmshCiAGIAxqIQwDQCACIANBAXRqQQA7AQAgA0EBaiEDIAZBAWsiBkEASg0AC0EAIQkgAiAMQQFrQQF0ai4BACEHIAIgDEECa0EBdGouAQALIQgMAQsLDAALAAubBAEJfyAALwEeQYCAAU8EQCAAEBULIAAvAR4iCKwgASgCGCABKAIUIgJrQQFqrX5CAX0gASgCECACa0EBaq1/pyECIAhBAWsgAiACIAhOGyIJIAAvAQ4iAk4Ef0EIIQMgAgVBAAshAiAAIANBA2pBAXRqLwEAIgQgCUwEQCADQQRqIQMgBCECCyAAIANBAWpBAXRqLwEAIgQgCUwEQCADQQJqIQMgBCECCyAAIANBAXRqLwEAIgQgCUwEQCADQQFqIQMgBCECCyADIQUDQCAFQRBIBEAgACAFQQF0aiIEIAQvAQBBAWo7AQAgBUEBaiEFDAELCyAALwEmIQYgAC8BKCIHQQVqQXxxIgQgB0EBaiIFTgRAIAUhBAsgAEEsaiEKIAMgBmwhBQJ/A0AgBCAFSgRAIAIgCiAFQQF0ai8BAGpB//8DcSIDIAlKBEAgAiQAIAUMAwsgAyECIAVBAWohBQwBCwsgAiQAIAVBAWsiAkEASARAQQAhAgsgByACIAIgB0obCyEDIAEjACAKIANBAXQiAmoiAS8BACAIEAQgASABLwEAQQFqOwEAIAMEQCAAQSxqIAAvAShBBWpBfHFBAXRqIAJqLwEADwsgACAALwEgQQFqQf//A3EiATsBICAAIAFBgoAIEAcgASAALwEoRgRAIABBAEEAIAAvASwiAGtB//8DcUF/IABrQf//A3FBEHRyEAcLQX8gAWsLRQEBfyAAIAGsIAAoAhggACgCFCICa0EBaq1+QgF9IAAoAhAgAmtBAWqtf6ciACABTgRAIAFBAWshAAsgAEEBIAEQBCAAC7YDARR/IANBDCADIANBEEobIgZrIQsgAyEHIAJBEE4iFARAIAUgASAAIAEgAiAEQQAgBhALBSAFIAEgACABIAIgBEEAIAYQCgsgA0EQTiETA0BBCCAHIAdBDEobIQ0gEwRAIAAgASAFIAEgAiADIAwgDRAQBUEAIQkgAUEBdCEPIAwEfyAMQQJtIA9sIgkgAWoFIAELIQggDUEBdSEVIAEgDGwhFkEAIQoDQCACIApKBEAgCiAWaiEOIAkgCmohECAIIApqIRFBACESA0AgEiAVSARAIAAgDkEBdGogBSAQQQF0ai4BAEEBdCIZIAUgEUEBdGouAQAiGGoiFyAXQR91QQFzakECbTsBACAAIAEgDmpBAXRqIBkgGGsiFyAXQR91QQFzakECbTsBACAOIAEgAWpqIQ4gDyAQaiEQIA8gEWohESASQQFqIRIMAQsLIApBAWohCgwBCwsLIAwgDWohDCAHIA1rIQcgCwRAQQggCyALQQxKGyEIIBQEQCAFIAEgACABIAIgBCAGIAgQCwUgBSABIAAgASACIAQgBiAIEAoLIAsgCGshCyAGIAhqIQYLIAcNAAsLyQMCAX8CfiAAKAIQIAAoAhQiBGtBAWqtIgUgAax+IAOsIgZ/pyEDIAAgASACaqwgBX4gBn+nIARqQQFrNgIQIAAgAyAEajYCFCAAKAIYIQMgACgCFCIBIAAoAhAiAnMiBEGAgICABHFFBEAgBEGAgID8B3FFBEADQCAAQQgQBiADQQh0ckH/////B3EhAyABQQh0Qf////8HcSIBIAJBCHRB/wFyQf////8HcSICcyIEQYCAgPwHcUUNAAsLIARBgICAwAdxRQRAIAFBBHRB/////wdxIgEgAkEEdEEPckH/////B3EiAnMhBCAAQQQQBiADQQR0ckH/////B3EhAwsgBEGAgICABHFFBEADQCAAQQEQBiADQQF0ckH/////B3EhAyABQQF0Qf////8HcSIBIAJBAXRBAXJB/////wdxIgJzQYCAgIAEcUUNAAsLCyABQYCAgIACcQRAA0AgAkGAgICAAnFFBEAgAkEBdEGBgICABHJB/////wdxIQIgAEEBEAYgA0GAgICAAnNBAXRyQf////8HcSEDIAFB/////wFxQQF0IgFBgICAgAJxDQELCwsgACACNgIQIAAgATYCFCAAIAM2AhgLVgECfyAAQYDAAEoEQEEBJAEjAg8LIwJBA2pBfHEiASAAQQVqQXxxQQJ0QSxqaiQCPwBBEHQiAiMCSQRAIwIgAmtB//8DakEQdkAAGgsgASAAEAwaIAELqgEBBH8gACgCCCEDIAAoAgwiAiABSAR/IAAgACgCBCIFIAAoAgBqKAIAIgQgASACa3Y2AgggACACQSBqIAFrNgIMIAAgBUEEajYCBEEBIAF0QQFrIAQgAnQgA3IgBCACG3EFIAAgAyABdjYCCCAAIAIgAWs2AgwgA0EBIAF0QQFrcQshACABQQhGBEAgAEGYCGotAAAPCyABQQRGBEAgAEGACGotAAAPCyAAC7cBAQN/IAJB//8DcSEEIAAvASIgAUwEQCAAIAAvAR4gBGo7AR4gAEEsaiABQQF0aiIAIAAvAQAgBGo7AQAPCyABIAAvASR2IgNBAXEEfyAAIANBAXRqIgUgBS8BACAEajsBACADQQFqBSADC0EBdiIDQQdNBEADQCADQQdMBEAgACADQQJ0aiIFIAUoAgAgAmo2AgAgA0EBaiEDDAELCwsgAEEsaiABQQF0aiIAIAAvAQAgBGo7AQAL3gEBCX8gACABQQF0aiEGIAAgAUECdGohByAAIAFBBmxqIQgDQCABIANKBEAgBiADQQF0IglqLgEAIQogCCAJai4BACEEIAIgA0ECdGoiBUH/ASAKIAAgCWouAQAgByAJai4BACILIApqQQRtayIKaiIJIAlB/wFKG0EAIAlBAE4bOgAAIAVB/wEgCiAKQf8BShtBACAKQQBOGzoAASAFQf8BIAogC2oiCSAJQf8BShtBACAJQQBOGzoAAiAFQf8BIAQgBEH/AUobQQAgBEEAThs6AAMgA0EBaiEDDAELCwv2BAEGfyAGJAJBACQBIAAgAWooAgAiBiABQQhqIgdqIQgjAkEDakF8cSIJQRxqJAI/AEEQdCIKIwJJBEAjAiAKa0H//wNqQRB2QAAaCyAJIAAgBxAOIwJBA2pBfHEiB0EQaiQCPwBBEHQiCiMCSQRAIwIgCmtB//8DakEQdkAAGgsgByAANgIAIAcgCDYCBCAHQQA2AgggB0EANgIMIAkgByACIANBBHQiCCADQQR1IgogBEEEdSILEBECQCAJIAcgAiAKIAggCiALEAANACAJIAcgAiADQQN0IgwgCCAKIAsQAA0AIAkgByACIAogDGogCCAKIAsQAA0AIAkgByACIANBA3UiCCAMIAggBEEDdSIKEAANACAJIAcgAiADQQJ0IgsgDCAIIAoQAA0AIAkgByACIAggC2ogDCAIIAoQAA0AIAkgByACIANBAnUiCCALIAggBEECdSIKEAANACAJIAcgAiADQQF0IgwgCyAIIAoQAA0AIAkgByACIAggDGogCyAIIAoQAA0AIAkgByACIANBAXUiCCAMIAggBEEBdSIKEAANACAJIAcgAiADIAwgCCAKEAANACAJIAcgAiADIAhqIAwgCCAKEAANACMBBEBBfg8LIAUEQCAJIARBAWoQAiEDQQAhAgNAIAIgBEgEQCADIARBAWsgBKwgCSgCGCAJKAIUIgdrQQFqrX5CAX0gCSgCECAHa0EBaq1/pyIHIAQgB0wbTARAIAIgBWpBAToAACAJIAMgBCADayAEEAQFIAIgBWpBADoAACAJQQAgAyAEEAQLIAJBAWohAgwBCwsLIAAgAUEEamooAgAgBmpBCGoPC0F/C8YCAQt/IAEgBmwhCyADIAZsIgogBEEBdSIQaiEJIAYhCANAIAcgD0oEQCALIQQgCiEGIAkhDCAFRSINBH8gDQUgBSAIai0AAAsEQEEAIREDQCAQIBFKBEAgACAEQQF0aiACIAxBAXRqLgEAIhIgAiAGQQF0ai4BAEEBdCIOaiINIA1BH3VBAXNqQQJtOwEAIAAgBEEBakEBdGogDiASayINIA1BH3VBAXNqQQJtOwEAIARBAmohBCAGQQFqIQYgDEEBaiEMIBFBAWohEQwBCwsFQQAhDANAIAwgEEgEQCAAIARBAXRqIAIgBkEBdGouAQAiDTsBACAAIARBAWpBAXRqIA07AQAgBEECaiEEIAZBAWohBiAMQQFqIQwMAQsLCyABIAtqIQsgAyAKaiEKIAMgCWohCSAIQQFqIQggD0EBaiEPDAELCwuUEQITfwJ8IAEgBmwhDCADIAZsIg4gBEEBdSIPaiEQA0AgByARSgRAQQEhCCAMIQtBhAsgAiAOQQF0ai4BADYCAEGACyACIA5BAWpBAXRqLgEAIgQ2AgBBiAsgBDYCAEGMCyACIA5BAmpBAXRqLgEANgIAQZALIAIgDkEDakEBdGouAQA2AgBBlAsgAiAOQQRqQQF0ai4BADYCAEGYCyACIA5BBWpBAXRqLgEANgIAIA5BBmohCkGoCyACIBBBAXRqLgEANgIAQawLIAIgEEEBakEBdGouAQA2AgBBsAsgAiAQQQJqQQF0ai4BADYCAEG0CyACIBBBA2pBAXRqLgEANgIAQbgLIAIgEEEEakEBdGouAQA2AgBBvAsgAiAQQQVqQQF0ai4BADYCAEGgC0GsCygCADYCAEGkC0GoCygCADYCACAQQQZqIQ0gBUUiBAR/IAQFIAUgBmotAABBAEcLIA4gD2ohEiAPQQhIBH9BAAUgD0EIa0EEbQshBARAA0AgBCIJQQFrIQQgCUEASgRAQQAhCQNAIAlBBEgEQCAJQQJ0IhRBhAtqKAIAIhUgFEGIC2ooAgAiFmpBiNYBbLcgFEGAC2ooAgAiFyAUQYwLaigCAGpBhiFst6EgFEGoC2ooAgAiGEHKtANst6EgFEGgC2ooAgAiEyAUQbALaigCAGpBrxNst6EgFEGkC2ooAgAiGSAUQawLaigCACIUakHSOGy3oCEbIAAgCUEBdCALaiIaQQF0aiAVt0QAAAAAQDvpQKIgFiAXakHrFGy3oSATIBRqQZsMbLehIBggGWpBncEBbLegIhwgHPwGp0EfdaxC//8BhbmgRAAAAAAAAPA+ovwCOwEAIAAgGkEBakEBdGogGyAb/AanQR91rEL//wGFuaBEAAAAAAAA8D6i/AI7AQAgCUEBaiEJDAELCyALQQhqIQtBgAtBkAsoAgA2AgBBhAtBlAsoAgA2AgBBiAtBmAsoAgA2AgBBjAsgAiAKQQF0ai4BADYCAEGQCyACIApBAWpBAXRqLgEANgIAQZQLIAIgCkECakEBdGouAQA2AgBBmAsgAiAKQQNqQQF0ai4BADYCAEGgC0GwCygCADYCAEGkC0G0CygCADYCAEGoC0G4CygCADYCAEGsC0G8CygCADYCAEGwCyACIA1BAXRqLgEANgIAQbQLIAIgDUEBakEBdGouAQA2AgBBuAsgAiANQQJqQQF0ai4BADYCAEG8CyACIA1BA2pBAXRqLgEANgIAIApBBGohCiANQQRqIQ0MAQsLIA8gD0EDcUEIaiAPQQhIGyEJA0AgCSIEQQFrIQkgBEEASgRAIAogEkYEQCAKIAhrIQogDSAIIAhqayENQQAgCGshCAtBhAsoAgAiBEGICygCACITakGI1gFst0GACygCACIUQYwLKAIAakGGIWy3oUGoCygCACIVQcq0A2y3oUGgCygCACIWQbALKAIAakGvE2y3oUGkCygCACIXQawLKAIAIhhqQdI4bLegIRsgACALQQF0aiAEt0QAAAAAQDvpQKIgEyAUakHrFGy3oSAWIBhqQZsMbLehIBUgF2pBncEBbLegIhwgHPwGp0EfdaxC//8BhbmgRAAAAAAAAPA+ovwCOwEAIAAgC0EBakEBdGogGyAb/AanQR91rEL//wGFuaBEAAAAAAAA8D6i/AI7AQAgC0ECaiELQYALQYQLKAIANgIAQYQLQYgLKAIANgIAQYgLQYwLKAIANgIAQYwLQZALKAIANgIAQZALQZQLKAIANgIAQZQLQZgLKAIANgIAQZgLIAIgCkEBdGouAQA2AgBBoAtBpAsoAgA2AgBBpAtBqAsoAgA2AgBBqAtBrAsoAgA2AgBBrAtBsAsoAgA2AgBBsAtBtAsoAgA2AgBBtAtBuAsoAgA2AgBBuAtBvAsoAgA2AgBBvAsgAiANQQF0ai4BADYCACAIIApqIQogCCANaiENDAELCwUDQCAEIglBAWshBCAJQQBKBEBBACEJA0AgCUEESARAIAlBAnQiDUGEC2ooAgAhEyANQYgLaigCACIUIBNqQYjWAWy3IA1BjAtqKAIAIA1BgAtqKAIAIg1qQYYhbLehIRsgACAJQQF0IAtqIhVBAXRqIBO3RAAAAABAO+lAoiANIBRqQesUbLehIhwgHPwGp0EfdaxC//8BhbmgRAAAAAAAAPA+ovwCOwEAIAAgFUEBakEBdGogGyAb/AanQR91rEL//wGFuaBEAAAAAAAA8D6i/AI7AQAgCUEBaiEJDAELCyALQQhqIQtBgAtBkAsoAgA2AgBBhAtBlAsoAgA2AgBBiAtBmAsoAgA2AgBBjAsgAiAKQQF0ai4BADYCAEGQCyACIApBAWpBAXRqLgEANgIAQZQLIAIgCkECakEBdGouAQA2AgBBmAsgAiAKQQNqQQF0ai4BADYCACAKQQRqIQoMAQsLIA8gD0EDcUEIaiAPQQhIGyEJA0AgCSIEQQFrIQkgBEEASgRAQYQLKAIAIgRBiAsoAgAiDWpBiNYBbLdBgAsoAgAiE0GMCygCAGpBhiFst6EhGyAAIAtBAXRqIAS3RAAAAABAO+lAoiANIBNqQesUbLehIhwgHPwGp0EfdaxC//8BhbmgRAAAAAAAAPA+ovwCOwEAIAAgC0EBakEBdGogGyAb/AanQR91rEL//wGFuaBEAAAAAAAA8D6i/AI7AQAgC0ECaiELQYALQYQLKAIANgIAQYQLQYgLKAIANgIAQYgLQYwLKAIANgIAQYwLQZALKAIANgIAQZALQZQLKAIANgIAQZQLQZgLKAIANgIAIAogEkYEQEF/IQggCkEBayEKC0GYCyACIApBAXRqLgEANgIAIAggCmohCgwBCwsLIAEgDGohDCADIA5qIQ4gAyAQaiEQIAZBAWohBiARQQFqIREMAQsLC1UBAn8gAUEFakF8cUECdEEsaiEDA0AgAiADSQRAIAAgAmpBADYCACACQQRqIQIMAQsLIAAgATsBKCAAQQA7ASAgACABQQFqEA0gAEEAQYOADBAHIAMLpAEBBX8gAUEGSARAIABBADsBJiAAQQ87ASQgAEEAOwEiDwtBfyECA0AgBUEQSARAAkBBASAFdCIGIAFqQQFrIAZtIgNBEEsEQEEQIQMLIAYgASADQQFrIAZsayIDSwRAIAYhAwsgAiADSwRAIAUhBCADIQILIAEgBkgNACAFQQFqIQUMAgsLCyAAQQEgBHQiATsBJiAAIAQ7ASQgACABQQ9sOwEiC+ABAQJ/IAEgAmooAgAiA0H/////B3EiBEEcdkGQCGotAAAgBEEYdkEPcUGACGotAAAgBEEUdkEPcUGACGotAAAgBEEQdkEPcUGACGotAAAgBEEMdkEPcUGACGotAAAgBEEIdkEPcUGACGotAAAgBEEEdkEPcUGACGotAAAgBEEPcUGACGotAABBBHRyQQR0ckEEdHJBBHRyQQR0ckEEdHJBA3RyIQQgACABNgIAIAAgAkEEajYCBCAAIANBH3Y2AgggAEEBNgIMIABB/////wc2AhAgAEEANgIUIAAgBDYCGAsFAEGUEQu5FQIWfwJ8IAMgBWwhEyADQQF0IQggBgRAIAggBkECbSIFQQFrbCEUIAMgBUECayAIbGohAwsgB0EBdSERIAEgBmwhEiAEQQRtIRgDQCAQIBhIBEAgCCEFIA0gEmohDiANIBRqIQkgAyANaiEKIAYEQEEAIQcDQCAHQQRIBEAgB0ECdEHAC2ogAiAHIAlqQQF0ai4BADYCACAHQQFqIQcMAQsLIAUgCWohCUEAIQcDQCAHQQRIBEAgB0ECdEHQC2ogAiAHIAlqQQF0ai4BADYCACAHQQFqIQcMAQsLIAUgCWohCUEAIQcDQCAHQQRIBEAgB0ECdEHgC2ogAiAHIAlqQQF0ai4BADYCACAHQQFqIQcMAQsLIAUgCWohCUEAIQcDQCAHQQRIBEAgB0ECdEHwC2ogAiAHIAlqQQF0ai4BADYCACAHQQFqIQcMAQsLIAUgCWohDEEAIQcDQCAHQQRIBEAgB0ECdEGQDmogAiAHIApqQQF0ai4BADYCACAHQQFqIQcMAQsLIAUgCmohCUEAIQcDQCAHQQRIBEAgB0ECdEGgDmogAiAHIAlqQQF0ai4BADYCACAHQQFqIQcMAQsLIAUgCWohCUEAIQcDQCAHQQRIBEAgB0ECdEGwDmogAiAHIAlqQQF0ai4BADYCACAHQQFqIQcMAQsLIAUgCWohC0EAIQcDQCAHQQRIBEAgB0ECdEHADmogAiAHIAtqQQF0ai4BADYCACAHQQFqIQcMAQsLBUEAIQcDQCAHQQRIBEAgB0ECdEHQC2ogAiAHIAlqQQF0ai4BADYCACAHQQFqIQcMAQsLIAUgCWohCUEAIQcDQCAHQQRIBEAgB0ECdCILQcALaiACIAcgCWpBAXRqLgEAIgw2AgAgC0HgC2ogDDYCACAHQQFqIQcMAQsLIAUgCWohCUEAIQcDQCAHQQRIBEAgB0ECdEHwC2ogAiAHIAlqQQF0ai4BADYCACAHQQFqIQcMAQsLIAUgCWohDEEAIQcDQCAHQQRIBEAgB0ECdCIJQaAOaiACIAcgCmpBAXRqLgEAIgs2AgAgCUGwDmogCzYCACAHQQFqIQcMAQsLIAUgCmohC0EAIQcDQCAHQQRIBEAgB0ECdCIJQZAOaiACIAcgC2pBAXRqLgEAIgo2AgAgCUHADmogCjYCACAHQQFqIQcMAQsLCyANIBNqIRkgBSALaiEJQQAhBwNAIAdBBEgEQCAHQQJ0QdAOaiACIAcgCWpBAXRqLgEANgIAIAdBAWohBwwBCwsgBSAJaiELQQAhCUEAIQdBACEPA0AgDyARSARAIAwgGUYEQCAMIAVrIQwgCyAFIAVqayELQQAgBWshBQtBACEKA0AgCkEESARAIAlBAnQgCmpBAnQiF0HQC2ooAgAiGiAXQeALaigCACIVakGI1gFstyAXQcALaigCACIWIBdB8AtqKAIAakGGIWy3oSAHQQJ0IApqQQJ0IhtBsA5qKAIAIhdByrQDbLehIBtBkA5qKAIAIhwgG0HQDmooAgBqQa8TbLehIBtBoA5qKAIAIh0gG0HADmooAgAiG2pB0jhst6AhHiAAIAogDmpBAXRqIBq3RAAAAABAO+lAoiAVIBZqQesUbLehIBsgHGpBmwxst6EgFyAdakGdwQFst6AiHyAf/AanQR91rEL//wGFuaBEAAAAAAAA8D6i/AI7AQAgACABIA5qIApqQQF0aiAeIB78BqdBH3WsQv//AYW5oEQAAAAAAADwPqL8AjsBACAKQQFqIQoMAQsLIA4gASABamohDiAHQQFqIQcgCUEBaiIJQRFGBEBBACEKA0AgCkEESARAIApBAnRBwAtqIAlBAnQgCmpBAnRB0AtqKAIANgIAIApBAWohCgwBCwtBACEKA0AgCkEESARAIApBAnRB0AtqIAlBAnQgCmpBAnRB4AtqKAIANgIAIApBAWohCgwBCwtBACEKA0AgCkEESARAIApBAnRB4AtqIAlBAnQgCmpBAnRB8AtqKAIANgIAIApBAWohCgwBCwtBACEJA0AgCUEESARAIAlBAnRBkA5qIAdBAnQgCWpBAnRBoA5qKAIANgIAIAlBAWohCQwBCwtBACEJA0AgCUEESARAIAlBAnRBoA5qIAdBAnQgCWpBAnRBsA5qKAIANgIAIAlBAWohCQwBCwtBACEJA0AgCUEESARAIAlBAnRBsA5qIAdBAnQgCWpBAnRBwA5qKAIANgIAIAlBAWohCQwBCwtBACEJA0AgCUEESARAIAlBAnRBwA5qIAdBAnQgCWpBAnRB0A5qKAIANgIAIAlBAWohCQwBCwtBACEJQQAhBwtBACEKA0AgCkEESARAIAlBAnQgCmpBAnRB8AtqIAIgCiAMakEBdGouAQA2AgAgCkEBaiEKDAELC0EAIQoDQCAKQQRIBEAgB0ECdCAKakECdEHQDmogAiAKIAtqQQF0ai4BADYCACAKQQFqIQoMAQsLIAUgDGohDCAFIAtqIQsgD0EBaiEPDAELCyANQQRqIQ0gEEEBaiEQDAELCyAEQQNxIQpBACELA0AgCiALSgRAIAghBCANIBJqIQkgDSAUaiEFIAMgDWohByAGBH9B8BAgAiAFQQF0ai4BADYCAEH0ECACIAQgBWoiBUEBdGouAQA2AgBB+BAgAiAEIAVqIgVBAXRqLgEANgIAQfwQIAIgBCAFaiIMQQF0ai4BADYCAEGAESACIAdBAXRqLgEANgIAQYQRIAIgBCAHaiIFQQF0ai4BADYCAEGIESACIAQgBWoiBUEBdGouAQA2AgBBjBEgAiAEIAVqIgVBAXRqLgEANgIAIAQgDGoFQfQQIAIgBUEBdGouAQA2AgBB8BAgAiAEIAVqIgVBAXRqLgEAIgw2AgBB+BAgDDYCAEH8ECACIAQgBWoiDEEBdGouAQA2AgBBhBEgAiAHQQF0ai4BACIFNgIAQYgRIAU2AgBBgBEgAiAEIAdqIgVBAXRqLgEAIgc2AgBBjBEgBzYCACAEIAxqCyEHIA0gE2ohDkGQESACIAQgBWoiBUEBdGouAQA2AgAgBCAFaiEFQQAhDANAIAwgEUgEQCAHIA5GBEAgByAEayEHIAUgBCAEamshBUEAIARrIQQLQfQQKAIAIg9B+BAoAgAiEGpBiNYBbLdB8BAoAgAiFUH8ECgCAGpBhiFst6FBiBEoAgAiFkHKtANst6FBgBEoAgAiF0GQESgCAGpBrxNst6FBhBEoAgAiGEGMESgCACIZakHSOGy3oCEeIAAgCUEBdGogD7dEAAAAAEA76UCiIBAgFWpB6xRst6EgFyAZakGbDGy3oSAWIBhqQZ3BAWy3oCIfIB/8BqdBH3WsQv//AYW5oEQAAAAAAADwPqL8AjsBACAAIAEgCWpBAXRqIB4gHvwGp0EfdaxC//8BhbmgRAAAAAAAAPA+ovwCOwEAIAkgASABamohCUHwEEH0ECgCADYCAEH0EEH4ECgCADYCAEH4EEH8ECgCADYCAEH8ECACIAdBAXRqLgEANgIAQYARQYQRKAIANgIAQYQRQYgRKAIANgIAQYgRQYwRKAIANgIAQYwRQZARKAIANgIAQZARIAIgBUEBdGouAQA2AgAgBCAHaiEHIAQgBWohBSAMQQFqIQwMAQsLIA1BAWohDSALQQFqIQsMAQsLC/8JAQp/An8gASgCDCIGRQRAIAEoAgQiBiABKAIAaigCACEJIAEgBkEEajYCBCABIAlBAXY2AgggAUEfNgIMIAlBAXEMAQsgASABKAIIIglBAXY2AgggASAGQQFrNgIMIAlBAXELBEACfyABKAIIIQAgASgCDCIGQRBIBEAgASgCBCIIIAEoAgBqKAIAIQkgASAIQQRqNgIEIAEgCUEQIAZrdjYCCCABIAZBEGo2AgwgACAJIAZ0ckH//wNxDAELIAEgAEEQdjYCCCABIAZBEGs2AgwgAEH//wNxC8EhBiADIARrIQNBACEBA0AgASAFSARAQQAhAANAIAAgBEgEQCACIAdBAXRqIAY7AQAgB0EBaiEHIABBAWohAAwBCwsgAyAHaiEHIAFBAWohAQwBCwsPCwJ/IAEoAgghBiABKAIMIgdBEEgEQCABKAIEIgkgASgCAGooAgAhCiABIAlBBGo2AgQgASAKQRAgB2t2NgIIIAEgB0EQajYCDCAGIAogB3RyQf//A3EMAQsgASAGQRB2NgIIIAEgB0EQazYCDCAGQf//A3ELQQFqIgsQBSEOIwEEQA8LIAMgBGshDSACAn8gASgCCCEGIAEoAgwiB0EQSARAIAEoAgQiCSABKAIAaigCACEKIAEgCUEEajYCBCABIApBECAHa3Y2AgggASAHQRBqNgIMIAYgCiAHdHJB//8DcQwBCyABIAZBEHY2AgggASAHQRBrNgIMIAZB//8DcQvBIgo7AQBBASEHA0AgCCAEQQFrSARAIA4gABABIgZBAEgEQCAAIAsQAiEJIA4gDi8BKEEFakF8cUEBdGpBACAGa0EBdGogCTsBKiAJIQYLIAIgB0EBdGogBgR/IAZBAAJ/IAEoAgwiBkUEQCABKAIEIgYgASgCAGooAgAhCSABIAZBBGo2AgQgASAJQQF2NgIIIAFBHzYCDCAJQQFxDAELIAEgASgCCCIJQQF2NgIIIAEgBkEBazYCDCAJQQFxC2siBnMgBmsFIAYLIApqIgo7AQAgB0EBaiEHIAhBAWohCAwBCwsDQCAMIAVBAWtIBEAgByANaiIHIANrIQggDiAAEAEiBkEASARAIAAgCxACIQkgDiAOLwEoQQVqQXxxQQF0akEAIAZrQQF0aiAJOwEqIAkhBgsgAiAHQQF0aiAGBH8gBkEAAn8gASgCDCIGRQRAIAEoAgQiBiABKAIAaigCACEJIAEgBkEEajYCBCABIAlBAXY2AgggAUEfNgIMIAlBAXEMAQsgASABKAIIIglBAXY2AgggASAGQQFrNgIMIAlBAXELayIGcyAGawUgBgsgAiAIQQF0ai4BAGoiCjsBACAHQQFqIQcgCEEBaiEIQQAhCQNAIAkgBEEBa0gEQCAOIAAQASIGQQBIBEAgACALEAIhDyAOIA4vAShBBWpBfHFBAXRqQQAgBmtBAXRqIA87ASogDyEGCyACIAdBAXRqIAYEfyAGQQACfyABKAIMIgZFBEAgASgCBCIGIAEoAgBqKAIAIQ8gASAGQQRqNgIEIAEgD0EBdjYCCCABQR82AgwgD0EBcQwBCyABIAEoAggiD0EBdjYCCCABIAZBAWs2AgwgD0EBcQtrIgZzIAZrBSAGCyAKIAIgCEEBdGouAQBqQQJtaiIKOwEAIAdBAWohByAIQQFqIQggCUEBaiEJDAELCyAMQQFqIQwMAQsLC6kCAQt/IAEgAmwiB0ECdEEIakEBdCIGIAVqIgggB0EIakEBdCINaiILIAJqQQNqQXxxIQwgBUEAIAb8CwAgCEEAIA38CwBBBEEDIAMbIQ1BBCEGA0AgCSANSARAIAAgBiAFIAcgCWxBAXRqIg8gASACQQAgCyAJGyIOIAwQCSIQQQBIBEAgEA8LIAYgEGohBiAPIAFBA3QgAUEDdSACQQN1QQAgCBADIA8gAUECdCABQQJ1IAJBAnVBACAIEAMgDyABQQF0IAFBAXUgAkEBdUEAIAgQAyAPIAEgASACIA4gCBADIAlBAWohCQwBCwsgA0UEQCAFIAdBBmxqIQADQCAHIApKBEAgACAKQQF0akH/ATsBACAKQQFqIQoMAQsLCyAFIAcgBBAIIAYLkwsBDH8gDUEBayIVRQRAQQAPCyAFIRAgAiADIAxqIgMgBGsiDUEBdGouAQAhDiANQQFqIRQgDiIPIREDQCAIIAAQASINQQBIBEACfyABKAIIIRIgASgCDCITQQZIBEAgASgCBCIXIAEoAgBqKAIAIRggASAXQQRqNgIEIAEgGEEGIBNrdjYCCCABIBNBGmo2AgwgEiAYIBN0ckE/cQwBCyABIBJBBnY2AgggASATQQZrNgIMIBJBP3ELIRIgCCAILwEoQQVqQXxxQQF0akEAIA1rQQF0aiASOwEqIBIhDQsgDUE8TgR/IA1BAnRB8AhqKAIABSANCyISIAkgABABIg1BAEgEQAJ/IAEoAgghFyABKAIMIhhBCEgEQCABKAIEIhkgASgCAGooAgAhEyABIBlBBGo2AgQgASATQQggGGt2NgIIIAEgGEEYajYCDCAXIBMgGHRyQf8BcQwBCyABIBdBCHY2AgggASAYQQhrNgIMIBdB/wFxCyETIAkgCS8BKEEFakF8cUEBdGpBACANa0EBdGogEzsBKiATIQ0LIA1B/AFOBH8gDUECdCgCgANBAmoFIA1BAmogDSANGwsiDXIEQEEAIRYFIBZBAWoiFkHAAEoEQEEBDwsLA0AgEkEASgRAIBBBAUwEfyAQBEBBACEQAkBBACARQQF0IhFrIBEgEUEASBtBACAPayAPIA9BAEgbakEAIA5rIA4gDkEASBtqQQRtIg5FDQBBDyEQIA5BgIABTw0AQQAhEANAIA4EQCAQQQFqIRAgDkEBdiEODAELCwsgBiAHIBBsaiIPIAAQASIOQQBIBEAgACAKEAIhECAPIA8vAShBBWpBfHFBAXRqQQAgDmtBAXRqIBA7ASogECEOCyACIANBAXRqIA4EfyAOQQACfyABKAIMIg5FBEAgASgCBCIOIAEoAgBqKAIAIQ8gASAOQQRqNgIEIAEgD0EBdjYCCCABQR82AgwgD0EBcQwBCyABIAEoAggiD0EBdjYCCCABIA5BAWs2AgwgD0EBcQtrIg5zIA5rIAtsBSAOCzsBACASQQFrIRIgA0EBaiEDCyAVQQFrIhVFBEBBAA8LIAIgAyAMaiIDIARrIg9BAXRqLgEAIQ4gD0EBaiEUIA4iDyERIAUFQQAgEWsgESARQQBIG0EAIA9rIA8gD0EASBtqQQAgDmsgDiAOQQBIG2pBACACIBRBAXRqLgEAIhNrIBMgE0EASBtqQQJ2IRFBACEPAkAgEUUNAEEPIQ8gEUGAgAFPDQBBACEPA0AgEQRAIA9BAWohDyARQQF2IREMAQsLCyAGIAcgD2xqIg8gABABIhFBAEgEQCAAIAoQAiEXIA8gDy8BKEEFakF8cUEBdGpBACARa0EBdGogFzsBKiAXIRELIBEEQCARQQACfyABKAIMIg9FBEAgASgCBCIPIAEoAgBqKAIAIREgASAPQQRqNgIEIAEgEUEBdjYCCCABQR82AgwgEUEBcQwBCyABIAEoAggiEUEBdjYCCCABIA9BAWs2AgwgEUEBcQtrIg9zIA9rIAtsIRELIAIgA0EBdGogETsBACAOIQ8gEyEOIANBAWohAyAUQQFqIRQgEkEBayESIBBBAWsLIRAMAQsLA0AgDUEASgRAIA0gEE4EfyANIBBrIQ0DQCAQQQBKBEAgAiADQQF0akEAOwEAIANBAWohAyAQQQFrIRAMAQsLIBVBAWsiFUUEQEEADwsgBSEQIAIgAyAMaiIDIARrIg9BAXRqLgEAIQ4gD0EBaiEUIA4iEQUgECANayEQIA0gFGohFANAIAIgA0EBdGpBADsBACADQQFqIQMgDUEBayINQQBKDQALQQAhESACIBRBAWtBAXRqLgEAIQ4gAiAUQQJrQQF0ai4BAAshDwwBCwsMAAsACyEAIABBLGogAC8BKEEFakF8cUEBdGogAUEBdGogAjsBAAuTBQEMfyAAIAAvASAiBUEBahANA0AgBEEQSARAIARBAnRBoApqQQA2AgAgBEEBaiEEDAELCyAAQSxqIgkgAC8BKEEFakF8cUEBdGohCCAALwEiIQYgAC8BJCEHIAkgCS8BAEEBdiIDOwEAQaAKQdwKIAYbIAM2AgBBASEEA0AgBCAFTARAAkAgCSAEQQF0aiEDA0AgAy8BAEEBTQRAAkAgBCAFTgRAIANBADsBACAFQQFrIQUMAQsgBEEBdCIKIAlqIAVBAXQiCyAJaiIMLwEAOwEAIAxBADsBACAIIApqIAggC2ovAQA7AQAgBUEBayEFDAILCwsgBCAFSg0AIAkgBEEBdGoiCi8BAEEBdiEDIAogAzsBACACIANIBEAgAyECIAQhAQtBDyAEIAd2IAQgBk4bQQJ0QaAKaiIKIAooAgAgA2o2AgAgBEEBaiEEDAILCwsgACAFOwEgIAJBAEoEQCAGIAUgB3YgB3QgBSAGThsiAkUEQEEBIQILIAEgAkcEQEEPIAIgB3YgAiAGThtBAnRBoApqIgMgAUEBdCIEIAlqIgUvAQAiCiACQQF0IgIgCWoiCS8BACILayIMIAMoAgBqNgIAQQ8gASAHdiABIAZOG0ECdEGgCmoiASABKAIAIAxrNgIAIAkgCjsBACAFIAs7AQAgAiAIaiIBLwEAIQIgASAEIAhqIgEvAQA7AQAgASACOwEACwsgAC8BIiEBIAAvASggAC8BIEcEfyAALwEsBUEBC0UEQCAAQQI7ASxBoApB3AogARsiASABKAIAQQJqNgIAC0EAIQVBACEEA0AgBEEQSARAIAAgBEEBdGogBSAEQQJ0QaAKaigCAGpB//8DcSIFOwEAIARBAWohBAwBCwsLNwEBfyABQQFrIAGsIAAoAhggACgCFCICa0EBaq1+QgF9IAAoAhAgAmtBAWqtf6ciACAAIAFOGwsL0AIFAEGBCAsPCAQMAgoGDgEJBQ0DCwcPAEGRCAsHBAIGAQUDBwBBmQgL/wGAQMAgoGDgEJBQ0DCwcPAIiEjIKKho6BiYWNg4uHj4BIRExCSkZOQUlFTUNLR09AyMTMwsrGzsHJxc3Dy8fPwCgkLCIqJi4hKSUtIysnLyCopKyiqqauoamlraOrp6+gaGRsYmpmbmFpZW1ja2dvYOjk7OLq5u7h6eXt4+vn7+AYFBwSGhYeERkVHRMbFx8QmJSckpqWnpGZlZ2Tm5efkFhUXFJaVl5RWVVdU1tXX1DY1NzS2tbe0dnV3dPb19/QODQ8Mjo2PjE5NT0zOzc/MLi0vLK6tr6xubW9s7u3v7B4dHxyenZ+cXl1fXN7d39w+PT88vr2/vH59f3z+/f/8AQeAKCw6AAAAAAAEAAAACAAAABABB8QoLDQIAAAAEAAAACAAAAAw=`;
-	Qt = null;
-	q$1 = null;
-	$t = null;
-	cn = 16777216;
-	ln = 4096;
-	Q = /* @__PURE__ */ new Float32Array();
-	vn = Object.freeze({
+	Qt = null, q$1 = null, $t = null;
+	cn = 16777216, ln = 4096;
+	Q = /* @__PURE__ */ new Float32Array(), vn = Object.freeze({
 		position: [
 			0,
 			0,
@@ -156810,8 +158036,7 @@ var init_granny_ro_wasm_esm = __esmMin((() => {
 			0,
 			1
 		]
-	});
-	yn = {
+	}), yn = {
 		10: 4,
 		11: 1,
 		12: 1,
@@ -156824,9 +158049,7 @@ var init_granny_ro_wasm_esm = __esmMin((() => {
 		19: 4,
 		20: 4,
 		21: 2
-	};
-	$ = .707106781;
-	bn = [
+	}, $ = .707106781, bn = [
 		[$ * 2, -.707106781],
 		[$ * 1, -.3535533905],
 		[$ * .5, -.53033008575],
@@ -156862,8 +158085,7 @@ var init_granny_ro_wasm_esm = __esmMin((() => {
 		0,
 		0,
 		1
-	]);
-	$n = Object.freeze({
+	]), $n = Object.freeze({
 		flags: 0,
 		position: [
 			0,
@@ -156902,6 +158124,16 @@ function mul(a, b) {
 }
 var IDENTITY_ROW, trans;
 var init_gr2Math = __esmMin((() => {
+	/**
+	* Renderer/GR2/gr2Math.js
+	*
+	* D3D row-vector 4x4 matrix helpers (convention v' = v.M) shared by the GR2 world-matrix
+	* builder (gr2World.js) and the loader's InitialPlacement decode (GR2Loader.js). granny-ro-js
+	* hands geometry back row-major, so the whole GR2 chain is built row-vector and handed to
+	* GL / gl-matrix as-is (see gr2World.js MATRIX CONVENTION).
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
 	IDENTITY_ROW = [
 		1,
 		0,
@@ -156973,10 +158205,18 @@ var HAS_POSITION, HAS_ORIENTATION, HAS_SCALESHEAR, _isEmblemMesh, GR2Loader;
 var init_GR2Loader = __esmMin((() => {
 	init_granny_ro_wasm_esm();
 	init_gr2Math();
+	/**
+	* granny TRANSFORM_FLAGS bits gating which InitialPlacement components are live.
+	*/
 	HAS_POSITION = 1;
 	HAS_ORIENTATION = 2;
 	HAS_SCALESHEAR = 4;
 	_isEmblemMesh = (name) => /Plane/i.test(name);
+	/**
+	* GR2Loader — decode a .gr2 buffer. Parse-in-constructor like Loaders/Model.js:
+	*   const model = new GR2Loader(buffer);
+	*   model.meshes / model.boneCount / model.parsed / model.ipRow
+	*/
 	GR2Loader = class GR2Loader {
 		constructor(buffer) {
 			if (buffer) this.load(buffer);
@@ -157283,7 +158523,35 @@ function buildWorld(dir, pos, ipRow, opts) {
 var RB_UNIT_SCALE, RB_PLACEMENT_OFS, _rotX, _rotY, _scale$1, YAW_BASE_DEG;
 var init_gr2World = __esmMin((() => {
 	init_gr2Math();
+	/** Geometry scale under the /5 referential (0.2 = 1.0u / 5.0u). */
 	RB_UNIT_SCALE = .2;
+	/**
+	* Horizontal cell offset on X,Z. +0.5 = the CELL CENTRE — where every roBrowser 2D visual lands.
+	* A raw integer entity position (x,y) is the cell CORNER; roBrowser reaches the cell middle by
+	* adding +0.5: the sprite body + shadow in SpriteRenderer.vs ("xyz = x(-z)y + middle of cell
+	* (0.5)"), Altitude.getCellHeight ("middle of the cell", +0.5), and the name/HP overlay
+	* (EntityRender.js:93-95, position+0.5). The GR2 draw path bypasses SpriteRenderer.vs, so it must
+	* add the +0.5 itself — otherwise the model sits half a cell off (on the corner) from the 2D
+	* shadow it is read against and from the GridSelector cell quad ([x,x+1]x[y,y+1], centre
+	* (x+0.5,y+0.5)). The flag mesh is centred at model X=0/Y=0, so +0.5
+	* drops its central pillar on the cell centre.
+	*
+	* NOT the old -0.4 straddle: that was 0.2*-2.0 from the -2.0 (0xe316c8) in the DEAD CGrannyPc
+	* draw fcn.00c03e10. The live flag draw C3dGrannyGameActor fcn.00b2ad20 reads a RAW origin
+	* [esi+0x10] -> PostMultTranslate with no draw-time offset — but that origin is ITSELF the cell
+	* CENTRE: the client anchors actors at the cell middle (confirmed against the official client
+	* reference shot — the flag sits centred on its cell) and bakes the half-cell (+2.5 world = +0.5
+	* cell) into the stored world position at cell->world conversion time. That is why the offset
+	* surfaces at NO client consumer: the draw feeds the origin raw, the 2D sprite projector
+	* (fcn.00539820/fcn.00539650) reads it raw, and the ground sampler fcn.0042c700 interpolates
+	* height by the raw sub-cell fraction (0x42c7a0) and adds no +0.5 of its own — the fraction is
+	* already 0.5. roBrowser takes the mirror approach: it stores the raw integer corner and adds
+	* +0.5 at each consumer (SpriteRenderer.vs, Altitude.getCellHeight, EntityRender overlay, and here).
+	* Same cell centre, offset applied at a different pipeline stage — so +0.5 faithfully reproduces
+	* the client's centre anchor, it is not merely a roBrowser-internal convention. (The exact +2.5
+	* immediate inside the client's cell->world conversion is a documented reverse-engineering stall:
+	* the setter is unreachable statically from both the packet dispatcher and the actor factory.)
+	*/
 	RB_PLACEMENT_OFS = .5;
 	_rotX = (a) => {
 		const s = Math.sin(a);
@@ -157441,6 +158709,24 @@ function actorPose(actor, model, tNow, standbyIdx, frozenT) {
 }
 var ACTION$2;
 var init_actorAction = __esmMin((() => {
+	/**
+	* Renderer/GR2/actorAction.js
+	*
+	* The C3dGrannyGameActor ACTION state machine — SetAction (fcn.00b2c180) + the
+	* per-frame driver (fcn.00b2a1b0 -> fcn.00b2a0a0 / fcn.00689a10), transcribed 1:1.
+	* Full byte-cite: re-ro-clients-asm/ragexe-mars26/pipelines/gr2-mob-action-mechanic-mars26.md.
+	*
+	* THE MODEL CLOCK IS ACTION-RELATIVE. SetAction is a hard cut: it resets the model
+	* clock to 0, so EVERY action — including the return to standby — restarts its clip at
+	* t=0. A missing animation bank yields the BIND pose (animIndex -1), not a held frame.
+	*
+	* Pure (no WebGL, no wasm) so the headless unit tests drive the transitions directly.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
+	/**
+	* actionType -> anim index (fcn.00b2c180.c:21-53) + name (fcn.00977090).
+	*/
 	ACTION$2 = {
 		stand: {
 			type: 0,
@@ -157485,6 +158771,27 @@ function bankPathsFor(path) {
 }
 var GR2_BANKS;
 var init_gr2Banks = __esmMin((() => {
+	/**
+	* Renderer/GR2/gr2Banks.js
+	*
+	* Per-model external animation bank registry (port of the sandbox models.js
+	* `banks` field). The main data/model/3dmob/<name>90_<N>.gr2 carries the mesh +
+	* embedded standby (anim 0) only; move/attack/dead/damage live in separate bank
+	* files data/model/3dmob_bone/<setId>_<suffix>.gr2 (client fcn.00683e40; setId
+	* from fcn.006800d0). A model that does not declare a bank (Emperium dead/damage,
+	* Treasure Box move/attack) correctly falls to the bind pose on that action.
+	*
+	* Pure (no GL / IO) so the headless unit tests exercise it directly.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
+	/**
+	* setId -> the external bank suffixes that model ships. setId is the integer <N>
+	* suffix of the model filename (guildflag90_1 -> 1, treasurebox_2 -> 2,
+	* empelium90_0 -> 0, sguardian90_9 -> 9). Sourced from the sandbox models.js oracle:
+	* guardians (7/8/9) ship all four, treasure box (2) ships {dead,damage}, emperium (0)
+	* and flag (1) ship none (embedded standby only).
+	*/
 	GR2_BANKS = {
 		2: ["dead", "damage"],
 		7: [
@@ -158233,6 +159540,11 @@ var init_GR2ModelRenderer = __esmMin((() => {
 	init_GR2Model();
 	mat3$2 = gl_matrix_default.mat3;
 	mat4$19 = gl_matrix_default.mat4;
+	/**
+	* Phase-0 grayscale directional lighting (gr2-lighting-shadow-mars26.md): intensity
+	* 128/255, ambient floor 127/255, no env tint, full directional opacity. No uShadow cell
+	* scalar, no shadow blob.
+	*/
 	ALPHA_REF$1 = 207 / 255;
 	_phaseDiffuse = new Float32Array([
 		128 / 255,
@@ -158249,6 +159561,14 @@ var init_GR2ModelRenderer = __esmMin((() => {
 		1,
 		1
 	]);
+	/**
+	* Byte-decided per-model lighting (gr2-lighting-shadow-mars26.md §6): the client shades each GR2
+	* with a fixed grayscale diffuse/ambient keyed on the model, NOT the map light. Two constant sets
+	* (dispatch is exhaustive — flag vs. everything else). Values ÷255 from the client bytes; the
+	* Emperium set numerically equals the Phase-0 grays but encodes a distinct byte fact, so it is
+	* named on its own. Keyed on the .gr2 basename — dev-spawned instances have no entity, so the
+	* basename is the only universal key.
+	*/
 	_gr2FlagDiffuse = new Float32Array([
 		100 / 255,
 		100 / 255,
@@ -158403,8 +159723,14 @@ var vec2$3, _list$6, Sounds_default;
 var init_Sounds = __esmMin((() => {
 	init_gl_matrix();
 	init_SoundManager();
+	/**
+	* Sound renderer namespace
+	*/
 	vec2$3 = gl_matrix_default.vec2;
 	_list$6 = [];
+	/**
+	* Export
+	*/
 	Sounds_default = {
 		add: add$1,
 		free: free$4,
@@ -160835,6 +162161,7 @@ function motionEffectForPacket(skillId, damageType, level, targetFound) {
 }
 var MOTION_DAMAGE_TYPES, SPLASH_DAMAGE_TYPES, SPLASH_AS_NORMAL, SPLASH_STOP_WITHOUT_TARGET, NO_MOTION_EFFECT_RANGES, NONE_RANGES, MOTION_EFFECT_RANGES, inRanges;
 var init_SkillMotionEffect = __esmMin((() => {
+	/** Damage types (ZC_NOTIFY_SKILL action field) that play the motion effect. */
 	MOTION_DAMAGE_TYPES = [
 		4,
 		5,
@@ -160844,7 +162171,9 @@ var init_SkillMotionEffect = __esmMin((() => {
 		13,
 		14
 	];
+	/** Splash damage types: they stop before the motion effect once the target is found. */
 	SPLASH_DAMAGE_TYPES = [5, 14];
+	/** Skills whose splash packets go on as normal ones. */
 	SPLASH_AS_NORMAL = [
 		11,
 		47,
@@ -160877,12 +162206,14 @@ var init_SkillMotionEffect = __esmMin((() => {
 		5284,
 		5316
 	];
+	/** Skills whose splash packets stop even when the target is not found: skill id -> damage types. */
 	SPLASH_STOP_WITHOUT_TARGET = {
 		739: [5, 14],
 		2450: [5, 14],
 		2477: [5],
 		5030: [5]
 	};
+	/** Skill id ranges, inclusive, that never launch the motion effect (bolts and a few others). */
 	NO_MOTION_EFFECT_RANGES = [
 		[11, 21],
 		[27, 27],
@@ -160898,6 +162229,7 @@ var init_SkillMotionEffect = __esmMin((() => {
 		[2536, 2536],
 		[5004, 5004]
 	];
+	/** Skill id ranges, inclusive, whose motion effect is none (EF_NONE in the client's switch, or its 4th-job ranges). */
 	NONE_RANGES = [
 		[28, 29],
 		[34, 34],
@@ -161084,6 +162416,7 @@ var init_SkillMotionEffect = __esmMin((() => {
 		[8442, 8457],
 		[8601, 8605]
 	];
+	/** Motion effects other than the default: effect id -> skill id ranges, inclusive. */
 	MOTION_EFFECT_RANGES = {
 		12: [
 			[9, 27],
@@ -161146,6 +162479,14 @@ var init_SkillMotionEffect = __esmMin((() => {
 // src/DB/Skills/SkillUnitConst.js
 var SkillUnitConst_default;
 var init_SkillUnitConst = __esmMin((() => {
+	/**
+	* DB/Skills/SkillUnitConst.js
+	*
+	* SkillUnit ID const
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	*/
 	SkillUnitConst_default = {
 		UNT_SAFETYWALL: 126,
 		UNT_FIREWALL: 127,
@@ -161331,6 +162672,14 @@ var init_SkillUnitConst = __esmMin((() => {
 // src/DB/Effects/EffectConst.js
 var EffectConst_default;
 var init_EffectConst = __esmMin((() => {
+	/**
+	* DB/Effects/EffectConst.js
+	*
+	* Effect ID const
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	*/
 	EffectConst_default = {
 		EF_NONE: -1,
 		EF_HIT1: 0,
@@ -162635,6 +163984,10 @@ var init_SkillUnit = __esmMin((() => {
 	SkillUnitEnd[SkillUnitConst_default.UNT_TOTEM_OF_TUTELARY] = ["totem_of_tutelary_bottom_end", "totem_of_tutelary_end"];
 	SkillUnitEnd[SkillUnitConst_default.UNT_KUNAIWAIKYOKU] = ["kunaiarea_01_end"];
 	SkillUnitEnd[SkillUnitConst_default.UNT_SHINKIROU] = ["shinkirou_idle_end"];
+	/**
+	* The model a unit stands on its cell, for units whose effects the client's own
+	* code draws (SkillObjects.js), which leaves the model to this table
+	*/
 	SkillUnitModel = {};
 	SkillUnitModel[SkillUnitConst_default.UNT_DEEPBLINDTRAP] = "ef_trap_4_deepblind";
 	SkillUnitModel[SkillUnitConst_default.UNT_SOLIDTRAP] = "ef_trap_4_solid";
@@ -162644,6 +163997,15 @@ var init_SkillUnit = __esmMin((() => {
 // src/DB/Items/ItemEffect.js
 var ItemEffect;
 var init_ItemEffect = __esmMin((() => {
+	/**
+	* DB/Skills/ItemEffect.js
+	*
+	* List of items with informations (in progress)
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
 	ItemEffect = {};
 	ItemEffect[501] = { effectId: 204 };
 	ItemEffect[502] = { effectId: 205 };
@@ -163102,6 +164464,15 @@ var init_ItemEffect = __esmMin((() => {
 // src/DB/Emotions.js
 var list, i, j, count$1, size, commands, names, indexes, order, Emotions_default;
 var init_Emotions = __esmMin((() => {
+	/**
+	* DB/Emotions.js
+	*
+	* List all emotions
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
 	list = [
 		[
 			0,
@@ -163556,6 +164927,9 @@ var init_Emotions = __esmMin((() => {
 		if (size > 1 && list[i][1] > -1) order[list[i][1]] = list[i][0];
 		if (size > 2) names[list[i][0]] = list[i][2];
 	}
+	/**
+	* Exports
+	*/
 	Emotions_default = {
 		commands,
 		names,
@@ -211250,8 +212624,17 @@ function Reset() {
 var _keys$1, _available$1, KeysTable, imul, PacketCrypt_default;
 var init_PacketCrypt = __esmMin((() => {
 	init_Configs();
+	/**
+	* @var {integer} Keys to shuffle the packet
+	*/
 	_keys$1 = /* @__PURE__ */ new Uint32Array(3);
+	/**
+	* @var {boolean} is encryption available ?
+	*/
 	_available$1 = false;
+	/**
+	* @var {List} date => encryption keys
+	*/
 	KeysTable = {
 		20101123: [
 			0x49357d72,
@@ -213507,6 +214890,9 @@ var init_PacketCrypt = __esmMin((() => {
 		const bl = b & 65535;
 		return al * bl + (ah * bl + al * bh << 16 >>> 0) | 0;
 	};
+	/**
+	* Export
+	*/
 	PacketCrypt_default = {
 		init: Init$13,
 		process: Process,
@@ -213577,6 +214963,15 @@ var init_WebSocket = __esmMin((() => {
 // src/Network/SocketHelpers/NodeSocket.js
 var Socket;
 var init_NodeSocket = __esmMin((() => {
+	/**
+	* Network/SocketHelpers/NodeSocket.js
+	*
+	* TCP socket via Electron preload (contextBridge).
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault, AoShinHo
+	*/
 	Socket = class {
 		/**
 		* Electron TCP Socket
@@ -213929,7 +215324,7 @@ function onClose$9() {
 		if (!this.closeExpected) {
 			console.warn("[Network] Disconnect from server");
 			if (_onDisconnect) _onDisconnect();
-			else __vitePreload(() => Promise.resolve().then(() => (init_UIManager(), UIManager_exports)).then((UIManager) => {
+			else __vitePreloadThunk(() => Promise.resolve().then(() => (init_UIManager(), UIManager_exports)).then((UIManager) => () => {
 				UIManager.default.showErrorBox("Disconnected from Server.");
 			}), void 0, import.meta.url);
 		}
@@ -214019,9 +215414,25 @@ var init_NetworkManager = __esmMin((() => {
 	init_WebSocket();
 	init_NodeSocket();
 	init_preload_helper();
+	/**
+	* Sockets list
+	* @const {Socket[]}
+	*/
 	_sockets = [];
+	/**
+	* Custom socket factory for plugins
+	* @type {function}
+	*/
 	_socketFactory = null;
+	/**
+	* Current Socket
+	* @type {Socket}
+	*/
 	_socket = null;
+	/**
+	* Pre-allocated pool and ring queue for packet logging.
+	* Reuses static entry slots to achieve 0 allocation in steady-state.
+	*/
 	LOG_ENTRY_KNOWN = 1;
 	LOG_ENTRY_UNKNOWN = 2;
 	LOG_QUEUE_SIZE = 1024;
@@ -214048,12 +215459,34 @@ var init_NetworkManager = __esmMin((() => {
 	_logHead = 0;
 	_logTail = 0;
 	_logScheduled = false;
+	/**
+	* Ring buffer for incoming network data — avoids per-message Uint8Array allocation.
+	* `_ring_head` is the index of the first unread byte;
+	* `_ring_tail` is the index where the next incoming byte will be written.
+	* When head === tail the ring is empty.
+	* The capacity is always a power of two so wrap-around is a cheap bitwise AND.
+	* @type {Uint8Array}
+	*/
 	_ring = /* @__PURE__ */ new Uint8Array(262144);
 	_ring_mask = _ring.length - 1;
 	_ring_head = 0;
 	_ring_tail = 0;
+	/**
+	* Singleton BinaryReader reused across every receive() call to avoid
+	* allocating a new instance (and a new DataView) per network message.
+	* Initialised lazily on first use inside receive().
+	* @type {BinaryReader|null}
+	*/
 	_fp = null;
+	/**
+	* Custom callback for disconnection
+	* @type {function}
+	*/
 	_onDisconnect = null;
+	/**
+	* Defines if dump packets as hex string
+	* @const {boolean}
+	*/
 	packetDump = Configs.get("packetDump", false);
 	/**
 	* List of supported packets
@@ -214065,6 +215498,9 @@ var init_NetworkManager = __esmMin((() => {
 	* @type {function}
 	*/
 	read$1.callback = null;
+	/**
+	* Export
+	*/
 	Network = (function network() {
 		let keys;
 		let i, count;
@@ -214100,6 +215536,9 @@ var init_NetworkManager = __esmMin((() => {
 var UI_default;
 var init_UI = __esmMin((() => {
 	init_Preferences$1();
+	/**
+	* Export
+	*/
 	UI_default = Preferences.get("UI", {
 		windowmagnet: true,
 		guildMemberListSorted: true,
@@ -214144,6 +215583,9 @@ var init_BattleMode = __esmMin((() => {
 	init_ShortCutControls();
 	init_UIManager();
 	KeyTable = getKeyTable();
+	/**
+	* Create Namespace
+	*/
 	BattleMode = class BattleMode {
 		/**
 		* Update key table if setting changes
@@ -214233,6 +215675,9 @@ function History(uniqueKey) {
 }
 var CACHE_SIZE;
 var init_History = __esmMin((() => {
+	/**
+	* @const {number} max message in history
+	*/
 	CACHE_SIZE = 50;
 	/**
 	* @var {number} index in history
@@ -214335,16 +215780,24 @@ var init_TipBoxManager = __esmMin((() => {
 	init_Client();
 	init_CodepageManager();
 	init_LuaRuntime();
+	/** Where the tip's image is drawn: the left half of the window, below the title bar */
 	IMAGE_AREA = Object.freeze({
 		width: 240,
 		height: 320,
 		top: 17
 	});
+	/** The kinds of tip image */
 	TIP_IMAGE = Object.freeze({
 		BITMAP: 0,
 		SPRITE: 1,
 		NONE: 2
 	});
+	/**
+	* The bitmaps among the tip images are the client's interface textures, in
+	* texture\유저인터페이스\. The client looks for the folder's bytes (CP949);
+	* the name was decoded in the client's codepage, so the folder is looked for
+	* decoded the same way.
+	*/
 	INTERFACE_FOLDER = new Uint8Array([
 		192,
 		175,
@@ -214361,6 +215814,7 @@ var init_TipBoxManager = __esmMin((() => {
 		189,
 		186
 	]);
+	/** The Lua script tries tipbox.lua first */
 	TIPBOX_FILES = ["System/tipbox.lua", "System/tipbox.lub"];
 	TIPBOX_FUNCTIONS = [
 		"AddTip",
@@ -214369,6 +215823,7 @@ var init_TipBoxManager = __esmMin((() => {
 		"AddPage",
 		"AddIsTag"
 	];
+	/** The text's codepage, for the tips being loaded */
 	textString = (value) => luaString$4(value, TipBoxManager.textCharset);
 	TipBoxManager = {
 		/** the tips, by tip id (a std::map: walked in id order) */
@@ -214400,6 +215855,12 @@ var init_TipBoxManager = __esmMin((() => {
 		/** @type {Promise<boolean>|null} */
 		_loading: null
 	};
+	/**
+	* The Lua functions tipbox.lub calls. Each reads its arguments from the top
+	* of the Lua stack, as the client's do: tipbox.lub calls AddPageEx with nine
+	* arguments for a tip without effects, and the client reads the last eight,
+	* so the id it reads is -1 and nothing is added.
+	*/
 	luaFunctions$2 = {
 		AddTip(...args) {
 			const [id, title, flag, bitmapName] = args.slice(-4);
@@ -214762,15 +216223,28 @@ var DIGITS$1, DELIMITERS, TIP_TAG_TAIL, TIP_TAG_HEAD, TIP_TAG_COLOR, LABEL_WIDTH
 var init_TipTag = __esmMin((() => {
 	init_TipBoxManager();
 	DIGITS$1 = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+	/** the link's message id stops at these, or at the end */
 	DELIMITERS = "!#$%&'()*+,-/";
+	/** What follows the tip id in a tip tag */
 	TIP_TAG_TAIL = "%0&0'0(1)0";
 	TIP_TAG_HEAD = "00000T";
+	/** The tag's colour, COLORREF 0x7F00E4 */
 	TIP_TAG_COLOR = "#e4007f";
+	/** a title longer than 17 + 4 characters is cut to 17 and "..." */
 	LABEL_WIDTH = 17;
 }));
 // src/DB/Items/ItemType.js
 var ItemType_default;
 var init_ItemType = __esmMin((() => {
+	/**
+	* DB/Items/ItemType.js
+	*
+	* Item type constant
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
 	ItemType_default = {
 		HEALING: 0,
 		UNKNOWN: 1,
@@ -214791,6 +216265,15 @@ var init_ItemType = __esmMin((() => {
 // src/DB/Items/EquipmentLocation.js
 var EquipmentLocation_default;
 var init_EquipmentLocation = __esmMin((() => {
+	/**
+	* DB/Items/EquipmentLocation.js
+	*
+	* Location constant table
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
 	EquipmentLocation_default = {
 		HEAD_BOTTOM: 1,
 		WEAPON: 2,
@@ -214835,6 +216318,9 @@ var init_CardIllustration = __esmMin((() => {
 	init_GUIComponent();
 	init_CardIllustration$2();
 	init_CardIllustration$1();
+	/**
+	* Create Component
+	*/
 	CardIllustration = new GUIComponent("CardIllustration", CardIllustration_default$1);
 	/**
 	* Render HTML
@@ -214863,6 +216349,9 @@ var init_CardIllustration = __esmMin((() => {
 	};
 	CardIllustration.mouseMode = GUIComponent.MouseMode.STOP;
 	CardIllustration.needFocus = true;
+	/**
+	* Create component and export it
+	*/
 	CardIllustration_default = UIManager.addComponent(CardIllustration);
 }));
 // src/UI/Elements/UIButton.js
@@ -215095,6 +216584,9 @@ var init_Announce = __esmMin((() => {
 	init_GUIComponent();
 	init_Announce$2();
 	init_Announce$1();
+	/**
+	* Create Announce component
+	*/
 	Announce = new GUIComponent("Announce", Announce_default$1);
 	/**
 	* Mouse can cross this UI
@@ -215104,7 +216596,13 @@ var init_Announce = __esmMin((() => {
 	* @var {boolean} do not focus this UI
 	*/
 	Announce.needFocus = false;
+	/**
+	* @var {TimeOut} timer
+	*/
 	_timer$3 = 0;
+	/**
+	* @var {number} how many time the announce is display (20secs)
+	*/
 	_life$1 = 2e4;
 	Announce.render = () => Announce_default$2;
 	/**
@@ -215197,6 +216695,9 @@ var init_Announce = __esmMin((() => {
 		if (_timer$3) Events.clearTimeout(_timer$3);
 		_timer$3 = Events.setTimeout(this.timeEnd.bind(this), life);
 	};
+	/**
+	* Create component and return it
+	*/
 	Announce_default = UIManager.addComponent(Announce);
 }));
 // src/UI/Components/MakeReadBook/MakeReadBook.js
@@ -215283,8 +216784,14 @@ var init_MakeReadBook = __esmMin((() => {
 	init_Announce();
 	init_ChatBox();
 	sleepNow = (delay) => new Promise((resolve) => setTimeout(resolve, delay));
+	/**
+	* Create Component
+	*/
 	MakeReadBook = new GUIComponent("MakeReadBook", MakeReadBook_default$1);
 	MakeReadBook.render = () => MakeReadBook_default$2;
+	/**
+	* @var {Preferences} structure
+	*/
 	_BOOK_INFORMATION = Preferences.get("_BOOK_INFORMATION", {
 		itid: 0,
 		title: "",
@@ -215299,6 +216806,9 @@ var init_MakeReadBook = __esmMin((() => {
 	* Store MakeReadBook items
 	*/
 	MakeReadBook.list = [];
+	/**
+	* @var {Preferences} structure
+	*/
 	_preferences$46 = Preferences.get("MakeReadBook", {
 		x: 0,
 		y: 172,
@@ -215492,6 +217002,9 @@ var init_MakeReadBook = __esmMin((() => {
 		this._host.style.width = `${55 + width * 32}px`;
 		this._host.style.height = `${50 + height * 32}px`;
 	};
+	/**
+	* Create component and export it
+	*/
 	MakeReadBook_default = UIManager.addComponent(MakeReadBook);
 }));
 // src/UI/Components/ItemCompare/ItemCompare.html?raw
@@ -215706,8 +217219,17 @@ var init_ItemCompare = __esmMin((() => {
 	init_ItemCompare$1();
 	init_ItemInfo();
 	init_Entity$1();
+	/**
+	* @let {number} type
+	*/
 	_type$6 = 0;
+	/**
+	* @let {number} start tick
+	*/
 	_start$2 = 0;
+	/**
+	* Create Component
+	*/
 	ItemCompare = new GUIComponent("ItemCompare", ItemCompare_default$1);
 	ItemCompare.render = () => ItemCompare_default$2;
 	/**
@@ -215822,6 +217344,9 @@ var init_ItemCompare = __esmMin((() => {
 			resize$5(descInner.offsetHeight + 45);
 		}
 	};
+	/**
+	* Rendering animation
+	*/
 	rendering$3 = (function renderingClosure() {
 		const position = new Uint16Array([0, 0]);
 		return function render() {
@@ -215836,6 +217361,9 @@ var init_ItemCompare = __esmMin((() => {
 			for (i = 0, count = animation.layers.length; i < count; ++i) _entity.renderLayer(animation.layers[i], _sprite$3, _sprite$3, 1, position, false);
 		};
 	})();
+	/**
+	* Create component and export it
+	*/
 	ItemCompare_default = UIManager.addComponent(ItemCompare);
 }));
 // src/UI/Components/ItemPreview/ItemPreview.html?raw
@@ -215918,14 +217446,29 @@ var init_ItemPreview = __esmMin((() => {
 	init_ItemPreview$1();
 	init_ItemInfo();
 	init_Entity$1();
+	/**
+	* Create Component
+	*/
 	ItemPreview = new GUIComponent("ItemPreview", ItemPreview_default$1);
 	/**
 	* Render HTML
 	*/
 	ItemPreview.render = () => ItemPreview_default$2;
+	/**
+	* @var {number} direction
+	*/
 	_direction$1 = 0;
+	/**
+	* @var {number} preview location bitmask
+	*/
 	_previewLocation = 0;
+	/**
+	* @var {number} preview sprite id
+	*/
 	_previewSpriteId = 0;
+	/**
+	* @var {boolean} render state
+	*/
 	_rendering = false;
 	/**
 	* @var {number} ItemPreview unique id
@@ -216003,6 +217546,9 @@ var init_ItemPreview = __esmMin((() => {
 		_previewSpriteId = getPreviewSpriteId$1(item, it);
 		_direction$1 = 0;
 	};
+	/**
+	* Rendering character
+	*/
 	renderPreview$1 = (function renderPreviewClosure() {
 		const _cleanColor = new Float32Array([
 			1,
@@ -216053,6 +217599,9 @@ var init_ItemPreview = __esmMin((() => {
 			previewCharacter.effectColor.set(_savedColor);
 		};
 	})();
+	/**
+	* Create component and export it
+	*/
 	ItemPreview_default = UIManager.addComponent(ItemPreview);
 }));
 // src/UI/Components/ItemInfo/ItemInfo.html?raw
@@ -216068,6 +217617,15 @@ var init_ItemInfo$1 = __esmMin((() => {
 // src/DB/Status/StatusConst.js
 var StatusConst_default;
 var init_StatusConst = __esmMin((() => {
+	/**
+	* DB/Status/StatusConst.js
+	*
+	* Status constants enumeration
+	*
+	* This file is part of ROBrowser, (http:www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
 	StatusConst_default = {
 		BLANK: -1,
 		PROVOKE: 0,
@@ -217594,6 +219152,9 @@ var init_InputBox = __esmMin((() => {
 	init_Elements();
 	init_InputBox$2();
 	init_InputBox$1();
+	/**
+	* Create InputBox component
+	*/
 	InputBox = new GUIComponent("InputBox", InputBox_default$1);
 	InputBox.render = () => InputBox_default$2;
 	/**
@@ -217738,6 +219299,9 @@ var init_InputBox = __esmMin((() => {
 	* Callback to define
 	*/
 	InputBox.onSubmitRequest = function onSubmitRequest() {};
+	/**
+	* Stored component and return it
+	*/
 	InputBox_default = UIManager.addComponent(InputBox);
 }));
 // src/UI/Components/CartItems/CartItems.html?raw
@@ -217939,12 +219503,18 @@ var init_SwitchEquip = __esmMin((() => {
 	init_Entity$1();
 	init_Equipment();
 	init_Inventory();
+	/**
+	* Create Component
+	*/
 	SwitchEquip = new GUIComponent("SwitchEquip", SwitchEquip_default$1);
 	SwitchEquip.render = () => SwitchEquip_default$2;
 	/**
 	* @var {Array} switchequipment list
 	*/
 	SwitchEquip._list = {};
+	/**
+	* @var {CanvasRenderingContext2D} canvas context
+	*/
 	_swapctx = [];
 	/**
 	* Initialize UI
@@ -218106,6 +219676,9 @@ var init_SwitchEquip = __esmMin((() => {
 		if (el) el.innerHTML = "";
 		delete SwitchEquip._list[index];
 	};
+	/**
+	* Rendering character
+	*/
 	swaprender = (function swaprenderClosure() {
 		const _cleanColor = new Float32Array([
 			1,
@@ -218230,6 +219803,9 @@ var init_SwitchEquip = __esmMin((() => {
 	*/
 	SwitchEquip.onRemoveSwitchEquip = function onRemoveSwitchEquip() {};
 	SwitchEquip.onAddSwitchEquip = function onAddSwitchEquip() {};
+	/**
+	* Create component and export it
+	*/
 	SwitchEquip_default = UIManager.addComponent(SwitchEquip);
 }));
 // src/UI/Components/BasicInfo/BasicInfoV1/BasicInfoV1.html?raw
@@ -218245,6 +219821,15 @@ var init_BasicInfoV1$1 = __esmMin((() => {
 // src/DB/Monsters/MonsterTable.js
 var MonsterTable_default;
 var init_MonsterTable = __esmMin((() => {
+	/**
+	* DB/Monsters/MonsterTable.js
+	*
+	* Monster Table ID
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault, Antares
+	*/
 	MonsterTable_default = {
 		0: "Novice",
 		1: "Swordman",
@@ -222531,6 +224116,9 @@ var init_MiniMap$1 = __esmMin((() => {
 // src/DB/Map/WorldMap.js
 var WorldMap_default$3;
 var init_WorldMap$3 = __esmMin((() => {
+	/**
+	* WorldMap data
+	*/
 	WorldMap_default$3 = [
 		{
 			id: "worldmap.jpg",
@@ -226561,9 +228149,15 @@ var init_WorldMap = __esmMin((() => {
 	init_WorldMapMonsterTooltip();
 	init_WorldMapServiceOverlay();
 	init_NavigationRouteState();
+	/**
+	* Create Component
+	*/
 	WorldMap = new GUIComponent("WorldMap", WorldMap_default$1);
 	WorldMap.responsiveMode = "fixed";
 	WorldMap.render = () => WorldMap_default$2;
+	/**
+	* @type {Preferences} window preferences
+	*/
 	_preferences$45 = Preferences.get("WorldMap", {
 		x: 0,
 		y: 0,
@@ -226725,6 +228319,9 @@ var init_WorldMap = __esmMin((() => {
 		showPartyMembers();
 	};
 	WorldMap.mouseMode = GUIComponent.MouseMode.STOP;
+	/**
+	* Create component and export it
+	*/
 	WorldMap_default = UIManager.addComponent(WorldMap);
 }));
 // src/UI/Components/MiniMap/MiniMapV2/MiniMapV2.html?raw
@@ -226858,13 +228455,22 @@ var init_NpcMenu = __esmMin((() => {
 	init_NpcMenu$2();
 	init_NpcMenu$1();
 	init_InputBox();
+	/**
+	* Create NPC Menu component
+	*/
 	NpcMenu = new GUIComponent("NpcMenu", NpcMenu_default$1);
 	NpcMenu.render = () => NpcMenu_default$2;
 	/**
 	* Freeze mouse — NPC menu blocks interaction
 	*/
 	NpcMenu.mouseMode = GUIComponent.MouseMode.FREEZE;
+	/**
+	* @var {number} index selected in menu
+	*/
 	_index = 0;
+	/**
+	* @var {number} NPC ID
+	*/
 	_ownerID = 0;
 	/**
 	* Initialize component
@@ -226964,6 +228570,9 @@ var init_NpcMenu = __esmMin((() => {
 	* Abstract callback to define
 	*/
 	NpcMenu.onSelectMenu = function onSelectMenu() {};
+	/**
+	* Create component and export it
+	*/
 	NpcMenu_default = UIManager.addComponent(NpcMenu);
 }));
 // src/DB/System/Formatting.js
@@ -227044,6 +228653,13 @@ var init_TextMarkup = __esmMin((() => {
 		URL: "url"
 	};
 	LINK_MARK = /\uE000(\d+)\uE001/g;
+	/**
+	* The link buttons' colours (normal, hover), underlined
+	* (the button fills the bottom row in the text colour).
+	* The client writes them as COLORREF, red in the low byte:
+	* 0x00F4934A / 0x00FF7864 for item, navigation, quest and tip links,
+	* 0x00E6A300 / 0x00EFB700 for URLs.
+	*/
 	LINK_CSS = `
 .ro-link { color: #4a93f4; text-decoration: underline; cursor: pointer; }
 .ro-link:hover { color: #6478ff; }
@@ -227074,12 +228690,18 @@ var init_NpcBox = __esmMin((() => {
 	init_InputBox();
 	init_TextMarkup();
 	init_TextLinks();
+	/**
+	* Create NpcBox component
+	*/
 	NpcBox = new GUIComponent("NpcBox", NpcBox_default$1 + LINK_CSS);
 	NpcBox.render = () => NpcBox_default$2;
 	/**
 	* Freeze mouse — NPC dialog blocks interaction
 	*/
 	NpcBox.mouseMode = GUIComponent.MouseMode.FREEZE;
+	/**
+	* @var {boolean} does the box need to be clean up?
+	*/
 	_needCleanUp = false;
 	/**
 	* @var {integer} NPC GID
@@ -227208,6 +228830,9 @@ var init_NpcBox = __esmMin((() => {
 	*/
 	NpcBox.onClosePressed = function onClosePressed() {};
 	NpcBox.onNextPressed = function onNextPressed() {};
+	/**
+	* Create component based on view file and export it
+	*/
 	NpcBox_default = UIManager.addComponent(NpcBox);
 }));
 // src/Engine/MapEngine/Friends.js
@@ -227308,7 +228933,13 @@ var init_Friends = __esmMin((() => {
 	init_UIManager();
 	init_ChatBox();
 	init_PartyFriends();
+	/**
+	* @var {Array} list of friends
+	*/
 	_friends = [];
+	/**
+	* Create namespace
+	*/
 	FriendEngine = class FriendEngine {
 		/**
 		* Initialzing engine
@@ -227423,7 +229054,7 @@ function setupItemLinkHandler(instance) {
 		if (!link || tipTagId(link.getAttribute("data-item")) !== null) return;
 		const match = link.getAttribute("data-item");
 		const item = DB.parseItemLink(match);
-		if (item) __vitePreload(() => Promise.resolve().then(() => (init_ItemInfo(), ItemInfo_exports)).then((m) => {
+		if (item) __vitePreloadThunk(() => Promise.resolve().then(() => (init_ItemInfo(), ItemInfo_exports)).then((m) => () => {
 			const ItemInfo = m.default;
 			ItemInfo.append();
 			ItemInfo.uid = item.ITID;
@@ -227500,6 +229131,9 @@ var init_WhisperBox = __esmMin((() => {
 	init_TipTag();
 	init_TextLinks();
 	init_preload_helper();
+	/**
+	* @var {GUIComponent} WhisperBox
+	*/
 	WhisperBox = new GUIComponent("WhisperBox", WhisperBox_default);
 	WhisperBox.render = () => WhisperBox_default$1;
 	/**
@@ -227608,7 +229242,7 @@ var init_WhisperBox = __esmMin((() => {
 		const root = instance.getRoot();
 		instance._contentEl = root.querySelector(".content");
 		instance._inputEl = root.querySelector(".input-whisper");
-		__vitePreload(() => Promise.resolve().then(() => (init_Friends(), Friends_exports)).then((Friends) => {
+		__vitePreloadThunk(() => Promise.resolve().then(() => (init_Friends(), Friends_exports)).then((Friends) => () => {
 			const isFriend = Friends && Friends.default.isFriend ? Friends.default.isFriend(nickname) : false;
 			const titleEl = root.querySelector(".title");
 			if (titleEl) titleEl.textContent = `With ${nickname}${isFriend ? " (Friend)" : ""}`;
@@ -227728,6 +229362,9 @@ var init_PartyHelper = __esmMin((() => {
 	init_PartyHelper$2();
 	init_PartyHelper$1();
 	init_WhisperBox();
+	/**
+	* Create Component
+	*/
 	PartyHelper = new GUIComponent("PartyHelper", PartyHelper_default$1);
 	/**
 	* Window type constants
@@ -227738,6 +229375,9 @@ var init_PartyHelper = __esmMin((() => {
 		INVITE: 2,
 		FRIEND_SETUP: 3
 	};
+	/**
+	* Current window type
+	*/
 	_type$5 = PartyHelper.Type.CREATE;
 	/**
 	* Render HTML
@@ -228032,6 +229672,9 @@ var init_PartyHelper = __esmMin((() => {
 	PartyHelper.onInvite = function onInvite() {};
 	PartyHelper.onSetupUpdate = function onSetUpUpdate() {};
 	PartyHelper.mouseMode = GUIComponent.MouseMode.STOP;
+	/**
+	* Export component
+	*/
 	PartyHelper_default = UIManager.addComponent(PartyHelper);
 }));
 // src/UI/Components/PartyFriends/PartyMemberExternal/PartyMemberExternal.html?raw
@@ -228057,6 +229700,9 @@ var init_ContextMenu = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
 	init_ContextMenu$1();
+	/**
+	* Create Component
+	*/
 	ContextMenu = new GUIComponent("ContextMenu", ContextMenu_default$1);
 	/**
 	* Render HTML
@@ -228121,6 +229767,9 @@ var init_ContextMenu = __esmMin((() => {
 	ContextMenu.nextGroup = function nextGroup() {
 		this.getRoot().querySelector(".menu").appendChild(document.createElement("hr"));
 	};
+	/**
+	* Create component and export it
+	*/
 	ContextMenu_default = UIManager.addComponent(ContextMenu);
 }));
 // src/UI/Components/SkillTargetSelection/SkillTargetSelection.html?raw
@@ -228260,6 +229909,9 @@ var init_SkillTargetSelection = __esmMin((() => {
 	init_PartyFriends();
 	init_SkillTargetSelection$2();
 	init_SkillTargetSelection$1();
+	/**
+	* Create component
+	*/
 	SkillTargetSelection = new GUIComponent("SkillTargetSelection", SkillTargetSelection_default$1);
 	SkillTargetSelection.render = () => SkillTargetSelection_default$2;
 	/**
@@ -228287,7 +229939,13 @@ var init_SkillTargetSelection = __esmMin((() => {
 		PET: 64,
 		HOMUN: 128
 	};
+	/**
+	* @var {number} target type (see constants)
+	*/
 	_flag = 0;
+	/**
+	* @var {object} last position used to render the skill level indicator
+	*/
 	_skillLevelPosition = {
 		x: NaN,
 		y: NaN
@@ -228412,6 +230070,9 @@ var init_SkillTargetSelection = __esmMin((() => {
 	*/
 	SkillTargetSelection.onUseSkillToId = function onUseSkillToId() {};
 	SkillTargetSelection.onUseSkillToPos = function onUseSkillToPos() {};
+	/**
+	* Create component and return it
+	*/
 	SkillTargetSelection_default = UIManager.addComponent(SkillTargetSelection);
 }));
 // src/UI/Components/PartyFriends/PartyFriendsV1/PartyFriendsV1.html?raw
@@ -228430,6 +230091,9 @@ var init_PartyFriendsV1 = __esmMin((() => {
 	init_PartyFriendsCommon();
 	init_PartyFriendsV1$2();
 	init_PartyFriendsV1$1();
+	/**
+	* Export
+	*/
 	PartyFriendsV1_default = createPartyFriends({
 		name: "PartyFriendsV1",
 		htmlText: PartyFriendsV1_default$2,
@@ -228568,6 +230232,9 @@ var init_Rodex$1 = __esmMin((() => {
 	init_GUIComponent();
 	init_Rodex$3();
 	init_Rodex$2();
+	/**
+	* Create Component
+	*/
 	Rodex = new GUIComponent("Rodex", Rodex_default$1);
 	/**
 	* Store Rodex items
@@ -228600,6 +230267,9 @@ var init_Rodex$1 = __esmMin((() => {
 		6: "basic_interface/rodexsystem/renewal/icon_zeny_n_item.bmp",
 		12: "basic_interface/rodexsystem/renewal/icon_zeny_n_item.bmp"
 	};
+	/**
+	* @var {Preferences} structure
+	*/
 	_preferences$43 = Preferences.get("Rodex", {
 		x: 350,
 		y: 350,
@@ -228775,6 +230445,9 @@ var init_Rodex$1 = __esmMin((() => {
 	Rodex.onKeyDown = function onKeyDown(event) {
 		if ((event.which === KEYS.ESCAPE || event.key === "Escape") && this._host && this._host.style.display !== "none") this.toggle();
 	};
+	/**
+	* Create component and export it
+	*/
 	Rodex_default = UIManager.addComponent(Rodex);
 }));
 // src/UI/Components/PartyFriends/PartyMemberExternal/PartyMemberExternal.js
@@ -228862,6 +230535,9 @@ var init_PartyMemberExternal = __esmMin((() => {
 	init_SessionStorage();
 	init_WhisperBox();
 	init_PartyFriends();
+	/**
+	* Create Component
+	*/
 	PartyMemberExternal = new GUIComponent("PartyMemberExternal", PartyMemberExternal_default$1);
 	/**
 	* Render HTML
@@ -229020,6 +230696,9 @@ var init_PartyMemberExternal = __esmMin((() => {
 		const root = _root$20(this);
 		if (root) updateCanvasLife(root, hp, maxhp);
 	};
+	/**
+	* Exports
+	*/
 	PartyMemberExternal_default = UIManager.addComponent(PartyMemberExternal);
 }));
 // src/UI/Components/Mail/Mail.html?raw
@@ -229447,6 +231126,9 @@ var init_Mail$1 = __esmMin((() => {
 	init_Elements();
 	init_Mail$3();
 	init_Mail$2();
+	/**
+	* Create Component
+	*/
 	Mail = new GUIComponent("Mail", Mail_default$1);
 	/**
 	* Store Mail items
@@ -229460,6 +231142,9 @@ var init_Mail$1 = __esmMin((() => {
 	* know which page is current
 	*/
 	Mail.page = 0;
+	/**
+	* @var {Preferences} structure
+	*/
 	_preferences$42 = Preferences.get("Mail", {
 		x: 0,
 		y: 172,
@@ -229720,6 +231405,9 @@ var init_Mail$1 = __esmMin((() => {
 	Mail.parseMailSend = function parseMailSend() {};
 	Mail.openMail = function openMail() {};
 	Mail.replyMail = function replyMail() {};
+	/**
+	* Create component and export it
+	*/
 	Mail_default = UIManager.addComponent(Mail);
 }));
 // src/UI/Components/AdventurerAgency/AgencyService.js
@@ -229755,6 +231443,9 @@ var FAILED, AgencyService;
 var init_AgencyService = __esmMin((() => {
 	init_Configs();
 	init_SessionStorage();
+	/**
+	* Answers the client gives up on (AGENCY_RESPONSE_UNKNOWN_2 and _3)
+	*/
 	FAILED = [2, 3];
 	AgencyService = {
 		/**
@@ -230219,15 +231910,30 @@ var AGENCY_PATH, _images$6, _canvas$1, BASIC_FACES, ROLES, PURPOSES;
 var init_AgencyWidgets = __esmMin((() => {
 	init_DBManager();
 	init_Client();
+	/**
+	* The agency's bitmaps
+	*/
 	AGENCY_PATH = "uiadventureragency/";
+	/**
+	* Bitmaps loaded so far, by path
+	*/
 	_images$6 = {};
+	/**
+	* Width of a text in the windows' font
+	*/
 	_canvas$1 = document.createElement("canvas").getContext("2d");
+	/**
+	* Basic button bitmaps by state
+	*/
 	BASIC_FACES = {
 		normal: "out",
 		hover: "over",
 		down: "press",
 		disabled: "disable"
 	};
+	/**
+	* The roles, in the order the client lays them out
+	*/
 	ROLES = [
 		{
 			key: "tanker",
@@ -230250,6 +231956,9 @@ var init_AgencyWidgets = __esmMin((() => {
 			msg: 3508
 		}
 	];
+	/**
+	* The purposes a party is listed for
+	*/
 	PURPOSES = [
 		3377,
 		3360,
@@ -230300,6 +232009,9 @@ var init_AgencyRegister = __esmMin((() => {
 	init_AgencyRegister$2();
 	init_AgencyCommon();
 	init_AgencyRegister$1();
+	/**
+	* Client message ids
+	*/
 	MSI$23 = {
 		LEVEL: 408,
 		JOB: 504,
@@ -230316,7 +232028,13 @@ var init_AgencyRegister = __esmMin((() => {
 	};
 	AgencyRegister = new GUIComponent("AgencyRegister", AgencyCommon_default + AgencyRegister_default$1);
 	AgencyRegister.render = () => AgencyRegister_default$2;
+	/**
+	* Controls built by init
+	*/
 	_controls$1 = null;
+	/**
+	* Where the window was last left
+	*/
 	_position$6 = null;
 	AgencyRegister.init = function init() {
 		const root = this.getRoot();
@@ -230478,6 +232196,9 @@ var init_AgencyApply = __esmMin((() => {
 	init_AgencyApply$2();
 	init_AgencyCommon();
 	init_AgencyApply$1();
+	/**
+	* Client message ids
+	*/
 	MSI$22 = {
 		YOU_ARE_ALREADY_IN_PARTY: 79,
 		LEVEL: 408,
@@ -230494,7 +232215,13 @@ var init_AgencyApply = __esmMin((() => {
 	};
 	AgencyApply = new GUIComponent("AgencyApply", AgencyCommon_default + AgencyApply_default$1);
 	AgencyApply.render = () => AgencyApply_default$2;
+	/**
+	* The listing shown
+	*/
 	_info = null;
+	/**
+	* Where the window was last left
+	*/
 	_position$5 = null;
 	AgencyApply.init = function init() {
 		const root = this.getRoot();
@@ -230723,6 +232450,9 @@ var init_AdventurerAgency = __esmMin((() => {
 	init_AdventurerAgency$2();
 	init_AgencyCommon();
 	init_AdventurerAgency$1();
+	/**
+	* Client message ids
+	*/
 	MSI$21 = {
 		PARTY_RECRUIT_ERROR: 2047,
 		CLOSE: 3045,
@@ -230739,13 +232469,28 @@ var init_AdventurerAgency = __esmMin((() => {
 	ROWS$3 = 10;
 	AdventurerAgency = new GUIComponent("AdventurerAgency", AgencyCommon_default + AdventurerAgency_default$1);
 	AdventurerAgency.render = () => AdventurerAgency_default$2;
+	/**
+	* Page shown, of how many, and whether it is a search's
+	*/
 	_page$3 = 1;
 	_totalPages = 1;
 	_searching$1 = false;
+	/**
+	* @var {object|null} the filter of the search on show, for the arrows
+	*/
 	_filter = null;
+	/**
+	* The listing in each row, and the player's own
+	*/
 	_rows$2 = [];
 	_own = null;
+	/**
+	* Controls built by init
+	*/
 	_controls = null;
+	/**
+	* Where the window was last left
+	*/
 	_position$4 = null;
 	AdventurerAgency.init = function init() {
 		const root = this.getRoot();
@@ -232582,6 +234327,9 @@ var init_PartyFriendsV0 = __esmMin((() => {
 	init_PartyFriendsCommon();
 	init_PartyFriendsV0$2();
 	init_PartyFriendsV0$1();
+	/**
+	* Storing Requirement
+	*/
 	PartyFriendsV0_default = createPartyFriends({
 		name: "PartyFriendsV0",
 		htmlText: PartyFriendsV0_default$2,
@@ -232666,6 +234414,12 @@ var init_GuildCompanion = __esmMin((() => {
 	_mode = "create";
 	GuildCompanion.onRequestCreateGuild = function onRequestCreateGuild() {};
 	GuildCompanion.onRequestBreakGuild = function onRequestBreakGuild() {};
+	/**
+	* The caption and the field label, all that differs between the two modes
+	*
+	* That is also all the client varies - one window, one mode flag.
+	* @see docs/reference/guild/create-disband-dialogs.md
+	*/
 	MODE_STRINGS = {
 		create: {
 			title: [2076, "Create Guild"],
@@ -232923,6 +234677,9 @@ var init_SkillDelayInfo = __esmMin((() => {
 	init_Elements();
 	init_SkillDelayInfo$2();
 	init_SkillDelayInfo$1();
+	/**
+	* Client message ids
+	*/
 	MSI$20 = {
 		SECOND: ["MSI_SECOND", 1808],
 		DISABLE_FIXEDCASTING_REDUCTION: ["MSI_SKILL_DELAY_FLAG_DISABLE_FIXEDCASTING_REDUCTION", 4329],
@@ -233262,12 +235019,22 @@ var init_SkillDescription = __esmMin((() => {
 	init_SkillDescription$1();
 	init_Elements();
 	init_TextMarkup();
+	/**
+	* Whitelist of allowed HTML tags in skill descriptions
+	*/
 	_allowedTags = /* @__PURE__ */ new Set([
 		"font",
 		"i",
 		"b"
 	]);
+	/**
+	* A line that applies to one job only starts with that job's id, right
+	* before its colour code: "16^CC3399Requirement: Seismic Weapon 1".
+	*/
 	_jobLineReg = /^(\d+)(?=\^[a-fA-F0-9]{6})/;
+	/**
+	* Create Component
+	*/
 	SkillDescription$1 = new GUIComponent("SkillDescription", SkillDescription_default$1);
 	SkillDescription$1.render = () => SkillDescription_default$2;
 	/**
@@ -233334,6 +235101,9 @@ var init_SkillDescription = __esmMin((() => {
 		this._host.style.top = `${Math.min(Mouse.screen.y + 10, Renderer.height - hostHeight)}px`;
 		this._host.style.left = `${Math.min(Mouse.screen.x + 10, Renderer.width - hostWidth)}px`;
 	};
+	/**
+	* Create component and export it
+	*/
 	SkillDescription_default = UIManager.addComponent(SkillDescription$1);
 }));
 // src/UI/Components/Guild/Guild.html?raw
@@ -234411,9 +236181,22 @@ var init_Guild$1 = __esmMin((() => {
 	init_WinStats();
 	init_Configs();
 	init_UI();
+	/**
+	* Access mask not received yet, which is the client's own sentinel for it
+	* @see docs/reference/guild/member-view.md
+	*/
 	ACCESS_UNKNOWN = -1;
+	/**
+	* The two menus whose answer carries the grade names, and which therefore drop
+	* whatever the members tab has queued
+	* @see docs/reference/guild/grade-change.md
+	*/
 	TAB_MEMBERS = 1;
 	TAB_POSITIONS = 2;
+	/**
+	* The Info tab's cells, split by what an empty window shows in each
+	* @see docs/reference/guild/member-view.md
+	*/
 	INFO_BLANK_CELLS = [
 		".name .value",
 		".level .value",
@@ -234428,6 +236211,9 @@ var init_Guild$1 = __esmMin((() => {
 		".members .maxMember",
 		".tax .value"
 	];
+	/**
+	* Flags to check access
+	*/
 	AccessTypeBit = {
 		0: 0,
 		1: 1,
@@ -234437,6 +236223,9 @@ var init_Guild$1 = __esmMin((() => {
 		5: 64,
 		6: 128
 	};
+	/**
+	* Create Component
+	*/
 	Guild = new GUIComponent("Guild", Guild_default$1);
 	Guild.render = () => Guild_default$2;
 	_notice = {
@@ -234463,6 +236252,14 @@ var init_Guild$1 = __esmMin((() => {
 	_guildAccess = ACCESS_UNKNOWN;
 	_accessRequested = false;
 	_hasMemo = false;
+	/**
+	* This window's deployment settings, under the `guild` config key.
+	*
+	* @property {string} memberListSort - 'never' | 'checkbox' | 'always'
+	* @property {boolean} showLastLogin - draw the access date under each member
+	* @property {boolean} showTendency - draw the legacy tendency chart
+	* @property {boolean} showTaxPoint - draw the legacy Tax Point line
+	*/
 	GUILD_CONFIG = {
 		memberListSort: "always",
 		showLastLogin: false,
@@ -235276,6 +237073,7 @@ var init_Guild$1 = __esmMin((() => {
 	Guild.invalidateAccess = function invalidateAccess() {
 		Guild.setAccess(ACCESS_UNKNOWN);
 	};
+	/** Side of the scratch canvas the portrait is drawn into before being cropped. */
 	PORTRAIT_BOX = 96;
 	renderMemberFaces = (function renderMemberFacesClosure() {
 		let lastTick = 0;
@@ -235499,12 +237297,21 @@ var init_Bank$1 = __esmMin((() => {
 	init_NpcBox();
 	init_NpcMenu();
 	init_InputBox();
+	/**
+	* Create Component
+	*/
 	Bank = new GUIComponent("Bank", Bank_default$1);
 	/**
 	* Render HTML
 	*/
 	Bank.render = () => Bank_default$2;
+	/**
+	* Max Int
+	*/
 	maxInt = 0x7fffffff;
+	/**
+	* @var {Preferences} structure
+	*/
 	_preferences$41 = Preferences.get("Bank", {
 		x: 230,
 		y: 295
@@ -235668,6 +237475,9 @@ var init_Bank$1 = __esmMin((() => {
 	Bank.mouseMode = GUIComponent.MouseMode.STOP;
 	Bank.captureKeyEvents = true;
 	Bank.needFocus = true;
+	/**
+	* Create component and export it
+	*/
 	Bank_default = UIManager.addComponent(Bank);
 }));
 // src/UI/Components/SoundOption/SoundOption.html?raw
@@ -235768,14 +237578,49 @@ var init_SoundOption = __esmMin((() => {
 // src/Renderer/FramePacer.js
 var SAMPLES$1, MIN_SAMPLES, MAX_INTERVAL, _intervals, _sorted, _count, _next, _lastTick, _frames, _framesLimit, FramePacer;
 var init_FramePacer = __esmMin((() => {
+	/**
+	* Renderer/FramePacer.js
+	*
+	* Frame limiter that paces to the display. requestAnimationFrame fires once per
+	* display refresh, so a limit that is not a whole divisor of the refresh rate
+	* can only be met by skipping some refreshes and not others: 60 fps on a 75 Hz
+	* display shows one frame in four for two refreshes, and frame times alternate
+	* between 13.3 and 26.7 ms. That reads as stutter, though the average is 60.
+	*
+	* A limit is a ceiling: players set one for heat and power, so it is never
+	* exceeded by more than the 1% that lets a 60.0x Hz display count as 60. The refresh interval is measured from the rAF timestamps, and when
+	* a whole number of refreshes per frame gives a rate at or under the limit and
+	* within 10% of it, every frame lasts that many refreshes: 60 on 60 or 120 Hz
+	* is an even 60, 60 on 165 Hz an even 55, 30 on 60 Hz an even 30. When none
+	* does (60 on 75 Hz would be 37.5, on 144 Hz 48), the limit is applied by time,
+	* as before: the cap holds, unevenly. A display rate under the limit is used
+	* as it is, every refresh.
+	*
+	* Until enough refreshes have been seen, or when the rAF rate is not steady
+	* (a hidden tab, a fallback timer), the limit is also applied by time.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
+	/**
+	* rAF intervals kept to estimate the refresh interval
+	*/
 	SAMPLES$1 = 31;
+	/**
+	* Intervals needed before the estimate is used
+	*/
 	MIN_SAMPLES = 8;
+	/**
+	* Intervals longer than this (ms) are not refreshes (a hidden tab, a stall)
+	*/
 	MAX_INTERVAL = 100;
 	_intervals = new Float32Array(SAMPLES$1);
 	_sorted = new Float32Array(SAMPLES$1);
 	_count = 0;
 	_next = 0;
 	_lastTick = 0;
+	/**
+	* Refreshes per frame that next() last chose, and for which limit
+	*/
 	_frames = 0;
 	_framesLimit = 0;
 	FramePacer = class FramePacer {
@@ -235916,11 +237761,20 @@ var init_FPS = __esmMin((() => {
 	init_Elements();
 	init_FPS$2();
 	init_FPS$1();
+	/**
+	* Create Component
+	*/
 	FPS = new GUIComponent("FPS", FPS_default$1);
 	FPS.render = () => FPS_default$2;
+	/** @type {number} */
 	_maxFPSRegistered = 0;
+	/** @type {number} */
 	_minFPSRegistered = 1e400;
+	/** @type {function} */
 	_tickFn = null;
+	/**
+	* @var {Preferences} Graphics
+	*/
 	_preferences$39 = Preferences.get("FPS", {
 		show: false,
 		x: 100,
@@ -236029,11 +237883,23 @@ var init_FPS = __esmMin((() => {
 		_preferences$39.save();
 		if (this._host.style.display !== "none") this.focus();
 	};
+	/**
+	* Create component and export it
+	*/
 	FPS_default = UIManager.addComponent(FPS);
 }));
 // src/Core/Context.js
 var Context;
 var init_Context = __esmMin((() => {
+	/**
+	* Core/Context.js
+	*
+	* Application Context
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
 	Context = class Context {
 		/**
 		* Get Informations about current Context
@@ -236313,7 +238179,13 @@ var init_GraphicsOption = __esmMin((() => {
 	init_GraphicsOption$2();
 	init_GraphicsOption$1();
 	init_MemoryManager();
+	/**
+	* Create Component
+	*/
 	GraphicsOption = new GUIComponent("GraphicsOption", GraphicsOption_default$1);
+	/**
+	* @var {Preferences} Graphics
+	*/
 	_preferences$38 = Preferences.get("GraphicsOption", {
 		x: 300,
 		y: 300
@@ -236424,6 +238296,9 @@ var init_GraphicsOption = __esmMin((() => {
 	};
 	GraphicsOption.needFocus = true;
 	GraphicsOption.mouseMode = GUIComponent.MouseMode.STOP;
+	/**
+	* Create component and export it
+	*/
 	GraphicsOption_default = UIManager.addComponent(GraphicsOption);
 }));
 // src/UI/Components/ShortCutOption/ShortCutOption.html?raw
@@ -236620,6 +238495,9 @@ var init_ShortCutOption = __esmMin((() => {
 	ShortCuts$1 = ShortCutPreferences.ShortCuts;
 	ShortCutsTemp = {};
 	ShortCutOption.isCapturing = false;
+	/**
+	* @var {Preferences} structure
+	*/
 	_preferences$37 = Preferences.get("ShortCutOption", {
 		x: 300,
 		y: 300
@@ -236871,6 +238749,9 @@ var init_Escape = __esmMin((() => {
 	init_ShortCutOption();
 	init_Escape$2();
 	init_Escape$1();
+	/**
+	* Create Escape window component
+	*/
 	Escape = new GUIComponent("Escape", Escape_default$1);
 	/**
 	* Render HTML
@@ -236948,6 +238829,9 @@ var init_Escape = __esmMin((() => {
 			} else hideMenu();
 		}
 	};
+	/**
+	* @var {object|null} the save point question while it is open
+	*/
 	_savePointPrompt = null;
 	/**
 	* Show death menu (called when player dies)
@@ -236994,6 +238878,9 @@ var init_Escape = __esmMin((() => {
 	Escape.onCharSelectionRequest = function onCharSelectionRequest() {};
 	Escape.mouseMode = GUIComponent.MouseMode.STOP;
 	Escape.needFocus = true;
+	/**
+	* Create component and export it
+	*/
 	Escape_default = UIManager.addComponent(Escape);
 }));
 // src/UI/Components/HotkeyGuide/HotkeyGuideKeys.js
@@ -237122,11 +239009,26 @@ function keyPieces(key) {
 }
 var ALIGN, MSI_NAMES, RESERVED_KEYS, LABELS$1, KEY_ALIASES, MODIFIERS, ESCAPE, ENTRIES;
 var init_HotkeyGuideKeys = __esmMin((() => {
+	/**
+	* UI/Components/HotkeyGuide/HotkeyGuideKeys.js
+	*
+	* The keyboard the hotkey guide draws and the
+	* eighteen actions under it, read from roBrowser's own key settings.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
+	/**
+	* Where a label's text sits in its key
+	*/
 	ALIGN = Object.freeze({
 		LEFT: 0,
 		RIGHT: 2,
 		CENTER: 6
 	});
+	/**
+	* The MSI names of the messages the guide shows, so clients
+	* whose msgstringtable.csv numbers its rows differently still find them
+	*/
 	MSI_NAMES = Object.freeze({
 		103: "MSI_PARTY",
 		104: "MSI_EQUIPED_ITEM",
@@ -237158,12 +239060,24 @@ var init_HotkeyGuideKeys = __esmMin((() => {
 		3148: "MSI_HOTKEY_SETTING",
 		3225: "MSI_MAKE_CHAT_ROOM"
 	});
+	/**
+	* Keys the chat box keeps for itself before any shortcut sees them (chat
+	* history, chat height, sending), whatever modifiers are held: a shortcut
+	* bound to one of them never runs, so the guide does not offer it
+	*/
 	RESERVED_KEYS = Object.freeze([
 		13,
 		38,
 		40,
 		121
 	]);
+	/**
+	* Key labels by virtual key code: text, then the key [x, y, align, width,
+	* padding, height] and, for Shift and Enter, the other key of the same name.
+	* The client keeps its arrows and the menu key as CP949 symbols, which the
+	* English client prints as '<', '^', 'v', '>' and nothing; these are the
+	* symbols themselves. The Hanja key's text is a message (MSI_CHINESE_CHARACTER).
+	*/
 	LABELS$1 = Object.freeze({
 		8: ["←", [
 			528,
@@ -237980,16 +239894,30 @@ var init_HotkeyGuideKeys = __esmMin((() => {
 			36
 		]]
 	});
+	/**
+	* Firefox's key codes for the keys Chrome and Windows number otherwise
+	*/
 	KEY_ALIASES = Object.freeze({
 		59: 186,
 		61: 187,
 		173: 189
 	});
+	/**
+	* The modifier keys, in the order the text names them
+	*/
 	MODIFIERS = Object.freeze([
 		["ctrl", 17],
 		["alt", 18],
 		["shift", 16]
 	]);
+	/**
+	* The actions under the keyboard, three columns of six (message id, and
+	* the roBrowser shortcut that does the same). The client reads its own
+	* hotkeys 47, 1, 2, 9, 5, 10, 3, 8, 42, -, 46, 38, 51, 49, 6, 37, 17, 12;
+	* those roBrowser has no key for (navigation, replay, mail, cash shop)
+	* read "Non" as the client writes an unbound one. The options window is
+	* always Esc.
+	*/
 	ESCAPE = "ESCAPE";
 	ENTRIES = Object.freeze([
 		[105, "WinStats"],
@@ -238077,14 +240005,19 @@ var init_HotkeyGuide = __esmMin((() => {
 	init_Elements();
 	init_HotkeyGuide$2();
 	init_HotkeyGuide$1();
+	/**
+	* Client message ids
+	*/
 	MSI$19 = {
 		OPTION: 3129,
 		CLOSE: 3045,
 		ZOOM_IN: 3132,
 		ZOOM_OUT: 3133
 	};
+	/** The window's size */
 	WIDTH$14 = 934;
 	HEIGHT$21 = 498;
+	/** The button skins, by state */
 	SKINS = {
 		out: [
 			"btn_out_left",
@@ -238102,6 +240035,7 @@ var init_HotkeyGuide = __esmMin((() => {
 			"btn_press_right"
 		]
 	};
+	/** The bitmaps the keys are drawn with */
 	KEY_BITMAPS = [
 		"hotkey_guide/bt_keyboard.bmp",
 		"hotkey_guide/bt_enter2.bmp",
@@ -238109,11 +240043,19 @@ var init_HotkeyGuide = __esmMin((() => {
 		"hotkey_guide/bt_mid.bmp",
 		"hotkey_guide/bt_right.bmp"
 	];
+	/**
+	* A message by its MSI name, or by id where the client has no names
+	*
+	* @param {number} id
+	* @return {string}
+	*/
 	message$4 = (id) => MSI_NAMES[id] ? DB.getClientMessage(MSI_NAMES[id], id, "") : DB.getMessage(id, "");
 	HotkeyGuide = new GUIComponent("HotkeyGuide", HotkeyGuide_default$1);
 	HotkeyGuide.render = () => HotkeyGuide_default$2;
 	HotkeyGuide.captureKeyEvents = true;
+	/** The entries' keys, as last read */
 	_entries$2 = [];
+	/** Bitmap URLs by interface path */
 	_bitmaps$5 = /* @__PURE__ */ new Map();
 	HotkeyGuide.init = function init() {
 		const root = this.getRoot();
@@ -238327,8 +240269,14 @@ var init_CheckAttendance = __esmMin((() => {
 	init_CheckAttendance$1();
 	init_ChatBox();
 	init_Elements();
+	/**
+	* Create Component
+	*/
 	CheckAttendance = new GUIComponent("CheckAttendance", CheckAttendance_default$1);
 	CheckAttendance.render = () => CheckAttendance_default$2;
+	/**
+	* @var {Preferences} structure
+	*/
 	_preferences$36 = Preferences.get("CheckAttendance", {
 		x: 200,
 		y: 200
@@ -238465,6 +240413,9 @@ var init_CheckAttendance = __esmMin((() => {
 	CheckAttendance.onClose = function onClose() {
 		CheckAttendance._host.style.display = "none";
 	};
+	/**
+	* Export
+	*/
 	CheckAttendance_default = UIManager.addComponent(CheckAttendance);
 }));
 // src/UI/Components/ChatRoomCreate/ChatRoomCreate.html?raw
@@ -238514,6 +240465,9 @@ var init_ChatRoomCreate = __esmMin((() => {
 	init_NpcBox();
 	init_NpcMenu();
 	init_InputBox();
+	/**
+	* Create Component
+	*/
 	ChatRoomCreate = new GUIComponent("ChatRoomCreate", ChatRoomCreate_default$1);
 	/**
 	* Render HTML
@@ -238537,6 +240491,9 @@ var init_ChatRoomCreate = __esmMin((() => {
 	* @var {string} password
 	*/
 	ChatRoomCreate.password = "";
+	/**
+	* @var {Preference} structure to save
+	*/
 	_preferences$35 = Preferences.get("ChatRoomCreate", {
 		x: 480,
 		y: 200,
@@ -238675,6 +240632,9 @@ var init_ChatRoomCreate = __esmMin((() => {
 	ChatRoomCreate.captureKeyEvents = true;
 	ChatRoomCreate.needFocus = true;
 	ChatRoomCreate.editMode = false;
+	/**
+	* Create component and export it
+	*/
 	ChatRoomCreate_default = UIManager.addComponent(ChatRoomCreate);
 }));
 // src/UI/TouchDrag.js
@@ -240640,6 +242600,9 @@ var init_QuestWindow = __esmMin((() => {
 		show: false,
 		showwindow: true
 	}, 1);
+	/**
+	* Create Component
+	*/
 	QuestWindow = new GUIComponent("QuestWindow", QuestWindow_default$1);
 	QuestWindow.render = () => QuestWindow_default$2;
 	/**
@@ -240694,6 +242657,9 @@ var init_QuestWindow = __esmMin((() => {
 		const ul = root.querySelector(".quest-window-ul");
 		if (ul) ul.insertAdjacentHTML("beforeend", `<li class="quest-window-li"> <div class="quest-window-li-title">${title}</div> <div class="quest-window-li-summary">${summary}</div> <div class="quest-window-li-monster"><ul>${list}</ul></div> </li>`);
 	};
+	/**
+	* Export
+	*/
 	QuestWindow_default = UIManager.addComponent(QuestWindow);
 }));
 // src/UI/Components/Quest/Quest/Quest.html?raw
@@ -244161,6 +246127,13 @@ function wrapRichText$1(text, width) {
 }
 var CLIENT_FONT, COLOR_CODE, COLOR_CODES, _context, _widths;
 var init_TextWrap = __esmMin((() => {
+	/**
+	* UI/GUI/TextWrap.js
+	*
+	* Text measured and wrapped as the client's windows do it: "Gulim" text at
+	* height 12, which an English client draws in Arial, each character's GDI
+	* advance a whole pixel.
+	*/
 	CLIENT_FONT = "12px Arial, 'Liberation Sans', Arimo, sans-serif";
 	COLOR_CODE = /^\^[0-9A-Fa-f]{6}/;
 	COLOR_CODES = /\^[0-9A-Fa-f]{6}/g;
@@ -244341,6 +246314,17 @@ function hitTestTab(y, selectedGroup, subCount, scrollPos) {
 }
 var ACHIEVEMENT_TABS, TAB$3, LIST_MODE, PROGRESS, AchievementTable$1;
 var init_AchievementData = __esmMin((() => {
+	/**
+	* UI/Components/Achievement/AchievementData.js
+	*
+	* The client's achievement data (filled by achievement_list.lub's
+	* main() through InsertAchieveInfo, InsertAchieveResource, InsertAchieveReward*,
+	* InsertAchieveUIType and SetAchieveIDByTab), the player's records
+	* and what the windows compute from them.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
+	/** The achievement window's groups and their subs, by message id */
 	ACHIEVEMENT_TABS = [
 		{
 			msg: 2656,
@@ -244386,20 +246370,26 @@ var init_AchievementData = __esmMin((() => {
 			subs: []
 		}
 	];
+	/** The achievement window's tab sizes */
 	TAB$3 = {
 		WIDTH: 102,
 		GROUP_HEIGHT: 40,
 		SUB_HEIGHT: 26,
 		VISIBLE_SUBS: 3
 	};
+	/** Achievement mode of the achievement upper window's radio buttons */
 	LIST_MODE = {
 		ALL: 0,
 		INCOMPLETE: 1
 	};
+	/** The achievement's progress mode (the UI type's type) */
 	PROGRESS = {
 		CHECK: 0,
 		COUNT: 1
 	};
+	/**
+	* The achievements by id and the tabs they are listed in
+	*/
 	AchievementTable$1 = class {
 		/**
 		* @param {object} rows - achievement_tbl
@@ -244524,6 +246514,7 @@ function toggleExpanded(id) {
 var _tracked;
 var init_AchievementTracking = __esmMin((() => {
 	init_AchievementData();
+	/** @type {Array<{id: number, completed: number, title: string, objectives: Array, expanded: boolean}>} */
 	_tracked = [];
 }));
 // src/UI/Components/Achievement/AchScrollBar.js
@@ -244907,6 +246898,7 @@ var init_Achievement$1 = __esmMin((() => {
 		THE_WHOLE: 3106,
 		INCOMPLETE: 3107
 	};
+	/** COLORREF 0xBBGGRR as CSS */
 	COLOR$10 = {
 		TEXT: "#3952A5",
 		DATE: "#A55A63",
@@ -244922,6 +246914,7 @@ var init_Achievement$1 = __esmMin((() => {
 		SUMMARY_LINK: "#367899",
 		TRACING_FULL: "#FFFF64"
 	};
+	/** The gauge bar: the default colours, and the ones the lists and summary give it */
 	GAUGE_DEFAULT = {
 		bar: "#527BCE",
 		background: "#FFFFFF",
@@ -244934,6 +246927,7 @@ var init_Achievement$1 = __esmMin((() => {
 		outer: "#FFFFFF",
 		inner: "#96A8DA"
 	};
+	/** The list: created at 320 x 405, 5 */
 	LIST$1 = {
 		WIDTH: 320,
 		HEIGHT: 405,
@@ -244941,6 +246935,7 @@ var init_Achievement$1 = __esmMin((() => {
 		ROW_HEIGHT: 81,
 		SCROLL_WIDTH: 11
 	};
+	/** The text box's line height */
 	TV_LINE_HEIGHT = 18;
 	_bitmaps$4 = {};
 	AchievementComponent = class extends GUIComponent {
@@ -245986,7 +247981,13 @@ var init_Reputation = __esmMin((() => {
 	init_Elements();
 	init_Reputation$2();
 	init_Reputation$1();
+	/**
+	* Create Component
+	*/
 	Reputation = new GUIComponent("Reputation", Reputation_default$1);
+	/**
+	* @var {Preferences} Window preferences
+	*/
 	_preferences$33 = Preferences.get("Reputation", {
 		x: 400,
 		y: 200,
@@ -246110,6 +248111,9 @@ var init_Reputation = __esmMin((() => {
 	*/
 	Network.hookPacket(PACKET.ZC.REPUTE_INFO, onReputeInfo);
 	Network.hookPacket(PACKET.ZC_REPUTE_OPEN, onReputeOpen);
+	/**
+	* Create component and export it
+	*/
 	Reputation_default = UIManager.addComponent(Reputation);
 }));
 // src/Renderer/Effects/SnowWeather.js
@@ -247800,6 +249804,10 @@ var init_ScreenEffectManager = __esmMin((() => {
 	init_SpriteRenderer();
 	init_MapRenderer();
 	isMapflagEffect = false;
+	/**
+	* ScreenEffectManager Namespace
+	*/
+	/** the weather colour (a global: no map resets it) */
 	weatherColor = new Float32Array([
 		1,
 		1,
@@ -248228,6 +250236,9 @@ var init_StatusIcons = __esmMin((() => {
 	init_SessionStorage();
 	init_StatusIcons$2();
 	init_StatusIcons$1();
+	/**
+	* Create component
+	*/
 	StatusIcons = new GUIComponent("StatusIcons", StatusIcons_default$1);
 	StatusIcons.render = () => StatusIcons_default$2;
 	/**
@@ -248238,10 +250249,16 @@ var init_StatusIcons = __esmMin((() => {
 	* @var {boolean} do not focus this UI
 	*/
 	StatusIcons.needFocus = false;
+	/**
+	* @var {Object} status map by id, plus flat list for staggered iteration
+	*/
 	_status = {};
 	_statusList = [];
 	_cursor = 0;
 	_hoveredStatus = null;
+	/**
+	* @var {int} render wait time (ms per icon) and max icons checked per frame
+	*/
 	_render_time = 500;
 	MAX_PER_FRAME = 10;
 	TKM_ICON_OVERRIDE = {
@@ -248326,6 +250343,9 @@ var init_StatusIcons = __esmMin((() => {
 		loadStatusIcon(index);
 		ScreenEffectManager.parseStatus(index);
 	};
+	/**
+	* Create component and return it
+	*/
 	StatusIcons_default = UIManager.addComponent(StatusIcons);
 }));
 // src/UI/Components/EntryQueue/EntryQueueData.js
@@ -248496,6 +250516,9 @@ var init_EntryQueueData = __esmMin((() => {
 	init_DBManager();
 	init_TextWrap();
 	init_preload_helper();
+	/**
+	* Client message ids
+	*/
 	MSI$17 = Object.freeze({
 		MSG_REQUEST_JOINWAIT: 2099,
 		MSG_FULL: 2100,
@@ -248546,16 +250569,32 @@ var init_EntryQueueData = __esmMin((() => {
 		MSG_OVER_GUILDMEMBER: 2162,
 		LIST: 1539
 	});
+	/**
+	* Queue types of CZ_REQ_ENTRY_QUEUE_APPLY, by apply button
+	*/
 	APPLY_TYPE = Object.freeze({
 		INDIVIDUAL: 1,
 		PARTY: 2,
 		GUILD: 4
 	});
+	/**
+	* EnterCondType of EntryQueueList (ENTRYQUEUE_LEVEL_LIMIT_*)
+	*/
 	LEVEL_LIMIT = Object.freeze({
 		MAX: 1,
 		MIN: 2,
 		RANGE: 3
 	});
+	/**
+	* The entry queue's state: the queue picked in the list, whether an
+	* application stands, the battleground the server says it stands for and
+	* what its waiting window showed, and the lobby of the last call to the
+	* battle (ZC_NOTIFY_LOBBY_ADMISSION).
+	*
+	* The client keeps one `current` for both the list's selection and the
+	* application, so looking at another battleground while waiting renamed the
+	* one being waited for; here the application keeps its own.
+	*/
 	queueState = {
 		current: null,
 		ready: 0,
@@ -248564,6 +250603,9 @@ var init_EntryQueueData = __esmMin((() => {
 		lobbyName: "",
 		standby: null
 	};
+	/**
+	* The list, read once (as the client does when it starts)
+	*/
 	_list$5 = null;
 }));
 // src/UI/Components/EntryQueue/EntryQueueCommon.css?raw
@@ -248835,7 +250877,13 @@ var init_EntryQueue$1 = __esmMin((() => {
 	<ui-button class="apply" data-type="2" bg="battle_field/apply_party.bmp" hover="battle_field/apply_party_a.bmp" down="battle_field/apply_party_b.bmp"></ui-button>
 	<ui-button class="apply" data-type="4" bg="battle_field/apply_guild.bmp" hover="battle_field/apply_guild_a.bmp" down="battle_field/apply_guild_b.bmp"></ui-button>
 	<ui-button class="help" bg="battle_field/btn_help.bmp" hover="battle_field/btn_help_a.bmp" down="battle_field/btn_help_b.bmp"></ui-button>`);
+	/**
+	* The window's state
+	*/
 	_queues$1 = [];
+	/**
+	* The saved place: where it was left, (350, 150) when that is off screen
+	*/
 	_position$3 = null;
 	EntryQueue.init = function init() {
 		const root = this.getRoot();
@@ -249319,6 +251367,9 @@ var init_TipBox = __esmMin((() => {
 	init_Elements();
 	init_TipBox$2();
 	init_TipBox$1();
+	/**
+	* Client message ids
+	*/
 	MSI$16 = {
 		TIPBOX: [3238, "Tip Box"],
 		ENTER_THE_SEARCH_WORD: [3253, "Please enter a search word."],
@@ -249328,13 +251379,24 @@ var init_TipBox = __esmMin((() => {
 	};
 	WIDTH$13 = 480;
 	HEIGHT$20 = 365;
+	/** wrapPlainText's width for the title: 30 characters */
 	TITLE_WRAP = 30;
 	TipBox = new GUIComponent("TipBox", TipBox_default$1 + LINK_CSS);
 	TipBox.render = () => TipBox_default$2;
+	/**
+	* The client shows the tip box on the first map unless
+	* this was unticked (SHOWTIPSATSTARTUP, 1 when never saved)
+	*/
 	_preferences$32 = Preferences.get("TipBox", { showAtStartup: true }, 1);
+	/** The first map has been entered (the client checks it once) */
 	_startupChecked = false;
+	/** Interface bitmaps already loaded: path -> {uri, width, height} or null */
 	_bitmaps$3 = /* @__PURE__ */ new Map();
+	/** The client data _bitmaps came from (TipBoxManager.generation) */
 	_bitmapsGeneration = 0;
+	/**
+	* The page and tip state the window draws
+	*/
 	_root$15 = null;
 	_searching = false;
 	_previousEnabled = false;
@@ -249343,6 +251405,7 @@ var init_TipBox = __esmMin((() => {
 	_tagState = "normal";
 	_selectedResult = -1;
 	_frame$1 = 0;
+	/** the animations and the dots */
 	_animations$1 = [];
 	_dots = [];
 	_buildTime = 0;
@@ -249402,6 +251465,7 @@ var init_TipBox = __esmMin((() => {
 		});
 		q(".viewer").addEventListener("click", onLinkClick);
 	};
+	/** A chat line takes three tags at most */
 	MAX_TAGS = 3;
 	/**
 	* ID_CATCH_TIP_TAG: the tip as a tag at the end of the chat or whisper line
@@ -250212,12 +252276,26 @@ function isAtCell(position, cell) {
 }
 var TARGET$3, SEARCH, MSI$15, ROUTE_RESULT, MAP_ONLY_CELL, ROUTE_SCALE, ELEMENT_MESSAGE, RACE_MESSAGE;
 var init_NavigationWindowModel = __esmMin((() => {
+	/**
+	* UI/Components/Navigation/NavigationWindowModel.js
+	*
+	* What the navigation window shows, apart from the DOM:
+	* the search and its grouped lists, the
+	* selected target's lines, the texts above and below the map
+	* (destinationTitle, destinationText, routeText, selectedNodeText,
+	* subDestinationText) and the map projection (fitToSquare, mapCellToView,
+	* the route grid).
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
+	/** NAVIGATION_TARGET_*: also the list icon (1 map, 2 npc, 3 mob) */
 	TARGET$3 = {
 		CELL: 0,
 		MAP: 1,
 		NPC: 2,
 		MOB: 3
 	};
+	/** NAVIGATION_SEARCH_*: the combo's order (All, Map, NPC, Mob) */
 	SEARCH = {
 		ALL: 0,
 		MAP: 1,
@@ -250242,6 +252320,7 @@ var init_NavigationWindowModel = __esmMin((() => {
 		SEARCH_02: 3210,
 		DESTINATION: 3585
 	};
+	/** NAVIGATION_RESULT_*: the MSI_NAVIGATION_* line the client prints for it */
 	ROUTE_RESULT = {
 		FAIL_TARGET: 2297,
 		FAIL_ROUTE: 2298,
@@ -250252,8 +252331,13 @@ var init_NavigationWindowModel = __esmMin((() => {
 		SAME_TARGET: 2313,
 		HERE: 2314
 	};
+	/**
+	* The cell a navigation link gives for "the map, no cell": the client's link
+	* turns a missing cell into 1000, and its destination reads x == 1000 as the map
+	*/
 	MAP_ONLY_CELL = 1e3;
 	ROUTE_SCALE = 2.078125;
+	/** Navi_Mob attributes' element (the object's cell y >> 16 % 10) to its message */
 	ELEMENT_MESSAGE = {
 		1: MSI$15.PROPERTY1,
 		2: MSI$15.PROPERTY1 + 1,
@@ -250265,6 +252349,7 @@ var init_NavigationWindowModel = __esmMin((() => {
 		8: MSI$15.PROPERTY1 + 7,
 		9: MSI$15.PROPERTY1 + 8
 	};
+	/** race (attributes & 0xff) to its message */
 	RACE_MESSAGE = {
 		1: MSI$15.RACE1,
 		2: MSI$15.RACE1 + 1,
@@ -250307,8 +252392,20 @@ function isJobAllowed(job, code) {
 }
 var JOB_CODE_ALL_EXCEPT_NOVICE, JOB_CODE_ALL, JOB_GROUPS, JOB_CODES, jobCodes;
 var init_JobCodeForItem = __esmMin((() => {
+	/**
+	* DB/AdventureGuide/JobCodeForItem.js
+	*
+	* The client's job code for an item: the job code GetEquipJob gives an item
+	* (AdventureGuide/AvailableJobList.lub) names a set of jobs, made of job
+	* groups and single jobs. The numbers are the client's JT_* job ids, which
+	* are the server's.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
+	/** The job codes that name every job but the novices, and every job */
 	JOB_CODE_ALL_EXCEPT_NOVICE = 0xffffe;
 	JOB_CODE_ALL = 0xfffff;
+	/** Group -> jobs */
 	JOB_GROUPS = {
 		19: [
 			4024,
@@ -250945,6 +253042,7 @@ var init_JobCodeForItem = __esmMin((() => {
 			4354
 		]
 	};
+	/** In the client's order: [code, groups, jobs]; a code added twice gets both */
 	JOB_CODES = [
 		[
 			1,
@@ -252401,6 +254499,7 @@ var init_AdventureGuideManager = __esmMin((() => {
 	init_CodepageManager();
 	init_JobCodeForItem();
 	init_LuaRuntime();
+	/** The guide's tab types */
 	GUIDE = Object.freeze({
 		INTRO: 0,
 		EPISODE: 1,
@@ -252410,6 +254509,7 @@ var init_AdventureGuideManager = __esmMin((() => {
 		ITEM: 5,
 		EQUIPMENT: 6
 	});
+	/** Loaded in this order */
 	GUIDE_FILES = [
 		"AdventureGuide_F.lub",
 		"Guide_Intro.lub",
@@ -252421,6 +254521,11 @@ var init_AdventureGuideManager = __esmMin((() => {
 		"Guide_Armor.lub"
 	];
 	GUIDE_FOLDER = "data/luafiles514/lua files/AdventureGuide/";
+	/**
+	* GetEquipJob(itemId), loaded into the client's main Lua state.
+	* Clients from before 2024-05 lack them: their
+	* items are then not checked against the job.
+	*/
 	JOB_LIST_FILES = ["AvailableJobList_F.lub", "AvailableJobList.lub"];
 	AdventureGuideManager = {
 		tables: newTables$1(),
@@ -252431,7 +254536,12 @@ var init_AdventureGuideManager = __esmMin((() => {
 		_loading: null
 	};
 	text$2 = (value) => luaString$3(value, AdventureGuideManager.textCharset);
+	/** The client's functions push true and "good", or false and what went wrong: main() reads the first */
 	GOOD = true;
+	/**
+	* The Lua functions the guide's files call. Each reads its arguments from the
+	* top of the stack, as the client's do.
+	*/
 	luaFunctions$1 = {
 		InsertIntro(...args) {
 			const [id, name, image, label] = args.slice(-4);
@@ -252864,6 +254974,20 @@ function createScrollBar(parent, { x, y, width, height, step, bitmap, onChange, 
 }
 var ScrollModel, IMAGES;
 var init_GuideScrollBar = __esmMin((() => {
+	/**
+	* UI/Components/AdventureGuide/GuideScrollBar.js
+	*
+	* The adventure guide's scroll bars (the client's vertical scroll bar with the
+	* AdventureGuide bitmaps): arrow buttons as tall as their bitmaps, the track
+	* tiled with scroll_bg_mid, a thumb drawn from three bitmaps. The position
+	* counts pixels of the content; the arrows, the track and the wheel move it
+	* by `step`; dragging the thumb moves it by whole steps (scrollBy).
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
+	/**
+	* The scroll bar's numbers, without the DOM
+	*/
 	ScrollModel = class {
 		constructor(step) {
 			this.total = 1;
@@ -253057,6 +255181,7 @@ var WHITESPACE, ICON_OPEN, ICON_CLOSE, ICON_MARK;
 var init_AdventureGuideText = __esmMin((() => {
 	init_TextMarkup();
 	WHITESPACE = /^[ \r\n\t\v\f]+|[ \r\n\t\v\f]+$/g;
+	/** Where a picture goes while the markup is read: private use characters */
 	ICON_OPEN = "";
 	ICON_CLOSE = "";
 	ICON_MARK = /\uE002(\d+)\uE003/g;
@@ -253720,6 +255845,9 @@ var init_AdventureGuide = __esmMin((() => {
 	init_Elements();
 	init_AdventureGuide$2();
 	init_AdventureGuide$1();
+	/**
+	* Client message ids
+	*/
 	MSI$14 = {
 		ADVENTURE_GUIDE: [4053, "Adventure Guide"],
 		REFINING_POSSIBLE: [4034, "Refineable"],
@@ -253732,11 +255860,14 @@ var init_AdventureGuide = __esmMin((() => {
 	};
 	WIDTH$12 = 750;
 	HEIGHT$19 = 468;
+	/** CZ_QUEST_STATUS_REQ is read by servers from this date (rAthena's packet table) */
 	QUEST_STATUS_PACKETVER = 20230802;
+	/** ZC_QUEST_STATUS_LIST states */
 	QUEST_STATE = {
 		COMPLETED: 1,
 		UNKNOWN: 2
 	};
+	/** Each type's page */
 	PAGE_OF_TYPE = {
 		[GUIDE.INTRO]: "intro",
 		[GUIDE.EPISODE]: "quest",
@@ -253746,6 +255877,7 @@ var init_AdventureGuide = __esmMin((() => {
 		[GUIDE.ITEM]: "item",
 		[GUIDE.EQUIPMENT]: "item"
 	};
+	/** The colours the rows set (COLORREF turned around) */
 	COLOR$9 = {
 		POSSIBLE: "#6464c8",
 		IMPOSSIBLE: "#c86464",
@@ -253753,11 +255885,21 @@ var init_AdventureGuide = __esmMin((() => {
 	};
 	AdventureGuide = new GUIComponent("AdventureGuide", AdventureGuide_default$1 + LINK_CSS);
 	AdventureGuide.render = () => AdventureGuide_default$2;
+	/** The completed new quests and the status requests made, for the session */
 	_completedQuests = /* @__PURE__ */ new Set();
 	_statusRequests = /* @__PURE__ */ new Set();
 	_questsOf = null;
+	/** Interface bitmaps: path -> Promise<{uri, width, height}|null> */
 	_bitmaps$2 = /* @__PURE__ */ new Map();
+	/**
+	* Text viewer layout with textY 6 (centred) or 8 (bottom): the lines
+	* moved down by what is left of the height, halved and truncated for the
+	* centre; at the top when they do not fit
+	*/
 	_viewerObserver = null;
+	/**
+	* The window's state while it is open
+	*/
 	_root$14 = null;
 	_tabs$2 = [];
 	_selectedTab = null;
@@ -255271,8 +257413,17 @@ var init_Refine = __esmMin((() => {
 	init_Elements();
 	init_Refine$2();
 	init_Refine$1();
+	/**
+	* Create Component
+	*/
 	Refine = new GUIComponent("Refine", Refine_default$1);
+	/**
+	* Blacksmtith's Blessing ItemID
+	*/
 	BSB_ITID = 6635;
+	/**
+	* Variables for current Refine Session
+	*/
 	refiningMaterials = [];
 	blacksmithBlessing = 0;
 	refine_item_index = 0;
@@ -255293,6 +257444,9 @@ var init_Refine = __esmMin((() => {
 	Refine.imageLoopTimeout = 0;
 	Refine.messageTimeOut = 0;
 	Refine.hammer = 0;
+	/**
+	* Mapping for messageID and ItemID for Refine Info
+	*/
 	itemMessageMapping = {
 		2988: [
 			0xf4390,
@@ -255310,6 +257464,9 @@ var init_Refine = __esmMin((() => {
 		],
 		2990: [6223, 6624]
 	};
+	/**
+	* Variables for images to play in between phases
+	*/
 	images$2 = {
 		waiting: [
 			"bg_refining_wait_00.bmp",
@@ -255560,6 +257717,9 @@ var init_Refine = __esmMin((() => {
 	Network.hookPacket(PACKET.ZC.OPEN_REFINING_UI, onOpenRefineUI);
 	Network.hookPacket(PACKET.ZC.REFINING_MATERIAL_LIST, onRefineUIUpdateMaterials);
 	Network.hookPacket(PACKET.ZC.BROADCAST_ITEMREFINING_RESULT, onBroadcastRefineResult);
+	/**
+	* Create component and export it
+	*/
 	Refine_default = UIManager.addComponent(Refine);
 }));
 // src/UI/Components/EnchantGrade/EnchantGrade.html?raw
@@ -256118,11 +258278,17 @@ var init_EnchantGrade = __esmMin((() => {
 	init_ItemInfo();
 	init_EnchantGrade$2();
 	init_EnchantGrade$1();
+	/**
+	* Create Component
+	*/
 	EnchantGrade = new GUIComponent("EnchantGrade", EnchantGrade_default$1);
 	/**
 	* Render HTML
 	*/
 	EnchantGrade.render = () => EnchantGrade_default$2;
+	/**
+	* Variables for current EnchantGrade Session
+	*/
 	gradingMaterials = [];
 	EnchantGrade_item_index = 0;
 	EnchantGrade_item_mat = 0;
@@ -256133,12 +258299,21 @@ var init_EnchantGrade = __esmMin((() => {
 	EnchantGrade_current_success = 0;
 	_materialSlotAbort = null;
 	EnchantGrade.imageLoopTimeout = {};
+	/**
+	* Mapping for Grade Level
+	* @var {Grade} : @var {Grade String}
+	*/
 	GradeMapping = {
 		1: "D",
 		2: "C",
 		3: "B",
 		4: "A"
 	};
+	/**
+	* Mapping for notification messages based on scenarios
+	* @var {scenario} : @var {array of message objects}
+	* message object: { id: messageID, color: hexColor }
+	*/
 	scenarioMsgMapping = {
 		initial: [
 			{
@@ -256175,6 +258350,9 @@ var init_EnchantGrade = __esmMin((() => {
 			color: "#00ef5a"
 		}]
 	};
+	/**
+	* Variables for images to play in between phases
+	*/
 	images$1 = {
 		idle: [
 			"bg_gradeitem1.bmp",
@@ -256300,6 +258478,9 @@ var init_EnchantGrade = __esmMin((() => {
 	Network.hookPacket(PACKET.ZC.GRADE_ENCHANT_MATERIAL_LIST, onEnchantGradeUIUpdateMaterials);
 	Network.hookPacket(PACKET.ZC.GRADE_ENCHANT_ACK, onEnchantGradeResult);
 	Network.hookPacket(PACKET.ZC.GRADE_ENCHANT_BROADCAST_RESULT, onBroadcastEnchantGradeResult);
+	/**
+	* Create component and export it
+	*/
 	EnchantGrade_default = UIManager.addComponent(EnchantGrade);
 }));
 // src/Renderer/Effects/StrEffect.vs?raw
@@ -256478,9 +258659,21 @@ var init_StrEffect$1 = __esmMin((() => {
 	init_StrEffect$2();
 	init_WebGL();
 	init_Client();
+	/**
+	* Look up table D3DX => OPENGL
+	*/
 	D3DBLEND$1 = {};
+	/**
+	* @var {WebGLProgram}
+	*/
 	_program$33 = null;
+	/**
+	* @var {WebGLBuffer}
+	*/
 	_buffer$18 = null;
+	/**
+	* Instanced batching state
+	*/
 	INSTANCE_FLOATS$2 = 20;
 	INSTANCE_STRIDE$2 = 80;
 	_instanceBuffer$2 = null;
@@ -256490,10 +258683,26 @@ var init_StrEffect$1 = __esmMin((() => {
 	_batchSrcAlpha = 0;
 	_batchDestAlpha = 0;
 	_batchAimed = false;
+	/**
+	* @var {Float32Array} scratchpad for sprite offset
+	*/
 	_spriteOffset = /* @__PURE__ */ new Float32Array(2);
+	/**
+	* @var {Float32Array} scratchpad for corner X positions
+	*/
 	_cornerX = /* @__PURE__ */ new Float32Array(4);
+	/**
+	* @var {Float32Array} scratchpad for corner Y positions
+	*/
 	_cornerY = /* @__PURE__ */ new Float32Array(4);
+	/**
+	* @var {mat4} model view of the frame being drawn, to aim effects at a target
+	*/
 	_modelView$1 = null;
+	/**
+	* Centre of the art in kRO's newer STR files, which are laid out on a
+	* 640x480 canvas. An aimed effect turns about this point.
+	*/
 	AIM_PIVOT_X = 320;
 	AIM_PIVOT_Y = 240;
 	PIXEL_TO_WORLD_Z = .2;
@@ -256512,6 +258721,15 @@ var init_StrEffect$1 = __esmMin((() => {
 		uv: /* @__PURE__ */ new Float32Array(8),
 		xy: /* @__PURE__ */ new Float32Array(8)
 	};
+	/**
+	* StrEffect constructor
+	*
+	* @param {string} str effect file
+	* @param {Array} effect position
+	* @param {string} start tick
+	* @param {string} texturePath
+	* @param {Array<{filename: string, texturePath: string}>} fallbacks - tried in order when the file is missing
+	*/
 	StrEffect$1 = class {
 		constructor(filename, position, startTick, texturePath, fallbacks = []) {
 			this.filename = filename;
@@ -258538,6 +260756,9 @@ var init_WriteRodex = __esmMin((() => {
 	init_InputBox();
 	init_Rodex$1();
 	init_Inventory();
+	/**
+	* Create Component
+	*/
 	WriteRodex = new GUIComponent("WriteRodex", WriteRodex_default$1);
 	WriteRodex.list = [];
 	WriteRodex.receiver = null;
@@ -258691,6 +260912,9 @@ var init_WriteRodex = __esmMin((() => {
 	WriteRodex.close = function close() {
 		WriteRodex._host.style.display = "none";
 	};
+	/**
+	* Create component and export it
+	*/
 	WriteRodex_default = UIManager.addComponent(WriteRodex);
 }));
 // src/UI/Components/Inventory/InventoryItemTransfer.js
@@ -258710,6 +260934,10 @@ function transferInventoryItemStack(item, components) {
 }
 var InventoryItemTransferPriority;
 var init_InventoryItemTransfer = __esmMin((() => {
+	/**
+	* Priorities for windows that receive full inventory stacks.
+	* Modal interaction windows take precedence over secondary inventory windows.
+	*/
 	InventoryItemTransferPriority = Object.freeze({
 		TRADE: 300,
 		NPC_STORE: 400
@@ -259047,6 +261275,19 @@ function describeStore(store, tab, names) {
 }
 var MODE, OPT, NO_VALUE, RANDOM_OPTION_ALL_BUT_NOTHING, RANDOM_OPTION_NOTHING;
 var init_PropertyModel = __esmMin((() => {
+	/**
+	* DB/EquipmentProperties/PropertyModel.js
+	*
+	* The property model of Ragexe's equipment properties manager:
+	* definitions built from EquipmentPropertiesOrder, the
+	* property values an item script adds, how they add up and how each becomes
+	* the "number#description" lines of the equipment attributes window.
+	*
+	* No DOM and no Lua here, so it can be tested on its own.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
+	/** Accumulation modes (Lua Operation) */
 	MODE = Object.freeze({
 		SUM: 0,
 		ONE: 1,
@@ -259054,19 +261295,32 @@ var init_PropertyModel = __esmMin((() => {
 		SUM_INDEX_AND_VALUE: 3,
 		NONNEGATIVE_MAX: 4
 	});
+	/** valOpt keys (Lua ValueOption) */
 	OPT = Object.freeze({
 		MIN: 0,
 		MAX: 1,
 		DIV: 2,
 		FLOAT: 3
 	});
+	/** The "no value" marker of a property's value */
 	NO_VALUE = 0x7fffffff;
+	/** The random option that also counts as a resistance to the Neutral one */
 	RANDOM_OPTION_ALL_BUT_NOTHING = 35;
 	RANDOM_OPTION_NOTHING = 25;
 }));
 // src/DB/EquipmentProperties/JobTables.js
 var FIRST_JOB, NORMAL_JOB, NORMAL_THIRD_JOB, CLASS_LINE_JOB, JOB_GROUP;
 var init_JobTables = __esmMin((() => {
+	/**
+	* DB/EquipmentProperties/JobTables.js
+	*
+	* The job lookups the equipment property getters use (first job, normal job, normal third job,
+	* category job and job group 2 checks),
+	* generated from the switch statements of Ragexe 2026-02-19.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
+	/** The first class of a job line; others 0 */
 	FIRST_JOB = /* @__PURE__ */ new Map([
 		[1, 1],
 		[2, 2],
@@ -259212,6 +261466,7 @@ var init_JobTables = __esmMin((() => {
 		[4354, 4351],
 		[4355, 4351]
 	]);
+	/** Without transcendent or baby; null keeps the job */
 	NORMAL_JOB = /* @__PURE__ */ new Map([
 		[0, 0],
 		[1, 1],
@@ -259364,6 +261619,7 @@ var init_JobTables = __esmMin((() => {
 		[4354, 4353],
 		[4355, 4353]
 	]);
+	/** Without transcendent or baby, fourth classes kept; null keeps the job */
 	NORMAL_THIRD_JOB = /* @__PURE__ */ new Map([
 		[0, 0],
 		[1, 1],
@@ -259516,6 +261772,7 @@ var init_JobTables = __esmMin((() => {
 		[4354, 4353],
 		[4355, null]
 	]);
+	/** GetCategoryJob(EQUIP_JOB_CATEGORY_CLASS_LINE): the second class line; null keeps the job */
 	CLASS_LINE_JOB = /* @__PURE__ */ new Map([
 		[0, 0],
 		[1, 1],
@@ -259668,6 +261925,7 @@ var init_JobTables = __esmMin((() => {
 		[4354, 4351],
 		[4355, 4351]
 	]);
+	/** CheckJobGroup2 */
 	JOB_GROUP = /* @__PURE__ */ new Map([
 		[0, 0],
 		[1, 1],
@@ -259932,12 +262190,17 @@ var init_EquipmentPropertiesManager = __esmMin((() => {
 	init_JobTables();
 	init_LuaRuntime();
 	LUA_FOLDER$1 = "data/luafiles514/lua files/";
+	/** The Lua files, loaded in the client's order */
 	LUA_FILES = [
 		"EquipmentProperties/EquipmentProperties.lub",
 		"DataInfo/EnumVar.lub",
 		"DataInfo/AddRandomOptionNameTable.lub",
 		"EquipmentProperties/EquipmentPropertiesOrder.lub"
 	];
+	/**
+	* The property functions: [name, count, value, index, key]
+	* positions among the last `count` arguments; -1 for none
+	*/
 	PROPERTY_FUNCTIONS = [
 		[
 			"AddAttrTolerace",
@@ -260689,6 +262952,7 @@ var init_EquipmentPropertiesManager = __esmMin((() => {
 			-1
 		]
 	];
+	/** EnumVAR names whose second number is the AddExtParam variable of an Item.Stat slot */
 	STAT_VARIABLES = {
 		DEF: "VAR_ITEMDEFPOWER",
 		MDEF: "VAR_MDEFPOWER",
@@ -260709,6 +262973,10 @@ var init_EquipmentPropertiesManager = __esmMin((() => {
 		CON: "VAR_CONAMOUNT",
 		CRT: "VAR_CRTAMOUNT"
 	};
+	/**
+	* What each Item.Stat slot holds, by item type;
+	* v0..v2 are internal values (v1 weapon class, v2 armor/weapon level)
+	*/
 	STAT_LAYOUT = {
 		armor: [
 			"DEF",
@@ -260775,6 +263043,7 @@ var init_EquipmentPropertiesManager = __esmMin((() => {
 		ammo: 4,
 		special: 5
 	});
+	/** AddExtParam variables of the refine bonus */
 	VAR = Object.freeze({
 		ATK: 41,
 		DEF: 45,
@@ -260794,8 +263063,11 @@ var init_EquipmentPropertiesManager = __esmMin((() => {
 		"GRADE_ANCIENT",
 		"GRADE_AWAKEN"
 	];
+	/** Costume and shadow wear masks: no refine bonus */
+	/** the rune set's key among the expansions (the pet egg's is 0): the client keys both by their kind */
 	RUNE_EXPANSION = "rune";
 	COSTUME_OR_SHADOW = 4144128;
+	/** A wear mask to a location index */
 	LOCATION_INDEX = /* @__PURE__ */ new Map([
 		[1, 1],
 		[16, 2],
@@ -260828,6 +263100,7 @@ var init_EquipmentPropertiesManager = __esmMin((() => {
 		[2097152, 35],
 		[1048576, 34]
 	]);
+	/** A location index to its wear mask */
 	LOCATION_MASK = /* @__PURE__ */ new Map([
 		[0, 32768],
 		[1, 1],
@@ -260851,6 +263124,7 @@ var init_EquipmentPropertiesManager = __esmMin((() => {
 		[34, 1048576],
 		[35, 2097152]
 	]);
+	/** Helpers run in the Lua state after the four files */
 	LUA_HELPERS = `
 -- bytes past ASCII too: the strings are in the client's codepage, decoded in JS
 local function esc(s)
@@ -261355,6 +263629,12 @@ end
 			if (this._combos.has(combo) && comboInfo && !comboInfo.items.every((member) => this._activeItems.has(member))) this._combos.delete(combo);
 		}
 	};
+	/** The parts of an equipped item the manager reads */
+	/**
+	* card1 of a forged weapon (0x00ff), a made item (0x00fe) or a pet egg (0xff00):
+	* the four slots then hold the maker's or the pet's data, not cards
+	* (ItemDatabase reads them so)
+	*/
 	SPECIAL_SLOT_MARKS = /* @__PURE__ */ new Set([
 		255,
 		254,
@@ -263954,13 +266234,22 @@ var init_CartItems = __esmMin((() => {
 	init_Storage$1();
 	init_Inventory();
 	init_Equipment();
+	/**
+	* Create Component
+	*/
 	CartItems = new GUIComponent("CartItems", CartItems_default$1);
 	CartItems.render = () => CartItems_default$2;
 	/**
 	* Store inventory items
 	*/
 	CartItems.list = [];
+	/**
+	* @var {number} used to remember the window height
+	*/
 	_realSize$1 = 0;
+	/**
+	* @var {Preferences} structure
+	*/
 	_preferences$31 = Preferences.get("CartItems", {
 		x: 200,
 		y: 200,
@@ -264228,6 +266517,9 @@ var init_CartItems = __esmMin((() => {
 	};
 	CartItems.reqRemoveItem = function reqRemoveItem() {};
 	CartItems.mouseMode = GUIComponent.MouseMode.STOP;
+	/**
+	* Create component and export it
+	*/
 	CartItems_default = UIManager.addComponent(CartItems);
 }));
 // src/UI/Components/EquipmentProperties/EquipmentProperties.html?raw
@@ -264327,6 +266619,10 @@ var init_EquipmentProperties = __esmMin((() => {
 	init_EquipmentProperties$1();
 	init_PropertyLine();
 	MSI_EQUIPMENT_PROPERTIES_TAB0 = 4263;
+	/**
+	* The tab labels, written into the client in Korean (an English
+	* client draws them as mojibake); the message table's names are tooltips
+	*/
 	TAB_LABELS = [
 		"전체",
 		"스탯",
@@ -264338,6 +266634,7 @@ var init_EquipmentProperties = __esmMin((() => {
 		"특수"
 	];
 	LIST_MARGIN = 38;
+	/** Tab button colours: the outline and the selected fill */
 	TAB_BORDER = "#cecece";
 	TAB_SELECTED = "#cedeff";
 	TAB_NORMAL = "#ffffff";
@@ -264352,6 +266649,7 @@ var init_EquipmentProperties = __esmMin((() => {
 		charpage: () => DB.userCharpage
 	};
 	EquipmentProperties.render = () => EquipmentProperties_default$2;
+	/** The current tab */
 	_tab$2 = 0;
 	_height = 308;
 	_placed$1 = false;
@@ -265636,6 +267934,7 @@ function highlightHtml(name, keyword) {
 }
 var ROW_COLORS;
 var init_ProbabilityTableData = __esmMin((() => {
+	/** The rows' colours, by group: the first group white (0xFFFFFFFF / 0xFFFFEFE7) */
 	ROW_COLORS = ["#ffffff", "#e7efff"];
 }));
 // src/UI/Components/ProbabilityTable/ProbabilityTableLua.js
@@ -265756,6 +268055,7 @@ var init_ProbabilityTableLua = __esmMin((() => {
 	init_LuaRuntime();
 	PACKAGE_FILE = "ProbabilityInfo/PackageItem.lub";
 	SOLD_FILE = "ProbabilityInfo/SimpleCashShopScript.lub";
+	/** The calls, flattened in lua so the names keep their bytes: fields split by \2, calls by \1 */
 	COLLECT = `
 __calls = {}
 function InsertPackage(packageId, groupId, itemId, name, probability)
@@ -265844,6 +268144,9 @@ var init_ProbabilityTable = __esmMin((() => {
 	init_ProbabilityTableData();
 	init_ProbabilityTable$2();
 	init_ProbabilityTable$1();
+	/**
+	* Client message ids
+	*/
 	MSI$13 = { NO_SEARCH_RESULTS: 4114 };
 	WIDTH$11 = 345;
 	HEIGHT$18 = 455;
@@ -265852,6 +268155,7 @@ var init_ProbabilityTable = __esmMin((() => {
 	ProbabilityTable.render = () => ProbabilityTable_default$2;
 	/** the item id */
 	ProbabilityTable.itemId = 0;
+	/** The list's data, its selected row and the row showing the search word */
 	_rows$1 = [];
 	_selected$4 = -1;
 	_found = {
@@ -266298,15 +268602,30 @@ var init_ItemInfo = __esmMin((() => {
 	init_ProbabilityTableData();
 	init_ButtonTooltip();
 	init_PacketVerManager();
+	/**
+	* Create Component
+	*/
 	ItemInfo = new GUIComponent("ItemInfo", ItemInfo_default$1);
 	ItemInfo.render = () => ItemInfo_default$2;
+	/**
+	* @let {number} type
+	*/
 	_type$4 = 0;
+	/**
+	* @let {number} start tick
+	*/
 	_start$1 = 0;
 	/**
 	* @let {number} ItemInfo unique id
 	*/
 	ItemInfo.uid = -1;
+	/**
+	* @let {number} the item shown, for its probability table
+	*/
 	_itemId$1 = 0;
+	/**
+	* ItemMoveInfo messages mapping
+	*/
 	MOVE_INFO_MESSAGES = [
 		{
 			key: "Drop",
@@ -266517,6 +268836,9 @@ var init_ItemInfo = __esmMin((() => {
 		}
 		if (descInner) resize$4(descInner.offsetHeight + 45);
 	};
+	/**
+	* Rendering animation
+	*/
 	rendering$1 = (function renderingClosure() {
 		const position = new Uint16Array([0, 0]);
 		return function render() {
@@ -266544,6 +268866,9 @@ var init_ItemInfo = __esmMin((() => {
 	* Packet Hooks to functions
 	*/
 	Network.hookPacket(PACKET.ZC.CHANGE_ITEM_OPTION, onItemPreview);
+	/**
+	* Create component and export it
+	*/
 	ItemInfo_default = UIManager.addComponent(ItemInfo);
 }));
 // src/UI/GUI/TextLinks.js
@@ -266782,6 +269107,9 @@ var init_ChatBoxSettings = __esmMin((() => {
 	init_GUIComponent();
 	init_ChatBoxSettings$2();
 	init_ChatBoxSettings$1();
+	/**
+	* Create Component
+	*/
 	ChatBoxSettings = new GUIComponent("ChatBoxSettings", ChatBoxSettings_default$1);
 	/**
 	* Render HTML
@@ -266793,6 +269121,9 @@ var init_ChatBoxSettings = __esmMin((() => {
 	ChatBoxSettings.isOpen = false;
 	ChatBoxSettings.tabOption = [];
 	ChatBoxSettings.activeTab = 0;
+	/**
+	* @var {Preference} structure to save
+	*/
 	_preferences$30 = Preferences.get("ChatBoxSettings", {
 		x: 480,
 		y: 200,
@@ -266869,6 +269200,9 @@ var init_ChatBoxSettings = __esmMin((() => {
 		_preferences$30.save();
 	};
 	ChatBoxSettings.mouseMode = GUIComponent.MouseMode.STOP;
+	/**
+	* Create component and export it
+	*/
 	ChatBoxSettings_default = UIManager.addComponent(ChatBoxSettings);
 }));
 // src/UI/Components/ChatBox/ChatBox.js
@@ -267166,14 +269500,39 @@ var init_ChatBox = __esmMin((() => {
 	init_Configs();
 	init_EntityManager();
 	init_TextMarkup();
+	/**
+	* @var {number} max message in the chatbox
+	*/
 	MAX_MSG = 400;
 	MAX_LENGTH = 100;
 	MAGIC_NUMBER = 42;
+	/**
+	* @var {History} message cached in history
+	*/
 	_historyMessage = new History();
+	/**
+	* @var {History} nickname cached in history
+	*/
 	_historyNickName = new History(true);
+	/**
+	* @var {number} Chatbox position's index
+	*/
 	_heightIndex = 2;
+	/**
+	* Buffer para acumular mensagens antes de adicionar ao DOM.
+	* @private
+	* @type {ChatMessage[]}
+	*/
 	_messageBuffer = [];
+	/**
+	* Flag que indica se um requestAnimationFrame foi agendado para processar o buffer.
+	* @private
+	* @type {boolean}
+	*/
 	_rafScheduled = false;
+	/**
+	* @var {Preferences} structure
+	*/
 	_preferences$29 = Preferences.get("ChatBox", {
 		x: 0,
 		y: 1e400,
@@ -267187,6 +269546,9 @@ var init_ChatBox = __esmMin((() => {
 		tabOption: [],
 		activeTab: 0
 	}, 1);
+	/**
+	* Create Basic Info component
+	*/
 	ChatBox = new GUIComponent("ChatBox", ChatBox_default$1);
 	/**
 	* Render HTML
@@ -268169,6 +270531,9 @@ var init_ChatBox = __esmMin((() => {
 		input.focus();
 	};
 	ChatBox.mouseMode = GUIComponent.MouseMode.CROSS;
+	/**
+	* Create component and export it
+	*/
 	ChatBox_default = UIManager.addComponent(ChatBox);
 }));
 // src/UI/Components/ViewCameraInfo/ViewCameraInfo.html?raw
@@ -268251,6 +270616,7 @@ var init_ViewCameraInfo = __esmMin((() => {
 	ViewCameraInfo = new GUIComponent("ViewCameraInfo", ViewCameraInfo_default$1);
 	ViewCameraInfo.render = () => ViewCameraInfo_default$2;
 	ViewCameraInfo.mouseMode = GUIComponent.MouseMode.CROSS;
+	/** The frame the values are redrawn on (the client paints it every frame) */
 	_frame = 0;
 	ViewCameraInfo.onAppend = function onAppend() {
 		place$5.call(this);
@@ -268345,6 +270711,9 @@ var init_CameraInfo = __esmMin((() => {
 // src/Renderer/Effects/RagEffect/gen/TalkType.gen.js
 var TT;
 var init_TalkType_gen = __esmMin((() => {
+	/**
+	* GENERATED from the client's option ids (talk types).
+	*/
 	TT = {
 		TT_NORMAL: 0,
 		TT_BROADCAST: 1,
@@ -268741,7 +271110,9 @@ function serviceOption(id) {
 var GAME_SETTINGS_PATH, INVERTED, CLIENT_DEFAULTS_ON, _values, _ownMinEffect;
 var init_ServiceOptions = __esmMin((() => {
 	init_TalkType_gen();
+	/** GameSettings.lub, as the client opens it */
 	GAME_SETTINGS_PATH = "data/luafiles514/lua files/optioninfo/gamesettings.lub";
+	/** Their stored value is the opposite of the Default */
 	INVERTED = /* @__PURE__ */ new Set([
 		TT.TT_FULL_AURA_ON_OFF,
 		TT.TT_HIDE_AURA_ON_OFF,
@@ -268749,6 +271120,10 @@ var init_ServiceOptions = __esmMin((() => {
 		TT.TT_BLOCK_CALL_ON_OFF,
 		TT.TT_HIDE_FOOTPRINT_ON_OFF
 	]);
+	/**
+	* The client GRF's GameSettings.lub (compiled Lua, which parseGameSettings cannot read): the options
+	* whose OptionTbl entry has `Default = true`. The rest default to false.
+	*/
 	CLIENT_DEFAULTS_ON = [
 		"TT_EFFECT_ON_OFF",
 		"TT_SKILL_SNAP_ON_OFF",
@@ -268778,7 +271153,12 @@ var init_ServiceOptions = __esmMin((() => {
 		"TT_QUICK_SLOT_ON_OFF",
 		"TT_PETINFO_ALERT_ONOFF"
 	];
+	/** @var {Map<number, boolean>} the values: the client's defaults until the file is read */
 	_values = clientDefaults();
+	/**
+	* Service option 229: the player's own "minimise effects", which a siege map overrides while the
+	* player is on it (the map packets set the option back to it before forcing it)
+	*/
 	_ownMinEffect = !!_values.get(TT.TT_MIN_EFFECT_ON_OFF);
 }));
 // src/UI/Components/ChatRoom/ChatRoom.html?raw
@@ -268933,6 +271313,9 @@ var init_ChatRoom$1 = __esmMin((() => {
 	init_NpcBox();
 	init_NpcMenu();
 	init_InputBox();
+	/**
+	* Create Component
+	*/
 	ChatRoom = new GUIComponent("ChatRoom", ChatRoom_default$1);
 	/**
 	* Render HTML
@@ -268966,8 +271349,14 @@ var init_ChatRoom$1 = __esmMin((() => {
 	* @var {boolean} is ChatRoom open ? (Temporary fix)
 	*/
 	ChatRoom.isOpen = false;
+	/**
+	* Track current grid dimensions for preferences
+	*/
 	_gridWidth = 7;
 	_gridHeight = 3;
+	/**
+	* @var {Preference} structure to save
+	*/
 	_preferences$28 = Preferences.get("ChatRoom", {
 		x: 480,
 		y: 200,
@@ -269131,6 +271520,9 @@ var init_ChatRoom$1 = __esmMin((() => {
 	ChatRoom.mouseMode = GUIComponent.MouseMode.STOP;
 	ChatRoom.captureKeyEvents = true;
 	ChatRoom.needFocus = true;
+	/**
+	* Create component and export it
+	*/
 	ChatRoom_default = UIManager.addComponent(ChatRoom);
 }));
 // src/UI/Components/AdventurerAgency/AgencyJoinRequest.html?raw
@@ -269158,6 +271550,9 @@ var init_AgencyJoinRequest = __esmMin((() => {
 	init_AgencyJoinRequest$2();
 	init_AgencyCommon();
 	init_AgencyJoinRequest$1();
+	/**
+	* Client message ids
+	*/
 	MSI$12 = {
 		REQUEST_PARTY: 3378,
 		ACCEPT: 3489,
@@ -269169,9 +271564,15 @@ var init_AgencyJoinRequest = __esmMin((() => {
 	HEIGHT$16 = 160;
 	AgencyJoinRequest = new GUIComponent("AgencyJoinRequest", AgencyCommon_default + AgencyJoinRequest_default$1);
 	AgencyJoinRequest.render = () => AgencyJoinRequest_default$2;
+	/**
+	* The request shown, those waiting, and the accounts refused for good
+	*/
 	_request = null;
 	_pending$4 = [];
 	_blocked = /* @__PURE__ */ new Set();
+	/**
+	* The block box is ticked
+	*/
 	_block = false;
 	AgencyJoinRequest.init = function init() {
 		const root = this.getRoot();
@@ -269445,8 +271846,6 @@ function onPartyMemberJoin(pkt) {
 */
 function onPartyMemberLeave(pkt) {
 	switch (pkt.result) {
-		case 0:
-		case 1: break;
 		case 2:
 			ChatBox_default.addText(DB.getMessage(1872), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PARTY_SETUP);
 			return;
@@ -269664,7 +272063,13 @@ var init_Group = __esmMin((() => {
 	init_AgencyJoinRequest();
 	init_AgencyService();
 	init_PartyMemberEffect();
+	/**
+	* @var {string} temporary variable to store party name
+	*/
 	_partyName = "";
+	/**
+	* Party namespace
+	*/
 	GroupEngine = class GroupEngine {
 		/**
 		* Initialize engine
@@ -269796,6 +272201,12 @@ var init_Group = __esmMin((() => {
 			Network.sendPacket(pkt);
 		}
 	};
+	/**
+	* The Adventurer's Agency opens from 2019-12-04 (the /agency command and the
+	* menu button check the same date). Older clients still register the join
+	* packets so their bytes are read at the right length, but a request the
+	* player could never have made, or answer, is ignored.
+	*/
 	AGENCY_PACKETVER = 20191204;
 }));
 // src/Utils/Inflate.js
@@ -269818,6 +272229,15 @@ function Inflate(bytes) {
 }
 var codeLenCodeMap, _codeLenCodeLengths, _clean_codeLenCodeLengths, _codeLengths, lengthDecode, distDecode, fixedLitCodeTab, fixedDistCodeTab;
 var init_Inflate = __esmMin((() => {
+	/**
+	* Utils/Inflate.js
+	*
+	* GZIP uncompress code, adapted from pdf.js
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
 	codeLenCodeMap = new Uint32Array([
 		16,
 		17,
@@ -270676,6 +273096,9 @@ function pageText(page, pages) {
 }
 var CATEGORY;
 var init_GuildStorageLogPages = __esmMin((() => {
+	/**
+	* Tabs: all, put in, taken out
+	*/
 	CATEGORY = Object.freeze({
 		ALL: 0,
 		IN: 1,
@@ -270718,11 +273141,17 @@ var init_GuildStorageLog = __esmMin((() => {
 	init_Elements();
 	init_GuildStorageLog$2();
 	init_GuildStorageLog$1();
+	/**
+	* Client message ids
+	*/
 	MSI$11 = {
 		ITEM_IN_OUT: 2542,
 		LOG_FINISH: 2543,
 		UNKNOWN_ERROR: 2571
 	};
+	/**
+	* ZC_ACK_GUILDSTORAGE_LOG results (e_guild_storage_log)
+	*/
 	GUILDSTORAGE_LOG = Object.freeze({
 		SUCCESS: 0,
 		FINAL_SUCCESS: 1,
@@ -270732,6 +273161,9 @@ var init_GuildStorageLog = __esmMin((() => {
 	GuildStorageLog = new GUIComponent("GuildStorageLog", GuildStorageLog_default$1);
 	GuildStorageLog.render = () => GuildStorageLog_default$2;
 	GuildStorageLog.captureKeyEvents = true;
+	/**
+	* Entries received so far, and the window's state
+	*/
 	_received = [];
 	_lists$2 = [
 		[],
@@ -271434,12 +273866,30 @@ var init_ShortCut = __esmMin((() => {
 	init_SkillList();
 	init_ShortCut$2();
 	init_ShortCut$1();
+	/**
+	* Create Component
+	*/
 	ShortCut = new GUIComponent("ShortCut", ShortCut_default$1);
 	ShortCut.render = () => ShortCut_default$2;
+	/**
+	* @var {Array} ShortCut list
+	*/
 	_list$4 = [];
+	/**
+	* @var {number} max number of rows
+	*/
 	_rowCount = 0;
+	/**
+	* @var {object} server load hotkeys
+	*/
 	_lastServerHotkeys = null;
+	/**
+	* Cache for active animation frames
+	*/
 	_activeAnimations = /* @__PURE__ */ new Map();
+	/**
+	* @var {Preference} structure to save informations about shortcut
+	*/
 	_preferences$27 = Preferences.get("ShortCut", {
 		x: 480,
 		y: 0,
@@ -271839,6 +274289,9 @@ var init_ShortCut = __esmMin((() => {
 	ShortCut.getList = function getList() {
 		return _list$4;
 	};
+	/**
+	* Create component and export it
+	*/
 	ShortCut_default = UIManager.addComponent(ShortCut);
 }));
 // src/Engine/MapEngine/Guild.js
@@ -272312,11 +274765,32 @@ var init_Guild = __esmMin((() => {
 	init_MiniMap();
 	init_ShortCut();
 	init_UI();
+	/**
+	* @var {Object} emblem list
+	*/
 	_emblems = {};
+	/**
+	* @var {boolean} shortcut bar asked for guild skills before guild info arrived
+	*/
 	_pendingGuildSkillRequest = false;
+	/**
+	* @var {number} timer waiting on the answer to a member info request
+	*/
 	_memberInfoTimer = 0;
+	/**
+	* @var {Object} last emblem version each guild announced, keyed by guild id
+	*/
 	_emblemNotified = {};
+	/**
+	* @var {string} who we last invited, so the answer can name them
+	*
+	* The ack is a flag byte, so the name can only come from this side.
+	* @see docs/reference/guild/invitation-ack.md
+	*/
 	_lastInvited = "";
+	/**
+	* Engine namespace
+	*/
 	GuildEngine = class GuildEngine {
 		/**
 		* @var {number} our guild id
@@ -272768,6 +275242,11 @@ var init_Guild = __esmMin((() => {
 			}
 		}
 	};
+	/**
+	* Receving emblem data from a guild
+	*
+	* @param {object} pkt - PACKET.ZC.GUILD_EMBLEM_IMG
+	*/
 	onGuildEmblem = (function onGuildEmblemClosure() {
 		const data = /* @__PURE__ */ new Uint8Array(2048);
 		return function(pkt) {
@@ -273184,9 +275663,15 @@ var init_HomunInformations = __esmMin((() => {
 	init_HomunInformations$1();
 	autoFeedIntervalMs = 6e4;
 	autoFeedPercent = 30;
+	/**
+	* Create Component
+	*/
 	HomunInformations = new GUIComponent("HomunInformations", HomunInformations_default$1);
 	HomunInformations.render = () => HomunInformations_default$2;
 	HomunInformations.captureKeyEvents = true;
+	/**
+	* @var {Preferences} Window preferences (localStorage)
+	*/
 	_preferences$26 = Preferences.get("HomunInformations", {
 		x: 100,
 		y: 200,
@@ -273528,6 +276013,9 @@ var init_HomunInformations = __esmMin((() => {
 	HomunInformations.reqMoveToOwner = function reqMoveToOwner() {};
 	HomunInformations.reqHomunAction = function reqHomunAction() {};
 	HomunInformations.onConfigUpdate = function onConfigUpdate() {};
+	/**
+	* Create component and export it
+	*/
 	HomunInformations_default = UIManager.addComponent(HomunInformations);
 }));
 // src/UI/Components/MercenaryInformations/MercenaryInformations.html?raw
@@ -273557,8 +276045,14 @@ var init_MercenaryInformations = __esmMin((() => {
 	init_Elements();
 	init_MercenaryInformations$2();
 	init_MercenaryInformations$1();
+	/**
+	* Create Component
+	*/
 	MercenaryInformations = new GUIComponent("MercenaryInformations", MercenaryInformations_default$1);
 	MercenaryInformations.render = () => MercenaryInformations_default$2;
+	/**
+	* @var {Preferences}
+	*/
 	_preferences$25 = Preferences.get("MercenaryInformations", {
 		x: 100,
 		y: 100,
@@ -273827,6 +276321,9 @@ var init_MercenaryInformations = __esmMin((() => {
 	MercenaryInformations.reqAttack = function reqAttack() {};
 	MercenaryInformations.reqMoveTo = function reqMoveTo() {};
 	MercenaryInformations.reqMoveToOwner = function reqMoveToOwner() {};
+	/**
+	* Export
+	*/
 	MercenaryInformations_default = UIManager.addComponent(MercenaryInformations);
 }));
 // src/UI/Components/Captcha/CaptchaUpload.html?raw
@@ -273850,7 +276347,13 @@ var init_CaptchaUpload = __esmMin((() => {
 	init_Elements();
 	init_CaptchaUpload$2();
 	init_CaptchaUpload$1();
+	/**
+	* Create Component
+	*/
 	CaptchaUpload = new GUIComponent("CaptchaUpload", CaptchaUpload_default$1);
+	/**
+	* Preferences
+	*/
 	_preferences$24 = Preferences.get("CaptchaUpload", {
 		x: 230,
 		y: 295
@@ -273953,6 +276456,9 @@ var init_CaptchaUpload = __esmMin((() => {
 	CaptchaUpload.requestUploadCaptcha = function() {};
 	CaptchaUpload.uploadCaptcha = function() {};
 	CaptchaUpload.compressImage = function() {};
+	/**
+	* Stored component and return it
+	*/
 	CaptchaUpload_default = UIManager.addComponent(CaptchaUpload);
 }));
 // src/UI/Components/Captcha/CaptchaSelector.html?raw
@@ -273979,14 +276485,32 @@ var init_CaptchaSelector = __esmMin((() => {
 	init_Elements();
 	init_CaptchaSelector$2();
 	init_CaptchaSelector$1();
+	/**
+	* Create Component
+	*/
 	CaptchaSelector = new GUIComponent("CaptchaSelector", CaptchaSelector_default$1);
+	/**
+	* Preferences
+	*/
 	_preferences$23 = Preferences.get("CaptchaSelector", {
 		x: 230,
 		y: 295
 	}, 2);
+	/**
+	* AID list
+	*/
 	_aidList = [];
+	/**
+	* AID information
+	*/
 	_aidInformation = [];
+	/**
+	* Range
+	*/
 	_range = 1;
+	/**
+	* Active
+	*/
 	_active$1 = false;
 	CaptchaSelector.render = () => CaptchaSelector_default$2;
 	CaptchaSelector.captureKeyEvents = true;
@@ -274149,6 +276673,9 @@ var init_CaptchaSelector = __esmMin((() => {
 	*/
 	CaptchaSelector.requestPlayersIdsInRange = null;
 	CaptchaSelector.sendCaptchaToPlayer = null;
+	/**
+	* Stored component and return it
+	*/
 	CaptchaSelector_default = UIManager.addComponent(CaptchaSelector);
 }));
 // src/UI/Components/PCGoldTimer/PCGoldTimer.html?raw
@@ -274164,6 +276691,15 @@ var init_PCGoldTimer$2 = __esmMin((() => {
 // src/DB/Map/MapState.js
 var MapState_default;
 var init_MapState$1 = __esmMin((() => {
+	/**
+	* DB/Map/MapState.js
+	*
+	* List of Map Property, Type and State
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Alison Serafim
+	*/
 	MapState_default = {
 		MapProperty: {
 			NOTHING: 0,
@@ -274236,7 +276772,9 @@ var init_PCGoldTimer$1 = __esmMin((() => {
 	init_MapState$1();
 	init_ButtonTooltip();
 	MAX_GOLDPC_VAR = 300;
+	/** MSI_MILEAGE_HELP: "You can accumulate points of Internet cafe Gold up to %d points maximum." */
 	MSI_MILEAGE_HELP = 2619;
+	/** /goldpc (TT_SHOW_GOLDPCCAFE_ON_OFF, on by default) */
 	_preferences$22 = Preferences.get("PCGoldTimer", { show: true }, 1);
 	_data = {
 		isActive: 0,
@@ -274245,6 +276783,9 @@ var init_PCGoldTimer$1 = __esmMin((() => {
 		playedTime: 0,
 		backgroundImage: "mileage_bg1.bmp"
 	};
+	/**
+	* Create Component
+	*/
 	PCGoldTimer = new GUIComponent("PCGoldTimer", PCGoldTimer_default$1);
 	PCGoldTimer.render = () => PCGoldTimer_default$2;
 	/**
@@ -274334,11 +276875,22 @@ var init_PCGoldTimer$1 = __esmMin((() => {
 		return pad(Math.floor(remaining / 60)) + " : " + pad(remaining % 60);
 	};
 	PCGoldTimer.needFocus = false;
+	/**
+	* Create component and export it
+	*/
 	PCGoldTimer_default = UIManager.addComponent(PCGoldTimer);
 }));
 // src/DB/Jobs/RankingTypes.js
 var RankingTypes_default;
 var init_RankingTypes = __esmMin((() => {
+	/**
+	* DB/Jobs/RankingTypes.js
+	*
+	* Manage ranking types
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	*/
 	RankingTypes_default = {
 		BLACKSMITH: 0,
 		ALCHEMIST: 1,
@@ -275510,7 +278062,14 @@ var init_ProcessCommand = __esmMin((() => {
 		}
 	};
 	loadAliases();
+	/**
+	* Process command
+	*/
+	/** The emotion shortcut handler, once the emotion packs are in (Engine/MapEngine/CashEmotion.js) */
 	_emotionShortcut = null;
+	/**
+	* Export Methods
+	*/
 	ProcessCommand_default = {
 		processCommand,
 		add: addCommand,
@@ -275532,6 +278091,9 @@ var _caches, EffectTextureCache;
 var init_EffectTextureCache = __esmMin((() => {
 	init_Client();
 	init_WebGL();
+	/**
+	* WeakMap<WebGLRenderingContext, Map<string, { texture: WebGLTexture|null, waiting: function[] }>>
+	*/
 	_caches = /* @__PURE__ */ new WeakMap();
 	EffectTextureCache = class EffectTextureCache {
 		/**
@@ -275700,9 +278262,23 @@ var init_Cylinder$1 = __esmMin((() => {
 	init_Cylinder$3();
 	init_Cylinder$2();
 	blendMode$3 = {};
+	/**
+	* @var {mat4}
+	*/
 	mat4$18 = gl_matrix_default.mat4;
+	/**
+	* @var {mat4} rotation matrix
+	*/
 	_matrix$6 = mat4$18.create();
 	_geometryCaches = /* @__PURE__ */ new WeakMap();
+	/**
+	* Cylinder constructor
+	*
+	* @param {Array} position
+	* @param {Object} effect attributes
+	* @param {number} Start tick
+	* @param {number} End tick
+	*/
 	Cylinder$1 = class {
 		constructor(effect, EF_Inst_Par, EF_Init_Par) {
 			const position = EF_Inst_Par.position;
@@ -276297,6 +278873,9 @@ var init_EffectPrim = __esmMin((() => {
 	init_EffectPrimSim();
 	init_EffectPrim$2();
 	init_EffectPrim$1();
+	/**
+	* @var {WebGLProgram}
+	*/
 	_program$31 = null;
 	EffectPrim = class {
 		/**
@@ -276459,7 +279038,7 @@ var init_EffectPrim = __esmMin((() => {
 * @param {number} value
 * @return {number}
 */
-function toInt(value) {
+function toInt$1(value) {
 	if (Number.isNaN(value) || value === 1e400 || value === -1e400) return -0x80000000;
 	return value < 0 ? Math.ceil(value) : Math.floor(value);
 }
@@ -276479,7 +279058,7 @@ function wrap$5(degrees) {
 * @return {number}
 */
 function lookup(degrees, table) {
-	const angle = wrap$5(toInt(degrees));
+	const angle = wrap$5(toInt$1(degrees));
 	return angle < 0 ? table[361 + angle] : table[angle];
 }
 /** GetRadian */
@@ -276527,12 +279106,25 @@ function vec3$3(x = 0, y = 0, z = 0) {
 }
 var ANGLE_DIVISOR, PI_APPROX, COS_TABLE_OFFSET, angleTables, radTable, sinTable, cosTable, Matrix, IDENTITY, SCRATCH, ROW_X, ROW_Y, ROW_Z;
 var init_ClientMath = __esmMin((() => {
+	/**
+	* @module Renderer/Effects/RagEffect/ClientMath
+	*
+	* The official client's effect math (Ragexe 2026-02-19), kept as the
+	* client has it so the effect code ports line for line:
+	*  - angles are whole degrees looked up in 722-entry tables, with the
+	*    client's own indexing of negative angles;
+	*  - a matrix is 12 floats, three columns per row, the last row the
+	*    translation (values[9..11]), applied to row vectors.
+	*/
 	ANGLE_DIVISOR = 180;
 	PI_APPROX = 3.141592;
 	COS_TABLE_OFFSET = 1508;
 	angleTables = /* @__PURE__ */ new Float32Array(2294);
+	/** @var {Float32Array} radians of 0..360 degrees, then their negatives from 361 */
 	radTable = angleTables.subarray(64, 786);
+	/** @var {Float32Array} sines of 0..360 degrees, then their negatives from 361 */
 	sinTable = angleTables.subarray(786, 1508);
+	/** @var {Float32Array} cosines of 0..360 degrees, then their negatives from 361 */
 	cosTable = angleTables.subarray(COS_TABLE_OFFSET, 2230);
 	for (let index = 0; index <= 360; ++index) {
 		const angle = Math.fround(Math.fround(index / ANGLE_DIVISOR) * Math.fround(PI_APPROX));
@@ -276543,6 +279135,9 @@ var init_ClientMath = __esmMin((() => {
 		sinTable[index + 361] = -sinTable[index];
 		cosTable[index + 361] = -cosTable[index];
 	}
+	/**
+	* The client's 12-float affine matrix
+	*/
 	Matrix = class {
 		constructor() {
 			this.values = /* @__PURE__ */ new Float32Array(12);
@@ -276647,6 +279242,10 @@ var init_ClientMath = __esmMin((() => {
 // src/Renderer/Effects/RagEffect/gen/Structs.gen.js
 var STRUCTS, UNION_VIEWS;
 var init_Structs_gen = __esmMin((() => {
+	/**
+	* GENERATED by a converter script: field lists of the client structs
+	* the converted code builds, in declaration order: [name, kind, array sizes, struct].
+	*/
 	STRUCTS = {
 		AbyssParticle: [[
 			"kind",
@@ -278841,6 +281440,7 @@ var init_Structs_gen = __esmMin((() => {
 			[]
 		]]
 	};
+	/** union members that read bytes of an integer: name -> [integer member, byte offset, kind, struct] */
 	UNION_VIEWS = {
 		EffectPrimitiveState: {
 			spriteLiftLow: [
@@ -279075,6 +281675,20 @@ function hideOverlay$1() {
 }
 var VERTEX_SHADER$1, FRAGMENT_SHADER$1, _target$1, _canvas, _overlayGl, _overlayTexture, _pixels, _shown;
 var init_UiOverlay = __esmMin((() => {
+	/**
+	* @module Renderer/Effects/RagEffect/UiOverlay
+	*
+	* The client draws its windows into the same render queues as its effects (the windows first, then
+	* the renderer), so an effect a window carries (attached to the window: the rune tablet's
+	* flashes) and the screen dimming behind it lie over the windows. roBrowser's windows are HTML over the
+	* WebGL canvas, so those primitives are drawn into a framebuffer of their own (PrimRenderQueue.flushOverUI)
+	* and shown here, on a canvas over the windows that lets the mouse through.
+	*
+	* The framebuffer holds premultiplied colour and coverage (see PrimRenderQueue's overlay blend), which this
+	* canvas (premultipliedAlpha) hands the page as it is: the page beneath becomes color + (1 - alpha) * page.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
 	VERTEX_SHADER$1 = `
 attribute vec2 aPosition;
 varying vec2 vTextureCoord;
@@ -279089,7 +281703,9 @@ varying vec2 vTextureCoord;
 void main(void) {
 	gl_FragColor = texture2D(uImage, vTextureCoord);
 }`;
+	/** the framebuffer the over-the-windows primitives are drawn into, on the game's context */
 	_target$1 = null;
+	/** the canvas over the windows and its own context */
 	_canvas = null;
 	_overlayGl = null;
 	_overlayTexture = null;
@@ -279945,8 +282561,13 @@ void main(void) {
 }`;
 	MAX_ENTRY_POOL = 4096;
 	_entryPool = [];
+	/** Reusable flat upload buffer & run list for drawQueue (avoids per-run Float32Array/string allocations) */
 	_drawBuf = /* @__PURE__ */ new Float32Array(7680);
 	_drawRuns = [];
+	/**
+	* One draw queue: triangles appended as flat vertex data, drawn in runs that
+	* share a texture and blend.
+	*/
 	Queue$1 = class {
 		constructor() {
 			this.entries = [];
@@ -279996,8 +282617,14 @@ void main(void) {
 			entries.length = 0;
 		}
 	};
+	/** floats per vertex of the auxiliary queue: STRIDE's, then the second texture's u, v */
 	LIGHTMAP_STRIDE = 12;
+	/**
+	* The client's lightmapped command queue (multi-texture particles), each a texture times a second one
+	* @var {Array<object>} { data, texture, lightmap, count }
+	*/
 	_auxiliary = [];
+	/** the client's queues for effect triangles (the renderer's members), by the flags that pick them */
 	newQueues = () => ({
 		topmostCustom: new Queue$1(),
 		topmostAlpha: new Queue$1(),
@@ -280014,15 +282641,21 @@ void main(void) {
 		noDepthCustom: new Queue$1()
 	});
 	_queues = newQueues();
+	/** the same queues for what lies over roBrowser's HTML windows (submitOverUI, flushOverUI) */
 	_overUIQueues = newQueues();
+	/** where Submit puts primitives now */
 	_submitQueues = _queues;
+	/** a white pixel: what is drawn untextured (vertex colour only) uses it */
 	WHITE_TEXTURE = "#white";
 	_textures$8 = /* @__PURE__ */ new Map();
+	/** image sizes of the loaded textures, and who waits for one */
 	_sizes = /* @__PURE__ */ new Map();
 	_sizeWaiters = /* @__PURE__ */ new Map();
 	_gl$2 = null;
 	_generation$5 = 0;
+	/** textures asked for while the queue had no context, loaded by initQueue */
 	_deferred$1 = /* @__PURE__ */ new Set();
+	/** images given by the engine (sprite frames), uploaded once the queue has a context */
 	_images$4 = /* @__PURE__ */ new Map([[WHITE_TEXTURE, {
 		width: 1,
 		height: 1,
@@ -280035,8 +282668,14 @@ void main(void) {
 	}]]);
 	_program$30 = null;
 	_buffer$17 = null;
+	/** D3DTADDRESS_WRAP for the queues the client wraps (the textures themselves clamp, its default) */
 	_wrapSampler = null;
 	_clampSampler = null;
+	/**
+	* D3DBLEND to WebGL. The client draws into a backbuffer without alpha (its gas over the Ant Hell's craters,
+	* EF_GASPUSH, shows at full strength), where D3D reads the destination's alpha as 1: so DESTALPHA is ONE and
+	* INVDESTALPHA is ZERO. roBrowser's canvas keeps an alpha that the map leaves well under 1, which hid those effects.
+	*/
 	GL_BLEND = (gl) => ({
 		1: gl.ZERO,
 		2: gl.ONE,
@@ -280050,6 +282689,7 @@ void main(void) {
 		10: gl.ONE_MINUS_DST_COLOR
 	});
 	_blend = null;
+	/** the outline's colour (r, g, b, a): green, as the client's effect capture outline draws it */
 	OUTLINE_COLOR = [
 		0,
 		1,
@@ -280287,21 +282927,42 @@ function getAction(actionName, spriteName) {
 }
 var PALETTE, _sprites$1, _actions, _load, _texture$5, _frameImage, TYPE_PAL, EMPTY_FRAME$1, _loading$3, _pending$3, LOADING_ACTION;
 var init_SpriteResource = __esmMin((() => {
+	/**
+	* @module Renderer/Effects/RagEffect/SpriteResource
+	*
+	* The sprites an effect object draws, as the client's sprite and action resources:
+	* built from roBrowser's parsed SPR and ACT files.
+	*
+	* - sprite.images[imageType][index]: { width, height, doubleWidth, doubleHeight,
+	*   surface }, the surface being a texture of the frame (PrimRenderQueue)
+	* - action.Frame(animation, frame): { cellCount, Cell(i) } with sprite cell
+	*   values, x and y already relative to the image
+	*
+	* The client loads them at once; here they load in the background. While one
+	* loads, an effect object gets LOADING_ACTION (no cells, no end), and the
+	* engine pauses the effect until the files are in (pendingSprites).
+	*/
+	/** the client's 'palette' a sprite quad passes along: only its first entry is read */
 	PALETTE = /* @__PURE__ */ new Uint32Array(256);
+	/** loaded sprites and actions by name, or null while loading / missing */
 	_sprites$1 = /* @__PURE__ */ new Map();
 	_actions = /* @__PURE__ */ new Map();
 	_load = null;
 	_texture$5 = null;
 	_frameImage = null;
+	/** SPR.TYPE_PAL: a frame of palette indexes */
 	TYPE_PAL = 0;
+	/** an empty animation frame */
 	EMPTY_FRAME$1 = {
 		cellCount: 0,
 		Cell() {
 			return null;
 		}
 	};
+	/** names still loading, and the loads asked for since pendingSprites() */
 	_loading$3 = /* @__PURE__ */ new Set();
 	_pending$3 = [];
+	/** What an effect object gets while its sprite or action loads: no cells, and it does not end */
 	LOADING_ACTION = {
 		animations: [],
 		FrameCount() {
@@ -280479,7 +283140,9 @@ function parseEZeffect(buffer, texMgr, makeStruct) {
 var KEY_FRAME_SIZE, EZeffectClip;
 var init_EZeffectResource = __esmMin((() => {
 	init_BinaryReader();
+	/** bytes of an EZeffectKeyFrame in the file */
 	KEY_FRAME_SIZE = 124;
+	/** EZeffectClip: one layer, its textures and key frames */
 	EZeffectClip = class {
 		constructor(texMgr) {
 			this.texMgr = texMgr;
@@ -280527,7 +283190,9 @@ var DEGREE, FLAGS$6, _now, CooldownState, CooldownOwner;
 var init_CooldownOwner = __esmMin((() => {
 	init_PrimRenderQueue();
 	DEGREE = .017453292;
+	/** what the client submits the clock with (0x201) */
 	FLAGS$6 = 513;
+	/** Now, in ms (timeGetTime) */
 	_now = () => Date.now() >>> 0;
 	CooldownState = class {
 		constructor(slot, x, y, duration, start, elapsed, reverse) {
@@ -280786,6 +283451,12 @@ var init_CooldownOwner = __esmMin((() => {
 // src/Renderer/Effects/RagEffect/gen/SkillEffectIds.gen.js
 var SKILL_EFFECT_IDS, SKILL_FOLLOW_EFFECTS;
 var init_SkillEffectIds_gen = __esmMin((() => {
+	/**
+	* @module Renderer/Effects/RagEffect/gen/SkillEffectIds.gen
+	*
+	* GENERATED from the client's skill effect id table (Ragexe 2026-02-19): do not edit by hand.
+	*/
+	/** The skill effect ids: skill id -> effect id, -1 none */
 	SKILL_EFFECT_IDS = {
 		0: -1,
 		1: -1,
@@ -280998,6 +283669,7 @@ var init_SkillEffectIds_gen = __esmMin((() => {
 		2309: -1,
 		5220: 15
 	};
+	/** The skill follow effects: skill id -> effect id */
 	SKILL_FOLLOW_EFFECTS = {
 		0: 0,
 		1: 1,
@@ -281306,6 +283978,22 @@ var init_SkillEffectIds_gen = __esmMin((() => {
 // src/Renderer/Effects/RagEffect/SkillEffectInfo.js
 var SKILL_EFFECT_INFO;
 var init_SkillEffectInfo = __esmMin((() => {
+	/**
+	* @module Renderer/Effects/RagEffect/SkillEffectInfo
+	*
+	* data.grf's lua files/skilleffectinfo/SkillEffectInfoList.lub, as its SkillEffectInfo_F functions read it
+	* (HaveSkillEffectInfo, GetTargetEffectNum/ID, GetGroundEffectNum/ID, GetTargetEffectWaveFileName,
+	* GetEffectWaveFileName). The client loads it at start, for playing the target and ground
+	* effects of a skill. Read with Wasmoon after skillinfoz/skillid.lub,
+	* skilleffectinfo/effectid.lub and actorstate.lub; the wave names are CP949.
+	*
+	* The `effect` ids and `onTarget` are GetEffectNum/GetEffectID and IsOnTarget, for LaunchLuaSkillEffect
+	* (the default case of a skill use); groundWave is GetEffectWaveFileName, which it plays too.
+	*
+	* A listed skill with no effect still counts: HaveSkillEffectInfo is true, so PlaySkillEffect and
+	* PlayGroundSkillEffect stop there.
+	*/
+	/** skill id -> { target: effect ids, ground: effect ids, effect: effect ids, onTarget, targetWave, groundWave } */
 	SKILL_EFFECT_INFO = {
 		751: {
 			target: [864],
@@ -281521,7 +284209,9 @@ var init_SkillEffectInfo = __esmMin((() => {
 			onTarget: true
 		}
 	};
-})), g_changeEpsilon, g_depthAverageHalf, g_segmentSpriteAlphaScale, g_spritePoenitentiaDoramLift, g_textureOffsetX, g_textureOffsetY, g_trailGlowBias;
+})), 
+// src/Renderer/Effects/RagEffect/gen/ClientConstants.gen.js
+g_changeEpsilon, g_depthAverageHalf, g_segmentSpriteAlphaScale, g_spritePoenitentiaDoramLift, g_textureOffsetX, g_textureOffsetY, g_trailGlowBias;
 var init_ClientConstants_gen = __esmMin((() => {
 	g_changeEpsilon = 9999999747378752e-20;
 	g_depthAverageHalf = .5;
@@ -281633,7 +284323,7 @@ var CppRuntime_exports = /* @__PURE__ */ __exportAll({
 	skillLevel: () => skillLevel,
 	syncStatuses: () => syncStatuses,
 	timeGetTime: () => timeGetTime,
-	toInt: () => toInt,
+	toInt: () => toInt$1,
 	toInt16: () => toInt16,
 	toInt8: () => toInt8,
 	toUint16: () => toUint16,
@@ -281650,19 +284340,19 @@ function RhwToDepth(rhw) {
 	return Math.fround((1 / rhw - 10) * 1.0067114 * rhw);
 }
 function toInt8(value) {
-	return toInt(value) << 24 >> 24;
+	return toInt$1(value) << 24 >> 24;
 }
 function toUint8(value) {
-	return toInt(value) & 255;
+	return toInt$1(value) & 255;
 }
 function toInt16(value) {
-	return toInt(value) << 16 >> 16;
+	return toInt$1(value) << 16 >> 16;
 }
 function toUint16(value) {
-	return toInt(value) & 65535;
+	return toInt$1(value) & 65535;
 }
 function toUint32(value) {
-	return toInt(value) >>> 0;
+	return toInt$1(value) >>> 0;
 }
 function vcopy(v) {
 	return {
@@ -281879,7 +284569,7 @@ function fields(obj, names) {
 */
 function joinInt64(high, low) {
 	if (low !== null && typeof low === "object") return low;
-	return (toInt(high) || 0) * 4294967296 + (toInt(low) >>> 0);
+	return (toInt$1(high) || 0) * 4294967296 + (toInt$1(low) >>> 0);
 }
 /** reinterpret_cast<const float*>(a pointer carried in an int): a vector3d reads as [x, y, z] */
 function floatView(value) {
@@ -281928,13 +284618,13 @@ function formatString(format, ...args) {
 		switch (type) {
 			case "d":
 			case "u":
-				text = String(toInt(value));
+				text = String(toInt$1(value));
 				break;
 			case "x":
-				text = (toInt(value) >>> 0).toString(16);
+				text = (toInt$1(value) >>> 0).toString(16);
 				break;
 			case "X":
-				text = (toInt(value) >>> 0).toString(16).toUpperCase();
+				text = (toInt$1(value) >>> 0).toString(16).toUpperCase();
 				break;
 			case "f":
 				text = Number(value).toFixed(precision ? Number(precision) : 6);
@@ -282014,9 +284704,9 @@ function FreeParticle(particle) {
 /** The client's random range: a tenth step between the two */
 function RandomRange(minimum, maximum) {
 	if (minimum === maximum) return minimum;
-	const low = toInt(Math.fround(minimum * 10));
+	const low = toInt$1(Math.fround(minimum * 10));
 	const value = rand$3();
-	const span = Math.abs(-low - toInt(Math.fround(maximum * -10))) + 1;
+	const span = Math.abs(-low - toInt$1(Math.fround(maximum * -10))) + 1;
 	return Math.fround((value % span + low) * Math.fround(.1));
 }
 /** FindRenderObject: an actor by id (0: none) */
@@ -282631,6 +285321,7 @@ var init_CppRuntime = __esmMin((() => {
 	init_SkillEffectIds_gen();
 	init_SkillEffectInfo();
 	init_ClientConstants_gen();
+	/** the three angle tables as they lie in the client's memory (ClientMath angleTables) */
 	g_angleTables = angleTables;
 	g_sinTable = sinTable;
 	g_cosTable = cosTable;
@@ -282762,6 +285453,7 @@ var init_CppRuntime = __esmMin((() => {
 		}
 	});
 	f32$29 = Math.fround;
+	/** methods the converted code calls on struct values */
 	STRUCT_METHODS = {
 		CylinderSlice: { 
 		/** The client's cylinder slice: the bottom and top of one column edge */
@@ -282794,6 +285486,10 @@ Visible() {
 			return v[0].rhw > 0 && v[1].rhw > 0 && v[2].rhw > 0;
 		} }
 	};
+	/**
+	* What a struct's C++ constructor sets beyond zeros: a render triangle makes its
+	* vertices render triangle vertices, whose specular is opaque black.
+	*/
 	STRUCT_INIT = {
 		RenderTriangle(triangle) {
 			for (const vertex of triangle.vertices) vertex.specular = 0xff000000;
@@ -282820,6 +285516,10 @@ Visible() {
 			render.motionSpeedScale = 1;
 		}
 	};
+	/**
+	* Fields built once and shared by every instance: the triangles a primitive
+	* fills and submits within one Render call (the queue copies them).
+	*/
 	SHARED_FIELDS = { "EffectPrimitiveState.triangles": null };
 	BYTE_SIZES = {
 		bool: 1,
@@ -282832,9 +285532,15 @@ Visible() {
 		i64: 8
 	};
 	_prototypes = /* @__PURE__ */ new Map();
+	/** @var {Map<string, function>} one constructor per struct, so instances share a shape */
 	_constructors = /* @__PURE__ */ new Map();
 	_seed = 1;
 	_randSource = null;
+	/**
+	* Render object / actor members the effect code calls, other than the
+	* generated ones (the generated render object module, installed over these): sprites come
+	* from SpriteResource; actor tints, jobs and colours are kept and not drawn.
+	*/
 	EMPTY_FRAME = {
 		cellCount: 0,
 		Cell() {
@@ -282972,8 +285678,17 @@ Visible() {
 			return _engine.spawnEffect(this, effectId, position, ...rest);
 		}
 	};
+	/**
+	* Frames the client advanced this update (the game mode's update). The engine runs
+	* one 60 Hz tick per call, so it is 1 while ticking.
+	*/
 	g_updateTick = 1;
+	/** TT_EFFECT_ON_OFF (ServiceOptions): effects shown */
 	TT_EFFECT_ON_OFF = 8;
+	/**
+	* Hooks into roBrowser, set by the engine (bindEngine). The defaults keep the
+	* converted code running without a map: flat ground, no other actors.
+	*/
 	_engine = {
 		terrainHeight: () => 0,
 		isPvpMap: () => false,
@@ -283012,13 +285727,26 @@ Visible() {
 		/** an object the effect puts in the world (an afterimage): the engine draws and ticks it */
 		addWorldObject: () => {}
 	};
+	/**
+	* @param {object} hooks see _engine
+	*/
+	/** the effect family's particle pools (ClientEffect.js, by poolIndex): CreateParticle / FreeParticle */
 	_particlePools = [];
 	_classes = /* @__PURE__ */ new Map();
 	_functions = /* @__PURE__ */ new Map();
 	_standInPrototype = null;
+	/** .str animations by name: their EZeffectData, or the promise of it while it loads */
 	_resources = /* @__PURE__ */ new Map();
+	/** loads started since pendingResources() was last asked */
 	_pending$2 = [];
+	/** .str names the GRF turned out not to have (the resource manager's existence check) */
 	_missing = /* @__PURE__ */ new Set();
+	/**
+	* The resource manager: the EZ2 .str animations an effect plays,
+	* from data/texture/effect/. The client loads them at once; here the first
+	* Load starts the download and returns null, and the engine plays the effect
+	* again once it is in (pendingResources).
+	*/
 	_resourceMgr = {
 		Load(name) {
 			const entry = _resources.get(name);
@@ -283046,6 +285774,10 @@ Visible() {
 			return null;
 		}
 	};
+	/**
+	* The viewport: the screen the client projects to. setView fills it
+	* from roBrowser's camera each frame; the defaults are a 640x480 screen.
+	*/
 	_viewport = {
 		width: 640,
 		height: 480,
@@ -283059,6 +285791,7 @@ Visible() {
 		depthScale: -1,
 		depthOffset: -2
 	};
+	/** the camera's view as the client's 3x4 matrix: world (client units) to camera space, y down, z forward */
 	_view$1 = new Matrix();
 	_view$1.values.set([
 		1,
@@ -283074,8 +285807,11 @@ Visible() {
 		0,
 		300
 	]);
+	/** [yaw, pitch] the camera keeps apart from its view (a screen quake shakes the view only), or null */
 	_cameraAngles = null;
+	/** the client's projection scale */
 	PROJECTION_SCALE = Math.fround(.16);
+	/** The renderer: triangles go to the effect queue (PrimRenderQueue) in screen space, as the client's */
 	g_renderer = {
 		viewport: _viewport,
 		/** The two-pass flag: alpha-tested sprites drawn in one pass */
@@ -283150,6 +285886,10 @@ AcquireLocal() {
 			return this.primitives.AcquireLocal();
 		}
 	};
+	/**
+	* A texture: its client path (what PrimRenderQueue loads and draws by) and
+	* its size once the image has loaded.
+	*/
 	TextureHandle = class {
 		constructor(name) {
 			this.name = name;
@@ -283183,6 +285923,7 @@ AcquireLocal() {
 		}
 	};
 	_textureHandles = /* @__PURE__ */ new Map();
+	/** The texture manager: one handle per client path, in any case (GRF names are case-insensitive); PrimRenderQueue loads the image */
 	g_texMgr = {
 		Load(name) {
 			if (!name) return null;
@@ -283217,10 +285958,21 @@ AcquireLocal() {
 	g_soundMgr = { PlayWave(name, x, y, z, ...rest) {
 		_engine.playSound(name, x, y, z, ...rest);
 	} };
+	/**
+	* The player's status effects (id EFST_*, expiration in
+	* timeGetTime ms, 0 or 999999 for none) as the engine last set them
+	*/
 	g_activeSkillEffects = [];
+	/**
+	* The Lua script call's answers: (name, format, args) gives the function's results in the format's output
+	* types, or null where the script has no such function; null until the hat effect files are loaded
+	*/
 	_hotkeyScript = null;
+	/** The "hatEffectTable" keys: whether the id is one of its keys */
 	_hatEffectKey = null;
+	/** the clock over each status icon of the status column (UI/Cooldowns) */
 	g_cooldownOwner = new CooldownOwner();
+	/** the statuses last synced: id -> what they were registered with */
 	_statusKeys = /* @__PURE__ */ new Map();
 	g_session = {
 		/** The skill effect id and follow effect lookups: the skill effect id tables, -1 for none */
@@ -283385,7 +286137,10 @@ AcquireLocal() {
 	g_serviceOptions = { Get(option) {
 		return _engine.option(option);
 	} };
+	/** the windows an EZ2STR particle can follow, by window id: each answers { geometry: { x, y } } while open */
 	_effectWindows = /* @__PURE__ */ new Map();
+	/** The client's window manager: the windows an EZ2STR particle can follow (one not registered is closed: the
+	* particle hides) */
 	g_windowMgr = {
 		LookupWindow(windowId) {
 			const lookup = _effectWindows.get(windowId);
@@ -283397,12 +286152,20 @@ AcquireLocal() {
 		},
 		CloseWindow() {}
 	};
+	/**
+	* client globals the converted code writes (an ES module's own exports are read-only), and the singletons it
+	* creates when they are null (the skill action manager, the EZ2STR effect manager: set below, so never null here)
+	*/
 	g_state = {
 		g_screenShakeDuration: 0,
 		g_screenShakeMode: 0,
 		g_overrideColor: 0,
 		g_statusRefreshSuppressed: 0
 	};
+	/**
+	* The skill action manager's status side (begin / end / update / has-action): EfstActions.js fills it
+	* with the converted status action classes; until it loads, nothing
+	*/
 	g_skillActionMgr = {
 		OnEfstBegin() {
 			return false;
@@ -283424,7 +286187,9 @@ AcquireLocal() {
 			return g_skillActionMgr;
 		}
 	});
+	/** The minimap effect markers (the client keeps them by id): none in roBrowser */
 	g_miniMapEffectMarkers = [];
+	/** The weather effect's darken start / stop (ScreenEffectManager.setNight) */
 	g_weatherEffect = {
 		StartDarken() {
 			_engine.setNight?.(true);
@@ -283433,6 +286198,7 @@ AcquireLocal() {
 			_engine.setNight?.(false);
 		}
 	};
+	/** Spawns another effect from inside one */
 	g_effectMgr = {
 		/**
 		* Spawn(actor, id, position or x, y, z, sourceActor, frame, …): an effect of the effect-class
@@ -283476,6 +286242,7 @@ AcquireLocal() {
 		/** Spawns a level 99 aura (a status's level 99 aura): the auras are roBrowser's (EntityAura.js) */
 		SpawnLevel99() {}
 	};
+	/** Stands in for the player while the engine has bound none */
 	_nobody = Object.assign(Object.create(RenderObjectDefaults), { render: makeStruct("RenderObjectState") });
 	_cellRectangle = /* @__PURE__ */ new Float32Array(12);
 	_scene = {
@@ -283539,6 +286306,7 @@ AcquireLocal() {
 			return aid === _engine.accountId ? _engine.player : _engine.actorByAid(aid);
 		}
 	};
+	/** the inverse of the view (camera.frame.inverse): camera space back to the world, the client's 3x4 layout */
 	_inverseView = new Matrix();
 	_camera = {
 		frame: {
@@ -283616,11 +286384,14 @@ AcquireLocal() {
 			return _gameMode;
 		}
 	};
+	/** PlaneHeight's corners (12 floats: x, height, z of each corner) */
 	_planeCorners = /* @__PURE__ */ new Float32Array(12);
+	/** @var {object} the records it was built from, and its infos by lower case name */
 	_ez2strSource = null;
 	_ez2strCount = -1;
 	_ez2strByName = /* @__PURE__ */ new Map();
 	_ez2strById = /* @__PURE__ */ new Map();
+	/** The EZ2 .str effect manager (a singleton) */
 	g_ez2strEffectMgr = {
 		/** Finds by id: the info of effect id (10000 + its index) */
 		FindById(id) {
@@ -283640,6 +286411,10 @@ AcquireLocal() {
 		}
 	};
 	g_state.g_ez2strEffectMgr = g_ez2strEffectMgr;
+	/**
+	* The cash emotion manager: the special emotions an effect shows on the actor (AM_EMOTION); roBrowser draws
+	* emotions from its own packet, so none here
+	*/
 	g_cashEmotionMgr = { GetSpecialEmotion() {
 		return 0;
 	} };
@@ -283647,6 +286422,14 @@ AcquireLocal() {
 // src/Renderer/Effects/RagEffect/RagEffectData.js
 var PP, EF, LIFETIME$1;
 var init_RagEffectData = __esmMin((() => {
+	/**
+	* @module Renderer/Effects/RagEffect/RagEffectData
+	*
+	* GENERATED from the official client (Ragexe 2026-02-19): do not edit by hand.
+	*
+	* PP: primitive kinds. EF: effect ids.
+	* LIFETIME: ticks an effect id lives; 0 when absent.
+	*/
 	PP = Object.freeze({
 		PP_2DTEXTURE: 0,
 		PP_2DTEXTUREORBIT: 1,
@@ -288795,6 +291578,7 @@ var f$162, NARROW_PALETTE, ObjectGeometry, SIN_TABLE$1, ActorGeometry;
 var init_ObjectGeometry = __esmMin((() => {
 	init_CppRuntime();
 	f$162 = Math.fround;
+	/** the palette of the sprites whose right edge the client pulls in a little */
 	NARROW_PALETTE = 55163;
 	ObjectGeometry = {
 		/**
@@ -288830,8 +291614,8 @@ var init_ObjectGeometry = __esmMin((() => {
 			const vertices = primitive.vertices;
 			primitive.texture = texture;
 			if (quad.angle !== 0) {
-				const cosine = ClientCosine(toInt(quad.angle));
-				const sine = ClientSine(toInt(quad.angle));
+				const cosine = ClientCosine(toInt$1(quad.angle));
+				const sine = ClientSine(toInt$1(quad.angle));
 				const halfWidth = f$162(f$162(quad.right - quad.left) * .5);
 				const halfHeight = f$162(f$162(quad.bottom - quad.top) * .5);
 				const centerX = f$162(f$162(quad.left + halfWidth) + offsetX);
@@ -288926,7 +291710,9 @@ var init_ObjectGeometry = __esmMin((() => {
 			return f$162(Math.sqrt(f$162(f$162(deltaZ * deltaZ) + f$162(deltaX * deltaX))));
 		}
 	};
+	/** where the sine table starts in the client's angle tables (ClientMath's angle tables) */
 	SIN_TABLE$1 = 786;
+	/** The render object's members only the actors need (RagEffectRenderer.js' stand-in actor) */
 	ActorGeometry = {
 		/**
 		* While the actor fades in and out (render flag 0x10), what is
@@ -288971,9 +291757,9 @@ var init_ObjectGeometry = __esmMin((() => {
 			let relative = f$162(-gameMode.camera.camera.yaw - rot);
 			while (relative < 0) relative = f$162(relative + 360);
 			while (relative >= 360) relative = f$162(relative - 360);
-			if (flag === 0) return toInt(f$162(relative / 45));
+			if (flag === 0) return toInt$1(f$162(relative / 45));
 			if (relative < 22.5 || relative > 337.5) return 0;
-			return toInt((relative + 22.5) / 45);
+			return toInt$1((relative + 22.5) / 45);
 		},
 		/**
 		* How far (x, y, z) is, the ground distance first
@@ -289008,11 +291794,14 @@ function followOwnerVanish(object) {
 var BM_RGB, BM_ALPHA, BM_MOTIONY, BM_MOTION_FREEZE, EF_HALLUTIME, JT_BLUE_PLANT, WHITE$15, WorldObject, CBlurPC, CHalluPC, CHalluPC2, CHalluNPC, CHalluPlant;
 var init_Afterimage = __esmMin((() => {
 	init_CppRuntime();
+	/** BLURACTORMESSAGE */
 	BM_RGB = 0;
 	BM_ALPHA = 1;
 	BM_MOTIONY = 2;
 	BM_MOTION_FREEZE = 3;
+	/** EF_HALLUTIME, launched by a hallucination after 110 ticks */
 	EF_HALLUTIME = 793;
+	/** JT_BLUE_PLANT */
 	JT_BLUE_PLANT = 1079;
 	WHITE$15 = 0xffffffff;
 	WorldObject = class {
@@ -289085,6 +291874,7 @@ var init_Afterimage = __esmMin((() => {
 		}
 	};
 	for (const [name, value] of Object.entries(RenderObjectDefaults)) if (!Object.prototype.hasOwnProperty.call(WorldObject.prototype, name)) WorldObject.prototype[name] = value;
+	/** CBlurPC: an afterimage left behind while moving, fading 16 (8 once coloured) a tick */
 	CBlurPC = class extends WorldObject {
 		constructor(source) {
 			super();
@@ -289096,6 +291886,7 @@ var init_Afterimage = __esmMin((() => {
 			return this.fade();
 		}
 	};
+	/** CHalluPC: a still copy that stays 105 ticks, then fades every 4th tick */
 	CHalluPC = class extends WorldObject {
 		constructor(source) {
 			super();
@@ -289117,6 +291908,7 @@ var init_Afterimage = __esmMin((() => {
 			return false;
 		}
 	};
+	/** CHalluPC2: CBlurPC's fade, coloured red on BM_RGB */
 	CHalluPC2 = class extends WorldObject {
 		constructor(source) {
 			super();
@@ -289138,12 +291930,14 @@ var init_Afterimage = __esmMin((() => {
 			return this.fade();
 		}
 	};
+	/** CHalluNPC: CHalluPC's timing; its Render draws nothing */
 	CHalluNPC = class extends CHalluPC {
 		constructor(source) {
 			super(source);
 			this.drawn = false;
 		}
 	};
+	/** CHalluPlant: a Bio5 plant shown 60 ticks */
 	CHalluPlant = class extends WorldObject {
 		constructor() {
 			super();
@@ -289268,6 +292062,7 @@ var init_Effect = __esmMin((() => {
 	init_ObjectGeometry();
 	init_Afterimage();
 	f$161 = Math.fround;
+	/** the classes written for roBrowser that play an effect id, by id */
 	CLASSES = /* @__PURE__ */ new Map();
 	Effect = class {
 		/**
@@ -289533,7 +292328,7 @@ var init_Effect = __esmMin((() => {
 				vertices[3]
 			];
 			setAniClipCorners(vertices, transform);
-			const frame = toInt(transform.aniframe);
+			const frame = toInt$1(transform.aniframe);
 			const texture = clip.Texture(frame < 0 ? 0 : frame);
 			const scaleU = f$161(texture.ImageWidth() / texture.TextureWidth());
 			const scaleV = f$161(texture.ImageHeight() / texture.TextureHeight());
@@ -289555,7 +292350,7 @@ var init_Effect = __esmMin((() => {
 					vertex.y = f$161(f$161(tlvertY - f$161(f$161(f$161(transform.y - 240) + turnedY) * scale)) + f$161(shake + shake));
 				} else vertex.y = f$161(f$161(f$161(f$161(transform.y - 240) + turnedY) * scale) + tlvertY);
 			}
-			const color = toUint32((((toInt(transform.crA) << 8) + toUint8(toInt(transform.crR)) << 8) + toUint8(toInt(transform.crG)) << 8) + toUint8(toInt(transform.crB)));
+			const color = toUint32((((toInt$1(transform.crA) << 8) + toUint8(toInt$1(transform.crR)) << 8) + toUint8(toInt$1(transform.crG)) << 8) + toUint8(toInt$1(transform.crB)));
 			for (const vertex of corners) {
 				vertex.diffuse = color;
 				vertex.specular = 0xffffffff;
@@ -289586,6 +292381,7 @@ var init_Primitive = __esmMin((() => {
 	init_RagEffectData();
 	init_ObjectGeometry();
 	f$160 = Math.fround;
+	/** the client's float for its smallest change speeds */
 	TINY$1 = 9999999747378752e-20;
 	Primitive = class {
 		constructor() {
@@ -289735,7 +292531,7 @@ var init_Primitive = __esmMin((() => {
 		/** InitSegment: every trail record where it is now, as it is now */
 		InitSegment() {
 			const state = this.state;
-			const alpha = toInt(state.alpha);
+			const alpha = toInt$1(state.alpha);
 			const color = toUint8(state.blue) + (toUint8(state.green) + (toUint8(state.red) + (toUint32(alpha) << 8 >>> 0) >>> 0 << 8 >>> 0) >>> 0 << 8 >>> 0) >>> 0;
 			for (let index = 0; index < state.numSegment; ++index) {
 				const record = state.records[index];
@@ -289795,12 +292591,18 @@ var init_ActorMark = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f$159 = Math.fround;
+	/** the mark's life, in ticks; its master lays the next one when its own count reaches RELAY */
 	LIFE$4 = 9999;
 	RELAY$1 = 9998;
+	/** half the square's side */
 	HALF$4 = 4;
+	/** the square lies flat: turned a quarter about z */
 	ROLL = 90;
+	/** how high over the ground it lies (the client's y grows downward) */
 	LIFT$1 = 2;
+	/** the alpha it is drawn at, and the most it may have */
 	ALPHA$7 = 254;
+	/** the effect queue flag of its triangles (alpha blended) */
 	RENDER_FLAG = 1;
 	KINDS$15 = {
 		[EF.EF_TOPRANK]: {
@@ -289818,6 +292620,7 @@ var init_ActorMark = __esmMin((() => {
 			]
 		}
 	};
+	/** the mark: a flat square that follows its master, turning */
 	GroundMark = class extends Primitive {
 		constructor() {
 			super();
@@ -289867,10 +292670,10 @@ var init_ActorMark = __esmMin((() => {
 			const alpha = f$159(this.alphaSpeed + this.alpha);
 			this.alpha = Math.min(ALPHA$7, Math.max(0, alpha));
 			const rgb = toUint8(this.red) << 16 | toUint8(this.green) << 8 | toUint8(this.blue);
-			this.argb = (toInt(this.alpha) << 24 | rgb) >>> 0;
+			this.argb = (toInt$1(this.alpha) << 24 | rgb) >>> 0;
 			this.matrix.MakeZRotation(GetRadian(ROLL));
 			this.matrix.AppendXRotation(GetRadian(0));
-			this.matrix.AppendYRotation(GetRadian(toInt(this.longitude)));
+			this.matrix.AppendYRotation(GetRadian(toInt$1(this.longitude)));
 			++this.ticks;
 			this.state.stateCnt = this.ticks;
 			return this.ticks <= LIFE$4;
@@ -289933,6 +292736,7 @@ var init_ActorMark = __esmMin((() => {
 			triangle.texture = this.texture;
 		}
 	};
+	/** the mark's master: follows its actor on the ground and keeps a mark under it */
 	ActorMark = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -290055,6 +292859,7 @@ var init_MapStrEffect = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f$158 = Math.fround;
+	/** the animations, by id: the name, and how many it picks one from at random (%d: 1 to that) */
 	ANIMATIONS$1 = /* @__PURE__ */ new Map([
 		[EF.EF_BUBBLE, {
 			name: "Bubble%d.str",
@@ -290069,23 +292874,32 @@ var init_MapStrEffect = __esmMin((() => {
 			choices: 3
 		}]
 	]);
+	/** where the animation stands from the spot's point on the screen, in pixels */
 	OFFSET_X = 0;
 	OFFSET_Y = -80;
 	OFFSET_Z = 0;
+	/** the centre of the .str's own 640x480 screen */
 	STR_CENTER_X = 320;
 	STR_CENTER_Y = 240;
+	/** a .str angle (1024ths of a turn) to degrees, and pi as the client's float holds it */
 	ANGLE_UNITS_PER_DEGREE = 2.8444444444444;
 	PI$24 = 3.141592025756836;
+	/** the depth every quad is drawn at (just in front of everything) */
 	SCREEN_DEPTH = 3102121991105378e-20;
+	/** the effect queue flags of every quad (alpha blended, custom blend) */
 	FLAGS$5 = 5;
+	/** a layer whose keys are all played */
 	DONE = -1;
+	/** the key types of a .str */
 	SET_KEY = 0;
+	/** how a delta key moves the texture frame */
 	TEXTURE_STILL = 0;
 	TEXTURE_ADD = 1;
 	TEXTURE_CLAMP = 2;
 	TEXTURE_WRAP = 3;
 	TEXTURE_BACKWARDS = 4;
 	TEXTURE_PING_PONG = 5;
+	/** the float fields a delta key adds to a layer's quad each tick */
 	DELTA_FIELDS = [
 		"x",
 		"y",
@@ -290224,9 +293038,9 @@ var init_MapStrEffect = __esmMin((() => {
 					if (quad.aniframe >= textures) quad.aniframe = f$158(textures - 1);
 					break;
 				case TEXTURE_PING_PONG: {
-					let frame = toInt(f$158(quad.aniframe + f$158(delta.anidelta * elapsed)));
+					let frame = toInt$1(f$158(quad.aniframe + f$158(delta.anidelta * elapsed)));
 					const last = textures - 1;
-					const turns = toInt(frame / last);
+					const turns = toInt$1(frame / last);
 					frame = turns & 1 ? last - (frame - Math.imul(turns, last)) : frame - Math.imul(turns, last);
 					quad.aniframe = frame;
 					break;
@@ -290234,7 +293048,7 @@ var init_MapStrEffect = __esmMin((() => {
 				case TEXTURE_WRAP: {
 					const frame = quad.aniframe = f$158(quad.aniframe + delta.anidelta);
 					if (quad.aniframe >= textures) {
-						wraps.count = toInt(f$158(frame / textures));
+						wraps.count = toInt$1(f$158(frame / textures));
 						quad.aniframe = f$158(frame - f$158(wraps.count * textures));
 					}
 					break;
@@ -290243,7 +293057,7 @@ var init_MapStrEffect = __esmMin((() => {
 					let frame = quad.aniframe = f$158(quad.aniframe - delta.anidelta);
 					if (frame < 0) {
 						frame = f$158(frame - f$158(wraps.count * textures));
-						wraps.count = toInt(f$158(frame / textures));
+						wraps.count = toInt$1(f$158(frame / textures));
 						if (frame < 0) frame = f$158(frame + textures);
 						quad.aniframe = frame;
 					}
@@ -290268,7 +293082,7 @@ var init_MapStrEffect = __esmMin((() => {
 			const primitive = g_renderer.primitives.AcquireLocal();
 			const vertices = primitive.vertices;
 			setCorners(vertices, quad);
-			const frame = toInt(quad.aniframe);
+			const frame = toInt$1(quad.aniframe);
 			const texture = clip.Texture(frame < 0 ? 0 : frame);
 			const scaleU = f$158(texture.ImageWidth() / texture.TextureWidth());
 			const scaleV = f$158(texture.ImageHeight() / texture.TextureHeight());
@@ -290291,10 +293105,10 @@ var init_MapStrEffect = __esmMin((() => {
 					vertex.y = f$158(f$158(tlvertY - f$158(f$158(centerY + turnedY) * scale)) + f$158(shake + shake));
 				} else vertex.y = f$158(f$158(f$158(centerY + turnedY) * scale) + tlvertY);
 			}
-			const red = toUint8(toInt(quad.crR));
-			const green = toUint8(toInt(quad.crG));
-			const blue = toUint8(toInt(quad.crB));
-			const color = (((toInt(quad.crA) << 8) + red << 8) + green << 8) + blue >>> 0;
+			const red = toUint8(toInt$1(quad.crR));
+			const green = toUint8(toInt$1(quad.crG));
+			const blue = toUint8(toInt$1(quad.crB));
+			const color = (((toInt$1(quad.crA) << 8) + red << 8) + green << 8) + blue >>> 0;
 			for (const vertex of vertices) {
 				vertex.diffuse = color;
 				vertex.specular = 0xffffffff;
@@ -290335,6 +293149,7 @@ var init_StatusChange$1 = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f$157 = Math.fround;
+	/** the sign's and the streaks' white, and their depth and rhw on the screen (the sign's) */
 	WHITE$14 = [
 		255,
 		255,
@@ -290342,6 +293157,10 @@ var init_StatusChange$1 = __esmMin((() => {
 	];
 	SCREEN_Z$2 = 9.999999974752427e-7;
 	SCREEN_RHW$2 = .9999989867210388;
+	/**
+	* Both fade alike, as the client's do: in at their speed up to their most; from their fade-out
+	* tick, out by their own end. One launched too late to end with the effect stays dark.
+	*/
 	Fading = class extends Primitive {
 		constructor() {
 			super();
@@ -290365,7 +293184,7 @@ var init_StatusChange$1 = __esmMin((() => {
 			if (state.stateCnt === this.fadeOutCnt) this.alphaSpeed = f$157(-f$157(this.alpha / (state.duration - state.stateCnt)) * 1);
 			this.alpha = Math.min(this.maxAlpha, Math.max(0, f$157(this.alphaSpeed + this.alpha)));
 			const [red, green, blue] = this.color;
-			this.argb = (((toInt(this.alpha) << 8) + red << 8) + green << 8 >>> 0) + blue >>> 0;
+			this.argb = (((toInt$1(this.alpha) << 8) + red << 8) + green << 8 >>> 0) + blue >>> 0;
 		}
 		/** the client submits its triangles without blends of their own */
 		triangle(vertices) {
@@ -290375,6 +293194,7 @@ var init_StatusChange$1 = __esmMin((() => {
 			return result;
 		}
 	};
+	/** the sign, on the screen */
 	StatusSign = class extends Fading {
 		constructor() {
 			super();
@@ -290440,8 +293260,8 @@ var init_StatusChange$1 = __esmMin((() => {
 			const [width, height] = [this.width, this.height];
 			const foot = this.anchored ? 0 : height;
 			const head = this.anchored ? f$157(-height + -height) : -height;
-			const sine = ClientSine(toInt(this.roll));
-			const cosine = ClientCosine(toInt(this.roll));
+			const sine = ClientSine(toInt$1(this.roll));
+			const cosine = ClientCosine(toInt$1(this.roll));
 			const left = f$157(-width * cosine);
 			const top = f$157(-width * sine);
 			const corner = (cornerX, cornerY, u, v) => {
@@ -290472,6 +293292,7 @@ var init_StatusChange$1 = __esmMin((() => {
 			]), 1);
 		}
 	};
+	/** a streak: two thin planes crossed, rising or falling */
 	StatusStreak = class extends Fading {
 		constructor() {
 			super();
@@ -290572,6 +293393,12 @@ var init_StatusChange$1 = __esmMin((() => {
 			}
 		}
 	};
+	/**
+	* a falling sparkle of a curse (Masquerade's): a streak falling onto the character
+	* as the stats' going down does, but a little further out and tinted at random, each of red, green and blue full in
+	* one in three; unlike the stats' streaks it moves on ticks only (the client's slot 0 is not set to every frame).
+	* Dance's start lower, rise, and are tinted their own way.
+	*/
 	Sparkle$1 = class extends StatusStreak {
 		/**
 		* @param {object} texture
@@ -290598,6 +293425,7 @@ var init_StatusChange$1 = __esmMin((() => {
 		}
 	};
 	SIGNS = "effect\\status_effect\\";
+	/** Each id: its sign, and whether the stat goes up */
 	STATUS_CHANGES = /* @__PURE__ */ new Map([
 		[EF.EF_STATUS_PATK_UP, {
 			sign: "P_atk_Up.bmp",
@@ -290652,6 +293480,10 @@ var init_StatusChange$1 = __esmMin((() => {
 			up: false
 		}]
 	]);
+	/**
+	* the master: follows the character (on the screen too), shows the sign with its sound on its first tick, and
+	* sends a streak every other tick
+	*/
 	StatusChangeEffect = class extends Effect {
 		constructor(...args) {
 			super(...args);
@@ -290733,11 +293565,14 @@ var init_SkillAura = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f$156 = Math.fround;
+	/** how long the sheet lasts */
 	LIFE$3 = 57;
+	/** how far above the effect's spot it lies (its y, the client's up being negative) */
 	LIFT = -5;
 	START_SPEED = 1.5;
 	SLOW_SPEED = f$156(.1);
 	OPAQUE = 254;
+	/** each type: the sound when it starts, its colour, and the ticks at which it slows and starts to fade */
 	TYPES = /* @__PURE__ */ new Map([
 		[0, { wave: "effect\\hunter_detecting.wav" }],
 		[2, { wave: "effect\\priest_benedictio.wav" }],
@@ -290777,6 +293612,7 @@ var init_SkillAura = __esmMin((() => {
 			140
 		] }]
 	]);
+	/** the sheet */
 	AuraSheet = class extends Primitive {
 		constructor() {
 			super();
@@ -290839,7 +293675,7 @@ var init_SkillAura = __esmMin((() => {
 			const sum = f$156(this.fade + this.alpha);
 			this.alpha = Math.min(OPAQUE, Math.max(0, sum));
 			const [red, green, blue] = this.color;
-			this.argb = ((((toInt(this.alpha) * 256 >>> 0) + red) * 256 >>> 0) + green) * 256 + blue;
+			this.argb = ((((toInt$1(this.alpha) * 256 >>> 0) + red) * 256 >>> 0) + green) * 256 + blue;
 			this.argb >>>= 0;
 		}
 		draw() {
@@ -290881,6 +293717,7 @@ var init_SkillAura = __esmMin((() => {
 			}
 		}
 	};
+	/** each id's type */
 	SKILL_AURAS = /* @__PURE__ */ new Map([
 		[EF.EF_BLACKBODY, 6],
 		[EF.EF_DETECT2, 2],
@@ -290889,6 +293726,7 @@ var init_SkillAura = __esmMin((() => {
 		[EF.EF_DETECTING, 0],
 		[EF.EF_WINDCUTTER, 8]
 	]);
+	/** the master: spreads the sheet on its first tick, where it was put */
 	SkillAuraEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -290967,7 +293805,9 @@ var init_RisingFan = __esmMin((() => {
 	f$155 = Math.fround;
 	LAYERS$5 = 10;
 	SOURCE_BLEND$39 = 5;
+	/** D3DBLEND_ONE: added; D3DBLEND_INVSRCALPHA: blended */
 	ADDED$30 = 2;
+	/** the fans: the rolling cutter's (narrow), Secra's, and the red one of the heart and Secra 2 */
 	ROLLING = {
 		radius: 13,
 		spread: 1,
@@ -291010,6 +293850,7 @@ var init_RisingFan = __esmMin((() => {
 			5
 		]
 	};
+	/** the fan of layers */
 	RisingFans = class extends Primitive {
 		constructor() {
 			super();
@@ -291070,7 +293911,7 @@ var init_RisingFan = __esmMin((() => {
 			for (let layer = 9; layer >= 0; layer--) {
 				const radius = f$155((9 - layer) * fan.spread + this.radius);
 				const corners = fan.corners.map((angle) => vec3$3(f$155(radius * cosine$95(angle)), 0, f$155(sine$90(angle) * radius)));
-				const alpha = toInt(this.alphas[layer]);
+				const alpha = toInt$1(this.alphas[layer]);
 				const larger = corners.map((corner) => vec3$3(f$155(corner.x * f$155(1.1)), 0, f$155(corner.z * f$155(1.1))));
 				if (alpha > 0) {
 					this.quad(corners, alpha, [
@@ -291126,7 +293967,9 @@ var init_RisingFan = __esmMin((() => {
 			}
 		}
 	};
+	/** the rolling cutter's stack of n: effect\회전카운터n.tga */
 	rolling = (n) => [`effect\\\xc8\xb8\xc0\xfc\xc4\xab\xbf\xee\xc5\xcd${n}.tga`, ROLLING];
+	/** each id's texture and fan */
 	RISING_FANS = /* @__PURE__ */ new Map([
 		[EF.EF_HEARTASURA, ["effect\\kiss2.bmp", RED$6]],
 		[EF.EF_ROLLING1, rolling(1)],
@@ -291142,6 +293985,7 @@ var init_RisingFan = __esmMin((() => {
 		[EF.EF_SECRA, ["effect\\priest_spell.bmp", SECRA]],
 		[EF.EF_SECRA2, ["effect\\priest_spell.bmp", RED$6]]
 	]);
+	/** the master: follows the caster, and on its first tick raises the fan */
 	RisingFanEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -291229,6 +294073,7 @@ var init_TetraVortex = __esmMin((() => {
 	ADDED$29 = 2;
 	BLENDED$18 = 6;
 	FRAMES$3 = 8;
+	/** the pillars' coats for each id: [colour, blend] */
 	COATS = /* @__PURE__ */ new Map([
 		[EF.EF_TETRA, [[[
 			255,
@@ -291268,6 +294113,7 @@ var init_TetraVortex = __esmMin((() => {
 			155
 		], ADDED$29]]]
 	]);
+	/** the outer walls' colours, by the number the client picks for them (4 to 8; the flat spreads' 40 and 41 too) */
 	WALL_COLORS = {
 		4: [
 			100,
@@ -291306,6 +294152,7 @@ var init_TetraVortex = __esmMin((() => {
 		]
 	};
 	NOWHERE = vec3$3(0, 0, 0);
+	/** a pillar: the frames, on a quad facing the camera */
 	Pillar = class extends Primitive {
 		constructor() {
 			super();
@@ -291404,6 +294251,7 @@ var init_TetraVortex = __esmMin((() => {
 			}
 		}
 	};
+	/** a scatter of four little round walls */
 	Walls = class extends Primitive {
 		constructor() {
 			super();
@@ -291547,7 +294395,7 @@ var init_TetraVortex = __esmMin((() => {
 							0
 						]
 					];
-					quad$2(this, corners, position, toInt(wall.alpha / 5), [
+					quad$2(this, corners, position, toInt$1(wall.alpha / 5), [
 						255,
 						10,
 						10
@@ -291588,6 +294436,7 @@ var init_TetraVortex = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: on its target, shakes the screen, sounds, and puts up its pillars and walls */
 	TetraVortexEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -291638,7 +294487,7 @@ function random$71(range) {
 }
 /** the way a character faces, as a band's longitude */
 function facing$1(actor) {
-	return toInt(f$153(180 - actor.render.angle));
+	return toInt$1(f$153(180 - actor.render.angle));
 }
 /** per id, what the effect does at a tick: the bands it launches and its sounds */
 /** the Fire Pillar's rings: three bands one in another, turning */
@@ -291710,6 +294559,7 @@ var init_Cylinder = __esmMin((() => {
 	init_StatusChange$1();
 	init_TetraVortex();
 	f$153 = Math.fround;
+	/** a band of light */
 	Band$1 = class extends Fading {
 		constructor() {
 			super();
@@ -291752,8 +294602,8 @@ var init_Cylinder = __esmMin((() => {
 			this.texture = g_texMgr.Load(texture, 0, 0, 1, 0);
 			this.state.duration = duration;
 			Object.assign(this, fields);
-			this.turn.MakeXRotation(GetRadian(toInt(this.latitude)));
-			this.turn.AppendYRotation(GetRadian(toInt(this.longitude[0])));
+			this.turn.MakeXRotation(GetRadian(toInt$1(this.latitude)));
+			this.turn.AppendYRotation(GetRadian(toInt$1(this.longitude[0])));
 			const pieces = Math.ceil(360 / this.arc) + 1;
 			this.triangles = Array.from({ length: pieces * 2 }, () => makeStruct("RenderTriangle"));
 		}
@@ -291772,8 +294622,8 @@ var init_Cylinder = __esmMin((() => {
 			grow(this.inner);
 			this.longitude[1] = f$153(this.longitude[1] + (this.longitude[2] || 0));
 			this.longitude[0] = f$153(this.longitude[0] + this.longitude[1]);
-			this.turn.MakeXRotation(GetRadian(toInt(this.latitude)));
-			this.turn.AppendYRotation(GetRadian(toInt(this.longitude[0])));
+			this.turn.MakeXRotation(GetRadian(toInt$1(this.latitude)));
+			this.turn.AppendYRotation(GetRadian(toInt$1(this.longitude[0])));
 			const step = transform$6(vec3$3(0, -this.rise[0], 0), this.turn.values);
 			this.moved = vec3$3(f$153(this.moved.x + step.x), f$153(this.moved.y + step.y), f$153(this.moved.z + step.z));
 			const at = this.render.position;
@@ -291817,8 +294667,8 @@ var init_Cylinder = __esmMin((() => {
 			let u = 0;
 			const last = f$153(360 - this.arc);
 			for (let angle = 0; angle <= last; angle = f$153(angle + this.arc)) {
-				const next = toInt(f$153(angle + this.arc));
-				const from = toInt(angle);
+				const next = toInt$1(f$153(angle + this.arc));
+				const from = toInt$1(angle);
 				const edge = (size, degrees, y) => point(vec3$3(f$153(size * g_angleTables[1508 + degrees]), y, f$153(size * g_angleTables[786 + degrees])));
 				const top = [edge(inner, from, 0), edge(inner, next, 0)];
 				const bottom = [edge(outer, from, -height), edge(outer, next, -height)];
@@ -291900,7 +294750,7 @@ var init_Cylinder = __esmMin((() => {
 					0
 				],
 				alpha: 240,
-				fadeOutCnt: duration - toInt(duration / (first ? 10 : 2))
+				fadeOutCnt: duration - toInt$1(duration / (first ? 10 : 2))
 			});
 		}],
 		[EF.EF_TELEPORTATION, (effect, tick) => {
@@ -291993,7 +294843,7 @@ var init_Cylinder = __esmMin((() => {
 				duration: 12,
 				longitude: [facing$1(effect.state.parent), 0],
 				latitude: -90,
-				lift: vec3$3(toInt((across + 1) / 4), toInt((up + 1) / 2) - 11, 0),
+				lift: vec3$3(toInt$1((across + 1) / 4), toInt$1((up + 1) / 2) - 11, 0),
 				rise: [f$153(.4), f$153(-f$153(f$153(.4) / 12) * .5)],
 				outer: [
 					7,
@@ -292080,7 +294930,7 @@ function portalRing(effect) {
 /** Bowling Bash: two cones thrown the way the character faces, and a ring on the ground */
 function bowlingBash(effect, tick) {
 	if (tick !== 0 && tick !== 5) return;
-	const facing = toInt(f$152(180 - effect.state.parent.render.angle));
+	const facing = toInt$1(f$152(180 - effect.state.parent.render.angle));
 	const duration = 20 - tick;
 	effect.band({
 		texture: "effect\\ring_blue.tga",
@@ -292102,7 +294952,7 @@ function bowlingBash(effect, tick) {
 			0
 		],
 		alpha: 240 - 7 * tick,
-		fadeOutCnt: duration - toInt(duration / 2)
+		fadeOutCnt: duration - toInt$1(duration / 2)
 	});
 	if (tick === 0) effect.ripple({
 		texture: "effect\\ring_yellow.tga",
@@ -292132,6 +294982,7 @@ var init_Ripple = __esmMin((() => {
 	init_StatusChange$1();
 	init_Cylinder();
 	f$152 = Math.fround;
+	/** a flat ring */
 	Ripple = class extends Fading {
 		constructor() {
 			super();
@@ -292170,7 +295021,7 @@ var init_Ripple = __esmMin((() => {
 			this.state.duration = duration;
 			this.state.renderFlag = renderFlag;
 			Object.assign(this, fields);
-			this.turn.MakeXRotation(GetRadian(toInt(this.latitude)));
+			this.turn.MakeXRotation(GetRadian(toInt$1(this.latitude)));
 			this.turn.AppendYRotation(GetRadian(0));
 			const pieces = Math.floor(f$152(360 - this.arc) / this.arc) + 1;
 			this.triangles = Array.from({ length: pieces * 2 }, () => makeStruct("RenderTriangle"));
@@ -292224,7 +295075,7 @@ var init_Ripple = __esmMin((() => {
 			const last = f$152(360 - this.arc);
 			for (let angle = 0; angle <= last; angle = f$152(angle + this.arc)) {
 				const across = f$152(u + .25);
-				const [from, to] = [toInt(angle), toInt(f$152(angle + this.arc))];
+				const [from, to] = [toInt$1(angle), toInt$1(f$152(angle + this.arc))];
 				const edges = [
 					point(inner, from),
 					point(inner, to),
@@ -292252,6 +295103,7 @@ var init_Ripple = __esmMin((() => {
 			}
 		}
 	};
+	/** per id, what the effect does at a tick */
 	SCRIPTS$4 = /* @__PURE__ */ new Map([[EF.EF_PORTAL, (effect, tick) => {
 		if (tick === 0) for (const [width, turn, height] of [[
 			f$152(3.5),
@@ -292352,7 +295204,7 @@ function channel(value, cycles, wraps) {
 *   nothing to 180 over 6 ticks (else at 180), fadeOver: the ticks they fade out over at their end }
 */
 function raiseWalls(effect, { texture, across: [square, along], height, lasts, fadesIn, fadeOver }) {
-	let angle = toInt(f$151(180 - effect.state.parent.render.angle));
+	let angle = toInt$1(f$151(180 - effect.state.parent.render.angle));
 	if (angle < 0) angle += 360;
 	const facing = new Matrix();
 	facing.MakeYRotation(GetRadian(angle));
@@ -292393,6 +295245,7 @@ var init_TextureSheet = __esmMin((() => {
 	init_CppRuntime();
 	f$151 = Math.fround;
 	CYCLES = 2048;
+	/** the sheet */
 	TextureSheet = class extends Primitive {
 		constructor() {
 			super();
@@ -292456,7 +295309,7 @@ var init_TextureSheet = __esmMin((() => {
 			this.Face(target.x, target.z);
 			this.longitude = -this.render.angle;
 			this.speed = -f$151(this.CalcDist$2(target.x, target.z) / this.state.duration);
-			this.state.transform.MakeYRotation(GetRadian(toInt(this.longitude)));
+			this.state.transform.MakeYRotation(GetRadian(toInt$1(this.longitude)));
 		}
 		/** @param {string[]} names its pictures */
 		show(names) {
@@ -292523,12 +295376,12 @@ var init_TextureSheet = __esmMin((() => {
 				this.longitude = f$151(camera.yaw + 90);
 				this.roll = camera.pitch;
 				matrix.MakeXRotation(GetRadian(0));
-				matrix.AppendZRotation(GetRadian(toInt(this.roll)));
+				matrix.AppendZRotation(GetRadian(toInt$1(this.roll)));
 			} else {
-				matrix.MakeZRotation(GetRadian(toInt(this.roll)));
+				matrix.MakeZRotation(GetRadian(toInt$1(this.roll)));
 				matrix.AppendXRotation(GetRadian(0));
 			}
-			matrix.AppendYRotation(GetRadian(toInt(this.longitude)));
+			matrix.AppendYRotation(GetRadian(toInt$1(this.longitude)));
 		}
 		/** the lock-on ring's colours step every so many ticks once one is at 254; the others' every tick */
 		recolor() {
@@ -292561,7 +295414,7 @@ var init_TextureSheet = __esmMin((() => {
 			if (tick === this.fadeAt) this.alphaSpeed = -f$151(this.alpha / (this.state.duration - tick));
 			this.alpha = Math.min(this.maxAlpha, Math.max(0, f$151(this.alphaSpeed + this.alpha)));
 			const [red, green, blue] = this.rgb.map(toUint8);
-			this.argb = ((((toInt(this.alpha) * 256 >>> 0) + red) * 256 >>> 0) + green) * 256 + blue;
+			this.argb = ((((toInt$1(this.alpha) * 256 >>> 0) + red) * 256 >>> 0) + green) * 256 + blue;
 			this.argb >>>= 0;
 		}
 		draw() {
@@ -292605,6 +295458,7 @@ var init_TextureSheet = __esmMin((() => {
 			}
 		}
 	};
+	/** the walls: EF_BOTTOM's violet, fading in; EF_BOTTOM2's narrower, green */
 	WALLS$1 = /* @__PURE__ */ new Map([[EF.EF_BOTTOM, {
 		texture: "effect\\magic_violet.tga",
 		across: [5, 5],
@@ -292620,6 +295474,7 @@ var init_TextureSheet = __esmMin((() => {
 		fadeOver: 35
 	}]]);
 	LOCK_ON = "effect\\LockOn128.tga";
+	/** the splashes: Water Ball's water, Fire Ivy's flame */
 	SPLASHES = /* @__PURE__ */ new Map([[EF.EF_WATERBALL, {
 		sound: "effect\\wizard_waterball_chulung.wav",
 		pictures: [
@@ -292640,6 +295495,7 @@ var init_TextureSheet = __esmMin((() => {
 		"e",
 		"f"
 	].map((letter) => `effect\\thunder_ball_${letter}.bmp`);
+	/** the hit flashes, Jupitel Thunder's (EF_YUFITELHIT) and EF_YUFITEL2's: the flash and the ball's pictures */
 	HITS$1 = /* @__PURE__ */ new Map([[EF.EF_YUFITELHIT, {
 		flash: "effect\\thunder_pang.bmp",
 		ball: [
@@ -292669,6 +295525,7 @@ var init_TextureSheet = __esmMin((() => {
 		...HITS$1.keys(),
 		EF.EF_SPRAYPOND
 	];
+	/** the master: lays its sheets on its first tick */
 	TextureSheetEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -292715,7 +295572,7 @@ var init_TextureSheet = __esmMin((() => {
 				const sheet = this.sheet();
 				sheet.pattern = 2;
 				sheet.state.duration = 130;
-				const edge = turned(toInt(f$151(angle + 22.5)), f$151(12.2));
+				const edge = turned(toInt$1(f$151(angle + 22.5)), f$151(12.2));
 				sheet.offset = vec3$3(edge.x, f$151(edge.y - 2), edge.z);
 				sheet.alpha = 120;
 				sheet.width = 5;
@@ -292725,7 +295582,7 @@ var init_TextureSheet = __esmMin((() => {
 			for (let angle = 0; tick % 10 === 0 && angle < 360; angle += 45) {
 				const sheet = this.sheet();
 				sheet.state.duration = 30;
-				sheet.offset = turned(toInt(f$151(angle + 22.5)), f$151(13.8));
+				sheet.offset = turned(toInt$1(f$151(angle + 22.5)), f$151(13.8));
 				sheet.alpha = 100;
 				sheet.fadeAt = 0;
 				sheet.width = f$151(5.5);
@@ -292963,6 +295820,7 @@ var init_Spike = __esmMin((() => {
 	ICE = "effect\\ice.tga";
 	STONE = "effect\\stone.bmp";
 	EARTH_SPIKE_SOUND = "effect\\wizard_earthspike.wav";
+	/** one spike */
 	Spike = class extends Primitive {
 		constructor() {
 			super();
@@ -292995,8 +295853,8 @@ var init_Spike = __esmMin((() => {
 		* @param {number} longitude
 		*/
 		tilt(latitude, longitude) {
-			this.state.transform.MakeXRotation(GetRadian(toInt(latitude)));
-			this.state.transform.AppendYRotation(GetRadian(toInt(longitude)));
+			this.state.transform.MakeXRotation(GetRadian(toInt$1(latitude)));
+			this.state.transform.AppendYRotation(GetRadian(toInt$1(longitude)));
 			this.state.rotTransform = new Matrix();
 			this.state.rotTransform.values.set(this.state.transform.values);
 		}
@@ -293048,7 +295906,7 @@ var init_Spike = __esmMin((() => {
 			}
 			if (tick === this.fadeAt) this.alphaSpeed = -f$150(this.alpha / (this.state.duration - tick));
 			this.alpha = Math.min(254, Math.max(0, f$150(this.alphaSpeed + this.alpha)));
-			this.argb = (toInt(this.alpha) * 16777216 >>> 0) + 0xffffff;
+			this.argb = (toInt$1(this.alpha) * 16777216 >>> 0) + 0xffffff;
 		}
 		draw() {
 			if (!g_session.IsEffectRenderEnabled() || !this.IsPartyVisible()) return;
@@ -293097,6 +295955,7 @@ var init_Spike = __esmMin((() => {
 			}
 		}
 	};
+	/** the master */
 	SpikeEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -293130,7 +295989,7 @@ var init_Spike = __esmMin((() => {
 			if (state.stateCnt === 0) {
 				this.Face(state.deltaPos.x, state.deltaPos.z);
 				const rotation = new Matrix();
-				rotation.MakeYRotation(GetRadian(toInt(-this.render.angle)));
+				rotation.MakeYRotation(GetRadian(toInt$1(-this.render.angle)));
 				const back = transform$3(vec3$3(0, 0, 5), rotation.values);
 				state.deltaPos3.x = f$150(state.deltaPos3.x - back.x);
 				state.deltaPos3.y = f$150(state.deltaPos3.y - back.y);
@@ -293255,7 +296114,7 @@ var init_Spike = __esmMin((() => {
 				this.sound("effect\\EF_FrostDiver.wav");
 				this.Face(state.deltaPos.x, state.deltaPos.z);
 				const rotation = new Matrix();
-				rotation.MakeYRotation(GetRadian(toInt(-this.render.angle)));
+				rotation.MakeYRotation(GetRadian(toInt$1(-this.render.angle)));
 				const step = transform$3(vec3$3(0, 0, 2), rotation.values);
 				state.deltaPos2.x = step.x;
 				state.deltaPos2.y = step.y;
@@ -293442,10 +296301,14 @@ var init_Body = __esmMin((() => {
 	];
 	BEGIN_SPELL$1 = "effect\\EF_BeginSpell.wav";
 	NARA = "effect\\T_³¯¶óÂ÷±â.wav";
+	/** a tint every tick, lit (flag 1) or not */
 	tint = (color, lit) => (effect, actor) => {
 		if (lit) mark$1(actor.render, 1);
 		actor.SetColor(-1, ...color);
 	};
+	/**
+	* from one tick to another, the colour on even ticks (lit) and white on odd ones, with flag 8 (glowing) or not
+	*/
 	blink$1 = (from, to, color, glows) => (effect, actor, tick) => {
 		if (tick < from || tick > to) return;
 		if (glows) mark$1(actor.render, 8);
@@ -293454,35 +296317,42 @@ var init_Body = __esmMin((() => {
 			actor.SetColor(-1, ...color);
 		} else actor.SetColor(-1, ...WHITE$13);
 	};
+	/** a flag bit, and when it is added a phase from the tick (phase(tick) or nothing) */
 	phased = (bit, field, phase, toPhase) => (effect, actor, tick) => {
 		if (mark$1(actor.render, bit)) {
 			const value = phase(tick);
 			if (value !== null) actor.render[field] = toPhase(value);
 		}
 	};
+	/** the cast spins: faster the longer they go, while the character stands (spins(render)) */
 	castSpin = (spins) => (effect, actor, tick) => {
 		if (tick === 0) effect.soundHere(BEGIN_SPELL$1);
 		if (spins(actor.render)) turn$4(actor.render, tick <= 15 ? 12 : tick <= 30 ? 18 : tick <= 40 ? 24 : 48);
 	};
+	/** a sound at a tick, from where the character is (or, staying, from where the effect is) */
 	soundAt = (at, wave, stays = false) => (effect, actor, tick) => {
 		if (tick === at) {
 			if (stays) effect.sound(wave);
 			else effect.soundHere(wave);
 		}
 	};
+	/** both in turn */
 	both = (first, second) => (effect, actor, tick) => {
 		first(effect, actor, tick);
 		second(effect, actor, tick);
 	};
+	/** its damage mark: a number in a colour, at its first tick */
 	damage = (color, wave) => (effect, actor, tick) => {
 		if (tick !== 0) return;
 		if (wave) effect.soundHere(wave);
 		actor.SendMsg(null, MAKE_NUMBER, 1, color, 114, 0, 0, 0);
 	};
+	/** its own lifetime over, it starts again */
 	looping = (id, then) => (effect, actor, tick) => {
 		if (EffectLifetime(id) - 1 <= tick) effect.state.stateCnt = 0;
 		then(effect, actor, effect.state.stateCnt);
 	};
+	/** a stunt: the character in its own motion 27 from tick 5 (as it says) to tick 35 */
 	stunt = (wave) => (effect, actor, tick) => {
 		if (tick === 5) {
 			if (wave) effect.soundHere(wave);
@@ -293491,6 +296361,7 @@ var init_Body = __esmMin((() => {
 			actor.SetFrameSequence(96, 5, 5, 96, 5, 1, 25, 0);
 		} else if (tick === 35 && actor.render.state === 27) actor.render.state = 2;
 	};
+	/** Reject Sword's grey flicker over its first 30 ticks (its sword.str is StrEffect's) */
 	rejectSword = (effect, actor, tick) => {
 		if (tick === 0) {
 			moveToActor(effect);
@@ -293510,6 +296381,7 @@ var init_Body = __esmMin((() => {
 		}
 	};
 	nothing = () => {};
+	/** a Bio5 plant where the effect was put, at its first tick */
 	plant = (action, job) => (effect, actor, tick) => {
 		if (tick !== 0) return;
 		const object = newObject("CHalluPlant");
@@ -293522,6 +296394,7 @@ var init_Body = __esmMin((() => {
 		object.SetSprAct(object.GetEffectiveJob(-1), object.sex, 0);
 		worldObjects().push(object);
 	};
+	/** what each id does to its character each tick: (effect, actor, tick) */
 	BODIES = /* @__PURE__ */ new Map([
 		[EF.EF_REDBODY, tint([
 			255,
@@ -293767,8 +296640,8 @@ var init_Body = __esmMin((() => {
 			at.x = actor.render.position.x;
 			at.y = actor.render.position.y;
 			at.z = actor.render.position.z;
-			at.x = f$149(at.x - f$149(ClientSine(toInt(actor.render.angle)) * 5));
-			at.z = f$149(at.z + f$149(ClientCosine(toInt(actor.render.angle)) * 5));
+			at.x = f$149(at.x - f$149(ClientSine(toInt$1(actor.render.angle)) * 5));
+			at.z = f$149(at.z + f$149(ClientCosine(toInt$1(actor.render.angle)) * 5));
 			shadow.SetColor(100, 192, 192, 192);
 			worldObjects().push(shadow);
 		}],
@@ -293810,11 +296683,13 @@ var init_Body = __esmMin((() => {
 		[EF.EF_FLOWERCAST3, nothing],
 		[EF.EF_ROLLINGCAST, nothing]
 	]);
+	/** the ids that run on every frame, not only those with a tick of the client's clock */
 	EVERY_FRAME = /* @__PURE__ */ new Set([
 		EF.EF_FLOWERCAST2,
 		EF.EF_FLOWERCAST3,
 		EF.EF_ROLLINGCAST
 	]);
+	/** the master */
 	BodyEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -293885,6 +296760,7 @@ var init_LevelSlash = __esmMin((() => {
 	init_CppRuntime();
 	f$148 = Math.fround;
 	ADDED$28 = 2;
+	/** a set of four slashes */
 	LevelSlashes = class extends Primitive {
 		constructor() {
 			super();
@@ -293968,7 +296844,7 @@ var init_LevelSlash = __esmMin((() => {
 					const far = [f$148(x * reach), f$148(z * reach)];
 					const nearTop = -f$148(one.height * (middle ? f$148(.2) : f$148(.1)));
 					const farTop = middle ? -one.height : -f$148(one.height * f$148(.4));
-					const alpha = toInt16(middle ? one.alpha : toInt(one.alpha / 3));
+					const alpha = toInt16(middle ? one.alpha : toInt$1(one.alpha / 3));
 					this.quad([
 						point(near[0], 0, near[1]),
 						point(far[0], 0, far[1]),
@@ -294020,6 +296896,7 @@ var init_LevelSlash = __esmMin((() => {
 			}
 		}
 	};
+	/** the master of EF_JOBLVUP50_2: it stays on the character */
 	LevelSlashEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -294039,6 +296916,7 @@ var init_LevelSlash = __esmMin((() => {
 		}
 	};
 	registerRagEffect(EF.EF_JOBLVUP50_2, LevelSlashEffect);
+	/** Kaizel's master: at its 15th frame it takes the character's place, and cuts its two sets there */
 	KaizelSlashEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -294065,6 +296943,7 @@ var init_LevelSlash = __esmMin((() => {
 		}
 	};
 	registerRagEffect(EF.EF_KAIZEL, KaizelSlashEffect);
+	/** a stop's master: on the character; it sounds and cuts its two sets on its first tick */
 	StopSlashEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -294107,6 +296986,7 @@ var init_Endure = __esmMin((() => {
 	init_CppRuntime();
 	init_StatusChange$1();
 	f$147 = Math.fround;
+	/** a picture on the screen that moves along its heading and may grow or shrink */
 	ScreenPicture = class extends StatusSign {
 		constructor() {
 			super();
@@ -294141,7 +297021,7 @@ var init_Endure = __esmMin((() => {
 			this.settlesAt = toUint32(s.duration - 35) | 0;
 			this.widthAccel = f$147(5 / this.settlesAt);
 			this.heightAccel = f$147(5 / this.settlesAt);
-			this.fadeIn(s.duration - toInt(s.duration / 3));
+			this.fadeIn(s.duration - toInt$1(s.duration / 3));
 		}
 		/**
 		* a streak racing in from a random direction
@@ -294157,7 +297037,7 @@ var init_Endure = __esmMin((() => {
 			this.accel = -f$147(this.speed / s.duration);
 			this.width = f$147((random$68(100) + 60) / 100);
 			this.height = random$68(20) + 30;
-			this.fadeIn(s.duration - toInt(s.duration / 3));
+			this.fadeIn(s.duration - toInt$1(s.duration / 3));
 			const radius = random$68(40) + 100;
 			this.start.x = f$147(ClientSine(heading) * radius);
 			this.start.y = f$147(f$147(ClientCosine(heading) * -radius) - 20);
@@ -294188,8 +297068,8 @@ var init_Endure = __esmMin((() => {
 			this.roll = f$147(this.rollSpeed + this.roll);
 			this.width = f$147(this.widthSpeed + this.width);
 			this.height = f$147(this.heightSpeed + this.height);
-			this.moved.x = f$147(f$147(ClientSine(toInt(this.heading)) * this.speed) + this.moved.x);
-			this.moved.y = f$147(this.moved.y - f$147(ClientCosine(toInt(this.heading)) * this.speed));
+			this.moved.x = f$147(f$147(ClientSine(toInt$1(this.heading)) * this.speed) + this.moved.x);
+			this.moved.y = f$147(this.moved.y - f$147(ClientCosine(toInt$1(this.heading)) * this.speed));
 			at.x = f$147(this.moved.x + at.x);
 			at.y = f$147(this.moved.y + at.y);
 			if (this.wanders && this.state.stateCnt % (this.chCnt | 0) === 0) {
@@ -294210,6 +297090,7 @@ var init_Endure = __esmMin((() => {
 			return true;
 		}
 	};
+	/** the master: keeps the character's place on the screen; the picture on its first tick, a streak on its first 50 */
 	EndureEffect = class extends Effect {
 		constructor(...args) {
 			super(...args);
@@ -294282,6 +297163,7 @@ var init_ScreenHit = __esmMin((() => {
 	init_CppRuntime();
 	init_Endure();
 	f$146 = Math.fround;
+	/** the flashes' sizes: random widths and lengths (so many over the least), and how fast they grow */
 	FLASHES$1 = {
 		big: {
 			widths: 5,
@@ -294298,6 +297180,7 @@ var init_ScreenHit = __esmMin((() => {
 			growth: 1.7000000476837158
 		}
 	};
+	/** each id: its sound, and its pictures (burst or flash), or its sounds on later ticks */
 	SCREEN_HITS = /* @__PURE__ */ new Map([
 		[EF.EF_HIT2, {
 			sound: "effect\\EF_hit2.wav",
@@ -294327,7 +297210,9 @@ var init_ScreenHit = __esmMin((() => {
 		}],
 		[EF.EF_SANDWIND, { grains: 60 }]
 	]);
+	/** Napalm Beat's explosion, 폭발1.TGA to 폭발8.TGA */
 	EXPLOSION = Array.from({ length: 8 }, (_, index) => `effect\\\xc6\xf8\xb9\xdf${index + 1}.TGA`);
+	/** a spark or a flash */
 	HitSpark = class extends ScreenPicture {
 		/**
 		* one of the burst's sparks
@@ -294351,8 +297236,8 @@ var init_ScreenHit = __esmMin((() => {
 			this.heightSpeed = 1.5;
 			this.heightAccel = .25;
 			const spread = random$67(5);
-			this.start.x = f$146(ClientSine(toInt(degree)) * spread);
-			this.start.y = f$146(f$146(ClientCosine(toInt(degree)) * -spread) - 20);
+			this.start.x = f$146(ClientSine(toInt$1(degree)) * spread);
+			this.start.y = f$146(f$146(ClientCosine(toInt$1(degree)) * -spread) - 20);
 			if (pale) this.color = [
 				120,
 				120,
@@ -294380,7 +297265,7 @@ var init_ScreenHit = __esmMin((() => {
 			this.widthSpeed = -f$146(this.width / s.duration);
 			this.heightSpeed = size.growth;
 			this.heightAccel = .5;
-			this.fadeOutCnt = s.duration - toInt(s.duration / 2);
+			this.fadeOutCnt = s.duration - toInt$1(s.duration / 2);
 		}
 		/**
 		* one of Napalm Beat's fragments: an explosion played once through somewhere round the character
@@ -294398,7 +297283,7 @@ var init_ScreenHit = __esmMin((() => {
 			this.height = size;
 			this.alpha = 0;
 			this.alphaSpeed = f$146(this.maxAlpha / 10);
-			this.fadeOutCnt = s.duration - toInt(s.duration / 3);
+			this.fadeOutCnt = s.duration - toInt$1(s.duration / 3);
 			this.animSpeed = 2;
 			this.textures = textures;
 			this.texture = textures[0];
@@ -294421,9 +297306,10 @@ var init_ScreenHit = __esmMin((() => {
 			this.start.y = random$67(50) - 240;
 			this.chCnt = toUint32(random$67(10) + 10);
 			this.alpha = 128;
-			this.fadeOutCnt = s.duration - toInt(s.duration / 3);
+			this.fadeOutCnt = s.duration - toInt$1(s.duration / 3);
 		}
 	};
+	/** the master: keeps the character's place on the screen, setting its pictures off on its first tick */
 	ScreenHitEffect = class extends Effect {
 		constructor(...args) {
 			super(...args);
@@ -294562,6 +297448,7 @@ var NEAREST, WHOLE;
 var init_TeiRect = __esmMin((() => {
 	init_CppRuntime();
 	NEAREST = Math.fround(1e-9);
+	/** the texture's full square: its left and right u, its top and bottom v */
 	WHOLE = [
 		0,
 		1,
@@ -294589,7 +297476,9 @@ var init_DoubleRing = __esmMin((() => {
 		255,
 		255
 	];
+	/** how far out */
 	DISTANCE$1 = 15;
+	/** the two squares */
 	Sparkles = class extends Primitive {
 		constructor() {
 			super();
@@ -294657,6 +297546,7 @@ var init_DoubleRing = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: it follows its character, ticking when the game does not too; the squares at its first tick */
 	DoubleRingEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -294684,7 +297574,9 @@ var init_DoubleRing = __esmMin((() => {
 			return this.state.stateCnt < this.state.duration;
 		}
 	};
+	/** the sparkle, of the client's level 0: 4 (white) */
 	SPARKLE$3 = [["effect\\pikapika2.bmp", {}]];
+	/** each id's pairs of squares: picture, and how far out and in what colour (the client's levels 1 to 3) */
 	DOUBLE_RINGS = /* @__PURE__ */ new Map([
 		[EF.EF_LEVEL99_2, SPARKLE$3],
 		[EF.EF_LEVEL99_6, SPARKLE$3],
@@ -294770,9 +297662,16 @@ var init_CastRing$1 = __esmMin((() => {
 	init_CppRuntime();
 	init_DoubleRing();
 	f$144 = Math.fround;
+	/** a band's panels' heights are sampled at 21 points round it */
 	SAMPLES = 21;
+	/** a band this tall (a ripple's) is drawn from 2 below its spot */
 	SUNK = f$144(6.001);
 	SOURCE_BLEND$37 = 5;
+	/**
+	* The tints (the primitive's size): band colour and destination blend (2: added, D3DBLEND_ONE; 6: blended,
+	* D3DBLEND_INVSRCALPHA). Tint 3 draws at alpha 80 whatever the band's own. Others are white, added. Tint 100 (the
+	* burst of EF_ATTACKENERGY, HalfSphere.js) also squeezes the texture.
+	*/
 	TINTS$2 = /* @__PURE__ */ new Map([
 		[0, { blend: 6 }],
 		[1, { color: [
@@ -295029,6 +297928,7 @@ var init_CastRing$1 = __esmMin((() => {
 		],
 		blend: 2
 	};
+	/** a casting circle's kind → its tint (the kinds not here: tint 5, white) */
 	GATHER_TINTS = /* @__PURE__ */ new Map([
 		[1, 8],
 		[3, 10],
@@ -295051,6 +297951,7 @@ var init_CastRing$1 = __esmMin((() => {
 		[49, 49],
 		[50, 50]
 	]);
+	/** the primitives that take their master's place before they skip a tick the game does not make */
 	FOLLOW_IDLE = /* @__PURE__ */ new Set([
 		PP.PP_GI_1,
 		PP.PP_3DCASTING,
@@ -295061,15 +297962,20 @@ var init_CastRing$1 = __esmMin((() => {
 		PP.PP_GROUND_ARC,
 		PP.PP_FLOWERCAST
 	]);
+	/** a breathing circle's tints, at each quarter of its bands' 100-tick cycle */
 	BREATHS = /* @__PURE__ */ new Map([
 		[0, 4],
 		[25, 6],
 		[50, 7],
 		[75, 8]
 	]);
+	/** how the bands move */
 	GATHER = "gather";
+	/** Severe Rainstorm's slow notes (PP_WAVE_HEIGHTS_SLOW): turning a degree a tick, standing low like a bubble arc */
 	SLOW$1 = "slow";
+	/** Gravitation Field's explosion's closing rings (PP_GI_EXPLOSION) */
 	CLOSE = "close";
+	/** the bubble rings' other gathering: nearer in, always starting over, its heights rippling half as much */
 	ARC$2 = "arc";
 	RISE$4 = "rise";
 	WALL = "wall";
@@ -295078,9 +297984,13 @@ var init_CastRing$1 = __esmMin((() => {
 	RIPPLE = "ripple";
 	PULSE$2 = "pulse";
 	DRIFT$2 = "drift";
+	/** the warp zones' rings (PP_3DCASTING_4) */
 	INWARD = "inward";
+	/** Black Devil's rings (PP_3DCASTING_5) */
 	OUTWARD = "outward";
+	/** Grand Cross's walls (PP_GI_3, GrandCross.js) */
 	CROSS = "cross";
+	/** where Grand Cross's walls stand: each band's turn, and its offset from the middle [x, z] */
 	CROSS_WALLS = [
 		[
 			180,
@@ -295103,15 +298013,20 @@ var init_CastRing$1 = __esmMin((() => {
 			23
 		]
 	];
+	/** which way each of Grand Cross's walls leans out, less its edge's angle */
 	CROSS_LEANS = [
 		450,
 		270,
 		90,
 		630
 	];
+	/** the flower cast's rings (PP_FLOWERCAST, FlowerCast.js) */
 	FLOWER = "flower";
+	/** Acid Demon's wall (PP_ACIDDEMON) */
 	ACID = "acid";
+	/** Providence's pillar (PP_MAPPILLAR) */
 	PILLAR$1 = "pillar";
+	/** the flower cast's two rings (by phase): each band's distance, lean, height and turn */
 	FLOWER_BANDS = [[
 		[
 			4.5,
@@ -295163,6 +298078,10 @@ var init_CastRing$1 = __esmMin((() => {
 			0
 		]
 	]];
+	/**
+	* a swirl's kind → the tint of its glow (drawn over its bubbles) and how much brighter than the band it is
+	* (OPTION: as bright as the band with service option 229 on, else twice)
+	*/
 	OPTION = "option";
 	SWIRL_GLOWS = /* @__PURE__ */ new Map([
 		[0, [17, 3]],
@@ -295176,12 +298095,14 @@ var init_CastRing$1 = __esmMin((() => {
 		[10, [6, 3]],
 		[11, [32, OPTION]]
 	]);
+	/** a spinning ring's level → how fast it fades (others: 2 a tick) */
 	FADES$1 = /* @__PURE__ */ new Map([
 		[2, 8],
 		[3, 5],
 		[4, 5],
 		[5, 4]
 	]);
+	/** a ring of four bands round its master's spot */
 	CastRings = class extends Primitive {
 		constructor() {
 			super();
@@ -295759,7 +298680,7 @@ var init_CastRing$1 = __esmMin((() => {
 			ring.process += 1;
 			const process = ring.process;
 			const portal = ring.kind === 2;
-			if (index === 0 && ring.kind === 33) this.heartTurn = toInt16(360 - toInt(g_modeMgr.GetGameMode().camera.camera.yaw));
+			if (index === 0 && ring.kind === 33) this.heartTurn = toInt16(360 - toInt$1(g_modeMgr.GetGameMode().camera.camera.yaw));
 			const turn = {
 				1: index + 8,
 				2: index < 2 ? index + 4 : index + 2
@@ -296062,7 +298983,7 @@ var init_CastRing$1 = __esmMin((() => {
 		/** a band's panels, edge to edge round it (a swirl's are drawn another way) */
 		drawBand(ring, out) {
 			const pieces = this.low ? 10 : 20;
-			const step = toInt(ring.fullDisplayAngle / pieces);
+			const step = toInt$1(ring.fullDisplayAngle / pieces);
 			const distance = this.motion === SWIRL ? f$144(sine$86(ring.rotStart) + ring.distance) : ring.distance;
 			let order = 0;
 			let previous = null;
@@ -296093,7 +299014,7 @@ var init_CastRing$1 = __esmMin((() => {
 		* own way (CROSS_LEANS), the wall moved by its offset
 		*/
 		drawWall(ring, out) {
-			const step = toInt(ring.fullDisplayAngle / 9);
+			const step = toInt$1(ring.fullDisplayAngle / 9);
 			const [x, z] = ring.shift;
 			let order = 0;
 			let previous = null;
@@ -296134,7 +299055,7 @@ var init_CastRing$1 = __esmMin((() => {
 			}
 			const kind = ring.alphaT;
 			const frames = this.textures.length;
-			const texture = this.textures[kind === 10 ? toInt(ring.process / 3) % frames : ring.process % frames];
+			const texture = this.textures[kind === 10 ? toInt$1(ring.process / 3) % frames : ring.process % frames];
 			if (kind !== 10) this.panel(part, ring.alphaB, from, to, this.paint(0), texture, out);
 			const [tint, times] = SWIRL_GLOWS.get(kind);
 			const brighter = times === OPTION ? g_serviceOptions.Get(229) ? 1 : 2 : times;
@@ -296193,9 +299114,13 @@ var init_CastRing$1 = __esmMin((() => {
 	};
 	BEGIN_SPELL = "effect\\EF_BeginSpell.wav";
 	RING_WHITE$1 = "effect\\ring_white.tga";
+	/** the casting circles' sound: from the caster, level with the player; LOW: 100 units up */
 	LEVEL$1 = 0;
 	LOW = -100;
+	/** the casting sound (EF_BeginSpell.wav) at the player */
 	AT_PLAYER$1 = "player";
+	/** a casting circle of two rings (alpha 45 and 25) of a texture and kind */
+	/** a breathing circle's two rings: the fainter (25) first */
 	twice = (texture) => [[
 		25,
 		texture,
@@ -296214,6 +299139,17 @@ var init_CastRing$1 = __esmMin((() => {
 		texture,
 		second
 	]];
+	/**
+	* Each id: gather (rings: [base alpha, texture, kind]), stack ([texture, kind], or a function of nothing that
+	* picks one), cross ([texture, level], slow if so) or spiral (texture); sound: the casting sound's height; idle: it
+	* ticks on frames with no tick of the client's clock too
+	* (none: silent; AT_PLAYER: where the player is); glow: the caster's colour for 30 ticks; flash: the caster flashes;
+	* breathe: its rings breathe; party: the caster's random colours; bubbles (rings: [base alpha, kind]), arc if they
+	* form the lower arc; notes: Severe Rainstorm's four rings of notes (their frames' names), spawns: the cast it makes
+	* every 30 ticks (with service option 229 on, and off); closing: the texture of Gravitation Field's closing rings;
+	* twin: the texture of two squares spinning under a swirl; soundTick: the tick of its sound, if not the first;
+	* rising: the texture of Black Devil's rings, at its second and third ticks
+	*/
 	CAST_RINGS = /* @__PURE__ */ new Map([
 		[EF.EF_ABR_INFINITY_RING, {
 			gather: pair$1("effect\\new_abr_infinity\\ring_infinty.tga", 0),
@@ -296537,6 +299473,7 @@ var init_CastRing$1 = __esmMin((() => {
 			sound: LEVEL$1
 		}]
 	]);
+	/** the master: on its first tick, raises its rings (and plays the casting sound) */
 	CastRingEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -296756,6 +299693,10 @@ var init_StormKick = __esmMin((() => {
 	SOURCE_BLEND$36 = 5;
 	ADDED$27 = 2;
 	BLENDED$16 = 6;
+	/**
+	* the rings' kinds: [alpha divided by, colour, blend] for each time they are drawn; whether they never fade; and
+	* their shape, if not the stack's (SHAPE)
+	*/
 	MARKS = {
 		0: { draws: [[
 			1,
@@ -296850,6 +299791,10 @@ var init_StormKick = __esmMin((() => {
 			ADDED$27
 		]] }
 	};
+	/**
+	* the stack: so many rings, the first so far up and out, each 5 lower and narrower by (2.2 less a fifth of its place)
+	* times its narrowing; fading from the tick after fadesAfter
+	*/
 	SHAPE$1 = {
 		count: 10,
 		top: 50,
@@ -296857,6 +299802,7 @@ var init_StormKick = __esmMin((() => {
 		narrowing: 2,
 		fadesAfter: 60
 	};
+	/** the bursts' kinds: each arc's height and reach, how it opens and fades (wide), and its colour */
 	PORTAL_ARCS = [
 		[
 			30,
@@ -296964,6 +299910,7 @@ var init_StormKick = __esmMin((() => {
 			]
 		}
 	};
+	/** the stack of rings */
 	Rings$1 = class extends Primitive {
 		constructor() {
 			super();
@@ -297018,7 +299965,7 @@ var init_StormKick = __esmMin((() => {
 					return vec3$3(f$143(radius * cosine$90(at)), quarter < 2 ? f$143(y - 1) : y, f$143(radius * sine$85(at)));
 				});
 				for (const [divisor, color, blend] of this.kind.draws) {
-					const alpha = divisor === 1 ? this.alpha : toInt(this.alpha / divisor);
+					const alpha = divisor === 1 ? this.alpha : toInt$1(this.alpha / divisor);
 					quad$1(this, [
 						[
 							one,
@@ -297045,6 +299992,7 @@ var init_StormKick = __esmMin((() => {
 			}
 		}
 	};
+	/** a burst of four rising arcs */
 	Burst$1 = class extends Primitive {
 		constructor() {
 			super();
@@ -297124,7 +300072,7 @@ var init_StormKick = __esmMin((() => {
 				255
 			];
 			for (const arc of this.arcs) {
-				const step = toInt(arc.open / 21);
+				const step = toInt$1(arc.open / 21);
 				const outX = f$143(cosine$90(arc.rise) * arc.length);
 				const up = f$143(sine$85(arc.rise) * arc.length);
 				let last = null;
@@ -297169,6 +300117,10 @@ var init_StormKick = __esmMin((() => {
 			}
 		}
 	};
+	/**
+	* Each id: its sound ([tick, wave]), its rings' kind, its bursts' kinds, how its character spins ([degrees a tick, up
+	* to which tick]) and is tinted ([from, to, colour])
+	*/
 	STORM_KICKS = /* @__PURE__ */ new Map([
 		[EF.EF_STORMKICK, {
 			sound: [5, "effect\\T_È¸¿À¸®Â÷±â.wav"],
@@ -297229,6 +300181,7 @@ var init_StormKick = __esmMin((() => {
 			sound: [0, "_heal_effect.wav"]
 		}]
 	]);
+	/** the master: follows its character, puts its rings and bursts on at its start, sounds, spins and tints */
 	StormKickEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -297302,6 +300255,14 @@ var init_RisingOrbs = __esmMin((() => {
 	ADDED$26 = 2;
 	BUBBLE = "effect\\pok1.tga";
 	FLASH$2 = "effect\\pok3.tga";
+	/**
+	* each id's bubbles: their sound at the start ([wave, height]); their picture (if not the bubble and its flash);
+	* colour, how much of their alpha shows, and whether drawn the other way round; and how many there are each time,
+	* how far they start from the feet, how big, and how fast at least they rise (0.2 unless given) and by how much more
+	* at most (riseRange hundredths, 20 unless given); how far up they start (lift, 6 unless given); and whether they
+	* never flash (steady); their two pictures if both are given (pictures); whether they come about the target, and only
+	* once (comet)
+	*/
 	ORBS$1 = /* @__PURE__ */ new Map([
 		[EF.EF_HPTIME, {
 			sound: ["_heal_effect.wav", -40],
@@ -297393,6 +300354,7 @@ var init_RisingOrbs = __esmMin((() => {
 			comet: true
 		}]
 	]);
+	/** four bubbles (or two) */
 	Orbs = class extends Primitive {
 		constructor() {
 			super();
@@ -297545,7 +300507,7 @@ var init_RisingOrbs = __esmMin((() => {
 					corners[3],
 					corners[2]
 				] : corners;
-				const alpha = this.kind.half ? toInt(bubble.alpha / 2) : bubble.alpha;
+				const alpha = this.kind.half ? toInt$1(bubble.alpha / 2) : bubble.alpha;
 				this.quad([
 					one,
 					two,
@@ -297592,6 +300554,7 @@ var init_RisingOrbs = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: on its character, sounds, and starts bubbles every 4 ticks for its first 20 */
 	RisingOrbsEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -297657,7 +300620,9 @@ var init_GlowColumn = __esmMin((() => {
 	f$141 = Math.fround;
 	sine$83 = (degrees) => g_angleTables[786 + degrees];
 	cosine$88 = (degrees) => g_angleTables[1508 + degrees];
+	/** from its middle to each corner */
 	REACH$3 = 36;
+	/** its corners' angles, its first at 135 degrees, each a quarter turn back */
 	CORNERS$4 = [
 		135,
 		45,
@@ -297734,7 +300699,7 @@ var init_GlowColumn = __esmMin((() => {
 				255,
 				205
 			], 2, out);
-			const breathing = f$141(f$141(f$141(REACH$3 * sine$83(toInt(this.beat))) * f$141(.05)) + REACH$3);
+			const breathing = f$141(f$141(f$141(REACH$3 * sine$83(toInt$1(this.beat))) * f$141(.05)) + REACH$3);
 			const [first, second, third, fourth] = this.square(breathing);
 			teiRect(this, [
 				second,
@@ -297781,6 +300746,7 @@ var init_Heal = __esmMin((() => {
 	RING_BLUE$1 = "effect\\ring_blue.tga";
 	RING_PURPLE = "effect\\ring_purple.tga";
 	RING_RED = "effect\\ring_red.tga";
+	/** Heart Casting's 20 rings, about the heart's outline (in 0.27 steps) */
 	CELL = f$140(.27);
 	HEART = [
 		[0, 37],
@@ -297805,6 +300771,7 @@ var init_Heal = __esmMin((() => {
 		[14, 44]
 	].map(([x, z]) => [f$140(x * CELL), f$140(z * CELL)]);
 	HEAL_SOUND = ["_heal_effect.wav", 0];
+	/** bubbles (RisingOrbs' kinds) from up to 6 off the feet, at ground level, rising at least rise, flashing unless steady */
 	bubbles = (rise, steady = false, size = 2) => ({
 		color: [
 			220,
@@ -297820,6 +300787,7 @@ var init_Heal = __esmMin((() => {
 		riseRange: 40,
 		steady
 	});
+	/** a band standing straight up */
 	column = (rotStart, maxHeight, distance, alphaT) => ({
 		rotStart,
 		maxHeight,
@@ -297827,6 +300795,7 @@ var init_Heal = __esmMin((() => {
 		riseAngle: 90,
 		alphaT
 	});
+	/** the ring heals' four bands (the short ones at random turns), their fade from tick alphaT */
 	ringBands = (short, alphaT) => () => [
 		column(0, 60, f$140(4.6), alphaT),
 		column(180, 60, 5, alphaT),
@@ -297845,6 +300814,10 @@ var init_Heal = __esmMin((() => {
 			alphaT
 		}
 	];
+	/**
+	* a ground ring's four bands, 15 to 18 tall, starting 0.5 to 2 (and twice the tick) out, the first and third up to
+	* 2 nearer, the others up to 2 farther, at random turns and brightness
+	*/
 	groundBands = (tick) => () => [
 		[
 			15,
@@ -297879,6 +300852,7 @@ var init_Heal = __esmMin((() => {
 			maxHeight
 		};
 	});
+	/** Glass Wall's three bands at random turns, of these heights and distances, leaning so, that brighten and stay */
 	glassWall = (heights, riseAngle, distances) => () => heights.map((maxHeight, index) => ({
 		rotStart: random$63(360),
 		maxHeight,
@@ -297886,6 +300860,14 @@ var init_Heal = __esmMin((() => {
 		riseAngle,
 		alphaT: 3080
 	}));
+	/**
+	* each id: whether it stays where its character was at the start (still); its sound ([wave, height, tick], at the
+	* start unless told); its ripples (CastRings' white ripple: [tint, pace, texture]) every 100 ticks; its rings (at:
+	* the tick each starts, its tint, texture and a function of the effect giving its bands, which takes the client's
+	* random numbers in turn; low: of 10 panels; drift: a ground ring's); its waves of bubbles (each tick past the first
+	* up to until whose remainder by every is at); whether it runs on frames with no clock tick (idle); and the picture
+	* of its glowing column, standing from its start (column)
+	*/
 	HEALS = /* @__PURE__ */ new Map([
 		[EF.EF_HEAL, {
 			idle: true,
@@ -298237,6 +301219,7 @@ var init_Heal = __esmMin((() => {
 			waves: []
 		}]
 	]);
+	/** the master: on its character, it raises the rings and sends the bubbles */
 	HealEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -298333,7 +301316,9 @@ var init_BerserkPotion = __esmMin((() => {
 	init_StatusChange$1();
 	init_Cylinder();
 	f$139 = Math.fround;
+	/** the client's game message that shakes the screen (MM_QUAKE) */
 	QUAKE$5 = 122;
+	/** an ember: a streak rising, moving on ticks only */
 	Ember$1 = class extends Sparkle$1 {
 		/**
 		* @param {object} texture
@@ -298385,7 +301370,7 @@ function facingAction(facing, master) {
 	const at = master.render.position;
 	const from = master.state.deltaPos;
 	const angle = heading$13(f$138(at.x - from.x), f$138(at.z - from.z));
-	let turned = toInt16(toInt16(toInt(g_modeMgr.GetGameMode().camera.camera.yaw) + angle) % 360);
+	let turned = toInt16(toInt16(toInt$1(g_modeMgr.GetGameMode().camera.camera.yaw) + angle) % 360);
 	if (turned < 0) turned = toInt16(turned + 360);
 	if (turned >= 180 && turned < 270) return facing[2];
 	if (turned >= 90 && turned < 180) return facing[1];
@@ -298412,15 +301397,27 @@ var init_SpriteEffect = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f$138 = Math.fround;
+	/** the client's sprite folders (이펙트, 몬스터 in its code page) */
 	EFFECT$6 = "ÀÌÆÑÆ®\\";
 	MONSTER$1 = "¸ó½ºÅÍ\\";
+	/** a sound from where the actor is, level with the player; or at the player */
 	AT_ACTOR = 0;
 	AT_PLAYER = 1;
+	/** the Valentine sprites' sound */
 	VALENTINE = "effect\\vallentine.wav";
+	/** the client's game message that shakes the screen (MM_QUAKE) */
 	QUAKE$4 = 122;
+	/** stateCnt the client sets past the end to keep an effect alive; it starts over from it */
 	RELAY = 99999998;
+	/** pattern bit: the sprite's colour is its action's own (each layer's), not the kind's */
 	LAYER_COLORS$2 = 512;
 	ClampedRandom$1 = clampedRandom$1;
+	/**
+	* The sprites: kind → { sprite (no extension), lift (deltaPos2.y: up is negative), renderFlag, animSpeed,
+	* repeatAnim, pattern, alpha, size, color, action, facing, wave }. A function is drawn with the client's rand()
+	* when the sprite is made, in the order animSpeed, alpha, size, action. facing: the action seen from each
+	* quarter of the camera's turn ([0, 90), [90, 180), [180, 270), [270, 360) degrees).
+	*/
 	KINDS$14 = /* @__PURE__ */ new Map([
 		[0, { sprite: EFFECT$6 + "Ä³½½¸µ" }],
 		[1, {
@@ -298948,6 +301945,7 @@ var init_SpriteEffect = __esmMin((() => {
 			wave: [VALENTINE, AT_ACTOR]
 		}]
 	]);
+	/** id → { kinds, cue: [tick, wave, where], once (no starting over at the client's relay tick) } */
 	SPRITE_EFFECTS = /* @__PURE__ */ new Map([
 		[EF.EF_BLIND_S, { kinds: [22] }],
 		[EF.EF_COBALT_TRAP, { kinds: [52] }],
@@ -299127,6 +302125,7 @@ var init_SpriteEffect = __esmMin((() => {
 			once: true
 		}]
 	]);
+	/** a sprite over an actor: plays its action's frames where its master is */
 	EffectSprite = class extends Primitive {
 		/**
 		* set up as a kind says, after the master's defaults
@@ -299164,7 +302163,7 @@ var init_SpriteEffect = __esmMin((() => {
 		colorOf(alpha) {
 			const s = this.state;
 			const rgb = (toUint8(s.red) << 16) + (toUint8(s.green) << 8) + toUint8(s.blue);
-			return (toUint32(toInt(alpha)) << 24 >>> 0) + rgb;
+			return (toUint32(toInt$1(alpha)) << 24 >>> 0) + rgb;
 		}
 		/** one tick: false once over */
 		onProcess() {
@@ -299267,6 +302266,7 @@ var init_SpriteEffect = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: a sprite over its actor, and its id's sound */
 	SpriteEffect$1 = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -299347,7 +302347,9 @@ var init_ColoredFlash = __esmMin((() => {
 	init_RisingFan();
 	init_TeiRect();
 	f$137 = Math.fround;
+	/** half the square's side */
 	HALF$2 = 200;
+	/** the wash */
 	Flash = class extends Primitive {
 		constructor() {
 			super();
@@ -299412,6 +302414,7 @@ var init_ColoredFlash = __esmMin((() => {
 			teiRect(this, corners, this.alpha, this.color, 6, out);
 		}
 	};
+	/** Crystal's master: the blue wash */
 	ColoredFlashEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -299457,7 +302460,7 @@ function ring$1(texture, duration, outer, inner, length) {
 	return {
 		texture,
 		duration,
-		fadeOutCnt: duration - toInt(duration / 2),
+		fadeOutCnt: duration - toInt$1(duration / 2),
 		outer,
 		inner,
 		height: [
@@ -299479,7 +302482,9 @@ var init_MeleeHit = __esmMin((() => {
 	init_CppRuntime();
 	init_Cylinder();
 	f$136 = Math.fround;
+	/** the sparks' sprite (이펙트\particle1 in the client's code page) */
 	SPRITE$4 = "ÀÌÆÑÆ®\\particle1";
+	/** how many times a spark is drawn: where it is and where it was */
 	TRAIL$1 = 3;
 	BLUE_RING = ring$1("effect\\ring_blue.tga", 10, 10, 5, f$136(3.5));
 	DARK = [
@@ -299487,6 +302492,7 @@ var init_MeleeHit = __esmMin((() => {
 		20,
 		20
 	];
+	/** the dark hits: a blue ring, two dark sparks, and two falling back from behind */
 	DARK_HIT = {
 		cones: [BLUE_RING],
 		sparks: [{
@@ -299502,6 +302508,13 @@ var init_MeleeHit = __esmMin((() => {
 			falls: true
 		}]
 	};
+	/**
+	* per id: its sound, its cones (their texture, ticks, when they fade, how wide they start and end, and how long they
+	* are: [length, growth, and that faster]; or, for a hit made again and again, a function of the tick), its sparks
+	* (how many, their speed: [range, least] in hundredths, their colour, whether they shrink, and whether they fall from
+	* behind), whether its sparks are left out when the client's "fewer effects" option (229) is on, and for a hit made
+	* again and again, the ticks between (as many times as the skill's level, the first without sparks)
+	*/
 	MELEE_HITS = /* @__PURE__ */ new Map([
 		[EF.EF_HIT1, {
 			cones: [BLUE_RING],
@@ -299548,6 +302561,7 @@ var init_MeleeHit = __esmMin((() => {
 			every: 20
 		}]
 	]);
+	/** a spark: a sprite flying off, drawn where it is and where it was */
 	Spark = class extends Primitive {
 		constructor() {
 			super();
@@ -299585,8 +302599,8 @@ var init_MeleeHit = __esmMin((() => {
 		aim(heading, pitch, out) {
 			const s = this.state;
 			this.heading = heading;
-			s.transform.MakeYRotation(GetRadian(toInt(heading)));
-			s.transform.AppendXRotation(GetRadian(toInt(pitch)));
+			s.transform.MakeYRotation(GetRadian(toInt$1(heading)));
+			s.transform.AppendXRotation(GetRadian(toInt$1(pitch)));
 			const at = forward$1(out, s.transform.values);
 			this.offset = vec3$3(f$136(at.x + 0), f$136(at.y - 10), f$136(at.z + 0));
 		}
@@ -299609,7 +302623,7 @@ var init_MeleeHit = __esmMin((() => {
 			this.slowing = f$136(-f$136(speed / duration) / braking);
 			this.falls = lift !== null;
 			if (this.falls) {
-				s.transform.MakeYRotation(GetRadian(toInt(this.heading)));
+				s.transform.MakeYRotation(GetRadian(toInt$1(this.heading)));
 				this.lift = lift;
 				this.pull = -f$136(f$136(lift / duration) * falling);
 			}
@@ -299658,7 +302672,7 @@ var init_MeleeHit = __esmMin((() => {
 		}
 		/** 0xAARRGGBB */
 		colorOf(alpha) {
-			return (toUint32(toInt(alpha)) << 24 >>> 0) + this.rgb;
+			return (toUint32(toInt$1(alpha)) << 24 >>> 0) + this.rgb;
 		}
 		onProcess() {
 			const s = this.state;
@@ -299762,6 +302776,7 @@ var init_MeleeHit = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: the cones and sparks, on its first tick */
 	MeleeHitEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -299783,7 +302798,7 @@ var init_MeleeHit = __esmMin((() => {
 				const player = g_modeMgr.GetGameMode().scene.player.render.position;
 				g_soundMgr.PlayWave(sound, f$136(at.x - player.x), 0, f$136(at.z - player.z), 250, 40, 1, 0);
 			}
-			const facing = toInt(f$136(180 - actor.render.angle));
+			const facing = toInt$1(f$136(180 - actor.render.angle));
 			for (const { texture, duration, fadeOutCnt, outer, inner, height } of every ? cones(tick) : cones) {
 				const band = this.LaunchEffectPrim(PP.PP_3DCYLINDER, vec3$3(0, 0, 0), Band$1);
 				this.state.currentPrimitive = band;
@@ -299826,7 +302841,7 @@ function random$60(range) {
 }
 /** over its last third */
 function lastThird(duration) {
-	return duration - toInt(duration / 3);
+	return duration - toInt$1(duration / 3);
 }
 /**
 * Mammonite's coins, at a tick of its effect (StrEffect's body)
@@ -299863,8 +302878,10 @@ var init_Scatter = __esmMin((() => {
 	init_CppRuntime();
 	init_MeleeHit();
 	f$135 = Math.fround;
+	/** the sprites (이펙트\particle7 and 이펙트\동전 in the client's code page) */
 	SPARKLE$2 = "ÀÌÆÑÆ®\\particle7";
 	COIN = "ÀÌÆÑÆ®\\µ¿Àü";
+	/** Steal's master: its sound and sparkles at its first tick */
 	StealEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -299903,7 +302920,7 @@ var init_Scatter = __esmMin((() => {
 // src/Renderer/Effects/Rag/SplineParticle.js
 /** 0xAARRGGBB */
 function argb(alpha, [red, green, blue]) {
-	return (toUint32(toInt(alpha)) << 24 >>> 0) + (toUint8(red) << 16) + (toUint8(green) << 8) + toUint8(blue);
+	return (toUint32(toInt$1(alpha)) << 24 >>> 0) + (toUint8(red) << 16) + (toUint8(green) << 8) + toUint8(blue);
 }
 var f$134, SplineParticle;
 var init_SplineParticle = __esmMin((() => {
@@ -299968,7 +302985,7 @@ var init_SplineParticle = __esmMin((() => {
 			const liftSlowing = -f$134(curl / s.duration);
 			this.liftSlowing = f$134(liftSlowing + liftSlowing);
 			this.roll = roll;
-			this.turn.MakeYRotation(GetRadian(toInt(-this.render.angle)));
+			this.turn.MakeYRotation(GetRadian(toInt$1(-this.render.angle)));
 			const ahead = transform$6(vec3$3(0, 0, 1), this.turn.values);
 			this.axis = [
 				ahead.x,
@@ -300006,7 +303023,7 @@ var init_SplineParticle = __esmMin((() => {
 			this.fall = f$134(this.fall + this.slowing);
 			const step = transform$6(vec3$3(0, 0, f$134(this.speed - this.fall)), this.turn.values);
 			const roll = new Matrix();
-			roll.MakeTransform(this.axis, GetRadian(toInt(this.roll)));
+			roll.MakeTransform(this.axis, GetRadian(toInt$1(this.roll)));
 			const lifted = transform$6(vec3$3(0, this.lift, 0), roll.values);
 			this.drift = vec3$3(f$134(this.drift.x - step.x), f$134(this.drift.y - step.y), f$134(this.drift.z - step.z));
 			const at = this.render.position;
@@ -300137,7 +303154,7 @@ function rising(effect, sprite, duration) {
 		rise: [rise, f$133(-f$133(rise / duration) / 1.5)],
 		from: [0, 3],
 		size: f$133(.55),
-		fadeOutCnt: duration - toInt(duration / 3)
+		fadeOutCnt: duration - toInt$1(duration / 3)
 	});
 }
 /** a pale blue pillar, in three bands each taller and fainter outside (EF_EXIT's and EF_HEALSP's) */
@@ -300209,8 +303226,11 @@ var init_OrbitParticle = __esmMin((() => {
 	init_SplineParticle();
 	init_StatusChange$1();
 	f$133 = Math.fround;
+	/** 이펙트\particle1 */
 	SPARKLE$1 = "ÀÌÆÑÆ®\\particle1";
+	/** its other sparkle */
 	SPARKLE2$1 = SPARKLE$1.replace("particle1", "particle2");
+	/** a particle circling its master */
 	Orbiter = class extends SplineParticle {
 		constructor() {
 			super();
@@ -300247,7 +303267,7 @@ var init_OrbitParticle = __esmMin((() => {
 			Object.assign(this, fields);
 			if (from) {
 				const turn = new Matrix();
-				turn.MakeYRotation(GetRadian(toInt(this.heading[0])));
+				turn.MakeYRotation(GetRadian(toInt$1(this.heading[0])));
 				this.lift = transform$6(vec3$3(0, from[0], from[1]), turn.values);
 			}
 			this.trail(1);
@@ -300267,7 +303287,7 @@ var init_OrbitParticle = __esmMin((() => {
 			this.lift.y = f$133(this.lift.y + this.rise[0]);
 			if (s.stateCnt === this.change.at) [radius[1], radius[2]] = this.change.radius;
 			const turn = new Matrix();
-			turn.MakeYRotation(GetRadian(toInt(this.heading[0])));
+			turn.MakeYRotation(GetRadian(toInt$1(this.heading[0])));
 			const out = transform$6(vec3$3(0, 0, this.radius[0]), turn.values);
 			const at = this.render.position;
 			at.x = f$133(f$133(home.x + this.lift.x) + out.x);
@@ -300313,11 +303333,11 @@ var init_OrbitParticle = __esmMin((() => {
 					width: 10,
 					latitude: 90,
 					alpha: 200,
-					fadeOutCnt: duration - toInt(duration / 2)
+					fadeOutCnt: duration - toInt$1(duration / 2)
 				});
 			}
 			if ((tick & 1) === 0) {
-				const band = toInt(random$59(200) / 100);
+				const band = toInt$1(random$59(200) / 100);
 				const radius = f$133(f$133(band * f$133(.7)) + 1);
 				const heading = random$59(360);
 				const rise = f$133((60 - random$59(240)) / 100);
@@ -300337,7 +303357,7 @@ var init_OrbitParticle = __esmMin((() => {
 					rise: [rise, f$133(-f$133(rise / 40) * .5)],
 					from: [0, radius],
 					size: f$133(.2),
-					fadeOutCnt: 40 - toInt(40 / 3)
+					fadeOutCnt: 40 - toInt$1(40 / 3)
 				});
 			}
 		}],
@@ -300373,10 +303393,10 @@ var init_OrbitParticle = __esmMin((() => {
 				alpha: 5,
 				maxAlpha: 200,
 				alphaSpeed: 10,
-				fadeOutCnt: 80 - toInt(16)
+				fadeOutCnt: 80 - toInt$1(16)
 			});
 			if (tick % 10 === 0) {
-				const radius = f$133(f$133(toInt(random$59(200) / 100) * .75) + 5);
+				const radius = f$133(f$133(toInt$1(random$59(200) / 100) * .75) + 5);
 				const heading = random$59(360);
 				rand$3();
 				const rise = f$133(-.2);
@@ -300395,8 +303415,8 @@ var init_OrbitParticle = __esmMin((() => {
 					],
 					rise: [rise, f$133(-f$133(rise / 130) / 1.5)],
 					from: [0, radius],
-					size: f$133(toInt(random$59(10) / 10) + f$133(.7)),
-					fadeOutCnt: 130 - toInt(130 / 3)
+					size: f$133(toInt$1(random$59(10) / 10) + f$133(.7)),
+					fadeOutCnt: 130 - toInt$1(130 / 3)
 				});
 			}
 		}],
@@ -300432,7 +303452,7 @@ var init_OrbitParticle = __esmMin((() => {
 				fadeOutCnt: 99999989
 			});
 			if (tick % 10 === 0) {
-				const radius = f$133(f$133(toInt(random$59(200) / 100) * .75) + f$133(4.5));
+				const radius = f$133(f$133(toInt$1(random$59(200) / 100) * .75) + f$133(4.5));
 				const heading = random$59(360);
 				const turn = random$59(2) === 0 ? f$133(2.5 - f$133(random$59(11) * f$133(.1))) : f$133(f$133(random$59(11) * f$133(.1)) - 2.5);
 				const rise = f$133(-.3);
@@ -300451,8 +303471,8 @@ var init_OrbitParticle = __esmMin((() => {
 					],
 					rise: [rise, f$133(-f$133(rise / 70) / 1.5)],
 					from: [0, radius],
-					size: f$133(toInt(random$59(10) / 10) + f$133(.7)),
-					fadeOutCnt: 70 - toInt(70 / 3)
+					size: f$133(toInt$1(random$59(10) / 10) + f$133(.7)),
+					fadeOutCnt: 70 - toInt$1(70 / 3)
 				});
 			}
 		}]),
@@ -300675,7 +303695,7 @@ function bashSparks(effect) {
 			alpha: 0,
 			maxAlpha: 200,
 			alphaSpeed: 20,
-			fadeOutCnt: 40 - toInt(40 / 3)
+			fadeOutCnt: 40 - toInt$1(40 / 3)
 		});
 	}
 }
@@ -300703,7 +303723,7 @@ function signum(effect, actor, tick) {
 		alpha: 0,
 		maxAlpha: 170,
 		alphaSpeed: f$132(170 / 6),
-		fadeOutCnt: 40 - toInt(40 / 3)
+		fadeOutCnt: 40 - toInt$1(40 / 3)
 	});
 	for (let index = 0; index < 20; index++) {
 		const heading = random$58(360);
@@ -300769,8 +303789,10 @@ var init_ScreenFlash = __esmMin((() => {
 	init_StatusChange$1();
 	init_TextureSheet();
 	f$132 = Math.fround;
+	/** its depth and rhw on the screen: over everything */
 	SCREEN_Z$1 = 9.999999974752427e-7;
 	SCREEN_RHW$1 = .9999989867210388;
+	/** a ring on the screen */
 	ScreenRing = class extends Fading {
 		constructor() {
 			super();
@@ -300837,8 +303859,8 @@ var init_ScreenFlash = __esmMin((() => {
 			let u = 0;
 			const last = f$132(360 - this.arc);
 			for (let angle = 0; angle <= last; angle = f$132(angle + this.arc)) {
-				const from = toInt(angle);
-				const to = toInt(f$132(angle + this.arc));
+				const from = toInt$1(angle);
+				const to = toInt$1(f$132(angle + this.arc));
 				const across = f$132(u + .25);
 				for (const vertices of [[
 					vertex(inner, from, u, 1),
@@ -300858,6 +303880,7 @@ var init_ScreenFlash = __esmMin((() => {
 			}
 		}
 	};
+	/** a spark on the screen: a thin wedge out from the character's place, turning */
 	ScreenSpark = class extends Fading {
 		constructor() {
 			super();
@@ -300924,7 +303947,7 @@ var init_ScreenFlash = __esmMin((() => {
 				return result;
 			};
 			const edge = (angle, u) => {
-				const degrees = toInt(angle);
+				const degrees = toInt$1(angle);
 				return vertex(f$132(f$132(length * ClientCosine(degrees)) + at.x), f$132(at.y - f$132(length * ClientSine(degrees))), u, 1);
 			};
 			const triangle = this.triangle;
@@ -300988,7 +304011,7 @@ var init_ScreenFlash = __esmMin((() => {
 					f$132(.2)
 				],
 				size: f$132(1.2),
-				fadeOutCnt: 100 - toInt(10)
+				fadeOutCnt: 100 - toInt$1(10)
 			});
 		}],
 		[EF.EF_BASH, (effect, tick) => {
@@ -301064,7 +304087,7 @@ var init_ScreenFlash = __esmMin((() => {
 						alpha: 0,
 						maxAlpha: 150,
 						alphaSpeed: 15,
-						fadeOutCnt: 20 - toInt(20 / 3)
+						fadeOutCnt: 20 - toInt$1(20 / 3)
 					});
 				}
 			}
@@ -301136,7 +304159,7 @@ var init_ScreenFlash = __esmMin((() => {
 					alpha: 0,
 					maxAlpha: 200,
 					alphaSpeed: 20,
-					fadeOutCnt: 70 - toInt(70 / 3)
+					fadeOutCnt: 70 - toInt$1(70 / 3)
 				});
 			}
 		}],
@@ -301149,8 +304172,11 @@ var init_ScreenFlash = __esmMin((() => {
 			if (tick === 0) stoneCurseRing(effect, effect.state.duration);
 		}]
 	]);
+	/** the first sound of each id, at once */
 	SOUNDS$2 = /* @__PURE__ */ new Map([[EF.EF_OVERTHRUST, "effect\\black_overthrust.wav"]]);
+	/** the ids that find their character on the screen by TransformVert (the others project it) */
 	TRANSFORMED = /* @__PURE__ */ new Set([EF.EF_BASH]);
+	/** the master: where its character is on the screen, and its id's rings */
 	ScreenFlashEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -301297,7 +304323,9 @@ var init_Blast = __esmMin((() => {
 	init_StatusChange$1();
 	init_Ripple();
 	f$131 = Math.fround;
+	/** how many degrees a slice spans (the client's arcAngle) */
 	ARC$1 = 36;
+	/** a sphere */
 	Sphere$1 = class extends Fading {
 		constructor() {
 			super();
@@ -301349,8 +304377,8 @@ var init_Blast = __esmMin((() => {
 			const up = f$131(1 / f$131(180 / ARC$1));
 			const turn = new Matrix();
 			const point = (latitude, longitude) => {
-				turn.MakeXRotation(GetRadian(toInt(latitude)));
-				turn.AppendYRotation(GetRadian(toInt(longitude)));
+				turn.MakeXRotation(GetRadian(toInt$1(latitude)));
+				turn.AppendYRotation(GetRadian(toInt$1(longitude)));
 				const spot = transform$6(vec3$3(0, 0, radius), turn.values);
 				return vec3$3(f$131(spot.x + at.x), f$131(spot.y + at.y), f$131(spot.z + at.z));
 			};
@@ -301392,6 +304420,7 @@ var init_Blast = __esmMin((() => {
 			}
 		}
 	};
+	/** per id: its sound (and whether it is heard where the effect is), and what it launches, given its duration */
 	BLASTS = /* @__PURE__ */ new Map([[EF.EF_MAGNUMBREAK, {
 		sound: "effect\\EF_MagnumBreak.wav",
 		heardThere: true,
@@ -301409,6 +304438,7 @@ var init_Blast = __esmMin((() => {
 			spreading("effect\\ring_blue.tga", 20, 10)
 		]
 	}]]);
+	/** the master: its sound and its rings and sphere at its first tick */
 	BlastEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -301492,7 +304522,9 @@ var init_StrEffect = __esmMin((() => {
 	init_CastRing$1();
 	init_Blast();
 	f$130 = Math.fround;
+	/** the client's game message that shakes the screen (MM_QUAKE) */
 	QUAKE$3 = 122;
+	/** a sound from where the effect was put, not moved to its actor */
 	STAY = { follow: false };
 	HEAL = "_heal_effect.wav";
 	ENCHANT = cue(10, "_enemy_hit_wind1.wav", -150);
@@ -301503,7 +304535,12 @@ var init_StrEffect = __esmMin((() => {
 	POTION_HERB = cue(0, "effect\\Èí±â.wav", -80);
 	FOOD = cue(0, HEAL);
 	CONCENTRATE = cue(0, "effect\\ac_concentration.wav", 0, STAY);
+	/** the concentration potions' sound, at the player */
 	CONCENTRATION_POTION = (tick) => cue(tick, "effect\\ac_concentration.wav", null);
+	/**
+	* a body putting a sprite of SpriteEffect's kinds on the character at the effect's first tick, the effect keeping to
+	* the character
+	*/
 	classSprite = (number) => (effect, actor, tick) => {
 		const at = effect.render.position;
 		at.x = actor.render.position.x;
@@ -301511,15 +304548,40 @@ var init_StrEffect = __esmMin((() => {
 		at.z = actor.render.position.z;
 		if (tick === 0) putSprite(effect, number);
 	};
+	/** the Fire Pillar's blast, for the crash ids */
 	PILLAR = cue(30, "effect\\wizard_fire_pillar_b.wav", 0, STAY);
 	QUICKEN = cue(0, "effect\\knight_twohandquicken.wav", 0, STAY);
+	/**
+	* when the animation is over: the effect goes on to its end (drawing nothing, but still clearing its actor's
+	* flags every tick); it starts over. (Freeze also sets its tick to 9999 as it ends, which nothing reads.)
+	*/
 	KEEP = "keep";
 	AGAIN$2 = "again";
+	/** a Korean .str name, as the client's code page writes it */
 	POTION_STR = (hex) => `${hex}\xc6\xf7\xbc\xc7.str`;
+	/**
+	* Each id: name (%d: one of 1 to choices), or option [service option, name when on, name when off];
+	* loops: times it plays again; cues: its sounds; everyFrame: plays on frames with no tick; offset: how far
+	* down the animation stands from the actor's point on the screen (or a function of the effect), if not -80;
+	* end: what happens when the animation is over, if not the end of the effect; tint: the actor's colour, set every
+	* tick; quakes: ticks the screen shakes on; atTarget: plays at the effect's target (deltaPos), not its actor;
+	* sparkles: tinted sparkles fall onto the actor every other tick; glow: [from, to, colour], the ticks the actor is
+	* coloured (and lit, on even ones); lasts: the effect's time, set on its first tick; aura: the type of the skill
+	* aura (SkillAura) it spreads on its first tick; walls: the walls (TextureSheet) it raises on its first tick; burst:
+	* Hit2's pale sparks (ScreenHit) on its first tick; quakeStrength: the shakes' strength (0 if not told); columns: the
+	* pulsing columns (Heal's raiseColumns) it raises on its first tick; pillar: [tick, growth, duration], the faint pillar
+	* (Cylinder's raisePillar) it raises then; stop: [tick, what], past that tick it ends, doing what (effect, actor) first;
+	* until: from that tick it ends, before playing; blasts: the ticks it lets go Cart Revolution's blasts (cartBlast);
+	* pillarOf: it keeps to its actor, raising Providence's pillar (CastRing's providencePillar) on its first tick
+	*/
+	/** the Blacksmith's repair hammer, from where the effect was put */
 	REPAIR = (tick) => cue(tick, "effect\\black_weapon_repair_a.wav", 0, STAY);
+	/** the fire hit's sound: one of the element's hit sounds, picked as the client picks it */
 	fireSound = () => g_session.GetAttrWaveName(3);
+	/** Lord of Vermilion's sounds */
 	METEOR = "effect\\wizard_meteo.wav";
 	BLAST_MINE = "effect\\hunter_blastmine.wav";
+	/** an offset so far down, less the height of the actor's mount */
 	mounted = (down) => (effect) => f$130(down - effect.state.parent.MountHeightOffset());
 	STR_EFFECTS = /* @__PURE__ */ new Map([
 		[EF.EF_2011RWC, {
@@ -302461,6 +305523,7 @@ var init_StrEffect = __esmMin((() => {
 			offset: 0
 		}]
 	]);
+	/** a .str animation over an actor, with its id's sound */
 	StrEffect = class extends MapStrEffect {
 		animationFile(id) {
 			const effect = STR_EFFECTS.get(id);
@@ -302606,10 +305669,13 @@ var init_Blind = __esmMin((() => {
 	init_RisingFan();
 	f$129 = Math.fround;
 	SOURCE_BLEND$34 = 5;
+	/** D3DBLEND_INVSRCALPHA: blended over what is behind */
 	BLENDED$15 = 6;
+	/** the frame's width round the hole */
 	FRAME = 100;
 	HOLE = 0;
 	EDGE$1 = 1;
+	/** the darkness */
 	Darkness = class extends Primitive {
 		constructor() {
 			super();
@@ -302737,6 +305803,7 @@ var init_Blind = __esmMin((() => {
 			}
 		}
 	};
+	/** each id: 0 for EF_BLIND, else the Devil card's darkness 1 to 10 */
 	BLIND_EFFECTS = /* @__PURE__ */ new Map([
 		[EF.EF_BLIND, 0],
 		[EF.EF_DEVIL1, 1],
@@ -302750,6 +305817,7 @@ var init_Blind = __esmMin((() => {
 		[EF.EF_DEVIL9, 9],
 		[EF.EF_DEVIL10, 10]
 	]);
+	/** the master: follows the character, and on its first tick (9 lower then) lets the dark in */
 	BlindEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -302790,10 +305858,16 @@ var init_FanBeam = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f$128 = Math.fround;
+	/** where the beams start: 12 up */
 	ORIGIN = -12;
 	SOURCE_BLEND$33 = 5;
 	ADDED$25 = 2;
 	BLENDED$14 = 6;
+	/**
+	* Each kind: how its beams grow and fade (grow: 3 a tick, or times 1.15 after a wait; brighten, by so much a tick
+	* for 10 ticks; fade, by so much a tick from the tick after fadeAfter), and its two fans: their half widths in
+	* degrees, colours, blends, and whether they draw in front of everything (onTop).
+	*/
 	KINDS$13 = /* @__PURE__ */ new Map([
 		[0, {
 			wait: true,
@@ -302933,6 +306007,7 @@ var init_FanBeam = __esmMin((() => {
 			}]
 		}]
 	]);
+	/** a set of four beams */
 	Beams$1 = class extends Primitive {
 		constructor() {
 			super();
@@ -303054,6 +306129,10 @@ var init_FanBeam = __esmMin((() => {
 		}
 	};
 	ALPHA_CENTER = "effect\\alpha_center.tga";
+	/**
+	* Each id: its sets of beams and their kind and texture; its sound (and the tick it plays, from the caster);
+	* what it does to the caster from tick to tick: its flag 1 or 8, and a colour
+	*/
 	FAN_BEAMS = /* @__PURE__ */ new Map([
 		[EF.EF_BASH3D, {
 			sets: 5,
@@ -303131,6 +306210,7 @@ var init_FanBeam = __esmMin((() => {
 			texture: "effect\\WINDHAWK\\WH_WILD_WALK\\alpha_center_green.tga"
 		}]
 	]);
+	/** the master: follows the caster, bursts on its first tick, and sounds and marks the caster in time */
 	FanBeamEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -303212,6 +306292,7 @@ var init_GroundSong = __esmMin((() => {
 	SOURCE_BLEND$32 = 5;
 	ADDED$24 = 2;
 	BLENDED$13 = 6;
+	/** the looks: colour and blend */
 	BLUE$4 = {
 		color: [
 			130,
@@ -303244,6 +306325,7 @@ var init_GroundSong = __esmMin((() => {
 		],
 		blend: ADDED$24
 	};
+	/** the mark */
 	SongMark = class extends Primitive {
 		constructor() {
 			super();
@@ -303318,7 +306400,7 @@ var init_GroundSong = __esmMin((() => {
 			for (const spot of this.places) {
 				if (spot.alpha <= 0) continue;
 				if (field && spot.alpha > 100) spot.alpha = 100;
-				const size = f$127(f$127(f$127(spot.size * sine$81(toInt(spot.breath))) * f$127(.05)) + spot.size);
+				const size = f$127(f$127(f$127(spot.size * sine$81(toInt$1(spot.breath))) * f$127(.05)) + spot.size);
 				const corner = (turn) => {
 					const angle = spot.angle + turn >= 360 ? spot.angle + turn - 360 : spot.angle + turn;
 					const point = vec3$3(f$127(size * cosine$86(angle)), 0, f$127(size * sine$81(angle)));
@@ -303378,6 +306460,8 @@ var init_GroundSong = __esmMin((() => {
 			}
 		}
 	};
+	/** the walls' looks by kind: Ugly Dance's and Dissonance's white (0), Assassin Cross's red and Don't Forget Me's
+	* green, blended (1, 2), Service for You's pink (4) */
 	WALL_LOOKS = [
 		{
 			color: [
@@ -303420,6 +306504,10 @@ var init_GroundSong = __esmMin((() => {
 			blend: ADDED$24
 		}
 	];
+	/**
+	* the walls of light some songs raise round the performer: four faint ones from its feet out to
+	* random points (kind 0), four crossing it at random slants (1, 2), or a cross of two (3, 4)
+	*/
 	SongWalls = class extends SongMark {
 		constructor() {
 			super();
@@ -303492,6 +306580,10 @@ var init_GroundSong = __esmMin((() => {
 			}
 		}
 	};
+	/**
+	* Each id: its picture (or pictures, one picked at random), its size and look; whether it turns, stands aside or
+	* leaves a trail
+	*/
 	GROUND_SONGS = /* @__PURE__ */ new Map([
 		[EF.EF_BOTTOM_HUMMING, {
 			textures: ["effect\\melody_a.bmp"],
@@ -303566,6 +306658,7 @@ var init_GroundSong = __esmMin((() => {
 		[EF.EF_BOTTOM_DONTFORGETME, { walls: ["effect\\magic_green.tga", 2] }],
 		[EF.EF_BOTTOM_SERVICEFORYOU, { walls: ["effect\\safeline.bmp", 4] }]
 	]);
+	/** the master: stays on the performer, and puts its mark down on its first tick */
 	GroundSongEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -303624,8 +306717,11 @@ var init_SkillIcon = __esmMin((() => {
 	LAYERS$4 = 10;
 	SOURCE_BLEND$31 = 5;
 	BLENDED$12 = 6;
+	/** where the skill icons are: the client's user interface folder */
 	ICONS = "À¯ÀúÀÎÅÍÆäÀÌ½º\\item\\%s.bmp";
+	/** EF_RECOGNIZED2's icon */
 	RECOGNIZED_SKILL = 2285;
+	/** a moon's halo and an icon's: how far apart the layers are, how far up and to the side, when the last fades */
 	MOON = {
 		apart: 3,
 		size: 18,
@@ -303642,6 +306738,7 @@ var init_SkillIcon = __esmMin((() => {
 		lastFades: 25,
 		shrinks: false
 	};
+	/** the halo */
 	Halo = class extends Primitive {
 		constructor() {
 			super();
@@ -303710,7 +306807,7 @@ var init_SkillIcon = __esmMin((() => {
 					towardScreen(point, this.yaw, this.pitch);
 					return vec3$3(f$126(point.x + at.x), f$126(f$126(point.y - look.lift) + at.y), f$126(point.z + at.z));
 				});
-				const alpha = toInt(this.alphas[layer]);
+				const alpha = toInt$1(this.alphas[layer]);
 				if (alpha > 0) this.quad([
 					left,
 					right,
@@ -303761,6 +306858,7 @@ var init_SkillIcon = __esmMin((() => {
 			}
 		}
 	};
+	/** Each id: a moon's picture, or how many icons (random ones, or all one skill) */
 	SKILL_ICONS = /* @__PURE__ */ new Map([
 		[EF.EF_BEGINASURA1, { moon: "effect\\hanmoon1.tga" }],
 		[EF.EF_BEGINASURA2, { moon: "effect\\hanmoon2.tga" }],
@@ -303775,6 +306873,10 @@ var init_SkillIcon = __esmMin((() => {
 			skill: RECOGNIZED_SKILL
 		}]
 	]);
+	/**
+	* the master: follows the caster, and shows its moon at once or an icon every 30 ticks; a moon's master counts
+	* frames (its halo still ticks)
+	*/
 	SkillIconEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -303840,6 +306942,7 @@ var init_GlowAura = __esmMin((() => {
 	SOURCE_BLEND$30 = 5;
 	ADDED$23 = 2;
 	BLENDED$11 = 6;
+	/** the quad's corners: the turns from one to the next (a square, a kite, a dart) */
 	SQUARE = [
 		90,
 		90,
@@ -303855,6 +306958,7 @@ var init_GlowAura = __esmMin((() => {
 		50,
 		130
 	];
+	/** the colours drawn over each other, the client's switch falling through from one case to the next */
 	FALL_THROUGH = [
 		[
 			130,
@@ -303887,6 +306991,7 @@ var init_GlowAura = __esmMin((() => {
 			153
 		]
 	];
+	/** the looks: lit (blended) white with the corners one way round, or added colours the other way */
 	LIT = {
 		lit: true,
 		colors: [[
@@ -303910,6 +307015,10 @@ var init_GlowAura = __esmMin((() => {
 		5,
 		5
 	]] };
+	/**
+	* lit white with its corners the other way round, then put flat on the screen: as wide as its top edge looks, centred
+	* on the character's point, raised 30 pixels (at 480 high), and over everything
+	*/
 	OVERHEAD = {
 		lit: true,
 		swapped: true,
@@ -303920,10 +307029,17 @@ var init_GlowAura = __esmMin((() => {
 		]],
 		overhead: true
 	};
+	/** how a glow shows: fades in and out, swells, or shows at once (at so much alpha) and turns (1 or -1) */
 	FADES = "fades";
 	SWELLS = "swells";
+	/** 1 a tick brighter to tick 300, then 1 a tick fainter */
 	BRIGHTENS = "brightens";
+	/** 10 a tick brighter to 220 until tick 300, and so on */
 	RISES = "rises";
+	/**
+	* Each kind: its size (or, for the spot glows, how many times the effect's size, else what), how far below the
+	* origin, its quad and look, its start (a turn, or random), how it shows, and whether it breathes
+	*/
 	KINDS$12 = /* @__PURE__ */ new Map([
 		[0, {
 			size: 5,
@@ -304049,6 +307165,7 @@ var init_GlowAura = __esmMin((() => {
 			still: true
 		}]
 	]);
+	/** the glow */
 	Glow$1 = class extends Primitive {
 		constructor() {
 			super();
@@ -304132,7 +307249,7 @@ var init_GlowAura = __esmMin((() => {
 			};
 			const kind = this.kind;
 			const look = kind.look;
-			const size = f$125(f$125(f$125(this.size * sine$79(toInt(this.breath))) * f$125(.05)) + this.size);
+			const size = f$125(f$125(f$125(this.size * sine$79(toInt$1(this.breath))) * f$125(.05)) + this.size);
 			let angle = this.angle;
 			const angles = [angle];
 			for (const turn of kind.corners) {
@@ -304207,7 +307324,7 @@ var init_GlowAura = __esmMin((() => {
 		flatten(vertices, sides, camera) {
 			const centre = TransformVert(camera, this.render.position);
 			const half = f$125(Math.abs(f$125(vertices[0].x - vertices[1].x)) * g_depthAverageHalf);
-			const raise = f$125(toInt(-30 * g_renderer.viewport.height / 480) * this.render.distanceScale);
+			const raise = f$125(toInt$1(-30 * g_renderer.viewport.height / 480) * this.render.distanceScale);
 			vertices.forEach((vertex, index) => {
 				vertex.x = f$125(centre.x + sides[index] * half);
 				vertex.y = f$125(vertex.y + raise);
@@ -304229,8 +307346,15 @@ var init_GlowAura = __esmMin((() => {
 		}
 	};
 	SPHERE$1 = "effect\\±¸Ã¼";
+	/** a status shown over the character (venom, frost, cold, burning: 상태 pictures) */
 	STATUS = (name) => [[`effect\\${name}`, 22]];
+	/** a tarot card, 1 to 14 */
 	TAROT = (number) => [[`effect\\Tarot${String(number).padStart(2, "0")}.tga`, 1]];
+	/**
+	* Each id: its glows (picture and kind), its sound (the tick it plays, from the caster), and whether its master ticks
+	* on frames with no tick of the client's clock too (the client's idle list; the glows still move only on ticks); the
+	* skill aura (SkillAura) it spreads first, and the ticks it flashes the character over (lit, near white on even ticks)
+	*/
 	GLOW_AURAS = new Map([
 		[EF.EF_BURNING, {
 			glows: STATUS("¹ßÈ­_»óÅÂ.bmp"),
@@ -304294,6 +307418,7 @@ var init_GlowAura = __esmMin((() => {
 		}],
 		[EF.EF_WHITEIMPRISON_STATE, { glows: [["effect\\Buff_Prison.bmp", 31]] }]
 	]);
+	/** the master: follows the caster, shows its glows on its first tick, and sounds in time */
 	GlowAuraEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -304485,9 +307610,12 @@ var init_MapTorch = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f$124 = Math.fround;
+	/** a triangle's blend: source alpha / one, unless the master's colour channels say another destination */
 	SOURCE_BLEND$29 = 5;
 	DESTINATION_BLEND$10 = 2;
+	/** the flame's first corner, in degrees */
 	FLAME_ANGLE = 135;
+	/** the colours it is drawn in, one over another */
 	COLORS$4 = [
 		[
 			255,
@@ -304515,12 +307643,18 @@ var init_MapTorch = __esmMin((() => {
 			153
 		]
 	];
+	/** 0.05 as the client's float holds it */
 	SWELL$1 = .05000000074505806;
+	/** the sprite torch's sprite and action (이팩트\torch_01) */
 	TORCH_SPRITE = "ÀÌÆÑÆ®\\torch_01.spr";
 	TORCH_ACTION = "ÀÌÆÑÆ®\\torch_01.act";
+	/** the sprite torch's flame stands this far up from the torch */
 	SPRITE_RISE = -10;
+	/** a sprite cell is drawn a little nearer than its depth */
 	RHW_BIAS = 9999999747378752e-20;
+	/** the size of a flame whose record gives none */
 	DEFAULT_DISTANCE$1 = 20;
+	/** the kinds of flame: their textures, how many, and their alpha */
 	KINDS$11 = [
 		{
 			name: "effect\\dust",
@@ -304549,6 +307683,7 @@ var init_MapTorch = __esmMin((() => {
 		[EF.EF_TORCH_GREEN, 2],
 		[EF.EF_TORCH_PURPLE, 3]
 	]);
+	/** the flame: a square facing the camera that plays the textures */
 	TorchFlame = class extends Primitive {
 		constructor() {
 			super();
@@ -304621,6 +307756,7 @@ var init_MapTorch = __esmMin((() => {
 			});
 		}
 	};
+	/** the torch: places its flame, and keeps it where the torch is */
 	MapTorch = class extends Effect {
 		OnProcess() {
 			const torch = this.state.parent;
@@ -304647,6 +307783,7 @@ var init_MapTorch = __esmMin((() => {
 			rand$3();
 		}
 	};
+	/** the sprite torch's flame: the sprite 이팩트	orch_01 playing its action, facing the camera */
 	TorchSpriteFlame = class extends Primitive {
 		constructor() {
 			super();
@@ -304698,6 +307835,7 @@ var init_MapTorch = __esmMin((() => {
 			});
 		}
 	};
+	/** the sprite torch (EF_TORCH): its flame, as big and as fast as the record says */
 	MapSpriteTorch = class extends MapTorch {
 		light() {
 			const flame = this.LaunchEffectPrim(PP.PP_3DPARTICLE, vec3$3(), TorchSpriteFlame);
@@ -304705,7 +307843,7 @@ var init_MapTorch = __esmMin((() => {
 			const param = this.state.param;
 			if (param[0] <= 0) param[0] = 1;
 			if (param[1] < 1) param[1] = 1;
-			flame.light(param[0], toInt(param[1]));
+			flame.light(param[0], toInt$1(param[1]));
 		}
 	};
 	for (const id of KIND_OF_ID.keys()) registerRagEffect(id, MapTorch);
@@ -304740,7 +307878,12 @@ var init_MapForestLight = __esmMin((() => {
 	];
 	SOURCE_BLEND$28 = 5;
 	DESTINATION_BLEND$9 = 2;
+	/** a tube's five sides, this many degrees apart */
 	SIDE = 72;
+	/**
+	* The kinds of shaft: each tube's width (from its first), the alpha, and how far up and back its top is.
+	* The client's flags: 0, 1, 2, 10, 12 and 11.
+	*/
 	KINDS$10 = /* @__PURE__ */ new Map([
 		[EF.EF_FORESTLIGHT, {
 			widths: [
@@ -304823,6 +307966,7 @@ var init_MapForestLight = __esmMin((() => {
 			fades: true
 		}]
 	]);
+	/** EF_FORESTLIGHT6's shaft (the client's flag 13): blue, it brightens for its first 40 ticks, and stays */
 	FOREST_GLOW = {
 		widths: [
 			1,
@@ -304842,6 +307986,7 @@ var init_MapForestLight = __esmMin((() => {
 			255
 		]
 	};
+	/** the shaft: its four tubes */
 	ForestShaft = class extends Primitive {
 		constructor() {
 			super();
@@ -304882,7 +308027,7 @@ var init_MapForestLight = __esmMin((() => {
 					else if (tube.ticks > 140) tube.alpha -= 1;
 				} else if (this.brightens && tube.ticks <= 40) tube.alpha += 1;
 				if (tube.breathes) {
-					const phase = toInt(tube.ticks % 720 / 2);
+					const phase = toInt$1(tube.ticks % 720 / 2);
 					tube.width = f$123(tube.restingWidth + f$123(sine$78(phase) * .5));
 				}
 			}
@@ -304935,6 +308080,7 @@ var init_MapForestLight = __esmMin((() => {
 			if (triangle.Visible()) g_renderer.SubmitTriangle(triangle, 5);
 		}
 	};
+	/** the shaft's spot: launches it on its first tick */
 	MapForestLight = class extends MapTorch {
 		light() {
 			const shaft = this.LaunchEffectPrim(PP.PP_FOREST, vec3$3(), ForestShaft);
@@ -304963,12 +308109,17 @@ var init_GroundHalo = __esmMin((() => {
 	f$122 = Math.fround;
 	SOURCE_BLEND$27 = 5;
 	ADDED$22 = 2;
+	/** where it lies: 2 above the ground */
 	HEIGHT$15 = -2;
 	WHITE$9 = [
 		255,
 		255,
 		255
 	];
+	/**
+	* the looks: how far out it reaches, its turn, its alpha, its colour, and its beat's step a tick; or (Maelstrom's)
+	* how fast it turns, beating not at all, and whether it draws in and out as it turns
+	*/
 	LOOKS$5 = {
 		1: {
 			reach: 7,
@@ -305026,6 +308177,7 @@ var init_GroundHalo = __esmMin((() => {
 			spin: 3
 		}
 	};
+	/** the picture on the ground */
 	HaloSheet = class extends Primitive {
 		constructor() {
 			super();
@@ -305124,6 +308276,7 @@ var init_GroundHalo = __esmMin((() => {
 	};
 	MAELSTROM = "effect\\new_maelstrom\\new_maelstrom\\";
 	MAELSTROM_MINE = "effect\\mineffect\\new_maelstrom\\new_maelstrom\\";
+	/** Each id: its pictures and their looks, laid in turn (mine: with the "minimise effects" option on) */
 	GROUND_HALOS = /* @__PURE__ */ new Map([
 		[EF.EF_BOTTOM_LA, { sheets: [["effect\\aaa copy.bmp", 1]] }],
 		[EF.EF_BOTTOM_SPIDER, { sheets: [["effect\\spiderweb.tga", 2]] }],
@@ -305165,6 +308318,7 @@ var init_GroundHalo = __esmMin((() => {
 			]
 		}]
 	]);
+	/** the master: follows the caster, and lays the picture down on its first tick */
 	GroundHaloEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -305228,6 +308382,7 @@ var init_KyrieGuard = __esmMin((() => {
 	SOURCE_BLEND$26 = 5;
 	ADDED$21 = 2;
 	BLENDED$10 = 6;
+	/** the looks: the inner and middle panels' colour (the middle's default differs), and the outer's */
 	LOOKS$4 = {
 		0: {
 			colors: [
@@ -305327,6 +308482,7 @@ var init_KyrieGuard = __esmMin((() => {
 			]
 		] }
 	};
+	/** the cage */
 	Cage = class extends Primitive {
 		constructor() {
 			super();
@@ -305454,6 +308610,10 @@ var init_KyrieGuard = __esmMin((() => {
 	A01 = "effect\\a01.bmp";
 	KYRIE = "effect\\kyrie_guard.wav";
 	MAXIMIZE = "effect\\black_maximize_power_sword_bic.wav";
+	/**
+	* Each id: its look, its inner (and outer) panels' picture, its radius, whether it spins, its sound, and the colour
+	* the caster flashes from tick 10 to 30
+	*/
 	KYRIE_GUARDS = /* @__PURE__ */ new Map([
 		[EF.EF_GUARD, {
 			look: 0,
@@ -305507,6 +308667,7 @@ var init_KyrieGuard = __esmMin((() => {
 			]
 		}]
 	]);
+	/** the master: follows the caster, and raises the cage with its sound on its first tick */
 	KyrieGuardEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -305574,6 +308735,10 @@ var init_Spray = __esmMin((() => {
 	f$120 = Math.fround;
 	SOURCE_BLEND$25 = 5;
 	ADDED$20 = 2;
+	/**
+	* The squares' looks, by the client's number for them: colour; whether they lie flat facing the camera (and turn
+	* there) rather than spin; whether they are drawn in front of everything (onTop); how much they brighten a tick
+	*/
 	SQUARES = {
 		0: {
 			color: [
@@ -305645,6 +308810,7 @@ var init_Spray = __esmMin((() => {
 			flat: true
 		}
 	};
+	/** a set of four squares */
 	Sprays = class extends Primitive {
 		constructor() {
 			super();
@@ -305728,7 +308894,7 @@ var init_Spray = __esmMin((() => {
 				return point;
 			});
 			else {
-				const spin = toInt(square.spin);
+				const spin = toInt$1(square.spin);
 				corners = angles.map((angle) => {
 					const flat = f$120(size * cosine$80(angle));
 					return vec3$3(f$120(cosine$80(spin) * flat), f$120(size * sine$76(angle)), f$120(sine$76(spin) * flat));
@@ -305776,6 +308942,7 @@ var init_Spray = __esmMin((() => {
 			}
 		}
 	};
+	/** Intimidate's white squares, by kind: picture, size, and each square's wait and look */
 	WHITE$8 = {
 		0: {
 			texture: "effect\\white01.bmp",
@@ -305798,6 +308965,7 @@ var init_Spray = __esmMin((() => {
 			start: () => [-30 - random$56(20), toInt8(rand$3() % 3 + 3)]
 		}
 	};
+	/** a coin effect's pictures take the client's looks by kind */
 	COIN_LOOKS = {
 		0: 2,
 		1: 6,
@@ -305823,6 +308991,11 @@ var init_Spray = __esmMin((() => {
 		COIN_SOUND,
 		true
 	]);
+	/**
+	* Each id: its squares (Intimidate's kind and how many sets; or a coin effect's pictures, sizes and kind); its
+	* sounds (tick, name, and whether the effect first moves to the caster); for EF_RG_COIN7, the caster's flag 2
+	* two ticks in four
+	*/
 	SPRAYS$2 = /* @__PURE__ */ new Map([
 		[EF.EF_INTIMIDATE, {
 			white: [0, 20],
@@ -305922,6 +309095,7 @@ var init_Spray = __esmMin((() => {
 			sounds: COIN_SOUNDS
 		}]
 	]);
+	/** the master: sounds in time, sprays on its first tick */
 	SprayEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -306001,7 +309175,12 @@ var init_SpiritSphere$3 = __esmMin((() => {
 	init_RisingFan();
 	f$119 = Math.fround;
 	ADDED$19 = 2;
+	/** the client's flash: a source blend of 2 and a destination of 1 (whatever the effect's colour asks) */
 	FLASH$1 = "flash";
+	/**
+	* The spheres' looks, by the client's number for them: the glow's colour (and whether it flashes), the core's, and
+	* the halos round the glow (how many times its size; the first at half its alpha)
+	*/
 	LOOKS$3 = {
 		0: {
 			glow: [
@@ -306111,6 +309290,7 @@ var init_SpiritSphere$3 = __esmMin((() => {
 		0,
 		255
 	];
+	/** a sphere */
 	Sphere = class extends Primitive {
 		constructor() {
 			super();
@@ -306200,8 +309380,8 @@ var init_SpiritSphere$3 = __esmMin((() => {
 				0,
 				2,
 				4
-			].map((axis) => wobble === 1 ? sine$75(toInt(this.wander[axis])) : f$119(sine$75(toInt(this.wander[axis])) * f$119(wobble)));
-			const round = toInt(this.round);
+			].map((axis) => wobble === 1 ? sine$75(toInt$1(this.wander[axis])) : f$119(sine$75(toInt$1(this.wander[axis])) * f$119(wobble)));
+			const round = toInt$1(this.round);
 			this.at.x = f$119(f$119(sine$75(round) * this.reach) + x);
 			this.at.z = f$119(f$119(cosine$79(round) * this.reach) + z);
 			this.at.y = f$119(this.lift + y);
@@ -306214,10 +309394,10 @@ var init_SpiritSphere$3 = __esmMin((() => {
 			const wander = this.wander;
 			for (let axis = 0; axis < 6; axis += 2) if (wander[axis + 1] > wander[axis]) {
 				wander[axis] = Math.min(359, f$119(wander[axis] + 1));
-				if (wander[axis] > wander[axis + 1]) wander[axis + 1] = randomOrNone$6(toInt(wander[axis]));
+				if (wander[axis] > wander[axis + 1]) wander[axis + 1] = randomOrNone$6(toInt$1(wander[axis]));
 			} else {
 				wander[axis] = Math.max(0, f$119(wander[axis] - 1));
-				if (wander[axis] <= wander[axis + 1]) wander[axis + 1] = 359 - randomOrNone$6(toInt(wander[axis]));
+				if (wander[axis] <= wander[axis + 1]) wander[axis + 1] = 359 - randomOrNone$6(toInt$1(wander[axis]));
 			}
 		}
 		draw() {
@@ -306229,7 +309409,7 @@ var init_SpiritSphere$3 = __esmMin((() => {
 			const look = LOOKS$3[this.look];
 			const alpha = this.alpha;
 			(look.halos || []).forEach((times, halo) => {
-				this.square(f$119(this.size * f$119(times)), halo === 0 && look.halos.length > 1 ? toInt16(toInt(alpha / 2)) : alpha, HALO, ADDED$19, out);
+				this.square(f$119(this.size * f$119(times)), halo === 0 && look.halos.length > 1 ? toInt16(toInt$1(alpha / 2)) : alpha, HALO, ADDED$19, out);
 			});
 			const flash = look.flashes && this.state.isChangeProcessed !== 1;
 			this.square(this.size, alpha, look.glow, flash ? FLASH$1 : ADDED$19, out);
@@ -306237,7 +309417,7 @@ var init_SpiritSphere$3 = __esmMin((() => {
 		}
 		/** a square of the sphere facing the camera, so big (and breathing) */
 		square(size, alpha, color, blend, out) {
-			const breath = f$119(f$119(sine$75(toInt(this.beat)) * this.size) * f$119(.05));
+			const breath = f$119(f$119(sine$75(toInt$1(this.beat)) * this.size) * f$119(.05));
 			const reach = f$119(size + breath);
 			const at = this.render.position;
 			const [one, two, three, four] = [
@@ -306286,6 +309466,7 @@ var init_SpiritSphere$3 = __esmMin((() => {
 			}
 		}
 	};
+	/** Each id: the client's kind for its spheres, and their picture; whether its master counts frames, not ticks */
 	SPIRIT_SPHERES = /* @__PURE__ */ new Map([
 		[EF.EF_CHOOKGI, {
 			kind: 0,
@@ -306323,6 +309504,7 @@ var init_SpiritSphere$3 = __esmMin((() => {
 			texture: "effect\\RL_richs_coin_B\\rcoin1.bmp"
 		}]
 	]);
+	/** the master: follows the caster, and puts its spheres round it on its first tick */
 	SpiritSphereEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -306337,7 +309519,7 @@ var init_SpiritSphere$3 = __esmMin((() => {
 			this.render.position.y = actor.render.position.y;
 			this.render.position.z = actor.render.position.z;
 			const total = this.state.deltaPos.x;
-			const count = Math.min(5, toInt(total));
+			const count = Math.min(5, toInt$1(total));
 			if (this.state.stateCnt === 0 && count > 0) for (let index = 0; index < count; index++) {
 				const sphere = this.LaunchEffectPrim(PP.PP_CHOOKGI, vec3$3(0, 0, 0), Sphere);
 				this.state.currentPrimitive = sphere;
@@ -306389,6 +309571,7 @@ var init_SkyCloud = __esmMin((() => {
 		"effect\\fog3.tga"
 	];
 	STARS = Array.from({ length: 6 }, (_, index) => `effect\\star0${index + 1}.bmp`);
+	/** the looks: colour and blend, whether the corners go the other way round, and how far up they are drawn */
 	LOOKS$2 = {
 		white: {
 			color: [
@@ -306457,6 +309640,10 @@ var init_SkyCloud = __esmMin((() => {
 			lift: 110
 		}
 	};
+	/**
+	* Each kind: its pictures, its look, how far up (high: 80, else 40) or where it starts (from: its own height),
+	* how fast it fades in (by so much a tick before so many ticks) and drifts
+	*/
 	KINDS$9 = /* @__PURE__ */ new Map([
 		[0, {
 			look: LOOKS$2.white,
@@ -306551,7 +309738,9 @@ var init_SkyCloud = __esmMin((() => {
 			drift: .05
 		}]
 	]);
+	/** EF_CLOUD's puffs show only while the player is above this */
 	CEILING = -152;
+	/** a set of four puffs */
 	Puffs$1 = class extends Primitive {
 		constructor() {
 			super();
@@ -306575,7 +309764,7 @@ var init_SkyCloud = __esmMin((() => {
 			if (kind.height === "high") this.textures = STARS.map((name) => g_texMgr.Load(name, 0, 0, 1, 0));
 			else {
 				const names = kind.height === "fog" ? FOGS : CLOUDS$1;
-				this.textures = [g_texMgr.Load(names[toInt(random$54(3))], 0, 0, 1, 0)];
+				this.textures = [g_texMgr.Load(names[toInt$1(random$54(3))], 0, 0, 1, 0)];
 			}
 			this.puffs = [
 				0,
@@ -306804,6 +309993,7 @@ var init_SkyCloud = __esmMin((() => {
 			}
 		}
 	};
+	/** Each id: its sets, each of so many sets of a kind */
 	SKY_CLOUDS = /* @__PURE__ */ new Map([
 		[EF.EF_CLOUD, [[40, 0]]],
 		[EF.EF_CLOUD2, [[60, 1]]],
@@ -306824,7 +310014,9 @@ var init_SkyCloud = __esmMin((() => {
 			14
 		]]]
 	]);
+	/** the client's ticks just short of its never: at this, the sky starts again (after some 46 days) */
 	AGAIN$1 = 99999998;
+	/** the master: stays on the player, and spreads its sets on its first tick */
 	SkyCloudEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -306885,6 +310077,11 @@ var init_ThrowItem = __esmMin((() => {
 	SOURCE_BLEND$23 = 5;
 	ADDED$17 = 2;
 	BLENDED$8 = 6;
+	/**
+	* The client's kinds of throw: how big the picture is, its step a tick (or a 25th of the way), how high it arcs,
+	* how fast it turns, its colour (by the effect's count, for the tinted ones), whether its corners go the other way
+	* round, and when it is thrown
+	*/
 	KINDS$8 = {
 		0: {
 			size: 3,
@@ -306952,6 +310149,7 @@ var init_ThrowItem = __esmMin((() => {
 			at: 10
 		}
 	};
+	/** the tinted throws' colours, by the effect's count (6 flashed, rather than lit; none past it) */
 	TINTS$1 = {
 		1: [
 			255,
@@ -306984,6 +310182,7 @@ var init_ThrowItem = __esmMin((() => {
 			255
 		]
 	};
+	/** the thrown item, and its trail */
 	Thrown = class extends Primitive {
 		constructor() {
 			super();
@@ -307054,7 +310253,7 @@ var init_ThrowItem = __esmMin((() => {
 			const done = f$117(this.process / this.steps);
 			if (done > 1.0499999523162842) item.alpha = Math.max(0, toInt16(item.alpha - 20));
 			else {
-				const arc = toInt(f$117(180 * Math.min(done, 1)));
+				const arc = toInt$1(f$117(180 * Math.min(done, 1)));
 				this.height = f$117(this.height + this.rise);
 				const lift = this.kind.arc === 1 ? sine$73(arc) : f$117(sine$73(arc) * this.kind.arc);
 				item.at.y = f$117(this.height - lift);
@@ -307139,6 +310338,7 @@ var init_ThrowItem = __esmMin((() => {
 		}
 	};
 	ITEMS$2 = "À¯ÀúÀÎÅÍÆäÀÌ½º\\item\\";
+	/** Each id: what it throws, as [picture, kind] */
 	THROWN_ITEMS = /* @__PURE__ */ new Map([
 		[EF.EF_THROWITEM, [[`${ITEMS$2}\xba\xf3\xba\xb4.bmp`, 0]]],
 		[EF.EF_THROWITEM2, [[`${ITEMS$2}\xba\xf3\xc6\xf7\xbc\xc7\xba\xb4.bmp`, 1]]],
@@ -307152,6 +310352,7 @@ var init_ThrowItem = __esmMin((() => {
 		[EF.EF_THROWITEM10, [["effect\\coin_a.bmp", 3]]],
 		[EF.EF_THROWITEM11, [[`${ITEMS$2}\xc6\xf8\xc5\xba\xb9\xf6\xbc\xb8\xc6\xf7\xc0\xda.bmp`, 1]]]
 	]);
+	/** the master: follows the character, and throws on its tick */
 	ThrowItemEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -307235,8 +310436,11 @@ var init_LineStreak = __esmMin((() => {
 	SOURCE_BLEND$22 = 5;
 	ADDED$16 = 2;
 	BLENDED$7 = 6;
+	/** how high above the ground */
 	HEIGHT$14 = -6;
+	/** a track's half length */
 	HALF$1 = 100;
+	/** the colours, by the client's number for them; the lit ones (up to 22, and from 125) blended, the others drawn on top */
 	COLORS$3 = {
 		0: [
 			225,
@@ -307344,6 +310548,7 @@ var init_LineStreak = __esmMin((() => {
 			185
 		]
 	};
+	/** a bundle of 4 streaks */
 	Streaks$1 = class extends Primitive {
 		constructor() {
 			super();
@@ -307522,6 +310727,7 @@ var init_LineStreak = __esmMin((() => {
 	};
 	LINE = "effect\\line3.tga";
 	LINE_YELLOW = "effect\\line3y.tga";
+	/** the layered streaks' kinds by tens: the random width (so many tenths over), length, colour and speed */
 	LAYERS$3 = [
 		{
 			widths: 4,
@@ -307553,6 +310759,11 @@ var init_LineStreak = __esmMin((() => {
 	CHASING = "effect\\ABYSS_CHASER\\ABC_CHASING_BREAK\\chasing_line\\";
 	CRUEL_BITE = "effect\\DRUID\\DR_CRUEL_BITE\\";
 	QUILL_SPEAR = "effect\\DRUID\\AT_QUILL_SPEAR\\";
+	/**
+	* Each id: how many rounds of bundles, and each round's bundles, as [kind, picture] (the pictures with the
+	* "mineffect" option on, and off), or the layered kinds; and a sound on a tick, the screen's shake and the caster's
+	* glow; the layered ones' picture if not their own, the shade of their colours and their render flags if not 1 | 512
+	*/
 	LINE_STREAKS = /* @__PURE__ */ new Map([
 		[EF.EF_CHEMICAL3, {
 			rounds: 4,
@@ -307625,6 +310836,7 @@ var init_LineStreak = __esmMin((() => {
 			swirls: swirls(QUILL_SPEAR, "min_quill_spear_line", "quill_spear_line", "line_color.tga")
 		}]
 	]);
+	/** the master: follows the caster, and sends its bundles on its first tick */
 	LineStreakEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -307746,11 +310958,18 @@ var init_Pressure = __esmMin((() => {
 	SOURCE_BLEND$21 = 5;
 	ADDED$15 = 2;
 	BLENDED$6 = 6;
+	/** the client's game message that shakes the screen (MM_QUAKE) */
 	QUAKE$2 = 122;
+	/** the client's folders and sounds (in its code page) */
 	ITEMS$1 = "À¯ÀúÀÎÅÍÆäÀÌ½º\\item\\";
 	PRESS = "effect\\ÇÁ·¹¼Å.wav";
 	EXPLOSIVE = "effect\\explosive_1_128.bmp";
 	SLIM_RING = "effect\\bbbb.bmp";
+	/**
+	* The falling pictures' kinds (the client's): where they start (how far up, how far out), whether they wait to
+	* come round (EF_PRESSURE3's), whether they stop turning at 24 and never shake the screen (Slim's), and how they
+	* are drawn
+	*/
 	FALLS = {
 		0: {
 			up: -115,
@@ -307807,6 +311026,7 @@ var init_Pressure = __esmMin((() => {
 			blend: ADDED$15
 		}
 	};
+	/** The rings' kinds (the client's levels): colour, drawn twice, on top of everything, brightening faster */
 	RINGS$4 = {
 		0: { color: [
 			255,
@@ -307852,6 +311072,7 @@ var init_Pressure = __esmMin((() => {
 			onTop: true
 		}
 	};
+	/** the falling picture and its trail */
 	Fall = class extends Primitive {
 		constructor() {
 			super();
@@ -307949,6 +311170,7 @@ var init_Pressure = __esmMin((() => {
 			}
 		}
 	};
+	/** the ring on the ground */
 	Ring = class extends Primitive {
 		constructor() {
 			super();
@@ -308003,6 +311225,7 @@ var init_Pressure = __esmMin((() => {
 			for (let time = this.kind.twice ? 2 : 1; time > 0; time--) quad(this, corners, this.alpha, this.kind.color, ADDED$15, this.kind.onTop, out);
 		}
 	};
+	/** Each id: its sounds ([tick, wave]), falling pictures ([texture, kind]) and rings ([texture, wait, level]) */
 	PRESSURES = /* @__PURE__ */ new Map([
 		[EF.EF_GROUNDSHAKE, { rings: [[
 			EXPLOSIVE,
@@ -308085,6 +311308,7 @@ var init_Pressure = __esmMin((() => {
 			])
 		}]
 	]);
+	/** the master: follows the character, sounds, and puts its pictures and rings on at its start */
 	PressureEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -308154,6 +311378,11 @@ var init_PulseWall = __esmMin((() => {
 	SOURCE_BLEND$20 = 5;
 	ADDED$14 = 2;
 	BLENDED$5 = 6;
+	/**
+	* each id's wall: its picture, its top (a function of the lighter effects option), half its width, its alpha, the tick
+	* it starts to fade after, its colour and blend; whether two walls cross it (Fog Wall's) and whether its blue comes
+	* and goes (Gaia's)
+	*/
 	WALLS = /* @__PURE__ */ new Map([
 		[EF.EF_BOTTOM_MAG, {
 			picture: "effect\\ring_red.tga",
@@ -308206,6 +311435,7 @@ var init_PulseWall = __esmMin((() => {
 			pulsing: true
 		}]
 	]);
+	/** the wall */
 	PulseWall = class extends Primitive {
 		constructor() {
 			super();
@@ -308277,7 +311507,7 @@ var init_PulseWall = __esmMin((() => {
 				c,
 				d
 			].map(raised);
-			const color = this.kind.pulsing ? [...this.kind.color, toUint8(toInt(f$114(f$114(this.blue + 0) + this.pulse)))] : this.kind.color;
+			const color = this.kind.pulsing ? [...this.kind.color, toUint8(toInt$1(f$114(f$114(this.blue + 0) + this.pulse)))] : this.kind.color;
 			for (const [low1, low2, high2, high1] of [
 				[
 					c,
@@ -308364,6 +311594,7 @@ var init_PulseWall = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: on its character, puts up its wall at its start */
 	PulseWallEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -308407,6 +311638,7 @@ var init_Footprints$1 = __esmMin((() => {
 	SOURCE_BLEND$19 = 5;
 	ADDED$13 = 2;
 	BLENDED$4 = 6;
+	/** each id's footprint: its picture, and whether it is a big one */
 	FOOTPRINTS = /* @__PURE__ */ new Map([
 		[EF.EF_FOOT, { picture: "effect\\foot_l_b.tga" }],
 		[EF.EF_FOOT2, { picture: "effect\\foot_r_b.tga" }],
@@ -308419,6 +311651,7 @@ var init_Footprints$1 = __esmMin((() => {
 			big: true
 		}]
 	]);
+	/** the footprint */
 	Footprint$1 = class extends Primitive {
 		constructor() {
 			super();
@@ -308511,6 +311744,7 @@ var init_Footprints$1 = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: on its character, prints its footprint at its start */
 	FootprintEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -308574,6 +311808,7 @@ var init_SoulBreaker = __esmMin((() => {
 		3,
 		4
 	].map((frame) => `effect\\sonic_wave${frame}.tga`);
+	/** each id: the character's flash, the waves' pictures, colour, and how far off line they go either way */
 	SOUL_BREAKERS = /* @__PURE__ */ new Map([
 		[EF.EF_SOULBREAKER, {
 			flash: [
@@ -308648,6 +311883,7 @@ var init_SoulBreaker = __esmMin((() => {
 			sound: SPREAD_SOUND
 		}]
 	]);
+	/** the four waves */
 	Waves = class extends Primitive {
 		constructor() {
 			super();
@@ -308755,7 +311991,7 @@ var init_SoulBreaker = __esmMin((() => {
 					angle += 90;
 					if (angle >= 360) angle -= 360;
 				}
-				const frame = sonic && wave.process > 0 ? toInt(wave.process / 6) % 4 : 0;
+				const frame = sonic && wave.process > 0 ? toInt$1(wave.process / 6) % 4 : 0;
 				this.quad(corners, wave.alpha, this.textures[frame], out);
 			}
 		}
@@ -308797,6 +312033,7 @@ var init_SoulBreaker = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: on its character, flashes it, sounds, and sends its waves */
 	SoulBreakerEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -308857,9 +312094,13 @@ var init_MonsterSprites = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f$111 = Math.fround;
+	/** the folder of the monsters' sprites (몬스터\) */
 	MONSTER = "¸ó½ºÅÍ\\";
+	/** a draw of the client's rand() % range */
 	rand$2 = (range) => rand$3() % range;
+	/** a random action of 8 directions, from first */
 	turned$1 = (first = 0) => () => rand$2(8) + first;
+	/** the ring places: on a ring, a step round each tick */
 	around$1 = (step, rings) => (tick) => {
 		const [size, radius] = rings(tick);
 		return {
@@ -308868,6 +312109,7 @@ var init_MonsterSprites = __esmMin((() => {
 			radius
 		};
 	};
+	/** two rings, by the tick's parity, a size picked at random on each */
 	randomRings = (step, near, far, scale, bases) => (tick) => {
 		const even = tick % 2 === 0;
 		return {
@@ -308877,6 +312119,10 @@ var init_MonsterSprites = __esmMin((() => {
 		};
 	};
 	OUTER = around$1(36, () => [1, 40]);
+	/**
+	* each kind: for how many ticks it puts up monsters, where (and how big) each stands, its sprite, the ticks between
+	* its frames (random: 6 to 8) and its action, and whether it is drawn blended
+	*/
 	KINDS$7 = new Map([
 		[EF.EF_SPR_PLANT, {
 			limit: 50,
@@ -308987,6 +312233,7 @@ var init_MonsterSprites = __esmMin((() => {
 			blended: true
 		}]
 	]);
+	/** a monster: its sprite standing on the ground, fading in and out */
 	MonsterSprite = class extends Primitive {
 		constructor() {
 			super();
@@ -309038,7 +312285,7 @@ var init_MonsterSprites = __esmMin((() => {
 			const view = cameraView().values;
 			const sprite = this.GetSprite();
 			const action = this.GetActRes();
-			const alpha = toInt16(toInt(s.alpha));
+			const alpha = toInt16(toInt$1(s.alpha));
 			const position = this.render.position;
 			const depth = f$111(f$111(f$111(f$111(position.y * view[5]) + f$111(position.x * view[2])) + f$111(position.z * view[8])) + view[11]);
 			const screenX = { v: 0 };
@@ -309102,6 +312349,7 @@ var init_MonsterSprites = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: on its character, puts up a monster each tick for its first few */
 	MonsterSpritesEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -309150,6 +312398,7 @@ var init_GroundGlow = __esmMin((() => {
 	SOURCE_BLEND$17 = 5;
 	ADDED$12 = 2;
 	BLENDED$2 = 6;
+	/** the client's tints by number: colour and blend */
 	TINTS = {
 		0: {
 			color: [
@@ -309184,6 +312433,7 @@ var init_GroundGlow = __esmMin((() => {
 			blend: BLENDED$2
 		}
 	};
+	/** each id: glow or flare, its picture and its tint */
 	GROUND_GLOWS = /* @__PURE__ */ new Map([
 		[EF.EF_BOTTOM_BARRIER, {
 			glow: true,
@@ -309222,6 +312472,7 @@ var init_GroundGlow = __esmMin((() => {
 			tint: 0
 		}]
 	]);
+	/** a band of panels round a ring, rippling: what glows and flares share */
 	Band = class extends Primitive {
 		constructor() {
 			super();
@@ -309261,7 +312512,7 @@ var init_GroundGlow = __esmMin((() => {
 				view: cameraView().values,
 				count: 0
 			};
-			const step = toInt(span / panels);
+			const step = toInt$1(span / panels);
 			let last = null;
 			let edge = 0;
 			for (let offset = 0; offset <= span; offset += step) {
@@ -309321,6 +312572,7 @@ var init_GroundGlow = __esmMin((() => {
 			}
 		}
 	};
+	/** the glow: 315 degrees of panels, turning and breathing */
 	Glow = class extends Band {
 		/** @param {object} kind of GROUND_GLOWS */
 		start(kind) {
@@ -309353,6 +312605,7 @@ var init_GroundGlow = __esmMin((() => {
 			this.drawBand(315, 20);
 		}
 	};
+	/** the flare: a full ring of 10 panels, spreading, leaning and starting again */
 	Flare = class extends Band {
 		/** @param {object} kind of GROUND_GLOWS */
 		start(kind) {
@@ -309392,6 +312645,7 @@ var init_GroundGlow = __esmMin((() => {
 			this.drawBand(360, 10);
 		}
 	};
+	/** the master: on its character, starts its glow or flare */
 	GroundGlowEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -309435,9 +312689,15 @@ var init_PoisonSmoke = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f$109 = Math.fround;
+	/** the puffs' sprites (이펙트\particle3 and particle2 in the client's code page) */
 	SPRITE$3 = "ÀÌÆÑÆ®\\particle3";
 	SPRITE_DETOX = "ÀÌÆÑÆ®\\particle2";
+	/** a puff's ticks */
 	LIFE$2 = 40;
+	/**
+	* each id: how often it puffs (mine: with the "mineffect" option on), the puffs' size divisor, their render flag and
+	* sprite, and its sounds
+	*/
 	POISON_SMOKES = /* @__PURE__ */ new Map([
 		[EF.EF_ENCHANTPOISON, {
 			every: 5,
@@ -309482,6 +312742,7 @@ var init_PoisonSmoke = __esmMin((() => {
 			sounds: ["effect\\EF_Detoxication.wav"]
 		}]
 	]);
+	/** a puff */
 	Puff$3 = class extends Primitive {
 		/**
 		* set off from its master's spot
@@ -309515,7 +312776,7 @@ var init_PoisonSmoke = __esmMin((() => {
 		}
 		/** 0xAARRGGBB, white */
 		colorOf(alpha) {
-			return (toUint32(toInt(alpha)) << 24 >>> 0) + 0xffffff;
+			return (toUint32(toInt$1(alpha)) << 24 >>> 0) + 0xffffff;
 		}
 		onProcess() {
 			const s = this.state;
@@ -309595,6 +312856,7 @@ var init_PoisonSmoke = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: puffing where its character was */
 	PoisonSmokeEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -309659,6 +312921,7 @@ var init_FloorColumns = __esmMin((() => {
 	ADDED$11 = 2;
 	ALPHA_DOWN = "effect\\alpha_down.tga";
 	RING_BLUE = "effect\\ring_blue.tga";
+	/** each id: its sets ([picture, the client's kind of set]), and its sound ([tick, wave]) or tint */
 	FLOOR_COLUMNS = /* @__PURE__ */ new Map([
 		[EF.EF_BOTTOM_BASILICA, { sets: [[ALPHA_DOWN, 0], [ALPHA_DOWN, 1]] }],
 		[EF.EF_BOTTOM_BASILICA2, {
@@ -309677,6 +312940,10 @@ var init_FloorColumns = __esmMin((() => {
 			loops: true
 		}]
 	]);
+	/**
+	* a set's walls and lights. The client's kinds: 0 and 1 (Basilica's, inner and outer), 10 and 11 (the blue cells'),
+	* 20 and 21 (Basilica 2's)
+	*/
 	Columns = class extends Primitive {
 		constructor() {
 			super();
@@ -309940,6 +313207,7 @@ var init_FloorColumns = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: on its character, puts up its sets at its start (Alpha Down's each time round) */
 	FloorColumnsEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -309999,12 +313267,17 @@ var init_HitPlates = __esmMin((() => {
 	f$107 = Math.fround;
 	SOURCE_BLEND$15 = 5;
 	ADDED$10 = 2;
+	/** the plates' wait (at least, and so many more at random), speed, half width, and half length in widths */
 	PLATES = {
 		wait: [10, 25],
 		speed: 3,
 		width: f$107(.7),
 		length: 24
 	};
+	/**
+	* each id: how many sets (with the "mineffect" option on, and off), the picture, colour, on top, and its sound; and
+	* EF_TEIHIT3's own plates, which brighten as fast with the option on
+	*/
 	HIT_PLATES = /* @__PURE__ */ new Map([
 		[EF.EF_TEIHIT1, {
 			sets: [20, 20],
@@ -310053,6 +313326,7 @@ var init_HitPlates = __esmMin((() => {
 			}
 		}]
 	]);
+	/** four plates, a primitive of the client's */
 	Plates = class extends Primitive {
 		constructor() {
 			super();
@@ -310166,6 +313440,7 @@ var init_HitPlates = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: on its character, sets the plates off on its first tick and plays its sound */
 	HitPlatesEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -310208,14 +313483,18 @@ var init_FacingSprite = __esmMin((() => {
 	init_CppRuntime();
 	init_SpriteEffect();
 	f$106 = Math.fround;
+	/** the client's sprite folder (이펙트) */
 	EFFECT$5 = "ÀÌÆÑÆ®\\";
+	/** the actions facing the camera for each quarter turn of the heading */
 	FACING = [
 		2,
 		1,
 		0,
 		3
 	];
+	/** drawn in each layer's own colours */
 	LAYER_COLORS$1 = 512;
+	/** each id: its sprite, sound (at the start), frame rate, size, alpha, and whether once through in its own colours */
 	FACING_SPRITES = /* @__PURE__ */ new Map([
 		[EF.EF_CHIMTO, {
 			sprite: `${EFFECT$5}\xc4\xa7\xc5\xf5\xb0\xe6_`,
@@ -310244,6 +313523,7 @@ var init_FacingSprite = __esmMin((() => {
 			once: true
 		}]
 	]);
+	/** the sprite: where the effect was aimed */
 	TargetSprite = class extends EffectSprite {
 		/**
 		* @param {object} kind of FACING_SPRITES
@@ -310286,6 +313566,7 @@ var init_FacingSprite = __esmMin((() => {
 		}
 		fade() {}
 	};
+	/** the master: on its character, sounds and leaves the sprite on its first tick */
 	FacingSpriteEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -310350,7 +313631,9 @@ var init_GumgangBubbles = __esmMin((() => {
 	f$105 = Math.fround;
 	SOURCE_BLEND$14 = 5;
 	ADDED$9 = 2;
+	/** how far out from the middle a bubble floats */
 	ORBIT$1 = 4;
+	/** how much nearer than they are the bubbles are drawn */
 	NEARER = 45000000682193786e-21;
 	PICTURES = [
 		1,
@@ -310364,6 +313647,10 @@ var init_GumgangBubbles = __esmMin((() => {
 		100,
 		255
 	], 1];
+	/**
+	* each id: its primitive, whether its master goes on in frames with no tick (counting them too), how many rings, the bubbles' half size, the four's first alphas, its layers ([colour,
+	* size]), and whether none is brighter than the ticks it has been going
+	*/
 	BUBBLES$2 = new Map([
 		[EF.EF_GUMGANG, {
 			type: PP.PP_GUMGANG,
@@ -310474,6 +313761,7 @@ var init_GumgangBubbles = __esmMin((() => {
 			capped: true
 		}])
 	]);
+	/** the rings of bubbles, a primitive of the client's */
 	Bubbles$2 = class extends Primitive {
 		constructor() {
 			super();
@@ -310547,7 +313835,7 @@ var init_GumgangBubbles = __esmMin((() => {
 		}
 		/** a bubble: its picture one way round or the other, as it is in front of the character or behind */
 		bubble(bubble, each, [one, two, three, four], color, out) {
-			const difference = toInt(f$105(bubble.angle - this.yaw));
+			const difference = toInt$1(f$105(bubble.angle - this.yaw));
 			const front = difference < 70 && difference > -80 || difference < -270 || difference > 270;
 			const plain = bubble.picture === 0 || bubble.picture === 2;
 			const x = f$105(cosine$68(bubble.angle) * ORBIT$1);
@@ -310564,7 +313852,7 @@ var init_GumgangBubbles = __esmMin((() => {
 				four,
 				three
 			]).map(placed);
-			let alpha = toInt(bubble.alpha);
+			let alpha = toInt$1(bubble.alpha);
 			if (this.kind.capped && alpha > each.process) alpha = each.process;
 			this.quad(corners, toInt16(alpha), this.textures[bubble.picture], color, out);
 		}
@@ -310609,6 +313897,7 @@ var init_GumgangBubbles = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: on its character, sets the bubbles going on its first tick */
 	GumgangBubblesEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -310665,6 +313954,7 @@ var init_HitLine = __esmMin((() => {
 	SOURCE_BLEND$13 = 5;
 	ADDED$8 = 2;
 	PICTURE$1 = "effect\\white02.bmp";
+	/** each id: sparks or streaks, and their kind (the client's number for it) */
 	HIT_LINES = /* @__PURE__ */ new Map([
 		[EF.EF_HITLINE, {
 			sparks: true,
@@ -310706,7 +313996,9 @@ var init_HitLine = __esmMin((() => {
 			ticks: [0, 1]
 		}]
 	]);
+	/** a bounce shrinks to this of the last */
 	BOUNCE = f$104(.7);
+	/** four sparks (or streaks), a primitive of the client's: what they share */
 	Lines = class extends Primitive {
 		constructor() {
 			super();
@@ -310794,6 +314086,7 @@ var init_HitLine = __esmMin((() => {
 			for (const line of this.lines) if (line.alpha > 0 && line.process > 0) this.drawLine(line, out);
 		}
 	};
+	/** bouncing sparks */
 	Sparks$3 = class extends Lines {
 		/** @param {number} kind */
 		start(kind) {
@@ -310878,6 +314171,7 @@ var init_HitLine = __esmMin((() => {
 			}
 		}
 	};
+	/** arcing streaks */
 	Streaks = class extends Lines {
 		/**
 		* @param {number} kind
@@ -311002,7 +314296,7 @@ var init_HitLine = __esmMin((() => {
 				];
 				this.tube(a, b, line.from, line.radius, -5, () => alpha > 0 ? [alpha, ...color] : null, order, out);
 				if (this.kind >= 3) {
-					const glow = toInt(f$104((line.alpha - back * 10) * .5));
+					const glow = toInt$1(f$104((line.alpha - back * 10) * .5));
 					this.tube(a, b, line.from, f$104(line.radius * 4), -5, () => glow > 0 ? [
 						glow,
 						0,
@@ -311013,6 +314307,7 @@ var init_HitLine = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: on its character, sends sparks or streaks for its first few ticks */
 	HitLineEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -311067,6 +314362,7 @@ var init_PrimeCharge = __esmMin((() => {
 	SOURCE_BLEND$12 = 5;
 	ADDED$7 = 2;
 	PICTURE = "effect\\alpha_center.tga";
+	/** each id: the colours of its blades (inner, outer), and its sound */
 	PRIME_CHARGES = /* @__PURE__ */ new Map([
 		[EF.EF_PRIMECHARGE, {
 			colors: [[
@@ -311114,6 +314410,7 @@ var init_PrimeCharge = __esmMin((() => {
 			sound: "effect\\LG_INSPIRATION.wav"
 		}]
 	]);
+	/** sparks set off together: 4 of them, a primitive of the client's */
 	Sparks$2 = class extends Primitive {
 		constructor() {
 			super();
@@ -311255,6 +314552,7 @@ var init_PrimeCharge = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: on its character, sets the sparks off and plays its sound */
 	PrimeChargeEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -311300,11 +314598,15 @@ var init_LightPrints = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f$102 = Math.fround;
+	/** the client's sprite folder (이펙트) */
 	EFFECT$4 = "ÀÌÆÑÆ®\\";
 	ADDED$6 = 5;
+	/** how far out the sprites start, and how far they spread each tick */
 	START$2 = 5;
 	SPREAD$1 = f$102(.3);
+	/** how much larger all round the glow is */
 	GLOW$2 = 4;
+	/** each id: its sprite, and how its quads are coloured (the client's number for it) */
 	LIGHT_PRINTS = /* @__PURE__ */ new Map([
 		[EF.EF_SPR_LIGHTPRINT, {
 			sprite: `${EFFECT$4}m_ef03`,
@@ -311319,6 +314621,7 @@ var init_LightPrints = __esmMin((() => {
 			colors: 4
 		}]
 	]);
+	/** four of a sprite on a ring */
 	PrintRing = class extends Primitive {
 		constructor() {
 			super();
@@ -311438,6 +314741,7 @@ var init_LightPrints = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: on its character, sets off a ring on each of its first two ticks */
 	LightPrintsEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -311494,7 +314798,9 @@ var init_LineLink = __esmMin((() => {
 	SOURCE_BLEND$11 = 5;
 	ADDED$5 = 2;
 	BLENDED$1 = 6;
+	/** how far below each character the tube runs */
 	BELOW$1 = 8;
+	/** how it brightens: up and down by 2; up by 6, then fading; up by 1, swelling and shrinking */
 	PULSE$1 = 0;
 	FLASH = 2;
 	SWELL = 3;
@@ -311509,6 +314815,10 @@ var init_LineLink = __esmMin((() => {
 		alpha: 0,
 		sound: "effect\\¼Ò¿ï Ã¼ÀÎÁö.wav"
 	};
+	/**
+	* each id: its picture, how round, its first brightness, how it brightens, its tube's colour and its sheath's
+	* ([red, green, blue]), whether grey and blended, and its sound at the start
+	*/
 	LINE_LINKS = /* @__PURE__ */ new Map([
 		[EF.EF_LINELINK, {
 			...CLOUD$1,
@@ -311571,6 +314881,7 @@ var init_LineLink = __esmMin((() => {
 			]
 		}]
 	]);
+	/** the tube, a primitive of the client's */
 	Tube = class extends Primitive {
 		constructor() {
 			super();
@@ -311652,7 +314963,7 @@ var init_LineLink = __esmMin((() => {
 				50,
 				50
 			];
-			const half = toInt(this.alpha / 2);
+			const half = toInt$1(this.alpha / 2);
 			const round = this.radius;
 			const { tube, sheath } = this.kind;
 			const passes = this.kind.grey ? [[
@@ -311737,6 +315048,7 @@ var init_LineLink = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: on its character, sets the tube going on its first tick */
 	LineLinkEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -311780,6 +315092,9 @@ var init_AgilityUp = __esmMin((() => {
 	init_CppRuntime();
 	init_StatusChange$1();
 	f$100 = Math.fround;
+	/**
+	* each id: its sound, whether its streaks are the quick ones, and whether it lights the character
+	*/
 	AGILITY_UPS = /* @__PURE__ */ new Map([
 		[EF.EF_AGIUP, {
 			sound: "effect\\EF_IncAgility.wav",
@@ -311797,6 +315112,7 @@ var init_AgilityUp = __esmMin((() => {
 			lights: true
 		}]
 	]);
+	/** a rising streak, white, moving on ticks only */
 	AgilityStreak = class extends StatusStreak {
 		/**
 		* @param {object} texture
@@ -311826,6 +315142,7 @@ var init_AgilityUp = __esmMin((() => {
 			return super.onProcess();
 		}
 	};
+	/** the master: on its character, sounds at the start, lights it (EF_AGIUP2 and 3) and sends a streak every other tick */
 	AgilityUpEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -311904,14 +315221,17 @@ var init_ShieldBoomerang = __esmMin((() => {
 		255,
 		255
 	];
+	/** Tanji's, added rather than blended */
 	IVY_BLUE = [
 		150,
 		150,
 		250
 	];
+	/** the outgoing flight, the turn back, and the way home */
 	OUT$2 = 0;
 	TURNING = 1;
 	BACK$3 = 2;
+	/** a shield and its trail: Thrown's places, and its quads */
 	Shield = class extends Thrown {
 		constructor() {
 			super();
@@ -311979,6 +315299,7 @@ var init_ShieldBoomerang = __esmMin((() => {
 			}
 		}
 	};
+	/** EF_SHIELDBOOMERANG's shield, there and back */
 	Boomerang = class extends Shield {
 		constructor() {
 			super();
@@ -312050,6 +315371,7 @@ var init_ShieldBoomerang = __esmMin((() => {
 			return this.state.stateCnt <= this.state.duration;
 		}
 	};
+	/** EF_SHIELDBOOMERANG3's shields, flung straight past the character */
 	Flung = class extends Shield {
 		/**
 		* @param {string} texture
@@ -312080,6 +315402,7 @@ var init_ShieldBoomerang = __esmMin((() => {
 			return this.state.stateCnt <= this.state.duration;
 		}
 	};
+	/** EF_TANJI2's: straight on at its height, leaving a puff of air (EF_AIRTEXTURE) every fourth tick */
 	Glide = class extends Shield {
 		/**
 		* @param {string} texture
@@ -312116,11 +315439,13 @@ var init_ShieldBoomerang = __esmMin((() => {
 	};
 	SHIELD = "effect\\shield_boomerang.bmp";
 	IVY = "effect\\blue_ivy.bmp";
+	/** how each id's shield goes: thrown there and back, flung past, Tanji's (veering past the target) or Tanji2's */
 	THROWN$1 = 0;
 	FLUNG = 1;
 	VEERS = 2;
 	GLIDES = 3;
 	SOUND$4 = "effect\\cru_shield boomerang.wav";
+	/** each id: the shield's picture, how it goes, and its sound (none for EF_TANJI2) */
 	SHIELD_BOOMERANGS = /* @__PURE__ */ new Map([
 		[EF.EF_SHIELDBOOMERANG, {
 			texture: SHIELD,
@@ -312153,6 +315478,7 @@ var init_ShieldBoomerang = __esmMin((() => {
 			sound: null
 		}]
 	]);
+	/** the ticks EF_SHIELDBOOMERANG3 flings a shield on */
 	FLINGS = [
 		0,
 		3,
@@ -312160,6 +315486,7 @@ var init_ShieldBoomerang = __esmMin((() => {
 		9,
 		12
 	];
+	/** the master: follows the character, sounds at the start, and throws (or flings) its shields */
 	ShieldBoomerangEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -312202,12 +315529,14 @@ var init_ShieldBoomerang = __esmMin((() => {
 		}
 	};
 	for (const id of SHIELD_BOOMERANGS.keys()) registerRagEffect(id, ShieldBoomerangEffect);
+	/** the puff's corners, in degrees round its middle */
 	PUFF_CORNERS = [
 		90,
 		180,
 		270,
 		0
 	];
+	/** EF_AIRTEXTURE's puff of air (PP_AIRTEXTURE): a square across the way from the player, widening and fading */
 	Puff$2 = class extends Primitive {
 		constructor() {
 			super();
@@ -312259,6 +315588,7 @@ var init_ShieldBoomerang = __esmMin((() => {
 			});
 		}
 	};
+	/** EF_AIRTEXTURE: a puff of air where it was put, launched on the player */
 	AirTextureEffect = class extends Effect {
 		OnProcess() {
 			const player = this.state.parent;
@@ -312312,6 +315642,7 @@ var init_Twilight = __esmMin((() => {
 	f$98 = Math.fround;
 	ADDED$3 = 2;
 	ECL_FIELD = "ecl_fild01.rsw";
+	/** how the items drift, and look (for SkyCloud's Puffs) */
 	KIND = {
 		drift: .1,
 		look: {
@@ -312324,6 +315655,7 @@ var init_Twilight = __esmMin((() => {
 		}
 	};
 	ITEMS = "À¯ÀúÀÎÅÍÆäÀÌ½º\\item\\";
+	/** each id: its item's pictures, one picked at random per set when there are more */
 	TWILIGHTS = /* @__PURE__ */ new Map([
 		[EF.EF_TWILIGHT1, [`${ITEMS}\xc7\xcf\xbe\xe1\xc7\xe3\xba\xea.bmp`]],
 		[EF.EF_TWILIGHT2, [`${ITEMS}\xc8\xad\xc0\xcc\xc6\xae\xbd\xbd\xb8\xb2\xc6\xf7\xbc\xc7.bmp`]],
@@ -312333,6 +315665,7 @@ var init_Twilight = __esmMin((() => {
 			`${ITEMS}\xbe\xcb\xc4\xda\xbf\xc3.bmp`
 		]]
 	]);
+	/** a set of four items */
 	Items = class extends Puffs$1 {
 		constructor() {
 			super();
@@ -312421,6 +315754,7 @@ var init_Twilight = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: stays on the player, and scatters its 80 sets on its first tick */
 	TwilightEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -312456,12 +315790,14 @@ var init_RisingBubbles = __esmMin((() => {
 	init_CppRuntime();
 	init_RisingOrbs();
 	f$97 = Math.fround;
+	/** the bubbles (for RisingOrbs' Orbs): four, within 5 of the feet, 2 to 3 across, rising 0.1 a tick at least */
 	BUBBLES$1 = {
 		count: 4,
 		spread: 11,
 		size: [10, 2],
 		rise: .1
 	};
+	/** each id: its bubbles' colour and corners, the ticks it sends them over, and its sound, or its tint */
 	RISING_BUBBLES = /* @__PURE__ */ new Map([
 		[EF.EF_HATED, {
 			...BUBBLES$1,
@@ -312497,7 +315833,9 @@ var init_RisingBubbles = __esmMin((() => {
 			to: 120
 		}]
 	]);
+	/** the client's tint of the character's own drawing */
 	TINTED = 16384;
+	/** the master: on its character, tints it or sounds, and sends bubbles every 4 ticks */
 	RisingBubblesEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -312550,6 +315888,7 @@ var init_SlashFan = __esmMin((() => {
 	init_CppRuntime();
 	init_SplineParticle();
 	f$96 = Math.fround;
+	/** each id: its particles' shade, drawn per particle as [red, green, blue] */
 	SLASH_FANS = /* @__PURE__ */ new Map([
 		[EF.EF_ENERGYDRAIN3, () => [
 			random$42(81) + 160,
@@ -312573,7 +315912,9 @@ var init_SlashFan = __esmMin((() => {
 			];
 		}]
 	]);
+	/** the particle's sprite (이펙트\particle1 in the client's code page) */
 	SPRITE$2 = "ÀÌÆÑÆ®\\particle1";
+	/** the master: where it began; three particles on each of its first 5 ticks, and the character lit for a while */
 	SlashFanEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -312616,7 +315957,7 @@ var init_SlashFan = __esmMin((() => {
 			}
 			if (tick >= 50 && tick <= 80) {
 				if ((actor.render.flags & 8) === 0) actor.render.flags = actor.render.flags + 8 >>> 0;
-				const pale = toInt((125 - tick) * 2);
+				const pale = toInt$1((125 - tick) * 2);
 				actor.SetColor(-1, pale, pale, 250);
 			}
 			++this.state.stateCnt;
@@ -312638,6 +315979,7 @@ var init_EnergyDrain = __esmMin((() => {
 	init_SlashFan();
 	init_SplineParticle();
 	f$95 = Math.fround;
+	/** each id: its particles' rolls, colour and size (drawn per particle) and whether they set off from the target */
 	ENERGY_DRAINS = /* @__PURE__ */ new Map([
 		[EF.EF_BLOODDRAIN, {
 			rolls: [
@@ -312687,6 +316029,7 @@ var init_EnergyDrain = __esmMin((() => {
 			}
 		}]
 	]);
+	/** the master: its particles on its first tick; EF_ENERGYDRAIN2 lights the character for a while */
 	EnergyDrainEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -312757,8 +316100,10 @@ var init_SoulStrike = __esmMin((() => {
 	init_CppRuntime();
 	init_SplineParticle();
 	f$94 = Math.fround;
+	/** the client's sprite folder (이펙트) */
 	EFFECT$3 = "ÀÌÆÑÆ®\\";
 	SOUND$3 = "effect\\EF_SoulStrike.wav";
+	/** each id's sprite (no extension), sound and size; once: one bolt as it starts, not curled aside */
 	SOUL_STRIKES = /* @__PURE__ */ new Map([
 		[EF.EF_SOULSTRIKE, {
 			sprite: `${EFFECT$3}particle1`,
@@ -312777,6 +316122,7 @@ var init_SoulStrike = __esmMin((() => {
 			once: true
 		}]
 	]);
+	/** hits → [the first bolt's roll less a step, the step between bolts' rolls] */
 	FANS = /* @__PURE__ */ new Map([
 		[1, [0, 1]],
 		[2, [-90, 180]],
@@ -312786,6 +316132,7 @@ var init_SoulStrike = __esmMin((() => {
 		[6, [-90, 30]],
 		[7, [-90, 25]]
 	]);
+	/** the master: a bolt every 11 ticks from its 6th, one per hit */
 	SoulStrikeEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -312802,7 +316149,7 @@ var init_SoulStrike = __esmMin((() => {
 				const [base, step] = FANS.get(this.state.count) || [0, 0];
 				const hits = FANS.has(this.state.count) ? this.state.count : 0;
 				const tick = this.state.stateCnt + 5;
-				const bolt = toInt(tick / 11);
+				const bolt = toInt$1(tick / 11);
 				if (tick % 11 === 0 && bolt <= hits) this.strike(base + bolt * step, kind);
 			}
 			++this.state.stateCnt;
@@ -312845,7 +316192,9 @@ var init_CharacterOnly = __esmMin((() => {
 	init_CppRuntime();
 	f$93 = Math.fround;
 	CLOAKING = "effect\\assasin_cloaking.wav";
+	/** the game message the lines send (a chat line about the skill) */
 	TALK = 165;
+	/** each id: cloak (the character's colour each tick, -1 for a channel left alone) or talk (the message's value) */
 	CHARACTER_ONLY = /* @__PURE__ */ new Map([
 		[EF.EF_CLOAKING, { cloak: [
 			50,
@@ -312918,6 +316267,7 @@ var init_Dance = __esmMin((() => {
 			255
 		];
 	};
+	/** each id: the character's colour as it flickers, its sparkles' colour, and whether Masquerade's fall too */
 	DANCES = /* @__PURE__ */ new Map([
 		[EF.EF_DANCE1, {
 			flicker: [
@@ -313002,6 +316352,7 @@ var init_IncAgility = __esmMin((() => {
 	init_CppRuntime();
 	init_StatusChange$1();
 	f$92 = Math.fround;
+	/** each id: its sound, its sign and the sign's height, up or down, and whether it ticks on every frame */
 	AGILITY_SIGNS = /* @__PURE__ */ new Map([
 		[EF.EF_INCAGILITY, {
 			sound: "EF_IncAgility",
@@ -313025,12 +316376,14 @@ var init_IncAgility = __esmMin((() => {
 			everyFrame: false
 		}]
 	]);
+	/** the sign, moving every frame or on ticks only */
 	AgilitySign = class extends StatusSign {
 		onProcess() {
 			if (!this.everyFrame && this.state.master && g_updateTick === 0) return true;
 			return super.onProcess();
 		}
 	};
+	/** a white streak rising steadily or falling, quickening (its random numbers drawn in the client's order here) */
 	AgilityRise = class extends StatusStreak {
 		/**
 		* @param {object} texture
@@ -313059,6 +316412,7 @@ var init_IncAgility = __esmMin((() => {
 			return super.onProcess();
 		}
 	};
+	/** the master: follows the character (on the screen too), shows the sign on its first tick, a streak every other */
 	IncAgilityEffect = class extends Effect {
 		constructor(...args) {
 			super(...args);
@@ -313120,9 +316474,12 @@ var init_Sight = __esmMin((() => {
 	init_CppRuntime();
 	init_PoisonSmoke();
 	f$91 = Math.fround;
+	/** the flame's sprite (이펙트\Sight in the client's code page), and its shadow's */
 	FLAME = "ÀÌÆÑÆ®\\Sight";
 	SHADOW$1 = "Shadow";
+	/** a flame's ticks */
 	LIFE$1 = 20;
+	/** the two particles: sprite, height, size and its change, alpha and its change, ticks a frame */
 	PARTS = [{
 		sprite: FLAME,
 		height: -20,
@@ -313140,6 +316497,7 @@ var init_Sight = __esmMin((() => {
 		fade: -1,
 		frameTicks: 2
 	}];
+	/** a sprite set beside the character that follows it, shrinking and fading; its animation plays over and over */
 	SightParticle = class extends Puff$3 {
 		/**
 		* @param {object} part one of PARTS
@@ -313196,6 +316554,7 @@ var init_Sight = __esmMin((() => {
 			return s.stateCnt <= s.duration;
 		}
 	};
+	/** the master: follows the character, setting a flame and its shadow every other tick */
 	SightEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -313210,7 +316569,7 @@ var init_Sight = __esmMin((() => {
 			position.y = actor.render.position.y;
 			position.z = actor.render.position.z;
 			if ((this.state.stateCnt & 1) === 0) {
-				const angle = toInt(f$91(this.state.stateCnt * -5));
+				const angle = toInt$1(f$91(this.state.stateCnt * -5));
 				const x = f$91(15 * ClientSine(angle));
 				const z = f$91(-15 * ClientCosine(angle));
 				for (const part of PARTS) {
@@ -313232,6 +316591,7 @@ var init_SpreadWalls = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	init_TetraVortex();
+	/** each id: how many scatters, their picture and kind */
 	SPREAD_WALLS = /* @__PURE__ */ new Map([[EF.EF_REDLINE, {
 		count: 3,
 		texture: "effect\\ring_red.tga",
@@ -313241,6 +316601,7 @@ var init_SpreadWalls = __esmMin((() => {
 		texture: "effect\\ring_blue.tga",
 		kind: 12
 	}]]);
+	/** the master: puts its scatters where the character is on its first tick */
 	SpreadWallsEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -313278,21 +316639,28 @@ var init_Fireballs = __esmMin((() => {
 	init_CppRuntime();
 	init_SpriteEffect();
 	f$90 = Math.fround;
+	/** the client's sprite folder (이펙트) */
 	EFFECT$2 = "ÀÌÆÑÆ®\\";
 	FIREBALL = `${EFFECT$2}fireball`;
+	/** 남_로케트펀치 */
 	ROCKET_PUNCH = `${EFFECT$2}\xb3\xb2_\xb7\xce\xc4\xcf\xc6\xae\xc6\xdd\xc4\xa1`;
+	/** 창 */
 	SPEAR = `${EFFECT$2}\xc3\xa2`;
 	SOUND$2 = "effect\\EF_FireBall.wav";
+	/** pattern bits: gone within 3 of the target; turned with the camera; drawn in each layer's own colours */
 	STOPS = 256;
 	TURNS = 32;
 	LAYER_COLORS = 512;
+	/** added to what is behind it */
 	ADDED$2 = 5;
+	/** the punches' actions, for each quarter turn of the heading */
 	PUNCH_FACING = [
 		0,
 		6,
 		4,
 		2
 	];
+	/** the volleys' waves: [first tick, turn, colour, the tick its alpha would reach 0] */
 	wave = (from, turn, color, fade) => ({
 		from,
 		turn,
@@ -313395,6 +316763,7 @@ var init_Fireballs = __esmMin((() => {
 			]
 		}]
 	]);
+	/** a sprite flown at the target */
 	Flown = class extends EffectSprite {
 		/**
 		* aimed at its master's target, to get there in its time (20 ticks unless told)
@@ -313419,7 +316788,7 @@ var init_Fireballs = __esmMin((() => {
 			if (flip) render.angle = f$90(180 - render.angle);
 			if (render.angle < 0) render.angle = f$90(render.angle + 360);
 			s.speed = -f$90(this.CalcDist$2(target.x, target.z) / s.duration);
-			s.transform.MakeYRotation(GetRadian(toInt(s.longitude)));
+			s.transform.MakeYRotation(GetRadian(toInt$1(s.longitude)));
 			s.size = size;
 			s.animSpeed = 1;
 			this.SetSpriteName(`${sprite}.spr`);
@@ -313471,6 +316840,7 @@ var init_Fireballs = __esmMin((() => {
 			s.alpha = s.maxAlpha < atLeast ? s.maxAlpha : atLeast;
 		}
 	};
+	/** the master: sets the sprites off on their ticks */
 	FireballsEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -313584,6 +316954,7 @@ var init_Fireworks = __esmMin((() => {
 	init_RisingFan();
 	init_TeiRect();
 	f$89 = Math.fround;
+	/** the sparks' colours, by their kind */
 	COLORS$2 = [
 		[
 			70,
@@ -313611,6 +316982,7 @@ var init_Fireworks = __esmMin((() => {
 			255
 		]
 	];
+	/** the four sparks */
 	Sparks$1 = class extends Primitive {
 		constructor() {
 			super();
@@ -313729,10 +317101,10 @@ var init_Fireworks = __esmMin((() => {
 						towardScreen(corner, yaw, pitch);
 						return vec3$3(f$89(place.x + corner.x), f$89(place.y + corner.y), f$89(place.z + corner.z));
 					});
-					const alpha = toInt(spark.alpha / fainter);
+					const alpha = toInt$1(spark.alpha / fainter);
 					this.texture = this.textures[spark.flash];
 					if (spark.flash === 0) teiRect(this, corners, alpha, COLORS$2[spark.kind], 2, out);
-					else teiRect(this, corners, toInt(alpha / 4), [
+					else teiRect(this, corners, toInt$1(alpha / 4), [
 						255,
 						255,
 						255
@@ -313741,6 +317113,7 @@ var init_Fireworks = __esmMin((() => {
 			}
 		}
 	};
+	/** the master of the fireworks: over the player; at its first tick, the sparks */
 	PokBurstEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -313768,7 +317141,9 @@ var init_Fireworks = __esmMin((() => {
 		}
 	};
 	registerRagEffect(EF.EF_POKJUK, PokBurstEffect);
+	/** 폭죽.wav */
 	SOUND$1 = "effect\\ÆøÁ×.wav";
+	/** the tick it sounds on, and the last before it goes back to the one before that */
 	BANG = 300;
 	LAST = 2300;
 	FireworksEffect = class extends Effect {
@@ -313795,6 +317170,7 @@ var init_BodyTint = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f$88 = Math.fround;
+	/** the character's marks */
 	OUTLINED$1 = 2;
 	EXPLODING = 64;
 	BLUE$2 = 16384;
@@ -313802,9 +317178,15 @@ var init_BodyTint = __esmMin((() => {
 	RED$4 = 262144;
 	UNDEAD = 524288;
 	MANHOLE = 1048576;
+	/** what a mark sets with it: the tint's strength, the outline's alpha, or the phase */
 	TINT = "tintPhase";
 	OUTLINE = "outlineAlpha";
 	PHASE = "effectPhase";
+	/**
+	* Each id: its mark, the ticks it marks on (all, if none), what it sets with it and to what at each tick (nothing, if
+	* none), whether it sets them even when the mark is already set, and its sound and the tick it sounds at (its first,
+	* if not told)
+	*/
 	BODY_TINTS = /* @__PURE__ */ new Map([
 		[EF.EF_BLUELIGHTBODY, {
 			mark: BLUE$2,
@@ -313832,7 +317214,7 @@ var init_BodyTint = __esmMin((() => {
 			mark: BLUE$2,
 			on: (tick) => tick <= 150,
 			sets: TINT,
-			to: (tick) => toUint8(toInt(tick / 3))
+			to: (tick) => toUint8(toInt$1(tick / 3))
 		}],
 		[EF.EF_MADNESS_BLUE, {
 			mark: BLUE$2,
@@ -313873,7 +317255,7 @@ var init_BodyTint = __esmMin((() => {
 		[EF.EF_NEW_GRANDCROSS, {
 			mark: BLUE$2,
 			sets: TINT,
-			to: (tick) => tick <= 150 ? toUint8(toInt(tick / 8)) : 15
+			to: (tick) => tick <= 150 ? toUint8(toInt$1(tick / 8)) : 15
 		}],
 		[EF.EF_JUMPBODY1, {
 			mark: JUMPING,
@@ -313891,6 +317273,7 @@ var init_BodyTint = __esmMin((() => {
 			soundAt: 5
 		}]
 	]);
+	/** the master: marks the character each tick */
 	BodyTintEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -313939,6 +317322,7 @@ var init_ActorCopies = __esmMin((() => {
 	STILL = "still";
 	TRAIL = "trail";
 	FEINT = "feint";
+	/** each id: its copies; the mirror images' colour and ticks between copies */
 	ACTOR_COPIES = /* @__PURE__ */ new Map([
 		[EF.EF_MAKEBLUR, { kind: BLUR }],
 		[EF.EF_BUNSINJYUTSU, {
@@ -313963,6 +317347,7 @@ var init_ActorCopies = __esmMin((() => {
 		[EF.EF_MAKEHALLU2, { kind: TRAIL }],
 		[EF.EF_MAKEFEINT, { kind: FEINT }]
 	]);
+	/** the character's actions the afterimages skip: standing, sitting, dead, and 11 and 13 */
 	STILL_ACTIONS = /* @__PURE__ */ new Set([
 		0,
 		6,
@@ -313970,6 +317355,7 @@ var init_ActorCopies = __esmMin((() => {
 		11,
 		13
 	]);
+	/** the master: colours the character and makes its copies */
 	ActorCopiesEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -314024,13 +317410,13 @@ var init_ActorCopies = __esmMin((() => {
 		tint(target) {
 			const tint = this.state.parent.render.targetTintChannels;
 			const at = this.render.position;
-			target.SetColor(-1, toInt(f$87(tint.red + at.x)) >> 1, toInt(f$87(tint.green + at.y)) >> 1, toInt(f$87(tint.blue + at.z)) >> 1);
+			target.SetColor(-1, toInt$1(f$87(tint.red + at.x)) >> 1, toInt$1(f$87(tint.green + at.y)) >> 1, toInt$1(f$87(tint.blue + at.z)) >> 1);
 		}
 		/** without one: the effect's colour */
 		color(kind) {
 			const actor = this.state.parent;
 			const at = this.render.position;
-			if (kind !== TRAIL) actor.SetColor(-1, toInt(at.x), toInt(at.y), toInt(at.z));
+			if (kind !== TRAIL) actor.SetColor(-1, toInt$1(at.x), toInt$1(at.y), toInt$1(at.z));
 			this.wrap();
 			const tick = this.state.stateCnt;
 			const duration = this.state.duration;
@@ -314056,7 +317442,7 @@ var init_ActorCopies = __esmMin((() => {
 		colored(name) {
 			const copy = newObject(name, this.state.parent);
 			const at = this.render.position;
-			copy.SendMsg(this, 0, toInt(at.x), toInt(at.y), toInt(at.z), 0, 0, 0);
+			copy.SendMsg(this, 0, toInt$1(at.x), toInt$1(at.y), toInt$1(at.z), 0, 0, 0);
 			return copy;
 		}
 		place(copy) {
@@ -314090,6 +317476,7 @@ var init_Confetti = __esmMin((() => {
 	init_CppRuntime();
 	init_TeiRect();
 	f$86 = Math.fround;
+	/** the papers */
 	Confetti = class extends Primitive {
 		constructor() {
 			super();
@@ -314177,6 +317564,7 @@ var init_Confetti = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: it stays on the character, and throws the paper at its first tick */
 	ConfettiEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -314225,10 +317613,12 @@ var init_Melody = __esmMin((() => {
 	init_TeiRect();
 	init_CastRing$1();
 	f$85 = Math.fround;
+	/** the note's size, and how far above the feet it bobs */
 	SIZE$4 = 6;
 	ABOVE = 6;
 	BOB$1 = 3;
 	ALPHA$6 = 120;
+	/** where the halo's copies are nudged to */
 	NUDGES = [
 		[.2, 0],
 		[-.2, 0],
@@ -314245,6 +317635,7 @@ var init_Melody = __esmMin((() => {
 		5,
 		255
 	];
+	/** the note */
 	Note = class extends Primitive {
 		constructor() {
 			super();
@@ -314294,7 +317685,7 @@ var init_Melody = __esmMin((() => {
 				view: cameraView().values,
 				count: 0
 			};
-			const radius = f$85(f$85(f$85(SIZE$4 * sine$54(toInt(this.breath))) * f$85(.05)) + SIZE$4);
+			const radius = f$85(f$85(f$85(SIZE$4 * sine$54(toInt$1(this.breath))) * f$85(.05)) + SIZE$4);
 			let angle = 45;
 			const [first, second, third, fourth] = [
 				0,
@@ -314319,10 +317710,11 @@ var init_Melody = __esmMin((() => {
 			teiRect(this, order, ALPHA$6, WHITE$6, this.blend, out);
 			for (const [x, z] of NUDGES) {
 				const nudged = order.map((corner) => vec3$3(f$85(corner.x + f$85(x)), corner.y, f$85(corner.z + f$85(z))));
-				teiRect(this, nudged, toInt(ALPHA$6 / 2), this.halo, 2, out);
+				teiRect(this, nudged, toInt$1(ALPHA$6 / 2), this.halo, 2, out);
 			}
 		}
 	};
+	/** the master: it stays on the character, and shows the note at its first tick */
 	MelodyEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -314355,6 +317747,7 @@ var init_Melody = __esmMin((() => {
 			return this.state.stateCnt < this.state.duration;
 		}
 	};
+	/** per id: the note's picture (or a function picking it), its halo's colour and how the note is drawn */
 	MELODY = /* @__PURE__ */ new Map([
 		[EF.EF_BOT_REVERB, {
 			texture: "effect\\melody_a.bmp",
@@ -314393,6 +317786,7 @@ var init_FeatherRing = __esmMin((() => {
 	init_CppRuntime();
 	init_CastRing$1();
 	f$84 = Math.fround;
+	/** a ring of four arcs */
 	FeatherRings = class extends CastRings {
 		/**
 		* @param {string} texture
@@ -314473,7 +317867,7 @@ var init_FeatherRing = __esmMin((() => {
 					this.spread(arc);
 					continue;
 				}
-				arc.turn = toInt16(toInt(f$84(arc.turn + arc.speed)));
+				arc.turn = toInt16(toInt$1(f$84(arc.turn + arc.speed)));
 				if (arc.turn >= 360) arc.turn = toInt16(arc.turn - 360);
 			}
 			++this.state.stateCnt;
@@ -314488,7 +317882,7 @@ var init_FeatherRing = __esmMin((() => {
 			};
 			const paint = this.paint(this.tint);
 			for (const arc of this.arcs) {
-				const step = toInt(arc.span / 20);
+				const step = toInt$1(arc.span / 20);
 				const [tiltX, tiltY] = [cosine$58(arc.tilted), sine$53(arc.tilted)];
 				const across = vec3$3(-f$84(arc.width * tiltY), f$84(arc.width * tiltX), 0);
 				let order = 0;
@@ -314513,6 +317907,7 @@ var init_FeatherRing = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: five rings at its first tick, staying on the character */
 	FeatherRingEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -314577,6 +317972,7 @@ var init_FloatingDust = __esmMin((() => {
 	init_RisingFan();
 	init_TeiRect();
 	f$83 = Math.fround;
+	/** the specks' colours, and the red one under each */
 	COLORS$1 = [
 		[
 			255,
@@ -314599,6 +317995,7 @@ var init_FloatingDust = __esmMin((() => {
 		1,
 		1
 	];
+	/** four specks */
 	Specks$1 = class extends Primitive {
 		constructor() {
 			super();
@@ -314683,7 +318080,9 @@ var init_FloatingDust = __esmMin((() => {
 			}
 		}
 	};
+	/** where the stones' sound is */
 	STONES = "effect\\¸ÅÁ÷ Å©·¡½¬.wav";
+	/** the master: it stays on the character, and lets go four specks every 10 ticks for 1000 */
 	FloatingDustEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -314767,6 +318166,7 @@ var init_NoteFlurry = __esmMin((() => {
 	init_RisingFan();
 	init_TeiRect();
 	f$82 = Math.fround;
+	/** a new pitch to ease toward: near level */
 	level = () => random$35(11) + 175;
 	WHITE$5 = [
 		255,
@@ -314785,6 +318185,7 @@ var init_NoteFlurry = __esmMin((() => {
 	];
 	ALLRANGE = 1;
 	NEW_REVERBERATION = 3;
+	/** four notes and their twins */
 	NoteFlurry = class extends Primitive {
 		constructor() {
 			super();
@@ -314924,12 +318325,12 @@ var init_NoteFlurry = __esmMin((() => {
 					}
 				}
 				const { one, two, speed } = note;
-				one.at.x = f$82(one.at.x + f$82(speed * cosine$56(toInt(one.heading.angle))));
-				one.at.z = f$82(one.at.z + f$82(speed * sine$51(toInt(one.heading.angle))));
-				one.at.y = f$82(one.at.y - f$82(speed * sine$51(toInt(one.pitch.angle))));
-				two.at.x = f$82(two.at.x + f$82(speed * cosine$56(toInt(two.heading.angle))));
-				two.at.z = f$82(two.at.z + f$82(speed * sine$51(toInt(two.heading.angle))));
-				two.at.y = f$82(two.at.y + f$82(speed * sine$51(toInt(two.pitch.angle))));
+				one.at.x = f$82(one.at.x + f$82(speed * cosine$56(toInt$1(one.heading.angle))));
+				one.at.z = f$82(one.at.z + f$82(speed * sine$51(toInt$1(one.heading.angle))));
+				one.at.y = f$82(one.at.y - f$82(speed * sine$51(toInt$1(one.pitch.angle))));
+				two.at.x = f$82(two.at.x + f$82(speed * cosine$56(toInt$1(two.heading.angle))));
+				two.at.z = f$82(two.at.z + f$82(speed * sine$51(toInt$1(two.heading.angle))));
+				two.at.y = f$82(two.at.y + f$82(speed * sine$51(toInt$1(two.pitch.angle))));
 			}
 			++this.state.stateCnt;
 			return this.state.stateCnt <= this.state.duration;
@@ -314953,7 +318354,7 @@ var init_NoteFlurry = __esmMin((() => {
 					towardScreen(point, this.yaw, this.pitch);
 					return point;
 				});
-				const alpha = toInt(note.alpha);
+				const alpha = toInt$1(note.alpha);
 				const fliers = this.kind === NEW_REVERBERATION ? [note.one] : [note.one, note.two];
 				for (const flier of fliers) {
 					const [first, second, third, fourth] = square.map((point) => vec3$3(f$82(f$82(flier.at.x + point.x) + origin.x), f$82(f$82(flier.at.y + point.y) + origin.y), f$82(f$82(flier.at.z + point.z) + origin.z)));
@@ -314969,7 +318370,7 @@ var init_NoteFlurry = __esmMin((() => {
 							second,
 							third,
 							fourth
-						], toInt(alpha / 3), WHITE$5, 6, out, true);
+						], toInt$1(alpha / 3), WHITE$5, 6, out, true);
 						teiRect(this, [
 							first,
 							second,
@@ -314989,6 +318390,7 @@ var init_NoteFlurry = __esmMin((() => {
 	];
 	NOTES = ["effect\\new_reverberation\\rev_note_01.tga", "effect\\new_reverberation\\rev_note_02.tga"];
 	NOTES_MINE = ["effect\\mineffect\\new_reverberation\\rev_note_01.tga", "effect\\mineffect\\new_reverberation\\rev_note_02.tga"];
+	/** the master: it stays on the character, and lets go its notes at ticks 0, 10 and 20 */
 	NoteFlurryEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -315042,12 +318444,15 @@ var init_HealBubbles = __esmMin((() => {
 	init_CppRuntime();
 	init_CastRing$1();
 	f$81 = Math.fround;
+	/** how much of its height each of a band's 21 edges has: less toward its ends */
 	SHAPE = Array.from({ length: 21 }, (_, point) => {
 		const fromEnd = Math.min(point, 20 - point);
 		return fromEnd < 6 ? f$81(f$81(.4) + f$81(f$81(.1) * fromEnd)) : 1;
 	});
 	SPAN = 315;
+	/** the heal's bubbles: 13 pictures, one a tick */
 	BUBBLES = Array.from({ length: 13 }, (_, index) => `effect\\W_bubble${String(index * 2 + 2).padStart(2, "0")}.tga`);
+	/** the four bands */
 	Bubbles$1 = class extends CastRings {
 		/**
 		* @param {number} tint CastRings' tint: 0 (white, blended) or 7 (green)
@@ -315125,7 +318530,7 @@ var init_HealBubbles = __esmMin((() => {
 			for (const arc of this.arcs) {
 				if (!arc.life || arc.process <= 0) continue;
 				const texture = this.textures[arc.process % this.textures.length];
-				const step = toInt(SPAN / 20);
+				const step = toInt$1(SPAN / 20);
 				let order = 0;
 				let previous = null;
 				for (let offset = 0; offset <= SPAN; offset += step) {
@@ -315149,6 +318554,7 @@ var init_HealBubbles = __esmMin((() => {
 			}
 		}
 	};
+	/** each id: its tint, and the character's */
 	SWEEPS = /* @__PURE__ */ new Map([[EF.EF_HEAL_N, {
 		tint: 0,
 		color: [
@@ -315164,6 +318570,7 @@ var init_HealBubbles = __esmMin((() => {
 			55
 		]
 	}]]);
+	/** the master: lights the character, and sweeps the bubbles round where it is at its first tick */
 	HealBubblesEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -315199,6 +318606,7 @@ var init_HealBubbles = __esmMin((() => {
 	};
 	HEAL_BUBBLES = [...SWEEPS.keys()];
 	for (const id of HEAL_BUBBLES) registerRagEffect(id, HealBubblesEffect);
+	/** Sonic Wave's two sweeps: [picture, how high, how far out] */
 	SONIC_WAVES = [[
 		"effect\\new_sonicwave\\new_sonicwave\\son_wave_01.tga",
 		20,
@@ -315208,6 +318616,7 @@ var init_HealBubbles = __esmMin((() => {
 		30,
 		6
 	]];
+	/** Sonic Wave's master: two sweeps round where the character is, at its ticks 0, 20 and 40 */
 	SonicWaveEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -315263,7 +318672,9 @@ var init_LightSphere = __esmMin((() => {
 	init_GlowAura();
 	init_TeiRect();
 	f$80 = Math.fround;
+	/** how far below the origin the beams start */
 	FOOT$1 = 10;
+	/** four beams */
 	Beams = class extends Primitive {
 		constructor() {
 			super();
@@ -315312,7 +318723,7 @@ var init_LightSphere = __esmMin((() => {
 				beam.age += 1;
 				if (beam.reach < 10) beam.reach = f$80(beam.reach * f$80(1.02));
 				if (beam.age > 500 && beam.alpha > 0) beam.alpha = toInt16(beam.alpha - 1);
-				beam.pulse = toInt16(toInt(f$80(beam.pulse + beam.speed)));
+				beam.pulse = toInt16(toInt$1(f$80(beam.pulse + beam.speed)));
 				if (beam.pulse >= 360) beam.pulse = toInt16(beam.pulse - 360);
 			}
 			++this.state.stateCnt;
@@ -315348,6 +318759,7 @@ var init_LightSphere = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: it stays on the character, and at its first tick shows the glow and 80 sets of beams */
 	LightSphereEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -315406,6 +318818,7 @@ var init_ColdThrow = __esmMin((() => {
 	init_RisingFan();
 	init_TeiRect();
 	f$79 = Math.fround;
+	/** a set's shades of blue */
 	SHADES$2 = [
 		[
 			55,
@@ -315434,7 +318847,9 @@ var init_ColdThrow = __esmMin((() => {
 		"effect\\E9_snow02.tga",
 		"effect\\E9_snow03.tga"
 	];
+	/** how high the flakes fly */
 	HEIGHT$13 = 12;
+	/** four flakes */
 	Flakes = class extends Primitive {
 		constructor() {
 			super();
@@ -315528,6 +318943,7 @@ var init_ColdThrow = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: it stays on the character and lights it, and throws three sets of flakes at its first tick */
 	ColdThrowEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -315592,11 +319008,13 @@ var init_TeiHit = __esmMin((() => {
 	init_RisingFan();
 	init_TeiRect();
 	f$78 = Math.fround;
+	/** the sparks' colour */
 	COLOR$7 = [
 		130,
 		130,
 		250
 	];
+	/** four sparks */
 	Sparks = class extends Primitive {
 		constructor() {
 			super();
@@ -315693,6 +319111,7 @@ var init_TeiHit = __esmMin((() => {
 		}
 	};
 	BACKSTAB = "effect\\rog_back stap.wav";
+	/** the master: it stays on the character, and strikes its sparks at its first tick */
 	TeiHitEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -315748,10 +319167,10 @@ function randomOrNone$4(range) {
 function drift$5(angles, at) {
 	if (angles[at + 1] > angles[at]) {
 		angles[at] = Math.min(359, f$77(angles[at] + 3));
-		if (angles[at] > angles[at + 1]) angles[at + 1] = randomOrNone$4(toInt(angles[at]));
+		if (angles[at] > angles[at + 1]) angles[at + 1] = randomOrNone$4(toInt$1(angles[at]));
 	} else {
 		angles[at] = Math.max(0, f$77(angles[at] - 2));
-		if (angles[at] <= angles[at + 1]) angles[at + 1] = 359 - randomOrNone$4(toInt(angles[at]));
+		if (angles[at] <= angles[at + 1]) angles[at + 1] = 359 - randomOrNone$4(toInt$1(angles[at]));
 	}
 }
 var f$77, SPECKS$1, Specks, KICK, StormLightEffect, STORM_LIGHTS;
@@ -315763,6 +319182,11 @@ var init_StormLight = __esmMin((() => {
 	init_RisingFan();
 	init_TeiRect();
 	f$77 = Math.fround;
+	/**
+	* the kinds of specks of the light trails: how many to a primitive, how fast they rise and how big they are ([range,
+	* step, least]), how far out they start, and their colour. Storm Kick's are pale blue, four to a primitive; Peong's
+	* white, one
+	*/
 	SPECKS$1 = {
 		pale: {
 			count: 4,
@@ -315803,6 +319227,7 @@ var init_StormLight = __esmMin((() => {
 			]
 		}
 	};
+	/** four specks */
 	Specks = class extends Primitive {
 		constructor() {
 			super();
@@ -315855,8 +319280,8 @@ var init_StormLight = __esmMin((() => {
 				drift$5(speck.angles, 2);
 				const height = speck.at.y;
 				if (height < 0) {
-					speck.at.x = f$77(speck.at.x + f$77(sine$46(toInt(speck.angles[0])) * f$77(.03)));
-					speck.at.z = f$77(speck.at.z + f$77(sine$46(toInt(speck.angles[2])) * f$77(.03)));
+					speck.at.x = f$77(speck.at.x + f$77(sine$46(toInt$1(speck.angles[0])) * f$77(.03)));
+					speck.at.z = f$77(speck.at.z + f$77(sine$46(toInt$1(speck.angles[2])) * f$77(.03)));
 				}
 				speck.at.y = f$77(height - speck.sink);
 			}
@@ -315888,6 +319313,7 @@ var init_StormLight = __esmMin((() => {
 		}
 	};
 	KICK = "effect\\T_È¸ÇÇ.wav";
+	/** the master: lets the specks go at its first tick; at tick 15 moves to the character and sounds */
 	StormLightEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -315949,6 +319375,7 @@ var init_FirstAid = __esmMin((() => {
 		150,
 		250
 	];
+	/** the sparkle */
 	Sparkle = class extends Primitive {
 		constructor() {
 			super();
@@ -315988,7 +319415,7 @@ var init_FirstAid = __esmMin((() => {
 				view: cameraView().values,
 				count: 0
 			};
-			const radius = f$76(f$76(f$76(SIZE$3 * sine$45(toInt(this.breath))) * f$76(.05)) + SIZE$3);
+			const radius = f$76(f$76(f$76(SIZE$3 * sine$45(toInt$1(this.breath))) * f$76(.05)) + SIZE$3);
 			let angle = this.turn;
 			const corners = [
 				0,
@@ -316004,6 +319431,7 @@ var init_FirstAid = __esmMin((() => {
 			teiRect(this, corners, this.alpha, COLOR$6, 2, out);
 		}
 	};
+	/** the master: it stays on the character; at its first tick it sounds and shows the sparkle */
 	FirstAidEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -316042,7 +319470,9 @@ var init_GroundSprite = __esmMin((() => {
 	init_SpriteEffect();
 	f$75 = Math.fround;
 	EFFECT$1 = "ÀÌÆÑÆ®\\";
+	/** past the last frame, hold it */
 	HOLD_LAST = 2048;
+	/** each id: its sprite, size, alpha, frame rate, whether it stays where it was cast (how far under), and if held */
 	GROUND_SPRITES = /* @__PURE__ */ new Map([
 		[EF.EF_DEMONSTRATION, {
 			sprite: `${EFFECT$1}\xb5\xa5\xb8\xf3\xbd\xba\xc6\xae\xb7\xb9\xc0\xcc\xbc\xc7`,
@@ -316067,6 +319497,7 @@ var init_GroundSprite = __esmMin((() => {
 			held: true
 		}]
 	]);
+	/** the sprite: on the character, or where it was cast */
 	GroundSprite = class extends EffectSprite {
 		/**
 		* @param {object} kind of GROUND_SPRITES
@@ -316124,6 +319555,7 @@ var init_GroundSprite = __esmMin((() => {
 		}
 		fade() {}
 	};
+	/** the master: on its character; lays the sprite at its first tick */
 	GroundSpriteEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -316169,10 +319601,10 @@ function randomOrNone$3(range) {
 function drift$4(angles, at) {
 	if (angles[at + 1] > angles[at]) {
 		angles[at] = Math.min(359, f$74(angles[at] + 3));
-		if (angles[at] > angles[at + 1]) angles[at + 1] = randomOrNone$3(toInt(angles[at]));
+		if (angles[at] > angles[at + 1]) angles[at + 1] = randomOrNone$3(toInt$1(angles[at]));
 	} else {
 		angles[at] = Math.max(0, f$74(angles[at] - 2));
-		if (angles[at] <= angles[at + 1]) angles[at + 1] = 359 - randomOrNone$3(toInt(angles[at]));
+		if (angles[at] <= angles[at + 1]) angles[at + 1] = 359 - randomOrNone$3(toInt$1(angles[at]));
 	}
 }
 var f$74, LEAF, BLOSSOM, LEAVES, Leaf, MapleEffect;
@@ -316184,6 +319616,11 @@ var init_Maple = __esmMin((() => {
 	f$74 = Math.fround;
 	LEAF = "ÀÌÆÑÆ®\\´ÜÇ³";
 	BLOSSOM = "ÀÌÆÑÆ®\\sakura01";
+	/**
+	* each id: its sprite, how fast its leaves fall (random range and scale), how big (hundredths, and 6 more at random),
+	* how far they wander across and along a tick, how long leaves come, how many actions to pick from (none: the
+	* first), and whether a leaf's place across is drawn before its wandering angles
+	*/
 	LEAVES = /* @__PURE__ */ new Map([[EF.EF_MAPLE, {
 		sprite: LEAF,
 		speed: [4, f$74(.03)],
@@ -316201,6 +319638,7 @@ var init_Maple = __esmMin((() => {
 		actions: 3,
 		acrossFirst: false
 	}]]);
+	/** a leaf */
 	Leaf = class extends EffectSprite {
 		/**
 		* @param {object} at where the character is
@@ -316245,8 +319683,8 @@ var init_Maple = __esmMin((() => {
 			const at = this.at;
 			at.y = f$74(at.y + this.speed);
 			const [across, along] = this.kind.wander;
-			at.x = f$74(at.x + f$74(across * sine$44(toInt(this.angles[0]))));
-			at.z = f$74(at.z + f$74(along * sine$44(toInt(this.angles[2]))));
+			at.x = f$74(at.x + f$74(across * sine$44(toInt$1(this.angles[0]))));
+			at.z = f$74(at.z + f$74(along * sine$44(toInt$1(this.angles[2]))));
 			if (at.y > feet.y) {
 				at.x = f$74(f$74(feet.x + randomOrNone$3(300)) - 150);
 				at.y = f$74(feet.y - 200);
@@ -316278,6 +319716,7 @@ var init_Maple = __esmMin((() => {
 		}
 		fade() {}
 	};
+	/** the master: on its character; a leaf every other tick for 200 ticks (the blossom's 300) */
 	MapleEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -316321,6 +319760,7 @@ var init_SuperAngel = __esmMin((() => {
 	EFFECT = "ÀÌÆÑÆ®\\";
 	ANGEL = `${EFFECT}\xc3\xb5\xbb\xe7`;
 	HANBOK = `${EFFECT}\xc7\xd1\xba\xb9\xc3\xb5\xbb\xe7`;
+	/** each sprite kind (the client's type): its sprite, how far above the character, its render flags */
 	ANGELS = /* @__PURE__ */ new Map([
 		[0, {
 			sprite: ANGEL,
@@ -316353,14 +319793,18 @@ var init_SuperAngel = __esmMin((() => {
 			renderFlag: 5
 		}]
 	]);
+	/** the kinds of each id, in the order the client makes them */
 	SUPER_ANGELS = /* @__PURE__ */ new Map([[EF.EF_ANGEL2, [
 		0,
 		1,
 		2,
 		3
 	]], [EF.EF_ANGEL3, [11, 10]]]);
+	/** the wings, which come again */
 	WINGS$1 = /* @__PURE__ */ new Set([1, 11]);
+	/** the angels, which leave the slashes */
 	ANGEL_KINDS = /* @__PURE__ */ new Set([0, 10]);
+	/** one sprite */
 	Angel = class extends EffectSprite {
 		/**
 		* @param {number} type of ANGELS
@@ -316442,6 +319886,7 @@ var init_SuperAngel = __esmMin((() => {
 		}
 		fade() {}
 	};
+	/** the master: on its character; the sprites at its first tick (the wings again every 3 to 18), the slashes at 65, 66 */
 	SuperAngelEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -316507,11 +319952,15 @@ var init_Mavka = __esmMin((() => {
 	init_SpriteEffect();
 	f$72 = Math.fround;
 	MAVKA = "¸ó½ºÅÍ\\mavka";
+	/** each id: whether brighter */
 	MAVKAS = /* @__PURE__ */ new Map([[EF.EF_SPR_PARTICLE, false], [EF.EF_SPR_PARTICLE2, true]]);
+	/** a copy in its own colours, and its glow (the client's render flags for each) */
 	COPY = 257;
 	GLOW$1 = 5;
+	/** the glow's colours */
 	PALE = 6618980;
 	BRIGHT = 720650;
+	/** a set of four wisps */
 	Wisps = class extends EffectSprite {
 		/** @param {boolean} bright */
 		gather(bright) {
@@ -316549,7 +319998,7 @@ var init_Mavka = __esmMin((() => {
 					if (one.angles[axis] < 0) one.angles[axis] = f$72(one.angles[axis] + 360);
 				}
 				const [first, middle, last] = one.offsets;
-				const angle = (axis) => toInt(one.angles[axis]);
+				const angle = (axis) => toInt$1(one.angles[axis]);
 				first.x = f$72(first.x + f$72(2 * cosine$49(angle(0))));
 				first.y = f$72(first.y + f$72(2 * sine$43(angle(1))));
 				middle.x = f$72(middle.x - f$72(2 * cosine$49(angle(2))));
@@ -316578,7 +320027,7 @@ var init_Mavka = __esmMin((() => {
 			const view = cameraView().values;
 			const sprite = this.GetSprite();
 			const action = this.GetActRes();
-			const alpha = toUint16(toInt(s.alpha));
+			const alpha = toUint16(toInt$1(s.alpha));
 			const position = this.spot;
 			const scale = s.size;
 			const glow = (toUint32(alpha) << 24 >>> 0) + (this.bright ? BRIGHT : PALE) >>> 0;
@@ -316607,7 +320056,7 @@ var init_Mavka = __esmMin((() => {
 					const { red, green, blue } = cell.colorChannels;
 					const rgb = ((red << 8 >>> 0) + green) * 256 + blue;
 					const color = (toUint8(alpha) << 24 >>> 0) + rgb >>> 0;
-					const half = (toUint32(toInt(toInt16(alpha) / 2)) << 24 >>> 0) + rgb >>> 0;
+					const half = (toUint32(toInt$1(toInt16(alpha) / 2)) << 24 >>> 0) + rgb >>> 0;
 					const edges = {
 						top,
 						left,
@@ -316648,6 +320097,7 @@ var init_Mavka = __esmMin((() => {
 			this.DrawQuad(quad, palette, flags, 0, 0, 0);
 		}
 	};
+	/** the master: on its character; a set of wisps a tick for its first 10 */
 	MavkaEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -316687,6 +320137,7 @@ var init_MagnumBreak = __esmMin((() => {
 	init_CppRuntime();
 	init_CastRing$1();
 	f$71 = Math.fround;
+	/** a ring: two bands */
 	MagnumRing = class extends CastRings {
 		/**
 		* @param {string} texture
@@ -316762,6 +320213,7 @@ var init_MagnumBreak = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: on its character; the sounds, and a ring every 3 ticks from 27 to 54 */
 	MagnumBreakEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -316808,6 +320260,7 @@ var init_CallZone = __esmMin((() => {
 	init_CppRuntime();
 	init_CastRing$1();
 	f$70 = Math.fround;
+	/** the zone */
 	Zone = class extends CastRings {
 		/** @param {string} texture */
 		open(texture) {
@@ -316854,6 +320307,7 @@ var init_CallZone = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: at tick 100 it moves to its character, lays the zone there and moves 10 up */
 	CallZoneEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -316892,6 +320346,7 @@ var init_TeleportRings = __esmMin((() => {
 	init_CppRuntime();
 	init_CastRing$1();
 	f$69 = Math.fround;
+	/** each band: how high, turned, bright, far out and leaning */
 	BANDS$6 = [
 		[
 			100,
@@ -316922,6 +320377,7 @@ var init_TeleportRings = __esmMin((() => {
 			87
 		]
 	];
+	/** the rings */
 	TeleportRingSet = class extends CastRings {
 		/** @param {string} texture */
 		raise(texture) {
@@ -316966,6 +320422,7 @@ var init_TeleportRings = __esmMin((() => {
 			return this.state.stateCnt <= this.state.duration;
 		}
 	};
+	/** the master: at its first tick, where its character is, it sounds and raises the rings */
 	TeleportRingsEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -317017,10 +320474,10 @@ function randomOrNone$2(range) {
 function drift$3(angles, at) {
 	if (angles[at + 1] > angles[at]) {
 		angles[at] = Math.min(359, f$68(angles[at] + 3));
-		if (angles[at] > angles[at + 1]) angles[at + 1] = randomOrNone$2(toInt(angles[at]));
+		if (angles[at] > angles[at + 1]) angles[at + 1] = randomOrNone$2(toInt$1(angles[at]));
 	} else {
 		angles[at] = Math.max(0, f$68(angles[at] - 2));
-		if (angles[at] <= angles[at + 1]) angles[at + 1] = 359 - randomOrNone$2(toInt(angles[at]));
+		if (angles[at] <= angles[at + 1]) angles[at + 1] = 359 - randomOrNone$2(toInt$1(angles[at]));
 	}
 }
 /**
@@ -317087,12 +320544,14 @@ var init_FrostMotes = __esmMin((() => {
 			idle: false
 		}]
 	]);
+	/** which way each mote wanders across and along (true: back) */
 	WAYS = [
 		[false, false],
 		[true, true],
 		[false, true],
 		[true, false]
 	];
+	/** sets of four motes */
 	Motes = class extends Primitive {
 		constructor() {
 			super();
@@ -317140,8 +320599,8 @@ var init_FrostMotes = __esmMin((() => {
 					let height = mote.y;
 					if (height < 0) {
 						const [backX, backZ] = WAYS[index];
-						const across = f$68(sine$39(toInt(set.angles[index * 4])) * f$68(.15));
-						const along = f$68(sine$39(toInt(set.angles[index * 4 + 2])) * f$68(.15));
+						const across = f$68(sine$39(toInt$1(set.angles[index * 4])) * f$68(.15));
+						const along = f$68(sine$39(toInt$1(set.angles[index * 4 + 2])) * f$68(.15));
 						mote.x = backX ? f$68(mote.x - across) : f$68(across + mote.x);
 						mote.z = backZ ? f$68(mote.z - along) : f$68(along + mote.z);
 						if (height < kind.again[index === 0 ? 0 : 1]) {
@@ -317181,13 +320640,14 @@ var init_FrostMotes = __esmMin((() => {
 					const top = placed[0].y;
 					if (top > 0) continue;
 					let alpha = 250;
-					if (top < kind.fades) alpha = Math.max(0, toInt(f$68(f$68(f$68(top - kind.fades) * 25) + 250)));
+					if (top < kind.fades) alpha = Math.max(0, toInt$1(f$68(f$68(f$68(top - kind.fades) * 25) + 250)));
 					const world = placed.map((point) => vec3$3(f$68(point.x + at.x), f$68(point.y + at.y), f$68(point.z + at.z)));
 					for (let time = 0; time < kind.times; time++) teiRect(this, world, toInt16(alpha), kind.color, 2, out);
 				}
 			}
 		}
 	};
+	/** the master: it follows its character; the motes at its first tick */
 	FrostMotesEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -317230,6 +320690,7 @@ var init_QuadRings = __esmMin((() => {
 	init_CppRuntime();
 	init_CastRing$1();
 	f$67 = Math.fround;
+	/** each band: how high, turned and far out */
 	BANDS$5 = [
 		[
 			40,
@@ -317252,7 +320713,9 @@ var init_QuadRings = __esmMin((() => {
 			7.7
 		]
 	];
+	/** each id: its texture */
 	QUAD_RINGS = /* @__PURE__ */ new Map([[EF.EF_DEFENDER, "effect\\ring_black.tga"], [EF.EF_REFLECTSHIELD, "effect\\ring_yellow.tga"]]);
+	/** the four bands */
 	QuadRingSet = class extends CastRings {
 		/** @param {string} texture */
 		raise(texture) {
@@ -317296,6 +320759,7 @@ var init_QuadRings = __esmMin((() => {
 			return this.state.stateCnt <= this.state.duration;
 		}
 	};
+	/** the master: it follows its character; the rings at its first tick */
 	QuadRingsEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -317353,6 +320817,7 @@ var init_CloudTrail = __esmMin((() => {
 	HIT4 = "effect\\EF_hit4.wav";
 	CLOUD = "effect\\cloud11.tga";
 	ALPHA$5 = "effect\\alpha_center.tga";
+	/** the clouds' common part (Triple Attack's) */
 	CLOUDS = {
 		texture: CLOUD,
 		launches: 1,
@@ -317380,6 +320845,7 @@ var init_CloudTrail = __esmMin((() => {
 		onTop: false,
 		sounds: [[10, HIT2], [20, HIT4]]
 	};
+	/** the streaks' common part (the second blow's) */
 	STREAKS = {
 		texture: ALPHA$5,
 		launches: 3,
@@ -317407,6 +320873,13 @@ var init_CloudTrail = __esmMin((() => {
 		onTop: false,
 		sounds: [[30, "effect\\»þÇÁ½´ÆÃ.wav"]]
 	};
+	/**
+	* each id: its texture, the last tick it sends trails, how long they wait (at least, and random more), how far to
+	* either side they start (random scale and offset) and behind (none: random), how thick (or random: scale, base,
+	* range), how far up (random scale and base), how long (random scale, base, and whether as far as the target), how
+	* they fade, how much wider the added pentagon is (plus: by 0.25; double: twice), their colours (blended, added),
+	* whether on top, and its sounds
+	*/
 	CLOUD_TRAILS = /* @__PURE__ */ new Map([
 		[EF.EF_TRIPLEATTACK, {
 			...CLOUDS,
@@ -317476,6 +320949,7 @@ var init_CloudTrail = __esmMin((() => {
 			sounds: [[30, "effect\\¾Ö·Î¿ì ¹ßÄ­.wav"]]
 		}]
 	]);
+	/** four trails */
 	Trails = class extends Primitive {
 		constructor() {
 			super();
@@ -317571,6 +321045,7 @@ var init_CloudTrail = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: it follows its character; the trails at its first ticks, and the sounds */
 	CloudTrailEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -317615,6 +321090,7 @@ var init_PoisonGrid = __esmMin((() => {
 	init_RisingFan();
 	init_TeiRect();
 	f$65 = Math.fround;
+	/** the grid */
 	Grid = class extends Primitive {
 		constructor() {
 			super();
@@ -317662,6 +321138,7 @@ var init_PoisonGrid = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: it follows its character; the grid at its first tick */
 	PoisonGridEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -317712,11 +321189,14 @@ var init_SaintWing = __esmMin((() => {
 	init_CppRuntime();
 	init_TeiRect();
 	f$64 = Math.fround;
+	/** how high the wings are (the client's, from a value it leaves at 0) */
 	HIGH = f$64(-9 - f$64(-115 * f$64(.17)));
 	LONG = 10;
 	OUT$1 = 2;
 	ALPHA$4 = 200;
+	/** the wings: [turn from the player's way, whether drawn the other way round] */
 	WINGS = [[135, true], [45, false]];
+	/** the two wings */
 	Wings = class extends Primitive {
 		constructor() {
 			super();
@@ -317736,9 +321216,9 @@ var init_SaintWing = __esmMin((() => {
 			at.z = master.render.position.z;
 			this.beat = toInt16(this.beat + 1);
 			if (this.beat >= 360) this.beat = toInt16(this.beat - 360);
-			this.open = toInt16(toInt(f$64(f$64(sine$36(this.beat) * 20) + 20)));
+			this.open = toInt16(toInt$1(f$64(f$64(sine$36(this.beat) * 20) + 20)));
 			const player = g_modeMgr.GetGameMode().scene.player;
-			this.turns = WINGS.map(([turn]) => toInt16(toInt(f$64(player.render.angle + turn))));
+			this.turns = WINGS.map(([turn]) => toInt16(toInt$1(f$64(player.render.angle + turn))));
 			++this.state.stateCnt;
 			return this.state.stateCnt <= this.state.duration;
 		}
@@ -317773,7 +321253,7 @@ var init_SaintWing = __esmMin((() => {
 					if (reversed) corners.reverse();
 					if (step < 4) {
 						let alpha = ALPHA$4;
-						for (let fade = 3; fade >= step; fade--) alpha = toInt(f$64(alpha * f$64(.7)));
+						for (let fade = 3; fade >= step; fade--) alpha = toInt$1(f$64(alpha * f$64(.7)));
 						teiRect(this, corners, toInt16(alpha), [
 							105,
 							105,
@@ -317788,6 +321268,7 @@ var init_SaintWing = __esmMin((() => {
 			});
 		}
 	};
+	/** the master: it follows its character; the wings at its first tick */
 	SaintWingEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -317833,6 +321314,10 @@ var init_ElectricRing = __esmMin((() => {
 	init_CloudTrail();
 	init_TeiRect();
 	f$63 = Math.fround;
+	/**
+	* per id: the master's ticks that launch arcs, how far below the character's height they start (negative: above), whether
+	* they flicker green and red, and the master's sound [tick, wave]
+	*/
 	ELECTRIC_RINGS = /* @__PURE__ */ new Map([
 		[EF.EF_ELECTRIC3, {
 			launches: [0, 3],
@@ -317853,8 +321338,11 @@ var init_ElectricRing = __esmMin((() => {
 			sound: [25, "effect\\T_Àü±â.wav"]
 		}]
 	]);
+	/** the angle of an arc's drawn points (the 1st to the 19th), from 180 round to 18 */
 	bend = (point) => 9 * (21 - point);
+	/** the radius of an arc's tube */
 	THICKNESS$1 = f$63(.1);
+	/** four arcs */
 	Arcs = class extends Primitive {
 		constructor() {
 			super();
@@ -317968,6 +321456,7 @@ var init_ElectricRing = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: it follows its character; two sets of arcs at four of its ticks, and the sound */
 	ElectricRingEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -318027,8 +321516,11 @@ var init_ElectricArc = __esmMin((() => {
 	init_CloudTrail();
 	init_TeiRect();
 	f$62 = Math.fround;
+	/** the points along a bolt (the client keeps a 21st, never drawn); the pieces drawn join the 2nd to the 20th */
 	POINTS$5 = 20;
+	/** the radius of a bolt's tube */
 	THICKNESS = f$62(.1);
+	/** four bolts */
 	Bolts = class extends Primitive {
 		constructor() {
 			super();
@@ -318101,7 +321593,7 @@ var init_ElectricArc = __esmMin((() => {
 				if (bolt.alpha <= 0 || bolt.process <= 0) continue;
 				const point = (index) => {
 					const reach = f$62(f$62(index / 5) * bolt.length);
-					const rise = f$62(f$62(sine$34(toInt16(toInt(bolt.wave[index]))) * 15) * bolt.swing);
+					const rise = f$62(f$62(sine$34(toInt16(toInt$1(bolt.wave[index]))) * 15) * bolt.swing);
 					return {
 						x: f$62(f$62(cosine$42(bolt.way) * reach) + jitter[index].x),
 						y: f$62(f$62(jitter[index].y - 8) - rise),
@@ -318147,6 +321639,7 @@ var init_ElectricArc = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: it follows its character; two sets of bolts at its first tick */
 	ElectricArcEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -318189,7 +321682,9 @@ var init_ShockwaveRing = __esmMin((() => {
 	init_RisingFan();
 	init_TeiRect();
 	f$61 = Math.fround;
+	/** how long a ray is */
 	LENGTH$2 = 100;
+	/** a ray's two wedges: how many degrees to either side, the share of its brightness, and the colour */
 	WEDGES = [{
 		spread: 3,
 		half: true,
@@ -318207,6 +321702,7 @@ var init_ShockwaveRing = __esmMin((() => {
 			255
 		]
 	}];
+	/** four rays, a quarter turn apart */
 	Rays = class extends Primitive {
 		constructor() {
 			super();
@@ -318256,12 +321752,13 @@ var init_ShockwaveRing = __esmMin((() => {
 						towardScreen(point, this.yaw, this.pitch);
 						return vec3$3(f$61(point.x + at.x), f$61(point.y + at.y), f$61(point.z + at.z));
 					});
-					const alpha = wedge.half ? toInt16(toInt(f$61(ray.alpha * g_depthAverageHalf))) : ray.alpha;
+					const alpha = wedge.half ? toInt16(toInt$1(f$61(ray.alpha * g_depthAverageHalf))) : ray.alpha;
 					teiRect(this, placed, alpha, wedge.color, 2, out);
 				}
 			}
 		}
 	};
+	/** the master: it follows its character; the rays and the sound at its first tick */
 	ShockwaveRingEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -318312,10 +321809,14 @@ var init_FloorSlash = __esmMin((() => {
 	init_CloudTrail();
 	init_TeiRect();
 	f$60 = Math.fround;
+	/** the game mode's message that shakes the screen */
 	QUAKE$1 = 122;
+	/** the tick the slashes are laid */
 	LAID = 40;
+	/** half a strip's length, and its width either side of its line */
 	REACH$2 = 100;
 	BACK$2 = 1;
+	/** four strips to one side of the character */
 	Slashes = class extends Primitive {
 		constructor() {
 			super();
@@ -318395,6 +321896,7 @@ var init_FloorSlash = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: it follows its character; the slashes, the shake, the sound and the tint */
 	FloorSlashEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -318458,6 +321960,11 @@ var init_SlashSpin = __esmMin((() => {
 	init_TeiRect();
 	f$59 = Math.fround;
 	TEXTURE$4 = "effect\\270¹Ù¶÷.tga";
+	/**
+	* per id: its primitive, where each square starts from the character ([x, z], one a tick), its speed, how it
+	* brightens and fades (a tick), whether it stands on end (its trail turned at random), its colour and the
+	* master's sound [tick, wave]
+	*/
 	SLASH_SPINS = /* @__PURE__ */ new Map([[EF.EF_STIN, {
 		type: PP.PP_STIN,
 		starts: [[0, 0]],
@@ -318491,7 +321998,9 @@ var init_SlashSpin = __esmMin((() => {
 		],
 		sound: [1, "effect\\t_¹Ù¶÷¹æÃâ.wav"]
 	}]]);
+	/** half a square's diagonal */
 	REACH$1 = 20;
+	/** a square and its trail: the square first */
 	Spin = class extends Primitive {
 		constructor() {
 			super();
@@ -318584,6 +322093,7 @@ var init_SlashSpin = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: it follows its character; the squares at its first ticks, and the sound */
 	SlashSpinEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -318632,13 +322142,16 @@ var init_BubbleDrop = __esmMin((() => {
 	init_RisingFan();
 	init_TeiRect();
 	f$58 = Math.fround;
+	/** how much fainter each copy is than the one before it */
 	FAINTER = [
 		100,
 		25,
 		25
 	];
+	/** the map where the bubbles are dimmer, and how bright they may be there */
 	DIM_MAP = "ecl_fild01.rsw";
 	DIM = 100;
+	/** the bubble and its copies: the bubble first */
 	Bubbles = class extends Primitive {
 		constructor() {
 			super();
@@ -318658,7 +322171,7 @@ var init_BubbleDrop = __esmMin((() => {
 		/** @param {number} depth how deep it starts, and how many ticks it rises */
 		drop(depth) {
 			this.depth = -depth;
-			this.rising = toInt8(toInt(depth));
+			this.rising = toInt8(toInt$1(depth));
 			this.bubbles[0].spin = toInt16(Math.max(rand$3() % 360, 0));
 		}
 		onProcess() {
@@ -318722,6 +322235,7 @@ var init_BubbleDrop = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: it follows its character; the bubble at its first tick */
 	BubbleDropEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -318784,10 +322298,13 @@ var init_MapWaterBelow = __esmMin((() => {
 	ALPHA$3 = 200;
 	HEIGHT$12 = -2;
 	SOURCE_BLEND$10 = 5;
+	/** the water is drawn over what is behind it (D3DBLEND_INVSRCALPHA) */
 	DESTINATION_BLEND$8 = 6;
+	/** the size of a pool a record leaves too small, and the turn of one it leaves out */
 	DEFAULT_SIZE = 20;
 	SMALLEST = 5;
 	DEFAULT_TURN = 45;
+	/** the pool */
 	WaterPool = class extends Primitive {
 		constructor() {
 			super();
@@ -318809,7 +322326,7 @@ var init_MapWaterBelow = __esmMin((() => {
 		light(size, turn) {
 			this.textures = Array.from({ length: FRAMES$2 }, (_, index) => g_texMgr.Load(`effect\\W_c_${String(index).padStart(2, "0")}.tga`, 0, 0, 1, 0));
 			this.size = size < SMALLEST ? DEFAULT_SIZE : size;
-			this.turn = toInt16(turn < 0 || turn >= 360 ? DEFAULT_TURN : toInt(turn));
+			this.turn = toInt16(turn < 0 || turn >= 360 ? DEFAULT_TURN : toInt$1(turn));
 			this.swell = toInt16(randomBelow$8(360));
 		}
 		onProcess() {
@@ -318854,7 +322371,7 @@ var init_MapWaterBelow = __esmMin((() => {
 				at(third),
 				at(fourth)
 			];
-			const texture = this.textures[toInt(this.frame)];
+			const texture = this.textures[toInt$1(this.frame)];
 			this.submit(0, [
 				corner$8(p1, view, color, 0, 1),
 				corner$8(p2, view, color, 1, 1),
@@ -318875,6 +322392,7 @@ var init_MapWaterBelow = __esmMin((() => {
 			if (triangle.Visible()) g_renderer.SubmitTriangle(triangle, 5);
 		}
 	};
+	/** the spot: fills its pool on its first tick */
 	MapWaterBelow = class extends MapTorch {
 		light() {
 			const pool = this.LaunchEffectPrim(PP.PP_TEXTURE_SPIN, vec3$3(), WaterPool);
@@ -318894,6 +322412,7 @@ var init_BottomDust = __esmMin((() => {
 	init_MapWaterBelow();
 	init_CastRing$1();
 	init_TeiRect();
+	/** per id: the squares' pictures (a name with the frame's number, and how many frames), their turns, and the ripple's tint */
 	BOTTOM_DUSTS = /* @__PURE__ */ new Map([[EF.EF_BOTTOM_ANI, {
 		picture: ["effect\\dust", 9],
 		turns: [0],
@@ -318907,6 +322426,7 @@ var init_BottomDust = __esmMin((() => {
 		],
 		ripple: 6
 	}]]);
+	/** a square, turning */
 	DustSquare = class extends WaterPool {
 		/**
 		* @param {Array} picture [name, frames]
@@ -318921,6 +322441,7 @@ var init_BottomDust = __esmMin((() => {
 			this.blend = 2;
 		}
 	};
+	/** the master: it follows its character; the squares at its first tick, a ripple every 100 */
 	BottomDustEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -318980,7 +322501,9 @@ var init_ChargeFan = __esmMin((() => {
 	init_CppRuntime();
 	init_TeiRect();
 	f$56 = Math.fround;
+	/** how far under the character the spokes lie */
 	BASE = -5;
+	/** a curling square's spoke bends 5 degrees past each of these, going on this far */
 	BENDS = [
 		[20, 20],
 		[33, 13],
@@ -318989,6 +322512,7 @@ var init_ChargeFan = __esmMin((() => {
 		[71, 12],
 		[84, 13]
 	];
+	/** per id: its primitive, picture, colour, and how it is drawn */
 	CHARGE_FANS = /* @__PURE__ */ new Map([
 		[EF.EF_DQ9_CHARGE, {
 			count: PP.PP_FAN_SLICE,
@@ -319031,6 +322555,7 @@ var init_ChargeFan = __esmMin((() => {
 			shape: "curl"
 		}]
 	]);
+	/** four spokes */
 	Spokes = class extends Primitive {
 		constructor() {
 			super();
@@ -319167,6 +322692,7 @@ var init_ChargeFan = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: it follows its character; four spokes a tick for its first three */
 	ChargeFanEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -319215,7 +322741,9 @@ var init_Peong = __esmMin((() => {
 	init_TeiRect();
 	init_StormLight();
 	f$55 = Math.fround;
+	/** how far a puff drifts out a tick, and a fiftieth of how high it rises */
 	DRIFT$1 = f$55(.03);
+	/** four puffs */
 	Puffs = class extends Primitive {
 		constructor() {
 			super();
@@ -319303,6 +322831,7 @@ var init_Peong = __esmMin((() => {
 		"effect\\peong3.tga",
 		"effect\\peong2.tga"
 	];
+	/** per id: the tick it bursts at, and its specks */
 	PEONGS = /* @__PURE__ */ new Map([[EF.EF_PEONG, {
 		tick: 35,
 		specks: SPECKS$1.white
@@ -319310,6 +322839,7 @@ var init_Peong = __esmMin((() => {
 		tick: 0,
 		specks: SPECKS$1.pale
 	}]]);
+	/** the master: at its tick, the specks and the puffs, where it was made */
 	PeongEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -319357,6 +322887,7 @@ var init_WaterFade = __esmMin((() => {
 	init_CppRuntime();
 	init_TeiRect();
 	f$54 = Math.fround;
+	/** the square, in its two pictures */
 	Crossfade = class extends Primitive {
 		constructor() {
 			super();
@@ -319374,7 +322905,7 @@ var init_WaterFade = __esmMin((() => {
 		lay(pictures, size, turn) {
 			this.textures = pictures.map((name) => g_texMgr.Load(name, 0, 0, 1, 0));
 			const distance = size < 5 ? 20 : size;
-			const first = toInt16(turn < 0 || turn >= 360 ? 45 : toInt(turn));
+			const first = toInt16(turn < 0 || turn >= 360 ? 45 : toInt$1(turn));
 			const reach = f$54(f$54(sine$27(random$23(360)) + 1) * f$54(distance * f$54(.1))) + distance * .8;
 			this.corners = [
 				0,
@@ -319422,6 +322953,7 @@ var init_WaterFade = __esmMin((() => {
 			], 6, out);
 		}
 	};
+	/** the master: keeps to the character, and lays the square at its first tick */
 	WaterFadeEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -319466,6 +322998,7 @@ var init_Asura = __esmMin((() => {
 	init_CastRing$1();
 	f$53 = Math.fround;
 	LAYERS$2 = 10;
+	/** three pictures, each in ten layers */
 	AsuraLayers = class extends Primitive {
 		constructor() {
 			super();
@@ -319596,7 +323129,7 @@ var init_Asura = __esmMin((() => {
 						fourth,
 						third
 					];
-					const alpha = toInt(picture.alphas[layer]);
+					const alpha = toInt$1(picture.alphas[layer]);
 					if (alpha <= 0) continue;
 					if (this.letters) {
 						teiRect(this, corners, alpha, [
@@ -319614,7 +323147,7 @@ var init_Asura = __esmMin((() => {
 						], 6, out);
 						continue;
 					}
-					if (layer === LAYERS$2) teiRect(this, corners, toInt(alpha / 2), [
+					if (layer === LAYERS$2) teiRect(this, corners, toInt$1(alpha / 2), [
 						10,
 						10,
 						10
@@ -319628,6 +323161,10 @@ var init_Asura = __esmMin((() => {
 			});
 		}
 	};
+	/**
+	* per id: whether it is the later one, its pictures (the first set's, then the second's), and whether its master
+	* counts frames with no tick too (the client's EF_BEGINASURA does)
+	*/
 	ASURAS = /* @__PURE__ */ new Map([[EF.EF_BEGINASURA, {
 		later: false,
 		pictures: [[
@@ -319652,6 +323189,7 @@ var init_Asura = __esmMin((() => {
 			16
 		]]
 	}]]);
+	/** the master: keeps to the caster; its rings at its first tick, its pictures at its second and 22nd */
 	AsuraEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -319707,8 +323245,10 @@ var init_Stretch = __esmMin((() => {
 	init_RisingFan();
 	init_TeiRect();
 	f$52 = Math.fround;
+	/** a shard's length, and the way it points (its sides at 125 and 305) */
 	LENGTH$1 = 20;
 	POINTING = 215;
+	/** the four shards */
 	Shards = class extends Primitive {
 		constructor() {
 			super();
@@ -319790,6 +323330,7 @@ var init_Stretch = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: keeps to the character, and stands the shards at its first tick */
 	StretchEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -319838,7 +323379,9 @@ var init_FireThrow = __esmMin((() => {
 	init_CloudTrail();
 	f$51 = Math.fround;
 	FRAMES$1 = 13;
+	/** how wide the jet is (the client's slot distance) */
 	WIDTH$8 = 12;
+	/** the jet */
 	FlameJet = class extends Primitive {
 		constructor() {
 			super();
@@ -319917,6 +323460,7 @@ var init_FireThrow = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: keeps to the character, and lets the jet go at its first tick */
 	FireThrowEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -319974,9 +323518,13 @@ var init_InfraredScan = __esmMin((() => {
 	init_CppRuntime();
 	init_TeiRect();
 	f$50 = Math.fround;
+	/** the points along an arc (pieces between them: one fewer) */
 	POINTS$4 = 20;
+	/** how far out an arc reaches */
 	DISTANCE = 20;
+	/** the first arc of a fan's tube: three faces round it, so far out */
 	TUBE = f$50(.1);
+	/** a fan's four arcs */
 	ElectricArcs = class extends Primitive {
 		constructor() {
 			super();
@@ -320101,7 +323649,7 @@ var init_InfraredScan = __esmMin((() => {
 						bottoms[i] = current.bottom;
 						tops[i] = current.top;
 					} else {
-						const alpha = layer === 1 ? toInt(arc.alpha / 3) : layer === 2 ? toInt(arc.alpha / 2) : arc.alpha;
+						const alpha = layer === 1 ? toInt$1(arc.alpha / 3) : layer === 2 ? toInt$1(arc.alpha / 2) : arc.alpha;
 						teiRect(this, [
 							current.bottom,
 							current.top,
@@ -320128,6 +323676,7 @@ var init_InfraredScan = __esmMin((() => {
 			return facing >= 360 ? toInt16(facing - 360) : facing;
 		}
 	};
+	/** the master: following its character, the sound and both fans at its first tick */
 	InfraredScanEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -320186,8 +323735,10 @@ var init_HalfSphere = __esmMin((() => {
 	init_TeiRect();
 	init_CastRing$1();
 	f$49 = Math.fround;
+	/** the dome's radius, and how high its middle stands */
 	RADIUS$3 = 8;
 	HEIGHT$11 = 8;
+	/** how far round its round (half a turn), and its steps round and down */
 	ROUND = 180;
 	STEP$6 = 18;
 	COLOR$5 = [
@@ -320195,6 +323746,7 @@ var init_HalfSphere = __esmMin((() => {
 		250,
 		255
 	];
+	/** the dome */
 	Dome = class extends Primitive {
 		constructor() {
 			super();
@@ -320263,6 +323815,7 @@ var init_HalfSphere = __esmMin((() => {
 			}
 		}
 	};
+	/** the burst's four rings, CastRing's panels round each */
 	Burst = class extends CastRings {
 		constructor() {
 			super();
@@ -320334,6 +323887,7 @@ var init_HalfSphere = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: following its character, ticking when the game does not too; the dome at its first tick */
 	HalfSphereEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -320387,6 +323941,7 @@ var init_CartSparks = __esmMin((() => {
 	init_RisingFan();
 	init_TeiRect();
 	f$48 = Math.fround;
+	/** a group's colour, by its random 1 to 3 */
 	COLORS = [
 		null,
 		[
@@ -320405,7 +323960,9 @@ var init_CartSparks = __esmMin((() => {
 			120
 		]
 	];
+	/** the tick it starts at */
 	START$1 = 30;
+	/** sixteen groups of sparks, four to a primitive */
 	SparkGroups = class extends Primitive {
 		constructor() {
 			super();
@@ -320493,13 +324050,14 @@ var init_CartSparks = __esmMin((() => {
 				for (const spark of group.sparks) {
 					const placed = corners.map((corner) => vec3$3(f$48(spark.at.x + corner.x), f$48(spark.at.y + corner.y), f$48(spark.at.z + corner.z)));
 					if (placed[0].y > 0) continue;
-					const alpha = toInt16(Math.max(toInt(spark.alpha), 0));
+					const alpha = toInt16(Math.max(toInt$1(spark.alpha), 0));
 					const world = placed.map((point) => vec3$3(f$48(point.x + at.x), f$48(point.y + at.y), f$48(point.z + at.z)));
 					teiRect(this, world, alpha, group.color, 2, out);
 				}
 			}
 		}
 	};
+	/** the master: following its character; at its 30th tick the sound and the four primitives */
 	CartSparksEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -320551,8 +324109,10 @@ var init_HermodeCube = __esmMin((() => {
 	init_CppRuntime();
 	init_TeiRect();
 	f$47 = Math.fround;
+	/** the box's height, and how high it stands */
 	SIZE$2 = f$47(1.6);
 	HEIGHT$10 = -12;
+	/** each face's blue: the top, the four sides, the bottom */
 	BLUES = [
 		250,
 		220,
@@ -320561,6 +324121,7 @@ var init_HermodeCube = __esmMin((() => {
 		160,
 		250
 	];
+	/** the box */
 	SpinningBox = class extends Primitive {
 		constructor() {
 			super();
@@ -320660,6 +324221,7 @@ var init_HermodeCube = __esmMin((() => {
 			], 2, out));
 		}
 	};
+	/** the master: following its character; the box at its first tick */
 	HermodeCubeEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -320700,6 +324262,7 @@ var init_Rainbow = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f$46 = Math.fround;
+	/** the bands' colours, outside in */
 	BANDS$4 = [
 		[
 			255,
@@ -320741,6 +324304,7 @@ var init_Rainbow = __esmMin((() => {
 	ARC = 180;
 	STEP$5 = ARC / 20;
 	RADIUS$2 = 50;
+	/** the rainbow */
 	Arc = class extends Primitive {
 		constructor() {
 			super();
@@ -320842,6 +324406,7 @@ var init_Rainbow = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: at its first tick, where its character is, the rainbow */
 	RainbowEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -320905,7 +324470,7 @@ function chimneyPuff(effect, moved) {
 		rollSpeed: .75,
 		speed: [f$45((random$18(3) + 3) / 10), 0],
 		size: 1.5,
-		fadeOutCnt: duration - toInt(duration / 3)
+		fadeOutCnt: duration - toInt$1(duration / 3)
 	});
 }
 var f$45, BLESSING, SIGHT, SHADOW, SPARKLE6, HOLY_WATER, CHIMNEY_SMOKE, POISON_HIT, THUNDERSTORM, DARK_BREATH, SPARKLE3, SPARKLE2, IDLE, SNOWFLAKE, Drifter, SCRIPTS$1, DriftParticleEffect;
@@ -320917,19 +324482,31 @@ var init_DriftParticle = __esmMin((() => {
 	init_SplineParticle();
 	init_StatusChange$1();
 	f$45 = Math.fround;
+	/** 이펙트\축복 */
 	BLESSING = "ÀÌÆÑÆ®\\Ãàº¹";
+	/** 이펙트\Sight, and the shadow under it */
 	SIGHT = "ÀÌÆÑÆ®\\Sight";
 	SHADOW = "Shadow";
+	/** 이펙트\particle6 */
 	SPARKLE6 = "ÀÌÆÑÆ®\\particle6";
+	/** 이펙트\성수뜨기 (Aqua Benedicta's holy water) */
 	HOLY_WATER = "ÀÌÆÑÆ®\\¼º¼ö¶ß±â";
+	/** 이펙트\굴뚝연기 (chimney smoke) */
 	CHIMNEY_SMOKE = "ÀÌÆÑÆ®\\±¼¶Ò¿¬±â";
+	/** 이펙트\PoisonHit */
 	POISON_HIT = "ÀÌÆÑÆ®\\PoisonHit";
+	/** 이펙트\썬더스톰 (the thunderstorm) */
 	THUNDERSTORM = "ÀÌÆÑÆ®\\½ã´õ½ºÅè";
+	/** 이펙트\DarkBreath, 이펙트\particle3 */
 	DARK_BREATH = "ÀÌÆÑÆ®\\DarkBreath";
 	SPARKLE3 = "ÀÌÆÑÆ®\\particle3";
+	/** 이펙트\particle2 */
 	SPARKLE2 = "ÀÌÆÑÆ®\\particle2";
+	/** the ids that count frames with no clock tick too (the client's idle list) */
 	IDLE = /* @__PURE__ */ new Set([EF.EF_POISONHIT]);
+	/** 이펙트\ef_snow */
 	SNOWFLAKE = "ÀÌÆÑÆ®\\ef_snow";
+	/** a particle drifting from its master */
 	Drifter = class extends SplineParticle {
 		constructor() {
 			super();
@@ -321043,6 +324620,7 @@ var init_DriftParticle = __esmMin((() => {
 			return distance.v;
 		}
 	};
+	/** per id, what the effect does at a tick */
 	SCRIPTS$1 = /* @__PURE__ */ new Map([
 		[EF.EF_SIGHTRASHER, (effect, tick) => {
 			if (tick === 0) {
@@ -321050,14 +324628,14 @@ var init_DriftParticle = __esmMin((() => {
 				sound$2(effect, "effect\\wizard_sightrasher.wav");
 			}
 			if (tick % 5 === 0 && tick < 20) {
-				const reach = f$45(toInt(tick / 5) + 5);
+				const reach = f$45(toInt$1(tick / 5) + 5);
 				for (const shadow of [false, true]) for (let index = 0; index < 8; index++) {
-					const angle = toInt(f$45(index * -45));
+					const angle = toInt$1(f$45(index * -45));
 					const [sine, cosine] = [ClientSine(angle), ClientCosine(angle)];
 					effect.drifter({
 						sprite: shadow ? SHADOW : SIGHT,
 						duration: 85 - tick,
-						lift: vec3$3(f$45(reach * sine), shadow ? 0 : toInt(tick / 3) - 20, f$45(-reach * cosine)),
+						lift: vec3$3(f$45(reach * sine), shadow ? 0 : toInt$1(tick / 3) - 20, f$45(-reach * cosine)),
 						velocity: vec3$3(sine, 0, f$45(cosine * -1)),
 						animSpeed: shadow ? 3 : random$18(2) + 3,
 						size: shadow ? f$45(1 - f$45(tick / 30)) : f$45(2.5 - f$45(tick / 10)),
@@ -321170,13 +324748,13 @@ var init_DriftParticle = __esmMin((() => {
 				rollSpeed: 3,
 				alpha: 70,
 				alphaSpeed: f$45(25.4),
-				fadeOutCnt: 10 - toInt(2)
+				fadeOutCnt: 10 - toInt$1(2)
 			});
 		}],
 		[EF.EF_RUWACH, (effect, tick) => {
 			effect.follow();
 			if (tick % 3 !== 0) return;
-			const angle = toInt(f$45(tick / 1.3 * -5));
+			const angle = toInt$1(f$45(tick / 1.3 * -5));
 			const x = f$45(ClientSine(angle) * 15);
 			const z = f$45(ClientCosine(angle) * -15);
 			effect.drifter({
@@ -321204,7 +324782,7 @@ var init_DriftParticle = __esmMin((() => {
 		[EF.EF_SIGHT2, (effect, tick) => {
 			effect.follow();
 			if (tick % 2 !== 0) return;
-			const angle = toInt(f$45(tick * -5));
+			const angle = toInt$1(f$45(tick * -5));
 			effect.drifter({
 				sprite: SIGHT,
 				duration: 20,
@@ -321242,7 +324820,7 @@ var init_DriftParticle = __esmMin((() => {
 					size: f$45((random$18(15) + 25) / 50),
 					alpha: 0,
 					alphaSpeed: f$45(25.4),
-					fadeOutCnt: 320 - toInt(64)
+					fadeOutCnt: 320 - toInt$1(64)
 				}, PP.PP_3DPARTICLE_NOMASTER);
 			}
 		}],
@@ -321295,7 +324873,7 @@ var init_DriftParticle = __esmMin((() => {
 					speed: [speed, f$45(-f$45(speed / 80) * .5)],
 					alpha: 0,
 					size: f$45(.5),
-					fadeOutCnt: 80 - toInt(16),
+					fadeOutCnt: 80 - toInt$1(16),
 					alphaSpeed: f$45(25.4)
 				});
 			}
@@ -321390,8 +324968,8 @@ function arrows(arrow) {
 			effect.state.longitude = longitude;
 			effect.state.latitude = latitude;
 			const turn = new Matrix();
-			turn.MakeXRotation(GetRadian(toInt(latitude)));
-			turn.AppendYRotation(GetRadian(toInt(longitude)));
+			turn.MakeXRotation(GetRadian(toInt$1(latitude)));
+			turn.AppendYRotation(GetRadian(toInt$1(longitude)));
 			effect.streak({
 				textures: arrow.textures,
 				duration: 70,
@@ -321411,8 +324989,8 @@ function arrows(arrow) {
 			const longitude = f$44(random$17(40) + f$44(effect.state.longitude - 20));
 			const latitude = f$44(random$17(20) + f$44(effect.state.latitude - 10));
 			const turn = new Matrix();
-			turn.MakeXRotation(GetRadian(toInt(latitude)));
-			turn.AppendYRotation(GetRadian(toInt(longitude)));
+			turn.MakeXRotation(GetRadian(toInt$1(latitude)));
+			turn.AppendYRotation(GetRadian(toInt$1(longitude)));
 			const speed = f$44((random$17(90) + 60) / 100);
 			const size = f$44((random$17(30) + 20) / 100);
 			const from = effect.state.deltaPos;
@@ -321463,6 +325041,7 @@ var init_CrossStreak = __esmMin((() => {
 	init_Ripple();
 	init_StatusChange$1();
 	f$44 = Math.fround;
+	/** a streak moving on ticks only */
 	CrossStreak = class extends StatusStreak {
 		constructor() {
 			super();
@@ -321526,7 +325105,10 @@ var init_CrossStreak = __esmMin((() => {
 			return s.stateCnt <= s.duration;
 		}
 	};
+	/** per id, what the effect does at a tick */
+	/** the client's own count of Blitz Beat's hits, shared by every Blitz Beat (set anew as one begins) */
 	beats = 0;
+	/** Fire Arrow's arrow, six pictures of flame (불화살1 to 6) */
 	FIRE_ARROW = [
 		1,
 		2,
@@ -321547,7 +325129,7 @@ var init_CrossStreak = __esmMin((() => {
 					size: 7,
 					latitude: 90,
 					alpha: 128,
-					fadeOutCnt: duration - toInt(duration / 3)
+					fadeOutCnt: duration - toInt$1(duration / 3)
 				});
 				const speed = 2;
 				effect.band({
@@ -321570,7 +325152,7 @@ var init_CrossStreak = __esmMin((() => {
 					],
 					maxHeight: 50,
 					alpha: 128,
-					fadeOutCnt: duration - toInt(duration / 3)
+					fadeOutCnt: duration - toInt$1(duration / 3)
 				});
 			}
 			if (tick % (g_serviceOptions.Get(229) == 0 ? 5 : 15) !== 0) return;
@@ -321602,7 +325184,7 @@ var init_CrossStreak = __esmMin((() => {
 				beats = 0;
 				for (let index = 0; index < 10; index++) {
 					const turn = new Matrix();
-					turn.MakeYRotation(GetRadian(toInt(actor.angle)));
+					turn.MakeYRotation(GetRadian(toInt$1(actor.angle)));
 					const spin = random$17(360);
 					effect.streak({
 						texture: "effect\\ac_center2.tga",
@@ -321629,7 +325211,7 @@ var init_CrossStreak = __esmMin((() => {
 				}
 			}
 			if (tick <= 35 || tick % 3 !== 0 || beats >= (effect.state.count | 0)) return;
-			const facing = toInt(actor.angle);
+			const facing = toInt$1(actor.angle);
 			const driftX = random$17(10);
 			const driftY = random$17(20);
 			rand$3();
@@ -321643,7 +325225,7 @@ var init_CrossStreak = __esmMin((() => {
 				longitude: [facing, 0],
 				latitude: -90,
 				moved: transform$6(vec3$3(0, -2, 1), turn.values),
-				lift: vec3$3(toInt((driftX + 1) / 5), toInt((driftY + 1) / 2) - 12, 0),
+				lift: vec3$3(toInt$1((driftX + 1) / 5), toInt$1((driftY + 1) / 2) - 12, 0),
 				rise: [speed, f$44(-f$44(speed / 12) * .5)],
 				outer: [
 					1.5,
@@ -321660,7 +325242,7 @@ var init_CrossStreak = __esmMin((() => {
 					0,
 					0
 				],
-				fadeOutCnt: 12 - toInt(6)
+				fadeOutCnt: 12 - toInt$1(6)
 			});
 			beats += 1;
 		}],
@@ -321813,12 +325395,14 @@ var init_TwinkleRing = __esmMin((() => {
 	init_CppRuntime();
 	init_TeiRect();
 	f$43 = Math.fround;
+	/** the third channel of each panel, by its number */
 	SHADES$1 = [
 		105,
 		5,
 		55,
 		155
 	];
+	/** four panels standing round the master */
 	TwinklePanels = class extends Primitive {
 		constructor() {
 			super();
@@ -321911,6 +325495,7 @@ var init_TwinkleRing = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: it follows its character, ticking when the game does not too; the panels at its first and tenth ticks */
 	TwinkleRingEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -321939,12 +325524,14 @@ var init_TwinkleRing = __esmMin((() => {
 			return this.state.stateCnt < this.state.duration;
 		}
 	};
+	/** the shock bursts' (EF_CIRCLEPOWER, EF_SU_SOUL_ATTACK): from 200, starting again at the effect's 99999998th tick */
 	SHOCKS = {
 		texture: "effect\\emp shock.tga",
 		level: 0,
 		alpha: 200,
 		burst: true
 	};
+	/** each id's panels */
 	TWINKLE_RINGS = /* @__PURE__ */ new Map([
 		[EF.EF_CIRCLEPOWER, SHOCKS],
 		[EF.EF_CIRCLEPOWER2, twinkles(2)],
@@ -322013,7 +325600,9 @@ var init_SoulLight = __esmMin((() => {
 	init_RisingFan();
 	init_TeiRect();
 	f$42 = Math.fround;
+	/** how far each light goes a tick */
 	STEP$4 = f$42(.07);
+	/** two sets of three lights, at the master's target */
 	SoulLights = class extends Primitive {
 		constructor() {
 			super();
@@ -322080,19 +325669,19 @@ var init_SoulLight = __esmMin((() => {
 				else if (set.process > 30) light.alpha = Math.max(0, f$42(light.alpha - 3));
 				const [rising, sinking, level] = set.lights;
 				if (rising.at.y < 0) {
-					rising.at.x = f$42(rising.at.x + f$42(STEP$4 * sine$17(toInt(rising.sways[0]))));
-					rising.at.z = f$42(rising.at.z + f$42(STEP$4 * sine$17(toInt(rising.sways[2]))));
+					rising.at.x = f$42(rising.at.x + f$42(STEP$4 * sine$17(toInt$1(rising.sways[0]))));
+					rising.at.z = f$42(rising.at.z + f$42(STEP$4 * sine$17(toInt$1(rising.sways[2]))));
 				}
 				rising.at.y = f$42(rising.at.y - STEP$4);
 				if (sinking.at.y < 0) {
-					sinking.at.x = f$42(sinking.at.x - f$42(STEP$4 * sine$17(toInt(sinking.sways[0]))));
-					sinking.at.z = f$42(sinking.at.z - f$42(STEP$4 * sine$17(toInt(sinking.sways[2]))));
+					sinking.at.x = f$42(sinking.at.x - f$42(STEP$4 * sine$17(toInt$1(sinking.sways[0]))));
+					sinking.at.z = f$42(sinking.at.z - f$42(STEP$4 * sine$17(toInt$1(sinking.sways[2]))));
 				}
 				sinking.at.y = f$42(sinking.at.y + STEP$4);
 				if (level.at.y < 0) {
 					const step = f$42(STEP$4 * f$42(1.2));
-					level.at.x = f$42(level.at.x + f$42(step * sine$17(toInt(level.sways[0]))));
-					level.at.z = f$42(level.at.z - f$42(step * sine$17(toInt(level.sways[2]))));
+					level.at.x = f$42(level.at.x + f$42(step * sine$17(toInt$1(level.sways[0]))));
+					level.at.z = f$42(level.at.z - f$42(step * sine$17(toInt$1(level.sways[2]))));
 				}
 			}
 			++this.state.stateCnt;
@@ -322104,10 +325693,10 @@ var init_SoulLight = __esmMin((() => {
 				const mark = sways[index + 1];
 				if (mark > sways[index]) {
 					sways[index] = Math.min(359, f$42(sways[index] + 3));
-					if (sways[index] > mark) sways[index + 1] = safeRandom$3(toInt(sways[index]));
+					if (sways[index] > mark) sways[index + 1] = safeRandom$3(toInt$1(sways[index]));
 				} else {
 					sways[index] = Math.max(0, f$42(sways[index] - 2));
-					if (sways[index] <= sways[index + 1]) sways[index + 1] = 359 - safeRandom$3(toInt(sways[index]));
+					if (sways[index] <= sways[index + 1]) sways[index + 1] = 359 - safeRandom$3(toInt$1(sways[index]));
 				}
 			}
 		}
@@ -322134,13 +325723,14 @@ var init_SoulLight = __esmMin((() => {
 					if (placed[0].y > 0) continue;
 					const color = colour(set.tint, light.shade);
 					if (!color) continue;
-					const alpha = toInt16(Math.max(toInt(light.alpha), 0));
+					const alpha = toInt16(Math.max(toInt$1(light.alpha), 0));
 					const world = placed.map((point) => vec3$3(f$42(point.x + at.x), f$42(point.y + at.y), f$42(point.z + at.z)));
 					teiRect(this, world, alpha, color, 2, out);
 				}
 			}
 		}
 	};
+	/** the master: it follows its character, ticking when the game does not too; the lights at its first tick */
 	SoulLightEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -322164,6 +325754,7 @@ var init_SoulLight = __esmMin((() => {
 			return this.state.stateCnt < this.state.duration;
 		}
 	};
+	/** each id's kind */
 	SOUL_LIGHTS = /* @__PURE__ */ new Map([
 		[EF.EF_SOULLIGHT, 0],
 		[EF.EF_SOULLIGHT2, 2],
@@ -322183,7 +325774,9 @@ var init_Portal = __esmMin((() => {
 	init_CppRuntime();
 	init_CastRing$1();
 	init_StormKick();
+	/** each id's ring kind: 0, blue, or 3, red, closing */
 	PORTALS = /* @__PURE__ */ new Map([[EF.EF_PORTAL2, 0], [EF.EF_PORTAL3, 3]]);
+	/** the master: raises its rings over its first three ticks */
 	PortalEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -322256,12 +325849,14 @@ var init_FreezeSphere = __esmMin((() => {
 	init_RisingFan();
 	init_TeiRect();
 	f$41 = Math.fround;
+	/** the panels' shades of blue, by panel */
 	SHADES = [
 		105,
 		35,
 		75,
 		5
 	];
+	/** a sphere with its panels */
 	FreezeSphere = class extends Primitive {
 		constructor() {
 			super();
@@ -322331,8 +325926,8 @@ var init_FreezeSphere = __esmMin((() => {
 				0,
 				2,
 				4
-			].map((axis) => f$41(sine$16(toInt(this.wander[axis])) * f$41(.5)));
-			const round = toInt(this.round);
+			].map((axis) => f$41(sine$16(toInt$1(this.wander[axis])) * f$41(.5)));
+			const round = toInt$1(this.round);
 			this.at.x = f$41(f$41(sine$16(round) * 7) + x);
 			this.at.z = f$41(f$41(cosine$23(round) * 7) + z);
 			this.at.y = f$41(-15 + y);
@@ -322362,10 +325957,10 @@ var init_FreezeSphere = __esmMin((() => {
 			const wander = this.wander;
 			for (let axis = 0; axis < 6; axis += 2) if (wander[axis + 1] > wander[axis]) {
 				wander[axis] = Math.min(359, f$41(wander[axis] + 1));
-				if (wander[axis] > wander[axis + 1]) wander[axis + 1] = randomOrNone$1(toInt(wander[axis]));
+				if (wander[axis] > wander[axis + 1]) wander[axis + 1] = randomOrNone$1(toInt$1(wander[axis]));
 			} else {
 				wander[axis] = Math.max(0, f$41(wander[axis] - 1));
-				if (wander[axis] <= wander[axis + 1]) wander[axis + 1] = 359 - randomOrNone$1(toInt(wander[axis]));
+				if (wander[axis] <= wander[axis + 1]) wander[axis + 1] = 359 - randomOrNone$1(toInt$1(wander[axis]));
 			}
 		}
 		draw() {
@@ -322374,7 +325969,7 @@ var init_FreezeSphere = __esmMin((() => {
 				view: cameraView().values,
 				count: 0
 			};
-			const breath = f$41(f$41(sine$16(toInt(this.beat)) * 1) * f$41(.05));
+			const breath = f$41(f$41(sine$16(toInt$1(this.beat)) * 1) * f$41(.05));
 			this.texture = this.sphere;
 			this.square(f$41(breath + 1), [
 				68,
@@ -322428,6 +326023,7 @@ var init_FreezeSphere = __esmMin((() => {
 			teiRect(this, corners, this.alpha, color, 2, out);
 		}
 	};
+	/** the master: follows the caster, and puts its spheres round it on its first frame */
 	FreezeSphereEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -322440,7 +326036,7 @@ var init_FreezeSphere = __esmMin((() => {
 			this.render.position.y = actor.render.position.y;
 			this.render.position.z = actor.render.position.z;
 			const total = this.state.deltaPos.x;
-			const count = Math.min(5, toInt(total));
+			const count = Math.min(5, toInt$1(total));
 			if (this.state.stateCnt === 0 && count > 0) for (let index = 0; index < count; index++) {
 				const sphere = this.LaunchEffectPrim(PP.PP_DRIFTING_SPARKS, vec3$3(0, 0, 0), FreezeSphere);
 				this.state.currentPrimitive = sphere;
@@ -322493,6 +326089,7 @@ var init_Sma = __esmMin((() => {
 	init_CppRuntime();
 	init_Heading();
 	f$39 = Math.fround;
+	/** per id: what the trail launches, and how often (every frame, or every 8 ticks) */
 	TRAILS = /* @__PURE__ */ new Map([
 		[EF.EF_SMA, {
 			launches: EF.EF_SMA2,
@@ -322508,6 +326105,7 @@ var init_Sma = __esmMin((() => {
 			every: 8
 		}]
 	]);
+	/** the point gliding to the target */
 	SmaTrail = class extends Primitive {
 		constructor() {
 			super();
@@ -322559,6 +326157,7 @@ var init_Sma = __esmMin((() => {
 			], 0, 0, 0);
 		}
 	};
+	/** the master: keeps to the caster, and starts the trail at its first tick */
 	SmaEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -322613,7 +326212,9 @@ var init_LinkParticle = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f$38 = Math.fround;
+	/** the client's spiral kinds: 0 (EF_LINKPARTICLE's), 1 (turning back) and 2 */
 	BACK$1 = 1;
+	/** the point circling the caster */
 	LinkSpiral = class extends Primitive {
 		constructor() {
 			super();
@@ -322641,7 +326242,7 @@ var init_LinkParticle = __esmMin((() => {
 			if (process <= 10) this.alpha = f$38(this.alpha + 20);
 			else if (process > (this.kind >= 1 ? 90 : 270)) this.alpha = Math.max(0, f$38(this.alpha - 5));
 			this.radius = f$38(this.radius + f$38(.05));
-			const radius = toInt(this.radius);
+			const radius = toInt$1(this.radius);
 			const phase = this.kind === BACK$1 ? 60 - process % 60 : process % 60;
 			this.at = vec3$3(f$38(radius * sine$14(6 * phase)), -25, f$38(radius * cosine$21(6 * phase)));
 			++this.state.stateCnt;
@@ -322658,7 +326259,9 @@ var init_LinkParticle = __esmMin((() => {
 			if (light) light.SendMsg(null, 14, 0, vec3$3(this.at.x, this.at.y, this.at.z), 0, 0, 0, 0);
 		}
 	};
+	/** per id: its spirals' kinds */
 	LINKS = /* @__PURE__ */ new Map([[EF.EF_LINKPARTICLE, [0]], [EF.EF_LINKPARTICLE2, [2, BACK$1]]]);
+	/** the master: keeps to the caster, and starts its spirals at its first tick */
 	LinkParticleEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -322703,6 +326306,7 @@ var init_SoulLink = __esmMin((() => {
 	init_TeiRect();
 	init_Asura();
 	f$37 = Math.fround;
+	/** the light sweeping past the caster */
 	SoulOrbit = class extends Primitive {
 		constructor() {
 			super();
@@ -322738,7 +326342,7 @@ var init_SoulLink = __esmMin((() => {
 			if (process <= 10) this.alpha = f$37(this.alpha + 20);
 			else if (process > 170) this.alpha = Math.max(0, f$37(this.alpha - 5));
 			this.angle = Math.min(359, f$37(f$37(f$37(process / 10) / 3) + this.angle));
-			const angle = toInt(this.angle);
+			const angle = toInt$1(this.angle);
 			this.along = f$37(f$37(angle / 6) - 30);
 			this.up = f$37(-f$37(sine$13(angle) * 20) - 40);
 			++this.state.stateCnt;
@@ -322765,7 +326369,7 @@ var init_SoulLink = __esmMin((() => {
 			if (corners[0].y > 0) return;
 			if (this.process < 180) this.sendLight(shift);
 			const placed = corners.map((point) => vec3$3(f$37(point.x + at.x), f$37(point.y + at.y), f$37(point.z + at.z)));
-			teiRect(this, placed, toInt(this.alpha), [
+			teiRect(this, placed, toInt$1(this.alpha), [
 				125,
 				125,
 				255
@@ -322779,6 +326383,7 @@ var init_SoulLink = __esmMin((() => {
 			if (light) light.SendMsg(null, 14, 0, vec3$3(shift.x, shift.y, shift.z), 0, 0, 0, 0);
 		}
 	};
+	/** the letters: S, O, U, L, then L, I, N, K */
 	WORDS = [[
 		"l",
 		"u",
@@ -322790,6 +326395,7 @@ var init_SoulLink = __esmMin((() => {
 		"i",
 		"l"
 	]];
+	/** the master: keeps to the caster; its light at its first frame, its words at its second and 22nd */
 	SoulLinkEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -322850,9 +326456,11 @@ var init_HomingBlade = __esmMin((() => {
 	init_TeiRect();
 	init_Heading();
 	f$36 = Math.fround;
+	/** what a blade does: home on its target, fade, or (with none) steer back */
 	HOME = 0;
 	FADE$4 = 10;
 	BACK = 20;
+	/** per id: its blades' look */
 	BLADES = /* @__PURE__ */ new Map([
 		[EF.EF_STIN2, {
 			color: [
@@ -322880,6 +326488,7 @@ var init_HomingBlade = __esmMin((() => {
 			wave: true
 		}]
 	]);
+	/** a blade and its three echoes */
 	Blade = class extends Primitive {
 		constructor() {
 			super();
@@ -322969,7 +326578,7 @@ var init_HomingBlade = __esmMin((() => {
 				const from = this.blades[echo - 1];
 				const to = this.blades[echo];
 				to.at = vec3$3(from.at.x, from.at.y, from.at.z);
-				to.alpha = toInt16(toInt(f$36(from.alpha * f$36(.8))));
+				to.alpha = toInt16(toInt$1(f$36(from.alpha * f$36(.8))));
 				to.spin = from.spin;
 			}
 		}
@@ -322999,6 +326608,7 @@ var init_HomingBlade = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: keeps to the caster, starts its blades (or waves) at its first tick, and its sounds */
 	HomingBladeEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -323061,6 +326671,7 @@ var init_FoldingRibbon = __esmMin((() => {
 	init_CppRuntime();
 	init_TeiRect();
 	f$35 = Math.fround;
+	/** four ribbons */
 	Ribbons = class extends Primitive {
 		constructor() {
 			super();
@@ -323186,6 +326797,7 @@ var init_FoldingRibbon = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: keeps to the caster; two sets of ribbons at its first tick and two at its second */
 	FoldingRibbonEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -323227,6 +326839,7 @@ var init_ColdHit = __esmMin((() => {
 	f$34 = Math.fround;
 	SCREEN_Z = 9.999999974752427e-7;
 	SCREEN_RHW = .9999989867210388;
+	/** a shard: a diamond on the screen */
 	Shard = class extends ScreenPicture {
 		/**
 		* @param {number} degree its place round the character
@@ -323240,23 +326853,23 @@ var init_ColdHit = __esmMin((() => {
 			if (long) {
 				this.height = random$10(10) + 100;
 				this.width = 10;
-				this.speed = f$34(toInt(random$10(45) / 10) + 12.8);
+				this.speed = f$34(toInt$1(random$10(45) / 10) + 12.8);
 			} else {
 				this.height = random$10(5) + 45;
 				this.width = 4;
-				this.speed = f$34(toInt(random$10(45) / 10) + 4.8);
+				this.speed = f$34(toInt$1(random$10(45) / 10) + 4.8);
 			}
 			this.accel = f$34(-f$34(this.speed / this.state.duration) / 1.5);
 			const spread = random$10(5);
-			this.start.x = f$34(ClientSine(toInt(degree)) * spread);
-			this.start.y = f$34(f$34(ClientCosine(toInt(degree)) * -spread) - 20);
+			this.start.x = f$34(ClientSine(toInt$1(degree)) * spread);
+			this.start.y = f$34(f$34(ClientCosine(toInt$1(degree)) * -spread) - 20);
 			this.alpha = 200;
 			this.fadeOutCnt = this.state.duration - 10;
 		}
 		draw() {
 			if (!g_session.IsEffectRenderEnabled() || !this.IsPartyVisible()) return;
-			const sn = ClientSine(toInt(this.roll));
-			const cs = ClientCosine(toInt(this.roll));
+			const sn = ClientSine(toInt$1(this.roll));
+			const cs = ClientCosine(toInt$1(this.roll));
 			const halfHeight = f$34(this.height * .5);
 			const halfWidth = f$34(this.width * .5);
 			const notch = f$34(halfHeight / f$34(1.2));
@@ -323287,6 +326900,7 @@ var init_ColdHit = __esmMin((() => {
 			]), 1);
 		}
 	};
+	/** a puff of smoke: growing fast for 10 ticks, then slowly */
 	Puff$1 = class extends ScreenPicture {
 		rise() {
 			this.texture = g_texMgr.Load("effect\\smoke.tga", 0, 0, 1, 0);
@@ -323296,7 +326910,7 @@ var init_ColdHit = __esmMin((() => {
 			this.height = 1;
 			this.widthSpeed = 6;
 			this.heightSpeed = 6;
-			this.fadeOutCnt = this.state.duration - toInt(this.state.duration / 3);
+			this.fadeOutCnt = this.state.duration - toInt$1(this.state.duration / 3);
 		}
 		onProcess() {
 			if (this.state.stateCnt === 10) {
@@ -323306,6 +326920,7 @@ var init_ColdHit = __esmMin((() => {
 			return super.onProcess();
 		}
 	};
+	/** the master: keeps the character's place on the screen, every frame; the shards and a puff at its first, a puff at its eighth */
 	ColdHitEffect = class extends Effect {
 		constructor(...args) {
 			super(...args);
@@ -323366,8 +326981,11 @@ var init_AttackEnergy2 = __esmMin((() => {
 		100,
 		255
 	];
+	/** the sphere's radius, and how far up (and out) its centre is */
 	RADIUS$1 = 8;
+	/** the steps round a ring, each a 21st of the texture */
 	STEP$3 = 18;
+	/** four curling rings */
 	Swirl = class extends Primitive {
 		constructor() {
 			super();
@@ -323447,8 +327065,8 @@ var init_AttackEnergy2 = __esmMin((() => {
 			};
 			for (const ring of this.rings) {
 				if (ring.alpha <= 0) continue;
-				const lower = toInt(ring.phase);
-				const upper = Math.min(90, toInt(f$33(ring.phase + 10)));
+				const lower = toInt$1(ring.phase);
+				const upper = Math.min(90, toInt$1(f$33(ring.phase + 10)));
 				let last = null;
 				for (let count = 0, order = 0; count <= 360; count += STEP$3, order++) {
 					const round = count === 360 ? ring.spin : count + ring.spin >= 360 ? count + ring.spin - 360 : count + ring.spin;
@@ -323472,6 +327090,7 @@ var init_AttackEnergy2 = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: keeps to the caster, every frame; its sound and a swirl at its first frame, a swirl at its fifth */
 	AttackEnergy2Effect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -323517,9 +327136,12 @@ var init_SmaRing = __esmMin((() => {
 	init_CppRuntime();
 	init_TeiRect();
 	f$32 = Math.fround;
+	/** the points along a ring, and so the steps of its texture */
 	POINTS$3 = 21;
+	/** a ring's 315 degrees in steps of 15 (the client's 315 / 20, whole), the last step drawn with the last point twice */
 	STEP$2 = 15;
 	OPEN = 315;
+	/** per id: the rings' colour and blend */
 	LOOKS$1 = /* @__PURE__ */ new Map([[EF.EF_SMA2, {
 		color: [
 			90,
@@ -323537,6 +327159,7 @@ var init_SmaRing = __esmMin((() => {
 		blend: 99,
 		stacked: true
 	}]]);
+	/** the three rings */
 	Rings = class extends Primitive {
 		constructor() {
 			super();
@@ -323632,6 +327255,7 @@ var init_SmaRing = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: lays the rings at its first tick */
 	SmaRingEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -323670,8 +327294,10 @@ var init_GroundSample = __esmMin((() => {
 	init_CppRuntime();
 	f$31 = Math.fround;
 	TEXTURE$3 = "effect\\magic_target.tga";
+	/** the cells across */
 	CELLS = 7;
 	HALF = f$31(3.5);
+	/** the turning target */
 	MagicTarget$1 = class extends Primitive {
 		constructor() {
 			super();
@@ -323718,6 +327344,7 @@ var init_GroundSample = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: keeps to the caster; the target at its first tick, where it is */
 	GroundSampleEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -323786,6 +327413,7 @@ var init_MelodyBeam = __esmMin((() => {
 		255,
 		255
 	];
+	/** the fins' kinds: their glow's colour and their own */
 	FIN_COLORS = [
 		[WHITE$4, [
 			25,
@@ -323804,6 +327432,7 @@ var init_MelodyBeam = __esmMin((() => {
 		[WHITE$4, WHITE$4]
 	];
 	RED_NOTE = 1;
+	/** the two fins */
 	Fins = class extends Primitive {
 		constructor() {
 			super();
@@ -323866,7 +327495,7 @@ var init_MelodyBeam = __esmMin((() => {
 					place(innerX, innerZ),
 					base
 				];
-				teiRect(this, corners, toInt(this.alpha / 4), glow, 6, out, true);
+				teiRect(this, corners, toInt$1(this.alpha / 4), glow, 6, out, true);
 				teiRect(this, corners, this.alpha, color, 2, out, true);
 			}
 		}
@@ -323879,6 +327508,7 @@ var init_MelodyBeam = __esmMin((() => {
 		2,
 		3
 	].map((n) => `${folder}new_metalicsound_icon\\met_particle_${n}.tga`);
+	/** the master: keeps to the caster; the fins at its first tick, the notes at ticks 0, 10 and 20 */
 	MelodyBeamEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -323930,6 +327560,7 @@ var init_FlowerCast = __esmMin((() => {
 	init_CppRuntime();
 	init_CastRing$1();
 	f$29 = Math.fround;
+	/** the flag that the caster is outlined */
 	OUTLINED = 2048;
 	FlowerCastEffect = class extends Effect {
 		OnProcess() {
@@ -323994,6 +327625,7 @@ var init_GrandCross = __esmMin((() => {
 		255,
 		255
 	];
+	/** the cross on the ground: two bars, a quarter turn apart */
 	GroundCross = class extends Primitive {
 		constructor() {
 			super();
@@ -324073,7 +327705,7 @@ var init_GrandCross = __esmMin((() => {
 					upThree,
 					upFour
 				], bar.alpha, 6);
-				const half = toInt16(toInt(bar.alpha / 2));
+				const half = toInt16(toInt$1(bar.alpha / 2));
 				quad([
 					three,
 					one,
@@ -324089,6 +327721,7 @@ var init_GrandCross = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: keeps to the caster; its sound, walls and cross at its first tick */
 	GrandCrossEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -324134,6 +327767,7 @@ var init_FireSplash = __esmMin((() => {
 	init_CppRuntime();
 	init_Endure();
 	f$27 = Math.fround;
+	/** the master: keeps the character's place on the screen; the ring on its first tick */
 	FireSplashEffect = class extends Effect {
 		constructor(...args) {
 			super(...args);
@@ -324171,7 +327805,7 @@ var init_FireSplash = __esmMin((() => {
 				ring.roll = turn;
 				ring.rollSpeed = -18;
 				ring.rollAccel = f$27(-f$27(ring.rollSpeed / duration) / 2.5);
-				ring.fadeOutCnt = duration - toInt(duration / 2);
+				ring.fadeOutCnt = duration - toInt$1(duration / 2);
 			}
 			++this.state.stateCnt;
 			return this.state.stateCnt < this.state.duration;
@@ -324191,6 +327825,7 @@ var init_KingsGrace = __esmMin((() => {
 	f$26 = Math.fround;
 	sine$6 = (degrees) => g_angleTables[786 + degrees];
 	cosine$13 = (degrees) => g_angleTables[1508 + degrees];
+	/** a disc */
 	GlowDisc = class extends Primitive {
 		constructor() {
 			super();
@@ -324286,6 +327921,7 @@ var init_KingsGrace = __esmMin((() => {
 			], 2, out);
 		}
 	};
+	/** the master: follows the character; the four discs at its first tick */
 	KingsGraceEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -324371,11 +328007,13 @@ var init_BottomOut = __esmMin((() => {
 	f$24 = Math.fround;
 	sine$5 = (degrees) => g_angleTables[786 + degrees];
 	cosine$12 = (degrees) => g_angleTables[1508 + degrees];
+	/** the glows' colour */
 	COLOR$3 = [
 		130,
 		130,
 		250
 	];
+	/** the glows */
 	Glows = class extends Primitive {
 		constructor() {
 			super();
@@ -324438,7 +328076,7 @@ var init_BottomOut = __esmMin((() => {
 			for (const glow of this.glows) {
 				if (glow.alpha <= 0) continue;
 				if (dimmed && glow.alpha > 100) glow.alpha = 100;
-				const radius = f$24(f$24(f$24(glow.size * sine$5(toInt(glow.phase))) * f$24(.05)) + glow.size);
+				const radius = f$24(f$24(f$24(glow.size * sine$5(toInt$1(glow.phase))) * f$24(.05)) + glow.size);
 				const [one, two, three, four] = [
 					45,
 					135,
@@ -324458,6 +328096,7 @@ var init_BottomOut = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: it stays on the character, and starts its glows at its first tick */
 	BottomOutEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -324504,7 +328143,9 @@ var init_GThunder = __esmMin((() => {
 	f$23 = Math.fround;
 	sine$4 = (degrees) => g_angleTables[786 + degrees];
 	cosine$11 = (degrees) => g_angleTables[1508 + degrees];
+	/** the next corner's angle round a square, a quarter turn on */
 	quarterOn = (angle) => angle + (angle + 90 < 360 ? 90 : -270);
+	/** the spiral of squares */
 	SpinColumn = class extends Primitive {
 		constructor() {
 			super();
@@ -324585,6 +328226,7 @@ var init_GThunder = __esmMin((() => {
 			], 2);
 		}
 	};
+	/** the master: on its character; the rings and the column at its first tick */
 	GThunderEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -324626,7 +328268,9 @@ var init_DigitalSpace = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f$22 = Math.fround;
+	/** 이펙트\digital_space\digital_space */
 	DIGITAL_SPACE = "ÀÌÆÑÆ®\\digital_space\\digital_space";
+	/** the sprite on the ground */
 	GroundSpriteFrames = class extends Primitive {
 		onProcess() {
 			const s = this.state;
@@ -324675,7 +328319,7 @@ var init_DigitalSpace = __esmMin((() => {
 			const d = distance.v;
 			const { width, height } = g_renderer.viewport;
 			const shift = this.render.spriteOffsetX | 0;
-			const alpha = f$22(toUint8(toInt(s.alpha)) / 255);
+			const alpha = f$22(toUint8(toInt$1(s.alpha)) / 255);
 			for (let index = 0; index < frame.cellCount; ++index) {
 				const cell = frame.Cell(index);
 				if (cell.image === -1) return;
@@ -324697,11 +328341,12 @@ var init_DigitalSpace = __esmMin((() => {
 				quad.topRhw = across(top);
 				quad.angle = cell.rotation;
 				const rgb = toUint32((layer.red << 16) + (layer.green << 8) + layer.blue);
-				quad.color = (toUint32(toUint8(toInt(f$22(alpha * layer.alpha)))) << 24 | rgb) >>> 0;
+				quad.color = (toUint32(toUint8(toInt$1(f$22(alpha * layer.alpha)))) << 24 | rgb) >>> 0;
 				this.DrawQuad(quad, ref(sprite, "palette"), s.renderFlag, 0, 0, 0);
 			}
 		}
 	};
+	/** the master: on its character; lays the sprite at its first tick, and starts over at its last */
 	DigitalSpaceEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -324755,10 +328400,10 @@ function randomOrNone(range) {
 function drift$2(angles, at) {
 	if (angles[at + 1] > angles[at]) {
 		angles[at] = Math.min(359, f$21(angles[at] + 3));
-		if (angles[at] > angles[at + 1]) angles[at + 1] = randomOrNone(toInt(angles[at]));
+		if (angles[at] > angles[at + 1]) angles[at + 1] = randomOrNone(toInt$1(angles[at]));
 	} else {
 		angles[at] = Math.max(0, f$21(angles[at] - 2));
-		if (angles[at] <= angles[at + 1]) angles[at + 1] = 359 - randomOrNone(toInt(angles[at]));
+		if (angles[at] <= angles[at + 1]) angles[at + 1] = 359 - randomOrNone(toInt$1(angles[at]));
 	}
 }
 var f$21, sine$3, cosine$10, Ember, KouenkaEffect;
@@ -324771,6 +328416,7 @@ var init_Kouenka = __esmMin((() => {
 	f$21 = Math.fround;
 	sine$3 = (degrees) => g_angleTables[786 + degrees];
 	cosine$10 = (degrees) => g_angleTables[1508 + degrees];
+	/** a burning petal */
 	Ember = class extends Leaf {
 		/** @param {object} at where the character is */
 		kindle(at) {
@@ -324808,8 +328454,8 @@ var init_Kouenka = __esmMin((() => {
 			at.y = f$21(at.y - this.rise);
 			s.alpha = f$21(s.alpha - 3);
 			if (s.alpha < 3) s.alpha = 0;
-			at.x = f$21(at.x + f$21(f$21(.15) * sine$3(toInt(this.angles[0]))));
-			at.z = f$21(at.z + f$21(f$21(.15) * sine$3(toInt(this.angles[2]))));
+			at.x = f$21(at.x + f$21(f$21(.15) * sine$3(toInt$1(this.angles[0]))));
+			at.z = f$21(at.z + f$21(f$21(.15) * sine$3(toInt$1(this.angles[2]))));
 			const position = this.render.position;
 			[position.x, position.y, position.z] = [
 				at.x,
@@ -324827,6 +328473,7 @@ var init_Kouenka = __esmMin((() => {
 			return s.stateCnt <= s.duration;
 		}
 	};
+	/** the master: on its character; a petal a tick for 20 ticks, their sounds, and the beams at its first tick */
 	KouenkaEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -324882,6 +328529,7 @@ var init_FrostMisty = __esmMin((() => {
 	cosine$9 = (degrees) => g_angleTables[1508 + degrees];
 	LAYERS$1 = 10;
 	SOUND = "effect\\t_¿¡³ÊÁö¹æÃâ.wav";
+	/** the snow: Orbs' kind (RisingOrbs.js) */
 	SNOW = {
 		snow: true,
 		pictures: ["effect\\E9_snow03.tga", "effect\\E9_snow02.tga"],
@@ -324892,6 +328540,7 @@ var init_FrostMisty = __esmMin((() => {
 		],
 		count: 4
 	};
+	/** the fan of layers */
 	FrostFan = class extends Primitive {
 		constructor() {
 			super();
@@ -324955,7 +328604,7 @@ var init_FrostMisty = __esmMin((() => {
 					point.y = f$20(point.y - 30);
 					return vec3$3(f$20(point.x + at.x), f$20(point.y + at.y), f$20(point.z + at.z));
 				});
-				const alpha = toInt(this.alphas[layer]);
+				const alpha = toInt$1(this.alphas[layer]);
 				if (alpha > 0) {
 					const color = layer === 9 ? [
 						55,
@@ -324976,6 +328625,7 @@ var init_FrostMisty = __esmMin((() => {
 			}
 		}
 	};
+	/** the master: on its character; the fan at its first tick, snow every 8 ticks, and the sound at its 10th */
 	FrostMistyEffect = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -325014,6 +328664,14 @@ var init_FrostMisty = __esmMin((() => {
 // src/Renderer/Effects/Status/StatusIds.js
 var EFST;
 var init_StatusIds = __esmMin((() => {
+	/**
+	* Renderer/Effects/Status/StatusIds.js
+	*
+	* The client's status ids (enum efst_type) that its AM_STATUS_CHANGE handling and
+	* status reapplying name: EFST.PROVOKE is the client's EFST_PROVOKE.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
 	EFST = Object.freeze({
 		PROVOKE: 0,
 		ENDURE: 1,
@@ -325355,8 +329013,10 @@ var init_ActorEffects = __esmMin((() => {
 	init_CppRuntime();
 	init_RagEffectData();
 	init_StatusIds();
+	/** AM_SETCOUNT's colour modes: the effect takes the colour of the effect id sent with it, or resets it */
 	SETCOUNT_EFFECT_COLOR$1 = 65535;
 	SETCOUNT_EFFECT_COLOR_RESET = 65534;
+	/** sounds two statuses play (CP949 names, as the sound manager is given them) */
 	SOUND_CASTING = "effect\\t_Ä³½ºÆÃ.wav";
 	SOUND_WIND_RELEASE = "effect\\t_¹Ù¶÷¹æÃâ.wav";
 }));
@@ -325484,17 +329144,23 @@ var init_EffectStates = __esmMin((() => {
 	init_CppRuntime();
 	init_RagEffectData();
 	init_ActorEffects();
+	/**
+	* A status's element (value & 3: TETRA_BALL_FIRE, _WIND, _WATER, _EARTH) and the tetra ball effect drawing its
+	* ball: the effect to spawn for the first ball, the ball's id to add to one already there
+	*/
 	TETRA_BALLS$1 = [
 		EF.EF_TETRA_VORTEX_BALL_1,
 		EF.EF_TETRA_VORTEX_BALL_3,
 		EF.EF_TETRA_VORTEX_BALL_2,
 		EF.EF_TETRA_VORTEX_BALL_4
 	];
+	/** The hat effect types (GetEffectType in the hat effect Lua) */
 	HAT_EFFECT_TYPE_EFFECT_STATE = 0;
 	HAT_EFFECT_TYPE_HAT = 1;
 	HAT_EFFECT_TYPE_PAIR = 2;
 	HAT_EFFECT_TYPE_FOOTPRINT_PNG = 3;
 	HAT_EFFECT_TYPE_FOOTPRINT_STR = 4;
+	/** The appearanceFlags and virtue: the Steel Body look, kept on while either asks for it */
 	STEEL_BODY_LOOK$1 = 16;
 }));
 // src/Renderer/Effects/Status/PlayerStatusLists.js
@@ -325527,6 +329193,7 @@ var APPLY_ON, APPLY_OFF_RETURNS, NOTICE_ON_RETURNS, NOTICE_OFF_LEFT_OUT, NOTICE_
 var init_PlayerStatusLists = __esmMin((() => {
 	init_CppRuntime();
 	init_StatusIds();
+	/** the statuses whose case in the status change handler's on switch goes on to the last line */
 	APPLY_ON = /* @__PURE__ */ new Set([
 		0,
 		1,
@@ -326012,6 +329679,7 @@ var init_PlayerStatusLists = __esmMin((() => {
 		1339,
 		1688
 	]);
+	/** of those, the ones whose case in the change handler's off switch returns (or that the off switch has no case for) */
 	APPLY_OFF_RETURNS = /* @__PURE__ */ new Set([
 		61,
 		432,
@@ -326074,6 +329742,7 @@ var init_PlayerStatusLists = __esmMin((() => {
 		1338,
 		1339
 	]);
+	/** of APPLY_ON, the ones the notice handler's on switch returns for */
 	NOTICE_ON_RETURNS = /* @__PURE__ */ new Set([
 		70,
 		71,
@@ -326216,12 +329885,17 @@ var init_PlayerStatusLists = __esmMin((() => {
 		1339,
 		1688
 	]);
+	/**
+	* The notice handler's off switch has a case that goes on for APPLY_ON but these (Providence, Spell Fist,
+	* Ray of Protection, Sound of Destruction)...
+	*/
 	NOTICE_OFF_LEFT_OUT = /* @__PURE__ */ new Set([
 		EFST.PROVIDENCE,
 		EFST.SPELLFIST,
 		EFST.RAY_OF_PROTECTION,
 		EFST.SOUND_OF_DESTRUCTION
 	]);
+	/** ...and for these too, which the change handler's on switch returns for (the monster forms, Abyss Force Weapon) */
 	NOTICE_OFF_ALSO = /* @__PURE__ */ new Set([
 		EFST.MONSTER_TRANSFORM,
 		EFST.KYOUGAKU,
@@ -326293,10 +329967,14 @@ var init_ReapplySkillEffects = __esmMin((() => {
 	init_StatusIds();
 	init_ActorEffects();
 	init_EffectStates();
+	/** the skills the darkness of Devil reads the level of: SG_DEVIL, and SJ_PURIFY, which makes it level 5 */
 	SKID_SG_DEVIL = 441;
 	SKID_SJ_PURIFY = 2589;
+	/** WID_DEBUFFREMOVEWND (EFST_BLOCK) */
 	WID_DEBUFFREMOVEWND$1 = 10032;
+	/** The render object's ST_SU_HIDE */
 	ST_SU_HIDE$1 = 48;
+	/** the stacked effects' statuses, sent to the player's AM_STATUS_CHANGE again */
 	STACKED = /* @__PURE__ */ new Set([
 		EFST.HAT_EFFECT,
 		EFST.MOONSTAR,
@@ -326313,6 +329991,7 @@ var init_ReapplySkillEffects = __esmMin((() => {
 		EFST.MAGICAL_FEATHER,
 		EFST.TIME_ACCESSORY
 	]);
+	/** the case of each status: handler(player, value1, value2, value3, type, tetraBall) */
 	REAPPLY = /* @__PURE__ */ new Map();
 	table$1({
 		[EFST.EXPLOSIONSPIRITS]: [EF.EF_GUMGANG],
@@ -326741,6 +330420,7 @@ var AM_MASTER_DEAD$1, SONG_EFFECT_MODES, songUnitServer, glows;
 var init_SongEffectMode = __esmMin((() => {
 	init_Configs();
 	init_SkillUnitConst();
+	/** The effect's message that its master is gone, which ends it (RagEffectRenderer's AM_MASTER_DEAD) */
 	AM_MASTER_DEAD$1 = 24;
 	SONG_EFFECT_MODES = [
 		"auto",
@@ -326748,7 +330428,12 @@ var init_SongEffectMode = __esmMin((() => {
 		"old",
 		"both"
 	];
+	/** the server config that sent a song unit (null: none yet) */
 	songUnitServer = null;
+	/**
+	* The song glows drawn: { actor (weakly held), effectId, effect (the instance launched) }. An entry goes once its
+	* actor no longer lists the effect (it ended, or the actor was released: releaseActor) and on a map change.
+	*/
 	glows = /* @__PURE__ */ new Set();
 }));
 // src/Renderer/Effects/Status/StatusChangeEffects.js
@@ -326835,23 +330520,33 @@ var init_StatusChangeEffects = __esmMin((() => {
 	init_PlayerStatusLists();
 	init_ReapplySkillEffects();
 	init_SongEffectMode();
+	/** The render object's states (ST_*) and the monster sprite's dead action */
 	ST_STAND$1 = 0;
 	ST_DEAD = 3;
 	ST_R_DODGE$1 = 25;
 	ST_SU_STOOP = 47;
 	ST_SU_HIDE = 48;
 	MONSTER_SPRITE_ACTION_DEAD = 32;
+	/** The client's screen shake mode */
 	SCREEN_SHAKE_DARKNESS = 1;
 	SCREEN_SHAKE_ILLUSION = 2;
+	/** the actor's Madogear type */
 	MADOGEAR_TYPE_NONE = 0;
 	MADOGEAR_TYPE_GEAR = 1;
 	MADOGEAR_TYPE_ARMOR$1 = 2;
+	/** WID_DEBUFFREMOVEWND, the window EFST_BLOCK opens */
 	WID_DEBUFFREMOVEWND = 10032;
+	/** the Steel Body bit of the virtue flags (SetHatEffect's appearanceFlags keeps the hat's) */
 	STEEL_BODY_LOOK = 16;
+	/** the client's sounds (CP949 names, as the sound manager is given them) */
 	SOUND_BLIND = "effect\\_blind.wav";
 	SOUND_TING = "effect\\T_º®Æ¨±è.wav";
 	SOUND_MANHOLE = "effect\\manhole.wav";
 	SOUND_POISON_BUSTER = "effect\\sÆ÷ÀÌÁð¹ö½ºÅÍ.wav";
+	/**
+	* The handlers, by status: handler(actor, status) with status { type, c, d, e, f, g, on } (AM_STATUS_CHANGE's
+	* b..g, on = c != 0).
+	*/
 	HANDLERS = /* @__PURE__ */ new Map();
 	handle([
 		EFST.PROVOKE,
@@ -327263,7 +330958,7 @@ var init_StatusChangeEffects = __esmMin((() => {
 			actor.SendMsg(null, 52, 0, 0, 0, 0, 0, 0);
 			return;
 		}
-		if (toInt(actor.maxHp) === status.d) return;
+		if (toInt$1(actor.maxHp) === status.d) return;
 		actor.maxHp = status.d | 0;
 		const flags = actor.stateFlags;
 		if (IsHiding(flags) || IsCloaking(flags) || IsInvisible(flags)) return;
@@ -327671,7 +331366,9 @@ var init_StatusChangeEffects = __esmMin((() => {
 		if (status.on) g_windowMgr.EnsureWindow(WID_DEBUFFREMOVEWND);
 		else g_windowMgr.CloseWindow(WID_DEBUFFREMOVEWND);
 	});
+	/** the statuses with a case of their own in StatusChange */
 	STATUS_CHANGE_IDS = [...HANDLERS.keys()].sort((a, b) => a - b);
+	/** the actor members of the status code, for the actor stand-in (RagEffectRenderer's ACTOR_PROTOTYPE) */
 	StatusChangeMethods = {
 		StatusChange,
 		PlayerStatusChangeSent,
@@ -327845,6 +331542,7 @@ var init_SkillMessage = __esmMin((() => {
 	init_CppRuntime();
 	init_SkillConst();
 	f32$28 = Math.fround;
+	/** The damage types */
 	DMG_ENDURE = 4;
 	DMG_SPLASH = 5;
 	DMG_SINGLE = 6;
@@ -327853,6 +331551,7 @@ var init_SkillMessage = __esmMin((() => {
 	DMG_CRITICAL = 10;
 	DMG_MULTI_HIT_CRITICAL = 13;
 	DMG_SPLASH_ENDURE = 14;
+	/** the damage types ProcessSkillMessage plays */
 	PLAYED_TYPES = /* @__PURE__ */ new Set([
 		DMG_ENDURE,
 		DMG_SPLASH,
@@ -327862,39 +331561,50 @@ var init_SkillMessage = __esmMin((() => {
 		DMG_MULTI_HIT_CRITICAL,
 		DMG_SPLASH_ENDURE
 	]);
+	/** ... those that keep their hit count (any other is one hit) */
 	MULTI_HIT_TYPES = /* @__PURE__ */ new Set([
 		DMG_MULTI_HIT,
 		DMG_MULTI_HIT_ENDURE,
 		DMG_MULTI_HIT_CRITICAL
 	]);
+	/** ... and those whose further hits are sent */
 	REPEATED_TYPES = /* @__PURE__ */ new Set([
 		DMG_SINGLE,
 		DMG_MULTI_HIT,
 		DMG_MULTI_HIT_ENDURE,
 		DMG_MULTI_HIT_CRITICAL
 	]);
+	/** The messages */
 	AM_SETPOS$7 = 14;
 	AM_WILL_BE_ATTACKED$1 = 27;
 	AM_SETCOUNT$4 = 44;
 	AM_WILL_BE_ATTACK = 108;
 	AM_WILL_BE_ATTACKED2$1 = 130;
 	AM_WILL_BE_ATTACKED2DASH$1 = 133;
+	/** ... and the damage messages' actions */
 	AM_ATTACKEDNOMOTION = 39;
 	AM_ATTACKED_CRITICAL = 93;
 	AM_ATTACKED_SKILL = 96;
 	AM_ATTACKEDNOMOTION_SKILL = 97;
 	AM_ATTACKED_MANYTIMES_CRITICAL = 148;
+	/** The states and sprite actions */
 	ST_ATTACK$4 = 2;
 	ST_ATTACK2$2 = 9;
 	SPRITE_ACTION_ATTACK2$1 = 88;
 	SPRITE_ACTION_SKILL$1 = 96;
+	/** The game mode's camera shake */
 	MM_QUAKE$3 = 122;
 	CAMERA_SHAKE_DEFAULT$2 = 0;
+	/** The "minimize effects" option (/mineffect) */
 	TT_MIN_EFFECT_ON_OFF$8 = 229;
+	/** A monster's object type */
 	NPC_MOB_TYPE = 5;
+	/** The archer skeletons, whose hits land 192 ms later */
 	JT_ARCHER_SKELETON = 1016;
 	JT_G_ARCHER_SKELETON = 1420;
+	/** the most hits a message keeps (more are one) */
 	MAX_HIT_COUNT = 36;
+	/** the skills whose caster takes no motion for their splash */
 	SKILLS_WITHOUT_ACTION = /* @__PURE__ */ new Set([
 		SkillConst_default.MG_NAPALMBEAT,
 		SkillConst_default.AC_SHOWER,
@@ -327927,11 +331637,13 @@ var init_SkillMessage = __esmMin((() => {
 		SkillConst_default.CD_FRAMEN,
 		SkillConst_default.ABC_CHAIN_REACTION_SHOT
 	]);
+	/** the skills whose caster's arrow is not drawn (with those its skill action says) */
 	NO_ARROW_SKILLS = /* @__PURE__ */ new Set([
 		SkillConst_default.SC_TRIANGLESHOT,
 		SkillConst_default.ABC_CHAIN_REACTION_SHOT,
 		SkillConst_default.ABC_FRENZY_SHOT
 	]);
+	/** the splash skills whose message carries the skill's hit and follow effects (FindSkillEffectId, the follow effect) */
 	SPLASH_EFFECT_SKILLS = /* @__PURE__ */ new Set([
 		SkillConst_default.AG_DESTRUCTIVE_HURRICANE,
 		SkillConst_default.AG_CRYSTAL_IMPACT,
@@ -327954,14 +331666,18 @@ var init_SkillMessage = __esmMin((() => {
 		SkillConst_default.NPC_BO_THROWROCK,
 		SkillConst_default.NPC_BO_WOODEN_ATTACK
 	]);
+	/** the splash skills that play nothing more without a target, endured or not */
 	CLOUD_KILLS = /* @__PURE__ */ new Set([SkillConst_default.SO_CLOUD_KILL, SkillConst_default.NPC_CLOUD_KILL]);
+	/** ... and those that do not when not endured */
 	SPLASHES_WITHOUT_TARGET = /* @__PURE__ */ new Set([SkillConst_default.SU_SV_ROOTTWIST_ATK, SkillConst_default.GN_CARTCANNON]);
+	/** the skills that keep the caster's attack speed */
 	KEEP_SPEED_SKILLS = /* @__PURE__ */ new Set([
 		SkillConst_default.NC_BOOSTKNUCKLE,
 		SkillConst_default.NC_PILEBUNKER,
 		SkillConst_default.CR_ACIDDEMONSTRATION,
 		SkillConst_default.KO_HUUMARANKA
 	]);
+	/** the skills that keep the caster's motion */
 	KEEP_MOTION_SKILLS = /* @__PURE__ */ new Set([
 		SkillConst_default.NV_TRICKDEAD,
 		SkillConst_default.MO_TRIPLEATTACK,
@@ -327977,17 +331693,20 @@ var init_SkillMessage = __esmMin((() => {
 		SkillConst_default.SJ_NEWMOONKICK,
 		SkillConst_default.ABC_CHAIN_REACTION_SHOT_ATK
 	]);
+	/** the summoned machines' attack sounds, placed at the caster */
 	SUMMON_SOUNDS = {
 		[SkillConst_default.ABR_BATTLE_BUSTER]: "effect\\MT_SUMMON_ABR_BATTLE_WARIOR.wav",
 		[SkillConst_default.ABR_DUAL_CANNON_FIRE]: "effect\\MT_SUMMON_ABR_DUAL_CANNON.wav",
 		[SkillConst_default.ABR_INFINITY_BUSTER]: "effect\\MT_SUMMON_ABR_INFINITY.wav"
 	};
+	/** the combo's follow effect by level, from the first */
 	COMBO_FOLLOWS = {
 		2: EF.EF_COMBOATTACK2,
 		3: EF.EF_COMBOATTACK3,
 		4: EF.EF_COMBOATTACK4,
 		5: EF.EF_COMBOATTACK5
 	};
+	/** the hit effects the client sets by skill, and the follow effects it changes ({ hit, follow }) */
 	HIT_EFFECTS = {
 		[SkillConst_default.SM_MAGNUM]: { hit: EF.EF_FIREHIT },
 		[SkillConst_default.MG_FIREBALL]: { hit: EF.EF_FIREHIT },
@@ -328037,6 +331756,7 @@ var init_SkillMessage = __esmMin((() => {
 		[SkillConst_default.ABC_DEFT_STAB]: { hit: EF.EF_DEFT_STAB },
 		[SkillConst_default.ABC_FRENZY_SHOT]: { hit: EF.EF_FRENZY_SHOT_HIT }
 	};
+	/** the damage messages' actions by damage type, AM_ATTACKED_SKILL for the others */
 	DAMAGE_ACTIONS = {
 		[DMG_ENDURE]: AM_ATTACKEDNOMOTION,
 		[DMG_MULTI_HIT_ENDURE]: AM_ATTACKEDNOMOTION,
@@ -328044,6 +331764,10 @@ var init_SkillMessage = __esmMin((() => {
 		[DMG_CRITICAL]: AM_ATTACKED_CRITICAL,
 		[DMG_MULTI_HIT_CRITICAL]: AM_ATTACKED_MANYTIMES_CRITICAL
 	};
+	/**
+	* the skills whose first message goes with its damage as the value (a total shown at once): [message, ms later].
+	* The kicks (AM_WILL_BE_ATTACKED2) send their further hits as AM_WILL_BE_ATTACKED2DASH.
+	*/
 	FIRST_MESSAGES = {
 		[SkillConst_default.MO_COMBOFINISH]: [AM_WILL_BE_ATTACKED$1, 0],
 		[SkillConst_default.CH_TIGERFIST]: [AM_WILL_BE_ATTACKED$1, 0],
@@ -328067,6 +331791,7 @@ var init_SkillMessage = __esmMin((() => {
 		[SkillConst_default.SJ_FULLMOONKICK]: [AM_WILL_BE_ATTACKED2$1, 0],
 		[SkillConst_default.SJ_FLASHKICK]: [AM_WILL_BE_ATTACKED2$1, 0]
 	};
+	/** the skills whose further hits each carry the skill's follow effect */
 	FOLLOW_EACH_HIT = /* @__PURE__ */ new Set([
 		SkillConst_default.AG_SOUL_VC_STRIKE,
 		SkillConst_default.IQ_SECOND_FAITH,
@@ -328090,7 +331815,12 @@ var init_SkillMessage = __esmMin((() => {
 		SkillConst_default.MH_ABSOLUTE_ZEPHYR,
 		SkillConst_default.MH_BLAZING_AND_FURIOUS
 	]);
+	/** a frame sequence's duration that is the actor's skill animation value */
 	SKILL_ANIMATION = "skill animation";
+	/**
+	* The caster's frames after the hit: [sequence interval (0: none set), action, first frame, last frame, duration]
+	* (SetFrameSequence(action, first, last, action, last, 1, duration))
+	*/
 	CASTER_FRAMES = {
 		[SkillConst_default.MO_TRIPLEATTACK]: [
 			4,
@@ -328251,7 +331981,7 @@ var init_SkillMessage = __esmMin((() => {
 			const { cellX, cellY, attackSpeed, motionSpeed } = info;
 			if (hitCount <= 0 || hitCount > MAX_HIT_COUNT) hitCount = 1;
 			const level = skillId !== SkillConst_default.KN_PIERCE ? info.level : hitCount;
-			const damage = toInt(info.damage / hitCount);
+			const damage = toInt$1(info.damage / hitCount);
 			this.hitTargetAid = info.targetAid;
 			let target;
 			let known = false;
@@ -328502,6 +332232,9 @@ var init_Damage = __esmMin((() => {
 	};
 	_loadedSkinsData = {};
 	_enableSuffix = false;
+	/**
+	* @var {string} Sprite of the damage sprite
+	*/
 	_msgNames = {
 		0: "miss",
 		1: "guard",
@@ -328510,13 +332243,27 @@ var init_Damage = __esmMin((() => {
 		4: "luckybg",
 		5: "lucky"
 	};
+	/**
+	* @var {Damage[]} List of damages
+	*/
 	_list$3 = [];
 	_pool = [];
 	MAX_POOL = 256;
+	/**
+	* @var {object} frame descriptor for the RGBA damage textures (no palette)
+	*/
 	_rgbaFrame = { type: 1 };
+	/**
+	* @var previus combo time
+	*/
 	prevCombo = [];
+	/** A frame is 24 ms */
 	MSG_FRAME_MS = 24;
+	/** Damage digits: digit n of a number sits at spriteOffsetX (count - 2n) * 4 - 4 */
 	DIGIT_PITCH = 8;
+	/**
+	* Damage Namespace
+	*/
 	Damage = class Damage {
 		constructor() {
 			this.entity = null;
@@ -329077,6 +332824,7 @@ function skillClassPose(state) {
 var SKILL_ATTACKWAIT_JOBS, SKILL_ATTACK_JOBS, SKILL_HOLD_JOBS, NINJA_JOBS, GUNSLINGER_JOBS, SKILL_CLASS_SEQUENCES, SPRITE_ACTION_NAMES;
 var init_StatePose = __esmMin((() => {
 	init_JobConst();
+	/** ST_SKILL: the jobs whose skill action is SPRITE_ACTION_ATTACKWAIT */
 	SKILL_ATTACKWAIT_JOBS = /* @__PURE__ */ new Set([
 		JobConst_default.CRUSADER,
 		JobConst_default.BARD,
@@ -329099,6 +332847,7 @@ var init_StatePose = __esmMin((() => {
 		JobConst_default.SKY_EMPEROR,
 		JobConst_default.SKY_EMPEROR2
 	]);
+	/** ST_SKILL: the jobs whose skill action is SPRITE_ACTION_ATTACK */
 	SKILL_ATTACK_JOBS = /* @__PURE__ */ new Set([
 		JobConst_default.DO_SUMMONER,
 		JobConst_default.DO_CART_SUMMONER1,
@@ -329112,6 +332861,7 @@ var init_StatePose = __esmMin((() => {
 		JobConst_default.KARNOS_B,
 		JobConst_default.ALITEA
 	]);
+	/** ST_SKILL: the jobs that hold the skill action's frame 0 for 400 ms */
 	SKILL_HOLD_JOBS = /* @__PURE__ */ new Set([
 		JobConst_default.BARD_H,
 		JobConst_default.DANCER_H,
@@ -329128,6 +332878,15 @@ var init_StatePose = __esmMin((() => {
 	]);
 	NINJA_JOBS = /* @__PURE__ */ new Set([JobConst_default.NINJA, JobConst_default.NINJA_B]);
 	GUNSLINGER_JOBS = /* @__PURE__ */ new Set([JobConst_default.GUNSLINGER, JobConst_default.GUNSLINGER_B]);
+	/**
+	* The client's states 60-81, the skill classes' cast and attack motions (the Druids', the Alitea's...):
+	* SetFrameSequence(action, first, last, action, finish, 1,
+	* 500, loop) at sequenceInterval 6, no SetAction. [WeaponActionBase's sprite action, first, last, loop]
+	* The finish frame is left out: it shows only once a sequence that does not loop has passed its last
+	* frame, and in each of those it is the last frame. A looping one whose finish action is not 0 (all of these) goes
+	* back to its first frame until the deadline, so 79's finish frame 4 never shows.
+	* State 74 has no case in SetState (WeaponActionBase gives it action 104, but no skill class returns it).
+	*/
 	SKILL_CLASS_SEQUENCES = {
 		60: [
 			80,
@@ -329239,6 +332998,7 @@ var init_StatePose = __esmMin((() => {
 			5
 		]
 	};
+	/** the sprite actions (SPRITE_ACTION_*) as Entity.ACTION names; 104 has no name, its index is used */
 	SPRITE_ACTION_NAMES = {
 		80: "ATTACK2",
 		88: "ATTACK3",
@@ -329582,6 +333342,12 @@ var init_RagEffectRenderer = __esmMin((() => {
 	init_Damage();
 	init_Renderer();
 	init_StatePose();
+	/**
+	* The status texts the client draws (EF_STATUS_*_UP/DOWN). It sizes the text once, from the texture,
+	* on its first frame; the client loads textures synchronously, roBrowser does not, so a text used for the first
+	* time drew at size 0 (March of Prontera's "P.ATK UP!", 2026-12-07). Loaded with the queue, they have their size by
+	* then.
+	*/
 	STATUS_TEXTS = [
 		"C_rate_Down",
 		"C_rate_Up",
@@ -329597,8 +333363,14 @@ var init_RagEffectRenderer = __esmMin((() => {
 		"S_matk_Down",
 		"S_matk_Up"
 	].map((name) => "effect\\status_effect\\" + name + ".bmp");
+	/** ST_NATURE_PROTECTION, the tree */
 	ST_NATURE_PROTECTION = 81;
+	/** the option bits of a mount (EntityState's RIDING): peco, dragons, warg, Madogear */
 	RIDING_STATES = StatusState_default.EffectState.RIDING | StatusState_default.EffectState.DRAGON1 | StatusState_default.EffectState.DRAGON2 | StatusState_default.EffectState.DRAGON3 | StatusState_default.EffectState.DRAGON4 | StatusState_default.EffectState.DRAGON5 | StatusState_default.EffectState.WUGRIDER | StatusState_default.EffectState.MADOGEAR;
+	/**
+	* The sprite side of a status (the actor setters StatusChange calls): roBrowser's entity does it
+	* (Engine/MapEngine/Entity.js), so on the stand-in they do nothing
+	*/
 	SPRITE_SETTERS = Object.fromEntries([
 		"SetState",
 		"WeaponActionBase",
@@ -329614,13 +333386,19 @@ var init_RagEffectRenderer = __esmMin((() => {
 		"SetShapeShift",
 		"GetShapeShiftJob"
 	].map((name) => [name, () => {}]));
+	/** most ticks run in one frame, so a long stall does not freeze the page */
 	MAX_CATCH_UP$4 = 30;
+	/** effect ids that threw, warned about once */
 	_failed$3 = /* @__PURE__ */ new Set();
+	/** frame state for afterRender */
 	_fog$1 = null;
+	/** ACTORMESSAGE values the effects send their actor */
 	AM_MASTER_DEAD = 24;
 	AM_SETCOUNT$3 = 44;
 	AM_SETPOS$6 = 14;
+	/** AM_SET_DURATION: the frames an effect lasts (AM_MAKE_BEGIN_SPELL / AM_MAKE_MAGIC_TARGET send delay / 16) */
 	AM_SET_DURATION$1 = 80;
+	/** EF_CHOOKGI, EF_CHOOKGI2, EF_CHOOKGI3: the spirit spheres, counted by AM_SETPOS */
 	SPIRIT_IDS = /* @__PURE__ */ new Set([
 		228,
 		504,
@@ -329633,10 +333411,15 @@ var init_RagEffectRenderer = __esmMin((() => {
 	AM_DELETE_MISFORTUNE_EFFECT = 155;
 	AM_MAKE_DEEPSILENCE_EFFECT = 156;
 	AM_DELETE_DEEPSILENCE_EFFECT = 157;
+	/** The AM_MAKE_NUMBER message, and its MET_NUMBER_HEAL style */
 	AM_MAKE_NUMBER$2 = 88;
 	MET_NUMBER_HEAL$2 = 114;
 	AM_MAKE_SLEEP_EFFECT$1 = 69;
 	AM_DELETE_SLEEP_EFFECT$1 = 70;
+	/**
+	* the message icon each AM_MAKE_*_EFFECT spawns: emotion.act action,
+	* or a sprite of its own (Status-sleep, whose slot roBrowser's sleep shares: statusEffects[5])
+	*/
 	MSG_ICONS = {
 		[AM_MAKE_SLEEP_EFFECT$1]: {
 			action: 0,
@@ -329658,6 +333441,7 @@ var init_RagEffectRenderer = __esmMin((() => {
 	};
 	AM_CHANGE_COLOR = 127;
 	AM_RETURN_COLOR$1 = 128;
+	/** The render object members of the stand-in actor */
 	ACTOR_PROTOTYPE = Object.assign({}, RenderObjectDefaults, ObjectGeometry, ActorGeometry, SPRITE_SETTERS, StatusChangeMethods, SkillMessageMethods, {
 		/**
 		* The client's stacked effect setter: exclusiveEffects is a std::set, kept here as a
@@ -329874,7 +333658,9 @@ var init_RagEffectRenderer = __esmMin((() => {
 	Object.defineProperty(ACTOR_PROTOTYPE, "stateFlags", { get() {
 		return this.entity ? this.entity._effectState | 0 : 0;
 	} });
+	/** called when an effect changes an actor's colour (the engine fades it back) */
 	_onTint = () => {};
+	/** the stand-in actor of each roBrowser entity */
 	_actors = /* @__PURE__ */ new WeakMap();
 	RagEffectRenderer = class RagEffectRenderer {
 		/**
@@ -330075,6 +333861,11 @@ var init_RagEffectRenderer = __esmMin((() => {
 // src/Renderer/Effects/RagEffect/gen/EffectListsIds.gen.js
 var EFFECT_LISTS_CLASSES, EFFECT_LISTS_IDS;
 var init_EffectListsIds_gen = __esmMin((() => {
+	/**
+	* GENERATED from the client's effect allocator table: the effect ids the client draws with a class of its
+	* effect family, by class. Hat effects (hatEffectTable) and EZ2STREffect.bson ids are registered
+	* at run time and are not here.
+	*/
 	EFFECT_LISTS_CLASSES = {
 		CAMachineEffect: [1839],
 		CAcidifiedThrow: [
@@ -331364,6 +335155,7 @@ var init_EffectListsIds_gen = __esmMin((() => {
 		CWindEffect: [2343],
 		EffectResourceSwitcher: [2472, 2473]
 	};
+	/** every id above */
 	EFFECT_LISTS_IDS = new Set(Object.values(EFFECT_LISTS_CLASSES).flat());
 }));
 // src/Renderer/Effects/RagEffect/ClientEffect.js
@@ -331499,7 +335291,7 @@ function setClipCorners(vertices, transform) {
 }
 /** The clip's colour, its alpha times the particle's */
 function clipColor(transform, alpha) {
-	const a = toInt(f32$27(transform.crA * alpha));
+	const a = toInt$1(f32$27(transform.crA * alpha));
 	const [red, green, blue] = [
 		transform.crR,
 		transform.crG,
@@ -331555,7 +335347,7 @@ function moveTransform(transform, by, clip, elapsed) {
 			break;
 		case 3: {
 			const frame = f32$27(by.anidelta + transform.aniframe);
-			transform.aniframe = frame >= count ? f32$27(frame - f32$27(toInt(f32$27(frame / count)) * count)) : frame;
+			transform.aniframe = frame >= count ? f32$27(frame - f32$27(toInt$1(f32$27(frame / count)) * count)) : frame;
 			break;
 		}
 		case 4: {
@@ -331565,8 +335357,8 @@ function moveTransform(transform, by, clip, elapsed) {
 		}
 		case 5: {
 			const last = count - 1;
-			const frame = toInt(f32$27(f32$27(elapsed * by.anidelta) + transform.aniframe));
-			const bounce = toInt(frame / last);
+			const frame = toInt$1(f32$27(f32$27(elapsed * by.anidelta) + transform.aniframe));
+			const bounce = toInt$1(frame / last);
 			transform.aniframe = bounce & 1 ? Math.imul(bounce + 1, last) - frame : frame - Math.imul(bounce, last);
 			break;
 		}
@@ -331705,8 +335497,14 @@ var init_ClientEffect = __esmMin((() => {
 	init_PrimRenderQueue();
 	init_EffectListsIds_gen();
 	init_SpriteResource();
+	/**
+	* A particle: the unions are views of one stored member
+	* (animationValues, offset)
+	*/
 	particleSerial = 0;
+	/** pi as the client's float holds it */
 	PI$23 = 3.141592025756836;
+	/** the longest a particle waits for its textures (CEZ2STRParticle.Process) */
 	TEXTURE_WAIT_MS = 2e3;
 	CParticle = class {
 		constructor(position, flags) {
@@ -331893,6 +335691,7 @@ var init_ClientEffect = __esmMin((() => {
 		}
 		ReleaseResource() {}
 	};
+	/** a particle drawing the cells of an .act frame */
 	CSpriteParticle = class extends CParticle {
 		/** reset (the base particle's constructor calls it before this one's fields exist) */
 		Reset() {
@@ -331949,7 +335748,7 @@ var init_ClientEffect = __esmMin((() => {
 		UpdateFrame() {
 			if (!this.action || this.loopMode === 3) return;
 			const frameCount = this.action.FrameCount(this.animation) | 0;
-			const delay = toInt(this.frameDelay);
+			const delay = toInt$1(this.frameDelay);
 			if (delay === 0 || this.elapsedFrames >= delay && this.elapsedFrames % delay === 0) ++this.frame;
 			if (this.frame >= frameCount) {
 				if (this.loopMode === 0) this.frame = 0;
@@ -331996,7 +335795,7 @@ var init_ClientEffect = __esmMin((() => {
 				if (this.renderOptions & 512) {
 					const channels = cell.colorChannels;
 					const unit = Math.fround(1 / 255);
-					const a = toInt(f32$27(f32$27(f32$27(this.alpha * unit) * f32$27(channels.alpha * unit)) * 255));
+					const a = toInt$1(f32$27(f32$27(f32$27(this.alpha * unit) * f32$27(channels.alpha * unit)) * 255));
 					const { red, green, blue } = channels;
 					const color = toUint32(((toUint8(a) << 8 | red) << 8 | green) << 8 | blue);
 					primitive.vertices.forEach((v) => v.diffuse = color);
@@ -332056,6 +335855,11 @@ var init_ClientEffect = __esmMin((() => {
 		}
 	};
 	f32$27 = Math.fround;
+	/**
+	* A particle playing an EZ2 .str animation (TetraBall, Nyanggrass,
+	* the 4th-job classes). The client loads the .str at once; here the first Open starts the download, and
+	* the particle waits for it (Process) instead of dying without its resource.
+	*/
 	CEZ2STRParticle = class extends CParticle {
 		/** CParticle's constructor calls Reset before this one's fields exist: Clear's members, made here */
 		Reset() {
@@ -332511,7 +336315,7 @@ var init_ClientEffect = __esmMin((() => {
 		}
 		/** The clip's texture at its frame (in the .str's directory, when it has one) */
 		clipTexture(clip, transform) {
-			const frame = Math.max(toInt(transform.aniframe), 0);
+			const frame = Math.max(toInt$1(transform.aniframe), 0);
 			return this.m_texturePrefix.length === 0 ? clip.Texture(frame) : clip.Texture(frame, this.m_texturePrefix);
 		}
 		/**
@@ -332538,10 +336342,15 @@ var init_ClientEffect = __esmMin((() => {
 		/** plays so much of the .str at once (its frames from 80 units up) */
 		Advance(amount) {
 			if (!this.m_res) return;
-			const count = toInt(f32$27(this.m_data.maximumFrame * amount));
+			const count = toInt$1(f32$27(this.m_data.maximumFrame * amount));
 			for (let i = 0; i < count; ++i) this.Process(0, -80, 0);
 		}
 	};
+	/**
+	* A multi-texture particle: a ground cell drawn with a texture times a second one
+	* (the evil land effect), submitted as an auxiliary primitive. Written out here: its render hands
+	* `&corners[0].x` to the terrain cell corners as a float array.
+	*/
 	CMultiTexParticle = class extends CParticle {
 		/** reset (the base particle's constructor calls it before this one's fields exist) */
 		Reset() {
@@ -332606,6 +336415,7 @@ var init_ClientEffect = __esmMin((() => {
 		}
 	};
 	bindParticles(particlePool(CParticle, 0), particlePool(CSpriteParticle, 1), particlePool(CEZ2STRParticle, 2), particlePool(CMultiTexParticle, 3));
+	/** the base of the effect family */
 	CEffect = class {
 		constructor(id) {
 			this.id = id;
@@ -332742,8 +336552,14 @@ var init_ClientEffect = __esmMin((() => {
 		}
 	};
 	registerClass("CEffect", CEffect);
+	/** the classes of the hat effects (from EF_HAT_EFFECT_BASE) and of ez2streffect.bson's named effects (from 10000) */
 	hatAllocator = null;
 	namedAllocator = null;
+	/**
+	* One of a map's new clouds (EF_MAP_CLOUD), which the map's sky manager
+	* spawns from the sky data's cloud types. A textured quad that fades in, drifts, swells and fades out, then starts
+	* again elsewhere.
+	*/
 	CCloud = class extends CEffect {
 		constructor() {
 			super(EF.EF_MAP_CLOUD);
@@ -332872,6 +336688,7 @@ var init_ClientEffect = __esmMin((() => {
 			this.particle.transform = transform;
 		}
 	};
+	/** the ids a map's EffectTool script configures by index */
 	INDEXED_IDS = /* @__PURE__ */ new Set([
 		EF.EF_EMITTER,
 		EF.EF_MAGIC_FLOOR,
@@ -332880,7 +336697,12 @@ var init_ClientEffect = __esmMin((() => {
 		EF.EF_NEW_RANGEDATTACK,
 		EF.EF_WIND_EFFECT
 	]);
+	/**
+	* The ids of the client's effect classes (gen/EffectListsIds.gen.js), each played
+	* by the hand-written class its module registers (registerAllocator; Renderer/Effects/Client/, Emitter/)
+	*/
 	ALLOCATORS = /* @__PURE__ */ new Map([[EF.EF_MAP_CLOUD, CCloud]]);
+	/** the ids the client's effect list gives its CEffect classes (DB/Effects/EffectTable.js plays them as CEFFECT) */
 	CLIENT_EFFECT_IDS = [.../* @__PURE__ */ new Set([
 		EF.EF_LEVEL99,
 		EF.EF_LEVEL99_ORB1,
@@ -332990,6 +336812,11 @@ var init_ClientEffect = __esmMin((() => {
 			"CChopChopClawMarks"
 		].flatMap((name) => EFFECT_LISTS_CLASSES[name])
 	])];
+	/**
+	* The effect lists: effects by actor, spawned, ticked and drawn as
+	* the client's. Spawn's special cases other than the 150 aura's are not
+	* needed by the ids here.
+	*/
 	effectLists = {
 		/** @type {Map<number, Array<CEffect>>} */
 		active: /* @__PURE__ */ new Map(),
@@ -333178,10 +337005,14 @@ var init_MaxLevelAura = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f$19 = Math.fround;
+	/** pi as the client's float holds it */
 	PI$22 = 3.141592025756836;
+	/** the particles' flags: 13 (most), 5 (the blue lights) */
 	FLAGS$3 = 13;
 	LIGHT_FLAGS = 5;
+	/** a strip of a ring is one 21st of its texture */
 	STRIPS$2 = 21;
+	/** EF_LEVEL99: the level 99 aura's sparkles and rings */
 	Level99Aura = class extends CEffect {
 		constructor() {
 			super(EF.EF_LEVEL99);
@@ -333236,7 +337067,7 @@ var init_MaxLevelAura = __esmMin((() => {
 		placeRingSegment(particle) {
 			const index = particle.columnIndex;
 			const radius = f$19(sine$1(index * 9) * particle.speedParameter);
-			const angle = toInt(f$19(Math.imul(toInt(f$19(particle.angleParameter / 20)), index) + particle.angle)) % 360;
+			const angle = toInt$1(f$19(Math.imul(toInt$1(f$19(particle.angleParameter / 20)), index) + particle.angle)) % 360;
 			const tilt = particle.phaseParameter;
 			const spread = f$19(radius * cosine$8(tilt));
 			const inner = {
@@ -333266,7 +337097,7 @@ var init_MaxLevelAura = __esmMin((() => {
 				particle.transform.copy(result);
 			});
 			follow(this, this.sprites, (particle) => {
-				const degrees = toInt(f$19(f$19(particle.rowIndex + particle.angle) + 3));
+				const degrees = toInt$1(f$19(f$19(particle.rowIndex + particle.angle) + 3));
 				particle.angle = degrees;
 				const rotation = new Matrix();
 				rotation.MakeYRotation(radians$5(degrees));
@@ -333293,6 +337124,10 @@ var init_MaxLevelAura = __esmMin((() => {
 			}
 		}
 	};
+	/**
+	* The level 99 aura's orbs: 16 of them, each rising from a random height under the character (0 to 99 units),
+	* wandering, fading below 20 units and starting again below 30
+	*/
 	ORBS = {
 		[EF.EF_LEVEL99_ORB1]: {
 			texture: "effect\\whitelight.tga",
@@ -333315,6 +337150,7 @@ var init_MaxLevelAura = __esmMin((() => {
 			keepsList: true
 		}
 	};
+	/** EF_LEVEL99_ORB1, EF_LEVEL99_ORB2 */
 	Level99Orbs = class extends CEffect {
 		constructor() {
 			super(0);
@@ -333370,13 +337206,13 @@ var init_MaxLevelAura = __esmMin((() => {
 						particle.alpha = 0;
 					} else {
 						for (let i = 0; i < 2; ++i) {
-							const current = toInt(particle.animationValues[i]);
-							const delta = toInt(particle.animationValues[i + 2]) - current;
+							const current = toInt$1(particle.animationValues[i]);
+							const delta = toInt$1(particle.animationValues[i + 2]) - current;
 							particle.animationValues[i] = current + (delta > 0 ? 3 : -2);
 							if (Math.abs(delta) < 3) particle.animationValues[i + 2] = delta > 0 ? random$6(current) : 359 - random$6(current);
 						}
-						offset.x = f$19(offset.x + f$19(speed * sine$1(toInt(particle.animationValues[0]))));
-						offset.z = f$19(offset.z + f$19(speed * sine$1(toInt(particle.animationValues[1]))));
+						offset.x = f$19(offset.x + f$19(speed * sine$1(toInt$1(particle.animationValues[0]))));
+						offset.z = f$19(offset.z + f$19(speed * sine$1(toInt$1(particle.animationValues[1]))));
 						if (offset.y < -20) particle.alpha = Math.max(particle.alpha - 4, 0);
 						else if (particle.alpha !== 255) particle.alpha = 255;
 					}
@@ -333409,6 +337245,7 @@ var init_MaxLevelAura = __esmMin((() => {
 			if (!this.kind.keepsList) this.particles.length = 0;
 		}
 	};
+	/** each id's colours: the bubbles, the wide shock waves (emp shock), the narrow ones (cir0002) */
 	LEVEL150_COLORS = {
 		[EF.EF_LEVEL150]: {
 			bubbles: [
@@ -333479,6 +337316,7 @@ var init_MaxLevelAura = __esmMin((() => {
 			]
 		}
 	};
+	/** EF_LEVEL150, EF_LEVEL160, EF_LEVEL185, EF_LEVEL4TH: the bubbles and shock waves */
 	Level150Aura = class extends CEffect {
 		constructor() {
 			super(0);
@@ -333524,7 +337362,7 @@ var init_MaxLevelAura = __esmMin((() => {
 			const index = particle.columnIndex;
 			const speed = particle.speedParameter;
 			const radius = f$19(f$19(f$19(speed * sine$1(index * 9)) * .15000000596046448) + speed);
-			const direction = toInt(f$19(Math.imul(toInt(f$19(particle.angleParameter / 20)), index) + particle.angle)) % 360;
+			const direction = toInt$1(f$19(Math.imul(toInt$1(f$19(particle.angleParameter / 20)), index) + particle.angle)) % 360;
 			const tilt = particle.phaseParameter;
 			const spread = f$19(radius * cosine$8(tilt));
 			const inner = {
@@ -333555,7 +337393,7 @@ var init_MaxLevelAura = __esmMin((() => {
 			}
 		}
 		OnProcess() {
-			const yaw = toInt(g_modeMgr.GetGameMode().camera.camera.yaw);
+			const yaw = toInt$1(g_modeMgr.GetGameMode().camera.camera.yaw);
 			follow(this, this.bubbles, (particle) => {
 				let tilt = particle.phaseParameter - 1;
 				let scale = f$19(particle.scale + .07000000029802322);
@@ -333624,6 +337462,7 @@ var init_MaxLevelAura = __esmMin((() => {
 			}
 		}
 	};
+	/** each _SUB id's colours, by ring */
 	PULSE_COLORS = {
 		[EF.EF_LEVEL150_SUB]: [
 			[
@@ -333697,6 +337536,7 @@ var init_MaxLevelAura = __esmMin((() => {
 			0
 		])
 	};
+	/** EF_LEVEL150_SUB, EF_LEVEL160_SUB, EF_LEVEL185_SUB, EF_LEVEL4TH_SUB: the pulses */
 	Level150Pulses = class extends CEffect {
 		constructor() {
 			super(0);
@@ -333725,7 +337565,7 @@ var init_MaxLevelAura = __esmMin((() => {
 			}
 		}
 		OnProcess() {
-			const yaw = toInt(g_modeMgr.GetGameMode().camera.camera.yaw);
+			const yaw = toInt$1(g_modeMgr.GetGameMode().camera.camera.yaw);
 			follow(this, this.particles, (particle) => {
 				if (particle.elapsedFrames <= 0) return;
 				let size = f$19(particle.animationParameter * 1.02);
@@ -333740,7 +337580,7 @@ var init_MaxLevelAura = __esmMin((() => {
 				}
 				particle.animationParameter = size;
 				const rotation = new Matrix();
-				rotation.MakeYRotation(f$19(radians$5(toInt(particle.angle)) - radians$5(yaw)));
+				rotation.MakeYRotation(f$19(radians$5(toInt$1(particle.angle)) - radians$5(yaw)));
 				const scaling = new Matrix();
 				scaling.SetScale(f$19(size * .5), f$19(size * .5), 1);
 				const translate = new Matrix();
@@ -333835,8 +337675,14 @@ var init_StrSkillEffects = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f32$26 = Math.fround;
+	/** pi as the client's float holds it */
 	PI$21 = 3.141592025756836;
+	/** a .str particle's flags: alpha blended (1), with depth (4) */
 	STR_FLAGS$4 = 5;
+	/**
+	* Crescive Bolt's bolt: the .str crescivebolt on the screen at the target, 3 units up, turned
+	* the way the caster is from it on the screen; drawn from 40 pixels higher while it points right
+	*/
 	CresciveBolt = class extends CEffect {
 		constructor() {
 			super(0);
@@ -333883,6 +337729,10 @@ var init_StrSkillEffects = __esmMin((() => {
 			}
 		}
 	};
+	/**
+	* Competentia's cast: ten looping sparkles at random places within 50 units of the caster, on
+	* the ground, drawn on the screen from 80 pixels higher; it ends once none is left (SetLifeTime ends them)
+	*/
 	Competentia = class extends CEffect {
 		constructor() {
 			super(0);
@@ -333937,11 +337787,13 @@ var init_StrSkillEffects = __esmMin((() => {
 			this.particles.length = 0;
 		}
 	};
+	/** The change size effect: draws nothing, for as long as its actor is there */
 	ChangeSizeEffect = class extends CEffect {
 		constructor() {
 			super(0);
 		}
 	};
+	/** the side of Nyang Grass' grid by level (others: none) */
 	GRASS_GRID = {
 		1: 5,
 		2: 5,
@@ -333949,6 +337801,10 @@ var init_StrSkillEffects = __esmMin((() => {
 		4: 7,
 		5: 9
 	};
+	/**
+	* Nyang Grass : a square of looping grass .strs centred on its place, 5 units apart; it
+	* plays them while its actor is there. The effect draws none of them itself: the client's has no Render.
+	*/
 	NyangGrass = class extends CEffect {
 		constructor() {
 			super(0);
@@ -333958,7 +337814,7 @@ var init_StrSkillEffects = __esmMin((() => {
 		Open() {
 			this.gridSize = GRASS_GRID[this.effectLevel] || this.gridSize;
 			const origin = vcopy(this.positionVector);
-			const half = toInt(this.gridSize / 2);
+			const half = toInt$1(this.gridSize / 2);
 			for (let row = 0; row < this.gridSize; ++row) for (let column = 0; column < this.gridSize; ++column) {
 				const grass = CreateEZ2STRParticle(this.positionVector, 1);
 				if (!grass) continue;
@@ -333989,6 +337845,12 @@ var init_StrSkillEffects = __esmMin((() => {
 			this.particles.length = 0;
 		}
 	};
+	/**
+	* Fuuma Shouaku : the shuriken .str on the screen, turned toward the target, flies from
+	* the caster's place to the target's at 2 units a tick for half the distance's ticks; then it goes and the
+	* burst .str loops at the target (its sound one tick later). Once the burst is on its first frame the effect's
+	* frame is held there.
+	*/
 	FuumaShouaku = class extends CEffect {
 		constructor() {
 			super(0);
@@ -334011,7 +337873,7 @@ var init_StrSkillEffects = __esmMin((() => {
 			const y = f32$26(target[1] - origin[1]);
 			const z = f32$26(target[2] - origin[2]);
 			const distance = f32$26(Math.sqrt(f32$26(f32$26(f32$26(y * y) + f32$26(x * x)) + f32$26(z * z))));
-			this.travelFrames = toInt(f32$26(distance * .5));
+			this.travelFrames = toInt$1(f32$26(distance * .5));
 			const scale = f32$26(1 / f32$26(Math.sqrt(f32$26(f32$26(f32$26(x * x) + f32$26(y * y)) + f32$26(z * z)))));
 			this.velocityX = f32$26(f32$26(scale * x) * 2);
 			this.velocityY = f32$26(f32$26(scale * y) * 2);
@@ -334057,6 +337919,11 @@ var init_StrSkillEffects = __esmMin((() => {
 			}
 		}
 	};
+	/**
+	* Storm Cannon : two looping .strs on the screen, a base (flags 13) and the cannon, moving
+	* from the effect's place toward the source at 1.7 units a tick, 1.5 units left of it and 17 up; past the
+	* source they fade by 10 of 255 a tick, and the effect ends when they are gone
+	*/
 	StormCannon = class extends CEffect {
 		constructor() {
 			super(0);
@@ -334134,6 +338001,12 @@ var init_StrSkillEffects = __esmMin((() => {
 		y: f32$26(v.y * s),
 		z: f32$26(v.z * s)
 	});
+	/**
+	* A .str thrown in an arc: a looping .str flying over 15 ticks (progress 1 down
+	* to 0, 0.07 a tick) on a quadratic Bézier from a point 10 units above its character on the screen to its target
+	* (SetTarget), the middle point swung a third of a turn either way (the side the target is on the screen), and
+	* freed on arrival; it stops if its character goes
+	*/
 	BezierArcThrow = class extends CEffect {
 		constructor(name) {
 			super(0);
@@ -334227,16 +338100,24 @@ var init_StrSkillEffects = __esmMin((() => {
 			}
 		}
 	};
+	/** Thundering Orb's orb (EF_KR_THUNDERING_ORB 2441) */
 	ThunderingOrb = class extends BezierArcThrow {
 		constructor() {
 			super("DRUID\\KR_THUNDERING_ORB\\thundering_orb_orb\\thundering_orb_small.str");
 		}
 	};
+	/** Wind Bomb's tornado (EF_DR_WIND_BOMB 2468) */
 	WindBomb = class extends BezierArcThrow {
 		constructor() {
 			super("DRUID\\DR_WIND_BOMB\\wind_bomb_tornado\\wind_bomb_tornado.str");
 		}
 	};
+	/**
+	* Chop Chop's claw marks (EF_KR_CHOP_CHOP 2466): a
+	* chop_chop.str every 30 ms on a random cell of a ring round the character (5 units a cell, on the screen's plane,
+	* moved by the chop_chop record's offset), turned at random, each until its .str is over; for effectLifetime
+	* seconds while its character is there
+	*/
 	ChopChop = class extends CEffect {
 		constructor() {
 			super(0);
@@ -334366,14 +338247,21 @@ var init_GroundRangeEffects = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f32$25 = Math.fround;
+	/** pi as the client's float holds it */
 	PI$20 = 3.141592025756836;
+	/** a quad particle's flags: alpha blended (1), with depth (4) */
 	QUAD_FLAGS$1 = 5;
+	/** the textures the Zenkai cells cycle through, by id */
 	ZENKAI_TEXTURES = {
 		[EF.EF_KO_ZENKAI_WATER]: "water",
 		[EF.EF_KO_ZENKAI_LAND]: "stone",
 		[EF.EF_KO_ZENKAI_FIRE]: "fire",
 		[EF.EF_KO_ZENKAI_WIND]: "lightning"
 	};
+	/**
+	* The square range: one quad lying flat at the effect's place, size × 2.5 units (the size
+	* set again when resize is set); Kagehumi's lasts 300 ticks, the others for ever
+	*/
 	SquareRange = class extends CEffect {
 		constructor() {
 			super(0);
@@ -334423,6 +338311,11 @@ var init_GroundRangeEffects = __esmMin((() => {
 			this.particles.length = 0;
 		}
 	};
+	/**
+	* The cell range: a quad on every cell within its actor's range (none without its actor),
+	* cellSize apart, 1.2 units into the ground there, tilted by the camera's pitch and turned over; 8 units, with
+	* the effect's texture (re-picked as it draws)
+	*/
 	CellRange = class extends CEffect {
 		constructor() {
 			super(0);
@@ -334470,7 +338363,7 @@ var init_GroundRangeEffects = __esmMin((() => {
 			}
 			const name = ZENKAI_TEXTURES[this.id];
 			if (name) {
-				const frame = toInt((quad.elapsedFrames + quad.columnIndex) / 10) % 3 + 1;
+				const frame = toInt$1((quad.elapsedFrames + quad.columnIndex) / 10) % 3 + 1;
 				quad.SetTexture(`effect\\${name}-${frame}.bmp`);
 			}
 		}
@@ -334485,11 +338378,16 @@ var init_GroundRangeEffects = __esmMin((() => {
 			this.particles.length = 0;
 		}
 	};
+	/** the size step of each Bind Trap id (9, 15 or 21 units) */
 	BIND_TRAP_STEPS = {
 		[EF.EF_BIND_TRAP1]: 0,
 		[EF.EF_BIND_TRAP2]: 1,
 		[EF.EF_BIND_TRAP3]: 2
 	};
+	/**
+	* Bind Trap: hero_011.tga flat on the ground at the trap, 9, 15 or 21 units by id, turned with
+	* the camera's yaw; it lasts while its actor is there
+	*/
 	BindTrap = class extends CEffect {
 		constructor() {
 			super(0);
@@ -334534,6 +338432,11 @@ var init_GroundRangeEffects = __esmMin((() => {
 			this.particles.length = 0;
 		}
 	};
+	/**
+	* Evil Land (EF_EVILLAND 1555): a square of level × level ground cells centred on the effect's
+	* cell, each drawn on the cell's own corners with its share of demonground.tga and of its
+	* alpha (demonground_alpha_translucent.tga); the ground texture scrolls down 0.001 a tick
+	*/
 	EvilLand = class extends CEffect {
 		constructor() {
 			super(0);
@@ -334581,7 +338484,7 @@ var init_GroundRangeEffects = __esmMin((() => {
 			const column = { v: 0 };
 			const row = { v: 0 };
 			mode.WorldCell(this.position[0], this.position[2], column, row);
-			const half = toInt(this.effectLevel / 2);
+			const half = toInt$1(this.effectLevel / 2);
 			for (const cell of this.particles) cell.Render(cell.columnIndex - half + column.v, cell.rowIndex - half + row.v);
 		}
 		Close() {
@@ -334589,6 +338492,11 @@ var init_GroundRangeEffects = __esmMin((() => {
 			this.particles.length = 0;
 		}
 	};
+	/**
+	* Unlimit's floor (EF_RA_UNLIMIT 1056): two ra_unlimit.tga quads, 15 units, flat on the ground,
+	* faint (alpha 90), half a turn apart and turning 6 degrees a tick, while its actor is there. A map's script may
+	* colour it, give it another texture or set it up again (ResetParticles: its scale, angle, alpha, blend 5 / 7).
+	*/
 	CommonFloor = class extends CEffect {
 		constructor() {
 			super(0);
@@ -334624,7 +338532,7 @@ var init_GroundRangeEffects = __esmMin((() => {
 				quad.position.z = this.position[2];
 				quad.scale = this.scaleParameter;
 				quad.angle = this.baseAngle;
-				quad.phaseParameter = toInt(f32$25(quad.rowIndex * this.rotationParameter));
+				quad.phaseParameter = toInt$1(f32$25(quad.rowIndex * this.rotationParameter));
 				quad.alpha = this.baseAlpha;
 				quad.sourceBlend = 5;
 				quad.destinationBlend = 7;
@@ -334640,7 +338548,7 @@ var init_GroundRangeEffects = __esmMin((() => {
 				quad.position.x = this.position[0];
 				quad.position.y = this.position[1];
 				quad.position.z = this.position[2];
-				let angle = toInt(f32$25(quad.speedParameter + quad.angle));
+				let angle = toInt$1(f32$25(quad.speedParameter + quad.angle));
 				if (angle >= 360) angle -= 360;
 				else if (angle < 0) angle += 360;
 				quad.angle = angle;
@@ -334750,12 +338658,14 @@ var init_ActorQuadEffects = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f32$24 = Math.fround;
+	/** pi as the client's float holds it */
 	PI$19 = 3.141592025756836;
 	STANCE_TEXTURES = {
 		sun: "effect\\sun_stance\\sun_stance.tga",
 		lunar: "effect\\sun_stance\\lunar_stance.tga",
 		star: "effect\\sun_stance\\star_stance.tga"
 	};
+	/** The stances: three quads circling the character while it is there */
 	SunStance = class extends CEffect {
 		constructor() {
 			super(0);
@@ -334798,6 +338708,7 @@ var init_ActorQuadEffects = __esmMin((() => {
 			this.particles.length = 0;
 		}
 	};
+	/** Soul Unity: its mark above the character, facing the camera, while it is there */
 	SoulUnity = class extends CEffect {
 		constructor() {
 			super(0);
@@ -334859,6 +338770,12 @@ var init_ActorQuadEffects = __esmMin((() => {
 			this.particles.length = 0;
 		}
 	};
+	/**
+	* The rotating item (EF_ROTATE_HUUMARANKA 984): four pinkish quads of a shuriken
+	* (유저인터페이스\item\쿠나이_독.bmp), 2.5 units, circling the character 13 units out and 8 up, darkening what is
+	* under them; from its fifth tick the first turns 18 degrees a tick and the others trail it 5 degrees apart, ever
+	* fainter (150, then 25 less each). Under another id the character itself turns with the first.
+	*/
 	RotateItem = class extends CEffect {
 		constructor() {
 			super(0);
@@ -334892,10 +338809,10 @@ var init_ActorQuadEffects = __esmMin((() => {
 		turn(quad) {
 			if (quad.columnIndex === 0) {
 				const step = f32$24(quad.speedParameter * 45);
-				quad.angle = toInt(f32$24(step + quad.angle)) % 360;
+				quad.angle = toInt$1(f32$24(step + quad.angle)) % 360;
 				if (this.id !== EF.EF_ROTATE_HUUMARANKA) {
 					const owner = FindRenderObject(this.actor);
-					if (owner) owner.render.angle = toInt(f32$24(step + owner.render.angle)) % 360;
+					if (owner) owner.render.angle = toInt$1(f32$24(step + owner.render.angle)) % 360;
 				}
 			} else {
 				this.alpha -= quad.columnIndex !== 1 ? 25 : 150;
@@ -334910,17 +338827,17 @@ var init_ActorQuadEffects = __esmMin((() => {
 				quad.position.z = this.position[2];
 				if (this.frame >= 5) {
 					this.turn(quad);
-					const index = toInt(quad.angle);
+					const index = toInt$1(quad.angle);
 					const radius = quad.animationParameter;
 					quad.offset.x = f32$24(radius * g_angleTables[1508 + index]);
 					quad.offset.y = -8;
 					quad.offset.z = f32$24(radius * g_angleTables[786 + index]);
-					this.angle = toInt(f32$24(quad.angle - 5)) % 360;
+					this.angle = toInt$1(f32$24(quad.angle - 5)) % 360;
 					this.alpha = quad.alpha;
 					if (quad.alpha > 0) {
 						const facing = new Matrix();
 						facing.MakeXRotation(radians$4(g_modeMgr.GetGameMode().camera.camera.pitch));
-						facing.AppendYRotation(radians$4(toInt(f32$24(quad.angle + 45)) % 360));
+						facing.AppendYRotation(radians$4(toInt$1(f32$24(quad.angle + 45)) % 360));
 						const place = new Matrix();
 						place.MakeTranslate(quad.offsetX, quad.offsetY, quad.offsetZ);
 						const result = new Matrix();
@@ -334939,6 +338856,7 @@ var init_ActorQuadEffects = __esmMin((() => {
 			this.particles.length = 0;
 		}
 	};
+	/** a Soul Collect group's look by the souls before it (groups of 5): scale, colour, most alpha */
 	SOUL_GROUPS = [
 		[
 			2,
@@ -334977,6 +338895,12 @@ var init_ActorQuadEffects = __esmMin((() => {
 			255
 		]
 	];
+	/**
+	* Soul Collect (EF_SOUL_COLLECT 1225): a soul for each of its level (opened again as it
+	* changes), each a pair of soul_collect.bmp quads (the colour, and a white core half its size); the last five
+	* circle the character, 10 units out and 10 up, a full turn shared among them, half a degree a tick, fading in by
+	* 2 a tick; every five more souls the ring grows and turns from green to red
+	*/
 	SoulCollect = class extends CEffect {
 		constructor() {
 			super(0);
@@ -335024,7 +338948,7 @@ var init_ActorQuadEffects = __esmMin((() => {
 					quad.alpha = 0;
 					continue;
 				}
-				const group = toInt(index / 5);
+				const group = toInt$1(index / 5);
 				let maxAlpha = 255;
 				if (SOUL_GROUPS[group]) {
 					const [scale, color] = SOUL_GROUPS[group];
@@ -335071,6 +338995,11 @@ var init_ActorQuadEffects = __esmMin((() => {
 			this.particles.length = 0;
 		}
 	};
+	/**
+	* The cherry blossom (EF_CHERRYBLOSSOM 1013): sixteen petals (cherry_circle.bmp, 0.55
+	* units, each drawn twice) falling from up to 100 units above the character at 0.15 units a tick; below it they
+	* show and drift, x and z turning toward random headings, fade from 20 under it and start again from 30 under
+	*/
 	CherryBlossom = class extends CEffect {
 		constructor() {
 			super(0);
@@ -335108,14 +339037,14 @@ var init_ActorQuadEffects = __esmMin((() => {
 		drift(petal, offset) {
 			const angles = petal.animationValues;
 			for (let i = 0; i < 2; ++i) {
-				const current = toInt(angles[i]);
-				const delta = toInt(angles[i + 2]) - current;
+				const current = toInt$1(angles[i]);
+				const delta = toInt$1(angles[i + 2]) - current;
 				angles[i] = current + (delta > 0 ? 3 : -2);
 				if (Math.abs(delta) < 3) angles[i + 2] = delta > 0 ? random$5(current) : 359 - random$5(current);
 			}
 			const speed = petal.speedParameter;
-			offset.x = f32$24(offset.x + f32$24(speed * g_angleTables[786 + toInt(angles[0])]));
-			offset.z = f32$24(offset.z + f32$24(speed * g_angleTables[786 + toInt(angles[1])]));
+			offset.x = f32$24(offset.x + f32$24(speed * g_angleTables[786 + toInt$1(angles[0])]));
+			offset.z = f32$24(offset.z + f32$24(speed * g_angleTables[786 + toInt$1(angles[1])]));
 			if (offset.y < -20) petal.alpha = Math.max(petal.alpha - 4, 0);
 			else if (petal.alpha !== 255) petal.alpha = 255;
 		}
@@ -335153,6 +339082,12 @@ var init_ActorQuadEffects = __esmMin((() => {
 			this.petals.length = 0;
 		}
 	};
+	/**
+	* Energy orbs (EF_CHOOKGI 228, EF_CHOOKGI_FIRE to _GROUND 735 to 738, EF_OB_GENSOU 1005): count
+	* orbs (SetCount, opening them again) spread round the character 8 units out and 12 up, each mode quads deep (the
+	* first a darker halo), circling 0.75 degrees a tick, bobbing and pulsing with their own phase and fading in over
+	* 200 ticks; the charms are coloured, textured and sized by id, Gensou is a slow fog
+	*/
 	EnergyOrb = class extends CEffect {
 		constructor() {
 			super(0);
@@ -335171,7 +339106,7 @@ var init_ActorQuadEffects = __esmMin((() => {
 					orb.rowIndex = i;
 					orb.columnIndex = j;
 					orb.groupIndex = 1;
-					orb.angle = Math.imul(toInt(360 / this.count), i);
+					orb.angle = Math.imul(toInt$1(360 / this.count), i);
 					orb.SetTexture("effect\\thunder_center.bmp");
 					orb.alpha = 0;
 					orb.scale = .800000011920929;
@@ -335199,7 +339134,7 @@ var init_ActorQuadEffects = __esmMin((() => {
 			facing.MakeXRotation(radians$4(g_modeMgr.GetGameMode().camera.camera.pitch));
 			facing.AppendXRotation(PI$19);
 			const scale = orb.scale;
-			orb.phaseParameter = toInt(f32$24(orb.phaseParameter + orb.animationParameters[0])) % 360;
+			orb.phaseParameter = toInt$1(f32$24(orb.phaseParameter + orb.animationParameters[0])) % 360;
 			const sine = g_angleTables[786 + orb.phaseParameter];
 			let pulse = f32$24(f32$24(scale * .10000000149011612) * sine);
 			if (this.mode > 1 && orb.columnIndex === 0) pulse = f32$24(scale * .1 + pulse);
@@ -335207,7 +339142,7 @@ var init_ActorQuadEffects = __esmMin((() => {
 			const grow = new Matrix();
 			grow.SetScale(size, size, size);
 			const wave = f32$24(sine * .6000000238418579);
-			const around = toInt(orb.angle);
+			const around = toInt$1(orb.angle);
 			const radius = f32$24(wave + orb.animationParameter);
 			const place = new Matrix();
 			place.MakeTranslate(f32$24(radius * g_angleTables[1508 + around]), f32$24(f32$24(wave * orb.animationParameters[0]) + orb.animationParameters[1]), f32$24(radius * g_angleTables[786 + around]));
@@ -335280,10 +339215,17 @@ var init_RingEffects = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f32$23 = Math.fround;
+	/** pi as the client's float holds it */
 	PI$18 = 3.141592025756836;
+	/** cosine and sine of whole degrees, from the client's tables */
 	cos$3 = (degrees) => g_angleTables[1508 + degrees];
 	sin$3 = (degrees) => g_angleTables[786 + degrees];
+	/** degrees to the client's float radians */
 	radians$3 = (degrees) => f32$23(f32$23(degrees / 180) * PI$18);
+	/**
+	* Frigg's Song : 22 segments (0 and 21 only carry the edge on), each a quad from the last
+	* segment's edge to its own, with its 21st of the texture
+	*/
 	FriggSong = class extends CEffect {
 		constructor() {
 			super(0);
@@ -335323,8 +339265,8 @@ var init_RingEffects = __esmMin((() => {
 		}
 		/** the segment's corners: its foot on the ring (scale out), its top leaning out by its tilt and height */
 		shape(segment) {
-			const step = toInt(f32$23(segment.angleParameter / 20));
-			const angle = segment.columnIndex === 20 ? toInt(segment.angle) : toInt(f32$23(Math.imul(step, segment.columnIndex) + segment.angle)) % 360;
+			const step = toInt$1(f32$23(segment.angleParameter / 20));
+			const angle = segment.columnIndex === 20 ? toInt$1(segment.angle) : toInt$1(f32$23(Math.imul(step, segment.columnIndex) + segment.angle)) % 360;
 			const tilt = segment.phaseParameter;
 			const spread = f32$23(segment.speedParameter * cos$3(tilt));
 			const height = f32$23(segment.speedParameter * sin$3(tilt));
@@ -335367,7 +339309,7 @@ var init_RingEffects = __esmMin((() => {
 				segment.position.x = at.x;
 				segment.position.y = at.y;
 				segment.position.z = at.z;
-				const angle = toInt(f32$23(segment.angle - segment.elapsedFrames));
+				const angle = toInt$1(f32$23(segment.angle - segment.elapsedFrames));
 				segment.animationParameter = this.height(segment);
 				const turn = new Matrix();
 				turn.MakeYRotation(f32$23(f32$23(angle / 180) * PI$18));
@@ -335390,7 +339332,13 @@ var init_RingEffects = __esmMin((() => {
 			this.particles.length = 0;
 		}
 	};
+	/** the client's ClampedRandom: rand() % range, never below 0 */
 	random$4 = (range) => Math.max(rand$3() % range, 0);
+	/**
+	* Power of Gaia's walls : nine small squares of ring_yellow.tga walls (3 by 3, 5 units apart), each
+	* four quads from corner to corner 3.5 units out, 16 tall and breathing with a sine (65% to 100%), rising over 90
+	* ticks and fading after 1880; their blue comes and goes. Only Power of Gaia opens any.
+	*/
 	RectUp = class extends CEffect {
 		constructor() {
 			super(0);
@@ -335453,7 +339401,7 @@ var init_RingEffects = __esmMin((() => {
 				if (this.id === EF.EF_POWER_OF_GAIA) {
 					side.phaseParameter = side.phaseParameter + 1 < 360 ? side.phaseParameter + 1 : side.phaseParameter - 359;
 					const blue = f32$23(f32$23(sin$3(side.phaseParameter) * 100) + side.effectParameter);
-					side.SetColor(255, 255, toInt(blue) << 16 >> 16);
+					side.SetColor(255, 255, toInt$1(blue) << 16 >> 16);
 				}
 				const turn = new Matrix();
 				turn.AppendYRotation(f32$23(f32$23(yaw / -180) * PI$18));
@@ -335464,7 +339412,7 @@ var init_RingEffects = __esmMin((() => {
 		/** each side from the last one's edge to its own; the first of a square only sets the edge */
 		Render() {
 			for (const side of this.particles) {
-				const angle = toInt(side.angle) % 360;
+				const angle = toInt$1(side.angle) % 360;
 				const x = f32$23(side.scale * cos$3(angle));
 				const z = f32$23(side.scale * sin$3(angle));
 				const foot = {
@@ -335492,6 +339440,13 @@ var init_RingEffects = __esmMin((() => {
 			this.particles.length = 0;
 		}
 	};
+	/**
+	* The rotating lines (EF_ROTATE_LINE_GRAY 986, EF_ROTATE_LINE_BLUE 1000): four rings of
+	* cloud11.tga, 21 segments each, 7 to 4 units out and 28 to 13 units up, leaning out at 80 to 100 degrees; each
+	* ring's first segment leads the rest round 5 degrees a segment, opening to half a circle, brightening for 12 ticks,
+	* then widening and, after 50, fading. Gray is darkened (50, 50, 50; blend 6), blue is (100, 100, 255) and 3 units
+	* wider.
+	*/
 	RotateLine$1 = class extends CEffect {
 		constructor() {
 			super(0);
@@ -335546,7 +339501,7 @@ var init_RingEffects = __esmMin((() => {
 		/** a segment's corners: its foot on the ring at its height, its top leaning out by its tilt */
 		shape(segment) {
 			const column = segment.columnIndex;
-			const angle = segment.angleParameter === 360 && column === 20 ? toInt(segment.angle) : toInt(f32$23(Math.imul(toInt(f32$23(segment.angleParameter / 21)), column) + segment.angle)) % 360;
+			const angle = segment.angleParameter === 360 && column === 20 ? toInt$1(segment.angle) : toInt$1(f32$23(Math.imul(toInt$1(f32$23(segment.angleParameter / 21)), column) + segment.angle)) % 360;
 			const tilt = segment.phaseParameter;
 			const foot = {
 				x: f32$23(cos$3(angle) * segment.scale),
@@ -335569,7 +339524,7 @@ var init_RingEffects = __esmMin((() => {
 		/** the lead segment (column 0) sets the ring's state; the rest follow it, each 5 degrees on */
 		update(segment) {
 			if (segment.columnIndex === 0) {
-				this.angle = toInt(segment.angle);
+				this.angle = toInt$1(segment.angle);
 				this.spread = segment.angleParameter;
 				this.alpha = segment.alpha;
 				this.scale = segment.scale;
@@ -335610,7 +339565,14 @@ var init_RingEffects = __esmMin((() => {
 			this.particles.length = 0;
 		}
 	};
+	/** a texture coordinate held to 0 to 1 */
 	unit = (value) => Math.min(Math.max(value, 0), 1);
+	/**
+	* Nova Explosing and Star Emperor's blasts (EF_NOVAEXPLOSING 1202, EF_STAR_EMPEROR 1203): a
+	* sphere of boom.tga (6 bands of 12 quads) growing to about 17 units and turning, and a flat ring of ten
+	* ring_white.tga quads widening out to 13 units (12 wide); Nova grows over 30 ticks, fading in and out, Star
+	* Emperor over 60, shrinking back in its second half, with two fire pillar sounds.
+	*/
 	StarEmperor = class extends CEffect {
 		constructor() {
 			super(0);
@@ -335701,23 +339663,23 @@ var init_RingEffects = __esmMin((() => {
 		/** how far into the blast the quad is: its age, or for Star Emperor, how far from the middle */
 		step(quad) {
 			if (this.id !== EF.EF_STAR_EMPEROR) return quad.elapsedFrames + 1;
-			const half = toInt(this.effectLifetime / 2);
+			const half = toInt$1(this.effectLifetime / 2);
 			return half > quad.elapsedFrames ? half - quad.elapsedFrames : quad.elapsedFrames - half;
 		}
 		/** growing by rate a tick, slowing to a stop at the end of the effect's life */
 		grown(step, rate) {
 			const slowing = -f32$23(rate / this.effectLifetime);
-			return f32$23(f32$23(f32$23(slowing * .5) * toInt(Math.imul(step + 1, step) / 2)) + f32$23(step * rate));
+			return f32$23(f32$23(f32$23(slowing * .5) * toInt$1(Math.imul(step + 1, step) / 2)) + f32$23(step * rate));
 		}
 		/** fading in and out: by quarters for Star Emperor, halves for Nova */
 		fade(quad, step) {
 			const life = this.effectLifetime;
 			if (this.id === EF.EF_STAR_EMPEROR) {
-				const quarter = toInt(life / 4);
-				quad.alpha = Math.imul(quarter > step ? step : life - step, toInt(255 / quarter));
+				const quarter = toInt$1(life / 4);
+				quad.alpha = Math.imul(quarter > step ? step : life - step, toInt$1(255 / quarter));
 			} else {
-				const half = toInt(life / 2);
-				quad.alpha = Math.imul(half > quad.elapsedFrames ? step : life - step, toInt(255 / half));
+				const half = toInt$1(life / 2);
+				quad.alpha = Math.imul(half > quad.elapsedFrames ? step : life - step, toInt$1(255 / half));
 			}
 		}
 		place(quad) {
@@ -335831,10 +339793,10 @@ function isPlaying(sprite) {
 function fadeCloud(sprite, lifetimeFrames) {
 	let fade = sprite.animationParameter;
 	const alpha = sprite.alpha;
-	if (sprite.elapsedFrames === toInt(sprite.animationParameters[0])) fade = -f32$22(alpha / (lifetimeFrames - sprite.elapsedFrames));
+	if (sprite.elapsedFrames === toInt$1(sprite.animationParameters[0])) fade = -f32$22(alpha / (lifetimeFrames - sprite.elapsedFrames));
 	sprite.animationParameter = fade;
 	const level = Math.max(f32$22(fade + alpha), 0);
-	sprite.alpha = toInt(Math.min(level, 254));
+	sprite.alpha = toInt$1(Math.min(level, 254));
 }
 /** a sprite's indices for the renderer: the effect, its column, row 0, group 1 */
 function index(sprite, id, column) {
@@ -335855,7 +339817,7 @@ function towardSource(effect, x, z) {
 	angle = f32$22(180 - angle);
 	if (angle < 0) angle = f32$22(angle + 360);
 	return {
-		heading: toInt(angle),
+		heading: toInt$1(angle),
 		distance: f32$22(Math.sqrt(f32$22(f32$22(dx * dx) + f32$22(dz * dz))))
 	};
 }
@@ -335891,7 +339853,7 @@ function randomSpan(range) {
 function liftOf(id, actor) {
 	const name = actor && actor.GetNameOffset();
 	switch (id) {
-		case EF.EF_BAKURETSU_HADOU: return actor ? toInt(f32$22(name + 8)) : 8;
+		case EF.EF_BAKURETSU_HADOU: return actor ? toInt$1(f32$22(name + 8)) : 8;
 		case EF.EF_IMMUNE_PROPERTY_NOTHING:
 		case EF.EF_IMMUNE_PROPERTY_WATER:
 		case EF.EF_IMMUNE_PROPERTY_GROUND:
@@ -335901,16 +339863,16 @@ function liftOf(id, actor) {
 		case EF.EF_IMMUNE_PROPERTY_SAINT:
 		case EF.EF_IMMUNE_PROPERTY_DARKNESS:
 		case EF.EF_IMMUNE_PROPERTY_TELEKINESIS:
-		case EF.EF_IMMUNE_PROPERTY_UNDEAD: return actor ? toInt(f32$22(name + 25)) : 25;
+		case EF.EF_IMMUNE_PROPERTY_UNDEAD: return actor ? toInt$1(f32$22(name + 25)) : 25;
 	}
 	if (!actor) return null;
 	switch (id) {
 		case EF.EF_SUBJECT_AURA_1211:
 		case EF.EF_SUBJECT_AURA_1212:
-		case EF.EF_SUBJECT_AURA_1213: return toInt(f32$22(name + 8));
-		case EF.EF_VALKYRIE_WING: return toInt(f32$22(name + 3));
+		case EF.EF_SUBJECT_AURA_1213: return toInt$1(f32$22(name + 8));
+		case EF.EF_VALKYRIE_WING: return toInt$1(f32$22(name + 3));
 		case EF.EF_SERPENT_SHADOW:
-		case EF.EF_C_AURA_OF_GHOST_S: return toInt(name);
+		case EF.EF_C_AURA_OF_GHOST_S: return toInt$1(name);
 		case EF.EF_C_GUIDE_OF_DEAD_TEXT:
 		case EF.EF_C_MEDJED_TEXT: return name;
 		case EF.EF_ATQUE_POENITENTIA: return g_session.IsDoramJob(actor.GetEffectiveJob(-1)) ? f32$22(name + g_spritePoenitentiaDoramLift) : f32$22(name + 17);
@@ -335924,8 +339886,16 @@ var init_SpriteEffects = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f32$22 = Math.fround;
+	/** the client's effect sprite folder (이펙트, as the client's code page holds it) */
 	EFFECT_SPRITES = "ÀÌÆÑÆ®\\";
+	/** rand() % range, never below 0 */
 	random$3 = (range) => Math.max(rand$3() % range, 0);
+	/**
+	* Scatter: fifty sakura01 sprites (22 to 27 seventieths of their size) on the character, each
+	* turned at random, drifting 0.2 units a tick its own way and rising 0.3 to 0.6 units a tick faster each tick,
+	* from 40 units up; they fade 3 a tick. Only Huumaranka's (1002) are set up; the class on another id has blank
+	* sprites.
+	*/
 	Scatter = class extends CEffect {
 		constructor() {
 			super(0);
@@ -335983,6 +339953,7 @@ var init_SpriteEffects = __esmMin((() => {
 			this.particles.length = 0;
 		}
 	};
+	/** how many meteors a shower has by level (1 to 5; above 5 as 5) */
 	SHOWER_COUNTS = [
 		3,
 		3,
@@ -335990,6 +339961,12 @@ var init_SpriteEffects = __esmMin((() => {
 		5,
 		7
 	];
+	/**
+	* Meteors (EF_SU_CN_METEOR_FALL 1106 and _FALL2 1112: one su_cn_meteor sprite;
+	* EF_SU_LUNATIC_CARROT_BEAT_METEOR_SHOWER 1099 and _SHOWER2 1111: 3 to 7 su_lunaticcarrotbeat sprites by level,
+	* each at a random spot of a square 5 units a meteor wide), played once; the first of each pair is faint (alpha
+	* 100). The camera shakes when a meteor shows its 12th frame; the effect ends with its last meteor.
+	*/
 	Meteor = class extends CEffect {
 		constructor() {
 			super(0);
@@ -336039,7 +340016,7 @@ var init_SpriteEffects = __esmMin((() => {
 					return false;
 				}
 				meteor.UpdateFrame();
-				if (this.quakeFrame === toInt(meteor.frame)) g_modeMgr.GetGameMode().SendMsg(122, 0, 0, 0, 0);
+				if (this.quakeFrame === toInt$1(meteor.frame)) g_modeMgr.GetGameMode().SendMsg(122, 0, 0, 0, 0);
 				++meteor.elapsedFrames;
 				return true;
 			});
@@ -336052,6 +340029,13 @@ var init_SpriteEffects = __esmMin((() => {
 			this.particles.length = 0;
 		}
 	};
+	/**
+	* Cloud Kill (EF_CLOUD_KILL 1080): particle3 puffs while its caster is there, every 5 ticks a
+	* puff rising from the spot (0.25 to 0.49 units a tick, slowing) for 10 ticks, and every 9 ticks a 6 by 6 grid of
+	* clouds 4 units apart, each 2 to 7 units off its cell, rising (0.3 to 0.59 a tick, slowing) for 40 ticks; they
+	* spin, brighten, then fade. When its caster goes the puffs stop and the effect ends 50 ticks later. The client
+	* does not check for an empty pool here.
+	*/
 	CloudKill = class extends CEffect {
 		constructor() {
 			super(0);
@@ -336155,6 +340139,11 @@ var init_SpriteEffects = __esmMin((() => {
 			this.sprites.length = 0;
 		}
 	};
+	/**
+	* Root Twist (EF_SU_SV_ROOTTWIST 1110): su_sv_roottwist's roots, a sprite
+	* played a frame every 8 ticks 3 units above the character, for as long as the character is there; the skill's
+	* sound with EF_SU_SV_ROOTTWIST.
+	*/
 	RootTwist = class extends CEffect {
 		constructor() {
 			super(0);
@@ -336198,6 +340187,11 @@ var init_SpriteEffects = __esmMin((() => {
 			this.emitters.length = 0;
 		}
 	};
+	/**
+	* Stem Spear (EF_SU_SV_STEMSPEAR_EFFECT 1100): four sv_stemspear spears, one every 4 ticks, each flying
+	* from the target to the caster in 16 ticks at the ground's height, turned along the way, fading out from the
+	* effect's 10th tick; it ends when the last has flown.
+	*/
 	StemSpear = class extends CEffect {
 		constructor() {
 			super(0);
@@ -336217,7 +340211,7 @@ var init_SpriteEffects = __esmMin((() => {
 				const way = towardSource(this, this.position[0], this.position[2]);
 				spear.angleParameter = way.heading;
 				spear.frameDelay = f32$22(way.distance / this.effectLifetime);
-				spear.elapsedFrames = Math.imul(-toInt(this.effectLifetime / 4), i);
+				spear.elapsedFrames = Math.imul(-toInt$1(this.effectLifetime / 4), i);
 				this.emitters.push(spear);
 			}
 		}
@@ -336241,6 +340235,11 @@ var init_SpriteEffects = __esmMin((() => {
 			this.emitters.length = 0;
 		}
 	};
+	/**
+	* Spirit (EF_SU_SVG_SPIRIT_EFFECT 1128): a svg_spirit sprite flying from the target to the caster in 16
+	* ticks, 10 units below the target's height, turned along the way, fading out from its 10th tick. The client uses
+	* its sprite without checking it was made.
+	*/
 	SvgSpirit = class extends CEffect {
 		constructor() {
 			super(0);
@@ -336284,6 +340283,11 @@ var init_SpriteEffects = __esmMin((() => {
 			}
 		}
 	};
+	/**
+	* Tuna Party (EF_TUNAPARTY 1097): a su_tunaparty fish circling the character 10 units out and
+	* 10 units down, 0.05 radians a tick, its frame the one of its 8 directions it faces against the camera, while the
+	* character is there.
+	*/
 	TunaParty = class extends CEffect {
 		constructor() {
 			super(0);
@@ -336311,10 +340315,10 @@ var init_SpriteEffects = __esmMin((() => {
 				fish.position.y = f32$22(this.position[1] - 10);
 				fish.position.z = f32$22(this.position[2] + f32$22(f32$22(Math.cos(phase)) * 10));
 				let angle = f32$22(f32$22(phase / 3.141592025756836) * 180);
-				if (angle > 360) angle = f32$22(angle - toInt(f32$22(angle / 360)) * 360);
+				if (angle > 360) angle = f32$22(angle - toInt$1(f32$22(angle / 360)) * 360);
 				angle = f32$22(angle - g_modeMgr.GetGameMode().camera.camera.yaw);
 				if (angle < 0) angle = f32$22(angle + 360);
-				const direction = toInt((angle - 157.5) / 45);
+				const direction = toInt$1((angle - 157.5) / 45);
 				fish.frame = direction < 0 ? direction + 8 : direction;
 				++fish.elapsedFrames;
 			}
@@ -336327,11 +340331,18 @@ var init_SpriteEffects = __esmMin((() => {
 			this.emitters.length = 0;
 		}
 	};
+	/** the spritemable colours, a third of a turn apart */
 	MABLE_COLOURS = [
 		"green",
 		"red",
 		"blue"
 	];
+	/**
+	* Sprite Mable (EF_SPRITEMABLE 1096): green, red and blue spirits a third of a turn apart
+	* circling the character 6 units out (0.02 radians a tick) and bobbing 3 units about 6 below it, each frame the
+	* one of its 12 directions it faces against the camera; drawn only with the option to show them (240), while the
+	* character is there.
+	*/
 	SpriteMable = class extends CEffect {
 		constructor() {
 			super(0);
@@ -336364,10 +340375,10 @@ var init_SpriteEffects = __esmMin((() => {
 				mable.position.x = f32$22(f32$22(f32$22(Math.sin(yaw)) * 6) + this.position[0]);
 				mable.position.y = f32$22(f32$22(f32$22(f32$22(Math.sin(bob)) * 3) - 6) + this.position[1]);
 				mable.position.z = f32$22(f32$22(f32$22(Math.cos(yaw)) * 6) + this.position[2]);
-				const heading = toInt(f32$22(f32$22(yaw / 3.141592025756836) * 180)) % 360;
-				let angle = toInt(f32$22(heading - g_modeMgr.GetGameMode().camera.camera.yaw));
+				const heading = toInt$1(f32$22(f32$22(yaw / 3.141592025756836) * 180)) % 360;
+				let angle = toInt$1(f32$22(heading - g_modeMgr.GetGameMode().camera.camera.yaw));
 				if (angle < 0) angle += 360;
-				const frame = toInt((angle - 75) / 30);
+				const frame = toInt$1((angle - 75) / 30);
 				mable.frame = frame < 0 ? frame + 12 : frame;
 				++mable.elapsedFrames;
 			}
@@ -336381,6 +340392,14 @@ var init_SpriteEffects = __esmMin((() => {
 			this.emitters.length = 0;
 		}
 	};
+	/**
+	* Powdering (EF_SU_CN_POWDERING 1104): over a square 5 units a cell wide (3 by 3 cells at levels
+	* 1 and 2, 5 by 5 at 3 and 4, 7 by 7 at 5; nothing at other levels), a green smoke2 puff per cell 10 units below
+	* the character, growing and facing the camera's pitch, brightening to a random alpha and fading again, and a
+	* particle2 sparkle per cell at a random spot 7 to 13 units up, rising a little at random, flickering up and down.
+	* While the character is there each starts again when it has faded; after, each stops when it has faded, and the
+	* effect ends with the last.
+	*/
 	Powdering = class extends CEffect {
 		constructor() {
 			super(0);
@@ -336391,7 +340410,7 @@ var init_SpriteEffects = __esmMin((() => {
 		/** a random offset across the square, whole units */
 		across() {
 			const span = Math.imul(this.particleGridSize, 5);
-			return randomSpan(span) - toInt(span / 2) + 1;
+			return randomSpan(span) - toInt$1(span / 2) + 1;
 		}
 		Open() {
 			if (this.effectLevel === 1 || this.effectLevel === 2) this.particleGridSize = 3;
@@ -336458,7 +340477,7 @@ var init_SpriteEffects = __esmMin((() => {
 			smoke.speedParameter = f32$22(f32$22(f32$22((growth + 1) * .10000000149011612) + 6) / Math.imul(smoke.angleParameter, 2));
 			const top = randomSpan(100) + 50;
 			smoke.effectParameter = top;
-			smoke.animationParameters[0] = toInt(top / smoke.angleParameter);
+			smoke.animationParameters[0] = toInt$1(top / smoke.angleParameter);
 			const blue = Math.max(rand$3() % 100, 0);
 			const red = Math.max(rand$3() % 50, 0);
 			smoke.SetColor(115 - red, 255, 150 - blue);
@@ -336473,7 +340492,7 @@ var init_SpriteEffects = __esmMin((() => {
 			const top = smoke.effectParameter;
 			const scale = f32$22(smoke.speedParameter + smoke.scale);
 			let alpha = smoke.alpha;
-			const step = toInt(top / smoke.angleParameter);
+			const step = toInt$1(top / smoke.angleParameter);
 			if (smoke.animationState === 0) {
 				alpha += step;
 				if (top <= alpha) {
@@ -336553,6 +340572,7 @@ var init_SpriteEffects = __esmMin((() => {
 			this.spriteParticles.length = 0;
 		}
 	};
+	/** the bullet sprite (in the monster folder) a monster's job shoots; skel_archer_arrow for the rest */
 	BULLETS = new Map(Object.entries({
 		canon_bullet: [
 			20936,
@@ -336594,7 +340614,14 @@ var init_SpriteEffects = __esmMin((() => {
 		CH1_SCABIOSA_bullet: [22467],
 		CH1_LOBELIA_bullet: [22468]
 	}).flatMap(([name, jobs]) => jobs.map((job) => [job, name])));
+	/** the monster sprite folder */
 	MONSTER_SPRITES = "¸ó½ºÅÍ\\";
+	/**
+	* A monster's arrow (EF_SPR_ARROW 2404): its bullet sprite (by the monster's job, set with
+	* SetBulletSprite) leaving the target 2.5 units toward the shooter and 10 units up, at its heading against the
+	* camera, flying to the shooter in 8 steps of 24 ms (faster below 40 units, to cover 40 units in them) once its
+	* delay is over, timed by the clock. It waits, undrawn, while its sprite's action is not loaded.
+	*/
 	SprArrow = class extends CEffect {
 		constructor() {
 			super(0);
@@ -336695,6 +340722,7 @@ var init_SpriteEffects = __esmMin((() => {
 			}
 		}
 	};
+	/** the immune property marks' sprites (in EF_IMMUNE_PROPERTY), by id */
 	IMMUNE = [
 		"NOTHING",
 		"WATER",
@@ -336707,6 +340735,11 @@ var init_SpriteEffects = __esmMin((() => {
 		"TELEKINESIS",
 		"UNDEAD"
 	];
+	/**
+	* the generic sprites' looks by id: the sprite (in the effect folder, or the monster folder for Violen's hit), how
+	* fast it plays (ticks a frame), its size, depth offset, render flags, loop mode and animation; the rest stay as
+	* a sprite particle starts (2 ticks a frame)
+	*/
 	SPRITE_LOOKS = new Map([
 		[EF.EF_GROUND_EXPLOSION, {
 			name: "m_ef03",
@@ -336857,6 +340890,7 @@ var init_SpriteEffects = __esmMin((() => {
 			frameDelay: 8
 		}]
 	]);
+	/** the sprites kept while their character is there (the rest while the sprite plays) */
 	WHILE_ACTOR$1 = /* @__PURE__ */ new Set([
 		EF.EF_BAKURETSU_HADOU,
 		...IMMUNE.map((property) => EF[`EF_IMMUNE_PROPERTY_${property}`]),
@@ -336877,6 +340911,18 @@ var init_SpriteEffects = __esmMin((() => {
 		EF.EF_C_2025ROSFESTA,
 		EF.EF_S_BEELZEBUB_WING
 	]);
+	/**
+	* A sprite on a character or a spot (EF_GROUND_EXPLOSION 990, EF_BAKURETSU_HADOU 1130, EF_POPCORN
+	* 1147, the immune property marks 1151 to 1160, EF_RANDOM_OPT_YELLOW 1192, the subject auras 1211 to 1213, the
+	* books, curse and soul sprites 1231 to 1237 and 1242, EF_VALKYRIE_WING 1377, EF_C_AMDARAIS_EFFECT 1419, the black
+	* bubbles 1617 to 1619, EF_SERPENT_SHADOW 2394, EF_VIOLEN_HIT 2420, EF_C_AURA_OF_GHOST_S 2424,
+	* EF_ATQUE_POENITENTIA 2428, EF_PERM_FROST_OBLIVION 2429, the Guide of the Dead and Medjed texts 2430 and 2431,
+	* EF_C_2025ROSFESTA 2443, EF_S_BEELZEBUB_WING 2458): one sprite drawn from its second tick, its look by id. The
+	* ground explosion lasts 100 ticks, the yellow random option sprite while its item is on the ground, the marks,
+	* auras, wings, bubbles and texts while their character is there (the marks and some lifted above its name, the
+	* popcorn and the yellow sprite just below the spot, the Beelzebub wing and Ros Festa sprite placed on the screen
+	* by the character's size), the rest while the sprite plays.
+	*/
 	SpriteEffect = class extends CEffect {
 		constructor() {
 			super(0);
@@ -336960,6 +341006,7 @@ var init_SpriteEffects = __esmMin((() => {
 			this.particles.length = 0;
 		}
 	};
+	/** the sprites lifted above their character's name (see liftOf) */
 	SPRITE_LIFTS = /* @__PURE__ */ new Set([
 		EF.EF_BAKURETSU_HADOU,
 		...IMMUNE.map((property) => EF[`EF_IMMUNE_PROPERTY_${property}`]),
@@ -337003,7 +341050,14 @@ var init_ShowEffect = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
 	init_CppRuntime();
+	/** the message that takes a tagged effect off an actor */
 	MSG_REMOVE_TAGGED_EFFECT = 159;
+	/**
+	* Show Effect: its effects, as the client's std::map from tag to effect id ({ first: tag, second:
+	* id }, in tag order). Add puts an effect on the character under a tag (an effect of its own, or the
+	* character's tagged one), unless the tag is taken or the character has that effect already; Remove takes a
+	* tag's effect off; Close takes them all off (the character's, or the effect lists' if it has gone).
+	*/
 	ShowEffect = class extends CEffect {
 		constructor() {
 			super(0);
@@ -337160,9 +341214,13 @@ var init_StrStrikeEffects = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f32$21 = Math.fround;
+	/** pi as the client's float holds it */
 	PI$17 = 3.141592025756836;
+	/** a .str particle's flags: alpha blended (1), with depth (4) */
 	STR_FLAGS$3 = 5;
+	/** a ground .str's flags: alpha blended (1), with depth (4), on the ground (8) */
 	GROUND_FLAGS$1 = 13;
+	/** a single .str: it lives while it plays, drawn on the screen, freed on closing */
 	SingleStr = class extends CEffect {
 		constructor() {
 			super(0);
@@ -337181,6 +341239,10 @@ var init_StrStrikeEffects = __esmMin((() => {
 			}
 		}
 	};
+	/**
+	* Savage Impact: the .str savage_impact 12 units over the target, turned the way the
+	* caster is from it on the screen
+	*/
 	SavageImpact = class extends CEffect {
 		constructor() {
 			super(0);
@@ -337206,6 +341268,7 @@ var init_StrStrikeEffects = __esmMin((() => {
 			FreeParticle(this.emitter);
 		}
 	};
+	/** each Crimson Arrow shot: its .str, its offset (none: left as it is), whether it points away, its sound */
 	SHOTS = {
 		[EF.EF_CRIMSONARROW]: [
 			"crimsonarrow\\crimsonarrow\\crimsonarrow.str",
@@ -337238,6 +341301,10 @@ var init_StrStrikeEffects = __esmMin((() => {
 			"effect\\ABC_FRENZY_SHOT.wav"
 		]
 	};
+	/**
+	* A shot (Crimson Arrow family): its .str at the target, moved up by its offset, turned the way the caster is
+	* from it on the screen (or the other way)
+	*/
 	CrimsonArrow = class extends SingleStr {
 		Open() {
 			const arrow = CreateEZ2STRParticle(this.positionVector, STR_FLAGS$3);
@@ -337261,6 +341328,7 @@ var init_StrStrikeEffects = __esmMin((() => {
 			if (this.emitter) followWithOffset(this, this.emitter);
 		}
 	};
+	/** Petitio: its ground and its strike 12 units over the character, a shake on the sixth frame */
 	Petitio = class extends CEffect {
 		constructor() {
 			super(0);
@@ -337290,6 +341358,7 @@ var init_StrStrikeEffects = __esmMin((() => {
 			this.emitters.length = 0;
 		}
 	};
+	/** Eternal Slash: its ground and its slash, 13 units over the character */
 	EternalSlash = class extends CEffect {
 		constructor() {
 			super(0);
@@ -337322,6 +341391,7 @@ var init_StrStrikeEffects = __esmMin((() => {
 			this.emitters.length = 0;
 		}
 	};
+	/** Eternal Slash's count: the number (the level, 1 to 5) 25 units over the character */
 	EternalSlashCount = class extends SingleStr {
 		Open() {
 			if (toUint32(this.effectLevel) - 1 >>> 0 > 4) return;
@@ -337337,6 +341407,7 @@ var init_StrStrikeEffects = __esmMin((() => {
 			if (this.emitter) followWithOffset(this, this.emitter);
 		}
 	};
+	/** where each of the random hit effect's three hits goes: across, up, its turn */
 	HITS = [
 		[
 			0,
@@ -337354,7 +341425,12 @@ var init_StrStrikeEffects = __esmMin((() => {
 			40
 		]
 	];
+	/** the hit the next random hit effect plays (the client's static, shared by both skills) */
 	nextHit = 0;
+	/**
+	* Second Faith and Second Judgement's hits: each effect plays the next of three hits, placed
+	* by its offset, turned, and 200 ms later than the one before
+	*/
 	RandomHit = class extends CEffect {
 		constructor() {
 			super(0);
@@ -337394,6 +341470,10 @@ var init_StrStrikeEffects = __esmMin((() => {
 			}
 		}
 	};
+	/**
+	* Fallen Angel's feathers: the .str Penne, moving 0.09 units a frame the way the
+	* character has moved since it opened, drawn on the screen from 80 pixels higher
+	*/
 	FallenAngel = class extends CEffect {
 		constructor() {
 			super(0);
@@ -337447,6 +341527,11 @@ var init_StrStrikeEffects = __esmMin((() => {
 			FreeParticle(this.emitter);
 		}
 	};
+	/**
+	* Floral Flare Road: its ground, and fifteen flares 300 ms apart, each up to 19 units off
+	* the character across and along at random, freed once played; all drawn from 80 pixels higher. It lives while
+	* its character does.
+	*/
 	FloralFlareRoad = class extends CEffect {
 		constructor() {
 			super(0);
@@ -337468,7 +341553,7 @@ var init_StrStrikeEffects = __esmMin((() => {
 				flare.Load("froral_flareroad\\froral_flareroad\\froral_flareroad.str");
 				flare.m_delay = delay;
 				this.emitters.push(flare);
-				this.AddEvent(0, "effect\\AG_ALL_BLOOM.wav", toInt(delay / 16), 0);
+				this.AddEvent(0, "effect\\AG_ALL_BLOOM.wav", toInt$1(delay / 16), 0);
 			}
 		}
 		OnProcess() {
@@ -337573,10 +341658,15 @@ var init_StrFieldEffects = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f32$20 = Math.fround;
+	/** pi as the client's float holds it */
 	PI$16 = 3.141592025756836;
+	/** a full turn as the client's float holds it */
 	TURN = 6.283184051513672;
+	/** a .str particle's flags: alpha blended (1), with depth (4) */
 	STR_FLAGS$2 = 5;
+	/** a ground .str's flags: alpha blended (1), with depth (4), on the ground (8) */
 	GROUND_FLAGS = 13;
+	/** how many cells across Gale Storm covers, by level (1 to 10; past 10, 10's) */
 	GALE_CELLS = [
 		5,
 		5,
@@ -337589,6 +341679,11 @@ var init_StrFieldEffects = __esmMin((() => {
 		9,
 		11
 	];
+	/**
+	* Gale Storm: while the effect lasts, a storm every 100 / cells frames and an arrow every 30 /
+	* cells frames, each at a random place over the area (5 units a cell); an arrow now and then (1 in 7) with its
+	* sound. It ends once its time is over and all have played.
+	*/
 	GaleStorm = class extends CEffect {
 		constructor() {
 			super(0);
@@ -337621,8 +341716,8 @@ var init_StrFieldEffects = __esmMin((() => {
 		OnProcess() {
 			const frame = this.frame;
 			if (frame <= this.effectLifetime) {
-				if (frame % toInt(100 / this.count) === 0) this.spawn("galestorm\\galestorm\\galestorm.str");
-				if (frame % toInt(30 / this.count) === 0) {
+				if (frame % toInt$1(100 / this.count) === 0) this.spawn("galestorm\\galestorm\\galestorm.str");
+				if (frame % toInt$1(30 / this.count) === 0) {
 					this.spawn("galestorm\\galestorm_arrow\\galestorm_arrow.str");
 					if (rand$3() % 7 === 0) this.AddEvent(0, "effect\\WH_GALESTORM.wav", this.frame + 1, 0);
 				}
@@ -337637,6 +341732,7 @@ var init_StrFieldEffects = __esmMin((() => {
 			this.emitters.length = 0;
 		}
 	};
+	/** where Pneumaticus Procella's gusts may be, across and along (times its size) */
 	GUSTS_X = [
 		-12,
 		-6,
@@ -337656,6 +341752,11 @@ var init_StrFieldEffects = __esmMin((() => {
 		10,
 		12
 	];
+	/**
+	* Pneumaticus Procella: its looping ground, sized by level, and forty gusts (one of
+	* three .strs) 25 units up at random offsets, ten in each of four waves 3 s apart; all drawn from 80 pixels
+	* higher
+	*/
 	PneumaticusProcella = class extends CEffect {
 		constructor() {
 			super(0);
@@ -337678,7 +341779,7 @@ var init_StrFieldEffects = __esmMin((() => {
 			for (let i = 0; i < 40; ++i) {
 				const x = scale * GUSTS_X[rand$3() % 6];
 				const z = scale * GUSTS_Z[rand$3() % 9];
-				const delay = rand$3() % 200 + (i + toInt(i / 10) * 20) * 100;
+				const delay = rand$3() % 200 + (i + toInt$1(i / 10) * 20) * 100;
 				const gust = CreateEZ2STRParticle(this.positionVector, STR_FLAGS$2);
 				if (gust) {
 					gust.Load(`pneumaticusprocella\\pneumaticusprocella\\pneumaticusprocella_${Math.max(rand$3() % 4, 1)}.str`);
@@ -337719,6 +341820,15 @@ var init_StrFieldEffects = __esmMin((() => {
 			this.emitters.length = 0;
 		}
 	};
+	/**
+	* Hawk Boomerang: its hawks on a circle through the target and the caster, from the target
+	* round, a full turn over twice the effect's lifetime in ms; each frame the last hawk moves on to the front,
+	* the hawks fading and shrinking down the line. A hawk past the turn stops (kept until the effect closes); the
+	* effect ends with the last.
+	*
+	* Ten hawks, as the client: its constructor sets countLow 10 and countHigh 0, a union with the 64-bit count
+	* that Open loops over (a count of 0 kept apart from countLow would play no hawk).
+	*/
 	HawkBoomerang = class extends CEffect {
 		constructor() {
 			super(0);
@@ -337772,7 +341882,7 @@ var init_StrFieldEffects = __esmMin((() => {
 				hawk.position.z = f32$20(f32$20(this.orbitCenter.z + sine) + this.orbitOffset.z);
 				this.emitters.unshift(hawk);
 			} else this.finishedEmitters.push(hawk);
-			let index = toInt(this.count - this.emitters.length >>> 0);
+			let index = toInt$1(this.count - this.emitters.length >>> 0);
 			for (const current of this.emitters) {
 				const alpha = f32$20(1 - f32$20(f32$20(1 / this.count) * index));
 				current.m_scale = alpha;
@@ -337791,6 +341901,11 @@ var init_StrFieldEffects = __esmMin((() => {
 			this.emitters.length = 0;
 		}
 	};
+	/**
+	* Gravity Control: the character lifted half a unit a frame, up to 20 units over the
+	* ground, and put back down on closing (with its sound, for Gravity Control's own id); Gravity Control's looping
+	* telekinesis .str on it. The block seal's id only stays.
+	*/
 	GravityControl = class extends CEffect {
 		constructor() {
 			super(0);
@@ -337816,7 +341931,7 @@ var init_StrFieldEffects = __esmMin((() => {
 			const at = actor.render.position;
 			const height = g_modeMgr.GetGameMode().scene.terrain.Height(at.x, at.z);
 			actor.positionDelta.x = 0;
-			actor.positionDelta.y = toInt(this.heightOffset);
+			actor.positionDelta.y = toInt$1(this.heightOffset);
 			actor.positionDelta.z = 0;
 			at.y = f32$20(height + this.heightOffset);
 			const target = this.target;
@@ -337849,6 +341964,7 @@ var init_StrFieldEffects = __esmMin((() => {
 			}
 		}
 	};
+	/** From the Abyss's balls: their size and where (across, up on the screen) about the character */
 	ABYSS_BALLS = [
 		[
 			.8,
@@ -337879,10 +341995,16 @@ var init_StrFieldEffects = __esmMin((() => {
 		scale: f32$20(scale),
 		offset: vec3$3(f32$20(x), f32$20(y), 0)
 	}));
+	/** what a From the Abyss ball plays: nothing, its making, its loop, its breaking */
 	ABYSS_EMPTY = 0;
 	ABYSS_MAKING = 1;
 	ABYSS_LOOPING = 2;
 	ABYSS_BREAKING = 3;
+	/**
+	* From the Abyss: a shadow ball for each level (up to five) about the character, kept at
+	* its place on the screen; a new ball is made then loops, a ball taken away breaks. It stays while its character
+	* does.
+	*/
 	FromTheAbyss = class extends CEffect {
 		constructor() {
 			super(0);
@@ -337957,7 +342079,7 @@ var init_StrFieldEffects = __esmMin((() => {
 					FreeParticle(emitter);
 					const loop = this.replace("from_the_abyss_shadowball", scale, offset);
 					if (loop) loop.m_loop = 1;
-					const entry = this.ball(toInt(index));
+					const entry = this.ball(toInt$1(index));
 					entry.kind = ABYSS_LOOPING;
 					entry.emitter = loop;
 					continue;
@@ -337974,6 +342096,7 @@ var init_StrFieldEffects = __esmMin((() => {
 			this.particles.length = 0;
 		}
 	};
+	/** a dropped item's beam and ground .strs, and its sound, by id (others: pink) */
 	DROP_COLORS = {
 		[EF.EF_DROPITEM_BLUE]: "blue",
 		[EF.EF_DROPITEM_GREEN]: "green",
@@ -337981,6 +342104,10 @@ var init_StrFieldEffects = __esmMin((() => {
 		[EF.EF_DROPITEM_PURPLE]: "purple",
 		[EF.EF_DROPITEM_YELLOW]: "yellow"
 	};
+	/**
+	* A dropped item's beam: the colour's beam and ground, looping on the ground at the item, while
+	* the item lies there
+	*/
 	DropItem = class extends CEffect {
 		constructor() {
 			super(0);
@@ -338030,6 +342157,12 @@ var init_StrFieldEffects = __esmMin((() => {
 			this.emitters.forEach(FreeParticle);
 		}
 	};
+	/**
+	* A costume's footprints: each time the character has moved a stride (squared distance)
+	* from the last print, a ground .str and a .str over it (left and right foot's own, from the hat effect's Lua),
+	* a foot's gap to the side of the way it walked, the ground one turned that way on the screen if the Lua says
+	* so; each freed once played
+	*/
 	FootprintStr = class extends CEffect {
 		constructor() {
 			super(0);
@@ -338149,6 +342282,7 @@ var init_StrFieldEffects = __esmMin((() => {
 			this.topEmitters.length = 0;
 		}
 	};
+	/** Servant Weapon's five places on the screen about the character */
 	SERVANT_PLACES = [
 		[-7, -2],
 		[-10, -12],
@@ -338156,6 +342290,11 @@ var init_StrFieldEffects = __esmMin((() => {
 		[10, -12],
 		[7, -2]
 	].map(([x, y]) => vec3$3(x, y, 0));
+	/**
+	* Servant Weapon: at each of five places about the character on the screen a weapon's
+	* cast, then the looping weapon; a shot (SetShoot, SetPhantomShot, SetSignShot) over a place until it has played.
+	* It stays while its character does.
+	*/
 	ServantWeapon = class extends CEffect {
 		constructor() {
 			super(0);
@@ -338238,13 +342377,21 @@ var init_StrFieldEffects = __esmMin((() => {
 			}
 		}
 	};
+	/** the Dragon Knight's servant weapons' size */
 	DK_WEAPON_SCALE = .11999999731779099;
+	/** each skill's shot (Servant Weapon, Sign, Phantom, Demolition) */
 	DK_SHOTS = {
 		5202: "DRAGON_KNIGHT\\DK_SERVANTWEAPON\\servantweapon_shoot\\servantweapon_shoot.str",
 		5203: "DRAGON_KNIGHT\\DK_SERVANT_W_SIGN\\servant_sign_shot\\servant_sign_shot.str",
 		5204: "DRAGON_KNIGHT\\DK_SERVANT_W_PHANTOM\\servant_phantom_shot\\servant_phantom_shot.str",
 		5205: "DRAGON_KNIGHT\\DK_SERVANT_W_DEMOL\\servant_demolition_shot\\servant_demolition_shot.str"
 	};
+	/**
+	* The Dragon Knight's Servant Weapon: each weapon added (AddWeapon, up to five) casts
+	* at its place on a circle about the character (72 degrees apart from 90), then loops; each shot (Shoot) takes
+	* the last weapon off as its skill's shot, which plays out where the weapon was. It stays while its character
+	* does.
+	*/
 	ServantWeaponNew = class extends CEffect {
 		constructor() {
 			super(0);
@@ -338377,20 +342524,34 @@ var init_StrAttackEffects = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f32$19 = Math.fround;
+	/** pi as the client's float holds it */
 	PI$15 = 3.141592025756836;
+	/** a .str particle's flags: alpha blended (1), with depth (4) */
 	STR_FLAGS$1 = 5;
+	/** the "minimum effects" service option: the mineffect .str files */
 	MINIMUM_EFFECTS$1 = 229;
+	/** the camera's view (the game mode's camera frame) */
 	view$1 = () => g_modeMgr.GetGameMode().camera.frame.view;
+	/** a copy of a point, rounded to floats (as the client's vectors keep it) */
 	floats = (v) => ({
 		x: f32$19(v.x),
 		y: f32$19(v.y),
 		z: f32$19(v.z)
 	});
+	/** v scaled, each axis rounded */
 	scaled = (v, s) => ({
 		x: f32$19(v.x * s),
 		y: f32$19(v.y * s),
 		z: f32$19(v.z * s)
 	});
+	/**
+	* The axe boomerang: a looping .str (new_axeboomerang, or shield_shooting for Shield Shooting) on
+	* a Bézier from the thrower to its target (the effect's character): out over 20 ticks (t 1 down to 0, 0.05 a
+	* tick), the curve's middle point 20 units from the thrower turned 100 degrees, then back over 50 (0.02 a tick)
+	* by a point 40 units out turned 260; it ends back at the thrower, or when its target goes.
+	*
+	* The client creates the axe without checking for an empty pool.
+	*/
 	AxeBoomerang = class extends CEffect {
 		constructor() {
 			super(0);
@@ -338487,6 +342648,13 @@ var init_StrAttackEffects = __esmMin((() => {
 			if (this.emitter) FreeParticle(this.emitter);
 		}
 	};
+	/**
+	* Triangle Shot's arrow: a looping new_triangleshot_arrow.str from 4 units off the effect's
+	* place toward the archer (the source; both 10 units up), an eighth of the way a tick (faster when nearer than 40
+	* units, to cover 40) for 8 ticks, turned on the screen along its way; SetDelay holds it back (16 ms a tick).
+	*
+	* The client creates the arrow without checking for an empty pool.
+	*/
 	TriangleShotArrow = class extends CEffect {
 		constructor() {
 			super(0);
@@ -338592,7 +342760,9 @@ var init_StrAttackEffects = __esmMin((() => {
 			if (this.arrow) FreeParticle(this.arrow);
 		}
 	};
+	/** whether a .str particle still plays by its life (60 frames a second; a life of 0 plays on) */
 	playing$1 = (particle) => particle.life === 0 || f32$19(particle.life * 60) > particle.elapsedFrames;
+	/** the client's Charging Pierce marks, in the view: two rows of five over the character */
 	PIERCE_MARKS = [
 		{
 			x: -7.5,
@@ -338645,6 +342815,11 @@ var init_StrAttackEffects = __esmMin((() => {
 			z: 0
 		}
 	];
+	/**
+	* Charging Pierce's charges (EF_DK_CHARGINGPIERCE 2461): a held chargingpierce_cast2.str
+	* (three quarters size) for each charge (SetCount, up to 10), in two rows of five over the character, kept on the
+	* screen where the effect's place is; it lasts while its character is there
+	*/
 	ChargingPierceNew = class extends CEffect {
 		constructor() {
 			super(0);
@@ -338700,6 +342875,7 @@ var init_StrAttackEffects = __esmMin((() => {
 			this.emitters.length = 0;
 		}
 	};
+	/** the older Charging Pierce marks, in the view: two rows of five over the character */
 	OLD_PIERCE_MARKS = [
 		[-5, -2.5],
 		[-2.5, -2.5],
@@ -338712,6 +342888,14 @@ var init_StrAttackEffects = __esmMin((() => {
 		[2.5, 0],
 		[5, 0]
 	];
+	/**
+	* The older Charging Pierce's charges (EF_NEW_CHARGINGPIERCE 1764): a new_chargingpierce_cast.str
+	* for each charge (SetCount, up to 10) in two rows of five over the character (3 units higher mounted), kept on the
+	* screen where the effect's place is; when one has played its life it turns into an orb (cha_orb.bmp, a camera
+	* facing quad one and a half big) there. It lasts while its character is there.
+	*
+	* The client creates the .str particles and the orbs without checking for an empty pool.
+	*/
 	ChargingPierce = class extends CEffect {
 		constructor() {
 			super(0);
@@ -338841,6 +343025,12 @@ var init_StrAttackEffects = __esmMin((() => {
 			}
 		}
 	};
+	/**
+	* Shadow Exceed (EF_SHC_SHADOW_EXCEED 2467): the shadow and its floor shadow (.str billboards,
+	* 0.14 big) 5 units in front of the character, the back ones (drawn a little behind) while it faces away from the
+	* camera and the front ones otherwise, mirrored by its facing; when either pair has played out it ends and the
+	* character takes on the afterimages (EF_KAGEMUSYA), if it has not yet
+	*/
 	ShadowExceedNew = class extends CEffect {
 		constructor() {
 			super(0);
@@ -338935,6 +343125,15 @@ var init_StrAttackEffects = __esmMin((() => {
 			this.backEmitters.length = 0;
 		}
 	};
+	/**
+	* The older Shadow Exceed (EF_SHADOW_EXCEED 1867): the shadow and its floor shadow (.str) by the
+	* character as it faced when the effect opened, the back ones while it faces away from the camera (mirrored facing
+	* 4 or 5), the front ones otherwise (mirrored facing 0 or 1), set off on the screen by its facing and kept there;
+	* when both have played their life the character's afterimages (EF_KAGEMUSYA) start again. It lasts while its
+	* character is there, and takes the afterimages off when it ends.
+	*
+	* The client creates the .str particles without checking for an empty pool.
+	*/
 	ShadowExceed = class extends CEffect {
 		constructor() {
 			super(0);
@@ -338958,7 +343157,7 @@ var init_StrAttackEffects = __esmMin((() => {
 			const bottom = CreateEZ2STRParticle(this.positionVector, flags);
 			if (bottom) bottom.Load(`shadow_exceed\\shadow_exceed\\shadow_exceed_${side}_shadow_bottom.str`);
 			this.emitters.push(bottom);
-			const turn = toInt(actor.render.angle);
+			const turn = toInt$1(actor.render.angle);
 			const cosine = f32$19(ClientCosine(turn) * -3.5);
 			const offsetX = f32$19(.30000001192092896 - f32$19(ClientSine(turn) * 5));
 			const offsetY = f32$19(cosine - 7.300000190734863);
@@ -339015,12 +343214,20 @@ var init_StrAttackEffects = __esmMin((() => {
 			if (actor) this.dropAfterimages(actor);
 		}
 	};
+	/** the corners the thunderbolts fall at, in turn: [x, z] */
 	STORM_CORNERS = [
 		[-1, 1],
 		[1, 1],
 		[-1, -1],
 		[1, -1]
 	];
+	/**
+	* Jupitel Thunderstorm (EF_HN_JUPITEL_THUNDER_STORM 2366): the thunder ball (a .str
+	* turned along its way on the screen) flying from the effect's place to the caster over 10 frames, then held there
+	* while it plays its life, and the thunderbolts (one of three .str each, every 80 ms up to 900 ms and 150 ms more
+	* every two levels) falling at random about the caster's corners in turn, 15 units up; hu_jupitel_thunder_storm.wav
+	* with every fourth. It lasts while any plays its life.
+	*/
 	JupitelThunderStorm = class extends CEffect {
 		constructor() {
 			super(0);
@@ -339054,12 +343261,12 @@ var init_StrAttackEffects = __esmMin((() => {
 				ball.m_angle = angle;
 			}
 			const half = g_depthAverageHalf;
-			const lastDelay = Math.imul(toInt((this.effectLevel - 1) / 2) + 6, 150);
-			const rings = toInt((this.effectLevel - 1) / 4);
+			const lastDelay = Math.imul(toInt$1((this.effectLevel - 1) / 2) + 6, 150);
+			const rings = toInt$1((this.effectLevel - 1) / 4);
 			for (let time = 80, index = 0; time <= lastDelay; time += 80, ++index) {
 				const bolt = CreateEZ2STRParticle(this.positionVector, STR_FLAGS$1);
 				if (!bolt) continue;
-				const range = toInt((Math.imul(rings, 10) + 25) / 2);
+				const range = toInt$1((Math.imul(rings, 10) + 25) / 2);
 				const corner = STORM_CORNERS[index % 4];
 				let offsetX = 0;
 				let offsetZ;
@@ -339077,7 +343284,7 @@ var init_StrAttackEffects = __esmMin((() => {
 				bolt.position.z = f32$19(offsetZ + target[2]);
 				bolt.m_delay = time;
 				this.particles.push(bolt);
-				if (index % 4 === 0) this.AddEvent(0, "effect\\HYPER_NOVICE\\hu_jupitel_thunder_storm.wav", toInt(time / 16) + 1, 0);
+				if (index % 4 === 0) this.AddEvent(0, "effect\\HYPER_NOVICE\\hu_jupitel_thunder_storm.wav", toInt$1(time / 16) + 1, 0);
 			}
 		}
 		IsAlive() {
@@ -339116,6 +343323,13 @@ var init_StrAttackEffects = __esmMin((() => {
 			this.particles.length = 0;
 		}
 	};
+	/**
+	* Cart Cannon's ball (EF_NEW_CART_CANNON 1357): a looping new_cart_cannon.str (or its mineffect one) from
+	* 4 units off the effect's place toward the caster (both 10 units up), a tenth of the way a tick (faster when nearer
+	* than 40 units, to cover 40) for 10 ticks, turned on the screen along its way; SetDelay holds it back (16 ms a tick).
+	*
+	* The client creates the ball without checking for an empty pool.
+	*/
 	CartCannon = class extends CEffect {
 		constructor() {
 			super(0);
@@ -339223,6 +343437,7 @@ var init_StrAttackEffects = __esmMin((() => {
 			FreeParticle(this.particle);
 		}
 	};
+	/** Astral Strike by level (1 to 10): the strikes' spread (tenths of a unit) and the frames between them */
 	ASTRAL_RANGES = [
 		5,
 		5,
@@ -339247,6 +343462,15 @@ var init_StrAttackEffects = __esmMin((() => {
 		7,
 		5
 	];
+	/**
+	* Astral Strike (EF_ASTRAL_STRIKE 1768): the strike and its floor (with AG_ASTRAL_STRIKE1.wav)
+	* on the effect's place; once they have played their life, while its character is there, a smaller strike and its
+	* floor (one of three, with AG_ASTRAL_STRIKE2.wav) at random about the place every 11 to 5 frames by the skill's
+	* level. It lasts while its character is there.
+	*
+	* The client creates them without checking for an empty pool. At level 0 it reads past its tables; the reference
+	* port (and this) spread nothing and strike none then.
+	*/
 	AstralStrike = class extends CEffect {
 		constructor() {
 			super(0);
@@ -339310,12 +343534,20 @@ var init_StrAttackEffects = __esmMin((() => {
 			this.strikes.length = 0;
 		}
 	};
+	/** the Acidified Zone elements' folders, by id */
 	ACIDIFIED = {
 		[EF.EF_ACIDIFIED_ZONE_FIRE]: "fire",
 		[EF.EF_ACIDIFIED_ZONE_WATER]: "water",
 		[EF.EF_ACIDIFIED_ZONE_WIND]: "wind",
 		[EF.EF_ACIDIFIED_ZONE_GROUND]: "ground"
 	};
+	/**
+	* Acidified Zone's throw (EF_ACIDIFIED_ZONE_FIRE 2206, _WATER 2214, _WIND 2222, _GROUND 2230): the
+	* element's looping bottle (.str) on a curve from the effect's character (10 up on the screen) to the thrower,
+	* bowed to the side the thrower is on the screen, over 15 frames; then BO_ACIDIFIED_ZONE.wav and the element's
+	* wave, and the burst, its floor and its splash 14 units up by the thrower while they play their life. It ends
+	* when its character goes, or when all three have played; it does not play at all without all four particles.
+	*/
 	AcidifiedThrow = class extends CEffect {
 		constructor() {
 			super(0);
@@ -339464,6 +343696,13 @@ var init_StrAttackEffects = __esmMin((() => {
 			}
 		}
 	};
+	/**
+	* Dancing Knife (EF_DANCING_KNIFE 1829): the knives and their floor (.str, with
+	* SHC_DANCING_KNIFE.wav) 12 units over the effect's place; once they have played their life, the second strike's
+	* knives and floor loop there. It lasts while its character is there.
+	*
+	* The client creates them without checking for an empty pool.
+	*/
 	DancingKnife = class extends CEffect {
 		constructor() {
 			super(0);
@@ -339581,17 +343820,31 @@ var init_StrAreaEffects = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f32$18 = Math.fround;
+	/** pi as the client's float holds it */
 	PI$14 = 3.141592025756836;
+	/** a .str particle's flags: alpha blended (1), with depth (4) */
 	STR_FLAGS = 5;
+	/** the "minimum effects" service option: the mineffect .str files */
 	MINIMUM_EFFECTS = 229;
+	/** the camera's view */
 	view = () => g_modeMgr.GetGameMode().camera.frame.view;
+	/** whether a .str particle still plays by its life (60 frames a second; a life of 0 plays on) */
 	playing = (particle) => particle.life === 0 || f32$18(particle.life * 60) > particle.elapsedFrames;
+	/** the Tetra Vortex balls' .str files, by the ball's id */
 	TETRA_BALLS = {
 		[EF.EF_TETRA_VORTEX_BALL_1]: "tetravortex\\tetra_ball_01_fire\\tetra_01_fire.str",
 		[EF.EF_TETRA_VORTEX_BALL_3]: "tetravortex\\tetra_ball_02_wind\\tetra_02_wind.str",
 		[EF.EF_TETRA_VORTEX_BALL_4]: "tetravortex\\tetra_ball_03_earth\\tetra_03_earth.str",
 		[EF.EF_TETRA_VORTEX_BALL_2]: "tetravortex\\tetra_ball_04_water\\tetra_04_water.str"
 	};
+	/**
+	* Tetra Vortex's balls (EF_TETRA_VORTEX_BALL_1 to 4, 1262 to 1265): up to five looping .str
+	* balls (fire, water, wind, earth) on the character, the effect's own id's first; the status that keeps them adds
+	* and takes off balls (AddBall, RemoveBall, MoveFirstTo), and two or more play spread out through their animation
+	* (each from its slot's share of it). It lasts while its character is there.
+	*
+	* The client creates the balls without checking for an empty pool.
+	*/
 	TetraBall = class extends CEffect {
 		constructor() {
 			super(0);
@@ -339665,6 +343918,13 @@ var init_StrAreaEffects = __esmMin((() => {
 			}
 		}
 	};
+	/**
+	* Violent Quake's quake and All Bloom's bloom (EF_VIOLENTQUAKE 1760, EF_ALL_BLOOM_GROUND 1798):
+	* one of three violentquake .str (8 units up on the screen) with AG_VIOLENT_QUAKE.wav, or one of two allbloom bombs
+	* and their floors with AG_ALL_BLOOM.wav, kept where the effect is on the screen; it lasts while any plays its life.
+	*
+	* The client creates them without checking for an empty pool.
+	*/
 	ViolentQuake = class extends CEffect {
 		constructor() {
 			super(0);
@@ -339718,11 +343978,17 @@ var init_StrAreaEffects = __esmMin((() => {
 			this.emitters.length = 0;
 		}
 	};
+	/** the A Machine's states: its .str files (the waiting one loops) */
 	A_MACHINE = [
 		"a_machine_attack_waiting",
 		"a_machine_attack",
 		"a_machine_waiting"
 	];
+	/**
+	* The A Machine (CAMachineEffect; EF_A_MACHINE 1839): the one .str of its state (waiting to attack, attacking,
+	* waiting) 8 units up on the screen from the effect's place; an attack (PlayAttack) or a state set (SetState) plays
+	* that one from its start, and one that has played out goes to waiting. It lasts while its character is there.
+	*/
 	AMachine = class extends CEffect {
 		constructor() {
 			super(0);
@@ -339792,6 +344058,13 @@ var init_StrAreaEffects = __esmMin((() => {
 			];
 		}
 	};
+	/**
+	* Climax (EF_CLIMAX 1800): the looping climax.str and the looping floor of the skill's level
+	* (climax_bottom_1 to 5; none past 5) 10 units up on the screen from the effect's place, while its character is
+	* there.
+	*
+	* The client creates them without checking for an empty pool.
+	*/
 	Climax = class extends CEffect {
 		constructor() {
 			super(0);
@@ -339849,6 +344122,13 @@ var init_StrAreaEffects = __esmMin((() => {
 			}
 		}
 	};
+	/**
+	* Blast Forge (CBlastForge; EF_BLAST_FORGE 2341): the looping forge and its floor (blast_forge_5s) and, every
+	* second from its first frame, a blast and its floor played anew (the loop hidden while a blast plays its life), all
+	* 8 units up on the screen from the effect's place, while its character is there.
+	*
+	* The client frees the loop particles without checking them, so it does not run with an empty pool.
+	*/
 	BlastForge = class extends CEffect {
 		constructor() {
 			super(0);
@@ -339904,8 +344184,8 @@ var init_StrAreaEffects = __esmMin((() => {
 					this.place(this.blastBottomParticle);
 				} else this.freeBlast();
 			}
-			if (toInt(timeGetTime()) - this.startTime >= 1e3) {
-				this.startTime = toInt(timeGetTime());
+			if (toInt$1(timeGetTime()) - this.startTime >= 1e3) {
+				this.startTime = toInt$1(timeGetTime());
 				this.restartBlast();
 			}
 		}
@@ -339939,15 +344219,26 @@ var init_StrAreaEffects = __esmMin((() => {
 			if (this.blastBottomParticle) FreeParticle(this.blastBottomParticle);
 		}
 	};
+	/** the four guardians' .str files: blue dragon, white tiger, red phoenix, black tortoise */
 	TALISMAN_GODS = [
 		"blue_dragon",
 		"white_tiger",
 		"red_phoenix",
 		"black_tortoise"
 	];
+	/** a guardian's animation: coming, circling, going */
 	COMING = 0;
 	CIRCLING = 1;
 	GOING = 2;
+	/**
+	* The talisman marks (EF_TALISMAN_MARK 2355): one guardian for each level up to four (blue
+	* dragon, white tiger, red phoenix, black tortoise), placed round a circle 8.5 units wide 20 units up on the screen
+	* from the character, a quarter round from each other; each plays its coming .str, then loops circling a degree a
+	* frame, and on PlayEnd plays its going one and goes. It lasts while its character is there with any guardian.
+	*
+	* The client loops for ever over a guardian it could not get a particle for (an empty pool), so the test's pool
+	* does not run out for it.
+	*/
 	TalismanMark = class extends CEffect {
 		constructor() {
 			super(0);
@@ -339957,7 +344248,7 @@ var init_StrAreaEffects = __esmMin((() => {
 			this.retained = 1;
 			const count = Math.min(this.effectLevel >>> 0, 4);
 			for (let index = 0; index < count; ++index) {
-				const angle = Math.imul(toInt(index / 2) + Math.imul(index % 2, 2), 90);
+				const angle = Math.imul(toInt$1(index / 2) + Math.imul(index % 2, 2), 90);
 				const particle = this.guardian(index, "start", angle, COMING);
 				if (particle) this.particles.push(particle);
 			}
@@ -340038,6 +344329,7 @@ var init_StrAreaEffects = __esmMin((() => {
 			this.particles.length = 0;
 		}
 	};
+	/** Cane of Evil Eye's .str files: the eyes' and the lights' (their starts, loops and ends) */
 	EVIL_EYE = "NPC_CANE_OF_EVIL_EYE\\npc_cane_of_evil_eye";
 	EVIL_EYES = [
 		null,
@@ -340051,9 +344343,11 @@ var init_StrAreaEffects = __esmMin((() => {
 		`${EVIL_EYE}_light_loop\\npc_cane_of_evil_eye_light_03c_loop.str`,
 		`${EVIL_EYE}_light\\npc_cane_of_evil_eye_light_03c_end.str`
 	];
+	/** an eye's or a light's animation: starting, looping, ending */
 	STARTING = 1;
 	LOOPING$2 = 2;
 	ENDING = 3;
+	/** where the eight eyes sit about the effect's place, 12 units up */
 	EVIL_EYE_PLACES = [
 		[
 			-20,
@@ -340096,7 +344390,17 @@ var init_StrAreaEffects = __esmMin((() => {
 			20
 		]
 	];
+	/** a point through a camera matrix and back through another, each axis summed y first both ways */
 	throughView = (camera, inverse, p) => transformYFirst(inverse, transformYFirst(camera, p));
+	/**
+	* The Cane of Evil Eye (EF_CANE_OF_EVIL_EYE 2307): eight eyes (.str) round the effect's place
+	* that open, then loop; with them, and again every second, a beam (.str) from 3.5 units over each eye, stretched
+	* and turned on the screen to reach the effect's place, that starts and ends. Finish closes the eyes and ends the
+	* beams. It lasts while its character is there with any eye or beam.
+	*
+	* The client creates them without checking for an empty pool at times (a beam spawned in the frame), so the test's
+	* pool does not run out for it.
+	*/
 	CaneOfEvilEye = class extends CEffect {
 		constructor() {
 			super(0);
@@ -340261,6 +344565,11 @@ var init_StrAreaEffects = __esmMin((() => {
 			this.lights.length = 0;
 		}
 	};
+	/**
+	* The Curse of Cube (EF_NPC_CURSE_OF_RED_CUBE 2305, _BLUE_CUBE 2306): the red or blue cube and its
+	* floor (.str) 10 units up on the screen from the effect's place: starting, then looping once the start has played
+	* out; Restart sets off the shock instead. It lasts while its character is there with any of them playing.
+	*/
 	CurseOfCube = class extends CEffect {
 		constructor() {
 			super(0);
@@ -340343,9 +344652,33 @@ var init_StrAreaEffects = __esmMin((() => {
 			this.emitters.length = 0;
 		}
 	};
+	/** rand() % range, never below 0 */
 	randomBelow$7 = (range) => Math.max(rand$3() % range, 0);
+	/** a spread table's entry by the skill's level (capped at the table's size; level 0 past the table) */
 	byLevel = (table, level) => table[Math.min(level >>> 0, table.length) - 1 >>> 0];
+	/** the twinkling galaxy and star's .str files */
 	GALAXY = "SKY_EMPEROR\\SKE_TWINKLING_GALAXY\\twinkling_galaxy";
+	/**
+	* The rains and storms (CSevereRainStorm): .str drops at random about the effect's place on a beat while it lasts:
+	* - Severe Rainstorm (EF_NEW_SEVERERAINSTORM 1276): a drop within 25 units every 3 frames, for 240;
+	* - Rain of Crystal (EF_RAIN_OF_CRYSTAL_PARTICLES 1752): a crystal and its floor within 27 to 47 units by level, more
+	*   often by level, AG_RAIN_OF_CRYSTAL.wav now and then; while its character is there;
+	* - Diamond Storm (EF_DIAMOND_STORM 2026): a diamond within 22.5 units every 5 frames, for the effect's lifetime;
+	* - Cross Rain (EF_CROSS_RAIN 2165, EF_IG_CROSS_RAIN 2462): a cross within 7.5 to 22.5 units by level, more often by
+	*   level, while its character is there (the Imperial Guard's 10 units up);
+	* - Twinkling Galaxy (EF_SKE_TWINKLING_GALAXY 2348): every 15 frames while its character is there, the galaxy (one of
+	*   four in turn) and its floor, kept 13.5 units up on the screen from the character;
+	* - its stars and Star Cannon (EF_SKE_TWINKLING_GALAXY_STAR 2349, EF_SKE_STAR_CANNON 2350): a star and its floor
+	*   within 22.5 to 32.5 units by level, 15 up, every 18 frames while its character is there;
+	* - Grenades Dropping (EF_NW_GRENADES_DROPPING 2351): one to three grenades and their floors within 22.5 to 27.5 units
+	*   by level, 15 up, every 15 frames while its character is there;
+	* - Mission Bombard (EF_NW_MISSION_BOMBARD 2354): three hits, a half to a whole big, within 22.5 units, 15 up, every
+	*   15 frames while its character is there.
+	* Each drop plays its .str once. The galaxies and the grenades and hits end with their last drop.
+	*
+	* The client creates several without checking for an empty pool, so the test's pool does not run out for them.
+	* Its Imperial Guard's Cross Rain spreads by a ten-level table.
+	*/
 	SevereRainStorm = class extends CEffect {
 		constructor() {
 			super(0);
@@ -340397,7 +344730,7 @@ var init_StrAreaEffects = __esmMin((() => {
 			const level = this.effectLevel;
 			switch (this.id) {
 				case EF.EF_RAIN_OF_CRYSTAL_PARTICLES:
-					if (this.beat(4 - toInt((level + 1) / 2))) this.crystal(level);
+					if (this.beat(4 - toInt$1((level + 1) / 2))) this.crystal(level);
 					break;
 				case EF.EF_NEW_SEVERERAINSTORM:
 					if (this.beat(3)) this.severeRain();
@@ -340406,7 +344739,7 @@ var init_StrAreaEffects = __esmMin((() => {
 					if (this.beat(5)) this.drop(scatter$1(this.positionVector, 450, 225), STR_FLAGS, "diamond_storm\\diamond_storm\\diamond_storm.str", null, true);
 					break;
 				case EF.EF_CROSS_RAIN:
-					if (this.beat(9 - toInt(level / 3))) {
+					if (this.beat(9 - toInt$1(level / 3))) {
 						const spread = Math.imul(byLevel([
 							3,
 							3,
@@ -340424,10 +344757,10 @@ var init_StrAreaEffects = __esmMin((() => {
 					}
 					break;
 				case EF.EF_SKE_TWINKLING_GALAXY:
-					if (this.beat(15, true)) this.galaxy(toInt(this.elapsedFrames / 15) % 4);
+					if (this.beat(15, true)) this.galaxy(toInt$1(this.elapsedFrames / 15) % 4);
 					break;
 				case EF.EF_IG_CROSS_RAIN:
-					if (this.beat(9 - toInt(level / 3))) this.imperialCross(level);
+					if (this.beat(9 - toInt$1(level / 3))) this.imperialCross(level);
 					break;
 				case EF.EF_SKE_TWINKLING_GALAXY_STAR:
 					if (this.beat(18, true)) this.star(`${GALAXY}_bottom\\ske_twinkling_galaxy_bottom.str`, `${GALAXY}\\ske_twinkling_galaxy03.str`);
@@ -340529,7 +344862,7 @@ var init_StrAreaEffects = __esmMin((() => {
 				9
 			], level), 50);
 			const folder = "NIGHT_WATCH\\NW_GRENADES_DROPPING\\grenades_dropping";
-			for (let count = 0; count < toInt((level + 1) / 2); ++count) {
+			for (let count = 0; count < toInt$1((level + 1) / 2); ++count) {
 				const at = scatter$1({
 					x: f32$18(this.position[0] + 0),
 					y: f32$18(this.position[1] - 15),
@@ -340656,10 +344989,18 @@ var init_QuadSkillEffects = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f32$17 = Math.fround;
+	/** pi as the client's float holds it */
 	PI$13 = 3.141592025756836;
+	/** cosine and sine of whole degrees, from the client's tables */
 	cos$2 = (degrees) => g_angleTables[1508 + degrees];
 	sin$2 = (degrees) => g_angleTables[786 + degrees];
+	/** the camera's yaw turned back, in the client's float radians */
 	facingCamera = () => f32$17(f32$17(g_modeMgr.GetGameMode().camera.camera.yaw / -180) * PI$13);
+	/**
+	* The warning plane : red squares of warning_plane.tga (2.5 units, alpha 150 at first) laid
+	* flat on the ground where the client adds them (AddPlane), all breathing together between alpha 50 and 250, 2 a
+	* tick; drawn only once the effect has an expiry time, and gone after it (or with its actor).
+	*/
 	WarningPlane = class extends CEffect {
 		constructor() {
 			super(0);
@@ -340720,6 +345061,11 @@ var init_QuadSkillEffects = __esmMin((() => {
 			this.emitters.length = 0;
 		}
 	};
+	/**
+	* Niflheim's casting cylinder: 21 columns, each a 21st of nip_cast.tga, round a circle 4.5 units
+	* out at the character's feet, leaning out 70 degrees to 25 units; it turns 3 degrees (0.0524 radians) a tick and
+	* lasts 60 milliseconds. Under another id the columns keep a particle's defaults and have no texture.
+	*/
 	Cylinder = class extends CEffect {
 		constructor() {
 			super(0);
@@ -340780,6 +345126,11 @@ var init_QuadSkillEffects = __esmMin((() => {
 			this.emitters.length = 0;
 		}
 	};
+	/**
+	* The frostbite screen : frostbite_screen.tga in each quarter of the screen, mirrored about
+	* the screen's centre lines (the image's left edge along the middle, its top along the screen's top and bottom); kept (retained, one per
+	* actor) while its actor exists. Another id, or a pool run out, leaves it unloaded and gone.
+	*/
 	FullScreen = class extends CEffect {
 		constructor() {
 			super(0);
@@ -340848,6 +345199,12 @@ var init_QuadSkillEffects = __esmMin((() => {
 			this.particles.length = 0;
 		}
 	};
+	/**
+	* Rich's coins : the coins the client counts (coinCount, set before it opens the effect again):
+	* up to five coins spread round a circle 7 units out and 10 up, turning 0.015 radians a tick, each showing the
+	* frame of rcoin1 to rcoin5.bmp for its angle to the camera; past five, a light.bmp (1.5 times, alpha 70) for each
+	* more, 72 degrees apart.
+	*/
 	RichsCoin = class extends CEffect {
 		constructor() {
 			super(0);
@@ -340861,7 +345218,7 @@ var init_QuadSkillEffects = __esmMin((() => {
 				const coin = CreateParticle(this.positionVector, 5);
 				if (coin) {
 					coin.SetTexture("effect\\rl_richs_coin_b\\rcoin1.bmp");
-					coin.animationParameter = f32$17(f32$17(f32$17(Math.imul(toInt(360 / count), index) / 180) * PI$13) - 10);
+					coin.animationParameter = f32$17(f32$17(f32$17(Math.imul(toInt$1(360 / count), index) / 180) * PI$13) - 10);
 					coin.animationParameters[0] = 0;
 					coin.InitParticleQuad(coin.vertices);
 					this.particles.push(coin);
@@ -340896,9 +345253,9 @@ var init_QuadSkillEffects = __esmMin((() => {
 			for (const coin of this.particles) {
 				const angle = this.circle(coin);
 				let degrees = f32$17(f32$17(f32$17(angle / PI$13) * 180) - g_modeMgr.GetGameMode().camera.camera.yaw);
-				if (degrees > 360) degrees = toInt(degrees) % 360;
+				if (degrees > 360) degrees = toInt$1(degrees) % 360;
 				while (degrees < 0) degrees = f32$17(degrees + 360);
-				const frame = toInt(f32$17(degrees / 36));
+				const frame = toInt$1(f32$17(degrees / 36));
 				coin.SetTexture(`effect\\rl_richs_coin_b\\rcoin${frame % 5 + 1}.bmp`);
 				++coin.elapsedFrames;
 			}
@@ -340918,6 +345275,7 @@ var init_QuadSkillEffects = __esmMin((() => {
 			this.coins.length = 0;
 		}
 	};
+	/** the tilts (degrees from the ground) of the map chain's five bands */
 	CHAIN_TILTS = [
 		25,
 		50,
@@ -340925,6 +345283,12 @@ var init_QuadSkillEffects = __esmMin((() => {
 		120,
 		165
 	];
+	/**
+	* The map's chains : five bands (tilted 25, 50, 95, 120 and 165 degrees) of six rings each,
+	* 60 degrees apart, 14 units out and 14 up, of 21 segments of hero_005.tga 20 units wide (the first only starts
+	* the edge), each band drawn twice: once darkening, then brightening at alpha 255 that fades out 3 a tick from
+	* the 251st tick of every 600 and back in after. Every ring turns a degree a tick.
+	*/
 	MapChain = class extends CEffect {
 		constructor() {
 			super(0);
@@ -341001,7 +345365,7 @@ var init_QuadSkillEffects = __esmMin((() => {
 				rotation.MakeYRotation(facingCamera());
 				assignStruct(segment.transform, rotation);
 				const column = segment.columnIndex;
-				const at = toInt(f32$17(Math.imul(toInt(f32$17(segment.angleParameter / 20)), column) + segment.angle)) % 360;
+				const at = toInt$1(f32$17(Math.imul(toInt$1(f32$17(segment.angleParameter / 20)), column) + segment.angle)) % 360;
 				const tilt = segment.phaseParameter;
 				const centerX = f32$17(f32$17(sin$2(tilt) * segment.scale) * cos$2(at));
 				const centerZ = f32$17(f32$17(segment.scale * cos$2(tilt)) * cos$2(at));
@@ -341065,12 +345429,21 @@ var init_SwirlSkillEffects = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f32$16 = Math.fround;
+	/** pi as the client's float holds it */
 	PI$12 = 3.141592025756836;
+	/** cosine and sine of whole degrees, from the client's tables */
 	cos$1 = (degrees) => g_angleTables[1508 + degrees];
 	sin$1 = (degrees) => g_angleTables[786 + degrees];
+	/** degrees to the client's float radians */
 	radians$2 = (degrees) => f32$16(f32$16(degrees / 180) * PI$12);
+	/** a random whole number below the range (the client's rand() is never negative) */
 	random$2 = (range) => rand$3() % range;
+	/** the camera's pitch, in the client's float radians */
 	cameraPitch$1 = () => radians$2(g_modeMgr.GetGameMode().camera.camera.pitch);
+	/**
+	* What a heal's kinds of columns are: texture, height (or 'random': 40 to 59 for both rows; 'stepped': 40, then 40
+	* to 59), whether its rows start at a random angle, its scale (a row's step and the base), colour and life.
+	*/
 	HEAL_COLUMNS = [
 		[
 			"ring_white",
@@ -341181,6 +345554,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			60
 		]
 	];
+	/** the heal's cones by kind: texture, height, scale (step, base), tilt off 50 and 48 degrees, colour and life */
 	HEAL_CONES = {
 		0: [
 			"ring_white",
@@ -341231,6 +345605,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			40
 		]
 	};
+	/** the sparks' kinds: their scale (a random step of up to 10 or 40 tenths, and the base), rise, colour if not white */
 	HEAL_SPARKS = {
 		0: [
 			10,
@@ -341283,6 +345658,10 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			]
 		]
 	};
+	/**
+	* What each heal adds: its columns and cones on the first tick (and Heal4's second ones on the next), its sparks
+	* every few ticks until a tick ([kind, last tick, every, on]).
+	*/
 	HEAL_SPAWNS = {
 		[EF.EF_HEAL]: {
 			columns: [4],
@@ -341360,6 +345739,12 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			]]
 		}
 	};
+	/**
+	* The heals , 100 ticks: two rows of 21 strips round the character (the column), waving up and down
+	* as they rise over the first 90 ticks, fading in to 180 over 16 ticks and out 2 a tick once their life is over;
+	* for some a leaning cone of two rows more; and four pok1.tga sparks at a time drifting up, turning to the camera
+	* (twinkling to pok3.tga on their way, but for EF_HEAL's).
+	*/
 	Heal = class extends CEffect {
 		constructor() {
 			super(0);
@@ -341514,7 +345899,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			let height = f32$16(f32$16(f32$16(strip.speedParameter * .25) * sin$1(wave)) + f32$16(strip.speedParameter * .75));
 			if (age <= 90) height = f32$16(height * sin$1(age));
 			height = Math.max(height, 0);
-			const angle = toInt(f32$16(Math.imul(toInt(f32$16(strip.angleParameter / 20)), segment) + strip.angle)) % 360;
+			const angle = toInt$1(f32$16(Math.imul(toInt$1(f32$16(strip.angleParameter / 20)), segment) + strip.angle)) % 360;
 			const tilt = strip.phaseParameter;
 			const reach = f32$16(height * cos$1(tilt));
 			const foot = {
@@ -341551,8 +345936,8 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			spark.offsetY = f32$16(spark.offsetY - spark.animationParameter);
 			if (g_modeMgr.GetGameMode().MapName() === "ecl_fild01.rsw" && spark.alpha > 100) spark.alpha = 100;
 			const camera = g_modeMgr.GetGameMode().camera.camera;
-			const yaw = 360 - toInt(camera.yaw);
-			const pitch = (450 - toInt(camera.pitch)) % 360;
+			const yaw = 360 - toInt$1(camera.yaw);
+			const pitch = (450 - toInt$1(camera.pitch)) % 360;
 			const corners = [];
 			for (let i = 0; i < 4; ++i) {
 				const at = (spark.angleParameter + i * 90) % 360;
@@ -341612,6 +345997,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			}
 		}
 	};
+	/** the light spheres' colours by id: the ball's, and the rays' two (either at random) */
 	SPHERE_COLORS = {
 		[EF.EF_LIGHTSPHERE_SUN]: [
 			[
@@ -341678,6 +346064,12 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			255
 		]
 	];
+	/**
+	* The light spheres : four thunder_center.bmp balls (3.5 units, 10 up) pulsing 5% bigger and
+	* smaller, fading in a step a tick for 300 ticks and out after; and 640 thin white02.bmp rays (alpha 40) from the
+	* ball's middle, each at its own random angle and pitch, two crossed sets, growing 2% a tick to 10 units and
+	* waving in and out, fading from tick 500. It lasts while any of them shows.
+	*/
 	LightSphere = class extends CEffect {
 		constructor() {
 			super(0);
@@ -341731,7 +346123,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 				ball.position.y = this.position[1];
 				ball.position.z = this.position[2];
 				ball.alpha = ball.elapsedFrames < 300 ? Math.min(ball.alpha + 1, 255) : Math.max(ball.alpha - 1, 0);
-				const spin = (toInt(ball.animationParameters[0]) + 2) % 360;
+				const spin = (toInt$1(ball.animationParameters[0]) + 2) % 360;
 				ball.animationParameters[0] = spin;
 				const scale = f32$16(f32$16(f32$16(ball.scale * sin$1(spin)) * .05000000074505806) + ball.scale);
 				const rotation = new Matrix();
@@ -341757,7 +346149,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 				ray.angleParameter = phase;
 				const pitch = ray.phaseParameter;
 				const length = f32$16(f32$16(ray.scale * sin$1(phase)) + ray.scale);
-				const yaw = toInt(ray.angle);
+				const yaw = toInt$1(ray.angle);
 				const flat = f32$16(length * cos$1(pitch));
 				const tip = {
 					x: f32$16(flat * cos$1(yaw)),
@@ -341799,6 +346191,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			this.rays.length = 0;
 		}
 	};
+	/** the hit's textures by id (Jupitel Thunder's hit, Thunder Plasma Blast's; Jupitel Thunder level 2's) */
 	PLASMA_HIT = [
 		"thunder_plazma_blast_a",
 		"thunder_plazma_blast_b",
@@ -341817,6 +346210,12 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			"twirl_soft"
 		]
 	};
+	/**
+	* Thunder Plasma Blast's hit: after 10 ticks, a 7.5 unit flash 5 units up, facing the camera's
+	* pitch, a texture a tick through thunder_plazma_blast_a and _b and thunder_ball_d to _f, for as long as its actor
+	* is there. Under the other ids, a spark (thunder_pang.bmp, or pokjuk_d.bmp) growing 2.5 units a tick for 10 ticks
+	* then waiting 10, too, for 250 ticks. The client's pool is not checked: both are always made.
+	*/
 	JupitelThunderHit = class extends CEffect {
 		constructor() {
 			super(0);
@@ -341885,6 +346284,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			this.hitEmitters.length = 0;
 		}
 	};
+	/** the storm kicks' storm colours by id (EF_STORMKICK6's by layer) */
 	STORM_COLORS = {
 		[EF.EF_STORMKICK]: [
 			50,
@@ -341917,6 +346317,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			50
 		]
 	};
+	/** how long each lasts, and how the character turns with it (degrees a tick, until a tick) */
 	STORM_LIFETIMES = {
 		[EF.EF_STORMKICK]: 100,
 		[EF.EF_STORMKICK1]: 100,
@@ -341931,6 +346332,12 @@ var init_SwirlSkillEffects = __esmMin((() => {
 		[EF.EF_STORMKICK8]: [30, 47],
 		[EF.EF_STORMKICK1]: [14, 50]
 	};
+	/**
+	* The storm kicks : ten storm2.tga squares (but for EF_STORMKICK8) in a whirl, each lower ring
+	* 45 degrees on and tighter, turning 3 to 5 degrees a tick (fading in 40 ticks, out after 60); and two layers of
+	* four rings of 21 cloud11.tga strips, 90 degrees apart, turning 5 degrees a tick and opening out, fading in and
+	* out, growing after 12 ticks. EF_STORMKICK and EF_STORMKICK8 spin the character 30 degrees a tick for 48 ticks.
+	*/
 	StormKick = class extends CEffect {
 		constructor() {
 			super(0);
@@ -342015,7 +346422,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 				const height = f32$16(f32$16(index * storm.animationParameters[0]) - storm.animationParameter);
 				let radius = storm.speedParameter;
 				for (let step = 1; step <= index; ++step) radius = f32$16(radius - f32$16(f32$16(2.200000047683716 - f32$16(step * .20000000298023224)) * storm.scale));
-				const start = toInt(f32$16(index * 45 + storm.angle)) % 360;
+				const start = toInt$1(f32$16(index * 45 + storm.angle)) % 360;
 				const corners = [
 					1,
 					2,
@@ -342062,13 +346469,13 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			if (storm.elapsedFrames > 60 && this.id !== EF.EF_STORMKICK7) alpha = Math.max(alpha - 1, 0);
 			if (storm.elapsedFrames <= 40) ++alpha;
 			storm.alpha = alpha;
-			storm.angle = toInt(f32$16(storm.angle - (random$2(3) + 3))) % 360;
+			storm.angle = toInt$1(f32$16(storm.angle - (random$2(3) + 3))) % 360;
 			const turn = new Matrix();
 			turn.MakeYRotation(radians$2(storm.angle));
 			assignStruct(storm.transform, turn);
 		}
 		advanceCloud(cloud) {
-			const turned = toInt(f32$16(cloud.angle + 5)) % 360;
+			const turned = toInt$1(f32$16(cloud.angle + 5)) % 360;
 			const spread = Math.min(cloud.angleParameter + 3, 180);
 			cloud.angleParameter = spread;
 			const age = cloud.elapsedFrames;
@@ -342078,7 +346485,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			else if (age < 12) ++cloud.alpha;
 			if (age > 12) cloud.scale = f32$16(cloud.scale + .10000000149011612);
 			const segment = cloud.columnIndex;
-			const angle = toInt(f32$16(Math.imul(toInt(f32$16(spread / 20)), segment) + turned)) % 360;
+			const angle = toInt$1(f32$16(Math.imul(toInt$1(f32$16(spread / 20)), segment) + turned)) % 360;
 			const tilt = cloud.phaseParameter;
 			const horizontal = f32$16(cloud.animationParameter * cos$1(tilt));
 			const inner = {
@@ -342134,7 +346541,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 					if (storm.animationParameters[1] === 0) {
 						const alpha = storm.alpha;
 						storm.destinationBlend = 6;
-						storm.alpha = toInt(alpha / 3);
+						storm.alpha = toInt$1(alpha / 3);
 						storm.Render(0, 0, 1, 0, 1, 0, 1);
 						storm.alpha = alpha;
 					} else {
@@ -342186,13 +346593,20 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f32$15 = Math.fround;
+	/** pi as the client's float holds it */
 	PI$11 = 3.141592025756836;
+	/** cosine and sine of whole degrees, from the client's tables */
 	cos = (degrees) => g_angleTables[1508 + degrees];
 	sin = (degrees) => g_angleTables[786 + degrees];
+	/** degrees to the client's float radians */
 	radians$1 = (degrees) => f32$15(f32$15(degrees / 180) * PI$11);
+	/** a random whole number below the range (the client's rand() is never negative) */
 	random$1 = (range) => rand$3() % range;
+	/** the camera's pitch, in the client's float radians */
 	cameraPitch = () => radians$1(g_modeMgr.GetGameMode().camera.camera.pitch);
+	/** the item images' folder (유저인터페이스\item\) */
 	ITEM = "À¯ÀúÀÎÅÍÆäÀÌ½º\\item\\";
+	/** what each thrown item looks like: its image and how it starts (see ThrowItem.dress) */
 	THROWN = {
 		[EF.EF_THROWITEM]: ["bottle", `${ITEM}\xba\xf3\xba\xb4.bmp`],
 		[EF.EF_THROWITEM2]: ["potion", `${ITEM}\xba\xf3\xc6\xf7\xbc\xc7\xba\xb4.bmp`],
@@ -342219,6 +346633,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 		[EF.EF_THROW_MULTIPLE_COIN]: ["coin"],
 		[EF.EF_KAIHOU]: ["charm"]
 	};
+	/** the potions' colours by the effect's argument (1 to 6) */
 	POTION_COLORS = [
 		null,
 		[
@@ -342252,6 +346667,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			255
 		]
 	];
+	/** the charms' images by the thrower's kind of charm (1 to 4) */
 	CHARMS = [
 		null,
 		"effect\\WaterOrb.bmp",
@@ -342259,6 +346675,12 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 		"effect\\FireOrb.bmp",
 		"effect\\LightningOrb.bmp"
 	];
+	/**
+	* The thrown items (the thrown item effect): from the thrower (or 8 units off) to the target, each thrown thing (eight
+	* kunai fanned round for Happo Kunai, ten coins, or one per charm) flies at its speed with an arc (30 units high
+	* for bottles and potions, 10 for stones and coins, 1 for the rest), turning 45 degrees a tick, its trail of three
+	* copies a tick behind and fainter; once there it fades 20 a tick. Happo Kunai spins the thrower as well.
+	*/
 	ThrowItem = class extends CEffect {
 		constructor() {
 			super(0);
@@ -342417,7 +346839,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			const deltaX = f32$15(this.sourcePosition[0] - this.position[0]);
 			const deltaZ = f32$15(this.sourcePosition[2] - this.position[2]);
 			this.heightDelta = f32$15(this.sourcePosition[1] - this.position[1]);
-			item.phaseParameter = toInt16(toUint16(toInt(DirectionAngle(deltaX, deltaZ))) + (this.id === EF.EF_THROW_HAPPOKUNAI ? toUint16(Math.imul(toInt16(toInt(360 / this.projectileCount)), toInt16(item.rowIndex))) : 0)) % 360;
+			item.phaseParameter = toInt16(toUint16(toInt$1(DirectionAngle(deltaX, deltaZ))) + (this.id === EF.EF_THROW_HAPPOKUNAI ? toUint16(Math.imul(toInt16(toInt$1(360 / this.projectileCount)), toInt16(item.rowIndex))) : 0)) % 360;
 			const distance = f32$15(Math.sqrt(f32$15(f32$15(deltaZ * deltaZ) + f32$15(deltaX * deltaX))));
 			item.animationParameter = distance;
 			for (let step = 0; step < 100; ++step) if (f32$15(step * item.speedParameter) > distance) {
@@ -342453,7 +346875,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 		}
 		/** a tick of its flight: the thing itself turns and moves on; a trail copy takes the place the one before had */
 		fly(item) {
-			if (item.columnIndex === 0) item.angle = toInt(f32$15(item.angle + 45)) % 360;
+			if (item.columnIndex === 0) item.angle = toInt$1(f32$15(item.angle + 45)) % 360;
 			else {
 				this.trailAlpha -= item.columnIndex !== 1 ? 25 : 150;
 				item.alpha = this.trailAlpha;
@@ -342471,7 +346893,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 				item.offsetX = f32$15(f32$15(item.speedParameter * cos(heading)) + item.offsetX);
 				item.offsetY = f32$15(rise + item.offsetY);
 				item.offsetZ = f32$15(f32$15(item.speedParameter * sin(heading)) + item.offsetZ);
-				height = f32$15(sin(-toInt(f32$15(progress * -180))) * this.arcHeight);
+				height = f32$15(sin(-toInt$1(f32$15(progress * -180))) * this.arcHeight);
 			}
 			this.trail = {
 				x: item.offsetX,
@@ -342495,7 +346917,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			assignStruct(item.transform, transform);
 			if (this.id === EF.EF_THROW_HAPPOKUNAI && item.rowIndex === 0 && item.columnIndex === 0) {
 				const thrower = FindRenderObject(this.actor);
-				if (thrower !== null) thrower.render.angle = toInt(f32$15(thrower.render.angle + 45)) % 360;
+				if (thrower !== null) thrower.render.angle = toInt$1(f32$15(thrower.render.angle + 45)) % 360;
 			}
 		}
 		Render() {
@@ -342506,6 +346928,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			this.particles.length = 0;
 		}
 	};
+	/** the random option glows' colours by id (and the drop glows', which share the class) */
 	OPTION_COLORS = {
 		[EF.EF_DROPITEM_PINK]: [
 			255,
@@ -342538,6 +346961,11 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			0
 		]
 	};
+	/**
+	* The random option glows: three rings of 22 alpha_down.tga strips round an item on the ground
+	* (alpha 50, 40 and 30, starting 120 degrees apart), each a wave of strips rising to 100, 90 and 80 units and
+	* leaning out, turning 3, 4 and 5 degrees a tick; while the item is on the ground.
+	*/
 	RandomOpt = class extends CEffect {
 		constructor() {
 			super(0);
@@ -342578,12 +347006,12 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 					strip.speedParameter = f32$15(100 - f32$15(ring * 10));
 					strip.scale = f32$15(f32$15(ring * .20000000298023224) + .5);
 				}
-				strip.phaseParameter = toInt(f32$15(f32$15(ring * .5) + 90));
+				strip.phaseParameter = toInt$1(f32$15(f32$15(ring * .5) + 90));
 				strip.animationParameter = 0;
 				strip.InitParticleQuad(strip.vertices);
 				this.particles.push(strip);
 				const height = f32$15(sin(column * 9) * strip.speedParameter);
-				const angle = toInt(f32$15(Math.imul(toInt(f32$15(strip.angleParameter / 20)), column) + strip.angle)) % 360;
+				const angle = toInt$1(f32$15(Math.imul(toInt$1(f32$15(strip.angleParameter / 20)), column) + strip.angle)) % 360;
 				const reach = f32$15(height * cos(strip.phaseParameter));
 				const foot = {
 					x: f32$15(strip.scale * cos(angle)),
@@ -342619,7 +347047,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 				strip.position.x = this.position[0];
 				strip.position.y = this.position[1];
 				strip.position.z = this.position[2];
-				const angle = toInt(f32$15(f32$15(strip.rowIndex + strip.angle) + 3));
+				const angle = toInt$1(f32$15(f32$15(strip.rowIndex + strip.angle) + 3));
 				strip.angle = angle;
 				const turn = new Matrix();
 				turn.MakeYRotation(radians$1(angle));
@@ -342639,6 +347067,14 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 		}
 	};
 	CLOUD_KILL = "effect\\new_cloud_kill\\";
+	/**
+	* The new Cloud Kill (the new Cloud Kill effect), while its actor lives, every 5 seconds over again: a circle
+	* (ef_cloud_circle.tga, 20 units) flat on the ground turning a degree a tick and fading over 60 ticks; a hundred
+	* puffs (ef_cloud_kill.tga's third row) on a circle 18 units out, rising and shrinking as they fade; 30 smoke
+	* clouds (its first row) and 30 wisps of mist (its third row, first frame) billowing up from near the middle,
+	* each fading in to its own alpha and out again, then starting over; and a lightning cloud
+	* (ef_comm_lightning_cloud.tga's four frames) 10 units up flashing at random.
+	*/
 	NewCloudKill = class extends CEffect {
 		constructor() {
 			super(0);
@@ -342820,8 +347256,8 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			for (const circle of this.circleEmitters) {
 				if (circlesOver) this.resetCircle(circle);
 				if (circle.elapsedFrames !== 0) {
-					const angle = toInt(f32$15(circle.angle + 1)) % 360;
-					circle.alpha = toInt(f32$15(circle.elapsedFrames * 4.25));
+					const angle = toInt$1(f32$15(circle.angle + 1)) % 360;
+					circle.alpha = toInt$1(f32$15(circle.elapsedFrames * 4.25));
 					circle.angle = angle;
 					this.turn(circle, angle, 1.570796012878418);
 					circle.position.x = this.position[0];
@@ -342841,7 +347277,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 				}
 				puff.scale = f32$15(puff.scale - f32$15(puff.scale / puff.alpha));
 				this.rise(puff);
-				puff.angle = toInt(f32$15(puff.angle + 1)) % 360;
+				puff.angle = toInt$1(f32$15(puff.angle + 1)) % 360;
 				this.turn(puff, puff.angle, cameraPitch());
 			}
 			if (puffsOver) this.cloudResetTime = timeGetTime() | 0;
@@ -342877,7 +347313,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			}
 			for (const lightning of this.lightningEmitters) if (lightning.animationState > 0) {
 				const column = lightning.frameIndex % 2;
-				const row = toInt(lightning.frameIndex / 2);
+				const row = toInt$1(lightning.frameIndex / 2);
 				lightning.Render(0, f32$15(row * .5), f32$15((row + 1) * .5), f32$15(column * .5), f32$15((column + 1) * .5), 0, 1);
 			}
 			for (const mist of this.mistEmitters) if (mist.elapsedFrames > 0) mist.Render(0, .5, .75, 0, .25, 0, 1);
@@ -342895,6 +347331,13 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			}
 		}
 	};
+	/**
+	* The footprints (the footprint effect): the images, size, alpha, how long they last and the stride the hotkey script
+	* gives for the instance (GetFootprintPngFile, GetFootprintPngScale, GetFootprintPngAplha, GetFootprintPngDuration,
+	* GetFootprintStride); at every stride the character walks, a print, left then right, laid flat along the way it
+	* walked on the ground (no more than 5 units above the last print), fading to nothing over its life. Hidden on
+	* other characters when the option to hide their effects is on.
+	*/
 	Footprint = class extends CEffect {
 		constructor() {
 			super(0);
@@ -342994,7 +347437,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 					FreeParticle(print);
 					return false;
 				}
-				print.alpha = toInt(Math.max(f32$15(print.alpha - print.speedParameter), 0));
+				print.alpha = toInt$1(Math.max(f32$15(print.alpha - print.speedParameter), 0));
 				++print.elapsedFrames;
 				return true;
 			});
@@ -343036,6 +347479,14 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 // src/Renderer/Effects/Client/Ez2ScreenEffectData.js
 var STR_FILES, EVENTS, ATTACHED_TO_HEAD, WHILE_ACTOR, HEAD_IDS, LOOP_IDS, RETAINED_IDS, OVERLAY_SLOW, OVERLAY_FAST, HAT_OFFSET_X, HAT_OFFSET_Y;
 var init_Ez2ScreenEffectData = __esmMin((() => {
+	/**
+	* Renderer/Effects/Client/Ez2ScreenEffectData.js
+	*
+	* The per-id data of the client's screen effect: GENERATED from the client's per-id switches, then
+	* formatted by prettier; a case that falls through has the next case's ops after its own;
+	* the cases of another shape are written out in Ez2ScreenEffect.js. Strings are in the client's code page.
+	*/
+	/** The STR files: id -> ['o' Open | 'l' Load, file], ['m', with minimum effects (229), without], ['f', only without] */
 	STR_FILES = {
 		204: ["o", "»¡°£Æ÷¼Ç.str"],
 		205: ["o", "ÁÖÈ«Æ÷¼Ç.str"],
@@ -344511,6 +348962,7 @@ var init_Ez2ScreenEffectData = __esmMin((() => {
 		2409: ["o", "crystal_impact\\crystal_impact_bottom\\crystal_impact_bottom.str"],
 		2410: ["o", "new_judex\\new_judex_target\\new_judex_target.str"]
 	};
+	/** id -> ops on the particle: ['e', frame, sound, x, y] adds an event, ['f', flags], ['s', scale], ['r', repeat] */
 	EVENTS = {
 		204: [[
 			"e",
@@ -346847,6 +351299,7 @@ var init_Ez2ScreenEffectData = __esmMin((() => {
 		2339: [["f", 13]],
 		2408: [["f", 13]]
 	};
+	/** The ids drawn attached to the head */
 	ATTACHED_TO_HEAD = [
 		1061,
 		1068,
@@ -347532,6 +351985,7 @@ var init_Ez2ScreenEffectData = __esmMin((() => {
 		2421,
 		2422
 	];
+	/** The ids kept while their character is there */
 	WHILE_ACTOR = [
 		141,
 		998,
@@ -347646,6 +352100,7 @@ var init_Ez2ScreenEffectData = __esmMin((() => {
 		2389,
 		2403
 	];
+	/** The hat effects attached to the head (and every id from EF_HAT_EFFECT_BASE) */
 	HEAD_IDS = [
 		1012,
 		1034,
@@ -347664,6 +352119,7 @@ var init_Ez2ScreenEffectData = __esmMin((() => {
 		1093,
 		1095
 	];
+	/** The ids that loop */
 	LOOP_IDS = [
 		998,
 		1090,
@@ -347686,6 +352142,7 @@ var init_Ez2ScreenEffectData = __esmMin((() => {
 		1264,
 		1265
 	];
+	/** The ids that loop and are kept */
 	RETAINED_IDS = [
 		1362,
 		1412,
@@ -347774,6 +352231,7 @@ var init_Ez2ScreenEffectData = __esmMin((() => {
 		2389,
 		2403
 	];
+	/** The enchant UI effects darkening the screen by 2 alpha a frame */
 	OVERLAY_SLOW = [
 		1607,
 		2311,
@@ -347785,11 +352243,13 @@ var init_Ez2ScreenEffectData = __esmMin((() => {
 		2318,
 		2319
 	];
+	/** The rune effects darkening it by 16 a frame */
 	OVERLAY_FAST = [
 		2395,
 		2396,
 		2399
 	];
+	/** The hat effect's x offset: id -> the offset to the right */
 	HAT_OFFSET_X = {
 		1035: 5,
 		1036: 5,
@@ -347812,6 +352272,7 @@ var init_Ez2ScreenEffectData = __esmMin((() => {
 		1488: -1,
 		1489: -1
 	};
+	/** The hat effect's y offset: id -> added to the name height */
 	HAT_OFFSET_Y = {
 		1035: 5,
 		1119: 5,
@@ -348347,7 +352808,7 @@ function hatOffsetY(id, actor) {
 	if (id >= EF.EF_HAT_EFFECT_BASE) ignored = askHat("IsIgnoredRidingState_Include_AttachedToHead", "d>b", id - EF.EF_HAT_EFFECT_BASE, false);
 	else if (id === EF.EF_NEW_D_MACHINE) ignored = true;
 	let height = 0;
-	if (actor) height = ignored == true ? 18 : toInt(actor.GetNameHeight());
+	if (actor) height = ignored == true ? 18 : toInt$1(actor.GetNameHeight());
 	let offset = height + (OFFSETS_Y.get(id) || 0);
 	if (id >= EF.EF_HAT_EFFECT_BASE) offset += askHat("GetHatEfPos", "d>d", id - EF.EF_HAT_EFFECT_BASE, 0);
 	return offset - 7;
@@ -348383,6 +352844,7 @@ var init_Ez2ScreenEffect = __esmMin((() => {
 	init_Ez2ScreenEffectData();
 	f32$14 = Math.fround;
 	PI$10 = 3.141592025756836;
+	/** a table keyed by id */
 	byId = (table) => new Map(Object.entries(table).map(([id, value]) => [Number(id), value]));
 	FILES$2 = byId(STR_FILES);
 	SOUNDS$1 = byId(EVENTS);
@@ -348395,7 +352857,12 @@ var init_Ez2ScreenEffect = __esmMin((() => {
 	RETAINED = new Set(RETAINED_IDS);
 	DIM_SLOWLY = new Set(OVERLAY_SLOW);
 	DIM_FAST = new Set(OVERLAY_FAST);
+	/** the particle flags of an effect drawn before its character (1 | 4 | 8) */
 	BEFORE_CHARACTER = 13;
+	/**
+	* The generic .str effect (CEZ2STRScreenEffect): its .str (STR_FILES, or the hat's) played at its character, 80
+	* units up or above its head, looping and kept while the character is there for some ids; see the module doc.
+	*/
 	Ez2ScreenEffect = class extends CEffect {
 		constructor() {
 			super(0);
@@ -348714,13 +353181,17 @@ var init_Ez2NamedEffect = __esmMin((() => {
 	init_ClientEffect();
 	init_CppRuntime();
 	f32$13 = Math.fround;
+	/** the record's flags */
 	LOOPING = 1;
 	ON_FLOOR = 2;
 	ABOVE_UI = 4;
+	/** the particle's flags for a record on the floor (RSF_ALPHA | RSF_CUSTOM_BLEND | RSF_TOPMOST) and above the interface (... | RSF_NO_DEPTH) */
 	FLOOR_FLAGS = 13;
 	ABOVE_UI_FLAGS = 517;
+	/** the effect events of AddEvent: a sound, a quake */
 	EVENT_SOUND = 0;
 	EVENT_QUAKE = 1;
+	/** a named .str of ez2streffect.bson */
 	Ez2NamedEffect = class extends CEffect {
 		constructor() {
 			super(0);
@@ -348746,7 +353217,7 @@ var init_Ez2NamedEffect = __esmMin((() => {
 				particle.m_loop = 1;
 			}
 			particle.m_delay = info.interval;
-			this.frameStep = toInt(info.interval / 16);
+			this.frameStep = toInt$1(info.interval / 16);
 			if (info.soundPath.length !== 0) this.AddEvent(EVENT_SOUND, info.soundPath, this.frameStep + 1, 0);
 			if (info.delay >= 0) this.AddEvent(EVENT_QUAKE, null, info.delay, 0);
 			if (info.flags & ON_FLOOR) particle.flags = FLOOR_FLAGS;
@@ -348833,7 +353304,7 @@ var init_Ez2NamedEffect = __esmMin((() => {
 		}
 		/** SetLifeTime(int) */
 		SetLifeTime(lifeTime) {
-			if (this.emitter) this.emitter.m_lifeTime = toInt(lifeTime);
+			if (this.emitter) this.emitter.m_lifeTime = toInt$1(lifeTime);
 		}
 		/** SetAngle(float) */
 		SetAngle(angle) {
@@ -348853,9 +353324,9 @@ var init_Ez2NamedEffect = __esmMin((() => {
 		}
 		/** SetDelay(int): the .str's delay, and the sound's frame after it */
 		SetDelay(delay) {
-			const value = toInt(delay);
+			const value = toInt$1(delay);
 			if (this.emitter) this.emitter.m_delay = value;
-			this.frameStep = toInt(value / 16);
+			this.frameStep = toInt$1(value / 16);
 			this.SetEventFrame(EVENT_SOUND, this.frameStep + 1);
 		}
 		/** from now on it lives until faded out, losing 0.05 of alpha a tick */
@@ -348893,11 +353364,17 @@ var init_MapEmitter = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f$18 = Math.fround;
+	/** a tick, in seconds */
 	TICK = f$18(1 / 60);
+	/** the alpha a particle gains or loses in a tick */
 	FADE$3 = f$18(TICK * 255);
+	/** EMITRADIUS's height is measured from 10 units under the emitter */
 	SPAWN_DROP = 10;
+	/** pi as the client's float holds it */
 	PI$9 = 3.141592025756836;
+	/** the queue flags of a particle's quad: alpha blended (1) with its own blend (4) */
 	QUAD_FLAGS = 5;
+	/** a quad's corners, in its own space: top left, top right, bottom left, bottom right */
 	CORNERS$3 = [
 		[
 			-1,
@@ -348920,6 +353397,7 @@ var init_MapEmitter = __esmMin((() => {
 			1
 		]
 	];
+	/** the texture coordinates of the corners */
 	CORNER_UV = [
 		[0, 0],
 		[1, 0],
@@ -348927,6 +353405,7 @@ var init_MapEmitter = __esmMin((() => {
 		[1, 1]
 	];
 	lastOrder = 0;
+	/** One particle of an emitter. Asleep, it keeps its last state and is still drawn. */
 	EmitterParticle = class {
 		constructor(at) {
 			/** where it stands in the emitter's set: sleeping particles wake in this order */
@@ -348960,6 +353439,7 @@ var init_MapEmitter = __esmMin((() => {
 			return this.life === 0 || f$18(this.life * 60) > this.age;
 		}
 	};
+	/** The emitter's particles in the order sleeping ones wake, and how many are awake */
 	ParticleSet = class {
 		constructor() {
 			this.particles = [];
@@ -349097,12 +353577,12 @@ var init_MapEmitter = __esmMin((() => {
 		/** a tick: wake the particles due, then move every one */
 		OnProcess() {
 			if (!this.emissionStopped) {
-				const rate = f$18(toInt(RandomRange(this.rateMin, this.rateMax)) * TICK);
-				let due = toInt(rate);
+				const rate = f$18(toInt$1(RandomRange(this.rateMin, this.rateMax)) * TICK);
+				let due = toInt$1(rate);
 				const carry = f$18(f$18(rate - due) + this.emitCarry);
 				this.emitCarry = carry;
 				if (carry > 1) {
-					const whole = toInt(carry);
+					const whole = toInt$1(carry);
 					due += whole;
 					this.emitCarry = f$18(carry - whole);
 				}
@@ -349160,17 +353640,17 @@ var init_MapEmitter = __esmMin((() => {
 		}
 		/** the emitter's colour; a part given as -1 is left as it was */
 		tint(particle) {
-			const red = toInt(this.red) << 16 >> 16;
-			const green = toInt(this.green) << 16 >> 16;
-			const blue = toInt(this.blue) << 16 >> 16;
+			const red = toInt$1(this.red) << 16 >> 16;
+			const green = toInt$1(this.green) << 16 >> 16;
+			const blue = toInt$1(this.blue) << 16 >> 16;
 			if (red !== -1) particle.red = red;
 			if (green !== -1) particle.green = green;
 			if (blue !== -1) particle.blue = blue;
 		}
 		/** the alpha after a tick: rising, or falling in the last second */
 		fade(particle) {
-			if (f$18(f$18(particle.life * 60) - particle.age) < 60) return Math.max(toInt(f$18(particle.alpha - FADE$3)), 0);
-			return Math.min(toInt(f$18(FADE$3 + particle.alpha)), 255);
+			if (f$18(f$18(particle.life * 60) - particle.age) < 60) return Math.max(toInt$1(f$18(particle.alpha - FADE$3)), 0);
+			return Math.min(toInt$1(f$18(FADE$3 + particle.alpha)), 255);
 		}
 		/** the particle's drift grows by its velocity; gravity changes the velocity */
 		drift(particle) {
@@ -349196,9 +353676,9 @@ var init_MapEmitter = __esmMin((() => {
 			const transform = particle.transform;
 			if (this.billboard === 1) {
 				transform.SetScale(width, height, 1);
-				transform.AppendXRotation(GetRadian(toInt(this.rotation[0])));
-				transform.AppendYRotation(GetRadian(toInt(this.rotation[1])));
-				transform.AppendZRotation(GetRadian(toInt(this.rotation[2])));
+				transform.AppendXRotation(GetRadian(toInt$1(this.rotation[0])));
+				transform.AppendYRotation(GetRadian(toInt$1(this.rotation[1])));
+				transform.AppendZRotation(GetRadian(toInt$1(this.rotation[2])));
 				transform.AppendTranslate(particle.position);
 				return;
 			}
@@ -349250,6 +353730,7 @@ var init_MapAnimatedEmitter = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
 	init_CppRuntime();
+	/** the two animations, 5 frames each */
 	ANIMATIONS = [[
 		"EFFECT\\shockwave_a.bmp",
 		"EFFECT\\shockwave_b.bmp",
@@ -349263,6 +353744,7 @@ var init_MapAnimatedEmitter = __esmMin((() => {
 		"EFFECT\\plazma_a.bmp",
 		"EFFECT\\plazma_b.bmp"
 	]];
+	/** ticks a frame shows */
 	FRAME_TICKS = 8;
 	MapAnimatedEmitter = class extends MapEmitter {
 		constructor() {
@@ -349320,18 +353802,25 @@ var init_MapSmoke = __esmMin((() => {
 	init_CppRuntime();
 	init_SpriteResource();
 	f$17 = Math.fround;
+	/** pi as the client's float holds it */
 	PI$8 = 3.141592025756836;
 	PUFFS = 4;
+	/** ticks a puff lasts before it starts again */
 	PUFF_TICKS = 50;
+	/** a puff fades over the ticks after this one */
 	FADE_FROM$1 = 34;
 	FADE_STEP = 15;
+	/** a puff hangs this far under its drifted place */
 	HANG = 9;
 	SPRITE$1 = "ÀÌÆÑÆ®\\±¼¶Ò¿¬±â.spr";
 	ACTION$1 = "ÀÌÆÑÆ®\\±¼¶Ò¿¬±â.act";
+	/** the effect queue flags of a puff (alpha blended), and its blend: source alpha, inverse source alpha */
 	PUFF_FLAGS = 1;
 	SOURCE_BLEND$9 = 5;
 	DESTINATION_BLEND$7 = 6;
+	/** each cell of a frame is drawn a little nearer than the one before it */
 	CELL_DEPTH_STEP = 9999999747378752e-21;
+	/** a quad's corners, in its own space: top left, top right, bottom left, bottom right */
 	CORNERS$2 = [
 		[
 			-1,
@@ -349354,6 +353843,7 @@ var init_MapSmoke = __esmMin((() => {
 			1
 		]
 	];
+	/** One puff of smoke */
 	Puff = class {
 		constructor(index, at) {
 			/** puffs with an index under the smoke's visible count show */
@@ -349436,7 +353926,7 @@ var init_MapSmoke = __esmMin((() => {
 			puff.alpha = 255;
 			puff.direction.MakeXRotation(f$17(f$17((Math.max(rand$3() % 30, 0) + 75) / 180) * PI$8));
 			puff.direction.AppendYRotation(f$17(f$17(Math.max(rand$3() % 360, 0) / 180) * PI$8));
-			this.visibleCount = toInt(RandomRange(1, this.puffs.length));
+			this.visibleCount = toInt$1(RandomRange(1, this.puffs.length));
 		}
 		Render() {
 			for (const puff of this.puffs) if (puff.index < this.visibleCount) this.draw(puff);
@@ -349552,7 +354042,9 @@ var init_MapMagicFloor = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f$16 = Math.fround;
+	/** pi as the client's float holds it */
 	PI$7 = 3.141592025756836;
+	/** the cosine and sine tables, a whole degree a step */
 	COSINE = 1508;
 	SINE = 786;
 	FLOOR_TEXTURES = [
@@ -349563,6 +354055,7 @@ var init_MapMagicFloor = __esmMin((() => {
 		"effect\\hero_031.tga",
 		"effect\\hero_003.tga"
 	];
+	/** degrees a tick each floor disc turns */
 	FLOOR_TURN = [
 		1,
 		1,
@@ -349574,10 +354067,12 @@ var init_MapMagicFloor = __esmMin((() => {
 	CLOUD_TEXTURE = "effect\\cloud11.tga";
 	RINGS$3 = 4;
 	SEGMENTS$1 = 21;
+	/** the effect queue flags of every quad (alpha blended, depth tested), and the blends */
 	FLAGS$2 = 5;
 	SOURCE_ALPHA = 5;
 	ONE = 2;
 	DESTINATION_ALPHA = 7;
+	/** a quad's corners before it is shaped: top left, top right, bottom left, bottom right */
 	UNIT_QUAD$1 = [
 		[
 			-1,
@@ -349600,6 +354095,7 @@ var init_MapMagicFloor = __esmMin((() => {
 			1
 		]
 	];
+	/** a quad of the floor: a disc or a cloud segment */
 	Piece = class {
 		constructor(at, texture) {
 			this.position = vec3$3(at.x, at.y, at.z);
@@ -349626,6 +354122,7 @@ var init_MapMagicFloor = __esmMin((() => {
 			for (const vertex of this.primitive.quad) resetVertex(vertex);
 		}
 	};
+	/** one of the six discs */
 	Disc = class extends Piece {
 		constructor(at, index) {
 			super(at, FLOOR_TEXTURES[index]);
@@ -349635,6 +354132,7 @@ var init_MapMagicFloor = __esmMin((() => {
 			this.transform = new Matrix();
 		}
 	};
+	/** one segment of a ring of cloud */
 	Segment$1 = class extends Piece {
 		constructor(at, segment, angle, tilt, height, scale) {
 			super(at, CLOUD_TEXTURE);
@@ -349724,7 +354222,7 @@ var init_MapMagicFloor = __esmMin((() => {
 		}
 		/** a disc turns, lying flat */
 		turn(disc) {
-			let angle = toInt(f$16(disc.angle + FLOOR_TURN[disc.index]));
+			let angle = toInt$1(f$16(disc.angle + FLOOR_TURN[disc.index]));
 			if (angle >= 360) angle -= 360;
 			else if (angle < 0) angle += 360;
 			disc.angle = angle;
@@ -349733,7 +354231,7 @@ var init_MapMagicFloor = __esmMin((() => {
 		}
 		/** a segment's ring turns and spreads, its alpha follows its cycle, and it is stretched to the last one */
 		shape(segment) {
-			segment.angle = toInt(f$16(segment.angle + 5)) % 360;
+			segment.angle = toInt$1(f$16(segment.angle + 5)) % 360;
 			segment.spread = Math.min(segment.spread + 3, 180);
 			const phase = segment.ticks % 300;
 			let alpha = segment.alpha;
@@ -349742,7 +354240,7 @@ var init_MapMagicFloor = __esmMin((() => {
 			if (phase < 12) ++alpha;
 			segment.alpha = alpha;
 			const tables = g_angleTables;
-			const angle = toInt(f$16(Math.imul(toInt(f$16(segment.spread / 20)), segment.segment) + segment.angle)) % 360;
+			const angle = toInt$1(f$16(Math.imul(toInt$1(f$16(segment.spread / 20)), segment.segment) + segment.angle)) % 360;
 			const out = tables[COSINE + segment.tilt];
 			const up = tables[SINE + segment.tilt];
 			const cosine = tables[COSINE + angle];
@@ -349840,13 +354338,16 @@ var init_MapEvilsPaw = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f$15 = Math.fround;
+	/** pi as the client's float holds it */
 	PI$6 = 3.141592025756836;
 	TEXTURES$3 = [];
 	for (let set = 1; set <= 2; ++set) for (let frame = 1; frame <= 10; ++frame) TEXTURES$3.push(`effect\\${set}-${frame}.tga`);
+	/** the effect queue flags (alpha blended, depth tested) and the blend: source alpha, inverse source alpha */
 	FLAGS$1 = 5;
 	SOURCE_BLEND$8 = 5;
 	DESTINATION_BLEND$6 = 6;
 	COLOR$2 = 0xffffffff;
+	/** the quad's corners in its own space: top left, top right, bottom left, bottom right, and their UVs */
 	CORNERS$1 = [
 		[
 			-1,
@@ -349994,11 +354495,15 @@ var init_MapWind = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	f$14 = Math.fround;
+	/** pi as the client's float holds it */
 	PI$5 = 3.141592025756836;
 	SEGMENTS = 21;
+	/** the effect queue flags of every quad (alpha blended, depth tested) */
 	FLAGS = 5;
+	/** a particle's blend when the script turns the wind's off (-1): source alpha / one */
 	DEFAULT_SOURCE_BLEND = 5;
 	DEFAULT_DESTINATION_BLEND = 2;
+	/** a quad's corners before it is shaped: top left, top right, bottom left, bottom right */
 	UNIT_QUAD = [
 		[
 			-1,
@@ -350021,6 +354526,7 @@ var init_MapWind = __esmMin((() => {
 			1
 		]
 	];
+	/** one segment of a ring */
 	Segment = class {
 		constructor(wind, ring, segment, angle, alpha) {
 			this.segment = segment;
@@ -350234,6 +354740,7 @@ var init_ClientEffectRenderer = __esmMin((() => {
 	init_RagEffectRenderer();
 	init_PrimRenderQueue();
 	MAX_CATCH_UP$3 = 4;
+	/** the effects ticked this frame, drawn by afterRender (drawTicked) */
 	_ticked = /* @__PURE__ */ new Set();
 	ClientEffectRenderer = class {
 		/**
@@ -350307,6 +354814,10 @@ var init_ClientEffectRenderer = __esmMin((() => {
 	};
 	/** before EffectManager adds the first one (it reads this then): see init */
 	ClientEffectRenderer.renderBeforeEntities = true;
+	/**
+	* Effects of the family spawned on no actor and ticked together: a map's new clouds (the map's clouds),
+	* hundreds of clouds, through one EffectManager entry
+	*/
 	ClientEffectGroupRenderer = class extends ClientEffectRenderer {
 		/**
 		* @param {object} Params EffectManager parameters: Inst.effects, the spawned effects; Inst.startTick
@@ -350752,6 +355263,101 @@ var init_JobClassification = __esmMin((() => {
 	]);
 }));
 // src/DB/Effects/HatEffectLoader.js
+function toInt(value, fallback) {
+	if (value === void 0 || value === null || value === "") return fallback;
+	const num = Number(value);
+	return Number.isFinite(num) ? Math.trunc(num) | 0 : fallback;
+}
+function toNumber(value, fallback) {
+	if (value === void 0 || value === null || value === "") return fallback;
+	const num = Number(value);
+	return Number.isFinite(num) ? num : fallback;
+}
+function isDefined(value) {
+	return value !== void 0 && value !== null;
+}
+function safeUnmount$1(name) {
+	try {
+		lua.unmountFile(name);
+	} catch (_err) {}
+}
+/** wasmoon gives Lua strings as bytes in the client's codepage */
+function luaString$2(value) {
+	if (value === void 0 || value === null) return "";
+	return typeof value === "string" ? value : CodepageManager.decode(value);
+}
+function loadFile$2(path) {
+	return new Promise((resolve, reject) => Client.loadFile(path, resolve, reject));
+}
+async function runBuffer(name, buffer) {
+	const bytes = LuaModuleLoader.normalizeBuffer(buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : buffer);
+	lua.mountFile(name, bytes);
+	try {
+		await lua.doFile(name);
+	} finally {
+		safeUnmount$1(name);
+	}
+}
+function clearLuaHatGlobals() {
+	try {
+		lua.doStringSync(`
+			hatEffectTable = nil
+			FootPrintEffectTable = nil
+			effectHatItemTable = nil
+			HatEFID = nil
+			MessageBox = nil
+			__extractHatEffectData = nil
+			collectgarbage("collect")
+		`);
+	} catch (_err) {}
+}
+/**
+* Populate the in-memory JS tables from parsed/cached plain JS objects.
+*
+* @param {object|null} data
+*/
+function applyHatEffectData(data) {
+	hatEffectTable.clear();
+	footPrintEffectTable.clear();
+	effectHatItemSet.clear();
+	callResultCache.clear();
+	if (data && typeof data === "object") {
+		const hats = data.hatEffectTable;
+		if (hats && typeof hats === "object") for (const [key, entry] of Object.entries(hats)) {
+			const id = Number(key);
+			if (Number.isFinite(id) && entry && typeof entry === "object") hatEffectTable.set(id, entry);
+		}
+		const footprints = data.footPrintEffectTable;
+		if (footprints && typeof footprints === "object") for (const [key, entry] of Object.entries(footprints)) {
+			const id = Number(key);
+			if (Number.isFinite(id) && entry && typeof entry === "object") footPrintEffectTable.set(id, entry);
+		}
+		const itemIds = data.effectHatItemTable;
+		if (Array.isArray(itemIds)) for (let i = 0; i < itemIds.length; ++i) {
+			const itemId = Number(itemIds[i]);
+			if (Number.isFinite(itemId)) effectHatItemSet.add(itemId);
+		}
+		else if (itemIds && typeof itemIds === "object") for (const val of Object.values(itemIds)) {
+			const itemId = Number(val);
+			if (Number.isFinite(itemId)) effectHatItemSet.add(itemId);
+		}
+	}
+	hatScriptLoaded = true;
+}
+/**
+* Clear loaded hat effect tables and reset loader state (e.g. on server switch).
+* Keeps the callback queue closed so packets arriving when Lua loading is skipped
+* do not accumulate closures in memory.
+*/
+function resetHatEffectInfo() {
+	loadGeneration++;
+	hatEffectTable.clear();
+	footPrintEffectTable.clear();
+	effectHatItemSet.clear();
+	callResultCache.clear();
+	hatScriptLoaded = false;
+	waiting = null;
+}
 /**
 * "hatEffectTable" has the id: the client gives each of
 * them the hat screen effect (id + EF_HAT_EFFECT_BASE)
@@ -350760,10 +355366,10 @@ var init_JobClassification = __esmMin((() => {
 * @return {boolean}
 */
 function isHatEffect(id) {
-	return hatEffectKeys.has(Number(id));
+	return hatEffectTable.has(Number(id));
 }
 /**
-* Runs the callback once HatEffect_F is loaded (or has failed to): now if it is, else when the load
+* Runs the callback once hat effects are loaded (or have failed to): now if loaded, else when the load
 * ends. A ZC_EQUIPMENT_EFFECT can come in on login before it is.
 *
 * @param {function} callback
@@ -350772,154 +355378,399 @@ function whenHatScriptLoaded(callback) {
 	if (waiting) waiting.push(callback);
 	else callback();
 }
-/**
-* A Lua call (name, "inputs>outputs", inputs...) on HatEffect_F
-*
-* @param {string} name
-* @param {string} format the inputs' and outputs' types: d integer, l number, s string, b boolean
-* @param {Array<number|string>} inputs
-* @return {Array|null} the results in the outputs' types (undefined where Lua gave nil); null where the
-*   function is none of these, or is not loaded. The same array for the same call: do not change it.
-*/
-function callHatScript(name, format, inputs) {
-	if (!hatScriptLoaded || !HAT_SCRIPT_FUNCTIONS.has(name)) return null;
-	const key = name + "|" + format + "|" + inputs.join(",");
-	if (answers.has(key)) return answers.get(key);
-	const answer = askHatScript(name, format, inputs);
-	answers.set(key, answer);
-	return answer;
+/** Function #0: GetHatEfResName(index) */
+function getHatEfResName(id) {
+	const entry = hatEffectTable.get(Number(id));
+	return entry && isDefined(entry.resourceFileName) ? String(entry.resourceFileName) : "";
 }
-function askHatScript(name, format, inputs) {
-	const args = inputs.map((value) => typeof value === "number" ? String(value) : JSON.stringify(String(value)));
-	if (!lua.doStringSync(`
-		if type(${name}) ~= 'function' then
-			__hatScriptResults = nil
-			return false
-		end
-		__hatScriptResults = { ${name}(${args.join(", ")}) }
-		return true
-	`)) return null;
-	const types = format.slice(format.indexOf(">") + 1);
-	const results = [];
-	for (let index = 0; index < types.length; index++) {
-		const value = lua.doStringSync(`return __hatScriptResults[${index + 1}]`);
-		results.push(value === void 0 || value === null ? void 0 : hatScriptValue(types[index], value));
+/** Function #1: GetHatEfPos(index) */
+function getHatEfPos(id) {
+	const entry = hatEffectTable.get(Number(id));
+	return entry ? toInt(entry.hatEffectPos, 0) : 0;
+}
+/** Function #2: GetHatEfPosX(index) */
+function getHatEfPosX(id) {
+	const entry = hatEffectTable.get(Number(id));
+	return entry ? toNumber(entry.hatEffectPosX, 0) : 0;
+}
+/** Function #3: GetHatEffectID(index) */
+function getHatEffectID(id) {
+	const entry = hatEffectTable.get(Number(id));
+	return entry ? toInt(entry.hatEffectID, -1) : -1;
+}
+/** Function #4: IsEffectHatItem(itemID) */
+function isEffectHatItem(itemId) {
+	return effectHatItemSet.has(Number(itemId));
+}
+/** Function #5: IsRenderBeforeCharacter(index) */
+function isRenderBeforeCharacter(id) {
+	const entry = hatEffectTable.get(Number(id));
+	if (entry && isDefined(entry.hatEffectPos)) return Boolean(entry.isRenderBeforeCharacter);
+	return false;
+}
+/** Function #6: IsIgnoredRidingState(index) */
+function isIgnoredRidingState(id) {
+	const entry = hatEffectTable.get(Number(id));
+	return entry ? Boolean(entry.isIgnoreRiding) : false;
+}
+/** Function #7: IsAdjustPositionWhenShrinkState(index) */
+function isAdjustPositionWhenShrinkState(id) {
+	const entry = hatEffectTable.get(Number(id));
+	return entry ? Boolean(entry.isAdjustPositionWhenShrinkState) : false;
+}
+/** Function #8: IsAdjustSizeWhenShrinkState(index) */
+function isAdjustSizeWhenShrinkState(id) {
+	const entry = hatEffectTable.get(Number(id));
+	return entry ? Boolean(entry.isAdjustSizeWhenShrinkState) : false;
+}
+/** Function #9: IsAttachedToHead(index) */
+function isAttachedToHead(id) {
+	const entry = hatEffectTable.get(Number(id));
+	return entry ? Boolean(entry.isAttachedHead) : false;
+}
+/** Function #10: IsIgnoredRidingState_Include_AttachedToHead(index) */
+function isIgnoredRidingStateIncludeAttachedToHead(id) {
+	const entry = hatEffectTable.get(Number(id));
+	if (!entry) return false;
+	if (entry.isAttachedHead === true) return true;
+	return Boolean(entry.isIgnoreRiding);
+}
+/** Function #11: GetIsEffectPair(index) */
+function getIsEffectPair(id) {
+	const entry = hatEffectTable.get(Number(id));
+	return entry ? Boolean(entry.isEffectPair) : false;
+}
+/** Function #12: GetEffectType(EffectID) */
+function getEffectType(id) {
+	const numId = Number(id);
+	const hat = hatEffectTable.get(numId);
+	if (hat) {
+		if (hat.isEffectPair === true) return 2;
+		if (isDefined(hat.resourceFileName)) return 0;
+		if (isDefined(hat.hatEffectID)) return 1;
 	}
-	return results;
+	const fp = footPrintEffectTable.get(numId);
+	if (fp && isDefined(fp.Type)) return toInt(fp.Type, -1);
+	return -1;
 }
-function hatScriptValue(type, value) {
+/** Function #13: GetFootprintPngFile(EffectID) */
+function getFootprintPngFile(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	if (fp && isDefined(fp.PngFile_Left) && isDefined(fp.PngFile_Right)) return ["Effect\\" + String(fp.PngFile_Left), "Effect\\" + String(fp.PngFile_Right)];
+	return ["", ""];
+}
+/** Function #14: GetFootprintPngScale(EffectID) */
+function getFootprintPngScale(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	return fp ? toNumber(fp.Scale, 5) : 5;
+}
+/** Function #15: GetFootprintPngAplha(EffectID) */
+function getFootprintPngAlpha(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	return fp ? toInt(fp.Aplha, 250) : 250;
+}
+/** Function #16: GetFootprintPngDuration(EffectID) */
+function getFootprintPngDuration(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	return fp ? toInt(fp.Duration, 10) : 10;
+}
+/** Function #17: GetFootprintStrFileBottom(EffectID) */
+function getFootprintStrFileBottom(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	if (fp && isDefined(fp.StrFile_Bottom_Left) && isDefined(fp.StrFile_Bottom_Right)) return [String(fp.StrFile_Bottom_Left), String(fp.StrFile_Bottom_Right)];
+	return ["", ""];
+}
+/** Function #18: GetFootprintStrFileTop(EffectID) */
+function getFootprintStrFileTop(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	return [isDefined(fp?.StrFile_Top_Left) ? String(fp.StrFile_Top_Left) : void 0, isDefined(fp?.StrFile_Top_Right) ? String(fp.StrFile_Top_Right) : void 0];
+}
+/** Function #19: GetFootprintStrScale(EffectID) */
+function getFootprintStrScale(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	if (fp && isDefined(fp.Scale_Bottom) && isDefined(fp.Scale_Top)) return [toNumber(fp.Scale_Bottom, .05), toNumber(fp.Scale_Top, .05)];
+	return [.05, .05];
+}
+/** Function #20: GetFootprintStrTopHeight(EffectID) */
+function getFootprintStrTopHeight(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	return fp ? toNumber(fp.Height_Top, 0) : 0;
+}
+/** Function #21: GetFootprintStride(EffectID) */
+function getFootprintStride(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	return fp ? toNumber(fp.Stride, 50) : 50;
+}
+/** Function #22: GetFootprintStrGap(EffectID) */
+function getFootprintStrGap(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	return fp ? toNumber(fp.Gap, 2) : 2;
+}
+/** Function #23: IsFootprintStrAdjustAngle(EffectID) */
+function isFootprintStrAdjustAngle(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	return fp ? Boolean(fp.IsAdjustAngle) : false;
+}
+/** Function #24: GetHatEffectExtraDoramY(index) */
+function getHatEffectExtraDoramY(id) {
+	const entry = hatEffectTable.get(Number(id));
+	return entry ? toInt(entry.hatEffectExtraDoramY, 0) : 0;
+}
+function coerceOutputType(type, value) {
 	switch (type) {
 		case "d": return Math.trunc(Number(value)) | 0;
 		case "l": return Number(value);
 		case "b": return !!value;
-		case "s": return luaString$2(value);
+		case "s": return String(value);
 		default: return value;
 	}
 }
-/** wasmoon gives Lua strings as bytes in the client's codepage */
-function luaString$2(value) {
-	return typeof value === "string" ? value : CodepageManager.decode(value);
-}
-function loadFile$2(path) {
-	return new Promise((resolve, reject) => Client.loadFile(path, resolve, reject));
-}
-async function runBuffer(name, buffer) {
-	lua.mountFile(name, buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : buffer);
-	try {
-		await lua.doFile(name);
-	} finally {
-		try {
-			lua.unmountFile(name);
-		} catch (_err) {}
+/**
+* Pure JS HatEffect_F lookup (name, "inputs>outputs", inputs...).
+*
+* @param {string} name
+* @param {string} format the inputs' and outputs' types: d integer, l number, s string, b boolean
+* @param {Array<number|string>} inputs
+* @return {Array|null} the results in the outputs' types; null where the function is unknown or not loaded.
+*   The same array is returned for the same call: do not mutate it.
+*/
+function callHatScript(name, format, inputs) {
+	const getter = Object.prototype.hasOwnProperty.call(HAT_SCRIPT_GETTERS, name) ? HAT_SCRIPT_GETTERS[name] : null;
+	if (!hatScriptLoaded || !getter) return null;
+	const arg = Array.isArray(inputs) && inputs.length > 0 ? inputs[0] : 0;
+	const key = name + "|" + format + "|" + String(arg);
+	if (callResultCache.has(key)) return callResultCache.get(key);
+	const raw = getter(arg);
+	const sep = format.indexOf(">");
+	const types = sep >= 0 ? format.slice(sep + 1) : "";
+	const results = new Array(types.length);
+	for (let index = 0; index < types.length; index++) {
+		const value = raw[index];
+		results[index] = value === void 0 || value === null ? void 0 : coerceOutputType(types[index], value);
 	}
+	Object.freeze(results);
+	callResultCache.set(key, results);
+	return results;
 }
 /**
-* Loads hateffectinfo/ into the DB Lua VM, as the client does
+* Loads hateffectinfo/ Lua tables once at startup into plain JS objects (cached via ParsedTableCache)
+* and cleans up the Lua VM immediately afterward.
 *
 * @param {string} luaPath the client's lua files folder
 * @param {function} onEnd called once loaded, or once it has failed
 */
 async function loadHatEffectInfo(luaPath, onEnd) {
-	const path = luaPath + "hateffectinfo/";
+	resetHatEffectInfo();
+	const generation = loadGeneration;
+	waiting = [];
+	const dir = luaPath + "hateffectinfo/";
 	try {
 		const loadedFiles = [];
 		for (const name of HAT_EFFECT_FILES) try {
-			const buffer = await loadFile$2(path + name);
-			loadedFiles.push({
+			const raw = await loadFile$2(dir + name);
+			if (generation !== loadGeneration) return;
+			const buffer = raw instanceof ArrayBuffer ? new Uint8Array(raw) : raw;
+			if (buffer && buffer.byteLength > 0) loadedFiles.push({
 				name,
+				path: dir + name,
 				buffer
 			});
 		} catch (error) {
 			console.warn("[HatEffect] " + name, error);
 		}
-		await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
-			lua.ctx.MessageBox = (message) => {
-				console.warn("[HatEffect] " + luaString$2(message));
-				return 1;
-			};
-			for (const { name, buffer } of loadedFiles) await runBuffer(name, buffer).catch((error) => console.warn("[HatEffect] " + name, error));
-			const keys = lua.doStringSync(`
-				local keys = {}
-				for id in pairs(hatEffectTable or {}) do
-					keys[#keys + 1] = id
-				end
-				return table.concat(keys, ',')
-			`);
-			for (const id of luaString$2(keys || "").split(",")) if (id !== "") hatEffectKeys.add(Number(id));
+		if (generation !== loadGeneration) return;
+		if (loadedFiles.length === 0) {
+			hatScriptLoaded = true;
+			return;
+		}
+		const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+			lua,
+			tableId: "hatEffectInfo",
+			sourceKey: loadedFiles.map((f) => f.path),
+			buffers: loadedFiles.map((f) => f.buffer),
+			charpage: "windows-1252",
+			parserVersion: HAT_EFFECT_PARSER_VERSION,
+			shouldCache: (data) => Boolean(data),
+			parse: async () => {
+				let extracted = null;
+				const prevMessageBox = lua.ctx.MessageBox;
+				lua.ctx.MessageBox = (message) => {
+					console.warn("[HatEffect] " + luaString$2(message));
+					return 1;
+				};
+				lua.ctx.__extractHatEffectData = (payload) => {
+					extracted = JSON.parse(luaString$2(payload));
+					return 1;
+				};
+				try {
+					for (const { name, buffer } of loadedFiles) await runBuffer(name, buffer).catch((error) => console.warn("[HatEffect] " + name, error));
+					lua.doStringSync(EXTRACT_HAT_TABLES_LUA);
+				} finally {
+					clearLuaHatGlobals();
+					if (prevMessageBox !== void 0) lua.ctx.MessageBox = prevMessageBox;
+					else delete lua.ctx.MessageBox;
+					delete lua.ctx.__extractHatEffectData;
+				}
+				return extracted;
+			}
 		});
-		hatScriptLoaded = true;
+		if (generation !== loadGeneration) return;
+		if (fromCache) console.log("Loaded \"" + dir + "hateffectinfo.lub\" from parsed cache.");
+		applyHatEffectData(parsed);
 	} catch (error) {
 		console.error("[HatEffect] load error", error);
 	} finally {
-		const callbacks = waiting;
-		waiting = null;
-		for (const callback of callbacks) callback();
+		if (generation === loadGeneration) {
+			const callbacks = waiting;
+			waiting = null;
+			if (callbacks) for (const callback of callbacks) callback();
+		}
 		if (typeof onEnd === "function") onEnd();
 	}
 }
-var HAT_SCRIPT_FUNCTIONS, HAT_EFFECT_FILES, hatScriptLoaded, hatEffectKeys, answers, waiting;
+var HAT_EFFECT_PARSER_VERSION, HAT_EFFECT_FILES, hatEffectTable, footPrintEffectTable, effectHatItemSet, callResultCache, hatScriptLoaded, waiting, loadGeneration, EXTRACT_HAT_TABLES_LUA, HAT_SCRIPT_GETTERS;
 var init_HatEffectLoader = __esmMin((() => {
 	init_CodepageManager();
+	init_LuaModuleLoader();
 	init_LuaRuntime();
 	init_ParsedTableCache();
 	init_Client();
-	HAT_SCRIPT_FUNCTIONS = /* @__PURE__ */ new Set([
-		"GetEffectType",
-		"GetHatEffectID",
-		"GetHatEfResName",
-		"GetHatEfPos",
-		"GetHatEfPosX",
-		"IsRenderBeforeCharacter",
-		"IsAttachedToHead",
-		"IsIgnoredRidingState_Include_AttachedToHead",
-		"IsAdjustSizeWhenShrinkState",
-		"IsAdjustPositionWhenShrinkState",
-		"GetFootprintPngFile",
-		"GetFootprintPngScale",
-		"GetFootprintPngAplha",
-		"GetFootprintPngDuration",
-		"GetFootprintStride",
-		"GetFootprintStrFileBottom",
-		"GetFootprintStrFileTop",
-		"GetFootprintStrScale",
-		"GetFootprintStrTopHeight",
-		"GetFootprintStrGap",
-		"IsFootprintStrAdjustAngle"
-	]);
+	/**
+	* The client's hat effects and costume footprints come from its Lua tables:
+	* hateffectinfo/ (HatEFID, hatEffectTable, FootPrintEffectTable, effectHatItemTable)
+	* and the accessor rules of HatEffect_F.
+	*
+	* The tables are loaded and converted to plain JS objects once on startup (and cached via
+	* ParsedTableCache). At runtime, pure JS getter functions and callHatScript read directly
+	* from the in-memory JS tables with fail-safe defaults, without touching the Lua VM.
+	*/
+	HAT_EFFECT_PARSER_VERSION = 1;
+	/** in the order they read each other: HatEFID, then the tables */
 	HAT_EFFECT_FILES = [
 		"hateffectids.lub",
 		"hateffectinfo.lub",
-		"footprinteffectinfo.lub",
-		"hateffect_f.lub"
+		"footprinteffectinfo.lub"
 	];
+	/** @type {Map<number, object>} */
+	hatEffectTable = /* @__PURE__ */ new Map();
+	/** @type {Map<number, object>} */
+	footPrintEffectTable = /* @__PURE__ */ new Map();
+	/** @type {Set<number>} */
+	effectHatItemSet = /* @__PURE__ */ new Set();
+	/** @type {Map<string, Array>} */
+	callResultCache = /* @__PURE__ */ new Map();
 	hatScriptLoaded = false;
-	hatEffectKeys = /* @__PURE__ */ new Set();
-	answers = /* @__PURE__ */ new Map();
-	waiting = [];
+	/** whenHatScriptLoaded's callbacks waiting for an active load; null when no load is pending */
+	waiting = null;
+	loadGeneration = 0;
+	EXTRACT_HAT_TABLES_LUA = String.raw`
+	local function escape_str(str)
+		return str:gsub("\\", "\\\\"):gsub("\"", "\\\""):gsub("%c", function(c)
+			return string.format("\\u%04x", c:byte())
+		end)
+	end
+
+	local function to_json(value)
+		local t = type(value)
+		if t == "boolean" then
+			return tostring(value)
+		elseif t == "number" then
+			if value ~= value or value == math.huge or value == -math.huge then
+				return "null"
+			end
+			return tostring(value)
+		elseif t == "string" then
+			return "\"" .. escape_str(value) .. "\""
+		elseif t == "table" then
+			local parts = {}
+			for k, v in pairs(value) do
+				local kt = type(k)
+				if kt == "string" or kt == "number" then
+					local vt = type(v)
+					if vt == "boolean" or vt == "number" or vt == "string" or vt == "table" then
+						parts[#parts + 1] = "\"" .. escape_str(tostring(k)) .. "\":" .. to_json(v)
+					end
+				end
+			end
+			return "{" .. table.concat(parts, ",") .. "}"
+		else
+			return "null"
+		end
+	end
+
+	local function serialize_id_map(tbl)
+		if type(tbl) ~= "table" then
+			return "{}"
+		end
+		local parts = {}
+		for k, v in pairs(tbl) do
+			if type(k) == "number" and type(v) == "table" then
+				parts[#parts + 1] = "\"" .. tostring(k) .. "\":" .. to_json(v)
+			end
+		end
+		return "{" .. table.concat(parts, ",") .. "}"
+	end
+
+	local function serialize_item_list(tbl)
+		if type(tbl) ~= "table" then
+			return "[]"
+		end
+		local parts = {}
+		for _, v in pairs(tbl) do
+			if type(v) == "number" then
+				parts[#parts + 1] = tostring(v)
+			end
+		end
+		return "[" .. table.concat(parts, ",") .. "]"
+	end
+
+	local payload = "{"
+		.. "\"hatEffectTable\":" .. serialize_id_map(_G["hatEffectTable"]) .. ","
+		.. "\"footPrintEffectTable\":" .. serialize_id_map(_G["FootPrintEffectTable"]) .. ","
+		.. "\"effectHatItemTable\":" .. serialize_item_list(_G["effectHatItemTable"])
+		.. "}"
+	__extractHatEffectData(payload)
+`;
+	/** HatEffect_F functions callable via callHatScript */
+	HAT_SCRIPT_GETTERS = Object.freeze({
+		GetHatEfResName: (id) => [getHatEfResName(id)],
+		GetHatEfPos: (id) => [getHatEfPos(id)],
+		GetHatEfPosX: (id) => [getHatEfPosX(id)],
+		GetHatEffectID: (id) => [getHatEffectID(id)],
+		IsEffectHatItem: (id) => [isEffectHatItem(id)],
+		IsRenderBeforeCharacter: (id) => [isRenderBeforeCharacter(id)],
+		IsIgnoredRidingState: (id) => [isIgnoredRidingState(id)],
+		IsAdjustPositionWhenShrinkState: (id) => [isAdjustPositionWhenShrinkState(id)],
+		IsAdjustSizeWhenShrinkState: (id) => [isAdjustSizeWhenShrinkState(id)],
+		IsAttachedToHead: (id) => [isAttachedToHead(id)],
+		IsIgnoredRidingState_Include_AttachedToHead: (id) => [isIgnoredRidingStateIncludeAttachedToHead(id)],
+		GetIsEffectPair: (id) => [getIsEffectPair(id)],
+		GetEffectType: (id) => [getEffectType(id)],
+		GetFootprintPngFile: (id) => getFootprintPngFile(id),
+		GetFootprintPngScale: (id) => [getFootprintPngScale(id)],
+		GetFootprintPngAplha: (id) => [getFootprintPngAlpha(id)],
+		GetFootprintPngDuration: (id) => [getFootprintPngDuration(id)],
+		GetFootprintStrFileBottom: (id) => getFootprintStrFileBottom(id),
+		GetFootprintStrFileTop: (id) => getFootprintStrFileTop(id),
+		GetFootprintStrScale: (id) => getFootprintStrScale(id),
+		GetFootprintStrTopHeight: (id) => [getFootprintStrTopHeight(id)],
+		GetFootprintStride: (id) => [getFootprintStride(id)],
+		GetFootprintStrGap: (id) => [getFootprintStrGap(id)],
+		IsFootprintStrAdjustAngle: (id) => [isFootprintStrAdjustAngle(id)],
+		GetHatEffectExtraDoramY: (id) => [getHatEffectExtraDoramY(id)]
+	});
 }));
 // src/Renderer/Effects/RagEffect/StatusIconRows.js
 var STATUS_ICON_ROWS;
 var init_StatusIconRows = __esmMin((() => {
+	/**
+	* @module Renderer/Effects/RagEffect/StatusIconRows
+	*
+	* GENERATED from the official client's status icon table: the icons it falls back to when its Lua tables give
+	* none.
+	*
+	* status id -> [[row (STATUS_ICON_PRIORITY_*), file below data/texture/, file for TaeKwon jobs], ...]
+	*/
 	STATUS_ICON_ROWS = {
 		0: [[2, "effect\\ÇÁ·Îº¸Å©.tga"]],
 		1: [[2, "effect\\ÀÎµà¾î.tga"]],
@@ -351422,8 +356273,10 @@ var init_ActorLookRenderer = __esmMin((() => {
 	init_Entity$1();
 	init_EntityManager();
 	init_RagEffectRenderer();
+	/** most ticks caught up in one frame */
 	MAX_CATCH_UP$2 = 30;
 	WHITE$2 = 0xffffffff;
+	/** ids of the copies: below any server id */
 	_nextGid = -0x40000000;
 }));
 // src/Renderer/Effects/RagEffect/Footprints.js
@@ -351519,11 +356372,14 @@ var OPTION_CHASEWALK, FLAG_RUNNING, EF_FOOT, EF_FOOT3, EF_FOOT4, MAX_CATCH_UP$1;
 var init_Footprints = __esmMin((() => {
 	init_CppRuntime();
 	init_RagEffectRenderer();
+	/** OPTION_CHASEWALK: the chase walk bit ((flags >> 14) & 1) */
 	OPTION_CHASEWALK = 16384;
+	/** render.flags EF_RUN keeps set on its actor */
 	FLAG_RUNNING = 32768;
 	EF_FOOT = 326;
 	EF_FOOT3 = 447;
 	EF_FOOT4 = 448;
+	/** most ticks caught up in one frame */
 	MAX_CATCH_UP$1 = 30;
 }));
 // src/Renderer/Entity/EntityComposer.js
@@ -351624,7 +356480,18 @@ var init_EntityComposer = __esmMin((() => {
 	init_Graphics();
 	init_Configs();
 	init_PerfProbe();
+	/**
+	* How long a composite can stay in the cache without being drawn before its
+	* texture is released (2 seconds).
+	* @type {number}
+	*/
 	STALE_MS = 2e3;
+	/**
+	* Safety cap on the number of composite textures kept alive at the same time.
+	* Every composite owns a texture of its own, so this bounds the video memory
+	* used when a lot of entities are visible at once.
+	* @type {number}
+	*/
 	MAX_TEXTURES = 512;
 	cache$1 = /* @__PURE__ */ new Map();
 	canvasCache = /* @__PURE__ */ new WeakMap();
@@ -351831,8 +356698,17 @@ var init_EntityComposer = __esmMin((() => {
 			cacheGL = null;
 		}
 	};
-})), ImfNameTable, JOB_SPRITE_INDEX_OFFSET;
+})), 
+// src/DB/Jobs/ImfNameTable.js
+ImfNameTable, JOB_SPRITE_INDEX_OFFSET;
 var init_ImfNameTable = __esmMin((() => {
+	/**
+	* DB/Jobs/ImfNameTable.js
+	*
+	* Look up: sprite job index -> name of the .imf (head/body order) file, `data/imf/<name>_<sex>.imf`
+	* as the client has it. A job above 3950 is looked up at job - 3950,
+	* a job missing here uses the novice file.
+	*/
 	ImfNameTable = {
 		1: "°Ë»ç",
 		2: "¸¶¹ý»ç",
@@ -353017,6 +357893,9 @@ var init_EntityRender = __esmMin((() => {
 	init_DoramItemOffset();
 	init_EntityLayerOrder();
 	init_PerfProbe();
+	/**
+	* Load dependencies
+	*/
 	WALK_CELL_SIZE = 5;
 	WALK_DIST_TO_MOTION = WALK_CELL_SIZE * .37 * 4;
 	CART_DIST_TO_MOTION = WALK_CELL_SIZE * .23 * 4;
@@ -353031,8 +357910,23 @@ var init_EntityRender = __esmMin((() => {
 	_snapshotPool = [];
 	_scratchPosition = /* @__PURE__ */ new Float32Array(3);
 	_scratchColor = /* @__PURE__ */ new Float32Array(4);
+	/**
+	* Render an Entity
+	*
+	* @param {mat4} modelView
+	* @param {mat4} projection
+	*/
+	/** The player's footprints (RagEffect Footprints.js), set when the effect engine binds */
 	_footprints = null;
+	/** Cached frame timestamp hoisted across render/renderEntity/renderElement/renderLayer */
 	_frameTick = 0;
+	/**
+	* Calculate zIndex and render UI elements
+	*
+	* @param {Entity}
+	* @param {mat4} modelView
+	* @param {mat4} projection
+	*/
 	renderGUI = (function renderGUIClosure() {
 		const mat4 = gl_matrix_default.mat4;
 		const vec4 = gl_matrix_default.vec4;
@@ -353138,6 +358032,20 @@ var init_EntityRender = __esmMin((() => {
 			}
 		};
 	})();
+	/**
+	* Calculate Bounding Rectangle
+	*
+	* @param {Entity}
+	* @param {mat4}
+	*/
+	/**
+	* Vertical lift renderEntity applies to every sprite before drawing it.
+	* The picking rectangle has to use it too, or it lands below the sprite.
+	*
+	* 0, as in the client: the character draw list projects the actor's own position (the terrain height at
+	* the cell centre) and draws its cells from there. roBrowser lifted every sprite 0.2 (one client
+	* unit), which stood them about 6 pixels above their place at the usual camera.
+	*/
 	SPRITE_LIFT = 0;
 	calculateBoundingRect = (function calculateBoundingRectClosure() {
 		const vec4 = gl_matrix_default.vec4;
@@ -353211,6 +358119,9 @@ var init_EntityRender = __esmMin((() => {
 		4087,
 		4112
 	]);
+	/**
+	* Render Entity
+	*/
 	renderEntity = (function renderEntityClosure() {
 		const _position = /* @__PURE__ */ new Int32Array(2);
 		return function _renderEntity() {
@@ -353358,6 +358269,7 @@ var init_EntityRender = __esmMin((() => {
 			}
 		};
 	})();
+	/** The body outline's shifts (x, y; y down): left, up-left, up-right, down-left, down-right, right, left */
 	OUTLINE_FORM_SHIFTS = [
 		-1,
 		0,
@@ -353374,6 +358286,7 @@ var init_EntityRender = __esmMin((() => {
 		-1,
 		0
 	];
+	/** The layer outlines' shifts (x, y; y down): up, up-left, down-left, up-right, down-right, down, up */
 	OUTLINE_LAYER_SHIFTS = [
 		0,
 		-1,
@@ -353831,7 +358744,12 @@ var EFST_BEGIN_MESSAGE_COLOR, CSkillAction, CEfstAction, CSkillObjectAction, DER
 var init_SkillActionCommon = __esmMin((() => {
 	init_CppRuntime();
 	init_SkillConst();
+	/** the colours of a status's begin and end messages */
 	EFST_BEGIN_MESSAGE_COLOR = 0xffff00;
+	/**
+	* A skill's handlers, made by the action manager for each call. Every virtual does nothing
+	* or answers no, except the motions: cast motion 8, attack motion 7.
+	*/
 	CSkillAction = class {
 		IsSupport() {
 			return false;
@@ -353871,6 +358789,7 @@ var init_SkillActionCommon = __esmMin((() => {
 		OnSkillHit(source, target, targetSkill) {}
 		OnSkillDamage(source, target, hitIndex) {}
 	};
+	/** a status's handlers; begin and end messages with no text */
 	CEfstAction = class {
 		OnEfstBegin(efstId, value, value2, value3, actor, flag) {}
 		OnEfstEnd(efstId, value, value2, value3, actor) {}
@@ -353889,10 +358808,15 @@ var init_SkillActionCommon = __esmMin((() => {
 			};
 		}
 	};
+	/** a skill unit's handlers as it appears and goes */
 	CSkillObjectAction = class {
 		OnSkillObjectCreate(level, object, source) {}
 		OnSkillObjectRemove(object) {}
 	};
+	/**
+	* The converted action classes that derive from another action class than their family's root (the class
+	* declarations); CSkillAction_DamageWereRaptorForm has two bases, CSkillAction_AnimalForm first.
+	*/
 	DERIVED_FROM = {
 		CEfstAction_ChangeSize: ["CEfstAction_ChangeSizeMonster", "CEfstAction_ChangeSizeNPC"],
 		CEfstAction_BasicAction: [
@@ -353985,8 +358909,10 @@ var init_SkillActionCommon = __esmMin((() => {
 			"CSkillAction_KR_THUNDERING_ORB_S"
 		]
 	};
+	/** class -> its bases, from DERIVED_FROM */
 	BASES = /* @__PURE__ */ new Map([["CSkillAction_DamageWereRaptorForm", ["CSkillAction_AnimalForm", "CSkillAction_Direction"]]]);
 	for (const [base, classes] of Object.entries(DERIVED_FROM)) for (const cls of classes) BASES.set(cls, [base]);
+	/** the three families' roots: a class derives from the one its name begins with (and a root from none) */
 	ROOTS = [
 		"CSkillObjectAction",
 		"CSkillAction",
@@ -354056,7 +358982,9 @@ var init_SkillObjectActions = __esmMin((() => {
 	init_CppRuntime();
 	init_RagEffectData();
 	init_SkillActionCommon();
+	/** the frames a unit's loop waits for its start (SetDelay(990): Glacier Monolith's, Ice Pillar's) */
 	LOOP_DELAY = 990;
+	/** Glacier Monolith: its start, then its loop 990 frames on; the end on removal */
 	CSkillObjectAction_AT_GLACIER_MONOLITH = class extends CSkillObjectAction {
 		OnSkillObjectCreate(level, object, source) {
 			if (!object) return;
@@ -354072,6 +359000,10 @@ var init_SkillObjectActions = __esmMin((() => {
 			spawnAtObject(object, "glacier_monolith_end_bottom");
 		}
 	};
+	/**
+	* Ground Gravitation: its start and loop; on removal the loops end when their time is up
+	* (EnableTimeLimit). The client does not check the unit here (a null one would crash; here it throws).
+	*/
 	CSkillObjectAction_HN_GROUND_GRAVITATION = class extends CSkillObjectAction {
 		OnSkillObjectCreate(level, object, source) {
 			spawnAllOn(object, [
@@ -354088,6 +359020,7 @@ var init_SkillObjectActions = __esmMin((() => {
 			}
 		}
 	};
+	/** Jack Frost Nova: its start and loop; its end where it stood, the loops left to run out */
 	CSkillObjectAction_HN_JACK_FROST_NOVA = class extends CSkillObjectAction {
 		OnSkillObjectCreate(level, object, source) {
 			if (object) spawnAllOn(object, [
@@ -354101,6 +359034,7 @@ var init_SkillObjectActions = __esmMin((() => {
 			if (object) removeNamed(object, [[null, "jack_frost_nova_end"]]);
 		}
 	};
+	/** Cross Rain: its floor, and the rain from the frame the unit gives (level) */
 	CSkillObjectAction_IG_CROSS_RAIN = class extends CSkillObjectAction {
 		OnSkillObjectCreate(frame, object, source) {
 			if (object && source) {
@@ -354109,6 +359043,10 @@ var init_SkillObjectActions = __esmMin((() => {
 			}
 		}
 	};
+	/**
+	* Ice Pillar: its start, then two loop effects (their loop and end names), 990
+	* frames on; on removal each loop goes on to its end (Start)
+	*/
 	CSkillObjectAction_KR_ICE_PILLAR = class extends CSkillObjectAction {
 		OnSkillObjectCreate(level, object, source) {
 			if (!object) return;
@@ -354138,6 +359076,7 @@ var init_SkillObjectActions = __esmMin((() => {
 			}
 		}
 	};
+	/** the NPC's Fuuma Shuriken: thrown from its source, the unit as the target */
 	CSkillObjectAction_NPC_FUUMA = class extends CSkillObjectAction {
 		OnSkillObjectCreate(level, object, source) {
 			if (object && source) {
@@ -354146,11 +359085,13 @@ var init_SkillObjectActions = __esmMin((() => {
 			}
 		}
 	};
+	/** Grenades Dropping: from the frame the unit gives */
 	CSkillObjectAction_NW_GRENADES_DROPPING = class extends CSkillObjectAction {
 		OnSkillObjectCreate(frame, object, source) {
 			if (object) spawnAtUnit(object, EF.EF_NW_GRENADES_DROPPING, frame);
 		}
 	};
+	/** Mission Bombard: its named marks, then the bombard (from its first frame) */
 	CSkillObjectAction_NW_MISSION_BOMBARD = class extends CSkillObjectAction {
 		OnSkillObjectCreate(level, object, source) {
 			if (object) {
@@ -354163,21 +359104,25 @@ var init_SkillObjectActions = __esmMin((() => {
 			}
 		}
 	};
+	/** Hyun Rok's Breeze */
 	CSkillObjectAction_SH_HYUN_ROKS_BREEZE = class extends CSkillObjectAction {
 		OnSkillObjectCreate(level, object, source) {
 			if (object) spawnAllOn(object, ["hyun_roks_breeze_bottom", "hyun_roks_breeze"]);
 		}
 	};
+	/** Star Cannon: from the frame the unit gives */
 	CSkillObjectAction_SKE_STAR_CANNON = class extends CSkillObjectAction {
 		OnSkillObjectCreate(frame, object, source) {
 			if (object) spawnAtUnit(object, EF.EF_SKE_STAR_CANNON, frame);
 		}
 	};
+	/** Twinkling Galaxy: its stars, from the frame the unit gives */
 	CSkillObjectAction_SKE_TWINKLING_GALAXY = class extends CSkillObjectAction {
 		OnSkillObjectCreate(frame, object, source) {
 			if (object) spawnAtUnit(object, EF.EF_SKE_TWINKLING_GALAXY_STAR, frame);
 		}
 	};
+	/** Totem of Tutelary: each loop retired, then its end */
 	CSkillObjectAction_SOA_TOTEM_OF_TUTELARY = class extends CSkillObjectAction {
 		OnSkillObjectCreate(level, object, source) {
 			if (object) spawnAllOn(object, [
@@ -354191,6 +359136,7 @@ var init_SkillObjectActions = __esmMin((() => {
 			if (object) removeNamed(object, [["totem_of_tutelary_bottom_loop", "totem_of_tutelary_bottom_end"], ["totem_of_tutelary_loop", "totem_of_tutelary_end"]]);
 		}
 	};
+	/** Kunai trap */
 	CSkillObjectAction_SS_KUNAITRAP = class extends CSkillObjectAction {
 		OnSkillObjectCreate(level, object, source) {
 			if (object) spawnAllOn(object, ["kunaiarea_01_start", "kunaiarea_01_loop"]);
@@ -354199,6 +359145,7 @@ var init_SkillObjectActions = __esmMin((() => {
 			if (object) removeNamed(object, [["kunaiarea_01_loop", "kunaiarea_01_end"]]);
 		}
 	};
+	/** Shinkirou's shadow clone: its start and loop retired, then its end */
 	CSkillObjectAction_SS_SBUNSHIN = class extends CSkillObjectAction {
 		OnSkillObjectCreate(level, object, source) {
 			if (object) spawnAllOn(object, ["shinkirou_idle_start", "shinkirou_idle_loop"]);
@@ -354207,6 +359154,7 @@ var init_SkillObjectActions = __esmMin((() => {
 			if (object) removeNamed(object, [["shinkirou_idle_start", null], ["shinkirou_idle_loop", "shinkirou_idle_end"]]);
 		}
 	};
+	/** the classes, by name */
 	classes$16 = {
 		CSkillObjectAction_AT_GLACIER_MONOLITH,
 		CSkillObjectAction_HN_GROUND_GRAVITATION,
@@ -354223,6 +359171,10 @@ var init_SkillObjectActions = __esmMin((() => {
 		CSkillObjectAction_SS_KUNAITRAP,
 		CSkillObjectAction_SS_SBUNSHIN
 	};
+	/**
+	* The registration: a unit id (the unit's job in ZC_SKILL_ENTRY; the client names none of them) -> its
+	* class's name (as the converted SKILL_OBJECT_ACTION_REGISTRY)
+	*/
 	registry$16 = {
 		275: "CSkillObjectAction_IG_CROSS_RAIN",
 		286: "CSkillObjectAction_SKE_TWINKLING_GALAXY",
@@ -354565,8 +359517,11 @@ var init_SkillObjects = __esmMin((() => {
 		JT_EP18_ARMED_VILLAGER01: 21292
 	};
 	_failed$2 = /* @__PURE__ */ new Set();
+	/** the client's process tick: an effect frame (RagEffectRenderer's RAG_TICK_MS) */
 	PROCESS_TICK_MS = 1e3 / 60;
+	/** The unit's effect timer starts at 36000, so a loop below plays on the unit's first frame */
 	EFFECT_TIMER_START = 36e3;
+	/** The ground effect cases of the unit's process: the unit and its effect */
 	GROUND_EFFECTS = /* @__PURE__ */ new Map([
 		[UNT.POISON_MIST, EF.EF_POISON_MIST],
 		[UNT.LAVA_SLIDE, EF.EF_LAVA_SLIDE],
@@ -354578,6 +359533,7 @@ var init_SkillObjects = __esmMin((() => {
 		[UNT.MAKIBISHI, EF.EF_KO_MAKIBISHI],
 		[UNT.VENOMFOG, EF.EF_VENOMFOG]
 	]);
+	/** processCase's units */
 	PROCESS_UNITS = /* @__PURE__ */ new Set([
 		UNT.SEVERE_RAINSTORM,
 		UNT.ICEMINE,
@@ -354585,6 +359541,10 @@ var init_SkillObjects = __esmMin((() => {
 		UNT.FIRE_RAIN,
 		...GROUND_EFFECTS.keys()
 	]);
+	/**
+	* A skill unit's process, run once per client frame while the unit stands. EffectManager keeps it with
+	* the unit's effects (ownerAID: the unit's id), so the unit's removal ends it.
+	*/
 	SkillObjectProcess = class {
 		/**
 		* @param {number} unitId
@@ -354660,7 +359620,7 @@ function spawnShot(source, target, shotEffectId) {
 }
 /** static_cast<int>(actor->attackMotion * actor->render.speed * 16.0f): when the actor's attack lands (ms) */
 function attackHitDelay(actor) {
-	return toInt(Math.fround(Math.fround(actor.attackMotion * actor.render.speed) * 16));
+	return toInt$1(Math.fround(Math.fround(actor.attackMotion * actor.render.speed) * 16));
 }
 /**
 * previousAnimation % 8 >= 4: the actor last faced one of the four directions of the screen's other half (the
@@ -354700,11 +359660,22 @@ function skillElementName(level) {
 var ez2str, AM_SETPOS$5, TT_MIN_EFFECT_ON_OFF$7, SKILL_ELEMENT_NAMES;
 var init_SkillActionHelpers = __esmMin((() => {
 	init_CppRuntime();
+	/**
+	* ez2str.EffectId(name), an ez2str effect's id by its name (-1 when there is
+	* none). Called as a member, so the name stays next to `.EffectId(` in a handler's source once bundled or
+	* transformed (SkillActions.js's classEffectReady looks for it there).
+	*/
 	ez2str = { EffectId(name) {
 		return g_state.g_ez2strEffectMgr.EffectId(name);
 	} };
+	/** an AM_SETPOS message: an actor's effect is told where to go */
 	AM_SETPOS$5 = 14;
+	/** the service option "minimised effects" (TT_MIN_EFFECT_ON_OFF) */
 	TT_MIN_EFFECT_ON_OFF$7 = 229;
+	/**
+	* The elements a skill's level picks (SKILL_ELEMENT_WATER 1 to SKILL_ELEMENT_RESET 7) as the effects' names
+	* spell them (Colors of Hyun Rok, Grenade Fragment)
+	*/
 	SKILL_ELEMENT_NAMES = [
 		null,
 		"water",
@@ -354751,22 +359722,27 @@ var init_SkillActionAlitea = __esmMin((() => {
 	init_CppRuntime();
 	init_SkillActionHelpers();
 	f32$12 = Math.fround;
+	/** the shape-shift forms (the client's shape shift lookup) */
 	FORM_WEREWOLF = 1;
 	FORM_WERERAPTOR = 2;
+	/** the elemental bases' motions */
 	CAST_MOTION_EARTH = 60;
 	CAST_MOTION_ICE_THUNDER = 61;
 	ATTACK_MOTION_EARTH = 62;
 	ATTACK_MOTION_ICE_THUNDER = 64;
+	/** the raptor's feathers (SpawnAttack02Effect): along the attack, a little ahead, behind or on the row */
 	FEATHER_OFFSETS$1 = [
 		0,
 		f32$12(.1),
 		f32$12(-.1)
 	];
+	/** CSkillAction_AnimalForm: CanUse, the actor shape-shifted into the class's form (IsInForm) */
 	CSkillAction_AnimalForm = class extends CSkillAction {
 		CanUse(actor) {
 			return actor && actor.HasShapeShift() && this.IsInForm(actor);
 		}
 	};
+	/** CSkillAction_Direction: the screen's four directions (not a CSkillAction; CSkillAction_DamageWereRaptorForm's second base) */
 	CSkillAction_Direction = class {
 		/** SCREEN_UP 0, SCREEN_LEFT 1, SCREEN_DOWN 2, SCREEN_RIGHT 3, or -1 (SkillActionCommon's ScreenDirection) */
 		GetDirection(angle) {
@@ -354777,6 +359753,7 @@ var init_SkillActionAlitea = __esmMin((() => {
 			return direction >>> 0 <= 3;
 		}
 	};
+	/** the left and down directions mirror the raptor's effects */
 	isFlipped = (direction) => direction === 1 || direction === 2;
 	CSkillAction_DamageWereRaptorForm$2 = class extends CSkillAction_AnimalForm {
 		PlayFormAttackEffect(actor) {
@@ -354792,7 +359769,7 @@ var init_SkillActionAlitea = __esmMin((() => {
 			if (effect) {
 				effect.SetFlipX(+flipped);
 				const offset = flipped ? -180 : 0;
-				effect.SetAngle((toInt(f32$12(angle + offset)) + 360) % 360);
+				effect.SetAngle((toInt$1(f32$12(angle + offset)) + 360) % 360);
 			}
 		}
 		IsInForm(actor) {
@@ -355255,6 +360232,7 @@ var init_SkillActionAlitea = __esmMin((() => {
 			spawnOn$5(target, ez2str.EffectId("feral_claw"));
 		}
 	};
+	/** the classes, by their client names (the bases included: the Druid's and Karnos' classes derive from them) */
 	classes$15 = {
 		CSkillAction_AT_AERO_SYNC,
 		CSkillAction_AT_ALPHA_CLAW,
@@ -355295,6 +360273,7 @@ var init_SkillActionAlitea = __esmMin((() => {
 		CSkillAction_ThunderingBasic: CSkillAction_ThunderingBasic$1,
 		CSkillAction_ThunderingExpand: CSkillAction_ThunderingExpand$1
 	};
+	/** The skill action registrar: skill id -> class */
 	registry$15 = {
 		6576: "CSkillAction_AT_PULSE_OF_MADNESS",
 		6577: "CSkillAction_AT_ALPHA_PHASE",
@@ -355347,11 +360326,13 @@ var init_SkillActionDruid = __esmMin((() => {
 	init_SkillActionHelpers();
 	f32$11 = Math.fround;
 	({CSkillAction_DamageWereRaptorForm: CSkillAction_DamageWereRaptorForm$1, CSkillAction_DamageWereWolfForm: CSkillAction_DamageWereWolfForm$1, CSkillAction_Earthing: CSkillAction_Earthing$1, CSkillAction_Icing: CSkillAction_Icing$1} = classes$15);
+	/** the motions: the forms' howls and the spells */
 	CAST_MOTION_HOWL$1 = 66;
 	ATTACK_MOTION_HOWL$1 = 68;
 	CAST_MOTION_SPELL$2 = 61;
 	ATTACK_MOTION_SPELL$2 = 64;
 	ATTACK_MOTION_TRUTH = 65;
+	/** Wind Bomb's blast after the arc (ms) */
 	WIND_BOMB_DELAY = 300;
 	CSkillAction_DR_WERERAPTOR = class extends CSkillAction_DamageWereRaptorForm$1 {
 		GetSkillAttackMotion() {
@@ -355460,6 +360441,7 @@ var init_SkillActionDruid = __esmMin((() => {
 			this.SpawnAttack00Effect(source, target);
 		}
 	};
+	/** Low Flight's turn by the effect's mirroring: horizontal mirrored (left), vertical mirrored (right, up) or not */
 	LOW_FLIGHT_TURN_LEFT = -180;
 	LOW_FLIGHT_TURN_MIRRORED = -90;
 	LOW_FLIGHT_TURN_UNMIRRORED = -270;
@@ -355491,7 +360473,7 @@ var init_SkillActionDruid = __esmMin((() => {
 					effect.SetFlipY(+flag);
 					angleOffset = flag ? LOW_FLIGHT_TURN_MIRRORED : LOW_FLIGHT_TURN_UNMIRRORED;
 				}
-				effect.SetAngle((toInt(f32$11(angle + angleOffset)) + 360) % 360);
+				effect.SetAngle((toInt$1(f32$11(angle + angleOffset)) + 360) % 360);
 			}
 			const floor = spawnOn$5(target, ez2str.EffectId("low_flight_bottom"));
 			if (floor) floor.SetDelay(delay);
@@ -355606,6 +360588,7 @@ var init_SkillActionDruid = __esmMin((() => {
 			if (target) spawnOn$5(target, ez2str.EffectId("ice_totem"));
 		}
 	};
+	/** the classes, by their client names */
 	classes$14 = {
 		CSkillAction_DR_AROUND_FLOWER,
 		CSkillAction_DR_BLOOD_HOWLING,
@@ -355630,6 +360613,7 @@ var init_SkillActionDruid = __esmMin((() => {
 		CSkillAction_DR_WEREWOLF,
 		CSkillAction_DR_WIND_BOMB
 	};
+	/** Skill action registrar (at the end): skill id -> class */
 	registry$14 = {
 		6524: "CSkillAction_DR_WEREWOLF",
 		6525: "CSkillAction_DR_ENRAGE_WOLF",
@@ -355694,7 +360678,9 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 	init_SkillActionHelpers();
 	f32$10 = Math.fround;
 	PI$4 = f32$10(3.141592);
+	/** the 4th jobs' attack motion */
 	ATTACK_MOTION_4TH = 2;
+	/** a ring piece on the ground: its turn, the small scale of the chasing rings */
 	CHASING_RING_PIECES = 8;
 	CHASING_RING_STEP = 45;
 	CHASING_RING_SCALE = f32$10(.15);
@@ -355849,6 +360835,7 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 			if (target) spawnOn$5(target, ez2str.EffectId("mistery_powder_hit"));
 		}
 	};
+	/** Dust Explosion: 10 to 19 from the target, in a quarter of the circle */
 	DUST_MIN_DISTANCE = 10;
 	CSkillAction_BO_DUST_EXPLOSION = class extends CSkillAction {
 		/** three pairs of blasts in opposite quadrants round the target, 200 ms apart */
@@ -355867,7 +360854,9 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 			if (target) spawnBoth(target, ez2str.EffectId("dust_explosion_hit_bottom"), ez2str.EffectId("dust_explosion_hit"));
 		}
 	};
-	servantDelay = (actor) => toInt(f32$10(f32$10(actor.render.speed * 100) + 100));
+	/** the servant weapon's arrival: 100 ms plus 100 per unit of the caster's speed */
+	servantDelay = (actor) => toInt$1(f32$10(f32$10(actor.render.speed * 100) + 100));
+	/** The servant weapon's shot for the servant sign */
 	SERVANT_SIGN_SHOT = 5203;
 	CSkillAction_DK_SERVANTWEAPON_ATK = class extends CSkillAction {
 		GetSkillAttackMotion() {
@@ -355904,7 +360893,7 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 		/** on a signed target the phantom falls and hits when the weapon arrives; on another, its sub-effects */
 		OnSkillHit(source, target, targetSkill) {
 			if (!target) return;
-			const delay = toInt(!source ? 500 : f32$10(f32$10(source.render.speed * 100) + 100));
+			const delay = toInt$1(!source ? 500 : f32$10(f32$10(source.render.speed * 100) + 100));
 			if (g_effectMgr.Find(target.render.accountId, ez2str.EffectId("servant_sign"))) {
 				spawnOn$5(target, ez2str.EffectId("servant_phantom_down"));
 				spawnDelayed$1(target, ez2str.EffectId("servantweapon_hit_bottom"), delay);
@@ -355939,7 +360928,7 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 		/** the slash of the level on the caster, after 30 ms plus 50 per unit of speed, with a sound every 15 ms per level */
 		OnSkillEffect(level, source, target) {
 			if (!source) return;
-			const delay = toInt(f32$10(f32$10(source.render.speed * 50) + 30));
+			const delay = toInt$1(f32$10(f32$10(source.render.speed * 50) + 30));
 			const effect = spawnOn$5(source, ez2str.EffectId(formatBraces("stormslash_{}", level)));
 			if (!effect) return;
 			effect.SetDelay(delay);
@@ -355960,6 +360949,7 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 			if (target) spawnBoth(target, ez2str.EffectId("madness_crusher_bottom"), ez2str.EffectId("madness_crusher"));
 		}
 	};
+	/** Dragonic Pierce's turn by the effect's mirroring (horizontal unmirrored: left; vertical: up or down) */
 	PIERCE_TURN_LEFT = -180;
 	PIERCE_TURN_MIRRORED = -90;
 	PIERCE_TURN_UNMIRRORED = -270;
@@ -355991,7 +360981,7 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 					effect.SetFlipY(+flip);
 					offset = flip ? PIERCE_TURN_MIRRORED : PIERCE_TURN_UNMIRRORED;
 				}
-				effect.SetAngle((toInt(f32$10(angle + offset)) + 360) % 360);
+				effect.SetAngle((toInt$1(f32$10(angle + offset)) + 360) % 360);
 			}
 			const floor = spawnOn$5(target, ez2str.EffectId("dragonic_pierce_bottom"));
 			if (floor) floor.SetDelay(delay);
@@ -356000,6 +360990,7 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 			if (target) spawnBoth(target, ez2str.EffectId("dragonic_pierce_hit_bottom"), ez2str.EffectId("dragonic_pierce_hit"));
 		}
 	};
+	/** Dragonic Breath's hits: four, on the corners of a 10 × 10 square at the target, less up to 9 each way */
 	BREATH_HITS = 4;
 	BREATH_SPREAD = 10;
 	CSkillAction_DK_DRAGONIC_BREATH = class extends CSkillAction {
@@ -356018,7 +361009,7 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 				const jitterY = Math.max(rand$3() % 10, 0);
 				const jitterX = Math.max(rand$3() % 10, 0);
 				const at = target.render.position;
-				effect.positionVector = vset(effect.positionVector, vec3$3(f32$10(i % 2 * BREATH_SPREAD - jitterX + at.x), f32$10(toInt(i % 4 / 2) * BREATH_SPREAD - jitterY + at.y), f32$10(at.z + 0)));
+				effect.positionVector = vset(effect.positionVector, vec3$3(f32$10(i % 2 * BREATH_SPREAD - jitterX + at.x), f32$10(toInt$1(i % 4 / 2) * BREATH_SPREAD - jitterY + at.y), f32$10(at.z + 0)));
 			}
 		}
 	};
@@ -356073,6 +361064,7 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 			if (target) spawnOn$5(target, ez2str.EffectId("dancing_knife_hit"));
 		}
 	};
+	/** only its cast (OnSkillCast, SkillActions.js's CLASS_SKILL_CAST) */
 	CSkillAction_SHC_ENCHANTING_SHADOW = class extends CSkillAction {};
 	CSkillAction_SHC_IMPACT_CRATER = class extends CSkillAction {
 		GetSkillAttackMotion() {
@@ -356107,6 +361099,7 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 			if (target) spawnOn$5(target, ez2str.EffectId(formatBraces("shadow_stab_hit{}", Math.max(rand$3() % 2, 1))));
 		}
 	};
+	/** the classes, by their client names */
 	classes$13 = {
 		CSkillAction_ABC_ABYSS_FLAME,
 		CSkillAction_ABC_ABYSS_FLAME_ATK,
@@ -356141,6 +361134,7 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 		CSkillAction_SHC_SHADOW_EXCEED,
 		CSkillAction_SHC_SHADOW_STAB
 	};
+	/** Skill action registrar: skill id -> class */
 	registry$13 = {
 		5293: "CSkillAction_SHC_ENCHANTING_SHADOW",
 		5202: "CSkillAction_DK_SERVANTWEAPON_ATK",
@@ -356194,10 +361188,13 @@ var init_SkillActionHeroes = __esmMin((() => {
 	init_CppRuntime();
 	init_SkillActionHelpers();
 	f32$9 = Math.fround;
+	/** the Hyper Novice's motions: its strikes and its spells */
 	ATTACK_MOTION_STRIKE$1 = 58;
 	ATTACK_MOTION_SPELL$1 = 59;
+	/** Hells Drive: 32 ms between its blasts, 5 apart on its grid */
 	HELLS_DRIVE_INTERVAL = 32;
 	HELLS_DRIVE_STEP = 5;
+	/** Jack Frost Nova's dummy effect: its argument, the level over 24 */
 	JACK_FROST_LEVEL_DIVISOR = 24;
 	CSkillAction_HN_BREAKINGLIMIT = class extends CSkillAction {
 		GetSkillAttackMotion() {
@@ -356297,7 +361294,7 @@ var init_SkillActionHeroes = __esmMin((() => {
 		/** the art where it is cast (the cell passed by value), while the game mode is there */
 		OnGroundSkillCast(level, source, position) {
 			const cell = vcopy(position);
-			if (g_modeMgr.GetGameMode()) g_modeMgr.GetGameMode().LaunchDummyEffect(cell, EF.EF_NEW_JACKFROST_ART, toInt(level / JACK_FROST_LEVEL_DIVISOR), 0);
+			if (g_modeMgr.GetGameMode()) g_modeMgr.GetGameMode().LaunchDummyEffect(cell, EF.EF_NEW_JACKFROST_ART, toInt$1(level / JACK_FROST_LEVEL_DIVISOR), 0);
 		}
 		GetSkillScopeType() {
 			return -2;
@@ -356339,10 +361336,10 @@ var init_SkillActionHeroes = __esmMin((() => {
 		*/
 		OnSkillEffect(level, source, target) {
 			if (!source) return;
-			const count = toInt((level - 1) / 3) * 2 + 3;
+			const count = toInt$1((level - 1) / 3) * 2 + 3;
 			const columns = ShuffledSequence(count);
 			const rows = ShuffledSequence(count);
-			const half = toInt(count / 2);
+			const half = toInt$1(count / 2);
 			for (let index = 0; index < count; ++index) {
 				const offsetZ = rows.length ? f32$9((rows.shift() - half) * HELLS_DRIVE_STEP) : 0;
 				const offsetX = columns.length ? f32$9((columns.shift() - half) * HELLS_DRIVE_STEP) : 0;
@@ -356355,6 +361352,7 @@ var init_SkillActionHeroes = __esmMin((() => {
 			}
 		}
 	};
+	/** the classes, by their client names */
 	classes$12 = {
 		CSkillAction_HN_BREAKINGLIMIT,
 		CSkillAction_HN_DOUBLEBOWLINGBASH,
@@ -356370,6 +361368,7 @@ var init_SkillActionHeroes = __esmMin((() => {
 		CSkillAction_HN_SHIELD_CHAIN_RUSH,
 		CSkillAction_HN_SPIRAL_PIERCE_MAX
 	};
+	/** skill id -> class */
 	registry$12 = {
 		5451: "CSkillAction_HN_DOUBLEBOWLINGBASH",
 		5452: "CSkillAction_HN_MEGA_SONIC_BLOW",
@@ -356402,12 +361401,16 @@ var init_SkillActionImperialGuard = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	init_SkillActionHelpers();
+	/** the actor's animations for the skills' attacks */
 	ATTACK_MOTION_SWING$5 = 2;
 	ATTACK_MOTION_STANCE = 7;
+	/** GetSkillScopeType's answer for Cross Rain */
 	SCOPE_CROSS_RAIN = 9;
+	/** Grand Judgement's small judgements: how many, how far apart (ms), how far from the target at most */
 	GRAND_JUDGEMENT_SUBS = 8;
 	GRAND_JUDGEMENT_SUB_INTERVAL = 140;
 	GRAND_JUDGEMENT_SUB_SPREAD = 8;
+	/** by index & 3: the signs of the x and z offsets (none for the quarter 0, on the target) */
 	GRAND_JUDGEMENT_QUARTERS = [
 		null,
 		[1, 1],
@@ -356567,6 +361570,7 @@ var init_SkillActionImperialGuard = __esmMin((() => {
 			return SCOPE_CROSS_RAIN;
 		}
 	};
+	/** the classes, by their client names */
 	classes$11 = {
 		CSkillAction_IG_ATTACK_STANCE,
 		CSkillAction_IG_CROSS_RAIN,
@@ -356583,6 +361587,7 @@ var init_SkillActionImperialGuard = __esmMin((() => {
 		CSkillAction_IG_SHIELD_SHOOTING,
 		CSkillAction_IG_ULTIMATE_SACRIFICE
 	};
+	/** skill id -> class */
 	registry$11 = {
 		5255: "CSkillAction_IG_GUARD_STANCE",
 		5256: "CSkillAction_IG_GUARDIAN_SHIELD",
@@ -356642,19 +361647,25 @@ var init_SkillActionKarnos = __esmMin((() => {
 	init_SkillActionHelpers();
 	f32$8 = Math.fround;
 	({CSkillAction_DamageWereRaptorForm, CSkillAction_DamageWereWolfForm, CSkillAction_Earthing, CSkillAction_Icing, CSkillAction_ThunderingBasic, CSkillAction_ThunderingExpand} = classes$15);
+	/** the motions: the forms' howls, the elements' attacks */
 	CAST_MOTION_HOWL = 66;
 	ATTACK_MOTION_HOWL = 68;
 	CAST_MOTION_SPELL$1 = 60;
 	ATTACK_MOTION_ELEMENT = 65;
+	/** the slashes' and gusts' pitch (degrees) */
 	NASTY_SLASH_PITCH = 25;
 	SHARPEN_GUST_PITCH = 30;
+	/** the thundering calls: the 5×5 area from level 7; the orbs' blast after the orb (ms) */
 	THUNDERING_CALL_WIDE_LEVEL = 7;
 	THUNDERING_ORB_DELAY = 300;
+	/** Typhoon Wing: the 7×7 area from level 6 */
 	TYPHOON_WING_WIDE_LEVEL = 6;
+	/** Sharpen Hail: five waves 200 ms apart, 5 to 7 shots each (spread over the wave), up to 5 × 4 from the target */
 	SHARPEN_HAIL_WAVE = 200;
 	SHARPEN_HAIL_DURATION = 1e3;
 	SHARPEN_HAIL_MIN_SHOTS = 5;
 	SHARPEN_HAIL_STEP = 4;
+	/** Chop Chop's whirlwind: its life and spin (ms) */
 	CHOP_CHOP_WHIRLWIND_LIFETIME = 1e3;
 	CHOP_CHOP_WHIRLWIND_DURATION = 500;
 	CSkillAction_KR_DOUBLE_SLASH = class extends CSkillAction_DamageWereWolfForm {
@@ -356846,6 +361857,7 @@ var init_SkillActionKarnos = __esmMin((() => {
 			return ATTACK_MOTION_ELEMENT;
 		}
 	};
+	/** the thundering calls: the 3×3 or (from level 7) 5×5 call and its floor on the target */
 	CSkillAction_KR_THUNDERING_CALL = class extends CSkillAction_ThunderingBasic {
 		OnSkillEffect(level, source, target) {
 			if (!target) return;
@@ -356902,6 +361914,7 @@ var init_SkillActionKarnos = __esmMin((() => {
 			thunderingOrb(position, caster, ez2str.EffectId("thundering_orb_y"), ez2str.EffectId("thundering_orb_y_bottom"));
 		}
 	};
+	/** the classes, by their client names */
 	classes$10 = {
 		CSkillAction_KR_CLAW_WAVE,
 		CSkillAction_KR_DOUBLE_SLASH,
@@ -356925,6 +361938,7 @@ var init_SkillActionKarnos = __esmMin((() => {
 		CSkillAction_KR_WIND_VEIL,
 		CSkillAction_SKID_KR_CHOP_CHOP
 	};
+	/** The registry: skill id -> class */
 	registry$10 = {
 		6549: "CSkillAction_KR_NASTY_SLASH",
 		6550: "CSkillAction_KR_DOUBLE_SLASH",
@@ -356960,6 +361974,7 @@ var init_SkillActionMeister = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	init_SkillActionHelpers();
+	/** the actor's animation for the Meister's attacks */
 	ATTACK_MOTION_SWING$4 = 2;
 	CSkillAction_MT_SPARK_BLASTER = class extends CSkillAction {
 		GetSkillAttackMotion() {
@@ -357040,6 +362055,7 @@ var init_SkillActionMeister = __esmMin((() => {
 			if (target) spawnOn$5(target, ez2str.EffectId("powerful_swing_hit"));
 		}
 	};
+	/** the classes, by their client names */
 	classes$9 = {
 		CSkillAction_MT_ENERGY_CANNONADE,
 		CSkillAction_MT_MIGHTY_SMASH,
@@ -357048,6 +362064,7 @@ var init_SkillActionMeister = __esmMin((() => {
 		CSkillAction_MT_SPARK_BLASTER,
 		CSkillAction_MT_TRIPLE_LASER
 	};
+	/** skill id -> class */
 	registry$9 = {
 		6002: "CSkillAction_MT_SPARK_BLASTER",
 		6003: "CSkillAction_MT_TRIPLE_LASER",
@@ -357067,6 +362084,7 @@ var init_SkillActionMonsters = __esmMin((() => {
 	init_SkillActionCommon();
 	init_RagEffectData();
 	init_SkillActionHelpers();
+	/** the monsters' attack motion */
 	ATTACK_MOTION_NPC = 2;
 	CSkillAction_NPC_AIMED_SHOWER = class extends CSkillAction {
 		GetSkillAttackMotion() {
@@ -357092,6 +362110,7 @@ var init_SkillActionMonsters = __esmMin((() => {
 			}
 		}
 	};
+	/** only its cast (SkillActions.js's CLASS_SKILL_CAST) */
 	CSkillAction_NPC_BLOCK_SEAL = class extends CSkillAction {};
 	CSkillAction_NPC_BLOCK_EXPLOSION = class extends CSkillAction {
 		OnSkillEffect(level, source, target) {
@@ -357131,6 +362150,7 @@ var init_SkillActionMonsters = __esmMin((() => {
 			}
 		}
 	};
+	/** the classes, by their client names */
 	classes$8 = {
 		CSkillAction_NPC_AIMED_SHOWER,
 		CSkillAction_NPC_BLAZING_ERUPTION,
@@ -357140,6 +362160,7 @@ var init_SkillActionMonsters = __esmMin((() => {
 		CSkillAction_NPC_LIGHTNING_JUDGEMENT,
 		CSkillAction_NPC_RESET_EFST
 	};
+	/** skill id -> class */
 	registry$8 = {
 		788: "CSkillAction_NPC_BLOCK_SEAL",
 		786: "CSkillAction_NPC_AIMED_SHOWER",
@@ -357187,8 +362208,11 @@ var init_SkillActionNightWatch = __esmMin((() => {
 	init_CppRuntime();
 	init_SkillActionHelpers();
 	f32$7 = Math.fround;
+	/** pi as the client's float holds it */
 	PI$3 = 3.141592025756836;
+	/** the actor's animation for the Night Watch's shots */
 	ATTACK_MOTION_SHOOT$1 = 2;
+	/** GetSkillScopeType's answers (the ground area the skill's cursor shows) */
 	SCOPE_3 = 3;
 	SCOPE_5 = 5;
 	SCOPE_7 = 7;
@@ -357209,6 +362233,7 @@ var init_SkillActionNightWatch = __esmMin((() => {
 			if (element) spawnOn$5(source, ez2str.EffectId(`grenade_fragment_${element}`));
 		}
 	};
+	/** only its cast (OnSkillCast, SkillActions.js's CLASS_SKILL_CAST) */
 	CSkillAction_NW_THE_VIGILANTE_AT_NIGHT = class extends CSkillAction {};
 	CSkillAction_NW_THE_VIGILANTE_AT_NIGHT_GUN_GATLING = class extends CSkillAction {
 		GetSkillAttackMotion() {
@@ -357405,6 +362430,7 @@ var init_SkillActionNightWatch = __esmMin((() => {
 			return SCOPE_7;
 		}
 	};
+	/** the classes, by their client names */
 	classes$7 = {
 		CSkillAction_NW_AUTO_FIRING_LAUNCHER,
 		CSkillAction_NW_BASIC_GRENADE,
@@ -357424,6 +362450,7 @@ var init_SkillActionNightWatch = __esmMin((() => {
 		CSkillAction_NW_WILD_FIRE,
 		CSkillAction_NW_WILD_SHOT
 	};
+	/** the skill action registrar: skill id -> class */
 	registry$7 = {
 		5405: "CSkillAction_NW_THE_VIGILANTE_AT_NIGHT",
 		5403: "CSkillAction_NW_INTENSIVE_AIM",
@@ -357460,11 +362487,13 @@ var init_SkillActionShinkiroShiranui = __esmMin((() => {
 	init_CppRuntime();
 	init_SkillActionHelpers();
 	f32$6 = Math.fround;
+	/** the actor's animations for the spells' cast and strike, and the kunai's throw */
 	CAST_MOTION_SPELL = 55;
 	ATTACK_MOTION_STRIKE = 56;
 	ATTACK_MOTION_SPELL = 57;
 	ATTACK_MOTION_SWING$3 = 2;
 	ATTACK_MOTION_THROW = 9;
+	/** Reiketsuhou's shards by level (1 to 10; a higher level counts as 10) */
 	REIKETSUHOU_SHARDS = [
 		5,
 		5,
@@ -357477,11 +362506,14 @@ var init_SkillActionShinkiroShiranui = __esmMin((() => {
 		7,
 		7
 	];
+	/** the shards fall within count × 50 tenths (count × 5) of the cell, centred on it */
 	REIKETSUHOU_SPREAD = 50;
 	REIKETSUHOU_INTERVAL = 80;
+	/** Hitouakumu's rings: how many, their blades (15 + a random 0 to 4), the delay unit (ms) */
 	HITOUAKUMU_RINGS = 3;
 	HITOUAKUMU_MIN_BLADES = 15;
 	HITOUAKUMU_DELAY = 32;
+	/** Four Charm's effects by the caster's charm (charmType 1 to 4) */
 	FOUR_CHARM_KINDS = [
 		null,
 		"ice",
@@ -357489,6 +362521,7 @@ var init_SkillActionShinkiroShiranui = __esmMin((() => {
 		"fire",
 		"wind"
 	];
+	/** Kunai Kaiten's effects, all four in each wave, and the waves */
 	KUNAIKAITEN_NAMES = [
 		"kunaikaiten_bottom",
 		"kunaikaiten_00",
@@ -357605,7 +362638,7 @@ var init_SkillActionShinkiroShiranui = __esmMin((() => {
 				for (let index = 0; index < count; ++index) {
 					const effect = spawnOnGround(ez2str.EffectId(`hitouakumu_0${ring}`), source.render.position);
 					if (effect) {
-						effect.SetAngle(f32$6(f32$6(index * step) + RandomBelow(toInt(step))));
+						effect.SetAngle(f32$6(f32$6(index * step) + RandomBelow(toInt$1(step))));
 						effect.SetDelay((order[index] + ring * 10) * HITOUAKUMU_DELAY);
 					}
 				}
@@ -357763,6 +362796,7 @@ var init_SkillActionShinkiroShiranui = __esmMin((() => {
 			}
 		}
 	};
+	/** the classes, by their client names */
 	classes$6 = {
 		CSkillAction_SS_AKUMUKESU,
 		CSkillAction_SS_ANKOKURYUUAKUMU,
@@ -357786,6 +362820,7 @@ var init_SkillActionShinkiroShiranui = __esmMin((() => {
 		CSkillAction_SS_SHINKIROU,
 		CSkillAction_SS_TOKEDASU
 	};
+	/** The skill action registrar: skill id -> class */
 	registry$6 = {
 		5476: "CSkillAction_SS_TOKEDASU",
 		5478: "CSkillAction_SS_AKUMUKESU",
@@ -357835,12 +362870,15 @@ var init_SkillActionSkyEmperor = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	init_SkillActionHelpers();
+	/** the actor's animations for the skills' attacks */
 	ATTACK_MOTION_SWING$2 = 2;
 	ATTACK_MOTION_SUN = 52;
 	ATTACK_MOTION_MOON = 53;
+	/** the small blasts of Sky Sun and Sunset Blast: how many, how far from the target at most, how far apart (ms) */
 	SMALL_BLASTS = 6;
 	SMALL_BLAST_SPREAD = 15;
 	SMALL_BLAST_INTERVAL = 32;
+	/** only its cast (OnSkillCast, SkillActions.js's CLASS_SKILL_CAST) */
 	CSkillAction_SKE_ENCHANTING_SKY = class extends CSkillAction {};
 	CSkillAction_SKE_ALL_IN_THE_SKY = class extends CSkillAction {
 		GetSkillAttackMotion() {
@@ -357956,6 +362994,7 @@ var init_SkillActionSkyEmperor = __esmMin((() => {
 			return true;
 		}
 	};
+	/** the classes, by their client names */
 	classes$5 = {
 		CSkillAction_SKE_ALL_IN_THE_SKY,
 		CSkillAction_SKE_DAWN_BREAK,
@@ -357972,6 +363011,7 @@ var init_SkillActionSkyEmperor = __esmMin((() => {
 		CSkillAction_SKE_SUNSET_BLAST,
 		CSkillAction_SKE_TWINKLING_GALAXY
 	};
+	/** Skill id -> class */
 	registry$5 = {
 		5475: "CSkillAction_SKE_ENCHANTING_SKY",
 		5465: "CSkillAction_SKE_RISING_SUN",
@@ -358000,10 +363040,13 @@ var init_SkillActionSoulAscetic = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	init_SkillActionHelpers();
+	/** GetSkillScopeType's answers here (the ground area the skill's cursor shows) */
 	SCOPE_BLACK_TORTOISE = 9;
 	SCOPE_TOTEM_OF_TUTELARY = 7;
+	/** AM_MAKE_NUMBER: a number over the actor, of the kind MET_NUMBER_HEAL, in a colour */
 	AM_MAKE_NUMBER$1 = 88;
 	MET_NUMBER_HEAL$1 = 114;
+	/** 0xAARRGGBB: opaque red */
 	NUMBER_RED = 0xff0000ff;
 	CSkillAction_SOA_TALISMAN_OF_FIVE_ELEMENTS = class extends CSkillAction {
 		IsSupport() {
@@ -358113,6 +363156,7 @@ var init_SkillActionSoulAscetic = __esmMin((() => {
 			return SCOPE_TOTEM_OF_TUTELARY;
 		}
 	};
+	/** the classes, by their client names */
 	classes$4 = {
 		CSkillAction_SOA_CIRCLE_OF_DIRECTIONS_AND_ELEMENTALS,
 		CSkillAction_SOA_EXORCISM_OF_MALICIOUS_SOUL,
@@ -358130,6 +363174,7 @@ var init_SkillActionSoulAscetic = __esmMin((() => {
 		CSkillAction_SOA_TALISMAN_OF_WHITE_TIGER,
 		CSkillAction_SOA_TOTEM_OF_TUTELARY
 	};
+	/** The skill action registrar: skill id -> class */
 	registry$4 = {
 		5418: "CSkillAction_SOA_TALISMAN_OF_PROTECTION",
 		5419: "CSkillAction_SOA_TALISMAN_OF_WARRIOR",
@@ -358158,8 +363203,14 @@ var init_SkillActionSpiritHandler = __esmMin((() => {
 	init_SkillActionCommon();
 	init_CppRuntime();
 	init_SkillActionHelpers();
+	/** the actor's animation for Chul Ho's attacks */
 	ATTACK_MOTION_CHUL_HO = 54;
+	/** GetSkillScopeType's answer for Hyun Rok's Breeze */
 	SCOPE_HYUN_ROKS_BREEZE = 9;
+	/**
+	* Sonic Claw's wave by the screen sector toward the target: sector (angle + 105°) / 30° (0 to 11), its wave's
+	* number in chul_ho_sonic_claw_wave_<n>
+	*/
 	SONIC_CLAW_WAVES$1 = [
 		12,
 		1,
@@ -358183,7 +363234,7 @@ var init_SkillActionSpiritHandler = __esmMin((() => {
 			spawnOn$5(source, ez2str.EffectId("chul_ho_sonic_claw"));
 			if (!target) return;
 			const angle = screenAngle$3(source, target);
-			const sector = toInt(toInt(Math.fround(angle + 105)) % 360 / 30);
+			const sector = toInt$1(toInt$1(Math.fround(angle + 105)) % 360 / 30);
 			if (sector >= 0 && sector < SONIC_CLAW_WAVES$1.length) spawnOn$5(source, ez2str.EffectId(`chul_ho_sonic_claw_wave_${SONIC_CLAW_WAVES$1[sector]}`));
 		}
 	};
@@ -358295,6 +363346,7 @@ var init_SkillActionSpiritHandler = __esmMin((() => {
 			if (target) spawnOn$5(target, ez2str.EffectId("hyun_rok_spirit_power_hit"));
 		}
 	};
+	/** the classes, by their client names */
 	classes$3 = {
 		CSkillAction_SH_BLESSING_OF_MYSTICAL_CREATURES,
 		CSkillAction_SH_CHUL_HO_BATTERING,
@@ -358311,6 +363363,7 @@ var init_SkillActionSpiritHandler = __esmMin((() => {
 		CSkillAction_SH_SANDY_FESTIVAL_OF_KI_SUL,
 		CSkillAction_SH_TEMPORARY_COMMUNION
 	};
+	/** the skill action registrar: skill id -> class */
 	registry$3 = {
 		5435: "CSkillAction_SH_CHUL_HO_SONIC_CLAW",
 		5436: "CSkillAction_SH_HOWLING_OF_CHUL_HO",
@@ -358344,6 +363397,7 @@ var ATTACK_MOTION_SWING$1, ATTACK_MOTION_SHOOT, CSkillAction_TR_KVASIR_SONATA, C
 var init_SkillActionTroubadour = __esmMin((() => {
 	init_SkillActionCommon();
 	init_SkillActionHelpers();
+	/** GetSkillAttackMotion's answers here: the actor's animation for the skill's attack */
 	ATTACK_MOTION_SWING$1 = 2;
 	ATTACK_MOTION_SHOOT = 9;
 	CSkillAction_TR_KVASIR_SONATA = class extends CSkillAction {
@@ -358428,6 +363482,7 @@ var init_SkillActionTroubadour = __esmMin((() => {
 			if (target) spawnOn$5(target, ez2str.EffectId("roseblossom_rose"));
 		}
 	};
+	/** the classes, by their client names */
 	classes$2 = {
 		CSkillAction_TR_AIN_RHAPSODY,
 		CSkillAction_TR_GEF_NOCTURN,
@@ -358442,6 +363497,7 @@ var init_SkillActionTroubadour = __esmMin((() => {
 		CSkillAction_TR_ROSEBLOSSOM,
 		CSkillAction_TR_ROSEBLOSSOM_ATK
 	};
+	/** Skill id -> class */
 	registry$2 = {
 		5351: "CSkillAction_TR_MYSTIC_SYMPHONY",
 		5352: "CSkillAction_TR_KVASIR_SONATA",
@@ -358468,6 +363524,7 @@ var init_SkillActionWindHawk = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	init_SkillActionHelpers();
+	/** the actor's animations for the skills' cast and attack */
 	CAST_MOTION_CRESCIVE_BOLT = 18;
 	ATTACK_MOTION_SWING = 2;
 	CSkillAction_WH_GALESTORM = class extends CSkillAction {
@@ -358524,12 +363581,14 @@ var init_SkillActionWindHawk = __esmMin((() => {
 			}
 		}
 	};
+	/** the classes, by their client names */
 	classes$1 = {
 		CSkillAction_WH_CALAMITYGALE,
 		CSkillAction_WH_CRESCIVE_BOLT,
 		CSkillAction_WH_GALESTORM,
 		CSkillAction_WH_WILD_WALK
 	};
+	/** The skill action registrar: skill id -> class */
 	registry$1 = {
 		5328: "CSkillAction_WH_CALAMITYGALE",
 		5330: "CSkillAction_WH_GALESTORM",
@@ -358563,6 +363622,10 @@ var init_SkillActionClasses = __esmMin((() => {
 	init_SkillActionSpiritHandler();
 	init_SkillActionTroubadour();
 	init_SkillActionWindHawk();
+	/**
+	* the modules: one per family of the client's skill actions, the rest of its classes in three (FourthJobs,
+	* Heroes, Monsters); Alitea's has the bases the Druid's and Karnos' classes extend
+	*/
 	FAMILIES = [
 		SkillActionAlitea_exports,
 		SkillActionDruid_exports,
@@ -358580,9 +363643,13 @@ var init_SkillActionClasses = __esmMin((() => {
 		SkillActionTroubadour_exports,
 		SkillActionWindHawk_exports
 	];
+	/** class name -> class */
 	SKILL_ACTION_CLASSES = Object.assign({}, ...FAMILIES.map((family) => family.classes));
+	/** Skill id -> class name */
 	SKILL_ACTION_REGISTRY = Object.assign({}, ...FAMILIES.map((family) => family.registry));
+	/** class name -> its own methods */
 	SkillActionMethods = Object.fromEntries(Object.entries(SKILL_ACTION_CLASSES).map(([name, cls]) => [name, ownMethodsOf(cls)]));
+	/** class name -> its bases */
 	SKILL_ACTION_BASES = Object.fromEntries(Object.keys(SKILL_ACTION_CLASSES).map((name) => [name, baseClassesOf(name)]));
 }));
 // src/Renderer/Effects/Skill/SkillUseEffect.js
@@ -359025,8 +364092,10 @@ var init_SkillUseEffect = __esmMin((() => {
 	init_RagEffectData();
 	init_SkillConst();
 	f32$5 = Math.fround;
+	/** two skills DB/Skills/SkillConst.js does not name */
 	EVT_FULL_THROTTLE = 5071;
 	AG_DESTRUCTIVE_HURRICANE_CLIMAX = 5306;
+	/** the actor messages the cases send */
 	AM_SETPOS$4 = 14;
 	AM_REQ_ATTACK$1 = 29;
 	AM_SETCOUNT$2 = 44;
@@ -359037,27 +364106,38 @@ var init_SkillUseEffect = __esmMin((() => {
 	AM_DELETE_EFFECT$2 = 109;
 	AM_MAKE_GUARD = 126;
 	AM_CASH_EMOTION = 160;
+	/** AM_SETCOUNT's first value for an effect's colour or place */
 	SETCOUNT_EFFECT_COLOR = 65535;
+	/** the actor's states */
 	ST_ATTACK$3 = 2;
 	ST_AUTOCOUNTER = 13;
+	/** the game mode's screen shake */
 	MM_QUAKE$2 = 122;
+	/** AM_MAKE_NUMBER's kind for a heal, and its colours (ARGB): green HP, blue SP */
 	MET_NUMBER_HEAL = 114;
 	HP_NUMBER_COLOR = 0xff00ff00;
 	SP_NUMBER_COLOR = 0xff0000ff;
+	/** ServiceOptions' TT_MIN_EFFECT_ON_OFF ("minimise effects") */
 	TT_MIN_EFFECT_ON_OFF$6 = 229;
+	/** the Korean service type */
 	SERVICE_KOREA = 0;
+	/** the last sound arguments in every case: heard up to 250, full up to 40, scale 1 */
 	SOUND_MAX_DISTANCE = 250;
 	SOUND_MIN_DISTANCE = 40;
+	/** the special emotion Wink Charm shows */
 	WINK_EMOTION = 4;
 	SOURCE$1 = 0;
 	TARGET$1 = 1;
+	/** the corners Tetra Vortex scatters its four sub-effects to, in turn (the signs of x and z) */
 	TETRA_CORNERS = [
 		[1, 1],
 		[1, -1],
 		[-1, -1],
 		[-1, 1]
 	];
+	/** Tetra Vortex's scatter starts 5 units toward -z of the target */
 	TETRA_SCATTER_SHIFT = 5;
+	/** the cases the switch has but that draw nothing */
 	NO_EFFECT = [
 		SkillConst_default.MG_SAFETYWALL,
 		SkillConst_default.MG_FROSTDIVER,
@@ -359071,6 +364151,10 @@ var init_SkillUseEffect = __esmMin((() => {
 		SkillConst_default.WL_SUMMONSTONE,
 		SkillConst_default.SC_FEINTBOMB
 	];
+	/**
+	* The switch's cases: [skill or skills, ...blocks]. The blocks run in turn; a bare string is a sound played without
+	* an actor.
+	*/
 	CASES = [
 		[SkillConst_default.PR_GLORIA, onSource(EF.EF_GLORIA)],
 		[SkillConst_default.BS_WEAPONPERFECT, onTarget(EF.EF_PERFECTION)],
@@ -359820,10 +364904,13 @@ var init_SkillUseEffect = __esmMin((() => {
 		[SkillConst_default.EM_EL_EYES_OF_STORM, summonerShield(EF.EF_PROCELLA_STORM, "effect\\EM_SUMMON_ELEMENTAL_PROCELLA_1.wav")],
 		[SkillConst_default.EM_EL_STRONG_PROTECTION, summonerShield(EF.EF_TERREMOTUS_PROTECT, "effect\\EM_SUMMON_ELEMENTAL_TERREMOTUS_1.wav")]
 	];
+	/** skill id -> its case's blocks */
 	CASE_BY_SKILL = /* @__PURE__ */ new Map();
 	for (const [skills, ...items] of CASES) for (const skillId of [skills].flat()) CASE_BY_SKILL.set(skillId, items.map(block));
 	for (const skillId of NO_EFFECT) CASE_BY_SKILL.set(skillId, []);
+	/** the skills with a case of their own in the switch (the rest draw their SkillEffectInfoList.lub row) */
 	SKILL_USE_EFFECT_IDS = [...CASE_BY_SKILL.keys()].sort((a, b) => a - b);
+	/** the game mode's methods (the skill use effect and the target effect), called on it */
 	SkillUseEffectMethods = {
 		/**
 		* The effect switch of ZC_USE_SKILL
@@ -359879,7 +364966,7 @@ function spawnOnTarget(target, ifMinimised, otherwise) {
 /** the hit after the caster's motion: 100 ms past its speed (its motion's frame time) x 100 */
 function hitAfterMotion(effectId) {
 	return (source, target) => {
-		const delay = toInt(f32$4(f32$4(source.render.speed * 100) + 100));
+		const delay = toInt$1(f32$4(f32$4(source.render.speed * 100) + 100));
 		spawnOn$3(target.render.accountId, effectId, delay);
 	};
 }
@@ -360000,11 +365087,16 @@ var init_NotifySkillEffect = __esmMin((() => {
 	init_RagEffectData();
 	init_SkillConst();
 	f32$4 = Math.fround;
+	/** The actor states */
 	ST_ATTACK$2 = 2;
 	ST_SKILL$2 = 7;
+	/** ServiceOptions' TT_MIN_EFFECT_ON_OFF ("minimise effects") */
 	TT_MIN_EFFECT_ON_OFF$5 = 229;
+	/** the client's pi (3.141592f) */
 	PI$2 = f32$4(3.141592);
+	/** the explosion sound of the fire traps and cannons: effect\폭염룡.wav */
 	EXPLOSION_SOUND = "effect\\Æø¿°·æ.wav";
+	/** the first switch: (source, target, context) for a skill when both are in sight */
 	WITH_CASTER = /* @__PURE__ */ new Map([
 		[SkillConst_default.NPC_RAYOFGENESIS, hitAfterMotion(EF.EF_NEW_RAYOFGENESIS_HIT)],
 		[SkillConst_default.LG_RAYOFGENESIS, hitAfterMotion(EF.EF_NEW_RAYOFGENESIS_HIT)],
@@ -360034,6 +365126,7 @@ var init_NotifySkillEffect = __esmMin((() => {
 		[SkillConst_default.ABC_UNLUCKY_RUSH, (source, target) => g_effectMgr.Spawn(source.render.accountId, EF.EF_UNLUCKY_RUSH, source.render.position, target.render.accountId, -1, 0, 0)],
 		[SkillConst_default.MH_GLANZEN_SPIES, glanzenSpies]
 	]);
+	/** Dragon Breath's first effect on the caster by its facing on screen, per quarter, and its MINEFFECT offset */
 	DRAGON_BREATHS = {
 		fire: {
 			quarters: [
@@ -360058,6 +365151,7 @@ var init_NotifySkillEffect = __esmMin((() => {
 			bombs: [EF.EF_NEW_DRAGONBREATH_WATER_BOMB, EF.EF_NEW_DRAGONBREATH_WATER_BOMB_BOTTOM]
 		}
 	};
+	/** the second switch: (target, context) for a skill when the target is in sight */
 	ON_TARGET = /* @__PURE__ */ new Map([
 		[SkillConst_default.AS_SPLASHER, (target, { level }) => level === -1 && launch(target, EF.EF_SPLASHER)],
 		[SkillConst_default.NPC_DRAGONBREATH, dragonBreath(DRAGON_BREATHS.fire)],
@@ -360095,7 +365189,9 @@ var init_NotifySkillEffect = __esmMin((() => {
 		[SkillConst_default.EM_EL_STORM_WIND, spawns(EF.EF_PROCELLA, EF.EF_PROCELLA_BOTTOM)],
 		[SkillConst_default.EM_EL_AVALANCHE, spawns(EF.EF_TERREMOTUS)]
 	]);
+	/** the skills with a case of their own in the switches (Frost Misty's cast state apart) */
 	NOTIFY_SKILL_EFFECT_IDS = [.../* @__PURE__ */ new Set([...WITH_CASTER.keys(), ...ON_TARGET.keys()])].sort((a, b) => a - b);
+	/** the game mode's method, called on it */
 	NotifySkillEffectMethods = { 
 	/**
 	* @param {number} skillId
@@ -360135,11 +365231,11 @@ function isValidDirection(direction) {
 }
 /** (int(angle + offset) + 360) % 360, as the handlers turn a flipped stroke */
 function rotated(angle, offset) {
-	return (toInt(angle + offset) + 360) % 360;
+	return (toInt$1(angle + offset) + 360) % 360;
 }
 /** Sonic Claw (SH_CHUL_HO_SONIC_CLAW): the wave's number, or -1 */
 function sonicClawWave(angle) {
-	const index = toInt(toInt(angle + 105) % 360 / 30);
+	const index = toInt$1(toInt$1(angle + 105) % 360 / 30);
 	return index >= 0 && index < SONIC_CLAW_WAVES.length ? SONIC_CLAW_WAVES[index] : -1;
 }
 /**
@@ -360202,7 +365298,7 @@ function angleOf(from, to) {
 * the attack's whole motion (attackMT); its hit lands two thirds in.
 */
 function hitDelay(entity) {
-	return toInt((typeof entity.attack_speed === "number" && entity.attack_speed > 0 ? entity.attack_speed : 300) * 2 / 3);
+	return toInt$1((typeof entity.attack_speed === "number" && entity.attack_speed > 0 ? entity.attack_speed : 300) * 2 / 3);
 }
 /** The actor's shape shift */
 function shapeShift(entity) {
@@ -360743,7 +365839,7 @@ function classSkillCast(skillId, delay, actor, entity) {
 		if (!inForm(entity, 2)) return true;
 	} else if (kind === "launch") {
 		const effect = actor.LaunchEffect(what, vec3$3(0, 0, 0), 0);
-		if (effect && extra && effect.SendMsg) effect.SendMsg(null, AM_SET_DURATION, 0, toInt(delay / 16), 0, 0, 0, 0);
+		if (effect && extra && effect.SendMsg) effect.SendMsg(null, AM_SET_DURATION, 0, toInt$1(delay / 16), 0, 0, 0, 0);
 	} else if (kind === "spawn") {
 		const effect = typeof what === "string" ? spawnOn$2(actor, what) : spawnIdOn(actor, what);
 		if (effect && extra !== null) effect.SetLifeTime(delay + extra);
@@ -360773,7 +365869,7 @@ function onTargetSkillCast(skillId, delay, srcEntity, dstEntity) {
 			lasting(EF.EF_NEW_PRAMEN_CAST, delay);
 			return 0;
 		case SkillConst_default.WL_SOULEXPANSION: {
-			const life = toInt(Math.fround(Math.fround(renderSpeed(target) * 150) + 200)) + delay;
+			const life = toInt$1(Math.fround(Math.fround(renderSpeed(target) * 150) + 200)) + delay;
 			lasting(EF.EF_NEW_SOULEXPANSION_LOOP, life);
 			lasting(EF.EF_NEW_SOULEXPANSION_LOOP_BOTTOM, life);
 			return 60;
@@ -360822,15 +365918,20 @@ var init_SkillActions = __esmMin((() => {
 	init_SkillActionClasses();
 	init_SkillUseEffect();
 	init_NotifySkillEffect();
+	/** the 4th jobs' skills (their names' prefixes): their effects are the client's own code throughout */
 	PREFIX_4TH = /^(ABC|AG|BO|CD|DK|EM|IG|IQ|MT|SHC|TR|WH|SKE|SOA|NW|SS|HN|SH|DR|AT|KR|ABR)_/;
 	new Set(Object.entries(SkillConst_default).filter(([name, id]) => typeof id === "number" && PREFIX_4TH.test(name)).map(([, id]) => id));
+	/** ServiceOptions' TT_MIN_EFFECT_ON_OFF ("minimise effects") */
 	TT_MIN_EFFECT_ON_OFF$4 = 229;
+	/** AM_SETPOS */
 	AM_SETPOS$3 = 14;
+	/** The client's feather offsets */
 	FEATHER_OFFSETS = [
 		0,
 		.1,
 		-.1
 	];
+	/** SH_CHUL_HO_SONIC_CLAW's wave by 30 degree sector of (angle + 105) */
 	SONIC_CLAW_WAVES = [
 		12,
 		1,
@@ -360863,6 +365964,9 @@ var init_SkillActions = __esmMin((() => {
 		const at = vec3$3(Math.fround(offsetX + position.x), position.y, Math.fround(offsetZ + position.z));
 		return g_effectMgr.Spawn(0, effectId$1("dust_explosion"), at, 0, -1, 0, 0);
 	});
+	/**
+	* The skills' OnSkillEffect (ZC_USE_SKILL), by skill id: (level, source, target, sourceEntity)
+	*/
 	ON_SKILL_EFFECT = {
 		[SkillConst_default.DK_DRAGONIC_AURA](level, source, target) {
 			if (!source || !target) return;
@@ -360883,10 +365987,10 @@ var init_SkillActions = __esmMin((() => {
 		},
 		[SkillConst_default.HN_HELLS_DRIVE](level, source) {
 			if (!source) return;
-			const count = toInt((level - 1) / 3) * 2 + 3;
+			const count = toInt$1((level - 1) / 3) * 2 + 3;
 			const columns = ShuffledSequence(count);
 			const rows = ShuffledSequence(count);
-			const half = toInt(count / 2);
+			const half = toInt$1(count / 2);
 			for (let index = 0; index < count; ++index) {
 				const offsetZ = rows.length ? (rows.shift() - half) * 5 : 0;
 				const offsetX = columns.length ? (columns.shift() - half) * 5 : 0;
@@ -361021,6 +366125,7 @@ var init_SkillActions = __esmMin((() => {
 			if (effect) effect.SetAngle(angle);
 		}
 	};
+	/** The skills' OnSkillHit (ZC_NOTIFY_SKILL): (source, target, sourceEntity) */
 	ON_SKILL_HIT = {
 		6586: (source, target) => source && target && spawnDirectionalEffect(source, target, "attack_01"),
 		6533: (source, target) => source && target && spawnDirectionalEffect(source, target, "attack_00"),
@@ -361042,6 +366147,7 @@ var init_SkillActions = __esmMin((() => {
 			}
 		}
 	};
+	/** The skills' OnSkillDamage (each hit): (source, target, hitIndex) */
 	ON_SKILL_DAMAGE = {
 		5406(source, target) {
 			if (!source || !target) return;
@@ -361056,6 +366162,7 @@ var init_SkillActions = __esmMin((() => {
 			}
 		}
 	};
+	/** The skills' OnGroundSkillEffect: (position, level, caster) */
 	ON_GROUND_SKILL_EFFECT = { 5485(position, level, shadow) {
 		if (shadow) {
 			const angle = screenAngle$2(shadow.render.position, position);
@@ -361063,6 +366170,12 @@ var init_SkillActions = __esmMin((() => {
 			if (effect) effect.SetAngle(angle);
 		}
 	} };
+	/**
+	* The client's actor effect launches: the effects on the caster for the cast time (spawned on the
+	* actor, then their life time set to delay), [normal, minimised] when "minimise effects" picks others. The element
+	* aura (AM_MAKE_BEGIN_SPELL) is roBrowser's cast aura. Left out: Poison Smoke, Recognized Spell,
+	* Maelstrom and El Cure (effects on the actor). Competentia's effect is onSkillCast's own case.
+	*/
 	ON_SKILL_CAST = {
 		[SkillConst_default.RK_IGNITIONBREAK]: [[castId(EF.EF_NEW_IGNITIONBREAK_CAST)]],
 		[SkillConst_default.WL_TETRAVORTEX]: [[castId(EF.EF_TETRA_VORTEX_CORE_GROUND), castId(EF.EF_TETRA_VORTEX_CORE)], [castId(EF.EF_MINEFFECT_TETRA_CORE_BOTTOM), castId(EF.EF_MINEFFECT_TETRA_CORE)]],
@@ -361133,6 +366246,10 @@ var init_SkillActions = __esmMin((() => {
 		[SkillConst_default.TR_MUSICAL_INTERLUDE]: [[castId(EF.EF_MUSICAL_INTERLUDE_CAST, 50)]],
 		[SkillConst_default.MH_HEILIGE_PFERD]: [[castId(EF.EF_HEILIGE_PFERD_CAST, 50)]]
 	};
+	/**
+	* The default case of the skill actor effect launch, for a skill with no skill action class:
+	* its primaryEffects / secondaryEffects maps
+	*/
 	CAST_DEFAULT_MAP = {
 		5369: [castPair("EF_DIAMOND_STORM_CAST")],
 		5371: [castPair("EF_VENOM_SWAMP_CAST")],
@@ -361159,6 +366276,13 @@ var init_SkillActions = __esmMin((() => {
 		5345: [castPair("EF_WOODEN_FAIRY_CAST")],
 		5346: [castPair("EF_WOODEN_WARRIOR_CAST")]
 	};
+	/**
+	* The skill's cast list (the default case of the skill actor effect launch), in the skill's action class
+	* (generated: a class without its own takes its base's), in order: ['launch', id,
+	* withDuration] (the actor's effect launch, held for the cast time in frames), ['spawn', name or id, lifeOffset]
+	* (spawned on the caster, their life time set to delay + offset unless null), ['sound', file]; ['guard', 'raptor']
+	* first: only in the were-raptor form (CanUse)
+	*/
 	CLASS_SKILL_CAST = {
 		[6577]: [[
 			"launch",
@@ -362262,6 +367386,7 @@ var init_SkillActions = __esmMin((() => {
 			1
 		]]
 	};
+	/** the skills with a skill action class: their OnSkillCast answers true, so the default maps go */
 	SKILL_ACTION_IDS = /* @__PURE__ */ new Set([
 		6516,
 		6518,
@@ -362504,15 +367629,21 @@ var init_SkillActions = __esmMin((() => {
 		SkillConst_default.WH_GALESTORM,
 		SkillConst_default.WH_WILD_WALK
 	]);
+	/** AG_DESTRUCTIVE_HURRICANE and AG_STORM_CANNON: the bottom says EF_BeginSpell.wav as it starts */
 	CAST_SOUND = {
 		[SkillConst_default.AG_DESTRUCTIVE_HURRICANE]: EF.EF_DESTRUCTIVE_HURRICANE_CAST_BOTTOM,
 		[SkillConst_default.AG_STORM_CANNON]: EF.EF_DESTRUCTIVE_HURRICANE_CAST_BOTTOM
 	};
+	/** SO_DIAMONDDUST and SO_PSYCHIC_WAVE: on the target cell, for the cast time */
 	CAST_ON_CELL = {
 		[SkillConst_default.SO_DIAMONDDUST]: [EF.EF_NEW_DIAMONDDUST_CAST, EF.EF_MINEFFECT_DIAMONDDUST_CAST],
 		[SkillConst_default.SO_PSYCHIC_WAVE]: [EF.EF_NEW_PSYCHICWAVE_CAST, EF.EF_MINEFFECT_PSYCHICWAVE_CAST],
 		[SkillConst_default.NPC_PSYCHIC_WAVE]: [EF.EF_NEW_PSYCHICWAVE_CAST, EF.EF_MINEFFECT_PSYCHICWAVE_CAST]
 	};
+	/**
+	* The SkillEffect fields a handler draws instead (by skill id): the row's effect is the same file
+	* without the turn. Each is left out only while the handler's first effect has a name to spawn.
+	*/
 	REPLACED = {
 		6508: {
 			fields: ["effectId"],
@@ -362615,8 +367746,16 @@ var init_SkillActions = __esmMin((() => {
 			id: EF.EF_NEW_METALLICSOUND_HIT
 		}
 	};
+	/**
+	* The methods of a skill action class with its bases':
+	* the first base's chain under the others', the class's own over all, as C++ resolves a virtual call
+	*/
 	_classMethods = /* @__PURE__ */ new Map();
 	_failed$1 = /* @__PURE__ */ new Set();
+	/**
+	* The skill actions' questions about a skill's motion: each asks the skill's action class,
+	* false without one or when the class does not override it
+	*/
 	skillActionMgr = {};
 	for (const method of [
 		"IsSkillWithoutMotion",
@@ -362661,7 +367800,9 @@ var init_SkillActions = __esmMin((() => {
 	};
 	Object.assign(g_skillActionMgr, skillActionMgr);
 	g_modeMgr.GetGameMode().LaunchTargetEffect = SkillUseEffectMethods.LaunchTargetEffect;
+	/** the cases of ZC_USE_SKILL's effect switch, hand-written (Skill/SkillUseEffect.js) */
 	SKILL_USE = new Set(SKILL_USE_EFFECT_IDS);
+	/** ZC_NOTIFY_SKILL's switches, hand-written (Skill/NotifySkillEffect.js): the skills with a case there */
 	NOTIFY$1 = new Set(NOTIFY_SKILL_EFFECT_IDS);
 	JT_DRAGON_KNIGHTS = [
 		4252,
@@ -362674,8 +367815,11 @@ var init_SkillActions = __esmMin((() => {
 		4229,
 		4306
 	];
+	/** AM_SET_DURATION: how many frames a launched effect lasts */
 	AM_SET_DURATION = 80;
+	/** the magic targets a cast makes (AM_DELETE_MAGIC_TARGET removes the one there is) */
 	MAGIC_TARGET_IDS = [60, EF.EF_NEW_JACKFROST_ART];
+	/** the handled skill ids, by hook (tests) */
 	HANDLED = {
 		effect: [.../* @__PURE__ */ new Set([
 			...Object.keys(ON_SKILL_EFFECT).map(Number),
@@ -362971,8 +368115,11 @@ function fromWorld(point) {
 }
 var STEP$1, TURN_NEAR, TURN_FAR;
 var init_BezierArcThrowSim = __esmMin((() => {
+	/** How much of the path is left drops by this much each tick, from 1. */
 	STEP$1 = .07;
+	/** Turn of the control point when the thrower is as near the camera as the landing point or nearer. */
 	TURN_NEAR = 4 * Math.PI / 3;
+	/** Turn of the control point when the thrower is farther from the camera. */
 	TURN_FAR = 2 * Math.PI / 3;
 }));
 // src/Renderer/Effects/BezierArcThrow.js
@@ -362980,6 +368127,7 @@ var _modelView, BezierArcThrowStrEffect;
 var init_BezierArcThrow = __esmMin((() => {
 	init_StrEffect$1();
 	init_BezierArcThrowSim();
+	/** @var {mat4} the camera of the frame being drawn */
 	_modelView = null;
 	BezierArcThrowStrEffect = class extends StrEffect$1 {
 		/**
@@ -364327,6 +369475,14 @@ var init_Level99Bubble = __esmMin((() => {
 			y: 1
 		}
 	];
+	/**
+	* Level99Bubble constructor
+	*
+	* @param {vec3} position - world grid position (entity position reference)
+	* @param {string} textureName - texture filename
+	* @param {number} tick - start tick (unused, kept for parity)
+	* @param {number} flag1 - tint selector (0 white, 1 blue, 11 ghost)
+	*/
 	Level99Bubble = class {
 		constructor(position, textureName, tick, flag1, options = {}) {
 			this.position = position;
@@ -365528,7 +370684,9 @@ function spinSets(sets, random = Math.random) {
 }
 var SET_GAP, SET_MIN, SET_SPREAD;
 var init_SpinSets = __esmMin((() => {
+	/** Slots from one set's start to the next */
 	SET_GAP = 10;
+	/** Copies in a set: SET_MIN plus 0 .. SET_SPREAD - 1 */
 	SET_MIN = 15;
 	SET_SPREAD = 5;
 }));
@@ -366058,6 +371216,13 @@ var init_WaterfallEffect = __esmMin((() => {
 	]);
 	_textureCache$1 = /* @__PURE__ */ new Map();
 	_vertices = /* @__PURE__ */ new Float32Array(20);
+	/**
+	* WaterfallEffect constructor
+	*
+	* @param {object} effect parameters
+	* @param {object} EF_Inst_Par parameters
+	* @param {object} EF_Init_Par parameters
+	*/
 	WaterfallEffect = class {
 		constructor(effect, instance, init) {
 			const style = getStyle(effect.variant);
@@ -366529,6 +371694,9 @@ var init_EffectManager = __esmMin((() => {
 	init_SessionStorage();
 	init_Graphics();
 	init_SongEffectMode();
+	/**
+	* @type {object} effect listing
+	*/
 	_list$2 = {};
 	_keys = [];
 	_keysDirty = true;
@@ -366553,8 +371721,13 @@ var init_EffectManager = __esmMin((() => {
 		2275,
 		2276
 	]);
+	/**
+	* @type {number} used to differenciate constructors
+	*/
 	_uniqueId = 1;
+	/** for the EffectManager.spamSkillZone */
 	targetableUnits = [SkillUnitConst_default.UNT_ICEWALL, SkillUnitConst_default.UNT_REVERBERATION];
+	/** for the EffectManager.spamSkillZone */
 	traps = [
 		SkillUnitConst_default.UNT_TRAP,
 		SkillUnitConst_default.UNT_BLASTMINE,
@@ -366577,6 +371750,9 @@ var init_EffectManager = __esmMin((() => {
 		SkillUnitConst_default.UNT_CLUSTERBOMB,
 		SkillUnitConst_default.UNT_ICEMINE
 	];
+	/**
+	* @type {object} Effects namespace
+	*/
 	EffectManager = class EffectManager {
 		/**
 		* Initialize effects manager
@@ -367759,6 +372935,7 @@ var init_EffectTool = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
 	init_LuaRuntime();
+	/** the effect message ids */
 	MSG$1 = {
 		INIT: 0,
 		SPAWNDIR1: 1,
@@ -367796,8 +372973,14 @@ var init_EffectTool = __esmMin((() => {
 		NUMBER: 53
 	};
 	f32$3 = Math.fround;
+	/** static_cast<int>(luaL_checknumber(...)) */
 	int$1 = (value) => Math.trunc(Number(value)) | 0;
+	/** static_cast<float>(luaL_checknumber(...)) */
 	float = (value) => f32$3(Number(value));
+	/**
+	* luaL_checkstring: roBrowser's Lua hands strings over as their bytes; the effects name files as the
+	* client does, a char a byte (as BinaryReader's readBinaryString reads a .str's texture names)
+	*/
 	text = (value) => {
 		if (value instanceof Uint8Array) {
 			let result = "";
@@ -367806,10 +372989,15 @@ var init_EffectTool = __esmMin((() => {
 		}
 		return String(value);
 	};
+	/**
+	* The client's map point (0, 0, 0), the RSW's centre, in roBrowser's client units (toClientUnits: the
+	* map's corner at 0): a point a script gives (SetWindEffectInfo's MSG_SET_POS) is moved by it
+	*/
 	mapOrigin = {
 		x: 0,
 		z: 0
 	};
+	/** the C functions the client registers for the EffectTool scripts */
 	EFFECT_TOOL_FUNCTIONS = {
 		SetEmitterInfo(index, key, ...a) {
 			const effect = effectLists.At(EF.EF_EMITTER, int$1(index));
@@ -367936,6 +373124,7 @@ var init_EffectTool = __esmMin((() => {
 		}
 	};
 	SCRIPT_DIR = "data/luafiles514/lua files/effecttool/";
+	/** the hotkey script loads these at the start */
 	BASE_SCRIPTS = [
 		"effectmsgid",
 		"effectfunc",
@@ -367951,7 +373140,9 @@ var init_MapGlow = __esmMin((() => {
 	init_CppRuntime();
 	init_MapTorch();
 	f$13 = Math.fround;
+	/** the size of a glow whose record gives none */
 	DEFAULT_DISTANCE = 30;
+	/** a glow's alpha is set for its first ticks only (it keeps it after) */
 	SETTLING_TICKS = 300;
 	KINDS$6 = /* @__PURE__ */ new Map([
 		[EF.EF_GLOW1, {
@@ -367979,6 +373170,7 @@ var init_MapGlow = __esmMin((() => {
 			]]
 		}]
 	]);
+	/** the glow: a turning, swelling square facing the camera */
 	MapGlowAura = class extends Primitive {
 		constructor() {
 			super();
@@ -368042,7 +373234,7 @@ var init_MapGlow = __esmMin((() => {
 		draw() {
 			if (!g_session.IsEffectRenderEnabled() || !this.IsPartyVisible() || this.alpha <= 0) return;
 			drawFacingSquare({
-				size: f$13(f$13(f$13(this.distance * sine$78(toInt(this.swell))) * SWELL$1) + this.distance),
+				size: f$13(f$13(f$13(this.distance * sine$78(toInt$1(this.swell))) * SWELL$1) + this.distance),
 				angle: this.angle,
 				aboutX: this.aboutX,
 				aboutY: this.aboutY,
@@ -368055,6 +373247,7 @@ var init_MapGlow = __esmMin((() => {
 			});
 		}
 	};
+	/** the glow's spot: places its glow, and keeps it where the spot is */
 	MapGlow = class extends MapTorch {
 		light() {
 			const glow = this.LaunchEffectPrim(PP.PP_EFFECTTEXTURE, vec3$3(), MapGlowAura);
@@ -368109,11 +373302,11 @@ function wander$2(angles) {
 	for (let index = 0; index < 16; index += 2) if (angles[index + 1] > angles[index]) {
 		angles[index] = f$12(angles[index] + 3);
 		if (angles[index] > 359) angles[index] = 359;
-		if (angles[index] > angles[index + 1]) angles[index + 1] = randomBelow$6(toInt(angles[index]));
+		if (angles[index] > angles[index + 1]) angles[index + 1] = randomBelow$6(toInt$1(angles[index]));
 	} else {
 		angles[index] = f$12(angles[index] - 2);
 		if (angles[index] < 0) angles[index] = 0;
-		if (angles[index] <= angles[index + 1]) angles[index + 1] = 359 - randomBelow$6(toInt(angles[index]));
+		if (angles[index] <= angles[index + 1]) angles[index + 1] = 359 - randomBelow$6(toInt$1(angles[index]));
 	}
 }
 /** how far a light is from the spot, as the client measures it: along x, or along z when x is under 30 */
@@ -368148,13 +373341,20 @@ var init_MapFlies = __esmMin((() => {
 	init_MapTorch();
 	f$12 = Math.fround;
 	TEXTURE$2 = "effect\\whitelight.tga";
+	/** from a light's centre to a corner of its square */
 	LIGHT_SIZE = 2.4000000953674316;
+	/** the first corner's angle: the square's corners at 45, 135, 225 and 315 degrees */
 	SQUARE_ANGLE = 135;
+	/** a light's alpha is twice its brightness, which goes up to this */
 	FULL = 120;
+	/** how far a light strays before it starts again */
 	REACH = 30;
+	/** the lights' speeds: a swarm's, and EF_YELLOWFLY2's bobbing one */
 	SPEED = .05000000074505806;
 	BOB_SPEED = .029999999329447746;
+	/** EF_YELLOWFLY2's light starts again after this many ticks */
 	BOB_TICKS = 3e3;
+	/** the lights' colours: yellow, and EF_YELLOWFLY3's white */
 	YELLOW$2 = [[
 		250,
 		250,
@@ -368165,6 +373365,7 @@ var init_MapFlies = __esmMin((() => {
 		250,
 		250
 	]];
+	/** the master never ends: the client starts it over before its tick count reaches its duration */
 	RESTART_AT = 99999998;
 	FOREVER$3 = 99999999;
 	KINDS$5 = /* @__PURE__ */ new Map([
@@ -368172,6 +373373,7 @@ var init_MapFlies = __esmMin((() => {
 		[EF.EF_YELLOWFLY2, 1],
 		[EF.EF_YELLOWFLY3, 2]
 	]);
+	/** the swarms of lights */
 	MapFlyLights = class extends Primitive {
 		constructor() {
 			super();
@@ -368244,7 +373446,7 @@ var init_MapFlies = __esmMin((() => {
 			const light = swarm.lights[0];
 			if (light.brightness < FULL) light.brightness = toInt8(light.brightness + 1);
 			wander$2(swarm.angles);
-			light.at.y = f$12(light.at.y + f$12(sine$78(toInt(swarm.angles[0])) * BOB_SPEED));
+			light.at.y = f$12(light.at.y + f$12(sine$78(toInt$1(swarm.angles[0])) * BOB_SPEED));
 			if (swarm.ticks > BOB_TICKS || reach(light) >= REACH) {
 				light.brightness = toInt8(light.brightness - 2);
 				if (light.brightness <= 1) {
@@ -368261,7 +373463,7 @@ var init_MapFlies = __esmMin((() => {
 			const angles = swarm.angles;
 			for (const light of swarm.lights) if (light.brightness < FULL) light.brightness = toInt8(light.brightness + 1);
 			wander$2(angles);
-			const step = (index) => f$12(SPEED * sine$78(toInt(angles[index])));
+			const step = (index) => f$12(SPEED * sine$78(toInt$1(angles[index])));
 			first.at.x = f$12(first.at.x + step(0));
 			first.at.z = f$12(first.at.z + step(2));
 			this.stray(first, reach(first) >= REACH);
@@ -368306,6 +373508,7 @@ var init_MapFlies = __esmMin((() => {
 			}
 		}
 	};
+	/** the lights' spot: places them, and keeps them where the spot is */
 	MapFlies = class extends MapTorch {
 		OnProcess() {
 			const spot = this.state.parent;
@@ -368356,11 +373559,16 @@ var init_MapFirefly = __esmMin((() => {
 	f$11 = Math.fround;
 	SPRITE = "ÀÌÆÑÆ®\\particle1.spr";
 	ACTION = "ÀÌÆÑÆ®\\particle1.act";
+	/** how long a spark lasts */
 	LIFE = 140;
+	/** it starts this far above its spot */
 	RISE$3 = 10;
+	/** a frame of its action every so many ticks */
 	TICKS_PER_FRAME$1 = 4;
+	/** its alpha's first bounds, and how fast it moves between them */
 	FIRST_MAX_ALPHA = 80;
 	ALPHA_SPEED = f$11(FIRST_MAX_ALPHA / 1.5);
+	/** at these ticks its alpha and the alpha it bounces under change */
 	FLASHES = [{
 		at: 40,
 		alpha: 120,
@@ -368370,6 +373578,7 @@ var init_MapFirefly = __esmMin((() => {
 		alpha: 0,
 		maxAlpha: 80
 	}];
+	/** the spark: a little sprite flying about its spot */
 	FireflySpark = class extends Primitive {
 		constructor() {
 			super();
@@ -368414,8 +373623,8 @@ var init_MapFirefly = __esmMin((() => {
 		}
 		/** its heading: turned about y by its longitude, then about x by its latitude */
 		aim() {
-			this.state.transform.MakeYRotation(GetRadian(toInt(this.longitude)));
-			this.state.transform.AppendXRotation(GetRadian(toInt(this.latitude)));
+			this.state.transform.MakeYRotation(GetRadian(toInt$1(this.longitude)));
+			this.state.transform.AppendXRotation(GetRadian(toInt$1(this.latitude)));
 		}
 		/** one tick: false once over (its master gone, or its time up) */
 		onProcess() {
@@ -368467,7 +373676,7 @@ var init_MapFirefly = __esmMin((() => {
 			}
 			const alpha = Math.min(this.maxAlpha, Math.max(this.minAlpha, f$11(this.alphaSpeed + this.alpha)));
 			this.alpha = alpha;
-			this.color = (toInt(alpha) << 24) + (toUint8(255) << 16) + (toUint8(255) << 8) + toUint8(255) >>> 0;
+			this.color = (toInt$1(alpha) << 24) + (toUint8(255) << 16) + (toUint8(255) << 8) + toUint8(255) >>> 0;
 		}
 		/** the next frame of its action every 4 ticks, over and over */
 		animate(tick) {
@@ -368482,6 +373691,7 @@ var init_MapFirefly = __esmMin((() => {
 			drawSpriteCells(this, this.drawnAt, this.scale, () => this.color);
 		}
 	};
+	/** the spark's spot: launches it, and stays where it was then (the client's does not follow its actor) */
 	MapFirefly = class extends Effect {
 		OnProcess() {
 			const spot = this.state.parent;
@@ -368526,23 +373736,31 @@ var init_MapGhost = __esmMin((() => {
 	f$10 = Math.fround;
 	GHOST = "ÀÌÆÑÆ®\\À¯·É";
 	BAT = "ÀÌÆÑÆ®\\¹ÚÁã";
+	/** EF_GHOST, EF_BAT, EF_BAT2: the client's types 0, 1 and 2 */
 	TYPE_OF_ID = /* @__PURE__ */ new Map([
 		[EF.EF_GHOST, 0],
 		[EF.EF_BAT, 1],
 		[EF.EF_BAT2, 2]
 	]);
+	/** a spot launches one on each of its first ticks */
 	LAUNCHES = 10;
 	SIZE$1 = 1.5;
 	RADIUS = 16;
 	BOB = 4;
+	/** how long they fade in for, and when they start to fade out */
 	FADE_IN$1 = 250;
 	FADE_OUT$1 = 2600;
+	/** their alpha's bounds */
 	MAX_ALPHA = 254;
+	/** a frame of their action every so many ticks */
 	TICKS_PER_FRAME = 2;
+	/** the sprite is drawn with these flags (1 | 512) */
 	RENDER_FLAGS = 513;
+	/** the ghost's actions as it flies away from and past the camera, and the bats' flap */
 	AWAY = 6;
 	PAST = 0;
 	FLAP = 1;
+	/** a ghost or bat circling its point */
 	Ghost = class extends Primitive {
 		constructor() {
 			super();
@@ -368601,7 +373819,7 @@ var init_MapGhost = __esmMin((() => {
 			if (this.ticks <= FADE_IN$1 && this.fullAlpha > this.alpha) this.alpha = f$10(this.alpha + 1);
 			if (this.ticks >= FADE_OUT$1) {
 				if (this.type <= 1) {
-					const lap = toInt(360 / this.turnSpeed);
+					const lap = toInt$1(360 / this.turnSpeed);
 					if (this.ticks % lap === 0) this.turnSpeed = toInt8(this.turnSpeed + 1);
 					this.radius = f$10(this.radius * 1.0019999742507935);
 				}
@@ -368633,7 +373851,7 @@ var init_MapGhost = __esmMin((() => {
 		}
 		/** the ghost's action: away while it flies away from the camera, past while it flies across */
 		face() {
-			let angle = this.turn + toInt(g_modeMgr.GetGameMode().camera.camera.yaw);
+			let angle = this.turn + toInt$1(g_modeMgr.GetGameMode().camera.camera.yaw);
 			if (angle < 0) angle += 360;
 			if (angle >= 360) angle -= 360;
 			this.render.previousAnimation = angle >= 0 && angle < 180 ? PAST : AWAY;
@@ -368651,7 +373869,7 @@ var init_MapGhost = __esmMin((() => {
 			this.drawnAt.x = this.render.position.x;
 			this.drawnAt.y = this.render.position.y;
 			this.drawnAt.z = this.render.position.z;
-			this.color = (toInt(this.alpha) << 24) + (toUint8(255) << 16) + (toUint8(255) << 8) + toUint8(255) >>> 0;
+			this.color = (toInt$1(this.alpha) << 24) + (toUint8(255) << 16) + (toUint8(255) << 8) + toUint8(255) >>> 0;
 		}
 		/** the next frame of its action every 2 ticks, over and over */
 		animate(tick) {
@@ -368666,6 +373884,7 @@ var init_MapGhost = __esmMin((() => {
 			drawSpriteCells(this, this.drawnAt, SIZE$1, () => this.color);
 		}
 	};
+	/** the spot: launches a ghost or bat on each of its first ten ticks */
 	MapGhost = class extends Effect {
 		OnProcess() {
 			const spot = this.state.parent;
@@ -368722,19 +373941,19 @@ function drift$1(angles) {
 	for (let axis = 0; axis < 16; axis += 2) if (angles[axis + 1] > angles[axis]) {
 		angles[axis] = f$9(angles[axis] + DRIFT_UP);
 		if (angles[axis] > 359) angles[axis] = 359;
-		if (angles[axis] > angles[axis + 1]) angles[axis + 1] = safeRandom$2(toInt(angles[axis]));
+		if (angles[axis] > angles[axis + 1]) angles[axis + 1] = safeRandom$2(toInt$1(angles[axis]));
 	} else {
 		angles[axis] = f$9(angles[axis] - DRIFT_DOWN);
 		if (angles[axis] < 0) angles[axis] = 0;
-		if (angles[axis] <= angles[axis + 1]) angles[axis + 1] = 359 - safeRandom$2(toInt(angles[axis]));
+		if (angles[axis] <= angles[axis + 1]) angles[axis + 1] = 359 - safeRandom$2(toInt$1(angles[axis]));
 	}
 }
 /** a mote falls a step, wandering below the top, and starts again from the top once it reaches the ground */
 function fall(point, angles, mote) {
 	let height = point.y;
 	if (height > -40) {
-		const stepX = f$9(sine$78(toInt(angles[mote.angleX])) * WANDER$3);
-		const stepZ = f$9(sine$78(toInt(angles[mote.angleZ])) * WANDER$3);
+		const stepX = f$9(sine$78(toInt$1(angles[mote.angleX])) * WANDER$3);
+		const stepZ = f$9(sine$78(toInt$1(angles[mote.angleZ])) * WANDER$3);
 		point.x = mote.backX ? f$9(point.x - stepX) : f$9(point.x + stepX);
 		point.z = mote.backZ ? f$9(point.z - stepZ) : f$9(point.z + stepZ);
 	}
@@ -368782,10 +374001,12 @@ var init_MapCircleLight = __esmMin((() => {
 	]];
 	SOURCE_BLEND$7 = 5;
 	DESTINATION_BLEND$5 = 2;
+	/** the cones: their sides, height, alpha, and how much wider they are at the ground */
 	SIDES = 10;
 	BEAM_HEIGHT = 40;
 	BEAM_ALPHA = 30;
 	SPREAD = 4;
+	/** the motes: their size, how fast they fall, and the heights they start from (four to a group) */
 	MOTE_SIZE = 2.4000000953674316;
 	FALL = .15000000596046448;
 	STARTS = [
@@ -368794,11 +374015,14 @@ var init_MapCircleLight = __esmMin((() => {
 		-60,
 		-70
 	];
+	/** how far a mote wanders a tick, and how fast the angles it wanders on drift (up, down) */
 	WANDER$3 = .10000000149011612;
 	DRIFT_UP = 3;
 	DRIFT_DOWN = 2;
+	/** a spot starts its motes again once its count reaches this (never, in practice) */
 	RESTART$2 = 99999998;
 	FOREVER$2 = 99999999;
+	/** the cones */
 	LightCones = class extends Primitive {
 		constructor() {
 			super();
@@ -368876,6 +374100,10 @@ var init_MapCircleLight = __esmMin((() => {
 			if (triangle.Visible()) g_renderer.SubmitTriangle(triangle, 5);
 		}
 	};
+	/**
+	* How each of a group's four motes wanders, in the client's order (its vectors 2, 0, 3 and 1): the angles
+	* it wanders on, and whether it wanders back along x and along z.
+	*/
 	MOTES$2 = [
 		{
 			start: 0,
@@ -368906,6 +374134,7 @@ var init_MapCircleLight = __esmMin((() => {
 			backZ: false
 		}
 	];
+	/** the falling motes */
 	FallingMotes = class extends Primitive {
 		constructor() {
 			super();
@@ -368977,7 +374206,7 @@ var init_MapCircleLight = __esmMin((() => {
 				const y = f$9(mote.y + rise);
 				if (y > 0) continue;
 				let alpha = 100;
-				if (y > -10) alpha = toInt(f$9(150 - f$9(f$9(y + 10) * 15)));
+				if (y > -10) alpha = toInt$1(f$9(150 - f$9(f$9(y + 10) * 15)));
 				else if (y < -40) alpha = 0;
 				if (alpha < 0) alpha = 0;
 				drawFacingSquare({
@@ -368997,6 +374226,7 @@ var init_MapCircleLight = __esmMin((() => {
 			}
 		}
 	};
+	/** the spot: launches its cones and motes on its first tick */
 	MapCircleLight = class extends Effect {
 		OnProcess() {
 			const spot = this.state.parent;
@@ -369045,8 +374275,11 @@ var init_MapOrnament = __esmMin((() => {
 	init_MapTorch();
 	ORNAMENT_SPRITE = "ÀÌÆÑÆ®\\Å©¸®½º¸¶½º.spr";
 	ORNAMENT_ACTION = "ÀÌÆÑÆ®\\Å©¸®½º¸¶½º.act";
+	/** how long an ornament plays once lit */
 	LIFETIME = 125;
+	/** the size of the ornaments drawn too small to see */
 	TINY = .009999999776482582;
+	/** the spot: lights its ornament on its first tick */
 	MapOrnament = class extends MapTorch {
 		light() {
 			const ornament = this.LaunchEffectPrim(PP.PP_3DPARTICLE, vec3$3(), TorchSpriteFlame);
@@ -369055,8 +374288,8 @@ var init_MapOrnament = __esmMin((() => {
 			if (param[0] <= 0) param[0] = 1;
 			if (param[1] < 1) param[1] = 1;
 			const kind = rand$3() % 10;
-			ornament.light(kind % 3 === 1 ? TINY : 1, toInt(param[1]), ORNAMENT_SPRITE, ORNAMENT_ACTION);
-			ornament.SetAction(toInt(kind / 2), 1, 1);
+			ornament.light(kind % 3 === 1 ? TINY : 1, toInt$1(param[1]), ORNAMENT_SPRITE, ORNAMENT_ACTION);
+			ornament.SetAction(toInt$1(kind / 2), 1, 1);
 		}
 	};
 	registerRagEffect(EF.EF_BANJJAKII, MapOrnament);
@@ -369096,18 +374329,23 @@ var init_MapWaterfall = __esmMin((() => {
 	BUBBLE_FRAMES$1 = 27;
 	ALPHA$2 = 230;
 	SOURCE_BLEND$6 = 5;
+	/** the panels are drawn over what is behind them (D3DBLEND_INVSRCALPHA) */
 	DESTINATION_BLEND$4 = 6;
+	/** the width of a fall a record leaves too narrow */
 	DEFAULT_WIDTH = 40;
 	NARROWEST = 20;
+	/** how far the panels reach either side of the spot, as parts of the width */
 	RIGHT = .5;
 	LEFT = -.5;
 	FOAM_RIGHT = .4699999988079071;
 	FOAM_LEFT = -.4699999988079071;
+	/** the foam: how far in front of the fall, and how high, as a part of the width */
 	FOAM_FRONT = -1;
 	LOWER = 0;
 	UPPER = 30;
 	FOAM = 60;
 	TOP$2 = 87;
+	/** the fall's panels */
 	WaterfallPanels = class extends Primitive {
 		constructor() {
 			super();
@@ -369214,6 +374452,7 @@ var init_MapWaterfall = __esmMin((() => {
 			if (triangle.Visible()) g_renderer.SubmitTriangle(triangle, 5);
 		}
 	};
+	/** the spot: starts its fall on its first tick */
 	MapWaterfall = class extends MapTorch {
 		light() {
 			const panels = this.LaunchEffectPrim(PP.PP_WATERFALL_PANELS, vec3$3(), WaterfallPanels);
@@ -369228,8 +374467,8 @@ var init_MapWaterfall = __esmMin((() => {
 /** a mote wanders a step; once out far enough it fades, and starts again from the spot when gone */
 function wander$1(mote, angles, way) {
 	const point = mote.at;
-	const stepX = f$7(sine$78(toInt(angles[way.angleX])) * WANDER$2);
-	const stepZ = f$7(sine$78(toInt(angles[way.angleZ])) * WANDER$2);
+	const stepX = f$7(sine$78(toInt$1(angles[way.angleX])) * WANDER$2);
+	const stepZ = f$7(sine$78(toInt$1(angles[way.angleZ])) * WANDER$2);
 	point.x = way.backX ? f$7(point.x - stepX) : f$7(point.x + stepX);
 	point.z = way.backZ ? f$7(point.z - stepZ) : f$7(point.z + stepZ);
 	let out = Math.abs(toInt16(point.x));
@@ -369254,7 +374493,9 @@ var init_MapGreenLight = __esmMin((() => {
 	init_MapCircleLight();
 	f$7 = Math.fround;
 	GLOW_ALPHA = 100;
+	/** the glows' colours: the torch's, without its white */
 	GLOW_COLORS = COLORS$4.slice(1);
+	/** nine tenths, as the client's float holds it, and the smaller glow's share of the bigger */
 	RECORD_SHARE = .8999999761581421;
 	SMALLER = .8500000238418579;
 	KINDS$4 = /* @__PURE__ */ new Map([[EF.EF_MAP_GREENLIGHT, {
@@ -369278,11 +374519,17 @@ var init_MapGreenLight = __esmMin((() => {
 	}]]);
 	MOTE_TEXTURE = "effect\\whitelight.tga";
 	WANDER$2 = .10000000149011612;
+	/** a mote this far out fades, by FADE a tick, and starts again from the spot once its count reaches GONE */
 	OUT = 10;
 	FADE$2 = 5;
 	GONE = 120;
+	/** a spot starts its motes again once its count reaches this (never, in practice) */
 	RESTART$1 = 99999998;
 	FOREVER$1 = 99999999;
+	/**
+	* How each of a group's four motes wanders, in the client's order (its vectors 2, 0, 3 and 1): the angles
+	* it wanders on, and whether it wanders back along x and along z.
+	*/
 	MOTES$1 = [
 		{
 			angleX: 0,
@@ -369309,6 +374556,7 @@ var init_MapGreenLight = __esmMin((() => {
 			backZ: false
 		}
 	];
+	/** the motes wandering about the spot */
 	WanderingMotes = class extends Primitive {
 		constructor() {
 			super();
@@ -369396,6 +374644,7 @@ var init_MapGreenLight = __esmMin((() => {
 			}
 		}
 	};
+	/** the spot: launches its glows on its first tick, and its motes */
 	MapGreenLight = class extends Effect {
 		OnProcess() {
 			const spot = this.state.parent;
@@ -369474,9 +374723,13 @@ var init_MapBlueFall = __esmMin((() => {
 	];
 	SHEETS$1 = 4;
 	ROWS$1 = 5;
+	/** a row's height, and how far a sheet scrolls before it starts again */
 	ROW = 40;
+	/** the share of a row scrolled, per unit (1 / 40, as the client's float holds it) */
 	ROW_SHARE = .02500000037252903;
+	/** a sheet's half width before the depth average: 36, 37, 38 and 39 */
 	HALF_WIDTH = 36;
+	/** a sheet's ticks to scroll a row: 80 - 13 n (fast: 30 - 6 n) */
 	SLOW = {
 		ticks: 80,
 		less: 13
@@ -369491,6 +374744,7 @@ var init_MapBlueFall = __esmMin((() => {
 		55,
 		255
 	];
+	/** the magic wall's sheets */
 	WALL_TEXTURE = "effect\\alpha_down.tga";
 	WALL_ALPHA = 70;
 	WALL_COLOR = [
@@ -369499,7 +374753,9 @@ var init_MapBlueFall = __esmMin((() => {
 		255
 	];
 	SOURCE_BLEND$5 = 5;
+	/** the sheets are added onto what is behind them (D3DBLEND_ONE) */
 	DESTINATION_BLEND$3 = 2;
+	/** the four sheets of the fall */
 	BlueFallSheets = class extends Primitive {
 		constructor() {
 			super();
@@ -369604,6 +374860,7 @@ var init_MapBlueFall = __esmMin((() => {
 			}
 		}
 	};
+	/** which way each id's sheets run, and how fast they scroll */
 	KINDS$3 = /* @__PURE__ */ new Map([
 		[EF.EF_BLUEFALL, {
 			turned: false,
@@ -369622,6 +374879,7 @@ var init_MapBlueFall = __esmMin((() => {
 			fast: true
 		}]
 	]);
+	/** the spot: on its first tick, takes its actor's place and starts its sheets there */
 	MapBlueFall = class extends Effect {
 		OnProcess() {
 			const actor = this.state.parent;
@@ -369657,8 +374915,10 @@ var init_MapSphere = __esmMin((() => {
 	init_MapGlow();
 	init_MapCircleLight();
 	f$5 = Math.fround;
+	/** the glows' colours: the torch's from grey, or from dark grey */
 	FROM_GREY = COLORS$4.slice(2);
 	FROM_DARK_GREY = COLORS$4.slice(3);
+	/** the glows, in the client's order: their share of the record, their size without one, alpha, colours and turn */
 	GLOWS = [
 		{
 			share: 1.2000000476837158,
@@ -369689,6 +374949,7 @@ var init_MapSphere = __esmMin((() => {
 			turn: 1
 		}
 	];
+	/** the glows' textures (구체 2, 3, 4, 5 and 12, 3, 14, 15), the names as the client's bytes */
 	SPHERE = "effect" + String.fromCharCode(92, 177, 184, 195, 188);
 	TEXTURES$1 = /* @__PURE__ */ new Map([[EF.EF_MAPSPHERE, [
 		"2",
@@ -369701,6 +374962,7 @@ var init_MapSphere = __esmMin((() => {
 		"14",
 		"15"
 	]]]);
+	/** the spot: launches its glows on its first tick, and keeps them where it is */
 	MapSphere = class extends Effect {
 		OnProcess() {
 			const spot = this.state.parent;
@@ -369781,11 +375043,11 @@ function drift(angles) {
 	for (let axis = 0; axis < 16; axis += 2) if (angles[axis + 1] > angles[axis]) {
 		angles[axis] = f$4(angles[axis] + 1);
 		if (angles[axis] > 359) angles[axis] = 359;
-		if (angles[axis] > angles[axis + 1]) angles[axis + 1] = safeRandom$1(toInt(angles[axis]));
+		if (angles[axis] > angles[axis + 1]) angles[axis + 1] = safeRandom$1(toInt$1(angles[axis]));
 	} else {
 		angles[axis] = f$4(angles[axis] - 1);
 		if (angles[axis] < 0) angles[axis] = 0;
-		if (angles[axis] <= angles[axis + 1]) angles[axis + 1] = 359 - safeRandom$1(toInt(angles[axis]));
+		if (angles[axis] <= angles[axis + 1]) angles[axis + 1] = 359 - safeRandom$1(toInt$1(angles[axis]));
 	}
 }
 /** a triangle's corner, projected */
@@ -369809,16 +375071,22 @@ var init_MapWaterMist = __esmMin((() => {
 	GROUPS = 4;
 	SOURCE_BLEND$4 = 5;
 	DESTINATION_BLEND$2 = 2;
+	/** one spray in this many is of water drops (effect\waterp1.tga), the others of frost */
 	KINDS$2 = 10;
 	FROST_TEXTURE = "effect\\freeze_a_small.bmp";
 	WATER_TEXTURE = "effect\\waterp1.tga";
+	/** a drop's size, from its centre to a corner, per unit of scale */
 	FROST_SIZE = 4.5;
 	WATER_SIZE = 7;
+	/** the least rise a record may give; the scale is the rise in tenths */
 	LEAST_RISE = 10;
 	TENTHS = 10;
+	/** how far a drop rises a tick, and how far it wanders sideways (times the sine of its angle) */
 	RISE$2 = .05000000074505806;
 	WANDER$1 = .009999999776482582;
+	/** a drop starts again once this far up (times the scale) */
 	TOP$1 = -8;
+	/** where a drop starts: across (wide or narrow), below, and in front or behind (before scaling) */
 	ACROSS = 45;
 	ACROSS_HALF = 22;
 	NARROW_ACROSS = 25;
@@ -369826,21 +375094,26 @@ var init_MapWaterMist = __esmMin((() => {
 	BELOW = 30;
 	DEPTH = 11;
 	DEPTH_HALF = 5;
+	/** an angle a drop wanders on, picked at random */
 	FULL_TURN = 360;
+	/** the colour's decimal digits, and the channels' scale from 0-99 to 0-255 */
 	DIGITS = 1e6;
 	CHANNEL_SCALE = 2.569999933242798;
+	/** a drop's alpha: 50, fading out from 4 up (15 a unit) and fading in over the last half unit (100 a unit) */
 	ALPHA = 50;
 	FADE_OUT_FROM$1 = -4;
 	FADE_OUT_RADIUS = 4;
 	FADE_OUT_RATE = 15;
 	FADE_IN_FROM = -.5;
 	FADE_IN_RATE = -100;
+	/** a drop's corners, in degrees */
 	CORNERS = [
 		45,
 		135,
 		225,
 		315
 	];
+	/** a group's drops, in the order the client moves and draws them: their angle pairs, and their wander signs */
 	DROPS$1 = [
 		{
 			point: 2,
@@ -369871,6 +375144,7 @@ var init_MapWaterMist = __esmMin((() => {
 			signZ: 1
 		}
 	];
+	/** one spray: four groups of four drops */
 	MistSpray = class extends Primitive {
 		constructor() {
 			super();
@@ -369936,8 +375210,8 @@ var init_MapWaterMist = __esmMin((() => {
 				for (const { point, angleX, angleZ, signX, signZ } of DROPS$1) {
 					const drop = group.points[point];
 					if (drop.y < 0) {
-						const wanderX = f$4(sine$78(toInt(group.angles[angleX])) * WANDER$1);
-						const wanderZ = f$4(sine$78(toInt(group.angles[angleZ])) * WANDER$1);
+						const wanderX = f$4(sine$78(toInt$1(group.angles[angleX])) * WANDER$1);
+						const wanderZ = f$4(sine$78(toInt$1(group.angles[angleZ])) * WANDER$1);
 						drop.x = signX > 0 ? f$4(wanderX + drop.x) : f$4(drop.x - wanderX);
 						drop.z = signZ > 0 ? f$4(wanderZ + drop.z) : f$4(drop.z - wanderZ);
 						if (drop.y < f$4(scale * TOP$1)) restart(drop, scale, point === 2 && group.blue !== 0, group.turn);
@@ -369972,8 +375246,8 @@ var init_MapWaterMist = __esmMin((() => {
 					const corners = offsets.map((offset) => vec3$3(f$4(drop.x + offset.x), f$4(drop.y + offset.y), f$4(drop.z + offset.z)));
 					const top = corners[0].y;
 					let alpha = ALPHA;
-					if (top < FADE_OUT_FROM$1) alpha = toInt(f$4(f$4(f$4(top + FADE_OUT_RADIUS) * FADE_OUT_RATE) + ALPHA));
-					if (FADE_IN_FROM < top) alpha = toInt(f$4(top * FADE_IN_RATE));
+					if (top < FADE_OUT_FROM$1) alpha = toInt$1(f$4(f$4(f$4(top + FADE_OUT_RADIUS) * FADE_OUT_RATE) + ALPHA));
+					if (FADE_IN_FROM < top) alpha = toInt$1(f$4(top * FADE_IN_RATE));
 					if (top > 0) continue;
 					alpha = toInt16(alpha >= 0 ? alpha : 0);
 					const color = toUint32((((alpha << 8) + red << 8) + green << 8 >>> 0) + blue);
@@ -370002,6 +375276,7 @@ var init_MapWaterMist = __esmMin((() => {
 			}
 		}
 	};
+	/** the spot: lights its forty sprays on its first tick */
 	MapWaterMist = class extends MapTorch {
 		light() {
 			for (let index = 0; index < SPRAYS$1; ++index) {
@@ -370076,10 +375351,10 @@ function wander(angles, index) {
 	const pick = (range) => range === 0 ? 0 : random(range);
 	if (toward > angle) {
 		angles[index] = Math.min(f$3(angle + 1), 359);
-		if (angles[index] > toward) angles[index + 1] = pick(toInt(angles[index]));
+		if (angles[index] > toward) angles[index + 1] = pick(toInt$1(angles[index]));
 	} else {
 		angles[index] = Math.max(f$3(angle - 1), 0);
-		if (angles[index] <= toward) angles[index + 1] = 359 - pick(toInt(angles[index]));
+		if (angles[index] <= toward) angles[index + 1] = 359 - pick(toInt$1(angles[index]));
 	}
 }
 var f$3, SOURCE_BLEND$3, OVER, ADDED, SHEETS, BANDS$3, BAND_HEIGHT, SHEET_ALPHA, SHEET_WIDTH, SMALL_SHEET_WIDTH, SHEET_TICKS, SHEET_TICKS_STEP, SQUEEZE_FROM, BAND_SHOWING, TEXTURES, SPRAYS, SMALL_SPRAYS, CLUSTERS, SPECKS, DROPS_ONE_IN, FROST, DROPS, RISE$1, DRIFT, TOP, SPECK_COLOR, SPECK_ALPHA, CORNER_ANGLES, DRIFT_SIGNS, OldWaterfallSheets, Speck, OldWaterfallSpray, KINDS$1, MapOldWaterfall;
@@ -370090,18 +375365,24 @@ var init_MapOldWaterfall = __esmMin((() => {
 	init_CppRuntime();
 	init_MapTorch();
 	f$3 = Math.fround;
+	/** blends: source alpha, and over what is behind (the fall) or added to it (the spray) */
 	SOURCE_BLEND$3 = 5;
 	OVER = 6;
 	ADDED = 2;
+	/** the fall's sheets */
 	SHEETS = 4;
 	BANDS$3 = 5;
 	BAND_HEIGHT = 40;
 	SHEET_ALPHA = 80;
+	/** the first sheet's width (the small falls': half), each sheet behind a unit wider */
 	SHEET_WIDTH = 36;
 	SMALL_SHEET_WIDTH = 18;
+	/** the ticks the first sheet takes to scroll a band, each sheet behind 13 fewer */
 	SHEET_TICKS = 80;
 	SHEET_TICKS_STEP = 13;
+	/** a record's first parameter above this squeezes the fall to 10 parts in that many */
 	SQUEEZE_FROM = 10;
+	/** 1 / 40: how much of the top and bottom bands shows, per unit scrolled */
 	BAND_SHOWING = .02500000037252903;
 	TEXTURES = [[
 		"effect\\waterfall11.tga",
@@ -370112,10 +375393,12 @@ var init_MapOldWaterfall = __esmMin((() => {
 		"effect\\waterfall32.tga",
 		"effect\\waterfall33.tga"
 	]];
+	/** the spray */
 	SPRAYS = 40;
 	SMALL_SPRAYS = 20;
 	CLUSTERS = 4;
 	SPECKS = 4;
+	/** one spray in this many is drops (effect\waterp1.tga, bigger), the others frost */
 	DROPS_ONE_IN = 10;
 	FROST = {
 		texture: "effect\\freeze_a_small.bmp",
@@ -370125,8 +375408,11 @@ var init_MapOldWaterfall = __esmMin((() => {
 		texture: "effect\\waterp1.tga",
 		size: 7
 	};
+	/** 0.05 as the client's float holds it: how far a speck rises a tick */
 	RISE$1 = .05000000074505806;
+	/** 0.01 as the client's float holds it: how far a speck drifts a tick, times the sine of its angle */
 	DRIFT = .009999999776482582;
+	/** a speck above this starts again */
 	TOP = -8;
 	SPECK_COLOR = [
 		70,
@@ -370134,18 +375420,24 @@ var init_MapOldWaterfall = __esmMin((() => {
 		100
 	];
 	SPECK_ALPHA = 50;
+	/** the angles of a speck's corners (top left, top right, bottom right, bottom left) */
 	CORNER_ANGLES = [
 		45,
 		135,
 		225,
 		315
 	];
+	/**
+	* how each speck of a cluster drifts on x and z with the sines of its two angles (the client's order of the
+	* specks: its vectors 2, 0, 3 and 1)
+	*/
 	DRIFT_SIGNS = [
 		[1, 1],
 		[-1, -1],
 		[1, -1],
 		[-1, 1]
 	];
+	/** the fall: four sheets of scrolling bands */
 	OldWaterfallSheets = class extends Primitive {
 		constructor() {
 			super();
@@ -370168,7 +375460,7 @@ var init_MapOldWaterfall = __esmMin((() => {
 			this.textures = TEXTURES[second ? 1 : 0].map((name) => g_texMgr.Load(name, 0, 0, 1, 0));
 			this.turned = turned;
 			this.width = small ? SMALL_SHEET_WIDTH : SHEET_WIDTH;
-			this.squeeze = toInt8(toInt(squeeze));
+			this.squeeze = toInt8(toInt$1(squeeze));
 		}
 		onProcess() {
 			if (!this.state.master) return false;
@@ -370186,7 +375478,7 @@ var init_MapOldWaterfall = __esmMin((() => {
 			const ticksPerBand = SHEET_TICKS - sheet * SHEET_TICKS_STEP;
 			const cycle = this.ticks % (ticksPerBand * 3);
 			const scroll = f$3(f$3(this.ticks % ticksPerBand * BAND_HEIGHT) / ticksPerBand);
-			const shift = toInt(cycle / ticksPerBand);
+			const shift = toInt$1(cycle / ticksPerBand);
 			const width = this.width + sheet;
 			const left = f$3(-width * .5);
 			const right = f$3(width * .5);
@@ -370231,6 +375523,7 @@ var init_MapOldWaterfall = __esmMin((() => {
 			}
 		}
 	};
+	/** a speck of spray: where it is, around the spot, and the drifting angles it wanders by */
 	Speck = class {
 		constructor() {
 			this.at = vec3$3();
@@ -370243,6 +375536,7 @@ var init_MapOldWaterfall = __esmMin((() => {
 			];
 		}
 	};
+	/** a spray: four clusters of four specks rising past the fall */
 	OldWaterfallSpray = class extends Primitive {
 		constructor() {
 			super();
@@ -370277,7 +375571,7 @@ var init_MapOldWaterfall = __esmMin((() => {
 		/** the _90 falls' specks: x and z swapped */
 		turn(at) {
 			if (this.turned) {
-				const x = toInt(at.x);
+				const x = toInt$1(at.x);
 				at.x = at.z;
 				at.z = x;
 			}
@@ -370303,8 +375597,8 @@ var init_MapOldWaterfall = __esmMin((() => {
 		move(speck, [signX, signZ]) {
 			const at = speck.at;
 			if (at.y < 0) {
-				at.x = f$3(at.x + signX * f$3(sine$78(toInt(speck.angles[0])) * DRIFT));
-				at.z = f$3(at.z + signZ * f$3(sine$78(toInt(speck.angles[2])) * DRIFT));
+				at.x = f$3(at.x + signX * f$3(sine$78(toInt$1(speck.angles[0])) * DRIFT));
+				at.z = f$3(at.z + signZ * f$3(sine$78(toInt$1(speck.angles[2])) * DRIFT));
 				if (at.y < TOP) {
 					at.x = this.small ? random(25) - 12 : random(45) - 22;
 					at.y = random(30);
@@ -370331,8 +375625,8 @@ var init_MapOldWaterfall = __esmMin((() => {
 				const height = topLeft.y;
 				if (height > 0) continue;
 				let alpha = SPECK_ALPHA;
-				if (height < -4) alpha = toInt(f$3(f$3(f$3(height + 4) * 15) + SPECK_ALPHA));
-				if (height > -.5) alpha = toInt(f$3(height * -100));
+				if (height < -4) alpha = toInt$1(f$3(f$3(f$3(height + 4) * 15) + SPECK_ALPHA));
+				if (height > -.5) alpha = toInt$1(f$3(height * -100));
 				drawQuad(this, [
 					topLeft,
 					topRight,
@@ -370349,6 +375643,7 @@ var init_MapOldWaterfall = __esmMin((() => {
 			}
 		}
 	};
+	/** which falls are which: turned, small, and of the second textures */
 	KINDS$1 = /* @__PURE__ */ new Map([
 		[EF.EF_WATERFALL, {
 			turned: false,
@@ -370391,6 +375686,7 @@ var init_MapOldWaterfall = __esmMin((() => {
 			second: true
 		}]
 	]);
+	/** the spot: lights its fall and its sprays on its first tick, where it is then */
 	MapOldWaterfall = class extends Effect {
 		OnProcess() {
 			const spot = this.state.parent;
@@ -370492,10 +375788,13 @@ var init_MapMagicZone = __esmMin((() => {
 	init_CppRuntime();
 	init_MapTorch();
 	f$2 = Math.fround;
+	/** every triangle's source blend (D3DBLEND_SRCALPHA); its destination adds (one) or covers (inverse source alpha) */
 	SOURCE_BLEND$2 = 5;
 	ADD = 2;
 	COVER = 6;
+	/** the most triangles the client's primitive keeps */
 	MOST_TRIANGLES = 510;
+	/** the circles' textures (마법진 is written in the client's code page) */
 	MJIN = "effect\\mjin.tga";
 	MJIN2 = "effect\\mjin2.tga";
 	GLOW = "effect\\glow04.bmp";
@@ -370504,7 +375803,12 @@ var init_MapMagicZone = __esmMin((() => {
 	SPARKLE = "effect\\pikapika2.bmp";
 	RING = "effect\\ring_blue.tga";
 	DUST = "effect\\mpa3.tga";
+	/**
+	* The kinds of circle the client's Map_MagicZone knows: 0 and 1 (the two of EF_MAP_MAGICZONE), 2 and 3 (of
+	* EF_MAP_MAGICZONE2), 4 and 14 (EF_MAP_MAGICZONE3 and 4, 14 turning back), and 5 (EF_GLOW4)
+	*/
 	BACKWARD = 14;
+	/** a primitive that submits quads: two triangles each, from triangles it keeps for the frame */
 	QuadPrimitive = class extends Primitive {
 		constructor() {
 			super();
@@ -370561,6 +375865,7 @@ var init_MapMagicZone = __esmMin((() => {
 			}
 		}
 	};
+	/** a circle: a texture lying on the ground, turning */
 	MagicCircle = class extends QuadPrimitive {
 		constructor() {
 			super();
@@ -370634,6 +375939,7 @@ var init_MapMagicZone = __esmMin((() => {
 			this.quad(corners, this.alpha, this.color, this.destinationBlend);
 		}
 	};
+	/** the sparkle of EF_MAP_MAGICZONE: two swelling squares lying on the ground */
 	MagicSparkle = class extends QuadPrimitive {
 		constructor() {
 			super();
@@ -370668,6 +375974,7 @@ var init_MapMagicZone = __esmMin((() => {
 			});
 		}
 	};
+	/** the rings of EF_MAP_MAGICZONE: their size, how high they rise, how they lean and where they start */
 	RINGS$2 = [
 		{
 			distance: 12.899999618530273,
@@ -370689,12 +375996,15 @@ var init_MapMagicZone = __esmMin((() => {
 		}
 	];
 	RING_ALPHA = 50;
+	/** a ring is seven eighths of a circle, in 21 panels */
 	RING_ARC = 315;
 	PANELS$1 = 21;
-	RING_STEP$1 = toInt(RING_ARC / 20);
+	RING_STEP$1 = toInt$1(RING_ARC / 20);
+	/** the ticks a ring takes to rise, and the ticks it fades out over */
 	RISING = 90;
 	FADING = 40;
 	FADE$1 = 5;
+	/** the rings */
 	MagicRings = class extends QuadPrimitive {
 		constructor() {
 			super();
@@ -370772,6 +376082,10 @@ var init_MapMagicZone = __esmMin((() => {
 			}
 		}
 	};
+	/**
+	* A group's four motes, in the client's order (its vectors 2, 0, 3 and 1): whether each wanders back along x
+	* and along z
+	*/
 	MOTES = [
 		{
 			backX: false,
@@ -370799,8 +376113,10 @@ var init_MapMagicZone = __esmMin((() => {
 		255,
 		155
 	];
+	/** below this the motes fade, four steps of alpha for each unit up */
 	FADE_FROM = -1;
 	FADE_PER_UNIT = 4;
+	/** the dust: four groups of four motes circling the spot */
 	MagicDust = class extends QuadPrimitive {
 		constructor() {
 			super();
@@ -370841,23 +376157,23 @@ var init_MapMagicZone = __esmMin((() => {
 				for (let axis = 0; axis < 4; axis += 2) if (angles[axis + 1] > angles[axis]) {
 					angles[axis] = f$2(angles[axis] + 1);
 					if (angles[axis] > 359) angles[axis] = 359;
-					if (angles[axis] > angles[axis + 1]) angles[axis + 1] = safeRandom(toInt(angles[axis]));
+					if (angles[axis] > angles[axis + 1]) angles[axis + 1] = safeRandom(toInt$1(angles[axis]));
 				} else {
 					angles[axis] = f$2(angles[axis] - 1);
 					if (angles[axis] < 0) angles[axis] = 0;
-					if (angles[axis] <= angles[axis + 1]) angles[axis + 1] = 359 - safeRandom(toInt(angles[axis]));
+					if (angles[axis] <= angles[axis + 1]) angles[axis + 1] = 359 - safeRandom(toInt$1(angles[axis]));
 				}
 				for (let index = 4; index < 8; index++) {
 					angles[index] = f$2(angles[index] - 1);
 					if (angles[index] < 0) angles[index] = f$2(angles[index] + 360);
 				}
 				motes.forEach((mote, index) => {
-					const around = toInt(angles[4 + index]);
+					const around = toInt$1(angles[4 + index]);
 					mote.x = f$2(sine$78(around) * ORBIT);
 					mote.z = f$2(cosine$2(around) * ORBIT);
 				});
-				const wanderX = f$2(WANDER * sine$78(toInt(angles[0])));
-				const wanderZ = f$2(WANDER * sine$78(toInt(angles[2])));
+				const wanderX = f$2(WANDER * sine$78(toInt$1(angles[0])));
+				const wanderZ = f$2(WANDER * sine$78(toInt$1(angles[2])));
 				motes.forEach((mote, index) => {
 					if (mote.y < 0) {
 						mote.x = MOTES[index].backX ? f$2(mote.x - wanderX) : f$2(mote.x + wanderX);
@@ -370890,13 +376206,14 @@ var init_MapMagicZone = __esmMin((() => {
 					const corners = square.map((point) => vec3$3(f$2(point.x + mote.x), f$2(point.y + mote.y), f$2(point.z + mote.z)));
 					const y = corners[0].y;
 					let alpha = this.green ? GREEN_MOTE_ALPHA : MOTE_ALPHA;
-					if (FADE_FROM > y) alpha = toInt(f$2(f$2(f$2(y + 1) * FADE_PER_UNIT) + MOTE_ALPHA));
+					if (FADE_FROM > y) alpha = toInt$1(f$2(f$2(f$2(y + 1) * FADE_PER_UNIT) + MOTE_ALPHA));
 					if (alpha < 0) alpha = 0;
 					if (y <= 0) this.quad(corners, toInt16(alpha), color, ADD);
 				}
 			}
 		}
 	};
+	/** the circles each id lays, and what else it has */
 	ZONES = /* @__PURE__ */ new Map([
 		[EF.EF_MAP_MAGICZONE, {
 			circles: [[MJIN2, 0], [MJIN, 1]],
@@ -370931,6 +376248,7 @@ var init_MapMagicZone = __esmMin((() => {
 			]
 		}]
 	]);
+	/** the spot: lays its circles and the rest on its first tick, and keeps them where the spot is */
 	MapMagicZone = class extends MapTorch {
 		light() {
 			const zone = ZONES.get(this.state.type);
@@ -370970,15 +376288,20 @@ var init_MapBigPortal = __esmMin((() => {
 	init_CppRuntime();
 	init_MapTorch();
 	f$1 = Math.fround;
+	/** the colour of every panel (the primitives' size 4), and its blend */
 	COLOR = [
 		100,
 		100,
 		255
 	];
 	SOURCE_BLEND$1 = 5;
+	/** added to what is behind them (D3DBLEND_ONE) */
 	DESTINATION_BLEND$1 = 2;
+	/** the texture's bottom edge (the client's projection depth numerator, 1) */
 	BOTTOM_V$1 = 1;
+	/** a band's texture is laid across 21 slices */
 	SLICES = 21;
+	/** the panels lean out from flat by a quarter turn: upright */
 	UPRIGHT = 90;
 	RING_TEXTURE = "effect\\magic_violet.tga";
 	RINGS$1 = [
@@ -370995,12 +376318,16 @@ var init_MapBigPortal = __esmMin((() => {
 			spin: 8
 		}
 	];
+	/** the panels of a ring, and the degrees each spans */
 	RING_PANELS = 20;
 	RING_PANEL_DEGREES = 18;
+	/** a ring rises over RISE_TICKS (a quarter sine) to RING_HEIGHT */
 	RING_HEIGHT = 80;
 	RISE_TICKS = 90;
+	/** a ring fades in for its first ticks, by FADE_IN a tick (to 30) */
 	FADE_IN_TICKS = 16;
 	FADE_IN = 2;
+	/** EF_BIG_PORTAL's rings fade out from their tick 1400, by FADE_OUT a tick */
 	FADE_OUT_FROM = 1400;
 	FADE_OUT = 2;
 	WIND_TEXTURE = "effect\\cloud11.tga";
@@ -371026,17 +376353,24 @@ var init_MapBigPortal = __esmMin((() => {
 			turn: 270
 		}
 	];
+	/** the arcs are launched on this tick of the spot */
 	WIND_TICK = 2;
+	/** an arc's panels are 1.5 high */
 	WIND_HEIGHT = 1.5;
+	/** an arc turns WIND_SPIN a tick and opens WIDEN a tick, from WIND_ARC to WIDEST degrees */
 	WIND_SPIN = 5;
 	WIND_ARC = 30;
 	WIDEN = 3;
 	WIDEST = 120;
+	/** an arc fades in for its first ticks, by WIND_FADE_IN a tick (to 110) */
 	WIND_FADE_IN_TICKS = 12;
 	WIND_FADE_IN = 10;
+	/** an arc's panels: a 21st of its arc, the texture slices past the 20th all the 20th's (slice 19) */
 	WIND_STEPS = 21;
 	LAST_SLICE = 19;
+	/** the most panels an arc has (38, at 39 degrees in steps of 1) */
 	WIND_PANELS = 40;
+	/** the panels of a band of upright panels, drawn the client's way */
 	Bands = class extends Primitive {
 		constructor(triangles) {
 			super();
@@ -371099,6 +376433,7 @@ var init_MapBigPortal = __esmMin((() => {
 			}
 		}
 	};
+	/** the three violet rings */
 	PortalRings = class extends Bands {
 		constructor() {
 			super(RINGS$1.length * RING_PANELS * 2);
@@ -371149,6 +376484,7 @@ var init_MapBigPortal = __esmMin((() => {
 			}
 		}
 	};
+	/** the four swirling arcs */
 	PortalWinds = class extends Bands {
 		constructor() {
 			super(WINDS.length * WIND_PANELS * 2);
@@ -371182,7 +376518,7 @@ var init_MapBigPortal = __esmMin((() => {
 			const out = this.start();
 			if (!out) return;
 			for (const wind of this.winds) {
-				const step = toInt(wind.arc / WIND_STEPS);
+				const step = toInt$1(wind.arc / WIND_STEPS);
 				let slice = 0;
 				let previous = null;
 				for (let offset = 0; offset < wind.arc; offset += step) {
@@ -371196,6 +376532,7 @@ var init_MapBigPortal = __esmMin((() => {
 			}
 		}
 	};
+	/** the spot: raises its rings on its first tick and its arcs on its third */
 	MapBigPortal = class extends Effect {
 		OnProcess() {
 			const spot = this.state.parent;
@@ -371288,19 +376625,28 @@ var init_MapPillar = __esmMin((() => {
 		}]
 	]);
 	RINGS = 4;
+	/** how much further out each ring is than the one before */
 	RING_STEP = .5;
+	/** the panels of a ring, and the degrees each spans */
 	PANELS = 20;
 	PANEL_DEGREES = 18;
+	/** the texture is laid across 21 slices, of which a ring's 20 panels take the first 20 */
 	PANELS_TEXTURE = 21;
+	/** each ring starts this many ticks behind the one before, and a quarter turn on */
 	STAGGER = 30;
 	QUARTER = 90;
+	/** a ring rises at RISE, over RISE_TICKS (a quarter sine), and sinks a unit a tick from SINK on (its own count) */
 	RISE = 200;
 	SINK = 800;
 	HEIGHT$9 = 120;
+	/** the rings lean out from upright by a degree */
 	LEAN = 89;
 	SOURCE_BLEND = 5;
+	/** added to what is behind them (D3DBLEND_ONE) */
 	DESTINATION_BLEND = 2;
+	/** the texture's bottom edge (the client's projection depth numerator, 1) */
 	BOTTOM_V = 1;
+	/** the four rings */
 	PillarRings = class extends Primitive {
 		constructor() {
 			super();
@@ -371413,6 +376759,7 @@ var init_MapPillar = __esmMin((() => {
 			}
 		}
 	};
+	/** the spot: on its first tick, takes where it is and raises its rings */
 	MapPillar = class extends Effect {
 		OnProcess() {
 			const spot = this.state.parent;
@@ -371446,8 +376793,10 @@ var init_MapMagicWall = __esmMin((() => {
 	init_MapTorch();
 	init_MapBlueFall();
 	init_MapCircleLight();
+	/** the motes start again on this tick, and then last as long as this */
 	RESTART = 99999998;
 	FOREVER = 99999999;
+	/** the spot: its sheets on its first tick; its motes then, and again should it last so long */
 	MapMagicWall = class extends Effect {
 		OnProcess() {
 			const spot = this.state.parent;
@@ -371781,15 +377130,23 @@ var init_Effects = __esmMin((() => {
 	init_MapBigPortal();
 	init_MapPillar();
 	init_MapMagicWall();
+	/**
+	* Sound renderer namespace
+	*/
 	vec3$2 = gl_matrix_default.vec3;
 	_list$1 = [];
+	/** the map's centre in roBrowser's client units (setOrigin) */
 	_origin = {
 		x: 0,
 		z: 0
 	};
+	/** The effect maker's range: within this distance (client units, x and z) of the player */
 	MAKER_RANGE = 130;
+	/** ticks caught up at most after a stall (hidden tab) */
 	MAX_CATCH_UP = 30;
+	/** the Lua the EffectTool scripts run in (the client's hotkey script): made once */
 	_effectTool = null;
+	/** the current map's EffectTool script: { name, ready, script } */
 	_mapScript = null;
 	Effects_default = {
 		add,
@@ -371820,6 +377177,9 @@ var init_EntitySignboard = __esmMin((() => {
 	init_DBManager();
 	init_EntitySignboard$2();
 	init_EntitySignboard$1();
+	/**
+	* Create component
+	*/
 	EntitySignboard = new GUIComponent("EntitySignboard", EntitySignboard_default$1);
 	EntitySignboard.render = () => EntitySignboard_default$2;
 	/**
@@ -371917,6 +377277,9 @@ var init_EntitySignboard = __esmMin((() => {
 	*/
 	EntitySignboard.onEnter = function onEnter() {};
 	EntitySignboard.mouseMode = GUIComponent.MouseMode.STOP;
+	/**
+	* Stored component and return it
+	*/
 	EntitySignboard_default = UIManager.addComponent(EntitySignboard);
 }));
 // src/Renderer/SignboardManager.js
@@ -371935,6 +377298,10 @@ var init_SignboardManager = __esmMin((() => {
 	_vector = vec4$7.create();
 	_pos$8 = /* @__PURE__ */ new Float32Array(4);
 	_size$9 = /* @__PURE__ */ new Float32Array(2);
+	/**
+	* @class SignboardManager
+	* @description Manages the rendering of signboards in the game.
+	*/
 	SignboardManager = class {
 		/**
 		* Adds a new signboard to the manager.
@@ -372246,20 +377613,50 @@ var init_Sky = __esmMin((() => {
 	init_ClientEffectRenderer();
 	init_RagEffectEngine();
 	init_gl_matrix();
+	/**
+	* @var {number} number of clouds to render
+	*/
 	MAX_CLOUDS = 150;
+	/**
+	* @var {Array} clouds particles
+	*/
 	_clouds = new Array(MAX_CLOUDS);
+	/**
+	* @var {Array} textures list
+	*/
 	_textures$7 = [];
+	/**
+	* @var {vec4} RGBA color
+	*/
 	_color$1 = null;
+	/**
+	* @var {boolean} display clouds ?
+	*/
 	_display = true;
+	/**
+	* @var {number} weather effect the map starts, 0 for none
+	*/
 	_weatherEffect = 0;
+	/**
+	* @var {Array<object>} the map's new cloud types (from the map sky data), spawned as clouds
+	*/
 	_cloudTypes = [];
+	/**
+	* @var {object|null} the map's MapSkyData entry, null for a map the lua does not cover
+	*/
 	_sky = null;
+	/**
+	* @var {Array<number>} clear colour of a map without sky data (WeatherTable, or black)
+	*/
 	_clearColor = [
 		0,
 		0,
 		0,
 		1
 	];
+	/**
+	* Weather kinds and the effect each launches on the player
+	*/
 	WEATHER_EFFECTS = {
 		0: 229,
 		1: 230,
@@ -372274,6 +377671,9 @@ var init_Sky = __esmMin((() => {
 		11: 1115,
 		15: 1145
 	};
+	/**
+	* Export
+	*/
 	Sky_default = {
 		init: init$10,
 		applyClearColor,
@@ -372286,6 +377686,14 @@ var init_Sky = __esmMin((() => {
 // src/UI/Components/JoystickUI/JoystickSetManager.js
 var currentSet, JoystickSetManager_default;
 var init_JoystickSetManager = __esmMin((() => {
+	/**
+	* UI/Components/JoystickUI/JoystickSetManager.js
+	*
+	* Manages the toggle state between different shortcut sets (e.g., Set 1 vs Set 2),
+	* allowing the user to access multiple layers of mapped skills and items.
+	*
+	* @author AoShinHo
+	*/
 	currentSet = 1;
 	JoystickSetManager_default = {
 		getCurrentSet: function() {
@@ -375102,6 +380510,9 @@ var init_Bloom = __esmMin((() => {
 	_programs = {};
 	_downsampleFactor = .25;
 	_downsampleFactorPerformance = .125;
+	/**
+	* @constructor Bloom
+	*/
 	Bloom = class Bloom {
 		/**
 		* Renders the Bloom effect
@@ -375783,6 +381194,9 @@ var init_Upsampling = __esmMin((() => {
 	init_PostProcess();
 	init_Common();
 	init_CommonUpsampling();
+	/**
+	* @constructor Upsampling
+	*/
 	Upsampling = class Upsampling {
 		/**
 		* Renders the Upsampling effect
@@ -376086,15 +381500,24 @@ var init_MapRenderer = __esmMin((() => {
 	init_WebGL();
 	init_PerfProbe();
 	mat4$13 = gl_matrix_default.mat4;
+	/** The ground cursor's cell and whether it is drawn */
 	_gridCursor = {
 		x: 0,
 		y: 0,
 		shown: false
 	};
+	/** This frame's model alpha queue (ModelAlpha.drawSortedAlphaQueue), reused */
 	_alphaQueue = [];
 	_pos$7 = /* @__PURE__ */ new Uint16Array(2);
+	/**
+	* Set while a loaded map's loading image fades out (onMapComplete). A map
+	* asked for meanwhile waits in _nextMap until the image is gone.
+	*/
 	_revealing = false;
 	_nextMap = null;
+	/**
+	* Renderer Namespace
+	*/
 	MapRenderer = class MapRenderer {
 		/**
 		* @var {string} current map's name
@@ -376473,6 +381896,9 @@ var init_Camera = __esmMin((() => {
 	init_preload_helper();
 	({mat4: mat4$12, mat3: mat3$1, vec2: vec2$2, vec3: vec3$1} = gl_matrix_default);
 	_position$2 = vec3$1.create();
+	/**
+	* @const {number} camera min-max constants
+	*/
 	C_MIN_ZOOM = 1;
 	C_MAX_ZOOM = 5;
 	C_MIN_V_ANGLE_ISOMETRIC = 190;
@@ -376482,7 +381908,13 @@ var init_Camera = __esmMin((() => {
 	C_MAX_V_ANGLE_3RDPERSON = 270;
 	C_MIN_V_ANGLE_1STPERSON = 90;
 	C_MAX_V_ANGLE_1STPERSON = 270;
+	/**
+	* The client's camera (its set-up on entering a map, the mouse and the mouse wheel), in
+	* roBrowser's units: a client distance d is a zoom of d * C_CLIENT_DISTANCE, a pitch p an angle[0] of 180 - p,
+	* a yaw y an angle[1] of -y.
+	*/
 	C_CLIENT_DISTANCE = .4;
+	/** the shake being applied, and its amplitudes */
 	_shake = null;
 	_amplitudes = null;
 	C_CLIENT_MIN_DISTANCE = 230;
@@ -376491,6 +381923,9 @@ var init_Camera = __esmMin((() => {
 	C_CLIENT_INDOOR_PITCH_RANGE = 10;
 	C_CLIENT_OUTDOOR_PITCH_RANGE = 20;
 	_pending$1 = false;
+	/**
+	* Camera Namespace
+	*/
 	Camera = class Camera {
 		/**
 		* Projection matrix
@@ -376735,7 +382170,7 @@ var init_Camera = __esmMin((() => {
 			if (this.enable1STPerson) this.MIN_ZOOM = 0;
 			else if (this.enable3RDPerson) this.MIN_ZOOM = .2;
 			else this.MIN_ZOOM = C_MIN_ZOOM;
-			__vitePreload(() => Promise.resolve().then(() => (init_MapRenderer(), MapRenderer_exports)).then((MapRenderer) => {
+			__vitePreloadThunk(() => Promise.resolve().then(() => (init_MapRenderer(), MapRenderer_exports)).then((MapRenderer) => () => {
 				this.currentMap = MapRenderer.default.currentMap;
 				if (this.clientRules()) this.enterClientMap();
 				else if (DB.isIndoor(this.currentMap)) {
@@ -376986,7 +382421,7 @@ var init_Camera = __esmMin((() => {
 					this.zoomStepMult = .3;
 					this.state = this.states.first_person;
 					if (SessionStorage_default.Entity) SessionStorage_default.Entity.hideEntity = true;
-					__vitePreload(() => Promise.resolve().then(() => (init_Renderer(), Renderer_exports)).then((Renderer) => {
+					__vitePreloadThunk(() => Promise.resolve().then(() => (init_Renderer(), Renderer_exports)).then((Renderer) => () => {
 						Renderer.default.vFov = 50;
 						Renderer.default.resize();
 					}), void 0, import.meta.url);
@@ -376998,7 +382433,7 @@ var init_Camera = __esmMin((() => {
 					this.zoomStepMult = .3;
 					this.state = this.states.third_person;
 					if (SessionStorage_default.Entity) SessionStorage_default.Entity.hideEntity = false;
-					__vitePreload(() => Promise.resolve().then(() => (init_Renderer(), Renderer_exports)).then((Renderer) => {
+					__vitePreloadThunk(() => Promise.resolve().then(() => (init_Renderer(), Renderer_exports)).then((Renderer) => () => {
 						Renderer.default.vFov = 30;
 						Renderer.default.resize();
 					}), void 0, import.meta.url);
@@ -377009,7 +382444,7 @@ var init_Camera = __esmMin((() => {
 				this.zoomStepMult = 1;
 				this.state = this.states.isometric;
 				if (SessionStorage_default.Entity) SessionStorage_default.Entity.hideEntity = false;
-				__vitePreload(() => Promise.resolve().then(() => (init_Renderer(), Renderer_exports)).then((Renderer) => {
+				__vitePreloadThunk(() => Promise.resolve().then(() => (init_Renderer(), Renderer_exports)).then((Renderer) => () => {
 					Renderer.default.vFov = 15;
 					Renderer.default.resize();
 				}), void 0, import.meta.url);
@@ -377085,12 +382520,21 @@ var init_Renderer = __esmMin((() => {
 	init_FramePacer();
 	init_preload_helper();
 	({mat4: mat4$11} = gl_matrix_default);
+	/**
+	* Shime for requestAnimationFrame
+	*/
 	_requestAnimationFrame = window.requestAnimationFrame || window.webkitRequestAnimationFrame || window.mozRequestAnimationFrame || window.oRequestAnimationFrame || window.msRequestAnimationFrame || function(callback) {
 		return window.setTimeout(callback, 1e3 / 60);
 	};
+	/**
+	* Shime for cancelAnimationFrame
+	*/
 	_cancelAnimationFrame = window.cancelAnimationFrame || window.webkitCancelAnimationFrame || window.mozCancelAnimationFrame || window.oCancelAnimationFrame || window.msCancelAnimationFrame || function(updateId) {
 		window.clearTimeout(updateId);
 	};
+	/**
+	* Renderer Namespace
+	*/
 	Renderer = class {
 		/**
 		* @type {boolean} Rendering ?
@@ -377274,7 +382718,7 @@ var init_Renderer = __esmMin((() => {
 			mat4$11.perspective(this.vFov, width / height, 1, 1e3, Camera.projection);
 			Background.resize(this.width, this.height);
 			PostProcess.recreateFbo(this.gl, width * dpr, height * dpr);
-			__vitePreload(() => Promise.resolve().then(() => (init_UIManager(), UIManager_exports)).then((module) => {
+			__vitePreloadThunk(() => Promise.resolve().then(() => (init_UIManager(), UIManager_exports)).then((module) => () => {
 				module.default.fixResizeOverflow(this.width, this.height);
 			}), void 0, import.meta.url);
 		}
@@ -378348,9 +383792,20 @@ var init_SwirlingAura = __esmMin((() => {
 	init_SpriteRenderer();
 	init_EffectTextureCache();
 	mat4$10 = gl_matrix_default.mat4;
+	/**
+	* Constants from original inspiration game
+	*/
 	E_DIVISION = 21;
 	FULL_DISPLAY_ANGLE = 315;
 	DEG_TO_RAD$1 = Math.PI / 180;
+	/**
+	* SwirlingAura constructor
+	*
+	* Creates THREE bands as per original inspiration game:
+	* - GI[0]: RotStart=0°, max_height=15, distance=3.9, rise_angle=55°
+	* - GI[1]: RotStart=90°, max_height=13, distance=4.1, rise_angle=50°
+	* - GI[2]: RotStart=180°, max_height=11, distance=4.3, rise_angle=45°
+	*/
 	SwirlingAura = class SwirlingAura {
 		static program = null;
 		static modelMatrix = mat4$10.create();
@@ -378620,6 +384075,9 @@ var init_GroundAura = __esmMin((() => {
 	init_Altitude();
 	init_SpriteRenderer();
 	init_EffectTextureCache();
+	/**
+	* GroundAura constructor
+	*/
 	GroundAura = class {
 		constructor(position, size, distance, textureName, tick) {
 			this.position = position;
@@ -379201,6 +384659,16 @@ function buildSongGeometry(out, state, center) {
 }
 var PRIM_TICK_MS, DEG_TO_RAD, INV_SQRT2, SIN_TABLE, COS_TABLE, GLOW_BASE_SIN;
 var init_SongEffectSim = __esmMin((() => {
+	/**
+	* Renderer/Effects/SongEffectSim.js
+	*
+	* Pure simulation and geometry builder for Bard/Dancer ground song primitives,
+	* matching CRagEffect::Bottom_Music (PP_BOTTOM), Bottom_Out (PP_BOTTOMOUT),
+	* TexturedMagicRing (PP_BOTTOM2 / RenderColorPlane), and TexturedGlow (PP_GI_5).
+	*
+	* All motion advances on the official 60 Hz tick clock (5 RO units = 1 cell).
+	* Vertex layout: [x, y, z, u, v, alpha] (VERTEX_STRIDE = 6 floats).
+	*/
 	PRIM_TICK_MS = 1e3 / 60;
 	DEG_TO_RAD = Math.PI / 180;
 	INV_SQRT2 = Math.SQRT1_2;
@@ -380166,6 +385634,11 @@ var init_SystemDatabase = __esmMin((() => {
 	init_Client();
 	SYSTEM_LUA_PARSER_VERSION = 1;
 	MsgStringTable = [];
+	/**
+	* msgstringtable.csv rows by their message name (MSI_...), the way the
+	* client looks them up: the file's row order is its own client's, so a row's
+	* position is not this client's id
+	*/
 	MsgStringNames = {};
 	JokeTable = [];
 	ScreamTable = [];
@@ -380178,7 +385651,9 @@ var init_SystemDatabase = __esmMin((() => {
 	ReputeGroup = {};
 	ReputeInfo = {};
 	AchievementTable = {};
+	/** Bumped whenever AchievementTable is cleared or filled (it changes in place) */
 	achievementTableVersion = 0;
+	/** msg_emotion.csv by key (EMSG_*) */
 	MsgEmotionCSV = {};
 	CashShopBannerTable = [];
 	effectJokeResolver = getRandomJoke;
@@ -380204,8 +385679,20 @@ var init_LockOnTarget = __esmMin((() => {
 	init_Configs();
 	init_LockOnTarget$2();
 	init_LockOnTarget$1();
+	/**
+	* @var {mat4}
+	*/
 	mat4$9 = gl_matrix_default.mat4;
+	/**
+	* @var {mat4} rotation matrix
+	*/
 	_matrix$2 = mat4$9.create();
+	/**
+	* LockOnTarget constructor
+	*
+	* @param {Entity} target entity
+	* @param {number} tick to remove it
+	*/
 	LockOnTarget = class LockOnTarget {
 		constructor(target, startTick, endTick) {
 			this.target = target;
@@ -380453,9 +385940,28 @@ var init_MagicRing = __esmMin((() => {
 	init_Client();
 	init_MagicRing$2();
 	init_MagicRing$1();
+	/**
+	* @var {mat4}
+	*/
 	mat4$8 = gl_matrix_default.mat4;
+	/**
+	* @var {mat4} rotation matrix
+	*/
 	_matrix$1 = mat4$8.create();
+	/**
+	* @var {number}
+	*/
 	_verticeCount$1 = 0;
+	/**
+	* MagicRing constructor
+	*
+	* @param {Array} position
+	* @param {number} top size of the MagicRing
+	* @param {number} bottom size of the MagicRing
+	* @param {number} height of the MagicRing
+	* @param {string} texture name
+	* @param {number} game tick
+	*/
 	MagicRing = class {
 		constructor(target, topSize, bottomSize, height, textureName, endTick) {
 			this.target = target;
@@ -380628,6 +386134,9 @@ var CAST_AREA;
 var init_MagicTargetSim = __esmMin((() => {
 	init_SkillConst();
 	init_EffectPrimSim();
+	/**
+	* Area by skill. Skills not listed have area 0.
+	*/
 	CAST_AREA = {};
 	for (const [area, names] of Object.entries({
 		3: [
@@ -380743,9 +386252,29 @@ var init_MagicTarget = __esmMin((() => {
 	init_ServiceOptions();
 	init_MagicTarget$2();
 	init_MagicTarget$1();
+	/** TT_MIN_EFFECT_ON_OFF */
 	TT_MIN_EFFECT_ON_OFF$3 = 229;
+	/**
+	* @var {Object<string, WebGLTexture|null>} the scope textures by file (null while loading)
+	*/
 	_textures$6 = {};
+	/**
+	* @var {mat4}
+	*/
 	mat4$7 = gl_matrix_default.mat4;
+	/**
+	* MagicTarget constructor
+	*
+	* The square's size comes from the skill alone (MagicTargetSim.js), as in the
+	* official client: no skill level, the same for every caster.
+	*
+	* @param {number} skill id
+	* @param {number} position x
+	* @param {number} position y
+	* @param {number} tick to remove it
+	* @param {Entity} caster (unused)
+	* @param {number} tick it starts
+	*/
 	MagicTarget = class {
 		constructor(id, x, y, endTick, srcEntity, startTick) {
 			this.x = x;
@@ -380931,13 +386460,29 @@ var init_PropertyGround = __esmMin((() => {
 	init_Client();
 	init_PropertyGround$2();
 	init_PropertyGround$1();
+	/**
+	* @var {mat4}
+	*/
 	mat4$6 = gl_matrix_default.mat4;
 	_rotationMatrices$2 = (function() {
 		const matrices = [];
 		for (let i = 0; i < 16; i++) matrices.push(mat4$6.create());
 		return matrices;
 	})();
+	/**
+	* @var {number}
+	*/
 	_verticeCount = 0;
+	/**
+	* PropertyGround constructor
+	*
+	* @param {Array} position
+	* @param {number} top size of the PropertyGround
+	* @param {number} bottom size of the PropertyGround
+	* @param {number} height of the PropertyGround
+	* @param {string} texture name
+	* @param {number} game tick
+	*/
 	_num = 0;
 	PropertyGround = class {
 		constructor(position, topSize, bottomSize, height, textureName, tick) {
@@ -381141,6 +386686,9 @@ var init_SpiritSphere = __esmMin((() => {
 	_batchCount$1 = 0;
 	_texRotFlat$1 = /* @__PURE__ */ new Float32Array(80);
 	_posRotFlat$1 = /* @__PURE__ */ new Float32Array(80);
+	/**
+	* @var {mat4}
+	*/
 	mat4$5 = gl_matrix_default.mat4;
 	_rotationMatrices$1 = (function() {
 		const matrices = [];
@@ -381372,6 +386920,9 @@ var STROBE;
 var init_CasterStrobe = __esmMin((() => {
 	init_StatusState();
 	init_EffectPrimSim();
+	/**
+	* @var {object} strobe ticks (1/60 s) and recovery step (out of 255)
+	*/
 	STROBE = {
 		first: 6,
 		last: 60,
@@ -381595,6 +387146,7 @@ var DEG$5, BANDS$2, LENGTH, FOOT, VARIANTS, PULSE_CROWNS, PULSE_LENGTHS, PULSE, 
 var init_CastConeSim = __esmMin((() => {
 	init_EffectPrimSim();
 	DEG$5 = Math.PI / 180;
+	/** The bands: how far each leans from the ground, and where it starts turning. */
 	BANDS$2 = [
 		{
 			tilt: 75,
@@ -381613,8 +387165,13 @@ var init_CastConeSim = __esmMin((() => {
 			turn: 90
 		}
 	];
+	/** A strip's length, and the radius of the circle the bands rise from. */
 	LENGTH = 23;
 	FOOT = 4.3;
+	/**
+	* The cone's colour, how much brighter than the white pass it is, and whether
+	* it adds light (otherwise it is blended normally), by variant.
+	*/
 	VARIANTS = {
 		0: {
 			rgb: [
@@ -381689,6 +387246,7 @@ var init_CastConeSim = __esmMin((() => {
 			additive: false
 		}
 	};
+	/** 830's two crowns: each band's starting alpha, colour and blending, in drawing order. */
 	PULSE_CROWNS = [{
 		alpha: [
 			180,
@@ -381716,12 +387274,14 @@ var init_CastConeSim = __esmMin((() => {
 		],
 		additive: false
 	}];
+	/** 830's band lengths. */
 	PULSE_LENGTHS = [
 		30,
 		29,
 		28,
 		27
 	];
+	/** How 830's bands start, and start over. */
 	PULSE = {
 		tilt: 80,
 		foot: 4.1,
@@ -381734,6 +387294,7 @@ var init_CastConeSim = __esmMin((() => {
 		fadeDown: 3,
 		lastRestart: 30
 	};
+	/** The ground squares under 831: texture, colour, start alpha, size and angle of each. */
 	GROUND = {
 		texture: "cir0002.bmp",
 		rgb: [
@@ -381751,7 +387312,9 @@ var init_CastConeSim = __esmMin((() => {
 			pulse: 180
 		}]
 	};
+	/** Number of vertices of the cone (triangles, 5 floats each). */
 	CONE_VERTICES = BANDS$2.length * 20 * 6;
+	/** Number of vertices of the ground squares. */
 	GROUND_VERTICES = GROUND.layers.length * 6;
 }));
 // src/Renderer/Effects/CastCone.js
@@ -381779,8 +387342,15 @@ var init_CastCone = __esmMin((() => {
 	init_CastConeSim();
 	init_EffectPrim$2();
 	init_EffectPrim$1();
+	/** Vertices of one band. */
 	BAND_VERTICES = 120;
+	/**
+	* @var {WebGLProgram}
+	*/
 	_program$9 = null;
+	/**
+	* Textures by file name, shared by every cone: a crowd casting loads them once.
+	*/
 	_textures$5 = /* @__PURE__ */ new Map();
 	CastCone = class {
 		/**
@@ -382038,7 +387608,12 @@ var DEG$4, FADE, BANDS$1, TINT_MODES, CIRCLE_VERTICES;
 var init_CastCircleSim = __esmMin((() => {
 	init_EffectPrimSim();
 	DEG$4 = Math.PI / 180;
+	/** Ticks before the end when the bands start to fade. */
 	FADE = 40;
+	/**
+	* The bands: foot circle radius, lean from the ground, arc, turn a tick,
+	* height amplitude, start angle and start alpha.
+	*/
 	BANDS$1 = [
 		{
 			foot: 4.5,
@@ -382078,6 +387653,10 @@ var init_CastCircleSim = __esmMin((() => {
 			pulse: true
 		}
 	];
+	/**
+	* The tinted circle's modes: texture colour (0-255) and blending. Effect 54 is
+	* ring_blue.tga in mode 2, 55 ring_yellow.tga in mode 1, 57 ring_yellow.tga in mode 0.
+	*/
 	TINT_MODES = {
 		0: {
 			color: [
@@ -382104,6 +387683,7 @@ var init_CastCircleSim = __esmMin((() => {
 			additive: false
 		}
 	};
+	/** Number of vertices of the circle (triangles, 5 floats each). */
 	CIRCLE_VERTICES = BANDS$1.reduce((sum, band) => sum + stripsOf(band) * 6, 0);
 }));
 // src/Renderer/Effects/CastCircle.js
@@ -382128,7 +387708,13 @@ var init_CastCircle = __esmMin((() => {
 	init_CastCircleSim();
 	init_EffectPrim$2();
 	init_EffectPrim$1();
+	/**
+	* @var {WebGLProgram}
+	*/
 	_program$8 = null;
+	/**
+	* Textures by file name, shared by every circle: a crowd casting loads them once.
+	*/
 	_textures$4 = /* @__PURE__ */ new Map();
 	CastCircle = class {
 		/**
@@ -382408,12 +387994,14 @@ var init_CastRingSim = __esmMin((() => {
 	init_EffectPrimSim();
 	DEG$3 = Math.PI / 180;
 	f32$2 = Math.fround;
+	/** Where each band starts on the circle, degrees. */
 	BAND_START = [
 		180,
 		270,
 		0,
 		90
 	];
+	/** Alpha added to the ring's size for each band. */
 	BAND_ALPHA = [
 		135,
 		90,
@@ -382427,7 +388015,12 @@ var init_CastRingSim = __esmMin((() => {
 	LEAN_START = 80;
 	LEAN_MIN = 10;
 	WOBBLE = .3;
+	/** Number of vertices of a ring (triangles, 5 floats each). */
 	RING_VERTICES$1 = BAND_START.length * 20 * 6;
+	/**
+	* The ring's mode by argument (the client's builder maps its last argument to
+	* a mode; any other argument is mode 5).
+	*/
 	ARG_MODE = {
 		1: 8,
 		2: 5,
@@ -382451,6 +388044,10 @@ var init_CastRingSim = __esmMin((() => {
 		49: 49,
 		50: 50
 	};
+	/**
+	* Colour (0-255) and blending of each mode the ring uses. Modes not listed are
+	* white and additive.
+	*/
 	RING_MODES = {
 		4: {
 			color: [
@@ -382629,6 +388226,7 @@ var init_CastRingSim = __esmMin((() => {
 			additive: true
 		}
 	};
+	/** The colour-cycling ring's modes, in order, and how many ticks it holds each. */
 	CYCLE_MODES = [
 		4,
 		6,
@@ -382658,8 +388256,15 @@ var init_CastRing = __esmMin((() => {
 	init_CastRingSim();
 	init_EffectPrim$2();
 	init_EffectPrim$1();
+	/**
+	* @var {WebGLProgram}
+	*/
 	_program$7 = null;
+	/**
+	* Textures by file name, shared by every ring.
+	*/
 	_textures$3 = /* @__PURE__ */ new Map();
+	/** The two sizes the client builds each effect's rings with, in order. */
 	SIZES = [45, 25];
 	CastRing = class {
 		/**
@@ -382868,6 +388473,34 @@ function streakAt(streak, age) {
 }
 var ENDURE, r$1, rad$1;
 var init_EndureSim = __esmMin((() => {
+	/**
+	* Renderer/Effects/EndureSim.js
+	*
+	* The official client's Endure look (effect 11, EF_ENDURE), without any WebGL,
+	* so it can be tested on its own.
+	*
+	* As the official client (kRO 2025-07-16) draws it, on the caster when Endure
+	* succeeds, for 80 ticks:
+	*
+	*  - endure.tga, 20 px above the feet: half size 150 px, shrinking by 5 px a
+	*    tick, the shrink slowing by 5/45 a tick until it stops at tick 45 (half
+	*    size 40).
+	*  - One alpha_down.tga streak a tick on ticks 0-49, each pointing along a
+	*    random direction, starting 100-139 px from the same point and sliding back
+	*    toward it at 4 px a tick, slowing by 0.1 a tick (78 px over its 40 ticks).
+	*    Half width (60 + r(100)) / 100 px, half length 30 + r(20) px.
+	*  - Alpha 0 to 254 over 20 ticks, then from a third before the end falling to
+	*    0 at the end. A streak that would outlive the effect starts fading at once
+	*    from 0, so the streaks born after tick 41 never show.
+	*
+	* The client draws these flat on the screen, in screen pixels, around the
+	* caster's projected feet. Here they are sprite pixels (35 to a cell) on the
+	* camera plane. Angles are degrees clockwise from straight up; y is down.
+	* r(k) is a whole number from 0 to k - 1.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
+	/** Numbers of the effect. */
 	ENDURE = {
 		life: 80,
 		lift: 20,
@@ -382936,7 +388569,9 @@ var endureRingEffect, endureEffect;
 var init_EndureEffect = __esmMin((() => {
 	init_EffectPrimSim();
 	init_EndureSim();
+	/** The endure.tga row. */
 	endureRingEffect = primEffect("effect/endure.tga", ENDURE.life, ringAt);
+	/** EffectTable row for 11. */
 	endureEffect = [{
 		...endureRingEffect,
 		wav: "effect/ef_endure"
@@ -383395,6 +389030,7 @@ var init_HitEffectsSim = __esmMin((() => {
 	init_EffectPrimSim();
 	rad = (deg) => deg * Math.PI / 180;
 	r = (random, k) => Math.min(k - 1, Math.floor(random() * k));
+	/** Shared constants from CRagEffect::Hit1–Hit6. */
 	HIT_EFFECT = {
 		alphaMax: 254,
 		sparkSegments: 3,
@@ -383584,6 +389220,7 @@ var init_HitEffects = __esmMin((() => {
 	init_Map();
 	init_EffectPrimSim();
 	init_HitEffectsSim();
+	/** EffectTable rows for 0 (EF_HIT1): blue 3D ring + 4 particle1 sparks (sparks skipped in /mineffect). */
 	hit1Effect = [{
 		type: "FUNC",
 		attachedEntity: false,
@@ -383606,6 +389243,7 @@ var init_HitEffects = __esmMin((() => {
 			spawnSparks(this, Params, 0, planHit1Sparks(facing), 1, attached);
 		}
 	}];
+	/** EffectTable rows for 1 (EF_HIT2): EF_hit2.wav + 8 radial 2D starburst streaks. */
 	hit2Effect = [{
 		type: "FUNC",
 		attachedEntity: false,
@@ -383625,6 +389263,7 @@ var init_HitEffects = __esmMin((() => {
 			});
 		}
 	}];
+	/** EffectTable rows for 2 (EF_HIT3): EF_hit3.wav + 2 concentric 3D cylinders + 8 particle1 sparks. */
 	hit3Effect = [{
 		type: "FUNC",
 		attachedEntity: false,
@@ -383650,6 +389289,7 @@ var init_HitEffects = __esmMin((() => {
 			spawnSparks(this, Params, 2, planHit3Sparks(facing), cylinders.length, attached);
 		}
 	}];
+	/** EffectTable rows for 3 (EF_HIT4): EF_hit4.wav + 1 3D cylinder + 5 particle1 sparks. */
 	hit4Effect = [{
 		type: "FUNC",
 		attachedEntity: false,
@@ -383672,6 +389312,7 @@ var init_HitEffects = __esmMin((() => {
 			spawnSparks(this, Params, 3, planHit4Sparks(facing), 1, attached);
 		}
 	}];
+	/** EffectTable rows for 4 (EF_HIT5): EF_hit5.wav + 2 perpendicular rotating 2D slash flashes. */
 	hit5Effect = [{
 		type: "FUNC",
 		attachedEntity: false,
@@ -383691,6 +389332,7 @@ var init_HitEffects = __esmMin((() => {
 			});
 		}
 	}];
+	/** EffectTable rows for 5 (EF_HIT6): EF_hit6.wav + smaller/slower perpendicular 2D cross flash. */
 	hit6Effect = [{
 		type: "FUNC",
 		attachedEntity: false,
@@ -383743,6 +389385,18 @@ function arrowShowerEffects() {
 }
 var NEIGHBOUR_CELLS;
 var init_ArrowShowerEffects = __esmMin((() => {
+	/**
+	* DB/Effects/ArrowShowerEffects.js
+	*
+	* Arrow Shower (AC_SHOWER), played like the official client (kRO 2025-07-16):
+	* from each damage packet, arrows fly from the caster to the damaged actor and
+	* to the centre of the 8 cells around it. The ground packet plays none. Each
+	* arrow waits 18 frames of 24 ms before it shows, then flies 8 frames, from 2
+	* cells (10 official units) up to 4 cells (20 units) up at the end point.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
+	/** The 8 cells around the centre, in the client's order. */
 	NEIGHBOUR_CELLS = [
 		[1, 0],
 		[1, 1],
@@ -383793,7 +389447,9 @@ function bowAttackTiming(hitFrame, motionSpeed) {
 }
 var MIN_SPEED_DISTANCE, UNITS_PER_CELL;
 var init_ArrowFlight = __esmMin((() => {
+	/** Under this distance (client units, 5 to a cell) the arrow flies at the minimum speed. */
 	MIN_SPEED_DISTANCE = 40;
+	/** Client units in a cell. */
 	UNITS_PER_CELL = 5;
 }));
 // src/Renderer/Effects/BoltRainSim.js
@@ -383996,6 +389652,7 @@ function planSparks(bolts, random = Math.random) {
 var BOLT, BOLT_KINDS, BOLT_RING, SPARK;
 var init_BoltRainSim = __esmMin((() => {
 	init_EffectPrimSim();
+	/** Numbers shared by both bolts. */
 	BOLT = {
 		first: 12,
 		every: 10,
@@ -384012,6 +389669,7 @@ var init_BoltRainSim = __esmMin((() => {
 		effectLife: 160,
 		maxCount: 50
 	};
+	/** The look of each bolt. Fire Bolt's frames change every tick. */
 	BOLT_KINDS = {
 		cold: {
 			length: 11.5,
@@ -384033,6 +389691,7 @@ var init_BoltRainSim = __esmMin((() => {
 			ring: "ring_yellow.tga"
 		}
 	};
+	/** The ring each landing opens, as an EffectPrimSim description. */
 	BOLT_RING = {
 		prim: "ring",
 		frames: 30,
@@ -384045,6 +389704,7 @@ var init_BoltRainSim = __esmMin((() => {
 		alphaSpeed: 25.4,
 		fadeOutFrame: 20
 	};
+	/** Fire Bolt's sparks. */
 	SPARK = {
 		every: 4,
 		life: 6,
@@ -384082,8 +389742,18 @@ var init_BoltRain = __esmMin((() => {
 	init_BoltRainSim();
 	init_EffectPrim$2();
 	init_EffectPrim$1();
+	/**
+	* @var {WebGLProgram}
+	*/
 	_program$6 = null;
+	/**
+	* Textures by file name, shared by every bolt effect.
+	*/
 	_textures$2 = /* @__PURE__ */ new Map();
+	/**
+	* Bumped when the class is freed (map change, context reset): a load started
+	* before that belongs to the old context and is dropped when it finishes.
+	*/
 	_generation$4 = 0;
 	RING_VERTICES = primVertexCount(BOLT_RING);
 	BoltRain = class {
@@ -384346,6 +390016,7 @@ var DEG$2, SPIKE, PATH, SHARDS, CORNER_P, CORNER_Q;
 var init_IceSpikesSim = __esmMin((() => {
 	init_EffectPrimSim();
 	DEG$2 = Math.PI / 180;
+	/** Numbers shared by every spike. */
 	SPIKE = {
 		life: 40,
 		fadeStart: 30,
@@ -384355,6 +390026,7 @@ var init_IceSpikesSim = __esmMin((() => {
 		stopAge: 20,
 		uStep: .25
 	};
+	/** Frost Diver's path (effect 27). */
 	PATH = {
 		first: 5,
 		step: 2,
@@ -384366,6 +390038,7 @@ var init_IceSpikesSim = __esmMin((() => {
 		height: [150, 30],
 		pitch: [75, 30]
 	};
+	/** Frost Diver's hit (effect 28). */
 	SHARDS = {
 		count: 8,
 		life: 100,
@@ -384375,6 +390048,17 @@ var init_IceSpikesSim = __esmMin((() => {
 		height: [200, 100],
 		pitch: [80, 20]
 	};
+	/**
+	* Build one spike: four faces, each from two base corners (V 1) to the tip (V 0),
+	* a quarter of the texture across.
+	*
+	* @param {Float32Array} out
+	* @param {number} offset first float to write
+	* @param {object} spike
+	* @param {number} rise from spikeAt
+	* @param {Array} center effect position, in cells
+	* @return {number} next float to write
+	*/
 	CORNER_P = [
 		-1,
 		1,
@@ -384398,9 +390082,19 @@ var init_IceSpikes = __esmMin((() => {
 	init_EffectPrim$2();
 	init_EffectPrim$1();
 	TEXTURE$1 = "ice.tga";
+	/**
+	* @var {WebGLProgram}
+	*/
 	_program$5 = null;
+	/**
+	* @var {WebGLTexture} ice.tga, shared by every spike effect
+	*/
 	_texture$2 = null;
 	_loading$2 = false;
+	/**
+	* Bumped when the class is freed (map change, context reset): a load started
+	* before that belongs to the old context and is dropped when it finishes.
+	*/
 	_generation$3 = 0;
 	IceSpikes = class {
 		/**
@@ -384568,6 +390262,31 @@ function trailLook(i) {
 }
 var SOUL, STEPS;
 var init_SoulStrikeSim = __esmMin((() => {
+	/**
+	* Renderer/Effects/SoulStrikeSim.js
+	*
+	* The official client's Soul Strike souls (effect 15, EF_SOULSTRIKE),
+	* without any WebGL (kRO 2025-07-16, 0xbd3030 with primitive 8, update
+	* 0xb50500, trail 0xb7f2b0, draw 0xb639e0):
+	*
+	*  - The effect is launched once on the caster as the damage packet arrives,
+	*    with its hit count n (1 to 7; other counts show nothing).
+	*  - Soul k (1..n) starts on tick 11k - 5 (6, 17, 28...) with its own
+	*    EF_SoulStrike.wav: a particle1 sprite at scale 2.75, 10 units up, that
+	*    lives 40 ticks and flies from the caster to the target.
+	*  - It first backs off and then speeds up (3.5 units a tick taken off its
+	*    speed, falling by 0.175 a tick), and bows out sideways and back on a
+	*    curve (an offset starting at -2 a tick, rising by 0.1). The souls fan
+	*    out around the line to the target: soul k bows at k * step - 90 degrees
+	*    (n = 1: 1 degree, i.e. up; 2: 180; 3: 90; 4: 60; 5: 45; 6: 30; 7: 25).
+	*  - It draws a trail of its last 12 positions, alpha 254 down by 254/12
+	*    and scale down by 2.75/24 for each step back.
+	*
+	* Units are the client's: world units (5 to a cell), ticks (60 a second).
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
+	/** Numbers of a soul. */
 	SOUL = {
 		every: 11,
 		lead: 5,
@@ -384580,6 +390299,7 @@ var init_SoulStrikeSim = __esmMin((() => {
 		alpha: 254,
 		trail: 12
 	};
+	/** Degrees between the souls' bows, by hit count; the first is 1 degree when alone. */
 	STEPS = [
 		0,
 		1,
@@ -384669,6 +390389,7 @@ var soulStrikeEffect;
 var init_SoulStrikeEffect = __esmMin((() => {
 	init_EffectPrimSim();
 	init_SoulStrikeSim();
+	/** EffectTable rows for 15. */
 	soulStrikeEffect = [{
 		type: "FUNC",
 		attachedEntity: false,
@@ -384784,6 +390505,7 @@ var DEG$1, FUNNEL;
 var init_CastFunnelSim = __esmMin((() => {
 	init_EffectPrimSim();
 	DEG$1 = Math.PI / 180;
+	/** Numbers of variant 4. */
 	FUNNEL = {
 		height: 25,
 		breathe: .15,
@@ -384822,7 +390544,13 @@ var init_CastFunnel = __esmMin((() => {
 	init_CastFunnelSim();
 	init_EffectPrim$2();
 	init_EffectPrim$1();
+	/**
+	* @var {WebGLProgram}
+	*/
 	_program$4 = null;
+	/**
+	* Textures by file name, shared by every funnel.
+	*/
 	_textures$1 = /* @__PURE__ */ new Map();
 	CastFunnel = class {
 		/**
@@ -384973,6 +390701,10 @@ var init_CasterMarks = __esmMin((() => {
 		255,
 		255
 	];
+	/**
+	* What each effect sets on the caster on its tick `age` (0 on the first).
+	* `color` is the colour it sets (0-255), or null to leave it.
+	*/
 	SCHEDULES = {
 		934: (age) => {
 			const on = age >= 10 && age <= 34 && age % 4 < 2;
@@ -385212,7 +390944,9 @@ var DEG, TEXTURE, LOOKS, START, STEP;
 var init_RotateLineSim = __esmMin((() => {
 	init_EffectPrimSim();
 	DEG = Math.PI / 180;
+	/** Texture, under data/texture/effect/. */
 	TEXTURE = "cloud11.tga";
+	/** Colour, blending and extra radius by effect id. */
 	LOOKS = {
 		986: {
 			rgb: [
@@ -385233,6 +390967,7 @@ var init_RotateLineSim = __esmMin((() => {
 			radius: 3
 		}
 	};
+	/** Starting values of every ribbon. */
 	START = {
 		turn: 90,
 		height: 28,
@@ -385245,6 +390980,7 @@ var init_RotateLineSim = __esmMin((() => {
 		tiltMin: 80,
 		tiltRange: 21
 	};
+	/** Per-tick change. */
 	STEP = {
 		turn: 5,
 		span: 3,
@@ -385276,14 +391012,25 @@ var init_RotateLine = __esmMin((() => {
 	init_RotateLineSim();
 	init_EffectPrim$2();
 	init_EffectPrim$1();
+	/**
+	* @var {WebGLProgram}
+	*/
 	_program$3 = null;
+	/**
+	* @var {WebGLTexture} cloud11.tga, shared by every caster
+	*/
 	_texture$1 = null;
 	_textureLoading = false;
+	/**
+	* Camera frame for the ring, refreshed once a frame (see RotateLineSim.js).
+	*/
 	_right = /* @__PURE__ */ new Float32Array(3);
 	_away = /* @__PURE__ */ new Float32Array(3);
 	_corners = /* @__PURE__ */ new Float32Array(6);
 	_color = /* @__PURE__ */ new Float32Array(4);
+	/** Quads per ribbon: point i joins point i - 1. */
 	QUADS = 20;
+	/** Floats per quad: two triangles, x y z u v. */
 	QUAD_FLOATS = 30;
 	RotateLine = class {
 		/**
@@ -385513,6 +391260,9 @@ var init_WarlockSphere = __esmMin((() => {
 	_batchCount = 0;
 	_texRotFlat = /* @__PURE__ */ new Float32Array(80);
 	_posRotFlat = /* @__PURE__ */ new Float32Array(80);
+	/**
+	* @var {mat4}
+	*/
 	mat4$4 = gl_matrix_default.mat4;
 	_rotationMatrices = (function() {
 		const matrices = [];
@@ -385727,6 +391477,11 @@ function ragEffectIds(all = false) {
 var CONVERTED_IDS, VERIFIED_IDS, MATCHED_SILENT_IDS;
 var init_RagEffectIds = __esmMin((() => {
 	init_EffectListsIds_gen();
+	/**
+	* Ids with a case in the client's effect code (1,115) that roBrowser plays, each with its class written
+	* for roBrowser (Rag/, Emitter/: registerRagEffect): all but EF_STATUS_STATE (164), the column of status icons,
+	* which roBrowser shows in its own status UI.
+	*/
 	CONVERTED_IDS = /* @__PURE__ */ new Set([
 		0,
 		1,
@@ -386843,6 +392598,16 @@ var init_RagEffectIds = __esmMin((() => {
 		2439,
 		2442
 	]);
+	/**
+	* Ids proven 1:1 against the official client: replayed from the
+	* game's own capture (a capture plugin in the client, launched on a player with no target), every
+	* triangle and command they submit over 600 frames matches the game's, and they draw something.
+	* The converted ids not here draw nothing without a target, a skill unit or another actor in that
+	* capture (141), or differ from it (545 EF_RO2YEAR, 941); ids the client draws with a class of its effect lists
+	* are left out by ragEffectIds whatever the list says. EffectTable plays the converted code of these ids
+	* before a row roBrowser has of its own (kept as its fallback); the others only for testing (config
+	* ragEffects: 'all').
+	*/
 	VERIFIED_IDS = /* @__PURE__ */ new Set([
 		0,
 		1,
@@ -387813,6 +393578,14 @@ var init_RagEffectIds = __esmMin((() => {
 		2439,
 		2442
 	]);
+	/**
+	* Ids whose capture replays with no difference but in which the game, too, drew nothing: launched on
+	* a player with no target, the effect only tints the actor, plays a sound, makes an afterimage, or
+	* waits for a target, a skill unit or a map record's parameters (the torches and waterfalls, checked
+	* through their map captures m<id>_<n>). Played like the verified ids (164 EF_STATUS_STATE is left
+	* out: roBrowser's StatusIcons already shows the statuses). What they draw with a target is not
+	* checked by a capture yet.
+	*/
 	MATCHED_SILENT_IDS = /* @__PURE__ */ new Set([
 		15,
 		26,
@@ -406009,7 +411782,7 @@ function createDBLoadPlan(DB, context) {
 		Network.hookPacket(PACKET.ZC.ACK_REQNAME_BYGID, ownerNames.onUpdateOwnerName);
 		Network.hookPacket(PACKET.ZC.ACK_REQNAME_BYGID2, ownerNames.onUpdateOwnerName);
 		const onAIDriverLoaded = onLoad();
-		__vitePreload(() => Promise.resolve().then(() => (init_AIDriver(), AIDriver_exports)).then(async (module) => {
+		__vitePreloadThunk(() => Promise.resolve().then(() => (init_AIDriver(), AIDriver_exports)).then((module) => async () => {
 			await module.default.initAI(onAIDriverLoaded);
 		}), void 0, import.meta.url).catch((error) => {
 			console.error("[DB] Failed to initialize AI:", error);
@@ -406705,6 +412478,15 @@ var init_PalNameTable = __esmMin((() => {
 // src/DB/Jobs/HairIndexTable.js
 var HairIndexTable_default;
 var init_HairIndexTable = __esmMin((() => {
+	/**
+	* DB/Jobs/HairIndexTable.js
+	*
+	* The client is using a look up table to find the correct hair style based on an ID
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
 	HairIndexTable_default = [
 		[
 			2,
@@ -406759,6 +412541,15 @@ var init_HairIndexTable = __esmMin((() => {
 // src/DB/Pets/PetAction.js
 var PetAction_default;
 var init_PetAction = __esmMin((() => {
+	/**
+	* DB/Pets/PetActions.js
+	*
+	* Pet .ACT file
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
 	PetAction_default = {
 		10001: "¸ó½ºÅÍ/BAPHOMET_»Á´Ù±¸¸ðÀÚ.act",
 		10002: "¸ó½ºÅÍ/chocho_¹æµ¶¸é.act",
@@ -406803,6 +412594,15 @@ var init_PetAction = __esmMin((() => {
 // src/DB/Pets/PetIllustration.js
 var PetIllustration_default;
 var init_PetIllustration = __esmMin((() => {
+	/**
+	* DB/Pets/PetIllustration.js
+	*
+	* Pet Illustration list
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
 	PetIllustration_default = {
 		1002: "À¯ÀúÀÎÅÍÆäÀÌ½º/illust/Æê_Æ÷¸µ.bmp",
 		1011: "À¯ÀúÀÎÅÍÆäÀÌ½º/illust/Æê_ÃÌÃÌ.bmp",
@@ -406867,6 +412667,14 @@ var init_PetIllustration = __esmMin((() => {
 // src/DB/Items/HatTable.js
 var HatTable_default;
 var init_HatTable = __esmMin((() => {
+	/**
+	* DB/Items/HatTable.js
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	* (auto-generated)
+	*/
 	HatTable_default = {
 		1: "_°í±Û",
 		2: "_°í¾çÀÌ¸Ó¸®¶ì",
@@ -409275,6 +415083,14 @@ var init_HatTable = __esmMin((() => {
 // src/DB/Items/RobeTable.js
 var RobeTable_default;
 var init_RobeTable = __esmMin((() => {
+	/**
+	* DB/Items/RobeTable.js
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	* (auto-generated)
+	*/
 	RobeTable_default = {
 		1: "Ãµ»ç³¯°³",
 		2: "¸ðÇè°¡¹è³¶",
@@ -409630,6 +415446,15 @@ var init_ActorResourcePaths = __esmMin((() => {
 // src/DB/Items/WeaponType.js
 var WeaponType_default;
 var init_WeaponType = __esmMin((() => {
+	/**
+	* DB/Items/WeaponType.js
+	*
+	* Weapon type table
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
 	WeaponType_default = {
 		NONE: 0,
 		SHORTSWORD: 1,
@@ -409818,6 +415643,13 @@ var init_WeaponTypeExpansion = __esmMin((() => {
 // src/DB/Items/ItemTable.js
 var ItemTable_default;
 var init_ItemTable = __esmMin((() => {
+	/**
+	* DB/Items/ItemTable.js
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
 	ItemTable_default = {
 		501: { ClassNum: 0 },
 		502: { ClassNum: 0 },
@@ -418428,6 +424260,15 @@ var init_WeaponQueries = __esmMin((() => {
 // src/DB/Items/ShieldTable.js
 var ShieldTable_default;
 var init_ShieldTable = __esmMin((() => {
+	/**
+	* DB/Items/ShieldTable.js
+	*
+	* Shield view id table
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
 	ShieldTable_default = {
 		1: "°¡µå",
 		2: "¹öÅ¬·¯",
@@ -420207,6 +426048,15 @@ var init_ItemMoveInfoLoader = __esmMin((() => {
 // src/DB/Items/ItemRandomOptionTable.js
 var ItemRandomOptionTable_default;
 var init_ItemRandomOptionTable = __esmMin((() => {
+	/**
+	* DB/Items/ItemRandomOptionTable.js
+	*
+	* Item Random Options table
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault, Thapakorn Tantirattanapong
+	*/
 	ItemRandomOptionTable_default = {
 		1: "MaxHP +%d",
 		2: "MaxSP +%d",
@@ -421724,6 +427574,15 @@ var init_ItemDatabase = __esmMin((() => {
 // src/DB/Monsters/MonsterNameTable.js
 var MonsterNameTable_default;
 var init_MonsterNameTable = __esmMin((() => {
+	/**
+	* DB/Monsters/MonsterNameTable.js
+	*
+	* Monster Name Table ID
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault, Antares
+	*/
 	MonsterNameTable_default = {
 		1001: "Scorpion",
 		1002: "Poring",
@@ -424344,6 +430203,14 @@ var init_WeaponTableLoader = __esmMin((() => {
 // src/DB/Map/MapTable.js
 var MapInfo;
 var init_MapTable = __esmMin((() => {
+	/**
+	* DB/Map/MapTable.js
+	*
+	* Look up table mapname
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	*/
 	MapInfo = {
 		"1@gol1.rsw": {
 			backgroundBmp: "dungeon",
@@ -431259,6 +437126,15 @@ var init_MapTable = __esmMin((() => {
 // src/DB/TownInfo.js
 var exports$1;
 var init_TownInfo = __esmMin((() => {
+	/**
+	* DB/TownInfo.js
+	*
+	* TownInfo table
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Scriptor
+	*/
 	exports$1 = {};
 	exports$1["einbech"] = [
 		{
@@ -432779,6 +438655,23 @@ function normalize(mapName) {
 }
 var DEFAULT_NEED_ITEMS, _startable, _endable, _needItems, _loaded$1, PrivateAirship$1;
 var init_PrivateAirship$3 = __esmMin((() => {
+	/**
+	* DB/Map/PrivateAirship.js
+	*
+	* Private Airship tables, as the official client reads them from
+	* System/PrivateAirplane_True.lub: the maps a flight may start from, the maps
+	* it may land on, and the items that pay for it, in the order the payment
+	* window lists them.
+	*
+	* Until the file is loaded the map checks pass and the server decides, and
+	* the payment items are the ones the 2025 kRO file lists.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
+	/**
+	* Items the kRO file lists, used when the file is missing.
+	* 6909 Nyangvine Fruit, 25464 World Tour Ticket.
+	*/
 	DEFAULT_NEED_ITEMS = [6909, 25464];
 	_startable = /* @__PURE__ */ new Set();
 	_endable = /* @__PURE__ */ new Set();
@@ -433754,19 +439647,46 @@ var init_NavigationSystem = __esmMin((() => {
 	init_WorldMap$3();
 	init_MapDatabase();
 	init_NavigationEra();
+	/**
+	* @const {Array} NaviMap Table
+	*/
 	NaviMapTable = [];
+	/**
+	* @const {Array} NaviMob Table
+	*/
 	NaviMobTable = [];
 	navigationMobRowsByMap = /* @__PURE__ */ new Map();
+	/**
+	* @const {Array} NaviNpc Table
+	*/
 	NaviNpcTable = [];
+	/**
+	* @const {Array} NaviLink Table
+	*/
 	NaviLinkTable = [];
+	/**
+	* @const {Array} NaviLinkDistance Table
+	*/
 	NaviLinkDistanceTable = [];
+	/**
+	* @const {Array} NaviNpcDistance Table
+	*/
 	NaviNpcDistanceTable = [];
+	/**
+	* @const {Object} the English names of System/Navi_Data.lub (a translation
+	* file, not the client's): Korean name -> English, by NPC, map title, mob and link
+	*/
 	NaviDataTable = {
 		npc: {},
 		map: {},
 		mob: {},
 		link: {}
 	};
+	/**
+	* Goes up every time a navigation table is filled again, so what was built
+	* from the last ones (the window's search index) is known to be stale even
+	* when the new tables have as many rows
+	*/
 	naviTablesRevision = 0;
 }));
 // src/DB/Skills/SkillDescriptions.js
@@ -434026,6 +439946,10 @@ var init_Ez2EffectMerge = __esmMin((() => {
 	init_SkillConst();
 	init_SkillUnit();
 	init_StatusEffectTable();
+	/**
+	* Mapping of effect name suffixes to SkillEffect field names.
+	* Default is 'effectId'.
+	*/
 	SUFFIX_TO_FIELD = {
 		hit: "hitEffectId",
 		hitsub: "hitEffectId",
@@ -434043,10 +439967,18 @@ var init_Ez2EffectMerge = __esmMin((() => {
 		main: "effectId",
 		sync: "effectId"
 	};
+	/**
+	* Hardcoded mapping for specific effect names that override suffix logic.
+	*/
 	HARDCODED_FIELD_MAPPING = {
 		broken_limit_buff: "effectId",
 		abyss_flame_target: "hitEffectId"
 	};
+	/**
+	* Words that name one variant of an effect: a stage (_00, _1), a size
+	* (_5x5), an element (_earth) or a direction (_leftdown). A stage number on
+	* the end of a word (hit2) is taken off too.
+	*/
 	EZ2_VARIANT_WORD = /^(\d+|\d+x\d+|earth|fire|water|wind|ice|saint|holy|dark|darkness|poison|ghost|undead|neutral|reset|leftdown|rightdown|leftup|rightup)$/;
 }));
 // src/DB/System/ExternalSettings.js
@@ -439349,6 +445281,7 @@ var init_CashEmotionManager = __esmMin((() => {
 	init_Client();
 	init_CodepageManager();
 	init_LuaRuntime();
+	/** Loading the scripts, in their order; Common.lub defines enum() */
 	CASH_EMOTION_FILES = [
 		"Common.lub",
 		"CashEmotion/CashEmotionClientSetting.lub",
@@ -439358,6 +445291,7 @@ var init_CashEmotionManager = __esmMin((() => {
 		"CashEmotion/CashEmotionList.lub"
 	];
 	LUA_FOLDER = "data/luafiles514/lua files/";
+	/** ITEMID_NYANGVINE_FRUIT: what a pack is paid with */
 	NYANGVINE_FRUIT$1 = 6909;
 	CashEmotionManager = {
 		tables: newTables(),
@@ -439864,6 +445798,7 @@ var init_RuneSystemManager = __esmMin((() => {
 	init_CodepageManager();
 	init_LuaAliases();
 	init_LuaRuntime();
+	/** Loading the scripts, in their order */
 	RUNE_FILES = [
 		"runeSystem_table",
 		"itemDecom",
@@ -439874,18 +445809,23 @@ var init_RuneSystemManager = __esmMin((() => {
 		"runeset_desc",
 		"runesystem_f"
 	];
+	/** The collection rewards (clients from 2024-10-16): the tablet works without them */
 	REWARD_FILE = "runeset_reward";
+	/** The default tag is read through GetDefultTag() from this one */
 	INFO_FILE = "runesystemInfo";
+	/** A rune's kind, and the index of a tag's runes */
 	RUNE_TYPE = Object.freeze({
 		SET: 0,
 		RUNE: 1
 	});
+	/** What a grade update did */
 	GRADE_UPDATE = Object.freeze({
 		NOT_FOUND: -1,
 		NO_INCREASE: 0,
 		LEVEL_INCREASED: 1,
 		GRADE_INCREASED: 2
 	});
+	/** The rune set reward's state */
 	REWARD_STATE = Object.freeze({
 		EMPTY: 0,
 		LOCKED: 1,
@@ -440423,6 +446363,15 @@ var init_EmblemLoader = __esmMin((() => {
 // src/DB/EmotionsConst.js
 var EmotionsConst_default;
 var init_EmotionsConst = __esmMin((() => {
+	/**
+	* DB/EmotionsConst.js
+	*
+	* Emotions constant
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author MrUnzO
+	*/
 	EmotionsConst_default = {
 		ET_SURPRISE: 0,
 		ET_QUESTION: 1,
@@ -440751,6 +446700,15 @@ var init_PetEmotionTable = __esmMin((() => {
 // src/DB/Pets/PetHungryState.js
 var PetHungryState_default;
 var init_PetHungryState = __esmMin((() => {
+	/**
+	* Pets/PetHungryState.js
+	*
+	* Pet Hungry state constant
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author MrUnzO
+	*/
 	PetHungryState_default = {
 		PET_HUNGER: 0,
 		PET_HUNGRY: 1,
@@ -440762,6 +446720,15 @@ var init_PetHungryState = __esmMin((() => {
 // src/DB/Pets/PetFriendlyState.js
 var PetFriendlyState_default;
 var init_PetFriendlyState = __esmMin((() => {
+	/**
+	* Pets/PetFriendlyState.js
+	*
+	* Pet Friendly state constant
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author MrUnzO
+	*/
 	PetFriendlyState_default = {
 		PET_ASHAMED: 0,
 		PET_AWKWARD: 1,
@@ -440773,6 +446740,16 @@ var init_PetFriendlyState = __esmMin((() => {
 // src/DB/Pets/PetMessageConst.js
 var PetMessageConst_default;
 var init_PetMessageConst = __esmMin((() => {
+	/**
+	* DB/PetMessageConst.js
+	*
+	* Pet Action constant
+	*
+	* This file is part of ROBrowser,
+	* (http://www.robrowser.com/).
+	*
+	* @author MrUnzO
+	*/
 	PetMessageConst_default = {
 		PM_FEEDING: 0,
 		PM_HUNTING: 1,
@@ -441152,6 +447129,7 @@ function createDBServices(DB) {
 				resetLoadedTownInfo();
 				signBoards.resetSignBoardData();
 				resetMapSkyData();
+				resetHatEffectInfo();
 				ExternalSettings.reset();
 				TipBoxManager.reset();
 				AdventureGuideManager.reset();
@@ -441431,7 +447409,19 @@ function decode(string) {
 }
 var base62_alphabet, Base62_default;
 var init_Base62 = __esmMin((() => {
+	/**
+	* Utils/Base62.js
+	*
+	* This is a plugin for ROBrowser to convert from and to Base62 format.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Alisonrag
+	*/
 	base62_alphabet = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+	/**
+	* Export
+	*/
 	Base62_default = {
 		encode,
 		decode,
@@ -441662,6 +447652,9 @@ var init_DBManager = __esmMin((() => {
 	init_ItemLink();
 	init_ExternalSettings();
 	init_ParsedTableCache();
+	/**
+	* DB NameSpace
+	*/
 	initialJobGroups = createJobGroups();
 	DB = class DB {
 		/**
@@ -442804,14 +448797,23 @@ var init_PetInformations = __esmMin((() => {
 	init_PetInformations$1();
 	init_KeyEventHandler();
 	init_PacketVerManager();
+	/**
+	* Create Component
+	*/
 	PetInformations = new GUIComponent("PetInformations", PetInformations_default$1);
 	PetInformations.render = () => PetInformations_default$2;
 	PetInformations.captureKeyEvents = true;
+	/**
+	* @var {Preferences} Window preferences
+	*/
 	_preferences$21 = Preferences.get("PetInformations", {
 		x: 100,
 		y: 200,
 		show: true
 	}, 1);
+	/**
+	* Auto Feed Flag
+	*/
 	petAutoFeeding = 0;
 	/**
 	* Initialize component
@@ -443019,6 +449021,9 @@ var init_PetInformations = __esmMin((() => {
 	PetInformations.reqBackToEgg = function reqBackToEgg() {};
 	PetInformations.reqEvolution = function reqEvolution() {};
 	PetInformations.onConfigUpdate = function onConfigUpdate() {};
+	/**
+	* Create component and export it
+	*/
 	PetInformations_default = UIManager.addComponent(PetInformations);
 }));
 // src/UI/Components/Trade/Trade.html?raw
@@ -443221,13 +449226,25 @@ var init_Trade$1 = __esmMin((() => {
 	init_InventoryItemTransfer();
 	init_Trade$3();
 	init_Trade$2();
+	/**
+	* Create Component
+	*/
 	Trade = new GUIComponent("Trade", Trade_default$1);
 	/**
 	* HTML returned by render()
 	*/
 	Trade.render = () => Trade_default$2;
+	/**
+	* @var {Object} queue, item waiting from server an answer
+	*/
 	_tmpCount = {};
+	/**
+	* @var {Array} list of items to send
+	*/
 	_send = [];
+	/**
+	* @var {object} list of items to received
+	*/
 	_recv = [];
 	/**
 	* @var {string} trade title
@@ -443417,6 +449434,9 @@ var init_Trade$1 = __esmMin((() => {
 	* Set mouse mode
 	*/
 	Trade.mouseMode = GUIComponent.MouseMode.STOP;
+	/**
+	* Create component and export it
+	*/
 	Trade_default = UIManager.addComponent(Trade);
 }));
 // src/Controls/EntityControl.js
@@ -443464,6 +449484,9 @@ var init_EntityControl = __esmMin((() => {
 	init_HomunInformations();
 	init_MercenaryInformations();
 	init_MovementController();
+	/**
+	* Import
+	*/
 	mat4$3 = gl_matrix_default.mat4;
 	vec2$1 = gl_matrix_default.vec2;
 	_matrix = mat4$3.create();
@@ -444306,6 +450329,21 @@ var init_EntityAction = __esmMin((() => {
 // src/Renderer/Entity/EntityOverlay.js
 var EntityOverlay;
 var init_EntityOverlay = __esmMin((() => {
+	/**
+	* Renderer/Entity/EntityOverlay.js
+	*
+	* Screen space layer hosting the entity DOM overlays
+	* (nameplate, life bar, cast bar, guild emblem, chat bubble).
+	*
+	* Those canvases are placed from projected 3D coordinates, so they leave the viewport
+	* as soon as their entity does. Appended to document.body they enlarge the document
+	* scrollable area, which lets the browser scroll (or shrink to fit, on mobile) to
+	* reveal them: the whole UI ends up scaled/offset and pointer coordinates no longer
+	* match the scene. This layer is viewport sized and clips its content, so an overlay
+	* outside the screen can never extend the document.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
 	EntityOverlay = class {
 		/**
 		* @var {HTMLElement} the layer, created on first use
@@ -444357,9 +450395,25 @@ var init_EntityCast = __esmMin((() => {
 	init_gl_matrix();
 	init_EntityOverlay();
 	init_MouseEventHandler();
+	/**
+	* Global methods
+	*/
 	vec4$6 = gl_matrix_default.vec4;
 	_pos$6 = /* @__PURE__ */ new Float32Array(4);
 	_size$8 = /* @__PURE__ */ new Float32Array(2);
+	/**
+	* Cast class — progressbar rendering when an Entity casts a skill
+	*
+	* @class Cast
+	* @property {number} tick Start tick of skill cast
+	* @property {number} delay Total cast delay in ms
+	* @property {number} percent Current progress percentage (0..1)
+	* @property {boolean} display Whether cast bar is active/visible
+	* @property {string} color Progressbar color hex string
+	* @property {function|null} onComplete Cast completion callback
+	* @property {HTMLCanvasElement} canvas Progressbar canvas element
+	* @property {CanvasRenderingContext2D} ctx Progressbar 2d rendering context
+	*/
 	Cast = class {
 		constructor() {
 			this.tick = 0;
@@ -444494,9 +450548,29 @@ var init_EntityLife = __esmMin((() => {
 	init_JobClassification();
 	init_EntityOverlay();
 	init_MouseEventHandler();
+	/**
+	* Global methods
+	*/
 	vec4$5 = gl_matrix_default.vec4;
 	_pos$5 = /* @__PURE__ */ new Float32Array(4);
 	_size$7 = /* @__PURE__ */ new Float32Array(2);
+	/**
+	* Life class — HP / SP / AP health bar rendering above entity
+	*
+	* @class Life
+	* @property {number} hp Current health points
+	* @property {number} sp Current spell points
+	* @property {number} ap Current action points
+	* @property {number} hp_max Maximum health points
+	* @property {number} sp_max Maximum spell points
+	* @property {number} ap_max Maximum action points
+	* @property {number} hunger Current companion hunger
+	* @property {number} hunger_max Max companion hunger
+	* @property {boolean} display Whether health bar is visible
+	* @property {HTMLCanvasElement} canvas Health bar canvas element
+	* @property {CanvasRenderingContext2D} ctx 2d context for health bar
+	* @property {Entity|null} entity Attached entity reference
+	*/
 	Life = class {
 		constructor() {
 			this.hp = -1;
@@ -444722,6 +450796,9 @@ var init_EntityDisplay = __esmMin((() => {
 	init_EntityOverlay();
 	init_MouseEventHandler();
 	init_Configs();
+	/**
+	* Global methods
+	*/
 	vec4$4 = gl_matrix_default.vec4;
 	_pos$4 = /* @__PURE__ */ new Float32Array(4);
 	_size$6 = /* @__PURE__ */ new Float32Array(2);
@@ -444740,6 +450817,13 @@ var init_EntityDisplay = __esmMin((() => {
 	_colorCtx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
 	_colorCache = /* @__PURE__ */ new Map();
 	_segmenter = typeof Intl !== "undefined" && typeof Intl.Segmenter === "function" ? new Intl.Segmenter(void 0, { granularity: "grapheme" }) : null;
+	/**
+	* @var {boolean} is the shadow ugly in the GPU ?
+	* Used to fallback to another renderer.
+	*
+	* For more informations, check :
+	* http://forum.robrowser.com/index.php?topic=32200
+	*/
 	_isUglyShadow = (function isUglyGPUShadow() {
 		const fontSize = 12 * dpr;
 		const text = "Testing";
@@ -444765,6 +450849,24 @@ var init_EntityDisplay = __esmMin((() => {
 		procCanvas.width = procCanvas.height = 0;
 		return !window.chrome || percent > 6.15;
 	})();
+	/**
+/**
+	* Display class — renders entity nameplate (name, party, guild, title, emblem)
+	*
+	* @class Display
+	* @property {string} name Entity character/monster/NPC name
+	* @property {string} fakename Fake name override
+	* @property {string} party_name Party name string
+	* @property {string} guild_name Guild name string
+	* @property {string} guild_rank Guild rank title
+	* @property {string} title_name Achievement / player title
+	* @property {Image|null} emblem Static guild emblem image
+	* @property {HTMLCanvasElement|null} gifEmblem Animated guild emblem canvas
+	* @property {number} emblemY Emblem top offset on the canvas, in backing px
+	* @property {boolean} display Whether nameplate is currently visible
+	* @property {HTMLCanvasElement} canvas Nameplate canvas element
+	* @property {CanvasRenderingContext2D} ctx 2d context for nameplate
+	*/
 	Display = class {
 		constructor() {
 			this.TYPE = {
@@ -445030,9 +451132,23 @@ var init_EntityDialog = __esmMin((() => {
 	init_Events();
 	init_EntityOverlay();
 	init_MouseEventHandler();
+	/**
+	* Global methods
+	*/
 	vec4$3 = gl_matrix_default.vec4;
 	_pos$3 = /* @__PURE__ */ new Float32Array(4);
 	_size$5 = /* @__PURE__ */ new Float32Array(2);
+	/**
+	* Dialog class — chat / speech bubble rendering above entity
+	*
+	* @class Dialog
+	* @property {string} text Speech text content
+	* @property {number} tick Dialog creation tick
+	* @property {number|null} timeout Auto-hide timer ID
+	* @property {boolean} display Whether dialog is currently displayed
+	* @property {HTMLCanvasElement} canvas Dialog bubble canvas element
+	* @property {CanvasRenderingContext2D} ctx Dialog 2d context
+	*/
 	Dialog = class {
 		constructor() {
 			this.text = "";
@@ -445170,6 +451286,17 @@ function init$9() {
 var Sound;
 var init_EntitySound = __esmMin((() => {
 	init_SoundManager();
+	/**
+	* Sound class — spatial sound playback attached to entity actions
+	*
+	* @class Sound
+	* @property {number} _lastActionId Last played action ID
+	* @property {number} _lastAnimationId Last played animation frame ID
+	* @property {string|null} _lastFileName Last played WAV sound filename
+	* @property {number} _animCounter Sound animation counter
+	* @property {string|null} attackFile Custom weapon attack sound filename
+	* @property {Entity} entity Target entity reference
+	*/
 	Sound = class {
 		constructor() {
 			this._lastActionId = -1;
@@ -446324,13 +452451,25 @@ var init_EntityView = __esmMin((() => {
 		[JobConst_default.MEISTER_RIDING, 0],
 		[JobConst_default.MEISTER2, 0]
 	]);
+	/**
+	* List of view parts that should be suppressed when transformed
+	*/
 	HeadParts = [
 		"head",
 		"accessory",
 		"accessory2",
 		"accessory3"
 	];
+	/**
+	* Updating job
+	*
+	* @param {number} job id
+	*/
+	/** The Madogear type of the Mado armour (EFST_MADOGEAR_TYPE) */
 	MADOGEAR_TYPE_ARMOR = 2;
+	/**
+	* Job ids of the halter-lead mounts, the values of AllMountTable.
+	*/
 	AllMountJobs = {};
 	for (const baseJob in AllMountTable) AllMountJobs[AllMountTable[baseJob]] = true;
 }));
@@ -446351,6 +452490,9 @@ var init_EntityRoom$1 = __esmMin((() => {
 	init_GUIComponent();
 	init_EntityRoom$3();
 	init_EntityRoom$2();
+	/**
+	* Create component
+	*/
 	EntityRoom = new GUIComponent("EntityRoom", EntityRoom_default$1);
 	/**
 	* Render HTML
@@ -446451,6 +452593,9 @@ var init_EntityRoom$1 = __esmMin((() => {
 	*/
 	EntityRoom.onEnter = function onEnter() {};
 	EntityRoom.mouseMode = GUIComponent.MouseMode.STOP;
+	/**
+	* Stored component and return it
+	*/
 	EntityRoom_default = UIManager.addComponent(EntityRoom);
 }));
 // src/Renderer/Entity/EntityRoom.js
@@ -446467,12 +452612,31 @@ var init_EntityRoom = __esmMin((() => {
 	init_DBManager();
 	init_MouseEventHandler();
 	init_EntityRoom$1();
+	/**
+	* Private methods
+	*/
 	vec4$2 = gl_matrix_default.vec4;
 	_pos$2 = /* @__PURE__ */ new Float32Array(4);
 	_size$4 = /* @__PURE__ */ new Float32Array(2);
+	/** Fixed width of .EntityRoom host in EntityRoom.css (:host { width: 140px }) */
 	ROOM_HALF_WIDTH = 70;
+	/** Bounded pool of detached EntityRoom GUIComponent nodes to avoid repeated Shadow DOM creation */
 	MAX_NODE_POOL = 128;
 	_nodePool = [];
+	/**
+	* Room class — vending shop / buying store / chatroom icon & title above entity head
+	*
+	* @class Room
+	* @property {Entity} owner Owner entity reference
+	* @property {string} text Room text content
+	* @property {boolean} display Whether room sign is visible
+	* @property {HTMLElement|null} node DOM element node for the sign
+	* @property {number} type Room type (SELL_SHOP, BUY_SHOP, PUBLIC_CHAT, PRIVATE_CHAT)
+	* @property {number} id Room ID / GID
+	* @property {string} title Room title text
+	* @property {number} count Member / item count
+	* @property {number} maxcount Maximum allowed members / items
+	*/
 	Room = class Room {
 		/**
 		* Constants
@@ -447038,6 +453202,10 @@ var init_EntityState = __esmMin((() => {
 		[JobConst_default.WINDHAWK]: E.WUGRIDER,
 		[JobConst_default.MEISTER]: E.MADOGEAR
 	};
+	/**
+	* Where the client puts the sleep, stun and silence icons: the owner's position,
+	* 20 client units up (4 cells), turning with the camera as any world point does.
+	*/
 	HEAD_ICON_OFFSET = [
 		0,
 		0,
@@ -447100,6 +453268,13 @@ var init_EntityAttachments = __esmMin((() => {
 	};
 	_effectColor = /* @__PURE__ */ new Float32Array(4);
 	_position$1 = /* @__PURE__ */ new Int32Array(2);
+	/**
+	* AttachmentManager class
+	*
+	* @class AttachmentManager
+	* @property {Array<Object>} list List of active entity attachments (sprites, str effects)
+	* @property {Entity} entity Target attached entity
+	*/
 	AttachmentManager = class {
 		constructor(entity) {
 			this.list = [];
@@ -447334,6 +453509,13 @@ function init$7() {
 var Animations;
 var init_EntityAnimations = __esmMin((() => {
 	init_Renderer();
+	/**
+	* Manage entity special animations
+	*
+	* @class Animations
+	* @property {Entity} entity Target entity
+	* @property {Array<{tick: number, callback: function(number): boolean}>} list List of active animation callbacks
+	*/
 	Animations = class {
 		constructor(entity) {
 			this.entity = entity;
@@ -447439,6 +453621,11 @@ var init_EntityAura = __esmMin((() => {
 	init_Map();
 	init_Configs();
 	init_ExternalSettings();
+	/**
+	* The client's ExternalSettings tables (data/luafiles514/lua files/service_korea/ExternalSettings_kr.lub of
+	* the client the auras were compared with). A server config may override any key: { aura: { BaseLevel: 99 } }.
+	* An aura id of 0 keeps the client's default for it.
+	*/
 	DEFAULT_SETTINGS = {
 		BaseLevel: 99,
 		BaseLevel3rd: 200,
@@ -447466,6 +453653,7 @@ var init_EntityAura = __esmMin((() => {
 		HomunMaxLvAura: EF.EF_LEVEL4TH,
 		HomunMaxLvAura_sub: EF.EF_LEVEL4TH_SUB
 	};
+	/** the client's job ids the groups below use */
 	JT = {
 		SUPERNOVICE: 23,
 		MON_BEGIN: 1e3,
@@ -447614,6 +453802,13 @@ var init_EntityAura = __esmMin((() => {
 	isBaby = (job) => job >= JT.NOVICE_B && job <= JT.THIEF_B || job >= JT.KNIGHT_B && job <= JT.CHICKEN2_B || job >= JT.RUNE_KNIGHT_B && job <= JT.MADOGEAR_B || job >= JT.PORING_NOVICE_B && job <= JT.DOG_CHASER_B || job >= JT.SHEEP_PRIEST_B && job <= JT.PIG_BLACKSMITH_B || job >= JT.PIG_MECHANIC_B && job <= JT.LION_CRUSADER_B || job >= JT.NINJA_B && job <= JT.STAR2_B || BABY.has(job);
 	isMonsterClass = (job) => job > JT.MON_BEGIN && job < JT.MONSTER_LAST || job >= JT.EXTENDED_JOB_NAME_START && job <= JT.EXTENDED_JOB_NAME_END - 1;
 	pick = (value, fallback) => value > 0 ? value : fallback;
+	/**
+	* Aura class — the entity's max level aura
+	*
+	* @class Aura
+	* @property {Array<number>|null} effects the effect ids playing, or null
+	* @property {Entity} entity Attached entity reference
+	*/
 	Aura = class {
 		constructor(entity) {
 			this.effects = null;
@@ -447694,6 +453889,14 @@ var init_EntityDropEffect = __esmMin((() => {
 		EffectConst_default.DROPEFFECT_RED
 	];
 	allGradeEffects = [EffectConst_default.DROPEFFECT_PINK, ...gradeDropEffects.filter(Boolean)];
+	/**
+	* DropEffect class — item drop visual column light effect (cards, rare items)
+	*
+	* @class DropEffect
+	* @property {boolean} isLoaded Whether drop effect is currently active
+	* @property {number[]} effectIds Effect IDs currently spawned for this entity
+	* @property {Entity} entity Target dropped item entity
+	*/
 	DropEffect = class {
 		constructor(entity) {
 			this.isLoaded = false;
@@ -447778,9 +453981,22 @@ var init_EntityEmblem = __esmMin((() => {
 	init_gl_matrix();
 	init_EntityOverlay();
 	init_MouseEventHandler();
+	/**
+	* Global methods
+	*/
 	vec4$1 = gl_matrix_default.vec4;
 	_pos$1 = /* @__PURE__ */ new Float32Array(4);
 	_size$3 = /* @__PURE__ */ new Float32Array(2);
+	/**
+	* Emblem class — standalone guild / siege emblem rendering
+	*
+	* @class Emblem
+	* @property {Image|null} emblem Guild emblem image element
+	* @property {boolean} display Whether emblem GUI is visible
+	* @property {HTMLCanvasElement} canvas Emblem canvas element
+	* @property {CanvasRenderingContext2D} ctx 2d context for emblem
+	* @property {Entity|null} entity Target entity
+	*/
 	Emblem = class {
 		constructor() {
 			this.emblem = null;
@@ -447897,10 +454113,14 @@ var init_EntityBattleMark = __esmMin((() => {
 	init_MouseEventHandler();
 	vec4 = gl_matrix_default.vec4;
 	_pos = /* @__PURE__ */ new Float32Array(4);
+	/** 전장적표시.bmp */
 	MARK = "ÀüÀåÀûÇ¥½Ã.bmp";
 	SIZE = 24;
 	_url = null;
 	_waiting = [];
+	/**
+	* Enemy mark of an entity
+	*/
 	BattleMark = class {
 		constructor() {
 			this.display = false;
@@ -448022,6 +454242,62 @@ var init_Entity$1 = __esmMin((() => {
 	init_EntityManager();
 	vec3 = gl_matrix_default.vec3;
 	mat4$2 = gl_matrix_default.mat4;
+	/**
+	* Base Entity class
+	*
+	* @class Entity
+	*
+	* Base identification & state properties:
+	* @property {number} GID Global ID of the entity
+	* @property {number} AID Account ID of the entity
+	* @property {number} objecttype Type of entity (PC, MOB, NPC, ITEM, etc.)
+	* @property {number} direction Current facing direction (0..7)
+	* @property {number} headDir Facing direction of the head
+	* @property {Float32Array} position [x, y, z] world coordinates
+	* @property {Float32Array} matrix World matrix
+	* @property {number} clevel Base level
+	* @property {number} attack_range Attack range
+	* @property {number} attack_speed Attack speed / delay (amotion)
+	* @property {boolean} isAdmin GM / Admin flag
+	* @property {boolean} hideShadow Whether to draw entity shadow
+	* @property {number} remove_tick Time when entity starts vanishing
+	* @property {number} remove_delay Delay in ms before entity removal
+	*
+	* Prototype view/state properties:
+	* @property {number} _sex Entity gender
+	* @property {number} _job Entity job / ID
+	* @property {number} _head Entity head style
+	* @property {number} _weapon Entity weapon visual
+	* @property {number} _shield Entity shield visual
+	* @property {number} _accessory Upper headgear visual
+	* @property {number} _accessory2 Middle headgear visual
+	* @property {number} _accessory3 Lower headgear visual
+	* @property {number} robe Garment / robe visual
+	* @property {number} _bodypalette Body palette index
+	* @property {number} _headpalette Head palette index
+	* @property {number} _bodyState Body status state
+	* @property {number} _healthState Health status state
+	* @property {number} _effectState Visual effect state flags
+	*
+	* Companion & Cart properties:
+	* @property {boolean} hasCart Whether entity has a cart
+	* @property {number} CartNum Cart style index
+	* @property {Entity|null} falcon Associated Falcon entity
+	* @property {Entity|null} wug Associated Warg entity
+	*
+	* Mixin Subsystems:
+	* @property {Object} walk EntityWalk mixin controller
+	* @property {Object} life EntityLife mixin controller (hp, sp, display)
+	* @property {Object} display EntityDisplay mixin controller (name, title, emblem)
+	* @property {Object} cast EntityCast mixin controller
+	* @property {Object} dialog EntityDialog mixin controller
+	* @property {Object} room EntityRoom mixin controller
+	* @property {Object} emblem EntityEmblem mixin controller
+	* @property {Object} attachments EntityAttachments controller
+	* @property {Object} animations EntityAnimations controller
+	* @property {Object} aura EntityAura controller
+	* @property {Object} dropEffect EntityDropEffect controller
+	*/
 	Entity = class Entity {
 		/**
 		* Constantes
@@ -449198,6 +455474,7 @@ var init_EntityManager = __esmMin((() => {
 	init_StatusState();
 	init_PerfProbe();
 	_list = [];
+	/** the effect engine's release (RagEffectRenderer releaseActor), set when it binds */
 	_releaseEffects = null;
 	_gidMap = /* @__PURE__ */ new Map();
 	_actorPosMap = /* @__PURE__ */ new Map();
@@ -449206,9 +455483,22 @@ var init_EntityManager = __esmMin((() => {
 	_pickSortDirty = true;
 	_pickList = [];
 	_lastSupportPriority = false;
+	/**
+	* Pending transformations that arrived before entity spawned
+	* { GID: { monster_transform: value, active_monster_transform: value, job_transform: value } }
+	*/
 	pendingTransformations = {};
+	/**
+	* @let {Entity} mouse over
+	*/
 	_over = null;
+	/**
+	* Set over entity
+	*/
 	_saveShift = false;
+	/**
+	* @let {Entity} target
+	*/
 	_focus = null;
 	_supportPriority = false;
 	_lifeCache = /* @__PURE__ */ new Map();
@@ -449450,16 +455740,49 @@ var init_CursorManager = __esmMin((() => {
 	init_Entity$1();
 	init_SpriteRenderer();
 	init_MouseEventHandler();
+	/**
+	* @type {integer} tick
+	*/
 	_tick = 0;
+	/**
+	* @type {boolean} repeat animation ?
+	*/
 	_norepeat = false;
+	/**
+	* @type {integer} animation frame
+	*/
 	_animation$2 = 0;
+	/**
+	* @type {boolean} play animation ?
+	*/
 	_play = true;
+	/**
+	* @type {number} last style id rendered
+	*/
 	_lastStyleId = -1;
+	/**
+	* @type {number} last rendered position x
+	*/
 	_lastX = 0;
+	/**
+	* @type {number} last renderer position y
+	*/
 	_lastY = 0;
+	/**
+	* @type {Array} css style list
+	*/
 	_compiledStyle = [];
+	/**
+	* @type {boolean} the scene render loop draws the cursor
+	*/
 	_sceneDriven = false;
+	/**
+	* @type {number} standalone render loop handle
+	*/
 	_loopId = 0;
+	/**
+	* Cursor Constructor
+	*/
 	Cursor = class Cursor {
 		/**
 		* Cursor animation Constant
@@ -449611,7 +455934,13 @@ var init_CursorManager = __esmMin((() => {
 			}
 		}
 	};
+	/**
+	* @type {integer} Cursor.ACTION.* constant
+	*/
 	_type$3 = Cursor.ACTION.DEFAULT;
+	/**
+	* Define sprite informations (hardcoded)
+	*/
 	ActionInformations = {};
 	ActionInformations[Cursor.ACTION.DEFAULT] = {
 		drawX: 1,
@@ -449670,6 +455999,9 @@ var init_Scrollbar = __esmMin((() => {
 	init_Texture();
 	init_DBManager();
 	init_Client();
+	/**
+	* ScrollBar Namespace
+	*/
 	ScrollBar = class ScrollBar {
 		/**
 		* @var {boolean} does the scrollbar completely loaded ?
@@ -450049,6 +456381,13 @@ function ensureDeps() {
 var _Cursor, _Client, _Renderer, _EntityManager, _ScrollBar, _DB, _depsPromise, getCursor, getDB, getClient, getRenderer, getEntityManager, getScrollBar;
 var init_GUIDeps = __esmMin((() => {
 	init_preload_helper();
+	/**
+	* Heavy modules loaded lazily to keep viewer bundles lightweight.
+	* In Online/full-game context these resolve instantly (already loaded).
+	* In viewer context they are never triggered.
+	*
+	* @author AoShinHo
+	*/
 	_Cursor = null;
 	_Client = null;
 	_Renderer = null;
@@ -450291,6 +456630,9 @@ var init_Draggable = __esmMin((() => {
 	init_MouseEventHandler();
 	init_UI();
 	init_GUIDeps();
+	/**
+	* Snap cache shared across all draggable instances (same as UIComponent)
+	*/
 	_snapCache = [];
 }));
 // src/UI/GUI/MouseMode.js
@@ -450414,7 +456756,15 @@ var init_MouseMode = __esmMin((() => {
 	init_MouseEventHandler();
 	init_SessionStorage();
 	init_GUIDeps();
+	/**
+	* Open windows that freeze the map. It thaws when the last one closes, not the
+	* first: the NPC store asks for a quantity in a second one, and message boxes
+	* are clones sharing one name.
+	*/
 	frozenBy = [];
+	/**
+	* Mouse interaction modes
+	*/
 	MouseMode = Object.freeze({
 		CROSS: 0,
 		STOP: 1,
@@ -450762,6 +457112,16 @@ function createUIProxy(component) {
 }
 var CSS_NUMBER;
 var init_UIProxy = __esmMin((() => {
+	/**
+	* UI/GUI/UIProxy.js
+	*
+	* Creates a jQuery-like proxy for UI components.
+	*
+	* @author AoShinHo
+	*/
+	/**
+	* CSS properties that are unitless (don't need 'px')
+	*/
 	CSS_NUMBER = {
 		zIndex: true,
 		opacity: true,
@@ -451284,7 +457644,14 @@ var init_MessageBox = __esmMin((() => {
 	init_HtmlHelper();
 	init_MessageBox$2();
 	init_MessageBox$1();
+	/**
+	* The client's title is a fixed "메시지", which an English client shows
+	* as "Message": MSI_MESSAGEWND_TITLE is that word
+	*/
 	MSI_MESSAGEWND_TITLE = 3477;
+	/**
+	* Create Component
+	*/
 	MessageBox = new GUIComponent("MessageBox", MessageBox_default);
 	MessageBox.render = () => MessageBox_default$1;
 	MessageBox.needFocus = true;
@@ -452198,9 +458565,15 @@ var init_MobileUI = __esmMin((() => {
 	rotate = mat2.create();
 	targetPos = [0, 0];
 	movementTimer = null;
+	/**
+	* Create Component
+	*/
 	MobileUI = new GUIComponent("MobileUI", MobileUI_default$1);
 	MobileUI.render = () => MobileUI_default$2;
 	MobileUI.needFocus = false;
+	/**
+	* @var {Preferences} window preferences
+	*/
 	_preferences$20 = Preferences.get("MobileUI", {
 		x: 0,
 		y: 0,
@@ -452210,9 +458583,17 @@ var init_MobileUI = __esmMin((() => {
 		show: false,
 		guideNeverShow: false
 	}, 1);
+	/**
+	* Language file: bundled English defaults, optionally overridden by
+	* data/robrowser_mobileui.txt from the remote client.
+	*/
 	C_LANG_FILE = "data/robrowser_mobileui.txt";
 	_texts = parseTexts(robrowser_mobileui_default);
 	guideShownThisSession = false;
+	/**
+	* Guide layout: sections and the buttons they describe.
+	* `key` is the suffix of the TIP_/DESC_ ids in the language file.
+	*/
 	GUIDE_SECTIONS = [
 		{
 			title: "GUIDE_SECTION_GENERAL",
@@ -452489,6 +458870,9 @@ var init_MobileUI = __esmMin((() => {
 		this._host.style.display = "block";
 		return showGuideOnActivate();
 	};
+	/**
+	* Create component and export it
+	*/
 	MobileUI_default = UIManager.addComponent(MobileUI);
 }));
 // src/Core/Mobile.js
@@ -452654,18 +459038,47 @@ var init_Mobile = __esmMin((() => {
 	init_MouseEventHandler();
 	init_KeyEventHandler();
 	init_MobileUI();
+	/**
+	* @var {boolean} is doing a gesture ?
+	*/
 	_processGesture = false;
+	/**
+	* Timer to detect delayed click
+	*/
 	_timer$2 = -1;
+	/**
+	* @var {boolean} current touch sequence started on an interactive UI element
+	* (owned by the UI until every finger is lifted)
+	*/
 	_uiTouch = false;
+	/**
+	* @var {boolean} the page itself is zoomed in (browser pinch or input focus zoom):
+	* touches are left to the browser so the user can pinch the page back out
+	*/
 	_pageZoomed = false;
+	/**
+	* Viewport meta applied when the host page doesn't define one: `width=device-width` keeps
+	* mobile browsers from laying the page out at desktop width (and zooming into focused
+	* inputs to compensate), `maximum-scale=1` suppresses the input focus zoom on iOS WebKit.
+	*/
 	VIEWPORT_META = "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no";
+	/**
+	* Elements that must receive the tap themselves (as synthesized mouse
+	* events) instead of being treated as a click on the map.
+	*/
 	UI_TOUCH_SELECTOR = "input, textarea, select, button, a, label, [contenteditable], ui-button, [data-background], [data-hover], [data-down], .event_add_cursor, td.tab, .draggable";
+	/**
+	* @namespace Mobile
+	*/
 	Mobile = class {
 		/**
 		* Initialize
 		*/
 		static init() {}
 	};
+	/**
+	* Delayed tap on the map: only dispatched when no gesture started meanwhile
+	*/
 	delayedClick = () => {
 		if (_processGesture) return;
 		_timer$2 = -1;
@@ -452673,6 +459086,10 @@ var init_Mobile = __esmMin((() => {
 		if (!_intersect && Mobile.onTouchEnd) Mobile.onTouchEnd();
 		Mouse.intersect = _intersect;
 	};
+	/**
+	* Start touching the screen
+	* Process gesture, or action
+	*/
 	onTouchStart = (event) => {
 		_touches = event.touches;
 		if (_pageZoomed) _uiTouch = true;
@@ -453165,18 +459582,30 @@ var init_QuickSlot = __esmMin((() => {
 	init_QuickSlotLogic();
 	init_QuickSlot$2();
 	init_QuickSlot$1();
+	/**
+	* Client message ids
+	*/
 	MSI$10 = {
 		EA2: 183,
 		CAN_DROP_ITEM_TO_ITEMWND: 1696
 	};
 	QuickSlot = new GUIComponent("QuickSlot", QuickSlot_default$1);
 	QuickSlot.render = () => QuickSlot_default$2;
+	/** @var {Array<object>} the two slots, as the server keeps them: {isSkill, ID, count} */
 	_entries$1 = [];
+	/** @var {Array<number>} when each slot's cooldown ends (Renderer.tick) */
 	_delays = [0, 0];
+	/** @var {Array<number>} the cooldown animation of each slot */
 	_animations = [0, 0];
+	/** @var {boolean} the skill bar is on screen */
 	_shortCutShown = true;
+	/** @var {?{slot: number, ID: number, isSkill: boolean}} the slot being dragged, from this bar */
 	_drag = null;
+	/** @var {boolean} the server's list has the two quick slots (from 2009-06-17) */
 	_available = false;
+	/**
+	* @var {Preference} where the bar was left
+	*/
 	_preferences$19 = Preferences.get("QuickSlot", {
 		x: null,
 		y: null
@@ -455010,6 +461439,9 @@ var init_ScreenShot = __esmMin((() => {
 	init_html2canvas();
 	init_KeyEventHandler();
 	init_ChatBox();
+	/**
+	* Initiate methods
+	*/
 	ScreenShot = class ScreenShot {
 		/**
 		* Take a ScreenShot
@@ -455335,8 +461767,17 @@ var init_MapControl = __esmMin((() => {
 	init_QuickSlot();
 	init_ShortCut();
 	init_ScreenShot();
+	/**
+	* @var {int16[2]} screen position
+	*/
 	_rightClickPosition = /* @__PURE__ */ new Int16Array(2);
+	/**
+	* @var {boolean} right-click mousedown cancelled an active skill target selection
+	*/
 	_rightClickCancelledSkill = false;
+	/**
+	* @namespace MapControl
+	*/
 	MapControl = class {
 		/**
 		* Callback used when requesting to move somewhere
@@ -455388,6 +461829,9 @@ var init_VendingModelMessage = __esmMin((() => {
 	init_GUIComponent();
 	init_VendingModelMessage$2();
 	init_VendingModelMessage$1();
+	/**
+	* Create VendingModelMessage namespace
+	*/
 	VendingModelMessage = new GUIComponent("VendingModelMessage", VendingModelMessage_default$1);
 	VendingModelMessage.render = () => VendingModelMessage_default$2;
 	/**
@@ -455414,6 +461858,9 @@ var init_VendingModelMessage = __esmMin((() => {
 		if (!this._host) return;
 		this._host.style.display = "none";
 	};
+	/**
+	* Create component based on view file and export it
+	*/
 	VendingModelMessage_default = UIManager.addComponent(VendingModelMessage);
 }));
 // src/UI/Components/Vending/Vending.html?raw
@@ -455701,6 +462148,9 @@ var init_Vending = __esmMin((() => {
 		VENDING_STORE: 0,
 		BUYING_STORE: 1
 	};
+	/**
+	* @var {Preferences}
+	*/
 	_preferences$18 = Preferences.get("Vending", {
 		inputWindow: {
 			x: 100,
@@ -455714,7 +462164,13 @@ var init_Vending = __esmMin((() => {
 		},
 		select_all: false
 	}, 1);
+	/**
+	* @var {Array} item list
+	*/
 	_input$1 = [];
+	/**
+	* @var {Array} output list
+	*/
 	_output$1 = [];
 	_slots$1 = 0;
 	Vending.captureKeyEvents = true;
@@ -456146,6 +462602,9 @@ var init_VendingShop = __esmMin((() => {
 	init_VendingShop$2();
 	init_VendingShop$1();
 	init_VendingReport();
+	/**
+	* Create Component
+	*/
 	VendingShop = new GUIComponent("VendingShop", VendingShop_default$1);
 	VendingShop.render = () => VendingShop_default$2;
 	/**
@@ -456159,7 +462618,13 @@ var init_VendingShop = __esmMin((() => {
 	* Store inventory items
 	*/
 	VendingShop.list = [];
+	/**
+	* @var {number} used to remember the window height
+	*/
 	_realSize = 0;
+	/**
+	* @var {Preferences} structure
+	*/
 	_preferences$17 = Preferences.get("VendingShop", {
 		x: 200,
 		y: 200,
@@ -456412,6 +462877,9 @@ var init_VendingShop = __esmMin((() => {
 		if (_type$1 === VendingShop.Type.VENDING_LIST && PacketVerManager_default.value >= 20141016) VendingReport_default.append();
 	};
 	VendingShop.mouseMode = GUIComponent.MouseMode.STOP;
+	/**
+	* Create component and export it
+	*/
 	VendingShop_default = UIManager.addComponent(VendingShop);
 }));
 // src/UI/Components/VendingReport/VendingReport.html?raw
@@ -456551,7 +463019,13 @@ var init_VendingReport = __esmMin((() => {
 	init_Elements();
 	init_VendingReport$2();
 	init_VendingReport$1();
+	/**
+	* Create Component
+	*/
 	VendingReport = new GUIComponent("VendingReport", VendingReport_default$1);
+	/**
+	* Store bought items
+	*/
 	VendingReportTable = {
 		list: [],
 		_nextIndex: 0
@@ -456564,6 +463038,9 @@ var init_VendingReport = __esmMin((() => {
 	VendingReport._startHeight = 0;
 	VendingReport._boundResizeDrag = null;
 	VendingReport._boundResizeStop = null;
+	/**
+	* @var {Preferences} structure
+	*/
 	_preferences$16 = Preferences.get("VendingReport", {
 		x: 200,
 		y: 200,
@@ -456730,6 +463207,9 @@ var init_VendingReport = __esmMin((() => {
 	VendingReport.onClose = function onClose() {
 		this.remove();
 	};
+	/**
+	* Create component and export it
+	*/
 	VendingReport_default = UIManager.addComponent(VendingReport);
 }));
 // src/UI/Components/ChangeCart/ChangeCart.html?raw
@@ -456834,11 +463314,17 @@ var init_ChangeCart = __esmMin((() => {
 	init_ChangeCart$1();
 	init_WhenDrawn();
 	CART_LIMIT = 13;
+	/**
+	* Create Component
+	*/
 	ChangeCart = new GUIComponent("ChangeCart", ChangeCart_default$1);
 	/**
 	* Render HTML
 	*/
 	ChangeCart.render = () => ChangeCart_default$2;
+	/**
+	* @var {object} data info
+	*/
 	_carts$1 = {};
 	_layerEntity$3 = new Entity();
 	/**
@@ -456906,6 +463392,9 @@ var init_ChangeCart = __esmMin((() => {
 		return true;
 	};
 	ChangeCart.mouseMode = GUIComponent.MouseMode.STOP;
+	/**
+	* Create component and export it
+	*/
 	ChangeCart_default = UIManager.addComponent(ChangeCart);
 }));
 // src/UI/Components/CartDecoration/CartDecoration.html?raw
@@ -456991,14 +463480,26 @@ var init_CartDecoration = __esmMin((() => {
 	init_CartDecoration$2();
 	init_CartDecoration$1();
 	init_WhenDrawn();
+	/**
+	* Create Component
+	*/
 	CartDecoration = new GUIComponent("CartDecoration", CartDecoration_default$1);
 	/**
 	* Render HTML
 	*/
 	CartDecoration.render = () => CartDecoration_default$2;
+	/**
+	* @var {object} loaded cart sprite data keyed by cart type id
+	*/
 	_carts = {};
 	_layerEntity$2 = new Entity();
+	/**
+	* @var {number} identity sent by server
+	*/
 	_identity = 0;
+	/**
+	* Decorative cart type IDs
+	*/
 	CART_TYPES = [
 		10,
 		11,
@@ -457062,6 +463563,9 @@ var init_CartDecoration = __esmMin((() => {
 		}
 	};
 	CartDecoration.mouseMode = GUIComponent.MouseMode.STOP;
+	/**
+	* Create component and export it
+	*/
 	CartDecoration_default = UIManager.addComponent(CartDecoration);
 }));
 // src/UI/Components/Emoticons/Emoticons.html?raw
@@ -457157,16 +463661,37 @@ var init_Emoticons = __esmMin((() => {
 	init_Emoticons$1();
 	init_ShortCuts();
 	init_WhenDrawn();
+	/**
+	* Create Component
+	*/
 	Emoticons = new GUIComponent("Emoticons", Emoticons_default$1);
 	/**
 	* Render HTML
 	*/
 	Emoticons.render = () => Emoticons_default$2;
+	/**
+	* @var {number} page index
+	*/
 	_page$1 = 0;
+	/**
+	* @var {number} emoticons per page
+	*/
 	EMOTICONS_PER_PAGE = 30;
+	/**
+	* @var {number} total pages
+	*/
 	TOTAL_PAGES = 0;
+	/**
+	* @var {number} emoticons count
+	*/
 	EMOTICONS_COUNT = Object.keys(Emotions_default.order).length;
+	/**
+	* @var {Entity} Helper to render sprites
+	*/
 	_entity$2 = new Entity();
+	/**
+	* @var {Preference} structure to save
+	*/
 	_preferences$15 = Preferences.get("Emoticons", {
 		x: 600,
 		y: 200,
@@ -457277,6 +463802,9 @@ var init_Emoticons = __esmMin((() => {
 		} else this._host.style.display = "none";
 	};
 	Emoticons.mouseMode = GUIComponent.MouseMode.STOP;
+	/**
+	* Export
+	*/
 	Emoticons_default = UIManager.addComponent(Emoticons);
 }));
 // src/UI/Components/ShortCuts/ShortCuts.html?raw
@@ -457360,8 +463888,14 @@ var init_ShortCuts = __esmMin((() => {
 	init_PacketStructure();
 	init_ProcessCommand();
 	init_KeyEventHandler();
+	/**
+	* Create Component
+	*/
 	ShortCuts = new GUIComponent("ShortCuts", ShortCuts_default$1);
 	ShortCuts.render = () => ShortCuts_default$2;
+	/**
+	* @var {Preferences} structure
+	*/
 	_MACRO_INIT = Preferences.get("_MACRO_CMD", {
 		Num_1: "/hide",
 		Num_2: "/?",
@@ -457389,6 +463923,9 @@ var init_ShortCuts = __esmMin((() => {
 	* Store ShortCuts items
 	*/
 	ShortCuts.list = [];
+	/**
+	* @var {Preferences} structure
+	*/
 	_preferences$14 = Preferences.get("ShortCuts", {
 		x: 0,
 		y: 172,
@@ -457615,6 +464152,9 @@ var init_ShortCuts = __esmMin((() => {
 		_MACRO_INIT.save();
 		return true;
 	};
+	/**
+	* Create component and export it
+	*/
 	ShortCuts_default = UIManager.addComponent(ShortCuts);
 }));
 // src/UI/Components/CashShop/CashShop.html?raw
@@ -458882,6 +465422,9 @@ var init_ItemReform = __esmMin((() => {
 	init_ItemReform$2();
 	init_ItemReform$1();
 	init_PacketStructure();
+	/**
+	* Create Component
+	*/
 	ItemReform = new GUIComponent("ItemReform", ItemReform_default$1);
 	/**
 	* Render HTML
@@ -459012,12 +465555,18 @@ var init_ItemReform = __esmMin((() => {
 			});
 		}
 	};
+	/**
+	* Handles the hover event for displaying item details in the NpcBox.
+	*/
 	_npcBoxMoveHandler = null;
 	/**
 	* Packet Hooks to functions
 	*/
 	Network.hookPacket(PACKET.ZC.OPEN_REFORM_UI, onOpenReformUI);
 	Network.hookPacket(PACKET.ZC.ITEM_REFORM_ACK, onItemReformResult);
+	/**
+	* Create component and export it
+	*/
 	ItemReform_default = UIManager.addComponent(ItemReform);
 }));
 // src/UI/Components/LaphineSys/LaphineSys.html?raw
@@ -459473,7 +466022,13 @@ var init_LaphineSys = __esmMin((() => {
 	init_LaphineSys$1();
 	init_PacketStructure();
 	init_WhenDrawn();
+	/**
+	* Create Component
+	*/
 	LaphineSys = new GUIComponent("LaphineSys", LaphineSys_default$1);
+	/**
+	* @var {object} LaphineUIState
+	*/
 	LaphineUIState = {
 		itemId: null,
 		needCount: null,
@@ -459614,6 +466169,9 @@ var init_LaphineSys = __esmMin((() => {
 	*/
 	Network.hookPacket(PACKET.ZC.RANDOM_COMBINE_ITEM_UI_OPEN, onOpenLaphineUI);
 	Network.hookPacket(PACKET.ZC.ACK_RANDOM_COMBINE_ITEM, onLaphineSysResult);
+	/**
+	* Create component and export it
+	*/
 	LaphineSys_default = UIManager.addComponent(LaphineSys);
 }));
 // src/UI/Components/LaphineUpg/LaphineUpg.html?raw
@@ -460039,7 +466597,13 @@ var init_LaphineUpg = __esmMin((() => {
 	init_LaphineUpg$1();
 	init_PacketStructure();
 	init_WhenDrawn();
+	/**
+	* Create Component
+	*/
 	LaphineUpg = new GUIComponent("LaphineUpg", LaphineUpg_default$1);
+	/**
+	* @var {object} LaphineUpgUIState
+	*/
 	LaphineUpgUIState = {
 		itemId: null,
 		needRefineMin: null,
@@ -460180,6 +466744,9 @@ var init_LaphineUpg = __esmMin((() => {
 	*/
 	Network.hookPacket(PACKET.ZC.RANDOM_UPGRADE_ITEM_UI_OPEN, onOpenLaphineUpgUI);
 	Network.hookPacket(PACKET.ZC.ACK_RANDOM_UPGRADE_ITEM, onLaphineUpgResult);
+	/**
+	* Create component and export it
+	*/
 	LaphineUpg_default = UIManager.addComponent(LaphineUpg);
 }));
 // src/UI/Components/SelectPackageItemBox/SelectPackageItemBox.html?raw
@@ -460319,6 +466886,9 @@ var init_SelectPackageItemBox = __esmMin((() => {
 	init_Elements();
 	init_SelectPackageItemBox$2();
 	init_SelectPackageItemBox$1();
+	/**
+	* Client message ids
+	*/
 	MSI$9 = {
 		CANT_USE_WHEN_OPENED_EXCHANGEWND: 1699,
 		SWAP_EQUIPITEM_FAIL_DEAD: 2999,
@@ -460328,6 +466898,9 @@ var init_SelectPackageItemBox = __esmMin((() => {
 		PACKAGEITEM_BURROWFAIL: 3971,
 		PACKAGEITEM_SELECT: 3975
 	};
+	/**
+	* Basic button bitmaps by state
+	*/
 	BUTTON_FACES = {
 		normal: "out",
 		hover: "over",
@@ -460337,10 +466910,19 @@ var init_SelectPackageItemBox = __esmMin((() => {
 	SelectPackageItemBox = new GUIComponent("SelectPackageItemBox", SelectPackageItemBox_default$1);
 	SelectPackageItemBox.render = () => SelectPackageItemBox_default$2;
 	SelectPackageItemBox.captureKeyEvents = true;
+	/**
+	* The box being opened, its sets and the one chosen
+	*/
 	_box = null;
 	_tabs$1 = [];
 	_selected$3 = -1;
+	/**
+	* The confirmation asked by Confirm, while it is open
+	*/
 	_prompt$1 = null;
+	/**
+	* Bitmaps loaded so far, by path
+	*/
 	_images$3 = {};
 	SelectPackageItemBox.init = function init() {
 		const root = this.getRoot();
@@ -460613,6 +467195,9 @@ var init_RodexIcon = __esmMin((() => {
 	init_RodexIcon$2();
 	init_RodexIcon$1();
 	init_Rodex$1();
+	/**
+	* Create Component
+	*/
 	RodexIcon = new GUIComponent("RodexIcon", RodexIcon_default$1);
 	/**
 	* Render HTML
@@ -460630,6 +467215,9 @@ var init_RodexIcon = __esmMin((() => {
 			this.focus();
 		} else this._host.style.display = "none";
 	};
+	/**
+	* Create component and export it
+	*/
 	RodexIcon_default = UIManager.addComponent(RodexIcon);
 }));
 // src/UI/Components/Roulette/Roulette.html?raw
@@ -460699,16 +467287,25 @@ var init_Roulette$1 = __esmMin((() => {
 	init_PacketVerManager();
 	init_Roulette$3();
 	init_Roulette$2();
+	/**
+	* Create Component
+	*/
 	Roulette = new GUIComponent("Roulette", Roulette_default$1);
 	/**
 	* Render HTML
 	*/
 	Roulette.render = () => Roulette_default$2;
+	/**
+	* @var {Preferences} structure
+	*/
 	_preferences$12 = Preferences.get("Roulette", {
 		x: 200,
 		y: 200,
 		show: false
 	}, 1);
+	/**
+	* @var {object} Roulette data
+	*/
 	_rouletteInfo = {
 		step: 0,
 		idx: 0,
@@ -460718,6 +467315,9 @@ var init_Roulette$1 = __esmMin((() => {
 		additionItemID: 0,
 		items: []
 	};
+	/**
+	* @var {boolean} Is spinning
+	*/
 	_isSpinning = false;
 	/**
 	* Initialize UI
@@ -460738,6 +467338,9 @@ var init_Roulette$1 = __esmMin((() => {
 		});
 		this.draggable(".titlebar");
 	};
+	/**
+	* @var {number} Timeout ID for server response
+	*/
 	_responseTimeout = null;
 	/**
 	* Once append to the DOM
@@ -460750,6 +467353,9 @@ var init_Roulette$1 = __esmMin((() => {
 		if (PacketVerManager_default.value < 20141008) return;
 		addRouletteIcon();
 	};
+	/**
+	* @var {HTMLButtonElement|null} Standalone roulette icon (light DOM)
+	*/
 	_iconBtn = null;
 	/**
 	* Remove from DOM
@@ -460914,6 +467520,9 @@ var init_Roulette$1 = __esmMin((() => {
 		pkt.condition = condition || 0;
 		Network.sendPacket(pkt);
 	};
+	/**
+	* Export
+	*/
 	Roulette_default = UIManager.addComponent(Roulette);
 }));
 // src/UI/Components/MapName/MapName.html?raw
@@ -460936,17 +467545,36 @@ var init_MapName = __esmMin((() => {
 	init_MapName$1();
 	init_Client();
 	init_Events();
+	/**
+	* Create Component
+	*/
 	MapName = new GUIComponent("MapName", MapName_default$1);
 	MapName.render = () => MapName_default$2;
 	/**
 	* Mouse can cross this UI
 	*/
 	MapName.mouseMode = GUIComponent.MouseMode.CROSS;
+	/**
+	* @var {array} _mapinfo
+	*/
 	_mapinfo = [];
+	/**
+	* Previous map check vars
+	*/
 	_currMap = "";
 	_prevMap = "";
 	_newMap = false;
+	/**
+	* Timeout ID for fade-out
+	*
+	* @type {number|null}
+	*/
 	_fadeTimeoutId = null;
+	/**
+	* Timeout ID for removal
+	*
+	* @type {number|null}
+	*/
 	_removeTimeoutId = null;
 	/**
 	* Initialize UI
@@ -461013,6 +467641,9 @@ var init_MapName = __esmMin((() => {
 		_prevMap = "";
 		_newMap = false;
 	};
+	/**
+	* Create component and export it
+	*/
 	MapName_default = UIManager.addComponent(MapName);
 }));
 // src/Renderer/Effects/NavigationFootstepDirection.js
@@ -461095,6 +467726,16 @@ function locationFrame(now) {
 }
 var DIRECTION_STEPS, ROUTE_MARK_ALPHA, ROUTE_MARK_LIT_ALPHA, LOCATION_COLOR_FINAL, LOCATION_COLOR_ROUTE;
 var init_NavigationFootstepDirection = __esmMin((() => {
+	/**
+	* Renderer/Effects/NavigationFootstepDirection.js
+	*
+	* Which of the eight navi_grid<style>_<direction>.tga images the client draws on a route cell.
+	*
+	* The route finder numbers each step by where it goes (0 north, then counter-clockwise
+	* through west and south to 7 north-east), and the navigation draws, on a route
+	* cell, the image of the step that leaves it. Each image is drawn for one direction; the client
+	* never rotates them.
+	*/
 	DIRECTION_STEPS = [
 		[0, 1],
 		[-1, 1],
@@ -461216,6 +467857,9 @@ var init_NavigationFootstep = __esmMin((() => {
 		token: 0,
 		loaded: 0
 	};
+	/**
+	* One mark of the floor route: a route cell, or the destination
+	*/
 	NavigationFootstep = class NavigationFootstep {
 		/**
 		* @param {Float32Array} position cell x, cell y, height
@@ -461620,7 +468264,16 @@ function isBetterConnection(current, distance, hopCount, service) {
 var MapPathFinder, WALK_LINK_TYPES, SERVICE_LINK_TYPES, ALL_SERVICE_ROUTE_TYPES;
 var init_MapPathFinder = __esmMin((() => {
 	init_DBManager();
+	/**
+	* MapPathFinder namespace
+	*/
 	MapPathFinder = {};
+	/**
+	* Official navigation link types.
+	* 200 is the normal walking/map-portal graph. 201-205 are service/transport
+	* links used by the official navigation data for things like airship, boat,
+	* Kafra/town-guide style transport, and similar NPC services.
+	*/
 	WALK_LINK_TYPES = [200];
 	SERVICE_LINK_TYPES = [
 		201,
@@ -461906,6 +468559,9 @@ var init_PrivateAirship = __esmMin((() => {
 	init_PrivateAirship$2();
 	init_PrivateAirship$1();
 	init_TextMarkup();
+	/**
+	* Message ids, from the official msgstringtable.
+	*/
 	MSG = {
 		PAYMENT: 3330,
 		USE_ITEM: 3329,
@@ -461919,6 +468575,9 @@ var init_PrivateAirship = __esmMin((() => {
 		TRY_AGAIN: 2825,
 		NYANGVINE_NO_REFUND: 4033
 	};
+	/**
+	* Fallback text, for a msgstringtable that lacks the airship lines.
+	*/
 	FALLBACK = {
 		[MSG.PAYMENT]: "Payment",
 		[MSG.USE_ITEM]: "Use %s",
@@ -461932,7 +468591,13 @@ var init_PrivateAirship = __esmMin((() => {
 		[MSG.TRY_AGAIN]: "Please try again in a moment.",
 		[MSG.NYANGVINE_NO_REFUND]: "Used Nyangvine Fruits cannot be refunded."
 	};
+	/**
+	* Nyangvine Fruit asks before it is spent.
+	*/
 	NYANGVINE_FRUIT = 6909;
+	/**
+	* Server answers (ZC_PRIVATE_AIRSHIP_RESPONSE), and the message each shows.
+	*/
 	RESULT_MESSAGE = {
 		1: MSG.TRY_AGAIN,
 		2: MSG.NOT_ENOUGH_ITEM,
@@ -461940,19 +468605,44 @@ var init_PrivateAirship = __esmMin((() => {
 		4: MSG.NOT_STARTABLE,
 		5: MSG.CANNOT_USE_ITEM
 	};
+	/**
+	* Item buttons: 26 px apart from y = 26.
+	*/
 	ITEM_ROW_HEIGHT = 26;
+	/**
+	* Window size with the official two payment items. Each further item adds a row.
+	*/
 	WINDOW_WIDTH = 208;
 	WINDOW_HEIGHT = 110;
 	BASE_ITEM_ROWS = 2;
+	/**
+	* Create Component
+	*/
 	PrivateAirship = new GUIComponent("PrivateAirship", PrivateAirship_default$1);
 	PrivateAirship.render = () => PrivateAirship_default$2;
 	PrivateAirship.needFocus = true;
+	/**
+	* @var {string} map the flight goes to, without extension
+	*/
 	_targetMap = "";
+	/**
+	* The request on its way since the current map loaded, if any. Only one is on
+	* its way at a time, and it is kept while the window is closed and reopened,
+	* so that cannot send a second paid request.
+	*/
 	_requests = {
 		loadId: null,
 		waiting: false,
 		lastSent: 0
 	};
+	/**
+	* A request still waiting for its answer is given this long (ms), then counts
+	* as lost. rAthena handles the request as it arrives: it answers a refusal at
+	* once, moves you without an answer on success, and answers nothing at all in
+	* a few cases (the feature switched off, a target map on another map server).
+	* So an answer this late does not happen in practice, while a lost one does;
+	* without a limit the window would stay locked on that map.
+	*/
 	PENDING_TIMEOUT = 15e3;
 	/**
 	* The checks the official client makes before it sends the request, in its order.
@@ -462098,6 +468788,9 @@ var init_PrivateAirship = __esmMin((() => {
 	* Packet Hooks to functions
 	*/
 	Network.hookPacket(PACKET.ZC.PRIVATE_AIRSHIP_RESPONSE, PrivateAirship.onResponse);
+	/**
+	* Create component and export it
+	*/
 	PrivateAirship_default = UIManager.addComponent(PrivateAirship);
 }));
 // src/UI/Components/Navigation/NavigationSubWindows.js
@@ -462259,6 +468952,19 @@ function roadIconPosition(navigation) {
 }
 var HELP_MESSAGES, ROUTE_ICONS, SLOT_COLUMNS, SLOT_ROWS, HELP_SIZE, ROAD_ICON_SIZE, ROUTE_LIST_SIZE;
 var init_NavigationSubWindows = __esmMin((() => {
+	/**
+	* UI/Components/Navigation/NavigationSubWindows.js
+	*
+	* What the navigation's three side windows show, apart from the DOM:
+	* the help text, the route list
+	* and the road icon choice.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
+	/**
+	* The help window's messages, in the order the window
+	* adds them; null is the blank line it adds between groups.
+	*/
 	HELP_MESSAGES = [
 		2241,
 		null,
@@ -462291,11 +468997,13 @@ var init_NavigationSubWindows = __esmMin((() => {
 		3217,
 		3218
 	];
+	/** The route list's icons (100, 200, 300) */
 	ROUTE_ICONS = {
 		start: "navigation_interface3/icon_list_start.bmp",
 		route: "navigation_interface3/icon_list_riute.bmp",
 		target: "navigation_interface3/icon_list_target.bmp"
 	};
+	/** The road icon window's slots: four columns of 30x30 on two rows */
 	SLOT_COLUMNS = [
 		11,
 		47,
@@ -462303,6 +469011,7 @@ var init_NavigationSubWindows = __esmMin((() => {
 		119
 	];
 	SLOT_ROWS = [[25, 55], [63, 91]];
+	/** The side windows' sizes */
 	HELP_SIZE = {
 		width: 310,
 		height: 200
@@ -462394,6 +469103,7 @@ var init_NavigationRoadIcon = __esmMin((() => {
 	init_NavigationRoadIcon$1();
 	NavigationRoadIcon = new GUIComponent("NavigationRoadIcon", NavigationRoadIcon_default$1);
 	NavigationRoadIcon.render = () => NavigationRoadIcon_default$2;
+	/** The navigation's current icon and setter, given by toggle() */
 	_current = () => 1;
 	_select = () => {};
 	NavigationRoadIcon.init = function init() {
@@ -462482,7 +469192,9 @@ var init_NavigationRouteList = __esmMin((() => {
 	init_NavigationRouteList$1();
 	NavigationRouteList = new GUIComponent("NavigationRouteList", NavigationRouteList_default$1);
 	NavigationRouteList.render = () => NavigationRouteList_default$2;
+	/** Icon URLs by kind, once loaded */
 	_icons = {};
+	/** document listener for route changes, while open */
 	_onRouteChanged = null;
 	NavigationRouteList.init = function init() {
 		const root = this.getRoot();
@@ -463692,7 +470404,17 @@ function initializePathFindingWorker() {
 	if (!_pathFindingWorker) {
 		_pathFindingWorker = new Worker(new URL(
 			/* @vite-ignore */
-			new URL("PathFindingWorker.js", import.meta.url).href,
+			new URL("PathFindingWorker.js", import.meta.
+			/**
+			* UI/Components/Navigation/Navigation.js
+			*
+			* Navigation window for NAVI links
+			*
+			* This file is part of ROBrowser, (http://www.robrowser.com/).
+			*
+			* @author Vincent Thibault
+			*/
+			url).href,
 			"" + import.meta.url
 		), { type: "module" });
 		_pathFindingWorker.id = (/* @__PURE__ */ new Date()).getTime().toString();
@@ -463775,19 +470497,29 @@ var init_Navigation = __esmMin((() => {
 	init_NavigationRoadIcon();
 	init_NavigationRouteList();
 	init_NavigationWindowModel();
+	/**
+	* First client date with the Private Airship request (CZ_PRIVATE_AIRSHIP_REQUEST)
+	*/
 	PRIVATE_AIRSHIP_PACKETVER = 20180321;
+	/**
+	* Create Navigation component
+	*/
 	Navigation$1 = new GUIComponent("Navigation", Navigation_default$1);
 	Navigation$1.render = () => Navigation_default$2;
 	TRANSPARENT_PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==";
+	/** The window: 272x338, 134x61 minimized */
 	NAV_WINDOW_WIDTH = 272;
 	NAV_WINDOW_HEIGHT = 338;
 	NAV_MINIMIZED_WIDTH = 134;
 	NAV_MINIMIZED_HEIGHT = 61;
+	/** The saved position keeps x within the screen less 228 (minimized) or 272, y less 338 */
 	NAV_CLAMP_MINIMIZED_WIDTH = 228;
+	/** NAVIGATION_DISPLAY_*: what the window shows */
 	DISPLAY = {
 		ROUTE: 0,
 		SEARCH: 1
 	};
+	/** Messages the window reads (MSGSTRINGID) */
 	MSI_WINDOW = {
 		SEARCH: 2196,
 		TARGETGO: 2197,
@@ -463807,52 +470539,172 @@ var init_Navigation = __esmMin((() => {
 		3: "navigation_interface3/icon_list_mob.bmp"
 	};
 	_spritePreviewCache = {};
+	/**
+	* The sprite shown for an npc or a mob:
+	* action 0 cycled over 1500 ms, frame 0's box fitted in the 116x116 square,
+	* centred, scaled down only, on Anibackground.bmp centred on the sprite's origin
+	*/
 	SPRITE_BOX = 116;
 	SPRITE_INTERVAL = 1500;
 	SPRITE_ORIGIN_X = 200;
 	SPRITE_ORIGIN_Y = 260;
 	SPRITE_2D_LIFT = 17.5;
+	/**
+	* @var {Image} minimap image
+	*/
 	_map = createAsyncImage();
+	/**
+	* @var {CanvasRenderingContext2D} canvas context
+	*/
 	_ctx$2 = null;
+	/**
+	* @var {Array} path points
+	*/
 	_path = [];
+	/**
+	* @var {boolean} Lock for path update
+	*/
 	_pathUpdateLock = false;
+	/**
+	* @var {Worker} pathfinding worker
+	*/
 	_pathFindingWorker = null;
+	/**
+	* @var {Object} map data
+	*/
 	_mapData = null;
+	/**
+	* @var {Object} target data
+	*/
 	_targetData = null;
+	/**
+	* @var {Object} final target data
+	*/
 	_finalTargetData = null;
+	/**
+	* @var {?boolean} a new guide on the player's map waits for its walk before it
+	* says how it went (the route request finds the walk first): whether it is to an npc
+	*/
 	_pendingSameMapResult = null;
+	/**
+	* @var {?{x: number, y: number}} the destination a replay shows, without a guide
+	*/
 	_replayTarget = null;
+	/**
+	* @var {number} selected official road/footprint icon style (1-8)
+	*/
 	_selectedRoadIconIndex = 1;
+	/**
+	* Document click handler reference for cleanup
+	*/
 	_documentClickHandler = null;
+	/**
+	* @var {boolean} true when the Navigation window is reduced to the small status panel.
+	* Minimized is not the same as closed: route effects remain active while minimized.
+	*/
 	_isMinimized = false;
+	/**
+	* @var {string} map currently being loaded into the navigation canvas
+	*/
 	_loadingMapName = null;
+	/**
+	* @var {string} owner id used to remove all navigation floor footsteps at once
+	*/
 	_navigationFootstepOwnerAID = "navigation-footsteps";
+	/**
+	* @var {number} local-only effect id for navigation floor footsteps
+	*/
 	_navigationFootstepEffectID = 990001;
+	/**
+	* @var {string} last generated floor-footstep signature
+	*/
 	_navigationFootstepKey = "";
+	/**
+	* @var {string} map currently represented by floor footsteps
+	*/
 	_navigationFootstepMap = "";
+	/**
+	* @var {Array} generated floor-footstep marker metadata for the active route
+	*/
 	_navigationFootstepMarkers = [];
+	/**
+	* @var {string} last route signature sent to the world map overlay
+	*/
 	_lastPublishedNavigationRouteKey = "";
+	/**
+	* @var {string} current same-map navigation segment that has already been calculated
+	*/
 	_currentSegmentRequestKey = "";
+	/**
+	* @var {string} same-map navigation segment currently waiting for pathfinding result
+	*/
 	_pendingSegmentRequestKey = "";
+	/**
+	* @var {number} last time a route recalculation was requested because the
+	* player walked backward/off-route on the same map.
+	*/
 	_navigationBacktrackRecalculateTick = 0;
+	/**
+	* @var {number} throttle for same-map backtrack/off-route recalculation.
+	*/
 	_navigationBacktrackRecalculateThrottle = 1e3;
+	/**
+	* Local utility functions
+	*/
+	/**
+	* @var {number} NAVIGATION_DISPLAY_*: the route, or the search
+	*/
 	_displayMode = DISPLAY.SEARCH;
+	/**
+	* @var {number} the combo's search type (SEARCH.*)
+	*/
 	_searchType$1 = SEARCH.ALL;
+	/**
+	* @var {string} the last text searched
+	*/
 	_searchText = "";
+	/**
+	* @var {Array} the Navi_* tables by map (buildNaviInfos), and what they were built from
+	*/
 	_naviInfos = null;
 	_naviInfosKey = "";
+	/**
+	* @var {Array} what the search found (the client's search states), its groups
+	* (nodePaths) and the chosen group and entry
+	*/
 	_states = [];
 	_paths = [];
 	_selectedPath = -1;
 	_selectedPathNode = -1;
+	/**
+	* @var {Object} the entry shown on the right (currentTarget)
+	*/
 	_currentState = null;
+	/**
+	* @var {CanvasRenderingContext2D} the route and icons over the route view's texts
+	*/
 	_routeCtx = null;
+	/**
+	* @var {Object} the MSI_NAVIGATION_GOEXIT question while it is open
+	*/
 	_closePrompt = null;
+	/**
+	* @var {boolean} the "service" check (allowGates): routes may take service links
+	*/
 	_allowServices = false;
+	/**
+	* @var {Object} interface images drawn on the canvases, by path
+	*/
 	_interfaceImages = {};
+	/**
+	* @var {Object} the map image shown in the search view, and for which map
+	*/
 	_previewMapImage = null;
 	_previewMapName = "";
 	NavigationFootstep.playerCell = getPlayerCell;
+	/**
+	* Routes take the walking links, and the service ones while "service" is checked
+	*/
 	WALK_NAV_LINK_TYPES = [200];
 	SERVICE_NAV_LINK_TYPES = [
 		201,
@@ -464606,6 +471458,9 @@ var init_Navigation = __esmMin((() => {
 		}
 		this.hide();
 	};
+	/**
+	* Create component and export it
+	*/
 	Navigation_default = UIManager.addComponent(Navigation$1);
 }));
 // src/UI/Components/Captcha/CaptchaAnswer.html?raw
@@ -464629,7 +471484,13 @@ var init_CaptchaAnswer = __esmMin((() => {
 	init_Elements();
 	init_CaptchaAnswer$2();
 	init_CaptchaAnswer$1();
+	/**
+	* Create Component
+	*/
 	CaptchaAnswer = new GUIComponent("CaptchaAnswer", CaptchaAnswer_default$1);
+	/**
+	* Preferences
+	*/
 	_preferences$11 = Preferences.get("CaptchaAnswer", {
 		x: 230,
 		y: 295
@@ -464737,6 +471598,9 @@ var init_CaptchaAnswer = __esmMin((() => {
 	* Callback
 	*/
 	CaptchaAnswer.onSend = null;
+	/**
+	* Stored component and return it
+	*/
 	CaptchaAnswer_default = UIManager.addComponent(CaptchaAnswer);
 }));
 // src/UI/Components/Captcha/CaptchaPreview.html?raw
@@ -464759,7 +471623,13 @@ var init_CaptchaPreview = __esmMin((() => {
 	init_Elements();
 	init_CaptchaPreview$2();
 	init_CaptchaPreview$1();
+	/**
+	* Create Component
+	*/
 	CaptchaPreview = new GUIComponent("CaptchaPreview", CaptchaPreview_default$1);
+	/**
+	* Preferences
+	*/
 	_preferences$10 = Preferences.get("CaptchaPreview", {
 		x: 230,
 		y: 295
@@ -464804,6 +471674,9 @@ var init_CaptchaPreview = __esmMin((() => {
 			previewBox.appendChild(img);
 		}
 	};
+	/**
+	* Stored component and return it
+	*/
 	CaptchaPreview_default = UIManager.addComponent(CaptchaPreview);
 }));
 // src/UI/Components/Clan/Clan.html?raw
@@ -464830,6 +471703,9 @@ var init_Clan$1 = __esmMin((() => {
 	init_Clan$3();
 	init_Clan$2();
 	Clan = new GUIComponent("Clan", Clan_default$1);
+	/**
+	* @var {Preferences} structure
+	*/
 	_preferences$9 = Preferences.get("Clan", {
 		x: 150,
 		y: 150
@@ -464938,11 +471814,17 @@ var init_Clan$1 = __esmMin((() => {
 var Plugins, _initialized;
 var init_PluginManager = __esmMin((() => {
 	init_Configs();
+	/**
+	* Plugin namespace
+	*/
 	Plugins = {};
 	/**
 	* @var {Array} plugin list
 	*/
 	Plugins.list = [];
+	/**
+	* @var {boolean} track if plugins have been initialized
+	*/
 	_initialized = false;
 	/**
 	* Initialize plugins
@@ -465082,10 +471964,8 @@ var init_PvPTimer = __esmMin((() => {
 	PvPTimer.render = () => PvPTimer_default$2;
 	PvPTimer.mouseMode = GUIComponent.MouseMode.CROSS;
 	PvPTimer.needFocus = false;
-	TIMER_W = 300;
-	TIMER_H = 110;
-	TA_W = 360;
-	TA_H = 128;
+	TIMER_W = 300, TIMER_H = 110;
+	TA_W = 360, TA_H = 128;
 	TIMER_Y = 60;
 	TA_Y = 80;
 	_timerInterval = null;
@@ -465161,6 +472041,9 @@ var init_PvPTimer = __esmMin((() => {
 			playTimeAttackBanner();
 		}
 	};
+	/**
+	* Create component and export it
+	*/
 	PvPTimer_default = UIManager.addComponent(PvPTimer);
 }));
 // src/UI/Components/PvPCount/PvPCount.html?raw
@@ -465242,8 +472125,7 @@ var init_PvPCount = __esmMin((() => {
 	PvPCount.render = () => PvPCount_default$2;
 	PvPCount.mouseMode = GUIComponent.MouseMode.CROSS;
 	PvPCount.needFocus = false;
-	RANK_W = 240;
-	RANK_H = 96;
+	RANK_W = 240, RANK_H = 96;
 	RANK_Y = 52;
 	_layerEntity = new Entity();
 	ranking = 0;
@@ -465287,6 +472169,9 @@ var init_PvPCount = __esmMin((() => {
 		ranking = data.ranking;
 		total = data.total;
 	};
+	/**
+	* Create component and export it
+	*/
 	PvPCount_default = UIManager.addComponent(PvPCount);
 }));
 // src/UI/Components/PlayerViewEquip/PlayerViewEquip.css?raw
@@ -465881,6 +472766,9 @@ var init_CashShopIcon = __esmMin((() => {
 	init_Elements();
 	init_CashShopIcon$2();
 	init_CashShopIcon$1();
+	/**
+	* Create Component
+	*/
 	CashShopIcon = new GUIComponent("CashShopIcon", CashShopIcon_default$1);
 	CashShopIcon.render = () => CashShopIcon_default$2;
 	/**
@@ -465895,6 +472783,9 @@ var init_CashShopIcon = __esmMin((() => {
 	};
 	CashShopIcon.needFocus = false;
 	CashShopIcon.mouseMode = GUIComponent.MouseMode.CROSS;
+	/**
+	* Create component and export it
+	*/
 	CashShopIcon_default = UIManager.addComponent(CashShopIcon);
 }));
 // src/UI/Components/AchievementTracing/AchievementTracing.js
@@ -465904,8 +472795,10 @@ var init_AchievementTracing = __esmMin((() => {
 	init_UIManager();
 	init_Renderer();
 	init_AchievementTracking();
+	/** 300 x 150 */
 	WIDTH$5 = 300;
 	HEIGHT$6 = 150;
+	/** COLORREF 0x0DFF6F: an objective done */
 	DONE_COLOR = "#6FFF0D";
 	cssText = `
 :host { pointer-events: none; }
@@ -466029,6 +472922,15 @@ var init_AchievementTracing = __esmMin((() => {
 // src/DB/Status/StatusProperty.js
 var StatusProperty_default;
 var init_StatusProperty = __esmMin((() => {
+	/**
+	* DB/Status/StatusProperty.js
+	*
+	* Status property enumeration
+	*
+	* This file is part of ROBrowser, (http:www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
 	StatusProperty_default = {
 		SPEED: 0,
 		EXP: 1,
@@ -466269,7 +473171,9 @@ var init_SlotMachine$2 = __esmMin((() => {
 var SlotMachine_default$1;
 var init_SlotMachine$1 = __esmMin((() => {
 	SlotMachine_default$1 = ":host {\r\n	width: 196px;\r\n	height: 256px;\r\n}\r\n\r\n#SlotMachine {\r\n	position: absolute;\r\n	width: 196px;\r\n	height: 256px;\r\n}\r\n\r\n#SlotMachine canvas {\r\n	display: block;\r\n	width: 196px;\r\n	height: 256px;\r\n}\r\n";
-})), SlotMachineState;
+})), 
+// src/UI/Components/SlotMachine/SlotMachineState.js
+SlotMachineState;
 var init_SlotMachineState = __esmMin((() => {
 	SlotMachineState = class {
 		constructor() {
@@ -466348,8 +473252,15 @@ var init_SlotMachine = __esmMin((() => {
 	init_SlotMachine$2();
 	init_SlotMachine$1();
 	init_SlotMachineState();
+	/**
+	* Create SlotMachine UI
+	*/
 	SlotMachine = new GUIComponent("SlotMachine", SlotMachine_default$1);
 	SlotMachine.render = () => SlotMachine_default$2;
+	/**
+	* The window: 196 x 256, centred on the screen. Paint draws the sprite from the window's centre;
+	* measured against Ragexe, its frames land 18px lower than roBrowser's sprite origin there
+	*/
 	WIDTH$4 = 196;
 	HEIGHT$5 = 256;
 	ORIGIN_X = WIDTH$4 / 2;
@@ -466367,8 +473278,14 @@ var init_SlotMachine = __esmMin((() => {
 	* @var {SlotMachineState} the client's animation state
 	*/
 	SlotMachine._state = new SlotMachineState();
+	/**
+	* @var {number} when the window opened, and the client frames stepped since
+	*/
 	_openTime = 0;
 	_steps = 0;
+	/**
+	* @var {Entity}
+	*/
 	_entity$1 = new Entity();
 	/**
 	* Initialize UI
@@ -466413,6 +473330,10 @@ var init_SlotMachine = __esmMin((() => {
 	SlotMachine.setResult = function setResult(result) {
 		SlotMachine._state.setResult(result);
 	};
+	/**
+	* Rendering: the client frames due since the window opened, at the client's 60 a second, then
+	* the last one drawn
+	*/
 	rendering = (() => {
 		const position = new Uint16Array([0, 0]);
 		const frameCount = (action) => SlotMachine._action.actions[action].animations.length;
@@ -466443,6 +473364,9 @@ var init_SlotMachine = __esmMin((() => {
 	*/
 	SlotMachine.onTry = function onTry() {};
 	SlotMachine.mouseMode = GUIComponent.MouseMode.STOP;
+	/**
+	* Export
+	*/
 	SlotMachine_default = UIManager.addComponent(SlotMachine);
 }));
 // src/UI/Components/ItemSelection/ItemSelection.html?raw
@@ -466504,6 +473428,9 @@ var init_ItemSelection = __esmMin((() => {
 	init_Elements();
 	init_ItemSelection$2();
 	init_ItemSelection$1();
+	/**
+	* Create ItemSelection namespace
+	*/
 	ItemSelection = new GUIComponent("ItemSelection", ItemSelection_default$1);
 	ItemSelection.render = () => ItemSelection_default$2;
 	/**
@@ -466607,6 +473534,9 @@ var init_ItemSelection = __esmMin((() => {
 	* Functions to define
 	*/
 	ItemSelection.onIndexSelected = function onIndexSelected() {};
+	/**
+	* Create component based on view file and export it
+	*/
 	ItemSelection_default = UIManager.addComponent(ItemSelection);
 }));
 // src/UI/Components/PetEvolution/PetEvolution.html?raw
@@ -466698,10 +473628,19 @@ var init_PetEvolution = __esmMin((() => {
 	init_ItemInfo();
 	init_PetEvolution$2();
 	init_PetEvolution$1();
+	/**
+	* Create Component
+	*/
 	PetEvolution = new GUIComponent("PetEvolution", PetEvolution_default$1);
 	PetEvolution.render = () => PetEvolution_default$2;
+	/**
+	* Variables
+	*/
 	currentMaterials = [];
 	targetEvoPetEggId = 0;
+	/**
+	* @var {Preferences} Window preferences
+	*/
 	_preferences$8 = Preferences.get("PetEvolution", {
 		x: 200,
 		y: 200,
@@ -466843,6 +473782,9 @@ var init_PetEvolution = __esmMin((() => {
 	* Packet Hooks to functions
 	*/
 	Network.hookPacket(PACKET.ZC.PET_EVOLUTION_RESULT, onPetEvolveResult);
+	/**
+	* Create component and export it
+	*/
 	PetEvolution_default = UIManager.addComponent(PetEvolution);
 }));
 // src/Engine/MapEngine/Pet.js
@@ -467116,7 +474058,11 @@ var init_Pet = __esmMin((() => {
 	init_PetEvolution();
 	init_Inventory();
 	init_EquipmentPropertiesManager();
+	/** The egg picked in the egg list, hatched when the server says so */
 	_selectedEgg = 0;
+	/**
+	* Last name request sent for a talking pet, by GID
+	*/
 	_nameRequestTick = {};
 	NAME_REQUEST_DELAY = 2500;
 	/**
@@ -467863,6 +474809,7 @@ var init_Main = __esmMin((() => {
 	init_WinStats();
 	init_RankingTypes();
 	init_EquipmentPropertiesManager();
+	/** Base stats and traits in the order of get(32..37) and get(255..260) */
 	BASE_STATS = [
 		StatusProperty_default.STR,
 		StatusProperty_default.AGI,
@@ -467967,6 +474914,12 @@ var init_MapState = __esmMin((() => {
 	MapProperty = MapState_default.MapProperty;
 	MapType = MapState_default.MapType;
 	MapFlag = MapState_default.MapFlag;
+	/**
+	* Define Map Type
+	*
+	* @param {object} pkt
+	*/
+	/** ZC_NOTIFY_MAPPROPERTY2's types that make the client's world party-restricted (partyRestricted) */
 	PARTY_RESTRICTED_TYPES = /* @__PURE__ */ new Set([
 		5,
 		6,
@@ -468002,6 +474955,9 @@ var init_WinPopup = __esmMin((() => {
 	init_Elements();
 	init_WinPopup$2();
 	init_WinPopup$1();
+	/**
+	* Create Component
+	*/
 	WinPopup = new GUIComponent("WinPopup", WinPopup_default$1);
 	WinPopup.render = () => WinPopup_default$2;
 	/**
@@ -468016,6 +474972,9 @@ var init_WinPopup = __esmMin((() => {
 	};
 	WinPopup.needFocus = true;
 	WinPopup.mouseMode = GUIComponent.MouseMode.FREEZE;
+	/**
+	* Create component based on view file and export it
+	*/
 	WinPopup_default = UIManager.addComponent(WinPopup);
 }));
 // src/Engine/MapEngine/NPC.js
@@ -468065,7 +475024,6 @@ function onCloseScript(pkt) {
 */
 function onDynamicNPCCreateRequest(pkt) {
 	switch (pkt.result) {
-		case 0: break;
 		case 1:
 			ChatBox_default.addText("[Dynamic NPC] Unknown error", ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			break;
@@ -468381,6 +475339,7 @@ var init_CastAuraTable = __esmMin((() => {
 	init_SkillConst();
 	init_RagEffectData();
 	VARIANT = "variant";
+	/** EF_BEGINSPELL by element (ELE_*: the cast packet's property); the rest keep EF_BEGINSPELL */
 	BY_ELEMENT = {
 		1: EF.EF_BEGINSPELL2,
 		2: EF.EF_BEGINSPELL4,
@@ -468389,6 +475348,7 @@ var init_CastAuraTable = __esmMin((() => {
 		5: EF.EF_BEGINSPELL7,
 		6: EF.EF_BEGINSPELL6
 	};
+	/** by skill id */
 	CAST_AURA = {
 		[SkillConst_default.RA_CLUSTERBOMB]: EF.EF_BASH,
 		[SkillConst_default.RA_FIRINGTRAP]: EF.EF_BASH,
@@ -469178,6 +476138,11 @@ var init_CastAuraTable = __esmMin((() => {
 		[SkillConst_default.SA_ELEMENTWATER]: EF.EF_BEGINSPELL2,
 		[SkillConst_default.AS_VENOMKNIFE]: EF.EF_NONE
 	};
+	/**
+	* The cast motion: the skill action info's motion, the state the client sets on the caster
+	* (SetState(motion, 1)), for every skill its switches label (generated by tools/gen_cast_motion.py, fall-through
+	* followed). 8 is ST_BEGIN_SKILL, 0 ST_STAND, -1 leaves the state as it is (the state change returns).
+	*/
 	CAST_MOTION = {
 		[SkillConst_default.KO_BAKURETSU]: 36,
 		[SkillConst_default.KO_HUUMARANKA]: 36,
@@ -470434,6 +477399,13 @@ var init_OffhandWeapon = __esmMin((() => {
 // src/DB/Monsters/AttackEffectTable.js
 var AE, JOB;
 var init_AttackEffectTable = __esmMin((() => {
+	/**
+	* DB/Monsters/AttackEffectTable.js
+	*
+	* Monster/Entity Special Attack Effect Table
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
 	AE = {
 		PROJECTILE: {},
 		SPAWN: {}
@@ -470726,19 +477698,40 @@ var init_EfstActions$1 = __esmMin((() => {
 	init_CppRuntime();
 	init_RagEffectData();
 	init_SkillActionCommon();
+	/** takes one of the actor's effects with that id off */
 	AM_DELETE_EFFECT$1 = 109;
+	/** ServiceOptions' TT_MIN_EFFECT_ON_OFF ("minimise effects") */
 	TT_MIN_EFFECT_ON_OFF$2 = 229;
+	/** the animal forms (EFST_WEREWOLF, EFST_WERERAPTOR) */
 	SHAPESHIFT_NONE = 0;
 	SHAPESHIFT_WEREWOLF = 1;
 	SHAPESHIFT_WERERAPTOR = 2;
+	/** the chat colours of a status's messages (0x00BBGGRR): cyan as a buff begins, red as it ends; the debuffs swapped */
 	COLOR_ON = 0xffff00;
 	COLOR_OFF = 255;
+	/** the scale of Gender Change's effects */
 	GENDER_CHANGE_SCALE = 1.5;
+	/** Charging Pierce's hit sound */
 	CHARGING_PIERCE_HIT_WAVE = "effect\\DK_CHARGINGPIERCE3.wav";
+	/** the change-size effect's scale per point of the status's value (a percentage) */
 	CHANGE_SIZE_STEP = Math.fround(.01);
+	/** Msgstringtable's line; set by the wiring (DB.getMessage), none until then */
 	lookupMessage$1 = () => null;
+	/** OnEfstUpdate: OnEfstBegin(efstId, value, 0, 0, actor, false) again, with or without an actor */
 	AGAIN = "again";
+	/** OnEfstUpdate: the same, only with an actor */
 	AGAIN_WITH_ACTOR = "again with actor";
+	/**
+	* The statuses whose handlers only spawn and retire effects on their actor, each row the
+	* methods its class has:
+	*  begin    OnEfstBegin: spawn these (names, or EF ids), with an actor; `restart` ends the status first
+	*  launch   OnEfstBegin: the actor launches this EF effect
+	*  end      OnEfstEnd: retire these
+	*  removeLaunched  OnEfstEnd: the launched effect taken off
+	*  update   OnEfstUpdate: AGAIN, AGAIN_WITH_ACTOR, or these names spawned again (the loop of a two-part start)
+	*  messages [begin MSI, end MSI] of GetEfstBeginMessage / GetEfstEndMessage (begin null: none);
+	*           `debuff` swaps their colours
+	*/
 	NAMED_STATUSES = {
 		CEfstAction_AIN_RHAPSODY: {
 			launch: EF.EF_STATUS_RES_DOWN,
@@ -470991,6 +477984,10 @@ var init_EfstActions$1 = __esmMin((() => {
 			update: AGAIN_WITH_ACTOR
 		}
 	};
+	/**
+	* The animal forms' base: the form set on the actor (its sprite job, and the
+	* player's skill mode), back to the human form when the status ends with a puff ('return')
+	*/
 	CEfstAction_AnimalForm = class extends CEfstAction {
 		OnEfstEnd(efstId, value, value2, value3, actor) {
 			this.ResetAnimalForm(actor);
@@ -471008,8 +478005,14 @@ var init_EfstActions$1 = __esmMin((() => {
 			if (actor) applyShapeShift(actor, form);
 		}
 	};
+	/** Druid's Werewolf */
 	CEfstAction_WEREWOLF = animalForm("CEfstAction_WEREWOLF", SHAPESHIFT_WEREWOLF, [4642, 4643]);
+	/** Druid's Wereraptor */
 	CEfstAction_WERERAPTOR = animalForm("CEfstAction_WERERAPTOR", SHAPESHIFT_WERERAPTOR, [4648, 4649]);
+	/**
+	* A status drawn by one effect its class picks from the status's 4th value (GetEffectId, -1 for none)
+	*
+	*/
 	CEfstAction_BasicAction = class extends CEfstAction {
 		OnEfstBegin(efstId, value, value2, value3, actor, flag) {
 			if (actor) {
@@ -471027,6 +478030,7 @@ var init_EfstActions$1 = __esmMin((() => {
 			if (actor) this.OnEfstBegin(efstId, value, value2, value3, actor, 0);
 		}
 	};
+	/** Ground Grow: steps 1..11 'ground_grow_00'..'_10', step 12 'ground_grow_full' */
 	CEfstAction_GROUND_GROW = class extends CEfstAction_BasicAction {
 		OnEfstEnd(efstId, value, value2, value3, actor) {
 			retireSteps(this, efstId, actor, 12);
@@ -471037,6 +478041,10 @@ var init_EfstActions$1 = __esmMin((() => {
 			return effectId("ground_grow_" + (index === 11 ? "full" : twoDigits(index))) | 0;
 		}
 	};
+	/**
+	* Nature Protection: the actor's protected form, then the base's effect; the saved
+	* form back at the end
+	*/
 	CEfstAction_NATURE_PROTECTION = class extends CEfstAction_BasicAction {
 		GetEffectId(efstId, step) {
 			return effectId("nature_protection") | 0;
@@ -471051,6 +478059,7 @@ var init_EfstActions$1 = __esmMin((() => {
 		}
 	};
 	Object.assign(CEfstAction_NATURE_PROTECTION.prototype, messageMethods([4666, 4667], false));
+	/** Thundering Rod: steps 1..6 'thundering_rod_00'..'_05' */
 	CEfstAction_THUNDERING_ROD = class extends CEfstAction_BasicAction {
 		OnEfstEnd(efstId, value, value2, value3, actor) {
 			retireSteps(this, efstId, actor, 6);
@@ -471060,12 +478069,17 @@ var init_EfstActions$1 = __esmMin((() => {
 			return index >= 0 && index < 6 ? effectId("thundering_rod_" + twoDigits(index)) | 0 : -1;
 		}
 	};
+	/** Thundering Rod at its most */
 	CEfstAction_THUNDERING_ROD_MAX = class extends CEfstAction_BasicAction {
 		GetEffectId(efstId, step) {
 			return effectId("thundering_rod_full") | 0;
 		}
 	};
 	Object.assign(CEfstAction_THUNDERING_ROD_MAX.prototype, messageMethods([4688, 4689], false));
+	/**
+	* Change size: the actor's change-size effect (made if it has none) scaled to the status's
+	* value, a percentage
+	*/
 	CEfstAction_ChangeSize = class extends CEfstAction {
 		OnEfstBegin(efstId, value, value2, value3, actor, flag) {
 			if (!actor) return;
@@ -471082,6 +478096,10 @@ var init_EfstActions$1 = __esmMin((() => {
 	};
 	CEfstAction_ChangeSizeMonster = class extends CEfstAction_ChangeSize {};
 	CEfstAction_ChangeSizeNPC = class extends CEfstAction_ChangeSize {};
+	/**
+	* The server's show-effect statuses: the actor's show effect (made if it has none) keeps
+	* the status's effect (its value) under the status id; the last one gone retires it
+	*/
 	CEfstAction_ShowEffect = class extends CEfstAction {
 		OnEfstBegin(efstId, value, value2, value3, actor, flag) {
 			if (!actor) return;
@@ -471105,11 +478123,13 @@ var init_EfstActions$1 = __esmMin((() => {
 	CEfstAction_ShowEffect1 = class extends CEfstAction_ShowEffect {};
 	CEfstAction_ShowEffect2 = class extends CEfstAction_ShowEffect {};
 	CEfstAction_ShowEffect3 = class extends CEfstAction_ShowEffect {};
+	/** the Insane statuses' outline colours (0xAARRGGBB): yellow, orange, red */
 	INSANE_OUTLINES = [
 		-3584,
 		-32985,
 		-1237980
 	];
+	/** Insane: its effects, the actor outlined; the outline off at the end */
 	CEfstAction_INSANE = class extends CEfstAction {
 		OnEfstBegin(efstId, value, value2, value3, actor, flag) {
 			beginInsane(this, 1, efstId, value, value2, value3, actor);
@@ -471121,16 +478141,22 @@ var init_EfstActions$1 = __esmMin((() => {
 			if (actor) this.OnEfstBegin(efstId, value, 0, 0, actor, 0);
 		}
 	};
+	/** Insane's second level */
 	CEfstAction_INSANE2 = class extends CEfstAction_INSANE {
 		OnEfstBegin(efstId, value, value2, value3, actor, flag) {
 			beginInsane(this, 2, efstId, value, value2, value3, actor);
 		}
 	};
+	/** Insane's third level */
 	CEfstAction_INSANE3 = class extends CEfstAction_INSANE {
 		OnEfstBegin(efstId, value, value2, value3, actor, flag) {
 			beginInsane(this, 3, efstId, value, value2, value3, actor);
 		}
 	};
+	/**
+	* Charging Pierce's count: with a target (the 2nd value) the hit on it and its sound
+	* (from the player); else the count on the actor's charge effect
+	*/
 	CEfstAction_CHARGINGPIERCE_COUNT = class extends CEfstAction {
 		OnEfstBegin(efstId, value, targetId, value3, actor, flag) {
 			if (targetId) {
@@ -471152,6 +478178,7 @@ var init_EfstActions$1 = __esmMin((() => {
 			if (actor) g_effectMgr.Retire(actor.render.accountId, EF.EF_DK_CHARGINGPIERCE);
 		}
 	};
+	/** Chop Chop: every claw and whirlwind of the actor taken off */
 	CEfstAction_CHOP_CHOP = class extends CEfstAction {
 		OnEfstEnd(efstId, value, value2, value3, actor) {
 			if (!actor) return;
@@ -471161,6 +478188,7 @@ var init_EfstActions$1 = __esmMin((() => {
 			}
 		}
 	};
+	/** Furious Storm: its cast and the storm's four rounds of effects retired */
 	CEfstAction_FURIOS_STORM = class extends CEfstAction {
 		OnEfstEnd(efstId, value, value2, value3, actor) {
 			if (!actor) return;
@@ -471173,6 +478201,7 @@ var init_EfstActions$1 = __esmMin((() => {
 			]) retireOn(actor, name);
 		}
 	};
+	/** Gender Change: its cast and loop, then the change, at 1.5 times their size */
 	CEfstAction_GenderChange = class extends CEfstAction {
 		OnEfstUpdate(efstId, value, value2, value3, actor) {
 			this.OnEfstBegin(efstId, value, 0, 0, actor, 0);
@@ -471191,11 +478220,13 @@ var init_EfstActions$1 = __esmMin((() => {
 			}
 		}
 	};
+	/** Intensive Aim: its marks off */
 	CEfstAction_INTENSIVE_AIM = class extends CEfstAction {
 		OnEfstEnd(efstId, value, value2, value3, actor) {
 			if (actor) retireAimMarks(actor);
 		}
 	};
+	/** Intensive Aim's count: the mark of the count (the full one too at 10) */
 	CEfstAction_INTENSIVE_AIM_COUNT = class extends CEfstAction {
 		OnEfstBegin(efstId, count, value2, value3, actor, flag) {
 			if (!actor) return;
@@ -471207,6 +478238,10 @@ var init_EfstActions$1 = __esmMin((() => {
 			this.OnEfstBegin(efstId, value, 0, 0, actor, 0);
 		}
 	};
+	/**
+	* Shadow Clock: a puff where the actor hides, the actor greyed (the client
+	* does not check the actor as it begins)
+	*/
 	CEfstAction_SHADOW_CLOCK = class extends CEfstAction {
 		OnEfstBegin(efstId, value, value2, value3, actor, flag) {
 			g_effectMgr.Spawn(0, effectId("kagekakusi"), actor.render.position, 0, -1, 0, 0);
@@ -471219,6 +478254,10 @@ var init_EfstActions$1 = __esmMin((() => {
 			if (actor) launchOn(actor, EF.EF_GRAYBODY);
 		}
 	};
+	/**
+	* Shadow Exceed: the actor's trail (EF_KAGEMUSYA), once, only when the status is
+	* shown (the flag; an update always is); all of it off at the end
+	*/
 	CEfstAction_SHADOW_EXCEED = class extends CEfstAction {
 		OnEfstEnd(efstId, value, value2, value3, actor) {
 			if (actor) deleteLaunched(actor, EF.EF_KAGEMUSYA);
@@ -471232,6 +478271,7 @@ var init_EfstActions$1 = __esmMin((() => {
 		}
 	};
 	Object.assign(CEfstAction_SHADOW_EXCEED.prototype, messageMethods([3762, 3763], false));
+	/** Unlimit: its floor, and its loop unless effects are minimised */
 	CEfstAction_UNLIMIT = class extends CEfstAction {
 		OnEfstBegin(efstId, value, value2, value3, actor, flag) {
 			if (!actor) return;
@@ -471248,6 +478288,7 @@ var init_EfstActions$1 = __esmMin((() => {
 			}
 		}
 	};
+	/** the classes, by name */
 	classes = {
 		...Object.fromEntries(Object.entries(NAMED_STATUSES).map(([name, spec]) => [name, defineClass(name, CEfstAction, namedStatusMethods(spec))])),
 		CEfstAction_AnimalForm,
@@ -471282,6 +478323,7 @@ var init_EfstActions$1 = __esmMin((() => {
 		CEfstAction_T_FOURTH_GOD: talisman("CEfstAction_T_FOURTH_GOD", 4),
 		CEfstAction_UNLIMIT
 	};
+	/** A status id (EFST_*) -> its class's name (as the converted EFST_ACTION_REGISTRY) */
 	registry = {
 		722: "CEfstAction_UNLIMIT",
 		1014: "CEfstAction_GRADUAL_GRAVITY",
@@ -471483,6 +478525,10 @@ function canResurrect(itemCount, pvpMap, statuses) {
 var RESURRECTION_ITEMS;
 var init_Resurrection = __esmMin((() => {
 	init_StatusConst();
+	/**
+	* The Tokens of Siegfried the client looks for
+	* (Token_Of_Siegfried, F_, E_, LI_ and DF_Token_Of_Siegfried)
+	*/
 	RESURRECTION_ITEMS = [
 		7621,
 		6833,
@@ -471784,7 +478830,12 @@ var init_StatusChange = __esmMin((() => {
 	init_EfstActions();
 	init_StatusIds();
 	CLIENT_IDS = new Set(STATUS_CHANGE_IDS);
+	/**
+	* The statuses onEntityStatusChange draws itself (its cases with an effect, a look or a state of
+	* their own): the client's case for them is not played on top of it.
+	*/
 	ROBROWSER_IDS = /* @__PURE__ */ new Set();
+	/** the songs ZC_MSG_STATE_CHANGE2 drops */
 	EXTENDED_DROPPED = new Set([
 		"WHISTLE",
 		"ASSASSINCROSS",
@@ -471806,6 +478857,11 @@ var init_StatusChange = __esmMin((() => {
 		"JAWAII_SERENADE",
 		"PRON_MARCH"
 	].map((name) => Object.prototype.hasOwnProperty.call(EFST, name) ? EFST[name] : StatusConst_default[name]));
+	/**
+	* The statuses roBrowser draws itself whose client case, off, only deletes the actor's body effects (EF_REDBODY,
+	* EF_AURABLADE…). The client's cast launches those (SkillUseEffect: Berserk, Aura Blade, Kaite, Concentration…)
+	* and its AM_STATUS_CHANGE off deletes them; without it they loop on after the status.
+	*/
 	CAST_BODY_OFF = /* @__PURE__ */ new Set([
 		2,
 		25,
@@ -471830,6 +478886,7 @@ var init_StatusChange = __esmMin((() => {
 		473
 	]);
 	EFST_STEELBODY = 87;
+	/** the effects the status change handler launches itself, apart from AM_STATUS_CHANGE */
 	PLAYER_LAUNCHES = {
 		434: EF.EF_HEARTASURA,
 		439: EF.EF_CIRCLEPOWER3,
@@ -471868,12 +478925,15 @@ var init_StatusChange = __esmMin((() => {
 	EFST_E_SLASH_COUNT = 1196;
 	EFST_ABYSSFORCEWEAPON = 1244;
 	EFST_DAILYSENDMAILCNT = 824;
+	/** EFST_ATTACK_PROPERTY_NOTHING: the first of the ten element statuses EFST_WEAPONPROPERTY turns into */
 	EFST_ATTACK_PROPERTY_FIRST = 897;
+	/** the player's own AM_STATUS_CHANGE from their case in the status change handler's on switch */
 	PLAYER_SENT_FROM_CASE = /* @__PURE__ */ new Set([
 		EFST_FLOWER_LEAF,
 		EFST_RAY_OF_PROTECTION,
 		EFST_HANDICAPSTATE_ICEEXPLO
 	]);
+	/** the elemental charms of EFST_SUMMON1-5's stage (value1 & 3): fire, wind, water, ground */
 	SUMMON_CHARMS = [
 		EF.EF_CHOOKGI_FIRE,
 		EF.EF_CHOOKGI_WIND,
@@ -471881,7 +478941,12 @@ var init_StatusChange = __esmMin((() => {
 		EF.EF_CHOOKGI_GROUND
 	];
 	CHASEWALK_WAVE = "lava_golem_move.wav";
+	/** The excluded skill effect ids: EFST_ATTHASTE_INFINITY, EFST_MOVHASTE_INFINITY */
 	EXCLUDED_SKILL_EFFECT_IDS = /* @__PURE__ */ new Set([40, 42]);
+	/**
+	* The active skill effects (the notice and status change handlers): the player's statuses, newest
+	* last; a status sent again replaces its entry (a head equipment effect, each value its own)
+	*/
 	_playerStatuses = [];
 }));
 // src/Renderer/Effects/Skill/GroundSkillEffect.js
@@ -472051,15 +479116,21 @@ var init_GroundSkillEffect = __esmMin((() => {
 	init_CppRuntime();
 	init_SkillConst();
 	f32$1 = Math.fround;
+	/** the sprite actions */
 	SPRITE_ACTION_PICKUP = 24;
 	SPRITE_ACTION_ATTACK2 = 88;
 	SPRITE_ACTION_SKILL = 96;
+	/** the messages an effect or actor takes */
 	AM_SETPOS$2 = 14;
 	AM_REQ_ATTACK = 29;
+	/** the game mode's camera shake */
 	MM_QUAKE$1 = 122;
 	CAMERA_SHAKE_DEFAULT$1 = 0;
+	/** the "minimize effects" option (/mineffect) */
 	TT_MIN_EFFECT_ON_OFF$1 = 229;
+	/** pi as the client's float holds it */
 	PI$1 = 3.141592025756836;
+	/** the skills whose caster stops on the last frame of its second attack rather than taking the skill's motion */
 	LAST_FRAME_SKILLS = /* @__PURE__ */ new Set([
 		SkillConst_default.WZ_METEOR,
 		SkillConst_default.NPC_RAINOFMETEOR,
@@ -472072,6 +479143,7 @@ var init_GroundSkillEffect = __esmMin((() => {
 		SkillConst_default.AG_ASTRAL_STRIKE_ATK,
 		SkillConst_default.AG_CRIMSON_ARROW_ATK
 	]);
+	/** the skills that leave a dummy effect at the cell for its lifetime (and 10 ticks) */
 	CELL_DUMMY_EFFECTS = {
 		[SkillConst_default.PR_MAGNUS]: EF.EF_MAGNUS,
 		[SkillConst_default.PR_SANCTUARY]: EF.EF_SANCTUARY,
@@ -472093,11 +479165,13 @@ var init_GroundSkillEffect = __esmMin((() => {
 		[SkillConst_default.NC_MAGMA_ERUPTION]: EF.EF_CRASHEARTH,
 		[SkillConst_default.NPC_GROUNDDRIVE]: EF.EF_NEW_HEAVENS_DRIVE
 	};
+	/** ... and those that, with effects minimized, spawn a lighter visual there instead: [visual, dummy] */
 	MINIMIZED_CELL_EFFECTS = {
 		[SkillConst_default.WZ_QUAGMIRE]: [EF.EF_QUAGMIRE_VISUAL, EF.EF_QUAGMIRE],
 		[SkillConst_default.WZ_VERMILION]: [EF.EF_LORD_OF_VERMILLION_VISUAL, EF.EF_LORD],
 		[SkillConst_default.WZ_METEOR]: [EF.EF_METEOR_STORM_VISUAL, EF.EF_METEORSTORM]
 	};
+	/** the skills that spawn one effect at the cell */
 	CELL_SPAWNS = {
 		[SkillConst_default.RL_HAMMER_OF_GOD]: EF.EF_HAMMER_OF_GOD,
 		[SkillConst_default.SU_CN_METEOR]: EF.EF_SU_CN_METEOR_FALL,
@@ -472105,6 +479179,7 @@ var init_GroundSkillEffect = __esmMin((() => {
 		[SkillConst_default.AG_VIOLENT_QUAKE_ATK]: EF.EF_VIOLENTQUAKE,
 		[SkillConst_default.AG_ALL_BLOOM_ATK]: EF.EF_ALL_BLOOM_GROUND
 	};
+	/** the skills that only play their caster's frames: SetFrameSequence(action, first, last, action, last, 1, 500) */
 	FRAME_SEQUENCES = {
 		[SkillConst_default.AG_STRANTUM_TREMOR]: [
 			SPRITE_ACTION_SKILL,
@@ -472147,6 +479222,7 @@ var init_GroundSkillEffect = __esmMin((() => {
 			0
 		]
 	};
+	/** the skills that only play a sound */
 	SOUNDS = {
 		[SkillConst_default.NJ_SUITON]: "effect\\¼öµÐ.wav",
 		[SkillConst_default.GS_GROUNDDRIFT]: "effect\\±×¶ó¿îµå.wav"
@@ -472195,6 +479271,7 @@ PlayGroundSkillEffect(sender, skill, argument3, argument4) {
 		} else if (skillId in SOUNDS) playWave$1(SOUNDS[skillId]);
 		else playCellEffect(this, mode, skillId, level, position);
 	} };
+	/** AC_SHOWER's arrows: the caster's own cell, then the eight around the target cell */
 	SHOWER_OFFSETS = [
 		[1, 0],
 		[1, 1],
@@ -472205,6 +479282,7 @@ PlayGroundSkillEffect(sender, skill, argument3, argument4) {
 		[0, 1],
 		[0, -1]
 	];
+	/** the skills whose ground effect is a sound */
 	MODE_SOUNDS = {
 		[SkillConst_default.PA_GOSPEL]: "effect\\°¡½ºÆç.wav",
 		[SkillConst_default.HP_BASILICA]: "effect\\¹Ù½Ç¸®Ä«.wav",
@@ -472212,8 +479290,10 @@ PlayGroundSkillEffect(sender, skill, argument3, argument4) {
 		[SkillConst_default.SC_MAELSTROM]: "effect\\maelstrom.wav",
 		[SkillConst_default.SC_BLOODYLUST]: "effect\\bloodylust.wav"
 	};
+	/** 사이킥웨이브, 가시나무덫 */
 	PSYCHIC_WAVE_SOUND = "effect\\S»çÀÌÅ±¿þÀÌºê.wav";
 	THORN_TRAP_SOUND = "effect\\G°¡½Ã³ª¹«µ£.wav";
+	/** Overbrand's swing by the caster's heading on the screen */
 	OVERBRAND_SWINGS = [
 		EF.EF_NEW_OVERBRAND_06,
 		EF.EF_NEW_OVERBRAND_05,
@@ -472355,7 +479435,7 @@ function spawnChosen(actor, minimizedId, effectId) {
 }
 /** an effect's delay that follows the caster's motion: its speed * 100 + extra, in ms */
 function motionDelay(source, extra) {
-	return toInt(f32(f32(source.render.speed * 100) + extra));
+	return toInt$1(f32(f32(source.render.speed * 100) + extra));
 }
 /** the caster's heading on the screen: the camera's yaw plus its angle, below 360 */
 function screenAngle(source) {
@@ -472550,41 +479630,64 @@ var init_PlaySkillEffect = __esmMin((() => {
 	init_SkillConst();
 	init_GroundSkillEffect();
 	f32 = Math.fround;
+	/** The messages an effect takes */
 	AM_SETPOS$1 = 14;
 	AM_SETCOUNT$1 = 44;
+	/** The game mode's camera shake */
 	MM_QUAKE = 122;
 	CAMERA_SHAKE_DEFAULT = 0;
+	/** The "minimize effects" option (/mineffect) */
 	TT_MIN_EFFECT_ON_OFF = 229;
+	/** pi as the client's float holds it */
 	PI = 3.141592025756836;
+	/** the arrows' speed (SpawnArrowEffectToPosition) */
 	ARROW_SPEED = 18;
+	/** the actors a step acts on: the skill's caster, its target, the player */
 	SOURCE = "source";
 	TARGET = "target";
 	PLAYER = "player";
+	/** a count that is the skill's level */
 	LEVEL = "level";
+	/** mon_아수라 패황권 */
 	ASURA_SOUND = "effect\\mon_¾Æ¼ö¶ó ÆÐÈ²±Ç.wav";
+	/** mon_맹룡과강 */
 	DRAGON_SOUND = "effect\\mon_¸Í·æ°ú°­.wav";
+	/** 기공포 */
 	KIGONGPO_SOUND = "effect\\±â°øÆ÷.wav";
+	/** 맹호경파산 */
 	TIGER_SOUND = "effect\\¸ÍÈ£°æÆÄ»ê.wav";
+	/** LaunchEffect on an actor, at its own place */
 	on = (who, effectId) => (context) => context[who].LaunchEffect(effectId, vec3$3(0, 0, 0), 0);
+	/** ... only if it has none such already */
 	onceOn = (who, effectId) => (context) => {
 		if (!context[who].HasId(effectId)) on(who, effectId)(context);
 	};
+	/** an effect launched on an actor, then, if it launched, the steps given it (toward, count, or any step) */
 	aimed = (who, effectId, ...then) => (context) => {
 		const effect = on(who, effectId)(context);
 		if (effect) for (const step of then) step(context, effect);
 	};
+	/** AM_SETPOS: where the effect goes, an actor's place */
 	toward = (whose) => (context, effect) => effect.SendMsg(null, AM_SETPOS$1, 0, vcopy(context[whose].render.position), 0, 0, 0, 0);
+	/** AM_SETPOS with the target's id as its y (as a float), for an effect that follows the target */
 	towardTargetId = (context, effect) => effect.SendMsg(null, AM_SETPOS$1, 0, vec3$3(0, f32(context.target.render.accountId), 0), 0, 0, 0, 0);
+	/** AM_SETCOUNT: a number, or the skill's level */
 	count = (value) => (context, effect) => effect.SendMsg(null, AM_SETCOUNT$1, 0, value === LEVEL ? context.level : value, 0, 0, 0, 0);
+	/** an effect sound */
 	sound = (name) => () => playWave(name);
+	/** the camera's shake */
 	quake = () => g_modeMgr.GetGameMode().SendMsg(MM_QUAKE, CAMERA_SHAKE_DEFAULT, 0, 0, 0);
+	/** a thrown item from the caster to the target */
 	throwItem = (effectId) => (context) => {
 		if (g_modeMgr.GetGameMode() !== null) g_modeMgr.GetGameMode().LaunchTargetEffect(effectId, context.source, context.target, -1);
 	};
+	/** an effect spawned on an actor */
 	spawned = (who, effectId) => (context) => spawnOn(context[who], effectId);
+	/** the effects with effects minimized, else the others */
 	minimized = (minimizedSteps, steps) => (context) => {
 		for (const step of g_serviceOptions.Get(TT_MIN_EFFECT_ON_OFF) ? minimizedSteps : steps) step(context);
 	};
+	/** a spin round the caster, once at a time (Moon Slasher, Sky Net Blow) */
 	spin = (name) => (context) => {
 		if (!context.source.HasId(EF.EF_SPINMOVE)) {
 			on(SOURCE, EF.EF_GUMGANG5)(context);
@@ -472592,10 +479695,12 @@ var init_PlaySkillEffect = __esmMin((() => {
 			playWave(name);
 		}
 	};
+	/** an effect pair on the target at its place, the target its source, at the skill's level (Adoramus, Crimson Rock) */
 	targetPair = (first, second) => (context) => {
 		const { target, level } = context;
 		for (const effectId of [first, second]) g_effectMgr.Spawn(target.render.accountId, effectId, target.render.position, target.render.accountId, level, 0, 0);
 	};
+	/** Cross Ripper Slasher's slash by the caster's heading */
 	CROSS_RIPPER_SLASHES = [
 		EF.EF_NEW_CROSSRIPPERSLASHER_06,
 		EF.EF_NEW_CROSSRIPPERSLASHER_05,
@@ -472606,14 +479711,18 @@ var init_PlaySkillEffect = __esmMin((() => {
 		EF.EF_NEW_CROSSRIPPERSLASHER_09,
 		EF.EF_NEW_CROSSRIPPERSLASHER_07
 	];
+	/** from a slash to its minimized one (EF_MINEFFECT_CROSSRIPPERSLASHER_xx) */
 	MINIMIZED_SLASH = 163;
+	/** Banishing Point: its thrust by the caster's heading and its target, as the caster's motion lands, then its cast */
 	BANISHING_THRUSTS = [
 		EF.EF_NEW_BANISHINGPOINT_05,
 		EF.EF_NEW_BANISHINGPOINT_01,
 		EF.EF_NEW_BANISHINGPOINT_11,
 		EF.EF_NEW_BANISHINGPOINT_07
 	];
+	/** from a thrust to its minimized one */
 	MINIMIZED_THRUST = 134;
+	/** Cannon Spear's thrust by the caster's heading */
 	CANNON_SPEAR_THRUSTS = [
 		EF.EF_NEW_CANNON_SPEAR_06,
 		EF.EF_NEW_CANNON_SPEAR_05,
@@ -472624,18 +479733,22 @@ var init_PlaySkillEffect = __esmMin((() => {
 		EF.EF_NEW_CANNON_SPEAR_09,
 		EF.EF_NEW_CANNON_SPEAR_07
 	];
+	/** from a thrust to its minimized one */
 	MINIMIZED_CANNON_SPEAR = 111;
+	/** Jump Kick and Dark Illusion: a jump, a dash to the target, the target shaken */
 	JUMP_KICK = [
 		on(SOURCE, EF.EF_JUMPKICK),
 		aimed(SOURCE, EF.EF_CHEMICAL3, toward(TARGET)),
 		on(TARGET, EF.EF_QUAKEBODY2)
 	];
+	/** an elemental's attack: its sound, its aura on itself, its effect on the target (and a shake between) */
 	elemental = (name, aura, effectId, shake = false) => [
 		sound(name),
 		on(SOURCE, aura),
 		shake && quake,
 		on(TARGET, effectId)
 	].filter(Boolean);
+	/** what each skill plays: its steps in turn */
 	SKILL_EFFECTS = {
 		[SkillConst_default.KN_PIERCE]: [aimed(SOURCE, EF.EF_PIERCESELF, count(LEVEL), toward(SOURCE))],
 		[SkillConst_default.WZ_JUPITEL]: [aimed(SOURCE, EF.EF_YUFITEL, toward(TARGET))],
@@ -472990,6 +480103,7 @@ var init_SkillActionInfo = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	init_SkillConst();
+	/** The actor states; -1 sets none */
 	NO_STATE = -1;
 	ST_STAND = 0;
 	ST_MOVE$1 = 1;
@@ -473025,6 +480139,7 @@ var init_SkillActionInfo = __esmMin((() => {
 	ST_MADOSKILL2 = 44;
 	ST_SU_SCRATCH = 49;
 	ST_SJ_FLASHKICK = 51;
+	/** the Kagerou and Oboro skills' state, set before the begin effect is looked at (which keeps it) */
 	NINJA_STATES = {
 		[SkillConst_default.KO_JYUMONJIKIRI]: ST_ATTACK2$1,
 		[SkillConst_default.KO_SETSUDAN]: ST_NINJASKILL2,
@@ -473046,6 +480161,10 @@ var init_SkillActionInfo = __esmMin((() => {
 		[SkillConst_default.OB_OBOROGENSOU]: ST_NINJAREADY,
 		[SkillConst_default.OB_AKAITSUKI]: ST_NINJAREADY
 	};
+	/**
+	* The client's switch: [state, cast effect, skills], null leaving what is set (ST_SKILL, EF_BASH); the skills it
+	* names take nothing from their skill action class
+	*/
 	ACTION_INFO_GROUPS = [
 		[
 			null,
@@ -474155,8 +481274,13 @@ var init_SkillActionInfo = __esmMin((() => {
 			[SkillConst_default.EL_SOLID_SKIN]
 		]
 	];
+	/** @var {Map<number, Array>} skill id: [state, cast effect] */
 	ACTION_INFO = /* @__PURE__ */ new Map();
 	for (const [state, effect, skills] of ACTION_INFO_GROUPS) for (const skillId of skills) ACTION_INFO.set(skillId, [state, effect]);
+	/**
+	* The skills of the newer jobs past the switch, whose cast has no effect (NW_P_F_I to SH_HYUN_ROK_SPIRIT_POWER,
+	* DK_DRAGONIC_BREATH to BO_MAYHEMIC_THORNS, DR_ENRAGE_WOLF to AT_NATURE_AID): the client's unsigned range checks
+	*/
 	NO_CAST_EFFECT_RANGES = [
 		[SkillConst_default.NW_P_F_I, SkillConst_default.SH_HYUN_ROK_SPIRIT_POWER],
 		[SkillConst_default.DK_DRAGONIC_BREATH, SkillConst_default.BO_MAYHEMIC_THORNS],
@@ -474188,7 +481312,7 @@ GetSkillActionInfo2(skillId, effectId, motion) {
 		}
 		if (NO_CAST_EFFECT_RANGES.some(([first, last]) => skillId >= first && skillId <= last)) effectId.v = EF.EF_NONE;
 		const action = g_skillActionMgr.GetSkillAttackMotion(skillId);
-		if (action.first == true) motion.v = toInt(action.second);
+		if (action.first == true) motion.v = toInt$1(action.second);
 	} };
 }));
 // src/Renderer/Effects/RagEffect/SkillDamage.js
@@ -474571,10 +481695,12 @@ var init_SkillDamage = __esmMin((() => {
 	init_WeaponQueries();
 	init_CastAuraTable();
 	init_StatePose();
+	/** The actor states */
 	ST_MOVE = 1;
 	ST_ATTACK = 2;
 	ST_SKILL = 7;
 	ST_ATTACK2 = 9;
+	/** The ST_ATTACK state: the weapons that use arrows, whose hit lands 8 more frames later */
 	BOW_TYPES = /* @__PURE__ */ new Set([
 		WeaponType_default.BOW,
 		WeaponType_default.CrossBow,
@@ -474583,7 +481709,12 @@ var init_SkillDamage = __esmMin((() => {
 		WeaponType_default.Hunter_Bow,
 		WeaponType_default.Bow_Of_Rudra
 	]);
+	/** The ST_ATTACK2 state: W_WHIP and W_MUSICAL, the same 8 frames */
 	STRING_TYPES = /* @__PURE__ */ new Set([WeaponType_default.WHIP, WeaponType_default.INSTRUMENT]);
+	/**
+	* The states that set attackMotion 6 with a frame sequence (ST_UNKNOWN_62, 64, 67, 70, 73, 78,
+	* 79: the skill classes' attack motions) and that sequence's deadline (ms)
+	*/
 	SIX_FRAME_STATES = /* @__PURE__ */ new Set([
 		62,
 		64,
@@ -474598,6 +481729,10 @@ var init_SkillDamage = __esmMin((() => {
 		return SkillActionInfoMethods.GetSkillActionInfo2.call(this, skillId, effectId, motion);
 	};
 	g_session.GetBeginEffectId = () => -1;
+	/**
+	* The states that call SetAction, which leaves attackMotion -1, with
+	* the sprite action they play (WeaponActionBase, or the job's base action): its speed sets render.speed
+	*/
 	SET_ACTION_STATES = /* @__PURE__ */ new Map([
 		[0, 32],
 		[1, 0],
@@ -474616,6 +481751,7 @@ var init_SkillDamage = __esmMin((() => {
 		[58, 40],
 		[59, 88]
 	]);
+	/** The skill use packet: the skills whose use leaves the caster's state alone (their combo motions) */
 	SKILL_USE_KEEPS_STATE = /* @__PURE__ */ new Set([
 		SkillConst_default.MO_TRIPLEATTACK,
 		SkillConst_default.MO_CHAINCOMBO,
@@ -474629,6 +481765,7 @@ var init_SkillDamage = __esmMin((() => {
 		SkillConst_default.ABC_FRENZY_SHOT,
 		SkillConst_default.WH_HAWK_M
 	]);
+	/** The messages ProcessSkillMessage queues on the target */
 	AM_WILL_BE_ATTACKED = 27;
 	AM_WILL_BE_ATTACKED2 = 130;
 	AM_WILL_BE_ATTACKED2DASH = 133;
@@ -474637,6 +481774,7 @@ var init_SkillDamage = __esmMin((() => {
 	g_session.PlaySkillEffect = function(skillId, level, source, target) {
 		return PlaySkillEffectMethods.PlaySkillEffect.call(this, skillId, level, source, target);
 	};
+	/** The skill unit's AM_SKILL: a skill unit's hit effect on its target, by skill */
 	UNIT_HIT_EFFECT = {
 		[SkillConst_default.MG_FIREWALL]: EF.EF_FIREHIT,
 		[SkillConst_default.PR_MAGNUS]: EF.EF_HOLYHIT,
@@ -474659,6 +481797,7 @@ var init_SkillDamage = __esmMin((() => {
 		[SkillConst_default.WH_SOLIDTRAP]: EF.EF_SOLID_TRAP_HIT,
 		[SkillConst_default.WH_FLAMETRAP]: EF.EF_FLAME_TRAP_HIT
 	};
+	/** ... and the skills whose unit hits with their follow effect (FindSkillFollowEffect) */
 	UNIT_FOLLOW_HIT = /* @__PURE__ */ new Set([
 		SkillConst_default.ABC_ABYSS_SQUARE,
 		SkillConst_default.EM_LIGHTNING_LAND,
@@ -474666,6 +481805,7 @@ var init_SkillDamage = __esmMin((() => {
 		SkillConst_default.EM_CONFLAGRATION,
 		SkillConst_default.MH_BLAST_FORGE
 	]);
+	/** The client's multi-hit interval: ms between a unit's hits */
 	MULTI_HIT_INTERVAL = 200;
 }));
 // src/Engine/MapEngine/Elemental.js
@@ -475038,13 +482178,18 @@ var init_CashEmotion = __esmMin((() => {
 	init_SkillList();
 	init_CashEmotionManager();
 	init_ProcessCommand();
+	/** The client date of CZ_REQ_EMOTION_EXPANSION and the emotion list window */
 	MIN_PACKETVER$1 = 20230705;
+	/** NV_BASIC, and the Doram's SU_BASIC_SKILL */
 	NV_BASIC = 1;
 	SU_BASIC_SKILL = 5018;
+	/** MM_REQ_EMOTION: one request at a time, 2.5 s apart */
 	REQUEST_DELAY = 2500;
+	/** The results of using an emotion */
 	USE_EXPIRED = 0;
 	USE_NOT_PURCHASED = 1;
 	USE_SKILL_LEVEL_TOO_LOW = 2;
+	/** The results of buying an emotion expansion, and the message of each */
 	PURCHASE_MESSAGES = {
 		0: "EMSG_EMOTION_EXPANTION_NOT_ENOUGH_NYANGVINE",
 		1: "EMSG_EMOTION_EXPANTION_FAIL_DATE",
@@ -475053,12 +482198,15 @@ var init_CashEmotion = __esmMin((() => {
 		4: "EMSG_EMOTION_EXPANTION_NOT_ENOUGH_BASICSKILL_LEVEL",
 		5: "EMSG_NOT_YET_SALE_START_TIME"
 	};
+	/** The window, set by it: refresh(kind) after a change of the owned packs */
 	_window = null;
 	state = {
 		requested: false,
 		requestTick: -1e400
 	};
+	/** The sale schedule: the timer for the next sale start or end */
 	_saleTimer = null;
+	/** setTimeout's longest delay */
 	MAX_TIMEOUT = 0x7fffffff;
 	CashEmotionManager.lookupMessage = lookupMessage;
 }));
@@ -476011,9 +483159,6 @@ function onEntityViewChange(pkt) {
 				entity.shield = resolved.shield;
 			}
 			break;
-		case 9: break;
-		case 10: break;
-		case 11: break;
 		case 12:
 			entity.robe = pkt.value;
 			break;
@@ -476953,8 +484098,6 @@ function onEntityCreateRoom(pkt) {
 				case 0:
 					type = entity.room.constructor.Type.PRIVATE_CHAT;
 					break;
-				case 1: break;
-				case 2: break;
 				case 3: title = pkt.title;
 			}
 			entity.room.title = pkt.title;
@@ -477042,6 +484185,9 @@ function onNotifyExp(pkt) {
 function onMarkMvp(pkt) {
 	Controller$5.removeNpcMark("mvp");
 	if (pkt.infoType == 1) Controller$5.addNpcMark("mvp", pkt.xPos, pkt.yPos, 0xff0000, 1e400);
+	/**if(!MiniMap.isNpcMarkExist('mvp')) {    // wtf marker is pushed with delay??
+	ChatBox.addText( pkt.name+' is already spawned at ('+pkt.xPos+','+pkt.yPos+')', null, ChatBox.FILTER.PUBLIC_LOG, '#FFFF63');
+	}*/
 	if (pkt.infoType == 0) ChatBox_default.addText("Boss monster not found.", ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 }
 /**
@@ -477358,13 +484504,18 @@ var init_Entity = __esmMin((() => {
 		[StatusConst_default.MER_HP]: "HP UP!",
 		[StatusConst_default.MER_SP]: "SP UP!"
 	};
+	/** the Rolling Cutter counts over an actor (EFST_ROLLINGCUTTER): 10 of each */
 	EF_NEW_ROLLINGCUTTER_COUNT_01 = 1300;
 	EF_MINEFFECT_ROLLINGCUTTER_01 = 1467;
+	/** The skills whose cast freezes the caster's motion (KN_BRANDISHSPEAR, KN_BOWLINGBASH,
+	* HN_DOUBLEBOWLINGBASH) */
 	FREEZE_ON_CAST = /* @__PURE__ */ new Set([
 		SkillConst_default.KN_BRANDISHSPEAR,
 		SkillConst_default.KN_BOWLINGBASH,
 		SkillConst_default.HN_DOUBLEBOWLINGBASH
 	]);
+	/** Casts that hold a sprite action's first frame (SetFrameSequence(88, 0, 0, ...): ATTACK2,
+	* roBrowser's ATTACK3, the drawn bow) */
 	CAST_FRAME_SEQUENCE = { [SkillConst_default.ABC_CHAIN_REACTION_SHOT]: "ATTACK3" };
 	SkillNameDisplayExclude = [
 		SkillConst_default.TF_HIDING,
@@ -477414,8 +484565,12 @@ var init_Entity = __esmMin((() => {
 	AVG_ATTACKED_SPEED = 288;
 	DEFAULT_ZERO_MT = 1440;
 	ACT_TICK_MS = 24;
+	/** ST_DANCE and ST_SING : the skill action's motion for the songs and dances */
 	ST_DANCE = 16;
 	ST_SING = 17;
+	/**
+	* List of players and the respective clan emblem
+	*/
 	clanEmblems = {};
 	/**
 	* Update Player status
@@ -477513,6 +484668,10 @@ var init_ItemObject = __esmMin((() => {
 	init_EffectManager();
 	init_Entity$1();
 	init_Altitude();
+	/**
+	* @class ItemObject
+	* @description Manages the rendering of items on the ground.
+	*/
 	ItemObject = class {
 		/**
 		* Find an Entity and return its index
@@ -477600,6 +484759,9 @@ var init_ItemObtain = __esmMin((() => {
 	init_GUIComponent();
 	init_ItemObtain$2();
 	init_ItemObtain$1();
+	/**
+	* Create component
+	*/
 	ItemObtain = new GUIComponent("ItemObtain", ItemObtain_default$1);
 	ItemObtain.render = () => ItemObtain_default$2;
 	/**
@@ -477610,7 +484772,13 @@ var init_ItemObtain = __esmMin((() => {
 	* @var {boolean} do not focus this UI
 	*/
 	ItemObtain.needFocus = false;
+	/**
+	* @var {TimeOut} timer
+	*/
 	_timer$1 = 0;
+	/**
+	* @var {number} time to display
+	*/
 	_life = 5e3;
 	/**
 	* Initialize component
@@ -477663,6 +484831,9 @@ var init_ItemObtain = __esmMin((() => {
 		if (_timer$1) Events.clearTimeout(_timer$1);
 		_timer$1 = Events.setTimeout(this.timeEnd.bind(this), _life);
 	};
+	/**
+	* Create component and return it
+	*/
 	ItemObtain_default = UIManager.addComponent(ItemObtain);
 }));
 // src/UI/Components/MakeItemSelection/MakeItemSelection.html?raw
@@ -477768,6 +484939,9 @@ var init_MakeItemSelection = __esmMin((() => {
 	init_Elements();
 	init_MakeItemSelection$2();
 	init_MakeItemSelection$1();
+	/**
+	* Create MakeItemSelection namespace
+	*/
 	MakeItemSelection = new GUIComponent("MakeItemSelection", MakeItemSelection_default$1);
 	MakeItemSelection.render = () => MakeItemSelection_default$2;
 	validMultipleMaterials = [1e3];
@@ -477777,6 +484951,9 @@ var init_MakeItemSelection = __esmMin((() => {
 		995,
 		994
 	];
+	/**
+	* Track current ok/dblclick handlers so we can replace them
+	*/
 	_okHandler = null;
 	_dblClickHandler = null;
 	/**
@@ -477959,6 +485136,9 @@ var init_MakeItemSelection = __esmMin((() => {
 		});
 		return true;
 	};
+	/**
+	* Create component based on view file and export it
+	*/
 	MakeItemSelection_default = UIManager.addComponent(MakeItemSelection);
 }));
 // src/UI/Components/MakeItemSelection/ItemConvertSelection/MakeModelMessage/MakeModelMessage.html?raw
@@ -477989,6 +485169,9 @@ var init_MakeModelMessage = __esmMin((() => {
 	init_MakeModelMessage$2();
 	init_MakeModelMessage$1();
 	init_ConvertItems();
+	/**
+	* Create MakeModelMessage namespace
+	*/
 	MakeModelMessage = new GUIComponent("MakeModelMessage", MakeModelMessage_default$1);
 	MakeModelMessage.render = () => MakeModelMessage_default$2;
 	/**
@@ -478002,6 +485185,9 @@ var init_MakeModelMessage = __esmMin((() => {
 		root.querySelector("ui-button.cancel").addEventListener("click", onClose$2);
 		this.draggable(root.querySelector(".titlebar"));
 	};
+	/**
+	* Create component based on view file and export it
+	*/
 	MakeModelMessage_default = UIManager.addComponent(MakeModelMessage);
 }));
 // src/UI/Components/MakeItemSelection/ItemConvertSelection/ConvertItems.html?raw
@@ -478208,11 +485394,17 @@ var init_ConvertItems = __esmMin((() => {
 	init_Elements();
 	init_ConvertItems$2();
 	init_ConvertItems$1();
+	/**
+	* @var {Preference} structure to save
+	*/
 	_preferences$7 = Preferences.get("ConvertItems", {
 		x: 200,
 		y: 500,
 		height: 8
 	}, 1);
+	/**
+	* Create ConvertItems namespace
+	*/
 	ConvertItems = new GUIComponent("ConvertItems", ConvertItems_default$1);
 	ConvertItems.render = () => ConvertItems_default$2;
 	/**
@@ -478371,6 +485563,9 @@ var init_ConvertItems = __esmMin((() => {
 		if (el) el.remove();
 		return item;
 	};
+	/**
+	* Create component based on view file and export it
+	*/
 	ConvertItems_default = UIManager.addComponent(ConvertItems);
 }));
 // src/UI/Components/MakeItemSelection/ItemListWindowSelection.html?raw
@@ -478580,12 +485775,18 @@ var init_ItemListWindowSelection = __esmMin((() => {
 	init_Elements();
 	init_ItemListWindowSelection$2();
 	init_ItemListWindowSelection$1();
+	/**
+	* @var {Preference} structure to save
+	*/
 	_preferences$6 = Preferences.get("ItemListWindowSelection", {
 		x: 200,
 		y: 500,
 		height: 8,
 		select_all: false
 	}, 1);
+	/**
+	* Create ItemListWindowSelection namespace
+	*/
 	ItemListWindowSelection = new GUIComponent("ItemListWindowSelection", ItemListWindowSelection_default$1);
 	ItemListWindowSelection.render = () => ItemListWindowSelection_default$2;
 	/**
@@ -478750,6 +485951,9 @@ var init_ItemListWindowSelection = __esmMin((() => {
 		return _preferences$6.select_all;
 	};
 	ItemListWindowSelection.onItemListWindowSelected = function onItemListWindowSelected() {};
+	/**
+	* Create component based on view file and export it
+	*/
 	ItemListWindowSelection_default = UIManager.addComponent(ItemListWindowSelection);
 }));
 // src/UI/Components/MergeItem/MergeItemGrid.js
@@ -478837,6 +486041,18 @@ function selectSameItems(entries, clicked) {
 }
 var GRID;
 var init_MergeItemGrid = __esmMin((() => {
+	/**
+	* UI/Components/MergeItem/MergeItemGrid.js
+	*
+	* What the merge item window works out for its grid: the size it snaps to, which
+	* item is under the mouse, how far it scrolls, and which boxes a Ctrl+click
+	* checks.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
+	/**
+	* The window's constructor
+	*/
 	GRID = Object.freeze({
 		CELL: 35,
 		TOP: 20,
@@ -478917,6 +486133,9 @@ var init_MergeItem = __esmMin((() => {
 	init_Elements();
 	init_MergeItem$2();
 	init_MergeItem$1();
+	/**
+	* Client message ids
+	*/
 	MSI$8 = {
 		EA2: 183,
 		SELECT_ITEM_TO_MERGE: 2170,
@@ -478924,6 +486143,9 @@ var init_MergeItem = __esmMin((() => {
 		MERGE_ITEM_FAILED_NOT_MERGE: 2172,
 		MERGE_ITEM_FAILED_MAX_COUNT: 2173
 	};
+	/**
+	* ZC_ACK_MERGE_ITEM results (MERGE_ITEM_ACK)
+	*/
 	MERGE_ITEM_ACK = Object.freeze({
 		SUCCESS: 0,
 		FAILED_NOT_MERGE: 1,
@@ -478932,6 +486154,9 @@ var init_MergeItem = __esmMin((() => {
 	MergeItem = new GUIComponent("MergeItem", MergeItem_default$1);
 	MergeItem.render = () => MergeItem_default$2;
 	MergeItem.captureKeyEvents = true;
+	/**
+	* The window's state
+	*/
 	_entries = [];
 	_columns = 5;
 	_rows = 3;
@@ -478940,6 +486165,9 @@ var init_MergeItem = __esmMin((() => {
 		width: 195,
 		height: 155
 	};
+	/**
+	* Bitmaps drawn per cell
+	*/
 	_bitmaps$1 = {};
 	MergeItem.init = function init() {
 		const root = this.getRoot();
@@ -479327,8 +486555,20 @@ function direction(before, after) {
 var WORN_LOCATIONS, ALTERNATIVE_SLOTS, LABELS;
 var init_ItemParamChangeLogic = __esmMin((() => {
 	init_EquipmentLocation();
+	/**
+	* The equipment slots the popup counts: headgears, weapon, shield, armor,
+	* garment, shoes and accessories (EQP_HEAD_LOW .. EQP_HEAD_MID); not ammo,
+	* costumes or shadow gear
+	*/
 	WORN_LOCATIONS = 1023;
+	/**
+	* Slot masks that represent alternative slots rather than slots occupied
+	* simultaneously (e.g. either accessory slot)
+	*/
 	ALTERNATIVE_SLOTS = /* @__PURE__ */ new Set([EquipmentLocation_default.ACCESSORY1 | EquipmentLocation_default.ACCESSORY2]);
+	/**
+	* The popup's items: ATK and DEF
+	*/
 	LABELS = Object.freeze({
 		ATK: 269,
 		DEF: 270
@@ -479393,10 +486633,17 @@ var init_ItemParamChange = __esmMin((() => {
 	init_ItemParamChange$1();
 	WIDTH$3 = 280;
 	HEIGHT$4 = 34;
+	/**
+	* The window's start position: (280, 246), on top of the buy
+	* window's own default (280, 280)
+	*/
 	DEFAULT_POSITION$1 = {
 		x: 280,
 		y: 246
 	};
+	/**
+	* The change arrow's three shapes, from (x, 11)
+	*/
 	ARROWS = {
 		up: "4,0 0,8 8,8",
 		same: "0,2 8,2 8,6 0,6",
@@ -479404,14 +486651,22 @@ var init_ItemParamChange = __esmMin((() => {
 	};
 	ItemParamChange = new GUIComponent("ItemParamChange", ItemParamChange_default$1);
 	ItemParamChange.render = () => ItemParamChange_default$2;
+	/**
+	* @var {Preference} where it was left
+	*/
 	_preferences$5 = Preferences.get("ItemParamChange", {
 		x: null,
 		y: null
 	}, 1);
+	/** @var {Promise<object>|null} itemParamTable and itemSlotTable, read once per archive generation */
 	_tables = null;
+	/** @var {number|null} client DB file generation _tables was loaded for */
 	_tablesGeneration = null;
+	/** @var {number} the item looked at (UM_PARAM), 0 for none */
 	_itemId = 0;
+	/** @var {DOMRect|null} the buy window it sits on until moved */
 	_anchor = null;
+	/** @var {string} where it was put on opening, to tell whether it was moved */
 	_placed = "";
 	ItemParamChange.init = function init() {
 		const root = this.getRoot();
@@ -479722,7 +486977,7 @@ function onItemCompositionResult(pkt) {
 * @param {object} pkt - PACKET.ZC.ACK_ITEMREFINING
 */
 function onRefineResult(pkt) {
-	if (Configs.get("enableRefineUI") && PacketVerManager_default.value >= 20161012) __vitePreload(() => Promise.resolve().then(() => (init_Refine(), Refine_exports)).then((m) => m.default.onRefineResult(pkt)), [], import.meta.url);
+	if (Configs.get("enableRefineUI") && PacketVerManager_default.value >= 20161012) __vitePreloadThunk(() => Promise.resolve().then(() => (init_Refine(), Refine_exports)).then((m) => () => m.default.onRefineResult(pkt)), [], import.meta.url);
 	else {
 		const item = InventoryController.removeItem(pkt.itemIndex, 1);
 		if (item) {
@@ -480304,11 +487559,17 @@ var init_ReadMail = __esmMin((() => {
 	init_Mail$1();
 	init_ReadMail$2();
 	init_ReadMail$1();
+	/**
+	* Create Component
+	*/
 	ReadMail = new GUIComponent("ReadMail", ReadMail_default$1);
 	/**
 	* Store ReadMail items
 	*/
 	ReadMail.list = [];
+	/**
+	* @var {Preferences} structure
+	*/
 	_preferences$4 = Preferences.get("ReadMail", {
 		x: 0,
 		y: 172,
@@ -480395,6 +487656,12 @@ var init_ReadMail = __esmMin((() => {
 	ReadMail.onKeyDown = function onKeyDown(event) {
 		if ((event.which === KEYS.ESCAPE || event.key === "Escape") && this._host.style.display !== "none") this.remove();
 	};
+	/**
+	* Callbacks
+	*/
+	/**
+	* Create component and export it
+	*/
 	ReadMail_default = UIManager.addComponent(ReadMail);
 }));
 // src/Engine/MapEngine/Mail.js
@@ -480848,6 +488115,9 @@ var init_Storage = __esmMin((() => {
 	init_PacketStructure();
 	init_Storage$1();
 	itemBuffer = [];
+	/**
+	* Holds the name for the Inventory type received from server
+	*/
 	InvTypeName = "";
 	/**
 	* Send storage close
@@ -481035,7 +488305,9 @@ var init_EffectPreload = __esmMin((() => {
 	init_CastAuraTable();
 	init_Map();
 	init_CppRuntime();
+	/** files loaded at once */
 	CONCURRENCY = 4;
+	/** files already asked for in this page session */
 	_requested = /* @__PURE__ */ new Set();
 	_queue = [];
 	_active = 0;
@@ -481099,6 +488371,9 @@ var init_MakeArrowSelection = __esmMin((() => {
 	init_Elements();
 	init_MakeArrowSelection$2();
 	init_MakeArrowSelection$1();
+	/**
+	* Create MakeArrowSelection namespace
+	*/
 	MakeArrowSelection = new GUIComponent("MakeArrowSelection", MakeArrowSelection_default$1);
 	MakeArrowSelection.render = () => MakeArrowSelection_default$2;
 	/**
@@ -481190,6 +488465,9 @@ var init_MakeArrowSelection = __esmMin((() => {
 	MakeArrowSelection.onKeyDown = function onKeyDown(event) {
 		if (event.which === KEYS.ESCAPE || event.key === "Escape") this.remove();
 	};
+	/**
+	* Create component based on view file and export it
+	*/
 	MakeArrowSelection_default = UIManager.addComponent(MakeArrowSelection);
 }));
 // src/UI/Components/RefineWeaponSelection/RefineWeaponSelection.html?raw
@@ -481249,6 +488527,9 @@ var init_RefineWeaponSelection = __esmMin((() => {
 	init_Elements();
 	init_RefineWeaponSelection$2();
 	init_RefineWeaponSelection$1();
+	/**
+	* Create RefineWeaponSelection namespace
+	*/
 	RefineWeaponSelection = new GUIComponent("RefineWeaponSelection", RefineWeaponSelection_default$1);
 	RefineWeaponSelection.render = () => RefineWeaponSelection_default$2;
 	/**
@@ -481346,6 +488627,9 @@ var init_RefineWeaponSelection = __esmMin((() => {
 	* Functions to define
 	*/
 	RefineWeaponSelection.onIndexSelected = function onIndexSelected() {};
+	/**
+	* Create component based on view file and export it
+	*/
 	RefineWeaponSelection_default = UIManager.addComponent(RefineWeaponSelection);
 }));
 // src/UI/Components/Sense/Sense.html?raw
@@ -481386,11 +488670,17 @@ var init_Sense = __esmMin((() => {
 	init_GUIComponent();
 	init_Sense$2();
 	init_Sense$1();
+	/**
+	* Create component
+	*/
 	Sense = new GUIComponent("Sense", Sense_default$1);
 	Sense.render = () => Sense_default$2;
 	Elements = [];
 	Sizes = [];
 	Races = [];
+	/**
+	* @var {object} model
+	*/
 	_model = {
 		entity: new Entity(),
 		ctx: null,
@@ -481495,6 +488785,9 @@ var init_Sense = __esmMin((() => {
 	Sense.onRemove = function onRemove() {
 		Renderer.stop(render$3);
 	};
+	/**
+	* Create component based on view file and export it
+	*/
 	Sense_default = UIManager.addComponent(Sense);
 }));
 // src/Engine/MapEngine/Skill.js
@@ -482313,6 +489606,15 @@ var init_Skill = __esmMin((() => {
 	init_CloudWeatherEffect();
 	init_EquipmentPropertiesManager();
 	init_CashEmotion();
+	/**
+	* Spam an effect
+	*
+	* @param {object} pkt - PACKET.ZC.NOTIFY_EFFECT2
+	*/
+	/**
+	* ZC_NOTIFY_EFFECT3: the numbers some effect ids draw on the
+	* actor, as MET_NUMBER_HEAL in their colour (0xAARRGGBB)
+	*/
 	NUMBER_COLORS = {
 		[EffectConst_default.EF_HPTIME]: 0xff00ff00,
 		[EffectConst_default.EF_SPTIME]: 0xff0000ff,
@@ -483141,6 +490443,10 @@ var init_BasicButton = __esmMin((() => {
 	init_TextWrap();
 	HEIGHT$3 = 20;
 	EDGE = 6;
+	/**
+	* The button's paint, per state: skin, then the two captions in the order
+	* drawn (the second on top), colours as COLORREF read back to CSS
+	*/
 	STATES = {
 		normal: {
 			skin: "btn_out",
@@ -483218,6 +490524,9 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 	init_Elements();
 	init_MemorialDungeon$3();
 	init_MemorialDungeon$2();
+	/**
+	* Client message ids
+	*/
 	MSI$7 = {
 		TIME_TYPE2: ["MSI_TIME_TYPE2", 1260],
 		STATE: [
@@ -483230,6 +490539,9 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 		NOTIFY2: ["MSI_MEMORIAL_DUN_NOTIFY2", 1344],
 		DESTROY: ["MSI_MEMORIAL_DUN_DESTROY", 3270]
 	};
+	/**
+	* MemorialDungeonState
+	*/
 	MEMORIAL_STATE = Object.freeze({
 		WAITING: 0,
 		READY: 1,
@@ -483238,6 +490550,9 @@ var init_MemorialDungeon$1 = __esmMin((() => {
 	WIDTH$2 = 200;
 	HEIGHT$2 = 150;
 	BODY_TOP = 17;
+	/**
+	* CZ_MEMORIALDUNGEON_COMMAND: the party leader destroys the instance
+	*/
 	COMMAND_DESTROY = 3;
 	MemorialDungeon = new GUIComponent("MemorialDungeon", MemorialDungeon_default$1);
 	MemorialDungeon.render = () => MemorialDungeon_default$2;
@@ -483485,12 +490800,18 @@ var init_MemorialDungeon = __esmMin((() => {
 	init_PacketStructure();
 	init_ChatBox();
 	init_MemorialDungeon$1();
+	/**
+	* Client message ids
+	*/
 	MSI$6 = {
 		CANCEL: ["MSI_MEMORIAL_DUN_CANCEL", 1345],
 		LIVE_TIME_OUT: ["MSI_MEMORIAL_DUN_LIVE_TIME_OUT", 1346],
 		ENTER_TIME_OUT: ["MSI_MEMORIAL_DUN_ENTER_TIME_OUT", 1347],
 		DESTROY_REQUEST: ["MSI_MEMORIAL_DUN_DESTROY_REQUEST", 1348]
 	};
+	/**
+	* ZC_MEMORIALDUNGEON_NOTIFY types
+	*/
 	NOTIFY = {
 		NOTIFY: 0,
 		LIVE_TIMEOUT: 1,
@@ -483833,7 +491154,21 @@ function marketOverweight({ weight, maxWeight, itemWeight, count, cart }) {
 }
 var MAX_PURCHASE_COUNT, ONE_EACH_TYPES, VENDING_FAIL_COLOR;
 var init_NpcStoreDeals = __esmMin((() => {
+	/**
+	* UI/Components/NpcStore/NpcStoreDeals.js
+	*
+	* Deal rules of the client's NPC buy and sell windows
+	* and their purchase and sell results, kept free of the DOM
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
+	/** Most of one item the purchase cart takes (MSI_LIMIT_BUY_ITEM2) */
 	MAX_PURCHASE_COUNT = 3e4;
+	/**
+	* Packet item types the client adds one at a time, without asking a quantity:
+	* TYPE_ARMOR, WEAPON, BOW, BOTHHAND, ARMORTM, ARMORTB, ARMORMB, ARMORTMB, GUN
+	* (rAthena sends pet eggs as 4 and shadow gear as 4 or 5)
+	*/
 	ONE_EACH_TYPES = /* @__PURE__ */ new Set([
 		4,
 		5,
@@ -483845,6 +491180,7 @@ var init_NpcStoreDeals = __esmMin((() => {
 		14,
 		15
 	]);
+	/** #FF6464, the client's colour for most failed purchases from a vendor (0x6464FF) */
 	VENDING_FAIL_COLOR = "#FF6464";
 }));
 // src/UI/Components/NpcStore/NpcStore.html?raw
@@ -484313,6 +491649,9 @@ var init_NpcStore = __esmMin((() => {
 	init_NpcStoreDeals();
 	init_NpcStore$2();
 	init_NpcStore$1();
+	/**
+	* Create NPC Store component
+	*/
 	NpcStore = new GUIComponent("NpcStore", NpcStore_default$1);
 	NpcStore.render = () => NpcStore_default$2;
 	/**
@@ -484332,6 +491671,9 @@ var init_NpcStore = __esmMin((() => {
 	* Freeze the mouse
 	*/
 	NpcStore.mouseMode = GUIComponent.MouseMode.FREEZE;
+	/**
+	* @let {initialPreferences}
+	*/
 	initialPreferences = { DEFAULT: {
 		inputWindow: {
 			x: 100,
@@ -484356,11 +491698,26 @@ var init_NpcStore = __esmMin((() => {
 			height: 2
 		}
 	} };
+	/**
+	* @let {Preferences}
+	*/
 	_preferences$3 = Preferences.get("NpcStore", {}, 1);
 	if (typeof _preferences$3.select_all === "undefined") _preferences$3.select_all = true;
+	/**
+	* @let {Array} item list
+	*/
 	_input = [];
+	/**
+	* @let {Array} output list
+	*/
 	_output = [];
+	/**
+	* @let {Array} the market receipt's items, by row (their own list, not the shop's indexes)
+	*/
 	_receipt = [];
+	/**
+	* @let {boolean} whether the close packet was already sent to the server
+	*/
 	_closePacketSent = false;
 	/**
 	* Initialize component
@@ -484701,6 +492058,9 @@ var init_NpcStore = __esmMin((() => {
 		});
 		return totalWeight;
 	};
+	/**
+	* Transfer item from input to output (or the inverse)
+	*/
 	transferItem = (function() {
 		const tmpItem = {
 			ITID: 0,
@@ -484794,6 +492154,10 @@ var init_NpcStore = __esmMin((() => {
 	NpcStore.receiveInventoryItemStack = function receiveInventoryItemStack(item) {
 		return item ? transferSellItemStack(item.index) : false;
 	};
+	/**
+	* The windows an item moves between, named by a class each always carries
+	* (the market style class is added next to InputWindow, so className is not a key)
+	*/
 	WINDOW_KEYS = [
 		"InputWindow",
 		"OutputWindow",
@@ -484888,6 +492252,9 @@ var init_NpcStore = __esmMin((() => {
 	NpcStore.setClosePacketSent = function(bool) {
 		_closePacketSent = bool;
 	};
+	/**
+	* Create component and export it
+	*/
 	NpcStore_default = UIManager.addComponent(NpcStore);
 }));
 // src/UI/Components/NpcStore/VendingConfirm.html?raw
@@ -485020,7 +492387,12 @@ var init_ExpandedBarterCart = __esmMin((() => {
 		EXCHANGE_ITEM_CNT: 3692,
 		TOTAL_NEED_MONEY: 3699
 	};
+	/** TYPE_CASH_POINT_ITEM, the client's "shadow" type for this check */
 	CASH_POINT_ITEM = 18;
+	/**
+	* The list and cart: `items` is the shop list, `entries` the cart,
+	* `chunks` the items the cart costs, and `total` its zeny.
+	*/
 	ExpandedBarterCart = class {
 		constructor(items = []) {
 			this.items = items.map(toEntry$1);
@@ -485624,17 +492996,23 @@ var init_ExpandedBarter = __esmMin((() => {
 	ExpandedBarter.render = () => ExpandedBarter_default$2;
 	ExpandedBarter.captureKeyEvents = true;
 	ExpandedBarter.mouseMode = GUIComponent.MouseMode.FREEZE;
+	/** both 366x366, at (200, 200) and (586, 200) */
 	WINDOW_SIZE = 366;
 	ROW_HEIGHT$2 = 64;
+	/** UM_RESIZE: heights 366 to 549 (snapped to 64), the list also 366 to 439 wide */
 	MIN_SIZE = 366;
 	MAX_HEIGHT = 549;
 	MAX_WIDTH = 439;
+	/** @var {ExpandedBarterCart} */
 	_cart$1 = null;
+	/** @var {function(Array)} sends the purchase */
 	_onBuy$1 = null;
+	/** Row last clicked in each window, by position (the client's hoveredRow, 0 when the window opens) */
 	_selected$2 = {
 		list: 0,
 		cart: 0
 	};
+	/** Window sizes */
 	_size$1 = {
 		list: {
 			width: WINDOW_SIZE,
@@ -485865,6 +493243,9 @@ var init_BarterCart = __esmMin((() => {
 		CANNOT_EXCHANGE_ITEMS: 3665,
 		BARTER_ITEMLIST: 3689
 	};
+	/**
+	* The client's barter cart: `items` is the shop list, `entries` the cart.
+	*/
 	BarterCart = class {
 		constructor(items = []) {
 			this.items = items.map(toEntry);
@@ -486433,6 +493814,10 @@ var init_Barter = __esmMin((() => {
 	Barter.captureKeyEvents = true;
 	Barter.mouseMode = GUIComponent.MouseMode.FREEZE;
 	ROW_HEIGHT$1 = 32;
+	/**
+	* Where the windows open: the regular shop windows' saved places, at first
+	* the client's default places for them
+	*/
 	_preferences$2 = Preferences.get("Barter", {
 		list: {
 			x: 0,
@@ -486447,16 +493832,21 @@ var init_Barter = __esmMin((() => {
 			height: 152
 		}
 	}, 1);
+	/** @var {BarterCart} */
 	_cart = null;
+	/** @var {function(Array)} sends the purchase */
 	_onBuy = null;
+	/** Row last clicked in each window, by position (the client's hovered, -1 when the window opens) */
 	_selected$1 = {
 		list: -1,
 		cart: -1
 	};
+	/** Where open put each window, to tell a pulled-back place from a dragged one */
 	_opened = {
 		list: null,
 		cart: null
 	};
+	/** Window sizes */
 	_size = {
 		list: {
 			width: 280,
@@ -487133,6 +494523,9 @@ var init_Store = __esmMin((() => {
 	init_ItemParamChange();
 	init_NpcStoreDeals();
 	init_UIManager();
+	/**
+	* Items of the last vendor's list, which the purchase result names by index
+	*/
 	_lastVendingItems = [];
 }));
 // src/UI/Components/SearchStoreInfo/SearchStoreQuery.js
@@ -487381,6 +494774,9 @@ var init_SearchStoreInfo = __esmMin((() => {
 	init_Elements();
 	init_SearchStoreInfo$2();
 	init_SearchStoreInfo$1();
+	/**
+	* Client message ids
+	*/
 	MSI$3 = {
 		REST_OF_SEARCHES: 1802,
 		ENTER_ITEM_NAME: 1809,
@@ -487396,6 +494792,9 @@ var init_SearchStoreInfo = __esmMin((() => {
 		SEARCHING: 1102,
 		CARD_TOOLTIP: 1801
 	};
+	/**
+	* ZC_SEARCH_STORE_INFO_FAILED reasons, and the other UM_REFRESH arguments
+	*/
 	SSI_REFRESH = Object.freeze({
 		NOTHING_SEARCH_ITEM: 0,
 		OVER_MAXCOUNT: 1,
@@ -487428,6 +494827,9 @@ var init_SearchStoreInfo = __esmMin((() => {
 	* vendor's title)
 	*/
 	SearchStoreInfo.onTargetChange = function onTargetChange() {};
+	/**
+	* The window's own state
+	*/
 	_page = 1;
 	_hoverRow = -1;
 	_searchType = 0;
@@ -488563,6 +495965,9 @@ function parseLikeList(text) {
 var STYLE, MSI$2, int, bool, THIRD_OR_HIGHER;
 var init_StylingShopLogic = __esmMin((() => {
 	init_JobClassification();
+	/**
+	* The style kinds (STYLE_TABLE_*): rows of the cost list, in the order they are found
+	*/
 	STYLE = Object.freeze({
 		HEAD_PALETTE: 1,
 		HEAD_STYLE: 2,
@@ -488572,6 +495977,9 @@ var init_StylingShopLogic = __esmMin((() => {
 		BOTTOM_ACCESSORY: 6,
 		BODY_STYLE: 7
 	});
+	/**
+	* Client message ids
+	*/
 	MSI$2 = Object.freeze({
 		SKILL_FAIL: 1575,
 		BANK_3: 2773,
@@ -489491,6 +496899,9 @@ var init_StylingShop = __esmMin((() => {
 		"arrow_chr_r_upper_over",
 		"arrow_chr_r_upper_over"
 	];
+	/**
+	* The window's state
+	*/
 	_session = null;
 	_tabs = {};
 	_visible = TAB$2.BASE;
@@ -489501,6 +496912,9 @@ var init_StylingShop = __esmMin((() => {
 	_purchase = null;
 	_prompt = null;
 	_opening$1 = false;
+	/**
+	* Load an interface bitmap (data URI), once
+	*/
 	_bmpCache = /* @__PURE__ */ new Map();
 	call = (name, ...args) => StylingShopLua_default.call(name, ...args);
 	/**
@@ -489628,6 +497042,9 @@ var init_StylingShop = __esmMin((() => {
 		});
 	};
 	escapeAttr = escapeHtml;
+	/**
+	* The previews: the character with the look tried on, each frame
+	*/
 	_entities = /* @__PURE__ */ new Map();
 	_animation$1 = {
 		tick: 0,
@@ -489744,6 +497161,25 @@ function turn(direction, step) {
 }
 var TABS;
 var init_DressRoomData = __esmMin((() => {
+	/**
+	* UI/Components/DressRoom/DressRoomData.js
+	*
+	* The dress room's four lists, from the
+	* client's lua files/dressroom/dress_f.lub and jobdresslist.lub.
+	*
+	* The client asks `_get_DressHeadPaletteList(sex, index)` and its siblings,
+	* but those getters take the index alone and read `_DressHeadPaletteList`,
+	* `_DressHeadstyleList`, `_DressBodyPaletteList` and `_DressList`, while the
+	* data defines one table per sex (`..._m`, `..._f`). Every call fails, so
+	* Ragexe 2026-02-19 shows four empty lists. The tables are read here by sex,
+	* as the data means them.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
+	/**
+	* The lists in the combo box's order, with their tables and messages
+	* (MSI_DRESSROOM_HEARCOLOR .. MSI_DRESSROOM_BODYSTYLE)
+	*/
 	TABS = Object.freeze([
 		Object.freeze({
 			table: "_DressHeadPaletteList",
@@ -490034,6 +497470,9 @@ var init_DressRoom = __esmMin((() => {
 	DressRoom = new GUIComponent("DressRoom", DressRoom_default$1);
 	DressRoom.render = () => DressRoom_default$2;
 	DressRoom.captureKeyEvents = true;
+	/**
+	* The window's state
+	*/
 	_look = null;
 	_lists$1 = [
 		[],
@@ -490492,9 +497931,15 @@ var init_ReadRodex = __esmMin((() => {
 	init_ReadRodex$2();
 	init_ReadRodex$1();
 	init_Rodex$1();
+	/**
+	* Create Component
+	*/
 	ReadRodex = new GUIComponent("ReadRodex", ReadRodex_default$1);
 	ReadRodex.MailID = 0;
 	ReadRodex.openType = 0;
+	/**
+	* @var {Preferences} structure
+	*/
 	_preferences$1 = Preferences.get("ReadRodex", { show: false }, 1);
 	/**
 	* Render HTML
@@ -490570,6 +498015,9 @@ var init_ReadRodex = __esmMin((() => {
 		ReadRodex.SenderName = "";
 		if (ReadRodex._host) ReadRodex._host.style.display = "none";
 	};
+	/**
+	* Create component and export it
+	*/
 	ReadRodex_default = UIManager.addComponent(ReadRodex);
 }));
 // src/Engine/MapEngine/Rodex.js
@@ -491150,8 +498598,6 @@ function onReqAnswer(pkt) {
 */
 function onClose(pkt) {
 	switch (pkt.status) {
-		case 0: break;
-		case 1: break;
 		case 2: CaptchaAnswer_default.showSuccessMessage();
 	}
 }
@@ -491315,6 +498761,9 @@ var init_Captcha = __esmMin((() => {
 	init_CaptchaPreview();
 	init_ChatBox();
 	init_DBManager();
+	/**
+	* Captcha data
+	*/
 	captcha = {
 		captchaKey: null,
 		imageSize: null,
@@ -491456,10 +498905,13 @@ var init_BattleFieldScore = __esmMin((() => {
 	init_Sprite();
 	init_Action();
 	init_EntityOverlay();
+	/** effect\사자(A).bmp, effect\독수리(B).bmp */
 	LION = "data/texture/effect/»çÀÚ(a).bmp";
 	EAGLE = "data/texture/effect/µ¶¼ö¸®(b).bmp";
+	/** 이팩트\RankFont */
 	RANK_FONT = "data/sprite/ÀÌÆÑÆ®/rankfont";
 	ICON_TOP = [26, 84];
+	/** Digit centres */
 	DIGIT_Y = [50, 108];
 	ONES_FROM_RIGHT = 175;
 	DIGIT_STEP = 32;
@@ -491467,6 +498919,9 @@ var init_BattleFieldScore = __esmMin((() => {
 	_root = null;
 	_digits = null;
 	_scores = null;
+	/**
+	* Export
+	*/
 	BattleFieldScore_default = {
 		set,
 		clear,
@@ -491605,7 +499060,11 @@ var init_Battleground = __esmMin((() => {
 	init_ChatBox();
 	init_MiniMap();
 	init_BattleFieldScore();
+	/** The colour the client gives team chat (0x9B00FF, a COLORREF) */
 	CHAT_COLOR = "#FF009B";
+	/**
+	* Export
+	*/
 	Battleground_default = {
 		init: init$3,
 		clean: clean$1,
@@ -491698,6 +499157,9 @@ var init_Clan = __esmMin((() => {
 	init_ChatBox();
 	init_Clan$1();
 	init_SessionStorage();
+	/**
+	* Clan data
+	*/
 	clan = {};
 	RELATIONSHIP = {
 		ALLY: 0,
@@ -491756,7 +499218,6 @@ function onBankDepoUpdate(pkt) {
 			Bank_default.updateBankDisplay(pkt.money, SessionStorage_default.zeny);
 			Bank_default.clearError();
 			break;
-		case 1: break;
 		case 2:
 			Bank_default.setError(DB.getMessage(2780));
 			ChatBox_default.addText(DB.getMessage(2456), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
@@ -491841,6 +499302,9 @@ var init_EntryQueueRequest = __esmMin((() => {
 	white-space: nowrap;
 }
 `;
+	/**
+	* Seconds to answer (Paint: 20 - elapsed seconds)
+	*/
 	WAIT_SECONDS = 20;
 	EntryQueueRequest = new GUIComponent("EntryQueueRequest", EntryQueueCommon_default + css);
 	EntryQueueRequest.render = () => frameHtml("EntryQueueRequest", {
@@ -492140,6 +499604,9 @@ var init_EntryQueue = __esmMin((() => {
 	init_EntryQueueRequest();
 	init_EntryQueueHelp();
 	init_EntryQueueData();
+	/**
+	* ZC_ACK_ENTRY_QUEUE_APPLY results (e_bg_queue_apply_ack) and their messages
+	*/
 	APPLY_ACCEPT = 1;
 	APPLY_ERRORS = {
 		2: MSI$17.MSG_FULL,
@@ -492153,17 +499620,32 @@ var init_EntryQueue = __esmMin((() => {
 		10: MSI$17.MSG_NOTJOB,
 		15: MSI$17.MSG_BUSY_PARTYMEMBER
 	};
+	/**
+	* ENTRYQUEUE_NOTICE_* of ZC_ACK_ENTRY_QUEUE_CANCEL and
+	* ZC_REPLY_ACK_ENTRY_QUEUE_ADMISSION
+	*/
 	NOTICE = {
 		CANCELLED: 1,
 		WRONG_NAME: 3,
 		NOT_RANKED: 11,
 		FAIL_CHOICE: 14
 	};
+	/**
+	* CZ_REPLY_LOBBY_ADMISSION answers, and the ZC_REPLY_ACK_LOBBY_ADMISSION
+	* result for an accepted one
+	*/
 	LOBBY_ACCEPT = 1;
 	LOBBY_DECLINE = 2;
+	/**
+	* Chat colours (COLORREF 0x4763FF, 0x64FFFF and 0xFF)
+	*/
 	COLOR_QUEUE = "#FF6347";
 	COLOR_WAIT = "#FFFF64";
 	COLOR_CANCEL = "#FF0000";
+	/**
+	* The catalog lookup for the battleground applied to, shared by the packets
+	* that name it
+	*/
 	_lookup = null;
 	EntryQueueEngine = class {
 		static init() {
@@ -492368,17 +499850,20 @@ function thumbPieces(state, pieceHeight = 3) {
 }
 var LIST, PACK, SCROLLBAR;
 var init_CashEmotionLayout = __esmMin((() => {
+	/** The lists: 271x303 at (28, 47) */
 	LIST = {
 		x: 28,
 		y: 47,
 		width: 271,
 		height: 303
 	};
+	/** A pack (_Purchase, _Unpurchase): 243x159 at x 9 */
 	PACK = {
 		x: 9,
 		width: 243,
 		height: 159
 	};
+	/** The scroll bar: 11px wide, 2px from the list's right edge, 13px arrows */
 	SCROLLBAR = {
 		width: 11,
 		arrow: 13,
@@ -492925,7 +500410,9 @@ var init_CashEmotionList = __esmMin((() => {
 	init_CashEmotionLayout();
 	init_CashEmotionList$2();
 	init_CashEmotionList$1();
+	/** MSI_EMOTION_LIST: "Emoji List" */
 	MSI_EMOTION_LIST = 542;
+	/** The window's tabs */
 	TAB$1 = {
 		BASIC: 1,
 		PURCHASED: 2,
@@ -492939,6 +500426,7 @@ var init_CashEmotionList = __esmMin((() => {
 		[TAB$1.SEARCH]: "tap_search"
 	};
 	FOLDER = "cashemotion/";
+	/** Reset the window info */
 	DEFAULT_POSITION = {
 		x: 200,
 		y: 150
@@ -492946,7 +500434,9 @@ var init_CashEmotionList = __esmMin((() => {
 	CashEmotionList = new GUIComponent("CashEmotionList", CashEmotionList_default$1);
 	CashEmotionList.render = () => CashEmotionList_default$2;
 	CashEmotionList.captureKeyEvents = true;
+	/** the open tab */
 	_tab = TAB$1.BASIC;
+	/** Each list's filter (Filter()) and scroll position */
 	_lists = {
 		[TAB$1.BASIC]: {
 			filter: null,
@@ -492969,11 +500459,15 @@ var init_CashEmotionList = __esmMin((() => {
 			height: 0
 		}
 	};
+	/** the window's place */
 	_position = null;
 	_bitmaps = /* @__PURE__ */ new Map();
 	_sprites = /* @__PURE__ */ new Map();
+	/** the macro the last click wrote, so the double-click it began can give the macro back */
 	_lastRegistered = null;
+	/** the tile whose click is being handled: only its own double-click gives back what its click wrote */
 	_clickedTile = null;
+	/** how long after its first click a double-click can come */
 	DOUBLE_CLICK_TIME = 1e3;
 	CashEmotionList.init = function init() {
 		const root = this.getRoot();
@@ -493033,6 +500527,7 @@ var init_CashEmotionList = __esmMin((() => {
 		hideButtonTooltip();
 		closeBuyPrompt();
 	};
+	/** the purchase question: modal in the client, so it goes with the window here */
 	_buyPrompt = null;
 	CashEmotionList.onKeyDown = function onKeyDown(event) {
 		if (SkillTargetSelection_default.__active && SkillTargetSelection_default._host?.style.display !== "none") return true;
@@ -493504,8 +500999,11 @@ var init_RuneSystemRequest = __esmMin((() => {
 	init_ChatBox();
 	init_Inventory();
 	init_RuneSystemManager();
+	/** The client date of the rune tablet packets and the rune tablet window */
 	MIN_PACKETVER = 20230802;
+	/** The client date of the collection rewards (ZC_RUNESET_REWARD_STEPS, CZ_RUNESET_REQ_REWARD) */
 	REWARD_PACKETVER = 20241016;
+	/** The requests sendRequest knows (packet ids) */
 	REQUEST = Object.freeze({
 		TAG_INFO: 3019,
 		RUNE_ACTIVATE: 3022,
@@ -493514,6 +501012,7 @@ var init_RuneSystemRequest = __esmMin((() => {
 		RUNESET_EQUIP: 3030,
 		RUNESET_REWARD: 3094
 	});
+	/** The ids of the messages for clients with msgstringtable.txt */
 	MSI$1 = Object.freeze({
 		MSI_CLOSE: 3045,
 		MSI_RUNESYSTEM_EQUIP_OUT: 4040,
@@ -493567,6 +501066,7 @@ var init_RuneSystemRequest = __esmMin((() => {
 		MSI_RUNESYSTEM_REWARD_TABLE_NOT_EXIT: 4215,
 		MSI_RUNESYSTEM_RUNETITLE: 4239
 	});
+	/** The rune system's results and their message */
 	RESULT_MESSAGES = {
 		1: "MSI_RUNESYSTEM_ALREADY_EXIST",
 		2: "MSI_RUNESYSTEM_NOT_EXIST",
@@ -493581,6 +501081,7 @@ var init_RuneSystemRequest = __esmMin((() => {
 		12: "MSI_RUNESYSTEM_INVALID_TABLE_DATA",
 		13: "MSI_RUNESYSTEM_INVALID_TABLE_DATA"
 	};
+	/** The decomposition results and their message */
 	DECOMPOSE_MESSAGES = {
 		1: "MSI_DECOM_FAIL",
 		2: "MSI_DECOM_CANNOT_FIND_ITEM",
@@ -493591,6 +501092,7 @@ var init_RuneSystemRequest = __esmMin((() => {
 		7: "MSI_DECOM_TABLE_NOT_EXIT",
 		8: "MSI_DECOM_NOT_ENOUGH_ITEM_COUNT"
 	};
+	/** The reward results and their message */
 	REWARD_MESSAGES = {
 		1: "MSI_RUNESYSTEM_REWARD_FAIL",
 		2: "MSI_RUNESYSTEM_REWARD_CANNOT_FIND_ITEM",
@@ -493600,6 +501102,7 @@ var init_RuneSystemRequest = __esmMin((() => {
 		6: "MSI_RUNESYSTEM_REWARD_RUNE_UI_NOT_OPENED",
 		7: "MSI_RUNESYSTEM_REWARD_TABLE_NOT_EXIT"
 	};
+	/** Chat history colours: 0xFF red, 0x64FFFF yellow */
 	RED = "#FF0000";
 	YELLOW = "#FFFF64";
 	RuneSystemManager.countItem = countItem;
@@ -493804,7 +501307,9 @@ var init_RuneSystemDraw = __esmMin((() => {
 	init_Client();
 	init_Targa();
 	init_RuneSystemManager();
+	/** 유저인터페이스\runesystem\ */
 	RUNE_PATH = "runesystem/";
+	/** 유저인터페이스\item\사과.bmp: the icon of an item without one */
 	APPLE_ICON = "item/»ç°ú.bmp";
 	_images = /* @__PURE__ */ new Map();
 	_generation = 0;
@@ -493913,6 +501418,7 @@ function drawScrollBar(ctx, list, drawLine) {
 var PART;
 var init_RuneSystemList = __esmMin((() => {
 	init_RuneSystemDraw();
+	/** The scroll bar's parts */
 	PART = Object.freeze({
 		NONE: -1,
 		UP: 0,
@@ -494896,11 +502402,13 @@ var init_RuneSystem$1 = __esmMin((() => {
 	init_Elements();
 	init_RuneSystem$3();
 	init_RuneSystem$2();
+	/** The window's tabs */
 	TAB = Object.freeze({
 		RUNESET: 0,
 		RUNE: 1,
 		DECOMPOSE: 2
 	});
+	/** The window's button ids */
 	BUTTON = Object.freeze({
 		UNEQUIP: 344,
 		DECOMPOSE: 407,
@@ -494914,6 +502422,7 @@ var init_RuneSystem$1 = __esmMin((() => {
 		RADIO_1: "radio0",
 		RADIO_2: "radio1"
 	});
+	/** The places of a set's six runes on its page */
 	SLOT_X = [
 		87,
 		201,
@@ -494930,6 +502439,7 @@ var init_RuneSystem$1 = __esmMin((() => {
 		344,
 		344
 	];
+	/** The reward buttons (set page), the seventh at (377, 207) */
 	REWARD_X = [
 		398,
 		486,
@@ -494948,6 +502458,7 @@ var init_RuneSystem$1 = __esmMin((() => {
 		391,
 		207
 	];
+	/** The reward icons the set page draws, by item 1..6 */
 	REWARD_ICON_X = [
 		0,
 		417,
@@ -494966,11 +502477,15 @@ var init_RuneSystem$1 = __esmMin((() => {
 		384,
 		410
 	];
+	/** The pages' origin (0x11B, 0x11) */
 	PAGE_X = 283;
 	PAGE_Y = 17;
 	RuneSystem = new GUIComponent("RuneSystem", RuneSystem_default$1);
 	RuneSystem.render = () => RuneSystem_default$2;
 	RuneSystem.captureKeyEvents = true;
+	/**
+	* The window's state
+	*/
 	_state = {
 		tab: TAB.RUNESET,
 		lists: [
@@ -495731,6 +503246,7 @@ var init_RuneSystemEffects = __esmMin((() => {
 	init_SessionStorage();
 	init_RuneSystemManager();
 	init_RuneSystem$1();
+	/** The rune system window's reward effect: each reward step's place on the tablet, and its effect */
 	REWARD_PLACES = [
 		[712, 144],
 		[799, 169],
@@ -496366,7 +503882,7 @@ function onExitSuccess() {
 	MapRenderer.free();
 	SoundManager.stop();
 	BGM.stop();
-	__vitePreload(() => Promise.resolve().then(() => (init_GameEngine(), GameEngine_exports)).then((m) => m.default.reload()), void 0, import.meta.url);
+	__vitePreloadThunk(() => Promise.resolve().then(() => (init_GameEngine(), GameEngine_exports)).then((m) => () => m.default.reload()), void 0, import.meta.url);
 }
 /**
 * Try to return to char-server
@@ -496647,7 +504163,7 @@ function onConfigUpdate(type, val) {
 * Go back from map-server to char-server
 */
 function onRestart() {
-	__vitePreload(() => Promise.resolve().then(() => (init_CharEngine(), CharEngine_exports)).then((m) => m.default.reload(() => {
+	__vitePreloadThunk(() => Promise.resolve().then(() => (init_CharEngine(), CharEngine_exports)).then((m) => () => m.default.reload(() => {
 		cleanGameUI();
 		MapRenderer.free();
 		Renderer.stop();
@@ -496795,13 +504311,22 @@ var init_MapEngine = __esmMin((() => {
 	init_AgencyJoinRequest();
 	init_StatusChange();
 	init_preload_helper();
+	/**
+	* @type {string} mapname
+	*/
 	_mapName = "";
+	/**
+	* @type {boolean} is initialized
+	*/
 	_isInitialised = false;
 	_exiting = false;
 	_exitTimer = null;
 	snCounter = 0;
 	chatLines = 0;
 	packetMap = /* @__PURE__ */ new Map();
+	/**
+	* @namespace MapEngine
+	*/
 	MapEngine = class MapEngine {
 		/**
 		* @type {boolean} do we need to update UI versions?
@@ -497025,7 +504550,13 @@ var init_MapEngine = __esmMin((() => {
 			}
 		}
 	};
+	/**
+	* @type {number} walk timer
+	*/
 	_walkTimer = null;
+	/**
+	* @type {number} Last ground click tick (matches the client's left button click tick)
+	*/
 	_walkLastTick = 0;
 }));
 // src/UI/Components/PincodeWindow/PincodeWindow.html?raw
@@ -497193,6 +504724,9 @@ var init_PincodeWindow = __esmMin((() => {
 	init_PincodeWindow$2();
 	init_PincodeWindow$1();
 	init_Elements();
+	/**
+	* Pincode Window namespace
+	*/
 	PincodeWindow = new GUIComponent("PincodeWindow", PincodeWindow_default$1);
 	/**
 	* Render HTML
@@ -497484,6 +505018,9 @@ var init_PincodeWindow = __esmMin((() => {
 	};
 	PincodeWindow.mouseMode = GUIComponent.MouseMode.STOP;
 	PincodeWindow.needFocus = true;
+	/**
+	* Create component and export it
+	*/
 	PincodeWindow_default = UIManager.addComponent(PincodeWindow);
 }));
 // src/UI/Components/CharSelect/CharSelect/CharSelect.html?raw
@@ -499682,6 +507219,15 @@ var init_CharCreate = __esmMin((() => {
 var Player;
 var init_Player = __esmMin((() => {
 	init_Entity$1();
+	/**
+	* Player class
+	*
+	* Marker subclass of Entity for the local player character.
+	* Session.Entity is an instance of this class while playing.
+	*
+	* @class Player
+	* @extends {Entity}
+	*/
 	Player = class extends Entity {};
 }));
 // src/Engine/CharEngine.js
@@ -499690,7 +507236,7 @@ var CharEngine_exports = /* @__PURE__ */ __exportAll({ default: () => CharEngine
 * Request to go back to Login Window
 */
 function onExitRequest$1() {
-	__vitePreload(() => Promise.resolve().then(() => (init_LoginEngine(), LoginEngine_exports)).then((m) => m.default.reload()), void 0, import.meta.url);
+	__vitePreloadThunk(() => Promise.resolve().then(() => (init_LoginEngine(), LoginEngine_exports)).then((m) => () => m.default.reload()), void 0, import.meta.url);
 }
 /**
 * Server send character list chunk
@@ -500201,11 +507747,29 @@ var init_CharEngine = __esmMin((() => {
 	init_Player();
 	init_CashEmotion();
 	init_preload_helper();
+	/**
+	* @type {object} server data
+	*/
 	_server$1 = null;
+	/**
+	* @type {number} where to create character ?
+	*/
 	_creationSlot = 0;
+	/**
+	* @type {number} times attempted to provide pin code.
+	*/
 	_pincodeAttempts = 0;
+	/**
+	* @type {boolean} are we currently attempting to authenticate a pin code reset?
+	*/
 	_inAuthPincodeReset = false;
+	/**
+	* @type {boolean} are we resetting a pincode?
+	*/
 	_resettingPincode = false;
+	/**
+	* @type {boolean} are we creating a pincode?
+	*/
 	_creatingPincode = false;
 	CharEngine = class CharEngine {
 		static init(server) {
@@ -500288,6 +507852,9 @@ var init_WinList = __esmMin((() => {
 	init_Elements();
 	init_WinList$2();
 	init_WinList$1();
+	/**
+	* Create WinList namespace
+	*/
 	WinList = new GUIComponent("WinList", WinList_default$1);
 	WinList.render = () => WinList_default$2;
 	/**
@@ -500389,6 +507956,9 @@ var init_WinList = __esmMin((() => {
 		this.index = 0;
 	};
 	WinList.mouseMode = GUIComponent.MouseMode.STOP;
+	/**
+	* Create component based on view file and export it
+	*/
 	WinList_default = UIManager.addComponent(WinList);
 }));
 // src/Vendors/spark-md5.min.js
@@ -503069,6 +510639,20 @@ var require_rijndael_js = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 var import_rijndael_js, Rijndael;
 var init_Rijndael = __esmMin((() => {
 	import_rijndael_js = /* @__PURE__ */ __toESM(require_rijndael_js(), 1);
+	/**
+	* default key = [6, 169, 33, 64, 54, 184, 161, 91, 81, 46, 3, 213, 52, 18, 0, 6, 6, 169, 33, 64, 54, 184, 161, 91, 81, 46, 3, 213, 52, 18, 0, 6]
+	* default chain = [61, 175, 186, 66, 157, 158, 180, 48, 180, 34, 218, 128, 44, 159, 172, 65, 61, 175, 186, 66, 157, 158, 180, 48, 180, 34, 218, 128, 44, 159, 172, 65]
+	*
+	* bRO key = [6, 169, 33, 64, 54, 184, 161, 91, 81, 46, 3, 213, 52, 18, 0, 6, 61, 175, 186, 66, 157, 158, 180, 48]
+	* bRO chain = [61, 175, 186, 66, 157, 158, 180, 48, 180, 34, 218, 128, 44, 159, 172, 65, 1, 2, 4, 8, 16, 32, 128]
+	*
+	* ROla key = [6, 169, 33, 64, 54, 184, 161, 91, 81, 46, 3, 213, 52, 18, 0, 6, 6, 169, 33, 64, 54, 184, 161, 91, 81, 46, 3, 213, 52, 18, 0, 6]
+	* ROla chain = [61, 175, 186, 66, 157, 158, 180, 48, 180, 34, 218, 128, 44, 159, 172, 65, 61, 175, 186, 66, 157, 158, 180, 48, 180, 34, 218, 128, 44, 159, 172, 65]
+	*
+	* for general use (XX must be 16, 24 or 32):
+	* if you want to use a XX bytes key just get the first XX bytes of the default key
+	* if you want to use a XX bytes chain just get the first XX bytes of the default chain
+	*/
 	Rijndael = class {
 		/**
 		* Encrypt data
@@ -503201,6 +510785,13 @@ async function generate(secret, options = {}) {
 }
 var BASE32_ALPHABET, TOTP_default;
 var init_TOTP = __esmMin((() => {
+	/**
+	* Utils/TOTP.js
+	*
+	* RFC 6238 Time-Based One-Time Password (TOTP) generator using Web Crypto API (HMAC-SHA1).
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
 	BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 	TOTP_default = {
 		base32Decode,
@@ -503348,8 +510939,17 @@ var init_WinLoginOTP = __esmMin((() => {
 	init_Elements();
 	init_WinLoginOTP$2();
 	init_WinLoginOTP$1();
+	/**
+	* OTP input time limit in milliseconds (UILoginOTPWnd / CLoginMode: 60 seconds)
+	*/
 	OTP_TIMEOUT_MS = 6e4;
+	/**
+	* Button click sound ("버튼소리.wav" in CP949/latin1)
+	*/
 	BUTTON_SOUND = "¹öÆ°¼Ò¸®.wav";
+	/**
+	* Client message ids (MSGSTRINGID.h)
+	*/
 	MSI = {
 		MOTP: ["MSI_MOTP", 3254],
 		DESCRIPTION_1: ["MSI_OTPWND_DESCRIPTION_1", 3385],
@@ -503359,6 +510959,9 @@ var init_WinLoginOTP = __esmMin((() => {
 		OK: ["MSI_OK", 3384],
 		MUST_6_CHAR: ["MSI_OTP_MUST_6_CHAR", 1750]
 	};
+	/**
+	* Create WinLoginOTP component
+	*/
 	WinLoginOTP = new GUIComponent("WinLoginOTP", WinLoginOTP_default$1);
 	WinLoginOTP.render = () => WinLoginOTP_default$2;
 	/**
@@ -503474,6 +511077,9 @@ var init_WinLoginOTP = __esmMin((() => {
 	WinLoginOTP.onSubmitRequest = function onSubmitRequest() {};
 	WinLoginOTP.onCancelRequest = function onCancelRequest() {};
 	WinLoginOTP.onTimeout = function onTimeout() {};
+	/**
+	* Register component and export
+	*/
 	WinLoginOTP_default = UIManager.addComponent(WinLoginOTP);
 }));
 // src/UI/Components/WinLogin/WinLogin/WinLogin.html?raw
@@ -503525,6 +511131,10 @@ var init_ReplayTypes = __esmMin((() => {
 		QuestFlag: 23,
 		Navigation: 24
 	};
+	/**
+	* Sub-opcodes for Synthetic Replay Event Packets (Opcode 2222 / 0x08AE).
+	* Handled in CGameMode::ProcessReplayEventPacket (0xC4A5D0).
+	*/
 	ReplayEventSubOpCode = {
 		WINDOW_MOVE: 900,
 		ITEM_DESC: 901,
@@ -503859,6 +511469,9 @@ var init_ReplayTypes = __esmMin((() => {
 	};
 	ReplayOpCodeName = {};
 	for (const [name, code] of Object.entries(ReplayOpCodes)) ReplayOpCodeName[code] = name;
+	/**
+	* States of the Replay playback state machine.
+	*/
 	ReplayState = {
 		IDLE: "IDLE",
 		LOADING_REPLAY: "LOADING_REPLAY",
@@ -503869,6 +511482,9 @@ var init_ReplayTypes = __esmMin((() => {
 		PLAYING_PACKET_STREAM: "PLAYING_PACKET_STREAM",
 		REPLAY_FINISHED: "REPLAY_FINISHED"
 	};
+	/**
+	* Mapping from client UIWindow ID to GUIComponent name.
+	*/
 	WindowIdToComponent = {
 		0: "BasicInfo",
 		1: "ItemInfo",
@@ -505092,6 +512708,11 @@ var init_ReplayParser = __esmMin((() => {
 // src/Engine/Replay/ReplaySocket.js
 var ReplaySocket;
 var init_ReplaySocket = __esmMin((() => {
+	/**
+	* Engine/Replay/ReplaySocket.js
+	*
+	* Mock socket for feeding RRF packets into NetworkManager
+	*/
 	ReplaySocket = class {
 		constructor(host, port) {
 			this.host = host;
@@ -506252,7 +513873,7 @@ function onOtpTokenReceived(pkt) {
 * Go back to intro window
 */
 function onExitRequest() {
-	__vitePreload(() => Promise.resolve().then(() => (init_GameEngine(), GameEngine_exports)).then((GameEngine) => {
+	__vitePreloadThunk(() => Promise.resolve().then(() => (init_GameEngine(), GameEngine_exports)).then((GameEngine) => () => {
 		GameEngine.default.reload();
 	}), void 0, import.meta.url);
 }
@@ -506310,7 +513931,7 @@ function onConnectionAccepted(pkt) {
 	Network.setPing(() => {
 		Network.sendPacket(ping);
 	});
-	if (PacketVerManager_default.value >= 20170315 && SessionStorage_default.WebToken) __vitePreload(() => Promise.resolve().then(() => (init_ShortCut(), ShortCut_exports)).then((ShortCut) => {
+	if (PacketVerManager_default.value >= 20170315 && SessionStorage_default.WebToken) __vitePreloadThunk(() => Promise.resolve().then(() => (init_ShortCut(), ShortCut_exports)).then((ShortCut) => () => {
 		ShortCut.default.loadFromServer();
 	}), void 0, import.meta.url);
 }
@@ -506795,6 +514416,9 @@ var init_LoginEngine = __esmMin((() => {
 	init_WinLoginOTP();
 	init_WinLogin();
 	init_preload_helper();
+	/**
+	* Creating WinLoading
+	*/
 	WinLoading = WinPopup_default.clone("WinLoading");
 	WinLoading.init = function() {
 		Object.assign(this._host.style, {
@@ -506804,8 +514428,17 @@ var init_LoginEngine = __esmMin((() => {
 		this._shadow.querySelector(".text").textContent = DB.getMessage(121);
 	};
 	UIManager.addComponent(WinLoading);
+	/**
+	* @var {object} server object stored in clientinfo.xml
+	*/
 	_server = null;
+	/**
+	* @var {array} char-servers list
+	*/
 	_charServers = [];
+	/**
+	* @var {string} Stored username to send as ping
+	*/
 	_loginID = "";
 	LoginEngine = class LoginEngine {
 		/**
@@ -506912,6 +514545,18 @@ var init_Intro$1 = __esmMin((() => {
 // src/UI/Components/Intro/Particle.js
 var Particle;
 var init_Particle = __esmMin((() => {
+	/**
+	* UI/Components/Intro/Particles.js
+	*
+	* Manage Intro Particles
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*
+	* @author Vincent Thibault
+	*/
+	/**
+	* @Constructor
+	*/
 	Particle = class Particle {
 		constructor(width, height) {
 			this.rmax = 10;
@@ -507218,8 +514863,17 @@ function getSize(callback) {
 }
 var _fs, temporaryStorage, requestFileSystem, FileSystem_default;
 var init_FileSystem = __esmMin((() => {
+	/**
+	* @var {TemporaryStorage} compatibility
+	*/
 	temporaryStorage = navigator.temporaryStorage || navigator.webkitTemporaryStorage;
+	/**
+	* @var {RequestFileSystem} compatibility
+	*/
 	requestFileSystem = window.requestFileSystem || window.webkitRequestFileSystem;
+	/**
+	* Export
+	*/
 	FileSystem_default = {
 		cleanup: cleanUp,
 		getSize
@@ -507228,6 +514882,12 @@ var init_FileSystem = __esmMin((() => {
 // src/App/PreLoader.js
 var PRELOADER_CSS, PRELOADER_INNER_HTML, roInitSpinner;
 var init_PreLoader = __esmMin((() => {
+	/**
+	* App/PreLoader.js
+	*
+	* Manages the initial loading screen shown before the game engine is ready.
+	* Standalone module with no project imports to avoid circular dependencies.
+	*/
 	PRELOADER_CSS = `  
 	#ro-preloader {  
 		position: fixed;  
@@ -507413,12 +515073,18 @@ var init_Intro = __esmMin((() => {
 	init_Preferences();
 	init_FileSystem();
 	init_PreLoader();
+	/**
+	* Create Intro component
+	*/
 	Intro = new GUIComponent("Intro", Intro_default$1);
 	Intro.render = () => Intro_default$2;
 	/**
 	* @var {FileList}
 	*/
 	Intro.files = [];
+	/**
+	* @var {function} resize handler ref for cleanup
+	*/
 	_resizeHandler = null;
 	/**
 	* Manage Escape key to exit
@@ -507600,6 +515266,9 @@ var init_Intro = __esmMin((() => {
 	* Callback to be used externally
 	*/
 	Intro.onFilesSubmit = function OnFilesSubmit() {};
+	/**
+	* Store component and return it
+	*/
 	Intro_default = UIManager.addComponent(Intro);
 }));
 // src/Utils/ConsoleManager.js
@@ -507623,9 +515292,16 @@ function toggleConsole() {
 var _console, dummy, noConsole, ConsoleManager_default;
 var init_ConsoleManager = __esmMin((() => {
 	init_Configs();
+	/**
+	* Dummy function
+	*/
 	dummy = function() {
 		return true;
 	};
+	/**
+	* Disabled console object
+	* Has all the console functions for Function.prototype.apply() compatibility, but replaced with the dummy function
+	*/
 	noConsole = {
 		assert: dummy,
 		clear: dummy,
@@ -507650,6 +515326,9 @@ var init_ConsoleManager = __esmMin((() => {
 		trace: dummy,
 		warn: dummy
 	};
+	/**
+	* Export
+	*/
 	ConsoleManager_default = {
 		init: init$2,
 		toggle: toggleConsole
@@ -507841,8 +515520,17 @@ var init_GameEngine = __esmMin((() => {
 	init_ConsoleManager();
 	init_CodepageManager();
 	init_PreLoader();
+	/**
+	* @var {Array} Login server list
+	*/
 	_servers = [];
+	/**
+	* @var {server} the previously selected server (if set)
+	*/
 	_previous_server = void 0;
+	/**
+	* @var {boolean} is thread ready ? (fix)
+	*/
 	_thread_ready = false;
 	GameEngine = class GameEngine {
 		/**
@@ -507980,6 +515668,9 @@ var init_UIManager = __esmMin((() => {
 			document.head.appendChild(style);
 		}
 	})();
+	/**
+	* User Interface Manager
+	*/
 	UIManager = class {
 		/**
 		* Components cache
@@ -508051,7 +515742,7 @@ var init_UIManager = __esmMin((() => {
 				root.querySelector(".btns").appendChild(_createButton("ok", () => {
 					overlay.remove();
 					WinError.remove();
-					__vitePreload(() => Promise.resolve().then(() => (init_GameEngine(), GameEngine_exports)).then((m) => m.default.reload()), void 0, import.meta.url);
+					__vitePreloadThunk(() => Promise.resolve().then(() => (init_GameEngine(), GameEngine_exports)).then((m) => () => m.default.reload()), void 0, import.meta.url);
 				}));
 			};
 			WinError.onKeyDown = function OnKeyDown(event) {
@@ -508061,7 +515752,7 @@ var init_UIManager = __esmMin((() => {
 					case KEYS.ESCAPE:
 						overlay.remove();
 						this.remove();
-						__vitePreload(() => Promise.resolve().then(() => (init_GameEngine(), GameEngine_exports)).then((m) => m.default.reload()), void 0, import.meta.url);
+						__vitePreloadThunk(() => Promise.resolve().then(() => (init_GameEngine(), GameEngine_exports)).then((m) => () => m.default.reload()), void 0, import.meta.url);
 				}
 			};
 			overlay = _createOverlay();
@@ -508215,7 +515906,7 @@ function parseCharList(fp, end) {
 		const matches = [];
 		for (i = 0, count = knownSize.length; i < count; ++i) if (length % knownSize[i] === 0) matches.push(knownSize[i]);
 		if (matches.length !== 1) {
-			__vitePreload(() => Promise.resolve().then(() => (init_UIManager(), UIManager_exports)).then((UIManager) => {
+			__vitePreloadThunk(() => Promise.resolve().then(() => (init_UIManager(), UIManager_exports)).then((UIManager) => () => {
 				UIManager.default.showErrorBox("CHARACTER_INFO size error!! blockSize : \"" + blockSize + "\", list length: " + length + ", auto-detect...");
 			}), void 0, import.meta.url);
 			return out;
@@ -508319,7 +516010,14 @@ var init_PacketVerManager = __esmMin((() => {
 	init_Configs();
 	init_PacketLength();
 	init_preload_helper();
+	/**
+	* PACKETVER range
+	* @var integer
+	*/
 	_value = 0;
+	/**
+	* Export
+	*/
 	PacketVerManager_default = {
 		get value() {
 			return _value > 0 ? _value : window.ROConfig?.servers?.[0]?.packetver || window.ROConfig?.packetver || 0;
