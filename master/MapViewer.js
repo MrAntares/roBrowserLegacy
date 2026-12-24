@@ -246837,7 +246837,7 @@ function bitmap(parent, path, x, y) {
 * @param {'left'|'center'|'right'} [style.align] center: within `width` from x; right: ending at x
 * @param {number} [style.width]
 */
-function text$3(parent, x, y, str, style = {}) {
+function text$2(parent, x, y, str, style = {}) {
 	const el = document.createElement("span");
 	el.className = "t";
 	if (style.bold) el.classList.add("bold");
@@ -247129,15 +247129,15 @@ var init_Achievement$1 = __esmMin((() => {
 			bitmap(upper, "achievement_re/bg_upper.bmp", 0, 0);
 			if (!isTotal) {
 				bitmap(upper, "achievement_re/upper_trophy.bmp", 575, 3);
-				text$3(upper, 169, 11, DB.getMessage(MSI$18.THE_WHOLE));
-				text$3(upper, 169, 26, DB.getMessage(MSI$18.INCOMPLETE));
-				text$3(upper, 614, 15, this.tabLabel(this.group, this.sub), {
+				text$2(upper, 169, 11, DB.getMessage(MSI$18.THE_WHOLE));
+				text$2(upper, 169, 26, DB.getMessage(MSI$18.INCOMPLETE));
+				text$2(upper, 614, 15, this.tabLabel(this.group, this.sub), {
 					size: 11,
 					color: COLOR$10.UPPER
 				});
 				const completed = table.completedCount(this.group, this.sub, this.records());
 				const total = table.achievementCount(this.group, this.sub);
-				text$3(upper, 737, 15, `(${completed}/${total})`, {
+				text$2(upper, 737, 15, `(${completed}/${total})`, {
 					size: 11,
 					color: COLOR$10.UPPER,
 					align: "right"
@@ -247161,17 +247161,17 @@ var init_Achievement$1 = __esmMin((() => {
 			}
 			const current = Number(achievement.current_rank_points) || 0;
 			const next = Number(achievement.next_rank_points) || 0;
-			text$3(upper, 130, 13, `${current}/${next}`, {
+			text$2(upper, 130, 13, `${current}/${next}`, {
 				size: 11,
 				align: "right"
 			});
-			text$3(upper, 353, 6, String(Number(achievement.total_points) || 0), {
+			text$2(upper, 353, 6, String(Number(achievement.total_points) || 0), {
 				bold: true,
 				color: COLOR$10.UPPER,
 				align: "center",
 				width: 46
 			});
-			text$3(upper, 16, 19, String(Number(achievement.rank) || 0), {
+			text$2(upper, 16, 19, String(Number(achievement.rank) || 0), {
 				bold: true,
 				color: COLOR$10.LEVEL,
 				align: "center",
@@ -247221,7 +247221,7 @@ var init_Achievement$1 = __esmMin((() => {
 				const textY = y + Math.trunc((TAB$3.GROUP_HEIGHT - 14) / 2);
 				if (group === this.group) {
 					bitmap(layer, "achievement_re/tab_press.bmp", 0, y);
-					text$3(layer, 11, textY, name, {
+					text$2(layer, 11, textY, name, {
 						bold: true,
 						color: COLOR$10.TAB_SELECTED
 					});
@@ -247237,12 +247237,12 @@ var init_Achievement$1 = __esmMin((() => {
 							const hovered = group === this.hoverGroup && index === this.hoverSub;
 							bitmap(layer, `achievement_re/${hovered ? "tab_sub_over" : "tab_sub_out"}.bmp`, 0, subY);
 						}
-						text$3(layer, 26, subTextY, DB.getMessage(msg), { color: COLOR$10.TAB_SUB });
+						text$2(layer, 26, subTextY, DB.getMessage(msg), { color: COLOR$10.TAB_SUB });
 					});
 				} else {
 					const hovered = group === this.hoverGroup && this.hoverSub === -1;
 					bitmap(layer, `achievement_re/${hovered ? "tab_over" : "tab_out"}.bmp`, 0, y);
-					text$3(layer, 11, textY, name, {
+					text$2(layer, 11, textY, name, {
 						bold: true,
 						color: COLOR$10.TAB_GROUP
 					});
@@ -247327,22 +247327,22 @@ var init_Achievement$1 = __esmMin((() => {
 				bitmap(layer, `achievement_re/list_${completed ? "complete_" : ""}${pressed ? "press" : "out"}.bmp`, 0, y);
 				bitmap(layer, `achievement_re/icon_${info.iconName}.bmp`, 8, y + 3);
 				if (isTracked(id)) bitmap(layer, "achievement_re/list_pin.bmp", 8, y + 3);
-				text$3(layer, 53, y + 14, info.title, {
+				text$2(layer, 53, y + 14, info.title, {
 					bold: true,
 					color: COLOR$10.TEXT
 				});
-				text$3(layer, 258, y + 14, String(info.points).padStart(3, " "), {
+				text$2(layer, 258, y + 14, String(info.points).padStart(3, " "), {
 					bold: true,
 					color: COLOR$10.TEXT,
 					align: "center",
 					width: 40
 				});
-				text$3(layer, 10, y + 54, info.summaryText, { color: COLOR$10.TEXT });
+				text$2(layer, 10, y + 54, info.summaryText, { color: COLOR$10.TEXT });
 				if (completed) bitmap(layer, "achievement_re/badge_complete.bmp", 250, y + 5);
 				if (hasReward(info) && record.rewarded === 0) bitmap(layer, `achievement_re/list_rewardbox_${completed ? "not_receive" : "default"}.bmp`, 263, y + 49);
 				if (completed) {
 					const date = completionDate(record.completedAt);
-					text$3(layer, Math.trunc(276 - textWidth$1(date, 10) * .5), y + 55, date, {
+					text$2(layer, Math.trunc(276 - textWidth$1(date, 10) * .5), y + 55, date, {
 						size: 10,
 						color: COLOR$10.DATE,
 						outlined: true
@@ -247398,7 +247398,7 @@ var init_Achievement$1 = __esmMin((() => {
 			if (!info) return;
 			const record = findRecord(this.records(), this.viewId);
 			if (record.completed === 1) bitmap(view, "achievement_re/detail_stamp.bmp", 264, 3);
-			text$3(view, 15, 14, info.title, {
+			text$2(view, 15, 14, info.title, {
 				bold: true,
 				color: COLOR$10.TEXT
 			});
@@ -247479,7 +247479,7 @@ var init_Achievement$1 = __esmMin((() => {
 			});
 			parent.appendChild(el);
 			lines.slice(0, Math.trunc(height / TV_LINE_HEIGHT)).forEach((line, row) => {
-				text$3(el, 3, TV_LINE_HEIGHT * row + 4, line, {
+				text$2(el, 3, TV_LINE_HEIGHT * row + 4, line, {
 					color: style.color,
 					outlined: style.outlined
 				});
@@ -247576,11 +247576,11 @@ var init_Achievement$1 = __esmMin((() => {
 				total: table.achievementCount(index, -1)
 			});
 			const all = counts(0);
-			text$3(summary, 82, 27, DB.getMessage(MSI$18.TAB_TOTAL), {
+			text$2(summary, 82, 27, DB.getMessage(MSI$18.TAB_TOTAL), {
 				bold: true,
 				color: COLOR$10.TEXT
 			});
-			text$3(summary, 600, 28, `${all.completed}/${all.total}`, {
+			text$2(summary, 600, 28, `${all.completed}/${all.total}`, {
 				size: 11,
 				color: COLOR$10.DATE,
 				align: "right"
@@ -247590,18 +247590,18 @@ var init_Achievement$1 = __esmMin((() => {
 				const row = Math.trunc(index / 2) * 50;
 				const column = index % 2;
 				const count = counts(index + 1);
-				text$3(summary, column * 302 + 82, row + 107, DB.getMessage(ACHIEVEMENT_TABS[index + 1].msg), {
+				text$2(summary, column * 302 + 82, row + 107, DB.getMessage(ACHIEVEMENT_TABS[index + 1].msg), {
 					bold: true,
 					color: COLOR$10.TEXT
 				});
-				text$3(summary, column * 304 + 296, row + 108, `${count.completed}/${count.total}`, {
+				text$2(summary, column * 304 + 296, row + 108, `${count.completed}/${count.total}`, {
 					size: 11,
 					color: COLOR$10.DATE,
 					align: "right"
 				});
 				gauge(summary, column * 304 + 43, row + 123, 254, 10, GAUGE_BLUE, count.completed, count.total);
 			}
-			text$3(summary, 9, 292, DB.getMessage(MSI$18.RECENT_ACHIEVEMENT), {
+			text$2(summary, 9, 292, DB.getMessage(MSI$18.RECENT_ACHIEVEMENT), {
 				bold: true,
 				color: COLOR$10.RECENT
 			});
@@ -247612,13 +247612,13 @@ var init_Achievement$1 = __esmMin((() => {
 				const record = findRecord(records, id);
 				bitmap(summary, `achievement_re/icon_${info.iconName}.bmp`, offset + 18, 314);
 				bitmap(summary, "achievement_re/badge_complete.bmp", offset + 260, 316);
-				text$3(summary, offset + 283, 325, String(info.points), {
+				text$2(summary, offset + 283, 325, String(info.points), {
 					bold: true,
 					color: COLOR$10.TEXT
 				});
-				text$3(summary, offset + 19, 365, info.summaryText, { color: COLOR$10.DESCRIPTION });
+				text$2(summary, offset + 19, 365, info.summaryText, { color: COLOR$10.DESCRIPTION });
 				if (hasReward(info) && record.rewarded === 0) bitmap(summary, "achievement_re/list_rewardbox_not_receive.bmp", offset + 272, 360);
-				text$3(summary, offset + 257, 366, completionDate(record.completedAt), {
+				text$2(summary, offset + 257, 366, completionDate(record.completedAt), {
 					size: 10,
 					color: COLOR$10.DATE,
 					outlined: true
@@ -254518,7 +254518,7 @@ function contentsOf(tables, type) {
 	}
 	return null;
 }
-var GUIDE, GUIDE_FILES, GUIDE_FOLDER, JOB_LIST_FILES, AdventureGuideManager, text$2, GOOD, luaFunctions$1;
+var GUIDE, GUIDE_FILES, GUIDE_FOLDER, JOB_LIST_FILES, AdventureGuideManager, text$1, GOOD, luaFunctions$1;
 var init_AdventureGuideManager = __esmMin((() => {
 	init_Client();
 	init_CodepageManager();
@@ -254560,7 +254560,7 @@ var init_AdventureGuideManager = __esmMin((() => {
 		/** @type {Promise<boolean>|null} */
 		_loading: null
 	};
-	text$2 = (value) => luaString$3(value, AdventureGuideManager.textCharset);
+	text$1 = (value) => luaString$3(value, AdventureGuideManager.textCharset);
 	/** The client's functions push true and "good", or false and what went wrong: main() reads the first */
 	GOOD = true;
 	/**
@@ -254571,36 +254571,36 @@ var init_AdventureGuideManager = __esmMin((() => {
 		InsertIntro(...args) {
 			const [id, name, image, label] = args.slice(-4);
 			AdventureGuideManager.tables.introPage.title = luaString$3(image);
-			return insertGuideMenu(GUIDE.INTRO, luaInt$2(id), text$2(name), text$2(label));
+			return insertGuideMenu(GUIDE.INTRO, luaInt$2(id), text$1(name), text$1(label));
 		},
 		InsertIntroContents(...args) {
 			const [id, title, desc] = args.slice(-3);
 			tryEmplace(AdventureGuideManager.tables.introPage.texts, luaInt$2(id), {
-				first: text$2(title),
-				second: text$2(desc)
+				first: text$1(title),
+				second: text$1(desc)
 			});
 			return GOOD;
 		},
 		InsertEpisode(...args) {
 			const [id, name, label] = args.slice(-3);
-			return insertGuideMenu(GUIDE.EPISODE, luaInt$2(id), text$2(name), text$2(label));
+			return insertGuideMenu(GUIDE.EPISODE, luaInt$2(id), text$1(name), text$1(label));
 		},
 		InsertEpisodeSubMenu(...args) {
 			const [id, minLevel, maxLevel, questId, label] = args.slice(-5);
-			return insertSubMenu(GUIDE.EPISODE, luaInt$2(id), luaInt$2(minLevel), luaInt$2(maxLevel), luaInt$2(questId), text$2(label));
+			return insertSubMenu(GUIDE.EPISODE, luaInt$2(id), luaInt$2(minLevel), luaInt$2(maxLevel), luaInt$2(questId), text$1(label));
 		},
 		InsertEpisodeContents(...args) {
 			const [id, menu, minLevel, maxLevel, questId, flag, first, second] = args.slice(-8);
-			tryEmplace(mapped(AdventureGuideManager.tables.episodeContents, luaInt$2(menu)), luaInt$2(id), newContents(luaInt$2(minLevel), luaInt$2(maxLevel), luaInt$2(questId), luaFlag(flag), text$2(first), text$2(second)));
+			tryEmplace(mapped(AdventureGuideManager.tables.episodeContents, luaInt$2(menu)), luaInt$2(id), newContents(luaInt$2(minLevel), luaInt$2(maxLevel), luaInt$2(questId), luaFlag(flag), text$1(first), text$1(second)));
 			return GOOD;
 		},
 		InsertEpisodeReward(...args) {
 			const [id, value] = args.slice(-2);
-			return insertReward(AdventureGuideManager.tables.episodeContents, luaInt$2(id), text$2(value));
+			return insertReward(AdventureGuideManager.tables.episodeContents, luaInt$2(id), text$1(value));
 		},
 		InsertMonster(...args) {
 			const [id, name, label] = args.slice(-3);
-			return insertGuideMenu(GUIDE.MONSTER, luaInt$2(id), text$2(name), text$2(label));
+			return insertGuideMenu(GUIDE.MONSTER, luaInt$2(id), text$1(name), text$1(label));
 		},
 		InsertMonsterContents(...args) {
 			const [name, minLevel, maxLevel] = args.slice(-3);
@@ -254618,53 +254618,53 @@ var init_AdventureGuideManager = __esmMin((() => {
 			if (!episodes.length) return failed("Contents Empty");
 			const last = episodes[episodes.length - 1];
 			if (luaString$3(name) !== last.name) return failed(`[${luaString$3(name)}] cannot be find`);
-			last.values.push(text$2(value));
+			last.values.push(text$1(value));
 			return GOOD;
 		},
 		InsertQuest(...args) {
 			const [id, name, label] = args.slice(-3);
-			return insertGuideMenu(GUIDE.QUEST, luaInt$2(id), text$2(name), text$2(label));
+			return insertGuideMenu(GUIDE.QUEST, luaInt$2(id), text$1(name), text$1(label));
 		},
 		InsertQuestSubMenu(...args) {
 			const [id, minLevel, maxLevel, label] = args.slice(-4);
-			return insertSubMenu(GUIDE.QUEST, luaInt$2(id), luaInt$2(minLevel), luaInt$2(maxLevel), 0, text$2(label));
+			return insertSubMenu(GUIDE.QUEST, luaInt$2(id), luaInt$2(minLevel), luaInt$2(maxLevel), 0, text$1(label));
 		},
 		InsertQuestContents(...args) {
 			const [id, menu, minLevel, maxLevel, flag, first, second] = args.slice(-7);
-			tryEmplace(mapped(AdventureGuideManager.tables.questContents, luaInt$2(menu)), luaInt$2(id), newContents(luaInt$2(minLevel), luaInt$2(maxLevel), 0, luaFlag(flag), text$2(first), text$2(second)));
+			tryEmplace(mapped(AdventureGuideManager.tables.questContents, luaInt$2(menu)), luaInt$2(id), newContents(luaInt$2(minLevel), luaInt$2(maxLevel), 0, luaFlag(flag), text$1(first), text$1(second)));
 			return GOOD;
 		},
 		InsertQuestReward(...args) {
 			const [id, value] = args.slice(-2);
-			return insertReward(AdventureGuideManager.tables.questContents, luaInt$2(id), text$2(value));
+			return insertReward(AdventureGuideManager.tables.questContents, luaInt$2(id), text$1(value));
 		},
 		InsertDungeon(...args) {
 			const [id, name, label] = args.slice(-3);
-			return insertGuideMenu(GUIDE.DUNGEON, luaInt$2(id), text$2(name), text$2(label));
+			return insertGuideMenu(GUIDE.DUNGEON, luaInt$2(id), text$1(name), text$1(label));
 		},
 		InsertDungeonSubMenu(...args) {
 			const [id, minLevel, maxLevel, label] = args.slice(-4);
-			return insertSubMenu(GUIDE.DUNGEON, luaInt$2(id), luaInt$2(minLevel), luaInt$2(maxLevel), 0, text$2(label));
+			return insertSubMenu(GUIDE.DUNGEON, luaInt$2(id), luaInt$2(minLevel), luaInt$2(maxLevel), 0, text$1(label));
 		},
 		InsertDungeonContents(...args) {
 			const [id, menu, minLevel, maxLevel, flag, first, second] = args.slice(-7);
-			tryEmplace(mapped(AdventureGuideManager.tables.dungeonContents, luaInt$2(menu)), luaInt$2(id), newContents(luaInt$2(minLevel), luaInt$2(maxLevel), 0, luaFlag(flag), text$2(first), text$2(second)));
+			tryEmplace(mapped(AdventureGuideManager.tables.dungeonContents, luaInt$2(menu)), luaInt$2(id), newContents(luaInt$2(minLevel), luaInt$2(maxLevel), 0, luaFlag(flag), text$1(first), text$1(second)));
 			return GOOD;
 		},
 		InsertDungeonReward(...args) {
 			const [id, value] = args.slice(-2);
-			return insertReward(AdventureGuideManager.tables.dungeonContents, luaInt$2(id), text$2(value));
+			return insertReward(AdventureGuideManager.tables.dungeonContents, luaInt$2(id), text$1(value));
 		}
 	};
 	/** InsertWeapon* and InsertArmor*: the same, for types 5 and 6 */
 	for (const [prefix, type] of [["Weapon", GUIDE.ITEM], ["Armor", GUIDE.EQUIPMENT]]) {
 		luaFunctions$1["Insert" + prefix] = (...args) => {
 			const [id, name, label] = args.slice(-3);
-			return insertGuideMenu(type, luaInt$2(id), text$2(name), text$2(label));
+			return insertGuideMenu(type, luaInt$2(id), text$1(name), text$1(label));
 		};
 		luaFunctions$1["Insert" + prefix + "SubMenu"] = (...args) => {
 			const [id, minLevel, maxLevel, label] = args.slice(-4);
-			return insertSubMenu(type, luaInt$2(id), luaInt$2(minLevel), luaInt$2(maxLevel), 0, text$2(label));
+			return insertSubMenu(type, luaInt$2(id), luaInt$2(minLevel), luaInt$2(maxLevel), 0, text$1(label));
 		};
 		luaFunctions$1["Insert" + prefix + "Contents"] = (...args) => {
 			const [id, menu, minLevel, maxLevel, refine, enchant, grade, mapInfo] = args.slice(-8);
@@ -254674,14 +254674,14 @@ var init_AdventureGuideManager = __esmMin((() => {
 				thirdFlag: luaFlag(grade),
 				minLevel: luaInt$2(minLevel),
 				maxLevel: luaInt$2(maxLevel),
-				text: text$2(mapInfo),
+				text: text$1(mapInfo),
 				values: []
 			});
 			return GOOD;
 		};
 		luaFunctions$1["Insert" + prefix + "ObtainGuide"] = (...args) => {
 			const [id, value] = args.slice(-2);
-			return insertReward(entriesOf(type), luaInt$2(id), text$2(value));
+			return insertReward(entriesOf(type), luaInt$2(id), text$1(value));
 		};
 	}
 	/**
@@ -267992,7 +267992,7 @@ async function runFile(file, entry) {
 		lua.unmountFile(path);
 	}
 }
-function text$1(value) {
+function text(value) {
 	return value instanceof Uint8Array ? CodepageManager.decode(value) : String(value || "");
 }
 /**
@@ -268046,8 +268046,8 @@ function load$3() {
 			lua.doStringSync(COLLECT);
 			await runFile(PACKAGE_FILE, "main");
 			await runFile(SOLD_FILE, "LoadItemSoldTbl");
-			const calls = text$1(lua.doStringSync("return table.concat(__calls, \"\\1\")"));
-			const sold = text$1(lua.doStringSync("return table.concat(__sold, \",\")"));
+			const calls = text(lua.doStringSync("return table.concat(__calls, \"\\1\")"));
+			const sold = text(lua.doStringSync("return table.concat(__sold, \",\")"));
 			if (generation !== _generation$6) return false;
 			_packages = buildPackages(calls.split("").filter(Boolean).map((call) => {
 				const [packageId, group, itemId, probability, ...name] = call.split("");
@@ -284388,16 +284388,16 @@ function vcopy(v) {
 }
 /** a = b */
 function vset(a, b) {
-	a.x = f32$29(b.x);
-	a.y = f32$29(b.y);
-	a.z = f32$29(b.z);
+	a.x = f32$30(b.x);
+	a.y = f32$30(b.y);
+	a.z = f32$30(b.z);
 	return a;
 }
 /** a = { x, y, z } (the client's vector zeroing) */
 function vsetxyz(a, x, y, z) {
-	a.x = f32$29(x);
-	a.y = f32$29(y);
-	a.z = f32$29(z);
+	a.x = f32$30(x);
+	a.y = f32$30(y);
+	a.z = f32$30(z);
 	return a;
 }
 function makeArray(size, make) {
@@ -285334,7 +285334,7 @@ function CellCenterX(column) {
 function CellCenterZ(row) {
 	return Math.fround((row + .5) * 5);
 }
-var g_angleTables, g_sinTable, g_cosTable, g_identityMatrix, GetRadian, ClientSine, ClientCosine, f32$29, STRUCT_METHODS, STRUCT_INIT, SHARED_FIELDS, BYTE_SIZES, _prototypes, _constructors, _seed, _randSource, EMPTY_FRAME, EMPTY_ACTION, RenderObjectDefaults, g_updateTick, TT_EFFECT_ON_OFF, _engine, _particlePools, _classes, _functions, _standInPrototype, _resources, _pending$2, _missing, _resourceMgr, _viewport, _view, _cameraAngles, PROJECTION_SCALE, g_renderer, TextureHandle, _textureHandles, g_texMgr, MM_QUAKE$4, g_soundMgr, g_activeSkillEffects, _hotkeyScript, _hatEffectKey, g_cooldownOwner, _statusKeys, g_session, g_serviceOptions, _effectWindows, g_windowMgr, g_state, g_skillActionMgr, g_miniMapEffectMarkers, g_weatherEffect, g_effectMgr, _nobody, _cellRectangle, _scene, _inverseView, _camera, _gameMode, g_modeMgr, _planeCorners, _ez2strSource, _ez2strCount, _ez2strByName, _ez2strById, g_ez2strEffectMgr, g_cashEmotionMgr;
+var g_angleTables, g_sinTable, g_cosTable, g_identityMatrix, GetRadian, ClientSine, ClientCosine, f32$30, STRUCT_METHODS, STRUCT_INIT, SHARED_FIELDS, BYTE_SIZES, _prototypes, _constructors, _seed, _randSource, EMPTY_FRAME, EMPTY_ACTION, RenderObjectDefaults, g_updateTick, TT_EFFECT_ON_OFF, _engine, _particlePools, _classes, _functions, _standInPrototype, _resources, _pending$2, _missing, _resourceMgr, _viewport, _view, _cameraAngles, PROJECTION_SCALE, g_renderer, TextureHandle, _textureHandles, g_texMgr, MM_QUAKE$4, g_soundMgr, g_activeSkillEffects, _hotkeyScript, _hatEffectKey, g_cooldownOwner, _statusKeys, g_session, g_serviceOptions, _effectWindows, g_windowMgr, g_state, g_skillActionMgr, g_miniMapEffectMarkers, g_weatherEffect, g_effectMgr, _nobody, _cellRectangle, _scene, _inverseView, _camera, _gameMode, g_modeMgr, _planeCorners, _ez2strSource, _ez2strCount, _ez2strByName, _ez2strById, g_ez2strEffectMgr, g_cashEmotionMgr;
 var init_CppRuntime = __esmMin((() => {
 	init_ClientMath();
 	init_Structs_gen();
@@ -285477,7 +285477,7 @@ var init_CppRuntime = __esmMin((() => {
 			return this;
 		}
 	});
-	f32$29 = Math.fround;
+	f32$30 = Math.fround;
 	/** methods the converted code calls on struct values */
 	STRUCT_METHODS = {
 		CylinderSlice: { 
@@ -331428,7 +331428,7 @@ function launchToward(caster, target, effectId) {
 }
 /** the delay (ms) before a hit lands: the caster's attack motion at its speed, as the client's unsigned */
 function attackDelay(actor) {
-	return toUint32(f32$28(f32$28(actor.attackMotion * actor.render.speed) * 24));
+	return toUint32(f32$29(f32$29(actor.attackMotion * actor.render.speed) * 24));
 }
 /** a damage message's fields, all of them (ActorDamageMessage) */
 function fillMessage(message, caster, fields) {
@@ -331561,12 +331561,12 @@ function changeFurtherHit(message, skillId, previous) {
 		message.effectId = g_session.FindSkillFollowEffect(skillId);
 	}
 }
-var f32$28, DMG_ENDURE, DMG_SPLASH, DMG_SINGLE, DMG_MULTI_HIT, DMG_MULTI_HIT_ENDURE, DMG_CRITICAL, DMG_MULTI_HIT_CRITICAL, DMG_SPLASH_ENDURE, PLAYED_TYPES, MULTI_HIT_TYPES, REPEATED_TYPES, AM_SETPOS$7, AM_WILL_BE_ATTACKED$1, AM_SETCOUNT$4, AM_WILL_BE_ATTACK, AM_WILL_BE_ATTACKED2$1, AM_WILL_BE_ATTACKED2DASH$1, AM_ATTACKEDNOMOTION, AM_ATTACKED_CRITICAL, AM_ATTACKED_SKILL, AM_ATTACKEDNOMOTION_SKILL, AM_ATTACKED_MANYTIMES_CRITICAL, ST_ATTACK$4, ST_ATTACK2$2, SPRITE_ACTION_ATTACK2$1, SPRITE_ACTION_SKILL$1, MM_QUAKE$3, CAMERA_SHAKE_DEFAULT$2, TT_MIN_EFFECT_ON_OFF$8, NPC_MOB_TYPE, JT_ARCHER_SKELETON, JT_G_ARCHER_SKELETON, MAX_HIT_COUNT, SKILLS_WITHOUT_ACTION, NO_ARROW_SKILLS, SPLASH_EFFECT_SKILLS, CLOUD_KILLS, SPLASHES_WITHOUT_TARGET, KEEP_SPEED_SKILLS, KEEP_MOTION_SKILLS, SUMMON_SOUNDS, COMBO_FOLLOWS, HIT_EFFECTS, DAMAGE_ACTIONS, FIRST_MESSAGES, FOLLOW_EACH_HIT, SKILL_ANIMATION, CASTER_FRAMES, SkillMessageMethods;
+var f32$29, DMG_ENDURE, DMG_SPLASH, DMG_SINGLE, DMG_MULTI_HIT, DMG_MULTI_HIT_ENDURE, DMG_CRITICAL, DMG_MULTI_HIT_CRITICAL, DMG_SPLASH_ENDURE, PLAYED_TYPES, MULTI_HIT_TYPES, REPEATED_TYPES, AM_SETPOS$7, AM_WILL_BE_ATTACKED$1, AM_SETCOUNT$4, AM_WILL_BE_ATTACK, AM_WILL_BE_ATTACKED2$1, AM_WILL_BE_ATTACKED2DASH$1, AM_ATTACKEDNOMOTION, AM_ATTACKED_CRITICAL, AM_ATTACKED_SKILL, AM_ATTACKEDNOMOTION_SKILL, AM_ATTACKED_MANYTIMES_CRITICAL, ST_ATTACK$4, ST_ATTACK2$2, SPRITE_ACTION_ATTACK2$1, SPRITE_ACTION_SKILL$1, MM_QUAKE$3, CAMERA_SHAKE_DEFAULT$2, TT_MIN_EFFECT_ON_OFF$8, NPC_MOB_TYPE, JT_ARCHER_SKELETON, JT_G_ARCHER_SKELETON, MAX_HIT_COUNT, SKILLS_WITHOUT_ACTION, NO_ARROW_SKILLS, SPLASH_EFFECT_SKILLS, CLOUD_KILLS, SPLASHES_WITHOUT_TARGET, KEEP_SPEED_SKILLS, KEEP_MOTION_SKILLS, SUMMON_SOUNDS, COMBO_FOLLOWS, HIT_EFFECTS, DAMAGE_ACTIONS, FIRST_MESSAGES, FOLLOW_EACH_HIT, SKILL_ANIMATION, CASTER_FRAMES, SkillMessageMethods;
 var init_SkillMessage = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
 	init_SkillConst();
-	f32$28 = Math.fround;
+	f32$29 = Math.fround;
 	/** The damage types */
 	DMG_ENDURE = 4;
 	DMG_SPLASH = 5;
@@ -332026,16 +332026,16 @@ var init_SkillMessage = __esmMin((() => {
 			} else {
 				const player = mode.scene.player.render.position;
 				const own = this.render.position;
-				targetPos = vec3$3(f32$28(own.x - f32$28(player.x - own.x)), f32$28(own.y - f32$28(player.y - own.y)), f32$28(own.z - f32$28(player.z - own.z)));
+				targetPos = vec3$3(f32$29(own.x - f32$29(player.x - own.x)), f32$29(own.y - f32$29(player.y - own.y)), f32$29(own.z - f32$29(player.z - own.z)));
 			}
 			if (!MULTI_HIT_TYPES.has(type)) hitCount = 1;
 			if (NO_ARROW_SKILLS.has(skillId) || g_skillActionMgr.SuppressAttackSkillArrow(skillId)) this.SetArrowEffectSuppressed(1);
 			if (!PLAYED_TYPES.has(type)) return;
 			const message = makeStruct("ActorDamageMessage");
-			const motionScale = f32$28(f32$28(motionSpeed) / 288);
+			const motionScale = f32$29(f32$29(motionSpeed) / 288);
 			if (type === DMG_SPLASH || type === DMG_SPLASH_ENDURE) {
 				const endured = type === DMG_SPLASH_ENDURE;
-				if (!endured && (skillId === SkillConst_default.SC_STARTMARK || skillId === SkillConst_default.NPC_FATALMENACE)) this.SetAnimationSpeed(f32$28(f32$28(f32$28(attackSpeed) / 432) * 4));
+				if (!endured && (skillId === SkillConst_default.SC_STARTMARK || skillId === SkillConst_default.NPC_FATALMENACE)) this.SetAnimationSpeed(f32$29(f32$29(f32$29(attackSpeed) / 432) * 4));
 				g_session.PlaySkillEffect(skillId, hitCount, this, target);
 				if (target !== null) {
 					if (!this.IsSkillWithoutAction(skillId)) {
@@ -332076,7 +332076,7 @@ var init_SkillMessage = __esmMin((() => {
 			const player = vcopy(mode.scene.player.render.position);
 			if (skillId in SUMMON_SOUNDS) {
 				const own = this.render.position;
-				g_soundMgr.PlayWave(SUMMON_SOUNDS[skillId], f32$28(own.x - player.x), own.y, f32$28(own.z - player.z), 250, 40, 1, 0);
+				g_soundMgr.PlayWave(SUMMON_SOUNDS[skillId], f32$29(own.x - player.x), own.y, f32$29(own.z - player.z), 250, 40, 1, 0);
 			}
 			let delay = attackDelay(this);
 			if (this.GetEffectiveJob(-1) === JT_ARCHER_SKELETON || this.GetEffectiveJob(-1) === JT_G_ARCHER_SKELETON) delay = delay + 192 >>> 0;
@@ -335202,7 +335202,7 @@ function makePrimitive$2() {
 	return primitive;
 }
 function toRadians(degrees) {
-	return f32$27(f32$27(degrees / 180) * PI$23);
+	return f32$28(f32$28(degrees / 180) * PI$23);
 }
 function scaling(x, y, z) {
 	const m = new Matrix();
@@ -335232,9 +335232,9 @@ function transformPoint$7(m, point) {
 	const t = m.values;
 	const { x, y, z } = point;
 	return {
-		x: f32$27(f32$27(f32$27(f32$27(y * t[3]) + f32$27(x * t[0])) + f32$27(z * t[6])) + t[9]),
-		y: f32$27(f32$27(f32$27(f32$27(y * t[4]) + f32$27(x * t[1])) + f32$27(z * t[7])) + t[10]),
-		z: f32$27(f32$27(f32$27(f32$27(y * t[5]) + f32$27(x * t[2])) + f32$27(z * t[8])) + t[11])
+		x: f32$28(f32$28(f32$28(f32$28(y * t[3]) + f32$28(x * t[0])) + f32$28(z * t[6])) + t[9]),
+		y: f32$28(f32$28(f32$28(f32$28(y * t[4]) + f32$28(x * t[1])) + f32$28(z * t[7])) + t[10]),
+		z: f32$28(f32$28(f32$28(f32$28(y * t[5]) + f32$28(x * t[2])) + f32$28(z * t[8])) + t[11])
 	};
 }
 /**
@@ -335247,8 +335247,8 @@ function cellTexture(image, palette) {
 	if (surface) {
 		record.u0 = 0;
 		record.v0 = 0;
-		record.u1 = f32$27(surface.ImageWidth() / surface.TextureWidth());
-		record.v1 = f32$27(surface.ImageHeight() / surface.TextureHeight());
+		record.u1 = f32$28(surface.ImageWidth() / surface.TextureWidth());
+		record.v1 = f32$28(surface.ImageHeight() / surface.TextureHeight());
 		return [surface, record];
 	}
 	const atlas = g_renderer.atlas;
@@ -335259,8 +335259,8 @@ function cellTexture(image, palette) {
 * corners in the order their x and y run
 */
 function setClipCorners(vertices, transform) {
-	const u1 = f32$27(transform.us + transform.u);
-	const v1 = f32$27(transform.vs + transform.v);
+	const u1 = f32$28(transform.us + transform.u);
+	const v1 = f32$28(transform.vs + transform.v);
 	const [ax, ay] = [transform.ax, transform.ay];
 	const { u, v } = transform;
 	const xs = ax[1] > ax[0] ? [
@@ -335316,7 +335316,7 @@ function setClipCorners(vertices, transform) {
 }
 /** The clip's colour, its alpha times the particle's */
 function clipColor(transform, alpha) {
-	const a = toInt$1(f32$27(transform.crA * alpha));
+	const a = toInt$1(f32$28(transform.crA * alpha));
 	const [red, green, blue] = [
 		transform.crR,
 		transform.crG,
@@ -335329,9 +335329,9 @@ function transformPointXFirst(m, point) {
 	const t = m.values;
 	const { x, y, z } = point;
 	return {
-		x: f32$27(f32$27(f32$27(f32$27(x * t[0]) + f32$27(y * t[3])) + f32$27(z * t[6])) + t[9]),
-		y: f32$27(f32$27(f32$27(f32$27(x * t[1]) + f32$27(y * t[4])) + f32$27(z * t[7])) + t[10]),
-		z: f32$27(f32$27(f32$27(f32$27(x * t[2]) + f32$27(y * t[5])) + f32$27(z * t[8])) + t[11])
+		x: f32$28(f32$28(f32$28(f32$28(x * t[0]) + f32$28(y * t[3])) + f32$28(z * t[6])) + t[9]),
+		y: f32$28(f32$28(f32$28(f32$28(x * t[1]) + f32$28(y * t[4])) + f32$28(z * t[7])) + t[10]),
+		z: f32$28(f32$28(f32$28(f32$28(x * t[2]) + f32$28(y * t[5])) + f32$28(z * t[8])) + t[11])
 	};
 }
 /**
@@ -335351,38 +335351,38 @@ function moveTransform(transform, by, clip, elapsed) {
 		"v2",
 		"us2",
 		"vs2"
-	]) transform[field] = f32$27(transform[field] + by[field]);
-	for (let i = 0; i < 4; ++i) transform.ax[i] = f32$27(transform.ax[i] + by.ax[i]);
-	for (let i = 0; i < 4; ++i) transform.ay[i] = f32$27(transform.ay[i] + by.ay[i]);
+	]) transform[field] = f32$28(transform[field] + by[field]);
+	for (let i = 0; i < 4; ++i) transform.ax[i] = f32$28(transform.ax[i] + by.ax[i]);
+	for (let i = 0; i < 4; ++i) transform.ay[i] = f32$28(transform.ay[i] + by.ay[i]);
 	for (const field of [
 		"crR",
 		"crG",
 		"crB",
 		"crA",
 		"rz"
-	]) transform[field] = f32$27(transform[field] + by[field]);
+	]) transform[field] = f32$28(transform[field] + by[field]);
 	const count = clip.textureCount;
 	switch (by.anitype) {
 		case 1:
-			transform.aniframe = f32$27(transform.aniframe + by.aniframe);
+			transform.aniframe = f32$28(transform.aniframe + by.aniframe);
 			break;
 		case 2:
-			transform.aniframe = f32$27(transform.aniframe + by.anidelta);
-			if (transform.aniframe >= count) transform.aniframe = f32$27(count - 1);
+			transform.aniframe = f32$28(transform.aniframe + by.anidelta);
+			if (transform.aniframe >= count) transform.aniframe = f32$28(count - 1);
 			break;
 		case 3: {
-			const frame = f32$27(by.anidelta + transform.aniframe);
-			transform.aniframe = frame >= count ? f32$27(frame - f32$27(toInt$1(f32$27(frame / count)) * count)) : frame;
+			const frame = f32$28(by.anidelta + transform.aniframe);
+			transform.aniframe = frame >= count ? f32$28(frame - f32$28(toInt$1(f32$28(frame / count)) * count)) : frame;
 			break;
 		}
 		case 4: {
-			const frame = f32$27(transform.aniframe - by.anidelta);
-			transform.aniframe = frame < 0 ? f32$27(f32$27(frame - f32$27(count * 0)) + count) : frame;
+			const frame = f32$28(transform.aniframe - by.anidelta);
+			transform.aniframe = frame < 0 ? f32$28(f32$28(frame - f32$28(count * 0)) + count) : frame;
 			break;
 		}
 		case 5: {
 			const last = count - 1;
-			const frame = toInt$1(f32$27(f32$27(elapsed * by.anidelta) + transform.aniframe));
+			const frame = toInt$1(f32$28(f32$28(elapsed * by.anidelta) + transform.aniframe));
 			const bounce = toInt$1(frame / last);
 			transform.aniframe = bounce & 1 ? Math.imul(bounce + 1, last) - frame : frame - Math.imul(bounce, last);
 			break;
@@ -335515,7 +335515,7 @@ function createClouds(types, width, height) {
 function registerAllocator(id, Class) {
 	ALLOCATORS.set(id, Class);
 }
-var particleSerial, PI$23, TEXTURE_WAIT_MS, CParticle, CSpriteParticle, f32$27, CEZ2STRParticle, CMultiTexParticle, CEffect, hatAllocator, namedAllocator, CCloud, INDEXED_IDS, ALLOCATORS, CLIENT_EFFECT_IDS, effectLists;
+var particleSerial, PI$23, TEXTURE_WAIT_MS, CParticle, CSpriteParticle, f32$28, CEZ2STRParticle, CMultiTexParticle, CEffect, hatAllocator, namedAllocator, CCloud, INDEXED_IDS, ALLOCATORS, CLIENT_EFFECT_IDS, effectLists;
 var init_ClientEffect = __esmMin((() => {
 	init_CppRuntime();
 	init_RagEffectData();
@@ -335820,20 +335820,20 @@ var init_ClientEffect = __esmMin((() => {
 				if (this.renderOptions & 512) {
 					const channels = cell.colorChannels;
 					const unit = Math.fround(1 / 255);
-					const a = toInt$1(f32$27(f32$27(f32$27(this.alpha * unit) * f32$27(channels.alpha * unit)) * 255));
+					const a = toInt$1(f32$28(f32$28(f32$28(this.alpha * unit) * f32$28(channels.alpha * unit)) * 255));
 					const { red, green, blue } = channels;
 					const color = toUint32(((toUint8(a) << 8 | red) << 8 | green) << 8 | blue);
 					primitive.vertices.forEach((v) => v.diffuse = color);
 				}
-				const halfWidth = f32$27(image.width * .5);
-				const halfHeight = f32$27(image.height * .5);
+				const halfWidth = f32$28(image.width * .5);
+				const halfHeight = f32$28(image.height * .5);
 				const viewport = g_renderer.viewport;
-				const scaleX = f32$27(f32$27(scaleDistance.v * cell.scaleX) / f32$27(distance.v * viewport.scaleX));
-				const scaleY = f32$27(f32$27(scaleDistance.v * cell.scaleY) / f32$27(distance.v * viewport.scaleY));
+				const scaleX = f32$28(f32$28(scaleDistance.v * cell.scaleX) / f32$28(distance.v * viewport.scaleX));
+				const scaleY = f32$28(f32$28(scaleDistance.v * cell.scaleY) / f32$28(distance.v * viewport.scaleY));
 				const cellMatrix = composeAll([
-					scaling(f32$27(scaleX * halfWidth), f32$27(scaleY * halfHeight), 1),
+					scaling(f32$28(scaleX * halfWidth), f32$28(scaleY * halfHeight), 1),
 					zRotation(cell.rotation),
-					translate(f32$27(f32$27(cell.x + halfWidth) * scaleX), f32$27(f32$27(cell.y + halfHeight) * scaleY), 0)
+					translate(f32$28(f32$28(cell.x + halfWidth) * scaleX), f32$28(f32$28(cell.y + halfHeight) * scaleY), 0)
 				]);
 				const cellCorners = primitive.vertices.slice(0, 4).map((v) => transformPoint$7(cellMatrix, v));
 				const rotation = zRotation(this.angle);
@@ -335847,9 +335847,9 @@ var init_ClientEffect = __esmMin((() => {
 				]);
 				for (let v = 0; v < 4; ++v) g_renderer.Project(transformPoint$7(world, cellCorners[v]), view, primitive.vertices[v]);
 				this.shiftOnActor(primitive, scaleDistance.v);
-				const depthOffset = f32$27(f32$27(i * 9999999747378752e-21) + this.depthOffset);
+				const depthOffset = f32$28(f32$28(i * 9999999747378752e-21) + this.depthOffset);
 				if (depthOffset !== 0) for (const v of primitive.vertices.slice(0, 4)) {
-					v.rhw = f32$27(v.rhw + depthOffset);
+					v.rhw = f32$28(v.rhw + depthOffset);
 					v.z = RhwToDepth(v.rhw);
 				}
 				primitive.sourceBlend = 5;
@@ -335866,20 +335866,20 @@ var init_ClientEffect = __esmMin((() => {
 			if (actor.GetMonsterTransformJob() <= 0) {
 				if (this.applyActorExtent !== 0) {
 					const extent = actor.GetExtent(makeArray(2, () => 0));
-					offsetX = f32$27(offsetX + extent[0]);
-					offsetY = f32$27(offsetY + extent[1]);
+					offsetX = f32$28(offsetX + extent[0]);
+					offsetY = f32$28(offsetY + extent[1]);
 				}
-				if (this.applyActorLift !== 0) offsetY = f32$27(offsetY - f32$27(actor.render.hoverOffset));
+				if (this.applyActorLift !== 0) offsetY = f32$28(offsetY - f32$28(actor.render.hoverOffset));
 			}
-			offsetX = f32$27(offsetX * scaleDistance);
-			offsetY = f32$27(offsetY * scaleDistance);
+			offsetX = f32$28(offsetX * scaleDistance);
+			offsetY = f32$28(offsetY * scaleDistance);
 			for (const v of primitive.vertices.slice(0, 4)) {
-				v.x = f32$27(v.x + offsetX);
-				v.y = f32$27(v.y + offsetY);
+				v.x = f32$28(v.x + offsetX);
+				v.y = f32$28(v.y + offsetY);
 			}
 		}
 	};
-	f32$27 = Math.fround;
+	f32$28 = Math.fround;
 	/**
 	* A particle playing an EZ2 .str animation (TetraBall, Nyanggrass,
 	* the 4th-job classes). The client loads the .str at once; here the first Open starts the download, and
@@ -336178,20 +336178,20 @@ var init_ClientEffect = __esmMin((() => {
 				v: 0
 			});
 			g_renderer.Project(this.position, view, screen);
-			this.m_screen.x = f32$27(screen.x + x);
-			this.m_screen.y = f32$27(screen.y + y);
-			this.m_screen.z = f32$27(screen.z + z);
+			this.m_screen.x = f32$28(screen.x + x);
+			this.m_screen.y = f32$28(screen.y + y);
+			this.m_screen.z = f32$28(screen.z + z);
 			if (this.flags !== 517 && this.flags !== 549) return;
 			const viewport = g_renderer.viewport;
-			this.m_screen.x = f32$27(viewport.centerX + this.m_windowOffset.x);
-			const centerY = f32$27(viewport.centerY - f32$27(viewport.centerY * .20000000298023224));
-			this.m_screen.y = f32$27(centerY + this.m_windowOffset.y);
+			this.m_screen.x = f32$28(viewport.centerX + this.m_windowOffset.x);
+			const centerY = f32$28(viewport.centerY - f32$28(viewport.centerY * .20000000298023224));
+			this.m_screen.y = f32$28(centerY + this.m_windowOffset.y);
 			if (this.m_attachToWindow) {
 				const window = g_windowMgr.LookupWindow(this.m_windowId);
 				this.m_visible = !!window;
 				if (window) {
-					this.m_screen.x = f32$27(window.geometry.x + this.m_windowOffset.x);
-					this.m_screen.y = f32$27(window.geometry.y + this.m_windowOffset.y);
+					this.m_screen.x = f32$28(window.geometry.x + this.m_windowOffset.x);
+					this.m_screen.y = f32$28(window.geometry.y + this.m_windowOffset.y);
 				}
 			}
 		}
@@ -336217,10 +336217,10 @@ var init_ClientEffect = __esmMin((() => {
 		*/
 		clipPlacement(transform) {
 			const world = new Matrix();
-			world.MakeZRotation(toRadians(f32$27(transform.rz / 2.8444444444444)));
-			world.AppendTranslate(vec3$3(f32$27(transform.x - 320), f32$27(transform.y - 240), 0));
-			const scaleX = this.m_flipX ? f32$27(this.m_scale * -1) : this.m_scale;
-			const scaleY = this.m_flipY ? f32$27(this.m_scale * -1) : this.m_scale;
+			world.MakeZRotation(toRadians(f32$28(transform.rz / 2.8444444444444)));
+			world.AppendTranslate(vec3$3(f32$28(transform.x - 320), f32$28(transform.y - 240), 0));
+			const scaleX = this.m_flipX ? f32$28(this.m_scale * -1) : this.m_scale;
+			const scaleY = this.m_flipY ? f32$28(this.m_scale * -1) : this.m_scale;
 			world.AppendScale(scaleX, scaleY, 1);
 			return world;
 		}
@@ -336240,7 +336240,7 @@ var init_ClientEffect = __esmMin((() => {
 			combined.Compose(world, view);
 			for (const vertex of vertices.slice(0, 4)) {
 				g_renderer.Project(vec3$3(vertex.x, vertex.y, vertex.z), combined.values, vertex);
-				vertex.rhw = f32$27(vertex.rhw + this.depthOffset);
+				vertex.rhw = f32$28(vertex.rhw + this.depthOffset);
 				vertex.z = RhwToDepth(vertex.rhw);
 			}
 			this.submitClip(primitive, texture, transform);
@@ -336254,15 +336254,15 @@ var init_ClientEffect = __esmMin((() => {
 			const mode = g_modeMgr.GetGameMode();
 			const world = this.clipPlacement(transform);
 			world.AppendXRotation(toRadians(-90));
-			world.AppendYRotation(toRadians(f32$27(mode.camera.camera.yaw + this.m_angle)));
+			world.AppendYRotation(toRadians(f32$28(mode.camera.camera.yaw + this.m_angle)));
 			world.AppendTranslate(this.position);
 			for (const vertex of vertices.slice(0, 4)) {
 				const point = transformPoint$7(world, vertex);
-				point.y = f32$27(mode.scene.terrain.PlaneHeight(point.x, point.z) - 2);
-				if (this.m_groundHeight !== -1e3 && f32$27(point.y - this.m_groundHeight) > 5) point.y = this.m_groundHeight;
+				point.y = f32$28(mode.scene.terrain.PlaneHeight(point.x, point.z) - 2);
+				if (this.m_groundHeight !== -1e3 && f32$28(point.y - this.m_groundHeight) > 5) point.y = this.m_groundHeight;
 				this.m_groundHeight = point.y;
 				g_renderer.Project(point, view.values, vertex);
-				vertex.rhw = f32$27(vertex.rhw + this.depthOffset);
+				vertex.rhw = f32$28(vertex.rhw + this.depthOffset);
 				vertex.z = RhwToDepth(vertex.rhw);
 			}
 			this.submitClip(primitive, texture, transform);
@@ -336281,9 +336281,9 @@ var init_ClientEffect = __esmMin((() => {
 			const screenY = { v: 0 };
 			const rhw = { v: 0 };
 			g_renderer.ProjectViewport(this.position, view.values, screenX, screenY, rhw);
-			const angle = toRadians(f32$27(transform.rz / 2.8444444444444));
-			const sine = f32$27(Math.sin(angle));
-			const cosine = f32$27(Math.cos(angle));
+			const angle = toRadians(f32$28(transform.rz / 2.8444444444444));
+			const sine = f32$28(Math.sin(angle));
+			const cosine = f32$28(Math.cos(angle));
 			let scale = g_renderer.ScaleDistance(rhw.v);
 			if (this.m_followActor) {
 				const actor = FindRenderObject(this.m_actorId);
@@ -336297,44 +336297,44 @@ var init_ClientEffect = __esmMin((() => {
 			].includes(this.m_windowId)) scale = 1;
 			const screen = this.m_screen;
 			for (const v of vertices) {
-				const rotated = f32$27(f32$27(v.y * cosine) + f32$27(v.x * sine));
-				const dx = f32$27(f32$27(v.x * cosine) - f32$27(v.y * sine));
-				v.x = f32$27(f32$27(f32$27(dx + f32$27(transform.x - 320)) * scale) + screen.x);
-				const down = f32$27(f32$27(f32$27(transform.y - 240) + rotated) * scale);
+				const rotated = f32$28(f32$28(v.y * cosine) + f32$28(v.x * sine));
+				const dx = f32$28(f32$28(v.x * cosine) - f32$28(v.y * sine));
+				v.x = f32$28(f32$28(f32$28(dx + f32$28(transform.x - 320)) * scale) + screen.x);
+				const down = f32$28(f32$28(f32$28(transform.y - 240) + rotated) * scale);
 				if (g_session.IsScreenShakeActive()) {
-					const shake = f32$27(screenY.v - screen.y);
-					v.y = f32$27(f32$27(screen.y - down) + f32$27(shake + shake));
-				} else v.y = f32$27(down + screen.y);
+					const shake = f32$28(screenY.v - screen.y);
+					v.y = f32$28(f32$28(screen.y - down) + f32$28(shake + shake));
+				} else v.y = f32$28(down + screen.y);
 			}
 			for (const v of vertices) {
-				let x = f32$27(f32$27(v.x - screenX.v) * this.m_scale);
-				let y = f32$27(f32$27(v.y - screenY.v) * this.m_scale);
-				if (this.m_flipX) x = f32$27(x * -1);
-				if (this.m_flipY) y = f32$27(y * -1);
-				v.x = f32$27(x + screenX.v);
-				v.y = f32$27(y + screenY.v);
+				let x = f32$28(f32$28(v.x - screenX.v) * this.m_scale);
+				let y = f32$28(f32$28(v.y - screenY.v) * this.m_scale);
+				if (this.m_flipX) x = f32$28(x * -1);
+				if (this.m_flipY) y = f32$28(y * -1);
+				v.x = f32$28(x + screenX.v);
+				v.y = f32$28(y + screenY.v);
 			}
 			if (this.HasScreenRotation()) {
 				const rotation = this.GetScreenRotation(new Matrix());
 				for (const v of vertices) {
 					const turned = transformPointXFirst(rotation, {
-						x: f32$27(v.x - screenX.v),
-						y: f32$27(v.y - screenY.v),
+						x: f32$28(v.x - screenX.v),
+						y: f32$28(v.y - screenY.v),
 						z: 0
 					});
-					v.x = f32$27(turned.x + screenX.v);
-					v.y = f32$27(turned.y + screenY.v);
+					v.x = f32$28(turned.x + screenX.v);
+					v.y = f32$28(turned.y + screenY.v);
 				}
 			}
 			for (const v of vertices) {
-				v.x = f32$27(f32$27(this.m_shiftX + v.x) + this.m_screenShiftX);
-				v.y = f32$27(f32$27(f32$27(this.m_shiftY + v.y) - this.m_lift) - this.m_screenShiftY);
+				v.x = f32$28(f32$28(this.m_shiftX + v.x) + this.m_screenShiftX);
+				v.y = f32$28(f32$28(f32$28(this.m_shiftY + v.y) - this.m_lift) - this.m_screenShiftY);
 			}
 			const texture = this.clipTexture(clip, transform);
-			const depth = f32$27(index * 9999999747378752e-21);
+			const depth = f32$28(index * 9999999747378752e-21);
 			for (const v of vertices) {
 				v.z = 3102121991105378e-20;
-				v.rhw = f32$27(rhw.v - depth);
+				v.rhw = f32$28(rhw.v - depth);
 			}
 			this.submitClip(primitive, texture, transform);
 		}
@@ -336348,12 +336348,12 @@ var init_ClientEffect = __esmMin((() => {
 		* particle's), blended and textured as the clip's transform says
 		*/
 		submitClip(primitive, texture, transform) {
-			const scaleU = f32$27(texture.ImageWidth() / texture.TextureWidth());
-			const scaleV = f32$27(texture.ImageHeight() / texture.TextureHeight());
+			const scaleU = f32$28(texture.ImageWidth() / texture.TextureWidth());
+			const scaleV = f32$28(texture.ImageHeight() / texture.TextureHeight());
 			const color = clipColor(transform, this.m_alpha);
 			for (const v of primitive.vertices.slice(0, 4)) {
-				v.u = f32$27(scaleU * v.u);
-				v.v = f32$27(scaleV * v.v);
+				v.u = f32$28(scaleU * v.u);
+				v.v = f32$28(scaleV * v.v);
 				v.diffuse = color;
 				v.specular = 0xffffffff;
 			}
@@ -336367,7 +336367,7 @@ var init_ClientEffect = __esmMin((() => {
 		/** plays so much of the .str at once (its frames from 80 units up) */
 		Advance(amount) {
 			if (!this.m_res) return;
-			const count = toInt$1(f32$27(this.m_data.maximumFrame * amount));
+			const count = toInt$1(f32$28(this.m_data.maximumFrame * amount));
 			for (let i = 0; i < count; ++i) this.Process(0, -80, 0);
 		}
 	};
@@ -337650,7 +337650,7 @@ var init_MaxLevelAura = __esmMin((() => {
 // src/Renderer/Effects/Client/StrSkillEffects.js
 /** a particle lives while its life (seconds, 0: for ever) is not over */
 function isActive$2(particle) {
-	return particle.life === 0 || f32$26(particle.life * 60) > particle.elapsedFrames;
+	return particle.life === 0 || f32$27(particle.life * 60) > particle.elapsedFrames;
 }
 /** where a world point is on the screen */
 function screenOf$1(position) {
@@ -337661,45 +337661,45 @@ function screenOf$1(position) {
 }
 /** the length of b - a (float sums; the order of the first two squares does not change them) */
 function lengthBetween(a, b) {
-	const x = f32$26(b.x - a.x);
-	const y = f32$26(b.y - a.y);
-	const z = f32$26(b.z - a.z);
-	return f32$26(Math.sqrt(f32$26(f32$26(f32$26(x * x) + f32$26(y * y)) + f32$26(z * z))));
+	const x = f32$27(b.x - a.x);
+	const y = f32$27(b.y - a.y);
+	const z = f32$27(b.z - a.z);
+	return f32$27(Math.sqrt(f32$27(f32$27(f32$27(x * x) + f32$27(y * y)) + f32$27(z * z))));
 }
 /** a point into the camera's space, summed as the client does (x: x first; y and z: y first) */
 function toView(m, p) {
 	return {
-		x: f32$26(f32$26(f32$26(f32$26(p.x * m[0]) + f32$26(p.y * m[3])) + f32$26(p.z * m[6])) + m[9]),
-		y: f32$26(f32$26(f32$26(f32$26(p.y * m[4]) + f32$26(p.x * m[1])) + f32$26(p.z * m[7])) + m[10]),
-		z: f32$26(f32$26(f32$26(f32$26(p.y * m[5]) + f32$26(p.x * m[2])) + f32$26(p.z * m[8])) + m[11])
+		x: f32$27(f32$27(f32$27(f32$27(p.x * m[0]) + f32$27(p.y * m[3])) + f32$27(p.z * m[6])) + m[9]),
+		y: f32$27(f32$27(f32$27(f32$27(p.y * m[4]) + f32$27(p.x * m[1])) + f32$27(p.z * m[7])) + m[10]),
+		z: f32$27(f32$27(f32$27(f32$27(p.y * m[5]) + f32$27(p.x * m[2])) + f32$27(p.z * m[8])) + m[11])
 	};
 }
 /** a camera-space point back into the world, by the view's inverse (each axis y first) */
 function toWorld$1(m, p) {
 	return {
-		x: f32$26(f32$26(f32$26(f32$26(p.y * m[3]) + f32$26(p.x * m[0])) + f32$26(p.z * m[6])) + m[9]),
-		y: f32$26(f32$26(f32$26(f32$26(p.y * m[4]) + f32$26(p.x * m[1])) + f32$26(p.z * m[7])) + m[10]),
-		z: f32$26(f32$26(f32$26(f32$26(p.y * m[5]) + f32$26(p.x * m[2])) + f32$26(p.z * m[8])) + m[11])
+		x: f32$27(f32$27(f32$27(f32$27(p.y * m[3]) + f32$27(p.x * m[0])) + f32$27(p.z * m[6])) + m[9]),
+		y: f32$27(f32$27(f32$27(f32$27(p.y * m[4]) + f32$27(p.x * m[1])) + f32$27(p.z * m[7])) + m[10]),
+		z: f32$27(f32$27(f32$27(f32$27(p.y * m[5]) + f32$27(p.x * m[2])) + f32$27(p.z * m[8])) + m[11])
 	};
 }
 /** v by the matrix's rotation and translation (x, then y, then z, then the translation) */
 function transformPoint$6(m, v) {
 	return {
-		x: f32$26(f32$26(f32$26(f32$26(v.x * m[0]) + f32$26(v.y * m[3])) + f32$26(v.z * m[6])) + m[9]),
-		y: f32$26(f32$26(f32$26(f32$26(v.x * m[1]) + f32$26(v.y * m[4])) + f32$26(v.z * m[7])) + m[10]),
-		z: f32$26(f32$26(f32$26(f32$26(v.x * m[2]) + f32$26(v.y * m[5])) + f32$26(v.z * m[8])) + m[11])
+		x: f32$27(f32$27(f32$27(f32$27(v.x * m[0]) + f32$27(v.y * m[3])) + f32$27(v.z * m[6])) + m[9]),
+		y: f32$27(f32$27(f32$27(f32$27(v.x * m[1]) + f32$27(v.y * m[4])) + f32$27(v.z * m[7])) + m[10]),
+		z: f32$27(f32$27(f32$27(f32$27(v.x * m[2]) + f32$27(v.y * m[5])) + f32$27(v.z * m[8])) + m[11])
 	};
 }
 /** Chop Chop's ring (the client's ring of radius 3): the cells up to 3 out, but not the 3 by 3 around (0, 1) */
 function onClawRing(x, y) {
 	return Math.abs(x) <= 3 && Math.abs(y) <= 3 && !(Math.abs(x) <= 1 && y >= 0 && y <= 2);
 }
-var f32$26, PI$21, STR_FLAGS$4, CresciveBolt, Competentia, ChangeSizeEffect, GRASS_GRID, NyangGrass, FuumaShouaku, StormCannon, scaled$1, BezierArcThrow, ThunderingOrb, WindBomb, ChopChop;
+var f32$27, PI$21, STR_FLAGS$4, CresciveBolt, Competentia, ChangeSizeEffect, GRASS_GRID, NyangGrass, FuumaShouaku, StormCannon, scaled$1, BezierArcThrow, ThunderingOrb, WindBomb, ChopChop;
 var init_StrSkillEffects = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
 	init_CppRuntime();
-	f32$26 = Math.fround;
+	f32$27 = Math.fround;
 	/** pi as the client's float holds it */
 	PI$21 = 3.141592025756836;
 	/** a .str particle's flags: alpha blended (1), with depth (4) */
@@ -337716,15 +337716,15 @@ var init_StrSkillEffects = __esmMin((() => {
 		Open() {
 			const [fromX, fromY] = screenOf$1(this.position);
 			const [toX, toY] = screenOf$1(this.sourcePosition);
-			const dx = f32$26(toX - fromX);
-			const dy = f32$26(toY - fromY);
-			const length = f32$26(Math.sqrt(f32$26(f32$26(dy * dy) + f32$26(dx * dx))));
-			let angle = f32$26(f32$26(f32$26(Math.acos(f32$26(-dx / length))) / PI$21) * 180);
+			const dx = f32$27(toX - fromX);
+			const dy = f32$27(toY - fromY);
+			const length = f32$27(Math.sqrt(f32$27(f32$27(dy * dy) + f32$27(dx * dx))));
+			let angle = f32$27(f32$27(f32$27(Math.acos(f32$27(-dx / length))) / PI$21) * 180);
 			if (toY > fromY) angle = 360 - angle;
 			const bolt = CreateEZ2STRParticle(this.positionVector, STR_FLAGS$4);
 			if (bolt) {
 				bolt.Load("crescivebolt\\crescivebolt\\crescivebolt.str");
-				bolt.m_angle = f32$26(angle);
+				bolt.m_angle = f32$27(angle);
 				this.particle = bolt;
 			}
 			this.AddEvent(0, "effect\\WH_CRESCIVE_BOLT.wav", 0, 0);
@@ -337732,15 +337732,15 @@ var init_StrSkillEffects = __esmMin((() => {
 		IsAlive() {
 			const particle = this.particle;
 			if (!particle) return false;
-			return particle.life === 0 || particle.elapsedFrames < f32$26(particle.life * 60);
+			return particle.life === 0 || particle.elapsedFrames < f32$27(particle.life * 60);
 		}
 		OnProcess() {
 			const particle = this.particle;
 			if (!particle) return;
-			particle.position.x = f32$26(this.position[0] + 0);
-			particle.position.y = f32$26(this.position[1] - 3);
-			particle.position.z = f32$26(this.position[2] + 0);
-			const angle = f32$26(particle.m_angle);
+			particle.position.x = f32$27(this.position[0] + 0);
+			particle.position.y = f32$27(this.position[1] - 3);
+			particle.position.z = f32$27(this.position[2] + 0);
+			const angle = f32$27(particle.m_angle);
 			if (angle <= 90 || angle >= 270) particle.Process(0, -40, 0);
 			else particle.Process(0, 0, 0);
 		}
@@ -337848,9 +337848,9 @@ var init_StrSkillEffects = __esmMin((() => {
 				grass.rowIndex = 0;
 				grass.groupIndex = 1;
 				grass.m_loop = 1;
-				grass.position.x = f32$26((column - half) * 5 + origin.x);
+				grass.position.x = f32$27((column - half) * 5 + origin.x);
 				grass.position.y = origin.y;
-				grass.position.z = f32$26((row - half) * 5 + origin.z);
+				grass.position.z = f32$27((row - half) * 5 + origin.z);
 				grass.InitParticleQuad(grass.vertices);
 				grass.Open("su_nyanggrass\\su_nyanggrass.str");
 				this.particles.push(grass);
@@ -337894,16 +337894,16 @@ var init_StrSkillEffects = __esmMin((() => {
 			shuriken.Load("SHINKIRO_SHIRANUI\\SS_FUUMASHOUAKU\\fuumashouaku\\fuumashouaku.str");
 			const target = this.sourcePosition;
 			const origin = this.position;
-			const x = f32$26(target[0] - origin[0]);
-			const y = f32$26(target[1] - origin[1]);
-			const z = f32$26(target[2] - origin[2]);
-			const distance = f32$26(Math.sqrt(f32$26(f32$26(f32$26(y * y) + f32$26(x * x)) + f32$26(z * z))));
-			this.travelFrames = toInt$1(f32$26(distance * .5));
-			const scale = f32$26(1 / f32$26(Math.sqrt(f32$26(f32$26(f32$26(x * x) + f32$26(y * y)) + f32$26(z * z)))));
-			this.velocityX = f32$26(f32$26(scale * x) * 2);
-			this.velocityY = f32$26(f32$26(scale * y) * 2);
-			this.velocityZ = f32$26(f32$26(scale * z) * 2);
-			shuriken.m_angle = f32$26(ScreenAngle$1(origin, target));
+			const x = f32$27(target[0] - origin[0]);
+			const y = f32$27(target[1] - origin[1]);
+			const z = f32$27(target[2] - origin[2]);
+			const distance = f32$27(Math.sqrt(f32$27(f32$27(f32$27(y * y) + f32$27(x * x)) + f32$27(z * z))));
+			this.travelFrames = toInt$1(f32$27(distance * .5));
+			const scale = f32$27(1 / f32$27(Math.sqrt(f32$27(f32$27(f32$27(x * x) + f32$27(y * y)) + f32$27(z * z)))));
+			this.velocityX = f32$27(f32$27(scale * x) * 2);
+			this.velocityY = f32$27(f32$27(scale * y) * 2);
+			this.velocityZ = f32$27(f32$27(scale * z) * 2);
+			shuriken.m_angle = f32$27(ScreenAngle$1(origin, target));
 		}
 		IsAlive() {
 			return this.ActorExists();
@@ -337925,9 +337925,9 @@ var init_StrSkillEffects = __esmMin((() => {
 				} else if (this.second.m_frame === 1) this.frame = this.travelFrames;
 			} else if (this.first) {
 				const position = this.first.position;
-				position.x = f32$26(position.x + this.velocityX);
-				position.z = f32$26(position.z + this.velocityZ);
-				position.y = f32$26(position.y + this.velocityY);
+				position.x = f32$27(position.x + this.velocityX);
+				position.z = f32$27(position.z + this.velocityZ);
+				position.y = f32$27(position.y + this.velocityY);
 			}
 			this.first?.Process(0, 0, 0);
 			this.second?.Process(0, 0, 0);
@@ -337977,11 +337977,11 @@ var init_StrSkillEffects = __esmMin((() => {
 			}
 			const from = this.positionVector;
 			const to = this.sourcePositionVector;
-			const scale = f32$26(1 / lengthBetween(from, to));
+			const scale = f32$27(1 / lengthBetween(from, to));
 			this.direction = {
-				x: f32$26(scale * f32$26(to.x - from.x)),
-				y: f32$26(scale * f32$26(to.y - from.y)),
-				z: f32$26(scale * f32$26(to.z - from.z))
+				x: f32$27(scale * f32$27(to.x - from.x)),
+				y: f32$27(scale * f32$27(to.y - from.y)),
+				z: f32$27(scale * f32$27(to.z - from.z))
 			};
 			this.origin = {
 				x: from.x,
@@ -337997,18 +337997,18 @@ var init_StrSkillEffects = __esmMin((() => {
 			return this.baseAlpha > 0;
 		}
 		OnProcess() {
-			const speed = f32$26(this.speed);
+			const speed = f32$27(this.speed);
 			const at = this.positionVector;
-			at.x = f32$26(at.x + f32$26(speed * this.direction.x));
-			at.y = f32$26(at.y + f32$26(speed * this.direction.y));
-			at.z = f32$26(at.z + f32$26(speed * this.direction.z));
+			at.x = f32$27(at.x + f32$27(speed * this.direction.x));
+			at.y = f32$27(at.y + f32$27(speed * this.direction.y));
+			at.z = f32$27(at.z + f32$27(speed * this.direction.z));
 			this.positionVector = at;
 			if (lengthBetween(this.origin, at) > this.distance) this.baseAlpha = Math.max(this.baseAlpha - 10, 0);
 			for (const emitter of this.emitters) {
-				emitter.m_alpha = f32$26(this.baseAlpha / 255);
-				emitter.position.x = f32$26(this.position[0] - 1.5);
-				emitter.position.y = f32$26(this.position[1] - 17);
-				emitter.position.z = f32$26(this.position[2] + 0);
+				emitter.m_alpha = f32$27(this.baseAlpha / 255);
+				emitter.position.x = f32$27(this.position[0] - 1.5);
+				emitter.position.y = f32$27(this.position[1] - 17);
+				emitter.position.z = f32$27(this.position[2] + 0);
 				emitter.Process(0, 0, 0);
 			}
 		}
@@ -338022,9 +338022,9 @@ var init_StrSkillEffects = __esmMin((() => {
 		}
 	};
 	scaled$1 = (v, s) => ({
-		x: f32$26(v.x * s),
-		y: f32$26(v.y * s),
-		z: f32$26(v.z * s)
+		x: f32$27(v.x * s),
+		y: f32$27(v.y * s),
+		z: f32$27(v.z * s)
 	});
 	/**
 	* A .str thrown in an arc: a looping .str flying over 15 ticks (progress 1 down
@@ -338061,9 +338061,9 @@ var init_StrSkillEffects = __esmMin((() => {
 		/** the client keeps it as floats */
 		SetTarget(target) {
 			this.target = {
-				x: f32$26(target.x),
-				y: f32$26(target.y),
-				z: f32$26(target.z)
+				x: f32$27(target.x),
+				y: f32$27(target.y),
+				z: f32$27(target.z)
 			};
 		}
 		OnProcess() {
@@ -338077,38 +338077,38 @@ var init_StrSkillEffects = __esmMin((() => {
 			const view = frame.view.values;
 			const target = this.target;
 			const from = toView(view, actor.render.position);
-			const targetX = f32$26(f32$26(f32$26(f32$26(target.y * view[3]) + f32$26(target.x * view[0])) + f32$26(target.z * view[6])) + view[9]);
+			const targetX = f32$27(f32$27(f32$27(f32$27(target.y * view[3]) + f32$27(target.x * view[0])) + f32$27(target.z * view[6])) + view[9]);
 			const swing = new Matrix();
-			swing.MakeYRotation(f32$26(f32$26(targetX >= from.x ? 240 / 180 : 120 / 180) * PI$21));
-			from.y = f32$26(from.y - 10);
+			swing.MakeYRotation(f32$27(f32$27(targetX >= from.x ? 240 / 180 : 120 / 180) * PI$21));
+			from.y = f32$27(from.y - 10);
 			const control = toWorld$1(frame.inverse.values, from);
-			this.progress = f32$26(this.progress - .07000000029802322);
+			this.progress = f32$27(this.progress - .07000000029802322);
 			const delta = {
-				x: f32$26(target.x - control.x),
-				y: f32$26(target.y - control.y),
-				z: f32$26(target.z - control.z)
+				x: f32$27(target.x - control.x),
+				y: f32$27(target.y - control.y),
+				z: f32$27(target.z - control.z)
 			};
-			const lengthSquared = f32$26(f32$26(f32$26(delta.y * delta.y) + f32$26(delta.x * delta.x)) + f32$26(delta.z * delta.z));
-			const length = f32$26(Math.sqrt(lengthSquared));
-			const inverse = f32$26(1 / f32$26(Math.sqrt(lengthSquared)));
+			const lengthSquared = f32$27(f32$27(f32$27(delta.y * delta.y) + f32$27(delta.x * delta.x)) + f32$27(delta.z * delta.z));
+			const length = f32$27(Math.sqrt(lengthSquared));
+			const inverse = f32$27(1 / f32$27(Math.sqrt(lengthSquared)));
 			const turned = transformPoint$6(swing.values, {
-				x: f32$26(f32$26(delta.x * inverse) * length),
-				y: f32$26(f32$26(delta.y * inverse) * length),
-				z: f32$26(f32$26(delta.z * inverse) * length)
+				x: f32$27(f32$27(delta.x * inverse) * length),
+				y: f32$27(f32$27(delta.y * inverse) * length),
+				z: f32$27(f32$27(delta.z * inverse) * length)
 			});
 			const t = this.progress;
-			const u = f32$26(1 - t);
-			const first = scaled$1(target, f32$26(Math.pow(u, 2)));
-			const last = scaled$1(control, f32$26(Math.pow(t, 2)));
+			const u = f32$27(1 - t);
+			const first = scaled$1(target, f32$27(Math.pow(u, 2)));
+			const last = scaled$1(control, f32$27(Math.pow(t, 2)));
 			const middle = scaled$1({
-				x: f32$26(turned.x + target.x),
-				y: f32$26(turned.y + target.y),
-				z: f32$26(turned.z + target.z)
-			}, f32$26(f32$26(t + t) * u));
+				x: f32$27(turned.x + target.x),
+				y: f32$27(turned.y + target.y),
+				z: f32$27(turned.z + target.z)
+			}, f32$27(f32$27(t + t) * u));
 			const at = this.particle.position;
-			at.x = f32$26(f32$26(middle.x + last.x) + first.x);
-			at.y = f32$26(f32$26(middle.y + last.y) + first.y);
-			at.z = f32$26(f32$26(middle.z + last.z) + first.z);
+			at.x = f32$27(f32$27(middle.x + last.x) + first.x);
+			at.y = f32$27(f32$27(middle.y + last.y) + first.y);
+			at.z = f32$27(f32$27(middle.z + last.z) + first.z);
 			this.particle.Process(0, 0, 0);
 			if (this.progress <= 0) {
 				FreeParticle(this.particle);
@@ -338180,8 +338180,8 @@ var init_StrSkillEffects = __esmMin((() => {
 				y = positiveY ? y : -y;
 			} while (!onClawRing(x, y));
 			mark.Load("DRUID\\KR_CHOP_CHOP\\chop_chop\\chop_chop.str");
-			mark.offset.x = f32$26(x * 5);
-			mark.offset.y = f32$26(y * 5);
+			mark.offset.x = f32$27(x * 5);
+			mark.offset.y = f32$27(y * 5);
 			mark.offset.z = 0;
 			mark.m_angle = Math.max(rand$3() % 360, 0);
 			this.particles.push(mark);
@@ -338190,11 +338190,11 @@ var init_StrSkillEffects = __esmMin((() => {
 		place(mark) {
 			const frame = g_modeMgr.GetGameMode().camera.frame;
 			const at = transformPoint$6(frame.view.values, this.positionVector);
-			at.x = f32$26(at.x + this.offsetX);
-			at.y = f32$26(at.y - this.offsetY);
-			at.x = f32$26(at.x + mark.offset.x);
-			at.y = f32$26(at.y + mark.offset.y);
-			at.z = f32$26(at.z + mark.offset.z);
+			at.x = f32$27(at.x + this.offsetX);
+			at.y = f32$27(at.y - this.offsetY);
+			at.x = f32$27(at.x + mark.offset.x);
+			at.y = f32$27(at.y + mark.offset.y);
+			at.z = f32$27(at.z + mark.offset.z);
 			const position = transformPoint$6(frame.inverse.values, at);
 			mark.position.x = position.x;
 			mark.position.y = position.y;
@@ -338264,14 +338264,14 @@ function tag$1(particle, id, column, row) {
 }
 /** a texture's image over its texture's size, split in `parts` (u, v) */
 function imageSteps(texture, parts) {
-	return [f32$25(f32$25(texture.ImageWidth() / texture.TextureWidth()) / parts), f32$25(f32$25(texture.ImageHeight() / texture.TextureHeight()) / parts)];
+	return [f32$26(f32$26(texture.ImageWidth() / texture.TextureWidth()) / parts), f32$26(f32$26(texture.ImageHeight() / texture.TextureHeight()) / parts)];
 }
-var f32$25, PI$20, QUAD_FLAGS$1, ZENKAI_TEXTURES, SquareRange, CellRange, BIND_TRAP_STEPS, BindTrap, EvilLand, CommonFloor;
+var f32$26, PI$20, QUAD_FLAGS$1, ZENKAI_TEXTURES, SquareRange, CellRange, BIND_TRAP_STEPS, BindTrap, EvilLand, CommonFloor;
 var init_GroundRangeEffects = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
 	init_CppRuntime();
-	f32$25 = Math.fround;
+	f32$26 = Math.fround;
 	/** pi as the client's float holds it */
 	PI$20 = 3.141592025756836;
 	/** a quad particle's flags: alpha blended (1), with depth (4) */
@@ -338302,7 +338302,7 @@ var init_GroundRangeEffects = __esmMin((() => {
 			quad.alpha = 255;
 			quad.SetColor(255, 255, 255);
 			quad.SetTexture("effect\\SquareRange.tga");
-			quad.scale = f32$25(this.size * 2.5);
+			quad.scale = f32$26(this.size * 2.5);
 			if (kagehumi) {
 				this.effectLifetime = 300;
 				quad.SetColor(92, 92, 92);
@@ -338319,7 +338319,7 @@ var init_GroundRangeEffects = __esmMin((() => {
 				quad.position.y = this.position[1];
 				quad.position.z = this.position[2];
 				if (this.resize) {
-					quad.scale = f32$25(this.size * 2.5);
+					quad.scale = f32$26(this.size * 2.5);
 					this.resize = 0;
 				}
 				const flat = identity();
@@ -338366,13 +338366,13 @@ var init_GroundRangeEffects = __esmMin((() => {
 		OnProcess() {
 			const mode = g_modeMgr.GetGameMode();
 			for (const quad of this.particles) {
-				const x = f32$25(f32$25(quad.columnIndex * this.cellSize) + this.position[0]);
-				const z = f32$25(f32$25(quad.rowIndex * this.cellSize) + this.position[2]);
+				const x = f32$26(f32$26(quad.columnIndex * this.cellSize) + this.position[0]);
+				const z = f32$26(f32$26(quad.rowIndex * this.cellSize) + this.position[2]);
 				quad.position.x = x;
-				quad.position.y = f32$25(mode.scene.terrain.Height(x, z) - 1.2000000476837158);
+				quad.position.y = f32$26(mode.scene.terrain.Height(x, z) - 1.2000000476837158);
 				quad.position.z = z;
 				const facing = identity();
-				facing.MakeXRotation(f32$25(f32$25(mode.camera.camera.pitch / 180) * PI$20));
+				facing.MakeXRotation(f32$26(f32$26(mode.camera.camera.pitch / 180) * PI$20));
 				facing.AppendXRotation(PI$20);
 				scaledThen$1(quad, facing);
 				++quad.elapsedFrames;
@@ -338429,7 +338429,7 @@ var init_GroundRangeEffects = __esmMin((() => {
 			quad.alpha = 255;
 			quad.angle = 0;
 			quad.phaseParameter = 0;
-			quad.scale = f32$25(f32$25(step * 6) + 9);
+			quad.scale = f32$26(f32$26(step * 6) + 9);
 			quad.InitParticleQuad(quad.vertices);
 			this.particles.push(quad);
 		}
@@ -338444,7 +338444,7 @@ var init_GroundRangeEffects = __esmMin((() => {
 				quad.position.z = this.position[2];
 				const flat = identity();
 				flat.MakeXRotation(1.570796012878418);
-				flat.AppendYRotation(f32$25(f32$25(yaw / -180) * PI$20));
+				flat.AppendYRotation(f32$26(f32$26(yaw / -180) * PI$20));
 				scaledThen$1(quad, flat);
 				++quad.elapsedFrames;
 			}
@@ -338488,10 +338488,10 @@ var init_GroundRangeEffects = __esmMin((() => {
 					[column, row + 1],
 					[column + 1, row + 1]
 				].forEach(([u, v], i) => {
-					cell.uv1[i][0] = f32$25(u * groundU);
-					cell.uv1[i][1] = f32$25(v * groundV);
-					cell.uv2[i][0] = f32$25(u * alphaU);
-					cell.uv2[i][1] = f32$25(v * alphaV);
+					cell.uv1[i][0] = f32$26(u * groundU);
+					cell.uv1[i][1] = f32$26(v * groundV);
+					cell.uv2[i][0] = f32$26(u * alphaU);
+					cell.uv2[i][1] = f32$26(v * alphaV);
 				});
 				cell.AllocateVertices(4);
 				this.particles.push(cell);
@@ -338501,7 +338501,7 @@ var init_GroundRangeEffects = __esmMin((() => {
 			return this.ActorExists();
 		}
 		OnProcess() {
-			for (const cell of this.particles) cell.offsetV = f32$25(cell.offsetV + .0010000000474974513);
+			for (const cell of this.particles) cell.offsetV = f32$26(cell.offsetV + .0010000000474974513);
 		}
 		Render() {
 			const mode = g_modeMgr.GetGameMode();
@@ -338557,7 +338557,7 @@ var init_GroundRangeEffects = __esmMin((() => {
 				quad.position.z = this.position[2];
 				quad.scale = this.scaleParameter;
 				quad.angle = this.baseAngle;
-				quad.phaseParameter = toInt$1(f32$25(quad.rowIndex * this.rotationParameter));
+				quad.phaseParameter = toInt$1(f32$26(quad.rowIndex * this.rotationParameter));
 				quad.alpha = this.baseAlpha;
 				quad.sourceBlend = 5;
 				quad.destinationBlend = 7;
@@ -338573,12 +338573,12 @@ var init_GroundRangeEffects = __esmMin((() => {
 				quad.position.x = this.position[0];
 				quad.position.y = this.position[1];
 				quad.position.z = this.position[2];
-				let angle = toInt$1(f32$25(quad.speedParameter + quad.angle));
+				let angle = toInt$1(f32$26(quad.speedParameter + quad.angle));
 				if (angle >= 360) angle -= 360;
 				else if (angle < 0) angle += 360;
 				quad.angle = angle;
 				const flat = identity();
-				flat.MakeZRotation(f32$25(f32$25(angle / 180) * PI$20));
+				flat.MakeZRotation(f32$26(f32$26(angle / 180) * PI$20));
 				flat.AppendXRotation(1.570796012878418);
 				scaledThen$1(quad, flat);
 				++quad.elapsedFrames;
@@ -338601,7 +338601,7 @@ var init_GroundRangeEffects = __esmMin((() => {
 // src/Renderer/Effects/Client/ActorQuadEffects.js
 /** degrees of the camera to the client's float radians */
 function radians$4(degrees) {
-	return f32$24(f32$24(degrees / 180) * PI$19);
+	return f32$25(f32$25(degrees / 180) * PI$19);
 }
 function tag(particle, id) {
 	particle.effectId = id;
@@ -338620,9 +338620,9 @@ function scaledThen(particle, rotation) {
 /** v by the matrix's rotation and translation (x, then y, then z, then the translation, summed in that order) */
 function transformPoint$5(v, m) {
 	return {
-		x: f32$24(f32$24(f32$24(f32$24(v.x * m[0]) + f32$24(v.y * m[3])) + f32$24(v.z * m[6])) + m[9]),
-		y: f32$24(f32$24(f32$24(f32$24(v.x * m[1]) + f32$24(v.y * m[4])) + f32$24(v.z * m[7])) + m[10]),
-		z: f32$24(f32$24(f32$24(f32$24(v.x * m[2]) + f32$24(v.y * m[5])) + f32$24(v.z * m[8])) + m[11])
+		x: f32$25(f32$25(f32$25(f32$25(v.x * m[0]) + f32$25(v.y * m[3])) + f32$25(v.z * m[6])) + m[9]),
+		y: f32$25(f32$25(f32$25(f32$25(v.x * m[1]) + f32$25(v.y * m[4])) + f32$25(v.z * m[7])) + m[10]),
+		z: f32$25(f32$25(f32$25(f32$25(v.x * m[2]) + f32$25(v.y * m[5])) + f32$25(v.z * m[8])) + m[11])
 	};
 }
 /** the texture of a stance's quad: by id, or (the universe stance) sun, moon, star in turn */
@@ -338677,12 +338677,12 @@ function styleOrb(orb, id) {
 			orb.destinationBlend = 6;
 	}
 }
-var f32$24, PI$19, STANCE_TEXTURES, SunStance, SoulUnity, RotateItem, SOUL_GROUPS, SoulCollect, CherryBlossom, EnergyOrb;
+var f32$25, PI$19, STANCE_TEXTURES, SunStance, SoulUnity, RotateItem, SOUL_GROUPS, SoulCollect, CherryBlossom, EnergyOrb;
 var init_ActorQuadEffects = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
 	init_CppRuntime();
-	f32$24 = Math.fround;
+	f32$25 = Math.fround;
 	/** pi as the client's float holds it */
 	PI$19 = 3.141592025756836;
 	STANCE_TEXTURES = {
@@ -338704,7 +338704,7 @@ var init_ActorQuadEffects = __esmMin((() => {
 				tag(quad, this.id);
 				quad.alpha = 255;
 				quad.scale = 3;
-				quad.animationParameter = f32$24(index * 2.0943946838378906);
+				quad.animationParameter = f32$25(index * 2.0943946838378906);
 				quad.InitParticleQuad(quad.vertices);
 				this.particles.push(quad);
 			}
@@ -338718,11 +338718,11 @@ var init_ActorQuadEffects = __esmMin((() => {
 				const tilt = new Matrix();
 				tilt.MakeXRotation(radians$4(camera.pitch));
 				assignStruct(quad.transform, scaledThen(quad, tilt));
-				quad.animationParameter = f32$24(quad.animationParameter + .019999999552965164);
+				quad.animationParameter = f32$25(quad.animationParameter + .019999999552965164);
 				const angle = quad.animationParameter;
-				quad.position.z = f32$24(f32$24(f32$24(Math.cos(angle)) * 8) + this.position[2]);
-				quad.position.y = f32$24(this.position[1] - 10);
-				quad.position.x = f32$24(f32$24(f32$24(Math.sin(angle)) * 8) + this.position[0]);
+				quad.position.z = f32$25(f32$25(f32$25(Math.cos(angle)) * 8) + this.position[2]);
+				quad.position.y = f32$25(this.position[1] - 10);
+				quad.position.x = f32$25(f32$25(f32$25(Math.sin(angle)) * 8) + this.position[0]);
 			}
 		}
 		Render() {
@@ -338770,7 +338770,7 @@ var init_ActorQuadEffects = __esmMin((() => {
 					z: 0
 				}, this.facing().values);
 				const place = new Matrix();
-				place.MakeTranslate(f32$24(turned.x + this.position[0]), f32$24(turned.y + this.position[1]), f32$24(turned.z + this.position[2]));
+				place.MakeTranslate(f32$25(turned.x + this.position[0]), f32$25(turned.y + this.position[1]), f32$25(turned.z + this.position[2]));
 				const result = new Matrix();
 				result.Compose(scaledThen(quad, this.facing()), place);
 				assignStruct(quad.transform, result);
@@ -338783,10 +338783,10 @@ var init_ActorQuadEffects = __esmMin((() => {
 				if (!texture) continue;
 				const width = texture.TextureWidth();
 				const height = texture.TextureHeight();
-				const left = f32$24(g_textureOffsetX / width);
-				const right = f32$24(f32$24(texture.Width() + g_textureOffsetX) / width);
-				const top = f32$24(g_textureOffsetY / height);
-				const bottom = f32$24(f32$24(texture.Height() + g_textureOffsetY) / height);
+				const left = f32$25(g_textureOffsetX / width);
+				const right = f32$25(f32$25(texture.Width() + g_textureOffsetX) / width);
+				const top = f32$25(g_textureOffsetY / height);
+				const bottom = f32$25(f32$25(texture.Height() + g_textureOffsetY) / height);
 				quad.Render(1, bottom, top, left, right, 0, 1);
 			}
 		}
@@ -338833,11 +338833,11 @@ var init_ActorQuadEffects = __esmMin((() => {
 		/** the first quad leads (and turns the character, but for Huumaranka); each other one trails the last */
 		turn(quad) {
 			if (quad.columnIndex === 0) {
-				const step = f32$24(quad.speedParameter * 45);
-				quad.angle = toInt$1(f32$24(step + quad.angle)) % 360;
+				const step = f32$25(quad.speedParameter * 45);
+				quad.angle = toInt$1(f32$25(step + quad.angle)) % 360;
 				if (this.id !== EF.EF_ROTATE_HUUMARANKA) {
 					const owner = FindRenderObject(this.actor);
-					if (owner) owner.render.angle = toInt$1(f32$24(step + owner.render.angle)) % 360;
+					if (owner) owner.render.angle = toInt$1(f32$25(step + owner.render.angle)) % 360;
 				}
 			} else {
 				this.alpha -= quad.columnIndex !== 1 ? 25 : 150;
@@ -338854,15 +338854,15 @@ var init_ActorQuadEffects = __esmMin((() => {
 					this.turn(quad);
 					const index = toInt$1(quad.angle);
 					const radius = quad.animationParameter;
-					quad.offset.x = f32$24(radius * g_angleTables[1508 + index]);
+					quad.offset.x = f32$25(radius * g_angleTables[1508 + index]);
 					quad.offset.y = -8;
-					quad.offset.z = f32$24(radius * g_angleTables[786 + index]);
-					this.angle = toInt$1(f32$24(quad.angle - 5)) % 360;
+					quad.offset.z = f32$25(radius * g_angleTables[786 + index]);
+					this.angle = toInt$1(f32$25(quad.angle - 5)) % 360;
 					this.alpha = quad.alpha;
 					if (quad.alpha > 0) {
 						const facing = new Matrix();
 						facing.MakeXRotation(radians$4(g_modeMgr.GetGameMode().camera.camera.pitch));
-						facing.AppendYRotation(radians$4(toInt$1(f32$24(quad.angle + 45)) % 360));
+						facing.AppendYRotation(radians$4(toInt$1(f32$25(quad.angle + 45)) % 360));
 						const place = new Matrix();
 						place.MakeTranslate(quad.offsetX, quad.offsetY, quad.offsetZ);
 						const result = new Matrix();
@@ -338982,7 +338982,7 @@ var init_ActorQuadEffects = __esmMin((() => {
 					maxAlpha = SOUL_GROUPS[group][2];
 				}
 				if (quad.rowIndex === 1) {
-					quad.scale = f32$24(quad.scale * .5);
+					quad.scale = f32$25(quad.scale * .5);
 					quad.SetColor(255, 255, 255);
 					maxAlpha = 255;
 				}
@@ -338992,13 +338992,13 @@ var init_ActorQuadEffects = __esmMin((() => {
 				quad.alpha = Math.min(maxAlpha, quad.alpha + 2);
 				assignStruct(quad.transform, scaledThen(quad, facing));
 				const step = toUint32(360 / Math.min(5, pairs)) | 0;
-				const angle = radians$4(f32$24(Math.imul(step, index - Math.imul(group, 5)) + this.rotationParameter));
-				quad.position.x = f32$24(f32$24(f32$24(Math.sin(angle)) * radius) + this.position[0]);
-				quad.position.y = f32$24(this.position[1] - radius);
-				quad.position.z = f32$24(f32$24(f32$24(Math.cos(angle)) * radius) + this.position[2]);
+				const angle = radians$4(f32$25(Math.imul(step, index - Math.imul(group, 5)) + this.rotationParameter));
+				quad.position.x = f32$25(f32$25(f32$25(Math.sin(angle)) * radius) + this.position[0]);
+				quad.position.y = f32$25(this.position[1] - radius);
+				quad.position.z = f32$25(f32$25(f32$25(Math.cos(angle)) * radius) + this.position[2]);
 			}
-			let next = f32$24(this.rotationParameter + .5);
-			if (next > 360) next = f32$24(next - 360);
+			let next = f32$25(this.rotationParameter + .5);
+			if (next > 360) next = f32$25(next - 360);
 			this.rotationParameter = next;
 		}
 		/** the souls that show, over their texture's image (half a texel in) */
@@ -339008,10 +339008,10 @@ var init_ActorQuadEffects = __esmMin((() => {
 				const texture = quad.texture;
 				const width = texture.TextureWidth();
 				const height = texture.TextureHeight();
-				const left = f32$24(g_textureOffsetX / width);
-				const right = f32$24(f32$24(texture.Width() + g_textureOffsetX) / width);
-				const top = f32$24(g_textureOffsetY / height);
-				const bottom = f32$24(f32$24(texture.Height() + g_textureOffsetY) / height);
+				const left = f32$25(g_textureOffsetX / width);
+				const right = f32$25(f32$25(texture.Width() + g_textureOffsetX) / width);
+				const top = f32$25(g_textureOffsetY / height);
+				const bottom = f32$25(f32$25(texture.Height() + g_textureOffsetY) / height);
 				quad.Render(0, top, bottom, left, right, 0, 1);
 			}
 		}
@@ -339068,8 +339068,8 @@ var init_ActorQuadEffects = __esmMin((() => {
 				if (Math.abs(delta) < 3) angles[i + 2] = delta > 0 ? random$5(current) : 359 - random$5(current);
 			}
 			const speed = petal.speedParameter;
-			offset.x = f32$24(offset.x + f32$24(speed * g_angleTables[786 + toInt$1(angles[0])]));
-			offset.z = f32$24(offset.z + f32$24(speed * g_angleTables[786 + toInt$1(angles[1])]));
+			offset.x = f32$25(offset.x + f32$25(speed * g_angleTables[786 + toInt$1(angles[0])]));
+			offset.z = f32$25(offset.z + f32$25(speed * g_angleTables[786 + toInt$1(angles[1])]));
 			if (offset.y < -20) petal.alpha = Math.max(petal.alpha - 4, 0);
 			else if (petal.alpha !== 255) petal.alpha = 255;
 		}
@@ -339084,7 +339084,7 @@ var init_ActorQuadEffects = __esmMin((() => {
 					this.restart(petal, offset);
 					petal.alpha = 0;
 				} else if (offset.y < 0) this.drift(petal, offset);
-				offset.y = f32$24(offset.y - petal.speedParameter);
+				offset.y = f32$25(offset.y - petal.speedParameter);
 				const facing = new Matrix();
 				facing.MakeXRotation(PI$19);
 				facing.AppendXRotation(radians$4(pitch));
@@ -339152,25 +339152,25 @@ var init_ActorQuadEffects = __esmMin((() => {
 		/** the orb's place on its circle, bob and pulse, facing the camera */
 		update(orb) {
 			if (orb.elapsedFrames <= 200) ++orb.alpha;
-			const angle = f32$24(f32$24(orb.speedParameter * 5) + orb.angle);
-			orb.angle = angle > 360 ? f32$24(angle - 360) : angle;
+			const angle = f32$25(f32$25(orb.speedParameter * 5) + orb.angle);
+			orb.angle = angle > 360 ? f32$25(angle - 360) : angle;
 			if (orb.alpha <= 0) return;
 			const facing = new Matrix();
 			facing.MakeXRotation(radians$4(g_modeMgr.GetGameMode().camera.camera.pitch));
 			facing.AppendXRotation(PI$19);
 			const scale = orb.scale;
-			orb.phaseParameter = toInt$1(f32$24(orb.phaseParameter + orb.animationParameters[0])) % 360;
+			orb.phaseParameter = toInt$1(f32$25(orb.phaseParameter + orb.animationParameters[0])) % 360;
 			const sine = g_angleTables[786 + orb.phaseParameter];
-			let pulse = f32$24(f32$24(scale * .10000000149011612) * sine);
-			if (this.mode > 1 && orb.columnIndex === 0) pulse = f32$24(scale * .1 + pulse);
-			const size = f32$24(scale + pulse);
+			let pulse = f32$25(f32$25(scale * .10000000149011612) * sine);
+			if (this.mode > 1 && orb.columnIndex === 0) pulse = f32$25(scale * .1 + pulse);
+			const size = f32$25(scale + pulse);
 			const grow = new Matrix();
 			grow.SetScale(size, size, size);
-			const wave = f32$24(sine * .6000000238418579);
+			const wave = f32$25(sine * .6000000238418579);
 			const around = toInt$1(orb.angle);
-			const radius = f32$24(wave + orb.animationParameter);
+			const radius = f32$25(wave + orb.animationParameter);
 			const place = new Matrix();
-			place.MakeTranslate(f32$24(radius * g_angleTables[1508 + around]), f32$24(f32$24(wave * orb.animationParameters[0]) + orb.animationParameters[1]), f32$24(radius * g_angleTables[786 + around]));
+			place.MakeTranslate(f32$25(radius * g_angleTables[1508 + around]), f32$25(f32$25(wave * orb.animationParameters[0]) + orb.animationParameters[1]), f32$25(radius * g_angleTables[786 + around]));
 			const scaled = new Matrix();
 			scaled.Compose(grow, facing);
 			const result = new Matrix();
@@ -339229,24 +339229,24 @@ function setCorner$3(vertex, point) {
 /** v by the matrix's rotation and translation (x, then y, then z, then the translation, summed in that order) */
 function transformPoint$4(v, m) {
 	return {
-		x: f32$23(f32$23(f32$23(f32$23(v.x * m[0]) + f32$23(v.y * m[3])) + f32$23(v.z * m[6])) + m[9]),
-		y: f32$23(f32$23(f32$23(f32$23(v.x * m[1]) + f32$23(v.y * m[4])) + f32$23(v.z * m[7])) + m[10]),
-		z: f32$23(f32$23(f32$23(f32$23(v.x * m[2]) + f32$23(v.y * m[5])) + f32$23(v.z * m[8])) + m[11])
+		x: f32$24(f32$24(f32$24(f32$24(v.x * m[0]) + f32$24(v.y * m[3])) + f32$24(v.z * m[6])) + m[9]),
+		y: f32$24(f32$24(f32$24(f32$24(v.x * m[1]) + f32$24(v.y * m[4])) + f32$24(v.z * m[7])) + m[10]),
+		z: f32$24(f32$24(f32$24(f32$24(v.x * m[2]) + f32$24(v.y * m[5])) + f32$24(v.z * m[8])) + m[11])
 	};
 }
-var f32$23, PI$18, cos$3, sin$3, radians$3, FriggSong, random$4, RectUp, RotateLine$1, unit, StarEmperor;
+var f32$24, PI$18, cos$3, sin$3, radians$3, FriggSong, random$4, RectUp, RotateLine$1, unit, StarEmperor;
 var init_RingEffects = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
 	init_CppRuntime();
-	f32$23 = Math.fround;
+	f32$24 = Math.fround;
 	/** pi as the client's float holds it */
 	PI$18 = 3.141592025756836;
 	/** cosine and sine of whole degrees, from the client's tables */
 	cos$3 = (degrees) => g_angleTables[1508 + degrees];
 	sin$3 = (degrees) => g_angleTables[786 + degrees];
 	/** degrees to the client's float radians */
-	radians$3 = (degrees) => f32$23(f32$23(degrees / 180) * PI$18);
+	radians$3 = (degrees) => f32$24(f32$24(degrees / 180) * PI$18);
 	/**
 	* Frigg's Song : 22 segments (0 and 21 only carry the edge on), each a quad from the last
 	* segment's edge to its own, with its 21st of the texture
@@ -339290,20 +339290,20 @@ var init_RingEffects = __esmMin((() => {
 		}
 		/** the segment's corners: its foot on the ring (scale out), its top leaning out by its tilt and height */
 		shape(segment) {
-			const step = toInt$1(f32$23(segment.angleParameter / 20));
-			const angle = segment.columnIndex === 20 ? toInt$1(segment.angle) : toInt$1(f32$23(Math.imul(step, segment.columnIndex) + segment.angle)) % 360;
+			const step = toInt$1(f32$24(segment.angleParameter / 20));
+			const angle = segment.columnIndex === 20 ? toInt$1(segment.angle) : toInt$1(f32$24(Math.imul(step, segment.columnIndex) + segment.angle)) % 360;
 			const tilt = segment.phaseParameter;
-			const spread = f32$23(segment.speedParameter * cos$3(tilt));
-			const height = f32$23(segment.speedParameter * sin$3(tilt));
+			const spread = f32$24(segment.speedParameter * cos$3(tilt));
+			const height = f32$24(segment.speedParameter * sin$3(tilt));
 			const foot = {
-				x: f32$23(segment.scale * cos$3(angle)),
+				x: f32$24(segment.scale * cos$3(angle)),
 				y: 0,
-				z: f32$23(segment.scale * sin$3(angle))
+				z: f32$24(segment.scale * sin$3(angle))
 			};
 			const top = {
-				x: f32$23(foot.x + f32$23(spread * cos$3(angle))),
-				y: f32$23(foot.y - height),
-				z: f32$23(foot.z + f32$23(spread * sin$3(angle)))
+				x: f32$24(foot.x + f32$24(spread * cos$3(angle))),
+				y: f32$24(foot.y - height),
+				z: f32$24(foot.z + f32$24(spread * sin$3(angle)))
 			};
 			if (segment.columnIndex >= 1 && segment.columnIndex <= 20) {
 				setCorner$3(segment.vertices[1], top);
@@ -339323,8 +339323,8 @@ var init_RingEffects = __esmMin((() => {
 		height(segment) {
 			const age = segment.elapsedFrames;
 			if (age < 20) return 1;
-			if (age <= 140) return Math.max(f32$23(sin$3(age - 20) * segment.speedParameter), 0);
-			const speed = f32$23(f32$23(segment.speedParameter - .5) - f32$23(segment.speedParameter * .009999999776482582));
+			if (age <= 140) return Math.max(f32$24(sin$3(age - 20) * segment.speedParameter), 0);
+			const speed = f32$24(f32$24(segment.speedParameter - .5) - f32$24(segment.speedParameter * .009999999776482582));
 			segment.speedParameter = Math.max(speed, 0);
 			return segment.speedParameter;
 		}
@@ -339334,12 +339334,12 @@ var init_RingEffects = __esmMin((() => {
 				segment.position.x = at.x;
 				segment.position.y = at.y;
 				segment.position.z = at.z;
-				const angle = toInt$1(f32$23(segment.angle - segment.elapsedFrames));
+				const angle = toInt$1(f32$24(segment.angle - segment.elapsedFrames));
 				segment.animationParameter = this.height(segment);
 				const turn = new Matrix();
-				turn.MakeYRotation(f32$23(f32$23(angle / 180) * PI$18));
+				turn.MakeYRotation(f32$24(f32$24(angle / 180) * PI$18));
 				const stretch = new Matrix();
-				stretch.SetScale(1, f32$23(f32$23(segment.animationParameter / 100) * 1.100000023841858), 1);
+				stretch.SetScale(1, f32$24(f32$24(segment.animationParameter / 100) * 1.100000023841858), 1);
 				const result = new Matrix();
 				result.Compose(turn, stretch);
 				assignStruct(segment.transform, result);
@@ -339349,7 +339349,7 @@ var init_RingEffects = __esmMin((() => {
 		Render() {
 			for (const segment of this.particles) {
 				const part = segment.columnIndex;
-				segment.Render(0, 0, 1, f32$23((part - 1) / 21), f32$23(part / 21), 0, 1);
+				segment.Render(0, 0, 1, f32$24((part - 1) / 21), f32$24(part / 21), 0, 1);
 			}
 		}
 		Close() {
@@ -339414,22 +339414,22 @@ var init_RingEffects = __esmMin((() => {
 		OnProcess() {
 			const yaw = g_modeMgr.GetGameMode().camera.camera.yaw;
 			for (const side of this.particles) {
-				side.position.x = f32$23(this.position[0] + side.offset.x);
-				side.position.y = f32$23(this.position[1] + side.offset.y);
-				side.position.z = f32$23(this.position[2] + side.offset.z);
+				side.position.x = f32$24(this.position[0] + side.offset.x);
+				side.position.y = f32$24(this.position[1] + side.offset.y);
+				side.position.z = f32$24(this.position[2] + side.offset.z);
 				side.angleParameter = side.angleParameter + 1 < 360 ? side.angleParameter + 1 : side.angleParameter - 359;
 				if (side.elapsedFrames > this.particleLifetime) side.alpha = Math.max(side.alpha - 2, 0);
 				const speed = side.speedParameter;
-				let height = f32$23(f32$23(f32$23(speed * sin$3(side.angleParameter)) * .3499999940395355) + f32$23(speed * .6499999761581421));
-				if (side.elapsedFrames < 90) height = f32$23(height * sin$3(side.elapsedFrames));
+				let height = f32$24(f32$24(f32$24(speed * sin$3(side.angleParameter)) * .3499999940395355) + f32$24(speed * .6499999761581421));
+				if (side.elapsedFrames < 90) height = f32$24(height * sin$3(side.elapsedFrames));
 				side.animationParameter = height;
 				if (this.id === EF.EF_POWER_OF_GAIA) {
 					side.phaseParameter = side.phaseParameter + 1 < 360 ? side.phaseParameter + 1 : side.phaseParameter - 359;
-					const blue = f32$23(f32$23(sin$3(side.phaseParameter) * 100) + side.effectParameter);
+					const blue = f32$24(f32$24(sin$3(side.phaseParameter) * 100) + side.effectParameter);
 					side.SetColor(255, 255, toInt$1(blue) << 16 >> 16);
 				}
 				const turn = new Matrix();
-				turn.AppendYRotation(f32$23(f32$23(yaw / -180) * PI$18));
+				turn.AppendYRotation(f32$24(f32$24(yaw / -180) * PI$18));
 				++side.elapsedFrames;
 				assignStruct(side.transform, turn);
 			}
@@ -339438,8 +339438,8 @@ var init_RingEffects = __esmMin((() => {
 		Render() {
 			for (const side of this.particles) {
 				const angle = toInt$1(side.angle) % 360;
-				const x = f32$23(side.scale * cos$3(angle));
-				const z = f32$23(side.scale * sin$3(angle));
+				const x = f32$24(side.scale * cos$3(angle));
+				const z = f32$24(side.scale * sin$3(angle));
 				const foot = {
 					x,
 					y: 0,
@@ -339506,15 +339506,15 @@ var init_RingEffects = __esmMin((() => {
 					segment.angle = ring * 90;
 					segment.alpha = 50;
 					segment.phaseParameter = tilt;
-					segment.scale = f32$23(7 - ring);
-					segment.animationParameter = f32$23(28 - f32$23(ring * 5));
+					segment.scale = f32$24(7 - ring);
+					segment.animationParameter = f32$24(28 - f32$24(ring * 5));
 					segment.animationParameters[0] = 3;
 					if (this.id === EF.EF_ROTATE_LINE_GRAY) {
 						segment.SetColor(50, 50, 50);
 						segment.destinationBlend = 6;
 					} else if (this.id === EF.EF_ROTATE_LINE_BLUE) {
 						segment.SetColor(100, 100, 255);
-						segment.scale = f32$23(segment.scale + 3);
+						segment.scale = f32$24(segment.scale + 3);
 					}
 					this.particles.push(segment);
 				}
@@ -339526,17 +339526,17 @@ var init_RingEffects = __esmMin((() => {
 		/** a segment's corners: its foot on the ring at its height, its top leaning out by its tilt */
 		shape(segment) {
 			const column = segment.columnIndex;
-			const angle = segment.angleParameter === 360 && column === 20 ? toInt$1(segment.angle) : toInt$1(f32$23(Math.imul(toInt$1(f32$23(segment.angleParameter / 21)), column) + segment.angle)) % 360;
+			const angle = segment.angleParameter === 360 && column === 20 ? toInt$1(segment.angle) : toInt$1(f32$24(Math.imul(toInt$1(f32$24(segment.angleParameter / 21)), column) + segment.angle)) % 360;
 			const tilt = segment.phaseParameter;
 			const foot = {
-				x: f32$23(cos$3(angle) * segment.scale),
+				x: f32$24(cos$3(angle) * segment.scale),
 				y: -segment.animationParameter,
-				z: f32$23(sin$3(angle) * segment.scale)
+				z: f32$24(sin$3(angle) * segment.scale)
 			};
 			const top = {
-				x: f32$23(foot.x + f32$23(cos$3(tilt) * cos$3(angle))),
-				y: f32$23(f32$23(segment.animationParameters[0] - sin$3(tilt)) + foot.y),
-				z: f32$23(foot.z + f32$23(cos$3(tilt) * sin$3(angle)))
+				x: f32$24(foot.x + f32$24(cos$3(tilt) * cos$3(angle))),
+				y: f32$24(f32$24(segment.animationParameters[0] - sin$3(tilt)) + foot.y),
+				z: f32$24(foot.z + f32$24(cos$3(tilt) * sin$3(angle)))
 			};
 			setCorner$3(segment.vertices[3], foot);
 			setCorner$3(segment.vertices[1], top);
@@ -339561,7 +339561,7 @@ var init_RingEffects = __esmMin((() => {
 			segment.angleParameter = this.spread;
 			if (segment.elapsedFrames <= 12) segment.alpha = ++this.alpha;
 			else {
-				this.scale = f32$23(this.scale + .10000000149011612);
+				this.scale = f32$24(this.scale + .10000000149011612);
 				segment.scale = this.scale;
 				if (segment.elapsedFrames > 50) {
 					this.alpha = Math.max(this.alpha - 1, 0);
@@ -339582,7 +339582,7 @@ var init_RingEffects = __esmMin((() => {
 		Render() {
 			for (const segment of this.particles) {
 				const column = segment.columnIndex;
-				segment.Render(0, 0, 1, f32$23((column - 1) / 21), f32$23(column / 21), 0, 1);
+				segment.Render(0, 0, 1, f32$24((column - 1) / 21), f32$24(column / 21), 0, 1);
 			}
 		}
 		Close() {
@@ -339607,18 +339607,18 @@ var init_RingEffects = __esmMin((() => {
 		Open() {
 			this.effectLifetime = this.id !== EF.EF_STAR_EMPEROR ? 30 : 60;
 			for (let row = 0; row < 6; ++row) {
-				const top = f32$23(row * .1666666716337204);
-				const bottom = f32$23((row + 1) * .1666666716337204);
-				const topPitch = radians$3(f32$23(f32$23(row * 30) - 90));
-				const bottomPitch = radians$3(f32$23(f32$23((row + 1) * 30) - 90));
+				const top = f32$24(row * .1666666716337204);
+				const bottom = f32$24((row + 1) * .1666666716337204);
+				const topPitch = radians$3(f32$24(f32$24(row * 30) - 90));
+				const bottomPitch = radians$3(f32$24(f32$24((row + 1) * 30) - 90));
 				for (let column = 0; column < 12; ++column) {
 					const quad = CreateParticle(this.positionVector, 1);
 					if (!quad) continue;
 					quad.SetTexture("effect\\star_emperor\\boom.tga");
-					const left = unit(f32$23(column * .0833333358168602));
-					const right = unit(f32$23((column + 1) * .0833333358168602));
-					const leftYaw = radians$3(f32$23(column * -30));
-					const rightYaw = radians$3(f32$23((column + 1) * -30));
+					const left = unit(f32$24(column * .0833333358168602));
+					const right = unit(f32$24((column + 1) * .0833333358168602));
+					const leftYaw = radians$3(f32$24(column * -30));
+					const rightYaw = radians$3(f32$24((column + 1) * -30));
 					[
 						[
 							left,
@@ -339693,8 +339693,8 @@ var init_RingEffects = __esmMin((() => {
 		}
 		/** growing by rate a tick, slowing to a stop at the end of the effect's life */
 		grown(step, rate) {
-			const slowing = -f32$23(rate / this.effectLifetime);
-			return f32$23(f32$23(f32$23(slowing * .5) * toInt$1(Math.imul(step + 1, step) / 2)) + f32$23(step * rate));
+			const slowing = -f32$24(rate / this.effectLifetime);
+			return f32$24(f32$24(f32$24(slowing * .5) * toInt$1(Math.imul(step + 1, step) / 2)) + f32$24(step * rate));
 		}
 		/** fading in and out: by quarters for Star Emperor, halves for Nova */
 		fade(quad, step) {
@@ -339719,7 +339719,7 @@ var init_RingEffects = __esmMin((() => {
 				const scale = new Matrix();
 				scale.SetScale(size, size, size);
 				const turn = new Matrix();
-				turn.MakeYRotation(radians$3(f32$23(step * 3)));
+				turn.MakeYRotation(radians$3(f32$24(step * 3)));
 				const result = new Matrix();
 				result.Compose(scale, turn);
 				assignStruct(quad.transform, result);
@@ -339732,7 +339732,7 @@ var init_RingEffects = __esmMin((() => {
 				const start = Math.imul(piece.phaseParameter, piece.columnIndex);
 				const end = Math.imul(piece.columnIndex + 1, piece.phaseParameter);
 				const outer = this.grown(step, 1.75);
-				const inner = outer > 12 ? f32$23(outer - 12) : 0;
+				const inner = outer > 12 ? f32$24(outer - 12) : 0;
 				[
 					[start, outer],
 					[end, outer],
@@ -339740,8 +339740,8 @@ var init_RingEffects = __esmMin((() => {
 					[end, inner]
 				].forEach(([angle, radius], i) => {
 					const vertex = piece.vertices[i];
-					vertex.x = f32$23(cos$3(angle) * radius);
-					vertex.y = f32$23(sin$3(angle) * radius);
+					vertex.x = f32$24(cos$3(angle) * radius);
+					vertex.y = f32$24(sin$3(angle) * radius);
 					vertex.z = 0;
 				});
 				const flat = new Matrix();
@@ -339776,7 +339776,7 @@ var init_RingEffects = __esmMin((() => {
 // src/Renderer/Effects/Client/SpriteEffects.js
 /** a sprite plays while its life (seconds, 0: for ever) is not over */
 function isAlive(sprite) {
-	return sprite.life === 0 || f32$22(sprite.life * 60) > sprite.elapsedFrames;
+	return sprite.life === 0 || f32$23(sprite.life * 60) > sprite.elapsedFrames;
 }
 /** a meteor's sprite: its .spr and .act in the effect folder, played once at a frame every 4 ticks */
 function setUpMeteor(sprite, id, column, name) {
@@ -339794,9 +339794,9 @@ function setUpMeteor(sprite, id, column, name) {
 /** v by a matrix's rotation and translation, as the client sums it (the 0 terms too) for (0, 0, z) */
 function along(values, z) {
 	return {
-		x: f32$22(f32$22(f32$22(f32$22(values[3] * 0) + f32$22(values[0] * 0)) + f32$22(z * values[6])) + values[9]),
-		y: f32$22(f32$22(f32$22(f32$22(values[4] * 0) + f32$22(values[1] * 0)) + f32$22(z * values[7])) + values[10]),
-		z: f32$22(f32$22(f32$22(f32$22(values[5] * 0) + f32$22(values[2] * 0)) + f32$22(z * values[8])) + values[11])
+		x: f32$23(f32$23(f32$23(f32$23(values[3] * 0) + f32$23(values[0] * 0)) + f32$23(z * values[6])) + values[9]),
+		y: f32$23(f32$23(f32$23(f32$23(values[4] * 0) + f32$23(values[1] * 0)) + f32$23(z * values[7])) + values[10]),
+		z: f32$23(f32$23(f32$23(f32$23(values[5] * 0) + f32$23(values[2] * 0)) + f32$23(z * values[8])) + values[11])
 	};
 }
 /** a cloud kill sprite's look: particle3, spinning 3 degrees a tick, its fade set at a frame */
@@ -339808,19 +339808,19 @@ function setUpCloud(sprite, scale, alpha, fadeAt, lifetimeFrames) {
 	sprite.animationParameters[0] = fadeAt;
 	sprite.SetSprite("ÀÌÆÑÆ®\\particle3.spr");
 	sprite.SetAction("ÀÌÆÑÆ®\\particle3.act");
-	sprite.life = f32$22(lifetimeFrames / 60);
+	sprite.life = f32$23(lifetimeFrames / 60);
 }
 /** a sprite plays while its life (seconds, 0: for ever) is not over */
 function isPlaying(sprite) {
-	return sprite.life === 0 || f32$22(sprite.life * 60) > sprite.elapsedFrames;
+	return sprite.life === 0 || f32$23(sprite.life * 60) > sprite.elapsedFrames;
 }
 /** its alpha this tick: rising 25.4 a tick until its fade frame, then falling to 0 by the end of its life */
 function fadeCloud(sprite, lifetimeFrames) {
 	let fade = sprite.animationParameter;
 	const alpha = sprite.alpha;
-	if (sprite.elapsedFrames === toInt$1(sprite.animationParameters[0])) fade = -f32$22(alpha / (lifetimeFrames - sprite.elapsedFrames));
+	if (sprite.elapsedFrames === toInt$1(sprite.animationParameters[0])) fade = -f32$23(alpha / (lifetimeFrames - sprite.elapsedFrames));
 	sprite.animationParameter = fade;
-	const level = Math.max(f32$22(fade + alpha), 0);
+	const level = Math.max(f32$23(fade + alpha), 0);
 	sprite.alpha = toInt$1(Math.min(level, 254));
 }
 /** a sprite's indices for the renderer: the effect, its column, row 0, group 1 */
@@ -339835,15 +339835,15 @@ function index(sprite, id, column) {
 * the ground, and the ground distance, for the sprites flying from one to the other
 */
 function towardSource(effect, x, z) {
-	const dz = f32$22(effect.sourcePosition[2] - z);
-	const dx = f32$22(effect.sourcePosition[0] - x);
-	let angle = f32$22(f32$22(f32$22(Math.atan2(dx, -dz)) / 3.141592025756836) * 180);
-	if (angle < 0) angle = f32$22(angle + 360);
-	angle = f32$22(180 - angle);
-	if (angle < 0) angle = f32$22(angle + 360);
+	const dz = f32$23(effect.sourcePosition[2] - z);
+	const dx = f32$23(effect.sourcePosition[0] - x);
+	let angle = f32$23(f32$23(f32$23(Math.atan2(dx, -dz)) / 3.141592025756836) * 180);
+	if (angle < 0) angle = f32$23(angle + 360);
+	angle = f32$23(180 - angle);
+	if (angle < 0) angle = f32$23(angle + 360);
 	return {
 		heading: toInt$1(angle),
-		distance: f32$22(Math.sqrt(f32$22(f32$22(dx * dx) + f32$22(dz * dz))))
+		distance: f32$23(Math.sqrt(f32$23(f32$23(dx * dx) + f32$23(dz * dz))))
 	};
 }
 /**
@@ -339853,17 +339853,17 @@ function towardSource(effect, x, z) {
 */
 function flyToSource(effect, sprite) {
 	effect.SetSourceActor(effect.sourceActor);
-	sprite.angle = f32$22(sprite.angleParameter - g_modeMgr.GetGameMode().camera.camera.yaw);
-	const dy = f32$22(effect.sourcePosition[1] - effect.position[1]);
-	const dx = f32$22(effect.sourcePosition[0] - effect.position[0]);
-	const dz = f32$22(effect.sourcePosition[2] - effect.position[2]);
-	const inverse = f32$22(1 / f32$22(Math.sqrt(f32$22(f32$22(f32$22(dy * dy) + f32$22(dx * dx)) + f32$22(dz * dz)))));
+	sprite.angle = f32$23(sprite.angleParameter - g_modeMgr.GetGameMode().camera.camera.yaw);
+	const dy = f32$23(effect.sourcePosition[1] - effect.position[1]);
+	const dx = f32$23(effect.sourcePosition[0] - effect.position[0]);
+	const dz = f32$23(effect.sourcePosition[2] - effect.position[2]);
+	const inverse = f32$23(1 / f32$23(Math.sqrt(f32$23(f32$23(f32$23(dy * dy) + f32$23(dx * dx)) + f32$23(dz * dz)))));
 	const velocity = sprite.velocity;
-	velocity.x = f32$22(velocity.x + f32$22(f32$22(dx * inverse) * sprite.frameDelay));
-	velocity.y = f32$22(velocity.y + f32$22(f32$22(dy * inverse) * sprite.frameDelay));
-	velocity.z = f32$22(velocity.z + f32$22(f32$22(dz * inverse) * sprite.frameDelay));
-	sprite.position.x = f32$22(effect.position[0] + velocity.x);
-	sprite.position.z = f32$22(effect.position[2] + velocity.z);
+	velocity.x = f32$23(velocity.x + f32$23(f32$23(dx * inverse) * sprite.frameDelay));
+	velocity.y = f32$23(velocity.y + f32$23(f32$23(dy * inverse) * sprite.frameDelay));
+	velocity.z = f32$23(velocity.z + f32$23(f32$23(dz * inverse) * sprite.frameDelay));
+	sprite.position.x = f32$23(effect.position[0] + velocity.x);
+	sprite.position.z = f32$23(effect.position[2] + velocity.z);
 	if (effect.frame >= 10) sprite.alpha -= 40;
 }
 /** rand() % range, negative as 0; 0 for an empty range */
@@ -339878,7 +339878,7 @@ function randomSpan(range) {
 function liftOf(id, actor) {
 	const name = actor && actor.GetNameOffset();
 	switch (id) {
-		case EF.EF_BAKURETSU_HADOU: return actor ? toInt$1(f32$22(name + 8)) : 8;
+		case EF.EF_BAKURETSU_HADOU: return actor ? toInt$1(f32$23(name + 8)) : 8;
 		case EF.EF_IMMUNE_PROPERTY_NOTHING:
 		case EF.EF_IMMUNE_PROPERTY_WATER:
 		case EF.EF_IMMUNE_PROPERTY_GROUND:
@@ -339888,29 +339888,29 @@ function liftOf(id, actor) {
 		case EF.EF_IMMUNE_PROPERTY_SAINT:
 		case EF.EF_IMMUNE_PROPERTY_DARKNESS:
 		case EF.EF_IMMUNE_PROPERTY_TELEKINESIS:
-		case EF.EF_IMMUNE_PROPERTY_UNDEAD: return actor ? toInt$1(f32$22(name + 25)) : 25;
+		case EF.EF_IMMUNE_PROPERTY_UNDEAD: return actor ? toInt$1(f32$23(name + 25)) : 25;
 	}
 	if (!actor) return null;
 	switch (id) {
 		case EF.EF_SUBJECT_AURA_1211:
 		case EF.EF_SUBJECT_AURA_1212:
-		case EF.EF_SUBJECT_AURA_1213: return toInt$1(f32$22(name + 8));
-		case EF.EF_VALKYRIE_WING: return toInt$1(f32$22(name + 3));
+		case EF.EF_SUBJECT_AURA_1213: return toInt$1(f32$23(name + 8));
+		case EF.EF_VALKYRIE_WING: return toInt$1(f32$23(name + 3));
 		case EF.EF_SERPENT_SHADOW:
 		case EF.EF_C_AURA_OF_GHOST_S: return toInt$1(name);
 		case EF.EF_C_GUIDE_OF_DEAD_TEXT:
 		case EF.EF_C_MEDJED_TEXT: return name;
-		case EF.EF_ATQUE_POENITENTIA: return g_session.IsDoramJob(actor.GetEffectiveJob(-1)) ? f32$22(name + g_spritePoenitentiaDoramLift) : f32$22(name + 17);
+		case EF.EF_ATQUE_POENITENTIA: return g_session.IsDoramJob(actor.GetEffectiveJob(-1)) ? f32$23(name + g_spritePoenitentiaDoramLift) : f32$23(name + 17);
 		case EF.EF_PERM_FROST_OBLIVION: return g_session.IsDoramJob(actor.GetEffectiveJob(-1)) ? 2.200000047683716 : .4000000059604645;
 	}
 	return null;
 }
-var f32$22, EFFECT_SPRITES, random$3, Scatter, SHOWER_COUNTS, Meteor, CloudKill, RootTwist, StemSpear, SvgSpirit, TunaParty, MABLE_COLOURS, SpriteMable, Powdering, BULLETS, MONSTER_SPRITES, SprArrow, IMMUNE, SPRITE_LOOKS, WHILE_ACTOR$1, SpriteEffect, SPRITE_LIFTS;
+var f32$23, EFFECT_SPRITES, random$3, Scatter, SHOWER_COUNTS, Meteor, CloudKill, RootTwist, StemSpear, SvgSpirit, TunaParty, MABLE_COLOURS, SpriteMable, Powdering, BULLETS, MONSTER_SPRITES, SprArrow, IMMUNE, SPRITE_LOOKS, WHILE_ACTOR$1, SpriteEffect, SPRITE_LIFTS;
 var init_SpriteEffects = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
 	init_CppRuntime();
-	f32$22 = Math.fround;
+	f32$23 = Math.fround;
 	/** the client's effect sprite folder (이펙트, as the client's code page holds it) */
 	EFFECT_SPRITES = "ÀÌÆÑÆ®\\";
 	/** rand() % range, never below 0 */
@@ -339938,8 +339938,8 @@ var init_SpriteEffects = __esmMin((() => {
 					this.effectLifetime = 300;
 					petal.SetSprite("ÀÌÆÑÆ®\\sakura01.spr");
 					petal.SetAction("ÀÌÆÑÆ®\\sakura01.act");
-					petal.scale = f32$22((random$3(6) + 22) / 70);
-					petal.frameDelay = f32$22((random$3(3) + 2) * .15000000596046448);
+					petal.scale = f32$23((random$3(6) + 22) / 70);
+					petal.frameDelay = f32$23((random$3(3) + 2) * .15000000596046448);
 					petal.angle = random$3(360);
 					petal.phaseParameter = random$3(360);
 					petal.velocity.x = 0;
@@ -339961,11 +339961,11 @@ var init_SpriteEffects = __esmMin((() => {
 				petal.position.z = this.position[2];
 				petal.alpha = Math.max(petal.alpha - 3, 0);
 				const velocity = petal.velocity;
-				velocity.x = f32$22(f32$22(g_angleTables[1508 + petal.phaseParameter] * .20000000298023224) + velocity.x);
-				velocity.y = f32$22(petal.frameDelay + velocity.y);
-				velocity.z = f32$22(f32$22(g_angleTables[786 + petal.phaseParameter] * .20000000298023224) + velocity.z);
+				velocity.x = f32$23(f32$23(g_angleTables[1508 + petal.phaseParameter] * .20000000298023224) + velocity.x);
+				velocity.y = f32$23(petal.frameDelay + velocity.y);
+				velocity.z = f32$23(f32$23(g_angleTables[786 + petal.phaseParameter] * .20000000298023224) + velocity.z);
 				const place = new Matrix();
-				place.MakeTranslate(f32$22(velocity.x + 0), f32$22(velocity.y - 40), f32$22(velocity.z + 0));
+				place.MakeTranslate(f32$23(velocity.x + 0), f32$23(velocity.y - 40), f32$23(velocity.z + 0));
 				assignStruct(petal.transform, place);
 				++petal.elapsedFrames;
 			}
@@ -340010,8 +340010,8 @@ var init_SpriteEffects = __esmMin((() => {
 							y: this.positionVector.y,
 							z: this.positionVector.z
 						};
-						at.x = f32$22(f32$22(random$3(span + 1) - f32$22(span * .5)) + at.x);
-						at.z = f32$22(f32$22(random$3(span + 1) - f32$22(span * .5)) + at.z);
+						at.x = f32$23(f32$23(random$3(span + 1) - f32$23(span * .5)) + at.x);
+						at.z = f32$23(f32$23(random$3(span + 1) - f32$23(span * .5)) + at.z);
 						const meteor = CreateSpriteParticle(at, 1);
 						if (!meteor) break;
 						setUpMeteor(meteor, this.id, i, "su_lunaticcarrotbeat");
@@ -340080,9 +340080,9 @@ var init_SpriteEffects = __esmMin((() => {
 			const puff = CreateSpriteParticle(this.positionVector, 1);
 			random$3(360);
 			puff.rotation.MakeXRotation(GetRadian(90));
-			const speed = f32$22((random$3(20) + 20) / 80);
+			const speed = f32$23((random$3(20) + 20) / 80);
 			puff.frameDelay = speed;
-			puff.acceleration = f32$22(-f32$22(speed / 10) * g_depthAverageHalf);
+			puff.acceleration = f32$23(-f32$23(speed / 10) * g_depthAverageHalf);
 			setUpCloud(puff, .800000011920929, 70, 8, this.particleLifetimeFrames);
 			this.particles.push(puff);
 		}
@@ -340093,26 +340093,26 @@ var init_SpriteEffects = __esmMin((() => {
 				const rotation = cloud.rotation;
 				rotation.MakeYRotation(GetRadian(random$3(360)));
 				const off = along(rotation.values, random$3(6) + 2);
-				cloud.originX = f32$22(off.x + x);
-				cloud.originY = f32$22(off.y + 0);
-				cloud.originZ = f32$22(off.z + z);
+				cloud.originX = f32$23(off.x + x);
+				cloud.originY = f32$23(off.y + 0);
+				cloud.originZ = f32$23(off.z + z);
 				rotation.MakeXRotation(GetRadian(90));
-				const speed = f32$22((random$3(30) + 30) / 100);
+				const speed = f32$23((random$3(30) + 30) / 100);
 				cloud.frameDelay = speed;
-				cloud.acceleration = f32$22(-f32$22(speed / 40) * g_depthAverageHalf);
-				setUpCloud(cloud, f32$22((random$3(50) + 40) / 170), 0, 32, this.spriteLifetimeFrames);
+				cloud.acceleration = f32$23(-f32$23(speed / 40) * g_depthAverageHalf);
+				setUpCloud(cloud, f32$23((random$3(50) + 40) / 170), 0, 32, this.spriteLifetimeFrames);
 				this.sprites.push(cloud);
 			}
 		}
 		/** a cloud's rise this tick (its speed slowing) added to how far it has come */
 		rise(cloud) {
-			const speed = f32$22(cloud.acceleration + cloud.frameDelay);
+			const speed = f32$23(cloud.acceleration + cloud.frameDelay);
 			cloud.frameDelay = speed;
 			const step = along(cloud.rotation.values, speed);
 			const velocity = cloud.velocity;
-			velocity.x = f32$22(step.x + velocity.x);
-			velocity.y = f32$22(step.y + velocity.y);
-			velocity.z = f32$22(step.z + velocity.z);
+			velocity.x = f32$23(step.x + velocity.x);
+			velocity.y = f32$23(step.y + velocity.y);
+			velocity.z = f32$23(step.z + velocity.z);
 		}
 		OnProcess() {
 			if (this.emitting && this.frame % 5 === 0) this.addPuff();
@@ -340123,10 +340123,10 @@ var init_SpriteEffects = __esmMin((() => {
 				}
 				this.rise(puff);
 				const velocity = puff.velocity;
-				puff.position.x = f32$22(velocity.x + this.position[0]);
-				puff.position.y = f32$22(velocity.y + this.position[1]);
-				puff.position.z = f32$22(velocity.z + this.position[2]);
-				puff.angle = f32$22(puff.spin + puff.angle);
+				puff.position.x = f32$23(velocity.x + this.position[0]);
+				puff.position.y = f32$23(velocity.y + this.position[1]);
+				puff.position.z = f32$23(velocity.z + this.position[2]);
+				puff.angle = f32$23(puff.spin + puff.angle);
 				fadeCloud(puff, this.particleLifetimeFrames);
 				++puff.elapsedFrames;
 				return true;
@@ -340140,10 +340140,10 @@ var init_SpriteEffects = __esmMin((() => {
 				}
 				this.rise(cloud);
 				const velocity = cloud.velocity;
-				cloud.position.y = f32$22(f32$22(center.y + cloud.originY) + velocity.y);
-				cloud.position.x = f32$22(f32$22(center.x + cloud.originX) + velocity.x);
-				cloud.position.z = f32$22(f32$22(center.z + cloud.originZ) + velocity.z);
-				cloud.angle = f32$22(cloud.spin + cloud.angle);
+				cloud.position.y = f32$23(f32$23(center.y + cloud.originY) + velocity.y);
+				cloud.position.x = f32$23(f32$23(center.x + cloud.originX) + velocity.x);
+				cloud.position.z = f32$23(f32$23(center.z + cloud.originZ) + velocity.z);
+				cloud.angle = f32$23(cloud.spin + cloud.angle);
 				fadeCloud(cloud, this.spriteLifetimeFrames);
 				++cloud.elapsedFrames;
 				return true;
@@ -340199,9 +340199,9 @@ var init_SpriteEffects = __esmMin((() => {
 		OnProcess() {
 			for (const roots of this.emitters) {
 				++roots.elapsedFrames;
-				roots.position.x = f32$22(this.position[0] + 0);
-				roots.position.y = f32$22(this.position[1] + 3);
-				roots.position.z = f32$22(this.position[2] + 0);
+				roots.position.x = f32$23(this.position[0] + 0);
+				roots.position.y = f32$23(this.position[1] + 3);
+				roots.position.z = f32$23(this.position[2] + 0);
 			}
 		}
 		Render() {
@@ -340235,7 +340235,7 @@ var init_SpriteEffects = __esmMin((() => {
 				this.effectLifetime = 16;
 				const way = towardSource(this, this.position[0], this.position[2]);
 				spear.angleParameter = way.heading;
-				spear.frameDelay = f32$22(way.distance / this.effectLifetime);
+				spear.frameDelay = f32$23(way.distance / this.effectLifetime);
 				spear.elapsedFrames = Math.imul(-toInt$1(this.effectLifetime / 4), i);
 				this.emitters.push(spear);
 			}
@@ -340247,7 +340247,7 @@ var init_SpriteEffects = __esmMin((() => {
 			for (const spear of this.emitters) {
 				if (spear.elapsedFrames >= 0) {
 					flyToSource(this, spear);
-					spear.position.y = f32$22(this.position[1] - 10);
+					spear.position.y = f32$23(this.position[1] - 10);
 				}
 				++spear.elapsedFrames;
 			}
@@ -340283,7 +340283,7 @@ var init_SpriteEffects = __esmMin((() => {
 			this.effectLifetime = 16;
 			const way = towardSource(this, this.positionVector.x, this.positionVector.z);
 			spirit.angleParameter = way.heading;
-			spirit.frameDelay = f32$22(way.distance / this.effectLifetime);
+			spirit.frameDelay = f32$23(way.distance / this.effectLifetime);
 			spirit.elapsedFrames = 0;
 		}
 		IsAlive() {
@@ -340293,7 +340293,7 @@ var init_SpriteEffects = __esmMin((() => {
 			const spirit = this.emitter;
 			if (spirit.elapsedFrames >= 0) {
 				flyToSource(this, spirit);
-				spirit.position.y = f32$22(this.position[1] - 10);
+				spirit.position.y = f32$23(this.position[1] - 10);
 			}
 			++spirit.elapsedFrames;
 		}
@@ -340334,15 +340334,15 @@ var init_SpriteEffects = __esmMin((() => {
 		}
 		OnProcess() {
 			for (const fish of this.emitters) {
-				const phase = f32$22(fish.animationParameter + .05000000074505806);
+				const phase = f32$23(fish.animationParameter + .05000000074505806);
 				fish.animationParameter = phase;
-				fish.position.x = f32$22(this.position[0] + f32$22(f32$22(Math.sin(phase)) * 10));
-				fish.position.y = f32$22(this.position[1] - 10);
-				fish.position.z = f32$22(this.position[2] + f32$22(f32$22(Math.cos(phase)) * 10));
-				let angle = f32$22(f32$22(phase / 3.141592025756836) * 180);
-				if (angle > 360) angle = f32$22(angle - toInt$1(f32$22(angle / 360)) * 360);
-				angle = f32$22(angle - g_modeMgr.GetGameMode().camera.camera.yaw);
-				if (angle < 0) angle = f32$22(angle + 360);
+				fish.position.x = f32$23(this.position[0] + f32$23(f32$23(Math.sin(phase)) * 10));
+				fish.position.y = f32$23(this.position[1] - 10);
+				fish.position.z = f32$23(this.position[2] + f32$23(f32$23(Math.cos(phase)) * 10));
+				let angle = f32$23(f32$23(phase / 3.141592025756836) * 180);
+				if (angle > 360) angle = f32$23(angle - toInt$1(f32$23(angle / 360)) * 360);
+				angle = f32$23(angle - g_modeMgr.GetGameMode().camera.camera.yaw);
+				if (angle < 0) angle = f32$23(angle + 360);
 				const direction = toInt$1((angle - 157.5) / 45);
 				fish.frame = direction < 0 ? direction + 8 : direction;
 				++fish.elapsedFrames;
@@ -340380,7 +340380,7 @@ var init_SpriteEffects = __esmMin((() => {
 				index(mable, this.id, i);
 				mable.scale = .30000001192092896;
 				mable.alpha = 200;
-				mable.animationParameter = f32$22(i * 2.0943946838378906);
+				mable.animationParameter = f32$23(i * 2.0943946838378906);
 				mable.animationParameters[0] = 0;
 				mable.loopMode = 3;
 				const name = `${EFFECT_SPRITES}su_spritemable\\su_spritemable_${MABLE_COLOURS[i]}`;
@@ -340395,13 +340395,13 @@ var init_SpriteEffects = __esmMin((() => {
 		}
 		OnProcess() {
 			for (const mable of this.emitters) {
-				const yaw = mable.animationParameter = f32$22(mable.animationParameter + .019999999552965164);
-				const bob = mable.animationParameters[0] = f32$22(mable.animationParameters[0] + .05000000074505806);
-				mable.position.x = f32$22(f32$22(f32$22(Math.sin(yaw)) * 6) + this.position[0]);
-				mable.position.y = f32$22(f32$22(f32$22(f32$22(Math.sin(bob)) * 3) - 6) + this.position[1]);
-				mable.position.z = f32$22(f32$22(f32$22(Math.cos(yaw)) * 6) + this.position[2]);
-				const heading = toInt$1(f32$22(f32$22(yaw / 3.141592025756836) * 180)) % 360;
-				let angle = toInt$1(f32$22(heading - g_modeMgr.GetGameMode().camera.camera.yaw));
+				const yaw = mable.animationParameter = f32$23(mable.animationParameter + .019999999552965164);
+				const bob = mable.animationParameters[0] = f32$23(mable.animationParameters[0] + .05000000074505806);
+				mable.position.x = f32$23(f32$23(f32$23(Math.sin(yaw)) * 6) + this.position[0]);
+				mable.position.y = f32$23(f32$23(f32$23(f32$23(Math.sin(bob)) * 3) - 6) + this.position[1]);
+				mable.position.z = f32$23(f32$23(f32$23(Math.cos(yaw)) * 6) + this.position[2]);
+				const heading = toInt$1(f32$23(f32$23(yaw / 3.141592025756836) * 180)) % 360;
+				let angle = toInt$1(f32$23(heading - g_modeMgr.GetGameMode().camera.camera.yaw));
 				if (angle < 0) angle += 360;
 				const frame = toInt$1((angle - 75) / 30);
 				mable.frame = frame < 0 ? frame + 12 : frame;
@@ -340487,7 +340487,7 @@ var init_SpriteEffects = __esmMin((() => {
 			const size = randomSpan(3) + 1;
 			sparkle.alpha = 0;
 			sparkle.animationState = 0;
-			sparkle.scale = f32$22(.5 - f32$22(size * .10000000149011612));
+			sparkle.scale = f32$23(.5 - f32$23(size * .10000000149011612));
 		}
 		/**
 		* a puff from nothing: growing by 6.1 to 11 units over its rise of 30 to 50 ticks, to an alpha of 50 to 149,
@@ -340499,7 +340499,7 @@ var init_SpriteEffects = __esmMin((() => {
 			const rise = Math.max(rand$3() % 21, 0);
 			smoke.alpha = 0;
 			smoke.angleParameter = rise + 30;
-			smoke.speedParameter = f32$22(f32$22(f32$22((growth + 1) * .10000000149011612) + 6) / Math.imul(smoke.angleParameter, 2));
+			smoke.speedParameter = f32$23(f32$23(f32$23((growth + 1) * .10000000149011612) + 6) / Math.imul(smoke.angleParameter, 2));
 			const top = randomSpan(100) + 50;
 			smoke.effectParameter = top;
 			smoke.animationParameters[0] = toInt$1(top / smoke.angleParameter);
@@ -340515,7 +340515,7 @@ var init_SpriteEffects = __esmMin((() => {
 		updateSmoke(smoke) {
 			if (smoke.animationState === 2) return;
 			const top = smoke.effectParameter;
-			const scale = f32$22(smoke.speedParameter + smoke.scale);
+			const scale = f32$23(smoke.speedParameter + smoke.scale);
 			let alpha = smoke.alpha;
 			const step = toInt$1(top / smoke.angleParameter);
 			if (smoke.animationState === 0) {
@@ -340542,13 +340542,13 @@ var init_SpriteEffects = __esmMin((() => {
 			const size = new Matrix();
 			size.SetScale(scale, scale, 1);
 			const pitch = new Matrix();
-			pitch.MakeXRotation(f32$22(f32$22(g_modeMgr.GetGameMode().camera.camera.pitch / 180) * 3.141592025756836));
+			pitch.MakeXRotation(f32$23(f32$23(g_modeMgr.GetGameMode().camera.camera.pitch / 180) * 3.141592025756836));
 			const transform = new Matrix();
 			transform.Compose(size, pitch);
 			assignStruct(smoke.transform, transform);
-			smoke.position.x = f32$22(f32$22(this.position[0] + 0) + smoke.offset.x);
-			smoke.position.y = f32$22(f32$22(this.position[1] - 10) + smoke.offset.y);
-			smoke.position.z = f32$22(f32$22(this.position[2] + 0) + smoke.offset.z);
+			smoke.position.x = f32$23(f32$23(this.position[0] + 0) + smoke.offset.x);
+			smoke.position.y = f32$23(f32$23(this.position[1] - 10) + smoke.offset.y);
+			smoke.position.z = f32$23(f32$23(this.position[2] + 0) + smoke.offset.z);
 			++smoke.elapsedFrames;
 		}
 		/** a sparkle's tick: its alpha up or down by up to 29, rising up to 0.09 units */
@@ -340576,10 +340576,10 @@ var init_SpriteEffects = __esmMin((() => {
 			}
 			sparkle.alpha = alpha;
 			const velocity = sparkle.velocity;
-			velocity.y = f32$22(velocity.y + f32$22(randomSpan(10) * .009999999776482582));
-			sparkle.position.x = f32$22(velocity.x + this.position[0]);
-			sparkle.position.y = f32$22(velocity.y + this.position[1]);
-			sparkle.position.z = f32$22(velocity.z + this.position[2]);
+			velocity.y = f32$23(velocity.y + f32$23(randomSpan(10) * .009999999776482582));
+			sparkle.position.x = f32$23(velocity.x + this.position[0]);
+			sparkle.position.y = f32$23(velocity.y + this.position[1]);
+			sparkle.position.z = f32$23(velocity.z + this.position[2]);
 			++sparkle.elapsedFrames;
 		}
 		OnProcess() {
@@ -340697,45 +340697,45 @@ var init_SpriteEffects = __esmMin((() => {
 		launch(arrow) {
 			this.launched = 1;
 			this.SetSourceActor(this.sourceActor);
-			const dx = f32$22(this.sourcePosition[0] - arrow.position.x);
-			const dy = f32$22(this.sourcePosition[1] - arrow.position.y);
-			const dz = f32$22(this.sourcePosition[2] - arrow.position.z);
-			this.velocityX = f32$22(dx * .125);
-			this.velocityZ = f32$22(dz * .125);
-			this.velocityY = f32$22(dy * .125);
-			const lengthSquared = f32$22(f32$22(f32$22(dy * dy) + f32$22(dx * dx)) + f32$22(dz * dz));
-			const length = f32$22(Math.sqrt(lengthSquared));
+			const dx = f32$23(this.sourcePosition[0] - arrow.position.x);
+			const dy = f32$23(this.sourcePosition[1] - arrow.position.y);
+			const dz = f32$23(this.sourcePosition[2] - arrow.position.z);
+			this.velocityX = f32$23(dx * .125);
+			this.velocityZ = f32$23(dz * .125);
+			this.velocityY = f32$23(dy * .125);
+			const lengthSquared = f32$23(f32$23(f32$23(dy * dy) + f32$23(dx * dx)) + f32$23(dz * dz));
+			const length = f32$23(Math.sqrt(lengthSquared));
 			if (length < 40) {
-				this.travelSpeedScale = f32$22(40 / length);
-				this.velocityX = f32$22(this.velocityX * this.travelSpeedScale);
-				this.velocityY = f32$22(this.velocityY * this.travelSpeedScale);
-				this.velocityZ = f32$22(this.velocityZ * this.travelSpeedScale);
+				this.travelSpeedScale = f32$23(40 / length);
+				this.velocityX = f32$23(this.velocityX * this.travelSpeedScale);
+				this.velocityY = f32$23(this.velocityY * this.travelSpeedScale);
+				this.velocityZ = f32$23(this.velocityZ * this.travelSpeedScale);
 			}
 			let angle = 0;
 			if (dx !== 0 || dz !== 0) {
-				angle = f32$22(f32$22(f32$22(Math.atan2(-dx, -dz)) / 3.141592025756836) * 180);
-				if (angle < 0) angle = f32$22(angle + 360);
+				angle = f32$23(f32$23(f32$23(Math.atan2(-dx, -dz)) / 3.141592025756836) * 180);
+				if (angle < 0) angle = f32$23(angle + 360);
 			}
 			this.heading = angle;
-			const inverse = f32$22(1 / length);
-			arrow.position.x = f32$22(arrow.position.x + f32$22(f32$22(inverse * dx) * 2.5));
-			arrow.position.y = f32$22(arrow.position.y + f32$22(f32$22(inverse * dy) * 2.5));
-			arrow.position.z = f32$22(arrow.position.z + f32$22(f32$22(inverse * dz) * 2.5));
+			const inverse = f32$23(1 / length);
+			arrow.position.x = f32$23(arrow.position.x + f32$23(f32$23(inverse * dx) * 2.5));
+			arrow.position.y = f32$23(arrow.position.y + f32$23(f32$23(inverse * dy) * 2.5));
+			arrow.position.z = f32$23(arrow.position.z + f32$23(f32$23(inverse * dz) * 2.5));
 		}
 		OnProcess() {
-			const ticks = f32$22((timeGetTime() - (this.startTick >>> 0) >>> 0) / 24);
+			const ticks = f32$23((timeGetTime() - (this.startTick >>> 0) >>> 0) / 24);
 			if (ticks < this.delayFrames) return;
 			const arrow = this.spriteParticle;
 			if (!arrow || !arrow.action) return;
 			if (!this.launched) this.launch(arrow);
 			++arrow.elapsedFrames;
-			const time = f32$22(ticks - this.delayFrames);
+			const time = f32$23(ticks - this.delayFrames);
 			if (this.frame > 8) this.spriteFrame = Math.min(this.spriteFrame + 1, (arrow.action.FrameCount(0) | 0) - 1);
-			arrow.angle = f32$22(this.heading - g_modeMgr.GetGameMode().camera.camera.yaw);
-			arrow.position.x = f32$22(f32$22(f32$22(time * this.velocityX) + this.startX) + arrow.velocity.x);
-			arrow.position.y = f32$22(f32$22(f32$22(this.velocityY * time) + this.startY) + arrow.velocity.y);
-			arrow.position.z = f32$22(f32$22(f32$22(this.velocityZ * time) + this.startZ) + arrow.velocity.z);
-			if (time > f32$22(8 / this.travelSpeedScale)) this.alive = false;
+			arrow.angle = f32$23(this.heading - g_modeMgr.GetGameMode().camera.camera.yaw);
+			arrow.position.x = f32$23(f32$23(f32$23(time * this.velocityX) + this.startX) + arrow.velocity.x);
+			arrow.position.y = f32$23(f32$23(f32$23(this.velocityY * time) + this.startY) + arrow.velocity.y);
+			arrow.position.z = f32$23(f32$23(f32$23(this.velocityZ * time) + this.startZ) + arrow.velocity.z);
+			if (time > f32$23(8 / this.travelSpeedScale)) this.alive = false;
 		}
 		Render() {
 			if (this.spriteParticle !== null && this.launched) this.spriteParticle.Draw(1);
@@ -340989,7 +340989,7 @@ var init_SpriteEffects = __esmMin((() => {
 				return this.actor !== 0 && !!scene && !!scene.GetItemByAID(this.actor);
 			}
 			if (WHILE_ACTOR$1.has(this.id)) return this.ActorExists();
-			return this.particles.some((sprite) => sprite.life === 0 || f32$22(sprite.life * 60) > sprite.elapsedFrames);
+			return this.particles.some((sprite) => sprite.life === 0 || f32$23(sprite.life * 60) > sprite.elapsedFrames);
 		}
 		OnProcess() {
 			for (const sprite of this.particles) {
@@ -340998,9 +340998,9 @@ var init_SpriteEffects = __esmMin((() => {
 				switch (this.id) {
 					case EF.EF_POPCORN:
 					case EF.EF_RANDOM_OPT_YELLOW:
-						at.x = f32$22(this.position[0] + 0);
-						at.y = f32$22(this.position[1] - 10);
-						at.z = f32$22(this.position[2] + 0);
+						at.x = f32$23(this.position[0] + 0);
+						at.y = f32$23(this.position[1] - 10);
+						at.z = f32$23(this.position[2] + 0);
 						continue;
 					case EF.EF_S_BEELZEBUB_WING:
 					case EF.EF_C_2025ROSFESTA:
@@ -341017,9 +341017,9 @@ var init_SpriteEffects = __esmMin((() => {
 				}
 				const lift = liftOf(this.id, FindRenderObject(this.actor));
 				if (lift !== null) {
-					at.x = f32$22(this.position[0] + 0);
-					at.y = f32$22(this.position[1] + -lift);
-					at.z = f32$22(this.position[2] + 0);
+					at.x = f32$23(this.position[0] + 0);
+					at.y = f32$23(this.position[1] + -lift);
+					at.z = f32$23(this.position[2] + 0);
 				}
 			}
 		}
@@ -341197,7 +341197,7 @@ var init_ResourceSwitcher = __esmMin((() => {
 // src/Renderer/Effects/Client/StrStrikeEffects.js
 /** a particle lives while its life (seconds, 0: for ever) is not over */
 function isActive$1(particle) {
-	return particle.life === 0 || f32$21(particle.life * 60) > particle.elapsedFrames;
+	return particle.life === 0 || f32$22(particle.life * 60) > particle.elapsedFrames;
 }
 function view$3() {
 	return g_modeMgr.GetGameMode().camera.frame.view;
@@ -341213,32 +341213,32 @@ function screenOf(position) {
 function screenAngle$5(from, to) {
 	const [fromX, fromY] = screenOf(from);
 	const [toX, toY] = screenOf(to);
-	const dx = f32$21(toX - fromX);
-	const dy = f32$21(toY - fromY);
-	const length = f32$21(Math.sqrt(f32$21(f32$21(dy * dy) + f32$21(dx * dx))));
-	const degrees = f32$21(f32$21(f32$21(Math.acos(f32$21(dx / length))) / PI$17) * 180);
+	const dx = f32$22(toX - fromX);
+	const dy = f32$22(toY - fromY);
+	const length = f32$22(Math.sqrt(f32$22(f32$22(dy * dy) + f32$22(dx * dx))));
+	const degrees = f32$22(f32$22(f32$22(Math.acos(f32$22(dx / length))) / PI$17) * 180);
 	return fromY > toY ? 360 - degrees : degrees;
 }
 /** a particle at the effect, moved by its offset, then a tick of it */
 function followWithOffset(effect, particle) {
-	particle.position.x = f32$21(effect.position[0] + particle.offset.x);
-	particle.position.y = f32$21(effect.position[1] + particle.offset.y);
-	particle.position.z = f32$21(effect.position[2] + particle.offset.z);
+	particle.position.x = f32$22(effect.position[0] + particle.offset.x);
+	particle.position.y = f32$22(effect.position[1] + particle.offset.y);
+	particle.position.z = f32$22(effect.position[2] + particle.offset.z);
 	particle.Process(0, 0, 0);
 }
 /** a particle 12 units over the effect, then a tick of it */
 function followRaised(effect, particle) {
-	particle.position.x = f32$21(effect.position[0] + 0);
-	particle.position.y = f32$21(effect.position[1] - 12);
-	particle.position.z = f32$21(effect.position[2] + 0);
+	particle.position.x = f32$22(effect.position[0] + 0);
+	particle.position.y = f32$22(effect.position[1] - 12);
+	particle.position.z = f32$22(effect.position[2] + 0);
 	particle.Process(0, 0, 0);
 }
-var f32$21, PI$17, STR_FLAGS$3, GROUND_FLAGS$1, SingleStr, SavageImpact, SHOTS, CrimsonArrow, Petitio, EternalSlash, EternalSlashCount, HITS, nextHit, RandomHit, FallenAngel, FloralFlareRoad;
+var f32$22, PI$17, STR_FLAGS$3, GROUND_FLAGS$1, SingleStr, SavageImpact, SHOTS, CrimsonArrow, Petitio, EternalSlash, EternalSlashCount, HITS, nextHit, RandomHit, FallenAngel, FloralFlareRoad;
 var init_StrStrikeEffects = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
 	init_CppRuntime();
-	f32$21 = Math.fround;
+	f32$22 = Math.fround;
 	/** pi as the client's float holds it */
 	PI$17 = 3.141592025756836;
 	/** a .str particle's flags: alpha blended (1), with depth (4) */
@@ -341277,7 +341277,7 @@ var init_StrStrikeEffects = __esmMin((() => {
 			this.emitter = CreateEZ2STRParticle(this.positionVector, STR_FLAGS$3);
 			const angle = screenAngle$5(this.position, this.sourcePosition);
 			this.emitter.Load("savage_impact\\savage_impact\\savage_impact.str");
-			this.emitter.m_angle = f32$21(angle);
+			this.emitter.m_angle = f32$22(angle);
 			this.AddEvent(0, "effect\\SHC_SAVAGE_IMPACT.wav", 0, 0);
 		}
 		IsAlive() {
@@ -341344,7 +341344,7 @@ var init_StrStrikeEffects = __esmMin((() => {
 					arrow.offset.y = offsetY;
 					arrow.offset.z = 0;
 				}
-				arrow.m_angle = f32$21(away ? angle + 180 : angle);
+				arrow.m_angle = f32$22(away ? angle + 180 : angle);
 				if (sound) this.AddEvent(0, sound, 0, 0);
 			}
 			this.emitter = arrow;
@@ -341518,17 +341518,17 @@ var init_StrStrikeEffects = __esmMin((() => {
 			this.startZ = this.position[2];
 		}
 		IsAlive() {
-			return this.emitter.life === 0 || this.emitter.elapsedFrames < f32$21(this.emitter.life * 60);
+			return this.emitter.life === 0 || this.emitter.elapsedFrames < f32$22(this.emitter.life * 60);
 		}
 		OnProcess() {
 			const emitter = this.emitter;
 			const at = vcopy(emitter.position);
-			const dx = f32$21(this.startX - this.position[0]);
-			const dz = f32$21(this.startZ - this.position[2]);
-			const scale = f32$21(1 / f32$21(Math.sqrt(f32$21(f32$21(f32$21(dx * dx) + 0) + f32$21(dz * dz)))));
-			emitter.position.x = f32$21(at.x + f32$21(f32$21(dx * scale) * .09000000357627869));
-			emitter.position.y = f32$21(at.y + f32$21(scale * 0));
-			emitter.position.z = f32$21(at.z + f32$21(f32$21(dz * scale) * .09000000357627869));
+			const dx = f32$22(this.startX - this.position[0]);
+			const dz = f32$22(this.startZ - this.position[2]);
+			const scale = f32$22(1 / f32$22(Math.sqrt(f32$22(f32$22(f32$22(dx * dx) + 0) + f32$22(dz * dz)))));
+			emitter.position.x = f32$22(at.x + f32$22(f32$22(dx * scale) * .09000000357627869));
+			emitter.position.y = f32$22(at.y + f32$22(scale * 0));
+			emitter.position.z = f32$22(at.z + f32$22(f32$22(dz * scale) * .09000000357627869));
 			emitter.Process(0, -80, 0);
 			emitter.elapsedFrames++;
 		}
@@ -341537,13 +341537,13 @@ var init_StrStrikeEffects = __esmMin((() => {
 		* it with the new cell): up by the camera distance the map was entered with
 		*/
 		SetPosition(position) {
-			const y = f32$21(position.y + f32$21(f32$21(f32$21(70) * .0625) + 10));
+			const y = f32$22(position.y + f32$22(f32$22(f32$22(70) * .0625) + 10));
 			this.position[0] = position.x;
 			this.position[1] = y;
 			this.position[2] = position.z;
-			this.emitter.position.x = f32$21(position.x);
+			this.emitter.position.x = f32$22(position.x);
 			this.emitter.position.y = y;
-			this.emitter.position.z = f32$21(position.z);
+			this.emitter.position.z = f32$22(position.z);
 		}
 		Render() {
 			if (this.emitter) this.emitter.DrawScreen(view$3());
@@ -341570,10 +341570,10 @@ var init_StrStrikeEffects = __esmMin((() => {
 				const at = vcopy(this.positionVector);
 				const distanceX = rand$3() % 20;
 				const angleX = rand$3() % 360;
-				at.x = f32$21(f32$21(ClientSine(angleX) * distanceX) + at.x);
+				at.x = f32$22(f32$22(ClientSine(angleX) * distanceX) + at.x);
 				const distanceZ = rand$3() % 20;
 				const angleZ = rand$3() % 360;
-				at.z = f32$21(f32$21(ClientCosine(angleZ) * distanceZ) + at.z);
+				at.z = f32$22(f32$22(ClientCosine(angleZ) * distanceZ) + at.z);
 				const flare = CreateEZ2STRParticle(at, STR_FLAGS$3);
 				flare.Load("froral_flareroad\\froral_flareroad\\froral_flareroad.str");
 				flare.m_delay = delay;
@@ -341621,7 +341621,7 @@ var init_StrStrikeEffects = __esmMin((() => {
 // src/Renderer/Effects/Client/StrFieldEffects.js
 /** a particle lives while its life (seconds, 0: for ever) is not over */
 function isActive(particle) {
-	return particle.life === 0 || f32$20(particle.life * 60) > particle.elapsedFrames;
+	return particle.life === 0 || f32$21(particle.life * 60) > particle.elapsedFrames;
 }
 function view$2() {
 	return g_modeMgr.GetGameMode().camera.frame.view;
@@ -341629,14 +341629,14 @@ function view$2() {
 /** a point through a camera matrix (rotation, then translation) */
 function transform$2(matrix, point) {
 	const m = matrix.values;
-	return vec3$3(f32$20(f32$20(f32$20(f32$20(point.x * m[0]) + f32$20(point.y * m[3])) + f32$20(point.z * m[6])) + m[9]), f32$20(f32$20(f32$20(f32$20(point.x * m[1]) + f32$20(point.y * m[4])) + f32$20(point.z * m[7])) + m[10]), f32$20(f32$20(f32$20(f32$20(point.x * m[2]) + f32$20(point.y * m[5])) + f32$20(point.z * m[8])) + m[11]));
+	return vec3$3(f32$21(f32$21(f32$21(f32$21(point.x * m[0]) + f32$21(point.y * m[3])) + f32$21(point.z * m[6])) + m[9]), f32$21(f32$21(f32$21(f32$21(point.x * m[1]) + f32$21(point.y * m[4])) + f32$21(point.z * m[7])) + m[10]), f32$21(f32$21(f32$21(f32$21(point.x * m[2]) + f32$21(point.y * m[5])) + f32$21(point.z * m[8])) + m[11]));
 }
 /** a particle at the effect moved by an offset in the camera's space (across, up, toward the camera) */
 function placeInView(effect, particle, offset) {
 	const at = transform$2(view$2(), effect.positionVector);
-	at.x = f32$20(at.x + offset.x);
-	at.y = f32$20(at.y + offset.y);
-	at.z = f32$20(at.z + offset.z);
+	at.x = f32$21(at.x + offset.x);
+	at.y = f32$21(at.y + offset.y);
+	at.z = f32$21(at.z + offset.z);
 	const world = transform$2(g_modeMgr.GetGameMode().camera.frame.inverse, at);
 	particle.position.x = world.x;
 	particle.position.y = world.y;
@@ -341670,19 +341670,19 @@ function intoField(effect, field) {
 }
 /** a servant weapon (or its shot) on its circle, 13 units about the character and 10 up */
 function orbit(effect, emitter) {
-	const radians = f32$20(f32$20(emitter.angle / 180) * PI$16);
-	const sine = f32$20(f32$20(Math.sin(radians)) * 13);
-	const cosine = f32$20(f32$20(Math.cos(radians)) * 13);
-	emitter.position.x = f32$20(cosine + effect.position[0]);
-	emitter.position.y = f32$20(effect.position[1] - 10);
-	emitter.position.z = f32$20(sine + effect.position[2]);
+	const radians = f32$21(f32$21(emitter.angle / 180) * PI$16);
+	const sine = f32$21(f32$21(Math.sin(radians)) * 13);
+	const cosine = f32$21(f32$21(Math.cos(radians)) * 13);
+	emitter.position.x = f32$21(cosine + effect.position[0]);
+	emitter.position.y = f32$21(effect.position[1] - 10);
+	emitter.position.z = f32$21(sine + effect.position[2]);
 }
-var f32$20, PI$16, TURN, STR_FLAGS$2, GROUND_FLAGS, GALE_CELLS, GaleStorm, GUSTS_X, GUSTS_Z, PneumaticusProcella, HawkBoomerang, GravityControl, ABYSS_BALLS, ABYSS_EMPTY, ABYSS_MAKING, ABYSS_LOOPING, ABYSS_BREAKING, FromTheAbyss, DROP_COLORS, DropItem, FootprintStr, SERVANT_PLACES, ServantWeapon, DK_WEAPON_SCALE, DK_SHOTS, ServantWeaponNew;
+var f32$21, PI$16, TURN, STR_FLAGS$2, GROUND_FLAGS, GALE_CELLS, GaleStorm, GUSTS_X, GUSTS_Z, PneumaticusProcella, HawkBoomerang, GravityControl, ABYSS_BALLS, ABYSS_EMPTY, ABYSS_MAKING, ABYSS_LOOPING, ABYSS_BREAKING, FromTheAbyss, DROP_COLORS, DropItem, FootprintStr, SERVANT_PLACES, ServantWeapon, DK_WEAPON_SCALE, DK_SHOTS, ServantWeaponNew;
 var init_StrFieldEffects = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
 	init_CppRuntime();
-	f32$20 = Math.fround;
+	f32$21 = Math.fround;
 	/** pi as the client's float holds it */
 	PI$16 = 3.141592025756836;
 	/** a full turn as the client's float holds it */
@@ -341727,8 +341727,8 @@ var init_StrFieldEffects = __esmMin((() => {
 		scatter() {
 			const at = vcopy(this.positionVector);
 			const span = Math.imul(this.count, 5);
-			at.x = f32$20(f32$20(rand$3() % (span + 1) - f32$20(span * .5)) + at.x);
-			at.z = f32$20(f32$20(rand$3() % (span + 1) - f32$20(span * .5)) + at.z);
+			at.x = f32$21(f32$21(rand$3() % (span + 1) - f32$21(span * .5)) + at.x);
+			at.z = f32$21(f32$21(rand$3() % (span + 1) - f32$21(span * .5)) + at.z);
 			return at;
 		}
 		spawn(name) {
@@ -341798,7 +341798,7 @@ var init_StrFieldEffects = __esmMin((() => {
 			if (this.emitter) {
 				this.emitter.Load("pneumaticusprocella\\pneumaticusprocella_target\\pneumaticusprocella_target.str");
 				this.emitter.m_loop = 1;
-				this.emitter.m_scale = f32$20(scale);
+				this.emitter.m_scale = f32$21(scale);
 			}
 			scale += .6000000238418579;
 			for (let i = 0; i < 40; ++i) {
@@ -341809,9 +341809,9 @@ var init_StrFieldEffects = __esmMin((() => {
 				if (gust) {
 					gust.Load(`pneumaticusprocella\\pneumaticusprocella\\pneumaticusprocella_${Math.max(rand$3() % 4, 1)}.str`);
 					gust.m_delay = delay;
-					gust.offset.x = f32$20(x);
+					gust.offset.x = f32$21(x);
 					gust.offset.y = -25;
-					gust.offset.z = f32$20(z);
+					gust.offset.z = f32$21(z);
 					this.emitters.push(gust);
 				}
 			}
@@ -341826,9 +341826,9 @@ var init_StrFieldEffects = __esmMin((() => {
 					this.emitters[index] = null;
 					return;
 				}
-				gust.position.x = f32$20(this.position[0] + gust.offset.x);
-				gust.position.y = f32$20(this.position[1] + gust.offset.y);
-				gust.position.z = f32$20(this.position[2] + gust.offset.z);
+				gust.position.x = f32$21(this.position[0] + gust.offset.x);
+				gust.position.y = f32$21(this.position[1] + gust.offset.y);
+				gust.position.z = f32$21(this.position[2] + gust.offset.z);
 				gust.Process(0, -80, 0);
 			});
 		}
@@ -341871,19 +341871,19 @@ var init_StrFieldEffects = __esmMin((() => {
 			this.startTime = timeGetTime();
 			const target = vec3$3(this.position[0], this.position[1], this.position[2]);
 			const origin = vec3$3(this.sourcePosition[0], this.sourcePosition[1], this.sourcePosition[2]);
-			this.orbitCenter.x = f32$20(f32$20(origin.x + target.x) * .5);
-			this.orbitCenter.y = f32$20(f32$20(origin.y + target.y) * .5);
-			this.orbitCenter.z = f32$20(f32$20(origin.z + target.z) * .5);
-			const dx = f32$20(origin.x - target.x);
-			const dy = f32$20(origin.y - target.y);
-			const dz = f32$20(origin.z - target.z);
-			this.orbitRadius = f32$20(f32$20(Math.sqrt(f32$20(f32$20(f32$20(dx * dx) + f32$20(dy * dy)) + f32$20(dz * dz)))) * .5);
-			this.startAngle = Math.acos(f32$20(target.x - this.orbitCenter.x) / this.orbitRadius);
+			this.orbitCenter.x = f32$21(f32$21(origin.x + target.x) * .5);
+			this.orbitCenter.y = f32$21(f32$21(origin.y + target.y) * .5);
+			this.orbitCenter.z = f32$21(f32$21(origin.z + target.z) * .5);
+			const dx = f32$21(origin.x - target.x);
+			const dy = f32$21(origin.y - target.y);
+			const dz = f32$21(origin.z - target.z);
+			this.orbitRadius = f32$21(f32$21(Math.sqrt(f32$21(f32$21(f32$21(dx * dx) + f32$21(dy * dy)) + f32$21(dz * dz)))) * .5);
+			this.startAngle = Math.acos(f32$21(target.x - this.orbitCenter.x) / this.orbitRadius);
 			if (this.orbitCenter.z > target.z) this.startAngle = TURN - this.startAngle;
 			for (let i = 0; i < this.count; ++i) {
 				const hawk = CreateEZ2STRParticle(this.positionVector, STR_FLAGS$2);
 				hawk.Open("hawkvumerang\\hawkvumerang\\hawkvumerang.str");
-				hawk.m_angle = f32$20(360 - f32$20(f32$20(f32$20(this.startAngle) / PI$16) * 180));
+				hawk.m_angle = f32$21(360 - f32$21(f32$21(f32$21(this.startAngle) / PI$16) * 180));
 				hawk.m_loop = 1;
 				this.emitters.push(hawk);
 			}
@@ -341899,17 +341899,17 @@ var init_StrFieldEffects = __esmMin((() => {
 			if (angle < this.angularRange) {
 				angle += this.startAngle;
 				if (angle > TURN) angle -= TURN;
-				hawk.m_angle = f32$20(360 - f32$20(f32$20(f32$20(angle) / PI$16) * 180));
-				const sine = f32$20(f32$20(Math.sin(f32$20(angle))) * this.orbitRadius);
-				const cosine = f32$20(f32$20(Math.cos(f32$20(angle))) * this.orbitRadius);
-				hawk.position.x = f32$20(f32$20(this.orbitCenter.x + cosine) + this.orbitOffset.x);
-				hawk.position.y = f32$20(f32$20(this.orbitCenter.y + 0) + this.orbitOffset.y);
-				hawk.position.z = f32$20(f32$20(this.orbitCenter.z + sine) + this.orbitOffset.z);
+				hawk.m_angle = f32$21(360 - f32$21(f32$21(f32$21(angle) / PI$16) * 180));
+				const sine = f32$21(f32$21(Math.sin(f32$21(angle))) * this.orbitRadius);
+				const cosine = f32$21(f32$21(Math.cos(f32$21(angle))) * this.orbitRadius);
+				hawk.position.x = f32$21(f32$21(this.orbitCenter.x + cosine) + this.orbitOffset.x);
+				hawk.position.y = f32$21(f32$21(this.orbitCenter.y + 0) + this.orbitOffset.y);
+				hawk.position.z = f32$21(f32$21(this.orbitCenter.z + sine) + this.orbitOffset.z);
 				this.emitters.unshift(hawk);
 			} else this.finishedEmitters.push(hawk);
 			let index = toInt$1(this.count - this.emitters.length >>> 0);
 			for (const current of this.emitters) {
-				const alpha = f32$20(1 - f32$20(f32$20(1 / this.count) * index));
+				const alpha = f32$21(1 - f32$21(f32$21(1 / this.count) * index));
 				current.m_scale = alpha;
 				current.m_alpha = alpha;
 				current.Process(0, 0, 0);
@@ -341952,13 +341952,13 @@ var init_StrFieldEffects = __esmMin((() => {
 		OnProcess() {
 			const actor = FindRenderObject(this.actor);
 			if (!actor) return;
-			this.heightOffset = Math.max(f32$20(this.heightOffset - .5), this.minimumHeightOffset);
+			this.heightOffset = Math.max(f32$21(this.heightOffset - .5), this.minimumHeightOffset);
 			const at = actor.render.position;
 			const height = g_modeMgr.GetGameMode().scene.terrain.Height(at.x, at.z);
 			actor.positionDelta.x = 0;
 			actor.positionDelta.y = toInt$1(this.heightOffset);
 			actor.positionDelta.z = 0;
-			at.y = f32$20(height + this.heightOffset);
+			at.y = f32$21(height + this.heightOffset);
 			const target = this.target;
 			if (target) {
 				target.Process(0, 0, 0);
@@ -341985,7 +341985,7 @@ var init_StrFieldEffects = __esmMin((() => {
 			actor.positionDelta.z = 0;
 			if (this.id === EF.EF_GRAVITY_CONTROL) {
 				const player = g_modeMgr.GetGameMode().scene.player.render.position;
-				g_soundMgr.PlayWave("effect\\t_°ø°Ý·Â.wav", f32$20(this.position[0] - player.x), 0, f32$20(this.position[2] - player.z), 250, 40, 1, 0);
+				g_soundMgr.PlayWave("effect\\t_°ø°Ý·Â.wav", f32$21(this.position[0] - player.x), 0, f32$21(this.position[2] - player.z), 250, 40, 1, 0);
 			}
 		}
 	};
@@ -342017,8 +342017,8 @@ var init_StrFieldEffects = __esmMin((() => {
 			-10
 		]
 	].map(([scale, x, y]) => ({
-		scale: f32$20(scale),
-		offset: vec3$3(f32$20(x), f32$20(y), 0)
+		scale: f32$21(scale),
+		offset: vec3$3(f32$21(x), f32$21(y), 0)
 	}));
 	/** what a From the Abyss ball plays: nothing, its making, its loop, its breaking */
 	ABYSS_EMPTY = 0;
@@ -342053,7 +342053,7 @@ var init_StrFieldEffects = __esmMin((() => {
 			const emitter = CreateEZ2STRParticle(this.positionVector, STR_FLAGS$2);
 			if (emitter) {
 				emitter.Load(`from_the_abyss\\${name}\\${name}.str`);
-				emitter.m_scale = f32$20(scale);
+				emitter.m_scale = f32$21(scale);
 				emitter.offset.x = offset.x;
 				emitter.offset.y = offset.y;
 				emitter.offset.z = offset.z;
@@ -342241,39 +342241,39 @@ var init_StrFieldEffects = __esmMin((() => {
 			callHatLua("IsFootprintStrAdjustAngle", "d>b", this.instanceId, intoField(this, "adjustAngle"));
 		}
 		SpawnFootprint() {
-			const direction = vec3$3(f32$20(this.position[0] - this.lastPosition.x), 0, f32$20(this.position[2] - this.lastPosition.z));
-			const inverse = f32$20(1 / f32$20(Math.sqrt(f32$20(f32$20(f32$20(direction.x * direction.x) + f32$20(direction.y * direction.y)) + f32$20(direction.z * direction.z)))));
-			direction.x = f32$20(inverse * direction.x);
-			direction.y = f32$20(inverse * direction.y);
-			direction.z = f32$20(inverse * direction.z);
+			const direction = vec3$3(f32$21(this.position[0] - this.lastPosition.x), 0, f32$21(this.position[2] - this.lastPosition.z));
+			const inverse = f32$21(1 / f32$21(Math.sqrt(f32$21(f32$21(f32$21(direction.x * direction.x) + f32$21(direction.y * direction.y)) + f32$21(direction.z * direction.z)))));
+			direction.x = f32$21(inverse * direction.x);
+			direction.y = f32$21(inverse * direction.y);
+			direction.z = f32$21(inverse * direction.z);
 			const rotation = new Matrix();
 			rotation.MakeYRotation(1.570796012878418);
 			const side = this.leftFoot !== 0 ? 1 : -1;
 			const across = transform$2(rotation, direction);
-			const gap = f32$20(this.footGap);
-			const point = vec3$3(f32$20(f32$20(f32$20(across.x * gap) * side) + this.position[0]), 0, f32$20(f32$20(f32$20(across.z * gap) * side) + this.position[2]));
+			const gap = f32$21(this.footGap);
+			const point = vec3$3(f32$21(f32$21(f32$21(across.x * gap) * side) + this.position[0]), 0, f32$21(f32$21(f32$21(across.z * gap) * side) + this.position[2]));
 			point.y = g_modeMgr.GetGameMode().scene.terrain.Height(point.x, point.z);
 			const spawn = vcopy(point);
 			const bottom = this.leftFoot ? this.bottomFiles.first : this.bottomFiles.second;
 			if (bottom.length !== 0) {
 				const particle = CreateEZ2STRParticle(spawn, STR_FLAGS$2);
 				if (particle) {
-					const angle = this.adjustAngle ? f32$20(ScreenAngle$1(this.lastPosition, spawn) + 90) : 0;
+					const angle = this.adjustAngle ? f32$21(ScreenAngle$1(this.lastPosition, spawn) + 90) : 0;
 					particle.Open(bottom);
-					particle.m_scale = f32$20(this.bottomScale);
+					particle.m_scale = f32$21(this.bottomScale);
 					particle.m_angle = angle;
 					this.emitters.push(particle);
 				}
 			}
 			const top = this.leftFoot ? this.topFiles.first : this.topFiles.second;
 			if (top.length !== 0) {
-				spawn.y = f32$20(point.y + f32$20(-this.topHeight));
-				spawn.x = f32$20(point.x + 0);
-				spawn.z = f32$20(point.z + 0);
+				spawn.y = f32$21(point.y + f32$21(-this.topHeight));
+				spawn.x = f32$21(point.x + 0);
+				spawn.z = f32$21(point.z + 0);
 				const particle = CreateEZ2STRParticle(spawn, STR_FLAGS$2);
 				if (particle) {
 					particle.Open(top);
-					particle.m_scale = f32$20(this.topScale);
+					particle.m_scale = f32$21(this.topScale);
 					particle.depthOffset = 35000000934815034e-21;
 					this.topEmitters.push(particle);
 				}
@@ -342284,10 +342284,10 @@ var init_StrFieldEffects = __esmMin((() => {
 			this.lastPosition.z = this.position[2];
 		}
 		OnProcess() {
-			const dx = f32$20(this.position[0] - this.lastPosition.x);
-			const dy = f32$20(this.position[1] - this.lastPosition.y);
-			const dz = f32$20(this.position[2] - this.lastPosition.z);
-			if (f32$20(f32$20(f32$20(dx * dx) + f32$20(dy * dy)) + f32$20(dz * dz)) > this.stepDistance) this.SpawnFootprint();
+			const dx = f32$21(this.position[0] - this.lastPosition.x);
+			const dy = f32$21(this.position[1] - this.lastPosition.y);
+			const dz = f32$21(this.position[2] - this.lastPosition.z);
+			if (f32$21(f32$21(f32$21(dx * dx) + f32$21(dy * dy)) + f32$21(dz * dz)) > this.stepDistance) this.SpawnFootprint();
 			const played = (particle) => {
 				if (particle.Process(0, 0, 0)) return true;
 				FreeParticle(particle);
@@ -342428,8 +342428,8 @@ var init_StrFieldEffects = __esmMin((() => {
 		}
 		AddWeapon() {
 			if (this.emitters.length >= 5) return;
-			let angle = f32$20(f32$20(this.emitters.length * 72) + 90);
-			if (angle > 360) angle = f32$20(angle - 360);
+			let angle = f32$21(f32$21(this.emitters.length * 72) + 90);
+			if (angle > 360) angle = f32$21(angle - 360);
 			const weapon = CreateEZ2STRParticle(this.positionVector, STR_FLAGS$2);
 			if (weapon) {
 				weapon.Load("DRAGON_KNIGHT\\DK_SERVANTWEAPON\\servantweapon_cast\\servantweapon_cast.str");
@@ -342511,23 +342511,23 @@ var init_StrFieldEffects = __esmMin((() => {
 // src/Renderer/Effects/Client/StrAttackEffects.js
 /** the quadratic Bézier of start, control and end at t (the middle term, then the end, then the start, summed) */
 function bezier(start, control, end, t) {
-	const u = f32$19(1 - t);
-	const first = scaled(start, f32$19(Math.pow(u, 2)));
-	const last = scaled(end, f32$19(Math.pow(t, 2)));
-	const middle = scaled(control, f32$19(f32$19(t + t) * u));
+	const u = f32$20(1 - t);
+	const first = scaled(start, f32$20(Math.pow(u, 2)));
+	const last = scaled(end, f32$20(Math.pow(t, 2)));
+	const middle = scaled(control, f32$20(f32$20(t + t) * u));
 	return {
-		x: f32$19(f32$19(middle.x + last.x) + first.x),
-		y: f32$19(f32$19(middle.y + last.y) + first.y),
-		z: f32$19(f32$19(middle.z + last.z) + first.z)
+		x: f32$20(f32$20(middle.x + last.x) + first.x),
+		y: f32$20(f32$20(middle.y + last.y) + first.y),
+		z: f32$20(f32$20(middle.z + last.z) + first.z)
 	};
 }
 /** a point through a camera matrix, each axis summed x, y, z */
 function transformPoint$3(m, p) {
 	const v = m.values;
 	return {
-		x: f32$19(f32$19(f32$19(f32$19(p.x * v[0]) + f32$19(p.y * v[3])) + f32$19(p.z * v[6])) + v[9]),
-		y: f32$19(f32$19(f32$19(f32$19(p.x * v[1]) + f32$19(p.y * v[4])) + f32$19(p.z * v[7])) + v[10]),
-		z: f32$19(f32$19(f32$19(f32$19(p.x * v[2]) + f32$19(p.y * v[5])) + f32$19(p.z * v[8])) + v[11])
+		x: f32$20(f32$20(f32$20(f32$20(p.x * v[0]) + f32$20(p.y * v[3])) + f32$20(p.z * v[6])) + v[9]),
+		y: f32$20(f32$20(f32$20(f32$20(p.x * v[1]) + f32$20(p.y * v[4])) + f32$20(p.z * v[7])) + v[10]),
+		z: f32$20(f32$20(f32$20(f32$20(p.x * v[2]) + f32$20(p.y * v[5])) + f32$20(p.z * v[8])) + v[11])
 	};
 }
 /** the particles of a list played on where they play their life, freed and taken out where not */
@@ -342543,12 +342543,12 @@ function playOn(particles) {
 		}
 	}
 }
-var f32$19, PI$15, STR_FLAGS$1, MINIMUM_EFFECTS$1, view$1, floats, scaled, AxeBoomerang, TriangleShotArrow, playing$1, PIERCE_MARKS, ChargingPierceNew, OLD_PIERCE_MARKS, ChargingPierce, ShadowExceedNew, ShadowExceed, STORM_CORNERS, JupitelThunderStorm, CartCannon, ASTRAL_RANGES, ASTRAL_INTERVALS, AstralStrike, ACIDIFIED, AcidifiedThrow, DancingKnife;
+var f32$20, PI$15, STR_FLAGS$1, MINIMUM_EFFECTS$1, view$1, floats, scaled, AxeBoomerang, TriangleShotArrow, playing$1, PIERCE_MARKS, ChargingPierceNew, OLD_PIERCE_MARKS, ChargingPierce, ShadowExceedNew, ShadowExceed, STORM_CORNERS, JupitelThunderStorm, CartCannon, ASTRAL_RANGES, ASTRAL_INTERVALS, AstralStrike, ACIDIFIED, AcidifiedThrow, DancingKnife;
 var init_StrAttackEffects = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
 	init_CppRuntime();
-	f32$19 = Math.fround;
+	f32$20 = Math.fround;
 	/** pi as the client's float holds it */
 	PI$15 = 3.141592025756836;
 	/** a .str particle's flags: alpha blended (1), with depth (4) */
@@ -342559,15 +342559,15 @@ var init_StrAttackEffects = __esmMin((() => {
 	view$1 = () => g_modeMgr.GetGameMode().camera.frame.view;
 	/** a copy of a point, rounded to floats (as the client's vectors keep it) */
 	floats = (v) => ({
-		x: f32$19(v.x),
-		y: f32$19(v.y),
-		z: f32$19(v.z)
+		x: f32$20(v.x),
+		y: f32$20(v.y),
+		z: f32$20(v.z)
 	});
 	/** v scaled, each axis rounded */
 	scaled = (v, s) => ({
-		x: f32$19(v.x * s),
-		y: f32$19(v.y * s),
-		z: f32$19(v.z * s)
+		x: f32$20(v.x * s),
+		y: f32$20(v.y * s),
+		z: f32$20(v.z * s)
 	});
 	/**
 	* The axe boomerang: a looping .str (new_axeboomerang, or shield_shooting for Shield Shooting) on
@@ -342629,12 +342629,12 @@ var init_StrAttackEffects = __esmMin((() => {
 			let reach;
 			let turn;
 			if (this.returning === 0) {
-				this.trajectoryTime = f32$19(this.trajectoryTime - .05000000074505806);
+				this.trajectoryTime = f32$20(this.trajectoryTime - .05000000074505806);
 				if (this.trajectoryTime <= 0) this.returning = 1;
 				reach = 20;
 				turn = 1.7453290224075317;
 			} else {
-				this.trajectoryTime = f32$19(this.trajectoryTime + .019999999552965164);
+				this.trajectoryTime = f32$20(this.trajectoryTime + .019999999552965164);
 				reach = 40;
 				turn = 4.53785514831543;
 			}
@@ -342644,20 +342644,20 @@ var init_StrAttackEffects = __esmMin((() => {
 			const launch = this.launchPosition;
 			const at = target.render.position;
 			const delta = {
-				x: f32$19(launch.x - at.x),
-				y: f32$19(launch.y - at.y),
-				z: f32$19(launch.z - at.z)
+				x: f32$20(launch.x - at.x),
+				y: f32$20(launch.y - at.y),
+				z: f32$20(launch.z - at.z)
 			};
-			const inverse = f32$19(1 / f32$19(Math.sqrt(f32$19(f32$19(f32$19(delta.y * delta.y) + f32$19(delta.x * delta.x)) + f32$19(delta.z * delta.z)))));
+			const inverse = f32$20(1 / f32$20(Math.sqrt(f32$20(f32$20(f32$20(delta.y * delta.y) + f32$20(delta.x * delta.x)) + f32$20(delta.z * delta.z)))));
 			const offset = {
-				x: f32$19(f32$19(inverse * delta.x) * reach),
-				y: f32$19(f32$19(inverse * delta.y) * reach),
-				z: f32$19(f32$19(inverse * delta.z) * reach)
+				x: f32$20(f32$20(inverse * delta.x) * reach),
+				y: f32$20(f32$20(inverse * delta.y) * reach),
+				z: f32$20(f32$20(inverse * delta.z) * reach)
 			};
 			const control = {
-				x: f32$19(f32$19(f32$19(f32$19(f32$19(offset.x * m[0]) + f32$19(offset.y * m[3])) + f32$19(offset.z * m[6])) + m[9]) + launch.x),
-				y: f32$19(f32$19(f32$19(f32$19(f32$19(offset.x * m[1]) + f32$19(offset.y * m[4])) + f32$19(offset.z * m[7])) + m[10]) + launch.y),
-				z: f32$19(f32$19(f32$19(f32$19(f32$19(offset.x * m[2]) + f32$19(offset.y * m[5])) + f32$19(offset.z * m[8])) + m[11]) + launch.z)
+				x: f32$20(f32$20(f32$20(f32$20(f32$20(offset.x * m[0]) + f32$20(offset.y * m[3])) + f32$20(offset.z * m[6])) + m[9]) + launch.x),
+				y: f32$20(f32$20(f32$20(f32$20(f32$20(offset.x * m[1]) + f32$20(offset.y * m[4])) + f32$20(offset.z * m[7])) + m[10]) + launch.y),
+				z: f32$20(f32$20(f32$20(f32$20(f32$20(offset.x * m[2]) + f32$20(offset.y * m[5])) + f32$20(offset.z * m[8])) + m[11]) + launch.z)
 			};
 			this.particlePosition = bezier(launch, control, at, this.trajectoryTime);
 			if (this.trajectoryTime >= 1) this.alive = 0;
@@ -342717,41 +342717,41 @@ var init_StrAttackEffects = __esmMin((() => {
 			this.speed = 1;
 			this.delay = 0;
 			this.step = 0;
-			at.y = f32$19(at.y - 10);
+			at.y = f32$20(at.y - 10);
 			const source = this.sourcePositionVector;
 			const target = {
 				x: source.x,
-				y: f32$19(source.y - 10),
+				y: f32$20(source.y - 10),
 				z: source.z
 			};
-			const dx = f32$19(target.x - at.x);
-			const dy = f32$19(target.y - at.y);
-			const dz = f32$19(target.z - at.z);
-			const length = f32$19(Math.sqrt(f32$19(f32$19(f32$19(dy * dy) + f32$19(dx * dx)) + f32$19(dz * dz))));
+			const dx = f32$20(target.x - at.x);
+			const dy = f32$20(target.y - at.y);
+			const dz = f32$20(target.z - at.z);
+			const length = f32$20(Math.sqrt(f32$20(f32$20(f32$20(dy * dy) + f32$20(dx * dx)) + f32$20(dz * dz))));
 			this.direction = {
-				x: f32$19(dx * .125),
-				y: f32$19(dy * .125),
-				z: f32$19(dz * .125)
+				x: f32$20(dx * .125),
+				y: f32$20(dy * .125),
+				z: f32$20(dz * .125)
 			};
 			if (length < 40) {
-				this.speed = f32$19(40 / length);
+				this.speed = f32$20(40 / length);
 				this.direction = scaled(this.direction, this.speed);
 			}
-			const inverse = f32$19(1 / f32$19(Math.sqrt(f32$19(f32$19(f32$19(dx * dx) + f32$19(dy * dy)) + f32$19(dz * dz)))));
-			at.x = f32$19(f32$19(f32$19(inverse * dx) * 4) + at.x);
-			at.y = f32$19(f32$19(f32$19(inverse * dy) * 4) + at.y);
-			at.z = f32$19(f32$19(f32$19(inverse * dz) * 4) + at.z);
+			const inverse = f32$20(1 / f32$20(Math.sqrt(f32$20(f32$20(f32$20(dx * dx) + f32$20(dy * dy)) + f32$20(dz * dz)))));
+			at.x = f32$20(f32$20(f32$20(inverse * dx) * 4) + at.x);
+			at.y = f32$20(f32$20(f32$20(inverse * dy) * 4) + at.y);
+			at.z = f32$20(f32$20(f32$20(inverse * dz) * 4) + at.z);
 			this.origin = { ...at };
 			this.position[0] = at.x;
 			this.position[1] = at.y;
 			this.position[2] = at.z;
-			const angle = f32$19(Math.atan2(f32$19(target.z - at.z), f32$19(target.x - at.x)));
-			let yaw = f32$19(g_modeMgr.GetGameMode().CameraDesiredYaw() + f32$19(f32$19(angle / PI$15) * 180));
-			if (yaw < 0) yaw = f32$19(yaw + 360);
-			if (arrow) arrow.m_angle = f32$19(360 - yaw);
+			const angle = f32$20(Math.atan2(f32$20(target.z - at.z), f32$20(target.x - at.x)));
+			let yaw = f32$20(g_modeMgr.GetGameMode().CameraDesiredYaw() + f32$20(f32$20(angle / PI$15) * 180));
+			if (yaw < 0) yaw = f32$20(yaw + 360);
+			if (arrow) arrow.m_angle = f32$20(360 - yaw);
 		}
 		IsAlive() {
-			return this.step <= f32$19(8 / this.speed);
+			return this.step <= f32$20(8 / this.speed);
 		}
 		OnProcess() {
 			if (this.delay > 0) {
@@ -342762,9 +342762,9 @@ var init_StrAttackEffects = __esmMin((() => {
 			if (arrow) {
 				const step = this.step;
 				const now = this.current;
-				now.x = f32$19(f32$19(step * this.direction.x) + this.origin.x);
-				now.y = f32$19(f32$19(step * this.direction.y) + this.origin.y);
-				now.z = f32$19(f32$19(step * this.direction.z) + this.origin.z);
+				now.x = f32$20(f32$20(step * this.direction.x) + this.origin.x);
+				now.y = f32$20(f32$20(step * this.direction.y) + this.origin.y);
+				now.z = f32$20(f32$20(step * this.direction.z) + this.origin.z);
 				this.position[0] = now.x;
 				this.position[1] = now.y;
 				this.position[2] = now.z;
@@ -342786,7 +342786,7 @@ var init_StrAttackEffects = __esmMin((() => {
 		}
 	};
 	/** whether a .str particle still plays by its life (60 frames a second; a life of 0 plays on) */
-	playing$1 = (particle) => particle.life === 0 || f32$19(particle.life * 60) > particle.elapsedFrames;
+	playing$1 = (particle) => particle.life === 0 || f32$20(particle.life * 60) > particle.elapsedFrames;
 	/** the client's Charging Pierce marks, in the view: two rows of five over the character */
 	PIERCE_MARKS = [
 		{
@@ -342858,9 +342858,9 @@ var init_StrAttackEffects = __esmMin((() => {
 				const particle = CreateEZ2STRParticle(mark, STR_FLAGS$1);
 				if (!particle) continue;
 				particle.Load("DRAGON_KNIGHT\\DK_CHARGINGPIERCE\\chargingpierce_cast2\\chargingpierce_cast2.str");
-				particle.offset.x = f32$19(mark.x);
-				particle.offset.y = f32$19(mark.y);
-				particle.offset.z = f32$19(mark.z);
+				particle.offset.x = f32$20(mark.x);
+				particle.offset.y = f32$20(mark.y);
+				particle.offset.z = f32$20(mark.z);
 				particle.m_hold = 1;
 				particle.m_scale = .75;
 				this.emitters.push(particle);
@@ -342878,17 +342878,17 @@ var init_StrAttackEffects = __esmMin((() => {
 			const w = frame.inverse.values;
 			for (const particle of this.emitters) {
 				const origin = this.positionVector;
-				const x = f32$19(f32$19(f32$19(f32$19(origin.y * v[3]) + f32$19(origin.x * v[0])) + f32$19(origin.z * v[6])) + v[9]);
-				const y = f32$19(f32$19(f32$19(f32$19(origin.x * v[1]) + f32$19(origin.y * v[4])) + f32$19(origin.z * v[7])) + v[10]);
-				const z = f32$19(f32$19(f32$19(f32$19(origin.x * v[2]) + f32$19(origin.y * v[5])) + f32$19(origin.z * v[8])) + v[11]);
+				const x = f32$20(f32$20(f32$20(f32$20(origin.y * v[3]) + f32$20(origin.x * v[0])) + f32$20(origin.z * v[6])) + v[9]);
+				const y = f32$20(f32$20(f32$20(f32$20(origin.x * v[1]) + f32$20(origin.y * v[4])) + f32$20(origin.z * v[7])) + v[10]);
+				const z = f32$20(f32$20(f32$20(f32$20(origin.x * v[2]) + f32$20(origin.y * v[5])) + f32$20(origin.z * v[8])) + v[11]);
 				const at = {
-					x: f32$19(x + particle.offsetX),
-					y: f32$19(y + particle.offsetY),
-					z: f32$19(z + particle.offsetZ)
+					x: f32$20(x + particle.offsetX),
+					y: f32$20(y + particle.offsetY),
+					z: f32$20(z + particle.offsetZ)
 				};
-				particle.position.x = f32$19(f32$19(f32$19(f32$19(at.y * w[3]) + f32$19(at.x * w[0])) + f32$19(at.z * w[6])) + w[9]);
-				particle.position.y = f32$19(f32$19(f32$19(f32$19(at.y * w[4]) + f32$19(at.x * w[1])) + f32$19(at.z * w[7])) + w[10]);
-				particle.position.z = f32$19(f32$19(f32$19(f32$19(at.y * w[5]) + f32$19(at.x * w[2])) + f32$19(at.z * w[8])) + w[11]);
+				particle.position.x = f32$20(f32$20(f32$20(f32$20(at.y * w[3]) + f32$20(at.x * w[0])) + f32$20(at.z * w[6])) + w[9]);
+				particle.position.y = f32$20(f32$20(f32$20(f32$20(at.y * w[4]) + f32$20(at.x * w[1])) + f32$20(at.z * w[7])) + w[10]);
+				particle.position.z = f32$20(f32$20(f32$20(f32$20(at.y * w[5]) + f32$20(at.x * w[2])) + f32$20(at.z * w[8])) + w[11]);
 				particle.Process(0, 0, 0);
 			}
 		}
@@ -342956,7 +342956,7 @@ var init_StrAttackEffects = __esmMin((() => {
 		/** how high the marks sit: 3 units higher on a mount */
 		height(base) {
 			const actor = FindRenderObject(this.actor);
-			return actor ? f32$19(base - (actor.MountType() ? 3 : 0)) : base;
+			return actor ? f32$20(base - (actor.MountType() ? 3 : 0)) : base;
 		}
 		OnProcess() {
 			for (let index = 0; index < 10; ++index) {
@@ -342969,8 +342969,8 @@ var init_StrAttackEffects = __esmMin((() => {
 					const height = this.height(-13);
 					const frame = g_modeMgr.GetGameMode().camera.frame;
 					const at = transformPoint$3(frame.view, this.positionVector);
-					at.x = f32$19(at.x + offset.x);
-					at.y = f32$19(at.y + f32$19(height + offset.y));
+					at.x = f32$20(at.x + offset.x);
+					at.y = f32$20(at.y + f32$20(height + offset.y));
 					const world = transformPoint$3(frame.inverse, at);
 					emitter.position.x = world.x;
 					emitter.position.y = world.y;
@@ -343002,21 +343002,21 @@ var init_StrAttackEffects = __esmMin((() => {
 		/** an orb's quad: its mark turned to face the camera, 10 units over the character (13 on a mount) */
 		placeOrb(spark, offset) {
 			const camera = g_modeMgr.GetGameMode().camera.camera;
-			const pitch = f32$19(f32$19(camera.pitch / 180) * PI$15);
-			const yaw = f32$19(f32$19(camera.yaw / 180) * PI$15);
+			const pitch = f32$20(f32$20(camera.pitch / 180) * PI$15);
+			const yaw = f32$20(f32$20(camera.yaw / 180) * PI$15);
 			const height = this.height(-10);
 			const facing = new Matrix();
 			facing.MakeXRotation(pitch);
 			facing.AppendYRotation(yaw);
 			const turned = transformPoint$3(facing, {
-				x: f32$19(offset.x + 0),
-				y: f32$19(height + offset.y),
-				z: f32$19(offset.z + 0)
+				x: f32$20(offset.x + 0),
+				y: f32$20(height + offset.y),
+				z: f32$20(offset.z + 0)
 			});
 			const scaling = new Matrix();
 			scaling.SetScale(spark.scale, spark.scale, 1);
 			const translation = new Matrix();
-			translation.MakeTranslate(f32$19(turned.x + this.position[0]), f32$19(turned.y + this.position[1]), f32$19(turned.z + this.position[2]));
+			translation.MakeTranslate(f32$20(turned.x + this.position[0]), f32$20(turned.y + this.position[1]), f32$20(turned.z + this.position[2]));
 			const sized = new Matrix();
 			sized.Compose(scaling, facing);
 			const transform = new Matrix();
@@ -343028,10 +343028,10 @@ var init_StrAttackEffects = __esmMin((() => {
 				const spark = this.sparks[index];
 				if (spark) {
 					const texture = spark.texture;
-					const left = f32$19(g_textureOffsetX / texture.TextureWidth());
-					const right = f32$19(f32$19(texture.Width() + g_textureOffsetX) / texture.TextureWidth());
-					const top = f32$19(g_textureOffsetY / texture.TextureHeight());
-					const bottom = f32$19(f32$19(texture.Height() + g_textureOffsetY) / texture.TextureHeight());
+					const left = f32$20(g_textureOffsetX / texture.TextureWidth());
+					const right = f32$20(f32$20(texture.Width() + g_textureOffsetX) / texture.TextureWidth());
+					const top = f32$20(g_textureOffsetY / texture.TextureHeight());
+					const bottom = f32$20(f32$20(texture.Height() + g_textureOffsetY) / texture.TextureHeight());
 					spark.Render(1, bottom, top, left, right, 0, 1);
 				}
 				if (this.emitters[index]) this.emitters[index].DrawScreen(view$1());
@@ -343113,13 +343113,13 @@ var init_StrAttackEffects = __esmMin((() => {
 		OnProcess() {
 			const actor = FindRenderObject(this.actor);
 			if (!actor) return;
-			const angle = f32$19(f32$19(actor.render.angle / 180) * PI$15);
-			const cosine = f32$19(Math.cos(angle));
-			const sine = -f32$19(Math.sin(angle));
+			const angle = f32$20(f32$20(actor.render.angle / 180) * PI$15);
+			const cosine = f32$20(Math.cos(angle));
+			const sine = -f32$20(Math.sin(angle));
 			const position = actor.render.position;
-			const x = f32$19(f32$19(sine * 5) + position.x);
-			const y = f32$19(position.y + 0);
-			const z = f32$19(f32$19(cosine * 5) + position.z);
+			const x = f32$20(f32$20(sine * 5) + position.x);
+			const y = f32$20(position.y + 0);
+			const z = f32$20(f32$20(cosine * 5) + position.z);
 			const direction = actor.render.previousAnimation % 8;
 			this.drawBackEmitters = direction - 2 >>> 0 <= 3 ? 1 : 0;
 			this.follow(this.frontEmitters, x, y, z, direction === 0 || direction === 1);
@@ -343129,9 +343129,9 @@ var init_StrAttackEffects = __esmMin((() => {
 		follow(emitters, x, y, z, flip) {
 			for (let index = 0; index !== emitters.length;) {
 				const emitter = emitters[index];
-				emitter.position.x = f32$19(x + emitter.offsetX);
-				emitter.position.y = f32$19(y + emitter.offsetY);
-				emitter.position.z = f32$19(z + emitter.offsetZ);
+				emitter.position.x = f32$20(x + emitter.offsetX);
+				emitter.position.y = f32$20(y + emitter.offsetY);
+				emitter.position.z = f32$20(z + emitter.offsetZ);
 				emitter.m_flipX = flip ? 1 : 0;
 				if (emitter.Process(0, 0, 0)) ++index;
 				else {
@@ -343183,9 +343183,9 @@ var init_StrAttackEffects = __esmMin((() => {
 			if (bottom) bottom.Load(`shadow_exceed\\shadow_exceed\\shadow_exceed_${side}_shadow_bottom.str`);
 			this.emitters.push(bottom);
 			const turn = toInt$1(actor.render.angle);
-			const cosine = f32$19(ClientCosine(turn) * -3.5);
-			const offsetX = f32$19(.30000001192092896 - f32$19(ClientSine(turn) * 5));
-			const offsetY = f32$19(cosine - 7.300000190734863);
+			const cosine = f32$20(ClientCosine(turn) * -3.5);
+			const offsetX = f32$20(.30000001192092896 - f32$20(ClientSine(turn) * 5));
+			const offsetY = f32$20(cosine - 7.300000190734863);
 			for (const emitter of this.emitters) if (emitter) {
 				emitter.offsetX = offsetX;
 				emitter.offsetY = offsetY;
@@ -343202,9 +343202,9 @@ var init_StrAttackEffects = __esmMin((() => {
 				if (playing$1(emitter)) {
 					const frame = g_modeMgr.GetGameMode().camera.frame;
 					const at = transformPoint$3(frame.view, this.positionVector);
-					at.x = f32$19(at.x + emitter.offsetX);
-					at.y = f32$19(at.y + emitter.offsetY);
-					at.z = f32$19(at.z + emitter.offsetZ);
+					at.x = f32$20(at.x + emitter.offsetX);
+					at.y = f32$20(at.y + emitter.offsetY);
+					at.z = f32$20(at.z + emitter.offsetZ);
 					const world = transformPoint$3(frame.inverse, at);
 					emitter.position.x = world.x;
 					emitter.position.y = world.y;
@@ -343268,17 +343268,17 @@ var init_StrAttackEffects = __esmMin((() => {
 		Open() {
 			const origin = this.position;
 			const target = this.sourcePosition;
-			const dx = f32$19(target[0] - origin[0]);
-			const dy = f32$19(target[1] - origin[1]);
-			const dz = f32$19(target[2] - origin[2]);
-			const speed = f32$19(f32$19(Math.sqrt(f32$19(f32$19(f32$19(dy * dy) + f32$19(dx * dx)) + f32$19(dz * dz)))) / this.duration);
-			const scale = f32$19(1 / f32$19(Math.sqrt(f32$19(f32$19(f32$19(dx * dx) + f32$19(dy * dy)) + f32$19(dz * dz)))));
+			const dx = f32$20(target[0] - origin[0]);
+			const dy = f32$20(target[1] - origin[1]);
+			const dz = f32$20(target[2] - origin[2]);
+			const speed = f32$20(f32$20(Math.sqrt(f32$20(f32$20(f32$20(dy * dy) + f32$20(dx * dx)) + f32$20(dz * dz)))) / this.duration);
+			const scale = f32$20(1 / f32$20(Math.sqrt(f32$20(f32$20(f32$20(dx * dx) + f32$20(dy * dy)) + f32$20(dz * dz)))));
 			this.step = scaled(scaled({
 				x: dx,
 				y: dy,
 				z: dz
 			}, scale), speed);
-			const angle = f32$19(ScreenAngle$1(origin, target));
+			const angle = f32$20(ScreenAngle$1(origin, target));
 			const ball = CreateEZ2STRParticle(this.positionVector, STR_FLAGS$1);
 			this.particle = ball;
 			if (ball) {
@@ -343295,18 +343295,18 @@ var init_StrAttackEffects = __esmMin((() => {
 				const corner = STORM_CORNERS[index % 4];
 				let offsetX = 0;
 				let offsetZ;
-				if (range === 0) offsetZ = f32$19(corner[1] * half);
+				if (range === 0) offsetZ = f32$20(corner[1] * half);
 				else {
 					const randomZ = rand$3() % range;
 					const randomX = rand$3() % range;
 					offsetX = Math.max(randomX, 0);
-					offsetZ = f32$19(f32$19(Math.max(randomZ, 0) + half) * corner[1]);
+					offsetZ = f32$20(f32$20(Math.max(randomZ, 0) + half) * corner[1]);
 				}
 				const variant = Math.max(rand$3() % 3, 0);
 				bolt.Load(`HYPER_NOVICE\\HN_JUPITEL_THUNDER_STORM\\jupitel_thunder_storm\\jupitel_thunder_storm_0${variant}.str`);
-				bolt.position.x = f32$19(f32$19(corner[0] * f32$19(offsetX + half)) + target[0]);
-				bolt.position.y = f32$19(target[1] - 15);
-				bolt.position.z = f32$19(offsetZ + target[2]);
+				bolt.position.x = f32$20(f32$20(corner[0] * f32$20(offsetX + half)) + target[0]);
+				bolt.position.y = f32$20(target[1] - 15);
+				bolt.position.z = f32$20(offsetZ + target[2]);
 				bolt.m_delay = time;
 				this.particles.push(bolt);
 				if (index % 4 === 0) this.AddEvent(0, "effect\\HYPER_NOVICE\\hu_jupitel_thunder_storm.wav", toInt$1(time / 16) + 1, 0);
@@ -343323,13 +343323,13 @@ var init_StrAttackEffects = __esmMin((() => {
 					this.particle = null;
 				} else {
 					const to = this.frame < this.duration ? {
-						x: f32$19(ball.position.x + this.step.x),
-						y: f32$19(ball.position.y + this.step.y),
-						z: f32$19(ball.position.z + this.step.z)
+						x: f32$20(ball.position.x + this.step.x),
+						y: f32$20(ball.position.y + this.step.y),
+						z: f32$20(ball.position.z + this.step.z)
 					} : this.sourcePositionVector;
-					ball.position.x = f32$19(to.x);
-					ball.position.y = f32$19(to.y);
-					ball.position.z = f32$19(to.z);
+					ball.position.x = f32$20(to.x);
+					ball.position.y = f32$20(to.y);
+					ball.position.z = f32$20(to.z);
 					ball.Process(0, 0, 0);
 				}
 			}
@@ -343392,43 +343392,43 @@ var init_StrAttackEffects = __esmMin((() => {
 			this.speed = 1;
 			this.delay = 0;
 			this.currentStep = 0;
-			at.y = f32$19(at.y - 10);
+			at.y = f32$20(at.y - 10);
 			const source = this.sourcePositionVector;
 			const target = {
 				x: source.x,
-				y: f32$19(source.y - 10),
+				y: f32$20(source.y - 10),
 				z: source.z
 			};
-			const dx = f32$19(target.x - at.x);
-			const dy = f32$19(target.y - at.y);
-			const dz = f32$19(target.z - at.z);
-			const length = f32$19(Math.sqrt(f32$19(f32$19(f32$19(dy * dy) + f32$19(dx * dx)) + f32$19(dz * dz))));
+			const dx = f32$20(target.x - at.x);
+			const dy = f32$20(target.y - at.y);
+			const dz = f32$20(target.z - at.z);
+			const length = f32$20(Math.sqrt(f32$20(f32$20(f32$20(dy * dy) + f32$20(dx * dx)) + f32$20(dz * dz))));
 			this.stepDelta = {
-				x: f32$19(dx / 10),
-				y: f32$19(dy / 10),
-				z: f32$19(dz / 10)
+				x: f32$20(dx / 10),
+				y: f32$20(dy / 10),
+				z: f32$20(dz / 10)
 			};
 			if (length < 40) {
-				this.speed = f32$19(40 / length);
+				this.speed = f32$20(40 / length);
 				this.stepDelta = scaled(this.stepDelta, this.speed);
 			}
-			const inverse = f32$19(1 / f32$19(Math.sqrt(f32$19(f32$19(f32$19(dx * dx) + f32$19(dy * dy)) + f32$19(dz * dz)))));
-			at.x = f32$19(f32$19(f32$19(inverse * dx) * 4) + at.x);
-			at.y = f32$19(f32$19(f32$19(inverse * dy) * 4) + at.y);
-			at.z = f32$19(f32$19(f32$19(inverse * dz) * 4) + at.z);
+			const inverse = f32$20(1 / f32$20(Math.sqrt(f32$20(f32$20(f32$20(dx * dx) + f32$20(dy * dy)) + f32$20(dz * dz)))));
+			at.x = f32$20(f32$20(f32$20(inverse * dx) * 4) + at.x);
+			at.y = f32$20(f32$20(f32$20(inverse * dy) * 4) + at.y);
+			at.z = f32$20(f32$20(f32$20(inverse * dz) * 4) + at.z);
 			this.startPosition = { ...at };
 			this.position[0] = at.x;
 			this.position[1] = at.y;
 			this.position[2] = at.z;
-			const angle = f32$19(Math.atan2(f32$19(target.z - at.z), f32$19(target.x - at.x)));
-			let yaw = f32$19(g_modeMgr.GetGameMode().CameraDesiredYaw() + f32$19(f32$19(angle / PI$15) * 180));
-			if (yaw < 0) yaw = f32$19(yaw + 360);
-			yaw = f32$19(270 - yaw);
-			if (yaw < 0) yaw = f32$19(yaw + 360);
+			const angle = f32$20(Math.atan2(f32$20(target.z - at.z), f32$20(target.x - at.x)));
+			let yaw = f32$20(g_modeMgr.GetGameMode().CameraDesiredYaw() + f32$20(f32$20(angle / PI$15) * 180));
+			if (yaw < 0) yaw = f32$20(yaw + 360);
+			yaw = f32$20(270 - yaw);
+			if (yaw < 0) yaw = f32$20(yaw + 360);
 			ball.m_angle = yaw;
 		}
 		IsAlive() {
-			return this.currentStep <= f32$19(10 / this.speed);
+			return this.currentStep <= f32$20(10 / this.speed);
 		}
 		OnProcess() {
 			if (this.delay > 0) {
@@ -343439,9 +343439,9 @@ var init_StrAttackEffects = __esmMin((() => {
 			if (ball) {
 				const step = this.currentStep;
 				const now = this.currentPosition;
-				now.x = f32$19(f32$19(step * this.stepDelta.x) + this.startPosition.x);
-				now.y = f32$19(f32$19(step * this.stepDelta.y) + this.startPosition.y);
-				now.z = f32$19(f32$19(step * this.stepDelta.z) + this.startPosition.z);
+				now.x = f32$20(f32$20(step * this.stepDelta.x) + this.startPosition.x);
+				now.y = f32$20(f32$20(step * this.stepDelta.y) + this.startPosition.y);
+				now.z = f32$20(f32$20(step * this.stepDelta.z) + this.startPosition.z);
 				this.position[0] = now.x;
 				this.position[1] = now.y;
 				this.position[2] = now.z;
@@ -343520,11 +343520,11 @@ var init_StrAttackEffects = __esmMin((() => {
 			const range = Math.imul(this.byLevel(ASTRAL_RANGES), 50);
 			const at = this.positionVector;
 			const span = range + 1;
-			const half = f32$19(range * .5);
+			const half = f32$20(range * .5);
 			const offsetX = Math.max(rand$3() % span, 0);
-			const x = f32$19(at.x + f32$19(f32$19(offsetX - half) * .10000000149011612));
+			const x = f32$20(at.x + f32$20(f32$20(offsetX - half) * .10000000149011612));
 			const offsetZ = Math.max(rand$3() % span, 0);
-			const z = f32$19(at.z + f32$19(f32$19(offsetZ - half) * .10000000149011612));
+			const z = f32$20(at.z + f32$20(f32$20(offsetZ - half) * .10000000149011612));
 			const kind = Math.max(rand$3() % 3, 0) + 1;
 			const position = {
 				x,
@@ -343639,9 +343639,9 @@ var init_StrAttackEffects = __esmMin((() => {
 					this.impactEmitters[index] = null;
 				} else {
 					const at = this.impactPosition;
-					emitter.position.x = f32$19(at.x - 1);
-					emitter.position.y = f32$19(at.y - 14);
-					emitter.position.z = f32$19(at.z);
+					emitter.position.x = f32$20(at.x - 1);
+					emitter.position.y = f32$20(at.y - 14);
+					emitter.position.z = f32$20(at.z);
 					emitter.Process(0, 0, 0);
 					++playingCount;
 				}
@@ -343654,37 +343654,37 @@ var init_StrAttackEffects = __esmMin((() => {
 			const v = frame.view.values;
 			const from = actor.render.position;
 			const impact = this.impactPosition;
-			const viewX = f32$19(f32$19(f32$19(f32$19(from.x * v[0]) + f32$19(from.y * v[3])) + f32$19(from.z * v[6])) + v[9]);
-			let viewY = f32$19(f32$19(f32$19(f32$19(from.x * v[1]) + f32$19(from.y * v[4])) + f32$19(from.z * v[7])) + v[10]);
-			const viewZ = f32$19(f32$19(f32$19(f32$19(from.x * v[2]) + f32$19(from.y * v[5])) + f32$19(from.z * v[8])) + v[11]);
-			const targetX = f32$19(f32$19(f32$19(f32$19(impact.x * v[0]) + f32$19(impact.y * v[3])) + f32$19(impact.z * v[6])) + v[9]);
+			const viewX = f32$20(f32$20(f32$20(f32$20(from.x * v[0]) + f32$20(from.y * v[3])) + f32$20(from.z * v[6])) + v[9]);
+			let viewY = f32$20(f32$20(f32$20(f32$20(from.x * v[1]) + f32$20(from.y * v[4])) + f32$20(from.z * v[7])) + v[10]);
+			const viewZ = f32$20(f32$20(f32$20(f32$20(from.x * v[2]) + f32$20(from.y * v[5])) + f32$20(from.z * v[8])) + v[11]);
+			const targetX = f32$20(f32$20(f32$20(f32$20(impact.x * v[0]) + f32$20(impact.y * v[3])) + f32$20(impact.z * v[6])) + v[9]);
 			const rotation = new Matrix();
 			rotation.MakeYRotation(targetX >= viewX ? 4.188789367675781 : 2.0943946838378906);
-			viewY = f32$19(viewY - 10);
+			viewY = f32$20(viewY - 10);
 			const w = frame.inverse.values;
 			const start = {
-				x: f32$19(f32$19(f32$19(f32$19(viewY * w[3]) + f32$19(viewX * w[0])) + f32$19(viewZ * w[6])) + w[9]),
-				y: f32$19(f32$19(f32$19(f32$19(viewX * w[1]) + f32$19(viewY * w[4])) + f32$19(viewZ * w[7])) + w[10]),
-				z: f32$19(f32$19(f32$19(f32$19(viewX * w[2]) + f32$19(viewY * w[5])) + f32$19(viewZ * w[8])) + w[11])
+				x: f32$20(f32$20(f32$20(f32$20(viewY * w[3]) + f32$20(viewX * w[0])) + f32$20(viewZ * w[6])) + w[9]),
+				y: f32$20(f32$20(f32$20(f32$20(viewX * w[1]) + f32$20(viewY * w[4])) + f32$20(viewZ * w[7])) + w[10]),
+				z: f32$20(f32$20(f32$20(f32$20(viewX * w[2]) + f32$20(viewY * w[5])) + f32$20(viewZ * w[8])) + w[11])
 			};
-			this.trajectoryTime = f32$19(this.trajectoryTime - .07000000029802322);
+			this.trajectoryTime = f32$20(this.trajectoryTime - .07000000029802322);
 			const delta = {
-				x: f32$19(impact.x - start.x),
-				y: f32$19(impact.y - start.y),
-				z: f32$19(impact.z - start.z)
+				x: f32$20(impact.x - start.x),
+				y: f32$20(impact.y - start.y),
+				z: f32$20(impact.z - start.z)
 			};
-			const squared = f32$19(f32$19(f32$19(delta.y * delta.y) + f32$19(delta.x * delta.x)) + f32$19(delta.z * delta.z));
-			const length = f32$19(Math.sqrt(squared));
-			const inverse = f32$19(1 / f32$19(Math.sqrt(squared)));
+			const squared = f32$20(f32$20(f32$20(delta.y * delta.y) + f32$20(delta.x * delta.x)) + f32$20(delta.z * delta.z));
+			const length = f32$20(Math.sqrt(squared));
+			const inverse = f32$20(1 / f32$20(Math.sqrt(squared)));
 			const turned = transformPoint$3(rotation, {
-				x: f32$19(f32$19(delta.x * inverse) * length),
-				y: f32$19(f32$19(delta.y * inverse) * length),
-				z: f32$19(f32$19(delta.z * inverse) * length)
+				x: f32$20(f32$20(delta.x * inverse) * length),
+				y: f32$20(f32$20(delta.y * inverse) * length),
+				z: f32$20(f32$20(delta.z * inverse) * length)
 			});
 			const at = bezier(impact, {
-				x: f32$19(impact.x + turned.x),
-				y: f32$19(impact.y + turned.y),
-				z: f32$19(impact.z + turned.z)
+				x: f32$20(impact.x + turned.x),
+				y: f32$20(impact.y + turned.y),
+				z: f32$20(impact.z + turned.z)
 			}, start, this.trajectoryTime);
 			bottle.position.x = at.x;
 			bottle.position.y = at.y;
@@ -343694,8 +343694,8 @@ var init_StrAttackEffects = __esmMin((() => {
 			FreeParticle(bottle);
 			this.projectileEmitter = null;
 			const player = g_modeMgr.GetGameMode().scene.player.render.position;
-			const soundX = f32$19(player.x - impact.x);
-			const soundZ = f32$19(player.z - impact.z);
+			const soundX = f32$20(player.x - impact.x);
+			const soundZ = f32$20(player.z - impact.z);
 			g_soundMgr.PlayWave("effect\\BO_ACIDIFIED_ZONE.wav", soundX, 0, soundZ, 250, 40, 1, 0);
 			const element = ACIDIFIED[this.id];
 			if (element) {
@@ -343761,9 +343761,9 @@ var init_StrAttackEffects = __esmMin((() => {
 		}
 		/** a particle 12 units over the effect's place, played on */
 		place(particle) {
-			particle.position.x = f32$19(this.position[0] + 0);
-			particle.position.y = f32$19(this.position[1] - 12);
-			particle.position.z = f32$19(this.position[2] + 0);
+			particle.position.x = f32$20(this.position[0] + 0);
+			particle.position.y = f32$20(this.position[1] - 12);
+			particle.position.z = f32$20(this.position[2] + 0);
 			particle.Process(0, 0, 0);
 		}
 		OnProcess() {
@@ -343814,37 +343814,37 @@ var init_StrAttackEffects = __esmMin((() => {
 function transformPoint$2(m, p) {
 	const v = m.values;
 	return {
-		x: f32$18(f32$18(f32$18(f32$18(p.x * v[0]) + f32$18(p.y * v[3])) + f32$18(p.z * v[6])) + v[9]),
-		y: f32$18(f32$18(f32$18(f32$18(p.x * v[1]) + f32$18(p.y * v[4])) + f32$18(p.z * v[7])) + v[10]),
-		z: f32$18(f32$18(f32$18(f32$18(p.x * v[2]) + f32$18(p.y * v[5])) + f32$18(p.z * v[8])) + v[11])
+		x: f32$19(f32$19(f32$19(f32$19(p.x * v[0]) + f32$19(p.y * v[3])) + f32$19(p.z * v[6])) + v[9]),
+		y: f32$19(f32$19(f32$19(f32$19(p.x * v[1]) + f32$19(p.y * v[4])) + f32$19(p.z * v[7])) + v[10]),
+		z: f32$19(f32$19(f32$19(f32$19(p.x * v[2]) + f32$19(p.y * v[5])) + f32$19(p.z * v[8])) + v[11])
 	};
 }
 /** a point through a camera matrix, each axis summed y first (y, x, z) */
 function transformYFirst(m, p) {
 	const v = m.values;
 	return {
-		x: f32$18(f32$18(f32$18(f32$18(p.y * v[3]) + f32$18(p.x * v[0])) + f32$18(p.z * v[6])) + v[9]),
-		y: f32$18(f32$18(f32$18(f32$18(p.y * v[4]) + f32$18(p.x * v[1])) + f32$18(p.z * v[7])) + v[10]),
-		z: f32$18(f32$18(f32$18(f32$18(p.y * v[5]) + f32$18(p.x * v[2])) + f32$18(p.z * v[8])) + v[11])
+		x: f32$19(f32$19(f32$19(f32$19(p.y * v[3]) + f32$19(p.x * v[0])) + f32$19(p.z * v[6])) + v[9]),
+		y: f32$19(f32$19(f32$19(f32$19(p.y * v[4]) + f32$19(p.x * v[1])) + f32$19(p.z * v[7])) + v[10]),
+		z: f32$19(f32$19(f32$19(f32$19(p.y * v[5]) + f32$19(p.x * v[2])) + f32$19(p.z * v[8])) + v[11])
 	};
 }
 /** a place about another at random within a spread (in tenths of a unit), x then z drawn; half the given one */
 function scatter$1(base, spread, half) {
 	const range = (spread | 0) + 1;
-	const x = f32$18(f32$18(f32$18(randomBelow$7(range) - half) * .10000000149011612) + base.x);
-	const z = f32$18(f32$18(f32$18(randomBelow$7(range) - half) * .10000000149011612) + base.z);
+	const x = f32$19(f32$19(f32$19(randomBelow$7(range) - half) * .10000000149011612) + base.x);
+	const z = f32$19(f32$19(f32$19(randomBelow$7(range) - half) * .10000000149011612) + base.z);
 	return {
 		x,
 		y: base.y,
 		z
 	};
 }
-var f32$18, PI$14, STR_FLAGS, MINIMUM_EFFECTS, view, playing, TETRA_BALLS, TetraBall, ViolentQuake, A_MACHINE, AMachine, Climax, BlastForge, TALISMAN_GODS, COMING, CIRCLING, GOING, TalismanMark, EVIL_EYE, EVIL_EYES, EVIL_LIGHTS, STARTING, LOOPING$2, ENDING, EVIL_EYE_PLACES, throughView, CaneOfEvilEye, CurseOfCube, randomBelow$7, byLevel, GALAXY, SevereRainStorm;
+var f32$19, PI$14, STR_FLAGS, MINIMUM_EFFECTS, view, playing, TETRA_BALLS, TetraBall, ViolentQuake, A_MACHINE, AMachine, Climax, BlastForge, TALISMAN_GODS, COMING, CIRCLING, GOING, TalismanMark, EVIL_EYE, EVIL_EYES, EVIL_LIGHTS, STARTING, LOOPING$2, ENDING, EVIL_EYE_PLACES, throughView, CaneOfEvilEye, CurseOfCube, randomBelow$7, byLevel, GALAXY, SevereRainStorm;
 var init_StrAreaEffects = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
 	init_CppRuntime();
-	f32$18 = Math.fround;
+	f32$19 = Math.fround;
 	/** pi as the client's float holds it */
 	PI$14 = 3.141592025756836;
 	/** a .str particle's flags: alpha blended (1), with depth (4) */
@@ -343854,7 +343854,7 @@ var init_StrAreaEffects = __esmMin((() => {
 	/** the camera's view */
 	view = () => g_modeMgr.GetGameMode().camera.frame.view;
 	/** whether a .str particle still plays by its life (60 frames a second; a life of 0 plays on) */
-	playing = (particle) => particle.life === 0 || f32$18(particle.life * 60) > particle.elapsedFrames;
+	playing = (particle) => particle.life === 0 || f32$19(particle.life * 60) > particle.elapsedFrames;
 	/** the Tetra Vortex balls' .str files, by the ball's id */
 	TETRA_BALLS = {
 		[EF.EF_TETRA_VORTEX_BALL_1]: "tetravortex\\tetra_ball_01_fire\\tetra_01_fire.str",
@@ -343916,7 +343916,7 @@ var init_StrAreaEffects = __esmMin((() => {
 			if (count > 1) this.balls.forEach((ball, index) => {
 				if (ball) {
 					ball.Restart();
-					ball.Advance(f32$18(index / count));
+					ball.Advance(f32$19(index / count));
 				}
 			});
 		}
@@ -343926,9 +343926,9 @@ var init_StrAreaEffects = __esmMin((() => {
 		OnProcess() {
 			const at = this.positionVector;
 			for (const ball of this.balls) if (ball) {
-				ball.position.x = f32$18(at.x);
-				ball.position.y = f32$18(at.y);
-				ball.position.z = f32$18(at.z);
+				ball.position.x = f32$19(at.x);
+				ball.position.y = f32$19(at.y);
+				ball.position.z = f32$19(at.z);
 				ball.Process(0, 0, 0);
 				++ball.elapsedFrames;
 			}
@@ -343985,9 +343985,9 @@ var init_StrAreaEffects = __esmMin((() => {
 			const frame = g_modeMgr.GetGameMode().camera.frame;
 			for (const emitter of this.emitters) if (emitter) {
 				const at = transformPoint$2(frame.view, this.positionVector);
-				at.x = f32$18(at.x + emitter.offsetX);
-				at.y = f32$18(at.y + emitter.offsetY);
-				at.z = f32$18(at.z + emitter.offsetZ);
+				at.x = f32$19(at.x + emitter.offsetX);
+				at.y = f32$19(at.y + emitter.offsetY);
+				at.z = f32$19(at.z + emitter.offsetZ);
 				const world = transformYFirst(frame.inverse, at);
 				emitter.position.x = world.x;
 				emitter.position.y = world.y;
@@ -344050,9 +344050,9 @@ var init_StrAreaEffects = __esmMin((() => {
 			const p = this.positionVector;
 			const v = frame.view.values;
 			const at = {
-				x: f32$18(f32$18(f32$18(f32$18(p.x * v[0]) + f32$18(p.y * v[3])) + f32$18(p.z * v[6])) + v[9]),
-				y: f32$18(f32$18(f32$18(f32$18(f32$18(p.x * v[1]) + f32$18(p.y * v[4])) + f32$18(p.z * v[7])) + v[10]) - 8),
-				z: f32$18(f32$18(f32$18(f32$18(p.y * v[5]) + f32$18(p.x * v[2])) + f32$18(p.z * v[8])) + v[11])
+				x: f32$19(f32$19(f32$19(f32$19(p.x * v[0]) + f32$19(p.y * v[3])) + f32$19(p.z * v[6])) + v[9]),
+				y: f32$19(f32$19(f32$19(f32$19(f32$19(p.x * v[1]) + f32$19(p.y * v[4])) + f32$19(p.z * v[7])) + v[10]) - 8),
+				z: f32$19(f32$19(f32$19(f32$19(p.y * v[5]) + f32$19(p.x * v[2])) + f32$19(p.z * v[8])) + v[11])
 			};
 			const world = transformYFirst(frame.inverse, at);
 			particle.position.x = world.x;
@@ -344124,11 +344124,11 @@ var init_StrAreaEffects = __esmMin((() => {
 				if (FindRenderObject(this.actor)) {
 					const frame = g_modeMgr.GetGameMode().camera.frame;
 					const p = transformYFirst(frame.view, at);
-					p.y = f32$18(p.y - 10);
+					p.y = f32$19(p.y - 10);
 					const w = frame.inverse.values;
-					const x = f32$18(f32$18(f32$18(f32$18(p.y * w[3]) + f32$18(p.x * w[0])) + f32$18(p.z * w[6])) + w[9]);
-					const y = f32$18(f32$18(f32$18(f32$18(p.x * w[1]) + f32$18(p.y * w[4])) + f32$18(p.z * w[7])) + w[10]);
-					const z = f32$18(f32$18(f32$18(f32$18(p.x * w[2]) + f32$18(p.y * w[5])) + f32$18(p.z * w[8])) + w[11]);
+					const x = f32$19(f32$19(f32$19(f32$19(p.y * w[3]) + f32$19(p.x * w[0])) + f32$19(p.z * w[6])) + w[9]);
+					const y = f32$19(f32$19(f32$19(f32$19(p.x * w[1]) + f32$19(p.y * w[4])) + f32$19(p.z * w[7])) + w[10]);
+					const z = f32$19(f32$19(f32$19(f32$19(p.x * w[2]) + f32$19(p.y * w[5])) + f32$19(p.z * w[8])) + w[11]);
 					at.x = x;
 					at.y = y;
 					at.z = z;
@@ -344219,7 +344219,7 @@ var init_StrAreaEffects = __esmMin((() => {
 			if (!particle) return;
 			const frame = g_modeMgr.GetGameMode().camera.frame;
 			const at = transformYFirst(frame.view, this.positionVector);
-			at.y = f32$18(at.y - 8);
+			at.y = f32$19(at.y - 8);
 			const world = transformYFirst(frame.inverse, at);
 			particle.position.x = world.x;
 			particle.position.y = world.y;
@@ -344334,11 +344334,11 @@ var init_StrAreaEffects = __esmMin((() => {
 				angle = (angle + 1) % 360;
 				particle.phaseParameter = angle;
 			}
-			const radians = f32$18(f32$18(angle / 180) * PI$14);
+			const radians = f32$19(f32$19(angle / 180) * PI$14);
 			const local = {
-				x: f32$18(f32$18(f32$18(Math.cos(radians)) * 8.5) + center.x),
-				y: f32$18(f32$18(f32$18(f32$18(Math.sin(radians)) * 8.5) - 20) + center.y),
-				z: f32$18(center.z + 0)
+				x: f32$19(f32$19(f32$19(Math.cos(radians)) * 8.5) + center.x),
+				y: f32$19(f32$19(f32$19(f32$19(Math.sin(radians)) * 8.5) - 20) + center.y),
+				z: f32$19(center.z + 0)
 			};
 			const world = transformYFirst(frame.inverse, local);
 			particle.position.x = world.x;
@@ -344462,9 +344462,9 @@ var init_StrAreaEffects = __esmMin((() => {
 		SpawnLights() {
 			for (const eye of this.eyes) if (eye) {
 				const place = [
-					f32$18(eye.offsetX + 0),
-					f32$18(eye.offsetY + 3.5),
-					f32$18(eye.offsetZ + 0)
+					f32$19(eye.offsetX + 0),
+					f32$19(eye.offsetY + 3.5),
+					f32$19(eye.offsetZ + 0)
 				];
 				this.lights.push(this.CreateLight(STARTING, place));
 			}
@@ -344525,9 +344525,9 @@ var init_StrAreaEffects = __esmMin((() => {
 			for (const eye of this.eyes) if (eye) {
 				const at = this.positionVector;
 				const world = throughView(frame.view, frame.inverse, {
-					x: f32$18(eye.offset.x + at.x),
-					y: f32$18(eye.offset.y + at.y),
-					z: f32$18(eye.offset.z + at.z)
+					x: f32$19(eye.offset.x + at.x),
+					y: f32$19(eye.offset.y + at.y),
+					z: f32$19(eye.offset.z + at.z)
 				});
 				eye.position.x = world.x;
 				eye.position.y = world.y;
@@ -344553,9 +344553,9 @@ var init_StrAreaEffects = __esmMin((() => {
 			for (const light of this.lights) {
 				if (!light) continue;
 				const from = {
-					x: f32$18(position[0] + light.originX),
-					y: f32$18(light.originY + position[1]),
-					z: f32$18(light.originZ + position[2])
+					x: f32$19(position[0] + light.originX),
+					y: f32$19(light.originY + position[1]),
+					z: f32$19(light.originZ + position[2])
 				};
 				const fromX = { v: 0 };
 				const fromY = { v: 0 };
@@ -344563,17 +344563,17 @@ var init_StrAreaEffects = __esmMin((() => {
 				const toY = { v: 0 };
 				g_renderer.ProjectViewport(from, frame.view.values, fromX, fromY, { v: 0 });
 				g_renderer.ProjectViewport(position, frame.view.values, toX, toY, { v: 0 });
-				const dx = f32$18(toX.v - fromX.v);
-				const dy = f32$18(toY.v - fromY.v);
-				const distance = f32$18(f32$18(dy * dy) + f32$18(dx * dx));
-				let angle = f32$18(f32$18(f32$18(Math.acos(f32$18(dx / f32$18(Math.sqrt(distance))))) / PI$14) * 180);
+				const dx = f32$19(toX.v - fromX.v);
+				const dy = f32$19(toY.v - fromY.v);
+				const distance = f32$19(f32$19(dy * dy) + f32$19(dx * dx));
+				let angle = f32$19(f32$19(f32$19(Math.acos(f32$19(dx / f32$19(Math.sqrt(distance))))) / PI$14) * 180);
 				if (fromY.v > toY.v) angle = 360 - angle;
-				light.m_angle = f32$18(angle);
-				light.m_scale = f32$18(f32$18(Math.sqrt(distance)) * .004399999976158142);
+				light.m_angle = f32$19(angle);
+				light.m_scale = f32$19(f32$19(Math.sqrt(distance)) * .004399999976158142);
 				const world = throughView(frame.view, frame.inverse, {
-					x: f32$18(position[0] + light.offset.x),
-					y: f32$18(position[1] + light.offset.y),
-					z: f32$18(position[2] + light.offset.z)
+					x: f32$19(position[0] + light.offset.x),
+					y: f32$19(position[1] + light.offset.y),
+					z: f32$19(position[2] + light.offset.z)
 				});
 				light.position.x = world.x;
 				light.position.y = world.y;
@@ -344650,9 +344650,9 @@ var init_StrAreaEffects = __esmMin((() => {
 				const emitter = this.emitters[index];
 				if (playing(emitter)) {
 					const at = transformPoint$2(frame.view, this.positionVector);
-					at.x = f32$18(at.x + this.viewOffsetX);
-					at.y = f32$18(at.y + this.viewOffsetY);
-					at.z = f32$18(at.z + this.viewOffsetZ);
+					at.x = f32$19(at.x + this.viewOffsetX);
+					at.y = f32$19(at.y + this.viewOffsetY);
+					at.z = f32$19(at.z + this.viewOffsetZ);
 					const world = transformYFirst(frame.inverse, at);
 					emitter.position.x = world.x;
 					emitter.position.y = world.y;
@@ -344777,7 +344777,7 @@ var init_StrAreaEffects = __esmMin((() => {
 							7,
 							9
 						], level), 50);
-						const at = scatter$1(this.positionVector, spread, f32$18(spread * g_depthAverageHalf));
+						const at = scatter$1(this.positionVector, spread, f32$19(spread * g_depthAverageHalf));
 						this.drop(at, STR_FLAGS, "crossrain\\cross_rain\\cross_rain.str");
 					}
 					break;
@@ -344811,7 +344811,7 @@ var init_StrAreaEffects = __esmMin((() => {
 				17,
 				19
 			], level), 50);
-			const at = scatter$1(this.positionVector, spread, f32$18(spread * .5));
+			const at = scatter$1(this.positionVector, spread, f32$19(spread * .5));
 			this.drop(at, 13, "rain_of_crystal\\rain_of_crystal_attack_bottom\\rain_of_crystal_attack_bottom.str");
 			this.drop(at, STR_FLAGS, "rain_of_crystal\\rain_of_crystal_attack\\rain_of_crystal_attack.str");
 			if (rand$3() % 7 === 0) this.AddEvent(0, "effect\\AG_RAIN_OF_CRYSTAL.wav", this.frame + 1, 0);
@@ -344819,9 +344819,9 @@ var init_StrAreaEffects = __esmMin((() => {
 		/** Severe Rainstorm: a drop 10 units on in z, up to 25 units either way on each axis */
 		severeRain() {
 			const at = { ...this.positionVector };
-			at.z = f32$18(at.z + 10);
-			at.x = randomBelow$7(10) >= 5 ? f32$18(f32$18(randomBelow$7(251) * .10000000149011612) + at.x) : f32$18(at.x - f32$18(randomBelow$7(251) * .10000000149011612));
-			at.z = randomBelow$7(10) >= 5 ? f32$18(f32$18(randomBelow$7(251) * .10000000149011612) + at.z) : f32$18(at.z - f32$18(randomBelow$7(251) * .10000000149011612));
+			at.z = f32$19(at.z + 10);
+			at.x = randomBelow$7(10) >= 5 ? f32$19(f32$19(randomBelow$7(251) * .10000000149011612) + at.x) : f32$19(at.x - f32$19(randomBelow$7(251) * .10000000149011612));
+			at.z = randomBelow$7(10) >= 5 ? f32$19(f32$19(randomBelow$7(251) * .10000000149011612) + at.z) : f32$19(at.z - f32$19(randomBelow$7(251) * .10000000149011612));
 			const particle = CreateEZ2STRParticle(at, 1);
 			if (particle) {
 				particle.Open(g_serviceOptions.Get(MINIMUM_EFFECTS) ? "mineffect\\new_severerainstorm\\new_severerainstorm\\new_severerainstorm.str" : "new_severerainstorm\\new_severerainstorm\\new_severerainstorm.str");
@@ -344843,8 +344843,8 @@ var init_StrAreaEffects = __esmMin((() => {
 				7,
 				9
 			][Math.max(0, Math.min(level - 1, 9))], 50);
-			const at = scatter$1(this.positionVector, spread, f32$18(spread * g_depthAverageHalf));
-			at.y = f32$18(at.y - 10);
+			const at = scatter$1(this.positionVector, spread, f32$19(spread * g_depthAverageHalf));
+			at.y = f32$19(at.y - 10);
 			this.drop(at, STR_FLAGS, "IMPERIAL_GUARD\\IG_CROSS_RAIN\\new_crossrain\\new_cross_rain\\new_cross_rain.str");
 		}
 		/** Twinkling Galaxy: one of its galaxies and the floor, 13.5 up on the screen */
@@ -344869,10 +344869,10 @@ var init_StrAreaEffects = __esmMin((() => {
 				9
 			], this.effectLevel), 50);
 			const at = scatter$1({
-				x: f32$18(this.position[0] + 0),
-				y: f32$18(this.position[1] - 15),
-				z: f32$18(this.position[2] + 0)
-			}, spread, f32$18(spread * g_depthAverageHalf));
+				x: f32$19(this.position[0] + 0),
+				y: f32$19(this.position[1] - 15),
+				z: f32$19(this.position[2] + 0)
+			}, spread, f32$19(spread * g_depthAverageHalf));
 			this.drop(this.positionVector, 13, bottom, at);
 			this.drop(this.positionVector, STR_FLAGS, top, at);
 			this.AddEvent(0, "effect\\SKY_EMPEROR\\ske_star_cannon.wav", this.frame + 1, 0);
@@ -344889,10 +344889,10 @@ var init_StrAreaEffects = __esmMin((() => {
 			const folder = "NIGHT_WATCH\\NW_GRENADES_DROPPING\\grenades_dropping";
 			for (let count = 0; count < toInt$1((level + 1) / 2); ++count) {
 				const at = scatter$1({
-					x: f32$18(this.position[0] + 0),
-					y: f32$18(this.position[1] - 15),
-					z: f32$18(this.position[2] + 0)
-				}, spread, f32$18(spread * .5));
+					x: f32$19(this.position[0] + 0),
+					y: f32$19(this.position[1] - 15),
+					z: f32$19(this.position[2] + 0)
+				}, spread, f32$19(spread * .5));
 				this.drop(this.positionVector, 13, `${folder}_bottom\\grenades_dropping_bottom.str`, at);
 				this.drop(this.positionVector, STR_FLAGS, `${folder}\\grenades_dropping.str`, at);
 			}
@@ -344902,12 +344902,12 @@ var init_StrAreaEffects = __esmMin((() => {
 			for (let count = 0; count < 3; ++count) {
 				const base = this.positionVector;
 				const at = scatter$1({
-					x: f32$18(base.x + 0),
-					y: f32$18(base.y - 15),
-					z: f32$18(base.z + 0)
+					x: f32$19(base.x + 0),
+					y: f32$19(base.y - 15),
+					z: f32$19(base.z + 0)
 				}, 450, 225);
 				const hit = this.drop(this.positionVector, STR_FLAGS, "NIGHT_WATCH\\NW_MISSION_BOMBARD\\mission_bombard\\mission_bombard_hit.str", at);
-				if (hit) hit.m_scale = f32$18((randomBelow$7(51) + 50) * .009999999776482582);
+				if (hit) hit.m_scale = f32$19((randomBelow$7(51) + 50) * .009999999776482582);
 			}
 		}
 		OnProcess() {
@@ -344931,14 +344931,14 @@ var init_StrAreaEffects = __esmMin((() => {
 			const at = this.positionVector;
 			const v = frame.view.values;
 			const viewAt = {
-				x: f32$18(f32$18(f32$18(f32$18(f32$18(at.y * v[3]) + f32$18(at.x * v[0])) + f32$18(at.z * v[6])) + v[9]) + emitter.offset.x),
-				y: f32$18(f32$18(f32$18(f32$18(f32$18(at.x * v[1]) + f32$18(at.y * v[4])) + f32$18(at.z * v[7])) + v[10]) + emitter.offset.y),
-				z: f32$18(f32$18(f32$18(f32$18(f32$18(at.x * v[2]) + f32$18(at.y * v[5])) + f32$18(at.z * v[8])) + v[11]) + emitter.offset.z)
+				x: f32$19(f32$19(f32$19(f32$19(f32$19(at.y * v[3]) + f32$19(at.x * v[0])) + f32$19(at.z * v[6])) + v[9]) + emitter.offset.x),
+				y: f32$19(f32$19(f32$19(f32$19(f32$19(at.x * v[1]) + f32$19(at.y * v[4])) + f32$19(at.z * v[7])) + v[10]) + emitter.offset.y),
+				z: f32$19(f32$19(f32$19(f32$19(f32$19(at.x * v[2]) + f32$19(at.y * v[5])) + f32$19(at.z * v[8])) + v[11]) + emitter.offset.z)
 			};
 			const w = frame.inverse.values;
-			emitter.position.x = f32$18(f32$18(f32$18(f32$18(viewAt.y * w[3]) + f32$18(viewAt.x * w[0])) + f32$18(viewAt.z * w[6])) + w[9]);
-			emitter.position.y = f32$18(f32$18(f32$18(f32$18(viewAt.y * w[4]) + f32$18(viewAt.x * w[1])) + f32$18(viewAt.z * w[7])) + w[10]);
-			emitter.position.z = f32$18(f32$18(f32$18(f32$18(viewAt.x * w[2]) + f32$18(viewAt.y * w[5])) + f32$18(viewAt.z * w[8])) + w[11]);
+			emitter.position.x = f32$19(f32$19(f32$19(f32$19(viewAt.y * w[3]) + f32$19(viewAt.x * w[0])) + f32$19(viewAt.z * w[6])) + w[9]);
+			emitter.position.y = f32$19(f32$19(f32$19(f32$19(viewAt.y * w[4]) + f32$19(viewAt.x * w[1])) + f32$19(viewAt.z * w[7])) + w[10]);
+			emitter.position.z = f32$19(f32$19(f32$19(f32$19(viewAt.x * w[2]) + f32$19(viewAt.y * w[5])) + f32$19(viewAt.z * w[8])) + w[11]);
 			emitter.Process(0, 0, 0);
 		}
 		Render() {
@@ -344983,18 +344983,18 @@ function setCorner$2(vertex, x, y, z) {
 }
 /** a column edge of the cylinder at the angle: its foot on the circle, its top */
 function cylinderEdge(angle, radius, pitch, height) {
-	const s = f32$17(Math.sin(f32$17(angle)));
-	const c = f32$17(Math.cos(f32$17(angle)));
-	const pitchSin = f32$17(Math.sin(pitch));
-	const pitchCos = f32$17(Math.cos(pitch));
-	const footX = f32$17(c * radius);
-	const footZ = f32$17(s * radius);
+	const s = f32$18(Math.sin(f32$18(angle)));
+	const c = f32$18(Math.cos(f32$18(angle)));
+	const pitchSin = f32$18(Math.sin(pitch));
+	const pitchCos = f32$18(Math.cos(pitch));
+	const footX = f32$18(c * radius);
+	const footZ = f32$18(s * radius);
 	return {
 		footX,
 		footZ,
-		topX: f32$17(f32$17(pitchCos * height * c) + footX),
-		topY: f32$17(height * -pitchSin),
-		topZ: f32$17(f32$17(s * (height * pitchCos)) + footZ)
+		topX: f32$18(f32$18(pitchCos * height * c) + footX),
+		topY: f32$18(height * -pitchSin),
+		topZ: f32$18(f32$18(s * (height * pitchCos)) + footZ)
 	};
 }
 /** a screen-space vertex: in front of everything, opaque black specular */
@@ -345008,19 +345008,19 @@ function screenVertex(vertex, x, y, color, u, v) {
 	vertex.u = u;
 	vertex.v = v;
 }
-var f32$17, PI$13, cos$2, sin$2, facingCamera, WarningPlane, Cylinder, FullScreen, RichsCoin, CHAIN_TILTS, MapChain;
+var f32$18, PI$13, cos$2, sin$2, facingCamera, WarningPlane, Cylinder, FullScreen, RichsCoin, CHAIN_TILTS, MapChain;
 var init_QuadSkillEffects = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
 	init_CppRuntime();
-	f32$17 = Math.fround;
+	f32$18 = Math.fround;
 	/** pi as the client's float holds it */
 	PI$13 = 3.141592025756836;
 	/** cosine and sine of whole degrees, from the client's tables */
 	cos$2 = (degrees) => g_angleTables[1508 + degrees];
 	sin$2 = (degrees) => g_angleTables[786 + degrees];
 	/** the camera's yaw turned back, in the client's float radians */
-	facingCamera = () => f32$17(f32$17(g_modeMgr.GetGameMode().camera.camera.yaw / -180) * PI$13);
+	facingCamera = () => f32$18(f32$18(g_modeMgr.GetGameMode().camera.camera.yaw / -180) * PI$13);
 	/**
 	* The warning plane : red squares of warning_plane.tga (2.5 units, alpha 150 at first) laid
 	* flat on the ground where the client adds them (AddPlane), all breathing together between alpha 50 and 250, 2 a
@@ -345045,9 +345045,9 @@ var init_QuadSkillEffects = __esmMin((() => {
 			plane.scale = 2.5;
 			plane.alpha = 150;
 			plane.SetColor(255, 0, 0);
-			plane.position.x = f32$17(position.x);
-			plane.position.y = f32$17(position.y);
-			plane.position.z = f32$17(position.z);
+			plane.position.x = f32$18(position.x);
+			plane.position.y = f32$18(position.y);
+			plane.position.z = f32$18(position.z);
 			plane.InitParticleQuad(plane.vertices);
 			this.emitters.push(plane);
 		}
@@ -345129,7 +345129,7 @@ var init_QuadSkillEffects = __esmMin((() => {
 				quad.position.y = this.position[1];
 				quad.position.z = this.position[2];
 				const turned = quad.angle;
-				const pitch = f32$17(f32$17(quad.phaseParameter / 180) * PI$13);
+				const pitch = f32$18(f32$18(quad.phaseParameter / 180) * PI$13);
 				const start = quad.columnIndex * .29919925332069397 + turned;
 				const front = cylinderEdge(start, quad.scale, pitch, quad.animationParameter);
 				const back = cylinderEdge(start + .29919925332069397, quad.scale, pitch, quad.animationParameter);
@@ -345137,13 +345137,13 @@ var init_QuadSkillEffects = __esmMin((() => {
 				setCorner$2(quad.vertices[2], front.footX, 0, front.footZ);
 				setCorner$2(quad.vertices[1], back.topX, back.topY, back.topZ);
 				setCorner$2(quad.vertices[3], back.footX, 0, back.footZ);
-				quad.angle = f32$17(quad.speedParameter + turned);
+				quad.angle = f32$18(quad.speedParameter + turned);
 			}
 		}
 		Render() {
 			for (const quad of this.emitters) {
 				const part = quad.columnIndex;
-				quad.Render(0, 0, 1, f32$17(part / 21), f32$17((part + 1) / 21), 0, 1);
+				quad.Render(0, 0, 1, f32$18(part / 21), f32$18((part + 1) / 21), 0, 1);
 			}
 		}
 		Close() {
@@ -345194,10 +345194,10 @@ var init_QuadSkillEffects = __esmMin((() => {
 				const primitive = quad.primitive;
 				const texture = quad.texture;
 				primitive.texture = texture;
-				const left = f32$17(g_textureOffsetX / texture.TextureWidth());
-				const right = f32$17(f32$17(texture.Width() + g_textureOffsetX) / texture.TextureWidth());
-				const top = f32$17(g_textureOffsetY / texture.TextureHeight());
-				const bottom = f32$17(f32$17(texture.Height() + g_textureOffsetY) / texture.TextureHeight());
+				const left = f32$18(g_textureOffsetX / texture.TextureWidth());
+				const right = f32$18(f32$18(texture.Width() + g_textureOffsetX) / texture.TextureWidth());
+				const top = f32$18(g_textureOffsetY / texture.TextureHeight());
+				const bottom = f32$18(f32$18(texture.Height() + g_textureOffsetY) / texture.TextureHeight());
 				const color = (quad.alpha << 24 | quad.red << 16 | quad.green << 8 | quad.blue) >>> 0;
 				const right1 = quad.columnIndex & 1;
 				const lower = quad.columnIndex >> 1;
@@ -345243,7 +345243,7 @@ var init_QuadSkillEffects = __esmMin((() => {
 				const coin = CreateParticle(this.positionVector, 5);
 				if (coin) {
 					coin.SetTexture("effect\\rl_richs_coin_b\\rcoin1.bmp");
-					coin.animationParameter = f32$17(f32$17(f32$17(Math.imul(toInt$1(360 / count), index) / 180) * PI$13) - 10);
+					coin.animationParameter = f32$18(f32$18(f32$18(Math.imul(toInt$1(360 / count), index) / 180) * PI$13) - 10);
 					coin.animationParameters[0] = 0;
 					coin.InitParticleQuad(coin.vertices);
 					this.particles.push(coin);
@@ -345253,7 +345253,7 @@ var init_QuadSkillEffects = __esmMin((() => {
 				const light = CreateParticle(this.positionVector, 5);
 				if (light) {
 					light.SetTexture("effect\\rl_richs_coin_b\\light.bmp");
-					light.animationParameter = f32$17(f32$17(f32$17(index * 72 / 180) * PI$13) - 10);
+					light.animationParameter = f32$18(f32$18(f32$18(index * 72 / 180) * PI$13) - 10);
 					light.animationParameters[0] = 0;
 					light.scale = 1.5;
 					const scale = new Matrix();
@@ -345267,20 +345267,20 @@ var init_QuadSkillEffects = __esmMin((() => {
 		}
 		/** the next step round the circle: its angle */
 		circle(quad) {
-			const angle = f32$17(quad.animationParameter + .014999999664723873);
+			const angle = f32$18(quad.animationParameter + .014999999664723873);
 			quad.animationParameter = angle;
-			quad.position.x = f32$17(f32$17(f32$17(Math.sin(angle)) * 7) + this.position[0]);
-			quad.position.y = f32$17(this.position[1] - 10);
-			quad.position.z = f32$17(f32$17(f32$17(Math.cos(angle)) * 7) + this.position[2]);
+			quad.position.x = f32$18(f32$18(f32$18(Math.sin(angle)) * 7) + this.position[0]);
+			quad.position.y = f32$18(this.position[1] - 10);
+			quad.position.z = f32$18(f32$18(f32$18(Math.cos(angle)) * 7) + this.position[2]);
 			return angle;
 		}
 		OnProcess() {
 			for (const coin of this.particles) {
 				const angle = this.circle(coin);
-				let degrees = f32$17(f32$17(f32$17(angle / PI$13) * 180) - g_modeMgr.GetGameMode().camera.camera.yaw);
+				let degrees = f32$18(f32$18(f32$18(angle / PI$13) * 180) - g_modeMgr.GetGameMode().camera.camera.yaw);
 				if (degrees > 360) degrees = toInt$1(degrees) % 360;
-				while (degrees < 0) degrees = f32$17(degrees + 360);
-				const frame = toInt$1(f32$17(degrees / 36));
+				while (degrees < 0) degrees = f32$18(degrees + 360);
+				const frame = toInt$1(f32$18(degrees / 36));
 				coin.SetTexture(`effect\\rl_richs_coin_b\\rcoin${frame % 5 + 1}.bmp`);
 				++coin.elapsedFrames;
 			}
@@ -345379,8 +345379,8 @@ var init_QuadSkillEffects = __esmMin((() => {
 				segment.position.x = this.position[0];
 				segment.position.y = this.position[1];
 				segment.position.z = this.position[2];
-				let angle = f32$17(segment.animationParameters[0] + segment.angle);
-				if (angle >= 360) angle = f32$17(angle - 360);
+				let angle = f32$18(segment.animationParameters[0] + segment.angle);
+				if (angle >= 360) angle = f32$18(angle - 360);
 				segment.angle = angle;
 				if (segment.rowIndex > 5) {
 					const alpha = segment.alpha + (segment.elapsedFrames % 600 <= 250 ? 3 : -3);
@@ -345390,22 +345390,22 @@ var init_QuadSkillEffects = __esmMin((() => {
 				rotation.MakeYRotation(facingCamera());
 				assignStruct(segment.transform, rotation);
 				const column = segment.columnIndex;
-				const at = toInt$1(f32$17(Math.imul(toInt$1(f32$17(segment.angleParameter / 20)), column) + segment.angle)) % 360;
+				const at = toInt$1(f32$18(Math.imul(toInt$1(f32$18(segment.angleParameter / 20)), column) + segment.angle)) % 360;
 				const tilt = segment.phaseParameter;
-				const centerX = f32$17(f32$17(sin$2(tilt) * segment.scale) * cos$2(at));
-				const centerZ = f32$17(f32$17(segment.scale * cos$2(tilt)) * cos$2(at));
-				const centerY = f32$17(segment.scale * sin$2(at));
-				const sideX = f32$17(segment.speedParameter * cos$2(tilt));
-				const sideZ = f32$17(-sin$2(tilt) * segment.speedParameter);
+				const centerX = f32$18(f32$18(sin$2(tilt) * segment.scale) * cos$2(at));
+				const centerZ = f32$18(f32$18(segment.scale * cos$2(tilt)) * cos$2(at));
+				const centerY = f32$18(segment.scale * sin$2(at));
+				const sideX = f32$18(segment.speedParameter * cos$2(tilt));
+				const sideZ = f32$18(-sin$2(tilt) * segment.speedParameter);
 				const inner = {
-					x: f32$17(centerX - sideX),
-					y: f32$17(centerY + segment.animationParameter),
-					z: f32$17(centerZ - sideZ)
+					x: f32$18(centerX - sideX),
+					y: f32$18(centerY + segment.animationParameter),
+					z: f32$18(centerZ - sideZ)
 				};
 				const outer = {
-					x: f32$17(sideX + centerX),
-					y: f32$17(centerY + segment.animationParameter),
-					z: f32$17(sideZ + centerZ)
+					x: f32$18(sideX + centerX),
+					y: f32$18(centerY + segment.animationParameter),
+					z: f32$18(sideZ + centerZ)
 				};
 				setCorner$2(segment.vertices[1], inner.x, inner.y, inner.z);
 				setCorner$2(segment.vertices[3], outer.x, outer.y, outer.z);
@@ -345423,7 +345423,7 @@ var init_QuadSkillEffects = __esmMin((() => {
 				const column = segment.columnIndex;
 				if (column <= 0) continue;
 				if (segment.rowIndex < 6) segment.destinationBlend = 6;
-				segment.Render(0, 0, 1, f32$17((column - 1) / 21), f32$17(column / 21), 1, 1);
+				segment.Render(0, 0, 1, f32$18((column - 1) / 21), f32$18(column / 21), 1, 1);
 			}
 		}
 		Close() {
@@ -345446,21 +345446,21 @@ function setCorner$1(vertex, point) {
 /** a strip of a ring (columns 1 to 20, the 0th only starting the edge): its 21st of the texture */
 function renderStrip(strip) {
 	const part = strip.columnIndex;
-	if (part > 0) strip.Render(0, 0, 1, f32$16((part - 1) / 21), f32$16(part / 21), 0, 1);
+	if (part > 0) strip.Render(0, 0, 1, f32$17((part - 1) / 21), f32$17(part / 21), 0, 1);
 }
-var f32$16, PI$12, cos$1, sin$1, radians$2, random$2, cameraPitch$1, HEAL_COLUMNS, HEAL_CONES, HEAL_SPARKS, HEAL_SPAWNS, Heal, SPHERE_COLORS, SPHERE_DEFAULT_RAYS, LightSphere, PLASMA_HIT, THUNDER_HITS, JupitelThunderHit, STORM_COLORS, STORM_LIFETIMES, STORM_TURNS, StormKick;
+var f32$17, PI$12, cos$1, sin$1, radians$2, random$2, cameraPitch$1, HEAL_COLUMNS, HEAL_CONES, HEAL_SPARKS, HEAL_SPAWNS, Heal, SPHERE_COLORS, SPHERE_DEFAULT_RAYS, LightSphere, PLASMA_HIT, THUNDER_HITS, JupitelThunderHit, STORM_COLORS, STORM_LIFETIMES, STORM_TURNS, StormKick;
 var init_SwirlSkillEffects = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
 	init_CppRuntime();
-	f32$16 = Math.fround;
+	f32$17 = Math.fround;
 	/** pi as the client's float holds it */
 	PI$12 = 3.141592025756836;
 	/** cosine and sine of whole degrees, from the client's tables */
 	cos$1 = (degrees) => g_angleTables[1508 + degrees];
 	sin$1 = (degrees) => g_angleTables[786 + degrees];
 	/** degrees to the client's float radians */
-	radians$2 = (degrees) => f32$16(f32$16(degrees / 180) * PI$12);
+	radians$2 = (degrees) => f32$17(f32$17(degrees / 180) * PI$12);
 	/** a random whole number below the range (the client's rand() is never negative) */
 	random$2 = (range) => rand$3() % range;
 	/** the camera's pitch, in the client's float radians */
@@ -345831,7 +345831,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 		}
 		addColumn(kind) {
 			const [texture, height, randomAngle, scale, color, lifetime] = HEAL_COLUMNS[kind];
-			const randomHeight = f32$16(random$2(20) + 40);
+			const randomHeight = f32$17(random$2(20) + 40);
 			for (let row = 0; row < 2; ++row) {
 				const rowAngle = random$2(360);
 				for (let segment = 0; segment < 21; ++segment) {
@@ -345840,10 +345840,10 @@ var init_SwirlSkillEffects = __esmMin((() => {
 					strip.phaseParameter = 90;
 					strip.SetTexture(`effect\\${texture}.tga`);
 					if (height === "random") strip.speedParameter = randomHeight;
-					else if (height === "stepped") strip.speedParameter = f32$16(random$2(20) * row + 40);
+					else if (height === "stepped") strip.speedParameter = f32$17(random$2(20) * row + 40);
 					else strip.speedParameter = height;
 					strip.angle = randomAngle ? rowAngle : row * 180;
-					strip.scale = scale ? f32$16(f32$16(row * scale[0]) + scale[1]) : f32$16(f32$16(f32$16(random$2(100) * .004999999888241291) + 4.5) + f32$16(row * .20000000298023224));
+					strip.scale = scale ? f32$17(f32$17(row * scale[0]) + scale[1]) : f32$17(f32$17(f32$17(random$2(100) * .004999999888241291) + 4.5) + f32$17(row * .20000000298023224));
 					strip.SetColor(...color);
 					this.columnLifetime = lifetime;
 					strip.InitParticleQuad(strip.vertices);
@@ -345861,7 +345861,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 					strip.SetTexture(`effect\\${texture}.tga`);
 					strip.angle = rowAngle;
 					strip.speedParameter = height;
-					strip.scale = f32$16(f32$16(row * scale[0]) + scale[1]);
+					strip.scale = f32$17(f32$17(row * scale[0]) + scale[1]);
 					strip.phaseParameter = 50 - row * 2 + tilt;
 					strip.SetColor(...color);
 					this.coneLifetime = lifetime;
@@ -345890,8 +345890,8 @@ var init_SwirlSkillEffects = __esmMin((() => {
 				spark.SetColor(220, 250, 220);
 				spark.InitParticleQuad(spark.vertices);
 				this.sparkParticles.push(spark);
-				spark.scale = f32$16(f32$16(random$2(step) * .10000000149011612) + base);
-				spark.animationParameter = f32$16(f32$16(random$2(40) * .009999999776482582) + rise);
+				spark.scale = f32$17(f32$17(random$2(step) * .10000000149011612) + base);
+				spark.animationParameter = f32$17(f32$17(random$2(40) * .009999999776482582) + rise);
 				if (color) spark.SetColor(...color);
 			}
 		}
@@ -345921,21 +345921,21 @@ var init_SwirlSkillEffects = __esmMin((() => {
 				if (age < 16) strip.alpha = Math.min(strip.alpha + 5, 180);
 			} else strip.alpha = Math.max(strip.alpha - 2, 0);
 			const segment = strip.columnIndex;
-			let height = f32$16(f32$16(f32$16(strip.speedParameter * .25) * sin$1(wave)) + f32$16(strip.speedParameter * .75));
-			if (age <= 90) height = f32$16(height * sin$1(age));
+			let height = f32$17(f32$17(f32$17(strip.speedParameter * .25) * sin$1(wave)) + f32$17(strip.speedParameter * .75));
+			if (age <= 90) height = f32$17(height * sin$1(age));
 			height = Math.max(height, 0);
-			const angle = toInt$1(f32$16(Math.imul(toInt$1(f32$16(strip.angleParameter / 20)), segment) + strip.angle)) % 360;
+			const angle = toInt$1(f32$17(Math.imul(toInt$1(f32$17(strip.angleParameter / 20)), segment) + strip.angle)) % 360;
 			const tilt = strip.phaseParameter;
-			const reach = f32$16(height * cos$1(tilt));
+			const reach = f32$17(height * cos$1(tilt));
 			const foot = {
-				x: f32$16(strip.scale * cos$1(angle)),
+				x: f32$17(strip.scale * cos$1(angle)),
 				y: 0,
-				z: f32$16(strip.scale * sin$1(angle))
+				z: f32$17(strip.scale * sin$1(angle))
 			};
 			const top = {
-				x: f32$16(foot.x + f32$16(reach * cos$1(angle))),
-				y: f32$16(0 - f32$16(height * sin$1(tilt))),
-				z: f32$16(foot.z + f32$16(reach * sin$1(angle)))
+				x: f32$17(foot.x + f32$17(reach * cos$1(angle))),
+				y: f32$17(0 - f32$17(height * sin$1(tilt))),
+				z: f32$17(foot.z + f32$17(reach * sin$1(angle)))
 			};
 			setCorner$1(strip.vertices[3], foot);
 			setCorner$1(strip.vertices[1], top);
@@ -345958,7 +345958,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 				spark.SetTexture(twinkle ? "effect\\pok3.tga" : "effect\\pok1.tga");
 			}
 			spark.alpha = Math.max(alpha - 3, 0);
-			spark.offsetY = f32$16(spark.offsetY - spark.animationParameter);
+			spark.offsetY = f32$17(spark.offsetY - spark.animationParameter);
 			if (g_modeMgr.GetGameMode().MapName() === "ecl_fild01.rsw" && spark.alpha > 100) spark.alpha = 100;
 			const camera = g_modeMgr.GetGameMode().camera.camera;
 			const yaw = 360 - toInt$1(camera.yaw);
@@ -345966,14 +345966,14 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			const corners = [];
 			for (let i = 0; i < 4; ++i) {
 				const at = (spark.angleParameter + i * 90) % 360;
-				const x = f32$16(spark.scale * cos$1(at));
-				const z = f32$16(spark.scale * sin$1(at));
-				const pitchedZ = f32$16(f32$16(z * cos$1(pitch)) - f32$16(0 * sin$1(pitch)));
-				const pitchedY = f32$16(f32$16(0 * cos$1(pitch)) + f32$16(z * sin$1(pitch)));
+				const x = f32$17(spark.scale * cos$1(at));
+				const z = f32$17(spark.scale * sin$1(at));
+				const pitchedZ = f32$17(f32$17(z * cos$1(pitch)) - f32$17(0 * sin$1(pitch)));
+				const pitchedY = f32$17(f32$17(0 * cos$1(pitch)) + f32$17(z * sin$1(pitch)));
 				corners.push({
-					x: f32$16(spark.offsetX + f32$16(f32$16(x * cos$1(yaw)) - f32$16(pitchedZ * sin$1(yaw)))),
-					y: f32$16(spark.offsetY + pitchedY),
-					z: f32$16(spark.offsetZ + f32$16(f32$16(pitchedZ * cos$1(yaw)) + f32$16(x * sin$1(yaw))))
+					x: f32$17(spark.offsetX + f32$17(f32$17(x * cos$1(yaw)) - f32$17(pitchedZ * sin$1(yaw)))),
+					y: f32$17(spark.offsetY + pitchedY),
+					z: f32$17(spark.offsetZ + f32$17(f32$17(pitchedZ * cos$1(yaw)) + f32$17(x * sin$1(yaw))))
 				});
 			}
 			setCorner$1(spark.vertices[0], corners[3]);
@@ -346150,7 +346150,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 				ball.alpha = ball.elapsedFrames < 300 ? Math.min(ball.alpha + 1, 255) : Math.max(ball.alpha - 1, 0);
 				const spin = (toInt$1(ball.animationParameters[0]) + 2) % 360;
 				ball.animationParameters[0] = spin;
-				const scale = f32$16(f32$16(f32$16(ball.scale * sin$1(spin)) * .05000000074505806) + ball.scale);
+				const scale = f32$17(f32$17(f32$17(ball.scale * sin$1(spin)) * .05000000074505806) + ball.scale);
 				const rotation = new Matrix();
 				rotation.MakeXRotation(cameraPitch$1());
 				const scaling = new Matrix();
@@ -346168,18 +346168,18 @@ var init_SwirlSkillEffects = __esmMin((() => {
 				ray.position.x = this.position[0];
 				ray.position.y = this.position[1];
 				ray.position.z = this.position[2];
-				if (ray.scale < 10) ray.scale = f32$16(ray.scale * 1.0199999809265137);
+				if (ray.scale < 10) ray.scale = f32$17(ray.scale * 1.0199999809265137);
 				if (ray.elapsedFrames > 500) ray.alpha = Math.max(ray.alpha - 1, 0);
 				const phase = (ray.angleParameter + 1 + random$2(2)) % 360;
 				ray.angleParameter = phase;
 				const pitch = ray.phaseParameter;
-				const length = f32$16(f32$16(ray.scale * sin$1(phase)) + ray.scale);
+				const length = f32$17(f32$17(ray.scale * sin$1(phase)) + ray.scale);
 				const yaw = toInt$1(ray.angle);
-				const flat = f32$16(length * cos$1(pitch));
+				const flat = f32$17(length * cos$1(pitch));
 				const tip = {
-					x: f32$16(flat * cos$1(yaw)),
-					y: f32$16(f32$16(length * sin$1(pitch)) - ray.animationParameter),
-					z: f32$16(flat * sin$1(yaw))
+					x: f32$17(flat * cos$1(yaw)),
+					y: f32$17(f32$17(length * sin$1(pitch)) - ray.animationParameter),
+					z: f32$17(flat * sin$1(yaw))
 				};
 				const base = -ray.animationParameter;
 				const across = ray.animationParameters[0] === 0;
@@ -346278,7 +346278,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			transform.Compose(scaling, rotation);
 			assignStruct(quad.transform, transform);
 			quad.position.x = this.position[0];
-			quad.position.y = f32$16(this.position[1] - 5);
+			quad.position.y = f32$17(this.position[1] - 5);
 			quad.position.z = this.position[2];
 		}
 		OnProcess() {
@@ -346286,7 +346286,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 				if (++spark.elapsedFrames < 0) continue;
 				if (spark.elapsedFrames === 10) spark.elapsedFrames = -10;
 				else {
-					const scale = f32$16(spark.elapsedFrames * spark.speedParameter);
+					const scale = f32$17(spark.elapsedFrames * spark.speedParameter);
 					this.face(spark, scale);
 					spark.scale = scale;
 				}
@@ -346444,10 +346444,10 @@ var init_SwirlSkillEffects = __esmMin((() => {
 				else if (STORM_COLORS[this.id]) storm.SetColor(...STORM_COLORS[this.id]);
 				storm.InitParticleQuad(storm.vertices);
 				this.storms.push(storm);
-				const height = f32$16(f32$16(index * storm.animationParameters[0]) - storm.animationParameter);
+				const height = f32$17(f32$17(index * storm.animationParameters[0]) - storm.animationParameter);
 				let radius = storm.speedParameter;
-				for (let step = 1; step <= index; ++step) radius = f32$16(radius - f32$16(f32$16(2.200000047683716 - f32$16(step * .20000000298023224)) * storm.scale));
-				const start = toInt$1(f32$16(index * 45 + storm.angle)) % 360;
+				for (let step = 1; step <= index; ++step) radius = f32$17(radius - f32$17(f32$17(2.200000047683716 - f32$17(step * .20000000298023224)) * storm.scale));
+				const start = toInt$1(f32$17(index * 45 + storm.angle)) % 360;
 				const corners = [
 					1,
 					2,
@@ -346456,9 +346456,9 @@ var init_SwirlSkillEffects = __esmMin((() => {
 				].map((quarter) => {
 					const at = (start + quarter * 90) % 360;
 					return {
-						x: f32$16(radius * cos$1(at)),
-						y: f32$16(height - 1),
-						z: f32$16(radius * sin$1(at))
+						x: f32$17(radius * cos$1(at)),
+						y: f32$17(height - 1),
+						z: f32$17(radius * sin$1(at))
 					};
 				});
 				setCorner$1(storm.vertices[0], corners[2]);
@@ -346483,8 +346483,8 @@ var init_SwirlSkillEffects = __esmMin((() => {
 				cloud.phaseParameter = random$2(21) + 80;
 				cloud.animationParameter = 1;
 				const small = this.id === EF.EF_STORMKICK8;
-				cloud.speedParameter = f32$16((layer === 0 ? small ? 28 : 48 : small ? 18 : 28) - f32$16(ring * 5));
-				cloud.scale = layer === 0 ? f32$16((small ? 10 : 14) - f32$16(ring * 2)) : (small ? 5 : 6) - ring;
+				cloud.speedParameter = f32$17((layer === 0 ? small ? 28 : 48 : small ? 18 : 28) - f32$17(ring * 5));
+				cloud.scale = layer === 0 ? f32$17((small ? 10 : 14) - f32$17(ring * 2)) : (small ? 5 : 6) - ring;
 				cloud.InitParticleQuad(cloud.vertices);
 				this.clouds.push(cloud);
 			}
@@ -346494,13 +346494,13 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			if (storm.elapsedFrames > 60 && this.id !== EF.EF_STORMKICK7) alpha = Math.max(alpha - 1, 0);
 			if (storm.elapsedFrames <= 40) ++alpha;
 			storm.alpha = alpha;
-			storm.angle = toInt$1(f32$16(storm.angle - (random$2(3) + 3))) % 360;
+			storm.angle = toInt$1(f32$17(storm.angle - (random$2(3) + 3))) % 360;
 			const turn = new Matrix();
 			turn.MakeYRotation(radians$2(storm.angle));
 			assignStruct(storm.transform, turn);
 		}
 		advanceCloud(cloud) {
-			const turned = toInt$1(f32$16(cloud.angle + 5)) % 360;
+			const turned = toInt$1(f32$17(cloud.angle + 5)) % 360;
 			const spread = Math.min(cloud.angleParameter + 3, 180);
 			cloud.angleParameter = spread;
 			const age = cloud.elapsedFrames;
@@ -346508,20 +346508,20 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			if (this.id === EF.EF_STORMKICK8) cloud.alpha = age > 30 ? Math.max(cloud.alpha - 3, 0) : cloud.alpha + 3;
 			else if (age > 50) cloud.alpha = Math.max(cloud.alpha - 1, 0);
 			else if (age < 12) ++cloud.alpha;
-			if (age > 12) cloud.scale = f32$16(cloud.scale + .10000000149011612);
+			if (age > 12) cloud.scale = f32$17(cloud.scale + .10000000149011612);
 			const segment = cloud.columnIndex;
-			const angle = toInt$1(f32$16(Math.imul(toInt$1(f32$16(spread / 20)), segment) + turned)) % 360;
+			const angle = toInt$1(f32$17(Math.imul(toInt$1(f32$17(spread / 20)), segment) + turned)) % 360;
 			const tilt = cloud.phaseParameter;
-			const horizontal = f32$16(cloud.animationParameter * cos$1(tilt));
+			const horizontal = f32$17(cloud.animationParameter * cos$1(tilt));
 			const inner = {
-				x: f32$16(cos$1(angle) * cloud.scale),
+				x: f32$17(cos$1(angle) * cloud.scale),
 				y: -cloud.speedParameter,
-				z: f32$16(sin$1(angle) * cloud.scale)
+				z: f32$17(sin$1(angle) * cloud.scale)
 			};
 			const outer = {
-				x: f32$16(inner.x + f32$16(horizontal * cos$1(angle))),
-				y: f32$16(inner.y - f32$16(cloud.animationParameter * sin$1(tilt))),
-				z: f32$16(f32$16(horizontal * sin$1(angle)) + inner.z)
+				x: f32$17(inner.x + f32$17(horizontal * cos$1(angle))),
+				y: f32$17(inner.y - f32$17(cloud.animationParameter * sin$1(tilt))),
+				z: f32$17(f32$17(horizontal * sin$1(angle)) + inner.z)
 			};
 			setCorner$1(cloud.vertices[3], inner);
 			setCorner$1(cloud.vertices[1], outer);
@@ -346549,8 +346549,8 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			const actor = FindRenderObject(this.actor);
 			const turn = STORM_TURNS[this.id];
 			if (actor && turn && this.frame <= turn[1]) {
-				const angle = f32$16(actor.render.angle + turn[0]);
-				actor.render.angle = angle > 360 ? f32$16(angle - 360) : angle;
+				const angle = f32$17(actor.render.angle + turn[0]);
+				actor.render.angle = angle > 360 ? f32$17(angle - 360) : angle;
 			}
 		}
 		Render() {
@@ -346612,19 +346612,19 @@ function setCorner(vertex, point) {
 	vertex.y = point.y;
 	vertex.z = point.z;
 }
-var f32$15, PI$11, cos, sin, radians$1, random$1, cameraPitch, ITEM, THROWN, POTION_COLORS, CHARMS, ThrowItem, OPTION_COLORS, RandomOpt, CLOUD_KILL, NewCloudKill, Footprint;
+var f32$16, PI$11, cos, sin, radians$1, random$1, cameraPitch, ITEM, THROWN, POTION_COLORS, CHARMS, ThrowItem, OPTION_COLORS, RandomOpt, CLOUD_KILL, NewCloudKill, Footprint;
 var init_ThrowAndGroundEffects = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
 	init_CppRuntime();
-	f32$15 = Math.fround;
+	f32$16 = Math.fround;
 	/** pi as the client's float holds it */
 	PI$11 = 3.141592025756836;
 	/** cosine and sine of whole degrees, from the client's tables */
 	cos = (degrees) => g_angleTables[1508 + degrees];
 	sin = (degrees) => g_angleTables[786 + degrees];
 	/** degrees to the client's float radians */
-	radians$1 = (degrees) => f32$15(f32$15(degrees / 180) * PI$11);
+	radians$1 = (degrees) => f32$16(f32$16(degrees / 180) * PI$11);
 	/** a random whole number below the range (the client's rand() is never negative) */
 	random$1 = (range) => rand$3() % range;
 	/** the camera's pitch, in the client's float radians */
@@ -346756,7 +346756,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 		/** where it starts: at the target, so far up */
 		start(item, lift) {
 			item.offsetX = this.position[0];
-			item.offsetY = f32$15(this.position[1] - lift);
+			item.offsetY = f32$16(this.position[1] - lift);
 			item.offsetZ = this.position[2];
 		}
 		/** its look, speed, arc and life (and the thrower's place for a kunai thrown by no one) */
@@ -346782,7 +346782,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 						255
 					]);
 					item.angle = 0;
-					item.speedParameter = f32$15(item.animationParameter / 25);
+					item.speedParameter = f32$16(item.animationParameter / 25);
 					item.alpha = 255;
 					this.start(item, 8);
 					const argument = this.effectArgument === -1 ? 1 : this.effectArgument;
@@ -346824,7 +346824,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 					this.start(item, 8);
 					item.destinationBlend = 6;
 					if (this.sourceActor === 0) {
-						this.sourcePosition[0] = f32$15(this.position[0] - 8);
+						this.sourcePosition[0] = f32$16(this.position[0] - 8);
 						this.sourcePosition[1] = this.position[1];
 						this.sourcePosition[2] = this.position[2];
 					}
@@ -346861,13 +346861,13 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 		* the ticks it takes there at its speed
 		*/
 		aim(item) {
-			const deltaX = f32$15(this.sourcePosition[0] - this.position[0]);
-			const deltaZ = f32$15(this.sourcePosition[2] - this.position[2]);
-			this.heightDelta = f32$15(this.sourcePosition[1] - this.position[1]);
+			const deltaX = f32$16(this.sourcePosition[0] - this.position[0]);
+			const deltaZ = f32$16(this.sourcePosition[2] - this.position[2]);
+			this.heightDelta = f32$16(this.sourcePosition[1] - this.position[1]);
 			item.phaseParameter = toInt16(toUint16(toInt$1(DirectionAngle(deltaX, deltaZ))) + (this.id === EF.EF_THROW_HAPPOKUNAI ? toUint16(Math.imul(toInt16(toInt$1(360 / this.projectileCount)), toInt16(item.rowIndex))) : 0)) % 360;
-			const distance = f32$15(Math.sqrt(f32$15(f32$15(deltaZ * deltaZ) + f32$15(deltaX * deltaX))));
+			const distance = f32$16(Math.sqrt(f32$16(f32$16(deltaZ * deltaZ) + f32$16(deltaX * deltaX))));
 			item.animationParameter = distance;
-			for (let step = 0; step < 100; ++step) if (f32$15(step * item.speedParameter) > distance) {
+			for (let step = 0; step < 100; ++step) if (f32$16(step * item.speedParameter) > distance) {
 				this.travelFrames = step;
 				return;
 			}
@@ -346900,7 +346900,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 		}
 		/** a tick of its flight: the thing itself turns and moves on; a trail copy takes the place the one before had */
 		fly(item) {
-			if (item.columnIndex === 0) item.angle = toInt$1(f32$15(item.angle + 45)) % 360;
+			if (item.columnIndex === 0) item.angle = toInt$1(f32$16(item.angle + 45)) % 360;
 			else {
 				this.trailAlpha -= item.columnIndex !== 1 ? 25 : 150;
 				item.alpha = this.trailAlpha;
@@ -346909,16 +346909,16 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 				item.offsetZ = this.trail.z;
 				item.angle = this.trailRotation;
 			}
-			const progress = f32$15(this.frame / this.travelFrames);
+			const progress = f32$16(this.frame / this.travelFrames);
 			let height = 0;
 			if (progress > 1.0499999523162842) item.alpha = Math.max(item.alpha - 20, 0);
 			else {
 				const heading = item.phaseParameter;
-				const rise = f32$15(f32$15(item.speedParameter / item.animationParameter) * this.heightDelta);
-				item.offsetX = f32$15(f32$15(item.speedParameter * cos(heading)) + item.offsetX);
-				item.offsetY = f32$15(rise + item.offsetY);
-				item.offsetZ = f32$15(f32$15(item.speedParameter * sin(heading)) + item.offsetZ);
-				height = f32$15(sin(-toInt$1(f32$15(progress * -180))) * this.arcHeight);
+				const rise = f32$16(f32$16(item.speedParameter / item.animationParameter) * this.heightDelta);
+				item.offsetX = f32$16(f32$16(item.speedParameter * cos(heading)) + item.offsetX);
+				item.offsetY = f32$16(rise + item.offsetY);
+				item.offsetZ = f32$16(f32$16(item.speedParameter * sin(heading)) + item.offsetZ);
+				height = f32$16(sin(-toInt$1(f32$16(progress * -180))) * this.arcHeight);
 			}
 			this.trail = {
 				x: item.offsetX,
@@ -346934,7 +346934,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			const scale = new Matrix();
 			scale.SetScale(item.scale, item.scale, 1);
 			const place = new Matrix();
-			place.MakeTranslate(item.offsetX, f32$15(item.offsetY - height), item.offsetZ);
+			place.MakeTranslate(item.offsetX, f32$16(item.offsetY - height), item.offsetZ);
 			const turned = new Matrix();
 			turned.Compose(scale, view);
 			const transform = new Matrix();
@@ -346942,7 +346942,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			assignStruct(item.transform, transform);
 			if (this.id === EF.EF_THROW_HAPPOKUNAI && item.rowIndex === 0 && item.columnIndex === 0) {
 				const thrower = FindRenderObject(this.actor);
-				if (thrower !== null) thrower.render.angle = toInt$1(f32$15(thrower.render.angle + 45)) % 360;
+				if (thrower !== null) thrower.render.angle = toInt$1(f32$16(thrower.render.angle + 45)) % 360;
 			}
 		}
 		Render() {
@@ -347025,28 +347025,28 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 				strip.angle = ring * 120;
 				strip.angleParameter = 360;
 				if (this.id === EF.EF_DROPITEM_PINK) {
-					strip.speedParameter = f32$15(120 - f32$15(ring * 12));
-					strip.scale = f32$15(f32$15(ring * .23999999463558197) + .6000000238418579);
+					strip.speedParameter = f32$16(120 - f32$16(ring * 12));
+					strip.scale = f32$16(f32$16(ring * .23999999463558197) + .6000000238418579);
 				} else {
-					strip.speedParameter = f32$15(100 - f32$15(ring * 10));
-					strip.scale = f32$15(f32$15(ring * .20000000298023224) + .5);
+					strip.speedParameter = f32$16(100 - f32$16(ring * 10));
+					strip.scale = f32$16(f32$16(ring * .20000000298023224) + .5);
 				}
-				strip.phaseParameter = toInt$1(f32$15(f32$15(ring * .5) + 90));
+				strip.phaseParameter = toInt$1(f32$16(f32$16(ring * .5) + 90));
 				strip.animationParameter = 0;
 				strip.InitParticleQuad(strip.vertices);
 				this.particles.push(strip);
-				const height = f32$15(sin(column * 9) * strip.speedParameter);
-				const angle = toInt$1(f32$15(Math.imul(toInt$1(f32$15(strip.angleParameter / 20)), column) + strip.angle)) % 360;
-				const reach = f32$15(height * cos(strip.phaseParameter));
+				const height = f32$16(sin(column * 9) * strip.speedParameter);
+				const angle = toInt$1(f32$16(Math.imul(toInt$1(f32$16(strip.angleParameter / 20)), column) + strip.angle)) % 360;
+				const reach = f32$16(height * cos(strip.phaseParameter));
 				const foot = {
-					x: f32$15(strip.scale * cos(angle)),
+					x: f32$16(strip.scale * cos(angle)),
 					y: 0,
-					z: f32$15(strip.scale * sin(angle))
+					z: f32$16(strip.scale * sin(angle))
 				};
 				const top = {
-					x: f32$15(foot.x + f32$15(reach * cos(angle))),
-					y: f32$15(0 - f32$15(height * sin(strip.phaseParameter))),
-					z: f32$15(foot.z + f32$15(reach * sin(angle)))
+					x: f32$16(foot.x + f32$16(reach * cos(angle))),
+					y: f32$16(0 - f32$16(height * sin(strip.phaseParameter))),
+					z: f32$16(foot.z + f32$16(reach * sin(angle)))
 				};
 				setCorner(strip.vertices[3], foot);
 				setCorner(strip.vertices[1], top);
@@ -347072,7 +347072,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 				strip.position.x = this.position[0];
 				strip.position.y = this.position[1];
 				strip.position.z = this.position[2];
-				const angle = toInt$1(f32$15(f32$15(strip.rowIndex + strip.angle) + 3));
+				const angle = toInt$1(f32$16(f32$16(strip.rowIndex + strip.angle) + 3));
 				strip.angle = angle;
 				const turn = new Matrix();
 				turn.MakeYRotation(radians$1(angle));
@@ -347083,7 +347083,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 		Render() {
 			for (const strip of this.particles) {
 				const part = strip.columnIndex;
-				if (part > 0) strip.Render(0, 0, 1, f32$15((part - 1) / 21), f32$15(part / 21), 0, 1);
+				if (part > 0) strip.Render(0, 0, 1, f32$16((part - 1) / 21), f32$16(part / 21), 0, 1);
 			}
 		}
 		Close() {
@@ -347180,10 +347180,10 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			const angle = random$1(360);
 			puff.offsetY = 0;
 			puff.alpha = 255;
-			puff.offsetX = f32$15(cos(angle) * 18);
-			puff.offsetZ = f32$15(sin(angle) * 18);
-			puff.scale = f32$15(f32$15(random$1(31) * .10000000149011612) + 2);
-			puff.speedParameter = f32$15(f32$15(random$1(31) * .009999999776482582) + .05000000074505806);
+			puff.offsetX = f32$16(cos(angle) * 18);
+			puff.offsetZ = f32$16(sin(angle) * 18);
+			puff.scale = f32$16(f32$16(random$1(31) * .10000000149011612) + 2);
+			puff.speedParameter = f32$16(f32$16(random$1(31) * .009999999776482582) + .05000000074505806);
 			puff.animationState = 0;
 			puff.InitParticleQuad(puff.vertices);
 		}
@@ -347193,28 +347193,28 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			smoke.animationState = 0;
 			smoke.elapsedFrames = 0;
 			smoke.InitParticleQuad(smoke.vertices);
-			smoke.scale = f32$15(f32$15(random$1(51) * .10000000149011612) + 7);
+			smoke.scale = f32$16(f32$16(random$1(51) * .10000000149011612) + 7);
 			const spread = random$1(13) + 2;
 			const angle = random$1(360);
-			smoke.offsetY = f32$15(smoke.scale * -.5);
-			smoke.offsetZ = f32$15(spread * sin(angle));
-			smoke.offsetX = f32$15(spread * cos(angle));
+			smoke.offsetY = f32$16(smoke.scale * -.5);
+			smoke.offsetZ = f32$16(spread * sin(angle));
+			smoke.offsetX = f32$16(spread * cos(angle));
 			smoke.frameIndex = random$1(4);
 			smoke.effectParameter = random$1(151) + 50;
-			smoke.speedParameter = f32$15(f32$15(random$1(10) * .009999999776482582) + .05000000074505806);
+			smoke.speedParameter = f32$16(f32$16(random$1(10) * .009999999776482582) + .05000000074505806);
 		}
 		/** the lightning: 10 to 14 units, a frame, for 10 to 59 ticks, at an angle, near the middle 10 up */
 		resetLightning(lightning) {
-			lightning.scale = f32$15(random$1(5) + 10);
+			lightning.scale = f32$16(random$1(5) + 10);
 			lightning.animationState = 10;
 			lightning.frameIndex = random$1(4);
 			lightning.phaseParameter = random$1(50) + 10;
 			lightning.angle = random$1(360);
 			const z = random$1(10);
 			const x = random$1(10);
-			lightning.offsetX = f32$15(x - 5);
+			lightning.offsetX = f32$16(x - 5);
 			lightning.offsetY = -10;
-			lightning.offsetZ = f32$15(z - 5);
+			lightning.offsetZ = f32$16(z - 5);
 			lightning.elapsedFrames = 0;
 			lightning.InitParticleQuad(lightning.vertices);
 		}
@@ -347227,18 +347227,18 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			mist.InitParticleQuad(mist.vertices);
 			const spread = random$1(15) + 2;
 			const angle = random$1(360);
-			mist.offsetZ = f32$15(spread * sin(angle));
-			mist.offsetX = f32$15(spread * cos(angle));
+			mist.offsetZ = f32$16(spread * sin(angle));
+			mist.offsetX = f32$16(spread * cos(angle));
 			mist.offsetY = 0;
-			mist.scale = f32$15(f32$15(random$1(10) * .10000000149011612) + .5);
-			mist.speedParameter = f32$15(f32$15(random$1(30) * .009999999776482582) + .05000000074505806);
+			mist.scale = f32$16(f32$16(random$1(10) * .10000000149011612) + .5);
+			mist.speedParameter = f32$16(f32$16(random$1(30) * .009999999776482582) + .05000000074505806);
 		}
 		/** rising by its speed, at its offset from the cloud */
 		rise(quad) {
-			quad.offsetY = f32$15(quad.offsetY - quad.speedParameter);
-			quad.position.z = f32$15(quad.offsetZ + this.position[2]);
-			quad.position.x = f32$15(quad.offsetX + this.position[0]);
-			quad.position.y = f32$15(quad.offsetY + this.position[1]);
+			quad.offsetY = f32$16(quad.offsetY - quad.speedParameter);
+			quad.position.z = f32$16(quad.offsetZ + this.position[2]);
+			quad.position.x = f32$16(quad.offsetX + this.position[0]);
+			quad.position.y = f32$16(quad.offsetY + this.position[1]);
 		}
 		/** scaled, then turned (about z) and pitched */
 		turn(quad, spin, pitch) {
@@ -347281,8 +347281,8 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			for (const circle of this.circleEmitters) {
 				if (circlesOver) this.resetCircle(circle);
 				if (circle.elapsedFrames !== 0) {
-					const angle = toInt$1(f32$15(circle.angle + 1)) % 360;
-					circle.alpha = toInt$1(f32$15(circle.elapsedFrames * 4.25));
+					const angle = toInt$1(f32$16(circle.angle + 1)) % 360;
+					circle.alpha = toInt$1(f32$16(circle.elapsedFrames * 4.25));
 					circle.angle = angle;
 					this.turn(circle, angle, 1.570796012878418);
 					circle.position.x = this.position[0];
@@ -347300,13 +347300,13 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 					puff.animationState = 1;
 					continue;
 				}
-				puff.scale = f32$15(puff.scale - f32$15(puff.scale / puff.alpha));
+				puff.scale = f32$16(puff.scale - f32$16(puff.scale / puff.alpha));
 				this.rise(puff);
-				puff.angle = toInt$1(f32$15(puff.angle + 1)) % 360;
+				puff.angle = toInt$1(f32$16(puff.angle + 1)) % 360;
 				this.turn(puff, puff.angle, cameraPitch());
 			}
 			if (puffsOver) this.cloudResetTime = timeGetTime() | 0;
-			for (const smoke of this.smokeEmitters) this.billow(smoke, 2, 1, (quad) => f32$15(quad.scale - f32$15(quad.scale / quad.alpha)), this.resetSmoke);
+			for (const smoke of this.smokeEmitters) this.billow(smoke, 2, 1, (quad) => f32$16(quad.scale - f32$16(quad.scale / quad.alpha)), this.resetSmoke);
 			for (const lightning of this.lightningEmitters) {
 				if (lightning.elapsedFrames >= lightning.phaseParameter) this.resetLightning(lightning);
 				else {
@@ -347318,28 +347318,28 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 					yaw.MakeYRotation(radians$1(g_modeMgr.GetGameMode().camera.camera.yaw));
 					const m = yaw.values;
 					const { x, y, z } = lightning.offset;
-					lightning.position.x = f32$15(f32$15(f32$15(f32$15(f32$15(m[0] * x) + f32$15(m[3] * y)) + f32$15(m[6] * z)) + m[9]) + this.position[0]);
-					lightning.position.y = f32$15(f32$15(f32$15(f32$15(f32$15(m[1] * x) + f32$15(m[4] * y)) + f32$15(m[7] * z)) + m[10]) + this.position[1]);
-					lightning.position.z = f32$15(f32$15(f32$15(f32$15(f32$15(m[2] * x) + f32$15(m[5] * y)) + f32$15(m[8] * z)) + m[11]) + this.position[2]);
+					lightning.position.x = f32$16(f32$16(f32$16(f32$16(f32$16(m[0] * x) + f32$16(m[3] * y)) + f32$16(m[6] * z)) + m[9]) + this.position[0]);
+					lightning.position.y = f32$16(f32$16(f32$16(f32$16(f32$16(m[1] * x) + f32$16(m[4] * y)) + f32$16(m[7] * z)) + m[10]) + this.position[1]);
+					lightning.position.z = f32$16(f32$16(f32$16(f32$16(f32$16(m[2] * x) + f32$16(m[5] * y)) + f32$16(m[8] * z)) + m[11]) + this.position[2]);
 				}
 				++lightning.elapsedFrames;
 			}
-			for (const mist of this.mistEmitters) this.billow(mist, 5, 2, (quad, maximum) => f32$15(f32$15(quad.scale / maximum) * quad.alpha), this.resetMist);
+			for (const mist of this.mistEmitters) this.billow(mist, 5, 2, (quad, maximum) => f32$16(f32$16(quad.scale / maximum) * quad.alpha), this.resetMist);
 		}
 		Render() {
 			for (const circle of this.circleEmitters) if (circle.animationState === 0) circle.Render(0, 0, 1, 0, 1, 0, 1);
 			for (const puff of this.cloudEmitters) if (puff.animationState === 0) {
 				const frame = puff.frameIndex;
-				puff.Render(0, .5, .75, f32$15((frame + 1) * .25), f32$15((frame + 2) * .25), 0, 1);
+				puff.Render(0, .5, .75, f32$16((frame + 1) * .25), f32$16((frame + 2) * .25), 0, 1);
 			}
 			for (const smoke of this.smokeEmitters) if (smoke.elapsedFrames > 0) {
 				const frame = smoke.frameIndex;
-				smoke.Render(0, 0, .25, f32$15(frame * .25), f32$15((frame + 1) * .25), 0, 1);
+				smoke.Render(0, 0, .25, f32$16(frame * .25), f32$16((frame + 1) * .25), 0, 1);
 			}
 			for (const lightning of this.lightningEmitters) if (lightning.animationState > 0) {
 				const column = lightning.frameIndex % 2;
 				const row = toInt$1(lightning.frameIndex / 2);
-				lightning.Render(0, f32$15(row * .5), f32$15((row + 1) * .5), f32$15(column * .5), f32$15((column + 1) * .5), 0, 1);
+				lightning.Render(0, f32$16(row * .5), f32$16((row + 1) * .5), f32$16(column * .5), f32$16((column + 1) * .5), 0, 1);
 			}
 			for (const mist of this.mistEmitters) if (mist.elapsedFrames > 0) mist.Render(0, .5, .75, 0, .25, 0, 1);
 		}
@@ -347392,7 +347392,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			};
 			const scale = { v: 5 };
 			script.Call("GetFootprintPngScale", "d>l", this.instanceId, scale);
-			this.scaleParameter = f32$15(scale.v);
+			this.scaleParameter = f32$16(scale.v);
 			const alpha = { v: 250 };
 			script.Call("GetFootprintPngAplha", "d>d", this.instanceId, alpha);
 			this.baseAlpha = alpha.v;
@@ -347419,25 +347419,25 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			if (!print) return null;
 			print.alpha = this.baseAlpha;
 			print.life = this.effectLifetime;
-			print.speedParameter = f32$15(this.baseAlpha / Math.imul(this.effectLifetime, 60));
+			print.speedParameter = f32$16(this.baseAlpha / Math.imul(this.effectLifetime, 60));
 			print.sourceBlend = 5;
 			print.destinationBlend = 6;
 			print.SetTexture(texture);
 			const corners = print.vertices;
 			print.InitParticleQuad(corners);
 			const mode = g_modeMgr.GetGameMode();
-			const angle = f32$15(ScreenAngle$1(this.lastPosition, this.positionVector, mode.camera.frame.view.values) + 90);
+			const angle = f32$16(ScreenAngle$1(this.lastPosition, this.positionVector, mode.camera.frame.view.values) + 90);
 			const world = new Matrix();
 			world.SetScale(this.scaleParameter, this.scaleParameter, 0);
 			world.AppendXRotation(1.570796012878418);
-			world.AppendYRotation(radians$1(f32$15(angle + mode.camera.camera.yaw)));
+			world.AppendYRotation(radians$1(f32$16(angle + mode.camera.camera.yaw)));
 			world.AppendTranslate(this.positionVector);
 			const m = world.values;
 			for (const corner of corners) {
-				const x = f32$15(f32$15(f32$15(f32$15(corner.x * m[0]) + f32$15(corner.y * m[3])) + f32$15(0 * m[6])) + m[9]);
-				const z = f32$15(f32$15(f32$15(f32$15(corner.x * m[2]) + f32$15(corner.y * m[5])) + f32$15(0 * m[8])) + m[11]);
-				let y = f32$15(mode.scene.terrain.PlaneHeight(x, z) - 2);
-				if (this.lastGroundHeight !== -1e3 && f32$15(y - this.lastGroundHeight) > 5) y = this.lastGroundHeight;
+				const x = f32$16(f32$16(f32$16(f32$16(corner.x * m[0]) + f32$16(corner.y * m[3])) + f32$16(0 * m[6])) + m[9]);
+				const z = f32$16(f32$16(f32$16(f32$16(corner.x * m[2]) + f32$16(corner.y * m[5])) + f32$16(0 * m[8])) + m[11]);
+				let y = f32$16(mode.scene.terrain.PlaneHeight(x, z) - 2);
+				if (this.lastGroundHeight !== -1e3 && f32$16(y - this.lastGroundHeight) > 5) y = this.lastGroundHeight;
 				this.lastGroundHeight = y;
 				corner.x = x;
 				corner.y = y;
@@ -347450,19 +347450,19 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			return print;
 		}
 		OnProcess() {
-			const dx = f32$15(this.position[0] - this.lastPosition.x);
-			const dy = f32$15(this.position[1] - this.lastPosition.y);
-			const dz = f32$15(this.position[2] - this.lastPosition.z);
-			if (f32$15(f32$15(f32$15(dx * dx) + f32$15(dy * dy)) + f32$15(dz * dz)) > this.stepDistance) {
+			const dx = f32$16(this.position[0] - this.lastPosition.x);
+			const dy = f32$16(this.position[1] - this.lastPosition.y);
+			const dz = f32$16(this.position[2] - this.lastPosition.z);
+			if (f32$16(f32$16(f32$16(dx * dx) + f32$16(dy * dy)) + f32$16(dz * dz)) > this.stepDistance) {
 				const print = this.step();
 				if (print) this.emitters.push(print);
 			}
 			this.emitters = this.emitters.filter((print) => {
-				if (print.life !== 0 && !(f32$15(print.life * 60) > print.elapsedFrames)) {
+				if (print.life !== 0 && !(f32$16(print.life * 60) > print.elapsedFrames)) {
 					FreeParticle(print);
 					return false;
 				}
-				print.alpha = toInt$1(Math.max(f32$15(print.alpha - print.speedParameter), 0));
+				print.alpha = toInt$1(Math.max(f32$16(print.alpha - print.speedParameter), 0));
 				++print.elapsedFrames;
 				return true;
 			});
@@ -352824,7 +352824,7 @@ function hatOffsetX(id, name) {
 		offset = result = value;
 		break;
 	}
-	if (id >= EF.EF_HAT_EFFECT_BASE) result = f32$14(offset + askHat("GetHatEfPosX", "d>l", id - EF.EF_HAT_EFFECT_BASE, 0));
+	if (id >= EF.EF_HAT_EFFECT_BASE) result = f32$15(offset + askHat("GetHatEfPosX", "d>l", id - EF.EF_HAT_EFFECT_BASE, 0));
 	return result;
 }
 /** How far above the character an effect sits: its name's height (18 riding), by id and hat, less 7 */
@@ -352840,7 +352840,7 @@ function hatOffsetY(id, actor) {
 }
 /** a point through a 4x3 matrix, rounded to a float at each step */
 function transform$1(v, m) {
-	const row = (a, b, c, d) => f32$14(f32$14(f32$14(f32$14(v.y * m[b]) + f32$14(v.x * m[a])) + f32$14(v.z * m[c])) + m[d]);
+	const row = (a, b, c, d) => f32$15(f32$15(f32$15(f32$15(v.y * m[b]) + f32$15(v.x * m[a])) + f32$15(v.z * m[c])) + m[d]);
 	return {
 		x: row(0, 3, 6, 9),
 		y: row(1, 4, 7, 10),
@@ -352855,11 +352855,11 @@ function onScreen(position) {
 }
 /** the screen angle (degrees) of the way from one point to another, from the acos of x's part */
 function screenAngle$4(from, to, sign) {
-	const dx = f32$14(to.x - from.x);
-	const dy = f32$14(to.y - from.y);
-	return f32$14(f32$14(f32$14(Math.acos(f32$14(sign * dx / f32$14(Math.sqrt(f32$14(f32$14(dy * dy) + f32$14(dx * dx))))))) / PI$10) * 180);
+	const dx = f32$15(to.x - from.x);
+	const dy = f32$15(to.y - from.y);
+	return f32$15(f32$15(f32$15(Math.acos(f32$15(sign * dx / f32$15(Math.sqrt(f32$15(f32$15(dy * dy) + f32$15(dx * dx))))))) / PI$10) * 180);
 }
-var f32$14, PI$10, byId, FILES$2, SOUNDS$1, OFFSETS_X, OFFSETS_Y, ON_HEAD, KEPT, HATS, LOOPING$1, RETAINED, DIM_SLOWLY, DIM_FAST, BEFORE_CHARACTER, Ez2ScreenEffect;
+var f32$15, PI$10, byId, FILES$2, SOUNDS$1, OFFSETS_X, OFFSETS_Y, ON_HEAD, KEPT, HATS, LOOPING$1, RETAINED, DIM_SLOWLY, DIM_FAST, BEFORE_CHARACTER, Ez2ScreenEffect;
 var init_Ez2ScreenEffect = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
@@ -352867,7 +352867,7 @@ var init_Ez2ScreenEffect = __esmMin((() => {
 	init_CppRuntime();
 	init_PrimRenderQueue();
 	init_Ez2ScreenEffectData();
-	f32$14 = Math.fround;
+	f32$15 = Math.fround;
 	PI$10 = 3.141592025756836;
 	/** a table keyed by id */
 	byId = (table) => new Map(Object.entries(table).map(([id, value]) => [Number(id), value]));
@@ -352983,7 +352983,7 @@ var init_Ez2ScreenEffect = __esmMin((() => {
 					const to = onScreen(this.sourcePosition);
 					let angle = screenAngle$4(from, to, 1);
 					if (from.y > to.y) angle = 360 - angle;
-					if (this.particle) this.particle.m_angle = f32$14(angle);
+					if (this.particle) this.particle.m_angle = f32$15(angle);
 					return;
 				}
 				case EF.EF_CHAIN_REACTION_SHOT:
@@ -352992,19 +352992,19 @@ var init_Ez2ScreenEffect = __esmMin((() => {
 					const to = onScreen(this.sourcePosition);
 					let angle = screenAngle$4(from, to, -1);
 					if (to.y > from.y) angle = 360 - angle;
-					if (this.particle) this.particle.m_angle = f32$14(angle);
+					if (this.particle) this.particle.m_angle = f32$15(angle);
 					if (id === EF.EF_ROSEBLOSSOM_SHOT) this.AddEvent(0, "effect\\TR_ROSEBLOSSOM_SHOT.wav", 0, 0);
 					return;
 				}
 				case EF.EF_DIAMOND_STORM_BOTTOM:
-					this.particle.life = f32$14(EffectLifetime(EF.EF_DIAMOND_STORM_BOTTOM) / 60);
+					this.particle.life = f32$15(EffectLifetime(EF.EF_DIAMOND_STORM_BOTTOM) / 60);
 					this.particle.flags = BEFORE_CHARACTER;
 					this.AddEvent(0, "effect\\EM_DIAMOND_STORM.wav", 0, 0);
 					return;
 				case EF.EF_WOODEN_WARRIOR_THROWROCK:
 				case EF.EF_WOODEN_WARRIOR_ATTACK: {
 					const angle = ScreenAngle$1(this.positionVector, this.sourcePositionVector);
-					this.particle.m_angle = f32$14(angle + 180);
+					this.particle.m_angle = f32$15(angle + 180);
 					const sound = id === EF.EF_WOODEN_WARRIOR_THROWROCK ? "BO_THROWROCK" : "BO_WOODEN_ATTACK";
 					this.AddEvent(0, `effect\\${sound}.wav`, 0, 0);
 					return;
@@ -353024,7 +353024,7 @@ var init_Ez2ScreenEffect = __esmMin((() => {
 		IsAlive() {
 			if (this.headAttached === 1 || KEPT.has(this.id)) return this.ActorExists();
 			const particle = this.particle;
-			return particle.life === 0 || f32$14(particle.life * 60) > particle.elapsedFrames;
+			return particle.life === 0 || f32$15(particle.life * 60) > particle.elapsedFrames;
 		}
 		IsVisible() {
 			if (this.id !== EF.EF_WIND_SIGN_LOOP) return super.IsVisible();
@@ -353039,7 +353039,7 @@ var init_Ez2ScreenEffect = __esmMin((() => {
 				let angle = this.cameraAngle - yaw + this.particle.m_angle;
 				if (angle < 0) angle += 360;
 				else if (angle > 360) angle -= 360;
-				this.particle.m_angle = f32$14(angle);
+				this.particle.m_angle = f32$15(angle);
 				this.cameraAngle = yaw;
 			}
 		}
@@ -353054,20 +353054,20 @@ var init_Ez2ScreenEffect = __esmMin((() => {
 			if (!actor) return false;
 			const offsetX = hatOffsetX(this.id, particle.m_name);
 			let offsetY = hatOffsetY(this.id, actor);
-			if (this.jobScaled === 1 && g_session.IsDoramJob(actor.GetEffectiveJob(-1)) == true) offsetY = f32$14(offsetY - 3);
+			if (this.jobScaled === 1 && g_session.IsDoramJob(actor.GetEffectiveJob(-1)) == true) offsetY = f32$15(offsetY - 3);
 			let factor = g_session.GetSkillFactor(actor.GetEffectiveJob(-1));
 			if (actor.render.flags >>> 4 & 1 && this.fadePulse === 1) {
 				const scale = { v: 1 };
 				actor.ScaleByFadePulse(scale);
-				factor = f32$14(scale.v * factor);
+				factor = f32$15(scale.v * factor);
 			}
-			const shiftY = f32$14(factor * offsetY);
-			const shiftX = f32$14(offsetX * factor);
+			const shiftY = f32$15(factor * offsetY);
+			const shiftX = f32$15(offsetX * factor);
 			if (shiftX < 0 && shiftY < 0) return false;
 			const frame = g_modeMgr.GetGameMode().camera.frame;
 			const onView = transform$1(particle.position, frame.view.values);
-			onView.x = f32$14(onView.x + shiftX);
-			onView.y = f32$14(onView.y - shiftY);
+			onView.x = f32$15(onView.x + shiftX);
+			onView.y = f32$15(onView.y - shiftY);
 			const back = transform$1(onView, frame.inverse.values);
 			particle.position.x = back.x;
 			particle.position.y = back.y;
@@ -353087,7 +353087,7 @@ var init_Ez2ScreenEffect = __esmMin((() => {
 				const frame = particle.elapsedFrames - 30;
 				if (frame >= 0 && frame % 64 === 0) {
 					const player = g_modeMgr.GetGameMode().scene.player.render.position;
-					g_soundMgr.PlayWave("effect\\ABC_ABYSS_SQUARE.wav", f32$14(player.x - this.position[0]), 0, f32$14(player.z - this.position[2]), 250, 40, 1, 0);
+					g_soundMgr.PlayWave("effect\\ABC_ABYSS_SQUARE.wav", f32$15(player.x - this.position[0]), 0, f32$15(player.z - this.position[2]), 250, 40, 1, 0);
 				}
 			}
 			const actor = FindRenderObject(this.actor);
@@ -353096,8 +353096,8 @@ var init_Ez2ScreenEffect = __esmMin((() => {
 				const factor = { v: g_session.GetSkillFactor(actor.GetEffectiveJob(-1)) };
 				if (this.fadePulse === 1) actor.ScaleByFadePulse(factor);
 				const extent = actor.GetExtent([0, 0]);
-				particle.m_shiftX = f32$14(factor.v * extent[0]);
-				particle.m_shiftY = f32$14(factor.v * extent[1]);
+				particle.m_shiftX = f32$15(factor.v * extent[0]);
+				particle.m_shiftY = f32$15(factor.v * extent[1]);
 			}
 			particle.m_lift = actor.render.hoverOffset;
 		}
@@ -353194,18 +353194,18 @@ function ScreenAngle(from, to, matrix) {
 	const depth = { v: 0 };
 	g_renderer.ProjectViewport(from, matrix, fromX, fromY, depth);
 	g_renderer.ProjectViewport(to, matrix, toX, toY, depth);
-	const dx = f32$13(toX.v - fromX.v);
-	const dy = f32$13(toY.v - fromY.v);
-	const length = f32$13(Math.sqrt(f32$13(f32$13(dy * dy) + f32$13(dx * dx))));
+	const dx = f32$14(toX.v - fromX.v);
+	const dy = f32$14(toY.v - fromY.v);
+	const length = f32$14(Math.sqrt(f32$14(f32$14(dy * dy) + f32$14(dx * dx))));
 	if (length === 0) return 0;
-	const angle = f32$13(f32$13(f32$13(Math.acos(f32$13(dx / length))) / 3.141592025756836) * 180);
-	return fromY.v > toY.v ? f32$13(360 - angle) : angle;
+	const angle = f32$14(f32$14(f32$14(Math.acos(f32$14(dx / length))) / 3.141592025756836) * 180);
+	return fromY.v > toY.v ? f32$14(360 - angle) : angle;
 }
-var f32$13, LOOPING, ON_FLOOR, ABOVE_UI, FLOOR_FLAGS, ABOVE_UI_FLAGS, EVENT_SOUND, EVENT_QUAKE, Ez2NamedEffect;
+var f32$14, LOOPING, ON_FLOOR, ABOVE_UI, FLOOR_FLAGS, ABOVE_UI_FLAGS, EVENT_SOUND, EVENT_QUAKE, Ez2NamedEffect;
 var init_Ez2NamedEffect = __esmMin((() => {
 	init_ClientEffect();
 	init_CppRuntime();
-	f32$13 = Math.fround;
+	f32$14 = Math.fround;
 	/** the record's flags */
 	LOOPING = 1;
 	ON_FLOOR = 2;
@@ -353258,7 +353258,7 @@ var init_Ez2NamedEffect = __esmMin((() => {
 			if (this.timed === 1) return emitter.m_alpha > 0;
 			if (emitter.m_loop === 1) return this.ActorExists();
 			if (emitter.life === 0) return true;
-			return emitter.elapsedFrames < f32$13(emitter.life * 60);
+			return emitter.elapsedFrames < f32$14(emitter.life * 60);
 		}
 		/**
 		* a tick: fading when timed, down to the ground when the record says so, then the .str placed at the effect
@@ -353267,7 +353267,7 @@ var init_Ez2NamedEffect = __esmMin((() => {
 		OnProcess() {
 			const emitter = this.emitter;
 			if (!emitter) return;
-			if (this.timed === 1) emitter.m_alpha = f32$13(emitter.m_alpha - .05000000074505806);
+			if (this.timed === 1) emitter.m_alpha = f32$14(emitter.m_alpha - .05000000074505806);
 			if (emitter.m_followGround) {
 				const position = this.positionVector;
 				position.y = g_modeMgr.GetGameMode().scene.terrain.Height(position.x, position.z);
@@ -353277,13 +353277,13 @@ var init_Ez2NamedEffect = __esmMin((() => {
 			const v = frame.view.values;
 			const w = frame.inverse.values;
 			const { x, y, z } = this.positionVector;
-			const viewZ = f32$13(f32$13(f32$13(f32$13(x * v[2]) + f32$13(y * v[5])) + f32$13(z * v[8])) + v[11]);
-			const viewX = f32$13(f32$13(f32$13(f32$13(f32$13(x * v[0]) + f32$13(y * v[3])) + f32$13(z * v[6])) + v[9]) + emitter.offsetX);
-			const viewY = f32$13(f32$13(f32$13(f32$13(f32$13(x * v[1]) + f32$13(y * v[4])) + f32$13(z * v[7])) + v[10]) - emitter.offsetY);
+			const viewZ = f32$14(f32$14(f32$14(f32$14(x * v[2]) + f32$14(y * v[5])) + f32$14(z * v[8])) + v[11]);
+			const viewX = f32$14(f32$14(f32$14(f32$14(f32$14(x * v[0]) + f32$14(y * v[3])) + f32$14(z * v[6])) + v[9]) + emitter.offsetX);
+			const viewY = f32$14(f32$14(f32$14(f32$14(f32$14(x * v[1]) + f32$14(y * v[4])) + f32$14(z * v[7])) + v[10]) - emitter.offsetY);
 			const world = vec3$3();
-			world.x = f32$13(f32$13(f32$13(f32$13(viewY * w[3]) + f32$13(viewX * w[0])) + f32$13(viewZ * w[6])) + w[9]);
-			world.y = f32$13(f32$13(f32$13(f32$13(viewX * w[1]) + f32$13(viewY * w[4])) + f32$13(viewZ * w[7])) + w[10]);
-			world.z = f32$13(f32$13(f32$13(f32$13(viewX * w[2]) + f32$13(viewY * w[5])) + f32$13(viewZ * w[8])) + w[11]);
+			world.x = f32$14(f32$14(f32$14(f32$14(viewY * w[3]) + f32$14(viewX * w[0])) + f32$14(viewZ * w[6])) + w[9]);
+			world.y = f32$14(f32$14(f32$14(f32$14(viewX * w[1]) + f32$14(viewY * w[4])) + f32$14(viewZ * w[7])) + w[10]);
+			world.z = f32$14(f32$14(f32$14(f32$14(viewX * w[2]) + f32$14(viewY * w[5])) + f32$14(viewZ * w[8])) + w[11]);
 			emitter.position.x = world.x;
 			emitter.position.y = world.y;
 			emitter.position.z = world.z;
@@ -353307,7 +353307,7 @@ var init_Ez2NamedEffect = __esmMin((() => {
 		}
 		/** SetAlpha(float) */
 		SetAlpha(alpha) {
-			if (this.emitter) this.emitter.m_alpha = f32$13(alpha);
+			if (this.emitter) this.emitter.m_alpha = f32$14(alpha);
 		}
 		/** SetFlipX(bool) */
 		SetFlipX(flip) {
@@ -353333,19 +353333,19 @@ var init_Ez2NamedEffect = __esmMin((() => {
 		}
 		/** SetAngle(float) */
 		SetAngle(angle) {
-			if (this.emitter) this.emitter.m_angle = f32$13(angle);
+			if (this.emitter) this.emitter.m_angle = f32$14(angle);
 		}
 		/** SetPitch(float) */
 		SetPitch(pitch) {
-			if (this.emitter) this.emitter.m_pitch = f32$13(pitch);
+			if (this.emitter) this.emitter.m_pitch = f32$14(pitch);
 		}
 		/** SetYaw(float) */
 		SetYaw(yaw) {
-			if (this.emitter) this.emitter.m_yaw = f32$13(yaw);
+			if (this.emitter) this.emitter.m_yaw = f32$14(yaw);
 		}
 		/** SetScale(float) */
 		SetScale(scale) {
-			if (this.emitter) this.emitter.m_scale = f32$13(scale);
+			if (this.emitter) this.emitter.m_scale = f32$14(scale);
 		}
 		/** SetDelay(int): the .str's delay, and the sound's frame after it */
 		SetDelay(delay) {
@@ -355298,10 +355298,10 @@ function toNumber(value, fallback) {
 	const num = Number(value);
 	return Number.isFinite(num) ? num : fallback;
 }
-function isDefined(value) {
+function isDefined$1(value) {
 	return value !== void 0 && value !== null;
 }
-function safeUnmount$1(name) {
+function safeUnmount$2(name) {
 	try {
 		lua.unmountFile(name);
 	} catch (_err) {}
@@ -355320,7 +355320,7 @@ async function runBuffer(name, buffer) {
 	try {
 		await lua.doFile(name);
 	} finally {
-		safeUnmount$1(name);
+		safeUnmount$2(name);
 	}
 }
 function clearLuaHatGlobals() {
@@ -355375,7 +355375,7 @@ function applyHatEffectData(data) {
 * do not accumulate closures in memory.
 */
 function resetHatEffectInfo() {
-	loadGeneration++;
+	loadGeneration$1++;
 	hatEffectTable.clear();
 	footPrintEffectTable.clear();
 	effectHatItemSet.clear();
@@ -355406,7 +355406,7 @@ function whenHatScriptLoaded(callback) {
 /** Function #0: GetHatEfResName(index) */
 function getHatEfResName(id) {
 	const entry = hatEffectTable.get(Number(id));
-	return entry && isDefined(entry.resourceFileName) ? String(entry.resourceFileName) : "";
+	return entry && isDefined$1(entry.resourceFileName) ? String(entry.resourceFileName) : "";
 }
 /** Function #1: GetHatEfPos(index) */
 function getHatEfPos(id) {
@@ -355430,7 +355430,7 @@ function isEffectHatItem(itemId) {
 /** Function #5: IsRenderBeforeCharacter(index) */
 function isRenderBeforeCharacter(id) {
 	const entry = hatEffectTable.get(Number(id));
-	if (entry && isDefined(entry.hatEffectPos)) return Boolean(entry.isRenderBeforeCharacter);
+	if (entry && isDefined$1(entry.hatEffectPos)) return Boolean(entry.isRenderBeforeCharacter);
 	return false;
 }
 /** Function #6: IsIgnoredRidingState(index) */
@@ -355471,17 +355471,17 @@ function getEffectType(id) {
 	const hat = hatEffectTable.get(numId);
 	if (hat) {
 		if (hat.isEffectPair === true) return 2;
-		if (isDefined(hat.resourceFileName)) return 0;
-		if (isDefined(hat.hatEffectID)) return 1;
+		if (isDefined$1(hat.resourceFileName)) return 0;
+		if (isDefined$1(hat.hatEffectID)) return 1;
 	}
 	const fp = footPrintEffectTable.get(numId);
-	if (fp && isDefined(fp.Type)) return toInt(fp.Type, -1);
+	if (fp && isDefined$1(fp.Type)) return toInt(fp.Type, -1);
 	return -1;
 }
 /** Function #13: GetFootprintPngFile(EffectID) */
 function getFootprintPngFile(id) {
 	const fp = footPrintEffectTable.get(Number(id));
-	if (fp && isDefined(fp.PngFile_Left) && isDefined(fp.PngFile_Right)) return ["Effect\\" + String(fp.PngFile_Left), "Effect\\" + String(fp.PngFile_Right)];
+	if (fp && isDefined$1(fp.PngFile_Left) && isDefined$1(fp.PngFile_Right)) return ["Effect\\" + String(fp.PngFile_Left), "Effect\\" + String(fp.PngFile_Right)];
 	return ["", ""];
 }
 /** Function #14: GetFootprintPngScale(EffectID) */
@@ -355502,18 +355502,18 @@ function getFootprintPngDuration(id) {
 /** Function #17: GetFootprintStrFileBottom(EffectID) */
 function getFootprintStrFileBottom(id) {
 	const fp = footPrintEffectTable.get(Number(id));
-	if (fp && isDefined(fp.StrFile_Bottom_Left) && isDefined(fp.StrFile_Bottom_Right)) return [String(fp.StrFile_Bottom_Left), String(fp.StrFile_Bottom_Right)];
+	if (fp && isDefined$1(fp.StrFile_Bottom_Left) && isDefined$1(fp.StrFile_Bottom_Right)) return [String(fp.StrFile_Bottom_Left), String(fp.StrFile_Bottom_Right)];
 	return ["", ""];
 }
 /** Function #18: GetFootprintStrFileTop(EffectID) */
 function getFootprintStrFileTop(id) {
 	const fp = footPrintEffectTable.get(Number(id));
-	return [isDefined(fp?.StrFile_Top_Left) ? String(fp.StrFile_Top_Left) : void 0, isDefined(fp?.StrFile_Top_Right) ? String(fp.StrFile_Top_Right) : void 0];
+	return [isDefined$1(fp?.StrFile_Top_Left) ? String(fp.StrFile_Top_Left) : void 0, isDefined$1(fp?.StrFile_Top_Right) ? String(fp.StrFile_Top_Right) : void 0];
 }
 /** Function #19: GetFootprintStrScale(EffectID) */
 function getFootprintStrScale(id) {
 	const fp = footPrintEffectTable.get(Number(id));
-	if (fp && isDefined(fp.Scale_Bottom) && isDefined(fp.Scale_Top)) return [toNumber(fp.Scale_Bottom, .05), toNumber(fp.Scale_Top, .05)];
+	if (fp && isDefined$1(fp.Scale_Bottom) && isDefined$1(fp.Scale_Top)) return [toNumber(fp.Scale_Bottom, .05), toNumber(fp.Scale_Top, .05)];
 	return [.05, .05];
 }
 /** Function #20: GetFootprintStrTopHeight(EffectID) */
@@ -355586,14 +355586,14 @@ function callHatScript(name, format, inputs) {
 */
 async function loadHatEffectInfo(luaPath, onEnd) {
 	resetHatEffectInfo();
-	const generation = loadGeneration;
+	const generation = loadGeneration$1;
 	waiting = [];
 	const dir = luaPath + "hateffectinfo/";
 	try {
 		const loadedFiles = [];
 		for (const name of HAT_EFFECT_FILES) try {
 			const raw = await loadFile$2(dir + name);
-			if (generation !== loadGeneration) return;
+			if (generation !== loadGeneration$1) return;
 			const buffer = raw instanceof ArrayBuffer ? new Uint8Array(raw) : raw;
 			if (buffer && buffer.byteLength > 0) loadedFiles.push({
 				name,
@@ -355603,7 +355603,7 @@ async function loadHatEffectInfo(luaPath, onEnd) {
 		} catch (error) {
 			console.warn("[HatEffect] " + name, error);
 		}
-		if (generation !== loadGeneration) return;
+		if (generation !== loadGeneration$1) return;
 		if (loadedFiles.length === 0) {
 			hatScriptLoaded = true;
 			return;
@@ -355639,13 +355639,13 @@ async function loadHatEffectInfo(luaPath, onEnd) {
 				return extracted;
 			}
 		});
-		if (generation !== loadGeneration) return;
+		if (generation !== loadGeneration$1) return;
 		if (fromCache) console.log("Loaded \"" + dir + "hateffectinfo.lub\" from parsed cache.");
 		applyHatEffectData(parsed);
 	} catch (error) {
 		console.error("[HatEffect] load error", error);
 	} finally {
-		if (generation === loadGeneration) {
+		if (generation === loadGeneration$1) {
 			const callbacks = waiting;
 			waiting = null;
 			if (callbacks) for (const callback of callbacks) callback();
@@ -355653,7 +355653,7 @@ async function loadHatEffectInfo(luaPath, onEnd) {
 		if (typeof onEnd === "function") onEnd();
 	}
 }
-var HAT_EFFECT_PARSER_VERSION, HAT_EFFECT_FILES, hatEffectTable, footPrintEffectTable, effectHatItemSet, callResultCache, hatScriptLoaded, waiting, loadGeneration, EXTRACT_HAT_TABLES_LUA, HAT_SCRIPT_GETTERS;
+var HAT_EFFECT_PARSER_VERSION, HAT_EFFECT_FILES, hatEffectTable, footPrintEffectTable, effectHatItemSet, callResultCache, hatScriptLoaded, waiting, loadGeneration$1, EXTRACT_HAT_TABLES_LUA, HAT_SCRIPT_GETTERS;
 var init_HatEffectLoader = __esmMin((() => {
 	init_CodepageManager();
 	init_LuaModuleLoader();
@@ -355687,7 +355687,7 @@ var init_HatEffectLoader = __esmMin((() => {
 	hatScriptLoaded = false;
 	/** whenHatScriptLoaded's callbacks waiting for an active load; null when no load is pending */
 	waiting = null;
-	loadGeneration = 0;
+	loadGeneration$1 = 0;
 	EXTRACT_HAT_TABLES_LUA = String.raw`
 	local function escape_str(str)
 		return str:gsub("\\", "\\\\"):gsub("\"", "\\\""):gsub("%c", function(c)
@@ -359740,13 +359740,13 @@ function spawnDelayed$2(actor, effectId, offset, delay) {
 	const effect = g_effectMgr.Spawn(actor.render.accountId, effectId, offset, 0, -1, 0, 0);
 	if (effect) effect.SetDelay(delay);
 }
-var f32$12, FORM_WEREWOLF, FORM_WERERAPTOR, CAST_MOTION_EARTH, CAST_MOTION_ICE_THUNDER, ATTACK_MOTION_EARTH, ATTACK_MOTION_ICE_THUNDER, FEATHER_OFFSETS$1, CSkillAction_AnimalForm, CSkillAction_Direction, isFlipped, CSkillAction_DamageWereRaptorForm$2, CSkillAction_DamageWereWolfForm$2, CSkillAction_Earthing$2, CSkillAction_Icing$2, CSkillAction_Thundering, CSkillAction_ThunderingBasic$1, CSkillAction_ThunderingExpand$1, CSkillAction_AT_ALPHA_CLAW, CSkillAction_AT_PULSE_OF_MADNESS, CSkillAction_AT_FRENZY_FANG, CSkillAction_AT_PINION_SHOT, CSkillAction_AT_QUILL_SPEAR, CSkillAction_AT_QUILL_SPEAR_S, CSkillAction_AT_NATURE_HARMONY, CSkillAction_AT_GRAVITY_HOLE, CSkillAction_AT_CHILLING_BLAST, CSkillAction_AT_GLACIER_MONOLITH, CSkillAction_AT_GLACIER_NOVA, CSkillAction_AT_GLACIER_SHARD, CSkillAction_AT_GLACIER_STOMP, CSkillAction_AT_ROARING_CHARGE, CSkillAction_AT_ROARING_CHARGE_S, CSkillAction_AT_ROARING_PIERCER, CSkillAction_AT_ROARING_PIERCER_S, CSkillAction_AT_FURIOS_STORM, CSkillAction_AT_ALPHA_PHASE, CSkillAction_AT_APEX_PHASE, CSkillAction_AT_FLIP_FLAP, CSkillAction_AT_AERO_SYNC, CSkillAction_AT_SAVAGE_LUNGE, CSkillAction_AT_TEMPEST_FLAP, CSkillAction_AT_TERRA_HARVEST, CSkillAction_AT_TERRA_WAVE, CSkillAction_AT_SOLID_STOMP, CSkillAction_AT_ZEPHYR_LINK, CSkillAction_AT_PRIMAL_CLAW, CSkillAction_AT_FERAL_CLAW, classes$15, registry$15;
+var f32$13, FORM_WEREWOLF, FORM_WERERAPTOR, CAST_MOTION_EARTH, CAST_MOTION_ICE_THUNDER, ATTACK_MOTION_EARTH, ATTACK_MOTION_ICE_THUNDER, FEATHER_OFFSETS$1, CSkillAction_AnimalForm, CSkillAction_Direction, isFlipped, CSkillAction_DamageWereRaptorForm$2, CSkillAction_DamageWereWolfForm$2, CSkillAction_Earthing$2, CSkillAction_Icing$2, CSkillAction_Thundering, CSkillAction_ThunderingBasic$1, CSkillAction_ThunderingExpand$1, CSkillAction_AT_ALPHA_CLAW, CSkillAction_AT_PULSE_OF_MADNESS, CSkillAction_AT_FRENZY_FANG, CSkillAction_AT_PINION_SHOT, CSkillAction_AT_QUILL_SPEAR, CSkillAction_AT_QUILL_SPEAR_S, CSkillAction_AT_NATURE_HARMONY, CSkillAction_AT_GRAVITY_HOLE, CSkillAction_AT_CHILLING_BLAST, CSkillAction_AT_GLACIER_MONOLITH, CSkillAction_AT_GLACIER_NOVA, CSkillAction_AT_GLACIER_SHARD, CSkillAction_AT_GLACIER_STOMP, CSkillAction_AT_ROARING_CHARGE, CSkillAction_AT_ROARING_CHARGE_S, CSkillAction_AT_ROARING_PIERCER, CSkillAction_AT_ROARING_PIERCER_S, CSkillAction_AT_FURIOS_STORM, CSkillAction_AT_ALPHA_PHASE, CSkillAction_AT_APEX_PHASE, CSkillAction_AT_FLIP_FLAP, CSkillAction_AT_AERO_SYNC, CSkillAction_AT_SAVAGE_LUNGE, CSkillAction_AT_TEMPEST_FLAP, CSkillAction_AT_TERRA_HARVEST, CSkillAction_AT_TERRA_WAVE, CSkillAction_AT_SOLID_STOMP, CSkillAction_AT_ZEPHYR_LINK, CSkillAction_AT_PRIMAL_CLAW, CSkillAction_AT_FERAL_CLAW, classes$15, registry$15;
 var init_SkillActionAlitea = __esmMin((() => {
 	init_SkillActionCommon();
 	init_RagEffectData();
 	init_CppRuntime();
 	init_SkillActionHelpers();
-	f32$12 = Math.fround;
+	f32$13 = Math.fround;
 	/** the shape-shift forms (the client's shape shift lookup) */
 	FORM_WEREWOLF = 1;
 	FORM_WERERAPTOR = 2;
@@ -359758,8 +359758,8 @@ var init_SkillActionAlitea = __esmMin((() => {
 	/** the raptor's feathers (SpawnAttack02Effect): along the attack, a little ahead, behind or on the row */
 	FEATHER_OFFSETS$1 = [
 		0,
-		f32$12(.1),
-		f32$12(-.1)
+		f32$13(.1),
+		f32$13(-.1)
 	];
 	/** CSkillAction_AnimalForm: CanUse, the actor shape-shifted into the class's form (IsInForm) */
 	CSkillAction_AnimalForm = class extends CSkillAction {
@@ -359794,7 +359794,7 @@ var init_SkillActionAlitea = __esmMin((() => {
 			if (effect) {
 				effect.SetFlipX(+flipped);
 				const offset = flipped ? -180 : 0;
-				effect.SetAngle((toInt$1(f32$12(angle + offset)) + 360) % 360);
+				effect.SetAngle((toInt$1(f32$13(angle + offset)) + 360) % 360);
 			}
 		}
 		IsInForm(actor) {
@@ -359823,38 +359823,38 @@ var init_SkillActionAlitea = __esmMin((() => {
 			if (!this.IsValidDirection(direction)) return;
 			const effectId = ez2str.EffectId("attack_02");
 			const flipped = isFlipped(direction);
-			const deltaY = f32$12(targetPosition.y - sourcePosition.y);
-			const deltaX = f32$12(targetPosition.x - sourcePosition.x);
-			const deltaZ = f32$12(targetPosition.z - sourcePosition.z);
-			const inverseLength = f32$12(1 / f32$12(Math.sqrt(f32$12(f32$12(f32$12(deltaY * deltaY) + f32$12(deltaX * deltaX)) + f32$12(deltaZ * deltaZ)))));
-			const forwardY = f32$12(f32$12(inverseLength * deltaY) * 35);
-			const forwardX = f32$12(f32$12(inverseLength * deltaX) * 35);
-			const forwardZ = f32$12(f32$12(inverseLength * deltaZ) * 35);
-			const sideX = f32$12(f32$12(forwardY * 0) - forwardZ);
-			const sideY = f32$12(f32$12(forwardZ * 0) - f32$12(forwardX * 0));
-			const sideZ = f32$12(forwardX - f32$12(forwardY * 0));
-			const inverseSide = f32$12(1 / f32$12(Math.sqrt(f32$12(f32$12(f32$12(sideY * sideY) + f32$12(sideX * sideX)) + f32$12(sideZ * sideZ)))));
-			const rightX = f32$12(f32$12(inverseSide * sideX) * 7.5);
-			const rightY = f32$12(f32$12(inverseSide * sideY) * 7.5);
-			const rightZ = f32$12(f32$12(inverseSide * sideZ) * 7.5);
+			const deltaY = f32$13(targetPosition.y - sourcePosition.y);
+			const deltaX = f32$13(targetPosition.x - sourcePosition.x);
+			const deltaZ = f32$13(targetPosition.z - sourcePosition.z);
+			const inverseLength = f32$13(1 / f32$13(Math.sqrt(f32$13(f32$13(f32$13(deltaY * deltaY) + f32$13(deltaX * deltaX)) + f32$13(deltaZ * deltaZ)))));
+			const forwardY = f32$13(f32$13(inverseLength * deltaY) * 35);
+			const forwardX = f32$13(f32$13(inverseLength * deltaX) * 35);
+			const forwardZ = f32$13(f32$13(inverseLength * deltaZ) * 35);
+			const sideX = f32$13(f32$13(forwardY * 0) - forwardZ);
+			const sideY = f32$13(f32$13(forwardZ * 0) - f32$13(forwardX * 0));
+			const sideZ = f32$13(forwardX - f32$13(forwardY * 0));
+			const inverseSide = f32$13(1 / f32$13(Math.sqrt(f32$13(f32$13(f32$13(sideY * sideY) + f32$13(sideX * sideX)) + f32$13(sideZ * sideZ)))));
+			const rightX = f32$13(f32$13(inverseSide * sideX) * 7.5);
+			const rightY = f32$13(f32$13(inverseSide * sideY) * 7.5);
+			const rightZ = f32$13(f32$13(inverseSide * sideZ) * 7.5);
 			let count = 1;
 			let row = 0;
 			for (let fadeIn = 150; fadeIn < 525; fadeIn += 125) {
-				const advance = f32$12((row + 1) / 3);
-				const baseX = f32$12(f32$12(f32$12(forwardX * advance) + source.render.position.x) - f32$12(rightX * row));
-				const baseY = f32$12(f32$12(f32$12(forwardY * advance) + source.render.position.y) - f32$12(rightY * row));
-				const baseZ = f32$12(f32$12(f32$12(forwardZ * advance) + source.render.position.z) - f32$12(rightZ * row));
+				const advance = f32$13((row + 1) / 3);
+				const baseX = f32$13(f32$13(f32$13(forwardX * advance) + source.render.position.x) - f32$13(rightX * row));
+				const baseY = f32$13(f32$13(f32$13(forwardY * advance) + source.render.position.y) - f32$13(rightY * row));
+				const baseZ = f32$13(f32$13(f32$13(forwardZ * advance) + source.render.position.z) - f32$13(rightZ * row));
 				for (let column = 0; column < count; ++column) {
 					if (Math.max(rand$3() % 2, 0) !== 0) continue;
 					const offset = FEATHER_OFFSETS$1[Math.max(rand$3() % 3, 0)];
-					const position = vec3$3(f32$12(f32$12(f32$12(rightX * column) + baseX) + f32$12(offset * forwardX)), f32$12(f32$12(f32$12(rightY * column) + baseY) + f32$12(offset * forwardY)), f32$12(f32$12(f32$12(rightZ * column) + baseZ) + f32$12(offset * forwardZ)));
+					const position = vec3$3(f32$13(f32$13(f32$13(rightX * column) + baseX) + f32$13(offset * forwardX)), f32$13(f32$13(f32$13(rightY * column) + baseY) + f32$13(offset * forwardY)), f32$13(f32$13(f32$13(rightZ * column) + baseZ) + f32$13(offset * forwardZ)));
 					const fade = Math.max(rand$3() % 101, 0) + fadeIn;
 					const scale = Math.max(rand$3() % 11, 7);
 					const effect = g_effectMgr.Spawn(0, effectId, position, 0, -1, 0, 0);
 					if (effect) {
 						effect.SetFlipX(+flipped);
 						effect.SetDelay(fade);
-						effect.SetScale(f32$12(scale * f32$12(.1)));
+						effect.SetScale(f32$13(scale * f32$13(.1)));
 					}
 				}
 				count += 2;
@@ -359895,7 +359895,7 @@ var init_SkillActionAlitea = __esmMin((() => {
 		SpawnIcing(target) {
 			if (target) {
 				const effect = spawnOn$5(target, ez2str.EffectId("ice_hit"));
-				if (effect) effect.SetScale(f32$12(.9));
+				if (effect) effect.SetScale(f32$13(.9));
 			}
 		}
 		GetSkillCastMotion() {
@@ -360342,14 +360342,14 @@ function spawnWithFloor$2(actor, effectId, floorId) {
 	spawnOn$5(actor, effectId);
 	spawnOn$5(actor, floorId);
 }
-var f32$11, CSkillAction_DamageWereRaptorForm$1, CSkillAction_DamageWereWolfForm$1, CSkillAction_Earthing$1, CSkillAction_Icing$1, CAST_MOTION_HOWL$1, ATTACK_MOTION_HOWL$1, CAST_MOTION_SPELL$2, ATTACK_MOTION_SPELL$2, ATTACK_MOTION_TRUTH, WIND_BOMB_DELAY, CSkillAction_DR_WERERAPTOR, CSkillAction_DR_WEREWOLF, CSkillAction_DR_ENRAGE_WOLF, CSkillAction_DR_BLOOD_HOWLING, CSkillAction_DR_NOMERCY_CLAW, CSkillAction_DR_HUNGER, CSkillAction_DR_CRUEL_BITE, CSkillAction_DR_ENRAGE_RAPTOR, CSkillAction_DR_PREENING, CSkillAction_DR_SHOOTING_FEATHER, LOW_FLIGHT_TURN_LEFT, LOW_FLIGHT_TURN_MIRRORED, LOW_FLIGHT_TURN_UNMIRRORED, CSkillAction_DR_LOW_FLIGHT, CSkillAction_DR_FLICKING_TONADO, CSkillAction_DR_NATURE_SHIELD, CSkillAction_DR_TRUTH_OF_EARTH, CSkillAction_DR_TRUTH_OF_ICE, CSkillAction_DR_TRUTH_OF_WIND, CSkillAction_DR_CUTTING_WIND, CSkillAction_DR_WIND_BOMB, CSkillAction_DR_AROUND_FLOWER, CSkillAction_DR_EARTH_FLOWER, CSkillAction_DR_ICE_CLOUD, CSkillAction_DR_ICE_TOTEM, classes$14, registry$14;
+var f32$12, CSkillAction_DamageWereRaptorForm$1, CSkillAction_DamageWereWolfForm$1, CSkillAction_Earthing$1, CSkillAction_Icing$1, CAST_MOTION_HOWL$1, ATTACK_MOTION_HOWL$1, CAST_MOTION_SPELL$2, ATTACK_MOTION_SPELL$2, ATTACK_MOTION_TRUTH, WIND_BOMB_DELAY, CSkillAction_DR_WERERAPTOR, CSkillAction_DR_WEREWOLF, CSkillAction_DR_ENRAGE_WOLF, CSkillAction_DR_BLOOD_HOWLING, CSkillAction_DR_NOMERCY_CLAW, CSkillAction_DR_HUNGER, CSkillAction_DR_CRUEL_BITE, CSkillAction_DR_ENRAGE_RAPTOR, CSkillAction_DR_PREENING, CSkillAction_DR_SHOOTING_FEATHER, LOW_FLIGHT_TURN_LEFT, LOW_FLIGHT_TURN_MIRRORED, LOW_FLIGHT_TURN_UNMIRRORED, CSkillAction_DR_LOW_FLIGHT, CSkillAction_DR_FLICKING_TONADO, CSkillAction_DR_NATURE_SHIELD, CSkillAction_DR_TRUTH_OF_EARTH, CSkillAction_DR_TRUTH_OF_ICE, CSkillAction_DR_TRUTH_OF_WIND, CSkillAction_DR_CUTTING_WIND, CSkillAction_DR_WIND_BOMB, CSkillAction_DR_AROUND_FLOWER, CSkillAction_DR_EARTH_FLOWER, CSkillAction_DR_ICE_CLOUD, CSkillAction_DR_ICE_TOTEM, classes$14, registry$14;
 var init_SkillActionDruid = __esmMin((() => {
 	init_SkillActionCommon();
 	init_SkillActionAlitea();
 	init_RagEffectData();
 	init_CppRuntime();
 	init_SkillActionHelpers();
-	f32$11 = Math.fround;
+	f32$12 = Math.fround;
 	({CSkillAction_DamageWereRaptorForm: CSkillAction_DamageWereRaptorForm$1, CSkillAction_DamageWereWolfForm: CSkillAction_DamageWereWolfForm$1, CSkillAction_Earthing: CSkillAction_Earthing$1, CSkillAction_Icing: CSkillAction_Icing$1} = classes$15);
 	/** the motions: the forms' howls and the spells */
 	CAST_MOTION_HOWL$1 = 66;
@@ -360498,7 +360498,7 @@ var init_SkillActionDruid = __esmMin((() => {
 					effect.SetFlipY(+flag);
 					angleOffset = flag ? LOW_FLIGHT_TURN_MIRRORED : LOW_FLIGHT_TURN_UNMIRRORED;
 				}
-				effect.SetAngle((toInt$1(f32$11(angle + angleOffset)) + 360) % 360);
+				effect.SetAngle((toInt$1(f32$12(angle + angleOffset)) + 360) % 360);
 			}
 			const floor = spawnOn$5(target, ez2str.EffectId("low_flight_bottom"));
 			if (floor) floor.SetDelay(delay);
@@ -360683,11 +360683,11 @@ function spawnDustExplosion(quadrant, position) {
 	const end = start + 90;
 	let distance = Math.max(rand$3() % 20, DUST_MIN_DISTANCE);
 	let angle = RandomInRange(start, end);
-	const offsetX = f32$10(f32$10(Math.sin(f32$10(f32$10(angle / 180) * PI$4))) * distance);
+	const offsetX = f32$11(f32$11(Math.sin(f32$11(f32$11(angle / 180) * PI$4))) * distance);
 	distance = Math.max(rand$3() % 20, DUST_MIN_DISTANCE);
 	angle = RandomInRange(start, end);
-	const offsetZ = f32$10(f32$10(Math.cos(f32$10(f32$10(angle / 180) * PI$4))) * distance);
-	const spawnPosition = vec3$3(f32$10(offsetX + position.x), f32$10(position.y + 0), f32$10(offsetZ + position.z));
+	const offsetZ = f32$11(f32$11(Math.cos(f32$11(f32$11(angle / 180) * PI$4))) * distance);
+	const spawnPosition = vec3$3(f32$11(offsetX + position.x), f32$11(position.y + 0), f32$11(offsetZ + position.z));
 	return g_effectMgr.Spawn(0, ez2str.EffectId("dust_explosion"), spawnPosition, 0, -1, 0, 0);
 }
 /** an effect on the actor shown after the delay */
@@ -360695,20 +360695,20 @@ function spawnDelayed$1(actor, effectId, delay) {
 	const effect = spawnOn$5(actor, effectId);
 	if (effect) effect.SetDelay(delay);
 }
-var f32$10, PI$4, ATTACK_MOTION_4TH, CHASING_RING_PIECES, CHASING_RING_STEP, CHASING_RING_SCALE, CSkillAction_ABC_ABYSS_FLAME, CSkillAction_ABC_ABYSS_FLAME_ATK, CSkillAction_ABC_CHASING_BREAK, CSkillAction_ABC_CHASING_SHOT, CSkillAction_ABC_HIT_AND_SLIDING, CSkillAction_AG_ENERGY_CONVERSION, CSkillAction_CD_DIVINUS_FLOS, CSkillAction_EM_PSYCHIC_STREAM, CSkillAction_IQ_BLAZING_FLAME_BLAST, CSkillAction_RA_UNLIMIT, CSkillAction_BO_EXPLOSIVE_POWDER, CSkillAction_BO_MAYHEMIC_THORNS, CSkillAction_BO_MYSTERY_POWDER, DUST_MIN_DISTANCE, CSkillAction_BO_DUST_EXPLOSION, servantDelay, SERVANT_SIGN_SHOT, CSkillAction_DK_SERVANTWEAPON_ATK, CSkillAction_DK_SERVANT_W_SIGN, CSkillAction_DK_SERVANT_W_PHANTOM, CSkillAction_DK_SERVANT_W_DEMOL, CSkillAction_DK_STORMSLASH, CSkillAction_DK_MADNESS_CRUSHER, PIERCE_TURN_LEFT, PIERCE_TURN_MIRRORED, PIERCE_TURN_UNMIRRORED, CSkillAction_DK_DRAGONIC_PIERCE, BREATH_HITS, BREATH_SPREAD, CSkillAction_DK_DRAGONIC_BREATH, CSkillAction_DK_HACKANDSLASHER, CSkillAction_DK_HACKANDSLASHER_ATK, CSkillAction_DK_CHARGINGPIERCE, CSkillAction_DK_VIGOR, CSkillAction_SHC_CROSS_SLASH, CSkillAction_SHC_DANCING_KNIFE, CSkillAction_SHC_ENCHANTING_SHADOW, CSkillAction_SHC_IMPACT_CRATER, CSkillAction_SHC_SHADOW_EXCEED, CSkillAction_SHC_SHADOW_STAB, classes$13, registry$13;
+var f32$11, PI$4, ATTACK_MOTION_4TH, CHASING_RING_PIECES, CHASING_RING_STEP, CHASING_RING_SCALE, CSkillAction_ABC_ABYSS_FLAME, CSkillAction_ABC_ABYSS_FLAME_ATK, CSkillAction_ABC_CHASING_BREAK, CSkillAction_ABC_CHASING_SHOT, CSkillAction_ABC_HIT_AND_SLIDING, CSkillAction_AG_ENERGY_CONVERSION, CSkillAction_CD_DIVINUS_FLOS, CSkillAction_EM_PSYCHIC_STREAM, CSkillAction_IQ_BLAZING_FLAME_BLAST, CSkillAction_RA_UNLIMIT, CSkillAction_BO_EXPLOSIVE_POWDER, CSkillAction_BO_MAYHEMIC_THORNS, CSkillAction_BO_MYSTERY_POWDER, DUST_MIN_DISTANCE, CSkillAction_BO_DUST_EXPLOSION, servantDelay, SERVANT_SIGN_SHOT, CSkillAction_DK_SERVANTWEAPON_ATK, CSkillAction_DK_SERVANT_W_SIGN, CSkillAction_DK_SERVANT_W_PHANTOM, CSkillAction_DK_SERVANT_W_DEMOL, CSkillAction_DK_STORMSLASH, CSkillAction_DK_MADNESS_CRUSHER, PIERCE_TURN_LEFT, PIERCE_TURN_MIRRORED, PIERCE_TURN_UNMIRRORED, CSkillAction_DK_DRAGONIC_PIERCE, BREATH_HITS, BREATH_SPREAD, CSkillAction_DK_DRAGONIC_BREATH, CSkillAction_DK_HACKANDSLASHER, CSkillAction_DK_HACKANDSLASHER_ATK, CSkillAction_DK_CHARGINGPIERCE, CSkillAction_DK_VIGOR, CSkillAction_SHC_CROSS_SLASH, CSkillAction_SHC_DANCING_KNIFE, CSkillAction_SHC_ENCHANTING_SHADOW, CSkillAction_SHC_IMPACT_CRATER, CSkillAction_SHC_SHADOW_EXCEED, CSkillAction_SHC_SHADOW_STAB, classes$13, registry$13;
 var init_SkillActionFourthJobs = __esmMin((() => {
 	init_SkillActionCommon();
 	init_RagEffectData();
 	init_CppRuntime();
 	init_SkillActionHelpers();
-	f32$10 = Math.fround;
-	PI$4 = f32$10(3.141592);
+	f32$11 = Math.fround;
+	PI$4 = f32$11(3.141592);
 	/** the 4th jobs' attack motion */
 	ATTACK_MOTION_4TH = 2;
 	/** a ring piece on the ground: its turn, the small scale of the chasing rings */
 	CHASING_RING_PIECES = 8;
 	CHASING_RING_STEP = 45;
-	CHASING_RING_SCALE = f32$10(.15);
+	CHASING_RING_SCALE = f32$11(.15);
 	CSkillAction_ABC_ABYSS_FLAME = class extends CSkillAction {
 		OnSkillEffect(level, source, target) {
 			if (source) spawnOn$5(source, ez2str.EffectId("abyss_flame"));
@@ -360880,7 +360880,7 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 		}
 	};
 	/** the servant weapon's arrival: 100 ms plus 100 per unit of the caster's speed */
-	servantDelay = (actor) => toInt$1(f32$10(f32$10(actor.render.speed * 100) + 100));
+	servantDelay = (actor) => toInt$1(f32$11(f32$11(actor.render.speed * 100) + 100));
 	/** The servant weapon's shot for the servant sign */
 	SERVANT_SIGN_SHOT = 5203;
 	CSkillAction_DK_SERVANTWEAPON_ATK = class extends CSkillAction {
@@ -360918,7 +360918,7 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 		/** on a signed target the phantom falls and hits when the weapon arrives; on another, its sub-effects */
 		OnSkillHit(source, target, targetSkill) {
 			if (!target) return;
-			const delay = toInt$1(!source ? 500 : f32$10(f32$10(source.render.speed * 100) + 100));
+			const delay = toInt$1(!source ? 500 : f32$11(f32$11(source.render.speed * 100) + 100));
 			if (g_effectMgr.Find(target.render.accountId, ez2str.EffectId("servant_sign"))) {
 				spawnOn$5(target, ez2str.EffectId("servant_phantom_down"));
 				spawnDelayed$1(target, ez2str.EffectId("servantweapon_hit_bottom"), delay);
@@ -360953,7 +360953,7 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 		/** the slash of the level on the caster, after 30 ms plus 50 per unit of speed, with a sound every 15 ms per level */
 		OnSkillEffect(level, source, target) {
 			if (!source) return;
-			const delay = toInt$1(f32$10(f32$10(source.render.speed * 50) + 30));
+			const delay = toInt$1(f32$11(f32$11(source.render.speed * 50) + 30));
 			const effect = spawnOn$5(source, ez2str.EffectId(formatBraces("stormslash_{}", level)));
 			if (!effect) return;
 			effect.SetDelay(delay);
@@ -361006,7 +361006,7 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 					effect.SetFlipY(+flip);
 					offset = flip ? PIERCE_TURN_MIRRORED : PIERCE_TURN_UNMIRRORED;
 				}
-				effect.SetAngle((toInt$1(f32$10(angle + offset)) + 360) % 360);
+				effect.SetAngle((toInt$1(f32$11(angle + offset)) + 360) % 360);
 			}
 			const floor = spawnOn$5(target, ez2str.EffectId("dragonic_pierce_bottom"));
 			if (floor) floor.SetDelay(delay);
@@ -361034,7 +361034,7 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 				const jitterY = Math.max(rand$3() % 10, 0);
 				const jitterX = Math.max(rand$3() % 10, 0);
 				const at = target.render.position;
-				effect.positionVector = vset(effect.positionVector, vec3$3(f32$10(i % 2 * BREATH_SPREAD - jitterX + at.x), f32$10(toInt$1(i % 4 / 2) * BREATH_SPREAD - jitterY + at.y), f32$10(at.z + 0)));
+				effect.positionVector = vset(effect.positionVector, vec3$3(f32$11(i % 2 * BREATH_SPREAD - jitterX + at.x), f32$11(toInt$1(i % 4 / 2) * BREATH_SPREAD - jitterY + at.y), f32$11(at.z + 0)));
 			}
 		}
 	};
@@ -361206,13 +361206,13 @@ function placeAt(effect, x, y, z, delay) {
 	effect.position[2] = z;
 	effect.SetDelay(delay);
 }
-var f32$9, ATTACK_MOTION_STRIKE$1, ATTACK_MOTION_SPELL$1, HELLS_DRIVE_INTERVAL, HELLS_DRIVE_STEP, JACK_FROST_LEVEL_DIVISOR, CSkillAction_HN_BREAKINGLIMIT, CSkillAction_HN_RULEBREAK, CSkillAction_HN_OVERCOMING_CRISIS, CSkillAction_HN_DOUBLEBOWLINGBASH, CSkillAction_HN_MEGA_SONIC_BLOW, CSkillAction_HN_SHIELD_CHAIN_RUSH, CSkillAction_HN_NAPALM_VULCAN_STRIKE, CSkillAction_HN_SPIRAL_PIERCE_MAX, CSkillAction_HN_JUPITEL_THUNDER_STORM, CSkillAction_HN_JACK_FROST_NOVA, CSkillAction_HN_GROUND_GRAVITATION, CSkillAction_HN_METEOR_STORM_BUSTER, CSkillAction_HN_HELLS_DRIVE, classes$12, registry$12;
+var f32$10, ATTACK_MOTION_STRIKE$1, ATTACK_MOTION_SPELL$1, HELLS_DRIVE_INTERVAL, HELLS_DRIVE_STEP, JACK_FROST_LEVEL_DIVISOR, CSkillAction_HN_BREAKINGLIMIT, CSkillAction_HN_RULEBREAK, CSkillAction_HN_OVERCOMING_CRISIS, CSkillAction_HN_DOUBLEBOWLINGBASH, CSkillAction_HN_MEGA_SONIC_BLOW, CSkillAction_HN_SHIELD_CHAIN_RUSH, CSkillAction_HN_NAPALM_VULCAN_STRIKE, CSkillAction_HN_SPIRAL_PIERCE_MAX, CSkillAction_HN_JUPITEL_THUNDER_STORM, CSkillAction_HN_JACK_FROST_NOVA, CSkillAction_HN_GROUND_GRAVITATION, CSkillAction_HN_METEOR_STORM_BUSTER, CSkillAction_HN_HELLS_DRIVE, classes$12, registry$12;
 var init_SkillActionHeroes = __esmMin((() => {
 	init_SkillActionCommon();
 	init_RagEffectData();
 	init_CppRuntime();
 	init_SkillActionHelpers();
-	f32$9 = Math.fround;
+	f32$10 = Math.fround;
 	/** the Hyper Novice's motions: its strikes and its spells */
 	ATTACK_MOTION_STRIKE$1 = 58;
 	ATTACK_MOTION_SPELL$1 = 59;
@@ -361366,14 +361366,14 @@ var init_SkillActionHeroes = __esmMin((() => {
 			const rows = ShuffledSequence(count);
 			const half = toInt$1(count / 2);
 			for (let index = 0; index < count; ++index) {
-				const offsetZ = rows.length ? f32$9((rows.shift() - half) * HELLS_DRIVE_STEP) : 0;
-				const offsetX = columns.length ? f32$9((columns.shift() - half) * HELLS_DRIVE_STEP) : 0;
+				const offsetZ = rows.length ? f32$10((rows.shift() - half) * HELLS_DRIVE_STEP) : 0;
+				const offsetX = columns.length ? f32$10((columns.shift() - half) * HELLS_DRIVE_STEP) : 0;
 				const at = source.render.position;
 				const bottom = g_effectMgr.Spawn(0, ez2str.EffectId("hells_drive_bottom"), at, 0, -1, 0, 0);
-				if (bottom) placeAt(bottom, f32$9(offsetX + at.x), f32$9(at.y + 0), f32$9(offsetZ + at.z), index * HELLS_DRIVE_INTERVAL);
+				if (bottom) placeAt(bottom, f32$10(offsetX + at.x), f32$10(at.y + 0), f32$10(offsetZ + at.z), index * HELLS_DRIVE_INTERVAL);
 				const name = formatString("hells_drive_%02d", RandomInRange(0, 3));
 				const blast = g_effectMgr.Spawn(0, ez2str.EffectId(name), at, 0, -1, 0, 0);
-				if (blast) placeAt(blast, f32$9(offsetX + at.x), f32$9(at.y + 0), f32$9(offsetZ + at.z), index * HELLS_DRIVE_INTERVAL);
+				if (blast) placeAt(blast, f32$10(offsetX + at.x), f32$10(at.y + 0), f32$10(offsetZ + at.z), index * HELLS_DRIVE_INTERVAL);
 			}
 		}
 	};
@@ -361663,14 +361663,14 @@ function thunderingOrb(position, caster, effectId, floorId) {
 		if (effect) effect.SetDelay(THUNDERING_ORB_DELAY);
 	}
 }
-var f32$8, CSkillAction_DamageWereRaptorForm, CSkillAction_DamageWereWolfForm, CSkillAction_Earthing, CSkillAction_Icing, CSkillAction_ThunderingBasic, CSkillAction_ThunderingExpand, CAST_MOTION_HOWL, ATTACK_MOTION_HOWL, CAST_MOTION_SPELL$1, ATTACK_MOTION_ELEMENT, NASTY_SLASH_PITCH, SHARPEN_GUST_PITCH, THUNDERING_CALL_WIDE_LEVEL, THUNDERING_ORB_DELAY, TYPHOON_WING_WIDE_LEVEL, SHARPEN_HAIL_WAVE, SHARPEN_HAIL_DURATION, SHARPEN_HAIL_MIN_SHOTS, SHARPEN_HAIL_STEP, CHOP_CHOP_WHIRLWIND_LIFETIME, CHOP_CHOP_WHIRLWIND_DURATION, CSkillAction_KR_DOUBLE_SLASH, CSkillAction_KR_NASTY_SLASH, CSkillAction_KR_CLAW_WAVE, CSkillAction_KR_IRON_HOWLING, CSkillAction_SKID_KR_CHOP_CHOP, CSkillAction_KR_FEATHER_SPRINKLE, CSkillAction_KR_SHARPEN_GUST, CSkillAction_KR_SHARPEN_HAIL, CSkillAction_KR_TYPHOON_WING, CSkillAction_KR_WIND_VEIL, CSkillAction_KR_EARTH_DRILL, CSkillAction_KR_EARTH_STAMP, CSkillAction_KR_GROUND_BLOOM, CSkillAction_KR_ICE_SPLASH, CSkillAction_KR_ICE_PILLAR, CSkillAction_KR_THUNDERING_CALL, CSkillAction_KR_THUNDERING_CALL_S, CSkillAction_KR_THUNDERING_FOCUS, CSkillAction_KR_THUNDERING_FOCUS_S, CSkillAction_KR_THUNDERING_ORB, CSkillAction_KR_THUNDERING_ORB_S, classes$10, registry$10;
+var f32$9, CSkillAction_DamageWereRaptorForm, CSkillAction_DamageWereWolfForm, CSkillAction_Earthing, CSkillAction_Icing, CSkillAction_ThunderingBasic, CSkillAction_ThunderingExpand, CAST_MOTION_HOWL, ATTACK_MOTION_HOWL, CAST_MOTION_SPELL$1, ATTACK_MOTION_ELEMENT, NASTY_SLASH_PITCH, SHARPEN_GUST_PITCH, THUNDERING_CALL_WIDE_LEVEL, THUNDERING_ORB_DELAY, TYPHOON_WING_WIDE_LEVEL, SHARPEN_HAIL_WAVE, SHARPEN_HAIL_DURATION, SHARPEN_HAIL_MIN_SHOTS, SHARPEN_HAIL_STEP, CHOP_CHOP_WHIRLWIND_LIFETIME, CHOP_CHOP_WHIRLWIND_DURATION, CSkillAction_KR_DOUBLE_SLASH, CSkillAction_KR_NASTY_SLASH, CSkillAction_KR_CLAW_WAVE, CSkillAction_KR_IRON_HOWLING, CSkillAction_SKID_KR_CHOP_CHOP, CSkillAction_KR_FEATHER_SPRINKLE, CSkillAction_KR_SHARPEN_GUST, CSkillAction_KR_SHARPEN_HAIL, CSkillAction_KR_TYPHOON_WING, CSkillAction_KR_WIND_VEIL, CSkillAction_KR_EARTH_DRILL, CSkillAction_KR_EARTH_STAMP, CSkillAction_KR_GROUND_BLOOM, CSkillAction_KR_ICE_SPLASH, CSkillAction_KR_ICE_PILLAR, CSkillAction_KR_THUNDERING_CALL, CSkillAction_KR_THUNDERING_CALL_S, CSkillAction_KR_THUNDERING_FOCUS, CSkillAction_KR_THUNDERING_FOCUS_S, CSkillAction_KR_THUNDERING_ORB, CSkillAction_KR_THUNDERING_ORB_S, classes$10, registry$10;
 var init_SkillActionKarnos = __esmMin((() => {
 	init_SkillActionCommon();
 	init_SkillActionAlitea();
 	init_RagEffectData();
 	init_CppRuntime();
 	init_SkillActionHelpers();
-	f32$8 = Math.fround;
+	f32$9 = Math.fround;
 	({CSkillAction_DamageWereRaptorForm, CSkillAction_DamageWereWolfForm, CSkillAction_Earthing, CSkillAction_Icing, CSkillAction_ThunderingBasic, CSkillAction_ThunderingExpand} = classes$15);
 	/** the motions: the forms' howls, the elements' attacks */
 	CAST_MOTION_HOWL = 66;
@@ -361808,7 +361808,7 @@ var init_SkillActionKarnos = __esmMin((() => {
 						offsetY = -offsetY;
 					}
 					const around = target.render.position;
-					const position = vec3$3(f32$8(around.x + offsetX * SHARPEN_HAIL_STEP), f32$8(around.y + offsetY * SHARPEN_HAIL_STEP), f32$8(around.z + 0));
+					const position = vec3$3(f32$9(around.x + offsetX * SHARPEN_HAIL_STEP), f32$9(around.y + offsetY * SHARPEN_HAIL_STEP), f32$9(around.z + 0));
 					for (const id of [shotEffect, bottomEffect]) {
 						const effect = g_effectMgr.Spawn(0, id, position, 0, -1, 0, 0);
 						if (effect) effect.SetDelay(startTime);
@@ -362218,21 +362218,21 @@ function vigilanteCracks(target, count, spread, minScale, scaleRange) {
 		const offsetY = ClampedRandom(spread);
 		const offsetX = ClampedRandom(spread);
 		const position = target.render.position;
-		vset(effect.positionVector, vec3$3(f32$7(index % 2 * spread - offsetX + position.x), f32$7((index % 4 >> 1) * spread - offsetY + position.y), f32$7(position.z + 0)));
+		vset(effect.positionVector, vec3$3(f32$8(index % 2 * spread - offsetX + position.x), f32$8((index % 4 >> 1) * spread - offsetY + position.y), f32$8(position.z + 0)));
 		effect.SetDelay(index * 32);
-		effect.SetScale(f32$7((ClampedRandom(scaleRange) + minScale) * f32$7(.01)));
+		effect.SetScale(f32$8((ClampedRandom(scaleRange) + minScale) * f32$8(.01)));
 	}
 }
 /** an angle in degrees as the client's float radians */
 function radiansOf(degrees) {
-	return f32$7(f32$7(degrees / 180) * PI$3);
+	return f32$8(f32$8(degrees / 180) * PI$3);
 }
-var f32$7, PI$3, ATTACK_MOTION_SHOOT$1, SCOPE_3, SCOPE_5, SCOPE_7, SCOPE_9, CSkillAction_NW_INTENSIVE_AIM, CSkillAction_NW_GRENADE_FRAGMENT, CSkillAction_NW_THE_VIGILANTE_AT_NIGHT, CSkillAction_NW_THE_VIGILANTE_AT_NIGHT_GUN_GATLING, CSkillAction_NW_THE_VIGILANTE_AT_NIGHT_GUN_SHOTGUN, CSkillAction_NW_ONLY_ONE_BULLET, CSkillAction_NW_SPIRAL_SHOOTING, CSkillAction_NW_MAGAZINE_FOR_ONE, CSkillAction_NW_WILD_FIRE, CSkillAction_NW_BASIC_GRENADE, CSkillAction_NW_HASTY_FIRE_IN_THE_HOLE, CSkillAction_NW_GRENADES_DROPPING, CSkillAction_NW_AUTO_FIRING_LAUNCHER, CSkillAction_NW_HIDDEN_CARD, CSkillAction_NW_MISSION_BOMBARD, CSkillAction_NW_WILD_SHOT, CSkillAction_NW_MIDNIGHT_FALLEN, classes$7, registry$7;
+var f32$8, PI$3, ATTACK_MOTION_SHOOT$1, SCOPE_3, SCOPE_5, SCOPE_7, SCOPE_9, CSkillAction_NW_INTENSIVE_AIM, CSkillAction_NW_GRENADE_FRAGMENT, CSkillAction_NW_THE_VIGILANTE_AT_NIGHT, CSkillAction_NW_THE_VIGILANTE_AT_NIGHT_GUN_GATLING, CSkillAction_NW_THE_VIGILANTE_AT_NIGHT_GUN_SHOTGUN, CSkillAction_NW_ONLY_ONE_BULLET, CSkillAction_NW_SPIRAL_SHOOTING, CSkillAction_NW_MAGAZINE_FOR_ONE, CSkillAction_NW_WILD_FIRE, CSkillAction_NW_BASIC_GRENADE, CSkillAction_NW_HASTY_FIRE_IN_THE_HOLE, CSkillAction_NW_GRENADES_DROPPING, CSkillAction_NW_AUTO_FIRING_LAUNCHER, CSkillAction_NW_HIDDEN_CARD, CSkillAction_NW_MISSION_BOMBARD, CSkillAction_NW_WILD_SHOT, CSkillAction_NW_MIDNIGHT_FALLEN, classes$7, registry$7;
 var init_SkillActionNightWatch = __esmMin((() => {
 	init_SkillActionCommon();
 	init_CppRuntime();
 	init_SkillActionHelpers();
-	f32$7 = Math.fround;
+	f32$8 = Math.fround;
 	/** pi as the client's float holds it */
 	PI$3 = 3.141592025756836;
 	/** the actor's animation for the Night Watch's shots */
@@ -362405,11 +362405,11 @@ var init_SkillActionNightWatch = __esmMin((() => {
 			let delay = 0;
 			for (let angle = 0; angle < 360; angle += 45) {
 				const radians = radiansOf(angle);
-				const offsetZ = f32$7(f32$7(Math.cos(radians)) * (Math.max(rand$3() % 5, 3) * 5));
-				const spawn = Add(vec3$3(f32$7(f32$7(Math.sin(radians)) * (Math.max(rand$3() % 5, 3) * 5)), 0, offsetZ), target.render.position);
+				const offsetZ = f32$8(f32$8(Math.cos(radians)) * (Math.max(rand$3() % 5, 3) * 5));
+				const spawn = Add(vec3$3(f32$8(f32$8(Math.sin(radians)) * (Math.max(rand$3() % 5, 3) * 5)), 0, offsetZ), target.render.position);
 				const effect = g_effectMgr.Spawn(0, ez2str.EffectId("wild_shot"), spawn, 0, -1, 0, 0);
 				if (effect) {
-					effect.SetScale(f32$7(.8));
+					effect.SetScale(f32$8(.8));
 					effect.SetDelay(delay);
 					effect.SetAngle(Math.max(rand$3() % 360, 0));
 				}
@@ -362420,7 +362420,7 @@ var init_SkillActionNightWatch = __esmMin((() => {
 			if (!target) return;
 			g_effectMgr.Retire(target.render.accountId, ez2str.EffectId("wild_shot_hit"));
 			const effect = spawnOn$5(target, ez2str.EffectId("wild_shot_hit"));
-			if (effect) effect.SetScale(f32$7(.8));
+			if (effect) effect.SetScale(f32$8(.8));
 		}
 	};
 	CSkillAction_NW_MIDNIGHT_FALLEN = class extends CSkillAction {
@@ -362435,10 +362435,10 @@ var init_SkillActionNightWatch = __esmMin((() => {
 			let delay = 0;
 			for (let angle = 45; angle < 405; angle += 120) {
 				const radians = radiansOf(angle);
-				const offsetZ = f32$7(f32$7(Math.sin(radians)) * 10);
-				const x = f32$7(f32$7(f32$7(Math.cos(radians)) * 10) + position.x);
-				const z = f32$7(offsetZ + position.z);
-				const y = f32$7(position.y + 0);
+				const offsetZ = f32$8(f32$8(Math.sin(radians)) * 10);
+				const x = f32$8(f32$8(f32$8(Math.cos(radians)) * 10) + position.x);
+				const z = f32$8(offsetZ + position.z);
+				const y = f32$8(position.y + 0);
 				const effect = g_effectMgr.Spawn(0, ez2str.EffectId("midnight_fallen_bottom"), vec3$3(x, y, z), 0, -1, 0, 0);
 				if (effect) effect.SetDelay(delay);
 				delay += 96;
@@ -362505,13 +362505,13 @@ var SkillActionShinkiroShiranui_exports = /* @__PURE__ */ __exportAll({
 function spawnOnGround(effectId, position) {
 	return g_effectMgr.Spawn(0, effectId, position, 0, -1, 0, 0);
 }
-var f32$6, CAST_MOTION_SPELL, ATTACK_MOTION_STRIKE, ATTACK_MOTION_SPELL, ATTACK_MOTION_SWING$3, ATTACK_MOTION_THROW, REIKETSUHOU_SHARDS, REIKETSUHOU_SPREAD, REIKETSUHOU_INTERVAL, HITOUAKUMU_RINGS, HITOUAKUMU_MIN_BLADES, HITOUAKUMU_DELAY, FOUR_CHARM_KINDS, KUNAIKAITEN_NAMES, KUNAIKAITEN_WAVES, KUNAIKAITEN_INTERVAL, CSkillAction_SS_REIKETSUHOU, CSkillAction_SS_RAIDENPOU, CSkillAction_SS_KINRYUUHOU, CSkillAction_SS_ANTENPOU, CSkillAction_SS_KAGEAKUMU, CSkillAction_SS_HITOUAKUMU, CSkillAction_SS_ANKOKURYUUAKUMU, CSkillAction_SS_FOUR_CHARM, CSkillAction_SS_KAGENOMAI, CSkillAction_SS_KAGEGISSEN, CSkillAction_SS_TOKEDASU, CSkillAction_SS_AKUMUKESU, CSkillAction_SS_SHINKIROU, CSkillAction_SS_KAGEGARI, CSkillAction_SS_FUUMASHOUAKU, CSkillAction_SS_FUUMAKOUCHIKU, CSkillAction_SS_FUUMASHOUAKU_HIT, CSkillAction_SS_KUNAIWAIKYOKU, CSkillAction_SS_KUNAIKAITEN, CSkillAction_SS_KUNAIKUSSETSU, CSkillAction_SS_SEKIENHOU, classes$6, registry$6;
+var f32$7, CAST_MOTION_SPELL, ATTACK_MOTION_STRIKE, ATTACK_MOTION_SPELL, ATTACK_MOTION_SWING$3, ATTACK_MOTION_THROW, REIKETSUHOU_SHARDS, REIKETSUHOU_SPREAD, REIKETSUHOU_INTERVAL, HITOUAKUMU_RINGS, HITOUAKUMU_MIN_BLADES, HITOUAKUMU_DELAY, FOUR_CHARM_KINDS, KUNAIKAITEN_NAMES, KUNAIKAITEN_WAVES, KUNAIKAITEN_INTERVAL, CSkillAction_SS_REIKETSUHOU, CSkillAction_SS_RAIDENPOU, CSkillAction_SS_KINRYUUHOU, CSkillAction_SS_ANTENPOU, CSkillAction_SS_KAGEAKUMU, CSkillAction_SS_HITOUAKUMU, CSkillAction_SS_ANKOKURYUUAKUMU, CSkillAction_SS_FOUR_CHARM, CSkillAction_SS_KAGENOMAI, CSkillAction_SS_KAGEGISSEN, CSkillAction_SS_TOKEDASU, CSkillAction_SS_AKUMUKESU, CSkillAction_SS_SHINKIROU, CSkillAction_SS_KAGEGARI, CSkillAction_SS_FUUMASHOUAKU, CSkillAction_SS_FUUMAKOUCHIKU, CSkillAction_SS_FUUMASHOUAKU_HIT, CSkillAction_SS_KUNAIWAIKYOKU, CSkillAction_SS_KUNAIKAITEN, CSkillAction_SS_KUNAIKUSSETSU, CSkillAction_SS_SEKIENHOU, classes$6, registry$6;
 var init_SkillActionShinkiroShiranui = __esmMin((() => {
 	init_SkillActionCommon();
 	init_RagEffectData();
 	init_CppRuntime();
 	init_SkillActionHelpers();
-	f32$6 = Math.fround;
+	f32$7 = Math.fround;
 	/** the actor's animations for the spells' cast and strike, and the kunai's throw */
 	CAST_MOTION_SPELL = 55;
 	ATTACK_MOTION_STRIKE = 56;
@@ -362565,14 +362565,14 @@ var init_SkillActionShinkiroShiranui = __esmMin((() => {
 			SpawnAt(g_effectMgr, ez2str.EffectId("reiketsuhou_bottom"), position);
 			const count = REIKETSUHOU_SHARDS[Math.min(level >>> 0, 10) - 1];
 			const width = count * REIKETSUHOU_SPREAD;
-			const half = f32$6(width * .5);
-			const tenth = f32$6(.1);
+			const half = f32$7(width * .5);
+			const tenth = f32$7(.1);
 			for (let index = 0; index < count; ++index) {
 				const spot = vcopy(position);
 				const rollX = Math.max(rand$3() % (width + 1), 0);
-				spot.x = f32$6(spot.x + f32$6(f32$6(rollX - half) * tenth));
+				spot.x = f32$7(spot.x + f32$7(f32$7(rollX - half) * tenth));
 				const rollZ = Math.max(rand$3() % (width + 1), 0);
-				spot.z = f32$6(spot.z + f32$6(f32$6(rollZ - half) * tenth));
+				spot.z = f32$7(spot.z + f32$7(f32$7(rollZ - half) * tenth));
 				const effect = g_effectMgr.Spawn(0, ez2str.EffectId("reiketsuhou"), spot, 0, -1, 0, 0);
 				if (effect) effect.SetDelay(index * REIKETSUHOU_INTERVAL);
 			}
@@ -362658,12 +362658,12 @@ var init_SkillActionShinkiroShiranui = __esmMin((() => {
 			spawnOnGround(ez2str.EffectId("hitouakumu"), source.render.position);
 			for (let ring = 0; ring < HITOUAKUMU_RINGS; ++ring) {
 				const count = Math.max(rand$3() % 5, 0) + HITOUAKUMU_MIN_BLADES;
-				const step = f32$6(360 / count);
+				const step = f32$7(360 / count);
 				const order = ShuffledSequence(count);
 				for (let index = 0; index < count; ++index) {
 					const effect = spawnOnGround(ez2str.EffectId(`hitouakumu_0${ring}`), source.render.position);
 					if (effect) {
-						effect.SetAngle(f32$6(f32$6(index * step) + RandomBelow(toInt$1(step))));
+						effect.SetAngle(f32$7(f32$7(index * step) + RandomBelow(toInt$1(step))));
 						effect.SetDelay((order[index] + ring * 10) * HITOUAKUMU_DELAY);
 					}
 				}
@@ -362773,7 +362773,7 @@ var init_SkillActionShinkiroShiranui = __esmMin((() => {
 		/** the actor given is the shadow (the caster): the kunai at it, turned toward the cell (passed by value) */
 		OnGroundSkillEffect(position, level, shadow) {
 			if (shadow) {
-				const angle = f32$6(ScreenAngle$1(shadow.render.position, vcopy(position)));
+				const angle = f32$7(ScreenAngle$1(shadow.render.position, vcopy(position)));
 				const effect = spawnOnGround(ez2str.EffectId("kunaiwaikyoku"), vcopy(shadow.render.position));
 				if (effect) effect.SetAngle(angle);
 			}
@@ -363762,7 +363762,7 @@ function soundAtActor(name) {
 	return (context, actor) => {
 		const player = context.mode.scene.player.render.position;
 		const at = actor.render.position;
-		playSound$1(name, f32$5(at.x - player.x), 0, f32$5(at.z - player.z));
+		playSound$1(name, f32$6(at.x - player.x), 0, f32$6(at.z - player.z));
 	};
 }
 /** a sound at the actor mirrored through the player (the 4th jobs' cases subtract the other way round) */
@@ -363770,7 +363770,7 @@ function soundMirrored(name) {
 	return (context, actor) => {
 		const player = g_modeMgr.GetGameMode().scene.player.render.position;
 		const at = actor.render.position;
-		playSound$1(name, f32$5(player.x - at.x), 0, f32$5(player.z - at.z));
+		playSound$1(name, f32$6(player.x - at.x), 0, f32$6(player.z - at.z));
 	};
 }
 /** the effect launched only on the player's own character */
@@ -363831,7 +363831,7 @@ function mark(effectId) {
 }
 /** an actor id as AM_SETPOS's y: the effect links to that actor. The client's vector holds it as a float. */
 function linkData(aid) {
-	return vec3$3(0, f32$5(aid), 0);
+	return vec3$3(0, f32$6(aid), 0);
 }
 /** the effect linked to its own actor */
 function link(effectId) {
@@ -363890,8 +363890,8 @@ function tetraVortex(minimisedIds, ids, scatterId) {
 	return ({ source, target }) => {
 		if (target === null) return;
 		if (source !== null) {
-			const x = f32$5(target.render.position.x - source.render.position.x);
-			const z = f32$5(target.render.position.z - source.render.position.z);
+			const x = f32$6(target.render.position.x - source.render.position.x);
+			const z = f32$6(target.render.position.z - source.render.position.z);
 			playSound$1("effect\\wizard_meteo.wav", x, 0, z);
 			playSound$1("effect\\hunter_blastmine.wav", x, 0, z);
 			playSound$1("effect\\wl_tetravortex.wav", x, 0, z);
@@ -363899,9 +363899,9 @@ function tetraVortex(minimisedIds, ids, scatterId) {
 		for (const effectId of minimised$2() ? minimisedIds : ids) spawnOn$4(target.render.accountId, effectId);
 		for (const [signX, signZ] of TETRA_CORNERS) {
 			const position = vcopy(target.render.position);
-			position.z = f32$5(position.z - TETRA_SCATTER_SHIFT);
-			position.x = f32$5(position.x + signX * RandomScatterOffset());
-			position.z = f32$5(position.z + signZ * RandomScatterOffset());
+			position.z = f32$6(position.z - TETRA_SCATTER_SHIFT);
+			position.x = f32$6(position.x + signX * RandomScatterOffset());
+			position.z = f32$6(position.z + signZ * RandomScatterOffset());
 			g_effectMgr.Spawn(0, scatterId, position, 0, -1, 0, 0);
 		}
 	};
@@ -363914,8 +363914,8 @@ function jackFrost$1({ source, target }) {
 		if (effect) {
 			const position = vcopy(source.render.position);
 			const degree = rand$3() % 36 + count * 36;
-			position.x = f32$5(position.x + f32$5(g_cosTable[degree] * 80));
-			position.z = f32$5(position.z + f32$5(g_sinTable[degree] * 80));
+			position.x = f32$6(position.x + f32$6(g_cosTable[degree] * 80));
+			position.z = f32$6(position.z + f32$6(g_sinTable[degree] * 80));
 			effect.SendMsg(null, AM_SETPOS$4, 0, position, 0, 0, 0, 0);
 		}
 	}
@@ -363924,8 +363924,8 @@ function jackFrost$1({ source, target }) {
 /** Wind Cutter: the cut, and its bottom turned one of two ways by the caster's facing on screen */
 function windCutter({ source }) {
 	if (source === null) return;
-	let angle = f32$5(g_modeMgr.GetGameMode().CameraDesiredYaw() + source.render.angle);
-	if (angle >= 360) angle = f32$5(angle - 360);
+	let angle = f32$6(g_modeMgr.GetGameMode().CameraDesiredYaw() + source.render.angle);
+	if (angle >= 360) angle = f32$6(angle - 360);
 	const bottom = angle > 0 && angle < 90 || angle >= 180 && angle < 270 ? EF.EF_NEW_WINDCUTTER_BOTTOM_05 : EF.EF_NEW_WINDCUTTER_BOTTOM_01;
 	spawnOn$4(source.render.accountId, EF.EF_NEW_WINDCUTTER);
 	spawnOn$4(source.render.accountId, bottom);
@@ -363967,10 +363967,10 @@ function heal({ target, level }) {
 function harmonize({ source, target }) {
 	if (target === null || source === null) return;
 	const data = vec3$3(0, 0, 0);
-	data.y = f32$5(target.render.accountId);
+	data.y = f32$6(target.render.accountId);
 	const targetLink = launch$1(target, EF.EF_LINKPARTICLE);
 	if (targetLink) targetLink.SendMsg(null, AM_SETPOS$4, 0, data, 0, 0, 0, 0);
-	data.y = f32$5(source.render.accountId);
+	data.y = f32$6(source.render.accountId);
 	const sourceLink = launch$1(source, EF.EF_LINKPARTICLE);
 	if (sourceLink) sourceLink.SendMsg(null, AM_SETPOS$4, 0, data, 0, 0, 0, 0);
 	playSound$1("effect\\ÇÏ¸ð³ªÀÌÁî.wav");
@@ -363981,7 +363981,7 @@ function shadowForm({ source, sourceAid, targetAid }) {
 		playSound$1("effect\\shadowform.wav");
 		launch$1(source, EF.EF_DARKCASTING2);
 	}
-	const ids = vec3$3(f32$5(sourceAid), f32$5(targetAid), 0);
+	const ids = vec3$3(f32$6(sourceAid), f32$6(targetAid), 0);
 	if (ids.y !== 0 && ids.x !== 0 && source !== null) {
 		const effect = launch$1(source, EF.EF_LINELINK4);
 		if (effect) effect.SendMsg(null, AM_SETPOS$4, 0, ids, 0, 0, 0, 0);
@@ -363993,8 +363993,8 @@ function earthDrive({ source, effectLevel }) {
 	const position = vcopy(source.render.position);
 	let scale = 1;
 	if (effectLevel === 1 || effectLevel === 2) scale = .5;
-	else if (effectLevel === 3 || effectLevel === 4) scale = f32$5(.7);
-	else if (effectLevel === 5) scale = f32$5(.9);
+	else if (effectLevel === 3 || effectLevel === 4) scale = f32$6(.7);
+	else if (effectLevel === 5) scale = f32$6(.9);
 	const at = source.render.position;
 	let effect = g_effectMgr.Spawn(0, EF.EF_NEW_EARTHDRIVE, at.x, at.y, at.z, 0, -1, 0, 0);
 	if (effect) effect.SetScale(scale);
@@ -364007,7 +364007,7 @@ function sacrament({ source, target, effectLevel }) {
 	const at = target.render.position;
 	if (source !== null) {
 		const from = source.render.position;
-		playSound$1("effect\\priest_suffragium.wav", f32$5(from.x - at.x), 0, f32$5(from.z - at.z));
+		playSound$1("effect\\priest_suffragium.wav", f32$6(from.x - at.x), 0, f32$6(from.z - at.z));
 	}
 	const effectId = minimised$2() ? EF.EF_MINEFFECT_SECRAMENT : EF.EF_NEW_SECRAMENT;
 	const aid = target.render.accountId;
@@ -364023,19 +364023,19 @@ function escape({ source }) {
 /** Frigg's Song: nine songs on a 3 x 3 grid around the caster, (level + 2) cells apart, rows from +z */
 function friggSong({ mode, source, level }) {
 	if (source === null || !g_effectMgr.HasAllocator(EF.EF_WM_FRIGG_SONG)) return;
-	const spacing = f32$5(mode.scene.terrain.cellSize * (level + 2));
+	const spacing = f32$6(mode.scene.terrain.cellSize * (level + 2));
 	for (let row = 1; row >= -1; --row) for (let column = -1; column <= 1; ++column) {
 		const position = vcopy(source.render.position);
-		position.z = f32$5(position.z + f32$5(row * spacing));
-		position.x = f32$5(position.x + f32$5(column * spacing));
+		position.z = f32$6(position.z + f32$6(row * spacing));
+		position.x = f32$6(position.x + f32$6(column * spacing));
 		g_effectMgr.Spawn(0, EF.EF_WM_FRIGG_SONG, position, 0, -1, 0, 0);
 	}
 }
 /** Axe Stomp: the stomp and its bottom, scaled by the level, and the stroke of the caster's animation */
 function axeStomp({ source, level }) {
 	let scale = 1;
-	if (level === 1 || level === 2) scale = f32$5(.7);
-	else if (level === 5) scale = f32$5(1.2);
+	if (level === 1 || level === 2) scale = f32$6(.7);
+	else if (level === 5) scale = f32$6(1.2);
 	if (source === null) return;
 	const aid = source.render.accountId;
 	let effect = spawnOn$4(aid, EF.EF_NEW_AXE_STOMP_BOTTOM);
@@ -364111,12 +364111,12 @@ function winkEmotion(context, actor) {
 function block(item) {
 	return typeof item === "string" ? () => playSound$1(item) : item;
 }
-var f32$5, EVT_FULL_THROTTLE, AG_DESTRUCTIVE_HURRICANE_CLIMAX, AM_SETPOS$4, AM_REQ_ATTACK$1, AM_SETCOUNT$2, AM_MAKE_SMOKE_FFECT, AM_MAKE_SKILL_RECHARGEGAGE, AM_DELETE_SKILL_RECHARGEGAGE, AM_MAKE_NUMBER, AM_DELETE_EFFECT$2, AM_MAKE_GUARD, AM_CASH_EMOTION, SETCOUNT_EFFECT_COLOR, ST_ATTACK$3, ST_AUTOCOUNTER, MM_QUAKE$2, MET_NUMBER_HEAL, HP_NUMBER_COLOR, SP_NUMBER_COLOR, TT_MIN_EFFECT_ON_OFF$6, SERVICE_KOREA, SOUND_MAX_DISTANCE, SOUND_MIN_DISTANCE, WINK_EMOTION, SOURCE$1, TARGET$1, TETRA_CORNERS, TETRA_SCATTER_SHIFT, NO_EFFECT, CASES, CASE_BY_SKILL, SKILL_USE_EFFECT_IDS, SkillUseEffectMethods;
+var f32$6, EVT_FULL_THROTTLE, AG_DESTRUCTIVE_HURRICANE_CLIMAX, AM_SETPOS$4, AM_REQ_ATTACK$1, AM_SETCOUNT$2, AM_MAKE_SMOKE_FFECT, AM_MAKE_SKILL_RECHARGEGAGE, AM_DELETE_SKILL_RECHARGEGAGE, AM_MAKE_NUMBER, AM_DELETE_EFFECT$2, AM_MAKE_GUARD, AM_CASH_EMOTION, SETCOUNT_EFFECT_COLOR, ST_ATTACK$3, ST_AUTOCOUNTER, MM_QUAKE$2, MET_NUMBER_HEAL, HP_NUMBER_COLOR, SP_NUMBER_COLOR, TT_MIN_EFFECT_ON_OFF$6, SERVICE_KOREA, SOUND_MAX_DISTANCE, SOUND_MIN_DISTANCE, WINK_EMOTION, SOURCE$1, TARGET$1, TETRA_CORNERS, TETRA_SCATTER_SHIFT, NO_EFFECT, CASES, CASE_BY_SKILL, SKILL_USE_EFFECT_IDS, SkillUseEffectMethods;
 var init_SkillUseEffect = __esmMin((() => {
 	init_CppRuntime();
 	init_RagEffectData();
 	init_SkillConst();
-	f32$5 = Math.fround;
+	f32$6 = Math.fround;
 	/** two skills DB/Skills/SkillConst.js does not name */
 	EVT_FULL_THROTTLE = 5071;
 	AG_DESTRUCTIVE_HURRICANE_CLIMAX = 5306;
@@ -364991,7 +364991,7 @@ function spawnOnTarget(target, ifMinimised, otherwise) {
 /** the hit after the caster's motion: 100 ms past its speed (its motion's frame time) x 100 */
 function hitAfterMotion(effectId) {
 	return (source, target) => {
-		const delay = toInt$1(f32$4(f32$4(source.render.speed * 100) + 100));
+		const delay = toInt$1(f32$5(f32$5(source.render.speed * 100) + 100));
 		spawnOn$3(target.render.accountId, effectId, delay);
 	};
 }
@@ -365013,8 +365013,8 @@ function glanzenSpies(source, target) {
 	const from = vcopy(source.render.position);
 	const to = vcopy(target.render.position);
 	const yaw = g_modeMgr.GetGameMode().CameraDesiredYaw();
-	const heading = f32$4(Math.atan2(f32$4(to.z - from.z), f32$4(to.x - from.x)));
-	const angle = f32$4(360 - f32$4(f32$4(f32$4(heading / PI$2) * 180) + yaw));
+	const heading = f32$5(Math.atan2(f32$5(to.z - from.z), f32$5(to.x - from.x)));
+	const angle = f32$5(360 - f32$5(f32$5(f32$5(heading / PI$2) * 180) + yaw));
 	const effect = spawnOn$3(source.render.accountId, EF.EF_GLANZEN_SPIES);
 	if (effect) effect.SetAngle(angle);
 }
@@ -365026,8 +365026,8 @@ function dragonBreath({ quarters, minimisedOffset, minimisedBombs, bombs }) {
 	return (target, { source }) => {
 		const mode = g_modeMgr.GetGameMode();
 		if (mode === null || source === null) return;
-		let angle = f32$4(mode.CameraDesiredYaw() + source.render.angle);
-		if (angle >= 360) angle = f32$4(angle - 360);
+		let angle = f32$5(mode.CameraDesiredYaw() + source.render.angle);
+		if (angle >= 360) angle = f32$5(angle - 360);
 		let breath = quarters[3];
 		if (angle > 0 && angle < 90) breath = quarters[0];
 		else if (angle >= 90 && angle < 180) breath = quarters[1];
@@ -365042,21 +365042,21 @@ function dragonBreath({ quarters, minimisedOffset, minimisedBombs, bombs }) {
 /** a point by a matrix (the client's vector3d * matrix: rows 0..2 turn, row 3 moves) */
 function transform(point, matrix) {
 	const m = matrix.values;
-	const row = (a, b, c, d) => f32$4(f32$4(f32$4(f32$4(point.x * m[a]) + f32$4(point.y * m[b])) + f32$4(point.z * m[c])) + m[d]);
+	const row = (a, b, c, d) => f32$5(f32$5(f32$5(f32$5(point.x * m[a]) + f32$5(point.y * m[b])) + f32$5(point.z * m[c])) + m[d]);
 	return vec3$3(row(0, 3, 6, 9), row(1, 4, 7, 10), row(2, 5, 8, 11));
 }
 /** Jack Frost: three ice blocks around the target, at random radii on rays a random step (80..120 degrees) apart */
 function jackFrost(target) {
-	const step = f32$4((rand$3() % 5 + 8) * 10);
+	const step = f32$5((rand$3() % 5 + 8) * 10);
 	for (let index = 0; index < 3; ++index) {
-		const radius = f32$4(rand$3() % 10 + 5);
+		const radius = f32$5(rand$3() % 10 + 5);
 		const rotation = new Matrix();
-		rotation.MakeYRotation(f32$4(f32$4(f32$4(index * step) / 180) * PI$2));
+		rotation.MakeYRotation(f32$5(f32$5(f32$5(index * step) / 180) * PI$2));
 		const position = transform(vec3$3(radius, 0, 0), rotation);
 		const at = target.render.position;
-		position.x = f32$4(position.x + at.x);
-		position.y = f32$4(position.y + at.y);
-		position.z = f32$4(position.z + at.z);
+		position.x = f32$5(position.x + at.x);
+		position.y = f32$5(position.y + at.y);
+		position.z = f32$5(position.z + at.z);
 		const kind = rand$3() % 3;
 		const first = minimised$1() ? EF.EF_MINEFFECT_JACKFROST_00 : EF.EF_NEW_JACKFROST_00;
 		g_effectMgr.Spawn(0, first + kind, position, 0, -1, 0, 0);
@@ -365082,8 +365082,8 @@ function armsCannon(target) {
 			dx = -dx;
 			dz = -dz;
 		}
-		position.x = f32$4(position.x + dx);
-		position.z = f32$4(position.z + dz);
+		position.x = f32$5(position.x + dx);
+		position.z = f32$5(position.z + dz);
 		const explosions = minimised$1() ? [EF.EF_MINEFFECT_ARMSCANNON_EXPLOSION, EF.EF_MINEFFECT_ARMSCANNON_EXPLOSION_BOTTOM] : [EF.EF_NEW_ARMSCANNON_EXPLOSION, EF.EF_NEW_ARMSCANNON_EXPLOSION_BOTTOM];
 		for (const effectId of explosions) {
 			const effect = g_effectMgr.Spawn(0, effectId, position, 0, -1, 0, 0);
@@ -365106,19 +365106,19 @@ function launches(...steps) {
 		else playSound(step);
 	};
 }
-var f32$4, ST_ATTACK$2, ST_SKILL$2, TT_MIN_EFFECT_ON_OFF$5, PI$2, EXPLOSION_SOUND, WITH_CASTER, DRAGON_BREATHS, ON_TARGET, NOTIFY_SKILL_EFFECT_IDS, NotifySkillEffectMethods;
+var f32$5, ST_ATTACK$2, ST_SKILL$2, TT_MIN_EFFECT_ON_OFF$5, PI$2, EXPLOSION_SOUND, WITH_CASTER, DRAGON_BREATHS, ON_TARGET, NOTIFY_SKILL_EFFECT_IDS, NotifySkillEffectMethods;
 var init_NotifySkillEffect = __esmMin((() => {
 	init_CppRuntime();
 	init_RagEffectData();
 	init_SkillConst();
-	f32$4 = Math.fround;
+	f32$5 = Math.fround;
 	/** The actor states */
 	ST_ATTACK$2 = 2;
 	ST_SKILL$2 = 7;
 	/** ServiceOptions' TT_MIN_EFFECT_ON_OFF ("minimise effects") */
 	TT_MIN_EFFECT_ON_OFF$5 = 229;
 	/** the client's pi (3.141592f) */
-	PI$2 = f32$4(3.141592);
+	PI$2 = f32$5(3.141592);
 	/** the explosion sound of the fire traps and cannons: effect\폭염룡.wav */
 	EXPLOSION_SOUND = "effect\\Æø¿°·æ.wav";
 	/** the first switch: (source, target, context) for a skill when both are in sight */
@@ -372783,236 +372783,803 @@ var init_EffectManager = __esmMin((() => {
 		}
 	};
 }));
-// src/Renderer/Effects/RagEffect/EffectTool.js
-/** SetEmitterInfo / SetAnimatedEmitterInfo: the keys both read */
-function setEmitterCommon(effect, key, a) {
-	switch (key) {
-		case MSG$1.INIT:
-			effect.ResetParticles();
-			return true;
-		case MSG$1.SPAWNDIR1:
-		case MSG$1.SPAWNDIR2:
-		case MSG$1.GRAVITY:
-		case MSG$1.POS:
-		case MSG$1.EMITRADIUS: {
-			const x = float(a[0]);
-			const y = float(a[1]);
-			const z = float(a[2]);
-			if (key === MSG$1.POS) {
-				effect.position[0] = x;
-				effect.position[1] = y;
-				effect.position[2] = z;
-			} else {
-				const target = {
-					[MSG$1.SPAWNDIR1]: effect.velocityMin,
-					[MSG$1.SPAWNDIR2]: effect.velocityMax,
-					[MSG$1.GRAVITY]: effect.acceleration,
-					[MSG$1.EMITRADIUS]: effect.spread
-				}[key];
-				target.x = x;
-				target.y = y;
-				target.z = z;
-			}
-			return true;
-		}
-		case MSG$1.COLOR:
-			effect.red = Math.min(int$1(a[0]), 255);
-			effect.green = Math.min(int$1(a[1]), 255);
-			effect.blue = Math.min(int$1(a[2]), 255);
-			effect.alpha = Math.min(int$1(a[3]), 255);
-			return true;
-		case MSG$1.EMITRATE:
-		case MSG$1.SIZE:
-		case MSG$1.LIFETIME: {
-			const minimum = float(a[0]);
-			const maximum = float(a[1]);
-			const field = {
-				[MSG$1.EMITRATE]: "rate",
-				[MSG$1.SIZE]: "scale",
-				[MSG$1.LIFETIME]: "life"
-			}[key];
-			effect[field + "Min"] = minimum;
-			effect[field + "Max"] = maximum;
-			return true;
-		}
-		case MSG$1.TEXTURE:
-			effect.SetTexture(text(a[0]));
-			return true;
-		case MSG$1.SPEED:
-			effect.SetParticleSpeed(float(a[0]));
-			return true;
-		case MSG$1.SRCMODE:
-			effect.sourceBlend = int$1(a[0]);
-			return true;
-		case MSG$1.DESTMODE:
-			effect.destinationBlend = int$1(a[0]);
-			return true;
-		case MSG$1.MAXPARTICLE:
-			effect.SetCount(int$1(a[0]));
-			return true;
-		case MSG$1.ZENABLE:
-			effect.depth = int$1(a[0]) !== 0 ? 1 : 0;
-			return true;
-	}
-	return false;
-}
-/** SetMagicFloorInfo / SetOtherEffectInfo: CEffect's members */
-function setFloor(effect, key, a) {
-	switch (key) {
-		case MSG$1.INIT:
-			effect.ResetParticles();
-			break;
-		case MSG$1.AREA:
-			effect.areaSize = float(a[0]);
-			break;
-		case MSG$1.SIZE2:
-			effect.scaleParameter = float(a[0]);
-			break;
-		case MSG$1.ANGLE:
-			effect.baseAngle = int$1(a[0]);
-			break;
-		case MSG$1.RISEANGLE:
-			effect.rotationParameter = f32$3(int$1(a[0]));
-			break;
-		case MSG$1.ALPHA:
-			effect.baseAlpha = int$1(a[0]);
-			break;
-		case MSG$1.FDA:
-			effect.fadeAlpha = int$1(a[0]);
-			break;
-		default: if (key >= MSG$1.HEIGHT0 && key <= MSG$1.HEIGHT20) effect.heights[key - MSG$1.HEIGHT0] = f32$3(int$1(a[0]));
-	}
+// src/DB/Effects/EffectToolLoader.js
+function normalizeDir(luaPath) {
+	const base = typeof luaPath === "string" && luaPath ? luaPath : DEFAULT_LUA_PATH;
+	return base.endsWith("/") || base.endsWith("\\") ? base : base + "/";
 }
 /** The RSW's name, its instance number taken out, without extension */
 function mapScriptName(rswName) {
-	let name = rswName.replace(/^.*[\\/]/, "");
+	let name = String(rswName || "").replace(/^.*[\\/]/, "");
 	const at = name.lastIndexOf("@");
 	if (at !== -1 && at >= 4) name = name.slice(0, at - 4) + name.slice(at - 1);
 	const dot = name.indexOf(".");
 	return dot === -1 ? name : name.slice(0, dot);
 }
-/** "_<map>_<table>" without its '@' */
-function emitterKey(name, table) {
-	return ("_" + name + "_" + table).replace("@", "");
+function loadBuffer(path) {
+	return new Promise((resolve) => {
+		Client.loadFile(path, (data) => {
+			if (!data) {
+				resolve(null);
+				return;
+			}
+			const bytes = data instanceof ArrayBuffer ? new Uint8Array(data) : data;
+			resolve(bytes && bytes.byteLength > 0 ? bytes : null);
+		}, () => resolve(null));
+	});
+}
+function safeUnmount$1(name) {
+	try {
+		lua.unmountFile(name);
+	} catch (_err) {}
+}
+/** JSON payload returned from Lua uses pure ASCII (\u00xx for non-printable/high bytes) */
+function decodeAsciiPayload(value) {
+	if (typeof value === "string") return value;
+	if (value instanceof Uint8Array) {
+		let out = "";
+		for (let i = 0; i < value.length; ++i) out += String.fromCharCode(value[i]);
+		return out;
+	}
+	return String(value ?? "");
+}
+function buildExtractEffectToolLua(prefix) {
+	return `local prefix = ${JSON.stringify(prefix)}\n` + EXTRACT_EFFECT_TOOL_LUA;
+}
+function injectEffectMsgIds() {
+	const lines = [];
+	for (const [key, value] of Object.entries(EFFECT_MSG_ID)) lines.push(`${key} = ${value}`);
+	lua.doStringSync(lines.join("\n"));
+}
+function cleanupEffectToolLuaGlobals(prefix) {
+	try {
+		const lines = [];
+		for (const key of Object.keys(EFFECT_MSG_ID)) lines.push(`${key} = nil`);
+		for (const [, suffix] of TABLE_SLOTS) lines.push(`_G[${JSON.stringify(prefix + suffix)}] = nil`);
+		lines.push("__extractEffectToolData = nil");
+		lines.push("collectgarbage(\"collect\")");
+		lua.doStringSync(lines.join("\n"));
+	} catch (_err) {}
+}
+function isDefined(value) {
+	return value !== void 0 && value !== null;
 }
 /**
-* The Lua the scripts run in, with the C functions registered.
-*
-* @param {() => Promise<object>} createLua a new wasmoon Lua 5.1 engine
-* @param {(path: string) => Promise<Uint8Array|null>} readFile
+* Determine the index base once for a plain object extracted from Lua:
+* if key `'0'` is present, treat it as 0-based; otherwise treat it as 1-based.
 */
-async function createEffectToolScript(readFile) {
-	for (const [name, fn] of Object.entries(EFFECT_TOOL_FUNCTIONS)) lua.global.set(name, fn);
-	const run = async (name) => {
-		const data = await readFile(SCRIPT_DIR + name + ".lub");
-		if (!data) return false;
-		const file = name.replace(/[^\w]/g, "_") + ".lub";
-		lua.mountFile(file, data instanceof Uint8Array ? data : new Uint8Array(data));
-		try {
-			await lua.doFile(file);
-		} finally {
-			lua.unmountFile(file);
-		}
-		return true;
+function resolveObjectIndexBase(raw) {
+	return Object.prototype.hasOwnProperty.call(raw, "0") ? 0 : 1;
+}
+/**
+* Read index 0..n-1 from a JS array, a 1-based Lua table object ({"1": v, ...}),
+* a 0-based object ({"0": v, ...}), or a scalar at index 0.
+* Never mixes bases across indices; returns undefined for missing keys.
+*/
+function readSlot(raw, index = 0, indexBase = void 0) {
+	if (!isDefined(raw)) return;
+	if (Array.isArray(raw)) return raw[index];
+	if (typeof raw === "object") {
+		const base = indexBase !== void 0 ? indexBase : resolveObjectIndexBase(raw);
+		const key = String(index + base);
+		return Object.prototype.hasOwnProperty.call(raw, key) ? raw[key] : void 0;
+	}
+	return index === 0 ? raw : void 0;
+}
+function parseFiniteNumber(value) {
+	if (value === void 0 || value === null || value === "" || typeof value === "boolean") return;
+	const num = Number(value);
+	return Number.isFinite(num) ? num : void 0;
+}
+function getEntryInt(entry, key, fallback = void 0) {
+	if (!entry || typeof entry !== "object") return fallback;
+	const num = parseFiniteNumber(readSlot(entry[key], 0));
+	return num !== void 0 ? Math.trunc(num) | 0 : fallback;
+}
+function getEntryUint32(entry, key, fallback = void 0) {
+	if (!entry || typeof entry !== "object") return fallback;
+	const num = parseFiniteNumber(readSlot(entry[key], 0));
+	return num !== void 0 ? Math.trunc(num) >>> 0 : fallback;
+}
+function getEntryFloat(entry, key, fallback = void 0) {
+	if (!entry || typeof entry !== "object") return fallback;
+	const num = parseFiniteNumber(readSlot(entry[key], 0));
+	return num !== void 0 ? f32$4(num) : fallback;
+}
+function getEntryString(entry, key, fallback = void 0) {
+	if (!entry || typeof entry !== "object") return fallback;
+	const raw = readSlot(entry[key], 0);
+	if (!isDefined(raw) || typeof raw === "object") return fallback;
+	return String(raw);
+}
+function getEntryVector(entry, key, length, kind = "float", fallbackComponent = 0) {
+	if (!entry || typeof entry !== "object" || !isDefined(entry[key])) return null;
+	const raw = entry[key];
+	if (typeof raw !== "object") {
+		if (parseFiniteNumber(raw) === void 0) return null;
+	}
+	const indexBase = typeof raw === "object" && !Array.isArray(raw) ? resolveObjectIndexBase(raw) : 0;
+	const out = new Array(length);
+	let hasAny = false;
+	for (let i = 0; i < length; ++i) {
+		const num = parseFiniteNumber(readSlot(raw, i, indexBase));
+		if (num !== void 0) {
+			hasAny = true;
+			out[i] = kind === "int" ? Math.trunc(num) | 0 : f32$4(num);
+		} else out[i] = kind === "int" ? Math.trunc(fallbackComponent) | 0 : f32$4(fallbackComponent);
+	}
+	return hasAny ? out : null;
+}
+function getEntryHeights(entry) {
+	const heights = new Array(21);
+	if (!entry || typeof entry !== "object") return heights;
+	for (let i = 0; i <= 20; ++i) {
+		const val = getEntryInt(entry, "Height" + i, void 0);
+		if (val !== void 0) heights[i] = f32$4(val);
+	}
+	return heights;
+}
+/**
+* Populate the in-memory EffectTool table for a map directly from a plain JS object.
+*
+* @param {string} name map script name (from mapScriptName)
+* @param {object|null} data parsed EffectTool tables
+*/
+function applyEffectToolData(name, data) {
+	if (!name) return;
+	if (!data || typeof data !== "object") {
+		mapTables.set(name, null);
+		return;
+	}
+	const normalized = {
+		effectVersion: parseFiniteNumber(data.effectVersion) !== void 0 ? Math.trunc(Number(data.effectVersion)) | 0 : 0,
+		emitterInfoVersion: parseFiniteNumber(data.emitterInfoVersion) !== void 0 ? Math.trunc(Number(data.emitterInfoVersion)) | 0 : 0,
+		emitterInfo: data.emitterInfo && typeof data.emitterInfo === "object" ? data.emitterInfo : null,
+		magicfloorInfo: data.magicfloorInfo && typeof data.magicfloorInfo === "object" ? data.magicfloorInfo : null,
+		evilsPawInfo: data.evilsPawInfo && typeof data.evilsPawInfo === "object" ? data.evilsPawInfo : null,
+		animatedEmitterInfo: data.animatedEmitterInfo && typeof data.animatedEmitterInfo === "object" ? data.animatedEmitterInfo : null,
+		ez2strInfo: data.ez2strInfo && typeof data.ez2strInfo === "object" ? data.ez2strInfo : null,
+		windEffectInfo: data.windEffectInfo && typeof data.windEffectInfo === "object" ? data.windEffectInfo : null,
+		Effect: data.Effect && typeof data.Effect === "object" ? data.Effect : null
 	};
-	for (const name of BASE_SCRIPTS) await run(name);
-	const call = (fn, ...args) => {
-		const f = lua.global.get(fn);
-		return typeof f === "function" ? f(...args) : void 0;
-	};
-	const loaded = /* @__PURE__ */ new Map();
+	mapTables.set(name, normalized);
+}
+/**
+* Clear all cached EffectTool tables and invalidate in-flight loads (e.g. on server switch).
+*/
+function resetEffectTool() {
+	loadGeneration++;
+	mapTables.clear();
+	pendingLoads.clear();
+}
+function getEffectToolVersion(name) {
+	const table = mapTables.get(name);
+	return table ? table.effectVersion : 0;
+}
+function getEmitterInfoVersion(name) {
+	const table = mapTables.get(name);
+	return table ? table.emitterInfoVersion : 0;
+}
+function readEmitterTable(source, { includeZEnable, includeV2Extras }) {
+	if (!source || typeof source !== "object") return [];
+	const entries = [];
+	for (const [key, v] of Object.entries(source)) {
+		const index = parseFiniteNumber(key);
+		if (index === void 0 || !v || typeof v !== "object") continue;
+		entries.push({
+			index: Math.trunc(index) | 0,
+			maxcount: getEntryInt(v, "maxcount", void 0),
+			dir1: getEntryVector(v, "dir1", 3, "float"),
+			dir2: getEntryVector(v, "dir2", 3, "float"),
+			gravity: getEntryVector(v, "gravity", 3, "float"),
+			radius: getEntryVector(v, "radius", 3, "float"),
+			color: getEntryVector(v, "color", 4, "int", 255),
+			rate: getEntryVector(v, "rate", 2, "float"),
+			size: getEntryVector(v, "size", 2, "float"),
+			life: getEntryVector(v, "life", 2, "float"),
+			texture: getEntryString(v, "texture", void 0),
+			speed: getEntryFloat(v, "speed", void 0),
+			srcmode: getEntryInt(v, "srcmode", void 0),
+			destmode: getEntryInt(v, "destmode", void 0),
+			zenable: includeZEnable ? getEntryInt(v, "zenable", void 0) : void 0,
+			billboardOff: includeV2Extras ? getEntryInt(v, "billboard_off", void 0) : void 0,
+			rotateAngle: includeV2Extras ? getEntryVector(v, "rotate_angle", 3, "float") : null,
+			eternity: includeV2Extras ? getEntryInt(v, "eternity", void 0) : void 0,
+			scale: includeV2Extras ? getEntryVector(v, "scale", 2, "float", 1) : null
+		});
+	}
+	return entries;
+}
+/**
+* Pure JS translation of ReadEmitterInfoz (v2) and ReadEmitterInfoz_ver_1_0 (v0/v1).
+*/
+function getEmitterEntries(name, { legacy = false, emitterVersion = getEmitterInfoVersion(name) } = {}) {
+	const table = mapTables.get(name);
+	if (!table || !table.emitterInfo) return [];
+	if (legacy) return readEmitterTable(table.emitterInfo, {
+		includeZEnable: emitterVersion === 1,
+		includeV2Extras: false
+	});
+	return readEmitterTable(table.emitterInfo, {
+		includeZEnable: true,
+		includeV2Extras: true
+	});
+}
+/**
+* Pure JS translation of ReadAnimatedEmitterInfoz.
+*/
+function getAnimatedEmitterEntries(name) {
+	const table = mapTables.get(name);
+	if (!table || !table.animatedEmitterInfo) return [];
+	return readEmitterTable(table.animatedEmitterInfo, {
+		includeZEnable: true,
+		includeV2Extras: true
+	});
+}
+function readFloorFields(v) {
 	return {
-		/** fetches a map's script (once): resolves once it can run */
-		load(name) {
-			if (!loaded.has(name)) loaded.set(name, (call("IsExistValue", emitterKey(name, "effect_version")) || call("IsExistValue", emitterKey(name, "emitterInfo")) ? Promise.resolve(true) : run(name)).catch((error) => {
-				console.error("[EffectTool] cannot run the script of", name, error);
-				return false;
-			}));
-			return loaded.get(name);
-		},
-		/**
-		* Run the map's effect script, once load(name) resolved
-		*
-		* @param {string} name
-		* @param {{x: number, z: number}} [origin] the map's centre in roBrowser's client units
-		*/
-		run(name, origin) {
-			if (!effectLists.indexed.size) return;
-			mapOrigin.x = origin ? origin.x : 0;
-			mapOrigin.z = origin ? origin.z : 0;
-			const version = call("GetValue", emitterKey(name, "effect_version")) || 0;
-			if (version === 2) {
-				call("ReadEmitterInfoz", emitterKey(name, "emitterInfo"));
-				call("ReadMagicFloorInfoz", emitterKey(name, "magicfloorInfo"));
-				call("ReadEvilsPawInfoz", emitterKey(name, "evilsPawInfo"));
-				call("ReadAnimatedEmitterInfoz", emitterKey(name, "animatedEmitterInfo"));
-				call("ReadEZ2STRInfoz", emitterKey(name, "ez2strInfo"));
-				call("ReadWindEffectInfoz", emitterKey(name, "windEffectInfo"));
-			} else if (version === 0 || version === 1) {
-				call("ReadEmitterInfoz_ver_1_0", emitterKey(name, "emitterInfo"));
-				call("ReadEffectInfoz", ("_" + name + "_Effect").replace("@", ""));
-			}
-		}
+		area: getEntryFloat(v, "Speed", void 0),
+		size2: getEntryFloat(v, "Size", void 0),
+		angle: getEntryInt(v, "Angle", void 0),
+		riseAngle: getEntryInt(v, "RiseAngle", void 0),
+		alpha: getEntryInt(v, "Alpha", void 0),
+		fda: getEntryInt(v, "FullDisplayAngle", void 0),
+		heights: getEntryHeights(v)
 	};
 }
-var MSG$1, f32$3, int$1, float, text, mapOrigin, EFFECT_TOOL_FUNCTIONS, SCRIPT_DIR, BASE_SCRIPTS;
+/**
+* Pure JS translation of ReadMagicFloorInfoz.
+*/
+function getMagicFloorEntries(name) {
+	const table = mapTables.get(name);
+	if (!table || !table.magicfloorInfo) return [];
+	const entries = [];
+	for (const [key, v] of Object.entries(table.magicfloorInfo)) {
+		const index = parseFiniteNumber(key);
+		if (index === void 0 || !v || typeof v !== "object") continue;
+		entries.push({
+			index: Math.trunc(index) | 0,
+			...readFloorFields(v)
+		});
+	}
+	return entries;
+}
+/**
+* Pure JS translation of ReadEffectInfoz (v0/v1).
+*/
+function getOtherEffectEntries(name) {
+	const table = mapTables.get(name);
+	if (!table || !table.Effect) return [];
+	const entries = [];
+	for (const v of Object.values(table.Effect)) {
+		if (!v || typeof v !== "object") continue;
+		const type = getEntryInt(v, "Type", void 0);
+		const id = getEntryInt(v, "ID", void 0);
+		if (type === void 0 || id === void 0) continue;
+		entries.push({
+			type,
+			id,
+			...readFloorFields(v)
+		});
+	}
+	return entries;
+}
+/**
+* Pure JS translation of ReadEvilsPawInfoz.
+*/
+function getEvilsPawEntries(name) {
+	const table = mapTables.get(name);
+	if (!table || !table.evilsPawInfo) return [];
+	const entries = [];
+	for (const [key, v] of Object.entries(table.evilsPawInfo)) {
+		const index = parseFiniteNumber(key);
+		if (index === void 0 || !v || typeof v !== "object") continue;
+		entries.push({
+			index: Math.trunc(index) | 0,
+			offsetPos: getEntryVector(v, "offsetPos", 3, "float"),
+			size: getEntryFloat(v, "Size", void 0),
+			speed: getEntryFloat(v, "Speed", void 0)
+		});
+	}
+	return entries;
+}
+/**
+* Pure JS translation of ReadEZ2STRInfoz.
+*/
+function getEz2StrEntries(name) {
+	const table = mapTables.get(name);
+	if (!table || !table.ez2strInfo) return [];
+	const entries = [];
+	for (const [key, v] of Object.entries(table.ez2strInfo)) {
+		const index = parseFiniteNumber(key);
+		if (index === void 0 || !v || typeof v !== "object") continue;
+		const renderFlag = getEntryUint32(v, "rednerflag", void 0);
+		entries.push({
+			index: Math.trunc(index) | 0,
+			str: getEntryString(v, "str", void 0),
+			renderFlag: renderFlag !== void 0 ? renderFlag : getEntryUint32(v, "renderflag", void 0),
+			scaleRatio: getEntryFloat(v, "scaleratio", void 0),
+			alphaRatio: getEntryFloat(v, "alpharatio", void 0)
+		});
+	}
+	return entries;
+}
+/**
+* Pure JS translation of ReadWindEffectInfoz.
+*/
+function getWindEffectEntries(name) {
+	const table = mapTables.get(name);
+	if (!table || !table.windEffectInfo) return [];
+	const entries = [];
+	for (const [key, v] of Object.entries(table.windEffectInfo)) {
+		const index = parseFiniteNumber(key);
+		if (index === void 0 || !v || typeof v !== "object") continue;
+		entries.push({
+			index: Math.trunc(index) | 0,
+			pos: getEntryVector(v, "pos", 3, "float"),
+			particleNum: getEntryInt(v, "particleNum", void 0),
+			color: getEntryVector(v, "color", 4, "int", 255),
+			radius: getEntryFloat(v, "radius", void 0),
+			thickness: getEntryFloat(v, "thickness", void 0),
+			height: getEntryFloat(v, "height", void 0),
+			speed: getEntryFloat(v, "speed", void 0),
+			fullAngle: getEntryInt(v, "fullAngle", void 0),
+			rotateVector: getEntryVector(v, "rotateVector", 2, "float"),
+			srcMode: getEntryInt(v, "srcMode", void 0),
+			destMode: getEntryInt(v, "destMode", void 0),
+			texture: getEntryString(v, "texture", void 0)
+		});
+	}
+	return entries;
+}
+/**
+* Lazy-load a map's EffectTool Lua tables into plain JS objects once.
+* - Loads independently of `Configs.get('loadLua')` so default Web/PWA builds configure map effects.
+* - Caches both in-flight Promises and completed results.
+* - Tries `<name>.lub` first, falling back to `<name>.lua` only when `.lub` is missing.
+* - Injects `MSG_SET_*` constants into Lua during extraction and cleans up all globals afterward.
+*
+* @param {string} name map script name (from `mapScriptName`)
+* @param {string} [luaPath] client lua root folder
+* @returns {Promise<boolean>} true if a table was loaded for this map
+*/
+function loadEffectTool(name, luaPath = DEFAULT_LUA_PATH) {
+	if (!name) return Promise.resolve(false);
+	if (mapTables.has(name)) return Promise.resolve(Boolean(mapTables.get(name)));
+	if (pendingLoads.has(name)) return pendingLoads.get(name);
+	const generation = loadGeneration;
+	const dir = normalizeDir(luaPath) + "effecttool/";
+	const prefix = ("_" + name + "_").replace(/@/g, "");
+	const promise = (async () => {
+		try {
+			let sourcePath = dir + name + ".lub";
+			let buffer = await loadBuffer(sourcePath);
+			if (generation !== loadGeneration) return false;
+			if (!buffer) {
+				sourcePath = dir + name + ".lua";
+				buffer = await loadBuffer(sourcePath);
+				if (generation !== loadGeneration) return false;
+			}
+			if (!buffer) {
+				mapTables.set(name, null);
+				return false;
+			}
+			const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+				lua,
+				tableId: "effectTool",
+				sourceKey: sourcePath,
+				buffers: [buffer],
+				charpage: "binary",
+				parserVersion: EFFECT_TOOL_PARSER_VERSION,
+				shouldCache: (data) => Boolean(data),
+				parse: async () => {
+					let extracted = null;
+					const mountName = sourcePath.replace(/[^\w.]/g, "_");
+					const normalizedBuffer = LuaModuleLoader.normalizeBuffer(buffer);
+					lua.ctx.__extractEffectToolData = (payload) => {
+						extracted = JSON.parse(decodeAsciiPayload(payload));
+						return 1;
+					};
+					try {
+						injectEffectMsgIds();
+						lua.mountFile(mountName, normalizedBuffer);
+						await lua.doFile(mountName);
+						lua.doStringSync(buildExtractEffectToolLua(prefix));
+					} finally {
+						safeUnmount$1(mountName);
+						cleanupEffectToolLuaGlobals(prefix);
+						delete lua.ctx.__extractEffectToolData;
+					}
+					return extracted;
+				}
+			});
+			if (generation !== loadGeneration) return false;
+			if (fromCache) console.log("Loaded \"" + sourcePath + "\" from parsed cache.");
+			applyEffectToolData(name, parsed);
+			return Boolean(parsed);
+		} catch (error) {
+			console.error("[EffectToolLoader] cannot load the script of", name, error);
+			if (generation === loadGeneration) mapTables.set(name, null);
+			return false;
+		} finally {
+			if (generation === loadGeneration && pendingLoads.get(name) === promise) pendingLoads.delete(name);
+		}
+	})();
+	pendingLoads.set(name, promise);
+	return promise;
+}
+var EFFECT_TOOL_PARSER_VERSION, DEFAULT_LUA_PATH, EFFECT_MSG_ID, TABLE_SLOTS, mapTables, pendingLoads, loadGeneration, f32$4, EXTRACT_EFFECT_TOOL_LUA;
+var init_EffectToolLoader = __esmMin((() => {
+	init_Client();
+	init_LuaModuleLoader();
+	init_LuaRuntime();
+	init_ParsedTableCache();
+	EFFECT_TOOL_PARSER_VERSION = 1;
+	DEFAULT_LUA_PATH = "data/luafiles514/lua files/";
+	/** Effect message IDs from effectmsgid.lua */
+	EFFECT_MSG_ID = Object.freeze({
+		MSG_SET_INIT: 0,
+		MSG_SET_SPAWNDIR1: 1,
+		MSG_SET_SPAWNDIR2: 2,
+		MSG_SET_GRAVITY: 3,
+		MSG_SET_POS: 4,
+		MSG_SET_EMITRADIUS: 5,
+		MSG_SET_COLOR: 6,
+		MSG_SET_EMITRATE: 7,
+		MSG_SET_SIZE: 8,
+		MSG_SET_LIFETIME: 9,
+		MSG_SET_TEXTURE: 10,
+		MSG_SET_SPEED: 11,
+		MSG_SET_SRCMODE: 12,
+		MSG_SET_DESTMODE: 13,
+		MSG_SET_MAXPARTICLE: 14,
+		MSG_SET_TYPE: 15,
+		MSG_SET_AREA: 16,
+		MSG_SET_ANGLE: 17,
+		MSG_SET_RISEANGLE: 18,
+		MSG_SET_ALPHA: 19,
+		MSG_SET_FDA: 20,
+		MSG_SET_HEIGHT0: 21,
+		MSG_SET_HEIGHT1: 22,
+		MSG_SET_HEIGHT2: 23,
+		MSG_SET_HEIGHT3: 24,
+		MSG_SET_HEIGHT4: 25,
+		MSG_SET_HEIGHT5: 26,
+		MSG_SET_HEIGHT6: 27,
+		MSG_SET_HEIGHT7: 28,
+		MSG_SET_HEIGHT8: 29,
+		MSG_SET_HEIGHT9: 30,
+		MSG_SET_HEIGHT10: 31,
+		MSG_SET_HEIGHT11: 32,
+		MSG_SET_HEIGHT12: 33,
+		MSG_SET_HEIGHT13: 34,
+		MSG_SET_HEIGHT14: 35,
+		MSG_SET_HEIGHT15: 36,
+		MSG_SET_HEIGHT16: 37,
+		MSG_SET_HEIGHT17: 38,
+		MSG_SET_HEIGHT18: 39,
+		MSG_SET_HEIGHT19: 40,
+		MSG_SET_HEIGHT20: 41,
+		MSG_SET_SIZE2: 42,
+		MSG_SET_ZENABLE: 43,
+		MSG_SET_OFFSET_POS: 44,
+		MSG_SET_BILLBOARD_OFF: 45,
+		MSG_SET_ROTATE_ANGLE: 46,
+		MSG_SET_STR_FILENAME: 47,
+		MSG_SET_RENDER_FLAG: 48,
+		MSG_SET_SCALE_RATIO: 49,
+		MSG_SET_ALPHA_RATIO: 50,
+		MSG_SET_ETERNITY: 51,
+		MSG_SET_SCALE: 52,
+		MSG_SET_NUMBER: 53
+	});
+	TABLE_SLOTS = Object.freeze([
+		["effectVersion", "effect_version"],
+		["emitterInfoVersion", "emitterInfo_version"],
+		["emitterInfo", "emitterInfo"],
+		["magicfloorInfo", "magicfloorInfo"],
+		["evilsPawInfo", "evilsPawInfo"],
+		["animatedEmitterInfo", "animatedEmitterInfo"],
+		["ez2strInfo", "ez2strInfo"],
+		["windEffectInfo", "windEffectInfo"],
+		["Effect", "Effect"]
+	]);
+	/** @type {Map<string, object|null>} completed per-map EffectTool tables */
+	mapTables = /* @__PURE__ */ new Map();
+	/** @type {Map<string, Promise<boolean>>} in-flight loads per map */
+	pendingLoads = /* @__PURE__ */ new Map();
+	loadGeneration = 0;
+	f32$4 = Math.fround;
+	EXTRACT_EFFECT_TOOL_LUA = String.raw`
+	local function escape_str(str)
+		return (str:gsub(".", function(c)
+			local b = c:byte()
+			if b == 92 then
+				return "\\\\"
+			elseif b == 34 then
+				return "\\\""
+			elseif b < 32 or b >= 127 then
+				return string.format("\\u%04x", b)
+			end
+			return c
+		end))
+	end
+
+	local function to_json(value)
+		local t = type(value)
+		if t == "boolean" then
+			return tostring(value)
+		elseif t == "number" then
+			if value ~= value or value == math.huge or value == -math.huge then
+				return "null"
+			end
+			return tostring(value)
+		elseif t == "string" then
+			return "\"" .. escape_str(value) .. "\""
+		elseif t == "table" then
+			local is_array = true
+			local count, highest = 0, 0
+			for k, _ in pairs(value) do
+				if type(k) ~= "number" or k < 1 or k % 1 ~= 0 then
+					is_array = false
+					break
+				end
+				count = count + 1
+				if k > highest then
+					highest = k
+				end
+			end
+			is_array = is_array and count == highest and count > 0
+
+			local parts = {}
+			if is_array then
+				for i = 1, highest do
+					local vt = type(value[i])
+					if vt == "boolean" or vt == "number" or vt == "string" or vt == "table" then
+						parts[#parts + 1] = to_json(value[i])
+					else
+						parts[#parts + 1] = "null"
+					end
+				end
+				return "[" .. table.concat(parts, ",") .. "]"
+			else
+				for k, v in pairs(value) do
+					local kt = type(k)
+					if kt == "string" or kt == "number" then
+						local vt = type(v)
+						if vt == "boolean" or vt == "number" or vt == "string" or vt == "table" then
+							parts[#parts + 1] = "\"" .. escape_str(tostring(k)) .. "\":" .. to_json(v)
+						end
+					end
+				end
+				return "{" .. table.concat(parts, ",") .. "}"
+			end
+		else
+			return "null"
+		end
+	end
+
+	local function serialize_entry_map(tbl)
+		if type(tbl) ~= "table" then
+			return "null"
+		end
+		local parts = {}
+		for k, v in pairs(tbl) do
+			local kt = type(k)
+			if (kt == "number" or kt == "string") and type(v) == "table" then
+				parts[#parts + 1] = "\"" .. escape_str(tostring(k)) .. "\":" .. to_json(v)
+			end
+		end
+		return "{" .. table.concat(parts, ",") .. "}"
+	end
+
+	local ev = _G[prefix .. "effect_version"]
+	local eiv = _G[prefix .. "emitterInfo_version"]
+	local payload = "{"
+		.. "\"effectVersion\":" .. (type(ev) == "number" and to_json(ev) or "null") .. ","
+		.. "\"emitterInfoVersion\":" .. (type(eiv) == "number" and to_json(eiv) or "null") .. ","
+		.. "\"emitterInfo\":" .. serialize_entry_map(_G[prefix .. "emitterInfo"]) .. ","
+		.. "\"magicfloorInfo\":" .. serialize_entry_map(_G[prefix .. "magicfloorInfo"]) .. ","
+		.. "\"evilsPawInfo\":" .. serialize_entry_map(_G[prefix .. "evilsPawInfo"]) .. ","
+		.. "\"animatedEmitterInfo\":" .. serialize_entry_map(_G[prefix .. "animatedEmitterInfo"]) .. ","
+		.. "\"ez2strInfo\":" .. serialize_entry_map(_G[prefix .. "ez2strInfo"]) .. ","
+		.. "\"windEffectInfo\":" .. serialize_entry_map(_G[prefix .. "windEffectInfo"]) .. ","
+		.. "\"Effect\":" .. serialize_entry_map(_G[prefix .. "Effect"])
+		.. "}"
+	__extractEffectToolData(payload)
+`;
+	Object.freeze({
+		effect_version: "effectVersion",
+		emitterInfo_version: "emitterInfoVersion",
+		emitterInfo: "emitterInfo",
+		magicfloorInfo: "magicfloorInfo",
+		evilsPawInfo: "evilsPawInfo",
+		animatedEmitterInfo: "animatedEmitterInfo",
+		ez2strInfo: "ez2strInfo",
+		windEffectInfo: "windEffectInfo",
+		Effect: "Effect"
+	});
+}));
+// src/Renderer/Effects/RagEffect/EffectTool.js
+function applyEmitterEntry(effect, entry, includeEmitterExtras) {
+	if (entry.maxcount !== void 0) effect.SetCount(entry.maxcount);
+	if (entry.dir1) {
+		effect.velocityMin.x = entry.dir1[0];
+		effect.velocityMin.y = entry.dir1[1];
+		effect.velocityMin.z = entry.dir1[2];
+	}
+	if (entry.dir2) {
+		effect.velocityMax.x = entry.dir2[0];
+		effect.velocityMax.y = entry.dir2[1];
+		effect.velocityMax.z = entry.dir2[2];
+	}
+	if (entry.gravity) {
+		effect.acceleration.x = entry.gravity[0];
+		effect.acceleration.y = entry.gravity[1];
+		effect.acceleration.z = entry.gravity[2];
+	}
+	if (entry.radius) {
+		effect.spread.x = entry.radius[0];
+		effect.spread.y = entry.radius[1];
+		effect.spread.z = entry.radius[2];
+	}
+	if (entry.color) {
+		effect.red = Math.min(entry.color[0], 255);
+		effect.green = Math.min(entry.color[1], 255);
+		effect.blue = Math.min(entry.color[2], 255);
+		effect.alpha = Math.min(entry.color[3], 255);
+	}
+	if (entry.rate) {
+		effect.rateMin = entry.rate[0];
+		effect.rateMax = entry.rate[1];
+	}
+	if (entry.size) {
+		effect.scaleMin = entry.size[0];
+		effect.scaleMax = entry.size[1];
+	}
+	if (entry.life) {
+		effect.lifeMin = entry.life[0];
+		effect.lifeMax = entry.life[1];
+	}
+	if (entry.texture !== void 0) effect.SetTexture(entry.texture);
+	if (entry.speed !== void 0) effect.SetParticleSpeed(entry.speed);
+	if (entry.srcmode !== void 0) effect.sourceBlend = entry.srcmode;
+	if (entry.destmode !== void 0) effect.destinationBlend = entry.destmode;
+	if (entry.zenable !== void 0) effect.depth = entry.zenable !== 0 ? 1 : 0;
+	if (includeEmitterExtras) {
+		if (entry.billboardOff !== void 0) effect.billboard = entry.billboardOff !== 0 ? 1 : 0;
+		if (entry.rotateAngle) {
+			effect.rotation[0] = entry.rotateAngle[0];
+			effect.rotation[1] = entry.rotateAngle[1];
+			effect.rotation[2] = entry.rotateAngle[2];
+		}
+		if (entry.eternity !== void 0) effect.fixedAlpha = entry.eternity === 1 ? 1 : 0;
+		if (entry.scale) {
+			effect.width = entry.scale[0];
+			effect.height = entry.scale[1];
+		}
+	}
+	effect.ResetParticles();
+}
+function applyFloorEntry(effect, entry) {
+	if (entry.area !== void 0) effect.areaSize = entry.area;
+	if (entry.size2 !== void 0) effect.scaleParameter = entry.size2;
+	if (entry.angle !== void 0) effect.baseAngle = entry.angle;
+	if (entry.riseAngle !== void 0) effect.rotationParameter = f32$3(entry.riseAngle);
+	if (entry.alpha !== void 0) effect.baseAlpha = entry.alpha;
+	if (entry.fda !== void 0) effect.fadeAlpha = entry.fda;
+	if (entry.heights) {
+		for (let i = 0; i <= 20; ++i) if (entry.heights[i] !== void 0) effect.heights[i] = entry.heights[i];
+	}
+	effect.ResetParticles();
+}
+function applyEvilsPawEntry(effect, entry) {
+	if (entry.offsetPos) {
+		effect.offset.x = entry.offsetPos[0];
+		effect.offset.y = entry.offsetPos[1];
+		effect.offset.z = entry.offsetPos[2];
+	}
+	if (entry.size !== void 0) effect.size = int$1(entry.size);
+	if (entry.speed !== void 0) effect.frameDelay = int$1(entry.speed);
+	effect.ResetParticles();
+}
+function applyEz2StrEntry(effect, entry) {
+	if (entry.str !== void 0) effect.SetResource(entry.str);
+	if (entry.renderFlag !== void 0) effect.SetFlags(entry.renderFlag);
+	if (entry.scaleRatio !== void 0) effect.SetScale(entry.scaleRatio);
+	if (entry.alphaRatio !== void 0) effect.SetAlpha(entry.alphaRatio >= 1 ? 1 : Math.max(entry.alphaRatio, 0));
+}
+function applyWindEffectEntry(effect, entry) {
+	if (entry.pos) {
+		effect.position[0] = f32$3(entry.pos[0] + mapOrigin.x);
+		effect.position[1] = entry.pos[1];
+		effect.position[2] = f32$3(entry.pos[2] + mapOrigin.z);
+	}
+	if (entry.particleNum !== void 0) effect.ringCount = entry.particleNum & 65535;
+	if (entry.color) {
+		effect.maxAlpha = entry.color[0] & 255;
+		effect.red = entry.color[1] & 255;
+		effect.green = entry.color[2] & 255;
+		effect.blue = entry.color[3] & 255;
+	}
+	if (entry.radius !== void 0) effect.particleScale = entry.radius;
+	if (entry.thickness !== void 0) effect.width = entry.thickness;
+	if (entry.height !== void 0) effect.height = entry.height;
+	if (entry.speed !== void 0) effect.angleSpeed = entry.speed;
+	if (entry.fullAngle !== void 0) effect.arcLength = entry.fullAngle & 65535;
+	if (entry.rotateVector) {
+		effect.rotation.x = entry.rotateVector[0];
+		effect.rotation.y = 0;
+		effect.rotation.z = entry.rotateVector[1];
+	}
+	if (entry.srcMode !== void 0) effect.sourceBlend = entry.srcMode;
+	if (entry.destMode !== void 0) effect.destinationBlend = entry.destMode;
+	if (entry.texture !== void 0) effect.SetTexture(entry.texture);
+	effect.ResetParticles();
+}
+/**
+* Apply the pre-loaded JS EffectTool tables for a map to its indexed effects.
+* Pure JS runtime execution — never touches the Lua VM.
+*
+* @param {string} name map script name (from `mapScriptName`)
+* @param {{x: number, z: number}} [origin] the map's centre in roBrowser's client units
+*/
+function runEffectTool(name, origin) {
+	if (!effectLists.indexed.size || !name) return;
+	mapOrigin.x = origin ? origin.x : 0;
+	mapOrigin.z = origin ? origin.z : 0;
+	const version = getEffectToolVersion(name);
+	if (version === 2) {
+		for (const entry of getEmitterEntries(name)) {
+			const effect = effectLists.At(EF.EF_EMITTER, entry.index);
+			if (effect) applyEmitterEntry(effect, entry, true);
+		}
+		for (const entry of getMagicFloorEntries(name)) {
+			const effect = effectLists.At(EF.EF_MAGIC_FLOOR, entry.index);
+			if (effect) applyFloorEntry(effect, entry);
+		}
+		for (const entry of getEvilsPawEntries(name)) {
+			const effect = effectLists.At(EF.EF_EVILS_PAW, entry.index);
+			if (effect) applyEvilsPawEntry(effect, entry);
+		}
+		for (const entry of getAnimatedEmitterEntries(name)) {
+			const effect = effectLists.At(EF.EF_ANIMATED_EMITTER, entry.index);
+			if (effect) applyEmitterEntry(effect, entry, false);
+		}
+		for (const entry of getEz2StrEntries(name)) {
+			const effect = effectLists.At(EF.EF_NEW_RANGEDATTACK, entry.index);
+			if (effect) applyEz2StrEntry(effect, entry);
+		}
+		for (const entry of getWindEffectEntries(name)) {
+			const effect = effectLists.At(EF.EF_WIND_EFFECT, entry.index);
+			if (effect) applyWindEffectEntry(effect, entry);
+		}
+	} else if (version === 0 || version === 1) {
+		const emitterVersion = getEmitterInfoVersion(name);
+		for (const entry of getEmitterEntries(name, {
+			legacy: true,
+			emitterVersion
+		})) {
+			const effect = effectLists.At(EF.EF_EMITTER, entry.index);
+			if (effect) applyEmitterEntry(effect, entry, false);
+		}
+		for (const entry of getOtherEffectEntries(name)) {
+			const effect = effectLists.At(entry.type, entry.id);
+			if (effect) applyFloorEntry(effect, entry);
+		}
+	}
+}
+var f32$3, int$1, mapOrigin;
 var init_EffectTool = __esmMin((() => {
 	init_ClientEffect();
 	init_RagEffectData();
-	init_LuaRuntime();
-	/** the effect message ids */
-	MSG$1 = {
-		INIT: 0,
-		SPAWNDIR1: 1,
-		SPAWNDIR2: 2,
-		GRAVITY: 3,
-		POS: 4,
-		EMITRADIUS: 5,
-		COLOR: 6,
-		EMITRATE: 7,
-		SIZE: 8,
-		LIFETIME: 9,
-		TEXTURE: 10,
-		SPEED: 11,
-		SRCMODE: 12,
-		DESTMODE: 13,
-		MAXPARTICLE: 14,
-		AREA: 16,
-		ANGLE: 17,
-		RISEANGLE: 18,
-		ALPHA: 19,
-		FDA: 20,
-		HEIGHT0: 21,
-		HEIGHT20: 41,
-		SIZE2: 42,
-		ZENABLE: 43,
-		OFFSET_POS: 44,
-		BILLBOARD_OFF: 45,
-		ROTATE_ANGLE: 46,
-		STR_FILENAME: 47,
-		RENDER_FLAG: 48,
-		SCALE_RATIO: 49,
-		ALPHA_RATIO: 50,
-		ETERNITY: 51,
-		SCALE: 52,
-		NUMBER: 53
-	};
+	init_EffectToolLoader();
+	EFFECT_MSG_ID.MSG_SET_INIT, EFFECT_MSG_ID.MSG_SET_SPAWNDIR1, EFFECT_MSG_ID.MSG_SET_SPAWNDIR2, EFFECT_MSG_ID.MSG_SET_GRAVITY, EFFECT_MSG_ID.MSG_SET_POS, EFFECT_MSG_ID.MSG_SET_EMITRADIUS, EFFECT_MSG_ID.MSG_SET_COLOR, EFFECT_MSG_ID.MSG_SET_EMITRATE, EFFECT_MSG_ID.MSG_SET_SIZE, EFFECT_MSG_ID.MSG_SET_LIFETIME, EFFECT_MSG_ID.MSG_SET_TEXTURE, EFFECT_MSG_ID.MSG_SET_SPEED, EFFECT_MSG_ID.MSG_SET_SRCMODE, EFFECT_MSG_ID.MSG_SET_DESTMODE, EFFECT_MSG_ID.MSG_SET_MAXPARTICLE, EFFECT_MSG_ID.MSG_SET_TYPE, EFFECT_MSG_ID.MSG_SET_AREA, EFFECT_MSG_ID.MSG_SET_ANGLE, EFFECT_MSG_ID.MSG_SET_RISEANGLE, EFFECT_MSG_ID.MSG_SET_ALPHA, EFFECT_MSG_ID.MSG_SET_FDA, EFFECT_MSG_ID.MSG_SET_HEIGHT0, EFFECT_MSG_ID.MSG_SET_HEIGHT20, EFFECT_MSG_ID.MSG_SET_SIZE2, EFFECT_MSG_ID.MSG_SET_ZENABLE, EFFECT_MSG_ID.MSG_SET_OFFSET_POS, EFFECT_MSG_ID.MSG_SET_BILLBOARD_OFF, EFFECT_MSG_ID.MSG_SET_ROTATE_ANGLE, EFFECT_MSG_ID.MSG_SET_STR_FILENAME, EFFECT_MSG_ID.MSG_SET_RENDER_FLAG, EFFECT_MSG_ID.MSG_SET_SCALE_RATIO, EFFECT_MSG_ID.MSG_SET_ALPHA_RATIO, EFFECT_MSG_ID.MSG_SET_ETERNITY, EFFECT_MSG_ID.MSG_SET_SCALE, EFFECT_MSG_ID.MSG_SET_NUMBER;
 	f32$3 = Math.fround;
 	/** static_cast<int>(luaL_checknumber(...)) */
-	int$1 = (value) => Math.trunc(Number(value)) | 0;
-	/** static_cast<float>(luaL_checknumber(...)) */
-	float = (value) => f32$3(Number(value));
-	/**
-	* luaL_checkstring: roBrowser's Lua hands strings over as their bytes; the effects name files as the
-	* client does, a char a byte (as BinaryReader's readBinaryString reads a .str's texture names)
-	*/
-	text = (value) => {
-		if (value instanceof Uint8Array) {
-			let result = "";
-			for (const byte of value) result += String.fromCharCode(byte);
-			return result;
-		}
-		return String(value);
+	int$1 = (value) => {
+		const num = Number(value);
+		return Number.isFinite(num) ? Math.trunc(num) | 0 : 0;
 	};
 	/**
 	* The client's map point (0, 0, 0), the RSW's centre, in roBrowser's client units (toClientUnits: the
@@ -373022,139 +373589,6 @@ var init_EffectTool = __esmMin((() => {
 		x: 0,
 		z: 0
 	};
-	/** the C functions the client registers for the EffectTool scripts */
-	EFFECT_TOOL_FUNCTIONS = {
-		SetEmitterInfo(index, key, ...a) {
-			const effect = effectLists.At(EF.EF_EMITTER, int$1(index));
-			if (!effect) return;
-			key = int$1(key);
-			if (setEmitterCommon(effect, key, a)) return;
-			switch (key) {
-				case MSG$1.BILLBOARD_OFF:
-					effect.billboard = int$1(a[0]) !== 0 ? 1 : 0;
-					break;
-				case MSG$1.ROTATE_ANGLE:
-					effect.rotation[0] = float(a[0]);
-					effect.rotation[1] = float(a[1]);
-					effect.rotation[2] = float(a[2]);
-					break;
-				case MSG$1.ETERNITY:
-					effect.fixedAlpha = int$1(a[0]) === 1 ? 1 : 0;
-					break;
-				case MSG$1.SCALE:
-					effect.width = float(a[0]);
-					effect.height = float(a[1]);
-			}
-		},
-		SetAnimatedEmitterInfo(index, key, ...a) {
-			const effect = effectLists.At(EF.EF_ANIMATED_EMITTER, int$1(index));
-			if (effect) setEmitterCommon(effect, int$1(key), a);
-		},
-		SetMagicFloorInfo(index, key, ...a) {
-			const effect = effectLists.At(EF.EF_MAGIC_FLOOR, int$1(index));
-			if (effect) setFloor(effect, int$1(key), a);
-		},
-		SetOtherEffectInfo(id, index, key, ...a) {
-			const effect = effectLists.At(int$1(id), int$1(index));
-			if (effect) setFloor(effect, int$1(key), a);
-		},
-		SetEvilsPawInfo(index, key, ...a) {
-			const effect = effectLists.At(EF.EF_EVILS_PAW, int$1(index));
-			if (!effect) return;
-			switch (int$1(key)) {
-				case MSG$1.INIT:
-					effect.ResetParticles();
-					break;
-				case MSG$1.OFFSET_POS:
-					effect.offset.x = float(a[0]);
-					effect.offset.y = float(a[1]);
-					effect.offset.z = float(a[2]);
-					break;
-				case MSG$1.SIZE:
-					effect.size = int$1(float(a[0]));
-					break;
-				case MSG$1.SPEED: effect.frameDelay = int$1(float(a[0]));
-			}
-		},
-		/** a map's EF_NEW_RANGEDATTACK (CEZ2STRScreenEffect): its .str, flags, scale and alpha (ba_bath's splashes) */
-		SetEZ2STRInfo(index, key, ...a) {
-			const effect = effectLists.At(EF.EF_NEW_RANGEDATTACK, int$1(index));
-			if (!effect) return;
-			switch (int$1(key)) {
-				case MSG$1.STR_FILENAME:
-					effect.SetResource(text(a[0]));
-					break;
-				case MSG$1.RENDER_FLAG:
-					effect.SetFlags(Math.trunc(Number(a[0])) >>> 0);
-					break;
-				case MSG$1.SCALE_RATIO:
-					effect.SetScale(float(a[0]));
-					break;
-				case MSG$1.ALPHA_RATIO: {
-					const value = float(a[0]);
-					effect.SetAlpha(value >= 1 ? 1 : Math.max(value, 0));
-					break;
-				}
-			}
-		},
-		SetWindEffectInfo(index, key, ...a) {
-			const effect = effectLists.At(EF.EF_WIND_EFFECT, int$1(index));
-			if (!effect) return;
-			switch (int$1(key)) {
-				case MSG$1.INIT:
-					effect.ResetParticles();
-					break;
-				case MSG$1.POS:
-					effect.position[0] = f32$3(float(a[0]) + mapOrigin.x);
-					effect.position[1] = float(a[1]);
-					effect.position[2] = f32$3(float(a[2]) + mapOrigin.z);
-					break;
-				case MSG$1.NUMBER:
-					effect.ringCount = int$1(a[0]) & 65535;
-					break;
-				case MSG$1.COLOR:
-					effect.maxAlpha = int$1(a[0]) & 255;
-					effect.red = int$1(a[1]) & 255;
-					effect.green = int$1(a[2]) & 255;
-					effect.blue = int$1(a[3]) & 255;
-					break;
-				case MSG$1.SIZE:
-					effect.particleScale = float(a[0]);
-					break;
-				case MSG$1.RISEANGLE:
-					effect.width = float(a[0]);
-					break;
-				case MSG$1.HEIGHT0:
-					effect.height = float(a[0]);
-					break;
-				case MSG$1.SPEED:
-					effect.angleSpeed = float(a[0]);
-					break;
-				case MSG$1.FDA:
-					effect.arcLength = int$1(a[0]) & 65535;
-					break;
-				case MSG$1.ROTATE_ANGLE:
-					effect.rotation.x = float(a[0]);
-					effect.rotation.y = 0;
-					effect.rotation.z = float(a[1]);
-					break;
-				case MSG$1.SRCMODE:
-					effect.sourceBlend = int$1(a[0]);
-					break;
-				case MSG$1.DESTMODE:
-					effect.destinationBlend = int$1(a[0]);
-					break;
-				case MSG$1.TEXTURE: effect.SetTexture(text(a[0]));
-			}
-		}
-	};
-	SCRIPT_DIR = "data/luafiles514/lua files/effecttool/";
-	/** the hotkey script loads these at the start */
-	BASE_SCRIPTS = [
-		"effectmsgid",
-		"effectfunc",
-		"EffectToolUtil_ver_2"
-	];
 }));
 // src/Renderer/Effects/Emitter/MapGlow.js
 var f$13, DEFAULT_DISTANCE, SETTLING_TICKS, KINDS$6, MapGlowAura, MapGlow;
@@ -376918,12 +377352,6 @@ function add(mapEffect) {
 	mapEffect.kind = clientKind(mapEffect.id);
 	if (mapEffect.kind === "RAG") mapEffect.maker = makeMaker(mapEffect);
 }
-function effectTool() {
-	if (!_effectTool) _effectTool = createEffectToolScript((file) => new Promise((resolve) => {
-		Client.loadFile(file, resolve, () => resolve(null));
-	}));
-	return _effectTool;
-}
 /**
 * Whether the map's EffectTool script can run. The client has it at once and configures its emitters
 * as soon as they are spawned: here they wait for it, so that they never show the class's defaults.
@@ -376933,12 +377361,10 @@ function mapScriptReady() {
 	if (!_mapScript || _mapScript.name !== name) {
 		const state = {
 			name,
-			ready: false,
-			script: null
+			ready: false
 		};
 		_mapScript = state;
-		effectTool().then((script) => script.load(name).then(() => script)).then((script) => {
-			state.script = script;
+		loadEffectTool(name).then(() => {
 			state.ready = true;
 		}, (error) => {
 			console.error("[Effects] no EffectTool script for", name, error);
@@ -376970,7 +377396,7 @@ function spawnClientEffects() {
 			const effect = liveEffect(mapEffect);
 			if (effect) effectLists.Index(effect);
 		}
-		if (_mapScript.script) _mapScript.script.run(_mapScript.name, _origin);
+		if (_mapScript) runEffectTool(_mapScript.name, _origin);
 	}
 }
 /**
@@ -377115,7 +377541,7 @@ function setOrigin(width, height) {
 	_origin.x = width * 5;
 	_origin.z = height * 5;
 }
-var vec3$2, _list$1, _origin, MAKER_RANGE, MAX_CATCH_UP, _effectTool, _mapScript, Effects_default;
+var vec3$2, _list$1, _origin, MAKER_RANGE, MAX_CATCH_UP, _mapScript, Effects_default;
 var init_Effects = __esmMin((() => {
 	init_gl_matrix();
 	init_EffectManager();
@@ -377127,7 +377553,6 @@ var init_Effects = __esmMin((() => {
 	init_RagEffectData();
 	init_ClientEffect();
 	init_EffectTool();
-	init_Client();
 	init_MapRenderer();
 	init_MapEmitter();
 	init_MapAnimatedEmitter();
@@ -377169,9 +377594,7 @@ var init_Effects = __esmMin((() => {
 	MAKER_RANGE = 130;
 	/** ticks caught up at most after a stall (hidden tab) */
 	MAX_CATCH_UP = 30;
-	/** the Lua the EffectTool scripts run in (the client's hotkey script): made once */
-	_effectTool = null;
-	/** the current map's EffectTool script: { name, ready, script } */
+	/** the current map's EffectTool script: { name, ready } */
 	_mapScript = null;
 	Effects_default = {
 		add,
@@ -447155,6 +447578,7 @@ function createDBServices(DB) {
 				signBoards.resetSignBoardData();
 				resetMapSkyData();
 				resetHatEffectInfo();
+				resetEffectTool();
 				ExternalSettings.reset();
 				TipBoxManager.reset();
 				AdventureGuideManager.reset();
@@ -447264,6 +447688,7 @@ var init_DBServices = __esmMin((() => {
 	init_Ez2EffectMerge();
 	init_Ez2EffectData();
 	init_HatEffectLoader();
+	init_EffectToolLoader();
 	init_WeatherEffect();
 	init_PrivateAirship$3();
 	init_ExternalSettings();
