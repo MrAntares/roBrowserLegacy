@@ -1,0 +1,170 @@
+:host {
+	display: block;
+	width: 197px;
+	height: 138px;
+}
+
+.ui-component-root {
+	width: 100%;
+	height: 100%;
+}
+
+#ReplayControl {
+	position: relative;
+	width: 197px;
+	height: 138px;
+	background-color: #f3f5fa;
+	border: 1px solid #7f8ca6;
+	border-radius: 3px;
+	box-sizing: border-box;
+	font-size: 11px;
+	color: #3a4a7a;
+	user-select: none;
+	overflow: hidden;
+}
+
+#ReplayControl.has-bmp {
+	background-color: transparent;
+	border: none;
+	border-radius: 0;
+	background-repeat: no-repeat;
+}
+
+#ReplayControl .titlebar {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 20px;
+	cursor: move;
+	display: flex;
+	align-items: center;
+	padding-left: 8px;
+	box-sizing: border-box;
+	background-color: #dce3f2;
+	border-bottom: 1px solid #b8c2d8;
+	font-weight: bold;
+	color: #2f3b59;
+}
+
+#ReplayControl.has-bmp .titlebar {
+	background-color: transparent;
+	border-bottom: none;
+}
+
+#ReplayControl.has-bmp .titlebar .title-fallback {
+	display: none;
+}
+
+#ReplayControl .info {
+	position: absolute;
+	left: 8px;
+	width: 181px;
+	height: 14px;
+	line-height: 14px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: #6464c8;
+	pointer-events: none;
+}
+
+#ReplayControl .info.time {
+	top: 26px;
+}
+
+#ReplayControl .info.speed {
+	top: 40px;
+}
+
+#ReplayControl .info.location {
+	top: 54px;
+}
+
+#ReplayControl .progress {
+	position: absolute;
+	left: 5px;
+	top: 72px;
+	width: 188px;
+	height: 11px;
+	background-color: #d6dce8;
+	border: 1px solid #8c98b0;
+	box-sizing: border-box;
+	overflow: hidden;
+}
+
+#ReplayControl .progress-fill {
+	width: 0%;
+	height: 100%;
+	background-color: #4f78d8;
+}
+
+#ReplayControl .btn {
+	position: absolute;
+	padding: 0;
+	margin: 0;
+	border: 1px solid #8c98b0;
+	border-radius: 2px;
+	background-color: #e6ebf5;
+	color: #2f3b59;
+	font-size: 12px;
+	font-weight: bold;
+	line-height: 1;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+#ReplayControl .btn:hover {
+	background-color: #d4ddf0;
+}
+
+#ReplayControl .btn:active {
+	background-color: #c2cfe8;
+}
+
+#ReplayControl .btn.has-bmp {
+	border: none;
+	border-radius: 0;
+	background-color: transparent;
+	background-repeat: no-repeat;
+	color: transparent;
+	font-size: 0;
+}
+
+#ReplayControl .btn.play,
+#ReplayControl .btn.pause {
+	left: 5px;
+	top: 89px;
+	width: 42px;
+	height: 42px;
+}
+
+#ReplayControl .btn.speed-up {
+	left: 53px;
+	top: 89px;
+	width: 42px;
+	height: 20px;
+}
+
+#ReplayControl .btn.speed-down {
+	left: 53px;
+	top: 111px;
+	width: 42px;
+	height: 20px;
+}
+
+#ReplayControl .btn.restart {
+	left: 101px;
+	top: 89px;
+	width: 42px;
+	height: 42px;
+}
+
+#ReplayControl .btn.exit {
+	left: 149px;
+	top: 89px;
+	width: 42px;
+	height: 42px;
+}

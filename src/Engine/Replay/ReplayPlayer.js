@@ -14,12 +14,16 @@ import Network from 'Network/NetworkManager.js';
 import MapRenderer from 'Renderer/MapRenderer.js';
 import Session from 'Engine/SessionStorage.js';
 import MapEngine from 'Engine/MapEngine.js';
+import GuildEngine from 'Engine/MapEngine/Guild.js';
 import Player from 'Renderer/Entity/Player.js';
+import Entity from 'Renderer/Entity/Entity.js';
 import BasicInfo from 'UI/Components/BasicInfo/BasicInfo.js';
 import WinStats from 'UI/Components/WinStats/WinStats.js';
 import Inventory from 'UI/Components/Inventory/Inventory.js';
+import PlayerViewEquip from 'UI/Components/PlayerViewEquip/PlayerViewEquip.js';
 import CartItems from 'UI/Components/CartItems/CartItems.js';
 import ShortCut from 'UI/Components/ShortCut/ShortCut.js';
+import QuickSlot from 'UI/Components/QuickSlot/QuickSlot.js';
 import Storage from 'UI/Components/Storage/Storage.js';
 import PartyFriends from 'UI/Components/PartyFriends/PartyFriends.js';
 import Quest from 'UI/Components/Quest/Quest.js';
@@ -27,15 +31,59 @@ import HomunInformations from 'UI/Components/HomunInformations/HomunInformations
 import MercenaryInformations from 'UI/Components/MercenaryInformations/MercenaryInformations.js';
 import PetInformations from 'UI/Components/PetInformations/PetInformations.js';
 import Navigation from 'UI/Components/Navigation/Navigation.js';
-import ItemInfo from 'UI/Components/ItemInfo/ItemInfo.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
-import BGM from 'Audio/BGM.js';
+import ReplayControl from 'UI/Components/ReplayControl/ReplayControl.js';
 import EntityManager from 'Renderer/EntityManager.js';
 import UIManager from 'UI/UIManager.js';
 import BinaryReader, { SEEK_SET } from 'Utils/BinaryReader.js';
-import { ReplayState, replayLog, ReplayEventSubOpCode, WindowIdToComponent } from 'Engine/Replay/ReplayTypes.js';
+import {
+	ReplayState,
+	ReplaySpeedRate,
+	replayLog,
+	ReplayEventSubOpCode,
+	WindowIdToComponent
+} from 'Engine/Replay/ReplayTypes.js';
 import ReplayParser from './ReplayParser.js';
 import ReplaySocket from './ReplaySocket.js';
+
+const _euckrDecoder = new TextDecoder('euc-kr');
+
+function readFixedEucKr(reader, byteLength) {
+	const bytes = new Uint8Array(byteLength);
+	for (let i = 0; i < byteLength; i++) {
+		bytes[i] = reader.readUByte();
+	}
+	let len = 0;
+	while (len < bytes.length && bytes[len] !== 0) {
+		len++;
+	}
+	return _euckrDecoder.decode(bytes.subarray(0, len));
+}
+
+function readRestEucKr(reader, byteLength) {
+	if (byteLength <= 0) {
+		return '';
+	}
+	return readFixedEucKr(reader, byteLength);
+}
+
+/**
+ * Synthesize a 29-byte PACKET.ZC.MSG_STATE_CHANGE4 (0x0983) packet.
+ */
+function buildStateChange4Packet(statusId, aid, state = 1, totalMs = 0, remainMs = 0, vals = [0, 0, 0]) {
+	const pkt = new Uint8Array(29);
+	const view = new DataView(pkt.buffer);
+	view.setUint16(0, 0x0983, true);
+	view.setInt16(2, statusId, true);
+	view.setUint32(4, aid >>> 0, true);
+	view.setUint8(8, state ? 1 : 0);
+	view.setUint32(9, totalMs >>> 0, true);
+	view.setUint32(13, remainMs >>> 0, true);
+	view.setInt32(17, vals[0] || 0, true);
+	view.setInt32(21, vals[1] || 0, true);
+	view.setInt32(25, vals[2] || 0, true);
+	return pkt;
+}
 
 export default class ReplayPlayer {
 	constructor() {
@@ -61,21 +109,22 @@ export default class ReplayPlayer {
 		this._elementalBuffer = null;
 		this._statusBuffer = null;
 		this._efstListBuffer = [];
-		this._hotkeysBuffer = [];
+		this._hotkeysBuffer = null;
 		this._questsBuffer = null;
 		this._groupAndFriendsBuffer = null;
 		this._memorialDungeonBuffer = null;
 		this._entryQueueBuffer = null;
+		this._shopsBuffer = null;
 		this._navigationBuffer = null;
-		this._actorNamesBuffer = null;
+		this._nameCardBuffer = null;
 		this._openWindowsBuffer = [];
 		this._windowDragAll = null;
-		this._initialBuffer = []; // Array of { type, typeName, chunks }
-		this._packetStreamBuffer = []; // Array of { id, time, length, data, packetId }
+		this._standingPcs = [];
+		this._actorStatusChanges = [];
+		this._initialBuffer = [];
+		this._packetStreamBuffer = [];
 
 		// Playback cursors
-		this._initialGroupIndex = 0;
-		this._initialChunkIndex = 0;
 		this._streamChunkIndex = 0;
 		this._firstStreamTime = 0;
 		this._logicalTime = 0;
@@ -83,9 +132,6 @@ export default class ReplayPlayer {
 		// Bound tick handler
 		this._onTick = this.tick.bind(this);
 		this._animate = false;
-
-		// DB retry counter
-		this._retryCount = 0;
 	}
 
 	async load(file) {
@@ -104,23 +150,24 @@ export default class ReplayPlayer {
 		this._elementalBuffer = result.elementalBuffer;
 		this._statusBuffer = result.statusBuffer;
 		this._efstListBuffer = result.efstListBuffer || [];
-		this._hotkeysBuffer = result.hotkeysBuffer || [];
+		this._hotkeysBuffer = result.hotkeysBuffer || null;
 		this._questsBuffer = result.questsBuffer || null;
 		this._groupAndFriendsBuffer = result.groupAndFriendsBuffer || null;
 		this._memorialDungeonBuffer = result.memorialDungeonBuffer || null;
 		this._entryQueueBuffer = result.entryQueueBuffer || null;
+		this._shopsBuffer = result.shopsBuffer || null;
 		this._navigationBuffer = result.navigationBuffer || null;
-		this._actorNamesBuffer = result.actorNamesBuffer || null;
+		this._nameCardBuffer = result.nameCardBuffer || result.actorNamesBuffer || null;
 		this._openWindowsBuffer = result.openWindowsBuffer || [];
-		this._windowDragAll = result.windowDragAll;
+		this._windowDragAll = result.windowDragAllBuffer;
+		this._standingPcs = result.standingPcs || [];
+		this._actorStatusChanges = result.actorStatusChanges || [];
 		this._initialBuffer = result.initialBuffer;
 		this._packetStreamBuffer = result.packetStreamBuffer;
 		this.durationMs = result.durationMs || 0;
 
 		this._setState(ReplayState.IDLE);
 
-		// Nothing to play back: report it here so the caller can tell the user,
-		// instead of loading the map and reporting a completed playback
 		if (this._packetStreamBuffer.length === 0) {
 			throw new Error('The replay contains no recorded packets, the file is truncated or corrupt.');
 		}
@@ -132,11 +179,11 @@ export default class ReplayPlayer {
 			throw new Error('No replay loaded');
 		}
 
-		// Reset cursors
-		this._initialGroupIndex = 0;
-		this._initialChunkIndex = 0;
+		// Reset cursors (start paused so user presses Play to begin stream playback)
 		this._streamChunkIndex = 0;
-		this.playing = true;
+		this._firstStreamTime = 0;
+		this._logicalTime = 0;
+		this.playing = false;
 		this.startTime = 0;
 		this.lastTickTime = Date.now();
 
@@ -153,20 +200,76 @@ export default class ReplayPlayer {
 	}
 
 	pause() {
+		if (!this.playing) {
+			return;
+		}
 		this.playing = false;
+		this._updateControlUI();
 	}
 
 	resume() {
+		if (this._state === ReplayState.REPLAY_FINISHED) {
+			this.restart();
+			return;
+		}
+		if (this.playing) {
+			return;
+		}
 		this.playing = true;
 		this._syncTimeOrigin();
+		this._updateControlUI();
+	}
+
+	togglePlay() {
+		if (this.playing) {
+			this.pause();
+		} else {
+			this.resume();
+		}
+	}
+
+	increaseSpeed() {
+		const idx = ReplaySpeedRate.indexOf(this.speed);
+		const nextIdx = idx === -1 ? ReplaySpeedRate.indexOf(1.0) : Math.min(ReplaySpeedRate.length - 1, idx + 1);
+		this.setSpeed(ReplaySpeedRate[nextIdx]);
+	}
+
+	decreaseSpeed() {
+		const idx = ReplaySpeedRate.indexOf(this.speed);
+		const prevIdx = idx === -1 ? ReplaySpeedRate.indexOf(1.0) : Math.max(0, idx - 1);
+		this.setSpeed(ReplaySpeedRate[prevIdx]);
+	}
+
+	setSpeed(speed) {
+		this.speed = speed;
+		this._syncTimeOrigin();
+		this._updateControlUI();
+	}
+
+	restart() {
+		this.stop();
+		if (typeof MapEngine.cleanForReplayRestart === 'function') {
+			MapEngine.cleanForReplayRestart();
+		}
+		this.speed = 1.0;
+		this.start();
+	}
+
+	exit() {
+		this.stop();
+		if (typeof MapEngine.exit === 'function') {
+			MapEngine.exit();
+		}
 	}
 
 	stop() {
 		this.playing = false;
 		this._animate = false;
-		// the recorded destination goes with the replay
 		if (typeof Navigation?.setTargetCoordinatesText === 'function') {
 			Navigation.setTargetCoordinatesText();
+		}
+		if (ReplayControl && ReplayControl.__loaded) {
+			ReplayControl.remove();
 		}
 		Network.setSocketFactory(null);
 
@@ -179,11 +282,6 @@ export default class ReplayPlayer {
 		if (this._state !== ReplayState.REPLAY_FINISHED) {
 			this._setState(ReplayState.IDLE);
 		}
-	}
-
-	setSpeed(speed) {
-		this.speed = speed;
-		this._syncTimeOrigin();
 	}
 
 	/**
@@ -200,6 +298,35 @@ export default class ReplayPlayer {
 		this._state = newState;
 	}
 
+	_mountControlUI() {
+		ReplayControl.onTogglePlay = () => this.togglePlay();
+		ReplayControl.onSpeedUp = () => this.increaseSpeed();
+		ReplayControl.onSpeedDown = () => this.decreaseSpeed();
+		ReplayControl.onRestart = () => this.restart();
+		ReplayControl.onExit = () => this.exit();
+
+		if (!ReplayControl.__active || !ReplayControl._host?.parentNode) {
+			ReplayControl.append();
+		} else if (typeof ReplayControl.focus === 'function') {
+			ReplayControl.focus();
+		}
+		this._updateControlUI();
+	}
+
+	_updateControlUI() {
+		if (!ReplayControl.__loaded) {
+			return;
+		}
+		const elapsedMs = Math.max(0, (this._logicalTime || 0) - (this._firstStreamTime || 0));
+		ReplayControl.update({
+			elapsedMs: Math.min(elapsedMs, this.durationMs || elapsedMs),
+			durationMs: this.durationMs || 0,
+			speed: this.speed,
+			playing: this.playing,
+			mapName: MapRenderer.currentMap || this._mapName || ''
+		});
+	}
+
 	/**
 	 * Applies session data directly to Session and Session.Entity.
 	 * Called BEFORE MapEngine.init so map name and character are available.
@@ -213,8 +340,6 @@ export default class ReplayPlayer {
 		const aid = s.AID || 0;
 		const gid = s.GID || aid;
 
-		// Reset Session.Entity completely using a new Player instance so no stale data
-		// from previous sessions leaks in, and all Entity methods and prototype properties exist.
 		const playerInitData = {
 			name: charName,
 			sex,
@@ -231,12 +356,12 @@ export default class ReplayPlayer {
 			int: s.int || 1,
 			dex: s.dex || 1,
 			luk: s.luk || 1,
-			str_bonus: s.str_bonus || s.plusStr || 0,
-			agi_bonus: s.agi_bonus || s.plusAgi || 0,
-			vit_bonus: s.vit_bonus || s.plusVit || 0,
-			int_bonus: s.int_bonus || s.plusInt || 0,
-			dex_bonus: s.dex_bonus || s.plusDex || 0,
-			luk_bonus: s.luk_bonus || s.plusLuk || 0,
+			str_bonus: s.str_bonus || 0,
+			agi_bonus: s.agi_bonus || 0,
+			vit_bonus: s.vit_bonus || 0,
+			int_bonus: s.int_bonus || 0,
+			dex_bonus: s.dex_bonus || 0,
+			luk_bonus: s.luk_bonus || 0,
 			money: s.money || 0,
 			weight: s.weight || 0,
 			max_weight: s.max_weight || 0,
@@ -251,6 +376,7 @@ export default class ReplayPlayer {
 			accessory2: s.accessory2 || 0,
 			accessory3: s.accessory3 || 0,
 			robe: s.robe || 0,
+			body: s.bodyCostume || s.bodyStyle || 0,
 			AID: aid,
 			GID: gid
 		};
@@ -262,8 +388,8 @@ export default class ReplayPlayer {
 		Session.zeny = s.money || 0;
 		Session.hasCart = s.hasCart || false;
 		Session.CartNum = s.CartNum || 0;
+		Session.storeTitle = s.storeTitle || '';
 
-		// Pet data in Session
 		if (s.pet && s.pet.aid) {
 			Session.petId = s.pet.aid;
 			Session.pet = s.pet;
@@ -272,7 +398,6 @@ export default class ReplayPlayer {
 			Session.pet = {};
 		}
 
-		// Homunculus data in Session
 		if (s.homun && s.homun.gid) {
 			Session.homunId = s.homun.gid;
 			Session.homun = s.homun;
@@ -281,7 +406,6 @@ export default class ReplayPlayer {
 			Session.homun = {};
 		}
 
-		// Mercenary data in Session
 		if (s.mercenary && (s.mercenary.gid || s.mercenary.GID)) {
 			const mercId = s.mercenary.gid || s.mercenary.GID;
 			Session.mercId = mercId;
@@ -293,7 +417,6 @@ export default class ReplayPlayer {
 			Session.mercenary = {};
 		}
 
-		// Elemental data in Session
 		if (s.elemental && s.elemental.gid) {
 			Session.elementalId = s.elemental.gid;
 			Session.elemental = s.elemental;
@@ -302,24 +425,19 @@ export default class ReplayPlayer {
 			Session.elemental = {};
 		}
 
-		// Replay metadata
-		if (s.tailMagic || s.region !== undefined || s.service !== undefined || s.serverType !== undefined) {
-			Session.replayMeta = {
-				tailMagic: s.tailMagic,
-				region: s.region,
-				service: s.service,
-				serverType: s.serverType,
-				mapType: s.mapType,
-				packetCount: s.packetCount,
-				endFileOffset: s.endFileOffset,
-				saveUiOptions: s.saveUiOptions
-			};
-		}
+		Session.replayMeta = {
+			tailMagic: s.tailMagic,
+			service: s.service,
+			serviceType: s.serviceType,
+			mapPropertyId: s.mapPropertyId,
+			packetCount: s.packetCount,
+			endFileOffset: s.endFileOffset,
+			options: s.options,
+			recordRestricted: s.recordRestricted,
+			showItemSlots: s.showItemSlots
+		};
 
-		// Instantiate player entity
 		Session.Entity = new Player(playerInitData);
-
-		// Synchronize display properties
 		Session.Entity.display.name = charName;
 		Session.Entity.sex = sex;
 		Session.Entity._sex = sex;
@@ -366,6 +484,13 @@ export default class ReplayPlayer {
 		Session.Entity.accessory3 = playerInitData.accessory3;
 		Session.Entity._accessory3 = playerInitData.accessory3;
 		Session.Entity.robe = playerInitData.robe;
+		Session.Entity.body = playerInitData.body;
+
+		if (this._nameCardBuffer?.playerGuildId) {
+			Session.Entity.GUID = this._nameCardBuffer.playerGuildId;
+			Session.Entity.GEmblemVer = this._nameCardBuffer.playerEmblemVersion || 0;
+			Session.hasGuild = true;
+		}
 
 		// Life (HP / SP)
 		const hp = s.hp !== undefined ? s.hp : s.maxHp !== undefined ? s.maxHp : 100;
@@ -378,17 +503,14 @@ export default class ReplayPlayer {
 		Session.Entity.life.sp = sp;
 		Session.Entity.life.sp_max = maxSp;
 
-		// EffectState & Option
 		const option = s.effectState !== undefined ? s.effectState : s.option || 0;
 		Session.Entity.effectState = option;
 		Session.Entity._effectState = option;
 		Session.Entity.option = option;
 
-		// Cart
 		Session.Entity.hasCart = Session.hasCart;
 		Session.Entity.CartNum = Session.CartNum;
 
-		// Initial start coordinates & direction
 		this._mapName = s.mapName || 'prontera.rsw';
 		this._startX = s.startX || 0;
 		this._startY = s.startY || 0;
@@ -409,23 +531,19 @@ export default class ReplayPlayer {
 	_loadMap() {
 		this._setState(ReplayState.LOADING_MAP);
 
-		// ACCEPT_ENTER must be sent after socket connects so MapEngine can call
-		// MapRenderer.setMap() and start the loading sequence.
 		this._acceptEnterSent = false;
-		// Track if map loading has actually started (setMap called)
 		this._mapLoadStarted = false;
 
 		MapEngine.init('127.0.0.1', 6900, this._mapName);
+		this._mountControlUI();
 
-		// Start animation loop
 		this._animate = true;
 		this.lastTickTime = Date.now();
 		this._onTick();
 	}
 
 	/**
-	 * Synthesizes the ZC_ACCEPT_ENTER (0x0073) packet that MapEngine needs
-	 * to register the player entity and trigger the full map initialisation sequence.
+	 * Synthesizes ZC_ACCEPT_ENTER (0x0073) so MapEngine initializes the player entity and map.
 	 */
 	_sendAcceptEnter() {
 		const pkt = new Uint8Array(11);
@@ -444,53 +562,35 @@ export default class ReplayPlayer {
 		this._pushPacket(pkt);
 	}
 
-	/**
-	 * Synthesizes a ZC_MSG_STATE_CHANGE (0x0196) packet for an active EFST buff.
-	 */
-	_sendStateChange(statusId, isOn = true) {
-		const pkt = new Uint8Array(9);
-		const view = new DataView(pkt.buffer);
-		view.setUint16(0, 0x0196, true);
-		view.setUint16(2, statusId, true);
-		view.setUint32(4, Session.AID, true);
-		view.setUint8(8, isOn ? 1 : 0);
-		this._pushPacket(pkt);
-	}
-
 	tick() {
 		if (this._animate) {
 			requestAnimationFrame(this._onTick);
 		}
 
-		if (!this.playing || !this.socket || !this.socket.connected) {
-			this.lastTickTime = Date.now();
+		const now = Date.now();
+		if (!this.socket || !this.socket.connected) {
+			if (this._state === ReplayState.PLAYING_PACKET_STREAM && this.startTime) {
+				this.startTime += now - this.lastTickTime;
+			}
+			this.lastTickTime = now;
 			return;
 		}
 
-		const now = Date.now();
-
 		switch (this._state) {
 			case ReplayState.LOADING_MAP:
-				// Step 1: Send ACCEPT_ENTER as soon as socket connects
 				if (!this._acceptEnterSent) {
-					// Force a full map load, otherwise MapRenderer.setMap() takes the
-					// local teleport path and never toggles `loading`
 					MapRenderer.currentMap = '';
 					this._sendAcceptEnter();
 					this._acceptEnterSent = true;
 					this._mapLoadStarted = false;
 				}
-				// Step 2: Once MapRenderer.loading becomes true, map started loading
 				if (this._acceptEnterSent && MapRenderer.loading) {
 					this._mapLoadStarted = true;
 				}
-				// Step 3: Once MapRenderer.loading becomes false AFTER it was true,
-				// map has fully loaded — transition to initial data
 				if (this._mapLoadStarted && !MapRenderer.loading) {
 					this._mapLoadStarted = false;
 					this._setState(ReplayState.PLAYING_INITIAL_DATA);
 				}
-				// Freeze stream time while map is loading
 				this.startTime += now - this.lastTickTime;
 				this.lastTickTime = now;
 				break;
@@ -506,11 +606,21 @@ export default class ReplayPlayer {
 				this.lastTickTime = now;
 				this._firstStreamTime = this._packetStreamBuffer.length > 0 ? this._packetStreamBuffer[0].time : 0;
 				this._logicalTime = this._firstStreamTime;
+				this._mountControlUI();
 				break;
 
 			case ReplayState.PLAYING_PACKET_STREAM:
+				// Hold packet stream time while paused or during a map transition load
+				if (!this.playing || MapRenderer.loading) {
+					if (this.startTime) {
+						this.startTime += now - this.lastTickTime;
+					}
+					this.lastTickTime = now;
+					break;
+				}
 				this.lastTickTime = now;
 				this._tickPacketStream(now);
+				this._updateControlUI();
 				break;
 
 			default:
@@ -520,8 +630,7 @@ export default class ReplayPlayer {
 	}
 
 	/**
-	 * Drains initial data (InitialPackets → InitialEntities → InitialFloorItems)
-	 * and applies initial Efst buffs, items, and UI stat updates.
+	 * Drains initial data (Entities, FloorItems, GroundSkills) and hydrates Session/UI state.
 	 */
 	_tickInitialData() {
 		for (const group of this._initialBuffer) {
@@ -531,75 +640,165 @@ export default class ReplayPlayer {
 			}
 		}
 
-		// Inject initial buffs (EfstList from Container 18)
-		if (this._efstListBuffer && this._efstListBuffer.length > 0) {
-			for (const efstId of this._efstListBuffer) {
-				this._sendStateChange(efstId, true);
+		// Spawn standing PCs from Section 15 tag 218 (GameModeStoredRecord00DA)
+		this._applyStandingPcs();
+
+		// Apply actor status changes from Section 15 tag 401 (GameModeStoredRecord0191)
+		this._applyActorStatusChanges();
+
+		// Inject active player buffs (Section 18: ActiveSkillEffect 28B records)
+		this._applyActiveSkillEffects();
+
+		// Apply items, switch equip, cart, and storage (Section 8)
+		this._applyItems();
+
+		// Restore companion IDs and UIs (Section 9)
+		this._applyCompanions();
+
+		// Apply hotkeys & quick slots (Section 13)
+		this._applyHotkeys();
+
+		// Apply party & friends (Section 7)
+		this._applyGroupAndFriends();
+
+		// Apply quests & hunts (Section 6)
+		this._applyQuests();
+
+		// Apply name cards & guild emblems (Section 22)
+		this._applyNameCardsAndEmblems();
+
+		// Apply open windows & ReplayOptions visibility (Sections 2 & 19)
+		this._applyOpenWindows();
+
+		// Apply navigation target if active (Section 24)
+		this._applyNavigation();
+
+		// Update BasicInfo and WinStats UI components
+		this._applySessionUI();
+
+		this._setState(ReplayState.INITIAL_DATA_COMPLETE);
+	}
+
+	_applyStandingPcs() {
+		if (!this._standingPcs || this._standingPcs.length === 0) {
+			return;
+		}
+		for (const pc of this._standingPcs) {
+			if (!pc.aid || EntityManager.get(pc.aid)) {
+				continue;
+			}
+			const entity = new Entity();
+			entity.set({
+				objecttype: Entity.TYPE_PC,
+				GID: pc.aid,
+				AID: pc.aid,
+				PosDir: [pc.x, pc.y, 0],
+				job: pc.job,
+				sex: pc.sex,
+				head: pc.head,
+				weapon: pc.weapon,
+				accessory: pc.accessory,
+				accessory2: pc.accessory2,
+				accessory3: pc.accessory3,
+				headpalette: pc.headpalette,
+				bodypalette: pc.bodypalette,
+				Robe: pc.robe,
+				body: pc.bodyCostume || 0,
+				name: pc.name || ''
+			});
+			EntityManager.add(entity);
+		}
+	}
+
+	_applyActorStatusChanges() {
+		if (!this._actorStatusChanges || this._actorStatusChanges.length === 0) {
+			return;
+		}
+		for (const sc of this._actorStatusChanges) {
+			if (!sc.aid || !sc.statusType) {
+				continue;
+			}
+			const pkt = buildStateChange4Packet(sc.statusType, sc.aid, 1, sc.duration, sc.remainingTime, [
+				sc.value1,
+				sc.value2,
+				sc.value3
+			]);
+			this._pushPacket(pkt);
+		}
+	}
+
+	_applyActiveSkillEffects() {
+		if (!this._efstListBuffer || this._efstListBuffer.length === 0) {
+			return;
+		}
+		for (const efst of this._efstListBuffer) {
+			const id = typeof efst === 'number' ? efst : efst.id;
+			if (!id) {
+				continue;
+			}
+			const total = efst.totalDuration || 0;
+			const remain =
+				efst.remainingDuration || (efst.expiration && efst.expiration !== 999999 ? efst.expiration : 0);
+			const vals = [efst.value1 || 0, efst.value2 || 0, efst.value3 || 0];
+			this._pushPacket(buildStateChange4Packet(id, Session.AID, 1, total, remain, vals));
+		}
+	}
+
+	_applyItems() {
+		if (!this._itemsBuffer) {
+			return;
+		}
+		const inventoryUI = Inventory?.getUI ? Inventory : null;
+		if (inventoryUI && typeof inventoryUI.addItem === 'function') {
+			if (inventoryUI.list) {
+				inventoryUI.list.length = 0;
+			}
+			if (inventoryUI.equippedItems) {
+				inventoryUI.equippedItems.length = 0;
+			}
+			if (inventoryUI.equipswitchlist) {
+				inventoryUI.equipswitchlist.length = 0;
+			}
+
+			for (const list of [
+				this._itemsBuffer.inventory,
+				this._itemsBuffer.equipped,
+				this._itemsBuffer.equippedCostume
+			]) {
+				if (list?.length > 0) {
+					for (const item of list) {
+						inventoryUI.addItem(item);
+					}
+				}
 			}
 		}
 
-		// If initial items exist from Container 8, add them using Inventory.addItem
-		if (this._itemsBuffer) {
-			const inventoryUI = Inventory?.getUI ? Inventory : null;
-			if (inventoryUI && typeof inventoryUI.addItem === 'function') {
-				// Clear any previous inventory list entries
-				if (inventoryUI.list) {
-					inventoryUI.list.length = 0;
+		const cartUI = CartItems?.getUI ? CartItems : null;
+		if (cartUI && this._itemsBuffer.cart?.length > 0) {
+			if (typeof cartUI.addItem === 'function') {
+				if (cartUI.list) {
+					cartUI.list.length = 0;
 				}
-				if (inventoryUI.equippedItems) {
-					inventoryUI.equippedItems.length = 0;
+				for (const item of this._itemsBuffer.cart) {
+					cartUI.addItem(item);
 				}
-
-				// 1. Add inventory bag items (WearState = 0)
-				if (this._itemsBuffer.inventory?.length > 0) {
-					for (const item of this._itemsBuffer.inventory) {
-						inventoryUI.addItem(item);
-					}
-				}
-
-				// 2. Add equipped items (WearState > 0) — addItemSub automatically equips them in Equipment window
-				if (this._itemsBuffer.equipped?.length > 0) {
-					for (const item of this._itemsBuffer.equipped) {
-						inventoryUI.addItem(item);
-					}
-				}
-
-				// 3. Add costume / shadow gear (WearState > 0)
-				if (this._itemsBuffer.equippedCostume?.length > 0) {
-					for (const item of this._itemsBuffer.equippedCostume) {
-						inventoryUI.addItem(item);
-					}
-				}
-			}
-
-			// Add cart items
-			const cartUI = CartItems?.getUI ? CartItems : null;
-			if (cartUI && this._itemsBuffer.cart?.length > 0) {
-				if (typeof cartUI.addItem === 'function') {
-					if (cartUI.list) {
-						cartUI.list.length = 0;
-					}
-					for (const item of this._itemsBuffer.cart) {
-						cartUI.addItem(item);
-					}
-				} else if (typeof cartUI.setItems === 'function') {
-					cartUI.setItems(this._itemsBuffer.cart);
-				}
-			}
-
-			// Add storage items
-			const storageUI = Storage?.getUI ? Storage.getUI() || Storage : Storage;
-			if (storageUI && this._itemsBuffer.storage?.length > 0) {
-				if (typeof storageUI.prepare === 'function' && !storageUI.__loaded) {
-					storageUI.prepare();
-				}
-				if (typeof storageUI.setItems === 'function') {
-					storageUI.setItems(this._itemsBuffer.storage);
-				}
+			} else if (typeof cartUI.setItems === 'function') {
+				cartUI.setItems(this._itemsBuffer.cart);
 			}
 		}
 
-		// Restore companion IDs in Session (after onConnectionAccepted reset them)
+		const storageUI = Storage?.getUI ? Storage.getUI() || Storage : Storage;
+		if (storageUI && this._itemsBuffer.storage?.length > 0) {
+			if (typeof storageUI.prepare === 'function' && !storageUI.__loaded) {
+				storageUI.prepare();
+			}
+			if (typeof storageUI.setItems === 'function') {
+				storageUI.setItems(this._itemsBuffer.storage);
+			}
+		}
+	}
+
+	_applyCompanions() {
 		if (this._sessionData?.pet) {
 			const petId = this._sessionData.pet.aid || this._sessionData.pet.AID;
 			if (petId) {
@@ -630,7 +829,6 @@ export default class ReplayPlayer {
 			}
 		}
 
-		// Apply companion UIs
 		if (this._homunBuffer && typeof HomunInformations?.setInformations === 'function') {
 			HomunInformations.setInformations(this._homunBuffer);
 		}
@@ -640,130 +838,253 @@ export default class ReplayPlayer {
 		if (this._petBuffer && typeof PetInformations?.setInformations === 'function') {
 			PetInformations.setInformations(this._petBuffer);
 		}
+	}
 
-		// Apply hotkeys
-		if (this._hotkeysBuffer?.length > 0 && typeof ShortCut?.setList === 'function') {
-			ShortCut.setList(this._hotkeysBuffer);
+	_applyHotkeys() {
+		const slots = this._hotkeysBuffer?.allSlots || this._hotkeysBuffer?.slots || [];
+		if (slots.length === 0) {
+			return;
+		}
+		if (typeof ShortCut?.setList === 'function') {
+			ShortCut.setList(slots);
+		}
+		if (slots.length >= 38 && typeof QuickSlot?.setList === 'function') {
+			QuickSlot.setList(slots);
+		}
+	}
+
+	_applyGroupAndFriends() {
+		if (!this._groupAndFriendsBuffer) {
+			return;
+		}
+		if (this._groupAndFriendsBuffer.groupInfo?.length > 0 && typeof PartyFriends?.setParty === 'function') {
+			PartyFriends.setParty(this._groupAndFriendsBuffer.groupName || '', this._groupAndFriendsBuffer.groupInfo);
+		}
+		if (this._groupAndFriendsBuffer.friendInfo?.length > 0 && typeof PartyFriends?.setFriends === 'function') {
+			PartyFriends.setFriends(this._groupAndFriendsBuffer.friendInfo);
+		}
+	}
+
+	_applyQuests() {
+		const quests = this._questsBuffer?.quests;
+		if (!Array.isArray(quests) || quests.length === 0 || typeof Quest?.setQuestList !== 'function') {
+			return;
 		}
 
-		// Apply party and friends
-		if (this._groupAndFriendsBuffer) {
-			if (this._groupAndFriendsBuffer.groupInfo?.length > 0 && typeof PartyFriends?.setParty === 'function') {
-				PartyFriends.setParty(
-					this._groupAndFriendsBuffer.groupName || '',
-					this._groupAndFriendsBuffer.groupInfo
-				);
-			}
-			if (this._groupAndFriendsBuffer.friendInfo?.length > 0 && typeof PartyFriends?.setFriends === 'function') {
-				PartyFriends.setFriends(this._groupAndFriendsBuffer.friendInfo);
-			}
-		}
-
-		// Apply quests
-		if (this._questsBuffer) {
-			const quests = this._questsBuffer.quests || this._questsBuffer.questInfo;
-			if (Array.isArray(quests) && quests.length > 0 && typeof Quest?.setQuestList === 'function') {
-				const questList = {};
-				for (const q of quests) {
-					const questId = q.questID || q.id || q;
-					const questInfo = DB.getQuestInfo(questId) || {};
-					questList[questId] = {
-						questID: questId,
-						title: questInfo.Title || '',
-						summary: questInfo.Summary || '',
-						description: questInfo.Description || '',
-						icon: questInfo.IconName || 'ico_nq.bmp',
-						npc_spr: questInfo.NpcSpr || null,
-						npc_navi: questInfo.NpcNavi || null,
-						npc_pos_x: questInfo.NpcPosX || null,
-						npc_pos_y: questInfo.NpcPosY || null,
-						reward_item_list: questInfo.RewardItemList || [],
-						reward_exp_base: questInfo.RewardEXP || 0,
-						reward_exp_job: questInfo.RewardJEXP || 0,
-						active: q.active !== undefined ? q.active : q.data?.byteLength > 4 ? q.data[4] !== 0 : true,
-						start_time: 0,
-						end_time: 0,
-						count: 0,
-						hunt_list: []
-					};
-				}
-				Quest.setQuestList(questList);
-			} else if (quests && typeof quests === 'object' && typeof Quest?.setQuestList === 'function') {
-				Quest.setQuestList(quests);
-			}
-		}
-
-		// Pre-populate actor names in EntityManager
-		const actors = this._actorNamesBuffer?.actorNames || this._actorNamesBuffer?.actors;
-		if (actors?.length > 0) {
-			for (const actor of actors) {
-				const entity = EntityManager.get(actor.gid);
-				if (entity?.display) {
-					entity.display.name = actor.name;
-				}
-			}
-		}
-
-		// Open initial windows
-		if (this._openWindowsBuffer?.length > 0) {
-			for (const win of this._openWindowsBuffer) {
-				const compName = WindowIdToComponent[win.windowId];
-				if (compName) {
-					try {
-						const comp = UIManager.getComponent(compName);
-						if (comp) {
-							if (!comp.__active || !comp._host?.parentNode) {
-								comp.append();
-							} else if (typeof comp.ui?.show === 'function') {
-								comp.ui.show();
-							}
-						}
-					} catch (e) {
-						replayLog(`[ReplayPlayer] Error opening window ${compName}:`, e);
+		const questList = {};
+		for (const q of quests) {
+			const questId = q.questID;
+			const questInfo = DB.getQuestInfo(questId) || {};
+			const huntList = {};
+			if (Array.isArray(q.hunt)) {
+				for (const h of q.hunt) {
+					const key = h.huntID || h.mobGID;
+					if (key !== undefined) {
+						huntList[key] = h;
 					}
 				}
 			}
+			questList[questId] = {
+				questID: questId,
+				title: questInfo.Title || '',
+				summary: questInfo.Summary || '',
+				description: questInfo.Description || '',
+				icon: questInfo.IconName || 'ico_nq.bmp',
+				npc_spr: questInfo.NpcSpr || null,
+				npc_navi: questInfo.NpcNavi || null,
+				npc_pos_x: questInfo.NpcPosX || null,
+				npc_pos_y: questInfo.NpcPosY || null,
+				reward_item_list: questInfo.RewardItemList || [],
+				reward_exp_base: questInfo.RewardEXP || 0,
+				reward_exp_job: questInfo.RewardJEXP || 0,
+				active: q.active !== undefined ? q.active : true,
+				start_time: 0,
+				end_time: 0,
+				count: Array.isArray(q.hunt) ? q.hunt.length : 0,
+				hunt_list: huntList
+			};
+		}
+		Quest.setQuestList(questList);
+	}
+
+	_applyNameCardsAndEmblems() {
+		if (!this._nameCardBuffer) {
+			return;
+		}
+		const cards = this._nameCardBuffer.cards || [];
+		for (const card of cards) {
+			const entity = EntityManager.get(card.id);
+			if (!entity?.display) {
+				continue;
+			}
+			if (card.name) {
+				entity.display.name = card.name;
+			}
+			if (card.partyName) {
+				entity.display.party_name = card.partyName;
+			}
+			if (card.guildName) {
+				entity.display.guild_name = card.guildName;
+			}
+			if (typeof entity.display.update === 'function') {
+				entity.display.update(entity.display.STYLE?.DEFAULT ?? 0);
+			}
 		}
 
-		// Apply navigation target if active
-		if (this._navigationBuffer?.isPathActive && typeof Navigation?.setTargetCoordinatesText === 'function') {
+		// Load recorded guild emblems (.ebm filenames encode `<server>_<guildId>_<ver>.ebm` or `<guildId>_<ver>.ebm`)
+		const emblems = this._nameCardBuffer.guildEmblems || [];
+		for (const emb of emblems) {
+			if (!emb.filename || !emb.data?.byteLength) {
+				continue;
+			}
+			const match = emb.filename.match(/(\d+)_(\d+)\.(?:ebm|bmp|gif)$/i);
+			if (match) {
+				const guildId = parseInt(match[1], 10);
+				const version = parseInt(match[2], 10);
+				if (guildId > 0 && typeof GuildEngine?.loadEmblemBuffer === 'function') {
+					GuildEngine.loadEmblemBuffer(guildId, version, emb.data);
+				}
+			}
+		}
+	}
+
+	_applyOpenWindows() {
+		if (this._openWindowsBuffer?.length > 0) {
+			for (const win of this._openWindowsBuffer) {
+				const compName = WindowIdToComponent[win.windowId];
+				if (!compName) {
+					continue;
+				}
+				try {
+					const comp = UIManager.getComponent(compName);
+					if (comp) {
+						if (!comp.__active || !comp._host?.parentNode) {
+							comp.append();
+						} else if (typeof comp.ui?.show === 'function') {
+							comp.ui.show();
+						}
+						if (compName === 'PlayerViewEquip') {
+							this._applyPlayerViewEquip();
+						}
+					}
+				} catch (e) {
+					replayLog(`[ReplayPlayer] Error opening window ${compName}:`, e);
+				}
+			}
+		}
+
+		// Apply ReplayOptions::recordRestricted (ChatWnd visibility)
+		if (this._sessionData?.recordRestricted === false && ChatBox?.ui) {
+			ChatBox.ui.hide();
+		}
+	}
+
+	_applyPlayerViewEquip() {
+		const s = this._sessionData;
+		const viewItems = [
+			...(this._itemsBuffer?.alternateEquipped || []),
+			...(this._itemsBuffer?.alternateCostume || [])
+		];
+		if (!s?.equipViewName && viewItems.length === 0) {
+			return;
+		}
+		if (s?.equipViewName && typeof PlayerViewEquip?.setTitleBar === 'function') {
+			PlayerViewEquip.setTitleBar(s.equipViewName);
+		}
+		const look = s?.equipViewLook;
+		if (Array.isArray(look) && typeof PlayerViewEquip?.setChar2Render === 'function') {
+			PlayerViewEquip.setChar2Render({
+				characterName: s.equipViewName || '',
+				job: look[0] || 0,
+				sex: look[1] || 0,
+				head: look[2] || 0,
+				bodypalette: look[6] || 0,
+				headpalette: look[7] || 0
+			});
+		}
+		if (viewItems.length > 0 && typeof PlayerViewEquip?.setEquipmentData === 'function') {
+			PlayerViewEquip.setEquipmentData(viewItems);
+		}
+	}
+
+	_applyNavigation() {
+		if (!this._navigationBuffer || typeof Navigation?.setTargetCoordinatesText !== 'function') {
+			return;
+		}
+		if (this._navigationBuffer.isPathActive || this._navigationBuffer.drawRoute) {
 			const navX = this._navigationBuffer.endX ?? this._navigationBuffer.x;
 			const navY = this._navigationBuffer.endY ?? this._navigationBuffer.y;
-			if (navX !== undefined && navY !== undefined) {
+			if (navX > 0 && navY > 0) {
 				Navigation.setTargetCoordinatesText(navX, navY);
 			}
 		}
+	}
 
-		// Update UI components with character session values
-		if (Session.Entity) {
-			if (BasicInfo.update) {
-				BasicInfo.update('blvl', Session.Entity.clevel);
-				BasicInfo.update('jlvl', Session.Entity.joblevel);
-				BasicInfo.update('zeny', Session.Entity.money);
-				BasicInfo.update('name', Session.Entity.display.name);
-				BasicInfo.update('job', Session.Entity._job);
-				BasicInfo.update('hp', Session.Entity.life.hp, Session.Entity.life.hp_max);
-				BasicInfo.update('sp', Session.Entity.life.sp, Session.Entity.life.sp_max);
-				BasicInfo.update('weight', Session.Entity.weight, Session.Entity.max_weight);
+	_applySessionUI() {
+		if (!Session.Entity) {
+			return;
+		}
+		const s = this._sessionData;
+
+		if (BasicInfo.update) {
+			BasicInfo.update('blvl', Session.Entity.clevel);
+			BasicInfo.update('jlvl', Session.Entity.joblevel);
+			BasicInfo.update('zeny', Session.Entity.money);
+			BasicInfo.update('name', Session.Entity.display.name);
+			BasicInfo.update('job', Session.Entity._job);
+			BasicInfo.update('hp', Session.Entity.life.hp, Session.Entity.life.hp_max);
+			BasicInfo.update('sp', Session.Entity.life.sp, Session.Entity.life.sp_max);
+			BasicInfo.update('weight', Session.Entity.weight, Session.Entity.max_weight);
+			if (s.exp_next > 0) {
+				BasicInfo.update('bexp', s.exp || 0, s.exp_next);
 			}
-
-			if (WinStats.update) {
-				WinStats.update('str', Session.Entity.str);
-				WinStats.update('agi', Session.Entity.agi);
-				WinStats.update('vit', Session.Entity.vit);
-				WinStats.update('int', Session.Entity.int);
-				WinStats.update('dex', Session.Entity.dex);
-				WinStats.update('luk', Session.Entity.luk);
-				WinStats.update('str2', Session.Entity.str_bonus);
-				WinStats.update('agi2', Session.Entity.agi_bonus);
-				WinStats.update('vit2', Session.Entity.vit_bonus);
-				WinStats.update('int2', Session.Entity.int_bonus);
-				WinStats.update('dex2', Session.Entity.dex_bonus);
-				WinStats.update('luk2', Session.Entity.luk_bonus);
+			if (s.job_exp_next > 0) {
+				BasicInfo.update('jexp', s.job_exp || 0, s.job_exp_next);
 			}
 		}
 
-		this._setState(ReplayState.INITIAL_DATA_COMPLETE);
+		if (WinStats.update) {
+			WinStats.update('str', Session.Entity.str);
+			WinStats.update('agi', Session.Entity.agi);
+			WinStats.update('vit', Session.Entity.vit);
+			WinStats.update('int', Session.Entity.int);
+			WinStats.update('dex', Session.Entity.dex);
+			WinStats.update('luk', Session.Entity.luk);
+			WinStats.update('str2', Session.Entity.str_bonus);
+			WinStats.update('agi2', Session.Entity.agi_bonus);
+			WinStats.update('vit2', Session.Entity.vit_bonus);
+			WinStats.update('int2', Session.Entity.int_bonus);
+			WinStats.update('dex2', Session.Entity.dex_bonus);
+			WinStats.update('luk2', Session.Entity.luk_bonus);
+
+			const optionalUpdates = [
+				['str3', s.strCost],
+				['agi3', s.agiCost],
+				['vit3', s.vitCost],
+				['int3', s.intCost],
+				['dex3', s.dexCost],
+				['luk3', s.lukCost],
+				['statuspoint', s.statusPoint],
+				['atak', s.atk],
+				['atak2', s.refiningPower],
+				['matak', s.minMatk],
+				['matak2', s.maxMatk],
+				['def', s.def],
+				['def2', s.plusDef],
+				['mdef', s.mdef],
+				['mdef2', s.plusMdef],
+				['hit', s.hit],
+				['flee', s.flee],
+				['flee2', s.plusFlee],
+				['critical', s.crit],
+				['aspd', s.aspd]
+			];
+			for (const [key, val] of optionalUpdates) {
+				if (val !== undefined) {
+					WinStats.update(key, val);
+				}
+			}
+		}
 	}
 
 	/**
@@ -782,6 +1103,11 @@ export default class ReplayPlayer {
 					this._pushPacket(chunk.data);
 				}
 				this._streamChunkIndex++;
+
+				// If the packet triggered a map load, yield until MapRenderer finishes loading
+				if (MapRenderer.loading) {
+					break;
+				}
 			} else {
 				break;
 			}
@@ -789,14 +1115,19 @@ export default class ReplayPlayer {
 
 		if (this._streamChunkIndex >= this._packetStreamBuffer.length) {
 			replayLog('[Replay] Replay finished');
+			this.playing = false;
 			this._setState(ReplayState.REPLAY_FINISHED);
-			this.stop();
+			this._updateControlUI();
 		}
 	}
 
 	/**
-	 * Handles synthetic replay events (Opcode 2222 / 0x08AE).
-	 * Format: [packetId: Uint16 (2222), length: Uint16, subOpCode: Uint16, payload...]
+	 * Handles synthetic replay events (ID_CC_REPLAYPACKET = 2222 / 0x08AE).
+	 * Binary layout (GameMode.cpp / UIWindow.cpp):
+	 *   [0..1] packetType: uint16 (0x08AE)
+	 *   [2..3] type:       uint16 (ReplayEventSubOpCode 900..914)
+	 *   [4..5] length:     uint16 (total packet bytes)
+	 *   [6..]  payload
 	 */
 	_handleReplayEvent(data) {
 		if (!data || data.byteLength < 6) {
@@ -804,166 +1135,171 @@ export default class ReplayPlayer {
 		}
 		try {
 			const reader = new BinaryReader(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
-			reader.seek(2, SEEK_SET); // Skip packetId
-			const len = reader.readUShort();
+			reader.seek(2, SEEK_SET); // Skip packetType
 			const subOpCode = reader.readUShort();
+			const len = reader.readUShort();
 			const totalLen = data.byteLength;
 
-			// Header check: declared length must not be less than header or exceed buffer
 			if (len < 6 || len > totalLen) {
 				return;
 			}
 
 			switch (subOpCode) {
-				case ReplayEventSubOpCode.WINDOW_MOVE: {
-					if (totalLen < 12 || len < 12) {
+				case ReplayEventSubOpCode.RESPONSE: {
+					if (len < 26) {
 						return;
 					}
-					const windowId = reader.readUShort();
-					const x = reader.readShort();
-					const y = reader.readShort();
-					const compName = WindowIdToComponent[windowId];
-					if (compName) {
-						try {
-							const comp = UIManager.getComponent(compName);
-							if (comp?.ui) {
-								comp.ui.css({ left: `${x}px`, top: `${y}px` });
-							}
-						} catch (_e) {
-							// Ignored if component not found
-						}
-					}
+					const windowId = reader.readLong();
+					const response = reader.readLong();
+					replayLog(`[ReplayEvent] RESPONSE: win=${windowId}, response=${response}`);
 					break;
 				}
-				case ReplayEventSubOpCode.ITEM_DESC: {
-					if (totalLen < 10 || len < 10) {
+				case ReplayEventSubOpCode.DROP: {
+					if (len < 30) {
 						return;
 					}
-					const itid = reader.readUInt();
-					if (ItemInfo?.setItem) {
-						if (!ItemInfo.__active) {
-							ItemInfo.append();
-						}
-						ItemInfo.setItem({ ITID: itid, IsIdentified: true });
-					}
+					const windowId = reader.readLong();
+					const x = reader.readLong();
+					const y = reader.readLong();
+					const source = reader.readLong();
+					const id = reader.readULong();
+					replayLog(`[ReplayEvent] DROP: win=${windowId}, (${x},${y}), src=${source}, id=${id}`);
 					break;
 				}
-				case ReplayEventSubOpCode.WINDOW_MSG: {
-					if (totalLen < 8 || len < 8) {
+				case ReplayEventSubOpCode.EDIT_TEXTS: {
+					if (len < 10) {
 						return;
 					}
-					const _msgType = reader.readUShort();
-					const msgLen = Math.min(len - 8, totalLen - 8);
-					if (msgLen > 0 && ChatBox?.addText) {
-						const text = reader.readBinaryString(msgLen);
-						ChatBox.addText(text, ChatBox.TYPE_INFO);
-					}
+					const windowId = reader.readLong();
+					replayLog(`[ReplayEvent] EDIT_TEXTS: win=${windowId}`);
 					break;
 				}
-				case ReplayEventSubOpCode.SET_TARGET: {
-					if (totalLen < 10 || len < 10) {
+				case ReplayEventSubOpCode.EXCHANGE_ITEM_COUNT: {
+					if (len < 10) {
 						return;
 					}
-					const targetGid = reader.readUInt();
-					if (Session.Entity) {
-						Session.Entity.target = targetGid ? EntityManager.get(targetGid) : null;
-					}
+					const count = reader.readLong();
+					replayLog(`[ReplayEvent] EXCHANGE_ITEM_COUNT: ${count}`);
 					break;
 				}
-				case ReplayEventSubOpCode.SET_MAP_INFO: {
-					if (totalLen < 22 || len < 22) {
+				case ReplayEventSubOpCode.CHATROOM_SETTINGS: {
+					if (len < 30) {
 						return;
 					}
-					const mapName = reader.readBinaryString(16);
-					replayLog(`[ReplayEvent] SET_MAP_INFO: ${mapName}`);
+					const titleLen = reader.readLong();
+					const passLen = reader.readLong();
+					const type = reader.readLong();
+					const memberCount = reader.readLong();
+					const memberLimit = reader.readLong();
+					const id = reader.readLong();
+					const title = readFixedEucKr(reader, Math.max(0, Math.min(titleLen, len - 30)));
+					replayLog(
+						`[ReplayEvent] CHATROOM_SETTINGS: id=${id}, type=${type}, ${memberCount}/${memberLimit}, title=${title}, passLen=${passLen}`
+					);
 					break;
 				}
-				case ReplayEventSubOpCode.MAP_TRANSITION: {
-					if (totalLen < 22 || len < 22) {
+				case ReplayEventSubOpCode.MODE_MESSAGE: {
+					if (len < 22) {
 						return;
 					}
-					const mapName = reader.readBinaryString(16);
-					replayLog(`[ReplayEvent] MAP_TRANSITION: ${mapName}`);
+					const msg = reader.readLong();
+					const arg1 = reader.readLong();
+					const arg2 = reader.readLong();
+					const arg3 = reader.readLong();
+					replayLog(`[ReplayEvent] MODE_MESSAGE: msg=${msg}, args=[${arg1},${arg2},${arg3}]`);
 					break;
 				}
-				case ReplayEventSubOpCode.SET_BGM_AMBIENT: {
-					const bgmLen = Math.min(len > 6 ? len - 6 : 0, totalLen > 6 ? totalLen - 6 : 0);
-					if (bgmLen > 0) {
-						const bgmName = reader.readBinaryString(bgmLen);
-						if (BGM?.play && bgmName) {
-							BGM.play(bgmName);
-						}
+				case ReplayEventSubOpCode.WHISPER: {
+					if (len < 31) {
+						return;
+					}
+					const target = readFixedEucKr(reader, 25);
+					const text = readRestEucKr(reader, len - 31);
+					if (target || text) {
+						replayLog(`[ReplayEvent] WHISPER to ${target}: ${text}`);
 					}
 					break;
 				}
-				case ReplayEventSubOpCode.SET_SESSION_TEXT: {
-					const textLen = Math.min(len > 6 ? len - 6 : 0, totalLen > 6 ? totalLen - 6 : 0);
-					if (textLen > 0) {
-						const text = reader.readBinaryString(textLen);
-						replayLog(`[ReplayEvent] SET_SESSION_TEXT: ${text}`);
+				case ReplayEventSubOpCode.STORE_TITLE: {
+					if (len < 14) {
+						return;
 					}
+					const kind = reader.readLong();
+					reader.readLong(); // padding
+					const title = readRestEucKr(reader, len - 14);
+					Session.storeTitle = title;
+					replayLog(`[ReplayEvent] STORE_TITLE (${kind}): ${title}`);
 					break;
 				}
-				case ReplayEventSubOpCode.NAVI_PATH:
-				case ReplayEventSubOpCode.NAVI_WAYPOINT:
-				case ReplayEventSubOpCode.NAVI_TARGET:
-				case ReplayEventSubOpCode.NAVIGATION_PATH:
-				case ReplayEventSubOpCode.NAVIGATION_ARROW:
-				case ReplayEventSubOpCode.NAVIGATION_ACTIVE: {
-					if (totalLen >= 10 && len >= 10 && typeof Navigation?.setTargetCoordinatesText === 'function') {
-						const x = reader.readUShort();
-						const y = reader.readUShort();
+				case ReplayEventSubOpCode.NAVIGATION_MESSAGE: {
+					if (len < 18) {
+						return;
+					}
+					const windowId = reader.readLong();
+					const msg = reader.readLong();
+					const arg1 = reader.readLong();
+					replayLog(`[ReplayEvent] NAVIGATION_MESSAGE: win=${windowId}, msg=${msg}, arg=${arg1}`);
+					break;
+				}
+				case ReplayEventSubOpCode.OPEN_WINDOW: {
+					if (len < 10) {
+						return;
+					}
+					const windowId = reader.readLong();
+					this._toggleWindowById(windowId, true);
+					break;
+				}
+				case ReplayEventSubOpCode.START_NAVIGATION: {
+					if (len < 54) {
+						return;
+					}
+					const name = readFixedEucKr(reader, 30);
+					const kind = reader.readLong();
+					const mode = reader.readUByte();
+					const flag = reader.readUByte();
+					const x = reader.readLong();
+					const y = reader.readLong();
+					const id = reader.readLong();
+					replayLog(
+						`[ReplayEvent] START_NAVIGATION: name=${name}, kind=${kind}, mode=${mode}, flag=${flag}, (${x},${y}), id=${id}`
+					);
+					if (typeof Navigation?.setTargetCoordinatesText === 'function' && x > 0 && y > 0) {
 						Navigation.setTargetCoordinatesText(x, y);
 					}
 					break;
 				}
-				case ReplayEventSubOpCode.MAKE_WINDOW: {
-					if (totalLen < 8 || len < 8) {
+				case ReplayEventSubOpCode.NAVIGATION_STATES: {
+					replayLog(`[ReplayEvent] NAVIGATION_STATES (${len - 6} bytes)`);
+					break;
+				}
+				case ReplayEventSubOpCode.NAVIGATION_DESTINATION: {
+					if (len < 44) {
 						return;
 					}
-					const windowId = reader.readUShort();
-					const compName = WindowIdToComponent[windowId];
-					if (compName) {
-						try {
-							const comp = UIManager.getComponent(compName);
-							if (comp) {
-								if (!comp.__active || !comp._host?.parentNode) {
-									comp.append();
-								} else if (comp.ui && typeof comp.ui.show === 'function') {
-									comp.ui.show();
-								}
-							}
-						} catch (e) {
-							replayLog(`[ReplayEvent] MAKE_WINDOW error for ${compName}:`, e);
-						}
+					const mapName = readFixedEucKr(reader, 30);
+					const x = reader.readLong();
+					const y = reader.readLong();
+					replayLog(`[ReplayEvent] NAVIGATION_DESTINATION: ${mapName} (${x},${y})`);
+					if (typeof Navigation?.setTargetCoordinatesText === 'function') {
+						Navigation.setTargetCoordinatesText(x, y);
 					}
 					break;
 				}
-				case ReplayEventSubOpCode.WINDOW_ACTION: {
-					if (totalLen < 10 || len < 10) {
+				case ReplayEventSubOpCode.WINDOW_VALUES: {
+					if (len < 30) {
 						return;
 					}
-					const windowId = reader.readUShort();
-					const action = reader.readUShort();
-					replayLog(`[ReplayEvent] WINDOW_ACTION: win=${windowId}, action=${action}`);
+					const windowId = reader.readLong();
+					const val = reader.readLong();
+					replayLog(`[ReplayEvent] WINDOW_VALUES: win=${windowId}, val=${val}`);
 					break;
 				}
 				case ReplayEventSubOpCode.CLOSE_WINDOW: {
-					if (totalLen < 8 || len < 8) {
+					if (len < 10) {
 						return;
 					}
-					const windowId = reader.readUShort();
-					const compName = WindowIdToComponent[windowId];
-					if (compName) {
-						try {
-							const comp = UIManager.getComponent(compName);
-							if (comp && (comp.__active || comp._host?.parentNode)) {
-								comp.remove();
-							}
-						} catch (e) {
-							replayLog(`[ReplayEvent] CLOSE_WINDOW error for ${compName}:`, e);
-						}
-					}
+					const windowId = reader.readLong();
+					this._toggleWindowById(windowId, false);
 					break;
 				}
 				default:
@@ -972,6 +1308,33 @@ export default class ReplayPlayer {
 			}
 		} catch (e) {
 			console.warn('[ReplayPlayer] Error handling replay event:', e);
+		}
+	}
+
+	_toggleWindowById(windowId, open) {
+		if (windowId === 187) {
+			return;
+		}
+		const compName = WindowIdToComponent[windowId];
+		if (!compName) {
+			return;
+		}
+		try {
+			const comp = UIManager.getComponent(compName);
+			if (!comp) {
+				return;
+			}
+			if (open) {
+				if (!comp.__active || !comp._host?.parentNode) {
+					comp.append();
+				} else if (comp.ui && typeof comp.ui.show === 'function') {
+					comp.ui.show();
+				}
+			} else if (comp.__active || comp._host?.parentNode) {
+				comp.remove();
+			}
+		} catch (e) {
+			replayLog(`[ReplayEvent] Window toggle error for ${compName} (${windowId}):`, e);
 		}
 	}
 

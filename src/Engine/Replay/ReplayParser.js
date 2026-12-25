@@ -2,26 +2,114 @@
  * Engine/Replay/ReplayParser.js
  *
  * Ragnarok Online Replay Format (.rrf) Parser
- * Specification derived from adsonpleal/rrfparser reference implementation.
+ * Specification aligned with the decompiled Ragnarok Online client (Replay.cpp,
+ * ClientState.cpp, GameMode.cpp, ItemInfo.cpp, MessengerMember.cpp,
+ * RenewQuestMgr.cpp, NavigationRoute.cpp, ActorNameCache.cpp, UIWindowMgr.cpp).
  */
 
 import BinaryReader from 'Utils/BinaryReader.js';
 import ItemType from 'DB/Items/ItemType.js';
 import EquipmentLocation from 'DB/Items/EquipmentLocation.js';
 import {
+	REPLAY_SIGNATURE_CLEAN,
+	REPLAY_SIGNATURE_UNCLOSED,
+	REPLAY_MAX_SECTIONS,
 	ContainerType,
 	ContainerTypeNames,
 	ItemChunkKind,
 	ItemRecordTag,
+	MessengerMemberTag,
 	ReplayOpCodes,
 	ReplayOpCodeName,
 	replayLog
 } from 'Engine/Replay/ReplayTypes.js';
 
-// 100 byte prefix string + 12 bytes of version/signature/timestamp
+// 100 byte prefix string + 12 bytes of signature/key0/key1
 const HEADER_BYTES = 112;
 const DESCRIPTOR_BYTES = 10;
-const DESCRIPTOR_COUNT = 24;
+const DESCRIPTOR_COUNT = REPLAY_MAX_SECTIONS;
+
+const _euckrDecoder = new TextDecoder('euc-kr');
+
+function viewOf(uint8) {
+	return new DataView(uint8.buffer, uint8.byteOffset, uint8.byteLength);
+}
+
+function readU8At(uint8, offset = 0) {
+	return uint8 && uint8.byteLength > offset ? uint8[offset] : null;
+}
+
+function readI16At(uint8, offset = 0) {
+	return uint8 && uint8.byteLength >= offset + 2 ? viewOf(uint8).getInt16(offset, true) : null;
+}
+
+function readU16At(uint8, offset = 0) {
+	return uint8 && uint8.byteLength >= offset + 2 ? viewOf(uint8).getUint16(offset, true) : null;
+}
+
+function readI32At(uint8, offset = 0) {
+	return uint8 && uint8.byteLength >= offset + 4 ? viewOf(uint8).getInt32(offset, true) : null;
+}
+
+function readU32At(uint8, offset = 0) {
+	return uint8 && uint8.byteLength >= offset + 4 ? viewOf(uint8).getUint32(offset, true) : null;
+}
+
+function readI64At(uint8, offset = 0) {
+	if (!uint8 || uint8.byteLength < offset + 8) {
+		return null;
+	}
+	return Number(viewOf(uint8).getBigInt64(offset, true));
+}
+
+function readF32At(uint8, offset = 0) {
+	return uint8 && uint8.byteLength >= offset + 4 ? viewOf(uint8).getFloat32(offset, true) : null;
+}
+
+function decodeEucKr(uint8) {
+	if (!uint8 || uint8.byteLength === 0) {
+		return '';
+	}
+	let length = 0;
+	while (length < uint8.length && uint8[length] !== 0) {
+		length++;
+	}
+	return _euckrDecoder.decode(uint8.subarray(0, length));
+}
+
+/**
+ * Parses a stream of 6-byte ReplayTaggedRecordHeader entries ([int16 id, int32 bytes, payload]).
+ *
+ * @param {Uint8Array} uint8
+ * @param {number} [maxBytes]
+ * @returns {Array<{id: number, length: number, data: Uint8Array}>}
+ */
+function parseTlvStream(uint8, maxBytes = uint8.byteLength) {
+	const entries = [];
+	const limit = Math.min(maxBytes, uint8.byteLength);
+	const view = viewOf(uint8);
+	let ptr = 0;
+	while (ptr + 6 <= limit) {
+		const id = view.getInt16(ptr, true);
+		const length = view.getInt32(ptr + 2, true);
+		const dataStart = ptr + 6;
+		const dataEnd = dataStart + length;
+		if (length < 0 || dataEnd > limit) {
+			break;
+		}
+		entries.push({ id, length, data: uint8.subarray(dataStart, dataEnd) });
+		ptr = dataEnd;
+	}
+	return entries;
+}
+
+function buildTagMap(chunks) {
+	const map = new Map();
+	for (const chunk of chunks) {
+		map.set(chunk.id, chunk.data);
+	}
+	return map;
+}
 
 export default class ReplayParser {
 	constructor(fileBuffer) {
@@ -35,11 +123,16 @@ export default class ReplayParser {
 		this.readHeader();
 		replayLog('[ReplayParser] Header parsed:', this.header);
 
-		if (this.header.version === 5) {
+		if (
+			this.header.signature === REPLAY_SIGNATURE_CLEAN ||
+			this.header.signature === REPLAY_SIGNATURE_UNCLOSED ||
+			this.header.version === 5
+		) {
 			this.readContainersV5();
-			// this.dumpContainers();
 		} else {
-			console.warn(`[ReplayParser] Unsupported version: ${this.header.version}`);
+			console.warn(
+				`[ReplayParser] Unsupported version: ${this.header.version} (0x${this.header.signature.toString(16)})`
+			);
 		}
 
 		return this.buildBuffers();
@@ -55,40 +148,34 @@ export default class ReplayParser {
 		// 100-byte header prefix string (e.g. "<< Ragnarok Replay File Version...")
 		this.header.rawPrefix = this.fp.readBinaryString(100);
 
+		// ReplayHeader first 12 bytes: signature (4B), key0 (4B), key1 (4B)
+		const sigPos = this.fp.tell();
+		const signature = this.fp.readULong();
+		this.fp.seek(sigPos, 0);
+
+		this.header.signature = signature;
 		this.header.version = this.fp.readUByte();
 		this.header.sig = this.fp.readBinaryString(3);
 
+		const key0 = this.fp.readULong();
+		const key1 = this.fp.readULong();
+		this.header.key0 = key0;
+		this.header.key1 = key1;
+
 		this.header.recordedAt = {
-			year: this.fp.readShort(),
-			month: this.fp.readUByte(),
-			day: this.fp.readUByte()
+			year: key0 & 0xffff,
+			month: (key0 >>> 16) & 0xff,
+			day: (key0 >>> 24) & 0xff,
+			hour: (key1 >>> 8) & 0xff,
+			minute: (key1 >>> 16) & 0xff,
+			second: (key1 >>> 24) & 0xff
 		};
-		this.header.dateUnused = this.fp.readUByte();
-
-		this.header.recordedAt.hour = this.fp.readUByte();
-		this.header.recordedAt.minute = this.fp.readUByte();
-		this.header.recordedAt.second = this.fp.readUByte();
-
+		this.header.dateUnused = key1 & 0xff;
 		this.header.date = this.header.recordedAt;
-		this.keys = this.deriveKeys(this.header.recordedAt);
-	}
-
-	deriveKeys(d) {
-		const buf = new ArrayBuffer(4);
-		const view = new DataView(buf);
-
-		view.setInt16(0, d.year, true);
-		view.setUint8(2, d.month);
-		view.setUint8(3, d.day);
-		const k1 = view.getInt32(0, true) >> 5;
-
-		view.setUint8(0, 0);
-		view.setUint8(1, d.hour);
-		view.setUint8(2, d.minute);
-		view.setUint8(3, d.second);
-		const k2 = view.getInt32(0, true) >> 3;
-
-		return { k1, k2 };
+		this.keys = {
+			k1: key0 >>> 5,
+			k2: key1 >>> 3
+		};
 	}
 
 	decryptChunk(data, size) {
@@ -117,9 +204,14 @@ export default class ReplayParser {
 
 		for (let i = 0; i < DESCRIPTOR_COUNT; i++) {
 			this.fp.seek(tableOffset + i * DESCRIPTOR_BYTES, 0);
-			const type = this.fp.readUShort();
-			const declaredLength = this.fp.readLong();
-			const offset = this.fp.readLong();
+			const type = this.fp.readShort();
+			const declaredLength = this.fp.readULong();
+			const offset = this.fp.readULong();
+
+			// Sentinel (sections[25].id = 111) or out-of-range id stops section table scan
+			if (type < 0 || type > REPLAY_MAX_SECTIONS) {
+				break;
+			}
 
 			let realLength = declaredLength;
 			if (realLength === 0 && offset > 0) {
@@ -185,44 +277,30 @@ export default class ReplayParser {
 		}
 
 		const decrypted = this.decryptChunk(body, declaredLength);
-		const view = new DataView(decrypted.buffer, decrypted.byteOffset, decrypted.byteLength);
-
-		let ptr = 0;
-		while (ptr + 6 <= declaredLength) {
-			const id = view.getInt16(ptr, true);
-			const length = view.getInt32(ptr + 2, true);
-			const dataStart = ptr + 6;
-			const dataEnd = dataStart + length;
-			if (length < 0 || dataEnd > decrypted.byteLength) {
-				break;
-			}
-
-			const data = decrypted.subarray(dataStart, dataEnd);
-			container.data.push({ id, length, data });
-
-			ptr = dataEnd;
-		}
+		container.data = parseTlvStream(decrypted, declaredLength);
 	}
 
 	buildBuffers() {
 		const sessionBuffer = this.buildSessionBuffer();
+		const statusBuffer = this.buildStatusBuffer();
 		const itemsBuffer = this.buildItemsBuffer();
 		const companionsBuffer = this.buildCompanionsBuffer();
 		const petBuffer = companionsBuffer.pet;
 		const homunBuffer = companionsBuffer.homunculus;
 		const mercenaryBuffer = companionsBuffer.mercenary;
 		const elementalBuffer = companionsBuffer.elemental;
-		const statusBuffer = this.buildStatusBuffer();
 		const efstListBuffer = this.buildEfstListBuffer();
 		const hotkeysBuffer = this.buildHotkeysBuffer();
 		const questsBuffer = this.buildQuestsBuffer();
 		const groupAndFriendsBuffer = this.buildGroupAndFriendsBuffer();
 		const memorialDungeonBuffer = this.buildMemorialDungeonBuffer();
 		const entryQueueBuffer = this.buildEntryQueueBuffer();
+		const shopsBuffer = this.buildShopsBuffer();
 		const navigationBuffer = this.buildNavigationBuffer();
-		const actorNamesBuffer = this.buildActorNamesBuffer();
+		const nameCardBuffer = this.buildNameCardBuffer();
 		const openWindowsBuffer = this.buildOpenWindowsBuffer();
 		const windowDragAllBuffer = this.buildWindowDragAllBuffer();
+		const initialActors = this.buildInitialActors();
 
 		// Merge status & companions into sessionBuffer
 		Object.assign(sessionBuffer, statusBuffer);
@@ -242,43 +320,59 @@ export default class ReplayParser {
 			sessionBuffer.isOnQuest = questsBuffer.isOnQuest;
 		}
 
+		// Initial network packets from sections 15 (excluding custom tags 218/401), 16, and 17.
+		// Section 14 is Shops (BuildShopReplayRecords), NOT network packets.
 		const initialBuffer = [];
-		const initialTypes = [
-			ContainerType.InitialPackets,
-			ContainerType.InitialEntities,
-			ContainerType.InitialFloorItems,
-			ContainerType.SkillGroundUnits
-		];
+		if (initialActors.packets.length > 0) {
+			initialBuffer.push({
+				type: ContainerType.InitialEntities,
+				typeName: ContainerTypeNames[ContainerType.InitialEntities],
+				chunks: initialActors.packets
+			});
+			replayLog(`[Replay] Loaded InitialEntities (15): ${initialActors.packets.length} packets`);
+		}
 
-		for (const container of this.containers) {
-			if (!initialTypes.includes(container.type)) {
+		for (const type of [ContainerType.InitialFloorItems, ContainerType.SkillGroundUnits]) {
+			const container = this.containers.find(c => c.type === type);
+			if (!container || container.data.length === 0) {
 				continue;
 			}
-			if (container.data.length === 0) {
-				continue;
-			}
-			const typeName = ContainerTypeNames[container.type] || `Unknown(${container.type})`;
-			// Filter out empty bracket markers (len 0) and keep valid packet data
+			const typeName = ContainerTypeNames[type] || `Unknown(${type})`;
 			const chunks = container.data
-				.filter(chunk => chunk.data && chunk.data.byteLength > 0)
+				.filter(
+					chunk => chunk.data && chunk.data.byteLength >= 2 && (chunk.data[0] | (chunk.data[1] << 8)) !== 0
+				)
 				.map(chunk => chunk.data);
 
 			if (chunks.length > 0) {
-				initialBuffer.push({ type: container.type, typeName, chunks });
-				replayLog(`[Replay] Loaded ${typeName} (${container.type}): ${chunks.length} packets`);
+				initialBuffer.push({ type, typeName, chunks });
+				replayLog(`[Replay] Loaded ${typeName} (${type}): ${chunks.length} packets`);
 			}
 		}
 
 		const packetStreamContainer = this.containers.find(c => c.type === ContainerType.PacketStream);
-		const packetStreamBuffer = packetStreamContainer ? packetStreamContainer.data : [];
+		let packetStreamBuffer = packetStreamContainer ? packetStreamContainer.data : [];
+
+		// If cleanly closed and header packetCount matches or is smaller than parsed count, trim trailing padding
+		if (
+			this.header.signature === REPLAY_SIGNATURE_CLEAN &&
+			sessionBuffer.tailMagic === REPLAY_SIGNATURE_CLEAN &&
+			sessionBuffer.packetCount > 0 &&
+			packetStreamBuffer.length > sessionBuffer.packetCount
+		) {
+			packetStreamBuffer = packetStreamBuffer.slice(0, sessionBuffer.packetCount);
+		}
 		replayLog(`[Replay] Packet stream loaded: ${packetStreamBuffer.length} chunks`);
 
-		// Determine true duration in ms (larger of stored length in chunk 970 and last packet timestamp)
+		// Determine true duration in ms (if unclosed, prefer LastRecordTick per Replay::ParseMetadata)
 		let lastPacketTime = 0;
 		if (packetStreamBuffer.length > 0) {
 			lastPacketTime = packetStreamBuffer[packetStreamBuffer.length - 1].time || 0;
 		}
-		const durationMs = Math.max(sessionBuffer.durationMs || 0, lastPacketTime);
+		const isUnclosed = sessionBuffer.tailMagic !== undefined && this.header.signature !== sessionBuffer.tailMagic;
+		const durationMs = isUnclosed
+			? lastPacketTime || sessionBuffer.durationMs || 0
+			: Math.max(sessionBuffer.durationMs || 0, lastPacketTime);
 		sessionBuffer.durationMs = durationMs;
 
 		return {
@@ -297,10 +391,14 @@ export default class ReplayParser {
 			groupAndFriendsBuffer,
 			memorialDungeonBuffer,
 			entryQueueBuffer,
+			shopsBuffer,
 			navigationBuffer,
-			actorNamesBuffer,
+			nameCardBuffer,
+			actorNamesBuffer: nameCardBuffer,
 			openWindowsBuffer,
 			windowDragAllBuffer,
+			standingPcs: initialActors.standingPcs,
+			actorStatusChanges: initialActors.actorStatusChanges,
 			initialBuffer,
 			packetStreamBuffer,
 			durationMs
@@ -310,65 +408,29 @@ export default class ReplayParser {
 	buildSessionBuffer() {
 		const buf = {};
 
-		const readU8 = chunk =>
-			new DataView(chunk.data.buffer, chunk.data.byteOffset, chunk.data.byteLength).getUint8(0);
-		const readU16 = chunk =>
-			new DataView(chunk.data.buffer, chunk.data.byteOffset, chunk.data.byteLength).getUint16(0, true);
-		const readU32 = chunk =>
-			new DataView(chunk.data.buffer, chunk.data.byteOffset, chunk.data.byteLength).getUint32(0, true);
-
-		const readStringById = (container, id) => {
-			const ch = container.data.find(c => c.id === id);
-			if (!ch || ch.data.byteLength === 0) {
-				return null;
-			}
-			return this.readString(ch.data);
-		};
-
-		const readU32ById = (container, id) => {
-			const ch = container.data.find(c => c.id === id);
-			if (!ch || ch.data.byteLength < 4) {
-				return null;
-			}
-			return readU32(ch);
-		};
-
-		const readU16ById = (container, id) => {
-			const ch = container.data.find(c => c.id === id);
-			if (!ch || ch.data.byteLength < 2) {
-				return null;
-			}
-			return readU16(ch);
-		};
-
-		const readU8ById = (container, id) => {
-			const ch = container.data.find(c => c.id === id);
-			if (!ch || ch.data.byteLength < 1) {
-				return null;
-			}
-			return readU8(ch);
-		};
-
 		// Container 2: ReplayData
 		const replayData = this.containers.find(c => c.type === ContainerType.ReplayData);
 		if (replayData) {
-			const sexVal = readU32ById(replayData, 963) ?? readU8ById(replayData, 963);
+			const tags = buildTagMap(replayData.data);
+
+			const sexVal =
+				readI32At(tags.get(ReplayOpCodes.SessionSyncValue)) ??
+				readU8At(tags.get(ReplayOpCodes.SessionSyncValue));
 			if (sexVal !== null) {
 				buf.sex = sexVal === 0 || sexVal === 1 ? sexVal : 0;
 			}
 
-			// Name & Map may be id-tagged (964/965) or positional chunks [4] / [5]
-			let name = readStringById(replayData, 964);
+			let name = decodeEucKr(tags.get(ReplayOpCodes.Charactername));
 			if (!name && replayData.data.length > 4 && replayData.data[4].data?.byteLength > 0) {
-				name = this.readString(replayData.data[4].data);
+				name = decodeEucKr(replayData.data[4].data);
 			}
 			if (name) {
 				buf.characterName = name;
 			}
 
-			let mapName = readStringById(replayData, 965);
+			let mapName = decodeEucKr(tags.get(ReplayOpCodes.Mapname));
 			if (!mapName && replayData.data.length > 5 && replayData.data[5].data?.byteLength > 0) {
-				mapName = this.readString(replayData.data[5].data);
+				mapName = decodeEucKr(replayData.data[5].data);
 			}
 			if (mapName) {
 				if (!mapName.endsWith('.rsw')) {
@@ -377,374 +439,314 @@ export default class ReplayParser {
 				buf.mapName = mapName;
 			}
 
-			const gx = readU32ById(replayData, 967);
+			const gx = readI32At(tags.get(ReplayOpCodes.PosX));
 			if (gx !== null) {
 				buf.startX = gx;
 			}
 
-			const gy = readU32ById(replayData, 968);
+			const gy = readI32At(tags.get(ReplayOpCodes.PosY));
 			if (gy !== null) {
 				buf.startY = gy;
 			}
 
-			const dir = readU32ById(replayData, 969) ?? readU8ById(replayData, 969);
+			const dir = readI32At(tags.get(ReplayOpCodes.Direction)) ?? readU8At(tags.get(ReplayOpCodes.Direction));
 			if (dir !== null) {
 				buf.startDir = dir;
 			}
 
-			const lengthMs = readU32ById(replayData, 970);
+			const lengthMs = readI32At(tags.get(ReplayOpCodes.TotalTimeMs));
 			if (lengthMs !== null) {
 				buf.durationMs = lengthMs;
 			}
 
-			const tailMagic = readU32ById(replayData, ReplayOpCodes.TailMagic);
+			const tailMagic = readU32At(tags.get(ReplayOpCodes.TailMagic));
 			if (tailMagic !== null) {
 				buf.tailMagic = tailMagic;
 			}
 
-			const region =
-				readU32ById(replayData, ReplayOpCodes.Region) ?? readU8ById(replayData, ReplayOpCodes.Region);
-			if (region !== null) {
-				buf.region = region;
-			}
-
-			const service =
-				readU32ById(replayData, ReplayOpCodes.Service) ?? readU8ById(replayData, ReplayOpCodes.Service);
+			const service = readI32At(tags.get(ReplayOpCodes.Service)) ?? readU8At(tags.get(ReplayOpCodes.Service));
 			if (service !== null) {
 				buf.service = service;
 			}
 
-			const serverType =
-				readU32ById(replayData, ReplayOpCodes.ServerType) ?? readU8ById(replayData, ReplayOpCodes.ServerType);
-			if (serverType !== null) {
-				buf.serverType = serverType;
+			const serviceType =
+				readI32At(tags.get(ReplayOpCodes.ServiceType)) ?? readU8At(tags.get(ReplayOpCodes.ServiceType));
+			if (serviceType !== null) {
+				buf.serviceType = serviceType;
+				buf.serverType = serviceType;
 			}
 
-			const mapType =
-				readU32ById(replayData, ReplayOpCodes.Maptype) ?? readU8ById(replayData, ReplayOpCodes.Maptype);
-			if (mapType !== null) {
-				buf.mapType = mapType;
+			const accountId =
+				readI32At(tags.get(ReplayOpCodes.AccountId)) ?? readU8At(tags.get(ReplayOpCodes.AccountId));
+			if (accountId !== null) {
+				buf.mapPropertyId = accountId;
+				buf.mapType = accountId;
 			}
 
-			const packetCount = readU32ById(replayData, ReplayOpCodes.PacketCount);
+			const packetCount = readU32At(tags.get(ReplayOpCodes.PacketCount));
 			if (packetCount !== null) {
 				buf.packetCount = packetCount;
 			}
 
-			const endFileOffset = readU32ById(replayData, ReplayOpCodes.EndFileOffset);
+			const endFileOffset = readU32At(tags.get(ReplayOpCodes.EndFileOffset));
 			if (endFileOffset !== null) {
 				buf.endFileOffset = endFileOffset;
 			}
 
-			const saveUiOptions =
-				readU32ById(replayData, ReplayOpCodes.SaveUiOptions) ??
-				readU8ById(replayData, ReplayOpCodes.SaveUiOptions);
-			if (saveUiOptions !== null) {
-				buf.saveUiOptions = saveUiOptions;
+			const optionsRaw = tags.get(ReplayOpCodes.SaveUiOptions);
+			if (optionsRaw && optionsRaw.byteLength > 0) {
+				buf.options = Array.from(optionsRaw);
+				buf.recordRestricted = optionsRaw.byteLength > 6 ? optionsRaw[6] !== 0 : true;
+				buf.showItemSlots = optionsRaw.byteLength > 7 ? optionsRaw[7] !== 0 : true;
+				buf.saveUiOptions = optionsRaw[0];
 			}
 		}
 
-		// Container 3: Session
+		// Container 3: Session / Character
 		const sessionContainer = this.containers.find(c => c.type === ContainerType.Session);
 		if (sessionContainer) {
+			const tags = buildTagMap(sessionContainer.data);
+
 			if (!buf.characterName) {
-				const charName = readStringById(sessionContainer, 964);
+				const charName = decodeEucKr(tags.get(ReplayOpCodes.Charactername));
 				if (charName) {
 					buf.characterName = charName;
 				}
 			}
 
-			const aid = readU32ById(sessionContainer, 1010);
+			const aid = readU32At(tags.get(ReplayOpCodes.Aid));
 			if (aid !== null) {
 				buf.AID = aid;
 				buf.GID = aid;
 			}
 
-			const gid = readU32ById(sessionContainer, 1011);
+			const gid = readU32At(tags.get(ReplayOpCodes.Gid));
 			if (gid !== null) {
 				buf.GID = gid;
 			}
 
-			const job = readU32ById(sessionContainer, 1014);
+			const value0 = readF32At(tags.get(ReplayOpCodes.Value0));
+			if (value0 !== null) {
+				buf.replayValue0 = value0;
+			}
+
+			const value1 = readF32At(tags.get(ReplayOpCodes.Value1));
+			if (value1 !== null) {
+				buf.replayValue1 = value1;
+			}
+
+			const job = readI32At(tags.get(ReplayOpCodes.Job));
 			if (job !== null) {
 				buf.job = job;
 			}
 
-			const exp = readU32ById(sessionContainer, 1015);
+			const expData = tags.get(ReplayOpCodes.Exp);
+			const exp = readI64At(expData) ?? readU32At(expData);
 			if (exp !== null) {
 				buf.exp = exp;
 			}
 
-			const level = readU32ById(sessionContainer, 1016);
+			const level = readI32At(tags.get(ReplayOpCodes.Level));
 			if (level !== null) {
 				buf.level = level;
 				buf.clevel = level;
 			}
 
-			const jobPoint = readU32ById(sessionContainer, 1017);
-			if (jobPoint !== null) {
-				buf.jobPoint = jobPoint;
+			const statusPoint = readI32At(tags.get(ReplayOpCodes.JobPoint));
+			if (statusPoint !== null) {
+				buf.statusPoint = statusPoint;
+				buf.jobPoint = statusPoint;
 			}
 
-			const nextExp = readU32ById(sessionContainer, 1018);
+			const nextExpData = tags.get(ReplayOpCodes.NextExp);
+			const nextExp = readI64At(nextExpData) ?? readU32At(nextExpData);
 			if (nextExp !== null) {
 				buf.exp_next = nextExp;
 			}
 
-			const jobLevel = readU32ById(sessionContainer, 1019);
+			const jobLevel = readI32At(tags.get(ReplayOpCodes.JobLevel));
 			if (jobLevel !== null) {
 				buf.joblevel = jobLevel;
 			}
 
-			const skillPoint = readU32ById(sessionContainer, 1020);
+			const skillPoint = readI32At(tags.get(ReplayOpCodes.SkillPoint));
 			if (skillPoint !== null) {
 				buf.skillPoint = skillPoint;
 			}
 
-			// Base Stats (allocated)
-			const str = readU32ById(sessionContainer, 1024);
-			if (str !== null) {
-				buf.str = str;
+			const guildSkillPoint = readI32At(tags.get(ReplayOpCodes.GuildSkillPoint));
+			if (guildSkillPoint !== null) {
+				buf.guildSkillPoint = guildSkillPoint;
 			}
 
-			const agi = readU32ById(sessionContainer, 1025);
-			if (agi !== null) {
-				buf.agi = agi;
+			const homunSkillPoint = readI32At(tags.get(ReplayOpCodes.HomunSkillPoint));
+			if (homunSkillPoint !== null) {
+				buf.homunSkillPoint = homunSkillPoint;
 			}
 
-			const vit = readU32ById(sessionContainer, 1026);
-			if (vit !== null) {
-				buf.vit = vit;
+			const mercSkillPoint = readI32At(tags.get(ReplayOpCodes.MercenarySkillPoint));
+			if (mercSkillPoint !== null) {
+				buf.mercenarySkillPoint = mercSkillPoint;
 			}
 
-			const intVal = readU32ById(sessionContainer, 1027);
-			if (intVal !== null) {
-				buf.int = intVal;
+			// Base stats (1024..1029)
+			const baseStatKeys = ['str', 'agi', 'vit', 'int', 'dex', 'luk'];
+			for (let i = 0; i < baseStatKeys.length; i++) {
+				const val = readI32At(tags.get(ReplayOpCodes.Str + i));
+				if (val !== null) {
+					buf[baseStatKeys[i]] = val;
+				}
 			}
 
-			const dex = readU32ById(sessionContainer, 1028);
-			if (dex !== null) {
-				buf.dex = dex;
+			// Status point upgrade costs (1030..1035: STATUS_POINT_COST_0..5)
+			const costKeys = ['strCost', 'agiCost', 'vitCost', 'intCost', 'dexCost', 'lukCost'];
+			for (let i = 0; i < costKeys.length; i++) {
+				const val = readI32At(tags.get(ReplayOpCodes.StatusPointCostStr + i));
+				if (val !== null) {
+					buf[costKeys[i]] = val;
+				}
 			}
 
-			const luk = readU32ById(sessionContainer, 1029);
-			if (luk !== null) {
-				buf.luk = luk;
+			const intFieldMap = [
+				[ReplayOpCodes.ASPD, 'aspd'],
+				[ReplayOpCodes.AttackPower, 'atk'],
+				[ReplayOpCodes.MDefPower, 'mdef'],
+				[ReplayOpCodes.PlusASPD, 'plusAspd'],
+				[ReplayOpCodes.ItemDefPower, 'def'],
+				[ReplayOpCodes.PlusDefPower, 'plusDef'],
+				[ReplayOpCodes.RefiningPower, 'refiningPower'],
+				[ReplayOpCodes.MaxMattPower, 'maxMatk'],
+				[ReplayOpCodes.MinMattPower, 'minMatk'],
+				[ReplayOpCodes.PlusMDefPower, 'plusMdef'],
+				[ReplayOpCodes.HitSuccessValue, 'hit'],
+				[ReplayOpCodes.AvoidSuccessValue, 'flee'],
+				[ReplayOpCodes.CriticalSuccessValue, 'crit'],
+				[ReplayOpCodes.PlusAvoidSuccessValue, 'plusFlee'],
+				[ReplayOpCodes.Money, 'money'],
+				[ReplayOpCodes.Speed, 'speed'],
+				[ReplayOpCodes.Honor, 'honor'],
+				[ReplayOpCodes.NextJobExp, 'job_exp_next'],
+				[ReplayOpCodes.JobExp, 'job_exp'],
+				[ReplayOpCodes.Virtue, 'virtue'],
+				[ReplayOpCodes.MonsterInfoEnabled, 'monsterInfoEnabled'],
+				[ReplayOpCodes.ClientTimeOffset, 'clientTimeOffset'],
+				[ReplayOpCodes.CharacterFlags, 'characterFlags'],
+				[ReplayOpCodes.Head, 'head'],
+				[ReplayOpCodes.Shield, 'shield'],
+				[ReplayOpCodes.BodyStyle, 'bodyStyle'],
+				[ReplayOpCodes.HeadPalette, 'headpalette'],
+				[ReplayOpCodes.Accessory, 'accessory'],
+				[ReplayOpCodes.Accessory2, 'accessory2'],
+				[ReplayOpCodes.Accessory3, 'accessory3'],
+				[ReplayOpCodes.BodyState, 'bodyState'],
+				[ReplayOpCodes.HealthState, 'healthState'],
+				[ReplayOpCodes.RobePalette, 'robe'],
+				[ReplayOpCodes.VendingSlotCount, 'vendingSlotCount'],
+				[ReplayOpCodes.BuyingStoreSlotCount, 'buyingStoreSlotCount'],
+				[ReplayOpCodes.ChatTarget, 'chatTarget'],
+				[ReplayOpCodes.ReplayValue, 'replayValue1093'],
+				[ReplayOpCodes.PartyExpShare, 'partyExpShare'],
+				[ReplayOpCodes.PartyItemCollect, 'partyItemCollect'],
+				[ReplayOpCodes.PartyItemDistribute, 'partyItemDistribute'],
+				[ReplayOpCodes.BodyCostume, 'bodyCostume'],
+				[ReplayOpCodes.ExtraInventorySlots, 'extraInventorySlots']
+			];
+
+			for (const [code, key] of intFieldMap) {
+				const val = readI32At(tags.get(code));
+				if (val !== null) {
+					buf[key] = val;
+				}
 			}
 
-			// Plus / Bonus Stats
-			const plusStr = readU32ById(sessionContainer, 1030);
-			if (plusStr !== null) {
-				buf.plusStr = plusStr;
-				buf.str_bonus = plusStr;
+			if (buf.aspd !== undefined) {
+				buf.attack_speed = buf.aspd;
+			}
+			// BodyStyle (1063) or BodyCostume (1100)
+			if (buf.bodyStyle !== undefined) {
+				buf.bodypalette = buf.bodyStyle;
 			}
 
-			const plusAgi = readU32ById(sessionContainer, 1031);
-			if (plusAgi !== null) {
-				buf.plusAgi = plusAgi;
-				buf.agi_bonus = plusAgi;
-			}
-
-			const plusVit = readU32ById(sessionContainer, 1032);
-			if (plusVit !== null) {
-				buf.plusVit = plusVit;
-				buf.vit_bonus = plusVit;
-			}
-
-			const plusInt = readU32ById(sessionContainer, 1033);
-			if (plusInt !== null) {
-				buf.plusInt = plusInt;
-				buf.int_bonus = plusInt;
-			}
-
-			const plusDex = readU32ById(sessionContainer, 1034);
-			if (plusDex !== null) {
-				buf.plusDex = plusDex;
-				buf.dex_bonus = plusDex;
-			}
-
-			const plusLuk = readU32ById(sessionContainer, 1035);
-			if (plusLuk !== null) {
-				buf.plusLuk = plusLuk;
-				buf.luk_bonus = plusLuk;
-			}
-
-			// ASPD / ATK / DEF / Hit / Flee / Critical
-			const aspd = readU32ById(sessionContainer, 1036);
-			if (aspd !== null) {
-				buf.aspd = aspd;
-				buf.attack_speed = aspd;
-			}
-
-			const atk = readU32ById(sessionContainer, 1037);
-			if (atk !== null) {
-				buf.atk = atk;
-			}
-
-			const mdef = readU32ById(sessionContainer, 1038);
-			if (mdef !== null) {
-				buf.mdef = mdef;
-			}
-
-			const plusAspd = readU32ById(sessionContainer, 1039);
-			if (plusAspd !== null) {
-				buf.plusAspd = plusAspd;
-			}
-
-			const def = readU32ById(sessionContainer, 1040);
-			if (def !== null) {
-				buf.def = def;
-			}
-
-			const plusDef = readU32ById(sessionContainer, 1041);
-			if (plusDef !== null) {
-				buf.plusDef = plusDef;
-			}
-
-			const refiningPower = readU32ById(sessionContainer, 1042);
-			if (refiningPower !== null) {
-				buf.refiningPower = refiningPower;
-			}
-
-			const maxMatk = readU32ById(sessionContainer, 1043);
-			if (maxMatk !== null) {
-				buf.maxMatk = maxMatk;
-			}
-
-			const minMatk = readU32ById(sessionContainer, 1044);
-			if (minMatk !== null) {
-				buf.minMatk = minMatk;
-			}
-
-			const plusMdef = readU32ById(sessionContainer, 1045);
-			if (plusMdef !== null) {
-				buf.plusMdef = plusMdef;
-			}
-
-			const hit = readU32ById(sessionContainer, 1046);
-			if (hit !== null) {
-				buf.hit = hit;
-			}
-
-			const flee = readU32ById(sessionContainer, 1047);
-			if (flee !== null) {
-				buf.flee = flee;
-			}
-
-			const crit = readU32ById(sessionContainer, 1048);
-			if (crit !== null) {
-				buf.crit = crit;
-			}
-
-			const plusFlee = readU32ById(sessionContainer, 1049);
-			if (plusFlee !== null) {
-				buf.plusFlee = plusFlee;
-			}
-
-			const equipArrowIndex = readU16ById(sessionContainer, 1050);
+			const equipArrowIndex = readU16At(tags.get(ReplayOpCodes.EquipArrowIndex));
 			if (equipArrowIndex !== null) {
 				buf.equipArrowIndex = equipArrowIndex;
 			}
 
-			const money = readU32ById(sessionContainer, 1051);
-			if (money !== null) {
-				buf.money = money;
-			}
-
-			const speed = readU32ById(sessionContainer, 1052);
-			if (speed !== null) {
-				buf.speed = speed;
-			}
-
-			const honor = readU32ById(sessionContainer, 1053);
-			if (honor !== null) {
-				buf.honor = honor;
-			}
-
-			const nextJobExp = readU32ById(sessionContainer, 1054);
-			if (nextJobExp !== null) {
-				buf.job_exp_next = nextJobExp;
-			}
-
-			const jobExp = readU32ById(sessionContainer, 1055);
-			if (jobExp !== null) {
-				buf.job_exp = jobExp;
-			}
-
-			const virtue = readU32ById(sessionContainer, 1056);
-			if (virtue !== null) {
-				buf.virtue = virtue;
-			}
-
-			// Appearance & Visuals
-			const hairStyle = readU32ById(sessionContainer, 1060);
-			if (hairStyle !== null) {
-				buf.head = hairStyle;
-			}
-
-			const weapon = readU32ById(sessionContainer, 1061);
+			const weaponData = tags.get(ReplayOpCodes.Weapon);
+			const weapon = readI64At(weaponData) ?? readI32At(weaponData);
 			if (weapon !== null) {
 				buf.weapon = weapon;
 			}
 
-			const shield = readU32ById(sessionContainer, 1062);
-			if (shield !== null) {
-				buf.shield = shield;
+			const jobFlags = readU32At(tags.get(ReplayOpCodes.JobFlags));
+			if (jobFlags !== null) {
+				buf.effectState = jobFlags;
+				buf.option = jobFlags;
 			}
 
-			const clothesColor = readU32ById(sessionContainer, 1063);
-			if (clothesColor !== null) {
-				buf.bodypalette = clothesColor;
+			const equipViewLook = [];
+			for (let i = 0; i < 9; i++) {
+				const lookVal = readI32At(tags.get(ReplayOpCodes.EquipViewLook0 + i));
+				if (lookVal !== null) {
+					equipViewLook[i] = lookVal;
+				}
+			}
+			if (equipViewLook.length > 0) {
+				buf.equipViewLook = equipViewLook;
 			}
 
-			const hairColor = readU32ById(sessionContainer, 1064);
-			if (hairColor !== null) {
-				buf.headpalette = hairColor;
+			const equipViewName = decodeEucKr(tags.get(ReplayOpCodes.EquipViewName));
+			if (equipViewName) {
+				buf.equipViewName = equipViewName;
 			}
 
-			const accessory = readU32ById(sessionContainer, 1065);
-			if (accessory !== null) {
-				buf.accessory = accessory;
+			const playerTeam = readU8At(tags.get(ReplayOpCodes.PlayerTeam));
+			if (playerTeam !== null) {
+				buf.playerTeam = playerTeam;
 			}
 
-			const accessory2 = readU32ById(sessionContainer, 1066);
-			if (accessory2 !== null) {
-				buf.accessory2 = accessory2;
+			const score1 = readI32At(tags.get(ReplayOpCodes.Score1));
+			if (score1 !== null) {
+				buf.score1 = score1;
+			}
+			const score2 = readI32At(tags.get(ReplayOpCodes.Score2));
+			if (score2 !== null) {
+				buf.score2 = score2;
 			}
 
-			const accessory3 = readU32ById(sessionContainer, 1067);
-			if (accessory3 !== null) {
-				buf.accessory3 = accessory3;
+			const chatFont = readU8At(tags.get(ReplayOpCodes.ChatFont));
+			if (chatFont !== null) {
+				buf.chatFont = chatFont;
 			}
 
-			const option = readU32ById(sessionContainer, 1070);
-			if (option !== null) {
-				buf.effectState = option;
-				buf.option = option;
+			const storeTitle = decodeEucKr(tags.get(ReplayOpCodes.StoreTitle));
+			if (storeTitle) {
+				buf.storeTitle = storeTitle;
 			}
 
-			const robe = readU32ById(sessionContainer, 1071);
-			if (robe !== null) {
-				buf.robe = robe;
+			const showEmblem = readU8At(tags.get(ReplayOpCodes.ShowEmblem));
+			if (showEmblem !== null) {
+				buf.showEmblem = showEmblem !== 0;
 			}
 
-			// Cart info
-			const cartCurCount = readU16ById(sessionContainer, 1086);
+			const adoptionSkill = readU8At(tags.get(ReplayOpCodes.AdoptionSkillAvailable));
+			if (adoptionSkill !== null) {
+				buf.adoptionSkillAvailable = adoptionSkill !== 0;
+			}
+
+			const cartCurCount = readU16At(tags.get(ReplayOpCodes.CartCurCount));
 			if (cartCurCount !== null) {
 				buf.cartCurCount = cartCurCount;
 			}
-
-			const cartMaxCount = readU16ById(sessionContainer, 1087);
+			const cartMaxCount = readU16At(tags.get(ReplayOpCodes.CartMaxCount));
 			if (cartMaxCount !== null) {
 				buf.cartMaxCount = cartMaxCount;
 			}
-
-			const cartCurWeight = readU32ById(sessionContainer, 1088);
+			const cartCurWeight = readI32At(tags.get(ReplayOpCodes.CartCurWeight));
 			if (cartCurWeight !== null) {
 				buf.cartCurWeight = cartCurWeight;
 			}
-
-			const cartMaxWeight = readU32ById(sessionContainer, 1089);
+			const cartMaxWeight = readI32At(tags.get(ReplayOpCodes.CartMaxWeight));
 			if (cartMaxWeight !== null) {
 				buf.cartMaxWeight = cartMaxWeight;
 			}
@@ -763,78 +765,39 @@ export default class ReplayParser {
 			return buf;
 		}
 
-		const readU32 = chunk =>
-			new DataView(chunk.data.buffer, chunk.data.byteOffset, chunk.data.byteLength).getUint32(0, true);
+		const tags = buildTagMap(statusContainer.data);
+		const intFields = [
+			[ReplayOpCodes.BonusStr, 'str_bonus'],
+			[ReplayOpCodes.BonusAgi, 'agi_bonus'],
+			[ReplayOpCodes.BonusVit, 'vit_bonus'],
+			[ReplayOpCodes.BonusInt, 'int_bonus'],
+			[ReplayOpCodes.BonusDex, 'dex_bonus'],
+			[ReplayOpCodes.BonusLuk, 'luk_bonus'],
+			[ReplayOpCodes.StoreItemLimit, 'attackRange'],
+			[ReplayOpCodes.CurWeight, 'weight'],
+			[ReplayOpCodes.MaxWeight, 'max_weight'],
+			[ReplayOpCodes.Hp, 'hp'],
+			[ReplayOpCodes.MaxHp, 'maxHp'],
+			[ReplayOpCodes.Sp, 'sp'],
+			[ReplayOpCodes.MaxSp, 'maxSp'],
+			[ReplayOpCodes.ProhibitionTarget, 'prohibitionTarget'],
+			[ReplayOpCodes.QuitBlocked, 'quitBlocked'],
+			[ReplayOpCodes.BattleChat, 'battleChat'],
+			[ReplayOpCodes.QuitAllowed, 'quitAllowed'],
+			[ReplayOpCodes.SessionFlag, 'sessionFlag'],
+			[ReplayOpCodes.MadogearType, 'madogearType']
+		];
 
-		const readU32ById = (container, id) => {
-			const ch = container.data.find(c => c.id === id);
-			if (!ch || ch.data.byteLength < 4) {
-				return null;
+		for (const [code, key] of intFields) {
+			const val = readI32At(tags.get(code));
+			if (val !== null) {
+				buf[key] = val;
 			}
-			return readU32(ch);
-		};
-
-		// Bonus stats (chunks 2010..2015)
-		const bonusStr = readU32ById(statusContainer, 2010);
-		if (bonusStr !== null) {
-			buf.str_bonus = bonusStr;
 		}
 
-		const bonusAgi = readU32ById(statusContainer, 2011);
-		if (bonusAgi !== null) {
-			buf.agi_bonus = bonusAgi;
-		}
-
-		const bonusVit = readU32ById(statusContainer, 2012);
-		if (bonusVit !== null) {
-			buf.vit_bonus = bonusVit;
-		}
-
-		const bonusInt = readU32ById(statusContainer, 2013);
-		if (bonusInt !== null) {
-			buf.int_bonus = bonusInt;
-		}
-
-		const bonusDex = readU32ById(statusContainer, 2014);
-		if (bonusDex !== null) {
-			buf.dex_bonus = bonusDex;
-		}
-
-		const bonusLuk = readU32ById(statusContainer, 2015);
-		if (bonusLuk !== null) {
-			buf.luk_bonus = bonusLuk;
-		}
-
-		// Weight (chunks 2017/2018)
-		const curWeight = readU32ById(statusContainer, 2017);
-		if (curWeight !== null) {
-			buf.weight = curWeight;
-		}
-
-		const maxWeight = readU32ById(statusContainer, 2018);
-		if (maxWeight !== null) {
-			buf.max_weight = maxWeight;
-		}
-
-		// HP / SP (chunks 2029..2032)
-		const hp = readU32ById(statusContainer, 2029);
-		if (hp !== null) {
-			buf.hp = hp;
-		}
-
-		const maxHp = readU32ById(statusContainer, 2030);
-		if (maxHp !== null) {
-			buf.maxHp = maxHp;
-		}
-
-		const sp = readU32ById(statusContainer, 2031);
-		if (sp !== null) {
-			buf.sp = sp;
-		}
-
-		const maxSp = readU32ById(statusContainer, 2032);
-		if (maxSp !== null) {
-			buf.maxSp = maxSp;
+		const worldName = decodeEucKr(tags.get(ReplayOpCodes.WorldName));
+		if (worldName) {
+			buf.worldName = worldName;
 		}
 
 		return buf;
@@ -846,59 +809,24 @@ export default class ReplayParser {
 			return { pet: null, homunculus: null, mercenary: null, elemental: null };
 		}
 
-		const readU32 = chunk =>
-			new DataView(chunk.data.buffer, chunk.data.byteOffset, chunk.data.byteLength).getUint32(0, true);
-		const readU16 = chunk =>
-			new DataView(chunk.data.buffer, chunk.data.byteOffset, chunk.data.byteLength).getUint16(0, true);
-		const readU8 = chunk =>
-			new DataView(chunk.data.buffer, chunk.data.byteOffset, chunk.data.byteLength).getUint8(0);
+		const tags = buildTagMap(compContainer.data);
 
-		const readU32ById = id => {
-			const ch = compContainer.data.find(c => c.id === id);
-			if (!ch || ch.data.byteLength < 4) {
-				return null;
-			}
-			return readU32(ch);
-		};
-
-		const _readU16ById = id => {
-			const ch = compContainer.data.find(c => c.id === id);
-			if (!ch || ch.data.byteLength < 2) {
-				return null;
-			}
-			return readU16(ch);
-		};
-
-		const readU8ById = id => {
-			const ch = compContainer.data.find(c => c.id === id);
-			if (!ch || ch.data.byteLength < 1) {
-				return null;
-			}
-			return readU8(ch);
-		};
-
-		const readStringById = id => {
-			const ch = compContainer.data.find(c => c.id === id);
-			if (!ch || ch.data.byteLength === 0) {
-				return '';
-			}
-			return this.readString(ch.data);
-		};
-
-		// 1. Pet
+		// 1. Pet (5301..5310)
 		let pet = null;
-		const petAid = readU32ById(ReplayOpCodes.PetGid);
+		const petAid = readU32At(tags.get(ReplayOpCodes.PetGid));
 		if (petAid) {
-			const name = readStringById(ReplayOpCodes.PetName);
-			const viewRaw = readU32ById(ReplayOpCodes.PetJob) ?? 0;
-			const level = readU32ById(ReplayOpCodes.PetLevel) ?? 1;
-			const hunger = readU32ById(ReplayOpCodes.PetFullness) ?? 0;
-			const intimacy = readU32ById(ReplayOpCodes.PetRelation) ?? 0;
-			const accessory = readU32ById(ReplayOpCodes.PetAccessory) ?? 0;
+			const name = decodeEucKr(tags.get(ReplayOpCodes.PetName));
+			const viewRaw = readU32At(tags.get(ReplayOpCodes.PetJob)) ?? 0;
+			const level = readI32At(tags.get(ReplayOpCodes.PetLevel)) ?? 1;
+			const hunger = readI32At(tags.get(ReplayOpCodes.PetFullness)) ?? 0;
+			const intimacy = readI32At(tags.get(ReplayOpCodes.PetRelation)) ?? 0;
+			const accessory = readI32At(tags.get(ReplayOpCodes.PetAccessory)) ?? 0;
 			const isNameModified =
-				readU32ById(ReplayOpCodes.PetIsNameModified) ?? readU8ById(ReplayOpCodes.PetIsNameModified) ?? 0;
-			const eggIndex = readU32ById(ReplayOpCodes.PetEggIndex) ?? 0;
-			const oldFullness = readU32ById(ReplayOpCodes.PetOldFullness) ?? 0;
+				readI32At(tags.get(ReplayOpCodes.PetIsNameModified)) ??
+				readU8At(tags.get(ReplayOpCodes.PetIsNameModified)) ??
+				0;
+			const eggIndex = readI32At(tags.get(ReplayOpCodes.PetEggIndex)) ?? 0;
+			const oldFullness = readI32At(tags.get(ReplayOpCodes.PetOldFullness)) ?? 0;
 
 			pet = {
 				aid: petAid,
@@ -920,117 +848,106 @@ export default class ReplayParser {
 			};
 		}
 
-		// 2. Homunculus
+		// 2. Homunculus (5101..5134)
 		let homunculus = null;
-		const homunGid = readU32ById(ReplayOpCodes.HomunGid);
+		const homunGid = readU32At(tags.get(ReplayOpCodes.HomunAid));
 		if (homunGid) {
-			const szName = readStringById(ReplayOpCodes.HomunName) || '';
-			const level = readU32ById(ReplayOpCodes.HomunLevel) ?? 1;
-			const fullness = readU32ById(ReplayOpCodes.HomunFullness) ?? 0;
-			const relation = readU32ById(ReplayOpCodes.HomunRelation) ?? 0;
-			const hp = readU32ById(ReplayOpCodes.HomunHp) ?? 0;
-			const maxHp = readU32ById(ReplayOpCodes.HomunMaxHp) ?? 0;
-			const sp = readU32ById(ReplayOpCodes.HomunSp) ?? 0;
-			const maxSp = readU32ById(ReplayOpCodes.HomunMaxSp) ?? 0;
-			const exp = readU32ById(ReplayOpCodes.HomunExp) ?? 0;
-			const nextExp = readU32ById(ReplayOpCodes.HomunNextExp) ?? 0;
+			const szName = decodeEucKr(tags.get(ReplayOpCodes.HomunName));
+			const level = readI32At(tags.get(ReplayOpCodes.HomunLevel)) ?? 1;
+			const fullness = readI32At(tags.get(ReplayOpCodes.HomunHunger)) ?? 0;
+			const relation = readI32At(tags.get(ReplayOpCodes.HomunFriendly)) ?? 0;
+			const expData = tags.get(ReplayOpCodes.HomunExp);
+			const nextExpData = tags.get(ReplayOpCodes.HomunMaxExp);
 
 			homunculus = {
 				gid: homunGid,
 				szName,
 				name: szName,
-				job: readU32ById(ReplayOpCodes.HomunJob) ?? 0,
+				job: readI32At(tags.get(ReplayOpCodes.HomunJob)) ?? 0,
 				nLevel: level,
 				level,
 				nFullness: fullness,
 				hunger: fullness,
+				maxHunger: readI32At(tags.get(ReplayOpCodes.HomunMaxHunger)) ?? 100,
 				nRelationship: relation,
 				intimacy: relation,
-				hp,
-				maxHP: maxHp,
-				sp,
-				maxSP: maxSp,
-				atk: readU32ById(ReplayOpCodes.HomunAtk) ?? 0,
-				Matk: readU32ById(ReplayOpCodes.HomunMatk) ?? 0,
-				hit: readU32ById(ReplayOpCodes.HomunHit) ?? 0,
-				critical: readU32ById(ReplayOpCodes.HomunCritical) ?? 0,
-				def: readU32ById(ReplayOpCodes.HomunDef) ?? 0,
-				Mdef: readU32ById(ReplayOpCodes.HomunMdef) ?? 0,
-				flee: readU32ById(ReplayOpCodes.HomunFlee) ?? 0,
-				aspd: readU32ById(ReplayOpCodes.HomunAspd) ?? 0,
-				exp,
-				maxEXP: nextExp,
-				skillPoint: readU32ById(ReplayOpCodes.HomunSkillPoint) ?? 0,
-				oldFullness: readU32ById(ReplayOpCodes.HomunOldFullness) ?? 0,
-				oldRelation: readU32ById(ReplayOpCodes.HomunOldRelation) ?? 0,
-				bModified: readU32ById(ReplayOpCodes.HomunIsModified) ?? 0,
-				state: readU32ById(ReplayOpCodes.HomunState) ?? 0,
-				atkRange: readU32ById(ReplayOpCodes.HomunAtkRange) ?? 0,
-				class_: readU32ById(ReplayOpCodes.HomunClass) ?? 0,
-				evolution: readU32ById(ReplayOpCodes.HomunEvolution) ?? 0,
-				evolutionCost: readU32ById(ReplayOpCodes.HomunEvolutionCost) ?? 0,
-				autoFeed: readU32ById(ReplayOpCodes.HomunAutoFeed) ?? 0,
-				foodId: readU32ById(ReplayOpCodes.HomunFoodId) ?? 0
+				hp: readI32At(tags.get(ReplayOpCodes.HomunHp)) ?? 0,
+				maxHP: readI32At(tags.get(ReplayOpCodes.HomunMaxHp)) ?? 0,
+				sp: readI32At(tags.get(ReplayOpCodes.HomunSp)) ?? 0,
+				maxSP: readI32At(tags.get(ReplayOpCodes.HomunMaxSp)) ?? 0,
+				atk: readI32At(tags.get(ReplayOpCodes.HomunStat0)) ?? 0,
+				Matk: readI32At(tags.get(ReplayOpCodes.HomunStat1)) ?? 0,
+				hit: readI32At(tags.get(ReplayOpCodes.HomunStat2)) ?? 0,
+				critical: readI32At(tags.get(ReplayOpCodes.HomunStat3)) ?? 0,
+				def: readI32At(tags.get(ReplayOpCodes.HomunStat4)) ?? 0,
+				Mdef: readI32At(tags.get(ReplayOpCodes.HomunStat5)) ?? 0,
+				flee: readI32At(tags.get(ReplayOpCodes.HomunStat6)) ?? 0,
+				aspd: readI32At(tags.get(ReplayOpCodes.HomunStat7)) ?? 0,
+				accessory: readI32At(tags.get(ReplayOpCodes.HomunAccessory)) ?? 0,
+				exp: readI64At(expData) ?? readU32At(expData) ?? 0,
+				maxEXP: readI64At(nextExpData) ?? readU32At(nextExpData) ?? 0,
+				bModified: readI32At(tags.get(ReplayOpCodes.HomunNameModified)) ?? 0,
+				enemyGid: readI32At(tags.get(ReplayOpCodes.HomunEnemyGid)) ?? 0,
+				enemyX: readI32At(tags.get(ReplayOpCodes.HomunEnemyX)) ?? 0,
+				enemyY: readI32At(tags.get(ReplayOpCodes.HomunEnemyY)) ?? 0,
+				alive: readI32At(tags.get(ReplayOpCodes.HomunAlive)) ?? 0,
+				traceAi: readI32At(tags.get(ReplayOpCodes.HomunTraceAi)) ?? 0,
+				state: readI32At(tags.get(ReplayOpCodes.HomunActionState)) ?? 0,
+				atkRange: readI32At(tags.get(ReplayOpCodes.HomunAttackRange)) ?? 0
 			};
 		}
 
-		// 3. Mercenary
+		// 3. Mercenary (5201..5229)
 		let mercenary = null;
-		const mercGid = readU32ById(ReplayOpCodes.MercenaryGid);
+		const mercGid = readU32At(tags.get(ReplayOpCodes.MercenaryAid));
 		if (mercGid) {
-			const name = readStringById(ReplayOpCodes.MercenaryName) || '';
-			const level = readU32ById(ReplayOpCodes.MercenaryLevel) ?? 1;
-			const hp = readU32ById(ReplayOpCodes.MercenaryHp) ?? 0;
-			const maxHp = readU32ById(ReplayOpCodes.MercenaryMaxHp) ?? 0;
-			const sp = readU32ById(ReplayOpCodes.MercenarySp) ?? 0;
-			const maxSp = readU32ById(ReplayOpCodes.MercenaryMaxSp) ?? 0;
+			const name = decodeEucKr(tags.get(ReplayOpCodes.MercenaryName));
+			const level = readI32At(tags.get(ReplayOpCodes.MercenaryLevel)) ?? 1;
+			const expire = readU32At(tags.get(ReplayOpCodes.MercenaryExpiration)) ?? 0;
+			const kills = readI32At(tags.get(ReplayOpCodes.MercenaryKills)) ?? 0;
+			const loyalty = readI32At(tags.get(ReplayOpCodes.MercenaryLoyalty)) ?? 0;
 
 			mercenary = {
 				gid: mercGid,
 				name,
-				job: readU32ById(ReplayOpCodes.MercenaryJob) ?? 0,
+				job: readI32At(tags.get(ReplayOpCodes.MercenaryClass)) ?? 0,
+				class_: readI32At(tags.get(ReplayOpCodes.MercenaryClass)) ?? 0,
 				level,
-				hp,
-				maxHP: maxHp,
-				sp,
-				maxSP: maxSp,
-				atk: readU32ById(ReplayOpCodes.MercenaryAtk) ?? 0,
-				Matk: readU32ById(ReplayOpCodes.MercenaryMatk) ?? 0,
-				hit: readU32ById(ReplayOpCodes.MercenaryHit) ?? 0,
-				critical: readU32ById(ReplayOpCodes.MercenaryCritical) ?? 0,
-				def: readU32ById(ReplayOpCodes.MercenaryDef) ?? 0,
-				Mdef: readU32ById(ReplayOpCodes.MercenaryMdef) ?? 0,
-				flee: readU32ById(ReplayOpCodes.MercenaryFlee) ?? 0,
-				aspd: readU32ById(ReplayOpCodes.MercenaryAspd) ?? 0,
-				ExpireDate: readU32ById(ReplayOpCodes.MercenaryRemainTime) ?? 0,
-				remainTime: readU32ById(ReplayOpCodes.MercenaryRemainTime) ?? 0,
-				calls: readU32ById(ReplayOpCodes.MercenaryCalls) ?? 0,
-				approval_monster_kill_counter: readU32ById(ReplayOpCodes.MercenaryKillCount) ?? 0,
-				killCount: readU32ById(ReplayOpCodes.MercenaryKillCount) ?? 0,
-				state: readU32ById(ReplayOpCodes.MercenaryState) ?? 0,
-				atkRange: readU32ById(ReplayOpCodes.MercenaryAtkRange) ?? 0,
-				class_: readU32ById(ReplayOpCodes.MercenaryClass) ?? 0,
-				type: readU32ById(ReplayOpCodes.MercenaryType) ?? 0,
-				faith: readU32ById(ReplayOpCodes.MercenaryEndurance) ?? 0,
-				endurance: readU32ById(ReplayOpCodes.MercenaryEndurance) ?? 0,
-				SKPoint: readU32ById(ReplayOpCodes.MercenarySkillPoint) ?? 0,
-				contractTime: readU32ById(ReplayOpCodes.MercenaryContractTime) ?? 0,
-				property: readU32ById(ReplayOpCodes.MercenaryProperty) ?? 0,
-				propertyLevel: readU32ById(ReplayOpCodes.MercenaryPropertyLevel) ?? 0,
-				oldFullness: readU32ById(ReplayOpCodes.MercenaryOldFullness) ?? 0
+				hp: readI32At(tags.get(ReplayOpCodes.MercenaryHp)) ?? 0,
+				maxHP: readI32At(tags.get(ReplayOpCodes.MercenaryMaxHp)) ?? 0,
+				sp: readI32At(tags.get(ReplayOpCodes.MercenarySp)) ?? 0,
+				maxSP: readI32At(tags.get(ReplayOpCodes.MercenaryMaxSp)) ?? 0,
+				atk: readI32At(tags.get(ReplayOpCodes.MercenaryStat0)) ?? 0,
+				Matk: readI32At(tags.get(ReplayOpCodes.MercenaryStat1)) ?? 0,
+				hit: readI32At(tags.get(ReplayOpCodes.MercenaryStat2)) ?? 0,
+				critical: readI32At(tags.get(ReplayOpCodes.MercenaryStat3)) ?? 0,
+				def: readI32At(tags.get(ReplayOpCodes.MercenaryStat4)) ?? 0,
+				Mdef: readI32At(tags.get(ReplayOpCodes.MercenaryStat5)) ?? 0,
+				flee: readI32At(tags.get(ReplayOpCodes.MercenaryStat6)) ?? 0,
+				aspd: readI32At(tags.get(ReplayOpCodes.MercenaryStat7)) ?? 0,
+				ExpireDate: expire,
+				remainTime: expire,
+				faith: loyalty,
+				loyalty,
+				calls: readI32At(tags.get(ReplayOpCodes.MercenarySummons)) ?? 0,
+				approval_monster_kill_counter: kills,
+				killCount: kills,
+				atkRange: readI32At(tags.get(ReplayOpCodes.MercenaryAttackRange)) ?? 0,
+				alive: readI32At(tags.get(ReplayOpCodes.MercenaryAlive)) ?? 0,
+				state: readI32At(tags.get(ReplayOpCodes.MercenaryActionState)) ?? 0
 			};
 		}
 
-		// 4. Elemental
+		// 4. Elemental (5401..5405)
 		let elemental = null;
-		const elemGid = readU32ById(ReplayOpCodes.ElementalGid);
+		const elemGid = readU32At(tags.get(ReplayOpCodes.ElementalGid));
 		if (elemGid) {
 			elemental = {
 				gid: elemGid,
-				name: readStringById(ReplayOpCodes.ElementalName) || '',
-				job: readU32ById(ReplayOpCodes.ElementalJob) ?? 0,
-				level: readU32ById(ReplayOpCodes.ElementalLevel) ?? 1,
-				remainTime: readU32ById(ReplayOpCodes.ElementalRemainTime) ?? 0
+				hp: readI32At(tags.get(ReplayOpCodes.ElementalHp)) ?? 0,
+				sp: readI32At(tags.get(ReplayOpCodes.ElementalSp)) ?? 0,
+				maxHP: readI32At(tags.get(ReplayOpCodes.ElementalMaxHp)) ?? 0,
+				maxSP: readI32At(tags.get(ReplayOpCodes.ElementalMaxSp)) ?? 0
 			};
 		}
 
@@ -1044,25 +961,41 @@ export default class ReplayParser {
 	buildHotkeysBuffer() {
 		const hotkeysContainer = this.containers.find(c => c.type === ContainerType.Hotkeys);
 		if (!hotkeysContainer) {
-			return [];
+			return { slots: [], quickSlots: [], allSlots: [] };
 		}
 
-		const list = [];
-		for (const chunk of hotkeysContainer.data) {
-			if (!chunk.data || chunk.data.byteLength < 7) {
-				continue;
+		const parseSlots = data => {
+			if (!data || data.byteLength < 7) {
+				return [];
 			}
-			const view = new DataView(chunk.data.buffer, chunk.data.byteOffset, chunk.data.byteLength);
-			const count = Math.floor(chunk.data.byteLength / 7);
+			const view = viewOf(data);
+			const count = Math.floor(data.byteLength / 7);
+			const list = [];
 			for (let i = 0; i < count; i++) {
 				const offset = i * 7;
-				const isSkill = view.getUint8(offset) === 1;
-				const id = view.getUint32(offset + 1, true);
-				const countVal = view.getUint16(offset + 5, true);
-				list.push({ isSkill, ID: id, count: countVal });
+				list.push({
+					isSkill: view.getUint8(offset) === 1,
+					ID: view.getUint32(offset + 1, true),
+					count: view.getInt16(offset + 5, true)
+				});
 			}
+			return list;
+		};
+
+		const tags = buildTagMap(hotkeysContainer.data);
+		const slots = parseSlots(tags.get(ReplayOpCodes.HotkeyBar1));
+		const quickSlots = parseSlots(tags.get(ReplayOpCodes.HotkeyQuickSlot));
+
+		// Pad main bar to 36 entries when quickSlots exist so index 36/37 match QuickSlot.setList
+		const allSlots = slots.slice();
+		if (quickSlots.length > 0) {
+			while (allSlots.length < 36) {
+				allSlots.push({ isSkill: false, ID: 0, count: 0 });
+			}
+			allSlots.push(...quickSlots);
 		}
-		return list;
+
+		return { slots, quickSlots, allSlots };
 	}
 
 	buildQuestsBuffer() {
@@ -1077,69 +1010,195 @@ export default class ReplayParser {
 			}
 		}
 
+		let parameter = 0x18;
 		const quests = [];
 		if (questsContainer) {
-			for (const chunk of questsContainer.data) {
-				if (!chunk.data || chunk.data.byteLength === 0) {
-					continue;
-				}
-				const view = new DataView(chunk.data.buffer, chunk.data.byteOffset, chunk.data.byteLength);
-				if (chunk.data.byteLength >= 4) {
-					const questId = view.getUint32(0, true);
-					const active = chunk.data.byteLength > 4 ? chunk.data[4] !== 0 : true;
-					quests.push({ questID: questId, active, data: chunk.data });
+			const tags = buildTagMap(questsContainer.data);
+			const paramVal = readI32At(tags.get(ReplayOpCodes.QuestsParameter));
+			if (paramVal !== null) {
+				parameter = paramVal;
+			}
+
+			const ongoingData = tags.get(ReplayOpCodes.QuestsOngoing);
+			if (ongoingData && ongoingData.byteLength >= 4) {
+				const view = viewOf(ongoingData);
+				const count = view.getUint32(0, true);
+				const huntRecordSize = parameter === 0x33 ? 71 : 44;
+				const huntNameLen = parameter === 0x33 ? 0x33 : 0x18;
+				let offset = 4;
+
+				for (let i = 0; i < count && offset + 24 <= ongoingData.byteLength; i++) {
+					const questId = view.getUint32(offset, true);
+					const active = ongoingData[offset + 4] !== 0;
+					const huntCount = view.getInt16(offset + 6, true);
+					const year = view.getInt16(offset + 8, true);
+					const month = view.getInt16(offset + 10, true);
+					const day = view.getInt16(offset + 12, true);
+					const hour = view.getInt16(offset + 14, true);
+					const minute = view.getUint16(offset + 16, true);
+					offset += 24;
+
+					const hunt = [];
+					for (let h = 0; h < huntCount && offset + huntRecordSize <= ongoingData.byteLength; h++) {
+						const huntId = view.getInt32(offset, true);
+						const monsterCondition = view.getInt32(offset + 4, true);
+						const monsterId = view.getInt32(offset + 8, true);
+						const minLevel = view.getInt16(offset + 12, true);
+						const maxLevel = view.getInt16(offset + 14, true);
+						const killCount = view.getInt16(offset + 16, true);
+						const killGoal = view.getInt16(offset + 18, true);
+						const mobName = decodeEucKr(ongoingData.subarray(offset + 20, offset + 20 + huntNameLen));
+						offset += huntRecordSize;
+
+						hunt.push({
+							huntID: huntId,
+							huntIDCount: huntCount,
+							mobType: monsterCondition,
+							mobGID: monsterId,
+							lvlMin: minLevel,
+							lvlMax: maxLevel,
+							huntCount: killCount,
+							maxCount: killGoal,
+							mobName
+						});
+					}
+
+					quests.push({
+						questID: questId,
+						active,
+						year,
+						month,
+						day,
+						hour,
+						minute,
+						hunt
+					});
 				}
 			}
 		}
 
-		return { isOnQuest, quests };
+		return { isOnQuest, parameter, quests };
 	}
 
 	buildGroupAndFriendsBuffer() {
 		const groupContainer = this.containers.find(c => c.type === ContainerType.GroupAndFriends);
 		if (!groupContainer) {
-			return { groupName: '', groupInfo: [], friendInfo: [] };
+			return {
+				refusePartyInvite: false,
+				partyBlocked: false,
+				partyLeader: false,
+				partyRequestName: '',
+				groupName: '',
+				groupInfo: [],
+				friendInfo: []
+			};
 		}
 
-		let groupName = '';
-		const nameChunk = groupContainer.data.find(c => c.id === ReplayOpCodes.GroupName);
-		if (nameChunk && nameChunk.data?.byteLength > 0) {
-			groupName = this.readString(nameChunk.data);
-		}
+		const tags = buildTagMap(groupContainer.data);
+		const refusePartyInvite = (readU8At(tags.get(ReplayOpCodes.MessengerSessionFlag)) ?? 0) !== 0;
+		const partyBlocked = (readU8At(tags.get(ReplayOpCodes.MessengerPartyBlocked)) ?? 0) !== 0;
+		const partyLeader = (readU8At(tags.get(ReplayOpCodes.MessengerPartyLeader)) ?? 0) !== 0;
+		const partyRequestName = decodeEucKr(tags.get(ReplayOpCodes.MessengerPartyRequestName));
+		const groupName = decodeEucKr(tags.get(ReplayOpCodes.GroupName));
 
-		const groupInfo = [];
-		const groupInfoChunk = groupContainer.data.find(c => c.id === ReplayOpCodes.GroupInfo);
-		if (groupInfoChunk && groupInfoChunk.data?.byteLength >= 46) {
-			const data = groupInfoChunk.data;
-			const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
-			const count = Math.floor(data.byteLength / 46);
-			for (let i = 0; i < count; i++) {
-				const offset = i * 46;
-				const aid = view.getUint32(offset, true);
-				const charName = this.readString(data.subarray(offset + 4, offset + 28));
-				const mapName = this.readString(data.subarray(offset + 28, offset + 44));
-				const role = view.getUint8(offset + 44);
-				const state = view.getUint8(offset + 45);
-				groupInfo.push({ AID: aid, characterName: charName, mapName, role, state });
+		const parseMessengerList = data => {
+			if (!data || data.byteLength === 0) {
+				return [];
 			}
-		}
-
-		const friendInfo = [];
-		const friendInfoChunk = groupContainer.data.find(c => c.id === ReplayOpCodes.FriendInfo);
-		if (friendInfoChunk && friendInfoChunk.data?.byteLength >= 32) {
-			const data = friendInfoChunk.data;
-			const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
-			const count = Math.floor(data.byteLength / 32);
-			for (let i = 0; i < count; i++) {
-				const offset = i * 32;
-				const aid = view.getUint32(offset, true);
-				const gid = view.getUint32(offset + 4, true);
-				const name = this.readString(data.subarray(offset + 8, offset + 32));
-				friendInfo.push({ AID: aid, GID: gid, Name: name });
+			const members = [];
+			let current = null;
+			for (const tag of parseTlvStream(data)) {
+				switch (tag.id) {
+					case MessengerMemberTag.BEGIN:
+						current = {
+							valid: 1,
+							accountId: 0,
+							characterId: 0,
+							name: '',
+							map: '',
+							leader: 0,
+							offline: 0,
+							color: 0
+						};
+						break;
+					case MessengerMemberTag.END:
+						if (current) {
+							members.push(current);
+							current = null;
+						}
+						break;
+					case MessengerMemberTag.VALID:
+						if (current) {
+							current.valid = readI32At(tag.data) ?? 1;
+						}
+						break;
+					case MessengerMemberTag.ACCOUNT_ID:
+						if (current) {
+							current.accountId = readU32At(tag.data) ?? 0;
+						}
+						break;
+					case MessengerMemberTag.CHARACTER_ID:
+						if (current) {
+							current.characterId = readU32At(tag.data) ?? 0;
+						}
+						break;
+					case MessengerMemberTag.NAME:
+						if (current) {
+							current.name = decodeEucKr(tag.data);
+						}
+						break;
+					case MessengerMemberTag.MAP:
+						if (current) {
+							current.map = decodeEucKr(tag.data);
+						}
+						break;
+					case MessengerMemberTag.LEADER:
+						if (current) {
+							current.leader = readI32At(tag.data) ?? 0;
+						}
+						break;
+					case MessengerMemberTag.OFFLINE:
+						if (current) {
+							current.offline = readI32At(tag.data) ?? 0;
+						}
+						break;
+					case MessengerMemberTag.COLOR:
+						if (current) {
+							current.color = readI32At(tag.data) ?? 0;
+						}
+						break;
+				}
 			}
-		}
+			return members;
+		};
 
-		return { groupName, groupInfo, friendInfo };
+		const groupInfo = parseMessengerList(tags.get(ReplayOpCodes.GroupInfo)).map(m => ({
+			AID: m.accountId,
+			GID: m.characterId,
+			characterName: m.name,
+			mapName: m.map,
+			role: m.leader ? 0 : 1,
+			state: m.offline ? 1 : 0,
+			color: m.color,
+			valid: m.valid
+		}));
+
+		const friendInfo = parseMessengerList(tags.get(ReplayOpCodes.FriendInfo)).map(m => ({
+			AID: m.accountId,
+			GID: m.characterId,
+			Name: m.name,
+			State: m.offline ? 1 : 0
+		}));
+
+		return {
+			refusePartyInvite,
+			partyBlocked,
+			partyLeader,
+			partyRequestName,
+			groupName,
+			groupInfo,
+			friendInfo
+		};
 	}
 
 	buildMemorialDungeonBuffer() {
@@ -1148,27 +1207,17 @@ export default class ReplayParser {
 			return null;
 		}
 
-		const readU32ById = id => {
-			const ch = mdContainer.data.find(c => c.id === id);
-			return ch && ch.data.byteLength >= 4
-				? new DataView(ch.data.buffer, ch.data.byteOffset, ch.data.byteLength).getUint32(0, true)
-				: null;
-		};
-		const readStringById = id => {
-			const ch = mdContainer.data.find(c => c.id === id);
-			return ch && ch.data.byteLength > 0 ? this.readString(ch.data) : '';
-		};
-
+		const tags = buildTagMap(mdContainer.data);
 		return {
-			isOpen: (readU32ById(ReplayOpCodes.MemorialDungeonIsOpen) ?? 0) !== 0,
-			name: readStringById(ReplayOpCodes.MemorialDungeonName),
-			wndX: readU32ById(ReplayOpCodes.MemorialDungeonWndX) ?? 0,
-			wndY: readU32ById(ReplayOpCodes.MemorialDungeonWndY) ?? 0,
-			factor: readU32ById(ReplayOpCodes.MemorialDungeonFactor) ?? 0,
-			enterTime: readU32ById(ReplayOpCodes.MemorialDungeonEnterTime) ?? 0,
-			destroyTime: readU32ById(ReplayOpCodes.MemorialDungeonDestroyTime) ?? 0,
-			reEnterTime: readU32ById(ReplayOpCodes.MemorialDungeonReEnterTime) ?? 0,
-			state: readU32ById(ReplayOpCodes.MemorialDungeonState) ?? 0
+			isOpen: (readI32At(tags.get(ReplayOpCodes.MemorialDungeonIsOpen)) ?? 0) !== 0,
+			wndX: readI32At(tags.get(ReplayOpCodes.MemorialDungeonWndX)) ?? 0,
+			wndY: readI32At(tags.get(ReplayOpCodes.MemorialDungeonWndY)) ?? 0,
+			state: readI32At(tags.get(ReplayOpCodes.MemorialDungeonState)) ?? 0,
+			value: readI32At(tags.get(ReplayOpCodes.MemorialDungeonValue)) ?? 0,
+			name: decodeEucKr(tags.get(ReplayOpCodes.MemorialDungeonName)),
+			queuePosition: readI32At(tags.get(ReplayOpCodes.MemorialDungeonQueuePosition)) ?? 0,
+			creationTime: readU32At(tags.get(ReplayOpCodes.MemorialDungeonCreationTime)) ?? 0,
+			expirationTime: readU32At(tags.get(ReplayOpCodes.MemorialDungeonExpirationTime)) ?? 0
 		};
 	}
 
@@ -1178,23 +1227,66 @@ export default class ReplayParser {
 			return null;
 		}
 
-		const readU32ById = id => {
-			const ch = eqContainer.data.find(c => c.id === id);
-			return ch && ch.data.byteLength >= 4
-				? new DataView(ch.data.buffer, ch.data.byteOffset, ch.data.byteLength).getUint32(0, true)
-				: null;
-		};
-
+		const tags = buildTagMap(eqContainer.data);
 		return {
-			selected: readU32ById(ReplayOpCodes.EntryQueueSelected) ?? 0,
-			state: readU32ById(ReplayOpCodes.EntryQueueState) ?? 0,
-			info: readU32ById(ReplayOpCodes.EntryQueueInfo) ?? 0,
-			apply: readU32ById(ReplayOpCodes.EntryQueueApply) ?? 0,
-			wnd: readU32ById(ReplayOpCodes.EntryQueueWnd) ?? 0,
-			standByWnd: readU32ById(ReplayOpCodes.EntryQueueStandByWnd) ?? 0,
-			param1: readU32ById(ReplayOpCodes.EntryQueueParam1) ?? 0,
-			param2: readU32ById(ReplayOpCodes.EntryQueueParam2) ?? 0
+			id: readI32At(tags.get(ReplayOpCodes.EntryQueueId)) ?? 0,
+			ready: (readU8At(tags.get(ReplayOpCodes.EntryQueueReady)) ?? 0) !== 0,
+			queueName: decodeEucKr(tags.get(ReplayOpCodes.EntryQueueName)),
+			characterName: decodeEucKr(tags.get(ReplayOpCodes.EntryQueueCharacterName)),
+			selected: readI32At(tags.get(ReplayOpCodes.EntryQueueSelection)) ?? 0,
+			standByName: decodeEucKr(tags.get(ReplayOpCodes.EntryQueueStandByName)),
+			waiting: readI32At(tags.get(ReplayOpCodes.EntryQueueWaiting)) ?? 0,
+			ranking: readI32At(tags.get(ReplayOpCodes.EntryQueueRanking)) ?? 0
 		};
+	}
+
+	buildShopsBuffer() {
+		const shopsContainer = this.containers.find(c => c.type === ContainerType.Shops);
+		if (!shopsContainer) {
+			return { names: [], items: [], flags: [] };
+		}
+
+		const names = [];
+		const items = [];
+		const flags = [];
+
+		for (const chunk of shopsContainer.data) {
+			if (!chunk.data || chunk.data.byteLength === 0) {
+				continue;
+			}
+			const view = viewOf(chunk.data);
+			switch (chunk.id) {
+				case ReplayOpCodes.ShopName:
+					if (chunk.data.byteLength >= 22) {
+						names.push({
+							name: decodeEucKr(chunk.data.subarray(2, 18)),
+							shopId: view.getInt32(18, true)
+						});
+					}
+					break;
+				case ReplayOpCodes.ShopItem:
+					if (chunk.data.byteLength >= 20) {
+						items.push({
+							shopId: view.getInt32(0, true),
+							index: view.getUint32(4, true),
+							itemId: view.getInt32(8, true),
+							first: view.getInt32(12, true),
+							second: view.getInt32(16, true)
+						});
+					}
+					break;
+				case ReplayOpCodes.ShopFlag:
+					if (chunk.data.byteLength >= 5) {
+						flags.push({
+							shopId: view.getInt32(0, true),
+							flag: chunk.data[4]
+						});
+					}
+					break;
+			}
+		}
+
+		return { names, items, flags };
 	}
 
 	buildNavigationBuffer() {
@@ -1203,74 +1295,250 @@ export default class ReplayParser {
 			return null;
 		}
 
-		const readU32ById = id => {
-			const ch = navContainer.data.find(c => c.id === id);
-			return ch && ch.data.byteLength >= 4
-				? new DataView(ch.data.buffer, ch.data.byteOffset, ch.data.byteLength).getUint32(0, true)
-				: null;
-		};
-		const readStringById = id => {
-			const ch = navContainer.data.find(c => c.id === id);
-			return ch && ch.data.byteLength > 0 ? this.readString(ch.data) : '';
+		const tags = buildTagMap(navContainer.data);
+		const endpointsData = tags.get(ReplayOpCodes.NaviRouteEndpoints);
+		let routeEndpoints = null;
+		if (endpointsData && endpointsData.byteLength >= 16) {
+			const view = viewOf(endpointsData);
+			routeEndpoints = {
+				start: { x: view.getInt32(0, true), y: view.getInt32(4, true) },
+				end: { x: view.getInt32(8, true), y: view.getInt32(12, true) }
+			};
+		}
+
+		const parseTarget = data => {
+			if (!data || data.byteLength < 4) {
+				return null;
+			}
+			const view = viewOf(data);
+			const type = view.getInt32(0, true);
+			if (type === 0 || type === 1) {
+				return { type, mapName: decodeEucKr(data.subarray(4)) };
+			}
+			if (data.byteLength >= 22) {
+				const objType = view.getInt32(4, true);
+				const cellX = view.getInt32(12, true);
+				const cellY = view.getInt32(16, true);
+				const nameLen = view.getInt16(20, true);
+				let offset = 22;
+				const name =
+					offset + nameLen <= data.byteLength ? decodeEucKr(data.subarray(offset, offset + nameLen)) : '';
+				offset += nameLen;
+				let title = '';
+				if (offset + 2 <= data.byteLength) {
+					const titleLen = view.getInt16(offset, true);
+					offset += 2;
+					if (offset + titleLen <= data.byteLength) {
+						title = decodeEucKr(data.subarray(offset, offset + titleLen));
+						offset += titleLen;
+					}
+				}
+				let mapName = '';
+				if (offset + 2 <= data.byteLength) {
+					const mapLen = view.getInt16(offset, true);
+					offset += 2;
+					if (offset + mapLen <= data.byteLength) {
+						mapName = decodeEucKr(data.subarray(offset, offset + mapLen));
+					}
+				}
+				return { type, objType, cellX, cellY, name, title, mapName };
+			}
+			return { type };
 		};
 
+		const viewMode = readI32At(tags.get(ReplayOpCodes.NaviViewMode)) ?? 0;
+		const savedCellX = readI32At(tags.get(ReplayOpCodes.NaviSavedCellX)) ?? 0;
+		const savedCellY = readI32At(tags.get(ReplayOpCodes.NaviSavedCellY)) ?? 0;
+		const endX = routeEndpoints?.end?.x ?? savedCellX;
+		const endY = routeEndpoints?.end?.y ?? savedCellY;
+
 		return {
-			autoSearch: (readU32ById(ReplayOpCodes.NaviAutoSearch) ?? 0) !== 0,
-			findDistance: readU32ById(ReplayOpCodes.NaviFindDistance) ?? 0,
-			showDistance: readU32ById(ReplayOpCodes.NaviShowDistance) ?? 0,
-			drawNpcIcon: (readU32ById(ReplayOpCodes.NaviDrawNpcIcon) ?? 0) !== 0,
-			startNode: readU32ById(ReplayOpCodes.NaviStartNode) ?? 0,
-			endNode: readU32ById(ReplayOpCodes.NaviEndNode) ?? 0,
-			startX: readU32ById(ReplayOpCodes.NaviStartX) ?? 0,
-			startY: readU32ById(ReplayOpCodes.NaviStartY) ?? 0,
-			endX: readU32ById(ReplayOpCodes.NaviEndX) ?? 0,
-			endY: readU32ById(ReplayOpCodes.NaviEndY) ?? 0,
-			x: readU32ById(ReplayOpCodes.NaviEndX) ?? 0,
-			y: readU32ById(ReplayOpCodes.NaviEndY) ?? 0,
-			targetGid: readU32ById(ReplayOpCodes.NaviTargetGid) ?? 0,
-			targetType: readU32ById(ReplayOpCodes.NaviTargetType) ?? 0,
-			startMap: readStringById(ReplayOpCodes.NaviStartMap),
-			destMap: readStringById(ReplayOpCodes.NaviDestMap),
-			routeCost: readU32ById(ReplayOpCodes.NaviRouteCost) ?? 0,
-			isPathActive: (readU32ById(ReplayOpCodes.NaviIsPathActive) ?? 0) !== 0
+			allowGates: (readU8At(tags.get(ReplayOpCodes.NaviAllowGates)) ?? 0) !== 0,
+			includeObjects: (readU8At(tags.get(ReplayOpCodes.NaviIncludeObjects)) ?? 0) !== 0,
+			allowWarps: (readU8At(tags.get(ReplayOpCodes.NaviAllowWarps)) ?? 0) !== 0,
+			routeSide: readI32At(tags.get(ReplayOpCodes.NaviRouteSide)) ?? 0,
+			currentTarget: parseTarget(tags.get(ReplayOpCodes.NaviCurrentTarget)),
+			savedTarget: parseTarget(tags.get(ReplayOpCodes.NaviSavedTarget)),
+			savedCellX,
+			savedCellY,
+			expandedMap: (readU8At(tags.get(ReplayOpCodes.NaviExpandedMap)) ?? 0) !== 0,
+			viewMode,
+			displayMode: readI32At(tags.get(ReplayOpCodes.NaviDisplayMode)) ?? 0,
+			searchType: readI32At(tags.get(ReplayOpCodes.NaviSearchType)) ?? 0,
+			searchText: decodeEucKr(tags.get(ReplayOpCodes.NaviSearchText)),
+			previewType: readI32At(tags.get(ReplayOpCodes.NaviPreviewType)) ?? 0,
+			drawRoute: (readU8At(tags.get(ReplayOpCodes.NaviDrawRoute)) ?? 0) !== 0,
+			routeResult: readI32At(tags.get(ReplayOpCodes.NaviRouteResult)) ?? 0,
+			routeFlag: (readU8At(tags.get(ReplayOpCodes.NaviRouteFlag)) ?? 0) !== 0,
+			selectedNode: readI32At(tags.get(ReplayOpCodes.NaviSelectedNode)) ?? 0,
+			routeEndpoints,
+			hideWindow: (readU8At(tags.get(ReplayOpCodes.NaviHideWindow)) ?? 0) !== 0,
+			startX: routeEndpoints?.start?.x ?? 0,
+			startY: routeEndpoints?.start?.y ?? 0,
+			endX,
+			endY,
+			x: endX,
+			y: endY,
+			isPathActive: viewMode === 2 && (routeEndpoints !== null || (endX > 0 && endY > 0))
 		};
 	}
 
+	buildNameCardBuffer() {
+		const container = this.containers.find(c => c.type === ContainerType.NameCard);
+		if (!container) {
+			return { cards: [], actorNames: [], guildEmblems: [], playerGuildId: 0, playerEmblemVersion: 0 };
+		}
+
+		const cards = [];
+		const guildEmblems = [];
+		let playerGuildId = 0;
+		let playerEmblemVersion = 0;
+
+		for (const chunk of container.data) {
+			if (!chunk.data || chunk.data.byteLength === 0) {
+				continue;
+			}
+			const data = chunk.data;
+			const view = viewOf(data);
+
+			switch (chunk.id) {
+				case ReplayOpCodes.NameCardData: {
+					// CActorNameCardHolder::Save: [uint32 count, { uint32 id, len+name, len+party, len+guild, len+clan }...]
+					if (data.byteLength < 4) {
+						break;
+					}
+					const count = view.getUint32(0, true);
+					let offset = 4;
+					for (let i = 0; i < count && offset + 8 <= data.byteLength; i++) {
+						const id = view.getUint32(offset, true);
+						const nameLen = view.getInt32(offset + 4, true);
+						offset += 8;
+						const name =
+							nameLen > 0 && offset + nameLen <= data.byteLength
+								? decodeEucKr(data.subarray(offset, offset + nameLen))
+								: '';
+						offset += Math.max(0, nameLen);
+
+						let partyName = '';
+						if (offset + 4 <= data.byteLength) {
+							const len = view.getInt32(offset, true);
+							offset += 4;
+							if (len > 0 && offset + len <= data.byteLength) {
+								partyName = decodeEucKr(data.subarray(offset, offset + len));
+							}
+							offset += Math.max(0, len);
+						}
+
+						let guildName = '';
+						if (offset + 4 <= data.byteLength) {
+							const len = view.getInt32(offset, true);
+							offset += 4;
+							if (len > 0 && offset + len <= data.byteLength) {
+								guildName = decodeEucKr(data.subarray(offset, offset + len));
+							}
+							offset += Math.max(0, len);
+						}
+
+						let clanName = '';
+						if (offset + 4 <= data.byteLength) {
+							const len = view.getInt32(offset, true);
+							offset += 4;
+							if (len > 0 && offset + len <= data.byteLength) {
+								clanName = decodeEucKr(data.subarray(offset, offset + len));
+							}
+							offset += Math.max(0, len);
+						}
+
+						cards.push({ gid: id, id, name, partyName, guildName, clanName });
+					}
+					break;
+				}
+				case ReplayOpCodes.NameCardGuildEmblem: {
+					// [uint32 nameLength, char name[nameLength], raw .ebm file bytes]
+					if (data.byteLength < 4) {
+						break;
+					}
+					const nameLen = view.getUint32(0, true);
+					if (4 + nameLen <= data.byteLength) {
+						const filename = decodeEucKr(data.subarray(4, 4 + nameLen));
+						const bytes = data.subarray(4 + nameLen);
+						guildEmblems.push({ filename, data: bytes });
+					}
+					break;
+				}
+				case ReplayOpCodes.NameCardGuildId:
+					playerGuildId = readU32At(data) ?? 0;
+					break;
+				case ReplayOpCodes.NameCardEmblemVersion:
+					playerEmblemVersion = readI32At(data) ?? 0;
+					break;
+			}
+		}
+
+		return { cards, actorNames: cards, actors: cards, guildEmblems, playerGuildId, playerEmblemVersion };
+	}
+
 	buildActorNamesBuffer() {
-		const namesContainer = this.containers.find(c => c.type === ContainerType.ActorNames);
-		if (!namesContainer) {
-			return { actorNames: [], guildNames: [] };
+		return this.buildNameCardBuffer();
+	}
+
+	buildInitialActors() {
+		const container = this.containers.find(c => c.type === ContainerType.InitialEntities);
+		if (!container) {
+			return { packets: [], standingPcs: [], actorStatusChanges: [] };
 		}
 
-		const actorNames = [];
-		const actorChunk = namesContainer.data.find(c => c.id === ReplayOpCodes.ActorNameList);
-		if (actorChunk && actorChunk.data?.byteLength >= 28) {
-			const data = actorChunk.data;
-			const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
-			const count = Math.floor(data.byteLength / 28);
-			for (let i = 0; i < count; i++) {
-				const offset = i * 28;
-				const gid = view.getUint32(offset, true);
-				const name = this.readString(data.subarray(offset + 4, offset + 28));
-				actorNames.push({ gid, name });
+		const packets = [];
+		const standingPcs = [];
+		const actorStatusChanges = [];
+
+		for (const chunk of container.data) {
+			if (!chunk.data || chunk.data.byteLength === 0) {
+				continue;
+			}
+			const data = chunk.data;
+			const view = viewOf(data);
+
+			if (chunk.id === ReplayOpCodes.ACTORS_STANDING_PC) {
+				// GameModeStoredRecord00DA (63 bytes)
+				if (data.byteLength >= 63) {
+					standingPcs.push({
+						aid: view.getInt32(2, true),
+						job: view.getInt32(6, true),
+						x: view.getUint16(10, true),
+						y: view.getUint16(12, true),
+						sex: data[14],
+						head: view.getUint16(15, true),
+						weapon: Number(view.getBigInt64(17, true)),
+						accessory: view.getUint16(25, true),
+						accessory2: view.getUint16(27, true),
+						accessory3: view.getUint16(29, true),
+						headpalette: view.getUint16(31, true),
+						bodypalette: view.getUint16(33, true),
+						robe: view.getUint16(35, true),
+						name: decodeEucKr(data.subarray(37, 61)),
+						bodyCostume: view.getUint16(61, true)
+					});
+				}
+			} else if (chunk.id === ReplayOpCodes.ACTORS_STATUS_CHANGE) {
+				// GameModeStoredRecord0191 (28 bytes)
+				if (data.byteLength >= 28) {
+					actorStatusChanges.push({
+						aid: view.getUint32(2, true),
+						statusType: view.getUint16(6, true),
+						duration: view.getInt32(8, true),
+						remainingTime: view.getInt32(12, true),
+						value1: view.getInt32(16, true),
+						value2: view.getInt32(20, true),
+						value3: view.getInt32(24, true)
+					});
+				}
+			} else if (data.byteLength >= 2 && (data[0] | (data[1] << 8)) !== 0) {
+				packets.push(data);
 			}
 		}
 
-		const guildNames = [];
-		const guildChunk = namesContainer.data.find(c => c.id === ReplayOpCodes.GuildNameList);
-		if (guildChunk && guildChunk.data?.byteLength >= 28) {
-			const data = guildChunk.data;
-			const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
-			const count = Math.floor(data.byteLength / 28);
-			for (let i = 0; i < count; i++) {
-				const offset = i * 28;
-				const guildId = view.getUint32(offset, true);
-				const name = this.readString(data.subarray(offset + 4, offset + 28));
-				guildNames.push({ guildId, name });
-			}
-		}
-
-		return { actorNames, actors: actorNames, guildNames };
+		return { packets, standingPcs, actorStatusChanges };
 	}
 
 	buildOpenWindowsBuffer() {
@@ -1283,21 +1551,17 @@ export default class ReplayParser {
 		for (const chunk of winContainer.data) {
 			if (chunk.id >= ReplayOpCodes.OpenWindow_Base && chunk.id < 20500) {
 				const windowId = chunk.id - ReplayOpCodes.OpenWindow_Base;
-				let x = null;
-				let y = null;
-				if (chunk.data && chunk.data.byteLength >= 4) {
-					const view = new DataView(chunk.data.buffer, chunk.data.byteOffset, chunk.data.byteLength);
-					x = view.getInt16(0, true);
-					y = view.getInt16(2, true);
-				}
-				openWindows.push({ windowId, x, y });
+				openWindows.push({
+					windowId,
+					payload: chunk.data || new Uint8Array(0)
+				});
 			}
 		}
 		return openWindows;
 	}
 
 	buildWindowDragAllBuffer() {
-		const dragContainer = this.containers.find(c => c.type === ContainerType.WindowDragAll);
+		const dragContainer = this.containers.find(c => c.type === ContainerType.Settings);
 		if (!dragContainer) {
 			return false;
 		}
@@ -1316,10 +1580,31 @@ export default class ReplayParser {
 			if (!chunk.data || chunk.data.byteLength < 4) {
 				continue;
 			}
-			const view = new DataView(chunk.data.buffer, chunk.data.byteOffset, 4);
-			const efstId = view.getUint32(0, true);
-			if (efstId > 0 && efstId <= 3000) {
-				result.push(efstId);
+			const view = viewOf(chunk.data);
+			const id = view.getUint32(0, true);
+			if (id <= 0 || id > 3000) {
+				continue;
+			}
+			if (chunk.data.byteLength >= 28) {
+				result.push({
+					id,
+					expiration: view.getUint32(4, true),
+					value1: view.getUint32(8, true),
+					value2: view.getUint32(12, true),
+					value3: view.getUint32(16, true),
+					totalDuration: view.getUint32(20, true),
+					remainingDuration: view.getUint32(24, true)
+				});
+			} else {
+				result.push({
+					id,
+					expiration: 999999,
+					value1: 0,
+					value2: 0,
+					value3: 0,
+					totalDuration: 0,
+					remainingDuration: 0
+				});
 			}
 		}
 
@@ -1328,275 +1613,315 @@ export default class ReplayParser {
 
 	buildItemsBuffer() {
 		const itemsContainer = this.containers.find(c => c.type === ContainerType.Items);
+		const empty = {
+			inventory: [],
+			shop: [],
+			purchase: [],
+			sell: [],
+			storage: [],
+			cart: [],
+			merchantShop: [],
+			merchantMirror: [],
+			merchantMyShop: [],
+			merchantPurchase: [],
+			merchantHopeToSell: [],
+			merchantPurchaseSaved: [],
+			filteredInventory: [],
+			equipped: [],
+			alternateEquipped: [],
+			equippedCostume: [],
+			alternateCostume: [],
+			exchange: [],
+			slots: [],
+			exchangeMoney: 0,
+			otherExchangeMoney: 0
+		};
 		if (!itemsContainer) {
-			return { inventory: [], cart: [], equipped: [], equippedCostume: [] };
+			return empty;
 		}
 
-		const out = {
-			inventory: [],
-			cart: [],
-			cartMirror: [],
-			equipped: [],
-			equippedCostume: [],
-			storage: [],
-			guildStorage: []
+		const inferItemType = (itemId, equipped, refine, grade, chunkId) => {
+			if (
+				chunkId === ItemChunkKind.EQUIPPED_COSTUME ||
+				chunkId === ItemChunkKind.ALTERNATE_COSTUME ||
+				equipped &
+					(EquipmentLocation.COSTUME_HEAD_TOP |
+						EquipmentLocation.COSTUME_HEAD_MID |
+						EquipmentLocation.COSTUME_HEAD_BOTTOM |
+						EquipmentLocation.COSTUME_ROBE |
+						EquipmentLocation.COSTUME_FLOOR |
+						EquipmentLocation.SHADOW_ARMOR |
+						EquipmentLocation.SHADOW_WEAPON |
+						EquipmentLocation.SHADOW_SHIELD |
+						EquipmentLocation.SHADOW_SHOES |
+						EquipmentLocation.SHADOW_R_ACCESSORY_SHADOW |
+						EquipmentLocation.SHADOW_L_ACCESSORY_SHADOW)
+			) {
+				return ItemType.SHADOWGEAR;
+			}
+			if (equipped & EquipmentLocation.WEAPON) {
+				return ItemType.WEAPON;
+			}
+			if (equipped & EquipmentLocation.AMMO) {
+				return ItemType.AMMO;
+			}
+			if (equipped > 0 || refine > 0 || grade > 0) {
+				return ItemType.ARMOR;
+			}
+			if (itemId >= 501 && itemId <= 600) {
+				return ItemType.HEALING;
+			}
+			if (itemId >= 601 && itemId <= 700) {
+				return ItemType.USABLE;
+			}
+			if (itemId >= 4001 && itemId <= 4700) {
+				return ItemType.CARD;
+			}
+			if (itemId >= 1101 && itemId <= 2100) {
+				return ItemType.WEAPON;
+			}
+			if (itemId >= 2101 && itemId <= 2999) {
+				return ItemType.ARMOR;
+			}
+			return ItemType.ETC;
 		};
 
-		const SKIP_CHUNKS = new Set([4602, 4604, 4605, 4606]);
-		const RECORD_SIZES = [221, 172];
-		const NAMEID_OFFSET = 104;
-
-		const detectRecordSize = (view, byteLength) => {
-			const plausible = id => id > 0 && id < 5000000;
-			for (const size of RECORD_SIZES) {
-				if (byteLength < size || byteLength % size !== 0) {
-					continue;
-				}
-				let anyValid = false;
-				let ok = true;
-				for (let r = 0; r < byteLength / size; r++) {
-					const id = view.getInt32(r * size + NAMEID_OFFSET, true);
-					if (id === 0) {
-						continue;
-					}
-					if (!plausible(id)) {
-						ok = false;
-						break;
-					}
-					anyValid = true;
-				}
-				if (ok && anyValid) {
-					return size;
-				}
-			}
-			return 0;
-		};
-
-		const readTlvFields = (view, base, recordSize) => {
-			const fields = new Map();
-			let o = 0;
-			while (o + 6 <= recordSize) {
-				const tag = view.getUint16(base + o, true);
-				const length = view.getUint32(base + o + 2, true);
-				if (o + 6 + length > recordSize) {
-					return null;
-				}
-				fields.set(tag, { offset: o + 6, length });
-				o += 6 + length;
-			}
-			return o === recordSize ? fields : null;
-		};
-
-		const readTlvNumber = (view, base, fields, tag, fallback = 0) => {
-			const field = fields.get(tag);
-			if (!field) {
-				return fallback;
-			}
-			switch (field.length) {
-				case 1:
-					return view.getUint8(base + field.offset);
-				case 2:
-					return view.getUint16(base + field.offset, true);
-				case 4:
-					return view.getInt32(base + field.offset, true);
-				default:
-					return fallback;
-			}
-		};
-
-		const parseItemChunk = (chunk, targetArray) => {
+		const parseItemStream = (chunk, targetArray) => {
 			if (!chunk.data || chunk.data.byteLength === 0) {
 				return;
 			}
-			const view = new DataView(chunk.data.buffer, chunk.data.byteOffset, chunk.data.byteLength);
-			const recordSize = detectRecordSize(view, chunk.data.byteLength);
-			if (recordSize === 0) {
-				console.warn(
-					`[ReplayParser] Unrecognized item record layout in chunk ${chunk.id} (${chunk.data.byteLength} bytes), items skipped`
-				);
-				return;
-			}
+			let current = null;
+			const createEmptyItem = () => ({
+				itemType: null,
+				itemIndex: 0,
+				location: 0,
+				wearState: 0,
+				qty: 1,
+				price: 0,
+				realPrice: 0,
+				cards: [0, 0, 0, 0],
+				itemId: 0,
+				displayName: '',
+				identified: true,
+				damaged: false,
+				refine: 0,
+				bindOnEquip: 0,
+				expireTime: 0,
+				sprite: 0,
+				grade: 0,
+				optionCount: 0,
+				options: []
+			});
 
-			const recordCount = Math.floor(chunk.data.byteLength / recordSize);
-			for (let r = 0; r < recordCount; r++) {
-				const base = r * recordSize;
-				const fields = readTlvFields(view, base, recordSize);
-
-				let slot = 0;
-				let equipped = 0;
-				let qty = 0;
-				let itemId = 0;
-				let refine = 0;
-				let grade = 0;
-				const cards = [0, 0, 0, 0];
-				const options = [];
-
-				if (fields) {
-					slot = readTlvNumber(view, base, fields, ItemRecordTag.POS, 0);
-					equipped = readTlvNumber(view, base, fields, ItemRecordTag.WEAR_STATE, 0);
-					qty = readTlvNumber(view, base, fields, ItemRecordTag.QTY, 0);
-					itemId = readTlvNumber(view, base, fields, ItemRecordTag.NAMEID, 0);
-					refine = readTlvNumber(view, base, fields, ItemRecordTag.REFINE, 0);
-					grade = readTlvNumber(view, base, fields, ItemRecordTag.GRADE, 0);
-
-					const cardsField = fields.get(ItemRecordTag.CARDS);
-					if (cardsField && cardsField.length >= 16) {
-						for (let c = 0; c < 4; c++) {
-							cards[c] = view.getInt32(base + cardsField.offset + c * 4, true);
+			for (const tag of parseTlvStream(chunk.data)) {
+				switch (tag.id) {
+					case ItemRecordTag.START_CHAIN:
+						current = createEmptyItem();
+						break;
+					case ItemRecordTag.END_CHAIN:
+						if (current && current.itemId > 0) {
+							const itemType =
+								current.itemType !== null && current.itemType !== undefined
+									? current.itemType
+									: inferItemType(
+											current.itemId,
+											current.wearState,
+											current.refine,
+											current.grade,
+											chunk.id
+										);
+							const idx = current.itemIndex > 0 ? current.itemIndex : targetArray.length + 2;
+							targetArray.push({
+								index: idx,
+								ITID: current.itemId,
+								count: current.qty > 0 ? current.qty : 1,
+								type: itemType,
+								IsIdentified: current.identified,
+								IsDamaged: current.damaged,
+								PlaceETCTab: false,
+								WearState: current.wearState,
+								location: current.location || current.wearState,
+								RefiningLevel: current.refine,
+								enchantgrade: current.grade,
+								slot: {
+									card1: current.cards[0] || 0,
+									card2: current.cards[1] || 0,
+									card3: current.cards[2] || 0,
+									card4: current.cards[3] || 0
+								},
+								cards: current.cards,
+								Options: current.options.map(opt => ({
+									index: opt.id,
+									value: opt.value,
+									param: opt.param
+								})),
+								HireExpireDate: current.expireTime,
+								bindOnEquipType: current.bindOnEquip,
+								wItemSpriteNumber: current.sprite,
+								displayName: current.displayName,
+								price: current.price,
+								realPrice: current.realPrice,
+								// Aliases for compatibility
+								itemId: current.itemId,
+								qty: current.qty > 0 ? current.qty : 1,
+								slotIndex: idx,
+								refine: current.refine,
+								grade: current.grade,
+								options: current.options
+							});
 						}
-					}
-
-					const optField = fields.get(ItemRecordTag.OPTIONS);
-					if (optField && optField.length >= 5) {
-						const optCount = Math.min(5, Math.floor(optField.length / 5));
-						for (let o = 0; o < optCount; o++) {
-							const optOffset = base + optField.offset + o * 5;
-							const optId = view.getUint16(optOffset, true);
-							if (optId > 0) {
-								const optVal = view.getInt16(optOffset + 2, true);
-								const optParam = view.getUint8(optOffset + 4);
-								options.push({ id: optId, value: optVal, param: optParam });
+						current = null;
+						break;
+					case ItemRecordTag.ITEM_TYPE:
+						if (current) {
+							current.itemType = readU32At(tag.data) ?? readU8At(tag.data);
+						}
+						break;
+					case ItemRecordTag.LOCATION:
+						if (current) {
+							current.location = readU32At(tag.data) ?? 0;
+						}
+						break;
+					case ItemRecordTag.POS:
+						if (current) {
+							current.itemIndex = readU32At(tag.data) ?? readU16At(tag.data) ?? 0;
+						}
+						break;
+					case ItemRecordTag.WEAR_STATE:
+						if (current) {
+							current.wearState = readU32At(tag.data) ?? 0;
+						}
+						break;
+					case ItemRecordTag.QTY:
+						if (current) {
+							current.qty = readI32At(tag.data) ?? readI16At(tag.data) ?? 1;
+						}
+						break;
+					case ItemRecordTag.PRICE:
+						if (current) {
+							current.price = readI32At(tag.data) ?? 0;
+						}
+						break;
+					case ItemRecordTag.REAL_PRICE:
+						if (current) {
+							current.realPrice = readI32At(tag.data) ?? 0;
+						}
+						break;
+					case ItemRecordTag.CARDS:
+						if (current && tag.data.byteLength >= 16) {
+							const v = viewOf(tag.data);
+							current.cards = [
+								v.getInt32(0, true),
+								v.getInt32(4, true),
+								v.getInt32(8, true),
+								v.getInt32(12, true)
+							];
+						}
+						break;
+					case ItemRecordTag.NAMEID:
+						if (current) {
+							current.itemId = readI32At(tag.data) ?? 0;
+						}
+						break;
+					case ItemRecordTag.DISPLAY_NAME:
+						if (current) {
+							current.displayName = decodeEucKr(tag.data);
+						}
+						break;
+					case ItemRecordTag.IDENTIFIED:
+						if (current) {
+							current.identified = (readU8At(tag.data) ?? 1) !== 0;
+						}
+						break;
+					case ItemRecordTag.DAMAGED:
+						if (current) {
+							current.damaged = (readU8At(tag.data) ?? 0) !== 0;
+						}
+						break;
+					case ItemRecordTag.REFINE:
+						if (current) {
+							current.refine = readI32At(tag.data) ?? readU8At(tag.data) ?? 0;
+						}
+						break;
+					case ItemRecordTag.BIND_ON_EQUIP:
+						if (current) {
+							current.bindOnEquip = readU16At(tag.data) ?? 0;
+						}
+						break;
+					case ItemRecordTag.EXPIRE_TIME:
+						if (current) {
+							current.expireTime = readU32At(tag.data) ?? 0;
+						}
+						break;
+					case ItemRecordTag.SPRITE:
+						if (current) {
+							current.sprite = readI32At(tag.data) ?? readU16At(tag.data) ?? 0;
+						}
+						break;
+					case ItemRecordTag.GRADE:
+						if (current) {
+							current.grade = readI16At(tag.data) ?? 0;
+						}
+						break;
+					case ItemRecordTag.OPTIONS_COUNT:
+						if (current) {
+							current.optionCount = readI32At(tag.data) ?? 0;
+						}
+						break;
+					case ItemRecordTag.OPTIONS:
+						if (current && tag.data.byteLength >= 5) {
+							const v = viewOf(tag.data);
+							const optCount = Math.min(5, Math.floor(tag.data.byteLength / 5));
+							for (let o = 0; o < optCount; o++) {
+								const off = o * 5;
+								const optId = v.getInt16(off, true);
+								if (optId > 0) {
+									current.options.push({
+										id: optId,
+										value: v.getInt16(off + 2, true),
+										param: tag.data[off + 4]
+									});
+								}
 							}
 						}
-					}
-				} else {
-					// Fallback to absolute offsets
-					slot = view.getInt16(base + 22, true);
-					equipped = view.getInt32(base + 42, true);
-					qty = view.getInt16(base + 52, true);
-					for (let c = 0; c < 4; c++) {
-						cards[c] = view.getInt32(base + 82 + c * 4, true);
-					}
-					itemId = view.getInt32(base + 104, true);
-					refine = view.getUint8(base + 134);
-
-					if (recordSize >= 221) {
-						for (let o = 0; o < 5; o++) {
-							const optOffset = base + 190 + o * 5;
-							const optId = view.getUint16(optOffset, true);
-							if (optId > 0) {
-								const optVal = view.getInt16(optOffset + 2, true);
-								const optParam = view.getUint8(optOffset + 4);
-								options.push({ id: optId, value: optVal, param: optParam });
-							}
-						}
-					}
-				}
-
-				if (itemId > 0) {
-					let itemType = ItemType.ETC;
-					if (
-						chunk.id === ItemChunkKind.EQUIPPED_COSTUME ||
-						chunk.id === ReplayOpCodes.EquippedShadowItems ||
-						equipped &
-							(EquipmentLocation.COSTUME_HEAD_TOP |
-								EquipmentLocation.COSTUME_HEAD_MID |
-								EquipmentLocation.COSTUME_HEAD_BOTTOM |
-								EquipmentLocation.COSTUME_ROBE |
-								EquipmentLocation.COSTUME_FLOOR |
-								EquipmentLocation.SHADOW_ARMOR |
-								EquipmentLocation.SHADOW_WEAPON |
-								EquipmentLocation.SHADOW_SHIELD |
-								EquipmentLocation.SHADOW_SHOES |
-								EquipmentLocation.SHADOW_R_ACCESSORY_SHADOW |
-								EquipmentLocation.SHADOW_L_ACCESSORY_SHADOW)
-					) {
-						itemType = ItemType.SHADOWGEAR;
-					} else if (equipped & EquipmentLocation.WEAPON) {
-						itemType = ItemType.WEAPON;
-					} else if (equipped & EquipmentLocation.AMMO) {
-						itemType = ItemType.AMMO;
-					} else if (equipped > 0) {
-						itemType = ItemType.ARMOR;
-					} else if (refine > 0 || grade > 0) {
-						itemType = ItemType.ARMOR;
-					} else if (itemId >= 501 && itemId <= 600) {
-						itemType = ItemType.HEALING;
-					} else if (itemId >= 601 && itemId <= 700) {
-						itemType = ItemType.USABLE;
-					} else if (itemId >= 4001 && itemId <= 4700) {
-						itemType = ItemType.CARD;
-					} else if (itemId >= 1101 && itemId <= 2100) {
-						itemType = ItemType.WEAPON;
-					} else if (itemId >= 2101 && itemId <= 2999) {
-						itemType = ItemType.ARMOR;
-					}
-
-					targetArray.push({
-						index: slot + 2,
-						ITID: itemId,
-						count: qty > 0 ? qty : 1,
-						type: itemType,
-						IsIdentified: true,
-						IsDamaged: false,
-						PlaceETCTab: false,
-						WearState: equipped,
-						location: equipped,
-						RefiningLevel: refine,
-						enchantgrade: grade,
-						slot: {
-							card1: cards[0] || 0,
-							card2: cards[1] || 0,
-							card3: cards[2] || 0,
-							card4: cards[3] || 0
-						},
-						cards: [cards[0] || 0, cards[1] || 0, cards[2] || 0, cards[3] || 0],
-						Options: options.map(opt => ({
-							index: opt.id,
-							value: opt.value,
-							param: opt.param
-						})),
-						HireExpireDate: 0,
-						bindOnEquipType: 0,
-						wItemSpriteNumber: 0,
-						// Aliases for compatibility
-						itemId,
-						qty: qty > 0 ? qty : 1,
-						slotIndex: slot,
-						refine,
-						grade,
-						options
-					});
+						break;
 				}
 			}
 		};
 
+		const listTargets = {
+			[ItemChunkKind.INVENTORY]: empty.inventory,
+			[ItemChunkKind.SHOP]: empty.shop,
+			[ItemChunkKind.PURCHASE]: empty.purchase,
+			[ItemChunkKind.SELL]: empty.sell,
+			[ItemChunkKind.STORAGE]: empty.storage,
+			[ItemChunkKind.CART]: empty.cart,
+			[ItemChunkKind.MERCHANT_SHOP]: empty.merchantShop,
+			[ItemChunkKind.MERCHANT_MIRROR]: empty.merchantMirror,
+			[ItemChunkKind.MERCHANT_MY_SHOP]: empty.merchantMyShop,
+			[ItemChunkKind.MERCHANT_PURCHASE]: empty.merchantPurchase,
+			[ItemChunkKind.MERCHANT_HOPE_TO_SELL]: empty.merchantHopeToSell,
+			[ItemChunkKind.MERCHANT_PURCHASE_SAVED]: empty.merchantPurchaseSaved,
+			[ItemChunkKind.FILTERED_INVENTORY]: empty.filteredInventory,
+			[ItemChunkKind.EQUIPPED]: empty.equipped,
+			[ItemChunkKind.ALTERNATE_EQUIPPED]: empty.alternateEquipped,
+			[ItemChunkKind.EQUIPPED_COSTUME]: empty.equippedCostume,
+			[ItemChunkKind.ALTERNATE_COSTUME]: empty.alternateCostume,
+			[ItemChunkKind.EXCHANGE]: empty.exchange,
+			[ItemChunkKind.SLOTS]: empty.slots
+		};
+
 		for (const chunk of itemsContainer.data) {
-			if (SKIP_CHUNKS.has(chunk.id)) {
-				continue;
-			}
-			switch (chunk.id) {
-				case ItemChunkKind.INVENTORY:
-					parseItemChunk(chunk, out.inventory);
-					break;
-				case ItemChunkKind.CART:
-					parseItemChunk(chunk, out.cart);
-					break;
-				case ItemChunkKind.CART_MIRROR:
-					parseItemChunk(chunk, out.cartMirror);
-					if (out.cart.length === 0) {
-						parseItemChunk(chunk, out.cart);
-					}
-					break;
-				case ItemChunkKind.EQUIPPED:
-					parseItemChunk(chunk, out.equipped);
-					break;
-				case ItemChunkKind.EQUIPPED_COSTUME:
-				case ReplayOpCodes.EquippedShadowItems:
-					parseItemChunk(chunk, out.equippedCostume);
-					break;
-				case ItemChunkKind.STORAGE:
-				case ReplayOpCodes.StorageItems:
-					parseItemChunk(chunk, out.storage);
-					break;
-				case ItemChunkKind.GUILD_STORAGE:
-				case ReplayOpCodes.GuildStorageItems:
-					parseItemChunk(chunk, out.guildStorage);
-					break;
+			if (chunk.id === ItemChunkKind.EXCHANGE_MONEY) {
+				empty.exchangeMoney = readI32At(chunk.data) ?? 0;
+			} else if (chunk.id === ItemChunkKind.OTHER_EXCHANGE_MONEY) {
+				empty.otherExchangeMoney = readI32At(chunk.data) ?? 0;
+			} else if (listTargets[chunk.id]) {
+				parseItemStream(chunk, listTargets[chunk.id]);
 			}
 		}
 
-		return out;
+		return empty;
 	}
 
 	toNetworkPacket(chunk) {
@@ -1604,12 +1929,7 @@ export default class ReplayParser {
 	}
 
 	readString(uint8array) {
-		let length = 0;
-		while (length < uint8array.length && uint8array[length] !== 0) {
-			length++;
-		}
-		const decoder = new TextDecoder('euc-kr');
-		return decoder.decode(uint8array.subarray(0, length));
+		return decodeEucKr(uint8array);
 	}
 
 	dumpContainers() {
@@ -1640,20 +1960,15 @@ export default class ReplayParser {
 				}
 
 				if (size === 1) {
-					const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
-					const val = view.getUint8(0);
-					console.log(`  Char: ${val} (0x${val.toString(16).padStart(2, '0')})`);
+					console.log(`  Char: ${data[0]} (0x${data[0].toString(16).padStart(2, '0')})`);
 				} else if (size === 2) {
-					const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
-					const val = view.getUint16(0, true);
+					const val = readU16At(data);
 					console.log(`  uint16: ${val} (0x${val.toString(16).padStart(4, '0')})`);
 				} else if (size === 4) {
-					const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
-					const val = view.getUint32(0, true);
+					const val = readU32At(data);
 					console.log(`  uint32: ${val} (0x${val.toString(16).padStart(8, '0')})`);
 				} else if (size === 8) {
-					const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
-					const val = view.getBigUint64(0, true);
+					const val = viewOf(data).getBigUint64(0, true);
 					console.log(`  uint64: ${val} (0x${val.toString(16).padStart(16, '0')})`);
 				}
 

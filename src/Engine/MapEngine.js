@@ -1488,5 +1488,17 @@ function onReassemblyAuth(pkt) {
 /**
  * Export
  */
+MapEngine.exit = onExitSuccess;
+MapEngine.cleanForReplayRestart = function cleanForReplayRestart() {
+	cleanGameUI();
+	Mouse.intersect = false;
+	UIManager.removeComponents();
+	Network.close();
+	Renderer.stop();
+	MapRenderer.free();
+	SoundManager.stop();
+	BGM.stop();
+};
+
 export { onConfigInfoAll };
 export default MapEngine;
