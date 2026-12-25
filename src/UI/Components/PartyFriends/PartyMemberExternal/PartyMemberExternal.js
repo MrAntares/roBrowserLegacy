@@ -52,7 +52,6 @@ PartyMemberExternal.init = function init() {
 			left: self._host.offsetLeft
 		};
 		event.preventDefault();
-		event.stopPropagation();
 
 		if (ContextMenu) {
 			ContextMenu.remove();
@@ -63,12 +62,14 @@ PartyMemberExternal.init = function init() {
 				SkillTargetSelection.intersectEntityId(self._aid);
 			}
 			SkillTargetSelection.remove();
+			event.stopPropagation();
 			event.stopImmediatePropagation();
 			return;
 		}
 
 		// Block dragging when UI is locked
 		if (PartyFriendsV1 && PartyFriendsV1.isLocked && PartyFriendsV1.isLocked()) {
+			event.stopPropagation();
 			event.stopImmediatePropagation();
 		}
 	});
