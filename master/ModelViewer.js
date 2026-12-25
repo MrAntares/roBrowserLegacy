@@ -230609,15 +230609,18 @@ var init_PartyMemberExternal = __esmMin((() => {
 				left: self._host.offsetLeft
 			};
 			event.preventDefault();
-			event.stopPropagation();
 			if (ContextMenu_default) ContextMenu_default.remove();
 			if (SkillTargetSelection_default && SkillTargetSelection_default.__active) {
 				if (event.which === 1 && self._player && self._player.state === 0) SkillTargetSelection_default.intersectEntityId(self._aid);
 				SkillTargetSelection_default.remove();
+				event.stopPropagation();
 				event.stopImmediatePropagation();
 				return;
 			}
-			if (PartyFriendsV1_default && PartyFriendsV1_default.isLocked && PartyFriendsV1_default.isLocked()) event.stopImmediatePropagation();
+			if (PartyFriendsV1_default && PartyFriendsV1_default.isLocked && PartyFriendsV1_default.isLocked()) {
+				event.stopPropagation();
+				event.stopImmediatePropagation();
+			}
 		});
 		root.addEventListener("contextmenu", (event) => {
 			event.preventDefault();
