@@ -45,9 +45,17 @@ ShortCut.render = () => htmlText;
 const _list = [];
 
 /**
- * @var {number} max number of rows
+ * @var {number} max number of rows (0 until setList runs)
  */
 let _rowCount = 0;
+
+function getDefaultRowCount() {
+	return PACKETVER.value >= 20090603 ? 4 : 3;
+}
+
+function getRowCount() {
+	return _rowCount > 0 ? _rowCount : getDefaultRowCount();
+}
 
 /**
  * @var {object} server load hotkeys
@@ -218,6 +226,7 @@ ShortCut.clean = function clean() {
 	_activeAnimations.clear();
 
 	_list.length = 0;
+	_rowCount = 0;
 	const root = ShortCut.getRoot();
 	root.querySelectorAll('.container').forEach(el => {
 		el.innerHTML = '';
@@ -236,7 +245,7 @@ ShortCut.onShortCut = function onShortCut(key) {
 			break;
 
 		case 'EXTEND':
-			_preferences.size = (_preferences.size + 1) % (_rowCount + 1);
+			_preferences.size = (_preferences.size + 1) % (getRowCount() + 1);
 			_preferences.save();
 			this._host.style.height = `${_preferences.size * 34}px`;
 			ShortCut.onSizeChange(_preferences.size);
@@ -285,7 +294,8 @@ ShortCut.setList = function setList(list) {
 		el.innerHTML = '';
 	});
 	_list.length = list.length;
-	_rowCount = Math.min(4, Math.floor(list.length / 9));
+	const rows = Math.floor(list.length / 9);
+	_rowCount = rows > 0 ? Math.min(4, rows) : getDefaultRowCount();
 
 	for (let i = 0, count = list.length; i < count; ++i) {
 		if (list[i].isSkill) {
@@ -571,7 +581,7 @@ function onResize(event) {
 		let h = Math.floor((Mouse.screen.y - top) / 34 + 1);
 
 		// Maximum and minimum window size
-		h = Math.min(Math.max(h, 1), _rowCount);
+		h = Math.min(Math.max(h, 1), getRowCount());
 
 		if (h === lastHeight) {
 			return;
