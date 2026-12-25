@@ -1581,8 +1581,8 @@ export default class ReplayParser {
 				continue;
 			}
 			const view = viewOf(chunk.data);
-			const id = view.getUint32(0, true);
-			if (id <= 0 || id > 3000) {
+			const id = view.getInt32(0, true);
+			if (id < 0 || id > 3000) {
 				continue;
 			}
 			if (chunk.data.byteLength >= 28) {
@@ -1690,10 +1690,11 @@ export default class ReplayParser {
 			if (!chunk.data || chunk.data.byteLength === 0) {
 				return;
 			}
+			const parsed = [];
 			let current = null;
 			const createEmptyItem = () => ({
 				itemType: null,
-				itemIndex: 0,
+				itemIndex: null,
 				location: 0,
 				wearState: 0,
 				qty: 1,
@@ -1730,8 +1731,8 @@ export default class ReplayParser {
 											current.grade,
 											chunk.id
 										);
-							const idx = current.itemIndex > 0 ? current.itemIndex : targetArray.length + 2;
-							targetArray.push({
+							const idx = current.itemIndex;
+							parsed.push({
 								index: idx,
 								ITID: current.itemId,
 								count: current.qty > 0 ? current.qty : 1,
@@ -1784,7 +1785,7 @@ export default class ReplayParser {
 						break;
 					case ItemRecordTag.POS:
 						if (current) {
-							current.itemIndex = readU32At(tag.data) ?? readU16At(tag.data) ?? 0;
+							current.itemIndex = readU32At(tag.data) ?? readU16At(tag.data);
 						}
 						break;
 					case ItemRecordTag.WEAR_STATE:
@@ -1886,6 +1887,26 @@ export default class ReplayParser {
 						}
 						break;
 				}
+			}
+
+			// Assign non-colliding indices only when POS was omitted (distinct from explicit POS === 0)
+			const usedIndices = new Set(targetArray.map(it => it.index));
+			for (const item of parsed) {
+				if (item.index !== null) {
+					usedIndices.add(item.index);
+				}
+			}
+			let nextFallback = 2;
+			for (const item of parsed) {
+				if (item.index === null) {
+					while (usedIndices.has(nextFallback)) {
+						nextFallback++;
+					}
+					item.index = nextFallback;
+					item.slotIndex = nextFallback;
+					usedIndices.add(nextFallback);
+				}
+				targetArray.push(item);
 			}
 		};
 

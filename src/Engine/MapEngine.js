@@ -1039,6 +1039,12 @@ function onExitSuccess() {
 		ShortCut.saveToServer();
 	}
 
+	if (typeof MapEngine.onReplayExit === 'function') {
+		const onReplayExit = MapEngine.onReplayExit;
+		MapEngine.onReplayExit = null;
+		onReplayExit();
+	}
+	GuildEngine.clearReplayEmblems();
 	GuildEngine.guild_id = 0;
 	cleanGameUI();
 	Session.Achievement = null;
@@ -1091,6 +1097,12 @@ function onRestartAnswer(pkt) {
 		// Have to wait 10sec
 		ChatBox.addText(DB.getMessage(502), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
 	} else {
+		if (typeof MapEngine.onReplayExit === 'function') {
+			const onReplayExit = MapEngine.onReplayExit;
+			MapEngine.onReplayExit = null;
+			onReplayExit();
+		}
+		GuildEngine.clearReplayEmblems();
 		GuildEngine.guild_id = 0;
 		Session.Achievement = null;
 		Session.PCGoldTimer = null;
@@ -1464,6 +1476,12 @@ function onRestart() {
 	// The map stays drawn under the fade and goes once the screen is black
 	import('Engine/CharEngine.js').then(m =>
 		m.default.reload(() => {
+			if (typeof MapEngine.onReplayExit === 'function') {
+				const onReplayExit = MapEngine.onReplayExit;
+				MapEngine.onReplayExit = null;
+				onReplayExit();
+			}
+			GuildEngine.clearReplayEmblems();
 			cleanGameUI();
 			MapRenderer.free();
 			Renderer.stop();
@@ -1488,8 +1506,10 @@ function onReassemblyAuth(pkt) {
 /**
  * Export
  */
+MapEngine.onReplayExit = null;
 MapEngine.exit = onExitSuccess;
 MapEngine.cleanForReplayRestart = function cleanForReplayRestart() {
+	GuildEngine.clearReplayEmblems();
 	cleanGameUI();
 	Mouse.intersect = false;
 	UIManager.removeComponents();

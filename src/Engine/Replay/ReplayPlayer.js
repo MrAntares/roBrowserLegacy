@@ -48,6 +48,42 @@ import ReplaySocket from './ReplaySocket.js';
 
 const _euckrDecoder = new TextDecoder('euc-kr');
 
+/**
+ * Persistent game windows whose state is hydrated once for the session.
+ * Closing them during a replay must toggle visibility rather than calling remove(),
+ * which clears item/equip/skill/quest lists.
+ */
+const PERSISTENT_WINDOWS = new Set([
+	'BasicInfo',
+	'ChatBox',
+	'Inventory',
+	'Equipment',
+	'SwitchEquip',
+	'CartItems',
+	'Storage',
+	'WinStats',
+	'MiniMap',
+	'PartyFriends',
+	'ShortCut',
+	'QuickSlot',
+	'SkillList',
+	'Guild',
+	'WorldMap',
+	'Escape',
+	'Navigation',
+	'Quest',
+	'HomunInformations',
+	'MercenaryInformations',
+	'PetInformations',
+	'Clan',
+	'Bank',
+	'Achievement',
+	'AchievementTracing',
+	'Rodex',
+	'Roulette',
+	'CashShop'
+]);
+
 function readFixedEucKr(reader, byteLength) {
 	const bytes = new Uint8Array(byteLength);
 	for (let i = 0; i < byteLength; i++) {
@@ -132,6 +168,7 @@ export default class ReplayPlayer {
 		// Bound tick handler
 		this._onTick = this.tick.bind(this);
 		this._animate = false;
+		this._rafId = null;
 	}
 
 	async load(file) {
@@ -187,7 +224,11 @@ export default class ReplayPlayer {
 		this.startTime = 0;
 		this.lastTickTime = Date.now();
 
-		// Install mock socket
+		// Install mock socket and register exit teardown hook
+		if (typeof GuildEngine?.clearReplayEmblems === 'function') {
+			GuildEngine.clearReplayEmblems();
+		}
+		MapEngine.onReplayExit = () => this.stop();
 		Network.setSocketFactory((host, port) => {
 			this.socket = new ReplaySocket(host, port);
 			return this.socket;
@@ -263,8 +304,16 @@ export default class ReplayPlayer {
 	}
 
 	stop() {
+		MapEngine.onReplayExit = null;
 		this.playing = false;
 		this._animate = false;
+		if (this._rafId !== null) {
+			cancelAnimationFrame(this._rafId);
+			this._rafId = null;
+		}
+		if (typeof GuildEngine?.clearReplayEmblems === 'function') {
+			GuildEngine.clearReplayEmblems();
+		}
 		if (typeof Navigation?.setTargetCoordinatesText === 'function') {
 			Navigation.setTargetCoordinatesText();
 		}
@@ -489,7 +538,6 @@ export default class ReplayPlayer {
 		if (this._nameCardBuffer?.playerGuildId) {
 			Session.Entity.GUID = this._nameCardBuffer.playerGuildId;
 			Session.Entity.GEmblemVer = this._nameCardBuffer.playerEmblemVersion || 0;
-			Session.hasGuild = true;
 		}
 
 		// Life (HP / SP)
@@ -563,9 +611,7 @@ export default class ReplayPlayer {
 	}
 
 	tick() {
-		if (this._animate) {
-			requestAnimationFrame(this._onTick);
-		}
+		this._rafId = null;
 
 		const now = Date.now();
 		if (!this.socket || !this.socket.connected) {
@@ -573,6 +619,9 @@ export default class ReplayPlayer {
 				this.startTime += now - this.lastTickTime;
 			}
 			this.lastTickTime = now;
+			if (this._animate && this._rafId === null) {
+				this._rafId = requestAnimationFrame(this._onTick);
+			}
 			return;
 		}
 
@@ -626,6 +675,10 @@ export default class ReplayPlayer {
 			default:
 				this.lastTickTime = now;
 				break;
+		}
+
+		if (this._animate && this._rafId === null) {
+			this._rafId = requestAnimationFrame(this._onTick);
 		}
 	}
 
@@ -715,7 +768,13 @@ export default class ReplayPlayer {
 			return;
 		}
 		for (const sc of this._actorStatusChanges) {
-			if (!sc.aid || !sc.statusType) {
+			if (
+				!sc.aid ||
+				sc.statusType === undefined ||
+				sc.statusType === null ||
+				sc.statusType < 0 ||
+				sc.statusType === 0xffff
+			) {
 				continue;
 			}
 			const pkt = buildStateChange4Packet(sc.statusType, sc.aid, 1, sc.duration, sc.remainingTime, [
@@ -732,8 +791,8 @@ export default class ReplayPlayer {
 			return;
 		}
 		for (const efst of this._efstListBuffer) {
-			const id = typeof efst === 'number' ? efst : efst.id;
-			if (!id) {
+			const id = typeof efst === 'number' ? efst : efst?.id;
+			if (id === undefined || id === null || id < 0) {
 				continue;
 			}
 			const total = efst.totalDuration || 0;
@@ -911,6 +970,21 @@ export default class ReplayPlayer {
 		if (!this._nameCardBuffer) {
 			return;
 		}
+
+		// Restore recorded guild membership post-accept (onConnectionAccepted resets Session.hasGuild)
+		if (this._nameCardBuffer.playerGuildId) {
+			const guildId = this._nameCardBuffer.playerGuildId;
+			const emblemVer = this._nameCardBuffer.playerEmblemVersion || 0;
+			Session.hasGuild = true;
+			if (GuildEngine) {
+				GuildEngine.guild_id = guildId;
+			}
+			if (Session.Entity) {
+				Session.Entity.GUID = guildId;
+				Session.Entity.GEmblemVer = emblemVer;
+			}
+		}
+
 		const cards = this._nameCardBuffer.cards || [];
 		for (const card of cards) {
 			const entity = EntityManager.get(card.id);
@@ -951,6 +1025,9 @@ export default class ReplayPlayer {
 	_applyOpenWindows() {
 		if (this._openWindowsBuffer?.length > 0) {
 			for (const win of this._openWindowsBuffer) {
+				if (win.windowId === 187) {
+					continue;
+				}
 				const compName = WindowIdToComponent[win.windowId];
 				if (!compName) {
 					continue;
@@ -958,14 +1035,7 @@ export default class ReplayPlayer {
 				try {
 					const comp = UIManager.getComponent(compName);
 					if (comp) {
-						if (!comp.__active || !comp._host?.parentNode) {
-							comp.append();
-						} else if (typeof comp.ui?.show === 'function') {
-							comp.ui.show();
-						}
-						if (compName === 'PlayerViewEquip') {
-							this._applyPlayerViewEquip();
-						}
+						this._setWindowVisible(compName, comp, true);
 					}
 				} catch (e) {
 					replayLog(`[ReplayPlayer] Error opening window ${compName}:`, e);
@@ -1117,6 +1187,7 @@ export default class ReplayPlayer {
 			replayLog('[Replay] Replay finished');
 			this.playing = false;
 			this._setState(ReplayState.REPLAY_FINISHED);
+			Network.setSocketFactory(null);
 			this._updateControlUI();
 		}
 	}
@@ -1311,6 +1382,65 @@ export default class ReplayPlayer {
 		}
 	}
 
+	_setWindowVisible(compName, comp, open) {
+		if (PERSISTENT_WINDOWS.has(compName)) {
+			if (open) {
+				if (!comp.__active || !comp._host?.parentNode) {
+					comp.append();
+				}
+				if (compName === 'SwitchEquip' && typeof comp.setVisible === 'function') {
+					comp.setVisible(true);
+					comp.focus?.();
+				} else if (
+					(compName === 'Guild' || compName === 'Clan' || compName === 'Navigation') &&
+					typeof comp.show === 'function'
+				) {
+					comp.show();
+				} else if (compName === 'Equipment' && typeof comp.toggle === 'function') {
+					if (comp._host?.style.display === 'none') {
+						comp.toggle();
+					} else {
+						comp.focus?.();
+					}
+				} else if (typeof comp.ui?.show === 'function') {
+					comp.ui.show();
+					comp.focus?.();
+				}
+			} else if (comp.__active && comp._host?.parentNode) {
+				if (compName === 'SwitchEquip' && typeof comp.setVisible === 'function') {
+					comp.setVisible(false);
+				} else if (
+					(compName === 'Guild' || compName === 'Clan' || compName === 'Navigation') &&
+					typeof comp.hide === 'function'
+				) {
+					comp.hide();
+				} else if (compName === 'Equipment' && typeof comp.toggle === 'function') {
+					if (comp._host?.style.display !== 'none') {
+						comp.toggle();
+					}
+				} else if (typeof comp.ui?.hide === 'function') {
+					comp.ui.hide();
+				} else if (comp._host) {
+					comp._host.style.display = 'none';
+				}
+			}
+			return;
+		}
+
+		if (open) {
+			if (!comp.__active || !comp._host?.parentNode) {
+				comp.append();
+			} else if (typeof comp.ui?.show === 'function') {
+				comp.ui.show();
+			}
+			if (compName === 'PlayerViewEquip') {
+				this._applyPlayerViewEquip();
+			}
+		} else if (comp.__active || comp._host?.parentNode) {
+			comp.remove();
+		}
+	}
+
 	_toggleWindowById(windowId, open) {
 		if (windowId === 187) {
 			return;
@@ -1324,15 +1454,7 @@ export default class ReplayPlayer {
 			if (!comp) {
 				return;
 			}
-			if (open) {
-				if (!comp.__active || !comp._host?.parentNode) {
-					comp.append();
-				} else if (comp.ui && typeof comp.ui.show === 'function') {
-					comp.ui.show();
-				}
-			} else if (comp.__active || comp._host?.parentNode) {
-				comp.remove();
-			}
+			this._setWindowVisible(compName, comp, open);
 		} catch (e) {
 			replayLog(`[ReplayEvent] Window toggle error for ${compName} (${windowId}):`, e);
 		}

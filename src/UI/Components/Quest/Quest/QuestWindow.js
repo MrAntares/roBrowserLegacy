@@ -106,17 +106,35 @@ QuestWindow.addQuestToUI = function addQuestToUI(quest) {
 	}
 	const title = quest.title.length > 25 ? `${quest.title.substr(0, 25)}...` : quest.title;
 	const summary = quest.summary.length > 25 ? `${quest.summary.substr(0, 25)}...` : quest.summary;
-	let list = '';
-	for (const huntID in quest.hunt_list) {
-		list += `<li>${quest.hunt_list[huntID].mobName} ( ${quest.hunt_list[huntID].huntCount} / ${quest.hunt_list[huntID].maxCount} )</li>`;
-	}
 	const ul = root.querySelector('.quest-window-ul');
-	if (ul) {
-		ul.insertAdjacentHTML(
-			'beforeend',
-			`<li class="quest-window-li"> <div class="quest-window-li-title">${title}</div> <div class="quest-window-li-summary">${summary}</div> <div class="quest-window-li-monster"><ul>${list}</ul></div> </li>`
-		);
+	if (!ul) {
+		return;
 	}
+
+	const li = document.createElement('li');
+	li.className = 'quest-window-li';
+
+	const titleDiv = document.createElement('div');
+	titleDiv.className = 'quest-window-li-title';
+	titleDiv.textContent = title;
+
+	const summaryDiv = document.createElement('div');
+	summaryDiv.className = 'quest-window-li-summary';
+	summaryDiv.textContent = summary;
+
+	const monsterDiv = document.createElement('div');
+	monsterDiv.className = 'quest-window-li-monster';
+	const monsterUl = document.createElement('ul');
+	for (const huntID in quest.hunt_list) {
+		const hunt = quest.hunt_list[huntID];
+		const huntLi = document.createElement('li');
+		huntLi.textContent = `${hunt.mobName} ( ${hunt.huntCount} / ${hunt.maxCount} )`;
+		monsterUl.appendChild(huntLi);
+	}
+	monsterDiv.appendChild(monsterUl);
+
+	li.append(titleDiv, summaryDiv, monsterDiv);
+	ul.appendChild(li);
 };
 
 /**
