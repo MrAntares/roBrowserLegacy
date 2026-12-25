@@ -11,19 +11,28 @@
 import KEYS from 'Controls/KeyEventHandler.js';
 import DB from 'DB/DBManager.js';
 import Renderer from 'Renderer/Renderer.js';
+import Preferences from 'Core/Preferences.js';
 import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import 'UI/Elements/Elements.js';
 import htmlText from './NpcMenu.html?raw';
 import cssText from './NpcMenu.css?raw';
 import InputBox from 'UI/Components/InputBox/InputBox.js';
+import { SYSBOX_CSS, SYSBOX_HTML, loadSysBox } from 'UI/GUI/SysBox.js';
+import { MENU, menuLines, passSendGate, placeWindow } from './NpcDialogLayout.js';
+import { saveDraggedPlace } from './DraggedPlace.js';
+
+/**
+ * MSI_REF_UNEQUIP: a menu line with this text is left out
+ */
+const MSI_REF_UNEQUIP = 666;
 
 /**
  * Create NPC Menu component
  */
-const NpcMenu = new GUIComponent('NpcMenu', cssText);
+const NpcMenu = new GUIComponent('NpcMenu', cssText + SYSBOX_CSS);
 
-NpcMenu.render = () => htmlText;
+NpcMenu.render = () => htmlText.replace('<div id="NpcMenu">', '<div id="NpcMenu">' + SYSBOX_HTML);
 
 /**
  * Freeze mouse — NPC menu blocks interaction
@@ -65,10 +74,9 @@ NpcMenu.init = function init() {
 		cancelBtn.addEventListener('click', () => cancel());
 	}
 
-	this._host.style.top = `${Math.max(376, Renderer.height / 2 + 76)}px`;
-	this._host.style.left = `${Math.max(Renderer.width / 3, 20)}px`;
-
+	loadSysBox(root);
 	this.draggable();
+	_endDrag = saveDraggedPlace(this._host, _preferences);
 
 	const content = root.querySelector('.content');
 	if (content) {
@@ -80,6 +88,18 @@ NpcMenu.init = function init() {
 			e.stopImmediatePropagation();
 		});
 
+		// The client's list scrolls three rows a wheel step. Capture and stop the shared
+		// scrollbar's own wheel listener on this element
+		content.addEventListener(
+			'wheel',
+			e => {
+				e.preventDefault();
+				e.stopImmediatePropagation();
+				content.scrollTop += (e.deltaY > 0 ? 3 : -3) * 16;
+			},
+			{ passive: false, capture: true }
+		);
+
 		content.addEventListener('dblclick', e => {
 			const div = e.target.closest('div[data-index]');
 			if (div && content.contains(div)) {
@@ -90,14 +110,32 @@ NpcMenu.init = function init() {
 };
 
 /**
- * Clean up events
+ * Where the player left it, or (200, 300), as the client keeps it
  */
+const _preferences = Preferences.get('NpcMenu', { x: null, y: null }, 1.0);
+let _placed = false;
+let _endDrag = () => {};
+
+NpcMenu.onAppend = function onAppend() {
+	if (_placed) {
+		return;
+	}
+	const { x, y } = placeWindow(_preferences, MENU, Renderer.width, Renderer.height);
+	this._host.style.left = `${x}px`;
+	this._host.style.top = `${y}px`;
+	_placed = true;
+};
+
 NpcMenu.onRemove = function onRemove() {
+	_endDrag();
+	_placed = false;
+
 	const root = NpcMenu.getRoot();
 	const content = root.querySelector('.content');
 	if (content) {
 		content.innerHTML = '';
 	}
+	root.querySelector('.title').textContent = '';
 };
 
 /**
@@ -166,22 +204,23 @@ NpcMenu.onKeyDown = function onKeyDown(event) {
 NpcMenu.setMenu = function setMenu(menu, gid) {
 	const root = NpcMenu.getRoot();
 	const content = root.querySelector('.content');
-	const list = menu.split(':');
+	const list = menuLines(menu, {
+		itemName: id => DB.getItemInfo(id).identifiedDisplayName,
+		unequip: DB.getClientMessage('MSI_REF_UNEQUIP', MSI_REF_UNEQUIP, null)
+	});
 
 	_ownerID = gid;
 	_index = 0;
 
 	content.innerHTML = '';
+	content.scrollTop = 0;
 
-	let j = 0;
-	for (let i = 0, count = list.length; i < count; ++i) {
-		if (list[i].length) {
-			const div = document.createElement('div');
-			div.innerHTML = DB.formatMsgToHtml(_escapeHTML(list[i]));
-			div.dataset.index = j++;
-			content.appendChild(div);
-		}
-	}
+	list.forEach((line, index) => {
+		const div = document.createElement('div');
+		div.innerHTML = DB.formatMsgToHtml(_escapeHTML(line));
+		div.dataset.index = index;
+		content.appendChild(div);
+	});
 
 	const first = content.querySelector('div[data-index]');
 	if (first) {
@@ -193,6 +232,16 @@ NpcMenu.setMenu = function setMenu(menu, gid) {
  * Submit an index
  */
 function validate() {
+	// An answer within 300ms of the last one is dropped
+	if (!passSendGate(Date.now())) {
+		return;
+	}
+	const count = NpcMenu.getRoot().querySelectorAll('.content div[data-index]').length;
+	// An empty menu answers as Cancel
+	if (!count) {
+		cancel();
+		return;
+	}
 	// The server kicks the player on choice 0 (clif_parse_NpcSelectMenu), so never send a choice that is not an item
 	if (!Number.isInteger(_index) || _index < 0) {
 		return;

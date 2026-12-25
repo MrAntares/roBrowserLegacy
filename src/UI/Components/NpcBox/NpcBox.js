@@ -10,6 +10,7 @@
 
 import KEYS from 'Controls/KeyEventHandler.js';
 import Renderer from 'Renderer/Renderer.js';
+import Preferences from 'Core/Preferences.js';
 import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import 'UI/Elements/Elements.js';
@@ -19,13 +20,16 @@ import NpcMenu from 'UI/Components/NpcMenu/NpcMenu.js';
 import InputBox from 'UI/Components/InputBox/InputBox.js';
 import { LINK_CSS, markupToHtml } from 'UI/GUI/TextMarkup.js';
 import { onLinkClick } from 'UI/GUI/TextLinks.js';
+import { SYSBOX_CSS, SYSBOX_HTML, loadSysBox } from 'UI/GUI/SysBox.js';
+import { DIALOG, passSendGate, placeWindow } from 'UI/Components/NpcMenu/NpcDialogLayout.js';
+import { saveDraggedPlace } from 'UI/Components/NpcMenu/DraggedPlace.js';
 
 /**
  * Create NpcBox component
  */
-const NpcBox = new GUIComponent('NpcBox', cssText + LINK_CSS);
+const NpcBox = new GUIComponent('NpcBox', cssText + SYSBOX_CSS + LINK_CSS);
 
-NpcBox.render = () => htmlText;
+NpcBox.render = () => htmlText.replace('<div id="NpcBox">', '<div id="NpcBox">' + SYSBOX_HTML);
 
 /**
  * Freeze mouse — NPC dialog blocks interaction
@@ -46,10 +50,8 @@ NpcBox.ownerID = 0;
  * Initialize Component
  */
 NpcBox.init = function init() {
-	this._host.style.top = `${Math.max(100, Renderer.height / 2 - 200)}px`;
-	this._host.style.left = `${Math.max(Renderer.width / 3, 20)}px`;
-
 	const root = NpcBox.getRoot();
+	loadSysBox(root);
 
 	const nextBtn = root.querySelector('.next');
 	if (nextBtn) {
@@ -64,18 +66,51 @@ NpcBox.init = function init() {
 	const content = root.querySelector('.content');
 	if (content) {
 		content.addEventListener('mousedown', e => e.stopImmediatePropagation());
+		// The client's dialog text scrolls 30px a wheel step, and only while the
+		// dialog has its Next or Close button. Capture and stop the shared
+		// scrollbar's own wheel listener on this element
+		content.addEventListener(
+			'wheel',
+			e => {
+				e.preventDefault();
+				e.stopImmediatePropagation();
+				if (_isVisible(root.querySelector('.next')) || _isVisible(root.querySelector('.close'))) {
+					content.scrollTop += e.deltaY > 0 ? 30 : -30;
+				}
+			},
+			{ passive: false, capture: true }
+		);
 	}
 
 	// Links in the text (delegated: the text is replaced on each page)
 	root.addEventListener('click', onLinkClick);
 
 	this.draggable();
+	_endDrag = saveDraggedPlace(this._host, _preferences);
 };
 
 /**
- * Once NPC Box is removed from HTML, clean up data
+ * Where the player left it, or (200, 100), as the client keeps it
  */
+const _preferences = Preferences.get('NpcBox', { x: null, y: null }, 1.0);
+let _placed = false;
+let _endDrag = () => {};
+
+NpcBox.onAppend = function onAppend() {
+	// append() runs again for each message: place it only when it opens
+	if (_placed) {
+		return;
+	}
+	const { x, y } = placeWindow(_preferences, DIALOG, Renderer.width, Renderer.height);
+	this._host.style.left = `${x}px`;
+	this._host.style.top = `${y}px`;
+	_placed = true;
+};
+
 NpcBox.onRemove = function onRemove() {
+	_endDrag();
+	_placed = false;
+
 	const root = NpcBox.getRoot();
 
 	const nextBtn = root.querySelector('.next');
@@ -210,6 +245,10 @@ NpcBox.addClose = function addClose(gid) {
  * Press "next" button
  */
 NpcBox.next = function next() {
+	// A second press within 300ms does nothing
+	if (!passSendGate(Date.now())) {
+		return;
+	}
 	_needCleanUp = true;
 	const root = NpcBox.getRoot();
 	const nextBtn = root.querySelector('.next');
@@ -223,6 +262,10 @@ NpcBox.next = function next() {
  * Press "close" button
  */
 NpcBox.close = function close() {
+	// Close is under the same 300ms guard as Next
+	if (!passSendGate(Date.now())) {
+		return;
+	}
 	_needCleanUp = true;
 	const root = NpcBox.getRoot();
 	const closeBtn = root.querySelector('.close');
