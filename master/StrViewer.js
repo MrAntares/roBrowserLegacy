@@ -273336,6 +273336,12 @@ var init_ShortCut$1 = __esmMin((() => {
 }));
 // src/UI/Components/ShortCut/ShortCut.js
 var ShortCut_exports = /* @__PURE__ */ __exportAll({ default: () => ShortCut_default });
+function getDefaultRowCount() {
+	return PacketVerManager_default.value >= 20090603 ? 4 : 3;
+}
+function getRowCount() {
+	return _rowCount > 0 ? _rowCount : getDefaultRowCount();
+}
 /**
 * Resolve which skill window owns a skill id
 *
@@ -273455,7 +273461,7 @@ function onResize$3(event) {
 	let lastHeight = 0;
 	function resizing() {
 		let h = Math.floor((Mouse.screen.y - top) / 34 + 1);
-		h = Math.min(Math.max(h, 1), _rowCount);
+		h = Math.min(Math.max(h, 1), getRowCount());
 		if (h === lastHeight) return;
 		host.style.height = `${h * 34}px`;
 		_preferences$27.size = h;
@@ -273865,7 +273871,7 @@ var init_ShortCut = __esmMin((() => {
 	*/
 	_list$4 = [];
 	/**
-	* @var {number} max number of rows
+	* @var {number} max number of rows (0 until setList runs)
 	*/
 	_rowCount = 0;
 	/**
@@ -273982,6 +273988,7 @@ var init_ShortCut = __esmMin((() => {
 		for (const [index, animationId] of _activeAnimations.entries()) cancelAnimationFrame(animationId);
 		_activeAnimations.clear();
 		_list$4.length = 0;
+		_rowCount = 0;
 		ShortCut.getRoot().querySelectorAll(".container").forEach((el) => {
 			el.innerHTML = "";
 		});
@@ -273997,7 +274004,7 @@ var init_ShortCut = __esmMin((() => {
 				clickElement(parseInt(key.cmd.match(/\d+$/).toString(), 10));
 				break;
 			case "EXTEND":
-				_preferences$27.size = (_preferences$27.size + 1) % (_rowCount + 1);
+				_preferences$27.size = (_preferences$27.size + 1) % (getRowCount() + 1);
 				_preferences$27.save();
 				this._host.style.height = `${_preferences$27.size * 34}px`;
 				ShortCut.onSizeChange(_preferences$27.size);
@@ -274021,7 +274028,8 @@ var init_ShortCut = __esmMin((() => {
 			el.innerHTML = "";
 		});
 		_list$4.length = list.length;
-		_rowCount = Math.min(4, Math.floor(list.length / 9));
+		const rows = Math.floor(list.length / 9);
+		_rowCount = rows > 0 ? Math.min(4, rows) : getDefaultRowCount();
 		for (let i = 0, count = list.length; i < count; ++i) if (list[i].isSkill) {
 			skill = ShortCut.getSkillById(list[i].ID);
 			if (getSkillOwner(list[i].ID) === Guild_default) needGuildSkills = true;
