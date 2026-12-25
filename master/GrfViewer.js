@@ -216759,7 +216759,7 @@ function onClose$8(e) {
 	} catch (_error) {}
 	_BOOK_INFORMATION["book_open"] = false;
 	_BOOK_INFORMATION.save();
-	if (_preferences$46.show) MakeReadBook.onRemove();
+	if (_preferences$48.show) MakeReadBook.onRemove();
 }
 function page() {
 	const root = MakeReadBook.getRoot();
@@ -216779,7 +216779,7 @@ function adjustButtons$1() {
 	const prevBtn = root.querySelector(".previous_btn");
 	if (prevBtn) prevBtn.disabled = _BOOK_INFORMATION["pagesize"] <= 1 || _BOOK_INFORMATION["page"] == 0;
 }
-var sleepNow, MakeReadBook, _BOOK_INFORMATION, _preferences$46, MakeReadBook_default;
+var sleepNow, MakeReadBook, _BOOK_INFORMATION, _preferences$48, MakeReadBook_default;
 var init_MakeReadBook = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -216820,7 +216820,7 @@ var init_MakeReadBook = __esmMin((() => {
 	/**
 	* @var {Preferences} structure
 	*/
-	_preferences$46 = Preferences.get("MakeReadBook", {
+	_preferences$48 = Preferences.get("MakeReadBook", {
 		x: 0,
 		y: 172,
 		width: 7,
@@ -216961,7 +216961,7 @@ var init_MakeReadBook = __esmMin((() => {
 		});
 	};
 	MakeReadBook.highlighter = async function highlighter() {
-		if (_preferences$46.show) onClose$8();
+		if (_preferences$48.show) onClose$8();
 		let index = _BOOK_INFORMATION["bookmark_activated"] ? _BOOK_INFORMATION["bookmark_activated_page"] : 0;
 		let newText = "";
 		for (; index < _BOOK_INFORMATION["contents"].length; index++) newText = newText + "\n" + _BOOK_INFORMATION["contents"][index];
@@ -216972,12 +216972,12 @@ var init_MakeReadBook = __esmMin((() => {
 	*/
 	MakeReadBook.onAppend = function OnAppend() {
 		this._host.style.display = "";
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$46.y), Renderer.height - 455)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$46.x), Renderer.width - 555)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$48.y), Renderer.height - 455)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$48.x), Renderer.width - 555)}px`;
 		_BOOK_INFORMATION["book_open"] = true;
 		_BOOK_INFORMATION.save();
-		_preferences$46.show = true;
-		_preferences$46.save();
+		_preferences$48.show = true;
+		_preferences$48.save();
 		const root = MakeReadBook.getRoot();
 		this.draggable(root.querySelector(".titlebar"));
 	};
@@ -216986,19 +216986,19 @@ var init_MakeReadBook = __esmMin((() => {
 	*/
 	MakeReadBook.onRemove = function OnRemove() {
 		try {
-			if (_preferences$46.show) this._host.style.display = "none";
-			_preferences$46.show = this._host.style.display !== "none";
-			_preferences$46.reduce = false;
-			_preferences$46.y = parseInt(this._host.style.top, 10) || 0;
-			_preferences$46.x = parseInt(this._host.style.left, 10) || 0;
-			_preferences$46.magnet_top = this.magnet.TOP;
-			_preferences$46.magnet_bottom = this.magnet.BOTTOM;
-			_preferences$46.magnet_left = this.magnet.LEFT;
-			_preferences$46.magnet_right = this.magnet.RIGHT;
-			_preferences$46.save();
+			if (_preferences$48.show) this._host.style.display = "none";
+			_preferences$48.show = this._host.style.display !== "none";
+			_preferences$48.reduce = false;
+			_preferences$48.y = parseInt(this._host.style.top, 10) || 0;
+			_preferences$48.x = parseInt(this._host.style.left, 10) || 0;
+			_preferences$48.magnet_top = this.magnet.TOP;
+			_preferences$48.magnet_bottom = this.magnet.BOTTOM;
+			_preferences$48.magnet_left = this.magnet.LEFT;
+			_preferences$48.magnet_right = this.magnet.RIGHT;
+			_preferences$48.save();
 		} catch (_error) {
-			_preferences$46.show = false;
-			_preferences$46.save();
+			_preferences$48.show = false;
+			_preferences$48.save();
 		}
 	};
 	/**
@@ -228141,7 +228141,7 @@ function onClose$7() {
 	hideTooltip();
 	WorldMap._host.style.display = "none";
 }
-var WorldMap, _preferences$45, _partyMembersByMap, _hoveredSection, _activeWorldMapData, _navigationRoute, _routeListenerAttached, _worldRouteIconURI, C_TITLEBARHEIGHT, C_BASEWIDTH, C_BASEHEIGHT, C_ASPECTX, C_ASPECTY, WorldMap_default;
+var WorldMap, _preferences$47, _partyMembersByMap, _hoveredSection, _activeWorldMapData, _navigationRoute, _routeListenerAttached, _worldRouteIconURI, C_TITLEBARHEIGHT, C_BASEWIDTH, C_BASEHEIGHT, C_ASPECTX, C_ASPECTY, WorldMap_default;
 var init_WorldMap = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -228169,7 +228169,7 @@ var init_WorldMap = __esmMin((() => {
 	/**
 	* @type {Preferences} window preferences
 	*/
-	_preferences$45 = Preferences.get("WorldMap", {
+	_preferences$47 = Preferences.get("WorldMap", {
 		x: 0,
 		y: 0,
 		width: window.innerWidth,
@@ -228217,7 +228217,7 @@ var init_WorldMap = __esmMin((() => {
 			document.addEventListener("roBrowserNavigationRouteChanged", onNavigationRouteChanged);
 			_routeListenerAttached = true;
 		}
-		if (!_preferences$45.show) this._host.style.display = "none";
+		if (!_preferences$47.show) this._host.style.display = "none";
 		this.settings = {
 			episode: 98,
 			add: [],
@@ -228247,12 +228247,12 @@ var init_WorldMap = __esmMin((() => {
 		_navigationRoute = null;
 		clearWorldMapServiceState();
 		hideTooltip();
-		_preferences$45.show = this._host.style.display !== "none";
-		_preferences$45.y = 0;
-		_preferences$45.x = 0;
-		_preferences$45.width = 0;
-		_preferences$45.height = 0;
-		_preferences$45.save();
+		_preferences$47.show = this._host.style.display !== "none";
+		_preferences$47.y = 0;
+		_preferences$47.x = 0;
+		_preferences$47.width = 0;
+		_preferences$47.height = 0;
+		_preferences$47.save();
 	};
 	/**
 	* Show/Hide UI
@@ -228408,23 +228408,222 @@ var init_WhisperBox$1 = __esmMin((() => {
 // src/UI/Components/NpcBox/NpcBox.html?raw
 var NpcBox_default$2;
 var init_NpcBox$2 = __esmMin((() => {
-	NpcBox_default$2 = "<div id=\"NpcBox\">\r\n	<div class=\"border\">\r\n		<div class=\"content\"></div>\r\n		<div class=\"btns\">\r\n			<ui-button class=\"btn close\" bg=\"btn_close.bmp\" hover=\"btn_close_a.bmp\" down=\"btn_close_b.bmp\"></ui-button>\r\n			<ui-button class=\"btn next\" bg=\"btn_next.bmp\" hover=\"btn_next_a.bmp\" down=\"btn_next_b.bmp\"></ui-button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
+	NpcBox_default$2 = "<div id=\"NpcBox\">\r\n	<div class=\"content\"></div>\r\n	<div class=\"btns\">\r\n		<ui-button class=\"btn close\" bg=\"btn_close.bmp\" hover=\"btn_close_a.bmp\" down=\"btn_close_b.bmp\"></ui-button>\r\n		<ui-button class=\"btn next\" bg=\"btn_next.bmp\" hover=\"btn_next_a.bmp\" down=\"btn_next_b.bmp\"></ui-button>\r\n	</div>\r\n</div>\r\n";
 }));
 // src/UI/Components/NpcBox/NpcBox.css?raw
 var NpcBox_default$1;
 var init_NpcBox$1 = __esmMin((() => {
-	NpcBox_default$1 = ":host {\r\n	width: 276px;\r\n	height: 176px;\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n\r\n#NpcBox {\r\n	position: absolute;\r\n	width: 276px;\r\n	height: 176px;\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	line-height: 18px;\r\n	letter-spacing: 0px;\r\n}\r\n#NpcBox .border {\r\n	border: 1px solid #c1c6c2;\r\n	width: 264px;\r\n	height: 164px;\r\n	padding: 5px;\r\n	border-radius: 5px;\r\n}\r\n#NpcBox .content {\r\n	white-space: pre-wrap;\r\n	background-color: #eff4f0;\r\n	width: 254px;\r\n	height: 130px;\r\n	overflow-y: auto;\r\n	padding: 5px;\r\n}\r\n#NpcBox .btns {\r\n	position: absolute;\r\n	bottom: 2px;\r\n	right: 8px;\r\n}\r\n#NpcBox .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	bottom: 4px;\r\n	display: none;\r\n}\r\n";
+	NpcBox_default$1 = "/*\r\n * The client's NPC dialog: 280x180, the sysbox frame, the text at (10, 10)\r\n * and its Next or Close button.\r\n */\r\n:host {\r\n	top: 100px;\r\n	left: 200px;\r\n}\r\n\r\n#NpcBox {\r\n	position: relative;\r\n	width: 280px;\r\n	height: 180px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	font-weight: normal;\r\n	color: black;\r\n	letter-spacing: 0;\r\n}\r\n\r\n/* The text viewer: width - 20 by height - 40, its background 0xF2F2F2 (it\r\n   shows as 0xF7F7F7 in Ragexe), text 3px in and 4px down, wrapped at\r\n   width - 65, lines 21px apart (12px text, 6px between lines) */\r\n#NpcBox .content {\r\n	position: absolute;\r\n	left: 10px;\r\n	top: 10px;\r\n	width: 260px;\r\n	height: 140px;\r\n	box-sizing: border-box;\r\n	/* topMargin 4; CSS centres the 12px text in its 21px line, which puts\r\n	   it 2px lower than GDI does */\r\n	padding: 2px 0 4px 3px;\r\n	background-color: #f7f7f7;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n	white-space: pre-wrap;\r\n	line-height: 21px;\r\n	user-select: text;\r\n}\r\n#NpcBox .content > div {\r\n	width: 215px;\r\n	overflow-wrap: break-word;\r\n}\r\n\r\n/* the buttons: right-aligned 4px from the edge, at height - 24 */\r\n#NpcBox .btns {\r\n	position: absolute;\r\n	right: 4px;\r\n	top: 156px;\r\n	height: 20px;\r\n}\r\n#NpcBox .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	display: none;\r\n}\r\n";
 }));
 // src/UI/Components/NpcMenu/NpcMenu.html?raw
 var NpcMenu_default$2;
 var init_NpcMenu$2 = __esmMin((() => {
-	NpcMenu_default$2 = "<div id=\"NpcMenu\">\r\n	<div class=\"container\">\r\n		<div class=\"middle\">\r\n			<span class=\"title\"></span>\r\n			<div class=\"content\"></div>\r\n		</div>\r\n		<ui-button class=\"btn cancel\" bg=\"btn_cancel.bmp\" hover=\"btn_cancel_a.bmp\" down=\"btn_cancel_b.bmp\"></ui-button>\r\n		<ui-button class=\"btn ok\" bg=\"btn_ok.bmp\" hover=\"btn_ok_a.bmp\" down=\"btn_ok_b.bmp\"></ui-button>\r\n	</div>\r\n</div>\r\n";
+	NpcMenu_default$2 = "<div id=\"NpcMenu\">\r\n	<div class=\"title\"></div>\r\n	<div class=\"content\"></div>\r\n	<ui-button class=\"btn ok\" bg=\"btn_ok.bmp\" hover=\"btn_ok_a.bmp\" down=\"btn_ok_b.bmp\"></ui-button>\r\n	<ui-button class=\"btn cancel\" bg=\"btn_cancel.bmp\" hover=\"btn_cancel_a.bmp\" down=\"btn_cancel_b.bmp\"></ui-button>\r\n</div>\r\n";
 }));
 // src/UI/Components/NpcMenu/NpcMenu.css?raw
 var NpcMenu_default$1;
 var init_NpcMenu$1 = __esmMin((() => {
-	NpcMenu_default$1 = ":host {\r\n	width: 276px;\r\n	height: 116px;\r\n	top: 285px;\r\n	left: 100px;\r\n}\r\n\r\n#NpcMenu {\r\n	position: absolute;\r\n	border-radius: 5px;\r\n	width: 276px;\r\n	height: 116px;\r\n	background-color: white;\r\n	padding: 2px;\r\n}\r\n\r\n#NpcMenu .title {\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	display: block;\r\n	width: 260px;\r\n	padding-left: 3px;\r\n	padding-top: 3px;\r\n}\r\n\r\n#NpcMenu .container {\r\n	border-radius: 5px;\r\n	border: 1px solid #c1c6c2;\r\n	width: 269px;\r\n	height: 109px;\r\n	padding-left: 5px;\r\n	padding-top: 5px;\r\n}\r\n\r\n#NpcMenu .middle {\r\n	overflow-x: hidden;\r\n	overflow-y: scroll;\r\n}\r\n\r\n#NpcMenu .content {\r\n	white-space: pre-wrap;\r\n	background-color: #f9f9f9;\r\n	width: 260px;\r\n	height: 80px;\r\n	padding-left: 3px;\r\n	margin-top: 5px;\r\n}\r\n\r\n#NpcMenu .content div {\r\n	width: auto;\r\n	height: 17px;\r\n	display: block;\r\n	padding-top: 3px;\r\n	padding-left: 5px;\r\n}\r\n\r\n#NpcMenu .content div.selected {\r\n	background-color: #cde0ff;\r\n}\r\n\r\n#NpcMenu .btn {\r\n	position: absolute;\r\n	width: 42px;\r\n	height: 20px;\r\n	bottom: 5px;\r\n}\r\n\r\n#NpcMenu .cancel {\r\n	right: 4px;\r\n}\r\n\r\n#NpcMenu .ok {\r\n	right: 50px;\r\n}\r\n";
+	NpcMenu_default$1 = "/*\r\n * The client's NPC menu: 280x120, the sysbox frame, the list at (12, 26) and\r\n * OK and Cancel at width - 92 and width - 46, height - 24. The running client\r\n * keeps this size however many lines there are and scrolls the list.\r\n */\r\n:host {\r\n	top: 300px;\r\n	left: 200px;\r\n}\r\n\r\n#NpcMenu {\r\n	position: relative;\r\n	width: 280px;\r\n	height: 120px;\r\n	/* \"Gulim\" text, which an English client draws in Arial */\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	font-weight: normal;\r\n	color: black;\r\n	letter-spacing: 0;\r\n}\r\n\r\n/* The list: background 240, 240, 240 (it shows as 0xF7F7F7 in Ragexe),\r\n   rows 16px, text 3px in */\r\n#NpcMenu .content {\r\n	position: absolute;\r\n	left: 12px;\r\n	top: 26px;\r\n	width: 256px;\r\n	height: 65px;\r\n	background-color: #f7f7f7;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#NpcMenu .content div {\r\n	height: 16px;\r\n	line-height: 16px;\r\n	padding-left: 3px;\r\n	white-space: pre;\r\n}\r\n/* The chosen row: palette (3, 2), one pixel less than the row */\r\n#NpcMenu .content div.selected {\r\n	background: linear-gradient(#cedeff 0 15px, transparent 15px);\r\n}\r\n\r\n/* Not drawn for NPC menus: Warp Portal's list (the client's warp window,\r\n   not ported yet) shows its question here */\r\n#NpcMenu .title {\r\n	position: absolute;\r\n	left: 15px;\r\n	top: 8px;\r\n	right: 15px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n\r\n#NpcMenu .btn {\r\n	position: absolute;\r\n	width: 42px;\r\n	height: 20px;\r\n	bottom: 4px;\r\n}\r\n#NpcMenu .ok {\r\n	right: 50px;\r\n}\r\n#NpcMenu .cancel {\r\n	right: 4px;\r\n}\r\n";
 }));
+// src/UI/GUI/SysBox.js
+/**
+* Load the frame's bitmaps into it
+*
+* @param {ShadowRoot|HTMLElement} root - holds the .sysbox
+*/
+function loadSysBox(root) {
+	for (const piece of PIECES) Client.loadFile(DB.INTERFACE_PATH + `sysbox_${piece}.bmp`, (url) => {
+		const el = root.querySelector(`.sysbox .${piece}`);
+		if (el) el.style.backgroundImage = `url(${url})`;
+	});
+}
+var PIECES, SYSBOX_HTML, SYSBOX_CSS;
+var init_SysBox = __esmMin((() => {
+	init_DBManager();
+	init_Client();
+	PIECES = [
+		"lu",
+		"mu",
+		"ru",
+		"lm",
+		"rm",
+		"ld",
+		"md",
+		"rd"
+	];
+	/**
+	* The frame's elements, to put first in the window
+	*/
+	SYSBOX_HTML = `<div class="sysbox">${PIECES.map((piece) => `<div class="${piece}"></div>`).join("")}<div class="mm"></div></div>`;
+	/**
+	* Its CSS: the window it is in must be positioned
+	*/
+	SYSBOX_CSS = `
+.sysbox, .sysbox > div {
+	position: absolute;
+}
+.sysbox {
+	inset: 0;
+	pointer-events: none;
+}
+.sysbox > div {
+	background-repeat: repeat;
+}
+.sysbox .lu, .sysbox .ru, .sysbox .ld, .sysbox .rd {
+	width: 14px;
+	height: 14px;
+}
+.sysbox .lu { left: 0; top: 0; }
+.sysbox .ru { right: 0; top: 0; }
+.sysbox .ld { left: 0; bottom: 0; }
+.sysbox .rd { right: 0; bottom: 0; }
+.sysbox .mu, .sysbox .md, .sysbox .mm {
+	left: 14px;
+	right: 14px;
+}
+.sysbox .mu { top: 0; height: 14px; }
+.sysbox .md { bottom: 0; height: 14px; }
+.sysbox .lm, .sysbox .rm, .sysbox .mm {
+	top: 14px;
+	bottom: 14px;
+}
+.sysbox .lm { left: 0; width: 14px; }
+.sysbox .rm { right: 0; width: 14px; }
+.sysbox .mm { background-color: #ffffff; }
+`;
+}));
+// src/UI/Components/NpcMenu/NpcDialogLayout.js
+/**
+* Where a window opens: where the player left it if that is on screen,
+* else its default
+*
+* @param {{x: ?number, y: ?number}} saved
+* @param {{x: number, y: number, width: number, height: number}} info
+* @param {number} screenWidth
+* @param {number} screenHeight
+* @return {{x: number, y: number}}
+*/
+function placeWindow(saved, info, screenWidth, screenHeight) {
+	const x = saved?.x;
+	const y = saved?.y;
+	if (Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x <= screenWidth - info.width && y <= screenHeight - info.height) return {
+		x,
+		y
+	};
+	return {
+		x: info.x,
+		y: info.y
+	};
+}
+/**
+* @param {number} now - ms
+* @return {boolean} true when the answer may go
+*/
+function passSendGate(now) {
+	if (now - _lastSend < 300) return false;
+	_lastSend = now;
+	return true;
+}
+/**
+* The menu's lines, as the client reads ZC_MENU_LIST: the text split on ':',
+* empty entries left out; a line that starts with ^nItemID^<id> shows the
+* item's name; a line that is the refine window's "unequip" text
+* (MSI_REF_UNEQUIP) is left out. The answer for a line is its place among the
+* lines shown, from 1.
+*
+* @param {string} text
+* @param {object} [options]
+* @param {function(number): string} [options.itemName] - item id to its name
+* @param {string} [options.unequip] - MSI_REF_UNEQUIP's text
+* @return {Array<string>}
+*/
+function menuLines(text, { itemName = null, unequip = null } = {}) {
+	const lines = [];
+	for (const entry of String(text ?? "").split(":")) {
+		if (!entry.length || unequip && entry === unequip) continue;
+		const tag = entry.match(ITEM_TAG);
+		const id = tag ? parseInt(tag[1], 10) : 0;
+		lines.push(id > 0 && itemName ? itemName(id) : entry);
+	}
+	return lines;
+}
+var DIALOG, MENU, _lastSend, ITEM_TAG;
+var init_NpcDialogLayout = __esmMin((() => {
+	/**
+	* UI/Components/NpcMenu/NpcDialogLayout.js
+	*
+	* The client's NPC dialog and menu rules that need no DOM: where they open,
+	* the 300ms guard on answers and what the menu lists.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
+	/**
+	* The client's default place and size of the dialog and the menu
+	*/
+	DIALOG = Object.freeze({
+		x: 200,
+		y: 100,
+		width: 280,
+		height: 180
+	});
+	MENU = Object.freeze({
+		x: 200,
+		y: 300,
+		width: 280,
+		height: 120
+	});
+	/**
+	* Next and the menu's OK share one guard: an answer within 300ms
+	* of the last one is dropped
+	*/
+	_lastSend = -1e400;
+	ITEM_TAG = /^\^nItemID\^(\d+)/;
+}));
+// src/UI/Components/NpcMenu/DraggedPlace.js
+/**
+* UI/Components/NpcMenu/DraggedPlace.js
+*
+* Saves where the player drags the NPC dialog and menu to.
+*
+* This file is part of ROBrowser, (http://www.robrowser.com/).
+*/
+/**
+* Save a window's place when a drag of it ends. Other moves are not saved:
+* being pushed back inside a small screen, or Item Reform moving the dialog
+* with the pointer.
+*
+* @param {HTMLElement} host
+* @param {{x: ?number, y: ?number, save: function}} preferences
+* @return {function} ends a drag still going, for when the window closes
+*/
+function saveDraggedPlace(host, preferences) {
+	let from = null;
+	const place = () => ({
+		x: parseInt(host.style.left, 10),
+		y: parseInt(host.style.top, 10)
+	});
+	const start = (event) => {
+		if (event.type === "touchstart" || event.button === 0) from = place();
+	};
+	const end = () => {
+		if (!from) return;
+		const { x, y } = place();
+		if (x !== from.x || y !== from.y) {
+			preferences.x = x;
+			preferences.y = y;
+			preferences.save();
+		}
+		from = null;
+	};
+	host.addEventListener("mousedown", start, true);
+	host.addEventListener("touchstart", start, {
+		capture: true,
+		passive: true
+	});
+	window.addEventListener("mouseup", end, true);
+	window.addEventListener("touchend", end, true);
+	return end;
+}
 // src/UI/Components/NpcMenu/NpcMenu.js
 /**
 * Helper: escape HTML
@@ -228438,6 +228637,11 @@ function _escapeHTML$4(text) {
 * Submit an index
 */
 function validate() {
+	if (!passSendGate(Date.now())) return;
+	if (!NpcMenu.getRoot().querySelectorAll(".content div[data-index]").length) {
+		cancel$2();
+		return;
+	}
 	if (!Number.isInteger(_index$1) || _index$1 < 0) return;
 	NpcMenu.onSelectMenu(_ownerID, _index$1 + 1);
 }
@@ -228455,22 +228659,29 @@ function selectIndex(div) {
 	div.classList.add("selected");
 	_index$1 = parseInt(div.dataset.index, 10);
 }
-var NpcMenu, _index$1, _ownerID, NpcMenu_default;
+var MSI_REF_UNEQUIP, NpcMenu, _index$1, _ownerID, _preferences$46, _placed$3, _endDrag$1, NpcMenu_default;
 var init_NpcMenu = __esmMin((() => {
 	init_KeyEventHandler();
 	init_DBManager();
 	init_Renderer();
+	init_Preferences$1();
 	init_UIManager();
 	init_GUIComponent();
 	init_Elements();
 	init_NpcMenu$2();
 	init_NpcMenu$1();
 	init_InputBox();
+	init_SysBox();
+	init_NpcDialogLayout();
+	/**
+	* MSI_REF_UNEQUIP: a menu line with this text is left out
+	*/
+	MSI_REF_UNEQUIP = 666;
 	/**
 	* Create NPC Menu component
 	*/
-	NpcMenu = new GUIComponent("NpcMenu", NpcMenu_default$1);
-	NpcMenu.render = () => NpcMenu_default$2;
+	NpcMenu = new GUIComponent("NpcMenu", NpcMenu_default$1 + SYSBOX_CSS);
+	NpcMenu.render = () => NpcMenu_default$2.replace("<div id=\"NpcMenu\">", "<div id=\"NpcMenu\">" + SYSBOX_HTML);
 	/**
 	* Freeze mouse — NPC menu blocks interaction
 	*/
@@ -228492,15 +228703,23 @@ var init_NpcMenu = __esmMin((() => {
 		if (okBtn) okBtn.addEventListener("click", () => validate());
 		const cancelBtn = root.querySelector(".cancel");
 		if (cancelBtn) cancelBtn.addEventListener("click", () => cancel$2());
-		this._host.style.top = `${Math.max(376, Renderer.height / 2 + 76)}px`;
-		this._host.style.left = `${Math.max(Renderer.width / 3, 20)}px`;
+		loadSysBox(root);
 		this.draggable();
+		_endDrag$1 = saveDraggedPlace(this._host, _preferences$46);
 		const content = root.querySelector(".content");
 		if (content) {
 			content.addEventListener("mousedown", (e) => {
 				const div = e.target.closest("div[data-index]");
 				if (div && content.contains(div)) selectIndex(div);
 				e.stopImmediatePropagation();
+			});
+			content.addEventListener("wheel", (e) => {
+				e.preventDefault();
+				e.stopImmediatePropagation();
+				content.scrollTop += (e.deltaY > 0 ? 3 : -3) * 16;
+			}, {
+				passive: false,
+				capture: true
 			});
 			content.addEventListener("dblclick", (e) => {
 				const div = e.target.closest("div[data-index]");
@@ -228509,11 +228728,28 @@ var init_NpcMenu = __esmMin((() => {
 		}
 	};
 	/**
-	* Clean up events
+	* Where the player left it, or (200, 300), as the client keeps it
 	*/
+	_preferences$46 = Preferences.get("NpcMenu", {
+		x: null,
+		y: null
+	}, 1);
+	_placed$3 = false;
+	_endDrag$1 = () => {};
+	NpcMenu.onAppend = function onAppend() {
+		if (_placed$3) return;
+		const { x, y } = placeWindow(_preferences$46, MENU, Renderer.width, Renderer.height);
+		this._host.style.left = `${x}px`;
+		this._host.style.top = `${y}px`;
+		_placed$3 = true;
+	};
 	NpcMenu.onRemove = function onRemove() {
-		const content = NpcMenu.getRoot().querySelector(".content");
+		_endDrag$1();
+		_placed$3 = false;
+		const root = NpcMenu.getRoot();
+		const content = root.querySelector(".content");
 		if (content) content.innerHTML = "";
+		root.querySelector(".title").textContent = "";
 	};
 	/**
 	* Bind KeyDown event
@@ -228563,17 +228799,20 @@ var init_NpcMenu = __esmMin((() => {
 	*/
 	NpcMenu.setMenu = function setMenu(menu, gid) {
 		const content = NpcMenu.getRoot().querySelector(".content");
-		const list = menu.split(":");
+		const list = menuLines(menu, {
+			itemName: (id) => DB.getItemInfo(id).identifiedDisplayName,
+			unequip: DB.getClientMessage("MSI_REF_UNEQUIP", MSI_REF_UNEQUIP, null)
+		});
 		_ownerID = gid;
 		_index$1 = 0;
 		content.innerHTML = "";
-		let j = 0;
-		for (let i = 0, count = list.length; i < count; ++i) if (list[i].length) {
+		content.scrollTop = 0;
+		list.forEach((line, index) => {
 			const div = document.createElement("div");
-			div.innerHTML = DB.formatMsgToHtml(_escapeHTML$4(list[i]));
-			div.dataset.index = j++;
+			div.innerHTML = DB.formatMsgToHtml(_escapeHTML$4(line));
+			div.dataset.index = index;
 			content.appendChild(div);
-		}
+		});
 		const first = content.querySelector("div[data-index]");
 		if (first) first.classList.add("selected");
 	};
@@ -228688,10 +228927,11 @@ var init_TextMarkup = __esmMin((() => {
 function _isVisible$1(el) {
 	return !!el && getComputedStyle(el).display !== "none";
 }
-var NpcBox, _needCleanUp, NpcBox_default;
+var NpcBox, _needCleanUp, _preferences$45, _placed$2, _endDrag, NpcBox_default;
 var init_NpcBox = __esmMin((() => {
 	init_KeyEventHandler();
 	init_Renderer();
+	init_Preferences$1();
 	init_UIManager();
 	init_GUIComponent();
 	init_Elements();
@@ -228701,11 +228941,13 @@ var init_NpcBox = __esmMin((() => {
 	init_InputBox();
 	init_TextMarkup();
 	init_TextLinks();
+	init_SysBox();
+	init_NpcDialogLayout();
 	/**
 	* Create NpcBox component
 	*/
-	NpcBox = new GUIComponent("NpcBox", NpcBox_default$1 + LINK_CSS);
-	NpcBox.render = () => NpcBox_default$2;
+	NpcBox = new GUIComponent("NpcBox", NpcBox_default$1 + SYSBOX_CSS + LINK_CSS);
+	NpcBox.render = () => NpcBox_default$2.replace("<div id=\"NpcBox\">", "<div id=\"NpcBox\">" + SYSBOX_HTML);
 	/**
 	* Freeze mouse — NPC dialog blocks interaction
 	*/
@@ -228722,22 +228964,47 @@ var init_NpcBox = __esmMin((() => {
 	* Initialize Component
 	*/
 	NpcBox.init = function init() {
-		this._host.style.top = `${Math.max(100, Renderer.height / 2 - 200)}px`;
-		this._host.style.left = `${Math.max(Renderer.width / 3, 20)}px`;
 		const root = NpcBox.getRoot();
+		loadSysBox(root);
 		const nextBtn = root.querySelector(".next");
 		if (nextBtn) nextBtn.addEventListener("click", () => NpcBox.next());
 		const closeBtn = root.querySelector(".close");
 		if (closeBtn) closeBtn.addEventListener("click", () => NpcBox.close());
 		const content = root.querySelector(".content");
-		if (content) content.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
+		if (content) {
+			content.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
+			content.addEventListener("wheel", (e) => {
+				e.preventDefault();
+				e.stopImmediatePropagation();
+				if (_isVisible$1(root.querySelector(".next")) || _isVisible$1(root.querySelector(".close"))) content.scrollTop += e.deltaY > 0 ? 30 : -30;
+			}, {
+				passive: false,
+				capture: true
+			});
+		}
 		root.addEventListener("click", onLinkClick);
 		this.draggable();
+		_endDrag = saveDraggedPlace(this._host, _preferences$45);
 	};
 	/**
-	* Once NPC Box is removed from HTML, clean up data
+	* Where the player left it, or (200, 100), as the client keeps it
 	*/
+	_preferences$45 = Preferences.get("NpcBox", {
+		x: null,
+		y: null
+	}, 1);
+	_placed$2 = false;
+	_endDrag = () => {};
+	NpcBox.onAppend = function onAppend() {
+		if (_placed$2) return;
+		const { x, y } = placeWindow(_preferences$45, DIALOG, Renderer.width, Renderer.height);
+		this._host.style.left = `${x}px`;
+		this._host.style.top = `${y}px`;
+		_placed$2 = true;
+	};
 	NpcBox.onRemove = function onRemove() {
+		_endDrag();
+		_placed$2 = false;
 		const root = NpcBox.getRoot();
 		const nextBtn = root.querySelector(".next");
 		if (nextBtn) nextBtn.style.display = "none";
@@ -228822,6 +229089,7 @@ var init_NpcBox = __esmMin((() => {
 	* Press "next" button
 	*/
 	NpcBox.next = function next() {
+		if (!passSendGate(Date.now())) return;
 		_needCleanUp = true;
 		const nextBtn = NpcBox.getRoot().querySelector(".next");
 		if (nextBtn) nextBtn.style.display = "none";
@@ -228831,6 +229099,7 @@ var init_NpcBox = __esmMin((() => {
 	* Press "close" button
 	*/
 	NpcBox.close = function close() {
+		if (!passSendGate(Date.now())) return;
 		_needCleanUp = true;
 		const closeBtn = NpcBox.getRoot().querySelector(".close");
 		if (closeBtn) closeBtn.style.display = "none";
@@ -489627,13 +489896,11 @@ function onTeleportList(pkt) {
 		_pkt.mapName = pkt.mapName[index - 1] || "cancel";
 		Network.sendPacket(_pkt);
 	};
-	NpcMenu_default.onAppend = () => {
-		const mapNames = [];
-		for (let i = 0, count = pkt.mapName.length; i < count; ++i) mapNames[i] = DB.getMapName(pkt.mapName[i], pkt.mapName[i]);
-		NpcMenu_default.setMenu(mapNames.join(":") + ":Cancel", pkt.SKID);
-		NpcMenu_default.ui.find(".title").text(DB.getMessage(213));
-	};
+	const mapNames = [];
+	for (let i = 0, count = pkt.mapName.length; i < count; ++i) mapNames[i] = DB.getMapName(pkt.mapName[i], pkt.mapName[i]);
 	NpcMenu_default.append();
+	NpcMenu_default.setMenu(mapNames.join(":") + ":Cancel", pkt.SKID);
+	NpcMenu_default.getRoot().querySelector(".title").textContent = DB.getMessage(213);
 }
 /**
 * Get error message from teleportation skill
