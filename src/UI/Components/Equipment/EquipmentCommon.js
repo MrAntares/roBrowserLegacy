@@ -583,6 +583,9 @@ export function createEquipment({
 
 		const root = Component.getRoot();
 		const selector = getSelectorFromLocation(location);
+		if (!root || !selector) {
+			return;
+		}
 		const gradeInner = enchantGrade ? '<div class="grade"></div>' : '';
 		root.querySelectorAll(selector).forEach(cell => {
 			cell.innerHTML =
@@ -638,9 +641,11 @@ export function createEquipment({
 		}
 		EquipmentPropertiesManager.unequip(index, location);
 
-		root.querySelectorAll(selector).forEach(el => {
-			el.innerHTML = '';
-		});
+		if (root && selector) {
+			root.querySelectorAll(selector).forEach(el => {
+				el.innerHTML = '';
+			});
+		}
 		delete _list[index];
 
 		return item;
@@ -898,12 +903,14 @@ export function createEquipment({
 				) {
 					const selector = getSelectorFromLocation('location' in item ? item.location : item.WearLocation);
 					const root = Component.getRoot();
-					const cells = root.querySelectorAll(selector);
-					Client.loadFile(DB.INTERFACE_PATH + 'basic_interface/item_invert.bmp', _data => {
-						cells.forEach(c => {
-							c.style.backgroundImage = `url(${_data})`;
+					if (root && selector) {
+						const cells = root.querySelectorAll(selector);
+						Client.loadFile(DB.INTERFACE_PATH + 'basic_interface/item_invert.bmp', _data => {
+							cells.forEach(c => {
+								c.style.backgroundImage = `url(${_data})`;
+							});
 						});
-					});
+					}
 				}
 			}
 		}
