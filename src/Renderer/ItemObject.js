@@ -20,7 +20,7 @@ import Altitude from 'Renderer/Map/Altitude.js';
  */
 class ItemObject {
 	/**
-	 * Find an Entity and return its index
+	 * Spawn an item entity on the ground
 	 *
 	 * @param {number} gid
 	 * @param {number} itemid
@@ -33,11 +33,16 @@ class ItemObject {
 	 * @param {boolean} showdropeffect
 	 */
 	static add(gid, itemid, identify, count, x, y, z, dropeffectmode, showdropeffect) {
+		// Replace any existing ground item with the same GID cleanly
+		if (EntityManager.get(gid)) {
+			ItemObject.remove(gid);
+		}
+
 		const it = DB.getItemInfo(itemid);
 		const path = DB.getItemPath(itemid, identify);
 		const entity = new Entity();
 		const name = identify ? it.identifiedDisplayName : it.unidentifiedDisplayName;
-		/*var dropEffectPostition = [x, y, z];*/ // UNUSED
+
 		entity.GID = gid;
 		entity.objecttype = Entity.TYPE_ITEM;
 		entity.position[0] = x;
@@ -74,13 +79,15 @@ class ItemObject {
 	 */
 	static remove(gid) {
 		const entity = EntityManager.get(gid);
-		if (entity) {
+		if (entity && entity.dropEffect) {
 			entity.dropEffect.remove(EffectManager);
 		}
+		EffectManager.remove(null, gid);
 
 		EntityManager.remove(gid);
 	}
 }
+
 /**
  * Export
  */

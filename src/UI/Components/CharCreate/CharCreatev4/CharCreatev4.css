@@ -1,304 +1,854 @@
 :host {
-	width: 794px;
-	height: 422px;
+	display: block !important;
+	position: fixed !important;
+	inset: 0 !important;
+	top: 0 !important;
+	left: 0 !important;
+	width: 100vw !important;
+	height: 100vh !important;
+	transform: none !important;
 }
 
+/* Fullscreen Looping Video Background */
+.create-bg {
+	position: fixed;
+	inset: 0;
+	width: 100vw;
+	height: 100vh;
+	object-fit: cover;
+	pointer-events: none;
+	z-index: 0;
+}
+
+/* Soft Dark Scrim for Contrast */
+.create-scrim {
+	position: fixed;
+	inset: 0;
+	background: linear-gradient(
+		90deg,
+		rgba(8, 47, 73, 0.37) 0%,
+		rgba(8, 47, 73, 0.32) 50%,
+		rgba(8, 47, 73, 0.37) 100%
+	);
+	pointer-events: none;
+	z-index: 1;
+}
+
+/* Open-Stage Fullscreen Container */
 #charcreate_v4 {
-	position: absolute;
-	width: 794px;
-	height: 422px;
+	position: fixed;
+	inset: 0;
+	z-index: 2;
+	width: 100vw;
+	height: 100vh;
+	background: transparent !important;
+	background-image: none !important;
+	border: none !important;
+	box-shadow: none !important;
+	color: #082f49;
+	font-family: 'Inter', 'Segoe UI', sans-serif;
+	font-size: 12px;
+	overflow: hidden;
+	box-sizing: border-box;
 }
 
+/* Hide legacy background BMP & race cards (Human is default) */
+#charcreate_v4 > ui-image,
+#charcreate_v4 .human,
+#charcreate_v4 .doram {
+	display: none !important;
+}
+
+/* Top-Left Stage Title */
 #charcreate_v4 .title {
 	position: absolute;
-	left: 45px;
-	top: 15px;
-	height: 20px;
-	width: 200px;
+	top: 18px;
+	left: 26px;
+	width: auto;
+	height: auto;
+	background: transparent;
+	border: none;
+	font-size: 22px;
+	font-weight: 800;
+	color: #082f49;
+	letter-spacing: 0.4px;
+	text-shadow:none;
+	pointer-events: none;
+	z-index: 10;
 }
 
-#charcreate_v4 .human::before,
-#charcreate_v4 .doram::before,
-#charcreate_v4 .human::after,
-#charcreate_v4 .doram::after {
-	content: '';
-	display: table;
-}
-#charcreate_v4 .human::after,
-#charcreate_v4 .doram::after {
-	clear: both;
-}
-#charcreate_v4 .race {
-	display: none;
-}
-
-/** Human Race **/
-#charcreate_v4 .human_label {
-	position: absolute;
-	width: 370px;
-	height: 170px;
-	top: 35px;
-	left: 20px;
-	outline: none;
-	background-repeat: no-repeat;
-}
-#charcreate_v4 .human_title {
-	position: absolute;
-	color: white;
-	top: 22px;
-	left: 45px;
-	height: 20px;
-	width: 50px;
-}
-#charcreate_v4 .human_desc {
-	position: relative;
-	top: 22px;
-	left: 110px;
-	height: 60px;
-	width: 220px;
-}
-/** Human Chargen **/
-#charcreate_v4 .human .chargen canvas {
-	position: absolute;
-	top: 40px;
-	left: 25px;
-}
-
-/** Doram Race **/
-#charcreate_v4 .doram_label {
-	position: absolute;
-	width: 370px;
-	height: 170px;
-	top: 210px;
-	left: 20px;
-	outline: none;
-	background-repeat: no-repeat;
-}
-#charcreate_v4 .doram_title {
-	position: absolute;
-	color: white;
-	top: 22px;
-	left: 45px;
-	height: 20px;
-	width: 50px;
-}
-#charcreate_v4 .doram_desc {
-	position: relative;
-	top: 22px;
-	left: 110px;
-	height: 60px;
-	width: 220px;
-}
-/** Doram Chargen **/
-#charcreate_v4 .doram .chargen_doram canvas {
-	position: absolute;
-	top: 40px;
-	left: 25px;
-}
-
-/* Style */
-#charcreate_v4 #style {
-	position: relative;
-	left: 395px;
-	top: 30px;
-	width: 200px;
-	height: 270px;
-}
-#charcreate_v4 .gender_button {
-	display: none;
-}
-
-#charcreate_v4 #style .gender {
-	position: absolute;
-	top: 25px;
-	left: 40px;
-	height: 26px;
-	width: 130px;
-}
-#charcreate_v4 #male_container {
-	position: relative;
-	height: 25px;
-	width: 62px;
-	white-space: nowrap;
-}
-#charcreate_v4 #female_container {
-	position: relative;
-	left: 61px;
-	top: -25px;
-	height: 25px;
-	width: 62px;
-	white-space: nowrap;
-}
-
-#charcreate_v4 #style .male_button {
-	position: absolute;
-	height: 25px;
-	width: 62px;
-}
-#charcreate_v4 #style .female_button {
-	position: absolute;
-	height: 25px;
-	width: 62px;
-}
-
-/** Style Model **/
-#charcreate_v4 .model {
-	position: relative;
-	top: 115px;
-	left: 55px;
-	width: 100px;
-}
-#charcreate_v4 .model canvas {
-	position: relative;
-	top: -5px;
-	left: 17px;
-}
-
-/** Buttons **/
-#charcreate_v4 #style .rot_left {
-	position: relative;
-	top: 40px;
-	left: 30px;
-	height: 23px;
-	width: 22px;
-}
-#charcreate_v4 #style .rot_right {
-	position: relative;
-	top: 40px;
-	left: 130px;
-	height: 23px;
-	width: 22px;
-}
-
-/** Char Name **/
-#charcreate_v4 #char_name {
-	position: relative;
-	height: 20px;
-	width: 140px;
-	top: 115px;
-	left: -20px;
-	border-width: 0px;
-}
-
-/** Hair Settings **/
+/* =========================================================================
+ * Left Floating Customization Card (Hair Style Grid + Color Swatches)
+ * ========================================================================= */
 #charcreate_v4 #hair_setting {
 	position: absolute;
-	top: 35px;
-	left: 600px;
-	height: 380px;
-	width: 185px;
+	top: 64px;
+	left: 24px;
+	width: 248px;
+	max-height: calc(100vh - 134px);
+	background: rgba(240, 249, 255, 0.83);
+	border: 1.5px solid rgba(14, 165, 233, 0.60);
+	border-radius: 14px;
+	box-shadow: 0 14px 34px rgba(8, 47, 73, 0.18);
+	padding: 54px 14px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	z-index: 12;
 }
 
 #charcreate_v4 .hair_style_title {
-	position: relative;
-	height: 15px;
-	width: 60px;
-	top: 10px;
-	left: 10px;
+	font-size: 11px;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	color: #0369a1;
+	margin-bottom: 8px;
+}
+
+#charcreate_v4 .hair_styles {
+	width: 100%;
+	flex: 1;
+	min-height: 140px;
+	max-height: 230px;
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+	padding-right: 4px;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(14, 165, 233, 0.60) transparent;
+}
+#charcreate_v4 .hair_styles::-webkit-scrollbar {
+	width: 5px;
+}
+#charcreate_v4 .hair_styles::-webkit-scrollbar-thumb {
+	background: rgba(14, 165, 233, 0.26);
+	border-radius: 3px;
+}
+
+#charcreate_v4 .hair-style {
+	display: none;
 }
 
 #charcreate_v4 .hairstyle_row {
-	position: relative;
-	display: flex;
-	top: 10px;
-	left: 10px;
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 6px;
+	margin-bottom: 6px;
 }
+
 #charcreate_v4 .styleCol {
 	position: relative;
-	width: 36px;
-	height: 37px;
-	white-space: nowrap;
+	width: 100%;
+	aspect-ratio: 1 / 1;
+	background-image: none !important;
+	border-radius: 8px;
+	overflow: hidden;
 }
 
 #charcreate_v4 .hstyle {
 	display: none;
 }
+
 #charcreate_v4 .hstyle_button {
 	position: absolute;
-	width: 36px;
-	height: 37px;
-	background-repeat: no-repeat;
-	background-color: transparent;
-}
-#charcreate_v4 .hair-styles {
-	position: relative;
-	width: 100px;
-	height: 100px;
-}
-#charcreate_v4 .hair-style {
-	position: absolute;
-	height: 225px;
-	top: 12px;
-	left: -2px;
-	display: none;
-}
-
-#charcreate_v4 .hair_color_title {
-	position: relative;
-	height: 20px;
-	width: 60px;
-	top: 230px;
-	left: 10px;
-}
-
-#charcreate_v4 .hair_colors {
-	position: absolute;
-	top: 265px;
-	left: 15px;
-}
-#charcreate_v4 .haircolor_row {
-	position: relative;
-	display: flex;
-}
-#charcreate_v4 .colorCol {
-	position: relative;
-	width: 22px;
-	height: 22px;
-	white-space: nowrap;
-	margin: 2px 2px;
-}
-#charcreate_v4 .hcolor {
-	display: none;
-}
-#charcreate_v4 .hcolor_button {
-	position: absolute;
-	width: 22px;
-	height: 22px;
-}
-
-#charcreate_v4 .btns {
-	position: absolute;
-	bottom: 4px;
-	width: 100%;
-	height: 20px;
-}
-#charcreate_v4 .btn {
-	position: absolute;
-	width: 42px;
-	height: 20px;
-}
-#charcreate_v4 .make {
-	right: 25px;
-	top: -20px;
-	height: 27px;
-	width: 152px;
-}
-#charcreate_v4 .cancel {
-	right: -15px;
-	top: -389px;
-}
-#charcreate_v4 .return {
-	width: 152px;
-	height: 27px;
-	top: -20px;
-	left: 25px;
-}
-
-#charcreate_v4 .btns ui-button {
-	background-repeat: no-repeat;
-	background-color: transparent;
-	border: 0;
+	inset: 0;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1.5px solid rgba(14, 165, 233, 0.28);
+	border-radius: 8px;
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	cursor: pointer;
+	box-sizing: border-box;
+	transition: all 0.12s ease;
 }
+#charcreate_v4 .hstyle_button:hover {
+	border-color: rgba(14, 165, 233, 0.80);
+	background: rgba(224, 242, 254, 0.82);
+}
+#charcreate_v4 .hstyle:checked + .hstyle_button {
+	background: rgba(14, 165, 233, 0.22);
+	border: 2px solid #0ea5e9;
+	box-shadow: 0 0 10px rgba(14, 165, 233, 0.30);
+}
+
+/* Hair Color Circular Swatches */
+#charcreate_v4 .hair_color_title {
+	margin-top: 12px;
+	margin-bottom: 8px;
+	font-size: 11px;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	color: #0369a1;
+}
+
+#charcreate_v4 .hair_colors {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+#charcreate_v4 .haircolor_row {
+	display: flex;
+	gap: 8px;
+	justify-content: flex-start;
+}
+
+#charcreate_v4 .colorCol {
+	position: relative;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	background-size: cover;
+	background-position: center;
+	border: 1.5px solid rgba(14, 165, 233, 0.39);
+	overflow: hidden;
+	box-sizing: border-box;
+}
+
+#charcreate_v4 .hcolor {
+	display: none;
+}
+
+#charcreate_v4 .hcolor_button {
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	cursor: pointer;
+	box-sizing: border-box;
+}
+#charcreate_v4 .hcolor:checked + .hcolor_button {
+	border: 2.5px solid #0ea5e9;
+	box-shadow: inset 0 0 0 2px #0f172a;
+}
+
+/* =========================================================================
+ * Center Open Stage (#style): Gender Toggle, Pedestal Preview, Rotate & Name
+ * ========================================================================= */
+#charcreate_v4 #style {
+	position: fixed;
+	inset: 0;
+	background: transparent;
+	border: none;
+	pointer-events: none;
+	z-index: 15;
+}
+
+#charcreate_v4 #style > * {
+	pointer-events: auto;
+}
+
+#charcreate_v4 .gender_button {
+	display: none;
+}
+
+/* Dock Gender Toggle neatly at the top of the Left Card */
+#charcreate_v4 #style .gender {
+	position: absolute;
+	top: 76px;
+	left: 38px;
+	width: 220px;
+	height: 32px;
+	display: flex;
+	gap: 8px;
+	z-index: 20;
+}
+
+#charcreate_v4 #male_container,
+#charcreate_v4 #female_container {
+	position: relative;
+	flex: 1;
+	height: 32px;
+	background-image: none !important;
+}
+
+#charcreate_v4 #style .male_button,
+#charcreate_v4 #style .female_button {
+	position: absolute;
+	inset: 0;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1.5px solid rgba(14, 165, 233, 0.32);
+	border-radius: 8px;
+	color: #0c4a6e;
+	font-size: 12px;
+	font-weight: 700;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: all 0.15s ease;
+}
+#charcreate_v4 #style .male_button::after { content: '♂ Male'; }
+#charcreate_v4 #style .female_button::after { content: '♀ Female'; }
+
+#charcreate_v4 #male:checked + .male_button,
+#charcreate_v4 #female:checked + .female_button {
+	background-color: #0284c7;
+	background-image: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+	border-color: #fae6a8;
+	color: #ffffff;
+	font-weight: 800;
+	box-shadow: 0 3px 10px rgba(14, 165, 233, 0.30);
+}
+
+/* Center Character Sprite + Glowing Pedestal */
+#charcreate_v4 .model {
+	position: absolute;
+	top: 46%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	width: 220px;
+	height: 240px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	pointer-events: none;
+}
+
+/* Glowing Oval Pedestal Disc */
+#charcreate_v4 .model::before {
+	content: '';
+	position: absolute;
+	bottom: 18px;
+	left: 50%;
+	transform: translateX(-50%);
+	width: 190px;
+	height: 44px;
+	border-radius: 50%;
+	background: radial-gradient(
+		ellipse at center,
+		rgba(14, 165, 233, 0.26) 0%,
+		rgba(240, 249, 255, 0.83) 65%,
+		rgba(224, 242, 254, 0.82) 100%
+	);
+	border: 2px solid rgba(14, 165, 233, 0.87);
+	box-shadow:
+		0 0 22px rgba(14, 165, 233, 0.35),
+		0 10px 24px rgba(8, 47, 73, 0.22);
+	z-index: 1;
+}
+
+#charcreate_v4 .model canvas {
+	position: relative;
+	z-index: 2;
+	transform: scale(1.75);
+	transform-origin: center bottom;
+	margin-bottom: 14px;
+	image-rendering: pixelated;
+}
+
+/* Rotate Buttons Flanking Below Pedestal */
+#charcreate_v4 #style .rot_left,
+#charcreate_v4 #style .rot_right {
+	position: absolute;
+	top: calc(46% + 126px);
+	width: 40px;
+	height: 34px;
+	background: rgba(240, 249, 255, 0.83) !important;
+	background-image: none !important;
+	border: 1.5px solid rgba(14, 165, 233, 0.70);
+	border-radius: 10px;
+	color: #0369a1;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 4px 12px rgba(8, 47, 73, 0.16);
+	transition: all 0.15s ease;
+}
+#charcreate_v4 #style .rot_left {
+	left: calc(50% - 104px);
+}
+#charcreate_v4 #style .rot_right {
+	left: calc(50% + 64px);
+}
+#charcreate_v4 #style .rot_left::after { content: '‹'; font-size: 20px; font-weight: 800; line-height: 1; }
+#charcreate_v4 #style .rot_right::after { content: '›'; font-size: 20px; font-weight: 800; line-height: 1; }
+#charcreate_v4 #style .rot_left:hover,
+#charcreate_v4 #style .rot_right:hover {
+	background: #0284c7 !important;
+	color: #ffffff;
+}
+
+/* Right Floating Name Input Card */
+#charcreate_v4 #char_name {
+	position: absolute;
+	top: 64px;
+	right: 24px;
+	width: 230px;
+	height: 44px;
+	padding: 0 14px;
+	background: rgba(252, 254, 255, 0.84);
+	border: 1.5px solid rgba(14, 165, 233, 0.70);
+	border-radius: 12px;
+	box-shadow: 0 10px 28px rgba(8, 47, 73, 0.16);
+	color: #082f49;
+	font-family: inherit;
+	font-size: 13.5px;
+	font-weight: 700;
+	text-align: center;
+	box-sizing: border-box;
+	outline: none;
+	transition: all 0.15s ease;
+}
+#charcreate_v4 #char_name::placeholder {
+	color: rgba(8, 47, 73, 0.62);
+}
+#charcreate_v4 #char_name:focus {
+	background: rgba(252, 254, 255, 0.84);
+	border-color: #0ea5e9;
+	box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.25), 0 10px 28px rgba(8, 47, 73, 0.20);
+}
+
+/* =========================================================================
+ * Bottom Action Buttons (Centered Gold CREATE + Bottom-Left Back)
+ * ========================================================================= */
+#charcreate_v4 .btns {
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	z-index: 20;
+}
+
+#charcreate_v4 .btns ui-button {
+	pointer-events: auto;
+	background-image: none !important;
+	font-family: inherit;
+	font-weight: 800;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: all 0.15s ease;
+}
+
+/* Top-Right Close (X) */
+#charcreate_v4 .cancel {
+	position: absolute;
+	top: 18px;
+	right: 24px;
+	width: 32px;
+	height: 32px;
+	background: rgba(240, 249, 255, 0.83) !important;
+	border: 1.5px solid rgba(14, 165, 233, 0.36) !important;
+	border-radius: 8px !important;
+	color: #082f49;
+}
+#charcreate_v4 .cancel::after {
+	content: '×';
+	font-size: 18px;
+	line-height: 1;
+}
+#charcreate_v4 .cancel:hover {
+	background: #ef4444 !important;
+	border-color: #ef4444 !important;
+	color: #ffffff;
+}
+
+/* Bottom-Left Back Button (matches CharSelectV4) */
+#charcreate_v4 .return {
+	position: absolute;
+	bottom: 20px;
+	left: 24px;
+	min-width: 96px;
+	height: 36px;
+	padding: 0 16px;
+	background: rgba(240, 249, 255, 0.83) !important;
+	border: 1.5px solid rgba(14, 165, 233, 0.36) !important;
+	border-radius: 10px;
+	color: #082f49;
+	font-size: 12px;
+	box-shadow: 0 4px 14px rgba(8, 47, 73, 0.14);
+}
+#charcreate_v4 .return:hover {
+	background: rgba(224, 242, 254, 0.82) !important;
+	border-color: rgba(14, 165, 233, 0.55) !important;
+}
+
+/* Center-Bottom Gold CREATE Button */
+#charcreate_v4 .make {
+	position: absolute;
+	top: calc(46% + 172px);
+	left: 50%;
+	transform: translateX(-50%);
+	width: 196px;
+	height: 44px;
+	background-color: #0284c7 !important;
+	background-image: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
+	border: 1px solid #fae6a8 !important;
+	border-radius: 10px;
+	color: #ffffff;
+	font-size: 14px;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	box-shadow: 0 6px 20px rgba(14, 165, 233, 0.35);
+}
+#charcreate_v4 .make:hover {
+	filter: brightness(1.06);
+	transform: translate(-50%, -1px);
+}
+
+/* =========================================================================
+ * Mobile Landscape (Compressed & Centered — matches PC layout)
+ * ========================================================================= */
+@media (max-height: 540px) and (orientation: landscape) {
+	#charcreate_v4 .title {
+		top: 10px;
+		left: 16px;
+		font-size: 16px;
+	}
+
+	/* Pull left customization card closer to center stage */
+	#charcreate_v4 #hair_setting {
+		top: 40px;
+		left: max(14px, calc(50% - 350px));
+		width: 212px;
+		max-height: calc(100vh - 90px);
+		padding: 46px 10px 10px 10px;
+	}
+
+	/* Sync Gender toggle to the left card */
+	#charcreate_v4 #style .gender {
+		top: 48px;
+		left: max(24px, calc(50% - 340px));
+		width: 192px;
+		height: 28px;
+	}
+
+	#charcreate_v4 #male_container,
+	#charcreate_v4 #female_container {
+		height: 28px;
+	}
+
+/* Plant character feet onto the pedestal */
+	#charcreate_v4 .model {
+		top: 34%;
+	}
+	#charcreate_v4 .model::before {
+		bottom: 34px;
+		width: 148px;
+		height: 32px;
+	}
+	#charcreate_v4 .model canvas {
+		transform: scale(1.35);
+		margin-bottom: -34px;
+	}
+
+	/* Place rotate buttons cleanly below the pedestal */
+	#charcreate_v4 #style .rot_left,
+	#charcreate_v4 #style .rot_right {
+		top: calc(34% + 94px);
+		width: 34px;
+		height: 28px;
+	}
+	#charcreate_v4 #style .rot_left {
+		left: calc(50% - 56px);
+	}
+	#charcreate_v4 #style .rot_right {
+		left: calc(50% + 22px);
+	}
+
+	/* Shift Name input and CREATE down to match */
+	#charcreate_v4 #char_name {
+		top: calc(34% + 130px);
+		right: auto;
+		left: 50%;
+		transform: translateX(-50%);
+		width: 196px;
+		height: 34px;
+		font-size: 12px;
+	}
+
+	#charcreate_v4 .make {
+		top: calc(34% + 172px);
+		width: 196px;
+		height: 36px;
+		font-size: 12.5px;
+	}
+
+	#charcreate_v4 .return {
+		bottom: 10px;
+		left: 14px;
+		height: 30px;
+		font-size: 11px;
+	}
+
+	#charcreate_v4 .cancel {
+		top: 8px;
+		right: 14px;
+		width: 26px;
+		height: 26px;
+	}
+}
+
+/* =========================================================================
+ * Mobile Portrait (Zero Hair Tiling + Clean Bottom Buttons)
+ * ========================================================================= */
+@media (max-width: 820px) and (orientation: portrait) {
+	#charcreate_v4 .title {
+		top: 14px;
+		left: 16px;
+		font-size: 18px;
+	}
+
+	#charcreate_v4 .cancel {
+		top: 12px;
+		right: 16px;
+		width: 30px;
+		height: 30px;
+	}
+
+	/* 1. Top Stage: Character + Pedestal */
+	#charcreate_v4 .model {
+		top: 142px;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		width: 170px;
+		height: 170px;
+	}
+
+	#charcreate_v4 .model::before {
+		bottom: 10px;
+		width: 150px;
+		height: 34px;
+	}
+
+	#charcreate_v4 .model canvas {
+		transform: scale(1.4);
+		margin-bottom: -10px;
+	}
+
+	#charcreate_v4 #style .rot_left,
+	#charcreate_v4 #style .rot_right {
+		top: 146px;
+		width: 36px;
+		height: 36px;
+	}
+	#charcreate_v4 #style .rot_left {
+		left: calc(50% - 126px);
+	}
+	#charcreate_v4 #style .rot_right {
+		left: calc(50% + 90px);
+	}
+
+	/* 2. Character Name Input */
+	#charcreate_v4 #char_name {
+		top: 234px;
+		left: 16px;
+		right: 16px;
+		width: calc(100% - 32px);
+		height: 40px;
+		transform: none;
+		font-size: 13px;
+	}
+
+	/* 3. Full-Width Hair Style & Color Card */
+	#charcreate_v4 #hair_setting {
+		top: 286px;
+		left: 16px;
+		right: 16px;
+		bottom: 72px;
+		width: auto;
+		max-height: none;
+		padding: 50px 12px 12px 12px;
+	}
+
+	#charcreate_v4 #style .gender {
+		top: 296px;
+		left: 28px;
+		width: calc(100% - 56px);
+		height: 32px;
+	}
+
+	#charcreate_v4 .hair_styles {
+		flex: 1;
+		max-height: none;
+		min-height: 100px;
+	}
+
+	/* Lock hair tiles to 38x38px (same as landscape) so BMPs never tile */
+	#charcreate_v4 .hairstyle_row {
+		display: flex;
+		justify-content: center;
+		gap: 12px;
+		margin-bottom: 10px;
+	}
+
+	#charcreate_v4 .styleCol {
+		width: 38px;
+		height: 38px;
+		flex: 0 0 38px;
+	}
+
+	#charcreate_v4 .haircolor_row {
+		justify-content: center;
+		gap: 10px;
+	}
+
+	/* 4. Bottom Action Bar (Clean Gap, Zero Overlap) */
+	#charcreate_v4 .btns ui-button {
+		box-sizing: border-box;
+	}
+
+	#charcreate_v4 .return {
+		bottom: 16px;
+		left: 16px;
+		width: 100px !important;
+		min-width: 0 !important;
+		height: 42px;
+		padding: 0 !important;
+		font-size: 12.5px;
+	}
+
+	#charcreate_v4 .make {
+		top: auto;
+		bottom: 16px;
+		left: 128px !important;
+		right: 16px !important;
+		width: auto !important;
+		height: 42px;
+		transform: none;
+		font-size: 13.5px;
+	}
+
+	#charcreate_v4 .make:hover {
+		transform: translateY(-1px);
+	}
+}
+
+/* =========================================================================
+ * PC / Desktop Compact Layout (keeps UI tight & centered on wide screens)
+ * ========================================================================= */
+@media (min-width: 1024px) {
+	/* Pull left customization card closer to center stage */
+	#charcreate_v4 #hair_setting {
+		top: 50%;
+		left: calc(50% - 410px);
+		transform: translateY(-50%);
+		height: 460px;
+	}
+
+	/* Keep Gender toggle synced to the top of the left card */
+	#charcreate_v4 #style .gender {
+		top: calc(50% - 218px);
+		left: calc(50% - 396px);
+	}
+
+	/* Plant character feet directly on the pedestal */
+	#charcreate_v4 .model {
+		top: 42%;
+	}
+	#charcreate_v4 .model canvas {
+		margin-bottom: -14px;
+	}
+
+	/* Pull rotate buttons closer together under the pedestal */
+	#charcreate_v4 #style .rot_left {
+		top: calc(42% + 114px);
+		left: calc(50% - 62px);
+	}
+	#charcreate_v4 #style .rot_right {
+		top: calc(42% + 114px);
+		left: calc(50% + 22px);
+	}
+
+	/* Dock Character Name input directly above CREATE */
+	#charcreate_v4 #char_name {
+		top: calc(42% + 160px);
+		right: auto;
+		left: 50%;
+		transform: translateX(-50%);
+		width: 220px;
+		height: 38px;
+	}
+
+	/* Place CREATE button cleanly below the Name input */
+	#charcreate_v4 .make {
+		top: calc(42% + 208px);
+		width: 220px;
+		height: 42px;
+	}
+}
+
+/* =========================================================================
+ * [v6.5.1] Character Creation Light-Blue Header Pill & Keyboard Fit
+ * ========================================================================= */
+#charcreate_v4 .title {
+	padding: 5px 14px;
+	border-radius: 999px;
+	background: rgba(240, 249, 255, 0.88);
+	border: 1.5px solid rgba(56, 189, 248, 0.68);
+	box-shadow: 0 6px 18px rgba(8, 47, 73, 0.24);
+	color: #082f49 !important;
+	font-size: 14px !important;
+	font-weight: 900 !important;
+	letter-spacing: 0.3px;
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+	#charcreate_v4 .title {
+		top: 8px;
+		left: 14px;
+		padding: 4px 12px;
+		font-size: 12.5px !important;
+	}
+	#charcreate_v4 #hair_setting {
+		top: 44px;
+		max-height: calc(100vh - 92px);
+	}
+	#charcreate_v4 #style .gender {
+		top: 52px;
+	}
+}
+
+/* Keep Name input + CREATE button fully visible when Android soft keyboard opens */
+@media (max-height: 340px) and (orientation: landscape) {
+	#charcreate_v4 .title {
+		display: none !important;
+	}
+	#charcreate_v4 .model {
+		top: 18% !important;
+	}
+	#charcreate_v4 .model::before {
+		bottom: 42px !important;
+		width: 112px !important;
+		height: 22px !important;
+	}
+	#charcreate_v4 .model canvas {
+		transform: scale(0.95) !important;
+		margin-bottom: -42px !important;
+	}
+	#charcreate_v4 #style .rot_left,
+	#charcreate_v4 #style .rot_right {
+		top: calc(18% + 60px) !important;
+		width: 30px !important;
+		height: 24px !important;
+	}
+	#charcreate_v4 #char_name {
+		top: calc(18% + 90px) !important;
+		height: 32px !important;
+	}
+	#charcreate_v4 .make {
+		top: calc(18% + 128px) !important;
+		height: 32px !important;
+	}
+	#charcreate_v4 #hair_setting {
+		top: 8px !important;
+		max-height: calc(100vh - 16px) !important;
+	}
+	#charcreate_v4 #style .gender {
+		top: 16px !important;
+	}
+}
+
+/* =========================================================================
+ * [v6.6] Safari Static Image Background (No Video)
+ * ========================================================================= */
+.create-bg.safari-static-bg {
+	background-color: #0b1126;
+	background-position: center center;
+	background-size: cover;
+	background-repeat: no-repeat;
+}
+

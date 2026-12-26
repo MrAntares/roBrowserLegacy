@@ -1,410 +1,629 @@
 :host {
-	width: 280px;
-	height: 130px;
-	top: 200px;
-	left: 200px;
+	width: min(580px, calc(100vw - 16px));
+	height: auto;
+	top: 64px;
+	left: 64px;
 }
 
-#WinStats {
-	position: absolute;
-	width: 280px;
-	height: 140px;
-	background-color: transparent;
-	background-repeat: no-repeat;
+#WinStats.modern-stats.ws-stage-ui {
+	position: relative;
+	width: 100%;
+	max-height: calc(100vh - 20px);
+	background: linear-gradient(180deg, rgba(252, 254, 255, 0.84) 0%, rgba(252, 254, 255, 0.84) 100%) !important;
+	border: 1px solid rgba(14, 165, 233, 0.51);
+	border-radius: 14px;
+	box-shadow: 0 18px 44px rgba(8, 47, 73, 0.24);
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+	color: #082f49;
+	font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+	font-size: 12px;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	box-sizing: border-box;
+	user-select: none;
+	-webkit-user-select: none;
 }
 
+#WinStats *,
+#WinStats *::before,
+#WinStats *::after {
+	box-sizing: border-box;
+}
+
+/* Titlebar */
 #WinStats .titlebar {
-	width: 280px;
-	height: 17px;
-	background-color: white;
-	background-repeat: repeat-x;
-	border-radius: 3px 3px 0px 0px;
+	width: 100%;
+	height: 38px;
+	padding: 0 12px;
+	background: rgba(252, 254, 255, 0.84);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.37);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	cursor: grab;
+	touch-action: none;
+	flex-shrink: 0;
 }
-#WinStats .titlebar .base {
-	width: 11px;
-	height: 11px;
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
-	vertical-align: middle;
+#WinStats .titlebar:active {
+	cursor: grabbing;
+}
+#WinStats .titlebar .left {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+#WinStats .ws-title-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #0284c7;
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.42);
 }
 #WinStats .titlebar .text {
-	text-shadow: 1px 1px white;
-	vertical-align: -2px;
-	white-space: nowrap;
-	/* chrome bug */
-	display: inline-block;
-	width: 32px;
-	height: 13px;
-	font-size: 11px;
-	font-weight: bold;
-}
-
-#WinStats .titlebar .left {
-	margin-left: 3px;
-	float: left;
+	font-weight: 800;
+	font-size: 13px;
+	color: #0369a1;
+	letter-spacing: 0.6px;
+	text-transform: uppercase;
 }
 #WinStats .titlebar .right {
-	float: right;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+#WinStats .titlebar button {
+	appearance: none;
+	-webkit-appearance: none;
+	width: 26px;
+	height: 26px;
+	border-radius: 7px;
+	border: 1px solid rgba(14, 165, 233, 0.40);
+	background: rgba(224, 242, 254, 0.82) !important;
+	background-image: none !important;
+	color: #082f49;
+	font-family: inherit;
+	font-size: 13px;
+	font-weight: 800;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	touch-action: manipulation;
+	transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+#WinStats .titlebar button:hover {
+	background: rgba(14, 165, 233, 0.22) !important;
+	border-color: #0ea5e9;
+	color: #0369a1;
+}
+#WinStats .titlebar button.close {
+	border-color: rgba(248, 113, 113, 0.35);
+	background: rgba(239, 68, 68, 0.14) !important;
+	color: #dc2626;
+}
+#WinStats .titlebar button.close:hover {
+	background: #ef4444 !important;
+	border-color: #f87171;
+	color: #ffffff;
+}
+
+/* Collapsible Quick Help */
+#WinStats .ws-help-box {
+	display: none;
+	flex-wrap: wrap;
+	gap: 6px 12px;
+	padding: 7px 12px;
+	background: rgba(252, 254, 255, 0.84);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.35);
+	font-size: 10.5px;
+	color: #0c4a6e;
+}
+#WinStats .ws-help-box.is-open {
+	display: flex;
+}
+#WinStats .ws-help-box b {
+	color: #0369a1;
 	margin-right: 3px;
 }
-#WinStats .titlebar .clear {
-	clear: both;
-}
 
+/* Panel Body */
 #WinStats .panel {
-	height: 235px;
-}
-#WinStats .common_stats {
-	height: 123px;
-}
-#WinStats .group {
-	position: absolute;
-	top: 23px;
-}
-#WinStats .group div {
-	height: 16px;
-	display: block;
-}
-#WinStats .stats {
-	left: 37px;
-}
-#WinStats .bonus {
-	left: 54px;
-}
-#WinStats .requirements,
-#WinStats .t_requirements {
-	left: 85px;
-	text-align: right;
-	width: 12px;
-}
-#WinStats .column1 {
-	top: 23px;
-	right: 88px;
-	text-align: right;
-}
-#WinStats .column2 {
-	top: 23px;
-	right: 5px;
-	text-align: right;
-}
-#WinStats .up {
-	left: 75px;
-	top: 19px;
-}
-#WinStats .up button {
-	display: block;
-	margin-top: 5px;
-	border: none;
-	width: 11px;
-	height: 11px;
-	background-color: transparent;
-	background-repeat: no-repeat;
+	display: flex;
+	flex-direction: column;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(14, 165, 233, 0.50) transparent;
 }
 
-#WinStats .footer {
-	height: 23px;
-	position: absolute;
-	top: 117px;
-	width: 100px;
+#WinStats .ws-main-grid {
+	display: grid;
+	grid-template-columns: 1.2fr 0.96fr;
+	gap: 12px;
+	padding: 10px 12px 10px;
 }
-#WinStats .footer .left {
-	float: left;
-	text-align: left;
-	margin-top: 3px;
+
+/* Left Column: Stat Cards */
+#WinStats .ws-left-col {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	min-width: 0;
 }
-#WinStats .footer .view_traits {
+#WinStats .ws-col-head {
+	display: grid;
+	grid-template-columns: 74px 1fr 72px 58px;
+	align-items: center;
+	padding: 0 4px 2px;
+	font-size: 10px;
+	font-weight: 800;
+	letter-spacing: 0.6px;
+	color: #3b6380;
+	text-align: center;
+}
+#WinStats .ws-stat-list {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+#WinStats .ws-stat-row {
+	display: grid;
+	grid-template-columns: 1fr 56px;
+	gap: 6px;
+	align-items: stretch;
+}
+#WinStats .ws-stat-card {
+	display: grid;
+	grid-template-columns: 72px 1fr auto;
+	align-items: center;
+	gap: 4px;
+	min-height: 40px;
+	padding: 0 9px;
+	border-radius: 9px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.30);
+	transition: border-color 0.14s ease, background 0.14s ease;
+}
+#WinStats .ws-stat-row.is-staged .ws-stat-card {
+	background: rgba(14, 165, 233, 0.14);
+	border-color: rgba(14, 165, 233, 0.67);
+}
+#WinStats .ws-stat-id {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+#WinStats .ws-stat-ico {
+	width: 22px;
+	height: 22px;
+	border-radius: 6px;
+	background: rgba(14, 165, 233, 0.14);
+	border: 1px solid rgba(14, 165, 233, 0.49);
+	color: #0369a1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+#WinStats .ws-stat-name {
+	font-size: 11.5px;
+	font-weight: 800;
+	color: #082f49;
+	letter-spacing: 0.3px;
+}
+#WinStats .ws-stat-val-wrap {
+	display: flex;
+	align-items: baseline;
+	justify-content: center;
+	gap: 3px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+#WinStats .ws-stat-base {
+	font-size: 13px;
+	font-weight: 800;
+	color: #082f49;
+}
+#WinStats .ws-stat-row.is-staged .ws-stat-base {
+	color: #0369a1;
+}
+#WinStats .ws-stat-bonus {
+	font-size: 11px;
+	font-weight: 700;
+	color: #0369a1;
+}
+#WinStats .ws-stat-delta {
+	font-size: 10px;
+	font-weight: 800;
+	color: #047857;
+}
+#WinStats .ws-stat-req-wrap {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 5px;
+	min-width: 52px;
+}
+#WinStats .ws-stat-req {
+	font-size: 11px;
+	font-weight: 700;
+	color: #3b6380;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+#WinStats .ws-undo-btn {
+	appearance: none;
+	-webkit-appearance: none;
 	width: 20px;
 	height: 20px;
-	border: none;
+	padding: 0;
+	border-radius: 5px;
+	border: 1px solid rgba(248, 113, 113, 0.45);
+	background: rgba(239, 68, 68, 0.18) !important;
+	color: #dc2626;
+	font-size: 13px;
+	font-weight: 900;
+	line-height: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+#WinStats .ws-undo-btn.is-hidden {
+	display: none;
 }
 
-#WinStats .trait_text {
+/* Lv UP Button */
+#WinStats .ws-lvup-btn {
+	appearance: none;
+	-webkit-appearance: none;
+	border-radius: 9px;
+	border: 1px solid rgba(14, 165, 233, 0.80);
+	background: linear-gradient(180deg, rgba(14, 165, 233, 0.26) 0%, rgba(180, 138, 45, 0.24) 100%) !important;
+	color: #0369a1;
+	font-family: inherit;
+	font-size: 10px;
+	font-weight: 800;
+	line-height: 1;
+	padding: 4px 2px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+	cursor: pointer;
+	touch-action: manipulation;
+	transition: transform 0.08s ease, background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+}
+#WinStats .ws-lvup-btn:active:not(:disabled) {
+	transform: scale(0.94);
+	background: #0284c7 !important;
+	color: #ffffff;
+}
+#WinStats .ws-lvup-btn:disabled,
+#WinStats .ws-lvup-btn.is-disabled {
+	opacity: 0.32;
+	border-color: rgba(14, 165, 233, 0.34);
+	background: rgba(224, 242, 254, 0.82) !important;
+	color: #3b6380;
+	cursor: default;
+}
+
+/* Right Column: Character Info + Bars + Derived Stats */
+#WinStats .ws-right-col {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+}
+#WinStats .ws-char-header {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 8px 10px;
+	border-radius: 10px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.37);
+}
+#WinStats .ws-avatar-ring {
+	width: 42px;
+	height: 42px;
+	border-radius: 50%;
+	background: radial-gradient(circle at 30% 25%, rgba(14, 165, 233, 0.26), rgba(252, 254, 255, 0.84));
+	border: 2px solid rgba(14, 165, 233, 0.87);
+	box-shadow: 0 0 12px rgba(14, 165, 233, 0.22);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+#WinStats .ws-avatar-initials {
+	font-size: 14px;
+	font-weight: 900;
+	color: #0369a1;
+	letter-spacing: 0.5px;
+}
+#WinStats .ws-char-info {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+#WinStats .ws-char-name {
+	font-size: 13.5px;
+	font-weight: 800;
+	color: #082f49;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+#WinStats .ws-char-meta {
+	font-size: 11px;
+	font-weight: 600;
+	color: #0c4a6e;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+#WinStats .ws-guild-badge {
+	font-size: 10px;
+	font-weight: 700;
+	color: #0369a1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* HP & SP Bars */
+#WinStats .ws-vitals {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+#WinStats .ws-bar-row {
+	display: grid;
+	grid-template-columns: 24px 1fr;
+	align-items: center;
+	gap: 6px;
+}
+#WinStats .ws-bar-lbl {
+	font-size: 10.5px;
+	font-weight: 800;
+	color: #3b6380;
+}
+#WinStats .ws-bar-track {
+	position: relative;
+	height: 18px;
+	border-radius: 999px;
+	background: rgba(252, 254, 255, 0.84);
+	border: 1px solid rgba(14, 165, 233, 0.36);
+	overflow: hidden;
+}
+#WinStats .ws-bar-fill {
 	position: absolute;
-	top: 5px;
-	left: 20px;
+	top: 0;
+	left: 0;
+	bottom: 0;
+	border-radius: 999px;
+	transition: width 0.2s ease;
+}
+#WinStats .ws-hp-fill {
+	background: linear-gradient(90deg, #15803d 0%, #22c55e 100%);
+}
+#WinStats .ws-sp-fill {
+	background: linear-gradient(90deg, #1d4ed8 0%, #38bdf8 100%);
+}
+#WinStats .ws-bar-text {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 100%;
+	font-size: 10.5px;
+	font-weight: 800;
+	color: #082f49;
+	text-shadow:none;
+	font-variant-numeric: tabular-nums;
 }
 
+/* Derived Combat Stats 2-Column Grid */
+#WinStats .ws-derived-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 6px;
+	flex: 1;
+}
+#WinStats .ws-derived-card {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px;
+	min-height: 35px;
+	padding: 0 9px;
+	border-radius: 8px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.28);
+}
+#WinStats .ws-d-lbl {
+	font-size: 10px;
+	font-weight: 800;
+	color: #3b6380;
+	letter-spacing: 0.3px;
+}
+#WinStats .ws-d-val {
+	font-size: 11.5px;
+	font-weight: 800;
+	color: #082f49;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+#WinStats .ws-d-val .atak2,
+#WinStats .ws-d-val .matak2,
+#WinStats .ws-d-val .def2,
+#WinStats .ws-d-val .mdef2,
+#WinStats .ws-d-val .flee2 {
+	color: #0369a1;
+	margin-left: 2px;
+}
+
+/* Bottom Footer (Status Points + Reset / Apply) */
+#WinStats .ws-action-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 9px 12px 11px;
+	background: rgba(252, 254, 255, 0.84);
+	border-top: 1px solid rgba(14, 165, 233, 0.35);
+	flex-wrap: wrap;
+}
+#WinStats .ws-footer-left,
+#WinStats .ws-footer-right {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+#WinStats .ws-points-pill {
+	height: 32px;
+	padding: 0 12px;
+	border-radius: 999px;
+	background: rgba(252, 254, 255, 0.84);
+	border: 1px solid rgba(14, 165, 233, 0.63);
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+#WinStats .ws-pts-lbl {
+	font-size: 11px;
+	font-weight: 700;
+	color: #0c4a6e;
+}
+#WinStats .ws-pts-val {
+	font-size: 12.5px;
+	font-weight: 900;
+	color: #0284c7;
+	font-variant-numeric: tabular-nums;
+}
+#WinStats .ws-traits-btn {
+	appearance: none;
+	-webkit-appearance: none;
+	height: 32px;
+	padding: 0 10px;
+	border-radius: 999px;
+	border: 1px solid rgba(14, 165, 233, 0.42);
+	background: rgba(224, 242, 254, 0.82) !important;
+	background-image: none !important;
+	color: #0c4a6e;
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 700;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+#WinStats .ws-traits-btn.is-open {
+	border-color: rgba(14, 165, 233, 0.80);
+	color: #0369a1;
+}
+#WinStats .ws-traits-btn.is-open .ws-caret {
+	transform: rotate(180deg);
+}
+#WinStats .ws-btn-reset,
+#WinStats .ws-btn-apply {
+	appearance: none;
+	-webkit-appearance: none;
+	height: 34px;
+	min-width: 88px;
+	padding: 0 16px;
+	border-radius: 999px;
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 800;
+	cursor: pointer;
+	touch-action: manipulation;
+	transition: transform 0.08s ease, opacity 0.14s ease, filter 0.14s ease;
+}
+#WinStats .ws-btn-reset {
+	border: 1px solid rgba(14, 165, 233, 0.46);
+	background: rgba(224, 242, 254, 0.82) !important;
+	color: #082f49;
+}
+#WinStats .ws-btn-apply {
+	border: 1px solid #38bdf8;
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
+	color: #ffffff;
+	box-shadow: 0 4px 14px rgba(14, 165, 233, 0.32);
+}
+#WinStats .ws-btn-reset:active:not(:disabled),
+#WinStats .ws-btn-apply:active:not(:disabled) {
+	transform: scale(0.95);
+}
+#WinStats .ws-btn-reset:disabled,
+#WinStats .ws-btn-apply:disabled {
+	opacity: 0.36;
+	cursor: default;
+	box-shadow: none;
+}
+
+/* 4th Job Traits Panel */
 #WinStats .traits_component {
-	position: absolute;
-	left: 0px;
-	display: block;
-	width: 280px;
+	padding: 10px 12px 12px;
+	border-top: 1px solid rgba(14, 165, 233, 0.35);
+	background: rgba(240, 249, 255, 0.83);
+}
+#WinStats .ws-traits-grid {
+	display: grid;
+	grid-template-columns: 1.2fr 0.96fr;
+	gap: 12px;
+	align-items: start;
+}
+#WinStats .ws-trait-pts-card {
+	grid-column: 1 / -1;
+	border-color: rgba(14, 165, 233, 0.57);
+}
+#WinStats .ws-trait-pts-card .trait_point {
+	color: #0284c7;
 }
 
-#WinStats .traits_panel {
-	background-position: 0px -123px;
-	position: absolute;
-	height: 100px;
-	width: 280px;
-}
-#WinStats .trait {
-	position: absolute;
-	top: 4px;
-}
-#WinStats .trait div {
-	height: 16px;
-	display: block;
-}
-
-#WinStats .t_up {
-	left: 75px;
-	top: 0px;
-}
-#WinStats .t_up button {
-	display: block;
-	margin-top: 5px;
-	border: none;
-	width: 11px;
-	height: 11px;
-	background-color: transparent;
-	background-repeat: no-repeat;
+/* Portrait Mobile Stacking */
+@media (max-width: 520px) {
+	#WinStats .ws-main-grid,
+	#WinStats .ws-traits-grid {
+		grid-template-columns: 1fr;
+	}
+	#WinStats .ws-action-footer {
+		justify-content: space-between;
+	}
+	#WinStats .ws-btn-reset,
+	#WinStats .ws-btn-apply {
+		min-width: 76px;
+		padding: 0 12px;
+	}
 }
 
-#WinStats .t_column1 {
-	top: 3px;
-	right: 92px;
-	text-align: right;
+/* MobileRAGNAPH Light-Blue & White Mobile Readability Boost */
+.titlebar {
+	min-height: 36px !important;
+	background: linear-gradient(180deg, rgba(224, 242, 254, 0.88) 0%, rgba(219, 238, 254, 0.86) 100%) !important;
+	border-bottom: 1.5px solid #bae6fd !important;
 }
-#WinStats .t_column2 {
-	top: 3px;
-	right: 5px;
-	text-align: right;
+.titlebar .text,
+.titlebar .title {
+	font-size: 13.5px !important;
+	font-weight: 800 !important;
+	color: #082f49 !important;
+	text-shadow: none !important;
 }
-
-#WinStats .trait_point {
-	position: absolute;
-	left: 80px;
-}
-
-/* Tooltips */
-
-#WinStats .status_panel_tooltip {
-	position: relative;
-	width: 75px;
-	height: 100px;
-}
-
-#WinStats .status_panel_tooltip div {
-	display: inline-block;
-	position: relative;
-	width: 70px;
-	height: 16px;
-	left: 5px;
-	top: 4px;
-	z-index: 10;
-}
-
-#WinStats .status_panel_tooltip .desc {
-	display: block;
-	position: relative;
-}
-
-#WinStats .status_panel_tooltip .hover {
-	position: absolute;
-	display: none;
-	z-index: 1;
-	background-color: rgba(0, 0, 0, 0.6);
-	color: white;
-	padding: 5px;
-	white-space: nowrap;
-	font-size: 0.6rem;
-	pointer-events: none;
-}
-
-#WinStats .status_panel_tooltip div:hover .hover {
-	display: block;
-}
-
-#WinStats .column1_tooltip {
-	position: absolute;
-	width: 87px;
-	height: 100px;
-	top: 20px;
-	left: 105px;
-}
-
-#WinStats .column1_tooltip div {
-	display: inline-block;
-	position: relative;
-	width: 85px;
-	height: 16px;
-	left: 0px;
-	top: 0px;
-	z-index: 10;
-}
-
-#WinStats .column1_tooltip .desc {
-	display: block;
-	position: relative;
-}
-
-#WinStats .column1_tooltip .hover {
-	position: absolute;
-	display: none;
-	z-index: 1;
-	background-color: rgba(0, 0, 0, 0.6);
-	color: white;
-	padding: 5px;
-	white-space: nowrap;
-	font-size: 0.6rem;
-	pointer-events: none;
-}
-
-#WinStats .column1_tooltip div:hover .hover {
-	display: block;
-}
-
-#WinStats .column2_tooltip {
-	position: absolute;
-	width: 85px;
-	height: 65px;
-	top: 20px;
-	left: 195px;
-}
-
-#WinStats .column2_tooltip div {
-	display: inline-block;
-	position: relative;
-	width: 85px;
-	height: 16px;
-	left: 0px;
-	top: 0px;
-	z-index: 10;
-}
-
-#WinStats .column2_tooltip .desc {
-	display: block;
-	position: relative;
-}
-
-#WinStats .column2_tooltip .hover {
-	position: absolute;
-	display: none;
-	z-index: 1;
-	background-color: rgba(0, 0, 0, 0.6);
-	color: white;
-	padding: 5px;
-	white-space: nowrap;
-	font-size: 0.6rem;
-	pointer-events: none;
-}
-
-#WinStats .column2_tooltip div:hover .hover {
-	display: block;
-}
-
-#WinStats .trait_panel_tooltip {
-	position: relative;
-	width: 75px;
-	height: 100px;
-}
-
-#WinStats .trait_panel_tooltip div {
-	display: inline-block;
-	position: relative;
-	width: 70px;
-	height: 16px;
-	left: 5px;
-	top: 4px;
-	z-index: 10;
-}
-
-#WinStats .trait_panel_tooltip .desc {
-	display: block;
-	position: relative;
-}
-
-#WinStats .trait_panel_tooltip .hover {
-	position: absolute;
-	display: none;
-	z-index: 1;
-	background-color: rgba(0, 0, 0, 0.6);
-	color: white;
-	padding: 5px;
-	white-space: nowrap;
-	font-size: 0.6rem;
-	pointer-events: none;
-}
-
-#WinStats .trait_panel_tooltip div:hover .hover {
-	display: block;
-}
-
-#WinStats .t_column1_tooltip {
-	position: absolute;
-	width: 87px;
-	height: 100px;
-	top: 0px;
-	left: 105px;
-}
-
-#WinStats .t_column1_tooltip div {
-	display: inline-block;
-	position: relative;
-	width: 85px;
-	height: 16px;
-	left: 0px;
-	top: 0px;
-	z-index: 10;
-}
-
-#WinStats .t_column1_tooltip .desc {
-	display: block;
-	position: relative;
-}
-
-#WinStats .t_column1_tooltip .hover {
-	position: absolute;
-	display: none;
-	z-index: 1;
-	background-color: rgba(0, 0, 0, 0.6);
-	color: white;
-	padding: 5px;
-	white-space: nowrap;
-	font-size: 0.6rem;
-	pointer-events: none;
-}
-
-#WinStats .t_column1_tooltip div:hover .hover {
-	display: block;
-}
-
-#WinStats .t_column2_tooltip {
-	position: absolute;
-	width: 85px;
-	height: 65px;
-	top: 0px;
-	left: 195px;
-}
-
-#WinStats .t_column2_tooltip div {
-	display: inline-block;
-	position: relative;
-	width: 85px;
-	height: 16px;
-	left: 0px;
-	top: 0px;
-	z-index: 10;
-}
-
-#WinStats .t_column2_tooltip .desc {
-	display: block;
-	position: relative;
-}
-
-#WinStats .t_column2_tooltip .hover {
-	position: absolute;
-	display: none;
-	z-index: 1;
-	background-color: rgba(0, 0, 0, 0.6);
-	color: white;
-	padding: 5px;
-	white-space: nowrap;
-	font-size: 0.6rem;
-	pointer-events: none;
-}
-
-#WinStats .t_column2_tooltip div:hover .hover {
-	display: block;
+.titlebar .close,
+.titlebar .mini,
+.titlebar .close-btn {
+	min-width: 28px !important;
+	min-height: 28px !important;
 }

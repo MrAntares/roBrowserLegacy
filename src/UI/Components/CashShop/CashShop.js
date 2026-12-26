@@ -1,7 +1,7 @@
 /**
  * UI/Components/CashShop/CashShop.js
  *
- * CashShop windows
+ * CashShop windows (Mobile-Responsive Landscape & Portrait + Above-HUD Layering)
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  *
@@ -28,9 +28,6 @@ import whenDrawn from 'UI/WhenDrawn.js';
 
 const CashShop = new GUIComponent('CashShop', cssText);
 
-/**
- * Store cash shop items
- */
 CashShop.list = [];
 
 const _preferences = Preferences.get(
@@ -46,51 +43,16 @@ const _preferences = Preferences.get(
 	1.0
 );
 
-/**
- * Store cash shop items
- */
-
 CashShop.cashShopListItem = [];
 CashShop.csListItemSearchResult = [];
-
-/**
- * Place the default banner image here
- */
 CashShop.cashShopBannerTable = [];
-
-/**
- * Active cash shop menu
- */
 CashShop.activeCashMenu = 0;
-
-/**
- * Current Cash shop points user
- */
 CashShop.cashPoint = 0;
-
-/**
- * Current Kafra points user
- */
 CashShop.kafraPoints = 0;
-
-/**
- * Current Item in cart item
- */
 CashShop.cartItem = [];
-
-/**
- * Current cart item total price
- */
 CashShop.cartItemTotalPrice = 0;
-
-/**
- *  Check your item_cash_db.txt if how many tab is active
- */
 CashShop.totalActiveCategory = 3;
 
-/**
- * Pagination
- */
 CashShop.pageOffset = 1;
 CashShop.pageLimit = 9;
 CashShop.currentPage = 1;
@@ -102,28 +64,116 @@ CashShop.checkCartItemLen = 0;
 CashShop.pageEnd = 9;
 CashShop.isSearch = false;
 
-/**
- * Banner Carousel
- */
 CashShop.bannerInterval = null;
 CashShop.currentBannerIndex = 0;
-CashShop.bannerRotationTime = 5000; // 5 seconds
-
-/**
- * Has input fields, protect key events
- */
+CashShop.bannerRotationTime = 5000;
 CashShop.captureKeyEvents = true;
 
-/**
- * Helper: query inside shadow root
- */
+let _isMobile = false;
+let _resizeBound = false;
+
 function _root() {
 	return CashShop._shadow || CashShop._host;
 }
 
-/**
- * Helper: process data-* attributes on newly inserted content
- */
+function detectMobile() {
+	return !!(
+		Session.isTouchDevice ||
+		'ontouchstart' in window ||
+		navigator.maxTouchPoints > 0 ||
+		window.innerWidth <= 1024 ||
+		window.innerHeight <= 600
+	);
+}
+
+function bringPopupAboveCashShop(comp) {
+	if (comp && comp._host) {
+		comp._host.style.zIndex = '1035';
+	}
+}
+
+function showShopMessage(text) {
+	const popup = UIManager.showMessageBox(text, 'ok');
+	bringPopupAboveCashShop(popup);
+}
+
+function positionWindow() {
+	const host = CashShop._host;
+	const root = _root();
+	const wrapper = root && root.querySelector('#CashShop');
+	if (!host || !wrapper) {
+		return;
+	}
+
+	const viewW = Renderer.width || window.innerWidth;
+	const viewH = Renderer.height || window.innerHeight;
+	_isMobile = detectMobile();
+	const isPortrait = viewH > viewW;
+
+	wrapper.classList.toggle('is-mobile', _isMobile);
+	wrapper.classList.toggle('is-portrait', _isMobile && isPortrait);
+	if (!isPortrait) {
+		wrapper.classList.remove('show-cart');
+		syncMobileCartToggle();
+	}
+
+	// z-index managed by GUIComponent.focus() (above MobileUI z-index 35)
+
+	if (_isMobile) {
+		const wPx = isPortrait ? Math.min(Math.round(viewW * 0.94), 400) : Math.min(Math.round(viewW * 0.94), 660);
+		const hPx = isPortrait ? Math.min(Math.round(viewH * 0.84), 600) : Math.min(Math.round(viewH * 0.92), 450);
+		host.style.width = `${wPx}px`;
+		host.style.height = `${hPx}px`;
+		host.style.transform = '';
+		const maxL = Math.max(4, viewW - wPx - 4);
+		const maxT = Math.max(4, viewH - hPx - 4);
+		const hasSaved = _preferences.mobileUserMoved && typeof _preferences.mx === 'number' && typeof _preferences.my === 'number';
+		const leftPx = hasSaved ? Math.min(Math.max(4, _preferences.mx), maxL) : Math.max(4, Math.round((viewW - wPx) / 2));
+		const topPx = hasSaved ? Math.min(Math.max(4, _preferences.my), maxT) : Math.max(4, Math.round((viewH - hPx) / 2));
+		host.style.left = `${leftPx}px`;
+		host.style.top = `${topPx}px`;
+		CashShop.magnet.TOP = false;
+		CashShop.magnet.BOTTOM = false;
+		CashShop.magnet.LEFT = false;
+		CashShop.magnet.RIGHT = false;
+		return;
+	}
+
+	host.style.width = '730px';
+	host.style.height = '550px';
+	host.style.transform = '';
+
+	const hostWidth = host.offsetWidth || 730;
+	const hostHeight = host.offsetHeight || 550;
+	const maxLeft = Math.max(8, viewW - hostWidth - 8);
+	const maxTop = Math.max(8, viewH - hostHeight - 8);
+	host.style.top = `${Math.min(Math.max(8, _preferences.y), maxTop)}px`;
+	host.style.left = `${Math.min(Math.max(8, _preferences.x), maxLeft)}px`;
+}
+
+function syncMobileCartToggle() {
+	const root = _root();
+	if (!root) {
+		return;
+	}
+	const wrapper = root.querySelector('#CashShop');
+	const btn = root.querySelector('.mobile-cart-toggle');
+	const label = root.querySelector('.mobile-cart-label');
+	const badge = root.querySelector('.mobile-cart-badge');
+
+	const totalQty = CashShop.cartItem.reduce((sum, item) => sum + (item.amount || 1), 0);
+	if (badge) {
+		badge.textContent = String(totalQty);
+	}
+	const showingCart = !!(wrapper && wrapper.classList.contains('show-cart'));
+	if (btn) {
+		btn.classList.toggle('is-active', showingCart);
+	}
+	if (label) {
+		label.textContent = showingCart ? 'Shop' : 'Cart';
+	}
+}
+
 function _processContent(container) {
 	const selector = '[data-background],[data-hover],[data-down],[data-active],[data-text],[data-preload]';
 	if (container.matches && container.matches(selector)) {
@@ -132,29 +182,114 @@ function _processContent(container) {
 	container.querySelectorAll(selector).forEach(node => GUIComponent.processDataAttrs(node));
 }
 
-/**
- * Render HTML
- */
 CashShop.render = () => htmlText;
 
 CashShop.init = function init() {
 	const root = _root();
+	const wrapper = root.querySelector('#CashShop');
 
-	const baseBtns = root.querySelectorAll('.titlebar .base');
+	_isMobile = detectMobile();
+	if (wrapper) {
+		wrapper.addEventListener('wheel', e => e.stopPropagation());
+		['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(evt => {
+			wrapper.addEventListener(evt, e => e.stopPropagation(), { passive: true });
+		});
+	}
+
+	const baseBtns = root.querySelectorAll('.titlebar .base, .mobile-cart-toggle');
 	baseBtns.forEach(btn => {
-		btn.addEventListener('mousedown', stopPropagation);
+		btn.addEventListener('mousedown', e => e.stopImmediatePropagation());
 	});
 
 	const closeBtn = root.querySelector('.titlebar .close');
 	if (closeBtn) {
-		closeBtn.addEventListener('click', () => {
+		closeBtn.addEventListener('click', e => {
+			e.stopPropagation();
 			const pkt = new PACKET.CZ.CASH_SHOP_CLOSE();
 			Network.sendPacket(pkt);
 			CashShop.remove();
 		});
 	}
 
-	this.draggable('.titlebar');
+	const mobileCartToggle = root.querySelector('.mobile-cart-toggle');
+	if (mobileCartToggle && wrapper) {
+		mobileCartToggle.addEventListener('click', e => {
+			e.stopPropagation();
+			wrapper.classList.toggle('show-cart');
+			syncMobileCartToggle();
+		});
+	}
+
+	const titlebar = root.querySelector('.titlebar');
+	if (titlebar) {
+		let activeId = null;
+		let startX = 0;
+		let startY = 0;
+		let origLeft = 0;
+		let origTop = 0;
+		let moved = false;
+
+		titlebar.addEventListener('pointerdown', e => {
+			if (e.button !== undefined && e.button !== 0) return;
+			if (e.target && e.target.closest('button, .base, .close, .mobile-cart-toggle')) return;
+			e.preventDefault();
+			e.stopPropagation();
+			activeId = e.pointerId;
+			moved = false;
+			const rect = CashShop._host.getBoundingClientRect();
+			origLeft = rect.left;
+			origTop = rect.top;
+			startX = e.clientX;
+			startY = e.clientY;
+			CashShop._host.style.transform = '';
+			try { titlebar.setPointerCapture(e.pointerId); } catch (_err) {}
+			CashShop.focus();
+		});
+
+		titlebar.addEventListener('pointermove', e => {
+			if (activeId !== e.pointerId) return;
+			e.preventDefault();
+			e.stopPropagation();
+			moved = true;
+			const viewW = Renderer.width || window.innerWidth;
+			const viewH = Renderer.height || window.innerHeight;
+			const w = CashShop._host.offsetWidth || 400;
+			const h = CashShop._host.offsetHeight || 350;
+			const nextLeft = Math.max(4, Math.min(viewW - w - 4, origLeft + (e.clientX - startX)));
+			const nextTop = Math.max(4, Math.min(viewH - h - 4, origTop + (e.clientY - startY)));
+			CashShop._host.style.left = `${Math.round(nextLeft)}px`;
+			CashShop._host.style.top = `${Math.round(nextTop)}px`;
+		});
+
+		const finishCsDrag = e => {
+			if (activeId !== e.pointerId) return;
+			activeId = null;
+			try { titlebar.releasePointerCapture(e.pointerId); } catch (_err) {}
+			if (moved && CashShop._host) {
+				const rect = CashShop._host.getBoundingClientRect();
+				if (_isMobile) {
+					_preferences.mx = Math.round(rect.left);
+					_preferences.my = Math.round(rect.top);
+					_preferences.mobileUserMoved = true;
+				} else {
+					_preferences.x = Math.round(rect.left);
+					_preferences.y = Math.round(rect.top);
+				}
+				_preferences.save();
+			}
+		};
+		titlebar.addEventListener('pointerup', finishCsDrag);
+		titlebar.addEventListener('pointercancel', finishCsDrag);
+	}
+
+	if (!_resizeBound) {
+		_resizeBound = true;
+		window.addEventListener('resize', () => {
+			if (CashShop._host && CashShop._host.isConnected && CashShop._host.style.display !== 'none') {
+				positionWindow();
+			}
+		});
+	}
 
 	const container = root.querySelector('.ui-component-root') || root;
 
@@ -163,6 +298,18 @@ CashShop.init = function init() {
 		if (addCartBtn) {
 			onClickActionAddCartItem(e);
 			return;
+		}
+
+		// Tap item artwork on mobile to view ItemInfo
+		if (_isMobile) {
+			const itemImg = e.target.closest('#panel-items .item .item-left-img');
+			if (itemImg) {
+				const itemEl = itemImg.closest('.item');
+				if (itemEl) {
+					onItemInfo.call(itemEl, e);
+				}
+				return;
+			}
 		}
 
 		const purchaseBtn = e.target.closest('#purchase-btn');
@@ -225,6 +372,7 @@ CashShop.init = function init() {
 	});
 
 	container.addEventListener('mouseover', e => {
+		if (_isMobile) return;
 		const tab = e.target.closest('#panel-menu .tab');
 		if (tab) {
 			onMouseOverTab(tab);
@@ -232,6 +380,7 @@ CashShop.init = function init() {
 	});
 
 	container.addEventListener('mousemove', e => {
+		if (_isMobile) return;
 		const tab = e.target.closest('#panel-menu .tab');
 		if (tab) {
 			onMouseMoveTab(e);
@@ -239,23 +388,26 @@ CashShop.init = function init() {
 	});
 
 	container.addEventListener('mouseout', e => {
+		if (_isMobile) return;
 		const tab = e.target.closest('#panel-menu .tab');
 		if (tab) {
 			onMouseOutTab();
 		}
 	});
 
-	// Drop to cart
 	const cartBody = root.querySelector('.panel-cart-body');
 	if (cartBody) {
 		cartBody.addEventListener('dragover', stopPropagation);
 		cartBody.addEventListener('drop', onDropToCart);
 	}
 
-	// Items events (delegated)
 	const panelItems = root.querySelector('.panel-content .panel-items');
 	if (panelItems) {
 		panelItems.addEventListener('dragstart', function (e) {
+			if (_isMobile) {
+				e.preventDefault();
+				return;
+			}
 			const item = e.target.closest('.item');
 			if (item) onItemDragStart.call(item, e);
 		});
@@ -269,14 +421,12 @@ CashShop.init = function init() {
 		});
 	}
 
-	// Prevent dragover on whole component
 	container.addEventListener('dragover', stopPropagation);
 
-	// Enter in the search box searches, as the magnifier does
 	const searchInput = root.querySelector('.cashshop-search');
 	if (searchInput) {
 		searchInput.addEventListener('keydown', e => {
-			// Enter that picks an IME candidate is not a search yet
+			e.stopPropagation();
 			if (e.isComposing || e.keyCode === 229) {
 				return;
 			}
@@ -285,6 +435,11 @@ CashShop.init = function init() {
 				onClickSearch();
 			}
 		});
+	}
+
+	const freePointsInput = root.querySelector('#use-free-points');
+	if (freePointsInput) {
+		freePointsInput.addEventListener('keydown', e => e.stopPropagation());
 	}
 
 	const cartListItems = root.querySelector('#cart-list .items');
@@ -296,53 +451,57 @@ CashShop.init = function init() {
 };
 
 CashShop.onAppend = function OnAppend() {
-	const hostHeight = this._host.offsetHeight || 540;
-	const hostWidth = this._host.offsetWidth || 723;
-	this._host.style.top = `${Math.min(Math.max(0, _preferences.y), Renderer.height - hostHeight)}px`;
-	this._host.style.left = `${Math.min(Math.max(0, _preferences.x), Renderer.width - hostWidth)}px`;
+	positionWindow();
 
-	this.magnet.TOP = _preferences.magnet_top;
-	this.magnet.BOTTOM = _preferences.magnet_bottom;
-	this.magnet.LEFT = _preferences.magnet_left;
-	this.magnet.RIGHT = _preferences.magnet_right;
+	if (!_isMobile) {
+		this.magnet.TOP = _preferences.magnet_top;
+		this.magnet.BOTTOM = _preferences.magnet_bottom;
+		this.magnet.LEFT = _preferences.magnet_left;
+		this.magnet.RIGHT = _preferences.magnet_right;
+	}
 
+	syncMobileCartToggle();
 	CashShop.loadComponentCashShop();
 };
 
-/**
- * Remove Cash shop
- */
 CashShop.onRemove = function onRemove() {
-	_preferences.x = parseInt(this._host.style.left, 10) || 0;
-	_preferences.y = parseInt(this._host.style.top, 10) || 0;
-	_preferences.magnet_top = this.magnet.TOP;
-	_preferences.magnet_bottom = this.magnet.BOTTOM;
-	_preferences.magnet_left = this.magnet.LEFT;
-	_preferences.magnet_right = this.magnet.RIGHT;
-	_preferences.save();
+	if (!_isMobile && this._host) {
+		const left = parseInt(this._host.style.left, 10);
+		const top = parseInt(this._host.style.top, 10);
+		if (!isNaN(left)) _preferences.x = left;
+		if (!isNaN(top)) _preferences.y = top;
+		_preferences.magnet_top = this.magnet.TOP;
+		_preferences.magnet_bottom = this.magnet.BOTTOM;
+		_preferences.magnet_left = this.magnet.LEFT;
+		_preferences.magnet_right = this.magnet.RIGHT;
+		_preferences.save();
+	}
 
 	CashShop.stopBannerRotation();
 
 	CashShop.csListItemSearchResult = [];
 	CashShop.cashShopBannerTable = [];
 
-	// empty .panel-items
-	const panelItems = _root().querySelector('.panel-items');
+	const root = _root();
+	const wrapper = root && root.querySelector('#CashShop');
+	if (wrapper) wrapper.classList.remove('show-cart');
+
+	const panelItems = root && root.querySelector('.panel-items');
 	if (panelItems) panelItems.innerHTML = '';
 
-	// empty .cart-list .items
 	CashShop.cartItem = [];
 	CashShop.cartItemTotalPrice = 0;
 	CashShop.cartItemLen = 0;
 	CashShop.checkCartItemLen = 0;
-	const cartListItems = _root().querySelector('.cart-list .items');
+	const cartListItems = root && root.querySelector('.cart-list .items');
 	if (cartListItems) cartListItems.innerHTML = '';
 
-	// set price to 0C
-	const totalPrice = _root().querySelector('.cart-footer-action .total-price span');
+	const totalPrice = root && root.querySelector('.cart-footer-action .total-price span');
 	if (totalPrice) totalPrice.textContent = '0 C';
-	const freePoints = _root().querySelector('#use-free-points');
+	const freePoints = root && root.querySelector('#use-free-points');
 	if (freePoints) freePoints.value = '0';
+
+	syncMobileCartToggle();
 };
 
 CashShop.clean = function clean() {
@@ -359,8 +518,10 @@ CashShop.clean = function clean() {
 CashShop.loadCashShopBanner = function loadCashShopBanner() {
 	this.cashShopBannerTable = DB.getCashShopBannerTable();
 	const root = _root();
+	const bannerEl = root && root.querySelector('.panel-banner');
 
 	if (CashShop.cashShopBannerTable?.length > 0) {
+		if (bannerEl) bannerEl.classList.remove('is-empty');
 		const banners = CashShop.cashShopBannerTable;
 		const slidesContainer = root.querySelector('.banner-slides');
 		const dotsContainer = root.querySelector('.banner-dots');
@@ -369,15 +530,12 @@ CashShop.loadCashShopBanner = function loadCashShopBanner() {
 		if (dotsContainer) dotsContainer.innerHTML = '';
 
 		banners.forEach((banner, index) => {
-			// Slide
 			const slide = document.createElement('div');
 			slide.className = 'banner-slide' + (index === 0 ? ' active' : '');
 			slide.setAttribute('data-index', index);
 			slide.setAttribute('data-url', banner.url || '');
 			slide.innerHTML = '<button class="btn-banner"></button>';
 
-			// The banners are about 60 KB each: fetch them when the shop is
-			// first drawn, not on entering the map (UI/WhenDrawn.js).
 			whenDrawn(slidesContainer || slide, () =>
 				Client.loadFile(DB.INTERFACE_PATH + 'cashshop/' + banner.bmp, function (data) {
 					slide.style.backgroundImage = `url(${data})`;
@@ -386,7 +544,6 @@ CashShop.loadCashShopBanner = function loadCashShopBanner() {
 
 			if (slidesContainer) slidesContainer.appendChild(slide);
 
-			// Dot
 			const dot = document.createElement('li');
 			dot.className = 'banner-dot' + (index === 0 ? ' active' : '');
 			dot.setAttribute('data-background', 'cashshop/btn_ad_off.bmp');
@@ -400,6 +557,8 @@ CashShop.loadCashShopBanner = function loadCashShopBanner() {
 		if (dotsContainer) whenDrawn(dotsContainer, () => _processContent(dotsContainer));
 
 		CashShop.currentBannerIndex = 0;
+	} else if (bannerEl) {
+		bannerEl.classList.add('is-empty');
 	}
 };
 
@@ -416,7 +575,7 @@ CashShop.readPoints = function readPoints(cashPoint, kafraPoints, tab) {
 	const root = _root();
 	this.cashPoint = cashPoint;
 	this.kafraPoints = kafraPoints;
-	this.activeCashMenu = tab || 0; // 0x0845 no tab
+	this.activeCashMenu = tab || 0;
 
 	const cashpointSpan = root.querySelector('#cashpoint > span');
 	if (cashpointSpan) cashpointSpan.textContent = this.cashPoint;
@@ -428,12 +587,6 @@ CashShop.readPoints = function readPoints(cashPoint, kafraPoints, tab) {
 	if (freePoint) freePoint.textContent = this.kafraPoints + ' C';
 };
 
-/**
- * Search in a list for an item by its index
- *
- * @param {number} index
- * @returns {Item}
- */
 CashShop.getItemByIndex = function getItemByIndex(index) {
 	let i, count;
 	let list;
@@ -459,9 +612,6 @@ CashShop.getItemByIndex = function getItemByIndex(index) {
 	return null;
 };
 
-/**
- * Success reponse buying cash shop item
- */
 CashShop.setSuccessCashShopUpdate = function setSuccessCashShopUpdate(res) {
 	if (res) {
 		CashShop.checkCartItemLen += 1;
@@ -470,7 +620,7 @@ CashShop.setSuccessCashShopUpdate = function setSuccessCashShopUpdate(res) {
 				if (CashShop.checkCartItemLen >= CashShop.cartItemLen) {
 					CashShop.cartItemLen = 0;
 					CashShop.checkCartItemLen = 0;
-					UIManager.showMessageBox('Successfully done buying items from cash shop!', 'ok');
+					showShopMessage('Successfully done buying items from cash shop!');
 					ChatBox.addText(
 						'Successfully done buying items from cash shop!',
 						ChatBox.TYPE.INFO,
@@ -481,23 +631,19 @@ CashShop.setSuccessCashShopUpdate = function setSuccessCashShopUpdate(res) {
 				}
 				break;
 			case 2:
-				//insuficient cashpoint or kafra points
-				UIManager.showMessageBox('Insuficient cash points or kafra points!', 'ok');
+				showShopMessage('Insufficient cash points or kafra points!');
 				ChatBox.addText(
-					'Insuficient cash points or kafra points!',
+					'Insufficient cash points or kafra points!',
 					ChatBox.TYPE.ERROR,
 					ChatBox.FILTER.PUBLIC_LOG
 				);
 				break;
-
 			case 4:
-				//overweight limit
-				UIManager.showMessageBox("You are over you're weight limit!", 'ok');
-				ChatBox.addText('You are over youre weight limit!', ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
+				showShopMessage('You are over your weight limit!');
+				ChatBox.addText('You are over your weight limit!', ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
 				break;
-
 			default:
-				UIManager.showMessageBox('Something went wrong while using cashshop!', 'ok');
+				showShopMessage('Something went wrong while using cashshop!');
 				ChatBox.addText(
 					'Something went wrong while using cashshop!',
 					ChatBox.TYPE.ERROR,
@@ -508,14 +654,6 @@ CashShop.setSuccessCashShopUpdate = function setSuccessCashShopUpdate(res) {
 	}
 };
 
-/**
- * Store a tab's items by its tab number, which is also the menu's data-index
- *
- * rAthena sends one ZC_ACK_SCHEDULER_CASHITEM per tab that has items, skipping
- * empty tabs, and splits a tab too big for one packet over several.
- *
- * @param {object} pkt - PACKET.ZC.ACK_SCHEDULER_CASHITEM
- */
 CashShop.readCashShopItems = function readCashShopItems(pkt) {
 	const tab = CashShop.cashShopListItem[pkt.tabNum];
 	if (tab) {
@@ -530,9 +668,6 @@ CashShop.readCashShopItems = function readCashShopItems(pkt) {
 	};
 };
 
-/**
- * Load Cash Shop Components
- */
 CashShop.loadComponentCashShop = function loadComponentCashShop() {
 	const root = _root();
 
@@ -542,7 +677,6 @@ CashShop.loadComponentCashShop = function loadComponentCashShop() {
 
 	CashShop.isSearch = false;
 
-	// toggle active at activeCashmenu using data-index to search
 	root.querySelectorAll('#panel-menu .tab').forEach(el => el.classList.remove('active'));
 	const activeTab = root.querySelector(`#panel-menu .tab[data-index="${CashShop.activeCashMenu}"]`);
 	if (activeTab) activeTab.classList.add('active');
@@ -595,8 +729,6 @@ CashShop.goToBanner = function (index) {
 	if (dots[index]) dots[index].classList.add('active');
 
 	this.currentBannerIndex = index;
-
-	// Reset timer on manual interaction
 	this.startBannerRotation();
 };
 
@@ -606,12 +738,16 @@ CashShop.renderCashShopItems = function renderCashShopItems(items) {
 	if (!content) return;
 
 	content.innerHTML = '';
+	content.scrollTop = 0;
+
 	for (let i = 0; i < items.length; i++) {
 		const item = structuredClone(items[i]);
 		const it = DB.getItemInfo(item.itemId);
+		if (!it) continue;
+
 		content.insertAdjacentHTML(
 			'beforeend',
-			`<div class="item" draggable="true" title="${it.identifiedDisplayName}" data-index="${item.itemId}" data-background="cashshop/img_shop_itembg.bmp">
+			`<div class="item" draggable="${_isMobile ? 'false' : 'true'}" title="${it.identifiedDisplayName}" data-index="${item.itemId}" data-background="cashshop/img_shop_itembg.bmp">
 				<div class="top-con">
 					<span class="item-name">${it.identifiedDisplayName}</span>
 				</div>
@@ -638,7 +774,7 @@ CashShop.initPagination = function initPagination(items) {
 	CashShop.pageOffset = 0;
 	CashShop.pageEnd = CashShop.pageLimit;
 	CashShop.isFirstPage = true;
-	CashShop.isLastPage = items.length >= CashShop.pageLimit ? false : true;
+	CashShop.isLastPage = items.length <= CashShop.pageLimit;
 
 	const arrowsL = CashShop.isFirstPage ? 'off' : 'on';
 	const arrowsR = CashShop.isLastPage ? 'off' : 'on';
@@ -659,15 +795,12 @@ CashShop.initPagination = function initPagination(items) {
 	Client.loadFile(DB.INTERFACE_PATH + 'cashshop/bt_arrowR_' + arrowsR + '.bmp', function (data) {
 		if (goNext) goNext.style.backgroundImage = `url(${data})`;
 	});
-
 	Client.loadFile(DB.INTERFACE_PATH + 'cashshop/bt_arrowR2_' + arrowsR + '.bmp', function (data) {
 		if (goLast) goLast.style.backgroundImage = `url(${data})`;
 	});
-
 	Client.loadFile(DB.INTERFACE_PATH + 'cashshop/bt_arrowL_' + arrowsL + '.bmp', function (data) {
 		if (goPrev) goPrev.style.backgroundImage = `url(${data})`;
 	});
-
 	Client.loadFile(DB.INTERFACE_PATH + 'cashshop/bt_arrowL2_' + arrowsL + '.bmp', function (data) {
 		if (goFirst) goFirst.style.backgroundImage = `url(${data})`;
 	});
@@ -686,7 +819,7 @@ CashShop.paginationOffsetLimit = function paginationOffsetLimit() {
 
 function onClickPagination(target) {
 	const root = _root();
-	const index = parseInt(target.dataset.index);
+	const index = parseInt(target.dataset.index, 10);
 	const items = CashShop.isSearch
 		? CashShop.csListItemSearchResult
 		: CashShop.cashShopListItem[CashShop.activeCashMenu]?.items || [];
@@ -698,26 +831,26 @@ function onClickPagination(target) {
 	CashShop.isLastPage = false;
 
 	switch (index) {
-		case 1: //go first//
+		case 1:
 			CashShop.currentPage = 1;
 			CashShop.pageOffset = 0;
 			CashShop.isFirstPage = true;
 			break;
-		case 2: //go prev//
+		case 2:
 			CashShop.currentPage--;
 			if (CashShop.currentPage <= 1) {
 				CashShop.currentPage = 1;
 				CashShop.isFirstPage = true;
 			}
 			break;
-		case 3: //go next//
+		case 3:
 			CashShop.currentPage++;
 			if (CashShop.currentPage >= CashShop.totalPage) {
 				CashShop.currentPage = CashShop.totalPage;
 				CashShop.isLastPage = true;
 			}
 			break;
-		case 4: //go last//
+		case 4:
 			CashShop.currentPage = CashShop.totalPage;
 			CashShop.pageOffset = (CashShop.currentPage - 1) * CashShop.pageLimit;
 			CashShop.isLastPage = true;
@@ -736,15 +869,12 @@ function onClickPagination(target) {
 	Client.loadFile(DB.INTERFACE_PATH + 'cashshop/bt_arrowR_' + arrowsR + '.bmp', function (data) {
 		if (goNext) goNext.style.backgroundImage = `url(${data})`;
 	});
-
 	Client.loadFile(DB.INTERFACE_PATH + 'cashshop/bt_arrowR2_' + arrowsR + '.bmp', function (data) {
 		if (goLast) goLast.style.backgroundImage = `url(${data})`;
 	});
-
 	Client.loadFile(DB.INTERFACE_PATH + 'cashshop/bt_arrowL_' + arrowsL + '.bmp', function (data) {
 		if (goPrev) goPrev.style.backgroundImage = `url(${data})`;
 	});
-
 	Client.loadFile(DB.INTERFACE_PATH + 'cashshop/bt_arrowL2_' + arrowsL + '.bmp', function (data) {
 		if (goFirst) goFirst.style.backgroundImage = `url(${data})`;
 	});
@@ -758,24 +888,19 @@ function onClickPagination(target) {
 function onClickSearch() {
 	const root = _root();
 	const searchInput = root.querySelector('.cashshop-search');
-	const val = searchInput ? searchInput.value.toLowerCase() : '';
+	const val = searchInput ? searchInput.value.trim().toLowerCase() : '';
 	const newList = [];
 
 	CashShop.isSearch = true;
 	CashShop.activeCashMenu = 9;
 	if (val && CashShop.cashShopListItem.length > 0) {
-		// Indexed by tab number: a tab with no items has no entry
 		for (const tab of CashShop.cashShopListItem.filter(Boolean)) {
 			const items = tab.items;
 			for (let iit = 0; iit < items.length; ++iit) {
 				items[iit].tab = tab.tabNum;
 				const it = DB.getItemInfo(items[iit].itemId);
-
-				if (it.identifiedDisplayName) {
-					// Plain text: a name search, so "[" or "+" is just a character
-					if (it.identifiedDisplayName.toLowerCase().includes(val)) {
-						newList.push(items[iit]);
-					}
+				if (it && it.identifiedDisplayName && it.identifiedDisplayName.toLowerCase().includes(val)) {
+					newList.push(items[iit]);
 				}
 			}
 		}
@@ -787,7 +912,7 @@ function onClickSearch() {
 	}
 
 	if (newList.length === 0) {
-		UIManager.showMessageBox('No items found in auction search', 'ok');
+		showShopMessage('No items found in search');
 		return;
 	}
 
@@ -807,22 +932,18 @@ function onClickActionCounterButtonCart(target) {
 	if (!itemCart) return;
 
 	if (itemCart.amount >= 99 && counter === 'up') {
-		UIManager.showMessageBox('Max Quantity 99!', 'ok');
+		showShopMessage('Max Quantity 99!');
 		ChatBox.addText('Max Quantity 99!', ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
 		return;
 	}
 
 	if (itemCart.amount <= 1 && counter === 'down') {
-		UIManager.showMessageBox('Minimum Quantity 1!', 'ok');
+		showShopMessage('Minimum Quantity 1!');
 		ChatBox.addText('Minimum Quantity 1!', ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
 		return;
 	}
 
-	if (counter === 'up') {
-		itemCart.amount += 1;
-	} else {
-		itemCart.amount -= 1;
-	}
+	itemCart.amount += counter === 'up' ? 1 : -1;
 
 	const cntEl = itemEl.querySelector('.item-counter .item-cnt');
 	if (cntEl) cntEl.textContent = itemCart.amount;
@@ -848,6 +969,7 @@ function updateCartTotal() {
 	}
 	const totalPriceEl = root.querySelector('.cart-footer-action .total-price span');
 	if (totalPriceEl) totalPriceEl.textContent = CashShop.cartItemTotalPrice + ' C';
+	syncMobileCartToggle();
 }
 
 function onResetCartListCashShop() {
@@ -858,6 +980,7 @@ function onResetCartListCashShop() {
 	if (totalPriceEl) totalPriceEl.textContent = '0 C';
 	const cartItems = root.querySelector('.panel-cart #cart-list .items');
 	if (cartItems) cartItems.innerHTML = '';
+	syncMobileCartToggle();
 }
 
 function onDropToCart(event) {
@@ -874,9 +997,10 @@ function onDropToCart(event) {
 
 	if (data.type === 'item' && data.from === 'CashShop') {
 		InputBox.append();
+		bringPopupAboveCashShop(InputBox);
 		InputBox.setType('number', false, 1);
 		InputBox.onSubmitRequest = function OnSubmitRequest(count) {
-			addItemToCart(item.itemId, count);
+			addItemToCart(item.itemId, parseInt(count, 10) || 1);
 			InputBox.remove();
 		};
 	}
@@ -889,18 +1013,19 @@ function addItemToCart(itemId, amount = 1) {
 	const it = DB.getItemInfo(itemId);
 	const cartContainer = root.querySelector('.panel-cart');
 	const itemCart = CashShop.cartItem.find(i => i.itemId === itemId);
-	let item = [];
+	let sourceItem = null;
 	let tab = 0;
 
 	if (CashShop.activeCashMenu !== 9) {
-		item = CashShop.cashShopListItem[CashShop.activeCashMenu].items.find(i => i.itemId === itemId);
-		tab = CashShop.cashShopListItem[CashShop.activeCashMenu].tabNum;
+		const tabData = CashShop.cashShopListItem[CashShop.activeCashMenu];
+		sourceItem = tabData ? tabData.items.find(i => i.itemId === itemId) : null;
+		tab = tabData ? tabData.tabNum : 0;
 	} else {
-		item = CashShop.csListItemSearchResult.find(i => i.itemId === itemId);
-		tab = item.tab;
+		sourceItem = CashShop.csListItemSearchResult.find(i => i.itemId === itemId);
+		tab = sourceItem ? sourceItem.tab : 0;
 	}
 
-	if (!item) {
+	if (!sourceItem || !it) {
 		return;
 	}
 
@@ -910,20 +1035,24 @@ function addItemToCart(itemId, amount = 1) {
 	}
 
 	if (CashShop.cartItem.length > 7 && typeof itemCart === 'undefined') {
-		UIManager.showMessageBox('8 Items can only be stored in cart!', 'ok');
+		showShopMessage('8 Items can only be stored in cart!');
 		return;
 	}
 
-	if (item.amount >= 99) {
-		UIManager.showMessageBox('Max Quantity 99!', 'ok');
+	const qtyToAdd = Math.max(1, parseInt(amount, 10) || 1);
+
+	if (itemCart && itemCart.amount + qtyToAdd > 99) {
+		showShopMessage('Max Quantity 99!');
 		ChatBox.addText('Max Quantity 99!', ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
 		return;
 	}
 
 	if (typeof itemCart === 'undefined') {
-		item.amount = amount;
-		item.tab = tab;
-		CashShop.cartItem.push(item);
+		const cartEntry = Object.assign({}, sourceItem, {
+			amount: Math.min(99, qtyToAdd),
+			tab
+		});
+		CashShop.cartItem.push(cartEntry);
 		const html = `<li class="item" data-index="${itemId}" data-background="cashshop/img_shop_itembg2.bmp">
 			<div class="inner-item-dt">
 				<div class="delete-item" data-background="cashshop/btn_close.bmp"></div>
@@ -931,12 +1060,12 @@ function addItemToCart(itemId, amount = 1) {
 				<div class="item-dt-desc">
 					<div class="item-desc-top">${it.identifiedDisplayName}</div>
 					<div class="item-counter">
-						<div class="item-cnt">${item.amount}</div>
+						<div class="item-cnt">${cartEntry.amount}</div>
 						<button class="counter-btn item-cnt-up" data-index="up"></button>
 						<button class="counter-btn item-cnt-down" data-index="down"></button>
 					</div>
 					<div class="item-desc-price">
-						<span>${item.price}</span> C
+						<span>${cartEntry.price}</span> C
 					</div>
 				</div>
 			</div>
@@ -953,7 +1082,7 @@ function addItemToCart(itemId, amount = 1) {
 			if (imgEl) imgEl.style.backgroundImage = `url(${data})`;
 		});
 	} else {
-		itemCart.amount += amount;
+		itemCart.amount += qtyToAdd;
 		const cntEl = cartContainer
 			? cartContainer.querySelector(`.items .item[data-index="${itemId}"] .item-cnt`)
 			: null;
@@ -962,45 +1091,37 @@ function addItemToCart(itemId, amount = 1) {
 	updateCartTotal();
 }
 
-/**
- * Add cash item in cart list
- */
 function onClickActionAddCartItem(e) {
 	const btn = e.target.closest('.purchase-btn-container button');
 	if (!btn) return;
-	const itemId = parseInt(btn.dataset.itemid);
+	const itemId = parseInt(btn.dataset.itemid, 10);
 	addItemToCart(itemId);
 }
 
-/**
- * purchase item list in cart
- */
 function onClickActionBuyItem() {
 	const root = _root();
 	const itemlist = CashShop.cartItem;
 	CashShop.cartItemLen = itemlist.length;
 
-	UIManager.showPromptBox('Are you sure you want to buy this items?', 'ok', 'cancel', () => {
+	const prompt = UIManager.showPromptBox('Are you sure you want to buy these items?', 'ok', 'cancel', () => {
 		if (CashShop.cartItem.length > 0) {
 			const pkt = new PACKET.CZ.SE_PC_BUY_CASHITEM_LIST();
 			const freePointsInput = root.querySelector('#use-free-points');
-			const useFreePoints = (freePointsInput ? freePointsInput.value : 0) || 0;
+			const useFreePoints = parseInt(freePointsInput ? freePointsInput.value : 0, 10) || 0;
 			if (useFreePoints >= 0 && useFreePoints <= CashShop.kafraPoints) {
 				pkt.kafraPoints = useFreePoints;
 				pkt.item_list = CashShop.cartItem;
 				Network.sendPacket(pkt);
 			} else {
-				UIManager.showMessageBox('You dont have enough Kafra Points!', 'ok');
+				showShopMessage("You don't have enough Kafra Points!");
 			}
 		} else {
-			UIManager.showMessageBox('No item in cart!', 'ok');
+			showShopMessage('No item in cart!');
 		}
 	});
+	bringPopupAboveCashShop(prompt);
 }
 
-/**
- * Menu navigation
- */
 function onClickMenu(target) {
 	const root = _root();
 	const selectedMenu = parseInt(target.dataset.index, 10);
@@ -1025,9 +1146,6 @@ function onClickMenu(target) {
 	}
 }
 
-/**
- * Hide the item name
- */
 function onItemOut() {
 	const overlay = _root().querySelector('.overlay');
 	if (overlay) overlay.style.display = 'none';
@@ -1061,9 +1179,6 @@ function onMouseOutTab() {
 	if (overlay) overlay.style.display = 'none';
 }
 
-/**
- * Start dragging an item
- */
 function onItemDragStart(event) {
 	const index = parseInt(this.getAttribute('data-index'), 10);
 	const item = CashShop.getItemByIndex(index);
@@ -1072,7 +1187,6 @@ function onItemDragStart(event) {
 		return;
 	}
 
-	// Set image to the drag drop element
 	const img = new Image();
 	const imgEl = this.querySelector('.item-left-img');
 	const url = imgEl ? imgEl.style.backgroundImage.match(/\(([^)]+)/)?.[1] : null;
@@ -1096,9 +1210,6 @@ function onItemDragStart(event) {
 	onItemOut();
 }
 
-/**
- * Stop dragging an item
- */
 function onItemDragEnd() {
 	delete window._OBJ_DRAG_;
 }
@@ -1114,30 +1225,28 @@ function onItemInfo(event) {
 		return false;
 	}
 
-	// Don't add the same UI twice, remove it
 	if (ItemInfo.uid === item.itemId) {
 		ItemInfo.remove();
 		return false;
 	}
 
-	const it = DB.getItemInfo(item.itemId);
-	it.ITID = item.itemId;
-	it.IsIdentified = true;
+	const it = Object.assign({}, DB.getItemInfo(item.itemId), {
+		ITID: item.itemId,
+		IsIdentified: true
+	});
 
-	// Add ui to window
 	ItemInfo.append();
+	bringPopupAboveCashShop(ItemInfo);
 	ItemInfo.uid = it.ITID;
 	ItemInfo.setItem(it);
 
 	return false;
 }
 
-/**
- * Stop event propagation
- */
 function stopPropagation(event) {
 	event.stopImmediatePropagation();
 	event.preventDefault();
 	return false;
 }
+
 export default UIManager.addComponent(CashShop);

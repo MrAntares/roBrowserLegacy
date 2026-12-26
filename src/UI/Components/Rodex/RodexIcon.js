@@ -12,31 +12,28 @@ import GUIComponent from 'UI/GUIComponent.js';
 import htmlText from './RodexIcon.html?raw';
 import cssText from './RodexIcon.css?raw';
 import Rodex from 'UI/Components/Rodex/Rodex.js';
+import SafariSafeMode from 'UI/SafariSafeMode.js';
 
-/**
- * Create Component
- */
 const RodexIcon = new GUIComponent('RodexIcon', cssText);
 
-/**
- * Helper: query inside shadow root
- */
 function _root() {
 	return RodexIcon._shadow || RodexIcon._host;
 }
 
-/**
- * Render HTML
- */
 RodexIcon.render = () => htmlText;
 
-/**
- * Apply preferences once append to body
- */
-RodexIcon.onAppend = function OnAppend() {
+RodexIcon.init = function init() {
 	const root = _root();
+	SafariSafeMode.applyShadowClasses(root);
 	const icon = root.querySelector('.rodex-icon');
-	icon.addEventListener('click', onClickRodexIcon);
+	if (icon) {
+		icon.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
+		icon.addEventListener('click', onClickRodexIcon);
+	}
+};
+
+RodexIcon.onAppend = function OnAppend() {
+	SafariSafeMode.applyShadowClasses(_root());
 };
 
 RodexIcon.toggle = function toggle() {
@@ -55,7 +52,6 @@ function onClickRodexIcon() {
 	Rodex.focus();
 }
 
-/**
- * Create component and export it
- */
+RodexIcon.mouseMode = GUIComponent.MouseMode.STOP;
+
 export default UIManager.addComponent(RodexIcon);

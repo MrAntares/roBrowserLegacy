@@ -326,11 +326,14 @@ function onConnectionRequest(username, password) {
 				Network.sendPacket(pkt);
 			} else {
 				// Try to connect
-				pkt = new PACKET.CA.LOGIN();
+				pkt = new PACKET.CA.SSO_LOGIN_REQ();
 				pkt.ID = username;
 				pkt.Passwd = password;
 				pkt.Version = parseInt(_server.version, 10);
 				pkt.clienttype = parseInt(_server.langtype, 10);
+				pkt.MacAdress = 'roBrowser';
+				pkt.IP = '19216801';
+				pkt.t1 = password;
 				Network.sendPacket(pkt);
 			}
 		}

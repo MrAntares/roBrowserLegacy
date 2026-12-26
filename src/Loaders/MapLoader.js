@@ -11,6 +11,94 @@
 import FileManager from 'Core/FileManager.js';
 
 /**
+ * Detect iOS / iPadOS WebKit inside the MapLoader Web Worker.
+ * Strictly false on Android APK and all Android/PC browsers.
+ */
+function isIOSLowMemoryWorker() {
+	try {
+		if (typeof navigator === 'undefined') return false;
+		const ua = String(navigator.userAgent || '');
+		if (/MobileRAGNAPH-APK|Android/i.test(ua)) return false;
+		if (/iPhone|iPad|iPod/i.test(ua)) return true;
+		// Also catch iOS/iPadOS Safari when "Request Desktop Website" is enabled
+		if (/Macintosh/i.test(ua) && /AppleWebKit/i.test(ua) && /Safari/i.test(ua) && !/(Chrome|Chromium|Edg|Firefox|OPR)/i.test(ua)) {
+			return true;
+		}
+		return false;
+	} catch (_e) {
+		return false;
+	}
+}
+
+/**
+ * Read the user's Greymap setting from IndexedDB inside the Worker (iOS Safari only).
+ * Defaults to true on first visit so iOS never OOM-crashes before settings are saved;
+ * returns false when the user disables Greymap so full map textures & models load normally.
+ */
+function readIOSGreyMapFastPath() {
+	return new Promise(resolve => {
+		let settled = false;
+		const done = val => {
+			if (settled) return;
+			settled = true;
+			resolve(!!val);
+		};
+		if (typeof indexedDB === 'undefined') {
+			done(true);
+			return;
+		}
+		const timer = setTimeout(() => done(true), 180);
+		try {
+			const req = indexedDB.open('ro_safari_flags', 1);
+			req.onupgradeneeded = () => {
+				const db = req.result;
+				if (!db.objectStoreNames.contains('kv')) {
+					db.createObjectStore('kv');
+				}
+			};
+			req.onerror = () => {
+				clearTimeout(timer);
+				done(true);
+			};
+			req.onsuccess = () => {
+				try {
+					const db = req.result;
+					if (!db.objectStoreNames.contains('kv')) {
+						db.close();
+						clearTimeout(timer);
+						done(true);
+						return;
+					}
+					const tx = db.transaction('kv', 'readonly');
+					const getReq = tx.objectStore('kv').get('greymap');
+					getReq.onsuccess = () => {
+						const val = getReq.result;
+						db.close();
+						clearTimeout(timer);
+						if (val && typeof val.enabled === 'boolean') {
+							done(val.enabled);
+						} else {
+							done(true);
+						}
+					};
+					getReq.onerror = () => {
+						db.close();
+						clearTimeout(timer);
+						done(true);
+					};
+				} catch (_err) {
+					clearTimeout(timer);
+					done(true);
+				}
+			};
+		} catch (_e) {
+			clearTimeout(timer);
+			done(true);
+		}
+	});
+}
+
+/**
  * The files of one map load, each loaded once, by whichever step asks first.
  * The map loads in steps (world, altitude, ground, ground textures, models,
  * model textures), and each used to ask for its files only when the step
@@ -284,8 +372,10 @@ class MapLoader {
 		this.setProgress(0);
 
 		const loader = this;
-		// The same limit as Loader.parallelDownload
-		const requests = (this.requests = new MapFiles(6));
+		const isIOS = isIOSLowMemoryWorker();
+		let iosGreyFastPath = isIOS;
+		// The same limit as Loader.parallelDownload (cap concurrency on iOS to reduce peak ArrayBuffer RAM)
+		const requests = (this.requests = new MapFiles(isIOS ? 3 : 6));
 		let world;
 
 		//  Get file path (if it's a copy of a file)
@@ -309,12 +399,15 @@ class MapLoader {
 
 			// Ask for the ground now, while the altitude loads. Once it arrives,
 			// ask for its textures, which are needed first, then the models.
+			// On iOS Safari Greymap fast-path, skip prefetching heavy ground textures & 3D .rsm models.
 			const ground = requests.request(`data\\${getFilePath(world.files.gnd)}`).then(resourceGround => {
-				for (const texture of resourceGround?.textures || []) {
-					requests.request(`data\\texture\\${texture}`);
-				}
-				for (const model of world.models) {
-					requests.request(`data\\model\\${model.filename}`);
+				if (!iosGreyFastPath) {
+					for (const texture of resourceGround?.textures || []) {
+						requests.request(`data\\texture\\${texture}`);
+					}
+					for (const model of world.models) {
+						requests.request(`data\\model\\${model.filename}`);
+					}
 				}
 				return resourceGround;
 			});
@@ -356,6 +449,34 @@ class MapLoader {
 			}
 			const compiledGround = ground.compile(world.water.level, world.water.waveHeight);
 
+			if (iosGreyFastPath) {
+				// iOS Safari Low-Memory Fast-Path: skip ground texture atlas, water, ambient FX, & all 3D .rsm models
+				world.water.images = [];
+				const compiledWorld = world.compile();
+				if (compiledWorld) {
+					if (Array.isArray(compiledWorld.sound)) compiledWorld.sound = [];
+					if (Array.isArray(compiledWorld.effect)) compiledWorld.effect = [];
+				}
+				compiledGround.textures = [];
+				compiledGround.waterVertCount = 0;
+				compiledGround.lightmap = null;
+				compiledGround.tileColor = null;
+				compiledGround.shadowMap = null;
+				compiledGround._safariGreyMap = true;
+
+				loader.ondata('MAP_WORLD', compiledWorld);
+				loader.ondata('MAP_GROUND', compiledGround);
+				loader.ondata('MAP_MODELS', {
+					buffer: new Float32Array(0),
+					infos: []
+				});
+
+				loader.setProgress(100);
+				requests.close();
+				loader.onload(true);
+				return;
+			}
+
 			// Just to approximate, guess we have 2 textures for each models
 			// To get a more linear loading
 			loader.fileCount = ground.textures.length + world.models.length * 3;
@@ -378,8 +499,15 @@ class MapLoader {
 			});
 		}
 
-		// Start loading World Resource file
-		FileManager.load(`data\\${getFilePath(mapname)}`, onWorldReady);
+		// Start loading World Resource file (on iOS, check saved Greymap toggle first so disabling Greymap loads full textures)
+		if (isIOS) {
+			readIOSGreyMapFastPath().then(useGreyFastPath => {
+				iosGreyFastPath = useGreyFastPath;
+				FileManager.load(`data\\${getFilePath(mapname)}`, onWorldReady);
+			});
+		} else {
+			FileManager.load(`data\\${getFilePath(mapname)}`, onWorldReady);
+		}
 	}
 
 	/**

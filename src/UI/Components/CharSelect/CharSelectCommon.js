@@ -31,6 +31,7 @@ import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import 'UI/Elements/Elements.js';
 import PACKETVER from 'Network/PacketVerManager.js';
+import SafariSafeMode from 'UI/SafariSafeMode.js';
 
 export function createCharSelect(config) {
 	const {
@@ -47,7 +48,7 @@ export function createCharSelect(config) {
 
 	const Component = new GUIComponent(name, cssText);
 
-	Component.render = () => htmlText;
+	Component.render = () => SafariSafeMode.stripVideosFromHtml(htmlText);
 
 	/**
 	 * @var {Preferences} save where the cursor position is
@@ -108,6 +109,10 @@ export function createCharSelect(config) {
 	let shouldRunBackgroundChange = false;
 	let countdownInterval;
 	let _bgInterval = null;
+	let _isSpotlight = false;
+	let _heroCtx = null;
+	let _heroDir = 4; // 4 = front-facing when Camera.direction = 4 ((4 + 4) % 8 === 0)
+	let _lastLowMemRenderMs = 0;
 
 	const render = gridLayout ? renderGrid : renderPaginated;
 	const moveCursorTo = gridLayout ? moveCursorToGrid : moveCursorToPaginated;
@@ -119,6 +124,10 @@ export function createCharSelect(config) {
 		const root = this.getRoot();
 
 		if (gridLayout) {
+			const heroCanvas = root.querySelector('#heroStageCanvas');
+			_isSpotlight = !!heroCanvas;
+			_heroCtx = heroCanvas ? heroCanvas.getContext('2d') : null;
+
 			// Bind buttons
 			root.querySelector('.ok').addEventListener('click', connect);
 			root.querySelector('.cancel').addEventListener('click', cancel);
@@ -126,6 +135,115 @@ export function createCharSelect(config) {
 			root.querySelector('.canceldelete').addEventListener('click', removedelete);
 			root.querySelector('.finaldelete').addEventListener('click', suppress);
 
+			const stageCreateBtn = root.querySelector('.btn-stage-create');
+			if (stageCreateBtn) {
+				stageCreateBtn.addEventListener('click', () => create());
+			}
+			const dossierCreateBtn = root.querySelector('.btn-dossier-create');
+			if (dossierCreateBtn) {
+				dossierCreateBtn.addEventListener('click', () => create());
+			}
+
+			if (_isSpotlight) {
+				// Rotate buttons + 360 touch/mouse swipe-to-rotate on Hero Spotlight
+				root.querySelector('.rot-left')?.addEventListener('click', () => {
+					_heroDir = (_heroDir + 1) % 8;
+					_lastLowMemRenderMs = 0;
+				});
+				root.querySelector('.rot-right')?.addEventListener('click', () => {
+					_heroDir = (_heroDir + 7) % 8;
+					_lastLowMemRenderMs = 0;
+				});
+
+				const pedestal = root.querySelector('.hero-pedestal-zone');
+				if (pedestal) {
+					let dragging = false;
+					let dragX = 0;
+					const onStart = x => {
+						dragging = true;
+						dragX = x;
+					};
+					const onMove = x => {
+						if (!dragging) return;
+						const dx = x - dragX;
+						if (Math.abs(dx) >= 28) {
+							const step = dx > 0 ? -1 : 1;
+							_heroDir = (_heroDir + step + 8) % 8;
+							_lastLowMemRenderMs = 0;
+							dragX = x;
+						}
+					};
+					const onEnd = () => {
+						dragging = false;
+					};
+					pedestal.addEventListener('pointerdown', e => {
+						if (e.target && e.target.closest('button')) return;
+						onStart(e.clientX);
+					});
+					pedestal.addEventListener('pointermove', e => onMove(e.clientX));
+					pedestal.addEventListener('pointerup', onEnd);
+					pedestal.addEventListener('pointercancel', onEnd);
+					pedestal.addEventListener('pointerleave', onEnd);
+				}
+
+				heroCanvas.addEventListener('dblclick', () => {
+					if (_slots[_index]) {
+						connect();
+					} else {
+						create();
+					}
+				});
+
+				// Bind dock cards (click selects; clicking already-selected empty card opens Create)
+				for (let i = 0; i < 15; i++) {
+					const slotCanvas = root.querySelector(`#slot${i}`);
+					if (slotCanvas) {
+						_ctx.push(slotCanvas.getContext('2d'));
+						const card = slotCanvas.closest('.char_canvas');
+						if (card) {
+							card.addEventListener('click', e => {
+								if (!_slots[i] && _index === i) {
+									create();
+								} else {
+									moveCursorTo(i);
+								}
+								e.stopImmediatePropagation();
+							});
+							card.addEventListener('dblclick', () => {
+								moveCursorTo(i);
+								if (_slots[i]) {
+									connect();
+								} else {
+									create();
+								}
+							});
+						}
+					}
+				}
+
+				return;
+			}
+
+			const prevBtn = root.querySelector('.page-prev');
+			const nextBtn = root.querySelector('.page-next');
+			if (prevBtn) {
+				prevBtn.addEventListener('click', () => {
+					const actualSlots = Math.min(_maxSlots, root.querySelectorAll('.char_canvas').length || 15);
+					const totalPages = Math.max(1, Math.ceil(actualSlots / 3));
+					const curPage = Math.floor(_index / 3);
+					const nextPage = (curPage - 1 + totalPages) % totalPages;
+					moveCursorTo(nextPage * 3);
+				});
+			}
+			if (nextBtn) {
+				nextBtn.addEventListener('click', () => {
+					const actualSlots = Math.min(_maxSlots, root.querySelectorAll('.char_canvas').length || 15);
+					const totalPages = Math.max(1, Math.ceil(actualSlots / 3));
+					const curPage = Math.floor(_index / 3);
+					const nextPage = (curPage + 1) % totalPages;
+					moveCursorTo(nextPage * 3);
+				});
+			}
 			// Bind canvas
 			for (let i = 0; i < 15; i++) {
 				const slot = root.querySelector(`#slot${i}`);
@@ -211,24 +329,47 @@ export function createCharSelect(config) {
 		});
 	};
 
-	/**
+/**
 	 * Once append to body
 	 */
 	Component.onAppend = function onAppend() {
+		const root = this.getRoot();
+		SafariSafeMode.applyBackgroundMode(root);
+		const video = root.querySelector('video');
+		if (video && !SafariSafeMode.isNoVideoActive()) {
+			video.muted = true;
+			video.play().catch(() => {});
+		}
+
 		if (gridLayout) {
+			_heroDir = 4;
+			if (_isSpotlight) {
+				const hc = root.querySelector('#heroStageCanvas');
+				if (hc && (hc.width < 10 || hc.height < 10)) {
+					hc.width = 240;
+					hc.height = 250;
+				}
+				for (let i = 0; i < 15; i++) {
+					const sc = root.querySelector(`#slot${i}`);
+					if (sc && (sc.width < 10 || sc.height < 10)) {
+						sc.width = 84;
+						sc.height = 96;
+					}
+				}
+			}
 			Component.updateCharSlot();
 
 			startCountdownInterval();
 
 			// Update values
 			moveCursorTo(_index);
-			_bgInterval = setInterval(changeBackgroundEverySecond, 250);
+			if (!_isSpotlight) {
+				_bgInterval = setInterval(changeBackgroundEverySecond, 250);
+			}
 			// Start rendering
 			Renderer.render(render);
 			return;
 		}
-
-		const root = this.getRoot();
 
 		this._host.style.top = `${(Renderer.height - hostHeight) / 2}px`;
 		this._host.style.left = `${(Renderer.width - 576) / 2}px`;
@@ -260,6 +401,16 @@ export function createCharSelect(config) {
 			_preferences.index = _index;
 			_preferences.save();
 			Renderer.stop();
+			// Release all 16 CharSelect 2D canvases from iOS Safari's canvas pool before entering the map
+			if (SafariSafeMode.isLowMemoryActive()) {
+				const r = this.getRoot();
+				if (r) {
+					r.querySelectorAll('canvas').forEach(c => {
+						c.width = 1;
+						c.height = 1;
+					});
+				}
+			}
 			return;
 		}
 
@@ -337,12 +488,19 @@ export function createCharSelect(config) {
 		if (gridLayout) {
 			Component.clearAllSlots();
 
-			_maxSlots = Math.floor(pkt.TotalSlotNum + pkt.PremiumStartSlot || 15); // default 15 ?
+_maxSlots = Math.min(Math.floor(pkt.TotalSlotNum + pkt.PremiumStartSlot || 15), 15);
 			_sex = pkt.sex;
 
 			if (pkt.charInfo) {
 				for (let i = 0, count = pkt.charInfo.length; i < count; ++i) {
 					Component.addCharacter(pkt.charInfo[i]);
+				}
+			}
+
+			if (_isSpotlight) {
+				Component.updateCharSlot();
+				if (!_slots[_index] && _list.length > 0) {
+					_index = _list[0].CharNum;
 				}
 			}
 
@@ -1230,6 +1388,67 @@ export function createCharSelect(config) {
 	 *
 	 * @param {number} index
 	 */
+function updateStatRadar(root, info) {
+		const poly = root.querySelector('.radar-poly');
+		if (!poly) return;
+		const cx = 100;
+		const cy = 78;
+		const maxR = 56;
+		const stats = info
+			? [info.Str || 0, info.Agi || 0, info.Vit || 0, info.Int || 0, info.Dex || 0, info.Luk || 0]
+			: [0, 0, 0, 0, 0, 0];
+		const maxStat = Math.max(99, ...stats);
+		const pts = [];
+		for (let i = 0; i < 6; i++) {
+			const angle = (-Math.PI / 2) + (i * Math.PI) / 3;
+			const ratio = info ? Math.max(0.12, Math.min(1, stats[i] / maxStat)) : 0.1;
+			const r = maxR * ratio;
+			const px = +(cx + Math.cos(angle) * r).toFixed(1);
+			const py = +(cy + Math.sin(angle) * r).toFixed(1);
+			pts.push(`${px},${py}`);
+			const dot = root.querySelector(`.radar-dot.d${i}`);
+			if (dot) {
+				dot.setAttribute('cx', String(px));
+				dot.setAttribute('cy', String(py));
+			}
+		}
+		poly.setAttribute('points', pts.join(' '));
+	}
+
+	function syncRosterDockVisibility(root) {
+		if (!_isSpotlight) return;
+		const cards = root.querySelectorAll('.char_canvas');
+		const maxVisible = Math.min(_maxSlots, cards.length || 15);
+		let firstEmpty = -1;
+		let occupiedCount = 0;
+		for (let i = 0; i < maxVisible; i++) {
+			if (_slots[i]) {
+				occupiedCount++;
+			} else if (firstEmpty === -1) {
+				firstEmpty = i;
+			}
+		}
+		for (let i = 0; i < cards.length; i++) {
+			const card = cards[i];
+			const isOccupied = i < maxVisible && !!_slots[i];
+			const isCreateCard = i === firstEmpty;
+			card.classList.toggle('slot-unused', !isOccupied && !isCreateCard);
+			card.classList.toggle('is-create-slot', isCreateCard);
+			if (isCreateCard) {
+				const nameEl = card.querySelector('.name');
+				if (nameEl) {
+					nameEl.innerHTML =
+						'<div style="font-size:15px;font-weight:900;color:#0284c7;line-height:1;">+</div>' +
+						'<div style="font-size:11px;font-weight:800;color:#0369a1;margin-top:2px;">New Hero</div>';
+				}
+			}
+		}
+		const countEl = root.querySelector('.roster-count');
+		if (countEl) {
+			countEl.textContent = `${occupiedCount} / ${maxVisible}`;
+		}
+	}
+
 	function moveCursorToGrid(index) {
 		const root = Component.getRoot();
 		const charinfo = root.querySelector('.charinfo');
@@ -1238,7 +1457,7 @@ export function createCharSelect(config) {
 		let entity = _slots[_index];
 		shouldRunBackgroundChange = false;
 
-		if (entity) {
+		if (!_isSpotlight && entity) {
 			Client.loadFile(`${DB.INTERFACE_PATH}select_character_ver3/img_slot_normal.bmp`, dataURI => {
 				const prevSlot = root.querySelector(`#slot${prevIndex}`);
 				if (prevSlot) {
@@ -1247,14 +1466,81 @@ export function createCharSelect(config) {
 			});
 		}
 
-		const slotIndex = (_index = index > _maxSlots ? _maxSlots : index < 0 ? 0 : index);
+		const slotIndex = (_index = index >= _maxSlots ? _maxSlots - 1 : index < 0 ? 0 : index);
+		root.querySelectorAll('.char_canvas').forEach(el => el.classList.remove('selected'));
+		const activeCard = root.querySelector(`#slot${slotIndex}`)?.closest('.char_canvas');
+		if (activeCard) {
+			activeCard.classList.add('selected');
+			if (_isSpotlight && typeof activeCard.scrollIntoView === 'function') {
+				activeCard.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+			}
+		}
 
-		// Not found, just clean up.
+		if (_isSpotlight) {
+			syncRosterDockVisibility(root);
+			_lastLowMemRenderMs = 0;
+			if (prevIndex !== slotIndex) {
+				_heroDir = 4; // Face forward whenever switching heroes (Camera.direction = 4)
+			}
+		} else {
+			// Legacy 3-slot pagination
+			const perPage = 3;
+			const actualSlots = Math.min(_maxSlots, root.querySelectorAll('.char_canvas').length || 15);
+			const totalPages = Math.max(1, Math.ceil(actualSlots / perPage));
+			const currentPage = Math.floor(slotIndex / perPage);
+			const pageStart = currentPage * perPage;
+			const pageEnd = pageStart + perPage;
+
+			root.querySelectorAll('.char_canvas').forEach((el, idx) => {
+				el.classList.toggle('page-hidden', idx < pageStart || idx >= pageEnd);
+			});
+
+			const pageIndicator = root.querySelector('.page-indicator');
+			if (pageIndicator) {
+				pageIndicator.textContent = `${currentPage + 1} / ${totalPages}`;
+			}
+		}
+
+		const setTxt = (sel, val) => {
+			const el = root.querySelector(sel);
+			if (el) el.textContent = val;
+		};
+
+		// Empty slot selected
 		entity = _slots[_index];
 		if (!entity) {
-			charinfo.querySelectorAll('div').forEach(div => {
-				div.textContent = '';
-			});
+			if (_isSpotlight) {
+				setTxt('.hero-stage-name', 'New Adventurer');
+				setTxt('.hero-stage-sub', 'Empty Character Slot');
+				root.querySelector('.hero-delete-banner')?.classList.add('hidden');
+				root.querySelector('.hero-empty-cta')?.classList.remove('hidden');
+				root.querySelector('.hero-rotate-bar')?.style.setProperty('visibility', 'hidden');
+				root.querySelector('.btn-dossier-create')?.classList.remove('hidden');
+
+				setTxt('.dossier-name', 'Empty Slot');
+				setTxt('.charinfo .job', 'Ready to Create');
+				setTxt('.charinfo .lvl', '1');
+				setTxt('.charinfo .map', 'Midgard');
+				setTxt('.charinfo .hp', '—');
+				setTxt('.charinfo .sp', '—');
+				setTxt('.charinfo .exp', '0');
+				setTxt('.charinfo .str', '1');
+				setTxt('.charinfo .agi', '1');
+				setTxt('.charinfo .vit', '1');
+				setTxt('.charinfo .int', '1');
+				setTxt('.charinfo .dex', '1');
+				setTxt('.charinfo .luk', '1');
+				const hpFill = root.querySelector('.hp-fill');
+				const spFill = root.querySelector('.sp-fill');
+				if (hpFill) hpFill.style.width = '0%';
+				if (spFill) spFill.style.width = '0%';
+				updateStatRadar(root, null);
+			} else {
+				charinfo.querySelectorAll('div').forEach(div => {
+					div.textContent = '';
+				});
+			}
+
 			root.querySelector('.delete').style.display = 'none';
 			root.querySelector('.canceldelete').style.display = 'none';
 			root.querySelector('.finaldelete').style.display = 'none';
@@ -1268,7 +1554,7 @@ export function createCharSelect(config) {
 			return;
 		} else {
 			_curindex = slotIndex;
-			shouldRunBackgroundChange = true;
+			shouldRunBackgroundChange = !_isSpotlight;
 		}
 
 		if (shouldRunBackgroundChange === true) {
@@ -1276,34 +1562,69 @@ export function createCharSelect(config) {
 		}
 
 		const info = _slots[_index];
-		// Bind new value
+		const jobName = MonsterTable[info.job] || 'Adventurer';
+		const mapName = DB.getMapName(info.lastMap, '') || 'Midgard';
+
+		if (_isSpotlight) {
+			root.querySelector('.hero-empty-cta')?.classList.add('hidden');
+			root.querySelector('.hero-rotate-bar')?.style.setProperty('visibility', 'visible');
+			root.querySelector('.btn-dossier-create')?.classList.add('hidden');
+
+			setTxt('.hero-stage-name', info.name || 'Hero');
+			setTxt('.hero-stage-sub', `${jobName} · Lv. ${info.level}`);
+			setTxt('.dossier-name', info.name || 'Hero');
+
+			const delBanner = root.querySelector('.hero-delete-banner');
+			if (delBanner) {
+				if (info.DeleteDate) {
+					delBanner.textContent = 'Scheduled for Deletion';
+					delBanner.classList.remove('hidden');
+				} else {
+					delBanner.classList.add('hidden');
+				}
+			}
+
+			const hpVal = Number(info.hp) || 0;
+			const maxHp = Number(info.maxhp) || hpVal || 1;
+			const spVal = Number(info.sp) || 0;
+			const maxSp = Number(info.maxsp) || spVal || 1;
+			const hpPct = Math.max(4, Math.min(100, Math.round((hpVal / maxHp) * 100)));
+			const spPct = Math.max(4, Math.min(100, Math.round((spVal / maxSp) * 100)));
+			const hpFill = root.querySelector('.hp-fill');
+			const spFill = root.querySelector('.sp-fill');
+			if (hpFill) hpFill.style.width = `${hpPct}%`;
+			if (spFill) spFill.style.width = `${spPct}%`;
+			updateStatRadar(root, info);
+		}
+
 		if (info.DeleteDate) {
 			root.querySelector('.delete').style.display = 'none';
-			root.querySelector('.canceldelete').style.display = 'block';
-			root.querySelector('.finaldelete').style.display = 'block';
+			root.querySelector('.canceldelete').style.display = 'flex';
+			root.querySelector('.finaldelete').style.display = 'flex';
 		} else {
 			root.querySelector('.canceldelete').style.display = 'none';
 			root.querySelector('.finaldelete').style.display = 'none';
-			root.querySelector('.delete').style.display = 'block';
+			root.querySelector('.delete').style.display = 'flex';
 		}
 
-		root.querySelector('.ok').style.display = 'block';
+		root.querySelector('.ok').style.display = 'flex';
 
-		charinfo.querySelector('.map').textContent = DB.getMapName(info.lastMap, '') || '';
-		charinfo.querySelector('.job').textContent = MonsterTable[info.job] || '';
-		charinfo.querySelector('.lvl').textContent = info.level;
-		charinfo.querySelector('.exp').textContent = info.exp;
-		charinfo.querySelector('.hp').textContent = info.hp;
-		charinfo.querySelector('.sp').textContent = info.sp;
-		charinfo.querySelector('.str').textContent = info.Str;
-		charinfo.querySelector('.agi').textContent = info.Agi;
-		charinfo.querySelector('.vit').textContent = info.Vit;
-		charinfo.querySelector('.int').textContent = info.Int;
-		charinfo.querySelector('.dex').textContent = info.Dex;
-		charinfo.querySelector('.luk').textContent = info.Luk;
+		setTxt('.charinfo .map', mapName);
+		setTxt('.charinfo .job', jobName);
+		setTxt('.charinfo .lvl', info.level);
+		setTxt('.charinfo .exp', Number(info.exp || 0).toLocaleString());
+		setTxt('.charinfo .hp', info.maxhp ? `${Number(info.hp).toLocaleString()} / ${Number(info.maxhp).toLocaleString()}` : Number(info.hp || 0).toLocaleString());
+		setTxt('.charinfo .sp', info.maxsp ? `${Number(info.sp).toLocaleString()} / ${Number(info.maxsp).toLocaleString()}` : Number(info.sp || 0).toLocaleString());
+		setTxt('.charinfo .str', info.Str);
+		setTxt('.charinfo .agi', info.Agi);
+		setTxt('.charinfo .vit', info.Vit);
+		setTxt('.charinfo .int', info.Int);
+		setTxt('.charinfo .dex', info.Dex);
+		setTxt('.charinfo .luk', info.Luk);
 	}
 
 	function changeBackgroundEverySecond() {
+		if (_isSpotlight) return;
 		const root = Component.getRoot();
 		const backgroundchange = root.querySelector(`#slot${_curindex}`);
 		if (backgroundchange && shouldRunBackgroundChange === true) {
@@ -1335,17 +1656,22 @@ export function createCharSelect(config) {
 
 		for (let i = start; i < loopMax; ++i) {
 			if (charCanvases[i]) {
-				charCanvases[i].querySelector('.name').innerHTML = _slots[i] ? _slots[i].name : '';
+				const slot = _slots[i];
+				charCanvases[i].querySelector('.name').innerHTML = slot
+					? `<div>${slot.name}</div><div style="font-size:10px;font-weight:700;color:#0369a1;margin-top:2px;">${MonsterTable[slot.job] || ''} · Lv.${slot.level}</div>`
+					: '';
 			}
 			if (!_slots[i]) {
 				if (jobIcons[i]) {
 					jobIcons[i].style.backgroundImage = '';
 				}
-				const slotCanvas = root.querySelector(`#slot${i}`);
-				if (slotCanvas) {
-					Client.loadFile(`${DB.INTERFACE_PATH}select_character_ver3/img_slot2_normal.bmp`, dataURI => {
-						slotCanvas.style.backgroundImage = `url(${dataURI})`;
-					});
+				if (!_isSpotlight) {
+					const slotCanvas = root.querySelector(`#slot${i}`);
+					if (slotCanvas) {
+						Client.loadFile(`${DB.INTERFACE_PATH}select_character_ver3/img_slot2_normal.bmp`, dataURI => {
+							slotCanvas.style.backgroundImage = `url(${dataURI})`;
+						});
+					}
 				}
 				const countdown = root.querySelector(`.timedelete.slot${i}`);
 				if (countdown) {
@@ -1354,11 +1680,13 @@ export function createCharSelect(config) {
 					countdown.style.display = 'none';
 				}
 			} else {
-				const slotCanvas = root.querySelector(`#slot${i}`);
-				if (slotCanvas) {
-					Client.loadFile(`${DB.INTERFACE_PATH}select_character_ver3/img_slot_normal.bmp`, dataURI => {
-						slotCanvas.style.backgroundImage = `url(${dataURI})`;
-					});
+				if (!_isSpotlight) {
+					const slotCanvas = root.querySelector(`#slot${i}`);
+					if (slotCanvas) {
+						Client.loadFile(`${DB.INTERFACE_PATH}select_character_ver3/img_slot_normal.bmp`, dataURI => {
+							slotCanvas.style.backgroundImage = `url(${dataURI})`;
+						});
+					}
 				}
 
 				if (jobIcons[i]) {
@@ -1378,6 +1706,10 @@ export function createCharSelect(config) {
 				}
 			}
 		}
+
+		if (_isSpotlight) {
+			syncRosterDockVisibility(root);
+		}
 	};
 
 	Component.clearAllSlots = function clearAllSlots() {
@@ -1388,9 +1720,76 @@ export function createCharSelect(config) {
 	};
 
 	/**
-	 * Render sprites to canvas (V4)
+	 * Render sprites to canvas (V4 — Spotlight Hero + Dock Thumbnails)
 	 */
 	function renderGrid() {
+		if (_isSpotlight) {
+			// Throttle 2D sprite canvas redraws to ~15 FPS on Safari Low-Memory mode
+			if (SafariSafeMode.isLowMemoryActive()) {
+				const now = performance.now();
+				if (now - _lastLowMemRenderMs < 66) {
+					return;
+				}
+				_lastLowMemRenderMs = now;
+			}
+
+			// 1. Render Dock Thumbnails (occupied slots only for fast mobile FPS)
+			Camera.direction = 4;
+			const count = _ctx.length;
+			for (let i = 0; i < count; ++i) {
+				const ent = _entitySlots[i];
+				if (!ent) continue;
+				const ctx = _ctx[i];
+				ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+				ctx.save();
+				ctx.imageSmoothingEnabled = false;
+				ctx.scale(0.68, 0.68);
+				SpriteRenderer.bind2DContext(ctx, Math.round(ctx.canvas.width / (2 * 0.68)), Math.round((ctx.canvas.height * 0.88) / 0.68));
+				const prevAct = ent.action;
+				if (_slots[i] && _slots[i].DeleteDate) {
+					ent.action = 2;
+				}
+				ent.renderEntity();
+				ent.action = prevAct;
+				ctx.restore();
+			}
+
+			// 2. Render Selected Hero at 1.65x Spotlight Scale with Swipe-to-Rotate Direction
+			if (_heroCtx) {
+				const cw = _heroCtx.canvas.width;
+				const ch = _heroCtx.canvas.height;
+				_heroCtx.clearRect(0, 0, cw, ch);
+
+				const activeEnt = _entitySlots[_index];
+				if (activeEnt) {
+					const HERO_SCALE = 1.65;
+					const savedDir = activeEnt.direction;
+					const savedHeadDir = activeEnt.headDir;
+					const savedAct = activeEnt.action;
+					Camera.direction = 4;
+					activeEnt.direction = _heroDir;
+					activeEnt.headDir = 0;
+					if (_slots[_index] && _slots[_index].DeleteDate) {
+						activeEnt.action = 2;
+					}
+					_heroCtx.save();
+					_heroCtx.imageSmoothingEnabled = false;
+					_heroCtx.scale(HERO_SCALE, HERO_SCALE);
+					SpriteRenderer.bind2DContext(
+						_heroCtx,
+						Math.round(cw / (2 * HERO_SCALE)),
+						Math.round((ch * 0.84) / HERO_SCALE)
+					);
+					activeEnt.renderEntity();
+					_heroCtx.restore();
+					activeEnt.direction = savedDir;
+					activeEnt.headDir = savedHeadDir;
+					activeEnt.action = savedAct;
+				}
+			}
+			return;
+		}
+
 		Camera.direction = 4;
 		const idx = Math.floor(_index / _maxSlots) * _maxSlots;
 		const count = _ctx.length;

@@ -1,89 +1,93 @@
 <div id="Rodex">
-	<div class="body" data-background="basic_interface/rodexsystem/renewal/bg_rodex_list.bmp">
+	<div class="body">
 		<div class="titlebar">
+			<div class="title-wrap">
+				<span class="title-dot"></span>
+				<span class="title-text">RODEX Mail</span>
+			</div>
 			<div class="right">
-				<button
-					class="base close"
-					data-background="basic_interface/sys_close_off.bmp"
-					data-hover="basic_interface/sys_close_on.bmp"
-				></button>
+				<button class="base close" type="button" aria-label="Close">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+						<path d="M18 6L6 18M6 6l12 12" />
+					</svg>
+				</button>
 			</div>
 		</div>
+
 		<div class="iconbar">
-			<button
-				class="base refresh"
-				data-background="basic_interface/rodexsystem/renewal/btn_refresh_out.bmp"
-				data-hover="basic_interface/rodexsystem/renewal/btn_refresh_over.bmp"
-				data-down="basic_interface/rodexsystem/renewal/btn_refresh_press.bmp"
-			>
-				<span data-text="2849"></span>
-			</button>
-			<button
-				class="base write"
-				data-background="basic_interface/rodexsystem/renewal/btn_write_out.bmp"
-				data-hover="basic_interface/rodexsystem/renewal/btn_write_over.bmp"
-				data-down="basic_interface/rodexsystem/renewal/btn_write_press.bmp"
-			>
-				<span data-text="1026"></span>
-			</button>
+			<div class="search-filters">
+				<button class="base search-title is-active" type="button">
+					<span class="search-title-text search-text" data-text="3192">Title</span>
+				</button>
+				<button class="base search-sender" type="button">
+					<span class="search-sender-text search-text" data-text="3193">Sender</span>
+				</button>
+			</div>
+
+			<div class="iconbar-actions">
+				<button class="base refresh action-chip" type="button" title="Refresh">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+						<polyline points="23 4 23 10 17 10" />
+						<path d="M20.49 15a9 9 0 11-2.12-9.36L23 10" />
+					</svg>
+					<span data-text="2849">Refresh</span>
+				</button>
+				<button class="base write action-chip btn-gold" type="button" title="Write Mail">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M12 20h9" />
+						<path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
+					</svg>
+					<span data-text="1026">Write</span>
+				</button>
+			</div>
 		</div>
+
 		<div class="searchbar">
-			<button
-				class="base search-title"
-				data-background="basic_interface/rodexsystem/renewal/checkbox_search_on.bmp"
-			></button>
-			<span class="search-title-text search-text" data-text="3192"></span>
-			<button
-				class="base search-sender"
-				data-background="basic_interface/rodexsystem/renewal/checkbox_search_off.bmp"
-			></button>
-			<span class="search-sender-text search-text" data-text="3193"></span>
-			<input class="search" type="text" />
-			<button
-				class="base search-btn"
-				data-background="basic_interface/rodexsystem/renewal/btn_search_out.bmp"
-				data-hover="basic_interface/rodexsystem/renewal/btn_search_over.bmp"
-				data-down="basic_interface/rodexsystem/renewal/btn_search_press.bmp"
-			></button>
+			<div class="search-input-wrap">
+				<svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+					<circle cx="11" cy="11" r="8" />
+					<line x1="21" y1="21" x2="16.65" y2="16.65" />
+				</svg>
+				<input class="search" type="text" placeholder="Search mail..." />
+			</div>
+			<button class="base search-btn" type="button">Search</button>
 		</div>
+
 		<div class="navbar">
 			<ul class="nav">
-				<li id="tab_1" class="nav-item" data-text="3546"></li>
-				<li id="tab_0" class="nav-item active" data-text="3547"></li>
-				<li id="tab_2" class="nav-item" data-text="3548"></li>
-				<li id="tab_3" class="nav-item" data-text="3549"></li>
+				<li id="tab_1" class="nav-item" data-text="3546">Personal</li>
+				<li id="tab_0" class="nav-item active" data-text="3547">Account</li>
+				<li id="tab_2" class="nav-item" data-text="3548">Return</li>
+				<li id="tab_3" class="nav-item" data-text="3549">Search</li>
 			</ul>
 		</div>
+
 		<div class="rodex-list">
 			<ul class="mail-list"></ul>
 		</div>
+
 		<div class="footer">
-			<button
-				class="base delete-all"
-				data-background="navigation_interface3/btn_normal.bmp"
-				data-hover="navigation_interface3/btn_over.bmp"
-				data-down="navigation_interface3/btn_press.bmp"
-				data-text="3589"
-			></button>
-			<button
-				class="base retrieve-all"
-				data-background="navigation_interface3/btn_normal.bmp"
-				data-hover="navigation_interface3/btn_over.bmp"
-				data-down="navigation_interface3/btn_press.bmp"
-				data-text="3592"
-			></button>
-			<button
-				class="base previous-page"
-				data-background="basic_interface/rodexsystem/renewal/btn_prev_out.bmp"
-				data-hover="basic_interface/rodexsystem/renewal/btn_prev_over.bmp"
-				data-down="basic_interface/rodexsystem/renewal/btn_prev_press.bmp"
-			></button>
-			<button
-				class="base next-page"
-				data-background="basic_interface/rodexsystem/renewal/btn_next_out.bmp"
-				data-hover="basic_interface/rodexsystem/renewal/btn_next_over.bmp"
-				data-down="basic_interface/rodexsystem/renewal/btn_next_press.bmp"
-			></button>
+			<div class="footer-left">
+				<button class="base delete-all footer-btn btn-danger" type="button">
+					<span data-text="3589">Delete All</span>
+				</button>
+				<button class="base retrieve-all footer-btn btn-gold" type="button">
+					<span data-text="3592">Get All</span>
+				</button>
+			</div>
+			<div class="footer-right">
+				<button class="base previous-page page-btn" type="button" aria-label="Previous page">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+						<polyline points="15 18 9 12 15 6" />
+					</svg>
+				</button>
+				<span class="page-indicator">1 / 1</span>
+				<button class="base next-page page-btn" type="button" aria-label="Next page">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+						<polyline points="9 18 15 12 9 6" />
+					</svg>
+				</button>
+			</div>
 		</div>
 	</div>
 </div>

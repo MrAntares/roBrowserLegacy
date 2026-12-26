@@ -91,6 +91,7 @@ function _createOverlay() {
 				left: 0px;
 				width: 100%;
 				height: 100%;
+				background: rgba(6, 20, 38, 0.56);
 				z-index: 99;
 			}`;
 		document.head.appendChild(style);

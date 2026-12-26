@@ -1,735 +1,658 @@
-/* ── Design Tokens ── */
+/* ==========================================================================
+   Intro — MobileRAGNAPH 16:9 Twilight, Gold & Arcane Cyan Theme
+   ========================================================================== */
+
+:host {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
 #intro {
-	--gold: #e8b84b;
-	--gold-bright: #f5d47c;
-	--gold-dark: #9a7030;
-	--bg-void: #060810;
-	--bg-deep: #0b0f1e;
-	--bg-panel: #111827;
-	--bg-card: #151d2e;
-	--border-dim: rgba(232, 184, 75, 0.15);
-	--border-glow: rgba(232, 184, 75, 0.5);
-	--text-light: #e2e8f0;
-	--text-muted: #64748b;
-	--radius: 12px;
-	--radius-sm: 8px;
-}
-
-/* ── Reset ── */
-#intro *,
-#intro *::before,
-#intro *::after {
-	box-sizing: border-box;
-}
-#intro button {
-	cursor: pointer;
-	font-family: inherit;
-}
-#intro .clear {
-	clear: both;
-}
-
-/* ── Main container ── */
-#intro .intro {
-	width: 800px;
-	height: 600px;
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	margin-top: -300px;
-	margin-left: -400px;
+	position: fixed;
+	inset: 0;
+	width: 100vw;
+	height: 100vh;
+	margin: 0;
+	padding: 0;
 	overflow: hidden;
-	transform-origin: center center;
-	backface-visibility: hidden;
-	font-family: 'Inter', sans-serif;
-	/* Opt out of Common.css's font-size-adjust: this whole screen renders in Inter/Cinzel, whose
-	   x-height differs from Arial's — normalizing would rescale its headings (Cinzel ~+18%). All
-	   descendants inherit this reset, keeping the pre-normalization rendering. */
-	font-size-adjust: none;
-	color: var(--text-light);
+	background: #0b1126;
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+	color: #082f49;
+	user-select: none;
+	-webkit-user-select: none;
 }
 
-/* ── Canvas ── */
+#intro .intro {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	background: #0b1126;
+}
+
+/* Subtle bottom twilight vignette so UI pops without dimming the sky or logo */
+#intro .intro::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(
+		to top,
+		rgba(8, 47, 73, 0.38) 0%,
+		rgba(14, 116, 144, 0.12) 34%,
+		rgba(14, 116, 144, 0) 58%
+	);
+	pointer-events: none;
+	z-index: 2;
+}
+
+/* Background + particle canvas scaled cleanly to full viewport */
 #intro canvas {
 	position: absolute;
-	top: 0;
-	left: 0;
-	z-index: -1;
-}
-
-/* ── Hidden file input ── */
-#intro input[type='file'] {
-	visibility: hidden;
-	position: absolute;
-}
-
-/* ══════════════════════════════════════════  
-   RIBBON — top-right corner  
-   ══════════════════════════════════════════ */
-#intro .ribbon {
-	width: 200px;
-	height: 200px;
-	position: absolute;
-	top: 0;
-	right: 0;
-	overflow: hidden;
-	pointer-events: none;
-	z-index: 10;
-}
-#intro .ribbon span {
+	inset: 0;
+	width: 100% !important;
+	height: 100% !important;
 	display: block;
+	pointer-events: none;
+	z-index: 1;
+}
+
+/* Hide legacy elements if anything injects them */
+#intro .btn_about,
+#intro .ribbon {
+	display: none !important;
+}
+
+/* ── Bottom UI Stack (kept below the MobileRAGNAPH banner) ── */
+#intro .intro-bottom-stack {
 	position: absolute;
-	top: 60px;
-	right: -80px;
-	width: 300px;
-	text-align: center;
-	transform: rotate(45deg);
-	background: linear-gradient(to bottom, var(--gold-bright), var(--gold-dark));
-	color: var(--bg-void);
-	font-family: 'Cinzel', serif;
+	left: 50%;
+	bottom: clamp(18px, 5.5vh, 52px);
+	transform: translateX(-50%);
+	width: min(92vw, 410px);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 14px;
+	z-index: 5;
+}
+
+/* ── Client Installer Card ── */
+#intro .installer-panel {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+}
+
+#intro .installer-card {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 15px 18px;
+	border-radius: 16px;
+	background: linear-gradient(160deg, rgba(240, 249, 255, 0.78), rgba(252, 254, 255, 0.84));
+	border: 1px solid rgba(14, 165, 233, 0.59);
+	box-shadow:
+		0 14px 36px rgba(8, 47, 73, 0.22),
+		0 0 24px rgba(91, 228, 255, 0.14),
+		inset 0 1px 0 rgba(14, 165, 233, 0.25);
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+}
+
+#intro .installer-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: 6px;
+}
+
+#intro .installer-title {
+	font-family: 'Cinzel', 'Segoe UI', serif;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: #0369a1;
+	text-shadow:none;
+}
+
+#intro .installer-badge {
 	font-size: 10px;
 	font-weight: 700;
-	letter-spacing: 2px;
-	padding: 5px 0;
-	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-}
-
-/* ══════════════════════════════════════════  
-   BUTTON ABOUT  
-   ══════════════════════════════════════════ */
-#intro .btn_about {
-	position: absolute;
-	top: 12px;
-	left: 12px;
-	background: rgba(60, 9, 90, 0.8);
-	border: 1px solid var(--border-dim);
-	border-radius: var(--radius-sm);
-	color: var(--text-muted);
-	font-size: 20px;
-	width: 40px;
-	height: 40px;
-	line-height: 38px;
-	text-align: center;
-	z-index: 5;
-	transition:
-		color 0.3s,
-		border-color 0.3s,
-		transform 0.15s;
-	padding: 0;
-}
-#intro .btn_about:hover {
-	color: var(--gold);
-	border-color: var(--border-glow);
-	transform: scale(1.1);
-}
-
-/* ══════════════════════════════════════════  
-   BUTTON SETTINGS  
-   ══════════════════════════════════════════ */
-#intro .btn_settings {
-	position: absolute;
-	bottom: 12px;
-	right: 12px;
-	background: rgba(60, 9, 90, 0.8);
-	border: 1px solid var(--border-dim);
-	border-radius: var(--radius-sm);
-	color: var(--text-muted);
-	font-size: 28px;
-	width: 44px;
-	height: 44px;
-	line-height: 42px;
-	text-align: center;
-	z-index: 5;
-	transition:
-		color 0.3s,
-		border-color 0.3s,
-		transform 0.4s ease-out;
-	padding: 0;
-}
-#intro .btn_settings:hover {
-	color: var(--gold);
-	border-color: var(--border-glow);
-	transform: rotate(360deg);
-}
-
-/* ══════════════════════════════════════════  
-   DROP ZONE (replaces old .box)  
-   ══════════════════════════════════════════ */
-#intro .drop-zone {
-	position: absolute;
-	top: 300px;
-	left: 50%;
-	transform: translateX(-50%);
-	width: 320px;
-	border: 2px dashed rgba(232, 184, 75, 0.25);
-	border-radius: var(--radius);
-	padding: 30px 24px;
-	background: rgba(21, 29, 46, 0.6);
-	backdrop-filter: blur(10px);
-	transition:
-		border-color 0.3s,
-		box-shadow 0.3s,
-		background 0.3s;
-	cursor: pointer;
-	text-align: center;
-	z-index: 5;
-}
-#intro .drop-zone:hover,
-#intro .drop-zone.dragover {
-	border-color: rgba(232, 184, 75, 0.6);
-	box-shadow: 0 0 30px rgba(232, 184, 75, 0.12);
-	background: rgba(21, 29, 46, 0.8);
-}
-#intro .drop-zone-icon {
-	font-size: 36px;
-	margin-bottom: 8px;
-}
-#intro .drop-zone-text {
-	color: var(--text-muted);
-	font-size: 13px;
-	line-height: 1.6;
-}
-#intro .drop-zone-text strong {
-	color: var(--text-light);
-}
-
-/* ── File status message ── */
-#intro .msg {
-	position: absolute;
-	left: 50%;
-	transform: translateX(-50%);
-	text-align: center;
-	font-size: 14px;
-	color: var(--gold);
-	z-index: 6;
-	pointer-events: none;
-	text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	padding: 3px 10px;
+	border-radius: 999px;
+	background: rgba(14, 165, 233, 0.14);
+	border: 1px solid rgba(14, 165, 233, 0.60);
+	color: #0369a1;
 	white-space: nowrap;
 }
 
-/* ══════════════════════════════════════════  
-   BUTTON PLAY  
-   ══════════════════════════════════════════ */
-#intro .btn_play {
-	position: absolute;
-	top: 470px;
-	left: 50%;
-	transform: translateX(-50%);
+#intro .installer-badge.installed,
+#intro .installer-badge.is-ready {
+	background: rgba(91, 228, 255, 0.16);
+	border-color: rgba(91, 228, 255, 0.55);
+	color: #0284c7;
+}
+
+#intro .installer-badge.is-working {
+	background: rgba(56, 189, 248, 0.2);
+	border-color: rgba(91, 228, 255, 0.65);
+	color: #0284c7;
+}
+
+#intro .installer-badge.is-warn {
+	background: rgba(239, 68, 68, 0.18);
+	border-color: rgba(248, 113, 113, 0.55);
+	color: #dc2626;
+}
+
+#intro .installer-status {
+	font-size: 13px;
+	line-height: 1.4;
+	color: #0c4a6e;
+	margin-bottom: 12px;
+}
+
+/* ── Progress Bar (Arcane Cyan to Lantern Gold) ── */
+#intro .installer-progress {
+	margin-bottom: 12px;
+}
+
+#intro .installer-progress-track {
+	width: 100%;
+	height: 8px;
+	border-radius: 999px;
+	background: rgba(252, 254, 255, 0.97);
+	border: 1px solid rgba(91, 228, 255, 0.24);
+	overflow: hidden;
+	margin-bottom: 6px;
+}
+
+#intro .installer-progress-fill {
+	width: 0%;
+	height: 100%;
+	border-radius: 999px;
+	background: linear-gradient(90deg, #38bdf8 0%, #5be4ff 45%, #ffd166 100%);
+	box-shadow: 0 0 12px rgba(91, 228, 255, 0.55);
+	transition: width 0.2s ease-out;
+}
+
+#intro .installer-progress-meta {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+	font-size: 11px;
+	color: #3b6380;
+}
+
+/* ── Installer Action Buttons ── */
+#intro .installer-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+#intro .installer-actions button {
+	cursor: pointer;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 8px;
-	padding: 14px 44px;
-	font-family: 'Cinzel', serif;
-	font-size: 14px;
-	font-weight: 600;
-	letter-spacing: 0.1em;
+	border-radius: 10px;
+	padding: 8px 16px;
+	font-size: 12.5px;
+	font-weight: 700;
+	letter-spacing: 0.03em;
+	transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease, opacity 0.18s ease;
+}
+
+#intro .installer-actions button:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+	transform: none;
+}
+
+#intro .btn_install {
+	border: 1px solid rgba(14, 165, 233, 0.87);
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+	color: #ffffff;
+	box-shadow: 0 4px 14px rgba(245, 166, 35, 0.35);
+}
+
+#intro .btn_install:hover:not(:disabled) {
+	filter: brightness(1.07);
+	transform: translateY(-1px);
+	box-shadow: 0 6px 20px rgba(14, 165, 233, 0.42);
+}
+
+#intro .btn_cancel_install,
+#intro .btn_uninstall {
+	border: 1px solid rgba(148, 179, 235, 0.35);
+	background: rgba(224, 242, 254, 0.78);
+	color: #082f49;
+}
+
+#intro .btn_cancel_install:hover,
+#intro .btn_uninstall:hover {
+	background: rgba(239, 68, 68, 0.18);
+	border-color: rgba(248, 113, 113, 0.55);
+	color: #dc2626;
+}
+
+/* ── START NOW Primary CTA ── */
+#intro .btn_play {
+	cursor: pointer;
+	width: min(260px, 76vw);
+	padding: 13px 28px;
+	border-radius: 999px;
+	border: 2px solid #7dd3fc;
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+	color: #ffffff;
+	font-family: 'Cinzel', 'Segoe UI', serif;
+	font-size: 16px;
+	font-weight: 800;
+	letter-spacing: 0.12em;
 	text-transform: uppercase;
-	color: var(--bg-void);
-	background: linear-gradient(135deg, var(--gold-bright), var(--gold), var(--gold-dark));
-	border: none;
-	border-radius: var(--radius-sm);
-	z-index: 5;
-	transition:
-		transform 0.2s,
-		box-shadow 0.3s;
-	box-shadow: 0 4px 20px rgba(232, 184, 75, 0.3);
-}
-#intro .btn_play:hover {
-	transform: translateX(-50%) translateY(-2px);
-	box-shadow: 0 6px 30px rgba(232, 184, 75, 0.45);
-}
-#intro .btn_play:active {
-	transform: translateX(-50%) translateY(0);
-	box-shadow: 0 2px 10px rgba(232, 184, 75, 0.2);
+	box-shadow:
+		0 10px 28px rgba(8, 47, 73, 0.23),
+		0 0 22px rgba(14, 165, 233, 0.42),
+		inset 0 2px 0 rgba(255, 251, 230, 0.65);
+	transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease, opacity 0.2s ease;
 }
 
-/* ══════════════════════════════════════════  
-   OVERLAYS  
-   ══════════════════════════════════════════ */
+#intro .btn_play:hover:not(:disabled) {
+	filter: brightness(1.08);
+	transform: translateY(-2px);
+	box-shadow:
+		0 14px 32px rgba(8, 47, 73, 0.24),
+		0 0 30px rgba(14, 165, 233, 0.42),
+		inset 0 2px 0 rgba(255, 255, 255, 0.75);
+}
+
+#intro .btn_play:active:not(:disabled) {
+	transform: translateY(0);
+}
+
+#intro .btn_play:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+	filter: grayscale(0.25);
+}
+
+/* ── Settings Gear (Clean Bottom-Right Glass Button) ── */
+#intro .btn_settings {
+	position: absolute;
+	right: clamp(14px, 2.2vw, 26px);
+	bottom: clamp(14px, 2.4vh, 26px);
+	width: 44px;
+	height: 44px;
+	border-radius: 12px;
+	border: 1px solid rgba(14, 165, 233, 0.59);
+	background: rgba(240, 249, 255, 0.78);
+	color: #0369a1;
+	font-size: 20px;
+	line-height: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+	box-shadow: 0 8px 20px rgba(8, 47, 73, 0.20);
+	z-index: 6;
+	transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+#intro .btn_settings:hover {
+	transform: rotate(30deg) scale(1.05);
+	border-color: rgba(91, 228, 255, 0.7);
+	background: rgba(224, 242, 254, 0.98);
+	color: #0284c7;
+}
+
+/* ── Overlays (Loading & Settings) ── */
 #intro .overlay {
-	background: rgba(6, 8, 16, 0.92);
-	position: absolute;
-	z-index: 100;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	color: var(--text-light);
+	position: fixed;
+	inset: 0;
+	background: rgba(8, 47, 73, 0.44);
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 	opacity: 0;
-	display: none;
-	overflow-y: auto;
-	transition: opacity 0.2s ease;
+	transition: opacity 0.25s ease;
+	z-index: 20;
+	padding: 16px;
+	box-sizing: border-box;
 }
 
-/* ── Loading ── */
+/* Loading Spinner */
 #intro .loading-content {
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%);
-	text-align: center;
-	color: var(--gold, #e8b84b);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 14px;
 }
 
 #intro .loading-spinner {
 	width: 48px;
 	height: 48px;
-	margin: 0 auto 16px;
-	border: 4px solid rgba(232, 184, 75, 0.2);
-	border-top-color: var(--gold, #e8b84b);
 	border-radius: 50%;
-	animation: intro-spin 0.8s linear infinite;
+	border: 3px solid rgba(91, 228, 255, 0.2);
+	border-top-color: #ffcf5c;
+	border-right-color: #5be4ff;
+	animation: introSpin 0.9s linear infinite;
 }
 
-@keyframes intro-spin {
+#intro .loading-text {
+	margin: 0;
+	font-family: 'Cinzel', 'Segoe UI', serif;
+	font-size: 16px;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	color: #ffe399;
+}
+
+@keyframes introSpin {
 	to {
 		transform: rotate(360deg);
 	}
 }
 
-#intro .loading-content p {
-	font-family: 'Cinzel', serif;
-	font-size: 14px;
-	letter-spacing: 2px;
-	text-transform: uppercase;
-}
-
-#intro .loading-text {
-	font-family: 'Cinzel', serif;
-	font-size: 16px;
-	letter-spacing: 3px;
-	text-transform: uppercase;
-	color: var(--gold, #e8b84b);
-}
-
-#intro .loading-text span {
-	display: inline-block;
-	animation: intro-wave 1.2s ease-in-out infinite;
-	animation-delay: calc(var(--i) * 0.08s);
-}
-
-@keyframes intro-wave {
-	0%,
-	60%,
-	100% {
-		transform: translateY(0);
-	}
-	30% {
-		transform: translateY(-8px);
-	}
-}
-
-/* ── About overlay ── */
-#intro .about-content {
-	max-width: 480px;
-	margin: 0 auto;
-	padding: 60px 30px 30px;
-	text-align: center;
-}
-#intro .emblem-icon {
-	font-size: 48px;
-	margin-bottom: 12px;
-	display: block;
-}
-#intro .about-title,
-#intro .gold-title {
-	font-family: 'Cinzel', serif;
-	font-size: 24px;
-	font-weight: 700;
-	background: linear-gradient(135deg, var(--gold-bright), var(--gold), var(--gold-dark));
-	-webkit-background-clip: text;
-	-webkit-text-fill-color: transparent;
-	background-clip: text;
-	margin: 0 0 6px;
-}
-#intro .about-subtitle {
-	font-family: 'Cinzel', serif;
-	font-size: 12px;
-	font-weight: 400;
-	color: var(--text-muted);
-	letter-spacing: 0.08em;
-	margin: 0 0 20px;
-}
-
-/* Ornament divider */
-#intro .ornament {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	margin: 0 auto 24px;
-	max-width: 280px;
-}
-#intro .ornament-line {
-	flex: 1;
-	height: 1px;
-	background: linear-gradient(to right, transparent, var(--gold-dark));
-}
-#intro .ornament-line:last-child {
-	background: linear-gradient(to left, transparent, var(--gold-dark));
-}
-#intro .ornament-diamond {
-	width: 8px;
-	height: 8px;
-	background: var(--gold);
-	transform: rotate(45deg);
-	box-shadow: 0 0 8px var(--gold);
-	flex-shrink: 0;
-}
-#intro .ornament-dot {
-	width: 4px;
-	height: 4px;
-	background: var(--gold-dark);
-	border-radius: 50%;
-	flex-shrink: 0;
-}
-
-#intro .about-content .info {
-	margin: 0 auto 24px;
-	text-align: left;
-	font-size: 14px;
-}
-#intro .about-content .info td:first-child {
-	color: var(--text-muted);
-	padding-right: 12px;
-	white-space: nowrap;
-}
-#intro .about-content a {
-	color: var(--gold);
-	text-decoration: none;
-}
-#intro .about-content a:hover {
-	text-decoration: underline;
-	color: var(--gold-bright);
-}
-#intro .concept {
-	font-size: 13px;
-	text-align: justify;
-	line-height: 1.6;
-	color: var(--text-muted);
-}
-#intro .concept p {
-	margin: 0 0 10px;
-}
-#intro .hint {
-	margin-top: 24px;
-	font-size: 11px;
-	color: var(--text-muted);
-	opacity: 0.6;
-}
-
-/* ── Settings overlay ── */
+/* Settings Modal */
 #intro .settings-content {
-	max-width: 520px;
-	margin: 0 auto;
-	padding: 30px 30px 80px;
+	width: min(94vw, 540px);
+	max-height: 88vh;
+	overflow-y: auto;
+	padding: 22px 24px;
+	border-radius: 18px;
+	background: linear-gradient(165deg, rgba(252, 254, 255, 0.88), rgba(252, 254, 255, 0.88));
+	border: 1px solid rgba(14, 165, 233, 0.57);
+	box-shadow: 0 20px 50px rgba(8, 47, 73, 0.24);
+	color: #082f49;
+	box-sizing: border-box;
 }
+
 #intro .settings-title {
-	font-family: 'Cinzel', serif;
-	font-size: 22px;
-	font-weight: 700;
-	background: linear-gradient(135deg, var(--gold-bright), var(--gold), var(--gold-dark));
-	-webkit-background-clip: text;
-	-webkit-text-fill-color: transparent;
-	background-clip: text;
-	margin: 0 0 20px;
+	margin: 0 0 14px;
+	font-family: 'Cinzel', 'Segoe UI', serif;
+	font-size: 20px;
+	color: #0369a1;
 	text-align: center;
 }
 
-/* Section headers */
 #intro .section-header {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	margin: 20px 0 12px;
-}
-#intro .section-header span {
-	font-family: 'Cinzel', serif;
-	font-size: 13px;
-	font-weight: 600;
-	color: var(--gold);
+	margin: 14px 0 8px;
+	padding-bottom: 4px;
+	border-bottom: 1px solid rgba(91, 228, 255, 0.24);
+	font-size: 12px;
+	font-weight: 700;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	white-space: nowrap;
-}
-#intro .section-header::after {
-	content: '';
-	flex: 1;
-	height: 1px;
-	background: linear-gradient(to right, var(--border-dim), transparent);
+	color: #0284c7;
 }
 
-/* Tables */
-#intro .screen,
-#intro .sound {
+#intro .settings-content table {
 	width: 100%;
 	border-collapse: collapse;
-}
-#intro .screen td,
-#intro .sound td {
-	padding: 6px 4px;
 	font-size: 13px;
-	color: var(--text-light);
-	vertical-align: middle;
-}
-#intro .screen td:first-child,
-#intro .sound td:first-child {
-	width: 40%;
-	color: var(--text-muted);
 }
 
-/* Selects & inputs */
+#intro .settings-content td {
+	padding: 6px 4px;
+}
+
 #intro .settings-content select,
 #intro .settings-content input[type='text'] {
-	background: var(--bg-card);
-	border: 1px solid var(--border-dim);
-	border-radius: var(--radius-sm);
-	color: var(--text-light);
-	padding: 4px 8px;
-	font-size: 13px;
-	font-family: inherit;
-}
-#intro .settings-content select:focus,
-#intro .settings-content input[type='text']:focus {
-	border-color: var(--gold);
-	outline: none;
-}
-#intro .screensize {
-	width: 150px;
+	background: rgba(252, 254, 255, 0.97);
+	border: 1px solid rgba(148, 179, 235, 0.35);
+	border-radius: 8px;
+	color: #082f49;
+	padding: 5px 8px;
 }
 
-/* Range sliders */
-#intro input[type='range'] {
-	width: 150px;
-	accent-color: var(--gold);
-}
-
-/* Checkboxes */
-#intro .settings-content input[type='checkbox'] {
-	accent-color: var(--gold);
-}
-
-/* Quality result / volume result */
-#intro .quality_result,
-#intro .bgmvol_result,
-#intro .soundvol_result {
-	font-size: 12px;
-	color: var(--gold);
-	min-width: 40px;
-}
-
-/* Clean cache */
-#intro .clean {
-	display: none;
-	padding: 4px 10px;
-	background: var(--bg-card);
-	border: 1px solid var(--border-dim);
-	border-radius: var(--radius-sm);
-	color: var(--text-light);
-	font-size: 12px;
-	transition: border-color 0.2s;
-}
-#intro .clean:hover {
-	border-color: var(--gold);
-}
-#intro .clean-status {
-	color: var(--text-muted);
-	font-size: 12px;
-	margin-left: 8px;
-}
-
-/* ── Server list ── */
-#intro .serveredit dl {
-	margin: 0;
-}
-#intro .serveredit dt {
-	margin-bottom: 6px;
-}
-#intro .serveredit dd {
-	margin: 0 0 10px 0;
-}
-
-#intro .clientinfo {
-	background: transparent !important;
-	border: 1px solid transparent !important;
-	color: var(--gold) !important;
-	cursor: pointer;
-	text-decoration: underline;
-}
-#intro .clientinfo:focus {
-	cursor: text;
-	border: 1px solid var(--gold) !important;
-	background: var(--bg-card) !important;
-	color: var(--text-light) !important;
-	text-decoration: none;
-}
-
-#intro .settings-content span {
-	vertical-align: top;
-	margin-left: 5px;
-}
-
-/* Radio buttons */
-#intro input[type='radio'] {
-	margin: 0;
-	width: 15px;
-	height: 15px;
-	accent-color: var(--gold);
-	vertical-align: middle;
-	position: relative;
-	bottom: 1px;
-}
-
-/* Server container */
-#intro .servercontainer {
-	max-height: 70px;
-	overflow-y: auto;
-	overflow-x: hidden;
-	margin-top: 10px;
-	padding-right: 6px;
-}
-#intro .servercontainer::-webkit-scrollbar {
-	width: 6px;
-}
-#intro .servercontainer::-webkit-scrollbar-track {
-	background: var(--bg-void);
-	border-radius: 6px;
-}
-#intro .servercontainer::-webkit-scrollbar-thumb {
-	border-radius: 6px;
-	background: var(--gold-dark);
-}
-
-/* Server list table */
-#intro .serverlist {
-	border-collapse: collapse;
+#intro .settings-content input[type='range'] {
+	accent-color: #0284c7;
 	width: 100%;
 }
-#intro .serverlist td {
-	text-align: center;
-	height: 22px;
-	font-size: 12px;
-}
-#intro .serverlist thead td {
-	color: var(--gold-dark);
-	font-weight: bold;
-	font-size: 11px;
-}
-#intro .serverlist tbody tr:hover {
-	background: rgba(232, 184, 75, 0.06);
-}
-#intro .servers input {
-	background: transparent;
-	border: 1px solid transparent;
+
+#intro .settings-content button.clean,
+#intro .settings-content button.btn_add,
+#intro .settings-content button.btn_delete {
 	cursor: pointer;
-	color: var(--text-light);
-	text-align: center;
-	width: 100%;
-	font-size: 12px;
-	font-family: inherit;
-}
-#intro .servers input:focus {
-	cursor: text;
-	border: 1px solid var(--gold);
-	background: var(--bg-card);
-	color: var(--text-light);
-}
-
-/* Delete button */
-#intro .btn_delete {
-	width: 20px;
-	height: 20px;
-	background: rgba(239, 68, 68, 0.15);
-	border: 1px solid rgba(239, 68, 68, 0.3);
-	border-radius: 4px;
-	color: #ef4444;
-	font-size: 14px;
-	line-height: 18px;
-	text-align: center;
-	padding: 0;
-	transition: background 0.2s;
-}
-#intro .btn_delete:hover {
-	background: rgba(239, 68, 68, 0.3);
-}
-
-/* Add server button */
-#intro .settings .btn_add {
-	margin-top: 10px;
-	float: right;
-	padding: 5px 14px;
-	background: var(--bg-card);
-	border: 1px solid var(--border-dim);
-	border-radius: var(--radius-sm);
-	color: var(--text-light);
-	font-size: 12px;
-	transition: border-color 0.2s;
-}
-#intro .settings .btn_add:hover {
-	border-color: var(--gold);
-	color: var(--gold);
-}
-
-/* Save button */
-#intro .settings .btn_save {
-	display: block;
-	width: 200px;
-	margin: 24px auto 0;
-	padding: 12px 0;
-	font-family: 'Cinzel', serif;
-	font-size: 13px;
+	padding: 6px 12px;
+	border-radius: 8px;
+	border: 1px solid rgba(14, 165, 233, 0.55);
+	background: rgba(224, 242, 254, 0.98);
+	color: #0369a1;
 	font-weight: 600;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
-	color: var(--bg-void);
-	background: linear-gradient(135deg, var(--gold-bright), var(--gold), var(--gold-dark));
-	border: none;
-	border-radius: var(--radius-sm);
-	transition:
-		transform 0.2s,
-		box-shadow 0.3s;
-	box-shadow: 0 4px 20px rgba(232, 184, 75, 0.3);
-}
-#intro .settings .btn_save:hover {
-	transform: translateY(-2px);
-	box-shadow: 0 6px 30px rgba(232, 184, 75, 0.45);
-}
-#intro .settings .btn_save:active {
-	transform: translateY(0);
 }
 
-/* ── Aspect Ratio Fixes ── */
-#intro .drop-zone {
-	transform: translateX(-50%) scale(var(--cx, 1), var(--cy, 1));
+#intro .clean-status {
+	margin-left: 8px;
+	font-size: 12px;
+	color: #0284c7;
 }
-#intro .msg {
-	transform: translateX(-50%) scale(var(--cx, 1), var(--cy, 1));
+
+#intro .servercontainer {
+	max-height: 150px;
+	overflow-y: auto;
+	margin: 6px 0;
 }
+
+#intro .serverlist input {
+	width: 92%;
+	box-sizing: border-box;
+}
+
+#intro .btn_save {
+	display: block;
+	width: 100%;
+	margin-top: 18px;
+	padding: 11px 18px;
+	border-radius: 12px;
+	border: 1px solid #7dd3fc;
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+	color: #ffffff;
+	font-weight: 800;
+	letter-spacing: 0.08em;
+	cursor: pointer;
+}
+
+#intro .clear {
+	clear: both;
+}
+
+/* ── Short Landscape Mobile Screens ── */
+@media (max-height: 520px) {
+	#intro .intro-bottom-stack {
+		bottom: 12px;
+		gap: 8px;
+		width: min(86vw, 370px);
+	}
+	#intro .installer-card {
+		padding: 10px 14px;
+	}
+	#intro .installer-status {
+		margin-bottom: 8px;
+		font-size: 12px;
+	}
+	#intro .btn_play {
+		padding: 9px 22px;
+		font-size: 14px;
+	}
+}
+
+/* =========================================================================
+ * MobileRAGNAPH Light-Blue & White Intro Installer Polish
+ * ========================================================================= */
+#intro .installer-card {
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(232, 246, 255, 0.80)) !important;
+	border: 1.5px solid #7dd3fc !important;
+	box-shadow: 0 18px 42px rgba(8, 47, 73, 0.32) !important;
+	color: #082f49 !important;
+}
+#intro .installer-title {
+	color: #0369a1 !important;
+	text-shadow: none !important;
+	font-size: 14px !important;
+}
+#intro .installer-status {
+	color: #0c4a6e !important;
+	font-size: 13.5px !important;
+	font-weight: 600 !important;
+}
+#intro .installer-progress-track {
+	background: #dbeefe !important;
+	border: 1px solid #7dd3fc !important;
+	height: 10px !important;
+}
+#intro .installer-progress-fill {
+	background: linear-gradient(90deg, #0284c7 0%, #38bdf8 60%, #7dd3fc 100%) !important;
+}
+#intro .installer-progress-meta {
+	color: #0369a1 !important;
+	font-weight: 700 !important;
+}
+#intro .btn_install,
 #intro .btn_play {
-	transform: translateX(-50%) scale(var(--cx, 1), var(--cy, 1));
-}
-#intro .btn_play:hover {
-	transform: translateX(-50%) translateY(-2px) scale(var(--cx, 1), var(--cy, 1));
-}
-#intro .btn_play:active {
-	transform: translateX(-50%) translateY(0) scale(var(--cx, 1), var(--cy, 1));
-}
-#intro .btn_about {
-	transform: scale(var(--cx, 1), var(--cy, 1));
-}
-#intro .btn_about:hover {
-	transform: scale(calc(1.1 * var(--cx, 1)), calc(1.1 * var(--cy, 1)));
+	border: 2px solid #bae6fd !important;
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
+	color: #ffffff !important;
+	box-shadow: 0 10px 26px rgba(2, 132, 199, 0.42) !important;
 }
 #intro .btn_settings {
-	scale: var(--cx, 1) var(--cy, 1);
+	background: rgba(255, 255, 255, 0.82) !important;
+	border: 1.5px solid #38bdf8 !important;
+	color: #0284c7 !important;
 }
-#intro .btn_settings:hover {
-	scale: var(--cx, 1) var(--cy, 1);
+
+/* =========================================================================
+ * [v6.5] Compact Cached Pill & Clean Intro Polish
+ * ========================================================================= */
+#intro .cached-pill {
+	position: absolute;
+	top: clamp(12px, 2.2vh, 22px);
+	left: clamp(12px, 2.2vw, 24px);
+	z-index: 6;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 13px;
+	border-radius: 999px;
+	background: rgba(248, 252, 255, 0.84);
+	border: 1.5px solid rgba(56, 189, 248, 0.65);
+	box-shadow: 0 8px 22px rgba(8, 47, 73, 0.22);
+	color: #082f49;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	cursor: pointer;
+	transition: transform 0.15s ease, border-color 0.15s ease;
 }
-#intro .loading-content {
-	transform: translate(-50%, -50%) scale(var(--cx, 1), var(--cy, 1));
+#intro .cached-pill:hover {
+	transform: translateY(-1px);
+	border-color: #0284c7;
 }
-#intro .about-content,
-#intro .settings-content {
-	scale: var(--cx, 1) var(--cy, 1);
+#intro .cached-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #10b981;
+	box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
+	flex-shrink: 0;
 }
+#intro .cached-pill-text {
+	white-space: nowrap;
+}
+
+/* =========================================================================
+ * [v6.6] Safari Low-Memory / Anti-Crash Control Card
+ * ========================================================================= */
+#intro .safari-safe-card {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 10px 12px;
+	border-radius: 14px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.90), rgba(232, 246, 255, 0.88));
+	border: 1.5px solid rgba(56, 189, 248, 0.72);
+	box-shadow: 0 10px 24px rgba(8, 47, 73, 0.24);
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+#intro .safari-safe-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+#intro .safari-safe-title {
+	font-size: 12px;
+	font-weight: 800;
+	color: #0369a1;
+	letter-spacing: 0.02em;
+}
+
+#intro .safari-safe-badge {
+	font-size: 10px;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: rgba(16, 185, 129, 0.16);
+	border: 1px solid rgba(16, 185, 129, 0.55);
+	color: #047857;
+	white-space: nowrap;
+}
+
+#intro .safari-safe-chips {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 6px;
+}
+
+#intro .safe-chip {
+	appearance: none;
+	padding: 6px 8px;
+	border-radius: 9px;
+	border: 1.5px solid rgba(125, 211, 252, 0.75);
+	background: rgba(255, 255, 255, 0.88);
+	color: #475569;
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 700;
+	cursor: pointer;
+	text-align: center;
+	transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+#intro .safe-chip.is-on {
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+	border-color: #0284c7;
+	color: #ffffff;
+}
+
+#intro .safe-chip.is-on::before {
+	content: '✓ ';
+	font-weight: 900;
+}
+
+@media (max-height: 460px) {
+	#intro .safari-safe-card {
+		padding: 7px 10px;
+		gap: 5px;
+	}
+	#intro .safe-chip {
+		padding: 4px 6px;
+		font-size: 10.5px;
+	}
+}
+

@@ -3,6 +3,48 @@ import { lua } from 'DB/Loaders/LuaRuntime.js';
 import ItemTable from 'DB/Items/ItemTable.js';
 import RandomOption from 'DB/Items/ItemRandomOptionTable.js';
 import Client from 'Core/Client.js';
+import MemoryManager from 'Core/MemoryManager.js';
+
+function detectSafariClient() {
+	try {
+		if (typeof navigator === 'undefined') return false;
+		const ua = String(navigator.userAgent || '');
+		const platform = String(navigator.platform || '');
+		const maxTouch = typeof navigator.maxTouchPoints === 'number' ? navigator.maxTouchPoints : 0;
+		if (/MobileRAGNAPH-APK|Android/i.test(ua)) return false;
+		if (/iPhone|iPad|iPod/i.test(ua)) return true;
+		if ((platform === 'MacIntel' || /Macintosh/i.test(ua)) && maxTouch > 1) return true;
+		if (/Safari/i.test(ua) && /AppleWebKit/i.test(ua) && !/(Chrome|Chromium|Edg|Firefox|OPR|CriOS|FxiOS)/i.test(ua)) {
+			return true;
+		}
+		return false;
+	} catch (_e) {
+		return false;
+	}
+}
+
+const _isSafariClient = detectSafariClient();
+const _utf8Decoder = typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8') : null;
+
+function decodeUtf8Buffer(file) {
+	if (typeof file === 'string') return file;
+	const bytes = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+	if (_utf8Decoder) {
+		return _utf8Decoder.decode(bytes);
+	}
+	let out = '';
+	for (let i = 0; i < bytes.length; i++) {
+		out += String.fromCharCode(bytes[i]);
+	}
+	return out;
+}
+
+function releaseLuaGlobals(names) {
+	try {
+		const clearExpr = names.map(n => `${n} = nil`).join('; ');
+		lua.doStringSync(`${clearExpr}; collectgarbage("collect"); collectgarbage("collect")`);
+	} catch (_e) {}
+}
 
 const defaultItems = Object.fromEntries(Object.entries(ItemTable).map(([id, item]) => [id, { ...item }]));
 
@@ -23,6 +65,11 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 	const ItemDBNameTbl = {};
 	const ItemReformTable = { ReformInfo: {}, ReformItemList: {} };
 	const EnchantListTable = {};
+	let _descBaseDir = '';
+	let _descShardSize = 500;
+	const _descShardCache = new Map();
+	const _descShardInFlight = new Map();
+	const _maxDescShards = _isSafariClient ? 6 : 30;
 	const unknownItem = {
 		unidentifiedDisplayName: 'Unknown Item',
 		unidentifiedResourceName: '\xbb\xe7\xb0\xfa',
@@ -52,138 +99,243 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 			EnchantListTable
 		])
 			clearTable(table);
+		_descShardCache.clear();
+		_descShardInFlight.clear();
+		_descBaseDir = '';
 	}
-	function loadItemInfo(filename, callback, onEnd) {
-		const loadPromise = new Promise((resolve, reject) => {
-			Client.loadFile(filename, resolve, reject);
+	function tryLoadItemInfoJson(filename) {
+		const coreFilename = /\.(lub|lua)$/i.test(filename)
+			? filename.replace(/\.(lub|lua)$/i, '_core.json')
+			: `${filename}_core.json`;
+		const slashIdx = Math.max(filename.lastIndexOf('/'), filename.lastIndexOf('\\'));
+		const dirPrefix = slashIdx >= 0 ? filename.slice(0, slashIdx + 1) : '';
+		const descDir = `${dirPrefix}itemdesc`;
+
+		return new Promise(resolve => {
+			Client.loadFile(
+				coreFilename,
+				file => {
+					try {
+						if (!file) {
+							resolve(false);
+							return;
+						}
+						const parsed = JSON.parse(decodeUtf8Buffer(file));
+						if (!parsed || !parsed.items || typeof parsed.items !== 'object') {
+							resolve(false);
+							return;
+						}
+
+						_descBaseDir = descDir;
+						_descShardSize = Number(parsed.shardSize) || 500;
+						const items = parsed.items;
+						const ids = Object.keys(items);
+
+						for (let i = 0; i < ids.length; ++i) {
+							const id = ids[i];
+							const row = items[id];
+							if (!Array.isArray(row)) continue;
+
+							const iName = row[0] || '';
+							const iRes = row[1] || '';
+							const uName = row[2] || iName;
+							const uRes = row[3] || iRes;
+							const slotCount = row[4] || 0;
+							const ClassNum = row[5] || 0;
+							const EffectID = row.length > 6 ? row[6] : null;
+							const costume = row.length > 7 && row[7] !== null ? !!row[7] : null;
+							const PackageID = row.length > 8 ? row[8] : null;
+							const existing = typeof ItemTable[id] === 'object' && ItemTable[id] ? ItemTable[id] : null;
+
+							ItemTable[id] = {
+								...(existing || {}),
+								unidentifiedDisplayName: uName,
+								unidentifiedResourceName: uRes,
+								identifiedDisplayName: iName,
+								identifiedResourceName: iRes,
+								unidentifiedDescriptionName: '',
+								identifiedDescriptionName: '',
+								EffectID,
+								costume,
+								PackageID,
+								slotCount,
+								ClassNum,
+								prefixName: (existing && existing.prefixName) || '',
+								isPostfix: !!(existing && existing.isPostfix),
+								processitemlist:
+									existing && Array.isArray(existing.processitemlist)
+										? existing.processitemlist.join('\n')
+										: (existing && existing.processitemlist) || '',
+								_lazyDesc: true,
+								_decoded: true
+							};
+						}
+
+						MemoryManager.remove(null, coreFilename);
+						console.log(`[loadItemInfo] Loaded ${ids.length} items from low-RAM JSON (${coreFilename})`);
+						resolve(true);
+					} catch (err) {
+						console.warn('[loadItemInfo] JSON fast-path failed, falling back to Lua:', err);
+						MemoryManager.remove(null, coreFilename);
+						resolve(false);
+					}
+				},
+				() => resolve(false)
+			);
 		});
+	}
 
-		loadPromise
-			.then(async file => {
-				let wasSuccessful = false;
-				try {
-					console.log('Loading file "' + filename + '"...');
-					// check if file is ArrayBuffer and convert to Uint8Array if necessary
-					const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
-					// get context, a proxy. It will be used to interact with lua conveniently
-					const ctx = lua.ctx;
-					const userCharpage = resolveUserCharpage();
+	function loadItemInfo(filename, callback, onEnd) {
+		tryLoadItemInfoJson(filename).then(loadedJson => {
+			if (loadedJson) {
+				if (typeof onEnd === 'function') {
+					onEnd(true);
+				}
+				return;
+			}
 
-					// create itemInfo required functions in context
-					ctx.AddItem = (
-						ItemID,
-						unidentifiedDisplayName,
-						unidentifiedResourceName,
-						identifiedDisplayName,
-						identifiedResourceName,
-						slotCount,
-						ClassNum
-					) => {
-						ItemTable[ItemID] = {
-							...(typeof ItemTable[ItemID] === 'object' && ItemTable[ItemID]),
-							unidentifiedDisplayName: userStringDecoder.decode(unidentifiedDisplayName, userCharpage),
-							unidentifiedResourceName: userStringDecoder.decode(unidentifiedResourceName),
-							identifiedDisplayName: userStringDecoder.decode(identifiedDisplayName, userCharpage),
-							identifiedResourceName: userStringDecoder.decode(identifiedResourceName),
-							unidentifiedDescriptionName: [],
-							identifiedDescriptionName: [],
-							EffectID: null,
-							costume: null,
-							PackageID: null,
-							slotCount: slotCount,
-							ClassNum: ClassNum
+			const loadPromise = new Promise((resolve, reject) => {
+				Client.loadFile(filename, resolve, reject);
+			});
+
+			loadPromise
+				.then(async file => {
+					let wasSuccessful = false;
+					try {
+						console.log('Loading file "' + filename + '"...');
+						// check if file is ArrayBuffer and convert to Uint8Array if necessary
+						const buffer = file instanceof ArrayBuffer ? new Uint8Array(file) : file;
+						// get context, a proxy. It will be used to interact with lua conveniently
+						const ctx = lua.ctx;
+						const userCharpage = resolveUserCharpage();
+						const skipDescriptions = _isSafariClient;
+
+						// create itemInfo required functions in context
+						ctx.AddItem = (
+							ItemID,
+							unidentifiedDisplayName,
+							unidentifiedResourceName,
+							identifiedDisplayName,
+							identifiedResourceName,
+							slotCount,
+							ClassNum
+						) => {
+							ItemTable[ItemID] = {
+								...(typeof ItemTable[ItemID] === 'object' && ItemTable[ItemID]),
+								unidentifiedDisplayName: userStringDecoder.decode(unidentifiedDisplayName, userCharpage),
+								unidentifiedResourceName: userStringDecoder.decode(unidentifiedResourceName),
+								identifiedDisplayName: userStringDecoder.decode(identifiedDisplayName, userCharpage),
+								identifiedResourceName: userStringDecoder.decode(identifiedResourceName),
+								unidentifiedDescriptionName: skipDescriptions ? '' : [],
+								identifiedDescriptionName: skipDescriptions ? '' : [],
+								EffectID: null,
+								costume: null,
+								PackageID: null,
+								slotCount: slotCount,
+								ClassNum: ClassNum
+							};
+							return 1;
 						};
-						return 1;
-					};
-					ctx.AddItemUnidentifiedDesc = (ItemID, v) => {
-						ItemTable[ItemID].unidentifiedDescriptionName.push(userStringDecoder.decode(v, userCharpage));
-						return 1;
-					};
-					ctx.AddItemIdentifiedDesc = (ItemID, v) => {
-						ItemTable[ItemID].identifiedDescriptionName.push(userStringDecoder.decode(v, userCharpage));
-						return 1;
-					};
-					ctx.AddItemEffectInfo = (ItemID, EffectID) => {
-						ItemTable[ItemID].EffectID = EffectID;
-						return 1;
-					};
-					ctx.AddItemIsCostume = (ItemID, costume) => {
-						ItemTable[ItemID].costume = costume;
-						return 1;
-					};
-					ctx.AddItemPackageID = (ItemID, PackageID) => {
-						ItemTable[ItemID].PackageID = PackageID;
-						return 1;
-					};
-					// mount file
-					lua.mountFile(filename, buffer);
-					// execute file
-					await lua.doFile(filename);
-					// create and execute our own main function
-					// this is necessary because some servers has main function on itemInfo.lub and others load it from itemInfo_f.lub
-					// doing this way we avoid to have to load the other file
-					// on my tests dont care if the main() is on itemInfo.lub or itemInfo_f.lub the content is always the same
-					lua.doStringSync(`
-						function main_item()
-							_processedItems = _processedItems or {} 
-							for ItemID, DESC in pairs(tbl) do
-								if not _processedItems[ItemID] and #DESC.identifiedDescriptionName > 0 then
-									_processedItems[ItemID] = true 
-									result, msg = AddItem(ItemID, DESC.unidentifiedDisplayName, DESC.unidentifiedResourceName, DESC.identifiedDisplayName, DESC.identifiedResourceName, DESC.slotCount, DESC.ClassNum)
-									if not result then
-										return false, msg
-									end
-									for k, v in pairs(DESC.unidentifiedDescriptionName) do
-										result, msg = AddItemUnidentifiedDesc(ItemID, v)
+						ctx.AddItemUnidentifiedDesc = (ItemID, v) => {
+							if (!skipDescriptions) {
+								ItemTable[ItemID].unidentifiedDescriptionName.push(
+									userStringDecoder.decode(v, userCharpage)
+								);
+							}
+							return 1;
+						};
+						ctx.AddItemIdentifiedDesc = (ItemID, v) => {
+							if (!skipDescriptions) {
+								ItemTable[ItemID].identifiedDescriptionName.push(
+									userStringDecoder.decode(v, userCharpage)
+								);
+							}
+							return 1;
+						};
+						ctx.AddItemEffectInfo = (ItemID, EffectID) => {
+							ItemTable[ItemID].EffectID = EffectID;
+							return 1;
+						};
+						ctx.AddItemIsCostume = (ItemID, costume) => {
+							ItemTable[ItemID].costume = costume;
+							return 1;
+						};
+						ctx.AddItemPackageID = (ItemID, PackageID) => {
+							ItemTable[ItemID].PackageID = PackageID;
+							return 1;
+						};
+						// mount file
+						lua.mountFile(filename, buffer);
+						// execute file
+						await lua.doFile(filename);
+						lua.doStringSync(`
+							function main_item()
+								_processedItems = _processedItems or {}
+								local skipDesc = ${skipDescriptions ? 'true' : 'false'}
+								for ItemID, DESC in pairs(tbl) do
+									if not _processedItems[ItemID] and DESC.identifiedDescriptionName and #DESC.identifiedDescriptionName > 0 then
+										_processedItems[ItemID] = true
+										result, msg = AddItem(ItemID, DESC.unidentifiedDisplayName, DESC.unidentifiedResourceName, DESC.identifiedDisplayName, DESC.identifiedResourceName, DESC.slotCount, DESC.ClassNum)
 										if not result then
 											return false, msg
 										end
-									end
-									for k, v in pairs(DESC.identifiedDescriptionName) do
-										result, msg = AddItemIdentifiedDesc(ItemID, v)
-										if not result then
-											return false, msg
+										if not skipDesc then
+											for k, v in pairs(DESC.unidentifiedDescriptionName) do
+												result, msg = AddItemUnidentifiedDesc(ItemID, v)
+												if not result then
+													return false, msg
+												end
+											end
+											for k, v in pairs(DESC.identifiedDescriptionName) do
+												result, msg = AddItemIdentifiedDesc(ItemID, v)
+												if not result then
+													return false, msg
+												end
+											end
 										end
-									end
-									if nil ~= DESC.EffectID then
-										result, msg = AddItemEffectInfo(ItemID, DESC.EffectID)
-										if not result then
-											return false, msg
+										if nil ~= DESC.EffectID then
+											result, msg = AddItemEffectInfo(ItemID, DESC.EffectID)
+											if not result then
+												return false, msg
+											end
 										end
-									end
-									if nil ~= DESC.costume then
-										result, msg = AddItemIsCostume(ItemID, DESC.costume)
-										if not result then
-											return false, msg
+										if nil ~= DESC.costume then
+											result, msg = AddItemIsCostume(ItemID, DESC.costume)
+											if not result then
+												return false, msg
+											end
 										end
-									end
-									if nil ~= DESC.PackageID then
-										result, msg = AddItemPackageID(ItemID, DESC.PackageID)
-										if not result then
-											return false, msg
+										if nil ~= DESC.PackageID then
+											result, msg = AddItemPackageID(ItemID, DESC.PackageID)
+											if not result then
+												return false, msg
+											end
 										end
 									end
 								end
+								return true, "good"
 							end
-							return true, "good"
-							end
-						main_item()
+							main_item()
 						`);
-					wasSuccessful = true;
-				} catch (error) {
-					console.error('[loadItemInfo] Error: ', error);
-				} finally {
-					// release file from memmory
-					lua.unmountFile(filename);
-					// call onEnd
-					onEnd(wasSuccessful);
-				}
-			})
-			.catch(error => {
-				if (typeof onEnd === 'function') {
-					onEnd(false);
-				}
-			});
+						wasSuccessful = true;
+					} catch (error) {
+						console.error('[loadItemInfo] Error: ', error);
+					} finally {
+						// Release mounted file, Lua VM global tables (~250-400 MiB!), and MemoryManager raw buffer
+						lua.unmountFile(filename);
+						releaseLuaGlobals(['tbl', '_processedItems', 'main_item']);
+						MemoryManager.remove(null, filename);
+						if (typeof onEnd === 'function') {
+							onEnd(wasSuccessful);
+						}
+					}
+				})
+				.catch(() => {
+					if (typeof onEnd === 'function') {
+						onEnd(false);
+					}
+				});
+		});
 	}
 
 	function loadLaphineSysFile(filename, callback, onEnd) {
@@ -264,8 +416,10 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 				} catch (error) {
 					console.error('[loadLaphineSysFile] Error: ', error);
 				} finally {
-					// release file from memmory
+					// release file from memory & Lua VM
 					lua.unmountFile('lapineddukddakbox.lub');
+					releaseLuaGlobals(['tblLapineDdukddakBox', 'main_laphynesys']);
+					MemoryManager.remove(null, filename);
 					// call onEnd
 					onEnd();
 				}
@@ -356,8 +510,10 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 				} catch (error) {
 					console.error('[loadLaphineUpgFile] Error: ', error);
 				} finally {
-					// release file from memmory
+					// release file from memory & Lua VM
 					lua.unmountFile('lapineupgradebox.lub');
+					releaseLuaGlobals(['tblLapineUpgradeBox', 'main_laphyneupg']);
+					MemoryManager.remove(null, filename);
 					// call onEnd
 					onEnd();
 				}
@@ -408,8 +564,10 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 				} catch (error) {
 					console.error('[loadItemDBTable] Error: ', error);
 				} finally {
-					// release file from memmory
+					// release file from memory & Lua VM
 					lua.unmountFile('ItemDBNameTbl.lub');
+					releaseLuaGlobals(['ItemDBNameTbl', 'main_itemDBTable']);
+					MemoryManager.remove(null, filename);
 					// call onEnd
 					onEnd();
 				}
@@ -548,8 +706,10 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 				} catch (error) {
 					console.error('[loadItemReformFile] Error: ', error);
 				} finally {
-					// release file from memmory
+					// release file from memory & Lua VM
 					lua.unmountFile('ItemReformSystem.lub');
+					releaseLuaGlobals(['ReformInfo', 'ReformItemList', 'main_itemReform']);
+					MemoryManager.remove(null, filename);
 					// call onEnd
 					onEnd();
 				}
@@ -880,6 +1040,9 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 							} finally {
 								lua.unmountFile('EnchantList.lub');
 								lua.unmountFile('EnchantList_f.lub');
+								releaseLuaGlobals(['Table', 'main_enchantlist']);
+								MemoryManager.remove(null, listFile);
+								MemoryManager.remove(null, defFile);
 								onEnd();
 							}
 						},
@@ -924,6 +1087,81 @@ export function createItemDatabase(DB, getUserCharpage, MsgStringTable) {
 			}
 
 			return item;
+		}
+
+		static loadItemDescription(itemid, isIdentified = true) {
+			const item = ItemDatabase.getItemInfo(itemid);
+			if (!item || !item._lazyDesc || !_descBaseDir) {
+				const fallback = isIdentified
+					? item.identifiedDescriptionName || ''
+					: item.unidentifiedDescriptionName || '';
+				return Promise.resolve(fallback);
+			}
+
+			const numericId = Number(itemid);
+			if (!Number.isFinite(numericId)) {
+				return Promise.resolve('');
+			}
+			const shardId = Math.floor(numericId / _descShardSize);
+
+			const pickDesc = shardData => {
+				if (!shardData) return '';
+				const pair = shardData[String(numericId)];
+				if (!pair) return '';
+				if (Array.isArray(pair)) {
+					if (isIdentified) return pair[0] || '';
+					return pair.length > 1 && pair[1] ? pair[1] : pair[0] || '';
+				}
+				return String(pair);
+			};
+
+			if (_descShardCache.has(shardId)) {
+				const cached = _descShardCache.get(shardId);
+				// Refresh LRU position
+				_descShardCache.delete(shardId);
+				_descShardCache.set(shardId, cached);
+				return Promise.resolve(pickDesc(cached));
+			}
+
+			if (_descShardInFlight.has(shardId)) {
+				return _descShardInFlight.get(shardId).then(pickDesc);
+			}
+
+			const shardPath = `${_descBaseDir}/${shardId}.json`;
+			const reqPromise = new Promise(resolve => {
+				Client.loadFile(
+					shardPath,
+					file => {
+						let parsed = null;
+						try {
+							if (file) {
+								parsed = JSON.parse(decodeUtf8Buffer(file));
+							}
+						} catch (_e) {
+							parsed = null;
+						} finally {
+							MemoryManager.remove(null, shardPath);
+						}
+						if (parsed) {
+							while (_descShardCache.size >= _maxDescShards) {
+								const oldestKey = _descShardCache.keys().next().value;
+								_descShardCache.delete(oldestKey);
+							}
+							_descShardCache.set(shardId, parsed);
+						}
+						_descShardInFlight.delete(shardId);
+						resolve(parsed);
+					},
+					() => {
+						MemoryManager.remove(null, shardPath);
+						_descShardInFlight.delete(shardId);
+						resolve(null);
+					}
+				);
+			});
+
+			_descShardInFlight.set(shardId, reqPromise);
+			return reqPromise.then(pickDesc);
 		}
 
 		static getItemPath(itemid, identify) {

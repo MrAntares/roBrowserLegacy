@@ -416,6 +416,13 @@ export default function NPCEngine() {
 	Network.hookPacket(PACKET.ZC.PROGRESS_CANCEL, onProgressBarStop);
 	Network.hookPacket(PACKET.ZC.SOUND, onSound);
 	Network.hookPacket(PACKET.ZC.PLAY_NPC_BGM, onBGM);
+	if (PACKET.ZC.PLAY_NPC_BGM2) {
+	Network.hookPacket(PACKET.ZC.PLAY_NPC_BGM2, pkt => {
+		if (pkt.Bgm) {
+			onBGM(pkt);
+		}
+	});
+}
 	Network.hookPacket(PACKET.ZC.CLOSE_SCRIPT, onCloseScript);
 	Network.hookPacket(PACKET.ZC.DYNAMICNPC_CREATE_RESULT, onDynamicNPCCreateRequest);
 }

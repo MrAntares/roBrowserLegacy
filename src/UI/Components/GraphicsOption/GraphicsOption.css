@@ -5,100 +5,570 @@
 	height: auto;
 }
 
-#GraphicsOption {
-	width: auto;
-	height: auto;
-	background: white;
-	border-radius: 2px;
+#GraphicsOption,
+#GraphicsOption * {
+	box-sizing: border-box;
 }
 
+/* 1. Main Wrapper - Transparent Dark Glass (matches InventoryV3) */
+#GraphicsOption {
+	width: min(410px, 92vw);
+	background-color: rgba(224, 242, 254, 0.82) !important;
+	background-image: none !important;
+	border: 1px solid rgba(14, 165, 233, 0.34);
+	border-radius: 14px;
+	box-shadow: 0 8px 24px rgba(8, 47, 73, 0.15);
+	color: #082f49;
+	font-family: 'Inter', 'Segoe UI', sans-serif;
+	font-size: 12px;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	user-select: none;
+}
+
+/* 2. Dark-Glass Titlebar */
 #GraphicsOption .titlebar {
 	width: 100%;
-	height: 17px;
-	background-color: white;
-	background-repeat: repeat-x;
-	border-radius: 3px 3px 0px 0px;
+	height: 32px;
+	background: rgba(224, 242, 254, 0.82);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.28);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 10px;
+	cursor: grab;
+	touch-action: none;
 }
-#GraphicsOption .titlebar .base {
-	width: 11px;
-	height: 11px;
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
-	vertical-align: middle;
+
+#GraphicsOption .titlebar:active {
+	cursor: grabbing;
 }
+
+#GraphicsOption .title-left {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+#GraphicsOption .title-icon {
+	color: #0369a1;
+	font-size: 13px;
+	line-height: 1;
+	text-shadow:none;
+}
+
 #GraphicsOption .titlebar .text {
-	text-shadow: 1px 1px white;
-	vertical-align: -2px;
+	font-weight: 800;
+	font-size: 12px;
+	color: #0369a1;
+	text-shadow:none;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
 	white-space: nowrap;
-	/* chrome bug */
-	display: inline-block;
-	white-space: nowrap;
-	height: 13px;
 }
 
-#GraphicsOption .titlebar .left {
-	margin-left: 3px;
-	float: left;
-}
-#GraphicsOption .titlebar .right {
-	float: right;
-	margin-right: 3px;
-}
-#GraphicsOption .titlebar .clear {
-	clear: both;
+#GraphicsOption .titlebar .close {
+	appearance: none;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.34);
+	color: #082f49;
+	width: 21px;
+	height: 21px;
+	border-radius: 6px;
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: all 0.15s ease;
 }
 
-#GraphicsOption .panel {
-	padding-left: 5px;
-	padding-right: 5px;
+#GraphicsOption .titlebar .close:hover {
+	background: #ef4444;
+	border-color: #f87171;
+	color: #ffffff;
+}
+
+/* 3. Top Folder Tabs (matches InventoryV3 .modern-tabs) */
+#GraphicsOption .tabs-container {
+	width: 100%;
+	background: rgba(224, 242, 254, 0.82);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.28);
+	padding: 4px 6px 0 6px;
+}
+
+#GraphicsOption .tabs {
+	display: flex;
+	width: 100%;
+	gap: 4px;
 }
 
 #GraphicsOption .tab-button {
-	width: 80px;
-	height: 100%;
-	color: #42454a;
-	border: 1px solid #c9c3ba;
+	appearance: none;
+	flex: 1;
+	height: 26px;
+	background: transparent;
+	border: 1px solid transparent;
 	border-bottom: none;
-	text-decoration: none;
-	display: inline-block;
-	vertical-align: bottom;
-	border-radius: 3px 3px 0 0;
-	text-align: center;
-	background: #f0f0f0;
+	border-radius: 7px 7px 0 0;
+	color: rgba(8, 47, 73, 0.72);
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 700;
 	cursor: pointer;
+	transition: all 0.15s ease;
+}
+
+#GraphicsOption .tab-button:hover {
+	color: #082f49;
+	background: rgba(224, 242, 254, 0.82);
 }
 
 #GraphicsOption .tab-button.selected {
-	color: #000;
-	font-weight: bold;
-	border-bottom: 1px solid white;
-	position: relative;
-	z-index: 100;
-	background-color: white;
+	color: #0369a1;
+	background: rgba(240, 249, 255, 0.83);
+	border-color: rgba(14, 165, 233, 0.60);
+	font-weight: 800;
+}
+
+/* 4. Recessed Scrollable Content Container */
+#GraphicsOption .panel {
+	margin: 6px;
+	padding: 8px;
+	background: rgba(224, 242, 254, 0.82);
+	border-radius: 10px;
+	border: 1px solid rgba(14, 165, 233, 0.26);
+	max-height: min(64vh, 440px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	-webkit-overflow-scrolling: touch;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(14, 165, 233, 0.65) transparent;
+}
+
+#GraphicsOption .panel::-webkit-scrollbar {
+	width: 5px;
+}
+#GraphicsOption .panel::-webkit-scrollbar-track {
+	background: transparent;
+}
+#GraphicsOption .panel::-webkit-scrollbar-thumb {
+	background: rgba(14, 165, 233, 0.26);
+	border-radius: 3px;
 }
 
 #GraphicsOption .tab-content {
 	display: none;
+	flex-direction: column;
+	gap: 7px;
 }
 
 #GraphicsOption .tab-content.selected {
-	display: block;
+	display: flex;
 }
 
-#GraphicsOption .content {
-	display: none;
+/* 5. Presets & Setting Cards (matches InventoryV3 slots) */
+#GraphicsOption .preset-bar,
+#GraphicsOption .setting-card {
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+	padding: 9px 10px;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.30);
+	border-radius: 8px;
+	box-shadow: inset 0 1px 2px rgba(8, 47, 73, 0.13);
+	transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-#GraphicsOption .content.selected {
-	display: block;
+#GraphicsOption .setting-card:hover {
+	border-color: rgba(14, 165, 233, 0.60);
+}
+
+#GraphicsOption .highlight-card {
+	border-color: rgba(14, 165, 233, 0.60);
+	background: rgba(240, 249, 255, 0.83);
+}
+
+#GraphicsOption .preset-label,
+#GraphicsOption .section-heading {
+	font-size: 10px;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.6px;
+	color: #0369a1;
+	text-shadow:none;
+}
+
+#GraphicsOption .section-heading {
+	margin: 3px 2px -2px;
+}
+
+#GraphicsOption .preset-buttons {
+	display: flex;
+	gap: 5px;
+}
+
+#GraphicsOption .preset-btn {
+	appearance: none;
+	flex: 1;
+	height: 26px;
+	padding: 0 6px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.32);
+	border-radius: 6px;
+	color: #082f49;
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: all 0.15s ease;
+}
+
+#GraphicsOption .preset-btn:hover {
+	border-color: #0ea5e9;
+	background: rgba(224, 242, 254, 0.82);
+	color: #0369a1;
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.25);
+}
+
+#GraphicsOption .preset-btn.active {
+	background: rgba(240, 249, 255, 0.83);
+	border-color: #0ea5e9;
+	color: #0369a1;
+	box-shadow: inset 0 0 6px rgba(14, 165, 233, 0.35);
+}
+
+/* Grid & Typography */
+#GraphicsOption .two-col {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+}
+
+#GraphicsOption .setting-header,
+#GraphicsOption .slider-label {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+#GraphicsOption .slider-label {
+	font-size: 11px;
+	font-weight: 600;
+	color: rgba(8, 47, 73, 0.75);
+}
+
+#GraphicsOption .setting-title {
+	font-size: 12px;
+	font-weight: 700;
+	color: #082f49;
+	text-shadow:none;
+}
+
+#GraphicsOption .setting-hint {
+	font-size: 10.5px;
+	color: rgba(8, 47, 73, 0.62);
+	line-height: 1.3;
+}
+
+#GraphicsOption .field-group {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+
+#GraphicsOption .row-divider {
+	height: 1px;
+	background: rgba(14, 165, 233, 0.12);
+	margin: 1px 0;
+}
+
+/* Value Badge (matches InventoryV3 .amount badge) */
+#GraphicsOption .value-badge {
+	display: inline-block;
+	min-width: 34px;
+	padding: 1px 5px;
+	text-align: center;
+	font-size: 10px;
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+	color: #082f49;
+	background: rgba(252, 254, 255, 0.84);
+	border: 1px solid rgba(14, 165, 233, 0.70);
+	border-radius: 4px;
+}
+
+/* Toggle Rows & Custom Switch */
+#GraphicsOption .toggle-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	cursor: pointer;
+}
+
+#GraphicsOption .toggle-info {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+}
+
+#GraphicsOption .switch {
+	position: relative;
+	display: inline-flex;
+	flex-shrink: 0;
+	width: 34px;
+	height: 19px;
+}
+
+#GraphicsOption .switch input {
+	position: absolute;
+	opacity: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	cursor: pointer;
+	z-index: 2;
+}
+
+#GraphicsOption .switch-track {
+	width: 100%;
+	height: 100%;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.34);
+	border-radius: 999px;
+	transition: all 0.15s ease;
+	position: relative;
+}
+
+#GraphicsOption .switch-track::after {
+	content: '';
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 13px;
+	height: 13px;
+	border-radius: 50%;
+	background: #7dd3fc;
+	transition: transform 0.15s ease, background 0.15s ease;
+}
+
+#GraphicsOption .switch input:checked + .switch-track {
+	background: rgba(14, 165, 233, 0.26);
+	border-color: #0ea5e9;
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.35);
+}
+
+#GraphicsOption .switch input:checked + .switch-track::after {
+	transform: translateX(15px);
+	background: #0284c7;
+}
+
+/* Select Dropdowns */
+#GraphicsOption .select-input {
+	width: 100%;
+	height: 29px;
+	padding: 0 8px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.32);
+	border-radius: 6px;
+	color: #082f49;
+	font-family: inherit;
+	font-size: 11.5px;
+	font-weight: 600;
+	outline: none;
+	cursor: pointer;
+	transition: border-color 0.15s ease;
+}
+
+#GraphicsOption .select-input.compact {
+	width: auto;
+	min-width: 120px;
+	height: 26px;
+	font-size: 11px;
+}
+
+#GraphicsOption .select-input:hover,
+#GraphicsOption .select-input:focus {
+	border-color: #0ea5e9;
+}
+
+#GraphicsOption .select-input option {
+	background: #f0f9ff;
+	color: #082f49;
+}
+
+/* Range Sliders */
+#GraphicsOption .range-slider {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 100%;
+	height: 5px;
+	border-radius: 999px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.30);
+	outline: none;
+	cursor: pointer;
+	margin: 3px 0 1px;
+}
+
+#GraphicsOption .range-slider::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: #0284c7;
+	border: 1.5px solid #ffffff;
+	box-shadow: 0 0 6px rgba(14, 165, 233, 0.42);
+	cursor: pointer;
+	transition: transform 0.12s ease;
+}
+
+#GraphicsOption .range-slider::-webkit-slider-thumb:hover {
+	transform: scale(1.12);
+}
+
+#GraphicsOption .range-slider::-moz-range-thumb {
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: #0284c7;
+	border: 1.5px solid #ffffff;
+	box-shadow: 0 0 6px rgba(14, 165, 233, 0.42);
+	cursor: pointer;
+}
+
+/* Sub-Controls & Disabled State */
+#GraphicsOption .sub-controls {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding-top: 5px;
+	border-top: 1px solid rgba(14, 165, 233, 0.26);
+	transition: opacity 0.15s ease;
+}
+
+#GraphicsOption .sub-controls.two-col {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+}
+
+#GraphicsOption .slider-item {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+
+#GraphicsOption .setting-card.is-disabled .sub-controls {
+	opacity: 0.35;
+	pointer-events: none;
+}
+
+/* Reset Button */
+#GraphicsOption .reset-section {
+	padding-top: 2px;
 }
 
 #GraphicsOption .reset-button {
-	background: #8b0000;
-	border: 1px solid #a52a2a;
-	color: white;
-	padding: 4px 8px;
+	appearance: none;
+	width: 100%;
+	height: 30px;
+	background: rgba(239, 68, 68, 0.18);
+	border: 1px solid rgba(248, 113, 113, 0.45);
+	border-radius: 8px;
+	color: #dc2626;
+	font-family: inherit;
+	font-size: 11.5px;
+	font-weight: 700;
 	cursor: pointer;
-	margin: 10px;
+	transition: all 0.15s ease;
+}
+
+#GraphicsOption .reset-button:hover {
+	background: #ef4444;
+	border-color: #f87171;
+	color: #ffffff;
+}
+
+/* Mobile Adjustments */
+@media (max-width: 520px) {
+	#GraphicsOption .two-col,
+	#GraphicsOption .sub-controls.two-col {
+		grid-template-columns: 1fr;
+	}
+
+	#GraphicsOption .panel {
+		max-height: 60vh;
+	}
+}
+#GraphicsOption .sub-toggle-row {
+	padding: 1px 0;
+}
+
+#GraphicsOption .sub-toggle-label {
+	font-size: 11px;
+	font-weight: 600;
+	color: rgba(8, 47, 73, 0.78);
+}
+/* Mobile viewport fit clamp */
+@media (max-width: 920px), (max-height: 540px) {
+	#GraphicsOption {
+		max-width: calc(100vw - 16px) !important;
+		max-height: calc(100vh - 32px) !important;
+		overflow-y: auto !important;
+		-webkit-overflow-scrolling: touch;
+	}
+}
+
+/* [v6.6] 4-preset wrap support */
+#GraphicsOption .preset-buttons {
+	flex-wrap: wrap;
+}
+#GraphicsOption .preset-btn {
+	min-width: 78px;
+}
+
+/* [v6.9.0] UI Theme Selector Buttons */
+#GraphicsOption .theme-buttons {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 6px;
+}
+
+#GraphicsOption .theme-opt-btn {
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	height: 30px;
+	padding: 0 10px;
+	background: rgba(240, 249, 255, 0.88);
+	border: 1.5px solid rgba(14, 165, 233, 0.35);
+	border-radius: 7px;
+	color: #082f49;
+	font-family: inherit;
+	font-size: 11.5px;
+	font-weight: 800;
+	cursor: pointer;
+	transition: all 0.15s ease;
+}
+
+#GraphicsOption .theme-opt-btn:hover {
+	border-color: #0ea5e9;
+	color: #0369a1;
+}
+
+#GraphicsOption .theme-opt-btn.is-active {
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+	border-color: #0284c7;
+	color: #ffffff;
+	box-shadow: 0 3px 10px rgba(2, 132, 199, 0.30);
 }

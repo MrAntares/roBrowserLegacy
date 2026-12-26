@@ -1,48 +1,322 @@
 :host {
-	width: 280px;
-	height: 120px;
-	top: 0px;
-	left: 0px;
+	display: block !important;
+	position: fixed !important;
+	top: 50% !important;
+	left: 50% !important;
+	transform: translate(-50%, -50%) !important;
+	width: 344px !important;
+	max-width: calc(100vw - 24px) !important;
+	height: auto !important;
+	z-index: 9999 !important;
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+	user-select: none;
+	-webkit-user-select: none;
+	box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
 }
 
 #win_popup {
-	position: absolute;
-	width: 280px;
-	height: 120px;
+	position: relative;
+	width: 100%;
+	min-height: 132px;
+	background-color: rgba(240, 249, 255, 0.83) !important;
+	background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(232, 246, 255, 0.83) 100%) !important;
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+	border: 1px solid rgba(14, 165, 233, 0.47);
+	border-radius: 14px;
+	box-shadow:
+		0 18px 42px rgba(8, 47, 73, 0.22),
+		inset 0 1px 0 rgba(255, 255, 255, 0.08);
+	color: #082f49;
+	font-size: 13px;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
 	z-index: 999;
+	animation: popupFadeIn 0.14s ease-out;
 }
 
+@keyframes popupFadeIn {
+	from {
+		opacity: 0;
+		transform: scale(0.95);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+/* Header Bar */
+#win_popup .header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 11px 14px 10px;
+	background: rgba(224, 242, 254, 0.82);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.35);
+}
+
+#win_popup .title-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #0284c7;
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.42);
+	flex-shrink: 0;
+}
+
+#win_popup .header-title {
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.4px;
+	color: #0369a1;
+	text-shadow:none;
+}
+
+/* Message Body */
 #win_popup .container {
-	position: absolute;
-	height: 70px;
-	width: 270px;
-	top: 20px;
-	overflow: auto;
+	position: relative;
+	width: 100%;
+	height: auto;
+	min-height: 68px;
+	max-height: 50vh;
+	overflow-y: auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(14, 165, 233, 0.50) transparent;
+}
+
+#win_popup .container::-webkit-scrollbar {
+	width: 5px;
+}
+
+#win_popup .container::-webkit-scrollbar-thumb {
+	background: rgba(14, 165, 233, 0.26);
+	border-radius: 999px;
 }
 
 #win_popup .text {
-	padding: 5px 10px 0px 10px;
+	padding: 16px 18px;
+	text-align: center;
+	line-height: 1.55;
+	font-size: 13px;
+	font-weight: 600;
+	color: #082f49;
+	word-break: break-word;
+	user-select: text;
+	-webkit-user-select: text;
 }
 
+/* Footer Button Bar (auto-hidden on buttonless status popups) */
 #win_popup .buttonscontainer {
-	position: absolute;
-	height: 25px;
-	width: 280px;
-	top: 95px;
+	position: relative;
+	width: 100%;
+	height: auto;
+	padding: 10px 14px 13px;
+	background: rgba(224, 242, 254, 0.82);
+	border-top: 1px solid rgba(14, 165, 233, 0.35);
+}
+
+#win_popup .buttonscontainer:has(.btns:empty) {
+	display: none;
 }
 
 #win_popup .btns {
-	position: absolute;
-	bottom: 2px;
-	right: 3px;
+	position: relative;
+	display: flex;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 9px;
+}
+
+/* Modern Buttons (replaces legacy BMPs) */
+#win_popup .btn {
+	appearance: none;
+	min-width: 86px;
+	width: auto;
+	height: 33px;
+	padding: 0 15px;
+	margin: 0;
+	border-radius: 8px;
+	background-color: rgba(240, 249, 255, 0.83) !important;
+	background-image: none !important;
+	border: 1px solid rgba(14, 165, 233, 0.38);
+	color: #082f49;
+	font-family: inherit;
+	font-size: 12.5px;
+	font-weight: 700;
+	letter-spacing: 0.2px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer !important;
+	transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease, box-shadow 0.14s ease;
+}
+
+#win_popup .btn:hover {
+	background-color: rgba(224, 242, 254, 0.82) !important;
+	border-color: rgba(203, 213, 225, 0.45);
+	color: #082f49;
+}
+
+#win_popup .btn:active {
+	transform: scale(0.96);
+}
+
+/* Gold Primary Actions (OK / Yes / Retry / Buy / first positive action) */
+#win_popup .btn.ok,
+#win_popup .btn.yes,
+#win_popup .btn.retry,
+#win_popup .btn.buy,
+#win_popup .btn[bg*="btn_ok" i],
+#win_popup .btn[bg*="btn_yes" i],
+#win_popup .btn[bg*="btn_retry" i],
+#win_popup .btn[bg*="btn_buy" i],
+#win_popup .btn[data-background*="btn_ok" i],
+#win_popup .btn[data-background*="btn_yes" i],
+#win_popup .btn[data-background*="btn_retry" i],
+#win_popup .btn[data-background*="btn_buy" i],
+#win_popup .btns > .btn:first-child:not(.cancel):not(.no):not(.exit):not(.close):not([bg*="btn_cancel" i]):not([bg*="btn_no" i]):not([bg*="btn_exit" i]):not([bg*="btn_close" i]):not([data-background*="btn_cancel" i]):not([data-background*="btn_no" i]):not([data-background*="btn_exit" i]):not([data-background*="btn_close" i]) {
+	background-color: rgba(14, 165, 233, 0.26) !important;
+	background-image: linear-gradient(135deg, rgba(14, 165, 233, 0.26) 0%, rgba(180, 138, 44, 0.28) 100%) !important;
+	border-color: rgba(14, 165, 233, 0.83);
+	color: #0369a1;
+	box-shadow: 0 3px 10px rgba(8, 47, 73, 0.11);
+}
+
+#win_popup .btn.ok:hover,
+#win_popup .btn.yes:hover,
+#win_popup .btn.retry:hover,
+#win_popup .btn.buy:hover,
+#win_popup .btn[bg*="btn_ok" i]:hover,
+#win_popup .btn[bg*="btn_yes" i]:hover,
+#win_popup .btn[bg*="btn_retry" i]:hover,
+#win_popup .btn[bg*="btn_buy" i]:hover,
+#win_popup .btn[data-background*="btn_ok" i]:hover,
+#win_popup .btn[data-background*="btn_yes" i]:hover,
+#win_popup .btn[data-background*="btn_retry" i]:hover,
+#win_popup .btn[data-background*="btn_buy" i]:hover,
+#win_popup .btns > .btn:first-child:not(.cancel):not(.no):not(.exit):not(.close):not([bg*="btn_cancel" i]):not([bg*="btn_no" i]):not([bg*="btn_exit" i]):not([bg*="btn_close" i]):not([data-background*="btn_cancel" i]):not([data-background*="btn_no" i]):not([data-background*="btn_exit" i]):not([data-background*="btn_close" i]):hover {
+	background-image: linear-gradient(135deg, rgba(14, 165, 233, 0.26) 0%, rgba(180, 138, 44, 0.38) 100%) !important;
+	border-color: #0ea5e9;
+	color: #082f49;
+	box-shadow: 0 0 14px rgba(14, 165, 233, 0.28);
+}
+
+/* Cancel / No / Exit Hover */
+#win_popup .btn.cancel:hover,
+#win_popup .btn.no:hover,
+#win_popup .btn.exit:hover,
+#win_popup .btn[bg*="btn_cancel" i]:hover,
+#win_popup .btn[bg*="btn_no" i]:hover,
+#win_popup .btn[bg*="btn_exit" i]:hover,
+#win_popup .btn[data-background*="btn_cancel" i]:hover,
+#win_popup .btn[data-background*="btn_no" i]:hover,
+#win_popup .btn[data-background*="btn_exit" i]:hover {
+	background-color: rgba(239, 68, 68, 0.18) !important;
+	border-color: rgba(248, 113, 113, 0.72);
+	color: #082f49;
+}
+
+/* Button Labels */
+#win_popup .btn.ok::after,
+#win_popup .btn[bg*="btn_ok" i]::after,
+#win_popup .btn[data-background*="btn_ok" i]::after { content: 'OK'; }
+
+#win_popup .btn.cancel::after,
+#win_popup .btn[bg*="btn_cancel" i]::after,
+#win_popup .btn[data-background*="btn_cancel" i]::after { content: 'Cancel'; }
+
+#win_popup .btn.yes::after,
+#win_popup .btn[bg*="btn_yes" i]::after,
+#win_popup .btn[data-background*="btn_yes" i]::after { content: 'Yes'; }
+
+#win_popup .btn.no::after,
+#win_popup .btn[bg*="btn_no" i]::after,
+#win_popup .btn[data-background*="btn_no" i]::after { content: 'No'; }
+
+#win_popup .btn.exit::after,
+#win_popup .btn[bg*="btn_exit" i]::after,
+#win_popup .btn[data-background*="btn_exit" i]::after { content: 'Exit'; }
+
+#win_popup .btn.retry::after,
+#win_popup .btn[bg*="btn_retry" i]::after,
+#win_popup .btn[data-background*="btn_retry" i]::after { content: 'Retry'; }
+
+#win_popup .btn.close::after,
+#win_popup .btn[bg*="btn_close" i]::after,
+#win_popup .btn[data-background*="btn_close" i]::after { content: 'Close'; }
+
+#win_popup .btn.buy::after,
+#win_popup .btn[bg*="btn_buy" i]::after,
+#win_popup .btn[data-background*="btn_buy" i]::after { content: 'Buy'; }
+
+#win_popup .btn.sell::after,
+#win_popup .btn[bg*="btn_sell" i]::after,
+#win_popup .btn[data-background*="btn_sell" i]::after { content: 'Sell'; }
+
+/* Specific labels for 2-action custom popups like Deal Type (Buy / Sell) */
+#win_popup .btns > .btn:nth-child(1):not(.ok):not(.cancel):not(.yes):not(.no):not(.exit):not(.retry):not(.close):not(.buy):not(.sell):not([bg*="btn_ok" i]):not([bg*="btn_cancel" i]):not([bg*="btn_yes" i]):not([bg*="btn_no" i]):not([bg*="btn_exit" i]):not([bg*="btn_retry" i]):not([bg*="btn_close" i]):not([bg*="btn_buy" i]):not([bg*="btn_sell" i]):not([data-background*="btn_ok" i]):not([data-background*="btn_cancel" i]):not([data-background*="btn_yes" i]):not([data-background*="btn_no" i]):not([data-background*="btn_exit" i]):not([data-background*="btn_retry" i]):not([data-background*="btn_close" i]):not([data-background*="btn_buy" i]):not([data-background*="btn_sell" i]):empty::after {
+	content: 'Buy';
+}
+
+#win_popup .btns > .btn:nth-child(2):not(.ok):not(.cancel):not(.yes):not(.no):not(.exit):not(.retry):not(.close):not(.buy):not(.sell):not([bg*="btn_ok" i]):not([bg*="btn_cancel" i]):not([bg*="btn_yes" i]):not([bg*="btn_no" i]):not([bg*="btn_exit" i]):not([bg*="btn_retry" i]):not([bg*="btn_close" i]):not([bg*="btn_buy" i]):not([bg*="btn_sell" i]):not([data-background*="btn_ok" i]):not([data-background*="btn_cancel" i]):not([data-background*="btn_yes" i]):not([data-background*="btn_no" i]):not([data-background*="btn_exit" i]):not([data-background*="btn_retry" i]):not([data-background*="btn_close" i]):not([data-background*="btn_buy" i]):not([data-background*="btn_sell" i]):empty::after {
+	content: 'Sell';
+}
+
+#win_popup .btns > .btn:nth-child(n+3):not(.ok):not(.cancel):not(.yes):not(.no):not(.exit):not(.retry):not(.close):not(.buy):not(.sell):not([bg*="btn_ok" i]):not([bg*="btn_cancel" i]):not([bg*="btn_yes" i]):not([bg*="btn_no" i]):not([bg*="btn_exit" i]):not([bg*="btn_retry" i]):not([bg*="btn_close" i]):not([bg*="btn_buy" i]):not([bg*="btn_sell" i]):not([data-background*="btn_ok" i]):not([data-background*="btn_cancel" i]):not([data-background*="btn_yes" i]):not([data-background*="btn_no" i]):not([data-background*="btn_exit" i]):not([data-background*="btn_retry" i]):not([data-background*="btn_close" i]):not([data-background*="btn_buy" i]):not([data-background*="btn_sell" i]):empty::after {
+	content: 'Select';
+}
+
+/* Keep mouse cursor clearly visible over WinPopup */
+:host,
+#win_popup,
+#win_popup * {
+	cursor: default !important;
 }
 
 #win_popup .btn {
-	border: 0;
-	width: 42px;
-	height: 20px;
-	bottom: 4px;
-	margin-left: 3px;
-	background-repeat: no-repeat;
-	background-color: transparent;
+	cursor: pointer !important;
+}
+
+#win_popup .btn::after {
+	pointer-events: none !important;
+}
+
+/* Mobile Touch Adjustments */
+@media (max-width: 540px) {
+	#win_popup .btn {
+		height: 38px;
+		min-width: 96px;
+		font-size: 13px;
+	}
+}
+
+/* MobileRAGNAPH Light-Blue & White Mobile Readability Boost */
+.titlebar {
+	min-height: 36px !important;
+	background: linear-gradient(180deg, rgba(224, 242, 254, 0.88) 0%, rgba(219, 238, 254, 0.86) 100%) !important;
+	border-bottom: 1.5px solid #bae6fd !important;
+}
+.titlebar .text,
+.titlebar .title {
+	font-size: 13.5px !important;
+	font-weight: 800 !important;
+	color: #082f49 !important;
+	text-shadow: none !important;
+}
+.titlebar .close,
+.titlebar .mini,
+.titlebar .close-btn {
+	min-width: 28px !important;
+	min-height: 28px !important;
 }

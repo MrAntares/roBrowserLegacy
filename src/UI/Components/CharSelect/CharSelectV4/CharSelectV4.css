@@ -1,264 +1,1070 @@
 :host {
-	top: 0;
-	left: 0;
-	min-width: 100%;
-	min-height: 100%;
+	display: block !important;
+	position: fixed !important;
+	inset: 0 !important;
+	top: 0 !important;
+	left: 0 !important;
+	width: 100vw !important;
+	height: 100vh !important;
 }
 
 #CharSelectV4 {
-	position: absolute;
-	min-width: 100%;
-	min-height: 100%;
-	top: 0;
-	left: 0;
+	position: fixed;
+	inset: 0;
+	width: 100vw;
+	height: 100vh;
 	display: flex;
-	justify-content: center;
-	align-items: center;
-	flex-direction: column;
+	font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+	font-size: 12px;
+	color: #082f49;
+	box-sizing: border-box;
+	overflow: hidden;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+/* Fullscreen Looping Video Background */
+#CharSelectV4 .char-bg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	pointer-events: none;
+	z-index: 0;
+}
+
+/* Twilight Arcane Scrim — distinct atmosphere from Login screen */
+#CharSelectV4 .char-scrim {
+	position: absolute;
+	inset: 0;
+	background:
+		radial-gradient(circle at 34% 44%, rgba(56, 189, 248, 0.22) 0%, rgba(8, 30, 56, 0.44) 55%, rgba(6, 18, 36, 0.72) 100%);
+	z-index: 1;
+	pointer-events: none;
 }
 
 #CharSelectV4 .char_select_container {
-	position: absolute;
+	position: relative;
+	z-index: 2;
 	display: flex;
-	flex-direction: row;
-	background-color: rgba(0, 0, 0, 0.1);
-	border-radius: 5px;
-	padding-top: 20px;
-	padding-left: 5px;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	padding: 12px 18px 12px 18px;
+	gap: 8px;
+	box-sizing: border-box;
+	overflow: hidden;
 }
 
-/** Box **/
-#CharSelectV4 .char_list {
+/* Top Bar */
+#CharSelectV4 .cs-topbar {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-shrink: 0;
+	z-index: 5;
+}
+
+#CharSelectV4 .btn.cancel {
+	appearance: none;
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	height: 34px;
+	padding: 0 14px;
+	border-radius: 999px;
+	background: rgba(240, 249, 255, 0.88) !important;
+	background-image: none !important;
+	border: 1.5px solid rgba(56, 189, 248, 0.7);
+	box-shadow: 0 6px 18px rgba(8, 47, 73, 0.24);
+	color: #082f49;
+	font-size: 12.5px;
+	font-weight: 800;
+	cursor: pointer;
+	transition: transform 0.12s ease, background 0.15s ease;
+}
+#CharSelectV4 .btn.cancel::after {
+	content: '← Back';
+}
+#CharSelectV4 .btn.cancel:hover {
+	background: #ffffff !important;
+	border-color: #0284c7;
+	color: #0284c7;
+}
+#CharSelectV4 .btn.cancel:active {
+	transform: scale(0.96);
+}
+
+#CharSelectV4 .cs-brand-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 34px;
+	padding: 0 14px;
+	border-radius: 999px;
+	background: rgba(240, 249, 255, 0.84);
+	border: 1.5px solid rgba(56, 189, 248, 0.6);
+	box-shadow: 0 6px 18px rgba(8, 47, 73, 0.2);
+}
+
+#CharSelectV4 .cs-brand-title {
+	font-size: 13px;
+	font-weight: 900;
+	color: #0284c7;
+	letter-spacing: 0.3px;
+}
+#CharSelectV4 .cs-brand-sep {
+	color: #7dd3fc;
+	font-weight: 800;
+}
+#CharSelectV4 .cs-brand-sub {
+	font-size: 12px;
+	font-weight: 700;
+	color: #082f49;
+}
+#CharSelectV4 .roster-count {
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: #e0f2fe;
+	border: 1px solid #7dd3fc;
+	font-size: 11px;
+	font-weight: 800;
+	color: #0369a1;
+}
+
+/* Upper Main Row: Hero Spotlight + Right Dossier */
+#CharSelectV4 .cs-main {
 	flex: 1;
-	max-width: 800px;
-	min-width: 157px;
-	height: 595px;
-	max-height: 80vh;
+	min-height: 0;
 	display: flex;
 	flex-direction: row;
-	flex-wrap: wrap;
+	align-items: stretch;
+	gap: 16px;
+}
+
+/* =========================================================================
+ * Center Hero Spotlight Stage
+ * ========================================================================= */
+#CharSelectV4 .hero-stage {
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: space-between;
+	position: relative;
+	padding: 2px 0;
+}
+
+#CharSelectV4 .hero-stage-badge {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	text-align: center;
+	z-index: 4;
+}
+
+#CharSelectV4 .hero-stage-name {
+	font-size: clamp(19px, 3.2vw, 27px);
+	font-weight: 900;
+	color: #ffffff;
+	text-shadow: 0 3px 14px rgba(6, 20, 38, 0.78), 0 0 18px rgba(56, 189, 248, 0.45);
+	letter-spacing: 0.4px;
+	line-height: 1.1;
+}
+
+#CharSelectV4 .hero-stage-sub {
+	padding: 3px 12px;
+	border-radius: 999px;
+	background: rgba(8, 30, 56, 0.56);
+	border: 1px solid rgba(125, 211, 252, 0.55);
+	color: #e0f2fe;
+	font-size: 11.5px;
+	font-weight: 700;
+	letter-spacing: 0.3px;
+}
+
+#CharSelectV4 .hero-delete-banner {
+	margin-top: 4px;
+	padding: 3px 10px;
+	border-radius: 999px;
+	background: rgba(220, 38, 38, 0.9);
+	color: #ffffff;
+	font-size: 11px;
+	font-weight: 800;
+}
+#CharSelectV4 .hero-delete-banner.hidden {
+	display: none !important;
+}
+
+#CharSelectV4 .hero-pedestal-zone {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	touch-action: pan-y;
+	cursor: grab;
+}
+#CharSelectV4 .hero-pedestal-zone:active {
+	cursor: grabbing;
+}
+
+/* Vertical Arcane Spotlight Beam */
+#CharSelectV4 .hero-beam {
+	position: absolute;
+	bottom: 18px;
+	left: 50%;
+	transform: translateX(-50%);
+	width: min(260px, 60%);
+	height: 92%;
+	background: linear-gradient(
+		to top,
+		rgba(56, 189, 248, 0.28) 0%,
+		rgba(56, 189, 248, 0.08) 55%,
+		rgba(56, 189, 248, 0) 100%
+	);
+	border-radius: 50% 50% 42% 42%;
+	filter: blur(8px);
+	pointer-events: none;
+	z-index: 1;
+}
+
+/* Perspective Arcane Rune Pedestal */
+#CharSelectV4 .hero-rune-wrap {
+	position: absolute;
+	bottom: 4px;
+	left: 50%;
+	width: min(250px, 56vw);
+	height: min(250px, 56vw);
+	transform: translateX(-50%) perspective(520px) rotateX(68deg);
+	transform-origin: center center;
+	pointer-events: none;
+	z-index: 2;
+}
+
+#CharSelectV4 .hero-rune-svg {
+	width: 100%;
+	height: 100%;
+	animation: runeSpin 22s linear infinite;
+	filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.65));
+}
+
+@keyframes runeSpin {
+	from { transform: rotate(0deg); }
+	to { transform: rotate(360deg); }
+}
+
+#CharSelectV4 .rune-ring {
+	fill: none;
+	stroke: rgba(125, 211, 252, 0.78);
+	stroke-width: 2;
+}
+#CharSelectV4 .rune-ring.dashed {
+	stroke: rgba(56, 189, 248, 0.85);
+	stroke-dasharray: 8 7;
+	stroke-width: 2.2;
+}
+#CharSelectV4 .rune-ring.core {
+	fill: rgba(56, 189, 248, 0.14);
+	stroke: rgba(224, 242, 254, 0.9);
+	stroke-width: 1.5;
+}
+#CharSelectV4 .rune-hex {
+	fill: none;
+	stroke: rgba(186, 230, 253, 0.62);
+	stroke-width: 1.5;
+}
+#CharSelectV4 .rune-hex.inner {
+	stroke: rgba(56, 189, 248, 0.55);
+	transform-origin: 130px 130px;
+	transform: rotate(30deg);
+}
+
+/* Spotlight Hero Canvas */
+#CharSelectV4 #heroStageCanvas {
+	position: relative;
+	z-index: 3;
+	height: min(100%, 250px);
+	width: auto;
+	aspect-ratio: 240 / 250;
+	image-rendering: pixelated;
+	filter: drop-shadow(0 12px 14px rgba(6, 20, 38, 0.55));
+	pointer-events: auto;
+}
+
+/* Empty Slot Center CTA */
+#CharSelectV4 .hero-empty-cta {
+	position: absolute;
+	z-index: 4;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding: 16px 22px;
+	border-radius: 18px;
+	background: rgba(240, 249, 255, 0.88);
+	border: 1.5px solid rgba(56, 189, 248, 0.75);
+	box-shadow: 0 14px 34px rgba(8, 47, 73, 0.34);
+}
+#CharSelectV4 .hero-empty-cta.hidden {
+	display: none !important;
+}
+#CharSelectV4 .empty-orb {
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	background: linear-gradient(180deg, #38bdf8, #0284c7);
+	color: #ffffff;
+	font-size: 26px;
+	font-weight: 800;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 6px 16px rgba(2, 132, 199, 0.45);
+}
+#CharSelectV4 .empty-title {
+	font-size: 13px;
+	font-weight: 800;
+	color: #082f49;
+}
+#CharSelectV4 .btn-stage-create {
+	appearance: none;
+	padding: 9px 18px;
+	border-radius: 999px;
+	border: 1.5px solid #bae6fd;
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+	color: #ffffff;
+	font-family: inherit;
+	font-size: 12.5px;
+	font-weight: 800;
+	cursor: pointer;
+	box-shadow: 0 6px 18px rgba(2, 132, 199, 0.38);
+}
+
+/* Rotate Controls */
+#CharSelectV4 .hero-rotate-bar {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	padding: 3px 10px;
+	border-radius: 999px;
+	background: rgba(8, 30, 56, 0.54);
+	border: 1px solid rgba(125, 211, 252, 0.42);
+	z-index: 4;
+}
+#CharSelectV4 .rot-btn {
+	appearance: none;
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	border: 1px solid rgba(125, 211, 252, 0.65);
+	background: rgba(240, 249, 255, 0.9);
+	color: #0284c7;
+	font-size: 14px;
+	font-weight: 800;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: transform 0.1s ease, background 0.15s ease;
+}
+#CharSelectV4 .rot-btn:active {
+	transform: scale(0.9);
+	background: #0284c7;
+	color: #ffffff;
+}
+#CharSelectV4 .rot-hint {
+	font-size: 11px;
+	font-weight: 600;
+	color: #e0f2fe;
+}
+
+/* =========================================================================
+ * Right Glass Hero Dossier (Zero Blank Space)
+ * ========================================================================= */
+#CharSelectV4 .charinfo {
+	width: clamp(270px, 34vw, 336px);
+	flex-shrink: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 14px 16px;
+	border-radius: 18px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(232, 246, 255, 0.86) 100%) !important;
+	background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(232, 246, 255, 0.86) 100%) !important;
+	border: 1.5px solid rgba(56, 189, 248, 0.72);
+	box-shadow:
+		0 16px 38px rgba(8, 47, 73, 0.30),
+		inset 0 1px 0 rgba(255, 255, 255, 0.9);
+	box-sizing: border-box;
 	overflow-y: auto;
 }
 
-#CharSelectV4 .box_select {
-	position: absolute;
-	width: 157px;
-	height: 159px;
-	top: 40px;
-	margin-left: -5px;
+#CharSelectV4 .dossier-head {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid rgba(14, 165, 233, 0.24);
 }
-#CharSelectV4 .char_canvas {
-	width: 157px;
-	height: 195px;
-	position: relative;
-	z-index: 10;
+#CharSelectV4 .dossier-title-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
 }
-#CharSelectV4 .char_canvas .name {
-	position: absolute;
-	bottom: 17px;
-	width: 100%;
-	text-align: center;
-	font-weight: bold;
-	color: #15154a;
-}
-
-#CharSelectV4 .char_canvas .job_icon {
-	position: absolute;
-	top: 15px;
-	right: 12px;
-	width: 25px;
-	height: 25px;
-	background-repeat: no-repeat;
-	background-color: transparent;
-}
-
-/** Slot info **/
-#CharSelectV4 .slotinfo {
-	position: absolute;
-	top: 195px;
-	right: 10px;
-	height: 20px;
-	display: block;
-	border: 1px solid #c6cee7;
-	border-radius: 4px;
-	padding-left: 10px;
-	padding-right: 10px;
-}
-#CharSelectV4 .slotinfo .number {
-	color: #58709e;
-	font-weight: bold;
-	margin-right: 10px;
-}
-#CharSelectV4 .slotinfo .content {
-	color: #555;
-	top: 6px;
-	right: 8px;
-}
-
-/** Page info **/
-#CharSelectV4 .pageinfo {
-	position: absolute;
-	left: 275px;
-	top: 185px;
-	font-weight: bold;
-	color: #646464;
-}
-#CharSelectV4 .pageinfo .current {
-	color: #fe3b7d;
-}
-
-/** Characters infos **/
-#CharSelectV4 .charinfo {
-	height: 585px;
-	max-height: 80vh;
-	width: 185px;
-	background-repeat: no-repeat;
-	margin-top: 10px;
-	margin-left: 10px;
-	position: relative;
-}
-#CharSelectV4 .charinfo div {
-	position: absolute;
-	width: 90px;
-	height: 13px;
-}
-#CharSelectV4 .charinfo .name {
-	left: 52px;
-	top: 2px;
-	white-space: nowrap;
-}
-#CharSelectV4 .charinfo .job {
-	left: 60px;
-	top: 105px;
-}
-#CharSelectV4 .charinfo .lvl {
-	left: 60px;
-	top: 123px;
-}
-#CharSelectV4 .charinfo .exp {
-	left: 60px;
-	top: 140px;
-}
-#CharSelectV4 .charinfo .hp {
-	left: 60px;
-	top: 157px;
-}
-#CharSelectV4 .charinfo .sp {
-	left: 60px;
-	top: 174px;
-}
-#CharSelectV4 .charinfo .map {
-	left: 60px;
-	top: 89px;
+#CharSelectV4 .dossier-name {
+	font-size: 16px;
+	font-weight: 900;
+	color: #082f49;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
-#CharSelectV4 .charinfo .str {
-	left: 60px;
-	top: 191px;
+#CharSelectV4 .lvl-pill {
+	padding: 2px 9px;
+	border-radius: 999px;
+	background: linear-gradient(180deg, #38bdf8, #0284c7);
+	color: #ffffff;
+	font-size: 11px;
+	font-weight: 800;
+	flex-shrink: 0;
 }
-#CharSelectV4 .charinfo .agi {
-	left: 60px;
-	top: 208px;
+#CharSelectV4 .dossier-meta-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	flex-wrap: wrap;
 }
-#CharSelectV4 .charinfo .vit {
-	left: 60px;
-	top: 225px;
-}
-#CharSelectV4 .charinfo .int {
-	left: 60px;
-	top: 242px;
-}
-#CharSelectV4 .charinfo .dex {
-	left: 60px;
-	top: 259px;
-}
-#CharSelectV4 .charinfo .luk {
-	left: 60px;
-	top: 276px;
-}
-
-/** Buttons **/
-#CharSelectV4 .btn.delete {
-	position: absolute;
-	width: 131px;
-	height: 24px;
-}
-
-#CharSelectV4 .btn.canceldelete {
-	position: absolute;
-	width: 131px;
-	height: 24px;
+#CharSelectV4 .job-pill,
+#CharSelectV4 .map-pill {
+	padding: 2px 8px;
+	border-radius: 7px;
+	background: rgba(224, 242, 254, 0.9);
+	border: 1px solid rgba(125, 211, 252, 0.8);
+	font-size: 11px;
+	font-weight: 700;
+	color: #0369a1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 100%;
 }
 
-#CharSelectV4 .btn.finaldelete {
-	position: absolute;
-	width: 131px;
-	height: 24px;
+/* Vitals */
+#CharSelectV4 .vitals-grid {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+#CharSelectV4 .vital-row {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+#CharSelectV4 .vital-labels,
+#CharSelectV4 .exp-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 11px;
+	font-weight: 800;
+}
+#CharSelectV4 .vital-k.hp-k { color: #dc2626; }
+#CharSelectV4 .vital-k.sp-k { color: #0284c7; }
+#CharSelectV4 .vital-k.exp-k { color: #475569; font-size: 10.5px; }
+#CharSelectV4 .vital-v { color: #082f49; font-variant-numeric: tabular-nums; }
+
+#CharSelectV4 .vital-track {
+	width: 100%;
+	height: 7px;
+	border-radius: 999px;
+	background: rgba(12, 74, 110, 0.14);
+	overflow: hidden;
+}
+#CharSelectV4 .vital-fill {
+	height: 100%;
+	width: 0%;
+	border-radius: 999px;
+	transition: width 0.25s ease-out;
+}
+#CharSelectV4 .vital-fill.hp-fill {
+	background: linear-gradient(90deg, #ef4444, #f87171);
+}
+#CharSelectV4 .vital-fill.sp-fill {
+	background: linear-gradient(90deg, #0284c7, #38bdf8);
+}
+#CharSelectV4 .exp-row {
+	padding: 4px 8px;
+	border-radius: 8px;
+	background: rgba(224, 242, 254, 0.65);
+	border: 1px solid rgba(125, 211, 252, 0.55);
 }
 
+/* Live SVG Hexagon Stat Radar + Exact Stat Chips */
+#CharSelectV4 .radar-section {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+}
+#CharSelectV4 .stat-radar-wrap {
+	width: 100%;
+	max-width: 196px;
+	display: flex;
+	justify-content: center;
+}
+#CharSelectV4 .stat-radar {
+	width: 100%;
+	height: auto;
+	display: block;
+}
+#CharSelectV4 .radar-grid polygon,
+#CharSelectV4 .radar-grid line {
+	fill: none;
+	stroke: rgba(14, 165, 233, 0.26);
+	stroke-width: 1;
+}
+#CharSelectV4 .radar-poly {
+	fill: rgba(14, 165, 233, 0.28);
+	stroke: #0284c7;
+	stroke-width: 2;
+	stroke-linejoin: round;
+	transition: all 0.22s ease-out;
+}
+#CharSelectV4 .radar-dot {
+	fill: #0284c7;
+	stroke: #ffffff;
+	stroke-width: 1.3;
+}
+#CharSelectV4 .radar-labels text {
+	font-size: 9.5px;
+	font-weight: 800;
+	fill: #0369a1;
+	letter-spacing: 0.3px;
+}
+
+#CharSelectV4 .stat-chips {
+	width: 100%;
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 4px;
+}
+#CharSelectV4 .stat-chip {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 3px 7px;
+	border-radius: 7px;
+	background: rgba(255, 255, 255, 0.85);
+	border: 1px solid rgba(125, 211, 252, 0.7);
+	font-size: 11px;
+}
+#CharSelectV4 .stat-chip .sk {
+	font-weight: 700;
+	color: #0369a1;
+}
+#CharSelectV4 .stat-chip .sv {
+	font-weight: 900;
+	color: #082f49;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Action Footer */
+#CharSelectV4 .dossier-actions {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-top: auto;
+}
+
+#CharSelectV4 .btn.ok,
+#CharSelectV4 .btn-dossier-create {
+	appearance: none;
+	width: 100%;
+	height: 40px;
+	line-height: 37px;
+	text-align: center;
+	border-radius: 11px;
+	border: 1.5px solid #bae6fd;
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
+	background-image: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
+	color: #ffffff;
+	font-family: inherit;
+	font-size: 13.5px;
+	font-weight: 900;
+	letter-spacing: 0.7px;
+	text-transform: uppercase;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	box-shadow: 0 8px 20px rgba(2, 132, 199, 0.42);
+	transition: transform 0.12s ease, filter 0.15s ease;
+}
+#CharSelectV4 .btn.ok ui-text {
+	display: none !important;
+}
+#CharSelectV4 .btn.ok::after {
+	content: 'ENTER MIDGARD';
+}
+#CharSelectV4 .btn.ok:hover,
+#CharSelectV4 .btn-dossier-create:hover {
+	filter: brightness(1.07);
+	transform: translateY(-1px);
+}
+#CharSelectV4 .btn.ok:active,
+#CharSelectV4 .btn-dossier-create:active {
+	transform: scale(0.98);
+}
+#CharSelectV4 .btn-dossier-create.hidden {
+	display: none !important;
+}
+
+#CharSelectV4 .delete-row {
+	display: flex;
+	gap: 6px;
+}
 #CharSelectV4 .btn.delete,
 #CharSelectV4 .btn.canceldelete,
 #CharSelectV4 .btn.finaldelete {
-	background-repeat: no-repeat;
-	background-color: transparent;
-	border: 0;
+	flex: 1;
+	height: 30px;
+	line-height: 28px;
 	text-align: center;
-	line-height: 24px;
+	border-radius: 9px;
+	background: rgba(255, 255, 255, 0.86) !important;
+	background-image: none !important;
+	border: 1px solid rgba(239, 68, 68, 0.48);
+	color: #dc2626;
+	font-size: 11.5px;
+	font-weight: 800;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: background 0.14s ease, color 0.14s ease;
+}
+#CharSelectV4 .btn.delete ui-text,
+#CharSelectV4 .btn.canceldelete ui-text,
+#CharSelectV4 .btn.finaldelete ui-text {
+	display: none !important;
+}
+#CharSelectV4 .btn.delete::after { content: 'Delete Hero'; }
+#CharSelectV4 .btn.canceldelete {
+	border-color: rgba(14, 165, 233, 0.55);
+	color: #0369a1;
+}
+#CharSelectV4 .btn.canceldelete::after { content: 'Cancel Delete'; }
+#CharSelectV4 .btn.finaldelete {
+	background: #dc2626 !important;
+	border-color: #dc2626;
+	color: #ffffff;
+}
+#CharSelectV4 .btn.finaldelete::after { content: 'Confirm Delete'; }
+
+#CharSelectV4 .btn.delete:hover {
+	background: rgba(239, 68, 68, 0.14) !important;
 }
 
-#CharSelectV4 .btn.ok {
-	position: absolute;
-	width: 165px;
-	height: 110px;
-	color: white;
-	padding-top: 20px;
-	background-repeat: no-repeat;
-	background-color: transparent;
-	border: 0;
-	text-align: center;
+#CharSelectV4 .pageinfo {
+	display: none !important;
 }
 
-#CharSelectV4 .btn.ok:hover {
-	text-shadow: #000 1px 1px;
+/* =========================================================================
+ * Bottom Horizontal Roster Dock (Created Heroes + Single "+ New Hero" Card)
+ * ========================================================================= */
+#CharSelectV4 .roster-dock {
+	flex-shrink: 0;
+	width: 100%;
+	padding: 7px 10px;
+	border-radius: 16px;
+	background: rgba(8, 30, 56, 0.52);
+	border: 1.5px solid rgba(125, 211, 252, 0.45);
+	box-shadow: 0 10px 28px rgba(6, 20, 38, 0.34);
+	box-sizing: border-box;
+	overflow-x: auto;
+	overflow-y: hidden;
+	scrollbar-width: thin;
 }
 
-#CharSelectV4 .ok,
-#CharSelectV4 .make {
-	right: 15px;
-	top: 380px;
-}
-#CharSelectV4 .cancel {
-	position: absolute;
-	top: 5px;
-	right: 5px;
-	width: 17px;
-	height: 18px;
-}
-#CharSelectV4 .delete {
-	right: 33px;
-	top: 300px;
+#CharSelectV4 .char_list {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	min-width: max-content;
+	margin: 0 auto;
 }
 
-#CharSelectV4 .canceldelete {
-	right: 33px;
-	top: 300px;
-}
-
-#CharSelectV4 .finaldelete {
-	right: 33px;
-	top: 330px;
-}
-
-#CharSelectV4 .timedelete {
+#CharSelectV4 .char_canvas {
 	position: relative;
-	height: 20px;
-	width: 100px;
-	top: -150px;
-	left: 55px;
+	width: 132px;
+	height: 74px;
+	padding: 6px 10px 6px 6px;
+	border-radius: 12px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(224, 242, 254, 0.82));
+	border: 1.5px solid rgba(125, 211, 252, 0.72);
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 6px;
+	cursor: pointer;
+	box-sizing: border-box;
+	transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
 }
 
-#CharSelectV4 .hidden {
-	display: none;
+#CharSelectV4 .char_canvas.slot-unused {
+	display: none !important;
 }
+
+#CharSelectV4 .char_canvas:hover {
+	transform: translateY(-2px);
+	border-color: #38bdf8;
+}
+
+#CharSelectV4 .char_canvas.selected {
+	transform: translateY(-3px);
+	background: linear-gradient(180deg, #ffffff, #e0f2fe);
+	border: 2px solid #0284c7;
+	box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45), 0 8px 20px rgba(2, 132, 199, 0.38);
+}
+
+#CharSelectV4 .char_canvas canvas {
+	width: 48px !important;
+	height: 58px !important;
+	flex-shrink: 0;
+	background-image: none !important;
+	image-rendering: pixelated;
+	pointer-events: none;
+}
+
+#CharSelectV4 .char_canvas .name {
+	flex: 1;
+	min-width: 0;
+	padding-right: 16px;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	text-align: left;
+	font-size: 12px;
+	font-weight: 800;
+	color: #082f49;
+	line-height: 1.2;
+	overflow: hidden;
+	pointer-events: none;
+}
+#CharSelectV4 .char_canvas .name > div {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#CharSelectV4 .char_canvas .job_icon {
+	position: absolute;
+	top: 4px;
+	right: 5px;
+	width: 14px;
+	height: 14px;
+	background-size: contain;
+	background-repeat: no-repeat;
+	background-position: center;
+	pointer-events: none;
+}
+
+#CharSelectV4 .char_canvas .timedelete {
+	position: absolute;
+	bottom: 2px;
+	right: 5px;
+	padding: 1px 5px;
+	border-radius: 5px;
+	background: #dc2626;
+	color: #ffffff;
+	font-size: 9px;
+	font-weight: 800;
+	pointer-events: none;
+}
+#CharSelectV4 .char_canvas .timedelete.hidden {
+	display: none !important;
+}
+
+/* "+ New Hero" Single Empty Slot Card in Dock */
+#CharSelectV4 .char_canvas.is-create-slot {
+	width: 118px;
+	justify-content: center;
+	background: rgba(240, 249, 255, 0.72);
+	border: 1.5px dashed rgba(125, 211, 252, 0.9);
+}
+#CharSelectV4 .char_canvas.is-create-slot canvas {
+	display: none !important;
+}
+#CharSelectV4 .char_canvas.is-create-slot .name {
+	text-align: center;
+	align-items: center;
+	color: #0369a1;
+}
+
+/* Compact Landscape Mobile Phones (height <= 460px) */
+@media (max-height: 460px) {
+	#CharSelectV4 .char_select_container {
+		padding: 6px 12px 8px 12px;
+		gap: 5px;
+	}
+	#CharSelectV4 .cs-topbar {
+		gap: 8px;
+	}
+	#CharSelectV4 .btn.cancel,
+	#CharSelectV4 .cs-brand-pill {
+		height: 28px;
+		font-size: 11px;
+	}
+	#CharSelectV4 .hero-stage-name {
+		font-size: 17px;
+	}
+	#CharSelectV4 .hero-stage-sub {
+		font-size: 10px;
+		padding: 2px 9px;
+	}
+	#CharSelectV4 .hero-rune-wrap {
+		width: 180px;
+		height: 180px;
+	}
+	#CharSelectV4 .charinfo {
+		width: clamp(238px, 34vw, 290px);
+		padding: 9px 11px;
+		gap: 5px;
+	}
+	#CharSelectV4 .stat-radar-wrap {
+		max-width: 148px;
+	}
+	#CharSelectV4 .btn.ok,
+	#CharSelectV4 .btn-dossier-create {
+		height: 34px;
+		line-height: 31px;
+		font-size: 12px;
+	}
+	#CharSelectV4 .btn.delete,
+	#CharSelectV4 .btn.canceldelete,
+	#CharSelectV4 .btn.finaldelete {
+		height: 26px;
+		line-height: 24px;
+		font-size: 10.5px;
+	}
+	#CharSelectV4 .roster-dock {
+		padding: 5px 8px;
+	}
+	#CharSelectV4 .char_canvas {
+		height: 60px;
+		width: 122px;
+	}
+	#CharSelectV4 .char_canvas canvas {
+		width: 40px !important;
+		height: 48px !important;
+	}
+}
+
+/* =========================================================================
+ * [v6.5.1] Landscape & Split-Screen Fit Fix (ENTER MIDGARD Always Visible)
+ * ========================================================================= */
+@media (max-height: 620px) {
+	#CharSelectV4 .char_select_container {
+		padding: 8px 14px 8px 14px;
+		gap: 6px;
+	}
+	#CharSelectV4 .cs-topbar {
+		gap: 8px;
+	}
+	#CharSelectV4 .btn.cancel,
+	#CharSelectV4 .cs-brand-pill {
+		height: 30px;
+		font-size: 11.5px;
+		padding: 0 12px;
+	}
+	#CharSelectV4 .cs-main {
+		gap: 12px;
+	}
+
+	/* Right Dossier: compact zero-scroll layout */
+	#CharSelectV4 .charinfo {
+		width: clamp(296px, 41vw, 356px);
+		padding: 10px 12px;
+		gap: 6px;
+		justify-content: flex-start;
+		overflow-y: auto;
+	}
+	#CharSelectV4 .dossier-head {
+		gap: 3px;
+		padding-bottom: 5px;
+	}
+	#CharSelectV4 .dossier-name {
+		font-size: 14.5px;
+	}
+	#CharSelectV4 .job-pill,
+	#CharSelectV4 .map-pill {
+		font-size: 10.5px;
+		padding: 1px 7px;
+	}
+
+	/* Side-by-side HP & SP bars to save vertical height */
+	#CharSelectV4 .vitals-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 4px 8px;
+	}
+	#CharSelectV4 .vital-labels {
+		font-size: 10px;
+	}
+	#CharSelectV4 .vital-track {
+		height: 6px;
+	}
+	#CharSelectV4 .exp-row {
+		grid-column: 1 / -1;
+		padding: 2px 7px;
+		font-size: 10px;
+	}
+
+	/* Side-by-side Hexagon Radar + 2x3 Stat Chips */
+	#CharSelectV4 .radar-section {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		flex: 1;
+		min-height: 0;
+	}
+	#CharSelectV4 .stat-radar-wrap {
+		width: 48%;
+		max-width: 142px;
+		flex-shrink: 0;
+	}
+	#CharSelectV4 .stat-chips {
+		flex: 1;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 3px 4px;
+	}
+	#CharSelectV4 .stat-chip {
+		padding: 2px 5px;
+		font-size: 10px;
+		border-radius: 6px;
+	}
+
+	/* Always-visible ENTER MIDGARD + Delete footer */
+	#CharSelectV4 .dossier-actions {
+		margin-top: auto;
+		flex-shrink: 0;
+		gap: 5px;
+	}
+	#CharSelectV4 .btn.ok,
+	#CharSelectV4 .btn-dossier-create {
+		height: 36px;
+		line-height: 33px;
+		font-size: 12.5px;
+	}
+	#CharSelectV4 .btn.delete,
+	#CharSelectV4 .btn.canceldelete,
+	#CharSelectV4 .btn.finaldelete {
+		height: 26px;
+		line-height: 24px;
+		font-size: 10.5px;
+	}
+
+	/* Compact Bottom Roster Dock */
+	#CharSelectV4 .roster-dock {
+		padding: 5px 8px;
+	}
+	#CharSelectV4 .char_canvas {
+		height: 62px;
+		width: 126px;
+		padding: 5px 8px 5px 5px;
+	}
+	#CharSelectV4 .char_canvas canvas {
+		width: 42px !important;
+		height: 50px !important;
+	}
+}
+
+@media (max-height: 410px) {
+	#CharSelectV4 .char_select_container {
+		padding: 5px 10px;
+		gap: 4px;
+	}
+	#CharSelectV4 .btn.cancel,
+	#CharSelectV4 .cs-brand-pill {
+		height: 26px;
+		font-size: 10.5px;
+	}
+	#CharSelectV4 .hero-stage-name {
+		font-size: 15.5px;
+	}
+	#CharSelectV4 .hero-stage-sub {
+		font-size: 9.5px;
+		padding: 1px 8px;
+	}
+	#CharSelectV4 .hero-rune-wrap {
+		width: 156px;
+		height: 156px;
+	}
+	#CharSelectV4 .charinfo {
+		padding: 7px 10px;
+		gap: 4px;
+	}
+	#CharSelectV4 .exp-row {
+		display: none;
+	}
+	#CharSelectV4 .stat-radar-wrap {
+		max-width: 118px;
+	}
+	#CharSelectV4 .btn.ok,
+	#CharSelectV4 .btn-dossier-create {
+		height: 31px;
+		line-height: 28px;
+		font-size: 11.5px;
+	}
+	#CharSelectV4 .btn.delete,
+	#CharSelectV4 .btn.canceldelete,
+	#CharSelectV4 .btn.finaldelete {
+		height: 23px;
+		line-height: 21px;
+		font-size: 10px;
+	}
+	#CharSelectV4 .char_canvas {
+		height: 54px;
+		width: 118px;
+	}
+	#CharSelectV4 .char_canvas canvas {
+		width: 36px !important;
+		height: 44px !important;
+	}
+}
+
+/* =========================================================================
+ * [v6.6] Safari Static Background & Low-Memory GPU Layer Reduction
+ * ========================================================================= */
+#CharSelectV4 .char-bg.safari-static-bg {
+	background-color: #0b1126;
+	background-position: center center;
+	background-size: cover;
+	background-repeat: no-repeat;
+}
+
+#CharSelectV4.is-safari-lowmem .hero-rune-svg {
+	animation: none !important;
+	filter: none !important;
+}
+#CharSelectV4.is-safari-lowmem .hero-beam {
+	filter: none !important;
+	opacity: 0.45;
+}
+#CharSelectV4.is-safari-lowmem #heroStageCanvas {
+	filter: none !important;
+}
+

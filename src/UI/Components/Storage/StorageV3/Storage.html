@@ -1,128 +1,80 @@
-<div id="Storage">
+<div id="Storage" class="modern-storage">
 	<div class="titlebar">
-		<ui-image src="basic_interface/titlebar_mid.bmp"></ui-image>
-		<div class="left">
+		<div class="title-wrap">
+			<span class="title-dot"></span>
 			<span class="text"><ui-text msg="169">Storage</ui-text></span>
+			<div class="item_num_display">
+				<span class="current">0</span><span class="divider">/</span><span class="limit">0</span>
+			</div>
 		</div>
-		<div class="clear"></div>
+		<div class="title-actions">
+			<div class="mode-switch" role="tablist">
+				<button class="mode-btn is-active" type="button" data-mode="withdraw">Storage</button>
+				<button class="mode-btn" type="button" data-mode="deposit">Deposit</button>
+			</div>
+			<button class="win-close" type="button" title="Close" aria-label="Close">✕</button>
+		</div>
 	</div>
+
 	<div class="overlay"></div>
+
 	<div class="panel">
-		<table>
-			<tbody>
-				<tr>
-					<td
-						colspan="2"
-						class="tabs"
-						data-background="basic_interface/tab_itm_ex_01.bmp"
-						data-preload="basic_interface/tab_itm_ex_02.bmp;basic_interface/tab_itm_ex_03.bmp;basic_interface/tab_itm_ex_04.bmp;basic_interface/tab_itm_ex_05.bmp;basic_interface/tab_itm_ex_06.bmp;basic_interface/tab_itm_ex_07.bmp"
-					>
-						<button class="item"></button>
-						<button class="kafra"></button>
-						<button class="armor"></button>
-						<button class="arms"></button>
-						<button class="ammo"></button>
-						<button class="card"></button>
-						<button class="etc"></button>
-					</td>
-					<td class="container">
-						<div class="content" data-background="basic_interface/itemwin_mid.bmp"></div>
-					</td>
-				</tr>
-			</tbody>
-			<tfoot class="footer" data-background="basic_interface/btnbar_mid3.bmp">
-				<tr>
-					<td colspan="3" class="filter-buttons">
-						<button
-							class="filter-use"
-							data-tab-id="0"
-							data-title="Use"
-							data-background="basic_interface/¼Òºñ-2.bmp"
-							data-down="basic_interface/¼Òºñ-1.bmp"
-							data-active="basic_interface/¼Òºñ-1.bmp"
-						></button>
-						<button
-							class="filter-kafra"
-							data-tab-id="1"
-							data-title="Cash"
-							data-background="basic_interface/Ä³½Ã-2.bmp"
-							data-down="basic_interface/Ä³½Ã-1.bmp"
-							data-active="basic_interface/Ä³½Ã-1.bmp"
-						></button>
-						<button
-							class="filter-armor"
-							data-tab-id="2"
-							data-title="Armor"
-							data-background="basic_interface/ÀÇ»ó-2.bmp"
-							data-down="basic_interface/ÀÇ»ó-1.bmp"
-							data-active="basic_interface/ÀÇ»ó-1.bmp"
-						></button>
-						<button
-							class="filter-arms"
-							data-tab-id="3"
-							data-title="Weapon"
-							data-background="basic_interface/¹«±â-2.bmp"
-							data-down="basic_interface/¹«±â-1.bmp"
-							data-active="basic_interface/¹«±â-1.bmp"
-						></button>
-						<button
-							class="filter-ammo"
-							data-tab-id="4"
-							data-title="Ammo"
-							data-background="basic_interface/Åõ»çÃ¼-2.bmp"
-							data-down="basic_interface/Åõ»çÃ¼-1.bmp"
-							data-active="basic_interface/Åõ»çÃ¼-1.bmp"
-						></button>
-						<button
-							class="filter-card"
-							data-tab-id="5"
-							data-title="Card"
-							data-background="basic_interface/Ä«µå-2.bmp"
-							data-down="basic_interface/Ä«µå-1.bmp"
-							data-active="basic_interface/Ä«µå-1.bmp"
-						></button>
-						<button
-							class="filter-etc"
-							data-tab-id="6"
-							data-title="Etc"
-							data-background="basic_interface/±âÅ¸-2.bmp"
-							data-down="basic_interface/±âÅ¸-1.bmp"
-							data-active="basic_interface/±âÅ¸-1.bmp"
-						></button>
-						<select class="storage-order-by">
-							<option value="BASE">Base</option>
-							<option value="UPGRADE">Upgrade</option>
-							<option value="DOWNGRADE">Downgrade</option>
-						</select>
-					</td>
-				</tr>
-				<tr>
-					<td colspan="2">
-						<div class="item_num_display">
-							<button class="item_num" data-background="inventory/icon_num.bmp"></button>
-							<span class="current">0</span><span class="divider">/</span><span class="limit">0</span>
-						</div>
-					</td>
-					<td>
-						<div class="search-container">
-							<input id="storage-search-input" type="text" class="search-input" />
-							<ui-button
-								class="search-button"
-								bg="bt_search_normal.bmp"
-								hover="bt_search_over.bmp"
-								down="bt_search_press.bmp"
-							></ui-button>
-						</div>
-						<ui-button
-							class="close"
-							bg="btn_close.bmp"
-							hover="btn_close_a.bmp"
-							down="btn_close_b.bmp"
-						></ui-button>
-						<button class="extend" data-background="btn_resize.bmp"></button>
-					</td>
-				</tr>
-			</tfoot>
-		</table>
+		<!-- Category Pill Tabs -->
+		<div class="tabs">
+			<button class="tab-btn item is-active" type="button" data-tab="0">Use</button>
+			<button class="tab-btn kafra" type="button" data-tab="1">Cash</button>
+			<button class="tab-btn armor" type="button" data-tab="2">Armor</button>
+			<button class="tab-btn arms" type="button" data-tab="3">Weapon</button>
+			<button class="tab-btn ammo" type="button" data-tab="4">Ammo</button>
+			<button class="tab-btn card" type="button" data-tab="5">Card</button>
+			<button class="tab-btn etc" type="button" data-tab="6">Etc</button>
+		</div>
+
+		<!-- Live Search + Sort Bar -->
+		<div class="toolbar">
+			<div class="search-container">
+				<svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+					<circle cx="11" cy="11" r="8"></circle>
+					<line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+				</svg>
+				<input id="storage-search-input" type="text" class="search-input" placeholder="Search items..." />
+				<button class="search-clear" type="button" title="Clear search" aria-label="Clear">✕</button>
+				<button class="search-button" type="button" title="Pop-out search results">↗</button>
+			</div>
+			<select class="storage-order-by" aria-label="Sort order">
+				<option value="BASE">Default</option>
+				<option value="UPGRADE">A → Z</option>
+				<option value="DOWNGRADE">Z → A</option>
+			</select>
+		</div>
+
+		<!-- Scrollable Item Rows -->
+		<div class="container">
+			<div class="content custom-scroll"></div>
+		</div>
+
+		<!-- Desktop Pop-out Filter Strip + Footer Actions -->
+		<div class="footer">
+			<div class="filter-buttons" title="Pop out category window">
+				<button class="filter-use" type="button" data-tab-id="0" data-title="Use">Use</button>
+				<button class="filter-kafra" type="button" data-tab-id="1" data-title="Cash">Cash</button>
+				<button class="filter-armor" type="button" data-tab-id="2" data-title="Armor">Arm</button>
+				<button class="filter-arms" type="button" data-tab-id="3" data-title="Weapon">Wpn</button>
+				<button class="filter-ammo" type="button" data-tab-id="4" data-title="Ammo">Amo</button>
+				<button class="filter-card" type="button" data-tab-id="5" data-title="Card">Crd</button>
+				<button class="filter-etc" type="button" data-tab-id="6" data-title="Etc">Etc</button>
+			</div>
+
+			<div class="footer-bottom">
+				<span class="storage-hint">Tap: 1 · Long-press: Info</span>
+				<button class="close btn-close" type="button">Close</button>
+			</div>
+
+			<button class="extend" type="button" title="Drag to resize" aria-label="Resize">
+				<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+					<path d="M10 3L3 10M10 7L7 10" />
+				</svg>
+			</button>
+		</div>
 	</div>
 </div>

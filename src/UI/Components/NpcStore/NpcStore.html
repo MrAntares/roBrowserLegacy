@@ -1,116 +1,138 @@
 <div id="NpcStore">
 	<div class="InputWindow">
 		<div class="titlebar">
-			<ui-image src="basic_interface/titlebar_mid.bmp"></ui-image>
-			<div class="text">
-				<span class="WinSell"><ui-text msg="185">Available Items for selling</ui-text></span>
-				<span class="WinBuy"><ui-text msg="186">Shop Items</ui-text></span>
-				<span class="WinVendingStore">
-					<ui-text msg="227">Merchant Shop</ui-text> - <span class="seller"></span>
-				</span>
-				<span class="WinBuyingStore">
-					<ui-text msg="1737">Items wanted</ui-text> - <span class="seller"></span>
-				</span>
+			<div class="title-wrap">
+				<span class="title-dot"></span>
+				<div class="text">
+					<span class="WinSell"><ui-text msg="185">Available Items for selling</ui-text></span>
+					<span class="WinBuy"><ui-text msg="186">Shop Items</ui-text></span>
+					<span class="WinVendingStore">
+						<ui-text msg="227">Merchant Shop</ui-text> - <span class="seller"></span>
+					</span>
+					<span class="WinBuyingStore">
+						<ui-text msg="1737">Items wanted</ui-text> - <span class="seller"></span>
+					</span>
+				</div>
 			</div>
+			<button class="win-close" type="button" aria-label="Close">
+				<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+					<path d="M18 6L6 18M6 6l12 12" />
+				</svg>
+			</button>
 		</div>
 		<div class="container">
-			<ui-image src="basic_interface/itemwin_left.bmp"></ui-image>
 			<div class="content"></div>
 		</div>
 		<div class="footer">
-			<ui-image src="basic_interface/btnbar_mid2.bmp"></ui-image>
-			<div class="cashuser WinCash">
-				[<span class="buyer"></span>]'s Points: <span class="cashpoints"></span>
-				<span class="unity">Point(s)</span>
+			<div class="footer-info">
+				<div class="cashuser WinCash">
+					[<span class="buyer"></span>]'s Points: <span class="cashpoints">0</span>
+					<span class="unity">Point(s)</span>
+				</div>
+				<div class="WinBuyingStore limitZeny">
+					<span class="priceLimit">Price limit: 0 Zeny</span>
+				</div>
+				<div class="ask_quantity WinSell">
+					<button class="selectall" type="button" aria-label="Toggle quick quantity"></button>
+					<span class="ask-label"><ui-text msg="295">Don't ask the Quantity of Items</ui-text></span>
+				</div>
 			</div>
-			<div class="WinBuyingStore limitZeny"><span class="priceLimit">Price limit: %s Zeny</span></div>
-			<div class="ask_quantity WinSell">
-				<button class="selectall"></button>
-				<ui-text msg="295">Don't ask the Quantity of Items</ui-text>
-			</div>
-			<ui-button class="resize" bg="btn_resize.bmp"></ui-button>
+			<button class="resize" type="button" title="Drag to resize" aria-label="Resize">
+				<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+					<path d="M10 3L3 10M10 7L7 10" />
+				</svg>
+			</button>
 		</div>
 	</div>
 
 	<div class="OutputWindow">
 		<div class="titlebar">
-			<ui-image src="basic_interface/titlebar_mid.bmp"></ui-image>
-			<div class="text">
-				<span class="WinSell WinBuyingStore"><ui-text msg="168">Selling Items</ui-text></span>
-				<span class="WinBuy WinVendingStore"><ui-text msg="166">Buying Items</ui-text></span>
+			<div class="title-wrap">
+				<span class="title-dot"></span>
+				<div class="text">
+					<span class="WinSell WinBuyingStore"><ui-text msg="168">Selling Items</ui-text></span>
+					<span class="WinBuy WinVendingStore"><ui-text msg="166">Buying Items</ui-text></span>
+				</div>
 			</div>
 		</div>
 		<div class="container">
-			<ui-image src="basic_interface/itemwin_left.bmp"></ui-image>
-			<div class="content">
-				<ui-image src="basic_interface/itemwin_mid.bmp"></ui-image>
-			</div>
+			<div class="content"></div>
 		</div>
 		<div class="footer">
-			<ui-image src="basic_interface/btnbar_mid2.bmp"></ui-image>
-			<div class="total">Total : <span class="result"></span> <span class="unity">Zeny</span></div>
-			<div class="totalP WinCash">Total : <span class="resultP"></span> <span class="unity">Point</span></div>
-			<ui-button
-				class="btn sell WinSell WinBuyingStore"
-				bg="btn_sell.bmp"
-				hover="btn_sell_a.bmp"
-				down="btn_sell_b.bmp"
-			></ui-button>
-			<ui-button
-				class="btn buy WinBuy WinVendingStore"
-				bg="btn_buy.bmp"
-				hover="btn_buy_a.bmp"
-				down="btn_buy_b.bmp"
-			></ui-button>
-			<ui-button
-				class="btn cancel"
-				bg="btn_cancel.bmp"
-				hover="btn_cancel_a.bmp"
-				down="btn_cancel_b.bmp"
-			></ui-button>
-			<ui-button class="resize" bg="btn_resize.bmp"></ui-button>
+			<div class="footer-totals">
+				<div class="total">
+					<span class="total-label">Total:</span>
+					<span class="result">0</span>
+					<span class="unity">Zeny</span>
+				</div>
+				<div class="totalP WinCash">
+					<span class="total-label">Total:</span>
+					<span class="resultP">0</span>
+					<span class="unity">Point</span>
+				</div>
+			</div>
+			<div class="footer-actions">
+				<button class="btn sell btn-gold WinSell WinBuyingStore" type="button">Sell</button>
+				<button class="btn buy btn-gold WinBuy WinVendingStore" type="button">Buy</button>
+				<button class="btn cancel btn-muted" type="button">Cancel</button>
+			</div>
+			<button class="resize" type="button" title="Drag to resize" aria-label="Resize">
+				<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+					<path d="M10 3L3 10M10 7L7 10" />
+				</svg>
+			</button>
 		</div>
 	</div>
 
 	<div class="AvailableItemsWindow">
 		<div class="titlebar">
-			<ui-image src="basic_interface/titlebar_mid.bmp"></ui-image>
-			<div class="text">
-				<span class="WinBuyingStore">
-					<ui-text msg="1733">Available Items</ui-text>
-				</span>
+			<div class="title-wrap">
+				<span class="title-dot"></span>
+				<div class="text">
+					<span class="WinBuyingStore">
+						<ui-text msg="1733">Available Items</ui-text>
+					</span>
+				</div>
 			</div>
 		</div>
 		<div class="container">
-			<ui-image src="basic_interface/itemwin_left.bmp"></ui-image>
-			<div class="content contentAvailable">
-				<ui-image src="basic_interface/itemwin_mid.bmp"></ui-image>
-			</div>
+			<div class="content contentAvailable"></div>
 		</div>
 		<div class="footer">
-			<ui-image src="basic_interface/btnbar_mid2.bmp"></ui-image>
-			<ui-button class="resize" bg="btn_resize.bmp"></ui-button>
+			<div class="footer-hint">Tap or drag items into Selling Items</div>
+			<button class="resize" type="button" title="Drag to resize" aria-label="Resize">
+				<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+					<path d="M10 3L3 10M10 7L7 10" />
+				</svg>
+			</button>
 		</div>
 	</div>
 
 	<div class="PurchaseResult">
 		<div class="titlebar">
-			<ui-image src="basic_interface/titlebar_mid.bmp"></ui-image>
-			<div class="text">
-				<span class="WinBuy"><ui-text msg="2530"></ui-text></span>
+			<div class="title-wrap">
+				<span class="title-dot"></span>
+				<div class="text">
+					<span class="WinBuy"><ui-text msg="2530">Purchase Result</ui-text></span>
+				</div>
 			</div>
 		</div>
 		<div class="container">
-			<ui-image src="basic_interface/itemwin_left.bmp"></ui-image>
-			<div class="content">
-				<ui-image src="basic_interface/itemwin_mid.bmp"></ui-image>
-			</div>
+			<div class="content"></div>
 		</div>
 		<div class="footer">
-			<ui-image src="basic_interface/btnbar_mid2.bmp"></ui-image>
-			<div class="total">Total : <span class="result"></span> <span class="unity">Zeny</span></div>
-			<ui-button class="btn ok" bg="btn_ok.bmp" hover="btn_ok_a.bmp" down="btn_ok_b.bmp"></ui-button>
-			<ui-button class="resize" bg="btn_resize.bmp"></ui-button>
-		</div>
-	</div>
-</div>
+			<div class="footer-totals">
+				<div class="total">
+					<span class="total-label">Total:</span>
+					<span class="result">0</span>
+					<span class="unity">Zeny</span>
+				</div>
+			</div>
+			<div class="footer-actions">
+				<button class="btn ok btn-gold" type="button">OK</button>
+			</div>
+			<button class="resize" type="button" title="Drag to resize" aria-label="Resize">
+				<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+					<path d="M10 3L3 10M10 7L7 10" />
+				</svg>
+			</button>

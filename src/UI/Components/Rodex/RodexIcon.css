@@ -1,18 +1,94 @@
 :host {
-	width: 43px;
-	height: 43px;
-	position: absolute;
+	position: fixed;
+	width: 44px;
+	height: 44px;
 	right: 200px;
 	top: 20px;
+	user-select: none;
+	-webkit-user-select: none;
+	box-sizing: border-box;
 }
+
 #RodexIcon {
-	width: 43px;
-	height: 43px;
+	width: 44px;
+	height: 44px;
 }
+
 .rodex-icon {
-	width: 43px;
-	height: 43px;
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
+	position: relative;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border-radius: 12px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(232, 246, 255, 0.83) 100%);
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+	border: 1px solid rgba(14, 165, 233, 0.60);
+	box-shadow:
+		0 8px 20px rgba(8, 47, 73, 0.17),
+		inset 0 1px 0 rgba(255, 255, 255, 0.1);
+	color: #0369a1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
 }
+
+.rodex-icon svg {
+	width: 21px;
+	height: 21px;
+}
+
+.rodex-icon:hover {
+	transform: translateY(-1px) scale(1.04);
+	border-color: #0ea5e9;
+	color: #0369a1;
+	box-shadow:
+		0 10px 24px rgba(8, 47, 73, 0.20),
+		0 0 14px rgba(14, 165, 233, 0.30);
+}
+
+.rodex-icon:active {
+	transform: scale(0.95);
+}
+
+.mail-dot {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #f59e0b;
+	border: 1.5px solid #ffffff;
+	box-shadow: 0 0 8px rgba(245, 158, 11, 0.9);
+	animation: mailPulse 1.6s infinite ease-in-out;
+}
+
+@keyframes mailPulse {
+	0%,
+	100% {
+		transform: scale(1);
+		opacity: 1;
+	}
+	50% {
+		transform: scale(1.22);
+		opacity: 0.7;
+	}
+}
+
+/* [v6.8.1] Safari Upper-Right Safe-Area & Touch Target Fix (Android untouched) */
+:host(.ro-safari) {
+	top: max(16px, calc(env(safe-area-inset-top, 0px) + 12px));
+	right: calc(max(16px, calc(env(safe-area-inset-right, 0px) + 14px)) + 198px);
+}
+#RodexIcon.is-safari .rodex-icon {
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+#RodexIcon.is-safari .rodex-icon svg,
+#RodexIcon.is-safari .rodex-icon span {
+	pointer-events: none;
+}
+

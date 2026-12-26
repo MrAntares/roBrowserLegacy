@@ -190,7 +190,7 @@ export function setupMouseMode(component) {
 	}
 
 	if (component.mouseMode !== MouseMode.CROSS) {
-		element.addEventListener('touchstart', e => e.stopImmediatePropagation());
+		element.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
 	}
 	// Shadow DOM cursor events (clickable hover detection)
 	component._setupShadowCursorEvents();

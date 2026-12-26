@@ -14,6 +14,14 @@ import WebGL from 'Utils/WebGL.js';
 import Client from 'Core/Client.js';
 
 /**
+ * Detect iOS / iPadOS (WebKit strict WebGL VRAM ceiling)
+ */
+const IS_IOS =
+	typeof navigator !== 'undefined' &&
+	(/iPad|iPhone|iPod/i.test(navigator.userAgent) ||
+		(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
+/**
  * Look up table D3DX => OPENGL
  */
 const D3DBLEND = {};
@@ -47,7 +55,12 @@ function flushBatch(gl) {
 	}
 	gl.bindBuffer(gl.ARRAY_BUFFER, _instanceBuffer);
 	gl.bufferData(gl.ARRAY_BUFFER, _instanceData.subarray(0, _batchCount * INSTANCE_FLOATS), gl.DYNAMIC_DRAW);
-	gl.blendFunc(D3DBLEND[_batchSrcAlpha], D3DBLEND[_batchDestAlpha]);
+
+	// Safe blend fallbacks for custom STR files
+	const srcBlend = D3DBLEND[_batchSrcAlpha] !== undefined ? D3DBLEND[_batchSrcAlpha] : gl.SRC_ALPHA;
+	const dstBlend =
+		D3DBLEND[_batchDestAlpha] !== undefined ? D3DBLEND[_batchDestAlpha] : gl.ONE_MINUS_SRC_ALPHA;
+	gl.blendFunc(srcBlend, dstBlend);
 	gl.bindTexture(gl.TEXTURE_2D, _batchMaterial);
 
 	if (_batchAimed) {
@@ -152,10 +165,10 @@ const anim = {
 	xy: new Float32Array(8)
 };
 
-// Helper to copy animation state for caching without per-frame allocations
+// Reuse cached animation buffers in place to avoid per-frame Float32Array allocations
 function copyAnimInto(src, dst) {
 	if (!dst) {
-		dst = {
+		return {
 			type: src.type,
 			aniframe: src.aniframe,
 			anitype: src.anitype,
@@ -169,20 +182,20 @@ function copyAnimInto(src, dst) {
 			uv: new Float32Array(src.uv),
 			xy: new Float32Array(src.xy)
 		};
-	} else {
-		dst.type = src.type;
-		dst.aniframe = src.aniframe;
-		dst.anitype = src.anitype;
-		dst.srcalpha = src.srcalpha;
-		dst.destalpha = src.destalpha;
-		dst.mtpreset = src.mtpreset;
-		dst.delay = src.delay;
-		dst.angle = src.angle;
-		dst.color.set(src.color);
-		dst.pos.set(src.pos);
-		dst.uv.set(src.uv);
-		dst.xy.set(src.xy);
 	}
+
+	dst.type = src.type;
+	dst.aniframe = src.aniframe;
+	dst.anitype = src.anitype;
+	dst.srcalpha = src.srcalpha;
+	dst.destalpha = src.destalpha;
+	dst.mtpreset = src.mtpreset;
+	dst.delay = src.delay;
+	dst.angle = src.angle;
+	dst.color.set(src.color);
+	dst.pos.set(src.pos);
+	dst.uv.set(src.uv);
+	dst.xy.set(src.xy);
 	return dst;
 }
 
@@ -293,7 +306,7 @@ function calculateAnimation(layer, keyIndex, result) {
 			break;
 
 		case 4: // play reverse infinitly
-			result.aniframe = (from.aniframe - to.delay * delta) % layer.texcnt;
+			result.aniframe = ((from.aniframe - to.delay * delta) % layer.texcnt + layer.texcnt) % layer.texcnt;
 			break;
 	}
 
@@ -316,7 +329,21 @@ class StrEffect {
 		this.position = position;
 		this.texturePath = texturePath;
 		this.fallbacks = fallbacks.slice();
-		this.load();
+		this._loadStarted = false;
+	}
+
+	/**
+	 * Skip persistent/attached hat & custom item STR effects on iOS before textures upload to VRAM.
+	 */
+	shouldSkipOnIOS() {
+		if (!IS_IOS) {
+			return false;
+		}
+		if (this.persistent || this.ownerEntity) {
+			return true;
+		}
+		const lower = (this.filename || '').toLowerCase();
+		return lower.includes('efst_') || lower.includes('hateffect') || lower.includes('hat_effect');
 	}
 
 	/**
@@ -325,6 +352,12 @@ class StrEffect {
 	 * when none is left the effect is removed.
 	 */
 	load() {
+		if (this.shouldSkipOnIOS()) {
+			this.needCleanUp = true;
+			return;
+		}
+
+		this._loadStarted = true;
 		Client.loadFile(
 			this.filename,
 			null,
@@ -348,6 +381,14 @@ class StrEffect {
 	 * @param {object} webgl context
 	 */
 	init(gl) {
+		if (this.shouldSkipOnIOS()) {
+			this.needCleanUp = true;
+			this.ready = true;
+			return;
+		}
+		if (!this._loadStarted) {
+			this.load();
+		}
 		this.ready = true;
 	}
 
@@ -357,6 +398,7 @@ class StrEffect {
 	 * @param {object} webgl context
 	 */
 	free(gl) {
+		this._lastValidAnim = null;
 		this.ready = false;
 	}
 
@@ -367,6 +409,15 @@ class StrEffect {
 	 * @param {number} tick
 	 */
 	render(gl, tick) {
+		if (this.shouldSkipOnIOS()) {
+			this.needCleanUp = true;
+			return;
+		}
+
+		if (!this._loadStarted) {
+			this.load();
+		}
+
 		let layer;
 		let i, keyIndex;
 
@@ -382,7 +433,7 @@ class StrEffect {
 		const strFile = Client.loadFile(this.filename, null, null, { texturePath: this.texturePath });
 
 		// Not loaded yet
-		if (strFile === null) {
+		if (!strFile || !strFile.layers) {
 			return;
 		}
 
@@ -396,7 +447,7 @@ class StrEffect {
 		keyIndex = ((tick - this.startTick) / 1000) * strFile.fps;
 
 		// Loop persistent effects
-		if (this.persistent && strFile && strFile.maxKey) {
+		if (this.persistent && strFile.maxKey) {
 			keyIndex = keyIndex % strFile.maxKey;
 		}
 
@@ -410,12 +461,14 @@ class StrEffect {
 		for (i = 0; i < strFile.layernum; i++) {
 			layer = strFile.layers[i];
 
-			if (layer.materials.length) {
+			if (layer && layer.materials && layer.materials.length) {
 				if (calculateAnimation(layer, keyIndex, anim)) {
-					if (layer.materials[anim.aniframe | 0]) {
-						this.renderAnimation(gl, layer.materials[anim.aniframe | 0], anim);
+					const matIdx = anim.aniframe | 0;
+					const mat = matIdx >= 0 && matIdx < layer.materials.length ? layer.materials[matIdx] : null;
+					if (mat) {
+						this.renderAnimation(gl, mat, anim);
 						anyFreshFrame = true;
-						// Cache for hat effect blank frame handling
+						// Cache for hat effect blank frame handling (reuse buffers)
 						if (this.persistent && this.ownerEntity) {
 							let cached = this._lastValidAnim[i];
 							if (!cached) {
@@ -423,7 +476,7 @@ class StrEffect {
 								this._lastValidAnim[i] = cached;
 							}
 							cached.anim = copyAnimInto(anim, cached.anim);
-							cached.material = layer.materials[anim.aniframe | 0];
+							cached.material = mat;
 							cached.valid = true;
 						}
 					}
@@ -761,6 +814,7 @@ class StrEffect {
 		gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 	}
 }
+
 /**
  * Export
  */

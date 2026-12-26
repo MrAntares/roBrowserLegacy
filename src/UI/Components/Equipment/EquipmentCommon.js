@@ -2,11 +2,7 @@
  * UI/Components/Equipment/EquipmentCommon.js
  *
  * Shared factory for every Equipment window version (V0 - V4).
- *
- * Version differences are passed as capability flags; the WinStats status
- * window is anchored through the embed/unembed model for every version
- * (the legacy .status_component / WinStats._host path used by V3/V4 was dead
- * code after the WinStats refactor and is converged here).
+ * Mobile-optimized (cached preview entity, touch inspect/unequip, viewport-safe positioning).
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  *
@@ -56,6 +52,40 @@ function getHash(url) {
 	const hashPos = url.lastIndexOf('#');
 	return url.substring(hashPos + 1);
 }
+
+function detectMobile() {
+	return !!(
+		Session.isTouchDevice ||
+		'ontouchstart' in window ||
+		navigator.maxTouchPoints > 0 ||
+		window.innerWidth <= 1024
+	);
+}
+
+const GENERAL_EQUIP_MASK =
+	EquipLocation.HEAD_TOP |
+	EquipLocation.HEAD_MID |
+	EquipLocation.HEAD_BOTTOM |
+	EquipLocation.ARMOR |
+	EquipLocation.WEAPON |
+	EquipLocation.SHIELD |
+	EquipLocation.GARMENT |
+	EquipLocation.SHOES |
+	EquipLocation.ACCESSORY1 |
+	EquipLocation.ACCESSORY2 |
+	EquipLocation.AMMO;
+
+const COSTUME_EQUIP_MASK =
+	EquipLocation.COSTUME_HEAD_TOP |
+	EquipLocation.COSTUME_HEAD_MID |
+	EquipLocation.COSTUME_HEAD_BOTTOM |
+	EquipLocation.COSTUME_ROBE |
+	EquipLocation.SHADOW_ARMOR |
+	EquipLocation.SHADOW_WEAPON |
+	EquipLocation.SHADOW_SHIELD |
+	EquipLocation.SHADOW_SHOES |
+	EquipLocation.SHADOW_R_ACCESSORY_SHADOW |
+	EquipLocation.SHADOW_L_ACCESSORY_SHADOW;
 
 function getSelectorFromLocation(location) {
 	const selector = [];
@@ -117,6 +147,11 @@ export function createEquipment({
 	let _hideCostume = false;
 	let _currentTitleId = 0;
 	let _btnLevelUp;
+	let _isMobile = false;
+
+	// Single reusable preview entity (avoids 60 FPS Entity allocations)
+	let _previewEntity = null;
+	let _lastPreviewSig = '';
 
 	const tabLinks = {};
 	const contentDivs = {};
@@ -125,11 +160,74 @@ export function createEquipment({
 	let switchappend;
 	let switchUIopen;
 
+	function positionWindow() {
+		const host = Component._host;
+		const root = Component.getRoot();
+		const inner = root && root.querySelector(`#${name}`);
+		if (!host) {
+			return;
+		}
+
+		_isMobile = detectMobile();
+		if (inner) {
+			inner.classList.toggle('is-mobile', _isMobile);
+		}
+
+		if (_isMobile) {
+			if (Component._userDragged) {
+				const rect = host.getBoundingClientRect();
+				if (rect.width > 0 && rect.height > 0) {
+					const maxW = window.innerWidth || Renderer.width;
+					const maxH = window.innerHeight || Renderer.height;
+					host.style.transform = 'none';
+					host.style.left = `${Math.round(Math.min(Math.max(4, rect.left), Math.max(4, maxW - rect.width - 4)))}px`;
+					host.style.top = `${Math.round(Math.min(Math.max(4, rect.top), Math.max(4, maxH - Math.min(rect.height, 44))))}px`;
+				}
+				return;
+			}
+			host.style.top = '50%';
+			host.style.left = '50%';
+			host.style.transform = 'translate(-50%, -50%)';
+		} else {
+			host.style.transform = '';
+			const hostRect = host.getBoundingClientRect();
+			const w = hostRect.width || 310;
+			const h = hostRect.height || 380;
+			const maxW = Renderer.width || window.innerWidth;
+			const maxH = Renderer.height || window.innerHeight;
+			host.style.top = `${Math.min(Math.max(8, _preferences.y), Math.max(8, maxH - h - 8))}px`;
+			host.style.left = `${Math.min(Math.max(8, _preferences.x), Math.max(8, maxW - w - 8))}px`;
+		}
+	}
+
+	function syncStatusButton(isEmbedded) {
+		const root = Component.getRoot();
+		const btn = root && root.querySelector('.view_status');
+		if (!btn) {
+			return;
+		}
+		btn.classList.toggle('active', !!isEmbedded);
+		const state = isEmbedded ? 'off' : 'on';
+		Client.loadFile(`${DB.INTERFACE_PATH}basic_interface/view${state}.bmp`, data => {
+			if (btn) btn.style.backgroundImage = `url(${data})`;
+		});
+	}
+
 	Component.init = function init() {
 		const root = Component.getRoot();
+		const inner = root.querySelector(`#${name}`);
 		const canvases = root.querySelectorAll('canvas');
 		if (canvases[0]) _ctx.push(canvases[0].getContext('2d'));
 		if (canvases[1]) _ctx.push(canvases[1].getContext('2d'));
+
+		_isMobile = detectMobile();
+		if (inner) {
+			inner.classList.toggle('is-mobile', _isMobile);
+			// Prevent touches inside the window from walking or rotating the camera
+			['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(type => {
+				inner.addEventListener(type, e => e.stopPropagation(), { passive: true });
+			});
+		}
 
 		const tabsEl = root.querySelector('#tabs');
 		if (tabsEl) {
@@ -148,7 +246,7 @@ export function createEquipment({
 
 		let idx = 0;
 		for (const id in tabLinks) {
-			tabLinks[id].onclick = showTab;
+			tabLinks[id].addEventListener('click', showTab);
 			tabLinks[id].onfocus = function () {
 				this.blur();
 			};
@@ -159,7 +257,7 @@ export function createEquipment({
 		idx = 0;
 		for (const id in contentDivs) {
 			if (contentDivs[id]) {
-				if (idx !== 0) contentDivs[id].classList.add('content', 'hide');
+				if (idx !== 0) contentDivs[id].classList.add('hide');
 				idx++;
 			}
 		}
@@ -173,7 +271,10 @@ export function createEquipment({
 				_btnLevelUp.addEventListener('click', () => {
 					if (_btnLevelUp.parentNode) _btnLevelUp.remove();
 					Component._host.style.display = '';
-					Component._host.parentNode.appendChild(Component._host);
+					positionWindow();
+					if (Component._host.parentNode) {
+						Component._host.parentNode.appendChild(Component._host);
+					}
 					if (Component._host.style.display !== 'none') {
 						Renderer.render(renderCharacter);
 					}
@@ -182,14 +283,14 @@ export function createEquipment({
 		} else {
 			const footer = root.querySelector('#equipment_footer');
 			if (footer) footer.remove();
-			const rootEl = root.querySelector('#' + name);
-			if (rootEl) rootEl.classList.add('equipmentV0');
+			if (inner) inner.classList.add('equipmentV0');
 			const lvlup = root.querySelector('#lvlup_base');
 			if (lvlup) lvlup.remove();
 		}
 
-		const baseBtn = root.querySelector('.titlebar .base');
-		if (baseBtn) baseBtn.addEventListener('mousedown', e => e.stopImmediatePropagation());
+		root.querySelectorAll('.titlebar .base').forEach(btn => {
+			btn.addEventListener('mousedown', e => e.stopImmediatePropagation());
+		});
 
 		const miniBtn = root.querySelector('.titlebar .mini');
 		if (miniBtn) {
@@ -209,23 +310,48 @@ export function createEquipment({
 		}
 
 		const removeOptBtn = root.querySelector('.removeOption');
-		if (removeOptBtn) removeOptBtn.addEventListener('mousedown', onRemoveOption);
+		if (removeOptBtn) removeOptBtn.addEventListener('click', onRemoveOption);
+
 		const viewStatusBtn = root.querySelector('.view_status');
-		if (viewStatusBtn) viewStatusBtn.addEventListener('mousedown', toggleStatus);
+		if (viewStatusBtn) viewStatusBtn.addEventListener('click', toggleStatus);
+
 		const showEquipBtn = root.querySelector('.show_equip');
-		if (showEquipBtn) showEquipBtn.addEventListener('mousedown', toggleEquip);
+		if (showEquipBtn) showEquipBtn.addEventListener('click', toggleEquip);
+
 		if (costumeConfig) {
 			const showCostumeBtn = root.querySelector('.show_costume');
-			if (showCostumeBtn) showCostumeBtn.addEventListener('mousedown', toggleCostume);
+			if (showCostumeBtn) showCostumeBtn.addEventListener('click', toggleCostume);
 		}
+
 		const cartBtn = root.querySelector('.cartitems');
 		if (cartBtn) cartBtn.addEventListener('click', onCartItems);
+
 		if (switchEquip) {
 			const switchEquipBtn = root.querySelector('.switch_equip');
 			if (switchEquipBtn) switchEquipBtn.addEventListener('click', onSwtichEquip);
 		}
 
+		const removeAllBtn = root.querySelector('.remove_equip');
+		if (removeAllBtn) {
+			removeAllBtn.addEventListener('click', onRemoveAllEquip);
+		}
+
 		if (titles) {
+			// Bind title click delegation ONCE (prevents duplicate packets on reload)
+			const titleList = root.querySelector('#title_list');
+			if (titleList) {
+				titleList.addEventListener('click', e => {
+					const option = e.target.closest('.title-option');
+					if (option) {
+						e.preventDefault();
+						e.stopPropagation();
+						const titleId = parseInt(option.getAttribute('data-title'), 10);
+						if (!isNaN(titleId)) {
+							Component.selectTitle(titleId);
+						}
+					}
+				});
+			}
 			this.loadTitles();
 		}
 
@@ -233,22 +359,63 @@ export function createEquipment({
 		this._host.addEventListener('dragleave', onDragLeave);
 		this._host.addEventListener('drop', onDrop);
 
-		// Every tab (general, costume, ...) is its own .content table: bind them all, not only the first
+		// Bind interactions across every tab (Desktop: right-click info, dblclick unequip; Mobile: tap info, double-tap unequip)
+		let lastTapIndex = -1;
+		let lastTapTime = 0;
+
 		root.querySelectorAll('.content').forEach(content => {
 			content.addEventListener('contextmenu', e => {
 				e.preventDefault();
 				const item = e.target.closest('.item');
 				if (item) onEquipmentInfo.call(item, e);
 			});
+
 			content.addEventListener('dblclick', e => {
+				if (_isMobile) {
+					return;
+				}
 				const item = e.target.closest('.item');
 				if (item) onEquipmentUnEquip.call(item, e);
 			});
+
+			content.addEventListener('click', e => {
+				if (!_isMobile) {
+					return;
+				}
+				const itemEl = e.target.closest('.item');
+				if (!itemEl) {
+					return;
+				}
+				e.preventDefault();
+				e.stopPropagation();
+
+				const idxVal = parseInt(itemEl.getAttribute('data-index'), 10);
+				const now = Date.now();
+
+				if (idxVal === lastTapIndex && now - lastTapTime <= 340) {
+					// Double-tap on mobile -> Unequip immediately & close info popup
+					lastTapIndex = -1;
+					lastTapTime = 0;
+					if (ItemInfo && typeof ItemInfo.remove === 'function') {
+						ItemInfo.remove();
+					}
+					onEquipmentUnEquip.call(itemEl, e);
+				} else {
+					// Single-tap on mobile -> Inspect item details
+					lastTapIndex = idxVal;
+					lastTapTime = now;
+					onEquipmentInfo.call(itemEl, e);
+				}
+			});
+
 			content.addEventListener('mouseover', e => {
+				if (_isMobile) return;
 				const btn = e.target.closest('button');
 				if (btn) onEquipmentOver.call(btn, e);
 			});
+
 			content.addEventListener('mouseout', e => {
+				if (_isMobile) return;
 				const btn = e.target.closest('button');
 				if (btn) onEquipmentOut();
 			});
@@ -268,7 +435,6 @@ export function createEquipment({
 		}
 
 		if (damageSkin) {
-			// Damage Skin Settings
 			const skinButtons = root.querySelectorAll('#damageskin .skin-option');
 			skinButtons.forEach(btn => {
 				btn.setAttribute('data-background', 'showdamage/btn_damage.bmp');
@@ -281,7 +447,8 @@ export function createEquipment({
 				});
 			}
 			skinButtons.forEach(btn => {
-				btn.addEventListener('mousedown', function () {
+				btn.addEventListener('click', function (e) {
+					e.stopPropagation();
 					const skinId = parseInt(this.getAttribute('data-skin'), 10);
 					Component.setDamageSkin(skinId);
 				});
@@ -290,7 +457,6 @@ export function createEquipment({
 			savedSkin = savedSkin !== undefined && savedSkin !== null ? savedSkin : 0;
 			Component.setDamageSkin(savedSkin);
 
-			// Damage Motion Settings
 			const motionChecks = root.querySelectorAll('.motion-check');
 			if (this.parseHTML) {
 				motionChecks.forEach(btn => {
@@ -298,7 +464,8 @@ export function createEquipment({
 				});
 			}
 			motionChecks.forEach(btn => {
-				btn.addEventListener('mousedown', function () {
+				btn.addEventListener('click', function (e) {
+					e.stopPropagation();
 					const motionId = parseInt(this.getAttribute('data-motion'), 10);
 					Component.setDamageMotion(motionId);
 				});
@@ -309,21 +476,27 @@ export function createEquipment({
 		}
 	};
 
-	function showTab() {
+	function showTab(event) {
+		if (event) {
+			event.preventDefault();
+			event.stopPropagation();
+		}
+
 		const selectedId = getHash(this.getAttribute('href'));
 		const root = Component.getRoot();
 
 		for (const id in contentDivs) {
 			if (id === selectedId) {
 				tabLinks[id].className = 'tab selected';
-				if (contentDivs[id]) contentDivs[id].className = 'content';
+				if (contentDivs[id]) contentDivs[id].classList.remove('hide');
 			} else {
 				tabLinks[id].className = 'tab';
-				if (contentDivs[id]) contentDivs[id].classList.add('content', 'hide');
+				if (contentDivs[id]) contentDivs[id].classList.add('hide');
 			}
 		}
 
 		currentTabId = selectedId;
+		_lastPreviewSig = '';
 
 		if (switchEquip) {
 			if (SwitchEquip.ui) {
@@ -386,22 +559,41 @@ export function createEquipment({
 		return currentTabId;
 	};
 
-	function onCartItems() {
+	function onCartItems(e) {
+		if (e) e.stopPropagation();
 		if (Session.Entity.hasCart === false) return;
 		if (CartItems._host) {
 			CartItems._host.style.display = CartItems._host.style.display === 'none' ? '' : 'none';
 		}
 	}
 
-	function onRemoveOption() {
+	function onRemoveOption(e) {
+		if (e) e.stopPropagation();
 		const pkt = new PACKET.CZ.REQ_CARTOFF();
 		Network.sendPacket(pkt);
 	}
 
+	function onRemoveAllEquip(e) {
+		if (e) e.stopPropagation();
+		const mask = currentTabId === 'costume' ? COSTUME_EQUIP_MASK : GENERAL_EQUIP_MASK;
+		const indices = [];
+
+		for (const key in _list) {
+			const item = _list[key];
+			if (!item) continue;
+			const loc = item.equipped || item.WearState || item.location || 0;
+			if (loc & mask) {
+				indices.push(item.index);
+			}
+		}
+
+		indices.forEach(idx => {
+			Component.onUnEquip(idx);
+		});
+	}
+
 	Component.onAppend = function onAppend() {
-		const hostRect = this._host.getBoundingClientRect();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences.y), Renderer.height - hostRect.height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences.x), Renderer.width - hostRect.width)}px`;
+		positionWindow();
 
 		if (!_preferences.show) {
 			this._host.style.display = 'none';
@@ -414,15 +606,11 @@ export function createEquipment({
 		}
 
 		if (UIVersionManager.getEquipmentVersion() > 0) {
-			if (_preferences.stats && _preferences.show) {
-				const winStats = WinStats;
-				winStats.embed(Component._host);
+			if (_preferences.stats && _preferences.show && !_isMobile) {
+				WinStats.embed(Component._host);
+				syncStatusButton(true);
 			} else {
-				Client.loadFile(DB.INTERFACE_PATH + 'basic_interface/viewon.bmp', data => {
-					const root = Component.getRoot();
-					const btn = root.querySelector('.view_status');
-					if (btn) btn.style.backgroundImage = `url(${data})`;
-				});
+				syncStatusButton(false);
 			}
 		}
 
@@ -449,6 +637,7 @@ export function createEquipment({
 		}
 
 		_list = {};
+		_lastPreviewSig = '';
 		const root = Component.getRoot();
 		root.querySelectorAll('.col1, .col3, .ammo').forEach(el => {
 			el.innerHTML = '';
@@ -457,22 +646,28 @@ export function createEquipment({
 		_preferences.show = this._host.style.display !== 'none';
 		const panel = root.querySelector('.panel');
 		_preferences.reduce = panel ? panel.style.display === 'none' : false;
-		const winStats = WinStats;
-		_preferences.stats = winStats.isEmbedded();
+		_preferences.stats = WinStats.isEmbedded();
 		hideStatus();
-		_preferences.y = parseInt(this._host.style.top, 10);
-		_preferences.x = parseInt(this._host.style.left, 10);
+
+		if (!_isMobile) {
+			_preferences.y = parseInt(this._host.style.top, 10) || 200;
+			_preferences.x = parseInt(this._host.style.left, 10) || 480;
+		}
 		_preferences.save();
 	};
 
 	Component.toggle = function toggle() {
 		if (this._host.style.display === 'none') {
 			this._host.style.display = '';
+			positionWindow();
 			Renderer.render(renderCharacter);
 			if (UIVersionManager.getEquipmentVersion() > 0) {
 				if (_btnLevelUp && _btnLevelUp.parentNode) _btnLevelUp.remove();
-				if (_preferences.stats) {
+				if (_preferences.stats && !_isMobile) {
 					WinStats.embed(Component._host);
+					syncStatusButton(true);
+				} else {
+					syncStatusButton(WinStats.isEmbedded());
 				}
 			}
 			this.focus();
@@ -492,20 +687,26 @@ export function createEquipment({
 	};
 
 	Component.setEquipConfig = function setEquipConfig(on) {
-		_showEquip = on;
-		Client.loadFile(DB.INTERFACE_PATH + 'checkbox_' + (on ? '1' : '0') + '.bmp', data => {
-			const root = Component.getRoot();
-			const btn = root.querySelector('.show_equip');
+		_showEquip = !!on;
+		const root = Component.getRoot();
+		const btn = root && root.querySelector('.show_equip');
+		if (btn) {
+			btn.classList.toggle('checked', _showEquip);
+		}
+		Client.loadFile(`${DB.INTERFACE_PATH}checkbox_${_showEquip ? '1' : '0'}.bmp`, data => {
 			if (btn) btn.style.backgroundImage = `url(${data})`;
 		});
 	};
 
 	if (costumeConfig) {
 		Component.setCostumeConfig = function setCostumeConfig(on) {
-			_hideCostume = on;
-			Client.loadFile(DB.INTERFACE_PATH + 'checkbox_' + (on ? '0' : '1') + '.bmp', data => {
-				const root = Component.getRoot();
-				const btn = root.querySelector('.show_costume');
+			_hideCostume = !!on;
+			const root = Component.getRoot();
+			const btn = root && root.querySelector('.show_costume');
+			if (btn) {
+				btn.classList.toggle('checked', !_hideCostume);
+			}
+			Client.loadFile(`${DB.INTERFACE_PATH}checkbox_${_hideCostume ? '0' : '1'}.bmp`, data => {
 				if (btn) btn.style.backgroundImage = `url(${data})`;
 			});
 		};
@@ -524,6 +725,7 @@ export function createEquipment({
 		}
 		item.equipped = location;
 		_list[item.index] = item;
+		_lastPreviewSig = '';
 
 		function add3Dots(string, limit) {
 			function stripHTML(str) {
@@ -538,13 +740,17 @@ export function createEquipment({
 
 		const root = Component.getRoot();
 		const selector = getSelectorFromLocation(location);
+		if (!selector) {
+			return;
+		}
+
 		const gradeInner = enchantGrade ? '<div class="grade"></div>' : '';
 		root.querySelectorAll(selector).forEach(cell => {
 			cell.innerHTML =
 				'<div class="item" data-index="' +
 				item.index +
 				'">' +
-				'<button>' +
+				'<button type="button">' +
 				gradeInner +
 				'</button>' +
 				'<span class="itemName">' +
@@ -558,15 +764,17 @@ export function createEquipment({
 				'</div>';
 		});
 
-		Client.loadFile(DB.INTERFACE_PATH + 'item/' + it.identifiedResourceName + '.bmp', data => {
-			const btns = root.querySelectorAll(`.item[data-index="${item.index}"] button`);
-			btns.forEach(btn => {
-				btn.style.backgroundImage = `url(${data})`;
+		if (it && it.identifiedResourceName) {
+			Client.loadFile(`${DB.INTERFACE_PATH}item/${it.identifiedResourceName}.bmp`, data => {
+				const btns = root.querySelectorAll(`.item[data-index="${item.index}"] button`);
+				btns.forEach(btn => {
+					btn.style.backgroundImage = `url(${data})`;
+				});
 			});
-		});
+		}
 
 		if (enchantGrade && item.enchantgrade) {
-			Client.loadFile(DB.INTERFACE_PATH + 'grade_enchant/grade_icon' + item.enchantgrade + '.bmp', data => {
+			Client.loadFile(`${DB.INTERFACE_PATH}grade_enchant/grade_icon${item.enchantgrade}.bmp`, data => {
 				root.querySelectorAll(`.item[data-index="${item.index}"] .grade`).forEach(el => {
 					el.style.backgroundImage = `url(${data})`;
 				});
@@ -588,14 +796,17 @@ export function createEquipment({
 		const selector = getSelectorFromLocation(location);
 		const root = Component.getRoot();
 		const item = _list[index];
-		if (entityRender) {
+		if (item && entityRender) {
 			item.equipped = 0;
 		}
 
-		root.querySelectorAll(selector).forEach(el => {
-			el.innerHTML = '';
-		});
+		if (selector) {
+			root.querySelectorAll(selector).forEach(el => {
+				el.innerHTML = '';
+			});
+		}
 		delete _list[index];
+		_lastPreviewSig = '';
 
 		return item;
 	};
@@ -626,50 +837,49 @@ export function createEquipment({
 			return 0;
 		}
 		for (const key in _list) {
-			const equipMask = switchEquip ? _list[key].location : _list[key].equipped;
+			const item = _list[key];
+			const equipMask = switchEquip ? item.location || item.equipped : item.equipped;
 			if (equipMask & location) {
-				return _list[key].wItemSpriteNumber;
+				return item.wItemSpriteNumber;
 			}
 		}
 		return 0;
 	};
 
 	function hideStatus() {
-		const winStats = WinStats;
-		if (winStats.isEmbedded()) {
-			winStats.unembed();
+		if (WinStats.isEmbedded()) {
+			WinStats.unembed();
 		}
+		syncStatusButton(false);
 	}
 
-	function toggleStatus() {
-		const root = Component.getRoot();
-		const self = root.querySelector('.view_status');
-		const winStats = WinStats;
-		const isVisible = winStats.isEmbedded();
-		const state = isVisible ? 'on' : 'off';
+	function toggleStatus(e) {
+		if (e) e.stopPropagation();
+		const isVisible = WinStats.isEmbedded();
 
 		if (isVisible) {
-			winStats.unembed();
+			WinStats.unembed();
 			_preferences.stats = false;
+			syncStatusButton(false);
 		} else {
-			winStats.embed(Component._host);
+			WinStats.embed(Component._host);
 			_preferences.stats = true;
+			syncStatusButton(true);
 		}
-
-		Client.loadFile(DB.INTERFACE_PATH + 'basic_interface/view' + state + '.bmp', data => {
-			if (self) self.style.backgroundImage = `url(${data})`;
-		});
 	}
 
-	function toggleEquip() {
+	function toggleEquip(e) {
+		if (e) e.stopPropagation();
 		Component.onConfigUpdate(0, !_showEquip ? 1 : 0);
 	}
 
-	function toggleCostume() {
+	function toggleCostume(e) {
+		if (e) e.stopPropagation();
 		Component.onConfigUpdate(5, !_hideCostume ? 1 : 0);
 	}
 
-	function onSwtichEquip() {
+	function onSwtichEquip(e) {
+		if (e) e.stopPropagation();
 		SwitchEquip.toggle();
 
 		if (SwitchEquip.ui) {
@@ -686,6 +896,7 @@ export function createEquipment({
 	const renderCharacter = (function renderCharacterClosure() {
 		let _lastState = 0;
 		let _hasCart = 0;
+		let _lastRenderTime = 0;
 
 		const _cleanColor = new Float32Array([1.0, 1.0, 1.0, 1.0]);
 		const _savedColor = new Float32Array(4);
@@ -722,6 +933,7 @@ export function createEquipment({
 			StatusConst.EffectState.CART5;
 
 		function updateAttachmentButtons() {
+			if (!Session.Entity) return;
 			if (Session.Entity.effectState !== _lastState || _hasCart !== Session.Entity.hasCart) {
 				_lastState = Session.Entity.effectState;
 				_hasCart = Session.Entity.hasCart;
@@ -731,13 +943,13 @@ export function createEquipment({
 				const cartBtn = root.querySelector('.cartitems');
 
 				if (_lastState & HasAttachmentState || _hasCart) {
-					if (removeOpt) removeOpt.style.display = 'block';
+					if (removeOpt) removeOpt.style.display = 'flex';
 				} else {
 					if (removeOpt) removeOpt.style.display = 'none';
 				}
 
 				if (_lastState & HasCartState || _hasCart) {
-					if (cartBtn) cartBtn.style.display = 'block';
+					if (cartBtn) cartBtn.style.display = 'flex';
 				} else {
 					if (cartBtn) cartBtn.style.display = 'none';
 				}
@@ -746,10 +958,13 @@ export function createEquipment({
 
 		function renderLegacy() {
 			const character = Session.Entity;
+			if (!character || !_ctx[0]) return;
+
 			const direction = character.direction;
 			const headDir = character.headDir;
 			const action = character.action;
 			const animation = character.animation;
+			const prevCamDir = Camera.direction;
 
 			updateAttachmentButtons();
 
@@ -766,6 +981,7 @@ export function createEquipment({
 			_ctx[0].clearRect(0, 0, _ctx[0].canvas.width, _ctx[0].canvas.height);
 			character.renderEntity();
 
+			Camera.direction = prevCamDir;
 			character.direction = direction;
 			character.headDir = headDir;
 			character.action = action;
@@ -774,51 +990,88 @@ export function createEquipment({
 		}
 
 		function renderEntity() {
-			const equip_character = new Entity();
-			equip_character.set({
-				GID: Session.Entity.GID + '_EQUIP',
-				objecttype: equip_character.constructor.TYPE_PC,
-				job: Session.Entity.job,
-				sex: Session.Entity.sex,
-				name: '',
-				hideShadow: true,
-				head: Session.Entity.head,
-				headpalette: Session.Entity.headpalette,
-				bodypalette: Session.Entity.bodypalette
-			});
+			const src = Session.Entity;
+			if (!src || _ctx.length === 0) return;
+
+			// Skip drawing when on Title or Damage tab
+			if (currentTabId !== 'general' && currentTabId !== 'costume') {
+				return;
+			}
 
 			updateAttachmentButtons();
 
+			if (!_previewEntity) {
+				_previewEntity = new Entity();
+				_previewEntity.hideShadow = true;
+			}
+
+			let acc1 = 0;
+			let acc2 = 0;
+			let acc3 = 0;
+			let robe = 0;
+
 			if (currentTabId === 'general') {
-				equip_character.accessory = Component.checkEquipLoc(EquipLocation.HEAD_BOTTOM);
-				equip_character.accessory2 = Component.checkEquipLoc(EquipLocation.HEAD_TOP);
-				equip_character.accessory3 = Component.checkEquipLoc(EquipLocation.HEAD_MID);
-				equip_character.robe = Component.checkEquipLoc(EquipLocation.GARMENT);
+				acc1 = Component.checkEquipLoc(EquipLocation.HEAD_BOTTOM);
+				acc2 = Component.checkEquipLoc(EquipLocation.HEAD_TOP);
+				acc3 = Component.checkEquipLoc(EquipLocation.HEAD_MID);
+				robe = Component.checkEquipLoc(EquipLocation.GARMENT);
 			} else if (currentTabId === 'costume') {
-				equip_character.accessory = Component.checkEquipLoc(EquipLocation.COSTUME_HEAD_BOTTOM);
-				equip_character.accessory2 = Component.checkEquipLoc(EquipLocation.COSTUME_HEAD_TOP);
-				equip_character.accessory3 = Component.checkEquipLoc(EquipLocation.COSTUME_HEAD_MID);
-				equip_character.robe = Component.checkEquipLoc(EquipLocation.COSTUME_ROBE);
+				acc1 = Component.checkEquipLoc(EquipLocation.COSTUME_HEAD_BOTTOM);
+				acc2 = Component.checkEquipLoc(EquipLocation.COSTUME_HEAD_TOP);
+				acc3 = Component.checkEquipLoc(EquipLocation.COSTUME_HEAD_MID);
+				robe = Component.checkEquipLoc(EquipLocation.COSTUME_ROBE);
 			}
 
-			_savedColor.set(equip_character.effectColor);
-			equip_character.effectColor.set(_cleanColor);
+			const sig = `${src.GID}|${src.job}|${src.sex}|${src.head}|${src.headpalette}|${src.bodypalette}|${acc1}|${acc2}|${acc3}|${robe}`;
+			if (sig !== _lastPreviewSig) {
+				_lastPreviewSig = sig;
+				_previewEntity.set({
+					GID: src.GID + '_EQUIP',
+					objecttype: _previewEntity.constructor.TYPE_PC,
+					job: src.job,
+					sex: src.sex,
+					name: '',
+					hideShadow: true,
+					head: src.head,
+					headpalette: src.headpalette,
+					bodypalette: src.bodypalette,
+					accessory: acc1,
+					accessory2: acc2,
+					accessory3: acc3,
+					robe: robe
+				});
+			}
 
+			_savedColor.set(_previewEntity.effectColor);
+			_previewEntity.effectColor.set(_cleanColor);
+
+			const prevCamDir = Camera.direction;
 			Camera.direction = 0;
-			equip_character.direction = 0;
-			equip_character.headDir = 0;
-			equip_character.action = equip_character.ACTION.IDLE;
-			equip_character.animation = _animation;
+			_previewEntity.direction = 0;
+			_previewEntity.headDir = 0;
+			_previewEntity.action = _previewEntity.ACTION.IDLE;
+			_previewEntity.animation = _animation;
 
-			for (let i = 0; i < _ctx.length; i++) {
-				const ctx = _ctx[i];
-				SpriteRenderer.bind2DContext(ctx, 30, 130);
-				ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-				equip_character.renderEntity(ctx);
+			const activeCtx = currentTabId === 'costume' && _ctx[1] ? _ctx[1] : _ctx[0];
+			if (activeCtx) {
+				const cx = Math.round(activeCtx.canvas.width / 2);
+				const cy = Math.round(activeCtx.canvas.height - 20);
+				SpriteRenderer.bind2DContext(activeCtx, cx, cy);
+				activeCtx.clearRect(0, 0, activeCtx.canvas.width, activeCtx.canvas.height);
+				_previewEntity.renderEntity(activeCtx);
 			}
+
+			Camera.direction = prevCamDir;
+			_previewEntity.effectColor.set(_savedColor);
 		}
 
-		return function renderChar() {
+		return function renderChar(tick) {
+			// Throttle preview redraw to ~10 FPS (saves mobile battery/CPU)
+			if (tick && tick - _lastRenderTime < 100) {
+				return;
+			}
+			_lastRenderTime = tick || Date.now();
+
 			if (entityRender) {
 				renderEntity();
 			} else {
@@ -826,6 +1079,15 @@ export function createEquipment({
 			}
 		};
 	})();
+
+	function clearDropHighlights() {
+		const root = Component.getRoot();
+		if (!root) return;
+		root.querySelectorAll('td, .slot-container, .ammo').forEach(el => {
+			el.style.backgroundImage = 'none';
+			el.classList.remove('drag-over');
+		});
+	}
 
 	function onDragOver(event) {
 		if (window._OBJ_DRAG_) {
@@ -840,13 +1102,18 @@ export function createEquipment({
 					!item.IsDamaged
 				) {
 					const selector = getSelectorFromLocation('location' in item ? item.location : item.WearLocation);
-					const root = Component.getRoot();
-					const cells = root.querySelectorAll(selector);
-					Client.loadFile(DB.INTERFACE_PATH + 'basic_interface/item_invert.bmp', _data => {
-						cells.forEach(c => {
-							c.style.backgroundImage = `url(${_data})`;
+					if (selector) {
+						const root = Component.getRoot();
+						const cells = root.querySelectorAll(selector);
+						cells.forEach(c => c.classList.add('drag-over'));
+						Client.loadFile(`${DB.INTERFACE_PATH}basic_interface/item_invert.bmp`, _data => {
+							cells.forEach(c => {
+								if (c.classList.contains('drag-over')) {
+									c.style.backgroundImage = `url(${_data})`;
+								}
+							});
 						});
-					});
+					}
 				}
 			}
 		}
@@ -855,10 +1122,7 @@ export function createEquipment({
 	}
 
 	function onDragLeave(event) {
-		const root = Component.getRoot();
-		root.querySelectorAll('td').forEach(td => {
-			td.style.backgroundImage = 'none';
-		});
+		clearDropHighlights();
 		event.stopImmediatePropagation();
 		return false;
 	}
@@ -866,6 +1130,7 @@ export function createEquipment({
 	function onDrop(event) {
 		let item, data;
 		event.stopImmediatePropagation();
+		clearDropHighlights();
 
 		try {
 			data = JSON.parse(event.dataTransfer.getData('Text'));
@@ -883,10 +1148,6 @@ export function createEquipment({
 				item.IsIdentified &&
 				!item.IsDamaged
 			) {
-				const root = Component.getRoot();
-				root.querySelectorAll('td').forEach(td => {
-					td.style.backgroundImage = 'none';
-				});
 				Component.onEquipItem(item.index, 'location' in item ? item.location : item.WearState);
 			}
 		}
@@ -927,7 +1188,7 @@ export function createEquipment({
 
 		const root = Component.getRoot();
 		const overlay = root.querySelector('.overlay');
-		const rootEl = root.querySelector('#' + name) || root;
+		const rootEl = root.querySelector(`#${name}`) || root;
 		const btnRect = this.getBoundingClientRect();
 		const rootRect = rootEl.getBoundingClientRect();
 		const top = btnRect.top - rootRect.top;
@@ -1004,35 +1265,23 @@ export function createEquipment({
 			titleList.innerHTML = '';
 
 			const removeTitleText = DB.getMessage(2686) || 'Remove Title';
-			const removeSelectedClass = _currentTitleId === 0 ? ' selected' : '';
 			const removeEl = document.createElement('div');
-			removeEl.className = `title-option${removeSelectedClass}`;
+			removeEl.className = `title-option${_currentTitleId === 0 ? ' selected' : ''}`;
 			removeEl.setAttribute('data-title', '0');
 			removeEl.textContent = removeTitleText;
 			titleList.appendChild(removeEl);
 
 			const allTitles = DB.getAllTitles();
 			for (const titleId in allTitles) {
-				if (allTitles.hasOwnProperty(titleId)) {
+				if (Object.prototype.hasOwnProperty.call(allTitles, titleId)) {
 					const titleName = allTitles[titleId];
-					const selectedClass = parseInt(titleId) === _currentTitleId ? ' selected' : '';
 					const titleEl = document.createElement('div');
-					titleEl.className = `title-option${selectedClass}`;
+					titleEl.className = `title-option${parseInt(titleId, 10) === _currentTitleId ? ' selected' : ''}`;
 					titleEl.setAttribute('data-title', titleId);
 					titleEl.textContent = titleName;
 					titleList.appendChild(titleEl);
 				}
 			}
-
-			titleList.addEventListener('click', e => {
-				const option = e.target.closest('.title-option');
-				if (option) {
-					e.preventDefault();
-					e.stopPropagation();
-					const titleId = parseInt(option.getAttribute('data-title'));
-					Component.selectTitle(titleId);
-				}
-			});
 		};
 
 		Component.selectTitle = function (titleId) {
@@ -1057,6 +1306,8 @@ export function createEquipment({
 			GraphicsSettings.save();
 
 			buttons.forEach(btn => {
+				const isSelected = btn === buttonSelected;
+				btn.classList.toggle('selected', isSelected);
 				btn.setAttribute('data-background', 'showdamage/btn_damage.bmp');
 				btn.setAttribute('data-hover', 'showdamage/btn_damage_press.bmp');
 				btn.setAttribute('data-down', 'showdamage/btn_damage_pick.bmp');
@@ -1067,17 +1318,18 @@ export function createEquipment({
 				});
 			}
 
-			Client.loadFile(DB.INTERFACE_PATH + 'showdamage/btn_damage.bmp', data => {
+			Client.loadFile(`${DB.INTERFACE_PATH}showdamage/btn_damage.bmp`, data => {
 				buttons.forEach(btn => {
-					btn.style.backgroundImage = `url(${data})`;
+					if (btn !== buttonSelected) {
+						btn.style.backgroundImage = `url(${data})`;
+					}
 				});
 			});
 
 			if (buttonSelected) {
-				Client.loadFile(DB.INTERFACE_PATH + 'showdamage/btn_damage_pick.bmp', data => {
+				Client.loadFile(`${DB.INTERFACE_PATH}showdamage/btn_damage_pick.bmp`, data => {
 					buttonSelected.style.backgroundImage = `url(${data})`;
 				});
-
 				buttonSelected.onmouseover = null;
 				buttonSelected.onmouseout = null;
 			}
@@ -1092,7 +1344,9 @@ export function createEquipment({
 
 			checkboxes.forEach(btn => {
 				const btnId = parseInt(btn.getAttribute('data-motion'), 10);
-				const bgImage = btnId === motionId ? 'checkbox_1.bmp' : 'checkbox_0.bmp';
+				const isChecked = btnId === motionId;
+				btn.classList.toggle('checked', isChecked);
+				const bgImage = isChecked ? 'checkbox_1.bmp' : 'checkbox_0.bmp';
 				Client.loadFile(DB.INTERFACE_PATH + bgImage, data => {
 					btn.style.backgroundImage = `url(${data})`;
 				});
@@ -1101,7 +1355,7 @@ export function createEquipment({
 	}
 
 	Component.onUnEquip = function onUnEquip(/* index */) {};
-	Component.onConfigUpdate = function onConfigUpdate(/* type, value*/) {};
+	Component.onConfigUpdate = function onConfigUpdate(/* type, value */) {};
 	Component.onEquipItem = function onEquipItem(/* index, location */) {};
 	Component.onRemoveCart = function onRemoveCart() {};
 

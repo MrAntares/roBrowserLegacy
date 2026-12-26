@@ -166,10 +166,18 @@ Trade.onAppend = function onAppend() {
 		titleEl.textContent = this.title;
 	}
 
-	const width = this._host.getBoundingClientRect().width;
-	const height = this._host.getBoundingClientRect().height;
-	this._host.style.top = `${(Renderer.height - height) / 2}px`;
-	this._host.style.left = `${(Renderer.width - width) / 2}px`;
+	const centerTrade = () => {
+		if (!this._host) return;
+		const viewW = window.innerWidth || Renderer.width;
+		const viewH = window.innerHeight || Renderer.height;
+		const rect = this._host.getBoundingClientRect();
+		const width = rect.width || Math.min(500, viewW - 16);
+		const height = rect.height || 310;
+		this._host.style.top = `${Math.max(8, Math.round((viewH - height) / 2))}px`;
+		this._host.style.left = `${Math.max(8, Math.round((viewW - width) / 2))}px`;
+	};
+	centerTrade();
+	requestAnimationFrame(centerTrade);
 };
 
 /**

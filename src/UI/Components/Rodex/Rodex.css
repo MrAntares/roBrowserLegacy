@@ -1,317 +1,603 @@
 :host {
-	width: 309px;
-	height: 416px;
-	position: absolute;
+	position: fixed;
+	width: 372px;
+	height: auto;
+	top: 140px;
+	left: 160px;
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+	user-select: none;
+	-webkit-user-select: none;
+	box-sizing: border-box;
 }
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
 #Rodex {
-	width: 309px;
-	height: 416px;
-	position: absolute;
+	position: relative;
+	width: 372px;
+	max-width: calc(100vw - 20px);
+	height: auto;
 }
+
 #Rodex .body {
-	width: 309px;
-	height: 416px;
-	position: absolute;
-}
-#Rodex .body .base {
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
-	vertical-align: middle;
-}
-#Rodex .body .titlebar {
-	display: block;
-	width: 309px;
-	height: 16px;
-}
-#Rodex .body .titlebar .right {
-	float: right;
-	margin-right: 3px;
-}
-#Rodex .body .titlebar .right .close {
-	width: 11px;
-	height: 11px;
-}
-
-#Rodex .body .iconbar {
-	float: left;
+	position: relative;
 	width: 100%;
-	height: 40px;
-	position: relative;
-}
-#Rodex .body .iconbar .refresh {
-	position: absolute;
-	width: 24px;
-	height: 26px;
-	top: 4px;
-	right: 37px;
-}
-#Rodex .body .iconbar .refresh span {
-	position: relative;
-	display: none;
-	z-index: 1;
-	top: -20px;
-	left: 0px;
-	background-color: rgba(0, 0, 0, 0.6);
-	text-shadow: 1px 1px black;
-	color: white;
-	padding: 5px;
-	white-space: nowrap;
-	font-size: 0.6rem;
-}
-#Rodex .body .iconbar .refresh:hover span {
-	display: table;
-}
-#Rodex .body .iconbar .write {
-	position: absolute;
-	width: 24px;
-	height: 26px;
-	top: 4px;
-	right: 10px;
-}
-#Rodex .body .iconbar .write span {
-	position: relative;
-	display: none;
-	z-index: 1;
-	top: -20px;
-	left: 0px;
-	background-color: rgba(0, 0, 0, 0.6);
-	text-shadow: 1px 1px black;
-	color: white;
-	padding: 5px;
-	white-space: nowrap;
-	font-size: 0.6rem;
-}
-#Rodex .body .iconbar .write:hover span {
-	display: table;
-}
-
-#Rodex .body .searchbar {
-	float: left;
-	width: 100%;
-	height: 30px;
-	position: relative;
-}
-#Rodex .body .searchbar .search-title {
-	position: absolute;
-	width: 10px;
-	height: 10px;
-	top: 13px;
-	left: 23px;
-}
-#Rodex .body .searchbar .search-title-text {
-	position: absolute;
-	width: 10px;
-	height: 10px;
-	top: 13px;
-	left: 35px;
-}
-#Rodex .body .searchbar .search-sender {
-	position: absolute;
-	width: 10px;
-	height: 10px;
-	top: 13px;
-	left: 75px;
-}
-#Rodex .body .searchbar .search-sender-text {
-	position: absolute;
-	width: 10px;
-	height: 10px;
-	top: 13px;
-	left: 87px;
-}
-#Rodex .body .searchbar .search-text {
-	color: #212163;
-}
-#Rodex .body .searchbar .search {
-	position: absolute;
-	width: 125px;
-	height: 14px;
-	top: 10px;
-	left: 135px;
-	border: none;
-}
-#Rodex .body .searchbar .search-btn {
-	position: absolute;
-	width: 32px;
-	height: 18px;
-	top: 9px;
-	right: 13px;
-}
-
-#Rodex .body .navbar {
-	float: left;
-	width: 100%;
-	height: 27px;
-	position: relative;
-}
-#Rodex .body .navbar .nav {
-	height: 100%;
-	list-style: none;
-	margin: 0px;
-	padding: 0px;
-	letter-spacing: 1px;
-	color: #c6cee7;
-}
-#Rodex .body .navbar .nav .nav-item {
-	float: left;
-	width: 25%;
-	height: 90%;
+	height: auto;
 	display: flex;
-	justify-content: center;
+	flex-direction: column;
+	border-radius: 14px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.91) 0%, rgba(232, 246, 255, 0.89) 100%);
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+	border: 1px solid rgba(14, 165, 233, 0.43);
+	box-shadow:
+		0 14px 36px rgba(8, 47, 73, 0.20),
+		inset 0 1px 0 rgba(255, 255, 255, 0.08);
+	overflow: hidden;
+	color: #082f49;
+	animation: rodexFadeIn 0.14s ease-out;
+}
+
+@keyframes rodexFadeIn {
+	from {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+#Rodex .body .base {
+	font-family: inherit;
+	cursor: pointer;
+}
+
+/* Header */
+#Rodex .body .titlebar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	padding: 11px 12px 10px 14px;
+	background: rgba(224, 242, 254, 0.82);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.35);
+	cursor: move;
+}
+
+#Rodex .body .title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+#Rodex .body .title-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #0284c7;
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.42);
+	flex-shrink: 0;
+}
+
+#Rodex .body .title-text {
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.4px;
+	color: #0369a1;
+	text-shadow:none;
+}
+
+#Rodex .body .titlebar .right {
+	display: flex;
 	align-items: center;
 }
-#Rodex .body .navbar .nav .nav-item.active {
-	border-bottom: 4px solid;
-	font-weight: bolder;
-	color: #506dc4;
-}
-#Rodex .body .navbar .nav .nav-item:hover {
-	border-bottom: 4px solid;
-	font-weight: bolder;
-	color: #506dc4;
+
+#Rodex .body .titlebar .right .close {
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border-radius: 7px;
+	border: 1px solid rgba(248, 113, 113, 0.3);
+	background: rgba(239, 68, 68, 0.12);
+	color: #dc2626;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
 }
 
-#Rodex .body .rodex-list {
-	float: left;
-	width: 100%;
-	height: 275px;
-	position: relative;
+#Rodex .body .titlebar .right .close svg {
+	width: 13px;
+	height: 13px;
 }
+
+#Rodex .body .titlebar .right .close:hover {
+	background: rgba(239, 68, 68, 0.18);
+	border-color: rgba(248, 113, 113, 0.6);
+	color: #082f49;
+}
+
+#Rodex .body .titlebar .right .close:active {
+	transform: scale(0.92);
+}
+
+/* Action & Filter Row */
+#Rodex .body .iconbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 9px 12px 6px;
+}
+
+#Rodex .body .search-filters {
+	display: flex;
+	gap: 5px;
+}
+
+#Rodex .body .search-title,
+#Rodex .body .search-sender {
+	height: 27px;
+	padding: 0 10px;
+	border-radius: 7px;
+	border: 1px solid rgba(14, 165, 233, 0.32);
+	background: rgba(224, 242, 254, 0.82);
+	color: #3b6380;
+	font-size: 11px;
+	font-weight: 600;
+	transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+#Rodex .body .search-title:hover,
+#Rodex .body .search-sender:hover {
+	border-color: rgba(14, 165, 233, 0.60);
+	color: #082f49;
+}
+
+#Rodex .body .search-title.is-active,
+#Rodex .body .search-sender.is-active {
+	background: rgba(14, 165, 233, 0.20);
+	border-color: rgba(14, 165, 233, 0.83);
+	color: #0369a1;
+}
+
+#Rodex .body .iconbar-actions {
+	display: flex;
+	gap: 6px;
+}
+
+#Rodex .body .action-chip {
+	height: 27px;
+	padding: 0 10px;
+	border-radius: 7px;
+	border: 1px solid rgba(14, 165, 233, 0.34);
+	background: rgba(240, 249, 255, 0.83);
+	color: #082f49;
+	font-size: 11.5px;
+	font-weight: 600;
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+
+#Rodex .body .action-chip svg {
+	width: 13px;
+	height: 13px;
+	flex-shrink: 0;
+}
+
+#Rodex .body .action-chip:hover {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(14, 165, 233, 0.70);
+	color: #082f49;
+}
+
+#Rodex .body .action-chip:active {
+	transform: scale(0.95);
+}
+
+#Rodex .body .action-chip.btn-gold {
+	background: linear-gradient(135deg, rgba(14, 165, 233, 0.26) 0%, rgba(180, 138, 44, 0.22) 100%);
+	border-color: rgba(14, 165, 233, 0.73);
+	color: #0369a1;
+}
+
+#Rodex .body .action-chip.btn-gold:hover {
+	background: linear-gradient(135deg, rgba(14, 165, 233, 0.26) 0%, rgba(180, 138, 44, 0.32) 100%);
+	border-color: #0ea5e9;
+	color: #082f49;
+}
+
+/* Search Bar */
+#Rodex .body .searchbar {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 12px 9px;
+}
+
+#Rodex .body .search-input-wrap {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	height: 31px;
+	padding: 0 9px;
+	border-radius: 8px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.36);
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#Rodex .body .search-input-wrap:focus-within {
+	border-color: rgba(14, 165, 233, 0.87);
+	box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.16);
+}
+
+#Rodex .body .search-icon {
+	width: 13px;
+	height: 13px;
+	color: #3b6380;
+	flex-shrink: 0;
+}
+
+#Rodex .body .searchbar .search {
+	width: 100%;
+	min-width: 0;
+	height: 100%;
+	border: none;
+	outline: none;
+	background: transparent;
+	color: #082f49;
+	font-family: inherit;
+	font-size: 12px;
+}
+
+#Rodex .body .searchbar .search::placeholder {
+	color: #3b6380;
+}
+
+#Rodex .body .searchbar .search-btn {
+	height: 31px;
+	padding: 0 11px;
+	border-radius: 8px;
+	border: 1px solid rgba(14, 165, 233, 0.36);
+	background: rgba(240, 249, 255, 0.83);
+	color: #082f49;
+	font-size: 11.5px;
+	font-weight: 600;
+	transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+#Rodex .body .searchbar .search-btn:hover {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(14, 165, 233, 0.70);
+	color: #082f49;
+}
+
+/* Pill Navigation Tabs */
+#Rodex .body .navbar {
+	padding: 0 12px 9px;
+	border-bottom: 1px solid rgba(14, 165, 233, 0.28);
+}
+
+#Rodex .body .navbar .nav {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 5px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+#Rodex .body .navbar .nav .nav-item {
+	height: 29px;
+	padding: 0 4px;
+	border-radius: 8px;
+	border: 1px solid rgba(14, 165, 233, 0.28);
+	background: rgba(224, 242, 254, 0.82);
+	color: #0c4a6e;
+	font-size: 11px;
+	font-weight: 600;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+#Rodex .body .navbar .nav .nav-item:hover {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(14, 165, 233, 0.60);
+	color: #082f49;
+}
+
+#Rodex .body .navbar .nav .nav-item.active {
+	background: linear-gradient(135deg, rgba(14, 165, 233, 0.26) 0%, rgba(180, 138, 44, 0.2) 100%);
+	border-color: rgba(14, 165, 233, 0.87);
+	color: #0369a1;
+	box-shadow: 0 2px 10px rgba(14, 165, 233, 0.14);
+}
+
+/* Mail List */
+#Rodex .body .rodex-list {
+	width: 100%;
+	height: 318px;
+	max-height: 50vh;
+	overflow-y: auto;
+	overflow-x: hidden;
+	padding: 9px 12px;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(14, 165, 233, 0.50) transparent;
+}
+
+#Rodex .body .rodex-list::-webkit-scrollbar {
+	width: 6px;
+}
+
+#Rodex .body .rodex-list::-webkit-scrollbar-thumb {
+	background: rgba(14, 165, 233, 0.26);
+	border-radius: 999px;
+}
+
 #Rodex .body .rodex-list .mail-list {
 	list-style: none;
-	margin: 0px;
-	padding: 0px;
-}
-#Rodex .body .rodex-list .mail-list .mail-item {
-	float: left;
-	width: 100%;
-	height: 45px;
-}
-#Rodex .body .rodex-list .mail-list .mail-item .mail-checkbox {
-	float: left;
-	width: 10%;
-	height: 100%;
-	background-position: center;
-	background-repeat: no-repeat;
-}
-#Rodex .body .rodex-list .mail-list .mail-item .mail-image {
-	float: left;
-	width: 10%;
-	height: 100%;
-	background-position: center;
-	background-repeat: no-repeat;
-}
-#Rodex .body .rodex-list .mail-list .mail-item .mail-text {
-	float: left;
-	width: 51%;
-	height: 100%;
-}
-#Rodex .body .rodex-list .mail-list .mail-item .mail-text .title {
-	float: left;
-	width: 100%;
-	height: 50%;
+	margin: 0;
+	padding: 0;
 	display: flex;
-	align-items: flex-end;
-	color: #0c0c23;
-	position: relative;
-}
-#Rodex .body .rodex-list .mail-list .mail-item .mail-text .title .text span {
-	position: absolute;
-	display: none;
-	z-index: 1;
-	top: -20px;
-	left: 0px;
-	background-color: rgba(0, 0, 0, 0.6);
-	text-shadow: 1px 1px black;
-	color: white;
-	padding: 5px;
-	white-space: nowrap;
-	font-size: 0.6rem;
-}
-#Rodex .body .rodex-list .mail-list .mail-item .mail-text .title .text.deleted {
-	color: lightgray;
-}
-#Rodex .body .rodex-list .mail-list .mail-item .mail-text .title .text:hover span {
-	display: block;
-}
-#Rodex .body .rodex-list .mail-list .mail-item .mail-text .sender {
-	float: left;
-	width: 100%;
-	height: 50%;
-	display: flex;
-	align-items: center;
-	color: darkblue;
-	font-weight: bold;
-	position: relative;
-}
-#Rodex .body .rodex-list .mail-list .mail-item .mail-text .sender .text span {
-	position: absolute;
-	display: none;
-	z-index: 1;
-	top: -20px;
-	left: 0px;
-	background-color: rgba(0, 0, 0, 0.6);
-	text-shadow: 1px 1px black;
-	color: white;
-	padding: 5px;
-	white-space: nowrap;
-	font-size: 0.6rem;
-}
-#Rodex .body .rodex-list .mail-list .mail-item .mail-text .sender .text:hover span {
-	display: block;
-}
-#Rodex .body .rodex-list .mail-list .mail-item .mail-content {
-	float: left;
-	width: 10%;
-	height: 100%;
-	background-position: center;
-	background-repeat: no-repeat;
-}
-#Rodex .body .rodex-list .mail-list .mail-item .expire-days {
-	float: left;
-	width: 19%;
-	height: 100%;
-	color: red;
-	font-weight: bold;
-	display: flex;
-	justify-content: center;
-	align-items: center;
+	flex-direction: column;
+	gap: 6px;
 }
 
+#Rodex .body .rodex-list .mail-list:empty::after {
+	content: 'No messages in this mailbox';
+	display: block;
+	padding: 64px 12px;
+	text-align: center;
+	font-size: 12px;
+	color: #3b6380;
+}
+
+#Rodex .body .rodex-list .mail-list .mail-item {
+	display: grid;
+	grid-template-columns: 28px 1fr auto auto;
+	align-items: center;
+	gap: 9px;
+	padding: 8px 10px;
+	border-radius: 10px;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.28);
+	transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+#Rodex .body .rodex-list .mail-list .mail-item.is-unread {
+	border-color: rgba(14, 165, 233, 0.49);
+	background: rgba(14, 165, 233, 0.14);
+}
+
+#Rodex .body .rodex-list .mail-list .mail-item:hover {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(14, 165, 233, 0.67);
+}
+
+#Rodex .body .rodex-list .mail-list .mail-item .mail-image {
+	width: 28px;
+	height: 28px;
+	border-radius: 7px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.32);
+	color: #3b6380;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+#Rodex .body .rodex-list .mail-list .mail-item.is-unread .mail-image {
+	border-color: rgba(14, 165, 233, 0.60);
+	color: #0369a1;
+}
+
+#Rodex .body .rodex-list .mail-list .mail-item .mail-image svg {
+	width: 15px;
+	height: 15px;
+}
+
+#Rodex .body .rodex-list .mail-list .mail-item .mail-text {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+#Rodex .body .rodex-list .mail-list .mail-item .mail-text .title .text {
+	font-size: 12px;
+	font-weight: 700;
+	color: #082f49;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	cursor: pointer;
+	transition: color 0.12s ease;
+}
+
+#Rodex .body .rodex-list .mail-list .mail-item .mail-text .title .text:hover {
+	color: #0369a1;
+	text-decoration: underline;
+}
+
+#Rodex .body .rodex-list .mail-list .mail-item .mail-text .title .text.deleted {
+	color: #3b6380;
+	font-style: italic;
+	font-weight: 500;
+	pointer-events: none;
+}
+
+#Rodex .body .rodex-list .mail-list .mail-item .mail-text .sender .text {
+	font-size: 11px;
+	font-weight: 600;
+	color: #0284c7;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	cursor: pointer;
+}
+
+#Rodex .body .rodex-list .mail-list .mail-item .mail-text .sender .text:hover {
+	color: #0369a1;
+	text-decoration: underline;
+}
+
+#Rodex .body .rodex-list .mail-list .mail-item .mail-content {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 24px;
+}
+
+#Rodex .body .rodex-list .mail-list .mail-item .attach-badge {
+	width: 24px;
+	height: 24px;
+	border-radius: 6px;
+	background: rgba(14, 165, 233, 0.16);
+	border: 1px solid rgba(14, 165, 233, 0.57);
+	color: #0369a1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+#Rodex .body .rodex-list .mail-list .mail-item .attach-badge svg {
+	width: 13px;
+	height: 13px;
+}
+
+#Rodex .body .rodex-list .mail-list .mail-item .expire-days {
+	font-size: 10.5px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: #dc2626;
+	padding: 2px 6px;
+	border-radius: 999px;
+	background: rgba(239, 68, 68, 0.14);
+	border: 1px solid rgba(248, 113, 113, 0.25);
+	white-space: nowrap;
+}
+
+/* Footer */
 #Rodex .body .footer {
-	float: left;
-	width: 100%;
-	height: 25px;
-	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 9px 12px 11px;
+	background: rgba(224, 242, 254, 0.82);
+	border-top: 1px solid rgba(14, 165, 233, 0.35);
 }
-#Rodex .body .footer .delete-all {
-	position: absolute;
-	width: 80px;
-	height: 20px;
-	top: 5px;
-	left: 10px;
-	background-size: 100% 100%;
+
+#Rodex .body .footer-left,
+#Rodex .body .footer-right {
+	display: flex;
+	align-items: center;
+	gap: 6px;
 }
-#Rodex .body .footer .retrieve-all {
-	position: absolute;
-	width: 80px;
-	height: 20px;
-	top: 5px;
-	left: 100px;
-	background-size: 100% 100%;
+
+#Rodex .body .footer-btn {
+	height: 29px;
+	padding: 0 10px;
+	border-radius: 8px;
+	font-size: 11.5px;
+	font-weight: 600;
+	white-space: nowrap;
+	transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
 }
-#Rodex .body .footer .previous-page {
-	position: absolute;
-	width: 24px;
-	height: 24px;
-	top: 3px;
-	right: 30px;
+
+#Rodex .body .footer-btn:active {
+	transform: scale(0.95);
 }
-#Rodex .body .footer .next-page {
-	position: absolute;
-	width: 24px;
-	height: 24px;
-	top: 3px;
-	right: 5px;
+
+#Rodex .body .footer-btn.btn-danger {
+	border: 1px solid rgba(248, 113, 113, 0.3);
+	background: rgba(239, 68, 68, 0.12);
+	color: #dc2626;
+}
+
+#Rodex .body .footer-btn.btn-danger:hover {
+	background: rgba(239, 68, 68, 0.18);
+	border-color: rgba(248, 113, 113, 0.62);
+	color: #082f49;
+}
+
+#Rodex .body .footer-btn.btn-gold {
+	border: 1px solid rgba(14, 165, 233, 0.71);
+	background: linear-gradient(135deg, rgba(14, 165, 233, 0.26) 0%, rgba(180, 138, 44, 0.22) 100%);
+	color: #0369a1;
+}
+
+#Rodex .body .footer-btn.btn-gold:hover {
+	background: linear-gradient(135deg, rgba(14, 165, 233, 0.26) 0%, rgba(180, 138, 44, 0.32) 100%);
+	border-color: #0ea5e9;
+	color: #082f49;
+}
+
+#Rodex .body .page-btn {
+	width: 27px;
+	height: 27px;
+	padding: 0;
+	border-radius: 7px;
+	border: 1px solid rgba(14, 165, 233, 0.34);
+	background: rgba(240, 249, 255, 0.83);
+	color: #082f49;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+}
+
+#Rodex .body .page-btn svg {
+	width: 14px;
+	height: 14px;
+}
+
+#Rodex .body .page-btn:hover:not(:disabled) {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(14, 165, 233, 0.70);
+	color: #082f49;
+}
+
+#Rodex .body .page-btn:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+#Rodex .body .page-indicator {
+	min-width: 34px;
+	text-align: center;
+	font-size: 11px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: #0c4a6e;
+}
+
+@media (max-width: 540px) {
+	:host,
+	#Rodex {
+		width: calc(100vw - 20px);
+	}
+
+	#Rodex .body .rodex-list {
+		height: 270px;
+	}
+}
+#Rodex .body .rodex-list {
+	background: rgba(248, 252, 255, 0.74);
 }

@@ -1,40 +1,92 @@
 :host {
-	position: absolute;
+	position: fixed;
+	z-index: 30;
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+	user-select: none;
+	-webkit-user-select: none;
+	box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
 }
 
 #PartyMemberExternal {
-	width: 150px;
-	height: 38px;
+	position: relative;
+	width: 176px;
+	height: 46px;
 	display: flex;
 	align-items: center;
-	padding: 3px 5px;
-	box-sizing: border-box;
-	z-index: 100;
+	gap: 8px;
+	padding: 5px 22px 5px 7px;
+	border-radius: 10px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(232, 246, 255, 0.83) 100%);
+	border: 1px solid rgba(14, 165, 233, 0.40);
+	border-left: 3px solid #22c55e;
+	box-shadow: 0 6px 18px rgba(8, 47, 73, 0.17);
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
 	cursor: move;
+	touch-action: none;
 }
 
-#PartyMemberExternal .close {
-	display: none;
+#PartyMemberExternal.is-leader {
+	border-left-color: #e5c365;
+	border-color: rgba(14, 165, 233, 0.57);
+}
+
+#PartyMemberExternal:not(.online) {
+	opacity: 0.65;
+	border-left-color: #64748b;
+}
+
+#PartyMemberExternal .close-mini {
+	position: absolute;
+	top: 4px;
+	right: 4px;
+	width: 16px;
+	height: 16px;
+	padding: 0;
+	border-radius: 50%;
+	border: 1px solid rgba(14, 165, 233, 0.37);
+	background: rgba(252, 254, 255, 0.84);
+	color: #3b6380;
+	font-size: 11px;
+	line-height: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+}
+
+#PartyMemberExternal .close-mini:hover {
+	border-color: rgba(248, 113, 113, 0.65);
+	background: rgba(239, 68, 68, 0.18);
+	color: #082f49;
 }
 
 #PartyMemberExternal .job-icon-container {
 	position: relative;
-	width: 24px;
-	height: 24px;
-	min-width: 24px;
-	margin-right: 8px;
+	width: 28px;
+	height: 28px;
+	min-width: 28px;
+	border-radius: 7px;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.40);
 	display: flex;
 	justify-content: center;
 	align-items: center;
+	flex-shrink: 0;
 }
 
 #PartyMemberExternal .job-icon {
-	width: 24px;
-	height: 24px;
+	width: 22px;
+	height: 22px;
 	background-repeat: no-repeat;
 	background-position: center;
-	position: absolute;
-	z-index: 5;
+	background-size: contain;
 }
 
 #PartyMemberExternal:not(.online) .job-icon,
@@ -44,13 +96,14 @@
 
 #PartyMemberExternal .crown {
 	position: absolute;
-	top: -14px;
+	top: -11px;
 	left: 50%;
 	transform: translateX(-50%);
-	width: 25px;
-	height: 25px;
+	width: 19px;
+	height: 19px;
 	background-repeat: no-repeat;
 	background-position: center;
+	background-size: contain;
 	z-index: 20;
 	pointer-events: none;
 	display: none;
@@ -58,7 +111,10 @@
 
 #PartyMemberExternal .info-container {
 	flex: 1;
-	overflow: hidden;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
 }
 
 #PartyMemberExternal .row1,
@@ -66,30 +122,26 @@
 	display: flex;
 	align-items: center;
 	width: 100%;
-}
-
-#PartyMemberExternal .row2 {
-	margin-top: 2px;
-	height: 12px;
-	gap: 5px;
+	gap: 4px;
 }
 
 #PartyMemberExternal .level {
-	font-size: 11px;
-	color: #fff;
-	font-weight: bold;
-	margin-right: 5px;
+	font-size: 10px;
+	color: #0284c7;
+	font-weight: 800;
 	white-space: nowrap;
+	flex-shrink: 0;
 }
 
 #PartyMemberExternal .name {
-	font-weight: normal;
-	color: #fff;
+	font-weight: 700;
+	color: #082f49;
 	font-size: 11px;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	flex: 1;
+	min-width: 0;
 }
 
 #PartyMemberExternal .map {
@@ -97,25 +149,25 @@
 }
 
 #PartyMemberExternal .hp-bar-container {
-	min-width: 75px;
-	width: 75px;
-	height: 5px;
-	background: #333;
-	border: 1px solid #111;
+	flex: 1;
+	min-width: 56px;
+	height: 6px;
+	border-radius: 999px;
+	background: rgba(252, 254, 255, 0.84);
+	border: 1px solid rgba(14, 165, 233, 0.37);
 	overflow: hidden;
-	position: relative;
 }
 
 #PartyMemberExternal .life {
 	display: block;
-	height: 5px;
-	width: 75px;
+	height: 100%;
+	width: 100%;
 }
 
 #PartyMemberExternal .hp-text {
-	display: none;
-}
-
-#PartyMemberExternal .status-icon {
-	display: none;
+	font-size: 9px;
+	font-weight: 700;
+	color: #0c4a6e;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
 }

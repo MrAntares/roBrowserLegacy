@@ -29,10 +29,165 @@ import {
 import { renderWorldMapServiceOverlay, clearWorldMapServiceOverlay } from './WorldMapServiceOverlay.js';
 import { getNavigationRoute } from '../Navigation/NavigationRouteState.js';
 
+const PLAYER_PIN_CSS = `
+.worldmap .section.currentmap {
+	box-shadow: inset 0 0 0 2px #facc15, 0 0 14px rgba(239, 68, 68, 0.75) !important;
+	background: rgba(239, 68, 68, 0.22) !important;
+	z-index: 60 !important;
+}
+
+.wm-player-pin {
+	position: absolute;
+	z-index: 9999;
+	pointer-events: none;
+	transform: translate(-50%, -50%);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.wm-player-pulse {
+	position: absolute;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: rgba(239, 68, 68, 0.35);
+	border: 2px solid #f87171;
+	animation: wmPlayerRadar 1.35s ease-out infinite;
+}
+
+.wm-player-dot {
+	position: relative;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 35%, #fef08a 0%, #ef4444 65%, #b91c1c 100%);
+	border: 2.5px solid #ffffff;
+	box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.55), 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+.wm-player-tag {
+	position: absolute;
+	bottom: calc(100% + 9px);
+	left: 50%;
+	transform: translateX(-50%) scale(var(--wm-label-scale, 1));
+	transform-origin: bottom center;
+	padding: 3px 8px;
+	border-radius: 999px;
+	background: rgba(15, 23, 42, 0.95);
+	border: 1.5px solid #facc15;
+	color: #fef08a;
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: 0.4px;
+	white-space: nowrap;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85);
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+}
+
+.wm-player-tag::after {
+	content: '';
+	position: absolute;
+	top: 100%;
+	left: 50%;
+	transform: translateX(-50%);
+	border-width: 5px 5px 0 5px;
+	border-style: solid;
+	border-color: #facc15 transparent transparent transparent;
+}
+
+@keyframes wmPlayerRadar {
+	0% {
+		transform: scale(0.7);
+		opacity: 0.95;
+	}
+	100% {
+		transform: scale(2.6);
+		opacity: 0;
+	}
+}
+`;
+
+// Fallback mapping for indoor maps and multi-named dungeons to their WorldMap tile/entrance
+const MAP_PREFIX_FALLBACKS = [
+	['in_sphinx', ['in_sphinx1', 'moc_fild19']],
+	['moc_pryd', ['moc_pryd01', 'moc_ruins']],
+	['anthell', ['anthell01', 'moc_fild20']],
+	['prt_sewb', ['prt_sewb1', 'prt_fild05']],
+	['prt_maze', ['prt_maze01', 'prt_fild01']],
+	['prt_in', ['prontera']],
+	['prt_church', ['prontera']],
+	['prt_castle', ['prontera']],
+	['prt_monk', ['prt_monk', 'prontera']],
+	['morocc_in', ['morocc']],
+	['moc_castle', ['morocc']],
+	['pay_dun', ['pay_dun00', 'pay_arche']],
+	['payon_in', ['payon']],
+	['pay_arche', ['pay_arche', 'payon']],
+	['iz_dun', ['iz_dun00', 'izlu2dun']],
+	['izlude_in', ['izlude']],
+	['gef_dun', ['gef_dun00', 'geffen']],
+	['geffen_in', ['geffen']],
+	['gef_tower', ['geffen']],
+	['orcsdun', ['orcsdun01', 'gef_fild10']],
+	['mjo_dun', ['mjo_dun01', 'mjolnir_02']],
+	['gl_', ['gl_cas01', 'glast_01']],
+	['c_tower', ['c_tower1', 'aldebaran']],
+	['alde_dun', ['alde_dun01', 'aldebaran']],
+	['aldeba_in', ['aldebaran']],
+	['alberta_in', ['alberta']],
+	['treasure', ['treasure01', 'alb2trea']],
+	['tur_dun', ['tur_dun01', 'tur_dun02']],
+	['mag_dun', ['mag_dun01', 'yuno_fild03']],
+	['jupe_', ['juperos_01', 'yuno_fild07']],
+	['kh_dun', ['kh_dun01', 'yuno_fild08']],
+	['kh_kiehl', ['kh_dun01', 'yuno_fild08']],
+	['kh_mansion', ['kh_dun01', 'yuno_fild08']],
+	['yuno_in', ['yuno']],
+	['ein_dun', ['ein_dun01', 'einbech']],
+	['ein_in', ['einbroch', 'einbech']],
+	['lhz_dun', ['lhz_dun01', 'lighthalzen']],
+	['lhz_in', ['lighthalzen']],
+	['ra_san', ['ra_san01', 'ra_temple', 'rachel']],
+	['ra_in', ['rachel']],
+	['ice_dun', ['ice_dun01', 'ra_fild01']],
+	['thor_v', ['thor_v01', 've_fild03']],
+	['ve_in', ['veins']],
+	['abyss_', ['abyss_01', 'hu_fild05']],
+	['tha_t', ['tha_t01', 'hu_fild01']],
+	['thana_', ['tha_t01', 'hu_fild01']],
+	['hu_in', ['hugel']],
+	['beach_dun', ['beach_dun', 'beach_dun2', 'comodo']],
+	['cmd_in', ['comodo']],
+	['abbey', ['abbey01', 'nameless_n']],
+	['nameless_', ['nameless_n', 'abbey01']],
+	['nif_in', ['niflheim']],
+	['um_dun', ['um_dun01', 'umbala']],
+	['um_in', ['umbala']],
+	['xmas_dun', ['xmas_dun01', 'xmas']],
+	['xmas_in', ['xmas']],
+	['ama_dun', ['ama_dun01', 'amatsu']],
+	['ama_in', ['amatsu']],
+	['gon_dun', ['gon_dun01', 'gonryun']],
+	['gon_in', ['gonryun']],
+	['lou_dun', ['lou_dun01', 'louyang']],
+	['lou_in', ['louyang']],
+	['ayo_dun', ['ayo_dun01', 'ayothaya']],
+	['ayo_in', ['ayothaya']],
+	['mosk_dun', ['mosk_dun01', 'moscovia']],
+	['mosk_in', ['moscovia']],
+	['bra_dun', ['bra_dun01', 'brasilis']],
+	['bra_in', ['brasilis']],
+	['dew_dun', ['dew_dun01', 'dewata']],
+	['dew_in', ['dewata']],
+	['mal_dun', ['mal_dun01', 'malangdo']],
+	['mal_in', ['malangdo']]
+];
+
 /**
  * Create Component
  */
-const WorldMap = new GUIComponent('WorldMap', cssText);
+const WorldMap = new GUIComponent('WorldMap', cssText + PLAYER_PIN_CSS);
 WorldMap.responsiveMode = 'fixed';
 
 WorldMap.render = () => htmlText;
@@ -63,17 +218,37 @@ let _routeListenerAttached = false;
 const _worldRouteIconURI = {};
 
 // Sizing params
-const C_TITLEBARHEIGHT = 17;
+const C_TITLEBARHEIGHT = 34;
 const C_BASEWIDTH = 1280;
 const C_BASEHEIGHT = 1024;
 const C_ASPECTX = 5;
 const C_ASPECTY = 4;
+
+// v5 Zoom & Pan state (16:9 compatible, coordinate-safe)
+const WM_MIN_ZOOM = 1;
+const WM_MAX_ZOOM = 3.5;
+let _wmZoom = 1;
+let _wmPanX = 0;
+let _wmPanY = 0;
+let _wmBaseWidth = 0;
+let _wmBaseHeight = 0;
+let _wmBaseLabelScale = 0.72;
+let _wmSuppressClickUntil = 0;
+let _wmPanZoomBound = false;
 
 /**
  * Initialize UI
  */
 WorldMap.init = function init() {
 	const root = this.getRoot();
+
+	const wrapper = root.querySelector('#WorldMap');
+	if (wrapper) {
+		wrapper.addEventListener('wheel', e => e.stopPropagation());
+		['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(evt => {
+			wrapper.addEventListener(evt, e => e.stopPropagation(), { passive: true });
+		});
+	}
 
 	const bases = root.querySelectorAll('.titlebar .base');
 	bases.forEach(el => el.addEventListener('mousedown', stopPropagation));
@@ -97,8 +272,333 @@ WorldMap.init = function init() {
 		content.addEventListener('mouseout', onWorldMapMouseOut);
 	}
 
+	const zoomInBtn = root.querySelector('.wm-zoom-in');
+	if (zoomInBtn) {
+		zoomInBtn.addEventListener('mousedown', stopPropagation);
+		zoomInBtn.addEventListener('click', e => {
+			e.stopPropagation();
+			zoomAtCenter(_wmZoom + 0.5);
+		});
+	}
+	const zoomOutBtn = root.querySelector('.wm-zoom-out');
+	if (zoomOutBtn) {
+		zoomOutBtn.addEventListener('mousedown', stopPropagation);
+		zoomOutBtn.addEventListener('click', e => {
+			e.stopPropagation();
+			zoomAtCenter(_wmZoom - 0.5);
+		});
+	}
+	const zoomResetBtn = root.querySelector('.wm-zoom-reset');
+	if (zoomResetBtn) {
+		zoomResetBtn.addEventListener('mousedown', stopPropagation);
+		zoomResetBtn.addEventListener('click', e => {
+			e.stopPropagation();
+			resetWorldMapZoom();
+		});
+	}
+
+	bindWorldMapZoomPan(root);
+
 	WorldMap.showLVLMode = false;
 };
+
+function getWorldMapViewport(root) {
+	return root && (root.querySelector('.map .content') || root.querySelector('.map'));
+}
+
+function clampWorldMapPan(root) {
+	const viewport = getWorldMapViewport(root);
+	if (!viewport || !_wmBaseWidth || !_wmBaseHeight) return;
+	const vw = viewport.clientWidth || window.innerWidth;
+	const vh = viewport.clientHeight || (window.innerHeight - C_TITLEBARHEIGHT);
+	const sw = _wmBaseWidth * _wmZoom;
+	const sh = _wmBaseHeight * _wmZoom;
+
+	if (sw <= vw) {
+		_wmPanX = (vw - sw) / 2;
+	} else {
+		_wmPanX = Math.max(vw - sw, Math.min(0, _wmPanX));
+	}
+
+	if (sh <= vh) {
+		_wmPanY = (vh - sh) / 2;
+	} else {
+		_wmPanY = Math.max(vh - sh, Math.min(0, _wmPanY));
+	}
+}
+
+function applyWorldMapTransform() {
+	const root = WorldMap.getRoot();
+	if (!root) return;
+	const mapContainer = root.querySelector('.map-view');
+	const worldmapEl = root.querySelector('.worldmap');
+	if (!mapContainer) return;
+
+	clampWorldMapPan(root);
+	mapContainer.style.transform = `translate3d(${_wmPanX.toFixed(1)}px, ${_wmPanY.toFixed(1)}px, 0) scale(${_wmZoom.toFixed(4)})`;
+
+	// Counter-scale pills cleanly as zoom increases so overlapping Mob labels separate
+	const effectiveScale = Math.max(0.42, Math.min(1.0, _wmBaseLabelScale / Math.pow(_wmZoom, 0.45)));
+	mapContainer.style.setProperty('--wm-label-scale', effectiveScale.toFixed(3));
+	mapContainer.style.setProperty('--wm-zoom', _wmZoom.toFixed(3));
+
+	if (worldmapEl) {
+		worldmapEl.classList.toggle('is-zoomed-in', _wmZoom >= 1.45);
+	}
+
+	const label = root.querySelector('.wm-zoom-label');
+	if (label) {
+		label.textContent = `${Math.round(_wmZoom * 100)}%`;
+	}
+}
+
+function zoomWorldMapAt(targetZoom, clientX, clientY) {
+	const root = WorldMap.getRoot();
+	const viewport = getWorldMapViewport(root);
+	if (!viewport || !_wmBaseWidth || !_wmBaseHeight) return;
+
+	const nextZoom = Math.max(WM_MIN_ZOOM, Math.min(WM_MAX_ZOOM, targetZoom));
+	const rect = viewport.getBoundingClientRect();
+	const cx = clientX - rect.left;
+	const cy = clientY - rect.top;
+
+	const ratio = nextZoom / _wmZoom;
+	_wmPanX = cx - (cx - _wmPanX) * ratio;
+	_wmPanY = cy - (cy - _wmPanY) * ratio;
+	_wmZoom = nextZoom;
+	applyWorldMapTransform();
+}
+
+function zoomAtCenter(targetZoom) {
+	const root = WorldMap.getRoot();
+	const viewport = getWorldMapViewport(root);
+	if (!viewport) return;
+	const rect = viewport.getBoundingClientRect();
+	zoomWorldMapAt(targetZoom, rect.left + rect.width / 2, rect.top + rect.height / 2);
+}
+
+function resetWorldMapZoom() {
+	_wmZoom = 1;
+	_wmPanX = 0;
+	_wmPanY = 0;
+	applyWorldMapTransform();
+}
+
+function bindWorldMapZoomPan(root) {
+	if (_wmPanZoomBound) return;
+	const viewport = getWorldMapViewport(root);
+	if (!viewport) return;
+	_wmPanZoomBound = true;
+
+	let isTouchDragging = false;
+	let touchStartX = 0;
+	let touchStartY = 0;
+	let touchOrigPanX = 0;
+	let touchOrigPanY = 0;
+	let pinchStartDist = 0;
+	let pinchStartZoom = 1;
+	let lastTapTime = 0;
+	let lastTapX = 0;
+	let lastTapY = 0;
+
+	viewport.addEventListener(
+		'touchstart',
+		e => {
+			if (e.touches.length === 2) {
+				isTouchDragging = false;
+				const dx = e.touches[0].clientX - e.touches[1].clientX;
+				const dy = e.touches[0].clientY - e.touches[1].clientY;
+				pinchStartDist = Math.hypot(dx, dy) || 1;
+				pinchStartZoom = _wmZoom;
+				_wmSuppressClickUntil = Date.now() + 350;
+			} else if (e.touches.length === 1) {
+				const t = e.touches[0];
+				const now = Date.now();
+				if (now - lastTapTime < 280 && Math.hypot(t.clientX - lastTapX, t.clientY - lastTapY) < 36) {
+					e.preventDefault();
+					_wmSuppressClickUntil = now + 380;
+					if (_wmZoom > 1.2) {
+						resetWorldMapZoom();
+					} else {
+						zoomWorldMapAt(2.2, t.clientX, t.clientY);
+					}
+					lastTapTime = 0;
+					isTouchDragging = false;
+					return;
+				}
+				lastTapTime = now;
+				lastTapX = t.clientX;
+				lastTapY = t.clientY;
+				isTouchDragging = true;
+				touchStartX = t.clientX;
+				touchStartY = t.clientY;
+				touchOrigPanX = _wmPanX;
+				touchOrigPanY = _wmPanY;
+			}
+		},
+		{ passive: false }
+	);
+
+	viewport.addEventListener(
+		'touchmove',
+		e => {
+			if (e.touches.length === 2 && pinchStartDist > 0) {
+				e.preventDefault();
+				const dx = e.touches[0].clientX - e.touches[1].clientX;
+				const dy = e.touches[0].clientY - e.touches[1].clientY;
+				const dist = Math.hypot(dx, dy);
+				const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+				const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+				zoomWorldMapAt(pinchStartZoom * (dist / pinchStartDist), midX, midY);
+				_wmSuppressClickUntil = Date.now() + 350;
+			} else if (e.touches.length === 1 && isTouchDragging && _wmZoom > 1.01) {
+				const dx = e.touches[0].clientX - touchStartX;
+				const dy = e.touches[0].clientY - touchStartY;
+				if (Math.hypot(dx, dy) > 6) {
+					e.preventDefault();
+					_wmPanX = touchOrigPanX + dx;
+					_wmPanY = touchOrigPanY + dy;
+					applyWorldMapTransform();
+					_wmSuppressClickUntil = Date.now() + 350;
+				}
+			}
+		},
+		{ passive: false }
+	);
+
+	viewport.addEventListener('touchend', e => {
+		if (e.touches.length < 2) {
+			pinchStartDist = 0;
+		}
+		if (e.touches.length === 0) {
+			isTouchDragging = false;
+		}
+	});
+	viewport.addEventListener('touchcancel', () => {
+		isTouchDragging = false;
+		pinchStartDist = 0;
+	});
+
+	// Mouse wheel zoom & drag pan (PC / hybrid)
+	viewport.addEventListener(
+		'wheel',
+		e => {
+			e.preventDefault();
+			e.stopPropagation();
+			const delta = e.deltaY < 0 ? 0.3 : -0.3;
+			zoomWorldMapAt(_wmZoom + delta, e.clientX, e.clientY);
+		},
+		{ passive: false }
+	);
+
+	let mouseDragging = false;
+	let mouseStartX = 0;
+	let mouseStartY = 0;
+	let mouseOrigPanX = 0;
+	let mouseOrigPanY = 0;
+
+	viewport.addEventListener('mousedown', e => {
+		if (e.button !== 0 || _wmZoom <= 1.01) return;
+		mouseDragging = true;
+		mouseStartX = e.clientX;
+		mouseStartY = e.clientY;
+		mouseOrigPanX = _wmPanX;
+		mouseOrigPanY = _wmPanY;
+	});
+
+	window.addEventListener('mousemove', e => {
+		if (!mouseDragging) return;
+		const dx = e.clientX - mouseStartX;
+		const dy = e.clientY - mouseStartY;
+		if (Math.hypot(dx, dy) > 6) {
+			_wmPanX = mouseOrigPanX + dx;
+			_wmPanY = mouseOrigPanY + dy;
+			applyWorldMapTransform();
+			_wmSuppressClickUntil = Date.now() + 250;
+		}
+	});
+
+	window.addEventListener('mouseup', () => {
+		mouseDragging = false;
+	});
+}
+
+function isSectionEnabled(section) {
+	if (!section) return false;
+	const settings = WorldMap.settings || { episode: 98, add: [], remove: [] };
+	return (
+		(isEpisodeInRange(section, settings.episode) || settings.add.includes(section.id)) &&
+		!settings.remove.includes(section.id)
+	);
+}
+
+/**
+ * Resolve which section on a given WorldMap corresponds to the player's current map.
+ * Supports exact matches, dungeon floors (e.g. in_sphinx3 -> in_sphinx1), and indoor maps.
+ */
+function findCurrentMapSection(worldMapData, rawMapName) {
+	const clean = normalizeWorldMapName(rawMapName);
+	if (!worldMapData || !Array.isArray(worldMapData.maps) || !clean) {
+		return null;
+	}
+
+	const enabledSections = worldMapData.maps.filter(isSectionEnabled);
+
+	// 1. Exact ID match
+	for (let i = 0; i < enabledSections.length; i++) {
+		if (normalizeWorldMapName(enabledSections[i].id) === clean) {
+			return { section: enabledSections[i], exact: true, rawMap: clean };
+		}
+	}
+
+	// 2. Explicit indoor/dungeon alias lookup
+	for (let i = 0; i < MAP_PREFIX_FALLBACKS.length; i++) {
+		const [prefix, targets] = MAP_PREFIX_FALLBACKS[i];
+		if (clean.startsWith(prefix)) {
+			for (let t = 0; t < targets.length; t++) {
+				const targetId = targets[t];
+				const found = enabledSections.find(s => normalizeWorldMapName(s.id) === targetId);
+				if (found) {
+					return { section: found, exact: false, rawMap: clean };
+				}
+			}
+		}
+	}
+
+	// 3. Generic floor-strip fallback (e.g. "pay_dun04" -> matches "pay_dun00" / "pay_dun01")
+	const stem = clean.replace(/\d+$/, '');
+	if (stem && stem !== clean && stem.length >= 4) {
+		const prefixMatches = enabledSections.filter(s => normalizeWorldMapName(s.id).startsWith(stem));
+		if (prefixMatches.length) {
+			prefixMatches.sort((a, b) => normalizeWorldMapName(a.id).localeCompare(normalizeWorldMapName(b.id)));
+			return { section: prefixMatches[0], exact: false, rawMap: clean };
+		}
+	}
+
+	return null;
+}
+
+/**
+ * Find the world map in MAPS that contains the player's current location.
+ */
+function findBestWorldMapForCurrentLocation() {
+	const curMap = normalizeWorldMapName(MapRenderer && MapRenderer.currentMap);
+	const settings = WorldMap.settings || { episode: 98, add: [], remove: [] };
+
+	if (curMap) {
+		for (const map of MAPS) {
+			if (!isEpisodeInRange(map, settings.episode)) continue;
+			if (findCurrentMapSection(map, curMap)) {
+				return map.id;
+			}
+		}
+	}
+
+	if (MAPS.length > 0 && MAPS[0].id) {
+		return MAPS[0].id;
+	}
+	return 'worldmap.jpg';
+}
 
 /**
  * Create WorldMap list of maps (select Element)
@@ -129,14 +629,25 @@ function onSelect() {
 function selectMap(name = null) {
 	clearWorldMapServiceState();
 
-	// If no name provided, use the first available map
+	// If no name provided, auto-select the world map containing the player's current location
 	if (!name || name === null || name === '') {
-		if (MAPS.length > 0 && MAPS[0].id !== null && MAPS[0].id !== '') {
-			name = MAPS[0].id;
-		} else {
-			name = 'worldmap.jpg';
-		}
+		name = findBestWorldMapForCurrentLocation();
 	}
+
+	const root = WorldMap.getRoot();
+	const selectEl = root && root.querySelector('#WorldMaps');
+	if (selectEl && Array.from(selectEl.options).some(opt => opt.value === name)) {
+		selectEl.value = name;
+	}
+
+	const wmEl = root && root.querySelector('#WorldMap');
+	if (wmEl) {
+		wmEl.classList.remove('is-loaded');
+	}
+	_wmZoom = 1;
+	_wmPanX = 0;
+	_wmPanY = 0;
+
 	// load map image asset and render it
 	Client.loadFile(DB.INTERFACE_PATH + name, data => {
 		// find map data by name and render it
@@ -144,6 +655,9 @@ function selectMap(name = null) {
 			if (map.id === name) {
 				createWorldMapView(map, data);
 				resizeMap();
+				if (wmEl) {
+					wmEl.classList.add('is-loaded');
+				}
 				break;
 			}
 		}
@@ -159,23 +673,30 @@ function resizeMap() {
 	const mapContainer = root.querySelector('.map-view');
 	if (!mapContainer) return;
 
-	const currentwidth = (typeof Renderer !== 'undefined' && Renderer.width) || window.innerWidth;
+	const viewport = getWorldMapViewport(root);
+	const titlebar = root.querySelector('.titlebar');
+	const tbHeight = (titlebar && titlebar.offsetHeight) || C_TITLEBARHEIGHT;
+	const currentwidth =
+		(viewport && viewport.clientWidth) || (typeof Renderer !== 'undefined' && Renderer.width) || window.innerWidth;
 	const currentheight =
-		((typeof Renderer !== 'undefined' && Renderer.height) || window.innerHeight) - C_TITLEBARHEIGHT;
+		(viewport && viewport.clientHeight) ||
+		(((typeof Renderer !== 'undefined' && Renderer.height) || window.innerHeight) - tbHeight);
 
-	// Keep the official 5:4 world-map aspect.  Do not stretch the background to
-	// widescreen, otherwise all official route/search tiles look distorted and
-	// positions no longer match kRO's World View UI.
 	const xmult = currentwidth / C_BASEWIDTH;
 	const ymult = currentheight / C_BASEHEIGHT;
 
-	let mult = xmult;
-	if (currentwidth / C_ASPECTX > currentheight / C_ASPECTY) {
-		mult = ymult;
-	}
+	// Fit cleanly inside 16:9 / 20:9 / 4:3 viewports without stretching map coordinates
+	const mult = Math.min(xmult, ymult);
 
-	mapContainer.style.width = C_BASEWIDTH * mult + 'px';
-	mapContainer.style.height = C_BASEHEIGHT * mult + 'px';
+	_wmBaseWidth = Math.max(1, C_BASEWIDTH * mult);
+	_wmBaseHeight = Math.max(1, C_BASEHEIGHT * mult);
+
+	mapContainer.style.width = _wmBaseWidth + 'px';
+	mapContainer.style.height = _wmBaseHeight + 'px';
+
+	// Scale map pills proportionally on compact viewports so they don't pile up
+	_wmBaseLabelScale = Math.max(0.58, Math.min(1, mult * 1.45));
+	applyWorldMapTransform();
 }
 
 /**
@@ -183,6 +704,7 @@ function resizeMap() {
  * @param {*} e
  */
 function onWorldMapSectionClick(e) {
+	if (Date.now() < _wmSuppressClickUntil) return;
 	const section = e.target.closest('.section');
 	if (!section) return;
 
@@ -190,6 +712,9 @@ function onWorldMapSectionClick(e) {
 	const mapId = section.id;
 
 	Navigation.show();
+	if (Navigation._host) {
+		Navigation._host.style.zIndex = '1030';
+	}
 	const input = Navigation.getRoot().querySelector('.search-input');
 	if (input) input.value = displayName || mapId;
 
@@ -207,7 +732,7 @@ function onWorldMapSectionClick(e) {
 
 function normalizeWorldMapName(mapName) {
 	return String(mapName || '')
-		.replace(/\.gat$/i, '')
+		.replace(/\.(gat|rsw)$/i, '')
 		.toLowerCase();
 }
 
@@ -271,9 +796,6 @@ function getRouteTargetType() {
 }
 
 function getRouteCellClassName(index, total, item) {
-	// The route cell itself should always be the official selected-grid tile.
-	// Do not use the search-result MOB/NPC BMP as every route cell; that makes
-	// the world map repeat pink monster/NPC icons along the path.
 	let className = 'navigation-route-cell';
 	if (index === 0) {
 		className += ' route-start';
@@ -388,7 +910,6 @@ function makeMagentaTransparent(dataURI, callback) {
 			const imageData = ctx.getImageData(0, 0, width, height);
 			const pixels = imageData.data;
 			for (let i = 0; i < pixels.length; i += 4) {
-				// kRO interface BMPs use pure magenta as transparent color.
 				if (pixels[i] >= 245 && pixels[i + 1] <= 10 && pixels[i + 2] >= 245) {
 					pixels[i + 3] = 0;
 				}
@@ -433,9 +954,6 @@ function requestWorldRouteIcon(key, relativePath, overlay, makeTransparent) {
 }
 
 function requestWorldRouteIcons(overlay) {
-	// Official world-view assets live in data/texture/.../worldview_interface/.
-	// wv_select.bmp is the selected route tile. wv_face1.bmp is the
-	// current/check/sword marker, and only the destination uses wv_end.bmp.
 	requestWorldRouteIcon('cell', 'worldview_interface/wv_dunselect.bmp', overlay);
 	requestWorldRouteIcon('selectedCell', 'worldview_interface/wv_select.bmp', overlay);
 	requestWorldRouteIcon('start', 'worldview_interface/wv_face1.bmp', overlay);
@@ -444,8 +962,6 @@ function requestWorldRouteIcons(overlay) {
 }
 
 function requestWorldMonsterDensityIcons(overlay) {
-	// These are the official World View monster-search density icons.  The number
-	// corresponds to the spawn amount bucket: 1 very-low ... 5 very-high.
 	for (let i = 1; i <= 5; i++) {
 		requestWorldRouteIcon('mob' + i, 'worldview_interface/wv_sreachmob' + i + '.bmp', overlay);
 	}
@@ -561,8 +1077,6 @@ function createRouteMarkerLayer(visibleRoute) {
 	const startItem = visibleRoute[0];
 	const endItem = visibleRoute[visibleRoute.length - 1];
 
-	// Official World View puts the current/check/sword marker on the current
-	// route tile, not on every tile and not on the destination.
 	if (startItem && startItem.section) {
 		const startMarker = document.createElement('div');
 		startMarker.className = 'navigation-route-start-marker';
@@ -579,8 +1093,6 @@ function createRouteMarkerLayer(visibleRoute) {
 		endMarker.className = 'navigation-route-end-marker';
 		setRouteTileRectByCenter(endMarker, endItem.center, 64);
 
-		// wv_end.bmp already contains the End text/icon, so do not add an HTML
-		// "End" label. Place the icon in the upper-left of the destination tile.
 		const endIcon = document.createElement('span');
 		endIcon.className = 'navigation-route-end-icon';
 		endMarker.appendChild(endIcon);
@@ -674,8 +1186,6 @@ function renderNavigationRouteOverlay(mapView, worldMapData) {
 	cellLayer.className = 'navigation-route-cell-layer';
 	overlay.appendChild(cellLayer);
 
-	// Official client marks each world-map grid cell in the route.  Do not draw
-	// the previous custom circular nodes; use translucent route tiles instead.
 	for (let i = 0; i < visibleRoute.length; i++) {
 		const item = visibleRoute[i];
 		const cell = document.createElement('div');
@@ -714,6 +1224,41 @@ function renderNavigationRouteOverlay(mapView, worldMapData) {
 }
 
 /**
+ * Render a pulsing "YOU" location marker above all dungeon badges and overlays.
+ */
+function renderPlayerLocationPin(mapView, matched) {
+	if (!mapView) return;
+	const existing = mapView.querySelector('.wm-player-pin');
+	if (existing) existing.remove();
+	if (!matched || !matched.section) return;
+
+	const center = getSectionCenter(matched.section);
+	const pin = document.createElement('div');
+	pin.className = 'wm-player-pin';
+	pin.style.left = `${(center.x / C_BASEWIDTH) * 100}%`;
+	pin.style.top = `${(center.y / C_BASEHEIGHT) * 100}%`;
+
+	const pulse = document.createElement('span');
+	pulse.className = 'wm-player-pulse';
+
+	const dot = document.createElement('span');
+	dot.className = 'wm-player-dot';
+
+	const tag = document.createElement('span');
+	tag.className = 'wm-player-tag';
+	const mapInfo = DB.getMapInfo(matched.rawMap + '.rsw');
+	const shortLabel = matched.exact
+		? 'YOU'
+		: `YOU · ${(mapInfo && mapInfo.displayName) || matched.rawMap}`;
+	tag.textContent = shortLabel;
+
+	pin.appendChild(pulse);
+	pin.appendChild(dot);
+	pin.appendChild(tag);
+	mapView.appendChild(pin);
+}
+
+/**
  * When worldmap container is mouse over
  * @param {*} e
  */
@@ -729,10 +1274,7 @@ function onWorldMapMouseOver(e) {
 			hoveredMapId: section.id,
 			sections: _activeWorldMapData?.maps || [],
 			getTownInfo: mapId => DB.getTownInfo(mapId),
-			isVisible: mapSection =>
-				(isEpisodeInRange(mapSection, WorldMap.settings.episode) ||
-					WorldMap.settings.add.includes(mapSection.id)) &&
-				!WorldMap.settings.remove.includes(mapSection.id),
+			isVisible: mapSection => isSectionEnabled(mapSection),
 			renderKafraSprite: canvas => Navigation.renderNpcSprite(canvas, 117),
 			airplaneSrc: `${DB.INTERFACE_PATH}worldview_interface/wv_airplen32.bmp`,
 			loadAsset: (path, onLoad) => Client.loadFile(path, onLoad)
@@ -767,9 +1309,6 @@ function showTooltip(section) {
 	const tooltipImg = tooltip.querySelector('.tooltip-img');
 	tooltipImg.style.backgroundImage = '';
 
-	// Use the same map-to-monster lookup as Navigation. The panel is tied to
-	// the existing Show Monsters checkbox and leaves the original hover card
-	// unchanged while that mode is disabled.
 	const monsters = WorldMap.showLVLMode ? DB.getNavigationMapMonsters(section.id) : [];
 	renderWorldMapMonsterPanel(tooltip, monsters, WorldMap.showLVLMode);
 
@@ -812,7 +1351,6 @@ function hideTooltip() {
 
 /**
  * Remove all hover-only service visuals and reset delegated hover state.
- * Shared by rerender, resize, hide, close and removal lifecycle paths.
  */
 function clearWorldMapServiceState() {
 	const root = WorldMap.getRoot();
@@ -834,7 +1372,9 @@ function createWorldMapView(map, imgData) {
 	const root = WorldMap.getRoot();
 	const container = root.querySelector('.map .content');
 	const worldmap = document.createElement('div');
-	const currentMap = MapRenderer.currentMap.replace(/\.gat$/i, '');
+	const currentMapRaw = String((MapRenderer && MapRenderer.currentMap) || '');
+	const matchedCurrent = findCurrentMapSection(map, currentMapRaw);
+	const matchedSectionId = matchedCurrent && matchedCurrent.section ? normalizeWorldMapName(matchedCurrent.section.id) : '';
 
 	worldmap.className = 'worldmap' + (WorldMap.showLVLMode ? ' show-lvls' : '');
 
@@ -860,11 +1400,7 @@ function createWorldMapView(map, imgData) {
 	const renderedDungeonPos = new Set();
 
 	for (const section of map.maps) {
-		//Episode & custom add/remove check
-		if (
-			(isEpisodeInRange(section, WorldMap.settings.episode) || WorldMap.settings.add.includes(section.id)) &&
-			!WorldMap.settings.remove.includes(section.id)
-		) {
+		if (isSectionEnabled(section)) {
 			const el = document.createElement('div');
 			const el_mapid = document.createElement('div');
 			const el_mapname = document.createElement('div');
@@ -925,11 +1461,11 @@ function createWorldMapView(map, imgData) {
 			// -----------------------
 
 			let className = 'section';
-			if (currentMap == section.id) {
+			const normSecId = normalizeWorldMapName(section.id);
+			if (matchedSectionId && normSecId === matchedSectionId) {
 				className += ' currentmap';
 			}
-			// party members reported while the map was not built
-			if (_partyMembersByMap[section.id]) {
+			if (_partyMembersByMap[section.id] || _partyMembersByMap[normSecId]) {
 				className += ' membersonmap';
 			}
 
@@ -952,24 +1488,22 @@ function createWorldMapView(map, imgData) {
 			el.style.height = `${(section.height / C_BASEHEIGHT) * 100}%`;
 
 			el_mapname.className = 'mapname';
-			el_mapname.innerHTML = section.name; // this is monster names
+			el_mapname.innerHTML = section.name;
 
 			const el_displayname = document.createElement('div');
 			el_displayname.className = 'displayname';
 			if (sectionType === 1) {
-				// dugeons name got direct from worldmap lua files
-				const name = section.name.replace(' 1', '').trim(); // small hack to remove 1 from dungeon names
+				const name = section.name.replace(' 1', '').trim();
 				el_displayname.innerHTML = name;
 				el.setAttribute('data-displayname', name);
 			} else {
-				// other maps name got from rsw files and search on mapinfo.lub theyr real names
 				const mapInfo = DB.getMapInfo(section.id + '.rsw');
 				const mapName = mapInfo ? mapInfo.displayName : '';
 				el_displayname.innerHTML = mapName;
 				el.setAttribute('data-displayname', mapName);
 			}
 
-			el_mapid.className = 'mapid'; // rsw name
+			el_mapid.className = 'mapid';
 			el_mapid.innerHTML = section.id;
 
 			const monsterLevelRange = createWorldMapMonsterLevelRange(DB.getNavigationMapMonsters(section.id));
@@ -986,8 +1520,10 @@ function createWorldMapView(map, imgData) {
 			mapView.appendChild(el);
 		}
 	}
+
 	worldmap.appendChild(mapView);
 	renderNavigationRouteOverlay(mapView, map);
+	renderPlayerLocationPin(mapView, matchedCurrent);
 	container.innerHTML = '';
 	container.appendChild(worldmap);
 }
@@ -1004,7 +1540,6 @@ function loadAirplane(mapView) {
 		airplane.className = 'airplane';
 		airplane.decoding = 'async';
 		airplane.src = data;
-		// update it's position and angle
 		setAirplanePosition(airplane);
 		mapView.appendChild(airplane);
 	});
@@ -1014,8 +1549,6 @@ function loadAirplane(mapView) {
  * Refresh airplane position
  *
  * @param {HTMLElement} airplane optional. if not provided, will use .worldmap #midgard-airplane
- *
- * @todo use server time and set position and angle
  */
 function setAirplanePosition(airplane) {
 	const root = WorldMap.getRoot();
@@ -1026,20 +1559,6 @@ function setAirplanePosition(airplane) {
 	el.style.transform = 'rotate(75deg)';
 }
 
-/**
-     * helper function to convert purple (255,0,255) color to transparent from image.
-     *
-     * Note: will not work on local files, needs to be hosted on
-     * server for CORS (See: 'getImageData' on 'CanvasRenderingContext2D':
-     * The canvas has been tainted by cross-origin data)
-     *
-     * @param {HTMLImageElement} img source image element
-     *
-     * @example
-     const img = document.querySelector('img');
-         img.src = `textures/map/${e.target.id}.bmp`;
-         img.onload = () => adjustImageTransparency(img);
-     */
 function _adjustImageTransparency(img) {
 	const canvas = document.createElement('canvas');
 	canvas.width = img.width || img.clientWidth;
@@ -1049,32 +1568,18 @@ function _adjustImageTransparency(img) {
 	ctx.drawImage(img, 0, 0);
 
 	const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-
-	// iterate over all pixels
-	// in the image data and turn purple pixels transparent
 	const n = imgData.data.length;
-	let red,
-		green,
-		blue,
-		isPurple = false;
 
 	for (let i = 0; i < n; i += 4) {
-		red = imgData.data[i];
-		green = imgData.data[i + 1];
-		blue = imgData.data[i + 2];
-
-		// with exact color
-		isPurple = red === 255 && blue === 255 && green === 0;
-		// with some tolerance
-		// let isPurple = (red >= 150 && blue >= 150) && green < 150;
-
-		if (isPurple) {
-			imgData.data[i + 3] = 0; // Set alpha channel to 0 for transparency
+		const red = imgData.data[i];
+		const green = imgData.data[i + 1];
+		const blue = imgData.data[i + 2];
+		if (red === 255 && blue === 255 && green === 0) {
+			imgData.data[i + 3] = 0;
 		}
 	}
 	ctx.putImageData(imgData, 0, 0);
 
-	// replace the existing source image with the new one
 	img.decoding = 'async';
 	img.src = canvas.toDataURL();
 }
@@ -1088,16 +1593,13 @@ WorldMap.onAppend = function onAppend() {
 		_routeListenerAttached = true;
 	}
 
-	// Apply preferences
 	if (!_preferences.show) {
 		this._host.style.display = 'none';
 	}
 
-	// settings
 	this.settings = { episode: 98, add: [], remove: [] };
 	const conf = Configs.get('worldMapSettings', { episode: 98, add: [], remove: [] });
 
-	// Prevent stupidity
 	if ('episode' in conf) {
 		this.settings.episode = conf.episode;
 	}
@@ -1118,14 +1620,13 @@ WorldMap.onAppend = function onAppend() {
 		console.log('%c[WoldMap] Remove Maps: ', 'color:#007000', this.settings.remove);
 	}
 
-	// set maps
 	setMapList();
 
-	// resize map container & add sections
 	if (this._host.style.display !== 'none') selectMap();
 
 	this._host.style.top = '0px';
 	this._host.style.left = '0px';
+	this._host.style.zIndex = '1025';
 };
 
 WorldMap.onRemove = function onRemove() {
@@ -1137,7 +1638,6 @@ WorldMap.onRemove = function onRemove() {
 	clearWorldMapServiceState();
 	hideTooltip();
 
-	// Save preferences
 	_preferences.show = this._host.style.display !== 'none';
 	_preferences.y = 0;
 	_preferences.x = 0;
@@ -1157,6 +1657,7 @@ WorldMap.toggle = function toggle() {
 		hideTooltip();
 	} else {
 		this._host.style.display = '';
+		this._host.style.zIndex = '1025';
 		selectMap();
 		this.focus();
 	}
@@ -1209,7 +1710,7 @@ WorldMap.updatePartyMembers = function updatePartyMembers(pkt) {
 	_partyMembersByMap = {};
 	pkt.groupInfo.forEach(member => {
 		if (member.AID !== Session.AID && member.state === 0) {
-			const mapId = member.mapName.replace(/\.gat$/i, '');
+			const mapId = normalizeWorldMapName(member.mapName);
 			if (!_partyMembersByMap[mapId]) {
 				_partyMembersByMap[mapId] = [];
 			}
@@ -1286,8 +1787,6 @@ function onShowLVL() {
 		}
 	}
 
-	// Update an already-visible hover card immediately. Unchecking restores
-	// the original minimap/name/map-code-only card without moving the pointer.
 	if (_hoveredSection) {
 		showTooltip(_hoveredSection);
 	}

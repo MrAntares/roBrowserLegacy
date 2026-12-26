@@ -5,6 +5,12 @@
 				<select name="mapList" id="WorldMaps"></select>
 			</div>
 			<div class="right">
+				<div class="wm-zoom-group">
+					<button type="button" class="wm-zoom-btn wm-zoom-out" title="Zoom Out">&minus;</button>
+					<span class="wm-zoom-label">100%</span>
+					<button type="button" class="wm-zoom-btn wm-zoom-in" title="Zoom In">+</button>
+					<button type="button" class="wm-zoom-btn wm-zoom-reset" title="Reset Zoom">1:1</button>
+				</div>
 				<button class="base showlvl" data-background="checkbox_0.bmp" data-preload="checkbox_1.bmp"></button>
 				<span data-text="2209">Show Monsters</span>
 				<button
@@ -21,6 +27,7 @@
 		</div>
 
 		<div class="map">
+			<div class="wm-loader">Loading World Map...</div>
 			<div class="content"></div>
 		</div>
 	</div>

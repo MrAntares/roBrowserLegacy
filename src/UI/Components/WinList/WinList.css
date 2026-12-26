@@ -64,3 +64,49 @@
 #serverlist .cancel {
 	right: 5px;
 }
+
+/* =========================================================================
+ * [v6.8.7] Light-Blue & White Theme — WinList (Server Select)
+ * ========================================================================= */
+:host {
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+#serverlist {
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(224, 242, 254, 0.93) 100%);
+	border: 1.5px solid #38bdf8;
+	border-radius: 14px;
+	box-shadow: 0 16px 38px rgba(8, 47, 73, 0.28);
+	overflow: hidden;
+	color: #082f49;
+}
+#serverlist ui-image {
+	display: none !important;
+}
+#serverlist .head {
+	background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%) !important;
+	border-bottom: 1px solid #7dd3fc;
+}
+#serverlist .content {
+	background: transparent !important;
+	border: none !important;
+}
+#serverlist .list {
+	background: rgba(240, 249, 255, 0.85) !important;
+	border: 1px solid #bae6fd;
+	border-radius: 8px;
+	overflow-y: auto;
+}
+#serverlist .menu_node {
+	color: #082f49;
+	font-weight: 700;
+	border-radius: 5px;
+	cursor: pointer;
+}
+#serverlist .menu_node:hover {
+	background: rgba(14, 165, 233, 0.16);
+	color: #0284c7;
+}
+#serverlist .bottom {
+	background: rgba(224, 242, 254, 0.72);
+	border-top: 1px solid rgba(56, 189, 248, 0.35);
+}

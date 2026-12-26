@@ -40,6 +40,11 @@ import 'Controls/ScreenShot.js';
 const _rightClickPosition = new Int16Array(2);
 
 /**
+ * @var {Entity|null} entity under the finger when a touch starts (fallback if camera shifts before long-press fires)
+ */
+let _longPressEntity = null;
+
+/**
  * @namespace MapControl
  */
 class MapControl {
@@ -65,6 +70,7 @@ class MapControl {
 		Mobile.init();
 		Mobile.onTouchStart = onMouseDown.bind(this);
 		Mobile.onTouchEnd = onMouseUp.bind(this);
+		Mobile.onLongPress = onMobileLongPress.bind(this);
 
 		// Attach events
 		Renderer.canvas.addEventListener('wheel', onMouseWheel);
@@ -80,6 +86,35 @@ class MapControl {
 		// Listen in the capture phase to always catch the release.
 		window.addEventListener('mouseup', onMouseUpCapture, true);
 	}
+}
+
+/**
+ * Open entity right-click context menu on mobile long-press
+ * (Trade, View Equip, Party/Guild invite on players; Pet/Homun/Merc menus)
+ *
+ * @return {boolean} true if a context menu was opened
+ */
+function onMobileLongPress() {
+	const entity = EntityManager.getOverEntity() || _longPressEntity;
+	_longPressEntity = null;
+
+	if (!entity || entity === Session.Entity) {
+		return false;
+	}
+
+	const menuTypes = [Entity.TYPE_PC, Entity.TYPE_PET, Entity.TYPE_HOM, Entity.TYPE_MERC].filter(
+		t => t !== undefined
+	);
+	if (!menuTypes.includes(entity.objecttype)) {
+		return false;
+	}
+
+	if (this.onRequestStopWalk) {
+		this.onRequestStopWalk();
+	}
+
+	entity.onContextMenu();
+	return true;
 }
 
 /**
@@ -115,7 +150,15 @@ function onMouseDown(event) {
 
 	switch (action) {
 		// Left click
-		case 1:
+		case 1: {
+			// Dismiss open right-click menu when tapping back on the map
+			const contextMenu = UIManager.getComponent('ContextMenu');
+			if (contextMenu && contextMenu.__active) {
+				contextMenu.remove();
+			}
+
+			_longPressEntity = entityOver && entityOver !== Session.Entity ? entityOver : null;
+
 			if (!KEYS.SHIFT && KEYS.ALT && !KEYS.CTRL) {
 				if (
 					entityOver &&
@@ -159,6 +202,7 @@ function onMouseDown(event) {
 				}
 			}
 			break;
+		}
 
 		// Right Click
 		case 3:
@@ -211,6 +255,7 @@ function onMouseDown(event) {
 function onMouseUp(event) {
 	let entity, ET;
 	const action = (event && event.which) || 1;
+	_longPressEntity = null;
 
 	// Not rendering yet
 	if (!Mouse.intersect) {

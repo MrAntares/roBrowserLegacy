@@ -1,7 +1,7 @@
 /**
  * UI/Components/Rodex/ReadRodex.js
  *
- * Chararacter ReadRodex
+ * Character ReadRodex
  *
  * @author Alisonrag
  *
@@ -17,17 +17,12 @@ import htmlText from './ReadRodex.html?raw';
 import cssText from './ReadRodex.css?raw';
 import Rodex from 'UI/Components/Rodex/Rodex.js';
 
-/**
- * Create Component
- */
 const ReadRodex = new GUIComponent('ReadRodex', cssText);
 
 ReadRodex.MailID = 0;
 ReadRodex.openType = 0;
+ReadRodex.SenderName = '';
 
-/**
- * @var {Preferences} structure
- */
 const _preferences = Preferences.get(
 	'ReadRodex',
 	{
@@ -36,39 +31,61 @@ const _preferences = Preferences.get(
 	1.0
 );
 
-/**
- * Helper: query inside shadow root
- */
 function _root() {
 	return ReadRodex._shadow || ReadRodex._host;
 }
 
-/**
- * Render HTML
- */
+function positionNearRodex() {
+	if (!ReadRodex._host) {
+		return;
+	}
+	const rect = ReadRodex._host.getBoundingClientRect();
+	const width = rect.width || 344;
+	const height = rect.height || 430;
+	const viewW = Renderer.width || window.innerWidth;
+	const viewH = Renderer.height || window.innerHeight;
+
+	const rodexTop = Rodex._host ? parseInt(Rodex._host.style.top, 10) || 140 : 140;
+	const rodexLeft = Rodex._host ? parseInt(Rodex._host.style.left, 10) || 160 : 160;
+	const rodexWidth = Rodex._host ? Rodex._host.offsetWidth || 372 : 372;
+
+	let targetLeft = rodexLeft + rodexWidth + 12;
+	if (targetLeft + width + 10 > viewW) {
+		targetLeft = Math.max(10, Math.round((viewW - width) * 0.5));
+	}
+
+	const top = Math.min(Math.max(10, rodexTop), Math.max(10, viewH - height - 10));
+	const left = Math.min(Math.max(10, targetLeft), Math.max(10, viewW - width - 10));
+
+	ReadRodex._host.style.top = Math.round(top) + 'px';
+	ReadRodex._host.style.left = Math.round(left) + 'px';
+}
+
 ReadRodex.render = () => htmlText;
 
 /**
- * Initialize Component
+ * Bind listeners once (prevents stacking listeners across opened mails)
  */
-ReadRodex.onAppend = function onAppend() {
+ReadRodex.init = function init() {
 	const root = _root();
 
-	// Bind buttons
-	root.querySelector('.right .close').addEventListener('click', onClickClose);
-
-	const rodexTop = Rodex._host ? parseInt(Rodex._host.style.top, 10) || 0 : 0;
-	const rodexLeft = Rodex._host ? parseInt(Rodex._host.style.left, 10) || 0 : 0;
-
-	this._host.style.top = `${Math.min(Math.max(0, rodexTop), Renderer.height - this._host.offsetHeight)}px`;
-	this._host.style.left = `${Math.min(Math.max(0, rodexLeft) + 310, Renderer.width - this._host.offsetWidth)}px`;
-
 	this.draggable(root.querySelector('.titlebar'));
+
+	root.querySelectorAll('button, .content-text').forEach(el => {
+		el.addEventListener('mousedown', e => e.stopPropagation());
+	});
+
+	root.querySelector('.right .close').addEventListener('click', onClickClose);
+	root.querySelector('.get-content').addEventListener('click', onClickGetItems);
+	root.querySelector('.get-zeny').addEventListener('click', onClickGetZeny);
+	root.querySelector('.delete').addEventListener('click', onClickDelete);
+	root.querySelector('.reply').addEventListener('click', onClickReply);
 };
 
-/**
- * Remove Mail from window (and so clean up items)
- */
+ReadRodex.onAppend = function onAppend() {
+	positionNearRodex();
+};
+
 ReadRodex.onRemove = function OnRemove() {
 	_preferences.show = this._host.style.display !== 'none';
 	_preferences.save();
@@ -83,71 +100,64 @@ ReadRodex.initData = function initData(data, mail) {
 
 	const nameEl = root.querySelector('.name');
 	if (nameEl) {
-		nameEl.textContent = mail.SenderName;
+		nameEl.textContent = mail.SenderName || '';
 	}
 	const titleEl = root.querySelector('.title-text');
 	if (titleEl) {
-		titleEl.textContent = mail.title;
+		titleEl.textContent = mail.title || '';
 	}
 	const contentEl = root.querySelector('.content-text');
 	if (contentEl) {
-		contentEl.textContent = data.Textcontent;
+		contentEl.textContent = data.Textcontent || '';
 	}
 	const valueEl = root.querySelector('.value');
 	if (valueEl) {
-		valueEl.textContent = prettifyZeny(data.zeny);
+		valueEl.textContent = data.zeny > 0 ? `${prettifyZeny(data.zeny)}z` : '0z';
 	}
-
-	root.querySelector('.get-content').addEventListener('click', onClickGetItems);
-	root.querySelector('.get-zeny').addEventListener('click', onClickGetZeny);
-	root.querySelector('.delete').addEventListener('click', onClickDelete);
-	root.querySelector('.reply').addEventListener('click', onClickReply);
 
 	const content = root.querySelector('.item-list');
 	content.innerHTML = '';
 
-	for (let i = 0; i < data.ItemList.length; i++) {
-		const item = data.ItemList[i];
+	const items = data.ItemList || [];
+	for (let i = 0; i < items.length; i++) {
+		const item = items[i];
 		const it = DB.getItemInfo(item.ITID);
+		const itemTitle = it && it.identifiedDisplayName ? it.identifiedDisplayName : `Item #${item.ITID}`;
 		content.insertAdjacentHTML(
 			'beforeend',
-			`<div class="item" data-index="${i}">` +
+			`<div class="item" data-index="${i}" title="${itemTitle.replace(/"/g, '&quot;')}">` +
 				'<div class="icon"></div>' +
 				`<div class="amount"><span class="count">${item.count || 1}</span></div>` +
 				'</div>'
 		);
-		Client.loadFile(`${DB.INTERFACE_PATH}item/${it.identifiedResourceName}.bmp`, url => {
-			const icon = root.querySelector(`.item[data-index="${i}"] .icon`);
-			if (icon) {
-				icon.style.backgroundImage = `url(${url})`;
-			}
-		});
+		if (it && it.identifiedResourceName) {
+			Client.loadFile(`${DB.INTERFACE_PATH}item/${it.identifiedResourceName}.bmp`, url => {
+				const icon = root.querySelector(`.item[data-index="${i}"] .icon`);
+				if (icon) {
+					icon.style.backgroundImage = `url(${url})`;
+				}
+			});
+		}
 	}
 
 	const getContentBtn = root.querySelector('.get-content');
-	if (data.ItemList.length > 0) {
-		getContentBtn.style.display = '';
-	} else {
-		getContentBtn.style.display = 'none';
+	if (getContentBtn) {
+		getContentBtn.style.display = items.length > 0 ? '' : 'none';
 	}
 
 	const getZenyBtn = root.querySelector('.get-zeny');
-	if (data.zeny > 0) {
-		getZenyBtn.style.display = '';
-	} else {
-		getZenyBtn.style.display = 'none';
+	if (getZenyBtn) {
+		getZenyBtn.style.display = data.zeny > 0 ? '' : 'none';
 	}
 
 	this._host.style.display = '';
+	positionNearRodex();
 	this.focus();
 };
 
 function onClickClose(e) {
 	e.stopImmediatePropagation();
-	ReadRodex.MailID = 0;
-	ReadRodex.openType = 0;
-	ReadRodex.SenderName = '';
-	ReadRodex._host.style.display = 'none';
+	ReadRodex.close();
 }
 
 function onClickGetItems(e) {
@@ -178,13 +188,21 @@ ReadRodex.clearItemList = function clearItemList() {
 	if (itemList) {
 		itemList.innerHTML = '';
 	}
+	const getContentBtn = root.querySelector('.get-content');
+	if (getContentBtn) {
+		getContentBtn.style.display = 'none';
+	}
 };
 
 ReadRodex.clearZeny = function clearZeny() {
 	const root = _root();
 	const valueEl = root.querySelector('.value');
 	if (valueEl) {
-		valueEl.textContent = '';
+		valueEl.textContent = '0z';
+	}
+	const getZenyBtn = root.querySelector('.get-zeny');
+	if (getZenyBtn) {
+		getZenyBtn.style.display = 'none';
 	}
 };
 
@@ -197,12 +215,6 @@ ReadRodex.close = function close() {
 	}
 };
 
-/**
- * Prettify number (15000 -> 15,000)
- *
- * @param {number}
- * @return {string}
- */
 function prettifyZeny(value) {
 	const num = String(value);
 	let i = 0;
@@ -220,7 +232,7 @@ function prettifyZeny(value) {
 	return out;
 }
 
-/**
- * Create component and export it
- */
+ReadRodex.mouseMode = GUIComponent.MouseMode.STOP;
+ReadRodex.needFocus = true;
+
 export default UIManager.addComponent(ReadRodex);

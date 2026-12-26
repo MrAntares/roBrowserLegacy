@@ -337,8 +337,19 @@ function walkTo(from_x, from_y, to_x, to_y, range, moveStartTime, moveEndTime, i
 	const curX = this.position[0];
 	const curY = this.position[1];
 	const hasCurrentPos = isFinite(curX) && isFinite(curY) && (curX !== 0 || curY !== 0);
-	const curCellX = Math.round(curX);
-	const curCellY = Math.round(curY);
+	let curCellX = Math.round(curX);
+	let curCellY = Math.round(curY);
+
+	// Avoid rounding onto an adjacent cliff/unwalkable edge tile while sliding diagonally
+	if (hasCurrentPos && !(Altitude.getCellType(curCellX, curCellY) & Altitude.TYPE.WALKABLE)) {
+		const floorX = Math.floor(curX);
+		const floorY = Math.floor(curY);
+		if (Altitude.getCellType(floorX, floorY) & Altitude.TYPE.WALKABLE) {
+			curCellX = floorX;
+			curCellY = floorY;
+		}
+	}
+
 	const distFromStart = hasCurrentPos ? Math.hypot(curCellX - from_x, curCellY - from_y) : Infinity;
 
 	// If entity is completely uninitialized or too far (> 16 cells, e.g. warp/teleport), snap to server start
@@ -346,6 +357,8 @@ function walkTo(from_x, from_y, to_x, to_y, range, moveStartTime, moveEndTime, i
 		this.position[0] = from_x;
 		this.position[1] = from_y;
 		this.position[2] = Altitude.getCellHeight(from_x, from_y);
+		curCellX = from_x | 0;
+		curCellY = from_y | 0;
 	}
 
 	const hadRoute = this.walk && this.walk.total > 0;
@@ -383,16 +396,36 @@ function walkTo(from_x, from_y, to_x, to_y, range, moveStartTime, moveEndTime, i
 		}
 	}
 
+	// Last-resort fallback: server already validated this move (e.g. AutoAttack around a cliff edge
+	// or minor .gat/map_cache edge mismatch). Interpolate smoothly instead of freezing and snapping later.
+	if (!total) {
+		const startX = distFromStart <= 4 && hasCurrentPos ? curCellX : from_x | 0;
+		const startY = distFromStart <= 4 && hasCurrentPos ? curCellY : from_y | 0;
+		const fallbackRes = PathFinding.searchLongIgnoreCellType(
+			startX,
+			startY,
+			to_x | 0,
+			to_y | 0,
+			range || 0,
+			path
+		);
+		if (fallbackRes.success && fallbackRes.pathLength > 0) {
+			total = fallbackRes.pathLength + 1;
+			if (startX === (from_x | 0) && startY === (from_y | 0) && distFromStart > 4) {
+				usedFallback = true;
+			}
+		}
+	}
+
 	if (usedFallback) {
 		this.position[0] = from_x;
 		this.position[1] = from_y;
 		this.position[2] = Altitude.getCellHeight(from_x, from_y);
 	}
 
-	this.walk.index = 1 * 2; // skip first index
-	this.walk.total = total * 2;
-
-	if (total) {
+	if (total > 1) {
+		this.walk.index = 1 * 2; // skip first index
+		this.walk.total = total * 2;
 		this.walk.pos.set(this.position);
 		if (!hadRoute || usedFallback) {
 			this.walk.dist = 0;
@@ -427,11 +460,21 @@ function walkTo(from_x, from_y, to_x, to_y, range, moveStartTime, moveEndTime, i
 			if (moveEndTime && moveStartTime && moveEndTime > moveStartTime) {
 				serverDuration = moveEndTime - moveStartTime;
 			} else {
-				const sDx = to_x - from_x;
-				const sDy = to_y - from_y;
-				const straight = Math.abs(Math.abs(sDx) - Math.abs(sDy));
-				const diag = Math.min(Math.abs(sDx), Math.abs(sDy));
-				serverDuration = straight * this.walk.speed + diag * this.walk.speed * DIAGONAL_FACTOR;
+				const startRefX = usedFallback ? from_x : curCellX;
+				const startRefY = usedFallback ? from_y : curCellY;
+				const chebFromStart = Math.max(Math.abs(to_x - startRefX), Math.abs(to_y - startRefY));
+				const isDetour = numSegments > chebFromStart + 1;
+
+				// Only apply straight-line Chebyshev duration on unobstructed paths.
+				// Around cliff edges, the server also detours, so compressing a long detour
+				// into straight-line time creates speed spikes and rubberbanding.
+				if (!isDetour) {
+					const sDx = to_x - from_x;
+					const sDy = to_y - from_y;
+					const straight = Math.abs(Math.abs(sDx) - Math.abs(sDy));
+					const diag = Math.min(Math.abs(sDx), Math.abs(sDy));
+					serverDuration = straight * this.walk.speed + diag * this.walk.speed * DIAGONAL_FACTOR;
+				}
 			}
 		}
 
@@ -467,7 +510,7 @@ function walkTo(from_x, from_y, to_x, to_y, range, moveStartTime, moveEndTime, i
 		}
 
 		// Initialize facing for the first segment (continuous heading handled in walkProcess).
-		if (this.walk.total >= 2) {
+		if (this.walk.total >= 4) {
 			const firstX1 = this.walk.path[2];
 			const firstY1 = this.walk.path[3];
 			const initDir1 = offsetToFloatDir(firstX1 - this.position[0], firstY1 - this.position[1]);
@@ -482,6 +525,17 @@ function walkTo(from_x, from_y, to_x, to_y, range, moveStartTime, moveEndTime, i
 				frame: 0,
 				repeat: true,
 				play: true
+			});
+		}
+	} else {
+		this.walk.index = 0;
+		this.walk.total = 0;
+		if (wasWalkingAction && !isFastMove) {
+			this.setAction({
+				action: this.ACTION.IDLE,
+				frame: 0,
+				play: true,
+				repeat: true
 			});
 		}
 	}

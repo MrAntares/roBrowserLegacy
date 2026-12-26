@@ -1,18 +1,48 @@
 <div id="QuestInfoV1">
 	<div class="titlebar">
 		<div class="content">
-			<ui-button
-				class="quest-info-close-btn"
-				bg="basic_interface/sys_close_on.bmp"
-				hover="basic_interface/sys_close_off.bmp"
-				down="basic_interface/sys_close_off.bmp"
-			></ui-button>
-			<div class="title">title</div>
-			<div class="summary">summary</div>
-			<div class="objective">objective</div>
-			<div class="monster">monster</div>
-			<div class="killed">killed</div>
-			<div class="limited">limited</div>
+			<div class="info-header">
+				<div class="title-wrap">
+					<span class="title-dot"></span>
+					<span class="header-text">Quest Details</span>
+				</div>
+				<button class="quest-info-close-btn" type="button" aria-label="Close">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+						<path d="M18 6L6 18M6 6l12 12" />
+					</svg>
+				</button>
+			</div>
+
+			<div class="info-body">
+				<div class="info-title-box">
+					<div class="title">title</div>
+				</div>
+
+				<div class="info-section">
+					<div class="section-label">Summary</div>
+					<div class="summary">summary</div>
+				</div>
+
+				<div class="info-section">
+					<div class="section-label">Objective</div>
+					<div class="objective">objective</div>
+				</div>
+
+				<div class="info-meta">
+					<div class="meta-card meta-monster">
+						<span class="meta-label">Target</span>
+						<div class="monster">monster</div>
+					</div>
+					<div class="meta-card meta-killed">
+						<span class="meta-label">Progress</span>
+						<div class="killed">killed</div>
+					</div>
+					<div class="meta-card meta-limited">
+						<span class="meta-label">Time Limit</span>
+						<div class="limited">limited</div>
+					</div>
+				</div>
+			</div>
 		</div>
 	</div>
 </div>

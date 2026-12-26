@@ -1,36 +1,156 @@
 :host {
-	right: 250px;
+	position: fixed;
 	top: 10px;
-	width: 54px;
-	height: 49px;
+	right: 250px;
+	width: auto;
+	height: auto;
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+	user-select: none;
+	-webkit-user-select: none;
+	box-sizing: border-box;
 }
 
-#PCGoldTimer {
-	position: absolute;
-	width: 54px;
-	height: 49px;
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+#PCGoldTimer.modern-goldpc {
+	position: relative;
+	display: inline-flex;
 }
 
 #PCGoldTimer .container {
-	width: 54px;
-	height: 49px;
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
-	color: white;
-	font-weight: 1000;
-	-webkit-text-stroke: 0.5px;
-	-webkit-text-stroke-color: black;
+	appearance: none;
+	-webkit-appearance: none;
+	height: 30px;
+	padding: 0 9px 0 6px;
+	border-radius: 9px;
+	background-color: rgba(252, 254, 255, 0.84);
+	background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(232, 246, 255, 0.83) 100%);
+	border: 1px solid rgba(14, 165, 233, 0.60);
+	box-shadow: 0 4px 12px rgba(8, 47, 73, 0.17);
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	color: #082f49;
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	cursor: pointer;
+	touch-action: manipulation;
+	transition: transform 0.08s ease, border-color 0.12s ease, background-color 0.12s ease;
 }
 
-#PCGoldTimer .timer-text-value {
-	position: absolute;
-	top: 12px;
-	left: 7px;
+#PCGoldTimer .container:hover {
+	border-color: #38bdf8;
+	background-color: rgba(224, 242, 254, 0.82);
+}
+
+#PCGoldTimer .container:active {
+	transform: scale(0.95);
+	border-color: #fef3c7;
+}
+
+/* Mode 2 (Bonus / VIP Mileage) Accent */
+#PCGoldTimer.is-mode-2 .container {
+	border-color: rgba(56, 189, 248, 0.6);
+}
+
+#PCGoldTimer.is-mode-2 .mileage-coin {
+	background: linear-gradient(135deg, #7dd3fc 0%, #0284c7 100%);
+	border-color: #e0f2fe;
+	color: #ffffff;
+}
+
+/* Gold "M" Coin Badge */
+#PCGoldTimer .mileage-coin {
+	width: 17px;
+	height: 17px;
+	border-radius: 50%;
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+	border: 1px solid #fef9c3;
+	color: #ffffff;
+	font-size: 10px;
+	font-weight: 900;
+	line-height: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	box-shadow: 0 1px 4px rgba(8, 47, 73, 0.16);
 }
 
 #PCGoldTimer .total-points-value {
-	position: absolute;
-	bottom: 1px;
-	right: 5px;
+	color: #0369a1;
+	font-size: 11.5px;
+	font-weight: 800;
+	text-shadow:none;
 }
+
+#PCGoldTimer .mileage-sep {
+	width: 1px;
+	height: 12px;
+	background: rgba(14, 165, 233, 0.26);
+	flex-shrink: 0;
+}
+
+#PCGoldTimer .timer-text-value {
+	color: #0c4a6e;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.2px;
+	text-shadow:none;
+}
+
+#PCGoldTimer.is-max .timer-text-value {
+	color: #0284c7;
+	font-weight: 800;
+}
+
+/* Portrait Mobile: Dock cleanly inline to the left of #topBar (below MiniMap, above Announce) */
+@media (orientation: portrait) {
+	:host {
+		top: 175px;
+		right: 137px;
+	}
+
+	#PCGoldTimer .container {
+		height: 30px;
+		padding: 0 8px 0 5px;
+		gap: 4px;
+	}
+}
+
+/* Landscape Mobile: Dock neatly beside the Prontera minimap pill */
+@media (orientation: landscape) and (max-height: 600px) {
+	:host {
+		top: 8px;
+		right: 168px;
+	}
+
+	#PCGoldTimer .container {
+		height: 28px;
+		padding: 0 8px 0 5px;
+		font-size: 10.5px;
+	}
+}
+
+/* [v6.8.1] Safari Upper-Right Safe-Area Fix (Android untouched) */
+@media (orientation: landscape) and (max-height: 600px) {
+	:host(.ro-safari) {
+		top: max(16px, calc(env(safe-area-inset-top, 0px) + 12px));
+		right: calc(max(16px, calc(env(safe-area-inset-right, 0px) + 14px)) + 156px);
+	}
+}
+@media (orientation: portrait) {
+	:host(.ro-safari) {
+		top: max(186px, calc(env(safe-area-inset-top, 0px) + 142px));
+		right: calc(max(12px, calc(env(safe-area-inset-right, 0px) + 10px)) + 144px);
+	}
+}
+

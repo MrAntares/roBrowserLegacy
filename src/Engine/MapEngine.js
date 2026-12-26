@@ -1056,6 +1056,16 @@ function onRemoveOption() {
 }
 
 /**
+ * @type {number} walk click cooldown (0 = instant click / disable walk delay, 100 = 100ms delay)
+ */
+const WALK_CLICK_DELAY = 0;
+
+/**
+ * @type {number} click-and-hold repeat rate in ms (keep at 100 to avoid packet spam)
+ */
+const WALK_HOLD_INTERVAL = 100;
+
+/**
  * @type {number} walk timer
  */
 let _walkTimer = null;
@@ -1101,9 +1111,12 @@ function onRequestStopWalk() {
  * Moving function
  */
 function walkIntervalProcess() {
-	// setTimeout isn't accurate, so reduce the value
-	// to avoid possible errors.
-	if (_walkLastTick + 200 > Renderer.tick) {
+	const now = +Renderer.tick;
+	const remaining = _walkLastTick + WALK_CLICK_DELAY - now;
+
+	if (remaining > 0) {
+		Events.clearTimeout(_walkTimer);
+		_walkTimer = Events.setTimeout(walkIntervalProcess, remaining);
 		return;
 	}
 
@@ -1128,10 +1141,9 @@ function walkIntervalProcess() {
 	}
 
 	Events.clearTimeout(_walkTimer);
-	_walkTimer = Events.setTimeout(walkIntervalProcess, 500);
-	_walkLastTick = +Renderer.tick;
+	_walkTimer = Events.setTimeout(walkIntervalProcess, WALK_HOLD_INTERVAL);
+	_walkLastTick = now;
 }
-
 /**
  * Search free cells around a position
  *

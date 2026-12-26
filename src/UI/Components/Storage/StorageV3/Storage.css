@@ -1,243 +1,689 @@
 :host {
-	width: 280px;
-	height: 306px;
-	top: 100px;
+	position: fixed;
+	width: 360px;
+	max-width: calc(100vw - 20px);
+	height: auto;
+	top: 80px;
 	left: 100px;
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+	user-select: none;
+	-webkit-user-select: none;
+	box-sizing: border-box;
 }
 
-#Storage {
-	position: absolute;
-	width: 280px;
-	border-radius: 3px;
-}
-#Storage table {
-	border-spacing: 0px;
-	display: inline-block;
-	width: 100%;
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
 }
 
-#Storage .titlebar {
-	width: 100%;
-	height: 17px;
-	background-color: white;
-	background-repeat: repeat-x;
-	border-radius: 3px 3px 0px 0px;
-}
-#Storage .titlebar .text {
-	text-shadow: 1px 1px white;
-	vertical-align: -2px;
-	white-space: nowrap;
-	/* chrome bug */
-	display: inline-block;
-	width: 32px;
-	height: 13px;
-	margin-left: 15px;
-	font-size: 11px;
-	font-weight: bold;
-}
-
-#Storage .titlebar .left {
-	margin-left: 3px;
-	float: left;
-}
-#Storage .titlebar .clear {
-	clear: both;
-}
-
-#Storage .tabs {
-	border-left: 1px solid #ccc;
-	width: 50px;
-	background-repeat: no-repeat;
-	background-color: white;
-	vertical-align: top;
-	background-position: -1px 0px;
-}
-#Storage .tabs button {
-	width: 20px;
-	height: 30px;
-	border: none;
-	background-color: transparent;
-	display: block;
-}
-#Storage .tabs .item {
-	height: 25px;
-}
-
-#Storage .container {
-	padding-left: 16px;
-	border-right: 1px solid #ccc;
-	background: white;
-	width: 100%;
-}
-#Storage .content {
-	overflow-y: scroll;
-	overflow-x: hidden;
-	width: 100%;
-	height: 100%;
-	min-height: 240px;
-	background-color: transparent;
-	background-repeat: repeat-y;
-	background-attachment: local;
-}
-
-#Storage .content .item {
-	display: block;
-	width: 24px;
-	height: 28px;
-	margin: 4px 0px 0px 4px;
+#Storage.modern-storage {
 	position: relative;
+	width: 100%;
+	height: auto;
+	display: flex;
+	flex-direction: column;
+	border-radius: 14px;
+	background-color: rgba(252, 254, 255, 0.84) !important;
+	background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(232, 246, 255, 0.83) 100%) !important;
+	border: 1px solid rgba(14, 165, 233, 0.60);
+	box-shadow: 0 16px 40px rgba(8, 47, 73, 0.23);
+	color: #082f49;
+	overflow: hidden;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	animation: storageFadeIn 0.12s ease-out;
 }
+
+@keyframes storageFadeIn {
+	from {
+		opacity: 0;
+		transform: scale(0.97);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+/* Titlebar */
+#Storage .titlebar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	height: 38px;
+	padding: 0 8px 0 12px;
+	background: rgba(240, 249, 255, 0.83);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.35);
+	cursor: grab;
+	flex-shrink: 0;
+}
+
+#Storage .titlebar:active {
+	cursor: grabbing;
+}
+
+#Storage.is-mobile .titlebar {
+	cursor: default;
+}
+
+#Storage .title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	min-width: 0;
+}
+
+#Storage .title-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #0284c7;
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.42);
+	flex-shrink: 0;
+}
+
+#Storage .titlebar .text {
+	font-size: 12.5px;
+	font-weight: 800;
+	letter-spacing: 0.3px;
+	color: #0369a1;
+	white-space: nowrap;
+}
+
+#Storage .item_num_display {
+	padding: 2px 7px;
+	border-radius: 999px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.36);
+	font-size: 10.5px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: #0c4a6e;
+	white-space: nowrap;
+}
+
+#Storage .item_num_display .current {
+	color: #0369a1;
+}
+
+#Storage .item_num_display .divider {
+	margin: 0 2px;
+	color: #3b6380;
+}
+
+#Storage .title-actions {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-shrink: 0;
+}
+
+/* Withdraw / Deposit Mode Switcher */
+#Storage .mode-switch {
+	display: flex;
+	padding: 2px;
+	border-radius: 8px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.36);
+	gap: 2px;
+}
+
+#Storage .mode-btn {
+	appearance: none;
+	-webkit-appearance: none;
+	height: 22px;
+	padding: 0 8px;
+	border: none;
+	border-radius: 6px;
+	background: transparent;
+	color: #3b6380;
+	font-family: inherit;
+	font-size: 10.5px;
+	font-weight: 800;
+	cursor: pointer;
+	touch-action: manipulation;
+	transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+#Storage .mode-btn.is-active {
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+	color: #ffffff;
+}
+
+#Storage .win-close {
+	appearance: none;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border-radius: 6px;
+	border: 1px solid rgba(248, 113, 113, 0.34);
+	background: rgba(239, 68, 68, 0.14);
+	color: #dc2626;
+	font-size: 12px;
+	font-weight: 800;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+}
+
+#Storage .win-close:hover,
+#Storage .win-close:active {
+	background: rgba(239, 68, 68, 0.85);
+	color: #ffffff;
+}
+
+/* Main Panel */
+#Storage .panel {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+/* Category Tabs */
+#Storage .tabs {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 7px 9px 5px;
+	overflow-x: auto;
+	scrollbar-width: none;
+	flex-shrink: 0;
+}
+
+#Storage .tabs::-webkit-scrollbar {
+	display: none;
+}
+
+#Storage .tabs .tab-btn {
+	appearance: none;
+	-webkit-appearance: none;
+	flex: 1 0 auto;
+	height: 25px;
+	padding: 0 8px;
+	border-radius: 999px;
+	border: 1px solid rgba(14, 165, 233, 0.34);
+	background: rgba(240, 249, 255, 0.83);
+	color: #0c4a6e;
+	font-family: inherit;
+	font-size: 10.5px;
+	font-weight: 700;
+	cursor: pointer;
+	white-space: nowrap;
+	touch-action: manipulation;
+	transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+#Storage .tabs .tab-btn:hover {
+	border-color: rgba(14, 165, 233, 0.70);
+	color: #082f49;
+}
+
+#Storage .tabs .tab-btn.is-active {
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+	border-color: #fef3c7;
+	color: #ffffff;
+	font-weight: 800;
+}
+
+/* Toolbar: Search + Sort */
+#Storage .toolbar {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 2px 9px 7px;
+	flex-shrink: 0;
+}
+
+#Storage .search-container {
+	flex: 1;
+	min-width: 0;
+	height: 28px;
+	padding: 0 4px 0 8px;
+	border-radius: 8px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.38);
+	display: flex;
+	align-items: center;
+	gap: 5px;
+}
+
+#Storage .search-container:focus-within {
+	border-color: rgba(14, 165, 233, 0.87);
+}
+
+#Storage .search-icon {
+	width: 13px;
+	height: 13px;
+	color: #3b6380;
+	flex-shrink: 0;
+}
+
+#Storage .search-input {
+	flex: 1;
+	min-width: 0;
+	height: 100%;
+	border: none;
+	outline: none;
+	background: transparent;
+	color: #082f49;
+	font-family: inherit;
+	font-size: 11.5px;
+	font-weight: 600;
+}
+
+#Storage .search-input::placeholder {
+	color: #3b6380;
+}
+
+#Storage .search-clear,
+#Storage .search-button {
+	appearance: none;
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	border: none;
+	border-radius: 5px;
+	background: rgba(224, 242, 254, 0.82);
+	color: #0c4a6e;
+	font-size: 10.5px;
+	font-weight: 800;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	flex-shrink: 0;
+}
+
+#Storage .search-clear {
+	display: none;
+}
+
+#Storage .search-clear.is-visible {
+	display: inline-flex;
+}
+
+#Storage .search-button:hover,
+#Storage .search-clear:hover {
+	background: rgba(14, 165, 233, 0.26);
+	color: #0369a1;
+}
+
+#Storage.is-mobile .search-button {
+	display: none;
+}
+
+#Storage .storage-order-by {
+	height: 28px;
+	padding: 0 6px;
+	border-radius: 8px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.38);
+	color: #082f49;
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 700;
+	outline: none;
+	cursor: pointer;
+	flex-shrink: 0;
+}
+
+#Storage .storage-order-by option {
+	background: #f0f9ff;
+	color: #082f49;
+}
+
+/* Scrollable Item List */
+#Storage .container {
+	padding: 0 9px 8px;
+}
+
+#Storage .content {
+	width: 100%;
+	height: 256px;
+	min-height: 140px;
+	overflow-y: auto;
+	overflow-x: hidden;
+	-webkit-overflow-scrolling: touch;
+	touch-action: pan-y;
+	padding: 5px;
+	border-radius: 10px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.28);
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(14, 165, 233, 0.60) transparent;
+}
+
+#Storage .content::-webkit-scrollbar {
+	width: 5px;
+}
+#Storage .content::-webkit-scrollbar-track {
+	background: transparent;
+}
+#Storage .content::-webkit-scrollbar-thumb {
+	background: rgba(14, 165, 233, 0.26);
+	border-radius: 999px;
+}
+
+#Storage .content .storage-empty {
+	padding: 34px 12px;
+	text-align: center;
+	font-size: 11.5px;
+	font-weight: 600;
+	color: #3b6380;
+}
+
+/* Item Row */
+#Storage .content .item {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	padding: 4px 6px;
+	border-radius: 8px;
+	border: 1px solid rgba(14, 165, 233, 0.28);
+	background: rgba(240, 249, 255, 0.83);
+	color: #082f49;
+	cursor: pointer;
+	flex-shrink: 0;
+	transition: background-color 0.1s ease, border-color 0.1s ease;
+}
+
+#Storage .content .item:hover {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(14, 165, 233, 0.65);
+}
+
+#Storage .content .item:active {
+	background: rgba(14, 165, 233, 0.20);
+}
+
+#Storage .content .item .icon-slot {
+	position: relative;
+	width: 30px;
+	height: 30px;
+	border-radius: 7px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.43);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
 #Storage .content .item .icon {
 	width: 24px;
 	height: 24px;
-	border: none;
-	background-color: transparent;
 	background-repeat: no-repeat;
+	background-position: center;
+	background-size: contain;
+	image-rendering: pixelated;
+	pointer-events: none;
 }
+
+#Storage .content .item .amount {
+	position: absolute;
+	right: 2px;
+	bottom: 0;
+	font-size: 9.5px;
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+	color: #0369a1;
+	text-shadow:none;
+	pointer-events: none;
+	line-height: 1.1;
+}
+
+#Storage .content .item .name {
+	flex: 1;
+	min-width: 0;
+	font-size: 11.5px;
+	font-weight: 600;
+	color: #082f49;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* One-Tap Row Action Buttons */
+#Storage .row-actions {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	flex-shrink: 0;
+}
+
+#Storage .row-pill-btn,
+#Storage .row-mini-btn {
+	appearance: none;
+	-webkit-appearance: none;
+	height: 26px;
+	border-radius: 6px;
+	font-family: inherit;
+	font-weight: 800;
+	line-height: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	touch-action: manipulation;
+	transition: background-color 0.1s ease, border-color 0.1s ease, transform 0.08s ease;
+}
+
+#Storage .row-pill-btn:active,
+#Storage .row-mini-btn:active {
+	transform: scale(0.92);
+}
+
+#Storage .row-pill-btn {
+	padding: 0 7px;
+	font-size: 10px;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.48);
+	color: #082f49;
+}
+
+#Storage .row-pill-btn:hover {
+	border-color: rgba(14, 165, 233, 0.85);
+	color: #0369a1;
+}
+
+#Storage .row-mini-btn {
+	padding: 0 8px;
+	font-size: 10.5px;
+	background: rgba(14, 165, 233, 0.24);
+	border: 1px solid rgba(14, 165, 233, 0.77);
+	color: #0369a1;
+}
+
+#Storage .row-mini-btn:hover {
+	background: rgba(14, 165, 233, 0.26);
+	border-color: #38bdf8;
+}
+
+#Storage .row-mini-btn.is-deposit {
+	background: rgba(56, 189, 248, 0.2);
+	border-color: rgba(56, 189, 248, 0.55);
+	color: #0369a1;
+}
+
+/* Desktop Hover Tooltip */
 #Storage .overlay {
 	position: absolute;
 	display: none;
 	white-space: nowrap;
-	z-index: 900;
-	height: 13px;
-	padding: 5px;
-	background: rgba(0, 0, 0, 0.7);
-	color: white;
-	text-shadow: 1px 1px black;
+	z-index: 90;
+	padding: 4px 8px;
+	border-radius: 7px;
+	background: rgba(8, 47, 73, 0.52);
+	border: 1px solid rgba(14, 165, 233, 0.60);
+	box-shadow: 0 6px 16px rgba(8, 47, 73, 0.22);
+	color: #0369a1;
+	font-size: 11px;
+	font-weight: 700;
+	pointer-events: none;
 }
+
 #Storage .overlay.grey {
-	color: #aaa;
-}
-#Storage .content .item .amount {
-	position: relative;
-	bottom: 9px;
-	right: 0px;
-	text-align: right;
-	text-shadow: -1px -1px white;
-}
-#Storage .content .name {
-	position: absolute;
-	top: 7px;
-	left: 30px;
-	width: 190px;
+	color: #3b6380;
 }
 
+/* Footer */
 #Storage .footer {
-	width: 100%;
-	height: 55px;
-	background-color: transparent;
 	position: relative;
-	border-right: 1px solid #ccc;
-}
-#Storage .footer .extend {
-	position: absolute;
-	right: 0px;
-	bottom: 1px;
-	width: 13px;
-	height: 13px;
-	border: none;
-	background-repeat: no-repeat;
-	background-color: transparent;
-}
-#Storage .footer .close {
-	position: absolute;
-	border: none;
-	width: 42px;
-	height: 20px;
-	bottom: 2px;
-	right: 15px;
-	background-repeat: no-repeat;
-	background-color: transparent;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 7px 10px 8px;
+	background: rgba(240, 249, 255, 0.83);
+	border-top: 1px solid rgba(14, 165, 233, 0.35);
+	flex-shrink: 0;
 }
 
-#Storage .footer .divider-bar {
-	left: 0;
-	right: 0;
-	height: 10px;
+#Storage .filter-buttons {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	flex-wrap: wrap;
 }
 
-#Storage .footer .filter-buttons {
-	padding-left: 5px;
+#Storage .filter-buttons button {
+	appearance: none;
+	flex: 1 1 auto;
+	height: 22px;
+	padding: 0 6px;
+	border-radius: 6px;
+	border: 1px solid rgba(14, 165, 233, 0.36);
+	background: rgba(240, 249, 255, 0.83);
+	color: #3b6380;
+	font-family: inherit;
+	font-size: 10px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+#Storage .filter-buttons button:hover {
+	border-color: rgba(14, 165, 233, 0.70);
+	color: #082f49;
+}
+
+#Storage .filter-buttons button.active {
+	background: rgba(14, 165, 233, 0.24);
+	border-color: #0ea5e9;
+	color: #0369a1;
+}
+
+/* Hide pop-out filter windows strip on mobile to keep the panel compact */
+#Storage.is-mobile .filter-buttons {
+	display: none;
+}
+
+#Storage .footer-bottom {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding-right: 14px;
+}
+
+#Storage.is-mobile .footer-bottom {
+	padding-right: 0;
+}
+
+#Storage .storage-hint {
+	font-size: 10.5px;
+	font-weight: 600;
+	color: #3b6380;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#Storage .btn-close {
+	appearance: none;
+	height: 28px;
+	min-width: 64px;
+	padding: 0 12px;
+	border-radius: 7px;
+	border: 1px solid rgba(14, 165, 233, 0.40);
+	background: rgba(240, 249, 255, 0.83);
+	color: #0c4a6e;
+	font-family: inherit;
+	font-size: 11.5px;
+	font-weight: 800;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+#Storage .btn-close:hover,
+#Storage .btn-close:active {
+	background: rgba(239, 68, 68, 0.8);
+	border-color: #f87171;
+	color: #ffffff;
+}
+
+#Storage .extend {
+	position: absolute;
+	right: 3px;
+	bottom: 3px;
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	border: none;
+	border-radius: 5px;
+	background: transparent;
+	color: rgba(3, 105, 161, 0.75);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: ns-resize;
+}
+
+#Storage.is-mobile .extend {
+	display: none !important;
+}
+
+/* Mobile Responsive Height & Touch Targets */
+#Storage.is-mobile .content {
+	height: min(50vh, 240px) !important;
+}
+
+#Storage.is-mobile .row-pill-btn,
+#Storage.is-mobile .row-mini-btn {
 	height: 28px;
 }
 
-#Storage .footer .filter-buttons button {
-	width: 23px;
-	height: 23px;
-	border: 1px solid #cfcfcf;
-	background-color: #eee;
-	background-repeat: no-repeat;
-	background-position: center center;
-	padding: 0;
-	border-radius: 2px;
-	margin: 2px 1px 0px;
-	cursor: pointer;
+@media (max-width: 920px), (max-height: 520px) {
+	:host {
+		width: min(92vw, 390px);
+	}
+	#Storage.is-mobile .content {
+		height: min(46vh, 210px) !important;
+	}
 }
 
-#Storage .footer .filter-buttons button:hover {
-	background-color: #f5f5f5;
+/* MobileRAGNAPH Light-Blue & White Mobile Readability Boost */
+.titlebar {
+	min-height: 36px !important;
+	background: linear-gradient(180deg, rgba(224, 242, 254, 0.88) 0%, rgba(219, 238, 254, 0.86) 100%) !important;
+	border-bottom: 1.5px solid #bae6fd !important;
 }
-
-#Storage .footer .item_num_display {
-	display: flex;
-	align-items: center;
-	padding-left: 3px;
+.titlebar .text,
+.titlebar .title {
+	font-size: 13.5px !important;
+	font-weight: 800 !important;
+	color: #082f49 !important;
+	text-shadow: none !important;
 }
-
-#Storage .footer .item_num {
-	display: inline-block;
-	height: 14px;
-	width: 11px;
-	margin-right: 2px;
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
-}
-
-#Storage .footer .current {
-	margin-left: 2px;
-}
-
-#Storage .footer .current,
-#Storage .footer .divider,
-#Storage .footer .limit {
-	font-size: 12px;
-}
-
-/* Search */
-#Storage .footer .search-container {
-	display: flex;
-	align-items: center;
-	padding-left: 18px;
-}
-
-#Storage .footer .search-input {
-	border: 1px solid #ccc;
-	border-radius: 5px;
-	padding: 2px;
-	width: 130px;
-	height: 14px;
-}
-
-#Storage .footer .search-button {
-	width: 23px;
-	height: 18px;
-	background-color: #eee;
-	background-repeat: no-repeat;
-	background-position: center center;
-	border: none;
-	margin-left: -23px;
-	cursor: pointer;
-}
-
-#Storage .footer .storage-order-by {
-	margin-left: 2px;
-	width: 70px;
-	vertical-align: super;
-	border-radius: 3px;
-}
-
-/* add blue border to options */
-#Storage .footer .storage-order-by option {
-	border: 1px solid blue;
+.titlebar .close,
+.titlebar .mini,
+.titlebar .close-btn {
+	min-width: 28px !important;
+	min-height: 28px !important;
 }

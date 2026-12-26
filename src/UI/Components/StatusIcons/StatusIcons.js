@@ -1,7 +1,7 @@
 /**
  * UI/Components/StatusIcons/StatusIcons.js
  *
- * Status Icons UI
+ * Status Icons UI (Compact horizontal mobile bar under BasicInfo)
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  *
@@ -13,9 +13,11 @@ import SC from 'DB/Status/StatusConst.js';
 import DB from 'DB/DBManager.js';
 import Texture from 'Utils/Texture.js';
 import Client from 'Core/Client.js';
+import Preferences from 'Core/Preferences.js';
 import Renderer from 'Renderer/Renderer.js';
 import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
+import SafariSafeMode from 'UI/SafariSafeMode.js';
 import ScreenEffectManager from 'Renderer/ScreenEffectManager.js';
 import Session from 'Engine/SessionStorage.js';
 import htmlText from './StatusIcons.html?raw';
@@ -25,6 +27,105 @@ import cssText from './StatusIcons.css?raw';
  * Create component
  */
 const StatusIcons = new GUIComponent('StatusIcons', cssText);
+
+const _siPrefs = Preferences.get(
+	'StatusIcons',
+	{
+		x: null,
+		y: null
+	},
+	1.0
+);
+
+let _siDragging = false;
+let _siMoved = false;
+
+function applyStatusIconsPos() {
+	if (!StatusIcons._host || _siPrefs.x === null || _siPrefs.y === null) {
+		return;
+	}
+	const viewW = Renderer.width || window.innerWidth;
+	const viewH = Renderer.height || window.innerHeight;
+	const rect = StatusIcons._host.getBoundingClientRect();
+	const w = Math.max(36, rect.width || 120);
+	const h = Math.max(32, rect.height || 36);
+	const left = Math.max(4, Math.min(viewW - Math.min(w, 120) - 4, Number(_siPrefs.x) || 8));
+	const top = Math.max(4, Math.min(viewH - h - 4, Number(_siPrefs.y) || 126));
+	StatusIcons._host.style.left = `${Math.round(left)}px`;
+	StatusIcons._host.style.top = `${Math.round(top)}px`;
+	StatusIcons._host.style.right = 'auto';
+	StatusIcons._host.style.bottom = 'auto';
+}
+
+function attachStatusDrag(el, item, index) {
+	if (!el || el.__siDragBound) return;
+	el.__siDragBound = true;
+	['touchstart', 'touchmove', 'touchend', 'touchcancel', 'mousedown'].forEach(evt => {
+		el.addEventListener(evt, e => e.stopPropagation(), { passive: true });
+	});
+
+	let activeId = null;
+	let startX = 0;
+	let startY = 0;
+	let origLeft = 0;
+	let origTop = 0;
+
+	el.addEventListener('pointerdown', e => {
+		if (e.button !== undefined && e.button !== 0) return;
+		activeId = e.pointerId;
+		_siDragging = true;
+		_siMoved = false;
+		const rect = StatusIcons._host.getBoundingClientRect();
+		origLeft = rect.left;
+		origTop = rect.top;
+		startX = e.clientX;
+		startY = e.clientY;
+		try { el.setPointerCapture(e.pointerId); } catch (_err) {}
+		e.stopPropagation();
+	});
+
+	el.addEventListener('pointermove', e => {
+		if (activeId !== e.pointerId) return;
+		const dx = e.clientX - startX;
+		const dy = e.clientY - startY;
+		if (!_siMoved && Math.hypot(dx, dy) < 6) return;
+		_siMoved = true;
+		clearTappedTooltip();
+		const viewW = Renderer.width || window.innerWidth;
+		const viewH = Renderer.height || window.innerHeight;
+		const nextLeft = Math.max(4, Math.min(viewW - 44, origLeft + dx));
+		const nextTop = Math.max(4, Math.min(viewH - 36, origTop + dy));
+		StatusIcons._host.style.left = `${Math.round(nextLeft)}px`;
+		StatusIcons._host.style.top = `${Math.round(nextTop)}px`;
+		StatusIcons._host.style.right = 'auto';
+		StatusIcons._host.style.bottom = 'auto';
+		e.stopPropagation();
+	});
+
+	const finishStatusDrag = e => {
+		if (activeId !== e.pointerId) return;
+		activeId = null;
+		_siDragging = false;
+		try { el.releasePointerCapture(e.pointerId); } catch (_err) {}
+		if (_siMoved) {
+			const rect = StatusIcons._host.getBoundingClientRect();
+			_siPrefs.x = Math.round(rect.left);
+			_siPrefs.y = Math.round(rect.top);
+			_siPrefs.save();
+		} else if (item && _status[index] && StatusTable[index] && StatusTable[index].descript) {
+			const wasOpen = _tappedStatus === item;
+			clearTappedTooltip();
+			if (!wasOpen) {
+				_tappedStatus = item;
+				el.classList.add('is-open');
+				updateStatusTime(item, Renderer.tick);
+				_tapCloseTimer = setTimeout(clearTappedTooltip, 3500);
+			}
+		}
+	};
+	el.addEventListener('pointerup', finishStatusDrag);
+	el.addEventListener('pointercancel', finishStatusDrag);
+}
 
 StatusIcons.render = () => htmlText;
 
@@ -42,9 +143,12 @@ StatusIcons.needFocus = false;
  * @var {Object} status map by id, plus flat list for staggered iteration
  */
 let _status = {};
+const _activeStatuses = new Map();
 const _statusList = [];
 let _cursor = 0;
 let _hoveredStatus = null;
+let _tappedStatus = null;
+let _tapCloseTimer = null;
 
 /**
  * @var {int} render wait time (ms per icon) and max icons checked per frame
@@ -62,10 +166,31 @@ const TKM_ICON_OVERRIDE = {
 	[SC.PROPERTYTELEKINESIS]: 'i_p_TELE.tga'
 };
 
+function clearTappedTooltip() {
+	if (_tapCloseTimer) {
+		clearTimeout(_tapCloseTimer);
+		_tapCloseTimer = null;
+	}
+	if (_tappedStatus && _tappedStatus.element) {
+		_tappedStatus.element.classList.remove('is-open');
+	}
+	_tappedStatus = null;
+}
+
 /**
  * Start rendering icons
  */
 StatusIcons.onAppend = function onAppend() {
+	SafariSafeMode.applyShadowClasses(this.getRoot());
+	applyStatusIconsPos();
+	if (!StatusIcons._resizeBound) {
+		StatusIcons._resizeBound = true;
+		window.addEventListener('resize', () => {
+			if (StatusIcons._host && StatusIcons._host.isConnected) {
+				applyStatusIconsPos();
+			}
+		});
+	}
 	Renderer.render(rendering);
 };
 
@@ -73,6 +198,7 @@ StatusIcons.onAppend = function onAppend() {
  * Stop rendering icons
  */
 StatusIcons.onRemove = function onRemove() {
+	clearTappedTooltip();
 	Renderer.stop(rendering);
 };
 
@@ -80,12 +206,14 @@ StatusIcons.onRemove = function onRemove() {
  * Clean up component
  */
 StatusIcons.clean = function clean() {
+	clearTappedTooltip();
 	const root = StatusIcons.getRoot();
 	const container = root.querySelector('#StatusIcons');
 	if (container) {
 		container.innerHTML = '';
 	}
 	_status = {};
+	_activeStatuses.clear();
 	_statusList.length = 0;
 	_cursor = 0;
 	_hoveredStatus = null;
@@ -101,6 +229,11 @@ StatusIcons.clean = function clean() {
  */
 StatusIcons.update = function update(index, state, life) {
 	// Not in DB, no icons...
+	if (!state && (!life || life <= 0)) {
+		_activeStatuses.delete(index);
+	} else {
+		_activeStatuses.set(index, life === 9999 || !life ? Infinity : Renderer.tick + life);
+	}
 	if (!(index in StatusTable) || !StatusTable[index].icon) {
 		return;
 	}
@@ -108,11 +241,10 @@ StatusIcons.update = function update(index, state, life) {
 	// Remove it
 	if (!state && (!life || life <= 0)) {
 		removeElementIndex(index);
-		resetElementsPosition();
 		return;
 	}
 
-	// Intialize slot
+	// Initialize slot
 	if (!(index in _status)) {
 		createElement(index);
 	}
@@ -121,7 +253,7 @@ StatusIcons.update = function update(index, state, life) {
 	_status[index].start = Renderer.tick;
 	_status[index].end = Renderer.tick + life;
 
-	// 9999 means Infinity in official client (lol)
+	// 9999 means Infinity in official client
 	if (life === 9999) {
 		_status[index].end = Infinity;
 	}
@@ -130,17 +262,9 @@ StatusIcons.update = function update(index, state, life) {
 	_status[index]._lastStep = -1;
 	_status[index]._lastColor = null;
 	_status[index]._lastText = null;
+	_status[index]._lastShortTime = null;
 
-	// Image already loaded.
-	//
-	// For statuses with a TKM (Warm Wind) icon override, the variant
-	// can flip when the player's job changes (e.g. @job from a
-	// TaeKwon-tree class to another, or vice versa). The official
-	// client also re-resolves the icon path on every status update —
-	// so as long as the server re-emits the status (re-cast, refresh
-	// scroll), we pick up the new variant. If the buff is held
-	// without any re-emit, the cached icon stays, which matches the
-	// official client behaviour.
+	// Image already loaded
 	if (_status[index].img) {
 		if (TKM_ICON_OVERRIDE[index]) {
 			const isTKM = Session.Entity && DB.isTaeKwon(Session.Entity._job);
@@ -176,6 +300,10 @@ function loadStatusIcon(index) {
 }
 
 function addResizedStatusIcon(img, index) {
+	if (!_status[index]) {
+		return;
+	}
+
 	if (img.width < 33 && img.height < 33) {
 		_status[index].img = img;
 		addElement(_status[index].element);
@@ -188,10 +316,9 @@ function addResizedStatusIcon(img, index) {
 	const ctx = canvas.getContext('2d');
 
 	ctx.save();
-	ctx.translate(0, 32); // Move to left
-	ctx.scale(1, -1); // flip vertical  (official client does)
+	ctx.translate(0, 32);
+	ctx.scale(1, -1); // flip vertical (official client does)
 
-	// resize with scale
 	const scale = Math.min(32 / img.width, 32 / img.height);
 	const width = img.width * scale;
 	const height = img.height * scale;
@@ -204,33 +331,12 @@ function addResizedStatusIcon(img, index) {
 	const resizedImg = new Image();
 	resizedImg.src = canvas.toDataURL();
 	resizedImg.onload = () => {
+		if (!_status[index]) {
+			return;
+		}
 		_status[index].img = resizedImg;
 		addElement(_status[index].element);
 	};
-}
-
-/**
- * Reset elements position.
- *
- * Used when one element is removed.
- */
-function resetElementsPosition() {
-	const root = StatusIcons.getRoot();
-	const elements = root.querySelectorAll('.state');
-	const count = elements.length;
-	let x = 0;
-	let y = 0;
-
-	for (let i = 0; i < count; ++i, y += 36) {
-		if (y > Renderer.height - 166) {
-			y = 0;
-			x += 45;
-		}
-
-		const element = elements[i];
-		element.style.top = `${y}px`;
-		element.style.right = `${x}px`;
-	}
 }
 
 /**
@@ -252,6 +358,9 @@ function removeElementIndex(index) {
 
 	if (_hoveredStatus === item) {
 		_hoveredStatus = null;
+	}
+	if (_tappedStatus === item) {
+		clearTappedTooltip();
 	}
 
 	const listIdx = _statusList.indexOf(item);
@@ -284,8 +393,12 @@ function createElement(index) {
 	pie.className = 'pie';
 	pie.style.display = 'none';
 
+	const shortTime = document.createElement('div');
+	shortTime.className = 'short-time';
+
 	state.appendChild(canvas);
 	state.appendChild(pie);
+	state.appendChild(shortTime);
 
 	const item = {};
 	_status[index] = item;
@@ -293,14 +406,16 @@ function createElement(index) {
 	item.element = state;
 	item.ctx = canvas.getContext('2d');
 	item.pie = pie;
+	item.shortTime = shortTime;
 	item._iconDrawn = false;
 	item._lastCheck = 0;
 	item._lastStep = -1;
 	item._lastColor = null;
 	item._lastText = null;
+	item._lastShortTime = null;
 	item._hovered = false;
 
-	// Add description
+	// Add description tooltip (hover on desktop, tap-to-inspect on mobile)
 	if (StatusTable[index].descript) {
 		const info = document.createElement('div');
 		info.className = 'description';
@@ -312,20 +427,18 @@ function createElement(index) {
 			const line = document.createElement('div');
 			line.textContent = lines[i][0];
 
-			// Custom color
 			if (lines[i][1]) {
 				line.style.color = lines[i][1];
 			}
 
-			// Time value
 			line.innerHTML = line.innerHTML.replace('%s', '<span class="time">0</span>');
 			info.appendChild(line);
 		}
 
 		const time = info.getElementsByClassName('time');
 		if (time.length) {
-			_status[index].time = time[0];
-			_status[index].timeTick = 0;
+			item.time = time[0];
+			item.timeTick = 0;
 
 			state.addEventListener('mouseenter', () => {
 				if (_status[index]) {
@@ -346,32 +459,43 @@ function createElement(index) {
 
 		state.appendChild(info);
 	}
+
+	attachStatusDrag(state, item, index);
 }
 
 /**
- * Add element to the list, helper for multi-column
+ * Append icon to horizontal flex container
  *
- * @param {CanvasElement}
+ * @param {HTMLElement} element
  */
 function addElement(element) {
 	const root = StatusIcons.getRoot();
-	const elements = root.querySelectorAll('.state');
-	const max = ((Renderer.height - 166) / 36) | 0;
-	const count = elements.length;
-	const x = ((count / max) | 0) * 45;
-	const y = (count % max) * 36;
-
-	element.style.top = `${y}px`;
-	element.style.right = `${x}px`;
-
-	const container = root.querySelector('#StatusIcons');
-	if (container) {
+	const container = root && root.querySelector('#StatusIcons');
+	if (container && !element.parentNode) {
 		container.appendChild(element);
 	}
 }
 
 /**
- * Update the tooltip remaining-time text for a hovered status icon.
+ * Format compact duration badge for the icon bottom (e.g. "45s", "12m", "1h")
+ */
+function formatShortDuration(remainingMs, isInfinity) {
+	if (isInfinity || remainingMs <= 0) {
+		return '';
+	}
+	const secs = (remainingMs / 1000) | 0;
+	if (secs < 60) {
+		return `${secs}s`;
+	}
+	const mins = (secs / 60) | 0;
+	if (mins < 60) {
+		return `${mins}m`;
+	}
+	return `${(mins / 60) | 0}h`;
+}
+
+/**
+ * Update the tooltip remaining-time text for a hovered or tapped status icon.
  *
  * @param {object} status
  * @param {number} now
@@ -422,12 +546,24 @@ function renderStatus(status, now) {
 		end = now;
 	}
 
-	if (end < now + 60000) {
+	const isInfinity = end === Infinity;
+	const remaining = isInfinity ? Infinity : end - now;
+	const expiring = !isInfinity && remaining < 60000;
+
+	if (expiring) {
 		color = 'rgba(255,150,50,0.65)';
-		perc = 1 - (end - now) / 60000;
+		perc = 1 - remaining / 60000;
 	} else {
-		color = 'rgba(255,255,255,0.65)';
-		perc = end === Infinity ? 0 : (now - start) / (end - 60000 - start);
+		color = 'rgba(255,255,255,0.55)';
+		perc = isInfinity ? 0 : (now - start) / (end - 60000 - start);
+	}
+
+	status.element.classList.toggle('is-expiring', expiring);
+
+	const shortStr = formatShortDuration(remaining, isInfinity);
+	if (shortStr !== status._lastShortTime) {
+		status._lastShortTime = shortStr;
+		status.shortTime.textContent = shortStr;
 	}
 
 	const step = Math.round(Math.max(0, Math.min(1, perc)) * 64);
@@ -452,9 +588,10 @@ function renderStatus(status, now) {
  * @param {number} tick
  */
 function rendering(tick) {
-	if (_hoveredStatus && _hoveredStatus.time && _hoveredStatus.timeTick + 1000 < tick) {
-		_hoveredStatus.timeTick = tick;
-		updateStatusTime(_hoveredStatus, tick);
+	const activeTooltip = _hoveredStatus || _tappedStatus;
+	if (activeTooltip && activeTooltip.time && activeTooltip.timeTick + 1000 < tick) {
+		activeTooltip.timeTick = tick;
+		updateStatusTime(activeTooltip, tick);
 	}
 
 	const len = _statusList.length;
@@ -478,4 +615,52 @@ function rendering(tick) {
 /**
  * Create component and return it
  */
+/**
+ * Check whether a status ID (SC.*) is currently active on the player.
+ *
+ * @param {number} index
+ * @param {number} [minRemainingMs=0]
+ * @returns {boolean}
+ */
+StatusIcons.hasStatus = function hasStatus(index, minRemainingMs = 0) {
+	if (index === undefined || index === null || index < 0) {
+		return false;
+	}
+	const end = _activeStatuses.get(index);
+	if (end === undefined) {
+		return false;
+	}
+	if (end === Infinity) {
+		return true;
+	}
+	return end - Renderer.tick > minRemainingMs;
+};
+
+/**
+ * Get remaining duration in ms for a status ID (Infinity if permanent, 0 if inactive).
+ */
+StatusIcons.getRemainingTime = function getRemainingTime(index) {
+	const end = _activeStatuses.get(index);
+	if (end === undefined) {
+		return 0;
+	}
+	if (end === Infinity) {
+		return Infinity;
+	}
+	return Math.max(0, end - Renderer.tick);
+};
+
+/**
+ * Return all currently active status IDs.
+ */
+StatusIcons.getActiveStatusIds = function getActiveStatusIds() {
+	const now = Renderer.tick;
+	const active = [];
+	_activeStatuses.forEach((end, id) => {
+		if (end === Infinity || end > now) {
+			active.push(id);
+		}
+	});
+	return active;
+};
 export default UIManager.addComponent(StatusIcons);

@@ -5,27 +5,85 @@
 
 #SkillDescription {
 	position: absolute;
-	border-radius: 5px;
-	padding: 1px;
-	border: 1px solid #c5c5c5;
-	line-height: 18px;
-	letter-spacing: 0px;
+	background-color: rgba(252, 254, 255, 0.84) !important;
+	background-image: none !important;
+	border: 1px solid rgba(14, 165, 233, 0.60);
+	border-radius: 12px;
+	padding: 0;
+	box-shadow: 0 10px 28px rgba(8, 47, 73, 0.20);
+	color: #082f49;
+	font-family: 'Inter', 'Segoe UI', sans-serif;
+	font-size: 11px;
+	line-height: 17px;
+	letter-spacing: 0.1px;
+	cursor: grab;
+	box-sizing: border-box;
 }
+#SkillDescription:active {
+	cursor: grabbing;
+}
+
 #SkillDescription .content {
-	padding: 5px;
-	border-radius: 5px;
-	background-color: white;
-	width: 278px;
+	padding: 10px 28px 10px 12px;
+	border-radius: 11px;
+	background-color: transparent !important;
+	width: 280px;
+	max-width: 85vw;
+	color: #082f49;
+	text-shadow:none;
+	word-wrap: break-word;
+	box-sizing: border-box;
 }
+
+/* Make RO's default black/dark-blue ^rrggbb text readable on dark glass */
+#SkillDescription .content span[style*="color:#000000"],
+#SkillDescription .content span[style*="color: #000000"],
+#SkillDescription .content span[style*="color: rgb(0, 0, 0)"] {
+	color: #082f49 !important;
+}
+
+#SkillDescription .content span[style*="color:#000088"],
+#SkillDescription .content span[style*="color:#0000FF"],
+#SkillDescription .content span[style*="color:#0000ff"],
+#SkillDescription .content span[style*="color: rgb(0, 0, 136)"],
+#SkillDescription .content span[style*="color: rgb(0, 0, 255)"] {
+	color: #93c5fd !important;
+}
+
+#SkillDescription .content span[style*="color:#777777"],
+#SkillDescription .content span[style*="color: rgb(119, 119, 119)"] {
+	color: #3b6380 !important;
+}
+
 #SkillDescription .close {
 	position: absolute;
-	right: 3px;
-	top: 3px;
-	border: none;
-	width: 9px;
-	height: 10px;
-	padding: 0px;
-	margin: 0px;
-	background-repeat: no-repeat;
-	background-color: transparent;
+	right: 6px;
+	top: 6px;
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	margin: 0;
+	background: rgba(240, 249, 255, 0.83) !important;
+	background-image: none !important;
+	border: 1px solid rgba(14, 165, 233, 0.34);
+	border-radius: 6px;
+	color: #082f49;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: all 0.15s ease;
+}
+
+#SkillDescription .close::after {
+	content: '×';
+	font-size: 14px;
+	font-weight: 800;
+	line-height: 1;
+}
+
+#SkillDescription .close:hover {
+	background: #ef4444 !important;
+	border-color: #f87171;
+	color: #ffffff;
 }

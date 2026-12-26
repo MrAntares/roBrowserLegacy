@@ -1,7 +1,8 @@
 /**
  * UI/Components/MiniMap/MiniMapCommon.js
  *
- * Shared MiniMap factory
+ * Shared MiniMap factory (Mobile-optimized collapse, touch isolation,
+ * cached DOM updates & tap-to-open Navigation on current map)
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  *
@@ -17,20 +18,10 @@ import Altitude from 'Renderer/Map/Altitude.js';
 import KEYS from 'Controls/KeyEventHandler.js';
 import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
+import SafariSafeMode from 'UI/SafariSafeMode.js';
+import Navigation from 'UI/Components/Navigation/Navigation.js';
 import 'UI/Elements/Elements.js';
 
-/**
- * Create MiniMap component
- *
- * @param {object} config
- * @param {string} config.name component name (also used as preference key)
- * @param {string} config.htmlText
- * @param {string} config.cssText
- * @param {object} [config.worldMap] WorldMap module, enables the ".viewon" button
- * @param {boolean} [config.townInfoToggle] enables the ".object" button and townInfoShow preference
- * @param {boolean} [config.coordinates] display current coordinates
- * @param {boolean} [config.arrowShadow] render the player arrow with a shadow
- */
 export function createMiniMap({
 	name,
 	htmlText,
@@ -40,77 +31,37 @@ export function createMiniMap({
 	coordinates = false,
 	arrowShadow = false
 }) {
-	/**
-	 * Create MiniMap component
-	 */
 	const MiniMap = new GUIComponent(name, cssText);
 
-	/**
-	 * Mouse cant cross this UI
-	 */
 	MiniMap.mouseMode = GUIComponent.MouseMode.STOP;
-
-	/**
-	 * @var {boolean} do not focus this UI
-	 */
 	MiniMap.needFocus = false;
-
 	MiniMap.render = () => htmlText;
 
-	/**
-	 * @var {Preferences}
-	 */
 	const _preferencesDefault = {
 		zoom: 0,
-		opacity: 2
+		opacity: 2,
+		minimized: false,
+		x: null,
+		y: null
 	};
 	if (townInfoToggle) {
 		_preferencesDefault.townInfoShow = true;
 	}
 	const _preferences = Preferences.get(name, _preferencesDefault, 1.0);
 
-	/**
-	 * @var {Object} member colors cache
-	 */
 	const _memberColors = {};
-
-	/**
-	 * @var {Array} party members marker
-	 */
 	const _party = [];
-
-	/**
-	 * @var {Array} guild members marker
-	 */
 	const _guild = [];
-
-	/**
-	 * @var {Array} others markers
-	 */
 	const _markers = [];
-
-	/**
-	 * @var {Array} others towninfo
-	 */
 	let _towninfo = [];
 
-	/**
-	 * Async image create helper
-	 */
 	function createAsyncImage() {
 		const img = new Image();
 		img.decoding = 'async';
 		return img;
 	}
 
-	/**
-	 * @var {Image} arrow image
-	 */
 	const _arrow = createAsyncImage();
-
-	/**
-	 * @var {Image} map information images
-	 */
 	const _toolDealer = createAsyncImage();
 	const _weaponDealer = createAsyncImage();
 	const _armorDealer = createAsyncImage();
@@ -118,30 +69,206 @@ export function createMiniMap({
 	const _guide = createAsyncImage();
 	const _inn = createAsyncImage();
 	const _kafra = createAsyncImage();
-
-	/**
-	 * @var {Image} minimap image
-	 */
 	const _map = createAsyncImage();
 
-	/**
-	 * @var {CanvasRenderingContext2D} canvas context
-	 */
-	let _ctx;
+	let _ctx = null;
+	let _coordXEl = null;
+	let _coordYEl = null;
+	let _lastCoordX = -1;
+	let _lastCoordY = -1;
 
-	/**
-	 * @var {List} Zoom values
-	 */
 	const _zoomFactor = [1, 10, 6, 3, 2];
 
-	/**
-	 * Initialize minimap
-	 */
+	function bindTap(el, handler) {
+		if (!el) {
+			return;
+		}
+		let touchTriggered = false;
+
+		el.addEventListener(
+			'touchstart',
+			event => {
+				touchTriggered = true;
+				event.stopImmediatePropagation();
+				if (event.cancelable) {
+					event.preventDefault();
+				}
+				handler(event);
+				setTimeout(() => {
+					touchTriggered = false;
+				}, 400);
+			},
+			{ passive: false }
+		);
+
+		el.addEventListener('mousedown', event => {
+			if (event.button !== undefined && event.button !== 0) {
+				return;
+			}
+			if (touchTriggered) {
+				event.stopImmediatePropagation();
+				event.preventDefault();
+				return;
+			}
+			event.stopImmediatePropagation();
+			event.preventDefault();
+			handler(event);
+		});
+	}
+
+	function applyMinimizedState(root, minimized) {
+		const container = root && root.querySelector('.MiniMapUI');
+		if (container) {
+			container.classList.toggle('is-minimized', !!minimized);
+		}
+		const miniBtn = root && root.querySelector('.mini');
+		if (miniBtn) {
+			miniBtn.title = minimized ? 'Expand Map' : 'Minimize Map';
+		}
+	}
+
+	function openNavigationOnCurrentMap() {
+		if (!Navigation) {
+			return;
+		}
+		if (!Navigation._host) {
+			Navigation.append();
+		}
+		if (typeof Navigation.openCurrentMap === 'function') {
+			Navigation.openCurrentMap();
+		} else {
+			if (typeof Navigation.setResultsViewVisible === 'function') {
+				Navigation.setResultsViewVisible(false);
+			}
+			Navigation.show();
+		}
+	}
+
 	MiniMap.init = function init() {
 		const root = this.getRoot();
+		SafariSafeMode.applyShadowClasses(root);
+		const container = root.querySelector('.MiniMapUI');
+		const canvas = root.querySelector('canvas');
 
-		_ctx = root.querySelector('canvas').getContext('2d');
+		_ctx = canvas.getContext('2d');
+		_coordXEl = root.querySelector('.coordinates .coord.x');
+		_coordYEl = root.querySelector('.coordinates .coord.y');
 		this.opacity = 2;
+
+		// Keep all touches inside the minimap from walking the character or rotating the camera
+		if (container) {
+			['touchstart', 'touchmove', 'touchend'].forEach(type => {
+				container.addEventListener(type, e => e.stopPropagation(), { passive: true });
+			});
+		}
+
+		let isMinimized = !!_preferences.minimized;
+		applyMinimizedState(root, isMinimized);
+
+		const toggleMinimize = () => {
+			isMinimized = !isMinimized;
+			_preferences.minimized = isMinimized;
+			_preferences.save();
+			applyMinimizedState(root, isMinimized);
+		};
+
+		// Toggle via the minimize chevron button (Desktop + Mobile)
+		bindTap(root.querySelector('.mini'), toggleMinimize);
+
+		// Tapping/clicking the main map square opens Navigation on your current map
+		if (canvas) {
+			canvas.style.cursor = 'pointer';
+			bindTap(canvas, openNavigationOnCurrentMap);
+		}
+
+		const applySavedMiniMapPos = () => {
+			if (!MiniMap._host || _preferences.x === null || _preferences.y === null) {
+				return;
+			}
+			const viewW = Renderer.width || window.innerWidth;
+			const viewH = Renderer.height || window.innerHeight;
+			const w = MiniMap._host.offsetWidth || 148;
+			const h = MiniMap._host.offsetHeight || 156;
+			const padX = SafariSafeMode.isSafari() ? 16 : 4;
+			const padY = SafariSafeMode.isSafari() ? 14 : 4;
+			const left = Math.max(padX, Math.min(viewW - w - padX, Number(_preferences.x) || 8));
+			const top = Math.max(padY, Math.min(viewH - h - padY, Number(_preferences.y) || 14));
+			MiniMap._host.style.left = `${Math.round(left)}px`;
+			MiniMap._host.style.top = `${Math.round(top)}px`;
+			MiniMap._host.style.right = 'auto';
+			MiniMap._host.style.bottom = 'auto';
+		};
+		MiniMap._applySavedPos = applySavedMiniMapPos;
+
+		const topBar = root.querySelector('.map-top-bar');
+		if (topBar) {
+			let activeId = null;
+			let startX = 0;
+			let startY = 0;
+			let origLeft = 0;
+			let origTop = 0;
+			let moved = false;
+
+			topBar.addEventListener('pointerdown', e => {
+				if (e.button !== undefined && e.button !== 0) return;
+				if (e.target && e.target.closest('button')) return;
+				activeId = e.pointerId;
+				moved = false;
+				const rect = MiniMap._host.getBoundingClientRect();
+				origLeft = rect.left;
+				origTop = rect.top;
+				startX = e.clientX;
+				startY = e.clientY;
+				try { topBar.setPointerCapture(e.pointerId); } catch (_err) {}
+				e.stopPropagation();
+			});
+
+			topBar.addEventListener('pointermove', e => {
+				if (activeId !== e.pointerId) return;
+				const dx = e.clientX - startX;
+				const dy = e.clientY - startY;
+				if (!moved && Math.hypot(dx, dy) < 6) return;
+				moved = true;
+				const viewW = Renderer.width || window.innerWidth;
+				const viewH = Renderer.height || window.innerHeight;
+				const w = MiniMap._host.offsetWidth || 148;
+				const h = MiniMap._host.offsetHeight || 156;
+				const padX = SafariSafeMode.isSafari() ? 16 : 4;
+				const padY = SafariSafeMode.isSafari() ? 14 : 4;
+				const nextLeft = Math.max(padX, Math.min(viewW - w - padX, origLeft + dx));
+				const nextTop = Math.max(padY, Math.min(viewH - h - padY, origTop + dy));
+				MiniMap._host.style.left = `${Math.round(nextLeft)}px`;
+				MiniMap._host.style.top = `${Math.round(nextTop)}px`;
+				MiniMap._host.style.right = 'auto';
+				MiniMap._host.style.bottom = 'auto';
+				e.stopPropagation();
+			});
+
+			const finishMiniDrag = e => {
+				if (activeId !== e.pointerId) return;
+				activeId = null;
+				try { topBar.releasePointerCapture(e.pointerId); } catch (_err) {}
+				if (moved) {
+					const rect = MiniMap._host.getBoundingClientRect();
+					_preferences.x = Math.round(rect.left);
+					_preferences.y = Math.round(rect.top);
+					_preferences.save();
+				} else if (isMinimized) {
+					toggleMinimize();
+				}
+			};
+			topBar.addEventListener('pointerup', finishMiniDrag);
+			topBar.addEventListener('pointercancel', finishMiniDrag);
+		}
+
+		if (!MiniMap._resizePosBound) {
+			MiniMap._resizePosBound = true;
+			window.addEventListener('resize', () => {
+				if (MiniMap._host && MiniMap._host.isConnected) {
+					applySavedMiniMapPos();
+				}
+			});
+		}
 
 		Client.loadFile(`${DB.INTERFACE_PATH}map/map_arrow.bmp`, dataURI => {
 			_arrow.src = dataURI;
@@ -168,58 +295,56 @@ export function createMiniMap({
 			_kafra.src = dataURI;
 		});
 
-		root.querySelector('.plus').addEventListener('mousedown', event => {
+		bindTap(root.querySelector('.plus'), () => {
 			MiniMap.updateZoom(+1);
-			event.stopImmediatePropagation();
-			event.preventDefault();
 		});
-		root.querySelector('.minus').addEventListener('mousedown', event => {
+		bindTap(root.querySelector('.minus'), () => {
 			MiniMap.updateZoom(-1);
-			event.stopImmediatePropagation();
-			event.preventDefault();
 		});
 
 		if (townInfoToggle) {
 			const objectBtn = root.querySelector('.object');
 			if (objectBtn) {
-				objectBtn.addEventListener('mousedown', () => {
+				objectBtn.classList.toggle('is-active', !!_preferences.townInfoShow);
+				bindTap(objectBtn, () => {
 					_preferences.townInfoShow = !_preferences.townInfoShow;
 					_preferences.save();
+					objectBtn.classList.toggle('is-active', !!_preferences.townInfoShow);
 				});
 			}
 		}
 
 		if (worldMap) {
-			const viewonBtn = root.querySelector('.viewon');
-			if (viewonBtn) {
-				viewonBtn.addEventListener('mousedown', () => {
-					worldMap.toggle();
-				});
-			}
+			bindTap(root.querySelector('.viewon'), () => {
+				worldMap.toggle();
+			});
 		}
 	};
 
-	/**
-	 * Once append to HTML
-	 */
 	MiniMap.onAppend = function onAppend() {
+		SafariSafeMode.applyShadowClasses(this.getRoot());
+		applyMinimizedState(this.getRoot(), !!_preferences.minimized);
+		if (typeof this._applySavedPos === 'function') {
+			this._applySavedPos();
+		}
 		this.updateZoom(_preferences.zoom);
 		this.toggleOpacity(_preferences.opacity + 1);
-
 		Renderer.render(render);
 	};
 
-	/**
-	 * Set map
-	 *
-	 * @param {string} mapname
-	 */
 	MiniMap.setMap = function setMap(mapname) {
 		_map.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
 
-		_towninfo = DB.getTownInfo(mapname.replace(/\..*/, ''));
+		const cleanName = mapname.replace(/\..*/, '');
+		const root = this.getRoot();
+		const nameEl = root && root.querySelector('.map-name');
+		if (nameEl) {
+			nameEl.textContent = cleanName.charAt(0).toUpperCase() + cleanName.slice(1);
+		}
 
-		let path = DB.INTERFACE_PATH.replace('data/texture/', '') + 'map/' + mapname.replace(/\..*/, '.bmp');
+		_towninfo = DB.getTownInfo(cleanName);
+
+		let path = DB.INTERFACE_PATH.replace('data/texture/', '') + 'map/' + cleanName + '.bmp';
 		path = path.replace(/\//g, '\\');
 		path = DB.mapalias[path] || path;
 
@@ -228,38 +353,24 @@ export function createMiniMap({
 		});
 	};
 
-	/**
-	 * KeyDown Handler
-	 *
-	 * @param {object} event
-	 * @return {boolean}
-	 */
 	MiniMap.onKeyDown = function onKeyDown(event) {
 		if (event.which === KEYS.TAB && KEYS.CTRL) {
 			this.toggleOpacity();
 			event.stopImmediatePropagation();
 			return false;
 		}
-
 		return true;
 	};
 
-	/**
-	 * Once removed from HTML
-	 */
 	MiniMap.onRemove = function onRemove() {
+		Renderer.stop(render);
 		_party.length = 0;
 		_guild.length = 0;
 		_markers.length = 0;
+		_lastCoordX = -1;
+		_lastCoordY = -1;
 	};
 
-	/**
-	 * Add a party mark to minimap
-	 *
-	 * @param {number} key account id
-	 * @param {number} x position
-	 * @param {number} y position
-	 */
 	MiniMap.addPartyMemberMark = function addPartyMemberMark(key, x, y) {
 		for (let i = 0; i < _party.length; ++i) {
 			if (_party[i].key === key) {
@@ -269,13 +380,9 @@ export function createMiniMap({
 				return;
 			}
 		}
-
 		_party.push({ key, x, y, color: this.getMemberColor(key) });
 	};
 
-	/**
-	 * Get or generate a random color for a party member
-	 */
 	MiniMap.getMemberColor = function getMemberColor(key) {
 		if (_memberColors[key]) {
 			return _memberColors[key];
@@ -286,11 +393,6 @@ export function createMiniMap({
 		return color;
 	};
 
-	/**
-	 * Remove a party mark from minimap
-	 *
-	 * @param {number} key account id
-	 */
 	MiniMap.removePartyMemberMark = function removePartyMemberMark(key) {
 		for (let i = 0; i < _party.length; ++i) {
 			if (_party[i].key === key) {
@@ -300,13 +402,6 @@ export function createMiniMap({
 		}
 	};
 
-	/**
-	 * Add a guild mark to minimap
-	 *
-	 * @param {number} key account id
-	 * @param {number} x position
-	 * @param {number} y position
-	 */
 	MiniMap.addGuildMemberMark = function addGuildMemberMark(key, x, y) {
 		for (let i = 0; i < _guild.length; ++i) {
 			if (_guild[i].key === key) {
@@ -315,15 +410,9 @@ export function createMiniMap({
 				return;
 			}
 		}
-
 		_guild.push({ key, x, y });
 	};
 
-	/**
-	 * Remove a guild mark from minimap
-	 *
-	 * @param {number} key account id
-	 */
 	MiniMap.removeGuildMemberMark = function removeGuildMemberMark(key) {
 		for (let i = 0; i < _guild.length; ++i) {
 			if (_guild[i].key === key) {
@@ -333,14 +422,6 @@ export function createMiniMap({
 		}
 	};
 
-	/**
-	 * Add a npc mark to minimap
-	 *
-	 * @param {number} key id
-	 * @param {number} x position
-	 * @param {number} y position
-	 * @param {Array} color
-	 */
 	MiniMap.addNpcMark = function addNPCMark(key, x, y, lcolor, time) {
 		const color = [(lcolor & 0x00ff0000) >> 16, (lcolor & 0x0000ff00) >> 8, lcolor & 0x000000ff];
 
@@ -363,11 +444,6 @@ export function createMiniMap({
 		});
 	};
 
-	/**
-	 * Remove a NPC mark from minimap
-	 *
-	 * @param {number} key id
-	 */
 	MiniMap.removeNpcMark = function removeNPCMark(key) {
 		for (let i = 0; i < _markers.length; ++i) {
 			if (_markers[i].key === key) {
@@ -378,38 +454,28 @@ export function createMiniMap({
 	};
 
 	if (coordinates) {
-		/**
-		 * Update Coords Values
-		 *
-		 * @param {number} x increment
-		 * @param {number} y increment
-		 */
 		MiniMap.updateCoordinates = function updateCoordinates(x, y) {
-			const root = this.getRoot();
-			const coordX = root.querySelector('.coordinates .coord.x');
-			const coordY = root.querySelector('.coordinates .coord.y');
-			if (coordX) {
-				coordX.textContent = Math.floor(x);
+			const fx = Math.floor(x);
+			const fy = Math.floor(y);
+			if (fx === _lastCoordX && fy === _lastCoordY) {
+				return;
 			}
-			if (coordY) {
-				coordY.textContent = Math.floor(y);
+			_lastCoordX = fx;
+			_lastCoordY = fy;
+			if (_coordXEl) {
+				_coordXEl.textContent = fx;
+			}
+			if (_coordYEl) {
+				_coordYEl.textContent = fy;
 			}
 		};
 	}
 
-	/**
-	 * Change zoom
-	 *
-	 * @param {number} value increment
-	 */
 	MiniMap.updateZoom = function updateZoom(value) {
 		_preferences.zoom = Math.max(0, Math.min(_zoomFactor.length - 1, _preferences.zoom + value));
 		_preferences.save();
 	};
 
-	/**
-	 * Change window opacity
-	 */
 	MiniMap.toggleOpacity = function toggleOpacity(opacity) {
 		this.opacity = ((arguments.length ? opacity : this.opacity) + 2) % 3;
 		_preferences.opacity = this.opacity;
@@ -419,12 +485,10 @@ export function createMiniMap({
 			case 0:
 				this.ui.hide();
 				break;
-
 			case 1:
 				_ctx.globalAlpha = 0.5;
 				this.ui.show();
 				break;
-
 			case 2:
 				_ctx.globalAlpha = 1.0;
 				this.ui.show();
@@ -432,9 +496,6 @@ export function createMiniMap({
 		}
 	};
 
-	/**
-	 * Render GUI
-	 */
 	const render = (function renderClosure() {
 		const ZOOM_SIZE = 20;
 		let max, start_x, start_y, zoom, f;
@@ -464,16 +525,22 @@ export function createMiniMap({
 				return;
 			}
 
-			zoom = _zoomFactor[_preferences.zoom];
 			pos = Session.Entity.position;
-			max = Math.max(width, height);
-			f = (1 / max) * 128;
-			start_x = ((max - width) / 2) * f;
-			start_y = ((height - max) / 2) * f;
 
 			if (coordinates) {
 				MiniMap.updateCoordinates(pos[0], pos[1]);
 			}
+
+			// Skip canvas redraw while collapsed to save mobile GPU/CPU cycles
+			if (_preferences.minimized) {
+				return;
+			}
+
+			zoom = _zoomFactor[_preferences.zoom];
+			max = Math.max(width, height);
+			f = (1 / max) * 128;
+			start_x = ((max - width) / 2) * f;
+			start_y = ((height - max) / 2) * f;
 
 			_ctx.clearRect(0, 0, 128, 128);
 
@@ -501,7 +568,7 @@ export function createMiniMap({
 				for (i = 0; i < count; ++i) {
 					dot = _towninfo[i];
 
-					let img;
+					let img = null;
 					switch (dot.Type) {
 						case 0:
 							img = _toolDealer;
@@ -526,7 +593,7 @@ export function createMiniMap({
 							break;
 					}
 
-					if (img.complete && img.width) {
+					if (img && img.complete && img.width) {
 						_ctx.save();
 						_ctx.translate(projectX(dot.X) + img.width / 2, projectY(dot.Y) + img.height / 2);
 						_ctx.drawImage(img, -img.width, -img.height);
@@ -535,7 +602,7 @@ export function createMiniMap({
 				}
 			}
 
-			// Render attached player arrow
+			// Render player arrow
 			if (_arrow.complete && _arrow.width) {
 				_ctx.save();
 				_ctx.translate(projectX(pos[0]), projectY(pos[1]));
@@ -560,7 +627,7 @@ export function createMiniMap({
 				_ctx.restore();
 			}
 
-			// Render NPC mark
+			// Render blinking NPC marks
 			if (tick % 1000 > 500) {
 				count = _markers.length;
 
@@ -593,20 +660,21 @@ export function createMiniMap({
 				_ctx.fillRect(projectX(dot.x) - 2, projectY(dot.y) - 2, 4, 4);
 			}
 
-			// Render guild members
+			// Render all guild members in one batched path
 			count = _guild.length;
-
 			if (count) {
 				_ctx.fillStyle = 'rgb(245,175,200)';
 				_ctx.strokeStyle = 'white';
 				_ctx.lineWidth = 2;
+				_ctx.beginPath();
 				for (i = 0; i < count; ++i) {
 					dot = _guild[i];
-					_ctx.beginPath();
-					_ctx.moveTo(projectX(dot.x) + 0, projectY(dot.y) - 4);
-					_ctx.lineTo(projectX(dot.x) + 4, projectY(dot.y) + 4);
-					_ctx.lineTo(projectX(dot.x) - 4, projectY(dot.y) + 4);
-					_ctx.lineTo(projectX(dot.x) + 0, projectY(dot.y) - 4);
+					const gx = projectX(dot.x);
+					const gy = projectY(dot.y);
+					_ctx.moveTo(gx, gy - 4);
+					_ctx.lineTo(gx + 4, gy + 4);
+					_ctx.lineTo(gx - 4, gy + 4);
+					_ctx.closePath();
 				}
 				_ctx.stroke();
 				_ctx.fill();
@@ -614,8 +682,5 @@ export function createMiniMap({
 		};
 	})();
 
-	/**
-	 * Create component and return it
-	 */
 	return UIManager.addComponent(MiniMap);
 }

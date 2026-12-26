@@ -147,6 +147,36 @@ function getEntityByCID(aid) {
 }
 
 /**
+ * Shared safe cleanup for any entity removed from _list.
+ * Only removes the _gidMap entry if it still points to this exact entity instance.
+ * @param {Entity} entity
+ */
+function cleanupRemovedEntity(entity) {
+	if (_focus === entity) {
+		try {
+			entity.onFocusEnd();
+		} catch (_e) {}
+		setFocusEntity(null);
+	}
+	if (_over === entity) {
+		try {
+			entity.onMouseOut();
+		} catch (_e) {}
+		_over = null;
+	}
+	if (_gidMap.get(entity.GID) === entity) {
+		_gidMap.delete(entity.GID);
+	}
+	releaseGr2(entity);
+	EntityComposer.remove(entity);
+	try {
+		entity.clean();
+	} catch (e) {
+		console.error('[EntityManager] clean() failed for GID', entity.GID, e);
+	}
+}
+
+/**
  * Add or replace entity
  *
  * @param {object} entity
@@ -155,6 +185,14 @@ function getEntityByCID(aid) {
 function addEntity(entity) {
 	const existing = getEntityByGID(entity.GID);
 	if (!existing) {
+		// Purge any non-fading orphan with the same GID so duplicates can never stick
+		for (let i = _list.length - 1; i >= 0; --i) {
+			const old = _list[i];
+			if (old.GID === entity.GID && old !== entity && !old.remove_tick) {
+				_list.splice(i, 1);
+				cleanupRemovedEntity(old);
+			}
+		}
 		_list.push(entity);
 		_gidMap.set(entity.GID, entity);
 		_renderSortDirty = true;
@@ -224,14 +262,27 @@ function removeEntity(gid) {
 			removeEntity(entity.wug.GID);
 			entity.wug = null;
 		}
-		releaseGr2(entity);
-		EntityComposer.remove(entity);
-		entity.clean();
-		_gidMap.delete(gid);
 		const index = _list.indexOf(entity);
 		if (index > -1) {
 			_list.splice(index, 1);
 		}
+		cleanupRemovedEntity(entity);
+		_renderSortDirty = true;
+		_pickSortDirty = true;
+		return;
+	}
+
+	// Fallback: purge any orphaned entity still in _list whose GID was dropped from _gidMap
+	let removed = false;
+	for (let i = _list.length - 1; i >= 0; --i) {
+		if (_list[i].GID === gid) {
+			const orphan = _list[i];
+			_list.splice(i, 1);
+			cleanupRemovedEntity(orphan);
+			removed = true;
+		}
+	}
+	if (removed) {
 		_renderSortDirty = true;
 		_pickSortDirty = true;
 	}
@@ -475,22 +526,11 @@ function renderList(modelView, projection, renderEffects, tick) {
 		) {
 			// Remove from list
 			if (_list[i].remove_tick && _list[i].remove_tick + _list[i].remove_delay < tick) {
-				// Remove focus
-				const entityFocus = getFocusEntity();
-				if (entityFocus && entityFocus.GID === _list[i].GID) {
-					entityFocus.onFocusEnd();
-					setFocusEntity(null);
-				}
-
-				_gidMap.delete(_list[i].GID);
-				releaseGr2(_list[i]);
-				// The batch is still recording here: the composite texture is
-				// released after the flush, not now.
-				EntityComposer.remove(_list[i]);
-				_list[i].clean();
+				const expiring = _list[i];
 				_list.splice(i, 1);
 				i--;
 				count--;
+				cleanupRemovedEntity(expiring);
 				_pickSortDirty = true;
 				continue;
 			}

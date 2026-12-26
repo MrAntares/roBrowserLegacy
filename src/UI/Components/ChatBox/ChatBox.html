@@ -1,4 +1,11 @@
 <div id="chatbox">
+	<button id="mobileChatBubble" class="mobile-chat-bubble" type="button" title="Open Chat">
+		<svg viewBox="0 0 24 24">
+			<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+		</svg>
+		<span class="mobile-unread-dot"></span>
+	</button>
+
 	<table class="header" cellpadding="0" cellspacing="0" border="0" width="100%">
 		<tbody>
 			<tr>
@@ -6,38 +13,35 @@
 			</tr>
 		</tbody>
 	</table>
+
 	<div class="chat-function">
-		<button class="cfunc chatmode" data-background="basic_interface/chatmode_on.bmp"></button>
-		<button class="cfunc battleopt" data-background="basic_interface/battle_option2_a.bmp"></button>
-		<button class="cfunc stickfucn" data-background="basic_interface/stickoff.bmp"></button>
-		<button class="cfunc battleopt2" data-background="basic_interface/battle_option_a.bmp"></button>
-		<button class="cfunc wndminib" data-background="basic_interface/wnd_mini_b.bmp"></button>
-		<button class="cfunc lockdragwnd" data-background="basic_interface/lock_dragwnd.bmp"></button>
+		<button class="cfunc pub-btn" type="button" title="Create Pub / Chat Room (Alt+C)">PUB</button>
+		<button class="cfunc chatmode" type="button" title="Toggle Chat Lock">💬</button>
+		<button class="cfunc battleopt" type="button" title="Chat Settings">⚙️</button>
+		<button class="cfunc battleopt2" type="button" title="Add Tab">➕</button>
+		<button class="cfunc wndminib" type="button" title="Remove Tab">➖</button>
+		<button class="cfunc mobile-collapse-btn" type="button" title="Collapse Chat">▾</button>
 	</div>
+
 	<div class="body">
-		<div class="event_add_cursor draggable"></div>
+		<div class="event_add_cursor draggable" title="Resize Chat"></div>
 		<div class="contentwrapper"></div>
 	</div>
 
-	<div class="battlemode"><button class="bmtoggle">...</button></div>
-	<div class="input" data-background="basic_interface/dialog_bg.bmp">
-		<input type="text" class="username" />
-		<ui-button
-			class="list"
-			bg="basic_interface/dialog_btn0.bmp"
-			hover="basic_interface/dialog_btn1.bmp"
-			down="basic_interface/dialog_btn2.bmp"
-		></ui-button>
-		<div class="wrapper"><div contenteditable="true" class="message input-chatbox"></div></div>
-		<button
-			class="filter"
-			data-background="basic_interface/sys_base_off.bmp"
-			data-down="basic_interface/sys_base_off.bmp"
-		></button>
-		<button
-			class="size"
-			data-background="basic_interface/sys_base_off.bmp"
-			data-down="basic_interface/sys_base_off.bmp"
-		></button>
+	<div class="battlemode">
+		<button class="bmtoggle" type="button" title="Open Chat Input">💬 Tap or press Enter to chat...</button>
+		<button class="pub-btn mobile-pub-btn" type="button" title="Create Pub / Chat Room (Alt+C)">PUB</button>
+		<button class="mobile-hide-btn" type="button" title="Hide Chat">✕</button>
+	</div>
+
+	<div class="input">
+		<button class="filter tool-btn" type="button" title="Chat Channel">🌐 All</button>
+		<input type="text" class="username" placeholder="To..." title="Whisper Target" />
+		<button class="list tool-btn" type="button" title="Recent Whispers">👥</button>
+		<div class="wrapper">
+			<div contenteditable="true" class="message input-chatbox" placeholder="Type a message..."></div>
+		</div>
+		<button class="mobile-send tool-btn" type="button" title="Send">➤</button>
+		<button class="size tool-btn" type="button" title="Resize Log">↕️</button>
 	</div>
 </div>

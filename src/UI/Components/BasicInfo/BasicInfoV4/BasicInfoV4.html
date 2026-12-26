@@ -1,251 +1,190 @@
-<div
-	id="BasicInfoV4"
-	class="large"
-	data-background="basic_interface/basewin_bg2.bmp"
-	data-preload="basic_interface/gzered_left.bmp;basic_interface/gzered_mid.bmp;basic_interface/gzered_right.bmp;basic_interface/gzeblue_left.bmp;basic_interface/gzeblue_mid.bmp;basic_interface/gzeblue_right.bmp"
->
-	<div class="topbar">
-		<button
-			class="left"
-			data-background="basic_interface/sys_base_off.bmp"
-			data-hover="basic_interface/sys_base_on.bmp"
-		></button>
-		<button
-			class="right"
-			data-background="basic_interface/sys_mini_off.bmp"
-			data-hover="basic_interface/sys_mini_on.bmp"
-		></button>
-	</div>
+<div id="BasicInfoV4" class="large modern-basic-info">
 
-	<!-- LARGE INTERFACE -->
+	<!-- COMPACT TOP-LEFT MOBILE HUD -->
 	<div class="large">
-		<div class="title" data-text="238">Basic Information</div>
-		<div class="name"><span class="name_value"></span></div>
-		<div class="job"><span class="job_value"></span></div>
+		<div class="hud-card">
+			<!-- Left: Rounded-Square Portrait + Corner Lv Badge -->
+			<div class="portrait-col">
+				<div class="portrait-frame">
+					<canvas class="portrait-canvas" width="90" height="90"></canvas>
+				</div>
+				<div class="lvl-badge">Lv.<span class="blvl_value">1</span></div>
+			</div>
 
-		<div class="hp_title">HP</div>
-		<div class="hp_bar">
-			<div class="hp_bar_left"></div>
-			<div class="hp_bar_middle"></div>
-			<div class="hp_bar_right"></div>
-			<div class="hp_bar_perc"><span class="hp_value"></span> / <span class="hp_max_value"></span></div>
+			<!-- Right: Name, Job, Slim HP/SP Bars & Compact Footer -->
+			<div class="stats-col">
+				<div class="identity-row">
+					<span class="char-name name_value"></span>
+					<span class="char-job">
+						<span class="job_value"></span> · J<span class="jlvl_value">1</span>
+					</span>
+				</div>
+
+				<!-- Lime-Green HP Bar -->
+				<div class="hp-track" title="HP">
+					<div class="hp_bar hp-fill"></div>
+					<div class="hp-overlay">
+						<span class="bar-label">HP</span>
+						<span class="bar-nums"><span class="hp_value">0</span> / <span class="hp_max_value">0</span></span>
+					</div>
+					<span class="hp_perc hidden-stat"></span>
+				</div>
+
+				<!-- Cyan SP Bar -->
+				<div class="sp-track" title="SP">
+					<div class="sp_bar sp-fill"></div>
+					<div class="sp-overlay">
+						<span class="bar-label">SP</span>
+						<span class="bar-nums"><span class="sp_value">0</span> / <span class="sp_max_value">0</span></span>
+					</div>
+					<span class="sp_perc hidden-stat"></span>
+				</div>
+
+				<!-- Zeny & Weight -->
+				<div class="bottom-strip">
+					<span class="zeny-text"><span class="zeny_value">0</span> z</span>
+					<span class="weight-text">
+						W <span class="weight_value">0</span>/<span class="weight_total">0</span>
+					</span>
+				</div>
+			</div>
 		</div>
-		<div class="hp_perc"></div>
 
-		<div class="sp_title">SP</div>
-		<div class="sp_bar">
-			<div class="sp_bar_left"></div>
-			<div class="sp_bar_middle"></div>
-			<div class="sp_bar_right"></div>
-			<div class="sp_bar_perc"><span class="sp_value"></span> / <span class="sp_max_value"></span></div>
-		</div>
-		<div class="sp_perc"></div>
-
-		<div class="blvl">Base Lv. <span class="blvl_value"></span></div>
-		<div class="bexp">
-			<div></div>
-		</div>
-
-		<div class="jlvl">Job Lv. <span class="jlvl_value"></span></div>
-		<div class="jexp">
-			<div></div>
-		</div>
-
-		<div class="extra">
-			<span class="weight"
-				>Weight : <span class="weight_value">0</span> / <span class="weight_total">0</span></span
-			>
-			Zeny : <span class="zeny_value">0</span>
+		<!-- Hidden compatibility nodes for BasicInfoCommon.js -->
+		<div class="hidden-stat">
+			<div class="bexp"><div></div></div>
+			<div class="jexp"><div></div></div>
 		</div>
 	</div>
 
-	<!-- SMALL INTERFACE -->
+	<!-- SMALL INTERFACE (kept for BasicInfoCommon compatibility) -->
 	<div class="small">
-		<div class="line1 name_value"></div>
-		<div class="line2">
-			Lv.<span class="blvl_value"></span> / <span class="job_value"></span> / Lv.<span class="jlvl_value"></span>
-			/ Exp. <span class="bexp_value"></span>
+		<div class="small-header">
+			<span class="line1 name_value"></span>
 		</div>
-		<div class="line3">
-			HP. <span class="hp_value"></span> / <span class="hp_max_value"></span> | SP.
-			<span class="sp_value"></span> / <span class="sp_max_value"></span>
+		<div class="small-stats">
+			<div class="line2">
+				Lv.<span class="blvl_value"></span> · <span class="job_value"></span> (JLv.<span class="jlvl_value"></span>)
+			</div>
+			<div class="line3">
+				<span class="hp-text">HP: <span class="hp_value"></span></span> |
+				<span class="sp-text">SP: <span class="sp_value"></span></span>
+			</div>
 		</div>
 	</div>
 
-	<button
-		id="btn_open"
-		class="btn_open bt_menu toggle_btns"
-		data-background="menu_icon/bt_menu_normal.bmp"
-		data-hover="menu_icon/bt_menu_over.bmp"
-		data-down="menu_icon/bt_menu_press.bmp"
-	></button>
-	<button
-		id="btn_close"
-		class="btn_close bt_menu toggle_btns"
-		data-background="menu_icon/bt_menu_close_normal.bmp"
-		data-hover="menu_icon/bt_menu_close_over.bmp"
-		data-down="menu_icon/bt_menu_close_press.bmp"
-	></button>
+	<!-- CIRCULAR SVG MENU TOGGLE -->
+	<div class="menu-toggles">
+		<button id="btn_open" class="btn_open bt_menu toggle_btns svg-menu-btn" title="Open Menu">
+			<span class="svg-circle">
+				<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="2.8" rx="1.4"/><rect x="3" y="10.6" width="18" height="2.8" rx="1.4"/><rect x="3" y="16.2" width="18" height="2.8" rx="1.4"/></svg>
+			</span>
+			<span class="svg-label">Menu</span>
+		</button>
+		<button id="btn_close" class="btn_close bt_menu toggle_btns svg-menu-btn is-active" title="Close Menu">
+			<span class="svg-circle">
+				<svg viewBox="0 0 24 24"><path d="M18.3 5.7a1 1 0 0 0-1.4 0L12 10.6 7.1 5.7a1 1 0 1 0-1.4 1.4L10.6 12l-4.9 4.9a1 1 0 1 0 1.4 1.4L12 13.4l4.9 4.9a1 1 0 0 0 1.4-1.4L13.4 12l4.9-4.9a1 1 0 0 0 0-1.4z"/></svg>
+			</span>
+			<span class="svg-label">Close</span>
+		</button>
+	</div>
 
-	<!-- BUTTONS -->
-	<div class="buttons" data-background="menu_icon/bg_menu.tga">
-		<button
-			id="info"
-			class="event_add_cursor"
-			data-background="menu_icon/bt_status.bmp"
-			data-down="menu_icon/bt_status_press.bmp"
-		>
-			<span class="name">Status (Alt + A)</span>
+	<!-- COLLAPSIBLE CIRCULAR SVG MENU GRID -->
+	<div class="buttons">
+		<button id="info" title="Status (Alt + A)">
+			<span class="svg-circle"><svg viewBox="0 0 24 24"><circle cx="10" cy="7" r="4"/><path d="M2 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5v1H2v-1zm16.5-10.5L20 11l1.5-1.5L23 11l-1.5 1.5L23 14l-1.5 1.5L20 14l-1.5 1.5L17 14l1.5-1.5L17 11l1.5-1.5z"/></svg></span>
+			<span class="svg-label">Status</span>
 		</button>
-		<button
-			id="equip"
-			class="event_add_cursor"
-			data-background="menu_icon/bt_equip.bmp"
-			data-down="menu_icon/bt_equip_press.bmp"
-		>
-			<span class="name">Equip (Alt + Q)</span>
+		<button id="item" title="Inventory (Alt + E)">
+			<span class="svg-circle"><svg viewBox="0 0 24 24"><path d="M9 3h6l-1.2 3h-3.6L9 3zm-1.5 4h9c2.5 1.8 4 4.8 4 8.2C20.5 19.2 17.5 21 12 21s-8.5-1.8-8.5-5.8c0-3.4 1.5-6.4 4-8.2zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg></span>
+			<span class="svg-label">Bag</span>
+			<div class="btn_overlay"></div>
 		</button>
-		<button
-			id="item"
-			class="event_add_cursor"
-			data-background="menu_icon/bt_item.bmp"
-			data-down="menu_icon/bt_item_press.bmp"
-		>
-			<div
-				class="btn_overlay"
-				data-background="menu_icon/bt_item_new.bmp"
-				data-down="menu_icon/bt_item_new_press.bmp"
-			></div>
-			<span class="name">Inventory (Alt + E)</span>
+		<button id="equip" title="Equip (Alt + Q)">
+			<span class="svg-circle"><svg viewBox="0 0 24 24"><path d="M8.5 3 4 5.5 2 10l3.5 1.5L7 9.5V21h10V9.5l1.5 2L22 10l-2-4.5L15.5 3c-.6 1.4-2 2.2-3.5 2.2S9.1 4.4 8.5 3z"/></svg></span>
+			<span class="svg-label">Equip</span>
 		</button>
-		<button
-			id="skill"
-			class="event_add_cursor"
-			data-background="menu_icon/bt_skill.bmp"
-			data-down="menu_icon/bt_skill_press.bmp"
-		>
-			<span class="name">SkillTree (Alt + S)</span>
+		<button id="skill" title="SkillTree (Alt + S)">
+			<span class="svg-circle"><svg viewBox="0 0 24 24"><path d="M12 5.2C10.2 3.9 7.6 3.2 4.5 3.2c-.8 0-1.5.7-1.5 1.5v13.8c0 .8.7 1.5 1.5 1.5 2.9 0 5.3.6 7 1.8V5.2zm1 16.6c1.7-1.2 4.1-1.8 7-1.8.8 0 1.5-.7 1.5-1.5V4.7c0-.8-.7-1.5-1.5-1.5-3.1 0-5.7.7-7.5 2v16.6z"/></svg></span>
+			<span class="svg-label">Skill</span>
 		</button>
-		<button
-			id="party"
-			class="event_add_cursor"
-			data-background="menu_icon/bt_party.bmp"
-			data-down="menu_icon/bt_party_press.bmp"
-		>
-			<span class="name">Party (Alt + Z)</span>
+		<button id="party" title="Party (Alt + Z)">
+			<span class="svg-circle"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.2"/><circle cx="5.5" cy="9.5" r="2.5"/><circle cx="18.5" cy="9.5" r="2.5"/><path d="M6.8 19.5c0-3 2.3-5.2 5.2-5.2s5.2 2.2 5.2 5.2v.5H6.8v-.5zM1.5 19c0-2.2 1.7-3.8 4-3.8.6 0 1.1.1 1.6.3-.9 1-1.4 2.3-1.4 3.8v.2H1.5V19zm15.4-3.5c.5-.2 1-.3 1.6-.3 2.3 0 4 1.6 4 3.8v.5h-4.2v-.2c0-1.5-.5-2.8-1.4-3.8z"/></svg></span>
+			<span class="svg-label">Party</span>
 		</button>
-		<button
-			id="guild"
-			class="event_add_cursor"
-			data-background="menu_icon/bt_guild.bmp"
-			data-down="menu_icon/bt_guild_press.bmp"
-		>
-			<span class="name">Guild (Alt + G)</span>
+		<button id="guild" title="Guild (Alt + G)">
+			<span class="svg-circle"><svg viewBox="0 0 24 24"><path d="M12 2 4 5.5v6.2c0 5 3.4 9.6 8 10.8 4.6-1.2 8-5.8 8-10.8V5.5L12 2z"/></svg></span>
+			<span class="svg-label">Guild</span>
 		</button>
-		<button
-			id="battle"
-			class="event_add_cursor"
-			data-background="menu_icon/bt_battle.bmp"
-			data-down="menu_icon/bt_battle_press.bmp"
-		>
-			<span class="name">Battleground</span>
+		<button id="quest" title="Quest List (Alt + U)">
+			<span class="svg-circle"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5L14 3.5zM8 11v2h8v-2H8zm0 4v2h5v-2H8z"/></svg></span>
+			<span class="svg-label">Quest</span>
 		</button>
-		<button
-			id="quest"
-			class="event_add_cursor"
-			data-background="menu_icon/bt_quest.bmp"
-			data-down="menu_icon/bt_quest_press.bmp"
-		>
-			<span class="name">Quest List (Alt + U)</span>
+		<button id="map" title="World Map (Ctrl + ')">
+			<span class="svg-circle"><svg viewBox="0 0 24 24"><path d="M15 5.1 9 3 3.6 4.8A1 1 0 0 0 3 5.7v14.2a1 1 0 0 0 1.3.9L9 19l6 2.1 5.4-1.8a1 1 0 0 0 .6-.9V4.2a1 1 0 0 0-1.3-.9L15 5.1zm-1 13.7-4-1.4V5.2l4 1.4v12.2z"/></svg></span>
+			<span class="svg-label">Map</span>
 		</button>
-		<button
-			id="map"
-			class="event_add_cursor"
-			data-background="menu_icon/bt_map.bmp"
-			data-down="menu_icon/bt_map_press.bmp"
-		>
-			<span class="name">World Map (Ctrl + ')</span>
+		<button id="navigation" title="Navigation">
+			<span class="svg-circle"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.8 6.2-2.2 5.4-5.4 2.2 2.2-5.4 5.4-2.2zM12 10.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg></span>
+			<span class="svg-label">Guide</span>
 		</button>
-		<button
-			id="navigation"
-			class="event_add_cursor"
-			data-background="menu_icon/bt_navigation.bmp"
-			data-down="menu_icon/bt_navigation_press.bmp"
-		>
-			<span class="name">Navigation</span>
+		<button id="bank" title="Bank (Ctrl + B)">
+			<span class="svg-circle"><svg viewBox="0 0 24 24"><path d="M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zm-8 5.5c0 1.7 3.6 3 8 3s8-1.3 8-3V11c0 1.7-3.6 3-8 3s-8-1.3-8-3V8.5zm0 5c0 1.7 3.6 3 8 3s8-1.3 8-3V16c0 1.7-3.6 3-8 3s-8-1.3-8-3v-2.5z"/></svg></span>
+			<span class="svg-label">Bank</span>
 		</button>
-		<button
-			id="option"
-			class="event_add_cursor"
-			data-background="menu_icon/bt_option.bmp"
-			data-down="menu_icon/bt_option_press.bmp"
-		>
-			<span class="name">Option (Esc)</span>
+		<button id="mail" title="Mail">
+			<span class="svg-circle"><svg viewBox="0 0 24 24"><path d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm9 7.2L20.5 7H3.5L12 12.2z"/></svg></span>
+			<span class="svg-label">Mail</span>
 		</button>
-		<button
-			id="bank"
-			class="event_add_cursor"
-			data-background="menu_icon/bt_bank.bmp"
-			data-down="menu_icon/bt_bank_press.bmp"
-		>
-			<span class="name">Bank (Ctrl + B)</span>
+		<button id="achievment" title="Achievement">
+			<span class="svg-circle"><svg viewBox="0 0 24 24"><path d="M6 3h12v3h3v3c0 2.5-1.8 4.6-4.2 5-.7 1.4-2 2.4-3.8 2.8V19h4v2H7v-2h4v-2.2c-1.8-.4-3.1-1.4-3.8-2.8C4.8 13.6 3 11.5 3 9V6h3V3zm-1 5v1c0 1.3.7 2.4 1.8 2.8V8H5zm14 0h-1.8v3.8c1.1-.4 1.8-1.5 1.8-2.8V8z"/></svg></span>
+			<span class="svg-label">Achieve</span>
 		</button>
-		<button
-			id="replay"
-			class="event_add_cursor"
-			data-background="menu_icon/bt_rec.bmp"
-			data-down="menu_icon/bt_rec_press.bmp"
-		>
-			<span class="name">Replay</span>
+		<button id="attendance" title="Attendance">
+			<span class="svg-circle"><svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V2zm-2 7v11h14V9H5zm10.8 2.2L11 16l-2.8-2.8 1.4-1.4 1.4 1.4 3.4-3.4 1.4 1.4z"/></svg></span>
+			<span class="svg-label">Daily</span>
 		</button>
-		<button
-			id="mail"
-			class="event_add_cursor"
-			data-background="menu_icon/bt_mail.bmp"
-			data-down="menu_icon/bt_mail_press.bmp"
-		>
-			<span class="name">Mail</span>
+		<button id="option" title="Option (Esc)">
+			<span class="svg-circle"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.5-2-3.5-2.3.9a7.3 7.3 0 0 0-1.7-1L15 3.5h-4l-.4 2.4a7.3 7.3 0 0 0-1.7 1L6.6 6l-2 3.5 2 1.5a7.8 7.8 0 0 0 0 2l-2 1.5 2 3.5 2.3-.9a7.3 7.3 0 0 0 1.7 1l.4 2.4h4l.4-2.4a7.3 7.3 0 0 0 1.7-1l2.3.9 2-3.5-2-1.5zM13 15a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg></span>
+			<span class="svg-label">Settings</span>
 		</button>
-		<button
-			id="achievment"
-			class="event_add_cursor"
-			data-background="menu_icon/bt_achievement.bmp"
-			data-down="menu_icon/bt_achievement_press.bmp"
-		>
-			<span class="name">Achievement</span>
+
+		<!-- Hidden by BasicInfoV4.js hideIds (styled & ready if enabled later) -->
+		<button id="battle" title="Battleground">
+			<span class="svg-circle"><svg viewBox="0 0 24 24"><path d="M20 3v5l-9.5 9.5 2 2-1.4 1.4-2.5-2.5-2.1 2.1-1.4-1.4 2.1-2.1-2.5-2.5 1.4-1.4 2 2L17.6 3H20zM4 3h2.4l5.3 5.3-1.4 1.4L4 3.4V3zm12.3 10.9 2.5 2.5 2.1 2.1-1.4 1.4-2.1-2.1-2.5 2.5-1.4-1.4 2-2-1.9-1.9 1.4-1.4 1.3 1.3z"/></svg></span>
+			<span class="svg-label">Arena</span>
 		</button>
-		<button
-			id="tipbox"
-			class="event_add_cursor"
-			data-background="menu_icon/bt_tip.bmp"
-			data-down="menu_icon/bt_tip_press.bmp"
-		>
-			<span class="name">Tipbox (Alt + D)</span>
+		<button id="replay" title="Replay">
+			<span class="svg-circle"><svg viewBox="0 0 24 24"><path d="M9 4h6l1.5 2H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.5L9 4zm3 5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zm0 2.2a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6z"/></svg></span>
+			<span class="svg-label">Replay</span>
 		</button>
-		<button
-			id="shortcut"
-			class="event_add_cursor"
-			data-background="menu_icon/bt_keyboard.bmp"
-			data-down="menu_icon/bt_keyboard_press.bmp"
-		>
-			<span class="name">ShortCut Description</span>
+		<button id="tipbox" title="Tipbox">
+			<span class="svg-circle"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2zm-3 18h6v1.5a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V20z"/></svg></span>
+			<span class="svg-label">Tips</span>
 		</button>
-		<button
-			id="attendance"
-			class="event_add_cursor"
-			data-background="menu_icon/bt_attendance.bmp"
-			data-down="menu_icon/bt_attendance_press.bmp"
-		>
-			<span class="name">Attendance Check</span>
+		<button id="shortcut" title="ShortCut">
+			<span class="svg-circle"><svg viewBox="0 0 24 24"><path d="M13.5 2 4 13.5h6.5L9.5 22 20 10.5h-6.5L13.5 2z"/></svg></span>
+			<span class="svg-label">Shortcut</span>
 		</button>
-		<button
-			id="agency"
-			class="event_add_cursor"
-			data-background="menu_icon/bt_adventureragency.bmp"
-			data-down="menu_icon/bt_adventureragency_press.bmp"
-		>
-			<span class="name">Adventurer's Agency (Ctrl + Z)</span>
+		<button id="agency" title="Agency">
+			<span class="svg-circle"><svg viewBox="0 0 24 24"><path d="M19 3h-4.2A3 3 0 0 0 9.2 3H5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm-4 7h8v2H8v-2zm0 4h6v2H8v-2z"/></svg></span>
+			<span class="svg-label">Agency</span>
 		</button>
-		<!--<button class="reputation" data-background="menu_icon/" data-hover="menu_icon/" data-down="menu_icon/"></button> -->
+	</div>
+
+	<!-- FULL-WIDTH BOTTOM EDGE EXP BAR -->
+	<div id="bottomExpBar" class="bottom-exp-bar">
+		<span id="bottomBasePerc" class="bottom-exp-perc base-perc">0.0%</span>
+		<div class="bottom-exp-tracks">
+			<div class="bottom-exp-track" title="Base EXP">
+				<div id="bottomBaseFill" class="bottom-exp-fill base-fill"></div>
+				<div class="bottom-exp-segments"></div>
+			</div>
+			<div class="bottom-exp-track" title="Job EXP">
+				<div id="bottomJobFill" class="bottom-exp-fill job-fill"></div>
+				<div class="bottom-exp-segments"></div>
+			</div>
+		</div>
+		<span id="bottomJobPerc" class="bottom-exp-perc job-perc">0.0%</span>
 	</div>
 </div>

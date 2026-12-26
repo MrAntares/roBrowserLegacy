@@ -1,55 +1,356 @@
 :host {
-	top: 0px;
-	left: 0px;
-	z-index: 1000;
+	position: fixed;
+	top: 200px;
+	left: 200px;
+	width: auto;
+	height: auto;
+	z-index: 9995 !important;
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+	user-select: none;
+	-webkit-user-select: none;
+	box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
 }
 
 #inputbox {
 	position: relative;
-	width: 274px;
-	height: 44px;
-	border-radius: 5px;
-	background-color: white;
-	padding: 2px;
-}
-#inputbox .border {
-	border-radius: 5px;
-	border: 1px solid #c1c6c2;
-	width: 262px;
-	height: 37px;
-	padding-top: 5px;
-	padding-left: 10px;
-}
-#inputbox .text {
-	border-radius: 5px;
-	width: 270px;
-	height: 13px;
+	width: 316px;
+	max-width: calc(100vw - 24px);
+	display: flex;
+	flex-direction: column;
+	border-radius: 14px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(232, 246, 255, 0.83) 100%);
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+	border: 1px solid rgba(14, 165, 233, 0.47);
+	box-shadow:
+		0 16px 40px rgba(8, 47, 73, 0.22),
+		inset 0 1px 0 rgba(255, 255, 255, 0.08);
 	overflow: hidden;
-}
-#inputbox input {
-	border: 0;
-	background-color: #efefef;
-	width: 203px;
-	height: 16px;
-	margin-top: 3px;
-}
-#inputbox ui-button {
-	width: 42px;
-	height: 20px;
-	position: absolute;
-	bottom: 13px;
-	right: 10px;
+	color: #082f49;
+	animation: inputBoxFadeIn 0.14s ease-out;
 }
 
 #inputbox.number {
-	width: 174px;
+	width: 268px;
 }
-#inputbox.number .border {
-	width: 162px;
+
+@keyframes inputBoxFadeIn {
+	from {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
 }
-#inputbox.number .text {
-	width: 170px;
+
+/* Header */
+#inputbox .titlebar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 10px 11px 9px 13px;
+	background: rgba(224, 242, 254, 0.82);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.35);
+	cursor: move;
+	touch-action: none;
 }
+
+#inputbox .title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	flex: 1;
+}
+
+#inputbox .title-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #0284c7;
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.42);
+	flex-shrink: 0;
+}
+
+#inputbox .text {
+	font-size: 12.5px;
+	font-weight: 700;
+	letter-spacing: 0.3px;
+	color: #0369a1;
+	text-shadow:none;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#inputbox .close-btn {
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border-radius: 7px;
+	border: 1px solid rgba(248, 113, 113, 0.3);
+	background: rgba(239, 68, 68, 0.12);
+	color: #dc2626;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	flex-shrink: 0;
+	transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+#inputbox .close-btn svg {
+	width: 13px;
+	height: 13px;
+}
+
+#inputbox .close-btn:hover {
+	background: rgba(239, 68, 68, 0.18);
+	border-color: rgba(248, 113, 113, 0.6);
+	color: #082f49;
+}
+
+#inputbox .close-btn:active {
+	transform: scale(0.92);
+}
+
+/* Body */
+#inputbox .border {
+	display: flex;
+	flex-direction: column;
+	gap: 11px;
+	padding: 13px 13px 12px;
+}
+
+#inputbox .input-row {
+	display: flex;
+	align-items: stretch;
+	gap: 6px;
+}
+
+#inputbox .input-wrap {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	height: 36px;
+	padding: 0 8px 0 11px;
+	border-radius: 9px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.40);
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#inputbox .input-wrap:focus-within {
+	border-color: rgba(14, 165, 233, 0.88);
+	box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.18);
+}
+
+#inputbox input {
+	width: 100%;
+	min-width: 0;
+	height: 100%;
+	border: none;
+	outline: none;
+	background: transparent;
+	color: #082f49;
+	font-family: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	user-select: text;
+	-webkit-user-select: text;
+}
+
 #inputbox.number input {
-	width: 103px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+	padding-right: 4px;
+}
+
+#inputbox input::placeholder {
+	color: #3b6380;
+	font-weight: 500;
+	font-size: 12px;
+}
+
+#inputbox .clear-input {
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	margin-left: 4px;
+	border: none;
+	border-radius: 50%;
+	background: rgba(186, 230, 253, 0.25);
+	color: #3b6380;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	flex-shrink: 0;
+	transition: background 0.14s ease, color 0.14s ease;
+}
+
+#inputbox .input-wrap:has(input:placeholder-shown) .clear-input {
+	display: none;
+}
+
+#inputbox .clear-input:hover {
+	background: rgba(239, 68, 68, 0.18);
+	color: #dc2626;
+}
+
+#inputbox .max-btn {
+	display: none;
+	height: 36px;
+	padding: 0 10px;
+	border-radius: 9px;
+	border: 1px solid rgba(14, 165, 233, 0.63);
+	background: rgba(14, 165, 233, 0.15);
+	color: #0369a1;
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: 0.3px;
+	cursor: pointer;
+	flex-shrink: 0;
+	transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+
+#inputbox .max-btn.is-visible {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+#inputbox .max-btn:hover {
+	background: rgba(14, 165, 233, 0.26);
+	border-color: #0ea5e9;
+	color: #082f49;
+}
+
+#inputbox .max-btn:active {
+	transform: scale(0.95);
+}
+
+/* Action Footer */
+#inputbox .actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+#inputbox .actions button {
+	min-width: 78px;
+	height: 32px;
+	padding: 0 14px;
+	border-radius: 8px;
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.2px;
+	cursor: pointer;
+	transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease, box-shadow 0.14s ease;
+}
+
+#inputbox .actions button:active {
+	transform: scale(0.96);
+}
+
+#inputbox .btn-muted {
+	border: 1px solid rgba(14, 165, 233, 0.36);
+	background: rgba(240, 249, 255, 0.83);
+	color: #0c4a6e;
+}
+
+#inputbox .btn-muted:hover {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(203, 213, 225, 0.44);
+	color: #082f49;
+}
+
+#inputbox .btn-gold {
+	border: 1px solid rgba(14, 165, 233, 0.77);
+	background: linear-gradient(135deg, rgba(14, 165, 233, 0.26) 0%, rgba(180, 138, 44, 0.24) 100%);
+	color: #0369a1;
+}
+
+#inputbox .btn-gold:hover {
+	background: linear-gradient(135deg, rgba(14, 165, 233, 0.26) 0%, rgba(180, 138, 44, 0.34) 100%);
+	border-color: #0ea5e9;
+	color: #082f49;
+	box-shadow: 0 0 12px rgba(14, 165, 233, 0.24);
+}
+
+/* Hide dismiss controls when input is required (isPersistent) */
+#inputbox.is-persistent .close-btn,
+#inputbox.is-persistent .cancel-btn {
+	display: none;
+}
+
+/* Mobile Touch Sizing */
+@media (max-width: 540px) {
+	#inputbox,
+	#inputbox.number {
+		width: min(316px, calc(100vw - 24px));
+	}
+
+	#inputbox .input-wrap,
+	#inputbox .max-btn {
+		height: 40px;
+	}
+
+	#inputbox .actions button {
+		height: 36px;
+		flex: 1;
+	}
+}
+
+/* MobileRAGNAPH Light-Blue & White Mobile Readability Boost */
+.titlebar {
+	min-height: 36px !important;
+	background: linear-gradient(180deg, rgba(224, 242, 254, 0.88) 0%, rgba(219, 238, 254, 0.86) 100%) !important;
+	border-bottom: 1.5px solid #bae6fd !important;
+}
+.titlebar .text,
+.titlebar .title {
+	font-size: 13.5px !important;
+	font-weight: 800 !important;
+	color: #082f49 !important;
+	text-shadow: none !important;
+}
+.titlebar .close,
+.titlebar .mini,
+.titlebar .close-btn {
+	min-width: 28px !important;
+	min-height: 28px !important;
+}
+
+/* v5 Compact Mobile Keyboard-Safe InputBox */
+@media (max-width: 960px), (max-height: 600px) {
+	#inputbox,
+	#inputbox.number {
+		max-height: calc(100dvh - 16px);
+	}
+	#inputbox .titlebar {
+		min-height: 30px !important;
+		padding: 6px 10px !important;
+	}
+	#inputbox .body {
+		padding: 10px 12px 10px !important;
+		gap: 8px !important;
+	}
+	#inputbox .actions {
+		padding: 0 12px 10px !important;
+	}
 }

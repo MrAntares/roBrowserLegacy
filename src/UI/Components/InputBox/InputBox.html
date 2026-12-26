@@ -1,7 +1,32 @@
 <div id="inputbox">
+	<div class="titlebar">
+		<div class="title-wrap">
+			<span class="title-dot"></span>
+			<div class="text">Input number</div>
+		</div>
+		<button class="close-btn" type="button" aria-label="Close">
+			<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+				<path d="M18 6L6 18M6 6l12 12" />
+			</svg>
+		</button>
+	</div>
+
 	<div class="border">
-		<div class="text">Input number</div>
-		<input type="text" value="" />
-		<ui-button bg="btn_ok.bmp" hover="btn_ok_b.bmp" down="btn_ok_a.bmp"></ui-button>
+		<div class="input-row">
+			<div class="input-wrap">
+				<input type="text" value="" placeholder="Enter value..." />
+				<button class="clear-input" type="button" aria-label="Clear" title="Clear">
+					<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+						<path d="M18 6L6 18M6 6l12 12" />
+					</svg>
+				</button>
+			</div>
+			<button class="max-btn" type="button" title="Fill maximum">MAX</button>
+		</div>
+
+		<div class="actions">
+			<button class="cancel-btn btn-muted" type="button">Cancel</button>
+			<button class="ok-btn btn-gold" type="button">OK</button>
+		</div>
 	</div>
 </div>

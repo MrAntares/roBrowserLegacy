@@ -1,7 +1,8 @@
 /**
  * UI/Components/Navigation/Navigation.js
  *
- * Navigation window for NAVI links
+ * Navigation window for NAVI links (with Click-to-Walk, Cross-Map Auto-Walk,
+ * Touch/Mouse Dragging, Enhanced Directional Arrow & Current-Map Routing)
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  *
@@ -10,6 +11,7 @@
 
 import KEYS from 'Controls/KeyEventHandler.js';
 import Renderer from 'Renderer/Renderer.js';
+import Preferences from 'Core/Preferences.js';
 import EffectManager from 'Renderer/EffectManager.js';
 import NavigationFootstep from 'Renderer/Effects/NavigationFootstep.js';
 import MapRenderer from 'Renderer/MapRenderer.js';
@@ -26,14 +28,10 @@ import SpriteRenderer from 'Renderer/SpriteRenderer.js';
 import htmlText from './Navigation.html?raw';
 import cssText from './Navigation.css?raw';
 import MapPathFinder from './MapPathFinder.js';
-import PrivateAirship from 'UI/Components/PrivateAirship/PrivateAirship.js';
 import PACKETVER from 'Network/PacketVerManager.js';
+import Network from 'Network/NetworkManager.js';
+import PACKET from 'Network/PacketStructure.js';
 import { getNavigationRoute, setNavigationRoute } from './NavigationRouteState.js';
-
-/**
- * First client date with the Private Airship request (CZ_PRIVATE_AIRSHIP_REQUEST)
- */
-const PRIVATE_AIRSHIP_PACKETVER = 20180321;
 
 /**
  * Create Navigation component
@@ -313,8 +311,6 @@ function applyOfficialNavigationScrollSkin(root) {
 		return;
 	}
 
-	// getRoot() returns a ShadowRoot, and ShadowRoot has no .style.
-	// Put the CSS variables on the inner .Navigation element instead.
 	const target = root.querySelector ? root.querySelector('.Navigation') : root;
 	if (!target || !target.style || !target.style.setProperty) {
 		return;
@@ -818,10 +814,6 @@ function drawAnimatedMonsterPreview(root, runtime, frameTime) {
 	const offscreen = preview.canvas;
 	const offCtx = preview.ctx;
 
-	// Render into a large hidden canvas first. Some monsters/NPCs have wide ACT
-	// offsets, so a 58px direct render cuts wings/heads. Use one stable union
-	// bounds rectangle for the whole idle action; otherwise each frame is scaled
-	// separately and the preview appears to grow/shrink while animating.
 	const originX = 110;
 	const originY = 160;
 	const stableBounds = getStablePreviewBounds(runtime, idleAction, offscreen, offCtx, originX, originY);
@@ -1028,22 +1020,14 @@ function setSelectedRoadIcon(index) {
 	updateRoadIconSelectorUI(root);
 	updateSelectedRoadIconButton(root);
 
-	// Rebuild floor markers so the currently active route switches to the new
-	// selected official navi_grid texture right away.
 	if (_path && _path.length > 1) {
 		clearWorldFootsteps();
 		resetFootstepProgress();
 	}
 }
 
-/**
- * @var {Image} arrow image
- */
 const _arrow = createAsyncImage();
 
-/**
- * @var {Image} map information images
- */
 const _toolDealer = createAsyncImage();
 const _weaponDealer = createAsyncImage();
 const _armorDealer = createAsyncImage();
@@ -1052,7 +1036,6 @@ const _guide = createAsyncImage();
 const _inn = createAsyncImage();
 const _kafra = createAsyncImage();
 
-/** Official navigation interface icons */
 const _navListMapIcon = createAsyncImage();
 const _navListMobIcon = createAsyncImage();
 const _navListNpcIcon = createAsyncImage();
@@ -1068,221 +1051,274 @@ const _navBarUp = createAsyncImage();
 const _navBarMid = createAsyncImage();
 const _navBarDown = createAsyncImage();
 
-/**
- * @var {Object} navigation interface icon data-uris
- */
 const _navInterfaceIconURI = {};
-
-/**
- * @var {Image} minimap image
- */
 const _map = createAsyncImage();
 
-/**
- * @var {CanvasRenderingContext2D} canvas context
- */
 let _ctx = null;
-
-/**
- * @var {Array} town information
- */
 let _towninfo = [];
-
-/**
- * @var {Array} markers on the map
- */
 const _markers = [];
-
-/**
- * @var {Array} path points
- */
 let _path = [];
-
-/**
- * @var {number} Last time the path was recalculated
- */
 let _lastPathUpdate = 0;
-
-/**
- * @var {number} Minimum time between path recalculations (in ms)
- */
 const _pathUpdateThrottle = 500;
-
-/**
- * @var {boolean} Lock for path update
- */
 let _pathUpdateLock = false;
-
-/**
- * @var {Worker} pathfinding worker
- */
 let _pathFindingWorker = null;
-
-/**
- * @var {Object} map data
- */
+let _pathRequestSeq = 0;
+let _workerCachedMapKey = '';
+let _mapWaitSeq = 0;
 let _mapData = null;
-
-/**
- * @var {Object} target data
- */
 let _targetData = null;
-
-/**
- * @var {Object} final target data
- */
 let _finalTargetData = null;
-
-/**
- * @var {Array} latest official-style search results
- */
 let _searchResults = [];
-
-/**
- * @var {Object} selected official-style search result
- */
 let _selectedSearchResult = null;
-
-/**
- * @var {boolean} was target set by map click
- */
 let _isMapClickTarget = false;
-
-/**
- * @var {number} selected official road/footprint icon style (1-8)
- */
 let _selectedRoadIconIndex = 1;
-
-/**
- * @var {boolean} blinking state for target coordinates
- */
 let _blinking = false;
-
-/**
- * @var {number} fade interval ID for blinking
- */
 let _fadeInterval = null;
-
-/**
- * @var {string} original color for blinking restore
- */
 let _originalColor = '';
-
-/**
- * Document click handler reference for cleanup
- */
 let _documentClickHandler = null;
-
-/**
- * @var {boolean} true when the Navigation window is reduced to the small status panel.
- * Minimized is not the same as closed: route effects remain active while minimized.
- */
+let _dragCleanup = null;
 let _isMinimized = false;
-
-/**
- * @var {string} map currently being loaded into the navigation canvas
- */
 let _loadingMapName = null;
 
-/**
- * @var {string} owner id used to remove all navigation floor footsteps at once
- */
 const _navigationFootstepOwnerAID = 'navigation-footsteps';
-
-/**
- * @var {number} local-only effect id for navigation floor footsteps
- */
 const _navigationFootstepEffectID = 990001;
-
-/**
- * @var {string} last generated floor-footstep signature
- */
 let _navigationFootstepKey = '';
-
-/**
- * @var {string} map currently represented by floor footsteps
- */
 let _navigationFootstepMap = '';
-
-/**
- * @var {Array} generated floor-footstep marker metadata for the active route
- */
 let _navigationFootstepMarkers = [];
-
-/**
- * @var {string} last route signature sent to the world map overlay
- */
 let _lastPublishedNavigationRouteKey = '';
-
-/**
- * @var {string} current same-map navigation segment that has already been calculated
- */
 let _currentSegmentRequestKey = '';
-
-/**
- * @var {string} same-map navigation segment currently waiting for pathfinding result
- */
 let _pendingSegmentRequestKey = '';
-
-/**
- * @var {number} visual progress cursor for the official floor-footstep route.
- * This does not mutate the calculated path; it only hides footsteps that the
- * player already passed.
- */
 let _navigationFootstepProgressIndex = 0;
-
-/**
- * @var {string} last player cell processed for floor-footstep progress only
- */
 let _navigationFootstepPlayerCellKey = '';
 
-/**
- * @var {number} maximum distance used to treat the player as being on the route
- */
 const _navigationFootstepNearDistance = 2;
-
-/**
- * @var {number} maximum fallback distance from the route before footstep progress pauses
- */
 const _navigationFootstepSearchDistance = 8;
-
-/**
- * @var {number} spacing between floor route arrows in path cells
- */
-const _navigationFootstepSpacing = 4;
-
-/**
- * @var {number} maximum amount of floor route arrows generated for one same-map route segment
- */
+const _navigationFootstepSpacing = 3;
 const _navigationFootstepMax = 128;
 
-/**
- * @var {number} last time a route recalculation was requested because the
- * player walked backward/off-route on the same map.
- */
 let _navigationBacktrackRecalculateTick = 0;
-
-/**
- * @var {number} throttle for same-map backtrack/off-route recalculation.
- */
 const _navigationBacktrackRecalculateThrottle = 1000;
-
-/**
- * @var {number} how far behind the visual cursor the player must be before
- * navigation rebuilds from the current position. This keeps normal forward
- * footstep cleanup from recalculating, but fixes walking backward/away.
- */
 const _navigationBacktrackIndexThreshold = 3;
-
-/**
- * @var {number} distance from the route that should trigger a rebuild from
- * the current player position.
- */
 const _navigationOffRouteRecalculateDistance = 8;
 
 /**
- * Local utility functions
+ * Auto-Walk state (persists across map warps until arrival, stop, or close)
  */
+let _autoWalkActive = false;
+let _autoWalkTimer = null;
+let _autoWalkLastSentTick = 0;
+let _autoWalkLastSentCell = null;
+let _autoWalkLastPos = null;
+let _autoWalkStuckRetries = 0;
+let _currentRouteHop = null;
+
+function sendMovePacket(x, y) {
+	const destX = Math.floor(Number(x));
+	const destY = Math.floor(Number(y));
+	if (!Number.isFinite(destX) || !Number.isFinite(destY) || destX < 0 || destY < 0) {
+		return false;
+	}
+
+	let pkt;
+	if (PACKETVER.value >= 20180307 && PACKET.CZ && PACKET.CZ.REQUEST_MOVE2) {
+		pkt = new PACKET.CZ.REQUEST_MOVE2();
+	} else if (PACKET.CZ && PACKET.CZ.REQUEST_MOVE) {
+		pkt = new PACKET.CZ.REQUEST_MOVE();
+	} else {
+		return false;
+	}
+
+	pkt.dest[0] = destX;
+	pkt.dest[1] = destY;
+	Network.sendPacket(pkt);
+	return true;
+}
+
+function updateAutoWalkButton() {
+	const root = Navigation.getRoot && Navigation.getRoot();
+	const btn = root && root.querySelector('.autowalk-btn');
+	if (!btn) {
+		return;
+	}
+
+	btn.disabled = !_finalTargetData;
+	btn.classList.toggle('is-walking', _autoWalkActive);
+	btn.textContent = _autoWalkActive ? 'Stop Walk' : 'Auto-Walk';
+}
+
+function pauseAutoWalkTimer() {
+	if (_autoWalkTimer !== null) {
+		clearInterval(_autoWalkTimer);
+		_autoWalkTimer = null;
+	}
+	_autoWalkLastSentCell = null;
+	_autoWalkLastPos = null;
+	_autoWalkStuckRetries = 0;
+}
+
+function stopAutoWalk() {
+	_autoWalkActive = false;
+	pauseAutoWalkTimer();
+	document.dispatchEvent(new CustomEvent('roBrowserAutoWalkState', { detail: { state: 'stopped' } }));
+	updateAutoWalkButton();
+}
+
+function startAutoWalkTimer() {
+	if (_autoWalkTimer !== null) {
+		return;
+	}
+	_autoWalkTimer = setInterval(stepAutoWalk, 220);
+}
+
+function stepAutoWalk() {
+	if (!_autoWalkActive) {
+		pauseAutoWalkTimer();
+		return;
+	}
+
+	if (!_finalTargetData) {
+		stopAutoWalk();
+		return;
+	}
+
+	if (!Session.Entity || !Session.Entity.position) {
+		return;
+	}
+
+	if (Session.Entity.ACTION && Session.Entity.action === Session.Entity.ACTION.DIE) {
+		stopAutoWalk();
+		return;
+	}
+
+	const currentMap = getCurrentMap();
+	const currentPos = getPlayerPosition();
+	if (!currentMap || !_mapData || _mapData.map !== currentMap || _pathUpdateLock) {
+		return;
+	}
+
+	const isSameFinalMap = currentMap === normalizeMapName(_finalTargetData.map);
+	const hasExactFinalCoords = _finalTargetData.x >= 0 && _finalTargetData.y >= 0;
+
+	if (isSameFinalMap) {
+		const goalX = hasExactFinalCoords ? _finalTargetData.x : _targetData ? _targetData.x : -1;
+		const goalY = hasExactFinalCoords ? _finalTargetData.y : _targetData ? _targetData.y : -1;
+		if (goalX >= 0 && goalY >= 0 && getCellDistance(currentPos.x, currentPos.y, goalX, goalY) <= 2) {
+			document.dispatchEvent(new CustomEvent('roBrowserAutoWalkState', { detail: { state: 'arrived' } }));
+			stopAutoWalk();
+			return;
+		}
+	}
+
+	if (
+		!isSameFinalMap &&
+		_currentRouteHop &&
+		_currentRouteHop.service &&
+		_targetData &&
+		normalizeMapName(_targetData.map) === currentMap &&
+		getCellDistance(currentPos.x, currentPos.y, _targetData.x, _targetData.y) <= 2
+	) {
+		stopAutoWalk();
+		return;
+	}
+
+	if (!_path || _path.length < 2 || !_targetData || normalizeMapName(_targetData.map) !== currentMap) {
+		return;
+	}
+
+	const now = Date.now();
+	if (
+		!_autoWalkLastPos ||
+		_autoWalkLastPos.map !== currentMap ||
+		_autoWalkLastPos.x !== currentPos.x ||
+		_autoWalkLastPos.y !== currentPos.y
+	) {
+		_autoWalkLastPos = { map: currentMap, x: currentPos.x, y: currentPos.y, tick: now };
+		_autoWalkStuckRetries = 0;
+	}
+
+	const nearest = findNearestNavigationPathIndex(currentPos);
+	if (nearest.index < 0) {
+		return;
+	}
+
+	if (nearest.distance > _navigationOffRouteRecalculateDistance) {
+		requestNavigationRecalculateFromPlayer('autowalk-off-route');
+		return;
+	}
+
+	let lookaheadIdx = Math.min(_path.length - 1, nearest.index + 8);
+	for (let i = nearest.index + 1; i <= lookaheadIdx; i++) {
+		if (_path[i] && _path[i].isWarp) {
+			lookaheadIdx = i;
+			break;
+		}
+	}
+
+	const nextPoint = _path[lookaheadIdx];
+	if (!nextPoint) {
+		return;
+	}
+
+	const stuckDuration = now - _autoWalkLastPos.tick;
+	const sameSentCell =
+		_autoWalkLastSentCell &&
+		_autoWalkLastSentCell.map === currentMap &&
+		_autoWalkLastSentCell.x === nextPoint.x &&
+		_autoWalkLastSentCell.y === nextPoint.y;
+
+	const nearLastSent =
+		!_autoWalkLastSentCell ||
+		_autoWalkLastSentCell.map !== currentMap ||
+		getCellDistance(currentPos.x, currentPos.y, _autoWalkLastSentCell.x, _autoWalkLastSentCell.y) <= 3;
+
+	if (stuckDuration >= 2200) {
+		if (_autoWalkStuckRetries < 2) {
+			_autoWalkStuckRetries++;
+			_autoWalkLastPos.tick = now;
+			const shortIdx = Math.min(_path.length - 1, nearest.index + 3);
+			const retryPt = _path[shortIdx] || nextPoint;
+			if (sendMovePacket(retryPt.x, retryPt.y)) {
+				_autoWalkLastSentTick = now;
+				_autoWalkLastSentCell = { map: currentMap, x: retryPt.x, y: retryPt.y };
+			}
+			return;
+		}
+		stopAutoWalk();
+		return;
+	}
+
+	if (!sameSentCell && (nearLastSent || now - _autoWalkLastSentTick >= 650)) {
+		if (sendMovePacket(nextPoint.x, nextPoint.y)) {
+			_autoWalkLastSentTick = now;
+			_autoWalkLastSentCell = { map: currentMap, x: nextPoint.x, y: nextPoint.y };
+		}
+	}
+}
+
+Navigation.startAutoWalk = function startAutoWalk() {
+	if (!_finalTargetData) {
+		return;
+	}
+	_autoWalkActive = true;
+	_autoWalkLastSentCell = null;
+	_autoWalkStuckRetries = 0;
+	updateAutoWalkButton();
+	document.dispatchEvent(new CustomEvent('roBrowserAutoWalkState', { detail: { state: 'started' } }));
+	startAutoWalkTimer();
+	stepAutoWalk();
+};
+
+Navigation.stopAutoWalk = function stopAutoWalkPublic() {
+	stopAutoWalk();
+};
+
+Navigation.toggleAutoWalk = function toggleAutoWalk() {
+	if (_autoWalkActive) {
+		stopAutoWalk();
+	} else {
+		this.startAutoWalk();
+	}
+};
 
 /**
  * Normalize a map name (remove .gat extension)
@@ -1295,9 +1331,6 @@ function normalizeMapName(mapName) {
 	return mapName;
 }
 
-/**
- * Format coordinates with consistent styling
- */
 function formatCoordinates(x, y, options) {
 	options = options || {};
 	const shouldFloor = options.floor !== false;
@@ -1308,9 +1341,6 @@ function formatCoordinates(x, y, options) {
 	return `${x},${y}`;
 }
 
-/**
- * Format target coordinates text with consistent styling
- */
 function formatTargetCoordinates(x, y, options) {
 	options = options || {};
 
@@ -1325,9 +1355,6 @@ function formatTargetCoordinates(x, y, options) {
 	return text;
 }
 
-/**
- * Format location title with consistent styling
- */
 function formatLocationTitle(currentMap, targetMap, displayName) {
 	let text;
 
@@ -1340,9 +1367,6 @@ function formatLocationTitle(currentMap, targetMap, displayName) {
 	return text;
 }
 
-/**
- * Convert map coordinates to screen coordinates
- */
 function mapToScreen(x, y, width, height) {
 	const scaleX = width / _mapData.width;
 	const scaleY = height / _mapData.height;
@@ -1425,18 +1449,12 @@ function drawNavigationMapOverlays(ctx, width, height, currentMap, currentPos) {
 	}
 }
 
-/**
- * Get the current map name
- */
 function getCurrentMap() {
 	if (MapRenderer && MapRenderer.currentMap) {
 		return normalizeMapName(MapRenderer.currentMap);
 	}
 }
 
-/**
- * Get the current player position
- */
 function getPlayerPosition() {
 	if (!Session.Entity || !Session.Entity.position) {
 		return { x: 0, y: 0 };
@@ -1447,9 +1465,6 @@ function getPlayerPosition() {
 	return { x: currentX, y: currentY };
 }
 
-/**
- * Remove all navigation route footsteps from the 3D floor.
- */
 function clearWorldFootsteps() {
 	if (_navigationFootstepMarkers.length > 0) {
 		EffectManager.remove(null, _navigationFootstepOwnerAID);
@@ -1459,9 +1474,6 @@ function clearWorldFootsteps() {
 	_navigationFootstepMarkers = [];
 }
 
-/**
- * Calculate the map-direction angle for a footstep marker.
- */
 function getFootstepAngle(previousPoint, currentPoint, nextPoint, useTexture = false) {
 	const fromPoint = previousPoint || currentPoint;
 	const toPoint = nextPoint || currentPoint;
@@ -1477,18 +1489,17 @@ function getFootstepAngle(previousPoint, currentPoint, nextPoint, useTexture = f
 		return 0;
 	}
 
-	// The official navigation_interface3 road icons are authored facing the
-	// opposite direction compared with the original procedural arrow. Rotate
-	// the marker by 180 degrees so each footprint points toward the next
-	// route cell / destination instead of back to the previous location.
-	// Procedural geometry points along local +Y. Official textures use a
-	// different authored orientation and retain their client rotation.
 	return Math.atan2(dy, dx) + (useTexture ? Math.PI / 2 : -Math.PI / 2);
 }
 
-/**
- * Build a stable signature for the current floor route.
- */
+function isFootstepTextureReady() {
+	return !!(
+		NavigationFootstep &&
+		typeof NavigationFootstep.usesTexture === 'function' &&
+		NavigationFootstep.usesTexture()
+	);
+}
+
 function getFootstepPathKey(mapName, path) {
 	if (!mapName || !path || !path.length) {
 		return '';
@@ -1497,14 +1508,22 @@ function getFootstepPathKey(mapName, path) {
 	const first = path[0];
 	const last = path[path.length - 1];
 	const middle = path[Math.floor(path.length / 2)] || first;
+	const modeKey = isFootstepTextureReady() ? 'tex' : 'vec';
 
-	return [mapName, path.length, first.x, first.y, middle.x, middle.y, last.x, last.y].join(':');
+	return [
+		mapName,
+		path.length,
+		first.x,
+		first.y,
+		middle.x,
+		middle.y,
+		last.x,
+		last.y,
+		_selectedRoadIconIndex,
+		modeKey
+	].join(':');
 }
 
-/**
- * Get currently allowed navigation warp types. Services must stay opt-in so
- * normal routes keep using walking portals only.
- */
 const WALK_NAV_LINK_TYPES = [200];
 const SERVICE_NAV_LINK_TYPES = [201, 202, 203, 204, 205];
 
@@ -1513,20 +1532,12 @@ function getAllowedWarpTypes() {
 	const servicesToggle = root && root.querySelector('.services-toggle');
 
 	if (servicesToggle && servicesToggle.checked) {
-		// Services mode allows official transport links in navi_link_krpri.lub:
-		// airship/boat/Kafra/town-guide style routes, depending on the client's data.
 		return WALK_NAV_LINK_TYPES.concat(SERVICE_NAV_LINK_TYPES);
 	}
 
 	return WALK_NAV_LINK_TYPES.slice();
 }
 
-/**
- * Build a stable key for the current navigation segment. It intentionally does
- * not include the player's X/Y position, otherwise the route would recalculate
- * every time the player walks one cell. The segment is recalculated only when
- * the current map, final target, or Services mode changes.
- */
 function getSegmentRequestKey(currentMap, finalTargetData) {
 	if (!currentMap || !finalTargetData) {
 		return '';
@@ -1541,9 +1552,6 @@ function getSegmentRequestKey(currentMap, finalTargetData) {
 	].join(':');
 }
 
-/**
- * Reset only the current calculated segment markers, not the final target.
- */
 function resetFootstepProgress() {
 	_navigationFootstepProgressIndex = 0;
 	_navigationFootstepPlayerCellKey = '';
@@ -1729,7 +1737,6 @@ function getSelectedMapMonster(result) {
 
 function getReadableElementName(value) {
 	const elements = ['Neutral', 'Water', 'Earth', 'Fire', 'Wind', 'Poison', 'Holy', 'Dark', 'Ghost', 'Undead'];
-
 	return elements[value] || 'Neutral';
 }
 
@@ -1748,7 +1755,6 @@ function getReadableRaceName(value) {
 		'Boss',
 		'Non-Boss'
 	];
-
 	return races[value] || 'Unknown';
 }
 
@@ -1924,10 +1930,6 @@ function applyMinimizedState() {
 
 	inner.classList.toggle('minimized', !!_isMinimized);
 
-	// Keep the Navigation component as one stable window shell. The search result
-	// panel only switches the inner content; it must not resize into a different
-	// looking window. Minimized mode is the only state that intentionally changes
-	// the outer shell size.
 	const width = _isMinimized ? NAV_MINIMIZED_WIDTH : NAV_WINDOW_WIDTH;
 	const height = _isMinimized ? NAV_MINIMIZED_HEIGHT : NAV_WINDOW_HEIGHT;
 
@@ -1953,13 +1955,6 @@ function applyMinimizedState() {
 	updateMinimizedStatus();
 }
 
-/**
- * Move the visual footstep cursor forward as the player walks.
- *
- * Important: this intentionally does not change _path and does not call the
- * pathfinder. Official navigation keeps the selected route, then only the
- * floor footsteps in front of the player advance/disappear visually.
- */
 function updateFootstepProgressFromPlayer(currentMap, currentPos) {
 	currentMap = normalizeMapName(currentMap);
 
@@ -1987,23 +1982,14 @@ function updateFootstepProgressFromPlayer(currentMap, currentPos) {
 
 	const progressIndex = Math.floor(Number(_navigationFootstepProgressIndex) || 0);
 
-	// If the player is already far away from the selected route, rebuild the
-	// same-map segment from the new current position. This matches the official
-	// feel better than only restoring the old disappeared footsteps.
 	if (nearest.distance > _navigationOffRouteRecalculateDistance) {
 		return { changed: false, recalculate: true, reason: 'off-route' };
 	}
 
-	// Forward progress should only hide passed footsteps. It must not recalculate
-	// just because a footstep disappeared. But if the player walks backward far
-	// enough behind the current visual cursor, rebuild from the current position.
 	if (nearest.index + _navigationBacktrackIndexThreshold < progressIndex) {
 		return { changed: false, recalculate: true, reason: 'backtrack' };
 	}
 
-	// Avoid large visual jumps if the player is only near, but not really on, the
-	// selected route. In that case wait until the player is closer or far enough
-	// to trigger the off-route recalculation above.
 	if (
 		nearest.distance > _navigationFootstepNearDistance &&
 		Math.abs(nearest.index - progressIndex) > _navigationFootstepSpacing
@@ -2019,11 +2005,6 @@ function updateFootstepProgressFromPlayer(currentMap, currentPos) {
 	return { changed: false, recalculate: false };
 }
 
-/**
- * Build the minimap route view without mutating the calculated path.
- * The cyan route appears to shorten from the player position, while the saved
- * path remains stable and is not recalculated every time the player walks.
- */
 function getVisualNavigationPath(currentMap, currentPos) {
 	currentMap = normalizeMapName(currentMap);
 
@@ -2048,12 +2029,6 @@ function getVisualNavigationPath(currentMap, currentPos) {
 
 	return [startPoint].concat(_path.slice(progressIndex + 1));
 }
-
-/**
- * Tell the large world map which maps are part of the current navigation route.
- * This lets the world map draw the blue official-style route overlay without
- * importing WorldMap here and creating a circular dependency.
- */
 
 function clearWorldMapMonsterSearchMarkers() {
 	if (typeof window === 'undefined') {
@@ -2323,25 +2298,40 @@ function publishNavigationRoute(active, routePath, startMap, endMap, displayName
 	);
 }
 
-/**
- * Draw the classic roBrowserLegacy navigation route on the Navigation minimap.
- * This keeps the minimap route as a straight solid cyan line, with yellow dots
- * for warp points, matching the original client behavior.
- */
-function drawMiniMapRoute(ctx, path, mapToScreenBound) {
+function drawMiniMapRoute(ctx, path, mapToScreenBound, tick) {
 	if (!path || path.length < 2) {
 		return;
 	}
 
+	const dashOffset = -((tick || Date.now()) / 55) % 14;
+
 	ctx.save();
-	ctx.lineWidth = 2;
 	ctx.lineCap = 'round';
 	ctx.lineJoin = 'round';
-	ctx.setLineDash([5, 4]);
-	ctx.strokeStyle = '#00e5ff';
-	ctx.shadowBlur = 0;
 
 	let currentSegment = [];
+	const strokeSegment = seg => {
+		if (seg.length < 2) return;
+		// Dark halo for high contrast over bright terrain
+		ctx.setLineDash([]);
+		ctx.lineWidth = 4;
+		ctx.strokeStyle = 'rgba(10, 18, 34, 0.72)';
+		ctx.beginPath();
+		ctx.moveTo(seg[0].x, seg[0].y);
+		for (let j = 1; j < seg.length; j++) ctx.lineTo(seg[j].x, seg[j].y);
+		ctx.stroke();
+
+		// Animated cyan marching-ants route line
+		ctx.setLineDash([7, 7]);
+		ctx.lineDashOffset = dashOffset;
+		ctx.lineWidth = 2.4;
+		ctx.strokeStyle = '#38f2ff';
+		ctx.beginPath();
+		ctx.moveTo(seg[0].x, seg[0].y);
+		for (let j = 1; j < seg.length; j++) ctx.lineTo(seg[j].x, seg[j].y);
+		ctx.stroke();
+	};
+
 	for (let i = 0; i < path.length; i++) {
 		const point = path[i];
 		if (!point) {
@@ -2349,35 +2339,24 @@ function drawMiniMapRoute(ctx, path, mapToScreenBound) {
 		}
 
 		const pos = mapToScreenBound(point.x, point.y);
-
-		if (currentSegment.length === 0) {
-			currentSegment.push(pos);
-			continue;
-		}
+		currentSegment.push(pos);
 
 		if (point.isWarp || i === path.length - 1) {
-			currentSegment.push(pos);
-
-			ctx.strokeStyle = '#00e5ff';
-			ctx.beginPath();
-			ctx.moveTo(currentSegment[0].x, currentSegment[0].y);
-			for (let j = 1; j < currentSegment.length; j++) {
-				ctx.lineTo(currentSegment[j].x, currentSegment[j].y);
-			}
-			ctx.stroke();
+			strokeSegment(currentSegment);
 
 			if (point.isWarp) {
+				ctx.setLineDash([]);
 				ctx.beginPath();
-				ctx.arc(pos.x, pos.y, 3, 0, Math.PI * 2);
-				ctx.fillStyle = 'yellow';
+				ctx.arc(pos.x, pos.y, 3.5, 0, Math.PI * 2);
+				ctx.fillStyle = '#facc15';
 				ctx.fill();
 
 				if (i + 1 < path.length) {
 					const exitPos = mapToScreenBound(path[i + 1].x, path[i + 1].y);
 
 					ctx.beginPath();
-					ctx.arc(exitPos.x, exitPos.y, 3, 0, Math.PI * 2);
-					ctx.fillStyle = 'yellow';
+					ctx.arc(exitPos.x, exitPos.y, 3.5, 0, Math.PI * 2);
+					ctx.fillStyle = '#facc15';
 					ctx.fill();
 
 					currentSegment = [exitPos];
@@ -2388,23 +2367,27 @@ function drawMiniMapRoute(ctx, path, mapToScreenBound) {
 			} else {
 				currentSegment = [pos];
 			}
-		} else {
-			currentSegment.push(pos);
 		}
 	}
 
 	ctx.restore();
 }
 
-/**
- * Draw the classic red destination dot on the Navigation minimap.
- */
-function drawNavigationTargetPin(ctx, pos) {
+function drawNavigationTargetPin(ctx, pos, tick) {
 	if (!pos) {
 		return;
 	}
 
+	const t = ((tick || Date.now()) % 1200) / 1200;
+
 	ctx.save();
+	// Pulsing gold destination beacon
+	ctx.beginPath();
+	ctx.arc(pos.x, pos.y, 4 + t * 9, 0, Math.PI * 2);
+	ctx.strokeStyle = `rgba(240, 208, 117, ${(1 - t) * 0.9})`;
+	ctx.lineWidth = 2;
+	ctx.stroke();
+
 	const icon =
 		_navIcoDestination.complete && _navIcoDestination.width
 			? _navIcoDestination
@@ -2414,17 +2397,62 @@ function drawNavigationTargetPin(ctx, pos) {
 	if (icon) {
 		ctx.drawImage(icon, Math.round(pos.x - icon.width / 2), Math.round(pos.y - icon.height / 2));
 	} else {
-		ctx.fillStyle = 'red';
+		ctx.fillStyle = '#f59e0b';
+		ctx.strokeStyle = '#ffffff';
+		ctx.lineWidth = 1.5;
 		ctx.beginPath();
-		ctx.arc(pos.x, pos.y, 3, 0, Math.PI * 2);
+		ctx.arc(pos.x, pos.y, 4, 0, Math.PI * 2);
 		ctx.fill();
+		ctx.stroke();
 	}
 	ctx.restore();
 }
 
-/**
- * Render yellow official-style route arrows on the actual game floor for the active route.
- */
+function drawEnhancedPlayerArrow(ctx, startPos, visualPath, mapToScreenBound, tick) {
+	if (!startPos) {
+		return;
+	}
+
+	// Aim along active movement path when navigating, otherwise use character facing direction
+	let angleRad = (((Session.Entity ? Session.Entity.direction : 0) + 2) * 45 * Math.PI) / 180;
+	if (visualPath && visualPath.length >= 2) {
+		const lookPt = visualPath[Math.min(3, visualPath.length - 1)];
+		const nextPos = mapToScreenBound(lookPt.x, lookPt.y);
+		const dx = nextPos.x - startPos.x;
+		const dy = nextPos.y - startPos.y;
+		if (dx * dx + dy * dy > 1) {
+			angleRad = Math.atan2(dy, dx);
+		}
+	}
+
+	const pulse = 0.5 + 0.5 * Math.sin((tick || Date.now()) / 240);
+
+	ctx.save();
+	ctx.translate(startPos.x, startPos.y);
+
+	// Soft pulsing radar halo
+	ctx.beginPath();
+	ctx.arc(0, 0, 8 + pulse * 3, 0, Math.PI * 2);
+	ctx.fillStyle = `rgba(240, 208, 117, ${0.14 + pulse * 0.12})`;
+	ctx.fill();
+
+	// Crisp rotating gold-rimmed directional arrow
+	ctx.rotate(angleRad);
+	ctx.beginPath();
+	ctx.moveTo(9, 0);
+	ctx.lineTo(-6, -5.5);
+	ctx.lineTo(-3, 0);
+	ctx.lineTo(-6, 5.5);
+	ctx.closePath();
+	ctx.fillStyle = '#fef08a';
+	ctx.strokeStyle = '#0f172a';
+	ctx.lineWidth = 2;
+	ctx.stroke();
+	ctx.fill();
+
+	ctx.restore();
+}
+
 function getFootstepEffectID(markerIndex) {
 	return _navigationFootstepEffectID + markerIndex;
 }
@@ -2467,11 +2495,6 @@ function removeWorldFootstep(marker) {
 	marker.removed = true;
 }
 
-/**
- * Spawn the yellow floor footsteps once for the current same-map route segment.
- * Official navigation does not rebuild the floor footsteps every frame. The
- * route is generated once, then passed markers are removed as the player walks.
- */
 function spawnWorldFootsteps(currentMap) {
 	clearWorldFootsteps();
 
@@ -2481,19 +2504,27 @@ function spawnWorldFootsteps(currentMap) {
 
 	let footstepIndex = 0;
 	const startIndex = Math.max(_navigationFootstepSpacing, 1);
+	const progressPathIndex = Math.floor(Number(_navigationFootstepProgressIndex) || 0);
+	const useTexture = isFootstepTextureReady();
 
 	for (
 		let i = startIndex;
 		i < _path.length && footstepIndex < _navigationFootstepMax;
 		i += _navigationFootstepSpacing
 	) {
+		if (i <= progressPathIndex) {
+			continue;
+		}
+
 		const point = _path[i];
 		if (!point || point.isWarp) {
 			continue;
 		}
 
-		const previousPoint = _path[Math.max(0, i - 1)];
-		const nextPoint = _path[Math.min(_path.length - 1, i + 1)];
+		const prevCandidate = _path[Math.max(0, i - 2)];
+		const nextCandidate = _path[Math.min(_path.length - 1, i + 2)];
+		const previousPoint = prevCandidate && !prevCandidate.isWarp ? prevCandidate : point;
+		const nextPoint = nextCandidate && !nextCandidate.isWarp ? nextCandidate : point;
 		const x = Math.floor(Number(point.x));
 		const y = Math.floor(Number(point.y));
 
@@ -2507,7 +2538,7 @@ function spawnWorldFootsteps(currentMap) {
 			effectID: getFootstepEffectID(footstepIndex),
 			markerIndex: footstepIndex,
 			position: new Float32Array([x, y, z]),
-			angle: getFootstepAngle(previousPoint, point, nextPoint, NavigationFootstep.usesTexture()),
+			angle: getFootstepAngle(previousPoint, point, nextPoint, useTexture),
 			alpha: 0.95,
 			x: x,
 			y: y,
@@ -2524,10 +2555,6 @@ function spawnWorldFootsteps(currentMap) {
 	_navigationFootstepMap = currentMap;
 }
 
-/**
- * Remove only footsteps that the player has already reached/passed. This keeps
- * the official behavior: no constant respawn/rebuild of the whole footstep list.
- */
 function updatePassedWorldFootsteps(currentPos) {
 	if (!_navigationFootstepMarkers || !_navigationFootstepMarkers.length || !currentPos) {
 		return;
@@ -2563,9 +2590,6 @@ function updatePassedWorldFootsteps(currentPos) {
 	}
 }
 
-/**
- * Render/update yellow official-style route arrows on the actual game floor.
- */
 function updateWorldFootsteps() {
 	const currentMap = getCurrentMap();
 	const currentPos = getPlayerPosition();
@@ -2585,33 +2609,33 @@ function updateWorldFootsteps() {
 	const routeKey = getFootstepPathKey(currentMap, _path);
 	if (routeKey && (routeKey !== _navigationFootstepKey || _navigationFootstepMap !== currentMap)) {
 		spawnWorldFootsteps(currentMap);
+		updatePassedWorldFootsteps(currentPos);
 		return;
 	}
 
 	updatePassedWorldFootsteps(currentPos);
 }
 
-/**
- * Terminate the pathfinding worker
- */
 function terminatePathFindingWorker() {
 	if (_pathFindingWorker) {
 		_pathFindingWorker.terminate();
 		_pathFindingWorker = null;
 	}
+	_workerCachedMapKey = '';
 }
 
-/**
- * Initialize the pathfinding worker
- */
 function initializePathFindingWorker() {
 	if (!_pathFindingWorker) {
 		_pathFindingWorker = new Worker(new URL('./PathFindingWorker.js', import.meta.url).href);
 		_pathFindingWorker.id = new Date().getTime().toString();
+		_workerCachedMapKey = '';
 		_pathFindingWorker.onmessage = function (e) {
 			const data = e.data;
 			switch (data.type) {
 				case 'pathResult':
+					if (data.requestId !== undefined && data.requestId !== _pathRequestSeq) {
+						return;
+					}
 					_pathUpdateLock = false;
 					if (_finalTargetData && data.path && data.workerId === _pathFindingWorker.id) {
 						const mapName = getCurrentMap();
@@ -2624,8 +2648,15 @@ function initializePathFindingWorker() {
 							this.setTargetCoordinatesBlinking(false);
 							this.setLocationTitle(mapName, _finalTargetData.map, _finalTargetData.displayName);
 							updateWorldFootsteps();
+							if (_autoWalkActive) {
+								_autoWalkLastSentCell = null;
+								_autoWalkStuckRetries = 0;
+								startAutoWalkTimer();
+								stepAutoWalk();
+							}
 						} else {
 							clearWorldFootsteps();
+							stopAutoWalk();
 							this.updateTargetText(true);
 							this.setTargetCoordinatesBlinking(false);
 							this.setLocationTitle(mapName, null);
@@ -2642,9 +2673,6 @@ function resetPathFindingWorker() {
 	initializePathFindingWorker();
 }
 
-/**
- * Convert screen coordinates to map coordinates
- */
 Navigation.screenToMapCoordinates = function screenToMapCoordinates(screenX, screenY) {
 	const size = getNavigationMapCanvasSize();
 	const width = size.width;
@@ -2673,9 +2701,6 @@ Navigation.screenToMapCoordinates = function screenToMapCoordinates(screenX, scr
 	return { x: Math.floor(mapX), y: Math.floor(mapY) };
 };
 
-/**
- * Initialize component
- */
 Navigation.init = function init() {
 	const root = Navigation.getRoot();
 
@@ -2688,8 +2713,24 @@ Navigation.init = function init() {
 	this._host.style.width = NAV_WINDOW_WIDTH + 'px';
 	this._host.style.height = NAV_WINDOW_HEIGHT + 'px';
 	this._host.style.overflow = 'visible';
+	// z-index managed by GUIComponent.focus() (above MobileUI z-index 35)
 
-	// Get canvas context
+	const wrapper = root.querySelector('.Navigation');
+	if (wrapper) {
+		wrapper.addEventListener('wheel', e => e.stopPropagation());
+		['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(evt => {
+			wrapper.addEventListener(
+				evt,
+				e => {
+					if (!e.target.closest('.titlebar')) {
+						e.stopPropagation();
+					}
+				},
+				{ passive: true }
+			);
+		});
+	}
+
 	const canvas = document.createElement('canvas');
 	canvas.width = 280;
 	canvas.height = 230;
@@ -2699,12 +2740,10 @@ Navigation.init = function init() {
 		mapDisplay.appendChild(canvas);
 	}
 
-	// Load arrow image
 	Client.loadFile(`${DB.INTERFACE_PATH}map/map_arrow.bmp`, dataURI => {
 		_arrow.src = dataURI;
 	});
 
-	// Load town info icons
 	Client.loadFile(`${DB.INTERFACE_PATH}information/store.bmp`, dataURI => {
 		_toolDealer.src = dataURI;
 	});
@@ -2729,7 +2768,6 @@ Navigation.init = function init() {
 
 	applyOfficialNavigationIcons(root);
 
-	// Bind events
 	const closeBtn = root.querySelector('.close');
 	if (closeBtn) {
 		closeBtn.addEventListener('mousedown', e => e.stopImmediatePropagation());
@@ -2762,9 +2800,29 @@ Navigation.init = function init() {
 		e.stopPropagation();
 		this.onSearch(true);
 	});
-	const airshipMoveButton = root.querySelector('.airship-move');
-	if (airshipMoveButton) {
-		airshipMoveButton.addEventListener('click', () => this.onAirshipMove());
+
+	const folderBtn = root.querySelector('.folder-button');
+	if (folderBtn) {
+		folderBtn.addEventListener('click', e => {
+			e.stopPropagation();
+			const input = root.querySelector('.search-input');
+			if (input) input.value = '';
+			this.setResultsViewVisible(false);
+			const curMap = getCurrentMap();
+			if (curMap) {
+				this.loadMap(curMap);
+				this.setLocationTitle(curMap, null);
+			}
+		});
+	}
+
+	const autoWalkBtn = root.querySelector('.autowalk-btn');
+	if (autoWalkBtn) {
+		autoWalkBtn.addEventListener('mousedown', e => e.stopImmediatePropagation());
+		autoWalkBtn.addEventListener('click', e => {
+			e.stopPropagation();
+			this.toggleAutoWalk();
+		});
 	}
 
 	_searchResults = [];
@@ -2787,7 +2845,6 @@ Navigation.init = function init() {
 		}
 	});
 
-	// Show the search dropdown while typing, like the official navigation UI.
 	let searchInputTimer = null;
 	searchInput.addEventListener('input', () => {
 		if (searchInputTimer) {
@@ -2826,9 +2883,6 @@ Navigation.init = function init() {
 	if (findButton) {
 		findButton.addEventListener('click', e => {
 			e.stopPropagation();
-			// Official navigation closes the search-result list after Find and
-			// returns to the route/minimap view. Keep double-click and Find
-			// behavior consistent.
 			this.moveSelectedSearchResult(true);
 		});
 	}
@@ -2866,7 +2920,6 @@ Navigation.init = function init() {
 		setSelectedRoadIcon(_selectedRoadIconIndex);
 	}
 
-	// Focus handling for search input
 	searchInput.addEventListener('focus', () => {
 		const query = searchInput.value.trim();
 		if (query.length >= 2) {
@@ -2880,10 +2933,6 @@ Navigation.init = function init() {
 		}
 	});
 
-	// Hide search results when clicking outside the search controls.
-	// Navigation is rendered inside Shadow DOM, so e.target is retargeted to
-	// the host element at document level. Use composedPath() to correctly
-	// detect clicks on the input/button/results inside the shadow root.
 	_documentClickHandler = e => {
 		const path = e.composedPath ? e.composedPath() : [];
 		const clickedSearchArea = path.some(node => {
@@ -2913,36 +2962,107 @@ Navigation.init = function init() {
 	};
 	document.addEventListener('click', _documentClickHandler);
 
-	// Map click event for navigation
 	root.querySelector('.map-display').addEventListener('click', e => this.onMapClick(e));
-
-	// Mouse move event for displaying coordinates
 	root.querySelector('.map-display').addEventListener('mousemove', e => this.onMapMouseMove(e));
-
-	// Mouse leave event to reset coordinates display
 	root.querySelector('.map-display').addEventListener('mouseleave', () => this.onMapMouseLeave());
 
-	this.draggable('.titlebar');
+	// Unified Mouse + Touch Titlebar Dragging (v5 window-level tracking)
+	const _navPrefs = Preferences.get('NavigationPos', { x: null, y: null }, 1.0);
+	Navigation._navPrefs = _navPrefs;
+	Navigation._bindTitlebarDrag = function bindTitlebarDrag() {
+		if (_dragCleanup) {
+			_dragCleanup();
+			_dragCleanup = null;
+		}
+		const navRoot = Navigation.getRoot && Navigation.getRoot();
+		const titlebar = navRoot && navRoot.querySelector('.titlebar');
+		if (!titlebar || !Navigation._host) return;
 
-	// Hide the UI initially
+		let activeId = null;
+		let startX = 0;
+		let startY = 0;
+		let origLeft = 0;
+		let origTop = 0;
+		let moved = false;
+
+		const onPointerMove = e => {
+			if (activeId !== e.pointerId || !Navigation._host) return;
+			e.preventDefault();
+			moved = true;
+			const viewW = Renderer.width || window.innerWidth;
+			const viewH = Renderer.height || window.innerHeight;
+			const rect = Navigation._host.getBoundingClientRect();
+			const hostW = rect.width || Navigation._host.offsetWidth || NAV_WINDOW_WIDTH;
+			const hostH = rect.height || Navigation._host.offsetHeight || NAV_WINDOW_HEIGHT;
+			const nextLeft = Math.max(4, Math.min(viewW - hostW - 4, origLeft + (e.clientX - startX)));
+			const nextTop = Math.max(4, Math.min(viewH - hostH - 4, origTop + (e.clientY - startY)));
+			Navigation._host.style.left = `${Math.round(nextLeft)}px`;
+			Navigation._host.style.top = `${Math.round(nextTop)}px`;
+			Navigation._host.style.right = 'auto';
+			Navigation._host.style.bottom = 'auto';
+		};
+
+		const onPointerUp = e => {
+			if (activeId === null) return;
+			if (e && e.pointerId !== undefined && activeId !== e.pointerId) return;
+			const pid = activeId;
+			activeId = null;
+			window.removeEventListener('pointermove', onPointerMove);
+			window.removeEventListener('pointerup', onPointerUp);
+			window.removeEventListener('pointercancel', onPointerUp);
+			window.removeEventListener('blur', onPointerUp);
+			try { titlebar.releasePointerCapture(pid); } catch (_err) {}
+			if (moved && Navigation._host) {
+				const rect = Navigation._host.getBoundingClientRect();
+				_navPrefs.x = Math.round(rect.left);
+				_navPrefs.y = Math.round(rect.top);
+				_navPrefs.save();
+			}
+		};
+
+		const onPointerDown = e => {
+			if (e.button !== undefined && e.button !== 0) return;
+			if (e.target && e.target.closest('.close, .restore, .minimize, button, ui-button')) return;
+			e.preventDefault();
+			e.stopPropagation();
+			activeId = e.pointerId;
+			moved = false;
+			const rect = Navigation._host.getBoundingClientRect();
+			origLeft = rect.left;
+			origTop = rect.top;
+			startX = e.clientX;
+			startY = e.clientY;
+			try { titlebar.setPointerCapture(e.pointerId); } catch (_err) {}
+			window.addEventListener('pointermove', onPointerMove);
+			window.addEventListener('pointerup', onPointerUp);
+			window.addEventListener('pointercancel', onPointerUp);
+			window.addEventListener('blur', onPointerUp);
+			if (typeof Navigation.focus === 'function') Navigation.focus();
+		};
+
+		titlebar.addEventListener('pointerdown', onPointerDown);
+
+		_dragCleanup = () => {
+			onPointerUp({ type: 'blur' });
+			titlebar.removeEventListener('pointerdown', onPointerDown);
+		};
+	};
+	Navigation._bindTitlebarDrag();
+
 	this.ui.hide();
 };
 
-/**
- * Once append to the DOM
- */
 Navigation.onAppend = function onAppend() {
-	// Clear path for clean render
+	// z-index managed by GUIComponent.focus() (above MobileUI z-index 35)
+	if (typeof Navigation._bindTitlebarDrag === 'function') {
+		Navigation._bindTitlebarDrag();
+	}
 	this.clearPath();
 	applyMinimizedState();
 
-	// Start rendering
 	Renderer.render(this.renderCanvas.bind(this));
-
-	// Initialize pathfinding worker
 	initializePathFindingWorker();
 
-	// Load the current map after initializing the worker
 	const mapName = getCurrentMap();
 	this.loadMap(mapName);
 	this.updateAirshipButton();
@@ -2960,17 +3080,14 @@ Navigation.onAppend = function onAppend() {
 			isNpc: _finalTargetData.isNpc
 		});
 	}
+
+	updateAutoWalkButton();
+	if (_autoWalkActive && _finalTargetData) {
+		startAutoWalkTimer();
+	}
 };
 
-/**
- * Once removed from DOM
- */
 Navigation.onRemove = function onRemove() {
-	// MapRenderer removes every UI component while loading a new map, then
-	// appends them again after the map is ready. Do not reset _finalTargetData
-	// here, otherwise a valid NPC/MOB/MAP route is lost exactly when the
-	// player enters the next map. Logout/character-select paths call
-	// resetNavigationState() explicitly from MapEngine before removing the UI.
 	_path = [];
 	_targetData = null;
 	_lastPathUpdate = 0;
@@ -2979,17 +3096,20 @@ Navigation.onRemove = function onRemove() {
 	resetSegmentTracking();
 	clearWorldFootsteps();
 	stopAnimatedSpritePreview(this.getRoot && this.getRoot());
+	pauseAutoWalkTimer();
 	terminatePathFindingWorker();
 
 	if (_documentClickHandler) {
 		document.removeEventListener('click', _documentClickHandler);
 		_documentClickHandler = null;
 	}
+
+	if (_dragCleanup) {
+		_dragCleanup();
+		_dragCleanup = null;
+	}
 };
 
-/**
- * Show or hide the official-style result/detail panel.
- */
 Navigation.setResultsViewVisible = function setResultsViewVisible(visible) {
 	const root = Navigation.getRoot && Navigation.getRoot();
 	if (!root) {
@@ -3004,9 +3124,6 @@ Navigation.setResultsViewVisible = function setResultsViewVisible(visible) {
 	applyMinimizedState();
 };
 
-/**
- * Handle search button click / typing search.
- */
 Navigation.onSearch = function onSearch(forceOpen) {
 	const root = Navigation.getRoot();
 	const query = root.querySelector('.search-input').value.trim();
@@ -3025,9 +3142,6 @@ Navigation.onSearch = function onSearch(forceOpen) {
 	this.displaySearchResults(results);
 };
 
-/**
- * Display search results in the official two-panel style.
- */
 Navigation.displaySearchResults = function displaySearchResults(results) {
 	const root = Navigation.getRoot();
 	const list = root.querySelector('.result-view .results-list');
@@ -3102,9 +3216,6 @@ Navigation.displaySearchResults = function displaySearchResults(results) {
 	this.renderSelectedResultDetail();
 };
 
-/**
- * Select one result from the official-style search list.
- */
 Navigation.selectSearchResult = function selectSearchResult(result, item) {
 	const root = Navigation.getRoot();
 	_selectedSearchResult = result || null;
@@ -3117,9 +3228,6 @@ Navigation.selectSearchResult = function selectSearchResult(result, item) {
 	this.renderSelectedResultDetail();
 };
 
-/**
- * Render the selected result detail panel: monster/NPC/map info + map list.
- */
 Navigation.renderSelectedResultDetail = function renderSelectedResultDetail() {
 	const root = Navigation.getRoot();
 	const detailPanel = root.querySelector('.result-detail-panel');
@@ -3288,9 +3396,6 @@ Navigation.renderSelectedResultDetail = function renderSelectedResultDetail() {
 	}
 };
 
-/**
- * Start navigation to the currently selected search result.
- */
 Navigation.moveSelectedSearchResult = function moveSelectedSearchResult(closeResults) {
 	const result = _selectedSearchResult;
 	if (!result) {
@@ -3300,9 +3405,6 @@ Navigation.moveSelectedSearchResult = function moveSelectedSearchResult(closeRes
 	this.navigateToSearchResult(result, closeResults);
 };
 
-/**
- * Copy/share the selected result as a navigation coordinate text.
- */
 Navigation.shareSelectedSearchResult = function shareSelectedSearchResult() {
 	const result = _selectedSearchResult;
 	const target = getSelectedResultTarget(result);
@@ -3317,9 +3419,6 @@ Navigation.shareSelectedSearchResult = function shareSelectedSearchResult() {
 	}
 };
 
-/**
- * Navigate to a search result.
- */
 Navigation.navigateToSearchResult = function navigateToSearchResult(result, closeResults) {
 	const target = getSelectedResultTarget(result);
 	if (!result || !target || !target.mapName) {
@@ -3355,11 +3454,6 @@ Navigation.navigateToSearchResult = function navigateToSearchResult(result, clos
 	}
 };
 
-/**
- * Navigate directly to a map destination.
- * This is used by the large World Map. A world-map section has a map id,
- * but it is not an NPC/MOB result, so it should not depend on text search.
- */
 Navigation.navigateToMap = function navigateToMap(mapName, displayName) {
 	mapName = normalizeMapName(mapName);
 	if (!mapName) {
@@ -3393,11 +3487,9 @@ Navigation.navigateToMap = function navigateToMap(mapName, displayName) {
 	});
 
 	this.setResultsViewVisible(false);
+	this.startAutoWalk();
 };
 
-/**
- * Find the closest walkable cell to the given coordinates
- */
 Navigation.findClosestWalkableCell = function findClosestWalkableCell(x, y, maxRadius) {
 	if (x >= 0 && x < _mapData.width && y >= 0 && y < _mapData.height) {
 		const index = x + y * _mapData.width;
@@ -3448,20 +3540,28 @@ Navigation.findClosestWalkableCell = function findClosestWalkableCell(x, y, maxR
 	return null;
 };
 
-/**
- * Handle map click event
- */
-Navigation.onMapClick = function onMapClick(event) {
-	const root = Navigation.getRoot();
-	const mapDisplay = root.querySelector('.map-display');
-	const rect = mapDisplay.getBoundingClientRect();
-	const x = Math.floor(event.clientX - rect.left);
-	const y = Math.floor(event.clientY - rect.top);
-
-	const mapCoords = this.screenToMapCoordinates(x, y);
-
+Navigation.navigateToCurrentMap = function navigateToCurrentMap(mapX, mapY, autoWalk = true) {
 	const currentMap = getCurrentMap();
+	if (!currentMap) {
+		return;
+	}
+
+	const root = Navigation.getRoot && Navigation.getRoot();
+	const searchInput = root && root.querySelector('.search-input');
+	if (searchInput) {
+		searchInput.value = '';
+	}
+
+	this.setResultsViewVisible(false);
+	initializePathFindingWorker();
+
+	if (!_mapData || _mapData.map !== currentMap) {
+		this.loadMap(currentMap);
+	}
+
 	const currentPos = getPlayerPosition();
+	const targetX = Math.max(0, Math.floor(Number(mapX) || 0));
+	const targetY = Math.max(0, Math.floor(Number(mapY) || 0));
 
 	_isMapClickTarget = true;
 
@@ -3470,17 +3570,57 @@ Navigation.onMapClick = function onMapClick(event) {
 		startX: currentPos.x,
 		startY: currentPos.y,
 		endMap: currentMap,
-		endX: mapCoords.x,
-		endY: mapCoords.y,
-		displayName: 'Map Click',
+		endX: targetX,
+		endY: targetY,
+		displayName: `${currentMap} (${targetX}, ${targetY})`,
 		airshipMap: MapRenderer.currentMap,
 		force: true
 	});
+
+	if (autoWalk) {
+		this.startAutoWalk();
+	}
 };
 
-/**
- * Load a map for display
- */
+Navigation.openCurrentMap = function openCurrentMap() {
+	const root = Navigation.getRoot && Navigation.getRoot();
+	const currentMap = getCurrentMap();
+
+	if (root) {
+		const searchInput = root.querySelector('.search-input');
+		if (searchInput) {
+			searchInput.value = '';
+		}
+	}
+
+	this.setResultsViewVisible(false);
+
+	const hostDisplay = this._host ? getComputedStyle(this._host).display : 'none';
+	if (hostDisplay === 'none') {
+		this.show();
+	} else {
+		this.setMinimized(false);
+		// z-index managed by GUIComponent.focus() (above MobileUI z-index 35)
+	}
+
+	if (currentMap) {
+		this.loadMap(currentMap);
+		this.setLocationTitle(currentMap, null);
+		this.setMapNameText(currentMap);
+	}
+};
+
+Navigation.onMapClick = function onMapClick(event) {
+	const canvas = _ctx && _ctx.canvas;
+	const mapDisplay = canvas || Navigation.getRoot().querySelector('.map-display');
+	const rect = mapDisplay.getBoundingClientRect();
+	const x = Math.floor(event.clientX - rect.left);
+	const y = Math.floor(event.clientY - rect.top);
+
+	const mapCoords = this.screenToMapCoordinates(x, y);
+	this.navigateToCurrentMap(mapCoords.x, mapCoords.y, true);
+};
+
 Navigation.loadMap = function loadMap(mapName, displayName) {
 	mapName = normalizeMapName(mapName);
 	if (!mapName) {
@@ -3500,15 +3640,12 @@ Navigation.loadMap = function loadMap(mapName, displayName) {
 
 	const mapBaseName = mapName.replace(/\..*/, '');
 
-	// Load town info
 	_towninfo = DB.getTownInfo(mapBaseName) || [];
 
-	// Get the correct map path using DB.mapalias
 	let bmpPath = DB.INTERFACE_PATH.replace('data/texture/', '') + 'map/' + mapBaseName + '.bmp';
 	bmpPath = bmpPath.replace(/\//g, '\\');
 	bmpPath = DB.mapalias[bmpPath] || bmpPath;
 
-	// Load the map image
 	Client.loadFile('data/texture/' + bmpPath, dataURI => {
 		if (dataURI) {
 			_map.src = dataURI;
@@ -3517,17 +3654,72 @@ Navigation.loadMap = function loadMap(mapName, displayName) {
 		}
 	});
 
-	// Get the correct map path using DB.mapalias
+	const populateMapWarps = () => {
+		const allowedTypes = getAllowedWarpTypes();
+		const table = DB.getNaviLinkTable() || [];
+		const warps = [];
+		for (let i = 0; i < table.length; i++) {
+			const link = table[i];
+			if (
+				link &&
+				normalizeMapName(link[0]) === mapBaseName &&
+				normalizeMapName(link[8]) === mapBaseName &&
+				allowedTypes.includes(Number(link[2]))
+			) {
+				warps.push({
+					srcX: Number(link[6]),
+					srcY: Number(link[7]),
+					destX: Number(link[9]),
+					destY: Number(link[10]),
+					id: link[1]
+				});
+			}
+		}
+		return warps;
+	};
+
+	// Fast-path: reuse already-loaded Altitude cells for the active map (skips .gat network/GRF fetch!)
+	if (
+		mapBaseName === getCurrentMap() &&
+		MapRenderer &&
+		MapRenderer.loading === false &&
+		Altitude &&
+		Altitude.width > 0 &&
+		Altitude.height > 0 &&
+		typeof Altitude.getCellType === 'function'
+	) {
+		const w = Altitude.width | 0;
+		const h = Altitude.height | 0;
+		const cellTypes = new Uint8Array(w * h);
+		for (let y = 0; y < h; y++) {
+			const row = y * w;
+			for (let x = 0; x < w; x++) {
+				cellTypes[row + x] = Altitude.getCellType(x, y) || 0;
+			}
+		}
+		_mapData.width = w;
+		_mapData.height = h;
+		_mapData.cells = null;
+		_mapData.cellTypes = cellTypes;
+		_mapData.map = mapBaseName;
+		_mapData.warps = populateMapWarps();
+		_workerCachedMapKey = '';
+		if (_loadingMapName === mapBaseName) {
+			_loadingMapName = null;
+		}
+		this.setMapNameText(mapName);
+		return;
+	}
+
 	let gatPath = mapBaseName + '.gat';
 	gatPath = gatPath.replace(/\//g, '\\');
 	gatPath = DB.mapalias[gatPath] || gatPath;
 
-	// Load the GAT file for pathfinding
 	Client.loadFile('data/' + gatPath, gatData => {
 		if (gatData && gatData.cells && gatData.width && gatData.height) {
 			_mapData.width = gatData.width;
 			_mapData.height = gatData.height;
-			_mapData.cells = gatData.cells;
+			_mapData.cells = null;
 
 			const cellCount = gatData.width * gatData.height;
 			const cellTypes = new Uint8Array(cellCount);
@@ -3539,20 +3731,8 @@ Navigation.loadMap = function loadMap(mapName, displayName) {
 
 			_mapData.cellTypes = cellTypes;
 			_mapData.map = mapBaseName;
-			_mapData.warps = DB.getNaviLinkTable()
-				.filter(
-					link =>
-						normalizeMapName(link[0]) === mapBaseName &&
-						normalizeMapName(link[8]) === mapBaseName &&
-						getAllowedWarpTypes().includes(Number(link[2]))
-				)
-				.map(link => ({
-					srcX: Number(link[6]),
-					srcY: Number(link[7]),
-					destX: Number(link[9]),
-					destY: Number(link[10]),
-					id: link[1]
-				}));
+			_mapData.warps = populateMapWarps();
+			_workerCachedMapKey = '';
 		}
 
 		if (_loadingMapName === mapBaseName) {
@@ -3563,14 +3743,6 @@ Navigation.loadMap = function loadMap(mapName, displayName) {
 	this.setMapNameText(mapName);
 };
 
-/**
- * Fully reset navigation state and visuals.
- *
- * This must be used when leaving the map server (logout / character select),
- * otherwise the previous target, floor arrows, and world-map route overlay can
- * survive into the next screen because they live outside the normal minimap
- * canvas state.
- */
 Navigation.resetNavigationState = function resetNavigationState(options) {
 	options = options || {};
 
@@ -3583,14 +3755,13 @@ Navigation.resetNavigationState = function resetNavigationState(options) {
 	_isMapClickTarget = false;
 	_loadingMapName = null;
 	resetSegmentTracking();
+	stopAutoWalk();
+	_currentRouteHop = null;
 	this.targetResult = null;
 
 	this.setTargetCoordinatesBlinking(false);
 	clearWorldFootsteps();
 
-	// Force a route-clear event even if the previous state was already tagged
-	// as inactive locally. This removes stale blue overlays from an open WorldMap
-	// and clears the cached global route used when WorldMap is opened later.
 	_lastPublishedNavigationRouteKey = '';
 	publishNavigationRoute(false);
 
@@ -3672,41 +3843,13 @@ Navigation.resetNavigationState = function resetNavigationState(options) {
 	}
 };
 
-/**
- * Clear the current route target while keeping the window usable.
- */
 Navigation.clear = function clear() {
 	this.resetNavigationState();
 	this.updateAirshipButton();
 };
 
-/**
- * Enable the Private Airship Move button while there is a target
- */
 Navigation.updateAirshipButton = function updateAirshipButton() {
-	const root = Navigation.getRoot && Navigation.getRoot();
-	const bar = root && root.querySelector('.airship-bar');
-	const button = root && root.querySelector('.airship-move');
-	if (!bar || !button) {
-		return;
-	}
-	const supported = PACKETVER.value >= PRIVATE_AIRSHIP_PACKETVER;
-	bar.style.display = supported ? '' : 'none';
-	button.disabled = !supported || !_finalTargetData;
-};
-
-/**
- * Move button: fly to the target's map with the Private Airship
- */
-Navigation.onAirshipMove = function onAirshipMove() {
-	if (!_finalTargetData || PACKETVER.value < PRIVATE_AIRSHIP_PACKETVER) {
-		return;
-	}
-
-	PrivateAirship.open({
-		targetMap: _finalTargetData.airshipMap || _finalTargetData.map,
-		toNpc: !!_finalTargetData.isNpc
-	});
+	updateAutoWalkButton();
 };
 
 Navigation.clearPath = function clearPath() {
@@ -3717,9 +3860,6 @@ Navigation.clearPath = function clearPath() {
 	clearWorldFootsteps();
 };
 
-/**
- * Add a marker to the map
- */
 Navigation.addMarker = function addMarker(x, y, color, label) {
 	_markers.push({
 		x: x,
@@ -3729,29 +3869,9 @@ Navigation.addMarker = function addMarker(x, y, color, label) {
 	});
 };
 
-/**
- * Render the map and markers
- */
 Navigation.renderCanvas = function renderCanvas(tick) {
-	const hostDisplay = this._host ? getComputedStyle(this._host).display : 'none';
-	if (hostDisplay === 'none') {
-		return;
-	}
-
-	const ctx = _ctx;
-
-	if (!ctx) {
-		return;
-	}
-
-	const canvasSize = resizeNavigationMapCanvas(ctx);
-	const width = canvasSize.width;
-	const height = canvasSize.height;
-
-	// Check if player position has changed
 	const currentMap = getCurrentMap();
 	const currentPos = getPlayerPosition();
-	updateMinimizedStatus(currentMap, currentPos);
 
 	if (currentMap && (!_mapData || _mapData.map !== currentMap)) {
 		this.loadMap(currentMap);
@@ -3774,10 +3894,24 @@ Navigation.renderCanvas = function renderCanvas(tick) {
 		this.ensureNavigationSegment(currentMap, currentPos);
 	}
 
-	// Clear canvas
+	const hostDisplay = this._host ? getComputedStyle(this._host).display : 'none';
+	if (hostDisplay === 'none') {
+		return;
+	}
+
+	const ctx = _ctx;
+	if (!ctx) {
+		return;
+	}
+
+	const canvasSize = resizeNavigationMapCanvas(ctx);
+	const width = canvasSize.width;
+	const height = canvasSize.height;
+
+	updateMinimizedStatus(currentMap, currentPos);
+
 	ctx.clearRect(0, 0, width, height);
 
-	// Draw map background
 	ctx.fillStyle = '#000';
 	ctx.fillRect(0, 0, width, height);
 
@@ -3785,7 +3919,6 @@ Navigation.renderCanvas = function renderCanvas(tick) {
 		return;
 	}
 
-	// Draw the map image if loaded
 	if (_map.complete && _map.width) {
 		const scaleX = width / _mapData.width;
 		const scaleY = height / _mapData.height;
@@ -3803,7 +3936,6 @@ Navigation.renderCanvas = function renderCanvas(tick) {
 		return mapToScreen(x, y, width, height);
 	};
 
-	// Draw town info icons
 	if (_towninfo && _towninfo.length) {
 		for (let i = 0; i < _towninfo.length; i++) {
 			const info = _towninfo[i];
@@ -3842,45 +3974,19 @@ Navigation.renderCanvas = function renderCanvas(tick) {
 		}
 	}
 
-	// Draw the classic solid cyan route on the minimap. The visual path starts
-	// from the current player cell, but the real calculated route remains stable.
-	drawMiniMapRoute(ctx, getVisualNavigationPath(currentMap, currentPos), mapToScreenBound);
+	const visualPath = getVisualNavigationPath(currentMap, currentPos);
+	drawMiniMapRoute(ctx, visualPath, mapToScreenBound, tick);
 
-	// Draw classic red end marker (target position)
 	if (_targetData) {
 		const lastPoint = mapToScreenBound(_targetData.x, _targetData.y);
-		drawNavigationTargetPin(ctx, lastPoint);
+		drawNavigationTargetPin(ctx, lastPoint, tick);
 	}
 
-	// Draw current-location marker using the official navigation icon.
 	const startPos = mapToScreenBound(currentPos.x, currentPos.y);
-	const startIcon =
-		_navIcoLocation.complete && _navIcoLocation.width
-			? _navIcoLocation
-			: _navListStartIcon.complete && _navListStartIcon.width
-				? _navListStartIcon
-				: _arrow.complete && _arrow.width
-					? _arrow
-					: null;
-	if (startIcon) {
-		ctx.save();
-		if (startIcon === _arrow) {
-			ctx.translate(startPos.x, startPos.y);
-			ctx.rotate(((Session.Entity.direction + 4) * 45 * Math.PI) / 180);
-			ctx.drawImage(startIcon, -startIcon.width / 2, -startIcon.height / 2);
-		} else {
-			ctx.drawImage(
-				startIcon,
-				Math.round(startPos.x - startIcon.width / 2),
-				Math.round(startPos.y - startIcon.height / 2)
-			);
-		}
-		ctx.restore();
-	}
+	drawEnhancedPlayerArrow(ctx, startPos, visualPath, mapToScreenBound, tick);
 
 	drawNavigationMapOverlays(ctx, width, height, currentMap, currentPos);
 
-	// Draw custom markers
 	for (let i = 0; i < _markers.length; i++) {
 		const marker = _markers[i];
 		const pos = mapToScreenBound(marker.x, marker.y);
@@ -3898,9 +4004,6 @@ Navigation.renderCanvas = function renderCanvas(tick) {
 	}
 };
 
-/**
- * Update the target coordinates text
- */
 Navigation.updateTargetText = function updateTargetText(noPathFound) {
 	const root = Navigation.getRoot();
 	const targetInfo = root.querySelector('.target-info');
@@ -3916,9 +4019,6 @@ Navigation.updateTargetText = function updateTargetText(noPathFound) {
 	}
 };
 
-/**
- * Set target coordinates text with proper formatting
- */
 Navigation.setTargetCoordinatesText = function setTargetCoordinatesText(x, y, options) {
 	const root = Navigation.getRoot();
 	if (!root) {
@@ -3978,9 +4078,6 @@ Navigation.setTargetCoordinatesBlinking = function setTargetCoordinatesBlinking(
 	}
 };
 
-/**
- * Set location title with proper formatting
- */
 Navigation.setLocationTitle = function setLocationTitle(currentMap, targetMap, displayName) {
 	const root = Navigation.getRoot();
 	if (!root) {
@@ -3994,9 +4091,6 @@ Navigation.setLocationTitle = function setLocationTitle(currentMap, targetMap, d
 	}
 };
 
-/**
- * Set coordinates text with proper formatting
- */
 Navigation.setCoordinatesText = function setCoordinatesText(x, y, options) {
 	const root = Navigation.getRoot();
 	if (!root) {
@@ -4010,9 +4104,6 @@ Navigation.setCoordinatesText = function setCoordinatesText(x, y, options) {
 	}
 };
 
-/**
- * Set map name text with proper formatting
- */
 Navigation.setMapNameText = function setMapNameText(mapName) {
 	const root = Navigation.getRoot();
 	if (!root) {
@@ -4025,9 +4116,6 @@ Navigation.setMapNameText = function setMapNameText(mapName) {
 	}
 };
 
-/**
- * Set mouse coordinates text with proper formatting
- */
 Navigation.setMouseCoordinatesText = function setMouseCoordinatesText(x, y, options) {
 	const root = Navigation.getRoot();
 	if (!root) {
@@ -4041,12 +4129,16 @@ Navigation.setMouseCoordinatesText = function setMouseCoordinatesText(x, y, opti
 	}
 };
 
-/**
- * Find a path between two points using a web worker
- */
 Navigation.findPath = function findPath(startX, startY, endX, endY) {
-	if (_pathFindingWorker && !_pathUpdateLock) {
+	initializePathFindingWorker();
+	if (_pathFindingWorker && !_pathUpdateLock && _mapData && _mapData.cellTypes) {
 		_pathUpdateLock = true;
+		const reqId = ++_pathRequestSeq;
+		const mapCacheKey = `${_mapData.map}:${_mapData.width}x${_mapData.height}:${(_mapData.warps && _mapData.warps.length) || 0}`;
+		const needTransferMap = _workerCachedMapKey !== mapCacheKey;
+		if (needTransferMap) {
+			_workerCachedMapKey = mapCacheKey;
+		}
 
 		_pathFindingWorker.postMessage({
 			type: 'findPath',
@@ -4054,31 +4146,32 @@ Navigation.findPath = function findPath(startX, startY, endX, endY) {
 			startY: startY,
 			endX: endX,
 			endY: endY,
-			mapData: _mapData,
+			mapData: needTransferMap
+				? {
+						map: _mapData.map,
+						width: _mapData.width,
+						height: _mapData.height,
+						cellTypes: _mapData.cellTypes,
+						walkableType: _mapData.walkableType,
+						warps: _mapData.warps
+					}
+				: null,
 			workerId: _pathFindingWorker.id,
+			requestId: reqId,
 			existingPath: null
 		});
 	}
 };
 
-/**
- * Toggle minimized mode. Minimize keeps the active route and floor footsteps.
- */
 Navigation.toggleMinimize = function toggleMinimize() {
 	this.setMinimized(!_isMinimized);
 };
 
-/**
- * Set minimized state without clearing navigation.
- */
 Navigation.setMinimized = function setMinimized(minimized) {
 	_isMinimized = !!minimized;
 	applyMinimizedState();
 };
 
-/**
- * Toggle the navigation window (show/hide)
- */
 Navigation.toggle = function toggle() {
 	const hostDisplay = this._host ? getComputedStyle(this._host).display : 'none';
 	if (hostDisplay !== 'none') {
@@ -4088,17 +4181,16 @@ Navigation.toggle = function toggle() {
 	}
 };
 
-/**
- * Show the navigation window
- */
 Navigation.show = function show() {
 	const root = Navigation.getRoot();
+	if (!_dragCleanup && typeof Navigation._bindTitlebarDrag === 'function') {
+		Navigation._bindTitlebarDrag();
+	}
 
 	this.setMinimized(false);
 	this.clearPath();
 	initializePathFindingWorker();
 
-	// Hide coordinate displays initially
 	const mouseInfo = root.querySelector('.mouse-info');
 	if (mouseInfo) {
 		mouseInfo.style.display = 'none';
@@ -4135,15 +4227,22 @@ Navigation.show = function show() {
 		this.setLocationTitle(mapName, null);
 	}
 
+	// z-index managed by GUIComponent.focus() (above MobileUI z-index 35)
+	const viewW = Renderer.width || window.innerWidth;
+	const viewH = Renderer.height || window.innerHeight;
+	const saved = Navigation._navPrefs;
+	const curLeft = saved && saved.x !== null ? Number(saved.x) : (parseInt(this._host.style.left, 10) || 12);
+	const curTop = saved && saved.y !== null ? Number(saved.y) : (parseInt(this._host.style.top, 10) || 44);
+	const hostW = this._host.offsetWidth || NAV_WINDOW_WIDTH;
+	const hostH = this._host.offsetHeight || NAV_WINDOW_HEIGHT;
+	this._host.style.left = `${Math.max(4, Math.min(curLeft, viewW - hostW - 4))}px`;
+	this._host.style.top = `${Math.max(4, Math.min(curTop, viewH - hostH - 4))}px`;
+	updateAutoWalkButton();
+
 	this.ui.show();
 };
 
-/**
- * Hide the navigation window
- */
 Navigation.hide = function hide() {
-	// Closing the Navigation window should cancel the active guide, just like the
-	// official client. Use the minimize button when the route should stay alive.
 	this.setMinimized(false);
 	stopAnimatedSpritePreview(this.getRoot && this.getRoot());
 	this.resetNavigationState({ terminateWorker: true });
@@ -4160,9 +4259,6 @@ Navigation.onKeyDown = function onKeyDown(event) {
 
 Navigation.captureKeyEvents = true;
 
-/**
- * Handle mouse movement over the map to display coordinates
- */
 Navigation.onMapMouseMove = function onMapMouseMove(event) {
 	const root = Navigation.getRoot();
 	const mapDisplay = root.querySelector('.map-display');
@@ -4181,9 +4277,6 @@ Navigation.onMapMouseMove = function onMapMouseMove(event) {
 	this.setMouseCoordinatesText(mapX, mapY);
 };
 
-/**
- * Handle mouse leaving the map area
- */
 Navigation.onMapMouseLeave = function onMapMouseLeave() {
 	const root = Navigation.getRoot();
 	const mouseInfo = root.querySelector('.mouse-info');
@@ -4192,9 +4285,6 @@ Navigation.onMapMouseLeave = function onMapMouseLeave() {
 	}
 };
 
-/**
- * Set the content of the navigation window based on NAVI info
- */
 Navigation.setNaviInfo = function setNaviInfo(naviInfo, displayName) {
 	const parts = naviInfo.split(',');
 	if (parts.length < 3) {
@@ -4205,7 +4295,6 @@ Navigation.setNaviInfo = function setNaviInfo(naviInfo, displayName) {
 	const x = parseInt(parts[1], 10);
 	const y = parseInt(parts[2], 10);
 
-	// Clear the search input
 	const root = Navigation.getRoot();
 	const searchInput = root.querySelector('.search-input');
 	if (searchInput) {
@@ -4228,29 +4317,26 @@ Navigation.setNaviInfo = function setNaviInfo(naviInfo, displayName) {
 	});
 };
 
-/**
- * Wait for map data to be loaded
- */
-Navigation.waitForMapData = function waitForMapData(callback) {
+Navigation.waitForMapData = function waitForMapData(callback, waitSeq) {
+	const seq = waitSeq !== undefined ? waitSeq : ++_mapWaitSeq;
+	if (seq !== _mapWaitSeq) {
+		return;
+	}
 	const currentMap = getCurrentMap();
-	if (!_mapData || _mapData.map !== currentMap) {
-		if (currentMap && _loadingMapName !== currentMap) {
+	if (currentMap && (!_mapData || _mapData.map !== currentMap)) {
+		if (_loadingMapName !== currentMap) {
 			this.loadMap(currentMap);
 		}
-
+	}
+	if (!_mapData || _mapData.map !== currentMap) {
 		setTimeout(() => {
-			Navigation.waitForMapData(callback);
-		}, 100);
+			Navigation.waitForMapData(callback, seq);
+		}, 40);
 	} else {
 		callback.bind(this)();
 	}
 };
 
-/**
- * Recalculate the current-map segment only when the active segment changes.
- * This is what lets navigation continue after a map change without constantly
- * rebuilding the path while the player is walking on the same map.
- */
 Navigation.ensureNavigationSegment = function ensureNavigationSegment(currentMap, currentPos) {
 	if (!_finalTargetData || !currentMap || !currentPos) {
 		return;
@@ -4275,18 +4361,12 @@ Navigation.ensureNavigationSegment = function ensureNavigationSegment(currentMap
 	});
 };
 
-/**
- * Unified navigation function that handles both same-map and cross-map navigation
- */
 Navigation.navigateTo = function navigateTo(options) {
 	const startMap = normalizeMapName(options.startMap);
 	const endMap = normalizeMapName(options.endMap);
 	const displayName = options.displayName;
 	const endX = Math.floor(Number(options.endX) || 0);
 	const endY = Math.floor(Number(options.endY) || 0);
-	// The airship flies to the map's real name (izlude_a, not izlude). Path
-	// refreshes pass the stored real name and NPC flag back in; a map click
-	// passes the loaded map's own name.
 	const airshipMap = String(options.airshipMap || options.endMap || '')
 		.replace(/\.gat$/, '')
 		.toLowerCase();
@@ -4315,7 +4395,9 @@ Navigation.navigateTo = function navigateTo(options) {
 
 	if (finalTargetChanged || options.force) {
 		this.clearPath();
-		resetPathFindingWorker();
+		_pathRequestSeq++;
+		_pathUpdateLock = false;
+		initializePathFindingWorker();
 		this.setTargetCoordinatesText(endX, endY, {
 			targetMap: endMap
 		});
@@ -4327,17 +4409,10 @@ Navigation.navigateTo = function navigateTo(options) {
 		}
 	}
 
-	// Navigation intentionally only displays route markers. Official Ragnarok
-	// navigation does not auto-send walk packets when selecting NPC/MOB/map
-	// results, so the player must still walk manually.
-
 	_finalTargetData = nextFinalTarget;
 	this.updateAirshipButton();
 	updateMinimizedStatus(startMap, { x: options.startX, y: options.startY });
 
-	// Get warp types based on Services checkbox.
-	// Keep unchecked navigation to normal walking portals only. The official
-	// client does not use service/teleport links unless Services is enabled.
 	const warpTypes = getAllowedWarpTypes();
 
 	const path = MapPathFinder.findPathBetweenMaps(
@@ -4354,6 +4429,7 @@ Navigation.navigateTo = function navigateTo(options) {
 		_pendingSegmentRequestKey = requestKey;
 		publishNavigationRoute(true, path, startMap, endMap, displayName);
 		const target = path[0];
+		_currentRouteHop = target;
 
 		this.waitForMapData(function () {
 			const useMapCenterFallback = target.x === -1 && target.y === -1;
@@ -4393,7 +4469,10 @@ Navigation.navigateTo = function navigateTo(options) {
 					map: target.map,
 					displayName: displayName
 				};
-				this.findPath(options.startX, options.startY, _targetData.x, _targetData.y);
+				const livePos = options.resumeSegment ? getPlayerPosition() : null;
+				const sx = livePos && (livePos.x > 0 || livePos.y > 0) ? livePos.x : options.startX;
+				const sy = livePos && (livePos.x > 0 || livePos.y > 0) ? livePos.y : options.startY;
+				this.findPath(sx, sy, _targetData.x, _targetData.y);
 			} else {
 				this.clear();
 			}
@@ -4401,7 +4480,9 @@ Navigation.navigateTo = function navigateTo(options) {
 	} else {
 		_currentSegmentRequestKey = requestKey;
 		_pendingSegmentRequestKey = '';
+		_currentRouteHop = null;
 		_targetData = null;
+		stopAutoWalk();
 		publishNavigationRoute(false);
 		clearWorldFootsteps();
 		this.updateTargetText(true);
@@ -4473,7 +4554,4 @@ Navigation.renderNpcSprite = function renderNpcSprite(canvas, npcClassId = 117) 
 	};
 };
 
-/**
- * Create component and export it
- */
 export default UIManager.addComponent(Navigation);

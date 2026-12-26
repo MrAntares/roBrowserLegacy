@@ -293,8 +293,12 @@ function onEntitySpam(pkt) {
 function onEntityVanish(pkt) {
 	const entity = EntityManager.get(pkt.GID);
 	if (entity) {
-		if (entity.objecttype === Entity.TYPE_PC && pkt.GID === Session.Entity.GID) {
-			//death animation only for myself
+		if (
+			entity.objecttype === Entity.TYPE_PC &&
+			pkt.GID === Session.Entity.GID &&
+			pkt.type === Entity.VT.DEAD
+		) {
+			// death animation only for myself on actual death
 			const EF_Init_Par = {
 				effectId: EffectConst.EF_DEVIL,
 				ownerAID: entity.GID
@@ -377,11 +381,6 @@ function onEntityVanish(pkt) {
 			Escape.showDeathMenu(haveSiegfriedItem());
 		}
 
-		// Sync the death animation to the killer attack's impact tick so it
-		// lands with the hit instead of playing instantly. Only applies to a
-		// VT.DEAD vanish for a non-PC entity whose death is driven by a recent
-		// damaging attack; all other vanish types (exit/teleport/out-of-sight)
-		// and stale/zero sync ticks fall through to an immediate removal.
 		const isSyncedDeath =
 			pkt.type === Entity.VT.DEAD &&
 			entity.objecttype !== Entity.TYPE_PC &&
@@ -389,11 +388,12 @@ function onEntityVanish(pkt) {
 
 		const deathDelay = isSyncedDeath ? entity._deathSyncTick - Renderer.tick + C_DEATH_SYNC_OFFSET : 0;
 
-		// Free the GID immediately so it can be reused; removeGID only drops the
-		// lookup entry and keeps the entity in the render list, so the death /
-		// fade-out animation continues independently. Deferring removeGID would
-		// leave the GID mapped to a dying entity and let a reused GID collide.
-		EntityManager.removeGID(pkt.GID);
+		// Keep dead players in EntityManager so ZC_RESURRECTION or a follow-up
+		// respawn/warp ZC_NOTIFY_VANISH can find and remove or revive them.
+		const isDeadPlayer = entity.objecttype === Entity.TYPE_PC && pkt.type === Entity.VT.DEAD;
+		if (!isDeadPlayer) {
+			EntityManager.removeGID(pkt.GID);
+		}
 
 		const playDeath = () => {
 			entity.remove(pkt.type);
@@ -543,6 +543,21 @@ function onEntityEmotion(pkt) {
 			depth: 5.0
 		});
 	}
+}
+
+/**
+ * Entity emotion (newer PACKETVER emote pack response)
+ *
+ * @param {object} pkt - PACKET.ZC.EMOTION_SUCCESS
+ */
+function onEntityEmotionSuccess(pkt) {
+	if (pkt.packID && pkt.packID !== 0) {
+		return;
+	}
+	onEntityEmotion({
+		GID: pkt.GID,
+		type: pkt.emoteID
+	});
 }
 
 /**
@@ -1035,17 +1050,20 @@ function onEntityTalk(pkt) {
 	type = ChatBox.TYPE.PUBLIC;
 	const entity = EntityManager.get(pkt.GID);
 
-	ChatBox.addText(pkt.msg, type, ChatBox.FILTER.PUBLIC_CHAT, null, false);
-
 	if (entity) {
-		pkt.msg = pkt.msg.replace(
+		const bubbleMsg = pkt.msg.replace(
 			/<ITEMLINK>.*?<\/ITEMLINK>|<ITEML>.*?<\/ITEML>|<ITEM>.*?<\/ITEM>/gi,
 			function (match) {
 				return '<' + DB.getItemNameFromLink(match) + '>';
 			}
 		);
 
-		entity.dialog.set(pkt.msg);
+		entity.dialog.set(bubbleMsg);
+
+		// Keep floating NPC title/bubble, skip logging to chat box
+		if (entity.objecttype === Entity.TYPE_NPC || entity.objecttype === Entity.TYPE_NPC2) {
+			return;
+		}
 
 		// Should not happen
 		if (entity === Session.Entity) {
@@ -1053,6 +1071,33 @@ function onEntityTalk(pkt) {
 		} else if (entity.isAdmin) {
 			type |= ChatBox.TYPE.ADMIN;
 		}
+	}
+
+	ChatBox.addText(pkt.msg, type, ChatBox.FILTER.PUBLIC_CHAT, null, false);
+}
+
+/**
+ * Entity showscript (Overhead text only, no chat log)
+ *
+ * @param {object} pkt - PACKET.ZC.SHOWSCRIPT
+ */
+function onEntityShowScript(pkt) {
+	// Remove "pseudo : |00Dialogue
+	pkt.msg = pkt.msg.replace(/\: \|\d{2}/, ': ');
+
+	const entity = EntityManager.get(pkt.GID);
+
+	if (entity) {
+		// Process item links just in case
+		pkt.msg = pkt.msg.replace(
+			/<ITEMLINK>.*?<\/ITEMLINK>|<ITEML>.*?<\/ITEML>|<ITEM>.*?<\/ITEM>/gi,
+			function (match) {
+				return '<' + DB.getItemNameFromLink(match) + '>';
+			}
+		);
+
+		// Show the overhead bubble only
+		entity.dialog.set(pkt.msg);
 	}
 }
 
@@ -1073,10 +1118,14 @@ function onEntityTalkColor(pkt) {
 	const entity = EntityManager.get(pkt.accountID);
 	if (entity) {
 		entity.dialog.set(pkt.msg);
+
+		// Keep floating NPC bubble, skip logging to chat box
+		if (entity.objecttype === Entity.TYPE_NPC || entity.objecttype === Entity.TYPE_NPC2) {
+			return;
+		}
 	}
 	ChatBox.addText(pkt.msg, ChatBox.TYPE.PUBLIC, ChatBox.FILTER.PUBLIC_CHAT, color);
 }
-
 /**
  * Display entity's name
  *
@@ -3020,7 +3069,7 @@ export default function EntityEngine() {
 	Network.hookPacket(PACKET.ZC.NOTIFY_ACT3, onEntityAction);
 	Network.hookPacket(PACKET.ZC.NOTIFY_ACT_POSITION, onEntityActionPosition);
 	Network.hookPacket(PACKET.ZC.NOTIFY_CHAT, onEntityTalk);
-	Network.hookPacket(PACKET.ZC.SHOWSCRIPT, onEntityTalk);
+	Network.hookPacket(PACKET.ZC.SHOWSCRIPT, onEntityShowScript);
 	Network.hookPacket(PACKET.ZC.NPC_CHAT, onEntityTalkColor);
 	Network.hookPacket(PACKET.ZC.ACK_REQNAME, onEntityIdentity);
 	Network.hookPacket(PACKET.ZC.ACK_REQNAMEALL, onEntityIdentity);
@@ -3062,6 +3111,9 @@ export default function EntityEngine() {
 	Network.hookPacket(PACKET.ZC.FASTMOVE, onEntityFastMove);
 	Network.hookPacket(PACKET.ZC.RESURRECTION, onEntityResurect);
 	Network.hookPacket(PACKET.ZC.EMOTION, onEntityEmotion);
+	if (PACKET.ZC.EMOTION_SUCCESS) {
+		Network.hookPacket(PACKET.ZC.EMOTION_SUCCESS, onEntityEmotionSuccess);
+	}
 	Network.hookPacket(PACKET.ZC.NOTIFY_MONSTER_HP, onEntityLifeUpdate);
 	Network.hookPacket(PACKET.ZC.HP_INFO_TINY, onEntityLifeUpdateTiny);
 	Network.hookPacket(PACKET.ZC.QUEST_NOTIFY_EFFECT, onEntityQuestNotifyEffect);

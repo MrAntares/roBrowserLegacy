@@ -1,12 +1,12 @@
 /**
  * UI/Components/PartyFriends/PartyMemberExternal/PartyMemberExternal.js
  *
- * Floating mini-window for a single party member.
- *
+ * Floating mini-window for a single party member (Desktop + Mobile Touch).
  */
 
 import Client from 'Core/Client.js';
 import DB from 'DB/DBManager.js';
+import Renderer from 'Renderer/Renderer.js';
 import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import 'UI/Elements/Elements.js';
@@ -22,31 +22,37 @@ import Session from 'Engine/SessionStorage.js';
 import WhisperBox from 'UI/Components/WhisperBox/WhisperBox.js';
 import PartyFriends from 'UI/Components/PartyFriends/PartyFriends.js';
 
-/**
- * Create Component
- */
 const PartyMemberExternal = new GUIComponent('PartyMemberExternal', cssText);
 
-/**
- * Helper: query inside shadow root
- */
 function _root(comp) {
 	return comp._shadow || comp._host;
 }
 
-/**
- * Render HTML
- */
 PartyMemberExternal.render = () => htmlText;
 
-/**
- * Initialize the component
- */
 PartyMemberExternal.init = function init() {
 	const self = this;
 	const root = _root(this);
+	const card = root.querySelector('#PartyMemberExternal');
+
+	// One-tap unpin/close button
+	const closeBtn = root.querySelector('.close-mini');
+	if (closeBtn) {
+		const onCloseMini = event => {
+			event.preventDefault();
+			event.stopPropagation();
+			self._closedByUser = true;
+			self.remove();
+		};
+		closeBtn.addEventListener('mousedown', e => e.stopPropagation());
+		closeBtn.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
+		closeBtn.addEventListener('click', onCloseMini);
+	}
 
 	root.addEventListener('mousedown', event => {
+		if (event.target.closest('.close-mini')) {
+			return;
+		}
 		self._lastPos = {
 			top: self._host.offsetTop,
 			left: self._host.offsetLeft
@@ -67,23 +73,102 @@ PartyMemberExternal.init = function init() {
 			return;
 		}
 
-		// Block dragging when UI is locked
 		if (PartyFriendsV1 && PartyFriendsV1.isLocked && PartyFriendsV1.isLocked()) {
 			event.stopImmediatePropagation();
 		}
 	});
+
+	// Mobile touch drag + tap-to-target skill casting
+	if (card) {
+		let touchDragging = false;
+		let touchMoved = false;
+		let startX = 0;
+		let startY = 0;
+		let origLeft = 0;
+		let origTop = 0;
+
+		card.addEventListener('wheel', e => e.stopPropagation(), { passive: true });
+
+		card.addEventListener(
+			'touchstart',
+			event => {
+				event.stopPropagation();
+				if (event.target.closest('.close-mini')) {
+					return;
+				}
+				if (SkillTargetSelection && SkillTargetSelection.__active) {
+					if (self._player && self._player.state === 0) {
+						SkillTargetSelection.intersectEntityId(self._aid);
+					}
+					SkillTargetSelection.remove();
+					if (event.cancelable) event.preventDefault();
+					return;
+				}
+				if (PartyFriendsV1 && PartyFriendsV1.isLocked && PartyFriendsV1.isLocked()) {
+					return;
+				}
+				const pt = event.touches && event.touches[0];
+				if (!pt || !self._host) return;
+
+				const rect = self._host.getBoundingClientRect();
+				self._lastPos = { top: self._host.offsetTop, left: self._host.offsetLeft };
+				touchDragging = true;
+				touchMoved = false;
+				startX = pt.clientX;
+				startY = pt.clientY;
+				origLeft = rect.left;
+				origTop = rect.top;
+			},
+			{ passive: false }
+		);
+
+		card.addEventListener(
+			'touchmove',
+			event => {
+				event.stopPropagation();
+				if (!touchDragging || !self._host) return;
+				const pt = event.touches && event.touches[0];
+				if (!pt) return;
+
+				const dx = pt.clientX - startX;
+				const dy = pt.clientY - startY;
+				if (!touchMoved && Math.hypot(dx, dy) < 6) return;
+				touchMoved = true;
+				if (event.cancelable) event.preventDefault();
+
+				const rect = self._host.getBoundingClientRect();
+				const viewW = Renderer.width || window.innerWidth;
+				const viewH = Renderer.height || window.innerHeight;
+				const nextX = Math.min(Math.max(4, origLeft + dx), Math.max(4, viewW - rect.width - 4));
+				const nextY = Math.min(Math.max(4, origTop + dy), Math.max(4, viewH - rect.height - 4));
+				self._host.style.left = `${Math.round(nextX)}px`;
+				self._host.style.top = `${Math.round(nextY)}px`;
+			},
+			{ passive: false }
+		);
+
+		const finishTouch = event => {
+			event.stopPropagation();
+			if (!touchDragging) return;
+			touchDragging = false;
+			if (touchMoved && PartyMemberExternal.onDragEnd) {
+				PartyMemberExternal.onDragEnd(self);
+			}
+		};
+
+		card.addEventListener('touchend', finishTouch, { passive: true });
+		card.addEventListener('touchcancel', finishTouch, { passive: true });
+	}
 
 	// Right-click context menu
 	root.addEventListener('contextmenu', event => {
 		event.preventDefault();
 		event.stopImmediatePropagation();
 
-		// Prevent camera rotation from sticking
 		if (Camera && Camera.rotate) {
 			Camera.rotate(false);
 		}
 
-		// Block context menu when UI is locked
 		if (PartyFriendsV1 && PartyFriendsV1.isLocked && PartyFriendsV1.isLocked()) {
 			return;
 		}
@@ -95,11 +180,8 @@ PartyMemberExternal.init = function init() {
 		ContextMenu.remove();
 		ContextMenu.append();
 
-		// Send Mail
 		ContextMenu.addElement(DB.getMessage(98), () => {
-			if (!self._player) {
-				return;
-			}
+			if (!self._player) return;
 			if (Rodex) {
 				Rodex.requestOpenWriteRodex(self._player.characterName);
 			}
@@ -108,25 +190,19 @@ PartyMemberExternal.init = function init() {
 		const isMe = self._player && Session && self._player.AID === Session.AID;
 
 		if (isMe) {
-			// Self: Leave party
 			ContextMenu.addElement(DB.getMessage(2055), () => {
 				UIManager.showPromptBox(DB.getMessage(357), 'ok', 'cancel', () => {
-					if (PartyFriends && PartyFriends.onRequestLeave) {
-						PartyFriends.onRequestLeave();
-					} else {
-						const ui = PartyFriends ? PartyFriends : null;
-						if (ui && ui.onRequestLeave) {
-							ui.onRequestLeave();
-						}
+					const pf =
+						(PartyFriends && typeof PartyFriends.getUI === 'function' ? PartyFriends.getUI() : PartyFriends) ||
+						PartyFriendsV1;
+					if (pf && pf.onRequestLeave) {
+						pf.onRequestLeave();
 					}
 				});
 			});
 		} else {
-			// Others: 1:1 Chat
 			ContextMenu.addElement(DB.getMessage(360), () => {
-				if (!self._player) {
-					return;
-				}
+				if (!self._player) return;
 				if (WhisperBox) {
 					WhisperBox.show(self._player.characterName);
 				} else if (ChatBox) {
@@ -141,7 +217,6 @@ PartyMemberExternal.init = function init() {
 			});
 		}
 
-		// Remove small party window
 		ContextMenu.addElement('Remove small party window', () => {
 			self._closedByUser = true;
 			self.remove();
@@ -149,10 +224,10 @@ PartyMemberExternal.init = function init() {
 	});
 
 	this.gridSnap = {
-		width: 147 + 25, // container 147px + 25px gap
-		height: 38 + 10, // container 38px + 10px gap
-		padX: 0, // margin off edge of the screen
-		padY: 4
+		width: 186,
+		height: 52,
+		padX: 10,
+		padY: 6
 	};
 	this.snapDuration = 80;
 	this.draggable();
@@ -163,27 +238,18 @@ PartyMemberExternal.init = function init() {
 		}
 	};
 
-	// Tooltip events
 	const hostEl = this._host;
 	hostEl.addEventListener('mouseenter', onTooltipShow);
 	hostEl.addEventListener('mousemove', onTooltipMove);
 	hostEl.addEventListener('mouseleave', onTooltipHide);
 };
 
-/**
- * Once append to the DOM, start to position the UI
- */
 PartyMemberExternal.onAppend = function onAppend() {
 	if (this._player) {
 		this.update(this._player);
 	}
 };
 
-/**
- * Set the member and update the UI
- * @param {number} AID
- * @param {object} player
- */
 PartyMemberExternal.setMember = function setMember(AID, player) {
 	this._aid = AID;
 	this._player = player;
@@ -192,10 +258,6 @@ PartyMemberExternal.setMember = function setMember(AID, player) {
 	}
 };
 
-/**
- * Update UI with player data
- * @param {object} player
- */
 PartyMemberExternal.update = function update(player) {
 	const root = _root(this);
 	if (!root) return;
@@ -212,16 +274,14 @@ PartyMemberExternal.update = function update(player) {
 	if (nameEl) nameEl.textContent = player.characterName;
 
 	const levelEl = root.querySelector('.level');
-	if (levelEl) levelEl.textContent = `Lv. ${level}`;
+	if (levelEl) levelEl.textContent = `Lv.${level}`;
 
-	// Draw HP if available
 	updateCanvasLife(
 		root,
 		player.life && player.life.display ? player.life.hp : undefined,
 		player.life && player.life.display ? player.life.hp_max : undefined
 	);
 
-	// Job Icon
 	const jobIcon = root.querySelector('.job-icon');
 	const isDead = !!player.isDead;
 	const asset = isDead ? `icon_jobs_${jobID}_die.bmp` : `icon_jobs_${jobID}.bmp`;
@@ -230,7 +290,6 @@ PartyMemberExternal.update = function update(player) {
 		if (jobIcon) jobIcon.style.backgroundImage = `url(${url})`;
 	});
 
-	// Crown
 	const crownEl = root.querySelector('.crown');
 	if (crownEl) {
 		crownEl.style.display = isLeader ? 'block' : 'none';
@@ -241,41 +300,22 @@ PartyMemberExternal.update = function update(player) {
 		});
 	}
 
-	// Tooltip and UI Text
 	const mapDisplay = DB.getMapName(player.mapName || '');
-	const tooltipText = `Lv.${level} ${player.characterName}(${mapDisplay})`;
+	const tooltipText = `Lv.${level} ${player.characterName} (${mapDisplay})`;
 	this._host.dataset.tooltip = tooltipText;
-
-	const memberColor = isOnline ? 'white' : '#adadad';
-	if (nameEl) {
-		nameEl.textContent = player.characterName;
-		nameEl.style.color = memberColor;
-	}
 
 	const mapEl = root.querySelector('.map');
 	if (mapEl) {
 		mapEl.textContent = `(${mapDisplay})`;
-		mapEl.style.color = memberColor;
-	}
-
-	if (levelEl) {
-		levelEl.textContent = `Lv. ${level}`;
-		levelEl.style.color = memberColor;
 	}
 
 	const innerRoot = root.querySelector('#PartyMemberExternal');
 	if (innerRoot) {
-		if (isOnline) {
-			innerRoot.classList.add('online');
-		} else {
-			innerRoot.classList.remove('online');
-		}
+		innerRoot.classList.toggle('online', isOnline);
+		innerRoot.classList.toggle('is-leader', isLeader);
 	}
 };
 
-/**
- * Custom RO-style tooltips (global, outside shadow DOM)
- */
 function onTooltipShow(event) {
 	const text = event.currentTarget.dataset.tooltip;
 	if (text) {
@@ -285,7 +325,7 @@ function onTooltipShow(event) {
 			tooltip.id = 'ro-tooltip-party';
 			tooltip.className = 'ro-tooltip';
 			tooltip.style.cssText =
-				'display:none;position:fixed;background-color:rgba(0,0,0,0.8);text-shadow:1px 1px black;color:white;padding:2px 6px;white-space:nowrap;z-index:20000;border-radius:2px;pointer-events:none;line-height:1.2;font-size:11px;';
+				'display:none;position:fixed;background:rgba(255,255,255,0.97);border:1.5px solid #38bdf8;color:#082f49;padding:4px 8px;white-space:nowrap;z-index:20000;border-radius:6px;pointer-events:none;line-height:1.25;font:600 11px Inter,Segoe UI,sans-serif;box-shadow:0 6px 16px rgba(0,0,0,0.5);';
 			document.body.appendChild(tooltip);
 		}
 		tooltip.textContent = text;
@@ -308,54 +348,39 @@ function onTooltipHide() {
 	}
 }
 
-/**
- * Update HP bar
- * @param {number} hp
- * @param {number} maxhp
- */
 PartyMemberExternal.updateMemberLife = function updateMemberLife(hp, maxhp) {
 	const root = _root(this);
 	if (root) updateCanvasLife(root, hp, maxhp);
 };
 
-/**
- * Helper to update the HP bar on a canvas
- * @param {Element} root
- * @param {number} hp
- * @param {number} maxhp
- */
 function updateCanvasLife(root, hp, maxhp) {
 	const hasLife = hp !== undefined && maxhp !== undefined && maxhp > 0;
-	const lifeRatio = hasLife ? hp / maxhp : 0;
+	const lifeRatio = hasLife ? Math.max(0, Math.min(1, hp / maxhp)) : 0;
 
 	const hpBarContainer = root.querySelector('.hp-bar-container');
 	if (hpBarContainer) hpBarContainer.style.visibility = 'visible';
 
+	const canvas = root.querySelector('canvas');
+	const hpText = root.querySelector('.hp-text');
+
 	if (hasLife) {
-		const canvas = root.querySelector('canvas');
 		if (canvas) {
 			const ctx = canvas.getContext('2d');
-			const width = Math.floor(lifeRatio * 75);
-			canvas.width = 75;
-			canvas.height = 5;
-			ctx.clearRect(0, 0, 75, 5);
-			ctx.fillStyle = lifeRatio <= 0.25 ? '#ef1010' : '#32cd32';
-			ctx.fillRect(0, 0, width, 5);
+			const w = canvas.width || 104;
+			const h = canvas.height || 6;
+			const fillW = Math.floor(lifeRatio * w);
+			ctx.clearRect(0, 0, w, h);
+			ctx.fillStyle = lifeRatio <= 0.25 ? '#ef4444' : lifeRatio <= 0.5 ? '#f59e0b' : '#22c55e';
+			ctx.fillRect(0, 0, fillW, h);
 		}
-		const hpText = root.querySelector('.hp-text');
-		if (hpText) hpText.textContent = `${hp}/${maxhp}`;
+		if (hpText) hpText.textContent = `${Math.round(lifeRatio * 100)}%`;
 	} else {
-		const canvas = root.querySelector('canvas');
 		if (canvas) {
 			const ctx = canvas.getContext('2d');
-			ctx.clearRect(0, 0, 75, 5);
+			ctx.clearRect(0, 0, canvas.width || 104, canvas.height || 6);
 		}
-		const hpText = root.querySelector('.hp-text');
 		if (hpText) hpText.textContent = '';
 	}
 }
 
-/**
- * Exports
- */
 export default UIManager.addComponent(PartyMemberExternal);

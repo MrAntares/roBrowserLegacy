@@ -154,7 +154,8 @@ class FileManager {
 			FileManager.gameFiles.push(grf);
 
 			if (FileManager.onGameFileLoaded) {
-				FileManager.onGameFileLoaded(file.name);
+				const cnt = grf.index ? grf.index.size : 0;
+				FileManager.onGameFileLoaded(`${file.name} (${cnt} files)`);
 			}
 		} catch (e) {
 			if (FileManager.onGameFileError) {
@@ -187,7 +188,15 @@ class FileManager {
 			return req.responseText.split('\n');
 		}
 
-		return Array.from(new Set(FileManager.gameFiles.flatMap(file => file.table.data.match(regex) || [])));
+		return Array.from(
+			new Set(
+				FileManager.gameFiles.flatMap(file =>
+					typeof file.searchRegex === 'function'
+						? file.searchRegex(regex)
+						: (file.table && file.table.data && file.table.data.match(regex)) || []
+				)
+			)
+		);
 	}
 
 	/**

@@ -41,3 +41,54 @@ body {
 	padding-top: 5px;
 	padding-bottom: 2px;
 }
+
+/* =========================================================================
+ * [v6.8.7] Light-Blue & White Theme — Error Screen
+ * ========================================================================= */
+body {
+	background: linear-gradient(165deg, #0ea5e9 0%, #0369a1 50%, #082f49 100%) !important;
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+#error {
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(224, 242, 254, 0.93) 100%) !important;
+	border: 1.5px solid #38bdf8;
+	border-radius: 18px;
+	box-shadow: 0 20px 50px rgba(8, 47, 73, 0.38);
+	color: #082f49 !important;
+	padding: 26px 28px !important;
+	width: min(520px, calc(100vw - 32px)) !important;
+	left: 50% !important;
+	top: 50% !important;
+	margin-left: 0 !important;
+	transform: translate(-50%, -50%);
+}
+#error h1 {
+	color: #0284c7;
+	font-size: 32px !important;
+	line-height: 1.15 !important;
+	margin: 0 0 10px 0;
+	text-shadow: none !important;
+}
+#error p {
+	width: auto !important;
+	color: #0c4a6e;
+	text-shadow: none !important;
+	font-size: 14px !important;
+	line-height: 1.5 !important;
+}
+#error h2 {
+	color: #0369a1 !important;
+	font-weight: 800 !important;
+	margin-top: 16px !important;
+}
+#error .trace {
+	background-color: #f0f9ff !important;
+	border: 1px solid #bae6fd;
+	border-radius: 10px !important;
+	color: #082f49;
+	padding: 10px 12px !important;
+	font-family: monospace;
+	font-size: 12px;
+	max-height: 220px;
+	overflow: auto;
+}

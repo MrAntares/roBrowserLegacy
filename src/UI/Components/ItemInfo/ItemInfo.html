@@ -1,41 +1,68 @@
 <div class="ItemInfo">
-	<div class="container" data-background="basic_interface/collection_bg.bmp">
-		<div class="collection"></div>
-		<div class="preview-action">
-			<button
-				class="btn_mounting"
-				data-background="equip_preview\btn_mounting_normal.bmp"
-				data-down="equip_preview\btn_mounting_press.bmp"
-				data-hover="equip_preview\btn_mounting_over.bmp"
-				type="button"
-				data-text="2922"
-			></button>
+	<div class="container">
+		<div class="titlebar">
+			<div class="title-wrap">
+				<span class="title-dot"></span>
+				<div class="title"></div>
+			</div>
+			<div class="title-actions">
+				<span class="grade-badge"></span>
+				<button class="close" type="button" aria-label="Close">
+					<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+						<path d="M18 6L6 18M6 6l12 12" />
+					</svg>
+				</button>
+			</div>
 		</div>
-		<div class="event_view">
-			<button
-				class="view"
-				data-background="btn_view.bmp"
-				data-down="btn_view_a.bmp"
-				data-hover="btn_view_b.bmp"
-			></button>
-			<span class="overlay_open" data-text="1294">Read</span>
-			<span class="overlay_read" data-text="1295">Auto Read</span>
+
+		<div class="main-body">
+			<div class="art-col">
+				<div class="collection-frame">
+					<div class="collection"></div>
+				</div>
+
+				<div class="preview-action">
+					<button class="btn_mounting" type="button">
+						<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+							<circle cx="12" cy="12" r="3" />
+						</svg>
+						<span class="btn-label" data-text="2922">Preview</span>
+					</button>
+				</div>
+
+				<div class="event_view">
+					<button class="view" type="button">
+						<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<rect x="3" y="3" width="18" height="18" rx="2" />
+							<circle cx="8.5" cy="8.5" r="1.5" />
+							<polyline points="21 15 16 10 5 21" />
+						</svg>
+						<span class="btn-label">Card Art</span>
+					</button>
+					<span class="overlay_open" data-text="1294">Read</span>
+					<span class="overlay_read" data-text="1295">Auto Read</span>
+				</div>
+			</div>
+
+			<div class="desc-col">
+				<div class="description">
+					<div class="description-inner"></div>
+				</div>
+			</div>
 		</div>
-		<div class="title"></div>
-		<button
-			class="close"
-			data-background="basic_interface/sys_close_off.bmp"
-			data-hover="basic_interface/sys_close_on.bmp"
-		></button>
-		<div class="description">
-			<div class="description-inner"></div>
-		</div>
-		<button class="extend" data-background="btn_resize.bmp"></button>
+
+		<button class="extend" type="button" title="Drag to resize" aria-label="Resize">
+			<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+				<path d="M10 3L3 10M10 7L7 10" />
+			</svg>
+		</button>
 	</div>
+
 	<div class="option-container"></div>
+
 	<div class="cardlist">
+		<div class="cardlist-header">Card Slots</div>
 		<div class="border"></div>
 	</div>
 </div>
-
-<div id="moveinfo-tooltip"></div>

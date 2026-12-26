@@ -34,3 +34,13 @@
 	z-index: 100;
 	pointer-events: auto;
 }
+
+/* =========================================================================
+ * [v6.8.7] Light-Blue & White Theme — SkillTargetSelection
+ * ========================================================================= */
+.skill-name,
+.skill-description {
+	border-radius: 8px !important;
+	border: 1.5px solid #38bdf8 !important;
+	box-shadow: 0 6px 16px rgba(8, 47, 73, 0.28);
+}

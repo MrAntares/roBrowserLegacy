@@ -1,8 +1,10 @@
 :host {
+	position: fixed;
 	width: 100%;
 	height: 100%;
 	top: 0;
 	left: 0;
+	z-index: 1025 !important;
 }
 
 #loader {
@@ -14,115 +16,208 @@
 
 #WorldMap {
 	position: fixed;
+	inset: 0;
 	top: 0;
 	left: 0;
-	background: black;
+	background: #090e1a;
 	height: 100%;
 	width: 100%;
+	font-family: 'Inter', 'Segoe UI', sans-serif;
+	color: #082f49;
+	box-sizing: border-box;
 }
 
 #WorldMap .hidden {
 	display: none;
 }
 
+/* =========================================================================
+ * Top Titlebar (Dark-Glass + Gold)
+ * ========================================================================= */
 #WorldMap .titlebar {
-	height: 17px;
-	background-color: white;
-	background-repeat: repeat-x;
-}
-
-#WorldMap .titlebar .base {
-	width: 11px;
-	height: 11px;
-	border: none;
-	background-color: transparent;
+	min-height: 34px;
+	height: 34px;
+	padding: 0 10px;
+	background-color: rgba(252, 254, 255, 0.84) !important;
+	background-image: none !important;
 	background-repeat: no-repeat;
-	vertical-align: middle;
-}
-
-#WorldMap .titlebar .text {
-	text-shadow: 1px 1px white;
-	vertical-align: -2px;
-	white-space: nowrap;
-	/* chrome bug */
-	display: inline-block;
-	width: 60px;
-	height: 13px;
-	font-size: 11px;
-	font-weight: bold;
+	border-bottom: 1px solid rgba(14, 165, 233, 0.60);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	box-sizing: border-box;
 }
 
 #WorldMap .titlebar .left {
-	margin-left: 3px;
-	float: left;
-	height: 17px;
+	margin-left: 0;
+	float: none;
+	height: auto;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
 }
 
 #WorldMap .titlebar .right {
-	float: right;
-	margin-right: 3px;
+	float: none;
+	margin-right: 0;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 11.5px;
+	font-weight: 700;
+	color: #082f49;
+	white-space: nowrap;
 }
 
 #WorldMap .titlebar .clear {
-	clear: both;
+	display: none;
 }
 
-#WorldMap select {
-	height: 17px;
+#WorldMap select,
+#WorldMap #WorldMaps {
+	height: 24px;
+	max-width: 240px;
+	padding: 0 8px;
+	background: rgba(224, 242, 254, 0.82);
+	color: #082f49;
+	border: 1px solid rgba(14, 165, 233, 0.65);
+	border-radius: 6px;
+	font-family: inherit;
+	font-size: 11.5px;
+	font-weight: 600;
+	outline: none;
+	cursor: pointer;
 }
 
-/* V2 */
+#WorldMap select:focus,
+#WorldMap select:hover {
+	border-color: #0ea5e9;
+}
+
+#WorldMap .titlebar .base {
+	width: 24px;
+	height: 24px;
+	border: 1px solid rgba(14, 165, 233, 0.32);
+	border-radius: 6px;
+	background-color: rgba(224, 242, 254, 0.82);
+	background-repeat: no-repeat;
+	background-position: center;
+	vertical-align: middle;
+	cursor: pointer;
+	transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+#WorldMap .titlebar .base:hover {
+	border-color: #0ea5e9;
+	background-color: rgba(224, 242, 254, 0.82);
+}
+
+#WorldMap .titlebar .text {
+	text-shadow:none;
+	vertical-align: middle;
+	white-space: nowrap;
+	display: inline-block;
+	width: auto;
+	height: auto;
+	font-size: 11.5px;
+	font-weight: 700;
+	color: #0369a1;
+}
+
+#WorldMap .showlvl {
+	width: 18px !important;
+	height: 18px !important;
+	padding: 0;
+	border: 1px solid rgba(14, 165, 233, 0.70) !important;
+	border-radius: 4px !important;
+	background-color: rgba(252, 254, 255, 0.84) !important;
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: 12px 12px;
+}
+
+#WorldMap .titlebar .close:hover {
+	background-color: #ef4444 !important;
+	border-color: #ef4444 !important;
+}
+
+/* =========================================================================
+ * Map Container & Sections
+ * ========================================================================= */
 #WorldMap .worldmap {
 	box-sizing: border-box;
 	display: grid;
 	justify-content: center;
+	align-content: start;
 	overflow: auto;
+	-webkit-overflow-scrolling: touch;
 }
 
 #WorldMap .worldmap * {
 	box-sizing: border-box;
 }
 
-#WorldMap .border,
-#WorldMap .map,
-#WorldMap .content,
-#WorldMap .worldmap,
-#WorldMap .map-view {
+#WorldMap .border {
+	width: 100%;
 	height: 100%;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+}
+
+#WorldMap .map {
+	flex: 1 1 auto;
+	width: 100% !important;
+	height: calc(100% - 34px) !important;
+	min-height: 0;
+	overflow: hidden !important;
+}
+
+#WorldMap .content,
+#WorldMap .worldmap {
+	width: 100% !important;
+	height: 100% !important;
+	overflow: auto !important;
 }
 
 #WorldMap .worldmap .map-view {
-	position: relative;
-	background-repeat: no-repeat;
-	background-size: contain;
+	position: relative !important;
+	background-repeat: no-repeat !important;
+	background-position: left top !important;
+	background-size: contain !important;
 }
 
 #WorldMap .worldmap .section {
 	position: absolute;
-	border: 0px;
-	border-radius: 4px;
-	background-color: rgba(0, 0, 0, 0);
+	border: 0;
+	border-radius: 6px;
+	background-color: transparent;
 	cursor: pointer;
 	overflow: visible;
+	transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
 #WorldMap .worldmap .section:hover,
 #WorldMap .worldmap .section.allmapvisible,
 #WorldMap .worldmap .section.currentmap,
 #WorldMap .worldmap .section.membersonmap {
-	border: 1px solid #dddddd7a;
+	border: 1px solid rgba(14, 165, 233, 0.87);
 }
 
 #WorldMap .worldmap .section:hover {
-	background-color: rgba(0, 128, 255, 0.5);
+	background-color: rgba(14, 165, 233, 0.24);
 }
 
 #WorldMap .worldmap .section.membersonmap:not(.currentmap) {
-	background-color: rgba(128, 255, 0, 0.5);
+	background-color: rgba(74, 222, 128, 0.28);
+	border-color: rgba(74, 222, 128, 0.85);
 }
 
 #WorldMap .worldmap .section.currentmap {
-	background-color: rgba(255, 128, 0, 0.5);
+	background-color: rgba(14, 165, 233, 0.26);
+	border-color: #0ea5e9;
 }
 
 #WorldMap .worldmap .section .mapname {
@@ -136,13 +231,9 @@
 	left: 50%;
 	transform: translate(-50%, 0);
 	height: 11px;
-	color: white;
-	font-weight: bold;
-	text-shadow:
-		-1px -1px 0 #000,
-		1px -1px 0 #000,
-		-1px 1px 0 #000,
-		1px 1px 0 #000;
+	color: #082f49;
+	font-weight: 700;
+	text-shadow:none;
 	text-wrap: nowrap;
 	text-align: center;
 }
@@ -157,41 +248,35 @@
 	bottom: 3px;
 	left: 50%;
 	transform: translate(-50%, 0);
-	height: 10px;
-	color: white;
-	text-shadow:
-		-1px -1px 0 #000,
-		1px -1px 0 #000,
-		-1px 1px 0 #000,
-		1px 1px 0 #000;
+	padding: 1px 5px;
+	border-radius: 4px;
+	background: rgba(252, 254, 255, 0.84);
+	border: 1px solid rgba(14, 165, 233, 0.60);
+	color: #082f49;
+	font-size: 10px;
+	text-shadow:none;
 	text-align: center;
+	white-space: nowrap;
 }
 
 #WorldMap .worldmap .airplane {
 	position: absolute;
 	width: 32px;
 	height: 32px;
-	top: 0px;
-	left: 0px;
+	top: 0;
+	left: 0;
 	transform: rotate(75deg);
 	background-repeat: no-repeat;
 	background-size: cover;
 }
 
-#WorldMap .showlvl {
-	width: 10px;
-	height: 12px;
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
-}
-
 #WorldMap .worldmap .section .monster-level-range {
 	display: block;
 	white-space: nowrap;
-	color: white;
+	color: #0369a1;
 	font-size: 10px;
-	line-height: 1.2;
+	font-weight: 700;
+	line-height: 1.25;
 	text-align: center;
 }
 
@@ -206,16 +291,16 @@
 	width: max-content;
 	height: 18px;
 	aspect-ratio: 1;
-	padding: 1px 3px;
-	border: 1px solid rgba(255, 225, 78, 0.92);
-	border-radius: 2px;
-	background: rgba(39, 28, 5, 0.86);
-	color: #ffe84f;
+	padding: 1px 4px;
+	border: 1px solid rgba(14, 165, 233, 0.88);
+	border-radius: 4px;
+	background: rgba(252, 254, 255, 0.84);
+	color: #0369a1;
 	font-size: 10px;
-	font-weight: bold;
+	font-weight: 800;
 	line-height: 1;
-	text-shadow: 0 1px 1px #000;
-	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+	text-shadow:none;
+	box-shadow: 0 2px 6px rgba(8, 47, 73, 0.20);
 }
 
 #WorldMap .worldmap.show-lvls .section .monster-count-badge {
@@ -229,14 +314,11 @@
 
 #WorldMap .worldmap .section .recommended-level-badge {
 	display: none;
-	border: 1px solid #ffe14e;
-	color: white;
+	border: 1px solid rgba(14, 165, 233, 0.88);
+	color: #0369a1;
 }
 
-#WorldMap .worldmap.show-lvls .section .recommended-level-badge {
-	display: flex;
-}
-
+#WorldMap .worldmap.show-lvls .section .recommended-level-badge,
 #WorldMap .worldmap.show-lvls .section.is-dungeon .recommended-level-badge,
 #WorldMap .worldmap.show-lvls .section.is-dungeon-stacked .recommended-level-badge {
 	display: flex;
@@ -256,59 +338,39 @@
 	white-space: nowrap;
 	width: max-content;
 	max-width: none;
-	padding: 2px 5px;
-	border: 1px solid rgba(178, 45, 35, 0.9);
-	border-radius: 1px;
-	background-color: rgba(139, 37, 29, 0.9);
-	color: white;
-	font-weight: bold;
-	text-shadow:
-		-1px -1px 0 #000,
-		1px -1px 0 #000,
-		-1px 1px 0 #000,
-		1px 1px 0 #000;
+	padding: 2px 6px;
+	border: 1px solid rgba(14, 165, 233, 0.70);
+	border-radius: 5px;
+	background-color: rgba(252, 254, 255, 0.84);
+	color: #082f49;
+	font-size: 10.5px;
+	font-weight: 700;
+	text-shadow:none;
 	text-wrap: nowrap;
 	text-align: center;
 }
 
-#WorldMap .worldmap.show-lvls .section:not(.is-dungeon):not(.is-dungeon-stacked) .displayname {
-	display: block;
-}
-
+#WorldMap .worldmap.show-lvls .section:not(.is-dungeon):not(.is-dungeon-stacked) .displayname,
 #WorldMap .worldmap .section.currentmap .displayname {
 	display: block;
 	position: absolute;
 	top: 3px;
 	left: 50%;
 	transform: translate(-50%, 0);
-	height: 11px;
-	color: white;
-	font-weight: bold;
-	text-shadow:
-		-1px -1px 0 #000,
-		1px -1px 0 #000,
-		-1px 1px 0 #000,
-		1px 1px 0 #000;
+	padding: 2px 6px;
+	border-radius: 5px;
+	background-color: rgba(252, 254, 255, 0.84);
+	border: 1px solid rgba(14, 165, 233, 0.60);
+	color: #082f49;
+	font-size: 10.5px;
+	font-weight: 700;
+	text-shadow:none;
 	text-wrap: nowrap;
 	text-align: center;
 }
 
 #WorldMap .worldmap.show-lvls .section:not(.currentmap):not(.is-dungeon):not(.is-dungeon-stacked) .mapname {
-	display: block;
-	position: absolute;
-	top: 3px;
-	left: 50%;
-	transform: translate(-50%, 0);
-	height: 11px;
-	color: white;
-	font-weight: bold;
-	text-shadow:
-		-1px -1px 0 #000,
-		1px -1px 0 #000,
-		-1px 1px 0 #000,
-		1px 1px 0 #000;
-	text-wrap: nowrap;
-	text-align: center;
+	display: none !important;
 }
 
 #WorldMap .worldmap .section.is-dungeon {
@@ -316,7 +378,9 @@
 	border-color: transparent !important;
 }
 
-/* Desktop-client service routes. The full layer only exists while an eligible town is hovered. */
+/* =========================================================================
+ * Service Routes (Kafra & Airship Overlays)
+ * ========================================================================= */
 #WorldMap .worldmap-service-overlay,
 #WorldMap .worldmap-service-overlay * {
 	pointer-events: none;
@@ -348,12 +412,12 @@
 }
 
 #WorldMap .service-route-arrow-shadow {
-	stroke: rgba(43, 29, 0, 0.72);
+	stroke: rgba(15, 23, 42, 0.85);
 	stroke-width: 7;
 }
 
 #WorldMap .service-route-arrow {
-	stroke: rgba(255, 238, 72, 0.58);
+	stroke: rgba(3, 105, 161, 0.78);
 	stroke-width: 6.8;
 	stroke-linecap: round;
 	stroke-dasharray: 1;
@@ -361,31 +425,31 @@
 }
 
 #WorldMap .service-route-traveller {
-	fill: rgba(255, 238, 72, 0.72);
-	stroke: rgba(64, 41, 0, 0.62);
-	stroke-width: 1;
+	fill: #0369a1;
+	stroke: #0f172a;
+	stroke-width: 1.2;
 	paint-order: stroke fill;
-	filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.75));
+	filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
 }
 
 #WorldMap .service-airship-line-shadow {
-	stroke: rgba(27, 8, 17, 0.78);
+	stroke: rgba(15, 23, 42, 0.85);
 	stroke-width: 5;
 }
 
 #WorldMap .service-airship-line {
-	stroke: rgba(157, 42, 82, 0.96);
+	stroke: rgba(3, 105, 161, 0.95);
 	stroke-width: 2.5;
 	stroke-linecap: round;
 	stroke-linejoin: round;
 }
 
 #WorldMap .service-airplane {
-	filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.9)) saturate(1.15);
+	filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.9)) saturate(1.15);
 }
 
 #WorldMap .service-airplane-smoke-puff {
-	fill: rgba(233, 238, 241, 0.72);
+	fill: rgba(8, 47, 73, 0.75);
 	transform-box: fill-box;
 	transform-origin: center;
 	animation: worldmap-airplane-smoke 0.9s ease-out var(--smoke-delay, 0s) infinite;
@@ -413,7 +477,7 @@
 	width: 64px;
 	height: 64px;
 	image-rendering: pixelated;
-	filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.86));
+	filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.88));
 	transform: scale(1.2);
 	transform-origin: center bottom;
 }
@@ -427,27 +491,27 @@
 	position: absolute;
 	transform: translateX(-50%);
 	z-index: 4;
-	padding: 2px 7px;
-	border: 1px solid rgba(79, 52, 0, 0.85);
-	border-radius: 2px;
-	background: rgba(37, 26, 4, 0.84);
-	color: #ffe65a;
+	padding: 2px 8px;
+	border: 1px solid rgba(14, 165, 233, 0.88);
+	border-radius: 6px;
+	background: rgba(252, 254, 255, 0.84);
+	color: #0369a1;
 	font-size: 11px;
-	font-weight: bold;
-	line-height: 1.2;
+	font-weight: 700;
+	line-height: 1.25;
 	white-space: nowrap;
-	text-shadow: 0 1px 1px #000;
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+	text-shadow:none;
+	box-shadow: 0 4px 12px rgba(8, 47, 73, 0.23);
 }
 
 #WorldMap .section.service-origin-highlight,
 #WorldMap .section.service-destination-highlight {
 	z-index: 2;
-	border: 2px solid rgba(255, 238, 70, 0.96) !important;
-	background-color: rgba(255, 220, 0, 0.18) !important;
+	border: 2px solid #0ea5e9 !important;
+	background-color: rgba(14, 165, 233, 0.20) !important;
 	box-shadow:
-		0 0 0 1px rgba(42, 26, 0, 0.8),
-		0 0 9px rgba(255, 222, 31, 0.78);
+		0 0 0 1px rgba(8, 47, 73, 0.24),
+		0 0 12px rgba(14, 165, 233, 0.42);
 }
 
 #WorldMap .worldmap .section.service-destination-highlight .displayname {
@@ -469,20 +533,24 @@
 #WorldMap .worldmap .connector-line {
 	position: absolute;
 	height: 1px;
-	background-color: rgba(255, 0, 0, 0.5);
+	background-color: rgba(14, 165, 233, 0.26);
 	pointer-events: none;
 }
 
+/* =========================================================================
+ * Tooltip & Monster List Panel (Dark-Glass + Gold)
+ * ========================================================================= */
 #WorldMap #map-tooltip {
 	position: fixed;
 	z-index: 100;
 	pointer-events: none;
-	padding: 5px;
+	padding: 8px;
 	align-items: stretch;
-	gap: 5px;
-	background-color: rgba(0, 0, 0, 0.85);
-	border: 1px solid #666;
-	border-radius: 4px;
+	gap: 8px;
+	background-color: rgba(252, 254, 255, 0.84);
+	border: 1.5px solid rgba(14, 165, 233, 0.80);
+	border-radius: 10px;
+	box-shadow: 0 12px 28px rgba(8, 47, 73, 0.23);
 	box-sizing: border-box;
 }
 
@@ -494,51 +562,43 @@
 #WorldMap #map-tooltip .tooltip-img {
 	width: 150px;
 	height: 150px;
-	background-color: #111;
+	background-color: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.28);
+	border-radius: 6px;
 	background-size: cover;
 	background-position: center;
 }
 
 #WorldMap #map-tooltip .tooltip-mapname {
-	color: gold;
-	font-weight: bold;
+	color: #0369a1;
+	font-weight: 800;
 	text-align: center;
 	font-size: 12px;
-	padding: 3px 0 0;
-	text-shadow:
-		-1px -1px 0 #000,
-		1px -1px 0 #000,
-		-1px 1px 0 #000,
-		1px 1px 0 #000;
+	padding: 5px 2px 0;
+	text-shadow:none;
 }
 
 #WorldMap #map-tooltip .tooltip-mapid {
-	color: white;
+	color: #0c4a6e;
 	text-align: center;
 	font-size: 11px;
-	padding: 2px 0;
-	text-shadow:
-		-1px -1px 0 #000,
-		1px -1px 0 #000,
-		-1px 1px 0 #000,
-		1px 1px 0 #000;
+	padding: 2px 0 0;
+	text-shadow:none;
 }
 
 #WorldMap #map-tooltip .tooltip-monsters {
 	display: none;
-	flex: 0 0 190px;
-	width: 190px;
+	flex: 0 0 196px;
+	width: 196px;
 	min-height: 178px;
 	max-height: 260px;
 	box-sizing: border-box;
 	flex-direction: column;
 	overflow: hidden;
-	color: #eef8ff;
-	background: linear-gradient(180deg, rgba(22, 75, 137, 0.98), rgba(7, 31, 73, 0.98));
-	border: 1px solid #82b9ef;
-	box-shadow:
-		inset 0 0 0 1px rgba(2, 20, 54, 0.9),
-		inset 0 0 12px rgba(77, 164, 255, 0.2);
+	border-radius: 6px;
+	color: #082f49;
+	background: rgba(252, 254, 255, 0.84);
+	border: 1px solid rgba(14, 165, 233, 0.60);
 }
 
 #WorldMap #map-tooltip.show-monster-list .tooltip-monsters {
@@ -547,29 +607,28 @@
 
 #WorldMap #map-tooltip .tooltip-monster-header {
 	display: flex;
-	flex: 0 0 21px;
+	flex: 0 0 24px;
 	align-items: center;
 	justify-content: space-between;
 	box-sizing: border-box;
-	padding: 2px 6px;
-	color: #fff5b8;
+	padding: 4px 8px;
+	color: #0369a1;
 	font-size: 11px;
-	font-weight: bold;
-	background: linear-gradient(180deg, rgba(59, 130, 201, 0.95), rgba(21, 70, 128, 0.95));
-	border-bottom: 1px solid rgba(154, 208, 255, 0.8);
-	text-shadow: 1px 1px 0 #071a32;
+	font-weight: 800;
+	background: rgba(224, 242, 254, 0.82);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.50);
 }
 
 #WorldMap #map-tooltip .tooltip-monster-count {
-	color: #d7efff;
-	font-weight: normal;
+	color: #0c4a6e;
+	font-weight: 600;
 }
 
 #WorldMap #map-tooltip .tooltip-monster-list {
 	flex: 1 1 auto;
 	min-height: 0;
 	overflow-y: auto;
-	scrollbar-color: #70a9df #102d55;
+	scrollbar-color: rgba(14, 165, 233, 0.65) transparent;
 	scrollbar-width: thin;
 }
 
@@ -578,17 +637,16 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 6px;
-	min-height: 18px;
+	min-height: 20px;
 	box-sizing: border-box;
-	padding: 2px 5px;
+	padding: 3px 8px;
 	font-size: 11px;
 	line-height: 14px;
-	border-bottom: 1px solid rgba(132, 189, 239, 0.2);
-	text-shadow: 1px 1px 0 #071426;
+	border-bottom: 1px solid rgba(14, 165, 233, 0.26);
 }
 
 #WorldMap #map-tooltip .tooltip-monster-row:nth-child(even) {
-	background-color: rgba(100, 177, 242, 0.09);
+	background-color: rgba(224, 242, 254, 0.82);
 }
 
 #WorldMap #map-tooltip .tooltip-monster-name {
@@ -600,18 +658,21 @@
 
 #WorldMap #map-tooltip .tooltip-monster-amount {
 	flex: 0 0 auto;
-	color: #9ed7ff;
+	color: #0369a1;
+	font-weight: 700;
 }
 
 #WorldMap #map-tooltip .tooltip-monster-empty {
 	padding: 12px 6px;
-	color: #bdd8ee;
+	color: #3b6380;
 	font-size: 11px;
 	font-style: italic;
 	text-align: center;
 }
 
-/* Official-style blue navigation route overlay on the large world map */
+/* =========================================================================
+ * Navigation Route Overlays (Preserved Layers & Official BMP Variables)
+ * ========================================================================= */
 #WorldMap .worldmap .navigation-route-overlay {
 	position: absolute;
 	inset: 0;
@@ -634,13 +695,13 @@
 }
 
 #WorldMap .worldmap .navigation-route-start {
-	fill: rgba(255, 220, 60, 0.24);
-	stroke: rgba(255, 255, 160, 0.95);
+	fill: rgba(3, 105, 161, 0.75);
+	stroke: #0369a1;
 }
 
 #WorldMap .worldmap .navigation-route-destination {
 	fill: rgba(48, 170, 255, 0.33);
-	stroke: rgba(230, 255, 255, 0.98);
+	stroke: rgba(8, 47, 73, 0.95);
 	stroke-width: 3;
 }
 
@@ -652,12 +713,12 @@
 }
 
 #WorldMap .worldmap .navigation-route-line-shadow {
-	stroke: rgba(0, 60, 130, 0.55);
+	stroke: rgba(15, 23, 42, 0.65);
 	stroke-width: 22;
 }
 
 #WorldMap .worldmap .navigation-route-line {
-	stroke: rgba(130, 230, 255, 0.55);
+	stroke: rgba(3, 105, 161, 0.75);
 	stroke-width: 13;
 }
 
@@ -668,49 +729,11 @@
 }
 
 #WorldMap .worldmap .navigation-route-node-destination {
-	fill: rgba(255, 255, 255, 0.98);
+	fill: rgba(8, 47, 73, 0.95);
 	stroke: rgba(0, 150, 255, 1);
 	stroke-width: 4;
 }
 
-/* Official-like full-screen world map: no black margins on widescreen. */
-#WorldMap .border {
-	width: 100%;
-	height: 100%;
-	overflow: hidden;
-}
-
-#WorldMap .map {
-	width: 100%;
-	height: calc(100% - 17px) !important;
-	overflow: hidden;
-}
-
-#WorldMap .content,
-#WorldMap .worldmap {
-	width: 100%;
-	height: 100% !important;
-	overflow: hidden;
-}
-
-#WorldMap .worldmap {
-	display: block;
-	justify-content: initial;
-}
-
-#WorldMap .worldmap .map-view {
-	position: relative;
-	width: 100%;
-	height: 100%;
-	background-size: 100% 100%;
-	background-position: left top;
-	background-repeat: no-repeat;
-}
-
-/* v21: official-style world map navigation route.
- * The official client shows translucent route grid tiles plus an End/check
- * marker, not the previous custom blue nodes/circles.
- */
 #WorldMap .worldmap .navigation-route-overlay.official-route-style {
 	position: absolute;
 	inset: 0;
@@ -816,11 +839,7 @@
 	font-weight: bold;
 	font-family: Arial, sans-serif;
 	color: #8edcff;
-	text-shadow:
-		-1px -1px 0 rgba(0, 0, 0, 0.95),
-		1px -1px 0 rgba(0, 0, 0, 0.95),
-		-1px 1px 0 rgba(0, 0, 0, 0.95),
-		1px 1px 0 rgba(0, 0, 0, 0.95);
+	text-shadow:none;
 }
 
 #WorldMap .worldmap .official-route-style .navigation-route-end-check {
@@ -867,7 +886,6 @@
 	box-shadow: none;
 }
 
-/* v22: use official worldview_interface BMPs for the world-map navigation route. */
 #WorldMap .worldmap .official-route-style .navigation-route-runline-layer {
 	position: absolute;
 	inset: 0;
@@ -987,9 +1005,6 @@
 	height: 48px;
 }
 
-/* v23: official route correction.
- * Use route grid tiles + blue road line only. Do not repeat the MOB/NPC
- * search BMPs or wv_runline chevrons along every world-map segment. */
 #WorldMap .worldmap .official-route-style .navigation-route-runline-layer,
 #WorldMap .worldmap .official-route-style .navigation-route-runline-segment {
 	display: none !important;
@@ -998,7 +1013,7 @@
 #WorldMap .worldmap .official-route-style .navigation-route-cell,
 #WorldMap .worldmap .official-route-style .navigation-route-cell.route-map,
 #WorldMap .worldmap .official-route-style .navigation-route-cell.route-mobnpc,
-#WorldMap .worldmap .official-route-style .navigation-route-cell.route-end,
+#WorldMap .worldmap .official-route-style .navigation-route-cell.route-dungeon,
 #WorldMap .worldmap .official-route-style .navigation-route-cell.route-start {
 	background-color: transparent !important;
 	background-image: var(--world-route-cell-icon, none) !important;
@@ -1057,11 +1072,7 @@
 	line-height: 13px !important;
 	font-weight: bold !important;
 	color: #92e6ff !important;
-	text-shadow:
-		-1px -1px 0 rgba(0, 0, 0, 0.95),
-		1px -1px 0 rgba(0, 0, 0, 0.95),
-		-1px 1px 0 rgba(0, 0, 0, 0.95),
-		1px 1px 0 rgba(0, 0, 0, 0.95) !important;
+	text-shadow:none;
 }
 
 #WorldMap .worldmap .official-route-style .navigation-route-end-check,
@@ -1077,33 +1088,6 @@
 	background-size: contain !important;
 	transform: none !important;
 	box-shadow: none !important;
-}
-
-/* v24: restore official aspect ratio, destination-only check, and monster-density icons */
-#WorldMap .map {
-	width: 100% !important;
-	height: calc(100% - 17px) !important;
-	overflow: hidden !important;
-}
-
-#WorldMap .content,
-#WorldMap .worldmap {
-	width: 100% !important;
-	height: 100% !important;
-	overflow: auto !important;
-}
-
-#WorldMap .worldmap {
-	display: grid !important;
-	justify-content: center !important;
-	align-content: start !important;
-}
-
-#WorldMap .worldmap .map-view {
-	position: relative !important;
-	background-size: contain !important;
-	background-position: left top !important;
-	background-repeat: no-repeat !important;
 }
 
 #WorldMap .worldmap .official-route-style .navigation-route-cell,
@@ -1179,7 +1163,6 @@
 	background-image: var(--world-monster-density-5-icon, none);
 }
 
-/* v25: official search MOB markers and smaller destination end icon */
 #WorldMap .worldmap .official-route-style .navigation-monster-density-marker {
 	background-repeat: no-repeat !important;
 	background-position: center center !important;
@@ -1215,9 +1198,6 @@
 	transform: none !important;
 }
 
-/* v26: correct official World View markers and clear MOB-search overlays cleanly.
- * The start/current tile shows the face/check/sword marker.  The destination
- * tile shows only the small wv_end.bmp icon in the upper-left corner. */
 #WorldMap .worldmap .official-route-style .navigation-route-marker-layer {
 	z-index: 8 !important;
 	pointer-events: none !important;
@@ -1267,10 +1247,6 @@
 	transform: none !important;
 }
 
-/* v27: use official worldview tile/icon BMPs.
- * The road-icon selector background is no longer requested in Navigation.
- * Route tiles use wv_select.bmp, the current tile uses wv_face1.bmp, and the
- * destination tile uses only the small wv_end.bmp icon. */
 #WorldMap .worldmap .official-route-style .navigation-route-cell,
 #WorldMap .worldmap .official-route-style .navigation-route-cell.route-map,
 #WorldMap .worldmap .official-route-style .navigation-route-cell.route-mobnpc,
@@ -1335,7 +1311,6 @@
 	display: none !important;
 }
 
-/* v28: show official NPC world-map search marker */
 #WorldMap .worldmap .official-route-style .navigation-npc-search-layer {
 	position: absolute;
 	inset: 0;
@@ -1354,10 +1329,6 @@
 	filter: none;
 }
 
-/* v29: final official marker placement.
- * Regular route cells must not show the red check; only the current tile shows
- * the centered wv_face1.bmp sword/check marker.  Destination shows only the
- * small wv_end.bmp icon in the upper-left. */
 #WorldMap .worldmap .official-route-style .navigation-route-cell,
 #WorldMap .worldmap .official-route-style .navigation-route-cell.route-map,
 #WorldMap .worldmap .official-route-style .navigation-route-cell.route-mobnpc,
@@ -1466,11 +1437,6 @@
 	filter: none !important;
 }
 
-/* v29: official-looking translucent blue route tiles.
- * Do not use wv_dunselect.bmp as the background for every route cell.
- * The path tiles should be simple semi-transparent blue blocks like the
- * official screenshot, while the current/start and destination markers stay
- * as separate icons on top. */
 #WorldMap .worldmap .official-route-style .navigation-route-cell,
 #WorldMap .worldmap .official-route-style .navigation-route-cell.route-map,
 #WorldMap .worldmap .official-route-style .navigation-route-cell.route-mobnpc,
@@ -1495,9 +1461,6 @@
 	z-index: 9 !important;
 }
 
-/* v30: destination-only selected-tile check marker.
- * Use wv_select.bmp as the destination check marker and place it in the
- * lower-left of the destination tile. Do not show checks on route path tiles. */
 #WorldMap .worldmap .official-route-style .navigation-route-end-check,
 #WorldMap .worldmap .official-route-style.has-end-icon .navigation-route-end-check {
 	display: block !important;
@@ -1525,4 +1488,299 @@
 	.navigation-route-cell
 	.navigation-route-end-check {
 	display: none !important;
+}
+
+/* =========================================================================
+ * Responsive Adjustments (PC Compact, Mobile Portrait & Mobile Landscape)
+ * ========================================================================= */
+@media (min-width: 1024px) {
+	#WorldMap .titlebar {
+		padding: 0 14px;
+	}
+
+	#WorldMap #map-tooltip .tooltip-monsters {
+		max-height: 240px;
+	}
+}
+
+@media (max-width: 820px) and (orientation: portrait) {
+	#WorldMap .titlebar {
+		height: auto;
+		min-height: 38px;
+		padding: 6px 8px;
+		flex-wrap: wrap;
+	}
+
+	#WorldMap select,
+	#WorldMap #WorldMaps {
+		max-width: 165px;
+		height: 28px;
+		font-size: 11px;
+	}
+
+	#WorldMap .titlebar .text {
+		display: none;
+	}
+
+	#WorldMap .titlebar .base {
+		width: 28px;
+		height: 28px;
+	}
+
+	#WorldMap .map {
+		height: calc(100% - 42px) !important;
+	}
+
+	#WorldMap #map-tooltip {
+		max-width: calc(100vw - 16px);
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	#WorldMap #map-tooltip .tooltip-map-details,
+	#WorldMap #map-tooltip .tooltip-img {
+		width: 110px;
+		height: 110px;
+		flex: 0 0 auto;
+	}
+
+	#WorldMap #map-tooltip .tooltip-monsters {
+		width: 100%;
+		min-height: 110px;
+		max-height: 150px;
+	}
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+	#WorldMap .titlebar {
+		height: 30px;
+		min-height: 30px;
+		padding: 0 8px;
+	}
+
+	#WorldMap select,
+	#WorldMap #WorldMaps {
+		height: 22px;
+		max-width: 180px;
+		font-size: 11px;
+	}
+
+	#WorldMap .titlebar .text {
+		font-size: 10.5px;
+	}
+
+	#WorldMap .titlebar .base {
+		width: 22px;
+		height: 22px;
+	}
+
+	#WorldMap .map {
+		height: calc(100% - 30px) !important;
+	}
+}
+/* =========================================================================
+ * Mobile Label Scaling & Safe-Area Header Fix
+ * ========================================================================= */
+#WorldMap .titlebar {
+	padding-left: max(10px, env(safe-area-inset-left));
+	padding-right: max(10px, env(safe-area-inset-right));
+}
+
+@media (max-width: 1024px), (max-height: 600px) {
+	#WorldMap .worldmap .section.is-dungeon .displayname,
+	#WorldMap .worldmap.show-lvls .section:not(.is-dungeon):not(.is-dungeon-stacked) .displayname,
+	#WorldMap .worldmap .section.currentmap .displayname {
+		padding: 1px 4px;
+		font-size: 9px;
+		line-height: 1.15;
+		border-radius: 4px;
+		transform: translate(-50%, 0) scale(var(--wm-label-scale, 0.7));
+		transform-origin: top center;
+	}
+
+	#WorldMap .worldmap .section .monster-level-range {
+		font-size: 8.5px;
+		line-height: 1.15;
+	}
+
+	#WorldMap .worldmap .section.allmapvisible .mapid {
+		font-size: 8.5px;
+		padding: 1px 4px;
+		transform: translate(-50%, 0) scale(var(--wm-label-scale, 0.72));
+		transform-origin: bottom center;
+	}
+
+	#WorldMap .worldmap .section .monster-count-badge {
+		transform: scale(var(--wm-label-scale, 0.75));
+		transform-origin: bottom right;
+	}
+
+	/* Keep field names hidden on small screens when Mob is checked so badges stay readable */
+	#WorldMap .worldmap.show-lvls .section:not(.is-dungeon):not(.is-dungeon-stacked):not(.currentmap) .displayname {
+		display: none;
+	}
+}
+/* Crisp high-contrast Close button on WorldMap titlebar */
+#WorldMap .titlebar .close {
+	position: relative !important;
+	min-width: 28px !important;
+	min-height: 28px !important;
+	width: 28px !important;
+	height: 28px !important;
+	background-image: none !important;
+	background-color: rgba(239, 68, 68, 0.14) !important;
+	border: 1px solid rgba(220, 38, 38, 0.55) !important;
+	color: #dc2626 !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	font-size: 16px !important;
+	font-weight: 800 !important;
+	line-height: 1 !important;
+}
+#WorldMap .titlebar .close::after {
+	content: '\00d7';
+	line-height: 1;
+}
+#WorldMap .titlebar .close:hover,
+#WorldMap .titlebar .close:active {
+	background-color: #ef4444 !important;
+	border-color: #dc2626 !important;
+	color: #ffffff !important;
+}
+
+/* =========================================================================
+ * v5 WorldMap: 16:9 Compatible Viewport, Smooth Zoom/Pan & Loader
+ * ========================================================================= */
+#WorldMap .wm-zoom-group {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	padding: 1px 3px;
+	background: rgba(224, 242, 254, 0.90);
+	border: 1px solid rgba(14, 165, 233, 0.55);
+	border-radius: 7px;
+}
+
+#WorldMap .wm-zoom-btn {
+	appearance: none;
+	-webkit-appearance: none;
+	min-width: 22px;
+	height: 22px;
+	padding: 0 5px;
+	border-radius: 5px;
+	border: 1px solid rgba(14, 165, 233, 0.45);
+	background: #ffffff;
+	color: #0369a1;
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 800;
+	line-height: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+#WorldMap .wm-zoom-btn.wm-zoom-reset {
+	font-size: 10px;
+	padding: 0 5px;
+}
+
+#WorldMap .wm-zoom-btn:hover,
+#WorldMap .wm-zoom-btn:active {
+	background: #0284c7;
+	border-color: #0284c7;
+	color: #ffffff;
+}
+
+#WorldMap .wm-zoom-label {
+	min-width: 34px;
+	text-align: center;
+	font-size: 10.5px;
+	font-weight: 800;
+	color: #082f49;
+	font-variant-numeric: tabular-nums;
+	user-select: none;
+}
+
+#WorldMap .map {
+	position: relative !important;
+	flex: 1 1 auto !important;
+	width: 100% !important;
+	height: calc(100% - 34px) !important;
+	min-height: 0 !important;
+	overflow: hidden !important;
+	background: #090e1a !important;
+	touch-action: none !important;
+}
+
+#WorldMap .map .content,
+#WorldMap .map .worldmap {
+	position: relative !important;
+	width: 100% !important;
+	height: 100% !important;
+	overflow: hidden !important;
+	display: block !important;
+	touch-action: none !important;
+	user-select: none !important;
+	-webkit-user-select: none !important;
+}
+
+#WorldMap .worldmap .map-view {
+	position: absolute !important;
+	top: 0 !important;
+	left: 0 !important;
+	transform-origin: 0 0 !important;
+	will-change: transform;
+	background-size: 100% 100% !important;
+	background-position: 0 0 !important;
+	background-repeat: no-repeat !important;
+}
+
+#WorldMap .wm-loader {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 13px;
+	font-weight: 700;
+	color: #bae6fd;
+	letter-spacing: 0.3px;
+	pointer-events: none;
+	z-index: 5;
+	background: rgba(9, 14, 26, 0.72);
+}
+
+#WorldMap.is-loaded .wm-loader {
+	display: none !important;
+}
+
+/* When zoomed in on mobile, reveal field names cleanly with counter-scaled pills */
+#WorldMap .worldmap.is-zoomed-in.show-lvls .section:not(.is-dungeon):not(.is-dungeon-stacked) .displayname {
+	display: block !important;
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+	#WorldMap .map {
+		height: calc(100% - 30px) !important;
+	}
+	#WorldMap .wm-zoom-btn {
+		min-width: 20px;
+		height: 20px;
+		font-size: 11px;
+	}
+	#WorldMap .wm-zoom-label {
+		min-width: 30px;
+		font-size: 10px;
+	}
+}
+
+@media (max-width: 820px) and (orientation: portrait) {
+	#WorldMap .titlebar .right {
+		gap: 5px;
+		flex-wrap: wrap;
+	}
 }

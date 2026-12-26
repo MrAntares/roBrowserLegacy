@@ -1,214 +1,479 @@
 :host {
-	top: 200px;
-	left: 582px;
+	position: fixed;
+	top: 150px;
+	left: 576px;
+	width: 374px;
+	height: auto;
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+	user-select: none;
+	-webkit-user-select: none;
+	box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
 }
 
 #QuestInfo {
-	width: 342px;
-	height: 412px;
+	width: 374px;
+	max-width: calc(100vw - 20px);
+	height: auto;
+	border-radius: 14px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(232, 246, 255, 0.83) 100%) !important;
+	border: 1px solid rgba(14, 165, 233, 0.45);
+	box-shadow:
+		0 14px 36px rgba(8, 47, 73, 0.21),
+		inset 0 1px 0 rgba(255, 255, 255, 0.06);
+	overflow: hidden;
+	color: #082f49;
+	animation: questInfoFadeIn 0.14s ease-out;
+}
+
+@keyframes questInfoFadeIn {
+	from {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
 }
 
 #QuestInfo .titlebar {
-	width: 342px;
-	height: 412px;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: auto;
+	background: transparent !important;
+	background-image: none !important;
 }
 
+/* Header */
 #QuestInfo .titlebar .quest-info-top-panel {
-	float: left;
-	width: 342px;
-	height: 16px;
+	float: none;
+	width: 100%;
+	height: auto;
 	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 11px 12px 10px 14px;
+	background: rgba(240, 249, 255, 0.83);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.35);
+	cursor: move;
+}
+
+#QuestInfo .title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+#QuestInfo .title-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #0284c7;
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.42);
+	flex-shrink: 0;
 }
 
 #QuestInfo .titlebar .quest-info-top-panel .quest-info-top-panel-title {
-	width: 342px;
-	margin-left: 15px;
-	margin-top: 2px;
+	width: auto;
+	margin: 0;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.4px;
+	color: #0369a1;
+	text-shadow:none;
+	white-space: nowrap;
 }
 
+#QuestInfo .quest-info-header-close {
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border-radius: 7px;
+	border: 1px solid rgba(248, 113, 113, 0.3);
+	background: rgba(239, 68, 68, 0.12);
+	color: #dc2626;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+#QuestInfo .quest-info-header-close svg {
+	width: 13px;
+	height: 13px;
+}
+
+#QuestInfo .quest-info-header-close:hover {
+	background: rgba(239, 68, 68, 0.18);
+	border-color: rgba(248, 113, 113, 0.6);
+	color: #082f49;
+}
+
+#QuestInfo .quest-info-header-close:active {
+	transform: scale(0.92);
+}
+
+/* Scrollable Mid Body */
 #QuestInfo .titlebar .quest-info-mid-panel {
-	float: left;
-	width: 342px;
-	height: 370px;
-	display: block;
-	overflow: auto;
+	float: none;
+	width: 100%;
+	max-height: 410px;
+	height: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px 14px;
+	overflow-y: auto;
+	overflow-x: hidden;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(14, 165, 233, 0.50) transparent;
 }
 
+#QuestInfo .titlebar .quest-info-mid-panel::-webkit-scrollbar {
+	width: 6px;
+}
+
+#QuestInfo .titlebar .quest-info-mid-panel::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+#QuestInfo .titlebar .quest-info-mid-panel::-webkit-scrollbar-thumb {
+	background: rgba(14, 165, 233, 0.26);
+	border-radius: 999px;
+}
+
+/* Quest Title Banner */
 #QuestInfo .titlebar .quest-info-mid-panel .quest-info-title-panel {
 	display: flex;
-	text-align: center;
 	align-items: center;
-	width: 342px;
-	height: 45px;
+	width: 100%;
+	height: auto;
+	padding: 9px 12px;
+	border-radius: 10px;
+	background: rgba(14, 165, 233, 0.14);
+	border: 1px solid rgba(14, 165, 233, 0.43);
+	text-align: left;
 }
 
 #QuestInfo .titlebar .quest-info-mid-panel .quest-info-title-panel .quest-info-title-panel-text {
-	width: 342px;
-	font-weight: bold;
-	color: rgb(0, 0, 145);
+	width: 100%;
+	font-size: 13.5px;
+	font-weight: 700;
+	line-height: 1.35;
+	color: #0369a1;
+	word-break: break-word;
 }
 
-#QuestInfo .titlebar .quest-info-mid-panel .quest-info-description-panel {
-	width: 342px;
-	height: 110px;
-}
-
-#QuestInfo .titlebar .quest-info-mid-panel .quest-info-description-panel .quest-info-description-panel-title {
-	display: table;
-	width: 342px;
-}
-
-#QuestInfo .titlebar .quest-info-mid-panel .quest-info-description-panel .quest-info-description-panel-text {
-	width: 342px;
-	margin: 10px;
-}
-
-#QuestInfo .titlebar .quest-info-mid-panel .quest-info-monster-panel {
-	border-top: lightblue dashed 1px;
-	width: 342px;
-	height: 90px;
-}
-
-#QuestInfo .titlebar .quest-info-mid-panel .quest-info-monster-panel .quest-info-monster-panel-title {
-	width: 342px;
-	display: table;
-}
-
-#QuestInfo .titlebar .quest-info-mid-panel .quest-info-monster-panel .quest-info-monster-panel-text {
-	width: 342px;
+/* Section Cards */
+#QuestInfo .titlebar .quest-info-mid-panel .quest-info-description-panel,
+#QuestInfo .titlebar .quest-info-mid-panel .quest-info-monster-panel,
+#QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel {
+	position: relative;
+	width: 100%;
+	height: auto;
+	padding: 10px 12px;
+	border-radius: 10px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.28);
 }
 
 #QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel {
-	border-top: lightblue dashed 1px;
-	width: 342px;
-	height: 100px;
+	overflow: hidden;
 }
 
-#QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel .npc-sprite {
-	position: absolute;
-	top: 0px;
-	right: 0px;
-	width: 200px;
-	height: 200px;
-}
-
-#QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel .quest-info-reward-panel-title {
-	width: 342px;
-	display: table;
-}
-
-#QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel .quest-info-reward-panel-text {
-	width: 342px;
-}
-
-#QuestInfo .titlebar .quest-info-bottom-panel {
-	float: left;
-	width: 342px;
-	height: 25px;
-}
-
-#QuestInfo .titlebar .quest-info-bottom-panel .quest-info-bottom-text {
-	width: 52px;
-	height: 25px;
-	float: left;
-}
-
-#QuestInfo .titlebar .quest-info-bottom-panel .quest-info-bottom-text .quest-info-bottom-btn {
-	margin-top: 5px;
-	width: 42px;
-	height: 20px;
-	bottom: 4px;
+#QuestInfo .quest-info-description-panel-title,
+#QuestInfo .quest-info-monster-panel-title,
+#QuestInfo .quest-info-reward-panel-title {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	width: 100%;
+	margin-bottom: 6px;
 }
 
 .quest-ui-img-poring {
-	width: 10px;
-	height: 9px;
-	float: left;
-	margin: 5px;
+	float: none;
+	width: 6px;
+	height: 6px;
+	margin: 0;
+	border-radius: 50%;
+	background: #0284c7 !important;
+	background-image: none !important;
+	flex-shrink: 0;
 }
 
 .quest-ui-title-span {
-	float: left;
-	margin: 5px;
-	font-size: 0.65rem;
+	float: none;
+	margin: 0;
+	font-size: 10.5px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.6px;
+	color: #0369a1;
+}
+
+#QuestInfo .quest-info-description-panel-text,
+#QuestInfo .quest-info-monster-panel-text,
+#QuestInfo .quest-info-reward-panel-text {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.5;
+	color: #082f49;
+	word-break: break-word;
 }
 
 .quest-ui-text-span {
-	margin-top: 10px;
+	display: block;
+	margin: 0;
 }
 
+/* Monster List */
+.quest-ui-monster-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.quest-ui-monster-list li {
+	padding: 4px 8px;
+	border-radius: 6px;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.28);
+	font-size: 11.5px;
+	color: #082f49;
+}
+
+/* NPC Sprite Watermark inside Reward Card */
+#QuestInfo .titlebar .quest-info-mid-panel .quest-info-reward-panel .npc-sprite {
+	position: absolute;
+	top: auto;
+	right: 6px;
+	bottom: 4px;
+	width: 110px;
+	height: 110px;
+	background-repeat: no-repeat;
+	background-position: right bottom;
+	background-size: contain;
+	opacity: 0.28;
+	pointer-events: none;
+	z-index: 0;
+}
+
+/* Rewards */
 .quest-info-reward-ul {
 	list-style: none;
-}
-
-.quest-info-bottom-deadline-info-text {
-	color: red;
-	font-weight: bold;
-	display: table;
-	margin: 5px;
-}
-
-.quest-info-bottom-deadline-info {
-	width: 290px;
-	height: 25px;
-	float: left;
+	margin: 0;
+	padding: 0;
 	display: flex;
+	flex-direction: column;
+	gap: 6px;
 }
 
-.quest-info-reward-li-base {
-	margin-left: 30px;
+.quest-info-reward-li {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	font-size: 12px;
 }
 
+.quest-info-reward-li.reward-items-row {
+	flex-direction: column;
+	gap: 6px;
+	margin-top: 2px;
+}
+
+.reward-key {
+	min-width: 44px;
+	font-size: 11px;
+	font-weight: 700;
+	color: #3b6380;
+	text-transform: uppercase;
+	letter-spacing: 0.35px;
+}
+
+.quest-info-reward-li-base,
 .quest-info-reward-li-job {
-	margin-left: 26px;
+	margin: 0;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: #0369a1;
+}
+
+.quest-info-reward-li-item {
+	display: block;
+	width: 100%;
+}
+
+.quest-info-reward-li-item-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.quest-reward-item-li {
+	margin: 0;
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	padding: 5px 8px;
+	border-radius: 8px;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.28);
 }
 
 .quest-reward-item {
-	width: 38px;
-	height: 38px;
-	float: left;
+	float: none;
+	width: 34px;
+	height: 34px;
+	border-radius: 7px;
+	background: rgba(252, 254, 255, 0.84);
+	border: 1px solid rgba(14, 165, 233, 0.41);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
 }
 
 .quest-icon {
 	width: 24px;
 	height: 24px;
-	margin: 7px;
-}
-
-.quest-reward-item-li {
-	margin-bottom: 5px;
-	display: table;
-}
-
-.quest-reward-item-name {
-	color: rgb(0, 0, 150);
+	margin: 0;
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: contain;
 }
 
 .quest-reward-item-info {
-	float: left;
-	margin-left: 5px;
+	float: none;
+	margin: 0;
+	font-size: 11.5px;
+	line-height: 1.35;
+	color: #0c4a6e;
 }
 
-.quest-ui-monster-list {
-	list-style: none;
-	padding-left: 20px;
+.quest-reward-item-name {
+	color: #0369a1;
+	font-weight: 600;
 }
 
+/* Footer */
+#QuestInfo .titlebar .quest-info-bottom-panel {
+	float: none;
+	width: 100%;
+	height: auto;
+	padding: 10px 12px 12px;
+	background: rgba(240, 249, 255, 0.83);
+	border-top: 1px solid rgba(14, 165, 233, 0.35);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.quest-info-bottom-deadline-info {
+	float: none;
+	width: auto;
+	height: auto;
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+}
+
+.quest-info-bottom-deadline-info-text {
+	display: block;
+	margin: 0;
+	font-size: 11.5px;
+	font-weight: 600;
+	color: #dc2626;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#QuestInfo .titlebar .quest-info-bottom-panel .quest-info-bottom-text {
+	float: none;
+	width: auto;
+	height: auto;
+	flex-shrink: 0;
+}
+
+#QuestInfo .titlebar .quest-info-bottom-panel .quest-info-bottom-text .quest-info-bottom-btn {
+	margin: 0;
+	min-width: 72px;
+	height: 30px;
+	padding: 0 14px;
+	border-radius: 8px;
+	border: 1px solid rgba(14, 165, 233, 0.36);
+	background: rgba(240, 249, 255, 0.83);
+	color: #0c4a6e;
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+#QuestInfo .titlebar .quest-info-bottom-panel .quest-info-bottom-text .quest-info-bottom-btn:hover {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(14, 165, 233, 0.67);
+	color: #082f49;
+}
+
+#QuestInfo .titlebar .quest-info-bottom-panel .quest-info-bottom-text .quest-info-bottom-btn:active {
+	transform: scale(0.96);
+}
+
+/* Inline Links */
 .item-link {
-	color: #0070c0;
+	color: #0284c7;
+	font-weight: 600;
 	cursor: pointer;
 }
 
 .item-link:hover {
-	color: #00a0ff;
+	color: #0369a1;
+	text-decoration: underline;
 }
 
 .navi-link {
-	color: #c00000;
+	color: #0284c7;
+	font-weight: 600;
 	cursor: pointer;
 	text-decoration: underline;
 }
 
 .navi-link:hover {
-	color: #ff0000;
+	color: #0369a1;
+}
+
+@media (max-width: 540px) {
+	:host,
+	#QuestInfo {
+		width: calc(100vw - 20px);
+	}
+
+	#QuestInfo .titlebar .quest-info-mid-panel {
+		max-height: 58vh;
+	}
 }

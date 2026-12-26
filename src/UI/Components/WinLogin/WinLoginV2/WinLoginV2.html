@@ -1,46 +1,69 @@
-<div id="WinLogin" class="win_login">
-	<div class="win_login">
-		<ui-image src="login_interface/bg_login.tga"></ui-image>
-		<!-- User Auth -->
-		<input id="user" class="user" type="text" value="" />
-		<input id="pass" class="pass" type="password" value="" />
-		<button
-			id="save"
-			class="save"
-			type="button"
-			data-background="login_interface/chk_saveoff.bmp"
-			data-preload="login_interface/chk_saveon.bmp"
-		></button>
+<div id="WinLogin" class="modern-login">
+	<video class="login-bg" autoplay muted loop playsinline poster="./login_bg.jpg">
+		<source src="./login_bg.mp4" type="video/mp4" />
+	</video>
+	<div class="login-scrim"></div>
 
-		<!-- Buttons -->
-		<button
-			class="btn replay"
-			type="button"
-			data-background="login_interface/bt_join_normal.bmp"
-			data-hover="login_interface/bt_join_over.bmp"
-			data-down="login_interface/bt_join_press.bmp"
-		>
-			Replay
-		</button>
-		<input type="file" class="replay-upload" accept=".rrf" style="display: none" />
-		<button
-			id="btn_connect"
-			class="btn connect"
-			type="submit"
-			data-background="login_interface/bt_start_normal.bmp"
-			data-hover="login_interface/bt_start_over.bmp"
-			data-down="login_interface/bt_start_press.bmp"
-		></button>
-		<button
-			id="btn_connect"
-			class="btn signup"
-			type="button"
-			data-background="login_interface/bt_join_normal.bmp"
-			data-hover="login_interface/bt_join_over.bmp"
-			data-down="login_interface/bt_join_press.bmp"
-		>
-			Sign Up
-		</button>
-		<button id="btn_exit" class="btn exit" type="button"></button>
+	<!-- Top-Right Utility Pill Bar (stays clear of Android soft keyboard) -->
+	<div class="login-utils">
+		<button type="button" class="util-btn safemode-mp3" style="display: none" title="Toggle MP3 Background Music (No MP3 saves RAM on Safari)">🔇 No MP3</button>
+		<button type="button" class="util-btn replay" title="Play Replay (.rrf)">Replay</button>
+		<button type="button" class="util-btn graphics" title="Graphic Settings">⚙ Graphics</button>
+		<button type="button" class="util-btn exit">Exit</button>
+		<input type="file" class="replay-upload" accept=".rrf" style="display: none;" />
+	</div>
+
+	<div class="login-stage">
+		<div class="login-panel">
+			<div class="login-brand">
+				<img src="./logo2.png" alt="MobileRAGNAPH" class="login-logo" />
+				<div class="login-welcome">Welcome back, adventurer</div>
+			</div>
+
+			<div class="login-card">
+				<div class="login-body">
+					<div class="input-group">
+						<input
+							type="text"
+							class="user"
+							autocomplete="username"
+							enterkeyhint="next"
+							placeholder="Account"
+						/>
+					</div>
+
+					<div class="input-group">
+						<div class="pass-wrap">
+							<input
+								type="password"
+								class="pass"
+								autocomplete="current-password"
+								enterkeyhint="go"
+								placeholder="Password"
+							/>
+							<button type="button" class="toggle-pass" title="Show/Hide Password" aria-label="Toggle password">
+								👁
+							</button>
+						</div>
+					</div>
+
+					<div class="login-options">
+						<div class="save-row">
+							<button type="button" class="save" title="Remember account"></button>
+							<span class="save-label">Remember account</span>
+						</div>
+						<div class="server-pill">
+							<span class="server-dot"></span>
+							<span class="server-name">MobileRAGNAPH</span>
+						</div>
+					</div>
+
+					<div class="login-actions">
+						<button type="button" class="btn signup">Create account</button>
+						<button type="button" class="btn connect">Log in</button>
+					</div>
+				</div>
+			</div>
+		</div>
 	</div>
 </div>

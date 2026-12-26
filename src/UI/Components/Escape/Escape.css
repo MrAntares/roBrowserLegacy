@@ -1,48 +1,360 @@
 :host {
-	width: 280px;
+	position: fixed;
+	width: 264px;
 	height: auto;
 	top: 200px;
 	left: 200px;
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+	user-select: none;
+	-webkit-user-select: none;
+	box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
 }
 
 #Escape {
-	width: 280px;
-	height: auto;
-	border-radius: 5px;
-	background-color: white;
-	background-repeat: no-repeat;
+	width: 264px;
+	border-radius: 14px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(232, 246, 255, 0.83) 100%);
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+	border: 1px solid rgba(14, 165, 233, 0.43);
+	box-shadow:
+		0 14px 36px rgba(8, 47, 73, 0.20),
+		inset 0 1px 0 rgba(255, 255, 255, 0.08);
+	overflow: hidden;
+	color: #082f49;
+	animation: escapeFadeIn 0.14s ease-out;
 }
 
-#Escape .top .node {
-	width: 11px;
-	height: 11px;
-	position: absolute;
-	top: 3px;
-	left: 4px;
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
+#Escape.death-mode {
+	border-color: rgba(248, 113, 113, 0.42);
+	box-shadow:
+		0 14px 36px rgba(8, 47, 73, 0.22),
+		0 0 24px rgba(248, 113, 113, 0.14),
+		inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+@keyframes escapeFadeIn {
+	from {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+/* Header */
+#Escape .top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 11px 12px 10px 14px;
+	background: rgba(224, 242, 254, 0.82);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.35);
+	cursor: move;
+}
+
+#Escape .title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+#Escape .title-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #0284c7;
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.42);
+	flex-shrink: 0;
+}
+
+#Escape.death-mode .title-dot {
+	background: #f87171;
+	box-shadow: 0 0 8px rgba(248, 113, 113, 0.8);
 }
 
 #Escape .top .title {
-	position: absolute;
-	top: 2px;
-	left: 18px;
-	text-shadow: 1px 1px white;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.4px;
+	color: #0369a1;
+	text-shadow:none;
 	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
+#Escape .close-btn {
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border-radius: 7px;
+	border: 1px solid rgba(248, 113, 113, 0.3);
+	background: rgba(239, 68, 68, 0.10);
+	color: #dc2626;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+#Escape .close-btn svg {
+	width: 13px;
+	height: 13px;
+}
+
+#Escape .close-btn:hover {
+	background: rgba(239, 68, 68, 0.18);
+	border-color: rgba(248, 113, 113, 0.6);
+	color: #082f49;
+}
+
+#Escape .close-btn:active {
+	transform: scale(0.92);
+}
+
+/* Death banner */
+#Escape .death-banner {
+	display: none;
+	padding: 7px 14px;
+	font-size: 11.5px;
+	font-weight: 600;
+	text-align: center;
+	letter-spacing: 0.3px;
+	color: #dc2626;
+	background: rgba(239, 68, 68, 0.16);
+	border-bottom: 1px solid rgba(248, 113, 113, 0.22);
+}
+
+#Escape.death-mode .death-banner {
+	display: block;
+}
+
+/* Button stack */
 #Escape .container {
-	width: 220px;
-	height: auto;
-	padding: 20px 30px 6px 30px;
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+	padding: 12px 14px 14px;
 }
 
-#Escape .container button {
-	width: 221px;
-	height: 20px;
-	margin-top: 3px;
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
+#Escape .menu-divider {
+	height: 1px;
+	margin: 2px 4px;
+	background: linear-gradient(90deg, transparent, rgba(14, 165, 233, 0.22), transparent);
+}
+
+#Escape .menu-btn {
+	width: 100%;
+	min-height: 36px;
+	padding: 8px 12px;
+	border-radius: 10px;
+	border: 1px solid rgba(14, 165, 233, 0.30);
+	background: rgba(224, 242, 254, 0.82);
+	color: #082f49;
+	font-family: inherit;
+	font-size: 12.5px;
+	font-weight: 600;
+	letter-spacing: 0.2px;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	cursor: pointer;
+	text-align: left;
+	transition:
+		background 0.15s ease,
+		border-color 0.15s ease,
+		color 0.15s ease,
+		transform 0.1s ease,
+		box-shadow 0.15s ease;
+}
+
+#Escape .menu-btn .btn-icon {
+	width: 16px;
+	height: 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #0369a1;
+	flex-shrink: 0;
+	transition: transform 0.15s ease, color 0.15s ease;
+}
+
+#Escape .menu-btn .btn-icon svg {
+	width: 16px;
+	height: 16px;
+}
+
+#Escape .menu-btn .btn-label {
+	flex: 1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#Escape .menu-btn:hover {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(14, 165, 233, 0.70);
+	color: #082f49;
+	box-shadow: 0 3px 10px rgba(8, 47, 73, 0.10);
+}
+
+#Escape .menu-btn:hover .btn-icon {
+	transform: scale(1.08);
+	color: #f4da88;
+}
+
+#Escape .menu-btn:active {
+	transform: scale(0.98);
+}
+
+/* Gold CTA (Token of Siegfried) */
+#Escape .menu-btn.btn-gold {
+	background: linear-gradient(135deg, rgba(14, 165, 233, 0.26) 0%, rgba(180, 138, 44, 0.22) 100%);
+	border-color: rgba(14, 165, 233, 0.70);
+	color: #0369a1;
+}
+
+#Escape .menu-btn.btn-gold:hover {
+	background: linear-gradient(135deg, rgba(14, 165, 233, 0.26) 0%, rgba(180, 138, 44, 0.32) 100%);
+	border-color: #0ea5e9;
+	box-shadow: 0 0 14px rgba(14, 165, 233, 0.25);
+}
+
+/* Primary CTA (Return to Save Point) */
+#Escape .menu-btn.btn-primary {
+	background: rgba(56, 189, 248, 0.14);
+	border-color: rgba(56, 189, 248, 0.38);
+	color: #0369a1;
+}
+
+#Escape .menu-btn.btn-primary .btn-icon {
+	color: #0284c7;
+}
+
+#Escape .menu-btn.btn-primary:hover {
+	background: rgba(56, 189, 248, 0.24);
+	border-color: rgba(125, 211, 252, 0.72);
+	color: #082f49;
+}
+
+/* Danger button (Exit Game) */
+#Escape .menu-btn.btn-danger {
+	background: rgba(239, 68, 68, 0.10);
+	border-color: rgba(248, 113, 113, 0.26);
+	color: #dc2626;
+}
+
+#Escape .menu-btn.btn-danger .btn-icon {
+	color: #dc2626;
+}
+
+#Escape .menu-btn.btn-danger:hover {
+	background: rgba(239, 68, 68, 0.18);
+	border-color: rgba(248, 113, 113, 0.62);
+	color: #082f49;
+}
+
+/* Muted button (Return to Game / Cancel) */
+#Escape .menu-btn.btn-muted {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(14, 165, 233, 0.28);
+	color: #0c4a6e;
+}
+
+#Escape .menu-btn.btn-muted .btn-icon {
+	color: #3b6380;
+}
+
+#Escape .menu-btn.btn-muted:hover {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(203, 213, 225, 0.34);
+	color: #082f49;
+}
+
+/* Compact mobile touch adjustments */
+@media (max-width: 640px) {
+	:host,
+	#Escape {
+		width: 248px;
+	}
+
+	#Escape .menu-btn {
+		min-height: 40px;
+		font-size: 13px;
+	}
+}
+
+/* MobileRAGNAPH Light-Blue & White Mobile Readability Boost */
+.titlebar {
+	min-height: 36px !important;
+	background: linear-gradient(180deg, rgba(224, 242, 254, 0.88) 0%, rgba(219, 238, 254, 0.86) 100%) !important;
+	border-bottom: 1.5px solid #bae6fd !important;
+}
+.titlebar .text,
+.titlebar .title {
+	font-size: 13.5px !important;
+	font-weight: 800 !important;
+	color: #082f49 !important;
+	text-shadow: none !important;
+}
+.titlebar .close,
+.titlebar .mini,
+.titlebar .close-btn {
+	min-width: 28px !important;
+	min-height: 28px !important;
+}
+
+/* [v6.9.0] Quick UI Theme Toggle inside Escape Menu */
+#Escape .escape-theme-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 6px 8px;
+	border-radius: 9px;
+	background: rgba(224, 242, 254, 0.72);
+	border: 1px solid rgba(14, 165, 233, 0.30);
+}
+
+#Escape .escape-theme-label {
+	font-size: 11px;
+	font-weight: 800;
+	color: #0369a1;
+	letter-spacing: 0.3px;
+}
+
+#Escape .escape-theme-toggle {
+	display: flex;
+	gap: 4px;
+}
+
+#Escape .escape-theme-btn {
+	appearance: none;
+	padding: 4px 8px;
+	border-radius: 6px;
+	border: 1px solid rgba(14, 165, 233, 0.35);
+	background: rgba(255, 255, 255, 0.88);
+	color: #082f49;
+	font-family: inherit;
+	font-size: 10.5px;
+	font-weight: 800;
+	cursor: pointer;
+	transition: all 0.14s ease;
+}
+
+#Escape .escape-theme-btn.is-active {
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+	border-color: #0284c7;
+	color: #ffffff;
 }

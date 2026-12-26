@@ -1,120 +1,287 @@
 :host {
-	width: 280px;
-	top: 0px;
-	left: 480px;
+	position: fixed;
+	width: 344px;
+	max-width: calc(100vw - 16px);
+	top: 10px;
+	left: 410px;
+	overflow: hidden;
+	border-radius: 12px;
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+	user-select: none;
+	-webkit-user-select: none;
+	box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+#ShortCut.modern-shortcut {
+	position: relative;
+	width: 100%;
+	height: auto;
+	background-color: rgba(252, 254, 255, 0.84) !important;
+	background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(232, 246, 255, 0.83) 100%) !important;
+	border: 1px solid rgba(14, 165, 233, 0.60);
+	border-radius: 12px;
+	box-shadow: 0 10px 26px rgba(8, 47, 73, 0.20);
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	cursor: grab;
 	overflow: hidden;
 }
 
-#ShortCut {
-	position: absolute;
-	width: 280px;
-	height: 100%;
-	background-repeat: repeat-y;
-}
-#ShortCut .close {
-	position: absolute;
-	top: 2px;
-	right: 2px;
-	border: none;
-	background-color: transparent;
-	width: 11px;
-	height: 11px;
-}
-#ShortCut .resize {
-	position: absolute;
-	bottom: 1px;
-	right: 1px;
-	border: none;
-	background-color: transparent;
-	width: 13px;
-	height: 13px;
+#ShortCut.modern-shortcut:active {
+	cursor: grabbing;
 }
 
+#ShortCut.is-mobile {
+	cursor: default;
+}
+
+/* Hide border & shadow cleanly when collapsed to 0 rows */
+#ShortCut.is-collapsed {
+	opacity: 0;
+	border-color: transparent !important;
+	box-shadow: none !important;
+	pointer-events: none !important;
+}
+
+/* Close & Resize Controls */
+#ShortCut .close,
+#ShortCut .resize {
+	appearance: none;
+	-webkit-appearance: none;
+	position: absolute;
+	right: 4px;
+	width: 15px;
+	height: 15px;
+	background: rgba(240, 249, 255, 0.83) !important;
+	background-image: none !important;
+	border: 1px solid rgba(14, 165, 233, 0.42);
+	border-radius: 4px;
+	color: #082f49;
+	font-size: 10px;
+	font-weight: 800;
+	line-height: 1;
+	padding: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 20;
+	touch-action: manipulation;
+	transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+#ShortCut .close {
+	top: 3px;
+	border-color: rgba(248, 113, 113, 0.36);
+	background: rgba(239, 68, 68, 0.16) !important;
+	color: #dc2626;
+	cursor: pointer;
+}
+
+#ShortCut .close:hover,
+#ShortCut .close:active {
+	background: #ef4444 !important;
+	border-color: #f87171;
+	color: #ffffff;
+}
+
+#ShortCut .resize {
+	bottom: 3px;
+	border-color: rgba(14, 165, 233, 0.50);
+	color: #0369a1;
+	cursor: ns-resize;
+}
+
+#ShortCut .resize:hover,
+#ShortCut .resize:active {
+	background: #0284c7 !important;
+	border-color: #fef3c7;
+	color: #ffffff;
+}
+
+#ShortCut.is-mobile .close,
+#ShortCut.is-mobile .resize {
+	width: 18px;
+	height: 18px;
+	font-size: 11px;
+	cursor: pointer;
+}
+
+/* Hotbar Rows (36px desktop / 44px mobile — synced with ShortCut.js) */
 #ShortCut .row {
 	position: relative;
-}
-#ShortCut .row .container {
-	float: left;
-	width: 24px;
-	height: 23px;
-	margin-top: 5px;
-	margin-left: 5px;
-	margin-bottom: 6px;
-}
-#ShortCut .row .container:hover {
-	background-color: #b5ffb5;
-}
-#ShortCut .row .index {
-	float: left;
-	position: relative;
-	top: 13px;
-	left: 5px;
-}
-#ShortCut .row .clear {
+	height: 36px;
+	display: flex;
+	align-items: center;
+	padding: 0 24px 0 6px;
+	gap: 4px;
 }
 
+#ShortCut .row + .row {
+	border-top: 1px solid rgba(14, 165, 233, 0.35);
+}
+
+/* Individual Skill / Item Slots */
+#ShortCut .row .container {
+	width: 30px;
+	height: 30px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.34);
+	border-radius: 7px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	position: relative;
+	box-shadow: inset 0 1px 3px rgba(8, 47, 73, 0.16);
+	transition: background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+	flex-shrink: 0;
+}
+
+#ShortCut .row .container:hover {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(14, 165, 233, 0.87);
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.30);
+}
+
+#ShortCut .row .container:active {
+	border-color: #0ea5e9;
+	background: rgba(14, 165, 233, 0.22);
+}
+
+/* Row Number Indicator */
+#ShortCut .row .index {
+	margin-left: 2px;
+	width: 12px;
+	text-align: center;
+	font-size: 10px;
+	font-weight: 800;
+	color: #0369a1;
+	text-shadow:none;
+	flex-shrink: 0;
+}
+
+#ShortCut .row .clear {
+	display: none;
+}
+
+/* Icon & Amount Badge */
 #ShortCut .icon {
 	position: relative;
+	width: 24px;
+	height: 24px;
+	cursor: pointer;
+	touch-action: manipulation;
 }
+
+#ShortCut .icon.hide {
+	opacity: 0.35;
+}
+
 #ShortCut .icon .img {
 	width: 24px;
 	height: 24px;
 	background-repeat: no-repeat;
+	background-position: center;
+	background-size: contain;
+	image-rendering: pixelated;
 	border: none;
 	background-color: transparent;
-}
-#ShortCut .icon .name {
-	display: none;
-	z-index: 1;
-	position: absolute;
-	top: 0px;
-	left: 0px;
-	background-color: rgba(0, 0, 0, 0.6);
-	text-shadow: 1px 1px black;
-	color: white;
-	padding: 5px;
-	white-space: nowrap;
-}
-#ShortCut .icon:hover .name {
-	display: block;
-}
-#ShortCut .icon.hide .name {
-	display: none;
-}
-#ShortCut .icon .amount {
-	position: absolute;
-	right: 1px;
-	top: 20px;
-	text-shadow: 1px 1px 0px white;
-	text-align: right;
-	font-weight: bold;
+	pointer-events: none;
 }
 
+#ShortCut .icon .amount {
+	position: absolute;
+	right: -3px;
+	bottom: -3px;
+	background: rgba(252, 254, 255, 0.84);
+	border: 1px solid rgba(14, 165, 233, 0.70);
+	border-radius: 4px;
+	padding: 0 3px;
+	font-size: 9px;
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.2;
+	color: #0369a1;
+	text-align: right;
+	pointer-events: none;
+	z-index: 5;
+}
+
+/* Cooldown Sweep Overlay */
+#ShortCut .cooldown-overlay {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	border-radius: 5px;
+	z-index: 10;
+	background: conic-gradient(rgba(8, 47, 73, 0.52) 0deg, transparent 0deg);
+}
+
+/* Dark-Glass Tooltip (Desktop) */
 .shortcut-tooltip {
 	display: none;
 	position: fixed;
-	background-color: rgba(0, 0, 0, 0.8);
-	text-shadow: 1px 1px black;
-	color: white;
-	padding: 2px 6px;
+	background: rgba(252, 254, 255, 0.84);
+	border: 1px solid rgba(14, 165, 233, 0.65);
+	border-radius: 7px;
+	color: #0369a1;
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+	font-size: 11px;
+	font-weight: 700;
+	padding: 4px 8px;
 	white-space: nowrap;
 	z-index: 10000;
-	border-radius: 2px;
 	pointer-events: none;
+	box-shadow: 0 6px 16px rgba(8, 47, 73, 0.20);
 	line-height: 1.2;
 }
+
 .shortcut-tooltip.show {
 	display: block;
 }
 
-#ShortCut .cooldown-overlay {
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 24px;
-	height: 24px;
-	pointer-events: none;
-	border-radius: 2px;
-	z-index: 999;
-	background: conic-gradient(rgba(0, 0, 0, 0.75) 0deg, transparent 0deg);
+/* Mobile Touch Sizing */
+#ShortCut.is-mobile .row {
+	height: 44px;
+	padding: 0 26px 0 6px;
+	gap: 4px;
+}
+
+#ShortCut.is-mobile .row .container {
+	flex: 1 1 0;
+	min-width: 0;
+	max-width: 36px;
+	height: 36px;
+	border-radius: 8px;
+}
+
+#ShortCut.is-mobile .icon,
+#ShortCut.is-mobile .icon .img {
+	width: 26px;
+	height: 26px;
+}
+
+/* MobileRAGNAPH Light-Blue & White Mobile Readability Boost */
+.titlebar {
+	min-height: 36px !important;
+	background: linear-gradient(180deg, rgba(224, 242, 254, 0.88) 0%, rgba(219, 238, 254, 0.86) 100%) !important;
+	border-bottom: 1.5px solid #bae6fd !important;
+}
+.titlebar .text,
+.titlebar .title {
+	font-size: 13.5px !important;
+	font-weight: 800 !important;
+	color: #082f49 !important;
+	text-shadow: none !important;
+}
+.titlebar .close,
+.titlebar .mini,
+.titlebar .close-btn {
+	min-width: 28px !important;
+	min-height: 28px !important;
 }

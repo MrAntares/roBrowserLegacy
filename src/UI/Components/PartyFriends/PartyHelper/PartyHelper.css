@@ -1,136 +1,204 @@
 :host {
-	position: absolute;
+	position: fixed;
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+	user-select: none;
+	-webkit-user-select: none;
+	box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
 }
 
 #PartyHelper {
-	width: 130px;
+	width: 268px;
+	max-width: calc(100vw - 20px);
+	border-radius: 13px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(232, 246, 255, 0.83) 100%);
+	border: 1px solid rgba(14, 165, 233, 0.51);
+	box-shadow:
+		0 14px 34px rgba(8, 47, 73, 0.22),
+		inset 0 1px 0 rgba(255, 255, 255, 0.06);
+	color: #082f49;
+	overflow: hidden;
 }
 
 #PartyHelper .titlebar {
-	width: 100%;
-	height: 17px;
-	background-color: white;
-	background-repeat: repeat-x;
-	border-radius: 3px 3px 0px 0px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 10px 11px 9px 13px;
+	background: rgba(240, 249, 255, 0.83);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.35);
+	cursor: move;
+	touch-action: none;
 }
 
-#PartyHelper .titlebar .base {
-	width: 11px;
-	height: 11px;
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
-	vertical-align: middle;
+#PartyHelper .ph-title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	min-width: 0;
+}
+
+#PartyHelper .ph-title-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #0284c7;
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.42);
+	flex-shrink: 0;
 }
 
 #PartyHelper .titlebar .text {
-	text-shadow: 1px 1px white;
-	vertical-align: -2px;
+	font-size: 12.5px;
+	font-weight: 700;
+	color: #0369a1;
 	white-space: nowrap;
-	/* chrome bug */
-	display: inline-block;
-	width: 32px;
-	height: 13px;
 }
 
-#PartyHelper .titlebar .left {
-	margin-left: 3px;
-	float: left;
+#PartyHelper .ph-close-btn {
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	border-radius: 6px;
+	border: 1px solid rgba(248, 113, 113, 0.32);
+	background: rgba(239, 68, 68, 0.14);
+	color: #dc2626;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
 }
 
-#PartyHelper .titlebar .right {
-	float: right;
-	margin-right: 3px;
+#PartyHelper .ph-close-btn svg {
+	width: 12px;
+	height: 12px;
 }
 
-#PartyHelper .titlebar .clear {
-	clear: both;
+#PartyHelper .ph-close-btn:hover {
+	background: rgba(239, 68, 68, 0.18);
+	color: #082f49;
 }
 
 #PartyHelper .content {
-	background-color: white;
-	padding-bottom: 5px;
+	padding: 12px 13px;
+	display: flex;
+	flex-direction: column;
+	gap: 11px;
 }
 
-#PartyHelper .party-content {
-	min-height: 100px;
+#PartyHelper .content.disabled {
+	opacity: 0.6;
 }
 
-#PartyHelper .friend-content {
-	padding: 5px;
+#PartyHelper .ph-section {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
 }
 
-#PartyHelper .disabled,
-#PartyHelper .disabled button {
-	color: #888;
-}
-
-#PartyHelper .on,
-#PartyHelper .off {
-	border: none;
-	background-repeat: no-repeat;
-	background-color: transparent;
-	background-position: 0px 3px;
-	padding-left: 15px;
-}
-
-#PartyHelper .content p {
-	padding: 0;
+#PartyHelper .ph-label {
 	margin: 0;
-	padding-top: 10px;
-}
-
-#PartyHelper .content div {
-	margin-left: 10px;
-}
-
-#PartyHelper .content button {
-	margin-left: 10px;
-	padding-left: 15px;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.4px;
+	color: #3b6380;
 }
 
 #PartyHelper .name {
-	border: none;
-	background-color: #e7e7e7;
-	width: 95px;
-	height: 20px;
-	margin-left: 10px;
-	margin-top: 5px;
-	padding-left: 5px;
-}
-
-#PartyHelper .footer {
-	border-radius: 0px 0px 3px 3px;
 	width: 100%;
-	height: 27px;
-	background-repeat: repeat-x;
-	background-color: transparent;
+	height: 34px;
+	padding: 0 10px;
+	border-radius: 8px;
+	border: 1px solid rgba(14, 165, 233, 0.44);
+	background: rgba(252, 254, 255, 0.84);
+	color: #082f49;
+	font-family: inherit;
+	font-size: 12.5px;
+	outline: none;
+	user-select: text;
+	-webkit-user-select: text;
+}
+
+#PartyHelper .name:focus {
+	border-color: #0ea5e9;
+	box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.20);
+}
+
+#PartyHelper .ph-radio-group {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 6px;
+}
+
+#PartyHelper .ph-radio-group button {
+	height: 32px;
+	padding: 0 8px;
+	border-radius: 8px;
+	border: 1px solid rgba(14, 165, 233, 0.36);
+	background: rgba(224, 242, 254, 0.82);
+	color: #0c4a6e;
+	font-family: inherit;
+	font-size: 11.5px;
+	font-weight: 600;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	cursor: pointer;
+	transition: all 0.12s ease;
+}
+
+#PartyHelper .ph-radio-group button.on {
+	background: rgba(14, 165, 233, 0.20);
+	border-color: rgba(14, 165, 233, 0.83);
+	color: #0369a1;
+}
+
+#PartyHelper .ph-radio-dot {
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	border: 2px solid #64748b;
 	position: relative;
+	flex-shrink: 0;
 }
 
-#PartyHelper .btn {
+#PartyHelper .ph-radio-group button.on .ph-radio-dot {
+	border-color: #0ea5e9;
+}
+
+#PartyHelper .ph-radio-group button.on .ph-radio-dot::after {
+	content: '';
 	position: absolute;
-	bottom: 3px;
-	border: 0;
-	width: 42px;
-	height: 20px;
-	background-repeat: no-repeat;
-	background-color: transparent;
+	inset: 2px;
+	border-radius: 50%;
+	background: #0284c7;
 }
 
-#PartyHelper .ok {
-	right: 46px;
-}
-
-#PartyHelper .cancel {
-	right: 2px;
+/* Friend Setup Checkboxes */
+#PartyHelper .friend-setup {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
 }
 
 #PartyHelper .friend-setup .setting-row {
-	margin-left: 0px;
-	margin-bottom: 3px;
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	padding: 8px 10px;
+	border-radius: 9px;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.30);
 	cursor: pointer;
-	white-space: nowrap;
+}
+
+#PartyHelper .friend-setup .setting-row:hover {
+	border-color: rgba(14, 165, 233, 0.60);
 }
 
 #PartyHelper .friend-setup .off {
@@ -138,21 +206,75 @@
 }
 
 #PartyHelper .friend-setup .on {
-	display: inline-block;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	border-radius: 5px;
+	border: 1.5px solid #64748b;
+	background: rgba(252, 254, 255, 0.84);
+	padding: 0;
+	flex-shrink: 0;
+	cursor: pointer;
+}
+
+#PartyHelper .friend-setup .on[data-value='1'] {
+	background: #0284c7;
+	border-color: #0ea5e9;
+}
+
+#PartyHelper .friend-setup .on[data-value='1']::after {
+	content: '✓';
+	font-size: 12px;
+	font-weight: 900;
+	color: #0f172a;
+	line-height: 1;
 }
 
 #PartyHelper .friend-setup span {
-	margin-left: 5px;
-	font-size: 11px;
-	vertical-align: middle;
+	font-size: 11.5px;
+	color: #082f49;
+	line-height: 1.3;
 }
 
-#PartyHelper .friend-setup button {
-	display: inline-block;
-	width: 15px;
-	height: 18px;
-	background-position: 0px 3px;
-	padding: 0;
+/* Footer */
+#PartyHelper .footer {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 9px 13px 11px;
+	background: rgba(240, 249, 255, 0.83);
+	border-top: 1px solid rgba(14, 165, 233, 0.35);
+}
+
+#PartyHelper .btn {
+	height: 30px;
+	min-width: 74px;
+	padding: 0 13px;
+	border-radius: 8px;
+	border: 1px solid rgba(14, 165, 233, 0.40);
+	background: rgba(224, 242, 254, 0.82);
+	color: #0c4a6e;
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 600;
 	cursor: pointer;
-	vertical-align: middle;
+}
+
+#PartyHelper .btn.ok {
+	background: rgba(14, 165, 233, 0.24);
+	border-color: rgba(14, 165, 233, 0.83);
+	color: #0369a1;
+}
+
+#PartyHelper .btn.ok:hover {
+	background: rgba(14, 165, 233, 0.26);
+	color: #082f49;
+}
+
+#PartyHelper .btn.cancel:hover {
+	border-color: rgba(248, 113, 113, 0.55);
+	color: #082f49;
 }

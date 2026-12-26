@@ -1,105 +1,98 @@
-<div id="InventoryV3">
-	<div class="titlebar" data-background="basic_interface/titlebar_mid.bmp">
+<div id="InventoryV3" class="modern-inventory">
+	<!-- Titlebar -->
+	<div class="titlebar">
 		<div class="left">
-			<button
-				class="base"
-				data-background="basic_interface/sys_base_off.bmp"
-				data-hover="basic_interface/sys_base_on.bmp"
-			></button>
+			<span class="title-dot"></span>
 			<span class="text" data-text="106">Inventory</span>
 		</div>
 		<div class="right">
-			<button
-				class="base mini"
-				data-background="basic_interface/sys_mini_off.bmp"
-				data-hover="basic_interface/sys_mini_on.bmp"
-			></button>
-			<button
-				class="base close"
-				data-background="basic_interface/sys_close_off.bmp"
-				data-hover="basic_interface/sys_close_on.bmp"
-			></button>
+			<button class="base mini" type="button" title="Minimize">
+				<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+			</button>
+			<button class="base close" type="button" title="Close">
+				<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+			</button>
 		</div>
-		<div class="clear"></div>
 	</div>
-	<div class="overlay"></div>
+
+	<div class="overlay tooltip-modern"></div>
+
 	<div class="panel">
-		<div class="middle">
-			<div class="tabs" data-background="basic_interface/btnbar_mid2.bmp">
-				<button class="item tab" data-tab="item" data-text="1465"></button>
-				<button class="equip tab" data-tab="equip" data-text="2050"></button>
-				<button class="etc tab" data-tab="etc" data-text="1471"></button>
-				<button class="fav tab" data-tab="fav" data-text="2051"></button>
+		<!-- Top Pill Tabs -->
+		<div class="tabs modern-tabs">
+			<button class="item tab" type="button" data-tab="item" title="Consumables">Item</button>
+			<button class="equip tab" type="button" data-tab="equip" title="Equipment">Equip</button>
+			<button class="etc tab" type="button" data-tab="etc" title="Miscellaneous">Etc</button>
+			<button class="fav tab" type="button" data-tab="fav" title="Favorites">★ Fav</button>
+		</div>
+
+		<!-- Live Search Bar -->
+		<div class="inv-search-bar">
+			<div class="inv-search-wrap">
+				<svg class="inv-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+					<circle cx="11" cy="11" r="8"></circle>
+					<line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+				</svg>
+				<input type="text" class="inv-search-input" placeholder="Search bag..." />
+				<button class="inv-search-clear" type="button" title="Clear search" aria-label="Clear">✕</button>
 			</div>
+		</div>
+
+		<!-- Item Grid -->
+		<div class="middle">
 			<div class="container">
 				<div class="scroll-host">
-					<div class="content" data-background="basic_interface/itemwin_mid.bmp"></div>
+					<div class="content item-grid"></div>
 				</div>
-				<div class="lockoverlay hidden"></div>
 
-				<div class="lockoverlaymsg hidden" data-background="inventory/popup_itemdeal_lock.bmp">
-					<span class="msg" data-text="2951"></span>
-					<div class="lockoverlayclose" data-background="inventory/bt_close.bmp"></div>
+				<!-- NPC Lock Overlay -->
+				<div class="lockoverlay hidden"></div>
+				<div class="lockoverlaymsg hidden">
+					<span class="msg" data-text="2951">NPC Sales Locked</span>
+					<div class="lockoverlayclose">✕</div>
 				</div>
 			</div>
 		</div>
-		<div class="footer" data-background="basic_interface/btnbar_mid2.bmp">
-			<div class="expand">
-				<button
-					class="item_expansion"
-					data-background="inventory/icon_num.bmp"
-					data-text="Expand Items"
-				></button>
-				<span class="name" data-text="3560"></span>
-				<span class="ncnt"></span><span class="mcnt"></span>
+
+		<!-- One-Tap Selected Item Action Bar -->
+		<div class="inv-action-bar is-empty">
+			<div class="inv-action-info">
+				<span class="inv-action-name">Tap an item to manage</span>
 			</div>
-			<div class="droplock">
-				<button
-					class="item_drop_lock"
-					data-background="inventory/item_drop_lock_off.bmp"
-					data-text="Drop Lock"
-				></button>
-				<span class="name" data-text="2843"></span>
+			<div class="inv-action-btns">
+				<button class="inv-act-btn inv-act-primary hidden" type="button">Use</button>
+				<button class="inv-act-btn inv-act-transfer hidden" type="button">Send</button>
+				<button class="inv-act-btn inv-act-drop hidden" type="button" title="Drop Item">Drop</button>
+				<button class="inv-act-btn inv-act-info hidden" type="button">Info</button>
+				<button class="inv-act-btn inv-act-fav hidden" type="button" title="Toggle Favorite">★</button>
 			</div>
-			<div class="compare">
-				<button
-					class="item_compare"
-					data-background="inventory/item_compare_off.bmp"
-					data-text="Compare Items"
-				></button>
-				<span class="name" data-text="2842"></span>
+		</div>
+
+		<!-- Footer Tools -->
+		<div class="footer modern-footer">
+			<div class="footer-tools">
+				<div class="expand tool-btn">
+					<button class="item_expansion" type="button" title="Expand Inventory">📦</button>
+					<span class="count-display"><span class="ncnt">0</span><span class="mcnt">100</span></span>
+				</div>
+				<div class="droplock tool-btn">
+					<button class="item_drop_lock" type="button" title="Toggle Drop Lock">🔒</button>
+				</div>
+				<div class="compare tool-btn">
+					<button class="item_compare" type="button" title="Compare Gear">⚖️</button>
+				</div>
+				<div class="deallock_on tool-btn hidden">
+					<button class="deal_lock item_deal_lock_on" type="button" title="Disable NPC Sell">⛔</button>
+				</div>
+				<div class="deallock_off tool-btn hidden">
+					<button class="deal_lock item_deal_lock_off" type="button" title="Enable NPC Sell">✅</button>
+				</div>
+				<div class="sort tool-btn hidden">
+					<button class="item_sort" type="button" title="Sort Favorites">🔀</button>
+				</div>
 			</div>
-			<div class="deallock_on hidden">
-				<button
-					class="deal_lock item_deal_lock_on"
-					data-background="inventory/bt_itemdeal_lock_on.bmp"
-					data-hover="inventory/bt_itemdeal_lock_on_over.bmp"
-					data-down="inventory/bt_itemdeal_lock_on_press.bmp"
-					data-text="Deal Lock On"
-				></button>
-				<span class="name" data-text="2952"></span>
-			</div>
-			<div class="deallock_off hidden">
-				<button
-					class="deal_lock item_deal_lock_off"
-					data-background="inventory/bt_itemdeal_lock_off.bmp"
-					data-hover="inventory/bt_itemdeal_lock_over.bmp"
-					data-down="inventory/bt_itemdeal_lock_press.bmp"
-					data-text="Deal Lock Off"
-				></button>
-				<span class="name" data-text="2952"></span>
-			</div>
-			<div class="sort hidden">
-				<button
-					class="item_sort"
-					data-background="inventory/bt_sort.bmp"
-					data-hover="inventory/bt_sort_over.bmp"
-					data-down="inventory/bt_sort_press.bmp"
-					data-text="Sort Items"
-				></button>
-				<span class="name" data-text="3007"></span>
-			</div>
-			<button class="extend" data-background="btn_resize.bmp" data-text="Extend"></button>
+
+			<button class="extend" type="button" title="Resize">⇲</button>
 		</div>
 	</div>
 </div>

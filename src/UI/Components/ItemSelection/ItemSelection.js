@@ -10,6 +10,7 @@
 
 import DB from 'DB/DBManager.js';
 import SkillInfo from 'DB/Skills/SkillInfo.js';
+import KEYS from 'Controls/KeyEventHandler.js';
 import Client from 'Core/Client.js';
 import Renderer from 'Renderer/Renderer.js';
 import UIManager from 'UI/UIManager.js';
@@ -32,7 +33,7 @@ ItemSelection.render = () => htmlText;
 function _sanitizeHtml(str) {
 	const whitelist = ['font', 'i', 'b'];
 	const div = document.createElement('div');
-	div.innerHTML = str;
+	div.innerHTML = str || '';
 	div.querySelectorAll('*').forEach(el => {
 		if (!whitelist.includes(el.tagName.toLowerCase())) {
 			el.replaceWith(...el.childNodes);
@@ -42,36 +43,82 @@ function _sanitizeHtml(str) {
 }
 
 /**
+ * Extract plain text for tooltip display
+ */
+function _stripHtml(str) {
+	const div = document.createElement('div');
+	div.innerHTML = str || '';
+	return div.textContent || '';
+}
+
+/**
+ * Center the selection window safely within the viewport
+ */
+function centerWindow() {
+	if (!ItemSelection._host) {
+		return;
+	}
+	const rect = ItemSelection._host.getBoundingClientRect();
+	const width = rect.width || 304;
+	const height = rect.height || 260;
+	const viewW = Renderer.width || window.innerWidth;
+	const viewH = Renderer.height || window.innerHeight;
+
+	const left = Math.max(10, Math.round((viewW - width) * 0.5));
+	const top = Math.max(10, Math.round((viewH - height) * 0.45));
+
+	ItemSelection._host.style.left = `${left}px`;
+	ItemSelection._host.style.top = `${top}px`;
+}
+
+/**
+ * Cancel selection and close window
+ */
+function cancelSelection() {
+	ItemSelection.index = -1;
+	ItemSelection.selectIndex();
+}
+
+/**
  * Initialize UI
  */
 ItemSelection.init = function init() {
 	const root = ItemSelection.getRoot();
 
 	this.list = root.querySelector('.list');
-	this.index = 0;
+	this.index = -1;
 
 	this.draggable(root.querySelector('.head'));
 
-	// Click Events
-	root.querySelector('ui-button.ok').addEventListener('click', () => {
-		ItemSelection.selectIndex();
-	});
-	root.querySelector('ui-button.cancel').addEventListener('click', () => {
-		ItemSelection.index = -1;
-		ItemSelection.selectIndex();
+	// Prevent interactive controls and list scroll from dragging the window
+	root.querySelectorAll('button, .list, .bottom').forEach(el => {
+		el.addEventListener('mousedown', e => {
+			e.stopPropagation();
+		});
 	});
 
-	// Bind events
-	root.querySelector('#ItemSelection').addEventListener('dblclick', e => {
-		const item = e.target.closest('.item');
-		if (item) {
+	// Click Events
+	root.querySelector('.ok').addEventListener('click', () => {
+		if (ItemSelection.index !== -1) {
 			ItemSelection.selectIndex();
 		}
 	});
-	root.querySelector('#ItemSelection').addEventListener('mousedown', e => {
+	root.querySelector('.cancel').addEventListener('click', cancelSelection);
+	root.querySelector('.close-btn').addEventListener('click', cancelSelection);
+
+	// List Events
+	const listEl = root.querySelector('.list');
+	listEl.addEventListener('dblclick', e => {
 		const item = e.target.closest('.item');
 		if (item) {
-			ItemSelection.setIndex(Math.floor(item.getAttribute('data-index')));
+			ItemSelection.setIndex(Math.floor(Number(item.getAttribute('data-index'))));
+			ItemSelection.selectIndex();
+		}
+	});
+	listEl.addEventListener('mousedown', e => {
+		const item = e.target.closest('.item');
+		if (item) {
+			ItemSelection.setIndex(Math.floor(Number(item.getAttribute('data-index'))));
 		}
 	});
 };
@@ -80,19 +127,70 @@ ItemSelection.init = function init() {
  * Once append to body
  */
 ItemSelection.onAppend = function onAppend() {
-	this._host.style.top = `${(Renderer.height - 200) / 2}px`;
-	this._host.style.left = `${(Renderer.width - 200) / 2}px`;
+	centerWindow();
+	this.focus();
+};
+
+/**
+ * Keyboard navigation (Up/Down to browse, Enter to confirm, Escape to cancel)
+ */
+ItemSelection.onKeyDown = function onKeyDown(event) {
+	if (!this._host || this._host.style.display === 'none') {
+		return true;
+	}
+
+	const key = event.which;
+
+	if (key === KEYS.ESCAPE || event.key === 'Escape') {
+		cancelSelection();
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		return false;
+	}
+
+	if (key === KEYS.ENTER || event.key === 'Enter') {
+		if (this.index !== -1) {
+			this.selectIndex();
+		}
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		return false;
+	}
+
+	if (key === KEYS.UP || key === KEYS.DOWN || event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+		const root = this.getRoot();
+		const items = Array.from(root.querySelectorAll('.list .item'));
+		if (items.length > 0) {
+			const curIdx = items.findIndex(el => Number(el.getAttribute('data-index')) === this.index);
+			const dir = key === KEYS.DOWN || event.key === 'ArrowDown' ? 1 : -1;
+			const nextIdx = curIdx === -1 ? 0 : (curIdx + dir + items.length) % items.length;
+			const nextEl = items[nextIdx];
+			if (nextEl) {
+				this.setIndex(Math.floor(Number(nextEl.getAttribute('data-index'))));
+				nextEl.scrollIntoView({ block: 'nearest' });
+			}
+		}
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		return false;
+	}
+
+	return true;
 };
 
 /**
  * Add elements to the list
  *
  * @param {Array} list object to display
+ * @param {boolean} [isSkill]
  */
 ItemSelection.setList = function setList(list, isSkill) {
 	const root = ItemSelection.getRoot();
 	const listEl = root.querySelector('.list');
+	const okBtn = root.querySelector('.ok');
 	listEl.innerHTML = '';
+
+	let firstValidIndex = -1;
 
 	for (let i = 0, count = list.length; i < count; ++i) {
 		if (isSkill) {
@@ -101,6 +199,9 @@ ItemSelection.setList = function setList(list, isSkill) {
 				const file = item.Name;
 				const name = item.SkillName;
 				addElement(DB.INTERFACE_PATH + 'item/' + file + '.bmp', list[i], name);
+				if (firstValidIndex === -1) {
+					firstValidIndex = list[i];
+				}
 			}
 		} else {
 			const item = Inventory.getItemByIndex(list[i]);
@@ -114,20 +215,31 @@ ItemSelection.setList = function setList(list, isSkill) {
 						showItemOptions: false
 					});
 					addElement(DB.INTERFACE_PATH + 'item/' + file + '.bmp', list[i], name);
+					if (firstValidIndex === -1) {
+						firstValidIndex = list[i];
+					}
 				}
 			}
 		}
 	}
 
-	this.setIndex(list[0]);
+	this.index = -1;
+	if (firstValidIndex !== -1) {
+		this.setIndex(firstValidIndex);
+	}
+	if (okBtn) {
+		okBtn.disabled = firstValidIndex === -1;
+	}
+
+	centerWindow();
 };
 
 /**
  * Add an element to the list
  *
- * @param {string} image url
+ * @param {string} url
  * @param {number} index in list
- * @param {string} element name
+ * @param {string} name element name
  */
 function addElement(url, index, name) {
 	const root = ItemSelection.getRoot();
@@ -136,13 +248,16 @@ function addElement(url, index, name) {
 	const div = document.createElement('div');
 	div.className = 'item';
 	div.setAttribute('data-index', index);
-	div.innerHTML = '<div class="icon"></div>' + `<span class="name">${_sanitizeHtml(name)}</span>`;
+	div.title = _stripHtml(name);
+	div.innerHTML =
+		'<div class="icon-slot"><div class="icon"></div></div>' +
+		`<span class="name">${_sanitizeHtml(name)}</span>`;
 	listEl.appendChild(div);
 
+	const iconEl = div.querySelector('.icon');
 	Client.loadFile(url, data => {
-		const icon = root.querySelector(`div[data-index="${index}"] .icon`);
-		if (icon) {
-			icon.style.backgroundImage = `url(${data})`;
+		if (iconEl) {
+			iconEl.style.backgroundImage = `url(${data})`;
 		}
 	});
 }
@@ -154,19 +269,18 @@ function addElement(url, index, name) {
  */
 ItemSelection.setIndex = function setIndex(id) {
 	const root = ItemSelection.getRoot();
-	const prev = root.querySelector(`div[data-index="${this.index}"]`);
-	if (prev) {
-		prev.style.backgroundColor = 'transparent';
-	}
-	const next = root.querySelector(`div[data-index="${id}"]`);
+	root.querySelectorAll('.list .item.is-selected').forEach(el => {
+		el.classList.remove('is-selected');
+	});
+	const next = root.querySelector(`.list .item[data-index="${id}"]`);
 	if (next) {
-		next.style.backgroundColor = '#cde0ff';
+		next.classList.add('is-selected');
+		this.index = id;
 	}
-	this.index = id;
 };
 
 /**
- * Select a server, callback
+ * Select an item/skill and fire callback
  */
 ItemSelection.selectIndex = function selectIndex() {
 	this.onIndexSelected(this.index);
@@ -177,7 +291,7 @@ ItemSelection.selectIndex = function selectIndex() {
  * Free variables once removed from HTML
  */
 ItemSelection.onRemove = function onRemove() {
-	this.index = 0;
+	this.index = -1;
 };
 
 /**
@@ -189,7 +303,7 @@ ItemSelection.setTitle = function setTitle(title) {
 	const root = ItemSelection.getRoot();
 	const text = root.querySelector('.head .text');
 	if (text) {
-		text.textContent = title;
+		text.textContent = title || 'Select Item';
 	}
 };
 
@@ -197,6 +311,10 @@ ItemSelection.setTitle = function setTitle(title) {
  * Functions to define
  */
 ItemSelection.onIndexSelected = function onIndexSelected() {};
+
+ItemSelection.mouseMode = GUIComponent.MouseMode.STOP;
+ItemSelection.captureKeyEvents = true;
+ItemSelection.needFocus = true;
 
 /**
  * Create component based on view file and export it

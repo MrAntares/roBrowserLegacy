@@ -1,93 +1,372 @@
 <div id="MobileUI">
 	<div id="buttonTip" class="buttonTip disabled"></div>
 
+	<!-- MOBA Ground Skill Aim Overlay -->
+	<svg id="skillAimOverlay" class="skillAimOverlay disabled" xmlns="http://www.w3.org/2000/svg">
+		<line id="skillAimLine" class="skillAimLine" x1="0" y1="0" x2="0" y2="0" />
+		<ellipse id="skillAimRingOuter" class="skillAimRingOuter" cx="0" cy="0" rx="28" ry="18" />
+		<ellipse id="skillAimRingInner" class="skillAimRingInner" cx="0" cy="0" rx="10" ry="6" />
+	</svg>
+	<div id="skillAimLabel" class="skillAimLabel disabled"></div>
+	<div id="skillCancelZone" class="skillCancelZone disabled">
+		<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+		<span>Cancel</span>
+	</div>
+
+	<!-- Top-Center Target Info HUD -->
+	<div id="targetHud" class="targetHud disabled">
+		<div class="targetHudIconWrap">
+			<canvas id="targetHudCanvas" width="48" height="48"></canvas>
+		</div>
+		<div class="targetHudBody">
+			<div class="targetHudTopRow">
+				<span id="targetHudName" class="targetHudName"></span>
+				<span id="targetHudType" class="targetHudType"></span>
+			</div>
+			<div class="targetHudMetaRow">
+				<span id="targetHudLevel" class="targetHudLevel disabled"></span>
+				<span id="targetHudElement" class="targetHudElement disabled"></span>
+			</div>
+			<div class="targetHudHpTrack">
+				<div id="targetHudHpFill" class="targetHudHpFill"></div>
+				<span id="targetHudHpText" class="targetHudHpText"></span>
+			</div>
+		</div>
+		<button id="targetHudClose" class="targetHudClose" type="button" aria-label="Clear target">
+			<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+		</button>
+	</div>
+
+	<!-- Guide Window -->
 	<div id="guideWindow" class="guideWindow disabled">
 		<div class="guideHeader">
 			<span id="guideTitle" class="guideTitle"></span>
 			<label class="guideNever"
 				><input id="guideNeverShow" type="checkbox" /><span id="guideNeverLabel"></span
 			></label>
-			<button id="guideCloseButton" class="guideClose">✕</button>
+			<button id="guideCloseButton" class="guideClose">
+				<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+			</button>
 		</div>
 		<div id="guideBody" class="guideBody"></div>
 	</div>
-	<button id="toggleUIButton" class="buttons">🛠️</button>
 
-	<div id="topBar" class="buttonBar disabled">
-		<button id="fullscreenButton" class="buttons mobileKeys secondary horizontal">⛶</button>
+	<!-- Hotkey Assign Picker Modal -->
+	<div id="hotkeyPickerOverlay" class="hotkeyPickerOverlay disabled">
+		<div id="hotkeyPickerModal" class="hotkeyPickerModal">
+			<div class="pickerHeader">
+				<div class="pickerTitleWrap">
+					<span class="pickerTitleDot"></span>
+					<span id="pickerTitle" class="pickerTitle">Assign Hotkey</span>
+					<span id="pickerSlotBadge" class="pickerSlotBadge">F1</span>
+				</div>
+				<button id="pickerCloseButton" class="pickerClose" type="button" aria-label="Close">
+					<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+				</button>
+			</div>
+
+			<div id="pickerSlotStrip" class="pickerSlotStrip"></div>
+
+			<div class="pickerToolbar">
+				<div class="pickerTabs">
+					<button class="pickerTab is-active" type="button" data-tab="skills">Skills</button>
+					<button class="pickerTab" type="button" data-tab="items">Items</button>
+					<button class="pickerTab" type="button" data-tab="equip">Gear</button>
+				</div>
+				<div class="pickerSearchWrap">
+					<svg class="pickerSearchIcon" viewBox="0 0 24 24">
+						<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+					</svg>
+					<input id="pickerSearchInput" class="pickerSearchInput" type="text" placeholder="Search..." />
+				</div>
+			</div>
+
+			<div id="pickerGrid" class="pickerGrid"></div>
+
+			<div class="pickerFooter">
+				<span id="pickerStatusText" class="pickerStatusText">Tap an icon to assign</span>
+				<div class="pickerFooterActions">
+					<button id="pickerClearButton" class="pickerBtn clear" type="button">Clear Slot</button>
+					<button id="pickerDoneButton" class="pickerBtn done" type="button">Done</button>
+				</div>
+			</div>
+		</div>
 	</div>
 
-	<!-- Joystick -MicromeX -->
+	<!-- Layout Editor Bar -->
+	<div id="layoutEditorBar" class="layoutEditorBar disabled">
+		<div class="editorHeader">
+			<span class="editorTitle">EDIT CONTROLS</span>
+			<span class="editorHint">Drag Joystick, Action Pad, or Side Bars</span>
+		</div>
+		<div class="editorSliders">
+			<label class="editorControl">
+				<span>Joystick</span>
+				<input id="joystickSizeSlider" type="range" min="0.6" max="1.5" step="0.05" value="1" />
+				<span id="joystickSizeVal" class="sizeVal">100%</span>
+			</label>
+			<label class="editorControl">
+				<span>Action Pad</span>
+				<input id="padSizeSlider" type="range" min="0.6" max="1.5" step="0.05" value="1" />
+				<span id="padSizeVal" class="sizeVal">100%</span>
+			</label>
+			<label class="editorControl">
+				<span>Side Bars</span>
+				<input id="sideBarsSizeSlider" type="range" min="0.6" max="1.5" step="0.05" value="1" />
+				<span id="sideBarsSizeVal" class="sizeVal">100%</span>
+			</label>
+		</div>
+		<div class="editorActions">
+			<button id="layoutResetButton" class="editorBtn reset">Reset</button>
+			<button id="layoutDoneButton" class="editorBtn done">Done</button>
+		</div>
+	</div>
+
+	<!-- Top Center Utility Bar (Gamepad + AUTO + Settings + Fullscreen + Edit Layout + Power Saver) -->
+	<div id="topBar" class="buttonBar">
+		<button id="toggleUIButton" class="buttons horizontal" type="button" title="Toggle Controls">
+			<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="17.5" cy="13" r="1" fill="currentColor" stroke="none"/></svg>
+		</button>
+		<button id="autoHuntButton" class="buttons horizontal" type="button" title="Auto-Hunt ON/OFF">
+			<span class="autoText">AUTO</span>
+		</button>
+		<button id="autoHuntConfigButton" class="buttons horizontal" type="button" title="Auto-Hunt Settings">
+			<svg viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+		</button>
+		<button id="fullscreenButton" class="buttons mobileKeys secondary horizontal disabled" type="button" title="Fullscreen">
+			<svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+		</button>
+		<button id="editLayoutButton" class="buttons mobileKeys secondary horizontal disabled" type="button" title="Move & Resize Controls">
+			<svg viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>
+		</button>
+		<button id="powerSaveButton" class="buttons mobileKeys secondary horizontal disabled" type="button" title="AFK Power Saving Mode">
+			<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+		</button>
+	</div>
+
+	<!-- Floating Translucent Joystick -->
 	<div id="joystickContainer" class="joystick-container disabled">
 		<div id="joystickBase" class="joystick-base">
 			<div id="joystickThumb" class="joystick-thumb"></div>
 		</div>
 	</div>
 
-	<!-- Functional Buttons -MicromeX -->
+	<!-- RO Mobile-Style Right Action Pad -->
 	<div id="buttonContainer" class="buttonContainer disabled">
-		<!-- Functional Buttons -->
-		<button id="f1Button" data-tip-arg="F1" class="FButton mobileKeys vertical secondary disabled">F1</button>
-		<button id="f2Button" data-tip-arg="F2" class="FButton mobileKeys vertical secondary disabled">F2</button>
-		<button id="f3Button" data-tip-arg="F3" class="FButton mobileKeys vertical secondary disabled">F3</button>
-		<button id="f4Button" data-tip-arg="F4" class="FButton mobileKeys vertical secondary disabled">F4</button>
-		<button id="f5Button" data-tip-arg="F5" class="FButton mobileKeys vertical secondary disabled">F5</button>
-		<button id="f6Button" data-tip-arg="F6" class="FButton mobileKeys vertical secondary disabled">F6</button>
-		<button id="f7Button" data-tip-arg="F7" class="FButton mobileKeys vertical secondary disabled">F7</button>
-		<button id="f8Button" data-tip-arg="F8" class="FButton mobileKeys vertical secondary disabled">F8</button>
-		<button id="f9Button" data-tip-arg="F9" class="FButton mobileKeys vertical secondary disabled">F9</button>
+		<!-- Upper Row: Floating Loot Bag + Gold Attack Button + Nearby Target Radar -->
+		<div class="actionUpperRow">
+			<button id="floatingLootBtn" class="floatingLootBtn mobileKeys disabled" type="button" title="Pick Up Loot">
+				<svg viewBox="0 0 24 24">
+					<path d="M9 4h6l-1.5 3h-3L9 4z" />
+					<path d="M7 9.5C5.2 11.4 4.5 14 5 16.8c.5 2.4 2.4 3.7 7 3.7s6.5-1.3 7-3.7c.5-2.8-.2-5.4-2-7.3L14.5 7h-5L7 9.5z" />
+					<path d="M9 7.5c1.5.7 4.5.7 6 0" />
+				</svg>
+				<span id="floatingLootCount" class="floatingLootCount"></span>
+			</button>
 
-		<button id="n1Button" data-tip-arg="1" class="FButton mobileKeys vertical secondary disabled">1</button>
-		<button id="n2Button" data-tip-arg="2" class="FButton mobileKeys vertical secondary disabled">2</button>
-		<button id="n3Button" data-tip-arg="3" class="FButton mobileKeys vertical secondary disabled">3</button>
-		<button id="n4Button" data-tip-arg="4" class="FButton mobileKeys vertical secondary disabled">4</button>
-		<button id="n5Button" data-tip-arg="5" class="FButton mobileKeys vertical secondary disabled">5</button>
-		<button id="n6Button" data-tip-arg="6" class="FButton mobileKeys vertical secondary disabled">6</button>
-		<button id="n7Button" data-tip-arg="7" class="FButton mobileKeys vertical secondary disabled">7</button>
-		<button id="n8Button" data-tip-arg="8" class="FButton mobileKeys vertical secondary disabled">8</button>
-		<button id="n9Button" data-tip-arg="9" class="FButton mobileKeys vertical secondary disabled">9</button>
+			<button id="attackButton" class="atkButton mobileKeys" type="button" title="Attack">
+				<svg viewBox="0 0 24 24"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>
+			</button>
 
-		<button id="qButton" data-tip-arg="Q" class="FButton mobileKeys vertical secondary disabled">Q</button>
-		<button id="wButton" data-tip-arg="W" class="FButton mobileKeys vertical secondary disabled">W</button>
-		<button id="eButton" data-tip-arg="E" class="FButton mobileKeys vertical secondary disabled">E</button>
-		<button id="rButton" data-tip-arg="R" class="FButton mobileKeys vertical secondary disabled">R</button>
-		<button id="tButton" data-tip-arg="T" class="FButton mobileKeys vertical secondary disabled">T</button>
-		<button id="yButton" data-tip-arg="Y" class="FButton mobileKeys vertical secondary disabled">Y</button>
-		<button id="uButton" data-tip-arg="U" class="FButton mobileKeys vertical secondary disabled">U</button>
-		<button id="iButton" data-tip-arg="I" class="FButton mobileKeys vertical secondary disabled">I</button>
-		<button id="oButton" data-tip-arg="O" class="FButton mobileKeys vertical secondary disabled">O</button>
+			<div id="nearbyRadar" class="nearbyRadar">
+				<div id="nearbyList" class="nearbyList">
+					<div class="nearbyEmpty">No targets nearby</div>
+				</div>
+				<div class="nearbyBar">
+					<button id="radarLootBtn" class="radarTabBtn" type="button">
+						<span>LOOT</span><span id="radarLootDot" class="radarLootDot disabled"></span>
+					</button>
+					<button id="radarMobsBtn" class="radarTabBtn is-active" type="button">MOBS</button>
+					<button id="radarPlayersBtn" class="radarTabBtn" type="button">PLAYERS</button>
+				</div>
+			</div>
+		</div>
 
-		<button id="aButton" data-tip-arg="A" class="FButton mobileKeys vertical secondary disabled">A</button>
-		<button id="sButton" data-tip-arg="S" class="FButton mobileKeys vertical secondary disabled">S</button>
-		<button id="dButton" data-tip-arg="D" class="FButton mobileKeys vertical secondary disabled">D</button>
-		<button id="fButton" data-tip-arg="F" class="FButton mobileKeys vertical secondary disabled">F</button>
-		<button id="gButton" data-tip-arg="G" class="FButton mobileKeys vertical secondary disabled">G</button>
-		<button id="hButton" data-tip-arg="H" class="FButton mobileKeys vertical secondary disabled">H</button>
-		<button id="jButton" data-tip-arg="J" class="FButton mobileKeys vertical secondary disabled">J</button>
-		<button id="kButton" data-tip-arg="K" class="FButton mobileKeys vertical secondary disabled">K</button>
-		<button id="lButton" data-tip-arg="L" class="FButton mobileKeys vertical secondary disabled">L</button>
+		<!-- Lower Deck: 2 Independent 4-Slot Skill/Item Rows with 1/3 Switchers -->
+		<div class="skillDeck">
+			<div class="skillRow">
+				<button id="topRowSwitch" class="rowSwitchBtn" type="button" title="Switch Top Row">
+					<svg viewBox="0 0 24 24"><path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8"/></svg>
+					<span id="topRowSwitchLabel">1/3</span>
+				</button>
+				<button id="mobSlotTop0" class="FButton" type="button"></button>
+				<button id="mobSlotTop1" class="FButton" type="button"></button>
+				<button id="mobSlotTop2" class="FButton" type="button"></button>
+				<button id="mobSlotTop3" class="FButton" type="button"></button>
+			</div>
 
-		<button id="pickupButton" class="pickupButton mobileKeys vertical secondary disabled">🖐</button>
-		<!-- Pick Up Button -MicromeX -->
-		<button id="talktonpcButton" class="talktonpcButton mobileKeys vertical secondary disabled">💬</button>
-		<!-- Talk to NPC Button -MicromeX -->
-		<button id="switchshorcutButton" class="switchshorcutButton mobileKeys vertical secondary disabled">🔄</button>
-		<!-- Auto Skill Button -MicromeX -->
-
-		<!-- Attack Button -MicromeX -->
-		<button id="attackButton" class="atkButton mobileKeys vertical secondary disabled">⚔️</button>
+			<div class="skillRow">
+				<button id="botRowSwitch" class="rowSwitchBtn" type="button" title="Switch Bottom Row">
+					<svg viewBox="0 0 24 24"><path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8"/></svg>
+					<span id="botRowSwitchLabel">1/3</span>
+				</button>
+				<button id="mobSlotBot0" class="FButton" type="button"></button>
+				<button id="mobSlotBot1" class="FButton" type="button"></button>
+				<button id="mobSlotBot2" class="FButton" type="button"></button>
+				<button id="mobSlotBot3" class="FButton" type="button"></button>
+			</div>
+		</div>
 	</div>
 
+	<!-- Left Utility Bar -->
 	<div id="leftBar" class="buttonBar disabled">
-		<button id="f10Button" class="buttons mobileKeys secondary vertical">⏫</button><br />
-		<button id="f12Button" class="buttons mobileKeys secondary vertical">🔢</button><br />
-		<button id="insButton" class="buttons mobileKeys secondary vertical">🧎</button><br />
+		<button id="f10Button" class="buttons mobileKeys secondary vertical" title="Chat Size">
+			<svg viewBox="0 0 24 24"><path d="M17 11l-5-5-5 5M17 18l-5-5-5 5"/></svg>
+		</button><br />
+		<button id="f12Button" class="buttons mobileKeys secondary vertical" title="Hotbar Size">
+			<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></svg>
+		</button><br />
+		<button id="insButton" class="buttons mobileKeys secondary vertical" title="Sit / Stand">
+			<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 9v5l4 2v4M8 14h4M6 20h12"/></svg>
+		</button><br />
+		<button id="talktonpcButton" class="buttons mobileKeys secondary vertical" title="Talk to NPC">
+			<svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+		</button><br />
+		<button id="emoticonShortcutBtn" class="buttons mobileKeys secondary vertical" type="button" title="Emoticons (Hold to repeat last)">
+			<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.6 2.2 2.3 3.5 2.3s2.5-.7 3.5-2.3"/><circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1" fill="currentColor" stroke="none"/></svg>
+		</button><br />
 	</div>
 
 	<div id="rightBar" class="buttonBar disabled">
-		<button id="toggleStatusButton" class="buttons mobileKeys secondary vertical active">👀</button><br />
-		<button id="toggleTargetingButton" class="buttons mobileKeys secondary vertical">⚙️</button><br />
-		<button id="toggleAutoFollowButton" class="buttons mobileKeys vertical secondary disabled">👥</button><br />
-		<button id="toggleAutoTargetButton" class="buttons mobileKeys vertical secondary disabled">🎯</button><br />
+		<button id="toggleStatusButton" class="buttons mobileKeys secondary vertical active" title="Status Icons">
+			<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+		</button><br />
+		<button id="toggleTargetingButton" class="buttons mobileKeys secondary vertical" title="Touch Targeting">
+			<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+		</button><br />
+		<button id="toggleAutoFollowButton" class="buttons mobileKeys vertical secondary disabled" title="Auto Follow">
+			<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+		</button><br />
+		<button id="toggleAutoTargetButton" class="buttons mobileKeys vertical secondary disabled" title="Auto Target">
+			<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+		</button><br />
+	</div>
+
+	<!-- AFK Power Saving Overlay -->
+	<div id="powerSaveOverlay" class="powerSaveOverlay disabled">
+		<div id="powerSaveCard" class="powerSaveCard">
+			<div id="powerSaveClock" class="powerSaveClock">00:00</div>
+			<div class="powerSaveBadge">POWER SAVING · AUTO-HUNT ACTIVE</div>
+			<div class="powerSaveStats">
+				<div id="powerSaveFarmStats" class="powerSaveFarmStats"></div>
+				<div id="powerSaveSupplies" class="powerSaveSupplies"></div>
+				<span id="powerSaveHp" class="ps-hp">HP --%</span>
+				<span class="ps-sep">·</span>
+				<span id="powerSaveSp" class="ps-sp">SP --%</span>
+			</div>
+			<div id="powerSaveWakeStatus" class="powerSaveWakeStatus">Screen Awake: ON</div>
+
+			<div id="powerSaveSliderTrack" class="powerSaveSliderTrack">
+				<span class="powerSaveSliderLabel">Slide to unlock</span>
+				<div id="powerSaveSliderThumb" class="powerSaveSliderThumb">››</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Live Auto-Hunt Status Pill -->
+	<button id="autoHuntBadge" class="autoHuntBadge disabled" type="button" title="Auto-Hunt Settings">
+		<span class="ahBadgeDot"></span>
+		<span id="autoHuntBadgeText">Hunting...</span>
+	</button>
+
+	<!-- Auto-Hunt Config Modal -->
+	<div id="autoHuntOverlay" class="autoHuntOverlay disabled">
+		<div class="autoHuntModal">
+			<div class="pickerHeader">
+				<div class="pickerTitleWrap">
+					<span class="pickerTitleDot"></span>
+					<span class="pickerTitle">Auto-Hunt</span>
+				</div>
+				<button id="ahCloseBtn" class="pickerClose" type="button" aria-label="Close">
+					<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+				</button>
+			</div>
+
+			<div class="ahTabs">
+				<button class="ahTab is-active" type="button" data-tab="combat">Hunt</button>
+				<button class="ahTab" type="button" data-tab="skills">Skills</button>
+				<button class="ahTab" type="button" data-tab="buffs">Buffs</button>
+				<button class="ahTab" type="button" data-tab="recovery">Heal</button>
+				<button class="ahTab" type="button" data-tab="loot">Loot</button>
+				<button class="ahTab" type="button" data-tab="safety">Safe</button>
+			</div>
+
+			<div id="ahBody" class="ahBody"></div>
+
+			<div class="pickerFooter">
+				<span class="pickerStatusText">Tap AUTO to run · Hold for config</span>
+				<button id="ahModalStartBtn" class="ahStartBtn" type="button">Start Auto-Hunt</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- Quick Emoticon Popover -->
+	<div id="emoticonPopover" class="emoPopover">
+		<div class="emoHeader">
+			<span class="emoTitle">Emoticons</span>
+			<div class="emoHeaderBtns">
+				<button id="emoAllBtn" class="emoMiniBtn" type="button">All (Alt+L)</button>
+				<button id="emoCloseBtn" class="emoMiniBtn is-close" type="button">×</button>
+			</div>
+		</div>
+		<div id="emoRecentRow" class="emoRecentRow"></div>
+		<div id="emoGrid" class="emoGrid"></div>
+	</div>
+<!-- 2-Slot Manual-Fight Auto-Potion Bar (HP + SP) -->
+	<div id="autoPotBar" class="autoPotBar">
+
+		<button id="autoPotHpSlot" class="apSlot is-hp is-empty" type="button">
+			<span class="apSlotTag">HP</span>
+			<span class="apSlotIcon"></span>
+			<span class="apSlotPlus">+</span>
+			<span class="apSlotPct"></span>
+			<span class="apSlotCount"></span>
+		</button>
+
+		<button id="autoPotSpSlot" class="apSlot is-sp is-empty" type="button">
+			<span class="apSlotTag">SP</span>
+			<span class="apSlotIcon"></span>
+			<span class="apSlotPlus">+</span>
+			<span class="apSlotPct"></span>
+			<span class="apSlotCount"></span>
+		</button>
+	</div>
+
+	<!-- Auto-Potion Slot Picker & Threshold Modal -->
+	<div id="autoPotOverlay" class="autoPotOverlay disabled">
+		<div class="autoPotModal">
+			<div class="pickerHeader">
+				<div class="pickerTitleWrap">
+					<span class="pickerTitleDot"></span>
+					<span id="apModalTitle" class="pickerTitle">HP Auto-Potion</span>
+					<span id="apModalBadge" class="apModalBadge">Empty</span>
+				</div>
+				<button id="apCloseBtn" class="pickerClose" type="button" aria-label="Close">
+					<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+				</button>
+			</div>
+
+			<div class="apConfigBox">
+				<label class="apSliderRow">
+					<span>Use below <b id="apThresholdVal">65%</b></span>
+					<input id="apThresholdSlider" class="ahSlider" type="range" min="5" max="95" step="5" value="65" />
+				</label>
+				<label class="apSliderRow">
+					<span>Delay <b id="apCdVal">500ms</b></span>
+					<input id="apCdSlider" class="ahSlider" type="range" min="250" max="3000" step="50" value="500" />
+				</label>
+				<input id="apSearchInput" class="ahInput" type="text" placeholder="Search potion in bag..." />
+			</div>
+
+			<div id="apPickerGrid" class="apPickerGrid"></div>
+
+			<div class="pickerFooter">
+				<span class="pickerStatusText">Tap slot to toggle ON/OFF · Hold slot to edit</span>
+				<div class="pickerFooterActions">
+					<button id="apClearBtn" class="pickerBtn clear" type="button">Clear</button>
+					<button id="apDoneBtn" class="pickerBtn done" type="button">Done</button>
+				</div>
+			</div>
+		</div>
 	</div>
 </div>

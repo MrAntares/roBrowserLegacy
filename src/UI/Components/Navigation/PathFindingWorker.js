@@ -1,254 +1,336 @@
 /**
- * UI/Components/Navigation/PathfindingWorker.js
+ * UI/Components/Navigation/PathFindingWorker.js
  *
- * Web Worker for handling pathfinding calculations
+ * High-speed Web Worker for A* pathfinding calculations (Binary Min-Heap + TypedArrays).
+ * Replaces O(N^2 log N) Array.sort/shift + string-key Map/Set lookups with O(E log V) flat arrays.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
-// Priority queue implementation for A* pathfinding
-class PriorityQueue {
-	constructor() {
-		this.values = [];
+const SQRT2 = 1.41421356;
+const DIAG_EXTRA = 0.41421356;
+
+const DIR_DX = [0, 1, 0, -1, 1, 1, -1, -1];
+const DIR_DY = [1, 0, -1, 0, 1, -1, 1, -1];
+const DIR_COST = [1, 1, 1, 1, SQRT2, SQRT2, SQRT2, SQRT2];
+
+/**
+ * Compact Binary Min-Heap storing integer cell indices and float f-scores.
+ * Push and pop are O(log N) with zero per-node object allocation.
+ */
+class MinHeap {
+	constructor(initialCapacity = 1024) {
+		this.nodes = new Int32Array(initialCapacity);
+		this.scores = new Float32Array(initialCapacity);
+		this.size = 0;
 	}
 
-	enqueue(val, priority) {
-		this.values.push({ val, priority });
-		this.sort();
+	_grow() {
+		const nextCap = this.nodes.length * 2;
+		const nextNodes = new Int32Array(nextCap);
+		const nextScores = new Float32Array(nextCap);
+		nextNodes.set(this.nodes);
+		nextScores.set(this.scores);
+		this.nodes = nextNodes;
+		this.scores = nextScores;
 	}
 
-	dequeue() {
-		return this.values.shift();
+	push(nodeIdx, score) {
+		if (this.size >= this.nodes.length) {
+			this._grow();
+		}
+		let i = this.size++;
+		const nodes = this.nodes;
+		const scores = this.scores;
+		while (i > 0) {
+			const parent = (i - 1) >> 1;
+			if (scores[parent] <= score) {
+				break;
+			}
+			nodes[i] = nodes[parent];
+			scores[i] = scores[parent];
+			i = parent;
+		}
+		nodes[i] = nodeIdx;
+		scores[i] = score;
 	}
 
-	sort() {
-		this.values.sort((a, b) => a.priority - b.priority);
+	pop() {
+		const top = this.nodes[0];
+		const lastIdx = --this.size;
+		if (lastIdx > 0) {
+			const nodes = this.nodes;
+			const scores = this.scores;
+			const movedNode = nodes[lastIdx];
+			const movedScore = scores[lastIdx];
+			let i = 0;
+			const half = lastIdx >> 1;
+			while (i < half) {
+				let child = (i << 1) + 1;
+				const right = child + 1;
+				if (right < lastIdx && scores[right] < scores[child]) {
+					child = right;
+				}
+				if (movedScore <= scores[child]) {
+					break;
+				}
+				nodes[i] = nodes[child];
+				scores[i] = scores[child];
+				i = child;
+			}
+			nodes[i] = movedNode;
+			scores[i] = movedScore;
+		}
+		return top;
 	}
 }
 
-// Helper function to get node key
-function getKey(x, y) {
-	return x + ',' + y;
+// Worker-side cached map data & pre-indexed warp lookup
+let _cachedMap = null;
+let _cachedWarpLookup = null;
+let _gScoreBuf = null;
+let _parentBuf = null;
+let _closedBuf = null;
+let _bufSize = 0;
+
+function ensureScratchBuffers(totalCells) {
+	if (_bufSize < totalCells) {
+		_gScoreBuf = new Float32Array(totalCells);
+		_parentBuf = new Int32Array(totalCells);
+		_closedBuf = new Uint8Array(totalCells);
+		_bufSize = totalCells;
+	}
+	_gScoreBuf.fill(Infinity, 0, totalCells);
+	_parentBuf.fill(-1, 0, totalCells);
+	_closedBuf.fill(0, 0, totalCells);
 }
 
-// Helper function to get heuristic distance using Chebyshev Distance
-function heuristic(x1, y1, x2, y2) {
-	const dx = Math.abs(x1 - x2);
-	const dy = Math.abs(y1 - y2);
-	// Chebyshev distance: max(dx, dy)
-	// Optimal for grid-based maps where diagonal movement costs the same as cardinal movement
-	return Math.max(dx, dy);
-}
-
-// Helper function to get neighbors
-function getNeighbors(x, y, mapData, warps) {
-	const neighbors = [];
-	const directions = [
-		[0, 1], // down
-		[1, 0], // right
-		[0, -1], // up
-		[-1, 0] // left
-	];
-
-	// Add normal walkable neighbors
-	for (let i = 0; i < directions.length; i++) {
-		const newX = x + directions[i][0];
-		const newY = y + directions[i][1];
-
-		// Check bounds
-		if (newX < 0 || newX >= mapData.width || newY < 0 || newY >= mapData.height) {
+function buildWarpLookup(warps, w, h) {
+	if (!warps || !warps.length) {
+		return null;
+	}
+	const lookup = new Map();
+	for (let i = 0; i < warps.length; i++) {
+		const warp = warps[i];
+		const sx = Math.floor(Number(warp.srcX));
+		const sy = Math.floor(Number(warp.srcY));
+		const dx = Math.floor(Number(warp.destX));
+		const dy = Math.floor(Number(warp.destY));
+		if (dx < 0 || dx >= w || dy < 0 || dy >= h) {
 			continue;
 		}
-
-		// Check if walkable using cell types array
-		if (mapData.cellTypes[newX + newY * mapData.width] & mapData.walkableType) {
-			neighbors.push({
-				x: newX,
-				y: newY,
-				isWarp: false,
-				cost: 1
-			});
-		}
-	}
-
-	// Add warp neighbors if we're close to a warp
-	if (warps) {
-		for (const warp of warps) {
-			// Check if we're close enough to the warp source
-			const distanceToWarp = heuristic(x, y, warp.srcX, warp.srcY);
-			if (distanceToWarp <= 1) {
-				// If we're adjacent to or on the warp
-				// Add the warp destination as a neighbor
-				neighbors.push({
-					x: warp.destX,
-					y: warp.destY,
-					isWarp: true,
-					warpId: warp.id,
-					cost: 1 // Cost of using a warp
-				});
+		const entry = { destX: dx, destY: dy, destIdx: dx + dy * w, warpId: warp.id };
+		for (let oy = -1; oy <= 1; oy++) {
+			const cy = sy + oy;
+			if (cy < 0 || cy >= h) continue;
+			for (let ox = -1; ox <= 1; ox++) {
+				const cx = sx + ox;
+				if (cx < 0 || cx >= w) continue;
+				const cellIdx = cx + cy * w;
+				let list = lookup.get(cellIdx);
+				if (!list) {
+					list = [];
+					lookup.set(cellIdx, list);
+				}
+				list.push(entry);
 			}
 		}
 	}
-
-	return neighbors;
+	return lookup.size > 0 ? lookup : null;
 }
 
-// A* pathfinding implementation with warp support
+function heuristic(x1, y1, x2, y2) {
+	const dx = x1 > x2 ? x1 - x2 : x2 - x1;
+	const dy = y1 > y2 ? y1 - y2 : y2 - y1;
+	return dx > dy ? dx + DIAG_EXTRA * dy : dy + DIAG_EXTRA * dx;
+}
+
+function reconstructPath(endIdx, startIdx, w, parentBuf, warpEdges) {
+	const rev = [];
+	const ex = endIdx % w;
+	const ey = (endIdx - ex) / w;
+	rev.push({ x: ex, y: ey, isWarp: false, warpId: undefined });
+
+	let cur = endIdx;
+	while (cur !== startIdx && cur !== -1) {
+		const prev = parentBuf[cur];
+		if (prev === -1) {
+			break;
+		}
+		const px = prev % w;
+		const py = (prev - px) / w;
+		const warpId = warpEdges ? warpEdges.get(cur) : undefined;
+		rev.push({
+			x: px,
+			y: py,
+			isWarp: warpId !== undefined,
+			warpId: warpId
+		});
+		cur = prev;
+	}
+	rev.reverse();
+	return rev;
+}
+
 function findPath(startX, startY, endX, endY, mapData, existingPath) {
+	if (!mapData || !mapData.cellTypes || !mapData.width || !mapData.height) {
+		return [];
+	}
+
+	const w = mapData.width | 0;
+	const h = mapData.height | 0;
+	const cells = mapData.cellTypes;
+	const walkMask = mapData.walkableType;
+	const totalCells = w * h;
+
 	startX = Math.floor(startX);
 	startY = Math.floor(startY);
 	endX = Math.floor(endX);
 	endY = Math.floor(endY);
 
-	// If start and end are the same
 	if (startX === endX && startY === endY) {
 		return [];
 	}
 
-	// Check if end point is walkable
-	if (!(mapData.cellTypes[endX + endY * mapData.width] & mapData.walkableType)) {
+	if (startX < 0 || startX >= w || startY < 0 || startY >= h || endX < 0 || endX >= w || endY < 0 || endY >= h) {
 		return [];
 	}
 
-	// If we have an existing path, check if start point is close to the existing path start point
-	if (existingPath && existingPath.length > 0) {
-		const existingStartX = existingPath[0].x;
-		const existingStartY = existingPath[0].y;
-		const distanceToExistingStart = heuristic(startX, startY, existingStartX, existingStartY);
+	const startIdx = startX + startY * w;
+	const endIdx = endX + endY * w;
 
-		// If start point is very close to the existing path start, just return the existing path
-		const CLOSE_THRESHOLD = 3; // Consider points within 3 cells as "close"
-		if (distanceToExistingStart <= CLOSE_THRESHOLD) {
+	// Check if end point is walkable
+	if ((cells[endIdx] & walkMask) === 0) {
+		return [];
+	}
+
+	// Reuse existing path when start is already within 3 cells
+	let existingLookup = null;
+	let minRecalcPoints = 0;
+	if (existingPath && existingPath.length > 0) {
+		const distToExisting = heuristic(startX, startY, existingPath[0].x, existingPath[0].y);
+		if (distToExisting <= 3) {
 			return existingPath;
 		}
-	}
-
-	// If we have an existing path, create a lookup for faster checking
-	const existingPathLookup = new Map();
-	if (existingPath && existingPath.length > 0) {
+		existingLookup = new Map();
 		for (let i = 0; i < existingPath.length; i++) {
-			const point = existingPath[i];
-			existingPathLookup.set(getKey(point.x, point.y), i);
+			const pt = existingPath[i];
+			existingLookup.set((pt.x | 0) + (pt.y | 0) * w, i);
 		}
+		minRecalcPoints = Math.floor(existingPath.length * 0.25);
 	}
 
-	const openSet = new PriorityQueue();
-	const closedSet = new Set();
-	const cameFrom = new Map();
-	const gScore = new Map();
-	const fScore = new Map();
+	ensureScratchBuffers(totalCells);
+	const gScore = _gScoreBuf;
+	const parentBuf = _parentBuf;
+	const closed = _closedBuf;
+	const warpLookup = _cachedWarpLookup;
+	const warpEdges = warpLookup ? new Map() : null;
 
-	// Initialize start node
-	const startKey = getKey(startX, startY);
-	openSet.enqueue([startX, startY], 0);
-	gScore.set(startKey, 0);
-	fScore.set(startKey, heuristic(startX, startY, endX, endY));
+	const openHeap = new MinHeap(1024);
+	gScore[startIdx] = 0;
+	openHeap.push(startIdx, heuristic(startX, startY, endX, endY));
 
-	// Get warps for the current map if available
-	const warps = mapData.warps || [];
-
-	// Minimum percentage of the path that must be recalculated
-	const MIN_RECALCULATION_PERCENTAGE = 0.25;
-	const minRecalculationPoints =
-		existingPath && existingPath.length > 0 ? Math.floor(existingPath.length * MIN_RECALCULATION_PERCENTAGE) : 0;
-
-	while (openSet.values.length > 0) {
-		const current = openSet.dequeue().val;
-		const currentX = current[0];
-		const currentY = current[1];
-		const currentKey = getKey(currentX, currentY);
-
-		// If we've reached the destination
-		if (currentX === endX && currentY === endY) {
-			// Reconstruct path
-			const path = [];
-			let key = currentKey;
-			while (cameFrom.has(key)) {
-				const [x, y, isWarp, warpId] = cameFrom.get(key);
-				path.unshift({
-					x: parseInt(x),
-					y: parseInt(y),
-					isWarp: isWarp,
-					warpId: warpId
-				});
-				key = getKey(x, y);
-			}
-			path.unshift({ x: startX, y: startY });
-
-			return path;
+	while (openHeap.size > 0) {
+		const currentIdx = openHeap.pop();
+		if (closed[currentIdx]) {
+			continue;
 		}
 
-		// Check if current point is on the existing path and we've recalculated
-		// at least the minimum percentage of the path
-		if (existingPathLookup.has(currentKey) && existingPathLookup.get(currentKey) >= minRecalculationPoints) {
-			// We found a point on the existing path, so we can use the rest of the existing path
-			const pathIndex = existingPathLookup.get(currentKey);
+		if (currentIdx === endIdx) {
+			return reconstructPath(endIdx, startIdx, w, parentBuf, warpEdges);
+		}
 
-			// Reconstruct path up to this point
-			const newPath = [];
-			let key = currentKey;
-			while (cameFrom.has(key)) {
-				const [x, y, isWarp, warpId] = cameFrom.get(key);
-				newPath.unshift({
-					x: parseInt(x),
-					y: parseInt(y),
-					isWarp: isWarp,
-					warpId: warpId
-				});
-				key = getKey(x, y);
-			}
-			newPath.unshift({ x: startX, y: startY });
-
-			// Append the rest of the existing path from this point onward
-			if (pathIndex < existingPath.length - 1) {
-				for (let i = pathIndex + 1; i < existingPath.length; i++) {
+		if (existingLookup) {
+			const pathIdx = existingLookup.get(currentIdx);
+			if (pathIdx !== undefined && pathIdx >= minRecalcPoints) {
+				const newPath = reconstructPath(currentIdx, startIdx, w, parentBuf, warpEdges);
+				for (let i = pathIdx + 1; i < existingPath.length; i++) {
 					newPath.push(existingPath[i]);
+				}
+				return newPath;
+			}
+		}
+
+		closed[currentIdx] = 1;
+		const cx = currentIdx % w;
+		const cy = (currentIdx - cx) / w;
+		const currentG = gScore[currentIdx];
+
+		// 8-direction neighbors with diagonal corner-clipping prevention
+		for (let d = 0; d < 8; d++) {
+			const dx = DIR_DX[d];
+			const dy = DIR_DY[d];
+			const nx = cx + dx;
+			const ny = cy + dy;
+
+			if (nx < 0 || nx >= w || ny < 0 || ny >= h) {
+				continue;
+			}
+			const nIdx = nx + ny * w;
+			if (closed[nIdx] || (cells[nIdx] & walkMask) === 0) {
+				continue;
+			}
+			if (dx !== 0 && dy !== 0) {
+				if ((cells[cx + dx + cy * w] & walkMask) === 0 || (cells[cx + (cy + dy) * w] & walkMask) === 0) {
+					continue;
 				}
 			}
 
-			return newPath;
+			const tentativeG = currentG + DIR_COST[d];
+			if (tentativeG < gScore[nIdx]) {
+				gScore[nIdx] = tentativeG;
+				parentBuf[nIdx] = currentIdx;
+				if (warpEdges) {
+					warpEdges.delete(nIdx);
+				}
+				openHeap.push(nIdx, tentativeG + heuristic(nx, ny, endX, endY));
+			}
 		}
 
-		closedSet.add(currentKey);
-
-		// Get neighbors including warps
-		const neighbors = getNeighbors(currentX, currentY, mapData, warps);
-		for (const neighbor of neighbors) {
-			const neighborKey = getKey(neighbor.x, neighbor.y);
-
-			if (closedSet.has(neighborKey)) {
-				continue;
+		// Same-map warp portal edges (O(1) lookup)
+		if (warpLookup) {
+			const cellWarps = warpLookup.get(currentIdx);
+			if (cellWarps) {
+				for (let i = 0; i < cellWarps.length; i++) {
+					const we = cellWarps[i];
+					const nIdx = we.destIdx;
+					if (closed[nIdx]) {
+						continue;
+					}
+					const tentativeG = currentG + 1;
+					if (tentativeG < gScore[nIdx]) {
+						gScore[nIdx] = tentativeG;
+						parentBuf[nIdx] = currentIdx;
+						warpEdges.set(nIdx, we.warpId);
+						openHeap.push(nIdx, tentativeG + heuristic(we.destX, we.destY, endX, endY));
+					}
+				}
 			}
-
-			const tentativeGScore = gScore.get(currentKey) + neighbor.cost;
-
-			if (!openSet.values.some(node => getKey(node.val[0], node.val[1]) === neighborKey)) {
-				openSet.enqueue(
-					[neighbor.x, neighbor.y],
-					tentativeGScore + heuristic(neighbor.x, neighbor.y, endX, endY)
-				);
-			} else if (tentativeGScore >= gScore.get(neighborKey)) {
-				continue;
-			}
-
-			// Store warp information in cameFrom if this neighbor is a warp
-			cameFrom.set(neighborKey, [currentX, currentY, neighbor.isWarp, neighbor.warpId]);
-			gScore.set(neighborKey, tentativeGScore);
-			fScore.set(neighborKey, tentativeGScore + heuristic(neighbor.x, neighbor.y, endX, endY));
 		}
 	}
 
 	return [];
 }
 
-// Handle messages from the main thread
 self.onmessage = function (e) {
 	const data = e.data;
+	if (!data) return;
 
 	switch (data.type) {
 		case 'findPath': {
-			const path = findPath(data.startX, data.startY, data.endX, data.endY, data.mapData, data.existingPath);
-			self.postMessage({ type: 'pathResult', path: path, workerId: data.workerId });
+			if (data.mapData && data.mapData.cellTypes) {
+				_cachedMap = data.mapData;
+				_cachedWarpLookup = buildWarpLookup(data.mapData.warps, data.mapData.width | 0, data.mapData.height | 0);
+			}
+			const activeMap = data.mapData && data.mapData.cellTypes ? data.mapData : _cachedMap;
+			const path = findPath(data.startX, data.startY, data.endX, data.endY, activeMap, data.existingPath);
+			self.postMessage({
+				type: 'pathResult',
+				path: path,
+				workerId: data.workerId,
+				requestId: data.requestId
+			});
 			break;
 		}
 	}

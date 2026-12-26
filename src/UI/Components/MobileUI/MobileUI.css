@@ -11,10 +11,15 @@
 	width: 100%;
 	height: 100%;
 	pointer-events: none;
+	font-family: 'Inter', 'Segoe UI', sans-serif;
 }
 
 #MobileUI button,
-#MobileUI .joystick-base {
+#MobileUI .joystick-base,
+#MobileUI .nearbyRadar,
+#MobileUI .layoutEditorBar,
+#MobileUI .hotkeyPickerOverlay,
+#MobileUI .powerSaveOverlay {
 	pointer-events: auto;
 }
 
@@ -34,107 +39,482 @@
 	height: 6.5vmin;
 }
 
+/* Dark-Glass Utility Buttons */
 #MobileUI .buttons {
-	background: rgba(193, 193, 193, 0.33);
-	border-radius: 6px;
-	border: 1px solid grey;
-	font-size: 4vmin;
-	font-weight: bold;
+	background-color: rgba(240, 249, 255, 0.95);
+	border-radius: 10px;
+	border: 1px solid rgba(14, 165, 233, 0.36);
+	box-shadow: 0 3px 10px rgba(8, 47, 73, 0.13);
+	color: #082f49;
+	font-size: 3.2vmin;
+	font-weight: 800;
+	cursor: pointer;
+	transition: transform 0.1s ease, background-color 0.12s ease, border-color 0.12s ease;
 }
 
-#MobileUI .mobileKeys {
-	visibility: inherit;
+#MobileUI .mobileKeys { visibility: inherit; }
+#MobileUI .horizontal { margin: 0 1.2vmin; }
+#MobileUI .vertical { margin: 1.8vmin 0; }
+#MobileUI .disabled { visibility: hidden; }
+#MobileUI #buttonContainer.disabled,
+#MobileUI #joystickContainer.disabled,
+#MobileUI #leftBar.disabled,
+#MobileUI #rightBar.disabled,
+#MobileUI #topBar.disabled {
+	display: none !important;
 }
 
-#MobileUI .horizontal {
-	margin: 0 3.5vmin;
-}
-
-#MobileUI .vertical {
-	margin: 3.5vmin 0;
-}
-
-#MobileUI .disabled {
-	visibility: hidden;
-}
-
+/* Centered Top Utility Bar */
 #MobileUI #topBar {
 	left: 50%;
 	top: 1%;
 	transform: translate(-50%, 0);
+	display: flex;
+	align-items: center;
 }
 
 #MobileUI #leftBar {
 	left: 1%;
-	bottom: 35%;
+	bottom: 42%;
 	transform: translate(0, 50%);
+	transform-origin: center center;
 }
 
 #MobileUI #rightBar {
 	right: 1%;
-	bottom: 35%;
-	transform: translate(0, 50%);
+	top: 26%;
+	transform: none;
+	transform-origin: center center;
 }
+#MobileUI #rightBar .buttons { float: right; }
 
-#MobileUI #rightBar .buttons {
-	float: right;
-}
-
-#MobileUI .active {
-	background: linear-gradient(135deg, rgba(144, 238, 144, 0.5), rgba(193, 255, 193, 0.8));
-	border: 2px solid rgba(144, 238, 144, 0.8);
-	box-shadow: 0px 4px 8px rgba(144, 238, 144, 0.4);
-	border-radius: 8px;
-	animation: pulse 1.5s infinite;
-	transition:
-		background 0.3s ease,
-		box-shadow 0.3s ease,
-		transform 0.3s ease;
-}
-
+/* Active Utility Toggle State */
+#MobileUI .active,
 #MobileUI #toggleUIButton:active {
-	background: linear-gradient(135deg, rgba(144, 238, 144, 0.5), rgba(193, 255, 193, 0.8));
-	border: 2px solid rgba(144, 238, 144, 0.8);
-	box-shadow: 0px 4px 8px rgba(144, 238, 144, 0.4);
-	border-radius: 8px;
-	animation: pulse 1.5s infinite;
-	transition:
-		background 0.3s ease,
-		box-shadow 0.3s ease,
-		transform 0.3s ease;
+	background: linear-gradient(135deg, rgba(2, 132, 199, 0.90), rgba(2, 132, 199, 0.94));
+	border: 1px solid #38bdf8;
+	color: #ffffff;
+	box-shadow: 0 0 10px rgba(14, 165, 233, 0.42);
+	animation: none !important;
 }
 
-@keyframes pulse {
-	0% {
-		box-shadow: 0px 4px 8px rgba(144, 238, 144, 0.4);
-	}
-	50% {
-		box-shadow: 0px 6px 12px rgba(144, 238, 144, 0.6);
-	}
-	100% {
-		box-shadow: 0px 4px 8px rgba(144, 238, 144, 0.4);
-	}
+#MobileUI .primary { width: 11vmin; height: 11vmin; }
+#MobileUI .secondary { width: 7.2vmin; height: 7.2vmin; }
+
+/* =========================================================================
+ * Translucent Floating Joystick (Bottom-Left)
+ * ========================================================================= */
+#MobileUI .joystick-container {
+	position: absolute;
+	bottom: 8%;
+	left: 7%;
+	width: 24vmin;
+	height: 24vmin;
+	z-index: 1000;
+	transform-origin: center center;
 }
 
-#MobileUI .pressed {
-	background: rgba(193, 255, 255, 0.33);
+#MobileUI .joystick-base {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	background: rgba(224, 242, 254, 0.90);
+	border: 1.5px solid rgba(14, 165, 233, 0.32);
+	border-radius: 50%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	opacity: 0.62;
+	transition: opacity 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
 }
 
+#MobileUI .joystick-base.is-active {
+	opacity: 1;
+	background: rgba(224, 242, 254, 0.90);
+	border-color: rgba(14, 165, 233, 0.70);
+}
+
+#MobileUI .joystick-thumb {
+	position: absolute;
+	width: 9.5vmin;
+	height: 9.5vmin;
+	background: radial-gradient(circle, rgba(255, 255, 255, 0.78) 15%, rgba(203, 213, 225, 0.48) 100%);
+	border: 1.5px solid rgba(14, 165, 233, 0.55);
+	border-radius: 50%;
+	box-shadow: 0 3px 10px rgba(8, 47, 73, 0.13);
+	touch-action: none;
+	cursor: grab;
+}
+
+#MobileUI .joystick-base.is-active .joystick-thumb {
+	background: radial-gradient(circle, #fef3c7 15%, #0284c7 100%);
+	border-color: #7dd3fc;
+	box-shadow: 0 0 14px rgba(14, 165, 233, 0.42);
+}
+
+/* =========================================================================
+ * RO Mobile-Style Right Action Pad (Attack + Nearby Radar + 2x4 Skill Deck)
+ * ========================================================================= */
+#MobileUI #buttonContainer {
+	position: absolute;
+	bottom: 2.5%;
+	right: 2.2%;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 1.8vmin;
+	z-index: 1000;
+	transform-origin: bottom right;
+}
+
+/* Upper Row: Gold Attack Button + Nearby Target Radar */
+#MobileUI .actionUpperRow {
+	position: relative;
+	display: flex;
+	align-items: flex-end;
+	justify-content: flex-end;
+	gap: 2vmin;
+}
+
+/* Gold-Rimmed Circular Attack Button */
+#MobileUI .atkButton {
+	position: relative;
+	width: 15.5vmin;
+	height: 15.5vmin;
+	flex-shrink: 0;
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 30%, rgba(14, 165, 233, 0.26), rgba(240, 249, 255, 0.95) 72%);
+	border: 2px solid rgba(14, 165, 233, 0.88);
+	box-shadow: 0 4px 16px rgba(8, 47, 73, 0.18), inset 0 0 12px rgba(14, 165, 233, 0.25);
+	color: #f8e3a3;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	cursor: pointer;
+	transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+#MobileUI .atkButton svg {
+	width: 52%;
+	height: 52%;
+	stroke-width: 2.2;
+}
+
+/* Nearby Target Radar Box (Mobs / Players + Loot) */
+#MobileUI .nearbyRadar {
+	width: clamp(146px, 34vmin, 200px);
+	border-radius: 10px;
+	background: rgba(240, 249, 255, 0.95);
+	border: 1px solid rgba(14, 165, 233, 0.30);
+	box-shadow: 0 4px 14px rgba(8, 47, 73, 0.16);
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+}
+
+#MobileUI .nearbyList {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 4px 5px;
+	height: 80px;
+	min-height: 80px;
+	max-height: 80px;
+	box-sizing: border-box;
+	overflow: hidden;
+}
+
+#MobileUI .nearbyEmpty {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 10px;
+	font-weight: 600;
+	color: rgba(12, 74, 110, 0.75);
+	padding: 12px 4px;
+}
+
+#MobileUI .nearbyItem {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: 100%;
+	padding: 3px 6px;
+	border-radius: 6px;
+	border: 1px solid transparent;
+	background: rgba(224, 242, 254, 0.90);
+	color: #082f49;
+	font-family: inherit;
+	font-size: 10.5px;
+	font-weight: 700;
+	text-align: left;
+	cursor: pointer;
+	box-sizing: border-box;
+	touch-action: none;
+}
+
+#MobileUI .nearbyItem.is-focused {
+	background: rgba(14, 165, 233, 0.24);
+	border-color: rgba(14, 165, 233, 0.88);
+	color: #0369a1;
+}
+
+#MobileUI .nearbyItem.pressed {
+	transform: scale(0.97);
+	background: rgba(14, 165, 233, 0.26);
+}
+
+#MobileUI .nearbyDot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	flex-shrink: 0;
+	background: #ef4444;
+	box-shadow: 0 0 5px rgba(239, 68, 68, 0.7);
+}
+
+#MobileUI .nearbyDot.is-player {
+	background: #38bdf8;
+	box-shadow: 0 0 5px rgba(56, 189, 248, 0.7);
+}
+
+#MobileUI .nearbyName {
+	flex: 1;
+	min-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#MobileUI .nearbyDist {
+	font-size: 9px;
+	font-weight: 700;
+	color: #3b6380;
+	flex-shrink: 0;
+}
+
+#MobileUI .nearbyBar {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	border-top: 1px solid rgba(14, 165, 233, 0.26);
+	background: rgba(252, 254, 255, 0.97);
+}
+
+#MobileUI .radarTabBtn {
+	height: 22px;
+	padding: 0 2px;
+	border: none;
+	border-right: 1px solid rgba(14, 165, 233, 0.26);
+	background: transparent;
+	color: #3b6380;
+	font-family: inherit;
+	font-size: 9px;
+	font-weight: 800;
+	letter-spacing: 0.3px;
+	cursor: pointer;
+	touch-action: none;
+}
+
+#MobileUI .radarTabBtn:last-child {
+	border-right: none;
+}
+
+#MobileUI .radarTabBtn.is-active {
+	background: rgba(14, 165, 233, 0.25);
+	color: #0369a1;
+}
+
+#MobileUI .radarTabBtn.pressed {
+	background: rgba(14, 165, 233, 0.26);
+	color: #082f49;
+}
+
+/* 2x4 Horizontal Circular Skill Deck */
+#MobileUI .skillDeck {
+	display: flex;
+	flex-direction: column;
+	gap: 1.6vmin;
+}
+
+#MobileUI .skillRow {
+	display: flex;
+	align-items: center;
+	gap: 1.6vmin;
+}
+
+/* Row Page Switcher ("1/3") */
+#MobileUI .rowSwitchBtn {
+	width: 7.4vmin;
+	height: 7.4vmin;
+	border-radius: 50%;
+	background: rgba(240, 249, 255, 0.78);
+	border: 1.5px solid rgba(14, 165, 233, 0.40);
+	color: #082f49;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 1px;
+	padding: 0;
+	cursor: pointer;
+	box-shadow: 0 3px 8px rgba(8, 47, 73, 0.14);
+}
+
+#MobileUI .rowSwitchBtn svg {
+	width: 3vmin;
+	height: 3vmin;
+	stroke-width: 2.4;
+}
+
+#MobileUI .rowSwitchBtn span {
+	font-size: 1.85vmin;
+	font-weight: 800;
+	line-height: 1;
+	color: #0369a1;
+}
+
+/* Circular Hotkey Skill/Item Buttons */
+#MobileUI .FButton {
+	position: relative;
+	width: 10.6vmin;
+	height: 10.6vmin;
+	background-color: rgba(240, 249, 255, 0.95);
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: 62%;
+	border: 1.5px solid rgba(14, 165, 233, 0.40);
+	border-radius: 50%;
+	font-size: 2.6vmin;
+	font-weight: 800;
+	color: #082f49;
+	text-shadow:none;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	box-shadow: 0 3px 10px rgba(8, 47, 73, 0.16);
+	cursor: pointer;
+	padding: 0;
+	transition: transform 0.08s ease, border-color 0.08s ease, box-shadow 0.08s ease;
+}
+
+#MobileUI .FButton.has-icon {
+	background-color: rgba(240, 249, 255, 0.95);
+	border-color: rgba(14, 165, 233, 0.83);
+}
+
+#MobileUI .FButton .hotkey-tag {
+	position: absolute;
+	top: -0.5vmin;
+	left: -0.5vmin;
+	background: rgba(252, 254, 255, 0.97);
+	border: 1px solid rgba(14, 165, 233, 0.80);
+	border-radius: 1vmin;
+	padding: 0.1vmin 0.7vmin;
+	color: #0369a1;
+	font-size: 1.75vmin;
+	font-weight: 800;
+	line-height: 1.2;
+	text-shadow:none;
+	pointer-events: none;
+}
+
+#MobileUI .FButton .hotkey-count {
+	position: absolute;
+	bottom: -0.5vmin;
+	right: -0.5vmin;
+	background: rgba(252, 254, 255, 0.97);
+	border: 1px solid rgba(14, 165, 233, 0.55);
+	border-radius: 1vmin;
+	padding: 0.1vmin 0.7vmin;
+	color: #082f49;
+	font-size: 1.75vmin;
+	font-weight: 800;
+	line-height: 1.2;
+	text-shadow:none;
+	pointer-events: none;
+}
+
+#MobileUI .FButton.is-empty {
+	background-color: rgba(224, 242, 254, 0.90);
+	border: 1.5px solid rgba(14, 165, 233, 0.42);
+	color: rgba(8, 47, 73, 0.80);
+}
+
+#MobileUI .FButton.is-empty .hotkey-plus {
+	width: 44%;
+	height: 44%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	pointer-events: none;
+}
+
+#MobileUI .FButton.is-empty .hotkey-plus svg {
+	width: 100%;
+	height: 100%;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+#MobileUI .FButton.is-empty .hotkey-tag {
+	opacity: 0.68;
+	font-size: 1.55vmin;
+	border-color: rgba(14, 165, 233, 0.39);
+	color: #0c4a6e;
+}
+
+/* Minimalist SVG Icon Styling */
+#MobileUI button svg,
+#MobileUI .guideIcon svg {
+	width: 54%;
+	height: 54%;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	pointer-events: none;
+	display: block;
+}
+
+#MobileUI .buttons,
+#MobileUI .guideClose,
+#MobileUI .guideIcon {
+	min-height: 7vmin;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+}
+
+#MobileUI .guideIcon svg {
+	width: 4.5vmin;
+	height: 4.5vmin;
+}
+
+/* Long-press Tooltip */
 #MobileUI .buttonTip {
 	position: fixed;
 	z-index: 1001;
 	max-width: 70vw;
 	padding: 1.2vmin 2vmin;
-	background: rgba(0, 0, 0, 0.8);
-	border: 1px solid #c6c6c6;
-	border-radius: 6px;
-	color: white;
-	font-size: 3.5vmin;
+	background: rgba(252, 254, 255, 0.97);
+	border: 1px solid rgba(14, 165, 233, 0.65);
+	border-radius: 8px;
+	color: #082f49;
+	font-size: 3.2vmin;
+	font-weight: 600;
 	text-align: center;
-	text-shadow: 1px 1px black;
 	pointer-events: none;
+	box-shadow: 0 4px 12px rgba(8, 47, 73, 0.14);
 }
 
+/* Dark-Glass Guide Window */
 #MobileUI .guideWindow {
 	position: fixed;
 	z-index: 1002;
@@ -145,535 +525,2905 @@
 	max-height: 85vh;
 	display: flex;
 	flex-direction: column;
-	background: rgba(20, 20, 20, 0.92);
-	border: 1px solid #c6c6c6;
-	border-radius: 8px;
-	color: white;
+	background: rgba(252, 254, 255, 0.97);
+	border: 1px solid rgba(14, 165, 233, 0.36);
+	border-radius: 14px;
+	color: #082f49;
 	font-size: 3.2vmin;
-	text-shadow: 1px 1px black;
 	pointer-events: auto;
-	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+	box-shadow: 0 12px 32px rgba(8, 47, 73, 0.20);
 }
-
-#MobileUI .guideWindow.disabled {
-	display: none;
-}
-
-/* Guide opened on a non-touch device: hide all the mobile controls */
-#MobileUI.guideOnly > :not(#guideWindow) {
-	visibility: hidden;
-}
+#MobileUI .guideWindow.disabled { display: none; }
+#MobileUI.guideOnly > :not(#guideWindow) { visibility: hidden; }
 
 #MobileUI .guideHeader {
 	flex: 0 0 auto;
 	display: flex;
 	align-items: center;
 	gap: 2vmin;
-	padding: 1.5vmin 2vmin;
-	border-bottom: 1px solid #666;
-	background: rgba(60, 60, 60, 0.9);
-	border-radius: 8px 8px 0 0;
+	padding: 1.5vmin 2.5vmin;
+	border-bottom: 1px solid rgba(14, 165, 233, 0.28);
+	background: rgba(240, 249, 255, 0.95);
+	border-radius: 13px 13px 0 0;
 }
-
-#MobileUI .guideTitle {
-	flex: 1 1 auto;
-	font-weight: bold;
-	font-size: 3.8vmin;
-}
-
-#MobileUI .guideNever {
-	display: flex;
-	align-items: center;
-	gap: 1vmin;
-	white-space: nowrap;
-	font-size: 2.8vmin;
-	cursor: pointer;
-}
-
-#MobileUI .guideNever input {
-	width: 3.5vmin;
-	height: 3.5vmin;
-	margin: 0;
-}
+#MobileUI .guideTitle { flex: 1 1 auto; font-weight: 800; font-size: 3.6vmin; color: #0369a1; }
+#MobileUI .guideNever { display: flex; align-items: center; gap: 1vmin; white-space: nowrap; font-size: 2.8vmin; font-weight: 600; color: rgba(8, 47, 73, 0.80); cursor: pointer; }
+#MobileUI .guideNever input { width: 3.2vmin; height: 3.2vmin; margin: 0; accent-color: #0284c7; }
 
 #MobileUI .guideClose {
 	width: 6vmin;
 	height: 6vmin;
-	background: rgba(193, 193, 193, 0.33);
-	border: 1px solid grey;
-	border-radius: 6px;
-	color: white;
-	font-size: 3.5vmin;
-	font-weight: bold;
+	background: rgba(240, 249, 255, 0.95);
+	border: 1px solid rgba(14, 165, 233, 0.36);
+	border-radius: 8px;
+	color: #082f49;
+	font-size: 3.4vmin;
+	font-weight: 800;
+	cursor: pointer;
 }
+#MobileUI .guideClose:hover { background: #ef4444; color: #ffffff; border-color: #f87171; }
 
 #MobileUI .guideBody {
 	flex: 1 1 auto;
 	overflow-y: auto;
 	-webkit-overflow-scrolling: touch;
 	touch-action: pan-y;
-	padding: 2vmin;
-	line-height: 1.4;
+	padding: 2.5vmin;
+	line-height: 1.45;
+	color: rgba(8, 47, 73, 0.85);
 }
-
-#MobileUI .guideBody p {
-	margin: 0 0 2vmin;
-}
-
-#MobileUI .guideSection {
-	margin: 2.5vmin 0 1vmin;
-	font-weight: bold;
-	color: #ffd97a;
-	border-bottom: 1px solid #555;
-}
-
-#MobileUI .guideEntry {
-	display: flex;
-	align-items: flex-start;
-	gap: 2vmin;
-	margin-bottom: 1.5vmin;
-}
-
+#MobileUI .guideBody p { margin: 0 0 2vmin; }
+#MobileUI .guideSection { margin: 2.5vmin 0 1.2vmin; font-weight: 800; color: #0369a1; border-bottom: 1px solid rgba(14, 165, 233, 0.45); }
+#MobileUI .guideEntry { display: flex; align-items: flex-start; gap: 2vmin; margin-bottom: 1.5vmin; }
 #MobileUI .guideIcon {
 	flex: 0 0 9vmin;
 	text-align: center;
-	font-size: 4.5vmin;
-	background: rgba(193, 193, 193, 0.33);
-	border: 1px solid grey;
-	border-radius: 6px;
+	font-size: 4.2vmin;
+	background: rgba(240, 249, 255, 0.95);
+	border: 1px solid rgba(14, 165, 233, 0.30);
+	border-radius: 8px;
 	padding: 0.5vmin 0;
 }
+#MobileUI .guideText { flex: 1 1 auto; white-space: pre-line; }
+#MobileUI .guideLabel { font-weight: 800; color: #082f49; }
 
-#MobileUI .guideText {
+/* Layout Editor Bar */
+#MobileUI .layoutEditorBar {
+	position: fixed;
+	top: 10%;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 1005;
+	width: min(92vw, 380px);
+	background: rgba(252, 254, 255, 0.97);
+	border: 1px solid rgba(14, 165, 233, 0.70);
+	border-radius: 14px;
+	box-shadow: 0 10px 28px rgba(8, 47, 73, 0.20);
+	padding: 10px 14px;
+	color: #082f49;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	box-sizing: border-box;
+}
+#MobileUI .layoutEditorBar.disabled { display: none; }
+
+#MobileUI .editorHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+#MobileUI .editorTitle {
+	font-size: 12px;
+	font-weight: 800;
+	color: #0369a1;
+	letter-spacing: 0.5px;
+}
+#MobileUI .editorHint {
+	font-size: 10px;
+	color: rgba(8, 47, 73, 0.72);
+}
+
+#MobileUI .editorSliders {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+#MobileUI .editorControl {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 11px;
+	font-weight: 700;
+	color: #082f49;
+}
+#MobileUI .editorControl > span:first-child {
+	width: 68px;
+	flex: none;
+}
+#MobileUI .editorControl input[type="range"] {
+	flex: 1;
+	accent-color: #0284c7;
+	cursor: pointer;
+}
+#MobileUI .editorControl .sizeVal {
+	width: 36px;
+	text-align: right;
+	color: #0369a1;
+	font-weight: 800;
+}
+
+#MobileUI .editorActions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 2px;
+}
+#MobileUI .editorBtn {
+	appearance: none;
+	height: 26px;
+	padding: 0 14px;
+	border-radius: 7px;
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 800;
+	cursor: pointer;
+}
+#MobileUI .editorBtn.reset {
+	background: rgba(240, 249, 255, 0.95);
+	border: 1px solid rgba(14, 165, 233, 0.36);
+	color: #082f49;
+}
+#MobileUI .editorBtn.done {
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+	border: 1px solid #38bdf8;
+	color: #ffffff;
+}
+
+/* Edit Mode Drag Targets */
+#MobileUI.edit-mode #joystickContainer,
+#MobileUI.edit-mode #buttonContainer,
+#MobileUI.edit-mode #leftBar,
+#MobileUI.edit-mode #rightBar {
+	pointer-events: auto !important;
+	outline: 2px dashed #0ea5e9;
+	outline-offset: 4px;
+	border-radius: 14px;
+	background: rgba(14, 165, 233, 0.14);
+	cursor: move;
+	touch-action: none;
+}
+#MobileUI.edit-mode #joystickContainer *,
+#MobileUI.edit-mode #buttonContainer *,
+#MobileUI.edit-mode #leftBar *,
+#MobileUI.edit-mode #rightBar * {
+	pointer-events: none !important;
+}
+
+/* Hotkey Picker Modal */
+#MobileUI .hotkeyPickerOverlay {
+	position: fixed;
+	inset: 0;
+	z-index: 1010;
+	background: rgba(8, 47, 73, 0.4);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 12px;
+	pointer-events: auto;
+}
+#MobileUI .hotkeyPickerOverlay.disabled { display: none !important; }
+
+#MobileUI .hotkeyPickerModal {
+	width: min(94vw, 480px);
+	max-height: min(86vh, 520px);
+	display: flex;
+	flex-direction: column;
+	border-radius: 14px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(232, 246, 255, 0.96) 100%);
+	border: 1px solid rgba(14, 165, 233, 0.60);
+	box-shadow: 0 18px 42px rgba(8, 47, 73, 0.24);
+	color: #082f49;
+	overflow: hidden;
+	box-sizing: border-box;
+	pointer-events: auto;
+}
+
+#MobileUI .pickerHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 10px 12px 9px 14px;
+	background: rgba(240, 249, 255, 0.95);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.35);
+}
+
+#MobileUI .pickerTitleWrap {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+#MobileUI .pickerTitleDot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #0284c7;
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.42);
+	flex-shrink: 0;
+}
+
+#MobileUI .pickerTitle {
+	font-size: 13px;
+	font-weight: 800;
+	color: #0369a1;
+	letter-spacing: 0.3px;
+}
+
+#MobileUI .pickerSlotBadge {
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: rgba(14, 165, 233, 0.18);
+	border: 1px solid rgba(14, 165, 233, 0.70);
+	color: #0369a1;
+	font-size: 11px;
+	font-weight: 800;
+}
+
+#MobileUI .pickerClose {
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border-radius: 8px;
+	border: 1px solid rgba(248, 113, 113, 0.32);
+	background: rgba(239, 68, 68, 0.14);
+	color: #dc2626;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+}
+
+#MobileUI .pickerClose svg {
+	width: 14px;
+	height: 14px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2.2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+#MobileUI .pickerClose:hover {
+	background: rgba(239, 68, 68, 0.18);
+	color: #082f49;
+}
+
+#MobileUI .pickerSlotStrip {
+	display: grid;
+	grid-template-columns: repeat(9, 1fr);
+	gap: 4px;
+	padding: 8px 10px;
+	background: rgba(224, 242, 254, 0.90);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.28);
+}
+
+#MobileUI .pickerSlotBtn {
+	position: relative;
+	height: 30px;
+	padding: 0;
+	border-radius: 7px;
+	border: 1px solid rgba(14, 165, 233, 0.34);
+	background: rgba(240, 249, 255, 0.95);
+	color: #3b6380;
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 700;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+#MobileUI .pickerSlotBtn.has-binding::after {
+	content: '';
+	position: absolute;
+	top: 3px;
+	right: 3px;
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: #0284c7;
+}
+
+#MobileUI .pickerSlotBtn.is-selected {
+	background: rgba(14, 165, 233, 0.24);
+	border-color: #0ea5e9;
+	color: #0369a1;
+}
+
+#MobileUI .pickerToolbar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 9px 10px 8px;
+	flex-wrap: wrap;
+}
+
+#MobileUI .pickerTabs {
+	display: flex;
+	gap: 5px;
+	flex-shrink: 0;
+}
+
+#MobileUI .pickerTab {
+	height: 30px;
+	padding: 0 11px;
+	border-radius: 8px;
+	border: 1px solid rgba(14, 165, 233, 0.34);
+	background: rgba(240, 249, 255, 0.95);
+	color: #0c4a6e;
+	font-family: inherit;
+	font-size: 11.5px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+#MobileUI .pickerTab.is-active {
+	background: linear-gradient(135deg, rgba(14, 165, 233, 0.26), rgba(180, 138, 44, 0.22));
+	border-color: rgba(14, 165, 233, 0.88);
+	color: #0369a1;
+}
+
+#MobileUI .pickerSearchWrap {
+	flex: 1;
+	min-width: 120px;
+	height: 30px;
+	padding: 0 8px;
+	border-radius: 8px;
+	background: rgba(240, 249, 255, 0.95);
+	border: 1px solid rgba(14, 165, 233, 0.38);
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+#MobileUI .pickerSearchWrap:focus-within {
+	border-color: rgba(14, 165, 233, 0.88);
+}
+
+#MobileUI .pickerSearchIcon {
+	width: 13px;
+	height: 13px;
+	fill: none;
+	stroke: #3b6380;
+	stroke-width: 2.2;
+	flex-shrink: 0;
+}
+
+#MobileUI .pickerSearchInput {
+	width: 100%;
+	min-width: 0;
+	height: 100%;
+	border: none;
+	outline: none;
+	background: transparent;
+	color: #082f49;
+	font-family: inherit;
+	font-size: 12px;
+	pointer-events: auto;
+}
+
+#MobileUI .pickerSearchInput::placeholder { color: #3b6380; }
+
+#MobileUI .pickerGrid {
 	flex: 1 1 auto;
-	white-space: pre-line;
+	min-height: 160px;
+	max-height: 48vh;
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+	touch-action: pan-y;
+	padding: 4px 10px 10px;
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 7px;
+	align-content: start;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(14, 165, 233, 0.50) transparent;
 }
 
-#MobileUI .guideLabel {
-	font-weight: bold;
+#MobileUI .pickerEmpty {
+	grid-column: 1 / -1;
+	padding: 36px 12px;
+	text-align: center;
+	font-size: 12px;
+	color: #3b6380;
 }
 
-#MobileUI .primary {
-	width: 11vmin;
-	height: 11vmin;
+#MobileUI .pickerCard {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 7px 8px;
+	border-radius: 9px;
+	background: rgba(240, 249, 255, 0.95);
+	border: 1px solid rgba(14, 165, 233, 0.30);
+	cursor: pointer;
+	text-align: left;
+	color: #082f49;
+	font-family: inherit;
+	min-width: 0;
 }
 
-#MobileUI .secondary {
-	width: 7.5vmin;
-	height: 7.5vmin;
+#MobileUI .pickerCard:hover,
+#MobileUI .pickerCard:active {
+	background: rgba(224, 242, 254, 0.98);
+	border-color: rgba(14, 165, 233, 0.87);
 }
 
-/* Container for all buttons -MicromeX */
-#MobileUI #buttonContainer {
+#MobileUI .pickerCardIcon {
+	width: 32px;
+	height: 32px;
+	border-radius: 8px;
+	background-color: rgba(240, 249, 255, 0.95);
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: 24px 24px;
+	border: 1px solid rgba(14, 165, 233, 0.43);
+	image-rendering: pixelated;
+	flex-shrink: 0;
+}
+
+#MobileUI .pickerCardInfo {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+#MobileUI .pickerCardName {
+	font-size: 11.5px;
+	font-weight: 700;
+	color: #082f49;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#MobileUI .pickerCardSub {
+	font-size: 10px;
+	font-weight: 600;
+	color: #3b6380;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+#MobileUI .pickerLvlStepper {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	flex-shrink: 0;
+}
+
+#MobileUI .pickerLvlBtn {
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	border-radius: 5px;
+	border: 1px solid rgba(14, 165, 233, 0.60);
+	background: rgba(14, 165, 233, 0.14);
+	color: #0369a1;
+	font-size: 12px;
+	font-weight: 800;
+	line-height: 1;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+#MobileUI .pickerLvlVal {
+	min-width: 28px;
+	text-align: center;
+	font-size: 10.5px;
+	font-weight: 800;
+	color: #0369a1;
+}
+
+#MobileUI .pickerFooter {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 9px 12px 10px;
+	background: rgba(240, 249, 255, 0.95);
+	border-top: 1px solid rgba(14, 165, 233, 0.35);
+}
+
+#MobileUI .pickerStatusText {
+	font-size: 11px;
+	color: #3b6380;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#MobileUI .pickerFooterActions {
+	display: flex;
+	gap: 7px;
+	flex-shrink: 0;
+}
+
+#MobileUI .pickerBtn {
+	height: 30px;
+	padding: 0 12px;
+	border-radius: 8px;
+	font-family: inherit;
+	font-size: 11.5px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+#MobileUI .pickerBtn.clear {
+	background: rgba(239, 68, 68, 0.16);
+	border: 1px solid rgba(248, 113, 113, 0.42);
+	color: #dc2626;
+}
+
+#MobileUI .pickerBtn.clear:disabled {
+	opacity: 0.35;
+	cursor: not-allowed;
+}
+
+#MobileUI .pickerBtn.done {
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+	border: 1px solid #38bdf8;
+	color: #ffffff;
+}
+
+@media (max-width: 480px) {
+	#MobileUI .pickerGrid {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* =========================================================================
+ * MOBA Ground Skill Aim Overlay
+ * ========================================================================= */
+#MobileUI .skillAimOverlay {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	z-index: 999;
+	pointer-events: none;
+}
+
+#MobileUI .skillAimOverlay.disabled,
+#MobileUI .skillAimLabel.disabled,
+#MobileUI .skillCancelZone.disabled {
+	display: none !important;
+}
+
+#MobileUI .skillAimLine {
+	stroke: rgba(3, 105, 161, 0.85);
+	stroke-width: 3;
+	stroke-linecap: round;
+	stroke-dasharray: 6 4;
+}
+
+#MobileUI .skillAimRingOuter {
+	fill: rgba(3, 105, 161, 0.75);
+	stroke: #0369a1;
+	stroke-width: 2.5;
+}
+
+#MobileUI .skillAimRingInner {
+	fill: rgba(3, 105, 161, 0.75);
+	stroke: #082f49;
+	stroke-width: 1.5;
+}
+
+/* Single-Target Enemy Lock-On (Crimson MOBA Reticle) */
+#MobileUI .skillAimOverlay.is-enemy-lock .skillAimLine {
+	stroke: rgba(239, 68, 68, 0.92);
+	stroke-dasharray: none;
+	stroke-width: 3.2;
+}
+#MobileUI .skillAimOverlay.is-enemy-lock .skillAimRingOuter {
+	fill: rgba(239, 68, 68, 0.24);
+	stroke: #ef4444;
+	stroke-width: 3;
+}
+#MobileUI .skillAimOverlay.is-enemy-lock .skillAimRingInner {
+	fill: rgba(249, 115, 22, 0.85);
+	stroke: #fef2f2;
+}
+
+/* Single-Target Ally / Self Lock-On (Emerald MOBA Reticle) */
+#MobileUI .skillAimOverlay.is-ally-lock .skillAimLine {
+	stroke: rgba(16, 185, 129, 0.92);
+	stroke-dasharray: none;
+	stroke-width: 3.2;
+}
+#MobileUI .skillAimOverlay.is-ally-lock .skillAimRingOuter {
+	fill: rgba(16, 185, 129, 0.24);
+	stroke: #10b981;
+	stroke-width: 3;
+}
+#MobileUI .skillAimOverlay.is-ally-lock .skillAimRingInner {
+	fill: rgba(52, 211, 153, 0.88);
+	stroke: #ecfdf5;
+}
+
+#MobileUI .skillAimOverlay.is-blocked .skillAimLine { stroke: rgba(248, 113, 113, 0.85); stroke-dasharray: 6 4; }
+#MobileUI .skillAimOverlay.is-blocked .skillAimRingOuter { fill: rgba(239, 68, 68, 0.22); stroke: #dc2626; }
+#MobileUI .skillAimOverlay.is-blocked .skillAimRingInner { fill: rgba(248, 113, 113, 0.75); }
+
+#MobileUI .skillAimLabel {
+	position: fixed;
+	z-index: 1001;
+	padding: 3px 9px;
+	border-radius: 6px;
+	background: rgba(252, 254, 255, 0.97);
+	border: 1px solid rgba(14, 165, 233, 0.80);
+	color: #0369a1;
+	font-size: 11px;
+	font-weight: 800;
+	white-space: nowrap;
+	pointer-events: none;
+	transform: translate(-50%, -140%);
+}
+
+#MobileUI .skillAimLabel.is-enemy-lock {
+	background: rgba(127, 29, 29, 0.94);
+	border-color: #f87171;
+	color: #fef2f2;
+}
+
+#MobileUI .skillAimLabel.is-ally-lock {
+	background: rgba(6, 78, 59, 0.94);
+	border-color: #34d399;
+	color: #ecfdf5;
+}
+
+#MobileUI .skillAimLabel.is-blocked {
+	background: rgba(127, 29, 29, 0.88);
+	border-color: #fca5a5;
+	color: #fee2e2;
+}
+
+#MobileUI .skillCancelZone {
+	position: fixed;
+	top: 12%;
+	right: 6%;
+	z-index: 1006;
+	width: 15vmin;
+	height: 15vmin;
+	border-radius: 50%;
+	background: rgba(240, 249, 255, 0.95);
+	border: 2px solid rgba(14, 165, 233, 0.54);
+	color: #082f49;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	position: absolute;
-	bottom: 10%;
-	right: max(10%, 80px);
-	width: 37.5vmin;
-	height: 37.5vmin;
-	z-index: 1000;
-}
-
-/* Attack Button (center and larger) -MicromeX */
-#MobileUI .atkButton {
-	position: absolute;
-	width: 17.5vmin;
-	height: 17.5vmin;
-	background-color: #f44336;
-	border: 1px solid #666;
-	border-radius: 50%;
-	font-size: 7vmin;
-	color: white;
-	display: flex;
 	justify-content: center;
-	align-items: center;
-	box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.2);
-	cursor: pointer;
+	gap: 2px;
+	font-size: 2.4vmin;
+	font-weight: 800;
+	pointer-events: none;
+	transition: transform 0.1s ease, background 0.1s ease, border-color 0.1s ease;
 }
 
-/* Functional Buttons (around the attack button) -MicromeX */
-#MobileUI .pickupButton {
-	position: absolute;
-	width: 10vmin;
-	height: 10vmin;
-	background: rgba(193, 193, 193, 0.33);
-	border: 1px solid #666;
-	border-radius: 50%;
-	font-size: 6.25vmin;
-	color: rgb(0, 0, 0);
+#MobileUI .skillCancelZone svg {
+	width: 5.5vmin;
+	height: 5.5vmin;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2.5;
+	stroke-linecap: round;
+}
+
+#MobileUI .skillCancelZone.is-hovered {
+	background: rgba(220, 38, 38, 0.9);
+	border-color: #fecaca;
+	transform: scale(1.12);
+}
+
+/* =========================================================================
+ * Top-Center Target Info HUD (Directly Below Top Utility Bar)
+ * ========================================================================= */
+#MobileUI .targetHud {
+	position: fixed;
+	top: calc(1% + 9vmin);
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 1001;
+	width: min(76vw, 310px);
+	padding: 6px 10px;
+	border-radius: 12px;
+	background: rgba(240, 249, 255, 0.95);
+	border: 1px solid rgba(14, 165, 233, 0.30);
+	box-shadow: 0 6px 18px rgba(8, 47, 73, 0.18);
 	display: flex;
-	justify-content: center;
 	align-items: center;
-	box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.2);
-	cursor: pointer;
+	gap: 9px;
+	box-sizing: border-box;
+	pointer-events: none;
+	user-select: none;
+	-webkit-user-select: none;
 }
 
-#MobileUI .talktonpcButton {
-	position: absolute;
-	width: 10vmin;
-	height: 10vmin;
-	background: rgba(193, 193, 193, 0.33);
-	border: 1px solid #666;
-	border-radius: 50%;
-	font-size: 6.25vmin;
-	color: rgb(0, 0, 0);
+#MobileUI .targetHud.disabled { display: none !important; }
+
+#MobileUI .targetHudIconWrap {
+	width: 44px;
+	height: 44px;
+	flex-shrink: 0;
+	border-radius: 8px;
+	background: rgba(252, 254, 255, 0.97);
+	border: 1.5px solid rgba(125, 211, 252, 0.45);
 	display: flex;
-	justify-content: center;
 	align-items: center;
-	box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.2);
-	cursor: pointer;
+	justify-content: center;
+	overflow: hidden;
 }
 
-#MobileUI .switchshorcutButton {
-	position: absolute;
-	width: 10vmin;
-	height: 10vmin;
-	background: rgba(193, 193, 193, 0.33);
-	border: 1px solid #666;
-	border-radius: 50%;
-	font-size: 6.25vmin;
-	font-weight: bold;
-	color: rgb(0, 0, 0);
+#MobileUI #targetHudCanvas {
+	width: 44px;
+	height: 44px;
+	image-rendering: pixelated;
+}
+
+#MobileUI .targetHudBody {
+	flex: 1;
+	min-width: 0;
 	display: flex;
-	justify-content: center;
-	align-items: center;
-	box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.2);
-	cursor: pointer;
+	flex-direction: column;
+	gap: 3px;
 }
 
-/* Functional Buttons (smaller and proportional) -MicromeX */
-#MobileUI .FButton {
-	position: absolute;
-	width: 7.5vmin;
-	height: 7.5vmin;
-	background: rgba(193, 193, 193, 0.33);
-	border: 1px solid #666;
-	border-radius: 50%;
-	font-size: 3.75vmin;
-	font-weight: bold;
-	color: rgb(0, 0, 0);
+#MobileUI .targetHudTopRow {
 	display: flex;
-	justify-content: center;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+#MobileUI .targetHudName {
+	font-size: 13.5px;
+	font-weight: 800;
+	color: #082f49;
+	text-shadow:none;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#MobileUI .targetHudType {
+	font-size: 11px;
+	font-weight: 700;
+	color: #0369a1;
+	flex-shrink: 0;
+}
+
+#MobileUI .targetHudMetaRow {
+	display: flex;
 	align-items: center;
-	box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.2);
-	cursor: pointer;
+	gap: 5px;
+	min-height: 16px;
 }
 
-/* Positioning Buttons Around Attack Button -MicromeX */
-#MobileUI #f1Button {
-	top: 97%;
-	left: 35%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #f2Button {
-	top: 78%;
-	left: 24%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #f3Button {
-	top: 56%;
-	left: 24%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #f4Button {
-	top: 37%;
-	left: 35%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #f5Button {
-	top: 30%;
-	left: 57%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #f6Button {
-	top: 37%;
-	left: 80%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #f7Button {
-	top: 7%;
-	left: 35%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #f8Button {
-	top: 7%;
-	left: 57%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #f9Button {
-	top: 7%;
-	left: 80%;
-	transform: translate(-50%, -50%);
-}
-/* Positioning Buttons Around Attack Button -MicromeX */
-#MobileUI #n1Button {
-	top: 97%;
-	left: 35%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #n2Button {
-	top: 78%;
-	left: 24%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #n3Button {
-	top: 56%;
-	left: 24%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #n4Button {
-	top: 37%;
-	left: 35%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #n5Button {
-	top: 30%;
-	left: 57%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #n6Button {
-	top: 37%;
-	left: 80%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #n7Button {
-	top: 7%;
-	left: 35%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #n8Button {
-	top: 7%;
-	left: 57%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #n9Button {
-	top: 7%;
-	left: 80%;
-	transform: translate(-50%, -50%);
-}
-/* Positioning Buttons Around Attack Button -MicromeX */
-#MobileUI #qButton {
-	top: 97%;
-	left: 35%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #wButton {
-	top: 78%;
-	left: 24%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #eButton {
-	top: 56%;
-	left: 24%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #rButton {
-	top: 37%;
-	left: 35%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #tButton {
-	top: 30%;
-	left: 57%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #yButton {
-	top: 37%;
-	left: 80%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #uButton {
-	top: 7%;
-	left: 35%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #iButton {
-	top: 7%;
-	left: 57%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #oButton {
-	top: 7%;
-	left: 80%;
-	transform: translate(-50%, -50%);
-}
-/* Positioning Buttons Around Attack Button -MicromeX */
-#MobileUI #aButton {
-	top: 97%;
-	left: 35%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #sButton {
-	top: 78%;
-	left: 24%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #dButton {
-	top: 56%;
-	left: 24%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #fButton {
-	top: 37%;
-	left: 35%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #gButton {
-	top: 30%;
-	left: 57%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #hButton {
-	top: 37%;
-	left: 80%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #jButton {
-	top: 7%;
-	left: 35%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #kButton {
-	top: 7%;
-	left: 57%;
-	transform: translate(-50%, -50%);
-}
-#MobileUI #lButton {
-	top: 7%;
-	left: 80%;
-	transform: translate(-50%, -50%);
-}
-/* Pickup Button (slightly below attackButton) -MicromeX */
-#MobileUI #attackButton {
-	bottom: -10%;
-	left: 60%;
-	transform: translate(-50%, 0);
-}
-/* Pickup Button (slightly below attackButton) -MicromeX */
-#MobileUI #pickupButton {
-	bottom: 10%;
-	left: 105%;
-	transform: translate(-50%, 0);
+#MobileUI .targetHudLevel {
+	padding: 1px 6px;
+	border-radius: 5px;
+	background: rgba(252, 254, 255, 0.97);
+	border: 1px solid rgba(14, 165, 233, 0.30);
+	color: #082f49;
+	font-size: 10.5px;
+	font-weight: 700;
 }
 
-/* TalkToNpc Button (slightly below attackButton) -MicromeX */
-#MobileUI #talktonpcButton {
-	bottom: -23%;
-	left: 105%;
-	transform: translate(-50%, 0);
-}
-/* TalkToNpc Button (slightly below attackButton) -MicromeX */
-#MobileUI #switchshorcutButton {
-	bottom: 43%;
-	left: 105%;
-	transform: translate(-50%, 0);
+#MobileUI .targetHudElement {
+	padding: 1px 7px;
+	border-radius: 5px;
+	color: #082f49;
+	font-size: 10.5px;
+	font-weight: 700;
+	text-shadow:none;
 }
 
-/* Hover Effect for Buttons -MicromeX */
-#MobileUI #f1Button:active,
-#MobileUI #f2Button:active,
-#MobileUI #f3Button:active,
-#MobileUI #f4Button:active,
-#MobileUI #f5Button:active,
-#MobileUI #f6Button:active,
-#MobileUI #f7Button:active,
-#MobileUI #f8Button:active,
-#MobileUI #f9Button:active,
-#MobileUI #n1Button:active,
-#MobileUI #n2Button:active,
-#MobileUI #n3Button:active,
-#MobileUI #n4Button:active,
-#MobileUI #n5Button:active,
-#MobileUI #n6Button:active,
-#MobileUI #n7Button:active,
-#MobileUI #n8Button:active,
-#MobileUI #n9Button:active,
-#MobileUI #qButton:active,
-#MobileUI #wButton:active,
-#MobileUI #eButton:active,
-#MobileUI #rButton:active,
-#MobileUI #tButton:active,
-#MobileUI #yButton:active,
-#MobileUI #uButton:active,
-#MobileUI #iButton:active,
-#MobileUI #oButton:active,
-#MobileUI #aButton:active,
-#MobileUI #sButton:active,
-#MobileUI #dButton:active,
-#MobileUI #fButton:active,
-#MobileUI #gButton:active,
-#MobileUI #hButton:active,
-#MobileUI #jButton:active,
-#MobileUI #kButton:active,
-#MobileUI #lButton:active,
-#MobileUI #switchshorcutButton:active,
-#MobileUI #pickupButton:active {
-	background: linear-gradient(135deg, rgba(144, 238, 144, 0.5), rgba(193, 255, 193, 0.8));
-	border: 2px solid rgba(144, 238, 144, 0.8);
-	box-shadow: 0px 4px 8px rgba(144, 238, 144, 0.4);
-	border-radius: 50%;
-	animation: pulse 1.5s infinite;
-	transition:
-		background 0.3s ease,
-		box-shadow 0.3s ease,
-		transform 0.3s ease;
-}
+#MobileUI .targetHudLevel.disabled,
+#MobileUI .targetHudElement.disabled { display: none !important; }
 
-#MobileUI #talktonpcButton:active {
-	background: linear-gradient(135deg, rgba(144, 238, 144, 0.5), rgba(193, 255, 193, 0.8));
-	border: 2px solid rgba(144, 238, 144, 0.8);
-	box-shadow: 0px 4px 8px rgba(144, 238, 144, 0.4);
-	border-radius: 50%;
-	animation: pulse 1.5s infinite;
-	transition:
-		background 0.3s ease,
-		box-shadow 0.3s ease,
-		transform 0.3s ease;
-}
-
-#MobileUI #attackButton:active {
-	background-color: #4caf50;
-	box-shadow: 0px 8px 12px rgba(0, 0, 0, 0.4);
-	border: 2px solid #388e3c;
-	transition:
-		transform 0.2s ease,
-		background-color 0.2s ease,
-		box-shadow 0.2s ease,
-		border 0.2s ease;
-}
-
-/* Joystick container -MicromeX */
-#MobileUI .joystick-container {
-	position: absolute;
-	bottom: 7%;
-	left: 10%;
-	width: 25vmin;
-	height: 25vmin;
-	z-index: 1000;
-}
-
-/* Joystick base -MicromeX */
-#MobileUI .joystick-base {
+#MobileUI .targetHudHpTrack {
 	position: relative;
 	width: 100%;
+	height: 14px;
+	border-radius: 999px;
+	background: rgba(0, 0, 0, 0.62);
+	border: 1px solid rgba(255, 255, 255, 0.14);
+	overflow: hidden;
+}
+
+#MobileUI .targetHudHpFill {
 	height: 100%;
-	background: rgba(193, 193, 193, 0.33);
-	border-radius: 50%;
+	width: 100%;
+	border-radius: 999px;
+	background: linear-gradient(180deg, #f87171 0%, #dc2626 55%, #b91c1c 100%);
+	transform-origin: left center;
+	transform: scaleX(1);
+	transition: transform 0.12s linear;
+}
+
+#MobileUI .targetHudHpText {
+	position: absolute;
+	inset: 0;
 	display: flex;
+	align-items: center;
 	justify-content: center;
+	font-size: 10.5px;
+	font-weight: 800;
+	color: #ffffff;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+	line-height: 1;
+}
+
+#MobileUI .targetHudClose {
+	width: 26px;
+	height: 26px;
+	flex-shrink: 0;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background: rgba(14, 165, 233, 0.08);
+	color: #0c4a6e;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	pointer-events: auto;
+	touch-action: none;
+}
+
+#MobileUI .targetHudClose svg {
+	width: 14px;
+	height: 14px;
+	stroke-width: 2.4;
+}
+
+#MobileUI .targetHudClose:active,
+#MobileUI .targetHudClose.pressed {
+	background: rgba(239, 68, 68, 0.75);
+	color: #ffffff;
+}
+
+/* =========================================================================
+ * 60 FPS WebGL + Multi-Touch Safety + Gold Press Feedback
+ * ========================================================================= */
+#MobileUI .buttons,
+#MobileUI .FButton,
+#MobileUI .rowSwitchBtn,
+#MobileUI .joystick-base,
+#MobileUI .nearbyRadar {
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+}
+
+#MobileUI .joystick-container,
+#MobileUI .joystick-base,
+#MobileUI .joystick-thumb,
+#MobileUI #buttonContainer,
+#MobileUI .buttons,
+#MobileUI .FButton,
+#MobileUI .rowSwitchBtn,
+#MobileUI .atkButton {
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+
+#MobileUI .FButton.pressed,
+#MobileUI .FButton.has-icon.pressed,
+#MobileUI .FButton.is-empty.pressed,
+#MobileUI .FButton:active,
+#MobileUI .rowSwitchBtn.pressed,
+#MobileUI .rowSwitchBtn:active {
+	background-color: rgba(14, 165, 233, 0.26) !important;
+	border-color: #38bdf8 !important;
+	box-shadow: 0 0 14px rgba(14, 165, 233, 0.42) !important;
+	transform: scale(0.92) !important;
+}
+
+#MobileUI #attackButton.pressed,
+#MobileUI #attackButton:active {
+	background: radial-gradient(circle, #f5d87d 20%, #d4a63f 100%) !important;
+	border-color: #7dd3fc !important;
+	color: #1e293b !important;
+	box-shadow: 0 0 20px rgba(14, 165, 233, 0.42) !important;
+	transform: scale(0.92) !important;
+}
+
+#MobileUI .buttons.pressed {
+	background-color: rgba(14, 165, 233, 0.26) !important;
+	border-color: #38bdf8 !important;
+	box-shadow: 0 0 12px rgba(14, 165, 233, 0.42) !important;
+	transform: scale(0.92) !important;
+}
+
+/* Floating Quick-Loot Bag Button (anchored left of Sword without shifting layout) */
+#MobileUI .floatingLootBtn {
+	position: absolute;
+	right: calc(100% + 1.8vmin);
+	bottom: 2.8vmin;
+	width: 9.8vmin;
+	height: 9.8vmin;
+	margin: 0;
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 30%, rgba(14, 165, 233, 0.26), rgba(240, 249, 255, 0.95) 72%);
+	border: 1.5px solid rgba(14, 165, 233, 0.88);
+	box-shadow: 0 4px 12px rgba(8, 47, 73, 0.17), inset 0 0 8px rgba(14, 165, 233, 0.25);
+	color: #f6d57a;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	cursor: pointer;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+#MobileUI .floatingLootBtn.disabled {
+	display: none !important;
+}
+
+#MobileUI .floatingLootBtn svg {
+	width: 56%;
+	height: 56%;
+	stroke-width: 2;
+}
+
+#MobileUI .floatingLootCount {
+	position: absolute;
+	bottom: -0.4vmin;
+	right: -0.4vmin;
+	min-width: 3vmin;
+	padding: 0.1vmin 0.6vmin;
+	border-radius: 999px;
+	background: rgba(252, 254, 255, 0.97);
+	border: 1px solid rgba(14, 165, 233, 0.88);
+	color: #0369a1;
+	font-size: 1.75vmin;
+	font-weight: 800;
+	line-height: 1.2;
+	text-align: center;
+	pointer-events: none;
+}
+
+#MobileUI .floatingLootCount:empty {
+	display: none;
+}
+
+#MobileUI .floatingLootBtn.pressed,
+#MobileUI .floatingLootBtn:active {
+	background: radial-gradient(circle, #f5d87d 20%, #d4a63f 100%) !important;
+	border-color: #7dd3fc !important;
+	color: #1e293b !important;
+	box-shadow: 0 0 16px rgba(14, 165, 233, 0.42) !important;
+	transform: scale(0.92) !important;
+}
+
+/* Loot Radar Tab Indicator Dot & Gold Item Dot */
+#MobileUI .radarTabBtn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+}
+
+#MobileUI .radarLootDot {
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: #ef4444;
+	box-shadow: 0 0 5px rgba(239, 68, 68, 0.85);
+	flex-shrink: 0;
+}
+
+#MobileUI .radarLootDot.disabled {
+	display: none !important;
+}
+
+#MobileUI .nearbyDot.is-loot {
+	background: #f59e0b;
+	box-shadow: 0 0 5px rgba(245, 158, 11, 0.8);
+}
+
+/* =========================================================================
+ * AFK Power Saving Mode (Pure-Black OLED Dimmer + Slide-to-Unlock)
+ * ========================================================================= */
+#MobileUI #powerSaveButton.active {
+	background: linear-gradient(135deg, #38bdf8, #0284c7) !important;
+	border-color: #bae6fd !important;
+	color: #ffffff !important;
+	box-shadow: 0 0 12px rgba(56, 189, 248, 0.72) !important;
+}
+
+#MobileUI .powerSaveOverlay {
+	position: fixed;
+	inset: 0;
+	z-index: 2147483000;
+	background: #000000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+	pointer-events: auto;
+}
+
+#MobileUI .powerSaveOverlay.disabled {
+	display: none !important;
+}
+
+#MobileUI .powerSaveCard {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	width: min(82vw, 290px);
+	text-align: center;
+	font-family: 'Inter', 'Segoe UI', sans-serif;
+	transition: transform 0.6s ease;
+}
+
+#MobileUI .powerSaveClock {
+	font-size: 38px;
+	font-weight: 800;
+	letter-spacing: 1px;
+	color: rgba(248, 250, 252, 0.42);
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+}
+
+#MobileUI .powerSaveBadge {
+	font-size: 10px;
+	font-weight: 800;
+	letter-spacing: 1.4px;
+	color: rgba(125, 211, 252, 0.65);
+}
+
+#MobileUI .powerSaveStats {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 13px;
+	font-weight: 700;
+	color: rgba(203, 213, 225, 0.48);
+}
+
+#MobileUI .powerSaveStats .ps-hp {
+	color: rgba(134, 239, 172, 0.55);
+}
+
+#MobileUI .powerSaveStats .ps-sp {
+	color: rgba(125, 211, 252, 0.55);
+}
+
+#MobileUI .powerSaveStats .ps-sep {
+	opacity: 0.4;
+}
+
+#MobileUI .powerSaveWakeStatus {
+	font-size: 10.5px;
+	font-weight: 600;
+	color: rgba(148, 163, 184, 0.42);
+	margin-bottom: 10px;
+}
+
+#MobileUI .powerSaveSliderTrack {
+	position: relative;
+	width: 100%;
+	height: 46px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.05);
+	border: 1px solid rgba(56, 189, 248, 0.35);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 4px;
+	box-sizing: border-box;
+	overflow: hidden;
+}
+
+#MobileUI .powerSaveSliderLabel {
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.6px;
+	color: rgba(248, 250, 252, 0.38);
+	pointer-events: none;
+}
+
+#MobileUI .powerSaveSliderThumb {
+	position: absolute;
+	left: 4px;
+	top: 4px;
+	width: 38px;
+	height: 38px;
+	border-radius: 50%;
+	background: rgba(14, 165, 233, 0.35);
+	border: 1px solid rgba(125, 211, 252, 0.65);
+	color: rgba(224, 242, 254, 0.92);
+	font-size: 15px;
+	font-weight: 800;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: grab;
+	touch-action: none;
+}
+
+/* Shrink Top Bar buttons (Fullscreen, Edit Layout, Power Saver) to half size */
+#MobileUI #topBar .buttons {
+	width: 3.6vmin;
+	height: 3.6vmin;
+	min-height: 0;
+	border-radius: 6px;
+	margin: 0 0.7vmin;
+}
+
+#MobileUI #topBar .buttons svg {
+	width: 62%;
+	height: 62%;
+}
+
+/* Optional: move Target Info HUD up to match the shorter top bar */
+#MobileUI .targetHud {
+	top: calc(1% + 5.2vmin);
+}
+
+/* Align Gamepad Toggle Button inside Top-Center Bar */
+#MobileUI #topBar #toggleUIButton {
+	position: static;
+	top: auto;
+	left: auto;
+	width: 3.6vmin;
+	height: 3.6vmin;
+	min-height: 0;
+}
+
+#MobileUI #topBar .mobileKeys.disabled {
+	display: none !important;
+}
+
+/* =========================================================================
+ * Portrait Layout Fix (Dock Top Utility Bar Below Expanded MiniMap)
+ * ========================================================================= */
+@media (orientation: portrait) {
+	#MobileUI #topBar {
+		left: auto;
+		right: 8px;
+		top: 174px;
+		transform: none;
+		gap: 5px;
+		padding: 3px 5px;
+		border-radius: 9px;
+		background: rgba(240, 249, 255, 0.95);
+		border: 1px solid rgba(14, 165, 233, 0.53);
+		box-shadow: 0 4px 12px rgba(8, 47, 73, 0.16);
+	}
+
+	#MobileUI #topBar .buttons,
+	#MobileUI #topBar #toggleUIButton {
+		width: 24px;
+		height: 24px;
+		min-height: 0;
+		margin: 0;
+		border-radius: 6px;
+	}
+
+	/* Keep Right Bar safely below #topBar on shorter portrait screens */
+	#MobileUI #rightBar {
+		top: max(26%, 218px);
+	}
+
+	/* Keep Target Info HUD and Layout Editor clear of MiniMap & #topBar */
+	#MobileUI .targetHud,
+	#MobileUI .layoutEditorBar {
+		top: 216px;
+	}
+
+	#MobileUI .targetHud {
+		width: min(88vw, 310px);
+	}
+}
+
+/* =========================================================================
+ * Landscape Layout Fix (Clear Buff Icon Below BasicInfo)
+ * ========================================================================= */
+@media (orientation: landscape) and (max-height: 600px) {
+	#MobileUI #leftBar {
+		top: 52%;
+		bottom: auto;
+		transform: translateY(-50%);
+	}
+
+	#MobileUI #leftBar .vertical {
+		margin: 1.2vmin 0;
+	}
+}
+
+/* =========================================================================
+ * Auto-Hunt Button, Live Pill & Settings Modal
+ * ========================================================================= */
+#MobileUI .autoHuntOverlay,
+#MobileUI .autoHuntBadge {
+	pointer-events: auto;
+}
+
+#MobileUI #autoHuntButton .autoText {
+	font-size: 2.1vmin;
+	font-weight: 900;
+	letter-spacing: 0.3px;
+	line-height: 1;
+}
+
+#MobileUI #autoHuntButton.is-hunting {
+	background: linear-gradient(135deg, #f5d87d, #d4a63f) !important;
+	border-color: #fef3c7 !important;
+	color: #0f172a !important;
+	box-shadow: 0 0 14px rgba(14, 165, 233, 0.42) !important;
+}
+
+#MobileUI .autoHuntBadge {
+	position: fixed;
+	bottom: 42px;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 1004;
+	height: 24px;
+	padding: 0 10px;
+	border-radius: 999px;
+	background: rgba(252, 254, 255, 0.97);
+	border: 1px solid rgba(14, 165, 233, 0.80);
+	color: #0369a1;
+	font-family: inherit;
+	font-size: 10.5px;
+	font-weight: 800;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	cursor: pointer;
+	box-shadow: 0 4px 12px rgba(8, 47, 73, 0.18);
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+}
+
+#MobileUI .autoHuntBadge.disabled {
+	display: none !important;
+}
+
+#MobileUI .ahBadgeDot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #22c55e;
+	box-shadow: 0 0 8px rgba(34, 197, 94, 0.9);
+}
+
+#MobileUI .autoHuntOverlay {
+	position: fixed;
+	inset: 0;
+	z-index: 1012;
+	background: rgba(8, 47, 73, 0.43);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 10px;
+}
+
+#MobileUI .autoHuntOverlay.disabled {
+	display: none !important;
+}
+
+#MobileUI .autoHuntModal {
+	width: min(94vw, 440px);
+	max-height: min(88vh, 470px);
+	display: flex;
+	flex-direction: column;
+	border-radius: 14px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(232, 246, 255, 0.96) 100%);
+	border: 1px solid rgba(14, 165, 233, 0.65);
+	box-shadow: 0 18px 42px rgba(8, 47, 73, 0.24);
+	color: #082f49;
+	overflow: hidden;
+	box-sizing: border-box;
+}
+
+#MobileUI .ahTabs {
+	display: grid;
+	grid-template-columns: repeat(6, 1fr);
+	gap: 4px;
+	padding: 7px 8px;
+	background: rgba(240, 249, 255, 0.95);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.28);
+}
+
+#MobileUI .ahEmptyCompact {
+	padding: 8px 4px;
+	text-align: center;
+	font-size: 10.5px;
+	color: #3b6380;
+}
+
+#MobileUI .ahTab {
+	height: 28px;
+	padding: 0 4px;
+	border-radius: 7px;
+	border: 1px solid rgba(14, 165, 233, 0.34);
+	background: rgba(240, 249, 255, 0.95);
+	color: #0c4a6e;
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+#MobileUI .ahTab.is-active {
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+	border-color: #fef3c7;
+	color: #ffffff;
+	font-weight: 800;
+}
+
+#MobileUI .ahBody {
+	flex: 1 1 auto;
+	min-height: 180px;
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+	touch-action: pan-y;
+	padding: 10px 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 9px;
+}
+
+#MobileUI .ahRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+#MobileUI .ahField,
+#MobileUI .ahGroup {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+
+#MobileUI .ahGroup {
+	padding: 8px 10px;
+	border-radius: 9px;
+	background: rgba(240, 249, 255, 0.95);
+	border: 1px solid rgba(14, 165, 233, 0.28);
+}
+
+#MobileUI .ahLabel {
+	font-size: 11.5px;
+	font-weight: 700;
+	color: #082f49;
+}
+
+#MobileUI .ahLabel b {
+	color: #0369a1;
+}
+
+#MobileUI .ahInput,
+#MobileUI .ahSelect {
+	height: 30px;
+	padding: 0 9px;
+	border-radius: 7px;
+	border: 1px solid rgba(14, 165, 233, 0.40);
+	background: rgba(240, 249, 255, 0.95);
+	color: #082f49;
+	font-family: inherit;
+	font-size: 11.5px;
+	outline: none;
+	box-sizing: border-box;
+}
+
+#MobileUI .ahInput:focus,
+#MobileUI .ahSelect:focus {
+	border-color: #0ea5e9;
+}
+
+#MobileUI .ahSlider {
+	width: 100%;
+	max-width: 190px;
+	accent-color: #0284c7;
+}
+
+#MobileUI .ahGroup .ahSlider {
+	max-width: 100%;
+}
+
+#MobileUI .ahSwitch {
+	position: relative;
+	display: inline-flex;
+	width: 38px;
+	height: 20px;
+	flex-shrink: 0;
+	cursor: pointer;
+}
+
+#MobileUI .ahSwitch input {
+	opacity: 0;
+	width: 0;
+	height: 0;
+}
+
+#MobileUI .ahSwitch span {
+	position: absolute;
+	inset: 0;
+	border-radius: 999px;
+	background: rgba(186, 230, 253, 0.30);
+	border: 1px solid rgba(14, 165, 233, 0.32);
+	transition: background-color 0.15s ease;
+}
+
+#MobileUI .ahSwitch span::after {
+	content: '';
+	position: absolute;
+	left: 2px;
+	top: 2px;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: #f8fafc;
+	transition: transform 0.15s ease;
+}
+
+#MobileUI .ahSwitch input:checked + span {
+	background: #0284c7;
+	border-color: #fef3c7;
+}
+
+#MobileUI .ahSwitch input:checked + span::after {
+	transform: translateX(18px);
+	background: #e0f2fe;
+}
+
+#MobileUI .ahSlotList {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+#MobileUI .ahSlotCard {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 7px 9px;
+	border-radius: 9px;
+	background: rgba(240, 249, 255, 0.95);
+	border: 1px solid rgba(14, 165, 233, 0.43);
+}
+
+#MobileUI .ahSlotMain {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+
+#MobileUI .ahSlotName {
+	font-size: 11.5px;
+	font-weight: 800;
+	color: #082f49;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+#MobileUI .ahTag {
+	padding: 1px 6px;
+	border-radius: 999px;
+	background: rgba(14, 165, 233, 0.20);
+	border: 1px solid rgba(14, 165, 233, 0.70);
+	color: #0369a1;
+	font-size: 10px;
+	font-weight: 800;
+}
+
+#MobileUI .ahSlotControls {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+	font-size: 10.5px;
+	color: #0c4a6e;
+}
+
+#MobileUI .ahSlotControls label {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+#MobileUI .ahNumInput {
+	width: 58px;
+	height: 22px;
+	padding: 0 5px;
+	border-radius: 5px;
+	border: 1px solid rgba(14, 165, 233, 0.42);
+	background: rgba(240, 249, 255, 0.95);
+	color: #0369a1;
+	font-family: inherit;
+	font-size: 10.5px;
+	font-weight: 800;
+	text-align: right;
+	outline: none;
+}
+
+#MobileUI .ahDelBtn {
+	width: 24px;
+	height: 24px;
+	border-radius: 6px;
+	border: 1px solid rgba(248, 113, 113, 0.45);
+	background: rgba(239, 68, 68, 0.18);
+	color: #dc2626;
+	font-size: 15px;
+	font-weight: 800;
+	cursor: pointer;
+	flex-shrink: 0;
+}
+
+#MobileUI .ahBtnRow {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 7px;
+}
+
+#MobileUI .ahAddBtn,
+#MobileUI .ahMiniBtn {
+	height: 30px;
+	padding: 0 11px;
+	border-radius: 8px;
+	border: 1px solid rgba(14, 165, 233, 0.70);
+	background: rgba(14, 165, 233, 0.16);
+	color: #0369a1;
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 800;
+	cursor: pointer;
+}
+
+#MobileUI .ahPickRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+#MobileUI .ahPickedName {
+	font-size: 11px;
+	color: #0c4a6e;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#MobileUI .ahEmpty {
+	padding: 24px 10px;
+	text-align: center;
+	font-size: 11.5px;
+	color: #3b6380;
+}
+
+#MobileUI .ahSubHeader {
+	display: flex;
+	gap: 6px;
 	align-items: center;
 }
 
-/* Joystick thumb -MicromeX */
-#MobileUI .joystick-thumb {
-	position: absolute;
-	width: 10vmin;
-	height: 10vmin;
-	background: radial-gradient(circle, rgba(236, 240, 241, 1) 70%, rgba(189, 195, 199, 1) 100%);
-	border-radius: 50%;
-	box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.4);
-	touch-action: none;
-	cursor: grab;
+#MobileUI .ahSubHeader .ahInput {
+	flex: 1;
+	min-width: 0;
 }
+
+#MobileUI .ahSubGrid {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 6px;
+}
+
+#MobileUI .ahPickCard {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 8px;
+	border-radius: 8px;
+	background: rgba(240, 249, 255, 0.95);
+	border: 1px solid rgba(14, 165, 233, 0.32);
+	cursor: pointer;
+}
+
+#MobileUI .ahPickCard:hover {
+	border-color: #0ea5e9;
+}
+
+#MobileUI .ahPickIcon {
+	width: 28px;
+	height: 28px;
+	border-radius: 6px;
+	background: rgba(240, 249, 255, 0.95) center / 22px 22px no-repeat;
+	border: 1px solid rgba(14, 165, 233, 0.45);
+	image-rendering: pixelated;
+	flex-shrink: 0;
+}
+
+#MobileUI .ahPickInfo {
+	flex: 1;
+	min-width: 0;
+}
+
+#MobileUI .ahPickName {
+	font-size: 11.5px;
+	font-weight: 700;
+	color: #082f49;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#MobileUI .ahPickSub {
+	font-size: 10px;
+	color: #3b6380;
+}
+
+#MobileUI .ahLvlWrap {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+#MobileUI .ahStepBtn {
+	width: 20px;
+	height: 20px;
+	border-radius: 5px;
+	border: 1px solid rgba(14, 165, 233, 0.65);
+	background: rgba(14, 165, 233, 0.16);
+	color: #0369a1;
+	font-weight: 800;
+	cursor: pointer;
+}
+
+#MobileUI .ahStartBtn {
+	height: 30px;
+	padding: 0 14px;
+	border-radius: 8px;
+	border: 1px solid #38bdf8;
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+	color: #ffffff;
+	font-family: inherit;
+	font-size: 11.5px;
+	font-weight: 800;
+	cursor: pointer;
+}
+
+#MobileUI .ahStartBtn.is-running {
+	background: linear-gradient(135deg, #f87171, #dc2626);
+	border-color: #fecaca;
+	color: #ffffff;
+}
+
+/* =========================================================================
+ * Sub-Picker "All" Toggle & OLED AFK Farm Tracker Readout
+ * ========================================================================= */
+#MobileUI .ahShowAllWrap {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 11px;
+	font-weight: 700;
+	color: #0c4a6e;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+#MobileUI .ahShowAllWrap input {
+	margin: 0;
+	accent-color: #0284c7;
+}
+
+#MobileUI .powerSaveFarmStats {
+	font-size: 11.5px;
+	font-weight: 700;
+	color: rgba(240, 215, 136, 0.56);
+	font-variant-numeric: tabular-nums;
+}
+
+#MobileUI .powerSaveSupplies {
+	font-size: 10.5px;
+	font-weight: 600;
+	color: rgba(148, 163, 184, 0.5);
+	font-variant-numeric: tabular-nums;
+}
+
+#MobileUI .powerSaveFarmStats:empty,
+#MobileUI .powerSaveSupplies:empty {
+	display: none;
+}
+
+/* =========================================================================
+ * Collision-Free Auto-Hunt Status Pill (Landscape & Portrait)
+ * ========================================================================= */
+#MobileUI .autoHuntBadge {
+	top: calc(1% + 4.4vmin);
+	bottom: auto;
+	left: 50%;
+	transform: translateX(-50%);
+	height: 22px;
+	padding: 0 10px;
+	font-size: 10px;
+}
+
+#MobileUI.is-autohunting .targetHud {
+	top: calc(1% + 4.4vmin + 26px);
+}
+
+@media (orientation: portrait) {
+	#MobileUI .autoHuntBadge {
+		top: 178px;
+		left: 8px;
+		bottom: auto;
+		transform: none;
+		max-width: calc(100vw - 140px);
+	}
+
+	#MobileUI .autoHuntBadge #autoHuntBadgeText {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	#MobileUI.is-autohunting .targetHud {
+		top: 216px;
+	}
+}
+
+/* =========================================================================
+ * AUTO + Settings Buttons Docked Inside #topBar
+ * ========================================================================= */
+#MobileUI #topBar #autoHuntButton {
+	width: auto;
+	min-width: 38px;
+	padding: 0 7px;
+}
+
+#MobileUI #topBar #autoHuntButton .autoText {
+	font-size: 1.75vmin;
+	font-weight: 900;
+	letter-spacing: 0.4px;
+	line-height: 1;
+}
+
+@media (orientation: portrait) {
+	#MobileUI #topBar #autoHuntButton {
+		width: auto;
+		min-width: 38px;
+		height: 24px;
+		padding: 0 7px;
+	}
+
+	#MobileUI #topBar #autoHuntButton .autoText {
+		font-size: 10px;
+	}
+}
+
+/* =========================================================================
+ * Compact Target Info HUD (~50% Size)
+ * ========================================================================= */
+#MobileUI #targetHud {
+	width: auto;
+	min-width: 168px;
+	max-width: 196px;
+	padding: 4px 6px;
+	gap: 6px;
+	border-radius: 10px;
+}
+
+#MobileUI #targetHud .targetHudIconWrap {
+	width: 28px;
+	height: 28px;
+	min-width: 28px;
+	border-radius: 6px;
+	padding: 1px;
+}
+
+#MobileUI #targetHud #targetHudCanvas {
+	width: 26px;
+	height: 26px;
+	image-rendering: pixelated;
+}
+
+#MobileUI #targetHud .targetHudBody {
+	gap: 2px;
+	min-width: 0;
+}
+
+#MobileUI #targetHud .targetHudTopRow {
+	gap: 5px;
+	line-height: 1.1;
+}
+
+#MobileUI #targetHud .targetHudName {
+	font-size: 10.5px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#MobileUI #targetHud .targetHudType {
+	font-size: 8.5px;
+}
+
+#MobileUI #targetHud .targetHudMetaRow {
+	gap: 4px;
+}
+
+#MobileUI #targetHud .targetHudLevel,
+#MobileUI #targetHud .targetHudElement {
+	font-size: 8px;
+	line-height: 1.15;
+	padding: 1px 4px;
+	border-radius: 4px;
+}
+
+#MobileUI #targetHud .targetHudHpTrack {
+	height: 10px;
+	border-radius: 5px;
+	margin-top: 1px;
+}
+
+#MobileUI #targetHud .targetHudHpText {
+	font-size: 8px;
+	line-height: 10px;
+}
+
+#MobileUI #targetHud .targetHudClose {
+	width: 18px;
+	height: 18px;
+	min-width: 18px;
+	padding: 0;
+	border-radius: 50%;
+}
+
+#MobileUI #targetHud .targetHudClose svg {
+	width: 10px;
+	height: 10px;
+}
+
+/* =========================================================================
+ * Quick Emoticon Shortcut & Dark-Glass Popover (Docked in #leftBar)
+ * ========================================================================= */
+#MobileUI #emoticonShortcutBtn.is-active {
+	background: linear-gradient(135deg, rgba(2, 132, 199, 0.90), rgba(2, 132, 199, 0.94));
+	border-color: #38bdf8;
+	color: #ffffff;
+	box-shadow: 0 0 10px rgba(14, 165, 233, 0.42);
+}
+
+#MobileUI #emoticonPopover.emoPopover {
+	position: fixed;
+	left: calc(1% + 9.2vmin);
+	top: 50%;
+	transform: translateY(-50%);
+	width: min(278px, calc(100vw - 14vmin));
+	max-height: min(320px, 76vh);
+	display: none;
+	flex-direction: column;
+	gap: 7px;
+	padding: 9px;
+	border-radius: 13px;
+	background: linear-gradient(180deg, rgba(252, 254, 255, 0.97) 0%, rgba(252, 254, 255, 0.97) 100%);
+	border: 1px solid rgba(14, 165, 233, 0.60);
+	box-shadow: 0 16px 38px rgba(8, 47, 73, 0.24);
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	color: #082f49;
+	z-index: 1011;
+	pointer-events: auto;
+	box-sizing: border-box;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+#MobileUI #emoticonPopover.emoPopover.is-open {
+	display: flex;
+}
+
+@media (orientation: portrait) {
+	#MobileUI #emoticonPopover.emoPopover {
+		left: 50%;
+		top: 50%;
+		transform: translate(-50%, -50%);
+		width: min(290px, 88vw);
+	}
+}
+
+#MobileUI .emoHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+}
+
+#MobileUI .emoTitle {
+	font-size: 12px;
+	font-weight: 800;
+	color: #0369a1;
+	letter-spacing: 0.4px;
+	text-transform: uppercase;
+}
+
+#MobileUI .emoHeaderBtns {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+}
+
+#MobileUI .emoMiniBtn {
+	appearance: none;
+	-webkit-appearance: none;
+	height: 24px;
+	padding: 0 8px;
+	border-radius: 6px;
+	border: 1px solid rgba(14, 165, 233, 0.60);
+	background: rgba(224, 242, 254, 0.98);
+	color: #0369a1;
+	font-family: inherit;
+	font-size: 10.5px;
+	font-weight: 700;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+#MobileUI .emoMiniBtn.is-close {
+	width: 24px;
+	padding: 0;
+	border-color: rgba(248, 113, 113, 0.45);
+	color: #dc2626;
+	font-size: 14px;
+}
+
+#MobileUI .emoRecentRow {
+	display: grid;
+	grid-template-columns: repeat(5, 1fr);
+	gap: 5px;
+	padding-bottom: 6px;
+	border-bottom: 1px solid rgba(14, 165, 233, 0.35);
+}
+
+#MobileUI .emoGrid {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 5px;
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+	touch-action: pan-y;
+	overscroll-behavior: contain;
+	padding-right: 2px;
+}
+
+#MobileUI .emoQuickChip,
+#MobileUI .emoCell {
+	appearance: none;
+	-webkit-appearance: none;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+	padding: 5px 2px;
+	border-radius: 8px;
+	border: 1px solid rgba(14, 165, 233, 0.34);
+	background: rgba(240, 249, 255, 0.95);
+	color: #082f49;
+	font-family: inherit;
+	cursor: pointer;
+	touch-action: manipulation;
+	transition: transform 0.08s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+#MobileUI .emoQuickChip {
+	background: rgba(14, 165, 233, 0.14);
+	border-color: rgba(14, 165, 233, 0.55);
+}
+
+#MobileUI .emoCell.is-last {
+	border-color: rgba(14, 165, 233, 0.88);
+	background: rgba(14, 165, 233, 0.20);
+}
+
+#MobileUI .emoQuickChip:active,
+#MobileUI .emoCell:active {
+	transform: scale(0.93);
+	background: #0284c7;
+	color: #ffffff;
+}
+
+#MobileUI .emoIcon {
+	font-size: 16px;
+	line-height: 1.1;
+}
+
+#MobileUI .emoCmd {
+	font-size: 9.5px;
+	font-weight: 700;
+	color: #0c4a6e;
+}
+
+#MobileUI .emoQuickChip:active .emoCmd,
+#MobileUI .emoCell:active .emoCmd {
+	color: #0f172a;
+}
+/* =========================================================================
+ * 2-Slot Manual-Fight Auto-Potion Bar (HP + SP — Compact, No Badge Overlap)
+ * ========================================================================= */
+#MobileUI #autoPotBar.autoPotBar {
+	position: fixed;
+	left: calc(7% + 26vmin);
+	bottom: 9%;
+	z-index: 1004;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 7px 6px 6px 6px;
+	border-radius: 9px;
+	background: rgba(252, 254, 255, 0.97);
+	border: 1px solid rgba(14, 165, 233, 0.59);
+	box-shadow: 0 4px 12px rgba(8, 47, 73, 0.19);
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	cursor: grab;
+	pointer-events: auto;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+#MobileUI #autoPotBar.is-dragging {
+	border-color: #0ea5e9;
+	box-shadow: 0 0 12px rgba(14, 165, 233, 0.42);
+}
+
+@media (orientation: portrait) {
+	#MobileUI #autoPotBar.autoPotBar {
+		left: 8px;
+		bottom: 34%;
+	}
+}
+
+
+#MobileUI .apSlot {
+	position: relative;
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	border-radius: 6px;
+	background: rgba(252, 254, 255, 0.97);
+	border: 1px solid rgba(14, 165, 233, 0.46);
+	color: #082f49;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+	box-sizing: border-box;
+	transition: transform 0.08s ease, border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+}
+
+#MobileUI .apSlot.is-hp.is-active {
+	border-color: #22c55e;
+	box-shadow: 0 0 7px rgba(34, 197, 94, 0.45);
+}
+
+#MobileUI .apSlot.is-sp.is-active {
+	border-color: #38bdf8;
+	box-shadow: 0 0 7px rgba(56, 189, 248, 0.45);
+}
+
+#MobileUI .apSlot.is-paused {
+	opacity: 0.96;
+	border-style: dashed;
+	border-color: rgba(239, 68, 68, 0.85);
+}
+
+#MobileUI .apSlot.is-paused .apSlotIcon {
+	opacity: 0.42;
+	filter: grayscale(0.75);
+}
+
+#MobileUI .apSlot.is-out {
+	opacity: 0.55;
+	border-color: rgba(248, 113, 113, 0.75);
+}
+
+#MobileUI .apSlot.is-drop-hover {
+	border-color: #0ea5e9;
+	background: rgba(14, 165, 233, 0.25);
+	transform: scale(1.06);
+}
+
+#MobileUI .apSlot.pressed {
+	transform: scale(0.92);
+}
+
+#MobileUI .apSlot.is-trigger {
+	animation: apPulse 0.28s ease-out;
+}
+
+@keyframes apPulse {
+	0% { transform: scale(1.12); box-shadow: 0 0 10px rgba(250, 204, 21, 0.9); }
+	100% { transform: scale(1); }
+}
+
+#MobileUI .apSlotIcon {
+	width: 19px;
+	height: 19px;
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: 18px 18px;
+	image-rendering: pixelated;
+	pointer-events: none;
+}
+
+#MobileUI .apSlotPlus {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 13px;
+	font-weight: 800;
+	color: rgba(12, 74, 110, 0.68);
+	pointer-events: none;
+}
+
+/* Empty slot shows centered HP / SP tag; filled slot merges it into the centered % pill */
+#MobileUI .apSlotTag {
+	position: absolute;
+	top: -5px;
+	left: 50%;
+	transform: translateX(-50%);
+	padding: 0 3px;
+	border-radius: 3px;
+	font-size: 6.5px;
+	font-weight: 900;
+	line-height: 1.25;
+	letter-spacing: 0.2px;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+#MobileUI .apSlot:not(.is-empty) .apSlotTag {
+	display: none;
+}
+
+#MobileUI .apSlot.is-hp .apSlotTag,
+#MobileUI .apSlot.is-hp .apSlotPct {
+	background: #15803d;
+	border: 1px solid #86efac;
+	color: #f0fdf4;
+}
+
+#MobileUI .apSlot.is-sp .apSlotTag,
+#MobileUI .apSlot.is-sp .apSlotPct {
+	background: #0369a1;
+	border: 1px solid #7dd3fc;
+	color: #f0f9ff;
+}
+
+#MobileUI .apSlotPct {
+	position: absolute;
+	top: -5px;
+	left: 50%;
+	right: auto;
+	transform: translateX(-50%);
+	padding: 0 3px;
+	border-radius: 3px;
+	font-size: 6.5px;
+	font-weight: 900;
+	line-height: 1.25;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+#MobileUI .apSlot.is-hp .apSlotPct::before {
+	content: 'HP ';
+}
+
+#MobileUI .apSlot.is-sp .apSlotPct::before {
+	content: 'SP ';
+}
+
+#MobileUI .apSlot.is-paused .apSlotPct {
+	background: #dc2626;
+	border-color: #fecaca;
+	color: #ffffff !important;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+#MobileUI .apSlotCount {
+	position: absolute;
+	bottom: -4px;
+	right: -2px;
+	min-width: 11px;
+	padding: 0 3px;
+	border-radius: 3px;
+	background: rgba(252, 254, 255, 0.97);
+	border: 1px solid rgba(14, 165, 233, 0.55);
+	color: #082f49;
+	font-size: 6.5px;
+	font-weight: 800;
+	line-height: 1.2;
+	text-align: center;
+	pointer-events: none;
+}
+/* Auto-Potion Picker Modal */
+#MobileUI .autoPotOverlay {
+	position: fixed;
+	inset: 0;
+	z-index: 1013;
+	background: rgba(8, 47, 73, 0.45);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 10px;
+	pointer-events: auto;
+}
+
+#MobileUI .autoPotOverlay.disabled {
+	display: none !important;
+}
+
+#MobileUI .autoPotModal {
+	width: min(92vw, 390px);
+	max-height: min(84vh, 440px);
+	display: flex;
+	flex-direction: column;
+	border-radius: 14px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(232, 246, 255, 0.96) 100%);
+	border: 1px solid rgba(14, 165, 233, 0.65);
+	box-shadow: 0 18px 42px rgba(8, 47, 73, 0.24);
+	color: #082f49;
+	overflow: hidden;
+	box-sizing: border-box;
+}
+
+#MobileUI .apModalBadge {
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: rgba(34, 197, 94, 0.18);
+	border: 1px solid rgba(74, 222, 128, 0.55);
+	color: #dcfce7;
+	font-size: 10.5px;
+	font-weight: 800;
+	max-width: 145px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#MobileUI .apModalBadge.is-sp {
+	background: rgba(56, 189, 248, 0.18);
+	border-color: rgba(125, 211, 252, 0.55);
+	color: #0369a1;
+}
+
+#MobileUI .apConfigBox {
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+	padding: 9px 12px;
+	background: rgba(224, 242, 254, 0.90);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.28);
+}
+
+#MobileUI .apSliderRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	font-size: 11.5px;
+	font-weight: 700;
+	color: #082f49;
+}
+
+#MobileUI .apSliderRow b {
+	color: #0369a1;
+}
+
+#MobileUI .apPickerGrid {
+	flex: 1 1 auto;
+	min-height: 130px;
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+	touch-action: pan-y;
+	padding: 8px 10px;
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 6px;
+	align-content: start;
+}
+
+#MobileUI .apEmpty {
+	grid-column: 1 / -1;
+	padding: 26px 8px;
+	text-align: center;
+	font-size: 11.5px;
+	color: #3b6380;
+}
+
+#MobileUI .apPickCard {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	padding: 6px 7px;
+	border-radius: 8px;
+	background: rgba(240, 249, 255, 0.95);
+	border: 1px solid rgba(14, 165, 233, 0.34);
+	color: #082f49;
+	font-family: inherit;
+	text-align: left;
+	cursor: pointer;
+	min-width: 0;
+}
+
+#MobileUI .apPickCard.is-selected,
+#MobileUI .apPickCard:active {
+	border-color: #0ea5e9;
+	background: rgba(14, 165, 233, 0.20);
+}
+
+#MobileUI .apPickIcon {
+	width: 28px;
+	height: 28px;
+	border-radius: 6px;
+	background: rgba(240, 249, 255, 0.95) center / 22px 22px no-repeat;
+	border: 1px solid rgba(14, 165, 233, 0.45);
+	image-rendering: pixelated;
+	flex-shrink: 0;
+}
+
+#MobileUI .apPickInfo {
+	flex: 1;
+	min-width: 0;
+}
+
+#MobileUI .apPickName {
+	font-size: 11px;
+	font-weight: 700;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#MobileUI .apPickSub {
+	font-size: 9.5px;
+	color: #3b6380;
+}
+
+/* =========================================================================
+ * MobileRAGNAPH Light-Blue & White High-Visibility Mobile HUD Polish
+ * ========================================================================= */
+#MobileUI .buttons {
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(224, 242, 254, 0.76) 100%) !important;
+	border: 1.5px solid #38bdf8 !important;
+	box-shadow: 0 4px 12px rgba(8, 47, 73, 0.24) !important;
+	color: #082f49 !important;
+}
+#MobileUI .buttons.active,
+#MobileUI #autoHuntButton.is-hunting,
+#MobileUI #autoHuntButton.active {
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
+	border-color: #ffffff !important;
+	color: #ffffff !important;
+	box-shadow: 0 0 14px rgba(14, 165, 233, 0.58) !important;
+}
+#MobileUI .joystick-base {
+	background: rgba(240, 249, 255, 0.52) !important;
+	border: 2px solid rgba(56, 189, 248, 0.85) !important;
+	box-shadow: 0 4px 16px rgba(8, 47, 73, 0.22) !important;
+}
+#MobileUI .joystick-thumb {
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
+	border: 2px solid #ffffff !important;
+	box-shadow: 0 3px 10px rgba(2, 132, 199, 0.45) !important;
+}
+#MobileUI #attackButton {
+	background: linear-gradient(180deg, rgba(56, 189, 248, 0.86) 0%, rgba(2, 132, 199, 0.88) 100%) !important;
+	border: 2.5px solid rgba(255, 255, 255, 0.92) !important;
+	color: #ffffff !important;
+	box-shadow: 0 6px 18px rgba(2, 132, 199, 0.48) !important;
+}
+#MobileUI .FButton {
+	background-color: rgba(240, 249, 255, 0.78) !important;
+	background-repeat: no-repeat !important;
+	background-position: center !important;
+	background-size: 66% !important;
+	border: 1.5px solid rgba(56, 189, 248, 0.88) !important;
+	color: #082f49 !important;
+}
+#MobileUI .FButton.has-icon {
+	background-color: rgba(248, 252, 255, 0.82) !important;
+	border-color: #0ea5e9 !important;
+}
+#MobileUI .FButton.is-empty {
+	background-color: rgba(224, 242, 254, 0.68) !important;
+}
+#MobileUI .FButton .hotkey-tag,
+#MobileUI .FButton .hotkey-count {
+	background-color: rgba(255, 255, 255, 0.88) !important;
+	border: 1px solid #38bdf8 !important;
+	color: #082f49 !important;
+	font-weight: 800 !important;
+	text-shadow: none !important;
+}
+#MobileUI .nearbyRadar,
+#MobileUI .targetHud,
+#MobileUI #targetHud,
+#MobileUI #autoPotBar.autoPotBar,
+#MobileUI .autoHuntBadge {
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(232, 246, 255, 0.78) 100%) !important;
+	border: 1.5px solid #38bdf8 !important;
+	box-shadow: 0 6px 18px rgba(8, 47, 73, 0.24) !important;
+	color: #082f49 !important;
+}
+#MobileUI .targetHudName,
+#MobileUI #targetHud .targetHudName {
+	font-size: 13px !important;
+	color: #082f49 !important;
+	text-shadow: none !important;
+}
+#MobileUI .targetHudLevel,
+#MobileUI .targetHudType,
+#MobileUI .targetHudElement {
+	font-size: 11px !important;
+	color: #0369a1 !important;
+	background: #e0f2fe !important;
+	border-color: #7dd3fc !important;
+}
+#MobileUI .targetHudHpTrack {
+	height: 15px !important;
+	background: #0c4a6e !important;
+	border: 1px solid #0284c7 !important;
+}
+#MobileUI .targetHudHpText {
+	font-size: 10.5px !important;
+	color: #ffffff !important;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95) !important;
+}
+#MobileUI .hotkeyPickerModal,
+#MobileUI .autoHuntModal,
+#MobileUI .autoPotModal {
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(232, 246, 255, 0.84) 100%) !important;
+	border: 1.5px solid #38bdf8 !important;
+	color: #082f49 !important;
+}
+#MobileUI .pickerHeader {
+	background: rgba(224, 242, 254, 0.86) !important;
+	border-bottom: 1px solid rgba(186, 230, 253, 0.85) !important;
+}
+#MobileUI .pickerTitle {
+	font-size: 14.5px !important;
+	color: #082f49 !important;
+}
+#MobileUI .ahTab,
+#MobileUI .pickerTab {
+	font-size: 12px !important;
+	min-height: 32px !important;
+}
+#MobileUI .ahTab.is-active,
+#MobileUI .pickerTab.is-active,
+#MobileUI .radarTabBtn.is-active {
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
+	border-color: #0284c7 !important;
+	color: #ffffff !important;
+}
+#MobileUI .ahLabel,
+#MobileUI .ahSlotName,
+#MobileUI .pickerCardName {
+	font-size: 12.5px !important;
+	color: #082f49 !important;
+}
+#MobileUI .ahSelect,
+#MobileUI .ahInput,
+#MobileUI .ahNumInput,
+#MobileUI .pickerSearchInput {
+	background: #ffffff !important;
+	border: 1.5px solid #7dd3fc !important;
+	color: #082f49 !important;
+	font-size: 12.5px !important;
+	min-height: 30px !important;
+}
+#MobileUI .ahStartBtn {
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
+	border: 1px solid #0284c7 !important;
+	color: #ffffff !important;
+	font-size: 13.5px !important;
+	min-height: 38px !important;
+}
+#MobileUI .ahStartBtn.is-running {
+	background: linear-gradient(180deg, #f87171 0%, #dc2626 100%) !important;
+	border-color: #dc2626 !important;
+	color: #ffffff !important;
+}
+#MobileUI .pickerClose,
+#MobileUI .targetHudClose {
+	width: 30px !important;
+	height: 30px !important;
+	background: rgba(239, 68, 68, 0.12) !important;
+	border: 1px solid rgba(220, 38, 38, 0.45) !important;
+	color: #dc2626 !important;
+}
+#MobileUI .floatingLootBtn {
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(224, 242, 254, 0.78)) !important;
+	border: 2px solid #0ea5e9 !important;
+	color: #0284c7 !important;
+}
+
+/* =========================================================================
+ * Menu Drawer Collision Guard & Slight Transparency Polish (60 FPS Safe)
+ * ========================================================================= */
+#MobileUI.menu-drawer-open #buttonContainer,
+#MobileUI.menu-drawer-open #rightBar {
+	visibility: hidden !important;
+	pointer-events: none !important;
+}
+#MobileUI .nearbyBar {
+	background: rgba(248, 252, 255, 0.76) !important;
+}
+#MobileUI .nearbyItem {
+	background: rgba(224, 242, 254, 0.74) !important;
+}
+
+/* =========================================================================
+ * v4 Default Layout: AutoPot Top-Left, Monster Target Upper-Left + Draggable,
+ * Action Pad cleanly above BasicInfoV4 & Menu
+ * ========================================================================= */
+#MobileUI #autoPotBar.autoPotBar {
+	top: 6px;
+	left: 6px;
+	right: auto;
+	bottom: auto;
+}
+@media (orientation: portrait) {
+	#MobileUI #autoPotBar.autoPotBar {
+		top: 6px;
+		left: 6px;
+		right: auto;
+		bottom: auto;
+	}
+}
+
+/* Monster Target HUD: Upper-Left by default, directly draggable */
+#MobileUI .targetHud,
+#MobileUI #targetHud,
+#MobileUI.is-autohunting .targetHud {
+	top: 56px;
+	left: 8px;
+	right: auto;
+	bottom: auto;
+	transform: none;
+	pointer-events: auto !important;
+	touch-action: none !important;
+	cursor: grab !important;
+}
+#MobileUI #targetHud.is-dragging {
+	cursor: grabbing !important;
+	border-color: #0284c7 !important;
+	box-shadow: 0 8px 22px rgba(2, 132, 199, 0.36) !important;
+}
+@media (orientation: portrait) {
+	#MobileUI .targetHud,
+	#MobileUI #targetHud,
+	#MobileUI.is-autohunting .targetHud {
+		top: 56px;
+		left: 8px;
+		right: auto;
+		transform: none;
+		width: auto;
+	}
+}
+
+/* Action Pad lifted cleanly above Bottom-Right BasicInfoV4 & Menu */
+#MobileUI #buttonContainer {
+	bottom: 108px;
+	right: 10px;
+}
+@media (max-height: 460px) {
+	#MobileUI #buttonContainer {
+		bottom: 98px;
+		right: 10px;
+	}
+}
+
+/* =========================================================================
+ * v6.1 Action Upper Row Order: [Mob List] [Pickup] [Attack]
+ * ========================================================================= */
+#MobileUI .actionUpperRow {
+	align-items: flex-end;
+	justify-content: flex-end;
+	gap: 1.6vmin;
+}
+#MobileUI .actionUpperRow #nearbyRadar {
+	order: 1;
+}
+#MobileUI .actionUpperRow #floatingLootBtn {
+	order: 2;
+	position: relative !important;
+	right: auto !important;
+	bottom: auto !important;
+	align-self: flex-end;
+	margin-bottom: 2.8vmin;
+	flex-shrink: 0;
+}
+#MobileUI .actionUpperRow #attackButton {
+	order: 3;
+}
+
+/* =========================================================================
+ * v6.3 Fixed Mob List Anchor (Zero Shift on Loot) + Skill Deck Cooldowns
+ * ========================================================================= */
+#MobileUI .actionUpperRow #floatingLootBtn.disabled {
+	display: flex !important;
+	visibility: hidden !important;
+	opacity: 0 !important;
+	pointer-events: none !important;
+}
+
+#MobileUI .FButton .hotkey-cooldown {
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	pointer-events: none;
+	z-index: 2;
+}
+
+#MobileUI .FButton .hotkey-cd-text {
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 2.8vmin;
+	font-weight: 900;
+	font-variant-numeric: tabular-nums;
+	color: #ffffff;
+	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 6px rgba(8, 47, 73, 0.95);
+	pointer-events: none;
+	z-index: 3;
+}
+
+#MobileUI .FButton .hotkey-tag,
+#MobileUI .FButton .hotkey-count {
+	z-index: 4;
+}
+
+/* =========================================================================
+ * [v6.4] FPS Paint & Layout Containment (Zero-Clip Safe)
+ * ========================================================================= */
+#MobileUI .nearbyRadar,
+#MobileUI .targetHudHpTrack {
+	contain: layout style paint;
+}
+#MobileUI #targetHud,
+#MobileUI #autoPotBar.autoPotBar,
+#MobileUI #buttonContainer {
+	contain: layout style;
+}
+
+/* =========================================================================
+ * [v6.6.1] iPhone 11 Pro Max & Safari #topBar Touch/Safe-Area Fix
+ * Strictly scoped to #MobileUI.is-safari — Android APK is 100% untouched.
+ * ========================================================================= */
+#MobileUI.is-safari #topBar {
+	top: max(14px, calc(env(safe-area-inset-top, 0px) + 8px)) !important;
+	padding: 4px 7px;
+	gap: 6px;
+	border-radius: 11px;
+	background: rgba(240, 249, 255, 0.90);
+	border: 1px solid rgba(56, 189, 248, 0.58);
+	box-shadow: 0 4px 12px rgba(8, 47, 73, 0.20);
+	pointer-events: auto !important;
+	touch-action: manipulation !important;
+	-webkit-tap-highlight-color: transparent;
+	z-index: 1005 !important;
+}
+
+#MobileUI.is-safari #topBar .buttons,
+#MobileUI.is-safari #topBar #toggleUIButton,
+#MobileUI.is-safari #topBar #autoSupportButton {
+	min-width: 34px;
+	min-height: 34px;
+	height: 34px;
+	margin: 0 !important;
+	border-radius: 8px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	pointer-events: auto !important;
+	touch-action: manipulation !important;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+#MobileUI.is-safari #topBar .buttons:not(#autoHuntButton):not(#autoSupportButton),
+#MobileUI.is-safari #topBar #toggleUIButton {
+	width: 34px;
+}
+
+#MobileUI.is-safari #topBar #autoHuntButton {
+	width: auto;
+	min-width: 48px;
+	padding: 0 9px;
+}
+
+#MobileUI.is-safari #topBar #autoHuntButton .autoText {
+	font-size: 11px;
+	line-height: 1;
+}
+
+#MobileUI.is-safari #topBar #autoSupportButton {
+	height: 34px !important;
+	padding: 0 9px !important;
+	font-size: 11px !important;
+}
+
+/* Prevent iOS Safari Shadow DOM hit-test misses on nested SVG/span icons */
+#MobileUI.is-safari #topBar button svg,
+#MobileUI.is-safari #topBar button span,
+#MobileUI.is-safari #topBar button path,
+#MobileUI.is-safari #topBar button line,
+#MobileUI.is-safari #topBar button circle,
+#MobileUI.is-safari #topBar button rect {
+	pointer-events: none !important;
+}
+
+/* Keep Layout Editor bar below enlarged Safari #topBar */
+#MobileUI.is-safari .layoutEditorBar {
+	top: max(60px, calc(env(safe-area-inset-top, 0px) + 56px));
+}
+
+/* iPhone 11 Pro Max Landscape (896x414 pt): respect left/right notch safe area */
+@media (orientation: landscape) {
+	#MobileUI.is-safari #leftBar {
+		left: max(1%, env(safe-area-inset-left, 0px));
+	}
+	#MobileUI.is-safari #rightBar {
+		right: max(1%, env(safe-area-inset-right, 0px));
+	}
+	#MobileUI.is-safari #joystickContainer {
+		left: max(7%, calc(env(safe-area-inset-left, 0px) + 12px));
+		bottom: max(8%, calc(env(safe-area-inset-bottom, 0px) + 10px));
+	}
+	#MobileUI.is-safari #buttonContainer {
+		right: max(10px, env(safe-area-inset-right, 0px));
+		bottom: max(98px, calc(env(safe-area-inset-bottom, 0px) + 84px));
+	}
+}
+
+/* iPhone 11 Pro Max Portrait (414x896 pt): clear notch, MiniMap, and ShortCut bar */
+@media (orientation: portrait) {
+	#MobileUI.is-safari #topBar {
+		left: auto;
+		right: max(8px, env(safe-area-inset-right, 0px));
+		top: max(184px, calc(env(safe-area-inset-top, 0px) + 140px)) !important;
+		transform: none;
+		padding: 4px 6px;
+		gap: 5px;
+	}
+	#MobileUI.is-safari #topBar .buttons,
+	#MobileUI.is-safari #topBar #toggleUIButton,
+	#MobileUI.is-safari #topBar #autoSupportButton {
+		min-width: 30px;
+		min-height: 30px;
+		height: 30px;
+	}
+	#MobileUI.is-safari #topBar .buttons:not(#autoHuntButton):not(#autoSupportButton),
+	#MobileUI.is-safari #topBar #toggleUIButton {
+		width: 30px;
+	}
+	#MobileUI.is-safari #topBar #autoHuntButton {
+		min-width: 42px;
+		padding: 0 8px;
+	}
+	#MobileUI.is-safari #rightBar {
+		top: max(26%, 228px);
+	}
+	#MobileUI.is-safari .layoutEditorBar {
+		top: 226px;
+	}
+}
+
+/* =========================================================================
+ * [v6.8.1] Safari Upper-Left Safe-Area & Touch Target Fix (#autoPotBar & #targetHud)
+ * Strictly scoped to #MobileUI.is-safari — Android APK is 100% untouched.
+ * ========================================================================= */
+#MobileUI.is-safari #autoPotBar.autoPotBar {
+	top: max(14px, calc(env(safe-area-inset-top, 0px) + 10px));
+	left: max(16px, calc(env(safe-area-inset-left, 0px) + 14px));
+	right: auto;
+	bottom: auto;
+	padding: 8px 8px 7px 8px;
+	gap: 8px;
+	border-radius: 11px;
+	pointer-events: auto !important;
+	-webkit-tap-highlight-color: transparent;
+}
+
+#MobileUI.is-safari #autoPotBar .apSlot {
+	width: 36px;
+	height: 36px;
+	border-radius: 8px;
+	pointer-events: auto !important;
+	-webkit-tap-highlight-color: transparent;
+}
+
+#MobileUI.is-safari #autoPotBar .apSlotPct {
+	padding: 1px 5px;
+	font-size: 9px;
+}
+
+#MobileUI.is-safari .targetHud,
+#MobileUI.is-safari #targetHud,
+#MobileUI.is-safari.is-autohunting .targetHud {
+	top: max(70px, calc(env(safe-area-inset-top, 0px) + 66px));
+	left: max(16px, calc(env(safe-area-inset-left, 0px) + 14px));
+	right: auto;
+	bottom: auto;
+}
+
+#MobileUI.is-safari #targetHud #targetHudClose {
+	min-width: 26px;
+	min-height: 26px;
+	pointer-events: auto !important;
+	touch-action: manipulation !important;
+}
+
+@media (orientation: portrait) {
+	#MobileUI.is-safari #autoPotBar.autoPotBar {
+		top: max(14px, calc(env(safe-area-inset-top, 0px) + 10px));
+		left: max(12px, calc(env(safe-area-inset-left, 0px) + 10px));
+	}
+	#MobileUI.is-safari .targetHud,
+	#MobileUI.is-safari #targetHud,
+	#MobileUI.is-safari.is-autohunting .targetHud {
+		top: max(70px, calc(env(safe-area-inset-top, 0px) + 66px));
+		left: max(12px, calc(env(safe-area-inset-left, 0px) + 10px));
+	}
+}
+

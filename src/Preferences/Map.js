@@ -21,14 +21,14 @@ export default Preferences.get(
 		 *
 		 * Toggle by using "/fog" in the chatbox
 		 */
-		fog: true,
+		fog: false,
 
 		/**
 		 * Display lightmap ?
 		 *
 		 * Toggle using "/lightmap" in the chatbox
 		 */
-		lightmap: true,
+		lightmap: false,
 
 		/**
 		 * Posterize lightmap ?

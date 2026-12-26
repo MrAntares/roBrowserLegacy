@@ -1,85 +1,492 @@
 :host {
-	top: 60%;
-	left: calc(50% - 140px);
-	width: 301px;
-	height: 132px;
+	display: block !important;
+	position: fixed !important;
+	inset: 0 !important;
+	top: 0 !important;
+	left: 0 !important;
+	width: 100vw !important;
+	height: 100vh !important;
+	transform: none !important;
+	z-index: 40 !important;
 }
 
-#WinLogin {
-	position: absolute;
-	width: 301px;
-	height: 132px;
+#WinLogin.modern-login {
+	position: fixed;
+	inset: 0;
+	width: 100vw;
+	height: 100vh;
+	overflow: hidden;
+	font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+	font-size: 13px;
+	color: #082f49;
+	box-sizing: border-box;
 }
-#WinLogin .win_login {
+
+/* Fullscreen Looping Video Background */
+#WinLogin .login-bg {
+	position: absolute;
+	inset: 0;
 	width: 100%;
 	height: 100%;
-}
-#WinLogin .win_login input {
-	position: absolute;
-	left: 17px;
-	height: 18px;
-	width: 127px;
-	border: none;
-	background-color: transparent;
-	padding-left: 2px;
-	outline: none;
-	text-align: center;
-}
-#WinLogin .win_login input.user {
-	top: 39px;
-}
-#WinLogin .win_login input.pass {
-	top: 61px;
-}
-#WinLogin .win_login .save {
-	position: absolute;
-	top: 85px;
-	left: 57px;
-	display: block;
-	width: 38px;
-	height: 10px;
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
-}
-#WinLogin .win_login .btn {
-	position: absolute;
-	border: 0;
-	background-color: transparent;
-}
-#WinLogin .win_login .btn.connect {
-	width: 84px;
-	height: 84px;
-	right: 25px;
-	bottom: 15px;
-}
-#WinLogin .win_login .btn.signup {
-	width: 84px;
-	height: 21px;
-	right: 120px;
-	bottom: 10px;
-}
-#WinLogin .btn.replay {
-	width: 84px;
-	height: 21px;
-	right: 210px;
-	bottom: 10px;
-}
-#WinLogin .win_login .btn.exit {
-	width: 24px;
-	height: 23px;
-	right: 7px;
-	bottom: 96px;
+	object-fit: cover;
+	pointer-events: none;
+	z-index: 0;
 }
 
-/* Override browser autofill styles */
-#WinLogin .win_login input:-webkit-autofill,
-#WinLogin .win_login input:-webkit-autofill:hover,
-#WinLogin .win_login input:-webkit-autofill:focus,
-#WinLogin .win_login input:-webkit-autofill:active,
-#WinLogin .win_login input:-internal-autofill-selected,
-#WinLogin .win_login input:-internal-autofill-previewed {
-	-webkit-background-clip: text;
-	transition: background-color 5000sease-in-out 0s;
-	box-shadow: inset 0 0 20px 20px #ffffff00;
+/* Soft Atmospheric Scrim */
+#WinLogin .login-scrim {
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(
+		circle at center,
+		rgba(8, 30, 56, 0.36) 0%,
+		rgba(8, 30, 56, 0.24) 55%,
+		rgba(8, 30, 56, 0.44) 100%
+	);
+	z-index: 1;
+	pointer-events: none;
 }
+
+/* Top-Right Floating Glass Utility Bar (Never Buried by Soft Keyboard) */
+#WinLogin .login-utils {
+	position: fixed;
+	top: clamp(10px, 2vh, 18px);
+	right: clamp(10px, 2vw, 20px);
+	z-index: 10;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 6px;
+	border-radius: 999px;
+	background: rgba(240, 249, 255, 0.84);
+	border: 1.5px solid rgba(56, 189, 248, 0.6);
+	box-shadow: 0 8px 22px rgba(8, 47, 73, 0.22);
+}
+
+#WinLogin .util-btn {
+	appearance: none;
+	background: transparent;
+	border: none;
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 700;
+	color: #082f49;
+	padding: 5px 10px;
+	border-radius: 999px;
+	cursor: pointer;
+	transition: background 0.14s ease, color 0.14s ease;
+	white-space: nowrap;
+}
+#WinLogin .util-btn:hover {
+	background: rgba(14, 165, 233, 0.16);
+	color: #0284c7;
+}
+#WinLogin .util-btn.exit:hover {
+	background: rgba(239, 68, 68, 0.16);
+	color: #dc2626;
+}
+
+/* Centered Stage */
+#WinLogin .login-stage {
+	position: relative;
+	z-index: 2;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 18px;
+	box-sizing: border-box;
+	transition: align-items 0.16s ease, padding 0.16s ease;
+}
+
+#WinLogin .login-panel {
+	width: 368px;
+	max-width: 92vw;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	box-sizing: border-box;
+}
+
+/* Logo & Greeting */
+#WinLogin .login-brand {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: 4px;
+}
+
+#WinLogin .login-logo {
+	width: 210px;
+	max-width: 78%;
+	height: auto;
+	filter: drop-shadow(0 6px 14px rgba(8, 47, 73, 0.4));
+	user-select: none;
+	pointer-events: none;
+}
+
+#WinLogin .login-welcome {
+	font-size: 16px;
+	font-weight: 800;
+	line-height: 1.2;
+	color: #ffffff;
+	text-shadow: 0 2px 10px rgba(8, 47, 73, 0.72);
+	letter-spacing: 0.25px;
+}
+
+/* Compact Light-Blue Frosted Card */
+#WinLogin .login-card {
+	width: 100%;
+	padding: 18px;
+	border-radius: 18px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(232, 246, 255, 0.84) 100%);
+	border: 1.5px solid rgba(56, 189, 248, 0.75);
+	box-shadow:
+		0 18px 42px rgba(8, 47, 73, 0.34),
+		inset 0 1px 0 rgba(255, 255, 255, 0.9);
+	box-sizing: border-box;
+}
+
+#WinLogin .login-body {
+	display: flex;
+	flex-direction: column;
+	gap: 11px;
+}
+
+#WinLogin .input-group {
+	display: flex;
+	flex-direction: column;
+}
+
+#WinLogin .pass-wrap {
+	position: relative;
+	display: flex;
+	align-items: center;
+}
+
+#WinLogin .user,
+#WinLogin .pass {
+	width: 100%;
+	height: 44px;
+	padding: 0 14px;
+	background: rgba(255, 255, 255, 0.96);
+	border: 1.5px solid #7dd3fc;
+	border-radius: 11px;
+	color: #082f49;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	box-sizing: border-box;
+	outline: none;
+	transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+#WinLogin .user::placeholder,
+#WinLogin .pass::placeholder {
+	color: #5b7f9a;
+	font-weight: 500;
+}
+
+#WinLogin .pass {
+	padding-right: 44px;
+}
+
+#WinLogin .user:focus,
+#WinLogin .pass:focus {
+	background: #ffffff;
+	border-color: #0284c7;
+	box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.32);
+}
+
+#WinLogin .toggle-pass {
+	position: absolute;
+	right: 8px;
+	width: 30px;
+	height: 30px;
+	background: transparent;
+	border: none;
+	border-radius: 7px;
+	color: #0369a1;
+	font-size: 15px;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: background 0.15s;
+}
+#WinLogin .toggle-pass:hover {
+	background: rgba(14, 165, 233, 0.14);
+}
+
+/* Remember Account + Server Pill Row */
+#WinLogin .login-options {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 2px 2px;
+}
+
+#WinLogin .save-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+#WinLogin .save {
+	appearance: none;
+	-webkit-appearance: none;
+	width: 18px;
+	height: 18px;
+	background-color: #ffffff !important;
+	background-image: none !important;
+	border: 1.5px solid #38bdf8;
+	border-radius: 5px;
+	cursor: pointer;
+	position: relative;
+	padding: 0;
+	transition: all 0.15s;
+	flex-shrink: 0;
+}
+
+#WinLogin .save.checked {
+	background-color: #0284c7 !important;
+	border-color: #0284c7;
+}
+
+#WinLogin .save.checked::after {
+	content: '✓';
+	position: absolute;
+	top: 0px;
+	left: 3px;
+	color: #ffffff;
+	font-size: 12px;
+	font-weight: 800;
+	line-height: 1;
+}
+
+#WinLogin .save-label {
+	font-size: 12.5px;
+	font-weight: 700;
+	color: #0c4a6e;
+	user-select: none;
+}
+
+#WinLogin .server-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 10px;
+	background: rgba(224, 242, 254, 0.9);
+	border: 1px solid #7dd3fc;
+	border-radius: 999px;
+	font-size: 11.5px;
+	white-space: nowrap;
+}
+
+#WinLogin .server-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #10b981;
+	box-shadow: 0 0 6px rgba(16, 185, 129, 0.7);
+}
+
+#WinLogin .server-name {
+	color: #0369a1;
+	font-weight: 800;
+}
+
+/* Action Buttons */
+#WinLogin .login-actions {
+	display: flex;
+	gap: 10px;
+	margin-top: 2px;
+}
+
+#WinLogin .btn {
+	appearance: none;
+	flex: 1;
+	height: 44px;
+	border-radius: 11px;
+	font-family: inherit;
+	font-size: 13.5px;
+	font-weight: 800;
+	cursor: pointer;
+	transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+	background-image: none !important;
+}
+
+#WinLogin .btn.signup {
+	background: rgba(255, 255, 255, 0.95);
+	border: 1.5px solid #38bdf8;
+	color: #0369a1;
+}
+#WinLogin .btn.signup:hover {
+	background: #f0f9ff;
+	border-color: #0284c7;
+}
+
+#WinLogin .btn.connect {
+	background-color: #0284c7 !important;
+	background-image: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
+	border: 1.5px solid #bae6fd;
+	color: #ffffff;
+	box-shadow: 0 8px 20px rgba(2, 132, 199, 0.38);
+}
+#WinLogin .btn.connect:hover {
+	filter: brightness(1.06);
+	transform: translateY(-1px);
+}
+#WinLogin .btn.connect:active {
+	transform: scale(0.98);
+}
+
+/* Android Soft Keyboard Open / Short Landscape Optimization */
+:host-context(body.ro-keyboard-open) #WinLogin .login-stage {
+	align-items: flex-start;
+	padding-top: 10px;
+}
+:host-context(body.ro-keyboard-open) #WinLogin .login-logo {
+	width: 115px;
+}
+:host-context(body.ro-keyboard-open) #WinLogin .login-welcome {
+	display: none;
+}
+:host-context(body.ro-keyboard-open) #WinLogin .login-card {
+	padding: 12px 14px;
+}
+
+@media (max-height: 520px) {
+	#WinLogin .login-stage {
+		padding: 10px 4vw;
+	}
+	#WinLogin .login-panel {
+		max-height: 94vh;
+		gap: 6px;
+	}
+	#WinLogin .login-logo {
+		width: 130px;
+	}
+	#WinLogin .login-welcome {
+		font-size: 13.5px;
+	}
+	#WinLogin .login-card {
+		padding: 12px 14px;
+	}
+	#WinLogin .login-body {
+		gap: 8px;
+	}
+	#WinLogin .user,
+	#WinLogin .pass,
+	#WinLogin .btn {
+		height: 38px;
+	}
+}
+
+/* =========================================================================
+ * [v6.5.1] Landscape Soft-Keyboard Fit Fix (Buttons Never Clipped)
+ * ========================================================================= */
+:host,
+#WinLogin.modern-login {
+	height: 100% !important;
+	height: 100dvh !important;
+}
+
+#WinLogin .login-stage {
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+/* Triggered when Android soft keyboard shrinks viewport in landscape or split-screen */
+@media (max-height: 380px) {
+	#WinLogin .login-utils {
+		top: 6px;
+		right: 8px;
+		padding: 2px 4px;
+		gap: 2px;
+	}
+	#WinLogin .util-btn {
+		padding: 3px 7px;
+		font-size: 11px;
+	}
+	#WinLogin .login-stage {
+		align-items: center;
+		padding: 6px 12px;
+	}
+	#WinLogin .login-brand {
+		display: none !important;
+	}
+	#WinLogin .login-panel {
+		width: min(360px, 88vw);
+		max-height: none;
+		gap: 0;
+	}
+	#WinLogin .login-card {
+		padding: 10px 12px;
+		border-radius: 14px;
+	}
+	#WinLogin .login-body {
+		gap: 7px;
+	}
+	#WinLogin .user,
+	#WinLogin .pass {
+		height: 34px;
+		font-size: 13px;
+		border-radius: 9px;
+	}
+	#WinLogin .btn {
+		height: 34px;
+		font-size: 12.5px;
+		border-radius: 9px;
+	}
+	#WinLogin .login-options {
+		padding: 0 2px;
+	}
+	#WinLogin .save-label,
+	#WinLogin .server-pill {
+		font-size: 11px;
+	}
+}
+
+:host-context(body.ro-keyboard-open) #WinLogin .login-brand {
+	display: none !important;
+}
+:host-context(body.ro-keyboard-open) #WinLogin .login-stage {
+	align-items: center;
+	padding: 6px 12px;
+}
+:host-context(body.ro-keyboard-open) #WinLogin .login-body {
+	gap: 7px;
+}
+:host-context(body.ro-keyboard-open) #WinLogin .user,
+:host-context(body.ro-keyboard-open) #WinLogin .pass,
+:host-context(body.ro-keyboard-open) #WinLogin .btn {
+	height: 34px;
+}
+
+/* =========================================================================
+ * [v6.6] Safari Static Image Background (No Video) & Low-Memory Mode
+ * ========================================================================= */
+#WinLogin .login-bg.safari-static-bg {
+	background-color: #0b1126;
+	background-position: center center;
+	background-size: cover;
+	background-repeat: no-repeat;
+}
+
+#WinLogin .util-btn.safemode-mp3.is-muted {
+	background: rgba(14, 165, 233, 0.16);
+	color: #0369a1;
+}
+
+#WinLogin.is-safari-lowmem .login-logo {
+	filter: none !important;
+}
+#WinLogin.is-safari-lowmem .login-card {
+	box-shadow: 0 8px 20px rgba(8, 47, 73, 0.22) !important;
+}
+

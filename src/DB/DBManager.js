@@ -541,6 +541,10 @@ class DB {
 		return itemDatabase.ItemDatabase.getItemInfo(...arguments);
 	}
 
+	static loadItemDescription(itemid, isIdentified = true) {
+		return itemDatabase.ItemDatabase.loadItemDescription(...arguments);
+	}
+
 	/**
 	 * Get back item path
 	 *

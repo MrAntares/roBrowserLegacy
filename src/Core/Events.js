@@ -73,7 +73,7 @@ class Events {
 		}
 	}
 
-	/**
+/**
 	 * Process at each rendering loop
 	 *
 	 * @param {number} game tick
@@ -82,13 +82,27 @@ class Events {
 		let count = _events.length;
 
 		// Execute time out events.
-		while (count > 0) {
-			if (_events[0].tick > tick) {
+		while (count > 0 && _events.length > 0) {
+			const ev = _events[0];
+			if (!ev) {
+				_events.shift();
+				count--;
+				continue;
+			}
+			if (ev.tick > tick) {
 				break;
 			}
 
-			_events.shift().callback();
+			_events.shift();
 			count--;
+
+			if (typeof ev.callback === 'function') {
+				try {
+					ev.callback();
+				} catch (err) {
+					console.error('[Events] callback error:', err);
+				}
+			}
 		}
 
 		_tick = tick;

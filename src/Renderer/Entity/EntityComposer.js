@@ -125,8 +125,15 @@ function useEntry(entry) {
 }
 
 class EntityComposer {
+	/**
+	 * Set to false to completely bypass compositing and draw player layers
+	 * directly like NPCs / older roBrowserLegacy builds.
+	 * @type {boolean}
+	 */
+	static enabled = true;
+
 	static begin(entity) {
-		active = SpriteRenderer.gl && !SpriteRenderer.is2D ? { entity, layers: [] } : null;
+		active = EntityComposer.enabled && SpriteRenderer.gl && !SpriteRenderer.is2D ? { entity, layers: [] } : null;
 	}
 
 	static get active() {
@@ -162,8 +169,10 @@ class EntityComposer {
 			maxX = Math.max(maxX, layer.x + layer.boundsWidth / 2);
 			maxY = Math.max(maxY, layer.y + layer.boundsHeight / 2);
 		}
-		const width = Math.max(1, Math.ceil(maxX - minX));
-		const height = Math.max(1, Math.ceil(maxY - minY));
+		minX = Math.floor(minX);
+		minY = Math.floor(minY);
+		const width = Math.max(1, Math.ceil(maxX) - minX);
+		const height = Math.max(1, Math.ceil(maxY) - minY);
 		const key = makeKey(work.layers, width, height);
 		const gl = SpriteRenderer.gl;
 		let entry = cache.get(work.entity);
@@ -176,8 +185,15 @@ class EntityComposer {
 			entry = null;
 		}
 		const now = Date.now();
+		const filter = gl ? (GraphicsSettings.pixelPerfectSprites ? gl.NEAREST : gl.LINEAR) : null;
 
 		if (gl && entry && sameKey(entry.key, key)) {
+			if (entry.filter !== filter) {
+				gl.bindTexture(gl.TEXTURE_2D, entry.texture);
+				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+				entry.filter = filter;
+			}
 			entry.lastUsed = now;
 			cache.delete(work.entity);
 			cache.set(work.entity, entry);
@@ -191,6 +207,7 @@ class EntityComposer {
 				canvas: document.createElement('canvas'),
 				ctx: null,
 				gl,
+				filter: null,
 				lastUsed: now
 			};
 			entry.ctx = entry.canvas.getContext('2d');
@@ -210,30 +227,38 @@ class EntityComposer {
 		entry.offsetX = minX + width / 2;
 		entry.offsetY = minY + height / 2;
 		entry.ctx.clearRect(0, 0, width, height);
+		// Must be set after any canvas resize so 2D canvas never pre-blurs sprite pixels
+		entry.ctx.imageSmoothingEnabled = false;
 		for (const layer of work.layers) {
 			const source = getFrameCanvas(canvasCache, layer.frame, layer.palette, layer.color);
+			const drawW = Math.abs(layer.width);
+			const drawH = Math.abs(layer.height);
+			const scaleX = Math.sign(layer.width) || 1;
+			const scaleY = Math.sign(layer.height) || 1;
 			entry.ctx.save();
-			entry.ctx.translate(layer.x - minX, layer.y - minY);
-			entry.ctx.rotate((layer.angle / 180) * Math.PI);
-			entry.ctx.scale(Math.sign(layer.width) || 1, Math.sign(layer.height) || 1);
-			entry.ctx.drawImage(
-				source,
-				-Math.abs(layer.width) / 2,
-				-Math.abs(layer.height) / 2,
-				Math.abs(layer.width),
-				Math.abs(layer.height)
-			);
+			if (layer.angle === 0) {
+				const dx = Math.floor(layer.x - minX - drawW / 2);
+				const dy = Math.floor(layer.y - minY - drawH / 2);
+				entry.ctx.translate(scaleX < 0 ? dx + drawW : dx, scaleY < 0 ? dy + drawH : dy);
+				entry.ctx.scale(scaleX, scaleY);
+				entry.ctx.drawImage(source, 0, 0, drawW, drawH);
+			} else {
+				entry.ctx.translate(Math.round(layer.x - minX), Math.round(layer.y - minY));
+				entry.ctx.rotate((layer.angle / 180) * Math.PI);
+				entry.ctx.scale(scaleX, scaleY);
+				entry.ctx.drawImage(source, -drawW / 2, -drawH / 2, drawW, drawH);
+			}
 			entry.ctx.restore();
 		}
 		if (gl) {
 			gl.bindTexture(gl.TEXTURE_2D, entry.texture);
-			const filter = GraphicsSettings.pixelPerfectSprites ? gl.NEAREST : gl.LINEAR;
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 			gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
 			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, entry.canvas);
+			entry.filter = filter;
 		}
 		useEntry(entry);
 	}

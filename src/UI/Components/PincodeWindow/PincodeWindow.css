@@ -1,226 +1,329 @@
 :host {
-	width: 540px;
-	height: 365px;
+	width: 360px;
+	height: 346px;
 	top: 50%;
 	left: 50%;
 }
 
 #Pincodewindow {
-	position: absolute;
-	width: 540px;
+	position: relative;
+	width: 360px;
+	background-color: rgba(240, 249, 255, 0.83) !important;
+	background-image: none !important;
+	border: 1px solid rgba(14, 165, 233, 0.36);
+	box-shadow: 0 18px 42px rgba(8, 47, 73, 0.18);
+	color: #082f49;
+	font-family: 'Inter', 'Segoe UI', sans-serif;
+	font-size: 12px;
+	overflow: hidden;
+	box-sizing: border-box;
 }
 
 #Pincodewindow .clear {
 	clear: both;
 }
 
+/* Titlebar */
 #Pincodewindow .titlebar {
-	width: 540px;
-	height: 17px;
-	background-color: white;
-	background-repeat: repeat-x;
-	border-radius: 3px 3px 0px 0px;
+	width: 100%;
+	height: 36px;
+	background: rgba(240, 249, 255, 0.83) !important;
+	background-image: none !important;
+	border-bottom: 1px solid rgba(14, 165, 233, 0.28);
+	display: flex;
+	align-items: center;
+	padding: 0 14px;
+	box-sizing: border-box;
+	cursor: grab;
+}
+#Pincodewindow .titlebar:active {
+	cursor: grabbing;
 }
 
 #Pincodewindow .titlebar .base {
-	width: 11px;
-	height: 11px;
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
-	vertical-align: middle;
-}
-
-#Pincodewindow .titlebar .text {
-	text-shadow: 1px 1px white;
-	vertical-align: -2px;
-	white-space: nowrap;
-	display: inline-block;
-	width: 32px;
-	height: 13px;
-	font-size: 11px;
-	font-weight: bold;
+	display: none !important;
 }
 
 #Pincodewindow .titlebar .left {
-	margin-left: 3px;
-	float: left;
+	margin: 0;
+	float: none;
 }
 
-#Pincodewindow .titlebar .clear {
-	clear: both;
+#Pincodewindow .titlebar .text {
+	font-size: 13px;
+	font-weight: 800;
+	color: #082f49;
+	text-shadow:none;
+	white-space: nowrap;
+	width: auto;
+	height: auto;
+	vertical-align: middle;
 }
 
+/* Main Panel */
 #Pincodewindow .panel {
-	background-color: white;
-	width: 540px;
-	height: 320px;
+	position: relative;
+	width: 360px;
+	height: 310px;
+	background: transparent !important;
+	background-image: none !important;
+	box-sizing: border-box;
 }
 
+/* Labels */
 #Pincodewindow .panel .txtlabel {
 	position: absolute;
-	text-shadow: 1px 1px white;
+	font-size: 11px;
+	font-weight: 700;
+	color: rgba(8, 47, 73, 0.78);
+	text-shadow:none;
 	white-space: nowrap;
-	width: 32px;
-	height: 13px;
+	width: auto;
+	height: auto;
 }
 
 #Pincodewindow .panel .txtlabel.text1 {
-	top: 27px;
-	left: 200px;
+	top: 10px;
+	left: 14px;
+	font-size: 11px;
+	font-weight: 800;
+	color: #0369a1;
 }
 
 #Pincodewindow .panel .txtlabel.text2 {
-	top: 45px;
-	left: 200px;
+	top: 26px;
+	left: 14px;
+	font-size: 10.5px;
+	font-weight: 600;
+	color: rgba(8, 47, 73, 0.68);
 }
 
-#Pincodewindow .panel .txtlabel.pwd {
-	top: 75px;
-	left: 412px;
-}
+#Pincodewindow .panel .txtlabel.pwd { top: 54px; left: 208px; }
+#Pincodewindow .panel .txtlabel.newpwd { top: 102px; left: 208px; }
+#Pincodewindow .panel .txtlabel.checkpwd { top: 150px; left: 208px; }
 
-#Pincodewindow .panel .txtlabel.newpwd {
-	top: 115px;
-	left: 412px;
-}
-
-#Pincodewindow .panel .txtlabel.checkpwd {
-	top: 155px;
-	left: 412px;
-}
-
-#Pincodewindow .panel .pass {
-	top: 90px;
-	left: 412px;
-	position: absolute;
-	width: 100px;
-}
-
-#Pincodewindow .panel .newpass {
-	top: 130px;
-	left: 412px;
-	position: absolute;
-	width: 100px;
-}
-
+/* PIN Inputs */
+#Pincodewindow .panel .pass,
+#Pincodewindow .panel .newpass,
 #Pincodewindow .panel .checkpass {
-	top: 170px;
-	left: 412px;
 	position: absolute;
-	width: 100px;
+	left: 208px;
+	width: 138px;
+	height: 26px;
+	padding: 0 8px;
+	border: 1px solid rgba(14, 165, 233, 0.38);
+	border-radius: 6px;
+	color: #082f49;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 800;
+	letter-spacing: 3px;
+	text-align: center;
+	box-sizing: border-box;
+	opacity: 1;
 }
 
+#Pincodewindow .panel .pass { top: 70px; }
+#Pincodewindow .panel .newpass { top: 118px; }
+#Pincodewindow .panel .checkpass { top: 166px; }
+
+/* Keypad Number Buttons (Exact absolute positions preserved for shuffleUsingKeypad) */
 #Pincodewindow .panel .btn {
-	width: 60px;
-	height: 60px;
-	border: 0;
 	position: absolute;
-	background: none;
+	width: 56px;
+	height: 52px;
+	background: rgba(224, 242, 254, 0.82) !important;
+	background-image: none !important;
+	border: 1px solid rgba(14, 165, 233, 0.32);
+	border-radius: 8px;
+	box-shadow: 0 2px 8px rgba(8, 47, 73, 0.09);
+	color: #082f49;
+	font-family: inherit;
+	font-size: 18px;
+	font-weight: 800;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: background 0.12s, border-color 0.12s, transform 0.08s;
+	box-sizing: border-box;
 }
 
-#Pincodewindow .panel .btn2 {
-	width: 100px;
-	height: 20px;
-	border: 0;
-	position: absolute;
-	background: none;
+#Pincodewindow .panel .btn:hover {
+	background: rgba(224, 242, 254, 0.82) !important;
+	border-color: #0ea5e9;
+	color: #0369a1;
+}
+#Pincodewindow .panel .btn:active {
+	background: #0284c7 !important;
+	border-color: #38bdf8;
+	color: #ffffff;
+	transform: scale(0.95);
 }
 
+#Pincodewindow .panel .btn.num0::after { content: '0'; }
+#Pincodewindow .panel .btn.num1::after { content: '1'; }
+#Pincodewindow .panel .btn.num2::after { content: '2'; }
+#Pincodewindow .panel .btn.num3::after { content: '3'; }
+#Pincodewindow .panel .btn.num4::after { content: '4'; }
+#Pincodewindow .panel .btn.num5::after { content: '5'; }
+#Pincodewindow .panel .btn.num6::after { content: '6'; }
+#Pincodewindow .panel .btn.num7::after { content: '7'; }
+#Pincodewindow .panel .btn.num8::after { content: '8'; }
+#Pincodewindow .panel .btn.num9::after { content: '9'; }
+
+#Pincodewindow .panel .btn.num1 { top: 54px; left: 14px; }
+#Pincodewindow .panel .btn.num2 { top: 54px; left: 76px; }
+#Pincodewindow .panel .btn.num3 { top: 54px; left: 138px; }
+
+#Pincodewindow .panel .btn.num4 { top: 112px; left: 14px; }
+#Pincodewindow .panel .btn.num5 { top: 112px; left: 76px; }
+#Pincodewindow .panel .btn.num6 { top: 112px; left: 138px; }
+
+#Pincodewindow .panel .btn.num7 { top: 170px; left: 14px; }
+#Pincodewindow .panel .btn.num8 { top: 170px; left: 76px; }
+#Pincodewindow .panel .btn.num9 { top: 170px; left: 138px; }
+
+#Pincodewindow .panel .btn.num0 { top: 228px; left: 14px; }
+
+/* Reset Button */
 #Pincodewindow .panel .numReset {
 	position: absolute;
-	width: 119px;
-	height: 60px;
-	top: 257px;
-	left: 280px;
-	border: 0;
-	background: none;
+	top: 228px;
+	left: 76px;
+	width: 118px;
+	height: 52px;
+	background: rgba(240, 249, 255, 0.83) !important;
+	background-image: none !important;
+	border: 1px solid rgba(239, 68, 68, 0.5);
+	border-radius: 8px;
+	color: #dc2626;
+	font-family: inherit;
+	font-size: 13px;
+	font-weight: 800;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: all 0.12s;
+	box-sizing: border-box;
+}
+#Pincodewindow .panel .numReset::after { content: 'Reset'; }
+#Pincodewindow .panel .numReset:hover {
+	background: #ef4444 !important;
+	border-color: #ef4444;
+	color: #ffffff;
 }
 
-#Pincodewindow .panel .btn.num1 {
-	top: 77px;
-	left: 220px;
+/* Right-Side Action Buttons */
+#Pincodewindow .panel .btn2 {
+	position: absolute;
+	left: 208px;
+	width: 138px;
+	height: 28px;
+	background-image: none !important;
+	border-radius: 6px;
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 800;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: all 0.15s;
+	box-sizing: border-box;
 }
 
-#Pincodewindow .panel .btn.num2 {
-	top: 77px;
-	left: 280px;
-}
-
-#Pincodewindow .panel .btn.num3 {
-	top: 77px;
-	left: 340px;
-}
-
-#Pincodewindow .panel .btn.num4 {
-	top: 137px;
-	left: 220px;
-}
-
-#Pincodewindow .panel .btn.num5 {
-	top: 137px;
-	left: 280px;
-}
-
-#Pincodewindow .panel .btn.num6 {
-	top: 137px;
-	left: 340px;
-}
-
-#Pincodewindow .panel .btn.num7 {
-	top: 197px;
-	left: 220px;
-}
-
-#Pincodewindow .panel .btn.num8 {
-	top: 197px;
-	left: 280px;
-}
-
-#Pincodewindow .panel .btn.num9 {
-	top: 197px;
-	left: 340px;
-}
-
-#Pincodewindow .panel .btn.num0 {
-	top: 257px;
-	left: 220px;
-}
-
-#Pincodewindow .panel .btn2.ok {
-	top: 200px;
-	left: 412px;
-}
-
-#Pincodewindow .panel .btn2.verify {
-	top: 200px;
-	left: 412px;
-}
-
+/* Warm Gold Confirm / Next Button */
+#Pincodewindow .panel .btn2.ok,
+#Pincodewindow .panel .btn2.verify,
 #Pincodewindow .panel .btn2.next {
-	top: 200px;
-	left: 412px;
+	top: 204px;
+	background-color: #0284c7 !important;
+	background-image: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
+	border: 1px solid #38bdf8;
+	color: #ffffff;
+	box-shadow: 0 3px 10px rgba(8, 47, 73, 0.11);
+}
+#Pincodewindow .panel .btn2.ok::after { content: 'Confirm'; }
+#Pincodewindow .panel .btn2.verify::after,
+#Pincodewindow .panel .btn2.next::after { content: 'Next'; }
+#Pincodewindow .panel .btn2.ok:hover,
+#Pincodewindow .panel .btn2.verify:hover {
+	background-color: #0284c7 !important;
+	background-image: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
 }
 
+/* Dark Navy Change PIN Button */
 #Pincodewindow .panel .btn2.change {
-	top: 225px;
-	left: 412px;
+	top: 238px;
+	background: rgba(240, 249, 255, 0.83) !important;
+	border: 1px solid rgba(14, 165, 233, 0.36);
+	color: #082f49;
+}
+#Pincodewindow .panel .btn2.change::after { content: 'Change PIN'; }
+#Pincodewindow .panel .btn2.change:hover {
+	background: rgba(224, 242, 254, 0.82) !important;
+	border-color: #0ea5e9;
+	color: #0369a1;
+}
+#Pincodewindow .panel .btn2.change:disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
 }
 
-#Pincodewindow .panel .btn2.unused {
-	top: 250px;
-	left: 412px;
-}
-
+/* Cancel Button */
 #Pincodewindow .panel .btn2.cancel {
-	top: 275px;
-	left: 412px;
+	top: 272px;
+	background: rgba(240, 249, 255, 0.83) !important;
+	border: 1px solid rgba(14, 165, 233, 0.32);
+	color: rgba(8, 47, 73, 0.80);
+}
+#Pincodewindow .panel .btn2.cancel::after { content: 'Cancel'; }
+#Pincodewindow .panel .btn2.cancel:hover {
+	background: #ef4444 !important;
+	border-color: #ef4444;
+	color: #ffffff;
 }
 
+#Pincodewindow .panel .btn2.unused,
 #Pincodewindow .footer {
-	width: 100%;
-	height: 27px;
-	background-repeat: repeat-x;
-	background-color: transparent;
-	position: relative;
+	display: none !important;
 }
+
+/* Mobile Centering & Auto-Fit */
+@media (max-width: 768px), (max-height: 440px) {
+	:host {
+		position: fixed !important;
+		top: 50% !important;
+		left: 50% !important;
+		transform: translate(-50%, -50%) !important;
+	}
+}
+
+@media (max-width: 380px), (max-height: 370px) {
+	:host {
+		transform: translate(-50%, -50%) scale(0.9) !important;
+	}
+}
+
+/* =========================================================================
+ * [v6.5] MobileRAGNAPH Rounded Frosted PIN Modal Polish
+ * ========================================================================= */
+#Pincodewindow {
+	border-radius: 16px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(232, 246, 255, 0.92) 100%) !important;
+	border: 1.5px solid rgba(56, 189, 248, 0.72);
+	box-shadow: 0 22px 54px rgba(6, 20, 38, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+}
+#Pincodewindow .titlebar {
+	background: linear-gradient(180deg, rgba(224, 242, 254, 0.95), rgba(240, 249, 255, 0.9)) !important;
+	border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+}
+#Pincodewindow .panel .pass.is-active-pin,
+#Pincodewindow .panel .newpass.is-active-pin,
+#Pincodewindow .panel .checkpass.is-active-pin {
+	border-color: #0284c7;
+	box-shadow: 0 0 0 2.5px rgba(56, 189, 248, 0.35);
+}
+

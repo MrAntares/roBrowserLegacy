@@ -8,13 +8,7 @@
  * @author Vincent Thibault
  */
 
-/**
- * Load dependencies
- */
-import DB from 'DB/DBManager.js';
-import Client from 'Core/Client.js';
 import Configs from 'Core/Configs.js';
-import PACKETVER from 'Network/PacketVerManager.js';
 import { animateElement } from 'Utils/HtmlHelper.js';
 
 /**
@@ -22,30 +16,64 @@ import { animateElement } from 'Utils/HtmlHelper.js';
  */
 const _overlay = document.createElement('div');
 Object.assign(_overlay.style, {
-	position: 'absolute',
+	position: 'fixed',
 	top: '0',
 	left: '0',
 	zIndex: '1010',
-	backgroundColor: 'black',
-	opacity: '0'
+	backgroundColor: '#060810',
+	opacity: '0',
+	pointerEvents: 'none'
 });
 
 const _container = document.createElement('div');
 Object.assign(_container.style, {
-	position: 'absolute',
+	position: 'fixed',
 	top: '0',
 	left: '0',
 	zIndex: '1',
 	width: '100%',
 	height: '100%',
-	backgroundColor: 'black'
+	backgroundColor: '#060810',
+	overflow: 'hidden',
+	pointerEvents: 'none'
 });
+
+const _bgLayer = document.createElement('div');
+Object.assign(_bgLayer.style, {
+	position: 'absolute',
+	inset: '0',
+	width: '100%',
+	height: '100%',
+	backgroundImage: 'url("./login_bg.jpg")',
+	backgroundPosition: 'center center',
+	backgroundSize: 'cover',
+	backgroundRepeat: 'no-repeat'
+});
+
+const _scrimLayer = document.createElement('div');
+Object.assign(_scrimLayer.style, {
+	position: 'absolute',
+	inset: '0',
+	width: '100%',
+	height: '100%',
+	background:
+		'radial-gradient(circle at center, rgba(15, 23, 42, 0.42) 0%, rgba(15, 23, 42, 0.68) 100%)'
+});
+
+_container.appendChild(_bgLayer);
+_container.appendChild(_scrimLayer);
 
 /**
  * @var {HTMLCanvasElement} Background canvas element
  */
 const _canvas = document.createElement('canvas');
-Object.assign(_canvas.style, { position: 'absolute', top: '0', left: '0', zIndex: '2' });
+Object.assign(_canvas.style, {
+	position: 'fixed',
+	top: '0',
+	left: '0',
+	zIndex: '2',
+	pointerEvents: 'none'
+});
 
 /**
  * @var {CanvasRenderingContext2D} Background context
@@ -53,13 +81,114 @@ Object.assign(_canvas.style, { position: 'absolute', top: '0', left: '0', zIndex
 const _ctx = _canvas.getContext('2d');
 
 /**
- * Render background (or a black background if no image is loaded yet)
+ * Optional logo image for loading screens
+ */
+const _logoImg = new Image();
+_logoImg.decoding = 'async';
+_logoImg.src = './logo2.png';
+let _logoReady = false;
+_logoImg.onload = () => {
+	_logoReady = true;
+	render();
+};
+
+/**
+ * Pending fade-in callback so switching tabs mid-transition never freezes map loading
+ */
+let _pendingCallback = null;
+
+/**
+ * Draw rounded rectangle helper on canvas
+ */
+function roundRectPath(ctx, x, y, w, h, r) {
+	const radius = Math.min(r, w / 2, h / 2);
+	ctx.beginPath();
+	ctx.moveTo(x + radius, y);
+	ctx.arcTo(x + w, y, x + w, y + h, radius);
+	ctx.arcTo(x + w, y + h, x, y + h, radius);
+	ctx.arcTo(x, y + h, x, y, radius);
+	ctx.arcTo(x, y, x + w, y, radius);
+	ctx.closePath();
+}
+
+/**
+ * Render background overlay elements (logo + dark-glass gold progress bar)
  */
 function render() {
+	if (!_canvas.width || !_canvas.height) {
+		return;
+	}
+
 	_ctx.clearRect(0, 0, _canvas.width, _canvas.height);
 
 	if (Background._progress > -1) {
-		Background.setPercent(Background._progress);
+		const barWidth = Math.min(360, Math.floor(_canvas.width * 0.72));
+		const barHeight = 18;
+		const x = Math.floor((_canvas.width - barWidth) * 0.5);
+		const y = Math.floor(_canvas.height * 0.82);
+		const pct = Math.max(0, Math.min(100, Background._progress));
+
+		const isMinimal = !!(typeof window !== 'undefined' && window.ROThemeManager && window.ROThemeManager.isMinimal());
+
+		_ctx.save();
+		if (!isMinimal) {
+			// Light-blue frosted progress card positioned cleanly below banner artwork
+			const padX = 16;
+			const padY = 12;
+			const cardX = x - padX;
+			const cardY = y - padY;
+			const cardW = barWidth + padX * 2;
+			const cardH = barHeight + padY * 2;
+
+			roundRectPath(_ctx, cardX, cardY, cardW, cardH, 14);
+			_ctx.fillStyle = 'rgba(240, 249, 255, 0.88)';
+			_ctx.fill();
+			_ctx.lineWidth = 1.5;
+			_ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+			_ctx.stroke();
+		}
+
+		// Track background
+		roundRectPath(_ctx, x, y, barWidth, barHeight, 9);
+		_ctx.fillStyle = isMinimal ? 'rgba(6, 12, 22, 0.52)' : 'rgba(12, 74, 110, 0.22)';
+		_ctx.fill();
+		if (isMinimal) {
+			_ctx.lineWidth = 1;
+			_ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+			_ctx.stroke();
+		}
+
+		// Arcane cyan / sky-blue fill
+		const fillW = Math.floor((pct / 100) * barWidth);
+		if (fillW > 0) {
+			const grad = _ctx.createLinearGradient(x, y, x + barWidth, y);
+			grad.addColorStop(0, '#0284c7');
+			grad.addColorStop(0.55, '#38bdf8');
+			grad.addColorStop(1, '#7dd3fc');
+
+			_ctx.save();
+			roundRectPath(_ctx, x, y, barWidth, barHeight, 9);
+			_ctx.clip();
+			_ctx.fillStyle = grad;
+			_ctx.fillRect(x, y, fillW, barHeight);
+			_ctx.restore();
+		}
+
+		// Percentage label
+		_ctx.font = '800 11.5px "Inter", "Segoe UI", sans-serif';
+		_ctx.textAlign = 'center';
+		_ctx.textBaseline = 'middle';
+		const label = `Loading ${pct}%`;
+		const textX = x + barWidth * 0.5;
+		const textY = y + barHeight * 0.5 + 0.5;
+
+		_ctx.fillStyle = isMinimal || pct >= 48 ? '#ffffff' : '#082f49';
+		if (isMinimal || pct >= 48) {
+			_ctx.shadowColor = 'rgba(0, 0, 0, 0.88)';
+			_ctx.shadowBlur = 4;
+		}
+		_ctx.fillText(label, textX, textY);
+		_ctx.restore();
 	}
 }
 
@@ -94,23 +223,16 @@ class Background {
 	 * @param {Array} loading - Array of loading filenames stored in clientinfo.xml
 	 */
 	static init(loading) {
-		let i;
-
 		Background._progress = 0;
 		_canvas.style.zIndex = '1';
 
-		render();
-
-		if (loading) {
+		if (loading && Array.isArray(loading)) {
 			Background._loading = loading;
-			return;
+		} else {
+			Background._loading = ['login_bg.jpg'];
 		}
 
-		// Generate default loadings
-		Background._loading.length = 10;
-		for (i = 1; i <= 10; ++i) {
-			Background._loading[i - 1] = `loading${i < 10 ? '0' + i : i}.jpg`;
-		}
+		render();
 	}
 
 	/**
@@ -122,176 +244,117 @@ class Background {
 		Object.assign(_overlay.style, { width: width + 'px', height: height + 'px' });
 		Object.assign(_container.style, { width: width + 'px', height: height + 'px' });
 
-		_ctx.clearRect(0, 0, width, height);
-
 		render();
 	}
 
 	/**
-	 * Set an image as background
+	 * Set background using ./login_bg.jpg
 	 *
-	 * @param {string|Array<string>} filename
-	 * @param {function} callback once the image is loaded (optional)
+	 * @param {string|Array<string>} _filename
+	 * @param {function} callback once ready (optional)
 	 */
-	static setImage(filename, callback) {
+	static setImage(_filename, callback) {
 		const exist = !!_container.parentNode;
 		Background._progress = -1;
 		Background._removal = null;
+		_container.style.zIndex = '1';
+		_canvas.style.zIndex = '1';
 
-		_container.innerHTML = '';
-		_container.style.backgroundImage = 'none';
+		_bgLayer.style.backgroundImage = 'url("./login_bg.jpg")';
 		render();
 
-		if (Array.isArray(filename)) {
-			let loadedCount = 0;
-			const total = filename.length;
-			const divs = [];
-
-			// Pre-create the grid cells in exact order
-			for (let i = 0; i < total; i++) {
-				const div = document.createElement('div');
-				Object.assign(div.style, {
-					width: '25%',
-					height: '33.333%',
-					float: 'left',
-					backgroundSize: '100% 100%'
-				});
-				divs.push(div);
-				_container.appendChild(div);
-			}
-
-			filename.forEach((file, index) => {
-				const fullPath = DB.INTERFACE_PATH + file;
-
-				Client.loadFile(
-					fullPath,
-					url => {
-						divs[index].style.backgroundImage = `url(${url})`;
-
-						loadedCount++;
-						if (loadedCount === total) {
-							if (exist && callback) callback();
-						}
-					},
-					() => {
-						loadedCount++;
-						if (loadedCount === total) {
-							if (exist && callback) callback();
-						}
-					}
-				);
-			});
-		} else {
-			const fullPath = DB.INTERFACE_PATH + filename;
-			// Get and load Image
-			Client.loadFile(
-				fullPath,
-				url => {
-					Object.assign(_container.style, {
-						backgroundImage: `url(${url})`,
-						backgroundSize: '100% 100%'
-					});
-					if (exist && callback) callback();
-				},
-				() => {
-					if (exist && callback) callback();
-				}
-			);
-		}
-
-		// Add transition only if the background isn't here
 		if (!exist) {
 			transition(() => {
-				document.body.appendChild(_container);
-				document.body.appendChild(_canvas);
+				if (!_container.parentNode) {
+					document.body.appendChild(_container);
+				}
+				if (!_canvas.parentNode) {
+					document.body.appendChild(_canvas);
+				}
 				if (callback) {
 					callback();
 				}
 			});
+		} else if (callback) {
+			callback();
 		}
 	}
 
 	/**
-	 * Helper method to return the right login background filename(s) based on packet version.
+	 * Helper method for login background filename
 	 */
 	static getLoginBackgroundName() {
-		if (PACKETVER.value >= 20221207) {
-			return 't_login.jpg';
-		}
-		if (PACKETVER.value >= 20181114) {
-			return [
-				't_\xB9\xE8\xB0\xE61-1.bmp',
-				't_\xB9\xE8\xB0\xE61-2.bmp',
-				't_\xB9\xE8\xB0\xE61-3.bmp',
-				't_\xB9\xE8\xB0\xE61-4.bmp',
-				't_\xB9\xE8\xB0\xE62-1.bmp',
-				't_\xB9\xE8\xB0\xE62-2.bmp',
-				't_\xB9\xE8\xB0\xE62-3.bmp',
-				't_\xB9\xE8\xB0\xE62-4.bmp',
-				't_\xB9\xE8\xB0\xE63-1.bmp',
-				't_\xB9\xE8\xB0\xE63-2.bmp',
-				't_\xB9\xE8\xB0\xE63-3.bmp',
-				't_\xB9\xE8\xB0\xE63-4.bmp'
-			];
-		}
-		return 'bgi_temp.bmp';
+		return 'login_bg.jpg';
 	}
 
 	/**
-	 * Add versioned login background
+	 * Set login background
 	 *
-	 * @param {function} callback once the background is display (optional)
+	 * @param {function} callback once displayed (optional)
 	 */
 	static setLoginBackground(callback) {
-		Background.setImage(Background.getLoginBackgroundName(), callback);
+		Background.setImage('login_bg.jpg', callback);
 	}
 
 	/**
-	 * Add loading background
+	 * Set map loading screen and initialize progress bar
 	 *
-	 * @param {function} callback once the loading is display (optional)
+	 * @param {function} callback once displayed (optional)
 	 */
 	static setLoading(callback) {
-		const index = Math.floor(Math.random() * Background._loading.length);
+		const exist = !!_container.parentNode;
+		Background._removal = null;
+		_bgLayer.style.backgroundImage = 'url("./login_bg.jpg")';
 
-		Background.setImage(Background._loading[index] || 'loading01.jpg', () => {
+		const finishSetup = () => {
+			_container.style.zIndex = '998';
 			_canvas.style.zIndex = '999';
 			Background.setPercent(0.0);
-
 			if (callback) {
 				callback();
 			}
-		});
+		};
+
+		if (!exist) {
+			transition(() => {
+				if (!_container.parentNode) {
+					document.body.appendChild(_container);
+				}
+				if (!_canvas.parentNode) {
+					document.body.appendChild(_canvas);
+				}
+				finishSetup();
+			});
+		} else {
+			finishSetup();
+		}
 	}
 
 	/**
-	 * Remove background
+	 * Remove background with fade transition
 	 *
-	 * @param {function} callback once the overlay hide the window (optional)
+	 * @param {function} callback once hidden (optional)
 	 */
 	static remove(callback) {
 		const removal = { zIndex: [_container.style.zIndex, _canvas.style.zIndex] };
 		Background._removal = removal;
 
-		// Whatever is put on screen during the fade (the map behind, its
-		// windows, the touch controls at 1000) stays under the image until
-		// the screen is black.
 		_container.style.zIndex = '1008';
 		_canvas.style.zIndex = '1009';
 
 		transition(() => {
-			// A background set during the fade replaces the one this call was removing:
-			// it stays, back at the depth it had before the fade.
 			if (Background._removal !== removal) {
 				[_container.style.zIndex, _canvas.style.zIndex] = removal.zIndex;
 			} else {
 				Background._removal = null;
 				_container.style.zIndex = '0';
 				_canvas.style.zIndex = '0';
-				if (_container.parentNode) _container.parentNode.removeChild(_container);
-				if (_canvas.parentNode) _canvas.parentNode.removeChild(_canvas);
-				_container.innerHTML = '';
-				_container.style.backgroundImage = 'none';
+				if (_container.parentNode) {
+					_container.parentNode.removeChild(_container);
+				}
+				if (_canvas.parentNode) {
+					_canvas.parentNode.removeChild(_canvas);
+				}
 			}
 
 			if (callback) {
@@ -301,52 +364,71 @@ class Background {
 	}
 
 	/**
-	 * Adding progress bar to background
+	 * Update loading progress percentage
 	 *
 	 * @param {number} percent
 	 */
 	static setPercent(percent) {
-		Background._progress = Math.min(Math.floor(percent), 100);
-
-		const width = 240;
-		const height = 15;
-		const x = Math.floor((_canvas.width - width) * 0.5);
-		const y = Math.floor(_canvas.height * 0.75);
-
-		// Draw Rectangle border
-		_ctx.fillStyle = 'rgb(0,255,255)';
-		_ctx.fillRect(x, y, width, height);
-
-		// Draw Rectangle "empty"
-		_ctx.fillStyle = 'rgb(140,140,140)';
-		_ctx.fillRect(x + 1, y + 1, width - 2, height - 2);
-
-		// Draw progressbar
-		_ctx.fillStyle = 'rgb(66,99,165)';
-		_ctx.fillRect(x + 2, y + 2, Math.floor(percent * (width - 4) * 0.01), height - 4);
-
-		// Draw percent
-		_ctx.fillStyle = 'rgb(255,255,0)';
-		_ctx.fillText(percent + '%', Math.floor((_canvas.width - _ctx.measureText(percent + '%').width) * 0.5), y + 11);
+		Background._progress = Math.max(0, Math.min(Math.floor(percent), 100));
+		render();
 	}
+}
+
+/**
+ * Flush any in-progress overlay transition immediately when the tab becomes hidden
+ */
+function flushHiddenTransition() {
+	if (!document.hidden) {
+		return;
+	}
+
+	if (Background._overlayAnim) {
+		Background._overlayAnim.stop();
+		Background._overlayAnim = null;
+	}
+
+	_overlay.style.opacity = '0';
+	if (_overlay.parentNode) {
+		_overlay.parentNode.removeChild(_overlay);
+	}
+
+	if (_pendingCallback) {
+		const cb = _pendingCallback;
+		_pendingCallback = null;
+		cb();
+	}
+}
+
+if (typeof document !== 'undefined') {
+	document.addEventListener('visibilitychange', flushHiddenTransition);
 }
 
 /**
  * Play with the overlay
  *
- * @param {function} callback once the overlay hide the window
+ * @param {function} callback once the overlay completes fade-in
  */
 function transition(callback) {
-	const transitionDuration = Configs.get('transitionDuration') ? Configs.get('transitionDuration') : 500;
-
 	if (Background._overlayAnim) {
 		Background._overlayAnim.stop();
+		Background._overlayAnim = null;
+	}
+	_pendingCallback = null;
+
+	// Skip rAF-driven fade animations when tab is hidden so map reloads never hang
+	if (document.hidden) {
+		_overlay.style.opacity = '0';
+		if (_overlay.parentNode) {
+			_overlay.parentNode.removeChild(_overlay);
+		}
+		if (callback) {
+			callback();
+		}
+		return;
 	}
 
-	// A transition that starts while another is under way carries on from
-	// where the overlay is. When a map loads before the fade to its loading
-	// image is over, Background.remove runs inside that fade's callback, with
-	// the screen already black: there is nothing left to fade.
+	const transitionDuration = Configs.get('transitionDuration') ? Configs.get('transitionDuration') : 500;
+
 	let duration = transitionDuration;
 	if (_overlay.parentNode) {
 		if (parseFloat(_overlay.style.opacity) >= 0.99) {
@@ -357,19 +439,41 @@ function transition(callback) {
 		document.body.appendChild(_overlay);
 	}
 
-	const anim = animateElement(_overlay, { opacity: 1.0 }, duration, () => {
-		callback();
+	_pendingCallback = callback || null;
 
-		// The callback started a transition of its own, which now fades back
+	const anim = animateElement(_overlay, { opacity: 1.0 }, duration, () => {
 		if (Background._overlayAnim !== anim) {
 			return;
 		}
 
-		Background._overlayAnim = animateElement(_overlay, { opacity: 0.01 }, transitionDuration, () => {
+		const cb = _pendingCallback;
+		_pendingCallback = null;
+		if (cb) {
+			cb();
+		}
+
+		if (Background._overlayAnim !== anim) {
+			return;
+		}
+
+		if (document.hidden) {
+			Background._overlayAnim = null;
+			_overlay.style.opacity = '0';
+			if (_overlay.parentNode) {
+				_overlay.parentNode.removeChild(_overlay);
+			}
+			return;
+		}
+
+		const fadeOutAnim = animateElement(_overlay, { opacity: 0.01 }, transitionDuration, () => {
+			if (Background._overlayAnim === fadeOutAnim) {
+				Background._overlayAnim = null;
+			}
 			if (_overlay.parentNode) {
 				_overlay.parentNode.removeChild(_overlay);
 			}
 		});
+		Background._overlayAnim = fadeOutAnim;
 	});
 	Background._overlayAnim = anim;
 }

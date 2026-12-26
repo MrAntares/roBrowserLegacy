@@ -80,3 +80,20 @@
 		font-weight: bolder;
 	}
 }
+
+/* =========================================================================
+ * [v6.8.7] Light-Blue & White Theme — MapName Banner
+ * ========================================================================= */
+#MapName {
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+#MapName .mapsubtitle {
+	color: #bae6fd;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	text-shadow: 0 2px 6px rgba(8, 47, 73, 0.92), 0 0 12px rgba(14, 165, 233, 0.55);
+}
+#MapName .maptitle {
+	color: #ffffff;
+	text-shadow: 0 3px 10px rgba(8, 47, 73, 0.95), 0 0 18px rgba(56, 189, 248, 0.65);
+}

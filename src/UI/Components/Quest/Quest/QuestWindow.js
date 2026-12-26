@@ -38,6 +38,17 @@ QuestWindow.render = () => htmlText;
 QuestWindow.mouseMode = GUIComponent.MouseMode.CROSS;
 
 /**
+ * Escape HTML to prevent raw quest strings from breaking tracker markup
+ */
+function escapeHtml(str) {
+	return String(str || '')
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/"/g, '&quot;');
+}
+
+/**
  * Initialize the component (event listener, etc.)
  */
 QuestWindow.init = function init() {};
@@ -104,17 +115,23 @@ QuestWindow.addQuestToUI = function addQuestToUI(quest) {
 	if (!root) {
 		return;
 	}
-	const title = quest.title.length > 25 ? `${quest.title.substr(0, 25)}...` : quest.title;
-	const summary = quest.summary.length > 25 ? `${quest.summary.substr(0, 25)}...` : quest.summary;
+
+	const title = escapeHtml(quest.title);
+	const summary = escapeHtml(quest.summary);
 	let list = '';
+
 	for (const huntID in quest.hunt_list) {
-		list += `<li>${quest.hunt_list[huntID].mobName} ( ${quest.hunt_list[huntID].huntCount} / ${quest.hunt_list[huntID].maxCount} )</li>`;
+		const mob = quest.hunt_list[huntID];
+		const isDone = mob.maxCount > 0 && mob.huntCount >= mob.maxCount;
+		list += `<li><span class="mob-name">${escapeHtml(mob.mobName)}</span><span class="mob-count${isDone ? ' is-complete' : ''}">${mob.huntCount} / ${mob.maxCount}</span></li>`;
 	}
+
+	const monsterBlock = list ? `<div class="quest-window-li-monster"><ul>${list}</ul></div>` : '';
 	const ul = root.querySelector('.quest-window-ul');
 	if (ul) {
 		ul.insertAdjacentHTML(
 			'beforeend',
-			`<li class="quest-window-li"> <div class="quest-window-li-title">${title}</div> <div class="quest-window-li-summary">${summary}</div> <div class="quest-window-li-monster"><ul>${list}</ul></div> </li>`
+			`<li class="quest-window-li"><div class="quest-window-li-title" title="${title}">${title}</div>${summary ? `<div class="quest-window-li-summary">${summary}</div>` : ''}${monsterBlock}</li>`
 		);
 	}
 };

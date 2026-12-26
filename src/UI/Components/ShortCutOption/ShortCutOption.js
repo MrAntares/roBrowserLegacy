@@ -9,6 +9,7 @@
 
 import KEYS from 'Controls/KeyEventHandler.js';
 import Preferences from 'Core/Preferences.js';
+import Renderer from 'Renderer/Renderer.js';
 import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import 'UI/Elements/Elements.js';
@@ -31,8 +32,8 @@ ShortCutOption.isCapturing = false;
 const _preferences = Preferences.get(
 	'ShortCutOption',
 	{
-		x: 300,
-		y: 300
+		x: 240,
+		y: 120
 	},
 	1.0
 );
@@ -43,29 +44,162 @@ const _preferences = Preferences.get(
 ShortCutOption.render = () => htmlText;
 
 /**
+ * Format keybind label for display
+ */
+function formatShortcut(sc) {
+	const key = getKey(sc);
+	if (!key) {
+		return 'N/A';
+	}
+	return (
+		(getAlt(sc) ? 'ALT + ' : '') +
+		(getCtrl(sc) ? 'CTRL + ' : '') +
+		(getShift(sc) ? 'SHIFT + ' : '') +
+		KEYS.toReadableKey(parseInt(key, 10))
+	);
+}
+
+/**
+ * Update capture hint banner and Apply button highlight
+ */
+function updateCaptureState(active) {
+	ShortCutOption.isCapturing = !!active;
+	const root = ShortCutOption.getRoot();
+	if (!root) {
+		return;
+	}
+	const panel = root.querySelector('#ShortCutOption');
+	const hintText = root.querySelector('.hint-text');
+	if (panel) {
+		panel.classList.toggle('is-capturing', ShortCutOption.isCapturing);
+	}
+	if (hintText) {
+		hintText.textContent = ShortCutOption.isCapturing
+			? 'Press any key combo to bind — ESC to clear'
+			: 'Click a keybind slot to rebind';
+	}
+}
+
+function updateDirtyIndicator() {
+	const root = ShortCutOption.getRoot();
+	if (!root) {
+		return;
+	}
+	const okBtn = root.querySelector('.button.ok');
+	if (okBtn) {
+		okBtn.classList.toggle('has-changes', Object.keys(ShortCutsTemp).length > 0);
+	}
+}
+
+/**
+ * Sync gamepad inputs & slider fills with Controls preferences
+ */
+function syncGamepadUI() {
+	const root = ShortCutOption.getRoot();
+	if (!root) {
+		return;
+	}
+
+	const targetEl = root.querySelector('.attackTargetMode');
+	if (targetEl && Controls.attackTargetMode !== undefined) {
+		targetEl.value = String(Controls.attackTargetMode);
+	}
+
+	const quickEl = root.querySelector('.joyQuick');
+	if (quickEl && Controls.joyQuick !== undefined) {
+		quickEl.value = String(Controls.joyQuick);
+	}
+
+	const senseEl = root.querySelector('.joySense');
+	const senseValEl = root.querySelector('.joySense-value');
+	if (senseEl) {
+		const sense = Controls.joySense !== undefined ? Number(Controls.joySense) : Number(senseEl.value);
+		senseEl.value = sense;
+		const pct = ((sense - 1) / 99) * 100;
+		senseEl.style.setProperty('--fill', Math.max(0, Math.min(100, pct)) + '%');
+		if (senseValEl) {
+			senseValEl.textContent = String(Math.round(sense));
+		}
+	}
+
+	const deadEl = root.querySelector('.joyDeadline');
+	const deadValEl = root.querySelector('.joyDeadline-value');
+	if (deadEl) {
+		const dead = Controls.joyDeadline !== undefined ? Number(Controls.joyDeadline) : Number(deadEl.value);
+		deadEl.value = dead;
+		const pct = dead * 100;
+		deadEl.style.setProperty('--fill', Math.max(0, Math.min(100, pct)) + '%');
+		if (deadValEl) {
+			deadValEl.textContent = dead.toFixed(2);
+		}
+	}
+
+	const disableVM = root.querySelector('.joyDisableVirtualMouse');
+	if (disableVM && Controls.joyDisableVirtualMouse !== undefined) {
+		disableVM.checked = !!Controls.joyDisableVirtualMouse;
+	}
+
+	const reverseStick = root.querySelector('.joyReverseStick');
+	if (reverseStick && Controls.joyReverseStick !== undefined) {
+		reverseStick.checked = !!Controls.joyReverseStick;
+	}
+
+	const autoHide = root.querySelector('.joyAutoHide');
+	if (autoHide && Controls.joyAutoHide !== undefined) {
+		autoHide.checked = !!Controls.joyAutoHide;
+	}
+}
+
+/**
+ * Clamp window position safely inside viewport
+ */
+function positionWindow() {
+	if (!ShortCutOption._host) {
+		return;
+	}
+	const rect = ShortCutOption._host.getBoundingClientRect();
+	const width = rect.width || 470;
+	const height = rect.height || 480;
+	const viewW = Renderer.width || window.innerWidth;
+	const viewH = Renderer.height || window.innerHeight;
+
+	const x = Math.min(Math.max(10, _preferences.x), Math.max(10, viewW - width - 10));
+	const y = Math.min(Math.max(10, _preferences.y), Math.max(10, viewH - height - 10));
+
+	ShortCutOption._host.style.left = Math.round(x) + 'px';
+	ShortCutOption._host.style.top = Math.round(y) + 'px';
+	ShortCutOption._host.style.zIndex = 100;
+}
+
+/**
  * Initialize UI
  */
 ShortCutOption.init = function () {
 	const root = this.getRoot();
 
-	let close = root.querySelector('.close');
-	function closebtn(btn) {
-		if (btn) {
-			btn.addEventListener('mousedown', e => {
-				e.stopImmediatePropagation();
-				ShortCutOption.remove();
-			});
-			btn.addEventListener('click', e => {
-				e.stopImmediatePropagation();
-				ShortCutOption.remove();
-			});
+	function bindCloseBtn(btn) {
+		if (!btn) {
+			return;
 		}
+		btn.addEventListener('mousedown', function (e) {
+			e.stopImmediatePropagation();
+		});
+		btn.addEventListener('click', function (e) {
+			e.stopImmediatePropagation();
+			ShortCutOption.remove();
+		});
 	}
-	closebtn(close);
-	close = root.querySelector('.button.close');
-	closebtn(close);
+
+	bindCloseBtn(root.querySelector('.titlebar .close'));
+	bindCloseBtn(root.querySelector('.button.close'));
+
 	root.querySelectorAll('.tabs button').forEach(function (btn) {
 		btn.addEventListener('click', function () {
+			root.querySelectorAll('td.selected').forEach(function (el) {
+				el.classList.remove('selected');
+			});
+			updateCaptureState(false);
+
 			root.querySelectorAll('.selectedtab').forEach(function (el) {
 				el.classList.remove('selectedtab');
 			});
@@ -79,33 +213,40 @@ ShortCutOption.init = function () {
 	root.querySelectorAll('td').forEach(function (td) {
 		td.addEventListener('click', function () {
 			if (this.classList.contains('customize')) {
-				ShortCutOption.isCapturing = true;
+				const alreadySelected = this.classList.contains('selected');
 				root.querySelectorAll('td.selected').forEach(function (el) {
 					el.classList.remove('selected');
 				});
-				this.classList.add('selected');
+				if (!alreadySelected) {
+					this.classList.add('selected');
+					updateCaptureState(true);
+				} else {
+					updateCaptureState(false);
+				}
 			} else {
-				ShortCutOption.isCapturing = false;
 				root.querySelectorAll('td.selected').forEach(function (el) {
 					el.classList.remove('selected');
 				});
+				updateCaptureState(false);
 			}
 		});
 	});
 
-	// Joystick
-	const bindChange = function (selector, handler) {
+	// Gamepad bindings
+	const bindEvent = function (selector, eventName, handler) {
 		const el = root.querySelector(selector);
-		if (el) el.addEventListener('change', handler);
+		if (el) el.addEventListener(eventName, handler);
 	};
 
-	bindChange('.attackTargetMode', onUpdateTargetOption);
-	bindChange('.joySense', onUpdateSense);
-	bindChange('.joyQuick', onUpdateJoyQuick);
-	bindChange('.joyDeadline', onUpdateJoyDeadline);
-	bindChange('.joyReverseStick', onUpdateReverseStick);
-	bindChange('.joyAutoHide', onUpdateAutoHide);
-	bindChange('.joyDisableVirtualMouse', onUpdateDisableVirtualMouse);
+	bindEvent('.attackTargetMode', 'change', onUpdateTargetOption);
+	bindEvent('.joyQuick', 'change', onUpdateJoyQuick);
+	bindEvent('.joySense', 'input', onPreviewSense);
+	bindEvent('.joySense', 'change', onUpdateSense);
+	bindEvent('.joyDeadline', 'input', onPreviewJoyDeadline);
+	bindEvent('.joyDeadline', 'change', onUpdateJoyDeadline);
+	bindEvent('.joyReverseStick', 'change', onUpdateReverseStick);
+	bindEvent('.joyAutoHide', 'change', onUpdateAutoHide);
+	bindEvent('.joyDisableVirtualMouse', 'change', onUpdateDisableVirtualMouse);
 
 	const resetBtn = root.querySelector('.button.reset');
 	if (resetBtn) {
@@ -129,6 +270,7 @@ ShortCutOption.init = function () {
 	}
 
 	updateKeyList();
+	syncGamepadUI();
 	this.draggable('.titlebar');
 };
 
@@ -136,17 +278,29 @@ ShortCutOption.init = function () {
  * Apply preferences once append to body
  */
 ShortCutOption.onAppend = function () {
-	this._host.style.left = _preferences.x + 'px';
-	this._host.style.top = _preferences.y + 'px';
-	this._host.style.zIndex = 100;
+	updateKeyList();
+	syncGamepadUI();
+	updateCaptureState(false);
+	updateDirtyIndicator();
+	positionWindow();
 };
 
 /**
  * Remove from window (and so clean up)
  */
 ShortCutOption.onRemove = function () {
-	_preferences.x = parseInt(this._host.style.left, 10);
-	_preferences.y = parseInt(this._host.style.top, 10);
+	const root = this.getRoot();
+	if (root) {
+		root.querySelectorAll('td.selected').forEach(function (el) {
+			el.classList.remove('selected');
+		});
+	}
+	updateCaptureState(false);
+
+	const x = parseInt(this._host.style.left, 10);
+	const y = parseInt(this._host.style.top, 10);
+	if (!isNaN(x)) _preferences.x = x;
+	if (!isNaN(y)) _preferences.y = y;
 	_preferences.save();
 };
 
@@ -160,33 +314,37 @@ function tempMatch(key) {
 
 	Object.keys(ShortCuts).forEach(function (SC) {
 		if (ShortCuts[SC].cust) {
-			TempState[SC] = {};
-			TempState[SC].key = ShortCuts[SC].cust.key;
-			TempState[SC].alt = ShortCuts[SC].cust.alt;
-			TempState[SC].ctrl = ShortCuts[SC].cust.ctrl;
-			TempState[SC].shift = ShortCuts[SC].cust.shift;
+			TempState[SC] = {
+				key: ShortCuts[SC].cust.key,
+				alt: ShortCuts[SC].cust.alt,
+				ctrl: ShortCuts[SC].cust.ctrl,
+				shift: ShortCuts[SC].cust.shift
+			};
 		} else {
-			TempState[SC] = {};
-			TempState[SC].key = ShortCuts[SC].init.key;
-			TempState[SC].alt = ShortCuts[SC].init.alt;
-			TempState[SC].ctrl = ShortCuts[SC].init.ctrl;
-			TempState[SC].shift = ShortCuts[SC].init.shift;
+			TempState[SC] = {
+				key: ShortCuts[SC].init.key,
+				alt: ShortCuts[SC].init.alt,
+				ctrl: ShortCuts[SC].init.ctrl,
+				shift: ShortCuts[SC].init.shift
+			};
 		}
 	});
 
 	Object.keys(ShortCutsTemp).forEach(function (SC) {
 		if (ShortCutsTemp[SC].cust) {
-			TempState[SC] = {};
-			TempState[SC].key = ShortCutsTemp[SC].cust.key;
-			TempState[SC].alt = ShortCutsTemp[SC].cust.alt;
-			TempState[SC].ctrl = ShortCutsTemp[SC].cust.ctrl;
-			TempState[SC].shift = ShortCutsTemp[SC].cust.shift;
+			TempState[SC] = {
+				key: ShortCutsTemp[SC].cust.key,
+				alt: ShortCutsTemp[SC].cust.alt,
+				ctrl: ShortCutsTemp[SC].cust.ctrl,
+				shift: ShortCutsTemp[SC].cust.shift
+			};
 		} else {
-			TempState[SC] = {};
-			TempState[SC].key = ShortCuts[SC].init.key;
-			TempState[SC].alt = ShortCuts[SC].init.alt;
-			TempState[SC].ctrl = ShortCuts[SC].init.ctrl;
-			TempState[SC].shift = ShortCuts[SC].init.shift;
+			TempState[SC] = {
+				key: ShortCuts[SC].init.key,
+				alt: ShortCuts[SC].init.alt,
+				ctrl: ShortCuts[SC].init.ctrl,
+				shift: ShortCuts[SC].init.shift
+			};
 		}
 	});
 
@@ -200,10 +358,9 @@ function tempMatch(key) {
 			) {
 				matchSC = SC;
 				return false;
-			} else {
-				return true;
 			}
 		}
+		return true;
 	});
 
 	return matchSC;
@@ -212,7 +369,7 @@ function tempMatch(key) {
 /**
  * Process key
  *
- * @param {object} key
+ * @param {object} event
  */
 ShortCutOption.onKeyDown = function (event) {
 	if (ShortCutOption.isCapturing) {
@@ -228,20 +385,22 @@ ShortCutOption.onKeyDown = function (event) {
 				root.querySelectorAll('td.selected').forEach(function (el) {
 					el.classList.remove('selected');
 				});
-				ShortCutOption.isCapturing = false;
+				updateCaptureState(false);
 				event.preventDefault();
 				event.stopImmediatePropagation();
 				return false;
 			}
 
 			if (event.which == 27) {
-				// Escape — limpa o atalho
-				ShortCutsTemp[currentSC] = {};
-				ShortCutsTemp[currentSC].cust = {};
-				ShortCutsTemp[currentSC].cust.key = '';
-				ShortCutsTemp[currentSC].cust.alt = false;
-				ShortCutsTemp[currentSC].cust.ctrl = false;
-				ShortCutsTemp[currentSC].cust.shift = false;
+				// Escape — clear shortcut
+				ShortCutsTemp[currentSC] = {
+					cust: {
+						key: '',
+						alt: false,
+						ctrl: false,
+						shift: false
+					}
+				};
 			} else {
 				const conflictSC = tempMatch(event.which);
 
@@ -251,43 +410,44 @@ ShortCutOption.onKeyDown = function (event) {
 					const oldCtrl = getCtrl(currentSC);
 					const oldShift = getShift(currentSC);
 
-					ShortCutsTemp[conflictSC] = {};
-					ShortCutsTemp[conflictSC].cust = {};
-					ShortCutsTemp[conflictSC].cust.key = oldKey;
-					ShortCutsTemp[conflictSC].cust.alt = oldAlt;
-					ShortCutsTemp[conflictSC].cust.ctrl = oldCtrl;
-					ShortCutsTemp[conflictSC].cust.shift = oldShift;
+					ShortCutsTemp[conflictSC] = {
+						cust: {
+							key: oldKey,
+							alt: oldAlt,
+							ctrl: oldCtrl,
+							shift: oldShift
+						}
+					};
 
 					const conflictCell = root.querySelector("td[data-button='" + conflictSC + "']");
 					if (conflictCell) {
+						const formatted = formatShortcut(conflictSC);
 						conflictCell.classList.add('changed');
-						conflictCell.textContent =
-							(oldAlt ? 'ALT + ' : '') +
-							(oldCtrl ? 'CTRL + ' : '') +
-							(oldShift ? 'SHIFT + ' : '') +
-							(oldKey ? KEYS.toReadableKey(parseInt(oldKey, 10)) : 'N/A');
+						conflictCell.classList.toggle('is-empty', formatted === 'N/A');
+						conflictCell.textContent = formatted;
 					}
 				}
 
-				ShortCutsTemp[currentSC] = {};
-				ShortCutsTemp[currentSC].cust = {};
-				ShortCutsTemp[currentSC].cust.key = event.which;
-				ShortCutsTemp[currentSC].cust.alt = KEYS.ALT;
-				ShortCutsTemp[currentSC].cust.ctrl = KEYS.CTRL;
-				ShortCutsTemp[currentSC].cust.shift = KEYS.SHIFT;
+				ShortCutsTemp[currentSC] = {
+					cust: {
+						key: event.which,
+						alt: KEYS.ALT,
+						ctrl: KEYS.CTRL,
+						shift: KEYS.SHIFT
+					}
+				};
 			}
 
-			box.textContent =
-				(getAlt(currentSC) ? 'ALT + ' : '') +
-				(getCtrl(currentSC) ? 'CTRL + ' : '') +
-				(getShift(currentSC) ? 'SHIFT + ' : '') +
-				KEYS.toReadableKey(getKey(currentSC), 10);
+			const label = formatShortcut(currentSC);
+			box.textContent = label;
+			box.classList.toggle('is-empty', label === 'N/A');
 
 			root.querySelectorAll('td.selected').forEach(function (el) {
 				el.classList.add('changed');
 				el.classList.remove('selected');
 			});
-			ShortCutOption.isCapturing = false;
+			updateCaptureState(false);
+			updateDirtyIndicator();
 
 			event.preventDefault();
 			event.stopImmediatePropagation();
@@ -301,18 +461,15 @@ ShortCutOption.onKeyDown = function (event) {
  */
 function updateKeyList() {
 	const root = ShortCutOption.getRoot();
+	if (!root) {
+		return;
+	}
 	const cells = root.querySelectorAll('td[data-button]');
 	for (let i = 0; i < cells.length; i++) {
 		const btnName = cells[i].dataset.button;
-		if (getKey(btnName)) {
-			cells[i].textContent =
-				(getAlt(btnName) ? 'ALT + ' : '') +
-				(getCtrl(btnName) ? 'CTRL + ' : '') +
-				(getShift(btnName) ? 'SHIFT + ' : '') +
-				KEYS.toReadableKey(parseInt(getKey(btnName), 10));
-		} else {
-			cells[i].textContent = 'N/A';
-		}
+		const label = formatShortcut(btnName);
+		cells[i].textContent = label;
+		cells[i].classList.toggle('is-empty', label === 'N/A');
 	}
 }
 
@@ -322,9 +479,7 @@ function updateKeyList() {
 function resetKeysToDefault() {
 	const root = ShortCutOption.getRoot();
 	Object.keys(ShortCuts).forEach(function (SC) {
-		// Set empty customs
-		ShortCutsTemp[SC] = {};
-		ShortCutsTemp[SC].cust = false;
+		ShortCutsTemp[SC] = { cust: false };
 		const cell = root.querySelector("td[data-button='" + SC + "']");
 		if (cell) {
 			if (ShortCuts[SC].cust != ShortCutsTemp[SC].cust) {
@@ -335,6 +490,7 @@ function resetKeysToDefault() {
 		}
 	});
 	updateKeyList();
+	updateDirtyIndicator();
 }
 
 /**
@@ -342,13 +498,13 @@ function resetKeysToDefault() {
  */
 function applySettings() {
 	Object.keys(ShortCutsTemp).forEach(function (SC) {
-		// Copy settings
 		if (ShortCutsTemp[SC].cust) {
-			ShortCuts[SC].cust = {};
-			ShortCuts[SC].cust.key = ShortCutsTemp[SC].cust.key;
-			ShortCuts[SC].cust.alt = ShortCutsTemp[SC].cust.alt;
-			ShortCuts[SC].cust.ctrl = ShortCutsTemp[SC].cust.ctrl;
-			ShortCuts[SC].cust.shift = ShortCutsTemp[SC].cust.shift;
+			ShortCuts[SC].cust = {
+				key: ShortCutsTemp[SC].cust.key,
+				alt: ShortCutsTemp[SC].cust.alt,
+				ctrl: ShortCutsTemp[SC].cust.ctrl,
+				shift: ShortCutsTemp[SC].cust.shift
+			};
 		} else {
 			ShortCuts[SC].cust = false;
 		}
@@ -358,11 +514,14 @@ function applySettings() {
 	BattleMode.reload();
 	ShortCutsTemp = {};
 	updateKeyList();
+	updateDirtyIndicator();
 
 	const root = ShortCutOption.getRoot();
-	root.querySelectorAll('td.changed').forEach(function (el) {
+	root.querySelectorAll('td.changed, td.selected').forEach(function (el) {
 		el.classList.remove('changed');
+		el.classList.remove('selected');
 	});
+	updateCaptureState(false);
 
 	// Update ShortCut tooltips if the component is loaded
 	const ShortCut = UIManager.getComponent('ShortCut');
@@ -377,11 +536,14 @@ function applySettings() {
 function cancelSettings() {
 	ShortCutsTemp = {};
 	updateKeyList();
+	updateDirtyIndicator();
 
 	const root = ShortCutOption.getRoot();
-	root.querySelectorAll('td.changed').forEach(function (el) {
+	root.querySelectorAll('td.changed, td.selected').forEach(function (el) {
 		el.classList.remove('changed');
+		el.classList.remove('selected');
 	});
+	updateCaptureState(false);
 }
 
 /**
@@ -392,9 +554,8 @@ function getKey(sc) {
 		return ShortCutsTemp[sc].cust ? ShortCutsTemp[sc].cust.key : ShortCuts[sc].init.key;
 	} else if (ShortCuts[sc]) {
 		return ShortCuts[sc].cust ? ShortCuts[sc].cust.key : ShortCuts[sc].init.key;
-	} else {
-		return false;
 	}
+	return false;
 }
 
 /**
@@ -405,9 +566,8 @@ function getAlt(sc) {
 		return ShortCutsTemp[sc].cust ? ShortCutsTemp[sc].cust.alt : ShortCuts[sc].init.alt;
 	} else if (ShortCuts[sc]) {
 		return ShortCuts[sc].cust ? ShortCuts[sc].cust.alt : ShortCuts[sc].init.alt;
-	} else {
-		return false;
 	}
+	return false;
 }
 
 /**
@@ -418,9 +578,8 @@ function getCtrl(sc) {
 		return ShortCutsTemp[sc].cust ? ShortCutsTemp[sc].cust.ctrl : ShortCuts[sc].init.ctrl;
 	} else if (ShortCuts[sc]) {
 		return ShortCuts[sc].cust ? ShortCuts[sc].cust.ctrl : ShortCuts[sc].init.ctrl;
-	} else {
-		return false;
 	}
+	return false;
 }
 
 /**
@@ -431,20 +590,25 @@ function getShift(sc) {
 		return ShortCutsTemp[sc].cust ? ShortCutsTemp[sc].cust.shift : ShortCuts[sc].init.shift;
 	} else if (ShortCuts[sc]) {
 		return ShortCuts[sc].cust ? ShortCuts[sc].cust.shift : ShortCuts[sc].init.shift;
-	} else {
-		return false;
 	}
+	return false;
 }
 
-// Joystick
+// Gamepad handlers
 function onUpdateTargetOption() {
 	Controls.attackTargetMode = parseInt(this.value, 10);
 	Controls.save();
 }
 
+function onPreviewSense() {
+	Controls.joySense = parseFloat(this.value);
+	syncGamepadUI();
+}
+
 function onUpdateSense() {
-	Controls.joySense = parseFloat(this.value, 10);
+	Controls.joySense = parseFloat(this.value);
 	Controls.save();
+	syncGamepadUI();
 }
 
 function onUpdateJoyQuick() {
@@ -452,9 +616,15 @@ function onUpdateJoyQuick() {
 	Controls.save();
 }
 
+function onPreviewJoyDeadline() {
+	Controls.joyDeadline = parseFloat(this.value);
+	syncGamepadUI();
+}
+
 function onUpdateJoyDeadline() {
-	Controls.joyDeadline = parseInt(this.value, 10);
+	Controls.joyDeadline = parseFloat(this.value);
 	Controls.save();
+	syncGamepadUI();
 }
 
 function onUpdateAutoHide() {

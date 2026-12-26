@@ -1,55 +1,57 @@
 <div id="ReadRodex">
-	<div class="body" data-background="basic_interface/rodexsystem/renewal/bg_rodex_read.bmp">
+	<div class="body">
 		<div class="titlebar">
+			<div class="title-wrap">
+				<span class="title-dot"></span>
+				<span class="header-label">Read Mail</span>
+			</div>
 			<div class="right">
-				<button
-					class="base close"
-					data-background="basic_interface/sys_close_off.bmp"
-					data-hover="basic_interface/sys_close_on.bmp"
-				></button>
+				<button class="base close" type="button" aria-label="Close">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+						<path d="M18 6L6 18M6 6l12 12" />
+					</svg>
+				</button>
 			</div>
 		</div>
-		<div class="sender">
-			<span class="name"></span>
+
+		<div class="mail-meta">
+			<div class="sender">
+				<span class="meta-label">From</span>
+				<span class="name"></span>
+			</div>
+			<div class="title">
+				<span class="meta-label">Subject</span>
+				<span class="title-text"></span>
+			</div>
 		</div>
-		<div class="title">
-			<span class="title-text"></span>
-		</div>
+
 		<div class="content">
-			<span class="content-text"></span>
+			<div class="content-text"></div>
 		</div>
-		<div class="items">
-			<div class="item-list"></div>
-			<button
-				class="get-content"
-				data-background="basic_interface/rodexsystem/renewal/btn_receive_out.bmp"
-				data-hover="basic_interface/rodexsystem/renewal/btn_receive_over.bmp"
-				data-down="basic_interface/rodexsystem/renewal/btn_receive_press.bmp"
-			></button>
+
+		<div class="attachments">
+			<div class="items">
+				<div class="item-list"></div>
+				<button class="get-content receive-btn" type="button">Receive</button>
+			</div>
+
+			<div class="zeny">
+				<div class="zeny-info">
+					<span class="image">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<circle cx="12" cy="12" r="9" />
+							<path d="M9.5 9h5l-5 6h5" />
+						</svg>
+					</span>
+					<span class="value">0z</span>
+				</div>
+				<button class="get-zeny receive-btn" type="button">Receive</button>
+			</div>
 		</div>
-		<div class="zeny">
-			<span class="image" data-background="basic_interface/rodexsystem/renewal/icon_zeny.bmp"></span>
-			<span class="value"></span>
-			<button
-				class="get-zeny"
-				data-background="basic_interface/rodexsystem/renewal/btn_receive_out.bmp"
-				data-hover="basic_interface/rodexsystem/renewal/btn_receive_over.bmp"
-				data-down="basic_interface/rodexsystem/renewal/btn_receive_press.bmp"
-			></button>
-		</div>
+
 		<div class="footer">
-			<button
-				class="base delete"
-				data-background="basic_interface/rodexsystem/renewal/btn_delete_out.bmp"
-				data-hover="basic_interface/rodexsystem/renewal/btn_delete_over.bmp"
-				data-down="basic_interface/rodexsystem/renewal/btn_delete_press.bmp"
-			></button>
-			<button
-				class="base reply"
-				data-background="basic_interface/rodexsystem/renewal/btn_reply_out.bmp"
-				data-hover="basic_interface/rodexsystem/renewal/btn_reply_over.bmp"
-				data-down="basic_interface/rodexsystem/renewal/btn_reply_press.bmp"
-			></button>
+			<button class="base delete footer-btn btn-danger" type="button">Delete</button>
+			<button class="base reply footer-btn btn-gold" type="button">Reply</button>
 		</div>
 	</div>
 </div>

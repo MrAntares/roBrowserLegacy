@@ -1,74 +1,319 @@
 :host {
-	width: 276px;
-	height: 116px;
-	top: 285px;
-	left: 100px;
+	position: fixed;
+	width: 320px;
+	max-width: calc(100vw - 24px);
+	height: auto;
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+	user-select: none;
+	-webkit-user-select: none;
+	box-sizing: border-box;
 }
 
-#NpcMenu {
-	position: absolute;
-	border-radius: 5px;
-	width: 276px;
-	height: 116px;
-	background-color: white;
-	padding: 2px;
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
 }
 
-#NpcMenu .title {
-	white-space: nowrap;
+#NpcMenu.modern-menu {
+	position: relative;
+	width: 100%;
+	height: auto;
+	background-color: rgba(252, 254, 255, 0.84) !important;
+	background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(232, 246, 255, 0.83) 100%) !important;
+	border: 1px solid rgba(14, 165, 233, 0.60);
+	border-radius: 14px;
+	box-shadow: 0 14px 36px rgba(8, 47, 73, 0.23);
+	color: #082f49;
+	font-size: 12.5px;
+	display: flex;
+	flex-direction: column;
 	overflow: hidden;
-	display: block;
-	width: 260px;
-	padding-left: 3px;
-	padding-top: 3px;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	animation: npcMenuFadeIn 0.12s ease-out;
+}
+
+@keyframes npcMenuFadeIn {
+	from {
+		opacity: 0;
+		transform: scale(0.97);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
 }
 
 #NpcMenu .container {
-	border-radius: 5px;
-	border: 1px solid #c1c6c2;
-	width: 269px;
-	height: 109px;
-	padding-left: 5px;
-	padding-top: 5px;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
 }
 
+/* Header */
+#NpcMenu .menu-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	height: 34px;
+	padding: 0 9px 0 12px;
+	background: rgba(240, 249, 255, 0.83);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.35);
+	cursor: grab;
+	flex-shrink: 0;
+}
+
+#NpcMenu .menu-header:active {
+	cursor: grabbing;
+}
+
+#NpcMenu.is-mobile .menu-header {
+	cursor: default;
+}
+
+#NpcMenu .title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	min-width: 0;
+	flex: 1;
+}
+
+#NpcMenu .title-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #0284c7;
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.42);
+	flex-shrink: 0;
+}
+
+#NpcMenu .title {
+	display: block;
+	font-size: 12px;
+	font-weight: 800;
+	letter-spacing: 0.3px;
+	color: #0369a1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#NpcMenu .title:empty::before {
+	content: 'Select Option';
+}
+
+#NpcMenu .win-close {
+	appearance: none;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border-radius: 6px;
+	border: 1px solid rgba(248, 113, 113, 0.34);
+	background: rgba(239, 68, 68, 0.14);
+	color: #dc2626;
+	font-size: 12px;
+	font-weight: 800;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	flex-shrink: 0;
+}
+
+#NpcMenu .win-close:hover,
+#NpcMenu .win-close:active {
+	background: rgba(239, 68, 68, 0.85);
+	color: #ffffff;
+}
+
+/* Scrollable Options List */
 #NpcMenu .middle {
-	overflow-x: hidden;
-	overflow-y: scroll;
+	padding: 8px;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
 }
 
 #NpcMenu .content {
-	white-space: pre-wrap;
-	background-color: #f9f9f9;
-	width: 260px;
-	height: 80px;
-	padding-left: 3px;
-	margin-top: 5px;
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	max-height: min(46vh, 260px);
+	overflow-y: auto;
+	overflow-x: hidden;
+	-webkit-overflow-scrolling: touch;
+	touch-action: pan-y;
+	padding-right: 2px;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(14, 165, 233, 0.63) transparent;
 }
 
-#NpcMenu .content div {
-	width: auto;
-	height: 17px;
-	display: block;
-	padding-top: 3px;
-	padding-left: 5px;
+#NpcMenu .content::-webkit-scrollbar {
+	width: 5px;
 }
 
-#NpcMenu .content div.selected {
-	background-color: #cde0ff;
+#NpcMenu .content::-webkit-scrollbar-track {
+	background: transparent;
 }
 
-#NpcMenu .btn {
-	position: absolute;
-	width: 42px;
-	height: 20px;
-	bottom: 5px;
+#NpcMenu .content::-webkit-scrollbar-thumb {
+	background: rgba(14, 165, 233, 0.26);
+	border-radius: 999px;
 }
 
-#NpcMenu .cancel {
-	right: 4px;
+#NpcMenu .content div[data-index] {
+	width: 100%;
+	min-height: 34px;
+	padding: 7px 11px;
+	border-radius: 8px;
+	cursor: pointer;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.32);
+	color: #082f49;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.3;
+	text-shadow:none;
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	word-break: break-word;
+	transition: background-color 0.1s ease, border-color 0.1s ease, transform 0.08s ease;
 }
 
-#NpcMenu .ok {
-	right: 50px;
+#NpcMenu .content div[data-index]:hover {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(14, 165, 233, 0.70);
+}
+
+#NpcMenu .content div[data-index]:active {
+	transform: scale(0.985);
+}
+
+/* Dark-tinted gold highlight preserves rAthena ^RRGGBB colored text */
+#NpcMenu .content div[data-index].selected {
+	background: linear-gradient(135deg, rgba(14, 165, 233, 0.26), rgba(180, 138, 44, 0.18));
+	border-color: #0ea5e9;
+	color: #0369a1;
+	font-weight: 700;
+	box-shadow: inset 3px 0 0 #e5c365, 0 2px 8px rgba(8, 47, 73, 0.13);
+}
+
+/* Footer */
+#NpcMenu .menu-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 7px 10px 8px;
+	background: rgba(240, 249, 255, 0.83);
+	border-top: 1px solid rgba(14, 165, 233, 0.35);
+	flex-shrink: 0;
+}
+
+#NpcMenu .mobile-hint {
+	display: none;
+	font-size: 10.5px;
+	font-weight: 600;
+	color: #3b6380;
+}
+
+#NpcMenu.is-mobile .mobile-hint {
+	display: inline;
+}
+
+#NpcMenu .menu-btns {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-left: auto;
+}
+
+#NpcMenu .btn.tool-btn {
+	appearance: none;
+	-webkit-appearance: none;
+	min-width: 62px;
+	height: 28px;
+	padding: 0 12px;
+	border-radius: 7px;
+	border: 1px solid #38bdf8;
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+	color: #ffffff;
+	font-family: inherit;
+	font-size: 11.5px;
+	font-weight: 800;
+	cursor: pointer;
+	touch-action: manipulation;
+	transition: filter 0.12s ease, transform 0.08s ease;
+}
+
+#NpcMenu .btn.tool-btn:hover {
+	filter: brightness(1.08);
+}
+
+#NpcMenu .btn.tool-btn:active {
+	transform: scale(0.95);
+}
+
+#NpcMenu .btn.cancel.tool-btn {
+	background: rgba(240, 249, 255, 0.83);
+	border-color: rgba(248, 113, 113, 0.45);
+	color: #dc2626;
+}
+
+#NpcMenu .btn.cancel.tool-btn:hover,
+#NpcMenu .btn.cancel.tool-btn:active {
+	background: rgba(239, 68, 68, 0.82);
+	border-color: #f87171;
+	color: #ffffff;
+}
+
+/* Mobile Touch Ergonomics */
+#NpcMenu.is-mobile .content {
+	max-height: min(50vh, 250px);
+	gap: 6px;
+}
+
+#NpcMenu.is-mobile .content div[data-index] {
+	min-height: 38px;
+	padding: 8px 12px;
+	font-size: 12.5px;
+}
+
+#NpcMenu.is-mobile .btn.ok.tool-btn {
+	display: none;
+}
+
+#NpcMenu.is-mobile .btn.tool-btn {
+	height: 32px;
+	min-width: 72px;
+}
+
+@media (max-width: 768px), (max-height: 520px) {
+	:host {
+		width: min(90vw, 340px);
+	}
+}
+
+/* MobileRAGNAPH Light-Blue & White Mobile Readability Boost */
+.titlebar {
+	min-height: 36px !important;
+	background: linear-gradient(180deg, rgba(224, 242, 254, 0.88) 0%, rgba(219, 238, 254, 0.86) 100%) !important;
+	border-bottom: 1.5px solid #bae6fd !important;
+}
+.titlebar .text,
+.titlebar .title {
+	font-size: 13.5px !important;
+	font-weight: 800 !important;
+	color: #082f49 !important;
+	text-shadow: none !important;
+}
+.titlebar .close,
+.titlebar .mini,
+.titlebar .close-btn {
+	min-width: 28px !important;
+	min-height: 28px !important;
 }

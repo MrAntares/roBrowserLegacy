@@ -50,6 +50,95 @@ function _sanitizeHtml(str) {
 }
 
 /**
+ * Find lowest bottom edge of any visible top-center HUD (e.g. Target HUD / Auto-Hunt badge)
+ * so the ItemObtain toast never overlaps it.
+ */
+function _getTopCenterHudBottom() {
+	const viewW = Renderer.width || window.innerWidth || 0;
+	const centerX = viewW / 2;
+	if (!centerX) {
+		return 0;
+	}
+
+	const maxHudWidth = viewW * 0.65;
+	let maxBottom = 0;
+
+	const inspectEl = node => {
+		if (!node || node.id === 'MobileUI' || node.id === 'ItemObtain') {
+			return;
+		}
+		const rect = node.getBoundingClientRect();
+		if (
+			rect.width < 40 ||
+			rect.height < 16 ||
+			rect.width > maxHudWidth ||
+			rect.height > 150 ||
+			rect.top < 0 ||
+			rect.top > 140 ||
+			rect.bottom <= 0
+		) {
+			return;
+		}
+		if (rect.left <= centerX && rect.right >= centerX) {
+			const style = getComputedStyle(node);
+			if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) === 0) {
+				return;
+			}
+			if (rect.bottom > maxBottom) {
+				maxBottom = rect.bottom;
+			}
+		}
+	};
+
+	const all = UIManager && UIManager.components;
+	if (all) {
+		const entries = all instanceof Map ? Array.from(all.entries()) : Object.entries(all);
+		for (let i = 0; i < entries.length; i++) {
+			const [name, comp] = entries[i];
+			if (!comp || name === 'ItemObtain') {
+				continue;
+			}
+			const ui = typeof comp.getUI === 'function' ? comp.getUI() || comp : comp;
+			const host = (ui && ui._host) || comp._host;
+			if (!host || !host.isConnected || host.style.display === 'none') {
+				continue;
+			}
+
+			inspectEl(host);
+
+			if (name === 'MobileUI') {
+				const root = (typeof ui.getRoot === 'function' && ui.getRoot()) || ui._shadow || host;
+				if (root && typeof root.querySelectorAll === 'function') {
+					const children = root.querySelectorAll('div, section, header, button.autoHuntBadge, #autoHuntBadge');
+					for (let j = 0; j < children.length; j++) {
+						inspectEl(children[j]);
+					}
+				}
+			}
+		}
+	}
+
+	return maxBottom;
+}
+
+/**
+ * Center horizontally and place cleanly below any visible top-center HUD
+ */
+function _positionToast(component) {
+	if (!component || !component._host) {
+		return;
+	}
+	const root = component.getRoot();
+	const el = root && root.querySelector('#ItemObtain');
+	const width = el ? el.offsetWidth : 0;
+	const topHudBottom = _getTopCenterHudBottom();
+	const topPos = topHudBottom > 0 ? Math.min(220, Math.ceil(topHudBottom + 8)) : 56;
+
+	component._host.style.top = `${topPos}px`;
+	component._host.style.left = `${(Renderer.width - width) >> 1}px`;
+}
+
+/**
  * @var {TimeOut} timer
  */
 let _timer = 0;
@@ -70,9 +159,7 @@ ItemObtain.init = function init() {
  * Once append to body
  */
 ItemObtain.onAppend = function onAppend() {
-	const root = this.getRoot();
-	const el = root.querySelector('#ItemObtain');
-	this._host.style.left = `${(Renderer.width - (el ? el.offsetWidth : 0)) >> 1}px`;
+	_positionToast(this);
 };
 
 /**
@@ -108,12 +195,12 @@ ItemObtain.set = function set(item) {
 	const content = root.querySelector('.content');
 	if (content) {
 		content.innerHTML =
-			`<img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" class="item-${item.ITID}" width="24" height="24" /> ` +
-			_sanitizeHtml(`${display} ${DB.getMessage(696).replace('%d', item.count || 1)}`);
+			`<img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" class="item-${item.ITID}" width="24" height="24" />` +
+			`<span>${_sanitizeHtml(`${display} ${DB.getMessage(696).replace('%d', item.count || 1)}`)}</span>`;
 	}
 
-	const el = root.querySelector('#ItemObtain');
-	this._host.style.left = `${(Renderer.width - (el ? el.offsetWidth : 0)) >> 1}px`;
+	_positionToast(this);
+	requestAnimationFrame(() => _positionToast(this));
 
 	Client.loadFile(DB.INTERFACE_PATH + 'item/' + resource + '.bmp', url => {
 		const img = root.querySelector(`img.item-${item.ITID}`);

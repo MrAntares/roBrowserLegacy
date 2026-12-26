@@ -455,3 +455,37 @@
 	pointer-events: none;
 	font-weight: bold;
 }
+
+/* =========================================================================
+ * [v6.8.7] Light-Blue & White Frame & Tooltip Polish — Refine.css
+ * ========================================================================= */
+:host {
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+#Refine {
+	border: 1.5px solid #38bdf8;
+	border-radius: 12px;
+	box-shadow: 0 14px 34px rgba(8, 47, 73, 0.30);
+	overflow: hidden;
+}
+#Refine .titlebar ui-image { display: none !important; }
+#Refine .titlebar {
+	background: linear-gradient(180deg, rgba(224, 242, 254, 0.96) 0%, rgba(186, 230, 253, 0.94) 100%) !important;
+	border-bottom: 1px solid rgba(56, 189, 248, 0.55) !important;
+	color: #082f49 !important;
+}
+#Refine .overlay {
+	background: rgba(8, 47, 73, 0.94) !important;
+	border: 1px solid #38bdf8 !important;
+	border-radius: 7px !important;
+	color: #f0f9ff !important;
+	text-shadow: none !important;
+	box-shadow: 0 6px 16px rgba(8, 47, 73, 0.32);
+}
+#Refine input[type="text"],
+#Refine input[type="number"],
+#Refine select,
+#Refine textarea {
+	border-color: #7dd3fc;
+	border-radius: 5px;
+}

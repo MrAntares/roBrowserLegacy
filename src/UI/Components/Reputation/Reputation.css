@@ -233,3 +233,78 @@
 	background-repeat: no-repeat;
 	background-color: transparent;
 }
+
+/* =========================================================================
+ * [v6.8.7] Light-Blue & White Theme — Reputation.css
+ * ========================================================================= */
+:host {
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+#Reputation {
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(224, 242, 254, 0.93) 100%) !important;
+	border: 1.5px solid #38bdf8;
+	border-radius: 12px !important;
+	box-shadow: 0 14px 32px rgba(8, 47, 73, 0.25);
+	color: #082f49;
+	overflow: hidden;
+}
+#Reputation .titlebar ui-image,
+#Reputation .head ui-image,
+#Reputation .footer ui-image,
+#Reputation .bottom ui-image,
+#Reputation .content > ui-image,
+#Reputation .container > ui-image {
+	display: none !important;
+}
+#Reputation .titlebar,
+#Reputation .head {
+	background-color: #e0f2fe !important;
+	background-image: linear-gradient(180deg, rgba(224, 242, 254, 0.96) 0%, rgba(186, 230, 253, 0.94) 100%) !important;
+	border-bottom: 1px solid rgba(56, 189, 248, 0.55) !important;
+	color: #082f49 !important;
+}
+#Reputation .titlebar .text,
+#Reputation .titlebar .title,
+#Reputation .titlebar .left {
+	color: #082f49 !important;
+	text-shadow: none !important;
+	font-weight: 800;
+}
+#Reputation .panel,
+#Reputation .container,
+#Reputation .content,
+#Reputation .hide {
+	background-color: transparent !important;
+	background-image: none !important;
+	border-color: rgba(56, 189, 248, 0.35) !important;
+	color: #082f49;
+}
+#Reputation .list {
+	background: rgba(240, 249, 255, 0.85) !important;
+	border: 1px solid #bae6fd;
+	border-radius: 8px;
+}
+#Reputation .footer,
+#Reputation .bottom {
+	background-color: rgba(224, 242, 254, 0.88) !important;
+	background-image: linear-gradient(180deg, rgba(224, 242, 254, 0.92) 0%, rgba(186, 230, 253, 0.88) 100%) !important;
+	border-top: 1px solid rgba(56, 189, 248, 0.40) !important;
+}
+#Reputation input[type="text"],
+#Reputation input[type="password"],
+#Reputation input[type="number"],
+#Reputation select,
+#Reputation textarea {
+	background: #ffffff !important;
+	border: 1px solid #7dd3fc !important;
+	border-radius: 6px;
+	color: #082f49 !important;
+}
+#Reputation .overlay {
+	background: rgba(8, 47, 73, 0.94) !important;
+	border: 1px solid #38bdf8 !important;
+	border-radius: 7px !important;
+	color: #f0f9ff !important;
+	text-shadow: none !important;
+	box-shadow: 0 6px 16px rgba(8, 47, 73, 0.32);
+}

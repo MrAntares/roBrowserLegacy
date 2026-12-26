@@ -8,9 +8,6 @@
  * @author Vincent Thibault
  */
 
-/**
- * Dependencies
- */
 import htmlText from './WinLoginV2.html?raw';
 import cssText from './WinLoginV2.css?raw';
 import { createWinLogin } from '../WinLoginCommon.js';

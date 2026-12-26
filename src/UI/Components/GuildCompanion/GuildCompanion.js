@@ -46,9 +46,12 @@ GuildCompanion.init = function init() {
 		GuildCompanion.remove();
 	};
 
+	const companionWin = root.querySelector('.win.companion');
 	root.querySelector('.btn_create').addEventListener('click', () => {
+		if (companionWin) companionWin.classList.add('hidden');
 		nameWin.classList.add('visible');
 		input.value = '';
+		center(true);
 		input.focus();
 	});
 
@@ -94,6 +97,8 @@ GuildCompanion.init = function init() {
 		}
 
 		nameWin.classList.remove('visible');
+		if (companionWin) companionWin.classList.remove('hidden');
+		center(false);
 	};
 
 	root.querySelector('.btn_ok').addEventListener('click', submit);
@@ -136,10 +141,10 @@ function open(mode) {
 		nameWin.classList.remove('visible');
 	}
 
-	center();
+	center(mode === 'disband');
 }
 
-function center() {
+function center(keyboardSafe = false) {
 	const host = GuildCompanion._host;
 
 	if (!host) {
@@ -147,11 +152,21 @@ function center() {
 	}
 
 	const rect = host.getBoundingClientRect();
-	const w = Renderer.width || window.innerWidth;
-	const h = Renderer.height || window.innerHeight;
+	const vv = window.visualViewport;
+	const w = (vv && vv.width) || Renderer.width || window.innerWidth;
+	const h = (vv && vv.height) || Renderer.height || window.innerHeight;
+	const width = rect.width || 286;
+	const height = rect.height || 156;
 
-	host.style.left = `${Math.max(0, Math.round((w - rect.width) / 2))}px`;
-	host.style.top = `${Math.max(0, Math.round((h - rect.height) / 2))}px`;
+	const left = Math.max(8, Math.round((w - width) / 2));
+	const isCompact = window.innerHeight <= 600 || window.innerWidth <= 960 || 'ontouchstart' in window;
+	const top =
+		keyboardSafe && isCompact
+			? Math.max(12, Math.min(Math.round(h * 0.12), Math.round((h - height) / 2)))
+			: Math.max(12, Math.round((h - height) / 2));
+
+	host.style.left = `${left}px`;
+	host.style.top = `${top}px`;
 }
 
 GuildCompanion.openCreate = function openCreate() {

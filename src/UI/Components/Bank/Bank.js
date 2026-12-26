@@ -23,6 +23,7 @@ import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import NpcBox from 'UI/Components/NpcBox/NpcBox.js';
 import NpcMenu from 'UI/Components/NpcMenu/NpcMenu.js';
 import InputBox from 'UI/Components/InputBox/InputBox.js';
+
 /**
  * Create Component
  */
@@ -51,6 +52,26 @@ const _preferences = Preferences.get(
 );
 
 /**
+ * Keep window safely inside viewport bounds
+ */
+function positionWindow() {
+	if (!Bank._host) {
+		return;
+	}
+	const rect = Bank._host.getBoundingClientRect();
+	const width = rect.width || 332;
+	const height = rect.height || 280;
+	const viewW = Renderer.width || window.innerWidth;
+	const viewH = Renderer.height || window.innerHeight;
+
+	const x = Math.min(Math.max(10, _preferences.x), Math.max(10, viewW - width - 10));
+	const y = Math.min(Math.max(10, _preferences.y), Math.max(10, viewH - height - 10));
+
+	Bank._host.style.left = Math.round(x) + 'px';
+	Bank._host.style.top = Math.round(y) + 'px';
+}
+
+/**
  * Initialize UI
  */
 Bank.init = function init() {
@@ -58,15 +79,38 @@ Bank.init = function init() {
 	let isMax = false;
 	const inputDepo = root.querySelector('.depo');
 
-	this.draggable();
+	this.draggable('.titlebar');
+
+	// Prevent buttons and input from accidentally dragging the window
+	root.querySelectorAll('button, input').forEach(function (el) {
+		el.addEventListener('mousedown', function (event) {
+			event.stopPropagation();
+		});
+	});
+
+	inputDepo.addEventListener('input', () => {
+		isMax = inputDepo.value.toUpperCase() === 'MAX';
+		Bank.clearError();
+	});
+
+	const clearBtn = root.querySelector('.clear-input');
+	if (clearBtn) {
+		clearBtn.addEventListener('click', () => {
+			isMax = false;
+			inputDepo.value = '';
+			Bank.clearError();
+			inputDepo.focus();
+		});
+	}
 
 	root.querySelector('.plus').addEventListener('click', () => {
 		if (isMax || inputDepo.value === '') {
 			inputDepo.value = 1;
 		} else {
-			inputDepo.value = parseInt(inputDepo.value) + 1;
+			inputDepo.value = Math.min((parseInt(inputDepo.value, 10) || 0) + 1, maxInt);
 		}
 		isMax = false;
+		Bank.clearError();
 		inputDepo.select();
 	});
 
@@ -74,33 +118,38 @@ Bank.init = function init() {
 		if (isMax || inputDepo.value === '') {
 			inputDepo.value = 0;
 		} else {
-			inputDepo.value = Math.max(parseInt(inputDepo.value) - 1, 0);
+			inputDepo.value = Math.max((parseInt(inputDepo.value, 10) || 0) - 1, 0);
 		}
 		isMax = false;
+		Bank.clearError();
 		inputDepo.select();
 	});
 
 	root.querySelector('.max').addEventListener('click', () => {
 		isMax = true;
 		inputDepo.value = 'MAX';
+		Bank.clearError();
 		inputDepo.select();
 	});
 
 	root.querySelector('.tenmil').addEventListener('click', () => {
 		isMax = false;
 		inputDepo.value = addValueToInput(inputDepo.value, 10000000);
+		Bank.clearError();
 		inputDepo.select();
 	});
 
 	root.querySelector('.onemil').addEventListener('click', () => {
 		isMax = false;
 		inputDepo.value = addValueToInput(inputDepo.value, 1000000);
+		Bank.clearError();
 		inputDepo.select();
 	});
 
 	root.querySelector('.hundtsn').addEventListener('click', () => {
 		isMax = false;
 		inputDepo.value = addValueToInput(inputDepo.value, 100000);
+		Bank.clearError();
 		inputDepo.select();
 	});
 
@@ -108,18 +157,18 @@ Bank.init = function init() {
 		if (isMax && inputValue === 'MAX') {
 			return 'MAX';
 		}
-		const currentValue = parseInt(inputValue) || 0;
-		if (!isMax) {
-			return currentValue + addValue;
-		}
+		const currentValue = parseInt(inputValue, 10) || 0;
+		return Math.min(currentValue + addValue, maxInt);
 	}
 
 	root.querySelector('.deposit').addEventListener('click', () => {
 		sendDepositRequest(inputDepo.value);
+		isMax = false;
 	});
 
 	root.querySelector('.withdraw').addEventListener('click', () => {
 		sendWithdrawRequest(inputDepo.value);
+		isMax = false;
 	});
 
 	root.querySelector('.close').addEventListener('click', reqCloseBank);
@@ -152,7 +201,7 @@ function CheckValue(value) {
 		return false;
 	}
 
-	if (parseInt(value) <= 0) {
+	if (value !== 'MAX' && parseInt(value, 10) <= 0) {
 		if (error) {
 			error.textContent = DB.getMessage(2784);
 		}
@@ -160,7 +209,7 @@ function CheckValue(value) {
 		return false;
 	}
 
-	if (parseInt(value) > maxInt) {
+	if (value !== 'MAX' && parseInt(value, 10) > maxInt) {
 		if (error) {
 			error.textContent = DB.getMessage(2783);
 		}
@@ -177,6 +226,7 @@ function CheckValue(value) {
 function sendDepositRequest(value) {
 	const root = Bank.getRoot();
 	const input = root.querySelector('.depo');
+	Bank.clearError();
 
 	if (CheckValue(value) === false) {
 		input.value = '';
@@ -185,9 +235,9 @@ function sendDepositRequest(value) {
 
 	if (value === 'MAX') {
 		const inbank = root.querySelector('.inbank.currency');
-		const getval = parseInt(getIntValueFromFormattedString(inbank.textContent));
+		const getval = parseInt(getIntValueFromFormattedString(inbank.textContent), 10) || 0;
 		if (Session.zeny + getval > maxInt && getval < maxInt) {
-			value = parseInt(maxInt) - getval;
+			value = maxInt - getval;
 		} else {
 			if (Session.zeny === 0) {
 				const error = root.querySelector('.errorupdate');
@@ -205,7 +255,7 @@ function sendDepositRequest(value) {
 
 	const pkt = new PACKET.CZ.REQ_BANKING_DEPOSIT();
 	pkt.AID = Session.AID;
-	pkt.money = value;
+	pkt.money = parseInt(value, 10);
 	Network.sendPacket(pkt);
 
 	input.value = '';
@@ -218,6 +268,7 @@ function sendWithdrawRequest(value) {
 	const root = Bank.getRoot();
 	const input = root.querySelector('.depo');
 	const error = root.querySelector('.errorupdate');
+	Bank.clearError();
 
 	if (CheckValue(value) === false) {
 		input.value = '';
@@ -226,9 +277,9 @@ function sendWithdrawRequest(value) {
 
 	if (value === 'MAX') {
 		const inbank = root.querySelector('.inbank.currency');
-		const getval = parseInt(getIntValueFromFormattedString(inbank.textContent));
+		const getval = parseInt(getIntValueFromFormattedString(inbank.textContent), 10) || 0;
 		if (Session.zeny + getval > maxInt && Session.zeny < maxInt) {
-			value = parseInt(maxInt) - Session.zeny;
+			value = maxInt - Session.zeny;
 		} else if (getval === 0) {
 			if (error) {
 				error.textContent = DB.getMessage(2785);
@@ -241,7 +292,7 @@ function sendWithdrawRequest(value) {
 		}
 	}
 
-	if (parseInt(Session.zeny) + parseInt(value) > parseInt(maxInt)) {
+	if (parseInt(Session.zeny, 10) + parseInt(value, 10) > maxInt) {
 		if (error) {
 			error.textContent = DB.getMessage(2787);
 		}
@@ -252,7 +303,7 @@ function sendWithdrawRequest(value) {
 
 	const pkt = new PACKET.CZ.REQ_BANKING_WITHDRAW();
 	pkt.AID = Session.AID;
-	pkt.money = value;
+	pkt.money = parseInt(value, 10);
 	Network.sendPacket(pkt);
 
 	input.value = '';
@@ -266,9 +317,8 @@ function getIntValueFromFormattedString(formattedString) {
 	const intValue = parseInt(strippedString, 10);
 	if (!isNaN(intValue)) {
 		return intValue;
-	} else {
-		return null;
 	}
+	return null;
 }
 
 /**
@@ -276,13 +326,17 @@ function getIntValueFromFormattedString(formattedString) {
  */
 Bank.onAppend = function onAppend() {
 	const root = this.getRoot();
-
-	this._host.style.top = Math.min(Math.max(0, _preferences.y), Renderer.height - this._host.offsetHeight) + 'px';
-	this._host.style.left = Math.min(Math.max(0, _preferences.x), Renderer.width - this._host.offsetWidth) + 'px';
+	positionWindow();
 
 	const input = root.querySelector('.depo');
 	input.value = '';
-	input.focus();
+	Bank.clearError();
+
+	// Auto-focus on desktop only so mobile users don't get an unexpected keyboard popup
+	const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+	if (!isTouch) {
+		input.focus();
+	}
 };
 
 /**
@@ -368,15 +422,13 @@ function reqCloseBank() {
  * Remove Bank from window
  */
 Bank.onRemove = function onRemove() {
-	_preferences.y = parseInt(this._host.style.top, 10);
-	_preferences.x = parseInt(this._host.style.left, 10);
+	const y = parseInt(this._host.style.top, 10);
+	const x = parseInt(this._host.style.left, 10);
+	if (!isNaN(y)) _preferences.y = y;
+	if (!isNaN(x)) _preferences.x = x;
 	_preferences.save();
 
-	const root = this.getRoot();
-	const error = root.querySelector('.errorupdate');
-	if (error) {
-		error.textContent = '';
-	}
+	Bank.clearError();
 };
 
 /**

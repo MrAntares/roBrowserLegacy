@@ -25,6 +25,7 @@ import Camera from 'Renderer/Camera.js';
 import Client from 'Core/Client.js';
 import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
+import SafariSafeMode from 'UI/SafariSafeMode.js';
 import 'UI/Elements/Elements.js';
 
 const TYPE = {
@@ -118,7 +119,7 @@ export function createCharCreate(config) {
 
 	const Component = new GUIComponent(name, cssText);
 
-	Component.render = () => htmlText;
+	Component.render = () => SafariSafeMode.stripVideosFromHtml(htmlText);
 
 	/**
 	 * @var {number} account sex
@@ -244,10 +245,18 @@ export function createCharCreate(config) {
 		_accountSex = sex;
 	};
 
-	/**
+/**
 	 * Once add to HTML, start rendering
 	 */
 	Component.onAppend = function onAppend() {
+		const root = this.getRoot();
+		SafariSafeMode.applyBackgroundMode(root);
+		const video = root.querySelector('video');
+		if (video && !SafariSafeMode.isNoVideoActive()) {
+			video.muted = true;
+			video.play().catch(() => {});
+		}
+
 		this._host.style.top = `${(Renderer.height - hostHeight) / 2}px`;
 		this._host.style.left = `${(Renderer.width - hostWidth) / 2}px`;
 
@@ -289,7 +298,6 @@ export function createCharCreate(config) {
 			});
 		}
 
-		const root = this.getRoot();
 		const input = root.querySelector(nameInputSelector);
 		input.value = '';
 		input.focus();

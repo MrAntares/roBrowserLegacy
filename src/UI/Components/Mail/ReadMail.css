@@ -226,3 +226,32 @@
 	margin-top: 4%;
 	margin-left: 1%;
 }
+
+/* =========================================================================
+ * [v6.8.7] Light-Blue & White Frame & Tooltip Polish — ReadMail.css
+ * ========================================================================= */
+:host {
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+#ReadMail {
+	border: 1.5px solid #38bdf8;
+	border-radius: 12px;
+	box-shadow: 0 14px 34px rgba(8, 47, 73, 0.30);
+	overflow: hidden;
+}
+
+#ReadMail .overlay {
+	background: rgba(8, 47, 73, 0.94) !important;
+	border: 1px solid #38bdf8 !important;
+	border-radius: 7px !important;
+	color: #f0f9ff !important;
+	text-shadow: none !important;
+	box-shadow: 0 6px 16px rgba(8, 47, 73, 0.32);
+}
+#ReadMail input[type="text"],
+#ReadMail input[type="number"],
+#ReadMail select,
+#ReadMail textarea {
+	border-color: #7dd3fc;
+	border-radius: 5px;
+}

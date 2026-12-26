@@ -1,8 +1,103 @@
 :host {
-	top: 40px;
-	left: 0px;
+	position: fixed;
+	top: 62px;
+	left: 50%;
+	transform: translateX(-50%);
+	width: min(90vw, 720px);
+	pointer-events: none;
+	user-select: none;
+	-webkit-user-select: none;
+	z-index: 1008;
 }
 
-#Announce canvas {
-	display: block;
+#Announce {
+	width: 100%;
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	pointer-events: none;
+}
+
+#Announce .announce-track {
+	position: relative;
+	width: 100%;
+	overflow: hidden;
+	padding: 4px 0;
+	background: transparent;
+	-webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+	mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+
+#Announce .announce-text {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	white-space: nowrap;
+	font-family: 'Inter', 'Segoe UI', sans-serif;
+	font-size: 14px;
+	font-weight: 800;
+	letter-spacing: 0.25px;
+	color: #ffe24a;
+	text-shadow:
+		-1px -1px 0 rgba(0, 0, 0, 0.94),
+		1px -1px 0 rgba(0, 0, 0, 0.94),
+		-1px 1px 0 rgba(0, 0, 0, 0.94),
+		1px 1px 0 rgba(0, 0, 0, 0.94),
+		0 2px 6px rgba(0, 0, 0, 0.9);
+	will-change: transform;
+	transform: translate3d(100%, 0, 0);
+}
+
+#Announce .announce-icon {
+	width: 15px;
+	height: 15px;
+	flex: 0 0 auto;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2.2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.95));
+}
+
+#Announce .announce-text.is-rolling {
+	animation: announceRoll var(--roll-duration, 9s) linear 1 forwards;
+}
+
+@keyframes announceRoll {
+	0% {
+		transform: translate3d(var(--start-x, 100%), 0, 0);
+	}
+	100% {
+		transform: translate3d(var(--end-x, -100%), 0, 0);
+	}
+}
+
+@media (orientation: portrait) {
+	:host {
+		top: 224px;
+		width: 94vw;
+	}
+
+	#Announce .announce-text {
+		font-size: 13px;
+	}
+}
+
+/* =========================================================================
+ * [v6.8.7] Light-Blue & White Theme — Announce Banner
+ * ========================================================================= */
+#Announce .announce-track {
+	padding: 5px 12px;
+	border-radius: 999px;
+	background: linear-gradient(90deg, rgba(8, 47, 73, 0) 0%, rgba(8, 47, 73, 0.72) 14%, rgba(12, 74, 110, 0.76) 50%, rgba(8, 47, 73, 0.72) 86%, rgba(8, 47, 73, 0) 100%);
+}
+#Announce .announce-text {
+	color: #e0f2fe;
+	text-shadow:
+		0 1px 3px rgba(8, 47, 73, 0.95),
+		0 0 10px rgba(56, 189, 248, 0.55);
+}
+#Announce .announce-icon {
+	stroke: #38bdf8;
 }

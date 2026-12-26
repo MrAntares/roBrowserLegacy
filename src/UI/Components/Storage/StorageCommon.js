@@ -1,14 +1,7 @@
 /**
  * UI/Components/Storage/StorageCommon.js
  *
- * Shared factory for the Character Storage windows.
- *
- * Collapses the Storage version siblings (V0, V3) into a single
- * createStorage(config) factory. Each version file passes its own
- * htmlText/cssText plus capability flags describing its real differences:
- *   - V0 : basic storage window.
- *   - V3 : expanded storage with per-tab filter windows, a search tab and
- *          an order-by selector (PACKETVER >= 20181219).
+ * Shared factory for the Character Storage windows (Dark-Glass + Mobile One-Tap Withdraw & Deposit).
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
@@ -17,6 +10,7 @@ import DB from 'DB/DBManager.js';
 import ItemType from 'DB/Items/ItemType.js';
 import Client from 'Core/Client.js';
 import Preferences from 'Core/Preferences.js';
+import Session from 'Engine/SessionStorage.js';
 import Renderer from 'Renderer/Renderer.js';
 import Mouse from 'Controls/MouseEventHandler.js';
 import KEYS from 'Controls/KeyEventHandler.js';
@@ -55,21 +49,68 @@ export function createStorage(config) {
 	};
 
 	const _list = [];
-
 	let _openFilters = {};
-
 	let _searchTerm = '';
+	let _mode = 'withdraw'; // 'withdraw' | 'deposit'
+	let _isMobile = false;
+	let _justDragged = false;
+	let _depositRefreshTimer = null;
+	let _resizeBound = false;
 
 	const _preferences = Preferences.get(
 		'Storage',
 		{
 			x: 200,
-			y: 500,
+			y: 120,
 			height: 8,
 			tab: Component.TAB.ITEM
 		},
 		1.0
 	);
+
+	function detectMobile() {
+		return !!(
+			Session.isTouchDevice ||
+			'ontouchstart' in window ||
+			navigator.maxTouchPoints > 0 ||
+			window.innerWidth <= 1024
+		);
+	}
+
+	function bringPopupAboveStorage(comp) {
+		if (comp && comp._host) {
+			comp._host.style.zIndex = '1030';
+		}
+	}
+
+	function isComponentVisible(comp) {
+		if (!comp) {
+			return false;
+		}
+		if (comp._host) {
+			return comp._host.style.display !== 'none' && comp._host.isConnected;
+		}
+		if (comp.ui && typeof comp.ui.is === 'function') {
+			return comp.ui.is(':visible');
+		}
+		return false;
+	}
+
+	function getInventoryList() {
+		if (!Inventory) {
+			return [];
+		}
+		if (Array.isArray(Inventory.list)) {
+			return Inventory.list;
+		}
+		if (typeof Inventory.getUI === 'function') {
+			const ui = Inventory.getUI();
+			if (ui && Array.isArray(ui.list)) {
+				return ui.list;
+			}
+		}
+		return [];
+	}
 
 	function getItemTab(item) {
 		switch (item.type) {
@@ -95,51 +136,326 @@ export function createStorage(config) {
 		}
 	}
 
+	function positionWindow() {
+		const host = Component._host;
+		const root = Component.getRoot();
+		const container = root && root.querySelector('#Storage');
+		if (!host || !container) {
+			return;
+		}
+
+		_isMobile = detectMobile();
+		container.classList.toggle('is-mobile', _isMobile);
+		// z-index managed by GUIComponent.focus() (above MobileUI z-index 35)
+
+		if (_isMobile) {
+			host.style.height = 'auto';
+			if (Component._userDragged) {
+				const rect = host.getBoundingClientRect();
+				if (rect.width > 0 && rect.height > 0) {
+					const maxW = window.innerWidth || Renderer.width;
+					const maxH = window.innerHeight || Renderer.height;
+					host.style.transform = 'none';
+					host.style.left = `${Math.round(Math.min(Math.max(4, rect.left), Math.max(4, maxW - rect.width - 4)))}px`;
+					host.style.top = `${Math.round(Math.min(Math.max(4, rect.top), Math.max(4, maxH - Math.min(rect.height, 44))))}px`;
+				}
+				return;
+			}
+			host.style.top = '50%';
+			host.style.left = '50%';
+			host.style.transform = 'translate(-50%, -50%)';
+			return;
+		}
+
+		host.style.transform = '';
+		const rect = host.getBoundingClientRect();
+		const w = rect.width || 360;
+		const h = rect.height || 380;
+		const maxW = Renderer.width || window.innerWidth;
+		const maxH = Renderer.height || window.innerHeight;
+		host.style.left = `${Math.min(Math.max(8, _preferences.x), Math.max(8, maxW - w - 8))}px`;
+		host.style.top = `${Math.min(Math.max(8, _preferences.y), Math.max(8, maxH - h - 8))}px`;
+	}
+
+	function syncActiveTabUI(root) {
+		if (!root) {
+			return;
+		}
+		root.querySelectorAll('.tabs button').forEach((btn, idx) => {
+			btn.classList.toggle('is-active', idx === _preferences.tab);
+		});
+		root.querySelectorAll('.mode-btn').forEach(btn => {
+			btn.classList.toggle('is-active', btn.dataset.mode === _mode);
+		});
+		const hint = root.querySelector('.storage-hint');
+		if (hint) {
+			hint.textContent =
+				_mode === 'deposit'
+					? 'Tap bag item: Store 1 · Long-press: Info'
+					: 'Tap item: Take 1 · Long-press: Info';
+		}
+	}
+
+	function scheduleDepositRefresh() {
+		if (_mode !== 'deposit') {
+			return;
+		}
+		if (_depositRefreshTimer) {
+			clearTimeout(_depositRefreshTimer);
+		}
+		_depositRefreshTimer = setTimeout(() => {
+			_depositRefreshTimer = null;
+			if (_mode === 'deposit' && Component._host && Component._host.style.display !== 'none') {
+				requestFilter();
+			}
+		}, 120);
+	}
+
+	function executeTransfer(item, mode, transferMode) {
+		if (!item) {
+			return;
+		}
+		const maxCount = item.count || 1;
+
+		const sendCount = qty => {
+			const count = Math.min(Math.max(1, parseInt(qty, 10) || 0), maxCount);
+			if (count <= 0) {
+				return;
+			}
+			if (mode === 'deposit') {
+				Component.reqAddItem(item.index, count);
+				scheduleDepositRefresh();
+			} else {
+				Component.reqRemoveItem(item.index, count);
+			}
+		};
+
+		if (transferMode === 'all' || maxCount <= 1) {
+			sendCount(maxCount);
+			return;
+		}
+
+		if (transferMode === 'qty') {
+			InputBox.append();
+			bringPopupAboveStorage(InputBox);
+			InputBox.setType('number', false, maxCount);
+			InputBox.onSubmitRequest = function (count) {
+				InputBox.remove();
+				if (count > 0) {
+					sendCount(count);
+				}
+			};
+			return;
+		}
+
+		// Default one-tap: move 1
+		sendCount(1);
+	}
+
+	function renderRow(content, item, isDeposit) {
+		const it = DB.getItemInfo(item.ITID);
+		const countVal = item.count || 1;
+		const showMulti = countVal > 1;
+		const actionLabel = isDeposit ? 'Store' : 'Take';
+
+		const itemEl = document.createElement('div');
+		itemEl.className = 'item';
+		itemEl.setAttribute('data-index', item.index);
+		itemEl.setAttribute('data-mode', isDeposit ? 'deposit' : 'withdraw');
+		itemEl.setAttribute('draggable', _isMobile || isDeposit ? 'false' : 'true');
+
+		const iconSlot = document.createElement('div');
+		iconSlot.className = 'icon-slot';
+
+		const iconDiv = document.createElement('div');
+		iconDiv.className = 'icon';
+		iconSlot.appendChild(iconDiv);
+
+		if (item.count) {
+			const amountDiv = document.createElement('div');
+			amountDiv.className = 'amount';
+			const countSpan = document.createElement('span');
+			countSpan.className = 'count';
+			countSpan.textContent = item.count;
+			amountDiv.appendChild(countSpan);
+			iconSlot.appendChild(amountDiv);
+		}
+		itemEl.appendChild(iconSlot);
+
+		const nameSpan = document.createElement('span');
+		nameSpan.className = 'name';
+		nameSpan.textContent = DB.getItemName(item);
+		itemEl.appendChild(nameSpan);
+
+		const actions = document.createElement('div');
+		actions.className = 'row-actions';
+
+		if (showMulti) {
+			const qtyBtn = document.createElement('button');
+			qtyBtn.type = 'button';
+			qtyBtn.className = 'row-pill-btn row-btn-qty';
+			qtyBtn.textContent = 'Qty';
+			qtyBtn.title = 'Enter quantity';
+			actions.appendChild(qtyBtn);
+
+			const allBtn = document.createElement('button');
+			allBtn.type = 'button';
+			allBtn.className = 'row-pill-btn row-btn-all';
+			allBtn.textContent = 'All';
+			allBtn.title = isDeposit ? 'Store entire stack' : 'Withdraw entire stack';
+			actions.appendChild(allBtn);
+		}
+
+		const oneBtn = document.createElement('button');
+		oneBtn.type = 'button';
+		oneBtn.className = `row-mini-btn row-btn-one${isDeposit ? ' is-deposit' : ''}`;
+		oneBtn.textContent = showMulti ? '+1' : actionLabel;
+		oneBtn.title = isDeposit ? 'Store 1' : 'Withdraw 1';
+		actions.appendChild(oneBtn);
+
+		itemEl.appendChild(actions);
+		content.appendChild(itemEl);
+
+		if (it) {
+			const resName = item.IsIdentified !== false ? it.identifiedResourceName : it.unidentifiedResourceName;
+			if (resName) {
+				Client.loadFile(`${DB.INTERFACE_PATH}item/${resName}.bmp`, data => {
+					if (data && iconDiv) {
+						iconDiv.style.backgroundImage = `url(${data})`;
+					}
+				});
+			}
+		}
+	}
+
+	function findItemForRow(itemEl) {
+		const idx = parseInt(itemEl.getAttribute('data-index'), 10);
+		if (isNaN(idx)) {
+			return null;
+		}
+		const rowMode = itemEl.getAttribute('data-mode') || _mode;
+		if (rowMode === 'deposit') {
+			return getInventoryList().find(it => it && it.index === idx) || null;
+		}
+		const i = getItemIndexById(idx);
+		return i > -1 ? _list[i] : null;
+	}
+
 	Component.init = function init() {
 		const root = this.getRoot();
+		const container = root.querySelector('#Storage');
 
-		const tabButtons = root.querySelectorAll('.tabs button');
-		tabButtons.forEach((btn, idx) => {
-			btn.addEventListener('mousedown', () => onSwitchTab(idx));
+		_isMobile = detectMobile();
+		if (container) {
+			container.classList.toggle('is-mobile', _isMobile);
+			container.addEventListener('wheel', e => e.stopPropagation());
+			['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(evt => {
+				container.addEventListener(evt, e => e.stopPropagation(), { passive: true });
+			});
+		}
+
+		// Category tab buttons
+		root.querySelectorAll('.tabs button').forEach((btn, idx) => {
+			btn.addEventListener('click', e => {
+				e.stopPropagation();
+				onSwitchTab(idx);
+			});
+		});
+
+		// Withdraw / Deposit switcher
+		root.querySelectorAll('.mode-btn').forEach(btn => {
+			btn.addEventListener('mousedown', e => e.stopPropagation());
+			btn.addEventListener('click', e => {
+				e.stopPropagation();
+				const nextMode = btn.dataset.mode === 'deposit' ? 'deposit' : 'withdraw';
+				if (_mode !== nextMode) {
+					_mode = nextMode;
+					syncActiveTabUI(root);
+					requestFilter();
+				}
+			});
 		});
 
 		const extendBtn = root.querySelector('.footer .extend');
 		if (extendBtn) {
-			extendBtn.addEventListener('mousedown', () => onResize());
+			extendBtn.addEventListener('mousedown', e => onResize(e));
 		}
+
+		const closeHandler = e => {
+			e.stopPropagation();
+			if (typeof Component.onClosePressed === 'function') {
+				Component.onClosePressed();
+			}
+		};
 
 		const closeBtn = root.querySelector('.footer .close');
 		if (closeBtn) {
 			closeBtn.addEventListener('mousedown', e => e.stopImmediatePropagation());
-			closeBtn.addEventListener('click', () => {
-				if (typeof Component.onClosePressed === 'function') {
-					Component.onClosePressed();
-				}
-			});
+			closeBtn.addEventListener('click', closeHandler);
+		}
+
+		const headerClose = root.querySelector('.win-close');
+		if (headerClose) {
+			headerClose.addEventListener('mousedown', e => e.stopImmediatePropagation());
+			headerClose.addEventListener('click', closeHandler);
 		}
 
 		if (hasFilters) {
-			const filterButtons = root.querySelectorAll('.filter-buttons button');
-			filterButtons.forEach(btn => {
-				btn.addEventListener('mousedown', () => onFilterWindowOpen(btn));
-				btn.addEventListener('mouseover', () => onFilterWindowHover(btn, root));
+			root.querySelectorAll('.filter-buttons button').forEach(btn => {
+				btn.addEventListener('click', e => {
+					e.stopPropagation();
+					onFilterWindowOpen(btn);
+				});
+				btn.addEventListener('mouseover', () => {
+					if (!_isMobile) onFilterWindowHover(btn, root);
+				});
 				btn.addEventListener('mouseout', () => onFilterWindowHoverOut(root));
 			});
 		}
 
 		if (hasSearch) {
+			const searchInput = root.querySelector('#storage-search-input');
+			const clearBtn = root.querySelector('.search-clear');
 			const searchBtn = root.querySelector('.search-button');
-			if (searchBtn) {
-				searchBtn.addEventListener('mousedown', e => e.stopImmediatePropagation());
-				searchBtn.addEventListener('click', () => Component.onSearch());
+
+			const syncClear = () => {
+				if (clearBtn && searchInput) {
+					clearBtn.classList.toggle('is-visible', searchInput.value.length > 0);
+				}
+			};
+
+			if (searchInput) {
+				searchInput.addEventListener('input', () => {
+					_searchTerm = searchInput.value.trim().toLowerCase();
+					syncClear();
+					requestFilter();
+				});
+				searchInput.addEventListener('keydown', e => {
+					e.stopPropagation();
+					if (e.key === 'Enter') {
+						_searchTerm = searchInput.value.trim().toLowerCase();
+						requestFilter();
+					} else if (e.key === 'Escape') {
+						searchInput.blur();
+					}
+				});
 			}
 
-			const searchInput = root.querySelector('#storage-search-input');
-			if (searchInput) {
-				searchInput.addEventListener('keydown', e => {
-					if (e.key === 'Enter') {
-						Component.onSearch();
-					}
+			if (clearBtn && searchInput) {
+				clearBtn.addEventListener('click', e => {
+					e.stopPropagation();
+					searchInput.value = '';
+					_searchTerm = '';
+					syncClear();
+					requestFilter();
+				});
+			}
+
+			if (searchBtn) {
+				searchBtn.addEventListener('mousedown', e => e.stopImmediatePropagation());
+				searchBtn.addEventListener('click', e => {
+					e.stopPropagation();
+					Component.onSearch();
 				});
 			}
 		}
@@ -151,33 +467,121 @@ export function createStorage(config) {
 			}
 		}
 
-		Client.loadFile(`${DB.INTERFACE_PATH}basic_interface/tab_itm_ex_0${_preferences.tab + 1}.bmp`, data => {
-			const tabs = root.querySelector('.tabs');
-			if (tabs) {
-				tabs.style.backgroundImage = `url("${data}")`;
-			}
-		});
-
-		resizeHeight(_preferences.height);
+		if (!_isMobile) {
+			resizeHeight(_preferences.height);
+		}
+		syncActiveTabUI(root);
 
 		const content = root.querySelector('.container .content');
 		if (content) {
-			content.addEventListener('wheel', e => onScroll(e, content));
+			let longPressTimer = null;
+			let longPressed = false;
+			let touchStartX = 0;
+			let touchStartY = 0;
+			let touchMoved = false;
+
+			const clearLongPress = () => {
+				if (longPressTimer !== null) {
+					clearTimeout(longPressTimer);
+					longPressTimer = null;
+				}
+			};
+
+			content.addEventListener(
+				'touchstart',
+				e => {
+					clearLongPress();
+					longPressed = false;
+					touchMoved = false;
+					const t = e.touches && e.touches[0];
+					if (!t) return;
+					touchStartX = t.clientX;
+					touchStartY = t.clientY;
+
+					if (e.target.closest('button')) return;
+					const itemEl = e.target.closest('.item');
+					if (itemEl) {
+						longPressTimer = setTimeout(() => {
+							longPressTimer = null;
+							if (!touchMoved) {
+								longPressed = true;
+								onItemInfo(e, itemEl);
+							}
+						}, 520);
+					}
+				},
+				{ passive: true }
+			);
+
+			content.addEventListener(
+				'touchmove',
+				e => {
+					const t = e.touches && e.touches[0];
+					if (t && Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY) > 10) {
+						touchMoved = true;
+						clearLongPress();
+					}
+				},
+				{ passive: true }
+			);
+
+			content.addEventListener('touchend', clearLongPress, { passive: true });
+			content.addEventListener('touchcancel', clearLongPress, { passive: true });
+
+			content.addEventListener('click', e => {
+				if (_justDragged) {
+					return;
+				}
+				if (longPressed) {
+					longPressed = false;
+					e.preventDefault();
+					e.stopPropagation();
+					return;
+				}
+				const itemEl = e.target.closest('.item');
+				if (!itemEl) {
+					return;
+				}
+				const item = findItemForRow(itemEl);
+				if (!item) {
+					return;
+				}
+				e.stopPropagation();
+				const rowMode = itemEl.getAttribute('data-mode') || _mode;
+
+				if (e.target.closest('.row-btn-qty')) {
+					executeTransfer(item, rowMode, 'qty');
+					return;
+				}
+				if (e.target.closest('.row-btn-all')) {
+					executeTransfer(item, rowMode, 'all');
+					return;
+				}
+				executeTransfer(item, rowMode, 'one');
+			});
+
 			content.addEventListener('mouseover', e => {
+				if (_isMobile) return;
 				const itemEl = e.target.closest('.item');
 				if (itemEl) {
 					onItemOver(itemEl, root);
 				}
 			});
 			content.addEventListener('mouseout', e => {
+				if (_isMobile) return;
 				const itemEl = e.target.closest('.item');
 				if (itemEl) {
 					onItemOut(root);
 				}
 			});
 			content.addEventListener('dragstart', e => {
+				if (_isMobile) {
+					e.preventDefault();
+					return;
+				}
 				const itemEl = e.target.closest('.item');
 				if (itemEl) {
+					_justDragged = true;
 					onItemDragStart(e, itemEl);
 					onItemOut(root);
 				}
@@ -186,6 +590,9 @@ export function createStorage(config) {
 				const itemEl = e.target.closest('.item');
 				if (itemEl) {
 					onItemDragEnd();
+					setTimeout(() => {
+						_justDragged = false;
+					}, 80);
 				}
 			});
 			content.addEventListener('contextmenu', e => {
@@ -204,13 +611,34 @@ export function createStorage(config) {
 		});
 
 		this.draggable('.titlebar');
-		this.ui.hide();
+
+		if (!_resizeBound) {
+			_resizeBound = true;
+			window.addEventListener('resize', () => {
+				if (Component._host && Component._host.style.display !== 'none') {
+					positionWindow();
+				}
+			});
+		}
+
+		if (this.ui && typeof this.ui.hide === 'function') {
+			this.ui.hide();
+		} else {
+			this._host.style.display = 'none';
+		}
 	};
 
 	Component.onAppend = function onAppend() {
-		this.ui.show();
-		this._host.style.left = `${Math.min(Math.max(0, _preferences.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
-		this._host.style.top = `${Math.min(Math.max(0, _preferences.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
+		if (this.ui && typeof this.ui.show === 'function') {
+			this.ui.show();
+		} else {
+			this._host.style.display = '';
+		}
+		_mode = 'withdraw';
+		const root = this.getRoot();
+		syncActiveTabUI(root);
+		positionWindow();
+		requestFilter();
 	};
 
 	Component.onRemove = function onRemove() {
@@ -220,15 +648,28 @@ export function createStorage(config) {
 			content.innerHTML = '';
 		}
 		_list.length = 0;
+		_searchTerm = '';
+		_mode = 'withdraw';
 
-		_preferences.y = parseInt(this._host.style.top, 10);
-		_preferences.x = parseInt(this._host.style.left, 10);
-		_preferences.height = Math.floor((this._host.getBoundingClientRect().height - (31 + 19 - 30)) / 32);
-		_preferences.save();
+		if (_depositRefreshTimer) {
+			clearTimeout(_depositRefreshTimer);
+			_depositRefreshTimer = null;
+		}
+
+		if (!_isMobile && this._host) {
+			const top = parseInt(this._host.style.top, 10);
+			const left = parseInt(this._host.style.left, 10);
+			if (!isNaN(top)) _preferences.y = top;
+			if (!isNaN(left)) _preferences.x = left;
+			if (content && content.offsetHeight > 0) {
+				_preferences.height = Math.min(Math.max(Math.round(content.offsetHeight / 44), 4), 14);
+			}
+			_preferences.save();
+		}
 
 		if (hasFilters) {
 			for (const tabId in _openFilters) {
-				if (_openFilters.hasOwnProperty(tabId)) {
+				if (Object.prototype.hasOwnProperty.call(_openFilters, tabId)) {
 					_openFilters[tabId].remove();
 				}
 			}
@@ -240,15 +681,18 @@ export function createStorage(config) {
 			if (searchInput) {
 				searchInput.value = '';
 			}
+			const clearBtn = root.querySelector('.search-clear');
+			if (clearBtn) {
+				clearBtn.classList.remove('is-visible');
+			}
 		}
 	};
 
 	Component.setItems = function setItems(items) {
 		for (let i = 0, count = items.length; i < count; ++i) {
-			if (this.addItemSub(items[i])) {
-				_list.push(items[i]);
-			}
+			_list.push(items[i]);
 		}
+		requestFilter();
 	};
 
 	Component.addItem = function addItem(item) {
@@ -267,119 +711,85 @@ export function createStorage(config) {
 
 		if (i > -1) {
 			_list[i].count += item.count;
-			const root = this.getRoot();
-			const countEl = root.querySelector(`.item[data-index="${item.index}"] .count`);
-			if (countEl) {
-				countEl.textContent = _list[i].count;
-			}
-			return;
+		} else {
+			_list.push(item);
 		}
 
-		if (this.addItemSub(item)) {
-			_list.push(item);
+		if (_mode === 'deposit') {
+			scheduleDepositRefresh();
+		} else {
+			requestFilter();
 		}
 	};
 
 	Component.addItemSub = function addItemSub(item) {
-		const tab = getItemTab(item);
-
-		if (tab === _preferences.tab) {
-			const it = DB.getItemInfo(item.ITID);
-			const root = this.getRoot();
-			const content = root.querySelector('.container .content');
-
-			const itemEl = document.createElement('div');
-			itemEl.className = 'item';
-			itemEl.setAttribute('data-index', item.index);
-			itemEl.setAttribute('draggable', 'true');
-
-			const iconDiv = document.createElement('div');
-			iconDiv.className = 'icon';
-			itemEl.appendChild(iconDiv);
-
-			const amountDiv = document.createElement('div');
-			amountDiv.className = 'amount';
-			if (item.count) {
-				const countSpan = document.createElement('span');
-				countSpan.className = 'count';
-				countSpan.textContent = item.count;
-				amountDiv.appendChild(countSpan);
-				amountDiv.appendChild(document.createTextNode(' '));
-			}
-			itemEl.appendChild(amountDiv);
-
-			const nameSpan = document.createElement('span');
-			nameSpan.className = 'name';
-			nameSpan.innerHTML = DB.getItemName(item);
-			itemEl.appendChild(nameSpan);
-
-			if (content) {
-				content.appendChild(itemEl);
-			}
-
-			Client.loadFile(
-				`${DB.INTERFACE_PATH}item/${item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName}.bmp`,
-				data => {
-					const icon = root.querySelector(`.item[data-index="${item.index}"] .icon`);
-					if (icon) {
-						icon.style.backgroundImage = `url(${data})`;
-					}
-				}
-			);
+		const root = this.getRoot();
+		const content = root && root.querySelector('.container .content');
+		if (!content) {
+			return true;
 		}
-
+		const tab = getItemTab(item);
+		if (_searchTerm || tab === _preferences.tab) {
+			renderRow(content, item, false);
+		}
 		return true;
 	};
 
 	Component.removeItem = function removeItem(index, count) {
 		const i = getItemIndexById(index);
-
 		if (i < 0) {
 			return null;
 		}
 
 		if (hasFilters) {
 			for (const tabId in _openFilters) {
-				if (_openFilters.hasOwnProperty(tabId)) {
+				if (Object.prototype.hasOwnProperty.call(_openFilters, tabId)) {
 					_openFilters[tabId].removeItem(index, count);
 				}
 			}
 		}
 
 		const root = this.getRoot();
+		let removedItem = _list[i];
+
 		if (_list[i].count) {
 			_list[i].count -= count;
 
 			if (_list[i].count > 0) {
-				const countEl = root.querySelector(`.item[data-index="${index}"] .count`);
+				const countEl = root.querySelector(`.item[data-mode="withdraw"][data-index="${index}"] .count`);
 				if (countEl) {
 					countEl.textContent = _list[i].count;
+				}
+				if (_list[i].count === 1 && _mode === 'withdraw') {
+					requestFilter();
+				}
+				if (_mode === 'deposit') {
+					scheduleDepositRefresh();
 				}
 				return _list[i];
 			}
 		}
 
-		const item = _list[i];
 		_list.splice(i, 1);
-		const el = root.querySelector(`.item[data-index="${index}"]`);
-		if (el) {
-			el.remove();
+
+		const overlay = root.querySelector('.overlay');
+		if (overlay) {
+			overlay.style.display = 'none';
 		}
 
-		if (hasFilters) {
-			const overlay = root.querySelector('.overlay');
-			if (overlay) {
-				overlay.style.display = 'none';
-			}
+		if (_mode === 'deposit') {
+			scheduleDepositRefresh();
+		} else {
+			requestFilter();
 		}
 
-		return item;
+		return removedItem;
 	};
 
 	Component.setItemInfo = function setItemInfo(current, limit) {
 		const root = this.getRoot();
-		const currentEl = root.querySelector('.footer .current');
-		const limitEl = root.querySelector('.footer .limit');
+		const currentEl = root.querySelector('.current');
+		const limitEl = root.querySelector('.limit');
 		if (currentEl) {
 			currentEl.textContent = current;
 		}
@@ -390,6 +800,11 @@ export function createStorage(config) {
 
 	Component.onKeyDown = function onKeyDown(event) {
 		if (this._host.style.display === 'none') {
+			return;
+		}
+
+		const active = KEYS.getDeepActiveElement ? KEYS.getDeepActiveElement() : document.activeElement;
+		if (active && active.id === 'storage-search-input') {
 			return;
 		}
 
@@ -413,7 +828,12 @@ export function createStorage(config) {
 			if (!searchInput) {
 				return;
 			}
-			_searchTerm = searchInput.value.toLowerCase();
+			_searchTerm = searchInput.value.trim().toLowerCase();
+			requestFilter();
+
+			if (_isMobile || !StorageFilter || !_searchTerm) {
+				return;
+			}
 
 			const filteredItems = _list.filter(matchesSearch);
 
@@ -427,68 +847,65 @@ export function createStorage(config) {
 					}
 				};
 
-				newFilter.onTransferItemToOtherUI = function (item) {
-					Component.transferItemToOtherUI(item);
+				newFilter.onTransferItemToOtherUI = function (item, count) {
+					Component.transferItemToOtherUI(item, count);
 				};
 
 				newFilter.append();
-				newFilter.setItems('Search', filteredItems, ItemType.SEARCH);
+				newFilter.setItems(`Search: ${searchInput.value.trim()}`, filteredItems, ItemType.SEARCH);
 			} else {
-				_openFilters[ItemType.SEARCH].setItems('Search', filteredItems, ItemType.SEARCH);
+				_openFilters[ItemType.SEARCH].setItems(`Search: ${searchInput.value.trim()}`, filteredItems, ItemType.SEARCH);
 			}
 		};
 	}
 
-	function onResize() {
-		const top = Component._host.offsetTop;
-		let lastHeight = 0;
-
-		function resizing() {
-			const extraY = 31 + 19 - 30;
-			let h = Math.floor((Mouse.screen.y - top - extraY) / 32);
-			h = Math.min(Math.max(h, 8), 17);
-
-			if (h === lastHeight) {
-				return;
-			}
-
-			resizeHeight(h);
-			lastHeight = h;
+	function onResize(event) {
+		if (_isMobile) {
+			return;
 		}
-
-		const _Interval = setInterval(resizing, 30);
-
-		const onMouseUp = event => {
-			if (event.which === 1) {
-				clearInterval(_Interval);
-				window.removeEventListener('mouseup', onMouseUp);
-			}
-		};
-		window.addEventListener('mouseup', onMouseUp);
-	}
-
-	function resizeHeight(height) {
-		height = Math.min(Math.max(height, 8), 17);
+		if (event) {
+			event.preventDefault();
+			event.stopPropagation();
+		}
 
 		const root = Component.getRoot();
 		const content = root.querySelector('.container .content');
-		if (content) {
-			content.style.height = `${height * 32}px`;
+		if (!content) {
+			return;
 		}
-		Component._host.style.height = `${31 + 19 + height * 32}px`;
+
+		const startY = (event && event.clientY) || Mouse.screen.y;
+		const startH = content.offsetHeight;
+
+		const onMove = ev => {
+			const curY = ev.clientY || Mouse.screen.y;
+			const nextH = Math.min(Math.max(startH + (curY - startY), 176), 540);
+			content.style.height = `${Math.round(nextH)}px`;
+		};
+
+		const onUp = () => {
+			window.removeEventListener('mousemove', onMove);
+			window.removeEventListener('mouseup', onUp);
+		};
+
+		window.addEventListener('mousemove', onMove);
+		window.addEventListener('mouseup', onUp);
+	}
+
+	function resizeHeight(height) {
+		height = Math.min(Math.max(height, 4), 14);
+		const root = Component.getRoot();
+		const content = root.querySelector('.container .content');
+		if (content) {
+			content.style.height = `${height * 44}px`;
+		}
 	}
 
 	function onSwitchTab(idx) {
 		_preferences.tab = idx;
-
-		Client.loadFile(`${DB.INTERFACE_PATH}basic_interface/tab_itm_ex_0${idx + 1}.bmp`, data => {
-			const root = Component.getRoot();
-			const tabs = root.querySelector('.tabs');
-			if (tabs) {
-				tabs.style.backgroundImage = `url("${data}")`;
-			}
-			requestFilter();
-		});
+		const root = Component.getRoot();
+		syncActiveTabUI(root);
+		requestFilter();
 	}
 
 	function onDrop(event) {
@@ -497,7 +914,7 @@ export function createStorage(config) {
 		try {
 			data = JSON.parse(event.dataTransfer.getData('Text'));
 		} catch (_e) {
-			// Ignore parsing error
+			// Ignore
 		}
 
 		event.stopImmediatePropagation();
@@ -510,17 +927,20 @@ export function createStorage(config) {
 
 		if (item.count > 1) {
 			InputBox.append();
+			bringPopupAboveStorage(InputBox);
 			InputBox.setType('number', false, item.count);
 			InputBox.onSubmitRequest = function OnSubmitRequest(count) {
 				InputBox.remove();
-
-				if (data.from === 'CartItems') {
-					Component.reqAddItemFromCart(item.index, parseInt(count, 10));
-				} else {
-					Component.reqAddItem(item.index, parseInt(count, 10));
+				const qty = parseInt(count, 10);
+				if (qty > 0) {
+					if (data.from === 'CartItems') {
+						Component.reqAddItemFromCart(item.index, qty);
+					} else {
+						Component.reqAddItem(item.index, qty);
+					}
+					scheduleDepositRefresh();
 				}
 			};
-
 			return false;
 		}
 
@@ -529,26 +949,38 @@ export function createStorage(config) {
 		} else {
 			Component.reqAddItem(item.index, 1);
 		}
-
+		scheduleDepositRefresh();
 		return false;
 	}
 
 	function requestFilter() {
 		const root = Component.getRoot();
-		const content = root.querySelector('.container .content');
-		if (content) {
-			content.innerHTML = '';
+		const content = root && root.querySelector('.container .content');
+		if (!content) {
+			return;
 		}
+		content.innerHTML = '';
 
-		let list = _list;
+		const isDeposit = _mode === 'deposit';
+		let sourceList = isDeposit
+			? getInventoryList().filter(it => it && it.ITID && !(it.equipped > 0) && !(it.WearState > 0))
+			: _list;
+
+		let filtered = sourceList.filter(item => {
+			if (!item) return false;
+			if (_searchTerm) {
+				return matchesSearch(item);
+			}
+			return getItemTab(item) === _preferences.tab;
+		});
 
 		if (hasOrderBy) {
 			const orderBySelect = root.querySelector('.storage-order-by');
 			const orderBy = orderBySelect ? orderBySelect.value : 'BASE';
 
 			if (orderBy === 'UPGRADE' || orderBy === 'DOWNGRADE') {
-				list = _list.slice(0);
-				list.sort((a, b) => {
+				filtered = filtered.slice(0);
+				filtered.sort((a, b) => {
 					const nameA = DB.getItemName(a);
 					const nameB = DB.getItemName(b);
 					return orderBy === 'UPGRADE' ? nameA.localeCompare(nameB) : nameB.localeCompare(nameA);
@@ -556,8 +988,20 @@ export function createStorage(config) {
 			}
 		}
 
-		for (let i = 0, count = list.length; i < count; ++i) {
-			Component.addItemSub(list[i]);
+		if (filtered.length === 0) {
+			const empty = document.createElement('div');
+			empty.className = 'storage-empty';
+			empty.textContent = _searchTerm
+				? 'No matching items found'
+				: isDeposit
+					? 'No items in this bag tab'
+					: 'No items in this storage tab';
+			content.appendChild(empty);
+			return;
+		}
+
+		for (let i = 0, count = filtered.length; i < count; ++i) {
+			renderRow(content, filtered[i], isDeposit);
 		}
 	}
 
@@ -574,22 +1018,10 @@ export function createStorage(config) {
 		return -1;
 	}
 
-	function onScroll(event, contentEl) {
-		let delta;
-
-		if (event.wheelDelta) {
-			delta = event.wheelDelta / 120;
-		} else if (event.detail) {
-			delta = -event.detail;
-		} else if (event.deltaY) {
-			delta = -event.deltaY / 100;
-		}
-
-		contentEl.scrollTop = Math.floor(contentEl.scrollTop / 32) * 32 - delta * 32;
-		event.preventDefault();
-	}
-
 	function onFilterWindowOpen(button) {
+		if (!StorageFilter) {
+			return;
+		}
 		const tabId = parseInt(button.getAttribute('data-tab-id'), 10);
 		const title = button.getAttribute('data-title') || 'Items';
 
@@ -601,27 +1033,20 @@ export function createStorage(config) {
 			return;
 		}
 
-		const filtered_list = [];
-		for (let i = 0, count = _list.length; i < count; ++i) {
-			const item = _list[i];
-			if (getItemTab(item) === tabId) {
-				filtered_list.push(item);
-			}
-		}
+		const filtered_list = _list.filter(item => getItemTab(item) === tabId);
 
 		const newFilter = new StorageFilter(tabId);
 		_openFilters[tabId] = newFilter;
 
 		newFilter.onCloseCallback = function () {
 			button.classList.remove('active');
-
 			if (_openFilters[tabId]) {
 				delete _openFilters[tabId];
 			}
 		};
 
-		newFilter.onTransferItemToOtherUI = function (item) {
-			Component.transferItemToOtherUI(item);
+		newFilter.onTransferItemToOtherUI = function (item, count) {
+			Component.transferItemToOtherUI(item, count);
 		};
 
 		newFilter.append();
@@ -631,12 +1056,12 @@ export function createStorage(config) {
 	function onFilterWindowHover(button, root) {
 		const title = button.getAttribute('data-title');
 		const overlay = root.querySelector('.overlay');
-		if (overlay) {
-			overlay.textContent = title;
-			const height = Component._host.getBoundingClientRect().height;
-			overlay.style.top = `${height - 50}px`;
-			overlay.style.left = `${button.offsetLeft}px`;
-			overlay.style.display = '';
+		if (overlay && title) {
+			overlay.textContent = `Pop out ${title} window`;
+			overlay.style.bottom = '66px';
+			overlay.style.top = 'auto';
+			overlay.style.left = `${Math.max(8, button.offsetLeft)}px`;
+			overlay.style.display = 'block';
 		}
 	}
 
@@ -648,27 +1073,19 @@ export function createStorage(config) {
 	}
 
 	function onItemOver(itemEl, root) {
-		const idx = parseInt(itemEl.getAttribute('data-index'), 10);
-		const i = getItemIndexById(idx);
-
-		if (i < 0) {
+		const item = findItemForRow(itemEl);
+		if (!item) {
 			return;
 		}
 
-		const item = _list[i];
 		const overlay = root.querySelector('.overlay');
-
 		if (overlay) {
-			overlay.style.display = '';
-			overlay.style.top = `${itemEl.offsetTop - 10}px`;
-			overlay.style.left = `${itemEl.offsetLeft + 35}px`;
-			overlay.innerHTML = `${DB.getItemName(item)} ${item.count || 1} ea`;
-
-			if (item.IsIdentified) {
-				overlay.classList.remove('grey');
-			} else {
-				overlay.classList.add('grey');
-			}
+			overlay.style.display = 'block';
+			overlay.style.bottom = 'auto';
+			overlay.style.top = `${Math.max(40, itemEl.offsetTop - 6)}px`;
+			overlay.style.left = '44px';
+			overlay.textContent = `${DB.getItemName(item)} (${item.count || 1} ea)`;
+			overlay.classList.toggle('grey', item.IsIdentified === false);
 		}
 	}
 
@@ -680,29 +1097,31 @@ export function createStorage(config) {
 	}
 
 	function onItemDragStart(event, itemEl) {
-		const index = parseInt(itemEl.getAttribute('data-index'), 10);
-		const i = getItemIndexById(index);
-
-		if (i === -1) {
+		const item = findItemForRow(itemEl);
+		if (!item) {
 			return;
 		}
 
-		const img = new Image();
-		let url = itemEl.firstChild.style.backgroundImage.match(/\(([^)]+)/)[1];
-		url = url.replace(/^"/, '').replace(/"$/, '');
-		if (asyncDragImage) {
-			img.decoding = 'async';
+		const iconEl = itemEl.querySelector('.icon');
+		if (iconEl && iconEl.style.backgroundImage) {
+			const match = iconEl.style.backgroundImage.match(/url\(["']?([^"')]+)["']?\)/);
+			if (match && match[1]) {
+				const img = new Image();
+				if (asyncDragImage) {
+					img.decoding = 'async';
+				}
+				img.src = match[1];
+				event.dataTransfer.setDragImage(img, 12, 12);
+			}
 		}
-		img.src = url;
 
-		event.dataTransfer.setDragImage(img, 12, 12);
 		event.dataTransfer.setData(
 			'Text',
 			JSON.stringify(
 				(window._OBJ_DRAG_ = {
 					type: 'item',
 					from: 'Storage',
-					data: _list[i]
+					data: item
 				})
 			)
 		);
@@ -713,46 +1132,49 @@ export function createStorage(config) {
 	}
 
 	function onItemInfo(event, itemEl) {
-		event.stopImmediatePropagation();
-
-		const index = parseInt(itemEl.getAttribute('data-index'), 10);
-		const i = getItemIndexById(index);
-
-		if (i === -1) {
-			return false;
-		}
-
-		if (event.altKey && event.which === 3) {
+		if (event && typeof event.stopImmediatePropagation === 'function') {
 			event.stopImmediatePropagation();
-			Component.transferItemToOtherUI(_list[i]);
-			return false;
 		}
 
-		if (ItemInfo.uid === _list[i].ITID) {
-			ItemInfo.remove();
-		}
-
-		ItemInfo.append();
-		ItemInfo.uid = _list[i].ITID;
-		ItemInfo.setItem(_list[i]);
-
-		return false;
-	}
-
-	Component.transferItemToOtherUI = function transferItemToOtherUI(item) {
-		const isInventoryOpen = Inventory.ui ? Inventory.ui.is(':visible') : false;
-		const isCartOpen = CartItems.ui ? CartItems.ui.is(':visible') : false;
-
+		const item = findItemForRow(itemEl);
 		if (!item) {
 			return false;
 		}
 
-		const count = item.count || 1;
+		if (event && event.altKey && event.which === 3) {
+			if ((itemEl.getAttribute('data-mode') || _mode) === 'deposit') {
+				executeTransfer(item, 'deposit', 'all');
+			} else {
+				Component.transferItemToOtherUI(item);
+			}
+			return false;
+		}
 
-		if (isInventoryOpen) {
-			Component.reqRemoveItem(item.index, count);
-		} else if (isCartOpen) {
+		if (ItemInfo.uid === item.ITID) {
+			ItemInfo.remove();
+			return false;
+		}
+
+		ItemInfo.append();
+		bringPopupAboveStorage(ItemInfo);
+		ItemInfo.uid = item.ITID;
+		ItemInfo.setItem(item);
+		return false;
+	}
+
+	Component.transferItemToOtherUI = function transferItemToOtherUI(item, customCount) {
+		if (!item) {
+			return false;
+		}
+
+		const count = customCount && customCount > 0 ? Math.min(customCount, item.count || 1) : item.count || 1;
+		const isInventoryOpen = isComponentVisible(Inventory);
+		const isCartOpen = isComponentVisible(CartItems);
+
+		if (isCartOpen && !isInventoryOpen) {
 			Component.reqMoveItemToCart(item.index, count);
+		} else {
+			Component.reqRemoveItem(item.index, count);
 		}
 
 		return true;

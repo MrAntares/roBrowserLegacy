@@ -6,9 +6,13 @@
 				bg="basic_interface/sys_base_off.bmp"
 				hover="basic_interface/sys_base_on.bmp"
 			></ui-button>
-			<span class="text">Sell List</span>
+			<span class="text">Cash Shop</span>
 		</div>
 		<div class="right">
+			<button type="button" class="mobile-cart-toggle" title="Toggle Buy List">
+				<span class="mobile-cart-label">Cart</span>
+				<span class="mobile-cart-badge">0</span>
+			</button>
 			<ui-button
 				class="base close"
 				bg="basic_interface/sys_close_off.bmp"
@@ -19,7 +23,7 @@
 	</div>
 	<div class="panel">
 		<div class="panel-content">
-			<div class="panel-banner">
+			<div class="panel-banner is-empty">
 				<div class="banner-slides"></div>
 				<ul class="banner-dots"></ul>
 			</div>
@@ -98,38 +102,40 @@
 				></button>
 			</div>
 			<div id="panel-items" class="panel-items"></div>
-			<div class="panel-pagination">
-				<button
-					class="go-first pagi-handler"
-					data-index="1"
-					data-background="cashshop/bt_arrowL2_on.bmp"
-				></button>
-				<button
-					class="go-prev pagi-handler"
-					data-index="2"
-					data-background="cashshop/bt_arrowL_on.bmp"
-				></button>
-				<span class="pagi-changepage">1</span><span>/</span><span class="pagi-countpage">1</span>
-				<button
-					class="go-next pagi-handler"
-					data-index="3"
-					data-background="cashshop/bt_arrowR_on.bmp"
-				></button>
-				<button
-					class="go-last pagi-handler"
-					data-index="4"
-					data-background="cashshop/bt_arrowR2_on.bmp"
-				></button>
-			</div>
-			<div class="panel-footer">
-				<input type="text" id="cashshop-search" class="cashshop-search" placeholder="Item Search" />
-				<button
-					id="cashshop-search-btn"
-					class="cashshop-search-btn"
-					data-background="cashshop/btn_searchbar_normal.bmp"
-					data-hover="cashshop/btn_searchbar_over.bmp"
-					data-down="cashshop/btn_searchbar_press.bmp"
-				></button>
+			<div class="panel-bottom-bar">
+				<div class="panel-pagination">
+					<button
+						class="go-first pagi-handler"
+						data-index="1"
+						data-background="cashshop/bt_arrowL2_on.bmp"
+					></button>
+					<button
+						class="go-prev pagi-handler"
+						data-index="2"
+						data-background="cashshop/bt_arrowL_on.bmp"
+					></button>
+					<span class="pagi-changepage">1</span><span>/</span><span class="pagi-countpage">1</span>
+					<button
+						class="go-next pagi-handler"
+						data-index="3"
+						data-background="cashshop/bt_arrowR_on.bmp"
+					></button>
+					<button
+						class="go-last pagi-handler"
+						data-index="4"
+						data-background="cashshop/bt_arrowR2_on.bmp"
+					></button>
+				</div>
+				<div class="panel-footer">
+					<input type="text" id="cashshop-search" class="cashshop-search" placeholder="Item Search" />
+					<button
+						id="cashshop-search-btn"
+						class="cashshop-search-btn"
+						data-background="cashshop/btn_searchbar_normal.bmp"
+						data-hover="cashshop/btn_searchbar_over.bmp"
+						data-down="cashshop/btn_searchbar_press.bmp"
+					></button>
+				</div>
 			</div>
 		</div>
 		<div class="panel-cart">

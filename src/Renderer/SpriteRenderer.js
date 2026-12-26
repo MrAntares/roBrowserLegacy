@@ -672,8 +672,10 @@ class SpriteRenderer {
 			_program = WebGL.createShaderProgram(gl, _vertexShader, _fragmentShader);
 		}
 
-		// `spriteBatching: false` draws every sprite on its own, as before
-		SpriteBatch.enabled = Configs.get('spriteBatching', true) !== false;
+// Disable instanced SpriteBatch on Android to prevent WebGL2 atlas/VAO sprite corruption;
+// desktop PCs keep full sprite batching enabled unless disabled in ROConfig.
+const isAndroid = /Android/i.test(navigator.userAgent);
+SpriteBatch.enabled = !isAndroid && Configs.get('spriteBatching', true) !== false;
 	}
 
 	/**

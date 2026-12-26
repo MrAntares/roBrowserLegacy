@@ -1,0 +1,943 @@
+/* =========================================================================
+ * UI/MinimalSvgTheme.css (v6.9.13 — 60 FPS + AUTO/SUPP Highlight + CashShop & Guide Polish)
+ *
+ * Performance architecture:
+ * - ZERO CSS filter: drop-shadow() passes (eliminates 30+ GPU blur passes/frame)
+ * - ZERO blurred text-shadow passes (uses fast 0-blur 1px 1px 0 contrast shadow)
+ * - Split by @BUCKET so ThemeManager injects ONLY the tiny matching CSS slice
+ *   into each ShadowRoot via shared CSSStyleSheet (adoptedStyleSheets)
+ * ========================================================================= */
+
+/* @BUCKET:BASE */
+:host(.ro-theme-minimal),
+#ro-tm-root#ro-tm-root.ro-theme-minimal {
+	--ms-ink: #ffffff;
+	--ms-accent: #38bdf8;
+	--ms-accent-bright: #7dd3fc;
+	--ms-green: #4ade80;
+	--ms-danger: #f87171;
+	--ms-line: rgba(255, 255, 255, 0.24);
+	--ms-line-strong: rgba(255, 255, 255, 0.52);
+	--ms-veil: rgba(6, 12, 22, 0.78);
+	--ms-halo: 1px 1px 0 rgba(0, 0, 0, 0.94);
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal ::-webkit-scrollbar-track,
+#ro-tm-root#ro-tm-root.ro-theme-minimal ::-webkit-scrollbar-button {
+	background: transparent !important;
+	background-image: none !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal ::-webkit-scrollbar-thumb {
+	background: rgba(255, 255, 255, 0.30) !important;
+	border-radius: 999px !important;
+}
+
+/* @BUCKET:MobileUI */
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI :is(#topBar, #leftBar, #rightBar, #autoPotBar, #targetHud, .targetHud, #nearbyRadar, .nearbyRadar, .nearbyBar, .autoHuntBadge, #autoHuntBadge, .buttonTip, .skillAimLabel, .skillCancelZone),
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI.is-safari #topBar,
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI.is-autohunting .targetHud,
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #autoPotBar.autoPotBar,
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #autoPotBar.is-dragging,
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #targetHud.is-dragging {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+	border: none !important;
+	box-shadow: none !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI :is(.buttons, .buttons.pressed, .rowSwitchBtn, .floatingLootBtn, .floatingLootBtn.pressed, .floatingLootBtn:active, #targetHudClose, .nearbyItem, .nearbyItem.is-focused, .radarTabBtn, .radarTabBtn.pressed, .editorBtn, .editorBtn.reset, .editorBtn.done),
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #topBar :is(.buttons, #toggleUIButton, #autoHuntButton),
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI :is(#leftBar, #rightBar) .buttons {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+	border: none !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+	text-shadow: var(--ms-halo) !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI :is(.buttons, .rowSwitchBtn, .floatingLootBtn, #attackButton, #targetHudClose, .skillCancelZone) svg {
+	color: #ffffff !important;
+	stroke: currentColor !important;
+	stroke-width: 2.3;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI :is(.buttons.active, .buttons.is-active, #powerSaveButton.active, #emoticonShortcutBtn.is-active),
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #topBar :is(.buttons.active, .buttons.is-active, #powerSaveButton.active),
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI :is(#leftBar, #rightBar) .buttons.active {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+	border: none !important;
+	box-shadow: none !important;
+	color: var(--ms-accent) !important;
+	text-shadow: var(--ms-halo) !important;
+}
+/* AUTO & SUPP inactive: zero-box transparent crisp text; active: unmistakable glowing sky highlight */
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #autoSupportButton.as-hud-btn,
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #topBar #autoSupportButton.as-hud-btn,
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #autoSupportBadge.as-badge {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+	border: none !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+	text-shadow: var(--ms-halo) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #autoHuntButton:is(.is-hunting, .active),
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #topBar #autoHuntButton:is(.is-hunting, .active),
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #autoSupportButton.as-hud-btn.active,
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #topBar #autoSupportButton.as-hud-btn.active {
+	background: rgba(2, 132, 199, 0.84) !important;
+	background-color: rgba(2, 132, 199, 0.84) !important;
+	background-image: none !important;
+	border: 1.5px solid #7dd3fc !important;
+	border-radius: 7px !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+	text-shadow: var(--ms-halo) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #autoHuntButton:is(.is-hunting, .active) .autoText,
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #topBar #autoHuntButton:is(.is-hunting, .active) .autoText {
+	color: #ffffff !important;
+	text-shadow: var(--ms-halo) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI :is(.buttons.active, .buttons.is-active, #powerSaveButton.active, #emoticonShortcutBtn.is-active) svg {
+	color: var(--ms-accent) !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI :is(.autoText, .rowSwitchBtn span, .floatingLootCount, .targetHudName, .targetHudLevel, .targetHudType, .targetHudElement, .nearbyEmpty, .nearbyRow, .nearbyName, .nearbyDist, #autoHuntBadgeText, .editorTitle, .editorControl, .editorControl .sizeVal, .skillAimLabel, .skillCancelZone span),
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #targetHud .targetHudName {
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+	text-shadow: var(--ms-halo) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI :is(.nearbyItem.is-focused, .radarTabBtn.is-active) {
+	color: var(--ms-accent-bright) !important;
+	border-bottom: 1.5px solid var(--ms-accent) !important;
+	border-radius: 0 !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI :is(.FButton, .FButton.has-icon, .FButton.is-empty) {
+	background-color: transparent !important;
+	border: 1.5px solid var(--ms-line-strong) !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI :is(.FButton.pressed, .FButton.has-icon.pressed, .FButton.is-empty.pressed, .FButton:active) {
+	background-color: rgba(56, 189, 248, 0.14) !important;
+	border-color: var(--ms-accent) !important;
+	box-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .FButton :is(.hotkey-tag, .hotkey-count, .hotkey-plus) {
+	background: transparent !important;
+	border: none !important;
+	color: #ffffff !important;
+	text-shadow: var(--ms-halo) !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI :is(#attackButton, .atkButton) {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+	border: 2px solid rgba(255, 255, 255, 0.72) !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #attackButton:is(.pressed, :active) {
+	border-color: var(--ms-accent) !important;
+	color: var(--ms-accent) !important;
+	box-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .joystick-base,
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .joystick-base.is-active {
+	background: transparent !important;
+	background-image: none !important;
+	border: 1.5px solid rgba(255, 255, 255, 0.44) !important;
+	box-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .joystick-thumb,
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .joystick-base.is-active .joystick-thumb {
+	background: rgba(255, 255, 255, 0.16) !important;
+	background-image: none !important;
+	border: 1.5px solid rgba(255, 255, 255, 0.80) !important;
+	box-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .apSlot {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+	border: 1px solid rgba(255, 255, 255, 0.44) !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .apSlot.is-hp.is-active { border-color: rgba(74, 222, 128, 0.85) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .apSlot.is-sp.is-active { border-color: rgba(56, 189, 248, 0.85) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .apSlot.is-paused { border-color: rgba(248, 113, 113, 0.82) !important; }
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI :is(.apSlotPlus, .apSlotCount, .apSlotTag, .apSlotPct) {
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+	text-shadow: var(--ms-halo) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .apSlot.is-hp :is(.apSlotPct, .apSlotTag) { color: #4ade80 !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .apSlot.is-sp :is(.apSlotPct, .apSlotTag) { color: #7dd3fc !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .apSlot.is-paused .apSlotPct { color: #f87171 !important; }
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .targetHudIconWrap {
+	background: transparent !important;
+	border: 1px solid rgba(255, 255, 255, 0.34) !important;
+	box-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .targetHudHpTrack {
+	background: rgba(0, 0, 0, 0.48) !important;
+	border: 1px solid rgba(255, 255, 255, 0.36) !important;
+	box-shadow: none !important;
+}
+/* Scoped MobileUI Popover/Modal Shells (zero universal selector on HUD!) */
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI :is(.layoutEditorBar, .hotkeyPickerModal, .autoHuntModal, .autoPotModal, .guideWindow, #emoticonPopover.emoPopover) {
+	background: var(--ms-veil) !important;
+	background-color: var(--ms-veil) !important;
+	background-image: none !important;
+	border: 1px solid var(--ms-line) !important;
+	border-radius: 10px !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .editorBtn { border: 1px solid var(--ms-line) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .editorBtn.done { border-color: var(--ms-accent) !important; color: var(--ms-accent-bright) !important; }
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI :is(.hotkeyPickerModal, .autoHuntModal, .autoPotModal, .guideWindow, #emoticonPopover) :is(.pickerHeader, .pickerFooter, .pickerSlotStrip, .pickerSlotBtn, .pickerTab, .pickerSearchWrap, .pickerCard, .pickerBtn, .pickerClose, .pickerLvlBtn, .ahTabs, .ahTab, .ahGroup, .ahSlotCard, .ahPickCard, .ahAddBtn, .ahMiniBtn, .ahStepBtn, .ahStartBtn, .apConfigBox, .apPickCard, .apModalBadge, .guideHeader, .guideSection, .guideClose, .emoHeader, .emoMiniBtn, .emoQuickChip, .emoCell) {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+	border-color: var(--ms-line) !important;
+	text-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI :is(.hotkeyPickerModal, .autoHuntModal, .autoPotModal, .guideWindow, #emoticonPopover) :is(.pickerTitle, .pickerCardName, .pickerLvlVal, .pickerSlotBadge, .ahLabel, .ahLabel b, .ahSlotName, .ahTag, .ahPickName, .apSliderRow, .apSliderRow b, .apPickName, .guideTitle, .guideLabel, .guideNever, .emoTitle) {
+	color: #ffffff !important;
+	text-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI :is(.pickerStatusText, .apPickSub, .pickerSlotBadge, .apModalBadge) {
+	color: var(--ms-accent-bright) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI :is(.pickerTab.is-active, .pickerSlotBtn.is-selected, .ahTab.is-active, .apPickCard.is-selected, .ahStartBtn, .pickerBtn.done) {
+	background: rgba(56, 189, 248, 0.18) !important;
+	border-color: var(--ms-accent) !important;
+	color: var(--ms-accent-bright) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .ahStartBtn.is-running {
+	background: rgba(239, 68, 68, 0.22) !important;
+	border-color: rgba(248, 113, 113, 0.60) !important;
+	color: var(--ms-danger) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI :is(.pickerSearchInput, .ahInput, .ahSelect, .ahNumInput) {
+	background: rgba(255, 255, 255, 0.09) !important;
+	border: 1px solid var(--ms-line) !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .ahSelect option { background: #0b1628; color: #ffffff; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .ahSlider { background: rgba(255, 255, 255, 0.24) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .ahSwitch span { background: rgba(255, 255, 255, 0.22) !important; border: 1px solid rgba(255, 255, 255, 0.36) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .ahSwitch input:checked + span { background: rgba(56, 189, 248, 0.58) !important; border-color: var(--ms-accent) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .ahSwitch input:checked + span::after { background: #ffffff !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .guideNever input {
+	appearance: none !important;
+	-webkit-appearance: none !important;
+	width: 15px !important;
+	height: 15px !important;
+	min-width: 15px !important;
+	min-height: 15px !important;
+	border-radius: 4px !important;
+	background: rgba(255, 255, 255, 0.08) !important;
+	border: 1.5px solid var(--ms-line-strong) !important;
+	vertical-align: middle;
+	position: relative;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .guideNever input:checked {
+	background: rgba(56, 189, 248, 0.45) !important;
+	border-color: var(--ms-accent) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .guideNever input:checked::after {
+	content: '✓';
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #ffffff;
+	font-size: 11px;
+	font-weight: 900;
+}
+/* Mobile UI Guide icon boxes: dark translucent instead of bright white squares */
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .guideIcon {
+	background: rgba(255, 255, 255, 0.08) !important;
+	background-image: none !important;
+	border: 1px solid var(--ms-line) !important;
+	color: #ffffff !important;
+	box-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI .guideIcon svg {
+	color: #ffffff !important;
+	stroke: currentColor !important;
+}
+/* AutoSupport Modal (#autoSupportOverlay) — Clean Minimal Dark Veil */
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #autoSupportOverlay.as-overlay {
+	background: rgba(4, 9, 18, 0.72) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #autoSupportOverlay .as-modal {
+	background: var(--ms-veil) !important;
+	background-image: none !important;
+	border: 1px solid var(--ms-line) !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #autoSupportOverlay :is(.as-header, .as-tabs, .as-tab, .as-footer, .as-card, .as-slot, .as-chip, .as-stepper, .as-step-btn, .as-seg, .as-seg button, .as-pick-card, .as-autofill-btn, .as-mini-btn, .as-del-btn, .as-close-btn, .as-tag, .as-stock, .as-cmd-list code) {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+	border-color: var(--ms-line) !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+	text-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #autoSupportOverlay :is(.as-title, .as-label, .as-sub, .as-slot-title, .as-pick-name, .as-pick-sub, .as-empty, .as-cmd-list) {
+	color: #ffffff !important;
+	text-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #autoSupportOverlay :is(.as-title, .as-step-val, .as-sub, .as-pick-sub, .as-cmd-list code) {
+	color: var(--ms-accent-bright) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #autoSupportOverlay :is(.as-tab.is-active, .as-chip.is-on, .as-chip.is-gold.is-on, .as-seg button.is-on, .as-start-btn) {
+	background: rgba(56, 189, 248, 0.20) !important;
+	background-image: none !important;
+	border-color: var(--ms-accent) !important;
+	color: var(--ms-accent-bright) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #autoSupportOverlay :is(.as-start-btn.is-running, .as-stock.is-empty, .as-del-btn) {
+	background: rgba(239, 68, 68, 0.18) !important;
+	background-image: none !important;
+	border-color: rgba(248, 113, 113, 0.55) !important;
+	color: var(--ms-danger) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #autoSupportOverlay .as-search {
+	background: rgba(255, 255, 255, 0.09) !important;
+	border: 1px solid var(--ms-line) !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #autoSupportOverlay .as-switch span {
+	background: rgba(255, 255, 255, 0.22) !important;
+	border: 1px solid rgba(255, 255, 255, 0.36) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MobileUI #autoSupportOverlay .as-switch input:checked + span {
+	background: rgba(56, 189, 248, 0.58) !important;
+	border-color: var(--ms-accent) !important;
+}
+
+/* @BUCKET:BasicInfo */
+#ro-tm-root#ro-tm-root.ro-theme-minimal :is(#BasicInfoV4, #BasicInfoV0, #BasicInfoV1, #BasicInfoV3, #BasicInfoV5),
+#ro-tm-root#ro-tm-root.ro-theme-minimal :is(#BasicInfoV4, #BasicInfoV0, #BasicInfoV1, #BasicInfoV3, #BasicInfoV5) :is(.hud-card, .topbar, .topbar button, .menu-toggles, .buttons, .toggle_btns, .svg-menu-btn, .buttons button, .svg-circle, .lvl-badge, .small, .small-header, .small-stats, .bottom-exp-bar) {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+	border-color: transparent !important;
+	box-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #BasicInfoV4 :is(.toggle_btns:hover, .toggle_btns:active, .toggle_btns.is-active, .buttons button:hover, .buttons button:active) .svg-circle {
+	background: transparent !important;
+	border-color: transparent !important;
+	box-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #BasicInfoV4 .hud-card { border: none !important; padding: 2px 4px !important; }
+#ro-tm-root#ro-tm-root.ro-theme-minimal #BasicInfoV4 .portrait-frame {
+	background: transparent !important;
+	border: 1.5px solid rgba(255, 255, 255, 0.56) !important;
+	box-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal :is(#BasicInfoV4, #BasicInfoV0, #BasicInfoV1, #BasicInfoV3, #BasicInfoV5) :is(.char-name, .char-job, .lvl-badge, .zeny-text, .weight-text, .bar-label, .bar-nums, .svg-label, .topbar button, .base-perc, .job-perc, .bottom-exp-perc, .small-header, .small-stats, span) {
+	color: #ffffff !important;
+	text-shadow: var(--ms-halo) !important;
+	font-weight: 800 !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #BasicInfoV4 :is(.char-job, .lvl-badge) { color: var(--ms-accent-bright) !important; }
+#ro-tm-root#ro-tm-root.ro-theme-minimal #BasicInfoV4 :is(.hp-track, .sp-track, .bottom-exp-track) {
+	background: rgba(0, 0, 0, 0.45) !important;
+	border: 1px solid rgba(255, 255, 255, 0.34) !important;
+	box-shadow: none !important;
+}
+/* Pure vector black outline on filled SVGs — ZERO GPU filter pass! */
+#ro-tm-root#ro-tm-root.ro-theme-minimal #BasicInfoV4 .svg-circle svg {
+	fill: #ffffff !important;
+	color: #ffffff !important;
+	stroke: rgba(0, 0, 0, 0.85);
+	stroke-width: 1.3px;
+	paint-order: stroke fill;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #BasicInfoV4 :is(.svg-menu-btn.is-active, .toggle_btns.is-active, .buttons button:active) .svg-circle svg {
+	fill: var(--ms-accent) !important;
+	color: var(--ms-accent) !important;
+}
+
+/* @BUCKET:ChatBox */
+#ro-tm-root#ro-tm-root.ro-theme-minimal #chatbox,
+#ro-tm-root#ro-tm-root.ro-theme-minimal #chatbox :is(.header, .header .tab div, .header .tab div:hover, .header .tab div.on, .chat-function button, .chat-function button:hover, .body, .contentwrapper, .battlemode, .battlemode .bmtoggle, .input, .input .wrapper, .input .filter, .input .username, .input .list, .input .size, .input .message, .mobile-collapse-btn, .mobile-send, .mobile-chat-bubble),
+#ro-tm-root#ro-tm-root.ro-theme-minimal #chatbox.is-mobile :is(.body, .input, .input .wrapper, .input .mobile-send, .mobile-collapse-btn, .mobile-send, .mobile-chat-bubble),
+#ro-tm-root#ro-tm-root.ro-theme-minimal #chatbox.is-mobile.mobile-collapsed :is(.body, .battlemode),
+#ro-tm-root#ro-tm-root.ro-theme-minimal #chatbox.is-mobile.mobile-bubble-only .mobile-chat-bubble {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+	border-color: transparent !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+	text-shadow: var(--ms-halo) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #chatbox .header .tab div { color: rgba(255, 255, 255, 0.74) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #chatbox .header :is(.tab div.on, .tab.on div) {
+	color: var(--ms-accent-bright) !important;
+	border-bottom: 2px solid var(--ms-accent) !important;
+	border-radius: 0 !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #chatbox .content { text-shadow: var(--ms-halo) !important; font-weight: 700 !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #chatbox .input,
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #chatbox.is-mobile .input { border-bottom: 1px solid rgba(255, 255, 255, 0.36) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #chatbox .input .message[placeholder]:empty::before,
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #chatbox .input input::placeholder {
+	color: rgba(255, 255, 255, 0.72) !important;
+	text-shadow: var(--ms-halo) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #chatbox.is-mobile :is(.mobile-collapse-btn, .mobile-send, .mobile-chat-bubble) {
+	border: 1px solid rgba(255, 255, 255, 0.36) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #chatbox .chat-function button.pub-btn {
+	border: 1px solid rgba(56, 189, 248, 0.60) !important;
+	color: var(--ms-accent-bright) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #chatbox.is-mobile.mobile-collapsed .battlemode .mobile-pub-btn {
+	background: transparent !important;
+	border: none !important;
+	border-left: 1px solid rgba(255, 255, 255, 0.28) !important;
+	color: var(--ms-accent-bright) !important;
+	text-shadow: var(--ms-halo) !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #chatbox :is(.chat-function button, .mobile-chat-bubble) svg {
+	color: #ffffff !important;
+}
+
+/* @BUCKET:MiniMap */
+#ro-tm-root#ro-tm-root.ro-theme-minimal :is(#MiniMapV2, #minimap) :is(.map-top-bar, .mini-btn, .overlay-btn, .castle-btn),
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MiniMapV2.is-minimized .mini-btn,
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MiniMapV2 :is(.castle-btn.is-active, .mini-btn:active, .overlay-btn:active) {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+	border: none !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+	text-shadow: var(--ms-halo) !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MiniMapV2 :is(.map-name, .map-sep) { color: #ffffff !important; text-shadow: var(--ms-halo) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #MiniMapV2 :is(.coordinates, .castle-btn.is-active) { color: var(--ms-accent-bright) !important; text-shadow: var(--ms-halo) !important; }
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MiniMapV2 .map-wrapper {
+	background: rgba(6, 12, 22, 0.45) !important;
+	border: 1px solid rgba(255, 255, 255, 0.42) !important;
+	box-shadow: none !important;
+}
+
+/* @BUCKET:ShortCut */
+#ro-tm-root#ro-tm-root.ro-theme-minimal #ShortCut,
+#ro-tm-root#ro-tm-root.ro-theme-minimal #ShortCut.modern-shortcut,
+#ro-tm-root#ro-tm-root.ro-theme-minimal #ShortCut :is(.close, .resize, .row .index) {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+	border-color: transparent !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+	text-shadow: var(--ms-halo) !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #ShortCut .row .container {
+	background: transparent !important;
+	background-color: transparent !important;
+	border: 1px solid rgba(255, 255, 255, 0.38) !important;
+	box-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #ShortCut .row .container:is(:hover, :active) { border-color: var(--ms-accent) !important; }
+#ro-tm-root#ro-tm-root.ro-theme-minimal #ShortCut .icon .amount { color: #ffffff !important; text-shadow: var(--ms-halo) !important; }
+
+/* @BUCKET:HUD_TINY */
+#ro-tm-root#ro-tm-root.ro-theme-minimal #CashShopIcon .cashshop-icon,
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #CashShopIcon .cashshop-icon:hover {
+	background-color: transparent !important;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='%23000000' stroke-width='4.2'%3E%3Cpath d='M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z'/%3E%3Cline x1='3' y1='6' x2='21' y2='6'/%3E%3Cpath d='M16 10a4 4 0 0 1-8 0'/%3E%3C/g%3E%3Cg stroke='%23ffffff' stroke-width='2.1'%3E%3Cpath d='M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z'/%3E%3Cline x1='3' y1='6' x2='21' y2='6'/%3E%3Cpath d='M16 10a4 4 0 0 1-8 0'/%3E%3C/g%3E%3C/svg%3E") !important;
+	border: none !important;
+	box-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #RodexIcon .rodex-icon {
+	background: transparent !important;
+	background-image: none !important;
+	border: none !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #PCGoldTimer .container {
+	background: transparent !important;
+	background-image: none !important;
+	border: none !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #PCGoldTimer .mileage-coin {
+	background: transparent !important;
+	border: 1.5px solid var(--ms-accent) !important;
+	color: var(--ms-accent-bright) !important;
+	box-shadow: none !important;
+	text-shadow: var(--ms-halo) !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #PCGoldTimer .total-points-value { color: var(--ms-accent-bright) !important; text-shadow: var(--ms-halo) !important; }
+#ro-tm-root#ro-tm-root.ro-theme-minimal #PCGoldTimer .timer-text-value { color: #ffffff !important; text-shadow: var(--ms-halo) !important; }
+#ro-tm-root#ro-tm-root.ro-theme-minimal #FPS,
+#ro-tm-root#ro-tm-root.ro-theme-minimal #FPS .titlebar {
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #FPS .fps-main { color: var(--ms-green) !important; text-shadow: var(--ms-halo) !important; }
+#ro-tm-root#ro-tm-root.ro-theme-minimal #FPS :is(.fps-unit, .fps-low, #fpsLowCounter) { color: #ffffff !important; text-shadow: var(--ms-halo) !important; }
+#ro-tm-root#ro-tm-root.ro-theme-minimal #StatusIcons .state {
+	background: transparent !important;
+	border: 1px solid rgba(255, 255, 255, 0.34) !important;
+	box-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #StatusIcons .state .short-time {
+	background: transparent !important;
+	color: #ffffff !important;
+	text-shadow: var(--ms-halo) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #StatusIcons .state .description {
+	background: var(--ms-veil) !important;
+	border: 1px solid var(--ms-line) !important;
+	color: #ffffff !important;
+	box-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #ItemObtain { background: transparent !important; border: none !important; box-shadow: none !important; }
+#ro-tm-root#ro-tm-root.ro-theme-minimal #ItemObtain .content { color: #ffffff !important; text-shadow: var(--ms-halo) !important; }
+#ro-tm-root#ro-tm-root.ro-theme-minimal #PartyMemberExternal {
+	background: transparent !important;
+	border: none !important;
+	border-left: 2.5px solid #4ade80 !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #PartyMemberExternal :is(.close-mini, .job-icon-container) {
+	background: transparent !important;
+	border-color: rgba(255, 255, 255, 0.36) !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #PartyMemberExternal :is(.name, .hp-text) { color: #ffffff !important; text-shadow: var(--ms-halo) !important; }
+#ro-tm-root#ro-tm-root.ro-theme-minimal #PartyMemberExternal .hp-bar-container {
+	background: rgba(0, 0, 0, 0.45) !important;
+	border: 1px solid rgba(255, 255, 255, 0.34) !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #QuestWindow .quest-window-ul .quest-window-li {
+	background: transparent !important;
+	border: none !important;
+	border-left: 2px solid var(--ms-accent) !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal #QuestWindow .quest-window-ul .quest-window-li * { color: #ffffff !important; text-shadow: var(--ms-halo) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #QuestWindow .quest-window-ul .quest-window-li .quest-window-li-title { color: var(--ms-accent-bright) !important; }
+#ro-tm-root#ro-tm-root.ro-theme-minimal #Announce .announce-track { background: transparent !important; }
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MapName .mapsubtitle { color: var(--ms-accent-bright) !important; text-shadow: var(--ms-halo) !important; }
+#ro-tm-root#ro-tm-root.ro-theme-minimal #MapName .maptitle { color: #ffffff !important; text-shadow: var(--ms-halo) !important; }
+#ro-tm-root#ro-tm-root.ro-theme-minimal :is(.EntityRoom, .EntitySignboard) {
+	background: transparent !important;
+	background-image: none !important;
+	border: none !important;
+	box-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal .EntityRoom button::after { display: none !important; }
+#ro-tm-root#ro-tm-root.ro-theme-minimal .EntityRoom .title,
+#ro-tm-root#ro-tm-root.ro-theme-minimal .EntitySignboard button .title {
+	color: #ffffff !important;
+	text-shadow: var(--ms-halo) !important;
+	font-weight: 800 !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal :is(.skill-name, .skill-description) {
+	background: var(--ms-veil) !important;
+	border: 1px solid var(--ms-line) !important;
+	color: #ffffff !important;
+	box-shadow: none !important;
+}
+
+/* @BUCKET:TIER3_BMP */
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal > * {
+	border: 1px solid var(--ms-line) !important;
+	box-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #Refine .titlebar {
+	background: var(--ms-veil) !important;
+	border-bottom: 1px solid var(--ms-line) !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal .overlay {
+	background: rgba(6, 12, 22, 0.90) !important;
+	border: 1px solid var(--ms-line) !important;
+	color: #ffffff !important;
+}
+
+/* @BUCKET:TIER2_GENERIC */
+#ro-tm-root#ro-tm-root.ro-theme-minimal > * *:not(:where(img, canvas, video, svg, svg *, ui-image, [style*="url("], .icon, .img, .collection, .item-icon, .item-left-img, .npc-item-icon, .expanded_currency_icon, .result-item, .apSlotIcon, .pickerCardIcon, .ahPickIcon, .apPickIcon, .FButton, .job-icon, .crown, .emblem_container, .clan_illust, .base_pet_illust, .target_pet_illust, .quest-item-icon-image, .quest-item-display-image, .quest-icon, .npc-sprite, .tab-sprite, .mail-image, .hp-fill, .sp-fill, .hp_bar, .sp_bar, .ws-hp-fill, .ws-sp-fill, .targetHudHpFill, .bar-fill, .vital-fill, .base-fill, .job-fill, .bottom-exp-fill, .installer-progress-fill, .timer_bar_fill, .hp-bar-container > *, .bexp > div, .jexp > div, .ap_bar, .cooldown-overlay, .range-slider, .ahSlider, input[type="range"], .title-dot, .ws-title-dot, .pf-title-dot, .pickerTitleDot, .ahBadgeDot, .radarLootDot, .fps-dot, .server-dot, .cached-dot, .online-icon, .hint-dot, .radio-dot, .banner-dot, .switch-track, .colorCol, .grade-badge, .grade, .new_item, .switch1, .switch2, .map-view, .section, .navigation-route-cell, .start-marker, .end-marker)) {
+	background-color: transparent !important;
+	background-image: none !important;
+	box-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal > *,
+#ro-tm-root#ro-tm-root.ro-theme-minimal > * *:not(:where(svg, svg *, .hp-fill, .sp-fill, .ws-hp-fill, .ws-sp-fill, .grade-badge)) {
+	color: #ffffff !important;
+	text-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root.ro-theme-minimal :is(.titlebar, .footer, .head, .bottom, ui-button, .btn, .btn2, .numReset) {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+	text-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal > * {
+	background: var(--ms-veil) !important;
+	background-color: var(--ms-veil) !important;
+	background-image: none !important;
+	border: 1px solid var(--ms-line) !important;
+	border-radius: 10px !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal span:is([style*="color:#000000"], [style*="color: #000000"], [style*="color: rgb(0, 0, 0)"]) { color: #f8fafc !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal span:is([style*="color:#000088"], [style*="color:#0000FF"], [style*="color:#0000ff"], [style*="color: rgb(0, 0, 136)"], [style*="color: rgb(0, 0, 255)"]) { color: #93c5fd !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal :is(.titlebar, .head, .top, .header, .menu-header, .whisper-header, .info-header, .quest-top-panel) {
+	border-bottom: 1px solid var(--ms-line) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal :is(.footer, .bottom, .menu-footer, .modern-footer, .whisper-footer, .buttonscontainer, .quest-info-bottom-panel) {
+	border-top: 1px solid var(--ms-line) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal :is(button, ui-button, .btn, .ui-btn, .menu-btn, .tool-btn, .tab-button, .tab-btn, .pf-tab, .preset-btn, .theme-opt-btn, .escape-theme-btn, .action-btn, .chip-btn, .footer-btn, .receive-btn, .row-pill-btn, .row-mini-btn, .filter-btn, .skin-option, .quest-menu-item, .quest-item, .setting-card, .preset-bar, .audio-card, .balance-card, .ws-stat-card, .slot-container, .item, .box, .mail-item, .major-tab, .minor-tab, .customize, .gp-card) {
+	border-color: var(--ms-line) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal :is(input[type="text"], input[type="password"], input[type="number"], input[type="search"], select, textarea, .search-input, .inv-search-input, .user, .pass, .message) {
+	background-color: rgba(255, 255, 255, 0.09) !important;
+	border: 1px solid var(--ms-line) !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal select option { background: #0b1628 !important; color: #ffffff !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal :is(input[type="range"], .range-slider) { background: rgba(255, 255, 255, 0.24) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal :is(input[type="range"], .range-slider)::-webkit-slider-thumb { background: #38bdf8 !important; border: 1.5px solid #ffffff !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal :is(.ws-bar-track, .bar-bg, .vital-track, .hp-bar-container, .installer-progress-track, .timer_bar_bg) {
+	background: rgba(0, 0, 0, 0.48) !important;
+	border: 1px solid rgba(255, 255, 255, 0.28) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal :is(.active, .is-active, .selected, .is-selected, .selectedtab, .on, .checked, .is-checked, .btn-primary, .btn-gold, .btn_ok, .btn_play, .btn_save, .btn_install, .connect, .send, .make, .btn-spin, .ws-btn-apply, .apply, .done-btn):not(:where(.tab-content, .content, .group-container, .pane, .panel, .page, tr, .bsb_overlay, .mat_overlay)) {
+	border-color: var(--ms-accent) !important;
+	color: var(--ms-accent-bright) !important;
+	background-color: rgba(56, 189, 248, 0.16) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal :is(.preset-label, .section-heading, .value-badge, .setting-hint, .text-accent, .rank-label, .title-text, .header-title, .pf-title-text, .ws-stat-bonus, .lvl-pill, .job-pill) {
+	color: var(--ms-accent-bright) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal :is(.btn-danger, .exit, .btn_disband, .delete, .btn-delete) {
+	border-color: rgba(248, 113, 113, 0.46) !important;
+	color: var(--ms-danger) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal :is(.btn-danger *, .exit *) { color: var(--ms-danger) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal .switch-track { background-color: rgba(255, 255, 255, 0.22) !important; border: 1px solid rgba(255, 255, 255, 0.36) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal .switch input:checked + .switch-track { background-color: rgba(56, 189, 248, 0.58) !important; border-color: var(--ms-accent) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal .switch input:checked + .switch-track::after { background: #ffffff !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal :is(.overlay, .shortcut-tooltip) {
+	background: rgba(6, 12, 22, 0.90) !important;
+	border: 1px solid var(--ms-line) !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal .ui-btn {
+	background: transparent !important;
+	background-image: none !important;
+	border: 1px solid var(--ms-line) !important;
+	color: #ffffff !important;
+	box-shadow: none !important;
+	text-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal .ui-btn:hover {
+	border-color: var(--ms-accent) !important;
+	color: var(--ms-accent-bright) !important;
+	background-color: rgba(56, 189, 248, 0.16) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal :is(#CardIllustration, #PetInformations) .content { background-color: transparent !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #ChatRoomCreate .titlebar .close {
+	width: 18px !important;
+	height: 16px !important;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid var(--ms-line) !important;
+	border-radius: 4px;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #ChatRoomCreate .titlebar .close::after { content: '×'; font-size: 12px; font-weight: 800; line-height: 1; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #ChatRoomCreate .footer .btn {
+	width: auto !important;
+	min-width: 52px;
+	padding: 0 10px;
+	border: 1px solid var(--ms-line) !important;
+	border-radius: 6px;
+	font-size: 11px;
+	font-weight: 800;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #ChatRoomCreate .footer .ok {
+	border-color: var(--ms-accent) !important;
+	background: rgba(56, 189, 248, 0.20) !important;
+	color: var(--ms-accent-bright) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #ChatRoomCreate .footer .ok::after { content: 'OK'; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #ChatRoomCreate .footer .cancel::after { content: 'Cancel'; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #Guild .titlebar::before,
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #Guild .content.members tr.pending .name .value::before,
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #ChatBoxSettings .filter-btn.on::before,
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #PartyHelper .ph-radio-group button.on .ph-radio-dot::after {
+	color: var(--ms-accent-bright) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #ChatBoxSettings .filter-btn.on::before,
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #PartyHelper .ph-radio-group button.on .ph-radio-dot::after {
+	background: var(--ms-accent) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal .Navigation.has-results .footer-navi-button::after { border-color: var(--ms-accent-bright) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal input[type="checkbox"]:not(:where(.switch input, .view_skill_info)) {
+	appearance: none !important;
+	-webkit-appearance: none !important;
+	width: 15px !important;
+	height: 15px !important;
+	min-width: 15px !important;
+	min-height: 15px !important;
+	border-radius: 4px !important;
+	background: rgba(255, 255, 255, 0.08) !important;
+	border: 1.5px solid var(--ms-line-strong) !important;
+	vertical-align: middle;
+	position: relative;
+	cursor: pointer;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal input[type="checkbox"]:not(:where(.switch input, .view_skill_info)):checked {
+	background: rgba(56, 189, 248, 0.45) !important;
+	border-color: var(--ms-accent) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal input[type="checkbox"]:not(:where(.switch input, .view_skill_info)):checked::after {
+	content: '✓';
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #ffffff;
+	font-size: 11px;
+	font-weight: 900;
+	line-height: 1;
+}
+
+/* @BUCKET:SUBSHELL_OVERRIDES */
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal > :is(#WinLogin, #CharSelectV4, #charcreate_v4, #intro, #ContextMenu, #NpcStore, #vending, #Rodex, #ReadRodex, #WriteRodex, .ItemInfo, .ItemCompare) {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+	border: none !important;
+	box-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal :is(#WinLogin .login-card, #WinLogin .login-utils, #CharSelectV4 .charinfo, #CharSelectV4 .cs-brand-pill, #charcreate_v4 #hair_setting, #charcreate_v4 #char_name, #intro .installer-card, #intro .settings-content, #intro .cached-pill, #intro .btn_settings, #ContextMenu .menu, #NpcStore .InputWindow, #NpcStore .OutputWindow, #NpcStore .AvailableItemsWindow, #NpcStore .PurchaseResult, #vending .InputWindow, #vending .OutputWindow, #Rodex .body, #ReadRodex .body, #WriteRodex .body, .ItemInfo .container, .ItemCompare .container) {
+	background: var(--ms-veil) !important;
+	background-color: var(--ms-veil) !important;
+	background-image: none !important;
+	border: 1px solid var(--ms-line) !important;
+	border-radius: 10px !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #WriteRodex .body .titlebar::before { background: var(--ms-accent) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #WriteRodex .body .titlebar::after { color: var(--ms-accent-bright) !important; text-shadow: none !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #CashShop .panel-cart .panel-cart-charging-view .view-cash-point span::after { color: var(--ms-accent-bright) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #CharSelectV4 .btn.cancel { background: var(--ms-veil) !important; border: 1px solid var(--ms-line) !important; color: #ffffff !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #CharSelectV4 :is(.btn.ok, .btn-dossier-create, .btn-stage-create) { background: rgba(56, 189, 248, 0.22) !important; border: 1.5px solid var(--ms-accent) !important; color: #ffffff !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #CharSelectV4 :is(.btn.delete, .btn.finaldelete) { background: rgba(239, 68, 68, 0.16) !important; border: 1px solid rgba(248, 113, 113, 0.50) !important; color: var(--ms-danger) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #CharSelectV4 .btn.canceldelete { background: rgba(56, 189, 248, 0.14) !important; border: 1px solid var(--ms-accent) !important; color: var(--ms-accent-bright) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #intro .overlay { background: rgba(4, 9, 18, 0.72) !important; border: none !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #intro .settings-content { background: rgba(6, 12, 22, 0.90) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #intro .settings-content :is(button.clean, button.btn_add, button.btn_delete) { background: rgba(255, 255, 255, 0.09) !important; border: 1px solid var(--ms-line) !important; color: #ffffff !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #intro :is(.btn_save, .btn_play, .btn_install) { background: rgba(56, 189, 248, 0.22) !important; border: 1.5px solid var(--ms-accent) !important; color: #ffffff !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #intro .settings-content input[type="checkbox"] {
+	appearance: none !important;
+	-webkit-appearance: none !important;
+	width: 15px !important;
+	height: 15px !important;
+	border-radius: 4px !important;
+	background: rgba(255, 255, 255, 0.08) !important;
+	border: 1.5px solid var(--ms-line-strong) !important;
+	vertical-align: middle;
+	position: relative;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #intro .settings-content input[type="checkbox"]:checked {
+	background: rgba(56, 189, 248, 0.45) !important;
+	border-color: var(--ms-accent) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #intro .settings-content input[type="checkbox"]:checked::after {
+	content: '✓';
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #ffffff;
+	font-size: 11px;
+	font-weight: 900;
+}
+
+/* @BUCKET:SkillListV2 */
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #SkillListV2 :is(.titlebar, .footer) {
+	background: rgba(6, 12, 22, 0.55) !important;
+	background-image: none !important;
+	border-color: var(--ms-line) !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #SkillListV2 .footer .skpoints_count { color: var(--ms-accent-bright) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #SkillListV2 .titlebar .right .base,
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #SkillListV2 .footer :is(.btn, .apply, .reset, .extend) {
+	background: rgba(255, 255, 255, 0.08) !important;
+	background-image: none !important;
+	border: 1px solid var(--ms-line) !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #SkillListV2 .footer .apply { background: rgba(56, 189, 248, 0.18) !important; border-color: var(--ms-accent) !important; color: var(--ms-accent-bright) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #SkillListV2 .footer .reset { background: rgba(239, 68, 68, 0.16) !important; border-color: rgba(248, 113, 113, 0.50) !important; color: var(--ms-danger) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #SkillListV2 .view_skill_info { background: rgba(255, 255, 255, 0.10) !important; border: 1px solid var(--ms-line-strong) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #SkillListV2 .view_skill_info:checked::after { color: var(--ms-accent-bright) !important; }
+
+/* @BUCKET:PincodeWindow */
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #Pincodewindow { background: rgba(6, 12, 22, 0.88) !important; border: 1px solid var(--ms-line) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #Pincodewindow .titlebar { background: rgba(255, 255, 255, 0.05) !important; border-bottom: 1px solid var(--ms-line) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #Pincodewindow .panel { background: transparent !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #Pincodewindow .panel :is(.btn, .numReset, .btn2) {
+	background: rgba(255, 255, 255, 0.08) !important;
+	background-image: none !important;
+	border: 1px solid var(--ms-line) !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #Pincodewindow .panel .btn:is(:active, :hover),
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #Pincodewindow .panel .btn2:is(.ok, .verify, .next) {
+	background: rgba(56, 189, 248, 0.22) !important;
+	border-color: var(--ms-accent) !important;
+	color: var(--ms-accent-bright) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #Pincodewindow .panel .btn2.cancel,
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #Pincodewindow .panel .numReset:hover {
+	border-color: rgba(248, 113, 113, 0.50) !important;
+	color: var(--ms-danger) !important;
+}
+
+/* @BUCKET:GuildCompanion */
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #GuildCompanion .win { background: rgba(6, 12, 22, 0.88) !important; border: 1px solid var(--ms-line) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #GuildCompanion .titlebar { background: rgba(255, 255, 255, 0.05) !important; border-bottom: 1px solid var(--ms-line) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #GuildCompanion :is(.btn_create, .btn_ok) { background: rgba(56, 189, 248, 0.22) !important; border: 1px solid var(--ms-accent) !important; color: var(--ms-accent-bright) !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #GuildCompanion :is(.btn_close, .btn_cancel) { background: rgba(255, 255, 255, 0.08) !important; border: 1px solid var(--ms-line-strong) !important; color: #ffffff !important; }
+
+/* @BUCKET:WorldMap */
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #WorldMap .titlebar {
+	background: rgba(6, 12, 22, 0.90) !important;
+	background-image: none !important;
+	border-bottom: 1px solid var(--ms-line) !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #WorldMap .wm-zoom-group {
+	background: rgba(255, 255, 255, 0.08) !important;
+	border: 1px solid var(--ms-line) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #WorldMap .wm-zoom-btn {
+	background: transparent !important;
+	border: 1px solid rgba(255, 255, 255, 0.22) !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #WorldMap .wm-zoom-btn:is(:hover, :active) {
+	background: rgba(56, 189, 248, 0.24) !important;
+	border-color: var(--ms-accent) !important;
+	color: var(--ms-accent-bright) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #WorldMap .wm-zoom-label,
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #WorldMap .titlebar span { color: #ffffff !important; }
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #WorldMap .titlebar :is(.showlvl, .togglemaps, .close) {
+	background-color: rgba(255, 255, 255, 0.08) !important;
+	border: 1px solid var(--ms-line) !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #WorldMap #map-tooltip {
+	background: rgba(6, 12, 22, 0.92) !important;
+	border: 1px solid var(--ms-line) !important;
+	color: #ffffff !important;
+}
+
+/* @BUCKET:CashShop */
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #CashShop {
+	background: var(--ms-veil) !important;
+	background-color: var(--ms-veil) !important;
+	background-image: none !important;
+	border: 1px solid var(--ms-line) !important;
+	border-radius: 10px !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #CashShop :is(.titlebar, .panel-cart, .panel-cart-header, .panel-cart-footer, .panel-cart-body, .panel-menu button.tab, .panel-pagination button, .cashshop-search-btn, .panel-cart-charge-btn, .mobile-cart-toggle, .mobile-cart-badge, .item-counter) {
+	background: transparent !important;
+	background-color: transparent !important;
+	background-image: none !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+	border-color: var(--ms-line) !important;
+	text-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #CashShop .panel-content .panel-items .item,
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #CashShop ul.items .item {
+	background: rgba(255, 255, 255, 0.05) !important;
+	background-color: rgba(255, 255, 255, 0.05) !important;
+	background-image: none !important;
+	border: 1px solid var(--ms-line) !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #CashShop :is(.panel-content .panel-menu button.tab, .panel-pagination button, .cashshop-search-btn, .panel-cart-charge-btn, .mobile-cart-toggle) {
+	background: rgba(255, 255, 255, 0.08) !important;
+	border: 1px solid var(--ms-line) !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #CashShop :is(.panel-content .panel-menu button.tab.active, .mobile-cart-toggle.is-active, .panel-content .panel-items .item .lower-con .purchase-btn-container .add-to-cart, .panel-content .panel-items .item .lower-con .purchase-btn-container .purchase-btn, .panel-cart .panel-cart-footer .cart-footer-action button, #purchase-btn) {
+	background: rgba(56, 189, 248, 0.22) !important;
+	background-color: rgba(56, 189, 248, 0.22) !important;
+	background-image: none !important;
+	border: 1px solid var(--ms-accent) !important;
+	color: var(--ms-accent-bright) !important;
+	box-shadow: none !important;
+	text-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #CashShop :is(.titlebar .text, .item-name, .item-desc-top, .panel-pagination span, .panel-cart-header-title, .view-cash-point, .item-cnt, .panel-cart-footer td) {
+	color: #ffffff !important;
+	text-shadow: none !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #CashShop :is(#panel-items .item-desc-price, #cart-list .item-desc-price, .total-price, .view-cash-point span::after, .panel-cart-header-title) {
+	color: var(--ms-accent-bright) !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #CashShop :is(.cashshop-search, .use-free-points) {
+	background: rgba(255, 255, 255, 0.09) !important;
+	border: 1px solid var(--ms-line) !important;
+	color: #ffffff !important;
+}
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #CashShop .titlebar .base.close,
+#ro-tm-root#ro-tm-root#ro-tm-root.ro-theme-minimal #CashShop #cart-list .items .item .delete-item {
+	background: rgba(239, 68, 68, 0.18) !important;
+	background-image: none !important;
+	border: 1px solid rgba(248, 113, 113, 0.55) !important;
+	color: var(--ms-danger) !important;
+}

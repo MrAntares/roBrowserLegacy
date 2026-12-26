@@ -1,20 +1,53 @@
 :host {
-	width: 43px;
-	height: 45px;
-	right: 145px;
-	top: 17px;
+	width: 36px;
+	height: 36px;
+	right: 158px;
+	top: 26px;
+	z-index: 46;
 }
 
 #CashShopIcon {
 	position: absolute;
-	width: 43px;
-	height: 45px;
+	width: 36px;
+	height: 36px;
 }
 
 #CashShopIcon .cashshop-icon {
-	width: 43px;
-	height: 45px;
-	border: none;
-	background-color: transparent;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border-radius: 8px;
+	background-color: rgba(240, 249, 255, 0.83) !important;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230369a1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z'/%3E%3Cline x1='3' y1='6' x2='21' y2='6'/%3E%3Cpath d='M16 10a4 4 0 0 1-8 0'/%3E%3C/svg%3E") !important;
 	background-repeat: no-repeat;
+	background-position: center;
+	background-size: 19px 19px;
+	border: 1.5px solid rgba(56, 189, 248, 0.78);
+	touch-action: none;
+	cursor: grab;
+	box-shadow: 0 3px 10px rgba(8, 47, 73, 0.18);
+	cursor: pointer;
+	transition: all 0.15s ease;
 }
+
+#CashShopIcon .cashshop-icon:hover {
+	background-color: #0284c7 !important;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z'/%3E%3Cline x1='3' y1='6' x2='21' y2='6'/%3E%3Cpath d='M16 10a4 4 0 0 1-8 0'/%3E%3C/svg%3E") !important;
+	border-color: #38bdf8;
+	transform: translateY(-1px);
+}
+
+/* [v6.8.1] Safari Upper-Right Safe-Area & Touch Target Fix (Android untouched) */
+:host(.ro-safari) {
+	width: 40px;
+	height: 40px;
+	top: max(16px, calc(env(safe-area-inset-top, 0px) + 12px));
+	right: calc(max(16px, calc(env(safe-area-inset-right, 0px) + 14px)) + 150px);
+}
+#CashShopIcon.is-safari,
+#CashShopIcon.is-safari .cashshop-icon {
+	width: 40px;
+	height: 40px;
+	-webkit-tap-highlight-color: transparent;
+}
+

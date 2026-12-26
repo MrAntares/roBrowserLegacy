@@ -13,55 +13,6 @@
 			</div>
 		</div>
 
-		<!-- About overlay -->
-		<div class="overlay about" style="display: none">
-			<div class="about-content">
-				<div class="emblem small-emblem">
-					<div class="emblem-ring"></div>
-					<span class="emblem-icon">&#x2694;&#xFE0F;</span>
-				</div>
-				<h1 class="about-title">roBrowserLegacy</h1>
-				<h2 class="about-subtitle">Open Source Ragnarok Online Web Client</h2>
-				<div class="ornament">
-					<div class="ornament-line"></div>
-					<div class="ornament-dot"></div>
-					<div class="ornament-diamond"></div>
-					<div class="ornament-dot"></div>
-					<div class="ornament-line"></div>
-				</div>
-				<table class="info">
-					<tr>
-						<td>Author:</td>
-						<td>Vincent Thibault</td>
-					</tr>
-					<tr>
-						<td>Site:</td>
-						<td><a href="http://www.robrowser.com/" target="_blank">robrowser.com</a></td>
-					</tr>
-					<tr>
-						<td>Source:</td>
-						<td>
-							<a href="https://github.com/MrAntares/roBrowserLegacy" target="_blank"
-								>github.com/MrAntares/roBrowserLegacy</a
-							>
-						</td>
-					</tr>
-				</table>
-				<div class="concept">
-					<p>
-						roBrowser is an open source project based on the game Ragnarok Online.<br />It's not affiliated
-						in any way with Gravity.
-					</p>
-					<p>
-						The concept is to reproduce the game using web technologies (HTML5, Javascript, WebGL) to bring
-						it to Web Browsers.
-					</p>
-					<p>Cross-platform: runs on Windows, Linux, macOS, and any device with WebGL support.</p>
-				</div>
-				<p class="about-hint">Click anywhere to close</p>
-			</div>
-		</div>
-
 		<!-- Settings overlay -->
 		<div class="overlay settings" style="display: none">
 			<div class="settings-content">
@@ -102,7 +53,21 @@
 						<td>
 							<label><input class="save" type="checkbox" /> Save Files</label>
 						</td>
-						<td><button class="clean">Clean cache</button> <span class="clean-status"></span></td>
+						<td><button type="button" class="clean">Clean cache</button> <span class="clean-status"></span></td>
+					</tr>
+					<tr>
+						<td>UI Theme</td>
+						<td>
+							<select class="ui_theme_select">
+								<option value="lightblue">Light Blue (Default)</option>
+								<option value="minimal">Minimal SVG (No Background)</option>
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<td colspan="2">
+							<label><input class="autostart" type="checkbox" /> Auto-start into Login when client files are cached</label>
+						</td>
 					</tr>
 				</table>
 
@@ -117,6 +82,11 @@
 						<td>Sound</td>
 						<td><input class="soundvol" type="range" value="50" max="100" min="0" step="25" /></td>
 						<td class="soundvol_result">50%</td>
+					</tr>
+					<tr>
+						<td colspan="3">
+							<label><input class="nomp3_setting" type="checkbox" /> No MP3 Mode (Disable BGM to save RAM / prevent Safari crashes)</label>
+						</td>
 					</tr>
 				</table>
 
@@ -148,27 +118,67 @@
 									<tbody class="servers"></tbody>
 								</table>
 							</div>
-							<button class="btn_add">+ Add Server</button>
+							<button type="button" class="btn_add">+ Add Server</button>
 							<div class="clear"></div>
 						</dd>
 					</dl>
 				</div>
 
-				<button class="btn_save">SAVE SETTINGS</button>
+				<button type="button" class="btn_save">SAVE SETTINGS</button>
 			</div>
 		</div>
 
-		<!-- Main UI elements -->
-		<button class="btn_about">ℹ</button>
-		<div class="ribbon"><span>UNOFFICIAL</span></div>
-		<div class="drop-zone">
-			<div class="drop-zone-icon">📂</div>
-			<div class="drop-zone-text"><strong>Drop GRF / data files here</strong><br />or click to browse</div>
-			<div class="msg"></div>
+		<!-- Compact Top-Left Cached Pill (replaces large center card once installed) -->
+		<div class="cached-pill" style="display: none">
+			<span class="cached-dot"></span>
+			<span class="cached-pill-text">Client Ready</span>
 		</div>
-		<input type="file" multiple="multiple" directory="" webkitDirectory="" />
-		<button class="btn_play">START NOW</button>
-		<button class="btn_settings">⚙</button>
-		<canvas width="800" height="600"></canvas>
+
+		<!-- Bottom-centered UI stack (sits below the MobileRAGNAPH banner) -->
+		<div class="intro-bottom-stack">
+			<!-- Safari Low-Memory / Anti-Crash Control Bar (Auto-shown on Safari) -->
+			<div class="safari-safe-card" style="display: none">
+				<div class="safari-safe-head">
+					<span class="safari-safe-title">🛡 Safari Low-Memory Mode</span>
+					<span class="safari-safe-badge">Anti-Crash Active</span>
+				</div>
+				<div class="safari-safe-chips">
+					<button type="button" class="safe-chip" data-safe-key="noVideo">Static UI (No Video)</button>
+					<button type="button" class="safe-chip" data-safe-key="veryLowGraphics">25% Ultra-Low</button>
+					<button type="button" class="safe-chip" data-safe-key="greyMap">Greymap</button>
+					<button type="button" class="safe-chip" data-safe-key="noMp3">No MP3 (BGM Off)</button>
+					<button type="button" class="safe-chip" data-safe-key="noSfx">No WAV SFX</button>
+					<button type="button" class="safe-chip" data-safe-key="noEffects">No Skill FX</button>
+				</div>
+			</div>
+			<div class="installer-panel">
+				<div class="installer-card" style="display: none">
+					<div class="installer-header">
+						<span class="installer-title">Client Installer</span>
+						<span class="installer-badge">Checking...</span>
+					</div>
+					<div class="installer-status">Checking cached client files...</div>
+					<div class="installer-progress" style="display: none">
+						<div class="installer-progress-track">
+							<div class="installer-progress-fill"></div>
+						</div>
+						<div class="installer-progress-meta">
+							<span class="installer-progress-file"></span>
+							<span class="installer-progress-stats"></span>
+						</div>
+					</div>
+					<div class="installer-actions">
+						<button type="button" class="btn_install">Download Client Files</button>
+						<button type="button" class="btn_cancel_install" style="display: none">Cancel</button>
+						<button type="button" class="btn_uninstall" style="display: none">Delete</button>
+					</div>
+				</div>
+			</div>
+
+			<button type="button" class="btn_play">START NOW</button>
+		</div>
+
+		<button type="button" class="btn_settings" aria-label="Settings">&#x2699;</button>
+		<canvas width="1280" height="720"></canvas>
 	</div>
 </div>

@@ -1,39 +1,37 @@
-<div id="MiniMapV2" class="MiniMapUI">
-	<canvas width="128" height="128"></canvas>
-	<div class="info_container">
-		<ui-button
-			class="object"
-			bg="minimap/i_object_1.bmp"
-			hover="minimap/i_object_2.bmp"
-			down="minimap/i_object_3.bmp"
-		></ui-button>
+<div id="MiniMapV2" class="MiniMapUI modern-minimap">
+	<!-- Compact Dark-Glass Header Pill: Town Info + Map Name | Coords + Collapse -->
+	<div class="map-top-bar">
+		<button class="object castle-btn" type="button" title="Toggle Town Info">
+			<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+				<path d="M3 21h18v-2h-1V9h-2v2h-2V7h-2V4l-2-2-2 2v3H8v4H6V9H4v10H3v2zm7-4v-4h4v4h-4z"/>
+			</svg>
+		</button>
+		<span class="map-name">Map</span>
+		<span class="map-sep">|</span>
 		<div class="coordinates">
-			<span class="coord x">0</span>
-			<span class="coord y">0</span>
+			<span class="coord x">0</span>, <span class="coord y">0</span>
 		</div>
-		<ui-button
-			class="plus"
-			bg="minimap/i_plus_1.bmp"
-			hover="minimap/i_plus_2.bmp"
-			down="minimap/i_plus_3.bmp"
-		></ui-button>
-		<ui-button
-			class="minus"
-			bg="minimap/i_minus_1.bmp"
-			hover="minimap/i_minus_2.bmp"
-			down="minimap/i_minus_3.bmp"
-		></ui-button>
-		<ui-button
-			class="mini"
-			bg="minimap/i_mini_1.bmp"
-			hover="minimap/i_mini_2.bmp"
-			down="minimap/i_mini_3.bmp"
-		></ui-button>
-		<ui-button
-			class="viewon"
-			bg="minimap/i_viewon_1.bmp"
-			hover="minimap/i_viewon_2.bmp"
-			down="minimap/i_viewon_3.bmp"
-		></ui-button>
+		<button class="mini mini-btn" type="button" title="Minimize Map">▾</button>
+	</div>
+
+	<!-- Rounded-Square Map Viewport with Overlaid Controls -->
+	<div class="map-wrapper">
+		<canvas width="128" height="128"></canvas>
+
+		<!-- Top-Right Expand (World Map) -->
+		<button class="viewon overlay-btn expand-btn" type="button" title="World Map">
+			<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+				<polyline points="15 3 21 3 21 9"></polyline>
+				<polyline points="9 21 3 21 3 15"></polyline>
+				<line x1="21" y1="3" x2="14" y2="10"></line>
+				<line x1="3" y1="21" x2="10" y2="14"></line>
+			</svg>
+		</button>
+
+		<!-- Bottom-Left Stacked Zoom Controls -->
+		<div class="zoom-stack">
+			<button class="plus overlay-btn" type="button" title="Zoom In">+</button>
+			<button class="minus overlay-btn" type="button" title="Zoom Out">−</button>
+		</div>
 	</div>
 </div>

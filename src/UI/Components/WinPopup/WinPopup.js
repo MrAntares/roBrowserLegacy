@@ -1,5 +1,5 @@
 /**
- * UI/Components/WinPopup/Winpopup.js
+ * UI/Components/WinPopup/WinPopup.js
  *
  * Popup windows
  *
@@ -8,7 +8,6 @@
  * @author Vincent Thibault
  */
 
-import Renderer from 'Renderer/Renderer.js';
 import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import 'UI/Elements/Elements.js';
@@ -24,14 +23,9 @@ WinPopup.render = () => htmlText;
 
 /**
  * Initialize popup
+ * Positioning & layering are handled cleanly by :host CSS across desktop/mobile viewports.
  */
-WinPopup.init = function init() {
-	Object.assign(this._host.style, {
-		top: `${(Renderer.height - 120) / 1.5 - 120}px`,
-		left: `${(Renderer.width - 280) / 2.0}px`,
-		zIndex: '100'
-	});
-};
+WinPopup.init = function init() {};
 
 WinPopup.needFocus = true;
 WinPopup.mouseMode = GUIComponent.MouseMode.FREEZE;

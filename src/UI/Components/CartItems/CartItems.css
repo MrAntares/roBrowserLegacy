@@ -1,147 +1,219 @@
 :host {
 	top: 100px;
 	left: 100px;
+	height: auto !important;
 }
 
 #cartitems {
 	position: relative;
-}
-#cartitems table {
-	border-spacing: 0px;
-	display: inline-block;
+	width: 100%;
+	background-color: rgba(224, 242, 254, 0.82) !important;
+	background-image: none !important;
+	border: 1px solid rgba(14, 165, 233, 0.34);
+	border-radius: 14px;
+	box-shadow: 0 8px 24px rgba(8, 47, 73, 0.15);
+	color: #082f49;
+	font-family: 'Inter', 'Segoe UI', sans-serif;
+	font-size: 12px;
+	overflow: visible;
+	box-sizing: border-box;
 }
 
+#cartitems table {
+	width: 100%;
+	border-spacing: 0px;
+	border-collapse: collapse;
+	display: table;
+}
+
+/* 1. Dark-Glass Titlebar */
 #cartitems .titlebar {
 	width: 100%;
-	height: 17px;
-	background-color: white;
-	background-repeat: repeat-x;
-	border-radius: 3px 3px 0px 0px;
+	height: 32px;
+	background: rgba(224, 242, 254, 0.82) !important;
+	background-image: none !important;
+	border-bottom: 1px solid rgba(14, 165, 233, 0.28);
+	border-radius: 13px 13px 0 0;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 10px;
+	cursor: grab;
+	box-sizing: border-box;
 }
-#cartitems .titlebar .base {
-	width: 11px;
-	height: 11px;
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
-	vertical-align: middle;
-}
-#cartitems .titlebar .text {
-	text-shadow: 1px 1px white;
-	vertical-align: -2px;
-	white-space: nowrap;
-	/* chrome bug */
-	display: inline-block;
-	width: 32px;
-	height: 13px;
-	font-size: 11px;
-	font-weight: bold;
-}
+#cartitems .titlebar:active { cursor: grabbing; }
 
 #cartitems .titlebar .left {
-	margin-left: 3px;
-	float: left;
+	float: none;
+	margin: 0;
+	display: flex;
+	align-items: center;
 }
 #cartitems .titlebar .right {
-	float: right;
-	margin-right: 3px;
+	float: none;
+	margin: 0;
+	display: flex;
+	align-items: center;
+	gap: 5px;
 }
-#cartitems .titlebar .clear {
-	clear: both;
+#cartitems .titlebar .clear { display: none; }
+
+/* Hide legacy left-side dot button */
+#cartitems .titlebar .left .base {
+	display: none !important;
 }
 
-#cartitems .container {
-	padding-left: 40px;
-	border-right: 1px solid #ccc;
-	background: white;
+#cartitems .titlebar .text {
+	font-weight: 800;
+	font-size: 12px;
+	color: #0369a1;
+	text-shadow:none;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	white-space: nowrap;
+	width: auto;
+	height: auto;
+	vertical-align: middle;
 }
+
+#cartitems .titlebar .base.mini,
+#cartitems .titlebar .base.close {
+	appearance: none;
+	width: 21px;
+	height: 21px;
+	background: rgba(240, 249, 255, 0.83) !important;
+	background-image: none !important;
+	border: 1px solid rgba(14, 165, 233, 0.34);
+	border-radius: 6px;
+	color: #082f49;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	transition: all 0.15s ease;
+}
+#cartitems .titlebar .base.mini::after {
+	content: '−';
+	font-size: 13px;
+	font-weight: 800;
+	line-height: 1;
+}
+#cartitems .titlebar .base.close::after {
+	content: '×';
+	font-size: 14px;
+	font-weight: 800;
+	line-height: 1;
+}
+#cartitems .titlebar .base.mini:hover {
+	background: #0284c7 !important;
+	border-color: #38bdf8;
+	color: #ffffff;
+}
+#cartitems .titlebar .base.close:hover {
+	background: #ef4444 !important;
+	border-color: #f87171;
+	color: #ffffff;
+}
+
+/* Collapse titlebar border cleanly when minimized */
+#cartitems:has(.panel[style*="none"]) .titlebar {
+	border-bottom: none;
+	border-radius: 13px;
+}
+
+/* 2. Content Container */
+#cartitems .container {
+	padding: 6px;
+	border: none;
+	background: transparent !important;
+	box-sizing: border-box;
+}
+
 #cartitems .ff_bugfix {
 	position: relative;
 	width: 100%;
 	height: 100%;
-}
-#cartitems .hide {
-	height: 100%;
-	width: 13px;
-	position: absolute;
-	top: 0px;
-	right: 0px;
-	background-color: white;
-}
-#cartitems .content {
-	overflow: auto;
-	width: 100%;
-	height: 100%;
-	min-height: 65px;
-	background-color: transparent;
-	background-repeat: repeat;
-	background-attachment: local;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.26);
+	border-radius: 10px;
+	padding: 4px;
+	box-sizing: border-box;
 }
 
+/* Hide legacy white scrollbar cover */
+#cartitems .hide {
+	display: none !important;
+}
+
+#cartitems .content {
+	overflow-y: auto;
+	overflow-x: hidden;
+	width: 100% !important;
+	min-height: 68px;
+	background-color: transparent !important;
+	background-image: none !important;
+	box-sizing: border-box;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(14, 165, 233, 0.65) transparent;
+}
+#cartitems .content::-webkit-scrollbar { width: 5px !important; }
+#cartitems .content::-webkit-scrollbar-track,
+#cartitems .content::-webkit-scrollbar-button { display: none !important; background: transparent !important; }
+#cartitems .content::-webkit-scrollbar-thumb { background: rgba(14, 165, 233, 0.26) !important; border-radius: 3px; }
+
+/* 3. Dark-Glass Item Slots (32px total footprint to match JS resize math) */
 #cartitems .content .item {
 	display: block;
-	width: 24px;
-	height: 24px;
-	margin: 4px 4px 4px 4px;
+	width: 28px;
+	height: 28px;
+	margin: 2px;
 	position: relative;
 	float: left;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.30);
+	border-radius: 7px;
+	cursor: grab;
+	box-sizing: border-box;
+	box-shadow: inset 0 1px 2px rgba(8, 47, 73, 0.13);
+	transition: all 0.15s ease;
 }
+#cartitems .content .item:hover {
+	border-color: #0ea5e9;
+	background: rgba(224, 242, 254, 0.82);
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.35);
+}
+#cartitems .content .item:active { cursor: grabbing; }
+
 #cartitems .content .item .icon {
-	width: 24px;
-	height: 24px;
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	width: 22px;
+	height: 22px;
 	border: none;
 	background-color: transparent;
+	background-size: contain;
 	background-repeat: no-repeat;
-}
-#cartitems .overlay {
-	position: absolute;
-	display: none;
-	white-space: nowrap;
-	z-index: 900;
-	height: 13px;
-	padding: 5px;
-	background: rgba(0, 0, 0, 0.7);
-	color: white;
-	text-shadow: 1px 1px black;
-}
-#cartitems .overlay.grey {
-	color: #aaa;
-}
-#cartitems .content .item .amount {
-	position: relative;
-	bottom: 9px;
-	right: 0px;
-	text-align: right;
-	text-shadow: -1px -1px white;
+	background-position: center;
 }
 
-#cartitems .footer {
-	width: 100%;
-	height: 27px;
-	background-repeat: repeat-x;
-	background-color: transparent;
-	position: relative;
-	border-right: 1px solid #ccc;
-}
-#cartitems .footer button {
+#cartitems .content .item .amount {
 	position: absolute;
-	right: 0px;
-	bottom: 1px;
-	width: 13px;
-	height: 13px;
-	border: none;
-	background-repeat: no-repeat;
-	background-color: transparent;
-}
-#cartitems .footer .cnt {
-	position: absolute;
-	left: 10px;
-	bottom: 6px;
-}
-#cartitems .footer .wt {
-	position: absolute;
-	left: 80px;
-	bottom: 6px;
+	bottom: -2px;
+	right: -2px;
+	background: rgba(252, 254, 255, 0.84);
+	border: 1px solid rgba(14, 165, 233, 0.70);
+	border-radius: 4px;
+	padding: 0 3px;
+	font-size: 8.5px;
+	font-weight: 800;
+	line-height: 1.3;
+	color: #082f49;
+	text-shadow:none;
+	pointer-events: none;
+	z-index: 4;
 }
 
 #cartitems .content .item .grade {
@@ -150,7 +222,84 @@
 	height: 12px;
 	background-color: transparent;
 	background-repeat: no-repeat;
+	background-size: contain;
 	pointer-events: none;
-	z-index: 2;
-	top: 12px;
+	z-index: 3;
+	top: -2px;
+	left: -2px;
+}
+
+/* 4. Tooltip Overlay */
+#cartitems .overlay {
+	position: absolute;
+	display: none;
+	white-space: nowrap;
+	z-index: 900;
+	height: auto;
+	padding: 5px 9px;
+	background: rgba(8, 47, 73, 0.52);
+	border: 1px solid rgba(14, 165, 233, 0.60);
+	border-radius: 8px;
+	color: #082f49;
+	font-size: 11px;
+	font-weight: 600;
+	text-shadow:none;
+	box-shadow: 0 4px 14px rgba(8, 47, 73, 0.16);
+	pointer-events: none;
+}
+#cartitems .overlay.grey {
+	color: #3b6380;
+}
+
+/* 5. Dark-Glass Footer */
+#cartitems .footer {
+	width: 100%;
+	height: 30px;
+	background: rgba(224, 242, 254, 0.82) !important;
+	background-image: none !important;
+	border-top: 1px solid rgba(14, 165, 233, 0.28);
+	border-right: none;
+	border-radius: 0 0 13px 13px;
+	position: relative;
+	box-sizing: border-box;
+}
+
+#cartitems .footer .cnt,
+#cartitems .footer .wt {
+	position: absolute;
+	bottom: 7px;
+	font-size: 10.5px;
+	font-weight: 700;
+	color: rgba(8, 47, 73, 0.70);
+}
+#cartitems .footer .cnt { left: 10px; }
+#cartitems .footer .wt { left: 90px; }
+
+#cartitems .footer .ncnt,
+#cartitems .footer .nwt {
+	color: #0369a1;
+	font-weight: 800;
+	margin-left: 2px;
+}
+
+#cartitems .footer button.extend {
+	position: absolute;
+	right: 6px;
+	bottom: 5px;
+	width: 18px;
+	height: 18px;
+	border: none;
+	background: transparent !important;
+	background-image: none !important;
+	color: rgba(8, 47, 73, 0.62);
+	font-size: 14px;
+	line-height: 1;
+	cursor: se-resize;
+	padding: 0;
+}
+#cartitems .footer button.extend::after {
+	content: '⇲';
+}
+#cartitems .footer button.extend:hover {
+	color: #0369a1;
 }

@@ -149,11 +149,11 @@ class ScrollBar {
 
 		function setupStyles() {
 			const css = [
-				'.ro-custom-scrollbar { position: absolute; right: 0; top: 0; width: 13px; z-index: 100; display: flex; flex-direction: column; }',
-				'.ro-custom-scrollbar .btn-up { height: 12px; background-repeat: no-repeat; cursor: pointer; }',
-				'.ro-custom-scrollbar .btn-down { height: 13px; background-repeat: no-repeat; cursor: pointer; }',
-				'.ro-custom-scrollbar .track { flex: 1; background-repeat: repeat-y; position: relative; cursor: pointer; }',
-				'.ro-custom-scrollbar .thumb { position: absolute; top: 0; left: 0; width: 100%; min-height: 10px; cursor: pointer; border-color: transparent; border-style: solid; border-width: 4px 0; box-sizing: border-box; }'
+				'.ro-custom-scrollbar { position: absolute; right: 0; top: 0; width: 13px; z-index: 100; display: flex; flex-direction: column; touch-action: none; }',
+				'.ro-custom-scrollbar .btn-up { height: 12px; background-repeat: no-repeat; cursor: pointer; touch-action: none; }',
+				'.ro-custom-scrollbar .btn-down { height: 13px; background-repeat: no-repeat; cursor: pointer; touch-action: none; }',
+				'.ro-custom-scrollbar .track { flex: 1; background-repeat: repeat-y; position: relative; cursor: pointer; touch-action: none; }',
+				'.ro-custom-scrollbar .thumb { position: absolute; top: 0; left: 0; width: 100%; min-height: 10px; cursor: pointer; border-color: transparent; border-style: solid; border-width: 4px 0; box-sizing: border-box; touch-action: none; }'
 			].join('\n');
 
 			ScrollBar._cssText = css;
@@ -219,12 +219,14 @@ class ScrollBar {
 			element._roOriginalPaddingRight = parseInt(computedStyle.paddingRight) || 0;
 		}
 
+		element.classList.add('ro-scrollable');
 		element.style.overflowY = 'hidden';
 		element.style.boxSizing = 'border-box';
+		element.style.touchAction = 'pan-y';
 
 		// Build scrollbar DOM wrapper
 		const scrollbar = document.createElement('div');
-		scrollbar.className = `ro-custom-scrollbar skin-${skinName}`;
+		scrollbar.className = `ro-custom-scrollbar ro-scrollable skin-${skinName}`;
 		const upBtn = document.createElement('div');
 		upBtn.className = 'btn-up';
 		const track = document.createElement('div');
@@ -250,7 +252,7 @@ class ScrollBar {
 		scrollbar.appendChild(downBtn);
 		element.appendChild(scrollbar);
 
-		// Prevent clicks and interactions from passing through to the game world
+		// Prevent clicks and touch interactions from passing through to the game world or content drag-scroll
 		const stopEvents = [
 			'mousedown',
 			'mouseup',
@@ -260,6 +262,10 @@ class ScrollBar {
 			'pointerdown',
 			'pointerup',
 			'pointermove',
+			'touchstart',
+			'touchmove',
+			'touchend',
+			'touchcancel',
 			'wheel'
 		];
 		for (const evtName of stopEvents) {
@@ -343,7 +349,7 @@ class ScrollBar {
 
 			const maxScrollTop = sh - h;
 			const maxThumbTop = trackHeight - thumbHeight;
-			const thumbTop = (st / maxScrollTop) * maxThumbTop;
+			const thumbTop = maxScrollTop > 0 ? (st / maxScrollTop) * maxThumbTop : 0;
 
 			thumb.style.top = `${thumbTop}px`;
 		};
@@ -370,18 +376,59 @@ class ScrollBar {
 
 		// Sync the thumb on any scroll offset change, including programmatic
 		// scrollTop writes (keyboard navigation, auto-scroll-to-bottom, resets).
-		// An overflow:hidden element still fires 'scroll' when scrollTop changes,
-		// so this removes the up-to-300ms poller lag for driven scrolling.
-		// A skin change re-runs this body with a fresh updateThumb closure, so
-		// drop the previous handler before re-binding — otherwise a second
-		// listener tied to the now-detached wrapper would stack up. (The sibling
-		// wheel/button listeners bound to `element` below predate this and still
-		// leak this way on skin change; left as-is to keep the fix scoped.)
 		if (element._roScrollHandler) {
 			element.removeEventListener('scroll', element._roScrollHandler);
 		}
 		element._roScrollHandler = updateThumb;
 		element.addEventListener('scroll', updateThumb);
+
+		// Touch drag-to-scroll on scrollable content (cleaned up if skin changes)
+		if (element._roTouchStartHandler) {
+			element.removeEventListener('touchstart', element._roTouchStartHandler);
+			element.removeEventListener('touchmove', element._roTouchMoveHandler);
+			element.removeEventListener('touchend', element._roTouchEndHandler);
+			element.removeEventListener('touchcancel', element._roTouchEndHandler);
+		}
+
+		let touchStartY = 0;
+		let touchLastY = 0;
+		let isTouchScrolling = false;
+		const TOUCH_SCROLL_THRESHOLD = 6;
+
+		element._roTouchStartHandler = e => {
+			if (e.touches.length !== 1 || scrollbar.contains(e.target) || element.scrollHeight <= element.clientHeight) {
+				return;
+			}
+			touchStartY = touchLastY = e.touches[0].clientY;
+			isTouchScrolling = false;
+			e.stopPropagation();
+		};
+
+		element._roTouchMoveHandler = e => {
+			if (e.touches.length !== 1 || scrollbar.contains(e.target) || element.scrollHeight <= element.clientHeight) {
+				return;
+			}
+			const y = e.touches[0].clientY;
+			if (!isTouchScrolling && Math.abs(y - touchStartY) > TOUCH_SCROLL_THRESHOLD) {
+				isTouchScrolling = true;
+			}
+			if (isTouchScrolling) {
+				element.scrollTop += touchLastY - y;
+				touchLastY = y;
+				updateThumb();
+				e.preventDefault();
+				e.stopPropagation();
+			}
+		};
+
+		element._roTouchEndHandler = () => {
+			isTouchScrolling = false;
+		};
+
+		element.addEventListener('touchstart', element._roTouchStartHandler, { passive: true });
+		element.addEventListener('touchmove', element._roTouchMoveHandler, { passive: false });
+		element.addEventListener('touchend', element._roTouchEndHandler, { passive: true });
+		element.addEventListener('touchcancel', element._roTouchEndHandler, { passive: true });
 
 		element.addEventListener('wheel', e => {
 			const h = element.clientHeight;
@@ -398,12 +445,14 @@ class ScrollBar {
 			e.stopPropagation();
 		});
 
-		upBtn.addEventListener('mousedown', () => {
+		upBtn.addEventListener('pointerdown', e => {
+			e.preventDefault();
 			element.scrollTop -= 20;
 			updateThumb();
 		});
 
-		downBtn.addEventListener('mousedown', () => {
+		downBtn.addEventListener('pointerdown', e => {
+			e.preventDefault();
 			element.scrollTop += 20;
 			updateThumb();
 		});
@@ -435,6 +484,9 @@ class ScrollBar {
 
 			const maxScrollTop = sh - h;
 			const maxThumbTop = trackHeight - thumbHeight;
+			if (maxThumbTop <= 0) {
+				return;
+			}
 
 			const deltaY = e.clientY - startY;
 			const newThumbTop = Math.max(0, Math.min(startThumbY + deltaY, maxThumbTop));
@@ -450,7 +502,7 @@ class ScrollBar {
 				try {
 					thumb.releasePointerCapture(e.pointerId);
 				} catch (_e) {
-					// Ignore DOM exceptions
+					// Ignore DOM exceptions on capture
 				}
 			}
 		});
@@ -461,16 +513,17 @@ class ScrollBar {
 				try {
 					thumb.releasePointerCapture(e.pointerId);
 				} catch (_e) {
-					// Ignore DOM exceptions
+					// Ignore DOM exceptions on capture
 				}
 			}
 		});
 
-		track.addEventListener('mousedown', e => {
+		track.addEventListener('pointerdown', e => {
 			if (e.target === thumb) {
 				return;
 			}
-			const clickY = e.offsetY;
+			e.preventDefault();
+			const clickY = e.clientY - track.getBoundingClientRect().top;
 			const thumbTop = parseInt(thumb.style.top, 10) || 0;
 			if (clickY < thumbTop) {
 				element.scrollTop -= element.clientHeight;

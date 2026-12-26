@@ -1,20 +1,14 @@
 /**
  * UI/Components/Inventory/InventoryCommon.js
  *
- * Shared factory for the Inventory window versions.
- *
- * Each version (InventoryV0..V3) provides its own name, htmlText and cssText
- * plus a set of capability flags describing the behavioral differences that
- * appeared over time (favorite tab, equipment switch, inventory expansion,
- * enchant/refine routing, ...). The factory reproduces every version's legacy
- * behavior 1:1; the flags are the only mechanism used to express real
- * per-version differences.
+ * Shared factory for the Inventory window versions (V0 - V3).
+ * Mobile-optimized with centered layout, live search, one-tap Selected Item Action Bar,
+ * and persistent SVG drop-lock toggle.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  *
  * @author Vincent Thibault
  * In some cases the client will send packet twice.eg NORMAL_ITEMLIST4; fixit [skybook888]
- *
  */
 
 import DB from 'DB/DBManager.js';
@@ -23,6 +17,7 @@ import Network from 'Network/NetworkManager.js';
 import PACKET from 'Network/PacketStructure.js';
 import Client from 'Core/Client.js';
 import Preferences from 'Core/Preferences.js';
+import Session from 'Engine/SessionStorage.js';
 import Renderer from 'Renderer/Renderer.js';
 import Mouse from 'Controls/MouseEventHandler.js';
 import UIManager from 'UI/UIManager.js';
@@ -60,25 +55,21 @@ function _sanitizeHtml(str) {
 	return div.innerHTML;
 }
 
-/**
- * Create an Inventory component.
- *
- * @param {object} config
- * @param {string} config.name                     Component name (kept per version verbatim)
- * @param {string} config.htmlText                 Version HTML template
- * @param {string} config.cssText                  Version CSS
- * @param {number} config.defaultHeight            Default `height` preference value
- * @param {boolean} [config.resizableHeight]       V0: two-dimensional resize (width + height)
- * @param {boolean} [config.tabSprite]             V0: tab highlight via tab_itm sprite (no `selected` class)
- * @param {boolean} [config.favoriteTab]           V1+: favorite tab, footer tools, item compare, count separator
- * @param {boolean} [config.equipSwitch]           V2+: equipment switch list and icons
- * @param {boolean} [config.enchantGrade]          V3: enchant grade icon on items
- * @param {boolean} [config.inventoryExpansion]    V3: inventory expansion button and packets
- * @param {boolean} [config.refineEnchant]         V3: refine/enchant routing on item use
- * @param {boolean} [config.useHiddenClass]        V3: toggle footer tools via `.hidden` class (vs style.display)
- * @param {boolean} [config.hostDropPreventDefault] V2+: preventDefault on host dragover
- * @param {boolean} [config.tabDropPreventDefault] V3: preventDefault on tab dragover
- */
+function detectMobile() {
+	return !!(
+		Session.isTouchDevice ||
+		'ontouchstart' in window ||
+		navigator.maxTouchPoints > 0 ||
+		window.innerWidth <= 1024
+	);
+}
+
+function bringPopupAboveInventory(comp) {
+	if (comp && comp._host) {
+		comp._host.style.zIndex = '1030';
+	}
+}
+
 export function createInventory(config) {
 	const {
 		name,
@@ -117,6 +108,10 @@ export function createInventory(config) {
 	let _reduced = false;
 	let _height = 0;
 	let lockOverlayTimeout;
+	let _isMobile = false;
+	let _selectedIndex = -1;
+	let _searchTerm = '';
+	let _resizeBound = false;
 
 	const prefDefaults = {
 		x: 0,
@@ -145,13 +140,6 @@ export function createInventory(config) {
 		Component.npcsalelock = _preferences.npcsalelock;
 	}
 
-	// Toggle the visibility of a footer element, matching the legacy mechanism
-	// of each version: V3 uses the `.hidden` CSS class, earlier versions use
-	// inline display. NOTE: on V1/V2 the elements keep their initial `hidden`
-	// class, so setting display alone never actually reveals them — that legacy
-	// quirk is preserved here on purpose.
-	// TODO: V1/V2 footer tools (deal lock / sort) never become visible because
-	// the inline-display path cannot override the `.hidden` class in the markup.
 	function setElHidden(el, hidden) {
 		if (!el) {
 			return;
@@ -163,16 +151,325 @@ export function createInventory(config) {
 		}
 	}
 
-	/**
-	 * Initialize UI
-	 */
+	function getTransferTargetLabel() {
+		if (Storage && Storage._host && Storage._host.isConnected && Storage._host.style.display !== 'none') {
+			return 'Store';
+		}
+		const npcStore = UIManager.getComponent('NpcStore');
+		if (npcStore && npcStore._host && npcStore._host.isConnected && npcStore._host.style.display !== 'none') {
+			return 'Sell';
+		}
+		const trade = UIManager.getComponent('Trade');
+		if (trade && trade._host && trade._host.isConnected && trade._host.style.display !== 'none') {
+			return 'Trade';
+		}
+		if (CartItems && CartItems._host && CartItems._host.isConnected && CartItems._host.style.display !== 'none') {
+			return 'Cart';
+		}
+		return '';
+	}
+
+	function getPrimaryActionLabel(item) {
+		if (!item) {
+			return '';
+		}
+		switch (item.type) {
+			case ItemType.HEALING:
+			case ItemType.USABLE:
+			case ItemType.CASH:
+				return 'Use';
+			case ItemType.CARD:
+				return 'Card';
+			case ItemType.WEAPON:
+			case ItemType.ARMOR:
+			case ItemType.SHADOWGEAR:
+			case ItemType.PETARMOR:
+			case ItemType.AMMO:
+				return item.IsIdentified && !item.IsDamaged ? 'Equip' : '';
+			default:
+				return '';
+		}
+	}
+
+	function updateSelectedActionBar() {
+		const root = Component.getRoot();
+		if (!root) {
+			return;
+		}
+		const bar = root.querySelector('.inv-action-bar');
+		if (!bar) {
+			return;
+		}
+
+		const item = _selectedIndex >= 0 ? Component.getItemByIndex(_selectedIndex) : null;
+		const nameEl = bar.querySelector('.inv-action-name');
+		const primaryBtn = bar.querySelector('.inv-act-primary');
+		const transferBtn = bar.querySelector('.inv-act-transfer');
+		const dropBtn = bar.querySelector('.inv-act-drop');
+		const infoBtn = bar.querySelector('.inv-act-info');
+		const favBtn = bar.querySelector('.inv-act-fav');
+
+		root.querySelectorAll('.content .item.is-selected').forEach(el => {
+			if (!item || parseInt(el.getAttribute('data-index'), 10) !== item.index) {
+				el.classList.remove('is-selected');
+			}
+		});
+
+		if (!item) {
+			_selectedIndex = -1;
+			bar.classList.add('is-empty');
+			if (nameEl) nameEl.textContent = 'Tap an item to manage';
+			if (primaryBtn) primaryBtn.classList.add('hidden');
+			if (transferBtn) transferBtn.classList.add('hidden');
+			if (dropBtn) dropBtn.classList.add('hidden');
+			if (infoBtn) infoBtn.classList.add('hidden');
+			if (favBtn) favBtn.classList.add('hidden');
+			return;
+		}
+
+		const selectedEl = root.querySelector(`.content .item[data-index="${item.index}"]`);
+		if (selectedEl) {
+			selectedEl.classList.add('is-selected');
+		}
+
+		bar.classList.remove('is-empty');
+		if (nameEl) {
+			const qtyText = item.count > 1 ? ` ×${item.count}` : '';
+			nameEl.textContent = `${DB.getItemName(item)}${qtyText}`;
+		}
+
+		const primaryLabel = getPrimaryActionLabel(item);
+		if (primaryBtn) {
+			primaryBtn.textContent = primaryLabel;
+			primaryBtn.classList.toggle('hidden', !primaryLabel);
+		}
+
+		const transferLabel = getTransferTargetLabel();
+		if (transferBtn) {
+			transferBtn.textContent = transferLabel;
+			transferBtn.classList.toggle('hidden', !transferLabel);
+		}
+
+		if (dropBtn) {
+			const isDropLocked = !!(favoriteTab && _preferences.itemlock);
+			dropBtn.classList.remove('hidden');
+			dropBtn.classList.toggle('is-locked', isDropLocked);
+			dropBtn.setAttribute('aria-disabled', String(isDropLocked));
+			dropBtn.title = isDropLocked ? 'Drop Lock is ON (Unlock padlock to drop)' : 'Drop Item';
+		}
+
+		if (infoBtn) {
+			infoBtn.classList.remove('hidden');
+		}
+
+		if (favBtn) {
+			favBtn.classList.toggle('hidden', !favoriteTab);
+			favBtn.classList.toggle('is-fav', !!item.PlaceETCTab);
+			favBtn.title = item.PlaceETCTab ? 'Remove from Favorites' : 'Add to Favorites';
+		}
+	}
+
+	function selectItemByIndex(index) {
+		_selectedIndex = index;
+		updateSelectedActionBar();
+	}
+
+	function openItemInfoForItem(item) {
+		if (!item) {
+			return;
+		}
+		if (ItemInfo.uid === item.ITID) {
+			ItemInfo.remove();
+			if (favoriteTab && ItemCompare.ui) {
+				ItemCompare.remove();
+			}
+			return;
+		}
+
+		if (favoriteTab && ItemCompare.ui) {
+			ItemCompare.remove();
+		}
+
+		ItemInfo.append();
+		bringPopupAboveInventory(ItemInfo);
+		ItemInfo.uid = item.ITID;
+		ItemInfo.setItem(item);
+
+		if (favoriteTab) {
+			const compareItem = Equipment.isInEquipList(item.location);
+			if (compareItem && Component.itemcomp) {
+				ItemCompare.prepare();
+				ItemCompare.append();
+				bringPopupAboveInventory(ItemCompare);
+				ItemCompare.uid = compareItem.ITID;
+				ItemCompare.setItem(compareItem);
+			}
+		}
+	}
+
+	function positionWindow() {
+		const host = Component._host;
+		const root = Component.getRoot();
+		const inner = root && root.querySelector(`#${name}`);
+		if (!host) {
+			return;
+		}
+
+		_isMobile = detectMobile();
+		if (inner) {
+			inner.classList.toggle('is-mobile', _isMobile);
+		}
+		// z-index managed by GUIComponent.focus() (above MobileUI z-index 35)
+
+		if (_isMobile) {
+			host.style.width = 'min(92vw, 376px)';
+			host.style.height = 'auto';
+			Component.magnet.TOP = false;
+			Component.magnet.BOTTOM = false;
+			Component.magnet.LEFT = false;
+			Component.magnet.RIGHT = false;
+			if (Component._userDragged) {
+				const rect = host.getBoundingClientRect();
+				if (rect.width > 0 && rect.height > 0) {
+					const maxW = window.innerWidth || Renderer.width;
+					const maxH = window.innerHeight || Renderer.height;
+					host.style.transform = 'none';
+					host.style.left = `${Math.round(Math.min(Math.max(4, rect.left), Math.max(4, maxW - rect.width - 4)))}px`;
+					host.style.top = `${Math.round(Math.min(Math.max(4, rect.top), Math.max(4, maxH - Math.min(rect.height, 44))))}px`;
+				}
+				return;
+			}
+			host.style.top = '50%';
+			host.style.left = '50%';
+			host.style.transform = 'translate(-50%, -50%)';
+			return;
+		}
+
+		host.style.transform = '';
+		Component.resize(_preferences.width, _preferences.height);
+		const hostRect = host.getBoundingClientRect();
+		const w = hostRect.width || 280;
+		const h = hostRect.height || 396;
+		const maxW = Renderer.width || window.innerWidth;
+		const maxH = Renderer.height || window.innerHeight;
+		host.style.top = `${Math.min(Math.max(8, _preferences.y), Math.max(8, maxH - h - 8))}px`;
+		host.style.left = `${Math.min(Math.max(8, _preferences.x), Math.max(8, maxW - w - 8))}px`;
+	}
+
+	function syncDropLockUI(root) {
+		if (!root) {
+			return;
+		}
+		const btn = root.querySelector('.item_drop_lock');
+		if (!btn) {
+			return;
+		}
+		const locked = !!_preferences.itemlock;
+		btn.classList.toggle('is-locked', locked);
+		btn.setAttribute('aria-pressed', String(locked));
+		btn.title = locked ? 'Drop Lock: ON (Tap to unlock)' : 'Drop Lock: OFF (Tap to lock)';
+		btn.innerHTML = locked
+			? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+			: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.4-2"/></svg>';
+		updateSelectedActionBar();
+	}
+
+	function isConfirmDropItem(item) {
+		if (!item) return false;
+		return (
+			item.type === ItemType.WEAPON ||
+			item.type === ItemType.ARMOR ||
+			item.type === ItemType.EQUIP ||
+			item.type === ItemType.SHADOWGEAR ||
+			item.type === ItemType.PETEGG ||
+			item.type === ItemType.PETARMOR ||
+			item.type === ItemType.PETEQUIP ||
+			item.type === ItemType.CARD
+		);
+	}
+
+	function sendDropItemPacket(index, count) {
+		const qty = parseInt(count, 10);
+		if (!qty || qty <= 0) return;
+
+		if (typeof Component.reqDropItem === 'function') {
+			Component.reqDropItem(index, qty);
+			return;
+		}
+
+		const PktClass =
+			PACKETVER.value >= 20180307 && PACKET.CZ && PACKET.CZ.ITEM_THROW2
+				? PACKET.CZ.ITEM_THROW2
+				: PACKET.CZ && PACKET.CZ.ITEM_THROW;
+		if (!PktClass) return;
+
+		const pkt = new PktClass();
+		pkt.Index = index;
+		pkt.count = qty;
+		Network.sendPacket(pkt);
+	}
+
+	function requestDropSelectedItem(item) {
+		if (!item) return;
+
+		if (favoriteTab && _preferences.itemlock) {
+			if (ChatBox && typeof ChatBox.addText === 'function') {
+				ChatBox.addText(
+					'Drop Lock is ON. Tap the padlock icon in Inventory to unlock dropping.',
+					ChatBox.TYPE.ERROR,
+					ChatBox.FILTER.PUBLIC_LOG
+				);
+			}
+			return;
+		}
+
+		if (item.count > 1) {
+			InputBox.append();
+			bringPopupAboveInventory(InputBox);
+			InputBox.setType('number', false, item.count);
+			InputBox.onSubmitRequest = function onDropCountSubmit(count) {
+				InputBox.remove();
+				const qty = Math.min(item.count, parseInt(count, 10) || 0);
+				if (qty > 0) {
+					sendDropItemPacket(item.index, qty);
+				}
+			};
+			return;
+		}
+
+		if (isConfirmDropItem(item)) {
+			UIManager.showPromptBox(
+				`Drop ${DB.getItemName(item)}?`,
+				'ok',
+				'cancel',
+				() => {
+					sendDropItemPacket(item.index, 1);
+				}
+			);
+			return;
+		}
+
+		sendDropItemPacket(item.index, 1);
+	}
+
 	Component.init = function Init() {
 		const root = Component.getRoot();
+		const inner = root.querySelector(`#${name}`);
 
-		const baseBtn = root.querySelector('.titlebar .base');
-		if (baseBtn) {
-			baseBtn.addEventListener('mousedown', e => e.stopImmediatePropagation());
+		_isMobile = detectMobile();
+		if (inner) {
+			inner.classList.toggle('is-mobile', _isMobile);
+			inner.addEventListener('wheel', e => e.stopPropagation());
+			['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(evt => {
+				inner.addEventListener(evt, e => e.stopPropagation(), { passive: true });
+			});
 		}
+
+		root.querySelectorAll('.titlebar .base, .footer-tools button, .inv-action-btns button, .tabs button').forEach(
+			btn => {
+				btn.addEventListener('mousedown', e => e.stopImmediatePropagation());
+			}
+		);
 
 		const miniBtn = root.querySelector('.titlebar .mini');
 		if (miniBtn) {
@@ -181,13 +478,10 @@ export function createInventory(config) {
 
 		const tabButtons = root.querySelectorAll('.tabs button');
 		tabButtons.forEach(btn => {
-			btn.addEventListener('mousedown', onSwitchTab);
+			btn.addEventListener('click', onSwitchTab);
 			if (favoriteTab) {
 				btn.addEventListener('dragover', e => {
 					if (tabDropPreventDefault) {
-						// preventDefault is required to mark the tab as a valid drop target;
-						// without it the browser never fires the `drop` event (so dragging an
-						// item onto a tab — e.g. to favorite it — silently did nothing).
 						e.preventDefault();
 					}
 					e.stopImmediatePropagation();
@@ -195,6 +489,125 @@ export function createInventory(config) {
 				btn.addEventListener('drop', onTabDrop);
 			}
 		});
+
+		// Live search bar (if present in template)
+		const searchInput = root.querySelector('.inv-search-input');
+		const searchClear = root.querySelector('.inv-search-clear');
+		if (searchInput) {
+			const syncSearchClear = () => {
+				if (searchClear) {
+					searchClear.classList.toggle('is-visible', searchInput.value.length > 0);
+				}
+			};
+			searchInput.addEventListener('input', () => {
+				_searchTerm = searchInput.value.trim().toLowerCase();
+				syncSearchClear();
+				requestFilter();
+			});
+			searchInput.addEventListener('keydown', e => {
+				e.stopPropagation();
+				if (e.key === 'Escape' || e.key === 'Enter') {
+					searchInput.blur();
+				}
+			});
+			let _savedTopBeforeKb = null;
+			const nudgeForKeyboard = open => {
+				const host = Component._host;
+				const invEl = root.querySelector('#InventoryV3, #InventoryV2, #InventoryV1, #InventoryV0');
+				if (!host) return;
+				if (open && root.activeElement === searchInput) {
+					if (_savedTopBeforeKb === null) {
+						_savedTopBeforeKb = host.style.top || '';
+					}
+					host.style.top = '6px';
+					if (invEl && window.visualViewport) {
+						invEl.style.maxHeight = `${Math.max(180, Math.floor(window.visualViewport.height - 14))}px`;
+					}
+				} else if (!open && _savedTopBeforeKb !== null) {
+					host.style.top = _savedTopBeforeKb;
+					_savedTopBeforeKb = null;
+					if (invEl) {
+						invEl.style.maxHeight = '';
+					}
+				}
+			};
+			searchInput.addEventListener('focus', () => {
+				if (window.visualViewport && window.visualViewport.height < window.innerHeight * 0.78) {
+					nudgeForKeyboard(true);
+				}
+			});
+			searchInput.addEventListener('blur', () => nudgeForKeyboard(false));
+			window.addEventListener('ro:keyboard-toggle', e => nudgeForKeyboard(!!(e && e.detail && e.detail.open)));
+			if (searchClear) {
+				searchClear.addEventListener('click', e => {
+					e.stopPropagation();
+					searchInput.value = '';
+					_searchTerm = '';
+					syncSearchClear();
+					requestFilter();
+				});
+			}
+		}
+
+		// Selected Item Action Bar buttons
+		const primaryBtn = root.querySelector('.inv-act-primary');
+		if (primaryBtn) {
+			primaryBtn.addEventListener('click', e => {
+				e.stopPropagation();
+				const item = Component.getItemByIndex(_selectedIndex);
+				if (item) {
+					Component.useItem(item);
+					onItemOut();
+				}
+			});
+		}
+
+		const transferBtn = root.querySelector('.inv-act-transfer');
+		if (transferBtn) {
+			transferBtn.addEventListener('click', e => {
+				e.stopPropagation();
+				const item = Component.getItemByIndex(_selectedIndex);
+				if (item) {
+					transferItemToOtherUI(item);
+				}
+			});
+		}
+
+		const dropBtn = root.querySelector('.inv-act-drop');
+		if (dropBtn) {
+			dropBtn.addEventListener('click', e => {
+				e.stopPropagation();
+				const item = Component.getItemByIndex(_selectedIndex);
+				if (item) {
+					requestDropSelectedItem(item);
+				}
+			});
+		}
+
+		const infoBtn = root.querySelector('.inv-act-info');
+		if (infoBtn) {
+			infoBtn.addEventListener('click', e => {
+				e.stopPropagation();
+				const item = Component.getItemByIndex(_selectedIndex);
+				if (item) {
+					openItemInfoForItem(item);
+				}
+			});
+		}
+
+		const favBtn = root.querySelector('.inv-act-fav');
+		if (favBtn && favoriteTab) {
+			favBtn.addEventListener('click', e => {
+				e.stopPropagation();
+				const item = Component.getItemByIndex(_selectedIndex);
+				if (!item) return;
+				const pkt = new PACKET.CZ.INVENTORY_TAB();
+				pkt.item_index = item.index;
+				// Server protocol: 0 adds to Fav tab, 1 removes from Fav tab
+				pkt.favorite = item.PlaceETCTab ? 1 : 0;
+				Network.sendPacket(pkt);
+			});
+		}
 
 		const extendBtn = root.querySelector('.footer .extend');
 		if (extendBtn) {
@@ -218,19 +631,28 @@ export function createInventory(config) {
 
 		const content = root.querySelector('.container .content');
 		if (content) {
+			let lastTapIdx = -1;
+			let lastTapTime = 0;
+
 			content.addEventListener('mouseover', e => {
+				if (_isMobile) return;
 				const item = e.target.closest('.item');
 				if (item) {
 					onItemOver.call(item, e);
 				}
 			});
 			content.addEventListener('mouseout', e => {
+				if (_isMobile) return;
 				const item = e.target.closest('.item');
 				if (item) {
 					onItemOut();
 				}
 			});
 			content.addEventListener('dragstart', e => {
+				if (_isMobile) {
+					e.preventDefault();
+					return;
+				}
 				const item = e.target.closest('.item');
 				if (item) {
 					onItemDragStart.call(item, e);
@@ -250,17 +672,45 @@ export function createInventory(config) {
 				}
 			});
 			content.addEventListener('dblclick', e => {
+				if (_isMobile) {
+					return;
+				}
 				const item = e.target.closest('.item');
 				if (item) {
 					onItemUsed.call(item, e);
 				}
 			});
 			content.addEventListener('click', e => {
-				const item = e.target.closest('.item');
-				if (item) {
-					onItemClick.call(item, e);
+				const itemEl = e.target.closest('.item');
+				if (!itemEl) {
+					return;
+				}
+
+				if (e.shiftKey && e.which === 1) {
+					onItemClick.call(itemEl, e);
+					return;
+				}
+
+				const idx = parseInt(itemEl.getAttribute('data-index'), 10);
+				if (isNaN(idx)) {
+					return;
+				}
+
+				selectItemByIndex(idx);
+
+				if (_isMobile) {
+					const now = Date.now();
+					if (idx === lastTapIdx && now - lastTapTime <= 340) {
+						lastTapIdx = -1;
+						lastTapTime = 0;
+						onItemUsed.call(itemEl, e);
+					} else {
+						lastTapIdx = idx;
+						lastTapTime = now;
+					}
 				}
 			});
+
 			attachTouchDrag(content, {
 				itemSelector: '.item',
 				getPayload: itemEl => {
@@ -306,6 +756,15 @@ export function createInventory(config) {
 
 		this.draggable('.titlebar');
 
+		if (!_resizeBound) {
+			_resizeBound = true;
+			window.addEventListener('resize', () => {
+				if (Component._host && Component._host.style.display !== 'none') {
+					positionWindow();
+				}
+			});
+		}
+
 		if (!tabSprite) {
 			root.querySelectorAll('.tabs button').forEach(b => b.classList.remove('selected'));
 			const allTabs = root.querySelectorAll('.tabs button');
@@ -315,23 +774,12 @@ export function createInventory(config) {
 		}
 
 		if (favoriteTab) {
-			const lockImg = _preferences.itemlock
-				? 'inventory/item_drop_lock_on.bmp'
-				: 'inventory/item_drop_lock_off.bmp';
-			Client.loadFile(DB.INTERFACE_PATH + lockImg, data => {
-				const btn = root.querySelector('.item_drop_lock');
-				if (btn) {
-					btn.style.backgroundImage = `url(${data})`;
-				}
-			});
+			syncDropLockUI(root);
 
-			const compImg = _preferences.itemcomp ? 'inventory/item_compare_on.bmp' : 'inventory/item_compare_off.bmp';
-			Client.loadFile(DB.INTERFACE_PATH + compImg, data => {
-				const btn = root.querySelector('.item_compare');
-				if (btn) {
-					btn.style.backgroundImage = `url(${data})`;
-				}
-			});
+			const btnComp = root.querySelector('.item_compare');
+			if (btnComp) {
+				btnComp.style.color = _preferences.itemcomp ? '#38bdf8' : '#cbd5e1';
+			}
 
 			const dealOn = root.querySelector('.deallock_on');
 			const dealOff = root.querySelector('.deallock_off');
@@ -372,15 +820,8 @@ export function createInventory(config) {
 		}
 	};
 
-	/**
-	 * Apply preferences once append to body
-	 */
 	Component.onAppend = function OnAppend() {
 		const root = Component.getRoot();
-
-		if (!_preferences.show) {
-			this._host.style.display = 'none';
-		}
 
 		if (tabSprite) {
 			Client.loadFile(DB.INTERFACE_PATH + 'basic_interface/tab_itm_0' + (_preferences.tab + 1) + '.bmp', data => {
@@ -391,25 +832,25 @@ export function createInventory(config) {
 			});
 		}
 
-		this.resize(_preferences.width, _preferences.height);
+		positionWindow();
+		syncDropLockUI(root);
 
-		const hostRect = this._host.getBoundingClientRect();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences.y), Renderer.height - hostRect.height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences.x), Renderer.width - hostRect.width)}px`;
-
-		this.magnet.TOP = _preferences.magnet_top;
-		this.magnet.BOTTOM = _preferences.magnet_bottom;
-		this.magnet.LEFT = _preferences.magnet_left;
-		this.magnet.RIGHT = _preferences.magnet_right;
+		if (!_isMobile) {
+			this.magnet.TOP = _preferences.magnet_top;
+			this.magnet.BOTTOM = _preferences.magnet_bottom;
+			this.magnet.LEFT = _preferences.magnet_left;
+			this.magnet.RIGHT = _preferences.magnet_right;
+		}
 
 		if (root.querySelector('.titlebar .mini')) {
 			setReduced(!!_preferences.reduce);
 		}
+
+		if (!_preferences.show) {
+			this._host.style.display = 'none';
+		}
 	};
 
-	/**
-	 * Remove Inventory from window (and so clean up items)
-	 */
 	Component.onRemove = function OnRemove() {
 		const root = Component.getRoot();
 		const content = root.querySelector('.container .content');
@@ -421,63 +862,51 @@ export function createInventory(config) {
 			this.equipswitchlist.length = 0;
 		}
 		Component.newItems.length = 0;
+		_selectedIndex = -1;
+		_searchTerm = '';
+		const searchInput = root.querySelector('.inv-search-input');
+		if (searchInput) {
+			searchInput.value = '';
+		}
 		document.querySelectorAll('.ItemInfo').forEach(el => el.remove());
 
-		// Save preferences
 		_preferences.show = this._host.style.display !== 'none';
 		_preferences.reduce = _reduced;
-		_preferences.y = parseInt(this._host.style.top, 10);
-		_preferences.x = parseInt(this._host.style.left, 10);
-		const hostRect = this._host.getBoundingClientRect();
-		_preferences.width = Math.floor((hostRect.width - (23 + 16 + 16 - 30)) / 32);
-		if (resizableHeight) {
-			_preferences.height = _height;
+
+		if (!_isMobile && this._host) {
+			const top = parseInt(this._host.style.top, 10);
+			const left = parseInt(this._host.style.left, 10);
+			if (!isNaN(top)) _preferences.y = top;
+			if (!isNaN(left)) _preferences.x = left;
+			const hostRect = this._host.getBoundingClientRect();
+			if (hostRect.width > 0) {
+				_preferences.width = Math.floor((hostRect.width - (23 + 16 + 16 - 30)) / 32);
+			}
+			if (resizableHeight) {
+				_preferences.height = _height;
+			}
+			_preferences.magnet_top = this.magnet.TOP;
+			_preferences.magnet_bottom = this.magnet.BOTTOM;
+			_preferences.magnet_left = this.magnet.LEFT;
+			_preferences.magnet_right = this.magnet.RIGHT;
 		}
-		_preferences.magnet_top = this.magnet.TOP;
-		_preferences.magnet_bottom = this.magnet.BOTTOM;
-		_preferences.magnet_left = this.magnet.LEFT;
-		_preferences.magnet_right = this.magnet.RIGHT;
 		_preferences.save();
 	};
 
-	/**
-	 * Process shortcut
-	 *
-	 * @param {object} key
-	 */
 	Component.onShortCut = function onShurtCut(key) {
 		switch (key.cmd) {
 			case 'TOGGLE':
-				if (this._host.style.display === 'none') {
-					this._host.style.display = '';
-					this.focus();
-				} else {
-					this._host.dispatchEvent(new Event('mouseleave'));
-					this.clearNewItems();
-					const root = Component.getRoot();
-					root.querySelectorAll('.new_item').forEach(el => {
-						el.style.backgroundImage = '';
-					});
-					this._host.style.display = 'none';
-				}
+				this.toggle();
 				break;
-		}
-
-		const basicInfoUI = BasicInfo;
-		if (basicInfoUI._host) {
-			const changeUI = basicInfoUI.getRoot().querySelector('#item .btn_overlay');
-			if (changeUI) {
-				changeUI.style.display = 'none';
-			}
 		}
 	};
 
-	/**
-	 * Show/Hide UI
-	 */
 	Component.toggle = function toggle() {
 		if (this._host.style.display === 'none') {
 			this._host.style.display = '';
+			positionWindow();
+			syncDropLockUI(Component.getRoot());
+			updateSelectedActionBar();
 			this.focus();
 		} else {
 			this._host.dispatchEvent(new Event('mouseleave'));
@@ -498,20 +927,14 @@ export function createInventory(config) {
 		}
 	};
 
-	/**
-	 * Clear newItems array
-	 */
 	Component.clearNewItems = function clearNewItems() {
 		this.newItems = [];
 	};
 
-	/**
-	 * Extend inventory window size
-	 *
-	 * @param {number} width
-	 * @param {number} height
-	 */
 	Component.resize = function Resize(width, height) {
+		if (_isMobile) {
+			return;
+		}
 		width = Math.min(Math.max(width, 6), 8);
 
 		const root = Component.getRoot();
@@ -531,9 +954,6 @@ export function createInventory(config) {
 		this.updateScroll();
 	};
 
-	/**
-	 * Force scroll clamping
-	 */
 	Component.updateScroll = function updateScroll() {
 		const root = Component.getRoot();
 		const hostEl = root.querySelector('.scroll-host');
@@ -572,12 +992,6 @@ export function createInventory(config) {
 		clamp();
 	};
 
-	/**
-	 * Get item object
-	 *
-	 * @param {number} id
-	 * @returns {Item}
-	 */
 	Component.getItemById = function GetItemById(id) {
 		const list = Component.list;
 		for (let i = 0, count = list.length; i < count; ++i) {
@@ -588,12 +1002,6 @@ export function createInventory(config) {
 		return null;
 	};
 
-	/**
-	 * Search in a list for an item by its index
-	 *
-	 * @param {number} index
-	 * @returns {Item}
-	 */
 	Component.getItemByIndex = function getItemByIndex(index) {
 		const list = Component.list;
 		for (let i = 0, count = list.length; i < count; ++i) {
@@ -604,12 +1012,6 @@ export function createInventory(config) {
 		return null;
 	};
 
-	/**
-	 * Get the TAB constant for a given item based on its type.
-	 *
-	 * @param {object} item
-	 * @returns {number} TAB constant
-	 */
 	function getItemTab(item) {
 		switch (item.type) {
 			case ItemType.HEALING:
@@ -633,10 +1035,6 @@ export function createInventory(config) {
 		}
 	}
 
-	/**
-	 * Add items to the list
-	 * if the item index is exist you should clear it;[skybook888]
-	 */
 	Component.setItems = function SetItems(items) {
 		const root = Component.getRoot();
 		for (let i = 0, count = items.length; i < count; ++i) {
@@ -659,21 +1057,14 @@ export function createInventory(config) {
 		return Component.list.length + Equipment.getNumber() + (favoriteTab ? ' / ' : '');
 	}
 
-	/**
-	 * Insert Item to inventory
-	 *
-	 * @param {object} item
-	 */
 	Component.addItem = function AddItem(item) {
 		let object = this.getItemByIndex(item.index);
 		const root = Component.getRoot();
 
-		// Check if the item was equipped
 		const equippedIndex = Component.equippedItems.indexOf(item.index);
 		if (equippedIndex !== -1) {
 			Component.equippedItems.splice(equippedIndex, 1);
 		} else {
-			// Mark as new item
 			Component.newItems.push(item.index);
 
 			const basicInfoUI = BasicInfo;
@@ -726,6 +1117,9 @@ export function createInventory(config) {
 					}
 				});
 			}
+			if (object.index === _selectedIndex) {
+				updateSelectedActionBar();
+			}
 			return;
 		}
 
@@ -740,18 +1134,10 @@ export function createInventory(config) {
 		}
 	};
 
-	/**
-	 * Check if item index is in newItems list
-	 */
 	Component.isNewItem = function isNewItem(index) {
 		return Component.newItems.includes(index);
 	};
 
-	/**
-	 * Add item to inventory
-	 *
-	 * @param {object} item
-	 */
 	Component.addItemSub = function AddItemSub(item) {
 		let tab = getItemTab(item);
 
@@ -772,7 +1158,11 @@ export function createInventory(config) {
 			SwitchEquip.equip(item, item.location, true);
 		}
 
-		if (tab === _preferences.tab) {
+		const matchesFilter = _searchTerm
+			? DB.getItemName(item).toLowerCase().includes(_searchTerm)
+			: tab === _preferences.tab;
+
+		if (matchesFilter) {
 			const it = DB.getItemInfo(item.ITID);
 			const root = Component.getRoot();
 			const content = root.querySelector('.container .content');
@@ -780,9 +1170,10 @@ export function createInventory(config) {
 				return true;
 			}
 
+			const isSelected = item.index === _selectedIndex;
 			content.insertAdjacentHTML(
 				'beforeend',
-				`<div class="item" data-index="${item.index}" draggable="true">` +
+				`<div class="item${isSelected ? ' is-selected' : ''}" data-index="${item.index}" draggable="${_isMobile ? 'false' : 'true'}">` +
 					'<div class="new_item"></div>' +
 					'<div class="icon"></div>' +
 					(equipSwitch ? '<div class="switch1"></div>' + '<div class="switch2"></div>' : '') +
@@ -791,18 +1182,17 @@ export function createInventory(config) {
 					'</div>'
 			);
 
-			Client.loadFile(
-				DB.INTERFACE_PATH +
-					'item/' +
-					(item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName) +
-					'.bmp',
-				data => {
-					const icon = root.querySelector(`.item[data-index="${item.index}"] .icon`);
-					if (icon) {
-						icon.style.backgroundImage = `url(${data})`;
-					}
+			if (it) {
+				const resName = item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName;
+				if (resName) {
+					Client.loadFile(`${DB.INTERFACE_PATH}item/${resName}.bmp`, data => {
+						const icon = root.querySelector(`.item[data-index="${item.index}"] .icon`);
+						if (icon) {
+							icon.style.backgroundImage = `url(${data})`;
+						}
+					});
 				}
-			);
+			}
 
 			if (Component.isNewItem(item.index)) {
 				Client.loadFile(DB.INTERFACE_PATH + 'basic_interface/new_item.bmp', data => {
@@ -852,12 +1242,6 @@ export function createInventory(config) {
 		};
 	}
 
-	/**
-	 * Remove item from inventory
-	 *
-	 * @param {number} index in inventory
-	 * @param {number} count
-	 */
 	Component.removeItem = function RemoveItem(index, count) {
 		const item = this.getItemByIndex(index);
 		const root = Component.getRoot();
@@ -866,7 +1250,6 @@ export function createInventory(config) {
 			return null;
 		}
 
-		// An entry removed whole keeps its count, for the callers that put it back
 		if (item.count > count) {
 			item.count -= count;
 			const countEl = root.querySelector(`.item[data-index="${item.index}"] .count`);
@@ -874,6 +1257,9 @@ export function createInventory(config) {
 				countEl.textContent = item.count;
 			}
 			this.onUpdateItem(item.ITID, item.count);
+			if (item.index === _selectedIndex) {
+				updateSelectedActionBar();
+			}
 			return item;
 		}
 
@@ -893,15 +1279,14 @@ export function createInventory(config) {
 			overlay.style.display = 'none';
 		}
 
+		if (item.index === _selectedIndex) {
+			_selectedIndex = -1;
+			updateSelectedActionBar();
+		}
+
 		return item;
 	};
 
-	/**
-	 * Update item in inventory
-	 *
-	 * @param {number} index in inventory
-	 * @param {number} count
-	 */
 	Component.updateItem = function UpdateItem(index, count) {
 		const item = this.getItemByIndex(index);
 		if (!item) {
@@ -917,6 +1302,9 @@ export function createInventory(config) {
 				countEl.textContent = item.count;
 			}
 			this.onUpdateItem(item.ITID, item.count);
+			if (item.index === _selectedIndex) {
+				updateSelectedActionBar();
+			}
 			return;
 		}
 
@@ -931,14 +1319,14 @@ export function createInventory(config) {
 		}
 		this.onUpdateItem(item.ITID, 0);
 
+		if (item.index === _selectedIndex) {
+			_selectedIndex = -1;
+			updateSelectedActionBar();
+		}
+
 		this.updateScroll();
 	};
 
-	/**
-	 * Use an item
-	 *
-	 * @param {Item} item
-	 */
 	Component.useItem = function UseItem(item) {
 		switch (item.type) {
 			case ItemType.HEALING:
@@ -982,10 +1370,10 @@ export function createInventory(config) {
 		}
 	};
 
-	/**
-	 * Extend inventory window size
-	 */
 	function onResize() {
+		if (_isMobile) {
+			return;
+		}
 		const top = Component._host.offsetTop;
 		const left = Component._host.offsetLeft;
 		let lastWidth = 0;
@@ -1030,9 +1418,6 @@ export function createInventory(config) {
 		window.addEventListener('mouseup', onMouseUp);
 	}
 
-	/**
-	 * Modify tab, filter display entries
-	 */
 	function onSwitchTab() {
 		const root = Component.getRoot();
 		const buttons = root.querySelectorAll('.tabs button');
@@ -1043,7 +1428,7 @@ export function createInventory(config) {
 			Client.loadFile(DB.INTERFACE_PATH + 'basic_interface/tab_itm_0' + (idx + 1) + '.bmp', data => {
 				const tabSpriteEl = root.querySelector('.tab-sprite');
 				if (tabSpriteEl) {
-					tabSpriteEl.style.backgroundImage = `url(${data})`;
+					tabSpriteEl.style.backgroundImage = `url("${data}")`;
 				}
 				requestFilter();
 			});
@@ -1071,18 +1456,10 @@ export function createInventory(config) {
 		}
 	}
 
-	/**
-	 * Hide/show inventory's content
-	 */
 	function onToggleReduction() {
 		setReduced(!_reduced);
 	}
 
-	/**
-	 * Collapse the window to its titlebar, or give it back its full height
-	 *
-	 * @param {boolean} reduced
-	 */
 	function setReduced(reduced) {
 		const panel = Component.getRoot().querySelector('.panel');
 
@@ -1090,21 +1467,13 @@ export function createInventory(config) {
 		if (panel) {
 			panel.style.display = reduced ? 'none' : 'flex';
 		}
-		Component._host.style.height = reduced ? '17px' : expandedHeight();
+		Component._host.style.height = reduced ? '36px' : expandedHeight();
 	}
 
-	/**
-	 * Full height of the window: V0 sizes it from its rows, the others from their CSS
-	 *
-	 * @returns {string}
-	 */
 	function expandedHeight() {
 		return resizableHeight ? `${31 + 4 + 27 + _height * 32}px` : '';
 	}
 
-	/**
-	 * Update tab, reset inventory content
-	 */
 	function requestFilter() {
 		const root = Component.getRoot();
 		const host = root.querySelector('.scroll-host');
@@ -1122,14 +1491,10 @@ export function createInventory(config) {
 			Component.addItemSub(list[i]);
 		}
 
+		updateSelectedActionBar();
 		Component.updateScroll();
 	}
 
-	/**
-	 * Drop an item from storage to inventory
-	 *
-	 * @param {event} event
-	 */
 	function onDrop(event) {
 		let item, data;
 		event.stopImmediatePropagation();
@@ -1150,6 +1515,7 @@ export function createInventory(config) {
 
 		if (item.count > 1) {
 			InputBox.append();
+			bringPopupAboveInventory(InputBox);
 			InputBox.setType('number', false, item.count);
 
 			InputBox.onSubmitRequest = function OnSubmitRequest(count) {
@@ -1191,9 +1557,6 @@ export function createInventory(config) {
 		return false;
 	}
 
-	/**
-	 * Show item name when mouse is over
-	 */
 	function onItemOver(_e) {
 		const idx = parseInt(this.getAttribute('data-index'), 10);
 		const item = Component.getItemByIndex(idx);
@@ -1231,9 +1594,6 @@ export function createInventory(config) {
 		}
 	}
 
-	/**
-	 * Hide the item name
-	 */
 	function onItemOut() {
 		const root = Component.getRoot();
 		const overlay = root.querySelector('.overlay');
@@ -1242,9 +1602,6 @@ export function createInventory(config) {
 		}
 	}
 
-	/**
-	 * Start dragging an item
-	 */
 	function onItemDragStart(event) {
 		const index = parseInt(this.getAttribute('data-index'), 10);
 		const item = Component.getItemByIndex(index);
@@ -1274,16 +1631,10 @@ export function createInventory(config) {
 		onItemOut();
 	}
 
-	/**
-	 * Stop dragging an item
-	 */
 	function onItemDragEnd() {
 		delete window._OBJ_DRAG_;
 	}
 
-	/**
-	 * Get item info (open description window)
-	 */
 	function onItemInfo(event) {
 		event.stopImmediatePropagation();
 
@@ -1300,39 +1651,10 @@ export function createInventory(config) {
 			return false;
 		}
 
-		if (ItemInfo.uid === item.ITID) {
-			ItemInfo.remove();
-			if (favoriteTab && ItemCompare.ui) {
-				ItemCompare.remove();
-			}
-			return false;
-		}
-
-		if (favoriteTab && ItemCompare.ui) {
-			ItemCompare.remove();
-		}
-
-		ItemInfo.append();
-		ItemInfo.uid = item.ITID;
-		ItemInfo.setItem(item);
-
-		if (favoriteTab) {
-			const compareItem = Equipment.isInEquipList(item.location);
-
-			if (compareItem && Component.itemcomp) {
-				ItemCompare.prepare();
-				ItemCompare.append();
-				ItemCompare.uid = compareItem.ITID;
-				ItemCompare.setItem(compareItem);
-			}
-		}
-
+		openItemInfoForItem(item);
 		return false;
 	}
 
-	/**
-	 * Alt Right Click Request Transfer
-	 */
 	function transferItemToOtherUI(item) {
 		if (transferInventoryItemStack(item, UIManager.components)) {
 			return true;
@@ -1361,9 +1683,6 @@ export function createInventory(config) {
 		return true;
 	}
 
-	/**
-	 * Ask to use an item
-	 */
 	function onItemUsed(event) {
 		const index = parseInt(this.getAttribute('data-index'), 10);
 		const item = Component.getItemByIndex(index);
@@ -1377,9 +1696,6 @@ export function createInventory(config) {
 		event.preventDefault();
 	}
 
-	/**
-	 * Handle click event on an item
-	 */
 	function onItemClick(event) {
 		if (event.shiftKey && event.which === 1) {
 			const idx = parseInt(this.getAttribute('data-index'), 10);
@@ -1409,9 +1725,6 @@ export function createInventory(config) {
 		return false;
 	}
 
-	/**
-	 * Handle drop event on tabs
-	 */
 	function onTabDrop(event) {
 		let item, data;
 		event.stopImmediatePropagation();
@@ -1423,10 +1736,7 @@ export function createInventory(config) {
 			return false;
 		}
 
-		if (data.type !== 'item') {
-			return false;
-		}
-		if (!item) {
+		if (data.type !== 'item' || !item) {
 			return false;
 		}
 
@@ -1440,12 +1750,8 @@ export function createInventory(config) {
 	}
 
 	if (favoriteTab) {
-		/**
-		 * Update PlaceETCTab of an item in the inventory
-		 */
 		Component.updatePlaceETCTab = function (itemIndex, newValue) {
 			const item = Component.getItemByIndex(itemIndex);
-
 			if (!item) {
 				return;
 			}
@@ -1481,46 +1787,39 @@ export function createInventory(config) {
 		};
 	}
 
-	/**
-	 * Toggle the item drop lock preference
-	 */
-	function onItemLock() {
+	function onItemLock(e) {
+		if (e) {
+			e.preventDefault();
+			e.stopPropagation();
+		}
 		_preferences.itemlock = !_preferences.itemlock;
 		Component.itemlock = _preferences.itemlock;
-
-		const lockImg = _preferences.itemlock ? 'inventory/item_drop_lock_on.bmp' : 'inventory/item_drop_lock_off.bmp';
-		Client.loadFile(DB.INTERFACE_PATH + lockImg, data => {
-			const root = Component.getRoot();
-			const btn = root.querySelector('.item_drop_lock');
-			if (btn) {
-				btn.style.backgroundImage = `url(${data})`;
-			}
-		});
+		_preferences.save();
+		syncDropLockUI(Component.getRoot());
 	}
 
-	/**
-	 * Toggles the value of Item Compare
-	 */
-	function onItemCompare() {
+	function onItemCompare(e) {
+		if (e) {
+			e.stopPropagation();
+		}
 		_preferences.itemcomp = !_preferences.itemcomp;
 		Component.itemcomp = _preferences.itemcomp;
+		_preferences.save();
 
-		const compImg = _preferences.itemcomp ? 'inventory/item_compare_on.bmp' : 'inventory/item_compare_off.bmp';
-		Client.loadFile(DB.INTERFACE_PATH + compImg, data => {
-			const root = Component.getRoot();
-			const btn = root.querySelector('.item_compare');
-			if (btn) {
-				btn.style.backgroundImage = `url(${data})`;
-			}
-		});
+		const root = Component.getRoot();
+		const btn = root.querySelector('.item_compare');
+		if (btn) {
+			btn.style.color = _preferences.itemcomp ? '#38bdf8' : '#cbd5e1';
+		}
 	}
 
-	/**
-	 * Toggles the value of Item Lock NPCSale
-	 */
-	function onNPCLock() {
+	function onNPCLock(e) {
+		if (e) {
+			e.stopPropagation();
+		}
 		_preferences.npcsalelock = !_preferences.npcsalelock;
 		Component.npcsalelock = _preferences.npcsalelock;
+		_preferences.save();
 
 		const root = Component.getRoot();
 		const dealOn = root.querySelector('.deallock_on');
@@ -1627,9 +1926,6 @@ export function createInventory(config) {
 		};
 	}
 
-	/**
-	 * Request inventory expansion using an expansion item
-	 */
 	function onInventoryExpand() {
 		const itemIds = [25791, 25792, 25793];
 		let itemforexpand = null;
@@ -1734,9 +2030,6 @@ export function createInventory(config) {
 		Network.hookPacket(PACKET.ZC.ACK_EXTEND_BODYITEM_SIZE, onFinalReqInventoryExpandResult);
 	}
 
-	/**
-	 * functions to define
-	 */
 	Component.onUseItem = function OnUseItem(/* index */) {};
 	Component.onUseCard = function onUseCard(/* index */) {};
 	Component.onEquipItem = function OnEquipItem(/* index, location */) {};

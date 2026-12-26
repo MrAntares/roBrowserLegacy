@@ -1,42 +1,291 @@
 :host {
-	top: 16px;
-	right: 16px;
+	top: 8px;
+	right: 8px;
 }
 
-#MiniMapV2 .info_container {
+#MiniMapV2.modern-minimap {
 	display: flex;
-	justify-content: space-between;
-}
-#MiniMapV2 .info_container .object {
-	width: 12px;
-	height: 12px;
-}
-#MiniMapV2 .info_container .plus {
-	width: 12px;
-	height: 12px;
-}
-#MiniMapV2 .info_container .minus {
-	width: 12px;
-	height: 12px;
-}
-#MiniMapV2 .info_container .mini {
-	width: 12px;
-	height: 12px;
-}
-#MiniMapV2 .info_container .viewon {
-	width: 12px;
-	height: 12px;
-}
-#MiniMapV2 .info_container .coordinates {
-	color: #fff;
-	text-shadow: 1px 1px 1px #000;
-	left: 14px;
+	flex-direction: column;
+	align-items: flex-end;
+	width: auto;
+	padding: 0;
+	background: transparent !important;
+	background-image: none !important;
+	border: none;
+	box-shadow: none;
+	font-family: 'Inter', 'Segoe UI', sans-serif;
+	gap: 4px;
+	user-select: none;
+	-webkit-user-select: none;
+	touch-action: none;
 }
 
-#MiniMapV2 ui-button.cashshopIcon {
-	position: absolute;
-	height: 43px;
-	width: 43px;
-	top: 0px;
-	left: -45px;
+/* Dark-Glass Top Info Pill (always readable even when map is minimized) */
+#MiniMapV2 .map-top-bar {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 5px;
+	padding: 3px 6px 3px 7px;
+	border-radius: 8px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.30);
+	box-shadow: 0 3px 10px rgba(8, 47, 73, 0.16);
+	color: #082f49;
+	font-size: 11px;
+	font-weight: 800;
+	text-shadow:none;
+	white-space: nowrap;
+	box-sizing: border-box;
 }
+
+#MiniMapV2.is-minimized .map-top-bar {
+	border-color: rgba(14, 165, 233, 0.70);
+	cursor: pointer;
+}
+
+#MiniMapV2 .castle-btn {
+	appearance: none;
+	background: transparent;
+	border: none;
+	color: rgba(12, 74, 110, 0.68);
+	padding: 0;
+	width: 16px;
+	height: 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+}
+
+#MiniMapV2 .castle-btn.is-active,
+#MiniMapV2 .castle-btn:hover {
+	color: #0369a1;
+}
+
+#MiniMapV2 .map-name {
+	max-width: 108px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#MiniMapV2 .map-sep {
+	color: rgba(8, 47, 73, 0.62);
+	font-weight: 600;
+}
+
+#MiniMapV2 .coordinates {
+	color: #0369a1;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.2px;
+}
+
+#MiniMapV2 .mini-btn {
+	appearance: none;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.36);
+	border-radius: 5px;
+	color: #082f49;
+	width: 18px;
+	height: 18px;
+	font-size: 11px;
+	line-height: 1;
+	padding: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	margin-left: 2px;
+	transition: transform 0.15s ease, background-color 0.12s ease;
+}
+
+#MiniMapV2 .mini-btn:hover,
+#MiniMapV2 .mini-btn:active {
+	background: #0284c7;
+	border-color: #38bdf8;
+	color: #ffffff;
+}
+
+#MiniMapV2.is-minimized .mini-btn {
+	transform: rotate(180deg);
+	border-color: rgba(14, 165, 233, 0.80);
+	color: #0369a1;
+}
+
+/* Rounded-Square Map Viewport */
+#MiniMapV2 .map-wrapper {
+	position: relative;
+	width: 132px;
+	height: 132px;
+	border-radius: 12px;
+	overflow: hidden;
+	background: rgba(10, 14, 24, 0.78);
+	border: 1.5px solid rgba(229, 195, 101, 0.58);
+	box-shadow:
+		0 6px 16px rgba(0, 0, 0, 0.52),
+		inset 0 0 10px rgba(0, 0, 0, 0.65);
+}
+
+#MiniMapV2.is-minimized .map-wrapper {
+	display: none !important;
+}
+
+#MiniMapV2 canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+/* Overlaid Buttons Inside Map */
+#MiniMapV2 .overlay-btn {
+	appearance: none;
+	-webkit-appearance: none;
+	background: rgba(8, 47, 73, 0.52);
+	border: 1px solid rgba(14, 165, 233, 0.46);
+	border-radius: 6px;
+	color: #082f49;
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	font-size: 14px;
+	font-weight: 800;
+	line-height: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	z-index: 5;
+}
+
+#MiniMapV2 .overlay-btn:hover,
+#MiniMapV2 .overlay-btn:active {
+	background: #e5c365;
+	border-color: #38bdf8;
+	color: #ffffff;
+}
+
+/* Top-Right World Map Button */
+#MiniMapV2 .expand-btn {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+}
+
+/* Bottom-Left Stacked Zoom Controls */
+#MiniMapV2 .zoom-stack {
+	position: absolute;
+	bottom: 6px;
+	left: 6px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	z-index: 5;
+}
+
+/* Compact Sizing on Mobile Phones & Short Landscape Screens */
+@media (max-width: 920px), (max-height: 520px) {
+	:host {
+		top: 6px;
+		right: 6px;
+	}
+	#MiniMapV2 .map-top-bar {
+		font-size: 10.5px;
+		padding: 2px 5px 2px 6px;
+		gap: 4px;
+	}
+	#MiniMapV2 .map-wrapper {
+		width: 108px;
+		height: 108px;
+		border-radius: 10px;
+	}
+	#MiniMapV2 .overlay-btn {
+		width: 20px;
+		height: 20px;
+		font-size: 12px;
+	}
+}
+
+/* =========================================================================
+ * MobileRAGNAPH Light-Blue & White MiniMap Mobile Polish
+ * ========================================================================= */
+#MiniMapV2 .map-top-bar {
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(224, 242, 254, 0.82)) !important;
+	border: 1.5px solid #38bdf8 !important;
+	box-shadow: 0 4px 12px rgba(8, 47, 73, 0.24) !important;
+	color: #082f49 !important;
+	font-size: 11.5px !important;
+	padding: 4px 7px !important;
+	text-shadow: none !important;
+}
+#MiniMapV2 .coordinates {
+	color: #0284c7 !important;
+	font-weight: 800 !important;
+}
+#MiniMapV2 .mini-btn,
+#MiniMapV2 .overlay-btn {
+	width: 24px !important;
+	height: 24px !important;
+	background: rgba(255, 255, 255, 0.94) !important;
+	border: 1.5px solid #38bdf8 !important;
+	color: #0369a1 !important;
+	font-size: 13px !important;
+}
+#MiniMapV2 .mini-btn:active,
+#MiniMapV2 .overlay-btn:active {
+	background: #0284c7 !important;
+	color: #ffffff !important;
+}
+#MiniMapV2 .map-wrapper {
+	background: rgba(8, 47, 73, 0.86) !important;
+	border: 2px solid #38bdf8 !important;
+	box-shadow: 0 6px 18px rgba(8, 47, 73, 0.34) !important;
+}
+
+/* v4 Draggable MiniMap Header Pill */
+#MiniMapV2 .map-top-bar {
+	cursor: grab !important;
+	touch-action: none !important;
+}
+#MiniMapV2 .map-top-bar:active {
+	cursor: grabbing !important;
+}
+
+/* =========================================================================
+ * [v6.8.1] Safari Upper-Right Safe-Area & Touch Target Fix
+ * Strictly scoped to :host(.ro-safari) / #MiniMapV2.is-safari — Android untouched.
+ * ========================================================================= */
+:host(.ro-safari) {
+	top: max(14px, calc(env(safe-area-inset-top, 0px) + 10px));
+	right: max(16px, calc(env(safe-area-inset-right, 0px) + 14px));
+}
+
+#MiniMapV2.is-safari .map-top-bar {
+	padding: 5px 8px !important;
+	gap: 6px !important;
+	-webkit-tap-highlight-color: transparent;
+}
+
+#MiniMapV2.is-safari .castle-btn {
+	width: 26px !important;
+	height: 26px !important;
+	touch-action: manipulation !important;
+	-webkit-tap-highlight-color: transparent;
+}
+
+#MiniMapV2.is-safari .mini-btn,
+#MiniMapV2.is-safari .overlay-btn {
+	width: 30px !important;
+	height: 30px !important;
+	font-size: 15px !important;
+	border-radius: 7px !important;
+	touch-action: manipulation !important;
+	-webkit-tap-highlight-color: transparent;
+}
+
+#MiniMapV2.is-safari button svg,
+#MiniMapV2.is-safari button path,
+#MiniMapV2.is-safari button polyline,
+#MiniMapV2.is-safari button line {
+	pointer-events: none !important;
+}
+

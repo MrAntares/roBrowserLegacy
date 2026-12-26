@@ -1,41 +1,110 @@
-<div id="Escape" data-background="basic_interface/titlebar_fix.bmp">
+<div id="Escape">
 	<div class="top">
-		<button
-			class="node"
-			data-background="basic_interface/sys_base_off.bmp"
-			data-hover="basic_interface/sys_base_on.bmp"
-		></button>
-		<div class="title" data-text="1483">Select Option</div>
+		<div class="title-wrap">
+			<span class="title-dot"></span>
+			<div class="title" data-text="1483">Select Option</div>
+		</div>
+		<button class="close-btn" type="button" aria-label="Close">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+				<path d="M18 6L6 18M6 6l12 12" />
+			</svg>
+		</button>
 	</div>
 
+	<div class="death-banner">You have fallen in battle</div>
+
 	<div class="container">
-		<button
-			class="resurection"
-			data-background="esc_05a.bmp"
-			data-hover="esc_05b.bmp"
-			data-down="esc_05c.bmp"
-		></button>
-		<button
-			class="savepoint"
-			data-background="esc_04a.bmp"
-			data-hover="esc_04b.bmp"
-			data-down="esc_04c.bmp"
-		></button>
-		<button
-			class="charselect"
-			data-background="esc_01a.bmp"
-			data-hover="esc_01b.bmp"
-			data-down="esc_01c.bmp"
-		></button>
-		<button
-			class="graphics"
-			data-background="esc_06a.bmp"
-			data-hover="esc_06b.bmp"
-			data-down="esc_06c.bmp"
-		></button>
-		<button class="sound" data-background="esc_07a.bmp" data-hover="esc_07b.bmp" data-down="esc_07c.bmp"></button>
-		<button class="hotkey" data-background="esc_08a.bmp" data-hover="esc_08b.bmp" data-down="esc_08c.bmp"></button>
-		<button class="exit" data-background="esc_03a.bmp" data-hover="esc_03b.bmp" data-down="esc_03c.bmp"></button>
-		<button class="cancel" data-background="esc_02a.bmp" data-hover="esc_02b.bmp" data-down="esc_02c.bmp"></button>
+		<button class="menu-btn btn-gold resurection" type="button">
+			<span class="btn-icon">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+				</svg>
+			</span>
+			<span class="btn-label">Token of Siegfried</span>
+		</button>
+
+		<button class="menu-btn btn-primary savepoint" type="button">
+			<span class="btn-icon">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<path d="M3 10.5L12 3l9 7.5" />
+					<path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5" />
+					<path d="M9 21v-6h6v6" />
+				</svg>
+			</span>
+			<span class="btn-label">Return to Save Point</span>
+		</button>
+
+		<button class="menu-btn graphics" type="button">
+			<span class="btn-icon">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<rect x="2" y="3" width="20" height="14" rx="2" />
+					<path d="M8 21h8M12 17v4" />
+				</svg>
+			</span>
+			<span class="btn-label">Graphics Settings</span>
+		</button>
+
+		<button class="menu-btn sound" type="button">
+			<span class="btn-icon">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+					<path d="M15.54 8.46a5 5 0 010 7.07" />
+					<path d="M19.07 4.93a10 10 0 010 14.14" />
+				</svg>
+			</span>
+			<span class="btn-label">Audio &amp; Sound</span>
+		</button>
+
+		<button class="menu-btn hotkey" type="button">
+			<span class="btn-icon">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<rect x="2" y="4" width="20" height="16" rx="2" />
+					<path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10" />
+				</svg>
+			</span>
+			<span class="btn-label">Hotkeys &amp; Shortcuts</span>
+		</button>
+
+		<div class="escape-theme-row" aria-label="UI Theme">
+			<span class="escape-theme-label">Theme</span>
+			<div class="escape-theme-toggle">
+				<button class="escape-theme-btn" type="button" data-theme="lightblue">Light Blue</button>
+				<button class="escape-theme-btn" type="button" data-theme="minimal">Minimal SVG</button>
+			</div>
+		</div>
+
+		<div class="menu-divider settings-divider"></div>
+
+		<button class="menu-btn charselect" type="button">
+			<span class="btn-icon">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" />
+					<circle cx="9" cy="7" r="4" />
+					<path d="M22 11l-3-3m0 0l-3 3m3-3v8" />
+				</svg>
+			</span>
+			<span class="btn-label">Character Select</span>
+		</button>
+
+		<button class="menu-btn btn-danger exit" type="button">
+			<span class="btn-icon">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+					<polyline points="16 17 21 12 16 7" />
+					<line x1="21" y1="12" x2="9" y2="12" />
+				</svg>
+			</span>
+			<span class="btn-label">Exit Game</span>
+		</button>
+
+		<button class="menu-btn btn-muted cancel" type="button">
+			<span class="btn-icon">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<polyline points="9 14 4 9 9 4" />
+					<path d="M20 20v-7a4 4 0 00-4-4H4" />
+				</svg>
+			</span>
+			<span class="btn-label">Return to Game</span>
+		</button>
 	</div>
 </div>

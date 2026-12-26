@@ -12,7 +12,6 @@ import GameFileDecrypt from './GameFileDecrypt.js';
 import BinaryReader from 'Utils/BinaryReader.js';
 import Struct from 'Utils/Struct.js';
 import Inflate from 'Utils/Inflate.js';
-import TextEncoding from 'Utils/CodepageManager.js';
 
 /* global process */
 let fs = null;
@@ -146,7 +145,7 @@ class GRF {
 		// Version 0x300 specific header read
 		// pack_offset(8) + filecount(4) + version(4) starting at offset 30
 		if (header.version === GRF.VERSION_300) {
-			fp.seek(30, SEEK_SET);
+			fp.seek(30, BinaryReader.SEEK_SET);
 			header.file_table_offset = fp.readUInt64();
 			header.filecount = fp.readUInt();
 			header.realfilecount = header.filecount;
@@ -179,23 +178,19 @@ class GRF {
 
 		// Uncompress data
 		new Inflate(data).getBytes(out);
-		this.index = {};
-		// Load entries
-		const entries = loadEntries(out, header.realfilecount, header.version);
 
-		// Store table data (used for regex search in tablelist)
-		// Set filename to lowercase (case insensitive in official client)
-		table.data = '';
-		for (i = 0, count = entries.length; i < count; ++i) {
-			table.data += `${entries[i].filename}\0`;
-			entries[i].filename = entries[i].filename.toLowerCase();
-			// Store index for quick search
-			this.index[entries[i].filename] = entries[i];
-		}
+		// Compact TypedArray + Map index (saves ~70% JS heap vs object array + table.data string)
+		const compact = loadEntriesCompact(out, header.realfilecount, header.version);
+		this.index = compact.index;
+		this._packSizes = compact.packSizes;
+		this._alignedLengths = compact.alignedLengths;
+		this._realSizes = compact.realSizes;
+		this._types = compact.types;
+		this._offsets = compact.offsets;
 
 		this.header = header;
-		this.entries = entries;
-		this.table = table;
+		this.entries = null;
+		this.table = { pack_size: table.pack_size, real_size: table.real_size };
 	}
 
 	/**
@@ -228,6 +223,7 @@ class GRF {
 			console.warn(
 				`Unsupported encryption flag (${entry.type}) for file ${entry.filename}. This usually requires a custom decryption key.`
 			);
+			callback(null);
 			return;
 		}
 
@@ -236,6 +232,7 @@ class GRF {
 			(data[0] !== 0x78 || (data[1] !== 0x9c && data[1] !== 0x01 && data[1] !== 0xda && data[1] !== 0x5e))
 		) {
 			console.warn(`GRF: file "${entry.filename}" is using a new encryption method which is not supported.`);
+			callback(null);
 			return;
 		}
 
@@ -247,6 +244,7 @@ class GRF {
 			callback(out.buffer);
 		} catch (e) {
 			console.error('Failed to decode entry', entry.filename, 'due to', e);
+			callback(null);
 		}
 	}
 
@@ -256,7 +254,50 @@ class GRF {
 	 * @param {string} filename
 	 */
 	search(filename) {
-		return this.index[filename] || null;
+		const i = this.index ? this.index.get(filename) : undefined;
+		if (i === undefined) {
+			return null;
+		}
+		return {
+			filename,
+			pack_size: this._packSizes[i],
+			length_aligned: this._alignedLengths[i],
+			real_size: this._realSizes[i],
+			type: this._types[i],
+			offset: this._offsets[i]
+		};
+	}
+
+	/**
+	 * Regex search over GRF filenames without keeping a permanent multi-MB table.data string
+	 *
+	 * @param {RegExp} regex
+	 * @return {Array<string>}
+	 */
+	searchRegex(regex) {
+		if (!this.index || !regex) {
+			return [];
+		}
+		const out = [];
+		const CHUNK = 4000;
+		let buf = [];
+		for (const key of this.index.keys()) {
+			buf.push(key);
+			if (buf.length >= CHUNK) {
+				const m = (buf.join('\0') + '\0').match(regex);
+				if (m) {
+					for (let i = 0; i < m.length; ++i) out.push(m[i]);
+				}
+				buf.length = 0;
+			}
+		}
+		if (buf.length) {
+			const m = (buf.join('\0') + '\0').match(regex);
+			if (m) {
+				for (let i = 0; i < m.length; ++i) out.push(m[i]);
+			}
+		}
+		return out;
 	}
 
 	/**
@@ -266,8 +307,8 @@ class GRF {
 	 * @param {function} callback
 	 */
 	getFile(filename, callback) {
-		// Not case sensitive...
-		const path = filename.toLowerCase();
+		// Not case sensitive, normalize slashes...
+		const path = filename.replace(/\//g, '\\').toLowerCase();
 		let blob;
 		let reader;
 
@@ -298,6 +339,9 @@ class GRF {
 				reader.onload = () => {
 					this.decodeEntry(reader.result, entry, callback);
 				};
+				reader.onerror = () => {
+					callback(null);
+				};
 				reader.readAsArrayBuffer(blob);
 			}
 
@@ -323,37 +367,64 @@ class GRF {
  * @param {number} file count
  * @param {number} grf version
  */
-function loadEntries(out, count, version) {
-	// Read all entries
-	let i, pos, start, end;
-	const entries = new Array(count);
+function decodeLatin1Name(out, start, end) {
+	if (end <= start) {
+		return '';
+	}
+	// Direct 1:1 byte-to-char mapping (zero subarray allocation, preserves CP949/Latin-1 bytes)
+	let raw = '';
+	for (let p = start; p < end; ++p) {
+		const c = out[p];
+		raw += c === 47 ? '\\' : String.fromCharCode(c);
+	}
+	return raw.toLowerCase();
+}
 
-	for (i = 0, pos = 0; i < count; ++i) {
+function loadEntriesCompact(out, count, version) {
+	let i, pos, start, end;
+	const outLen = out.length;
+	const entryMetaBytes = version === GRF.VERSION_300 ? 21 : 17;
+	const packSizes = new Uint32Array(count);
+	const alignedLengths = new Uint32Array(count);
+	const realSizes = new Uint32Array(count);
+	const types = new Uint8Array(count);
+	const offsets = new Float64Array(count);
+	const index = new Map();
+
+	for (i = 0, pos = 0; i < count && pos < outLen; ++i) {
 		start = pos;
-		while (out[pos]) {
+		while (pos < outLen && out[pos] !== 0) {
 			pos++;
 		}
 		end = pos;
-		pos++;
+		pos++; // skip null terminator
 
-		entries[i] = {
-			filename: TextEncoding.decode(out.subarray(start, end), 'utf-8'),
-			pack_size: out[pos++] | (out[pos++] << 8) | (out[pos++] << 16) | (out[pos++] << 24),
-			length_aligned: out[pos++] | (out[pos++] << 8) | (out[pos++] << 16) | (out[pos++] << 24),
-			real_size: out[pos++] | (out[pos++] << 8) | (out[pos++] << 16) | (out[pos++] << 24),
-			type: out[pos++]
-		};
+		if (pos + entryMetaBytes > outLen) {
+			break;
+		}
+
+		const name = decodeLatin1Name(out, start, end);
+		packSizes[i] = (out[pos++] | (out[pos++] << 8) | (out[pos++] << 16) | (out[pos++] << 24)) >>> 0;
+		alignedLengths[i] = (out[pos++] | (out[pos++] << 8) | (out[pos++] << 16) | (out[pos++] << 24)) >>> 0;
+		realSizes[i] = (out[pos++] | (out[pos++] << 8) | (out[pos++] << 16) | (out[pos++] << 24)) >>> 0;
+		const type = out[pos++];
+		types[i] = type;
 
 		if (version === GRF.VERSION_300) {
-			entries[i].offset = (out[pos++] | (out[pos++] << 8) | (out[pos++] << 16) | (out[pos++] << 24)) >>> 0;
-			entries[i].offset +=
-				(out[pos++] | (out[pos++] << 8) | (out[pos++] << 16) | (out[pos++] << 24)) * 0x100000000;
+			const lo = (out[pos++] | (out[pos++] << 8) | (out[pos++] << 16) | (out[pos++] << 24)) >>> 0;
+			const hi = (out[pos++] | (out[pos++] << 8) | (out[pos++] << 16) | (out[pos++] << 24)) >>> 0;
+			offsets[i] = lo + hi * 0x100000000;
 		} else {
-			entries[i].offset = (out[pos++] | (out[pos++] << 8) | (out[pos++] << 16) | (out[pos++] << 24)) >>> 0;
+			offsets[i] = (out[pos++] | (out[pos++] << 8) | (out[pos++] << 16) | (out[pos++] << 24)) >>> 0;
+		}
+
+		// Never let a directory entry overwrite an existing file entry
+		if ((type & GRF.FILELIST_TYPE_FILE) !== 0 || !index.has(name)) {
+			index.set(name, i);
 		}
 	}
 
-	return entries;
+	return { index, packSizes, alignedLengths, realSizes, types, offsets };
 }
 
 /**

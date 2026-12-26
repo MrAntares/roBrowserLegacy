@@ -19,34 +19,51 @@ const GAT = {
 	type: null
 };
 
-const MAX_HEAP = 150;
-const MAX_WALKPATH = 32;
+const MAX_HEAP = 1024;
+const MAX_WALKPATH = 64;
+const GRID_SIZE = 64;
+const GRID_MASK = GRID_SIZE - 1;
+const GRID_AREA = GRID_SIZE * GRID_SIZE;
 const MOVE_COST = 10;
 const MOVE_DIAGONAL_COST = 14;
 
 // Memory
-const _heap = new Uint32Array(MAX_HEAP);
-const _heap_clean = new Uint32Array(MAX_HEAP);
+const _heap = new Uint32Array(MAX_HEAP + 1);
+const _heap_clean = new Uint32Array(MAX_HEAP + 1);
 
-const short_clean = new Uint16Array(MAX_WALKPATH * MAX_WALKPATH);
-const char_clean = new Uint8Array(MAX_WALKPATH * MAX_WALKPATH);
+const short_clean = new Uint16Array(GRID_AREA);
+const char_clean = new Uint8Array(GRID_AREA);
 
 // struct tmp_path {
-/* short   */ const _x = new Uint16Array(MAX_WALKPATH * MAX_WALKPATH);
-/* short   */ const _y = new Uint16Array(MAX_WALKPATH * MAX_WALKPATH);
-/* short   */ const _dist = new Uint16Array(MAX_WALKPATH * MAX_WALKPATH);
-/* short   */ const _cost = new Uint16Array(MAX_WALKPATH * MAX_WALKPATH);
-/* short   */ const _before = new Uint16Array(MAX_WALKPATH * MAX_WALKPATH);
-/* boolean */ const _flag = new Uint8Array(MAX_WALKPATH * MAX_WALKPATH);
+/* short   */ const _x = new Uint16Array(GRID_AREA);
+/* short   */ const _y = new Uint16Array(GRID_AREA);
+/* short   */ const _dist = new Uint16Array(GRID_AREA);
+/* short   */ const _cost = new Uint16Array(GRID_AREA);
+/* short   */ const _before = new Uint16Array(GRID_AREA);
+/* boolean */ const _flag = new Uint8Array(GRID_AREA);
 // };
 
-// Should be convert to inline code by the browser (V8)
+// Collision-free 2D bit-packed index for any 64x64 neighborhood
 function calc_index(x, y) {
-	return (x + y * MAX_WALKPATH) & (MAX_WALKPATH * MAX_WALKPATH - 1);
+	return (x & GRID_MASK) | ((y & GRID_MASK) << 6);
 }
 
 function calc_cost(i, x1, y1) {
 	return (Math.abs(x1 - _x[i]) + Math.abs(y1 - _y[i])) * MOVE_COST;
+}
+
+function isWalkable(x, y) {
+	if (!GAT.cells || x < 0 || y < 0 || x >= GAT.width || y >= GAT.height) {
+		return false;
+	}
+	return !!(GAT.cells[x + y * GAT.width] & GAT.type.WALKABLE);
+}
+
+function getMaxPathNodes(out) {
+	if (out && out.buffer && typeof out.length === 'number') {
+		return Math.min(MAX_WALKPATH, Math.max(0, (out.length >> 1) - 1));
+	}
+	return MAX_WALKPATH;
 }
 
 /**
@@ -144,7 +161,8 @@ function pop_heap_path(heap) {
  * @param {number} y
  * @param {number} dist
  * @param {number} before
- * @param {number} cost
+ * @param {number} x1
+ * @param {number} y1
  */
 function add_path(heap, x, y, dist, before, x1, y1) {
 	const i = calc_index(x, y);
@@ -201,8 +219,8 @@ function setGat(gat) {
  * @param {number} y0
  * @param {number} x1
  * @param {number} y1
- * @param {Array} out
  * @param {number} range
+ * @param {Array} out
  */
 function searchLong(x0, y0, x1, y1, range, out) {
 	let i, dx, dy, x, y, rx, ry;
@@ -212,6 +230,12 @@ function searchLong(x0, y0, x1, y1, range, out) {
 		targetCell: [x0, y0],
 		pathLength: 0
 	};
+
+	if (!GAT.cells) {
+		return result;
+	}
+
+	const maxPath = getMaxPathNodes(out);
 
 	rx = x1 - x0;
 	ry = y1 - y0;
@@ -232,28 +256,42 @@ function searchLong(x0, y0, x1, y1, range, out) {
 	}
 
 	i = 1;
-	while (i <= MAX_WALKPATH) {
+	while (i <= maxPath) {
+		const prevX = x;
+		const prevY = y;
 		x += dx;
 		y += dy;
 
 		if (result.success && x === x1 && y === y1) {
-			// Last cell can be in wall if alredy has path to inrange.. Like mobs on/in walls that can be attacked in some maps
+			// Last cell can be in wall if already has path to in-range (e.g. mobs on/in walls)
 			break;
 		}
 
-		if (GAT.cells[x + y * GAT.width] === GAT.type.NONE) {
+		if (x < 0 || y < 0 || x >= GAT.width || y >= GAT.height) {
+			result.success = false;
+			break;
+		}
+
+		const cell = GAT.cells[x + y * GAT.width];
+		if (cell === GAT.type.NONE) {
 			// No direct path
 			result.success = false;
 			break;
 		}
 
-		if (!result.success && GAT.cells[x + y * GAT.width] === GAT.type.SNIPABLE) {
-			// No direct walkable path to an inrange cell
-			result.success = false;
-			break;
-		}
-
 		if (!result.success) {
+			// Require walkable tile and disallow cutting diagonal corners over cliff edges
+			if (!(cell & GAT.type.WALKABLE)) {
+				result.success = false;
+				break;
+			}
+			if (dx !== 0 && dy !== 0) {
+				if (!isWalkable(prevX + dx, prevY) || !isWalkable(prevX, prevY + dy)) {
+					result.success = false;
+					break;
+				}
+			}
+
 			// Only save path when not found a valid target cell already
 			out[i * 2 + 0] = x;
 			out[i * 2 + 1] = y;
@@ -290,14 +328,16 @@ function searchLong(x0, y0, x1, y1, range, out) {
 /**
  * Find the path between two points.
  *
- * @param {vec2} from
- * @param {vec2} to
+ * @param {number} x0
+ * @param {number} y0
+ * @param {number} x1
+ * @param {number} y1
  * @param {number} range
  * @param {Array} out
  */
 function search(x0, y0, x1, y1, range, out) {
 	let x, y, i, j, currentNode;
-	let error, dirFlag, pathLen, dist, finalLen, skip;
+	let error, dirFlag, pathLen, dist, finalLen;
 
 	// Import world
 	const width = GAT.width;
@@ -305,10 +345,35 @@ function search(x0, y0, x1, y1, range, out) {
 	const types = GAT.cells;
 	const TYPE = GAT.type;
 
+	if (
+		!types ||
+		x0 < 0 ||
+		y0 < 0 ||
+		x1 < 0 ||
+		y1 < 0 ||
+		x0 >= width ||
+		y0 >= height ||
+		x1 >= width ||
+		y1 >= height
+	) {
+		return 0;
+	}
+
+	if (x0 === x1 && y0 === y1) {
+		out[0] = x0;
+		out[1] = y0;
+		return 1;
+	}
+
 	// Direct search
 	const result = searchLong(x0, y0, x1, y1, range, out);
 	if (result.success) {
 		return result.pathLength + 1;
+	}
+
+	// If destination is non-walkable and no range is allowed, skip A* immediately
+	if (!range && !(types[x1 + y1 * width] & TYPE.WALKABLE)) {
+		return 0;
 	}
 
 	// Clean variables (avoid garbage collection problem)
@@ -324,13 +389,13 @@ function search(x0, y0, x1, y1, range, out) {
 	out[0] = x0;
 	out[1] = y0;
 
-	i = calc_index(x0, y0);
-	_x[i] = x0;
-	_y[i] = y0;
-	_cost[i] = calc_cost(i, x1, y1);
+	const startIdx = calc_index(x0, y0);
+	_x[startIdx] = x0;
+	_y[startIdx] = y0;
+	_cost[startIdx] = calc_cost(startIdx, x1, y1);
 
 	heap[0] = 0;
-	push_heap_path(heap, i);
+	push_heap_path(heap, startIdx);
 
 	const sizeX = width - 1;
 	const sizeY = height - 1;
@@ -396,38 +461,44 @@ function search(x0, y0, x1, y1, range, out) {
 		_flag[currentNode] = 1;
 
 		// Too much... ending.
-		if (error || heap[0] >= MAX_HEAP - 5) {
+		if (error || heap[0] >= MAX_HEAP - 8) {
 			return 0;
 		}
 	}
 
-	// Reorganize Path
-	for (pathLen = 0, i = currentNode; pathLen < 100 && i !== calc_index(x0, y0); i = _before[i], pathLen++) {
+	// Reorganize Path safely without overflowing `out`
+	const maxPath = getMaxPathNodes(out);
+	for (pathLen = 0, i = currentNode; pathLen < GRID_AREA && i !== startIdx; i = _before[i], pathLen++) {
 		// no-op
 	}
 
-	finalLen = 0;
-	skip = range > 0;
+	if (pathLen === 0) {
+		return 1;
+	}
+
+	const fullX = new Array(pathLen);
+	const fullY = new Array(pathLen);
 	for (i = currentNode, j = pathLen - 1; j >= 0; i = _before[i], j--) {
-		if (skip) {
-			// Check direct path when previous cell was skipped
-			const cellResult = searchLong(_x[i], _y[i], x1, y1, range, []);
-			if (!(cellResult.success && cellResult.inRange)) {
-				skip = false;
+		fullX[j] = _x[i];
+		fullY[j] = _y[i];
+	}
+
+	let effectiveLen = pathLen;
+	if (range > 0) {
+		for (j = pathLen - 1; j >= 0; j--) {
+			const cellResult = searchLong(fullX[j], fullY[j], x1, y1, range, []);
+			if (cellResult.success && cellResult.inRange) {
+				effectiveLen = j + 1;
+			} else {
+				break;
 			}
 		}
+	}
 
-		if (skip && j < pathLen - 1) {
-			// In direct range, remove prev cell from path, not needed
-			out[(j + 2) * 2 + 0] = 0;
-			out[(j + 2) * 2 + 1] = 0;
-			finalLen--;
-		}
-
-		// Add current cell to path
-		out[(j + 1) * 2 + 0] = _x[i];
-		out[(j + 1) * 2 + 1] = _y[i];
-		finalLen++;
+	finalLen = Math.min(effectiveLen, maxPath);
+	for (j = 0; j < finalLen; j++) {
+		out[(j + 1) * 2 + 0] = fullX[j];
+		out[(j + 1) * 2 + 1] = fullY[j];
 	}
 
 	return finalLen + 1;
@@ -444,8 +515,8 @@ function updateGat(x, y, type) {
  * @param {number} y0
  * @param {number} x1
  * @param {number} y1
- * @param {Array} out
  * @param {number} range
+ * @param {Array} out
  */
 function searchLongIgnoreCellType(x0, y0, x1, y1, range, out) {
 	let i, dx, dy, x, y, rx, ry;
@@ -455,6 +526,8 @@ function searchLongIgnoreCellType(x0, y0, x1, y1, range, out) {
 		targetCell: [x0, y0],
 		pathLength: 0
 	};
+
+	const maxPath = getMaxPathNodes(out);
 
 	rx = x1 - x0;
 	ry = y1 - y0;
@@ -475,12 +548,12 @@ function searchLongIgnoreCellType(x0, y0, x1, y1, range, out) {
 	}
 
 	i = 1;
-	while (i <= MAX_WALKPATH) {
+	while (i <= maxPath) {
 		x += dx;
 		y += dy;
 
 		if (result.success && x === x1 && y === y1) {
-			// Last cell can be in wall if alredy has path to inrange.. Like mobs on/in walls that can be attacked in some maps
+			// Last cell can be in wall if already has path to in-range
 			break;
 		}
 

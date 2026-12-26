@@ -113,6 +113,16 @@ class Renderer {
 	static updateId = 0;
 
 	/**
+	 * @type {Worker|null} background ticker worker to prevent tab-switch freezes
+	 */
+	static bgWorker = null;
+
+	/**
+	 * @type {number|null} fallback interval if Blob Workers are blocked
+	 */
+	static bgTimer = null;
+
+	/**
 	 * @type {number} frame rate limit
 	 */
 	static frameLimit = GraphicsSettings.fpslimit;
@@ -165,6 +175,9 @@ class Renderer {
 				event.preventDefault();
 			});
 
+			// Keep game loop ticking when browser tab is in the background
+			document.addEventListener('visibilitychange', this.onVisibilityChange.bind(this));
+
 			// Listen for visual viewport changes (mobile input focus zoom, pinch zoom)
 			// to keep the canvas and camera in sync.
 			if (window.visualViewport) {
@@ -184,6 +197,105 @@ class Renderer {
 
 		gl.enable(gl.BLEND);
 		gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+	}
+
+	/**
+	 * Switch between requestAnimationFrame (foreground) and Web Worker ticker (background)
+	 */
+	static onVisibilityChange() {
+		if (document.hidden) {
+			if (this.updateId) {
+				try {
+					_cancelAnimationFrame(this.updateId);
+				} catch (e) {
+					console.error(e);
+				}
+				this.updateId = 0;
+			}
+			if (!this.contextLost) {
+				this._startBackgroundTicker();
+			}
+		} else {
+			this._stopBackgroundTicker();
+			if (this.rendering && !this.contextLost && !this.updateId) {
+				// Reset FramePacer timestamp so foreground rAF resumes cleanly
+				this._lastFrameTime = 0;
+				if (!this._renderBound) {
+					this._renderBound = this._render.bind(this);
+				}
+				this.updateId = _requestAnimationFrame(this._renderBound);
+			}
+		}
+	}
+
+	/**
+	 * Start unthrottled Web Worker ticker while tab is hidden (10 ticks/sec)
+	 */
+	static _startBackgroundTicker() {
+		if (this.bgWorker || this.bgTimer) {
+			return;
+		}
+
+		const tickBackground = () => {
+			if (this.contextLost || !document.hidden) {
+				return;
+			}
+			if (this.rendering) {
+				this._stepFrame();
+			} else {
+				const newTick = Date.now();
+				if (!this.tick) {
+					this.tick = newTick;
+				}
+				Session.serverTick += newTick - this.tick;
+				this.tick = newTick;
+				Events.process(this.tick);
+				Thread.process(32);
+			}
+		};
+
+		try {
+			const workerCode = `
+				let timer = null;
+				self.onmessage = function(e) {
+					if (e.data === 'start') {
+						clearInterval(timer);
+						timer = setInterval(function() { self.postMessage(1); }, 100);
+					} else if (e.data === 'stop') {
+						clearInterval(timer);
+						timer = null;
+					}
+				};
+			`;
+			const blob = new Blob([workerCode], { type: 'application/javascript' });
+			const url = URL.createObjectURL(blob);
+			this.bgWorker = new Worker(url);
+			URL.revokeObjectURL(url);
+			this.bgWorker.onmessage = tickBackground;
+			this.bgWorker.postMessage('start');
+		} catch (e) {
+			// Fallback if Blob Workers are blocked by CSP
+			this.bgTimer = window.setInterval(tickBackground, 100);
+		}
+	}
+
+	/**
+	 * Stop background ticker
+	 */
+	static _stopBackgroundTicker() {
+		if (this.bgWorker) {
+			try {
+				this.bgWorker.postMessage('stop');
+				this.bgWorker.terminate();
+			} catch (e) {
+				console.error(e);
+			}
+			this.bgWorker = null;
+		}
+		if (this.bgTimer) {
+			window.clearInterval(this.bgTimer);
+			this.bgTimer = null;
+		}
 	}
 
 	/**
@@ -342,11 +454,69 @@ class Renderer {
 	}
 
 	/**
+	 * Execute a single engine tick and render pass (shared by rAF and background worker)
+	 * @returns {boolean} false if aborted due to WebGL context loss
+	 */
+	static _stepFrame() {
+		// Use Date.now for serverTick and Events processing, to keep existing behavior intact
+		const newTick = Date.now();
+		if (!this.tick) {
+			this.tick = newTick;
+		}
+
+		// Increment serverTick with delta
+		Session.serverTick += newTick - this.tick;
+
+		// Update engine tick
+		this.tick = newTick;
+
+		// Execute events
+		Events.process(this.tick);
+
+		// Drain queued worker asset callbacks within a per-frame budget
+		Thread.process(document.hidden ? 32 : 4);
+
+		// Execute render callbacks
+		let i, count;
+		for (i = 0, count = this.renderCallbacks.length; i < count; ++i) {
+			const cb = this.renderCallbacks[i];
+			if (!cb) {
+				continue;
+			}
+			try {
+				cb(this.tick, this.gl);
+			} catch (e) {
+				// Defensive: a single callback shouldn't break the whole loop
+				console.error('[Renderer] render callback error', e);
+
+				// Memory Pressure Detection / Fallback
+				// If we hit an error during rendering, check if it's OOM or Context Lost related
+				if (this.gl && this.gl.isContextLost()) {
+					// Handled by event listener, but break loop now
+					return false;
+				}
+
+				// Basic Heuristic: If errors persist or explicitly OOM
+				// We could disable bloom/fancy effects here to recover
+				if (GraphicsSettings.bloom) {
+					console.warn('[Renderer] Disabling bloom due to render error (potential resource pressure)');
+					GraphicsSettings.bloom = false;
+				}
+			}
+		}
+
+		Cursor.render(this.tick);
+		return true;
+	}
+
+	/**
 	 * Rendering scene
 	 */
 	static _render(time) {
-		// Stop if context is lost
-		if (this.contextLost) {
+		this.updateId = 0;
+
+		// Stop if context is lost, stopped, or tab is hidden (background worker handles hidden ticks)
+		if (this.contextLost || !this.rendering || document.hidden) {
 			return;
 		}
 
@@ -401,54 +571,18 @@ class Renderer {
 			PerfProbe.frameStart(now);
 		}
 
-		// Use Date.now for serverTick and Events processing, to keep existing behavior intact
-		const newTick = Date.now();
-
-		// Increment serverTick with delta
-		Session.serverTick += newTick - this.tick;
-
-		// Update engine tick
-		this.tick = newTick;
-
-		// Execute events
-		Events.process(this.tick);
-
-		// Drain queued worker asset callbacks within a per-frame budget
-		Thread.process(4);
-
-		// Execute render callbacks
-		let i, count;
-		for (i = 0, count = this.renderCallbacks.length; i < count; ++i) {
-			try {
-				this.renderCallbacks[i](this.tick, this.gl);
-			} catch (e) {
-				// Defensive: a single callback shouldn't break the whole loop
-				console.error('[Renderer] render callback error', e);
-
-				// Memory Pressure Detection / Fallback
-				// If we hit an error during rendering, check if it's OOM or Context Lost related
-				if (this.gl.isContextLost()) {
-					// Handled by event listener, but break loop now
-					return;
-				}
-
-				// Basic Heuristic: If errors persist or explicitly OOM
-				// We could disable bloom/fancy effects here to recover
-				if (GraphicsSettings.bloom) {
-					console.warn('[Renderer] Disabling bloom due to render error (potential resource pressure)');
-					GraphicsSettings.bloom = false;
-				}
-			}
+		if (!this._stepFrame()) {
+			return;
 		}
-
-		Cursor.render(this.tick);
 
 		if (PerfProbe.enabled) {
 			PerfProbe.frameEnd();
 		}
 
 		// Schedule next frame
-		this.updateId = _requestAnimationFrame(this._renderBound);
+		if (this.rendering && !this.contextLost && !document.hidden) {
+			this.updateId = _requestAnimationFrame(this._renderBound);
+		}
 	}
 
 	/**
@@ -474,14 +608,19 @@ class Renderer {
 			} catch (e) {
 				console.error(e);
 			}
+			this.updateId = 0;
 
 			// Reset timing helpers so first rAF initializes cleanly
 			this._lastFrameTime = 0;
 			this._renderBound = this._render.bind(this);
 			Cursor.setSceneDriven(true);
 
-			// Start loop with requestAnimationFrame (safer & sync with browser)
-			this.updateId = _requestAnimationFrame(this._renderBound);
+			// Start background worker if tab is hidden, otherwise normal rAF
+			if (document.hidden) {
+				this._startBackgroundTicker();
+			} else {
+				this.updateId = _requestAnimationFrame(this._renderBound);
+			}
 		}
 	}
 
@@ -494,11 +633,15 @@ class Renderer {
 			this.renderCallbacks.length = 0;
 			this.rendering = false; // Ensure rendering flag is cleared
 			Thread.setBudgeted(false);
+			if (!document.hidden || this.contextLost) {
+				this._stopBackgroundTicker();
+			}
 			try {
 				_cancelAnimationFrame(this.updateId);
 			} catch (e) {
 				console.error(e);
 			}
+			this.updateId = 0;
 			Cursor.setSceneDriven(false);
 			if (PerfProbe.enabled) {
 				PerfProbe.stop();

@@ -1,155 +1,84 @@
 <div id="PartyFriends">
 	<div class="titlebar">
-		<ui-image src="basic_interface/titlebar_mid.bmp"></ui-image>
-		<div class="left">
-			<ui-button
-				class="base"
-				bg="basic_interface/sys_base_off.bmp"
-				hover="basic_interface/sys_base_on.bmp"
-			></ui-button>
-			<span class="party">
-				<span class="text"><ui-text msg="103">Party</ui-text></span> <span class="partyname"></span>
+		<div class="pf-title-wrap">
+			<span class="pf-title-dot"></span>
+			<span class="party pf-title-text">
+				<ui-text msg="103">Party</ui-text>
+				<span class="partyname"></span>
 			</span>
-			<span class="friend">
-				<span class="text"><ui-text msg="102">Friends</ui-text></span> (<span class="friendcount">0</span>/<span
-					class="friendmax"
-					>127</span
-				>)
+			<span class="friend pf-title-text">
+				<ui-text msg="102">Friends</ui-text>
+				<span class="pf-header-sub">(<span class="friendcount">0</span>/127)</span>
 			</span>
 		</div>
-		<div class="right">
-			<ui-button
-				class="base close"
-				bg="basic_interface/sys_close_off.bmp"
-				hover="basic_interface/sys_close_on.bmp"
-			></ui-button>
+		<div class="pf-header-actions">
+			<button class="pf-icon-btn lock on" type="button" title="Unlock UI">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+					<rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+					<path d="M7 11V7a5 5 0 0 1 10 0v4" />
+				</svg>
+			</button>
+			<button class="pf-icon-btn lock off" type="button" title="Lock UI">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+					<rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+					<path d="M7 11V7a5 5 0 0 1 9.9-1" />
+				</svg>
+			</button>
+			<button class="pf-icon-btn pf-close-btn close" type="button" aria-label="Close">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+					<path d="M18 6L6 18M6 6l12 12" />
+				</svg>
+			</button>
 		</div>
-		<div class="clear"></div>
 	</div>
+
+	<div class="pf-tabs">
+		<button class="pf-tab" data-tab="party" type="button">
+			<ui-text msg="103">Party</ui-text>
+			<span class="pf-tab-badge inner-count">0/12</span>
+		</button>
+		<button class="pf-tab" data-tab="friend" type="button">
+			<ui-text msg="102">Friends</ui-text>
+			<span class="pf-tab-badge friendcount">0</span>
+		</button>
+	</div>
+
 	<div class="content">
 		<div class="party info-v2"></div>
-		<div class="friend"></div>
-	</div>
-	<div class="navigation">
-		<ui-image src="basic_interface/mesbtn_mid.bmp"></ui-image>
-		<!-- Friend specific buttons -->
-		<ui-button
-			class="friend mail"
-			bg="basic_interface/mesbtn_01.bmp"
-			hover="basic_interface/mesbtn_01_a.bmp"
-			down="basic_interface/mesbtn_01_b.bmp"
-		>
-			<div class="overlay"><ui-text msg="98">Send Message</ui-text></div>
-		</ui-button>
-		<ui-button
-			class="friend privatemessage"
-			bg="basic_interface/mesbtn_02.bmp"
-			hover="basic_interface/mesbtn_02_a.bmp"
-			down="basic_interface/mesbtn_02_b.bmp"
-		>
-			<div class="overlay"><ui-text msg="99">1:1 Chat</ui-text></div>
-		</ui-button>
+		<div class="pf-empty pf-empty-party">Not in a party yet. Tap Create to start one.</div>
 
-		<!-- Party specific buttons -->
-		<ui-button
-			class="party agency"
-			bg="basic_interface/mesbtn_partymaster_01.bmp"
-			hover="basic_interface/mesbtn_partymaster_01_a.bmp"
-			down="basic_interface/mesbtn_partymaster_01_b.bmp"
-		>
-			<div class="overlay"><ui-text msg="3504">Adventurer's Agency</ui-text></div>
-		</ui-button>
-		<ui-button
-			class="info"
-			bg="basic_interface/mesbtn_04.bmp"
-			hover="basic_interface/mesbtn_04_a.bmp"
-			down="basic_interface/mesbtn_04_b.bmp"
-		>
-			<div class="overlay">
-				<span class="party"><ui-text msg="101">Party Setup</ui-text></span>
-				<span class="friend"><ui-text msg="355">Friend Setup</ui-text></span>
-			</div>
-		</ui-button>
-		<ui-button
-			class="friend remove"
-			bg="basic_interface/mesbtn_05.bmp"
-			hover="basic_interface/mesbtn_05_a.bmp"
-			down="basic_interface/mesbtn_05_b.bmp"
-		>
-			<div class="overlay"><ui-text msg="351">Delete</ui-text></div>
-		</ui-button>
-		<ui-button
-			class="lock on"
-			bg="basic_interface/mesbtn_06.bmp"
-			hover="basic_interface/mesbtn_06_a.bmp"
-			down="basic_interface/mesbtn_06_b.bmp"
-		>
-			<div class="overlay"><ui-text msg="1626">Activate lock function</ui-text></div>
-		</ui-button>
-		<ui-button
-			class="lock off"
-			bg="basic_interface/mesbtn_07.bmp"
-			hover="basic_interface/mesbtn_07_a.bmp"
-			down="basic_interface/mesbtn_07_b.bmp"
-		>
-			<div class="overlay"><ui-text msg="1627">Deactivate lock function</ui-text></div>
-		</ui-button>
-		<ui-button
-			class="party create"
-			bg="basic_interface/mesbtn_08.bmp"
-			hover="basic_interface/mesbtn_08_a.bmp"
-			down="basic_interface/mesbtn_08_b.bmp"
-		>
-			<div class="overlay"><ui-text msg="2054">Create Party</ui-text></div>
-		</ui-button>
-		<ui-button
-			class="party add"
-			bg="basic_interface/mesbtn_010.bmp"
-			hover="basic_interface/mesbtn_010_a.bmp"
-			down="basic_interface/mesbtn_010_b.bmp"
-		>
-			<div class="overlay"><ui-text msg="2056">Party Invitation</ui-text></div>
-		</ui-button>
-		<ui-button
-			class="party leave"
-			bg="basic_interface/mesbtn_09.bmp"
-			hover="basic_interface/mesbtn_09_a.bmp"
-			down="basic_interface/mesbtn_09_b.bmp"
-		>
-			<div class="overlay"><ui-text msg="96">Leave Party</ui-text></div>
-		</ui-button>
-		<ui-button
-			class="party sort"
-			bg="basic_interface/mesbtn_011.bmp"
-			hover="basic_interface/mesbtn_011_a.bmp"
-			down="basic_interface/mesbtn_011_b.bmp"
-		>
-			<div class="overlay"><ui-text msg="3983">Sort Mini Party Window</ui-text></div>
-		</ui-button>
-		<div class="clear"></div>
+		<div class="friend"></div>
+		<div class="pf-empty pf-empty-friend">Your friends list is empty.</div>
 	</div>
-	<div class="footer">
-		<ui-image src="basic_interface/btnbar_mid.bmp"></ui-image>
-		<div class="friend">
-			<button class="switchtab on">
-				<ui-image src="radiobtn_on.bmp"></ui-image><ui-text msg="102">Friends</ui-text>
-			</button>
-			<button class="switchtab off">
-				<ui-image src="radiobtn_off.bmp"></ui-image><ui-text msg="103">Party</ui-text>
-			</button>
-		</div>
-		<div class="party">
-			<button class="switchtab off">
-				<ui-image src="radiobtn_off.bmp"></ui-image><ui-text msg="102">Friends</ui-text>
-			</button>
-			<button class="switchtab on">
-				<ui-image src="radiobtn_on.bmp"></ui-image><ui-text msg="103">Party</ui-text>
-			</button>
-			<div class="member-count-container">
-				<div class="footer-label"><ui-text msg="3231">Cap</ui-text></div>
-				<span class="count-box"><span class="inner-count">0/12</span></span>
-			</div>
-		</div>
-		<button class="resize"><ui-image src="btn_resize.bmp"></ui-image></button>
+
+	<div class="navigation">
+		<!-- Party Actions -->
+		<button class="pf-action-btn pf-primary party create" type="button">
+			<span>+ <ui-text msg="2054">Create</ui-text></span>
+		</button>
+		<button class="pf-action-btn pf-primary party add" type="button">
+			<span>+ <ui-text msg="2056">Invite</ui-text></span>
+		</button>
+		<button class="pf-action-btn party sort" type="button" title="Align Floating Cards">
+			<span>Sort</span>
+		</button>
+		<button class="pf-action-btn info" type="button">
+			<span class="party"><ui-text msg="101">Setup</ui-text></span>
+			<span class="friend"><ui-text msg="355">Setup</ui-text></span>
+		</button>
+		<button class="pf-action-btn pf-danger party leave" type="button">
+			<span><ui-text msg="96">Leave</ui-text></span>
+		</button>
+
+		<!-- Friend Actions -->
+		<button class="pf-action-btn friend privatemessage" type="button">
+			<span><ui-text msg="99">1:1 Chat</ui-text></span>
+		</button>
+		<button class="pf-action-btn friend mail" type="button">
+			<span><ui-text msg="98">Mail</ui-text></span>
+		</button>
+		<button class="pf-action-btn pf-danger friend remove" type="button">
+			<span><ui-text msg="351">Delete</ui-text></span>
+		</button>
 	</div>
 </div>

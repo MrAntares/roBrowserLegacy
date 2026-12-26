@@ -396,7 +396,12 @@ const renderEntity = (function renderEntityClosure() {
 		// - Use zIndex only for same-entity layering
 		//
 		// ------------------------------------------------------------------
-		switch (self.objecttype) {
+		const isPlayerNPC =
+			(self.objecttype === Entity.TYPE_NPC || self.objecttype === Entity.TYPE_NPC2) &&
+			DB.isPlayer(self.job);
+		const renderType = isPlayerNPC ? Entity.TYPE_PC : self.objecttype;
+
+		switch (renderType) {
 			case Entity.TYPE_PC:
 			case Entity.TYPE_MERC:
 				SpriteRenderer.position[2] = SpriteRenderer.position[2] + 0.2;
@@ -793,6 +798,10 @@ const renderElement = (function renderElementClosure() {
 		// If palette, load palette, else get back sprite palette
 		const pal = (files.pal && Client.loadFile(files.pal)) || spr;
 
+		if (!act.actions || !act.actions.length) {
+			return;
+		}
+
 		// Obtain animations from the action and direction.
 		const action =
 			act.actions[
@@ -801,9 +810,16 @@ const renderElement = (function renderElementClosure() {
 					act.actions.length
 			]; // Avoid overflow on action (ex: if there is just one action)
 
+		if (!action || !action.animations || !action.animations.length) {
+			return;
+		}
+
 		// Find animation
 		const animation_id = calcAnimation(entity, action, type, Date.now() - entity.animation.tick);
 		const animation = action.animations[animation_id];
+		if (!animation || !animation.layers) {
+			return;
+		}
 		const layers = animation.layers;
 
 		// Play sound
@@ -945,13 +961,14 @@ function calcAnimation(entity, act, type, tick) {
 		delay = animation.speed;
 	}
 
-	// Get rid of doridori
+// Get rid of doridori
+	const isPlayerLike =
+		entity.objecttype === entity.constructor.TYPE_PC ||
+		entity.objecttype === entity.constructor.TYPE_MERC ||
+		((entity.objecttype === entity.constructor.TYPE_NPC || entity.objecttype === entity.constructor.TYPE_NPC2) &&
+			DB.isPlayer(entity.job));
 
-	if (
-		(type === 'body' || type === 'robe') &&
-		(entity.objecttype === entity.constructor.TYPE_PC || entity.objecttype === entity.constructor.TYPE_MERC) &&
-		isIdle
-	) {
+	if ((type === 'body' || type === 'robe') && isPlayerLike && isIdle) {
 		if (entity.headDir <= animLastIndex) {
 			return entity.headDir;
 		}
@@ -960,12 +977,8 @@ function calcAnimation(entity, act, type, tick) {
 
 	// If hat/hair, divide to 3 since there is doridori include
 	// TODO: fixed, just on IDLE and SIT ?
-	if (
-		type === 'head' &&
-		(entity.objecttype === entity.constructor.TYPE_PC || entity.objecttype === entity.constructor.TYPE_MERC) &&
-		isIdle
-	) {
-		animCount = Math.floor(animCount / 3);
+	if (type === 'head' && isPlayerLike && isIdle) {
+		animCount = Math.max(1, Math.floor(animCount / 3));
 		headDir = entity.headDir <= animLastIndex ? entity.headDir : animLastIndex;
 	}
 

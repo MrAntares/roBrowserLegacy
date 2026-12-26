@@ -1,81 +1,48 @@
-<div id="ChatBoxSettings">
-	<div class="titlebar" data-background="basic_interface/titlebar_mid.bmp">
+<div id="ChatBoxSettings" class="modern-chat-settings">
+	<div class="titlebar">
 		<div class="left">
-			<button
-				class="base"
-				data-background="basic_interface/sys_base_off.bmp"
-				data-hover="basic_interface/sys_base_on.bmp"
-			></button>
-			<span class="title"><span class="tabname"></span> message log settings</span>
+			<span class="title-dot"></span>
+			<span class="title">Chat Filter</span>
+			<span class="tabname text-accent"></span>
 		</div>
 		<div class="right">
-			<button
-				class="base close"
-				data-background="basic_interface/sys_close_off.bmp"
-				data-hover="basic_interface/sys_close_on.bmp"
-			></button>
+			<button class="base close" type="button" title="Close" aria-label="Close">✕</button>
 		</div>
-		<div class="clear"></div>
 	</div>
-	<div class="panel" data-background="basic_interface/chatwin1_mid.bmp">
+
+	<div class="panel">
 		<div class="content resize">
-			<div class="listoption">
-				<button data-id="0" data-background="basic_interface/grp_offline.bmp" data-text="1291">
-					Public Log
-				</button>
-				<button data-id="1" data-background="basic_interface/grp_offline.bmp" data-text="1277">
-					Public Chat
-				</button>
-				<button data-id="2" data-background="basic_interface/grp_offline.bmp" data-text="1278">Whisper</button>
-				<button data-id="3" data-background="basic_interface/grp_offline.bmp" data-text="1279">Party</button>
-				<button data-id="4" data-background="basic_interface/grp_offline.bmp" data-text="1280">Guild</button>
-				<button data-id="5" data-background="basic_interface/grp_offline.bmp" data-text="1281">Item</button>
-				<button data-id="6" data-background="basic_interface/grp_offline.bmp" data-text="1282">
-					Equipment on/off
-				</button>
-				<button data-id="7" data-background="basic_interface/grp_offline.bmp" data-text="1283">
-					Abnormal Status
-				</button>
-				<button data-id="8" data-background="basic_interface/grp_offline.bmp" data-text="1284">
-					Party Item
-				</button>
-				<button data-id="9" data-background="basic_interface/grp_offline.bmp" data-text="1285">
-					Party Status
-				</button>
-				<button data-id="10" data-background="basic_interface/grp_offline.bmp" data-text="1286">
-					Skill Fail
-				</button>
-				<button data-id="11" data-background="basic_interface/grp_offline.bmp" data-text="1287">
-					Party Setup
-				</button>
-				<button data-id="12" data-background="basic_interface/grp_offline.bmp" data-text="1288">
-					Equip Damage
-				</button>
-				<button data-id="13" data-background="basic_interface/grp_offline.bmp" data-text="1289">WOE</button>
-				<button data-id="14" data-background="basic_interface/grp_offline.bmp" data-text="1549">
-					Party Search
-				</button>
-				<button data-id="15" data-background="basic_interface/grp_offline.bmp" data-text="1618">Battle</button>
-				<button data-id="16" data-background="basic_interface/grp_offline.bmp" data-text="1619">
-					Party Battle
-				</button>
-				<button data-id="17" data-background="basic_interface/grp_offline.bmp" data-text="1620">EXP</button>
-				<button data-id="18" data-background="basic_interface/grp_offline.bmp" data-text="1621">
-					Party EXP
-				</button>
-				<button data-id="19" data-background="basic_interface/grp_offline.bmp" data-text="1622">Quest</button>
-				<button data-id="20" data-background="basic_interface/grp_offline.bmp" data-text="1623">
-					Battlefield
-				</button>
-				<button data-id="21" data-background="basic_interface/grp_offline.bmp" data-text="2365">Clan</button>
-				<!--<button data-id="22" data-background="basic_interface/grp_offline.bmp" data-text="">Call</button>-->
+			<div class="listoption custom-scroll">
+				<button class="filter-btn" type="button" data-id="0" data-text="1291">Public Log</button>
+				<button class="filter-btn" type="button" data-id="1" data-text="1277">Public Chat</button>
+				<button class="filter-btn" type="button" data-id="2" data-text="1278">Whisper</button>
+				<button class="filter-btn" type="button" data-id="3" data-text="1279">Party</button>
+				<button class="filter-btn" type="button" data-id="4" data-text="1280">Guild</button>
+				<button class="filter-btn" type="button" data-id="5" data-text="1281">Item</button>
+				<button class="filter-btn" type="button" data-id="6" data-text="1282">Equip Events</button>
+				<button class="filter-btn" type="button" data-id="7" data-text="1283">Status FX</button>
+				<button class="filter-btn" type="button" data-id="8" data-text="1284">Party Item</button>
+				<button class="filter-btn" type="button" data-id="9" data-text="1285">Party Status</button>
+				<button class="filter-btn" type="button" data-id="10" data-text="1286">Skill Fail</button>
+				<button class="filter-btn" type="button" data-id="11" data-text="1287">Party Setup</button>
+				<button class="filter-btn" type="button" data-id="12" data-text="1288">Equip Damage</button>
+				<button class="filter-btn" type="button" data-id="13" data-text="1289">WOE</button>
+				<button class="filter-btn" type="button" data-id="14" data-text="1549">Party Search</button>
+				<button class="filter-btn" type="button" data-id="15" data-text="1618">Battle</button>
+				<button class="filter-btn" type="button" data-id="16" data-text="1619">Party Battle</button>
+				<button class="filter-btn" type="button" data-id="17" data-text="1620">EXP</button>
+				<button class="filter-btn" type="button" data-id="18" data-text="1621">Party EXP</button>
+				<button class="filter-btn" type="button" data-id="19" data-text="1622">Quest</button>
+				<button class="filter-btn" type="button" data-id="20" data-text="1623">Battlefield</button>
+				<button class="filter-btn" type="button" data-id="21" data-text="2365">Clan</button>
 			</div>
-			<div class="clear"></div>
+
 			<div class="footer-opt">
-				<button class="allon" data-background="checkbox_0.bmp" data-preload="checkbox_1.bmp"></button>
-				All on
+				<button class="allon checkbox" type="button" aria-label="Enable All Filters"></button>
+				<span class="footer-label">Enable All Filters</span>
+				<button class="done-btn" type="button">Done</button>
 			</div>
 		</div>
 	</div>
-	<button class="extend"></button>
+	<button class="extend" type="button" title="Resize">⇲</button>
 </div>

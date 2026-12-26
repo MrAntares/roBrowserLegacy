@@ -67,6 +67,16 @@ const _start = 0;
 ItemInfo.uid = -1;
 
 /**
+ * Enchant Grade labels
+ */
+const GRADE_LABELS = {
+	1: 'Grade D',
+	2: 'Grade C',
+	3: 'Grade B',
+	4: 'Grade A'
+};
+
+/**
  * ItemMoveInfo messages mapping
  */
 const MOVE_INFO_MESSAGES = [
@@ -81,12 +91,130 @@ const MOVE_INFO_MESSAGES = [
 ];
 
 /**
- * Helper: escape HTML keeping whitelisted tags
+ * Helper: escape HTML
  */
 function _escapeHTML(text) {
 	const div = document.createElement('div');
-	div.textContent = text;
+	div.textContent = text || '';
 	return div.innerHTML;
+}
+
+/**
+ * Parse a hex or rgb() string to [r, g, b]
+ */
+function parseRgb(colorStr) {
+	if (!colorStr) {
+		return null;
+	}
+	const hexMatch = colorStr.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+	if (hexMatch) {
+		let h = hexMatch[1];
+		if (h.length === 3) {
+			h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+		}
+		return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+	}
+	const rgbMatch = colorStr.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+	if (rgbMatch) {
+		return [parseInt(rgbMatch[1], 10), parseInt(rgbMatch[2], 10), parseInt(rgbMatch[3], 10)];
+	}
+	return null;
+}
+
+/**
+ * Brighten dark RO color codes (^000000, ^000088, etc.) for high contrast on dark glass
+ */
+function adaptDescriptionColors(containerEl) {
+	if (!containerEl) {
+		return;
+	}
+	const coloredNodes = containerEl.querySelectorAll('[style*="color"], font[color]');
+	coloredNodes.forEach(node => {
+		const raw = node.style.color || node.getAttribute('color');
+		const rgb = parseRgb(raw);
+		if (!rgb) {
+			return;
+		}
+		const [r, g, b] = rgb;
+		if (r < 25 && g < 25 && b < 25) {
+			node.style.color = '#082f49';
+			return;
+		}
+		const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+		if (lum > 180) {
+			// Darken overly pale RO color codes (yellow/white/cyan) for crisp legibility on light-blue/white
+			const factor = Math.max(0.42, 145 / Math.max(181, lum));
+			const nr = Math.round(r * factor);
+			const ng = Math.round(g * factor);
+			const nb = Math.round(b * factor);
+			node.style.color = `rgb(${nr}, ${ng}, ${nb})`;
+		}
+	});
+}
+
+/**
+ * Apply dark-glass & gold theme to the light-DOM MoveInfo tooltip
+ */
+function getMoveInfoTooltip() {
+	let tooltip = document.getElementById('moveinfo-tooltip');
+	if (!tooltip) {
+		tooltip = document.createElement('div');
+		tooltip.id = 'moveinfo-tooltip';
+		document.body.appendChild(tooltip);
+	}
+	Object.assign(tooltip.style, {
+		position: 'fixed',
+		pointerEvents: 'none',
+		zIndex: '9999',
+		padding: '8px 11px',
+		borderRadius: '10px',
+		background: 'linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(232, 246, 255, 0.96) 100%)',
+		backdropFilter: 'none',
+		webkitBackdropFilter: 'none',
+		border: '1.5px solid #38bdf8',
+		boxShadow: '0 10px 24px rgba(8, 47, 73, 0.22)',
+		color: '#082f49',
+		fontFamily: "'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif",
+		fontSize: '12.5px',
+		lineHeight: '1.5',
+		whiteSpace: 'nowrap'
+	});
+	return tooltip;
+}
+
+/**
+ * Close any open child comparison / preview windows safely
+ */
+function closeLinkedWindows() {
+	if (ItemCompare && (ItemCompare.__active || ItemCompare.ui)) {
+		ItemCompare.remove();
+	}
+	if (ItemPreview && (ItemPreview.__active || ItemPreview.ui)) {
+		ItemPreview.remove();
+	}
+}
+
+/**
+ * Clamp ItemInfo cleanly inside viewport bounds
+ */
+function clampToViewport() {
+	if (!ItemInfo._host) {
+		return;
+	}
+	const rect = ItemInfo._host.getBoundingClientRect();
+	const width = rect.width || 344;
+	const height = rect.height || 260;
+	const viewW = Renderer.width || window.innerWidth;
+	const viewH = Renderer.height || window.innerHeight;
+
+	const curLeft = parseInt(ItemInfo._host.style.left, 10);
+	const curTop = parseInt(ItemInfo._host.style.top, 10);
+
+	const left = isNaN(curLeft) ? Math.round((viewW - width) * 0.5) : curLeft;
+	const top = isNaN(curTop) ? Math.round((viewH - height) * 0.35) : curTop;
+
+	ItemInfo._host.style.left = `${Math.min(Math.max(10, left), Math.max(10, viewW - width - 10))}px`;
+	ItemInfo._host.style.top = `${Math.min(Math.max(10, top), Math.max(10, viewH - height - 10))}px`;
 }
 
 /**
@@ -94,16 +222,9 @@ function _escapeHTML(text) {
  */
 ItemInfo.onKeyDown = function onKeyDown(event) {
 	if ((event.which === KEYS.ESCAPE || event.key === 'Escape') && this._host.style.display !== 'none') {
-		// Cleanup moveInfo tooltip & cursor
 		ItemInfo.hideMoveInfoTooltip();
-
 		ItemInfo.remove();
-		if (ItemCompare.ui) {
-			ItemCompare.remove();
-		}
-		if (ItemPreview.ui) {
-			ItemPreview.remove();
-		}
+		closeLinkedWindows();
 	}
 };
 
@@ -114,8 +235,9 @@ ItemInfo.onAppend = function onAppend() {
 	const root = ItemInfo.getRoot();
 	const descInner = root.querySelector('.description-inner');
 	if (descInner) {
-		resize(descInner.offsetHeight + 45);
+		resize(descInner.offsetHeight + 24);
 	}
+	clampToViewport();
 };
 
 /**
@@ -123,17 +245,9 @@ ItemInfo.onAppend = function onAppend() {
  */
 ItemInfo.onRemove = function onRemove() {
 	this.uid = -1;
-
-	// Cleanup moveInfo tooltip & cursor
+	Renderer.stop(rendering);
 	ItemInfo.hideMoveInfoTooltip();
-
-	// Remove existing compare UI if it's currently displayed
-	if (ItemCompare.ui) {
-		ItemCompare.remove();
-	}
-	if (ItemPreview.ui) {
-		ItemPreview.remove();
-	}
+	closeLinkedWindows();
 };
 
 /**
@@ -142,8 +256,15 @@ ItemInfo.onRemove = function onRemove() {
 ItemInfo.init = function init() {
 	const root = ItemInfo.getRoot();
 
-	this._host.style.top = '200px';
-	this._host.style.left = '480px';
+	this._host.style.top = '180px';
+	this._host.style.left = '440px';
+
+	// Keep interactive controls and scrollable areas from dragging the window
+	root.querySelectorAll('button, .description, .cardlist, .option-container').forEach(el => {
+		el.addEventListener('mousedown', e => {
+			e.stopPropagation();
+		});
+	});
 
 	const extendBtn = root.querySelector('.extend');
 	if (extendBtn) {
@@ -157,13 +278,11 @@ ItemInfo.init = function init() {
 		});
 		closeBtn.addEventListener('click', () => {
 			this.remove();
-			if (ItemCompare.ui) {
-				ItemCompare.remove();
-			}
+			closeLinkedWindows();
 		});
 	}
 
-	// Ask to see card.
+	// Ask to see card illustration
 	const viewBtn = root.querySelector('.view');
 	if (viewBtn) {
 		viewBtn.addEventListener('click', () => {
@@ -172,7 +291,7 @@ ItemInfo.init = function init() {
 		});
 	}
 
-	this.draggable('.title');
+	this.draggable('.titlebar');
 };
 
 /**
@@ -183,17 +302,24 @@ ItemInfo.init = function init() {
 ItemInfo.setItem = function setItem(item) {
 	const it = DB.getItemInfo(item.ITID);
 	const root = ItemInfo.getRoot();
+	const wrapper = root.querySelector('.ItemInfo');
 	const cardList = root.querySelector('.cardlist .border');
 	const optionContainer = root.querySelector('.option-container');
+	const collection = root.querySelector('.collection');
 
 	this.item = it;
+	ItemInfo.hideMoveInfoTooltip();
+
+	if (collection) {
+		collection.style.backgroundImage = '';
+	}
+
 	Client.loadFile(
 		DB.INTERFACE_PATH +
 			'collection/' +
 			(item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName) +
 			'.bmp',
 		data => {
-			const collection = root.querySelector('.collection');
 			if (collection) {
 				collection.style.backgroundImage = `url(${data})`;
 			}
@@ -205,128 +331,133 @@ ItemInfo.setItem = function setItem(item) {
 	// Damaged status
 	const title = root.querySelector('.title');
 	if (title) {
-		if (item.IsDamaged) {
-			title.classList.add('damaged');
-		} else {
-			title.classList.remove('damaged');
-		}
+		title.classList.toggle('damaged', !!item.IsDamaged);
 		title.textContent = itemName;
+		title.title = itemName;
 	}
 
-	if (item.Options && item.IsIdentified) {
-		//Clear all option list
-		if (optionContainer) {
-			optionContainer.innerHTML = '';
+	// Grade System badge & accent
+	const gradeBadge = root.querySelector('.grade-badge');
+	const grade = item.enchantgrade || 0;
+	if (wrapper) {
+		if (grade > 0) {
+			wrapper.setAttribute('data-grade', String(grade));
+		} else {
+			wrapper.removeAttribute('data-grade');
 		}
+	}
+	if (gradeBadge) {
+		gradeBadge.textContent = GRADE_LABELS[grade] || '';
+	}
 
-		//Loop to Show Options
+	// Random Options
+	if (item.Options && item.IsIdentified && optionContainer) {
+		optionContainer.innerHTML = '';
+		let optCount = 0;
+
 		for (let i = 1; i <= 5; i++) {
-			if (item.Options[i].index > 0) {
+			if (item.Options[i] && item.Options[i].index > 0) {
 				const randomOptionName = DB.getOptionName(item.Options[i].index);
-				const optionList =
-					'<div class="optionlist">' +
-					'<div class="border">' +
-					randomOptionName.replace('%d', item.Options[i].value).replace('%%', '%') +
-					'</div>' +
-					'</div>';
-				if (optionContainer) {
-					optionContainer.insertAdjacentHTML('beforeend', optionList);
-				}
+				const formattedOpt = _escapeHTML(
+					randomOptionName.replace('%d', item.Options[i].value).replace('%%', '%')
+				);
+				optionContainer.insertAdjacentHTML(
+					'beforeend',
+					`<div class="optionlist"><div class="border">${formattedOpt}</div></div>`
+				);
+				optCount++;
 			}
 		}
-		if (optionContainer) {
-			optionContainer.style.display = 'block';
-		}
-	} else {
-		if (optionContainer) {
-			optionContainer.style.display = 'none';
-		}
+		optionContainer.style.display = optCount > 0 ? 'flex' : 'none';
+	} else if (optionContainer) {
+		optionContainer.innerHTML = '';
+		optionContainer.style.display = 'none';
 	}
 
-	/* Grade System */
-	const container = root.querySelector('.container');
-	if (item.enchantgrade) {
-		Client.loadFile(DB.INTERFACE_PATH + 'basic_interface/collection_bg_g' + item.enchantgrade + '.bmp', data => {
-			if (container) {
-				container.style.backgroundImage = `url(${data})`;
-			}
-		});
-	} else {
-		Client.loadFile(DB.INTERFACE_PATH + 'basic_interface/collection_bg.bmp', data => {
-			if (container) {
-				container.style.backgroundImage = `url(${data})`;
-			}
-		});
-	}
-
+	// Description (supports both eager Lua descriptions and low-RAM lazy JSON shards)
 	const descInner = root.querySelector('.description-inner');
-	if (descInner) {
-		const rawDesc = item.IsIdentified ? it.identifiedDescriptionName : it.unidentifiedDescriptionName;
-		descInner.innerHTML = DB.formatMsgToHtml(_escapeHTML(rawDesc));
-	}
+	this._descReqId = (this._descReqId || 0) + 1;
+	const descReqId = this._descReqId;
 
-	if (item.HireExpireDate) {
-		const dateText = DB.formatUnixDate(item.HireExpireDate);
+	const renderDescriptionContent = rawText => {
+		if (!descInner) return;
+		descInner.innerHTML = DB.formatMsgToHtml(_escapeHTML(rawText || ''));
+		adaptDescriptionColors(descInner);
 
-		// Get message and replace %s
-		let msg = DB.getMessage(1255).replace('%s', dateText);
-		msg = DB.formatMsgToHtml(msg);
+		if (item.HireExpireDate) {
+			const dateText = DB.formatUnixDate(item.HireExpireDate);
+			let msg = DB.getMessage(1255).replace('%s', dateText);
+			msg = DB.formatMsgToHtml(msg);
 
-		if (descInner) {
 			const div = document.createElement('div');
+			div.className = 'hire-expire';
 			div.innerHTML = msg;
+			adaptDescriptionColors(div);
 			descInner.insertBefore(div, descInner.firstChild);
 		}
-	}
 
-	if (it.moveInfo) {
-		const tooltipHtml = buildMoveInfoTooltip(it.moveInfo);
-		if (tooltipHtml) {
-			// Create the hoverable label
-			const label = document.createElement('span');
-			label.textContent = DB.getMessage(2796);
-			label.className = 'moveinfo-label';
-
-			// Append label to description
-			if (descInner) {
+		if (it.moveInfo) {
+			const tooltipHtml = buildMoveInfoTooltip(it.moveInfo);
+			if (tooltipHtml) {
+				const label = document.createElement('span');
+				label.textContent = DB.getMessage(2796) || 'Item Restrictions';
+				label.className = 'moveinfo-label';
 				descInner.appendChild(label);
+
+				const tooltip = getMoveInfoTooltip();
+
+				const positionTooltip = e => {
+					const pad = 12;
+					const viewW = window.innerWidth;
+					const viewH = window.innerHeight;
+					let left = e.clientX + 16;
+					let top = e.clientY + 6;
+					const tw = tooltip.offsetWidth || 180;
+					const th = tooltip.offsetHeight || 80;
+					if (left + tw + pad > viewW) {
+						left = Math.max(pad, e.clientX - tw - 12);
+					}
+					if (top + th + pad > viewH) {
+						top = Math.max(pad, viewH - th - pad);
+					}
+					tooltip.style.left = `${left}px`;
+					tooltip.style.top = `${top}px`;
+				};
+
+				label.addEventListener('mouseenter', e => {
+					Cursor.setType(Cursor.ACTION.CLICK);
+					tooltip.innerHTML = tooltipHtml;
+					tooltip.style.display = 'block';
+					positionTooltip(e);
+				});
+
+				label.addEventListener('mouseleave', () => {
+					tooltip.style.display = 'none';
+					Cursor.setType(Cursor.ACTION.DEFAULT);
+				});
+
+				label.addEventListener('mousemove', positionTooltip);
 			}
+		}
+	};
 
-			// Tooltip container (in light DOM for z-index)
-			let tooltip = document.getElementById('moveinfo-tooltip');
-			if (!tooltip) {
-				tooltip = document.createElement('div');
-				tooltip.id = 'moveinfo-tooltip';
-				document.body.appendChild(tooltip);
-			}
-
-			// Mouse enter → show tooltip
-			label.addEventListener('mouseenter', e => {
-				Cursor.setType(Cursor.ACTION.CLICK);
-				tooltip.innerHTML = tooltipHtml;
-				tooltip.style.display = 'block';
-				tooltip.style.left = `${e.pageX + 15}px`;
-				tooltip.style.top = `${e.pageY + 2}px`;
+	if (descInner) {
+		if (it._lazyDesc && typeof DB.loadItemDescription === 'function') {
+			renderDescriptionContent('Loading description...');
+			DB.loadItemDescription(item.ITID, !!item.IsIdentified).then(loadedDesc => {
+				if (this._descReqId !== descReqId) return;
+				renderDescriptionContent(loadedDesc || '...');
 			});
-
-			// Mouse leave → hide tooltip
-			label.addEventListener('mouseleave', () => {
-				tooltip.style.display = 'none';
-				Cursor.setType(Cursor.ACTION.DEFAULT);
-			});
-
-			// Mouse move → follow cursor
-			label.addEventListener('mousemove', e => {
-				tooltip.style.left = `${e.pageX + 20}px`;
-				tooltip.style.top = `${e.pageY + 2}px`;
-			});
+		} else {
+			const rawDesc = item.IsIdentified ? it.identifiedDescriptionName : it.unidentifiedDescriptionName;
+			renderDescriptionContent(rawDesc);
 		}
 	}
 
 	updatePreviewButton(item);
-
-	// Add view button (for cards)
 	addEvent(item);
+
+	// Card Slots
 	let hideslots = false;
 
 	if (item.slot) {
@@ -337,17 +468,15 @@ ItemInfo.setItem = function setItem(item) {
 				hideslots = true;
 				break;
 		}
-		switch (item.slot['card4']) {
-			case 0x1: //BELOVED PET
-				hideslots = true;
-				break;
+		if (item.slot['card4'] === 0x1) {
+			// BELOVED PET
+			hideslots = true;
 		}
 	}
 
 	const cardListParent = cardList ? cardList.parentElement : null;
 
 	switch (item.type) {
-		// Not an equipement = no card
 		default:
 			if (cardListParent) {
 				cardListParent.style.display = 'none';
@@ -355,14 +484,13 @@ ItemInfo.setItem = function setItem(item) {
 			break;
 
 		case ItemType.ARMOR:
-			// Pet Egg check for old versions (before ItemType.PETEGG existed)
 			if (DB.isPetEgg(item.ITID)) {
 				hideslots = true;
 			}
 		// falls through
 		case ItemType.WEAPON:
 		case ItemType.SHADOWGEAR: {
-			if (hideslots) {
+			if (hideslots || !item.IsIdentified) {
 				if (cardListParent) {
 					cardListParent.style.display = 'none';
 				}
@@ -380,9 +508,6 @@ ItemInfo.setItem = function setItem(item) {
 			for (let i = 0; i < 4; ++i) {
 				addCard(cardList, (item.slot && item.slot['card' + (i + 1)]) || 0, i, slotCount);
 			}
-			if (!item.IsIdentified && cardListParent) {
-				cardListParent.style.display = 'none';
-			}
 			break;
 		}
 
@@ -394,49 +519,51 @@ ItemInfo.setItem = function setItem(item) {
 	}
 
 	if (descInner) {
-		resize(descInner.offsetHeight + 45);
+		resize(descInner.offsetHeight + 24);
 	}
+	clampToViewport();
 };
 
 /**
  * Add a card into a slot
  *
  * @param {Element} cardList DOM element
- * @param {number} item id
+ * @param {number} itemId
  * @param {number} index
- * @param {number} slot count
+ * @param {number} slotCount
  */
 function addCard(cardList, itemId, index, slotCount) {
-	let file,
-		name = '';
-	const card = DB.getItemInfo(itemId);
-
-	if (itemId && card) {
-		file = 'item/' + card.identifiedResourceName + '.bmp';
-		name = `<div class="name">${_escapeHTML(card.identifiedDisplayName)}</div>`;
-	} else if (index < slotCount) {
-		file = 'empty_card_slot.bmp';
-	} else {
-		file = 'basic_interface/coparison_disable_card_slot.bmp';
-	}
-
 	if (!cardList) {
 		return;
 	}
 
+	const card = DB.getItemInfo(itemId);
+	let slotClass = 'slot-disabled';
+	let name = '';
+
+	if (itemId && card) {
+		slotClass = 'slot-filled';
+		name = `<div class="name">${_escapeHTML(card.identifiedDisplayName)}</div>`;
+	} else if (index < slotCount) {
+		slotClass = 'slot-empty';
+	}
+
 	cardList.insertAdjacentHTML(
 		'beforeend',
-		`<div class="item" data-index="${index}"><div class="icon"></div>${name}</div>`
+		`<div class="item ${slotClass}" data-index="${index}"><div class="icon"></div>${name}</div>`
 	);
 
-	Client.loadFile(DB.INTERFACE_PATH + file, data => {
-		const root = ItemInfo.getRoot();
-		const element = root.querySelector(`.cardlist .item[data-index="${index}"] .icon`);
-		if (element) {
-			element.style.backgroundImage = `url(${data})`;
-
-			if (itemId && card) {
-				element.addEventListener('contextmenu', e => {
+	if (itemId && card) {
+		const file = 'item/' + card.identifiedResourceName + '.bmp';
+		Client.loadFile(DB.INTERFACE_PATH + file, data => {
+			const root = ItemInfo.getRoot();
+			const slotEl = root.querySelector(`.cardlist .item[data-index="${index}"]`);
+			const iconEl = slotEl ? slotEl.querySelector('.icon') : null;
+			if (iconEl) {
+				iconEl.style.backgroundImage = `url(${data})`;
+			}
+			if (slotEl) {
+				slotEl.addEventListener('contextmenu', e => {
 					e.preventDefault();
 					e.stopImmediatePropagation();
 					ItemInfo.setItem({
@@ -446,77 +573,76 @@ function addCard(cardList, itemId, index, slotCount) {
 					});
 				});
 			}
-		}
-	});
+		});
+	}
 }
 
 /**
- * Extend ItemInfo window size
+ * Extend ItemInfo description height smoothly via drag
  */
-function onResize() {
-	const top = ItemInfo._host.offsetTop;
-	let lastHeight = 0;
+function onResize(event) {
+	event.preventDefault();
+	event.stopPropagation();
 
-	function resizing() {
-		const h = Math.floor(Mouse.screen.y - top);
-		if (h === lastHeight) {
-			return;
-		}
-		resize(h);
-		lastHeight = h;
+	const root = ItemInfo.getRoot();
+	const desc = root.querySelector('.description');
+	if (!desc) {
+		return;
 	}
 
-	// Start resizing
-	const _Interval = setInterval(resizing, 30);
+	const startY = event.clientY || Mouse.screen.y;
+	const startH = desc.offsetHeight;
 
-	// Stop resizing on left click
-	const onMouseUp = event => {
-		if (event.which === 1) {
-			clearInterval(_Interval);
-			window.removeEventListener('mouseup', onMouseUp);
-		}
+	const onMouseMove = moveEvt => {
+		const curY = moveEvt.clientY || Mouse.screen.y;
+		resize(startH + (curY - startY), true);
 	};
+
+	const onMouseUp = () => {
+		window.removeEventListener('mousemove', onMouseMove);
+		window.removeEventListener('mouseup', onMouseUp);
+	};
+
+	window.addEventListener('mousemove', onMouseMove);
 	window.addEventListener('mouseup', onMouseUp);
 }
 
 /**
- * Extend ItemInfo window size
+ * Resize the description box height cleanly
  *
- * @param {number} height
+ * @param {number} targetDescHeight
+ * @param {boolean} [isManual=false]
  */
-function resize(height) {
+function resize(targetDescHeight, isManual = false) {
 	const root = ItemInfo.getRoot();
-	const container = root.querySelector('.container');
 	const description = root.querySelector('.description');
 	const descriptionInner = root.querySelector('.description-inner');
-	let containerHeight = height;
-	const minHeight = 140;
-	const innerH = descriptionInner ? descriptionInner.offsetHeight : 0;
-	const maxHeight = innerH + 45 > 140 ? Math.min(innerH + 45, 448) : 140;
-
-	if (containerHeight <= minHeight) {
-		containerHeight = minHeight;
+	if (!description) {
+		return;
 	}
 
-	if (containerHeight >= maxHeight) {
-		containerHeight = maxHeight;
+	const minHeight = 128;
+	const innerH = descriptionInner ? descriptionInner.offsetHeight + 22 : minHeight;
+	const cap = isManual ? 460 : 320;
+	const maxHeight = Math.max(minHeight, Math.min(innerH, cap));
+
+	let nextHeight = targetDescHeight;
+	if (nextHeight < minHeight) {
+		nextHeight = minHeight;
+	}
+	if (nextHeight > maxHeight) {
+		nextHeight = maxHeight;
 	}
 
-	if (container) {
-		container.style.height = `${containerHeight}px`;
-	}
-	if (description) {
-		description.style.height = `${containerHeight - 45}px`;
-	}
+	description.style.height = `${Math.round(nextHeight)}px`;
 }
 
 function addEvent(item) {
 	const root = ItemInfo.getRoot();
 	let event = root.querySelector('.event_view');
 	if (!event) {
-		if (!validateFieldsExist(event)) {
-			event = root.querySelector('.event_view');
-		}
+		validateFieldsExist(event);
+		event = root.querySelector('.event_view');
 	}
 	if (!event) {
 		return;
@@ -526,15 +652,14 @@ function addEvent(item) {
 	if (viewBtn) {
 		viewBtn.style.display = 'none';
 	}
-	const canvases = event.querySelectorAll('canvas');
-	canvases.forEach(c => c.remove());
+	event.querySelectorAll('canvas').forEach(c => c.remove());
 
 	Renderer.stop(rendering);
 
 	switch (item.type) {
 		case ItemType.CARD:
 			if (viewBtn) {
-				viewBtn.style.display = 'block';
+				viewBtn.style.display = 'inline-flex';
 			}
 			break;
 		case ItemType.ETC: {
@@ -559,6 +684,7 @@ function addEvent(item) {
 
 function updatePreviewButton(item) {
 	const root = ItemInfo.getRoot();
+	const previewAction = root.querySelector('.preview-action');
 	const previewButton = root.querySelector('.btn_mounting');
 	if (!previewButton) {
 		return;
@@ -566,13 +692,21 @@ function updatePreviewButton(item) {
 
 	if (!canPreviewItem(item)) {
 		previewButton.style.display = 'none';
+		if (previewAction) {
+			previewAction.style.display = 'none';
+		}
 		return;
 	}
 
-	previewButton.style.display = 'block';
-	// Remove old listener by cloning
+	if (previewAction) {
+		previewAction.style.display = 'block';
+	}
+	previewButton.style.display = 'inline-flex';
+
+	// Replace listener cleanly without cloning issues
 	const newBtn = previewButton.cloneNode(true);
 	previewButton.parentNode.replaceChild(newBtn, previewButton);
+	newBtn.addEventListener('mousedown', e => e.stopPropagation());
 	newBtn.addEventListener('click', e => {
 		e.stopImmediatePropagation();
 		toggleItemPreview(item);
@@ -592,7 +726,8 @@ function canPreviewItem(item) {
 		EquipLocation.COSTUME_HEAD_BOTTOM |
 		EquipLocation.COSTUME_HEAD_MID |
 		EquipLocation.COSTUME_HEAD_TOP |
-		EquipLocation.COSTUME_ROBE;
+		EquipLocation.COSTUME_ROBE |
+		(EquipLocation.GARMENT || 0);
 
 	if (!(location & previewLocations)) {
 		return false;
@@ -632,7 +767,7 @@ function getPreviewSpriteId(item, it) {
 
 function toggleItemPreview(item) {
 	if (
-		ItemPreview.ui &&
+		(ItemPreview.__active || ItemPreview.ui) &&
 		ItemPreview._host &&
 		ItemPreview._host.style.display !== 'none' &&
 		ItemPreview.uid === item.ITID
@@ -724,28 +859,33 @@ function eventsBooks() {
 }
 
 /**
- * Rendering animation
+ * Rendering animation (reuses single Entity instance to prevent 60 FPS allocations)
  */
 const rendering = (function renderingClosure() {
 	const position = new Uint16Array([0, 0]);
+	let _bookEntity = null;
 
 	return function render() {
-		const _entity = new Entity();
-		const action = _action.actions[_type];
-		const anim = Math.floor((Renderer.tick - _start) / action.delay);
+		if (!_ctx || !_action || !_sprite) {
+			return;
+		}
+		if (!_bookEntity) {
+			_bookEntity = new Entity();
+		}
 
+		const action = _action.actions[_type];
+		if (!action || !action.animations || !action.animations.length) {
+			return;
+		}
+
+		const anim = Math.floor((Renderer.tick - _start) / action.delay);
 		const animation = action.animations[anim % action.animations.length];
 
-		let i, count;
-		count = animation.layers.length;
-
-		// Initialize context
 		SpriteRenderer.bind2DContext(_ctx, 10, 25);
 		_ctx.clearRect(0, 0, _ctx.canvas.width, _ctx.canvas.height);
 
-		// Render layers
-		for (i = 0, count = animation.layers.length; i < count; ++i) {
-			_entity.renderLayer(animation.layers[i], _sprite, _sprite, 1.0, position, false);
+		for (let i = 0, count = animation.layers.length; i < count; ++i) {
+			_bookEntity.renderLayer(animation.layers[i], _sprite, _sprite, 1.0, position, false);
 		}
 	};
 })();
@@ -756,17 +896,17 @@ function validateFieldsExist(event) {
 	if (!event) {
 		const validExitElement =
 			'<div class="event_view">' +
-			'<button class="view" data-background="btn_view.bmp" data-down="btn_view_a.bmp" data-hover="btn_view_b.bmp"></button>' +
+			'<button class="view" type="button"><span class="btn-label">Card Art</span></button>' +
 			'<span class="overlay_open">' +
-			DB.getMessage(1294) +
+			_escapeHTML(DB.getMessage(1294) || 'Read') +
 			'</span>' +
 			'<span class="overlay_read">' +
-			DB.getMessage(1295) +
+			_escapeHTML(DB.getMessage(1295) || 'Auto Read') +
 			'</span>' +
 			'</div>';
-		const collection = root.querySelector('.collection');
-		if (collection) {
-			collection.insertAdjacentHTML('afterend', validExitElement);
+		const previewAction = root.querySelector('.preview-action');
+		if (previewAction) {
+			previewAction.insertAdjacentHTML('afterend', validExitElement);
 		}
 		return false;
 	}
@@ -775,10 +915,10 @@ function validateFieldsExist(event) {
 		event.insertAdjacentHTML(
 			'beforeend',
 			'<span class="overlay_open">' +
-				DB.getMessage(1294) +
+				_escapeHTML(DB.getMessage(1294) || 'Read') +
 				'</span>' +
 				'<span class="overlay_read">' +
-				DB.getMessage(1295) +
+				_escapeHTML(DB.getMessage(1295) || 'Auto Read') +
 				'</span>'
 		);
 	}
@@ -786,7 +926,7 @@ function validateFieldsExist(event) {
 	if (!event.querySelector('button')) {
 		event.insertAdjacentHTML(
 			'beforeend',
-			'<button class="view" data-background="btn_view.bmp" data-down="btn_view_a.bmp" data-hover="btn_view_b.bmp"></button>'
+			'<button class="view" type="button"><span class="btn-label">Card Art</span></button>'
 		);
 	}
 
@@ -807,29 +947,22 @@ function onItemPreview(pkt) {
 			return false;
 		}
 
-		// Remove existing compare UI if it's currently displayed
-		if (ItemCompare.ui) {
+		if (ItemCompare && (ItemCompare.__active || ItemCompare.ui)) {
 			ItemCompare.remove();
 		}
 
-		// Don't add the same UI twice, remove it
 		if (ItemInfo.uid === item.ITID) {
 			ItemInfo.remove();
-			if (ItemCompare.ui) {
-				ItemCompare.remove();
-			}
+			closeLinkedWindows();
 			return false;
 		}
 
-		// Add ui to window
 		ItemInfo.append();
 		ItemInfo.uid = item.ITID;
 		ItemInfo.setItem(item);
 
-		// Check if there is an equipped item in the same location
 		const compareItem = Equipment.isInEquipList(item.location);
 
-		// If a comparison item is found, display comparison
 		if (compareItem && Inventory.itemcomp) {
 			ItemCompare.prepare();
 			ItemCompare.append();
@@ -852,12 +985,11 @@ function buildMoveInfoTooltip(moveInfo) {
 			lines.push(DB.getMessage(entry.msgId));
 		}
 	}
-	return lines.map(l => `<div>${l}</div>`).join('');
+	return lines.map(l => `<div>${_escapeHTML(l)}</div>`).join('');
 }
 
 /**
  * Cleanup moveInfo tooltip and restore cursor state.
- * Called when ItemInfo UI is removed.
  */
 ItemInfo.hideMoveInfoTooltip = function hideMoveInfoTooltip() {
 	const tooltip = document.getElementById('moveinfo-tooltip');
@@ -866,6 +998,9 @@ ItemInfo.hideMoveInfoTooltip = function hideMoveInfoTooltip() {
 	}
 	Cursor.setType(Cursor.ACTION.DEFAULT);
 };
+
+ItemInfo.mouseMode = GUIComponent.MouseMode.STOP;
+ItemInfo.needFocus = true;
 
 /**
  * Packet Hooks to functions

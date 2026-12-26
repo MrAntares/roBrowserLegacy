@@ -128,3 +128,96 @@
 	background-repeat: no-repeat;
 	background-color: transparent;
 }
+
+/* =========================================================================
+ * [v6.8.7] Light-Blue & White Theme — Sense.css
+ * ========================================================================= */
+:host {
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+#win_sense {
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(224, 242, 254, 0.93) 100%) !important;
+	border: 1.5px solid #38bdf8;
+	border-radius: 12px !important;
+	box-shadow: 0 14px 32px rgba(8, 47, 73, 0.25);
+	color: #082f49;
+	overflow: hidden;
+}
+
+#win_sense .titlebar,
+#win_sense .head {
+	background-color: #e0f2fe !important;
+	background-image: linear-gradient(180deg, rgba(224, 242, 254, 0.96) 0%, rgba(186, 230, 253, 0.94) 100%) !important;
+	border-bottom: 1px solid rgba(56, 189, 248, 0.55) !important;
+	color: #082f49 !important;
+}
+#win_sense .titlebar .text,
+#win_sense .titlebar .title,
+#win_sense .titlebar .left {
+	color: #082f49 !important;
+	text-shadow: none !important;
+	font-weight: 800;
+}
+#win_sense .panel,
+#win_sense .container,
+#win_sense .content,
+#win_sense .hide {
+	background-color: transparent !important;
+	background-image: none !important;
+	border-color: rgba(56, 189, 248, 0.35) !important;
+	color: #082f49;
+}
+#win_sense .list {
+	background: rgba(240, 249, 255, 0.85) !important;
+	border: 1px solid #bae6fd;
+	border-radius: 8px;
+}
+#win_sense .footer,
+#win_sense .bottom {
+	background-color: rgba(224, 242, 254, 0.88) !important;
+	background-image: linear-gradient(180deg, rgba(224, 242, 254, 0.92) 0%, rgba(186, 230, 253, 0.88) 100%) !important;
+	border-top: 1px solid rgba(56, 189, 248, 0.40) !important;
+}
+#win_sense input[type="text"],
+#win_sense input[type="password"],
+#win_sense input[type="number"],
+#win_sense select,
+#win_sense textarea {
+	background: #ffffff !important;
+	border: 1px solid #7dd3fc !important;
+	border-radius: 6px;
+	color: #082f49 !important;
+}
+#win_sense .overlay {
+	background: rgba(8, 47, 73, 0.94) !important;
+	border: 1px solid #38bdf8 !important;
+	border-radius: 7px !important;
+	color: #f0f9ff !important;
+	text-shadow: none !important;
+	box-shadow: 0 6px 16px rgba(8, 47, 73, 0.32);
+}
+
+#win_sense .header,
+#win_sense .header .titbar_left,
+#win_sense .header .titbar_mid,
+#win_sense .header .titbar_right {
+	background-color: #e0f2fe !important;
+	background-image: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%) !important;
+	color: #082f49 !important;
+	font-weight: 800;
+}
+#win_sense .footer,
+#win_sense .footer .footer_left,
+#win_sense .footer .footer_mid,
+#win_sense .footer .footer_right {
+	background-color: #e0f2fe !important;
+	background-image: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%) !important;
+}
+#win_sense .elements tr td {
+	border: 1px solid #7dd3fc !important;
+	border-radius: 5px;
+	background: rgba(255, 255, 255, 0.85);
+	color: #082f49;
+}
+#win_sense .element_good { color: #059669 !important; }
+#win_sense .element_bad { color: #dc2626 !important; }

@@ -1,168 +1,298 @@
-<div id="CharSelectV4">
+<div id="CharSelectV4" class="style-a-spotlight">
+	<video class="char-bg" autoplay muted loop playsinline poster="./login_bg.jpg">
+		<source src="./login_bg.mp4" type="video/mp4" />
+	</video>
+	<div class="char-scrim"></div>
+
 	<div class="char_select_container">
-		<!--Cancel Button-->
-		<ui-button
-			class="btn cancel"
-			bg="select_character_ver3/bt_close2_normal.bmp"
-			hover="select_character_ver3/bt_close2_over.bmp"
-			down="select_character_ver3/bt_close2_press.bmp"
-		></ui-button>
-		<!-- BOX -->
-		<div class="char_list">
-			<div class="char_canvas">
-				<canvas id="slot0" width="157" height="195"></canvas>
-				<div class="name"></div>
-				<div class="job_icon"></div>
-				<div class="timedelete slot0 hidden"></div>
-			</div>
-
-			<div class="char_canvas">
-				<canvas id="slot1" width="157" height="195"></canvas>
-				<div class="name"></div>
-				<div class="job_icon"></div>
-				<div class="timedelete slot1 hidden"></div>
-			</div>
-
-			<div class="char_canvas">
-				<canvas id="slot2" width="157" height="195"></canvas>
-				<div class="name"></div>
-				<div class="job_icon"></div>
-				<div class="timedelete slot2 hidden"></div>
-			</div>
-
-			<div class="char_canvas">
-				<canvas id="slot3" width="157" height="195"></canvas>
-				<div class="name"></div>
-				<div class="job_icon"></div>
-				<div class="timedelete slot3 hidden"></div>
-			</div>
-
-			<div class="char_canvas">
-				<canvas id="slot4" width="157" height="195"></canvas>
-				<div class="name"></div>
-				<div class="job_icon"></div>
-				<div class="timedelete slot4 hidden"></div>
-			</div>
-
-			<div class="char_canvas">
-				<canvas id="slot5" width="157" height="195"></canvas>
-				<div class="name"></div>
-				<div class="job_icon"></div>
-				<div class="timedelete slot5 hidden"></div>
-			</div>
-
-			<div class="char_canvas">
-				<canvas id="slot6" width="157" height="195"></canvas>
-				<div class="name"></div>
-				<div class="job_icon"></div>
-				<div class="timedelete slot6 hidden"></div>
-			</div>
-
-			<div class="char_canvas">
-				<canvas id="slot7" width="157" height="195"></canvas>
-				<div class="name"></div>
-				<div class="job_icon"></div>
-				<div class="timedelete slot7 hidden"></div>
-			</div>
-
-			<div class="char_canvas">
-				<canvas id="slot8" width="157" height="195"></canvas>
-				<div class="name"></div>
-				<div class="job_icon"></div>
-				<div class="timedelete slot8 hidden"></div>
-			</div>
-
-			<div class="char_canvas">
-				<canvas id="slot9" width="157" height="195"></canvas>
-				<div class="name"></div>
-				<div class="job_icon"></div>
-				<div class="timedelete slot9 hidden"></div>
-			</div>
-
-			<div class="char_canvas">
-				<canvas id="slot10" width="157" height="195"></canvas>
-				<div class="name"></div>
-				<div class="job_icon"></div>
-				<div class="timedelete slot10 hidden"></div>
-			</div>
-
-			<div class="char_canvas">
-				<canvas id="slot11" width="157" height="195"></canvas>
-				<div class="name"></div>
-				<div class="job_icon"></div>
-				<div class="timedelete slot11 hidden"></div>
-			</div>
-
-			<div class="char_canvas">
-				<canvas id="slot12" width="157" height="195"></canvas>
-				<div class="name"></div>
-				<div class="job_icon"></div>
-				<div class="timedelete slot12 hidden"></div>
-			</div>
-
-			<div class="char_canvas">
-				<canvas id="slot13" width="157" height="195"></canvas>
-				<div class="name"></div>
-				<div class="job_icon"></div>
-				<div class="timedelete slot13 hidden"></div>
-			</div>
-
-			<div class="char_canvas">
-				<canvas id="slot14" width="157" height="195"></canvas>
-				<div class="name"></div>
-				<div class="job_icon"></div>
-				<div class="timedelete slot14 hidden"></div>
+		<!-- Top Header Bar -->
+		<div class="cs-topbar">
+			<ui-button
+				class="btn cancel"
+				bg="select_character_ver3/bt_close2_normal.bmp"
+				hover="select_character_ver3/bt_close2_over.bmp"
+				down="select_character_ver3/bt_close2_press.bmp"
+				title="Back to Login"
+			></ui-button>
+			<div class="cs-brand-pill">
+				<span class="cs-brand-title">MobileRAGNAPH</span>
+				<span class="cs-brand-sep">·</span>
+				<span class="cs-brand-sub">Hero Select</span>
+				<span class="roster-count">0 / 15</span>
 			</div>
 		</div>
 
-		<!-- Characters infos -->
-		<div class="charinfo">
-			<div class="job"></div>
-			<div class="lvl"></div>
-			<div class="exp"></div>
-			<div class="hp"></div>
-			<div class="sp"></div>
-			<div class="map"></div>
-			<div class="str"></div>
-			<div class="agi"></div>
-			<div class="vit"></div>
-			<div class="int"></div>
-			<div class="dex"></div>
-			<div class="luk"></div>
-			<ui-button
-				class="btn delete"
-				bg="select_character_ver3/bt_info_normal.bmp"
-				hover="select_character_ver3/bt_info_over.bmp"
-				down="select_character_ver3/bt_info_press.bmp"
-			>
-				<ui-text msg="3339"></ui-text>
-			</ui-button>
-			<ui-button
-				class="btn canceldelete"
-				bg="select_character_ver3/bt_info_normal.bmp"
-				hover="select_character_ver3/bt_info_over.bmp"
-				down="select_character_ver3/bt_info_press.bmp"
-			>
-				<ui-text msg="3340"></ui-text>
-			</ui-button>
-			<ui-button
-				class="btn finaldelete"
-				bg="select_character_ver3/bt_info_normal.bmp"
-				hover="select_character_ver3/bt_info_over.bmp"
-				down="select_character_ver3/bt_info_press.bmp"
-			>
-				<ui-text msg="3342"></ui-text>
-			</ui-button>
-			<ui-button
-				class="btn ok"
-				bg="select_character_ver3/bt_gamestart_off.bmp"
-				hover="select_character_ver3/bt_gamestart_over.bmp"
-				down="select_character_ver3/bt_gamestart_press.bmp"
-			>
-				<ui-text msg="3341"></ui-text>
-			</ui-button>
-			<!-- Pages infos -->
-			<div class="pageinfo"><span class="current">1</span> / <span class="count">9</span></div>
+		<!-- Upper Main Row: Hero Spotlight Stage + Right Glass Dossier -->
+		<div class="cs-main">
+			<!-- Center Hero Spotlight Stage -->
+			<div class="hero-stage">
+				<div class="hero-stage-badge">
+					<div class="hero-stage-name">Select a Hero</div>
+					<div class="hero-stage-sub">Tap a slot below to begin</div>
+					<div class="hero-delete-banner hidden"></div>
+				</div>
+
+				<div class="hero-pedestal-zone">
+					<div class="hero-beam"></div>
+
+					<!-- Arcane Cyan Rotating Rune Circle -->
+					<div class="hero-rune-wrap" aria-hidden="true">
+						<svg class="hero-rune-svg" viewBox="0 0 260 260">
+							<defs>
+								<radialGradient id="runeGlow" cx="50%" cy="50%" r="50%">
+									<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45" />
+									<stop offset="68%" stop-color="#0ea5e9" stop-opacity="0.16" />
+									<stop offset="100%" stop-color="#0284c7" stop-opacity="0" />
+								</radialGradient>
+							</defs>
+							<circle cx="130" cy="130" r="122" fill="url(#runeGlow)" />
+							<circle class="rune-ring outer" cx="130" cy="130" r="114" />
+							<circle class="rune-ring dashed" cx="130" cy="130" r="96" />
+							<polygon class="rune-hex" points="130,22 223,76 223,184 130,238 37,184 37,76" />
+							<polygon class="rune-hex inner" points="130,44 204,87 204,173 130,216 56,173 56,87" />
+							<circle class="rune-ring core" cx="130" cy="130" r="52" />
+						</svg>
+					</div>
+
+					<!-- Live 1.65x Spotlight Hero Canvas (Touch Swipe-to-Rotate) -->
+					<canvas id="heroStageCanvas" width="240" height="250"></canvas>
+
+					<!-- Empty Slot Spotlight CTA -->
+					<div class="hero-empty-cta hidden">
+						<div class="empty-orb">+</div>
+						<div class="empty-title">Empty Hero Slot</div>
+						<button type="button" class="btn-stage-create">+ Create New Hero</button>
+					</div>
+				</div>
+
+				<!-- 360 Rotate Controls -->
+				<div class="hero-rotate-bar">
+					<button type="button" class="rot-btn rot-left" title="Rotate Left" aria-label="Rotate Left">⟲</button>
+					<span class="rot-hint">Swipe Hero to Rotate</span>
+					<button type="button" class="rot-btn rot-right" title="Rotate Right" aria-label="Rotate Right">⟳</button>
+				</div>
+			</div>
+
+			<!-- Right Glass Hero Dossier -->
+			<div class="charinfo">
+				<div class="dossier-head">
+					<div class="dossier-title-row">
+						<span class="dossier-name">—</span>
+						<span class="lvl-pill">Lv. <span class="lvl">0</span></span>
+					</div>
+					<div class="dossier-meta-row">
+						<span class="job-pill"><span class="job">—</span></span>
+						<span class="map-pill">📍 <span class="map">—</span></span>
+					</div>
+				</div>
+
+				<!-- Vitals Bars -->
+				<div class="vitals-grid">
+					<div class="vital-row">
+						<div class="vital-labels">
+							<span class="vital-k hp-k">HP</span>
+							<span class="vital-v hp">0</span>
+						</div>
+						<div class="vital-track"><div class="vital-fill hp-fill"></div></div>
+					</div>
+					<div class="vital-row">
+						<div class="vital-labels">
+							<span class="vital-k sp-k">SP</span>
+							<span class="vital-v sp">0</span>
+						</div>
+						<div class="vital-track"><div class="vital-fill sp-fill"></div></div>
+					</div>
+					<div class="exp-row">
+						<span class="vital-k exp-k">BASE EXP</span>
+						<span class="vital-v exp">0</span>
+					</div>
+				</div>
+
+				<!-- Live SVG Hexagon Stat Radar + Exact Values -->
+				<div class="radar-section">
+					<div class="stat-radar-wrap">
+						<svg class="stat-radar" viewBox="0 0 200 156" aria-label="Character Stat Radar">
+							<g class="radar-grid">
+								<polygon points="100,20 150,49 150,107 100,136 50,107 50,49" />
+								<polygon points="100,39 133,59 133,97 100,117 67,97 67,59" />
+								<polygon points="100,59 117,68 117,88 100,97 83,88 83,68" />
+								<line x1="100" y1="78" x2="100" y2="20" />
+								<line x1="100" y1="78" x2="150" y2="49" />
+								<line x1="100" y1="78" x2="150" y2="107" />
+								<line x1="100" y1="78" x2="100" y2="136" />
+								<line x1="100" y1="78" x2="50" y2="107" />
+								<line x1="100" y1="78" x2="50" y2="49" />
+							</g>
+							<polygon class="radar-poly" points="100,72 105,75 105,81 100,84 95,81 95,75" />
+							<g class="radar-dots">
+								<circle class="radar-dot d0" cx="100" cy="72" r="2.8" />
+								<circle class="radar-dot d1" cx="105" cy="75" r="2.8" />
+								<circle class="radar-dot d2" cx="105" cy="81" r="2.8" />
+								<circle class="radar-dot d3" cx="100" cy="84" r="2.8" />
+								<circle class="radar-dot d4" cx="95" cy="81" r="2.8" />
+								<circle class="radar-dot d5" cx="95" cy="75" r="2.8" />
+							</g>
+							<g class="radar-labels">
+								<text x="100" y="13" text-anchor="middle">STR</text>
+								<text x="160" y="50" text-anchor="start">AGI</text>
+								<text x="160" y="112" text-anchor="start">VIT</text>
+								<text x="100" y="150" text-anchor="middle">INT</text>
+								<text x="40" y="112" text-anchor="end">DEX</text>
+								<text x="40" y="50" text-anchor="end">LUK</text>
+							</g>
+						</svg>
+					</div>
+
+					<div class="stat-chips">
+						<div class="stat-chip"><span class="sk">STR</span><span class="sv str">0</span></div>
+						<div class="stat-chip"><span class="sk">AGI</span><span class="sv agi">0</span></div>
+						<div class="stat-chip"><span class="sk">VIT</span><span class="sv vit">0</span></div>
+						<div class="stat-chip"><span class="sk">INT</span><span class="sv int">0</span></div>
+						<div class="stat-chip"><span class="sk">DEX</span><span class="sv dex">0</span></div>
+						<div class="stat-chip"><span class="sk">LUK</span><span class="sv luk">0</span></div>
+					</div>
+				</div>
+
+				<!-- Action Buttons -->
+				<div class="dossier-actions">
+					<ui-button
+						class="btn ok"
+						bg="select_character_ver3/bt_gamestart_off.bmp"
+						hover="select_character_ver3/bt_gamestart_over.bmp"
+						down="select_character_ver3/bt_gamestart_press.bmp"
+					>
+						<ui-text msg="3341"></ui-text>
+					</ui-button>
+
+					<button type="button" class="btn-dossier-create hidden">+ Create New Hero</button>
+
+					<div class="delete-row">
+						<ui-button
+							class="btn delete"
+							bg="select_character_ver3/bt_info_normal.bmp"
+							hover="select_character_ver3/bt_info_over.bmp"
+							down="select_character_ver3/bt_info_press.bmp"
+						>
+							<ui-text msg="3339"></ui-text>
+						</ui-button>
+						<ui-button
+							class="btn canceldelete"
+							bg="select_character_ver3/bt_info_normal.bmp"
+							hover="select_character_ver3/bt_info_over.bmp"
+							down="select_character_ver3/bt_info_press.bmp"
+						>
+							<ui-text msg="3340"></ui-text>
+						</ui-button>
+						<ui-button
+							class="btn finaldelete"
+							bg="select_character_ver3/bt_info_normal.bmp"
+							hover="select_character_ver3/bt_info_over.bmp"
+							down="select_character_ver3/bt_info_press.bmp"
+						>
+							<ui-text msg="3342"></ui-text>
+						</ui-button>
+					</div>
+				</div>
+
+				<!-- Legacy hidden counter -->
+				<div class="pageinfo"><span class="current">1</span> / <span class="count">9</span></div>
+			</div>
+		</div>
+
+		<!-- Bottom Horizontal Roster Dock (Created Heroes + Single +New Hero Card) -->
+		<div class="roster-dock">
+			<div class="char_list">
+				<div class="char_canvas" data-slot="0">
+					<canvas id="slot0" width="84" height="96"></canvas>
+					<div class="name"></div>
+					<div class="job_icon"></div>
+					<div class="timedelete slot0 hidden"></div>
+				</div>
+				<div class="char_canvas" data-slot="1">
+					<canvas id="slot1" width="84" height="96"></canvas>
+					<div class="name"></div>
+					<div class="job_icon"></div>
+					<div class="timedelete slot1 hidden"></div>
+				</div>
+				<div class="char_canvas" data-slot="2">
+					<canvas id="slot2" width="84" height="96"></canvas>
+					<div class="name"></div>
+					<div class="job_icon"></div>
+					<div class="timedelete slot2 hidden"></div>
+				</div>
+				<div class="char_canvas" data-slot="3">
+					<canvas id="slot3" width="84" height="96"></canvas>
+					<div class="name"></div>
+					<div class="job_icon"></div>
+					<div class="timedelete slot3 hidden"></div>
+				</div>
+				<div class="char_canvas" data-slot="4">
+					<canvas id="slot4" width="84" height="96"></canvas>
+					<div class="name"></div>
+					<div class="job_icon"></div>
+					<div class="timedelete slot4 hidden"></div>
+				</div>
+				<div class="char_canvas" data-slot="5">
+					<canvas id="slot5" width="84" height="96"></canvas>
+					<div class="name"></div>
+					<div class="job_icon"></div>
+					<div class="timedelete slot5 hidden"></div>
+				</div>
+				<div class="char_canvas" data-slot="6">
+					<canvas id="slot6" width="84" height="96"></canvas>
+					<div class="name"></div>
+					<div class="job_icon"></div>
+					<div class="timedelete slot6 hidden"></div>
+				</div>
+				<div class="char_canvas" data-slot="7">
+					<canvas id="slot7" width="84" height="96"></canvas>
+					<div class="name"></div>
+					<div class="job_icon"></div>
+					<div class="timedelete slot7 hidden"></div>
+				</div>
+				<div class="char_canvas" data-slot="8">
+					<canvas id="slot8" width="84" height="96"></canvas>
+					<div class="name"></div>
+					<div class="job_icon"></div>
+					<div class="timedelete slot8 hidden"></div>
+				</div>
+				<div class="char_canvas" data-slot="9">
+					<canvas id="slot9" width="84" height="96"></canvas>
+					<div class="name"></div>
+					<div class="job_icon"></div>
+					<div class="timedelete slot9 hidden"></div>
+				</div>
+				<div class="char_canvas" data-slot="10">
+					<canvas id="slot10" width="84" height="96"></canvas>
+					<div class="name"></div>
+					<div class="job_icon"></div>
+					<div class="timedelete slot10 hidden"></div>
+				</div>
+				<div class="char_canvas" data-slot="11">
+					<canvas id="slot11" width="84" height="96"></canvas>
+					<div class="name"></div>
+					<div class="job_icon"></div>
+					<div class="timedelete slot11 hidden"></div>
+				</div>
+				<div class="char_canvas" data-slot="12">
+					<canvas id="slot12" width="84" height="96"></canvas>
+					<div class="name"></div>
+					<div class="job_icon"></div>
+					<div class="timedelete slot12 hidden"></div>
+				</div>
+				<div class="char_canvas" data-slot="13">
+					<canvas id="slot13" width="84" height="96"></canvas>
+					<div class="name"></div>
+					<div class="job_icon"></div>
+					<div class="timedelete slot13 hidden"></div>
+				</div>
+				<div class="char_canvas" data-slot="14">
+					<canvas id="slot14" width="84" height="96"></canvas>
+					<div class="name"></div>
+					<div class="job_icon"></div>
+					<div class="timedelete slot14 hidden"></div>
+				</div>
+			</div>
 		</div>
 	</div>
 </div>

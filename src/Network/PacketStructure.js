@@ -467,16 +467,18 @@ PACKET.CZ.STATUS_CHANGE.prototype.build = function () {
 	return pkt_buf;
 };
 
-// 0xbf
+// 0x0be9 (Emotion Expansion)
 PACKET.CZ.REQ_EMOTION = function PACKET_CZ_REQ_EMOTION() {
+	this.packID = 0;
 	this.type = 0;
 };
 PACKET.CZ.REQ_EMOTION.prototype.build = function () {
-	const pkt_len = 2 + 1;
+	const pkt_len = 2 + 2 + 2;
 	const pkt_buf = new BinaryWriter(pkt_len);
 
-	pkt_buf.writeShort(0xbf);
-	pkt_buf.writeUChar(this.type);
+	pkt_buf.writeShort(0x0be9);
+	pkt_buf.writeUShort(this.packID);
+	pkt_buf.writeUShort(this.type);
 	return pkt_buf;
 };
 
@@ -3548,7 +3550,7 @@ PACKET.CZ.ENTER2.prototype.build = function () {
 
 	pkt_buf.writeShort(0x436);
 	pkt_buf.writeULong(this.AID);
-	pkt_buf.writeULong(this.GID);
+	pkt_buf.writeULong(-this.GID);
 	pkt_buf.writeULong(this.AuthCode);
 	pkt_buf.writeULong(this.clientTime);
 	if (PACKETVER.value >= 20210630) {
@@ -4104,24 +4106,43 @@ PACKET.ZC.SE_CASHSHOP_OPEN3.size = 10;
 PACKET.ZC.ACK_SCHEDULER_CASHITEM = function PACKET_ZC_ACK_SCHEDULER_CASHITEM(fp, end) {
 	this.count = fp.readUShort();
 	this.tabNum = fp.readUShort();
-	this.items = (function () {
+	
+	// Pass the count into our function so we can calculate item sizes safely
+	this.items = (function (count) {
 		const out = [];
-		let divider = 6; // original
-		if (PACKETVER.value >= 20181121 || PACKETVER.value >= 20180704 || PACKETVER.value >= 20181114) {
-			divider = 8;
-		}
-		const cnt = (end - fp.tell()) / divider;
-		for (let i = 0; i < cnt; ++i) {
+		if (count <= 0) return out;
+
+		// Calculate exactly how many bytes rAthena is sending per item (including NEMO patch bytes)
+   
+		const remainingBytes = end - fp.tell();
+		const bytesPerItem = Math.floor(remainingBytes / count);
+
+		for (let i = 0; i < count; ++i) {
 			out[i] = {};
+			const startPos = fp.tell(); // Track where we started reading this specific item
+
+			// Read standard Item ID based on Packet Version
 			if (PACKETVER.value >= 20181121 || PACKETVER.value >= 20180704 || PACKETVER.value >= 20181114) {
 				out[i].itemId = fp.readULong();
 			} else {
 				out[i].itemId = fp.readUShort();
 			}
+			
+			// Read the Price
 			out[i].price = fp.readULong();
+
+			// --- THE FIX ---
+			// Fast-forward the reader past any extra NEMO patch bytes (like preview sprites) 
+			// so roBrowser doesn't lose its place and crash.
+			const bytesRead = fp.tell() - startPos;
+			const bytesToSkip = bytesPerItem - bytesRead;
+			
+			if (bytesToSkip > 0) {
+				fp.readBinaryString(bytesToSkip); 
+			}
 		}
 		return out;
-	})();
+	})(this.count);
 };
 PACKET.ZC.ACK_SCHEDULER_CASHITEM.size = -1;
 
@@ -5265,9 +5286,29 @@ PACKET.ZC.EMOTION_SUCCESS.size = 10;
 
 // 0x0beb
 PACKET.ZC.EMOTION_FAIL = function PACKET_ZC_EMOTION_FAIL(fp, end) {
-	this.GID = fp.readULong();
-	this.packID = fp.readUShort();
-	this.emoteID = fp.readUShort();
+	const limit = typeof end === 'number' && end > 0 ? Math.min(end, fp.length) : fp.length;
+	const pos = typeof fp.tell === 'function' ? fp.tell() : fp.offset;
+	const remaining = Math.max(0, limit - pos);
+
+	this.packID = 0;
+	this.emoteID = 0;
+	this.reason = 0;
+
+	if (remaining === 1) {
+		this.reason = fp.getUint8();
+	} else if (remaining === 2) {
+		this.reason = fp.getUint16();
+	} else if (remaining === 3) {
+		this.packID = fp.getUint16();
+		this.reason = fp.getUint8();
+	} else if (remaining === 4) {
+		this.packID = fp.getUint16();
+		this.emoteID = fp.getUint16();
+	} else if (remaining >= 5) {
+		this.packID = fp.getUint16();
+		this.emoteID = fp.getUint16();
+		this.reason = remaining >= 6 ? fp.getUint16() : fp.getUint8();
+	}
 };
 PACKET.ZC.EMOTION_FAIL.size = 10;
 
@@ -8221,25 +8262,22 @@ PACKET.ZC.PC_CASH_POINT_ITEMLIST = function PACKET_ZC_PC_CASH_POINT_ITEMLIST(fp,
 	this.KafraPoint = fp.readULong();
 	this.CashPoint = fp.readULong();
 	this.itemList = (function () {
-		// base: price(4) + discountprice(4) + type(1) + ITID(2|4)
-		// ext:  base + viewSprite(2) + location(4) + unused(1)
-		const base = PACKETVER.value >= 20181121 ? 13 : 11;
-		const ext = base + 7;
-		const itemListLen = end - fp.tell();
-		const itemLen = itemListLen % base !== 0 && itemListLen % ext === 0 ? ext : base;
-		const out = [];
-		while (fp.tell() + itemLen <= end) {
-			const item = {};
-			item.price = fp.readLong();
-			item.discountprice = fp.readLong();
-			item.type = fp.readUChar();
-			item.ITID = PACKETVER.value >= 20181121 ? fp.readULong() : fp.readUShort();
-			if (itemLen === ext) {
-				item.viewSprite = fp.readUShort();
-				item.location = fp.readLong();
-				item.unused = fp.readUChar();
-			}
-			out.push(item);
+		const is32BitItemId =
+			(CLASSIC && PACKETVER.value >= 20181121) || (RENEWAL && PACKETVER.value >= 20180704);
+		// Matches rAthena ENABLE_OLD_CASHSHOP_PREVIEW_PATCH:
+		// price(4) + discountPrice(4) + itemType(1) + itemId(4 or 2) + viewSprite(2) + location(4) + unused[6](6)
+		const itemLen = is32BitItemId ? 25 : 23;
+		const count = ((end - fp.tell()) / itemLen) | 0;
+		const out = new Array(count);
+		for (let i = 0; i < count; ++i) {
+			out[i] = {};
+			out[i].price = fp.readULong();
+			out[i].discountprice = fp.readULong();
+			out[i].type = fp.readUChar();
+			out[i].ITID = is32BitItemId ? fp.readULong() : fp.readUShort();
+			out[i].viewSprite = fp.readUShort();
+			out[i].location = fp.readULong();
+			out[i].unused = fp.readBinaryString(6);
 		}
 		return out;
 	})();
@@ -9745,6 +9783,12 @@ PACKET.ZC.PLAY_NPC_BGM = function PACKET_ZC_PLAY_NPC_BGM(fp, end) {
 	this.Bgm = fp.readBinaryString(NAME_LENGTH);
 };
 PACKET.ZC.PLAY_NPC_BGM.size = 26;
+// 0xb8c
+PACKET.ZC.PLAY_NPC_BGM2 = function PACKET_ZC_PLAY_NPC_BGM2(fp, end) {
+	this.PacketLength = fp.readUShort();
+	this.playType = fp.readUChar();
+	this.Bgm = fp.readBinaryString(Math.max(0, end - fp.tell()));
+};
 
 // 0x7ff
 PACKET.ZC.DEFINE_CHECK = function PACKET_ZC_DEFINE_CHECK(fp, end) {

@@ -411,8 +411,8 @@ function UpdateBody(job) {
 			this.shield = this._shield;
 		}.bind(this),
 		null,
-		{
-			to_rgba: this.objecttype !== Entity.TYPE_PC
+{
+			to_rgba: this.objecttype !== Entity.TYPE_PC && !DB.isPlayer(job)
 		}
 	);
 
@@ -670,8 +670,15 @@ function UpdateHead(head) {
 		return;
 	}
 
+	if (head === 0 && DB.isPlayer(this.job)) {
+		head = 1;
+	}
+
 	this._head = head;
 	const path = DB.getHeadPath(head, this.job, this._sex, this.isOrcish);
+	if (!path) {
+		return;
+	}
 
 	Client.loadFile(path + '.act');
 	Client.loadFile(

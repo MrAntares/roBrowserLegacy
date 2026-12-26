@@ -140,25 +140,58 @@ class Cursor {
 			return;
 		}
 
-		Client.getFiles(['data/sprite/cursors.spr', 'data/sprite/cursors.act'], (spr, act) => {
-			try {
-				_sprite = new Sprite(spr);
-				_action = new Action(act);
-			} catch (e) {
-				console.error('Cursor::init() - ' + e.message);
-				return;
+		let sprData = null;
+		let actData = null;
+		let remaining = 2;
+		let finished = false;
+
+		const finish = () => {
+			if (finished) return;
+			finished = true;
+			clearTimeout(safetyTimer);
+			if (sprData && actData) {
+				try {
+					_sprite = new Sprite(sprData);
+					_action = new Action(actData);
+					MemoryManager.remove(null, 'data/sprite/cursors.spr');
+					MemoryManager.remove(null, 'data/sprite/cursors.act');
+					bindMouseEvents();
+					preCompiledAnimations();
+					createSpriteSheet();
+					Cursor.setSceneDriven(_sceneDriven);
+				} catch (e) {
+					console.error('Cursor::init() - ' + e.message);
+				}
+			} else {
+				console.warn('Cursor::init() - cursors.spr/act unavailable, continuing boot with native cursor');
 			}
+			if (typeof fn === 'function') fn();
+		};
 
-			// Load it properly later using webgl
-			MemoryManager.remove(null, 'data/sprite/cursors.spr');
-			MemoryManager.remove(null, 'data/sprite/cursors.act');
+		const onPartDone = () => {
+			if (--remaining <= 0) finish();
+		};
 
-			bindMouseEvents();
-			preCompiledAnimations();
-			createSpriteSheet();
-			Cursor.setSceneDriven(_sceneDriven);
-			fn();
-		});
+		const safetyTimer = setTimeout(finish, 2500);
+
+		// Use Client.getFile (raw ArrayBuffer) — NOT Client.loadFile (which pre-compiles .spr/.act
+		// into objects and throws "BinaryReader() - Undefined buffer type" in new Sprite/Action).
+		Client.getFile(
+			'data/sprite/cursors.spr',
+			data => {
+				sprData = data;
+				onPartDone();
+			},
+			() => onPartDone()
+		);
+		Client.getFile(
+			'data/sprite/cursors.act',
+			data => {
+				actData = data;
+				onPartDone();
+			},
+			() => onPartDone()
+		);
 	}
 
 	/**

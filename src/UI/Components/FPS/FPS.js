@@ -8,16 +8,6 @@
  * @author IssID, AoShinHo
  */
 
-/**
- * UI/Components/FPS/FPS.js
- *
- * Manage Graphics details
- *
- * This file is part of ROBrowser, (http://www.robrowser.com/).
- *
- * @author IssID
- */
-
 import Preferences from 'Core/Preferences.js';
 import Renderer from 'Renderer/Renderer.js';
 import FramePacer from 'Renderer/FramePacer.js';
@@ -83,14 +73,17 @@ FPS.init = function init() {
  * When appended to DOM
  */
 FPS.onAppend = function onAppend() {
-	// Apply preferences
-	this._host.style.top = _preferences.y + 'px';
-	this._host.style.left = _preferences.x + 'px';
+	// Apply preferences & keep onscreen
+	const left = Math.max(8, Math.min(_preferences.x, Math.max(8, window.innerWidth - 150)));
+	const top = Math.max(8, Math.min(_preferences.y, Math.max(8, window.innerHeight - 40)));
+	this._host.style.top = top + 'px';
+	this._host.style.left = left + 'px';
 	this._host.style.display = _preferences.show ? '' : 'none';
 
 	const root = this.getRoot();
 	const fpsEl = root.querySelector('#fpsCounter');
-	const fpsRoot = root.querySelector('#FPS');
+	const fpsMain = root.querySelector('.fps-main');
+	const fpsDot = root.querySelector('#fpsDot');
 	const fpsLowEl = root.querySelector('#fpsLowCounter');
 
 	_minFPSRegistered = Infinity;
@@ -104,9 +97,9 @@ FPS.onAppend = function onAppend() {
 	let lastClass = null;
 
 	const FPS_COLORS = {
-		'fps-good': '#006400',
-		'fps-warn': '#ff9800',
-		'fps-bad': '#f44336'
+		'fps-good': '#4ade80',
+		'fps-warn': '#fbbf24',
+		'fps-bad': '#f87171'
 	};
 
 	function getFPSClass(value, frameLimit) {
@@ -146,14 +139,17 @@ FPS.onAppend = function onAppend() {
 			}
 		}
 
-		// Judge against the rate the limit gives on this display (Renderer/FramePacer.js):
-		// 60 on 165 Hz paces to 55, and 120 on a 60 Hz display is 60, not half of 120
 		const limit = FramePacer.targetRate(Renderer.frameLimit) || _maxFPSRegistered;
 		const cls = getFPSClass(value, limit);
 
-		// Update class only if changed
+		// Update colors only if changed
 		if (cls !== lastClass) {
-			fpsRoot.style.color = FPS_COLORS[cls] || FPS_COLORS['fps-good'];
+			const color = FPS_COLORS[cls] || FPS_COLORS['fps-good'];
+			if (fpsMain) fpsMain.style.color = color;
+			if (fpsDot) {
+				fpsDot.style.backgroundColor = color;
+				fpsDot.style.color = color;
+			}
 			lastClass = cls;
 		}
 
@@ -175,32 +171,49 @@ FPS.onRemove = function onRemove() {
 		Renderer.stop(_tickFn);
 		_tickFn = null;
 	}
-	_preferences.x = parseInt(this._host.style.left, 10);
-	_preferences.y = parseInt(this._host.style.top, 10);
+	const x = parseInt(this._host.style.left, 10);
+	const y = parseInt(this._host.style.top, 10);
+	if (!Number.isNaN(x)) _preferences.x = x;
+	if (!Number.isNaN(y)) _preferences.y = y;
 	_preferences.show = this._host.style.display !== 'none';
 	_preferences.save();
 };
 
 /**
- * Show/Hide UI
+ * Current visibility (works even on the login screen before FPS is appended)
+ */
+FPS.isVisible = function isVisible() {
+	if (this._host) {
+		return this._host.style.display !== 'none';
+	}
+	return !!_preferences.show;
+};
+
+/**
+ * Show/Hide UI (safe to call from Login Screen before FPS.append())
  */
 FPS.toggle = function toggle(isVisible) {
-	_preferences.x = parseInt(this._host.style.left, 10);
-	_preferences.y = parseInt(this._host.style.top, 10);
+	if (this._host) {
+		const x = parseInt(this._host.style.left, 10);
+		const y = parseInt(this._host.style.top, 10);
+		if (!Number.isNaN(x)) _preferences.x = x;
+		if (!Number.isNaN(y)) _preferences.y = y;
 
-	if (typeof isVisible === 'boolean') {
-		// Explicit show/hide from GraphicsOption checkbox
-		this._host.style.display = isVisible ? '' : 'none';
+		if (typeof isVisible === 'boolean') {
+			this._host.style.display = isVisible ? '' : 'none';
+		} else {
+			this._host.style.display = this._host.style.display === 'none' ? '' : 'none';
+		}
+
+		_preferences.show = this._host.style.display !== 'none';
+		_preferences.save();
+
+		if (this._host.style.display !== 'none') {
+			this.focus();
+		}
 	} else {
-		// Keyboard shortcut or other toggle — flip current state
-		this._host.style.display = this._host.style.display === 'none' ? '' : 'none';
-	}
-
-	_preferences.show = this._host.style.display !== 'none';
-	_preferences.save();
-
-	if (this._host.style.display !== 'none') {
-		this.focus();
+		_preferences.show = typeof isVisible === 'boolean' ? isVisible : !_preferences.show;
+		_preferences.save();
 	}
 };
 

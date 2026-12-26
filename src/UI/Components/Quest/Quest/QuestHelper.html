@@ -1,12 +1,22 @@
 <div id="QuestInfo">
 	<div class="titlebar">
 		<div class="quest-info-top-panel">
-			<div class="quest-info-top-panel-title">Quest Information</div>
+			<div class="title-wrap">
+				<span class="title-dot"></span>
+				<div class="quest-info-top-panel-title">Quest Information</div>
+			</div>
+			<button class="quest-info-header-close" type="button" aria-label="Close">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+					<path d="M18 6L6 18M6 6l12 12" />
+				</svg>
+			</button>
 		</div>
+
 		<div class="quest-info-mid-panel">
 			<div class="quest-info-title-panel">
 				<div class="quest-info-title-panel-text"></div>
 			</div>
+
 			<div class="quest-info-description-panel">
 				<div class="quest-info-description-panel-title">
 					<div class="quest-ui-img-poring"></div>
@@ -16,6 +26,7 @@
 					<span class="quest-ui-text-span"></span>
 				</div>
 			</div>
+
 			<div class="quest-info-monster-panel">
 				<div class="quest-info-monster-panel-title">
 					<div class="quest-ui-img-poring"></div>
@@ -25,6 +36,7 @@
 					<span class="quest-ui-text-span"></span>
 				</div>
 			</div>
+
 			<div class="quest-info-reward-panel">
 				<div class="npc-sprite"></div>
 				<div class="quest-info-reward-panel-title">
@@ -35,28 +47,31 @@
 					<span class="quest-ui-text-span">
 						<ul class="quest-info-reward-ul">
 							<li class="quest-info-reward-li">
-								<span>EXP</span><span class="quest-info-reward-li-base"></span>
+								<span class="reward-key">EXP</span>
+								<span class="quest-info-reward-li-base"></span>
 							</li>
 							<li class="quest-info-reward-li">
-								<span>JEXP</span><span class="quest-info-reward-li-job"></span>
+								<span class="reward-key">JEXP</span>
+								<span class="quest-info-reward-li-job"></span>
 							</li>
-							<li class="quest-info-reward-li">
-								<span>Item</span
-								><span class="quest-info-reward-li-item"
-									><ul class="quest-info-reward-li-item-list"></ul
-								></span>
+							<li class="quest-info-reward-li reward-items-row">
+								<span class="reward-key">Items</span>
+								<span class="quest-info-reward-li-item">
+									<ul class="quest-info-reward-li-item-list"></ul>
+								</span>
 							</li>
 						</ul>
 					</span>
 				</div>
 			</div>
 		</div>
+
 		<div class="quest-info-bottom-panel">
 			<div class="quest-info-bottom-deadline-info">
 				<span class="quest-info-bottom-deadline-info-text"></span>
 			</div>
 			<div class="quest-info-bottom-text">
-				<ui-button class="quest-info-bottom-btn" bg="basic_interface/btn_close.bmp"></ui-button>
+				<button class="quest-info-bottom-btn" type="button">Close</button>
 			</div>
 		</div>
 	</div>

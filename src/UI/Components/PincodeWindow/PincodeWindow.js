@@ -106,8 +106,10 @@ function advanceVisualSeed() {
 PincodeWindow.init = function init() {
 	const root = this.getRoot();
 
-	this._host.style.top = (Renderer.height - 358) / 2 + 'px';
-	this._host.style.left = (Renderer.width - 576) / 2 + 'px';
+	const vw = window.innerWidth || Renderer.width || 360;
+	const vh = window.innerHeight || Renderer.height || 346;
+	this._host.style.top = Math.max(8, Math.round((vh - 346) / 2)) + 'px';
+	this._host.style.left = Math.max(8, Math.round((vw - 360) / 2)) + 'px';
 
 	// Disable pass fields
 	root.querySelector('.pass').disabled = true;
@@ -197,6 +199,21 @@ PincodeWindow.onAppend = function onAppend() {
 	// Start rendering
 	Renderer.render(render);
 
+	// Re-center accurately on current viewport & update desktop mouse copy for touch devices
+	const root = PincodeWindow.getRoot();
+	if (root) {
+		const subLabel = root.querySelector('.txtlabel.text2');
+		if (subLabel) {
+			subLabel.textContent = 'Tap the keypad to enter your 4-digit PIN.';
+		}
+	}
+	if (PincodeWindow._host) {
+		const vw = window.innerWidth || Renderer.width || 360;
+		const vh = window.innerHeight || Renderer.height || 346;
+		PincodeWindow._host.style.top = Math.max(8, Math.round((vh - 346) / 2)) + 'px';
+		PincodeWindow._host.style.left = Math.max(8, Math.round((vw - 360) / 2)) + 'px';
+	}
+
 	// Adjust overlay z-index AFTER focus()/placeOnTop() has set the host z-index
 	queueMicrotask(() => {
 		if (PincodeWindow._overlay && PincodeWindow._host) {
@@ -237,8 +254,11 @@ PincodeWindow.selectInput = function selectInput(selection) {
 	const checkpassEl = root.querySelector('.checkpass');
 	if (!passEl) return;
 
-	const active = '#87CEFA';
-	const inactive = '#D3D3D3';
+	const active = '#e0f2fe';
+	const inactive = '#f1f5f9';
+	passEl.classList.toggle('is-active-pin', selection !== 1 && selection !== 2);
+	newpassEl.classList.toggle('is-active-pin', selection === 1);
+	checkpassEl.classList.toggle('is-active-pin', selection === 2);
 
 	switch (selection) {
 		case 1:

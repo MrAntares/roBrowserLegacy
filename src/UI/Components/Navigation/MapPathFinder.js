@@ -24,6 +24,11 @@ const WALK_LINK_TYPES = [200];
 const SERVICE_LINK_TYPES = [201, 202, 203, 204, 205];
 const ALL_SERVICE_ROUTE_TYPES = WALK_LINK_TYPES.concat(SERVICE_LINK_TYPES);
 
+// Cached base map graphs keyed by sorted warpTypes signature so multi-map hops don't rebuild the world graph every warp
+const _graphCache = new Map();
+let _cachedLinkLen = -1;
+let _cachedDistLen = -1;
+
 function normalizeMapName(mapName) {
 	return String(mapName || '').replace(/\.gat$/, '');
 }
@@ -156,150 +161,145 @@ MapPathFinder.findPathBetweenMaps = function findPathBetweenMaps(
 		return null;
 	}
 
-	// Build a graph of map connections
-	const graph = {};
-	const warpDetails = {};
-
-	// Process NaviLinkTable to build the graph
-	for (let i = 0; i < naviLinkTable.length; i++) {
-		const warp = naviLinkTable[i];
-		if (!warp || warp.length < 11) {
-			continue;
-		}
-
-		const srcMap = normalizeMapName(warp[0]);
-		const warpId = warp[1];
-		const warpType = Number(warp[2]);
-		const destMap = normalizeMapName(warp[8]);
-
-		// Skip invalid warps or warps of types not in warpTypes
-		if (!srcMap || !destMap || warpTypes.indexOf(warpType) === -1) {
-			continue;
-		}
-
-		const service = isServiceLinkType(warpType);
-		const baseDistance = service ? 0.75 : 1;
-
-		// Initialize graph nodes if they don't exist. Destination-only maps must also
-		// be added, otherwise Dijkstra can never finish on maps without outgoing links.
-		ensureGraphNode(graph, srcMap);
-		ensureGraphNode(graph, destMap);
-
-		// Store warp details for later use
-		const warpKey = srcMap + '_' + warpId;
-		warpDetails[warpKey] = {
-			id: warpId,
-			type: warpType,
-			service: service,
-			spriteId: warp[3],
-			name: warp[4] || '',
-			srcMap: srcMap,
-			srcX: Number(warp[6]) || 0,
-			srcY: Number(warp[7]) || 0,
-			destMap: destMap,
-			destX: Number(warp[9]) || 0,
-			destY: Number(warp[10]) || 0
-		};
-
-		// Store the warp in the graph with a default distance and hop count.
-		if (isBetterConnection(graph[srcMap][destMap], baseDistance, 1, service)) {
-			graph[srcMap][destMap] = {
-				distance: baseDistance,
-				warpId: warpId,
-				type: warpType,
-				service: service,
-				hopCount: 1
-			};
-		}
+	const distLen = naviLinkDistanceTable ? naviLinkDistanceTable.length : 0;
+	if (_cachedLinkLen !== naviLinkTable.length || _cachedDistLen !== distLen) {
+		_graphCache.clear();
+		_cachedLinkLen = naviLinkTable.length;
+		_cachedDistLen = distLen;
 	}
 
-	// Process NaviLinkDistanceTable to enhance the graph with additional connections
-	if (naviLinkDistanceTable && naviLinkDistanceTable.length) {
-		for (let i = 0; i < naviLinkDistanceTable.length; i++) {
-			if (typeof naviLinkDistanceTable[i] === 'string') {
-				const mapName = normalizeMapName(naviLinkDistanceTable[i]);
-				if (i + 2 < naviLinkDistanceTable.length) {
-					//var numLinks = naviLinkDistanceTable[i + 1]; // UNUSED
-					const linksData = naviLinkDistanceTable[i + 2];
+	const cacheKey = warpTypes.slice().sort((a, b) => a - b).join(',');
+	let cached = _graphCache.get(cacheKey);
+	if (!cached) {
+		const builtGraph = {};
+		const builtWarpDetails = {};
 
-					if (Array.isArray(linksData)) {
-						// Process each link
-						for (let j = 0; j < linksData.length; j++) {
-							if (!Array.isArray(linksData[j]) || linksData[j].length < 2) {
-								continue;
-							}
+		// Process NaviLinkTable to build the base graph once per warpTypes set
+		for (let i = 0; i < naviLinkTable.length; i++) {
+			const warp = naviLinkTable[i];
+			if (!warp || warp.length < 11) {
+				continue;
+			}
 
-							const linkId = linksData[j][0];
-							const warpKey = mapName + '_' + linkId;
-							const warpInfo = warpDetails[warpKey];
+			const srcMap = normalizeMapName(warp[0]);
+			const warpId = warp[1];
+			const warpType = Number(warp[2]);
+			const destMap = normalizeMapName(warp[8]);
 
-							if (!warpInfo) {
-								continue;
-							}
+			if (!srcMap || !destMap || warpTypes.indexOf(warpType) === -1) {
+				continue;
+			}
 
-							// Skip warps of types not in warpTypes
-							if (warpTypes.indexOf(warpInfo.type) === -1) {
-								continue;
-							}
+			const service = isServiceLinkType(warpType);
+			const baseDistance = service ? 0.75 : 1;
 
-							// Process destinations from this link
-							for (let k = 1; k < linksData[j].length; k++) {
-								const destData = linksData[j][k];
-								if (Array.isArray(destData) && destData.length >= 3) {
-									const destMapName = normalizeMapName(destData[0]);
-									const hopCount = Number(destData[1]) || 1;
-									const pathCost = Number(destData[2]) || 1;
+			ensureGraphNode(builtGraph, srcMap);
+			ensureGraphNode(builtGraph, destMap);
 
-									// Skip empty destinations
-									if (!destMapName) {
-										continue;
-									}
+			const warpKey = srcMap + '_' + warpId;
+			builtWarpDetails[warpKey] = {
+				id: warpId,
+				type: warpType,
+				service: service,
+				spriteId: warp[3],
+				name: warp[4] || '',
+				srcMap: srcMap,
+				srcX: Number(warp[6]) || 0,
+				srcY: Number(warp[7]) || 0,
+				destMap: destMap,
+				destX: Number(warp[9]) || 0,
+				destY: Number(warp[10]) || 0
+			};
 
-									ensureGraphNode(graph, mapName);
-									ensureGraphNode(graph, destMapName);
+			if (isBetterConnection(builtGraph[srcMap][destMap], baseDistance, 1, service)) {
+				builtGraph[srcMap][destMap] = {
+					distance: baseDistance,
+					warpId: warpId,
+					type: warpType,
+					service: service,
+					hopCount: 1
+				};
+			}
+		}
 
-									if (
-										isBetterConnection(
-											graph[mapName][destMapName],
-											pathCost,
-											hopCount,
-											warpInfo.service
-										)
-									) {
-										graph[mapName][destMapName] = {
-											distance: pathCost,
-											warpId: linkId,
-											type: warpInfo.type,
-											service: warpInfo.service,
-											hopCount: hopCount
-										};
+// Enhance graph with NaviLinkDistanceTable (skip kRO "P"/"E"/"NULL" edge flags)
+		if (naviLinkDistanceTable && naviLinkDistanceTable.length) {
+			for (let i = 0; i < naviLinkDistanceTable.length; i++) {
+				if (typeof naviLinkDistanceTable[i] === 'string') {
+					const mapName = normalizeMapName(naviLinkDistanceTable[i]);
+					if (i + 2 < naviLinkDistanceTable.length) {
+						const linksData = naviLinkDistanceTable[i + 2];
+						if (Array.isArray(linksData)) {
+							for (let j = 0; j < linksData.length; j++) {
+								if (!Array.isArray(linksData[j]) || linksData[j].length < 2) {
+									continue;
+								}
+								const linkId = linksData[j][0];
+								const warpKey = mapName + '_' + linkId;
+								const warpInfo = builtWarpDetails[warpKey];
+								if (!warpInfo || warpTypes.indexOf(warpInfo.type) === -1) {
+									continue;
+								}
+								for (let k = 1; k < linksData[j].length; k++) {
+									const destData = linksData[j][k];
+									if (Array.isArray(destData) && destData.length >= 3) {
+										const rawFirst = String(destData[0] || '');
+										if (
+											!rawFirst ||
+											rawFirst === 'P' ||
+											rawFirst === 'E' ||
+											rawFirst === 'NULL'
+										) {
+											continue;
+										}
+										const destMapName = normalizeMapName(rawFirst);
+										const hopCount = Number(destData[1]) || 1;
+										const pathCost = Number(destData[2]) || 1;
+										ensureGraphNode(builtGraph, mapName);
+										ensureGraphNode(builtGraph, destMapName);
+										if (
+											isBetterConnection(
+												builtGraph[mapName][destMapName],
+												pathCost,
+												hopCount,
+												warpInfo.service
+											)
+										) {
+											builtGraph[mapName][destMapName] = {
+												distance: pathCost,
+												warpId: linkId,
+												type: warpInfo.type,
+												service: warpInfo.service,
+												hopCount: hopCount
+											};
+										}
 									}
 								}
 							}
 						}
 					}
+					i += 2;
 				}
-				// Skip to the next map entry
-				i += 2;
 			}
 		}
+
+		cached = { graph: builtGraph, warpDetails: builtWarpDetails };
+		_graphCache.set(cacheKey, cached);
 	}
 
-	// Add distance from start position to warps in the start map
+	const graph = cached.graph;
+	const warpDetails = cached.warpDetails;
+
+	// Compute extra distance from start position to outgoing warps without mutating the cached graph
+	const startEdgeBonus = {};
 	if (graph[startMap]) {
 		for (const destMap in graph[startMap]) {
 			const warpId = graph[startMap][destMap].warpId;
-			const warpKey = startMap + '_' + warpId;
-			const warpInfo = warpDetails[warpKey];
-
+			const warpInfo = warpDetails[startMap + '_' + warpId];
 			if (warpInfo) {
-				// Calculate distance from start position to this warp
-				const distanceToWarp = Math.sqrt(
-					Math.pow(warpInfo.srcX - startX, 2) + Math.pow(warpInfo.srcY - startY, 2)
-				);
-
-				// Add this distance to the edge weight, but don't change the hop count
-				graph[startMap][destMap].distance += distanceToWarp;
+				const dx = warpInfo.srcX - startX;
+				const dy = warpInfo.srcY - startY;
+				startEdgeBonus[destMap] = Math.sqrt(dx * dx + dy * dy);
 			}
 		}
 	}
@@ -369,8 +369,10 @@ MapPathFinder.findPathBetweenMaps = function findPathBetweenMaps(
 					continue;
 				}
 
-				const newHopCount = hopCounts[current] + (graph[current][neighbor].hopCount || 1);
-				const newDistance = distances[current] + graph[current][neighbor].distance;
+				const edge = graph[current][neighbor];
+				const newHopCount = hopCounts[current] + (edge.hopCount || 1);
+				const extraDist = current === startMap ? startEdgeBonus[neighbor] || 0 : 0;
+				const newDistance = distances[current] + edge.distance + extraDist;
 
 				// If we found a path with fewer hops, or same hops but shorter distance
 				if (

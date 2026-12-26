@@ -107,3 +107,49 @@
 	background-repeat: no-repeat;
 	background-color: transparent;
 }
+
+/* =========================================================================
+ * [v6.8.7] Light-Blue & White Theme — WhisperBox
+ * ========================================================================= */
+:host {
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+.whisper-container {
+	border: 1.5px solid #38bdf8 !important;
+	border-radius: 12px !important;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(224, 242, 254, 0.92) 100%) !important;
+	box-shadow: 0 12px 30px rgba(8, 47, 73, 0.26) !important;
+	color: #082f49 !important;
+}
+.whisper-header {
+	height: 26px !important;
+	padding: 0 9px !important;
+	background: linear-gradient(180deg, rgba(224, 242, 254, 0.96) 0%, rgba(186, 230, 253, 0.92) 100%) !important;
+	border-bottom: 1px solid rgba(56, 189, 248, 0.55) !important;
+	color: #082f49 !important;
+	font-size: 11.5px !important;
+	font-weight: 800 !important;
+}
+.whisper-body {
+	padding: 6px 8px !important;
+	border-bottom: 1px solid rgba(56, 189, 248, 0.40) !important;
+}
+.whisper-body .content {
+	color: #082f49 !important;
+	text-shadow: none !important;
+	font-weight: 600;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(56, 189, 248, 0.6) transparent;
+}
+.whisper-footer {
+	height: 30px !important;
+	padding: 2px 6px !important;
+	background: rgba(240, 249, 255, 0.95) !important;
+}
+.whisper-footer .message {
+	color: #082f49 !important;
+	background: #ffffff;
+	border: 1px solid #bae6fd;
+	border-radius: 6px;
+	padding: 1px 6px !important;
+}

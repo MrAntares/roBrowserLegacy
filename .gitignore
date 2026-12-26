@@ -31,3 +31,6 @@ Config.local.js
 # Custom overrides
 /custom/*
 !/custom/README.md
+roBrowserLegacy.zip
+src (2).zip
+src.zip

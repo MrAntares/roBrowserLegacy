@@ -1,59 +1,107 @@
 /**
  * UI/Components/ChatBoxSettings/ChatBoxSettings.js
  *
- * Chat Box Settings
+ * Chat Box Settings (Dark-Glass & Mobile-Responsive)
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
-import DB from 'DB/DBManager.js';
 import Preferences from 'Core/Preferences.js';
 import Renderer from 'Renderer/Renderer.js';
-import Client from 'Core/Client.js';
 import Mouse from 'Controls/MouseEventHandler.js';
+import Session from 'Engine/SessionStorage.js';
 import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import htmlText from './ChatBoxSettings.html?raw';
 import cssText from './ChatBoxSettings.css?raw';
 
-/**
- * Create Component
- */
 const ChatBoxSettings = new GUIComponent('ChatBoxSettings', cssText);
 
-/**
- * Render HTML
- */
 ChatBoxSettings.render = () => htmlText;
 
-/**
- * @var {boolean} is ChatBoxSettings open ? (Temporary fix)
- */
 ChatBoxSettings.isOpen = false;
-
 ChatBoxSettings.tabOption = [];
-
 ChatBoxSettings.activeTab = 0;
 
-/**
- * @var {Preference} structure to save
- */
+let _isMobile = false;
+
 const _preferences = Preferences.get(
 	'ChatBoxSettings',
 	{
 		x: 480,
 		y: 200,
 		width: 7,
-		height: 4
+		height: 6
 	},
 	1.0
 );
 
-/**
- * Initialize UI
- */
+function detectMobile() {
+	return !!(
+		Session.isTouchDevice ||
+		'ontouchstart' in window ||
+		navigator.maxTouchPoints > 0 ||
+		window.innerWidth <= 1024
+	);
+}
+
+function positionWindow() {
+	const host = ChatBoxSettings._host;
+	const root = ChatBoxSettings.getRoot();
+	const inner = root && root.querySelector('#ChatBoxSettings');
+	if (!host || !inner) {
+		return;
+	}
+
+	_isMobile = detectMobile();
+	inner.classList.toggle('is-mobile', _isMobile);
+
+	if (_isMobile) {
+		host.style.width = 'min(92vw, 310px)';
+		host.style.height = 'auto';
+		if (ChatBoxSettings._userDragged) {
+			const rect = host.getBoundingClientRect();
+			if (rect.width > 0 && rect.height > 0) {
+				const maxW = window.innerWidth || Renderer.width;
+				const maxH = window.innerHeight || Renderer.height;
+				host.style.transform = 'none';
+				host.style.left = `${Math.round(Math.min(Math.max(4, rect.left), Math.max(4, maxW - rect.width - 4)))}px`;
+				host.style.top = `${Math.round(Math.min(Math.max(4, rect.top), Math.max(4, maxH - Math.min(rect.height, 44))))}px`;
+			}
+			return;
+		}
+		host.style.top = '50%';
+		host.style.left = '50%';
+		host.style.transform = 'translate(-50%, -50%)';
+	} else {
+		host.style.width = '290px';
+		host.style.transform = '';
+		resize(_preferences.height);
+		const rect = host.getBoundingClientRect();
+		const maxW = Renderer.width || window.innerWidth;
+		const maxH = Renderer.height || window.innerHeight;
+		host.style.top = `${Math.min(Math.max(8, _preferences.y), Math.max(8, maxH - rect.height - 8))}px`;
+		host.style.left = `${Math.min(Math.max(8, _preferences.x), Math.max(8, maxW - rect.width - 8))}px`;
+	}
+}
+
+function hideWindow() {
+	if (ChatBoxSettings._host) {
+		ChatBoxSettings._host.style.display = 'none';
+	}
+	ChatBoxSettings.isOpen = false;
+}
+
 ChatBoxSettings.init = function init() {
 	const root = this.getRoot();
+	const container = root.querySelector('#ChatBoxSettings');
+
+	// Prevent touches inside the modal from moving the character or rotating the camera
+	if (container) {
+		['touchstart', 'touchmove', 'touchend', 'touchcancel', 'mousedown', 'click'].forEach(type => {
+			container.addEventListener(type, e => e.stopPropagation());
+		});
+	}
 
 	const extendBtn = root.querySelector('.extend');
 	if (extendBtn) {
@@ -62,125 +110,110 @@ ChatBoxSettings.init = function init() {
 
 	const closeBtn = root.querySelector('.close');
 	if (closeBtn) {
-		closeBtn.addEventListener('click', () => {
-			this._host.style.display = 'none';
+		closeBtn.addEventListener('click', e => {
+			e.stopPropagation();
+			hideWindow();
 		});
 	}
 
-	// Event delegation for option buttons
+	const doneBtn = root.querySelector('.done-btn');
+	if (doneBtn) {
+		doneBtn.addEventListener('click', e => {
+			e.stopPropagation();
+			hideWindow();
+		});
+	}
+
+	// Event delegation for filter pills
 	const listOption = root.querySelector('.listoption');
 	if (listOption) {
 		listOption.addEventListener('click', event => {
-			const btn = event.target.closest('button');
+			const btn = event.target.closest('button.filter-btn');
 			if (btn) {
 				onClickOption(btn);
 			}
 		});
 	}
 
-	// "All on" turns every filter of the tab on, or every one off when they all are
+	// "Enable All Filters" toggles every filter on/off (ignoring Done button clicks)
 	const allOn = root.querySelector('.footer-opt');
 	if (allOn) {
-		allOn.addEventListener('click', () => {
+		allOn.addEventListener('click', event => {
+			if (event.target.closest('.done-btn')) {
+				return;
+			}
 			ChatBoxSettings.tabOption[ChatBoxSettings.activeTab] = isAllOn() ? [] : filterIds();
-			ChatBoxSettings.updateTab(ChatBoxSettings.activeTab, root.querySelector('.tabname').textContent);
+			const tabNameEl = root.querySelector('.tabname');
+			ChatBoxSettings.updateTab(ChatBoxSettings.activeTab, tabNameEl ? tabNameEl.textContent : '');
 		});
 	}
 
 	this.draggable('.titlebar');
 };
 
-/**
- * @returns {Array<number>} the id of every filter in the list
- */
 function filterIds() {
-	const buttons = ChatBoxSettings.getRoot().querySelectorAll('.listoption button');
+	const buttons = ChatBoxSettings.getRoot().querySelectorAll('.listoption button.filter-btn');
 	return Array.from(buttons, btn => parseInt(btn.getAttribute('data-id'), 10));
 }
 
-/**
- * @returns {boolean} every filter of the active tab is on
- */
 function isAllOn() {
 	const optList = ChatBoxSettings.tabOption[ChatBoxSettings.activeTab] || [];
-	return filterIds().every(id => optList.includes(id));
+	const ids = filterIds();
+	return ids.length > 0 && ids.every(id => optList.includes(id));
 }
 
-/**
- * Tick the "All on" box when every filter of the active tab is on
- */
 function updateAllOn() {
 	const box = ChatBoxSettings.getRoot().querySelector('.footer-opt .allon');
 	if (!box) {
 		return;
 	}
-	Client.loadFile(`${DB.INTERFACE_PATH}checkbox_${isAllOn() ? 1 : 0}.bmp`, data => {
-		box.style.backgroundImage = `url(${data})`;
-	});
+	box.classList.toggle('is-checked', isAllOn());
 }
 
-/**
- * Once in HTML
- */
 ChatBoxSettings.onAppend = function onAppend() {
-	// Call resize first while visible so scrollHeight works and host height is updated
-	resize(_preferences.height);
-
-	const rect = this._host.getBoundingClientRect();
-	this._host.style.top = Math.min(Math.max(0, _preferences.y), Renderer.height - rect.height) + 'px';
-	this._host.style.left = Math.min(Math.max(0, _preferences.x), Renderer.width - rect.width) + 'px';
-	this._host.style.display = 'none';
+	positionWindow();
+	hideWindow();
 };
 
-/**
- * Key Event Handler
- */
-ChatBoxSettings.onKeyDown = function onKeyDown(event) {};
+ChatBoxSettings.onKeyDown = function onKeyDown() {};
 
-/**
- * Handle option button click
- */
 function onClickOption(btn) {
 	const dataId = parseInt(btn.getAttribute('data-id'), 10);
-	let isOn = btn.classList.contains('on');
+	const isOn = btn.classList.toggle('on');
 
-	if (isOn) {
-		btn.classList.remove('on');
-		isOn = false;
-	} else {
-		btn.classList.add('on');
-		isOn = true;
+	if (!Array.isArray(ChatBoxSettings.tabOption[ChatBoxSettings.activeTab])) {
+		ChatBoxSettings.tabOption[ChatBoxSettings.activeTab] = [];
 	}
 
-	Client.loadFile(DB.INTERFACE_PATH + 'basic_interface/grp_' + (isOn ? 'online' : 'offline') + '.bmp', data => {
-		btn.style.backgroundImage = 'url(' + data + ')';
-	});
-
 	if (!isNaN(dataId)) {
-		const idsIndex = ChatBoxSettings.tabOption[ChatBoxSettings.activeTab].indexOf(dataId);
+		const list = ChatBoxSettings.tabOption[ChatBoxSettings.activeTab];
+		const idx = list.indexOf(dataId);
 
-		if (idsIndex > -1) {
-			ChatBoxSettings.tabOption[ChatBoxSettings.activeTab].splice(idsIndex, 1);
-		} else {
-			ChatBoxSettings.tabOption[ChatBoxSettings.activeTab].push(dataId);
+		if (isOn && idx === -1) {
+			list.push(dataId);
+		} else if (!isOn && idx > -1) {
+			list.splice(idx, 1);
 		}
 	}
 
 	updateAllOn();
 }
 
-/**
- * Resize ChatBoxSettings
- */
-function onResize() {
+function onResize(event) {
+	if (_isMobile) {
+		return;
+	}
+	event.preventDefault();
+	event.stopPropagation();
+
 	const rect = ChatBoxSettings._host.getBoundingClientRect();
 	const top = rect.top;
 	let lastHeight = 0;
 
 	function resizeProcess() {
-		const extraY = 31 + 19 - 30;
-		let h = Math.floor((Mouse.screen.y - top - extraY) / 32);
-		h = Math.min(Math.max(h, 3), 8);
+		const extraY = 36 + 40;
+		let h = Math.floor((Mouse.screen.y - top - extraY) / 36);
+		h = Math.min(Math.max(h, 4), 10);
 		if (h === lastHeight) {
 			return;
 		}
@@ -190,8 +223,8 @@ function onResize() {
 
 	const interval = setInterval(resizeProcess, 30);
 
-	const onMouseUp = event => {
-		if (event.which === 1) {
+	const onMouseUp = e => {
+		if (e.which === 1) {
 			clearInterval(interval);
 			window.removeEventListener('mouseup', onMouseUp);
 		}
@@ -200,74 +233,74 @@ function onResize() {
 }
 
 ChatBoxSettings.toggle = function toggle() {
-	if (this._host.style.display === 'none') {
-		this.ui.show();
+	if (!this._host) {
+		return;
+	}
+	const isHidden = this._host.style.display === 'none';
+	if (isHidden) {
+		this._host.style.display = 'block';
+		this.isOpen = true;
+		positionWindow();
 	} else {
-		this.ui.hide();
+		hideWindow();
 	}
 };
 
 ChatBoxSettings.updateTab = function updateTab(tabID, tabName) {
 	const root = this.getRoot();
-	const optList = ChatBoxSettings.tabOption[tabID];
-	const buttons = root.querySelectorAll('.content .listoption button');
+	if (!root) {
+		return;
+	}
+
+	const optList = ChatBoxSettings.tabOption[tabID] || [];
+	const buttons = root.querySelectorAll('.content .listoption button.filter-btn');
 
 	this.activeTab = tabID;
 
-	root.querySelector('.tabname').textContent = tabName;
-
-	buttons.forEach(btn => {
-		btn.classList.remove('on');
-		Client.loadFile(DB.INTERFACE_PATH + 'basic_interface/grp_offline.bmp', data => {
-			btn.style.backgroundImage = 'url(' + data + ')';
-		});
-	});
+	const tabNameEl = root.querySelector('.tabname');
+	if (tabNameEl) {
+		tabNameEl.textContent = tabName || '';
+	}
 
 	buttons.forEach(btn => {
 		const id = parseInt(btn.getAttribute('data-id'), 10);
-
-		if (optList && optList.includes(id)) {
-			Client.loadFile(DB.INTERFACE_PATH + 'basic_interface/grp_online.bmp', data => {
-				btn.style.backgroundImage = 'url(' + data + ')';
-			});
-			btn.classList.add('on');
-		}
+		btn.classList.toggle('on', optList.includes(id));
 	});
 
 	updateAllOn();
 };
 
-/**
- * Extend window size
- */
 function resize(height) {
-	height = Math.min(Math.max(height, 3), 8);
+	if (_isMobile) {
+		return;
+	}
+	height = Math.min(Math.max(height, 4), 10);
 	const root = ChatBoxSettings.getRoot();
 	const content = root.querySelector('.content');
-	if (content) {
-		content.style.height = height * 32 + 'px';
-	}
 	const list = root.querySelector('.listoption');
+
+	if (content) {
+		content.style.height = `${height * 36 + 40}px`;
+	}
 	if (list) {
-		list.style.height = height * 32 - 31 + 'px';
+		list.style.height = `${height * 36}px`;
 	}
 	const inner = root.querySelector('#ChatBoxSettings');
-	if (inner) {
-		ChatBoxSettings._host.style.height = inner.offsetHeight + 'px';
+	if (inner && ChatBoxSettings._host) {
+		ChatBoxSettings._host.style.height = `${inner.offsetHeight}px`;
 	}
 	_preferences.height = height;
 	_preferences.save();
 }
 
 ChatBoxSettings.onRemove = function onRemove() {
-	_preferences.y = parseInt(this._host.style.top, 10) || 0;
-	_preferences.x = parseInt(this._host.style.left, 10) || 0;
-	_preferences.save();
+	if (!_isMobile && this._host) {
+		_preferences.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences.save();
+	}
 };
 
 ChatBoxSettings.mouseMode = GUIComponent.MouseMode.STOP;
 
-/**
- * Create component and export it
- */
 export default UIManager.addComponent(ChatBoxSettings);

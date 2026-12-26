@@ -1,170 +1,377 @@
 :host {
-	width: 300px;
-	height: 400px;
-	position: absolute;
+	position: fixed;
+	width: 344px;
+	height: auto;
+	top: 140px;
+	left: 544px;
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+	user-select: none;
+	-webkit-user-select: none;
+	box-sizing: border-box;
 }
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
 #ReadRodex {
-	width: 300px;
-	height: 400px;
-	position: absolute;
+	position: relative;
+	width: 344px;
+	max-width: calc(100vw - 20px);
+	height: auto;
 }
+
 #ReadRodex .body {
-	width: 300px;
-	height: 400px;
-	position: absolute;
+	position: relative;
+	width: 100%;
+	height: auto;
+	display: flex;
+	flex-direction: column;
+	border-radius: 14px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(232, 246, 255, 0.83) 100%);
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+	border: 1px solid rgba(14, 165, 233, 0.43);
+	box-shadow:
+		0 14px 36px rgba(8, 47, 73, 0.20),
+		inset 0 1px 0 rgba(255, 255, 255, 0.08);
+	overflow: hidden;
+	color: #082f49;
+	animation: readRodexFadeIn 0.14s ease-out;
+}
+
+@keyframes readRodexFadeIn {
+	from {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
 }
 
 #ReadRodex .body .base {
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
-	vertical-align: middle;
+	font-family: inherit;
+	cursor: pointer;
 }
 
+/* Header */
 #ReadRodex .body .titlebar {
-	display: block;
-	width: 300px;
-	height: 16px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	padding: 11px 12px 10px 14px;
+	background: rgba(224, 242, 254, 0.82);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.35);
+	cursor: move;
 }
-#ReadRodex .body .titlebar .right {
-	float: right;
-	margin-right: 3px;
+
+#ReadRodex .body .title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 8px;
 }
+
+#ReadRodex .body .title-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #0284c7;
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.42);
+	flex-shrink: 0;
+}
+
+#ReadRodex .body .header-label {
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.4px;
+	color: #0369a1;
+	text-shadow:none;
+}
+
 #ReadRodex .body .titlebar .right .close {
-	width: 11px;
-	height: 11px;
-}
-
-#ReadRodex .body .sender {
-	float: left;
-	width: 100%;
-	height: 25px;
-	position: relative;
-	display: flex;
-	align-items: flex-end;
-}
-#ReadRodex .body .sender .name {
-	margin-left: 10px;
-	font-weight: bold;
-	color: darkblue;
-}
-
-#ReadRodex .body .title {
-	float: left;
-	width: 100%;
-	height: 25px;
-	position: relative;
-	display: flex;
-	align-items: flex-end;
-}
-#ReadRodex .body .title .title-text {
-	margin-left: 10px;
-}
-
-#ReadRodex .body .content {
-	float: left;
-	width: 100%;
-	height: 230px;
-	position: relative;
-}
-#ReadRodex .body .content .content-text {
-	position: absolute;
-	top: 5px;
-	left: 10px;
-	width: 280px;
-	height: 220px;
-}
-
-#ReadRodex .body .items {
-	float: left;
-	width: 100%;
-	height: 45px;
-	position: relative;
-}
-#ReadRodex .body .items .item-list {
-	list-style: none;
-	margin: 0px;
-	padding: 0px;
-	display: table;
-	position: absolute;
-	top: 10px;
-	left: 22px;
-}
-#ReadRodex .body .items .item-list .item {
-	display: block;
 	width: 24px;
 	height: 24px;
-	position: relative;
-	float: left;
-	margin: 4px 5px 4px 5px;
+	padding: 0;
+	border-radius: 7px;
+	border: 1px solid rgba(248, 113, 113, 0.3);
+	background: rgba(239, 68, 68, 0.12);
+	color: #dc2626;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
 }
+
+#ReadRodex .body .titlebar .right .close svg {
+	width: 13px;
+	height: 13px;
+}
+
+#ReadRodex .body .titlebar .right .close:hover {
+	background: rgba(239, 68, 68, 0.18);
+	border-color: rgba(248, 113, 113, 0.6);
+	color: #082f49;
+}
+
+#ReadRodex .body .titlebar .right .close:active {
+	transform: scale(0.92);
+}
+
+/* Sender & Subject */
+#ReadRodex .body .mail-meta {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 10px 14px;
+	background: rgba(224, 242, 254, 0.82);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.28);
+}
+
+#ReadRodex .body .sender,
+#ReadRodex .body .title {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	min-width: 0;
+}
+
+#ReadRodex .body .meta-label {
+	min-width: 48px;
+	font-size: 10.5px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.45px;
+	color: #3b6380;
+	flex-shrink: 0;
+}
+
+#ReadRodex .body .sender .name {
+	font-size: 12.5px;
+	font-weight: 700;
+	color: #0284c7;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#ReadRodex .body .title .title-text {
+	font-size: 12.5px;
+	font-weight: 600;
+	color: #0369a1;
+	word-break: break-word;
+}
+
+/* Message Body */
+#ReadRodex .body .content {
+	padding: 10px 14px;
+}
+
+#ReadRodex .body .content .content-text {
+	width: 100%;
+	height: 172px;
+	max-height: 36vh;
+	overflow-y: auto;
+	padding: 10px 11px;
+	border-radius: 10px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.28);
+	font-size: 12px;
+	line-height: 1.5;
+	color: #082f49;
+	white-space: pre-wrap;
+	word-break: break-word;
+	user-select: text;
+	-webkit-user-select: text;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(14, 165, 233, 0.50) transparent;
+}
+
+#ReadRodex .body .content .content-text::-webkit-scrollbar {
+	width: 5px;
+}
+
+#ReadRodex .body .content .content-text::-webkit-scrollbar-thumb {
+	background: rgba(14, 165, 233, 0.26);
+	border-radius: 999px;
+}
+
+/* Attachments */
+#ReadRodex .body .attachments {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 0 14px 12px;
+}
+
+#ReadRodex .body .items,
+#ReadRodex .body .zeny {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 8px 10px;
+	border-radius: 10px;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.28);
+}
+
+#ReadRodex .body .items .item-list {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+	min-height: 34px;
+	flex: 1;
+}
+
+#ReadRodex .body .items .item-list:empty::after {
+	content: 'No attached items';
+	font-size: 11px;
+	color: #3b6380;
+}
+
+#ReadRodex .body .items .item-list .item {
+	position: relative;
+	width: 34px;
+	height: 34px;
+	border-radius: 8px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.43);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
 #ReadRodex .body .items .item-list .item .icon {
 	width: 24px;
 	height: 24px;
-	border: none;
-	background-color: transparent;
 	background-repeat: no-repeat;
+	background-position: center;
+	background-size: contain;
 }
+
 #ReadRodex .body .items .item-list .item .amount {
-	position: relative;
-	bottom: 9px;
-	right: 0px;
-	text-align: right;
-	text-shadow: -1px -1px white;
-}
-#ReadRodex .body .items .get-content {
 	position: absolute;
-	width: 26px;
-	height: 20px;
-	top: 10px;
-	right: 10px;
-	border: none;
+	right: 2px;
+	bottom: 1px;
+	font-size: 9.5px;
+	font-weight: 700;
+	color: #0369a1;
+	text-shadow:none;
+	pointer-events: none;
 }
 
-#ReadRodex .body .zeny {
-	float: left;
-	width: 100%;
-	height: 30px;
-	position: relative;
+#ReadRodex .body .zeny-info {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
 }
+
 #ReadRodex .body .zeny .image {
-	position: absolute;
-	width: 28px;
-	height: 25px;
-	top: 1px;
-	left: 15px;
-}
-#ReadRodex .body .zeny .value {
-	position: absolute;
-	top: 10px;
-	left: 50px;
-}
-#ReadRodex .body .zeny .get-zeny {
-	position: absolute;
-	width: 26px;
+	width: 20px;
 	height: 20px;
-	top: 3px;
-	right: 10px;
-	border: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #0369a1;
+	flex-shrink: 0;
 }
 
+#ReadRodex .body .zeny .image svg {
+	width: 17px;
+	height: 17px;
+}
+
+#ReadRodex .body .zeny .value {
+	font-size: 13px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: #0369a1;
+}
+
+#ReadRodex .body .receive-btn {
+	height: 28px;
+	padding: 0 11px;
+	border-radius: 7px;
+	border: 1px solid rgba(14, 165, 233, 0.71);
+	background: linear-gradient(135deg, rgba(14, 165, 233, 0.26) 0%, rgba(180, 138, 44, 0.22) 100%);
+	color: #0369a1;
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 700;
+	cursor: pointer;
+	flex-shrink: 0;
+	transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+
+#ReadRodex .body .receive-btn:hover {
+	background: linear-gradient(135deg, rgba(14, 165, 233, 0.26) 0%, rgba(180, 138, 44, 0.34) 100%);
+	border-color: #0ea5e9;
+	color: #082f49;
+}
+
+#ReadRodex .body .receive-btn:active {
+	transform: scale(0.95);
+}
+
+/* Footer */
 #ReadRodex .body .footer {
-	float: left;
-	width: 100%;
-	height: 30px;
-	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 10px 14px 12px;
+	background: rgba(224, 242, 254, 0.82);
+	border-top: 1px solid rgba(14, 165, 233, 0.35);
 }
-#ReadRodex .body .footer .delete {
-	position: absolute;
-	width: 70px;
-	height: 20px;
-	top: 5px;
-	left: 10px;
+
+#ReadRodex .body .footer-btn {
+	min-width: 88px;
+	height: 31px;
+	padding: 0 14px;
+	border-radius: 8px;
+	font-size: 12px;
+	font-weight: 700;
+	transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
 }
-#ReadRodex .body .footer .reply {
-	position: absolute;
-	width: 70px;
-	height: 20px;
-	top: 5px;
-	right: 10px;
+
+#ReadRodex .body .footer-btn:active {
+	transform: scale(0.96);
+}
+
+#ReadRodex .body .footer-btn.btn-danger {
+	border: 1px solid rgba(248, 113, 113, 0.3);
+	background: rgba(239, 68, 68, 0.12);
+	color: #dc2626;
+}
+
+#ReadRodex .body .footer-btn.btn-danger:hover {
+	background: rgba(239, 68, 68, 0.18);
+	border-color: rgba(248, 113, 113, 0.62);
+	color: #082f49;
+}
+
+#ReadRodex .body .footer-btn.btn-gold {
+	border: 1px solid rgba(14, 165, 233, 0.71);
+	background: linear-gradient(135deg, rgba(14, 165, 233, 0.26) 0%, rgba(180, 138, 44, 0.22) 100%);
+	color: #0369a1;
+}
+
+#ReadRodex .body .footer-btn.btn-gold:hover {
+	background: linear-gradient(135deg, rgba(14, 165, 233, 0.26) 0%, rgba(180, 138, 44, 0.32) 100%);
+	border-color: #0ea5e9;
+	color: #082f49;
+}
+
+@media (max-width: 540px) {
+	:host,
+	#ReadRodex {
+		width: calc(100vw - 20px);
+	}
 }

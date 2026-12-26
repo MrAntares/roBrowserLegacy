@@ -25,7 +25,28 @@ const _memory = {};
  * Node.js (RemoteClient-JS): 120-300s recommended, heap is usually abundant.
  * @var {number}
  */
-const _rememberTime = Configs.get('memoryCacheTTL', 300 * 1000); // 5 min
+function detectSafariMemoryMode() {
+	try {
+		if (typeof navigator === 'undefined') return false;
+		const ua = String(navigator.userAgent || '');
+		const platform = String(navigator.platform || '');
+		const maxTouch = typeof navigator.maxTouchPoints === 'number' ? navigator.maxTouchPoints : 0;
+		if (/MobileRAGNAPH-APK|Android/i.test(ua)) return false;
+		if (/iPhone|iPad|iPod/i.test(ua)) return true;
+		if ((platform === 'MacIntel' || /Macintosh/i.test(ua)) && maxTouch > 1) return true;
+		if (/Safari/i.test(ua) && /AppleWebKit/i.test(ua) && !/(Chrome|Chromium|Edg|Firefox|OPR|CriOS|FxiOS)/i.test(ua)) {
+			return true;
+		}
+		return false;
+	} catch (_e) {
+		return false;
+	}
+}
+
+const _isSafariLowMem = detectSafariMemoryMode();
+const _rememberTime = _isSafariLowMem
+	? Math.min(Configs.get('memoryCacheTTL', 300 * 1000), 35 * 1000)
+	: Configs.get('memoryCacheTTL', 300 * 1000); // 5 min (35s on Safari)
 
 /**
  * @var {number} last time we clean up variables
@@ -33,9 +54,19 @@ const _rememberTime = Configs.get('memoryCacheTTL', 300 * 1000); // 5 min
 let _lastCheckTick = 0;
 
 /**
- * @var {number} perform the clean up every 30 secs
+ * @var {number} perform the clean up every 30 secs (10 secs on Safari)
  */
-const _cleanUpInterval = 30 * 1000;
+const _cleanUpInterval = _isSafariLowMem ? 10 * 1000 : 30 * 1000;
+const _maxSafariEntries = 180;
+const _protectedCacheRegex = /\.(xml|txt|csv)$|basic_interface|login_interface|navigation_interface|renewalparty|cursors\./i;
+
+/**
+ * Safe requestIdleCallback wrapper (Safari / SFSafariViewController fallback)
+ */
+const _scheduleIdle =
+	typeof requestIdleCallback === 'function'
+		? requestIdleCallback
+		: cb => setTimeout(() => cb({ didTimeout: false, timeRemaining: () => 8 }), 16);
 
 /**
  * Async cleanup state tracking.
@@ -128,9 +159,12 @@ class MemoryManager {
 				_filesToClean.push(keys[i]); // Collect unused memory entries instead of removing them immediately
 			}
 		}
-		// If nothing needs to be cleaned, just update the last check timestamp
+		// If nothing expired yet, still enforce Safari entry cap if cache grew large
 		if (_filesToClean.length === 0) {
 			_lastCheckTick = now;
+			if (_isSafariLowMem && count > _maxSafariEntries) {
+				MemoryManager.prune(gl, _rememberTime, _maxSafariEntries);
+			}
 			return;
 		}
 
@@ -138,11 +172,12 @@ class MemoryManager {
 		_cleaningInProgress = true;
 		_cleanIndex = 0;
 
-		// Perform cleanup incrementally during idle time to reduce frame drops
-		requestIdleCallback(function cleanChunk(deadline) {
+		const chunkLimit = _isSafariLowMem ? 25 : 5;
+
+		// Perform cleanup incrementally during idle time (safe fallback on Safari)
+		_scheduleIdle(function cleanChunk(deadline) {
 			let processed = 0;
-			// Limit the number of removals per idle callback
-			const maxProcess = Math.min(5, _filesToClean.length - _cleanIndex);
+			const maxProcess = Math.min(chunkLimit, _filesToClean.length - _cleanIndex);
 
 			while (_cleanIndex < _filesToClean.length && processed < maxProcess && deadline.timeRemaining() > 0) {
 				MemoryManager.remove(gl, _filesToClean[_cleanIndex]);
@@ -152,13 +187,15 @@ class MemoryManager {
 			}
 
 			if (_cleanIndex < _filesToClean.length) {
-				// Continue cleanup in the next idle period
-				requestIdleCallback(cleanChunk);
+				_scheduleIdle(cleanChunk);
 			} else {
-				// Cleanup finished
 				_cleaningInProgress = false;
 				_lastCheckTick = now;
 				_filesToClean = [];
+
+				if (_isSafariLowMem && Object.keys(_memory).length > _maxSafariEntries) {
+					MemoryManager.prune(gl, _rememberTime, _maxSafariEntries);
+				}
 
 				if (files.length) {
 					console.log(
@@ -178,6 +215,46 @@ class MemoryManager {
 	 * @param {object} gl - WebGL Context (can be null)
 	 * @param {RegExp} [regex] - Optional pattern to match filenames. If omitted, all complete items are removed.
 	 */
+	/**
+	 * Safari / Low-Memory pruner: evicts idle entries older than maxAgeMs and enforces a
+	 * hard maxEntries cap (oldest lastTimeUsed first) without disturbing _lastCheckTick.
+	 */
+	static prune = (gl, maxAgeMs = 30 * 1000, maxEntries = _maxSafariEntries) => {
+		const now = Date.now();
+		const cutoff = now - maxAgeMs;
+		const keys = Object.keys(_memory);
+		const evictable = [];
+		let removedCount = 0;
+
+		for (let i = 0; i < keys.length; ++i) {
+			const key = keys[i];
+			const item = _memory[key];
+			if (!item || !item.complete) {
+				continue;
+			}
+			if (_protectedCacheRegex.test(key)) {
+				continue;
+			}
+			if (item.lastTimeUsed < cutoff) {
+				MemoryManager.remove(gl, key);
+				removedCount++;
+			} else {
+				evictable.push({ key, t: item.lastTimeUsed || 0 });
+			}
+		}
+
+		if (evictable.length > maxEntries) {
+			evictable.sort((a, b) => a.t - b.t);
+			const overflow = evictable.length - maxEntries;
+			for (let i = 0; i < overflow; ++i) {
+				MemoryManager.remove(gl, evictable[i].key);
+				removedCount++;
+			}
+		}
+
+		return removedCount;
+	};
+
 	static forceClean = async (gl, regex) => {
 		const keys = Object.keys(_memory);
 		const removed = [];

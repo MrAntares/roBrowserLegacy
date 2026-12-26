@@ -64,6 +64,12 @@ const _storeDir = 'cache-v2/';
  * never leaves an empty or half-replaced file under that name.
  */
 const _writeDir = 'cache-write/';
+
+/**
+ * OPFS folder managed by Intro/WebInstaller.js — never wipe or duplicate it.
+ */
+const _webInstallerDir = 'ro_web_installer';
+
 let _writeCount = 0;
 const _unsafeChars = /[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\x20-\x7e]|%/g;
 
@@ -294,6 +300,7 @@ function trigger(eventname) {
 		_events[eventname].apply(null, Array.prototype.slice.call(arguments, 1));
 	}
 }
+
 class FileSystem {
 	/**
 	 * Bind an event
@@ -314,7 +321,7 @@ class FileSystem {
 	static getFileSync(filename) {
 		filename = filename.replace(/\\/g, '/');
 
-		if (!_available || _files.length) {
+		if (_files.length) {
 			let i;
 			const count = _files.length;
 
@@ -324,7 +331,9 @@ class FileSystem {
 					return _files[i];
 				}
 			}
+		}
 
+		if (!_available || !_fs_sync) {
 			return null;
 		}
 
@@ -358,7 +367,7 @@ class FileSystem {
 	static getFile(filename, onload, onerror) {
 		filename = filename.replace(/\\/g, '/');
 
-		if (!_available || _files.length) {
+		if (_files.length) {
 			let i;
 			const count = _files.length;
 
@@ -369,7 +378,9 @@ class FileSystem {
 					return;
 				}
 			}
+		}
 
+		if (!_available || !_fs) {
 			onerror();
 			return;
 		}
@@ -414,7 +425,7 @@ class FileSystem {
 	 * @param {ArrayBuffer} buffer
 	 */
 	static saveFile(filePath, buffer) {
-		if (!_save || !_available) {
+		if (!_save || !_available || !_fs_sync) {
 			return;
 		}
 
@@ -511,9 +522,13 @@ class FileSystem {
 	}
 
 	/**
-	 * Remove all files from FileSystem
+	 * Remove all files from FileSystem (preserving OPFS WebInstaller folder)
 	 */
 	static cleanup() {
+		if (!_fs_sync) {
+			return;
+		}
+
 		let i, count;
 		const dirReader = _fs_sync.root.createReader();
 		const entries = dirReader.readEntries();
@@ -540,6 +555,9 @@ class FileSystem {
 		}
 
 		for (i = 0, count = entries.length; i < count; ++i) {
+			if (entries[i].name === _webInstallerDir) {
+				continue;
+			}
 			removeWithRetry(entries[i], error => {
 				if (error) {
 					console.warn('Failed to remove entry:', error);
@@ -577,7 +595,18 @@ class FileSystem {
 				_fs = fs;
 				_fs_sync = requestFileSystemSync(self.TEMPORARY, size);
 
-				if (save && _files.length) {
+				// Do not wipe or duplicate GRFs already stored in OPFS (ro_web_installer/)
+				let isOpfsManaged = false;
+				if (_files.length) {
+					try {
+						const opfsDir = _fs_sync.root.getDirectory(_webInstallerDir, { create: false });
+						isOpfsManaged = opfsDir.createReader().readEntries().length > 0;
+					} catch (_e) {
+						isOpfsManaged = false;
+					}
+				}
+
+				if (save && _files.length && !isOpfsManaged) {
 					FileSystem.cleanup();
 					buildHierarchy();
 					processUpload(0);

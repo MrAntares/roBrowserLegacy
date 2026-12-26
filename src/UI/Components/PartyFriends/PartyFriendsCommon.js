@@ -3,19 +3,6 @@
  *
  * Shared factory for the Party & Friends windows.
  *
- * Collapses the PartyFriends version siblings (V0, V1) into a single
- * createPartyFriends(config) factory. Each version file passes its own
- * htmlText/cssText plus capability flags describing its real differences:
- *   - V0 : classic party layout (simple name/map/HP node), jQuery-proxy
- *          visibility, ChatBox-based mail helper, no detachable member windows.
- *   - V1 : renewal party layout (job icons, level, crown, HP bar, status
- *          icons, member cap footer), host-style visibility, Rodex mail,
- *          detachable member mini-windows, tooltips and member sorting.
- *
- * The single `renewalParty` flag selects the V1 implementation; everything
- * else (friend list handling, window chrome, resize, tab switching, lock,
- * option/invite/create windows) is shared verbatim between both versions.
- *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  *
  * @author Vincent Thibault
@@ -48,163 +35,210 @@ import SkillTargetSelection from 'UI/Components/SkillTargetSelection/SkillTarget
 export function createPartyFriends(config) {
 	const { name: componentName, htmlText, cssText, renewalParty = false } = config;
 
-	/**
-	 * Create Component
-	 */
 	const Component = new GUIComponent(componentName, cssText);
 
-	/**
-	 * @var {number} index of selection
-	 */
 	let _index = -1;
-
-	/**
-	 * @var {Array} friends list
-	 */
 	const _friends = [];
-
-	/**
-	 * @var {Array} party list
-	 */
 	const _party = [];
-
-	/**
-	 * @var {Object} party setup
-	 */
 	const _options = {
 		exp_share: 0,
 		item_share: 0,
 		item_sharing_type: 0
 	};
 
-	/**
-	 * Renewal-only detached member state (unused in classic layout).
-	 */
 	let _detachedMembers = {}; // Map of AID -> Component
-	let _savedPositions = null; // Local cache for restored positions
-	let _skipSaveOnRemove = false; // Set by clean() so onRemove skips saving
+	let _savedPositions = null;
+	let _skipSaveOnRemove = false;
 
-	/**
-	 * @var {Preferences} structure
-	 */
 	const _prefsDefault = {
 		x: 200,
-		y: 200,
+		y: 120,
 		width: 12,
 		height: 6,
 		show: false,
-		friend: true,
+		friend: false,
 		lock: false
 	};
 	if (renewalParty) {
-		_prefsDefault.detachedMembers = {}; // Map of AID -> { x, y }
+		_prefsDefault.detachedMembers = {};
 	}
 	const _preferences = Preferences.get(componentName, _prefsDefault, 1.0);
 
-	/**
-	 * Helper: query inside shadow root
-	 */
 	function _root() {
 		return Component.getRoot();
 	}
 
-	/**
-	 * Helper: escape HTML
-	 */
 	function _escapeHTML(text) {
 		const div = document.createElement('div');
 		div.textContent = text;
 		return div.innerHTML;
 	}
 
-	/**
-	 * Visibility helpers — V0 drives the jQuery-compat proxy, V1 the host node.
-	 */
 	function _isVisible() {
 		return renewalParty ? Component._host.style.display !== 'none' : Component.ui.is(':visible');
 	}
 	function _showWindow() {
 		if (renewalParty) {
 			Component._host.style.display = 'block';
+			clampHostToViewport();
 		} else {
 			Component.ui.show();
 		}
 	}
 	function _toggleWindow() {
 		if (renewalParty) {
-			Component._host.style.display = _isVisible() ? 'none' : 'block';
+			const nextShow = !_isVisible();
+			Component._host.style.display = nextShow ? 'block' : 'none';
+			if (nextShow) {
+				clampHostToViewport();
+			}
 		} else {
 			Component.ui.toggle();
 		}
 	}
 
-	/**
-	 * Render HTML
-	 */
+	function clampHostToViewport() {
+		if (!renewalParty || !Component._host) {
+			return;
+		}
+		const viewW = Renderer.width || window.innerWidth;
+		const viewH = Renderer.height || window.innerHeight;
+		const rect = Component._host.getBoundingClientRect();
+		const w = rect.width || 320;
+		const h = rect.height || 360;
+		const curLeft = parseInt(Component._host.style.left, 10);
+		const curTop = parseInt(Component._host.style.top, 10);
+		const left = Number.isFinite(curLeft) ? curLeft : _preferences.x;
+		const top = Number.isFinite(curTop) ? curTop : _preferences.y;
+
+		Component._host.style.left = `${Math.min(Math.max(8, left), Math.max(8, viewW - w - 8))}px`;
+		Component._host.style.top = `${Math.min(Math.max(8, top), Math.max(8, viewH - h - 8))}px`;
+	}
+
+	function syncRenewalEmptyStates(root) {
+		if (!renewalParty || !root) {
+			return;
+		}
+		const partyEmpty = root.querySelector('.pf-empty-party');
+		const friendEmpty = root.querySelector('.pf-empty-friend');
+		if (partyEmpty) {
+			partyEmpty.style.display = !_preferences.friend && _party.length === 0 ? 'flex' : 'none';
+		}
+		if (friendEmpty) {
+			friendEmpty.style.display = _preferences.friend && _friends.length === 0 ? 'flex' : 'none';
+		}
+	}
+
+	function syncRenewalTabs(root) {
+		if (!renewalParty || !root) {
+			return;
+		}
+		const isFriend = !!_preferences.friend;
+		const partyTab = root.querySelector('.pf-tab[data-tab="party"]');
+		const friendTab = root.querySelector('.pf-tab[data-tab="friend"]');
+		if (partyTab) partyTab.classList.toggle('is-active', !isFriend);
+		if (friendTab) friendTab.classList.toggle('is-active', isFriend);
+		syncRenewalEmptyStates(root);
+	}
+
+	function setActiveTab(isFriend) {
+		if (_preferences.friend === !!isFriend) {
+			syncRenewalTabs(_root());
+			return;
+		}
+		_preferences.friend = !isFriend;
+		onChangeTab();
+	}
+
+	function positionContextMenuNearElement(el) {
+		if (!el || !ContextMenu || !ContextMenu._host) {
+			return;
+		}
+		const rect = el.getBoundingClientRect();
+		const viewW = Renderer.width || window.innerWidth;
+		const viewH = Renderer.height || window.innerHeight;
+		requestAnimationFrame(() => {
+			if (!ContextMenu._host) return;
+			const menuW = ContextMenu._host.offsetWidth || 160;
+			const menuH = ContextMenu._host.offsetHeight || 120;
+			const left = Math.min(Math.max(6, rect.right - menuW), Math.max(6, viewW - menuW - 6));
+			const top = Math.min(Math.max(6, rect.bottom + 4), Math.max(6, viewH - menuH - 6));
+			ContextMenu._host.style.left = `${left}px`;
+			ContextMenu._host.style.top = `${top}px`;
+		});
+	}
+
 	Component.render = () => htmlText;
 
-	/**
-	 * Initialize the component (event listener, etc.)
-	 */
 	Component.init = function init() {
 		const root = _root();
 
-		// Start loading the helper
 		PartyHelper.prepare();
 
-		// Avoid drag drop problems
+		// Isolate touch/wheel events on the window so mobile taps/scrolls never move the character
+		const winEl = root.querySelector('#PartyFriends');
+		if (renewalParty && winEl) {
+			['touchstart', 'touchmove', 'touchend', 'touchcancel', 'wheel'].forEach(evt => {
+				winEl.addEventListener(evt, e => e.stopPropagation(), { passive: true });
+			});
+		}
+
 		const baseBtn = root.querySelector('.base');
-		if (baseBtn) {
+		if (baseBtn && !renewalParty) {
 			baseBtn.addEventListener('mousedown', event => {
 				event.stopImmediatePropagation();
 				event.preventDefault();
 			});
 		}
 
-		// Bind buttons
 		const closeBtn = root.querySelector('.close');
 		if (closeBtn) {
+			closeBtn.addEventListener('mousedown', e => e.stopPropagation());
 			closeBtn.addEventListener('click', onClose);
 		}
 
-		root.querySelectorAll('.lock').forEach(el => {
-			el.addEventListener('mousedown', onToggleLock);
-		});
+		const bindAction = (selector, handler) => {
+			root.querySelectorAll(selector).forEach(el => {
+				if (renewalParty) {
+					el.addEventListener('mousedown', e => e.stopPropagation());
+					el.addEventListener('click', e => {
+						e.stopPropagation();
+						handler(e);
+					});
+				} else {
+					el.addEventListener('mousedown', handler);
+				}
+			});
+		};
 
-		root.querySelectorAll('.switchtab.off').forEach(el => {
-			el.addEventListener('mousedown', onChangeTab);
-		});
-
-		const removeBtn = root.querySelector('.remove');
-		if (removeBtn) removeBtn.addEventListener('mousedown', onRequestRemoveSelection);
-
-		const pmBtn = root.querySelector('.privatemessage');
-		if (pmBtn) pmBtn.addEventListener('mousedown', onRequestPrivateMessage);
-
-		const leaveBtn = root.querySelector('.leave');
-		if (leaveBtn) leaveBtn.addEventListener('mousedown', onRequestLeaveParty);
-
-		const resizeBtn = root.querySelector('.resize');
-		if (resizeBtn) resizeBtn.addEventListener('mousedown', onResize);
-
-		const mailBtn = root.querySelector('.mail');
-		if (mailBtn) mailBtn.addEventListener('mousedown', onOpenMailCreationWindow);
-
-		const createBtn = root.querySelector('.party.create');
-		if (createBtn) createBtn.addEventListener('mousedown', onOpenPartyCreationWindow);
-
-		const addBtn = root.querySelector('.party.add');
-		if (addBtn) addBtn.addEventListener('mousedown', onOpenPartyInviteWindow);
-
-		const infoBtn = root.querySelector('.info');
-		if (infoBtn) infoBtn.addEventListener('mousedown', onOpenPartyOptionWindow);
+		bindAction('.lock', onToggleLock);
+		bindAction('.remove', onRequestRemoveSelection);
+		bindAction('.privatemessage', onRequestPrivateMessage);
+		bindAction('.leave', onRequestLeaveParty);
+		bindAction('.mail', onOpenMailCreationWindow);
+		bindAction('.party.create', onOpenPartyCreationWindow);
+		bindAction('.party.add', onOpenPartyInviteWindow);
+		bindAction('.info', onOpenPartyOptionWindow);
 
 		if (renewalParty) {
-			const sortBtn = root.querySelector('.party.sort');
-			if (sortBtn) sortBtn.addEventListener('mousedown', sortDetachedMembers);
+			bindAction('.party.sort', sortDetachedMembers);
+
+			root.querySelectorAll('.pf-tab[data-tab]').forEach(tab => {
+				tab.addEventListener('mousedown', e => e.stopPropagation());
+				tab.addEventListener('click', e => {
+					e.stopPropagation();
+					setActiveTab(tab.dataset.tab === 'friend');
+				});
+			});
+		} else {
+			root.querySelectorAll('.switchtab.off').forEach(el => {
+				el.addEventListener('mousedown', onChangeTab);
+			});
+
+			const resizeBtn = root.querySelector('.resize');
+			if (resizeBtn) resizeBtn.addEventListener('mousedown', onResize);
 		}
 
-		// Context menu and selection on nodes
 		const content = root.querySelector('.content');
 		if (content) {
 			if (renewalParty) {
@@ -216,9 +250,73 @@ export function createPartyFriends(config) {
 				});
 
 				content.addEventListener('mousedown', event => {
+					if (event.target.closest('.pf-row-btn')) {
+						event.stopPropagation();
+						return;
+					}
 					const node = event.target.closest('.node');
 					if (node) {
 						onMemberMouseDown.call(node, event);
+					}
+				});
+
+				content.addEventListener('click', event => {
+					const pinBtn = event.target.closest('.pf-pin-btn');
+					if (pinBtn) {
+						event.preventDefault();
+						event.stopPropagation();
+						const node = pinBtn.closest('.node');
+						const aid = node ? parseInt(node.dataset.aid, 10) : 0;
+						const player = _party.find(m => m.AID == aid);
+						if (!player || player.state !== 0 || _preferences.lock) {
+							return;
+						}
+						if (_detachedMembers[aid]) {
+							_detachedMembers[aid]._closedByUser = true;
+							_detachedMembers[aid].remove();
+						} else {
+							detachMember(aid, player, 0, 0);
+							Component.saveDetachedMembers();
+						}
+						return;
+					}
+
+					const chatBtn = event.target.closest('.pf-chat-btn');
+					if (chatBtn) {
+						event.preventDefault();
+						event.stopPropagation();
+						const node = chatBtn.closest('.node');
+						if (node) {
+							onSelectionChangeRenewal.call(node, event);
+							onRequestPrivateMessage();
+						}
+						return;
+					}
+
+					const moreBtn = event.target.closest('.pf-more-btn');
+					if (moreBtn) {
+						event.preventDefault();
+						event.stopPropagation();
+						const node = moreBtn.closest('.node');
+						if (node) {
+							onRightClickInfoRenewal.call(node, event);
+							positionContextMenuNearElement(moreBtn);
+						}
+						return;
+					}
+
+					// Mobile tap support for skill targeting or selecting a row
+					const node = event.target.closest('.node');
+					if (node) {
+						onSelectionChangeRenewal.call(node, event);
+						if (SkillTargetSelection && SkillTargetSelection.__active && !_preferences.friend) {
+							const aid = parseInt(node.dataset.aid, 10);
+							const player = _party.find(m => m.AID == aid);
+							if (player && player.state === 0) {
+								SkillTargetSelection.intersectEntityId(player.AID);
+							}
+							SkillTargetSelection.remove();
+						}
 					}
 				});
 
@@ -257,7 +355,6 @@ export function createPartyFriends(config) {
 		this.draggable('.titlebar');
 
 		if (renewalParty) {
-			// Save external window position when dragging ends
 			PartyMemberExternal.onDragEnd = function (movedComponent) {
 				const pos = {
 					left: movedComponent._host.offsetLeft,
@@ -288,9 +385,6 @@ export function createPartyFriends(config) {
 		}
 	};
 
-	/**
-	 * Once append to the DOM, start to position the UI
-	 */
 	Component.onAppend = function onAppend() {
 		const root = _root();
 
@@ -303,24 +397,21 @@ export function createPartyFriends(config) {
 		const lockOff = root.querySelector('.lock.off');
 
 		if (_preferences.lock) {
-			if (lockOn) lockOn.style.display = 'inline-block';
+			if (lockOn) lockOn.style.display = renewalParty ? 'inline-flex' : 'inline-block';
 			if (lockOff) lockOff.style.display = 'none';
 		} else {
 			if (lockOn) lockOn.style.display = 'none';
-			if (lockOff) lockOff.style.display = 'inline-block';
+			if (lockOff) lockOff.style.display = renewalParty ? 'inline-flex' : 'inline-block';
 		}
 
-		this.resize(_preferences.width, _preferences.height);
-
-		this._host.style.top = `${Math.min(Math.max(0, _preferences.y), Renderer.height - (this._host.offsetHeight || 0))}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences.x), Renderer.width - (this._host.offsetWidth || 0))}px`;
-
-		if (renewalParty) {
-			// Load footer background
-			Client.loadFile(DB.INTERFACE_PATH + 'renewalparty/bg_partymember.bmp', function (url) {
-				const countBox = root.querySelector('.count-box');
-				if (countBox) countBox.style.backgroundImage = `url(${url})`;
-			});
+		if (!renewalParty) {
+			this.resize(_preferences.width, _preferences.height);
+			this._host.style.top = `${Math.min(Math.max(0, _preferences.y), Renderer.height - (this._host.offsetHeight || 0))}px`;
+			this._host.style.left = `${Math.min(Math.max(0, _preferences.x), Renderer.width - (this._host.offsetWidth || 0))}px`;
+		} else {
+			this._host.style.left = `${_preferences.x}px`;
+			this._host.style.top = `${_preferences.y}px`;
+			clampHostToViewport();
 		}
 
 		if (!_preferences.show) {
@@ -328,16 +419,13 @@ export function createPartyFriends(config) {
 		}
 
 		if (renewalParty) {
-			// Restore detached members for same-map teleports
+			syncRenewalTabs(root);
 			for (let i = 0; i < _party.length; i++) {
 				restoreDetachedMember(_party[i]);
 			}
 		}
 	};
 
-	/**
-	 * Clean up UI
-	 */
 	Component.clean = function clean() {
 		const root = _root();
 
@@ -372,23 +460,20 @@ export function createPartyFriends(config) {
 		if (friendContent) friendContent.innerHTML = '';
 
 		if (renewalParty) {
-			const innerCount = root.querySelector('.count-box .inner-count');
-			if (innerCount) innerCount.textContent = '0/12';
+			root.querySelectorAll('.inner-count').forEach(el => {
+				el.textContent = '0/12';
+			});
 		}
 
-		// Reset buttons
 		_preferences.friend = !_preferences.friend;
 		onChangeTab();
 	};
 
-	/**
-	 * Removing the UI from window, save preferences
-	 */
 	Component.onRemove = function onRemove() {
 		_preferences.show = _isVisible();
 		if (renewalParty) {
-			_preferences.y = parseInt(this._host.style.top, 10) || 0;
-			_preferences.x = parseInt(this._host.style.left, 10) || 0;
+			_preferences.y = parseInt(this._host.style.top, 10) || 120;
+			_preferences.x = parseInt(this._host.style.left, 10) || 200;
 		} else {
 			_preferences.y = parseInt(this._host.style.top, 10);
 			_preferences.x = parseInt(this._host.style.left, 10);
@@ -400,7 +485,6 @@ export function createPartyFriends(config) {
 				this.saveDetachedMembers();
 			}
 			_skipSaveOnRemove = false;
-
 			_savedPositions = null;
 
 			const tooltip = document.getElementById('ro-tooltip-party');
@@ -408,9 +492,6 @@ export function createPartyFriends(config) {
 		}
 	};
 
-	/**
-	 * Window Shortcuts
-	 */
 	Component.onShortCut = function onShortCut(key) {
 		switch (key.cmd) {
 			case 'FRIEND':
@@ -443,9 +524,6 @@ export function createPartyFriends(config) {
 		}
 	};
 
-	/**
-	 * Show/Hide UI
-	 */
 	Component.toggle = function toggle() {
 		_toggleWindow();
 		PartyHelper.remove();
@@ -460,11 +538,28 @@ export function createPartyFriends(config) {
 		}
 	};
 
-	/**
-	 * Set friends to UI
-	 *
-	 * @param {Array} friends list
-	 */
+	function renderFriendNodeHTML(friend) {
+		const isOnline = friend.State === 0;
+		if (renewalParty) {
+			return (
+				`<div class="node${isOnline ? ' online' : ''}">` +
+				`<span class="pf-status-dot"></span>` +
+				`<span class="name">${_escapeHTML(friend.Name)}</span>` +
+				`<span class="pf-friend-state">${isOnline ? 'Online' : 'Offline'}</span>` +
+				`<div class="pf-row-actions">` +
+				`<button class="pf-row-btn pf-chat-btn" type="button" title="1:1 Chat">💬</button>` +
+				`<button class="pf-row-btn pf-more-btn" type="button" title="Options">⋮</button>` +
+				`</div>` +
+				`</div>`
+			);
+		}
+		return (
+			`<div class="node${isOnline ? ' online' : ''}">` +
+			`<span class="name">${_escapeHTML(friend.Name)}</span>` +
+			`</div>`
+		);
+	}
+
 	Component.setFriends = function setFriends(friends) {
 		const root = _root();
 		const count = friends.length;
@@ -476,38 +571,33 @@ export function createPartyFriends(config) {
 		for (let i = 0; i < count; i++) {
 			_friends[i] = friends[i];
 			if (friendContainer) {
-				friendContainer.insertAdjacentHTML(
-					'beforeend',
-					`<div class="node${friends[i].State === 0 ? ' online' : ''}">` +
-						`<span class="name">${_escapeHTML(friends[i].Name)}</span>` +
-						`</div>`
-				);
+				friendContainer.insertAdjacentHTML('beforeend', renderFriendNodeHTML(friends[i]));
 			}
 		}
 
-		const friendCount = root.querySelector('.friendcount');
-		if (friendCount) friendCount.textContent = String(count);
+		root.querySelectorAll('.friendcount').forEach(el => {
+			el.textContent = String(count);
+		});
 		_index = -1;
+		syncRenewalEmptyStates(root);
 	};
 
-	/**
-	 * Update friend (online/offline) state
-	 *
-	 * @param {number} index
-	 * @param {boolean} state
-	 */
 	Component.updateFriendState = function updateFriendState(index, state) {
 		const root = _root();
 		const nodes = root.querySelectorAll('.content .friend .node');
 		const node = nodes[index];
 
 		_friends[index].State = state;
+		const isOnline = !state;
 
-		// The list itself always follows; only the chat line is behind /li, the
-		// toggle these two strings are named for.
-		// @see docs/reference/guild/login-announcements.md
+		if (node) {
+			node.classList.toggle('online', isOnline);
+			const stEl = node.querySelector('.pf-friend-state');
+			if (stEl) stEl.textContent = isOnline ? 'Online' : 'Offline';
+		}
+
 		if (state) {
-			if (node) node.style.backgroundImage = '';
+			if (node && !renewalParty) node.style.backgroundImage = '';
 			if (UIPreferences.li) {
 				ChatBox.addText(
 					DB.getMessage(1042, '%s has logged out.').replace('%s', _friends[index].Name),
@@ -525,31 +615,30 @@ export function createPartyFriends(config) {
 				ChatBox.FILTER.PUBLIC_LOG
 			);
 		}
-		Client.loadFile(DB.INTERFACE_PATH + 'basic_interface/grp_online.bmp', function (url) {
-			if (node) node.style.backgroundImage = `url(${url})`;
-		});
+		if (!renewalParty) {
+			Client.loadFile(DB.INTERFACE_PATH + 'basic_interface/grp_online.bmp', function (url) {
+				if (node) node.style.backgroundImage = `url(${url})`;
+			});
+		}
 	};
 
-	/**
-	 * Update/Add a friend to the list
-	 *
-	 * @param {number} index
-	 * @param {object} friend data
-	 */
 	Component.updateFriend = function updateFriend(idx, friend) {
 		const root = _root();
 
-		// Add it
 		if (!_friends[idx]) {
 			_friends[idx] = {};
 
 			const friendContainer = root.querySelector('.content .friend');
 			if (friendContainer) {
-				friendContainer.insertAdjacentHTML('beforeend', '<div class="node"><span class="name"></span></div>');
+				friendContainer.insertAdjacentHTML(
+					'beforeend',
+					renderFriendNodeHTML({ Name: friend.Name || '', State: friend.State || 0 })
+				);
 			}
 
-			const friendCount = root.querySelector('.friendcount');
-			if (friendCount) friendCount.textContent = String(_friends.length);
+			root.querySelectorAll('.friendcount').forEach(el => {
+				el.textContent = String(_friends.length);
+			});
 		}
 
 		_friends[idx].Name = friend.Name;
@@ -560,20 +649,22 @@ export function createPartyFriends(config) {
 		const nodes = root.querySelectorAll('.content .friend .node');
 		const node = nodes[idx];
 		if (node) {
+			const isOnline = !_friends[idx].State;
+			node.classList.toggle('online', isOnline);
 			const nameEl = node.querySelector('.name');
 			if (nameEl) nameEl.textContent = friend.Name;
+			const stEl = node.querySelector('.pf-friend-state');
+			if (stEl) stEl.textContent = isOnline ? 'Online' : 'Offline';
 		}
 
-		Client.loadFile(DB.INTERFACE_PATH + 'basic_interface/grp_online.bmp', function (url) {
-			if (node) node.style.backgroundImage = `url(${url})`;
-		});
+		if (!renewalParty) {
+			Client.loadFile(DB.INTERFACE_PATH + 'basic_interface/grp_online.bmp', function (url) {
+				if (node) node.style.backgroundImage = `url(${url})`;
+			});
+		}
+		syncRenewalEmptyStates(root);
 	};
 
-	/**
-	 * Remove friend from list
-	 *
-	 * @param {number} index
-	 */
 	Component.removeFriend = function removeFriend(index) {
 		const root = _root();
 		_friends.splice(index, 1);
@@ -581,20 +672,27 @@ export function createPartyFriends(config) {
 		const nodes = root.querySelectorAll('.content .friend .node');
 		if (nodes[index]) nodes[index].remove();
 
-		const friendCount = root.querySelector('.friendcount');
-		if (friendCount) friendCount.textContent = String(_friends.length);
+		root.querySelectorAll('.friendcount').forEach(el => {
+			el.textContent = String(_friends.length);
+		});
 
 		if (_index === index) {
 			_index = -1;
 		}
+		syncRenewalEmptyStates(root);
 	};
 
 	// ─── Party list (layout-specific) ──────────────────────
 
 	if (renewalParty) {
-		/**
-		 * Refresh the party list rendering
-		 */
+		function updatePartyCounters(root) {
+			if (!root) return;
+			root.querySelectorAll('.inner-count').forEach(el => {
+				el.textContent = `${_party.length}/12`;
+			});
+			syncRenewalEmptyStates(root);
+		}
+
 		Component.refreshPartyList = function refreshPartyList() {
 			const root = _root();
 			const partyContent = root.querySelector('.content .party');
@@ -604,18 +702,14 @@ export function createPartyFriends(config) {
 				this.renderPartyMember(_party[i]);
 			}
 
-			const innerCount = root.querySelector('.count-box .inner-count');
-			if (innerCount) innerCount.textContent = `${_party.length}/12`;
+			updatePartyCounters(root);
 		};
 
-		/**
-		 * Add members to party
-		 */
 		Component.setParty = function setParty(name, members) {
 			const root = _root();
 
 			const partyName = root.querySelector('.partyname');
-			if (partyName) partyName.textContent = `(${name})`;
+			if (partyName) partyName.textContent = name ? `· ${name}` : '';
 			Session.isPartyLeader = false;
 
 			const createBtn = root.querySelector('.party.create');
@@ -636,7 +730,6 @@ export function createPartyFriends(config) {
 				Component.addPartyMember(member);
 			}
 
-			// Remove members who are no longer in the party
 			if (_party.length > 0 && count > 0) {
 				for (let i = 0; i < _party.length; i++) {
 					if (!newAIDs[_party[i].AID]) {
@@ -648,11 +741,8 @@ export function createPartyFriends(config) {
 				}
 			}
 
-			const innerCount = root.querySelector('.count-box .inner-count');
-			if (innerCount) innerCount.textContent = `${_party.length}/12`;
+			updatePartyCounters(root);
 
-			// Garbage Collection: Remove windows for members who left the party
-			let removedCount = 0;
 			for (const aid in _detachedMembers) {
 				let foundInPacket = false;
 				for (let i = 0; i < count; i++) {
@@ -661,29 +751,18 @@ export function createPartyFriends(config) {
 						break;
 					}
 				}
-				if (!foundInPacket) {
-					if (_detachedMembers[aid]) {
-						console.log('[PartyFriendsV1] GC removing orphaned window for AID:', aid);
-						_detachedMembers[aid].remove();
-						removedCount++;
-					}
+				if (!foundInPacket && _detachedMembers[aid]) {
+					_detachedMembers[aid].remove();
 				}
-			}
-			if (removedCount > 0) {
-				console.log(`[PartyFriendsV1] Cleaned up ${removedCount} orphaned detached windows`);
 			}
 		};
 
-		/**
-		 * Add a new party member to the list
-		 */
 		Component.addPartyMember = function addPartyMember(player) {
 			const root = _root();
 			const role = player.role || 0;
 			const count = _party.length;
 			let i;
 
-			// Check if we are the leader
 			if (player.AID === Session.AID) {
 				Session.isPartyLeader = role === 0;
 				const addBtn = root.querySelector('.party.add');
@@ -692,7 +771,6 @@ export function createPartyFriends(config) {
 				}
 			}
 
-			// Search for duplicates entries
 			for (i = 0; i < count; ++i) {
 				if (_party[i].AID === player.AID || _party[i].characterName === player.characterName) {
 					break;
@@ -726,10 +804,8 @@ export function createPartyFriends(config) {
 				return;
 			}
 
-			const innerCount = root.querySelector('.count-box .inner-count');
-			if (innerCount) innerCount.textContent = `${_party.length}/12`;
+			updatePartyCounters(root);
 
-			// Handle detached state
 			if (_detachedMembers[player.AID]) {
 				_detachedMembers[player.AID].setMember(player.AID, player);
 			} else {
@@ -739,9 +815,6 @@ export function createPartyFriends(config) {
 			Component.renderPartyMember(player);
 		};
 
-		/**
-		 * Render a party member into the UI
-		 */
 		Component.renderPartyMember = function renderPartyMember(player) {
 			const root = _root();
 			const role = player.role || player.Role || 0;
@@ -749,24 +822,21 @@ export function createPartyFriends(config) {
 			const level = player.baseLevel || player.level || player.Level || 0;
 			const isDead = !!player.isDead;
 			const isOnline = player.state === 0;
+			const isMe = player.AID === Session.AID;
 			const isDetached = !!_detachedMembers[player.AID];
 
 			const jobName = MonsterTable[job] || 'Unknown';
 			const mapDisplay = DB.getMapName(player.mapName);
 
-			const color = MiniMap && MiniMap.getMemberColor ? MiniMap.getMemberColor(player.AID) : 'white';
+			const color = MiniMap && MiniMap.getMemberColor ? MiniMap.getMemberColor(player.AID) : '#0284c7';
 			player.color = color;
 
 			const nameTooltip = `${player.characterName} (${mapDisplay})`;
-
 			const hasLife = !!(player.life && player.life.display);
 			const barVisibility = hasLife ? 'visible' : 'hidden';
 
-			const memberColor = isOnline ? player.color || '#333' : '#848ca5';
-
 			const html =
-				`<div class="node${role === 0 ? ' leader' : ''}${isOnline ? ' online' : ''}${isDetached ? ' detached' : ''}"` +
-				` style="background-color: ${isDetached ? '#deefff' : 'white'};"` +
+				`<div class="node${role === 0 ? ' leader' : ''}${isOnline ? ' online' : ''}${isMe ? ' is-me' : ''}${isDead ? ' is-dead' : ''}${isDetached ? ' detached' : ''}"` +
 				` data-aid="${player.AID}"` +
 				` data-tooltip="${isOnline ? _escapeHTML(nameTooltip) : ''}"` +
 				`>` +
@@ -776,17 +846,24 @@ export function createPartyFriends(config) {
 				`</div>` +
 				`<div class="info-container">` +
 				`<div class="row1">` +
-				`<span class="level">Lv. ${level}</span>` +
-				`<span class="name" style="color: ${memberColor};">${_escapeHTML(player.characterName)}</span>` +
-				`<span class="map" style="color: ${memberColor};">(${_escapeHTML(mapDisplay)})</span>` +
+				`<span class="pf-color-dot" style="background:${color};"></span>` +
+				`<span class="level">Lv.${level}</span>` +
+				`<span class="name">${_escapeHTML(player.characterName)}</span>` +
+				`<span class="map">${_escapeHTML(mapDisplay)}</span>` +
 				`</div>` +
 				`<div class="row2">` +
 				`<div class="hp-bar-container" style="visibility:${barVisibility}">` +
-				`<canvas class="life" width="75" height="5"></canvas>` +
+				`<canvas class="life" width="90" height="6"></canvas>` +
 				`</div>` +
 				`<span class="hp" style="visibility:${barVisibility}"></span>` +
-				`<div class="status-icon"></div>` +
+				`<span class="pf-online-pill">${isMe ? 'YOU' : isOnline ? 'ON' : 'OFF'}</span>` +
 				`</div>` +
+				`</div>` +
+				`<div class="pf-row-actions">` +
+				(isOnline
+					? `<button class="pf-row-btn pf-pin-btn${isDetached ? ' is-pinned' : ''}" type="button" title="${isDetached ? 'Unpin Mini Card' : 'Pin Floating Card'}">📌</button>`
+					: '') +
+				`<button class="pf-row-btn pf-more-btn" type="button" title="Member Options">⋮</button>` +
 				`</div>` +
 				`</div>`;
 
@@ -804,7 +881,6 @@ export function createPartyFriends(config) {
 
 			if (!node) return;
 
-			// Load Job Icon
 			Client.loadFile(
 				`${DB.INTERFACE_PATH}renewalparty/icon_jobs_${job}${isDead ? '_die' : ''}.bmp`,
 				function (url) {
@@ -813,7 +889,6 @@ export function createPartyFriends(config) {
 				}
 			);
 
-			// Load Crown
 			if (role === 0) {
 				Client.loadFile(DB.INTERFACE_PATH + 'renewalparty/ico_partycrown.bmp', function (url) {
 					const crown = node.querySelector('.crown');
@@ -821,20 +896,9 @@ export function createPartyFriends(config) {
 				});
 			}
 
-			// Load Status Icon
-			const statusFile = `icon_party_${player.AID == Session.AID ? 'me.bmp' : isOnline ? 'on.bmp' : 'off.bmp'}`;
-			Client.loadFile(DB.INTERFACE_PATH + 'renewalparty/' + statusFile, function (url) {
-				const statusIcon = node.querySelector('.status-icon');
-				if (statusIcon) statusIcon.style.backgroundImage = `url(${url})`;
-			});
-
-			// Draw HP bar
 			updateCanvasLife(node, hasLife ? player.life.hp : undefined, hasLife ? player.life.hp_max : undefined);
 		};
 
-		/**
-		 * Remove a character from list
-		 */
 		Component.removePartyMember = function removePartyMember(AID, characterName) {
 			const root = _root();
 
@@ -850,6 +914,7 @@ export function createPartyFriends(config) {
 				_detachedMembers = {};
 
 				_party.length = 0;
+				Session.isPartyLeader = false;
 
 				const partyContent = root.querySelector('.content .party');
 				if (partyContent) partyContent.innerHTML = '';
@@ -866,6 +931,10 @@ export function createPartyFriends(config) {
 				const addBtn = root.querySelector('.party.add');
 				if (addBtn) addBtn.style.display = 'none';
 
+				const sortBtn = root.querySelector('.party.sort');
+				if (sortBtn) sortBtn.style.display = 'none';
+
+				updatePartyCounters(root);
 				ChatBox.addText(DB.getMessage(84), ChatBox.TYPE.BLUE, ChatBox.FILTER.PARTY_SETUP);
 				return;
 			}
@@ -878,8 +947,7 @@ export function createPartyFriends(config) {
 					const nodes = root.querySelectorAll('.content .party .node');
 					if (nodes[i]) nodes[i].remove();
 
-					const innerCount = root.querySelector('.count-box .inner-count');
-					if (innerCount) innerCount.textContent = `${_party.length}/12`;
+					updatePartyCounters(root);
 
 					if (_detachedMembers[AID]) {
 						_detachedMembers[AID].remove();
@@ -890,9 +958,6 @@ export function createPartyFriends(config) {
 			}
 		};
 
-		/**
-		 * Update player dead/alive state
-		 */
 		Component.updateMemberDead = function updateMemberDead(AID, isDead) {
 			const count = _party.length;
 			let player = null;
@@ -911,9 +976,6 @@ export function createPartyFriends(config) {
 			}
 		};
 
-		/**
-		 * Update player life in interface
-		 */
 		Component.updateMemberLife = function updateMemberLife(AID, canvas, hp, maxhp) {
 			const root = _root();
 			const count = _party.length;
@@ -948,16 +1010,10 @@ export function createPartyFriends(config) {
 			}
 		};
 
-		/**
-		 * Check if UI is locked
-		 */
 		Component.isLocked = function isLocked() {
 			return !!_preferences.lock;
 		};
 
-		/**
-		 * Save the current positions of all detached member windows to character-specific localStorage.
-		 */
 		Component.saveDetachedMembers = function () {
 			if (!Session.Entity?.display?.name) {
 				return;
@@ -965,28 +1021,17 @@ export function createPartyFriends(config) {
 
 			const key = `PartyFriends_${Session.Entity.display.name}_Detached`;
 			const saved = {};
-			let count = 0;
 
 			for (const aid in _detachedMembers) {
 				const ext = _detachedMembers[aid];
 				if (ext && ext._host) {
 					saved[aid] = { x: ext._host.offsetLeft, y: ext._host.offsetTop };
-					count++;
 				}
 			}
 
 			localStorage.setItem(key, JSON.stringify(saved));
-			if (count > 0) {
-				console.log(`[PartyFriendsV1] Saved ${count} detached windows for ${Session.Entity.display.name}`);
-			}
 		};
 	} else {
-		/**
-		 * Add members to party
-		 *
-		 * @param {string} party name
-		 * @param {Array} member list
-		 */
 		Component.setParty = function setParty(name, members) {
 			const root = _root();
 
@@ -1013,18 +1058,12 @@ export function createPartyFriends(config) {
 			_index = -1;
 		};
 
-		/**
-		 * Add a new party member to the list
-		 *
-		 * @param {object} player information
-		 */
 		Component.addPartyMember = function addPartyMember(player) {
 			const role = player.role || player.Role || 0;
 			const count = _party.length;
 			const root = _root();
 			let node;
 
-			// Check if we are the leader
 			if (player.AID === Session.AID) {
 				Session.isPartyLeader = role === 0;
 				const addBtn = root.querySelector('.party.add');
@@ -1033,7 +1072,6 @@ export function createPartyFriends(config) {
 				}
 			}
 
-			// Search for duplicates entries
 			const nodes = root.querySelectorAll('.content .party .node');
 			for (let i = 0; i < count; ++i) {
 				if (_party[i].AID === player.AID && _party[i].characterName === player.characterName) {
@@ -1042,7 +1080,6 @@ export function createPartyFriends(config) {
 				}
 			}
 
-			// Update
 			if (node) {
 				node.classList.remove('leader', 'online');
 
@@ -1058,10 +1095,7 @@ export function createPartyFriends(config) {
 				if (nameEl) nameEl.textContent = player.characterName;
 				const mapEl = node.querySelector('.map');
 				if (mapEl) mapEl.textContent = `(${DB.getMapName(player.mapName)})`;
-			}
-
-			// Create
-			else {
+			} else {
 				player = Object.assign({}, player);
 
 				_party.push(player);
@@ -1088,14 +1122,12 @@ export function createPartyFriends(config) {
 				const ctx = canvas.getContext('2d');
 				ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
-				// Update life
 				if (player.life && player.life.display) {
 					ctx.drawImage(player.life.canvas, 0, 0, 60, 5, 0, 0, 60, 5);
 					if (hpEl) hpEl.textContent = `${player.life.hp}/${player.life.hp_max}`;
 				}
 			}
 
-			// Add texture
 			const texture =
 				role === 0 && player.state === 0 ? 'grp_leader.bmp' : player.state === 0 ? 'grp_online.bmp' : '';
 			if (texture) {
@@ -1105,12 +1137,6 @@ export function createPartyFriends(config) {
 			}
 		};
 
-		/**
-		 * Remove a character from list
-		 *
-		 * @param {number} account id
-		 * @param {string} character name
-		 */
 		Component.removePartyMember = function removePartyMember(AID, characterName) {
 			const root = _root();
 
@@ -1147,14 +1173,6 @@ export function createPartyFriends(config) {
 			}
 		};
 
-		/**
-		 * Update player life in interface
-		 *
-		 * @param {number} account id
-		 * @param {canvas} canvas life element
-		 * @param {number} hp
-		 * @param {number} maxhp
-		 */
 		Component.updateMemberLife = function updateMemberLife(AID, canvas, hp, maxhp) {
 			const count = _party.length;
 			const root = _root();
@@ -1177,13 +1195,10 @@ export function createPartyFriends(config) {
 		};
 	}
 
-	/**
-	 * Extend inventory window size
-	 *
-	 * @param {number} width
-	 * @param {number} height
-	 */
 	Component.resize = function resize(width, height) {
+		if (renewalParty) {
+			return;
+		}
 		const root = _root();
 		width = Math.min(Math.max(width, 12), 13);
 		height = Math.min(Math.max(height, 6), 12);
@@ -1199,13 +1214,6 @@ export function createPartyFriends(config) {
 		}
 	};
 
-	/**
-	 * Update party options
-	 *
-	 * @param {boolean} exp share option
-	 * @param {boolean} item share option
-	 * @param {boolean} item sharing option
-	 */
 	Component.setOptions = function setOptions(exp_share, item_share, item_sharing_type) {
 		if (exp_share !== undefined) {
 			_options.exp_share = exp_share;
@@ -1218,11 +1226,6 @@ export function createPartyFriends(config) {
 		}
 	};
 
-	/**
-	 * Check if character is a group member
-	 *
-	 * @param {string} character name
-	 */
 	Component.isGroupMember = function isGroupMember(characterName) {
 		const count = _party.length;
 		for (let i = 0; i < count; ++i) {
@@ -1230,17 +1233,12 @@ export function createPartyFriends(config) {
 				return true;
 			}
 		}
-
 		return false;
 	};
 
 	// ─── Renewal-only detached member helpers ──────────────
 
-	/**
-	 * Logic when clicking a member node to handle possible drag out
-	 */
 	function onMemberMouseDown(event) {
-		// Only left click blocks event propagation to game world
 		if (event.which === 1) {
 			event.stopPropagation();
 		} else {
@@ -1251,17 +1249,13 @@ export function createPartyFriends(config) {
 		const AID = parseInt(node.dataset.aid, 10);
 
 		event.preventDefault();
-
-		// Selection change immediately on mousedown
 		onSelectionChangeRenewal.call(node, event);
 
 		const player = _party.find(member => member.AID == AID);
-
 		if (!player) {
 			return;
 		}
 
-		// Handle Skill Targeting
 		if (SkillTargetSelection && SkillTargetSelection.__active && !_preferences.friend) {
 			if (player.state === 0) {
 				SkillTargetSelection.intersectEntityId(player.AID);
@@ -1272,25 +1266,14 @@ export function createPartyFriends(config) {
 			return;
 		}
 
-		// Block ONLY dragging if already detached
-		if (_detachedMembers[AID]) {
-			return;
-		}
-
-		// Offline members are not draggable
-		if (player.state !== 0) {
-			return;
-		}
-
-		// Block dragging out when locked
-		if (_preferences.lock) {
+		if (_detachedMembers[AID] || player.state !== 0 || _preferences.lock) {
 			return;
 		}
 
 		const startX = event.pageX;
 		const startY = event.pageY;
 		let isDragging = false;
-		const threshold = 5;
+		const threshold = 6;
 		let ghostWrapper = null;
 		let ghostInner = null;
 
@@ -1305,44 +1288,18 @@ export function createPartyFriends(config) {
 						ContextMenu.remove();
 					}
 
-					// Create screen-wide drag shield
 					ghostWrapper = document.createElement('div');
 					ghostWrapper.className = 'drag-shield';
 					ghostWrapper.style.cssText =
 						'position:fixed; top:0; left:0; right:0; bottom:0; z-index:10000; background:transparent; cursor:grabbing;';
 
 					ghostInner = document.createElement('div');
-					ghostInner.id = 'PartyFriends';
-					ghostInner.className = 'drag-ghost-wrapper';
 					ghostInner.style.cssText =
-						'position:absolute; pointer-events:none; opacity:0.6; background:none !important; border:none !important; height:auto !important; width:auto !important;';
+						'position:absolute; pointer-events:none; opacity:0.85; padding:6px 10px; border-radius:9px; background:rgba(15,23,42,0.92); border:1px solid #e5c365; color:#fef3c7; font:700 11px Inter,Segoe UI,sans-serif; box-shadow:0 8px 20px rgba(0,0,0,0.5);';
+					ghostInner.textContent = `📌 ${player.characterName}`;
 
-					const ghostContent = document.createElement('div');
-					ghostContent.className = 'content';
-					ghostContent.style.cssText =
-						'background:none !important; height:auto !important; width:auto !important;';
-
-					const ghostParty = document.createElement('div');
-					ghostParty.className = 'party info-v2';
-
-					const clonedNode = node.cloneNode(true);
-					ghostParty.appendChild(clonedNode);
-					ghostContent.appendChild(ghostParty);
-					ghostInner.appendChild(ghostContent);
 					ghostWrapper.appendChild(ghostInner);
 					document.body.appendChild(ghostWrapper);
-
-					// Canvas content isn't cloned, redraw if possible
-					const srcCanvas = node.querySelector('canvas');
-					const dstCanvas = clonedNode.querySelector('canvas');
-					if (srcCanvas && dstCanvas) {
-						dstCanvas.width = srcCanvas.width;
-						dstCanvas.height = srcCanvas.height;
-						dstCanvas.getContext('2d').drawImage(srcCanvas, 0, 0);
-					}
-
-					ghostInner.style.width = `${node.offsetWidth}px`;
-					ghostInner.style.height = `${node.offsetHeight}px`;
 				}
 			}
 
@@ -1371,7 +1328,6 @@ export function createPartyFriends(config) {
 				const x = upEvent.pageX;
 				const y = upEvent.pageY;
 
-				// Check if dropped outside (with a small 10px buffer)
 				if (
 					x < rect.left - 10 ||
 					x > rect.left + rect.width + 10 ||
@@ -1388,13 +1344,10 @@ export function createPartyFriends(config) {
 		window.addEventListener('mouseup', onMouseUp);
 	}
 
-	/**
-	 * Find the next available slot for a detached member window.
-	 */
 	function getNextAvailableSlot() {
-		const startX = 0;
-		const startY = 100;
-		const stepY = 38 + 10;
+		const startX = 10;
+		const startY = 110;
+		const stepY = 52;
 		let currentY = startY;
 
 		let found = true;
@@ -1405,7 +1358,7 @@ export function createPartyFriends(config) {
 				if (ext && ext._host) {
 					const posLeft = ext._host.offsetLeft;
 					const posTop = ext._host.offsetTop;
-					if (Math.abs(posLeft - startX) < 5 && Math.abs(posTop - currentY) < 5) {
+					if (Math.abs(posLeft - startX) < 10 && Math.abs(posTop - currentY) < 10) {
 						currentY += stepY;
 						found = true;
 						break;
@@ -1417,13 +1370,10 @@ export function createPartyFriends(config) {
 		return { x: startX, y: currentY };
 	}
 
-	/**
-	 * Position all detached members into a neat vertical stack
-	 */
 	function sortDetachedMembers() {
-		const startX = 0;
-		const startY = 100;
-		const stepY = 38 + 10;
+		const startX = 10;
+		const startY = 110;
+		const stepY = 52;
 		let currentY = startY;
 
 		for (let i = 0, count = _party.length; i < count; i++) {
@@ -1440,9 +1390,6 @@ export function createPartyFriends(config) {
 		Component.saveDetachedMembers();
 	}
 
-	/**
-	 * Create an external mini-window for a member
-	 */
 	function detachMember(AID, player, x, y, restorePos) {
 		if (_detachedMembers[AID]) {
 			return;
@@ -1452,7 +1399,6 @@ export function createPartyFriends(config) {
 		external.name = `PartyMemberExternal_${AID}`;
 		UIManager.addComponent(external);
 
-		// Cleanup external window and refresh party list
 		external.onRemove = function () {
 			delete _detachedMembers[AID];
 			delete UIManager.components[external.name];
@@ -1468,8 +1414,8 @@ export function createPartyFriends(config) {
 		external.setMember(AID, player);
 		external.append();
 
-		let initX = x - 75;
-		let initY = y - 19;
+		let initX;
+		let initY;
 
 		if (restorePos) {
 			initX = restorePos.x;
@@ -1480,22 +1426,17 @@ export function createPartyFriends(config) {
 			initY = slot.y;
 		}
 
-		external._host.style.left = `${initX}px`;
-		external._host.style.top = `${initY}px`;
+		const viewW = Renderer.width || window.innerWidth;
+		const viewH = Renderer.height || window.innerHeight;
+		external._host.style.left = `${Math.min(Math.max(4, initX), Math.max(4, viewW - 180))}px`;
+		external._host.style.top = `${Math.min(Math.max(4, initY), Math.max(4, viewH - 54))}px`;
 
 		_detachedMembers[AID] = external;
 		Component.refreshPartyList();
 	}
 
-	/**
-	 * Helper to restore a detached member from saved layout.
-	 */
 	function restoreDetachedMember(player) {
-		if (_detachedMembers[player.AID]) {
-			return;
-		}
-
-		if (!Session.Entity?.display?.name) {
+		if (_detachedMembers[player.AID] || !Session.Entity?.display?.name) {
 			return;
 		}
 
@@ -1518,15 +1459,9 @@ export function createPartyFriends(config) {
 		}
 	}
 
-	/**
-	 * Helper to update the HP bar on a canvas (renewal layout)
-	 * @param {Element} node
-	 * @param {number} hp
-	 * @param {number} maxhp
-	 */
 	function updateCanvasLife(node, hp, maxhp) {
 		const hasLife = hp !== undefined && maxhp !== undefined && maxhp > 0;
-		const lifeRatio = hasLife ? hp / maxhp : 0;
+		const lifeRatio = hasLife ? Math.max(0, Math.min(1, hp / maxhp)) : 0;
 		const barVisibility = hasLife ? 'visible' : 'hidden';
 
 		const hpBarContainer = node.querySelector('.hp-bar-container');
@@ -1539,12 +1474,12 @@ export function createPartyFriends(config) {
 			const canvas = node.querySelector('canvas');
 			if (canvas) {
 				const ctx = canvas.getContext('2d');
-				const width = Math.floor(lifeRatio * 75);
-				canvas.width = 75;
-				canvas.height = 5;
-				ctx.clearRect(0, 0, 75, 5);
-				ctx.fillStyle = lifeRatio <= 0.25 ? '#ef1010' : '#32cd32';
-				ctx.fillRect(0, 0, width, 5);
+				const w = canvas.width || 90;
+				const h = canvas.height || 6;
+				const fillW = Math.floor(lifeRatio * w);
+				ctx.clearRect(0, 0, w, h);
+				ctx.fillStyle = lifeRatio <= 0.25 ? '#ef4444' : lifeRatio <= 0.5 ? '#f59e0b' : '#22c55e';
+				ctx.fillRect(0, 0, fillW, h);
 			}
 			if (hpEl) hpEl.textContent = `${hp}/${maxhp}`;
 		} else {
@@ -1552,13 +1487,8 @@ export function createPartyFriends(config) {
 		}
 	}
 
-	/**
-	 * Custom RO-style tooltips (global, outside shadow DOM)
-	 */
 	function onTooltipShow(event) {
-		if (event.__tooltipHandled) {
-			return;
-		}
+		if (event.__tooltipHandled) return;
 		event.__tooltipHandled = true;
 
 		const text = this.getAttribute('data-tooltip');
@@ -1569,7 +1499,7 @@ export function createPartyFriends(config) {
 				tooltip.id = 'ro-tooltip-party';
 				tooltip.className = 'ro-tooltip';
 				tooltip.style.cssText =
-					'display:none;position:fixed;background-color:rgba(0,0,0,0.8);text-shadow:1px 1px black;color:white;padding:2px 6px;white-space:nowrap;z-index:20000;border-radius:2px;pointer-events:none;line-height:1.2;font-size:11px;';
+					'display:none;position:fixed;background:rgba(255,255,255,0.97);border:1.5px solid #38bdf8;color:#082f49;padding:4px 8px;white-space:nowrap;z-index:20000;border-radius:6px;pointer-events:none;line-height:1.25;font:600 11px Inter,Segoe UI,sans-serif;box-shadow:0 6px 16px rgba(0,0,0,0.5);';
 				document.body.appendChild(tooltip);
 			}
 			tooltip.textContent = text;
@@ -1578,9 +1508,7 @@ export function createPartyFriends(config) {
 	}
 
 	function onTooltipMove(event) {
-		if (event.__tooltipMoved) {
-			return;
-		}
+		if (event.__tooltipMoved) return;
 		event.__tooltipMoved = true;
 
 		const tooltip = document.getElementById('ro-tooltip-party');
@@ -1591,9 +1519,7 @@ export function createPartyFriends(config) {
 	}
 
 	function onTooltipHide(event) {
-		if (event.__tooltipHidden) {
-			return;
-		}
+		if (event.__tooltipHidden) return;
 		event.__tooltipHidden = true;
 
 		const tooltip = document.getElementById('ro-tooltip-party');
@@ -1602,9 +1528,6 @@ export function createPartyFriends(config) {
 
 	// ─── Shared interaction handlers ───────────────────────
 
-	/**
-	 * Resizing UI
-	 */
 	function onResize() {
 		const host = Component._host;
 		const top = host.offsetTop;
@@ -1619,7 +1542,6 @@ export function createPartyFriends(config) {
 			let w = Math.floor((Mouse.screen.x - left - extraX) / 20);
 			let h = Math.floor((Mouse.screen.y - top - extraY) / 20);
 
-			// Maximum and minimum window size
 			w = Math.min(Math.max(w, 12), 13);
 			h = Math.min(Math.max(h, 6), 12);
 
@@ -1632,10 +1554,8 @@ export function createPartyFriends(config) {
 			lastHeight = h;
 		}
 
-		// Start resizing
 		const _Interval = setInterval(resizing, 30);
 
-		// Stop resizing on left click
 		const onMouseUp = event => {
 			if (event.which === 1) {
 				clearInterval(_Interval);
@@ -1645,17 +1565,11 @@ export function createPartyFriends(config) {
 		window.addEventListener('mouseup', onMouseUp);
 	}
 
-	/**
-	 * Close the window
-	 */
 	function onClose() {
 		Component._host.style.display = 'none';
 		PartyHelper.remove();
 	}
 
-	/**
-	 * Enable or disable the lock features
-	 */
 	function onToggleLock() {
 		const root = _root();
 		_preferences.lock = !_preferences.lock;
@@ -1665,24 +1579,20 @@ export function createPartyFriends(config) {
 		const lockOff = root.querySelector('.lock.off');
 
 		if (_preferences.lock) {
-			if (lockOn) lockOn.style.display = 'inline-block';
+			if (lockOn) lockOn.style.display = renewalParty ? 'inline-flex' : 'inline-block';
 			if (lockOff) lockOff.style.display = 'none';
 		} else {
 			if (lockOn) lockOn.style.display = 'none';
-			if (lockOff) lockOff.style.display = 'inline-block';
+			if (lockOff) lockOff.style.display = renewalParty ? 'inline-flex' : 'inline-block';
 		}
 	}
 
-	/**
-	 * Move to the other tab (Friend -> Party or Party -> Friend)
-	 */
 	function onChangeTab() {
 		const root = _root();
 
 		_preferences.friend = !_preferences.friend;
 		_preferences.save();
 
-		// Show/hide elements based on tab
 		const friendEls = root.querySelectorAll('.friend');
 		const partyEls = root.querySelectorAll('.party');
 
@@ -1729,11 +1639,9 @@ export function createPartyFriends(config) {
 
 		root.querySelectorAll('.node').forEach(n => n.classList.remove('selection'));
 		_index = -1;
+		syncRenewalTabs(root);
 	}
 
-	/**
-	 * Ask confirmation to remove a character from the list
-	 */
 	function onRequestRemoveSelection() {
 		if (
 			_index < 0 ||
@@ -1746,7 +1654,6 @@ export function createPartyFriends(config) {
 
 		const text = _preferences.friend ? DB.getMessage(356) : DB.getMessage(363);
 
-		// Are you sure that you want to delete/expel ?
 		UIManager.showPromptBox(text, 'ok', 'cancel', () => {
 			if (_preferences.friend) {
 				Component.onRemoveFriend(_index);
@@ -1756,23 +1663,17 @@ export function createPartyFriends(config) {
 		});
 	}
 
-	/**
-	 * Add nick name to chatbox
-	 * Or open a new conversation window (todo)
-	 */
 	function onRequestPrivateMessage() {
 		if (_index < 0 || _preferences.lock) {
 			return;
 		}
 
-		const name = _preferences.friend ? _friends[_index].Name : _party[_index].characterName;
-
-		if (renewalParty) {
-			WhisperBox.show(name);
+		const name = _preferences.friend ? _friends[_index]?.Name : _party[_index]?.characterName;
+		if (!name) {
 			return;
 		}
 
-		if (PACKETVER.value >= 20090617) {
+		if (renewalParty || PACKETVER.value >= 20090617) {
 			WhisperBox.show(name);
 			return;
 		}
@@ -1786,16 +1687,8 @@ export function createPartyFriends(config) {
 		}
 	}
 
-	/**
-	 * Add nick name to chatbox while clicking on player character sprite
-	 */
 	Component.onOpenChat1to1 = function onOpenChat1to1(name) {
-		if (renewalParty) {
-			WhisperBox.show(name);
-			return;
-		}
-
-		if (PACKETVER.value >= 20090617) {
+		if (renewalParty || PACKETVER.value >= 20090617) {
 			WhisperBox.show(name);
 			return;
 		}
@@ -1809,9 +1702,6 @@ export function createPartyFriends(config) {
 		}
 	};
 
-	/**
-	 * Right click on a character (classic layout)
-	 */
 	function onRightClickInfoClassic() {
 		if (_preferences.lock) {
 			return;
@@ -1842,20 +1732,13 @@ export function createPartyFriends(config) {
 		}
 	}
 
-	/**
-	 * Request player information
-	 */
 	function onRequestInformation() {
 		if (_preferences.lock) {
 			return;
 		}
-
 		UIManager.showMessageBox(DB.getMessage(191), 'ok');
 	}
 
-	/**
-	 * Right click on a character (renewal layout)
-	 */
 	function onRightClickInfoRenewal(event) {
 		if (event) {
 			event.stopImmediatePropagation();
@@ -1885,6 +1768,7 @@ export function createPartyFriends(config) {
 				return;
 			}
 
+			ContextMenu.addElement(DB.getMessage(98), onOpenMailCreationWindow);
 			ContextMenu.addElement(DB.getMessage(360), onRequestPrivateMessage);
 			if (friend.GID !== Session.GID) {
 				ContextMenu.addElement(DB.getMessage(351), onRequestRemoveSelection);
@@ -1913,23 +1797,23 @@ export function createPartyFriends(config) {
 			}
 
 			if (isOnline) {
-				ContextMenu.addElement(DB.getMessage(3101), () => {
-					detachMember(player.AID, player, Mouse.screen.x, Mouse.screen.y);
-					Component.saveDetachedMembers();
-				});
-				ContextMenu.addElement(DB.getMessage(3102), () => {
-					if (_detachedMembers[player.AID]) {
-						_detachedMembers[player.AID].remove();
+				if (!_detachedMembers[player.AID]) {
+					ContextMenu.addElement(DB.getMessage(3101), () => {
+						detachMember(player.AID, player, Mouse.screen.x, Mouse.screen.y);
 						Component.saveDetachedMembers();
-					}
-				});
+					});
+				} else {
+					ContextMenu.addElement(DB.getMessage(3102), () => {
+						if (_detachedMembers[player.AID]) {
+							_detachedMembers[player.AID]._closedByUser = true;
+							_detachedMembers[player.AID].remove();
+						}
+					});
+				}
 			}
 		}
 	}
 
-	/**
-	 * Request to leave a party
-	 */
 	function onRequestLeaveParty() {
 		if (_preferences.lock) {
 			return;
@@ -1940,9 +1824,6 @@ export function createPartyFriends(config) {
 		});
 	}
 
-	/**
-	 * Request to change party leader
-	 */
 	function onRequestPartyDelegation() {
 		if (_preferences.lock) {
 			return;
@@ -1953,9 +1834,6 @@ export function createPartyFriends(config) {
 		});
 	}
 
-	/**
-	 * Change selection (click on a friend/party) — classic layout
-	 */
 	function onSelectionChangeClassic(nodeEl) {
 		const root = _root();
 		root.querySelectorAll('.content .name').forEach(el => el.classList.remove('selection'));
@@ -1973,9 +1851,6 @@ export function createPartyFriends(config) {
 		}
 	}
 
-	/**
-	 * Change selection (click on a friend/party) — renewal layout
-	 */
 	function onSelectionChangeRenewal() {
 		const root = _root();
 		root.querySelectorAll('.node').forEach(el => el.classList.remove('selection'));
@@ -1995,9 +1870,6 @@ export function createPartyFriends(config) {
 		}
 	}
 
-	/**
-	 * Functions to be hooked
-	 */
 	Component.onRequestPartyCreation = function onRequestPartyCreation() {};
 	Component.onRequestAddingMember = function onRequestAddingMember() {};
 	Component.onRequestLeave = function onRequestLeave() {};
@@ -2006,9 +1878,6 @@ export function createPartyFriends(config) {
 	Component.onRemoveFriend = function onRemoveFriend() {};
 	Component.onRequestSettingUpdate = function onRequestSettingUpdate() {};
 
-	/**
-	 * Open the party info window
-	 */
 	function onOpenPartyOptionWindow() {
 		if (renewalParty) {
 			if (_preferences.friend) {
@@ -2057,9 +1926,6 @@ export function createPartyFriends(config) {
 		}
 	}
 
-	/**
-	 * Open the window to invite people
-	 */
 	function onOpenPartyInviteWindow() {
 		if (!renewalParty && _preferences.lock) {
 			return;
@@ -2073,9 +1939,6 @@ export function createPartyFriends(config) {
 		PartyHelper.setType(PartyHelper.Type.INVITE);
 	}
 
-	/**
-	 * Open the window to create a party
-	 */
 	function onOpenPartyCreationWindow() {
 		if (!renewalParty && _preferences.lock) {
 			return;
@@ -2089,9 +1952,6 @@ export function createPartyFriends(config) {
 		PartyHelper.setType(PartyHelper.Type.CREATE);
 	}
 
-	/**
-	 * Open the window to manage mails
-	 */
 	function onOpenMailCreationWindow() {
 		if (_preferences.lock) {
 			return;
@@ -2119,8 +1979,5 @@ export function createPartyFriends(config) {
 
 	Component.mouseMode = GUIComponent.MouseMode.STOP;
 
-	/**
-	 * Storing Requirement
-	 */
 	return UIManager.addComponent(Component);
 }

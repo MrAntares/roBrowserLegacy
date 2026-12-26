@@ -1,117 +1,110 @@
-<!-- Titlebar -->
-<div class="titlebar" data-draggable="true">
-	<div class="corner left">
-		<ui-image src="basic_interface/titlebar_left.bmp"></ui-image>
-	</div>
-	<div class="center">
-		<ui-image src="basic_interface/titlebar_mid.bmp"></ui-image>
-	</div>
-	<div class="corner right">
-		<ui-image src="basic_interface/titlebar_right.bmp"></ui-image>
-	</div>
-	<ui-text class="title" msg="2646">Achievement Challenges</ui-text>
-	<ui-button
-		class="btn-left"
-		bg="basic_interface/sys_base_off.bmp"
-		hover="basic_interface/sys_base_on.bmp"
-	></ui-button>
-	<ui-button
-		class="btn-right close"
-		bg="basic_interface/sys_close_off.bmp"
-		hover="basic_interface/sys_close_on.bmp"
-	></ui-button>
-</div>
-
-<!-- Header -->
-<div class="header">
-	<ui-image src="achievement_re/bg_upper.bmp"></ui-image>
-	<div class="rank-badge js-rank">0</div>
-	<div class="overall-points js-points">0</div>
-	<div class="rank-progress js-rank-progress">
-		<div class="progress-text js-rank-progress-text">0/0</div>
-		<div class="bar-bg">
-			<div class="bar-fill js-rank-progress-fill" style="width: 0%"></div>
+<div id="Achievement">
+	<!-- Titlebar -->
+	<div class="titlebar" data-draggable="true">
+		<div class="title-wrap">
+			<span class="title-dot"></span>
+			<ui-text class="title" msg="2646">Achievement Challenges</ui-text>
 		</div>
-	</div>
-	<div class="cat-progress js-cat-progress" style="display: none">
-		<div class="cat-image">
-			<ui-image src="achievement_re/upper_trophy.bmp"></ui-image>
-		</div>
-		<div class="cat-text">
-			<ui-text class="js-cat-name" msg="2657">General</ui-text>
-			<span class="progress-text js-cat-progress-text">(0/0)</span>
-		</div>
-		<div class="bar-bg">
-			<div class="bar-fill js-cat-progress-fill" style="width: 0%"></div>
-		</div>
+		<button class="btn-right close" type="button" aria-label="Close">
+			<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+				<path d="M18 6L6 18M6 6l12 12" />
+			</svg>
+		</button>
 	</div>
 
-	<!-- Shown only in list view, but kept here for toggle ease -->
-	<div class="filter-group js-filters" style="display: none">
-		<div class="radio-container">
-			<div class="radio" data-filter="complete">
-				<ui-image src="achievement_re/btn_radio_off.bmp" class="js-radio-req"></ui-image>
+	<!-- Header Summary Bar -->
+	<div class="header">
+		<div class="header-left">
+			<div class="rank-pill" title="Achievement Rank">
+				<span class="rank-label">RANK</span>
+				<span class="rank-badge js-rank">0</span>
 			</div>
-			<ui-text msg="3106">Complete</ui-text>
-		</div>
-		<div class="radio-container">
-			<div class="radio" data-filter="incomplete">
-				<ui-image src="achievement_re/btn_radio_off.bmp" class="js-radio-req"></ui-image>
+
+			<div class="rank-progress js-rank-progress">
+				<div class="progress-meta">
+					<span class="meta-label">Rank Progress</span>
+					<span class="progress-text js-rank-progress-text">0/0</span>
+				</div>
+				<div class="bar-bg">
+					<div class="bar-fill js-rank-progress-fill" style="width: 0%"></div>
+				</div>
 			</div>
-			<ui-text msg="3107">Incomplete</ui-text>
-		</div>
-	</div>
-</div>
 
-<!-- Overlay for tooltips -->
-<div class="overlay js-overlay" style="display: none"></div>
-
-<!-- Sidebar -->
-<div class="sidebar js-sidebar">
-	<ui-image src="achievement_re/bg_tab.bmp"></ui-image>
-	<!-- Dynamically filled -->
-</div>
-
-<!-- Overview Pane -->
-<div class="pane-overview js-pane-overview">
-	<div class="bg-summary">
-		<ui-image src="achievement_re/bg_summary.bmp"></ui-image>
-	</div>
-	<div class="js-overview-container"></div>
-</div>
-
-<!-- List & Detail Pane -->
-<div class="pane-listd js-pane-listd">
-	<div class="bg-list">
-		<ui-image src="achievement_re/bg_list.bmp"></ui-image>
-	</div>
-	<div class="ach-list-container js-list-container">
-		<div class="ach-list js-list"></div>
-	</div>
-	<div class="scrollbar js-scrollbar"></div>
-	<div class="detail-view js-detail" data-background="achievement_re/bg_detail.bmp">
-		<div class="d-title js-d-title"></div>
-		<div class="d-stamp" data-background="achievement_re/detail_stamp.bmp"></div>
-		<div class="d-desc js-d-desc"></div>
-		<div class="d-goals js-d-goals"></div>
-		<div class="d-reward js-d-rewards">
-			<div class="d-rewards-slot reward-title">
-				<ui-image src="achievement_re/reward_title.bmp"></ui-image>
-			</div>
-			<div class="d-rewards-slot reward-buff">
-				<ui-image src="achievement_re/reward_buff.bmp"></ui-image>
-			</div>
-			<div class="d-rewards-slot reward-item">
-				<ui-image src="achievement_re/reward_item.bmp"></ui-image>
-				<div class="d-reward-item"></div>
+			<div class="points-pill" title="Total Achievement Points">
+				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+				</svg>
+				<span class="overall-points js-points">0</span>
+				<span class="pts-unit">pts</span>
 			</div>
 		</div>
-		<ui-button
-			class="d-claim-btn js-d-claim"
-			style="display: none"
-			bg="achievement_re/btn_receive_out.bmp"
-			hover="achievement_re/btn_receive_over.bmp"
-			down="achievement_re/btn_receive_press.bmp"
-		></ui-button>
+
+		<div class="header-right">
+			<!-- Sort / Filter Pills (List view only) -->
+			<div class="filter-group js-filters" style="display: none">
+				<button class="radio-container radio" type="button" data-filter="complete">
+					<span class="radio-dot"></span>
+					<ui-text msg="3106">Complete</ui-text>
+				</button>
+				<button class="radio-container radio" type="button" data-filter="incomplete">
+					<span class="radio-dot"></span>
+					<ui-text msg="3107">Incomplete</ui-text>
+				</button>
+			</div>
+
+			<!-- Active Category Progress (List view only) -->
+			<div class="cat-progress js-cat-progress" style="display: none">
+				<div class="cat-text">
+					<ui-text class="js-cat-name" msg="2657">General</ui-text>
+					<span class="progress-text js-cat-progress-text">(0/0)</span>
+				</div>
+				<div class="bar-bg">
+					<div class="bar-fill js-cat-progress-fill" style="width: 0%"></div>
+				</div>
+			</div>
+		</div>
 	</div>
-</div>
+
+	<!-- Main Workspace -->
+	<div class="workspace">
+		<!-- Sidebar Categories -->
+		<div class="sidebar js-sidebar"></div>
+
+		<!-- Content Area -->
+		<div class="stage">
+			<!-- Overview Pane -->
+			<div class="pane-overview js-pane-overview">
+				<div class="js-overview-container"></div>
+			</div>
+
+			<!-- List & Detail Pane -->
+			<div class="pane-listd js-pane-listd">
+				<div class="ach-list-container js-list-container">
+					<div class="ach-list js-list"></div>
+				</div>
+
+				<div class="detail-view js-detail">
+					<div class="detail-header">
+						<div class="d-title js-d-title">Select an achievement</div>
+						<div class="d-stamp" style="display: none">
+							<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+								<polyline points="20 6 9 17 4 12" />
+							</svg>
+							<span>Completed</span>
+						</div>
+					</div>
+
+					<div class="d-desc js-d-desc"></div>
+
+					<div class="detail-section">
+						<div class="detail-section-label">Objectives</div>
+						<div class="d-goals js-d-goals"></div>
+					</div>
+
+					<div class="detail-section detail-rewards-section js-d-rewards-section">
+						<div class="detail-section-label">Rewards</div>
+						<div class="d-reward js-d-rewards">
+							<div class="d-rewards-slot reward-title" style="display: none">
+								<div class="reward-glyph">
+									<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+										<path d="M2 4l3 12h14l3-12-6 7-4-7-4

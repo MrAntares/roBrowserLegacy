@@ -1,237 +1,797 @@
 :host {
 	position: absolute;
+	overflow: visible !important;
 }
 
 #chatbox {
 	position: relative;
 	left: 5px;
-	width: 595px;
+	width: 560px;
+	font-family: 'Inter', 'Segoe UI', sans-serif;
 }
 
-/** Tabs **/
+/* 1. Dark-Glass Tabs */
 #chatbox .header {
 	margin-left: 3px;
-	height: 17px;
-
+	height: 22px;
 	max-width: 100%;
+	border-collapse: collapse;
 }
 
 #chatbox .header .tab {
-	width: 75px;
-	color: white;
+	width: 78px;
 	text-align: center;
+	vertical-align: bottom;
 }
 
 #chatbox .header input {
+	appearance: none;
 	border: none;
 	background-color: transparent;
-	color: white;
-	width: 75px;
-	height: 15px;
+	color: inherit;
+	width: 100%;
+	height: 100%;
 	text-align: center;
+	font-size: 11px;
+	font-weight: 700;
+	font-family: inherit;
+	cursor: pointer;
+	outline: none;
 }
 
 #chatbox .header .tab div {
-	padding-top: 2px;
-	border-radius: 2px 2px 0px 0px;
-	background: rgba(0, 0, 0, 0.75);
-	border: 1px solid #959595;
-	border-bottom: 1px solid white;
+	padding: 2px 6px;
+	border-radius: 7px 7px 0 0;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.29);
+	border-bottom: none;
+	color: rgba(8, 47, 73, 0.78);
+	margin-right: 3px;
+	height: 20px;
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	transition: all 0.15s ease;
+}
+
+#chatbox .header .tab div:hover {
+	background: rgba(224, 242, 254, 0.82);
+	color: #082f49;
 }
 
 #chatbox .header .tab div.on {
-	background: rgba(0, 0, 0, 0.5);
-	border: 1px solid white;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.65);
 	border-bottom: none;
-	border-right: none;
-	height: 18px;
+	color: #0369a1;
+	height: 22px;
+	position: relative;
+	z-index: 10;
 }
 
 #chatbox .header .options {
-	border-bottom: 1px solid white;
-	height: 18px;
-	margin-right: 4px;
+	border-bottom: 1px solid rgba(14, 165, 233, 0.29);
+	height: 22px;
 }
 
-/** Content **/
-#chatbox .body {
-	background: rgba(0, 0, 0, 0.5);
-	border-left: 1px solid white;
-	border-right: 1px solid white;
-	border-radius: 0px 3px 0px 0px;
-	padding: 0px 5px 5px 5px;
-	margin-left: 3px;
-	margin-right: -2px;
-	max-width: 100%;
-}
-#chatbox .contentwrapper {
-	height: 42px;
-}
-#chatbox .content {
-	text-shadow: 1px 1px 0px black;
-	height: 100%;
-	overflow-y: auto;
-	line-height: 14px;
-	/* A newline in a message is a line break. See docs/reference/chat/text-parsing.md */
-	white-space: pre-line;
-	display: none;
-}
-#chatbox .content.active {
-	display: block;
-}
-#chatbox .content a {
-	color: inherit;
-	text-decoration: underline;
-}
-
-#chatbox .content a,
-#chatbox .content .item-link {
-	cursor: pointer;
-}
-
-#chatbox .event_add_cursor {
-	height: 14px;
-	cursor: ns-resize;
-}
-
-#chatbox .battlemode {
-	width: 592px;
-	height: 25px;
-	position: relative;
-	border-left: 1px solid white;
-	border-right: 1px solid white;
-	border-top: 1px solid grey;
-	background-color: rgba(0, 0, 0, 0.5);
-	margin-left: 3px;
-	display: none;
-	max-width: 100%;
-}
-
-/** Input **/
-#chatbox .input {
-	width: 600px;
-	height: 25px;
-	position: relative;
-	max-width: 100%;
-}
-
-#chatbox .input.fix {
-	margin-top: 29px;
-}
-
-#chatbox .input input {
+/* 2. Top-Right Controls */
+#chatbox .chat-function {
 	position: absolute;
-	top: 3px;
-	height: 18px;
-	background-color: transparent;
-	border: none;
+	right: 2px;
+	top: -1px;
+	display: flex;
+	gap: 4px;
+	z-index: 20;
 }
 
-#chatbox .input .username {
-	left: 4px;
-	width: 90px;
-	padding-left: 5px;
-}
-
-#chatbox .input .list {
-	width: 8px;
-	height: 18px;
-	border: none;
-	position: absolute;
-	top: 3px;
-	left: 97px;
-	background-repeat: no-repeat;
-	padding: 0;
-}
-#chatbox .input .wrapper {
+#chatbox .chat-function button {
+	appearance: none;
+	background: rgba(224, 242, 254, 0.82) !important;
+	background-image: none !important;
+	border: 1px solid rgba(14, 165, 233, 0.32);
+	border-radius: 6px;
+	color: #082f49;
+	width: 21px;
+	height: 21px;
 	display: flex;
 	align-items: center;
-	margin-left: 108px;
+	justify-content: center;
+	cursor: pointer;
+	font-size: 10.5px;
+	padding: 0;
+	transition: all 0.15s ease;
+}
+
+#chatbox .chat-function button:hover {
+	background: #0284c7 !important;
+	border-color: #38bdf8;
+	color: #ffffff;
+}
+
+/* Mobile-only buttons stay hidden on Desktop */
+#chatbox .mobile-collapse-btn,
+#chatbox .mobile-pub-btn,
+#chatbox .mobile-hide-btn,
+#chatbox .mobile-send,
+#chatbox .mobile-chat-bubble {
+	display: none;
+}
+
+/* 3. Transparent Dark-Glass Chat Log Body */
+#chatbox .body {
+	position: relative;
+	background: rgba(15, 23, 42, 0.32);
+	border: 1px solid rgba(255, 255, 255, 0.18);
+	border-radius: 0 10px 10px 10px;
+	padding: 5px 8px;
+	margin-left: 3px;
+	max-width: 100%;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+	box-sizing: border-box;
+}
+
+#chatbox .contentwrapper {
+	height: 84px;
+	position: relative;
+}
+
+#chatbox .content {
+	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+	font-weight: 600;
 	height: 100%;
+	overflow-y: auto;
+	line-height: 16px;
+	white-space: pre-line;
+	display: none;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(56, 189, 248, 0.62) transparent;
+}
+
+#chatbox .content::-webkit-scrollbar {
+	width: 5px !important;
+	height: 5px !important;
+	background: transparent !important;
+}
+#chatbox .content::-webkit-scrollbar-track,
+#chatbox .content::-webkit-scrollbar-track-piece,
+#chatbox .content::-webkit-scrollbar-button {
+	display: none !important;
+	background: transparent !important;
+	background-image: none !important;
+}
+#chatbox .content::-webkit-scrollbar-thumb {
+	background: rgba(56, 189, 248, 0.62) !important;
+	background-image: none !important;
+	border-radius: 3px !important;
+}
+
+#chatbox .content.active { display: block; }
+#chatbox .content a,
+#chatbox .content .item-link { color: inherit; text-decoration: underline; cursor: pointer; }
+
+#chatbox .event_add_cursor {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 8px;
+	cursor: ns-resize;
+	z-index: 10;
+}
+
+/* 4. Battle Mode Pill (When chat input is closed) */
+#chatbox .battlemode {
+	width: 556px;
+	height: 28px;
+	position: relative;
+	margin-top: 5px;
+	margin-left: 3px;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.32);
+	border-radius: 14px;
+	display: none;
+	max-width: 100%;
+	box-sizing: border-box;
 	overflow: hidden;
-	width: calc(100% - 140px);
+}
+
+#chatbox .battlemode .bmtoggle {
+	appearance: none;
+	width: 100%;
+	height: 100%;
+	background: transparent;
+	border: none;
+	color: rgba(8, 47, 73, 0.88);
+	font-size: 11.5px;
+	font-weight: 700;
+	text-shadow:none;
+	cursor: pointer;
+	transition: all 0.15s ease;
+}
+#chatbox .battlemode .bmtoggle:hover {
+	background: rgba(14, 165, 233, 0.16);
+	color: #0369a1;
+}
+
+/* 5. Dark-Glass Pill Input Bar (Desktop) */
+#chatbox .input {
+	width: 556px;
+	height: 32px;
+	position: relative;
+	max-width: 100%;
+	margin-top: 5px;
+	margin-left: 3px;
+	background: rgba(224, 242, 254, 0.82) !important;
+	background-image: none !important;
+	border: 1px solid rgba(14, 165, 233, 0.34);
+	border-radius: 16px;
+	box-shadow: 0 4px 14px rgba(8, 47, 73, 0.10);
+	box-sizing: border-box;
+}
+#chatbox .input.fix { margin-top: 29px; }
+
+#chatbox .input .filter {
+	appearance: none;
+	position: absolute;
+	top: 3px;
+	left: 4px;
+	height: 24px;
+	padding: 0 9px;
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
+	border: 1px solid #38bdf8;
+	border-radius: 12px;
+	color: #ffffff;
+	font-size: 11px;
+	font-weight: 800;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	transition: filter 0.15s;
+}
+#chatbox .input .filter:hover { filter: brightness(1.08); }
+
+#chatbox .input .username {
+	appearance: none;
+	position: absolute;
+	top: 4px;
+	left: 66px;
+	width: 78px;
+	height: 22px;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.32);
+	border-radius: 11px;
+	color: #082f49;
+	padding: 0 8px;
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 600;
+	outline: none;
+	box-sizing: border-box;
+}
+#chatbox .input .username::placeholder { color: rgba(8, 47, 73, 0.62); }
+#chatbox .input .username:focus { border-color: #0ea5e9; background: rgba(240, 249, 255, 0.83); }
+
+#chatbox .input .list,
+#chatbox .input .size {
+	appearance: none;
+	position: absolute;
+	top: 3px;
+	width: 24px;
+	height: 24px;
+	background: rgba(224, 242, 254, 0.82) !important;
+	background-image: none !important;
+	border: 1px solid rgba(14, 165, 233, 0.34);
+	border-radius: 50%;
+	color: #082f49;
+	font-size: 11px;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	transition: all 0.15s ease;
+}
+#chatbox .input .list { left: 148px; }
+#chatbox .input .size { right: 4px; }
+#chatbox .input .list:hover,
+#chatbox .input .size:hover {
+	background: #0284c7 !important;
+	border-color: #38bdf8;
+	color: #ffffff;
+}
+
+#chatbox .input .wrapper {
+	position: absolute;
+	top: 3px;
+	left: 178px;
+	width: calc(100% - 212px);
+	height: 24px;
+	display: flex;
+	align-items: center;
+	padding: 0 8px;
+	overflow: hidden;
+	box-sizing: border-box;
 }
 
 #chatbox .input .message {
 	width: 100%;
-	padding-left: 5px;
-
-	line-height: 18px;
+	color: #082f49;
+	font-weight: 600;
 	outline: none;
 	white-space: nowrap;
-	overflow-x: hidden;
-	overflow-y: hidden;
-	max-width: 100%;
-	vertical-align: middle;
-	display: inline-block;
+	overflow: hidden;
+	font-family: inherit;
+	font-size: 12px;
+	text-shadow:none;
 }
-#chatbox .input .message.party {
-	color: #840084;
+#chatbox .input .message[placeholder]:empty:before {
+	content: attr(placeholder);
+	color: rgba(8, 47, 73, 0.62);
+	font-weight: 500;
+	text-shadow:none;
 }
-#chatbox .input .message.guild {
-	color: #008484;
-}
-#chatbox .input .message.clan {
-	color: #ffa631;
+#chatbox .input .message.party { color: #be185d; }
+#chatbox .input .message.guild { color: #047857; }
+#chatbox .input .message.clan  { color: #0284c7; }
+
+#chatbox .header,
+#chatbox .header .tab,
+#chatbox .chat-function,
+#chatbox .chat-function button,
+#chatbox .battlemode,
+#chatbox .battlemode .bmtoggle,
+#chatbox .battlemode .mobile-pub-btn,
+#chatbox .battlemode .mobile-hide-btn,
+#chatbox .input,
+#chatbox .input button,
+#chatbox .input input,
+#chatbox .input .message {
+	pointer-events: auto !important;
 }
 
-#chatbox .input .filter,
-#chatbox .input .size {
-	width: 11px;
-	height: 11px;
-	border: none;
-	position: absolute;
-	right: 13px;
-	top: 8px;
-	background-color: transparent;
+/* =========================================================================
+ * RO Mobile-Style Bottom-Center Collapsible Chat
+ * ========================================================================= */
+#chatbox.is-mobile {
+	left: 0 !important;
+	width: min(86vw, 360px) !important;
+	overflow: visible !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	pointer-events: none;
 }
 
-#chatbox .input .size {
-	right: 1px;
+#chatbox.is-mobile .header,
+#chatbox.is-mobile .body,
+#chatbox.is-mobile .battlemode,
+#chatbox.is-mobile .input {
+	margin-left: 0 !important;
+	width: 100% !important;
 }
 
-#chatbox .battlemode .bmtoggle {
+#chatbox.is-mobile .header .tab {
+	width: 66px;
+}
+
+#chatbox.is-mobile .event_add_cursor {
+	display: none !important;
+}
+
+#chatbox.is-mobile .mobile-collapse-btn {
+	display: flex !important;
+	background: rgba(14, 165, 233, 0.25) !important;
+	border-color: rgba(14, 165, 233, 0.80) !important;
+	color: #0369a1 !important;
+	font-size: 13px !important;
+	font-weight: 800;
+}
+
+/* Expanded Drawer Body (scrollable on touch) */
+#chatbox.is-mobile .body {
+	background: rgba(12, 18, 28, 0.78);
+	border-radius: 0 10px 10px 10px;
+	padding: 5px 8px;
+	pointer-events: auto;
+}
+
+#chatbox.is-mobile .contentwrapper {
+	height: min(24vh, 148px) !important;
+	max-height: min(24vh, 148px) !important;
+}
+
+#chatbox.is-mobile .content {
+	font-size: 11px !important;
+	line-height: 15px !important;
+	-webkit-overflow-scrolling: touch;
+	touch-action: pan-y;
+}
+
+/* Responsive Flex Input Bar on Mobile */
+#chatbox.is-mobile .input {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	height: 34px;
+	padding: 0 5px;
+	background: rgba(252, 254, 255, 0.84) !important;
+	border-color: rgba(14, 165, 233, 0.60);
+}
+
+#chatbox.is-mobile .input .filter,
+#chatbox.is-mobile .input .username,
+#chatbox.is-mobile .input .list,
+#chatbox.is-mobile .input .wrapper,
+#chatbox.is-mobile .input .mobile-send {
+	position: static !important;
+	top: auto;
+	left: auto;
+	right: auto;
+}
+
+#chatbox.is-mobile .input .filter {
+	height: 24px;
+	padding: 0 7px;
+	font-size: 10.5px;
+	flex-shrink: 0;
+}
+
+#chatbox.is-mobile .input .username {
+	width: 58px;
+	height: 24px;
+	padding: 0 6px;
+	font-size: 10.5px;
+	flex-shrink: 0;
+}
+
+#chatbox.is-mobile .input .list {
+	width: 24px;
+	height: 24px;
+	flex-shrink: 0;
+}
+
+#chatbox.is-mobile .input .size {
+	display: none !important;
+}
+
+#chatbox.is-mobile .input .wrapper {
+	flex: 1;
+	min-width: 0;
+	width: auto;
+	height: 26px;
+	padding: 0 6px;
+	border-radius: 10px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.28);
+}
+
+#chatbox.is-mobile .input .mobile-send {
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 24px;
+	flex-shrink: 0;
+	border-radius: 12px;
+	border: 1px solid #38bdf8;
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
+	color: #ffffff;
+	font-size: 11px;
+	font-weight: 800;
+	cursor: pointer;
+	padding: 0;
+}
+
+/* --- State 1: Mini 2-Line Bottom-Center Combat Preview --- */
+#chatbox.is-mobile.mobile-collapsed {
+	width: min(44vw, 290px) !important;
+}
+
+@media (max-width: 640px) {
+	#chatbox.is-mobile.mobile-collapsed {
+		width: min(56vw, 270px) !important;
+	}
+}
+
+#chatbox.is-mobile.mobile-collapsed .header,
+#chatbox.is-mobile.mobile-collapsed .chat-function,
+#chatbox.is-mobile.mobile-collapsed .input {
+	display: none !important;
+}
+
+#chatbox.is-mobile.mobile-collapsed .body {
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.26);
+	border-radius: 8px 8px 0 0;
+	border-bottom: none;
+	padding: 3px 7px;
+	box-shadow: none;
+	pointer-events: none !important;
+}
+
+#chatbox.is-mobile.mobile-collapsed .contentwrapper {
+	height: 30px !important;
+	max-height: 30px !important;
+}
+
+#chatbox.is-mobile.mobile-collapsed .content {
+	overflow: hidden !important;
+	font-size: 10.5px !important;
+	line-height: 15px !important;
+	pointer-events: none !important;
+}
+
+#chatbox.is-mobile.mobile-collapsed .battlemode {
+	display: flex !important;
+	align-items: center;
+	height: 24px;
+	margin-top: 0;
+	border-radius: 0 0 8px 8px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.30);
+}
+
+#chatbox.is-mobile.mobile-collapsed .battlemode .bmtoggle {
+	flex: 1;
+	font-size: 10.5px;
+	text-align: left;
+	padding: 0 8px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#chatbox.is-mobile.mobile-collapsed .mobile-hide-btn {
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
 	height: 100%;
+	flex-shrink: 0;
+	border: none;
+	border-left: 1px solid rgba(14, 165, 233, 0.26);
+	background: transparent;
+	color: #3b6380;
+	font-size: 10px;
+	font-weight: 800;
+	cursor: pointer;
+	padding: 0;
 }
-#chatbox .chat-function {
+
+#chatbox.is-mobile.mobile-collapsed .mobile-hide-btn:active {
+	background: rgba(239, 68, 68, 0.18);
+	color: #082f49;
+}
+
+/* --- State 2: Bubble-Only Mode (Zero Clutter) --- */
+#chatbox.is-mobile.mobile-bubble-only {
+	width: auto !important;
+	display: flex;
+	justify-content: center;
+}
+
+#chatbox.is-mobile.mobile-bubble-only > :not(.mobile-chat-bubble) {
+	display: none !important;
+}
+
+#chatbox.is-mobile.mobile-bubble-only .mobile-chat-bubble {
+	position: relative;
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1.5px solid rgba(14, 165, 233, 0.88);
+	color: #0369a1;
+	box-shadow: 0 3px 10px rgba(8, 47, 73, 0.16);
+	cursor: pointer;
+	padding: 0;
+	pointer-events: auto;
+	touch-action: none;
+}
+
+#chatbox .mobile-chat-bubble svg {
+	width: 17px;
+	height: 17px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2.1;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	pointer-events: none;
+}
+
+#chatbox .mobile-unread-dot {
+	display: none;
 	position: absolute;
-	right: 0px;
-	top: 0px;
-	/* Expand the "no-walk" header zone around buttons (but don't move them visually). */
-	padding: 6px;
-	margin: -6px;
+	top: -1px;
+	right: -1px;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #f59e0b;
+	border: 1.5px solid #ffffff;
+	box-shadow: 0 0 6px rgba(245, 158, 11, 0.85);
+}
+
+#chatbox .mobile-chat-bubble.has-unread .mobile-unread-dot {
+	display: block;
+}
+
+/* =========================================================================
+ * MobileRAGNAPH Light-Blue & White ChatBox (Ocean-Navy Log for RO Colors)
+ * ========================================================================= */
+#chatbox .header .tab div {
+	background: rgba(240, 249, 255, 0.92) !important;
+	border: 1px solid #7dd3fc !important;
+	border-bottom: none !important;
+	color: #0c4a6e !important;
+	font-weight: 800 !important;
+	height: 24px !important;
+}
+#chatbox .header .tab div.on {
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
+	border-color: #0284c7 !important;
+	color: #ffffff !important;
+	height: 26px !important;
+}
+#chatbox .header input {
+	font-size: 11.5px !important;
 }
 #chatbox .chat-function button {
-	background-size: auto;
-	border: 0;
-	background-repeat: no-repeat;
-	background-color: transparent;
+	width: 26px !important;
+	height: 26px !important;
+	background: rgba(255, 255, 255, 0.85) !important;
+	border: 1.5px solid #38bdf8 !important;
+	color: #0369a1 !important;
+	font-size: 12px !important;
 }
-#chatbox .chat-function .chatmode {
-	width: 15px;
-	height: 9px;
+#chatbox .body,
+#chatbox.is-mobile .body {
+	background: rgba(8, 47, 73, 0.88) !important;
+	border: 1.5px solid #38bdf8 !important;
+	box-shadow: 0 6px 18px rgba(8, 47, 73, 0.32) !important;
 }
-#chatbox .chat-function .battleopt {
-	width: 10px;
-	height: 10px;
-	background-size: cover;
+#chatbox .content,
+#chatbox.is-mobile .content {
+	font-size: 12px !important;
+	line-height: 17px !important;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88) !important;
 }
-#chatbox .chat-function .stickfucn {
-	width: 14px;
-	height: 10px;
-	background-size: cover;
+#chatbox .input,
+#chatbox.is-mobile .input {
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(224, 242, 254, 0.82)) !important;
+	border: 1.5px solid #38bdf8 !important;
+	height: 38px !important;
 }
-#chatbox .chat-function .battleopt2 {
-	width: 9px;
-	height: 9px;
-	background-size: cover;
+#chatbox .input .filter {
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
+	border: 1px solid #0284c7 !important;
+	color: #ffffff !important;
+	height: 28px !important;
+	font-size: 11.5px !important;
 }
-#chatbox .chat-function .wndminib {
-	width: 9px;
-	height: 9px;
-	background-size: cover;
+#chatbox .input .username {
+	background: #ffffff !important;
+	border: 1px solid #7dd3fc !important;
+	color: #082f49 !important;
+	height: 28px !important;
+	font-size: 12px !important;
 }
-#chatbox .chat-function .lockdragwnd {
-	width: 15px;
-	height: 10px;
+#chatbox .input .username::placeholder {
+	color: #3b6380 !important;
+}
+#chatbox .input .list,
+#chatbox .input .size {
+	width: 28px !important;
+	height: 28px !important;
+	background: #e0f2fe !important;
+	border: 1px solid #38bdf8 !important;
+	color: #0369a1 !important;
+}
+#chatbox .input .message {
+	color: #082f49 !important;
+	font-size: 12.5px !important;
+	text-shadow: none !important;
+}
+#chatbox .input .message[placeholder]:empty:before {
+	color: #3b6380 !important;
+}
+#chatbox .battlemode {
+	background: rgba(248, 252, 255, 0.82) !important;
+	border: 1.5px solid #38bdf8 !important;
+	height: 32px !important;
+}
+#chatbox .battlemode .bmtoggle {
+	color: #082f49 !important;
+	font-size: 12px !important;
+	text-shadow: none !important;
+}
+#chatbox.is-mobile .mobile-collapse-btn {
+	background: #e0f2fe !important;
+	border-color: #38bdf8 !important;
+	color: #0369a1 !important;
+}
+#chatbox.is-mobile .mobile-send {
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
+	border: 1px solid #0284c7 !important;
+	color: #ffffff !important;
+	height: 28px !important;
+	font-size: 11.5px !important;
+	font-weight: 800 !important;
+}
+#chatbox.is-mobile .mobile-chat-bubble {
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(224, 242, 254, 0.82)) !important;
+	border: 1.5px solid #0ea5e9 !important;
+	color: #0369a1 !important;
+	box-shadow: 0 4px 14px rgba(8, 47, 73, 0.28) !important;
+}
+
+/* =========================================================================
+ * v6 ChatBox: Always Centered + Readable 2-Line Minimized Preview
+ * ========================================================================= */
+#chatbox.is-mobile.mobile-collapsed .body {
+	background: rgba(8, 47, 73, 0.90) !important;
+	border: 1.5px solid #38bdf8 !important;
+	border-bottom: none !important;
+	padding: 4px 8px !important;
+}
+#chatbox.is-mobile.mobile-collapsed .contentwrapper {
+	height: 40px !important;
+	max-height: 40px !important;
+}
+#chatbox.is-mobile.mobile-collapsed .content {
+	font-size: 11.5px !important;
+	line-height: 17px !important;
+	color: #f8fafc !important;
+	overflow-y: auto !important;
+	overflow-x: hidden !important;
+	pointer-events: none !important;
+	scrollbar-width: none !important;
+}
+#chatbox.is-mobile.mobile-collapsed .content::-webkit-scrollbar {
+	display: none !important;
+}
+#chatbox.is-mobile .input .message {
+	overflow-x: auto !important;
+	scrollbar-width: none !important;
+}
+
+/* =========================================================================
+ * [v6.9.15] Quick Pub (Chat Room) Button on ChatBox Bar
+ * ========================================================================= */
+#chatbox .chat-function button.pub-btn {
+	width: auto !important;
+	min-width: 34px;
+	padding: 0 7px !important;
+	font-size: 10px !important;
+	font-weight: 800 !important;
+	letter-spacing: 0.4px;
+	line-height: 1;
+}
+
+#chatbox.is-mobile.mobile-collapsed .battlemode .mobile-pub-btn {
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	height: 100%;
+	padding: 0 8px;
+	flex-shrink: 0;
+	border: none;
+	border-left: 1px solid rgba(14, 165, 233, 0.35);
+	background: rgba(14, 165, 233, 0.14);
+	color: #0369a1;
+	font-family: inherit;
+	font-size: 10px;
+	font-weight: 800;
+	letter-spacing: 0.4px;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+#chatbox.is-mobile.mobile-collapsed .battlemode .mobile-pub-btn:active {
+	background: #0284c7;
+	color: #ffffff;
 }

@@ -23,6 +23,13 @@ import KEYS from 'Controls/KeyEventHandler.js';
 import MobileUI from 'UI/Components/MobileUI/MobileUI.js';
 
 /**
+ * Detect iOS / iPadOS (WebKit touch quirks)
+ */
+const _isIOS =
+	/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+	(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+/**
  * @var {boolean} is doing a gesture ?
  */
 let _processGesture = false;
@@ -36,6 +43,41 @@ let _scale, _angle, _touches, _intersect;
  * Timer to detect delayed click
  */
 let _timer = -1;
+
+/**
+ * Long-press detection (emulates right-click context menu on players/pets)
+ */
+const LONG_PRESS_DELAY = 500;
+const LONG_PRESS_MOVE_TOLERANCE = 15;
+let _longPressTimer = -1;
+let _longPressTriggered = false;
+let _touchStartX = 0;
+let _touchStartY = 0;
+
+/**
+ * UI tap & double-tap synthesis (fixes iOS Safari missing dblclick & swallowed first taps)
+ */
+const DOUBLE_TAP_DELAY = 350;
+const DOUBLE_TAP_DISTANCE = 32;
+const UI_TAP_MOVE_TOLERANCE = 15;
+const NATIVE_CLICKABLE_SELECTOR = 'a, button, label, input, textarea, select, option, [contenteditable]';
+const FORM_CONTROL_SELECTOR = 'input, textarea, select, option, [contenteditable]';
+const ITEM_CONTAINER_SELECTOR = '.item, .icon, .slot, .draggable, .node, .option, li, tr';
+
+let _uiTapTarget = null;
+let _uiTapStartX = 0;
+let _uiTapStartY = 0;
+let _uiTapStartTime = 0;
+let _uiTapMoved = false;
+let _uiTapIsForm = false;
+let _uiTapIsNativeClickable = false;
+
+let _lastTapTime = 0;
+let _lastTapX = 0;
+let _lastTapY = 0;
+let _lastTapTarget = null;
+let _lastSynthDblClickTime = 0;
+let _fallbackClickTimer = -1;
 
 /**
  * @var {boolean} current touch sequence started on an interactive UI element
@@ -61,7 +103,7 @@ const VIEWPORT_META = 'width=device-width, initial-scale=1.0, maximum-scale=1.0,
  * events) instead of being treated as a click on the map.
  */
 const UI_TOUCH_SELECTOR =
-	'input, textarea, select, button, a, label, [contenteditable], ui-button, [data-background], [data-hover], [data-down], .event_add_cursor, td.tab, .draggable';
+	'input, textarea, select, button, a, label, [contenteditable], ui-button, [data-background], [data-hover], [data-down], .event_add_cursor, td.tab, .draggable, .item, .icon, .slot, [draggable="true"], .ro-scrollable, .ro-custom-scrollbar, #ContextMenu, .context-menu, #ChatBox .header, #ChatBox .resize';
 
 /**
  * Does the touch land on an interactive UI element (walking through Shadow DOM) ?
@@ -84,10 +126,224 @@ function isUITouch(event) {
 		if (node.matches(UI_TOUCH_SELECTOR)) {
 			return true;
 		}
+
+		// Also allow touch scrolling on native scrollable UI containers
+		if (
+			node !== document.documentElement &&
+			node !== document.body &&
+			node.scrollHeight > node.clientHeight + 1
+		) {
+			const overflowY = getComputedStyle(node).overflowY;
+			if (overflowY === 'auto' || overflowY === 'scroll') {
+				return true;
+			}
+		}
 	}
 
 	return false;
 }
+
+/**
+ * Clear pending iOS fallback single-click timer
+ */
+function clearFallbackClick() {
+	if (_fallbackClickTimer > -1) {
+		window.clearTimeout(_fallbackClickTimer);
+		_fallbackClickTimer = -1;
+	}
+}
+
+/**
+ * Check if two tap targets refer to the same UI item (handles hover overlays appearing between taps)
+ */
+function isSameTapTarget(a, b) {
+	if (!a || !b) {
+		return false;
+	}
+	if (a === b || a.contains(b) || b.contains(a)) {
+		return true;
+	}
+	const boxA = a.closest ? a.closest(ITEM_CONTAINER_SELECTOR) : null;
+	const boxB = b.closest ? b.closest(ITEM_CONTAINER_SELECTOR) : null;
+	return !!(boxA && boxA === boxB);
+}
+
+/**
+ * Capture-phase UI tap tracker: sees taps inside Shadow DOM and .ro-scrollable
+ * containers so iPhone gets reliable single-tap and double-tap (dblclick) events.
+ */
+function onUITapStart(event) {
+	clearFallbackClick();
+
+	if (event.touches.length !== 1) {
+		_uiTapTarget = null;
+		return;
+	}
+
+	const path = event.composedPath ? event.composedPath() : [event.target];
+	const target = path[0];
+	if (!(target instanceof Element)) {
+		_uiTapTarget = null;
+		return;
+	}
+
+	// Skip game canvas, MobileUI (has its own touch handler), and custom scrollbar controls
+	for (const node of path) {
+		if (!(node instanceof Element)) {
+			continue;
+		}
+		if (
+			node instanceof HTMLCanvasElement ||
+			node.id === 'MobileUI' ||
+			node.classList.contains('ro-custom-scrollbar')
+		) {
+			_uiTapTarget = null;
+			return;
+		}
+	}
+
+	const touch = event.touches[0];
+	_uiTapTarget = target;
+	_uiTapStartX = touch.clientX;
+	_uiTapStartY = touch.clientY;
+	_uiTapStartTime = Date.now();
+	_uiTapMoved = false;
+	_uiTapIsForm = !!target.closest(FORM_CONTROL_SELECTOR);
+	_uiTapIsNativeClickable = !!target.closest(NATIVE_CLICKABLE_SELECTOR);
+}
+
+function onUITapMove(event) {
+	if (!_uiTapTarget) {
+		return;
+	}
+	if (event.touches.length !== 1) {
+		_uiTapMoved = true;
+		return;
+	}
+	const touch = event.touches[0];
+	if (Math.hypot(touch.clientX - _uiTapStartX, touch.clientY - _uiTapStartY) > UI_TAP_MOVE_TOLERANCE) {
+		_uiTapMoved = true;
+	}
+}
+
+function onUITapEnd(event) {
+	const target = _uiTapTarget;
+	_uiTapTarget = null;
+
+	if (!target || _uiTapMoved || _uiTapIsForm || event.touches.length > 0) {
+		return;
+	}
+
+	const now = Date.now();
+	if (now - _uiTapStartTime > 450) {
+		return;
+	}
+
+	const touch = event.changedTouches[0];
+	if (!touch) {
+		return;
+	}
+
+	const clientX = touch.clientX;
+	const clientY = touch.clientY;
+	const screenX = touch.screenX;
+	const screenY = touch.screenY;
+
+	const isDoubleTap =
+		_lastTapTarget &&
+		now - _lastTapTime <= DOUBLE_TAP_DELAY &&
+		Math.hypot(clientX - _lastTapX, clientY - _lastTapY) <= DOUBLE_TAP_DISTANCE &&
+		isSameTapTarget(target, _lastTapTarget);
+
+	if (isDoubleTap) {
+		clearFallbackClick();
+		_lastTapTime = 0;
+		_lastTapTarget = null;
+		_lastSynthDblClickTime = now;
+
+		// Dispatch dblclick after the second tap's click settles
+		window.setTimeout(() => {
+			if (!target.isConnected) {
+				return;
+			}
+			target.dispatchEvent(
+				new MouseEvent('dblclick', {
+					bubbles: true,
+					cancelable: true,
+					composed: true,
+					view: window,
+					detail: 2,
+					clientX,
+					clientY,
+					screenX,
+					screenY,
+					button: 0,
+					buttons: 0
+				})
+			);
+		}, 0);
+		return;
+	}
+
+	_lastTapTime = now;
+	_lastTapX = clientX;
+	_lastTapY = clientY;
+	_lastTapTarget = target;
+
+	// iOS Safari sticky-hover workaround: if Safari swallows a tap on a custom div/span
+	// instead of dispatching click, synthesize mousedown/mouseup/click after 60ms.
+	if (_isIOS && !_uiTapIsNativeClickable) {
+		_fallbackClickTimer = window.setTimeout(() => {
+			_fallbackClickTimer = -1;
+			if (!target.isConnected) {
+				return;
+			}
+			const opts = {
+				bubbles: true,
+				cancelable: true,
+				composed: true,
+				view: window,
+				detail: 1,
+				clientX,
+				clientY,
+				screenX,
+				screenY,
+				button: 0,
+				buttons: 1
+			};
+			target.dispatchEvent(new MouseEvent('mousedown', opts));
+			target.dispatchEvent(new MouseEvent('mouseup', { ...opts, buttons: 0 }));
+			target.dispatchEvent(new MouseEvent('click', { ...opts, buttons: 0 }));
+		}, 60);
+	}
+}
+
+/**
+ * Cancel pending long-press timer
+ */
+function clearLongPress() {
+	if (_longPressTimer > -1) {
+		Events.clearTimeout(_longPressTimer);
+		_longPressTimer = -1;
+	}
+}
+
+/**
+ * Trigger right-click context menu on entity after holding finger still
+ */
+const triggerLongPress = () => {
+	_longPressTimer = -1;
+
+	if (_processGesture || _uiTouch) {
+		return;
+	}
+
+	if (Mobile.onLongPress && Mobile.onLongPress()) {
+		_longPressTriggered = true;
+		_intersect = false;
+		Mouse.intersect = false;
+	}
+};
 
 /**
  * Make sure the document has a viewport meta (see VIEWPORT_META).
@@ -105,11 +361,10 @@ function ensureViewportMeta() {
 
 /**
  * Track the browser page zoom (visual viewport smaller than the layout viewport).
- * While zoomed, the canvas gets back its native touch handling (see `body.ro-page-zoomed`
- * in UI/Common.css) and our touch controls step aside.
+ * Threshold is 1.08 to avoid false lockouts from iOS Safari viewport rounding.
  */
 function onVisualViewportResize() {
-	_pageZoomed = window.visualViewport.scale > 1.01;
+	_pageZoomed = window.visualViewport.scale > 1.08;
 	document.body.classList.toggle('ro-page-zoomed', _pageZoomed);
 }
 
@@ -130,8 +385,8 @@ class Mobile {
  * @return {number} distance
  */
 function touchDistance(touches) {
-	const x = touches[0].pageX - touches[1].pageX;
-	const y = touches[0].pageY - touches[1].pageY;
+	const x = touches[0].clientX - touches[1].clientX;
+	const y = touches[0].clientY - touches[1].clientY;
 
 	return Math.sqrt(x * x + y * y);
 }
@@ -143,8 +398,8 @@ function touchDistance(touches) {
  * @return {number} rotation angle
  */
 function touchAngle(touches) {
-	const x = touches[0].pageX - touches[1].pageX;
-	const y = touches[0].pageY - touches[1].pageY;
+	const x = touches[0].clientX - touches[1].clientX;
+	const y = touches[0].clientY - touches[1].clientY;
 
 	return (Math.atan2(y, x) * 180) / Math.PI;
 }
@@ -156,8 +411,8 @@ function touchAngle(touches) {
  * @param {TouchList} new touches
  */
 function touchTranslationX(oldTouches, touches) {
-	const x1 = touches[0].pageX - oldTouches[0].pageX;
-	const x2 = touches[1].pageX - oldTouches[1].pageX;
+	const x1 = touches[0].clientX - oldTouches[0].clientX;
+	const x2 = touches[1].clientX - oldTouches[1].clientX;
 
 	if (
 		x1 &&
@@ -178,8 +433,8 @@ function touchTranslationX(oldTouches, touches) {
  * @param {TouchList} new touches
  */
 function touchTranslationY(oldTouches, touches) {
-	const y1 = touches[0].pageY - oldTouches[0].pageY;
-	const y2 = touches[1].pageY - oldTouches[1].pageY;
+	const y1 = touches[0].clientY - oldTouches[0].clientY;
+	const y2 = touches[1].clientY - oldTouches[1].clientY;
 
 	if (
 		y1 &&
@@ -197,7 +452,7 @@ function touchTranslationY(oldTouches, touches) {
  * Delayed tap on the map: only dispatched when no gesture started meanwhile
  */
 const delayedClick = () => {
-	if (_processGesture) {
+	if (_processGesture || _longPressTriggered) {
 		return;
 	}
 
@@ -230,6 +485,7 @@ const onTouchStart = event => {
 		_uiTouch = isUITouch(event);
 	}
 	if (_uiTouch) {
+		clearLongPress();
 		if (_timer > -1) {
 			Events.clearTimeout(_timer);
 			_timer = -1;
@@ -240,10 +496,17 @@ const onTouchStart = event => {
 	event.preventDefault();
 	event.stopImmediatePropagation();
 
-	// Delayed click (to detect gesture)
+	clearLongPress();
+	_longPressTriggered = false;
+
+	// If a previous quick tap already lifted and is still queued, flush it
+	// so rapid double-taps on the map or entities are never dropped.
 	if (_timer > -1) {
 		Events.clearTimeout(_timer);
 		_timer = -1;
+		if (_touches.length === 1 && !_intersect) {
+			delayedClick();
+		}
 	}
 
 	// Gesture
@@ -254,15 +517,18 @@ const onTouchStart = event => {
 		return;
 	}
 
-	Mouse.screen.x = _touches[0].pageX;
-	Mouse.screen.y = _touches[0].pageY;
+	_touchStartX = _touches[0].clientX;
+	_touchStartY = _touches[0].clientY;
+	Mouse.screen.x = _touchStartX;
+	Mouse.screen.y = _touchStartY;
 
 	if (!Session.FreezeUI) {
 		Mouse.intersect = true;
 		_intersect = true;
 	}
 
-	_timer = Events.setTimeout(delayedClick, 200);
+	_timer = Events.setTimeout(delayedClick, 100);
+	_longPressTimer = Events.setTimeout(triggerLongPress, LONG_PRESS_DELAY);
 };
 
 /**
@@ -270,6 +536,15 @@ const onTouchStart = event => {
  * process OnMouseUp if no gesture detected
  */
 function onTouchEnd(event) {
+	clearLongPress();
+
+	if (_longPressTriggered) {
+		if (event.touches.length === 0) {
+			_longPressTriggered = false;
+		}
+		return;
+	}
+
 	if (_uiTouch) {
 		if (event.touches.length === 0) {
 			_uiTouch = false;
@@ -301,12 +576,18 @@ function onTouchEnd(event) {
  * without acting on the map.
  */
 function onTouchCancel(event) {
+	clearLongPress();
+	clearFallbackClick();
+	_uiTapTarget = null;
+
 	// A cancelled gesture must end even if a finger remains on screen
 	if (event.touches.length > 0 && !_processGesture) {
 		return;
 	}
 
-	if (_uiTouch) {
+	if (_longPressTriggered) {
+		_longPressTriggered = false;
+	} else if (_uiTouch) {
 		_uiTouch = false;
 	} else if (_processGesture) {
 		_processGesture = false;
@@ -329,12 +610,28 @@ function onTouchCancel(event) {
  * Else move.
  */
 function onTouchMove(event) {
+	if (_uiTouch) {
+		return;
+	}
+
 	event.stopImmediatePropagation();
+
+	if (_longPressTriggered) {
+		return;
+	}
 
 	const touches = event.touches;
 
-	Mouse.screen.x = touches[0].pageX;
-	Mouse.screen.y = touches[0].pageY;
+	if (
+		_longPressTimer > -1 &&
+		touches.length === 1 &&
+		Math.hypot(touches[0].clientX - _touchStartX, touches[0].clientY - _touchStartY) > LONG_PRESS_MOVE_TOLERANCE
+	) {
+		clearLongPress();
+	}
+
+	Mouse.screen.x = touches[0].clientX;
+	Mouse.screen.y = touches[0].clientY;
 
 	// Not in gesture, just process
 	if (!_processGesture) {
@@ -342,7 +639,6 @@ function onTouchMove(event) {
 	}
 
 	const scale = touchDistance(touches) - _scale;
-	//var angle = touchAngle(touches) / _angle;
 	const x = Math.abs(touchTranslationX(_touches, touches));
 	const y = Math.abs(touchTranslationY(_touches, touches));
 
@@ -363,8 +659,8 @@ function onTouchMove(event) {
 	}
 }
 
-// Add full screen on mobile (sux to have the browser title bar)
-if (Math.max(screen.availHeight, screen.availWidth) <= 800) {
+// Add full screen on mobile (skip iOS: iPhone Safari does not support document Fullscreen API)
+if (!_isIOS && Math.max(screen.availHeight, screen.availWidth) <= 800) {
 	// Fullscreen on action
 	window.addEventListener('touchstart', () => {
 		if (!Context.isFullScreen()) {
@@ -373,13 +669,13 @@ if (Math.max(screen.availHeight, screen.availWidth) <= 800) {
 	});
 }
 
-//Add mobile UI on touch
+// Add mobile UI on touch
 function touchDevice(event) {
 	Session.isTouchDevice = true;
 
 	if (Session.Playing) {
-		//Already playing, don't wait for map change, just show it
-		//If the guide popup opened, the activating touch must not reach the map
+		// Already playing, don't wait for map change, just show it
+		// If the guide popup opened, the activating touch must not reach the map
 		if (MobileUI.show()) {
 			event.preventDefault();
 			event.stopImmediatePropagation();
@@ -395,11 +691,35 @@ if (window.visualViewport) {
 	onVisualViewportResize();
 }
 
+// Capture-phase UI tap & double-tap support (fixes iPhone Safari)
+window.addEventListener('touchstart', onUITapStart, { capture: true, passive: true });
+window.addEventListener('touchmove', onUITapMove, { capture: true, passive: true });
+window.addEventListener('touchend', onUITapEnd, { capture: true, passive: true });
+window.addEventListener(
+	'click',
+	event => {
+		if (event.isTrusted) {
+			clearFallbackClick();
+		}
+	},
+	{ capture: true }
+);
+window.addEventListener(
+	'dblclick',
+	event => {
+		if (event.isTrusted && Date.now() - _lastSynthDblClickTime < 450) {
+			event.preventDefault();
+			event.stopImmediatePropagation();
+		}
+	},
+	{ capture: true }
+);
+
 // Touch controls
 window.addEventListener('touchstart', onTouchStart, { passive: false });
 window.addEventListener('touchend', onTouchEnd);
 window.addEventListener('touchcancel', onTouchCancel);
-window.addEventListener('touchmove', onTouchMove);
+window.addEventListener('touchmove', onTouchMove, { passive: false });
 window.addEventListener(
 	'touchstart',
 	() => {

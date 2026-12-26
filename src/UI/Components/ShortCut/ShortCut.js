@@ -1,7 +1,7 @@
 /**
  * UI/Components/ShortCut/ShortCut.js
  *
- * ShortCut windows component
+ * ShortCut windows component (Dark-Glass + Mobile One-Tap, Long-Press Info & MobileUI Sync)
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  *
@@ -32,36 +32,68 @@ import PACKETVER from 'Network/PacketVerManager.js';
 import SkillWindow from 'UI/Components/SkillList/SkillList.js';
 import htmlText from './ShortCut.html?raw';
 import cssText from './ShortCut.css?raw';
+import SafariSafeMode from 'UI/SafariSafeMode.js';
 
-/**
- * Create Component
- */
 const ShortCut = new GUIComponent('ShortCut', cssText);
 ShortCut.render = () => htmlText;
 
-/**
- * @var {Array} ShortCut list
- */
 const _list = [];
-
-/**
- * @var {number} max number of rows
- */
-let _rowCount = 0;
-
-/**
- * @var {object} server load hotkeys
- */
+let _rowCount = 4;
 let _lastServerHotkeys = null;
-
-/**
- * Cache for active animation frames
- */
+let _isMobile = false;
+let _resizeBound = false;
 const _activeAnimations = new Map();
 
-/**
- * @var {Preference} structure to save informations about shortcut
- */
+function detectMobile() {
+	return !!(
+		Session.isTouchDevice ||
+		'ontouchstart' in window ||
+		navigator.maxTouchPoints > 0 ||
+		window.innerWidth <= 1024
+	);
+}
+
+function getRowHeight() {
+	return _isMobile ? 44 : 36;
+}
+
+function bringPopupAboveShortcut(comp) {
+	if (comp && comp._host) {
+		comp._host.style.zIndex = '1030';
+	}
+}
+
+function syncMobileIcon(index, url, count, meta = null) {
+	const mobileUI = UIManager.getComponent('MobileUI');
+	if (mobileUI && mobileUI.updateShortcutIcon) {
+		if (!meta && url && typeof _list !== 'undefined' && _list[index]) {
+			const slot = _list[index];
+			const isSkill = !!(slot.isSkill ?? slot.type);
+			const id = slot.ID ?? slot.id ?? 0;
+			meta = {
+				isSkill,
+				id,
+				level: isSkill ? slot.count || count || 1 : 0
+			};
+		}
+		mobileUI.updateShortcutIcon(index, url, count, meta);
+	}
+}
+
+function clearMobileIcons() {
+	const mobileUI = UIManager.getComponent('MobileUI');
+	if (mobileUI && mobileUI.clearAllShortcutIcons) {
+		mobileUI.clearAllShortcutIcons();
+	}
+}
+
+function syncMobileDelay(index, delay) {
+	const mobileUI = UIManager.getComponent('MobileUI');
+	if (mobileUI && mobileUI.setShortcutDelay) {
+		mobileUI.setShortcutDelay(index, delay);
+	}
+}
+
 const _preferences = Preferences.get(
 	'ShortCut',
 	{
@@ -76,15 +108,119 @@ const _preferences = Preferences.get(
 	1.0
 );
 
-/**
- * Initialize UI
- */
+function applyHeight(rows) {
+	const host = ShortCut._host;
+	const root = ShortCut.getRoot();
+	const container = root && root.querySelector('#ShortCut');
+	if (!host) {
+		return;
+	}
+	const maxRows = Math.max(1, _rowCount || 4);
+	const clamped = Math.max(0, Math.min(rows, maxRows));
+
+	if (root) {
+		root.querySelectorAll('.row').forEach((rowEl, idx) => {
+			rowEl.style.display = idx < clamped ? 'flex' : 'none';
+		});
+	}
+
+	host.style.height = clamped > 0 ? 'auto' : '0px';
+	if (container) {
+		container.classList.toggle('is-collapsed', clamped === 0);
+	}
+}
+
+function positionBar() {
+	const host = ShortCut._host;
+	const root = ShortCut.getRoot();
+	const container = root && root.querySelector('#ShortCut');
+	if (!host || !container) {
+		return;
+	}
+
+	_isMobile = detectMobile();
+	container.classList.toggle('is-mobile', _isMobile);
+	// z-index managed by GUIComponent.focus() (above MobileUI z-index 35)
+
+	applyHeight(_preferences.size);
+
+	const viewW = Renderer.width || window.innerWidth;
+	const viewH = Renderer.height || window.innerHeight;
+
+	if (_isMobile) {
+		const isPortrait = viewH > viewW;
+		host.style.width = 'min(96vw, 410px)';
+		ShortCut.magnet.TOP = false;
+		ShortCut.magnet.BOTTOM = false;
+		ShortCut.magnet.LEFT = false;
+		ShortCut.magnet.RIGHT = false;
+		if (ShortCut._userDragged) {
+			const rect = host.getBoundingClientRect();
+			if (rect.width > 0 && rect.height > 0) {
+				host.style.transform = 'none';
+				host.style.left = `${Math.round(Math.min(Math.max(4, rect.left), Math.max(4, viewW - rect.width - 4)))}px`;
+				host.style.top = `${Math.round(Math.min(Math.max(4, rect.top), Math.max(4, viewH - Math.min(rect.height, 44))))}px`;
+			}
+			return;
+		}
+		host.style.left = '50%';
+		const safariLandscapeTop = Math.max(58, Math.round(viewH * 0.14));
+		const defaultLandscapeTop = Math.max(46, Math.round(viewH * 0.11));
+		host.style.top = isPortrait
+			? '132px'
+			: `${SafariSafeMode.isSafari() ? safariLandscapeTop : defaultLandscapeTop}px`;
+		host.style.transform = 'translateX(-50%)';
+		return;
+	}
+
+	host.style.width = '344px';
+	host.style.transform = '';
+	const rect = host.getBoundingClientRect();
+	const w = rect.width || 344;
+	const h = rect.height || getRowHeight();
+	const minTop = SafariSafeMode.isSafari() && _preferences.y === 0 ? 58 : 0;
+	host.style.top = `${Math.min(Math.max(minTop, _preferences.y), Math.max(minTop, viewH - h))}px`;
+	host.style.left = `${Math.min(Math.max(0, _preferences.x), Math.max(0, viewW - w))}px`;
+}
+
+function cycleRows() {
+	const maxRows = Math.max(1, _rowCount || 4);
+	const next = _preferences.size >= maxRows ? 1 : _preferences.size + 1;
+	_preferences.size = next;
+	_preferences.save();
+	applyHeight(next);
+}
+
 ShortCut.init = function init() {
 	const root = ShortCut.getRoot();
+	const container = root.querySelector('#ShortCut');
+
+	_isMobile = detectMobile();
+	if (container) {
+		container.classList.toggle('is-mobile', _isMobile);
+
+		// Isolate touch & wheel events from the game world
+		container.addEventListener('wheel', e => e.stopPropagation());
+		['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(evt => {
+			container.addEventListener(evt, e => e.stopPropagation(), { passive: true });
+		});
+	}
 
 	const resizeBtn = root.querySelector('.resize');
 	if (resizeBtn) {
-		resizeBtn.addEventListener('mousedown', onResize);
+		resizeBtn.addEventListener('mousedown', e => {
+			if (_isMobile) {
+				e.stopImmediatePropagation();
+				return;
+			}
+			onResize(e);
+		});
+		resizeBtn.addEventListener('click', e => {
+			if (_isMobile) {
+				e.stopPropagation();
+				cycleRows();
+			}
+		});
 	}
 
 	const closeBtn = root.querySelector('.close');
@@ -93,10 +229,11 @@ ShortCut.init = function init() {
 			e.stopImmediatePropagation();
 			e.preventDefault();
 		});
-		closeBtn.addEventListener('click', onClose);
+		closeBtn.addEventListener('click', e => {
+			e.stopPropagation();
+			onClose();
+		});
 	}
-
-	const container = root.querySelector('#ShortCut');
 
 	// Dropping to the shortcut
 	container.addEventListener('drop', e => {
@@ -112,8 +249,66 @@ ShortCut.init = function init() {
 		}
 	});
 
+	// Mobile single-tap execute & long-press info
+	let longPressTimer = null;
+	let longPressed = false;
+	let touchStartX = 0;
+	let touchStartY = 0;
+	let touchMoved = false;
+
+	const clearLongPress = () => {
+		if (longPressTimer !== null) {
+			clearTimeout(longPressTimer);
+			longPressTimer = null;
+		}
+	};
+
+	container.addEventListener(
+		'touchstart',
+		e => {
+			clearLongPress();
+			longPressed = false;
+			touchMoved = false;
+			const t = e.touches && e.touches[0];
+			if (!t) return;
+			touchStartX = t.clientX;
+			touchStartY = t.clientY;
+
+			const icon = e.target.closest('.icon');
+			if (icon) {
+				longPressTimer = setTimeout(() => {
+					longPressTimer = null;
+					if (!touchMoved) {
+						longPressed = true;
+						onElementInfo(null, icon);
+					}
+				}, 500);
+			}
+		},
+		{ passive: true }
+	);
+
+	container.addEventListener(
+		'touchmove',
+		e => {
+			const t = e.touches && e.touches[0];
+			if (t && Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY) > 10) {
+				touchMoved = true;
+				clearLongPress();
+			}
+		},
+		{ passive: true }
+	);
+
+	container.addEventListener('touchend', clearLongPress, { passive: true });
+	container.addEventListener('touchcancel', clearLongPress, { passive: true });
+
 	// Icons — delegated events
 	container.addEventListener('dragstart', e => {
+		if (_isMobile) {
+			e.preventDefault();
+			return;
+		}
 		const icon = e.target.closest('.icon');
 		if (icon) {
 			onDragStart(e, icon);
@@ -125,7 +320,30 @@ ShortCut.init = function init() {
 			onDragEnd(icon);
 		}
 	});
+	container.addEventListener('click', e => {
+		if (!_isMobile) {
+			return;
+		}
+		if (longPressed) {
+			longPressed = false;
+			e.preventDefault();
+			e.stopPropagation();
+			return;
+		}
+		if (touchMoved) {
+			touchMoved = false;
+			return;
+		}
+		const icon = e.target.closest('.icon');
+		if (icon) {
+			e.stopPropagation();
+			onUseShortCut(icon);
+		}
+	});
 	container.addEventListener('dblclick', e => {
+		if (_isMobile) {
+			return;
+		}
 		const icon = e.target.closest('.icon');
 		if (icon) {
 			onUseShortCut(icon);
@@ -145,73 +363,68 @@ ShortCut.init = function init() {
 
 	this.draggable();
 
-	// Tooltip events
+	if (!_resizeBound) {
+		_resizeBound = true;
+		window.addEventListener('resize', () => {
+			if (ShortCut._host && ShortCut._host.isConnected) {
+				positionBar();
+			}
+		});
+	}
+
+	// Tooltip events (desktop only)
 	root.querySelectorAll('.container').forEach(el => {
 		el.addEventListener('mouseenter', onContainerMouseEnter);
 		el.addEventListener('mouseleave', onContainerMouseLeave);
 	});
 
-	// Add to item owner name update queue
 	DB.UpdateOwnerName.ShortCut = onUpdateOwnerName;
-
 	Inventory.onUpdateItem = onUpdateItem;
 };
 
-/**
- * Append to body
- */
 ShortCut.onAppend = function onAppend() {
-	// Set height first so position clamping uses correct dimensions
-	this._host.style.height = `${34 * _preferences.size}px`;
-	const rect = this._host.getBoundingClientRect();
-	this._host.style.top = `${Math.min(Math.max(0, _preferences.y), Renderer.height - rect.height)}px`;
-	this._host.style.left = `${Math.min(Math.max(0, _preferences.x), Renderer.width - rect.width)}px`;
-	this.magnet.TOP = _preferences.magnet_top;
-	this.magnet.BOTTOM = _preferences.magnet_bottom;
-	this.magnet.LEFT = _preferences.magnet_left;
-	this.magnet.RIGHT = _preferences.magnet_right;
+	positionBar();
+
+	if (!_isMobile) {
+		this.magnet.TOP = _preferences.magnet_top;
+		this.magnet.BOTTOM = _preferences.magnet_bottom;
+		this.magnet.LEFT = _preferences.magnet_left;
+		this.magnet.RIGHT = _preferences.magnet_right;
+	}
 
 	SkillWindow.onUpdateSkill = onUpdateSkill;
-
-	// Initialize tooltips for empty slots
 	updateEmptySlotTooltips();
 };
 
-/**
- * When removed, clean up
- */
 ShortCut.onRemove = function onRemove() {
-	// Hide tooltip
 	const root = ShortCut.getRoot();
 	const tooltip = root.querySelector('.shortcut-tooltip');
 	if (tooltip) {
 		tooltip.classList.remove('show');
 	}
 
-	// Cancels all active animation loops defensively to prevent leaks in unattached elements
-	for (const [index, animationId] of _activeAnimations.entries()) {
+	for (const [, animationId] of _activeAnimations.entries()) {
 		cancelAnimationFrame(animationId);
 	}
 	_activeAnimations.clear();
 
-	// Save preferences
-	_preferences.y = parseInt(this._host.style.top, 10);
-	_preferences.x = parseInt(this._host.style.left, 10);
-	_preferences.size = Math.floor(parseInt(this._host.style.height, 10) / 34);
-	_preferences.magnet_top = this.magnet.TOP;
-	_preferences.magnet_bottom = this.magnet.BOTTOM;
-	_preferences.magnet_left = this.magnet.LEFT;
-	_preferences.magnet_right = this.magnet.RIGHT;
-	_preferences.save();
+	if (!_isMobile && this._host) {
+		const top = parseInt(this._host.style.top, 10);
+		const left = parseInt(this._host.style.left, 10);
+		const height = parseInt(this._host.style.height, 10);
+		if (!isNaN(top)) _preferences.y = top;
+		if (!isNaN(left)) _preferences.x = left;
+		if (!isNaN(height)) _preferences.size = Math.round(height / getRowHeight());
+		_preferences.magnet_top = this.magnet.TOP;
+		_preferences.magnet_bottom = this.magnet.BOTTOM;
+		_preferences.magnet_left = this.magnet.LEFT;
+		_preferences.magnet_right = this.magnet.RIGHT;
+		_preferences.save();
+	}
 };
 
-/**
- * Request to clean the list
- * Used only from MapEngine when exiting the game
- */
 ShortCut.clean = function clean() {
-	// Cancels all active animation loops immediately to prevent post-logout TypeError
-	for (const [index, animationId] of _activeAnimations.entries()) {
+	for (const [, animationId] of _activeAnimations.entries()) {
 		cancelAnimationFrame(animationId);
 	}
 	_activeAnimations.clear();
@@ -221,33 +434,25 @@ ShortCut.clean = function clean() {
 	root.querySelectorAll('.container').forEach(el => {
 		el.innerHTML = '';
 	});
+	clearMobileIcons();
 };
 
-/**
- * Process shortcut
- *
- * @param {object} key
- */
 ShortCut.onShortCut = function onShortCut(key) {
 	switch (key.cmd.replace(/\d+$/, '')) {
 		case 'EXECUTE':
 			clickElement(parseInt(key.cmd.match(/\d+$/).toString(), 10));
 			break;
 
-		case 'EXTEND':
-			_preferences.size = (_preferences.size + 1) % (_rowCount + 1);
+		case 'EXTEND': {
+			const maxRows = Math.max(1, _rowCount || 4);
+			_preferences.size = (_preferences.size + 1) % (maxRows + 1);
 			_preferences.save();
-			this._host.style.height = `${_preferences.size * 34}px`;
+			applyHeight(_preferences.size);
 			break;
+		}
 	}
 };
 
-/**
- * Resolve which skill window owns a skill id
- *
- * @param {number} skill id
- * @return {object} component exposing useSkillID / getSkillById
- */
 function getSkillOwner(id) {
 	if (id >= SkillId.GD_APPROVAL && id <= SkillId.GD_LAST) {
 		return Guild;
@@ -269,11 +474,6 @@ ShortCut.getSkillById = function getSkillById(id) {
 	return getSkillOwner(id).getSkillById(id);
 };
 
-/**
- * Bind UI with list of shortcut
- *
- * @param {Array} shortcut list
- */
 ShortCut.setList = function setList(list) {
 	let skill;
 	let needGuildSkills = false;
@@ -282,8 +482,10 @@ ShortCut.setList = function setList(list) {
 	root.querySelectorAll('.container').forEach(el => {
 		el.innerHTML = '';
 	});
+	clearMobileIcons();
+
 	_list.length = list.length;
-	_rowCount = Math.min(4, Math.floor(list.length / 9));
+	_rowCount = Math.max(1, Math.min(4, Math.floor(list.length / 9)));
 
 	for (let i = 0, count = list.length; i < count; ++i) {
 		if (list[i].isSkill) {
@@ -314,20 +516,13 @@ ShortCut.setList = function setList(list) {
 	}
 };
 
-/**
- * Hook: ask the server for the guild skill list (set by MapEngine/Guild)
- */
 ShortCut.onRequestGuildSkills = function onRequestGuildSkills() {};
 
-/**
- * Update tooltip for empty slots with hotkey only
- */
 function updateEmptySlotTooltips() {
 	const root = ShortCut.getRoot();
 	const containers = root.querySelectorAll('.container');
 
 	for (let i = 0; i < containers.length; ++i) {
-		// Only update empty slots
 		if (!_list[i] || (!_list[i].isSkill && !_list[i].ID)) {
 			const hotkey = getHotKeyString(i);
 			if (hotkey) {
@@ -337,10 +532,6 @@ function updateEmptySlotTooltips() {
 	}
 }
 
-/**
- * Update all tooltips (for both empty and filled slots)
- * Called when hotkey settings change
- */
 ShortCut.updateAllTooltips = function updateAllTooltips() {
 	const root = ShortCut.getRoot();
 
@@ -352,14 +543,11 @@ ShortCut.updateAllTooltips = function updateAllTooltips() {
 
 		const hotkey = getHotKeyString(i);
 
-		// Update empty slots
 		if (!_list[i] || (!_list[i].isSkill && !_list[i].ID)) {
 			if (hotkey) {
 				container.setAttribute('data-tooltip', hotkey);
 			}
-		}
-		// Update filled slots
-		else if (_list[i] && (_list[i].isSkill || _list[i].ID)) {
+		} else if (_list[i] && (_list[i].isSkill || _list[i].ID)) {
 			let name = '';
 			if (_list[i].isSkill && SkillInfo[_list[i].ID]) {
 				name = SkillInfo[_list[i].ID].SkillName;
@@ -378,12 +566,6 @@ ShortCut.updateAllTooltips = function updateAllTooltips() {
 	}
 };
 
-/**
- * Get hotkey string for shortcut index
- *
- * @param {number} index of the shortcut slot
- * @return {string} hotkey string or empty string
- */
 function getHotKeyString(index) {
 	const shortcutKeys = [
 		'F1_1',
@@ -430,7 +612,6 @@ function getHotKeyString(index) {
 
 	const scKey = shortcutKeys[index];
 	const shortcut = ShortCutControls.ShortCuts[scKey];
-
 	if (!shortcut) {
 		return '';
 	}
@@ -445,24 +626,18 @@ function getHotKeyString(index) {
 	}
 
 	let hotkeyStr = '';
-	if (alt) {
-		hotkeyStr += 'ALT + ';
-	}
-	if (ctrl) {
-		hotkeyStr += 'CTRL + ';
-	}
-	if (shift) {
-		hotkeyStr += 'SHIFT + ';
-	}
+	if (alt) hotkeyStr += 'ALT + ';
+	if (ctrl) hotkeyStr += 'CTRL + ';
+	if (shift) hotkeyStr += 'SHIFT + ';
 	hotkeyStr += KEYS.toReadableKey(key);
 
 	return hotkeyStr;
 }
 
-/**
- * Show fixed tooltip on container hover
- */
 function onContainerMouseEnter(event) {
+	if (_isMobile) {
+		return;
+	}
 	const container = event.currentTarget;
 	const tooltipText = container.getAttribute('data-tooltip');
 
@@ -475,32 +650,22 @@ function onContainerMouseEnter(event) {
 		tooltip.textContent = tooltipText;
 		tooltip.classList.add('show');
 
-		// Calculate tooltip dimensions
 		const tooltipRect = tooltip.getBoundingClientRect();
-
-		// Check if there's enough space below
 		const windowHeight = window.innerHeight;
 		const spaceBelow = windowHeight - (hostRect.top + hostRect.height);
 		const showAbove = spaceBelow < tooltipRect.height + 10;
 
-		// Position tooltip centered horizontally
-		const left = hostRect.left + hostRect.width / 2 - tooltipRect.width / 2;
-		let top;
-
-		if (showAbove) {
-			top = hostRect.top - tooltipRect.height - 2;
-		} else {
-			top = hostRect.top + hostRect.height + 2;
-		}
+		const left = Math.min(
+			Math.max(8, hostRect.left + hostRect.width / 2 - tooltipRect.width / 2),
+			Math.max(8, window.innerWidth - tooltipRect.width - 8)
+		);
+		const top = showAbove ? hostRect.top - tooltipRect.height - 4 : hostRect.top + hostRect.height + 4;
 
 		tooltip.style.left = `${left}px`;
 		tooltip.style.top = `${top}px`;
 	}
 }
 
-/**
- * Hide fixed tooltip on container leave
- */
 function onContainerMouseLeave() {
 	const root = ShortCut.getRoot();
 	const tooltip = root.querySelector('.shortcut-tooltip');
@@ -521,38 +686,41 @@ ShortCut.setElement = function setElement(isSkill, ID, count) {
 	}
 };
 
-/**
- * Resizing hotkey window
- */
 function onResize(event) {
 	const host = ShortCut._host;
 	const top = host.offsetTop;
-	let lastHeight = 0;
+	const rowH = getRowHeight();
+	const maxRows = Math.max(1, _rowCount || 4);
+	const startY = Mouse.screen.y;
+	let lastHeight = _preferences.size;
+	let dragged = false;
 
 	function resizing() {
-		let h = Math.floor((Mouse.screen.y - top) / 34 + 1);
-
-		// Maximum and minimum window size
-		h = Math.min(Math.max(h, 1), _rowCount);
+		if (Math.abs(Mouse.screen.y - startY) > 6) {
+			dragged = true;
+		}
+		let h = Math.floor((Mouse.screen.y - top) / rowH + 1);
+		h = Math.min(Math.max(h, 1), maxRows);
 
 		if (h === lastHeight) {
 			return;
 		}
 
-		host.style.height = `${h * 34}px`;
+		applyHeight(h);
 		_preferences.size = h;
 		_preferences.save();
 		lastHeight = h;
 	}
 
-	// Start resizing
 	const _Interval = setInterval(resizing, 30);
 
-	// Stop resizing on left click
 	const mouseUpHandler = _event => {
 		if (_event.which === 1) {
 			clearInterval(_Interval);
 			window.removeEventListener('mouseup', mouseUpHandler);
+			if (!dragged) {
+				cycleRows();
+			}
 		}
 	};
 	window.addEventListener('mouseup', mouseUpHandler);
@@ -561,20 +729,13 @@ function onResize(event) {
 	event.preventDefault();
 }
 
-/**
- * Add an element to shortcut
- *
- * @param {number} index of the element
- * @param {boolean} is a skill ?
- * @param {number} ID
- * @param {number} count or level
- */
 ShortCut.addElement = function addElement(index, isSkill, ID, count) {
 	let file, name;
 	const root = ShortCut.getRoot();
 	const ui = root.querySelector(`.container[data-index="${index}"]`);
 	if (!ui) return;
 	ui.innerHTML = '';
+	syncMobileIcon(index, null, 0);
 
 	if (!_list[index]) {
 		_list[index] = {};
@@ -584,73 +745,69 @@ ShortCut.addElement = function addElement(index, isSkill, ID, count) {
 	_list[index].ID = ID;
 
 	if (isSkill) {
-		// Do not display if no level.
-		if (!count) {
+		if (!count || !SkillInfo[ID]) {
 			return;
-		} else {
-			_list[index].count = count;
-			file = SkillInfo[ID].Name;
-			name = SkillInfo[ID].SkillName;
 		}
+		_list[index].count = count;
+		file = SkillInfo[ID].Name;
+		name = SkillInfo[ID].SkillName;
 	} else {
 		_list[index].count = count;
 		const item = Inventory.getItemById(ID);
-
-		// Do not display items not in inventory
 		if (!item) {
 			return;
 		}
 
 		const it = DB.getItemInfo(ID);
+		if (!it) {
+			return;
+		}
 		file = item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName;
 		name = DB.getItemName(item);
 
-		// If equipment, do not display count
 		if (item.type === ItemType.WEAPON || item.type === ItemType.ARMOR || item.type === ItemType.SHADOWGEAR) {
 			count = 1;
-		}
-		// Get item count
-		else {
+		} else {
 			count = item.count;
 		}
 
-		// Do not display item if there is none in the inventory
 		if (!count) {
 			return;
 		}
 	}
 
-	// Get hotkey for this slot
 	const hotkey = getHotKeyString(index);
 	const tooltipText = hotkey ? `[ ${hotkey} ] ${name}` : name;
+	const displayCount = count;
 
 	Client.loadFile(`${DB.INTERFACE_PATH}item/${file}.bmp`, url => {
-		ui.innerHTML = '<div draggable="true" class="icon"><div class="img"></div><div class="amount"></div></div>';
-
-		ui.querySelector('.img').style.backgroundImage = `url(${url})`;
-		ui.querySelector('.amount').textContent = count;
-		ui.setAttribute('data-tooltip', tooltipText);
+		// Ignore stale async load if the slot was cleared or replaced
+		if (!_list[index] || _list[index].isSkill != isSkill || _list[index].ID !== ID) {
+			return;
+		}
+		const target = root.querySelector(`.container[data-index="${index}"]`);
+		if (!target) {
+			return;
+		}
+		target.innerHTML = `<div draggable="${_isMobile ? 'false' : 'true'}" class="icon"><div class="img"></div><div class="amount"></div></div>`;
+		target.querySelector('.img').style.backgroundImage = `url(${url})`;
+		target.querySelector('.amount').textContent = displayCount;
+		target.setAttribute('data-tooltip', tooltipText);
+		syncMobileIcon(index, url, displayCount);
 	});
 };
 
-/**
- * Displays the cooldown overlay on an icon
- *
- * @param {number} index of the icon
- * @param {number} delay in ms
- */
 function setDelayOnIndex(index, delay) {
-	// Safety validation to ensure the index exists in the list
 	if (!_list[index]) {
 		return;
 	}
 
-	// do nothing, the new delay would end sooner.
 	if (_list[index].Delay && _list[index].Delay >= Renderer.tick + delay) {
 		return;
 	}
 
 	_list[index].Delay = Renderer.tick + delay;
+	syncMobileDelay(index, delay);
 	const root = ShortCut.getRoot();
 	const ui = root.querySelector(`.container[data-index="${index}"]`);
 	if (!ui) return;
@@ -670,14 +827,12 @@ function setDelayOnIndex(index, delay) {
 		}
 	}
 
-	// Cancel any previous animation frame scheduled for the same index
 	if (_activeAnimations.has(index)) {
 		cancelAnimationFrame(_activeAnimations.get(index));
 		_activeAnimations.delete(index);
 	}
 
 	function updateCooldown() {
-		// Safety check against post-destruction or logout leaks
 		if (!_list || !_list[index]) {
 			overlay.remove();
 			if (_activeAnimations.has(index)) {
@@ -712,43 +867,23 @@ function setDelayOnIndex(index, delay) {
 	_activeAnimations.set(index, animationId);
 }
 
-/**
- * Displays the cooldown over every skill
- *
- * @param {number} delay in ms
- */
 ShortCut.setGlobalSkillDelay = function setGlobalSkillDelay(delay) {
 	_list.forEach((element, index) => {
-		if (element.isSkill) {
+		if (element && element.isSkill) {
 			setDelayOnIndex(index, delay);
 		}
 	});
 };
 
-/**
- * Displays the cooldown over a single skill
- *
- * @param {number} ID of the skill
- * @param {number} delay in ms
- */
 ShortCut.setSkillDelay = function setSkillDelay(ID, delay) {
 	_list.forEach((element, index) => {
-		if (element.isSkill && element.ID == ID) {
+		if (element && element.isSkill && element.ID == ID) {
 			setDelayOnIndex(index, delay);
 		}
 	});
 };
 
-/**
- * Remove an element from shortcut
- *
- * @param {boolean} is a skill ?
- * @param {number} ID of the element to remove
- * @param {number} row id
- * @param {number} amount (optional)
- */
 ShortCut.removeElement = function removeElement(isSkill, ID, row, amount) {
-	// Do not need to modify empty slot
 	if (!ID) {
 		return;
 	}
@@ -760,6 +895,7 @@ ShortCut.removeElement = function removeElement(isSkill, ID, row, amount) {
 			const container = root.querySelector(`.container[data-index="${i}"]`);
 			if (container) {
 				container.innerHTML = '';
+				syncMobileIcon(i, null, 0);
 			}
 			_list[i].isSkill = 0;
 			_list[i].ID = 0;
@@ -770,11 +906,6 @@ ShortCut.removeElement = function removeElement(isSkill, ID, row, amount) {
 	}
 };
 
-/**
- * Drop something in the shortcut
- * Does the client allow other source than shortcut, inventory
- * and skill window to save to shortcut ?
- */
 function onDrop(event, target) {
 	let data, element;
 	const index = parseInt(target.getAttribute('data-index'), 10);
@@ -790,7 +921,6 @@ function onDrop(event, target) {
 		return;
 	}
 
-	// Do not process others things than item and skill
 	if (data.type !== 'item' && data.type !== 'skill') {
 		return;
 	}
@@ -828,31 +958,27 @@ function onDrop(event, target) {
 	}
 }
 
-/**
- * Stop the drag and drop
- */
 function onDragEnd(icon) {
 	delete window._OBJ_DRAG_;
 	icon.classList.remove('hide');
 }
 
-/**
- * Prepare data to be stored in the dragged element
- * to change position in the shortcut.
- */
 function onDragStart(event, icon) {
 	const index = parseInt(icon.parentNode.getAttribute('data-index'), 10);
+	if (!_list[index]) {
+		return;
+	}
 	icon.classList.add('hide');
 
-	// Extract image from css to get it when dragging the element
-	const img = new Image();
-	img.decoding = 'async';
-	img.src = icon
-		.querySelector('.img')
-		.style.backgroundImage.match(/\(([^)]+)/)[1]
-		.replace(/"/g, '');
+	const imgEl = icon.querySelector('.img');
+	const bgMatch = imgEl && imgEl.style.backgroundImage ? imgEl.style.backgroundImage.match(/url\(["']?([^"')]+)["']?\)/) : null;
+	if (bgMatch && bgMatch[1]) {
+		const img = new Image();
+		img.decoding = 'async';
+		img.src = bgMatch[1];
+		event.dataTransfer.setDragImage(img, 12, 12);
+	}
 
-	event.dataTransfer.setDragImage(img, 12, 12);
 	event.dataTransfer.setData(
 		'Text',
 		JSON.stringify(
@@ -865,102 +991,78 @@ function onDragStart(event, icon) {
 	);
 }
 
-/**
- * Get informations from a skill/item when
- * using right click on it.
- */
 function onElementInfo(event, icon) {
 	const index = parseInt(icon.parentNode.getAttribute('data-index'), 10);
 	const element = _list[index];
 
-	event.stopImmediatePropagation();
-	event.preventDefault();
+	if (event) {
+		event.stopImmediatePropagation();
+		event.preventDefault();
+	}
 
-	// Display skill informations
+	if (!element || (!element.isSkill && !element.ID)) {
+		return;
+	}
+
 	if (element.isSkill) {
-		if (SkillDescription.uid === _list[index].ID) {
+		if (SkillDescription.uid === element.ID) {
 			SkillDescription.remove();
 		} else {
 			SkillDescription.append();
-			SkillDescription.setSkill(_list[index].ID);
+			bringPopupAboveShortcut(SkillDescription);
+			SkillDescription.setSkill(element.ID);
 		}
-	}
-	// Display item informations
-	else {
-		if (ItemInfo.uid === _list[index].ID) {
+	} else {
+		const item = Inventory.getItemById(element.ID);
+		if (!item) {
+			return;
+		}
+		if (ItemInfo.uid === element.ID) {
 			ItemInfo.remove();
 			return;
 		}
 
 		ItemInfo.append();
-		ItemInfo.uid = _list[index].ID;
-		ItemInfo.setItem(Inventory.getItemById(_list[index].ID));
+		bringPopupAboveShortcut(ItemInfo);
+		ItemInfo.uid = element.ID;
+		ItemInfo.setItem(item);
 	}
 }
 
-/**
- * Double-click on a shortcut
- */
 function onUseShortCut(icon) {
 	const index = parseInt(icon.parentNode.getAttribute('data-index'), 10);
 	clickElement(index);
 }
 
-/**
- * Clicking on a shortcut
- *
- * @param {number} shortcut index
- */
 function clickElement(index) {
 	const shortcut = _list[index];
 
 	SkillTargetSelection.remove();
 
-	// Nothing here ?
 	if (!shortcut) {
 		return;
 	}
 
-	// Execute skill
 	if (shortcut.isSkill) {
 		ShortCut.useSkill(shortcut.ID, shortcut.count);
-	}
-	// Use the item
-	else {
-		const item = Inventory.getItemById(_list[index].ID);
+	} else {
+		const item = Inventory.getItemById(shortcut.ID);
 		if (item) {
 			Inventory.useItem(item);
 		}
 	}
 }
 
-/**
- * Closing the window
- */
 function onClose() {
-	ShortCut._host.style.height = '0px';
 	_preferences.size = 0;
 	_preferences.save();
+	applyHeight(0);
 }
 
-/**
- * Hook Inventory, get informations when there is a change
- * to update the shortcut
- *
- * @param {number} index
- * @param {number} count
- */
 function onUpdateItem(index, count) {
 	ShortCut.setElement(false, index, count);
 }
 
-/**
- * Hook Skill List, get informations when there is a change
- * to update the shortcut
- *
- * @param {number} skill id
- * @param {number} level
- */
 function onUpdateSkill(id, level) {
 	ShortCut.setElement(true, id, level);
 }
@@ -979,20 +1081,12 @@ SkillListMH.homunculus.onUpdateSkill = (id, level) => {
 
 function onUpdateOwnerName() {
 	for (const index in _list) {
-		if (!_list[index].isSkill) {
+		if (_list[index] && !_list[index].isSkill) {
 			ShortCut.setElement(false, _list[index].ID, _list[index].count);
 		}
 	}
 }
 
-/**
- * Method to define to notify a change.
- *
- * @param {number} index
- * @param {boolean} isSkill
- * @param {number} id
- * @param {number} count
- */
 ShortCut.onChange = function onChange(/*index, isSkill, ID, count*/) {};
 
 function convertHotkeysToServerFormat() {
@@ -1258,6 +1352,64 @@ ShortCut.getList = function getList() {
 };
 
 /**
- * Create component and export it
+ * Assign or clear a shortcut slot directly (used by MobileUI "+" picker)
+ *
+ * @param {number} index - Slot index (0..35)
+ * @param {boolean} isSkill - true for skill, false for item/clear
+ * @param {number} id - SKID, ITID, or 0 to clear
+ * @param {number} count - Skill level (ignored for items)
  */
+ShortCut.assignSlot = function assignSlot(index, isSkill, id, count) {
+	if (index < 0 || index >= 36) {
+		return;
+	}
+
+	// Clear slot
+	if (!id) {
+		if (_activeAnimations.has(index)) {
+			cancelAnimationFrame(_activeAnimations.get(index));
+			_activeAnimations.delete(index);
+		}
+
+		const root = ShortCut.getRoot();
+		const container = root ? root.querySelector(`.container[data-index="${index}"]`) : null;
+		if (container) {
+			container.innerHTML = '';
+			const hotkey = getHotKeyString(index);
+			if (hotkey) {
+				container.setAttribute('data-tooltip', hotkey);
+			} else {
+				container.removeAttribute('data-tooltip');
+			}
+		}
+
+		if (!_list[index]) {
+			_list[index] = {};
+		}
+		_list[index].isSkill = 0;
+		_list[index].ID = 0;
+		_list[index].count = 0;
+		_list[index].Delay = 0;
+
+		syncMobileIcon(index, null, 0);
+		ShortCut.onChange(index, 0, 0, 0);
+		return;
+	}
+
+	const row = Math.floor(index / 9);
+
+	if (isSkill) {
+		if (!SkillInfo[id] || !count) {
+			return;
+		}
+		ShortCut.removeElement(true, id, row, count);
+		ShortCut.addElement(index, true, id, count);
+		ShortCut.onChange(index, true, id, count);
+	} else {
+		ShortCut.removeElement(false, id, row);
+		ShortCut.addElement(index, false, id, 0);
+		ShortCut.onChange(index, false, id, 0);
+	}
+};
+
 export default UIManager.addComponent(ShortCut);

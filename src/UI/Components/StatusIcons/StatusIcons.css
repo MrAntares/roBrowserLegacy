@@ -1,50 +1,126 @@
 :host {
-	top: 166px;
-	right: 20px;
+	top: 126px;
+	left: 8px;
+	right: auto;
 	overflow: visible;
+	pointer-events: none;
 }
 
 #StatusIcons {
-	display: block;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 4px;
+	width: 268px;
+	max-width: 268px;
+	pointer-events: none;
+	user-select: none;
+	-webkit-user-select: none;
+	font-family: 'Inter', 'Segoe UI', sans-serif;
 }
 
 #StatusIcons .state {
-	position: absolute;
-	width: 32px;
-	height: 32px;
+	position: relative;
+	width: 26px;
+	height: 26px;
+	border-radius: 6px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.36);
+	box-shadow: 0 2px 6px rgba(8, 47, 73, 0.16);
+	box-sizing: border-box;
+	pointer-events: auto;
+	touch-action: none;
+	cursor: grab;
+}
+
+#StatusIcons .state.is-expiring {
+	border-color: rgba(251, 146, 60, 0.9);
+}
+
+#StatusIcons .state canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border-radius: 5px;
+	image-rendering: pixelated;
+	pointer-events: none;
 }
 
 #StatusIcons .state .pie {
 	position: absolute;
-	top: 0;
-	left: 0;
-	width: 32px;
-	height: 32px;
+	inset: 0;
+	border-radius: 5px;
 	pointer-events: none;
 	contain: strict;
 }
 
-#StatusIcons .state .description {
-	display: none;
-	z-index: 51;
+#StatusIcons .state .short-time {
 	position: absolute;
-	right: 33px;
-	top: 0px;
-	padding: 0px 5px 0px 5px;
-	background-color: rgba(0, 0, 0, 0.5);
-	border: 1px solid #c6c6c6;
-	border-radius: 3px;
-	color: white;
-	text-shadow: 1px 1px black;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	padding: 0 1px;
+	border-radius: 0 0 5px 5px;
+	background: rgba(240, 249, 255, 0.83);
+	color: #082f49;
+	font-size: 8.5px;
+	font-weight: 800;
+	line-height: 10px;
+	text-align: center;
+	text-shadow:none;
+	pointer-events: none;
 	white-space: nowrap;
-	line-height: 16px;
 }
 
-#StatusIcons .state:hover .description {
+#StatusIcons .state .short-time:empty {
+	display: none;
+}
+
+/* Tooltip opens downward/rightward so it stays on-screen on the left side */
+#StatusIcons .state .description {
+	display: none;
+	z-index: 60;
+	position: absolute;
+	left: 0;
+	top: calc(100% + 5px);
+	padding: 5px 8px;
+	background: rgba(252, 254, 255, 0.84);
+	border: 1px solid rgba(14, 165, 233, 0.70);
+	border-radius: 7px;
+	box-shadow: 0 6px 16px rgba(8, 47, 73, 0.22);
+	color: #082f49;
+	font-size: 11px;
+	font-weight: 600;
+	text-shadow:none;
+	white-space: nowrap;
+	line-height: 15px;
+	pointer-events: none;
+}
+
+#StatusIcons .state:hover .description,
+#StatusIcons .state.is-open .description {
 	display: block;
 }
 
-#StatusIcons .state canvas {
-	width: 32px;
-	height: 32px;
+@media (max-width: 768px) {
+	:host {
+		top: 100px;
+		left: 6px;
+	}
+	#StatusIcons {
+		width: 248px;
+		max-width: 248px;
+		gap: 3px;
+	}
+	#StatusIcons .state {
+		width: 24px;
+		height: 24px;
+	}
 }
+
+/* [v6.8.1] Safari Upper-Left Safe-Area Fix (clear landscape notch; Android untouched) */
+:host(.ro-safari) {
+	top: max(136px, calc(env(safe-area-inset-top, 0px) + 130px));
+	left: max(16px, calc(env(safe-area-inset-left, 0px) + 14px));
+}
+

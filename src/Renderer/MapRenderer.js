@@ -218,8 +218,9 @@ class MapRenderer {
 			Thread.hook('MAP_MODELS', afterFade(loadEvent(onModelsComplete)));
 			Thread.hook('MAP_ANIMATED_MODEL', afterFade(loadEvent(onAnimatedModelComplete)));
 
-			// Start Loading
-			MapRenderer._loadRequest = Thread.send('LOAD_MAP', filename, afterFade(loadStep(loadId, onMapComplete)));
+	// Start Loading
+	Thread.send('CLIENT_FILES_ALIAS', DB.mapalias);
+	MapRenderer._loadRequest = Thread.send('LOAD_MAP', filename, afterFade(loadStep(loadId, onMapComplete)));
 
 			Background.setLoading(() => {
 				// Cancelled while the loading screen was coming up

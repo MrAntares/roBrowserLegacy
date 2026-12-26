@@ -1,326 +1,851 @@
 :host {
-	top: 0px;
-	left: 0px;
+	position: fixed;
+	top: 0;
+	left: 0;
 	width: 100%;
 	height: 100%;
+	pointer-events: none;
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+	user-select: none;
+	-webkit-user-select: none;
+	box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
 }
 
 #NpcStore {
 	position: absolute;
-	top: 0px;
-	left: 0px;
+	inset: 0;
 	width: 100%;
 	height: 100%;
-}
-#NpcStore .titlebar {
-	width: 100%;
-	height: 17px;
-	background-color: white;
-	background-repeat: repeat-x;
-	border-radius: 3px 3px 0px 0px;
-	text-shadow: 1px 1px white;
-	font-size: 11px;
-	font-weight: bold;
-}
-#NpcStore .titlebar .text {
-	position: relative;
-	top: 2px;
-	left: 15px;
-	white-space: nowrap;
-}
-#NpcStore .footer {
-	width: 100%;
-	height: 27px;
-	background-repeat: repeat-x;
-	background-color: transparent;
-	position: relative;
-	border-radius: 0px 0px 3px 3px;
-}
-#NpcStore .resize {
-	position: absolute;
-	right: 1px;
-	bottom: 1px;
-	width: 13px;
-	height: 13px;
-}
-#NpcStore .btn {
-	width: 42px;
-	height: 20px;
-	margin: 0;
-}
-#NpcStore .selectall {
-	display: inline-block;
-	vertical-align: 2px;
-	width: 10px;
-	height: 10px;
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
-	cursor: pointer;
-}
-#NpcStore .ask_quantity {
-	padding-top: 7px;
-	padding-left: 20px;
+	pointer-events: none;
 }
 
-#NpcStore .container {
-	padding-left: 16px;
-	border-right: 1px solid #ccc;
-	background: white;
-	background-repeat: repeat-y;
-	padding-right: 2px;
-	padding-top: 5px;
-	padding-bottom: 5px;
-}
-#NpcStore .content {
-	overflow-y: auto;
-	overflow-x: hidden;
-	width: 100%;
-	height: 100%;
-	min-height: 65px;
-	background-color: transparent;
-	background-repeat: repeat-y;
-	background-attachment: local;
-}
-#NpcStore .content.contentAvailable {
-	background-repeat: repeat;
-	overflow-y: unset;
-}
-#NpcStore .content .item {
-	display: block;
-	position: relative;
-	height: 28px;
-	padding-top: 4px;
-}
-
-#NpcStore .content .item.expanded-barter {
-	padding-bottom: 30px !important;
-}
-
-#NpcStore .content .item.selected {
-	background-color: #346ae180;
-}
-#NpcStore .content .item.itemAvailable {
-	display: block;
-	float: left;
-	width: 28px;
-	position: relative;
-	height: 28px;
-	padding-top: 4px;
-}
-#NpcStore .content .item.itemAvailable.selected {
-	background-color: transparent;
-}
-
-#NpcStore .content .item .icon {
-	position: absolute;
-	top: 6px;
-	left: 4px;
-	width: 24px;
-	height: 24px;
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
-}
-#NpcStore .content .item .amount {
-	position: absolute;
-	white-space: nowrap;
-	top: 18px;
-	left: 18px;
-	text-align: left;
-	text-shadow: -1px -1px white;
-}
-#NpcStore .content .item .amountBuying {
-	position: absolute;
-	white-space: nowrap;
-	top: 13px;
-	left: 160px;
-	text-align: left;
-	text-shadow: -1px -1px white;
-	color: red;
-}
-#NpcStore .content .item .name {
-	position: absolute;
-	top: 13px;
-	left: 32px;
-	width: 115px;
-	white-space: nowrap;
-}
-#NpcStore .content .item .price {
-	position: absolute;
-	top: 13px;
-	right: 16px;
-	white-space: nowrap;
-	text-align: right;
-}
-#NpcStore .content .item .unity {
-	position: absolute;
-	top: 13px;
-	right: 2px;
-	width: 10px;
-}
-
-#NpcStore .footer .total,
-#NpcStore .footer .totalP,
-#NpcStore .footer .cashuser {
-	padding-left: 10px;
-	padding-top: 8px;
-}
-#NpcStore .footer .total,
-#NpcStore .footer .totalP,
-#NpcStore .footer .limitZeny {
-	padding-left: 10px;
-	padding-top: 8px;
-}
+/* Shared Frosted Dark-Glass Sub-Windows */
 #NpcStore .InputWindow,
 #NpcStore .OutputWindow,
 #NpcStore .AvailableItemsWindow,
 #NpcStore .PurchaseResult {
-	width: 280px;
 	position: absolute;
+	width: 344px;
+	max-width: calc(100vw - 20px);
 	z-index: 50;
 	pointer-events: auto;
-}
-#NpcStore .btn.buy,
-#NpcStore .btn.sell {
-	position: absolute;
-	top: 4px;
-	right: 62px;
-}
-#NpcStore .btn.ok {
-	position: absolute;
-	top: 4px;
-	right: 20px;
-}
-#NpcStore .btn.cancel {
-	position: absolute;
-	top: 4px;
-	right: 15px;
+	display: flex;
+	flex-direction: column;
+	border-radius: 14px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(232, 246, 255, 0.83) 100%);
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+	border: 1px solid rgba(14, 165, 233, 0.49);
+	box-shadow:
+		0 14px 36px rgba(8, 47, 73, 0.22),
+		inset 0 1px 0 rgba(255, 255, 255, 0.08);
+	overflow: hidden;
+	color: #082f49;
+	animation: npcStoreFadeIn 0.14s ease-out;
 }
 
-#NpcStore .content .item .nameOverlay {
-	position: relative;
-	display: none;
-	top: -17px;
-	left: 0px;
-	background-color: rgba(0, 0, 0, 0.6);
-	text-shadow: 1px 1px black;
-	color: white;
-	padding: 5px;
+/* Mobile 60 FPS fix: disable blur & resize handles on touchscreens */
+#NpcStore.is-mobile .InputWindow,
+#NpcStore.is-mobile .OutputWindow,
+#NpcStore.is-mobile .AvailableItemsWindow,
+#NpcStore.is-mobile .PurchaseResult {
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	background: linear-gradient(180deg, rgba(252, 254, 255, 0.84) 0%, rgba(252, 254, 255, 0.84) 100%);
+}
+
+#NpcStore.is-mobile .titlebar {
+	cursor: default;
+}
+
+#NpcStore.is-mobile .resize {
+	display: none !important;
+}
+
+@keyframes npcStoreFadeIn {
+	from {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+/* Titlebar */
+#NpcStore .titlebar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	width: 100%;
+	padding: 9px 10px 8px 12px;
+	background: rgba(240, 249, 255, 0.83);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.35);
+	cursor: move;
+}
+
+#NpcStore .title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	flex: 1;
+}
+
+#NpcStore .title-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #0284c7;
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.42);
+	flex-shrink: 0;
+}
+
+#NpcStore .titlebar .text {
+	font-size: 12.5px;
+	font-weight: 700;
+	letter-spacing: 0.3px;
+	color: #0369a1;
+	text-shadow:none;
 	white-space: nowrap;
-	font-size: 0.6rem;
-}
-#NpcStore .content .item:hover .nameOverlay {
-	display: table;
-}
-#NpcStore .content .item .nameOverlay {
-	display: none;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
-#NpcStore .content .item .currency_icon {
-	position: absolute;
-	top: 6px;
-	left: 200px;
+#NpcStore .titlebar .seller {
+	color: #0369a1;
+}
+
+#NpcStore .win-close {
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border-radius: 7px;
+	border: 1px solid rgba(248, 113, 113, 0.32);
+	background: rgba(239, 68, 68, 0.14);
+	color: #dc2626;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	flex-shrink: 0;
+	transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+#NpcStore .win-close:hover,
+#NpcStore .win-close:active {
+	background: rgba(239, 68, 68, 0.18);
+	border-color: rgba(248, 113, 113, 0.65);
+	color: #082f49;
+}
+
+/* Body & Scrollable List */
+#NpcStore .container {
+	padding: 8px 9px;
+	background: transparent;
+}
+
+#NpcStore .content {
+	width: 100%;
+	min-height: 88px;
+	overflow-y: auto;
+	overflow-x: hidden;
+	-webkit-overflow-scrolling: touch;
+	touch-action: pan-y;
+	padding: 5px;
+	border-radius: 10px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.28);
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(14, 165, 233, 0.50) transparent;
+}
+
+#NpcStore .content::-webkit-scrollbar {
+	width: 5px;
+}
+
+#NpcStore .content::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+#NpcStore .content::-webkit-scrollbar-thumb {
+	background: rgba(14, 165, 233, 0.26);
+	border-radius: 999px;
+}
+
+#NpcStore .OutputWindow .content:empty::after {
+	content: 'Tap items on the left to add them';
+	display: block;
+	padding: 28px 10px;
+	text-align: center;
+	font-size: 11.5px;
+	color: #3b6380;
+}
+
+#NpcStore .InputWindow .content:empty::after {
+	content: 'No items available';
+	display: block;
+	padding: 36px 10px;
+	text-align: center;
+	font-size: 11.5px;
+	color: #3b6380;
+}
+
+/* Available Items Grid (Buying Store) */
+#NpcStore .content.contentAvailable {
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-content: flex-start;
+	gap: 6px;
+	overflow-y: auto;
+}
+
+/* Standard Item Row */
+#NpcStore .content .item {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	min-height: 40px;
+	padding: 4px 6px;
+	border-radius: 8px;
+	border: 1px solid rgba(14, 165, 233, 0.28);
+	background: rgba(240, 249, 255, 0.83);
+	color: #082f49;
+	cursor: pointer;
+	flex-shrink: 0;
+	transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+#NpcStore .content .item:hover {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(14, 165, 233, 0.60);
+}
+
+#NpcStore .content .item:active {
+	background: rgba(14, 165, 233, 0.18);
+}
+
+#NpcStore .content .item.selected {
+	background: linear-gradient(135deg, rgba(14, 165, 233, 0.22) 0%, rgba(180, 138, 44, 0.16) 100%);
+	border-color: rgba(14, 165, 233, 0.87);
+}
+
+/* Icon Slot */
+#NpcStore .content .item .icon-slot {
+	position: relative;
+	width: 30px;
+	height: 30px;
+	border-radius: 7px;
+	background: rgba(252, 254, 255, 0.84);
+	border: 1px solid rgba(14, 165, 233, 0.43);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
+#NpcStore .content .item .icon {
 	width: 24px;
 	height: 24px;
 	border: none;
 	background-color: transparent;
 	background-repeat: no-repeat;
+	background-position: center;
+	background-size: contain;
+	image-rendering: pixelated;
+	pointer-events: none;
 }
-#NpcStore .content .item .currency_amount {
+
+#NpcStore .content .item .amount {
 	position: absolute;
-	white-space: nowrap;
-	top: 18px;
-	right: 13px;
-	text-align: left;
-	text-shadow: -1px -1px white;
+	right: 2px;
+	bottom: 0;
+	font-size: 9.5px;
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+	color: #0369a1;
+	text-shadow:none;
+	pointer-events: none;
+	line-height: 1.1;
 }
-#NpcStore .content .item .currency_nameOverlay {
+
+#NpcStore .content .item .amount:empty {
+	display: none;
+}
+
+#NpcStore .content .item .amount.amountBuying {
+	position: static;
+	padding: 2px 6px;
+	border-radius: 999px;
+	background: rgba(239, 68, 68, 0.16);
+	border: 1px solid rgba(248, 113, 113, 0.34);
+	color: #dc2626;
+	font-size: 10px;
+	font-weight: 700;
+	text-shadow:none;
+	flex-shrink: 0;
+}
+
+#NpcStore .content .item .item-meta {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+}
+
+#NpcStore .content .item .name {
+	flex: 1;
+	min-width: 0;
+	font-size: 11.5px;
+	font-weight: 600;
+	color: #082f49;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#NpcStore .content .item.selected .name {
+	color: #0369a1;
+}
+
+#NpcStore .content .item .price-wrap {
+	display: flex;
+	align-items: baseline;
+	gap: 2px;
+	flex-shrink: 0;
+}
+
+#NpcStore .content .item .price-wrap.price-sub {
+	justify-content: flex-start;
+}
+
+#NpcStore .content .item .price-wrap.price-sub .price {
+	font-size: 10px;
+	color: #0c4a6e;
+	font-weight: 600;
+}
+
+#NpcStore .content .item .price-wrap.price-sub .unity {
+	font-size: 9.5px;
+}
+
+#NpcStore .content .item .price {
+	font-size: 11px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: #0369a1;
+	white-space: nowrap;
+	text-align: right;
+}
+
+#NpcStore .content .item .unity {
+	font-size: 10px;
+	font-weight: 700;
+	color: #0369a1;
+	flex-shrink: 0;
+}
+
+/* =========================================================================
+ * One-Tap Row Actions & Inline Cart Stepper Buttons
+ * ========================================================================= */
+#NpcStore .row-actions,
+#NpcStore .cart-controls {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	flex-shrink: 0;
+}
+
+#NpcStore .row-mini-btn,
+#NpcStore .row-pill-btn,
+#NpcStore .cart-btn-qty {
+	appearance: none;
+	-webkit-appearance: none;
+	height: 26px;
+	border-radius: 6px;
+	font-family: inherit;
+	font-weight: 800;
+	line-height: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	padding: 0;
+	touch-action: manipulation;
+	transition: background-color 0.1s ease, border-color 0.1s ease, transform 0.08s ease;
+}
+
+#NpcStore .row-mini-btn:active,
+#NpcStore .row-pill-btn:active,
+#NpcStore .cart-btn-qty:active {
+	transform: scale(0.92);
+}
+
+#NpcStore .row-mini-btn {
+	width: 26px;
+	font-size: 14px;
+	background: rgba(14, 165, 233, 0.22);
+	border: 1px solid rgba(14, 165, 233, 0.73);
+	color: #0369a1;
+}
+
+#NpcStore .row-mini-btn:hover {
+	background: rgba(14, 165, 233, 0.26);
+	border-color: #38bdf8;
+}
+
+#NpcStore .row-pill-btn {
+	padding: 0 7px;
+	font-size: 10px;
+	letter-spacing: 0.2px;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.48);
+	color: #082f49;
+}
+
+#NpcStore .row-pill-btn:hover {
+	border-color: rgba(14, 165, 233, 0.80);
+	color: #0369a1;
+}
+
+#NpcStore .cart-btn-minus {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(14, 165, 233, 0.47);
+	color: #082f49;
+}
+
+#NpcStore .cart-btn-qty {
+	min-width: 30px;
+	padding: 0 6px;
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.60);
+	color: #0369a1;
+}
+
+#NpcStore .cart-btn-remove {
+	width: 24px;
+	font-size: 11px;
+	background: rgba(239, 68, 68, 0.16);
+	border-color: rgba(248, 113, 113, 0.42);
+	color: #dc2626;
+}
+
+#NpcStore .cart-btn-remove:hover {
+	background: rgba(239, 68, 68, 0.45);
+	color: #082f49;
+}
+
+/* Available Item Grid Tile (Buying Store) */
+#NpcStore .content .item.itemAvailable {
+	width: 44px;
+	height: 44px;
+	min-height: 44px;
+	padding: 0;
+	justify-content: center;
+	gap: 0;
+	border-radius: 9px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.43);
+}
+
+#NpcStore .content .item.itemAvailable .icon-slot {
+	width: 100%;
+	height: 100%;
+	border: none;
+	background: transparent;
+}
+
+#NpcStore .content .item.itemAvailable.selected {
+	border-color: #0ea5e9;
+	background: rgba(14, 165, 233, 0.18);
+}
+
+/* Barter Market Single Currency */
+#NpcStore .content .item .barter-cost {
 	position: relative;
-	display: none;
-	top: -17px;
-	left: 0px;
-	background-color: rgba(0, 0, 0, 0.6);
-	text-shadow: 1px 1px black;
-	color: white;
-	padding: 5px;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 6px 2px 4px;
+	border-radius: 7px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.43);
+	flex-shrink: 0;
+}
+
+#NpcStore .content .item .currency_icon {
+	width: 22px;
+	height: 22px;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: contain;
+	image-rendering: pixelated;
+	flex-shrink: 0;
+}
+
+#NpcStore .content .item .currency_amount {
+	font-size: 11px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: #0369a1;
 	white-space: nowrap;
-	font-size: 0.6rem;
 }
-#NpcStore .content .item:hover .currency_nameOverlay {
-	display: table;
+
+/* Extended Barter Market Row */
+#NpcStore .content .item.expanded-barter {
+	flex-direction: column;
+	align-items: stretch;
+	gap: 6px;
+	padding: 7px 9px;
+	height: auto;
+	min-height: 76px;
 }
-#NpcStore .content .item .currency_nameOverlay {
-	display: none;
+
+#NpcStore .expanded-barter-top {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+}
+
+#NpcStore .expanded-barter-bottom {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding-top: 5px;
+	border-top: 1px solid rgba(14, 165, 233, 0.28);
 }
 
 #NpcStore .currency_section {
 	display: flex;
-	height: 25px;
-	position: relative;
-	left: 30px;
-	width: 200px;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+	flex: 1;
+	min-width: 0;
 }
+
 #NpcStore .currency_slot {
-	width: 24px;
-	padding-right: 15px;
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 }
+
 #NpcStore .expanded_currency_holder {
-	height: 27px;
+	position: relative;
 	width: 30px;
-	position: relative;
+	height: 30px;
+	border-radius: 7px;
+	background: rgba(252, 254, 255, 0.84);
+	border: 1px solid rgba(14, 165, 233, 0.43);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
 }
+
 #NpcStore .expanded_currency_icon {
-	height: 24px;
 	width: 24px;
-	position: relative;
-	left: 5px;
+	height: 24px;
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: contain;
+	image-rendering: pixelated;
 }
+
 #NpcStore .expanded_currency_amount {
-	position: relative;
-	white-space: nowrap;
-	top: -10px;
-	left: 15px;
-	text-align: left;
-	text-shadow: -1px -1px white;
-}
-#NpcStore .expanded_currency_refinelvl {
-	position: relative;
-	white-space: nowrap;
-	top: -43px;
-	left: 12px;
-	text-align: left;
-	color: white;
-	font-weight: 850;
-	-webkit-text-stroke: 1px red;
-}
-#NpcStore .expanded_price {
-	position: relative;
-	top: -10px;
-	left: 215px;
-	white-space: nowrap;
-	text-align: right;
-	width: 80px;
-}
-#NpcStore .content .item .expanded_currency_nameOverlay {
-	position: relative;
-	visibility: hidden;
-	opacity: 0;
-	top: -17px;
-	left: 0px;
-	background-color: rgba(0, 0, 0, 0.6);
-	text-shadow: 1px 1px black;
-	color: white;
-	padding: 5px;
-	white-space: nowrap;
-	font-size: 0.6rem;
-	transition:
-		opacity 0.2s ease-in-out,
-		visibility 0.2s ease-in-out;
+	position: absolute;
+	right: 2px;
+	bottom: 0;
+	font-size: 9.5px;
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+	color: #0369a1;
+	text-shadow:none;
 	pointer-events: none;
-	z-index: 10;
 }
-#NpcStore .content .item:hover .expanded_currency_nameOverlay {
-	visibility: visible;
-	opacity: 1;
+
+#NpcStore .expanded_currency_refinelvl {
+	position: absolute;
+	top: -3px;
+	left: 1px;
+	font-size: 9px;
+	font-weight: 800;
+	color: #0284c7;
+	text-shadow:none;
+	pointer-events: none;
+}
+
+#NpcStore .expanded_price {
+	font-size: 11.5px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: #0369a1;
+	white-space: nowrap;
+	flex-shrink: 0;
+}
+
+/* Hover Tooltips inside Item Rows */
+#NpcStore .content .item .nameOverlay,
+#NpcStore .content .item .currency_nameOverlay,
+#NpcStore .content .item .expanded_currency_nameOverlay {
+	position: absolute;
+	bottom: calc(100% + 4px);
+	left: 8px;
+	display: none;
+	z-index: 90;
+	padding: 4px 8px;
+	border-radius: 7px;
+	background: rgba(8, 47, 73, 0.52);
+	border: 1px solid rgba(14, 165, 233, 0.60);
+	box-shadow: 0 6px 16px rgba(8, 47, 73, 0.22);
+	color: #0369a1;
+	font-size: 10.5px;
+	font-weight: 600;
+	line-height: 1.35;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+#NpcStore:not(.is-mobile) .content .item:hover .nameOverlay,
+#NpcStore:not(.is-mobile) .content .item:hover .currency_nameOverlay,
+#NpcStore:not(.is-mobile) .content .item:hover .expanded_currency_nameOverlay {
+	display: block;
+}
+
+/* Footer */
+#NpcStore .footer {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-height: 44px;
+	padding: 8px 12px 9px 12px;
+	background: rgba(240, 249, 255, 0.83);
+	border-top: 1px solid rgba(14, 165, 233, 0.35);
+}
+
+#NpcStore:not(.is-mobile) .footer {
+	padding-right: 24px;
+}
+
+#NpcStore .footer-info,
+#NpcStore .footer-totals {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	min-width: 0;
+	flex: 1;
+}
+
+#NpcStore .footer .total,
+#NpcStore .footer .totalP,
+#NpcStore .footer .cashuser,
+#NpcStore .footer .limitZeny {
+	font-size: 11.5px;
+	font-weight: 600;
+	color: #0c4a6e;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#NpcStore .footer .total .result,
+#NpcStore .footer .totalP .resultP,
+#NpcStore .footer .cashpoints {
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+	color: #0369a1;
+}
+
+#NpcStore .footer .unity {
+	color: #0369a1;
+	font-weight: 700;
+}
+
+#NpcStore .footer .buyer {
+	color: #0284c7;
+	font-weight: 700;
+}
+
+#NpcStore .footer-hint {
+	font-size: 11px;
+	color: #3b6380;
+}
+
+/* Quick Quantity Toggle Checkbox (Sell mode) */
+#NpcStore .ask_quantity {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	cursor: pointer;
+}
+
+#NpcStore .ask-label {
+	font-size: 11.5px;
+	font-weight: 600;
+	color: #0c4a6e;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#NpcStore .selectall {
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	border-radius: 5px;
+	border: 1px solid rgba(14, 165, 233, 0.54);
+	background: rgba(240, 249, 255, 0.83);
+	cursor: pointer;
+	flex-shrink: 0;
+	position: relative;
+	transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+#NpcStore .selectall.is-checked {
+	background: rgba(14, 165, 233, 0.26);
+	border-color: #0ea5e9;
+}
+
+#NpcStore .selectall.is-checked::after {
+	content: '';
+	position: absolute;
+	left: 5px;
+	top: 2px;
+	width: 5px;
+	height: 9px;
+	border: solid #fef3c7;
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+}
+
+/* Footer Action Buttons */
+#NpcStore .footer-actions {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-shrink: 0;
+}
+
+#NpcStore .btn {
+	min-width: 64px;
+	height: 32px;
+	padding: 0 12px;
+	border-radius: 8px;
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.2px;
+	cursor: pointer;
+	touch-action: manipulation;
+	transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+
+#NpcStore .btn:active {
+	transform: scale(0.95);
+}
+
+#NpcStore .btn-gold {
+	border: 1px solid rgba(14, 165, 233, 0.80);
+	background: linear-gradient(135deg, rgba(14, 165, 233, 0.26) 0%, rgba(180, 138, 44, 0.26) 100%);
+	color: #0369a1;
+}
+
+#NpcStore .btn-gold:hover {
+	background: linear-gradient(135deg, rgba(14, 165, 233, 0.26) 0%, rgba(180, 138, 44, 0.36) 100%);
+	border-color: #0ea5e9;
+	color: #082f49;
+}
+
+#NpcStore .btn-muted {
+	border: 1px solid rgba(14, 165, 233, 0.38);
+	background: rgba(240, 249, 255, 0.83);
+	color: #0c4a6e;
+}
+
+#NpcStore .btn-muted:hover {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(203, 213, 225, 0.46);
+	color: #082f49;
+}
+
+/* Resize Handle */
+#NpcStore .resize {
+	position: absolute;
+	right: 3px;
+	bottom: 3px;
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	border: none;
+	border-radius: 5px;
+	background: transparent;
+	color: rgba(3, 105, 161, 0.75);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: ns-resize;
+}
+
+#NpcStore .resize:hover {
+	color: #0369a1;
+	background: rgba(14, 165, 233, 0.14);
+}
+
+@media (max-width: 640px) {
+	#NpcStore .row-mini-btn {
+		width: 28px;
+		height: 28px;
+	}
+
+	#NpcStore .row-pill-btn,
+	#NpcStore .cart-btn-qty {
+		height: 28px;
+	}
+
+	#NpcStore .btn {
+		height: 34px;
+		padding: 0 11px;
+	}
+}
+
+/* MobileRAGNAPH Light-Blue & White Mobile Readability Boost */
+.titlebar {
+	min-height: 36px !important;
+	background: linear-gradient(180deg, rgba(224, 242, 254, 0.88) 0%, rgba(219, 238, 254, 0.86) 100%) !important;
+	border-bottom: 1.5px solid #bae6fd !important;
+}
+.titlebar .text,
+.titlebar .title {
+	font-size: 13.5px !important;
+	font-weight: 800 !important;
+	color: #082f49 !important;
+	text-shadow: none !important;
+}
+.titlebar .close,
+.titlebar .mini,
+.titlebar .close-btn {
+	min-width: 28px !important;
+	min-height: 28px !important;
 }

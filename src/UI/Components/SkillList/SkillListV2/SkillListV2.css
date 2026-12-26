@@ -3,109 +3,364 @@
 	left: 100px;
 }
 
+/* 1. Main Wrapper - Transparent Dark Glass (matches InventoryV3) */
 #SkillListV2 {
 	position: absolute;
-	border-radius: 5px;
-	background: white;
+	background-color: rgba(224, 242, 254, 0.82) !important;
+	background-image: none !important;
+	border: 1px solid rgba(14, 165, 233, 0.34);
+	border-radius: 14px;
+	box-shadow: 0 8px 24px rgba(8, 47, 73, 0.15);
+	color: #082f49;
+	font-family: 'Inter', 'Segoe UI', sans-serif;
+	font-size: 11px;
 	line-height: 18px;
 	letter-spacing: 0px;
-	border: 1px solid #c1c6c2;
-}
-#SkillListV2 .border {
-	border: 1px solid #c1c6c2;
-	margin: 1px;
-	border-radius: 5px;
+	overflow: visible;
+	box-sizing: border-box;
+	user-select: none;
 }
 
-#SkillListV2 .titlebar {
-	height: 18px;
-	background-color: white;
-	background-repeat: repeat-x;
-	background-position: 0 -1px;
-	border-radius: 3px 3px 0px 0px;
+#SkillListV2 .border {
+	border: none;
+	margin: 0;
+	border-radius: 14px;
 }
-#SkillListV2 .titlebar .base {
-	width: 11px;
-	height: 11px;
+
+/* Hide legacy BMP background strips */
+#SkillListV2 ui-image {
+	display: none !important;
+}
+
+/* 2. Dark-Glass Titlebar */
+#SkillListV2 .titlebar {
+	height: 32px;
+	background: rgba(224, 242, 254, 0.82) !important;
+	background-image: none !important;
+	border-bottom: 1px solid rgba(14, 165, 233, 0.28);
+	border-radius: 13px 13px 0 0;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 10px;
+	cursor: grab;
+	touch-action: none;
+	box-sizing: border-box;
+}
+#SkillListV2 .titlebar:active {
+	cursor: grabbing;
+}
+
+#SkillListV2 .titlebar .left {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	float: none;
+	height: auto;
+}
+
+#SkillListV2 .titlebar .right {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	margin: 0;
+	float: none;
+	font-size: 10.5px;
+	font-weight: 700;
+	color: rgba(8, 47, 73, 0.78);
+}
+
+#SkillListV2 .titlebar .clear {
+	display: none;
+}
+
+#SkillListV2 .titlebar .text {
+	text-shadow:none;
+	white-space: nowrap;
+	font-size: 12px;
+	font-weight: 800;
+	color: #0369a1;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+	width: auto;
+	height: auto;
+}
+
+/* Hide legacy left icon button */
+#SkillListV2 .titlebar .left .base {
+	display: none;
+}
+
+/* Titlebar Mini & Close Buttons */
+#SkillListV2 .titlebar .right .base {
+	appearance: none;
+	width: 21px;
+	height: 21px;
+	background: rgba(240, 249, 255, 0.83) !important;
+	background-image: none !important;
+	border: 1px solid rgba(14, 165, 233, 0.34);
+	border-radius: 6px;
+	color: #082f49;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	position: relative;
+	transition: all 0.15s ease;
+}
+#SkillListV2 .titlebar .right .base.mini::after {
+	content: '−';
+	font-size: 13px;
+	font-weight: 800;
+	line-height: 1;
+}
+#SkillListV2 .titlebar .right .base.close::after {
+	content: '×';
+	font-size: 14px;
+	font-weight: 800;
+	line-height: 1;
+}
+#SkillListV2 .titlebar .right .base:hover {
+	background: #0284c7 !important;
+	border-color: #38bdf8;
+	color: #ffffff;
+}
+#SkillListV2 .titlebar .right .base.close:hover {
+	background: #ef4444 !important;
+	border-color: #f87171;
+	color: #ffffff;
+}
+
+/* Custom Dark-Glass Checkbox for View Skill Info */
+#SkillListV2 .view_skill_info {
+	appearance: none;
+	-webkit-appearance: none;
+	width: 15px;
+	height: 15px;
+	margin: 0 2px 0 0;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.42);
+	border-radius: 4px;
+	cursor: pointer;
+	position: relative;
+	vertical-align: middle;
+	transition: all 0.15s ease;
+}
+#SkillListV2 .view_skill_info:hover {
+	border-color: #0ea5e9;
+}
+#SkillListV2 .view_skill_info:checked {
+	background: rgba(14, 165, 233, 0.25);
+	border-color: #0ea5e9;
+	box-shadow: 0 0 6px rgba(14, 165, 233, 0.35);
+}
+#SkillListV2 .view_skill_info:checked::after {
+	content: '✓';
+	position: absolute;
+	top: -1px;
+	left: 2.5px;
+	color: #0369a1;
+	font-size: 11px;
+	font-weight: 900;
+	line-height: 1.2;
+}
+
+/* 3. Content Areas (Mini List & Big Tree) */
+#SkillListV2 .content {
+	position: relative;
+	padding: 6px;
+	border-top: none;
+	box-sizing: border-box;
+}
+
+/* Card-Styled Rows in Mini List */
+#SkillListV2 .content table {
+	width: 100%;
+	border: none;
+	border-collapse: separate;
+	border-spacing: 0 4px;
+	padding: 2px 4px;
+	box-sizing: border-box;
+}
+
+#SkillListV2 .content table tr {
+	background: rgba(224, 242, 254, 0.82);
+	transition: background 0.15s ease;
+}
+#SkillListV2 .content table tr:hover {
+	background: rgba(224, 242, 254, 0.82);
+}
+
+#SkillListV2 .content td {
+	padding: 3px 0;
+	border-top: 1px solid rgba(14, 165, 233, 0.26);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.26);
+}
+#SkillListV2 .content table tr td:first-child {
+	border-left: 1px solid rgba(14, 165, 233, 0.26);
+	border-radius: 8px 0 0 8px;
+}
+#SkillListV2 .content table tr td:last-child {
+	border-right: 1px solid rgba(14, 165, 233, 0.26);
+	border-radius: 0 8px 8px 0;
+	padding-right: 6px;
+}
+#SkillListV2 .content table tr:hover td {
+	border-color: rgba(14, 165, 233, 0.55);
+}
+
+#SkillListV2 .content .name {
+	padding: 0;
+}
+
+#SkillListV2 .content .icon {
+	padding-left: 6px;
+}
+
+#SkillListV2 .content .levelupcontainer {
+	padding: 0 4px;
+	width: 24px;
+}
+
+#SkillListV2 .content div.name {
+	line-height: 13px;
+	white-space: nowrap;
+	padding-left: 6px;
+	width: 120px;
+	padding-top: 3px;
+	height: 28px;
+	font-weight: 700;
+	color: #082f49;
+	text-shadow:none;
+}
+
+#SkillListV2 .disabled .icon,
+#SkillListV2 .disabled .name {
+	opacity: 0.42;
+}
+#SkillListV2 .disabled .consume,
+#SkillListV2 .disabled .level {
+	display: none;
+}
+
+#SkillListV2 .levelup {
+	border: 0;
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	background-repeat: no-repeat;
+	background-color: transparent;
+	cursor: pointer;
+	transition: transform 0.12s ease, filter 0.12s ease;
+}
+#SkillListV2 .levelup:hover {
+	transform: scale(1.1);
+	filter: drop-shadow(0 0 4px rgba(229, 195, 101, 0.65));
+}
+
+#SkillListV2 td.type {
+	vertical-align: bottom;
+	font-size: 10px;
+	color: rgba(8, 47, 73, 0.68);
+	font-weight: 600;
+}
+
+#SkillListV2 .currentDown,
+#SkillListV2 .currentUp {
+	width: 12px;
+	height: 12px;
 	border: none;
 	background-color: transparent;
 	background-repeat: no-repeat;
 	vertical-align: middle;
-}
-#SkillListV2 .titlebar .text {
-	text-shadow: 1px 1px white;
-	vertical-align: -2px;
-	white-space: nowrap;
-	/* chrome bug */
-	display: inline-block;
-	width: 60px;
-	height: 13px;
-	font-size: 11px;
-	font-weight: bold;
+	cursor: pointer;
 }
 
-#SkillListV2 .titlebar .left {
-	margin-left: 3px;
-	float: left;
-	height: 18px;
+#SkillListV2 .selected.disabled .selectable {
+	background-color: rgba(186, 230, 253, 0.25);
+	border-radius: 6px;
 }
-#SkillListV2 .titlebar .right {
-	float: right;
-	margin-right: 3px;
-}
-#SkillListV2 .titlebar .clear {
-	clear: both;
+#SkillListV2 .selected.passive .selectable,
+#SkillListV2 .selected.active .selectable {
+	background-color: rgba(14, 165, 233, 0.22);
+	border-radius: 6px;
 }
 
-#SkillListV2 .content {
-	position: relative;
-	padding: 5px;
-	border-top: 1px solid #c6c6c6;
-	width: 270px;
-	height: 200px;
-}
-#SkillListV2 .content table {
-	border: none;
-	border-spacing: 0px;
-	padding-top: 5px;
-}
-#SkillListV2 .content td,
-#SkillListV2 .content .name {
-	padding: 0px;
-}
-
-/* Mini Tab*/
-#SkillListV2 .tabs-mini {
+/* 4. Vertical Side Tabs (Unified Dark-Glass Gold Active State) */
+#SkillListV2 .tabs-mini,
+#SkillListV2 .tabs {
 	position: relative;
 }
 #SkillListV2 .tabs-mini::before,
-#SkillListV2 .tabs-mini::after {
+#SkillListV2 .tabs-mini::after,
+#SkillListV2 .tabs::before,
+#SkillListV2 .tabs::after {
 	content: '';
 	display: table;
 }
-#SkillListV2 .tabs-mini::after {
+#SkillListV2 .tabs-mini::after,
+#SkillListV2 .tabs::after {
 	clear: both;
 }
-#SkillListV2 .tab-switch-mini {
+
+#SkillListV2 .tab-switch-mini,
+#SkillListV2 .tab-switch {
 	display: none;
 }
-#SkillListV2 .tab-label-mini {
+
+#SkillListV2 .tab-label-mini,
+#SkillListV2 .tab-label {
 	writing-mode: vertical-lr;
 	text-orientation: upright;
-	left: -23px;
-	width: 18px;
+	left: -24px;
+	width: 22px;
+	padding: 6px 0;
 	position: relative;
-	margin: -3px 0;
-	border: 1px solid #c1c6c2;
-	background: #fff;
-	border-radius: 5px 0 0 5px;
+	margin: 2px 0;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.30);
+	border-right: none;
+	border-radius: 7px 0 0 7px;
+	color: rgba(8, 47, 73, 0.72);
+	font-size: 10px;
+	font-weight: 700;
+	text-align: center;
 	cursor: pointer;
+	transition: all 0.15s ease;
 }
+
+#SkillListV2 .tab-label-mini:hover,
+#SkillListV2 .tab-label:hover {
+	background: rgba(240, 249, 255, 0.83);
+	color: #082f49;
+}
+
+#SkillListV2 .tab-switch-mini:checked + .tab-label-mini,
+#SkillListV2 .tab-switch:checked + .tab-label {
+	width: 24px;
+	left: -26px;
+	background: rgba(240, 249, 255, 0.83);
+	border-color: rgba(14, 165, 233, 0.70);
+	border-right: none;
+	color: #0369a1;
+	font-weight: 800;
+	z-index: 5;
+	box-shadow: -2px 2px 10px rgba(8, 47, 73, 0.13), inset 0 0 6px rgba(14, 165, 233, 0.25);
+}
+
+/* Recessed Inner Scroll Containers (matches InventoryV3 .container) */
 #SkillListV2 .tab-content-mini {
 	overflow-y: auto;
 	overflow-x: hidden;
+	overscroll-behavior: contain;
+	-webkit-overflow-scrolling: touch;
 	width: 100%;
 	height: 100%;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.26);
+	border-radius: 10px;
+	box-sizing: border-box;
 	position: absolute;
 	z-index: 1;
 	left: 0;
@@ -113,210 +368,281 @@
 	right: 0;
 	bottom: 0;
 	opacity: 0;
-}
-#SkillListV2 .tab-switch-mini:checked + .tab-label-mini {
-	width: 20px;
-	left: -25px;
-	z-index: 1;
-}
-#SkillListV2 .tab-switch-mini:checked + label + .tab-content-mini {
-	z-index: 2;
-	opacity: 1;
-}
-
-#SkillListV2 .levelup {
-	border: 0;
-	width: 24px;
-	height: 24px;
-	padding: 0;
-	background-repeat: no-repeat;
-	background-color: transparent;
-}
-#SkillListV2 td.type {
-	vertical-align: bottom;
-}
-
-#SkillListV2 .content .icon {
-	padding-left: 15px;
-}
-#SkillListV2 .content .levelupcontainer {
-	padding-left: 5px;
-	padding-right: 5px;
-	width: 24px;
-}
-#SkillListV2 .content div.name {
-	line-height: 12px;
-	white-space: nowrap;
-	padding-left: 5px;
-	white-space: nowrap;
-	width: 120px;
-	padding-top: 4px;
-	height: 28px;
-}
-#SkillListV2 .disabled .icon,
-#SkillListV2 .disabled .name {
-	opacity: 0.5;
-}
-#SkillListV2 .disabled .consume,
-#SkillListV2 .disabled .level {
-	display: none;
-}
-#SkillListV2 .currentDown,
-#SkillListV2 .currentUp {
-	width: 11px;
-	height: 11px;
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
-	vertical-align: middle;
-}
-
-#SkillListV2 .selected.disabled .selectable {
-	background-color: #b5b5b5;
-}
-#SkillListV2 .selected.passive .selectable {
-	background-color: #73d5ee;
-}
-/*#SkillListV2 .selected.active .selectable { background-color:#739cee;}*/
-
-#SkillListV2 .footer {
-	width: 100%;
-	height: 27px;
-	background-repeat: repeat-x;
-	background-color: transparent;
-	position: relative;
-}
-#SkillListV2 .footer .text {
-	padding-top: 7px;
-	margin-left: 10px;
-}
-#SkillListV2 .footer .btn {
-	position: absolute;
-	top: 5px;
-	border: 0;
-	width: 42px;
-	height: 20px;
-	background-repeat: no-repeat;
-	background-color: transparent;
-	display: none;
-}
-#SkillListV2 .footer .apply {
-	right: 70px;
-}
-#SkillListV2 .footer .reset {
-	right: 20px;
-}
-#SkillListV2 .footer .extend {
-	position: absolute;
-	right: 0px;
-	bottom: 1px;
-	width: 13px;
-	height: 13px;
-	border: none;
-	background-repeat: no-repeat;
-	background-color: transparent;
-}
-
-#lvlup_job {
-	z-index: 51;
-	position: absolute;
-	right: 0px;
-	bottom: 0px;
-	width: 43px;
-	height: 43px;
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(14, 165, 233, 0.65) transparent;
 }
 
 #SkillListV2 .tab-content {
 	overflow-y: auto;
-	padding: 5px;
-	border-top: 1px solid #c6c6c6;
-	width: calc(100% - 12px);
-	height: 375px;
-}
-
-/* skill tree with tabs */
-#SkillListV2 .skillCol .name,
-#SkillListV2 .skillCol .selectable {
-	position: relative;
-	text-align: center;
-	display: block;
-	width: 70px;
-	left: -23px;
-}
-#SkillListV2 .skillCol .skill {
-	position: relative;
-	top: -16px;
-}
-#SkillListV2 .skillRow {
-	display: flex;
-	padding-left: 40px;
-}
-#SkillListV2 .skillCol {
-	position: relative;
-	margin: 15px 17px;
-	border: 1px dashed #c0c0c0ff;
-	border-radius: 5px;
-	width: 28px;
-	height: 28px;
-	text-align: center;
-	white-space: nowrap;
-}
-#SkillListV2 .tabs {
-	position: relative;
-}
-#SkillListV2 .tabs::before,
-#SkillListV2 .tabs::after {
-	content: '';
-	display: table;
-}
-#SkillListV2 .tabs::after {
-	clear: both;
-}
-#SkillListV2 .tab-switch {
-	display: none;
-}
-#SkillListV2 .tab-label {
-	writing-mode: vertical-lr;
-	text-orientation: upright;
-	left: -23px;
-	width: 18px;
-	position: relative;
-	margin: -3px 0;
-	border: 1px solid #c1c6c2;
-	background: #fff;
-	border-radius: 5px 0 0 5px;
-	cursor: pointer;
-}
-#SkillListV2 .tab-content {
+	overscroll-behavior: contain;
+	-webkit-overflow-scrolling: touch;
+	padding: 8px 6px;
+	width: 100%;
+	height: 368px;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.26);
+	border-radius: 10px;
+	box-sizing: border-box;
 	position: absolute;
 	z-index: 1;
 	left: 0;
 	top: 0;
 	opacity: 0;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(14, 165, 233, 0.65) transparent;
 }
-#SkillListV2 .tab-switch:checked + .tab-label {
-	width: 20px;
-	left: -25px;
-	z-index: 1;
+
+#SkillListV2 .tab-content-mini::-webkit-scrollbar,
+#SkillListV2 .tab-content::-webkit-scrollbar {
+	width: 5px !important;
 }
+#SkillListV2 .tab-content-mini::-webkit-scrollbar-track,
+#SkillListV2 .tab-content-mini::-webkit-scrollbar-button,
+#SkillListV2 .tab-content::-webkit-scrollbar-track,
+#SkillListV2 .tab-content::-webkit-scrollbar-button {
+	display: none !important;
+	background: transparent !important;
+}
+#SkillListV2 .tab-content-mini::-webkit-scrollbar-thumb,
+#SkillListV2 .tab-content::-webkit-scrollbar-thumb {
+	background: rgba(14, 165, 233, 0.26) !important;
+	border-radius: 3px;
+}
+
+#SkillListV2 .tab-switch-mini:checked + label + .tab-content-mini,
 #SkillListV2 .tab-switch:checked + label + .tab-content {
 	z-index: 2;
 	opacity: 1;
 }
+
+/* 5. Skill Tree Grid Slots (matches InventoryV3 .item slots) */
+#SkillListV2 .skillRow {
+	display: flex;
+	padding-left: 34px;
+}
+
+#SkillListV2 .skillCol {
+	position: relative;
+	margin: 15px 17px;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.30);
+	border-radius: 8px;
+	width: 28px;
+	height: 28px;
+	text-align: center;
+	white-space: nowrap;
+	box-shadow: inset 0 1px 2px rgba(8, 47, 73, 0.13);
+	transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+#SkillListV2 .skillCol:hover {
+	border-color: #0ea5e9;
+	background: rgba(224, 242, 254, 0.82);
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.35);
+}
+
+#SkillListV2 .skillCol .name,
+#SkillListV2 .skillCol .selectable {
+	position: relative;
+	text-align: center;
+	display: block;
+	width: 72px;
+	left: -23px;
+	font-size: 9.5px;
+	font-weight: 700;
+	color: #082f49;
+	text-shadow:none;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#SkillListV2 .skillCol .skill {
+	position: relative;
+	top: -16px;
+}
+
 #SkillListV2 .needleSkill {
-	background: pink !important;
+	background: rgba(239, 68, 68, 0.18) !important;
+	border-color: #f87171 !important;
+	box-shadow: 0 0 8px rgba(239, 68, 68, 0.35);
 }
+
 #SkillListV2 .upgradable {
-	background: #c0cdff;
+	background: rgba(14, 165, 233, 0.18);
+	border-color: #0ea5e9;
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.35);
 }
+
+/* Counter Badge (matches InventoryV3 .amount) */
 #SkillListV2 .counterSkill {
 	position: absolute;
-	left: 28px;
-	top: 18px;
-	color: #fff;
-	-webkit-text-stroke: 0.6px #2f2f2f;
-	font-weight: 1000;
+	left: 20px;
+	top: 16px;
+	background: rgba(252, 254, 255, 0.84);
+	border: 1px solid rgba(14, 165, 233, 0.70);
+	border-radius: 4px;
+	padding: 0 4px;
+	color: #0369a1;
+	font-size: 9px;
+	font-weight: 800;
+	line-height: 1.3;
+	-webkit-text-stroke: 0;
+	z-index: 5;
+}
+
+/* 6. Dark-Glass Footer (matches InventoryV3 .modern-footer) */
+#SkillListV2 .footer {
+	width: 100%;
+	height: 32px;
+	background: rgba(224, 242, 254, 0.82) !important;
+	background-image: none !important;
+	border-top: 1px solid rgba(14, 165, 233, 0.28);
+	border-radius: 0 0 13px 13px;
+	position: relative;
+	display: flex;
+	align-items: center;
+	padding: 0 10px;
+	box-sizing: border-box;
+}
+
+#SkillListV2 .footer .text {
+	padding: 0;
+	margin: 0;
+	font-size: 11px;
+	font-weight: 700;
+	color: rgba(8, 47, 73, 0.72);
+}
+
+#SkillListV2 .footer .skpoints_count {
+	color: #0369a1;
+	font-weight: 800;
+}
+
+#SkillListV2 .footer .btn {
+	appearance: none;
+	position: absolute;
+	top: 4px;
+	height: 23px;
+	width: 52px;
+	background-image: none !important;
+	border-radius: 6px;
+	cursor: pointer;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	line-height: 21px;
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 800;
+	transition: all 0.15s ease;
+}
+
+#SkillListV2 .footer .apply {
+	right: 80px;
+	background: rgba(14, 165, 233, 0.24) !important;
+	border: 1px solid #0ea5e9;
+	color: #0369a1;
+}
+#SkillListV2 .footer .apply::after {
+	content: 'Apply';
+}
+#SkillListV2 .footer .apply:hover {
+	background: #0284c7 !important;
+	border-color: #38bdf8;
+	color: #ffffff;
+}
+
+#SkillListV2 .footer .reset {
+	right: 22px;
+	background: rgba(239, 68, 68, 0.18) !important;
+	border: 1px solid rgba(248, 113, 113, 0.45);
+	color: #dc2626;
+}
+#SkillListV2 .footer .reset::after {
+	content: 'Reset';
+}
+#SkillListV2 .footer .reset:hover {
+	background: #ef4444 !important;
+	color: #ffffff;
+	border-color: #f87171;
+}
+
+#SkillListV2 .footer .extend {
+	appearance: none;
+	position: absolute;
+	right: 4px;
+	bottom: 4px;
+	width: 16px;
+	height: 16px;
+	border: none;
+	background: transparent !important;
+	background-image: none !important;
+	color: rgba(8, 47, 73, 0.62);
+	cursor: se-resize;
+	touch-action: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+#SkillListV2 .footer .extend::after {
+	content: '⇲';
+	font-size: 13px;
+	font-weight: 800;
+}
+#SkillListV2 .footer .extend:hover {
+	color: #0369a1;
+}
+
+/* 7. Floating Job Level Up Button */
+#lvlup_job {
+	z-index: 51;
+	position: absolute;
+	right: 0px;
+	bottom: 0px;
+	width: 40px;
+	height: 40px;
+	background: rgba(252, 254, 255, 0.84) !important;
+	background-image: none !important;
+	border: 2px solid #0ea5e9;
+	border-radius: 50%;
+	box-shadow: 0 4px 14px rgba(14, 165, 233, 0.42);
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: all 0.15s ease;
+}
+#lvlup_job:hover {
+	background: #0284c7 !important;
+}
+#lvlup_job::after {
+	content: 'JOB!';
+	color: #0369a1;
+	font-size: 10px;
+	font-weight: 900;
+	letter-spacing: 0.3px;
+}
+#lvlup_job:hover::after {
+	color: #1e293b;
+}
+
+/* MobileRAGNAPH Light-Blue & White Mobile Readability Boost */
+.titlebar {
+	min-height: 36px !important;
+	background: linear-gradient(180deg, rgba(224, 242, 254, 0.88) 0%, rgba(219, 238, 254, 0.86) 100%) !important;
+	border-bottom: 1.5px solid #bae6fd !important;
+}
+.titlebar .text,
+.titlebar .title {
+	font-size: 13.5px !important;
+	font-weight: 800 !important;
+	color: #082f49 !important;
+	text-shadow: none !important;
+}
+.titlebar .close,
+.titlebar .mini,
+.titlebar .close-btn {
+	min-width: 28px !important;
+	min-height: 28px !important;
 }

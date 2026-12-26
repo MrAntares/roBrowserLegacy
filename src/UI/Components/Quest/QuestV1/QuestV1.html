@@ -1,27 +1,23 @@
 <div id="QuestV1">
 	<div class="titlebar">
 		<div class="header">
-			<div class="corner left" data-background="basic_interface/titlebar_left.bmp"></div>
-			<div class="center" data-background="basic_interface/titlebar_mid.bmp"></div>
-			<div class="corner right" data-background="basic_interface/titlebar_right.bmp"></div>
-			<ui-text class="title" msgid="1317"></ui-text>
-			<ui-button
-				class="btn-left"
-				bg="basic_interface/sys_base_off.bmp"
-				hover="basic_interface/sys_base_on.bmp"
-			></ui-button>
-			<ui-button
-				class="btn-right"
-				bg="basic_interface/sys_close_off.bmp"
-				hover="basic_interface/sys_close_on.bmp"
-			></ui-button>
+			<div class="title-wrap">
+				<button class="btn-left" type="button" tabindex="-1" aria-hidden="true"></button>
+				<ui-text class="title" msgid="1317">Quest List</ui-text>
+			</div>
+			<button class="btn-right" type="button" aria-label="Close">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+					<path d="M18 6L6 18M6 6l12 12" />
+				</svg>
+			</button>
 		</div>
+
 		<div class="content">
 			<div class="quest-left-panel">
 				<ul class="quest-menu">
-					<li id="active" class="quest-menu-item"></li>
-					<li id="inactive" class="quest-menu-item"></li>
-					<li id="all" class="quest-menu-item"></li>
+					<li id="active" class="quest-menu-item is-selected">Active</li>
+					<li id="inactive" class="quest-menu-item">Inactive</li>
+					<li id="all" class="quest-menu-item">All</li>
 				</ul>
 			</div>
 			<div class="quest-right-panel">
@@ -30,18 +26,11 @@
 				<ul id="all-quest-list" class="quest-list"></ul>
 			</div>
 		</div>
+
 		<div class="footer">
-			<div class="corner left" data-background="basic_interface/btnbar_left2.bmp"></div>
-			<div class="center" data-background="basic_interface/btnbar_mid2.bmp"></div>
-			<div class="corner right" data-background="basic_interface/btnbar_right2.bmp"></div>
 			<div class="btns">
-				<ui-button class="btn view" bg="btn_view.bmp" hover="btn_view_a.bmp" down="btn_view_b.bmp"></ui-button>
-				<ui-button
-					class="btn close"
-					bg="btn_close.bmp"
-					hover="btn_close_a.bmp"
-					down="btn_close_b.bmp"
-				></ui-button>
+				<button class="btn close" type="button">Close</button>
+				<button class="btn view" type="button">View Details</button>
 			</div>
 		</div>
 	</div>

@@ -30,6 +30,30 @@
 
 import Configs from 'Core/Configs.js';
 
+const _pluginModules = import.meta.glob(['./**/*.js', './**/*.mjs', '!./PluginManager.js']);
+
+function loadPluginModule(pluginPath) {
+	const cleaned = String(pluginPath).replace(/^\.?\//, '');
+	const candidates =
+		cleaned.endsWith('.js') || cleaned.endsWith('.mjs')
+			? [`./${cleaned}`]
+			: [`./${cleaned}.js`, `./${cleaned}.mjs`];
+
+	for (const key of candidates) {
+		if (_pluginModules[key]) {
+			return _pluginModules[key]();
+		}
+	}
+
+	console.warn(
+		'[PluginManager] Plugin not found in bundle:',
+		candidates[0],
+		'| Bundled plugins:',
+		Object.keys(_pluginModules)
+	);
+	return import(/* @vite-ignore */ candidates[0]);
+}
+
 /**
  * Plugin namespace
  */
@@ -78,23 +102,16 @@ Plugins.init = function init(context) {
 		}
 	}
 
-	const _count = paths.length;
-
-	// Dynamic plugin loading in ESM
+	// Dynamic plugin loading in ESM (bundled via Vite glob)
 	paths.forEach((pluginPath, i) => {
-		// Ensure .js extension for native ES module resolution (Vite resolves it automatically)
-		let resolvedPath = pluginPath;
-		if (!resolvedPath.endsWith('.js') && !resolvedPath.endsWith('.mjs')) {
-			resolvedPath += '.js';
-		}
-		import(/* @vite-ignore */ resolvedPath)
+		loadPluginModule(pluginPath)
 			.then(module => {
 				const plugin = module.default || module;
 				if (typeof plugin === 'function') {
 					if (plugin(params[i])) {
 						console.log('[PluginManager] Initialized plugin: ' + pluginPath);
 					} else {
-						console.error('[PluginManager] Failed to intialize plugin: ' + pluginPath);
+						console.error('[PluginManager] Failed to initialize plugin: ' + pluginPath);
 					}
 				}
 			})

@@ -1,115 +1,247 @@
 :host {
-	width: 280px;
-	height: 145px;
-	top: 50%;
-	left: 50%;
+	position: fixed;
+	width: 332px;
+	height: auto;
+	top: 220px;
+	left: 220px;
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+	user-select: none;
+	-webkit-user-select: none;
+	box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
 }
 
 #Bank {
-	position: absolute;
-	width: 280px;
+	position: relative;
+	width: 332px;
+	max-width: calc(100vw - 20px);
+	border-radius: 14px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(232, 246, 255, 0.83) 100%);
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+	border: 1px solid rgba(14, 165, 233, 0.43);
+	box-shadow:
+		0 14px 36px rgba(8, 47, 73, 0.20),
+		inset 0 1px 0 rgba(255, 255, 255, 0.08);
+	overflow: hidden;
+	color: #082f49;
+	animation: bankFadeIn 0.14s ease-out;
 }
 
-#Bank .clear {
-	clear: both;
+@keyframes bankFadeIn {
+	from {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
 }
 
+/* Header */
 #Bank .titlebar {
-	width: 280px;
-	height: 17px;
-	background-color: white;
-	background-repeat: repeat-x;
-	border-radius: 3px 3px 0px 0px;
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 11px 12px 10px 14px;
+	background: rgba(224, 242, 254, 0.82);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.35);
+	cursor: move;
 }
-#Bank .titlebar .base {
-	width: 11px;
-	height: 11px;
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
-	vertical-align: middle;
+
+#Bank .title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
 }
+
+#Bank .title-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #0284c7;
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.42);
+	flex-shrink: 0;
+}
+
 #Bank .titlebar .text {
-	text-shadow: 1px 1px white;
-	vertical-align: -2px;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.4px;
+	color: #0369a1;
+	text-shadow:none;
 	white-space: nowrap;
-	/* chrome bug */
-	display: inline-block;
-	width: 32px;
+}
+
+#Bank .titlebar .base.close {
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border-radius: 7px;
+	border: 1px solid rgba(248, 113, 113, 0.3);
+	background: rgba(239, 68, 68, 0.12);
+	color: #dc2626;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+#Bank .titlebar .base.close svg {
+	width: 13px;
 	height: 13px;
-	font-size: 11px;
-	font-weight: bold;
 }
 
-#Bank .titlebar .left {
-	margin-left: 3px;
-	float: left;
-}
-#Bank .titlebar .right {
-	float: right;
-	margin-right: 3px;
-}
-#Bank .titlebar .clear {
-	clear: both;
+#Bank .titlebar .base.close:hover {
+	background: rgba(239, 68, 68, 0.18);
+	border-color: rgba(248, 113, 113, 0.6);
+	color: #082f49;
 }
 
+#Bank .titlebar .base.close:active {
+	transform: scale(0.92);
+}
+
+/* Main Container */
 #Bank .container {
-	display: inline-block;
-	width: 280px;
-	height: 130px;
-	border-spacing: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 11px;
+	width: 100%;
+	padding: 13px 14px 14px;
 }
 
+/* Balance Section */
 #Bank .uppercontainer {
-	position: relative;
-	height: 53px;
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
 }
 
-#Bank .inbanktitle {
-	height: 15px;
-	position: relative;
-	width: 50px;
-	left: 30px;
-	top: 10px;
+#Bank .balance-card {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 9px 11px;
+	border-radius: 10px;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.28);
 }
 
+#Bank .balance-card.balance-bank {
+	border-color: rgba(14, 165, 233, 0.43);
+	background: rgba(14, 165, 233, 0.14);
+}
+
+#Bank .inbanktitle,
 #Bank .onhandtitle {
-	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	font-size: 11.5px;
+	font-weight: 600;
+	color: #0c4a6e;
+	white-space: nowrap;
+}
+
+#Bank .balance-icon {
+	width: 15px;
 	height: 15px;
-	width: 55px;
-	left: 28px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #0369a1;
+	flex-shrink: 0;
+}
+
+#Bank .balance-hand .balance-icon {
+	color: #0284c7;
+}
+
+#Bank .balance-icon svg {
+	width: 15px;
+	height: 15px;
+}
+
+#Bank .currency {
+	font-size: 13.5px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 #Bank .inbank.currency {
-	position: relative;
-	left: 80px;
-	top: -5px;
-	width: 100px;
-	text-align: right;
+	color: #0369a1;
 }
 
 #Bank .onhand.currency {
-	position: relative;
-	left: 80px;
-	top: -15px;
-	width: 100px;
-	text-align: right;
+	color: #0369a1;
 }
 
+/* Controls Section */
 #Bank .midcontainer {
-	position: relative;
-	height: 58px;
+	display: flex;
+	flex-direction: column;
+	gap: 9px;
+}
+
+/* Amount Input & Steppers */
+#Bank .input-row {
+	display: flex;
+	align-items: stretch;
+	gap: 7px;
+}
+
+#Bank .input-wrap {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	height: 36px;
+	padding: 0 9px 0 11px;
+	border-radius: 9px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.40);
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#Bank .input-wrap:focus-within {
+	border-color: rgba(14, 165, 233, 0.88);
+	box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.18);
 }
 
 #Bank input.depo.no-spinners {
-	position: relative;
-	left: 75px;
-	top: 20px;
-	width: 100px;
-	height: 10px;
-	background-color: #f7f7f7;
-	border-style: solid;
-	border: 1px;
+	width: 100%;
+	min-width: 0;
+	height: 100%;
+	border: none;
+	outline: none;
+	background: transparent;
+	color: #082f49;
+	font-family: inherit;
+	font-size: 13px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+	padding-right: 6px;
+}
+
+#Bank input.depo.no-spinners::placeholder {
+	color: #3b6380;
+	font-weight: 500;
+	font-size: 12px;
 }
 
 #Bank .no-spinners::-webkit-inner-spin-button,
@@ -118,114 +250,250 @@
 	margin: 0;
 }
 
-#Bank .plus {
-	position: relative;
-	height: 10px;
-	width: 18px;
-	border: 0px;
-	left: 70px;
-	top: 10px;
+#Bank .clear-input {
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	margin-right: 4px;
+	border: none;
+	border-radius: 50%;
+	background: rgba(186, 230, 253, 0.25);
+	color: #3b6380;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	flex-shrink: 0;
+	transition: background 0.14s ease, color 0.14s ease;
 }
+
+#Bank .input-wrap:has(.depo:placeholder-shown) .clear-input {
+	display: none;
+}
+
+#Bank .clear-input svg {
+	width: 11px;
+	height: 11px;
+}
+
+#Bank .clear-input:hover {
+	background: rgba(239, 68, 68, 0.18);
+	color: #dc2626;
+}
+
+#Bank .input-unit {
+	font-size: 12px;
+	font-weight: 700;
+	color: #0369a1;
+	flex-shrink: 0;
+}
+
+#Bank .stepper-group {
+	display: flex;
+	gap: 5px;
+	flex-shrink: 0;
+}
+
+#Bank .plus,
 #Bank .minus {
 	position: relative;
-	height: 10px;
-	width: 18px;
-	border: 0px;
-	left: 49px;
-	top: 20px;
+	width: 34px;
+	height: 36px;
+	padding: 0;
+	border-radius: 9px;
+	border: 1px solid rgba(14, 165, 233, 0.36);
+	background: rgba(240, 249, 255, 0.83);
+	color: #082f49;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
 }
 
-#Bank .deposit {
-	position: relative;
-	height: 20px;
-	width: 42px;
-	border: 0px;
-	left: 60px;
-	top: 5px;
+#Bank .plus svg,
+#Bank .minus svg {
+	width: 14px;
+	height: 14px;
 }
 
-#Bank .withdraw {
-	position: relative;
-	height: 20px;
-	width: 42px;
-	border: 0px;
-	left: 15px;
-	top: 30px;
+#Bank .plus:hover,
+#Bank .minus:hover {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(14, 165, 233, 0.75);
+	color: #0369a1;
 }
 
-#Bank .errorupdate {
-	position: absolute;
-	height: 15px;
-	width: 150px;
-	border: 0px;
-	left: 15px;
-	top: 42px;
-	text-align: center;
-	color: red;
+#Bank .plus:active,
+#Bank .minus:active {
+	transform: scale(0.94);
 }
 
+/* Quick Amount Chips */
 #Bank .lowercontainer {
-	position: relative;
-	height: 19px;
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 6px;
 }
 
-#Bank .max {
-	position: relative;
-	width: 46px;
-	height: 16px;
-	border: 0px;
-	left: 40px;
-	background-repeat: no-repeat;
-	background-color: transparent;
+#Bank .chip-btn {
+	height: 29px;
+	padding: 0 4px;
+	border-radius: 8px;
+	border: 1px solid rgba(14, 165, 233, 0.34);
+	background: rgba(224, 242, 254, 0.82);
+	color: #0c4a6e;
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.2px;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
 }
 
-#Bank .tenmil {
-	position: relative;
-	width: 46px;
-	height: 16px;
-	border: 0px;
-	left: 40px;
-	background-repeat: no-repeat;
-	background-color: transparent;
+#Bank .chip-btn:hover {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(14, 165, 233, 0.70);
+	color: #082f49;
 }
 
-#Bank .onemil {
-	position: relative;
-	width: 46px;
-	height: 16px;
-	border: 0px;
-	left: 40px;
-	background-repeat: no-repeat;
-	background-color: transparent;
+#Bank .chip-btn:active {
+	transform: scale(0.95);
 }
 
-#Bank .hundtsn {
-	position: relative;
-	width: 46px;
-	height: 16px;
-	border: 0px;
-	left: 40px;
-	background-repeat: no-repeat;
-	background-color: transparent;
+#Bank .chip-btn.chip-gold {
+	background: rgba(14, 165, 233, 0.16);
+	border-color: rgba(14, 165, 233, 0.67);
+	color: #0369a1;
 }
 
+#Bank .chip-btn.chip-gold:hover {
+	background: rgba(14, 165, 233, 0.26);
+	border-color: #0ea5e9;
+}
+
+/* Deposit / Withdraw Actions */
+#Bank .action-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+	margin-top: 2px;
+}
+
+#Bank .action-btn {
+	height: 36px;
+	padding: 0 12px;
+	border-radius: 9px;
+	font-family: inherit;
+	font-size: 12.5px;
+	font-weight: 700;
+	letter-spacing: 0.25px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	cursor: pointer;
+	transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+#Bank .action-btn svg {
+	width: 15px;
+	height: 15px;
+	flex-shrink: 0;
+	display: block;
+}
+
+#Bank .action-btn .btn-label {
+	display: inline-block;
+	line-height: 1;
+}
+
+#Bank .action-btn:active {
+	transform: scale(0.97);
+}
+
+#Bank .action-btn.btn-gold {
+	background: linear-gradient(135deg, rgba(14, 165, 233, 0.26) 0%, rgba(180, 138, 44, 0.24) 100%);
+	border: 1px solid rgba(14, 165, 233, 0.77);
+	color: #0369a1;
+}
+
+#Bank .action-btn.btn-gold:hover {
+	background: linear-gradient(135deg, rgba(14, 165, 233, 0.26) 0%, rgba(180, 138, 44, 0.34) 100%);
+	border-color: #0ea5e9;
+	color: #082f49;
+}
+
+#Bank .action-btn.btn-primary {
+	background: rgba(56, 189, 248, 0.16);
+	border: 1px solid rgba(56, 189, 248, 0.42);
+	color: #0369a1 !important;
+}
+
+#Bank .action-btn.btn-primary:hover {
+	background: rgba(56, 189, 248, 0.28);
+	border-color: rgba(125, 211, 252, 0.78);
+	color: #082f49 !important;
+}
+
+/* Error Banner (auto-hidden when empty) */
+#Bank .errorupdate {
+	padding: 7px 10px;
+	border-radius: 8px;
+	background: rgba(239, 68, 68, 0.16);
+	border: 1px solid rgba(248, 113, 113, 0.38);
+	color: #dc2626;
+	font-size: 11.5px;
+	font-weight: 600;
+	text-align: center;
+	line-height: 1.35;
+	word-break: break-word;
+}
+
+#Bank .errorupdate:empty {
+	display: none;
+}
+
+/* Stepper Tooltips */
 #Bank .buttons .name {
 	position: absolute;
-	top: -20px;
-	left: 0px;
+	bottom: calc(100% + 6px);
+	left: 50%;
+	transform: translateX(-50%);
 	visibility: hidden;
 	opacity: 0;
-	z-index: 1;
-	background-color: rgba(0, 0, 0, 0.6);
-	text-shadow: 1px 1px black;
-	color: white;
-	padding: 5px;
+	z-index: 10;
+	background: #f0f9ff;
+	border: 1px solid rgba(14, 165, 233, 0.50);
+	border-radius: 6px;
+	color: #082f49;
+	padding: 3px 7px;
 	white-space: nowrap;
-	font-size: 0.6rem;
-	pointer-events: none; /* This will make the span not clickable */
+	font-size: 10.5px;
+	font-weight: 600;
+	pointer-events: none;
+	transition: opacity 0.14s ease;
 }
 
 #Bank .buttons:hover .name {
 	visibility: visible;
 	opacity: 1;
+}
+
+/* Mobile Responsive */
+@media (max-width: 540px) {
+	:host,
+	#Bank {
+		width: min(332px, calc(100vw - 20px));
+	}
+
+	#Bank .chip-btn {
+		height: 33px;
+		font-size: 11.5px;
+	}
+
+	#Bank .action-btn {
+		height: 40px;
+	}
 }

@@ -1,423 +1,587 @@
 :host {
-	position: absolute;
-}
-
-#PartyFriends .titlebar {
-	width: 100%;
-	height: 17px;
-	background-color: white;
-	background-repeat: repeat-x;
-	border-radius: 3px 3px 0px 0px;
-}
-
-#PartyFriends .titlebar .base {
-	width: 11px;
-	height: 11px;
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
-	vertical-align: middle;
-}
-
-#PartyFriends .titlebar .party,
-#PartyFriends .titlebar .friend {
-	text-shadow: 1px 1px white;
-	vertical-align: -2px;
-	white-space: nowrap;
-	/* chrome bug */
-	display: inline-block;
-	width: 32px;
-	height: 13px;
-}
-
-#PartyFriends .titlebar .left {
-	margin-left: 3px;
-	float: left;
-}
-
-#PartyFriends .titlebar .right {
-	float: right;
-	margin-right: 3px;
-}
-
-#PartyFriends .titlebar .clear {
-	clear: both;
-}
-
-#PartyFriends .content {
-	height: 120px;
-	width: 240px;
-	background-color: white;
-	overflow-x: hidden;
-	overflow-y: auto;
-}
-
-#PartyFriends .clear {
-	clear: both;
-}
-
-/* Friend list */
-#PartyFriends .node {
-	padding: 1px 1px 1px 18px;
-	background-repeat: no-repeat;
-	background-color: transparent;
-	cursor: pointer;
-}
-
-#PartyFriends .content .friend .node .name {
-	color: #102550;
-	white-space: nowrap;
-}
-
-#PartyFriends .content .friend .node .selection {
-	background-color: #739cef;
-}
-
-#PartyFriends .content .party,
-#PartyFriends .content .friend {
-	padding: 4px;
-}
-
-#PartyFriends .content .party .node {
-	white-space: nowrap;
-	color: #007b7b;
-	position: relative;
-	height: 30px;
-}
-
-#PartyFriends .content .party .node.leader {
-	font-weight: bold;
-	color: #08317b;
-}
-
-#PartyFriends .content .party .node.online .life,
-#PartyFriends .content .party .node.online .hp,
-#PartyFriends .content .party .node.online .map {
-	display: initial;
-}
-
-#PartyFriends .content .party .node .life,
-#PartyFriends .content .party .node .hp,
-#PartyFriends .content .party .node .map {
-	display: none;
-}
-
-#PartyFriends .content .party .life {
-	position: absolute;
-	left: 20px;
-	top: 22px;
-}
-
-#PartyFriends .content .party .hp {
-	position: absolute;
-	top: 19px;
-	left: 86px;
-	color: black;
-	font-weight: normal;
-	font-size: 10px;
-}
-
-#PartyFriends .content .party.info-v2 {
-	padding: 0;
-}
-
-#PartyFriends .content .party.info-v2 .node {
-	height: 38px;
-	padding: 3px 5px;
-	position: relative;
-	background: #ffffff;
-	display: flex;
-	align-items: center;
+	position: fixed;
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+	user-select: none;
+	-webkit-user-select: none;
 	box-sizing: border-box;
 }
 
-#PartyFriends .content .party.info-v2 .node.detached {
-	background: #deefff;
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
 }
 
-#PartyFriends .content .party.info-v2 .node .row1,
-#PartyFriends .content .party.info-v2 .node .row2 {
-	display: flex;
-	align-items: center;
-	width: 100%;
-}
-
-#PartyFriends .content .party.info-v2 .node .row2 {
-	margin-top: 2px;
-}
-
-#PartyFriends .content .party.info-v2 .node .row1 span,
-#PartyFriends .content .party.info-v2 .node .row2 * {
-	position: static !important;
-	display: inline-block !important;
-	float: none !important;
-	font-weight: bold;
-}
-
-#PartyFriends .content .party.info-v2 .node .job-icon-container {
-	position: relative !important;
-	width: 24px;
-	height: 24px;
-	min-width: 24px;
-	margin-right: 8px;
-	background: #f8f8f8;
-	border: 1px solid #ccc;
-	display: flex;
-	/* Centering children */
-	justify-content: center;
-	align-items: center;
-}
-
-#PartyFriends .content .party.info-v2 .node .job-icon-container .job-icon {
-	width: 24px;
-	height: 24px;
-	background-repeat: no-repeat;
-	background-position: center;
-	position: absolute !important;
-	top: 0;
-	left: 0;
-	z-index: 5;
-}
-
-#PartyFriends .content .party.info-v2 .node .job-icon-container .job-icon-frame {
-	position: absolute !important;
-	top: -2px;
-	left: -2px;
-	width: 28px;
-	height: 28px;
-	background-repeat: no-repeat;
-	z-index: 10;
-	pointer-events: none;
-}
-
-#PartyFriends .content .party.info-v2 .node .job-icon-container .crown {
-	position: absolute !important;
-	top: -14px;
-	left: 50%;
-	transform: translateX(-50%);
-	width: 25px;
-	height: 25px;
-	background-repeat: no-repeat;
-	background-position: center;
-	display: none;
-	z-index: 20;
-	pointer-events: none;
-}
-
-.drag-ghost {
-	pointer-events: none;
+#PartyFriends {
+	width: 326px;
+	max-width: calc(100vw - 16px);
+	border-radius: 14px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(232, 246, 255, 0.83) 100%);
+	border: 1px solid rgba(14, 165, 233, 0.49);
+	box-shadow:
+		0 14px 36px rgba(8, 47, 73, 0.21),
+		inset 0 1px 0 rgba(255, 255, 255, 0.06);
+	color: #082f49;
 	overflow: hidden;
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
 }
 
-#PartyFriends .content .party.info-v2 .node:hover {
-	background: #739cef;
+/* Header */
+#PartyFriends .titlebar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 10px 12px 9px 14px;
+	background: rgba(240, 249, 255, 0.83);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.35);
+	cursor: move;
+	touch-action: none;
 }
 
-#PartyFriends .content .party.info-v2 .node .info-container {
+#PartyFriends .pf-title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
 	flex: 1;
 }
 
-#PartyFriends .content .party.info-v2 .node .row1 {
-	height: 18px;
-	display: flex;
-	align-items: center;
-	width: 100%;
+#PartyFriends .pf-title-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #0284c7;
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.42);
+	flex-shrink: 0;
 }
 
-#PartyFriends .content .party.info-v2 .node .row2 {
-	height: 12px;
-	width: 100%;
+#PartyFriends .pf-title-text {
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.3px;
+	color: #0369a1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#PartyFriends .partyname,
+#PartyFriends .pf-header-sub {
+	color: #0c4a6e;
+	font-weight: 600;
+	font-size: 11.5px;
+	margin-left: 4px;
+}
+
+#PartyFriends .pf-header-actions {
+	display: flex;
+	align-items: center;
 	gap: 5px;
+	flex-shrink: 0;
 }
 
-#PartyFriends .content .party.info-v2 .node.leader .crown {
-	display: block;
-}
-
-#PartyFriends .content .party.info-v2 .node .level {
-	font-size: 11px;
-	color: #e37522;
-	font-weight: bold;
-	margin-right: 5px;
-	white-space: nowrap;
-}
-
-#PartyFriends .content .party.info-v2 .node .name {
-	font-weight: normal;
-	color: #333;
-	margin-right: 5px;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	max-width: 100px;
-}
-
-#PartyFriends .content .party.info-v2 .node .map {
-	font-size: 10px;
-	color: #777;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	max-width: 80px;
-}
-
-#PartyFriends .content .party.info-v2 .node .hp-bar-container {
-	min-width: 75px;
-	width: 75px;
-	height: 5px;
-	/* Thinner */
-	background: #333;
-	border: 1px solid #111;
-	overflow: hidden;
-	margin-right: 5px;
-	position: relative !important;
-	display: inline-block !important;
-}
-
-#PartyFriends .content .party.info-v2 .node .life {
-	display: block !important;
-	height: 5px !important;
-	width: 75px !important;
-	position: static !important;
-}
-
-#PartyFriends .content .party.info-v2 .node .hp {
-	font-size: 10px;
-	color: #666;
-	display: inline-block !important;
-	vertical-align: middle;
-	margin-right: 5px;
-	white-space: nowrap;
-}
-
-#PartyFriends .content .party.info-v2 .node .status-icon {
-	width: 26px;
-	min-width: 26px;
-	height: 12px;
-	background-repeat: no-repeat;
-	display: block !important;
-	position: absolute !important;
-	right: 20px;
-}
-
-#PartyFriends .footer .member-count-container {
-	position: absolute;
-	right: 13px;
-	bottom: 1px;
-	height: 19px;
-	width: 156px;
-	display: flex;
+#PartyFriends .pf-icon-btn {
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border-radius: 7px;
+	border: 1px solid rgba(14, 165, 233, 0.37);
+	background: rgba(224, 242, 254, 0.82);
+	color: #0c4a6e;
+	display: inline-flex;
 	align-items: center;
-	justify-content: flex-end;
-	pointer-events: none;
-	z-index: 100;
+	justify-content: center;
+	cursor: pointer;
+	transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.08s ease;
 }
 
-#PartyFriends .footer .member-count-container .footer-label {
-	color: #333;
-	font-size: 10px;
-	white-space: nowrap;
-	margin-right: 10px;
-}
-
-#PartyFriends .footer .member-count-container .count-box {
-	position: relative;
-	width: 48px;
-	height: 19px;
-	display: block !important;
-	background-repeat: no-repeat;
-	background-position: center;
-}
-
-#PartyFriends .footer .member-count-container .count-box .inner-count {
-	position: absolute !important;
-	left: 0 !important;
-	top: 0 !important;
-	width: 44px !important;
-	/* Centered in the gold box part */
-	height: 19px !important;
-	line-height: 20px !important;
-	text-align: center !important;
-	color: #ffffff !important;
-	/* Pure White */
-	font-weight: bold !important;
-	font-size: 10px !important;
-	margin: 0 !important;
-	padding: 0 !important;
-	display: block !important;
-}
-
-#PartyFriends .content .node .selection {
-	background-color: #739cef;
-}
-
-#PartyFriends .navigation {
-	width: 100%;
-	height: 20px;
-	background-repeat: repeat-x;
-	background-color: transparent;
-}
-
-#PartyFriends .navigation button,
-#PartyFriends .navigation ui-button {
-	float: left;
-	border: none;
-	background: none;
-	width: 26px;
-	height: 20px;
-	position: relative;
-}
-
-#PartyFriends .navigation button .overlay,
-#PartyFriends .navigation ui-button .overlay {
-	position: absolute;
-	display: none;
-	top: -20px;
-	white-space: nowrap;
-	z-index: 900;
-	height: 13px;
-	padding: 5px;
-	background: rgba(0, 0, 0, 0.7);
-	color: white;
-	text-shadow: 1px 1px black;
-}
-
-#PartyFriends .navigation button:hover .overlay,
-#PartyFriends .navigation ui-button:hover .overlay {
-	display: block;
-}
-
-#PartyFriends .footer {
-	border-radius: 0px 0px 3px 3px;
-	width: 100%;
-	height: 21px;
-	background-repeat: repeat-x;
-	background-color: transparent;
-	position: relative;
-}
-
-#PartyFriends .footer .party,
-#PartyFriends .footer .friend {
-	padding-left: 5px;
-	padding-top: 3px;
-}
-
-#PartyFriends .footer .switchtab {
-	height: 15px;
-	border: none;
-	background-repeat: no-repeat;
-	background-color: transparent;
-	background-position: 0px 0px;
-	padding-left: 15px;
-}
-
-#PartyFriends .footer .resize {
-	position: absolute;
-	right: 0px;
-	bottom: 1px;
+#PartyFriends .pf-icon-btn svg {
 	width: 13px;
 	height: 13px;
-	border: none;
+	pointer-events: none;
+}
+
+#PartyFriends .pf-icon-btn:hover {
+	border-color: rgba(14, 165, 233, 0.80);
+	color: #082f49;
+}
+
+#PartyFriends .pf-icon-btn.lock.on {
+	background: rgba(14, 165, 233, 0.20);
+	border-color: rgba(14, 165, 233, 0.80);
+	color: #0369a1;
+}
+
+#PartyFriends .pf-close-btn {
+	border-color: rgba(248, 113, 113, 0.32);
+	background: rgba(239, 68, 68, 0.12);
+	color: #dc2626;
+}
+
+#PartyFriends .pf-close-btn:hover {
+	background: rgba(239, 68, 68, 0.18);
+	border-color: rgba(248, 113, 113, 0.65);
+	color: #082f49;
+}
+
+/* Segmented Tabs */
+#PartyFriends .pf-tabs {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 6px;
+	padding: 8px 10px 6px;
+	background: rgba(224, 242, 254, 0.82);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.28);
+}
+
+#PartyFriends .pf-tab {
+	height: 30px;
+	border-radius: 8px;
+	border: 1px solid rgba(14, 165, 233, 0.32);
+	background: rgba(224, 242, 254, 0.82);
+	color: #3b6380;
+	font-family: inherit;
+	font-size: 11.5px;
+	font-weight: 700;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	cursor: pointer;
+	transition: all 0.14s ease;
+}
+
+#PartyFriends .pf-tab.is-active {
+	background: rgba(14, 165, 233, 0.18);
+	border-color: rgba(14, 165, 233, 0.77);
+	color: #0369a1;
+}
+
+#PartyFriends .pf-tab-badge {
+	font-size: 10px;
+	font-weight: 700;
+	padding: 1px 6px;
+	border-radius: 999px;
+	background: rgba(240, 249, 255, 0.83);
+	color: #0369a1;
+	border: 1px solid rgba(14, 165, 233, 0.45);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Scrollable Member / Friend List */
+#PartyFriends .content {
+	width: 100%;
+	min-height: 150px;
+	max-height: 290px;
+	overflow-y: auto;
+	overflow-x: hidden;
+	padding: 8px;
+	background: transparent;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(14, 165, 233, 0.50) transparent;
+}
+
+#PartyFriends .content::-webkit-scrollbar {
+	width: 5px;
+}
+
+#PartyFriends .content::-webkit-scrollbar-thumb {
+	background: rgba(14, 165, 233, 0.26);
+	border-radius: 999px;
+}
+
+#PartyFriends .content .party.info-v2,
+#PartyFriends .content .friend {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+#PartyFriends .pf-empty {
+	display: none;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	min-height: 120px;
+	padding: 16px;
+	font-size: 11.5px;
+	color: #3b6380;
+}
+
+/* Party Member Card */
+#PartyFriends .content .party.info-v2 .node {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	padding: 7px 8px;
+	border-radius: 10px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.30);
+	border-left: 3px solid rgba(14, 165, 233, 0.55);
+	cursor: pointer;
+	transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+#PartyFriends .content .party.info-v2 .node.online {
+	border-left-color: #22c55e;
+}
+
+#PartyFriends .content .party.info-v2 .node.leader {
+	border-left-color: #e5c365;
+}
+
+#PartyFriends .content .party.info-v2 .node.detached {
+	border-color: rgba(56, 189, 248, 0.55);
+	background: rgba(240, 249, 255, 0.83);
+}
+
+#PartyFriends .content .party.info-v2 .node.selection,
+#PartyFriends .content .party.info-v2 .node:hover {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(14, 165, 233, 0.70);
+}
+
+#PartyFriends .content .party.info-v2 .node:not(.online) {
+	opacity: 0.62;
+}
+
+#PartyFriends .job-icon-container {
+	position: relative;
+	width: 30px;
+	height: 30px;
+	min-width: 30px;
+	border-radius: 8px;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.40);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
+#PartyFriends .job-icon {
+	width: 24px;
+	height: 24px;
 	background-repeat: no-repeat;
-	background-color: transparent;
+	background-position: center;
+	background-size: contain;
+}
+
+#PartyFriends .crown {
+	position: absolute;
+	top: -11px;
+	left: 50%;
+	transform: translateX(-50%);
+	width: 20px;
+	height: 20px;
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: contain;
+	display: none;
+	pointer-events: none;
+}
+
+#PartyFriends .node.leader .crown {
+	display: block;
+}
+
+#PartyFriends .info-container {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+#PartyFriends .row1 {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	min-width: 0;
+}
+
+#PartyFriends .pf-color-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	border: 1px solid rgba(14, 165, 233, 0.55);
+	flex-shrink: 0;
+}
+
+#PartyFriends .level {
+	font-size: 10.5px;
+	font-weight: 800;
+	color: #0284c7;
+	white-space: nowrap;
+	flex-shrink: 0;
+}
+
+#PartyFriends .name {
+	font-size: 12px;
+	font-weight: 700;
+	color: #082f49;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	min-width: 0;
+}
+
+#PartyFriends .map {
+	font-size: 10px;
+	color: #3b6380;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	margin-left: auto;
+	max-width: 82px;
+}
+
+#PartyFriends .row2 {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+#PartyFriends .hp-bar-container {
+	width: 88px;
+	min-width: 72px;
+	height: 6px;
+	border-radius: 999px;
+	background: rgba(252, 254, 255, 0.84);
+	border: 1px solid rgba(14, 165, 233, 0.37);
+	overflow: hidden;
+}
+
+#PartyFriends .life {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+#PartyFriends .hp {
+	font-size: 10px;
+	font-weight: 600;
+	color: #0c4a6e;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+#PartyFriends .pf-online-pill {
+	margin-left: auto;
+	font-size: 9px;
+	font-weight: 800;
+	padding: 1px 5px;
+	border-radius: 999px;
+	background: rgba(186, 230, 253, 0.28);
+	color: #3b6380;
+	letter-spacing: 0.3px;
+}
+
+#PartyFriends .node.online .pf-online-pill {
+	background: rgba(34, 197, 94, 0.2);
+	color: #047857;
+}
+
+#PartyFriends .node.is-me .pf-online-pill {
+	background: rgba(14, 165, 233, 0.22);
+	color: #0369a1;
+}
+
+/* Friend Row */
+#PartyFriends .content .friend .node {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 7px 9px;
+	border-radius: 9px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.28);
+	cursor: pointer;
+	background-image: none !important;
+	transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+#PartyFriends .content .friend .node.selection,
+#PartyFriends .content .friend .node:hover {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(14, 165, 233, 0.70);
+}
+
+#PartyFriends .pf-status-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #64748b;
+	flex-shrink: 0;
+}
+
+#PartyFriends .content .friend .node.online .pf-status-dot {
+	background: #22c55e;
+	box-shadow: 0 0 7px rgba(34, 197, 94, 0.8);
+}
+
+#PartyFriends .content .friend .node .name {
+	flex: 1;
+	color: #082f49;
+}
+
+#PartyFriends .content .friend .node:not(.online) .name {
+	color: #3b6380;
+}
+
+#PartyFriends .pf-friend-state {
+	font-size: 10px;
+	font-weight: 600;
+	color: #3b6380;
+}
+
+#PartyFriends .content .friend .node.online .pf-friend-state {
+	color: #047857;
+}
+
+/* Row Quick Action Buttons (Mobile + Desktop) */
+#PartyFriends .pf-row-actions {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	flex-shrink: 0;
+}
+
+#PartyFriends .pf-row-btn {
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border-radius: 7px;
+	border: 1px solid rgba(14, 165, 233, 0.36);
+	background: rgba(224, 242, 254, 0.82);
+	color: #0c4a6e;
+	font-size: 11px;
+	line-height: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+#PartyFriends .pf-row-btn:hover {
+	border-color: rgba(14, 165, 233, 0.80);
+	color: #082f49;
+}
+
+#PartyFriends .pf-pin-btn.is-pinned {
+	background: rgba(56, 189, 248, 0.22);
+	border-color: rgba(56, 189, 248, 0.7);
+	color: #0284c7;
+}
+
+/* Bottom Action Bar */
+#PartyFriends .navigation {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 10px 10px;
+	background: rgba(240, 249, 255, 0.83);
+	border-top: 1px solid rgba(14, 165, 233, 0.35);
+}
+
+#PartyFriends .pf-action-btn {
+	flex: 1 1 auto;
+	min-width: 60px;
+	height: 30px;
+	padding: 0 10px;
+	border-radius: 8px;
+	border: 1px solid rgba(14, 165, 233, 0.38);
+	background: rgba(224, 242, 254, 0.82);
+	color: #082f49;
+	font-family: inherit;
+	font-size: 11.5px;
+	font-weight: 600;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: all 0.12s ease;
+	touch-action: manipulation;
+}
+
+#PartyFriends .pf-action-btn:hover {
+	border-color: rgba(14, 165, 233, 0.70);
+	background: rgba(224, 242, 254, 0.82);
+	color: #082f49;
+}
+
+#PartyFriends .pf-action-btn.pf-primary {
+	background: rgba(14, 165, 233, 0.20);
+	border-color: rgba(14, 165, 233, 0.75);
+	color: #0369a1;
+}
+
+#PartyFriends .pf-action-btn.pf-primary:hover {
+	background: rgba(14, 165, 233, 0.26);
+}
+
+#PartyFriends .pf-action-btn.pf-danger {
+	background: rgba(239, 68, 68, 0.14);
+	border-color: rgba(248, 113, 113, 0.38);
+	color: #dc2626;
+}
+
+#PartyFriends .pf-action-btn.pf-danger:hover {
+	background: rgba(239, 68, 68, 0.18);
+	color: #082f49;
+}
+
+@media (max-width: 540px) {
+	#PartyFriends {
+		width: calc(100vw - 16px);
+	}
+
+	#PartyFriends .content {
+		max-height: 46vh;
+	}
+}
+
+/* MobileRAGNAPH Light-Blue & White Mobile Readability Boost */
+.titlebar {
+	min-height: 36px !important;
+	background: linear-gradient(180deg, rgba(224, 242, 254, 0.88) 0%, rgba(219, 238, 254, 0.86) 100%) !important;
+	border-bottom: 1.5px solid #bae6fd !important;
+}
+.titlebar .text,
+.titlebar .title {
+	font-size: 13.5px !important;
+	font-weight: 800 !important;
+	color: #082f49 !important;
+	text-shadow: none !important;
+}
+.titlebar .close,
+.titlebar .mini,
+.titlebar .close-btn {
+	min-width: 28px !important;
+	min-height: 28px !important;
+}
+
+/* v5 PartyFriends Clean Map Truncation & Non-Crowding OFF Badge */
+#PartyFriends .row1 {
+	gap: 6px;
+}
+
+#PartyFriends .name {
+	flex: 1 1 auto;
+}
+
+#PartyFriends .map {
+	flex: 0 1 76px;
+	max-width: 76px;
+	margin-left: 4px;
+}
+
+#PartyFriends .pf-online-pill {
+	flex-shrink: 0;
+	margin-left: auto;
+	white-space: nowrap;
 }

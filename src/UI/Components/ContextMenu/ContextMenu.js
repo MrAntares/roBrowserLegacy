@@ -27,44 +27,74 @@ ContextMenu.render = () => '<div id="ContextMenu"><div class="menu"></div></div>
  */
 ContextMenu.needFocus = true;
 
+let _openedAt = 0;
+
 /**
  * Initialize event handler
  */
 ContextMenu.init = function init() {
 	const root = this.getRoot();
+	const overlay = root.querySelector('#ContextMenu');
+	const menu = root.querySelector('.menu');
 
-	// Click anywhere on the overlay → close
-	root.querySelector('#ContextMenu').addEventListener('mousedown', () => {
+	const dismiss = () => {
+		if (Date.now() - _openedAt < 280) {
+			return;
+		}
 		ContextMenu.remove();
-	});
+	};
 
-	// Prevent menu item clicks from closing via overlay
-	root.querySelector('.menu').addEventListener('mousedown', event => {
+	// Click/tap anywhere on the overlay → close
+	overlay.addEventListener('mousedown', dismiss);
+	overlay.addEventListener('touchstart', dismiss, { passive: true });
+
+	// Prevent menu item clicks/taps from closing via overlay
+	menu.addEventListener('mousedown', event => {
 		event.stopImmediatePropagation();
 	});
+	menu.addEventListener('touchstart', event => {
+		event.stopImmediatePropagation();
+	}, { passive: true });
 };
 
 /**
- * Position menu at mouse cursor
+ * Position menu at mouse/touch cursor and clamp inside viewport after items render
  */
 ContextMenu.onAppend = function onAppend() {
+	_openedAt = Date.now();
 	const root = this.getRoot();
 	const menu = root.querySelector('.menu');
-	const width = menu.offsetWidth;
-	const height = menu.offsetHeight;
-	let x = Mouse.screen.x;
-	let y = Mouse.screen.y;
+	const viewW = window.innerWidth || Renderer.width;
+	const viewH = window.innerHeight || Renderer.height;
+	const anchorX = Mouse.screen.x;
+	const anchorY = Mouse.screen.y;
 
-	if (x + width > Renderer.width) {
-		x = x - width;
-	}
+	const applyClamp = (useAnchor) => {
+		const width = menu.offsetWidth || 180;
+		const height = menu.offsetHeight || 40;
+		let x = useAnchor ? anchorX : (parseFloat(menu.style.left) || anchorX);
+		let y = useAnchor ? anchorY : (parseFloat(menu.style.top) || anchorY);
+		if (useAnchor && x + width > viewW - 8) {
+			x = x - width;
+		}
+		if (useAnchor && y + height > viewH - 8) {
+			y = y - height;
+		}
+		x = Math.max(8, Math.min(x, Math.max(8, viewW - width - 8)));
+		y = Math.max(8, Math.min(y, Math.max(8, viewH - height - 8)));
+		menu.style.top = `${Math.round(y)}px`;
+		menu.style.left = `${Math.round(x)}px`;
+	};
 
-	if (y + height > Renderer.height) {
-		y = y - height;
-	}
+	applyClamp(true);
+	const initTop = menu.style.top;
+	const initLeft = menu.style.left;
 
-	menu.style.top = y + 'px';
-	menu.style.left = x + 'px';
+	requestAnimationFrame(() => {
+		if (!menu.isConnected) return;
+		const overridden = menu.style.top !== initTop || menu.style.left !== initLeft;
+		applyClamp(!overridden);
+	});
 };
 
 /**

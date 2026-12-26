@@ -1,25 +1,42 @@
 <div id="Quest">
 	<div class="titlebar">
-		<div class="quest-top-panel"><span class="quest-top-panel-text">Quest Information</span></div>
+		<div class="quest-top-panel">
+			<div class="title-wrap">
+				<span class="title-dot"></span>
+				<span class="quest-top-panel-text">Quest Information</span>
+			</div>
+			<button class="quest-header-close" type="button" aria-label="Close">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+					<path d="M18 6L6 18M6 6l12 12" />
+				</svg>
+			</button>
+		</div>
+
 		<div class="quest-left-panel">
 			<ul class="quest-menu">
-				<li id="active" class="quest-menu-item"></li>
-				<li id="feature" class="quest-menu-item"></li>
-				<li id="inactive" class="quest-menu-item"></li>
-				<li id="cooldown" class="quest-menu-item"></li>
+				<li id="active" class="quest-menu-item is-selected">Active</li>
+				<li id="feature" class="quest-menu-item">Featured</li>
+				<li id="inactive" class="quest-menu-item">Inactive</li>
+				<li id="cooldown" class="quest-menu-item">Cooldown</li>
 			</ul>
 		</div>
+
 		<div class="quest-right-panel">
 			<ul id="active-quest-list" class="quest-list"></ul>
 			<ul id="feature-quest-list" class="quest-list"></ul>
 			<ul id="inactive-quest-list" class="quest-list"></ul>
 			<ul id="cooldown-quest-list" class="quest-list"></ul>
 		</div>
+
 		<div class="quest-bottom-panel">
-			<div class="toggle-quest-list"><button class="toggle-quest-image"></button></div>
-			<div class="toggle-quest-text"><span>Show Quest</span></div>
+			<div class="bottom-toggle-group">
+				<div class="toggle-quest-list">
+					<button class="toggle-quest-image" type="button" aria-label="Toggle Quest Tracker"></button>
+				</div>
+				<div class="toggle-quest-text"><span>Show Quest Tracker</span></div>
+			</div>
 			<div class="close-quest-container">
-				<ui-button class="close-quest-container-btn" bg="basic_interface/btn_close.bmp"></ui-button>
+				<button class="close-quest-container-btn" type="button">Close</button>
 			</div>
 		</div>
 	</div>

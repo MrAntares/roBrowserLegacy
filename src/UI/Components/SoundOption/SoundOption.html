@@ -1,38 +1,92 @@
 <div id="SoundOption">
-	<div class="titlebar" data-background="basic_interface/titlebar_mid.bmp">
-		<div class="left">
-			<button
-				class="base"
-				data-background="basic_interface/sys_base_off.bmp"
-				data-hover="basic_interface/sys_base_on.bmp"
-			></button>
+	<div class="titlebar">
+		<div class="title-wrap">
+			<span class="title-dot"></span>
 			<span class="text" data-text="1485">Sound Settings</span>
 		</div>
-		<div class="right">
-			<button
-				class="base close"
-				data-background="basic_interface/sys_close_off.bmp"
-				data-hover="basic_interface/sys_close_on.bmp"
-			></button>
-		</div>
-		<div class="clear"></div>
+		<button class="close" type="button" aria-label="Close">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+				<path d="M18 6L6 18M6 6l12 12" />
+			</svg>
+		</button>
 	</div>
+
 	<div class="panel">
-		<table>
-			<tr>
-				<td data-text="1495">BGM</td>
-				<td>
-					<input class="bgm" type="range" value="50" max="100" min="0" step="1" />
-					<input type="checkbox" class="bgm_state" />on
-				</td>
-			</tr>
-			<tr>
-				<td data-text="1496">Effect</td>
-				<td>
-					<input class="sound" type="range" value="50" max="100" min="0" step="1" />
-					<input type="checkbox" class="sound_state" />on
-				</td>
-			</tr>
-		</table>
+		<div class="audio-card bgm-card">
+			<div class="card-header">
+				<div class="label-group">
+					<span class="channel-icon">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M9 18V5l12-2v13" />
+							<circle cx="6" cy="18" r="3" />
+							<circle cx="18" cy="16" r="3" />
+						</svg>
+					</span>
+					<span class="channel-label" data-text="1495">BGM</span>
+				</div>
+				<div class="controls-right">
+					<span class="vol-value bgm-value">50%</span>
+					<label class="switch" aria-label="Toggle BGM">
+						<input type="checkbox" class="bgm_state" />
+						<span class="switch-track"></span>
+					</label>
+				</div>
+			</div>
+			<div class="slider-row">
+				<input class="bgm range-slider" type="range" value="50" max="100" min="0" step="1" />
+			</div>
+		</div>
+
+		<div class="audio-card sound-card">
+			<div class="card-header">
+				<div class="label-group">
+					<span class="channel-icon">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+							<path d="M15.54 8.46a5 5 0 010 7.07" />
+							<path d="M19.07 4.93a10 10 0 010 14.14" />
+						</svg>
+					</span>
+					<span class="channel-label" data-text="1496">Effect</span>
+				</div>
+				<div class="controls-right">
+					<span class="vol-value sound-value">50%</span>
+					<label class="switch" aria-label="Toggle Sound Effects">
+						<input type="checkbox" class="sound_state" />
+						<span class="switch-track"></span>
+					</label>
+				</div>
+			</div>
+			<div class="slider-row">
+				<input class="sound range-slider" type="range" value="50" max="100" min="0" step="1" />
+			</div>
+		</div>
+
+		<div class="audio-card nomp3-card">
+			<div class="card-header">
+				<div class="label-group">
+					<span class="channel-label">No MP3 (Low Memory)</span>
+				</div>
+				<div class="controls-right">
+					<span class="vol-value nomp3-value">OFF</span>
+					<label class="switch" aria-label="Toggle No MP3 Mode">
+						<input type="checkbox" class="nomp3_state" />
+						<span class="switch-track"></span>
+					</label>
+				</div>
+			</div>
+			<div class="nomp3-hint">Skips MP3 BGM loading to save RAM on Safari</div>
+		</div>
+
+		<div class="footer">
+			<button class="mute-all-btn" type="button">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+					<line x1="23" y1="9" x2="17" y2="15" />
+					<line x1="17" y1="9" x2="23" y2="15" />
+				</svg>
+				<span class="mute-all-label">Mute All</span>
+			</button>
+		</div>
 	</div>
 </div>

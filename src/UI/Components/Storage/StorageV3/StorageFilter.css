@@ -1,130 +1,274 @@
 :host {
-	width: 220px;
-	height: 164px;
-	top: 150px;
-	left: 150px;
+	position: fixed;
+	width: 280px;
+	max-width: calc(100vw - 24px);
+	height: auto;
+	top: 140px;
+	left: 140px;
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+	user-select: none;
+	-webkit-user-select: none;
+	box-sizing: border-box;
 }
 
-#StorageFilter {
-	position: absolute;
-	width: 220px;
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
 }
-#StorageFilter .titlebar {
+
+#StorageFilter.modern-storage-filter {
+	position: relative;
 	width: 100%;
-	height: 17px;
-	background-color: white;
-	background-repeat: repeat-x;
-	border-radius: 3px 3px 0px 0px;
+	display: flex;
+	flex-direction: column;
+	border-radius: 13px;
+	background-color: rgba(252, 254, 255, 0.84) !important;
+	background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(232, 246, 255, 0.83) 100%) !important;
+	border: 1px solid rgba(14, 165, 233, 0.60);
+	box-shadow: 0 14px 34px rgba(8, 47, 73, 0.23);
+	color: #082f49;
+	overflow: hidden;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
 }
+
+#StorageFilter .titlebar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	height: 34px;
+	padding: 0 8px 0 11px;
+	background: rgba(240, 249, 255, 0.83);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.35);
+	cursor: grab;
+}
+
+#StorageFilter .title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	min-width: 0;
+}
+
+#StorageFilter .title-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #0284c7;
+	flex-shrink: 0;
+}
+
 #StorageFilter .titlebar .text {
-	text-shadow: 1px 1px white;
-	vertical-align: -2px;
+	font-size: 12px;
+	font-weight: 800;
+	color: #0369a1;
 	white-space: nowrap;
-	display: inline-block;
-	width: 32px;
-	height: 13px;
-	margin-left: 15px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#StorageFilter .titlebar .close {
+	appearance: none;
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	border-radius: 6px;
+	border: 1px solid rgba(248, 113, 113, 0.34);
+	background: rgba(239, 68, 68, 0.14);
+	color: #dc2626;
 	font-size: 11px;
-	font-weight: bold;
+	font-weight: 800;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
 }
-#StorageFilter .titlebar .left {
-	margin-left: 3px;
-	float: left;
-}
-#StorageFilter .titlebar .right {
-	margin-right: 3px;
-	float: right;
-}
-#StorageFilter .titlebar .clear {
-	clear: both;
-}
-#StorageFilter .titlebar .base {
-	width: 11px;
-	height: 11px;
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
-	vertical-align: middle;
+
+#StorageFilter .titlebar .close:hover {
+	background: rgba(239, 68, 68, 0.85);
+	color: #ffffff;
 }
 
 #StorageFilter .panel {
-	border: 1px solid #ccc;
-	border-bottom: none;
-	background: white;
-	padding-left: 16px;
+	padding: 8px;
 }
 
 #StorageFilter .content {
 	overflow-y: auto;
 	overflow-x: hidden;
+	-webkit-overflow-scrolling: touch;
+	touch-action: pan-y;
 	width: 100%;
-	min-height: 128px;
-	background-color: transparent;
-	background-repeat: repeat-y;
-	background-attachment: local;
+	height: 180px;
+	min-height: 120px;
+	padding: 5px;
+	border-radius: 9px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.28);
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(14, 165, 233, 0.60) transparent;
+}
+
+#StorageFilter .content::-webkit-scrollbar {
+	width: 5px;
+}
+#StorageFilter .content::-webkit-scrollbar-track {
+	background: transparent;
+}
+#StorageFilter .content::-webkit-scrollbar-thumb {
+	background: rgba(14, 165, 233, 0.26);
+	border-radius: 999px;
 }
 
 #StorageFilter .content .item {
-	display: block;
-	width: 24px;
-	height: 28px;
-	margin: 4px 0px 0px 4px;
 	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	min-height: 38px;
+	padding: 4px 6px;
+	border-radius: 8px;
+	border: 1px solid rgba(14, 165, 233, 0.28);
+	background: rgba(240, 249, 255, 0.83);
+	cursor: pointer;
+	flex-shrink: 0;
 }
+
+#StorageFilter .content .item:hover {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(14, 165, 233, 0.65);
+}
+
+#StorageFilter .content .item .icon-slot {
+	position: relative;
+	width: 28px;
+	height: 28px;
+	border-radius: 6px;
+	background: rgba(240, 249, 255, 0.83);
+	border: 1px solid rgba(14, 165, 233, 0.43);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
 #StorageFilter .content .item .icon {
-	width: 24px;
-	height: 24px;
-	border: none;
-	background-color: transparent;
+	width: 22px;
+	height: 22px;
 	background-repeat: no-repeat;
+	background-position: center;
+	background-size: contain;
+	image-rendering: pixelated;
+	pointer-events: none;
 }
+
+#StorageFilter .content .item .amount {
+	position: absolute;
+	right: 2px;
+	bottom: 0;
+	font-size: 9px;
+	font-weight: 800;
+	color: #0369a1;
+	text-shadow:none;
+	pointer-events: none;
+	line-height: 1.1;
+}
+
+#StorageFilter .content .item .name {
+	flex: 1;
+	min-width: 0;
+	font-size: 11px;
+	font-weight: 600;
+	color: #082f49;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#StorageFilter .row-actions {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	flex-shrink: 0;
+}
+
+#StorageFilter .row-pill-btn,
+#StorageFilter .row-mini-btn {
+	appearance: none;
+	height: 24px;
+	padding: 0 6px;
+	border-radius: 6px;
+	font-family: inherit;
+	font-size: 10px;
+	font-weight: 800;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+#StorageFilter .row-pill-btn {
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.48);
+	color: #082f49;
+}
+
+#StorageFilter .row-mini-btn {
+	background: rgba(14, 165, 233, 0.24);
+	border: 1px solid rgba(14, 165, 233, 0.77);
+	color: #0369a1;
+}
+
 #StorageFilter .overlay {
 	position: absolute;
 	display: none;
 	white-space: nowrap;
-	z-index: 900;
-	height: 13px;
-	padding: 5px;
-	background: rgba(0, 0, 0, 0.7);
-	color: white;
-	text-shadow: 1px 1px black;
+	z-index: 90;
+	padding: 4px 8px;
+	border-radius: 7px;
+	background: rgba(8, 47, 73, 0.52);
+	border: 1px solid rgba(14, 165, 233, 0.60);
+	color: #0369a1;
+	font-size: 11px;
+	font-weight: 700;
+	pointer-events: none;
 }
+
 #StorageFilter .overlay.grey {
-	color: #aaa;
-}
-#StorageFilter .content .item .amount {
-	position: relative;
-	bottom: 9px;
-	right: 0px;
-	text-align: right;
-	text-shadow: -1px -1px white;
-}
-#StorageFilter .content .name {
-	position: absolute;
-	top: 7px;
-	left: 30px;
-	width: 160px;
+	color: #3b6380;
 }
 
 #StorageFilter .footer {
-	width: 100%;
-	height: 19px;
-	background-repeat: repeat-x;
-	background-color: transparent;
 	position: relative;
-	border: 1px solid #ccc;
-	border-top: none;
-	box-sizing: border-box;
+	height: 28px;
+	padding: 0 22px 0 10px;
+	background: rgba(240, 249, 255, 0.83);
+	border-top: 1px solid rgba(14, 165, 233, 0.35);
+	display: flex;
+	align-items: center;
+}
+
+#StorageFilter .filter-hint {
+	font-size: 10px;
+	font-weight: 600;
+	color: #3b6380;
 }
 
 #StorageFilter .footer .extend {
 	position: absolute;
-	right: 0px;
-	bottom: 1px;
-	width: 13px;
-	height: 13px;
+	right: 3px;
+	bottom: 3px;
+	width: 18px;
+	height: 18px;
+	padding: 0;
 	border: none;
-	background-repeat: no-repeat;
-	background-color: transparent;
-	cursor: se-resize;
+	background: transparent;
+	color: rgba(3, 105, 161, 0.75);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: ns-resize;
 }

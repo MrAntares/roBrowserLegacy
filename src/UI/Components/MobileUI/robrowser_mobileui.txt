@@ -40,8 +40,14 @@ DESC_toggleUIButton = Shows or hides all the other mobile buttons. Hide them whe
 TIP_fullscreenButton = Toggle full screen
 DESC_fullscreenButton = Switches the game between full screen and windowed mode.
 
+TIP_editLayoutButton = Move & resize controls
+DESC_editLayoutButton = Opens the layout editor so you can drag the joystick and action pad to any position and adjust their sizes.
+
+TIP_powerSaveButton = AFK power saving mode
+DESC_powerSaveButton = Dims the screen to pure black with a slide-to-unlock guard and keeps your phone awake while auto-attacking.
+
 TIP_skillKey = Skill bar hotkey %s
-DESC_skillKey = Triggers the skill or item placed on slot %s of the skill bar.
+DESC_skillKey = Triggers the skill or item on slot %s. Tap an empty (+) slot, or press and hold a filled slot, to assign or clear it.
 
 TIP_switchshorcutButton = Switch skill bar row (F1-F9 / 1-9 / Q-O / A-L)
 DESC_switchshorcutButton = Cycles the nine skill buttons through the four hotkey rows: F1-F9, 1-9, Q-O and A-L.
@@ -65,7 +71,7 @@ TIP_insButton = Sit down / stand up
 DESC_insButton = Makes your character sit down or stand up (the /sit command).
 
 TIP_toggleStatusButton = Show / hide status icons
-DESC_toggleStatusButton = Shows or hides the status effect icons on the right side of the screen.
+DESC_toggleStatusButton = Shows or hides the status effect icons under your character status card.
 
 TIP_toggleTargetingButton = Toggle touch targeting
 DESC_toggleTargetingButton = Turns touch targeting on or off. While it is on, tapping a monster or player only selects it instead of attacking, and the auto follow and auto target buttons become available.

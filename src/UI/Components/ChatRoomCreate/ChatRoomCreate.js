@@ -227,10 +227,21 @@ ChatRoomCreate.onShortCut = function onShortCut(key) {
 };
 
 ChatRoomCreate.toggle = function toggle() {
+	if (!this.__loaded || !this._host || !this._host.parentNode) {
+		this.append();
+	}
 	if (this._host.style.display === 'none') {
 		this._host.style.display = '';
+		const viewW = Renderer.width || window.innerWidth;
+		const viewH = Renderer.height || window.innerHeight;
+		const w = this._host.offsetWidth || 280;
+		const h = this._host.offsetHeight || 136;
+		this._host.style.left = Math.max(8, Math.round((viewW - w) / 2)) + 'px';
+		this._host.style.top = Math.max(8, Math.round((viewH - h) * 0.35)) + 'px';
 		this._fixPositionOverflow();
 		this.focus();
+		const titleEl = this.getRoot()?.querySelector('.title');
+		if (titleEl) titleEl.focus();
 	} else {
 		this._host.style.display = 'none';
 	}

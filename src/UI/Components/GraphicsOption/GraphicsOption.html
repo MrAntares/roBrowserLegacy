@@ -1,342 +1,385 @@
-<div id="GraphicsOption">
-	<div class="titlebar" data-background="basic_interface/titlebar_mid.bmp">
-		<div class="left">
-			<button
-				class="base"
-				data-background="basic_interface/sys_base_off.bmp"
-				data-hover="basic_interface/sys_base_on.bmp"
-			></button>
+<div id="GraphicsOption" class="pg-glass">
+	<div class="titlebar draggable">
+		<div class="title-left">
+			<span class="title-icon">⚙</span>
 			<span class="text" data-text="1484">Graphics Settings</span>
 		</div>
-		<div class="right">
-			<button
-				class="base close"
-				data-background="basic_interface/sys_close_off.bmp"
-				data-hover="basic_interface/sys_close_on.bmp"
-			></button>
-		</div>
-		<div class="clear"></div>
+		<button type="button" class="close" title="Close" aria-label="Close">✕</button>
 	</div>
 
 	<div class="tabs-container">
 		<div class="tabs">
-			<button class="tab-button selected" data-tab="basic">Basic</button>
-			<button class="tab-button" data-tab="advanced">Advanced</button>
+			<button type="button" class="tab-button selected" data-tab="basic">Basic</button>
+			<button type="button" class="tab-button" data-tab="advanced">Advanced</button>
 		</div>
 	</div>
 
-	<div class="panel">
+	<div class="panel ro-scrollable">
+		<!-- BASIC TAB -->
 		<div class="tab-content selected" id="basic">
-			<table>
-				<tr>
-					<td>Details</td>
-					<td style="display: inline-block; width: 260px">
-						<input
-							class="details"
-							type="range"
-							value="100"
-							max="100"
-							min="25"
-							step="5"
-							style="width: 90%"
-						/>
-					</td>
-				</tr>
-				<tr class="resolution">
-					<td>Resolution</td>
-					<td>
-						<select class="screensize">
-							<option value="650x480">640 x 480</option>
-							<option value="800x600">800 x 600</option>
-							<option value="1024x768">1024 x 768</option>
-							<option value="1280x800">1280 x 800</option>
-							<option value="1400x900">1400 x 900</option>
-							<option value="1680x1050">1680 x 1050</option>
-							<option value="full">Full Screen</option>
-						</select>
-					</td>
-				</tr>
-				<tr>
-					<td>Cursor</td>
-					<td>
-						<label>
-							<input class="cursor-option" type="checkbox" />
-							Show official cursor
-						</label>
-					</td>
-				</tr>
-				<tr>
-					<td>FPS Limit</td>
-					<td>
-						<select class="fpslimit">
-							<option value="-1">Match display</option>
-							<option value="30">30</option>
-							<option value="60">60</option>
-							<option value="90">90</option>
-							<option value="120">120</option>
-						</select>
-					</td>
-				</tr>
-				<tr>
-					<td>FPS Display</td>
-					<td>
-						<label>
-							<input class="fps" type="checkbox" />
-						</label>
-					</td>
-				</tr>
-			</table>
+			<div class="setting-card theme-selector-card">
+				<div class="setting-header">
+					<span class="preset-label">UI Theme</span>
+					<span class="value-badge val-ui-theme">Light Blue</span>
+				</div>
+				<div class="theme-buttons">
+					<button type="button" class="theme-opt-btn" data-theme="lightblue" title="Frosted Light-Blue & White UI">
+						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18"/></svg>
+						<span>Light Blue</span>
+					</button>
+					<button type="button" class="theme-opt-btn" data-theme="minimal" title="Simplified no-background SVG icons & crisp text">
+						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" stroke-dasharray="4 3"/><path d="M9 12h6M12 9v6"/></svg>
+						<span>Minimal SVG</span>
+					</button>
+				</div>
+				<div class="setting-hint">Switch instantly between frosted Light Blue and simplified no-background SVG &amp; text.</div>
+			</div>
+
+			<div class="preset-bar">
+				<span class="preset-label">Quick Presets</span>
+				<div class="preset-buttons">
+					<button type="button" class="preset-btn" data-preset="classic" title="100% quality, crisp pixel art, zero post-processing">
+						Classic Crisp
+					</button>
+					<button type="button" class="preset-btn" data-preset="vivid" title="100% quality, crisp sprites with subtle vibrance">
+						Vivid
+					</button>
+					<button type="button" class="preset-btn" data-preset="performance" title="75% quality, 60 FPS cap, performance mode for mobile/low-end">
+						Mobile / Perf
+					</button>
+					<button type="button" class="preset-btn" data-preset="verylow" title="50% quality, 30 FPS, Greymap ON, Static UI & No MP3 for Safari/low-RAM">
+						Very Low
+					</button>
+				</div>
+			</div>
+
+			<div class="setting-card">
+				<div class="setting-header">
+					<span class="setting-title">Render Quality</span>
+					<span class="value-badge val-details">100%</span>
+				</div>
+				<input class="details range-slider" type="range" value="100" max="100" min="25" step="5" />
+				<div class="setting-hint">Lower this on mobile to boost FPS; keep at 100% for sharpest visuals.</div>
+			</div>
+
+			<div class="setting-card two-col">
+				<div class="field-group resolution">
+					<span class="setting-title">Resolution</span>
+					<select class="screensize select-input">
+						<option value="650x480">640 × 480</option>
+						<option value="800x600">800 × 600</option>
+						<option value="1024x768">1024 × 768</option>
+						<option value="1280x800">1280 × 800</option>
+						<option value="1400x900">1400 × 900</option>
+						<option value="1680x1050">1680 × 1050</option>
+						<option value="full">Full Screen</option>
+					</select>
+				</div>
+
+				<div class="field-group">
+					<span class="setting-title">FPS Limit</span>
+					<select class="fpslimit select-input">
+						<option value="-1">Match display</option>
+						<option value="30">30 FPS</option>
+						<option value="60">60 FPS</option>
+						<option value="90">90 FPS</option>
+						<option value="120">120 FPS</option>
+					</select>
+				</div>
+			</div>
+
+			<div class="setting-card">
+				<label class="toggle-row">
+					<div class="toggle-info">
+						<span class="setting-title">Official Game Cursor</span>
+						<span class="setting-hint">Use classic Ragnarok cursor sprites</span>
+					</div>
+					<span class="switch">
+						<input class="cursor-option" type="checkbox" />
+						<span class="switch-track"></span>
+					</span>
+				</label>
+
+				<div class="row-divider"></div>
+
+				<label class="toggle-row">
+					<div class="toggle-info">
+						<span class="setting-title">FPS Display</span>
+						<span class="setting-hint">Show live frame rate &amp; lowest FPS overlay</span>
+					</div>
+					<span class="switch">
+						<input class="fps" type="checkbox" />
+						<span class="switch-track"></span>
+					</span>
+				</label>
+			</div>
+
+			<div class="setting-card" data-group="greymap">
+				<label class="toggle-row" title="Render clean flat grey ground and hide map clutter (/greymap)">
+					<div class="toggle-info">
+						<span class="setting-title">Greymap Mode</span>
+						<span class="setting-hint">Clean grey ground for WoE/PvP (or type /greymap)</span>
+					</div>
+					<span class="switch">
+						<input class="greymap-enabled" type="checkbox" />
+						<span class="switch-track"></span>
+					</span>
+				</label>
+				<div class="sub-controls">
+					<label class="toggle-row sub-toggle-row">
+						<span class="sub-toggle-label">Hide Trees, Props &amp; Water</span>
+						<span class="switch">
+							<input class="greymap-props" type="checkbox" />
+							<span class="switch-track"></span>
+						</span>
+					</label>
+					<label class="toggle-row sub-toggle-row">
+						<span class="sub-toggle-label">Show Cell Grid</span>
+						<span class="switch">
+							<input class="greymap-grid" type="checkbox" />
+							<span class="switch-track"></span>
+						</span>
+					</label>
+				</div>
+			</div>
+
+			<div class="setting-card" data-group="safari-lowmem">
+				<label class="toggle-row" title="Use static background images instead of MP4 videos & particles to save RAM">
+					<div class="toggle-info">
+						<span class="setting-title">Static UI (No Video)</span>
+						<span class="setting-hint">Replaces login/char videos with static images (Safari Safe)</span>
+					</div>
+					<span class="switch">
+						<input class="safari-novideo" type="checkbox" />
+						<span class="switch-track"></span>
+					</span>
+				</label>
+
+				<div class="row-divider"></div>
+
+				<label class="toggle-row" title="Block MP3 background music downloads and decoding to prevent Safari crashes">
+					<div class="toggle-info">
+						<span class="setting-title">No MP3 Mode (Disable BGM)</span>
+						<span class="setting-hint">Skips MP3 BGM loading to save memory on iOS/Safari</span>
+					</div>
+					<span class="switch">
+						<input class="safari-nomp3" type="checkbox" />
+						<span class="switch-track"></span>
+					</span>
+				</label>
+			</div>
 		</div>
 
+		<!-- ADVANCED TAB -->
 		<div class="tab-content" id="advanced">
-			<table>
-				<tr>
-					<td title="Force nearest neighbor filtering for pixel-perfect sprite rendering">
-						Pixel Perfect Sprites
-					</td>
-					<td>
-						<label>
-							<input class="pixel-perfect" type="checkbox" />
-							Force nearest neighbor filtering
-						</label>
-					</td>
-				</tr>
-				<tr>
-					<td title="Add a glowing bloom effect to bright areas">Bloom</td>
-					<td>
-						<label style="display: inline-block; margin-right: 20px">
-							<input class="bloom" type="checkbox" />
-						</label>
-						<label style="display: inline-block; width: 200px">
-							Intensity:
-							<input
-								class="bloom-intensity"
-								type="range"
-								value="0.5"
-								min="0.1"
-								max="3.0"
-								step="0.05"
-								style="width: 90%; vertical-align: middle"
-							/>
-						</label>
-					</td>
-				</tr>
-				<tr>
-					<td title="Apply a blur effect to the screen">Blur</td>
-					<td>
-						<label style="display: inline-block; margin-right: 20px">
-							<input class="blur" type="checkbox" />
-						</label>
-						<label style="display: inline-block; width: 90px">
-							Intensity:
-							<input
-								class="blur-intensity"
-								type="range"
-								value="3.0"
-								min="2.0"
-								max="10.0"
-								step="0.1"
-								style="width: 90%; vertical-align: middle"
-							/>
-						</label>
-						<label style="display: inline-block; width: 90px">
-							Area:
-							<input
-								class="blur-area"
-								type="range"
-								value="14.0"
-								min="3.0"
-								max="20.0"
-								step="1.0"
-								style="width: 90%; vertical-align: middle"
-							/>
-						</label>
-					</td>
-				</tr>
-				<tr>
-					<td title="Contrast Adaptive Sharpening for enhanced details">Contr. Adapt. Sharp. (CAS)</td>
-					<td>
-						<label style="display: inline-block; margin-right: 20px">
-							<input class="casEnabled" type="checkbox" />
-						</label>
-						<label style="display: inline-block; width: 90px">
-							Contrast:
-							<input
-								class="casContrast"
-								type="range"
-								value="0.0"
-								min="0.0"
-								max="1.0"
-								step="0.05"
-								style="width: 90%; vertical-align: middle"
-							/>
-						</label>
-						<label style="display: inline-block; width: 90px">
-							Sharpening:
-							<input
-								class="casSharpening"
-								type="range"
-								value="1.0"
-								min="0.0"
-								max="1.0"
-								step="0.05"
-								style="width: 90%; vertical-align: middle"
-							/>
-						</label>
-					</td>
-				</tr>
-				<tr>
-					<td title="Fast Approximate Anti-Aliasing for smoother edges">FXAA</td>
-					<td>
-						<label style="display: inline-block; margin-right: 20px">
-							<input class="fxaaEnabled" type="checkbox" />
-						</label>
-						<label style="display: inline-block; width: 90px">
-							Subpix:
-							<input
-								class="fxaaSubpix"
-								type="range"
-								value="0.25"
-								min="0.0"
-								max="1.0"
-								step="0.05"
-								style="width: 90%; vertical-align: middle"
-							/>
-						</label>
-						<label style="display: inline-block; width: 90px">
-							Edge Threshold:
-							<input
-								class="fxaaEdgeThreshold"
-								type="range"
-								value="0.125"
-								min="0.063"
-								max="0.333"
-								step="0.03"
-								style="width: 90%; vertical-align: middle"
-							/>
-						</label>
-					</td>
-				</tr>
-				<tr>
-					<td title="Cartoon rendering effect for stylized visuals">Cartoon</td>
-					<td>
-						<label style="display: inline-block; margin-right: 20px">
-							<input class="cartoonEnabled" type="checkbox" />
-						</label>
-						<label style="display: inline-block; width: 90px">
-							Power:
-							<input
-								class="cartoonPower"
-								type="range"
-								value="1.5"
-								min="0.1"
-								max="9.9"
-								step="0.1"
-								style="width: 90%; vertical-align: middle"
-							/>
-						</label>
-						<label style="display: inline-block; width: 90px">
-							Edge Slope:
-							<input
-								class="cartoonEdgeSlope"
-								type="range"
-								value="1.5"
-								min="1.5"
-								max="5.9"
-								step="0.1"
-								style="width: 90%; vertical-align: middle"
-							/>
-						</label>
-					</td>
-				</tr>
-				<tr>
-					<td title="Increase color intensity and saturation">Vibrance</td>
-					<td>
-						<label style="display: inline-block; margin-right: 20px">
-							<input class="vibranceEnabled" type="checkbox" />
-						</label>
-						<label style="display: inline-block; width: 200px">
-							Intensity:
-							<input
-								class="vibrance"
-								type="range"
-								value="0.15"
-								min="-0.9"
-								max="0.9"
-								step="0.1"
-								style="width: 90%; vertical-align: middle"
-							/>
-						</label>
-					</td>
-				</tr>
-				<tr>
-					<td
-						title="Hide objects outside the viewing area, enable downsampling rendering and others to improve performance"
-					>
-						Performance Mode
-					</td>
-					<td>
-						<label style="display: inline-block; margin-right: 20px">
-							<input class="performanceMode" type="checkbox" />
-						</label>
-						<label style="display: inline-block; width: 200px">
-							Culling Area:
-							<input
-								class="view-area"
-								type="range"
-								value="14.0"
-								min="4.0"
-								max="20.0"
-								step="1.0"
-								style="width: 90%; vertical-align: middle"
-							/>
-						</label>
-					</td>
-				</tr>
-				<tr>
-					<td
-						title="Make buildings and trees blocking the view of your character see-through (not in first person). Dither is cheaper, Alpha looks smoother."
-					>
-						See-through Occluders
-					</td>
-					<td>
-						<label style="display: inline-block; margin-right: 20px">
-							<select class="occluderFade">
-								<option value="off">Off</option>
-								<option value="dither">Dither (fast)</option>
-								<option value="alpha">Alpha (smooth)</option>
-							</select>
-						</label>
-						<label style="display: inline-block; width: 120px">
-							Opacity:
-							<input
-								class="occluderFadeOpacity"
-								type="range"
-								value="0.25"
-								min="0.0"
-								max="0.8"
-								step="0.05"
-								style="width: 90%; vertical-align: middle"
-							/>
-						</label>
-						<label style="display: inline-block; width: 120px">
-							Area:
-							<input
-								class="occluderFadeRadius"
-								type="range"
-								value="5.0"
-								min="1.5"
-								max="12.5"
-								step="0.5"
-								style="width: 90%; vertical-align: middle"
-							/>
-						</label>
-					</td>
-				</tr>
-			</table>
+			<div class="setting-card highlight-card">
+				<label class="toggle-row" title="Force nearest neighbor filtering for pixel-perfect sprite rendering">
+					<div class="toggle-info">
+						<span class="setting-title">Pixel Perfect Sprites</span>
+						<span class="setting-hint">Force nearest-neighbor filtering for crisp classic sprites</span>
+					</div>
+					<span class="switch">
+						<input class="pixel-perfect" type="checkbox" />
+						<span class="switch-track"></span>
+					</span>
+				</label>
+			</div>
+
+			<div class="setting-card" data-group="performanceMode">
+				<label class="toggle-row" title="Hide objects outside the viewing area and optimize rendering for better FPS">
+					<div class="toggle-info">
+						<span class="setting-title">Performance Mode</span>
+						<span class="setting-hint">Cull distant objects to improve frame rate</span>
+					</div>
+					<span class="switch">
+						<input class="performanceMode" type="checkbox" />
+						<span class="switch-track"></span>
+					</span>
+				</label>
+				<div class="sub-controls">
+					<div class="slider-item">
+						<div class="slider-label">
+							<span>Culling Area</span>
+							<span class="value-badge val-view-area">14</span>
+						</div>
+						<input class="view-area range-slider" type="range" value="14" min="4" max="20" step="1" />
+					</div>
+				</div>
+			</div>
+
+			<div class="setting-card" data-group="occluderFade">
+				<div class="setting-header" title="Make buildings and trees blocking your character see-through">
+					<span class="setting-title">See-through Occluders</span>
+					<select class="occluderFade select-input compact">
+						<option value="off">Off</option>
+						<option value="dither">Dither (Fast)</option>
+						<option value="alpha">Alpha (Smooth)</option>
+					</select>
+				</div>
+				<div class="sub-controls two-col">
+					<div class="slider-item">
+						<div class="slider-label">
+							<span>Opacity</span>
+							<span class="value-badge val-occluder-opacity">0.25</span>
+						</div>
+						<input class="occluderFadeOpacity range-slider" type="range" value="0.25" min="0.0" max="0.8" step="0.05" />
+					</div>
+					<div class="slider-item">
+						<div class="slider-label">
+							<span>Area</span>
+							<span class="value-badge val-occluder-radius">5.0</span>
+						</div>
+						<input class="occluderFadeRadius range-slider" type="range" value="5.0" min="1.5" max="12.5" step="0.5" />
+					</div>
+				</div>
+			</div>
+
+			<div class="section-heading">Post-Processing Effects</div>
+
+			<div class="setting-card" data-group="vibrance">
+				<label class="toggle-row" title="Increase color intensity and saturation">
+					<span class="setting-title">Vibrance</span>
+					<span class="switch">
+						<input class="vibranceEnabled" type="checkbox" />
+						<span class="switch-track"></span>
+					</span>
+				</label>
+				<div class="sub-controls">
+					<div class="slider-item">
+						<div class="slider-label">
+							<span>Intensity</span>
+							<span class="value-badge val-vibrance">0.15</span>
+						</div>
+						<input class="vibrance range-slider" type="range" value="0.15" min="-0.9" max="0.9" step="0.05" />
+					</div>
+				</div>
+			</div>
+
+			<div class="setting-card" data-group="bloom">
+				<label class="toggle-row" title="Add a glowing bloom effect to bright areas">
+					<span class="setting-title">Bloom</span>
+					<span class="switch">
+						<input class="bloom" type="checkbox" />
+						<span class="switch-track"></span>
+					</span>
+				</label>
+				<div class="sub-controls">
+					<div class="slider-item">
+						<div class="slider-label">
+							<span>Intensity</span>
+							<span class="value-badge val-bloom">0.50</span>
+						</div>
+						<input class="bloom-intensity range-slider" type="range" value="0.5" min="0.1" max="3.0" step="0.05" />
+					</div>
+				</div>
+			</div>
+
+			<div class="setting-card" data-group="cas">
+				<label class="toggle-row" title="Contrast Adaptive Sharpening for enhanced details">
+					<span class="setting-title">Contrast Adaptive Sharpening (CAS)</span>
+					<span class="switch">
+						<input class="casEnabled" type="checkbox" />
+						<span class="switch-track"></span>
+					</span>
+				</label>
+				<div class="sub-controls two-col">
+					<div class="slider-item">
+						<div class="slider-label">
+							<span>Contrast</span>
+							<span class="value-badge val-cas-contrast">0.00</span>
+						</div>
+						<input class="casContrast range-slider" type="range" value="0.0" min="0.0" max="1.0" step="0.05" />
+					</div>
+					<div class="slider-item">
+						<div class="slider-label">
+							<span>Sharpening</span>
+							<span class="value-badge val-cas-sharpening">1.00</span>
+						</div>
+						<input class="casSharpening range-slider" type="range" value="1.0" min="0.0" max="1.0" step="0.05" />
+					</div>
+				</div>
+			</div>
+
+			<div class="setting-card" data-group="fxaa">
+				<label class="toggle-row" title="Fast Approximate Anti-Aliasing for smoother edges">
+					<span class="setting-title">FXAA Anti-Aliasing</span>
+					<span class="switch">
+						<input class="fxaaEnabled" type="checkbox" />
+						<span class="switch-track"></span>
+					</span>
+				</label>
+				<div class="sub-controls two-col">
+					<div class="slider-item">
+						<div class="slider-label">
+							<span>Subpix</span>
+							<span class="value-badge val-fxaa-subpix">0.25</span>
+						</div>
+						<input class="fxaaSubpix range-slider" type="range" value="0.25" min="0.0" max="1.0" step="0.05" />
+					</div>
+					<div class="slider-item">
+						<div class="slider-label">
+							<span>Edge Threshold</span>
+							<span class="value-badge val-fxaa-edge">0.13</span>
+						</div>
+						<input class="fxaaEdgeThreshold range-slider" type="range" value="0.125" min="0.063" max="0.333" step="0.03" />
+					</div>
+				</div>
+			</div>
+
+			<div class="setting-card" data-group="blur">
+				<label class="toggle-row" title="Apply a blur effect to the screen">
+					<span class="setting-title">Blur</span>
+					<span class="switch">
+						<input class="blur" type="checkbox" />
+						<span class="switch-track"></span>
+					</span>
+				</label>
+				<div class="sub-controls two-col">
+					<div class="slider-item">
+						<div class="slider-label">
+							<span>Intensity</span>
+							<span class="value-badge val-blur-intensity">3.0</span>
+						</div>
+						<input class="blur-intensity range-slider" type="range" value="3.0" min="2.0" max="10.0" step="0.1" />
+					</div>
+					<div class="slider-item">
+						<div class="slider-label">
+							<span>Area</span>
+							<span class="value-badge val-blur-area">14</span>
+						</div>
+						<input class="blur-area range-slider" type="range" value="14.0" min="3.0" max="20.0" step="1.0" />
+					</div>
+				</div>
+			</div>
+
+			<div class="setting-card" data-group="cartoon">
+				<label class="toggle-row" title="Cartoon rendering effect for stylized visuals">
+					<span class="setting-title">Cartoon Outline</span>
+					<span class="switch">
+						<input class="cartoonEnabled" type="checkbox" />
+						<span class="switch-track"></span>
+					</span>
+				</label>
+				<div class="sub-controls two-col">
+					<div class="slider-item">
+						<div class="slider-label">
+							<span>Power</span>
+							<span class="value-badge val-cartoon-power">1.5</span>
+						</div>
+						<input class="cartoonPower range-slider" type="range" value="1.5" min="0.1" max="9.9" step="0.1" />
+					</div>
+					<div class="slider-item">
+						<div class="slider-label">
+							<span>Edge Slope</span>
+							<span class="value-badge val-cartoon-slope">1.5</span>
+						</div>
+						<input class="cartoonEdgeSlope range-slider" type="range" value="1.5" min="1.5" max="5.9" step="0.1" />
+					</div>
+				</div>
+			</div>
 
 			<div class="reset-section">
-				<button class="reset-button">Reset to Default Values</button>
+				<button type="button" class="reset-button">Reset to Default Values</button>
 			</div>
 		</div>
 	</div>

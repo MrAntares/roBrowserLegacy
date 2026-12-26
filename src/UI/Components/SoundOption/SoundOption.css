@@ -1,56 +1,367 @@
 :host {
+	position: fixed;
 	top: 100px;
 	left: 100px;
-	width: 250px;
-	height: 65px;
+	width: 300px;
+	height: auto;
+	font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+	user-select: none;
+	-webkit-user-select: none;
+	box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
 }
 
 #SoundOption {
-	position: absolute;
-	background: white;
-	border-radius: 2px;
+	width: 300px;
+	border-radius: 14px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(232, 246, 255, 0.83) 100%);
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+	border: 1px solid rgba(14, 165, 233, 0.43);
+	box-shadow:
+		0 14px 36px rgba(8, 47, 73, 0.20),
+		inset 0 1px 0 rgba(255, 255, 255, 0.08);
+	overflow: hidden;
+	color: #082f49;
+	animation: soundFadeIn 0.14s ease-out;
 }
 
+@keyframes soundFadeIn {
+	from {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+/* Header */
 #SoundOption .titlebar {
-	width: 100%;
-	height: 17px;
-	background-color: white;
-	background-repeat: repeat-x;
-	border-radius: 3px 3px 0px 0px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 11px 12px 10px 14px;
+	background: rgba(224, 242, 254, 0.82);
+	border-bottom: 1px solid rgba(14, 165, 233, 0.35);
+	cursor: move;
 }
-#SoundOption .titlebar .base {
-	width: 11px;
-	height: 11px;
-	border: none;
-	background-color: transparent;
-	background-repeat: no-repeat;
-	vertical-align: middle;
+
+#SoundOption .title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
 }
+
+#SoundOption .title-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #0284c7;
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.42);
+	flex-shrink: 0;
+}
+
 #SoundOption .titlebar .text {
-	text-shadow: 1px 1px white;
-	vertical-align: -2px;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.4px;
+	color: #0369a1;
+	text-shadow:none;
 	white-space: nowrap;
-	/* chrome bug */
-	display: inline-block;
-	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#SoundOption .close {
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border-radius: 7px;
+	border: 1px solid rgba(248, 113, 113, 0.3);
+	background: rgba(239, 68, 68, 0.10);
+	color: #dc2626;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+#SoundOption .close svg {
+	width: 13px;
 	height: 13px;
-	font-size: 11px;
-	font-weight: bold;
 }
 
-#SoundOption .titlebar .left {
-	margin-left: 3px;
-	float: left;
-}
-#SoundOption .titlebar .right {
-	float: right;
-	margin-right: 3px;
-}
-#SoundOption .titlebar .clear {
-	clear: both;
+#SoundOption .close:hover {
+	background: rgba(239, 68, 68, 0.18);
+	border-color: rgba(248, 113, 113, 0.6);
+	color: #082f49;
 }
 
+#SoundOption .close:active {
+	transform: scale(0.92);
+}
+
+/* Body */
 #SoundOption .panel {
-	padding-left: 5px;
-	padding-right: 5px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 13px 14px 14px;
 }
+
+#SoundOption .audio-card {
+	padding: 10px 12px 12px;
+	border-radius: 10px;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.28);
+	transition: border-color 0.15s ease, opacity 0.18s ease;
+}
+
+#SoundOption .audio-card:hover {
+	border-color: rgba(14, 165, 233, 0.51);
+}
+
+#SoundOption .audio-card.is-muted .slider-row,
+#SoundOption .audio-card.is-muted .channel-icon {
+	opacity: 0.45;
+}
+
+#SoundOption .card-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 10px;
+}
+
+#SoundOption .label-group {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+#SoundOption .channel-icon {
+	width: 16px;
+	height: 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #0369a1;
+	transition: opacity 0.18s ease;
+}
+
+#SoundOption .channel-icon svg {
+	width: 16px;
+	height: 16px;
+}
+
+#SoundOption .channel-label {
+	font-size: 12.5px;
+	font-weight: 600;
+	color: #082f49;
+	letter-spacing: 0.2px;
+}
+
+#SoundOption .controls-right {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+#SoundOption .vol-value {
+	min-width: 34px;
+	text-align: right;
+	font-size: 11.5px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: #0369a1;
+}
+
+#SoundOption .audio-card.is-muted .vol-value {
+	color: #3b6380;
+}
+
+/* Pill Toggle Switch */
+#SoundOption .switch {
+	position: relative;
+	display: inline-block;
+	width: 36px;
+	height: 20px;
+	cursor: pointer;
+	flex-shrink: 0;
+}
+
+#SoundOption .switch input {
+	position: absolute;
+	opacity: 0;
+	width: 0;
+	height: 0;
+}
+
+#SoundOption .switch-track {
+	position: absolute;
+	inset: 0;
+	border-radius: 999px;
+	background: rgba(224, 242, 254, 0.82);
+	border: 1px solid rgba(14, 165, 233, 0.40);
+	transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+#SoundOption .switch-track::after {
+	content: '';
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: #bae6fd;
+	box-shadow: 0 1px 3px rgba(8, 47, 73, 0.16);
+	transition: transform 0.18s ease, background 0.18s ease;
+}
+
+#SoundOption .switch input:checked + .switch-track {
+	background: rgba(14, 165, 233, 0.26);
+	border-color: rgba(14, 165, 233, 0.88);
+}
+
+#SoundOption .switch input:checked + .switch-track::after {
+	transform: translateX(16px);
+	background: #0284c7;
+}
+
+/* Custom Range Slider */
+#SoundOption .slider-row {
+	display: flex;
+	align-items: center;
+	transition: opacity 0.18s ease;
+}
+
+#SoundOption .range-slider {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 100%;
+	height: 6px;
+	border-radius: 999px;
+	outline: none;
+	cursor: pointer;
+	background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%),
+		rgba(186, 230, 253, 0.25) var(--fill, 50%),
+		rgba(186, 230, 253, 0.25) 100%
+	);
+}
+
+#SoundOption .range-slider::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 15px;
+	height: 15px;
+	border-radius: 50%;
+	background: #f5dc8c;
+	border: 2px solid #ffffff;
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.42);
+	cursor: pointer;
+	transition: transform 0.12s ease, background 0.12s ease;
+}
+
+#SoundOption .range-slider::-webkit-slider-thumb:hover {
+	transform: scale(1.15);
+	background: #fef3c7;
+}
+
+#SoundOption .range-slider::-moz-range-thumb {
+	width: 15px;
+	height: 15px;
+	border-radius: 50%;
+	background: #f5dc8c;
+	border: 2px solid #ffffff;
+	box-shadow: 0 0 8px rgba(14, 165, 233, 0.42);
+	cursor: pointer;
+	transition: transform 0.12s ease, background 0.12s ease;
+}
+
+/* Footer Quick Mute */
+#SoundOption .footer {
+	display: flex;
+	justify-content: stretch;
+	margin-top: 2px;
+}
+
+#SoundOption .mute-all-btn {
+	width: 100%;
+	min-height: 34px;
+	padding: 7px 12px;
+	border-radius: 9px;
+	border: 1px solid rgba(14, 165, 233, 0.30);
+	background: rgba(224, 242, 254, 0.82);
+	color: #0c4a6e;
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 600;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	cursor: pointer;
+	transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+#SoundOption .mute-all-btn svg {
+	width: 14px;
+	height: 14px;
+	color: #0369a1;
+}
+
+#SoundOption .mute-all-btn:hover {
+	background: rgba(224, 242, 254, 0.82);
+	border-color: rgba(14, 165, 233, 0.67);
+	color: #082f49;
+}
+
+#SoundOption .mute-all-btn:active {
+	transform: scale(0.98);
+}
+
+#SoundOption .mute-all-btn.is-muted {
+	background: rgba(14, 165, 233, 0.16);
+	border-color: rgba(14, 165, 233, 0.63);
+	color: #0369a1;
+}
+
+/* Mobile touch sizing */
+@media (max-width: 640px) {
+	:host,
+	#SoundOption {
+		width: 280px;
+	}
+
+	#SoundOption .range-slider::-webkit-slider-thumb {
+		width: 19px;
+		height: 19px;
+	}
+
+	#SoundOption .mute-all-btn {
+		min-height: 38px;
+		font-size: 12.5px;
+	}
+}
+
+/* [v6.6] No MP3 (Low Memory) Card */
+#SoundOption .nomp3-card .nomp3-hint {
+	margin-top: 4px;
+	font-size: 10.5px;
+	font-weight: 600;
+	color: #3b6380;
+}
+#SoundOption .bgm-card.is-nomp3-locked {
+	opacity: 0.55;
+}
+
