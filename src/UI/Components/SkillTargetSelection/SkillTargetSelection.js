@@ -134,7 +134,7 @@ SkillTargetSelection.onAppend = function onAppend() {
 	updateSkillLevelPosition();
 
 	Renderer.stop(updateSkillLevelPosition);
-	Renderer.render(updateSkillLevelPosition);
+	Renderer.render(updateSkillLevelPosition, 'SkillTargetSelection.update');
 };
 
 /**

@@ -133,7 +133,7 @@ function newVertex() {
 	return { x: 0, y: 0, z: 0, rhw: 1, u: 0, v: 0, diffuse: 0 };
 }
 
-const MAX_ENTRY_POOL = 4096;
+const MAX_ENTRY_POOL = 32768;
 const _entryPool = [];
 
 /** Reusable flat upload buffer & run list for drawQueue (avoids per-run Float32Array/string allocations) */
@@ -155,6 +155,17 @@ class Queue {
 	 * @param {Array<object>} [v] its three vertices (default triangle.vertices)
 	 */
 	push(triangle, depth, v = triangle.vertices) {
+		this.pushTri(triangle, depth, v[0], v[1], v[2]);
+	}
+
+	/**
+	 * @param {object} triangle
+	 * @param {number} depth sort key: the rhw the client's renderer keys it by (larger is nearer)
+	 * @param {object} v0 first vertex
+	 * @param {object} v1 second vertex
+	 * @param {object} v2 third vertex
+	 */
+	pushTri(triangle, depth, v0, v1, v2) {
 		const entry = _entryPool.length
 			? _entryPool.pop()
 			: {
@@ -166,20 +177,42 @@ class Queue {
 					depth: 0
 				};
 		const data = entry.data;
-		for (let i = 0; i < 3; ++i) {
-			const o = i * STRIDE;
-			const color = v[i].diffuse >>> 0;
-			data[o] = v[i].x;
-			data[o + 1] = v[i].y;
-			data[o + 2] = v[i].z;
-			data[o + 3] = v[i].rhw;
-			data[o + 4] = v[i].u;
-			data[o + 5] = v[i].v;
-			data[o + 6] = ((color >>> 16) & 0xff) / 255;
-			data[o + 7] = ((color >>> 8) & 0xff) / 255;
-			data[o + 8] = (color & 0xff) / 255;
-			data[o + 9] = ((color >>> 24) & 0xff) / 255;
-		}
+		let c = v0.diffuse >>> 0;
+		data[0] = v0.x;
+		data[1] = v0.y;
+		data[2] = v0.z;
+		data[3] = v0.rhw;
+		data[4] = v0.u;
+		data[5] = v0.v;
+		data[6] = ((c >>> 16) & 0xff) / 255;
+		data[7] = ((c >>> 8) & 0xff) / 255;
+		data[8] = (c & 0xff) / 255;
+		data[9] = ((c >>> 24) & 0xff) / 255;
+
+		c = v1.diffuse >>> 0;
+		data[10] = v1.x;
+		data[11] = v1.y;
+		data[12] = v1.z;
+		data[13] = v1.rhw;
+		data[14] = v1.u;
+		data[15] = v1.v;
+		data[16] = ((c >>> 16) & 0xff) / 255;
+		data[17] = ((c >>> 8) & 0xff) / 255;
+		data[18] = (c & 0xff) / 255;
+		data[19] = ((c >>> 24) & 0xff) / 255;
+
+		c = v2.diffuse >>> 0;
+		data[20] = v2.x;
+		data[21] = v2.y;
+		data[22] = v2.z;
+		data[23] = v2.rhw;
+		data[24] = v2.u;
+		data[25] = v2.v;
+		data[26] = ((c >>> 16) & 0xff) / 255;
+		data[27] = ((c >>> 8) & 0xff) / 255;
+		data[28] = (c & 0xff) / 255;
+		data[29] = ((c >>> 24) & 0xff) / 255;
+
 		// a texture handle (CppRuntime) is drawn by its name
 		entry.texture = typeof triangle.texture === 'object' ? triangle.texture.name : triangle.texture;
 		entry.sourceBlend = triangle.sourceBlend;
@@ -300,33 +333,54 @@ function rhwKey(v, average) {
  *
  * @return {Array} [Queue, average]
  */
+const _picked = { queue: null, average: false };
+
 function pickQueue(flags, depthFlags = 1) {
 	const q = _submitQueues;
 	if (flags & RSF_CUSTOM_BLEND) {
 		if (flags & RSF_TOPMOST) {
-			return [q.topmostCustom, false];
+			_picked.queue = q.topmostCustom;
+			_picked.average = false;
+			return _picked;
 		}
-		return flags & RSF_NO_DEPTH ? [q.noDepthCustom, true] : [q.custom, false];
+		const noDepth = Boolean(flags & RSF_NO_DEPTH);
+		_picked.queue = noDepth ? q.noDepthCustom : q.custom;
+		_picked.average = noDepth;
+		return _picked;
 	}
 	if (flags & RSF_ADDITIVE) {
 		if (flags & RSF_DEPTH_SORTED) {
-			return [q.depthSortedAdditive, true];
+			_picked.queue = q.depthSortedAdditive;
+			_picked.average = true;
+			return _picked;
 		}
-		return [flags & RSF_NO_DEPTH ? q.noDepthAdditive : q.additive, true];
+		_picked.queue = flags & RSF_NO_DEPTH ? q.noDepthAdditive : q.additive;
+		_picked.average = true;
+		return _picked;
 	}
 	if (flags & RSF_ALPHA_REF_HIGH) {
-		return [q.highAlphaRef, true];
+		_picked.queue = q.highAlphaRef;
+		_picked.average = true;
+		return _picked;
 	}
 	if (flags & RSF_DEPTH_SORTED) {
-		return [q.depthSortedAlpha, true];
+		_picked.queue = q.depthSortedAlpha;
+		_picked.average = true;
+		return _picked;
 	}
 	if (flags & RSF_NO_DEPTH) {
-		return [flags & RSF_TOPMOST ? q.topmostAlpha : q.noDepthAlpha, true];
+		_picked.queue = flags & RSF_TOPMOST ? q.topmostAlpha : q.noDepthAlpha;
+		_picked.average = true;
+		return _picked;
 	}
 	if (flags & RSF_SECONDARY) {
-		return [q.secondary, false];
+		_picked.queue = q.secondary;
+		_picked.average = false;
+		return _picked;
 	}
-	return [(depthFlags & 0xff) === 1 ? q.alpha : q.alphaNoDepthTest, false];
+	_picked.queue = (depthFlags & 0xff) === 1 ? q.alpha : q.alphaNoDepthTest;
+	_picked.average = false;
+	return _picked;
 }
 
 /**
@@ -339,8 +393,9 @@ export function submitTriangle(triangle, flags) {
 	if (!triangle.texture) {
 		return;
 	}
-	const [queue, average] = pickQueue(flags, triangle.depthFlags);
-	queue.push(triangle, rhwKey(triangle.vertices, average));
+	const { queue, average } = pickQueue(flags, triangle.depthFlags);
+	const v = triangle.vertices;
+	queue.pushTri(triangle, rhwKey(v, average), v[0], v[1], v[2]);
 }
 
 /**
@@ -355,10 +410,10 @@ export function submitPrimitive(primitive, flags) {
 		return;
 	}
 	const v = primitive.vertices;
-	const [queue, average] = pickQueue(flags, primitive.depthFlags);
+	const { queue, average } = pickQueue(flags, primitive.depthFlags);
 	const key = rhwKey(v, average);
-	queue.push(primitive, key, [v[0], v[1], v[2]]);
-	queue.push(primitive, key, [v[1], v[2], v[3]]);
+	queue.pushTri(primitive, key, v[0], v[1], v[2]);
+	queue.pushTri(primitive, key, v[1], v[2], v[3]);
 }
 
 /**
@@ -373,10 +428,10 @@ export function submitTriangleList(command, flags) {
 		return;
 	}
 	const v = command.vertices;
-	const [queue, average] = pickQueue(flags, command.depthFlags);
+	const { queue, average } = pickQueue(flags, command.depthFlags);
 	const key = rhwKey(v, average);
 	for (let i = 0; i + 2 < command.vertexCount; i += 3) {
-		queue.push(command, key, [v[i], v[i + 1], v[i + 2]]);
+		queue.pushTri(command, key, v[i], v[i + 1], v[i + 2]);
 	}
 }
 

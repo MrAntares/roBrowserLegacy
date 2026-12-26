@@ -236,7 +236,6 @@ class QuadHorn {
 		gl.uniformMatrix4fv(uniform.uZRotationMat, false, this._zRotationMatrix);
 
 		gl.drawArrays(gl.TRIANGLES, 0, 12);
-		gl.flush();
 	}
 
 	static init(gl) {

@@ -30,6 +30,21 @@ import { cameraTurn, towardScreen } from './RisingFan.js';
 import { Rings } from './StormKick.js';
 
 const f = Math.fround;
+const _out = { view: null, count: 0 };
+const _angles = [0, 0, 0, 0];
+const _pointTmp = vec3(0, 0, 0);
+const _corners = [vec3(0, 0, 0), vec3(0, 0, 0), vec3(0, 0, 0), vec3(0, 0, 0)];
+const _triVerts0 = [
+	makeStruct('RenderVertex', { specular: 0xff000000 }),
+	makeStruct('RenderVertex', { specular: 0xff000000 }),
+	makeStruct('RenderVertex', { specular: 0xff000000 })
+];
+const _triVerts1 = [
+	makeStruct('RenderVertex', { specular: 0xff000000 }),
+	makeStruct('RenderVertex', { specular: 0xff000000 }),
+	makeStruct('RenderVertex', { specular: 0xff000000 })
+];
+const _scratchTriangle = makeStruct('RenderTriangle');
 
 function sine(degrees) {
 	return rt.g_angleTables[786 + degrees];
@@ -140,7 +155,6 @@ export class Orbs extends Primitive {
 		this.bubbles = [];
 		this.yaw = 0;
 		this.pitch = 0;
-		this.triangles = Array.from({ length: 8 }, () => makeStruct('RenderTriangle'));
 	}
 
 	/** @param {object} kind of ORBS */
@@ -249,7 +263,8 @@ export class Orbs extends Primitive {
 		if (!rt.g_session.IsEffectRenderEnabled() || !this.IsPartyVisible()) {
 			return;
 		}
-		const out = { view: cameraView().values, count: 0 };
+		_out.view = cameraView().values;
+		_out.count = 0;
 		const dimmed = rt.g_modeMgr.GetGameMode().mapName === 'ecl_fild01.rsw';
 		for (const bubble of this.bubbles) {
 			if (!bubble.there || bubble.alpha <= 0) {
@@ -260,52 +275,66 @@ export class Orbs extends Primitive {
 			}
 			// the client's breathing size, which stays still
 			const reach = f(f(f(bubble.size * sine(0)) * f(0.05)) + bubble.size);
-			const angles = [bubble.turn];
+			_angles[0] = bubble.turn;
 			for (let corner = 1; corner < 4; corner++) {
-				angles.push(quarterOn(angles[corner - 1]));
+				_angles[corner] = quarterOn(_angles[corner - 1]);
 			}
-			const corners = angles.map(angle => {
-				const point = vec3(f(reach * cosine(angle)), 0, f(reach * sine(angle)));
-				towardScreen(point, this.yaw, this.pitch);
-				return vec3(f(bubble.at.x + point.x), f(bubble.at.y + point.y), f(bubble.at.z + point.z));
-			});
-			const [one, two, three, four] = this.kind.mirrored
-				? [corners[1], corners[0], corners[3], corners[2]]
-				: corners;
+			for (let corner = 0; corner < 4; corner++) {
+				const angle = _angles[corner];
+				_pointTmp.x = f(reach * cosine(angle));
+				_pointTmp.y = 0;
+				_pointTmp.z = f(reach * sine(angle));
+				towardScreen(_pointTmp, this.yaw, this.pitch);
+				const dest = _corners[corner];
+				dest.x = f(bubble.at.x + _pointTmp.x);
+				dest.y = f(bubble.at.y + _pointTmp.y);
+				dest.z = f(bubble.at.z + _pointTmp.z);
+			}
+			const one = this.kind.mirrored ? _corners[1] : _corners[0];
+			const two = this.kind.mirrored ? _corners[0] : _corners[1];
+			const three = this.kind.mirrored ? _corners[3] : _corners[2];
+			const four = this.kind.mirrored ? _corners[2] : _corners[3];
 			const alpha = this.kind.half ? toInt(bubble.alpha / 2) : bubble.alpha;
-			this.quad([one, two, three, four], alpha, this.textures[bubble.flash], out);
+			this.quad(one, two, three, four, alpha, this.textures[bubble.flash], _out);
 		}
 	}
 
 	/** two triangles of a picture (the client's picture quad) */
-	quad([one, two, three, four], alpha, texture, out) {
+	quad(one, two, three, four, alpha, texture, out) {
 		const channels = this.state.master.state.colorChannels;
-		const [red, green, blue] = this.kind.color.map((value, channel) =>
-			channels[channel] !== -1 ? toUint8(channels[channel]) : value
-		);
+		const red = channels[0] !== -1 ? toUint8(channels[0]) : this.kind.color[0];
+		const green = channels[1] !== -1 ? toUint8(channels[1]) : this.kind.color[1];
+		const blue = channels[2] !== -1 ? toUint8(channels[2]) : this.kind.color[2];
 		const destination = (channels[3] === -1 ? ADDED : channels[3]) >>> 0;
 		const argb = (((((((alpha << 8) + red) << 8) + green) << 8) >>> 0) + blue) >>> 0;
-		const vertex = (point, u, v) => {
-			const result = makeStruct('RenderVertex', { specular: 0xff000000 });
+
+		const fillVertex = (result, point, u, v) => {
+			result.specular = 0xff000000;
 			rt.g_renderer.Project(point, out.view, result);
 			result.diffuse = argb;
 			result.u = u;
 			result.v = v;
-			return result;
 		};
-		this.submit([vertex(one, 0, 1), vertex(two, 1, 1), vertex(three, 1, 0)], texture, destination, out);
-		this.submit([vertex(four, 0, 0), vertex(three, 1, 0), vertex(one, 0, 1)], texture, destination, out);
+
+		fillVertex(_triVerts0[0], one, 0, 1);
+		fillVertex(_triVerts0[1], two, 1, 1);
+		fillVertex(_triVerts0[2], three, 1, 0);
+		this.submit(_triVerts0, texture, destination, out);
+
+		fillVertex(_triVerts1[0], four, 0, 0);
+		fillVertex(_triVerts1[1], three, 1, 0);
+		fillVertex(_triVerts1[2], one, 0, 1);
+		this.submit(_triVerts1, texture, destination, out);
 	}
 
 	/** the client fills its triangles in turn, moving on only past one it submits */
 	submit(vertices, texture, destination, out) {
-		const triangle = this.triangles[out.count];
-		triangle.vertices = vertices;
-		triangle.texture = texture;
-		triangle.sourceBlend = SOURCE_BLEND;
-		triangle.destinationBlend = destination;
-		if (triangle.Visible()) {
-			rt.g_renderer.SubmitTriangle(triangle, toUint16(this.state.renderFlag));
+		_scratchTriangle.vertices = vertices;
+		_scratchTriangle.texture = texture;
+		_scratchTriangle.sourceBlend = SOURCE_BLEND;
+		_scratchTriangle.destinationBlend = destination;
+		if (_scratchTriangle.Visible()) {
+			rt.g_renderer.SubmitTriangle(_scratchTriangle, toUint16(this.state.renderFlag));
 			out.count += 1;
 		}
 	}

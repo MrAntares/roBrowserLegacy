@@ -146,7 +146,7 @@ SwitchEquip.onAppend = function onAppend() {
 	const root = SwitchEquip.getRoot();
 	const canvas = root ? root.querySelector('canvas') : null;
 	if (canvas && this._host.style.display !== 'none') {
-		Renderer.render(swaprender);
+		Renderer.render(swaprender, 'SwitchEquip.render');
 	} else {
 		Renderer.stop(swaprender);
 	}
@@ -194,7 +194,7 @@ SwitchEquip.setVisible = function setVisible(visible) {
 		const root = SwitchEquip.getRoot();
 		const canvas = root ? root.querySelector('canvas') : null;
 		if (canvas) {
-			Renderer.render(swaprender);
+			Renderer.render(swaprender, 'SwitchEquip.render');
 		}
 	} else {
 		this._host.style.display = 'none';

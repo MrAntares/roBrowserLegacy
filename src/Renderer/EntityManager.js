@@ -623,6 +623,7 @@ function renderList(modelView, projection, renderEffects, tick) {
 		) {
 			// Remove from list
 			if (_list[i].remove_tick && _list[i].remove_tick + _list[i].remove_delay < tick) {
+				const cleanT0 = perfOn ? performance.now() : 0;
 				// Remove focus
 				const entityFocus = getFocusEntity();
 				if (entityFocus && entityFocus.GID === _list[i].GID) {
@@ -641,6 +642,9 @@ function renderList(modelView, projection, renderEffects, tick) {
 				i--;
 				count--;
 				_pickSortDirty = true;
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.ENT_CLEANUP, cleanT0);
+				}
 				continue;
 			}
 			if (_list[i].culled) {

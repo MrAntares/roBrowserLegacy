@@ -292,22 +292,30 @@ function renderAlpha(gl, modelView, projection, normalMat, fog, light, twoPass) 
 /**
  * The binding the shared alpha queue switches to for a static model part (ModelAlpha.drawSortedAlphaQueue)
  */
+const _alphaFrame = { modelView: null, projection: null, fog: null, light: null };
+
 const _alphaOwner = {
 	gl: null,
 	uniform: null,
-	frame: null,
+	frame: _alphaFrame,
+	lastTexture: null,
 	begin() {
 		const { gl, frame } = this;
 		// drawn after the sprites: leave their vertex array alone
 		gl.bindVertexArray(null);
+		this.lastTexture = null;
 		bind(gl, frame.modelView, frame.projection, frame.fog, frame.light);
 		OccluderFade.setUniforms(gl, this.uniform, OccluderFade.opaqueMode());
 	},
 	draw(part) {
-		this.gl.bindTexture(this.gl.TEXTURE_2D, part.texture);
+		if (part.texture !== this.lastTexture) {
+			this.lastTexture = part.texture;
+			this.gl.bindTexture(this.gl.TEXTURE_2D, part.texture);
+		}
 		this.gl.drawArrays(this.gl.TRIANGLES, part.vertOffset, part.vertCount);
 	},
 	end() {
+		this.lastTexture = null;
 		unbind(this.gl);
 	}
 };
@@ -330,7 +338,10 @@ function collectAlpha(gl, modelView, projection, normalMat, fog, light, out) {
 	const parts = _batchesReady ? _batches : _objects;
 	_alphaOwner.gl = gl;
 	_alphaOwner.uniform = _program.uniform;
-	_alphaOwner.frame = { modelView, projection, fog, light };
+	_alphaFrame.modelView = modelView;
+	_alphaFrame.projection = projection;
+	_alphaFrame.fog = fog;
+	_alphaFrame.light = light;
 	for (let i = 0, count = parts.length; i < count; ++i) {
 		const part = parts[i];
 		if (!part.alphaTexture || (!_batchesReady && !part.complete)) {

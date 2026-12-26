@@ -32,6 +32,7 @@ import cssText from './FPS.css?raw';
  */
 const FPS = new GUIComponent('FPS', cssText);
 
+FPS.hasScrollbars = false;
 FPS.render = () => htmlText;
 
 /** @type {number} */
@@ -164,7 +165,7 @@ FPS.onAppend = function onAppend() {
 	// Passive FPS listener (no render logic impact)
 	if (_tickFn) Renderer.stop(_tickFn);
 	_tickFn = tick;
-	Renderer.render(tick);
+	Renderer.render(tick, 'FPS.tick');
 };
 
 /**

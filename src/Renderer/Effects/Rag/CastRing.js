@@ -135,6 +135,35 @@ const TINTS = new Map([
 ]);
 const WHITE = { color: [255, 255, 255], blend: 2 };
 
+// Module-scoped scratchpads to avoid thousands of per-frame object/vertex allocations
+const _out = { view: null, count: 0, bottom: 0 };
+const _paint = { r: 255, g: 255, b: 255, alpha: undefined, blend: 2, bottom: undefined };
+const _prevEdge = { foot: vec3(), head: vec3() };
+const _currEdge = { foot: vec3(), head: vec3() };
+const _projPoint = vec3();
+const _triVerts0 = [
+	makeStruct('RenderVertex', { specular: 0xff000000 }),
+	makeStruct('RenderVertex', { specular: 0xff000000 }),
+	makeStruct('RenderVertex', { specular: 0xff000000 })
+];
+const _triVerts1 = [
+	makeStruct('RenderVertex', { specular: 0xff000000 }),
+	makeStruct('RenderVertex', { specular: 0xff000000 }),
+	makeStruct('RenderVertex', { specular: 0xff000000 })
+];
+const _scratchTriangle = makeStruct('RenderTriangle');
+
+function projectCorner(x, y, z, view, argb, u, v, vertex) {
+	_projPoint.x = x;
+	_projPoint.y = y;
+	_projPoint.z = z;
+	rt.g_renderer.Project(_projPoint, view, vertex);
+	vertex.specular = 0xff000000;
+	vertex.diffuse = argb;
+	vertex.u = u;
+	vertex.v = v;
+}
+
 /** a casting circle's kind → its tint (the kinds not here: tint 5, white) */
 const GATHER_TINTS = new Map([
 	[1, 8],
@@ -297,8 +326,6 @@ export class CastRings extends Primitive {
 		this.tint = 0;
 		this.textures = [];
 		this.bands = [];
-		// a swirl draws each panel twice
-		this.triangles = Array.from({ length: 4 * 21 * 4 }, () => makeStruct('RenderTriangle'));
 	}
 
 	/**
@@ -1215,13 +1242,15 @@ export class CastRings extends Primitive {
 		if (!rt.g_session.IsEffectRenderEnabled() || !this.IsPartyVisible()) {
 			return;
 		}
-		const out = { view: cameraView().values, count: 0, bottom: rt.g_projectionDepthNumerator };
+		_out.view = cameraView().values;
+		_out.count = 0;
+		_out.bottom = rt.g_projectionDepthNumerator;
 		for (const ring of this.bands) {
 			if (ring.life === 1) {
 				if (this.motion === CROSS) {
-					this.drawWall(ring, out);
+					this.drawWall(ring, _out);
 				} else {
-					this.drawBand(ring, out);
+					this.drawBand(ring, _out);
 				}
 			}
 		}
@@ -1230,15 +1259,15 @@ export class CastRings extends Primitive {
 	/** a tint's colour, alpha (if it has its own) and destination blend, or the master's where it sets them */
 	paint(number) {
 		const tint = TINTS.get(number) || WHITE;
+		const src = tint.color || WHITE.color;
 		const channels = this.state.master.state.colorChannels;
-		return {
-			rgb: (tint.color || WHITE.color).map((value, channel) =>
-				channels[channel] !== -1 ? toUint8(channels[channel]) : value
-			),
-			alpha: tint.alpha,
-			blend: (channels[3] === -1 ? (tint.blend ?? WHITE.blend) : channels[3]) >>> 0,
-			bottom: tint.bottom
-		};
+		_paint.r = channels[0] !== -1 ? toUint8(channels[0]) : src[0];
+		_paint.g = channels[1] !== -1 ? toUint8(channels[1]) : src[1];
+		_paint.b = channels[2] !== -1 ? toUint8(channels[2]) : src[2];
+		_paint.alpha = tint.alpha;
+		_paint.blend = (channels[3] === -1 ? (tint.blend ?? WHITE.blend) : channels[3]) >>> 0;
+		_paint.bottom = tint.bottom;
+		return _paint;
 	}
 
 	/** a band's panels, edge to edge round it (a swirl's are drawn another way) */
@@ -1248,32 +1277,41 @@ export class CastRings extends Primitive {
 		const step = toInt(ring.fullDisplayAngle / pieces);
 		// a swirl's bands sway in and out as they turn
 		const distance = this.motion === SWIRL ? f(sine(ring.rotStart) + ring.distance) : ring.distance;
+		const low = this.motion === ARC || this.motion === SLOW;
+		const sink = ring.maxHeight === SUNK ? 2 : 0;
+		const fixedPaint = this.motion !== SWIRL ? this.paint(this.tint) : null;
 		let order = 0;
-		let previous = null;
+		let hasPrev = false;
 		for (let count = 0; count <= ring.fullDisplayAngle; count += step) {
 			// a whole ring's last edge (360 on) closes it where it began
 			const angle = (count + ring.rotStart) % 360;
 			const cs = cosine(angle);
 			const sn = sine(angle);
-			const sink = ring.maxHeight === SUNK ? 2 : 0;
-			// a bubble arc (and Severe Rainstorm's notes) stands 5 down
-			const low = this.motion === ARC || this.motion === SLOW;
-			const foot = vec3(f(cs * distance), low ? 5 : -sink, f(sn * distance));
+			const footX = f(cs * distance);
+			const footY = low ? 5 : -sink;
+			const footZ = f(sn * distance);
 			const outward = f(cosine(ring.riseAngle) * ring.height[order]);
 			const up = f(sine(ring.riseAngle) * ring.height[order]);
-			const head = vec3(
-				f(foot.x + f(cs * outward)),
-				low ? f(5 - up) : -f(sink + up),
-				f(foot.z + f(sn * outward))
-			);
+			_currEdge.foot.x = footX;
+			_currEdge.foot.y = footY;
+			_currEdge.foot.z = footZ;
+			_currEdge.head.x = f(footX + f(cs * outward));
+			_currEdge.head.y = low ? f(5 - up) : -f(sink + up);
+			_currEdge.head.z = f(footZ + f(sn * outward));
 			if (ring.heart) {
-				this.shift(foot, head, ring.heart);
+				this.shift(_currEdge.foot, _currEdge.head, ring.heart);
 			}
-			if (order > 0) {
-				this.panels(order - 1, ring, previous, { foot, head }, out);
+			if (order > 0 && hasPrev) {
+				this.panels(order - 1, ring, _prevEdge, _currEdge, out, fixedPaint);
 			}
 			order = Math.min(order + 1, pieces);
-			previous = { foot, head };
+			_prevEdge.foot.x = _currEdge.foot.x;
+			_prevEdge.foot.y = _currEdge.foot.y;
+			_prevEdge.foot.z = _currEdge.foot.z;
+			_prevEdge.head.x = _currEdge.head.x;
+			_prevEdge.head.y = _currEdge.head.y;
+			_prevEdge.head.z = _currEdge.head.z;
+			hasPrev = true;
 		}
 	}
 
@@ -1284,25 +1322,36 @@ export class CastRings extends Primitive {
 	drawWall(ring, out) {
 		const step = toInt(ring.fullDisplayAngle / 9);
 		const [x, z] = ring.shift;
+		const fixedPaint = this.paint(this.tint);
 		let order = 0;
-		let previous = null;
+		let hasPrev = false;
 		for (let count = 0; count < ring.fullDisplayAngle; count += step) {
 			const angle = (ring.rotStart + count) % 360;
-			const foot = vec3(f(cosine(angle) * ring.distance), 0, f(sine(angle) * ring.distance));
+			const footX = f(cosine(angle) * ring.distance);
+			const footZ = f(sine(angle) * ring.distance);
 			const outward = f(cosine(ring.riseAngle) * ring.height[order]);
 			const up = f(sine(ring.riseAngle) * ring.height[order]);
 			let lean = CROSS_LEANS[ring.side] - angle;
 			if (lean >= 360) {
 				lean -= 360;
 			}
-			const head = vec3(f(foot.x + f(cosine(lean) * outward)), -up, f(foot.z + f(sine(lean) * outward)));
-			const moved = point => vec3(f(point.x + x), point.y, f(point.z + z));
-			const edge = { foot: moved(foot), head: moved(head) };
-			if (order > 0) {
-				this.panel(order - 1, ring.alphaB, previous, edge, this.paint(this.tint), this.textures[0], out);
+			_currEdge.foot.x = f(footX + x);
+			_currEdge.foot.y = 0;
+			_currEdge.foot.z = f(footZ + z);
+			_currEdge.head.x = f(f(footX + f(cosine(lean) * outward)) + x);
+			_currEdge.head.y = -up;
+			_currEdge.head.z = f(f(footZ + f(sine(lean) * outward)) + z);
+			if (order > 0 && hasPrev) {
+				this.panel(order - 1, ring.alphaB, _prevEdge, _currEdge, fixedPaint, this.textures[0], out);
 			}
 			order = Math.min(order + 1, 20);
-			previous = edge;
+			_prevEdge.foot.x = _currEdge.foot.x;
+			_prevEdge.foot.y = _currEdge.foot.y;
+			_prevEdge.foot.z = _currEdge.foot.z;
+			_prevEdge.head.x = _currEdge.head.x;
+			_prevEdge.head.y = _currEdge.head.y;
+			_prevEdge.head.z = _currEdge.head.z;
+			hasPrev = true;
 		}
 	}
 
@@ -1318,11 +1367,11 @@ export class CastRings extends Primitive {
 	}
 
 	/** what is drawn between two edges: the panel, or a swirl's bubbles (not with fire) and glow */
-	panels(part, ring, from, to, out) {
+	panels(part, ring, from, to, out, fixedPaint) {
 		if (this.motion !== SWIRL) {
 			// a bubble ring shows a frame a tick
 			const texture = this.frames ? this.textures[ring.process % this.textures.length] : this.textures[0];
-			this.panel(part, ring.alphaB, from, to, this.paint(this.tint), texture, out);
+			this.panel(part, ring.alphaB, from, to, fixedPaint || this.paint(this.tint), texture, out);
 			return;
 		}
 		const kind = ring.alphaT;
@@ -1339,40 +1388,49 @@ export class CastRings extends Primitive {
 
 	/** a panel between two edges: its slice of the texture, as two triangles */
 	panel(part, alpha, from, to, paint, texture, out) {
-		const color = (((((((paint.alpha ?? alpha) >>> 0) << 8) >>> 0) + paint.rgb[0]) << 8) >>> 0) + paint.rgb[1];
-		const argb = ((color << 8) >>> 0) + paint.rgb[2];
+		const color = (((((((paint.alpha ?? alpha) >>> 0) << 8) >>> 0) + paint.r) << 8) >>> 0) + paint.g;
+		const argb = (((color << 8) >>> 0) + paint.b) >>> 0;
 		const left = part === 0 ? 0 : f(part / 21);
 		const right = f((part + 1) / 21);
 		const at = this.render.position;
-		const place = point => vec3(f(point.x + at.x), f(point.y + at.y), f(point.z + at.z));
-		const [fromFoot, fromHead, toFoot, toHead] = [from.foot, from.head, to.foot, to.head].map(place);
-		const corner = (point, u, v) => {
-			const vertex = makeStruct('RenderVertex', { specular: 0xff000000 });
-			rt.g_renderer.Project(point, out.view, vertex);
-			vertex.diffuse = argb >>> 0;
-			vertex.u = u;
-			vertex.v = v;
-			return vertex;
-		};
-		const look = { texture, blend: paint.blend };
+		const ax = at.x;
+		const ay = at.y;
+		const az = at.z;
+		const ffx = f(from.foot.x + ax);
+		const ffy = f(from.foot.y + ay);
+		const ffz = f(from.foot.z + az);
+		const fhx = f(from.head.x + ax);
+		const fhy = f(from.head.y + ay);
+		const fhz = f(from.head.z + az);
+		const tfx = f(to.foot.x + ax);
+		const tfy = f(to.foot.y + ay);
+		const tfz = f(to.foot.z + az);
+		const thx = f(to.head.x + ax);
+		const thy = f(to.head.y + ay);
+		const thz = f(to.head.z + az);
 		const bottom = paint.bottom ?? out.bottom;
-		this.submit(
-			[corner(fromFoot, left, bottom), corner(toFoot, right, bottom), corner(toHead, right, 0)],
-			look,
-			out
-		);
-		this.submit([corner(fromHead, left, 0), corner(toHead, right, 0), corner(fromFoot, left, bottom)], look, out);
+		const blend = paint.blend;
+		const view = out.view;
+
+		projectCorner(ffx, ffy, ffz, view, argb, left, bottom, _triVerts0[0]);
+		projectCorner(tfx, tfy, tfz, view, argb, right, bottom, _triVerts0[1]);
+		projectCorner(thx, thy, thz, view, argb, right, 0, _triVerts0[2]);
+		this.submit(_triVerts0, texture, blend, out);
+
+		projectCorner(fhx, fhy, fhz, view, argb, left, 0, _triVerts1[0]);
+		projectCorner(thx, thy, thz, view, argb, right, 0, _triVerts1[1]);
+		projectCorner(ffx, ffy, ffz, view, argb, left, bottom, _triVerts1[2]);
+		this.submit(_triVerts1, texture, blend, out);
 	}
 
 	/** the client fills its triangles in turn, moving on only past one it submits */
-	submit(vertices, look, out) {
-		const triangle = this.triangles[out.count];
-		triangle.vertices = vertices;
-		triangle.texture = look.texture;
-		triangle.sourceBlend = SOURCE_BLEND;
-		triangle.destinationBlend = look.blend;
-		if (triangle.Visible()) {
-			rt.g_renderer.SubmitTriangle(triangle, this.state.renderFlag);
+	submit(vertices, texture, destinationBlend, out) {
+		_scratchTriangle.vertices = vertices;
+		_scratchTriangle.texture = texture;
+		_scratchTriangle.sourceBlend = SOURCE_BLEND;
+		_scratchTriangle.destinationBlend = destinationBlend;
+		if (_scratchTriangle.Visible()) {
+			rt.g_renderer.SubmitTriangle(_scratchTriangle, this.state.renderFlag);
 			out.count += 1;
 		}
 	}

@@ -396,7 +396,7 @@ export function createPlayerViewEquip({ name, cssText, hasTabs, costumeRows, cos
 			}
 		}
 		if (anyVisible) {
-			Renderer.render(renderCharacter);
+			Renderer.render(renderCharacter, 'PlayerViewEquip.renderCharacter');
 		}
 	};
 

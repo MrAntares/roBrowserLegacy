@@ -11,6 +11,7 @@
 
 import DB from 'DB/DBManager.js';
 import Events from 'Core/Events.js';
+import PerfProbe from 'Core/PerfProbe.js';
 import Network from 'Network/NetworkManager.js';
 import MapRenderer from 'Renderer/MapRenderer.js';
 import Session from 'Engine/SessionStorage.js';
@@ -635,6 +636,8 @@ export default class ReplayPlayer {
 
 	tick() {
 		this._rafId = null;
+		const perfOn = PerfProbe.enabled;
+		const replayT0 = perfOn ? performance.now() : 0;
 
 		const now = Date.now();
 		if (!this.socket || !this.socket.connected) {
@@ -705,6 +708,9 @@ export default class ReplayPlayer {
 
 		if (this._animate && this._rafId === null) {
 			this._rafId = requestAnimationFrame(this._onTick);
+		}
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.REPLAY_TICK, replayT0);
 		}
 	}
 

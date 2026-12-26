@@ -119,7 +119,7 @@ ItemPreview.onAppend = function onAppend() {
 	}
 
 	if (!_rendering) {
-		Renderer.render(renderPreview);
+		Renderer.render(renderPreview, 'ItemPreview.renderPreview');
 		_rendering = true;
 	}
 };

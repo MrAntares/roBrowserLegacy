@@ -179,7 +179,7 @@ export function createEquipment({
 					Component._host.style.display = '';
 					Component._host.parentNode.appendChild(Component._host);
 					if (Component._host.style.display !== 'none') {
-						Renderer.render(renderCharacter);
+						Renderer.render(renderCharacter, 'Equipment.renderCharacter');
 					}
 				});
 			}
@@ -467,7 +467,7 @@ export function createEquipment({
 		const root = Component.getRoot();
 		const canvas = root.querySelector('canvas');
 		if (canvas && this._host.style.display !== 'none') {
-			Renderer.render(renderCharacter);
+			Renderer.render(renderCharacter, 'Equipment.renderCharacter');
 		}
 
 		if (switchEquip) {
@@ -512,7 +512,7 @@ export function createEquipment({
 	Component.toggle = function toggle() {
 		if (this._host.style.display === 'none') {
 			this._host.style.display = '';
-			Renderer.render(renderCharacter);
+			Renderer.render(renderCharacter, 'Equipment.renderCharacter');
 			if (UIVersionManager.getEquipmentVersion() > 0) {
 				if (_btnLevelUp && _btnLevelUp.parentNode) _btnLevelUp.remove();
 				if (embedWinStats && _preferences.stats) {

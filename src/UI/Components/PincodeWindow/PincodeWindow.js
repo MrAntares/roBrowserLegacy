@@ -195,7 +195,7 @@ PincodeWindow.onAppend = function onAppend() {
 	}
 
 	// Start rendering
-	Renderer.render(render);
+	Renderer.render(render, 'PincodeWindow.render');
 
 	// Adjust overlay z-index AFTER focus()/placeOnTop() has set the host z-index
 	queueMicrotask(() => {

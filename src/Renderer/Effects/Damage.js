@@ -12,9 +12,9 @@
 import WebGL from 'Utils/WebGL.js';
 import Client from 'Core/Client.js';
 import Configs from 'Core/Configs.js';
+import PerfProbe from 'Core/PerfProbe.js';
 import Sprite from 'Loaders/Sprite.js';
 import Action from 'Loaders/Action.js';
-import Renderer from 'Renderer/Renderer.js';
 import SpriteRenderer from 'Renderer/SpriteRenderer.js';
 import MapPreferences from 'Preferences/Map.js';
 import DB from 'DB/DBManager.js';
@@ -91,6 +91,11 @@ function acquireDamage() {
 function releaseDamage(obj) {
 	obj.entity = null;
 	obj.texture = null;
+	obj.digitTextures = null;
+	obj.skinScale = null;
+	if (obj.digits) {
+		obj.digits.length = 0;
+	}
 	obj.soundFile = null;
 	obj.hasOffset = false;
 	obj.isDisposable = false;
@@ -196,6 +201,9 @@ class Damage {
 		this.color = new Float32Array(4);
 		this.delay = 1500;
 		this.texture = null;
+		this.digits = [];
+		this.digitTextures = null;
+		this.skinScale = null;
 		this.width = 0;
 		this.height = 0;
 		this.offset = new Float32Array(2);
@@ -281,9 +289,46 @@ class Damage {
 						skinData.Scale = actNumbers.actions[0].animations[0].layers[0].scale || [1.0, 1.0];
 					}
 
-					// Create SpriteSheet
+					if (_loadedSkinsData[skinId]?.digitTextures) {
+						for (let i = 0; i < _loadedSkinsData[skinId].digitTextures.length; ++i) {
+							const dt = _loadedSkinsData[skinId].digitTextures[i];
+							if (dt && dt.texture && gl.isTexture(dt.texture)) {
+								gl.deleteTexture(dt.texture);
+							}
+						}
+					}
+
+					// Create SpriteSheet + pre-upload one shared WebGLTexture per digit
+					skinData.digitTextures = new Array(skinData.numbers.length);
 					for (let i = 0; i < skinData.numbers.length; ++i) {
-						skinData.numbers[i] = sprNumbers.getCanvasFromFrame(i);
+						const source = sprNumbers.getCanvasFromFrame(i);
+						skinData.numbers[i] = source;
+						const w = WebGL.toPowerOfTwo(source.width);
+						const h = WebGL.toPowerOfTwo(source.height);
+						if (procCanvas.width !== w || procCanvas.height !== h) {
+							procCanvas.width = w;
+							procCanvas.height = h;
+						} else {
+							procCtx.clearRect(0, 0, w, h);
+						}
+						procCtx.drawImage(
+							source,
+							(w - source.width) >> 1,
+							(h - source.height) >> 1,
+							source.width,
+							source.height
+						);
+						const tex = gl.createTexture();
+						gl.bindTexture(gl.TEXTURE_2D, tex);
+						gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, procCanvas);
+						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+						if (enableMipmap) {
+							gl.generateMipmap(gl.TEXTURE_2D);
+						}
+						skinData.digitTextures[i] = { texture: tex, width: w, height: h };
 					}
 
 					for (let i = 0; i < 6; i++) {
@@ -365,6 +410,8 @@ class Damage {
 	 * @param {number} type - Damage|Heal
 	 */
 	static add(damage, entity, tick, weapon, type, color) {
+		const perfOn = PerfProbe.enabled;
+		const dmgT0 = perfOn ? performance.now() : 0;
 		_skin = GraphicsSettings.damageSkin || 0;
 
 		if (_skin == 3) {
@@ -402,10 +449,7 @@ class Damage {
 		// Can't render floating points
 		damage = Math.floor(damage);
 
-		const PADDING = 2;
 		let i, count;
-		let frame;
-
 		let suffix = null;
 
 		if (_enableSuffix) {
@@ -425,10 +469,6 @@ class Damage {
 		if (suffix !== null) {
 			numbers.push(suffix);
 		}
-
-		let width = 0;
-		let height = 0;
-		const gl = Renderer.gl;
 
 		const obj = acquireDamage();
 
@@ -551,64 +591,20 @@ class Damage {
 			return;
 		}
 
-		// the client draws one sprite a digit, centred DIGIT_PITCH pixels apart; a
-		// damage number (MET_NUMBER) is one texture here with the digits at those places
-		const pitched = true;
-		let widest = 0;
-
-		// Calculate canvas width and height
+		// Use pre-uploaded per-digit textures from Damage.init() — zero per-hit canvas/GL uploads.
+		obj.texture = null;
+		obj.digitTextures = skinData.digitTextures;
+		obj.skinScale = skinData.Scale;
+		if (!obj.digits) {
+			obj.digits = [];
+		}
+		obj.digits.length = numbers.length;
 		for (i = 0, count = numbers.length; i < count; ++i) {
-			frame = numbersData[numbers[i]];
-			width += frame.width + PADDING;
-			widest = Math.max(widest, frame.width);
-			height = Math.max(height, frame.height);
+			obj.digits[i] = Number(numbers[i]);
 		}
-		if (pitched) {
-			width = DIGIT_PITCH * (numbers.length - 1) + widest;
-		}
-
-		// Set canvas size (pow of 2 for webgl).
-		const finalWidth = WebGL.toPowerOfTwo(width) * dpr;
-		const finalHeight = WebGL.toPowerOfTwo(height) * dpr;
-
-		if (procCanvas.width !== finalWidth || procCanvas.height !== finalHeight) {
-			procCanvas.width = finalWidth;
-			procCanvas.height = finalHeight;
-		} else {
-			procCtx.clearRect(0, 0, finalWidth, finalHeight);
-		}
-
-		// find where to start to get the image at the center
-		const start_x = (finalWidth - width) >> 1;
-		const start_y = (finalHeight - height) >> 1;
-
-		// build texture
-		const centre = finalWidth / 2;
-		width = 0;
-		for (i = 0, count = numbers.length; i < count; ++i) {
-			frame = numbersData[numbers[i]];
-			const x = pitched
-				? Math.round(centre + (i - (count - 1) / 2) * DIGIT_PITCH - frame.width / 2)
-				: start_x + width;
-			procCtx.drawImage(frame, x, start_y + ((height - frame.height) >> 1));
-			width += frame.width + PADDING;
-		}
-
-		const texture = gl.createTexture();
-
-		const enableMipmap = Configs.get('enableMipmap');
-		gl.bindTexture(gl.TEXTURE_2D, texture);
-		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, procCanvas);
-		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-		if (enableMipmap) {
-			gl.generateMipmap(gl.TEXTURE_2D);
-		}
-
-		obj.texture = texture;
-		obj.width = finalWidth;
-		obj.height = finalHeight;
-		obj.isDisposable = true;
+		obj.width = 0;
+		obj.height = 0;
+		obj.isDisposable = false;
 		if (!(obj.type & (Damage.TYPE.COMBO | Damage.TYPE.COMBO_B | Damage.TYPE.HEAL | Damage.TYPE.SP))) {
 			obj.delay = NUMBER_FRAMES * MSG_FRAME_MS;
 			obj.drift = numberDrift(entity);
@@ -629,6 +625,11 @@ class Damage {
 		}
 
 		_list.push(obj);
+
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.DAMAGE_ADD, dmgT0);
+			PerfProbe.inc(PerfProbe.COUNTER.DAMAGE_ADDED);
+		}
 	}
 
 	/**
@@ -793,14 +794,6 @@ class Damage {
 				SpriteRenderer.position[2] = damage.entity.position[2] + 3.5 + perc * 7;
 			}
 
-			SpriteRenderer.size[0] = damage.width * size;
-			SpriteRenderer.size[1] = damage.height * size;
-
-			if (skinData && skinData.Scale) {
-				SpriteRenderer.size[0] *= skinData.Scale[0];
-				SpriteRenderer.size[1] *= skinData.Scale[1];
-			}
-
 			damage.color[3] = 1.0 - perc;
 
 			// msg.act action 2 (the critical and blue bursts) draws frame 3 at scale 1, 3 pixels up
@@ -809,21 +802,52 @@ class Damage {
 				damage.offset[1] = -3 * size;
 				damage.hasOffset = true;
 			}
-			if (damage.hasOffset) {
-				SpriteRenderer.offset[0] = damage.offset[0];
-				SpriteRenderer.offset[1] = damage.offset[1];
-			} else {
-				SpriteRenderer.offset[0] = 0;
-				SpriteRenderer.offset[1] = 0;
-			}
 
 			SpriteRenderer.xSize = 5;
 			SpriteRenderer.ySize = 5;
-			SpriteRenderer.depth = i;
-
 			SpriteRenderer.color.set(damage.color);
-			SpriteRenderer.image.texture = damage.texture;
-			SpriteRenderer.runWithDepth(false, false, true, renderDamageSprite);
+
+			if (damage.digits && damage.digits.length && damage.digitTextures) {
+				const scaleX = damage.skinScale && damage.skinScale[0] ? damage.skinScale[0] : 1;
+				const scaleY = damage.skinScale && damage.skinScale[1] ? damage.skinScale[1] : 1;
+				const baseOffsetX = damage.hasOffset ? damage.offset[0] : 0;
+				const baseOffsetY = damage.hasOffset ? damage.offset[1] : 0;
+				const digitCount = damage.digits.length;
+
+				for (let d = 0; d < digitCount; ++d) {
+					const dt = damage.digitTextures[damage.digits[d]];
+					if (!dt) {
+						continue;
+					}
+					SpriteRenderer.size[0] = dt.width * size * scaleX;
+					SpriteRenderer.size[1] = dt.height * size * scaleY;
+					SpriteRenderer.offset[0] = baseOffsetX + (d - (digitCount - 1) * 0.5) * DIGIT_PITCH * size * scaleX;
+					SpriteRenderer.offset[1] = baseOffsetY;
+					SpriteRenderer.depth = i + d * 0.001;
+					SpriteRenderer.image.texture = dt.texture;
+					SpriteRenderer.runWithDepth(false, false, true, renderDamageSprite);
+				}
+			} else {
+				SpriteRenderer.size[0] = damage.width * size;
+				SpriteRenderer.size[1] = damage.height * size;
+
+				if (skinData && skinData.Scale) {
+					SpriteRenderer.size[0] *= skinData.Scale[0];
+					SpriteRenderer.size[1] *= skinData.Scale[1];
+				}
+
+				if (damage.hasOffset) {
+					SpriteRenderer.offset[0] = damage.offset[0];
+					SpriteRenderer.offset[1] = damage.offset[1];
+				} else {
+					SpriteRenderer.offset[0] = 0;
+					SpriteRenderer.offset[1] = 0;
+				}
+
+				SpriteRenderer.depth = i;
+				SpriteRenderer.image.texture = damage.texture;
+				SpriteRenderer.runWithDepth(false, false, true, renderDamageSprite);
+			}
 		}
 
 		// Restore GL state

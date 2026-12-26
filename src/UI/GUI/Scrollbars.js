@@ -8,6 +8,28 @@
 
 import { getScrollBar } from 'UI/GUI/GUIDeps.js';
 import { ensureDeps } from 'UI/GUI/GUIDeps.js';
+import PerfProbe from 'Core/PerfProbe.js';
+
+const SKIP_TAGS = new Set([
+	'IMG',
+	'BR',
+	'HR',
+	'CANVAS',
+	'SVG',
+	'STYLE',
+	'LINK',
+	'INPUT',
+	'BUTTON',
+	'UI-BUTTON',
+	'UI-IMAGE',
+	'UI-TEXT',
+	'SPAN',
+	'B',
+	'I',
+	'STRONG',
+	'EM',
+	'LABEL'
+]);
 
 export function setupScrollbars(component) {
 	const self = component;
@@ -19,11 +41,27 @@ export function setupScrollbars(component) {
 	setTimeout(() => {
 		if (!component._host || !component._host.parentNode) return;
 
+		let pendingRaf = 0;
+		let observer = null;
+
 		const checkScrollbars = el => {
-			// Check the element itself and all descendants
+			if (!component._host || !component._host.parentNode || !component.__active) return;
+			if (component._host.style.display === 'none' || el.style.display === 'none') return;
+			const perfOn = PerfProbe.enabled;
+			const sbT0 = perfOn ? performance.now() : 0;
+			// Check the element itself and scrollable candidate descendants
 			const candidates = [el, ...el.querySelectorAll('*')];
 			for (const node of candidates) {
 				if (node.nodeType !== 1) continue;
+				if (
+					SKIP_TAGS.has(node.tagName) ||
+					node.classList.contains('ro-custom-scrollbar') ||
+					node.classList.contains('cooldown-overlay') ||
+					node.classList.contains('cooldown') ||
+					node.closest('.ro-custom-scrollbar')
+				) {
+					continue;
+				}
 
 				if (node._roScrollbarApplied) {
 					getScrollBar()?.applyDOMScrollbar(node);
@@ -35,13 +73,27 @@ export function setupScrollbars(component) {
 					getScrollBar()?.applyDOMScrollbar(node);
 				}
 			}
+			// Discard mutations triggered by applyDOMScrollbar itself so they do not re-trigger another scan
+			if (observer) {
+				observer.takeRecords();
+			}
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.UI_SCROLLBAR_SCAN, sbT0);
+				PerfProbe.inc(PerfProbe.COUNTER.UI_SCROLLBAR_SCANS);
+			}
 		};
 
-		// Stagger checks to wait for CSS parsing
+		const scheduleScan = () => {
+			if (pendingRaf) return;
+			pendingRaf = requestAnimationFrame(() => {
+				pendingRaf = 0;
+				checkScrollbars(root);
+			});
+		};
+
+		// Initial check plus one deferred check after stylesheet application
 		checkScrollbars(root);
-		setTimeout(() => checkScrollbars(root), 50);
 		setTimeout(() => checkScrollbars(root), 150);
-		setTimeout(() => checkScrollbars(root), 500);
 
 		// Deps may land after the staggered checks
 		if (!getScrollBar()) {
@@ -50,25 +102,50 @@ export function setupScrollbars(component) {
 			});
 		}
 
-		// Re-apply on visibility or content changes
-		const observer = new MutationObserver(mutations => {
+		// Re-apply on visibility or content changes (coalesced to rAF to avoid synchronous forced layout)
+		observer = new MutationObserver(mutations => {
 			let needsCheck = false;
 			for (const mutation of mutations) {
+				const target = mutation.target;
+				if (
+					target &&
+					target.nodeType === 1 &&
+					(target.classList.contains('ro-custom-scrollbar') ||
+						target.classList.contains('cooldown-overlay') ||
+						target.classList.contains('cooldown') ||
+						target.closest('.ro-custom-scrollbar'))
+				) {
+					continue;
+				}
 				if (mutation.type === 'childList') {
 					needsCheck = true;
+					break;
 				} else if (mutation.type === 'attributes') {
 					if (mutation.attributeName === 'style') {
 						const oldVal = mutation.oldValue || '';
 						const wasHidden = oldVal.includes('display: none') || oldVal.includes('display:none');
-						const isHidden = mutation.target.style.display === 'none';
-						if (wasHidden && !isHidden) needsCheck = true;
+						const isHidden = target.style.display === 'none';
+						if (wasHidden && !isHidden) {
+							needsCheck = true;
+							break;
+						}
 					} else if (mutation.attributeName === 'class') {
 						needsCheck = true;
+						break;
 					}
 				}
 			}
-			if (needsCheck) checkScrollbars(root);
+			if (needsCheck) scheduleScan();
 		});
+
+		const origDisconnect = observer.disconnect.bind(observer);
+		observer.disconnect = () => {
+			if (pendingRaf) {
+				cancelAnimationFrame(pendingRaf);
+				pendingRaf = 0;
+			}
+			origDisconnect();
+		};
 
 		observer.observe(observeTarget, {
 			childList: true,

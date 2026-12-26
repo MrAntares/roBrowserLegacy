@@ -12,6 +12,7 @@
 
 import Texture from 'Utils/Texture.js';
 import Configs from 'Core/Configs.js';
+import PerfProbe from 'Core/PerfProbe.js';
 
 /**
  * Get WebGL Context
@@ -190,6 +191,58 @@ export function loadTexture(gl, url, onload, onerror, options) {
 	uploadTexture(gl, url, null, onload && (_texture => onload(_texture)), onerror, options);
 }
 
+const UPLOAD_BUDGET_MS = 4;
+const UPLOAD_BUDGET_MAX_COUNT = 12;
+const UPLOAD_WINDOW_MS = 12;
+const _uploadQueue = [];
+let _uploadQueueHead = 0;
+let _uploadScheduled = 0;
+let _budgetWindowStart = 0;
+let _budgetSpentMs = 0;
+let _budgetCount = 0;
+
+function scheduleUploadDrain() {
+	if (_uploadScheduled) {
+		return;
+	}
+	const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : null;
+	if (raf && (typeof document === 'undefined' || !document.hidden)) {
+		_uploadScheduled = raf(drainUploadQueue);
+	} else {
+		_uploadScheduled = setTimeout(drainUploadQueue, 16);
+	}
+}
+
+function drainUploadQueue() {
+	_uploadScheduled = 0;
+	const start = performance.now();
+	_budgetWindowStart = start;
+	_budgetSpentMs = 0;
+	_budgetCount = 0;
+
+	while (_uploadQueueHead < _uploadQueue.length) {
+		const job = _uploadQueue[_uploadQueueHead++];
+		job();
+		_budgetCount++;
+		if (performance.now() - start >= UPLOAD_BUDGET_MS || _budgetCount >= UPLOAD_BUDGET_MAX_COUNT) {
+			break;
+		}
+	}
+
+	_budgetSpentMs = performance.now() - start;
+
+	if (_uploadQueueHead >= _uploadQueue.length) {
+		_uploadQueue.length = 0;
+		_uploadQueueHead = 0;
+	} else {
+		if (_uploadQueueHead > 64) {
+			_uploadQueue.splice(0, _uploadQueueHead);
+			_uploadQueueHead = 0;
+		}
+		scheduleUploadDrain();
+	}
+}
+
 /**
  * @param {object} gl
  * @param {string|ArrayBuffer} url
@@ -202,15 +255,11 @@ export function loadTexture(gl, url, onload, onerror, options) {
  *   size), instead of stretching it over the whole texture
  */
 function uploadTexture(gl, url, alpha, onload, onerror, options, pad = false) {
-	function onTextureLoaded(success) {
-		if (!success) {
-			if (typeof onerror === 'function') {
-				onerror();
-			}
-			return;
-		}
+	function executeUpload(img) {
+		const perfOn = PerfProbe.enabled;
+		const texT0 = perfOn ? performance.now() : 0;
 		if (alpha !== null) {
-			Texture.toClientFormat(this, alpha);
+			Texture.toClientFormat(img, alpha);
 		}
 
 		// Defensive: Check if context is lost before trying to create textures
@@ -223,25 +272,25 @@ function uploadTexture(gl, url, alpha, onload, onerror, options, pad = false) {
 		}
 		try {
 			const enableMipmap = Configs.get('enableMipmap');
-			const potWidth = toPowerOfTwo(this.width);
-			const potHeight = toPowerOfTwo(this.height);
-			let source = this;
+			const potWidth = toPowerOfTwo(img.width);
+			const potHeight = toPowerOfTwo(img.height);
+			let source = img;
 
 			if (
 				pad ||
 				!options ||
 				!options.preserveZeroAlphaRgb ||
-				potWidth !== this.width ||
-				potHeight !== this.height
+				potWidth !== img.width ||
+				potHeight !== img.height
 			) {
 				const canvas = document.createElement('canvas');
 				canvas.width = potWidth;
 				canvas.height = potHeight;
 				const ctx = canvas.getContext('2d');
 				if (pad) {
-					ctx.drawImage(this, 0, 0);
+					ctx.drawImage(img, 0, 0);
 				} else {
-					ctx.drawImage(this, 0, 0, canvas.width, canvas.height);
+					ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 				}
 				source = canvas;
 			}
@@ -259,8 +308,13 @@ function uploadTexture(gl, url, alpha, onload, onerror, options, pad = false) {
 				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
 			}
 
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_TEX, texT0);
+				PerfProbe.inc(PerfProbe.COUNTER.ASSET_TEX_UPLOADS);
+			}
+
 			if (typeof onload === 'function') {
-				onload(_texture, this.width, this.height);
+				onload(_texture, img.width, img.height);
 			}
 		} catch (e) {
 			console.error('WebGL::texture creation error:', e);
@@ -268,6 +322,44 @@ function uploadTexture(gl, url, alpha, onload, onerror, options, pad = false) {
 				onerror();
 			}
 		}
+	}
+
+	function onTextureLoaded(success) {
+		if (!success) {
+			if (typeof onerror === 'function') {
+				onerror();
+			}
+			return;
+		}
+		if (gl.isContextLost()) {
+			console.warn('WebGL::texture - context lost, skipping texture creation');
+			if (typeof onerror === 'function') {
+				onerror();
+			}
+			return;
+		}
+
+		const now = performance.now();
+		if (now - _budgetWindowStart >= UPLOAD_WINDOW_MS) {
+			_budgetWindowStart = now;
+			_budgetSpentMs = 0;
+			_budgetCount = 0;
+		}
+
+		if (
+			_uploadQueueHead === _uploadQueue.length &&
+			(_budgetCount === 0 || (_budgetSpentMs < UPLOAD_BUDGET_MS && _budgetCount < UPLOAD_BUDGET_MAX_COUNT))
+		) {
+			const t0 = now;
+			executeUpload(this);
+			_budgetSpentMs += performance.now() - t0;
+			_budgetCount++;
+			return;
+		}
+
+		const img = this;
+		_uploadQueue.push(() => executeUpload(img));
+		scheduleUploadDrain();
 	}
 
 	if (options) {

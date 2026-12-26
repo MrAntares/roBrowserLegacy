@@ -103,7 +103,7 @@ DressRoom.open = function open() {
 
 		fillCombo();
 		showTab(0);
-		Renderer.render(renderPreview);
+		Renderer.render(renderPreview, 'DressRoom.renderPreview');
 	});
 };
 

@@ -26,6 +26,7 @@ import cssText from './StatusIcons.css?raw';
  */
 const StatusIcons = new GUIComponent('StatusIcons', cssText);
 
+StatusIcons.hasScrollbars = false;
 StatusIcons.render = () => htmlText;
 
 /**
@@ -66,7 +67,7 @@ const TKM_ICON_OVERRIDE = {
  * Start rendering icons
  */
 StatusIcons.onAppend = function onAppend() {
-	Renderer.render(rendering);
+	Renderer.render(rendering, 'StatusIcons.render');
 };
 
 /**
