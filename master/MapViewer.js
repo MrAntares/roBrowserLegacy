@@ -11338,6 +11338,15 @@ function wrapContext(gl) {
 		_frameCounter[COUNTER.GL_FBO_BINDS]++;
 		return origBindFbo.apply(gl, arguments);
 	};
+	const origGenerateMipmap = gl.generateMipmap;
+	if (typeof origGenerateMipmap === "function") gl.generateMipmap = function() {
+		const t0 = performance.now();
+		const res = origGenerateMipmap.apply(gl, arguments);
+		_framePhaseMs[PHASE$1.GL_MIPMAP] += performance.now() - t0;
+		_framePhaseCalls[PHASE$1.GL_MIPMAP]++;
+		_frameCounter[COUNTER.GL_MIPMAPS]++;
+		return res;
+	};
 }
 /**
 * Build the overlay element
@@ -11427,6 +11436,12 @@ function updateOverlay() {
 	const avgRaf = frames ? (rafDelay / frames).toFixed(1) : "-";
 	const avgDraws = frames ? Math.round(draws / frames) : 0;
 	let text = fps + " fps  " + avgFrame + " ms (max " + worst.toFixed(0) + ")\nwork " + avgWork + " ms | outside " + avgOutside + " ms | raf+" + avgRaf + " ms\ndraws " + avgDraws + " | texUp " + Math.round(recentCounterAvg(COUNTER.GL_TEX_UPLOADS, frames)) + " | bind " + Math.round(recentCounterAvg(COUNTER.GL_TEXTURE_BINDS, frames)) + " | sync " + Math.round(recentCounterAvg(COUNTER.GL_SYNCS, frames));
+	if (_pacerLimit > 0 || _pacerRefreshMs > 0) {
+		const dispHz = _pacerRefreshMs > 0 ? Math.round(1e3 / _pacerRefreshMs) : 0;
+		const tgt = _pacerTargetFps > 0 ? round1(_pacerTargetFps) : "uncapped";
+		const skips = Math.round(recentCounterAvg(COUNTER.PACER_SKIPS, frames) * frames);
+		text += "\ncap " + (_pacerLimit > 0 ? _pacerLimit : "off") + " | disp " + (dispHz ? dispHz + "Hz" : "?") + " | tgt " + tgt + (skips ? " | skip " + skips : "");
+	}
 	if (_overlayMode === "full" && frames > 0) {
 		const ent = Math.round(recentCounterAvg(COUNTER.ENTITIES_RENDERED, frames));
 		const entTot = Math.round(recentCounterAvg(COUNTER.ENTITIES_TOTAL, frames));
@@ -11449,7 +11464,7 @@ function updateOverlay() {
 	if (now - _lastFrameStart > 1e3) text += "\n(no frames)";
 	_overlay$1.textContent = text;
 }
-var MAX_FRAMES, DETAIL_RING, HITCH_MS, SLOW_MS, MAX_SLOW, MAX_LOAF, DRAW_CALLS, TEX_UPLOAD_CALLS, BUFFER_UPLOAD_CALLS, GL_SYNC_CALLS, SHADER_COMPILE_CALLS, PHASE_DEFS, PHASE$1, PHASE_COUNT, PHASE_LABELS, PHASE_GROUPS, COUNTER_DEFS, COUNTER, COUNTER_COUNT, COUNTER_LABELS, _interval, _work, _outside, _rafDelay, _draws, _total$1, _pending$6, _pendingOutside, _pendingRafDelay, _windowStart, _frameStart, _lastFrameEnd, _frameTime$1, _lastFrameStart, _frameDraws, _frameVertices, _totalVertices, _framePhaseMs, _framePhaseCalls, _phaseTotalMs, _phaseTotalCalls, _phaseMaxMs, _phaseLastMs, _phaseRing, _frameCounter, _counterTotal, _counterMax, _counterLast, _counterRing, _effectStats, _packetStats, _callbackStats, _postProcessStats, _loafEntries, _loafTotal, _loafBlockingSum, _loafStyleLayoutSum, _loafObserver, _longTaskObserver, _gl$7, _overlay$1, _overlayTimer, _overlayMode, _liveTimer, _liveIntervalMs, _mapStart, _mapName$6, _mapReady, _slow, _slowTotal, _marks, PerfProbe;
+var MAX_FRAMES, DETAIL_RING, HITCH_MS, SLOW_MS, MAX_SLOW, MAX_LOAF, DRAW_CALLS, TEX_UPLOAD_CALLS, BUFFER_UPLOAD_CALLS, GL_SYNC_CALLS, SHADER_COMPILE_CALLS, PHASE_DEFS, PHASE$1, PHASE_COUNT, PHASE_LABELS, PHASE_GROUPS, COUNTER_DEFS, COUNTER, COUNTER_COUNT, COUNTER_LABELS, _interval, _work, _outside, _rafDelay, _draws, _total$1, _pending$6, _pendingOutside, _pendingRafDelay, _windowStart, _frameStart, _lastFrameEnd, _frameTime$1, _lastFrameStart, _frameDraws, _frameVertices, _totalVertices, _framePhaseMs, _framePhaseCalls, _phaseTotalMs, _phaseTotalCalls, _phaseMaxMs, _phaseLastMs, _phaseRing, _frameCounter, _counterTotal, _counterMax, _counterLast, _counterRing, _effectStats, _packetStats, _callbackStats, _postProcessStats, _loafEntries, _loafTotal, _loafBlockingSum, _loafStyleLayoutSum, _loafObserver, _longTaskObserver, _gl$7, _overlay$1, _overlayTimer, _overlayMode, _liveTimer, _liveIntervalMs, _mapStart, _mapName$6, _mapReady, _pacerLimit, _pacerRefreshMs, _pacerTargetFps, _slow, _slowTotal, _marks, PerfProbe;
 var init_PerfProbe = __esmMin((() => {
 	init_Configs();
 	/**
@@ -11485,7 +11500,9 @@ var init_PerfProbe = __esmMin((() => {
 		"texSubImage2D",
 		"texSubImage3D",
 		"copyTexSubImage2D",
-		"copyTexSubImage3D"
+		"copyTexSubImage3D",
+		"texStorage2D",
+		"texStorage3D"
 	];
 	BUFFER_UPLOAD_CALLS = ["bufferData", "bufferSubData"];
 	GL_SYNC_CALLS = [
@@ -11722,6 +11739,11 @@ var init_PerfProbe = __esmMin((() => {
 			"ent.composerEnd"
 		],
 		[
+			"ENT_CLEANUP",
+			"entity",
+			"ent.cleanup"
+		],
+		[
 			"ENT_PICK_SORT",
 			"entity",
 			"ent.pickSort"
@@ -11765,6 +11787,11 @@ var init_PerfProbe = __esmMin((() => {
 			"GUI_ROOM",
 			"gui",
 			"gui.room"
+		],
+		[
+			"UI_SCROLLBAR_SCAN",
+			"ui",
+			"ui.scrollbarScan"
 		],
 		[
 			"BATCH_UPLOAD",
@@ -11812,9 +11839,19 @@ var init_PerfProbe = __esmMin((() => {
 			"gl.shaderCompile"
 		],
 		[
+			"GL_MIPMAP",
+			"gpu",
+			"gl.mipmap"
+		],
+		[
 			"NET_RECEIVE",
 			"async",
 			"net.receive"
+		],
+		[
+			"NET_SEND",
+			"async",
+			"net.send"
 		],
 		[
 			"NET_LOG_DRAIN",
@@ -11847,9 +11884,74 @@ var init_PerfProbe = __esmMin((() => {
 			"asset.uploadStr"
 		],
 		[
+			"ASSET_UPLOAD_TEX",
+			"async",
+			"asset.uploadTex"
+		],
+		[
+			"DAMAGE_ADD",
+			"async",
+			"damage.add"
+		],
+		[
+			"AUDIO_PLAY",
+			"async",
+			"audio.play"
+		],
+		[
+			"AI_EXEC",
+			"async",
+			"ai.exec"
+		],
+		[
+			"UI_CHAT_FLUSH",
+			"async",
+			"ui.chatFlush"
+		],
+		[
+			"UI_COOLDOWN_RAF",
+			"async",
+			"ui.cooldownRaf"
+		],
+		[
+			"UI_SCROLLBAR_POLL",
+			"ui",
+			"ui.scrollbarPoll"
+		],
+		[
+			"UI_DRAG_RAF",
+			"async",
+			"ui.dragRaf"
+		],
+		[
+			"UI_TOOLTIP_RAF",
+			"async",
+			"ui.tooltipRaf"
+		],
+		[
+			"UI_EFFECTS_RAF",
+			"async",
+			"ui.effectsRaf"
+		],
+		[
+			"CURSOR_STANDALONE",
+			"async",
+			"cursor.standalone"
+		],
+		[
+			"REPLAY_TICK",
+			"async",
+			"replay.tick"
+		],
+		[
 			"MEM_CLEAN_IDLE",
 			"async",
 			"mem.cleanIdle"
+		],
+		[
+			"MEM_FORCE_CLEAN",
+			"async",
+			"mem.forceClean"
 		]
 	];
 	PHASE$1 = {};
@@ -11902,6 +12004,7 @@ var init_PerfProbe = __esmMin((() => {
 		["GL_FBO_BINDS", "gl.fboBinds"],
 		["GL_SYNCS", "gl.syncs"],
 		["GL_SHADER_COMPILES", "gl.shaderCompiles"],
+		["GL_MIPMAPS", "gl.mipmaps"],
 		["EVENTS_RUN", "events.run"],
 		["EVENTS_PENDING", "events.pending"],
 		["THREAD_CALLBACKS", "thread.callbacks"],
@@ -11910,7 +12013,17 @@ var init_PerfProbe = __esmMin((() => {
 		["PACER_SKIPS", "pacer.skips"],
 		["NET_PACKETS", "net.packets"],
 		["NET_BYTES", "net.bytes"],
+		["NET_UNKNOWN_PACKETS", "net.unknownPackets"],
+		["NET_SENT_PACKETS", "net.sentPackets"],
+		["NET_SENT_BYTES", "net.sentBytes"],
 		["NET_LOGS_DRAINED", "net.logsDrained"],
+		["ASSET_TEX_UPLOADS", "asset.texUploads"],
+		["DAMAGE_ADDED", "damage.added"],
+		["AUDIO_PLAYS", "audio.plays"],
+		["AUDIO_DECODES", "audio.decodes"],
+		["AI_CALLS", "ai.calls"],
+		["UI_CHAT_MSGS", "ui.chatMsgs"],
+		["UI_SCROLLBAR_SCANS", "ui.scrollbarScans"],
 		["MEM_REMOVED", "mem.removed"]
 	];
 	COUNTER = {};
@@ -11968,6 +12081,9 @@ var init_PerfProbe = __esmMin((() => {
 	_mapStart = 0;
 	_mapName$6 = "";
 	_mapReady = 0;
+	_pacerLimit = 0;
+	_pacerRefreshMs = 0;
+	_pacerTargetFps = 0;
 	_slow = [];
 	_slowTotal = 0;
 	_marks = {
@@ -12155,6 +12271,18 @@ var init_PerfProbe = __esmMin((() => {
 			entry.totalMs += ms;
 			if (ms > entry.maxMs) entry.maxMs = ms;
 			entry.lastMs = ms;
+		}
+		/**
+		* Record FramePacer state (configured FPS cap, measured display refresh, effective target rate).
+		*
+		* @param {number} frameLimit configured FPS limit (0 = uncapped)
+		* @param {number} refreshMs measured display refresh interval in ms (0 if unknown)
+		* @param {number} targetFps FramePacer.targetRate(frameLimit)
+		*/
+		static setPacerState(frameLimit, refreshMs, targetFps) {
+			_pacerLimit = frameLimit | 0;
+			_pacerRefreshMs = refreshMs > 0 ? refreshMs : 0;
+			_pacerTargetFps = targetFps > 0 ? targetFps : 0;
 		}
 		/**
 		* Called by the render loop before a frame's work
@@ -12476,6 +12604,12 @@ var init_PerfProbe = __esmMin((() => {
 				verticesPerFrame: _total$1 ? Math.round(_totalVertices / _total$1) : 0,
 				hitches,
 				slowFrames: _slowTotal,
+				pacer: {
+					frameLimit: _pacerLimit,
+					displayHz: _pacerRefreshMs > 0 ? round1(1e3 / _pacerRefreshMs) : 0,
+					targetFps: _pacerTargetFps > 0 ? round1(_pacerTargetFps) : 0,
+					skipsTotal: Math.round(_counterTotal[COUNTER.PACER_SKIPS])
+				},
 				heapMB: memory ? Math.round(memory.usedJSHeapSize / 1048576) : null,
 				loaf: {
 					total: _loafTotal,
@@ -12602,6 +12736,7 @@ var init_PerfProbe = __esmMin((() => {
 			lines.push("--- SUMMARY ---");
 			lines.push(`FPS: ${stats.fps}  |  Frames: ${stats.frames} (kept ${stats.kept})  |  Drawing: ${stats.drawingSeconds}s / Window: ${stats.seconds}s`);
 			lines.push(`Hitches (>50ms): ${stats.hitches}  |  Slow (>33ms): ${stats.slowFrames}  |  Vertices/frame: ${stats.verticesPerFrame}  |  Heap: ${stats.heapMB !== null ? stats.heapMB + " MB" : "n/a"}`);
+			if (stats.pacer.frameLimit > 0 || stats.pacer.displayHz > 0) lines.push(`Pacer: cap=${stats.pacer.frameLimit || "off"}  displayHz=${stats.pacer.displayHz || "unknown"}  targetFps=${stats.pacer.targetFps || "uncapped"}  skips=${stats.pacer.skipsTotal}`);
 			lines.push(fmtSummary("frameMs:", stats.frameMs));
 			lines.push(fmtSummary("workMs:", stats.workMs));
 			lines.push(fmtSummary("outsideMs:", stats.outsideMs));
@@ -13177,6 +13312,8 @@ var init_MemoryManager = __esmMin((() => {
 		* @param {RegExp} [regex] - Optional pattern to match filenames. If omitted, all complete items are removed.
 		*/
 		static forceClean = async (gl, regex) => {
+			const perfOn = PerfProbe.enabled;
+			const perfT0 = perfOn ? performance.now() : 0;
 			const keys = Object.keys(_memory);
 			const removed = [];
 			keys.forEach((key) => {
@@ -13185,6 +13322,10 @@ var init_MemoryManager = __esmMin((() => {
 					removed.push(key);
 				}
 			});
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.MEM_FORCE_CLEAN, perfT0);
+				if (removed.length) PerfProbe.inc(PerfProbe.COUNTER.MEM_REMOVED, removed.length);
+			}
 			if (removed.length) console.log("%c[MemoryManager] - Removed " + removed.length + " elements from memory.", "color:#d35111", { files: removed });
 		};
 		/**
@@ -81686,11 +81827,15 @@ function hideButtonTooltip() {
 */
 function watchOwner() {
 	if (!_owner) return;
+	const perfOn = PerfProbe.enabled;
+	const tipT0 = perfOn ? performance.now() : 0;
 	if (!_owner.isConnected || _owner.getClientRects().length === 0) {
 		hideButtonTooltip();
+		if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.UI_TOOLTIP_RAF, tipT0);
 		return;
 	}
 	requestAnimationFrame(watchOwner);
+	if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.UI_TOOLTIP_RAF, tipT0);
 }
 /**
 * Show a tooltip over a button while the mouse is on it
@@ -81779,6 +81924,7 @@ function attachFrameTooltips(component) {
 var BOX_STYLE, LIFT$2, EDGE$2, _box$1, _owner;
 var init_ButtonTooltip = __esmMin((() => {
 	init_KeyEventHandler();
+	init_PerfProbe();
 	init_ShortCutControls();
 	init_UIVersionManager();
 	/**
@@ -88020,6 +88166,35 @@ function toPowerOfTwo(num) {
 function loadTexture$9(gl, url, onload, onerror, options) {
 	uploadTexture(gl, url, null, onload && ((_texture) => onload(_texture)), onerror, options);
 }
+function scheduleUploadDrain() {
+	if (_uploadScheduled) return;
+	const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : null;
+	if (raf && (typeof document === "undefined" || !document.hidden)) _uploadScheduled = raf(drainUploadQueue);
+	else _uploadScheduled = setTimeout(drainUploadQueue, 16);
+}
+function drainUploadQueue() {
+	_uploadScheduled = 0;
+	const start = performance.now();
+	_budgetSpentMs = 0;
+	_budgetCount = 0;
+	while (_uploadQueueHead < _uploadQueue.length) {
+		(0, _uploadQueue[_uploadQueueHead++])();
+		_budgetCount++;
+		if (performance.now() - start >= UPLOAD_BUDGET_MS || _budgetCount >= UPLOAD_BUDGET_MAX_COUNT) break;
+	}
+	_budgetSpentMs = performance.now() - start;
+	if (_uploadQueueHead >= _uploadQueue.length) {
+		_uploadQueue.length = 0;
+		_uploadQueueHead = 0;
+		if (_budgetCount > 0) scheduleUploadDrain();
+	} else {
+		if (_uploadQueueHead > 64) {
+			_uploadQueue.splice(0, _uploadQueueHead);
+			_uploadQueueHead = 0;
+		}
+		scheduleUploadDrain();
+	}
+}
 /**
 * @param {object} gl
 * @param {string|ArrayBuffer} url
@@ -88032,12 +88207,10 @@ function loadTexture$9(gl, url, onload, onerror, options) {
 *   size), instead of stretching it over the whole texture
 */
 function uploadTexture(gl, url, alpha, onload, onerror, options, pad = false) {
-	function onTextureLoaded(success) {
-		if (!success) {
-			if (typeof onerror === "function") onerror();
-			return;
-		}
-		if (alpha !== null) Texture.toClientFormat(this, alpha);
+	function executeUpload(img) {
+		const perfOn = PerfProbe.enabled;
+		const texT0 = perfOn ? performance.now() : 0;
+		if (alpha !== null) Texture.toClientFormat(img, alpha);
 		if (gl.isContextLost()) {
 			console.warn("WebGL::texture - context lost, skipping texture creation");
 			if (typeof onerror === "function") onerror();
@@ -88045,16 +88218,16 @@ function uploadTexture(gl, url, alpha, onload, onerror, options, pad = false) {
 		}
 		try {
 			const enableMipmap = Configs.get("enableMipmap");
-			const potWidth = toPowerOfTwo(this.width);
-			const potHeight = toPowerOfTwo(this.height);
-			let source = this;
-			if (pad || !options || !options.preserveZeroAlphaRgb || potWidth !== this.width || potHeight !== this.height) {
+			const potWidth = toPowerOfTwo(img.width);
+			const potHeight = toPowerOfTwo(img.height);
+			let source = img;
+			if (pad || !options || !options.preserveZeroAlphaRgb || potWidth !== img.width || potHeight !== img.height) {
 				const canvas = document.createElement("canvas");
 				canvas.width = potWidth;
 				canvas.height = potHeight;
 				const ctx = canvas.getContext("2d");
-				if (pad) ctx.drawImage(this, 0, 0);
-				else ctx.drawImage(this, 0, 0, canvas.width, canvas.height);
+				if (pad) ctx.drawImage(img, 0, 0);
+				else ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 				source = canvas;
 			}
 			const _texture = gl.createTexture();
@@ -88067,11 +88240,37 @@ function uploadTexture(gl, url, alpha, onload, onerror, options, pad = false) {
 				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
 				gl.generateMipmap(gl.TEXTURE_2D);
 			} else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-			if (typeof onload === "function") onload(_texture, this.width, this.height);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.ASSET_UPLOAD_TEX, texT0);
+				PerfProbe.inc(PerfProbe.COUNTER.ASSET_TEX_UPLOADS);
+			}
+			if (typeof onload === "function") onload(_texture, img.width, img.height);
 		} catch (e) {
 			console.error("WebGL::texture creation error:", e);
 			if (typeof onerror === "function") onerror();
 		}
+	}
+	function onTextureLoaded(success) {
+		if (!success) {
+			if (typeof onerror === "function") onerror();
+			return;
+		}
+		if (gl.isContextLost()) {
+			console.warn("WebGL::texture - context lost, skipping texture creation");
+			if (typeof onerror === "function") onerror();
+			return;
+		}
+		if (_uploadQueueHead === _uploadQueue.length && (_budgetCount === 0 || _budgetSpentMs < UPLOAD_BUDGET_MS && _budgetCount < UPLOAD_BUDGET_MAX_COUNT)) {
+			const t0 = performance.now();
+			executeUpload(this);
+			_budgetSpentMs += performance.now() - t0;
+			_budgetCount++;
+			scheduleUploadDrain();
+			return;
+		}
+		const img = this;
+		_uploadQueue.push(() => executeUpload(img));
+		scheduleUploadDrain();
 	}
 	if (options) Texture.loadWithOptions(url, options, onTextureLoaded);
 	else Texture.load(url, onTextureLoaded);
@@ -88141,10 +88340,18 @@ function detectBadWebGL(gl) {
 function isWebGL2(gl) {
 	return gl && window["WebGL2RenderingContext"] !== void 0 && gl instanceof WebGL2RenderingContext;
 }
-var WebGL_default;
+var UPLOAD_BUDGET_MS, UPLOAD_BUDGET_MAX_COUNT, _uploadQueue, _uploadQueueHead, _uploadScheduled, _budgetSpentMs, _budgetCount, WebGL_default;
 var init_WebGL = __esmMin((() => {
 	init_Texture();
 	init_Configs();
+	init_PerfProbe();
+	UPLOAD_BUDGET_MS = 4;
+	UPLOAD_BUDGET_MAX_COUNT = 12;
+	_uploadQueue = [];
+	_uploadQueueHead = 0;
+	_uploadScheduled = 0;
+	_budgetSpentMs = 0;
+	_budgetCount = 0;
 	/**
 	* Export
 	*/
@@ -88499,7 +88706,7 @@ function rayHitsTriangle(o, d, a, b, c) {
 */
 function rayHitsCell(o, d, x, y) {
 	const index = (x + y * Altitude.width) * 5;
-	const c = _corners$1;
+	const c = _corners$2;
 	c[0][0] = x;
 	c[0][1] = _cells[index + 0];
 	c[0][2] = y;
@@ -88514,7 +88721,7 @@ function rayHitsCell(o, d, x, y) {
 	c[3][2] = y + 1;
 	return rayHitsTriangle(o, d, c[0], c[1], c[2]) || rayHitsTriangle(o, d, c[1], c[3], c[2]);
 }
-var _cells, _types$1, mat4$25, vec3$8, vec4$9, _from, _to, _unit, _matrix$8, buffer1x1, buffer5x5, buffer7x7, buffer13x13, tmp, _cell, _corners$1, Altitude, TYPE_TABLE;
+var _cells, _types$1, mat4$25, vec3$8, vec4$9, _from, _to, _unit, _matrix$8, buffer1x1, buffer5x5, buffer7x7, buffer13x13, tmp, _cell, _corners$2, Altitude, TYPE_TABLE;
 var init_Altitude = __esmMin((() => {
 	init_gl_matrix$1();
 	init_PathFinding();
@@ -88539,7 +88746,7 @@ var init_Altitude = __esmMin((() => {
 	buffer13x13 = /* @__PURE__ */ new Float32Array(5070);
 	tmp = /* @__PURE__ */ new Float32Array(5);
 	_cell = [0, 0];
-	_corners$1 = [
+	_corners$2 = [
 		/* @__PURE__ */ new Float32Array(3),
 		/* @__PURE__ */ new Float32Array(3),
 		/* @__PURE__ */ new Float32Array(3),
@@ -148484,7 +148691,11 @@ var init_Events = __esmMin((() => {
 		* @param {number} scene tick
 		*/
 		static processScene(tick) {
-			drainDueEvents(_sceneEvents, tick);
+			const ran = drainDueEvents(_sceneEvents, tick);
+			if (PerfProbe.enabled) {
+				if (ran) PerfProbe.inc(PerfProbe.COUNTER.EVENTS_RUN, ran);
+				PerfProbe.inc(PerfProbe.COUNTER.EVENTS_PENDING, _sceneEvents.length);
+			}
 			_sceneTick = tick;
 		}
 		/**
@@ -148947,7 +149158,10 @@ function getBuffer(filename) {
 		const context = getContext();
 		const promise = new Promise((resolve) => {
 			Client.loadFile(`data/wav/${filename}`, (url) => {
-				fetch(url).then((response) => response.arrayBuffer()).then((data) => new Promise((ok, fail) => context.decodeAudioData(data, ok, fail))).then(resolve).catch((err) => {
+				fetch(url).then((response) => response.arrayBuffer()).then((data) => new Promise((ok, fail) => context.decodeAudioData(data, ok, fail))).then((buf) => {
+					if (PerfProbe.enabled && buf) PerfProbe.inc(PerfProbe.COUNTER.AUDIO_DECODES);
+					resolve(buf);
+				}).catch((err) => {
 					console.warn("Failed to load sound:", filename, err);
 					resolve(null);
 				});
@@ -148980,6 +149194,7 @@ var init_SoundManager = __esmMin((() => {
 	init_Client();
 	init_Audio();
 	init_MemoryManager();
+	init_PerfProbe();
 	init_gl_matrix();
 	init_SessionStorage();
 	C_MAX_SOUND_INSTANCES = 10;
@@ -149035,6 +149250,8 @@ var init_SoundManager = __esmMin((() => {
 				};
 				const entry = _sounds[filename];
 				if (entry.lastTick > Date.now() - C_SAME_SOUND_DELAY || entry.instances.length >= C_MAX_SOUND_INSTANCES) return;
+				const perfOn = PerfProbe.enabled;
+				const audioT0 = perfOn ? performance.now() : 0;
 				const source = context.createBufferSource();
 				const gain = context.createGain();
 				source.buffer = buffer;
@@ -149057,6 +149274,10 @@ var init_SoundManager = __esmMin((() => {
 				entry.instances.push(instance);
 				entry.lastTick = Date.now();
 				source.start();
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.AUDIO_PLAY, audioT0);
+					PerfProbe.inc(PerfProbe.COUNTER.AUDIO_PLAYS);
+				}
 			});
 		}
 		/**
@@ -151380,6 +151601,15 @@ var init_SpriteRenderer = __esmMin((() => {
 		* @param {boolean} use disableDepthCorrection enable.
 		* @param {function} execute function with this parameters before restore gl state.
 		*/
+		/**
+		* Update cached depth test and depth write mask when GL context is bound.
+		*
+		* @param {boolean} depthTest
+		* @param {boolean} depthMask
+		*/
+		static setDepthState(depthTest, depthMask) {
+			if (_gl$4) setDepth(depthTest, depthMask);
+		}
 		static runWithDepth(depthTest, depthMask, depthCorrection, fn) {
 			if (!_gl$4) {
 				fn();
@@ -151891,24 +152121,7 @@ function setAlphaTest(gl, uniform, ref, below, opaque) {
 * each a function of the placement's flag
 */
 function alphaPasses(twoPass) {
-	if (twoPass) {
-		const ref = (flag) => flag ? 1 : 240;
-		return [{
-			depthWrite: () => true,
-			ref,
-			below: false
-		}, {
-			depthWrite: () => false,
-			ref,
-			below: true,
-			skip: (flag) => !!flag
-		}];
-	}
-	return [{
-		depthWrite: (flag) => !!flag,
-		ref: () => 1,
-		below: false
-	}];
+	return twoPass ? _twoPass : _onePass;
 }
 /**
 * The view depth of a point (the client's 1 / rhw)
@@ -151945,23 +152158,60 @@ function drawSortedAlphaQueue(gl, twoPass, entries) {
 	if (!entries.length) return;
 	sortFarToNear(entries);
 	gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-	for (const pass of alphaPasses(twoPass)) {
-		let owner = null;
-		for (const entry of entries) {
-			if (pass.skip && pass.skip(entry.flag)) continue;
-			if (entry.owner !== owner) {
-				if (owner) owner.end();
-				owner = entry.owner;
-				owner.begin();
+	const passes = alphaPasses(twoPass);
+	SpriteRenderer.runWithDepth(true, true, true, () => {
+		for (let p = 0; p < passes.length; ++p) {
+			const pass = passes[p];
+			let owner = null;
+			let lastRef = NaN;
+			let lastBelow = null;
+			let lastDepthWrite = null;
+			for (let i = 0; i < entries.length; ++i) {
+				const entry = entries[i];
+				if (pass.skip && pass.skip(entry.flag)) continue;
+				if (entry.owner !== owner) {
+					if (owner) owner.end();
+					owner = entry.owner;
+					owner.begin();
+					lastRef = NaN;
+					lastBelow = null;
+				}
+				const ref = pass.ref(entry.flag);
+				const below = pass.below;
+				if (ref !== lastRef || below !== lastBelow) {
+					lastRef = ref;
+					lastBelow = below;
+					setAlphaTest(gl, owner.uniform, ref, below, false);
+				}
+				const depthWrite = pass.depthWrite(entry.flag);
+				if (depthWrite !== lastDepthWrite) {
+					lastDepthWrite = depthWrite;
+					SpriteRenderer.setDepthState(true, depthWrite);
+				}
+				owner.draw(entry.part);
 			}
-			setAlphaTest(gl, owner.uniform, pass.ref(entry.flag), pass.below, false);
-			SpriteRenderer.runWithDepth(true, pass.depthWrite(entry.flag), true, () => owner.draw(entry.part));
+			if (owner) owner.end();
 		}
-		if (owner) owner.end();
-	}
+	});
 }
+var _twoPass, _onePass;
 var init_ModelAlpha = __esmMin((() => {
 	init_SpriteRenderer();
+	_twoPass = [{
+		depthWrite: () => true,
+		ref: (flag) => flag ? 1 : 240,
+		below: false
+	}, {
+		depthWrite: () => false,
+		ref: (flag) => flag ? 1 : 240,
+		below: true,
+		skip: (flag) => !!flag
+	}];
+	_onePass = [{
+		depthWrite: (flag) => !!flag,
+		ref: () => 1,
+		below: false
+	}];
 }));
 // src/Renderer/Map/Models.js
 /**
@@ -152146,12 +152396,10 @@ function collectAlpha$1(gl, modelView, projection, normalMat, fog, light, out) {
 	const parts = _batchesReady ? _batches$1 : _objects;
 	_alphaOwner$1.gl = gl;
 	_alphaOwner$1.uniform = _program$37.uniform;
-	_alphaOwner$1.frame = {
-		modelView,
-		projection,
-		fog,
-		light
-	};
+	_alphaFrame.modelView = modelView;
+	_alphaFrame.projection = projection;
+	_alphaFrame.fog = fog;
+	_alphaFrame.light = light;
 	for (let i = 0, count = parts.length; i < count; ++i) {
 		const part = parts[i];
 		if (!part.alphaTexture || !_batchesReady && !part.complete) continue;
@@ -152215,7 +152463,7 @@ function free$6(gl) {
 	_batches$1.length = 0;
 	_batchesReady = false;
 }
-var _program$37, _buffer$20, _objects, _batches$1, _batchesReady, _pendingTextures$1, _alphaOwner$1, Models_default;
+var _program$37, _buffer$20, _objects, _batches$1, _batchesReady, _pendingTextures$1, _alphaFrame, _alphaOwner$1, Models_default;
 var init_Models = __esmMin((() => {
 	init_Models$2();
 	init_Models$1();
@@ -152249,21 +152497,33 @@ var init_Models = __esmMin((() => {
 	/**
 	* The binding the shared alpha queue switches to for a static model part (ModelAlpha.drawSortedAlphaQueue)
 	*/
+	_alphaFrame = {
+		modelView: null,
+		projection: null,
+		fog: null,
+		light: null
+	};
 	_alphaOwner$1 = {
 		gl: null,
 		uniform: null,
-		frame: null,
+		frame: _alphaFrame,
+		lastTexture: null,
 		begin() {
 			const { gl, frame } = this;
 			gl.bindVertexArray(null);
+			this.lastTexture = null;
 			bind$1(gl, frame.modelView, frame.projection, frame.fog, frame.light);
 			OccluderFade.setUniforms(gl, this.uniform, OccluderFade.opaqueMode());
 		},
 		draw(part) {
-			this.gl.bindTexture(this.gl.TEXTURE_2D, part.texture);
+			if (part.texture !== this.lastTexture) {
+				this.lastTexture = part.texture;
+				this.gl.bindTexture(this.gl.TEXTURE_2D, part.texture);
+			}
 			this.gl.drawArrays(this.gl.TRIANGLES, part.vertOffset, part.vertCount);
 		},
 		end() {
+			this.lastTexture = null;
 			unbind(this.gl);
 		}
 	};
@@ -215225,10 +215485,18 @@ function _processLogEntry(entry) {
 	entry.reset();
 }
 function _runLogDrain(deadline) {
+	const perfOn = PerfProbe.enabled;
+	const drainT0 = perfOn ? performance.now() : 0;
+	let drained = 0;
 	while (_logHead !== _logTail && (deadline.timeRemaining() > 0 || deadline.didTimeout)) {
 		const entry = _logPool[_logHead & LOG_QUEUE_MASK];
 		_logHead++;
 		_processLogEntry(entry);
+		drained++;
+	}
+	if (perfOn && drained > 0) {
+		PerfProbe.endPhase(PerfProbe.PHASE.NET_LOG_DRAIN, drainT0);
+		PerfProbe.inc(PerfProbe.COUNTER.NET_LOGS_DRAINED, drained);
 	}
 	if (_logHead !== _logTail) _scheduleLogCallback(_runLogDrain);
 	else {
@@ -215290,14 +215558,21 @@ function connect(host, port, callback, isZone) {
 * @param Packet
 */
 function sendPacket(Packet) {
+	const perfOn = PerfProbe.enabled;
+	const sendT0 = perfOn ? performance.now() : 0;
 	const pkt = Packet.build();
 	if (packetDump) {
 		const id = new BinaryReader(pkt.buffer).readUShort();
 		console.log("%c[Network] Dump Send: \n%cPacket ID: 0x%s\nPacket Name: %s\nLength: %d\nContent:\n%s", "color:#007070", "color:inherit", id.toString(16), Packet.constructor.name, pkt.buffer.byteLength, utilsBufferToHexString(pkt.buffer).toUpperCase());
 	}
-	console.log("%c[Network] Send:", "color:#007070", Packet);
+	if (packetLog) console.log("%c[Network] Send:", "color:#007070", Packet);
 	if (_socket && _socket.isZone) PacketCrypt_default.process(pkt.view);
 	send(pkt.buffer);
+	if (perfOn) {
+		PerfProbe.endPhase(PerfProbe.PHASE.NET_SEND, sendT0);
+		PerfProbe.inc(PerfProbe.COUNTER.NET_SENT_PACKETS);
+		PerfProbe.inc(PerfProbe.COUNTER.NET_SENT_BYTES, pkt.buffer.byteLength);
+	}
 }
 /**
 * Send buffer to the server
@@ -215405,8 +215680,11 @@ function _ringReadUShort(logPos) {
 * @param {ArrayBuffer|Uint8Array} buf
 */
 function receive(buf) {
+	const perfOn = PerfProbe.enabled;
+	const netT0 = perfOn ? performance.now() : 0;
 	const incoming = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
 	const inLen = incoming.length;
+	if (perfOn) PerfProbe.inc(PerfProbe.COUNTER.NET_BYTES, inLen);
 	const needed = _ring_tail - _ring_head + inLen;
 	if (needed > _ring.length) _ringGrow(needed);
 	const physTail = _ring_tail & _ring_mask;
@@ -215444,26 +215722,34 @@ function receive(buf) {
 		_ring_head += length || 2;
 		if (Packets.list[id]) {
 			packet = Packets.list[id];
+			const pktT0 = perfOn ? performance.now() : 0;
 			_fp.reset(pktBytes);
 			_fp.seek(packet_len < 0 ? 4 : 2, SEEK_SET);
 			packet.instance = new packet.Struct(_fp, length);
-			const entry = _logPool[_logTail & LOG_QUEUE_MASK];
-			_logTail++;
-			if (_logTail - _logHead > LOG_QUEUE_SIZE) _logHead = _logTail - LOG_QUEUE_SIZE;
-			entry.type = LOG_ENTRY_KNOWN;
-			entry.pktId = id;
-			entry.pktName = packet.name;
-			entry.pktLen = length;
-			entry.dumpBytes = packetDump ? pktBytes.slice() : null;
-			entry.instance = packet.instance;
-			entry.hasCallback = !!packet.callback;
-			_flushLogs();
+			if (packetLog) {
+				const entry = _logPool[_logTail & LOG_QUEUE_MASK];
+				_logTail++;
+				if (_logTail - _logHead > LOG_QUEUE_SIZE) _logHead = _logTail - LOG_QUEUE_SIZE;
+				entry.type = LOG_ENTRY_KNOWN;
+				entry.pktId = id;
+				entry.pktName = packet.name;
+				entry.pktLen = length;
+				entry.dumpBytes = packetDump ? pktBytes.slice() : null;
+				entry.instance = packet.instance;
+				entry.hasCallback = !!packet.callback;
+				_flushLogs();
+			}
 			if (packet.callback) try {
 				packet.callback(packet.instance);
 			} catch (error) {
 				console.error(`[Network] ${packet.name} handler failed:`, error);
 			}
+			if (perfOn) {
+				PerfProbe.addPacketTime(packet.name, performance.now() - pktT0, length);
+				PerfProbe.inc(PerfProbe.COUNTER.NET_PACKETS);
+			}
 		} else {
+			if (perfOn) PerfProbe.inc(PerfProbe.COUNTER.NET_UNKNOWN_PACKETS);
 			const entry = _logPool[_logTail & LOG_QUEUE_MASK];
 			_logTail++;
 			if (_logTail - _logHead > LOG_QUEUE_SIZE) _logHead = _logTail - LOG_QUEUE_SIZE;
@@ -215481,6 +215767,7 @@ function receive(buf) {
 		_ring_head = 0;
 		_ring_tail = 0;
 	}
+	if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.NET_RECEIVE, netT0);
 }
 /**
 * Communication end
@@ -215571,9 +215858,10 @@ function utilsLongToIP(long) {
 function utilsBufferToHexString(buffer) {
 	return [...new Uint8Array(buffer)].map((x) => x.toString(16).padStart(2, "0") + " ").join("");
 }
-var _sockets, _socketFactory, _socket, LOG_ENTRY_KNOWN, LOG_ENTRY_UNKNOWN, LOG_QUEUE_SIZE, LOG_QUEUE_MASK, LogEntry, _logPool, _logHead, _logTail, _logScheduled, _ring, _ring_mask, _ring_head, _ring_tail, _fp, _onDisconnect, packetDump, Network;
+var _sockets, _socketFactory, _socket, LOG_ENTRY_KNOWN, LOG_ENTRY_UNKNOWN, LOG_QUEUE_SIZE, LOG_QUEUE_MASK, LogEntry, _logPool, _logHead, _logTail, _logScheduled, _ring, _ring_mask, _ring_head, _ring_tail, _fp, _onDisconnect, packetDump, packetLog, Network;
 var init_NetworkManager = __esmMin((() => {
 	init_Configs();
+	init_PerfProbe();
 	init_BinaryReader();
 	init_PacketVerManager();
 	init_PacketVersions();
@@ -215657,6 +215945,7 @@ var init_NetworkManager = __esmMin((() => {
 	* @const {boolean}
 	*/
 	packetDump = Configs.get("packetDump", false);
+	packetLog = packetDump || Configs.get("packetLog", false);
 	/**
 	* List of supported packets
 	* @type {Packets[]}
@@ -217354,7 +217643,7 @@ function eventsBooks$1() {
 				MakeReadBook_default.highlighter();
 			});
 		}
-		Renderer.render(rendering$3);
+		Renderer.render(rendering$3, "ItemCompare.render");
 	});
 }
 function validateFieldsExist$1(event) {
@@ -217686,7 +217975,7 @@ var init_ItemPreview = __esmMin((() => {
 			});
 		}
 		if (!_rendering) {
-			Renderer.render(renderPreview$1);
+			Renderer.render(renderPreview$1, "ItemPreview.renderPreview");
 			_rendering = true;
 		}
 	};
@@ -219754,7 +220043,7 @@ var init_SwitchEquip = __esmMin((() => {
 		const currentEquipTabId = EquipmentController.getCurrentTabId();
 		SwitchEquip.showSwapTab(currentEquipTabId);
 		const root = SwitchEquip.getRoot();
-		if ((root ? root.querySelector("canvas") : null) && this._host.style.display !== "none") Renderer.render(swaprender);
+		if ((root ? root.querySelector("canvas") : null) && this._host.style.display !== "none") Renderer.render(swaprender, "SwitchEquip.render");
 		else Renderer.stop(swaprender);
 	};
 	/**
@@ -219788,7 +220077,7 @@ var init_SwitchEquip = __esmMin((() => {
 		if (visible) {
 			this._host.style.display = "";
 			const root = SwitchEquip.getRoot();
-			if (root ? root.querySelector("canvas") : null) Renderer.render(swaprender);
+			if (root ? root.querySelector("canvas") : null) Renderer.render(swaprender, "SwitchEquip.render");
 		} else {
 			this._host.style.display = "none";
 			Renderer.stop(swaprender);
@@ -223773,6 +224062,7 @@ function createMiniMap({ name, htmlText, cssText, worldMap = null, townInfoToggl
 	* Create MiniMap component
 	*/
 	const MiniMap = new GUIComponent(name, cssText);
+	MiniMap.hasScrollbars = false;
 	/**
 	* Mouse cant cross this UI
 	*/
@@ -223923,7 +224213,7 @@ function createMiniMap({ name, htmlText, cssText, worldMap = null, townInfoToggl
 	MiniMap.onAppend = function onAppend() {
 		this.updateZoom(_preferences.zoom);
 		this.toggleOpacity(_preferences.opacity + 1);
-		Renderer.render(render);
+		Renderer.render(render, "MiniMap.render");
 	};
 	/**
 	* Set map
@@ -230416,7 +230706,7 @@ var init_SkillTargetSelection = __esmMin((() => {
 		_skillLevel.style.display = "block";
 		updateSkillLevelPosition();
 		Renderer.stop(updateSkillLevelPosition);
-		Renderer.render(updateSkillLevelPosition);
+		Renderer.render(updateSkillLevelPosition, "SkillTargetSelection.update");
 	};
 	/**
 	* Possible to exit using ESCAPE
@@ -236407,7 +236697,7 @@ function onChangeTab(event) {
 	updateSkillFooter(root, targetClass);
 	updateMemberSort(root, targetClass);
 	updateInfoOptions(root);
-	if (targetClass === "members") Renderer.render(renderMemberFaces);
+	if (targetClass === "members") Renderer.render(renderMemberFaces, "Guild.renderMemberFaces");
 	else Renderer.stop(renderMemberFaces);
 	this.classList.add("active");
 	return false;
@@ -236994,7 +237284,7 @@ var init_Guild$1 = __esmMin((() => {
 		}
 		Guild.requestAccessIfUnknown();
 		const membersContent = root.querySelector(".content.members");
-		if (membersContent && membersContent.style.display !== "none") Renderer.render(renderMemberFaces);
+		if (membersContent && membersContent.style.display !== "none") Renderer.render(renderMemberFaces, "Guild.renderMemberFaces");
 	};
 	Guild.hide = function hide() {
 		this.ui.hide();
@@ -238212,6 +238502,7 @@ var init_FPS = __esmMin((() => {
 	* Create Component
 	*/
 	FPS = new GUIComponent("FPS", FPS_default$1);
+	FPS.hasScrollbars = false;
 	FPS.render = () => FPS_default$2;
 	/** @type {number} */
 	_maxFPSRegistered = 0;
@@ -238303,7 +238594,7 @@ var init_FPS = __esmMin((() => {
 		}
 		if (_tickFn) Renderer.stop(_tickFn);
 		_tickFn = tick;
-		Renderer.render(tick);
+		Renderer.render(tick, "FPS.tick");
 	};
 	/**
 	* Once remove, save preferences
@@ -242441,7 +242732,7 @@ function createQuest(config) {
 	*/
 	Quest.removeQuest = function removeQuest(questID) {
 		delete _questList[questID];
-		refreshQuestUI();
+		scheduleRefreshQuestUI();
 	};
 	/**
 	* Toggle Quest Active/Inactive
@@ -242451,7 +242742,7 @@ function createQuest(config) {
 	*/
 	Quest.toggleQuestActive = function toggleQuestActive(questID, active) {
 		_questList[questID].active = active;
-		refreshQuestUI();
+		scheduleRefreshQuestUI();
 	};
 	/**
 	* return questID based on huntID/mobGID
@@ -242707,13 +242998,25 @@ function createQuest(config) {
 		questWindow.ClearQuestList();
 		questWindow.setQuestList(_questList, _questNotShowList);
 	}
+	let _refreshQuestRaf = 0;
 	function refreshQuestUI() {
+		if (_refreshQuestRaf) {
+			cancelAnimationFrame(_refreshQuestRaf);
+			_refreshQuestRaf = 0;
+		}
 		Quest.ClearQuestList();
 		Quest.setQuestList(_questList);
 		if (questWindow) {
 			questWindow.ClearQuestList();
 			questWindow.setQuestList(_questList, _questNotShowList);
 		}
+	}
+	function scheduleRefreshQuestUI() {
+		if (_refreshQuestRaf) return;
+		_refreshQuestRaf = requestAnimationFrame(() => {
+			_refreshQuestRaf = 0;
+			refreshQuestUI();
+		});
 	}
 	Quest.ClearQuestList = function ClearQuestList() {
 		const root = Quest.getRoot();
@@ -250723,6 +251026,7 @@ var init_StatusIcons = __esmMin((() => {
 	* Create component
 	*/
 	StatusIcons = new GUIComponent("StatusIcons", StatusIcons_default$1);
+	StatusIcons.hasScrollbars = false;
 	StatusIcons.render = () => StatusIcons_default$2;
 	/**
 	* Mouse can cross this UI
@@ -250757,7 +251061,7 @@ var init_StatusIcons = __esmMin((() => {
 	* Start rendering icons
 	*/
 	StatusIcons.onAppend = function onAppend() {
-		Renderer.render(rendering$2);
+		Renderer.render(rendering$2, "StatusIcons.render");
 	};
 	/**
 	* Stop rendering icons
@@ -251696,7 +252000,7 @@ function drawPicture(bitmap) {
 * (duration of them, 5 by default) along its line
 */
 function buildAnimations() {
-	_animations$1 = [];
+	_animations = [];
 	_dots = [];
 	const now = performance.now();
 	for (const image of TipBoxManager.currentEntry.images) if (image.kind === 6) {
@@ -251708,7 +252012,7 @@ function buildAnimations() {
 			y: step * dy / count + image.fromY,
 			visible: false
 		});
-	} else _animations$1.push({
+	} else _animations.push({
 		kind: image.kind,
 		x: image.fromX,
 		y: image.fromY,
@@ -251727,13 +252031,15 @@ function buildAnimations() {
 	cancelAnimationFrame(_frame$1);
 	_frame$1 = 0;
 	drawEffects();
-	if (_animations$1.length || _dots.length) _frame$1 = requestAnimationFrame(processEffects);
+	if (_animations.length || _dots.length) _frame$1 = requestAnimationFrame(processEffects);
 }
 /**
 * Each frame: the dots advance, and the blinking and
 * moving animations update
 */
 function processEffects() {
+	const perfOn = PerfProbe.enabled;
+	const fxT0 = perfOn ? performance.now() : 0;
 	const now = performance.now();
 	if (_frameTime - _buildTime >= 300) {
 		_buildTime = now;
@@ -251745,7 +252051,7 @@ function processEffects() {
 			if (i === _dots.length - 1) _dots.forEach((dot) => dot.visible = false);
 		}
 	}
-	for (const animation of _animations$1) {
+	for (const animation of _animations) {
 		if (animation.blink !== 0 && _frameTime - animation.blinkStart >= 500) {
 			animation.visible = true;
 			if (_frameTime - animation.blinkStart >= 1e3) {
@@ -251768,6 +252074,7 @@ function processEffects() {
 	_frameTime = now;
 	drawEffects();
 	_frame$1 = requestAnimationFrame(processEffects);
+	if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.UI_EFFECTS_RAF, fxT0);
 }
 /**
 * Ico_effect<kind> for each effect shown, ico_effect6 for
@@ -251776,7 +252083,7 @@ function processEffects() {
 function drawEffects() {
 	const effects = _root$15.querySelector(".effects");
 	const wanted = [];
-	for (const animation of _animations$1) if (animation.visible) wanted.push([
+	for (const animation of _animations) if (animation.visible) wanted.push([
 		`tipbox/ico_effect${animation.kind}.bmp`,
 		animation.x,
 		animation.y
@@ -251836,11 +252143,12 @@ function drawResultSelection() {
 		row.classList.toggle("selected", Number(row.dataset.index) === _selectedResult);
 	});
 }
-var MSI$16, WIDTH$13, HEIGHT$20, TITLE_WRAP, TipBox, _preferences$33, _startupChecked, _bitmaps$3, _bitmapsGeneration, _root$15, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations$1, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
+var MSI$16, WIDTH$13, HEIGHT$20, TITLE_WRAP, TipBox, _preferences$33, _startupChecked, _bitmaps$3, _bitmapsGeneration, _root$15, _searching, _previousEnabled, _nextEnabled, _tagEnabled, _tagState, _selectedResult, _frame$1, _animations, _dots, _buildTime, _frameTime, MAX_TAGS, TipBox_default;
 var init_TipBox = __esmMin((() => {
 	init_DBManager();
 	init_Client();
 	init_Preferences$1();
+	init_PerfProbe();
 	init_Renderer();
 	init_UIManager();
 	init_GUIComponent();
@@ -251890,7 +252198,7 @@ var init_TipBox = __esmMin((() => {
 	_selectedResult = -1;
 	_frame$1 = 0;
 	/** the animations and the dots */
-	_animations$1 = [];
+	_animations = [];
 	_dots = [];
 	_buildTime = 0;
 	_frameTime = 0;
@@ -252093,7 +252401,7 @@ var init_TipBox = __esmMin((() => {
 		_root$15.querySelector(".page .total").textContent = "";
 		setPageButtons(false, false);
 		setTagEnabled(false);
-		_animations$1 = [];
+		_animations = [];
 		_dots = [];
 		const results = _root$15.querySelector(".results");
 		results.textContent = "";
@@ -256502,6 +256810,7 @@ var init_AdventureGuide = __esmMin((() => {
 function createBasicInfo(config) {
 	const { name, htmlText, cssText, prefKey, reduceDefault = true, innerId, topbarItemSelector = ".topbar button", topbarDblClick = false, toggleButtonsEvent = "mousedown", buttonsSelector = ".buttons button", buttonsEvent = "mousedown", buttonKeyBy = "class", infoOpensWinStats = true, hasToolbarToggle = false, miniLayout = false, hideIds = [], barScale = 1.27, hasApBar = false } = config;
 	const Component = new GUIComponent(name, cssText);
+	Component.hasScrollbars = false;
 	/**
 	* Stored data
 	*/
@@ -259805,7 +260114,7 @@ function ensureEffectRenderCallback() {
 function ensureEffectRenderActive() {
 	ensureEffectRenderCallback();
 	if (EnchantEffectState.renderActive) return;
-	Renderer.render(EnchantEffectState.renderCallback);
+	Renderer.render(EnchantEffectState.renderCallback, "Enchant.render");
 	EnchantEffectState.renderActive = true;
 }
 function stopEffectRenderIfIdle() {
@@ -267365,7 +267674,7 @@ function createEquipment({ name, htmlText, cssText, entityRender = true, enchant
 					if (_btnLevelUp.parentNode) _btnLevelUp.remove();
 					Component._host.style.display = "";
 					Component._host.parentNode.appendChild(Component._host);
-					if (Component._host.style.display !== "none") Renderer.render(renderCharacter);
+					if (Component._host.style.display !== "none") Renderer.render(renderCharacter, "Equipment.renderCharacter");
 				});
 			}
 		} else {
@@ -267581,7 +267890,7 @@ function createEquipment({ name, htmlText, cssText, entityRender = true, enchant
 				if (btn) btn.style.backgroundImage = `url(${data})`;
 			});
 		}
-		if (Component.getRoot().querySelector("canvas") && this._host.style.display !== "none") Renderer.render(renderCharacter);
+		if (Component.getRoot().querySelector("canvas") && this._host.style.display !== "none") Renderer.render(renderCharacter, "Equipment.renderCharacter");
 		if (switchEquip) {
 			SwitchEquip_default.append(switchappend);
 			SwitchEquip_default.setVisible(false);
@@ -267612,7 +267921,7 @@ function createEquipment({ name, htmlText, cssText, entityRender = true, enchant
 	Component.toggle = function toggle() {
 		if (this._host.style.display === "none") {
 			this._host.style.display = "";
-			Renderer.render(renderCharacter);
+			Renderer.render(renderCharacter, "Equipment.renderCharacter");
 			if (UIVersionManager.getEquipmentVersion() > 0) {
 				if (_btnLevelUp && _btnLevelUp.parentNode) _btnLevelUp.remove();
 				if (embedWinStats && _preferences.stats) WinStatsController.embed(Component._host);
@@ -269005,7 +269314,7 @@ function eventsBooks() {
 				MakeReadBook_default.highlighter();
 			});
 		}
-		Renderer.render(rendering$1);
+		Renderer.render(rendering$1, "ItemInfo.render");
 	});
 }
 function validateFieldsExist(event) {
@@ -269741,6 +270050,8 @@ function extractChatMessage(inputEl) {
 */
 function flushMessageBuffer() {
 	if (_messageBuffer.length === 0) return;
+	const perfOn = PerfProbe.enabled;
+	const chatT0 = perfOn ? performance.now() : 0;
 	const root = _root$9();
 	const messages = _messageBuffer.slice();
 	_messageBuffer = [];
@@ -269775,6 +270086,10 @@ function flushMessageBuffer() {
 		}
 		if (wasAtBottom) content.scrollTop = content.scrollHeight;
 	});
+	if (perfOn) {
+		PerfProbe.endPhase(PerfProbe.PHASE.UI_CHAT_FLUSH, chatT0);
+		PerfProbe.inc(PerfProbe.COUNTER.UI_CHAT_MSGS, messages.length);
+	}
 }
 function getColorForType(colorType) {
 	if (colorType & ChatBox.TYPE.PUBLIC && colorType & ChatBox.TYPE.SELF) return "#00FF00";
@@ -269969,6 +270284,7 @@ var init_ChatBox = __esmMin((() => {
 	init_Renderer();
 	init_Client();
 	init_Events();
+	init_PerfProbe();
 	init_Preferences$1();
 	init_KeyEventHandler();
 	init_MouseEventHandler();
@@ -271079,6 +271395,8 @@ function place$5() {
 	});
 }
 function paint$1() {
+	const perfOn = PerfProbe.enabled;
+	const fxT0 = perfOn ? performance.now() : 0;
 	const root = ViewCameraInfo.getRoot();
 	const lines = cameraLines(Camera.getClientView());
 	[
@@ -271090,11 +271408,13 @@ function paint$1() {
 		if (element.textContent !== lines[i]) element.textContent = lines[i];
 	});
 	_frame = requestAnimationFrame(paint$1);
+	if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.UI_EFFECTS_RAF, fxT0);
 }
 var WIDTH$10, HEIGHT$17, ViewCameraInfo, _frame, ViewCameraInfo_default;
 var init_ViewCameraInfo = __esmMin((() => {
 	init_Renderer();
 	init_Camera();
+	init_PerfProbe();
 	init_UIManager();
 	init_GUIComponent();
 	init_ViewCameraInfo$2();
@@ -271102,6 +271422,7 @@ var init_ViewCameraInfo = __esmMin((() => {
 	WIDTH$10 = 150;
 	HEIGHT$17 = 100;
 	ViewCameraInfo = new GUIComponent("ViewCameraInfo", ViewCameraInfo_default$1);
+	ViewCameraInfo.hasScrollbars = false;
 	ViewCameraInfo.render = () => ViewCameraInfo_default$2;
 	ViewCameraInfo.mouseMode = GUIComponent.MouseMode.CROSS;
 	/** The frame the values are redrawn on (the client paints it every frame) */
@@ -273979,6 +274300,34 @@ function onResize$3(event) {
 	event.stopImmediatePropagation();
 	event.preventDefault();
 }
+function stepCooldowns$1() {
+	_cooldownRaf$1 = 0;
+	const perfOn = PerfProbe.enabled;
+	const cdT0 = perfOn ? performance.now() : 0;
+	const now = Renderer.tick;
+	for (const [index, slot] of _cooldownSlots) {
+		if (!_list$4 || !_list$4[index]) {
+			slot.overlay.remove();
+			_cooldownSlots.delete(index);
+			continue;
+		}
+		const remaining = _list$4[index].Delay - now;
+		if (remaining <= 0 || !_list$4[index].Delay) {
+			slot.overlay.remove();
+			_list$4[index].Delay = 0;
+			_cooldownSlots.delete(index);
+			continue;
+		}
+		const degrees = (1 - remaining / slot.delay) * 360;
+		const step = Math.round(degrees * .5) * 2;
+		if (step !== slot.lastStep) {
+			slot.lastStep = step;
+			slot.overlay.style.background = `conic-gradient(transparent 0deg, transparent ${step}deg, rgba(0,0,0,0.75) ${step}deg)`;
+		}
+	}
+	if (_cooldownSlots.size > 0) _cooldownRaf$1 = requestAnimationFrame(stepCooldowns$1);
+	if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.UI_COOLDOWN_RAF, cdT0);
+}
 /**
 * Displays the cooldown overlay on an icon
 *
@@ -273989,10 +274338,7 @@ function setDelayOnIndex(index, delay) {
 	if (!_list$4[index]) return;
 	if (!delay || delay <= 0) {
 		_list$4[index].Delay = 0;
-		if (_activeAnimations.has(index)) {
-			cancelAnimationFrame(_activeAnimations.get(index));
-			_activeAnimations.delete(index);
-		}
+		_cooldownSlots.delete(index);
 		const root = ShortCut.getRoot();
 		const ui = root && root.querySelector(`.container[data-index="${index}"]`);
 		const existing = ui && ui.querySelector(".cooldown-overlay");
@@ -274013,37 +274359,12 @@ function setDelayOnIndex(index, delay) {
 		const img = icon.querySelector(".img");
 		if (img) img.style.filter = "none";
 	}
-	if (_activeAnimations.has(index)) {
-		cancelAnimationFrame(_activeAnimations.get(index));
-		_activeAnimations.delete(index);
-	}
-	function updateCooldown() {
-		if (!_list$4 || !_list$4[index]) {
-			overlay.remove();
-			if (_activeAnimations.has(index)) {
-				cancelAnimationFrame(_activeAnimations.get(index));
-				_activeAnimations.delete(index);
-			}
-			return;
-		}
-		const now = Renderer.tick;
-		const remaining = _list$4[index].Delay - now;
-		if (remaining <= 0 || !_list$4[index].Delay) {
-			overlay.remove();
-			_list$4[index].Delay = 0;
-			if (_activeAnimations.has(index)) {
-				cancelAnimationFrame(_activeAnimations.get(index));
-				_activeAnimations.delete(index);
-			}
-			return;
-		}
-		const degrees = (1 - remaining / delay) * 360;
-		overlay.style.background = `conic-gradient(transparent 0deg, transparent ${degrees}deg, rgba(0,0,0,0.75) ${degrees}deg)`;
-		const animationId = requestAnimationFrame(updateCooldown);
-		_activeAnimations.set(index, animationId);
-	}
-	const animationId = requestAnimationFrame(updateCooldown);
-	_activeAnimations.set(index, animationId);
+	_cooldownSlots.set(index, {
+		overlay,
+		delay,
+		lastStep: -1
+	});
+	if (!_cooldownRaf$1) _cooldownRaf$1 = requestAnimationFrame(stepCooldowns$1);
 }
 /**
 * Drop something in the shortcut
@@ -274334,7 +274655,7 @@ function haveHotkeysChanged(currentData) {
 	if (!_lastServerHotkeys) return true;
 	return JSON.stringify(currentData) !== JSON.stringify(_lastServerHotkeys);
 }
-var ShortCut, _list$4, _rowCount, _lastServerHotkeys, _activeAnimations, _preferences$28, ShortCut_default;
+var ShortCut, _list$4, _rowCount, _lastServerHotkeys, _cooldownSlots, _cooldownRaf$1, _preferences$28, ShortCut_default;
 var init_ShortCut = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -274342,6 +274663,7 @@ var init_ShortCut = __esmMin((() => {
 	init_SkillConst();
 	init_Client();
 	init_Preferences$1();
+	init_PerfProbe();
 	init_SessionStorage();
 	init_Renderer();
 	init_MouseEventHandler();
@@ -274364,6 +274686,7 @@ var init_ShortCut = __esmMin((() => {
 	* Create Component
 	*/
 	ShortCut = new GUIComponent("ShortCut", ShortCut_default$1);
+	ShortCut.hasScrollbars = false;
 	ShortCut.render = () => ShortCut_default$2;
 	/**
 	* @var {Array} ShortCut list
@@ -274378,9 +274701,10 @@ var init_ShortCut = __esmMin((() => {
 	*/
 	_lastServerHotkeys = null;
 	/**
-	* Cache for active animation frames
+	* Cooldown animation slots and single shared rAF handle
 	*/
-	_activeAnimations = /* @__PURE__ */ new Map();
+	_cooldownSlots = /* @__PURE__ */ new Map();
+	_cooldownRaf$1 = 0;
 	/**
 	* @var {Preference} structure to save informations about shortcut
 	*/
@@ -274468,8 +274792,11 @@ var init_ShortCut = __esmMin((() => {
 	ShortCut.onRemove = function onRemove() {
 		const tooltip = ShortCut.getRoot().querySelector(".shortcut-tooltip");
 		if (tooltip) tooltip.classList.remove("show");
-		for (const [index, animationId] of _activeAnimations.entries()) cancelAnimationFrame(animationId);
-		_activeAnimations.clear();
+		if (_cooldownRaf$1) {
+			cancelAnimationFrame(_cooldownRaf$1);
+			_cooldownRaf$1 = 0;
+		}
+		_cooldownSlots.clear();
 		_preferences$28.y = parseInt(this._host.style.top, 10);
 		_preferences$28.x = parseInt(this._host.style.left, 10);
 		_preferences$28.size = Math.floor(parseInt(this._host.style.height, 10) / 34);
@@ -274484,8 +274811,11 @@ var init_ShortCut = __esmMin((() => {
 	* Used only from MapEngine when exiting the game
 	*/
 	ShortCut.clean = function clean() {
-		for (const [index, animationId] of _activeAnimations.entries()) cancelAnimationFrame(animationId);
-		_activeAnimations.clear();
+		if (_cooldownRaf$1) {
+			cancelAnimationFrame(_cooldownRaf$1);
+			_cooldownRaf$1 = 0;
+		}
+		_cooldownSlots.clear();
 		_list$4.length = 0;
 		_rowCount = 0;
 		ShortCut.getRoot().querySelectorAll(".container").forEach((el) => {
@@ -275871,6 +276201,7 @@ var init_AIDriver = __esmMin((() => {
 	init_SkillInfo();
 	init_EntityManager();
 	init_Configs();
+	init_PerfProbe();
 	init_LuaModuleLoader();
 	init_UIManager();
 	init_CodepageManager();
@@ -276175,6 +276506,8 @@ var init_AIDriver = __esmMin((() => {
 			if (typeof onEnd === "function") onEnd();
 		};
 		static exec = (code, homunculus = true) => {
+			const perfOn = PerfProbe.enabled;
+			const aiT0 = perfOn ? performance.now() : 0;
 			try {
 				if (!AIDriver.ready) return;
 				let lua;
@@ -276186,6 +276519,11 @@ var init_AIDriver = __esmMin((() => {
 				lua.doStringSync(code);
 			} catch (e) {
 				console.error("%c[AI] %cAI Error: ", "color:#DD0078", "color:inherit", e);
+			} finally {
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.AI_EXEC, aiT0);
+					PerfProbe.inc(PerfProbe.COUNTER.AI_CALLS);
+				}
 			}
 		};
 		static reset = () => {};
@@ -282351,27 +282689,52 @@ function submitOverUI(callback) {
 function rhwKey(v, average) {
 	return average ? (v[0].rhw - v[1].rhw) * .5 + v[1].rhw : v[0].rhw;
 }
-/**
-* The queue for the flags, and whether its key is the
-* two vertices' mean
-*
-* @return {Array} [Queue, average]
-*/
 function pickQueue(flags, depthFlags = 1) {
 	const q = _submitQueues;
 	if (flags & 4) {
-		if (flags & 8) return [q.topmostCustom, false];
-		return flags & 512 ? [q.noDepthCustom, true] : [q.custom, false];
+		if (flags & 8) {
+			_picked.queue = q.topmostCustom;
+			_picked.average = false;
+			return _picked;
+		}
+		const noDepth = Boolean(flags & 512);
+		_picked.queue = noDepth ? q.noDepthCustom : q.custom;
+		_picked.average = noDepth;
+		return _picked;
 	}
 	if (flags & 2) {
-		if (flags & 256) return [q.depthSortedAdditive, true];
-		return [flags & 512 ? q.noDepthAdditive : q.additive, true];
+		if (flags & 256) {
+			_picked.queue = q.depthSortedAdditive;
+			_picked.average = true;
+			return _picked;
+		}
+		_picked.queue = flags & 512 ? q.noDepthAdditive : q.additive;
+		_picked.average = true;
+		return _picked;
 	}
-	if (flags & 16) return [q.highAlphaRef, true];
-	if (flags & 256) return [q.depthSortedAlpha, true];
-	if (flags & 512) return [flags & 8 ? q.topmostAlpha : q.noDepthAlpha, true];
-	if (flags & 32) return [q.secondary, false];
-	return [(depthFlags & 255) === 1 ? q.alpha : q.alphaNoDepthTest, false];
+	if (flags & 16) {
+		_picked.queue = q.highAlphaRef;
+		_picked.average = true;
+		return _picked;
+	}
+	if (flags & 256) {
+		_picked.queue = q.depthSortedAlpha;
+		_picked.average = true;
+		return _picked;
+	}
+	if (flags & 512) {
+		_picked.queue = flags & 8 ? q.topmostAlpha : q.noDepthAlpha;
+		_picked.average = true;
+		return _picked;
+	}
+	if (flags & 32) {
+		_picked.queue = q.secondary;
+		_picked.average = false;
+		return _picked;
+	}
+	_picked.queue = (depthFlags & 255) === 1 ? q.alpha : q.alphaNoDepthTest;
+	_picked.average = false;
+	return _picked;
 }
 /**
 * Submit a triangle
@@ -282381,8 +282744,9 @@ function pickQueue(flags, depthFlags = 1) {
 */
 function submitTriangle(triangle, flags) {
 	if (!triangle.texture) return;
-	const [queue, average] = pickQueue(flags, triangle.depthFlags);
-	queue.push(triangle, rhwKey(triangle.vertices, average));
+	const { queue, average } = pickQueue(flags, triangle.depthFlags);
+	const v = triangle.vertices;
+	queue.pushTri(triangle, rhwKey(v, average), v[0], v[1], v[2]);
 }
 /**
 * Submit a render primitive: a quad of 4 screen vertices drawn as
@@ -282394,18 +282758,10 @@ function submitTriangle(triangle, flags) {
 function submitPrimitive(primitive, flags) {
 	if (!primitive.texture) return;
 	const v = primitive.vertices;
-	const [queue, average] = pickQueue(flags, primitive.depthFlags);
+	const { queue, average } = pickQueue(flags, primitive.depthFlags);
 	const key = rhwKey(v, average);
-	queue.push(primitive, key, [
-		v[0],
-		v[1],
-		v[2]
-	]);
-	queue.push(primitive, key, [
-		v[1],
-		v[2],
-		v[3]
-	]);
+	queue.pushTri(primitive, key, v[0], v[1], v[2]);
+	queue.pushTri(primitive, key, v[1], v[2], v[3]);
 }
 /**
 * Submit a render command: a triangle list of vertexCount vertices
@@ -282417,13 +282773,9 @@ function submitPrimitive(primitive, flags) {
 function submitTriangleList(command, flags) {
 	if (!command.texture) return;
 	const v = command.vertices;
-	const [queue, average] = pickQueue(flags, command.depthFlags);
+	const { queue, average } = pickQueue(flags, command.depthFlags);
 	const key = rhwKey(v, average);
-	for (let i = 0; i + 2 < command.vertexCount; i += 3) queue.push(command, key, [
-		v[i],
-		v[i + 1],
-		v[i + 2]
-	]);
+	for (let i = 0; i + 2 < command.vertexCount; i += 3) queue.pushTri(command, key, v[i], v[i + 1], v[i + 2]);
 }
 /**
 * Whether a texture's download is out (asked for, with a context, and not in yet). A texture asked for
@@ -283057,7 +283409,7 @@ function drawQueue(gl, queue, mode) {
 	if (mode.wrap && gl.bindSampler) gl.bindSampler(0, null);
 	if (!mode.keep) queue.clear();
 }
-var VERTEX_SHADER, FRAGMENT_SHADER, MAX_ENTRY_POOL, _entryPool, _drawBuf, _drawRuns, Queue, LIGHTMAP_STRIDE, _auxiliary, newQueues, _queues, _overUIQueues, _submitQueues, WHITE_TEXTURE, _textures$7, _sizes, _sizeWaiters, _gl$2, _generation$5, _deferred$1, _images$4, _program$29, _buffer$17, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
+var VERTEX_SHADER, FRAGMENT_SHADER, MAX_ENTRY_POOL, _entryPool, _drawBuf, _drawRuns, Queue, LIGHTMAP_STRIDE, _auxiliary, newQueues, _queues, _overUIQueues, _submitQueues, _picked, WHITE_TEXTURE, _textures$7, _sizes, _sizeWaiters, _gl$2, _generation$5, _deferred$1, _images$4, _program$29, _buffer$17, _wrapSampler, _clampSampler, GL_BLEND, _blend, OUTLINE_COLOR;
 var init_PrimRenderQueue = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -283141,7 +283493,7 @@ void main(void) {
 		fragColor.rgb   = mix(fragColor.rgb, uFogColor, fogFactor);
 	}
 }`;
-	MAX_ENTRY_POOL = 4096;
+	MAX_ENTRY_POOL = 32768;
 	_entryPool = [];
 	/** Reusable flat upload buffer & run list for drawQueue (avoids per-run Float32Array/string allocations) */
 	_drawBuf = /* @__PURE__ */ new Float32Array(7680);
@@ -283160,6 +283512,16 @@ void main(void) {
 		* @param {Array<object>} [v] its three vertices (default triangle.vertices)
 		*/
 		push(triangle, depth, v = triangle.vertices) {
+			this.pushTri(triangle, depth, v[0], v[1], v[2]);
+		}
+		/**
+		* @param {object} triangle
+		* @param {number} depth sort key: the rhw the client's renderer keys it by (larger is nearer)
+		* @param {object} v0 first vertex
+		* @param {object} v1 second vertex
+		* @param {object} v2 third vertex
+		*/
+		pushTri(triangle, depth, v0, v1, v2) {
 			const entry = _entryPool.length ? _entryPool.pop() : {
 				data: /* @__PURE__ */ new Float32Array(30),
 				texture: null,
@@ -283169,20 +283531,39 @@ void main(void) {
 				depth: 0
 			};
 			const data = entry.data;
-			for (let i = 0; i < 3; ++i) {
-				const o = i * 10;
-				const color = v[i].diffuse >>> 0;
-				data[o] = v[i].x;
-				data[o + 1] = v[i].y;
-				data[o + 2] = v[i].z;
-				data[o + 3] = v[i].rhw;
-				data[o + 4] = v[i].u;
-				data[o + 5] = v[i].v;
-				data[o + 6] = (color >>> 16 & 255) / 255;
-				data[o + 7] = (color >>> 8 & 255) / 255;
-				data[o + 8] = (color & 255) / 255;
-				data[o + 9] = (color >>> 24 & 255) / 255;
-			}
+			let c = v0.diffuse >>> 0;
+			data[0] = v0.x;
+			data[1] = v0.y;
+			data[2] = v0.z;
+			data[3] = v0.rhw;
+			data[4] = v0.u;
+			data[5] = v0.v;
+			data[6] = (c >>> 16 & 255) / 255;
+			data[7] = (c >>> 8 & 255) / 255;
+			data[8] = (c & 255) / 255;
+			data[9] = (c >>> 24 & 255) / 255;
+			c = v1.diffuse >>> 0;
+			data[10] = v1.x;
+			data[11] = v1.y;
+			data[12] = v1.z;
+			data[13] = v1.rhw;
+			data[14] = v1.u;
+			data[15] = v1.v;
+			data[16] = (c >>> 16 & 255) / 255;
+			data[17] = (c >>> 8 & 255) / 255;
+			data[18] = (c & 255) / 255;
+			data[19] = (c >>> 24 & 255) / 255;
+			c = v2.diffuse >>> 0;
+			data[20] = v2.x;
+			data[21] = v2.y;
+			data[22] = v2.z;
+			data[23] = v2.rhw;
+			data[24] = v2.u;
+			data[25] = v2.v;
+			data[26] = (c >>> 16 & 255) / 255;
+			data[27] = (c >>> 8 & 255) / 255;
+			data[28] = (c & 255) / 255;
+			data[29] = (c >>> 24 & 255) / 255;
 			entry.texture = typeof triangle.texture === "object" ? triangle.texture.name : triangle.texture;
 			entry.sourceBlend = triangle.sourceBlend;
 			entry.destinationBlend = triangle.destinationBlend;
@@ -283227,6 +283608,16 @@ void main(void) {
 	_overUIQueues = newQueues();
 	/** where Submit puts primitives now */
 	_submitQueues = _queues;
+	/**
+	* The queue for the flags, and whether its key is the
+	* two vertices' mean
+	*
+	* @return {Array} [Queue, average]
+	*/
+	_picked = {
+		queue: null,
+		average: false
+	};
 	/** a white pixel: what is drawn untextured (vertex colour only) uses it */
 	WHITE_TEXTURE = "#white";
 	_textures$7 = /* @__PURE__ */ new Map();
@@ -298189,6 +298580,16 @@ function sine$86(degrees) {
 function cosine$91(degrees) {
 	return g_angleTables[1508 + degrees];
 }
+function projectCorner$1(x, y, z, view, argb, u, v, vertex) {
+	_projPoint$1.x = x;
+	_projPoint$1.y = y;
+	_projPoint$1.z = z;
+	g_renderer.Project(_projPoint$1, view, vertex);
+	vertex.specular = 0xff000000;
+	vertex.diffuse = argb;
+	vertex.u = u;
+	vertex.v = v;
+}
 /**
 * a casting circle's or ground ring's heights, rippling round the band: the inner two bands' ripples run at a tick a
 * tick, a quarter turn apart, the outer two at two
@@ -298236,7 +298637,7 @@ function providencePillar(effect, actor) {
 	pillar.state.duration = effect.state.duration;
 	pillar.pillar("effect\\ring_yellow.tga");
 }
-var f$144, SAMPLES, SUNK, SOURCE_BLEND$37, TINTS$2, WHITE$11, GATHER_TINTS, FOLLOW_IDLE, BREATHS, GATHER, SLOW$1, CLOSE, ARC$2, RISE$4, WALL, SPIN, SWIRL, RIPPLE, PULSE$2, DRIFT$2, INWARD, OUTWARD, CROSS, CROSS_WALLS, CROSS_LEANS, FLOWER, ACID, PILLAR$1, FLOWER_BANDS, OPTION, SWIRL_GLOWS, FADES$1, CastRings, BEGIN_SPELL, RING_WHITE$1, LEVEL$1, LOW, AT_PLAYER$1, twice, pair$1, CAST_RINGS, CastRingEffect;
+var f$144, SAMPLES, SUNK, SOURCE_BLEND$37, TINTS$2, WHITE$11, _out$2, _paint, _prevEdge$1, _currEdge$1, _projPoint$1, _triVerts0$2, _triVerts1$2, _scratchTriangle$1, GATHER_TINTS, FOLLOW_IDLE, BREATHS, GATHER, SLOW$1, CLOSE, ARC$2, RISE$4, WALL, SPIN, SWIRL, RIPPLE, PULSE$2, DRIFT$2, INWARD, OUTWARD, CROSS, CROSS_WALLS, CROSS_LEANS, FLOWER, ACID, PILLAR$1, FLOWER_BANDS, OPTION, SWIRL_GLOWS, FADES$1, CastRings, BEGIN_SPELL, RING_WHITE$1, LEVEL$1, LOW, AT_PLAYER$1, twice, pair$1, CAST_RINGS, CastRingEffect;
 var init_CastRing$1 = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -298510,6 +298911,39 @@ var init_CastRing$1 = __esmMin((() => {
 		],
 		blend: 2
 	};
+	_out$2 = {
+		view: null,
+		count: 0,
+		bottom: 0
+	};
+	_paint = {
+		r: 255,
+		g: 255,
+		b: 255,
+		alpha: void 0,
+		blend: 2,
+		bottom: void 0
+	};
+	_prevEdge$1 = {
+		foot: vec3$3(),
+		head: vec3$3()
+	};
+	_currEdge$1 = {
+		foot: vec3$3(),
+		head: vec3$3()
+	};
+	_projPoint$1 = vec3$3();
+	_triVerts0$2 = [
+		makeStruct("RenderVertex", { specular: 0xff000000 }),
+		makeStruct("RenderVertex", { specular: 0xff000000 }),
+		makeStruct("RenderVertex", { specular: 0xff000000 })
+	];
+	_triVerts1$2 = [
+		makeStruct("RenderVertex", { specular: 0xff000000 }),
+		makeStruct("RenderVertex", { specular: 0xff000000 }),
+		makeStruct("RenderVertex", { specular: 0xff000000 })
+	];
+	_scratchTriangle$1 = makeStruct("RenderTriangle");
 	/** a casting circle's kind → its tint (the kinds not here: tint 5, white) */
 	GATHER_TINTS = /* @__PURE__ */ new Map([
 		[1, 8],
@@ -298694,7 +299128,6 @@ var init_CastRing$1 = __esmMin((() => {
 			this.tint = 0;
 			this.textures = [];
 			this.bands = [];
-			this.triangles = Array.from({ length: 336 }, () => makeStruct("RenderTriangle"));
 		}
 		/**
 		* a casting circle's ring
@@ -299541,54 +299974,62 @@ var init_CastRing$1 = __esmMin((() => {
 		}
 		draw() {
 			if (!g_session.IsEffectRenderEnabled() || !this.IsPartyVisible()) return;
-			const out = {
-				view: cameraView().values,
-				count: 0,
-				bottom: 1
-			};
+			_out$2.view = cameraView().values;
+			_out$2.count = 0;
+			_out$2.bottom = 1;
 			for (const ring of this.bands) if (ring.life === 1) {
-				if (this.motion === CROSS) this.drawWall(ring, out);
-				else this.drawBand(ring, out);
+				if (this.motion === CROSS) this.drawWall(ring, _out$2);
+				else this.drawBand(ring, _out$2);
 			}
 		}
 		/** a tint's colour, alpha (if it has its own) and destination blend, or the master's where it sets them */
 		paint(number) {
 			const tint = TINTS$2.get(number) || WHITE$11;
+			const src = tint.color || WHITE$11.color;
 			const channels = this.state.master.state.colorChannels;
-			return {
-				rgb: (tint.color || WHITE$11.color).map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value),
-				alpha: tint.alpha,
-				blend: (channels[3] === -1 ? tint.blend ?? WHITE$11.blend : channels[3]) >>> 0,
-				bottom: tint.bottom
-			};
+			_paint.r = channels[0] !== -1 ? toUint8(channels[0]) : src[0];
+			_paint.g = channels[1] !== -1 ? toUint8(channels[1]) : src[1];
+			_paint.b = channels[2] !== -1 ? toUint8(channels[2]) : src[2];
+			_paint.alpha = tint.alpha;
+			_paint.blend = (channels[3] === -1 ? tint.blend ?? WHITE$11.blend : channels[3]) >>> 0;
+			_paint.bottom = tint.bottom;
+			return _paint;
 		}
 		/** a band's panels, edge to edge round it (a swirl's are drawn another way) */
 		drawBand(ring, out) {
 			const pieces = this.low ? 10 : 20;
 			const step = toInt$1(ring.fullDisplayAngle / pieces);
 			const distance = this.motion === SWIRL ? f$144(sine$86(ring.rotStart) + ring.distance) : ring.distance;
+			const low = this.motion === ARC$2 || this.motion === SLOW$1;
+			const sink = ring.maxHeight === SUNK ? 2 : 0;
+			const fixedPaint = this.motion !== SWIRL ? this.paint(this.tint) : null;
 			let order = 0;
-			let previous = null;
+			let hasPrev = false;
 			for (let count = 0; count <= ring.fullDisplayAngle; count += step) {
 				const angle = (count + ring.rotStart) % 360;
 				const cs = cosine$91(angle);
 				const sn = sine$86(angle);
-				const sink = ring.maxHeight === SUNK ? 2 : 0;
-				const low = this.motion === ARC$2 || this.motion === SLOW$1;
-				const foot = vec3$3(f$144(cs * distance), low ? 5 : -sink, f$144(sn * distance));
+				const footX = f$144(cs * distance);
+				const footY = low ? 5 : -sink;
+				const footZ = f$144(sn * distance);
 				const outward = f$144(cosine$91(ring.riseAngle) * ring.height[order]);
 				const up = f$144(sine$86(ring.riseAngle) * ring.height[order]);
-				const head = vec3$3(f$144(foot.x + f$144(cs * outward)), low ? f$144(5 - up) : -f$144(sink + up), f$144(foot.z + f$144(sn * outward)));
-				if (ring.heart) this.shift(foot, head, ring.heart);
-				if (order > 0) this.panels(order - 1, ring, previous, {
-					foot,
-					head
-				}, out);
+				_currEdge$1.foot.x = footX;
+				_currEdge$1.foot.y = footY;
+				_currEdge$1.foot.z = footZ;
+				_currEdge$1.head.x = f$144(footX + f$144(cs * outward));
+				_currEdge$1.head.y = low ? f$144(5 - up) : -f$144(sink + up);
+				_currEdge$1.head.z = f$144(footZ + f$144(sn * outward));
+				if (ring.heart) this.shift(_currEdge$1.foot, _currEdge$1.head, ring.heart);
+				if (order > 0 && hasPrev) this.panels(order - 1, ring, _prevEdge$1, _currEdge$1, out, fixedPaint);
 				order = Math.min(order + 1, pieces);
-				previous = {
-					foot,
-					head
-				};
+				_prevEdge$1.foot.x = _currEdge$1.foot.x;
+				_prevEdge$1.foot.y = _currEdge$1.foot.y;
+				_prevEdge$1.foot.z = _currEdge$1.foot.z;
+				_prevEdge$1.head.x = _currEdge$1.head.x;
+				_prevEdge$1.head.y = _currEdge$1.head.y;
+				_prevEdge$1.head.z = _currEdge$1.head.z;
+				hasPrev = true;
 			}
 		}
 		/**
@@ -299598,24 +300039,32 @@ var init_CastRing$1 = __esmMin((() => {
 		drawWall(ring, out) {
 			const step = toInt$1(ring.fullDisplayAngle / 9);
 			const [x, z] = ring.shift;
+			const fixedPaint = this.paint(this.tint);
 			let order = 0;
-			let previous = null;
+			let hasPrev = false;
 			for (let count = 0; count < ring.fullDisplayAngle; count += step) {
 				const angle = (ring.rotStart + count) % 360;
-				const foot = vec3$3(f$144(cosine$91(angle) * ring.distance), 0, f$144(sine$86(angle) * ring.distance));
+				const footX = f$144(cosine$91(angle) * ring.distance);
+				const footZ = f$144(sine$86(angle) * ring.distance);
 				const outward = f$144(cosine$91(ring.riseAngle) * ring.height[order]);
 				const up = f$144(sine$86(ring.riseAngle) * ring.height[order]);
 				let lean = CROSS_LEANS[ring.side] - angle;
 				if (lean >= 360) lean -= 360;
-				const head = vec3$3(f$144(foot.x + f$144(cosine$91(lean) * outward)), -up, f$144(foot.z + f$144(sine$86(lean) * outward)));
-				const moved = (point) => vec3$3(f$144(point.x + x), point.y, f$144(point.z + z));
-				const edge = {
-					foot: moved(foot),
-					head: moved(head)
-				};
-				if (order > 0) this.panel(order - 1, ring.alphaB, previous, edge, this.paint(this.tint), this.textures[0], out);
+				_currEdge$1.foot.x = f$144(footX + x);
+				_currEdge$1.foot.y = 0;
+				_currEdge$1.foot.z = f$144(footZ + z);
+				_currEdge$1.head.x = f$144(f$144(footX + f$144(cosine$91(lean) * outward)) + x);
+				_currEdge$1.head.y = -up;
+				_currEdge$1.head.z = f$144(f$144(footZ + f$144(sine$86(lean) * outward)) + z);
+				if (order > 0 && hasPrev) this.panel(order - 1, ring.alphaB, _prevEdge$1, _currEdge$1, fixedPaint, this.textures[0], out);
 				order = Math.min(order + 1, 20);
-				previous = edge;
+				_prevEdge$1.foot.x = _currEdge$1.foot.x;
+				_prevEdge$1.foot.y = _currEdge$1.foot.y;
+				_prevEdge$1.foot.z = _currEdge$1.foot.z;
+				_prevEdge$1.head.x = _currEdge$1.head.x;
+				_prevEdge$1.head.y = _currEdge$1.head.y;
+				_prevEdge$1.head.z = _currEdge$1.head.z;
+				hasPrev = true;
 			}
 		}
 		/** moves a heart ring's edge to its place in the heart ([x, z]), the heart turned to face the camera */
@@ -299629,10 +300078,10 @@ var init_CastRing$1 = __esmMin((() => {
 			head.z = f$144(head.z + along);
 		}
 		/** what is drawn between two edges: the panel, or a swirl's bubbles (not with fire) and glow */
-		panels(part, ring, from, to, out) {
+		panels(part, ring, from, to, out, fixedPaint) {
 			if (this.motion !== SWIRL) {
 				const texture = this.frames ? this.textures[ring.process % this.textures.length] : this.textures[0];
-				this.panel(part, ring.alphaB, from, to, this.paint(this.tint), texture, out);
+				this.panel(part, ring.alphaB, from, to, fixedPaint || this.paint(this.tint), texture, out);
 				return;
 			}
 			const kind = ring.alphaT;
@@ -299646,50 +300095,45 @@ var init_CastRing$1 = __esmMin((() => {
 		}
 		/** a panel between two edges: its slice of the texture, as two triangles */
 		panel(part, alpha, from, to, paint, texture, out) {
-			const argb = ((((paint.alpha ?? alpha) >>> 0 << 8 >>> 0) + paint.rgb[0] << 8 >>> 0) + paint.rgb[1] << 8 >>> 0) + paint.rgb[2];
+			const argb = ((((paint.alpha ?? alpha) >>> 0 << 8 >>> 0) + paint.r << 8 >>> 0) + paint.g << 8 >>> 0) + paint.b >>> 0;
 			const left = part === 0 ? 0 : f$144(part / 21);
 			const right = f$144((part + 1) / 21);
 			const at = this.render.position;
-			const place = (point) => vec3$3(f$144(point.x + at.x), f$144(point.y + at.y), f$144(point.z + at.z));
-			const [fromFoot, fromHead, toFoot, toHead] = [
-				from.foot,
-				from.head,
-				to.foot,
-				to.head
-			].map(place);
-			const corner = (point, u, v) => {
-				const vertex = makeStruct("RenderVertex", { specular: 0xff000000 });
-				g_renderer.Project(point, out.view, vertex);
-				vertex.diffuse = argb >>> 0;
-				vertex.u = u;
-				vertex.v = v;
-				return vertex;
-			};
-			const look = {
-				texture,
-				blend: paint.blend
-			};
+			const ax = at.x;
+			const ay = at.y;
+			const az = at.z;
+			const ffx = f$144(from.foot.x + ax);
+			const ffy = f$144(from.foot.y + ay);
+			const ffz = f$144(from.foot.z + az);
+			const fhx = f$144(from.head.x + ax);
+			const fhy = f$144(from.head.y + ay);
+			const fhz = f$144(from.head.z + az);
+			const tfx = f$144(to.foot.x + ax);
+			const tfy = f$144(to.foot.y + ay);
+			const tfz = f$144(to.foot.z + az);
+			const thx = f$144(to.head.x + ax);
+			const thy = f$144(to.head.y + ay);
+			const thz = f$144(to.head.z + az);
 			const bottom = paint.bottom ?? out.bottom;
-			this.submit([
-				corner(fromFoot, left, bottom),
-				corner(toFoot, right, bottom),
-				corner(toHead, right, 0)
-			], look, out);
-			this.submit([
-				corner(fromHead, left, 0),
-				corner(toHead, right, 0),
-				corner(fromFoot, left, bottom)
-			], look, out);
+			const blend = paint.blend;
+			const view = out.view;
+			projectCorner$1(ffx, ffy, ffz, view, argb, left, bottom, _triVerts0$2[0]);
+			projectCorner$1(tfx, tfy, tfz, view, argb, right, bottom, _triVerts0$2[1]);
+			projectCorner$1(thx, thy, thz, view, argb, right, 0, _triVerts0$2[2]);
+			this.submit(_triVerts0$2, texture, blend, out);
+			projectCorner$1(fhx, fhy, fhz, view, argb, left, 0, _triVerts1$2[0]);
+			projectCorner$1(thx, thy, thz, view, argb, right, 0, _triVerts1$2[1]);
+			projectCorner$1(ffx, ffy, ffz, view, argb, left, bottom, _triVerts1$2[2]);
+			this.submit(_triVerts1$2, texture, blend, out);
 		}
 		/** the client fills its triangles in turn, moving on only past one it submits */
-		submit(vertices, look, out) {
-			const triangle = this.triangles[out.count];
-			triangle.vertices = vertices;
-			triangle.texture = look.texture;
-			triangle.sourceBlend = SOURCE_BLEND$37;
-			triangle.destinationBlend = look.blend;
-			if (triangle.Visible()) {
-				g_renderer.SubmitTriangle(triangle, this.state.renderFlag);
+		submit(vertices, texture, destinationBlend, out) {
+			_scratchTriangle$1.vertices = vertices;
+			_scratchTriangle$1.texture = texture;
+			_scratchTriangle$1.sourceBlend = SOURCE_BLEND$37;
+			_scratchTriangle$1.destinationBlend = destinationBlend;
+			if (_scratchTriangle$1.Visible()) {
+				g_renderer.SubmitTriangle(_scratchTriangle$1, this.state.renderFlag);
 				out.count += 1;
 			}
 		}
@@ -300824,7 +301268,7 @@ function random$65(range) {
 function quarterOn$7(angle) {
 	return angle + 90 < 360 ? angle + 90 : angle - 270;
 }
-var f$142, SOURCE_BLEND$35, ADDED$26, BUBBLE, FLASH$2, ORBS$1, Orbs, RisingOrbsEffect;
+var f$142, _out$1, _angles, _pointTmp, _corners$1, _triVerts0$1, _triVerts1$1, _scratchTriangle, SOURCE_BLEND$35, ADDED$26, BUBBLE, FLASH$2, ORBS$1, Orbs, RisingOrbsEffect;
 var init_RisingOrbs = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -300833,6 +301277,34 @@ var init_RisingOrbs = __esmMin((() => {
 	init_RisingFan();
 	init_StormKick();
 	f$142 = Math.fround;
+	_out$1 = {
+		view: null,
+		count: 0
+	};
+	_angles = [
+		0,
+		0,
+		0,
+		0
+	];
+	_pointTmp = vec3$3(0, 0, 0);
+	_corners$1 = [
+		vec3$3(0, 0, 0),
+		vec3$3(0, 0, 0),
+		vec3$3(0, 0, 0),
+		vec3$3(0, 0, 0)
+	];
+	_triVerts0$1 = [
+		makeStruct("RenderVertex", { specular: 0xff000000 }),
+		makeStruct("RenderVertex", { specular: 0xff000000 }),
+		makeStruct("RenderVertex", { specular: 0xff000000 })
+	];
+	_triVerts1$1 = [
+		makeStruct("RenderVertex", { specular: 0xff000000 }),
+		makeStruct("RenderVertex", { specular: 0xff000000 }),
+		makeStruct("RenderVertex", { specular: 0xff000000 })
+	];
+	_scratchTriangle = makeStruct("RenderTriangle");
 	SOURCE_BLEND$35 = 5;
 	ADDED$26 = 2;
 	BUBBLE = "effect\\pok1.tga";
@@ -300945,7 +301417,6 @@ var init_RisingOrbs = __esmMin((() => {
 			this.bubbles = [];
 			this.yaw = 0;
 			this.pitch = 0;
-			this.triangles = Array.from({ length: 8 }, () => makeStruct("RenderTriangle"));
 		}
 		/** @param {object} kind of ORBS */
 		start(kind) {
@@ -301067,71 +301538,66 @@ var init_RisingOrbs = __esmMin((() => {
 		}
 		draw() {
 			if (!g_session.IsEffectRenderEnabled() || !this.IsPartyVisible()) return;
-			const out = {
-				view: cameraView().values,
-				count: 0
-			};
+			_out$1.view = cameraView().values;
+			_out$1.count = 0;
 			const dimmed = g_modeMgr.GetGameMode().mapName === "ecl_fild01.rsw";
 			for (const bubble of this.bubbles) {
 				if (!bubble.there || bubble.alpha <= 0) continue;
 				if (dimmed && bubble.alpha > 100) bubble.alpha = 100;
 				const reach = f$142(f$142(f$142(bubble.size * sine$84(0)) * f$142(.05)) + bubble.size);
-				const angles = [bubble.turn];
-				for (let corner = 1; corner < 4; corner++) angles.push(quarterOn$7(angles[corner - 1]));
-				const corners = angles.map((angle) => {
-					const point = vec3$3(f$142(reach * cosine$89(angle)), 0, f$142(reach * sine$84(angle)));
-					towardScreen(point, this.yaw, this.pitch);
-					return vec3$3(f$142(bubble.at.x + point.x), f$142(bubble.at.y + point.y), f$142(bubble.at.z + point.z));
-				});
-				const [one, two, three, four] = this.kind.mirrored ? [
-					corners[1],
-					corners[0],
-					corners[3],
-					corners[2]
-				] : corners;
+				_angles[0] = bubble.turn;
+				for (let corner = 1; corner < 4; corner++) _angles[corner] = quarterOn$7(_angles[corner - 1]);
+				for (let corner = 0; corner < 4; corner++) {
+					const angle = _angles[corner];
+					_pointTmp.x = f$142(reach * cosine$89(angle));
+					_pointTmp.y = 0;
+					_pointTmp.z = f$142(reach * sine$84(angle));
+					towardScreen(_pointTmp, this.yaw, this.pitch);
+					const dest = _corners$1[corner];
+					dest.x = f$142(bubble.at.x + _pointTmp.x);
+					dest.y = f$142(bubble.at.y + _pointTmp.y);
+					dest.z = f$142(bubble.at.z + _pointTmp.z);
+				}
+				const one = this.kind.mirrored ? _corners$1[1] : _corners$1[0];
+				const two = this.kind.mirrored ? _corners$1[0] : _corners$1[1];
+				const three = this.kind.mirrored ? _corners$1[3] : _corners$1[2];
+				const four = this.kind.mirrored ? _corners$1[2] : _corners$1[3];
 				const alpha = this.kind.half ? toInt$1(bubble.alpha / 2) : bubble.alpha;
-				this.quad([
-					one,
-					two,
-					three,
-					four
-				], alpha, this.textures[bubble.flash], out);
+				this.quad(one, two, three, four, alpha, this.textures[bubble.flash], _out$1);
 			}
 		}
 		/** two triangles of a picture (the client's picture quad) */
-		quad([one, two, three, four], alpha, texture, out) {
+		quad(one, two, three, four, alpha, texture, out) {
 			const channels = this.state.master.state.colorChannels;
-			const [red, green, blue] = this.kind.color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
+			const red = channels[0] !== -1 ? toUint8(channels[0]) : this.kind.color[0];
+			const green = channels[1] !== -1 ? toUint8(channels[1]) : this.kind.color[1];
+			const blue = channels[2] !== -1 ? toUint8(channels[2]) : this.kind.color[2];
 			const destination = (channels[3] === -1 ? ADDED$26 : channels[3]) >>> 0;
 			const argb = (((alpha << 8) + red << 8) + green << 8 >>> 0) + blue >>> 0;
-			const vertex = (point, u, v) => {
-				const result = makeStruct("RenderVertex", { specular: 0xff000000 });
+			const fillVertex = (result, point, u, v) => {
+				result.specular = 0xff000000;
 				g_renderer.Project(point, out.view, result);
 				result.diffuse = argb;
 				result.u = u;
 				result.v = v;
-				return result;
 			};
-			this.submit([
-				vertex(one, 0, 1),
-				vertex(two, 1, 1),
-				vertex(three, 1, 0)
-			], texture, destination, out);
-			this.submit([
-				vertex(four, 0, 0),
-				vertex(three, 1, 0),
-				vertex(one, 0, 1)
-			], texture, destination, out);
+			fillVertex(_triVerts0$1[0], one, 0, 1);
+			fillVertex(_triVerts0$1[1], two, 1, 1);
+			fillVertex(_triVerts0$1[2], three, 1, 0);
+			this.submit(_triVerts0$1, texture, destination, out);
+			fillVertex(_triVerts1$1[0], four, 0, 0);
+			fillVertex(_triVerts1$1[1], three, 1, 0);
+			fillVertex(_triVerts1$1[2], one, 0, 1);
+			this.submit(_triVerts1$1, texture, destination, out);
 		}
 		/** the client fills its triangles in turn, moving on only past one it submits */
 		submit(vertices, texture, destination, out) {
-			const triangle = this.triangles[out.count];
-			triangle.vertices = vertices;
-			triangle.texture = texture;
-			triangle.sourceBlend = SOURCE_BLEND$35;
-			triangle.destinationBlend = destination;
-			if (triangle.Visible()) {
-				g_renderer.SubmitTriangle(triangle, toUint16(this.state.renderFlag));
+			_scratchTriangle.vertices = vertices;
+			_scratchTriangle.texture = texture;
+			_scratchTriangle.sourceBlend = SOURCE_BLEND$35;
+			_scratchTriangle.destinationBlend = destination;
+			if (_scratchTriangle.Visible()) {
+				g_renderer.SubmitTriangle(_scratchTriangle, toUint16(this.state.renderFlag));
 				out.count += 1;
 			}
 		}
@@ -308062,7 +308528,7 @@ function turn$3(point, aboutX, aboutY) {
 	point.z = f$124(f$124(turned * cosine$83(aboutY)) + f$124(x * sine$78(aboutY)));
 }
 /** a triangle's corner, projected */
-function corner$10(point, view, color, u, v) {
+function corner$9(point, view, color, u, v) {
 	const vertex = makeStruct("RenderVertex", { specular: 0xff000000 });
 	g_renderer.Project(point, view.values, vertex);
 	vertex.diffuse = color;
@@ -308118,13 +308584,13 @@ function drawFacingSquare({ size, angle, aboutX, aboutY, offset, base, alpha, te
 		const [red, green, blue] = color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
 		const diffuse = alpha * 16777216 + red * 65536 + green * 256 + blue >>> 0;
 		[[
-			corner$10(topLeft, view, diffuse, 0, 1),
-			corner$10(topRight, view, diffuse, 1, 1),
-			corner$10(bottomRight, view, diffuse, 1, 0)
+			corner$9(topLeft, view, diffuse, 0, 1),
+			corner$9(topRight, view, diffuse, 1, 1),
+			corner$9(bottomRight, view, diffuse, 1, 0)
 		], [
-			corner$10(bottomLeft, view, diffuse, 0, 0),
-			corner$10(bottomRight, view, diffuse, 1, 0),
-			corner$10(topLeft, view, diffuse, 0, 1)
+			corner$9(bottomLeft, view, diffuse, 0, 0),
+			corner$9(bottomRight, view, diffuse, 1, 0),
+			corner$9(topLeft, view, diffuse, 0, 1)
 		]].forEach((vertices, half) => {
 			const triangle = triangles[index * 2 + half];
 			triangle.vertices = vertices;
@@ -308436,7 +308902,7 @@ function cosine$82(degrees) {
 	return g_angleTables[1508 + degrees];
 }
 /** a triangle's corner, projected */
-function corner$9(point, view, color, u, v) {
+function corner$8(point, view, color, u, v) {
 	const vertex = makeStruct("RenderVertex", { specular: 0xff000000 });
 	g_renderer.Project(point, view.values, vertex);
 	vertex.diffuse = color;
@@ -308638,14 +309104,14 @@ var init_MapForestLight = __esmMin((() => {
 					const top = vec3$3(f$123(tube.top.x + dx), tube.top.y, f$123(tube.top.z + dz));
 					if (side !== 0) {
 						this.submit(next++, [
-							corner$9(lastBottom, view, color, 0, 1),
-							corner$9(bottom, view, color, 1, 1),
-							corner$9(top, view, color, 1, 0)
+							corner$8(lastBottom, view, color, 0, 1),
+							corner$8(bottom, view, color, 1, 1),
+							corner$8(top, view, color, 1, 0)
 						], destinationBlend);
 						this.submit(next++, [
-							corner$9(lastTop, view, color, 0, 0),
-							corner$9(top, view, color, 1, 0),
-							corner$9(lastBottom, view, color, 0, 1)
+							corner$8(lastTop, view, color, 0, 0),
+							corner$8(top, view, color, 1, 0),
+							corner$8(lastBottom, view, color, 0, 1)
 						], destinationBlend);
 					}
 					lastBottom = bottom;
@@ -322859,7 +323325,7 @@ function quarterOn$1(angle) {
 	return angle + (angle + 90 < 360 ? 90 : -270);
 }
 /** a triangle's corner, projected */
-function corner$8(point, view, color, u, v) {
+function corner$7(point, view, color, u, v) {
 	const vertex = makeStruct("RenderVertex", { specular: 0xff000000 });
 	g_renderer.Project(point, view.values, vertex);
 	vertex.diffuse = color;
@@ -322955,14 +323421,14 @@ var init_MapWaterBelow = __esmMin((() => {
 			];
 			const texture = this.textures[toInt$1(this.frame)];
 			this.submit(0, [
-				corner$8(p1, view, color, 0, 1),
-				corner$8(p2, view, color, 1, 1),
-				corner$8(p3, view, color, 1, 0)
+				corner$7(p1, view, color, 0, 1),
+				corner$7(p2, view, color, 1, 1),
+				corner$7(p3, view, color, 1, 0)
 			], texture, destinationBlend);
 			this.submit(1, [
-				corner$8(p4, view, color, 0, 0),
-				corner$8(p3, view, color, 1, 0),
-				corner$8(p1, view, color, 0, 1)
+				corner$7(p4, view, color, 0, 0),
+				corner$7(p3, view, color, 1, 0),
+				corner$7(p1, view, color, 0, 1)
 			], texture, destinationBlend);
 		}
 		submit(index, vertices, texture, destinationBlend) {
@@ -332710,12 +333176,54 @@ var init_SkillMessage = __esmMin((() => {
 	};
 }));
 // src/Renderer/Effects/Damage.js
+function uploadSkinTexture(gl, sourceCanvas, enableMipmap) {
+	const texture = gl.createTexture();
+	gl.bindTexture(gl.TEXTURE_2D, texture);
+	gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sourceCanvas);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+	if (enableMipmap) gl.generateMipmap(gl.TEXTURE_2D);
+	return texture;
+}
+function uploadDigitTexture(gl, source, enableMipmap) {
+	const w = WebGL_default.toPowerOfTwo(source.width);
+	const h = WebGL_default.toPowerOfTwo(source.height);
+	if (procCanvas$1.width !== w || procCanvas$1.height !== h) {
+		procCanvas$1.width = w;
+		procCanvas$1.height = h;
+	} else procCtx$1.clearRect(0, 0, w, h);
+	procCtx$1.drawImage(source, w - source.width >> 1, h - source.height >> 1, source.width, source.height);
+	return {
+		texture: uploadSkinTexture(gl, procCanvas$1, enableMipmap),
+		width: w,
+		height: h
+	};
+}
+function rebuildSkinTextures(gl, skinData, enableMipmap) {
+	if (skinData.numbers) {
+		skinData.digitTextures = new Array(skinData.numbers.length);
+		for (let i = 0; i < skinData.numbers.length; ++i) if (skinData.numbers[i]) skinData.digitTextures[i] = uploadDigitTexture(gl, skinData.numbers[i], enableMipmap);
+	}
+	if (skinData.msg) for (const key of Object.keys(skinData.msg)) {
+		const entry = skinData.msg[key];
+		if (entry && entry.canvas) entry.texture = uploadSkinTexture(gl, entry.canvas, enableMipmap);
+	}
+	if (skinData.msgBlue) for (const key of Object.keys(skinData.msgBlue)) {
+		const entry = skinData.msgBlue[key];
+		if (entry && entry.canvas) entry.texture = uploadSkinTexture(gl, entry.canvas, enableMipmap);
+	}
+}
 function acquireDamage() {
 	return _pool.length > 0 ? _pool.pop() : new Damage();
 }
 function releaseDamage(obj) {
 	obj.entity = null;
 	obj.texture = null;
+	obj.digitTextures = null;
+	obj.skinScale = null;
+	if (obj.digits) obj.digits.length = 0;
 	obj.soundFile = null;
 	obj.hasOffset = false;
 	obj.isDisposable = false;
@@ -332768,14 +333276,14 @@ function numberPosition(damage, frames, out) {
 	out[1] = damage.entity.position[1] + damage.drift[1] * step / 5;
 	out[2] = damage.baseZ + (8 / 3 + (2 - frames / 30) * frames) / 5;
 }
-var EndureSound, dpr$1, procCanvas$1, procCtx$1, _skin, _damageSkins, _loadedSkinsData, _enableSuffix, _msgNames, _list$3, _pool, MAX_POOL, _rgbaFrame, prevCombo, MSG_FRAME_MS, DIGIT_PITCH, Damage;
+var EndureSound, dpr$1, procCanvas$1, procCtx$1, _skin, _damageSkins, _loadedSkinsData, _glContext, _enableSuffix, _msgNames, _list$3, _pool, MAX_POOL, _rgbaFrame, prevCombo, MSG_FRAME_MS, DIGIT_PITCH, Damage;
 var init_Damage = __esmMin((() => {
 	init_WebGL();
 	init_Client();
 	init_Configs();
+	init_PerfProbe();
 	init_Sprite();
 	init_Action();
-	init_Renderer();
 	init_SpriteRenderer();
 	init_Map();
 	init_DBManager();
@@ -332813,6 +333321,7 @@ var init_Damage = __esmMin((() => {
 		}
 	};
 	_loadedSkinsData = {};
+	_glContext = null;
 	_enableSuffix = false;
 	/**
 	* @var {string} Sprite of the damage sprite
@@ -332854,6 +333363,9 @@ var init_Damage = __esmMin((() => {
 			this.color = /* @__PURE__ */ new Float32Array(4);
 			this.delay = 1500;
 			this.texture = null;
+			this.digits = [];
+			this.digitTextures = null;
+			this.skinScale = null;
 			this.width = 0;
 			this.height = 0;
 			this.offset = /* @__PURE__ */ new Float32Array(2);
@@ -332866,6 +333378,9 @@ var init_Damage = __esmMin((() => {
 		* @param {object} gl - WebGL context
 		*/
 		static init(gl) {
+			if (!gl || gl.isContextLost && gl.isContextLost()) return;
+			if (_glContext !== gl && Object.keys(_loadedSkinsData).length > 0) Damage.reset(gl);
+			_glContext = gl;
 			const confChange = !(_enableSuffix === Configs.get("enableDmgSuffix"));
 			_enableSuffix = Configs.get("enableDmgSuffix");
 			const totalSkins = Object.keys(_damageSkins).length;
@@ -332889,9 +333404,14 @@ var init_Damage = __esmMin((() => {
 					currentSkin.BaseBlue,
 					currentSkin.BaseNumber.replace(".spr", ".act")
 				], (numbers, msg, bluemsg, numbersAct) => {
+					const targetGl = _glContext || gl;
+					if (!targetGl || targetGl.isContextLost && targetGl.isContextLost()) {
+						delete _loadedSkinsData[skinId];
+						return;
+					}
 					let sprNumbers, sprMsg, sprBlue, actNumbers;
 					const enableMipmap = Configs.get("enableMipmap");
-					MemoryManager.remove(gl, msg);
+					MemoryManager.remove(targetGl, msg);
 					try {
 						sprNumbers = new SPR(numbers);
 						sprMsg = new SPR(msg);
@@ -332899,11 +333419,21 @@ var init_Damage = __esmMin((() => {
 						actNumbers = new ACT(numbersAct);
 					} catch (e) {
 						console.error("Damage::init() - " + e.message);
+						delete _loadedSkinsData[skinId];
 						return;
 					}
 					skinData.Scale = [];
 					if (actNumbers.actions && actNumbers.actions[0] && actNumbers.actions[0].animations && actNumbers.actions[0].animations[0] && actNumbers.actions[0].animations[0].layers && actNumbers.actions[0].animations[0].layers[0]) skinData.Scale = actNumbers.actions[0].animations[0].layers[0].scale || [1, 1];
-					for (let i = 0; i < skinData.numbers.length; ++i) skinData.numbers[i] = sprNumbers.getCanvasFromFrame(i);
+					if (_loadedSkinsData[skinId]?.digitTextures) for (let i = 0; i < _loadedSkinsData[skinId].digitTextures.length; ++i) {
+						const dt = _loadedSkinsData[skinId].digitTextures[i];
+						if (dt && dt.texture && targetGl.isTexture(dt.texture)) targetGl.deleteTexture(dt.texture);
+					}
+					skinData.digitTextures = new Array(skinData.numbers.length);
+					for (let i = 0; i < skinData.numbers.length; ++i) {
+						const source = sprNumbers.getCanvasFromFrame(i);
+						skinData.numbers[i] = source;
+						skinData.digitTextures[i] = uploadDigitTexture(targetGl, source, enableMipmap);
+					}
 					for (let i = 0; i < 6; i++) {
 						const source = sprMsg.getCanvasFromFrame(i);
 						const canvas = document.createElement("canvas");
@@ -332912,16 +333442,9 @@ var init_Damage = __esmMin((() => {
 						canvas.height = WebGL_default.toPowerOfTwo(source.height) * dpr$1;
 						ctx.drawImage(source, (canvas.width - source.width) / 2, (canvas.height - source.height) / 2, source.width, source.height);
 						skinData.msg[_msgNames[i]] = {
-							texture: gl.createTexture(),
+							texture: uploadSkinTexture(targetGl, canvas, enableMipmap),
 							canvas
 						};
-						gl.bindTexture(gl.TEXTURE_2D, skinData.msg[_msgNames[i]].texture);
-						gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
-						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-						if (enableMipmap) gl.generateMipmap(gl.TEXTURE_2D);
 					}
 					for (let i = 0; i < 6; i++) {
 						const source = sprBlue.getCanvasFromFrame(i);
@@ -332931,19 +333454,40 @@ var init_Damage = __esmMin((() => {
 						canvas.height = WebGL_default.toPowerOfTwo(source.height) * dpr$1;
 						ctx.drawImage(source, (canvas.width - source.width) / 2, (canvas.height - source.height) / 2, source.width, source.height);
 						skinData.msgBlue[_msgNames[i]] = {
-							texture: gl.createTexture(),
+							texture: uploadSkinTexture(targetGl, canvas, enableMipmap),
 							canvas
 						};
-						gl.bindTexture(gl.TEXTURE_2D, skinData.msgBlue[_msgNames[i]].texture);
-						gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
-						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-						if (enableMipmap) gl.generateMipmap(gl.TEXTURE_2D);
 					}
 				});
 			});
+		}
+		/**
+		* Rebuild cached damage skin GPU textures after WebGL context loss/restoration.
+		*
+		* @param {object} [gl] restored WebGL context
+		*/
+		static reset(gl) {
+			for (let i = 0; i < _list$3.length; ++i) releaseDamage(_list$3[i]);
+			_list$3.length = 0;
+			if (!gl || gl.isContextLost && gl.isContextLost()) {
+				_glContext = null;
+				for (const skinIdStr of Object.keys(_loadedSkinsData)) {
+					const skinData = _loadedSkinsData[skinIdStr];
+					if (skinData) skinData.digitTextures = null;
+				}
+				return;
+			}
+			_glContext = gl;
+			const enableMipmap = Configs.get("enableMipmap");
+			for (const skinIdStr of Object.keys(_loadedSkinsData)) {
+				const skinData = _loadedSkinsData[skinIdStr];
+				if (!skinData || !skinData.numbers || !skinData.numbers[0]) {
+					delete _loadedSkinsData[skinIdStr];
+					continue;
+				}
+				rebuildSkinTextures(gl, skinData, enableMipmap);
+			}
+			Damage.init(gl);
 		}
 		/**
 		* Add Damage to the scene
@@ -332954,6 +333498,8 @@ var init_Damage = __esmMin((() => {
 		* @param {number} type - Damage|Heal
 		*/
 		static add(damage, entity, tick, weapon, type, color) {
+			const perfOn = PerfProbe.enabled;
+			const dmgT0 = perfOn ? performance.now() : 0;
 			_skin = GraphicsSettings.damageSkin || 0;
 			if (_skin == 3) return;
 			if (PacketVerManager_default.value < 20220821) _skin = 0;
@@ -332974,9 +333520,7 @@ var init_Damage = __esmMin((() => {
 			}
 			if (damage < 0 || !numbersData[0] || !msgData.miss || !msgBlueData.miss) return;
 			damage = Math.floor(damage);
-			const PADDING = 2;
 			let i, count;
-			let frame;
 			let suffix = null;
 			if (_enableSuffix) {
 				if (damage >= 1e8) {
@@ -332989,9 +333533,6 @@ var init_Damage = __esmMin((() => {
 			}
 			const numbers = damage.toString().split("");
 			if (suffix !== null) numbers.push(suffix);
-			let width = 0;
-			let height = 0;
-			const gl = Renderer.gl;
 			const obj = acquireDamage();
 			obj.type = type || (damage ? Damage.TYPE.DAMAGE : Damage.TYPE.MISS);
 			if (entity.objecttype === entity.constructor.TYPE_PC) obj.type |= Damage.TYPE.ENEMY;
@@ -333089,41 +333630,15 @@ var init_Damage = __esmMin((() => {
 				} else releaseDamage(obj);
 				return;
 			}
-			let widest = 0;
-			for (i = 0, count = numbers.length; i < count; ++i) {
-				frame = numbersData[numbers[i]];
-				width += frame.width + PADDING;
-				widest = Math.max(widest, frame.width);
-				height = Math.max(height, frame.height);
-			}
-			width = DIGIT_PITCH * (numbers.length - 1) + widest;
-			const finalWidth = WebGL_default.toPowerOfTwo(width) * dpr$1;
-			const finalHeight = WebGL_default.toPowerOfTwo(height) * dpr$1;
-			if (procCanvas$1.width !== finalWidth || procCanvas$1.height !== finalHeight) {
-				procCanvas$1.width = finalWidth;
-				procCanvas$1.height = finalHeight;
-			} else procCtx$1.clearRect(0, 0, finalWidth, finalHeight);
-			finalWidth - width >> 1;
-			const start_y = finalHeight - height >> 1;
-			const centre = finalWidth / 2;
-			width = 0;
-			for (i = 0, count = numbers.length; i < count; ++i) {
-				frame = numbersData[numbers[i]];
-				const x = Math.round(centre + (i - (count - 1) / 2) * DIGIT_PITCH - frame.width / 2);
-				procCtx$1.drawImage(frame, x, start_y + (height - frame.height >> 1));
-				width += frame.width + PADDING;
-			}
-			const texture = gl.createTexture();
-			const enableMipmap = Configs.get("enableMipmap");
-			gl.bindTexture(gl.TEXTURE_2D, texture);
-			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, procCanvas$1);
-			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-			if (enableMipmap) gl.generateMipmap(gl.TEXTURE_2D);
-			obj.texture = texture;
-			obj.width = finalWidth;
-			obj.height = finalHeight;
-			obj.isDisposable = true;
+			obj.texture = null;
+			obj.digitTextures = skinData.digitTextures;
+			obj.skinScale = skinData.Scale;
+			if (!obj.digits) obj.digits = [];
+			obj.digits.length = numbers.length;
+			for (i = 0, count = numbers.length; i < count; ++i) obj.digits[i] = Number(numbers[i]);
+			obj.width = 0;
+			obj.height = 0;
+			obj.isDisposable = false;
 			if (!(obj.type & (Damage.TYPE.COMBO | Damage.TYPE.COMBO_B | Damage.TYPE.HEAL | Damage.TYPE.SP))) {
 				obj.delay = 1680;
 				obj.drift = numberDrift(entity);
@@ -333134,6 +333649,10 @@ var init_Damage = __esmMin((() => {
 			else if (weapon || weapon === 0) hitSound = DB.getWeaponHitSound(weapon);
 			if (hitSound) obj.soundFile = hitSound;
 			_list$3.push(obj);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.DAMAGE_ADD, dmgT0);
+				PerfProbe.inc(PerfProbe.COUNTER.DAMAGE_ADDED);
+			}
 		}
 		/**
 		* Remove damages from map, clean up memory
@@ -333239,31 +333758,50 @@ var init_Damage = __esmMin((() => {
 					SpriteRenderer.position[1] = damage.entity.position[1];
 					SpriteRenderer.position[2] = damage.entity.position[2] + 3.5 + perc * 7;
 				}
-				SpriteRenderer.size[0] = damage.width * size;
-				SpriteRenderer.size[1] = damage.height * size;
-				if (skinData && skinData.Scale) {
-					SpriteRenderer.size[0] *= skinData.Scale[0];
-					SpriteRenderer.size[1] *= skinData.Scale[1];
-				}
 				damage.color[3] = 1 - perc;
 				if (damage.isCritBurst || damage.isBlueBurst) {
 					damage.offset[0] = 0;
 					damage.offset[1] = -3 * size;
 					damage.hasOffset = true;
 				}
-				if (damage.hasOffset) {
-					SpriteRenderer.offset[0] = damage.offset[0];
-					SpriteRenderer.offset[1] = damage.offset[1];
-				} else {
-					SpriteRenderer.offset[0] = 0;
-					SpriteRenderer.offset[1] = 0;
-				}
 				SpriteRenderer.xSize = 5;
 				SpriteRenderer.ySize = 5;
-				SpriteRenderer.depth = i;
 				SpriteRenderer.color.set(damage.color);
-				SpriteRenderer.image.texture = damage.texture;
-				SpriteRenderer.runWithDepth(false, false, true, renderDamageSprite);
+				if (damage.digits && damage.digits.length && damage.digitTextures) {
+					const scaleX = damage.skinScale && damage.skinScale[0] ? damage.skinScale[0] : 1;
+					const scaleY = damage.skinScale && damage.skinScale[1] ? damage.skinScale[1] : 1;
+					const baseOffsetX = damage.hasOffset ? damage.offset[0] : 0;
+					const baseOffsetY = damage.hasOffset ? damage.offset[1] : 0;
+					const digitCount = damage.digits.length;
+					for (let d = 0; d < digitCount; ++d) {
+						const dt = damage.digitTextures[damage.digits[d]];
+						if (!dt) continue;
+						SpriteRenderer.size[0] = dt.width * size * scaleX;
+						SpriteRenderer.size[1] = dt.height * size * scaleY;
+						SpriteRenderer.offset[0] = baseOffsetX + (d - (digitCount - 1) * .5) * DIGIT_PITCH * size * scaleX;
+						SpriteRenderer.offset[1] = baseOffsetY;
+						SpriteRenderer.depth = i + d * .001;
+						SpriteRenderer.image.texture = dt.texture;
+						SpriteRenderer.runWithDepth(false, false, true, renderDamageSprite);
+					}
+				} else {
+					SpriteRenderer.size[0] = damage.width * size;
+					SpriteRenderer.size[1] = damage.height * size;
+					if (skinData && skinData.Scale) {
+						SpriteRenderer.size[0] *= skinData.Scale[0];
+						SpriteRenderer.size[1] *= skinData.Scale[1];
+					}
+					if (damage.hasOffset) {
+						SpriteRenderer.offset[0] = damage.offset[0];
+						SpriteRenderer.offset[1] = damage.offset[1];
+					} else {
+						SpriteRenderer.offset[0] = 0;
+						SpriteRenderer.offset[1] = 0;
+					}
+					SpriteRenderer.depth = i;
+					SpriteRenderer.image.texture = damage.texture;
+					SpriteRenderer.runWithDepth(false, false, true, renderDamageSprite);
+				}
 			}
 			SpriteRenderer.unbind(gl);
 		}
@@ -333920,9 +334458,10 @@ var init_RagEffectRenderer = __esmMin((() => {
 	init_SkillMessage();
 	init_Camera();
 	init_DBManager();
+	init_PerfProbe();
 	init_StatusState();
-	init_Damage();
 	init_Renderer();
+	init_Damage();
 	init_StatePose();
 	/**
 	* The status texts the client draws (EF_STATUS_*_UP/DOWN). It sizes the text once, from the texture,
@@ -334361,6 +334900,8 @@ var init_RagEffectRenderer = __esmMin((() => {
 				this.startTick = tick - this.ticks * 16;
 			}
 			if (tick < this.startTick) return;
+			const perfOn = PerfProbe.enabled;
+			const ragT0 = perfOn ? performance.now() : 0;
 			const due = Math.min(Math.floor((tick - this.startTick) / 16) + 1, this.ticks + MAX_CATCH_UP$4);
 			if (due - this.ticks >= MAX_CATCH_UP$4) this.startTick = tick - this.ticks * 16;
 			try {
@@ -334392,6 +334933,8 @@ var init_RagEffectRenderer = __esmMin((() => {
 					_failed$3.add(this.effect.state.type);
 					console.warn(`[RagEffect] effect ${this.effect.state.type} stopped:`, error);
 				}
+			} finally {
+				if (perfOn) PerfProbe.addEffectTime("Rag:" + this.effectId, performance.now() - ragT0, 1, 1);
 			}
 		}
 		static init(gl) {
@@ -371505,7 +372048,6 @@ var init_QuadHorn = __esmMin((() => {
 			]);
 			gl.uniformMatrix4fv(uniform.uZRotationMat, false, this._zRotationMatrix);
 			gl.drawArrays(gl.TRIANGLES, 0, 12);
-			gl.flush();
 		}
 		static init(gl) {
 			_program$25 = WebGL_default.createShaderProgram(gl, QuadHorn_default$1, QuadHorn_default);
@@ -374950,7 +375492,7 @@ function safeRandom$2(range) {
 	return range === 0 ? 0 : randomBelow$3(range);
 }
 /** a triangle's corner, projected */
-function corner$7(point, view, color, u, v) {
+function corner$6(point, view, color, u, v) {
 	const vertex = makeStruct("RenderVertex", { specular: 0xff000000 });
 	g_renderer.Project(point, view.values, vertex);
 	vertex.diffuse = color;
@@ -375103,14 +375645,14 @@ var init_MapCircleLight = __esmMin((() => {
 					const top = vec3$3(f$9(f$9(cosine$6(angle) * cone.width) + cone.top.x), cone.top.y, f$9(f$9(cone.width * sine$78(angle)) + cone.top.z));
 					if (side !== 0) {
 						this.submit(next++, [
-							corner$7(lastBottom, view, color, 0, 1),
-							corner$7(bottom, view, color, 1, 1),
-							corner$7(top, view, color, 1, 0)
+							corner$6(lastBottom, view, color, 0, 1),
+							corner$6(bottom, view, color, 1, 1),
+							corner$6(top, view, color, 1, 0)
 						], destinationBlend);
 						this.submit(next++, [
-							corner$7(lastTop, view, color, 0, 0),
-							corner$7(top, view, color, 1, 0),
-							corner$7(lastBottom, view, color, 0, 1)
+							corner$6(lastTop, view, color, 0, 0),
+							corner$6(top, view, color, 1, 0),
+							corner$6(lastBottom, view, color, 0, 1)
 						], destinationBlend);
 					}
 					lastBottom = bottom;
@@ -375336,7 +375878,7 @@ function textureNames() {
 	];
 }
 /** a triangle's corner, projected */
-function corner$6(point, view, color, u, v) {
+function corner$5(point, view, color, u, v) {
 	const vertex = makeStruct("RenderVertex", { specular: 0xff000000 });
 	g_renderer.Project(point, view.values, vertex);
 	vertex.diffuse = color;
@@ -375460,14 +376002,14 @@ var init_MapWaterfall = __esmMin((() => {
 			const position = this.render.position;
 			const [p1, p2, p3, p4] = corners.map((point) => vec3$3(f$8(point.x + position.x), f$8(point.y + position.y), f$8(point.z + position.z)));
 			this.submit(first, [
-				corner$6(p1, view, color, 0, 1),
-				corner$6(p2, view, color, 1, 1),
-				corner$6(p3, view, color, 1, 0)
+				corner$5(p1, view, color, 0, 1),
+				corner$5(p2, view, color, 1, 1),
+				corner$5(p3, view, color, 1, 0)
 			], texture, destinationBlend);
 			this.submit(first + 1, [
-				corner$6(p4, view, color, 0, 0),
-				corner$6(p3, view, color, 1, 0),
-				corner$6(p1, view, color, 0, 1)
+				corner$5(p4, view, color, 0, 0),
+				corner$5(p3, view, color, 1, 0),
+				corner$5(p1, view, color, 0, 1)
 			], texture, destinationBlend);
 		}
 		submit(index, vertices, texture, destinationBlend) {
@@ -375727,7 +376269,7 @@ var init_MapGreenLight = __esmMin((() => {
 }));
 // src/Renderer/Effects/Emitter/MapBlueFall.js
 /** a triangle's corner, projected */
-function corner$5(point, view, color, u, v) {
+function corner$4(point, view, color, u, v) {
 	const vertex = makeStruct("RenderVertex", { specular: 0xff000000 });
 	g_renderer.Project(point, view.values, vertex);
 	vertex.diffuse = color;
@@ -375865,14 +376407,14 @@ var init_MapBlueFall = __esmMin((() => {
 			const position = this.render.position;
 			const [bottomLeft, bottomRight, topRight, topLeft] = corners.map((point) => vec3$3(f$6(point.x + position.x), f$6(point.y + position.y), f$6(point.z + position.z)));
 			this.submit(submitted, [
-				corner$5(bottomLeft, view, color, 0, vBottom),
-				corner$5(bottomRight, view, color, 1, vBottom),
-				corner$5(topRight, view, color, 1, vTop)
+				corner$4(bottomLeft, view, color, 0, vBottom),
+				corner$4(bottomRight, view, color, 1, vBottom),
+				corner$4(topRight, view, color, 1, vTop)
 			], texture, destinationBlend);
 			this.submit(submitted, [
-				corner$5(topLeft, view, color, 0, vTop),
-				corner$5(topRight, view, color, 1, vTop),
-				corner$5(bottomLeft, view, color, 0, vBottom)
+				corner$4(topLeft, view, color, 0, vTop),
+				corner$4(topRight, view, color, 1, vTop),
+				corner$4(bottomLeft, view, color, 0, vBottom)
 			], texture, destinationBlend);
 		}
 		submit(submitted, vertices, texture, destinationBlend) {
@@ -376078,7 +376620,7 @@ function drift(angles) {
 	}
 }
 /** a triangle's corner, projected */
-function corner$4(point, view, color, u, v) {
+function corner$3(point, view, color, u, v) {
 	const vertex = makeStruct("RenderVertex", { specular: 0xff000000 });
 	g_renderer.Project(point, view.values, vertex);
 	vertex.diffuse = color;
@@ -376280,13 +376822,13 @@ var init_MapWaterMist = __esmMin((() => {
 					const color = toUint32((((alpha << 8) + red << 8) + green << 8 >>> 0) + blue);
 					const [p1, p2, p3, p4] = corners.map((c) => vec3$3(f$4(c.x + position.x), f$4(c.y + position.y), f$4(c.z + position.z)));
 					const halves = [[
-						corner$4(p1, view, color, 0, 1),
-						corner$4(p2, view, color, 1, 1),
-						corner$4(p3, view, color, 1, 0)
+						corner$3(p1, view, color, 0, 1),
+						corner$3(p2, view, color, 1, 1),
+						corner$3(p3, view, color, 1, 0)
 					], [
-						corner$4(p4, view, color, 0, 0),
-						corner$4(p3, view, color, 1, 0),
-						corner$4(p1, view, color, 0, 1)
+						corner$3(p4, view, color, 0, 0),
+						corner$3(p3, view, color, 1, 0),
+						corner$3(p1, view, color, 0, 1)
 					]];
 					for (const vertices of halves) {
 						const triangle = this.triangles[submitted];
@@ -376326,7 +376868,7 @@ function random(range) {
 	return value >= 0 ? value : 0;
 }
 /** a triangle's corner, projected */
-function corner$3(point, view, color, u, v) {
+function corner$2(point, view, color, u, v) {
 	const vertex = makeStruct("RenderVertex", { specular: 0xff000000 });
 	g_renderer.Project(point, view.values, vertex);
 	vertex.diffuse = color;
@@ -376351,13 +376893,13 @@ function drawQuad(primitive, quad, { alpha, color, blend, texture, top, bottom }
 	const [bottomLeft, bottomRight, topRight, topLeft] = quad.map((point) => vec3$3(f$3(point.x + position.x), f$3(point.y + position.y), f$3(point.z + position.z)));
 	const view = cameraView();
 	const halves = [[
-		corner$3(bottomLeft, view, diffuse, 0, bottom),
-		corner$3(bottomRight, view, diffuse, 1, bottom),
-		corner$3(topRight, view, diffuse, 1, top)
+		corner$2(bottomLeft, view, diffuse, 0, bottom),
+		corner$2(bottomRight, view, diffuse, 1, bottom),
+		corner$2(topRight, view, diffuse, 1, top)
 	], [
-		corner$3(topLeft, view, diffuse, 0, top),
-		corner$3(topRight, view, diffuse, 1, top),
-		corner$3(bottomLeft, view, diffuse, 0, bottom)
+		corner$2(topLeft, view, diffuse, 0, top),
+		corner$2(topRight, view, diffuse, 1, top),
+		corner$2(bottomLeft, view, diffuse, 0, bottom)
 	]];
 	for (const [half, vertices] of halves.entries()) {
 		const triangle = primitive.triangles[half];
@@ -376770,7 +377312,7 @@ function safeRandom(range) {
 	return range === 0 ? 0 : randomBelow$1(range);
 }
 /** a triangle's corner, projected */
-function corner$2(point, view, color, u, v) {
+function corner$1(point, view, color, u, v) {
 	const vertex = makeStruct("RenderVertex", { specular: 0xff000000 });
 	g_renderer.Project(point, view.values, vertex);
 	vertex.diffuse = color;
@@ -376870,14 +377412,14 @@ var init_MapMagicZone = __esmMin((() => {
 			const position = this.render.position;
 			const [p1, p2, p3, p4] = corners.map((point) => vec3$3(f$2(point.x + position.x), f$2(point.y + position.y), f$2(point.z + position.z)));
 			this.submit([
-				corner$2(p1, view, color, left, bottom),
-				corner$2(p2, view, color, right, bottom),
-				corner$2(p3, view, color, right, 0)
+				corner$1(p1, view, color, left, bottom),
+				corner$1(p2, view, color, right, bottom),
+				corner$1(p3, view, color, right, 0)
 			], blend);
 			this.submit([
-				corner$2(p4, view, color, left, 0),
-				corner$2(p3, view, color, right, 0),
-				corner$2(p1, view, color, left, bottom)
+				corner$1(p4, view, color, left, 0),
+				corner$1(p3, view, color, right, 0),
+				corner$1(p1, view, color, left, bottom)
 			], blend);
 		}
 		submit(vertices, destinationBlend) {
@@ -377299,7 +377841,7 @@ function cosine$1(degrees) {
 	return g_angleTables[1508 + degrees];
 }
 /** a triangle's corner, projected */
-function corner$1(point, view, color, u, v) {
+function corner(point, view, color, u, v) {
 	const vertex = makeStruct("RenderVertex", { specular: 0xff000000 });
 	g_renderer.Project(point, view, vertex);
 	vertex.diffuse = color;
@@ -377437,14 +377979,14 @@ var init_MapBigPortal = __esmMin((() => {
 			const left = slice === 0 ? 0 : f$1(slice / SLICES);
 			const right = f$1((slice + 1) / SLICES);
 			this.submit([
-				corner$1(from.foot, out.view, color, left, BOTTOM_V$1),
-				corner$1(to.foot, out.view, color, right, BOTTOM_V$1),
-				corner$1(to.head, out.view, color, right, 0)
+				corner(from.foot, out.view, color, left, BOTTOM_V$1),
+				corner(to.foot, out.view, color, right, BOTTOM_V$1),
+				corner(to.head, out.view, color, right, 0)
 			], out);
 			this.submit([
-				corner$1(from.head, out.view, color, left, 0),
-				corner$1(to.head, out.view, color, right, 0),
-				corner$1(from.foot, out.view, color, left, BOTTOM_V$1)
+				corner(from.head, out.view, color, left, 0),
+				corner(to.head, out.view, color, right, 0),
+				corner(from.foot, out.view, color, left, BOTTOM_V$1)
 			], out);
 		}
 		/** the client fills its triangles in turn, moving on only past one it submits */
@@ -377592,16 +378134,18 @@ var init_MapBigPortal = __esmMin((() => {
 function cosine(degrees) {
 	return g_angleTables[1508 + degrees];
 }
-/** a triangle's corner, projected */
-function corner(point, view, color, u, v) {
-	const vertex = makeStruct("RenderVertex", { specular: 0xff000000 });
-	g_renderer.Project(point, view, vertex);
+/** a triangle's corner, projected into a reused vertex */
+function projectCorner(x, y, z, view, color, u, v, vertex) {
+	_projPoint.x = x;
+	_projPoint.y = y;
+	_projPoint.z = z;
+	g_renderer.Project(_projPoint, view, vertex);
+	vertex.specular = 0xff000000;
 	vertex.diffuse = color;
 	vertex.u = u;
 	vertex.v = v;
-	return vertex;
 }
-var f, KINDS, RINGS, RING_STEP, PANELS, PANEL_DEGREES, PANELS_TEXTURE, STAGGER, QUARTER, RISE, SINK, HEIGHT$9, LEAN, SOURCE_BLEND, DESTINATION_BLEND, BOTTOM_V, PillarRings, MapPillar;
+var f, KINDS, RINGS, RING_STEP, PANELS, PANEL_DEGREES, PANELS_TEXTURE, STAGGER, QUARTER, RISE, SINK, HEIGHT$9, LEAN, SOURCE_BLEND, DESTINATION_BLEND, BOTTOM_V, _out, _prevEdge, _currEdge, _projPoint, _triVerts0, _triVerts1, PillarRings, MapPillar;
 var init_MapPillar = __esmMin((() => {
 	init_Effect();
 	init_Primitive();
@@ -377673,6 +378217,31 @@ var init_MapPillar = __esmMin((() => {
 	DESTINATION_BLEND = 2;
 	/** the texture's bottom edge (the client's projection depth numerator, 1) */
 	BOTTOM_V = 1;
+	_out = {
+		index: 0,
+		color: 0,
+		destinationBlend: 0,
+		view: null
+	};
+	_prevEdge = {
+		foot: vec3$3(),
+		head: vec3$3()
+	};
+	_currEdge = {
+		foot: vec3$3(),
+		head: vec3$3()
+	};
+	_projPoint = vec3$3();
+	_triVerts0 = [
+		makeStruct("RenderVertex", { specular: 0xff000000 }),
+		makeStruct("RenderVertex", { specular: 0xff000000 }),
+		makeStruct("RenderVertex", { specular: 0xff000000 })
+	];
+	_triVerts1 = [
+		makeStruct("RenderVertex", { specular: 0xff000000 }),
+		makeStruct("RenderVertex", { specular: 0xff000000 }),
+		makeStruct("RenderVertex", { specular: 0xff000000 })
+	];
 	/** the four rings */
 	PillarRings = class extends Primitive {
 		constructor() {
@@ -377728,33 +378297,43 @@ var init_MapPillar = __esmMin((() => {
 			if (!g_session.IsEffectRenderEnabled() || !this.IsPartyVisible()) return;
 			const view = cameraView().values;
 			const channels = this.state.master.state.colorChannels;
-			const [red, green, blue] = this.color.map((value, channel) => channels[channel] !== -1 ? toUint8(channels[channel]) : value);
-			const color = this.alpha * 16777216 + red * 65536 + green * 256 + blue >>> 0;
-			const destinationBlend = (channels[3] === -1 ? DESTINATION_BLEND : channels[3]) >>> 0;
+			const red = channels[0] !== -1 ? toUint8(channels[0]) : this.color[0];
+			const green = channels[1] !== -1 ? toUint8(channels[1]) : this.color[1];
+			const blue = channels[2] !== -1 ? toUint8(channels[2]) : this.color[2];
+			_out.index = 0;
+			_out.color = this.alpha * 16777216 + red * 65536 + green * 256 + blue >>> 0;
+			_out.destinationBlend = (channels[3] === -1 ? DESTINATION_BLEND : channels[3]) >>> 0;
+			_out.view = view;
 			const position = this.render.position;
-			const at = (point) => vec3$3(f(point.x + position.x), f(point.y + position.y), f(point.z + position.z));
-			const out = {
-				index: 0,
-				color,
-				destinationBlend,
-				view
-			};
+			const px = position.x;
+			const py = position.y;
+			const pz = position.z;
+			const outwardCoef = cosine(LEAN);
+			const upCoef = sine$78(LEAN);
 			for (const ring of this.rings) {
-				let previous = null;
+				let hasPrev = false;
+				const outward = f(outwardCoef * ring.height);
+				const up = f(upCoef * ring.height);
 				for (let edge = 0; edge <= PANELS; edge++) {
 					const angle = (edge * PANEL_DEGREES + ring.turn) % 360;
 					const cs = cosine(angle);
 					const sn = sine$78(angle);
-					const foot = vec3$3(f(cs * ring.distance), 0, f(sn * ring.distance));
-					const outward = f(cosine(LEAN) * ring.height);
-					const up = f(sine$78(LEAN) * ring.height);
-					const head = vec3$3(f(foot.x + f(cs * outward)), -up, f(foot.z + f(sn * outward)));
-					const current = {
-						foot: at(foot),
-						head: at(head)
-					};
-					if (previous) this.panel(edge - 1, previous, current, out);
-					previous = current;
+					const fx = f(cs * ring.distance);
+					const fz = f(sn * ring.distance);
+					_currEdge.foot.x = f(fx + px);
+					_currEdge.foot.y = py;
+					_currEdge.foot.z = f(fz + pz);
+					_currEdge.head.x = f(f(fx + f(cs * outward)) + px);
+					_currEdge.head.y = f(-up + py);
+					_currEdge.head.z = f(f(fz + f(sn * outward)) + pz);
+					if (hasPrev) this.panel(edge - 1, _prevEdge, _currEdge, _out);
+					_prevEdge.foot.x = _currEdge.foot.x;
+					_prevEdge.foot.y = _currEdge.foot.y;
+					_prevEdge.foot.z = _currEdge.foot.z;
+					_prevEdge.head.x = _currEdge.head.x;
+					_prevEdge.head.y = _currEdge.head.y;
+					_prevEdge.head.z = _currEdge.head.z;
+					hasPrev = true;
 				}
 			}
 		}
@@ -377762,16 +378341,16 @@ var init_MapPillar = __esmMin((() => {
 		panel(part, from, to, out) {
 			const left = f(part / PANELS_TEXTURE);
 			const right = f((part + 1) / PANELS_TEXTURE);
-			this.submit([
-				corner(from.foot, out.view, out.color, left, BOTTOM_V),
-				corner(to.foot, out.view, out.color, right, BOTTOM_V),
-				corner(to.head, out.view, out.color, right, 0)
-			], out);
-			this.submit([
-				corner(from.head, out.view, out.color, left, 0),
-				corner(to.head, out.view, out.color, right, 0),
-				corner(from.foot, out.view, out.color, left, BOTTOM_V)
-			], out);
+			const view = out.view;
+			const color = out.color;
+			projectCorner(from.foot.x, from.foot.y, from.foot.z, view, color, left, BOTTOM_V, _triVerts0[0]);
+			projectCorner(to.foot.x, to.foot.y, to.foot.z, view, color, right, BOTTOM_V, _triVerts0[1]);
+			projectCorner(to.head.x, to.head.y, to.head.z, view, color, right, 0, _triVerts0[2]);
+			this.submit(_triVerts0, out);
+			projectCorner(from.head.x, from.head.y, from.head.z, view, color, left, 0, _triVerts1[0]);
+			projectCorner(to.head.x, to.head.y, to.head.z, view, color, right, 0, _triVerts1[1]);
+			projectCorner(from.foot.x, from.foot.y, from.foot.z, view, color, left, BOTTOM_V, _triVerts1[2]);
+			this.submit(_triVerts1, out);
 		}
 		/** the client fills its triangles in turn, moving on only past one it submits */
 		submit(vertices, out) {
@@ -383533,6 +384112,7 @@ var init_Renderer = __esmMin((() => {
 	init_EffectManager();
 	init_Sky();
 	init_CloudWeatherEffect();
+	init_Damage();
 	init_EntityComposer();
 	init_FramePacer();
 	init_preload_helper();
@@ -383684,6 +384264,7 @@ var init_Renderer = __esmMin((() => {
 			EffectManager.reset(gl);
 			Sky_default.reset(gl);
 			CloudWeatherEffect.reset(gl);
+			Damage.reset(gl);
 			this.resize();
 			Client.resumePendingGpuUploads();
 			this.render();
@@ -383760,13 +384341,19 @@ var init_Renderer = __esmMin((() => {
 			if (this.frameLimit > 0) {
 				const next = FramePacer.next(now, this._lastFrameTime, this.frameLimit);
 				if (next < 0) {
-					if (PerfProbe.enabled) PerfProbe.inc(PerfProbe.COUNTER.PACER_SKIPS);
+					if (PerfProbe.enabled) {
+						PerfProbe.inc(PerfProbe.COUNTER.PACER_SKIPS);
+						PerfProbe.setPacerState(this.frameLimit, FramePacer.refreshInterval(), FramePacer.targetRate(this.frameLimit));
+					}
 					this.updateId = _requestAnimationFrame(this._renderBound);
 					return;
 				}
 				this._lastFrameTime = next;
 			} else this._lastFrameTime = now;
-			if (PerfProbe.enabled) PerfProbe.frameStart(now);
+			if (PerfProbe.enabled) {
+				PerfProbe.setPacerState(this.frameLimit, FramePacer.refreshInterval(), FramePacer.targetRate(this.frameLimit));
+				PerfProbe.frameStart(now);
+			}
 			const newTick = Date.now();
 			const newSceneTick = SessionStorage_default.getReplayNow(newTick);
 			if (!SessionStorage_default.serverTimeInitialized && !(SessionStorage_default.isReplay && SessionStorage_default.replayPaused)) SessionStorage_default.serverTick += newTick - this.tick;
@@ -383799,7 +384386,7 @@ var init_Renderer = __esmMin((() => {
 				}
 				if (perfOn) {
 					const cbMs = performance.now() - cbT0;
-					const cbName = cb.name || "anonymous";
+					const cbName = cb._perfName || cb.name || "anonymous";
 					PerfProbe.addCallbackTime(cbName, cbMs);
 					PerfProbe.addPhase(cbName === "onRender" ? PerfProbe.PHASE.MAP_RENDER : PerfProbe.PHASE.UI_CALLBACKS, cbMs);
 				}
@@ -383812,8 +384399,12 @@ var init_Renderer = __esmMin((() => {
 		}
 		/**
 		* Start rendering
+		*
+		* @param {function} [fn]
+		* @param {string} [name] optional label for PerfProbe.callbacks()
 		*/
-		static render(fn) {
+		static render(fn, name) {
+			if (fn && typeof name === "string" && name) fn._perfName = name;
 			if (fn && !this.renderCallbacks.includes(fn)) this.renderCallbacks.push(fn);
 			if (!this.rendering) {
 				this.rendering = true;
@@ -456335,6 +456926,7 @@ function renderList(modelView, projection, renderEffects, tick) {
 	let rendered = 0;
 	for (i = 0, count = _list.length; i < count; ++i) if (_list[i].objecttype != _list[i].constructor.TYPE_EFFECT && !renderEffects || _list[i].objecttype == _list[i].constructor.TYPE_EFFECT && renderEffects) {
 		if (_list[i].remove_tick && _list[i].remove_tick + _list[i].remove_delay < tick) {
+			const cleanT0 = perfOn ? performance.now() : 0;
 			const entityFocus = getFocusEntity();
 			if (entityFocus && entityFocus.GID === _list[i].GID) {
 				entityFocus.onFocusEnd();
@@ -456349,6 +456941,7 @@ function renderList(modelView, projection, renderEffects, tick) {
 			i--;
 			count--;
 			_pickSortDirty = true;
+			if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.ENT_CLEANUP, cleanT0);
 			continue;
 		}
 		if (_list[i].culled) continue;
@@ -456670,8 +457263,11 @@ function bindMouseEvents() {
 * Keep the cursor animated while the scene render loop is stopped (login, server list)
 */
 function renderLoop() {
+	const perfOn = PerfProbe.enabled;
+	const curT0 = perfOn ? performance.now() : 0;
 	Cursor.render(Date.now());
 	_loopId = requestAnimationFrame(renderLoop);
+	if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.CURSOR_STANDALONE, curT0);
 }
 /**
 * Start pre-compiling animation to avoid building sprites
@@ -456762,6 +457358,7 @@ var _tick, _norepeat, _animation$2, _play, _lastStyleId, _lastX, _lastY, _compil
 var init_CursorManager = __esmMin((() => {
 	init_Client();
 	init_MemoryManager();
+	init_PerfProbe();
 	init_Graphics();
 	init_Sprite();
 	init_Action();
@@ -457029,6 +457626,7 @@ var init_Scrollbar = __esmMin((() => {
 	init_Texture();
 	init_DBManager();
 	init_Client();
+	init_PerfProbe();
 	/**
 	* ScrollBar Namespace
 	*/
@@ -457284,11 +457882,14 @@ var init_Scrollbar = __esmMin((() => {
 			* so a 'scroll' listener calling this cannot trigger a re-entrant scroll.
 			*/
 			const updateThumb = () => {
+				const perfOn = PerfProbe.enabled;
+				const sbT0 = perfOn ? performance.now() : 0;
 				const h = element.clientHeight;
 				const sh = element.scrollHeight;
 				if (sh <= h) {
 					scrollbar.style.display = "none";
 					element.style.paddingRight = `${element._roOriginalPaddingRight}px`;
+					if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.UI_SCROLLBAR_POLL, sbT0);
 					return;
 				}
 				scrollbar.style.display = "";
@@ -457300,7 +457901,10 @@ var init_Scrollbar = __esmMin((() => {
 					right: "0px"
 				});
 				const trackHeight = track.clientHeight;
-				if (trackHeight <= 0) return;
+				if (trackHeight <= 0) {
+					if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.UI_SCROLLBAR_POLL, sbT0);
+					return;
+				}
 				const ratio = h / sh;
 				const thumbHeight = Math.max(10, Math.floor(trackHeight * ratio));
 				thumb.style.height = `${thumbHeight}px`;
@@ -457308,6 +457912,7 @@ var init_Scrollbar = __esmMin((() => {
 				const maxThumbTop = trackHeight - thumbHeight;
 				const thumbTop = st / maxScrollTop * maxThumbTop;
 				thumb.style.top = `${thumbTop}px`;
+				if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.UI_SCROLLBAR_POLL, sbT0);
 			};
 			let poller = null;
 			element._roScrollbarRestart = () => {
@@ -457578,10 +458183,13 @@ function attachDraggable(component, handle) {
 		window.addEventListener("mouseup", onEnd);
 		window.addEventListener("touchend", onEnd);
 		const dragging = () => {
+			const perfOn = PerfProbe.enabled;
+			const dragT0 = perfOn ? performance.now() : 0;
 			const mx = Mouse.screen.x;
 			const my = Mouse.screen.y;
 			if (mx === lastMx && my === lastMy) {
 				drag = requestAnimationFrame(dragging);
+				if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.UI_DRAG_RAF, dragT0);
 				return;
 			}
 			lastMx = mx;
@@ -457648,6 +458256,7 @@ function attachDraggable(component, handle) {
 			host.style.top = `${y_}px`;
 			host.style.opacity = currentOpacity;
 			drag = requestAnimationFrame(dragging);
+			if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.UI_DRAG_RAF, dragT0);
 		};
 		drag = requestAnimationFrame(dragging);
 	};
@@ -457659,6 +458268,7 @@ var _snapCache;
 var init_Draggable = __esmMin((() => {
 	init_MouseEventHandler();
 	init_UI();
+	init_PerfProbe();
 	init_GUIDeps();
 	/**
 	* Snap cache shared across all draggable instances (same as UIComponent)
@@ -457808,10 +458418,17 @@ function setupScrollbars(component) {
 	const observeTarget = component._shadow || component._host;
 	setTimeout(() => {
 		if (!component._host || !component._host.parentNode) return;
+		let pendingRaf = 0;
+		let observer = null;
 		const checkScrollbars = (el) => {
+			if (!component._host || !component._host.parentNode || !component.__active) return;
+			if (component._host.style.display === "none" || el.style.display === "none") return;
+			const perfOn = PerfProbe.enabled;
+			const sbT0 = perfOn ? performance.now() : 0;
 			const candidates = [el, ...el.querySelectorAll("*")];
 			for (const node of candidates) {
 				if (node.nodeType !== 1) continue;
+				if (SKIP_TAGS.has(node.tagName) || node.classList.contains("ro-custom-scrollbar") || node.classList.contains("cooldown-overlay") || node.classList.contains("cooldown") || node.closest(".ro-custom-scrollbar")) continue;
 				if (node._roScrollbarApplied) {
 					getScrollBar()?.applyDOMScrollbar(node);
 					continue;
@@ -457819,27 +458436,57 @@ function setupScrollbars(component) {
 				const oy = window.getComputedStyle(node).overflowY;
 				if (oy === "auto" || oy === "scroll") getScrollBar()?.applyDOMScrollbar(node);
 			}
+			if (observer) observer.takeRecords();
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.UI_SCROLLBAR_SCAN, sbT0);
+				PerfProbe.inc(PerfProbe.COUNTER.UI_SCROLLBAR_SCANS);
+			}
+		};
+		const scheduleScan = () => {
+			if (pendingRaf) return;
+			pendingRaf = requestAnimationFrame(() => {
+				pendingRaf = 0;
+				checkScrollbars(root);
+			});
 		};
 		checkScrollbars(root);
-		setTimeout(() => checkScrollbars(root), 50);
 		setTimeout(() => checkScrollbars(root), 150);
-		setTimeout(() => checkScrollbars(root), 500);
 		if (!getScrollBar()) ensureDeps().then(() => {
 			if (component._host?.parentNode) checkScrollbars(root);
 		});
-		const observer = new MutationObserver((mutations) => {
+		observer = new MutationObserver((mutations) => {
 			let needsCheck = false;
-			for (const mutation of mutations) if (mutation.type === "childList") needsCheck = true;
-			else if (mutation.type === "attributes") {
-				if (mutation.attributeName === "style") {
-					const oldVal = mutation.oldValue || "";
-					const wasHidden = oldVal.includes("display: none") || oldVal.includes("display:none");
-					const isHidden = mutation.target.style.display === "none";
-					if (wasHidden && !isHidden) needsCheck = true;
-				} else if (mutation.attributeName === "class") needsCheck = true;
+			for (const mutation of mutations) {
+				const target = mutation.target;
+				if (target && target.nodeType === 1 && (target.classList.contains("ro-custom-scrollbar") || target.classList.contains("cooldown-overlay") || target.classList.contains("cooldown") || target.closest(".ro-custom-scrollbar"))) continue;
+				if (mutation.type === "childList") {
+					needsCheck = true;
+					break;
+				} else if (mutation.type === "attributes") {
+					if (mutation.attributeName === "style") {
+						const oldVal = mutation.oldValue || "";
+						const wasHidden = /display\s*:\s*none/i.test(oldVal);
+						const isHidden = target.style.display === "none";
+						if (wasHidden && !isHidden) {
+							needsCheck = true;
+							break;
+						}
+					} else if (mutation.attributeName === "class") {
+						needsCheck = true;
+						break;
+					}
+				}
 			}
-			if (needsCheck) checkScrollbars(root);
+			if (needsCheck) scheduleScan();
 		});
+		const origDisconnect = observer.disconnect.bind(observer);
+		observer.disconnect = () => {
+			if (pendingRaf) {
+				cancelAnimationFrame(pendingRaf);
+				pendingRaf = 0;
+			}
+			origDisconnect();
+		};
 		observer.observe(observeTarget, {
 			childList: true,
 			subtree: true,
@@ -457847,11 +458494,38 @@ function setupScrollbars(component) {
 			attributeOldValue: true,
 			attributeFilter: ["style", "class"]
 		});
+		if (component._host !== observeTarget) observer.observe(component._host, {
+			attributes: true,
+			attributeOldValue: true,
+			attributeFilter: ["style", "class"]
+		});
 		self.__scrollbarObserver = observer;
 	}, 0);
 }
+var SKIP_TAGS;
 var init_Scrollbars = __esmMin((() => {
 	init_GUIDeps();
+	init_PerfProbe();
+	SKIP_TAGS = /* @__PURE__ */ new Set([
+		"IMG",
+		"BR",
+		"HR",
+		"CANVAS",
+		"SVG",
+		"STYLE",
+		"LINK",
+		"INPUT",
+		"BUTTON",
+		"UI-BUTTON",
+		"UI-IMAGE",
+		"UI-TEXT",
+		"SPAN",
+		"B",
+		"I",
+		"STRONG",
+		"EM",
+		"LABEL"
+	]);
 }));
 // src/UI/GUI/DataAttrs.js
 function processDataAttrs(node, { text = true, images = true, deferredFrom } = {}) {
@@ -460522,6 +461196,40 @@ function showTooltip$2(index) {
 	const rect = QuickSlot._host.getBoundingClientRect();
 	showButtonTooltip(text, rect.left + slotX(index) - 1, rect.top - 17);
 }
+function stepCooldowns() {
+	_cooldownRaf = 0;
+	const perfOn = PerfProbe.enabled;
+	const cdT0 = perfOn ? performance.now() : 0;
+	const root = QuickSlot.__loaded ? QuickSlot.getRoot() : null;
+	if (!root) {
+		if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.UI_COOLDOWN_RAF, cdT0);
+		return;
+	}
+	const overlays = root.querySelectorAll(".slot .cooldown");
+	const now = Renderer.tick;
+	let anyActive = false;
+	for (let i = 0; i < 2; ++i) {
+		if (!_delays[i]) continue;
+		const overlay = overlays[i];
+		const remaining = _delays[i] - now;
+		if (!overlay || remaining <= 0) {
+			_delays[i] = 0;
+			_durations[i] = 0;
+			_lastSteps[i] = -1;
+			if (overlay) overlay.style.background = "";
+			continue;
+		}
+		anyActive = true;
+		const degrees = (1 - remaining / _durations[i]) * 360;
+		const step = Math.round(degrees * .5) * 2;
+		if (step !== _lastSteps[i]) {
+			_lastSteps[i] = step;
+			overlay.style.background = `conic-gradient(transparent 0deg, transparent ${step}deg, rgba(0,0,0,0.75) ${step}deg)`;
+		}
+	}
+	if (anyActive) _cooldownRaf = requestAnimationFrame(stepCooldowns);
+	if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.UI_COOLDOWN_RAF, cdT0);
+}
 /**
 * The cooldown drawn over a slot
 *
@@ -460532,35 +461240,26 @@ function setDelay(index, delay) {
 	const root = QuickSlot.__loaded ? QuickSlot.getRoot() : null;
 	const overlay = root ? root.querySelectorAll(".slot .cooldown")[index] : null;
 	if (!delay || delay <= 0) {
-		cancelAnimationFrame(_animations[index]);
 		_delays[index] = 0;
+		_durations[index] = 0;
+		_lastSteps[index] = -1;
 		if (overlay) overlay.style.background = "";
 		return;
 	}
 	const end = Renderer.tick + delay;
 	if (_delays[index] >= end) return;
-	cancelAnimationFrame(_animations[index]);
 	_delays[index] = end;
-	const step = () => {
-		const remaining = _delays[index] - Renderer.tick;
-		if (!overlay) return;
-		if (remaining <= 0) {
-			_delays[index] = 0;
-			overlay.style.background = "";
-			return;
-		}
-		const degrees = (1 - remaining / delay) * 360;
-		overlay.style.background = `conic-gradient(transparent 0deg, transparent ${degrees}deg, rgba(0,0,0,0.75) ${degrees}deg)`;
-		_animations[index] = requestAnimationFrame(step);
-	};
-	_animations[index] = requestAnimationFrame(step);
+	_durations[index] = delay;
+	_lastSteps[index] = -1;
+	if (!_cooldownRaf) _cooldownRaf = requestAnimationFrame(stepCooldowns);
 }
-var MSI$10, QuickSlot, _entries$1, _delays, _animations, _shortCutShown, _drag, _available, _preferences$20, QuickSlot_default;
+var MSI$10, QuickSlot, _entries$1, _delays, _durations, _lastSteps, _cooldownRaf, _shortCutShown, _drag, _available, _preferences$20, QuickSlot_default;
 var init_QuickSlot = __esmMin((() => {
 	init_DBManager();
 	init_SkillInfo();
 	init_Client();
 	init_Preferences$1();
+	init_PerfProbe();
 	init_Renderer();
 	init_UIManager();
 	init_GUIComponent();
@@ -460584,13 +461283,18 @@ var init_QuickSlot = __esmMin((() => {
 		CAN_DROP_ITEM_TO_ITEMWND: 1696
 	};
 	QuickSlot = new GUIComponent("QuickSlot", QuickSlot_default$1);
+	QuickSlot.hasScrollbars = false;
 	QuickSlot.render = () => QuickSlot_default$2;
 	/** @var {Array<object>} the two slots, as the server keeps them: {isSkill, ID, count} */
 	_entries$1 = [];
 	/** @var {Array<number>} when each slot's cooldown ends (Renderer.tick) */
 	_delays = [0, 0];
-	/** @var {Array<number>} the cooldown animation of each slot */
-	_animations = [0, 0];
+	/** @var {Array<number>} total duration of each active cooldown */
+	_durations = [0, 0];
+	/** @var {Array<number>} last rendered quantized angle for each slot */
+	_lastSteps = [-1, -1];
+	/** @var {number} shared rAF handle for QuickSlot cooldown overlays */
+	_cooldownRaf = 0;
 	/** @var {boolean} the skill bar is on screen */
 	_shortCutShown = true;
 	/** @var {?{slot: number, ID: number, isSkill: boolean}} the slot being dragged, from this bar */
@@ -460674,9 +461378,12 @@ var init_QuickSlot = __esmMin((() => {
 	QuickSlot.clean = function clean() {
 		clearEntries();
 		_available = false;
+		cancelAnimationFrame(_cooldownRaf);
+		_cooldownRaf = 0;
 		for (let i = 0; i < 2; ++i) {
-			cancelAnimationFrame(_animations[i]);
 			_delays[i] = 0;
+			_durations[i] = 0;
+			_lastSteps[i] = -1;
 		}
 		if (this.__loaded) this.refresh();
 	};
@@ -471789,7 +472496,7 @@ var init_Navigation = __esmMin((() => {
 		this.clearPath();
 		applyLayout();
 		clampWindowPosition();
-		Renderer.render(this.renderCanvas.bind(this));
+		Renderer.render(this.renderCanvas.bind(this), "Navigation.renderCanvas");
 		initializePathFindingWorker();
 		const mapName = getCurrentMap();
 		this.loadMap(mapName);
@@ -473460,7 +474167,7 @@ function createPlayerViewEquip({ name, cssText, hasTabs, costumeRows, costumeTab
 			anyVisible = true;
 			break;
 		}
-		if (anyVisible) Renderer.render(renderCharacter);
+		if (anyVisible) Renderer.render(renderCharacter, "PlayerViewEquip.renderCharacter");
 	};
 	Component.onRemove = function onRemove() {
 		Renderer.stop(renderCharacter);
@@ -474291,7 +474998,7 @@ var init_SlotMachine = __esmMin((() => {
 		Client.loadFiles(["data/sprite/slotmachine.spr", "data/sprite/slotmachine.act"], (spr, act) => {
 			SlotMachine._sprite = spr;
 			SlotMachine._action = act;
-			if (this._host.parentNode) Renderer.render(rendering);
+			if (this._host.parentNode) Renderer.render(rendering, "SlotMachine.render");
 		});
 		canvas.addEventListener("mousedown", (event) => {
 			event.stopImmediatePropagation();
@@ -474308,7 +475015,7 @@ var init_SlotMachine = __esmMin((() => {
 		_steps = 0;
 		this._host.style.top = `${Math.floor(Renderer.height / 2) - HEIGHT$5 / 2}px`;
 		this._host.style.left = `${Math.floor(Renderer.width / 2) - WIDTH$4 / 2}px`;
-		if (SlotMachine._sprite && SlotMachine._action) Renderer.render(rendering);
+		if (SlotMachine._sprite && SlotMachine._action) Renderer.render(rendering, "SlotMachine.render");
 	};
 	/**
 	* Once removed from body
@@ -489780,7 +490487,7 @@ var init_Sense = __esmMin((() => {
 		_setElementClass(root.querySelector("#element_holy"), pkt.propertyTable.saint, DB.getMessage(420));
 		_setElementClass(root.querySelector("#element_undead"), pkt.propertyTable.undead, DB.getMessage(423));
 		this._host.style.display = "";
-		Renderer.render(render$1);
+		Renderer.render(render$1, "Sense.render");
 	};
 	/**
 	* Remove component from HTML
@@ -497958,7 +498665,7 @@ var init_StylingShop = __esmMin((() => {
 		root.querySelector(".onhand").textContent = zeny;
 		_preview = createDisplay(_session);
 		showTab$1(TAB$2.BASE);
-		Renderer.render(renderDisplays);
+		Renderer.render(renderDisplays, "StylingShop.renderDisplays");
 	};
 	StylingShop.init = function init() {
 		const root = this.getRoot();
@@ -498531,7 +499238,7 @@ var init_DressRoom = __esmMin((() => {
 			this._fixPositionOverflow();
 			fillCombo();
 			showTab(0);
-			Renderer.render(renderPreview);
+			Renderer.render(renderPreview, "DressRoom.renderPreview");
 		});
 	};
 	DressRoom.init = function init() {
@@ -505883,7 +506590,7 @@ var init_PincodeWindow = __esmMin((() => {
 			document.body.appendChild(overlay);
 			PincodeWindow._overlay = overlay;
 		}
-		Renderer.render(render);
+		Renderer.render(render, "PincodeWindow.render");
 		queueMicrotask(() => {
 			if (PincodeWindow._overlay && PincodeWindow._host) {
 				const hostZ = parseInt(PincodeWindow._host.style.zIndex, 10) || 100;
@@ -514549,6 +515256,7 @@ var _euckrDecoder, PERSISTENT_WINDOWS, ReplayPlayer;
 var init_ReplayPlayer = __esmMin((() => {
 	init_DBManager();
 	init_Events();
+	init_PerfProbe();
 	init_NetworkManager();
 	init_MapRenderer();
 	init_SessionStorage();
@@ -515020,6 +515728,8 @@ var init_ReplayPlayer = __esmMin((() => {
 		}
 		tick() {
 			this._rafId = null;
+			const perfOn = PerfProbe.enabled;
+			const replayT0 = perfOn ? performance.now() : 0;
 			const now = Date.now();
 			if (!this.socket || !this.socket.connected) {
 				if (this._state === ReplayState.PLAYING_PACKET_STREAM && this.startTime) this.startTime += now - this.lastTickTime;
@@ -515069,6 +515779,7 @@ var init_ReplayPlayer = __esmMin((() => {
 				default: this.lastTickTime = now;
 			}
 			if (this._animate && this._rafId === null) this._rafId = requestAnimationFrame(this._onTick);
+			if (perfOn) PerfProbe.endPhase(PerfProbe.PHASE.REPLAY_TICK, replayT0);
 		}
 		/**
 		* Drains initial data (Entities, FloorItems, GroundSkills) and hydrates Session/UI state.
