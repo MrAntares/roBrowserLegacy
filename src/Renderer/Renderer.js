@@ -536,6 +536,7 @@ class Renderer {
 		if (!arguments.length) {
 			this.renderCallbacks.length = 0;
 			this.rendering = false; // Ensure rendering flag is cleared
+			this.sceneTick = 0;
 			MemoryManager.setTick(0);
 			Thread.setBudgeted(false);
 			try {

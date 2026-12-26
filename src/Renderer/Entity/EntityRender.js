@@ -115,7 +115,7 @@ export function setFootprintHook(hook) {
 
 function render(modelView, projection, tick) {
 	const prevTick = _frameTick;
-	_frameTick = tick || Date.now();
+	_frameTick = tick || Session.getReplayNow();
 	try {
 		const perfOn = PerfProbe.enabled;
 		const logicT0 = perfOn ? performance.now() : 0;
@@ -519,7 +519,7 @@ const renderEntity = (function renderEntityClosure() {
 		_position[0] = 0;
 		_position[1] = 0;
 
-		const now = _frameTick || Date.now();
+		const now = _frameTick || Session.getReplayNow();
 		// Animation change ! Get it now
 		if (animation.save && animation.delay < now) {
 			this.setAction(animation.save);
@@ -961,7 +961,7 @@ const OUTLINE_LAYER_SHIFTS = [0, -1, -1, -1, -1, 1, 1, -1, 1, 1, 0, 1, 0, -1];
 function renderAsuraOutline(entity, layers, spr, pal, files, _position) {
 	const color = entity.effectColor;
 	const saved = [color[0], color[1], color[2], color[3]];
-	const age = Math.floor(((_frameTick || Date.now()) - entity._asuraStart) / (1000 / 60));
+	const age = Math.floor(((_frameTick || Session.getReplayNow()) - entity._asuraStart) / (1000 / 60));
 	color[0] = 0x37 / 255;
 	color[1] = 0x37 / 255;
 	color[2] = 1;
@@ -1080,7 +1080,7 @@ function renderSecondBody(entity, layers, spr, pal, files, type, _position, opti
 		}
 
 		const trail = entity._trailData[type];
-		const now = _frameTick || Date.now();
+		const now = _frameTick || Session.getReplayNow();
 
 		// Determine blur type: 1 (standard), 3 (10f), 4 (once), 5 (10f, attack only)
 		const interval = entity.isFastMoving ? 30 : blurType === 3 || blurType === 5 ? 560 : 80; // Fast moves capture at 30ms interval
@@ -1253,7 +1253,7 @@ const renderElement = (function renderElementClosure() {
 			typeof entity.animation.startFrame === 'number' ? entity.animation.startFrame : entity.animation.frame;
 		const sliceLength = entity.animation.length;
 		const baseSpeed = act.actions[0] ? getRawActionSpeed(act.actions[0]) : 0;
-		const now = _frameTick || Date.now();
+		const now = _frameTick || Session.getReplayNow();
 		let animation_id = calcAnimation(entity, action, type, Math.max(0, now - entity.animation.tick), baseSpeed);
 		// Standing or sitting, every layer shows the body's frame, the head direction (curMotion = headDir), and
 		// a layer with fewer frames than that is not drawn: a one-frame headgear hides
@@ -1629,7 +1629,7 @@ function calcAnimation(entity, act, type, tick, baseDelay) {
 		const distFactor =
 			entity.objecttype === entity.constructor.TYPE_CART ? CART_DIST_TO_MOTION : WALK_DIST_TO_MOTION;
 		let phase;
-		const nowTick = _frameTick || Date.now();
+		const nowTick = _frameTick || Session.getReplayNow();
 		const havePhaseThisTick =
 			entity.walk._motionPhaseTick === nowTick && typeof entity.walk._motionPhase === 'number';
 		const isBodyPart = type === 'body';
@@ -1827,7 +1827,7 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 		SpriteRenderer.color[3] = layer.color[3] * this.effectColor[3];
 		// the robe's alpha from transparentItem replaces its cells' own
 		if (type === 'robe') {
-			const robeAlpha = RobeLayer.robeAlpha(this.robe, _frameTick || Date.now());
+			const robeAlpha = RobeLayer.robeAlpha(this.robe, _frameTick || Session.getReplayNow());
 			if (robeAlpha !== null) {
 				SpriteRenderer.color[3] = (robeAlpha / 255) * this.effectColor[3];
 			}
@@ -1841,7 +1841,7 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
 
 	// apply disappear (not to the shadow: the client colours it with the cell alone)
 	if (this.remove_tick && type !== 'shadow') {
-		SpriteRenderer.color[3] *= 1 - ((_frameTick || Date.now()) - this.remove_tick) / this.remove_delay;
+		SpriteRenderer.color[3] *= 1 - ((_frameTick || Session.getReplayNow()) - this.remove_tick) / this.remove_delay;
 	}
 
 	// Store shader info

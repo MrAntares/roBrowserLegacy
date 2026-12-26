@@ -557,7 +557,7 @@ class Entity {
 		switch (type) {
 			case Entity.VT.OUTOFSIGHT:
 				this.clean();
-				this.remove_tick = +Date.now();
+				this.remove_tick = +Session.getReplayNow();
 				this.remove_delay = 1000;
 				break;
 
@@ -578,7 +578,7 @@ class Entity {
 
 					if (!is_pc && !is_wug) {
 						this.clean();
-						this.remove_tick = +Date.now();
+						this.remove_tick = +Session.getReplayNow();
 						this.remove_delay = 5000;
 					}
 				}
@@ -590,7 +590,7 @@ class Entity {
 			//case Entity.VT.TRICKDEAD: break;
 			default: // No other way ?
 				this.clean();
-				this.remove_tick = Date.now();
+				this.remove_tick = Session.getReplayNow();
 				this.remove_delay = 0;
 				break;
 		}

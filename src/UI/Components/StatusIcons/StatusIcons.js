@@ -107,6 +107,10 @@ StatusIcons.clean = function clean() {
 	ScreenEffectManager.clean();
 };
 
+function getSceneTick() {
+	return Session.isReplay ? Renderer.sceneTick || Session.getReplayNow() : Renderer.tick || Date.now();
+}
+
 /**
  * Update icon on screen
  *
@@ -134,7 +138,7 @@ StatusIcons.update = function update(index, state, life, total) {
 	}
 
 	// Save tick for progressbar
-	const now = Session.getReplayNow(Renderer.sceneTick || Renderer.tick || Date.now());
+	const now = getSceneTick();
 	_status[index].start = now;
 	_status[index].end = now + life;
 	_status[index].total = total > 0 ? total : life;
@@ -349,10 +353,7 @@ function createElement(index) {
 				if (_status[index]) {
 					_status[index]._hovered = true;
 					_hoveredStatus = _status[index];
-					updateStatusTime(
-						_status[index],
-						Session.getReplayNow(Renderer.sceneTick || Renderer.tick || Date.now())
-					);
+					updateStatusTime(_status[index], getSceneTick());
 				}
 			});
 			state.addEventListener('mouseleave', () => {

@@ -1061,6 +1061,8 @@ function onExitSuccess() {
 	Mouse.intersect = false;
 	UIManager.removeComponents();
 	Preferences.endReplayIsolation();
+	BGM.syncVolumeFromPreferences();
+	SoundManager.syncVolumeFromPreferences();
 	Session.resetReplayClock();
 	Network.close();
 	Renderer.stop();
@@ -1495,6 +1497,8 @@ function onRestart() {
 			GuildEngine.clearReplayEmblems();
 			cleanGameUI();
 			Preferences.endReplayIsolation();
+			BGM.syncVolumeFromPreferences();
+			SoundManager.syncVolumeFromPreferences();
 			Session.resetReplayClock();
 			MapRenderer.free();
 			Renderer.stop();
@@ -1528,6 +1532,8 @@ MapEngine.cleanForReplayRestart = function cleanForReplayRestart() {
 	Mouse.intersect = false;
 	UIManager.removeComponents();
 	Preferences.endReplayIsolation();
+	BGM.syncVolumeFromPreferences();
+	SoundManager.syncVolumeFromPreferences();
 	Session.resetReplayClock();
 	Network.close();
 	Renderer.stop();

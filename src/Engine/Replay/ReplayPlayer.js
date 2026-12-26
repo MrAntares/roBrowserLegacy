@@ -35,6 +35,8 @@ import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import ReplayControl from 'UI/Components/ReplayControl/ReplayControl.js';
 import EntityManager from 'Renderer/EntityManager.js';
 import UIManager from 'UI/UIManager.js';
+import SoundManager from 'Audio/SoundManager.js';
+import BGM from 'Audio/BGM.js';
 import Preferences from 'Core/Preferences.js';
 import BinaryReader, { SEEK_SET } from 'Utils/BinaryReader.js';
 import {
@@ -336,6 +338,8 @@ export default class ReplayPlayer {
 		}
 		if (endPreferencesIsolation) {
 			Preferences.endReplayIsolation();
+			BGM.syncVolumeFromPreferences();
+			SoundManager.syncVolumeFromPreferences();
 		}
 		Network.setSocketFactory(null);
 
@@ -1216,7 +1220,6 @@ export default class ReplayPlayer {
 		if (this._streamChunkIndex >= this._packetStreamBuffer.length) {
 			replayLog('[Replay] Replay finished');
 			this.playing = false;
-			Session.setReplayPaused(true);
 			this._setState(ReplayState.REPLAY_FINISHED);
 			Network.setSocketFactory(null);
 			this._updateControlUI();
