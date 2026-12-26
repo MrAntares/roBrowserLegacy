@@ -44,6 +44,7 @@ export function createMiniMap({
 	 * Create MiniMap component
 	 */
 	const MiniMap = new GUIComponent(name, cssText);
+	MiniMap.hasScrollbars = false;
 
 	/**
 	 * Mouse cant cross this UI
@@ -219,7 +220,7 @@ export function createMiniMap({
 		this.updateZoom(_preferences.zoom);
 		this.toggleOpacity(_preferences.opacity + 1);
 
-		Renderer.render(render);
+		Renderer.render(render, 'MiniMap.render');
 	};
 
 	/**

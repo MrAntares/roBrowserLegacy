@@ -377,7 +377,7 @@ export function createQuest(config) {
 	 */
 	Quest.removeQuest = function removeQuest(questID) {
 		delete _questList[questID];
-		refreshQuestUI();
+		scheduleRefreshQuestUI();
 	};
 
 	/**
@@ -388,7 +388,7 @@ export function createQuest(config) {
 	 */
 	Quest.toggleQuestActive = function toggleQuestActive(questID, active) {
 		_questList[questID].active = active;
-		refreshQuestUI();
+		scheduleRefreshQuestUI();
 	};
 
 	/**
@@ -768,13 +768,29 @@ export function createQuest(config) {
 		questWindow.setQuestList(_questList, _questNotShowList);
 	}
 
+	let _refreshQuestRaf = 0;
+
 	function refreshQuestUI() {
+		if (_refreshQuestRaf) {
+			cancelAnimationFrame(_refreshQuestRaf);
+			_refreshQuestRaf = 0;
+		}
 		Quest.ClearQuestList();
 		Quest.setQuestList(_questList);
 		if (questWindow) {
 			questWindow.ClearQuestList();
 			questWindow.setQuestList(_questList, _questNotShowList);
 		}
+	}
+
+	function scheduleRefreshQuestUI() {
+		if (_refreshQuestRaf) {
+			return;
+		}
+		_refreshQuestRaf = requestAnimationFrame(() => {
+			_refreshQuestRaf = 0;
+			refreshQuestUI();
+		});
 	}
 
 	Quest.ClearQuestList = function ClearQuestList() {

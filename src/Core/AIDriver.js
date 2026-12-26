@@ -5,6 +5,7 @@ import PACKETVER from 'Network/PacketVerManager.js';
 import SkillInfo from 'DB/Skills/SkillInfo.js';
 import EntityManager from 'Renderer/EntityManager.js';
 import Configs from 'Core/Configs.js';
+import PerfProbe from 'Core/PerfProbe.js';
 import LuaModuleLoader from 'Core/LuaModuleLoader.js';
 import UIManager from 'UI/UIManager.js';
 import TextEncoding from 'Utils/CodepageManager.js';
@@ -532,6 +533,8 @@ class AIDriver {
 	};
 
 	static exec = (code, homunculus = true) => {
+		const perfOn = PerfProbe.enabled;
+		const aiT0 = perfOn ? performance.now() : 0;
 		try {
 			//console.log('exec', code);
 			if (!AIDriver.ready) {
@@ -555,6 +558,11 @@ class AIDriver {
 			lua.doStringSync(code);
 		} catch (e) {
 			console.error('%c[AI] %cAI Error: ', 'color:#DD0078', 'color:inherit', e);
+		} finally {
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.AI_EXEC, aiT0);
+				PerfProbe.inc(PerfProbe.COUNTER.AI_CALLS);
+			}
 		}
 	};
 	// this is called in some place of code

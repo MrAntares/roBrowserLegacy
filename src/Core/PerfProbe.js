@@ -63,7 +63,15 @@ const MAX_SLOW = 1000;
 const MAX_LOAF = 200;
 
 const DRAW_CALLS = ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements'];
-const TEX_UPLOAD_CALLS = ['texImage2D', 'texSubImage2D', 'texSubImage3D', 'copyTexSubImage2D', 'copyTexSubImage3D'];
+const TEX_UPLOAD_CALLS = [
+	'texImage2D',
+	'texSubImage2D',
+	'texSubImage3D',
+	'copyTexSubImage2D',
+	'copyTexSubImage3D',
+	'texStorage2D',
+	'texStorage3D'
+];
 const BUFFER_UPLOAD_CALLS = ['bufferData', 'bufferSubData'];
 const GL_SYNC_CALLS = ['getError', 'finish', 'flush', 'readPixels', 'checkFramebufferStatus'];
 const SHADER_COMPILE_CALLS = ['compileShader', 'linkProgram'];
@@ -122,6 +130,7 @@ const PHASE_DEFS = [
 	['ENT_GUI', 'entity', 'ent.gui'],
 	['ENT_FLUSH', 'entity', 'ent.flush'],
 	['ENT_COMPOSER_END', 'entity', 'ent.composerEnd'],
+	['ENT_CLEANUP', 'entity', 'ent.cleanup'],
 	['ENT_PICK_SORT', 'entity', 'ent.pickSort'],
 
 	// Entity GUI overlay sub-phases (inside ent.gui)
@@ -133,6 +142,7 @@ const PHASE_DEFS = [
 	['GUI_DIALOG', 'gui', 'gui.dialog'],
 	['GUI_CAST', 'gui', 'gui.cast'],
 	['GUI_ROOM', 'gui', 'gui.room'],
+	['UI_SCROLLBAR_SCAN', 'ui', 'ui.scrollbarScan'],
 
 	// SpriteBatch & SpriteAtlas internals
 	['BATCH_UPLOAD', 'gpu', 'batch.upload'],
@@ -146,16 +156,31 @@ const PHASE_DEFS = [
 	['GL_BUFFER_UPLOAD', 'gpu', 'gl.bufferUpload'],
 	['GL_SYNC', 'gpu', 'gl.sync'],
 	['GL_SHADER_COMPILE', 'gpu', 'gl.shaderCompile'],
+	['GL_MIPMAP', 'gpu', 'gl.mipmap'],
 
 	// Outside-rAF / Async work (accumulated between frameEnd and next frameEnd)
 	['NET_RECEIVE', 'async', 'net.receive'],
+	['NET_SEND', 'async', 'net.send'],
 	['NET_LOG_DRAIN', 'async', 'net.logDrain'],
 	['THREAD_RECEIVE', 'async', 'thread.receive'],
 	['ASSET_UPLOAD_SPR', 'async', 'asset.uploadSpr'],
 	['ASSET_UPLOAD_PAL', 'async', 'asset.uploadPal'],
 	['ASSET_UPLOAD_BMP', 'async', 'asset.uploadBmp'],
 	['ASSET_UPLOAD_STR', 'async', 'asset.uploadStr'],
-	['MEM_CLEAN_IDLE', 'async', 'mem.cleanIdle']
+	['ASSET_UPLOAD_TEX', 'async', 'asset.uploadTex'],
+	['DAMAGE_ADD', 'async', 'damage.add'],
+	['AUDIO_PLAY', 'async', 'audio.play'],
+	['AI_EXEC', 'async', 'ai.exec'],
+	['UI_CHAT_FLUSH', 'async', 'ui.chatFlush'],
+	['UI_COOLDOWN_RAF', 'async', 'ui.cooldownRaf'],
+	['UI_SCROLLBAR_POLL', 'ui', 'ui.scrollbarPoll'],
+	['UI_DRAG_RAF', 'async', 'ui.dragRaf'],
+	['UI_TOOLTIP_RAF', 'async', 'ui.tooltipRaf'],
+	['UI_EFFECTS_RAF', 'async', 'ui.effectsRaf'],
+	['CURSOR_STANDALONE', 'async', 'cursor.standalone'],
+	['REPLAY_TICK', 'async', 'replay.tick'],
+	['MEM_CLEAN_IDLE', 'async', 'mem.cleanIdle'],
+	['MEM_FORCE_CLEAN', 'async', 'mem.forceClean']
 ];
 
 const PHASE = {};
@@ -215,6 +240,7 @@ const COUNTER_DEFS = [
 	['GL_FBO_BINDS', 'gl.fboBinds'],
 	['GL_SYNCS', 'gl.syncs'],
 	['GL_SHADER_COMPILES', 'gl.shaderCompiles'],
+	['GL_MIPMAPS', 'gl.mipmaps'],
 
 	['EVENTS_RUN', 'events.run'],
 	['EVENTS_PENDING', 'events.pending'],
@@ -225,7 +251,17 @@ const COUNTER_DEFS = [
 
 	['NET_PACKETS', 'net.packets'],
 	['NET_BYTES', 'net.bytes'],
+	['NET_UNKNOWN_PACKETS', 'net.unknownPackets'],
+	['NET_SENT_PACKETS', 'net.sentPackets'],
+	['NET_SENT_BYTES', 'net.sentBytes'],
 	['NET_LOGS_DRAINED', 'net.logsDrained'],
+	['ASSET_TEX_UPLOADS', 'asset.texUploads'],
+	['DAMAGE_ADDED', 'damage.added'],
+	['AUDIO_PLAYS', 'audio.plays'],
+	['AUDIO_DECODES', 'audio.decodes'],
+	['AI_CALLS', 'ai.calls'],
+	['UI_CHAT_MSGS', 'ui.chatMsgs'],
+	['UI_SCROLLBAR_SCANS', 'ui.scrollbarScans'],
 	['MEM_REMOVED', 'mem.removed']
 ];
 
@@ -299,6 +335,10 @@ let _liveIntervalMs = 0;
 let _mapStart = 0;
 let _mapName = '';
 let _mapReady = 0;
+
+let _pacerLimit = 0;
+let _pacerRefreshMs = 0;
+let _pacerTargetFps = 0;
 
 const _slow = [];
 let _slowTotal = 0; // slow frames since the reset, including those past MAX_SLOW
@@ -620,6 +660,18 @@ function wrapContext(gl) {
 			return origBindFbo.apply(gl, arguments);
 		};
 	}
+
+	const origGenerateMipmap = gl.generateMipmap;
+	if (typeof origGenerateMipmap === 'function') {
+		gl.generateMipmap = function () {
+			const t0 = performance.now();
+			const res = origGenerateMipmap.apply(gl, arguments);
+			_framePhaseMs[PHASE.GL_MIPMAP] += performance.now() - t0;
+			_framePhaseCalls[PHASE.GL_MIPMAP]++;
+			_frameCounter[COUNTER.GL_MIPMAPS]++;
+			return res;
+		};
+	}
 }
 
 /**
@@ -752,6 +804,20 @@ function updateOverlay() {
 		Math.round(recentCounterAvg(COUNTER.GL_TEXTURE_BINDS, frames)) +
 		' | sync ' +
 		Math.round(recentCounterAvg(COUNTER.GL_SYNCS, frames));
+
+	if (_pacerLimit > 0 || _pacerRefreshMs > 0) {
+		const dispHz = _pacerRefreshMs > 0 ? Math.round(1000 / _pacerRefreshMs) : 0;
+		const tgt = _pacerTargetFps > 0 ? round1(_pacerTargetFps) : 'uncapped';
+		const skips = Math.round(recentCounterAvg(COUNTER.PACER_SKIPS, frames) * frames);
+		text +=
+			'\ncap ' +
+			(_pacerLimit > 0 ? _pacerLimit : 'off') +
+			' | disp ' +
+			(dispHz ? dispHz + 'Hz' : '?') +
+			' | tgt ' +
+			tgt +
+			(skips ? ' | skip ' + skips : '');
+	}
 
 	if (_overlayMode === 'full' && frames > 0) {
 		const ent = Math.round(recentCounterAvg(COUNTER.ENTITIES_RENDERED, frames));
@@ -1007,6 +1073,19 @@ class PerfProbe {
 			entry.maxMs = ms;
 		}
 		entry.lastMs = ms;
+	}
+
+	/**
+	 * Record FramePacer state (configured FPS cap, measured display refresh, effective target rate).
+	 *
+	 * @param {number} frameLimit configured FPS limit (0 = uncapped)
+	 * @param {number} refreshMs measured display refresh interval in ms (0 if unknown)
+	 * @param {number} targetFps FramePacer.targetRate(frameLimit)
+	 */
+	static setPacerState(frameLimit, refreshMs, targetFps) {
+		_pacerLimit = frameLimit | 0;
+		_pacerRefreshMs = refreshMs > 0 ? refreshMs : 0;
+		_pacerTargetFps = targetFps > 0 ? targetFps : 0;
 	}
 
 	/**
@@ -1398,6 +1477,12 @@ class PerfProbe {
 			verticesPerFrame: _total ? Math.round(_totalVertices / _total) : 0,
 			hitches,
 			slowFrames: _slowTotal,
+			pacer: {
+				frameLimit: _pacerLimit,
+				displayHz: _pacerRefreshMs > 0 ? round1(1000 / _pacerRefreshMs) : 0,
+				targetFps: _pacerTargetFps > 0 ? round1(_pacerTargetFps) : 0,
+				skipsTotal: Math.round(_counterTotal[COUNTER.PACER_SKIPS])
+			},
 			heapMB: memory ? Math.round(memory.usedJSHeapSize / 1048576) : null,
 			loaf: {
 				total: _loafTotal,
@@ -1588,6 +1673,11 @@ class PerfProbe {
 		lines.push(
 			`Hitches (>50ms): ${stats.hitches}  |  Slow (>33ms): ${stats.slowFrames}  |  Vertices/frame: ${stats.verticesPerFrame}  |  Heap: ${stats.heapMB !== null ? stats.heapMB + ' MB' : 'n/a'}`
 		);
+		if (stats.pacer.frameLimit > 0 || stats.pacer.displayHz > 0) {
+			lines.push(
+				`Pacer: cap=${stats.pacer.frameLimit || 'off'}  displayHz=${stats.pacer.displayHz || 'unknown'}  targetFps=${stats.pacer.targetFps || 'uncapped'}  skips=${stats.pacer.skipsTotal}`
+			);
+		}
 		lines.push(fmtSummary('frameMs:', stats.frameMs));
 		lines.push(fmtSummary('workMs:', stats.workMs));
 		lines.push(fmtSummary('outsideMs:', stats.outsideMs));

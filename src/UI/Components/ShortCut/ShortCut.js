@@ -14,6 +14,7 @@ import SkillInfo from 'DB/Skills/SkillInfo.js';
 import SkillId from 'DB/Skills/SkillConst.js';
 import Client from 'Core/Client.js';
 import Preferences from 'Core/Preferences.js';
+import PerfProbe from 'Core/PerfProbe.js';
 import Session from 'Engine/SessionStorage.js';
 import Renderer from 'Renderer/Renderer.js';
 import Mouse from 'Controls/MouseEventHandler.js';
@@ -37,6 +38,7 @@ import cssText from './ShortCut.css?raw';
  * Create Component
  */
 const ShortCut = new GUIComponent('ShortCut', cssText);
+ShortCut.hasScrollbars = false;
 ShortCut.render = () => htmlText;
 
 /**
@@ -63,9 +65,10 @@ function getRowCount() {
 let _lastServerHotkeys = null;
 
 /**
- * Cache for active animation frames
+ * Cooldown animation slots and single shared rAF handle
  */
-const _activeAnimations = new Map();
+const _cooldownSlots = new Map();
+let _cooldownRaf = 0;
 
 /**
  * @var {Preference} structure to save informations about shortcut
@@ -198,10 +201,11 @@ ShortCut.onRemove = function onRemove() {
 	}
 
 	// Cancels all active animation loops defensively to prevent leaks in unattached elements
-	for (const [index, animationId] of _activeAnimations.entries()) {
-		cancelAnimationFrame(animationId);
+	if (_cooldownRaf) {
+		cancelAnimationFrame(_cooldownRaf);
+		_cooldownRaf = 0;
 	}
-	_activeAnimations.clear();
+	_cooldownSlots.clear();
 
 	// Save preferences
 	_preferences.y = parseInt(this._host.style.top, 10);
@@ -220,10 +224,11 @@ ShortCut.onRemove = function onRemove() {
  */
 ShortCut.clean = function clean() {
 	// Cancels all active animation loops immediately to prevent post-logout TypeError
-	for (const [index, animationId] of _activeAnimations.entries()) {
-		cancelAnimationFrame(animationId);
+	if (_cooldownRaf) {
+		cancelAnimationFrame(_cooldownRaf);
+		_cooldownRaf = 0;
 	}
-	_activeAnimations.clear();
+	_cooldownSlots.clear();
 
 	_list.length = 0;
 	_rowCount = 0;
@@ -682,6 +687,44 @@ ShortCut.addElement = function addElement(index, isSkill, ID, count) {
 	});
 };
 
+function stepCooldowns() {
+	_cooldownRaf = 0;
+	const perfOn = PerfProbe.enabled;
+	const cdT0 = perfOn ? performance.now() : 0;
+	const now = Renderer.tick;
+
+	for (const [index, slot] of _cooldownSlots) {
+		if (!_list || !_list[index]) {
+			slot.overlay.remove();
+			_cooldownSlots.delete(index);
+			continue;
+		}
+
+		const remaining = _list[index].Delay - now;
+		if (remaining <= 0 || !_list[index].Delay) {
+			slot.overlay.remove();
+			_list[index].Delay = 0;
+			_cooldownSlots.delete(index);
+			continue;
+		}
+
+		const percentage = remaining / slot.delay;
+		const degrees = (1 - percentage) * 360;
+		const step = Math.round(degrees * 0.5) * 2;
+		if (step !== slot.lastStep) {
+			slot.lastStep = step;
+			slot.overlay.style.background = `conic-gradient(transparent 0deg, transparent ${step}deg, rgba(0,0,0,0.75) ${step}deg)`;
+		}
+	}
+
+	if (_cooldownSlots.size > 0) {
+		_cooldownRaf = requestAnimationFrame(stepCooldowns);
+	}
+	if (perfOn) {
+		PerfProbe.endPhase(PerfProbe.PHASE.UI_COOLDOWN_RAF, cdT0);
+	}
+}
+
 /**
  * Displays the cooldown overlay on an icon
  *
@@ -697,10 +740,7 @@ function setDelayOnIndex(index, delay) {
 	// Clear existing cooldown overlay when server sends delay <= 0 (e.g. cooldown reset)
 	if (!delay || delay <= 0) {
 		_list[index].Delay = 0;
-		if (_activeAnimations.has(index)) {
-			cancelAnimationFrame(_activeAnimations.get(index));
-			_activeAnimations.delete(index);
-		}
+		_cooldownSlots.delete(index);
 		const root = ShortCut.getRoot();
 		const ui = root && root.querySelector(`.container[data-index="${index}"]`);
 		const existing = ui && ui.querySelector('.cooldown-overlay');
@@ -735,46 +775,10 @@ function setDelayOnIndex(index, delay) {
 		}
 	}
 
-	// Cancel any previous animation frame scheduled for the same index
-	if (_activeAnimations.has(index)) {
-		cancelAnimationFrame(_activeAnimations.get(index));
-		_activeAnimations.delete(index);
+	_cooldownSlots.set(index, { overlay, delay, lastStep: -1 });
+	if (!_cooldownRaf) {
+		_cooldownRaf = requestAnimationFrame(stepCooldowns);
 	}
-
-	function updateCooldown() {
-		// Safety check against post-destruction or logout leaks
-		if (!_list || !_list[index]) {
-			overlay.remove();
-			if (_activeAnimations.has(index)) {
-				cancelAnimationFrame(_activeAnimations.get(index));
-				_activeAnimations.delete(index);
-			}
-			return;
-		}
-
-		const now = Renderer.tick;
-		const remaining = _list[index].Delay - now;
-
-		if (remaining <= 0 || !_list[index].Delay) {
-			overlay.remove();
-			_list[index].Delay = 0;
-			if (_activeAnimations.has(index)) {
-				cancelAnimationFrame(_activeAnimations.get(index));
-				_activeAnimations.delete(index);
-			}
-			return;
-		}
-
-		const percentage = remaining / delay;
-		const degrees = (1 - percentage) * 360;
-		overlay.style.background = `conic-gradient(transparent 0deg, transparent ${degrees}deg, rgba(0,0,0,0.75) ${degrees}deg)`;
-
-		const animationId = requestAnimationFrame(updateCooldown);
-		_activeAnimations.set(index, animationId);
-	}
-
-	const animationId = requestAnimationFrame(updateCooldown);
-	_activeAnimations.set(index, animationId);
 }
 
 /**

@@ -971,7 +971,7 @@ Guild.show = function show() {
 
 	const membersContent = root.querySelector('.content.members');
 	if (membersContent && membersContent.style.display !== 'none') {
-		Renderer.render(renderMemberFaces);
+		Renderer.render(renderMemberFaces, 'Guild.renderMemberFaces');
 	}
 };
 
@@ -2267,7 +2267,7 @@ function onChangeTab(event) {
 	updateInfoOptions(root);
 
 	if (targetClass === 'members') {
-		Renderer.render(renderMemberFaces);
+		Renderer.render(renderMemberFaces, 'Guild.renderMemberFaces');
 	} else {
 		Renderer.stop(renderMemberFaces);
 	}

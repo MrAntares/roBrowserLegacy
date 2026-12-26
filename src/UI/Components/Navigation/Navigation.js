@@ -1968,7 +1968,7 @@ Navigation.onAppend = function onAppend() {
 	applyLayout();
 	clampWindowPosition();
 
-	Renderer.render(this.renderCanvas.bind(this));
+	Renderer.render(this.renderCanvas.bind(this), 'Navigation.renderCanvas');
 	initializePathFindingWorker();
 
 	const mapName = getCurrentMap();

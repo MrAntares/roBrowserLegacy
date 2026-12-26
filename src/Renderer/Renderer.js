@@ -30,6 +30,7 @@ import SpriteBatch from 'Renderer/SpriteBatch.js';
 import EffectManager from 'Renderer/EffectManager.js';
 import Sky from 'Renderer/Effects/Sky.js';
 import CloudWeatherEffect from 'Renderer/Effects/CloudWeatherEffect.js';
+import Damage from 'Renderer/Effects/Damage.js';
 import EntityComposer from 'Renderer/Entity/EntityComposer.js';
 import FramePacer from 'Renderer/FramePacer.js';
 
@@ -260,6 +261,7 @@ class Renderer {
 		EffectManager.reset(gl);
 		Sky.reset(gl);
 		CloudWeatherEffect.reset(gl);
+		Damage.reset(gl);
 
 		// Trigger resize to reset viewport and framebuffers
 		this.resize();
@@ -397,6 +399,11 @@ class Renderer {
 			if (next < 0) {
 				if (PerfProbe.enabled) {
 					PerfProbe.inc(PerfProbe.COUNTER.PACER_SKIPS);
+					PerfProbe.setPacerState(
+						this.frameLimit,
+						FramePacer.refreshInterval(),
+						FramePacer.targetRate(this.frameLimit)
+					);
 				}
 				// Not enough time elapsed for next allowed frame — schedule next rAF and exit
 				this.updateId = _requestAnimationFrame(this._renderBound);
@@ -410,6 +417,11 @@ class Renderer {
 		}
 
 		if (PerfProbe.enabled) {
+			PerfProbe.setPacerState(
+				this.frameLimit,
+				FramePacer.refreshInterval(),
+				FramePacer.targetRate(this.frameLimit)
+			);
 			PerfProbe.frameStart(now);
 		}
 
@@ -470,7 +482,7 @@ class Renderer {
 			}
 			if (perfOn) {
 				const cbMs = performance.now() - cbT0;
-				const cbName = cb.name || 'anonymous';
+				const cbName = cb._perfName || cb.name || 'anonymous';
 				PerfProbe.addCallbackTime(cbName, cbMs);
 				PerfProbe.addPhase(
 					cbName === 'onRender' ? PerfProbe.PHASE.MAP_RENDER : PerfProbe.PHASE.UI_CALLBACKS,
@@ -497,8 +509,14 @@ class Renderer {
 
 	/**
 	 * Start rendering
+	 *
+	 * @param {function} [fn]
+	 * @param {string} [name] optional label for PerfProbe.callbacks()
 	 */
-	static render(fn) {
+	static render(fn, name) {
+		if (fn && typeof name === 'string' && name) {
+			fn._perfName = name;
+		}
 		if (fn && !this.renderCallbacks.includes(fn)) {
 			this.renderCallbacks.push(fn);
 		}

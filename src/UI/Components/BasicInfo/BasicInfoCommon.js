@@ -66,6 +66,7 @@ export function createBasicInfo(config) {
 	} = config;
 
 	const Component = new GUIComponent(name, cssText);
+	Component.hasScrollbars = false;
 
 	/**
 	 * Stored data

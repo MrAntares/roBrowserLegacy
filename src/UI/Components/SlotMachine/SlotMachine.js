@@ -75,7 +75,7 @@ SlotMachine.init = function init() {
 		SlotMachine._sprite = spr;
 		SlotMachine._action = act;
 		if (this._host.parentNode) {
-			Renderer.render(rendering);
+			Renderer.render(rendering, 'SlotMachine.render');
 		}
 	});
 
@@ -100,7 +100,7 @@ SlotMachine.onAppend = function onAppend() {
 	this._host.style.left = `${Math.floor(Renderer.width / 2) - WIDTH / 2}px`;
 
 	if (SlotMachine._sprite && SlotMachine._action) {
-		Renderer.render(rendering);
+		Renderer.render(rendering, 'SlotMachine.render');
 	}
 };
 

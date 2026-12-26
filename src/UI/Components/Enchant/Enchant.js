@@ -463,7 +463,7 @@ function ensureEffectRenderActive() {
 	if (EnchantEffectState.renderActive) {
 		return;
 	}
-	Renderer.render(EnchantEffectState.renderCallback);
+	Renderer.render(EnchantEffectState.renderCallback, 'Enchant.render');
 	EnchantEffectState.renderActive = true;
 }
 

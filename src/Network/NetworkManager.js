@@ -11,6 +11,7 @@
 
 // Load dependencies
 import Configs from 'Core/Configs.js';
+import PerfProbe from 'Core/PerfProbe.js';
 import BinaryReader from 'Utils/BinaryReader.js';
 import PACKETVER from './PacketVerManager.js';
 import PacketVersions from './PacketVersions.js';
@@ -134,10 +135,20 @@ function _processLogEntry(entry) {
 }
 
 function _runLogDrain(deadline) {
+	const perfOn = PerfProbe.enabled;
+	const drainT0 = perfOn ? performance.now() : 0;
+	let drained = 0;
+
 	while (_logHead !== _logTail && (deadline.timeRemaining() > 0 || deadline.didTimeout)) {
 		const entry = _logPool[_logHead & LOG_QUEUE_MASK];
 		_logHead++;
 		_processLogEntry(entry);
+		drained++;
+	}
+
+	if (perfOn && drained > 0) {
+		PerfProbe.endPhase(PerfProbe.PHASE.NET_LOG_DRAIN, drainT0);
+		PerfProbe.inc(PerfProbe.COUNTER.NET_LOGS_DRAINED, drained);
 	}
 
 	if (_logHead !== _logTail) {
@@ -189,6 +200,7 @@ let _onDisconnect = null;
  * @const {boolean}
  */
 const packetDump = Configs.get('packetDump', false);
+const packetLog = packetDump || Configs.get('packetLog', false);
 
 /**
  * Packets definition
@@ -256,6 +268,8 @@ function connect(host, port, callback, isZone) {
  * @param Packet
  */
 function sendPacket(Packet) {
+	const perfOn = PerfProbe.enabled;
+	const sendT0 = perfOn ? performance.now() : 0;
 	const pkt = Packet.build();
 
 	if (packetDump) {
@@ -272,7 +286,9 @@ function sendPacket(Packet) {
 		);
 	}
 
-	console.log('%c[Network] Send:', 'color:#007070', Packet);
+	if (packetLog) {
+		console.log('%c[Network] Send:', 'color:#007070', Packet);
+	}
 
 	// Encrypt packet
 	if (_socket && _socket.isZone) {
@@ -280,6 +296,12 @@ function sendPacket(Packet) {
 	}
 
 	send(pkt.buffer);
+
+	if (perfOn) {
+		PerfProbe.endPhase(PerfProbe.PHASE.NET_SEND, sendT0);
+		PerfProbe.inc(PerfProbe.COUNTER.NET_SENT_PACKETS);
+		PerfProbe.inc(PerfProbe.COUNTER.NET_SENT_BYTES, pkt.buffer.byteLength);
+	}
 }
 
 /**
@@ -430,8 +452,14 @@ function _ringReadUShort(logPos) {
  * @param {ArrayBuffer|Uint8Array} buf
  */
 function receive(buf) {
+	const perfOn = PerfProbe.enabled;
+	const netT0 = perfOn ? performance.now() : 0;
 	const incoming = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
 	const inLen = incoming.length;
+
+	if (perfOn) {
+		PerfProbe.inc(PerfProbe.COUNTER.NET_BYTES, inLen);
+	}
 
 	// ── Grow ring if incoming data would overflow ──────────────────────────
 	const pending = _ring_tail - _ring_head;
@@ -513,6 +541,7 @@ function receive(buf) {
 
 		if (Packets.list[id]) {
 			packet = Packets.list[id];
+			const pktT0 = perfOn ? performance.now() : 0;
 
 			// Reset the singleton reader to point at this packet's bytes.
 			// fp.offset is 0; Struct constructors receive (fp, endOffset).
@@ -523,23 +552,25 @@ function receive(buf) {
 			// at original lines 308-313: reuse causes residual-state bugs).
 			packet.instance = new packet.Struct(_fp, length);
 
-			// Grab the slot BEFORE bumping tail. If the queue is full, this slot is the
-			// oldest unprocessed entry (tail & mask === head & mask), so overwriting it
-			// here IS the "drop oldest" — the head bump below just skips past it.
-			const entry = _logPool[_logTail & LOG_QUEUE_MASK];
-			_logTail++;
-			if (_logTail - _logHead > LOG_QUEUE_SIZE) {
-				_logHead = _logTail - LOG_QUEUE_SIZE; // Drop oldest if buffer overflows
-			}
-			entry.type = LOG_ENTRY_KNOWN;
-			entry.pktId = id;
-			entry.pktName = packet.name;
-			entry.pktLen = length;
-			entry.dumpBytes = packetDump ? pktBytes.slice() : null;
-			entry.instance = packet.instance;
-			entry.hasCallback = !!packet.callback;
+			if (packetLog) {
+				// Grab the slot BEFORE bumping tail. If the queue is full, this slot is the
+				// oldest unprocessed entry (tail & mask === head & mask), so overwriting it
+				// here IS the "drop oldest" — the head bump below just skips past it.
+				const entry = _logPool[_logTail & LOG_QUEUE_MASK];
+				_logTail++;
+				if (_logTail - _logHead > LOG_QUEUE_SIZE) {
+					_logHead = _logTail - LOG_QUEUE_SIZE; // Drop oldest if buffer overflows
+				}
+				entry.type = LOG_ENTRY_KNOWN;
+				entry.pktId = id;
+				entry.pktName = packet.name;
+				entry.pktLen = length;
+				entry.dumpBytes = packetDump ? pktBytes.slice() : null;
+				entry.instance = packet.instance;
+				entry.hasCallback = !!packet.callback;
 
-			_flushLogs();
+				_flushLogs();
+			}
 
 			// Call controller. A throwing handler must not stop the loop: the packets after it in this
 			// chunk would wait for the next socket message (a servant weapon count's error held a
@@ -551,7 +582,15 @@ function receive(buf) {
 					console.error(`[Network] ${packet.name} handler failed:`, error);
 				}
 			}
+
+			if (perfOn) {
+				PerfProbe.addPacketTime(packet.name, performance.now() - pktT0, length);
+				PerfProbe.inc(PerfProbe.COUNTER.NET_PACKETS);
+			}
 		} else {
+			if (perfOn) {
+				PerfProbe.inc(PerfProbe.COUNTER.NET_UNKNOWN_PACKETS);
+			}
 			// Grab the slot BEFORE bumping tail. If the queue is full, this slot is the
 			// oldest unprocessed entry (tail & mask === head & mask), so overwriting it
 			// here IS the "drop oldest" — the head bump below just skips past it.
@@ -576,6 +615,10 @@ function receive(buf) {
 	if (_ring_head === _ring_tail) {
 		_ring_head = 0;
 		_ring_tail = 0;
+	}
+
+	if (perfOn) {
+		PerfProbe.endPhase(PerfProbe.PHASE.NET_RECEIVE, netT0);
 	}
 }
 

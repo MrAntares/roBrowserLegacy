@@ -867,6 +867,18 @@ class SpriteRenderer {
 	 * @param {boolean} use disableDepthCorrection enable.
 	 * @param {function} execute function with this parameters before restore gl state.
 	 */
+	/**
+	 * Update cached depth test and depth write mask when GL context is bound.
+	 *
+	 * @param {boolean} depthTest
+	 * @param {boolean} depthMask
+	 */
+	static setDepthState(depthTest, depthMask) {
+		if (_gl) {
+			setDepth(depthTest, depthMask);
+		}
+	}
+
 	static runWithDepth(depthTest, depthMask, depthCorrection, fn) {
 		if (!_gl) {
 			fn();

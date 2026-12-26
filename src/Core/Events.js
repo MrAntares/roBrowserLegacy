@@ -137,7 +137,15 @@ class Events {
 	 * @param {number} scene tick
 	 */
 	static processScene(tick) {
-		drainDueEvents(_sceneEvents, tick);
+		const ran = drainDueEvents(_sceneEvents, tick);
+
+		if (PerfProbe.enabled) {
+			if (ran) {
+				PerfProbe.inc(PerfProbe.COUNTER.EVENTS_RUN, ran);
+			}
+			PerfProbe.inc(PerfProbe.COUNTER.EVENTS_PENDING, _sceneEvents.length);
+		}
+
 		_sceneTick = tick;
 	}
 

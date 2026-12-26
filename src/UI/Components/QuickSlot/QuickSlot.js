@@ -14,6 +14,7 @@ import DB from 'DB/DBManager.js';
 import SkillInfo from 'DB/Skills/SkillInfo.js';
 import Client from 'Core/Client.js';
 import Preferences from 'Core/Preferences.js';
+import PerfProbe from 'Core/PerfProbe.js';
 import Renderer from 'Renderer/Renderer.js';
 import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
@@ -52,6 +53,7 @@ const MSI = {
 
 const QuickSlot = new GUIComponent('QuickSlot', cssText);
 
+QuickSlot.hasScrollbars = false;
 QuickSlot.render = () => htmlText;
 
 /** @var {Array<object>} the two slots, as the server keeps them: {isSkill, ID, count} */
@@ -60,8 +62,14 @@ const _entries = [];
 /** @var {Array<number>} when each slot's cooldown ends (Renderer.tick) */
 const _delays = [0, 0];
 
-/** @var {Array<number>} the cooldown animation of each slot */
-const _animations = [0, 0];
+/** @var {Array<number>} total duration of each active cooldown */
+const _durations = [0, 0];
+
+/** @var {Array<number>} last rendered quantized angle for each slot */
+const _lastSteps = [-1, -1];
+
+/** @var {number} shared rAF handle for QuickSlot cooldown overlays */
+let _cooldownRaf = 0;
 
 /** @var {boolean} the skill bar is on screen */
 let _shortCutShown = true;
@@ -172,9 +180,12 @@ QuickSlot.onRemove = function onRemove() {
 QuickSlot.clean = function clean() {
 	clearEntries();
 	_available = false;
+	cancelAnimationFrame(_cooldownRaf);
+	_cooldownRaf = 0;
 	for (let i = 0; i < SLOTS; ++i) {
-		cancelAnimationFrame(_animations[i]);
 		_delays[i] = 0;
+		_durations[i] = 0;
+		_lastSteps[i] = -1;
 	}
 	if (this.__loaded) {
 		this.refresh();
@@ -522,6 +533,53 @@ function showTooltip(index) {
 	showButtonTooltip(text, rect.left + slotX(index) - 1, rect.top - 17);
 }
 
+function stepCooldowns() {
+	_cooldownRaf = 0;
+	const perfOn = PerfProbe.enabled;
+	const cdT0 = perfOn ? performance.now() : 0;
+	const root = QuickSlot.__loaded ? QuickSlot.getRoot() : null;
+	if (!root) {
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.UI_COOLDOWN_RAF, cdT0);
+		}
+		return;
+	}
+	const overlays = root.querySelectorAll('.slot .cooldown');
+	const now = Renderer.tick;
+	let anyActive = false;
+
+	for (let i = 0; i < SLOTS; ++i) {
+		if (!_delays[i]) {
+			continue;
+		}
+		const overlay = overlays[i];
+		const remaining = _delays[i] - now;
+		if (!overlay || remaining <= 0) {
+			_delays[i] = 0;
+			_durations[i] = 0;
+			_lastSteps[i] = -1;
+			if (overlay) {
+				overlay.style.background = '';
+			}
+			continue;
+		}
+		anyActive = true;
+		const degrees = (1 - remaining / _durations[i]) * 360;
+		const step = Math.round(degrees * 0.5) * 2;
+		if (step !== _lastSteps[i]) {
+			_lastSteps[i] = step;
+			overlay.style.background = `conic-gradient(transparent 0deg, transparent ${step}deg, rgba(0,0,0,0.75) ${step}deg)`;
+		}
+	}
+
+	if (anyActive) {
+		_cooldownRaf = requestAnimationFrame(stepCooldowns);
+	}
+	if (perfOn) {
+		PerfProbe.endPhase(PerfProbe.PHASE.UI_COOLDOWN_RAF, cdT0);
+	}
+}
+
 /**
  * The cooldown drawn over a slot
  *
@@ -532,8 +590,9 @@ function setDelay(index, delay) {
 	const root = QuickSlot.__loaded ? QuickSlot.getRoot() : null;
 	const overlay = root ? root.querySelectorAll('.slot .cooldown')[index] : null;
 	if (!delay || delay <= 0) {
-		cancelAnimationFrame(_animations[index]);
 		_delays[index] = 0;
+		_durations[index] = 0;
+		_lastSteps[index] = -1;
 		if (overlay) {
 			overlay.style.background = '';
 		}
@@ -544,24 +603,13 @@ function setDelay(index, delay) {
 	if (_delays[index] >= end) {
 		return;
 	}
-	cancelAnimationFrame(_animations[index]);
 	_delays[index] = end;
+	_durations[index] = delay;
+	_lastSteps[index] = -1;
 
-	const step = () => {
-		const remaining = _delays[index] - Renderer.tick;
-		if (!overlay) {
-			return;
-		}
-		if (remaining <= 0) {
-			_delays[index] = 0;
-			overlay.style.background = '';
-			return;
-		}
-		const degrees = (1 - remaining / delay) * 360;
-		overlay.style.background = `conic-gradient(transparent 0deg, transparent ${degrees}deg, rgba(0,0,0,0.75) ${degrees}deg)`;
-		_animations[index] = requestAnimationFrame(step);
-	};
-	_animations[index] = requestAnimationFrame(step);
+	if (!_cooldownRaf) {
+		_cooldownRaf = requestAnimationFrame(stepCooldowns);
+	}
 }
 
 export default UIManager.addComponent(QuickSlot);

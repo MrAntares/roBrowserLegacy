@@ -10,6 +10,7 @@
 
 import Renderer from 'Renderer/Renderer.js';
 import Camera from 'Renderer/Camera.js';
+import PerfProbe from 'Core/PerfProbe.js';
 import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import htmlText from './ViewCameraInfo.html?raw';
@@ -21,6 +22,7 @@ const HEIGHT = 100;
 
 const ViewCameraInfo = new GUIComponent('ViewCameraInfo', cssText);
 
+ViewCameraInfo.hasScrollbars = false;
 ViewCameraInfo.render = () => htmlText;
 
 // The map gets the mouse through it
@@ -44,6 +46,8 @@ function place() {
 }
 
 function paint() {
+	const perfOn = PerfProbe.enabled;
+	const fxT0 = perfOn ? performance.now() : 0;
 	const root = ViewCameraInfo.getRoot();
 	const lines = cameraLines(Camera.getClientView());
 	['range', 'rotation', 'latitude'].forEach((name, i) => {
@@ -53,6 +57,9 @@ function paint() {
 		}
 	});
 	_frame = requestAnimationFrame(paint);
+	if (perfOn) {
+		PerfProbe.endPhase(PerfProbe.PHASE.UI_EFFECTS_RAF, fxT0);
+	}
 }
 
 ViewCameraInfo.onAppend = function onAppend() {

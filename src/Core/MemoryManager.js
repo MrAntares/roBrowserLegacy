@@ -210,6 +210,8 @@ class MemoryManager {
 	 * @param {RegExp} [regex] - Optional pattern to match filenames. If omitted, all complete items are removed.
 	 */
 	static forceClean = async (gl, regex) => {
+		const perfOn = PerfProbe.enabled;
+		const perfT0 = perfOn ? performance.now() : 0;
 		const keys = Object.keys(_memory);
 		const removed = [];
 
@@ -220,6 +222,13 @@ class MemoryManager {
 				removed.push(key);
 			}
 		});
+
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.MEM_FORCE_CLEAN, perfT0);
+			if (removed.length) {
+				PerfProbe.inc(PerfProbe.COUNTER.MEM_REMOVED, removed.length);
+			}
+		}
 
 		if (removed.length) {
 			console.log('%c[MemoryManager] - Removed ' + removed.length + ' elements from memory.', 'color:#d35111', {

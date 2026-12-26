@@ -10,6 +10,7 @@
 
 import Client from 'Core/Client.js';
 import MemoryManager from 'Core/MemoryManager.js';
+import PerfProbe from 'Core/PerfProbe.js';
 import Graphics from 'Preferences/Graphics.js';
 import Sprite from 'Loaders/Sprite.js';
 import Action from 'Loaders/Action.js';
@@ -472,8 +473,13 @@ function bindMouseEvents() {
  * Keep the cursor animated while the scene render loop is stopped (login, server list)
  */
 function renderLoop() {
+	const perfOn = PerfProbe.enabled;
+	const curT0 = perfOn ? performance.now() : 0;
 	Cursor.render(Date.now());
 	_loopId = requestAnimationFrame(renderLoop);
+	if (perfOn) {
+		PerfProbe.endPhase(PerfProbe.PHASE.CURSOR_STANDALONE, curT0);
+	}
 }
 
 /**

@@ -14,6 +14,7 @@
 import DB from 'DB/DBManager.js';
 import Client from 'Core/Client.js';
 import Preferences from 'Core/Preferences.js';
+import PerfProbe from 'Core/PerfProbe.js';
 import Renderer from 'Renderer/Renderer.js';
 import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
@@ -695,6 +696,8 @@ function buildAnimations() {
  * moving animations update
  */
 function processEffects() {
+	const perfOn = PerfProbe.enabled;
+	const fxT0 = perfOn ? performance.now() : 0;
 	const now = performance.now();
 
 	// a dot more each 300ms; when all are shown, none
@@ -737,6 +740,9 @@ function processEffects() {
 
 	drawEffects();
 	_frame = requestAnimationFrame(processEffects);
+	if (perfOn) {
+		PerfProbe.endPhase(PerfProbe.PHASE.UI_EFFECTS_RAF, fxT0);
+	}
 }
 
 /**

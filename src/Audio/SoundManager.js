@@ -16,6 +16,7 @@
 import Client from 'Core/Client.js';
 import Preferences from 'Preferences/Audio.js';
 import Memory from 'Core/MemoryManager.js';
+import PerfProbe from 'Core/PerfProbe.js';
 import glMatrix from 'Utils/gl-matrix.js';
 import Session from 'Engine/SessionStorage.js';
 
@@ -82,7 +83,12 @@ function getBuffer(filename) {
 					fetch(url)
 						.then(response => response.arrayBuffer())
 						.then(data => new Promise((ok, fail) => context.decodeAudioData(data, ok, fail)))
-						.then(resolve)
+						.then(buf => {
+							if (PerfProbe.enabled && buf) {
+								PerfProbe.inc(PerfProbe.COUNTER.AUDIO_DECODES);
+							}
+							resolve(buf);
+						})
 						.catch(err => {
 							console.warn('Failed to load sound:', filename, err);
 							resolve(null);
@@ -156,6 +162,9 @@ class SoundManager {
 				return;
 			}
 
+			const perfOn = PerfProbe.enabled;
+			const audioT0 = perfOn ? performance.now() : 0;
+
 			const source = context.createBufferSource();
 			const gain = context.createGain();
 			source.buffer = buffer;
@@ -178,6 +187,11 @@ class SoundManager {
 			entry.instances.push(instance);
 			entry.lastTick = Date.now();
 			source.start();
+
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.AUDIO_PLAY, audioT0);
+				PerfProbe.inc(PerfProbe.COUNTER.AUDIO_PLAYS);
+			}
 		});
 	}
 

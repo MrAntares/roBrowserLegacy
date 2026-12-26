@@ -195,9 +195,10 @@ import { StatusChangeMethods } from '../Status/StatusChangeEffects.js';
 import { SkillMessageMethods } from '../Skill/SkillMessage.js';
 import Camera from 'Renderer/Camera.js';
 import DB from 'DB/DBManager.js';
+import PerfProbe from 'Core/PerfProbe.js';
 import StatusConst from 'DB/Status/StatusState.js';
-import Damage from 'Renderer/Effects/Damage.js';
 import Renderer from 'Renderer/Renderer.js';
+import Damage from 'Renderer/Effects/Damage.js';
 import { skillClassPose } from 'DB/Skills/StatePose.js';
 
 /** ST_NATURE_PROTECTION, the tree */
@@ -957,6 +958,8 @@ export default class RagEffectRenderer {
 		if (tick < this.startTick) {
 			return;
 		}
+		const perfOn = PerfProbe.enabled;
+		const ragT0 = perfOn ? performance.now() : 0;
 		const due = Math.min(Math.floor((tick - this.startTick) / RAG_TICK_MS) + 1, this.ticks + MAX_CATCH_UP);
 		if (due - this.ticks >= MAX_CATCH_UP) {
 			// a long stall (hidden tab): no catching up on what nobody saw, or the backlog would play back
@@ -994,6 +997,10 @@ export default class RagEffectRenderer {
 			if (!_failed.has(this.effect.state.type)) {
 				_failed.add(this.effect.state.type);
 				console.warn(`[RagEffect] effect ${this.effect.state.type} stopped:`, error);
+			}
+		} finally {
+			if (perfOn) {
+				PerfProbe.addEffectTime('Rag:' + this.effectId, performance.now() - ragT0, 1, 1);
 			}
 		}
 	}

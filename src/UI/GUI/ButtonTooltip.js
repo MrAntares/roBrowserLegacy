@@ -12,6 +12,7 @@
  */
 
 import KEYS from 'Controls/KeyEventHandler.js';
+import PerfProbe from 'Core/PerfProbe.js';
 import ShortCutControls from 'Preferences/ShortCutControls.js';
 import UIVersionManager from 'UI/UIVersionManager.js';
 
@@ -94,11 +95,19 @@ function watchOwner() {
 	if (!_owner) {
 		return;
 	}
+	const perfOn = PerfProbe.enabled;
+	const tipT0 = perfOn ? performance.now() : 0;
 	if (!_owner.isConnected || _owner.getClientRects().length === 0) {
 		hideButtonTooltip();
+		if (perfOn) {
+			PerfProbe.endPhase(PerfProbe.PHASE.UI_TOOLTIP_RAF, tipT0);
+		}
 		return;
 	}
 	requestAnimationFrame(watchOwner);
+	if (perfOn) {
+		PerfProbe.endPhase(PerfProbe.PHASE.UI_TOOLTIP_RAF, tipT0);
+	}
 }
 
 /**

@@ -166,7 +166,7 @@ Sense.setWindow = function setWindow(pkt) {
 
 	this._host.style.display = '';
 
-	Renderer.render(render);
+	Renderer.render(render, 'Sense.render');
 };
 
 /**

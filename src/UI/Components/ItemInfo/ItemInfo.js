@@ -768,7 +768,7 @@ function eventsBooks() {
 					MakeReadBook.highlighter();
 				});
 			}
-			Renderer.render(rendering);
+			Renderer.render(rendering, 'ItemInfo.render');
 		}
 	);
 }

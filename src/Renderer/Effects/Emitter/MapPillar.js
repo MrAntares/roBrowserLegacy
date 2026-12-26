@@ -66,14 +66,31 @@ function cosine(degrees) {
 	return rt.g_angleTables[1508 + degrees];
 }
 
-/** a triangle's corner, projected */
-function corner(point, view, color, u, v) {
-	const vertex = makeStruct('RenderVertex', { specular: 0xff000000 });
-	rt.g_renderer.Project(point, view, vertex);
+const _out = { index: 0, color: 0, destinationBlend: 0, view: null };
+const _prevEdge = { foot: vec3(), head: vec3() };
+const _currEdge = { foot: vec3(), head: vec3() };
+const _projPoint = vec3();
+const _triVerts0 = [
+	makeStruct('RenderVertex', { specular: 0xff000000 }),
+	makeStruct('RenderVertex', { specular: 0xff000000 }),
+	makeStruct('RenderVertex', { specular: 0xff000000 })
+];
+const _triVerts1 = [
+	makeStruct('RenderVertex', { specular: 0xff000000 }),
+	makeStruct('RenderVertex', { specular: 0xff000000 }),
+	makeStruct('RenderVertex', { specular: 0xff000000 })
+];
+
+/** a triangle's corner, projected into a reused vertex */
+function projectCorner(x, y, z, view, color, u, v, vertex) {
+	_projPoint.x = x;
+	_projPoint.y = y;
+	_projPoint.z = z;
+	rt.g_renderer.Project(_projPoint, view, vertex);
+	vertex.specular = 0xff000000;
 	vertex.diffuse = color;
 	vertex.u = u;
 	vertex.v = v;
-	return vertex;
 }
 
 /** the four rings */
@@ -144,30 +161,46 @@ export class PillarRings extends Primitive {
 		}
 		const view = cameraView().values;
 		const channels = this.state.master.state.colorChannels;
-		const [red, green, blue] = this.color.map((value, channel) =>
-			channels[channel] !== -1 ? toUint8(channels[channel]) : value
-		);
-		const color = (this.alpha * 0x1000000 + red * 0x10000 + green * 0x100 + blue) >>> 0;
-		const destinationBlend = (channels[3] === -1 ? DESTINATION_BLEND : channels[3]) >>> 0;
+		const red = channels[0] !== -1 ? toUint8(channels[0]) : this.color[0];
+		const green = channels[1] !== -1 ? toUint8(channels[1]) : this.color[1];
+		const blue = channels[2] !== -1 ? toUint8(channels[2]) : this.color[2];
+		_out.index = 0;
+		_out.color = (this.alpha * 0x1000000 + red * 0x10000 + green * 0x100 + blue) >>> 0;
+		_out.destinationBlend = (channels[3] === -1 ? DESTINATION_BLEND : channels[3]) >>> 0;
+		_out.view = view;
 		const position = this.render.position;
-		const at = point => vec3(f(point.x + position.x), f(point.y + position.y), f(point.z + position.z));
-		const out = { index: 0, color, destinationBlend, view };
+		const px = position.x;
+		const py = position.y;
+		const pz = position.z;
+		const outwardCoef = cosine(LEAN);
+		const upCoef = sine(LEAN);
 		for (const ring of this.rings) {
-			let previous = null;
+			let hasPrev = false;
+			const outward = f(outwardCoef * ring.height);
+			const up = f(upCoef * ring.height);
 			for (let edge = 0; edge <= PANELS; edge++) {
 				// the last edge closes the ring where it began
 				const angle = (edge * PANEL_DEGREES + ring.turn) % 360;
 				const cs = cosine(angle);
 				const sn = sine(angle);
-				const foot = vec3(f(cs * ring.distance), 0, f(sn * ring.distance));
-				const outward = f(cosine(LEAN) * ring.height);
-				const up = f(sine(LEAN) * ring.height);
-				const head = vec3(f(foot.x + f(cs * outward)), -up, f(foot.z + f(sn * outward)));
-				const current = { foot: at(foot), head: at(head) };
-				if (previous) {
-					this.panel(edge - 1, previous, current, out);
+				const fx = f(cs * ring.distance);
+				const fz = f(sn * ring.distance);
+				_currEdge.foot.x = f(fx + px);
+				_currEdge.foot.y = py;
+				_currEdge.foot.z = f(fz + pz);
+				_currEdge.head.x = f(f(fx + f(cs * outward)) + px);
+				_currEdge.head.y = f(-up + py);
+				_currEdge.head.z = f(f(fz + f(sn * outward)) + pz);
+				if (hasPrev) {
+					this.panel(edge - 1, _prevEdge, _currEdge, _out);
 				}
-				previous = current;
+				_prevEdge.foot.x = _currEdge.foot.x;
+				_prevEdge.foot.y = _currEdge.foot.y;
+				_prevEdge.foot.z = _currEdge.foot.z;
+				_prevEdge.head.x = _currEdge.head.x;
+				_prevEdge.head.y = _currEdge.head.y;
+				_prevEdge.head.z = _currEdge.head.z;
+				hasPrev = true;
 			}
 		}
 	}
@@ -176,22 +209,18 @@ export class PillarRings extends Primitive {
 	panel(part, from, to, out) {
 		const left = f(part / PANELS_TEXTURE);
 		const right = f((part + 1) / PANELS_TEXTURE);
-		this.submit(
-			[
-				corner(from.foot, out.view, out.color, left, BOTTOM_V),
-				corner(to.foot, out.view, out.color, right, BOTTOM_V),
-				corner(to.head, out.view, out.color, right, 0)
-			],
-			out
-		);
-		this.submit(
-			[
-				corner(from.head, out.view, out.color, left, 0),
-				corner(to.head, out.view, out.color, right, 0),
-				corner(from.foot, out.view, out.color, left, BOTTOM_V)
-			],
-			out
-		);
+		const view = out.view;
+		const color = out.color;
+
+		projectCorner(from.foot.x, from.foot.y, from.foot.z, view, color, left, BOTTOM_V, _triVerts0[0]);
+		projectCorner(to.foot.x, to.foot.y, to.foot.z, view, color, right, BOTTOM_V, _triVerts0[1]);
+		projectCorner(to.head.x, to.head.y, to.head.z, view, color, right, 0, _triVerts0[2]);
+		this.submit(_triVerts0, out);
+
+		projectCorner(from.head.x, from.head.y, from.head.z, view, color, left, 0, _triVerts1[0]);
+		projectCorner(to.head.x, to.head.y, to.head.z, view, color, right, 0, _triVerts1[1]);
+		projectCorner(from.foot.x, from.foot.y, from.foot.z, view, color, left, BOTTOM_V, _triVerts1[2]);
+		this.submit(_triVerts1, out);
 	}
 
 	/** the client fills its triangles in turn, moving on only past one it submits */

@@ -11,6 +11,7 @@
 import Texture from 'Utils/Texture.js';
 import DB from 'DB/DBManager.js';
 import Client from 'Core/Client.js';
+import PerfProbe from 'Core/PerfProbe.js';
 
 /**
  * ScrollBar Namespace
@@ -311,12 +312,17 @@ class ScrollBar {
 		 * so a 'scroll' listener calling this cannot trigger a re-entrant scroll.
 		 */
 		const updateThumb = () => {
+			const perfOn = PerfProbe.enabled;
+			const sbT0 = perfOn ? performance.now() : 0;
 			const h = element.clientHeight;
 			const sh = element.scrollHeight;
 
 			if (sh <= h) {
 				scrollbar.style.display = 'none';
 				element.style.paddingRight = `${element._roOriginalPaddingRight}px`;
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.UI_SCROLLBAR_POLL, sbT0);
+				}
 				return;
 			}
 
@@ -334,6 +340,9 @@ class ScrollBar {
 
 			const trackHeight = track.clientHeight;
 			if (trackHeight <= 0) {
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.UI_SCROLLBAR_POLL, sbT0);
+				}
 				return;
 			}
 
@@ -346,6 +355,9 @@ class ScrollBar {
 			const thumbTop = (st / maxScrollTop) * maxThumbTop;
 
 			thumb.style.top = `${thumbTop}px`;
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.UI_SCROLLBAR_POLL, sbT0);
+			}
 		};
 
 		let poller = null;

@@ -324,7 +324,7 @@ StylingShop.create = function create() {
 
 	_preview = createDisplay(_session);
 	showTab(TAB.BASE);
-	Renderer.render(renderDisplays);
+	Renderer.render(renderDisplays, 'StylingShop.renderDisplays');
 };
 
 StylingShop.init = function init() {

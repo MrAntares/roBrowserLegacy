@@ -12,6 +12,7 @@ import DB from 'DB/DBManager.js';
 import Renderer from 'Renderer/Renderer.js';
 import Client from 'Core/Client.js';
 import Events from 'Core/Events.js';
+import PerfProbe from 'Core/PerfProbe.js';
 import Preferences from 'Core/Preferences.js';
 import KEYS from 'Controls/KeyEventHandler.js';
 import Mouse from 'Controls/MouseEventHandler.js';
@@ -1404,6 +1405,8 @@ function flushMessageBuffer() {
 		return;
 	}
 
+	const perfOn = PerfProbe.enabled;
+	const chatT0 = perfOn ? performance.now() : 0;
 	const root = _root();
 	const messages = _messageBuffer.slice();
 	_messageBuffer = [];
@@ -1462,6 +1465,11 @@ function flushMessageBuffer() {
 			content.scrollTop = content.scrollHeight;
 		}
 	});
+
+	if (perfOn) {
+		PerfProbe.endPhase(PerfProbe.PHASE.UI_CHAT_FLUSH, chatT0);
+		PerfProbe.inc(PerfProbe.COUNTER.UI_CHAT_MSGS, messages.length);
+	}
 }
 
 function getColorForType(colorType) {

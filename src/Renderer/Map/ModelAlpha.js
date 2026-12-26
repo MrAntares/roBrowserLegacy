@@ -39,6 +39,13 @@ export function setAlphaTest(gl, uniform, ref, below, opaque) {
 	gl.uniform1i(uniform.uAlphaOpaque, opaque ? 1 : 0);
 }
 
+const _twoPass = [
+	{ depthWrite: () => true, ref: flag => (flag ? 1 : 240), below: false },
+	// a flagged placement has nothing under 1 left to draw
+	{ depthWrite: () => false, ref: flag => (flag ? 1 : 240), below: true, skip: flag => !!flag }
+];
+const _onePass = [{ depthWrite: flag => !!flag, ref: () => 1, below: false }];
+
 /**
  * The passes of the alpha queue
  *
@@ -47,15 +54,7 @@ export function setAlphaTest(gl, uniform, ref, below, opaque) {
  * each a function of the placement's flag
  */
 export function alphaPasses(twoPass) {
-	if (twoPass) {
-		const ref = flag => (flag ? 1 : 240);
-		return [
-			{ depthWrite: () => true, ref, below: false },
-			// a flagged placement has nothing under 1 left to draw
-			{ depthWrite: () => false, ref, below: true, skip: flag => !!flag }
-		];
-	}
-	return [{ depthWrite: flag => !!flag, ref: () => 1, below: false }];
+	return twoPass ? _twoPass : _onePass;
 }
 
 /**
@@ -122,26 +121,48 @@ export function drawSortedAlphaQueue(gl, twoPass, entries) {
 	}
 	sortFarToNear(entries);
 	gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-	for (const pass of alphaPasses(twoPass)) {
-		let owner = null;
-		for (const entry of entries) {
-			if (pass.skip && pass.skip(entry.flag)) {
-				continue;
-			}
-			if (entry.owner !== owner) {
-				if (owner) {
-					owner.end();
+	const passes = alphaPasses(twoPass);
+	SpriteRenderer.runWithDepth(true, true, true, () => {
+		for (let p = 0; p < passes.length; ++p) {
+			const pass = passes[p];
+			let owner = null;
+			let lastRef = NaN;
+			let lastBelow = null;
+			let lastDepthWrite = null;
+
+			for (let i = 0; i < entries.length; ++i) {
+				const entry = entries[i];
+				if (pass.skip && pass.skip(entry.flag)) {
+					continue;
 				}
-				owner = entry.owner;
-				owner.begin();
+				if (entry.owner !== owner) {
+					if (owner) {
+						owner.end();
+					}
+					owner = entry.owner;
+					owner.begin();
+					lastRef = NaN;
+					lastBelow = null;
+				}
+				const ref = pass.ref(entry.flag);
+				const below = pass.below;
+				if (ref !== lastRef || below !== lastBelow) {
+					lastRef = ref;
+					lastBelow = below;
+					setAlphaTest(gl, owner.uniform, ref, below, false);
+				}
+				const depthWrite = pass.depthWrite(entry.flag);
+				if (depthWrite !== lastDepthWrite) {
+					lastDepthWrite = depthWrite;
+					SpriteRenderer.setDepthState(true, depthWrite);
+				}
+				owner.draw(entry.part);
 			}
-			setAlphaTest(gl, owner.uniform, pass.ref(entry.flag), pass.below, false);
-			SpriteRenderer.runWithDepth(true, pass.depthWrite(entry.flag), true, () => owner.draw(entry.part));
+			if (owner) {
+				owner.end();
+			}
 		}
-		if (owner) {
-			owner.end();
-		}
-	}
+	});
 }
 
 export default {

@@ -8,6 +8,7 @@
 
 import Mouse from 'Controls/MouseEventHandler.js';
 import UIPreferences from 'Preferences/UI.js';
+import PerfProbe from 'Core/PerfProbe.js';
 import { getRenderer } from 'UI/GUI/GUIDeps.js';
 
 /**
@@ -148,12 +149,17 @@ export function attachDraggable(component, handle) {
 
 		// Drag loop
 		const dragging = () => {
+			const perfOn = PerfProbe.enabled;
+			const dragT0 = perfOn ? performance.now() : 0;
 			const mx = Mouse.screen.x;
 			const my = Mouse.screen.y;
 
 			// Skip frame if mouse hasn't moved
 			if (mx === lastMx && my === lastMy) {
 				drag = requestAnimationFrame(dragging);
+				if (perfOn) {
+					PerfProbe.endPhase(PerfProbe.PHASE.UI_DRAG_RAF, dragT0);
+				}
 				return;
 			}
 			lastMx = mx;
@@ -235,6 +241,9 @@ export function attachDraggable(component, handle) {
 			host.style.top = `${y_}px`;
 			host.style.opacity = currentOpacity;
 			drag = requestAnimationFrame(dragging);
+			if (perfOn) {
+				PerfProbe.endPhase(PerfProbe.PHASE.UI_DRAG_RAF, dragT0);
+			}
 		};
 		drag = requestAnimationFrame(dragging);
 	};
