@@ -2195,8 +2195,10 @@ function onEntityUseSkillToAttack(pkt) {
 
 			// An actor's AM_ATTACKED: the skill's damage handling as each hit lands
 			if (srcEntity && !clientHits && SkillActions.HANDLED.damage.includes(pkt.SKID)) {
+				const scheduleDamage = (callback, delay) =>
+					Session.isReplay ? Events.setSceneTimeout(callback, delay) : Events.setTimeout(callback, delay);
 				for (let i = 0; i < pkt.count; ++i) {
-					Events.setTimeout(
+					scheduleDamage(
 						() => {
 							bindRagEffects(EffectManager);
 							SkillActions.onSkillDamage(pkt.SKID, srcEntity, dstEntity, i);
@@ -2237,7 +2239,8 @@ function onEntityUseSkillToAttack(pkt) {
 	const skillSceneTick = getSceneTick();
 	if (clientSkill) {
 		bindRagEffects(EffectManager);
-		const schedule = (callback, delay) => Events.setTimeout(callback, delay);
+		const schedule = (callback, delay) =>
+			Session.isReplay ? Events.setSceneTimeout(callback, delay) : Events.setTimeout(callback, delay);
 		let hitDelays = null;
 		if (srcEntity) {
 			hitDelays = SkillDamage.processSkillMessage(

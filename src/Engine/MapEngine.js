@@ -1063,6 +1063,7 @@ function onExitSuccess() {
 	Preferences.endReplayIsolation();
 	BGM.syncVolumeFromPreferences();
 	SoundManager.syncVolumeFromPreferences();
+	Events.freeScene();
 	Session.resetReplayClock();
 	Network.close();
 	Renderer.stop();
@@ -1499,6 +1500,7 @@ function onRestart() {
 			Preferences.endReplayIsolation();
 			BGM.syncVolumeFromPreferences();
 			SoundManager.syncVolumeFromPreferences();
+			Events.freeScene();
 			Session.resetReplayClock();
 			MapRenderer.free();
 			Renderer.stop();
@@ -1534,6 +1536,7 @@ MapEngine.cleanForReplayRestart = function cleanForReplayRestart() {
 	Preferences.endReplayIsolation();
 	BGM.syncVolumeFromPreferences();
 	SoundManager.syncVolumeFromPreferences();
+	Events.freeScene();
 	Session.resetReplayClock();
 	Network.close();
 	Renderer.stop();

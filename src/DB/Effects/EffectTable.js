@@ -10512,9 +10512,14 @@ const EffectTable = {
 						delta = 48 * (8 / 360);
 					}
 
-					Events.setTimeout(function () {
-						entity.direction = Math.floor(entity.direction + delta) % 8;
-					}, delay * i);
+					const scheduleSpin = Session.isReplay ? Events.setSceneTimeout : Events.setTimeout;
+					scheduleSpin.call(
+						Events,
+						function () {
+							entity.direction = Math.floor(entity.direction + delta) % 8;
+						},
+						delay * i
+					);
 				}
 			}
 		}
@@ -14218,9 +14223,14 @@ const EffectTable = {
 				for (let i = 0; i < count; i++) {
 					const delta = 1;
 
-					Events.setTimeout(function () {
-						entity.direction = Math.floor(entity.direction + delta) % 8;
-					}, delay * i);
+					const scheduleSpin = Session.isReplay ? Events.setSceneTimeout : Events.setTimeout;
+					scheduleSpin.call(
+						Events,
+						function () {
+							entity.direction = Math.floor(entity.direction + delta) % 8;
+						},
+						delay * i
+					);
 				}
 			}
 		}
@@ -18570,9 +18580,14 @@ const EffectTable = {
 				for (let i = 0; i < count; i++) {
 					const delta = 1;
 
-					Events.setTimeout(function () {
-						entity.direction = Math.floor(entity.direction + delta) % 8;
-					}, delay * i);
+					const scheduleSpin = Session.isReplay ? Events.setSceneTimeout : Events.setTimeout;
+					scheduleSpin.call(
+						Events,
+						function () {
+							entity.direction = Math.floor(entity.direction + delta) % 8;
+						},
+						delay * i
+					);
 				}
 			}
 		}
@@ -19186,9 +19201,14 @@ const EffectTable = {
 				for (let i = 0; i < count; i++) {
 					const delta = 1;
 
-					Events.setTimeout(function () {
-						entity.direction = Math.floor(entity.direction + delta) % 8;
-					}, delay * i);
+					const scheduleSpin = Session.isReplay ? Events.setSceneTimeout : Events.setTimeout;
+					scheduleSpin.call(
+						Events,
+						function () {
+							entity.direction = Math.floor(entity.direction + delta) % 8;
+						},
+						delay * i
+					);
 				}
 			}
 		}

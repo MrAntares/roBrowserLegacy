@@ -10,6 +10,7 @@
  */
 
 import DB from 'DB/DBManager.js';
+import Events from 'Core/Events.js';
 import Network from 'Network/NetworkManager.js';
 import MapRenderer from 'Renderer/MapRenderer.js';
 import Session from 'Engine/SessionStorage.js';
@@ -318,6 +319,7 @@ export default class ReplayPlayer {
 		MapEngine.onReplayExit = null;
 		MapEngine.onReplayMapLoad = null;
 		this.playing = false;
+		Events.freeScene();
 		Session.resetReplayClock();
 		this._animate = false;
 		if (this._rafId !== null) {

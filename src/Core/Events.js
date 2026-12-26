@@ -142,12 +142,19 @@ class Events {
 	}
 
 	/**
+	 * Delete scene-clock events from memory while keeping wall-clock timers intact
+	 */
+	static freeScene() {
+		_sceneEvents.length = 0;
+		_sceneTick = 0;
+	}
+
+	/**
 	 * Delete events from memory
 	 */
 	static free() {
 		_events.length = 0;
-		_sceneEvents.length = 0;
-		_sceneTick = 0;
+		Events.freeScene();
 	}
 }
 /**
