@@ -1731,9 +1731,10 @@ export default class ReplayParser {
 											current.grade,
 											chunk.id
 										);
-							const idx = current.itemIndex;
+							const rawSlot = current.itemIndex;
+							const pktIndex = rawSlot !== null ? rawSlot + 2 : null;
 							parsed.push({
-								index: idx,
+								index: pktIndex,
 								ITID: current.itemId,
 								count: current.qty > 0 ? current.qty : 1,
 								type: itemType,
@@ -1765,7 +1766,7 @@ export default class ReplayParser {
 								// Aliases for compatibility
 								itemId: current.itemId,
 								qty: current.qty > 0 ? current.qty : 1,
-								slotIndex: idx,
+								slotIndex: rawSlot,
 								refine: current.refine,
 								grade: current.grade,
 								options: current.options
@@ -1889,7 +1890,7 @@ export default class ReplayParser {
 				}
 			}
 
-			// Assign non-colliding indices only when POS was omitted (distinct from explicit POS === 0)
+			// Assign non-colliding packet indices only when POS was omitted (distinct from explicit POS === 0 -> index 2)
 			const usedIndices = new Set(targetArray.map(it => it.index));
 			for (const item of parsed) {
 				if (item.index !== null) {
@@ -1903,7 +1904,9 @@ export default class ReplayParser {
 						nextFallback++;
 					}
 					item.index = nextFallback;
-					item.slotIndex = nextFallback;
+					if (item.slotIndex === null) {
+						item.slotIndex = nextFallback - 2;
+					}
 					usedIndices.add(nextFallback);
 				}
 				targetArray.push(item);

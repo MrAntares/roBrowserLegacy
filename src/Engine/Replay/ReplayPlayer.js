@@ -35,6 +35,7 @@ import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import ReplayControl from 'UI/Components/ReplayControl/ReplayControl.js';
 import EntityManager from 'Renderer/EntityManager.js';
 import UIManager from 'UI/UIManager.js';
+import Preferences from 'Core/Preferences.js';
 import BinaryReader, { SEEK_SET } from 'Utils/BinaryReader.js';
 import {
 	ReplayState,
@@ -224,11 +225,17 @@ export default class ReplayPlayer {
 		this.startTime = 0;
 		this.lastTickTime = Date.now();
 
-		// Install mock socket and register exit teardown hook
+		// Isolate persisted live UI preferences and configure replay scene clock
+		Preferences.beginReplayIsolation();
+		Session.isReplay = true;
+		Session.setReplayPaused(false);
+
+		// Install mock socket and register exit / map-load hooks
 		if (typeof GuildEngine?.clearReplayEmblems === 'function') {
 			GuildEngine.clearReplayEmblems();
 		}
-		MapEngine.onReplayExit = () => this.stop();
+		MapEngine.onReplayExit = () => this.stop({ endPreferencesIsolation: false });
+		MapEngine.onReplayMapLoad = () => this._mountControlUI();
 		Network.setSocketFactory((host, port) => {
 			this.socket = new ReplaySocket(host, port);
 			return this.socket;
@@ -245,6 +252,7 @@ export default class ReplayPlayer {
 			return;
 		}
 		this.playing = false;
+		Session.setReplayPaused(true);
 		this._updateControlUI();
 	}
 
@@ -256,6 +264,7 @@ export default class ReplayPlayer {
 		if (this.playing) {
 			return;
 		}
+		Session.setReplayPaused(false);
 		this.playing = true;
 		this._syncTimeOrigin();
 		this._updateControlUI();
@@ -288,7 +297,7 @@ export default class ReplayPlayer {
 	}
 
 	restart() {
-		this.stop();
+		this.stop({ endPreferencesIsolation: false });
 		if (typeof MapEngine.cleanForReplayRestart === 'function') {
 			MapEngine.cleanForReplayRestart();
 		}
@@ -297,15 +306,17 @@ export default class ReplayPlayer {
 	}
 
 	exit() {
-		this.stop();
+		this.stop({ endPreferencesIsolation: false });
 		if (typeof MapEngine.exit === 'function') {
 			MapEngine.exit();
 		}
 	}
 
-	stop() {
+	stop({ endPreferencesIsolation = true } = {}) {
 		MapEngine.onReplayExit = null;
+		MapEngine.onReplayMapLoad = null;
 		this.playing = false;
+		Session.resetReplayClock();
 		this._animate = false;
 		if (this._rafId !== null) {
 			cancelAnimationFrame(this._rafId);
@@ -317,8 +328,14 @@ export default class ReplayPlayer {
 		if (typeof Navigation?.setTargetCoordinatesText === 'function') {
 			Navigation.setTargetCoordinatesText();
 		}
+		if (typeof ReplayControl?.resetCallbacks === 'function') {
+			ReplayControl.resetCallbacks();
+		}
 		if (ReplayControl && ReplayControl.__loaded) {
 			ReplayControl.remove();
+		}
+		if (endPreferencesIsolation) {
+			Preferences.endReplayIsolation();
 		}
 		Network.setSocketFactory(null);
 
@@ -425,7 +442,7 @@ export default class ReplayPlayer {
 			accessory2: s.accessory2 || 0,
 			accessory3: s.accessory3 || 0,
 			robe: s.robe || 0,
-			body: s.bodyCostume || s.bodyStyle || 0,
+			body: s.bodyCostume ?? 0,
 			AID: aid,
 			GID: gid
 		};
@@ -655,6 +672,9 @@ export default class ReplayPlayer {
 				this.lastTickTime = now;
 				this._firstStreamTime = this._packetStreamBuffer.length > 0 ? this._packetStreamBuffer[0].time : 0;
 				this._logicalTime = this._firstStreamTime;
+				if (!this.playing) {
+					Session.setReplayPaused(true);
+				}
 				this._mountControlUI();
 				break;
 
@@ -834,25 +854,35 @@ export default class ReplayPlayer {
 
 		const cartUI = CartItems?.getUI ? CartItems : null;
 		if (cartUI && this._itemsBuffer.cart?.length > 0) {
+			const cartItems = this._itemsBuffer.cart.map(item => ({
+				...item,
+				slot: item.slot ? { ...item.slot } : undefined,
+				cards: item.cards ? [...item.cards] : undefined
+			}));
 			if (typeof cartUI.addItem === 'function') {
 				if (cartUI.list) {
 					cartUI.list.length = 0;
 				}
-				for (const item of this._itemsBuffer.cart) {
+				for (const item of cartItems) {
 					cartUI.addItem(item);
 				}
 			} else if (typeof cartUI.setItems === 'function') {
-				cartUI.setItems(this._itemsBuffer.cart);
+				cartUI.setItems(cartItems);
 			}
 		}
 
 		const storageUI = Storage?.getUI ? Storage.getUI() || Storage : Storage;
 		if (storageUI && this._itemsBuffer.storage?.length > 0) {
+			const storageItems = this._itemsBuffer.storage.map(item => ({
+				...item,
+				slot: item.slot ? { ...item.slot } : undefined,
+				cards: item.cards ? [...item.cards] : undefined
+			}));
 			if (typeof storageUI.prepare === 'function' && !storageUI.__loaded) {
 				storageUI.prepare();
 			}
 			if (typeof storageUI.setItems === 'function') {
-				storageUI.setItems(this._itemsBuffer.storage);
+				storageUI.setItems(storageItems);
 			}
 		}
 	}
@@ -939,7 +969,7 @@ export default class ReplayPlayer {
 				for (const h of q.hunt) {
 					const key = h.huntID || h.mobGID;
 					if (key !== undefined) {
-						huntList[key] = h;
+						huntList[key] = { ...h };
 					}
 				}
 			}
@@ -1186,6 +1216,7 @@ export default class ReplayPlayer {
 		if (this._streamChunkIndex >= this._packetStreamBuffer.length) {
 			replayLog('[Replay] Replay finished');
 			this.playing = false;
+			Session.setReplayPaused(true);
 			this._setState(ReplayState.REPLAY_FINISHED);
 			Network.setSocketFactory(null);
 			this._updateControlUI();

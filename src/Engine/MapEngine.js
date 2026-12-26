@@ -11,6 +11,7 @@
 
 import DB from 'DB/DBManager.js';
 import Configs from 'Core/Configs.js';
+import Preferences from 'Core/Preferences.js';
 import SoundManager from 'Audio/SoundManager.js';
 import BGM from 'Audio/BGM.js';
 import Events from 'Core/Events.js';
@@ -519,7 +520,7 @@ class MapEngine {
  */
 function onPong(pkt) {
 	const SP = Session.ping;
-	const now = Date.now();
+	const now = Session.getReplayNow();
 
 	SP.returned = true;
 	SP.pongTime = now;
@@ -913,6 +914,11 @@ function onMapChange(pkt) {
 		if (PACKETVER.value >= 20130320) {
 			Network.sendPacket(new PACKET.CZ.BLOCKING_PLAY_CANCEL());
 		}
+
+		// Remount ReplayControl after UIManager.removeComponents() on every map load or same-map teleport
+		if (typeof MapEngine.onReplayMapLoad === 'function') {
+			MapEngine.onReplayMapLoad();
+		}
 	};
 
 	MapRenderer.setMap(pkt.mapName);
@@ -1039,6 +1045,7 @@ function onExitSuccess() {
 		ShortCut.saveToServer();
 	}
 
+	MapEngine.onReplayMapLoad = null;
 	if (typeof MapEngine.onReplayExit === 'function') {
 		const onReplayExit = MapEngine.onReplayExit;
 		MapEngine.onReplayExit = null;
@@ -1053,6 +1060,8 @@ function onExitSuccess() {
 	clearTracked();
 	Mouse.intersect = false;
 	UIManager.removeComponents();
+	Preferences.endReplayIsolation();
+	Session.resetReplayClock();
 	Network.close();
 	Renderer.stop();
 	MapRenderer.free();
@@ -1097,6 +1106,7 @@ function onRestartAnswer(pkt) {
 		// Have to wait 10sec
 		ChatBox.addText(DB.getMessage(502), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
 	} else {
+		MapEngine.onReplayMapLoad = null;
 		if (typeof MapEngine.onReplayExit === 'function') {
 			const onReplayExit = MapEngine.onReplayExit;
 			MapEngine.onReplayExit = null;
@@ -1476,6 +1486,7 @@ function onRestart() {
 	// The map stays drawn under the fade and goes once the screen is black
 	import('Engine/CharEngine.js').then(m =>
 		m.default.reload(() => {
+			MapEngine.onReplayMapLoad = null;
 			if (typeof MapEngine.onReplayExit === 'function') {
 				const onReplayExit = MapEngine.onReplayExit;
 				MapEngine.onReplayExit = null;
@@ -1483,6 +1494,8 @@ function onRestart() {
 			}
 			GuildEngine.clearReplayEmblems();
 			cleanGameUI();
+			Preferences.endReplayIsolation();
+			Session.resetReplayClock();
 			MapRenderer.free();
 			Renderer.stop();
 		})
@@ -1507,12 +1520,15 @@ function onReassemblyAuth(pkt) {
  * Export
  */
 MapEngine.onReplayExit = null;
+MapEngine.onReplayMapLoad = null;
 MapEngine.exit = onExitSuccess;
 MapEngine.cleanForReplayRestart = function cleanForReplayRestart() {
 	GuildEngine.clearReplayEmblems();
 	cleanGameUI();
 	Mouse.intersect = false;
 	UIManager.removeComponents();
+	Preferences.endReplayIsolation();
+	Session.resetReplayClock();
 	Network.close();
 	Renderer.stop();
 	MapRenderer.free();

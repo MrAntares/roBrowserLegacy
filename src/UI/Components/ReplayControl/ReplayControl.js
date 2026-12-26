@@ -241,10 +241,20 @@ ReplayControl.update = function update({
 	}
 };
 
-ReplayControl.onTogglePlay = function onTogglePlay() {};
-ReplayControl.onSpeedUp = function onSpeedUp() {};
-ReplayControl.onSpeedDown = function onSpeedDown() {};
-ReplayControl.onRestart = function onRestart() {};
-ReplayControl.onExit = function onExit() {};
+const NOOP = () => {};
+
+ReplayControl.onTogglePlay = NOOP;
+ReplayControl.onSpeedUp = NOOP;
+ReplayControl.onSpeedDown = NOOP;
+ReplayControl.onRestart = NOOP;
+ReplayControl.onExit = NOOP;
+
+ReplayControl.resetCallbacks = function resetCallbacks() {
+	ReplayControl.onTogglePlay = NOOP;
+	ReplayControl.onSpeedUp = NOOP;
+	ReplayControl.onSpeedDown = NOOP;
+	ReplayControl.onRestart = NOOP;
+	ReplayControl.onExit = NOOP;
+};
 
 export default UIManager.addComponent(ReplayControl);

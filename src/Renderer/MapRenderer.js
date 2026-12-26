@@ -338,6 +338,7 @@ class MapRenderer {
 		}
 
 		const light = MapRenderer.light;
+		const sceneTick = Session.isReplay ? Renderer.sceneTick || Session.getReplayNow(tick) : tick;
 
 		let x, y;
 
@@ -365,7 +366,7 @@ class MapRenderer {
 		}
 
 		// Spam map effects
-		Effects.spam(Session.Entity.position, tick);
+		Effects.spam(Session.Entity.position, sceneTick);
 		if (perfOn) {
 			PerfProbe.endPhase(PerfProbe.PHASE.MAP_EFFECTS_SPAM, perfT0);
 			perfT0 = performance.now();
@@ -420,7 +421,7 @@ class MapRenderer {
 		}
 
 		// Display zone effects and entities
-		OccluderFade.beginFrame(gl, modelView, tick);
+		OccluderFade.beginFrame(gl, modelView, sceneTick);
 		if (perfOn) {
 			PerfProbe.endPhase(PerfProbe.PHASE.MAP_OCCLUDER, perfT0);
 			perfT0 = performance.now();
@@ -430,7 +431,7 @@ class MapRenderer {
 			PerfProbe.endPhase(PerfProbe.PHASE.MAP_MODELS, perfT0);
 			perfT0 = performance.now();
 		}
-		AnimatedModels.render(gl, modelView, projection, normalMat, fog, light, tick);
+		AnimatedModels.render(gl, modelView, projection, normalMat, fog, light, sceneTick);
 		if (perfOn) {
 			PerfProbe.endPhase(PerfProbe.PHASE.MAP_ANIM_MODELS, perfT0);
 			perfT0 = performance.now();
@@ -445,20 +446,20 @@ class MapRenderer {
 		// GR2 mobs render here with the opaque world models, before EntityManager.render below
 		// -- hence the 1-frame lag documented in GR2ModelRenderer.render (syncFromEntity reads the
 		// entity pose one frame stale). Ordering is intentional (opaque geometry pass).
-		GR2ModelRenderer.render(gl, modelView, projection, normalMat, fog, light, tick);
+		GR2ModelRenderer.render(gl, modelView, projection, normalMat, fog, light, sceneTick);
 		if (perfOn) {
 			PerfProbe.endPhase(PerfProbe.PHASE.MAP_GR2, perfT0);
 			perfT0 = performance.now();
 		}
 
 		// Render transparent elements before ground
-		ScreenEffectManager.render(gl, modelView, projection, fog, tick, true);
+		ScreenEffectManager.render(gl, modelView, projection, fog, sceneTick, true);
 		if (perfOn) {
 			PerfProbe.endPhase(PerfProbe.PHASE.MAP_SCREEN_FX_BEFORE, perfT0);
 			perfT0 = performance.now();
 		}
 
-		EffectManager.render(gl, modelView, projection, fog, tick, true);
+		EffectManager.render(gl, modelView, projection, fog, sceneTick, true);
 		if (perfOn) {
 			PerfProbe.endPhase(PerfProbe.PHASE.MAP_EFFECTS_BEFORE, perfT0);
 			perfT0 = performance.now();
@@ -485,7 +486,7 @@ class MapRenderer {
 		}
 
 		// Rendering water (after sprites, billboard projection pushes it to back)
-		Water.render(gl, modelView, projection, fog, light, tick);
+		Water.render(gl, modelView, projection, fog, light, sceneTick);
 		if (perfOn) {
 			PerfProbe.endPhase(PerfProbe.PHASE.MAP_WATER, perfT0);
 			perfT0 = performance.now();
@@ -500,7 +501,7 @@ class MapRenderer {
 			perfT0 = performance.now();
 		}
 
-		EffectManager.render(gl, modelView, projection, fog, tick, false);
+		EffectManager.render(gl, modelView, projection, fog, sceneTick, false);
 		if (perfOn) {
 			PerfProbe.endPhase(PerfProbe.PHASE.MAP_EFFECTS_AFTER, perfT0);
 			perfT0 = performance.now();
@@ -518,7 +519,7 @@ class MapRenderer {
 			perfT0 = performance.now();
 		}
 
-		Damage.render(gl, modelView, projection, fog, tick);
+		Damage.render(gl, modelView, projection, fog, sceneTick);
 		if (perfOn) {
 			PerfProbe.endPhase(PerfProbe.PHASE.MAP_DAMAGE, perfT0);
 			perfT0 = performance.now();
@@ -532,21 +533,21 @@ class MapRenderer {
 		}
 
 		// Map sky clouds and stars (depth-tested against world geometry, before screen effects)
-		Sky.render(gl, modelView, projection, fog, tick);
+		Sky.render(gl, modelView, projection, fog, sceneTick);
 		if (perfOn) {
 			PerfProbe.endPhase(PerfProbe.PHASE.MAP_SKY, perfT0);
 			perfT0 = performance.now();
 		}
 
 		// Screen overlayed Effects
-		ScreenEffectManager.render(gl, modelView, projection, fog, tick);
+		ScreenEffectManager.render(gl, modelView, projection, fog, sceneTick);
 		if (perfOn) {
 			PerfProbe.endPhase(PerfProbe.PHASE.MAP_SCREEN_FX_AFTER, perfT0);
 			perfT0 = performance.now();
 		}
 
 		// Play sounds
-		Sounds.render(Session.Entity.position, tick);
+		Sounds.render(Session.Entity.position, sceneTick);
 		if (perfOn) {
 			PerfProbe.endPhase(PerfProbe.PHASE.MAP_SOUNDS, perfT0);
 			perfT0 = performance.now();

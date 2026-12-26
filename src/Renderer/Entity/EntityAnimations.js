@@ -30,7 +30,7 @@ class Animations {
 	 */
 	add(callback) {
 		this.list.push({
-			tick: Renderer.tick,
+			tick: Renderer.sceneTick || Renderer.tick,
 			callback: callback
 		});
 	}
@@ -40,9 +40,10 @@ class Animations {
 	 */
 	process() {
 		let i, count;
+		const tick = Renderer.sceneTick || Renderer.tick;
 
 		for (i = 0, count = this.list.length; i < count; ++i) {
-			if (this.list[i].callback(Renderer.tick - this.list[i].tick)) {
+			if (this.list[i].callback(tick - this.list[i].tick)) {
 				this.list.splice(i, 1);
 				i--;
 				count--;

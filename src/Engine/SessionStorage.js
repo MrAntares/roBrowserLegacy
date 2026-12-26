@@ -71,6 +71,10 @@ export default {
 	guildOnlineCount: 0, // online member count, from ZC_GUILD_INFO
 
 	Playing: false,
+	isReplay: false,
+	replayPaused: false,
+	_replayPausedAt: 0,
+	_replayPausedDuration: 0,
 	hasCart: false,
 	CartNum: 0,
 
@@ -100,13 +104,59 @@ export default {
 	serverTimeInitialized: false,
 
 	/**
+	 * Scene clock timestamp that freezes while a replay is paused and excludes
+	 * elapsed pause time upon resume. Returns wallNow unchanged in live gameplay.
+	 *
+	 * @param {number} [wallNow=Date.now()]
+	 * @returns {number}
+	 */
+	getReplayNow(wallNow = Date.now()) {
+		if (!this.isReplay) {
+			return wallNow;
+		}
+		if (this.replayPaused) {
+			return this._replayPausedAt - this._replayPausedDuration;
+		}
+		return wallNow - this._replayPausedDuration;
+	},
+
+	/**
+	 * Pause or resume the replay scene clock without dropping prior pause offsets.
+	 *
+	 * @param {boolean} paused
+	 * @param {number} [wallNow=Date.now()]
+	 */
+	setReplayPaused(paused, wallNow = Date.now()) {
+		if (paused) {
+			if (!this.replayPaused) {
+				this.replayPaused = true;
+				this._replayPausedAt = wallNow;
+			}
+		} else if (this.replayPaused) {
+			this._replayPausedDuration += Math.max(0, wallNow - this._replayPausedAt);
+			this.replayPaused = false;
+			this._replayPausedAt = 0;
+		}
+	},
+
+	/**
+	 * Reset replay clock state on exit or stop so live sessions use wall time.
+	 */
+	resetReplayClock() {
+		this.isReplay = false;
+		this.replayPaused = false;
+		this._replayPausedAt = 0;
+		this._replayPausedDuration = 0;
+	},
+
+	/**
 	 * Synchronized server time in ms with the official 72ms interpolation buffer
 	 * (matches the client).
 	 *
-	 * @param {number} [now=Date.now()]
+	 * @param {number} [now=this.getReplayNow()]
 	 * @returns {number}
 	 */
-	getServerTime(now = Date.now()) {
+	getServerTime(now = this.getReplayNow()) {
 		if (!this.serverTimeInitialized) {
 			return this._serverTick || now;
 		}
@@ -118,10 +168,10 @@ export default {
 	 * (matches the client).
 	 *
 	 * @param {number} serverTime
-	 * @param {number} [now=Date.now()]
+	 * @param {number} [now=this.getReplayNow()]
 	 * @returns {number}
 	 */
-	setServerTime(serverTime, now = Date.now()) {
+	setServerTime(serverTime, now = this.getReplayNow()) {
 		const offset = (now - serverTime) | 0;
 		this.serverTimeOffset = offset;
 		this.serverTimeAdjustCount = 0;
@@ -135,10 +185,10 @@ export default {
 	 * (matches the client).
 	 *
 	 * @param {number} serverTime
-	 * @param {number} [now=Date.now()]
+	 * @param {number} [now=this.getReplayNow()]
 	 * @returns {number}
 	 */
-	syncServerTime(serverTime, now = Date.now()) {
+	syncServerTime(serverTime, now = this.getReplayNow()) {
 		if (!this.serverTimeInitialized) {
 			return this.setServerTime(serverTime, now);
 		}
