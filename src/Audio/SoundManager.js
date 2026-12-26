@@ -244,10 +244,11 @@ class SoundManager {
 	 * Sync runtime SFX volume with persisted/restored Preferences without writing to storage.
 	 */
 	static syncVolumeFromPreferences() {
-		this.volume = Preferences.Sound.play ? Math.min(Preferences.Sound.volume, 1.0) : 0;
+		this.volume = Math.min(Preferences.Sound.volume, 1.0);
+		const activeVolume = Preferences.Sound.play ? this.volume : 0;
 		Object.keys(_sounds).forEach(key => {
 			_sounds[key].instances.forEach(instance => {
-				instance.gain.gain.value = Math.min(instance.vol * this.volume, 1.0);
+				instance.gain.gain.value = Math.min(instance.vol * activeVolume, 1.0);
 			});
 		});
 	}

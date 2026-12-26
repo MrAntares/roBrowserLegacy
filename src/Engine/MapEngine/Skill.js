@@ -122,12 +122,17 @@ const NUMBER_COLORS = {
 	[EffectConst.EF_PINK_NUMBER]: 0xffff55b1
 };
 
+function getSceneTick() {
+	return Session.isReplay ? Renderer.sceneTick || Session.getReplayNow() : Renderer.tick || Date.now();
+}
+
 function onEffect(pkt) {
+	const sceneTick = getSceneTick();
 	// (Damage draws 0 as a miss: the client would draw a 0)
 	if (pkt.numdata > 0 && pkt.effectID in NUMBER_COLORS) {
 		const actor = EntityManager.get(pkt.AID);
 		if (actor) {
-			Damage.add(pkt.numdata, actor, Renderer.tick, null, Damage.TYPE.HEAL, NUMBER_COLORS[pkt.effectID]);
+			Damage.add(pkt.numdata, actor, sceneTick, null, Damage.TYPE.HEAL, NUMBER_COLORS[pkt.effectID]);
 		}
 	}
 
@@ -135,27 +140,27 @@ function onEffect(pkt) {
 	if (typeof pkt.numdata !== 'undefined') {
 		if (pkt.effectID === EffectConst.EF_SNOW) {
 			if (pkt.numdata <= 0) {
-				SnowWeatherEffect.stop(pkt.AID, Renderer.tick);
+				SnowWeatherEffect.stop(pkt.AID, sceneTick);
 				return;
 			}
 		} else if (pkt.effectID === EffectConst.EF_RAIN) {
 			if (pkt.numdata <= 0) {
-				RainWeatherEffect.stop(pkt.AID, Renderer.tick);
+				RainWeatherEffect.stop(pkt.AID, sceneTick);
 				return;
 			}
 		} else if (pkt.effectID === EffectConst.EF_POKJUK) {
 			if (pkt.numdata <= 0) {
-				PokJukWeatherEffect.stop(pkt.AID, Renderer.tick);
+				PokJukWeatherEffect.stop(pkt.AID, sceneTick);
 				return;
 			}
 		} else if (pkt.effectID === EffectConst.EF_MAPLE || pkt.effectID === EffectConst.EF_SAKURA) {
 			if (pkt.numdata <= 0) {
-				SakuraWeatherEffect.stop(pkt.AID, Renderer.tick);
+				SakuraWeatherEffect.stop(pkt.AID, sceneTick);
 				return;
 			}
 		} else if (CloudWeatherEffect.supportsEffect(pkt.effectID)) {
 			if (pkt.numdata <= 0) {
-				CloudWeatherEffect.stop(pkt.AID, Renderer.tick, pkt.effectID);
+				CloudWeatherEffect.stop(pkt.AID, sceneTick, pkt.effectID);
 				return;
 			}
 		}
@@ -1045,7 +1050,7 @@ function onSpiritSphere(pkt) {
 			bindRagEffects(EffectManager);
 			const Params = {
 				effect: { type: 'RAG', attachedEntity: true },
-				Inst: { effectID: effectId, position: entity.position, startTick: Date.now() },
+				Inst: { effectID: effectId, position: entity.position, startTick: getSceneTick() },
 				Init: {
 					effectId,
 					ownerAID: pkt.AID,

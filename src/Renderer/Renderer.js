@@ -431,6 +431,7 @@ class Renderer {
 		const perfOn = PerfProbe.enabled;
 		let perfT0 = perfOn ? performance.now() : 0;
 		Events.process(this.tick);
+		Events.processScene(this.sceneTick);
 		if (perfOn) {
 			PerfProbe.endPhase(PerfProbe.PHASE.EVENTS, perfT0);
 			perfT0 = performance.now();

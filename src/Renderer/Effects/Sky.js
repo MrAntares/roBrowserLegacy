@@ -219,7 +219,12 @@ function setUpCloudData() {
 		const effects = createClouds(_cloudTypes, Altitude.width, Altitude.height);
 		const Params = {
 			effect: { type: 'CEFFECT' },
-			Inst: { effectID: 1146, effects, position: null, startTick: Renderer.tick },
+			Inst: {
+				effectID: 1146,
+				effects,
+				position: null,
+				startTick: Session.isReplay ? Renderer.sceneTick || Session.getReplayNow() : Renderer.tick
+			},
 			Init: { ownerAID: 0 }
 		};
 		EffectManager.add(new ClientEffectGroupRenderer(Params), Params);

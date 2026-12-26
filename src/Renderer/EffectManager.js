@@ -925,13 +925,18 @@ class EffectManager {
 				);
 			}
 
-			Events.setTimeout(
-				function () {
-					//calculate the sound volume from distance
-					Sound.playPosition(filename + '.wav', Params.Inst.position);
-				},
-				Params.Inst.startTick + (!isNaN(Params.effect.delayWav) ? Params.effect.delayWav : 0) - Renderer.tick
-			);
+			const delay =
+				Params.Inst.startTick + (!isNaN(Params.effect.delayWav) ? Params.effect.delayWav : 0) - getSceneTick();
+			const playSound = function () {
+				//calculate the sound volume from distance
+				Sound.playPosition(filename + '.wav', Params.Inst.position);
+			};
+
+			if (typeof Session !== 'undefined' && Session.isReplay) {
+				Events.setSceneTimeout(playSound, delay);
+			} else {
+				Events.setTimeout(playSound, delay);
+			}
 		}
 
 		Params.Inst.direction =

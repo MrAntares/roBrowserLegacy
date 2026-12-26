@@ -509,7 +509,14 @@ const ACTOR_PROTOTYPE = Object.assign(
 				// HP (0xFF00FF00). b -29999 draws nothing
 				case AM_MAKE_NUMBER:
 					if (this.entity && Number(d) === MET_NUMBER_HEAL && Number(b) !== -29999) {
-						Damage.add(Number(b), this.entity, Renderer.tick, null, Damage.TYPE.HEAL, Number(c) & 0xffffff);
+						Damage.add(
+							Number(b),
+							this.entity,
+							Renderer.sceneTick || Renderer.tick,
+							null,
+							Damage.TYPE.HEAL,
+							Number(c) & 0xffffff
+						);
 					}
 					break;
 				case AM_RETURN_COLOR:

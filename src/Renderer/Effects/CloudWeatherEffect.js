@@ -138,7 +138,7 @@ class CloudWeatherEffect {
 	}
 
 	static startOrRestart(Params) {
-		const now = Params.Inst.startTick || Renderer.tick;
+		const now = Params.Inst.startTick || Renderer.sceneTick || Renderer.tick;
 		const currentMap = MapRenderer.currentMap;
 		const effectId = resolveEffectId(Params);
 
@@ -194,7 +194,7 @@ class CloudWeatherEffect {
 		if (effectId !== null && effectId !== undefined && _instance.effectID !== effectId) {
 			return;
 		}
-		const now = tick || Renderer.tick;
+		const now = tick || Renderer.sceneTick || Renderer.tick;
 		if (_instance.endTick === -1) {
 			_instance.endTick = now + FADEOUT_TAIL_MS;
 		}

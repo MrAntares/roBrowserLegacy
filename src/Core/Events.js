@@ -15,6 +15,7 @@ import PerfProbe from 'Core/PerfProbe.js';
  * @var {Array} events list
  */
 const _events = [];
+const _sceneEvents = [];
 
 /**
  * @var {number} game tick (get from rendering loop)
@@ -22,9 +23,56 @@ const _events = [];
 let _tick = 0;
 
 /**
+ * @var {number} scene tick (freezes while replay is paused)
+ */
+let _sceneTick = 0;
+
+/**
  * @var {number} unique id
  */
 let _uid = 0;
+
+function scheduleEvent(queue, callback, baseTick, delay) {
+	const tick = baseTick + delay;
+	const event = { callback: callback, tick: tick, uid: _uid++ };
+
+	for (let i = 0, count = queue.length; i < count; ++i) {
+		if (tick < queue[i].tick) {
+			queue.splice(i, 0, event);
+			return event.uid;
+		}
+	}
+
+	queue.push(event);
+	return event.uid;
+}
+
+function removeEvent(queue, uid) {
+	for (let i = 0, count = queue.length; i < count; ++i) {
+		if (queue[i].uid === uid) {
+			queue.splice(i, 1);
+			return true;
+		}
+	}
+	return false;
+}
+
+function drainDueEvents(queue, tick) {
+	let count = queue.length;
+	let ran = 0;
+
+	while (count > 0) {
+		if (queue[0].tick > tick) {
+			break;
+		}
+
+		queue.shift().callback();
+		count--;
+		ran++;
+	}
+
+	return ran;
+}
 
 /**
  * @Constructor
@@ -39,21 +87,18 @@ class Events {
 	 * @return {?} event unique id
 	 */
 	static setTimeout(callback, delay) {
-		let i, count;
+		return scheduleEvent(_events, callback, _tick, delay);
+	}
 
-		const tick = _tick + delay;
-		const event = { callback: callback, tick: tick, uid: _uid++ };
-
-		// Add it to the list, sorted by delay
-		for (i = 0, count = _events.length; i < count; ++i) {
-			if (tick < _events[i].tick) {
-				_events.splice(i, 0, event);
-				return event.uid;
-			}
-		}
-
-		_events.push(event);
-		return event.uid;
+	/**
+	 * Schedule a callback against the replay-aware scene clock.
+	 *
+	 * @param {function} callback
+	 * @param {number} delay
+	 * @return {number} event unique id
+	 */
+	static setSceneTimeout(callback, delay) {
+		return scheduleEvent(_sceneEvents, callback, _sceneTick, delay);
 	}
 
 	/**
@@ -63,15 +108,8 @@ class Events {
 	 * @param {?} event unique id
 	 */
 	static clearTimeout(uid) {
-		let i;
-		const count = _events.length;
-
-		// Find the event and remove it
-		for (i = 0; i < count; ++i) {
-			if (_events[i].uid === uid) {
-				_events.splice(i, 1);
-				return;
-			}
+		if (!removeEvent(_events, uid)) {
+			removeEvent(_sceneEvents, uid);
 		}
 	}
 
@@ -81,19 +119,7 @@ class Events {
 	 * @param {number} game tick
 	 */
 	static process(tick) {
-		let count = _events.length;
-		let ran = 0;
-
-		// Execute time out events.
-		while (count > 0) {
-			if (_events[0].tick > tick) {
-				break;
-			}
-
-			_events.shift().callback();
-			count--;
-			ran++;
-		}
+		const ran = drainDueEvents(_events, tick);
 
 		if (PerfProbe.enabled) {
 			if (ran) {
@@ -106,10 +132,22 @@ class Events {
 	}
 
 	/**
+	 * Process scene-clock events at each rendering loop
+	 *
+	 * @param {number} scene tick
+	 */
+	static processScene(tick) {
+		drainDueEvents(_sceneEvents, tick);
+		_sceneTick = tick;
+	}
+
+	/**
 	 * Delete events from memory
 	 */
 	static free() {
 		_events.length = 0;
+		_sceneEvents.length = 0;
+		_sceneTick = 0;
 	}
 }
 /**

@@ -731,7 +731,13 @@ function onMessage(pkt) {
 function onRecovery(pkt) {
 	switch (pkt.varID) {
 		case StatusProperty.HP: {
-			Damage.add(pkt.amount, Session.Entity, Renderer.tick, null, Damage.TYPE.HEAL);
+			Damage.add(
+				pkt.amount,
+				Session.Entity,
+				Session.isReplay ? Renderer.sceneTick || Session.getReplayNow() : Renderer.tick,
+				null,
+				Damage.TYPE.HEAL
+			);
 
 			const EF_Init_Par = {
 				effectId: EffectConst.EF_HPTIME,
@@ -750,7 +756,13 @@ function onRecovery(pkt) {
 		}
 
 		case StatusProperty.SP: {
-			Damage.add(pkt.amount, Session.Entity, Renderer.tick, null, Damage.TYPE.HEAL | Damage.TYPE.SP);
+			Damage.add(
+				pkt.amount,
+				Session.Entity,
+				Session.isReplay ? Renderer.sceneTick || Session.getReplayNow() : Renderer.tick,
+				null,
+				Damage.TYPE.HEAL | Damage.TYPE.SP
+			);
 			const EF_Init_Par = {
 				effectId: EffectConst.EF_SPTIME,
 				ownerAID: Session.Entity.GID

@@ -156,7 +156,7 @@ class SakuraWeatherEffect {
 	}
 
 	static startOrRestart(Params) {
-		const now = Params.Inst.startTick || Renderer.tick;
+		const now = Params.Inst.startTick || Renderer.sceneTick || Renderer.tick;
 		const currentMap = MapRenderer.currentMap;
 
 		if (_mapName !== currentMap) {
@@ -212,7 +212,7 @@ class SakuraWeatherEffect {
 		if (!_instance) {
 			return;
 		}
-		const now = tick || Renderer.tick;
+		const now = tick || Renderer.sceneTick || Renderer.tick;
 		if (_instance.endTick === -1) {
 			_instance.endTick = now + FADEOUT_TAIL_MS;
 			_isStopping = true;
