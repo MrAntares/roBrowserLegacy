@@ -61,6 +61,65 @@ const _damageSkins = {
 };
 
 const _loadedSkinsData = {};
+let _glContext = null;
+
+function uploadSkinTexture(gl, sourceCanvas, enableMipmap) {
+	const texture = gl.createTexture();
+	gl.bindTexture(gl.TEXTURE_2D, texture);
+	gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sourceCanvas);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+	if (enableMipmap) {
+		gl.generateMipmap(gl.TEXTURE_2D);
+	}
+	return texture;
+}
+
+function uploadDigitTexture(gl, source, enableMipmap) {
+	const w = WebGL.toPowerOfTwo(source.width);
+	const h = WebGL.toPowerOfTwo(source.height);
+	if (procCanvas.width !== w || procCanvas.height !== h) {
+		procCanvas.width = w;
+		procCanvas.height = h;
+	} else {
+		procCtx.clearRect(0, 0, w, h);
+	}
+	procCtx.drawImage(source, (w - source.width) >> 1, (h - source.height) >> 1, source.width, source.height);
+	return {
+		texture: uploadSkinTexture(gl, procCanvas, enableMipmap),
+		width: w,
+		height: h
+	};
+}
+
+function rebuildSkinTextures(gl, skinData, enableMipmap) {
+	if (skinData.numbers) {
+		skinData.digitTextures = new Array(skinData.numbers.length);
+		for (let i = 0; i < skinData.numbers.length; ++i) {
+			if (skinData.numbers[i]) {
+				skinData.digitTextures[i] = uploadDigitTexture(gl, skinData.numbers[i], enableMipmap);
+			}
+		}
+	}
+	if (skinData.msg) {
+		for (const key of Object.keys(skinData.msg)) {
+			const entry = skinData.msg[key];
+			if (entry && entry.canvas) {
+				entry.texture = uploadSkinTexture(gl, entry.canvas, enableMipmap);
+			}
+		}
+	}
+	if (skinData.msgBlue) {
+		for (const key of Object.keys(skinData.msgBlue)) {
+			const entry = skinData.msgBlue[key];
+			if (entry && entry.canvas) {
+				entry.texture = uploadSkinTexture(gl, entry.canvas, enableMipmap);
+			}
+		}
+	}
+}
 
 // Damage suffix status
 let _enableSuffix = false;
@@ -217,6 +276,14 @@ class Damage {
 	 * @param {object} gl - WebGL context
 	 */
 	static init(gl) {
+		if (!gl || (gl.isContextLost && gl.isContextLost())) {
+			return;
+		}
+		if (_glContext !== gl && Object.keys(_loadedSkinsData).length > 0) {
+			Damage.reset(gl);
+		}
+		_glContext = gl;
+
 		const confChange = !(_enableSuffix === Configs.get('enableDmgSuffix'));
 
 		_enableSuffix = Configs.get('enableDmgSuffix');
@@ -261,11 +328,16 @@ class Damage {
 					currentSkin.BaseNumber.replace('.spr', '.act')
 				],
 				(numbers, msg, bluemsg, numbersAct) => {
+					const targetGl = _glContext || gl;
+					if (!targetGl || (targetGl.isContextLost && targetGl.isContextLost())) {
+						delete _loadedSkinsData[skinId];
+						return;
+					}
 					let sprNumbers, sprMsg, sprBlue, actNumbers;
 					const enableMipmap = Configs.get('enableMipmap');
 
 					// Load it properly later using webgl
-					MemoryManager.remove(gl, msg);
+					MemoryManager.remove(targetGl, msg);
 
 					try {
 						sprNumbers = new Sprite(numbers);
@@ -274,6 +346,7 @@ class Damage {
 						actNumbers = new Action(numbersAct);
 					} catch (e) {
 						console.error('Damage::init() - ' + e.message);
+						delete _loadedSkinsData[skinId];
 						return;
 					}
 
@@ -292,8 +365,8 @@ class Damage {
 					if (_loadedSkinsData[skinId]?.digitTextures) {
 						for (let i = 0; i < _loadedSkinsData[skinId].digitTextures.length; ++i) {
 							const dt = _loadedSkinsData[skinId].digitTextures[i];
-							if (dt && dt.texture && gl.isTexture(dt.texture)) {
-								gl.deleteTexture(dt.texture);
+							if (dt && dt.texture && targetGl.isTexture(dt.texture)) {
+								targetGl.deleteTexture(dt.texture);
 							}
 						}
 					}
@@ -303,32 +376,7 @@ class Damage {
 					for (let i = 0; i < skinData.numbers.length; ++i) {
 						const source = sprNumbers.getCanvasFromFrame(i);
 						skinData.numbers[i] = source;
-						const w = WebGL.toPowerOfTwo(source.width);
-						const h = WebGL.toPowerOfTwo(source.height);
-						if (procCanvas.width !== w || procCanvas.height !== h) {
-							procCanvas.width = w;
-							procCanvas.height = h;
-						} else {
-							procCtx.clearRect(0, 0, w, h);
-						}
-						procCtx.drawImage(
-							source,
-							(w - source.width) >> 1,
-							(h - source.height) >> 1,
-							source.width,
-							source.height
-						);
-						const tex = gl.createTexture();
-						gl.bindTexture(gl.TEXTURE_2D, tex);
-						gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, procCanvas);
-						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-						if (enableMipmap) {
-							gl.generateMipmap(gl.TEXTURE_2D);
-						}
-						skinData.digitTextures[i] = { texture: tex, width: w, height: h };
+						skinData.digitTextures[i] = uploadDigitTexture(targetGl, source, enableMipmap);
 					}
 
 					for (let i = 0; i < 6; i++) {
@@ -349,19 +397,9 @@ class Damage {
 						);
 
 						skinData.msg[_msgNames[i]] = {
-							texture: gl.createTexture(),
+							texture: uploadSkinTexture(targetGl, canvas, enableMipmap),
 							canvas: canvas
 						};
-
-						gl.bindTexture(gl.TEXTURE_2D, skinData.msg[_msgNames[i]].texture);
-						gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
-						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-						if (enableMipmap) {
-							gl.generateMipmap(gl.TEXTURE_2D);
-						}
 					}
 
 					for (let i = 0; i < 6; i++) {
@@ -382,23 +420,49 @@ class Damage {
 						);
 
 						skinData.msgBlue[_msgNames[i]] = {
-							texture: gl.createTexture(),
+							texture: uploadSkinTexture(targetGl, canvas, enableMipmap),
 							canvas: canvas
 						};
-
-						gl.bindTexture(gl.TEXTURE_2D, skinData.msgBlue[_msgNames[i]].texture);
-						gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
-						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-						gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-						if (enableMipmap) {
-							gl.generateMipmap(gl.TEXTURE_2D);
-						}
 					}
 				}
 			);
 		});
+	}
+
+	/**
+	 * Rebuild cached damage skin GPU textures after WebGL context loss/restoration.
+	 *
+	 * @param {object} [gl] restored WebGL context
+	 */
+	static reset(gl) {
+		for (let i = 0; i < _list.length; ++i) {
+			releaseDamage(_list[i]);
+		}
+		_list.length = 0;
+
+		if (!gl || (gl.isContextLost && gl.isContextLost())) {
+			_glContext = null;
+			for (const skinIdStr of Object.keys(_loadedSkinsData)) {
+				const skinData = _loadedSkinsData[skinIdStr];
+				if (skinData) {
+					skinData.digitTextures = null;
+				}
+			}
+			return;
+		}
+
+		_glContext = gl;
+		const enableMipmap = Configs.get('enableMipmap');
+		for (const skinIdStr of Object.keys(_loadedSkinsData)) {
+			const skinData = _loadedSkinsData[skinIdStr];
+			if (!skinData || !skinData.numbers || !skinData.numbers[0]) {
+				delete _loadedSkinsData[skinIdStr];
+				continue;
+			}
+			rebuildSkinTextures(gl, skinData, enableMipmap);
+		}
+
+		Damage.init(gl);
 	}
 
 	/**

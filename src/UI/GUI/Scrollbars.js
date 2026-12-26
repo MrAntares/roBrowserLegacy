@@ -123,7 +123,7 @@ export function setupScrollbars(component) {
 				} else if (mutation.type === 'attributes') {
 					if (mutation.attributeName === 'style') {
 						const oldVal = mutation.oldValue || '';
-						const wasHidden = oldVal.includes('display: none') || oldVal.includes('display:none');
+						const wasHidden = /display\s*:\s*none/i.test(oldVal);
 						const isHidden = target.style.display === 'none';
 						if (wasHidden && !isHidden) {
 							needsCheck = true;
@@ -154,6 +154,15 @@ export function setupScrollbars(component) {
 			attributeOldValue: true,
 			attributeFilter: ['style', 'class']
 		});
+
+		// Observe host visibility transitions (e.g. Inventory._host.style.display toggling from 'none')
+		if (component._host !== observeTarget) {
+			observer.observe(component._host, {
+				attributes: true,
+				attributeOldValue: true,
+				attributeFilter: ['style', 'class']
+			});
+		}
 
 		self.__scrollbarObserver = observer;
 	}, 0);

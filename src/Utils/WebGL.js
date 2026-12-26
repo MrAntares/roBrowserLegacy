@@ -193,11 +193,9 @@ export function loadTexture(gl, url, onload, onerror, options) {
 
 const UPLOAD_BUDGET_MS = 4;
 const UPLOAD_BUDGET_MAX_COUNT = 12;
-const UPLOAD_WINDOW_MS = 12;
 const _uploadQueue = [];
 let _uploadQueueHead = 0;
 let _uploadScheduled = 0;
-let _budgetWindowStart = 0;
 let _budgetSpentMs = 0;
 let _budgetCount = 0;
 
@@ -216,7 +214,6 @@ function scheduleUploadDrain() {
 function drainUploadQueue() {
 	_uploadScheduled = 0;
 	const start = performance.now();
-	_budgetWindowStart = start;
 	_budgetSpentMs = 0;
 	_budgetCount = 0;
 
@@ -234,6 +231,11 @@ function drainUploadQueue() {
 	if (_uploadQueueHead >= _uploadQueue.length) {
 		_uploadQueue.length = 0;
 		_uploadQueueHead = 0;
+		// Keep a frame-boundary reset scheduled if this drain consumed budget so
+		// late decodes in the same frame cannot start a second budget.
+		if (_budgetCount > 0) {
+			scheduleUploadDrain();
+		}
 	} else {
 		if (_uploadQueueHead > 64) {
 			_uploadQueue.splice(0, _uploadQueueHead);
@@ -339,21 +341,15 @@ function uploadTexture(gl, url, alpha, onload, onerror, options, pad = false) {
 			return;
 		}
 
-		const now = performance.now();
-		if (now - _budgetWindowStart >= UPLOAD_WINDOW_MS) {
-			_budgetWindowStart = now;
-			_budgetSpentMs = 0;
-			_budgetCount = 0;
-		}
-
 		if (
 			_uploadQueueHead === _uploadQueue.length &&
 			(_budgetCount === 0 || (_budgetSpentMs < UPLOAD_BUDGET_MS && _budgetCount < UPLOAD_BUDGET_MAX_COUNT))
 		) {
-			const t0 = now;
+			const t0 = performance.now();
 			executeUpload(this);
 			_budgetSpentMs += performance.now() - t0;
 			_budgetCount++;
+			scheduleUploadDrain();
 			return;
 		}
 

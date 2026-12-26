@@ -30,6 +30,7 @@ import SpriteBatch from 'Renderer/SpriteBatch.js';
 import EffectManager from 'Renderer/EffectManager.js';
 import Sky from 'Renderer/Effects/Sky.js';
 import CloudWeatherEffect from 'Renderer/Effects/CloudWeatherEffect.js';
+import Damage from 'Renderer/Effects/Damage.js';
 import EntityComposer from 'Renderer/Entity/EntityComposer.js';
 import FramePacer from 'Renderer/FramePacer.js';
 
@@ -260,6 +261,7 @@ class Renderer {
 		EffectManager.reset(gl);
 		Sky.reset(gl);
 		CloudWeatherEffect.reset(gl);
+		Damage.reset(gl);
 
 		// Trigger resize to reset viewport and framebuffers
 		this.resize();
