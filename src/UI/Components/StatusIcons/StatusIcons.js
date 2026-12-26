@@ -107,6 +107,10 @@ StatusIcons.clean = function clean() {
 	ScreenEffectManager.clean();
 };
 
+function getSceneTick() {
+	return Session.isReplay ? Renderer.sceneTick || Session.getReplayNow() : Renderer.tick || Date.now();
+}
+
 /**
  * Update icon on screen
  *
@@ -134,8 +138,9 @@ StatusIcons.update = function update(index, state, life, total) {
 	}
 
 	// Save tick for progressbar
-	_status[index].start = Renderer.tick;
-	_status[index].end = Renderer.tick + life;
+	const now = getSceneTick();
+	_status[index].start = now;
+	_status[index].end = now + life;
 	_status[index].total = total > 0 ? total : life;
 
 	// 9999 means Infinity in official client (lol)
@@ -348,7 +353,7 @@ function createElement(index) {
 				if (_status[index]) {
 					_status[index]._hovered = true;
 					_hoveredStatus = _status[index];
-					updateStatusTime(_status[index], Renderer.tick);
+					updateStatusTime(_status[index], getSceneTick());
 				}
 			});
 			state.addEventListener('mouseleave', () => {
@@ -469,9 +474,10 @@ function renderStatus(status, now) {
  * @param {number} tick
  */
 function rendering(tick) {
-	if (_hoveredStatus && _hoveredStatus.time && _hoveredStatus.timeTick + 1000 < tick) {
-		_hoveredStatus.timeTick = tick;
-		updateStatusTime(_hoveredStatus, tick);
+	const sceneTick = Session.isReplay ? Renderer.sceneTick || Session.getReplayNow(tick) : tick;
+	if (_hoveredStatus && _hoveredStatus.time && _hoveredStatus.timeTick + 1000 < sceneTick) {
+		_hoveredStatus.timeTick = sceneTick;
+		updateStatusTime(_hoveredStatus, sceneTick);
 	}
 
 	const len = _statusList.length;
@@ -485,9 +491,9 @@ function rendering(tick) {
 			_cursor = 0;
 		}
 		const status = _statusList[_cursor++];
-		if (tick - status._lastCheck >= _render_time) {
-			status._lastCheck = tick;
-			renderStatus(status, tick);
+		if (sceneTick - status._lastCheck >= _render_time) {
+			status._lastCheck = sceneTick;
+			renderStatus(status, sceneTick);
 		}
 	}
 }

@@ -131,13 +131,17 @@ export function createQuestHelper(config) {
 					descEl.innerHTML = markupToHtml(quest.description);
 				}
 
-				let list = '';
-				for (const huntID in quest.hunt_list) {
-					list += `<li>${markupToHtml(quest.hunt_list[huntID].mobName)} ( ${quest.hunt_list[huntID].huntCount} / ${quest.hunt_list[huntID].maxCount} )</li>`;
-				}
 				const monsterEl = root.querySelector('.quest-info-monster-panel-text .quest-ui-text-span');
 				if (monsterEl) {
-					monsterEl.innerHTML = `<ul class="quest-ui-monster-list">${list}<ul>`;
+					const ul = document.createElement('ul');
+					ul.className = 'quest-ui-monster-list';
+					for (const huntID in quest.hunt_list) {
+						const hunt = quest.hunt_list[huntID];
+						const li = document.createElement('li');
+						li.textContent = `${hunt.mobName} ( ${hunt.huntCount} / ${hunt.maxCount} )`;
+						ul.appendChild(li);
+					}
+					monsterEl.replaceChildren(ul);
 				}
 
 				if (quest.reward_exp_base > 0) {
@@ -207,31 +211,32 @@ export function createQuestHelper(config) {
 					objectiveEl.innerHTML = markupToHtml(quest.description);
 				}
 
-				let list = '<select class="monster-select">';
-				let first = true;
-				for (const huntID in quest.hunt_list) {
-					if (first) {
-						const killedEl = root.querySelector('.killed');
-						if (killedEl) {
-							killedEl.textContent = quest.hunt_list[huntID].huntCount;
-						}
-						const limitedEl = root.querySelector('.limited');
-						if (limitedEl) {
-							limitedEl.textContent = quest.hunt_list[huntID].maxCount;
-						}
-						first = false;
-					}
-					list += `<option current="${quest.hunt_list[huntID].huntCount}" max="${quest.hunt_list[huntID].maxCount}">${markupToHtml(quest.hunt_list[huntID].mobName)}</option>`;
-				}
-				list += '</select>';
 				const monsterEl = root.querySelector('.monster');
 				if (monsterEl) {
-					monsterEl.innerHTML = list;
-				}
-
-				const selectEl = root.querySelector('.monster-select');
-				if (selectEl) {
-					selectEl.addEventListener('change', e => onSelectMonster(e));
+					const select = document.createElement('select');
+					select.className = 'monster-select';
+					let first = true;
+					for (const huntID in quest.hunt_list) {
+						const hunt = quest.hunt_list[huntID];
+						if (first) {
+							const killedEl = root.querySelector('.killed');
+							if (killedEl) {
+								killedEl.textContent = hunt.huntCount;
+							}
+							const limitedEl = root.querySelector('.limited');
+							if (limitedEl) {
+								limitedEl.textContent = hunt.maxCount;
+							}
+							first = false;
+						}
+						const option = document.createElement('option');
+						option.setAttribute('current', hunt.huntCount);
+						option.setAttribute('max', hunt.maxCount);
+						option.textContent = hunt.mobName;
+						select.appendChild(option);
+					}
+					monsterEl.replaceChildren(select);
+					select.addEventListener('change', e => onSelectMonster(e));
 				}
 			};
 

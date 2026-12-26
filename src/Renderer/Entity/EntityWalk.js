@@ -319,7 +319,7 @@ function findRoute(startX, startY, subX, subY, destX, destY, speed, routeStartTi
 	}
 
 	this.walk.tick = startTick;
-	this.walk.prevTick = Date.now();
+	this.walk.prevTick = Session.getReplayNow();
 	this.walk.lastServerTime = nowServer;
 	this.walk.pathStartCell = 0;
 	this.walk.destCellX = dx;
@@ -557,7 +557,7 @@ function fastMoveTo(to_x, to_y, speed = 15, onEnd = null, keepDirection = false)
  */
 function preMove(x, y) {
 	this.preMoveOn = true;
-	this.preMoveStartTick = Date.now();
+	this.preMoveStartTick = Session.getReplayNow();
 	this.preMoveDestX = x | 0;
 	this.preMoveDestY = y | 0;
 }
@@ -629,8 +629,8 @@ function processDamageMessages() {
 		return;
 	}
 
-	const now = Date.now();
-	for (let i = 0; i < queue.length;) {
+	const now = Session.getReplayNow();
+	for (let i = 0; i < queue.length; ) {
 		const msg = queue[i];
 		if (now >= msg.time) {
 			queue.splice(i, 1);
@@ -733,7 +733,7 @@ function walkProcess() {
 		return;
 	}
 
-	const now = Date.now();
+	const now = Session.getReplayNow();
 	const serverTime = Session.getServerTime(now);
 	const walk = this.walk;
 	const pos = this.position;
@@ -965,7 +965,7 @@ function entitiesWalkProcess() {
 		return;
 	}
 
-	const now = Date.now();
+	const now = Session.getReplayNow();
 	const dtTick = this._companionLastTick
 		? Math.min(Math.max((now - this._companionLastTick) / DESKTOP_EFFECT_TICK_MS, 0), 4)
 		: 1;
@@ -1280,7 +1280,7 @@ export default function Init() {
 	this._fastMoveTrail = false;
 	this._enableTrail = false;
 	this.lastProcessStateTime = 0;
-	this.standTick = Date.now() - 1200;
+	this.standTick = Session.getReplayNow() - 1200;
 	this.preMoveOn = false;
 	this.preMoveStartTick = 0;
 	this.preMoveDestX = -1;

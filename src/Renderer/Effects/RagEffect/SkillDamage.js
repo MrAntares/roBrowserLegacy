@@ -601,7 +601,7 @@ function attacked(actor, message, value, srcEntity, dstEntity) {
 	// monster). A skill unit is no actor: none. Kyrie and Parrying's guard on the player is drawn by roBrowser
 	if (damage === 0) {
 		if (srcEntity) {
-			Damage.add(0, srcEntity, Renderer.tick);
+			Damage.add(0, srcEntity, Renderer.sceneTick || Renderer.tick);
 		}
 		return;
 	}

@@ -277,9 +277,11 @@ function setAction(option) {
 		return;
 	}
 
+	const now = Session.getReplayNow();
+
 	if (option.delay) {
-		const targetDelay = option.delay < 1000000000 ? Date.now() + option.delay : option.delay;
-		if (targetDelay > Date.now()) {
+		const targetDelay = option.delay < 1000000000 ? now + option.delay : option.delay;
+		if (targetDelay > now) {
 			anim.delay = targetDelay;
 			option.delay = 0;
 			anim.save = option;
@@ -332,7 +334,7 @@ function setAction(option) {
 	}
 
 	this.action = newAction;
-	anim.tick = Date.now() + 0;
+	anim.tick = now + 0;
 	anim.delay = 0;
 	anim.frame = option.frame || 0;
 	anim.startFrame = anim.frame;
@@ -480,7 +482,7 @@ function setState(state, resetPosition = true, option = null) {
 				this.damageDestX = this.position[0];
 				this.damageDestY = this.position[1];
 			}
-			this.damageStartTick = Date.now();
+			this.damageStartTick = Session.getReplayNow();
 			this.setAction({
 				action: this.ACTION.HURT,
 				frame: 0,

@@ -36,6 +36,16 @@ import UIPreferences from 'Preferences/UI.js';
 const _emblems = {};
 
 /**
+ * @var {Object|null} replay-scoped emblem list (isolated from live _emblems)
+ */
+let _replayEmblems = null;
+
+/**
+ * @var {number} generation counter to discard stale async replay emblem decodes
+ */
+let _replayGeneration = 0;
+
+/**
  * @var {boolean} shortcut bar asked for guild skills before guild info arrived
  */
 let _pendingGuildSkillRequest = false;
@@ -66,6 +76,29 @@ class GuildEngine {
 	 * @var {number} our guild id
 	 */
 	static guild_id = -1;
+	/**
+	 * Load a guild emblem from raw or compressed (.ebm) bytes (used by Replay).
+	 * Isolated into a replay-scoped cache so recorded emblems never pollute live play.
+	 *
+	 * @param {number} guildId
+	 * @param {number} version
+	 * @param {Uint8Array} bytes
+	 */
+	static loadEmblemBuffer(guildId, version, bytes) {
+		if (_replayEmblems === null) {
+			_replayEmblems = {};
+		}
+		applyGuildEmblemBytes(guildId, version, bytes, _replayEmblems, _replayGeneration);
+	}
+
+	/**
+	 * Discard all replay-scoped guild emblems and invalidate in-flight async decodes.
+	 */
+	static clearReplayEmblems() {
+		_replayEmblems = null;
+		_replayGeneration++;
+	}
+
 	/**
 	 * Initialize engine
 	 */
@@ -172,6 +205,22 @@ class GuildEngine {
 	 */
 	static requestGuildEmblem(guild_id, version, callback, onFailure) {
 		const failed = onFailure || function () {};
+
+		if (_replayEmblems !== null) {
+			const replayEmblem = _replayEmblems[guild_id];
+			if (replayEmblem && version <= replayEmblem.version) {
+				if (Session.Entity.GUID === guild_id) {
+					GuildEngine.guild_id = guild_id;
+				}
+				EntityManager.forEach(entity => {
+					if (entity.GUID === guild_id) {
+						entity.setEntityGuildEmblem(replayEmblem.image, replayEmblem.gif);
+					}
+				});
+				callback(replayEmblem.image, replayEmblem.gif);
+				return;
+			}
+		}
 
 		// Guild does not exist
 		if (!_emblems[guild_id]) {
@@ -759,65 +808,124 @@ function onGuildRelation(pkt) {
 }
 
 /**
+ * Register a guild emblem from raw BMP/GIF or zlib-compressed (.ebm) bytes.
+ *
+ * @param {number} guildId
+ * @param {number} version
+ * @param {Uint8Array} rawBytes
+ * @param {Object} [cache=_emblems]
+ * @param {number|null} [expectedReplayGen=null]
+ */
+function applyGuildEmblemBytes(guildId, version, rawBytes, cache = _emblems, expectedReplayGen = null) {
+	if (!rawBytes || rawBytes.byteLength < 3) {
+		return;
+	}
+
+	const isReplayScoped = expectedReplayGen !== null;
+	const isStaleReplay = () => isReplayScoped && (expectedReplayGen !== _replayGeneration || cache !== _replayEmblems);
+
+	if (isStaleReplay()) {
+		return;
+	}
+
+	if (!cache[guildId]) {
+		cache[guildId] = {
+			version: -1,
+			image: new Image(),
+			gif: null,
+			callback: []
+		};
+	}
+
+	let decoded = rawBytes;
+	const isBmp = rawBytes[0] === 0x42 && rawBytes[1] === 0x4d; // 'BM'
+	const isGif = rawBytes[0] === 0x47 && rawBytes[1] === 0x49 && rawBytes[2] === 0x46; // 'GIF'
+
+	if (!isBmp && !isGif) {
+		const inflateBuf = new Uint8Array(64 * 1024);
+		const inflate = new Inflate(rawBytes);
+		const len = inflate.getBytes(inflateBuf);
+		if (!len) {
+			return;
+		}
+		decoded = inflateBuf.subarray(0, len);
+	}
+
+	const decodedIsGif = decoded.byteLength >= 3 && decoded[0] === 0x47 && decoded[1] === 0x49 && decoded[2] === 0x46;
+	const blob = new Blob([decoded], { type: decodedIsGif ? 'image/gif' : 'image/bmp' });
+	const src = URL.createObjectURL(blob);
+	const emblem = cache[guildId];
+	if (version >= emblem.version) {
+		emblem.version = version;
+	}
+
+	function renderEmblem(imgEl, gifCanvas) {
+		if (isStaleReplay()) {
+			return;
+		}
+		emblem.image = imgEl;
+		emblem.gif = gifCanvas || null;
+
+		if (guildId === GuildEngine.guild_id) {
+			Guild.setEmblem(imgEl);
+		}
+
+		while (emblem.callback.length) {
+			emblem.callback.shift().call(null, imgEl, gifCanvas || null);
+		}
+
+		EntityManager.forEach(entity => {
+			if (entity.GUID === guildId) {
+				entity.setEntityGuildEmblem(imgEl, gifCanvas || null);
+			}
+		});
+	}
+
+	if (decodedIsGif) {
+		Texture.processGifToSpriteSheet(blob, function (success) {
+			if (!success || isStaleReplay()) {
+				URL.revokeObjectURL(src);
+				return;
+			}
+			const gifCanvas = this;
+			const img = new Image();
+			img.onload = () => renderEmblem(img, gifCanvas);
+			img.decoding = 'async';
+			Texture.load(src, function () {
+				URL.revokeObjectURL(src);
+				if (isStaleReplay()) {
+					return;
+				}
+				img.src = this.toDataURL();
+			});
+		});
+		return;
+	}
+
+	const img = new Image();
+	img.onload = () => renderEmblem(img, null);
+	img.decoding = 'async';
+	Texture.load(src, function () {
+		URL.revokeObjectURL(src);
+		if (isStaleReplay()) {
+			return;
+		}
+		img.src = this.toDataURL();
+	});
+}
+
+/**
  * Receving emblem data from a guild
  *
  * @param {object} pkt - PACKET.ZC.GUILD_EMBLEM_IMG
  */
-const onGuildEmblem = (function onGuildEmblemClosure() {
-	const data = new Uint8Array(2 * 1024);
-
-	return function (pkt) {
-		// Create guild namespace if does not exist
-		if (!_emblems[pkt.GDID]) {
-			_emblems[pkt.GDID] = {
-				version: -1,
-				image: new Image(),
-				gif: null,
-				callback: []
-			};
-		}
-
-		// Uncompress emblem
-		const inflate = new Inflate(pkt.img);
-		const len = inflate.getBytes(data);
-		const src = URL.createObjectURL(new Blob([data.subarray(0, len).buffer], { type: 'image/bmp' }));
-		const emblem = _emblems[pkt.GDID];
-
-		// Prepare our emblem image
-		const img = new Image();
-		img.onload = renderEmblem;
-		emblem.version = pkt.emblemVersion;
-		img.decoding = 'async';
-
-		// Load the emblem, remove magenta, free blob from memory
-		Texture.load(src, function () {
-			img.src = this.toDataURL();
-		});
-
-		// Start displaying the emblem
-		function renderEmblem() {
-			emblem.image = this;
-			emblem.gif = null;
-
-			// Update our guild emblem
-			if (pkt.GDID === GuildEngine.guild_id) {
-				Guild.setEmblem(this);
-			}
-
-			// Execute callbacks
-			while (emblem.callback.length) {
-				emblem.callback.shift().call(null, this, null);
-			}
-
-			// Update display name of entities
-			EntityManager.forEach(entity => {
-				if (entity.GUID === pkt.GDID) {
-					entity.setEntityGuildEmblem(img);
-				}
-			});
-		}
-	};
-})();
+function onGuildEmblem(pkt) {
+	if (_replayEmblems !== null) {
+		applyGuildEmblemBytes(pkt.GDID, pkt.emblemVersion, pkt.img, _replayEmblems, _replayGeneration);
+		return;
+	}
+	applyGuildEmblemBytes(pkt.GDID, pkt.emblemVersion, pkt.img);
+}
 
 /**
  * A guild changed its emblem - fetch the new one for everyone wearing it

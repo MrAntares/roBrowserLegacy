@@ -553,7 +553,7 @@ function cull() {
  * Infos: RO Game doesn't seems to render ambiant and diffuse on Sprites
  */
 function render(gl, modelView, projection, fog, renderEffects) {
-	const tick = Date.now();
+	const tick = Session.getReplayNow();
 	const perfOn = PerfProbe.enabled;
 
 	// Stop rendering if no units to render (should never happened...)

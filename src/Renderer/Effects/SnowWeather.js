@@ -140,7 +140,7 @@ class SnowWeatherEffect {
 	 * snow is still running, but if it is in its 300‑tick fade‑out tail, revive it.
 	 */
 	static startOrRestart(Params) {
-		const now = Params.Inst.startTick || Renderer.tick;
+		const now = Params.Inst.startTick || Renderer.sceneTick || Renderer.tick;
 		const currentMap = MapRenderer.currentMap;
 
 		// If map changed, force new instance
@@ -196,7 +196,7 @@ class SnowWeatherEffect {
 			return;
 		}
 
-		const now = tick || Renderer.tick;
+		const now = tick || Renderer.sceneTick || Renderer.tick;
 		// The render loop will handle the fade out and eventual cleanup.
 		if (_instance.endTick === -1) {
 			_instance.endTick = now + FADEOUT_TAIL_MS;

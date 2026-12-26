@@ -3368,7 +3368,7 @@ const EffectTable = {
 			attachedEntity: true,
 			func: function (Params) {
 				const entity = Params.Init.ownerEntity;
-				const delay = Params.Inst.startTick - Renderer.tick;
+				const delay = Params.Inst.startTick - (Renderer.sceneTick || Renderer.tick);
 
 				entity.animations.add(function (tick) {
 					if (tick >= delay) {
@@ -10512,9 +10512,14 @@ const EffectTable = {
 						delta = 48 * (8 / 360);
 					}
 
-					Events.setTimeout(function () {
-						entity.direction = Math.floor(entity.direction + delta) % 8;
-					}, delay * i);
+					const scheduleSpin = Session.isReplay ? Events.setSceneTimeout : Events.setTimeout;
+					scheduleSpin.call(
+						Events,
+						function () {
+							entity.direction = Math.floor(entity.direction + delta) % 8;
+						},
+						delay * i
+					);
 				}
 			}
 		}
@@ -14218,9 +14223,14 @@ const EffectTable = {
 				for (let i = 0; i < count; i++) {
 					const delta = 1;
 
-					Events.setTimeout(function () {
-						entity.direction = Math.floor(entity.direction + delta) % 8;
-					}, delay * i);
+					const scheduleSpin = Session.isReplay ? Events.setSceneTimeout : Events.setTimeout;
+					scheduleSpin.call(
+						Events,
+						function () {
+							entity.direction = Math.floor(entity.direction + delta) % 8;
+						},
+						delay * i
+					);
 				}
 			}
 		}
@@ -17844,18 +17854,35 @@ const EffectTable = {
 			type: 'FUNC',
 			attachedEntity: true,
 			func: function MaximizePowerSounds(Params) {
-				Events.setTimeout(function () {
-					SoundManager.play('effect/black_maximize_power_circle.wav');
-				}, 1);
-				Events.setTimeout(function () {
-					SoundManager.play('effect/black_maximize_power_sword.wav');
-				}, 550);
-				Events.setTimeout(function () {
-					SoundManager.play('effect/black_maximize_power_sword.wav');
-				}, 700);
-				Events.setTimeout(function () {
-					SoundManager.play('effect/black_maximize_power_sword_bic.wav');
-				}, 950);
+				const schedule = Session.isReplay ? Events.setSceneTimeout : Events.setTimeout;
+				schedule.call(
+					Events,
+					function () {
+						SoundManager.play('effect/black_maximize_power_circle.wav');
+					},
+					1
+				);
+				schedule.call(
+					Events,
+					function () {
+						SoundManager.play('effect/black_maximize_power_sword.wav');
+					},
+					550
+				);
+				schedule.call(
+					Events,
+					function () {
+						SoundManager.play('effect/black_maximize_power_sword.wav');
+					},
+					700
+				);
+				schedule.call(
+					Events,
+					function () {
+						SoundManager.play('effect/black_maximize_power_sword_bic.wav');
+					},
+					950
+				);
 			}
 		}
 	],
@@ -18553,9 +18580,14 @@ const EffectTable = {
 				for (let i = 0; i < count; i++) {
 					const delta = 1;
 
-					Events.setTimeout(function () {
-						entity.direction = Math.floor(entity.direction + delta) % 8;
-					}, delay * i);
+					const scheduleSpin = Session.isReplay ? Events.setSceneTimeout : Events.setTimeout;
+					scheduleSpin.call(
+						Events,
+						function () {
+							entity.direction = Math.floor(entity.direction + delta) % 8;
+						},
+						delay * i
+					);
 				}
 			}
 		}
@@ -19169,9 +19201,14 @@ const EffectTable = {
 				for (let i = 0; i < count; i++) {
 					const delta = 1;
 
-					Events.setTimeout(function () {
-						entity.direction = Math.floor(entity.direction + delta) % 8;
-					}, delay * i);
+					const scheduleSpin = Session.isReplay ? Events.setSceneTimeout : Events.setTimeout;
+					scheduleSpin.call(
+						Events,
+						function () {
+							entity.direction = Math.floor(entity.direction + delta) % 8;
+						},
+						delay * i
+					);
 				}
 			}
 		}

@@ -223,8 +223,15 @@ SwitchEquip.toggle = function toggle() {
  * @param {boolean} inSwitchList
  */
 SwitchEquip.equip = function equip(item, location, inSwitchList) {
+	const resolvedLocation = location || item.location || item.WearState || 0;
+	const root = SwitchEquip.getRoot();
+	const selector = getSelectorFromLocation(resolvedLocation);
+	if (!root || !selector) {
+		return;
+	}
+
 	const it = DB.getItemInfo(item.ITID);
-	item.equipped = location;
+	item.equipped = resolvedLocation;
 	SwitchEquip._list[item.index] = item;
 
 	const add3Dots = (string, limit) => {
@@ -234,8 +241,6 @@ SwitchEquip.equip = function equip(item, location, inSwitchList) {
 		return string;
 	};
 
-	const root = SwitchEquip.getRoot();
-	const selector = getSelectorFromLocation(location);
 	const el = root.querySelector(selector);
 	if (el) {
 		el.innerHTML =
@@ -246,7 +251,8 @@ SwitchEquip.equip = function equip(item, location, inSwitchList) {
 	}
 
 	Client.loadFile(DB.INTERFACE_PATH + 'item/' + it.identifiedResourceName + '.bmp', data => {
-		const button = root.querySelector(`.item[data-index="${item.index}"] button`);
+		const currentRoot = SwitchEquip.getRoot();
+		const button = currentRoot ? currentRoot.querySelector(`.item[data-index="${item.index}"] button`) : null;
 		if (button) {
 			button.style.backgroundImage = `url(${data})`;
 			if (!inSwitchList) {
@@ -266,10 +272,14 @@ SwitchEquip.unEquip = function unEquip(index, location) {
 	const root = SwitchEquip.getRoot();
 	const selector = getSelectorFromLocation(location);
 	const item = SwitchEquip._list[index];
-	item.equipped = 0;
+	if (item) {
+		item.equipped = 0;
+	}
 
-	const el = root.querySelector(selector);
-	if (el) el.innerHTML = '';
+	if (root && selector) {
+		const el = root.querySelector(selector);
+		if (el) el.innerHTML = '';
+	}
 	delete SwitchEquip._list[index];
 };
 
@@ -388,7 +398,7 @@ function onDragOver(event) {
 			) {
 				const selector = getSelectorFromLocation('location' in item ? item.location : item.WearLocation);
 				const root = SwitchEquip.getRoot();
-				const el = root.querySelector(selector);
+				const el = root && selector ? root.querySelector(selector) : null;
 
 				if (el) {
 					Client.loadFile(DB.INTERFACE_PATH + 'basic_interface/item_invert.bmp', _data => {

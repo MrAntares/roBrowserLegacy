@@ -120,9 +120,14 @@ class Renderer {
 	static frameLimit = GraphicsSettings.fpslimit;
 
 	/**
-	 * @type {number} game tick
+	 * @type {number} game tick (wall-clock)
 	 */
 	static tick = 0;
+
+	/**
+	 * @type {number} scene simulation tick (freezes when replay is paused)
+	 */
+	static sceneTick = 0;
 
 	/**
 	 * @type {number} vertical field of view in degrees
@@ -410,20 +415,23 @@ class Renderer {
 
 		// Use Date.now for serverTick and Events processing, to keep existing behavior intact
 		const newTick = Date.now();
+		const newSceneTick = Session.getReplayNow(newTick);
 
 		// Increment fallback serverTick only before server clock sync is initialized
-		if (!Session.serverTimeInitialized) {
+		if (!Session.serverTimeInitialized && !(Session.isReplay && Session.replayPaused)) {
 			Session.serverTick += newTick - this.tick;
 		}
 
-		// Update engine tick
+		// Update engine tick and replay-aware scene tick
 		this.tick = newTick;
+		this.sceneTick = newSceneTick;
 		MemoryManager.setTick(newTick);
 
 		// Execute events
 		const perfOn = PerfProbe.enabled;
 		let perfT0 = perfOn ? performance.now() : 0;
 		Events.process(this.tick);
+		Events.processScene(this.sceneTick);
 		if (perfOn) {
 			PerfProbe.endPhase(PerfProbe.PHASE.EVENTS, perfT0);
 			perfT0 = performance.now();
@@ -529,6 +537,7 @@ class Renderer {
 		if (!arguments.length) {
 			this.renderCallbacks.length = 0;
 			this.rendering = false; // Ensure rendering flag is cleared
+			this.sceneTick = 0;
 			MemoryManager.setTick(0);
 			Thread.setBudgeted(false);
 			try {

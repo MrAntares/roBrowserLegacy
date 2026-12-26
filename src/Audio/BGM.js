@@ -139,6 +139,7 @@ class BGM {
 		const targetTime = isSameBGM ? BGM.cache.currentTime : 0;
 
 		BGM.audio.src = url;
+		BGM.volume = Preferences.BGM.volume;
 		BGM.audio.volume = BGM.volume;
 
 		// Restore playback position if the BGM is the same
@@ -178,6 +179,16 @@ class BGM {
 		Preferences.save();
 
 		BGM.audio.volume = volume;
+	}
+
+	/**
+	 * Sync runtime BGM volume with persisted/restored Preferences without writing to storage.
+	 */
+	static syncVolumeFromPreferences() {
+		BGM.volume = Preferences.BGM.volume;
+		if (BGM.audio) {
+			BGM.audio.volume = BGM.volume;
+		}
 	}
 }
 

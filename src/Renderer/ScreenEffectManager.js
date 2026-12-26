@@ -96,7 +96,7 @@ class ScreenEffectManager {
 		isMapflagEffect = false;
 		const Params = {
 			Inst: {
-				startTick: Renderer.tick,
+				startTick: Session.isReplay ? Renderer.sceneTick || Session.getReplayNow() : Renderer.tick,
 				endTick: -1
 			},
 			Init: {

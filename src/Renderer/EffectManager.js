@@ -73,6 +73,12 @@ const AURA_EFFECT_IDS = new Set([
 	200, 201, 202, 362, 397, 398, 881, 976, 977, 978, 979, 1022, 1023, 1226, 1227, 2275, 2276
 ]);
 
+function getSceneTick() {
+	return typeof Session !== 'undefined' && Session.isReplay
+		? Renderer.sceneTick || Session.getReplayNow()
+		: Renderer.tick;
+}
+
 function isEffectOwnerAlive(effect) {
 	const init = effect._Params && effect._Params.Init;
 	if (!init || (init.ownerAID == null && !init.ownerEntity)) {
@@ -147,7 +153,7 @@ function PrepareInit(callParams) {
 	Object.assign(Params, callParams);
 
 	if (!Params.startTick) {
-		Params.startTick = Renderer.tick;
+		Params.startTick = getSceneTick();
 	}
 
 	Params.ownerEntity = callParams.ownerEntity || EntityManager.get(Params.ownerAID);
@@ -354,10 +360,11 @@ function repeatEffect(effect) {
 	}
 
 	if ((Params.Inst.persistent || Params.Inst.repeatEnd) && !effect._AlreadyRepeated) {
+		const sceneTick = getSceneTick();
 		if (
 			Params.Inst.duration &&
 			Params.Inst.duration > 0 &&
-			Renderer.tick > Params.Inst.endTick + Params.Inst.repeatDelay
+			sceneTick > Params.Inst.endTick + Params.Inst.repeatDelay
 		) {
 			// Has predefined duration and time to repeat (negative delay)
 
@@ -368,9 +375,9 @@ function repeatEffect(effect) {
 		} else if (effect.needCleanUp) {
 			// Finished rendering and need to set a repeat (0 or positive delay)
 
-			if (!Params.Inst.repeatEnd || Params.Inst.repeatEnd > Renderer.tick + Params.Inst.repeatDelay) {
+			if (!Params.Inst.repeatEnd || Params.Inst.repeatEnd > sceneTick + Params.Inst.repeatDelay) {
 				// Repeat period not ended
-				restartTick = Renderer.tick + Params.Inst.repeatDelay;
+				restartTick = sceneTick + Params.Inst.repeatDelay;
 			}
 		}
 
@@ -918,13 +925,18 @@ class EffectManager {
 				);
 			}
 
-			Events.setTimeout(
-				function () {
-					//calculate the sound volume from distance
-					Sound.playPosition(filename + '.wav', Params.Inst.position);
-				},
-				Params.Inst.startTick + (!isNaN(Params.effect.delayWav) ? Params.effect.delayWav : 0) - Renderer.tick
-			);
+			const delay =
+				Params.Inst.startTick + (!isNaN(Params.effect.delayWav) ? Params.effect.delayWav : 0) - getSceneTick();
+			const playSound = function () {
+				//calculate the sound volume from distance
+				Sound.playPosition(filename + '.wav', Params.Inst.position);
+			};
+
+			if (typeof Session !== 'undefined' && Session.isReplay) {
+				Events.setSceneTimeout(playSound, delay);
+			} else {
+				Events.setTimeout(playSound, delay);
+			}
 		}
 
 		Params.Inst.direction =
@@ -1087,7 +1099,7 @@ class EffectManager {
 		// a trap that went off (clif_changetraplook: the client's AM_SETJOB) keeps its model, which plays once
 		// (the client has no trap model for UNT_USED_TRAPS, so it leaves the old one)
 		if (unit_id === SU.UNT_USED_TRAPS) {
-			EffectManager.playUnitModel(uid, Renderer.tick);
+			EffectManager.playUnitModel(uid, getSceneTick());
 		}
 
 		// a song's unit draws its pre-renewal ground mark unless config songEffects is 'new' (SongEffectMode.js)
@@ -1140,10 +1152,11 @@ class EffectManager {
 		if (clientDraws) {
 			bindRagEffects(EffectManager);
 			const creator = creatorUid ? EntityManager.get(creatorUid) : null;
+			const sceneTick = getSceneTick();
 			onSkillStandEntry(unit_id, level, actorFor(entity), creator ? actorFor(creator) : null);
 			// the effects the unit plays again on its own timer (Fire Rain, Severe Rainstorm...)
 			if (processesSkillObject(unit_id)) {
-				EffectManager.add(new SkillObjectProcess(unit_id, entity, actorFor, Renderer.tick), {
+				EffectManager.add(new SkillObjectProcess(unit_id, entity, actorFor, sceneTick), {
 					Init: { ownerAID: uid },
 					Inst: { position: entity.position }
 				});
@@ -1154,7 +1167,7 @@ class EffectManager {
 					effectId: SkillUnitModel[unit_id],
 					ownerAID: uid,
 					position: entity.position,
-					startTick: Renderer.tick,
+					startTick: sceneTick,
 					persistent: true,
 					duration: -1,
 					otherAID: creatorUid
@@ -1164,12 +1177,13 @@ class EffectManager {
 		}
 
 		// Effects
+		const sceneTick = getSceneTick();
 		effectIds.forEach(effectId => {
 			const EF_Init_Par = {
 				effectId: effectId,
 				ownerAID: uid,
 				position: [xPos, yPos, Altitude.getCellHeight(xPos, yPos)],
-				startTick: Renderer.tick,
+				startTick: sceneTick,
 				// A row's own `repeat` wins over this (spamEffect). EZ2 rows set it from
 				// IsInfinite, so a unit's start rows play once and only its loops repeat.
 				persistent: persistent,
@@ -1488,7 +1502,7 @@ class EffectManager {
 		if (center && gridSizes && gridSizes.length) {
 			const size = gridSizes[Math.min(level, gridSizes.length) - 1];
 			const step = SkillEffect[skillId].successEffectGridStep || 0;
-			const start = tick || Renderer.tick;
+			const start = tick || getSceneTick();
 			const [x, y, z] = center.position;
 			shuffledGrid(size).forEach(([dx, dy], k) => {
 				gridIds.forEach(entry => {
@@ -1513,7 +1527,7 @@ class EffectManager {
 		const spinIds = SkillEffect[skillId].successEffectSpinSets;
 		const spinAt = spinIds ? EntityManager.get(destAID) || EntityManager.get(srcAID) : null;
 		if (spinAt) {
-			const start = tick || Renderer.tick;
+			const start = tick || getSceneTick();
 			const [x, y, z] = spinAt.position;
 			spinSets(spinIds.length).forEach(({ set, turn, slot }) => {
 				EffectManager.spam({
@@ -1592,10 +1606,12 @@ class EffectManager {
 		if (own != null && (Array.isArray(own) ? own : [own]).includes(effectId)) {
 			return;
 		}
+		const startTick =
+			typeof Session !== 'undefined' && Session.isReplay && tick === Renderer.tick ? getSceneTick() : tick;
 		EffectManager.spam({
 			effectId: effectId,
 			ownerAID: srcAID,
-			startTick: tick,
+			startTick: startTick,
 			otherAID: destAID
 		});
 	}
@@ -1770,7 +1786,7 @@ class EffectManager {
 			return;
 		}
 
-		const startTick = tick || Renderer.tick;
+		const startTick = tick || getSceneTick();
 		const castEndTick = castTime > 0 ? startTick + castTime : 0;
 
 		if (SkillEffect[skillId].beginCastEffectId && !drawsCastEffects(skillId)) {

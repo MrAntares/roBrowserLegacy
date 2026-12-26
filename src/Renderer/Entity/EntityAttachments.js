@@ -96,7 +96,12 @@ class AttachmentManager {
 			// extracted strTexturePath ends up including the prefix — strip it to avoid duplication.
 			strTexturePath = strTexturePath.replace(/^data\/texture\/effect\//, '');
 
-			const strEffect = new StrEffect(attachment.strFile, this.entity.position, Renderer.tick, strTexturePath);
+			const strEffect = new StrEffect(
+				attachment.strFile,
+				this.entity.position,
+				Renderer.sceneTick || Renderer.tick,
+				strTexturePath
+			);
 			strEffect.ownerEntity = this.entity;
 			strEffect.persistent = attachment.repeat !== false;
 			strEffect.xOffset = attachment.xOffset || 0;
@@ -111,7 +116,7 @@ class AttachmentManager {
 		Client.loadFile(
 			attachment.spr,
 			function onLoad() {
-				attachment.startTick = Renderer.tick || Date.now();
+				attachment.startTick = Renderer.sceneTick || Renderer.tick || Date.now();
 				this.list.push(attachment);
 			}.bind(this),
 			null,

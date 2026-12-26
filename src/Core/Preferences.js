@@ -27,7 +27,64 @@ const Storage = {
 		}
 	}
 };
+const _entries = new Map();
+let _replayIsolated = false;
+let _replaySnapshots = null;
+const REPLAY_OWNED_KEYS = new Set(['ReplayControl']);
+
+function serializePrefs(data) {
+	const copy = {};
+	for (const k of Object.keys(data)) {
+		if (k === '_key' || k === 'save') {
+			continue;
+		}
+		copy[k] = data[k];
+	}
+	return JSON.stringify(copy);
+}
+
 class Preferences {
+	/**
+	 * Snapshot current live preferences and suppress persisted writes (except ReplayControl)
+	 * while a replay session controls shared UI components.
+	 */
+	static beginReplayIsolation() {
+		if (_replayIsolated) {
+			return;
+		}
+		_replaySnapshots = new Map();
+		for (const [key, def] of _entries.entries()) {
+			if (!REPLAY_OWNED_KEYS.has(key)) {
+				_replaySnapshots.set(key, serializePrefs(def));
+			}
+		}
+		_replayIsolated = true;
+	}
+
+	/**
+	 * Restore pre-replay live preferences after replay UI teardown and re-enable persistence.
+	 */
+	static endReplayIsolation() {
+		_replayIsolated = false;
+		if (!_replaySnapshots) {
+			return;
+		}
+		for (const [key, snapshotJson] of _replaySnapshots.entries()) {
+			const def = _entries.get(key);
+			if (!def) {
+				continue;
+			}
+			const restored = JSON.parse(snapshotJson);
+			for (const prop of Object.keys(def)) {
+				if (prop !== '_key' && prop !== '_version' && prop !== 'save') {
+					delete def[prop];
+				}
+			}
+			Object.assign(def, restored);
+		}
+		_replaySnapshots = null;
+	}
+
 	/**
 	 * Get back values
 	 *
@@ -61,6 +118,11 @@ class Preferences {
 		def._key = key;
 		def._version = version;
 		def.save = selfSave;
+		_entries.set(key, def);
+
+		if (_replayIsolated && _replaySnapshots && !REPLAY_OWNED_KEYS.has(key) && !_replaySnapshots.has(key)) {
+			_replaySnapshots.set(key, serializePrefs(def));
+		}
 
 		return def;
 	}
@@ -73,6 +135,9 @@ class Preferences {
 	 */
 	static save(data) {
 		const key = data._key;
+		if (_replayIsolated && key && !REPLAY_OWNED_KEYS.has(key)) {
+			return;
+		}
 		delete data._key;
 		delete data.save;
 
