@@ -148905,6 +148905,7 @@ var init_Background = __esmMin((() => {
 		static init(loading) {
 			let i;
 			Background._progress = 0;
+			_container.style.zIndex = "1";
 			_canvas$2.style.zIndex = "1";
 			render$14();
 			if (loading) {
@@ -149029,6 +149030,7 @@ var init_Background = __esmMin((() => {
 		static setLoading(callback) {
 			const index = Math.floor(Math.random() * Background._loading.length);
 			Background.setImage(Background._loading[index] || "loading01.jpg", () => {
+				_container.style.zIndex = "998";
 				_canvas$2.style.zIndex = "999";
 				Background.setPercent(0);
 				if (callback) callback();
