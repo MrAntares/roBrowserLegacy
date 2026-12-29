@@ -97,6 +97,7 @@ class Background {
 		let i;
 
 		Background._progress = 0;
+		_container.style.zIndex = '1';
 		_canvas.style.zIndex = '1';
 
 		render();
@@ -255,6 +256,7 @@ class Background {
 		const index = Math.floor(Math.random() * Background._loading.length);
 
 		Background.setImage(Background._loading[index] || 'loading01.jpg', () => {
+			_container.style.zIndex = '998';
 			_canvas.style.zIndex = '999';
 			Background.setPercent(0.0);
 
