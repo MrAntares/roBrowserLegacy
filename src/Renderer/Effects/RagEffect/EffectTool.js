@@ -551,10 +551,12 @@ export function runEffectTool(name, origin) {
 	mapOrigin.z = origin ? origin.z : 0;
 
 	const version = getEffectToolVersion(name);
+	const configuredEmitterIndices = new Set();
 	if (version === 2) {
 		for (const entry of getEmitterEntries(name)) {
 			const effect = effectLists.At(EF.EF_EMITTER, entry.index);
 			if (effect) {
+				configuredEmitterIndices.add(entry.index);
 				applyEmitterEntry(effect, entry, true);
 			}
 		}
@@ -593,6 +595,7 @@ export function runEffectTool(name, origin) {
 		for (const entry of getEmitterEntries(name, { legacy: true, emitterVersion })) {
 			const effect = effectLists.At(EF.EF_EMITTER, entry.index);
 			if (effect) {
+				configuredEmitterIndices.add(entry.index);
 				applyEmitterEntry(effect, entry, false);
 			}
 		}
@@ -601,6 +604,17 @@ export function runEffectTool(name, origin) {
 			if (effect) {
 				applyFloorEntry(effect, entry);
 			}
+		}
+	}
+	const emitters = effectLists.indexed.get(EF.EF_EMITTER) || [];
+	for (let i = 0; i < emitters.length; ++i) {
+		if (!configuredEmitterIndices.has(i)) {
+			const unconfigured = emitters[i];
+			// Avoid drawing CEmitterEffect's default smoke2.bmp placeholder when the map's
+			// EffectTool script is missing or has fewer entries than the RSW (mismatched GRFs).
+			unconfigured.rateMin = 0;
+			unconfigured.rateMax = 0;
+			unconfigured.SetCount(0);
 		}
 	}
 }
