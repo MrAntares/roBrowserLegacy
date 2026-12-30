@@ -9,7 +9,8 @@
 /**
  * Load dependencies
  */
-import EffectDB from 'DB/Effects/EffectTable.js';
+import 'DB/Effects/EffectTable.js';
+import EffectRegistry from 'DB/Effects/EffectRegistry.js';
 import SkillEffect from 'DB/Skills/SkillEffect.js';
 import { motionEffectForPacket } from 'DB/Skills/SkillMotionEffect.js';
 import SkillUnit, { SkillUnitEnd, SkillUnitFallback, SkillUnitModel } from 'DB/Skills/SkillUnit.js';
@@ -403,6 +404,34 @@ function repeatEffect(effect) {
 	}
 
 	return 0;
+}
+
+function spamRowList(effects, EF_Init_Par) {
+	for (let i = 0, count = effects.length; i < count; ++i) {
+		const row = effects[i];
+		if (!row) {
+			continue;
+		}
+		if (row.duplicate == -1) {
+			row.duplicate = 999;
+		} else {
+			row.duplicate = row.duplicate ? Math.min(row.duplicate, 999) : 1;
+		}
+
+		row.timeBetweenDupli = !isNaN(row.timeBetweenDupli) ? row.timeBetweenDupli : 200;
+
+		for (let j = 0; j < row.duplicate; ++j) {
+			EffectManager.spamEffect({
+				effect: row,
+				Inst: {
+					effectID: EF_Init_Par.effectId,
+					duplicateID: j,
+					startTick: EF_Init_Par.startTick + row.timeBetweenDupli * j
+				},
+				Init: EF_Init_Par
+			});
+		}
+	}
 }
 
 function clean(name, AID, effectID) {
@@ -820,41 +849,13 @@ class EffectManager {
 		// Prepare params
 		EF_Init_Par = PrepareInit(EF_Init_Par);
 
-		// Not found
-		if (!(EF_Init_Par.effectId in EffectDB)) {
+		// Resolve via EffectRegistry (ensuring dynamic GRF/hat/mode state is honored)
+		const resolved = EffectRegistry.resolve(EF_Init_Par.effectId);
+		if (!resolved.rows || !resolved.rows.length) {
 			return;
 		}
 
-		const effects = EffectDB[EF_Init_Par.effectId];
-		let EF_Inst_Par;
-		let Params;
-		let i, j, count;
-
-		for (i = 0, count = effects.length; i < count; ++i) {
-			if (effects[i].duplicate == -1) {
-				effects[i].duplicate = 999;
-			} else {
-				effects[i].duplicate = effects[i].duplicate ? Math.min(effects[i].duplicate, 999) : 1;
-			}
-
-			effects[i].timeBetweenDupli = !isNaN(effects[i].timeBetweenDupli) ? effects[i].timeBetweenDupli : 200;
-
-			for (j = 0; j < effects[i].duplicate; ++j) {
-				EF_Inst_Par = {
-					effectID: EF_Init_Par.effectId,
-					duplicateID: j,
-					startTick: EF_Init_Par.startTick + effects[i].timeBetweenDupli * j
-				};
-
-				Params = {
-					effect: effects[i],
-					Inst: EF_Inst_Par,
-					Init: EF_Init_Par
-				};
-
-				EffectManager.spamEffect(Params);
-			}
-		}
+		spamRowList(resolved.rows, EF_Init_Par);
 	}
 
 	/**
@@ -1004,19 +1005,29 @@ class EffectManager {
 				break;
 
 			// An effect id ported from the client's effect classes
-			case 'RAG':
+			case 'RAG': {
 				// the converted client effects read the map, actors and camera through these
 				bindRagEffects(EffectManager);
+				if (Params.effect.fallback && !Params.effect.onFallback) {
+					Params.effect.onFallback = () => EffectManager.spamFallback(Params);
+				}
 				EffectManager.add(new RagEffectRenderer(Params), Params);
 				break;
+			}
 
 			// An effect id of the client's effect family ported from it: the max level auras
-			case 'CEFFECT':
+			case 'CEFFECT': {
 				bindRagEffects(EffectManager);
 				Params.Init.ownerAID =
 					Params.Init.ownerAID || (Params.Init.ownerEntity ? Params.Init.ownerEntity.GID : 0);
-				EffectManager.add(new ClientEffectRenderer(Params), Params);
+				const renderer = new ClientEffectRenderer(Params);
+				if (renderer.needCleanUp && !renderer.spawned) {
+					EffectManager.spamFallback(Params);
+				} else {
+					EffectManager.add(renderer, Params);
+				}
 				break;
+			}
 
 			case 'AREA_SPAWN':
 				EffectManager.add(
@@ -1114,12 +1125,14 @@ class EffectManager {
 		}
 
 		// A unit can play several effects (an official unit's start and loop rows)
-		let effectIds = clientDraws ? [] : [SkillUnit[unit_id]].flat().filter(effectId => effectId in EffectDB);
+		let effectIds = clientDraws
+			? []
+			: [SkillUnit[unit_id]].flat().filter(effectId => EffectRegistry.hasEffect(effectId));
 
 		// Without the client's EZ2 table, the unit's older effect, played once
 		let persistent = true;
 		if (!clientDraws && !effectIds.length && unit_id in SkillUnitFallback) {
-			effectIds = SkillUnitFallback[unit_id].filter(effectId => effectId in EffectDB);
+			effectIds = SkillUnitFallback[unit_id].filter(effectId => EffectRegistry.hasEffect(effectId));
 			persistent = false;
 		}
 
@@ -1162,7 +1175,7 @@ class EffectManager {
 				});
 			}
 			// the unit's model, which that code does not draw
-			if (unit_id in SkillUnitModel && SkillUnitModel[unit_id] in EffectDB) {
+			if (unit_id in SkillUnitModel && EffectRegistry.hasEffect(SkillUnitModel[unit_id])) {
 				EffectManager.spam({
 					effectId: SkillUnitModel[unit_id],
 					ownerAID: uid,
@@ -1889,25 +1902,44 @@ class EffectManager {
 	}
 
 	/**
-	 * Whether an effect id is present in EffectDB with at least one effect row
+	 * Spawn fallback rows when a client-ported RAG/CEFFECT effect fails to allocate or throws before drawing.
 	 *
-	 * @param {number} effectID
+	 * @param {object} Params
+	 * @return {boolean} whether any fallback row was dispatched
+	 */
+	static spamFallback(Params) {
+		const fallbackRows = Array.isArray(Params?.effect?.fallback)
+			? Params.effect.fallback
+			: EffectRegistry.getFallbackRows(Params?.Inst?.effectID);
+		if (!EffectRegistry.hasVisualRow(fallbackRows) || !Params?.Init) {
+			return false;
+		}
+		const init = Object.assign({}, Params.Init, {
+			effectId: Params.Inst?.effectID ?? Params.Init.effectId,
+			startTick: Params.Inst?.startTick ?? Params.Init.startTick
+		});
+		spamRowList(fallbackRows, init);
+		return true;
+	}
+
+	/**
+	 * Whether an effect id is present in EffectRegistry / EffectDB with at least one effect row
+	 *
+	 * @param {number|string} effectID
 	 * @return {boolean}
 	 */
 	static hasEffect(effectID) {
-		const rows = EffectDB[effectID];
-		return !!rows && rows.length > 0;
+		return EffectRegistry.hasEffect(effectID);
 	}
 
 	/**
 	 * Whether an effect id plays the client's own effect code (RAG or CEFFECT) in place of roBrowser's rows
 	 *
-	 * @param {number} effectID
+	 * @param {number|string} effectID
 	 * @return {boolean}
 	 */
 	static isClientEffect(effectID) {
-		const rows = EffectDB[effectID];
-		return !!rows && rows.length > 0 && (rows[0].type === 'RAG' || rows[0].type === 'CEFFECT');
+		return EffectRegistry.isClientEffect(effectID);
 	}
 
 	/**

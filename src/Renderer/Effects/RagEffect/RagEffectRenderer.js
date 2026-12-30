@@ -986,9 +986,14 @@ export default class RagEffectRenderer {
 				}
 			}
 			this.effect.draw();
+			this._drewOnce = true;
 		} catch (error) {
 			// converted code reaching something roBrowser does not provide yet: end this effect only
 			this.needCleanUp = true;
+			if (!this._drewOnce && !this._fallbackTriggered && this._Params?.effect?.onFallback) {
+				this._fallbackTriggered = true;
+				this._Params.effect.onFallback();
+			}
 			// and do not start it again: a persistent one (a skill unit's) would fail again every frame
 			if (this._Params && this._Params.Inst) {
 				this._Params.Inst.persistent = false;

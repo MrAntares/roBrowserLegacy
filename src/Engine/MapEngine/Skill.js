@@ -24,6 +24,7 @@ import EntityManager from 'Renderer/EntityManager.js';
 import EffectManager from 'Renderer/EffectManager.js';
 import { bindRagEffects } from 'Renderer/Effects/RagEffect/RagEffectEngine.js';
 import RagEffectRenderer from 'Renderer/Effects/RagEffect/RagEffectRenderer.js';
+import EffectRegistry from 'DB/Effects/EffectRegistry.js';
 import { g_effectMgr, g_modeMgr, timeGetTime } from 'Renderer/Effects/RagEffect/CppRuntime.js';
 import { CellCenterX, CellCenterZ } from 'Renderer/Effects/RagEffect/CppRuntime.js';
 import { EF } from 'Renderer/Effects/RagEffect/RagEffectData.js';
@@ -1045,11 +1046,22 @@ function onSpiritSphere(pkt) {
 					: gun.includes(job)
 						? EffectConst.EF_CHOOKGI3
 						: EffectConst.EF_CHOOKGI;
+			const resolved = EffectRegistry.resolve(effectId);
+			if (resolved.rows && resolved.rows.length > 0 && !resolved.isClientEffect) {
+				EffectManager.spam({
+					effectId,
+					ownerAID: pkt.AID,
+					ownerEntity: entity,
+					position: entity.position,
+					spiritNum: pkt.num
+				});
+				return;
+			}
 			// Always a client effect on the actor (EF_CHOOKGI's own effect is the charms'),
 			// its count sent with AM_SETPOS (RagEffectRenderer's spiritCount)
 			bindRagEffects(EffectManager);
 			const Params = {
-				effect: { type: 'RAG', attachedEntity: true },
+				effect: { type: 'RAG', attachedEntity: true, fallback: resolved.fallback },
 				Inst: { effectID: effectId, position: entity.position, startTick: getSceneTick() },
 				Init: {
 					effectId,
@@ -1059,6 +1071,9 @@ function onSpiritSphere(pkt) {
 					spiritNum: pkt.num
 				}
 			};
+			if (Params.effect.fallback) {
+				Params.effect.onFallback = () => EffectManager.spamFallback(Params);
+			}
 			EffectManager.add(new RagEffectRenderer(Params), Params);
 		}
 	}

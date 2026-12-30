@@ -1,4 +1,6 @@
 import MapSkyData from 'DB/Effects/MapSkyData.js';
+import EffectRegistry from 'DB/Effects/EffectRegistry.js';
+import { getHatEffectIds } from 'DB/Effects/HatEffectLoader.js';
 import RobeLayer from 'DB/Items/RobeLayer.js';
 import DoramItemOffset from 'DB/Items/DoramItemOffset.js';
 import ShadowFactor from 'DB/Monsters/ShadowFactor.js';
@@ -324,21 +326,16 @@ export function createDBLoadPlan(DB, context) {
 									loadBSONFile('data/contentdata/effectdata/ez2streffect.bson', Ez2streffect, () => {
 										Promise.all([
 											import('DB/Effects/EffectTable.js'),
-											import('DB/Skills/SkillEffect.js')
+											import('DB/Skills/SkillEffect.js'),
+											import('Renderer/Effects/RagEffect/CppRuntime.js')
 										])
-											.then(([EffectTable, SkillEffect]) => {
-												mergeEz2Effects(EffectTable.default, SkillEffect.default, Ez2streffect);
-												// The client's effect allocators: the extended STR effect for each named effect (10000 + index)
-												return import('Renderer/Effects/RagEffect/CppRuntime.js').then(
-													({ g_ez2strEffectMgr }) => {
-														for (const id of g_ez2strEffectMgr.EffectIds()) {
-															if (!(id in EffectTable.default)) {
-																EffectTable.default[id] = [
-																	{ type: 'CEFFECT', attachedEntity: true }
-																];
-															}
-														}
-													}
+											.then(([EffectTable, SkillEffect, { g_ez2strEffectMgr }]) => {
+												EffectRegistry.registerEz2Effects(
+													EffectTable.default,
+													SkillEffect.default,
+													Ez2streffect,
+													mergeEz2Effects,
+													g_ez2strEffectMgr.EffectIds()
 												);
 											})
 											.catch(error => console.error('[DB] Failed to merge effects:', error))
@@ -426,7 +423,11 @@ export function createDBLoadPlan(DB, context) {
 
 			// HatEffect
 			if (PACKETVER.value >= 20150507) {
-				loadHatEffectInfo(DB.LUA_PATH, onLoad());
+				const onHatEnd = onLoad();
+				loadHatEffectInfo(DB.LUA_PATH, () => {
+					EffectRegistry.registerHatEffects(2485, getHatEffectIds());
+					onHatEnd();
+				});
 			}
 
 			// LaphineSys

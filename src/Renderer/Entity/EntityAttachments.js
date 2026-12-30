@@ -142,14 +142,15 @@ class AttachmentManager {
 	/**
 	 * Remove an attachment
 	 *
-	 * @param {mixed} unique id
+	 * @param {mixed} unique id or array of unique ids
 	 */
 	remove(uid) {
 		const list = this.list;
+		const ids = Array.isArray(uid) ? uid : null;
 		let count = list.length;
 
 		for (let i = 0; i < count; ++i) {
-			if (list[i].uid === uid) {
+			if (ids ? ids.includes(list[i].uid) : list[i].uid === uid) {
 				this.removeIndex(i);
 				i--;
 				count--;

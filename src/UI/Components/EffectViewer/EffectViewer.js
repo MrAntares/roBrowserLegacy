@@ -14,6 +14,7 @@ import SpriteRenderer from 'Renderer/SpriteRenderer.js';
 import EffectManager from 'Renderer/EffectManager.js';
 import RagEffectRenderer from 'Renderer/Effects/RagEffect/RagEffectRenderer.js';
 import EffectTable from 'DB/Effects/EffectTable.js';
+import EffectRegistry from 'DB/Effects/EffectRegistry.js';
 import EC from 'DB/Effects/EffectConst.js';
 import EntityManager from 'Renderer/EntityManager.js';
 import Entity from 'Renderer/Entity/Entity.js';
@@ -108,17 +109,12 @@ function initDropDown(select, button) {
 		}
 	}
 
-	for (const effectId of Object.keys(EffectTable)) {
+	for (const entry of EffectRegistry.listEntries(EffectTable)) {
+		const effectId = String(entry.id);
 		const ef_name = getKeyByValue(EC, effectId);
-		select.add(
-			new Option(
-				ef_name !== undefined ? `${effectId} (${ef_name})` : effectId,
-				effectId,
-				null,
-				_selectedEffect === effectId
-			),
-			null
-		);
+		const sourceTag = entry.source ? ` [${entry.source.toUpperCase()}]` : '';
+		const label = ef_name !== undefined ? `${effectId} (${ef_name})${sourceTag}` : `${effectId}${sourceTag}`;
+		select.add(new Option(label, effectId, null, _selectedEffect === effectId), null);
 	}
 	select.onchange = function () {
 		_selectedEffect = this.value;

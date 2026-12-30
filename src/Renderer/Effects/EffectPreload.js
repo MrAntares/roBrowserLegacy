@@ -10,6 +10,7 @@
 
 import Client from 'Core/Client.js';
 import EffectDB from 'DB/Effects/EffectTable.js';
+import EffectRegistry from 'DB/Effects/EffectRegistry.js';
 import SkillEffect from 'DB/Skills/SkillEffect.js';
 import CAST_AURA from 'DB/Skills/CastAuraTable.js';
 import Preferences from 'Preferences/Map.js';
@@ -61,7 +62,7 @@ export function rowEffectIds(row) {
  */
 export function effectFiles(id, minimal) {
 	const files = [];
-	for (const effect of EffectDB[id] || []) {
+	for (const effect of EffectRegistry.getRenderableRows(EffectDB, id)) {
 		if (effect.type === 'STR' && effect.file && !effect.rand) {
 			const name = minimal && effect.min ? effect.min : effect.file;
 			files.push({ file: 'data/texture/effect/' + name + '.str', texturePath: effect.texturePath || '' });

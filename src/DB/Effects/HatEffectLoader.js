@@ -248,6 +248,15 @@ export function isHatEffect(id) {
 }
 
 /**
+ * Return all loaded hat effect IDs from `hatEffectTable`.
+ *
+ * @return {Array<number>}
+ */
+export function getHatEffectIds() {
+	return [...hatEffectTable.keys()];
+}
+
+/**
  * Return the raw hatEffectTable JS object entry for an id, or null.
  *
  * @param {number} id

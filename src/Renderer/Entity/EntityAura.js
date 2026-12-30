@@ -18,6 +18,7 @@
 import { EF } from 'Renderer/Effects/RagEffect/RagEffectData.js';
 import ClientEffectRenderer from 'Renderer/Effects/RagEffect/ClientEffectRenderer.js';
 import { bindRagEffects } from 'Renderer/Effects/RagEffect/RagEffectEngine.js';
+import EffectRegistry from 'DB/Effects/EffectRegistry.js';
 import /** @type {TMapPreferencesAura} */ MapPreferences from 'Preferences/Map.js';
 import Configs from 'Core/Configs.js';
 import ExternalSettings from 'DB/System/ExternalSettings.js';
@@ -292,12 +293,29 @@ class Aura {
 		bindRagEffects(effectManager);
 		const startTick = Date.now();
 		for (const effectId of wanted) {
-			const Params = {
-				effect: { type: 'CEFFECT' },
-				Inst: { effectID: effectId, position: entity.position, startTick },
-				Init: { ownerAID: entity.GID, ownerEntity: entity, position: entity.position }
-			};
-			effectManager.add(new ClientEffectRenderer(Params), Params);
+			const resolved = EffectRegistry.resolve(effectId);
+			if (resolved.type === 'CEFFECT') {
+				const Params = {
+					effect: { type: 'CEFFECT', fallback: resolved.fallback },
+					Inst: { effectID: effectId, position: entity.position, startTick },
+					Init: { ownerAID: entity.GID, ownerEntity: entity, position: entity.position }
+				};
+				const renderer = new ClientEffectRenderer(Params);
+				if (renderer.needCleanUp && !renderer.spawned) {
+					effectManager.spamFallback(Params);
+				} else {
+					effectManager.add(renderer, Params);
+				}
+			} else {
+				effectManager.spam({
+					effectId,
+					ownerAID: entity.GID,
+					ownerEntity: entity,
+					position: entity.position,
+					startTick,
+					persistent: true
+				});
+			}
 		}
 		this.effects = wanted;
 		this.effectManager = effectManager;
@@ -311,7 +329,7 @@ class Aura {
 	remove(effectManager) {
 		const manager = effectManager || this.effectManager;
 		if (this.effects && manager) {
-			manager.remove(ClientEffectRenderer, this.entity.GID, this.effects);
+			manager.remove(null, this.entity.GID, this.effects);
 		}
 		this.free();
 	}

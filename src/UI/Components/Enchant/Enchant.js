@@ -7,6 +7,7 @@
 import DB from 'DB/DBManager.js';
 import Client from 'Core/Client.js';
 import EffectDB from 'DB/Effects/EffectTable.js';
+import EffectRegistry from 'DB/Effects/EffectRegistry.js';
 import EffectConst from 'DB/Effects/EffectConst.js';
 import Camera from 'Renderer/Camera.js';
 import Renderer from 'Renderer/Renderer.js';
@@ -558,7 +559,7 @@ function spawnEnchantEffect(effectId) {
 	if (!effectId) {
 		return;
 	}
-	const effectList = EffectDB[effectId];
+	const effectList = EffectRegistry.getRenderableRows(EffectDB, effectId);
 	if (!effectList || !effectList.length) {
 		return;
 	}
@@ -645,7 +646,7 @@ function cacheEffectDuration(effectId) {
 	if (Object.prototype.hasOwnProperty.call(EnchantEffectDurations, effectId)) {
 		return;
 	}
-	const effectList = EffectDB[effectId];
+	const effectList = EffectRegistry.getRenderableRows(EffectDB, effectId);
 	if (!effectList || !effectList.length) {
 		EnchantEffectDurations[effectId] = DEFAULT_INTRO_DURATION_MS;
 		return;

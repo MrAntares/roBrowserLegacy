@@ -60,9 +60,9 @@ import WarlockSphere from 'Renderer/Effects/WarlockSphere.js';
 import Altitude from 'Renderer/Map/Altitude.js';
 import Renderer from 'Renderer/Renderer.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
-import { ragEffectIds } from 'Renderer/Effects/RagEffect/RagEffectIds.js';
+import { drawsVerified, MATCHED_SILENT_IDS, ragEffectIds } from 'Renderer/Effects/RagEffect/RagEffectIds.js';
 import { CLIENT_EFFECT_IDS } from 'Renderer/Effects/RagEffect/ClientEffect.js';
-import Configs from 'Core/Configs.js';
+import EffectRegistry from 'DB/Effects/EffectRegistry.js';
 
 const ServiceEffects = SongEffects.ServiceEffects;
 const getBragiSpellNote = SongEffects.getBragiSpellNote;
@@ -24808,41 +24808,20 @@ const EffectTable = {
 };
 
 /**
- * The client's own effect code plays every id proven 1:1 against it: the converted
- * effect ids whose replay drew what the client draws (RagEffectIds.js drawsVerified) and the effect
- * family ids ported from it (ClientEffect.js). A row written above for such an id stays on it as its
- * fallback (row.fallback). The converted ids that matched the client drawing nothing (MATCHED_SILENT_IDS:
- * they wait for a target, a unit or a map record) play only where no row is written above; the rows
- * written above play for every other id.
- *
- * The bard and dancer songs (277..294, EF_BOTTOM_DISSONANCE..EF_BOTTOM_SERVICEFORYOU) stay roBrowser's: the
- * song units' '<id>_ground' rows draw them with SongEffect (Songs.js), the id itself plays its sound. The
- * current client draws no song unit; roBrowser draws them unless config songEffects is 'new' (SongEffectMode.js).
- *
- * Testing only: the config ragEffects: 'all' (or 'override') plays every converted id the same way, proven
- * or not.
- *
- * @param {number} id
- * @param {string} type RAG or CEFFECT
+ * Centralize effect routing via EffectRegistry:
+ * - Static EffectTable rows are snapshotted first (detecting visual types and explicit overrides).
+ * - Converted CRagEffect ('RAG') and CEffect ('CEFFECT') ports are registered alongside static rows,
+ *   prioritizing 1:1 verified ports in 'verified' mode (default), respecting TABLE_PRIORITY_IDS and
+ *   `override: true` rows, keeping legacy rows as `fallback`, and never letting sound-only/empty stubs
+ *   block client ports.
+ * - Bard/Dancer songs (277..294) keep roBrowser's ground-unit/SongEffectMode handling.
  */
-function playClientEffect(id, type) {
-	const rows = EffectTable[id];
-	EffectTable[id] = [rows ? { type, attachedEntity: true, fallback: rows } : { type, attachedEntity: true }];
-}
-const SONG_IDS = new Set(Array.from({ length: 294 - 277 + 1 }, (_, i) => 277 + i));
-const ALL_CONVERTED = ['all', 'override'].includes(Configs.get('ragEffects'));
-for (const id of ragEffectIds(ALL_CONVERTED)) {
-	if (SONG_IDS.has(id)) {
-		continue;
-	}
-	if (ALL_CONVERTED || !(id in EffectTable)) {
-		playClientEffect(id, 'RAG');
-	}
-}
-for (const id of CLIENT_EFFECT_IDS) {
-	if (ALL_CONVERTED || !(id in EffectTable)) {
-		playClientEffect(id, 'CEFFECT');
-	}
-}
+EffectRegistry.initStaticTable(EffectTable);
+EffectRegistry.registerClientPorts(EffectTable, {
+	ragIds: ragEffectIds(true),
+	isVerified: drawsVerified,
+	isSilent: id => MATCHED_SILENT_IDS.has(id),
+	clientEffectIds: CLIENT_EFFECT_IDS
+});
 
 export default EffectTable;
