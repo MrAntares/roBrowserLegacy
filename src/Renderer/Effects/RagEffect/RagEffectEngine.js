@@ -51,6 +51,7 @@ const _pendingTableSpawns = [];
 const SPIRIT_EFFECT_IDS = new Set([228, 504, 629, 833]);
 const AM_SETPOS = 14;
 const AM_SETCOUNT = 44;
+const AM_SET_DURATION = 80;
 
 function hasPendingTableEffect(aid, effectId) {
 	return _pendingTableSpawns.some(entry => !entry.cancelled && entry.aid === aid && entry.effectId === effectId);
@@ -233,7 +234,6 @@ export function bindRagEffects(EffectManager) {
 					ownerAID: aid,
 					ownerEntity: entity,
 					position: entity ? entity.position : position ? toRoBrowserUnits(position) : null,
-					startTick: Date.now(),
 					persistent: isUnit,
 					duration: isUnit ? -1 : undefined
 				});
@@ -320,11 +320,15 @@ export function bindRagEffects(EffectManager) {
 		 */
 		spawnEffect(owner, effectId, deltaPos) {
 			const resolved = EffectRegistry.resolve(effectId);
-			if (resolved.rows && resolved.rows.length > 0 && !resolved.isClientEffect) {
+			const numericId = Number(effectId);
+			const entity = owner && owner.entity ? owner.entity : null;
+			// EF_BASH3D6 (885)'s EffectTable entry requires ownerEntity (entity.animations) for halo flashing;
+			// keep the positional RAG renderer when launched at a dummy cell without an entity.
+			const keepPositionalRag = !entity && numericId === 885 && registeredEffect(numericId);
+			if (resolved.rows && resolved.rows.length > 0 && !resolved.isClientEffect && !keepPositionalRag) {
 				if (!MapPreferences.effect) {
 					return null;
 				}
-				const entity = owner && owner.entity ? owner.entity : null;
 				const pos = entity
 					? entity.position
 					: owner && owner.render
@@ -333,14 +337,12 @@ export function bindRagEffects(EffectManager) {
 				if (!pos && !entity) {
 					return null;
 				}
-				const numericId = Number(effectId);
 				const aid = entity ? entity.GID : owner && owner.render ? owner.render.accountId : 0;
 				const init = {
 					effectId: numericId,
 					ownerAID: aid,
 					ownerEntity: entity,
-					position: pos,
-					startTick: Date.now()
+					position: pos
 				};
 				const pending = { aid, effectId: numericId, cancelled: false };
 				_pendingTableSpawns.push(pending);
@@ -381,13 +383,17 @@ export function bindRagEffects(EffectManager) {
 							}
 						} else if (msg === AM_SETCOUNT) {
 							init.hitCount = Number(first) | 0;
+						} else if (msg === AM_SET_DURATION) {
+							const durationMs = Math.max(0, Number(first) || 0) * 16;
+							init.duration = durationMs;
+							init.castDuration = durationMs;
 						}
 						return 0;
 					}
 				};
 			}
 			const fallback = resolved.fallback;
-			if (!resolved.isClientEffect || !registeredEffect(effectId)) {
+			if ((!resolved.isClientEffect && !keepPositionalRag) || !registeredEffect(effectId)) {
 				return null;
 			}
 			const renderer = RagEffectRenderer.spawn(owner, effectId, deltaPos);

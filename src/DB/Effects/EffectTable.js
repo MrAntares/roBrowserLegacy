@@ -8189,6 +8189,9 @@ const EffectTable = {
 			attachedEntity: true,
 			func: function (Params) {
 				const entity = Params.Init.ownerEntity;
+				if (!entity) {
+					return;
+				}
 				entity.animations.add(function (tick) {
 					// Official: Halo (Double Body) is active between tick 20 and 40.
 					entity._enableHalo = tick >= 150 && tick <= 450;
@@ -8418,6 +8421,9 @@ const EffectTable = {
 			attachedEntity: true,
 			func: function (Params) {
 				const entity = Params.Init.ownerEntity;
+				if (!entity) {
+					return;
+				}
 				entity.animations.add(function (tick) {
 					// Official: Halo (Double Body) is active between tick 5 and 35.
 					entity._enableHalo = tick >= 50 && tick <= 350;
@@ -8779,6 +8785,9 @@ const EffectTable = {
 			attachedEntity: true,
 			func: function (Params) {
 				const entity = Params.Init.ownerEntity;
+				if (!entity) {
+					return;
+				}
 				entity.animations.add(function (tick) {
 					// Enable halo (BL_DOUBLE_BODY actor)
 					entity._enableHalo = true;
@@ -8870,6 +8879,9 @@ const EffectTable = {
 			attachedEntity: true,
 			func: function (Params) {
 				const entity = Params.Init.ownerEntity;
+				if (!entity) {
+					return;
+				}
 				entity.animations.add(function (tick) {
 					// Official: Halo (Double Body) is active between state 20 and 50.
 					// Scaling to ms (approx 200ms to 500ms).
@@ -15418,6 +15430,9 @@ const EffectTable = {
 			attachedEntity: true,
 			func: function (Params) {
 				const entity = Params.Init.ownerEntity;
+				if (!entity) {
+					return;
+				}
 				entity.animations.add(function (tick) {
 					// Halo (Double Body) - Blue variant
 					entity._enableHalo = tick >= 150 && tick <= 450;
