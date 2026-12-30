@@ -375777,10 +375777,14 @@ function runEffectTool(name, origin) {
 	mapOrigin.x = origin ? origin.x : 0;
 	mapOrigin.z = origin ? origin.z : 0;
 	const version = getEffectToolVersion(name);
+	const configuredEmitterIndices = /* @__PURE__ */ new Set();
 	if (version === 2) {
 		for (const entry of getEmitterEntries(name)) {
 			const effect = effectLists.At(EF.EF_EMITTER, entry.index);
-			if (effect) applyEmitterEntry(effect, entry, true);
+			if (effect) {
+				configuredEmitterIndices.add(entry.index);
+				applyEmitterEntry(effect, entry, true);
+			}
 		}
 		for (const entry of getMagicFloorEntries(name)) {
 			const effect = effectLists.At(EF.EF_MAGIC_FLOOR, entry.index);
@@ -375809,12 +375813,22 @@ function runEffectTool(name, origin) {
 			emitterVersion
 		})) {
 			const effect = effectLists.At(EF.EF_EMITTER, entry.index);
-			if (effect) applyEmitterEntry(effect, entry, false);
+			if (effect) {
+				configuredEmitterIndices.add(entry.index);
+				applyEmitterEntry(effect, entry, false);
+			}
 		}
 		for (const entry of getOtherEffectEntries(name)) {
 			const effect = effectLists.At(entry.type, entry.id);
 			if (effect) applyFloorEntry(effect, entry);
 		}
+	}
+	const emitters = effectLists.indexed.get(EF.EF_EMITTER) || [];
+	for (let i = 0; i < emitters.length; ++i) if (!configuredEmitterIndices.has(i)) {
+		const unconfigured = emitters[i];
+		unconfigured.rateMin = 0;
+		unconfigured.rateMax = 0;
+		unconfigured.SetCount(0);
 	}
 }
 var f32$3, int$1, mapOrigin;
