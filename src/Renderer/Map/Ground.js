@@ -34,6 +34,26 @@ let _buffer = null;
 let _lightmap = null;
 
 /**
+ * @var {Uint8Array|null}
+ */
+let _lightmap4 = null;
+
+/**
+ * @var {Uint8Array|null}
+ */
+let _lightmap8 = null;
+
+/**
+ * @var {number}
+ */
+let _lightmapSize = 0;
+
+/**
+ * @var {boolean}
+ */
+let _lastSmoothlight = false;
+
+/**
  * @var {WebGLTexture}
  */
 let _tileColor = null;
@@ -95,9 +115,16 @@ function render(gl, modelView, projection, normalMat, fog, light) {
 	gl.uniform3fv(uniform.uLightDiffuse, light.diffuse);
 	gl.uniform3fv(uniform.uLightEnv, light.env);
 
+	// Re-upload lightmap if /smoothlight switched between quantized (0) and smooth (1, 2)
+	const wantSmooth = Preferences.smoothlight !== 0;
+	if (_lightmap4 && wantSmooth !== _lastSmoothlight) {
+		initLightmap(gl, wantSmooth ? _lightmap8 : _lightmap4, _lightmapSize);
+		_lastSmoothlight = wantSmooth;
+	}
+
 	// Render lightmap ?
 	gl.uniform1i(uniform.uLightMapUse, Preferences.lightmap);
-	gl.uniform1i(uniform.uPosterize, Preferences.smoothlight === 0);
+	gl.uniform1i(uniform.uPosterize, !wantSmooth);
 	gl.uniform1i(uniform.uGammaCorrection, Preferences.smoothlight === 2);
 
 	// Fog settings
@@ -353,7 +380,11 @@ function init(gl, data) {
 	gl.bufferData(gl.ARRAY_BUFFER, data.mesh, gl.STATIC_DRAW);
 
 	// Send lightmap to GPU
-	initLightmap(gl, data.lightmap, data.lightmapSize);
+	_lightmap4 = data.lightmap;
+	_lightmap8 = data.lightmapRaw || data.lightmap;
+	_lightmapSize = data.lightmapSize;
+	_lastSmoothlight = Preferences.smoothlight !== 0;
+	initLightmap(gl, _lastSmoothlight ? _lightmap8 : _lightmap4, _lightmapSize);
 
 	// Send Tile color to GPU
 	initTileColor(gl, data.tileColor, data.width, data.height);
@@ -388,6 +419,10 @@ function free(gl) {
 		_buffer = null;
 	}
 
+	_lightmap4 = null;
+	_lightmap8 = null;
+	_lightmapSize = 0;
+	_lastSmoothlight = false;
 	_shadowMap = null;
 	_lighting = null;
 	_vertCount = 0;
