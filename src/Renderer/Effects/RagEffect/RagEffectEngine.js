@@ -469,8 +469,20 @@ export function bindRagEffects(EffectManager) {
 			}
 			const renderer = RagEffectRenderer.spawn(owner, effectId, deltaPos);
 			if (fallback) {
+				const aid = entity ? entity.GID : owner && owner.render ? owner.render.accountId : 0;
+				const pos = entity
+					? entity.position
+					: owner && owner.render
+						? toRoBrowserUnits(owner.render.position)
+						: renderer.params.Inst.position;
 				renderer.params.effect.fallback = fallback;
 				renderer.params.Inst.onFallback = EffectManager.spamFallback;
+				Object.assign(renderer.params.Init, {
+					effectId: numericId,
+					ownerAID: aid,
+					ownerEntity: entity,
+					position: pos
+				});
 			}
 			EffectManager.add(renderer, renderer.params);
 			return renderer.effect;

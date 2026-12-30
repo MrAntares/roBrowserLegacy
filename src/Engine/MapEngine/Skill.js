@@ -1058,7 +1058,8 @@ function onSpiritSphere(pkt) {
 					ownerAID: pkt.AID,
 					ownerEntity: entity,
 					position: entity.position,
-					spiritNum: pkt.num
+					spiritNum: pkt.num,
+					ignoreEffectPref: true
 				});
 				return;
 			}
