@@ -334553,10 +334553,45 @@ function uploadDigitTexture(gl, source, enableMipmap) {
 		height: h
 	};
 }
+function computeDigitMetrics(numbers) {
+	const digitCount = Math.min(10, numbers.length);
+	let totalWidth = 0;
+	let totalHeight = 0;
+	let validDigits = 0;
+	let maxWidth = 0;
+	for (let i = 0; i < numbers.length; ++i) {
+		const frame = numbers[i];
+		if (!frame || frame.width <= 0 || frame.height <= 0) continue;
+		if (frame.width > maxWidth) maxWidth = frame.width;
+		if (i < digitCount) {
+			totalWidth += frame.width;
+			totalHeight += frame.height;
+			validDigits++;
+		}
+	}
+	if (!validDigits) return {
+		pitch: DIGIT_PITCH,
+		scale: null
+	};
+	const avgWidth = totalWidth / validDigits;
+	const avgHeight = totalHeight / validDigits;
+	if (avgHeight <= 16 && avgWidth <= 13) return {
+		pitch: DIGIT_PITCH,
+		scale: null
+	};
+	const normScale = STANDARD_DIGIT_HEIGHT / avgHeight;
+	return {
+		pitch: Math.max(DIGIT_PITCH, maxWidth),
+		scale: [normScale, normScale]
+	};
+}
 function rebuildSkinTextures(gl, skinData, enableMipmap) {
 	if (skinData.numbers) {
 		skinData.digitTextures = new Array(skinData.numbers.length);
 		for (let i = 0; i < skinData.numbers.length; ++i) if (skinData.numbers[i]) skinData.digitTextures[i] = uploadDigitTexture(gl, skinData.numbers[i], enableMipmap);
+		const metrics = computeDigitMetrics(skinData.numbers);
+		skinData.digitPitch = metrics.pitch;
+		skinData.digitScale = metrics.scale;
 	}
 	if (skinData.msg) for (const key of Object.keys(skinData.msg)) {
 		const entry = skinData.msg[key];
@@ -334575,6 +334610,7 @@ function releaseDamage(obj) {
 	obj.texture = null;
 	obj.digitTextures = null;
 	obj.skinScale = null;
+	obj.digitPitch = DIGIT_PITCH;
 	if (obj.digits) obj.digits.length = 0;
 	obj.soundFile = null;
 	obj.hasOffset = false;
@@ -334628,7 +334664,7 @@ function numberPosition(damage, frames, out) {
 	out[1] = damage.entity.position[1] + damage.drift[1] * step / 5;
 	out[2] = damage.baseZ + (8 / 3 + (2 - frames / 30) * frames) / 5;
 }
-var EndureSound, dpr$1, procCanvas$1, procCtx$1, _skin, _damageSkins, _loadedSkinsData, _glContext, _enableSuffix, _msgNames, _list$3, _pool, MAX_POOL, _rgbaFrame, prevCombo, MSG_FRAME_MS, DIGIT_PITCH, Damage;
+var EndureSound, dpr$1, procCanvas$1, procCtx$1, _skin, _damageSkins, _loadedSkinsData, _glContext, STANDARD_DIGIT_HEIGHT, _enableSuffix, _msgNames, _list$3, _pool, MAX_POOL, _rgbaFrame, prevCombo, MSG_FRAME_MS, DIGIT_PITCH, Damage;
 var init_Damage = __esmMin((() => {
 	init_WebGL();
 	init_Client();
@@ -334674,6 +334710,7 @@ var init_Damage = __esmMin((() => {
 	};
 	_loadedSkinsData = {};
 	_glContext = null;
+	STANDARD_DIGIT_HEIGHT = 12.4;
 	_enableSuffix = false;
 	/**
 	* @var {string} Sprite of the damage sprite
@@ -334718,6 +334755,7 @@ var init_Damage = __esmMin((() => {
 			this.digits = [];
 			this.digitTextures = null;
 			this.skinScale = null;
+			this.digitPitch = DIGIT_PITCH;
 			this.width = 0;
 			this.height = 0;
 			this.offset = /* @__PURE__ */ new Float32Array(2);
@@ -334786,6 +334824,9 @@ var init_Damage = __esmMin((() => {
 						skinData.numbers[i] = source;
 						skinData.digitTextures[i] = uploadDigitTexture(targetGl, source, enableMipmap);
 					}
+					const metrics = computeDigitMetrics(skinData.numbers);
+					skinData.digitPitch = metrics.pitch;
+					skinData.digitScale = metrics.scale;
 					for (let i = 0; i < 6; i++) {
 						const source = sprMsg.getCanvasFromFrame(i);
 						const canvas = document.createElement("canvas");
@@ -334984,7 +335025,8 @@ var init_Damage = __esmMin((() => {
 			}
 			obj.texture = null;
 			obj.digitTextures = skinData.digitTextures;
-			obj.skinScale = skinData.Scale;
+			obj.skinScale = skinData.digitScale || skinData.Scale;
+			obj.digitPitch = skinData.digitPitch || DIGIT_PITCH;
 			if (!obj.digits) obj.digits = [];
 			obj.digits.length = numbers.length;
 			for (i = 0, count = numbers.length; i < count; ++i) obj.digits[i] = Number(numbers[i]);
@@ -335125,12 +335167,13 @@ var init_Damage = __esmMin((() => {
 					const baseOffsetX = damage.hasOffset ? damage.offset[0] : 0;
 					const baseOffsetY = damage.hasOffset ? damage.offset[1] : 0;
 					const digitCount = damage.digits.length;
+					const pitch = damage.digitPitch || DIGIT_PITCH;
 					for (let d = 0; d < digitCount; ++d) {
 						const dt = damage.digitTextures[damage.digits[d]];
 						if (!dt) continue;
 						SpriteRenderer.size[0] = dt.width * size * scaleX;
 						SpriteRenderer.size[1] = dt.height * size * scaleY;
-						SpriteRenderer.offset[0] = baseOffsetX + (d - (digitCount - 1) * .5) * DIGIT_PITCH * size * scaleX;
+						SpriteRenderer.offset[0] = baseOffsetX + (d - (digitCount - 1) * .5) * pitch * size * scaleX;
 						SpriteRenderer.offset[1] = baseOffsetY;
 						SpriteRenderer.depth = i + d * .001;
 						SpriteRenderer.image.texture = dt.texture;
