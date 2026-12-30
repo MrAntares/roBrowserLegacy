@@ -21,5 +21,8 @@ describe('the ground lightmap', () => {
 		}
 		const pixels = GND.prototype.createLightmapImage.call({ lightmap: { count: 1, per_cell: 64, data } });
 		expect(Array.from(pixels.slice(0, 4))).toEqual([204, 34, 0, 136]);
+
+		const smoothPixels = GND.prototype.createLightmapImage.call({ lightmap: { count: 1, per_cell: 64, data } }, true);
+		expect(Array.from(smoothPixels.slice(0, 4))).toEqual([200, 40, 15, 128]);
 	});
 });

@@ -70,6 +70,7 @@ export function collectMapDataTransferables(type, data) {
 		pushOwnedBuffer(data.mesh, out, seen);
 		pushOwnedBuffer(data.waterMesh, out, seen);
 		pushOwnedBuffer(data.lightmap, out, seen);
+		pushOwnedBuffer(data.lightmapRaw, out, seen);
 		pushOwnedBuffer(data.tileColor, out, seen);
 		pushOwnedBuffer(data.shadowMap, out, seen);
 		pushOwnedBuffer(data.lighting, out, seen);
