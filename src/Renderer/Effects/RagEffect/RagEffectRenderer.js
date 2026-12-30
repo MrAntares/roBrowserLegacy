@@ -957,6 +957,11 @@ export default class RagEffectRenderer {
 		this.ready = true;
 	}
 
+	reset() {
+		this.ready = false;
+		this.needInit = true;
+	}
+
 	free() {
 		this.needCleanUp = true;
 		this.ready = false;
