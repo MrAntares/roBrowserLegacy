@@ -97,28 +97,40 @@ function uploadDigitTexture(gl, source, enableMipmap) {
 const STANDARD_DIGIT_HEIGHT = 12.4;
 
 function computeDigitMetrics(numbers) {
-	const count = Math.min(10, numbers.length);
+	const digitCount = Math.min(10, numbers.length);
 	let totalWidth = 0;
 	let totalHeight = 0;
-	let validCount = 0;
-	for (let i = 0; i < count; ++i) {
-		if (numbers[i] && numbers[i].width > 0 && numbers[i].height > 0) {
-			totalWidth += numbers[i].width;
-			totalHeight += numbers[i].height;
-			validCount++;
+	let validDigits = 0;
+	let maxWidth = 0;
+
+	for (let i = 0; i < numbers.length; ++i) {
+		const frame = numbers[i];
+		if (!frame || frame.width <= 0 || frame.height <= 0) {
+			continue;
+		}
+		if (frame.width > maxWidth) {
+			maxWidth = frame.width;
+		}
+		if (i < digitCount) {
+			totalWidth += frame.width;
+			totalHeight += frame.height;
+			validDigits++;
 		}
 	}
-	if (!validCount) {
+
+	if (!validDigits) {
 		return { pitch: DIGIT_PITCH, scale: null };
 	}
-	const avgWidth = totalWidth / validCount;
-	const avgHeight = totalHeight / validCount;
+
+	const avgWidth = totalWidth / validDigits;
+	const avgHeight = totalHeight / validDigits;
 	if (avgHeight <= 16 && avgWidth <= 13) {
 		return { pitch: DIGIT_PITCH, scale: null };
 	}
+
 	const normScale = STANDARD_DIGIT_HEIGHT / avgHeight;
 	return {
-		pitch: Math.round(avgWidth),
+		pitch: Math.max(DIGIT_PITCH, maxWidth),
 		scale: [normScale, normScale]
 	};
 }
