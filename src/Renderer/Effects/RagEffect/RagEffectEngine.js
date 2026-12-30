@@ -325,72 +325,74 @@ export function bindRagEffects(EffectManager) {
 			// EF_BASH3D6 (885)'s EffectTable entry requires ownerEntity (entity.animations) for halo flashing;
 			// keep the positional RAG renderer when launched at a dummy cell without an entity.
 			const keepPositionalRag = !entity && numericId === 885 && registeredEffect(numericId);
-			if (resolved.rows && resolved.rows.length > 0 && !resolved.isClientEffect && !keepPositionalRag) {
+			if (resolved.rows && resolved.rows.length > 0 && !resolved.isClientEffect) {
 				if (!MapPreferences.effect) {
 					return null;
 				}
-				const pos = entity
-					? entity.position
-					: owner && owner.render
-						? toRoBrowserUnits(owner.render.position)
-						: null;
-				if (!pos && !entity) {
-					return null;
-				}
-				const aid = entity ? entity.GID : owner && owner.render ? owner.render.accountId : 0;
-				const init = {
-					effectId: numericId,
-					ownerAID: aid,
-					ownerEntity: entity,
-					position: pos
-				};
-				const pending = { aid, effectId: numericId, cancelled: false };
-				_pendingTableSpawns.push(pending);
-				queueMicrotask(() => {
-					const idx = _pendingTableSpawns.indexOf(pending);
-					if (idx !== -1) {
-						_pendingTableSpawns.splice(idx, 1);
+				if (!keepPositionalRag) {
+					const pos = entity
+						? entity.position
+						: owner && owner.render
+							? toRoBrowserUnits(owner.render.position)
+							: null;
+					if (!pos && !entity) {
+						return null;
 					}
-					if (!pending.cancelled && MapPreferences.effect) {
-						EffectManager.spam(init);
-					}
-				});
-				return {
-					state: { colorChannels: [-1, -1, -1, -1] },
-					SendMsg(sender, message, _high, first) {
-						const msg = Number(message);
-						if (msg === AM_SETPOS) {
-							if (SPIRIT_EFFECT_IDS.has(numericId)) {
-								init.spiritNum =
-									first && typeof first.x === 'number' ? Math.trunc(first.x) : Number(first) | 0;
-							} else if (first && typeof first === 'object' && typeof first.x === 'number') {
-								if (first.x === 0 && first.z === 0 && first.y > 0) {
-									const targetEntity = EntityManager.get(Math.trunc(first.y)) || null;
+					const aid = entity ? entity.GID : owner && owner.render ? owner.render.accountId : 0;
+					const init = {
+						effectId: numericId,
+						ownerAID: aid,
+						ownerEntity: entity,
+						position: pos
+					};
+					const pending = { aid, effectId: numericId, cancelled: false };
+					_pendingTableSpawns.push(pending);
+					queueMicrotask(() => {
+						const idx = _pendingTableSpawns.indexOf(pending);
+						if (idx !== -1) {
+							_pendingTableSpawns.splice(idx, 1);
+						}
+						if (!pending.cancelled && MapPreferences.effect) {
+							EffectManager.spam(init);
+						}
+					});
+					return {
+						state: { colorChannels: [-1, -1, -1, -1] },
+						SendMsg(sender, message, _high, first) {
+							const msg = Number(message);
+							if (msg === AM_SETPOS) {
+								if (SPIRIT_EFFECT_IDS.has(numericId)) {
+									init.spiritNum =
+										first && typeof first.x === 'number' ? Math.trunc(first.x) : Number(first) | 0;
+								} else if (first && typeof first === 'object' && typeof first.x === 'number') {
+									if (first.x === 0 && first.z === 0 && first.y > 0) {
+										const targetEntity = EntityManager.get(Math.trunc(first.y)) || null;
+										if (targetEntity) {
+											init.otherEntity = targetEntity;
+											init.otherAID = targetEntity.GID;
+											init.otherPosition = targetEntity.position;
+											return 0;
+										}
+									}
+									const roPos = toRoBrowserUnits(first);
+									const targetEntity = findEntityAtRoPosition(roPos);
+									init.otherPosition = roPos;
+									init.otherEntity = targetEntity || { position: roPos };
 									if (targetEntity) {
-										init.otherEntity = targetEntity;
 										init.otherAID = targetEntity.GID;
-										init.otherPosition = targetEntity.position;
-										return 0;
 									}
 								}
-								const roPos = toRoBrowserUnits(first);
-								const targetEntity = findEntityAtRoPosition(roPos);
-								init.otherPosition = roPos;
-								init.otherEntity = targetEntity || { position: roPos };
-								if (targetEntity) {
-									init.otherAID = targetEntity.GID;
-								}
+							} else if (msg === AM_SETCOUNT) {
+								init.hitCount = Number(first) | 0;
+							} else if (msg === AM_SET_DURATION) {
+								const durationMs = Math.max(0, Number(first) || 0) * 16;
+								init.duration = durationMs;
+								init.castDuration = durationMs;
 							}
-						} else if (msg === AM_SETCOUNT) {
-							init.hitCount = Number(first) | 0;
-						} else if (msg === AM_SET_DURATION) {
-							const durationMs = Math.max(0, Number(first) || 0) * 16;
-							init.duration = durationMs;
-							init.castDuration = durationMs;
+							return 0;
 						}
-						return 0;
-					}
-				};
+					};
+				}
 			}
 			const fallback = resolved.fallback;
 			if ((!resolved.isClientEffect && !keepPositionalRag) || !registeredEffect(effectId)) {
