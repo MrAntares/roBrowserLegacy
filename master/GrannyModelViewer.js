@@ -113202,6 +113202,1109 @@ var init_MapSkyData = __esmMin((() => {
 		names: names$1
 	};
 }));
+// src/DB/Effects/EffectRegistry.js
+/**
+* Normalize raw `ragEffects` config value to a canonical mode.
+*
+* @param {string} [rawMode]
+* @return {'verified'|'table'|'legacy'|'all'}
+*/
+function normalizeMode(rawMode) {
+	const value = typeof rawMode === "string" ? rawMode.toLowerCase() : "";
+	if (value === "all" || value === "override") return "all";
+	if (value === "table" || value === "legacy" || value === "verified") return value;
+	return "verified";
+}
+/**
+* Current active mode from `Configs.get('ragEffects', 'verified')`.
+*
+* @return {'verified'|'table'|'legacy'|'all'}
+*/
+function getMode() {
+	return normalizeMode(Configs.get("ragEffects", "verified"));
+}
+/**
+* Whether an EffectTable row list defines at least one renderable visual entry (has a `type` string).
+* Sound-only (`{ wav }`), empty (`{}`), or incomplete (`{ file }` without `type`) stubs return false.
+*
+* @param {Array<object>|undefined|null} rows
+* @return {boolean}
+*/
+function hasVisualRow(rows) {
+	return Array.isArray(rows) && rows.some((row) => row && typeof row.type === "string" && row.type.length > 0);
+}
+function firstVisualType(rows) {
+	if (!Array.isArray(rows)) return null;
+	const found = rows.find((row) => row && typeof row.type === "string" && row.type.length > 0);
+	return found ? found.type : null;
+}
+/**
+* Whether any row in an EffectTable entry explicitly sets `override: true`.
+*
+* @param {Array<object>|undefined|null} rows
+* @return {boolean}
+*/
+function hasOverrideFlag(rows) {
+	return Array.isArray(rows) && rows.some((row) => row && row.override === true);
+}
+function toKey(id) {
+	if (typeof id === "number") return id;
+	if (typeof id === "string" && /^-?\d+$/.test(id)) return Number(id);
+	return String(id);
+}
+function ensureDescriptor(key) {
+	let desc = _descriptors.get(key);
+	if (!desc) {
+		desc = {
+			id: key,
+			tableRows: null,
+			hasVisual: false,
+			override: false,
+			isSong: typeof key === "number" && SONG_IDS.has(key),
+			mapProtected: typeof key === "number" && MAP_PROTECTED_IDS.has(key),
+			ragAvailable: false,
+			ragVerified: false,
+			ragSilent: false,
+			ceffectAvailable: false,
+			ez2Rows: null,
+			ez2Id: false,
+			hatId: null,
+			activeSource: "none",
+			activeType: null,
+			activeRows: null,
+			fallbackRows: null
+		};
+		_descriptors.set(key, desc);
+	}
+	return desc;
+}
+function resolveDescriptor(desc, mode) {
+	if (desc.hatId !== null) return {
+		source: "hat",
+		type: "CEFFECT",
+		rows: [{
+			type: "CEFFECT",
+			attachedEntity: true
+		}],
+		fallback: null
+	};
+	if (desc.ez2Id) {
+		if (desc.override && desc.hasVisual) return {
+			source: "table",
+			type: firstVisualType(desc.tableRows),
+			rows: desc.tableRows,
+			fallback: null
+		};
+		if (mode === "table" && desc.hasVisual) return {
+			source: "table",
+			type: firstVisualType(desc.tableRows),
+			rows: desc.tableRows,
+			fallback: null
+		};
+		return {
+			source: "ez2str-id",
+			type: "CEFFECT",
+			rows: [{
+				type: "CEFFECT",
+				attachedEntity: true
+			}],
+			fallback: desc.hasVisual ? desc.tableRows : null
+		};
+	}
+	if (desc.isSong) {
+		if (desc.tableRows && desc.tableRows.length > 0) return {
+			source: "song",
+			type: firstVisualType(desc.tableRows),
+			rows: desc.tableRows,
+			fallback: null
+		};
+		return {
+			source: "none",
+			type: null,
+			rows: null,
+			fallback: null
+		};
+	}
+	const fallback = desc.hasVisual ? desc.tableRows : desc.ez2Rows || null;
+	const makeClient = (type, source) => ({
+		source,
+		type,
+		rows: [fallback ? {
+			type,
+			attachedEntity: true,
+			fallback
+		} : {
+			type,
+			attachedEntity: true
+		}],
+		fallback
+	});
+	if (mode === "all") {
+		if (desc.ceffectAvailable) return makeClient("CEFFECT", "ceffect");
+		if (desc.ragAvailable) return makeClient("RAG", "rag");
+	} else if (mode === "verified") {
+		if (desc.override && desc.hasVisual && !desc.mapProtected) return {
+			source: "table",
+			type: firstVisualType(desc.tableRows),
+			rows: desc.tableRows,
+			fallback: null
+		};
+		if (desc.override && desc.hasVisual && desc.mapProtected) {
+			if (hasOverrideFlag(desc.tableRows)) return {
+				source: "table",
+				type: firstVisualType(desc.tableRows),
+				rows: desc.tableRows,
+				fallback: null
+			};
+		}
+		if (desc.ceffectAvailable) return makeClient("CEFFECT", "ceffect");
+		if (desc.ragVerified) return makeClient("RAG", "rag");
+		if (!desc.hasVisual && desc.ragSilent) return makeClient("RAG", "rag");
+	} else if (mode === "table") {
+		if (desc.hasVisual && (!desc.mapProtected || hasOverrideFlag(desc.tableRows))) return {
+			source: "table",
+			type: firstVisualType(desc.tableRows),
+			rows: desc.tableRows,
+			fallback: null
+		};
+		if (desc.ceffectAvailable) return makeClient("CEFFECT", "ceffect");
+		if (desc.ragVerified || desc.ragSilent) return makeClient("RAG", "rag");
+	} else if (mode === "legacy") {
+		if (desc.hasVisual && (!desc.mapProtected || hasOverrideFlag(desc.tableRows))) return {
+			source: "table",
+			type: firstVisualType(desc.tableRows),
+			rows: desc.tableRows,
+			fallback: null
+		};
+		if (desc.ceffectAvailable) return makeClient("CEFFECT", "ceffect");
+		if (desc.ragVerified) return makeClient("RAG", "rag");
+	}
+	if (desc.ez2Rows && desc.ez2Rows.length > 0 && !(desc.override && desc.hasVisual)) return {
+		source: "ez2str",
+		type: firstVisualType(desc.ez2Rows),
+		rows: desc.ez2Rows,
+		fallback: desc.hasVisual ? desc.tableRows : null
+	};
+	if (desc.tableRows && desc.tableRows.length > 0) return {
+		source: "table",
+		type: firstVisualType(desc.tableRows),
+		rows: desc.tableRows,
+		fallback: null
+	};
+	return {
+		source: "none",
+		type: null,
+		rows: null,
+		fallback: null
+	};
+}
+function applyDescriptorToTable(desc, mode) {
+	const resolved = resolveDescriptor(desc, mode);
+	desc.activeSource = resolved.source;
+	desc.activeType = resolved.type;
+	desc.activeRows = resolved.rows;
+	desc.fallbackRows = resolved.fallback;
+	if (_effectTable && desc.hatId === null) {
+		if (resolved.rows) _effectTable[desc.id] = resolved.rows;
+		else if (desc.id in _effectTable && !desc.tableRows && !desc.ez2Rows) delete _effectTable[desc.id];
+	}
+	return resolved;
+}
+function syncIfModeChanged() {
+	const mode = _pinnedMode || getMode();
+	if (_effectTable && _lastAppliedMode !== mode) {
+		_lastAppliedMode = mode;
+		for (const desc of _descriptors.values()) applyDescriptorToTable(desc, mode);
+	}
+	return mode;
+}
+var RAG_EFFECT_MODES, SONG_IDS, MAP_PROTECTED_IDS, TABLE_PRIORITY_IDS, _effectTable, _descriptors, _ez2NumericIds, _hatEffectIds, _hatBaseId, _lastAppliedMode, _pinnedMode, EffectRegistry;
+var init_EffectRegistry = __esmMin((() => {
+	init_Configs();
+	RAG_EFFECT_MODES = [
+		"verified",
+		"table",
+		"legacy",
+		"all",
+		"override"
+	];
+	/** Bard/Dancer songs (277..294) always keep roBrowser's ground-unit/SongEffectMode handling. */
+	SONG_IDS = new Set(Array.from({ length: 18 }, (_, i) => 277 + i));
+	/**
+	* Map EffectTool indexed IDs (EF_EMITTER, EF_MAGIC_FLOOR, EF_EVILS_PAW, EF_ANIMATED_EMITTER,
+	* EF_NEW_RANGEDATTACK, EF_WIND_EFFECT) plus EF_MAP_CLOUD (1146).
+	* Kept on CEFFECT unless explicitly overridden on the table so per-map EffectTool indexing never breaks.
+	*/
+	MAP_PROTECTED_IDS = /* @__PURE__ */ new Set([
+		974,
+		1025,
+		1039,
+		1073,
+		1146,
+		1412,
+		2343
+	]);
+	/**
+	* Modern, deliberately curated EffectTable implementations built specifically for roBrowser
+	* (HitEffects, Endure, SoulStrike, MagnumBreak, BoltRain/IceSpikes, 4th-job cast circles/cones/rings,
+	* FirstAid, BlackBody, and Enchant UI STR effects used by Enchant.js).
+	*/
+	TABLE_PRIORITY_IDS = /* @__PURE__ */ new Set([
+		0,
+		1,
+		2,
+		3,
+		4,
+		5,
+		11,
+		15,
+		17,
+		26,
+		27,
+		28,
+		31,
+		54,
+		55,
+		57,
+		59,
+		441,
+		502,
+		830,
+		831,
+		840,
+		841,
+		842,
+		843,
+		845,
+		911,
+		934,
+		986,
+		1446,
+		1449,
+		1556,
+		1565,
+		1709,
+		1774,
+		1938,
+		2228,
+		2229,
+		2367,
+		2368,
+		2369,
+		2373,
+		309,
+		812
+	]);
+	/** @type {object|null} */
+	_effectTable = null;
+	/** @type {Map<string|number, object>} */
+	_descriptors = /* @__PURE__ */ new Map();
+	/** @type {Set<number>} */
+	_ez2NumericIds = /* @__PURE__ */ new Set();
+	/** @type {Map<number, number>} full effectId -> hatId */
+	_hatEffectIds = /* @__PURE__ */ new Map();
+	/** @type {number} */
+	_hatBaseId = 2485;
+	/** @type {string|null} */
+	_lastAppliedMode = null;
+	/** @type {string|null} */
+	_pinnedMode = null;
+	EffectRegistry = {
+		RAG_EFFECT_MODES,
+		SONG_IDS,
+		MAP_PROTECTED_IDS,
+		TABLE_PRIORITY_IDS,
+		hasVisualRow,
+		hasOverrideFlag,
+		normalizeMode,
+		getMode,
+		/**
+		* Snapshot static EffectTable entries before client ports or GRF merges run.
+		*
+		* @param {object} EffectTable
+		* @param {object} [options]
+		* @param {Set<number>} [options.tablePriorityIds]
+		* @param {Set<number>} [options.songIds]
+		*/
+		initStaticTable(EffectTable, options = {}) {
+			_effectTable = EffectTable;
+			const priorityIds = options.tablePriorityIds || TABLE_PRIORITY_IDS;
+			const songIds = options.songIds || SONG_IDS;
+			for (const rawKey of Object.keys(EffectTable)) {
+				const key = toKey(rawKey);
+				const rows = EffectTable[rawKey];
+				const desc = ensureDescriptor(key);
+				desc.tableRows = Array.isArray(rows) ? rows : null;
+				desc.hasVisual = hasVisualRow(desc.tableRows);
+				desc.isSong = typeof key === "number" && songIds.has(key);
+				desc.mapProtected = typeof key === "number" && MAP_PROTECTED_IDS.has(key);
+				desc.override = hasOverrideFlag(desc.tableRows) || typeof key === "number" && priorityIds.has(key);
+				desc.activeSource = desc.isSong ? "song" : "table";
+				desc.activeType = desc.tableRows && desc.tableRows[0] ? desc.tableRows[0].type || null : null;
+				desc.activeRows = desc.tableRows;
+				desc.fallbackRows = null;
+			}
+		},
+		/**
+		* Register converted CRagEffect (`RAG`) and CEffect (`CEFFECT`) IDs and apply precedence to `EffectTable`.
+		*
+		* @param {object} EffectTable
+		* @param {object} config
+		* @param {Iterable<number>} [config.ragIds] - All converted RAG IDs (excluding EFFECT_LISTS_IDS)
+		* @param {function(number): boolean} [config.isVerified] - Whether a RAG ID is 1:1 verified
+		* @param {Iterable<number>} [config.clientEffectIds] - All CEFFECT IDs
+		* @param {string} [config.mode]
+		*/
+		registerClientPorts(EffectTable, { ragIds = [], isVerified = () => false, isSilent = () => false, clientEffectIds = [], mode } = {}) {
+			if (!_effectTable) EffectRegistry.initStaticTable(EffectTable);
+			for (const id of ragIds) {
+				const numId = Number(id);
+				const desc = ensureDescriptor(numId);
+				desc.ragAvailable = true;
+				desc.ragVerified = Boolean(isVerified(numId));
+				desc.ragSilent = Boolean(isSilent(numId));
+			}
+			for (const id of clientEffectIds) {
+				const desc = ensureDescriptor(Number(id));
+				desc.ceffectAvailable = true;
+			}
+			_pinnedMode = mode ? normalizeMode(mode) : null;
+			const activeMode = _pinnedMode || getMode();
+			_lastAppliedMode = activeMode;
+			for (const desc of _descriptors.values()) applyDescriptorToTable(desc, activeMode);
+		},
+		/**
+		* Register GRF-loaded `ez2streffect.bson` named effects and numeric `10000+` CEFFECT IDs.
+		*
+		* @param {object} EffectTable
+		* @param {object} SkillEffect
+		* @param {object} Ez2streffect
+		* @param {function(object, object, object): void} mergeFn
+		* @param {Iterable<number>} [ez2NumericIds]
+		*/
+		registerEz2Effects(EffectTable, SkillEffect, Ez2streffect, mergeFn, ez2NumericIds = []) {
+			if (!_effectTable) EffectRegistry.initStaticTable(EffectTable);
+			const snapshotOverrides = /* @__PURE__ */ new Map();
+			for (const [key, desc] of _descriptors) if (typeof key === "string" && desc.override && desc.hasVisual) snapshotOverrides.set(key, desc.tableRows);
+			if (typeof mergeFn === "function") mergeFn(EffectTable, SkillEffect, Ez2streffect);
+			const mode = getMode();
+			if (Ez2streffect && typeof Ez2streffect === "object") for (const effectName of Object.keys(Ez2streffect)) {
+				const desc = ensureDescriptor(effectName);
+				const mergedRows = EffectTable[effectName];
+				if (snapshotOverrides.has(effectName)) {
+					desc.ez2Rows = Array.isArray(mergedRows) ? mergedRows : null;
+					EffectTable[effectName] = snapshotOverrides.get(effectName);
+				} else if (Array.isArray(mergedRows)) desc.ez2Rows = mergedRows;
+				applyDescriptorToTable(desc, mode);
+			}
+			for (const id of ez2NumericIds) {
+				const numId = Number(id);
+				_ez2NumericIds.add(numId);
+				const desc = ensureDescriptor(numId);
+				desc.ez2Id = true;
+				desc.ceffectAvailable = true;
+				applyDescriptorToTable(desc, mode);
+			}
+		},
+		/**
+		* Register GRF-loaded `hateffectinfo.lub` hat effect IDs (`baseId + hatId`).
+		*
+		* @param {number} baseId - `EF.EF_HAT_EFFECT_BASE` (2485)
+		* @param {Iterable<number>} hatIds
+		*/
+		registerHatEffects(baseId, hatIds) {
+			_hatBaseId = Number(baseId) || 2485;
+			for (const fullId of _hatEffectIds.keys()) {
+				const desc = _descriptors.get(fullId);
+				if (desc && desc.hatId !== null) {
+					desc.hatId = null;
+					if (!desc.tableRows && !desc.ragAvailable && !desc.ceffectAvailable && !desc.ez2Id) _descriptors.delete(fullId);
+				}
+			}
+			_hatEffectIds.clear();
+			const mode = getMode();
+			for (const hatId of hatIds || []) {
+				const numHat = Number(hatId);
+				const fullId = _hatBaseId + numHat;
+				_hatEffectIds.set(fullId, numHat);
+				const desc = ensureDescriptor(fullId);
+				desc.hatId = numHat;
+				desc.ceffectAvailable = true;
+				applyDescriptorToTable(desc, mode);
+			}
+		},
+		/**
+		* Resolve the authoritative implementation for an effect ID under the current (or given) mode.
+		*
+		* @param {number|string} id
+		* @param {string} [modeOverride]
+		* @return {object}
+		*/
+		resolve(id, modeOverride) {
+			const activeMode = syncIfModeChanged();
+			const effectiveMode = modeOverride ? normalizeMode(modeOverride) : activeMode;
+			const key = toKey(id);
+			const desc = _descriptors.get(key);
+			if (!desc) {
+				const rawRows = _effectTable && key in _effectTable ? _effectTable[key] : null;
+				if (Array.isArray(rawRows) && rawRows.length > 0) return {
+					id: key,
+					source: "table",
+					type: firstVisualType(rawRows),
+					rows: rawRows,
+					fallback: null,
+					isClientEffect: rawRows[0]?.type === "RAG" || rawRows[0]?.type === "CEFFECT",
+					override: hasOverrideFlag(rawRows),
+					hasVisual: hasVisualRow(rawRows),
+					mapProtected: false
+				};
+				return {
+					id: key,
+					source: "none",
+					type: null,
+					rows: null,
+					fallback: null,
+					isClientEffect: false,
+					override: false,
+					hasVisual: false,
+					mapProtected: false
+				};
+			}
+			const resolved = modeOverride ? resolveDescriptor(desc, effectiveMode) : {
+				source: desc.activeSource,
+				type: desc.activeType,
+				rows: desc.activeRows,
+				fallback: desc.fallbackRows
+			};
+			return {
+				id: key,
+				source: resolved.source,
+				type: resolved.type,
+				rows: resolved.rows,
+				fallback: resolved.fallback,
+				isClientEffect: resolved.type === "RAG" || resolved.type === "CEFFECT",
+				override: desc.override,
+				hasVisual: desc.hasVisual,
+				mapProtected: desc.mapProtected
+			};
+		},
+		/**
+		* Whether an effect ID has at least one registered entry (static, client port, EZ2STR, or hat).
+		*
+		* @param {number|string} id
+		* @return {boolean}
+		*/
+		hasEffect(id) {
+			const res = EffectRegistry.resolve(id);
+			return Boolean(res.rows && res.rows.length > 0);
+		},
+		/**
+		* Whether an effect ID currently routes to client-ported code (`RAG` or `CEFFECT`).
+		*
+		* @param {number|string} id
+		* @return {boolean}
+		*/
+		isClientEffect(id) {
+			return EffectRegistry.resolve(id).isClientEffect;
+		},
+		/**
+		* Resolve how `Renderer/Map/Effects.js` should spawn a map `.rsw` effect record.
+		* Returns `'RAG'`, `'CEFFECT'`, or `null` (legacy EffectManager.spam).
+		*
+		* @param {number} id
+		* @return {'RAG'|'CEFFECT'|null}
+		*/
+		resolveMapKind(id) {
+			const res = EffectRegistry.resolve(id);
+			if (res.type === "RAG" || res.type === "CEFFECT") return res.type;
+			return null;
+		},
+		/**
+		* Return fallback rows for an effect ID if its active entry wraps a fallback list.
+		*
+		* @param {number|string} id
+		* @return {Array<object>|null}
+		*/
+		getFallbackRows(id) {
+			return EffectRegistry.resolve(id).fallback;
+		},
+		/**
+		* Return renderable rows (unwrapping `fallback` when the active row is `RAG`/`CEFFECT`)
+		* for consumers that inspect `STR`/`SPR` metadata directly (EffectPreload, Enchant, Ez2EffectMerge).
+		*
+		* @param {object} EffectTable
+		* @param {number|string} id
+		* @return {Array<object>}
+		*/
+		getRenderableRows(EffectTable, id) {
+			const res = EffectRegistry.resolve(id);
+			if (res.fallback && res.fallback.length > 0) return res.fallback;
+			if (res.rows && res.rows.length > 0) return res.rows;
+			const raw = EffectTable ? EffectTable[id] : null;
+			if (!Array.isArray(raw)) return [];
+			return raw.flatMap((row) => row && Array.isArray(row.fallback) ? [row, ...row.fallback] : [row]);
+		},
+		/**
+		* List all registered entries (static, RAG, CEFFECT, EZ2STR, Hat) for EffectViewer and diagnostics.
+		*
+		* @param {object} [EffectTable]
+		* @return {Array<{id: string|number, source: string, type: string|null, hasFallback: boolean}>}
+		*/
+		listEntries(EffectTable) {
+			syncIfModeChanged();
+			const entries = [];
+			const seen = /* @__PURE__ */ new Set();
+			for (const desc of _descriptors.values()) {
+				if (!desc.activeRows || !desc.activeRows.length) continue;
+				seen.add(String(desc.id));
+				entries.push({
+					id: desc.id,
+					source: desc.activeSource,
+					type: desc.activeType,
+					hasFallback: Boolean(desc.fallbackRows && desc.fallbackRows.length > 0)
+				});
+			}
+			if (EffectTable) for (const rawKey of Object.keys(EffectTable)) {
+				if (seen.has(rawKey)) continue;
+				const rows = EffectTable[rawKey];
+				if (Array.isArray(rows) && rows.length > 0) entries.push({
+					id: toKey(rawKey),
+					source: "table",
+					type: rows[0]?.type || null,
+					hasFallback: false
+				});
+			}
+			return entries;
+		},
+		/**
+		* Force re-evaluation of EffectTable entries when `Configs` changes at runtime.
+		*
+		* @param {string} [modeOverride]
+		*/
+		refresh(modeOverride) {
+			_pinnedMode = modeOverride ? normalizeMode(modeOverride) : null;
+			_lastAppliedMode = null;
+			syncIfModeChanged();
+		},
+		/**
+		* Clear internal registry state (for isolated unit tests).
+		*/
+		reset() {
+			_effectTable = null;
+			_descriptors.clear();
+			_ez2NumericIds.clear();
+			_hatEffectIds.clear();
+			_lastAppliedMode = null;
+			_pinnedMode = null;
+		}
+	};
+}));
+// src/DB/Effects/HatEffectLoader.js
+function toInt$1(value, fallback) {
+	if (value === void 0 || value === null || value === "") return fallback;
+	const num = Number(value);
+	return Number.isFinite(num) ? Math.trunc(num) | 0 : fallback;
+}
+function toNumber(value, fallback) {
+	if (value === void 0 || value === null || value === "") return fallback;
+	const num = Number(value);
+	return Number.isFinite(num) ? num : fallback;
+}
+function isDefined$1(value) {
+	return value !== void 0 && value !== null;
+}
+function safeUnmount$2(name) {
+	try {
+		lua.unmountFile(name);
+	} catch (_err) {}
+}
+/** wasmoon gives Lua strings as bytes in the client's codepage */
+function luaString$4(value) {
+	if (value === void 0 || value === null) return "";
+	return typeof value === "string" ? value : CodepageManager.decode(value);
+}
+function loadFile$5(path) {
+	return new Promise((resolve, reject) => Client.loadFile(path, resolve, reject));
+}
+async function runBuffer$1(name, buffer) {
+	const bytes = LuaModuleLoader.normalizeBuffer(buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : buffer);
+	lua.mountFile(name, bytes);
+	try {
+		await lua.doFile(name);
+	} finally {
+		safeUnmount$2(name);
+	}
+}
+function clearLuaHatGlobals() {
+	try {
+		lua.doStringSync(`
+			hatEffectTable = nil
+			FootPrintEffectTable = nil
+			effectHatItemTable = nil
+			HatEFID = nil
+			MessageBox = nil
+			__extractHatEffectData = nil
+			collectgarbage("collect")
+		`);
+	} catch (_err) {}
+}
+/**
+* Populate the in-memory JS tables from parsed/cached plain JS objects.
+*
+* @param {object|null} data
+*/
+function applyHatEffectData(data) {
+	hatEffectTable.clear();
+	footPrintEffectTable.clear();
+	effectHatItemSet.clear();
+	callResultCache.clear();
+	if (data && typeof data === "object") {
+		const hats = data.hatEffectTable;
+		if (hats && typeof hats === "object") for (const [key, entry] of Object.entries(hats)) {
+			const id = Number(key);
+			if (Number.isFinite(id) && entry && typeof entry === "object") hatEffectTable.set(id, entry);
+		}
+		const footprints = data.footPrintEffectTable;
+		if (footprints && typeof footprints === "object") for (const [key, entry] of Object.entries(footprints)) {
+			const id = Number(key);
+			if (Number.isFinite(id) && entry && typeof entry === "object") footPrintEffectTable.set(id, entry);
+		}
+		const itemIds = data.effectHatItemTable;
+		if (Array.isArray(itemIds)) for (let i = 0; i < itemIds.length; ++i) {
+			const itemId = Number(itemIds[i]);
+			if (Number.isFinite(itemId)) effectHatItemSet.add(itemId);
+		}
+		else if (itemIds && typeof itemIds === "object") for (const val of Object.values(itemIds)) {
+			const itemId = Number(val);
+			if (Number.isFinite(itemId)) effectHatItemSet.add(itemId);
+		}
+	}
+	hatScriptLoaded = true;
+}
+/**
+* Clear loaded hat effect tables and reset loader state (e.g. on server switch).
+* Keeps the callback queue closed so packets arriving when Lua loading is skipped
+* do not accumulate closures in memory.
+*/
+function resetHatEffectInfo() {
+	loadGeneration$1++;
+	hatEffectTable.clear();
+	footPrintEffectTable.clear();
+	effectHatItemSet.clear();
+	callResultCache.clear();
+	hatScriptLoaded = false;
+	waiting = null;
+}
+/**
+* "hatEffectTable" has the id: the client gives each of
+* them the hat screen effect (id + EF_HAT_EFFECT_BASE)
+*
+* @param {number} id the hat effect id
+* @return {boolean}
+*/
+function isHatEffect(id) {
+	return hatEffectTable.has(Number(id));
+}
+/**
+* Return all loaded hat effect IDs from `hatEffectTable`.
+*
+* @return {Array<number>}
+*/
+function getHatEffectIds() {
+	return [...hatEffectTable.keys()];
+}
+/**
+* Runs the callback once hat effects are loaded (or have failed to): now if loaded, else when the load
+* ends. A ZC_EQUIPMENT_EFFECT can come in on login before it is.
+*
+* @param {function} callback
+*/
+function whenHatScriptLoaded(callback) {
+	if (waiting) waiting.push(callback);
+	else callback();
+}
+/** Function #0: GetHatEfResName(index) */
+function getHatEfResName(id) {
+	const entry = hatEffectTable.get(Number(id));
+	return entry && isDefined$1(entry.resourceFileName) ? String(entry.resourceFileName) : "";
+}
+/** Function #1: GetHatEfPos(index) */
+function getHatEfPos(id) {
+	const entry = hatEffectTable.get(Number(id));
+	return entry ? toInt$1(entry.hatEffectPos, 0) : 0;
+}
+/** Function #2: GetHatEfPosX(index) */
+function getHatEfPosX(id) {
+	const entry = hatEffectTable.get(Number(id));
+	return entry ? toNumber(entry.hatEffectPosX, 0) : 0;
+}
+/** Function #3: GetHatEffectID(index) */
+function getHatEffectID(id) {
+	const entry = hatEffectTable.get(Number(id));
+	return entry ? toInt$1(entry.hatEffectID, -1) : -1;
+}
+/** Function #4: IsEffectHatItem(itemID) */
+function isEffectHatItem(itemId) {
+	return effectHatItemSet.has(Number(itemId));
+}
+/** Function #5: IsRenderBeforeCharacter(index) */
+function isRenderBeforeCharacter(id) {
+	const entry = hatEffectTable.get(Number(id));
+	if (entry && isDefined$1(entry.hatEffectPos)) return Boolean(entry.isRenderBeforeCharacter);
+	return false;
+}
+/** Function #6: IsIgnoredRidingState(index) */
+function isIgnoredRidingState(id) {
+	const entry = hatEffectTable.get(Number(id));
+	return entry ? Boolean(entry.isIgnoreRiding) : false;
+}
+/** Function #7: IsAdjustPositionWhenShrinkState(index) */
+function isAdjustPositionWhenShrinkState(id) {
+	const entry = hatEffectTable.get(Number(id));
+	return entry ? Boolean(entry.isAdjustPositionWhenShrinkState) : false;
+}
+/** Function #8: IsAdjustSizeWhenShrinkState(index) */
+function isAdjustSizeWhenShrinkState(id) {
+	const entry = hatEffectTable.get(Number(id));
+	return entry ? Boolean(entry.isAdjustSizeWhenShrinkState) : false;
+}
+/** Function #9: IsAttachedToHead(index) */
+function isAttachedToHead(id) {
+	const entry = hatEffectTable.get(Number(id));
+	return entry ? Boolean(entry.isAttachedHead) : false;
+}
+/** Function #10: IsIgnoredRidingState_Include_AttachedToHead(index) */
+function isIgnoredRidingStateIncludeAttachedToHead(id) {
+	const entry = hatEffectTable.get(Number(id));
+	if (!entry) return false;
+	if (entry.isAttachedHead === true) return true;
+	return Boolean(entry.isIgnoreRiding);
+}
+/** Function #11: GetIsEffectPair(index) */
+function getIsEffectPair(id) {
+	const entry = hatEffectTable.get(Number(id));
+	return entry ? Boolean(entry.isEffectPair) : false;
+}
+/** Function #12: GetEffectType(EffectID) */
+function getEffectType(id) {
+	const numId = Number(id);
+	const hat = hatEffectTable.get(numId);
+	if (hat) {
+		if (hat.isEffectPair === true) return 2;
+		if (isDefined$1(hat.resourceFileName)) return 0;
+		if (isDefined$1(hat.hatEffectID)) return 1;
+	}
+	const fp = footPrintEffectTable.get(numId);
+	if (fp && isDefined$1(fp.Type)) return toInt$1(fp.Type, -1);
+	return -1;
+}
+/** Function #13: GetFootprintPngFile(EffectID) */
+function getFootprintPngFile(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	if (fp && isDefined$1(fp.PngFile_Left) && isDefined$1(fp.PngFile_Right)) return ["Effect\\" + String(fp.PngFile_Left), "Effect\\" + String(fp.PngFile_Right)];
+	return ["", ""];
+}
+/** Function #14: GetFootprintPngScale(EffectID) */
+function getFootprintPngScale(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	return fp ? toNumber(fp.Scale, 5) : 5;
+}
+/** Function #15: GetFootprintPngAplha(EffectID) */
+function getFootprintPngAlpha(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	return fp ? toInt$1(fp.Aplha, 250) : 250;
+}
+/** Function #16: GetFootprintPngDuration(EffectID) */
+function getFootprintPngDuration(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	return fp ? toInt$1(fp.Duration, 10) : 10;
+}
+/** Function #17: GetFootprintStrFileBottom(EffectID) */
+function getFootprintStrFileBottom(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	if (fp && isDefined$1(fp.StrFile_Bottom_Left) && isDefined$1(fp.StrFile_Bottom_Right)) return [String(fp.StrFile_Bottom_Left), String(fp.StrFile_Bottom_Right)];
+	return ["", ""];
+}
+/** Function #18: GetFootprintStrFileTop(EffectID) */
+function getFootprintStrFileTop(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	return [isDefined$1(fp?.StrFile_Top_Left) ? String(fp.StrFile_Top_Left) : void 0, isDefined$1(fp?.StrFile_Top_Right) ? String(fp.StrFile_Top_Right) : void 0];
+}
+/** Function #19: GetFootprintStrScale(EffectID) */
+function getFootprintStrScale(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	if (fp && isDefined$1(fp.Scale_Bottom) && isDefined$1(fp.Scale_Top)) return [toNumber(fp.Scale_Bottom, .05), toNumber(fp.Scale_Top, .05)];
+	return [.05, .05];
+}
+/** Function #20: GetFootprintStrTopHeight(EffectID) */
+function getFootprintStrTopHeight(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	return fp ? toNumber(fp.Height_Top, 0) : 0;
+}
+/** Function #21: GetFootprintStride(EffectID) */
+function getFootprintStride(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	return fp ? toNumber(fp.Stride, 50) : 50;
+}
+/** Function #22: GetFootprintStrGap(EffectID) */
+function getFootprintStrGap(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	return fp ? toNumber(fp.Gap, 2) : 2;
+}
+/** Function #23: IsFootprintStrAdjustAngle(EffectID) */
+function isFootprintStrAdjustAngle(id) {
+	const fp = footPrintEffectTable.get(Number(id));
+	return fp ? Boolean(fp.IsAdjustAngle) : false;
+}
+/** Function #24: GetHatEffectExtraDoramY(index) */
+function getHatEffectExtraDoramY(id) {
+	const entry = hatEffectTable.get(Number(id));
+	return entry ? toInt$1(entry.hatEffectExtraDoramY, 0) : 0;
+}
+function coerceOutputType(type, value) {
+	switch (type) {
+		case "d": return Math.trunc(Number(value)) | 0;
+		case "l": return Number(value);
+		case "b": return !!value;
+		case "s": return String(value);
+		default: return value;
+	}
+}
+/**
+* Pure JS HatEffect_F lookup (name, "inputs>outputs", inputs...).
+*
+* @param {string} name
+* @param {string} format the inputs' and outputs' types: d integer, l number, s string, b boolean
+* @param {Array<number|string>} inputs
+* @return {Array|null} the results in the outputs' types; null where the function is unknown or not loaded.
+*   The same array is returned for the same call: do not mutate it.
+*/
+function callHatScript(name, format, inputs) {
+	const getter = Object.prototype.hasOwnProperty.call(HAT_SCRIPT_GETTERS, name) ? HAT_SCRIPT_GETTERS[name] : null;
+	if (!hatScriptLoaded || !getter) return null;
+	const arg = Array.isArray(inputs) && inputs.length > 0 ? inputs[0] : 0;
+	const key = name + "|" + format + "|" + String(arg);
+	if (callResultCache.has(key)) return callResultCache.get(key);
+	const raw = getter(arg);
+	const sep = format.indexOf(">");
+	const types = sep >= 0 ? format.slice(sep + 1) : "";
+	const results = new Array(types.length);
+	for (let index = 0; index < types.length; index++) {
+		const value = raw[index];
+		results[index] = value === void 0 || value === null ? void 0 : coerceOutputType(types[index], value);
+	}
+	Object.freeze(results);
+	callResultCache.set(key, results);
+	return results;
+}
+/**
+* Loads hateffectinfo/ Lua tables once at startup into plain JS objects (cached via ParsedTableCache)
+* and cleans up the Lua VM immediately afterward.
+*
+* @param {string} luaPath the client's lua files folder
+* @param {function} onEnd called once loaded, or once it has failed
+*/
+async function loadHatEffectInfo(luaPath, onEnd) {
+	resetHatEffectInfo();
+	const generation = loadGeneration$1;
+	waiting = [];
+	const dir = luaPath + "hateffectinfo/";
+	try {
+		const loadedFiles = [];
+		for (const name of HAT_EFFECT_FILES) try {
+			const raw = await loadFile$5(dir + name);
+			if (generation !== loadGeneration$1) return;
+			const buffer = raw instanceof ArrayBuffer ? new Uint8Array(raw) : raw;
+			if (buffer && buffer.byteLength > 0) loadedFiles.push({
+				name,
+				path: dir + name,
+				buffer
+			});
+		} catch (error) {
+			console.warn("[HatEffect] " + name, error);
+		}
+		if (generation !== loadGeneration$1) return;
+		if (loadedFiles.length === 0) {
+			hatScriptLoaded = true;
+			return;
+		}
+		const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
+			lua,
+			tableId: "hatEffectInfo",
+			sourceKey: loadedFiles.map((f) => f.path),
+			buffers: loadedFiles.map((f) => f.buffer),
+			charpage: "windows-1252",
+			parserVersion: HAT_EFFECT_PARSER_VERSION,
+			shouldCache: (data) => Boolean(data),
+			parse: async () => {
+				let extracted = null;
+				const prevMessageBox = lua.ctx.MessageBox;
+				lua.ctx.MessageBox = (message) => {
+					console.warn("[HatEffect] " + luaString$4(message));
+					return 1;
+				};
+				lua.ctx.__extractHatEffectData = (payload) => {
+					extracted = JSON.parse(luaString$4(payload));
+					return 1;
+				};
+				try {
+					for (const { name, buffer } of loadedFiles) await runBuffer$1(name, buffer).catch((error) => console.warn("[HatEffect] " + name, error));
+					lua.doStringSync(EXTRACT_HAT_TABLES_LUA);
+				} finally {
+					clearLuaHatGlobals();
+					if (prevMessageBox !== void 0) lua.ctx.MessageBox = prevMessageBox;
+					else delete lua.ctx.MessageBox;
+					delete lua.ctx.__extractHatEffectData;
+				}
+				return extracted;
+			}
+		});
+		if (generation !== loadGeneration$1) return;
+		if (fromCache) console.log("Loaded \"" + dir + "hateffectinfo.lub\" from parsed cache.");
+		applyHatEffectData(parsed);
+	} catch (error) {
+		console.error("[HatEffect] load error", error);
+	} finally {
+		if (generation === loadGeneration$1) {
+			const callbacks = waiting;
+			waiting = null;
+			if (callbacks) for (const callback of callbacks) callback();
+		}
+		if (typeof onEnd === "function") onEnd();
+	}
+}
+var HAT_EFFECT_PARSER_VERSION, HAT_EFFECT_FILES, hatEffectTable, footPrintEffectTable, effectHatItemSet, callResultCache, hatScriptLoaded, waiting, loadGeneration$1, EXTRACT_HAT_TABLES_LUA, HAT_SCRIPT_GETTERS;
+var init_HatEffectLoader = __esmMin((() => {
+	init_CodepageManager();
+	init_LuaModuleLoader();
+	init_LuaRuntime();
+	init_ParsedTableCache();
+	init_Client();
+	/**
+	* The client's hat effects and costume footprints come from its Lua tables:
+	* hateffectinfo/ (HatEFID, hatEffectTable, FootPrintEffectTable, effectHatItemTable)
+	* and the accessor rules of HatEffect_F.
+	*
+	* The tables are loaded and converted to plain JS objects once on startup (and cached via
+	* ParsedTableCache). At runtime, pure JS getter functions and callHatScript read directly
+	* from the in-memory JS tables with fail-safe defaults, without touching the Lua VM.
+	*/
+	HAT_EFFECT_PARSER_VERSION = 1;
+	/** in the order they read each other: HatEFID, then the tables */
+	HAT_EFFECT_FILES = [
+		"hateffectids.lub",
+		"hateffectinfo.lub",
+		"footprinteffectinfo.lub"
+	];
+	/** @type {Map<number, object>} */
+	hatEffectTable = /* @__PURE__ */ new Map();
+	/** @type {Map<number, object>} */
+	footPrintEffectTable = /* @__PURE__ */ new Map();
+	/** @type {Set<number>} */
+	effectHatItemSet = /* @__PURE__ */ new Set();
+	/** @type {Map<string, Array>} */
+	callResultCache = /* @__PURE__ */ new Map();
+	hatScriptLoaded = false;
+	/** whenHatScriptLoaded's callbacks waiting for an active load; null when no load is pending */
+	waiting = null;
+	loadGeneration$1 = 0;
+	EXTRACT_HAT_TABLES_LUA = String.raw`
+	local function escape_str(str)
+		return str:gsub("\\", "\\\\"):gsub("\"", "\\\""):gsub("%c", function(c)
+			return string.format("\\u%04x", c:byte())
+		end)
+	end
+
+	local function to_json(value)
+		local t = type(value)
+		if t == "boolean" then
+			return tostring(value)
+		elseif t == "number" then
+			if value ~= value or value == math.huge or value == -math.huge then
+				return "null"
+			end
+			return tostring(value)
+		elseif t == "string" then
+			return "\"" .. escape_str(value) .. "\""
+		elseif t == "table" then
+			local parts = {}
+			for k, v in pairs(value) do
+				local kt = type(k)
+				if kt == "string" or kt == "number" then
+					local vt = type(v)
+					if vt == "boolean" or vt == "number" or vt == "string" or vt == "table" then
+						parts[#parts + 1] = "\"" .. escape_str(tostring(k)) .. "\":" .. to_json(v)
+					end
+				end
+			end
+			return "{" .. table.concat(parts, ",") .. "}"
+		else
+			return "null"
+		end
+	end
+
+	local function serialize_id_map(tbl)
+		if type(tbl) ~= "table" then
+			return "{}"
+		end
+		local parts = {}
+		for k, v in pairs(tbl) do
+			if type(k) == "number" and type(v) == "table" then
+				parts[#parts + 1] = "\"" .. tostring(k) .. "\":" .. to_json(v)
+			end
+		end
+		return "{" .. table.concat(parts, ",") .. "}"
+	end
+
+	local function serialize_item_list(tbl)
+		if type(tbl) ~= "table" then
+			return "[]"
+		end
+		local parts = {}
+		for _, v in pairs(tbl) do
+			if type(v) == "number" then
+				parts[#parts + 1] = tostring(v)
+			end
+		end
+		return "[" .. table.concat(parts, ",") .. "]"
+	end
+
+	local payload = "{"
+		.. "\"hatEffectTable\":" .. serialize_id_map(_G["hatEffectTable"]) .. ","
+		.. "\"footPrintEffectTable\":" .. serialize_id_map(_G["FootPrintEffectTable"]) .. ","
+		.. "\"effectHatItemTable\":" .. serialize_item_list(_G["effectHatItemTable"])
+		.. "}"
+	__extractHatEffectData(payload)
+`;
+	/** HatEffect_F functions callable via callHatScript */
+	HAT_SCRIPT_GETTERS = Object.freeze({
+		GetHatEfResName: (id) => [getHatEfResName(id)],
+		GetHatEfPos: (id) => [getHatEfPos(id)],
+		GetHatEfPosX: (id) => [getHatEfPosX(id)],
+		GetHatEffectID: (id) => [getHatEffectID(id)],
+		IsEffectHatItem: (id) => [isEffectHatItem(id)],
+		IsRenderBeforeCharacter: (id) => [isRenderBeforeCharacter(id)],
+		IsIgnoredRidingState: (id) => [isIgnoredRidingState(id)],
+		IsAdjustPositionWhenShrinkState: (id) => [isAdjustPositionWhenShrinkState(id)],
+		IsAdjustSizeWhenShrinkState: (id) => [isAdjustSizeWhenShrinkState(id)],
+		IsAttachedToHead: (id) => [isAttachedToHead(id)],
+		IsIgnoredRidingState_Include_AttachedToHead: (id) => [isIgnoredRidingStateIncludeAttachedToHead(id)],
+		GetIsEffectPair: (id) => [getIsEffectPair(id)],
+		GetEffectType: (id) => [getEffectType(id)],
+		GetFootprintPngFile: (id) => getFootprintPngFile(id),
+		GetFootprintPngScale: (id) => [getFootprintPngScale(id)],
+		GetFootprintPngAplha: (id) => [getFootprintPngAlpha(id)],
+		GetFootprintPngDuration: (id) => [getFootprintPngDuration(id)],
+		GetFootprintStrFileBottom: (id) => getFootprintStrFileBottom(id),
+		GetFootprintStrFileTop: (id) => getFootprintStrFileTop(id),
+		GetFootprintStrScale: (id) => getFootprintStrScale(id),
+		GetFootprintStrTopHeight: (id) => [getFootprintStrTopHeight(id)],
+		GetFootprintStride: (id) => [getFootprintStride(id)],
+		GetFootprintStrGap: (id) => [getFootprintStrGap(id)],
+		IsFootprintStrAdjustAngle: (id) => [isFootprintStrAdjustAngle(id)],
+		GetHatEffectExtraDoramY: (id) => [getHatEffectExtraDoramY(id)]
+	});
+}));
 // src/DB/Items/RobeLayer.js
 function fetchFile$6(path) {
 	return new Promise((resolve) => {
@@ -113213,7 +114316,7 @@ function fetchFile$6(path) {
 *
 * @returns {Promise<boolean>} whether it ran
 */
-async function runBuffer$1(path, data) {
+async function runBuffer(path, data) {
 	if (!data) return false;
 	lua.mountFile(path, data);
 	try {
@@ -113278,11 +114381,11 @@ async function load$8(luaPath, onEnd) {
 	]);
 	const newBuffers = newIndexBuffer ? await Promise.all(NEW_FILES.map((file) => fetchFile$6(luaPath + file))) : [];
 	await ParsedTableCache.runSerializedForLuaVm(lua, async () => {
-		for (let i = 0; i < DATA_FILES.length; i++) await runBuffer$1(luaPath + DATA_FILES[i], dataBuffers[i]);
-		const useNew = await runBuffer$1(newIndexPath, newIndexBuffer);
-		if (useNew) for (let i = 0; i < NEW_FILES.length; i++) await runBuffer$1(luaPath + NEW_FILES[i], newBuffers[i]);
+		for (let i = 0; i < DATA_FILES.length; i++) await runBuffer(luaPath + DATA_FILES[i], dataBuffers[i]);
+		const useNew = await runBuffer(newIndexPath, newIndexBuffer);
+		if (useNew) for (let i = 0; i < NEW_FILES.length; i++) await runBuffer(luaPath + NEW_FILES[i], newBuffers[i]);
 		bind$2(useNew);
-		for (let i = 0; i < ALPHA_FILES.length; i++) await runBuffer$1(luaPath + ALPHA_FILES[i], alphaBuffers[i]);
+		for (let i = 0; i < ALPHA_FILES.length; i++) await runBuffer(luaPath + ALPHA_FILES[i], alphaBuffers[i]);
 		await readRobeAlpha(onEnd);
 	});
 	return !!state$2.drawOnTop;
@@ -216188,7 +217291,7 @@ function newEntry() {
 * @param {*} value
 * @param {?string} [charset] - null for the GRF's
 */
-function luaString$4(value, charset = null) {
+function luaString$3(value, charset = null) {
 	if (value === void 0 || value === null) return "";
 	return typeof value === "string" ? value : CodepageManager.decode(value, charset);
 }
@@ -216197,7 +217300,7 @@ function luaNumber$1(value) {
 	const number = Number(value);
 	return Number.isFinite(number) ? number : 0;
 }
-function loadFile$5(path) {
+function loadFile$4(path) {
 	return new Promise((resolve, reject) => Client.loadFile(path, resolve, reject));
 }
 /**
@@ -216259,7 +217362,7 @@ var init_TipBoxManager = __esmMin((() => {
 		"AddIsTag"
 	];
 	/** The text's codepage, for the tips being loaded */
-	textString = (value) => luaString$4(value, TipBoxManager.textCharset);
+	textString = (value) => luaString$3(value, TipBoxManager.textCharset);
 	TipBoxManager = {
 		/** the tips, by tip id (a std::map: walked in id order) */
 		entries: /* @__PURE__ */ new Map(),
@@ -216305,7 +217408,7 @@ var init_TipBoxManager = __esmMin((() => {
 			const entry = TipBoxManager.entry(tipId);
 			entry.title = textString(title);
 			entry.randomEligible = Math.trunc(luaNumber$1(flag)) === 1;
-			entry.bitmapName = luaString$4(bitmapName);
+			entry.bitmapName = luaString$3(bitmapName);
 			return true;
 		},
 		AddImgcoord(...args) {
@@ -216385,7 +217488,7 @@ var init_TipBoxManager = __esmMin((() => {
 		let name = null;
 		let buffer = null;
 		for (const path of TIPBOX_FILES) {
-			buffer = await loadFile$5(path).catch(() => null);
+			buffer = await loadFile$4(path).catch(() => null);
 			if (buffer) {
 				name = path.split("/").pop();
 				break;
@@ -216404,7 +217507,7 @@ var init_TipBoxManager = __esmMin((() => {
 			return nil
 		`);
 			if (message) {
-				console.error("[TipBox] error found :" + luaString$4(message));
+				console.error("[TipBox] error found :" + luaString$3(message));
 				return false;
 			}
 		} finally {
@@ -255119,7 +256222,7 @@ var init_JobCodeForItem = __esmMin((() => {
 * @param {?string} [charset] - null for the GRF's (file names)
 * @return {string}
 */
-function luaString$3(value, charset = null) {
+function luaString$2(value, charset = null) {
 	if (value === void 0 || value === null) return "";
 	return typeof value === "string" ? value : CodepageManager.decode(value, charset);
 }
@@ -255223,7 +256326,7 @@ function entriesOf(type) {
 	const tables = AdventureGuideManager.tables;
 	return type === GUIDE.ITEM ? tables.itemEntries : type === GUIDE.EQUIPMENT ? tables.equipmentEntries : null;
 }
-function loadFile$4(path) {
+function loadFile$3(path) {
 	return new Promise((resolve) => Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null)));
 }
 /**
@@ -255241,7 +256344,7 @@ async function readJobCodes(files, tables) {
 	const ids = /* @__PURE__ */ new Set();
 	for (const menus of [tables.itemEntries, tables.equipmentEntries]) menus.forEach((rows) => rows.forEach((entry, id) => ids.add(id)));
 	const list = Array.from(ids);
-	const values = luaString$3(await lua.doString(`
+	const values = luaString$2(await lua.doString(`
 		local ids, out = { ${list.join(",")} }, {}
 		for i, id in ipairs(ids) do
 			out[i] = tonumber((GetEquipJob(id))) or 0
@@ -255304,7 +256407,7 @@ var init_AdventureGuideManager = __esmMin((() => {
 		/** @type {Promise<boolean>|null} */
 		_loading: null
 	};
-	text$1 = (value) => luaString$3(value, AdventureGuideManager.textCharset);
+	text$1 = (value) => luaString$2(value, AdventureGuideManager.textCharset);
 	/** The client's functions push true and "good", or false and what went wrong: main() reads the first */
 	GOOD = true;
 	/**
@@ -255314,7 +256417,7 @@ var init_AdventureGuideManager = __esmMin((() => {
 	luaFunctions$1 = {
 		InsertIntro(...args) {
 			const [id, name, image, label] = args.slice(-4);
-			AdventureGuideManager.tables.introPage.title = luaString$3(image);
+			AdventureGuideManager.tables.introPage.title = luaString$2(image);
 			return insertGuideMenu(GUIDE.INTRO, luaInt$2(id), text$1(name), text$1(label));
 		},
 		InsertIntroContents(...args) {
@@ -255349,7 +256452,7 @@ var init_AdventureGuideManager = __esmMin((() => {
 		InsertMonsterContents(...args) {
 			const [name, minLevel, maxLevel] = args.slice(-3);
 			AdventureGuideManager.tables.episodes.push({
-				name: luaString$3(name),
+				name: luaString$2(name),
 				minLevel: luaInt$2(minLevel),
 				maxLevel: luaInt$2(maxLevel),
 				values: []
@@ -255361,7 +256464,7 @@ var init_AdventureGuideManager = __esmMin((() => {
 			const episodes = AdventureGuideManager.tables.episodes;
 			if (!episodes.length) return failed("Contents Empty");
 			const last = episodes[episodes.length - 1];
-			if (luaString$3(name) !== last.name) return failed(`[${luaString$3(name)}] cannot be find`);
+			if (luaString$2(name) !== last.name) return failed(`[${luaString$2(name)}] cannot be find`);
 			last.values.push(text$1(value));
 			return GOOD;
 		},
@@ -255447,7 +256550,7 @@ var init_AdventureGuideManager = __esmMin((() => {
 	};
 	AdventureGuideManager._run = async function run() {
 		const names = GUIDE_FILES.concat(JOB_LIST_FILES);
-		const loaded = await Promise.all(names.map((name) => loadFile$4(GUIDE_FOLDER + name)));
+		const loaded = await Promise.all(names.map((name) => loadFile$3(GUIDE_FOLDER + name)));
 		const files = loaded.slice(0, GUIDE_FILES.length);
 		const jobFiles = loaded.slice(GUIDE_FILES.length);
 		if (files.some((file) => !file)) return false;
@@ -255469,7 +256572,7 @@ var init_AdventureGuideManager = __esmMin((() => {
 			return nil
 		`);
 			if (message) {
-				console.error("[AdventureGuide] " + luaString$3(message));
+				console.error("[AdventureGuide] " + luaString$2(message));
 				this.tables = newTables$1();
 				return false;
 			}
@@ -258913,15 +260016,15 @@ function onEnchantGradeResult(pkt) {
 	if (pkt) {
 		EnchantGrade_result = pkt.result;
 		controlPhase("process", true, 200, ".grade-wheel");
-		playEffect$1(EffectConst_default.EF_NEW_INTRO, 2e3, () => {
+		playEffect$1("ef_ui_grade_intro", 2e3, () => {
 			stopPhase("process");
 			switch (EnchantGrade_result) {
 				case 0:
-					playEffect$1(EffectConst_default.EF_NEW_SUCCESS, 2e3, () => {
+					playEffect$1("ef_ui_grade_success", 2e3, () => {
 						onRemoveItem();
 					});
 					break;
-				case 1: playEffect$1(EffectConst_default.EF_NEW_FAILURE, 2e3, () => {
+				case 1: playEffect$1("ef_ui_grade_failure", 2e3, () => {
 					onRemoveItem();
 				});
 			}
@@ -259031,7 +260134,6 @@ function playEffect$1(effectId, duration, onEnd) {
 var EnchantGrade, gradingMaterials, EnchantGrade_item_index, EnchantGrade_item_mat, EnchantGrade_result, EnchantGrade_can_cont, EnchantGrade_blessing_used, EnchantGrade_currentBlessing, EnchantGrade_current_success, materialNormal, materialOver, materialPick, startNormal, startDisable, _materialSlotAbort, GradeMapping, scenarioMsgMapping, images$1, EnchantGrade_default;
 var init_EnchantGrade = __esmMin((() => {
 	init_DBManager();
-	init_EffectConst();
 	init_NetworkManager();
 	init_PacketStructure();
 	init_EffectManager();
@@ -260155,7 +261257,7 @@ function renderEnchantEffects(tick, gl) {
 }
 function spawnEnchantEffect(effectId) {
 	if (!effectId) return;
-	const effectList = EffectTable[effectId];
+	const effectList = EffectRegistry.getRenderableRows(EffectTable, effectId);
 	if (!effectList || !effectList.length) return;
 	const anchor = getEffectAnchorPosition();
 	const startTick = Renderer && Renderer.tick ? Renderer.tick : Date.now();
@@ -260216,7 +261318,7 @@ function getEffectGroup(action) {
 }
 function cacheEffectDuration(effectId) {
 	if (Object.prototype.hasOwnProperty.call(EnchantEffectDurations, effectId)) return;
-	const effectList = EffectTable[effectId];
+	const effectList = EffectRegistry.getRenderableRows(EffectTable, effectId);
 	if (!effectList || !effectList.length) {
 		EnchantEffectDurations[effectId] = DEFAULT_INTRO_DURATION_MS;
 		return;
@@ -261005,7 +262107,7 @@ var init_Enchant = __esmMin((() => {
 	init_DBManager();
 	init_Client();
 	init_EffectTable();
-	init_EffectConst();
+	init_EffectRegistry();
 	init_Camera();
 	init_Renderer();
 	init_StrEffect$1();
@@ -261078,19 +262180,19 @@ var init_Enchant = __esmMin((() => {
 	EnchantEffectDurations = {};
 	EnchantEffectGroups = {
 		enchant: {
-			intro: EffectConst_default.EF_UI_ENCHANT_INTRO_YELLOW,
-			success: EffectConst_default.EF_UI_ENCHANT_SUCCESS,
-			fail: EffectConst_default.EF_UI_ENCHANT_FAIL
+			intro: "ef_ui_enchant_intro_yellow",
+			success: "ef_ui_enchant_success",
+			fail: "ef_ui_enchant_fail"
 		},
 		upgrade: {
-			intro: EffectConst_default.EF_UI_ENCHANT_INTRO_BLUE,
-			success: EffectConst_default.EF_UI_ENCHANT_UP_SUCCESS,
-			fail: EffectConst_default.EF_UI_ENCHANT_UP_FAIL
+			intro: "ef_ui_enchant_intro_blue",
+			success: "ef_ui_enchant_up_success",
+			fail: "ef_ui_enchant_up_fail"
 		},
 		reset: {
-			intro: EffectConst_default.EF_UI_ENCHANT_INTRO_GREEN,
-			success: EffectConst_default.EF_UI_ENCHANT_RESET_SUCCESS,
-			fail: EffectConst_default.EF_UI_ENCHANT_RESET_FAIL
+			intro: "ef_ui_enchant_intro_green",
+			success: "ef_ui_enchant_reset_success",
+			fail: "ef_ui_enchant_reset_fail"
 		}
 	};
 	ENCHANT_OVERLAY_COLOR = new Float32Array([
@@ -262888,7 +263990,7 @@ function luaNumber(value) {
 	const text = luaText$1(value).trim();
 	return text === "" ? NaN : Number(text);
 }
-function loadFile$3(path) {
+function loadFile$2(path) {
 	return new Promise((resolve) => Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null)));
 }
 /** The pet relationship */
@@ -264071,7 +265173,7 @@ end
 	EquipmentPropertiesManager._load = async function _load(generation) {
 		const files = [];
 		for (const path of LUA_FILES) {
-			const data = await loadFile$3(LUA_FOLDER$1 + path);
+			const data = await loadFile$2(LUA_FOLDER$1 + path);
 			if (!data) return false;
 			files.push(data);
 		}
@@ -278846,6 +279948,11 @@ var init_ProcessCommand = __esmMin((() => {
 				PokJukWeatherEffect.stop(ownerAID, Renderer.tick);
 				CloudWeatherEffect.stop(ownerAID, Renderer.tick);
 				EffectManager.remove(null, ownerAID, [
+					EffectConst_default.EF_SNOW,
+					EffectConst_default.EF_RAIN,
+					EffectConst_default.EF_POKJUK,
+					EffectConst_default.EF_MAPLE,
+					EffectConst_default.EF_SAKURA,
 					229,
 					230,
 					233,
@@ -279935,7 +281042,7 @@ var init_EffectPrim = __esmMin((() => {
 * @param {number} value
 * @return {number}
 */
-function toInt$1(value) {
+function toInt(value) {
 	if (Number.isNaN(value) || value === 1e400 || value === -1e400) return -0x80000000;
 	return value < 0 ? Math.ceil(value) : Math.floor(value);
 }
@@ -279955,7 +281062,7 @@ function wrap$5(degrees) {
 * @return {number}
 */
 function lookup(degrees, table) {
-	const angle = wrap$5(toInt$1(degrees));
+	const angle = wrap$5(toInt(degrees));
 	return angle < 0 ? table[361 + angle] : table[angle];
 }
 /** GetRadian */
@@ -285161,12 +286268,18 @@ var init_SkillEffectInfo = __esmMin((() => {
 	};
 })), 
 // src/Renderer/Effects/RagEffect/gen/ClientConstants.gen.js
-g_changeEpsilon, g_depthAverageHalf, g_segmentSpriteAlphaScale, g_spritePoenitentiaDoramLift, g_textureOffsetX, g_textureOffsetY, g_trailGlowBias;
+g_changeEpsilon, g_cotangent, g_depthAverageHalf, g_effectHoverAlphaScale, g_effectHoverUpperY, g_gageThreshold, g_segmentSpriteAlphaScale, g_spritePoenitentiaDoramLift, g_standingPanelHalfWidthNegative, g_tangent, g_textureOffsetX, g_textureOffsetY, g_trailGlowBias;
 var init_ClientConstants_gen = __esmMin((() => {
 	g_changeEpsilon = 9999999747378752e-20;
+	g_cotangent = .1599999964237213;
 	g_depthAverageHalf = .5;
+	g_effectHoverAlphaScale = -100;
+	g_effectHoverUpperY = -.5;
+	g_gageThreshold = .25;
 	g_segmentSpriteAlphaScale = .8500000238418579;
 	g_spritePoenitentiaDoramLift = 13.699999809265137;
+	g_standingPanelHalfWidthNegative = -.4699999988079071;
+	g_tangent = .1599999964237213;
 	g_textureOffsetX = .5;
 	g_textureOffsetY = .5;
 	g_trailGlowBias = .00019999999494757503;
@@ -285198,6 +286311,7 @@ var CppRuntime_exports = /* @__PURE__ */ __exportAll({
 	RandomDiscPoint: () => RandomDiscPoint,
 	RandomRange: () => RandomRange,
 	RenderObjectDefaults: () => RenderObjectDefaults,
+	ReplayInstance: () => ReplayInstance,
 	ResourceMgrInstance: () => ResourceMgrInstance,
 	RhwToDepth: () => RhwToDepth,
 	ScreenAngle: () => ScreenAngle$1,
@@ -285207,6 +286321,7 @@ var CppRuntime_exports = /* @__PURE__ */ __exportAll({
 	SkillIdName: () => SkillIdName,
 	TerrainCellCorners: () => TerrainCellCorners,
 	TransformVert: () => TransformVert,
+	argsRightToLeft: () => argsRightToLeft,
 	assignStruct: () => assignStruct,
 	bindEngine: () => bindEngine,
 	bindParticles: () => bindParticles,
@@ -285216,35 +286331,72 @@ var CppRuntime_exports = /* @__PURE__ */ __exportAll({
 	cameraView: () => cameraView,
 	cameraYaw: () => cameraYaw,
 	classMethod: () => classMethod,
+	cloneStruct: () => cloneStruct,
+	cursor: () => cursor,
+	cursorAdd: () => cursorAdd,
 	fields: () => fields,
+	findIf: () => findIf,
 	floatView: () => floatView,
 	formatBraces: () => formatBraces,
 	formatString: () => formatString,
 	g_activeSkillEffects: () => g_activeSkillEffects,
+	g_angleDivisor: () => 180,
 	g_angleTables: () => g_angleTables,
+	g_cameraDistance: () => 300,
+	g_cameraYawOffset: () => 90,
 	g_cashEmotionMgr: () => g_cashEmotionMgr,
 	g_changeEpsilon: () => g_changeEpsilon,
 	g_cooldownOwner: () => g_cooldownOwner,
 	g_cosTable: () => g_cosTable,
+	g_cotangent: () => g_cotangent,
 	g_depthAverageHalf: () => g_depthAverageHalf,
+	g_effectHoverAlphaScale: () => g_effectHoverAlphaScale,
+	g_effectHoverUpperY: () => g_effectHoverUpperY,
+	g_effectIconOuterRadius: () => 2,
+	g_effectIconRadius: () => 4,
 	g_effectMgr: () => g_effectMgr,
+	g_effectPrimitiveOuterSpan: () => 6,
 	g_ez2strEffectMgr: () => g_ez2strEffectMgr,
+	g_fireflyArcStep33: () => 33,
+	g_fireflyArcStep46: () => 46,
+	g_fireflyArcStep59: () => 59,
+	g_fireflyArcStep71: () => 71,
+	g_fireflyArcStep84: () => 84,
+	g_fireflyGroundOffset: () => 20,
+	g_fireflyModeFive: () => 5,
+	g_fireflyModeThirteen: () => 13,
+	g_fullCircleAngle: () => 360,
+	g_gageThreshold: () => g_gageThreshold,
+	g_heightSpeedSign: () => -1,
 	g_identityMatrix: () => g_identityMatrix,
+	g_jupitelThunderStormHeightOffset: () => 15,
+	g_masterReachDistance: () => 3,
 	g_miniMapEffectMarkers: () => g_miniMapEffectMarkers,
 	g_modeMgr: () => g_modeMgr,
+	g_multiHitInterval: () => 200,
+	g_overrideColor: () => 0,
+	g_projectionDepthNumerator: () => 1,
+	g_projectionDepthOffset: () => 10,
+	g_radTable: () => g_radTable,
 	g_renderer: () => g_renderer,
+	g_replayAnimationScaling: () => 0,
 	g_segmentSpriteAlphaScale: () => g_segmentSpriteAlphaScale,
 	g_serviceOptions: () => g_serviceOptions,
+	g_serviceType: () => 0,
 	g_session: () => g_session,
 	g_sinTable: () => g_sinTable,
 	g_skillActionMgr: () => g_skillActionMgr,
 	g_soundMgr: () => g_soundMgr,
 	g_spritePoenitentiaDoramLift: () => g_spritePoenitentiaDoramLift,
+	g_spritePoenitentiaLift: () => 17,
+	g_standingPanelHalfWidthNegative: () => g_standingPanelHalfWidthNegative,
 	g_state: () => g_state,
+	g_tangent: () => g_tangent,
 	g_texMgr: () => g_texMgr,
 	g_textureOffsetX: () => g_textureOffsetX,
 	g_textureOffsetY: () => g_textureOffsetY,
 	g_trailGlowBias: () => g_trailGlowBias,
+	g_unshadedColorScale: () => 255,
 	g_updateTick: () => g_updateTick,
 	g_weatherEffect: () => g_weatherEffect,
 	g_windowMgr: () => g_windowMgr,
@@ -285258,7 +286410,9 @@ var CppRuntime_exports = /* @__PURE__ */ __exportAll({
 	memcpy: () => memcpy,
 	memset: () => memset,
 	newObject: () => newObject,
+	padArray: () => padArray,
 	pendingResources: () => pendingResources,
+	ptr: () => ptr,
 	quake: () => quake$2,
 	rand: () => rand$3,
 	ref: () => ref,
@@ -285267,42 +286421,54 @@ var CppRuntime_exports = /* @__PURE__ */ __exportAll({
 	registerFunctor: () => registerFunctor,
 	renderTwoPass: () => renderTwoPass,
 	setActiveSkillEffects: () => setActiveSkillEffects,
+	setCameraAngles: () => setCameraAngles,
 	setEffectWindow: () => setEffectWindow,
 	setHotkeyScript: () => setHotkeyScript,
+	setRandSource: () => setRandSource,
+	setUpdateTick: () => setUpdateTick,
 	setView: () => setView$1,
 	skillLevel: () => skillLevel,
+	srand: () => srand,
 	syncStatuses: () => syncStatuses,
 	timeGetTime: () => timeGetTime,
-	toInt: () => toInt$1,
+	toInt: () => toInt,
 	toInt16: () => toInt16,
 	toInt8: () => toInt8,
 	toUint16: () => toUint16,
 	toUint32: () => toUint32,
 	toUint8: () => toUint8,
+	unported: () => unported,
+	unportedCalls: () => unportedCalls,
+	vadd: () => vadd,
 	vcopy: () => vcopy,
 	vec3: () => vec3$3,
 	viewport: () => viewport,
+	vminus: () => vminus,
+	vmul: () => vmul,
+	vplus: () => vplus,
+	vscale: () => vscale,
 	vset: () => vset,
-	vsetxyz: () => vsetxyz
+	vsetxyz: () => vsetxyz,
+	vsub: () => vsub
 });
 /** The client's depth alpha helper */
 function RhwToDepth(rhw) {
 	return Math.fround((1 / rhw - 10) * 1.0067114 * rhw);
 }
 function toInt8(value) {
-	return toInt$1(value) << 24 >> 24;
+	return toInt(value) << 24 >> 24;
 }
 function toUint8(value) {
-	return toInt$1(value) & 255;
+	return toInt(value) & 255;
 }
 function toInt16(value) {
-	return toInt$1(value) << 16 >> 16;
+	return toInt(value) << 16 >> 16;
 }
 function toUint16(value) {
-	return toInt$1(value) & 65535;
+	return toInt(value) & 65535;
 }
 function toUint32(value) {
-	return toInt$1(value) >>> 0;
+	return toInt(value) >>> 0;
 }
 function vcopy(v) {
 	return {
@@ -285325,10 +286491,60 @@ function vsetxyz(a, x, y, z) {
 	a.z = f32$30(z);
 	return a;
 }
+/** a += b */
+function vadd(a, b) {
+	a.x = f32$30(a.x + b.x);
+	a.y = f32$30(a.y + b.y);
+	a.z = f32$30(a.z + b.z);
+	return a;
+}
+/** a -= b */
+function vsub(a, b) {
+	a.x = f32$30(a.x - b.x);
+	a.y = f32$30(a.y - b.y);
+	a.z = f32$30(a.z - b.z);
+	return a;
+}
+/** a *= f */
+function vscale(a, f) {
+	a.x = f32$30(a.x * f);
+	a.y = f32$30(a.y * f);
+	a.z = f32$30(a.z * f);
+	return a;
+}
+/** a + b, a new vector (the client's operator+ on vector3d) */
+function vplus(a, b) {
+	return {
+		x: f32$30(a.x + b.x),
+		y: f32$30(a.y + b.y),
+		z: f32$30(a.z + b.z)
+	};
+}
+/** a - b, a new vector */
+function vminus(a, b) {
+	return {
+		x: f32$30(a.x - b.x),
+		y: f32$30(a.y - b.y),
+		z: f32$30(a.z - b.z)
+	};
+}
+/** a * f, a new vector */
+function vmul(a, f) {
+	return {
+		x: f32$30(a.x * f),
+		y: f32$30(a.y * f),
+		z: f32$30(a.z * f)
+	};
+}
 function makeArray(size, make) {
 	const out = new Array(size);
 	for (let i = 0; i < size; ++i) out[i] = make(i);
 	return out;
+}
+/** a C++ array initializer: the listed items, then default values */
+function padArray(items, size, make) {
+	for (let i = items.length; i < size; ++i) items.push(make(i));
+	return items;
 }
 /** Read `kind` at byte `offset` of an integer (little endian, as the client) */
 function readBytes(value, offset, kind) {
@@ -285456,6 +286672,20 @@ function structConstructor(name) {
 	_constructors.set(name, Struct);
 	return Struct;
 }
+function cloneValue(value) {
+	if (value === null || typeof value !== "object") return value;
+	if (value instanceof Matrix) return new Matrix().copy(value);
+	if (ArrayBuffer.isView(value)) return value.slice();
+	if (Array.isArray(value)) return value.map(cloneValue);
+	if (value.master !== void 0 || value.state !== void 0) return value;
+	const out = Object.create(Object.getPrototypeOf(value));
+	for (const key of Object.keys(value)) out[key] = cloneValue(value[key]);
+	return out;
+}
+/** A copy of a struct value (C++ copy construction) */
+function cloneStruct(value) {
+	return cloneValue(value);
+}
 /** target = source, member by member; returns target */
 function assignStruct(target, source) {
 	if (target instanceof Matrix) {
@@ -285514,12 +286744,59 @@ function fields(obj, names) {
 	});
 }
 /**
+* A pointer into an array: `&array[offset]`. p[i] reads array[offset + i],
+* and p.v (the converted `*p`) reads array[offset].
+*
+* @return {Proxy}
+*/
+function ptr(array, offset) {
+	return new Proxy(array, {
+		get(target, key) {
+			if (key === "v") return target[offset];
+			const index = typeof key === "string" ? Number(key) : NaN;
+			return Number.isInteger(index) ? target[offset + index] : target[key];
+		},
+		set(target, key, value) {
+			const index = key === "v" ? 0 : Number(key);
+			target[offset + index] = value;
+			return true;
+		}
+	});
+}
+/**
+* A struct pointer the code walks with ++ or + n (`const Key* key = &frames[i]`):
+* its members read and write the element it points at, key[n] reads frames[i + n].
+*
+* @return {Proxy}
+*/
+function cursor(array, offset) {
+	return new Proxy(array, {
+		get(target, key) {
+			if (key === CURSOR) return [target, offset];
+			if (key === "v") return target[offset];
+			const index = typeof key === "string" ? Number(key) : NaN;
+			if (Number.isInteger(index)) return target[offset + index];
+			const element = target[offset];
+			return element == null ? void 0 : element[key];
+		},
+		set(target, key, value) {
+			target[offset][key] = value;
+			return true;
+		}
+	});
+}
+/** cursor + n */
+function cursorAdd(pointer, n) {
+	const [array, offset] = pointer[CURSOR];
+	return cursor(array, offset + n);
+}
+/**
 * (int64)high << 32 | (uint32)low: the 64-bit words of an effect's messages.
 * A pointer passed in the low word (an object here) comes through as it is.
 */
 function joinInt64(high, low) {
 	if (low !== null && typeof low === "object") return low;
-	return (toInt$1(high) || 0) * 4294967296 + (toInt$1(low) >>> 0);
+	return (toInt(high) || 0) * 4294967296 + (toInt(low) >>> 0);
 }
 /** reinterpret_cast<const float*>(a pointer carried in an int): a vector3d reads as [x, y, z] */
 function floatView(value) {
@@ -285529,6 +286806,11 @@ function floatView(value) {
 		value.z
 	];
 	return value;
+}
+/** std::find_if over [first, last) of an array: the index found, or last */
+function findIf(array, first, last, predicate) {
+	for (let i = first; i < last; ++i) if (predicate(array[i])) return i;
+	return last;
 }
 /** memcpy between two values of the same shape */
 function memcpy(target, source) {
@@ -285568,13 +286850,13 @@ function formatString(format, ...args) {
 		switch (type) {
 			case "d":
 			case "u":
-				text = String(toInt$1(value));
+				text = String(toInt(value));
 				break;
 			case "x":
-				text = (toInt$1(value) >>> 0).toString(16);
+				text = (toInt(value) >>> 0).toString(16);
 				break;
 			case "X":
-				text = (toInt$1(value) >>> 0).toString(16).toUpperCase();
+				text = (toInt(value) >>> 0).toString(16).toUpperCase();
 				break;
 			case "f":
 				text = Number(value).toFixed(precision ? Number(precision) : 6);
@@ -285624,11 +286906,43 @@ function rand$3() {
 	_seed = Math.imul(_seed, 214013) + 2531011 >>> 0;
 	return _seed >>> 16 & 32767;
 }
+/**
+* For tests replaying a capture of the game: rand() returns what source gives
+* (the game's own draws), null for the CRT's sequence again
+*
+* @param {function(): number|null} source
+*/
+function setRandSource(source) {
+	_randSource = source;
+}
+/** srand, for tests */
+function srand(seed) {
+	_seed = seed >>> 0;
+}
+function ReplayInstance() {
+	return _replay;
+}
 function timeGetTime() {
 	return Date.now() >>> 0;
 }
+/** A function the converter could not translate: warn once */
+function unported(file, name, line, reason) {
+	_unportedCalls++;
+	const key = file + ":" + name;
+	if (!_unported.has(key)) {
+		_unported.add(key);
+		console.warn(`[RagEffect] ${name} (${file}:${line}) is not ported: ${reason}`);
+	}
+}
+/** @return {number} calls to unported functions so far (tests: does an effect reach one) */
+function unportedCalls() {
+	return _unportedCalls;
+}
 function ShowErrorDialog(message) {
 	console.error("[RagEffect]", message);
+}
+function setUpdateTick(frames) {
+	g_updateTick = frames;
 }
 function bindParticles(...pools) {
 	_particlePools = pools;
@@ -285654,9 +286968,9 @@ function FreeParticle(particle) {
 /** The client's random range: a tenth step between the two */
 function RandomRange(minimum, maximum) {
 	if (minimum === maximum) return minimum;
-	const low = toInt$1(Math.fround(minimum * 10));
+	const low = toInt(Math.fround(minimum * 10));
 	const value = rand$3();
-	const span = Math.abs(-low - toInt$1(Math.fround(maximum * -10))) + 1;
+	const span = Math.abs(-low - toInt(Math.fround(maximum * -10))) + 1;
 	return Math.fround((value % span + low) * Math.fround(.1));
 }
 /** FindRenderObject: an actor by id (0: none) */
@@ -285712,6 +287026,16 @@ function SkillIdName(skill) {
 /** Learned level of a skill from the bound engine hook (0 if unlearned or unbound) */
 function skillLevel(skillId) {
 	return _engine.skillLevel ? _engine.skillLevel(skillId) | 0 : 0;
+}
+/**
+* A call's arguments, given last to first: the client (MSVC) evaluates them right to left, which decides
+* which argument gets which rand() value (Face(ClampedRandom(7) + x, ClampedRandom(7) + z) draws z's first)
+*
+* @param {Array} values the arguments in reverse order
+* @return {Array} the arguments in order
+*/
+function argsRightToLeft(values) {
+	return values.reverse();
 }
 /**
 * Start loading a .str into the resource cache
@@ -285816,6 +287140,15 @@ function setView$1(modelView, projection, width, height) {
 		depthScale: projection[10],
 		depthOffset: projection[14]
 	});
+}
+/**
+* The camera's own yaw and pitch, when they are known apart from the view (the replay of a capture);
+* null reads them back from the view
+*
+* @param {Array<number>|null} angles [yaw, pitch] in degrees
+*/
+function setCameraAngles(angles) {
+	_cameraAngles = angles;
 }
 /**
 * The camera yaw, in degrees [0, 360), read from the view setView built. The
@@ -286259,7 +287592,7 @@ function CellCenterX(column) {
 function CellCenterZ(row) {
 	return Math.fround((row + .5) * 5);
 }
-var g_angleTables, g_sinTable, g_cosTable, g_identityMatrix, GetRadian, ClientSine, ClientCosine, f32$30, STRUCT_METHODS, STRUCT_INIT, SHARED_FIELDS, BYTE_SIZES, _prototypes, _constructors, _seed, _randSource, EMPTY_FRAME, EMPTY_ACTION, RenderObjectDefaults, g_updateTick, TT_EFFECT_ON_OFF, _engine, _particlePools, _classes, _functions, _standInPrototype, _resources, _pending$2, _missing, _resourceMgr, _viewport, _view$1, _cameraAngles, PROJECTION_SCALE, g_renderer, TextureHandle, _textureHandles, g_texMgr, MM_QUAKE$4, g_soundMgr, g_activeSkillEffects, _hotkeyScript, _hatEffectKey, g_cooldownOwner, _statusKeys, g_session, g_serviceOptions, _effectWindows, g_windowMgr, g_state, g_skillActionMgr, g_miniMapEffectMarkers, g_weatherEffect, g_effectMgr, _nobody, _cellRectangle, _scene, _inverseView, _camera, _gameMode, g_modeMgr, _planeCorners, _ez2strSource, _ez2strCount, _ez2strByName, _ez2strById, g_ez2strEffectMgr, g_cashEmotionMgr;
+var g_angleTables, g_sinTable, g_cosTable, g_radTable, g_identityMatrix, GetRadian, ClientSine, ClientCosine, f32$30, STRUCT_METHODS, STRUCT_INIT, SHARED_FIELDS, BYTE_SIZES, _prototypes, _constructors, CURSOR, _seed, _randSource, _replay, _unported, _unportedCalls, EMPTY_FRAME, EMPTY_ACTION, RenderObjectDefaults, g_updateTick, TT_EFFECT_ON_OFF, _engine, _particlePools, _classes, _functions, _standInPrototype, _resources, _pending$2, _missing, _resourceMgr, _viewport, _view$1, _cameraAngles, PROJECTION_SCALE, g_renderer, TextureHandle, _textureHandles, g_texMgr, MM_QUAKE$4, g_soundMgr, g_activeSkillEffects, _hotkeyScript, _hatEffectKey, g_cooldownOwner, _statusKeys, g_session, g_serviceOptions, _effectWindows, g_windowMgr, g_state, g_skillActionMgr, g_miniMapEffectMarkers, g_weatherEffect, g_effectMgr, _nobody, _cellRectangle, _scene, _inverseView, _camera, _gameMode, g_modeMgr, _planeCorners, _ez2strSource, _ez2strCount, _ez2strByName, _ez2strById, g_ez2strEffectMgr, g_cashEmotionMgr;
 var init_CppRuntime = __esmMin((() => {
 	init_ClientMath();
 	init_Structs_gen();
@@ -286275,6 +287608,7 @@ var init_CppRuntime = __esmMin((() => {
 	g_angleTables = angleTables;
 	g_sinTable = sinTable;
 	g_cosTable = cosTable;
+	g_radTable = radTable;
 	g_identityMatrix = new Float32Array([
 		1,
 		0,
@@ -286484,8 +287818,13 @@ Visible() {
 	_prototypes = /* @__PURE__ */ new Map();
 	/** @var {Map<string, function>} one constructor per struct, so instances share a shape */
 	_constructors = /* @__PURE__ */ new Map();
+	CURSOR = Symbol("cursor");
 	_seed = 1;
 	_randSource = null;
+	/** The client's replay: no replay plays in roBrowser (its animation scaling is 0) */
+	_replay = { elapsed: 0 };
+	_unported = /* @__PURE__ */ new Set();
+	_unportedCalls = 0;
 	/**
 	* Render object / actor members the effect code calls, other than the
 	* generated ones (the generated render object module, installed over these): sprites come
@@ -292564,8 +293903,8 @@ var init_ObjectGeometry = __esmMin((() => {
 			const vertices = primitive.vertices;
 			primitive.texture = texture;
 			if (quad.angle !== 0) {
-				const cosine = ClientCosine(toInt$1(quad.angle));
-				const sine = ClientSine(toInt$1(quad.angle));
+				const cosine = ClientCosine(toInt(quad.angle));
+				const sine = ClientSine(toInt(quad.angle));
 				const halfWidth = f$162(f$162(quad.right - quad.left) * .5);
 				const halfHeight = f$162(f$162(quad.bottom - quad.top) * .5);
 				const centerX = f$162(f$162(quad.left + halfWidth) + offsetX);
@@ -292707,9 +294046,9 @@ var init_ObjectGeometry = __esmMin((() => {
 			let relative = f$162(-gameMode.camera.camera.yaw - rot);
 			while (relative < 0) relative = f$162(relative + 360);
 			while (relative >= 360) relative = f$162(relative - 360);
-			if (flag === 0) return toInt$1(f$162(relative / 45));
+			if (flag === 0) return toInt(f$162(relative / 45));
 			if (relative < 22.5 || relative > 337.5) return 0;
-			return toInt$1((relative + 22.5) / 45);
+			return toInt((relative + 22.5) / 45);
 		},
 		/**
 		* How far (x, y, z) is, the ground distance first
@@ -292913,6 +294252,13 @@ var init_Afterimage = __esmMin((() => {
 */
 function registerRagEffect(id, Class) {
 	CLASSES.set(id, Class);
+}
+/**
+* @param {number} id EF_*
+* @return {Function|undefined} the class written for roBrowser that plays the id
+*/
+function registeredEffect(id) {
+	return CLASSES.get(id);
 }
 /**
 * new client effect for an id, of the class written for it; an id with none (EF_STATUS_STATE: roBrowser shows the status
@@ -293278,7 +294624,7 @@ var init_Effect = __esmMin((() => {
 				vertices[3]
 			];
 			setAniClipCorners(vertices, transform);
-			const frame = toInt$1(transform.aniframe);
+			const frame = toInt(transform.aniframe);
 			const texture = clip.Texture(frame < 0 ? 0 : frame);
 			const scaleU = f$161(texture.ImageWidth() / texture.TextureWidth());
 			const scaleV = f$161(texture.ImageHeight() / texture.TextureHeight());
@@ -293300,7 +294646,7 @@ var init_Effect = __esmMin((() => {
 					vertex.y = f$161(f$161(tlvertY - f$161(f$161(f$161(transform.y - 240) + turnedY) * scale)) + f$161(shake + shake));
 				} else vertex.y = f$161(f$161(f$161(f$161(transform.y - 240) + turnedY) * scale) + tlvertY);
 			}
-			const color = toUint32((((toInt$1(transform.crA) << 8) + toUint8(toInt$1(transform.crR)) << 8) + toUint8(toInt$1(transform.crG)) << 8) + toUint8(toInt$1(transform.crB)));
+			const color = toUint32((((toInt(transform.crA) << 8) + toUint8(toInt(transform.crR)) << 8) + toUint8(toInt(transform.crG)) << 8) + toUint8(toInt(transform.crB)));
 			for (const vertex of corners) {
 				vertex.diffuse = color;
 				vertex.specular = 0xffffffff;
@@ -293481,7 +294827,7 @@ var init_Primitive = __esmMin((() => {
 		/** InitSegment: every trail record where it is now, as it is now */
 		InitSegment() {
 			const state = this.state;
-			const alpha = toInt$1(state.alpha);
+			const alpha = toInt(state.alpha);
 			const color = toUint8(state.blue) + (toUint8(state.green) + (toUint8(state.red) + (toUint32(alpha) << 8 >>> 0) >>> 0 << 8 >>> 0) >>> 0 << 8 >>> 0) >>> 0;
 			for (let index = 0; index < state.numSegment; ++index) {
 				const record = state.records[index];
@@ -293620,10 +294966,10 @@ var init_ActorMark = __esmMin((() => {
 			const alpha = f$159(this.alphaSpeed + this.alpha);
 			this.alpha = Math.min(ALPHA$7, Math.max(0, alpha));
 			const rgb = toUint8(this.red) << 16 | toUint8(this.green) << 8 | toUint8(this.blue);
-			this.argb = (toInt$1(this.alpha) << 24 | rgb) >>> 0;
+			this.argb = (toInt(this.alpha) << 24 | rgb) >>> 0;
 			this.matrix.MakeZRotation(GetRadian(ROLL));
 			this.matrix.AppendXRotation(GetRadian(0));
-			this.matrix.AppendYRotation(GetRadian(toInt$1(this.longitude)));
+			this.matrix.AppendYRotation(GetRadian(toInt(this.longitude)));
 			++this.ticks;
 			this.state.stateCnt = this.ticks;
 			return this.ticks <= LIFE$4;
@@ -293988,9 +295334,9 @@ var init_MapStrEffect = __esmMin((() => {
 					if (quad.aniframe >= textures) quad.aniframe = f$158(textures - 1);
 					break;
 				case TEXTURE_PING_PONG: {
-					let frame = toInt$1(f$158(quad.aniframe + f$158(delta.anidelta * elapsed)));
+					let frame = toInt(f$158(quad.aniframe + f$158(delta.anidelta * elapsed)));
 					const last = textures - 1;
-					const turns = toInt$1(frame / last);
+					const turns = toInt(frame / last);
 					frame = turns & 1 ? last - (frame - Math.imul(turns, last)) : frame - Math.imul(turns, last);
 					quad.aniframe = frame;
 					break;
@@ -293998,7 +295344,7 @@ var init_MapStrEffect = __esmMin((() => {
 				case TEXTURE_WRAP: {
 					const frame = quad.aniframe = f$158(quad.aniframe + delta.anidelta);
 					if (quad.aniframe >= textures) {
-						wraps.count = toInt$1(f$158(frame / textures));
+						wraps.count = toInt(f$158(frame / textures));
 						quad.aniframe = f$158(frame - f$158(wraps.count * textures));
 					}
 					break;
@@ -294007,7 +295353,7 @@ var init_MapStrEffect = __esmMin((() => {
 					let frame = quad.aniframe = f$158(quad.aniframe - delta.anidelta);
 					if (frame < 0) {
 						frame = f$158(frame - f$158(wraps.count * textures));
-						wraps.count = toInt$1(f$158(frame / textures));
+						wraps.count = toInt(f$158(frame / textures));
 						if (frame < 0) frame = f$158(frame + textures);
 						quad.aniframe = frame;
 					}
@@ -294032,7 +295378,7 @@ var init_MapStrEffect = __esmMin((() => {
 			const primitive = g_renderer.primitives.AcquireLocal();
 			const vertices = primitive.vertices;
 			setCorners(vertices, quad);
-			const frame = toInt$1(quad.aniframe);
+			const frame = toInt(quad.aniframe);
 			const texture = clip.Texture(frame < 0 ? 0 : frame);
 			const scaleU = f$158(texture.ImageWidth() / texture.TextureWidth());
 			const scaleV = f$158(texture.ImageHeight() / texture.TextureHeight());
@@ -294055,10 +295401,10 @@ var init_MapStrEffect = __esmMin((() => {
 					vertex.y = f$158(f$158(tlvertY - f$158(f$158(centerY + turnedY) * scale)) + f$158(shake + shake));
 				} else vertex.y = f$158(f$158(f$158(centerY + turnedY) * scale) + tlvertY);
 			}
-			const red = toUint8(toInt$1(quad.crR));
-			const green = toUint8(toInt$1(quad.crG));
-			const blue = toUint8(toInt$1(quad.crB));
-			const color = (((toInt$1(quad.crA) << 8) + red << 8) + green << 8) + blue >>> 0;
+			const red = toUint8(toInt(quad.crR));
+			const green = toUint8(toInt(quad.crG));
+			const blue = toUint8(toInt(quad.crB));
+			const color = (((toInt(quad.crA) << 8) + red << 8) + green << 8) + blue >>> 0;
 			for (const vertex of vertices) {
 				vertex.diffuse = color;
 				vertex.specular = 0xffffffff;
@@ -294134,7 +295480,7 @@ var init_StatusChange$1 = __esmMin((() => {
 			if (state.stateCnt === this.fadeOutCnt) this.alphaSpeed = f$157(-f$157(this.alpha / (state.duration - state.stateCnt)) * 1);
 			this.alpha = Math.min(this.maxAlpha, Math.max(0, f$157(this.alphaSpeed + this.alpha)));
 			const [red, green, blue] = this.color;
-			this.argb = (((toInt$1(this.alpha) << 8) + red << 8) + green << 8 >>> 0) + blue >>> 0;
+			this.argb = (((toInt(this.alpha) << 8) + red << 8) + green << 8 >>> 0) + blue >>> 0;
 		}
 		/** the client submits its triangles without blends of their own */
 		triangle(vertices) {
@@ -294210,8 +295556,8 @@ var init_StatusChange$1 = __esmMin((() => {
 			const [width, height] = [this.width, this.height];
 			const foot = this.anchored ? 0 : height;
 			const head = this.anchored ? f$157(-height + -height) : -height;
-			const sine = ClientSine(toInt$1(this.roll));
-			const cosine = ClientCosine(toInt$1(this.roll));
+			const sine = ClientSine(toInt(this.roll));
+			const cosine = ClientCosine(toInt(this.roll));
 			const left = f$157(-width * cosine);
 			const top = f$157(-width * sine);
 			const corner = (cornerX, cornerY, u, v) => {
@@ -294625,7 +295971,7 @@ var init_SkillAura = __esmMin((() => {
 			const sum = f$156(this.fade + this.alpha);
 			this.alpha = Math.min(OPAQUE, Math.max(0, sum));
 			const [red, green, blue] = this.color;
-			this.argb = ((((toInt$1(this.alpha) * 256 >>> 0) + red) * 256 >>> 0) + green) * 256 + blue;
+			this.argb = ((((toInt(this.alpha) * 256 >>> 0) + red) * 256 >>> 0) + green) * 256 + blue;
 			this.argb >>>= 0;
 		}
 		draw() {
@@ -294861,7 +296207,7 @@ var init_RisingFan = __esmMin((() => {
 			for (let layer = 9; layer >= 0; layer--) {
 				const radius = f$155((9 - layer) * fan.spread + this.radius);
 				const corners = fan.corners.map((angle) => vec3$3(f$155(radius * cosine$95(angle)), 0, f$155(sine$90(angle) * radius)));
-				const alpha = toInt$1(this.alphas[layer]);
+				const alpha = toInt(this.alphas[layer]);
 				const larger = corners.map((corner) => vec3$3(f$155(corner.x * f$155(1.1)), 0, f$155(corner.z * f$155(1.1))));
 				if (alpha > 0) {
 					this.quad(corners, alpha, [
@@ -295345,7 +296691,7 @@ var init_TetraVortex = __esmMin((() => {
 							0
 						]
 					];
-					quad$2(this, corners, position, toInt$1(wall.alpha / 5), [
+					quad$2(this, corners, position, toInt(wall.alpha / 5), [
 						255,
 						10,
 						10
@@ -295437,7 +296783,7 @@ function random$71(range) {
 }
 /** the way a character faces, as a band's longitude */
 function facing$1(actor) {
-	return toInt$1(f$153(180 - actor.render.angle));
+	return toInt(f$153(180 - actor.render.angle));
 }
 /** per id, what the effect does at a tick: the bands it launches and its sounds */
 /** the Fire Pillar's rings: three bands one in another, turning */
@@ -295552,8 +296898,8 @@ var init_Cylinder = __esmMin((() => {
 			this.texture = g_texMgr.Load(texture, 0, 0, 1, 0);
 			this.state.duration = duration;
 			Object.assign(this, fields);
-			this.turn.MakeXRotation(GetRadian(toInt$1(this.latitude)));
-			this.turn.AppendYRotation(GetRadian(toInt$1(this.longitude[0])));
+			this.turn.MakeXRotation(GetRadian(toInt(this.latitude)));
+			this.turn.AppendYRotation(GetRadian(toInt(this.longitude[0])));
 			const pieces = Math.ceil(360 / this.arc) + 1;
 			this.triangles = Array.from({ length: pieces * 2 }, () => makeStruct("RenderTriangle"));
 		}
@@ -295572,8 +296918,8 @@ var init_Cylinder = __esmMin((() => {
 			grow(this.inner);
 			this.longitude[1] = f$153(this.longitude[1] + (this.longitude[2] || 0));
 			this.longitude[0] = f$153(this.longitude[0] + this.longitude[1]);
-			this.turn.MakeXRotation(GetRadian(toInt$1(this.latitude)));
-			this.turn.AppendYRotation(GetRadian(toInt$1(this.longitude[0])));
+			this.turn.MakeXRotation(GetRadian(toInt(this.latitude)));
+			this.turn.AppendYRotation(GetRadian(toInt(this.longitude[0])));
 			const step = transform$6(vec3$3(0, -this.rise[0], 0), this.turn.values);
 			this.moved = vec3$3(f$153(this.moved.x + step.x), f$153(this.moved.y + step.y), f$153(this.moved.z + step.z));
 			const at = this.render.position;
@@ -295617,8 +296963,8 @@ var init_Cylinder = __esmMin((() => {
 			let u = 0;
 			const last = f$153(360 - this.arc);
 			for (let angle = 0; angle <= last; angle = f$153(angle + this.arc)) {
-				const next = toInt$1(f$153(angle + this.arc));
-				const from = toInt$1(angle);
+				const next = toInt(f$153(angle + this.arc));
+				const from = toInt(angle);
 				const edge = (size, degrees, y) => point(vec3$3(f$153(size * g_angleTables[1508 + degrees]), y, f$153(size * g_angleTables[786 + degrees])));
 				const top = [edge(inner, from, 0), edge(inner, next, 0)];
 				const bottom = [edge(outer, from, -height), edge(outer, next, -height)];
@@ -295700,7 +297046,7 @@ var init_Cylinder = __esmMin((() => {
 					0
 				],
 				alpha: 240,
-				fadeOutCnt: duration - toInt$1(duration / (first ? 10 : 2))
+				fadeOutCnt: duration - toInt(duration / (first ? 10 : 2))
 			});
 		}],
 		[EF.EF_TELEPORTATION, (effect, tick) => {
@@ -295793,7 +297139,7 @@ var init_Cylinder = __esmMin((() => {
 				duration: 12,
 				longitude: [facing$1(effect.state.parent), 0],
 				latitude: -90,
-				lift: vec3$3(toInt$1((across + 1) / 4), toInt$1((up + 1) / 2) - 11, 0),
+				lift: vec3$3(toInt((across + 1) / 4), toInt((up + 1) / 2) - 11, 0),
 				rise: [f$153(.4), f$153(-f$153(f$153(.4) / 12) * .5)],
 				outer: [
 					7,
@@ -295880,7 +297226,7 @@ function portalRing(effect) {
 /** Bowling Bash: two cones thrown the way the character faces, and a ring on the ground */
 function bowlingBash(effect, tick) {
 	if (tick !== 0 && tick !== 5) return;
-	const facing = toInt$1(f$152(180 - effect.state.parent.render.angle));
+	const facing = toInt(f$152(180 - effect.state.parent.render.angle));
 	const duration = 20 - tick;
 	effect.band({
 		texture: "effect\\ring_blue.tga",
@@ -295902,7 +297248,7 @@ function bowlingBash(effect, tick) {
 			0
 		],
 		alpha: 240 - 7 * tick,
-		fadeOutCnt: duration - toInt$1(duration / 2)
+		fadeOutCnt: duration - toInt(duration / 2)
 	});
 	if (tick === 0) effect.ripple({
 		texture: "effect\\ring_yellow.tga",
@@ -295971,7 +297317,7 @@ var init_Ripple = __esmMin((() => {
 			this.state.duration = duration;
 			this.state.renderFlag = renderFlag;
 			Object.assign(this, fields);
-			this.turn.MakeXRotation(GetRadian(toInt$1(this.latitude)));
+			this.turn.MakeXRotation(GetRadian(toInt(this.latitude)));
 			this.turn.AppendYRotation(GetRadian(0));
 			const pieces = Math.floor(f$152(360 - this.arc) / this.arc) + 1;
 			this.triangles = Array.from({ length: pieces * 2 }, () => makeStruct("RenderTriangle"));
@@ -296025,7 +297371,7 @@ var init_Ripple = __esmMin((() => {
 			const last = f$152(360 - this.arc);
 			for (let angle = 0; angle <= last; angle = f$152(angle + this.arc)) {
 				const across = f$152(u + .25);
-				const [from, to] = [toInt$1(angle), toInt$1(f$152(angle + this.arc))];
+				const [from, to] = [toInt(angle), toInt(f$152(angle + this.arc))];
 				const edges = [
 					point(inner, from),
 					point(inner, to),
@@ -296154,7 +297500,7 @@ function channel(value, cycles, wraps) {
 *   nothing to 180 over 6 ticks (else at 180), fadeOver: the ticks they fade out over at their end }
 */
 function raiseWalls(effect, { texture, across: [square, along], height, lasts, fadesIn, fadeOver }) {
-	let angle = toInt$1(f$151(180 - effect.state.parent.render.angle));
+	let angle = toInt(f$151(180 - effect.state.parent.render.angle));
 	if (angle < 0) angle += 360;
 	const facing = new Matrix();
 	facing.MakeYRotation(GetRadian(angle));
@@ -296259,7 +297605,7 @@ var init_TextureSheet = __esmMin((() => {
 			this.Face(target.x, target.z);
 			this.longitude = -this.render.angle;
 			this.speed = -f$151(this.CalcDist$2(target.x, target.z) / this.state.duration);
-			this.state.transform.MakeYRotation(GetRadian(toInt$1(this.longitude)));
+			this.state.transform.MakeYRotation(GetRadian(toInt(this.longitude)));
 		}
 		/** @param {string[]} names its pictures */
 		show(names) {
@@ -296326,12 +297672,12 @@ var init_TextureSheet = __esmMin((() => {
 				this.longitude = f$151(camera.yaw + 90);
 				this.roll = camera.pitch;
 				matrix.MakeXRotation(GetRadian(0));
-				matrix.AppendZRotation(GetRadian(toInt$1(this.roll)));
+				matrix.AppendZRotation(GetRadian(toInt(this.roll)));
 			} else {
-				matrix.MakeZRotation(GetRadian(toInt$1(this.roll)));
+				matrix.MakeZRotation(GetRadian(toInt(this.roll)));
 				matrix.AppendXRotation(GetRadian(0));
 			}
-			matrix.AppendYRotation(GetRadian(toInt$1(this.longitude)));
+			matrix.AppendYRotation(GetRadian(toInt(this.longitude)));
 		}
 		/** the lock-on ring's colours step every so many ticks once one is at 254; the others' every tick */
 		recolor() {
@@ -296364,7 +297710,7 @@ var init_TextureSheet = __esmMin((() => {
 			if (tick === this.fadeAt) this.alphaSpeed = -f$151(this.alpha / (this.state.duration - tick));
 			this.alpha = Math.min(this.maxAlpha, Math.max(0, f$151(this.alphaSpeed + this.alpha)));
 			const [red, green, blue] = this.rgb.map(toUint8);
-			this.argb = ((((toInt$1(this.alpha) * 256 >>> 0) + red) * 256 >>> 0) + green) * 256 + blue;
+			this.argb = ((((toInt(this.alpha) * 256 >>> 0) + red) * 256 >>> 0) + green) * 256 + blue;
 			this.argb >>>= 0;
 		}
 		draw() {
@@ -296522,7 +297868,7 @@ var init_TextureSheet = __esmMin((() => {
 				const sheet = this.sheet();
 				sheet.pattern = 2;
 				sheet.state.duration = 130;
-				const edge = turned(toInt$1(f$151(angle + 22.5)), f$151(12.2));
+				const edge = turned(toInt(f$151(angle + 22.5)), f$151(12.2));
 				sheet.offset = vec3$3(edge.x, f$151(edge.y - 2), edge.z);
 				sheet.alpha = 120;
 				sheet.width = 5;
@@ -296532,7 +297878,7 @@ var init_TextureSheet = __esmMin((() => {
 			for (let angle = 0; tick % 10 === 0 && angle < 360; angle += 45) {
 				const sheet = this.sheet();
 				sheet.state.duration = 30;
-				sheet.offset = turned(toInt$1(f$151(angle + 22.5)), f$151(13.8));
+				sheet.offset = turned(toInt(f$151(angle + 22.5)), f$151(13.8));
 				sheet.alpha = 100;
 				sheet.fadeAt = 0;
 				sheet.width = f$151(5.5);
@@ -296803,8 +298149,8 @@ var init_Spike = __esmMin((() => {
 		* @param {number} longitude
 		*/
 		tilt(latitude, longitude) {
-			this.state.transform.MakeXRotation(GetRadian(toInt$1(latitude)));
-			this.state.transform.AppendYRotation(GetRadian(toInt$1(longitude)));
+			this.state.transform.MakeXRotation(GetRadian(toInt(latitude)));
+			this.state.transform.AppendYRotation(GetRadian(toInt(longitude)));
 			this.state.rotTransform = new Matrix();
 			this.state.rotTransform.values.set(this.state.transform.values);
 		}
@@ -296856,7 +298202,7 @@ var init_Spike = __esmMin((() => {
 			}
 			if (tick === this.fadeAt) this.alphaSpeed = -f$150(this.alpha / (this.state.duration - tick));
 			this.alpha = Math.min(254, Math.max(0, f$150(this.alphaSpeed + this.alpha)));
-			this.argb = (toInt$1(this.alpha) * 16777216 >>> 0) + 0xffffff;
+			this.argb = (toInt(this.alpha) * 16777216 >>> 0) + 0xffffff;
 		}
 		draw() {
 			if (!g_session.IsEffectRenderEnabled() || !this.IsPartyVisible()) return;
@@ -296939,7 +298285,7 @@ var init_Spike = __esmMin((() => {
 			if (state.stateCnt === 0) {
 				this.Face(state.deltaPos.x, state.deltaPos.z);
 				const rotation = new Matrix();
-				rotation.MakeYRotation(GetRadian(toInt$1(-this.render.angle)));
+				rotation.MakeYRotation(GetRadian(toInt(-this.render.angle)));
 				const back = transform$3(vec3$3(0, 0, 5), rotation.values);
 				state.deltaPos3.x = f$150(state.deltaPos3.x - back.x);
 				state.deltaPos3.y = f$150(state.deltaPos3.y - back.y);
@@ -297064,7 +298410,7 @@ var init_Spike = __esmMin((() => {
 				this.sound("effect\\EF_FrostDiver.wav");
 				this.Face(state.deltaPos.x, state.deltaPos.z);
 				const rotation = new Matrix();
-				rotation.MakeYRotation(GetRadian(toInt$1(-this.render.angle)));
+				rotation.MakeYRotation(GetRadian(toInt(-this.render.angle)));
 				const step = transform$3(vec3$3(0, 0, 2), rotation.values);
 				state.deltaPos2.x = step.x;
 				state.deltaPos2.y = step.y;
@@ -297590,8 +298936,8 @@ var init_Body = __esmMin((() => {
 			at.x = actor.render.position.x;
 			at.y = actor.render.position.y;
 			at.z = actor.render.position.z;
-			at.x = f$149(at.x - f$149(ClientSine(toInt$1(actor.render.angle)) * 5));
-			at.z = f$149(at.z + f$149(ClientCosine(toInt$1(actor.render.angle)) * 5));
+			at.x = f$149(at.x - f$149(ClientSine(toInt(actor.render.angle)) * 5));
+			at.z = f$149(at.z + f$149(ClientCosine(toInt(actor.render.angle)) * 5));
 			shadow.SetColor(100, 192, 192, 192);
 			worldObjects().push(shadow);
 		}],
@@ -297794,7 +299140,7 @@ var init_LevelSlash = __esmMin((() => {
 					const far = [f$148(x * reach), f$148(z * reach)];
 					const nearTop = -f$148(one.height * (middle ? f$148(.2) : f$148(.1)));
 					const farTop = middle ? -one.height : -f$148(one.height * f$148(.4));
-					const alpha = toInt16(middle ? one.alpha : toInt$1(one.alpha / 3));
+					const alpha = toInt16(middle ? one.alpha : toInt(one.alpha / 3));
 					this.quad([
 						point(near[0], 0, near[1]),
 						point(far[0], 0, far[1]),
@@ -297971,7 +299317,7 @@ var init_Endure = __esmMin((() => {
 			this.settlesAt = toUint32(s.duration - 35) | 0;
 			this.widthAccel = f$147(5 / this.settlesAt);
 			this.heightAccel = f$147(5 / this.settlesAt);
-			this.fadeIn(s.duration - toInt$1(s.duration / 3));
+			this.fadeIn(s.duration - toInt(s.duration / 3));
 		}
 		/**
 		* a streak racing in from a random direction
@@ -297987,7 +299333,7 @@ var init_Endure = __esmMin((() => {
 			this.accel = -f$147(this.speed / s.duration);
 			this.width = f$147((random$68(100) + 60) / 100);
 			this.height = random$68(20) + 30;
-			this.fadeIn(s.duration - toInt$1(s.duration / 3));
+			this.fadeIn(s.duration - toInt(s.duration / 3));
 			const radius = random$68(40) + 100;
 			this.start.x = f$147(ClientSine(heading) * radius);
 			this.start.y = f$147(f$147(ClientCosine(heading) * -radius) - 20);
@@ -298018,8 +299364,8 @@ var init_Endure = __esmMin((() => {
 			this.roll = f$147(this.rollSpeed + this.roll);
 			this.width = f$147(this.widthSpeed + this.width);
 			this.height = f$147(this.heightSpeed + this.height);
-			this.moved.x = f$147(f$147(ClientSine(toInt$1(this.heading)) * this.speed) + this.moved.x);
-			this.moved.y = f$147(this.moved.y - f$147(ClientCosine(toInt$1(this.heading)) * this.speed));
+			this.moved.x = f$147(f$147(ClientSine(toInt(this.heading)) * this.speed) + this.moved.x);
+			this.moved.y = f$147(this.moved.y - f$147(ClientCosine(toInt(this.heading)) * this.speed));
 			at.x = f$147(this.moved.x + at.x);
 			at.y = f$147(this.moved.y + at.y);
 			if (this.wanders && this.state.stateCnt % (this.chCnt | 0) === 0) {
@@ -298186,8 +299532,8 @@ var init_ScreenHit = __esmMin((() => {
 			this.heightSpeed = 1.5;
 			this.heightAccel = .25;
 			const spread = random$67(5);
-			this.start.x = f$146(ClientSine(toInt$1(degree)) * spread);
-			this.start.y = f$146(f$146(ClientCosine(toInt$1(degree)) * -spread) - 20);
+			this.start.x = f$146(ClientSine(toInt(degree)) * spread);
+			this.start.y = f$146(f$146(ClientCosine(toInt(degree)) * -spread) - 20);
 			if (pale) this.color = [
 				120,
 				120,
@@ -298215,7 +299561,7 @@ var init_ScreenHit = __esmMin((() => {
 			this.widthSpeed = -f$146(this.width / s.duration);
 			this.heightSpeed = size.growth;
 			this.heightAccel = .5;
-			this.fadeOutCnt = s.duration - toInt$1(s.duration / 2);
+			this.fadeOutCnt = s.duration - toInt(s.duration / 2);
 		}
 		/**
 		* one of Napalm Beat's fragments: an explosion played once through somewhere round the character
@@ -298233,7 +299579,7 @@ var init_ScreenHit = __esmMin((() => {
 			this.height = size;
 			this.alpha = 0;
 			this.alphaSpeed = f$146(this.maxAlpha / 10);
-			this.fadeOutCnt = s.duration - toInt$1(s.duration / 3);
+			this.fadeOutCnt = s.duration - toInt(s.duration / 3);
 			this.animSpeed = 2;
 			this.textures = textures;
 			this.texture = textures[0];
@@ -298256,7 +299602,7 @@ var init_ScreenHit = __esmMin((() => {
 			this.start.y = random$67(50) - 240;
 			this.chCnt = toUint32(random$67(10) + 10);
 			this.alpha = 128;
-			this.fadeOutCnt = s.duration - toInt$1(s.duration / 3);
+			this.fadeOutCnt = s.duration - toInt(s.duration / 3);
 		}
 	};
 	/** the master: keeps the character's place on the screen, setting its pictures off on its first tick */
@@ -299672,7 +301018,7 @@ var init_CastRing$1 = __esmMin((() => {
 			ring.process += 1;
 			const process = ring.process;
 			const portal = ring.kind === 2;
-			if (index === 0 && ring.kind === 33) this.heartTurn = toInt16(360 - toInt$1(g_modeMgr.GetGameMode().camera.camera.yaw));
+			if (index === 0 && ring.kind === 33) this.heartTurn = toInt16(360 - toInt(g_modeMgr.GetGameMode().camera.camera.yaw));
 			const turn = {
 				1: index + 8,
 				2: index < 2 ? index + 4 : index + 2
@@ -299975,7 +301321,7 @@ var init_CastRing$1 = __esmMin((() => {
 		/** a band's panels, edge to edge round it (a swirl's are drawn another way) */
 		drawBand(ring, out) {
 			const pieces = this.low ? 10 : 20;
-			const step = toInt$1(ring.fullDisplayAngle / pieces);
+			const step = toInt(ring.fullDisplayAngle / pieces);
 			const distance = this.motion === SWIRL ? f$144(sine$86(ring.rotStart) + ring.distance) : ring.distance;
 			const low = this.motion === ARC$2 || this.motion === SLOW$1;
 			const sink = ring.maxHeight === SUNK ? 2 : 0;
@@ -300014,7 +301360,7 @@ var init_CastRing$1 = __esmMin((() => {
 		* own way (CROSS_LEANS), the wall moved by its offset
 		*/
 		drawWall(ring, out) {
-			const step = toInt$1(ring.fullDisplayAngle / 9);
+			const step = toInt(ring.fullDisplayAngle / 9);
 			const [x, z] = ring.shift;
 			const fixedPaint = this.paint(this.tint);
 			let order = 0;
@@ -300063,7 +301409,7 @@ var init_CastRing$1 = __esmMin((() => {
 			}
 			const kind = ring.alphaT;
 			const frames = this.textures.length;
-			const texture = this.textures[kind === 10 ? toInt$1(ring.process / 3) % frames : ring.process % frames];
+			const texture = this.textures[kind === 10 ? toInt(ring.process / 3) % frames : ring.process % frames];
 			if (kind !== 10) this.panel(part, ring.alphaB, from, to, this.paint(0), texture, out);
 			const [tint, times] = SWIRL_GLOWS.get(kind);
 			const brighter = times === OPTION ? g_serviceOptions.Get(229) ? 1 : 2 : times;
@@ -300968,7 +302314,7 @@ var init_StormKick = __esmMin((() => {
 					return vec3$3(f$143(radius * cosine$90(at)), quarter < 2 ? f$143(y - 1) : y, f$143(radius * sine$85(at)));
 				});
 				for (const [divisor, color, blend] of this.kind.draws) {
-					const alpha = divisor === 1 ? this.alpha : toInt$1(this.alpha / divisor);
+					const alpha = divisor === 1 ? this.alpha : toInt(this.alpha / divisor);
 					quad$1(this, [
 						[
 							one,
@@ -301075,7 +302421,7 @@ var init_StormKick = __esmMin((() => {
 				255
 			];
 			for (const arc of this.arcs) {
-				const step = toInt$1(arc.open / 21);
+				const step = toInt(arc.open / 21);
 				const outX = f$143(cosine$90(arc.rise) * arc.length);
 				const up = f$143(sine$85(arc.rise) * arc.length);
 				let last = null;
@@ -301539,7 +302885,7 @@ var init_RisingOrbs = __esmMin((() => {
 				const two = this.kind.mirrored ? _corners$1[0] : _corners$1[1];
 				const three = this.kind.mirrored ? _corners$1[3] : _corners$1[2];
 				const four = this.kind.mirrored ? _corners$1[2] : _corners$1[3];
-				const alpha = this.kind.half ? toInt$1(bubble.alpha / 2) : bubble.alpha;
+				const alpha = this.kind.half ? toInt(bubble.alpha / 2) : bubble.alpha;
 				this.quad(one, two, three, four, alpha, this.textures[bubble.flash], _out$1);
 			}
 		}
@@ -301724,7 +303070,7 @@ var init_GlowColumn = __esmMin((() => {
 				255,
 				205
 			], 2, out);
-			const breathing = f$141(f$141(f$141(REACH$3 * sine$83(toInt$1(this.beat))) * f$141(.05)) + REACH$3);
+			const breathing = f$141(f$141(f$141(REACH$3 * sine$83(toInt(this.beat))) * f$141(.05)) + REACH$3);
 			const [first, second, third, fourth] = this.square(breathing);
 			teiRect(this, [
 				second,
@@ -302395,7 +303741,7 @@ function facingAction(facing, master) {
 	const at = master.render.position;
 	const from = master.state.deltaPos;
 	const angle = heading$13(f$138(at.x - from.x), f$138(at.z - from.z));
-	let turned = toInt16(toInt16(toInt$1(g_modeMgr.GetGameMode().camera.camera.yaw) + angle) % 360);
+	let turned = toInt16(toInt16(toInt(g_modeMgr.GetGameMode().camera.camera.yaw) + angle) % 360);
 	if (turned < 0) turned = toInt16(turned + 360);
 	if (turned >= 180 && turned < 270) return facing[2];
 	if (turned >= 90 && turned < 180) return facing[1];
@@ -303188,7 +304534,7 @@ var init_SpriteEffect = __esmMin((() => {
 		colorOf(alpha) {
 			const s = this.state;
 			const rgb = (toUint8(s.red) << 16) + (toUint8(s.green) << 8) + toUint8(s.blue);
-			return (toUint32(toInt$1(alpha)) << 24 >>> 0) + rgb;
+			return (toUint32(toInt(alpha)) << 24 >>> 0) + rgb;
 		}
 		/** one tick: false once over */
 		onProcess() {
@@ -303485,7 +304831,7 @@ function ring$1(texture, duration, outer, inner, length) {
 	return {
 		texture,
 		duration,
-		fadeOutCnt: duration - toInt$1(duration / 2),
+		fadeOutCnt: duration - toInt(duration / 2),
 		outer,
 		inner,
 		height: [
@@ -303624,8 +304970,8 @@ var init_MeleeHit = __esmMin((() => {
 		aim(heading, pitch, out) {
 			const s = this.state;
 			this.heading = heading;
-			s.transform.MakeYRotation(GetRadian(toInt$1(heading)));
-			s.transform.AppendXRotation(GetRadian(toInt$1(pitch)));
+			s.transform.MakeYRotation(GetRadian(toInt(heading)));
+			s.transform.AppendXRotation(GetRadian(toInt(pitch)));
 			const at = forward$1(out, s.transform.values);
 			this.offset = vec3$3(f$136(at.x + 0), f$136(at.y - 10), f$136(at.z + 0));
 		}
@@ -303648,7 +304994,7 @@ var init_MeleeHit = __esmMin((() => {
 			this.slowing = f$136(-f$136(speed / duration) / braking);
 			this.falls = lift !== null;
 			if (this.falls) {
-				s.transform.MakeYRotation(GetRadian(toInt$1(this.heading)));
+				s.transform.MakeYRotation(GetRadian(toInt(this.heading)));
 				this.lift = lift;
 				this.pull = -f$136(f$136(lift / duration) * falling);
 			}
@@ -303697,7 +305043,7 @@ var init_MeleeHit = __esmMin((() => {
 		}
 		/** 0xAARRGGBB */
 		colorOf(alpha) {
-			return (toUint32(toInt$1(alpha)) << 24 >>> 0) + this.rgb;
+			return (toUint32(toInt(alpha)) << 24 >>> 0) + this.rgb;
 		}
 		onProcess() {
 			const s = this.state;
@@ -303823,7 +305169,7 @@ var init_MeleeHit = __esmMin((() => {
 				const player = g_modeMgr.GetGameMode().scene.player.render.position;
 				g_soundMgr.PlayWave(sound, f$136(at.x - player.x), 0, f$136(at.z - player.z), 250, 40, 1, 0);
 			}
-			const facing = toInt$1(f$136(180 - actor.render.angle));
+			const facing = toInt(f$136(180 - actor.render.angle));
 			for (const { texture, duration, fadeOutCnt, outer, inner, height } of every ? cones(tick) : cones) {
 				const band = this.LaunchEffectPrim(PP.PP_3DCYLINDER, vec3$3(0, 0, 0), Band$1);
 				this.state.currentPrimitive = band;
@@ -303866,7 +305212,7 @@ function random$60(range) {
 }
 /** over its last third */
 function lastThird(duration) {
-	return duration - toInt$1(duration / 3);
+	return duration - toInt(duration / 3);
 }
 /**
 * Mammonite's coins, at a tick of its effect (StrEffect's body)
@@ -303945,7 +305291,7 @@ var init_Scatter = __esmMin((() => {
 // src/Renderer/Effects/Rag/SplineParticle.js
 /** 0xAARRGGBB */
 function argb(alpha, [red, green, blue]) {
-	return (toUint32(toInt$1(alpha)) << 24 >>> 0) + (toUint8(red) << 16) + (toUint8(green) << 8) + toUint8(blue);
+	return (toUint32(toInt(alpha)) << 24 >>> 0) + (toUint8(red) << 16) + (toUint8(green) << 8) + toUint8(blue);
 }
 var f$134, SplineParticle;
 var init_SplineParticle = __esmMin((() => {
@@ -304010,7 +305356,7 @@ var init_SplineParticle = __esmMin((() => {
 			const liftSlowing = -f$134(curl / s.duration);
 			this.liftSlowing = f$134(liftSlowing + liftSlowing);
 			this.roll = roll;
-			this.turn.MakeYRotation(GetRadian(toInt$1(-this.render.angle)));
+			this.turn.MakeYRotation(GetRadian(toInt(-this.render.angle)));
 			const ahead = transform$6(vec3$3(0, 0, 1), this.turn.values);
 			this.axis = [
 				ahead.x,
@@ -304048,7 +305394,7 @@ var init_SplineParticle = __esmMin((() => {
 			this.fall = f$134(this.fall + this.slowing);
 			const step = transform$6(vec3$3(0, 0, f$134(this.speed - this.fall)), this.turn.values);
 			const roll = new Matrix();
-			roll.MakeTransform(this.axis, GetRadian(toInt$1(this.roll)));
+			roll.MakeTransform(this.axis, GetRadian(toInt(this.roll)));
 			const lifted = transform$6(vec3$3(0, this.lift, 0), roll.values);
 			this.drift = vec3$3(f$134(this.drift.x - step.x), f$134(this.drift.y - step.y), f$134(this.drift.z - step.z));
 			const at = this.render.position;
@@ -304179,7 +305525,7 @@ function rising(effect, sprite, duration) {
 		rise: [rise, f$133(-f$133(rise / duration) / 1.5)],
 		from: [0, 3],
 		size: f$133(.55),
-		fadeOutCnt: duration - toInt$1(duration / 3)
+		fadeOutCnt: duration - toInt(duration / 3)
 	});
 }
 /** a pale blue pillar, in three bands each taller and fainter outside (EF_EXIT's and EF_HEALSP's) */
@@ -304292,7 +305638,7 @@ var init_OrbitParticle = __esmMin((() => {
 			Object.assign(this, fields);
 			if (from) {
 				const turn = new Matrix();
-				turn.MakeYRotation(GetRadian(toInt$1(this.heading[0])));
+				turn.MakeYRotation(GetRadian(toInt(this.heading[0])));
 				this.lift = transform$6(vec3$3(0, from[0], from[1]), turn.values);
 			}
 			this.trail(1);
@@ -304312,7 +305658,7 @@ var init_OrbitParticle = __esmMin((() => {
 			this.lift.y = f$133(this.lift.y + this.rise[0]);
 			if (s.stateCnt === this.change.at) [radius[1], radius[2]] = this.change.radius;
 			const turn = new Matrix();
-			turn.MakeYRotation(GetRadian(toInt$1(this.heading[0])));
+			turn.MakeYRotation(GetRadian(toInt(this.heading[0])));
 			const out = transform$6(vec3$3(0, 0, this.radius[0]), turn.values);
 			const at = this.render.position;
 			at.x = f$133(f$133(home.x + this.lift.x) + out.x);
@@ -304358,11 +305704,11 @@ var init_OrbitParticle = __esmMin((() => {
 					width: 10,
 					latitude: 90,
 					alpha: 200,
-					fadeOutCnt: duration - toInt$1(duration / 2)
+					fadeOutCnt: duration - toInt(duration / 2)
 				});
 			}
 			if ((tick & 1) === 0) {
-				const band = toInt$1(random$59(200) / 100);
+				const band = toInt(random$59(200) / 100);
 				const radius = f$133(f$133(band * f$133(.7)) + 1);
 				const heading = random$59(360);
 				const rise = f$133((60 - random$59(240)) / 100);
@@ -304382,7 +305728,7 @@ var init_OrbitParticle = __esmMin((() => {
 					rise: [rise, f$133(-f$133(rise / 40) * .5)],
 					from: [0, radius],
 					size: f$133(.2),
-					fadeOutCnt: 40 - toInt$1(40 / 3)
+					fadeOutCnt: 40 - toInt(40 / 3)
 				});
 			}
 		}],
@@ -304418,10 +305764,10 @@ var init_OrbitParticle = __esmMin((() => {
 				alpha: 5,
 				maxAlpha: 200,
 				alphaSpeed: 10,
-				fadeOutCnt: 80 - toInt$1(16)
+				fadeOutCnt: 80 - toInt(16)
 			});
 			if (tick % 10 === 0) {
-				const radius = f$133(f$133(toInt$1(random$59(200) / 100) * .75) + 5);
+				const radius = f$133(f$133(toInt(random$59(200) / 100) * .75) + 5);
 				const heading = random$59(360);
 				rand$3();
 				const rise = f$133(-.2);
@@ -304440,8 +305786,8 @@ var init_OrbitParticle = __esmMin((() => {
 					],
 					rise: [rise, f$133(-f$133(rise / 130) / 1.5)],
 					from: [0, radius],
-					size: f$133(toInt$1(random$59(10) / 10) + f$133(.7)),
-					fadeOutCnt: 130 - toInt$1(130 / 3)
+					size: f$133(toInt(random$59(10) / 10) + f$133(.7)),
+					fadeOutCnt: 130 - toInt(130 / 3)
 				});
 			}
 		}],
@@ -304477,7 +305823,7 @@ var init_OrbitParticle = __esmMin((() => {
 				fadeOutCnt: 99999989
 			});
 			if (tick % 10 === 0) {
-				const radius = f$133(f$133(toInt$1(random$59(200) / 100) * .75) + f$133(4.5));
+				const radius = f$133(f$133(toInt(random$59(200) / 100) * .75) + f$133(4.5));
 				const heading = random$59(360);
 				const turn = random$59(2) === 0 ? f$133(2.5 - f$133(random$59(11) * f$133(.1))) : f$133(f$133(random$59(11) * f$133(.1)) - 2.5);
 				const rise = f$133(-.3);
@@ -304496,8 +305842,8 @@ var init_OrbitParticle = __esmMin((() => {
 					],
 					rise: [rise, f$133(-f$133(rise / 70) / 1.5)],
 					from: [0, radius],
-					size: f$133(toInt$1(random$59(10) / 10) + f$133(.7)),
-					fadeOutCnt: 70 - toInt$1(70 / 3)
+					size: f$133(toInt(random$59(10) / 10) + f$133(.7)),
+					fadeOutCnt: 70 - toInt(70 / 3)
 				});
 			}
 		}]),
@@ -304720,7 +306066,7 @@ function bashSparks(effect) {
 			alpha: 0,
 			maxAlpha: 200,
 			alphaSpeed: 20,
-			fadeOutCnt: 40 - toInt$1(40 / 3)
+			fadeOutCnt: 40 - toInt(40 / 3)
 		});
 	}
 }
@@ -304748,7 +306094,7 @@ function signum(effect, actor, tick) {
 		alpha: 0,
 		maxAlpha: 170,
 		alphaSpeed: f$132(170 / 6),
-		fadeOutCnt: 40 - toInt$1(40 / 3)
+		fadeOutCnt: 40 - toInt(40 / 3)
 	});
 	for (let index = 0; index < 20; index++) {
 		const heading = random$58(360);
@@ -304884,8 +306230,8 @@ var init_ScreenFlash = __esmMin((() => {
 			let u = 0;
 			const last = f$132(360 - this.arc);
 			for (let angle = 0; angle <= last; angle = f$132(angle + this.arc)) {
-				const from = toInt$1(angle);
-				const to = toInt$1(f$132(angle + this.arc));
+				const from = toInt(angle);
+				const to = toInt(f$132(angle + this.arc));
 				const across = f$132(u + .25);
 				for (const vertices of [[
 					vertex(inner, from, u, 1),
@@ -304972,7 +306318,7 @@ var init_ScreenFlash = __esmMin((() => {
 				return result;
 			};
 			const edge = (angle, u) => {
-				const degrees = toInt$1(angle);
+				const degrees = toInt(angle);
 				return vertex(f$132(f$132(length * ClientCosine(degrees)) + at.x), f$132(at.y - f$132(length * ClientSine(degrees))), u, 1);
 			};
 			const triangle = this.triangle;
@@ -305036,7 +306382,7 @@ var init_ScreenFlash = __esmMin((() => {
 					f$132(.2)
 				],
 				size: f$132(1.2),
-				fadeOutCnt: 100 - toInt$1(10)
+				fadeOutCnt: 100 - toInt(10)
 			});
 		}],
 		[EF.EF_BASH, (effect, tick) => {
@@ -305112,7 +306458,7 @@ var init_ScreenFlash = __esmMin((() => {
 						alpha: 0,
 						maxAlpha: 150,
 						alphaSpeed: 15,
-						fadeOutCnt: 20 - toInt$1(20 / 3)
+						fadeOutCnt: 20 - toInt(20 / 3)
 					});
 				}
 			}
@@ -305184,7 +306530,7 @@ var init_ScreenFlash = __esmMin((() => {
 					alpha: 0,
 					maxAlpha: 200,
 					alphaSpeed: 20,
-					fadeOutCnt: 70 - toInt$1(70 / 3)
+					fadeOutCnt: 70 - toInt(70 / 3)
 				});
 			}
 		}],
@@ -305402,8 +306748,8 @@ var init_Blast = __esmMin((() => {
 			const up = f$131(1 / f$131(180 / ARC$1));
 			const turn = new Matrix();
 			const point = (latitude, longitude) => {
-				turn.MakeXRotation(GetRadian(toInt$1(latitude)));
-				turn.AppendYRotation(GetRadian(toInt$1(longitude)));
+				turn.MakeXRotation(GetRadian(toInt(latitude)));
+				turn.AppendYRotation(GetRadian(toInt(longitude)));
 				const spot = transform$6(vec3$3(0, 0, radius), turn.values);
 				return vec3$3(f$131(spot.x + at.x), f$131(spot.y + at.y), f$131(spot.z + at.z));
 			};
@@ -307425,7 +308771,7 @@ var init_GroundSong = __esmMin((() => {
 			for (const spot of this.places) {
 				if (spot.alpha <= 0) continue;
 				if (field && spot.alpha > 100) spot.alpha = 100;
-				const size = f$127(f$127(f$127(spot.size * sine$81(toInt$1(spot.breath))) * f$127(.05)) + spot.size);
+				const size = f$127(f$127(f$127(spot.size * sine$81(toInt(spot.breath))) * f$127(.05)) + spot.size);
 				const corner = (turn) => {
 					const angle = spot.angle + turn >= 360 ? spot.angle + turn - 360 : spot.angle + turn;
 					const point = vec3$3(f$127(size * cosine$86(angle)), 0, f$127(size * sine$81(angle)));
@@ -307832,7 +309178,7 @@ var init_SkillIcon = __esmMin((() => {
 					towardScreen(point, this.yaw, this.pitch);
 					return vec3$3(f$126(point.x + at.x), f$126(f$126(point.y - look.lift) + at.y), f$126(point.z + at.z));
 				});
-				const alpha = toInt$1(this.alphas[layer]);
+				const alpha = toInt(this.alphas[layer]);
 				if (alpha > 0) this.quad([
 					left,
 					right,
@@ -308274,7 +309620,7 @@ var init_GlowAura = __esmMin((() => {
 			};
 			const kind = this.kind;
 			const look = kind.look;
-			const size = f$125(f$125(f$125(this.size * sine$79(toInt$1(this.breath))) * f$125(.05)) + this.size);
+			const size = f$125(f$125(f$125(this.size * sine$79(toInt(this.breath))) * f$125(.05)) + this.size);
 			let angle = this.angle;
 			const angles = [angle];
 			for (const turn of kind.corners) {
@@ -308349,7 +309695,7 @@ var init_GlowAura = __esmMin((() => {
 		flatten(vertices, sides, camera) {
 			const centre = TransformVert(camera, this.render.position);
 			const half = f$125(Math.abs(f$125(vertices[0].x - vertices[1].x)) * g_depthAverageHalf);
-			const raise = f$125(toInt$1(-30 * g_renderer.viewport.height / 480) * this.render.distanceScale);
+			const raise = f$125(toInt(-30 * g_renderer.viewport.height / 480) * this.render.distanceScale);
 			vertices.forEach((vertex, index) => {
 				vertex.x = f$125(centre.x + sides[index] * half);
 				vertex.y = f$125(vertex.y + raise);
@@ -308868,7 +310214,7 @@ var init_MapTorch = __esmMin((() => {
 			const param = this.state.param;
 			if (param[0] <= 0) param[0] = 1;
 			if (param[1] < 1) param[1] = 1;
-			flame.light(param[0], toInt$1(param[1]));
+			flame.light(param[0], toInt(param[1]));
 		}
 	};
 	for (const id of KIND_OF_ID.keys()) registerRagEffect(id, MapTorch);
@@ -309052,7 +310398,7 @@ var init_MapForestLight = __esmMin((() => {
 					else if (tube.ticks > 140) tube.alpha -= 1;
 				} else if (this.brightens && tube.ticks <= 40) tube.alpha += 1;
 				if (tube.breathes) {
-					const phase = toInt$1(tube.ticks % 720 / 2);
+					const phase = toInt(tube.ticks % 720 / 2);
 					tube.width = f$123(tube.restingWidth + f$123(sine$78(phase) * .5));
 				}
 			}
@@ -309919,7 +311265,7 @@ var init_Spray = __esmMin((() => {
 				return point;
 			});
 			else {
-				const spin = toInt$1(square.spin);
+				const spin = toInt(square.spin);
 				corners = angles.map((angle) => {
 					const flat = f$120(size * cosine$80(angle));
 					return vec3$3(f$120(cosine$80(spin) * flat), f$120(size * sine$76(angle)), f$120(sine$76(spin) * flat));
@@ -310405,8 +311751,8 @@ var init_SpiritSphere$3 = __esmMin((() => {
 				0,
 				2,
 				4
-			].map((axis) => wobble === 1 ? sine$75(toInt$1(this.wander[axis])) : f$119(sine$75(toInt$1(this.wander[axis])) * f$119(wobble)));
-			const round = toInt$1(this.round);
+			].map((axis) => wobble === 1 ? sine$75(toInt(this.wander[axis])) : f$119(sine$75(toInt(this.wander[axis])) * f$119(wobble)));
+			const round = toInt(this.round);
 			this.at.x = f$119(f$119(sine$75(round) * this.reach) + x);
 			this.at.z = f$119(f$119(cosine$79(round) * this.reach) + z);
 			this.at.y = f$119(this.lift + y);
@@ -310419,10 +311765,10 @@ var init_SpiritSphere$3 = __esmMin((() => {
 			const wander = this.wander;
 			for (let axis = 0; axis < 6; axis += 2) if (wander[axis + 1] > wander[axis]) {
 				wander[axis] = Math.min(359, f$119(wander[axis] + 1));
-				if (wander[axis] > wander[axis + 1]) wander[axis + 1] = randomOrNone$6(toInt$1(wander[axis]));
+				if (wander[axis] > wander[axis + 1]) wander[axis + 1] = randomOrNone$6(toInt(wander[axis]));
 			} else {
 				wander[axis] = Math.max(0, f$119(wander[axis] - 1));
-				if (wander[axis] <= wander[axis + 1]) wander[axis + 1] = 359 - randomOrNone$6(toInt$1(wander[axis]));
+				if (wander[axis] <= wander[axis + 1]) wander[axis + 1] = 359 - randomOrNone$6(toInt(wander[axis]));
 			}
 		}
 		draw() {
@@ -310434,7 +311780,7 @@ var init_SpiritSphere$3 = __esmMin((() => {
 			const look = LOOKS$3[this.look];
 			const alpha = this.alpha;
 			(look.halos || []).forEach((times, halo) => {
-				this.square(f$119(this.size * f$119(times)), halo === 0 && look.halos.length > 1 ? toInt16(toInt$1(alpha / 2)) : alpha, HALO, ADDED$19, out);
+				this.square(f$119(this.size * f$119(times)), halo === 0 && look.halos.length > 1 ? toInt16(toInt(alpha / 2)) : alpha, HALO, ADDED$19, out);
 			});
 			const flash = look.flashes && this.state.isChangeProcessed !== 1;
 			this.square(this.size, alpha, look.glow, flash ? FLASH$1 : ADDED$19, out);
@@ -310442,7 +311788,7 @@ var init_SpiritSphere$3 = __esmMin((() => {
 		}
 		/** a square of the sphere facing the camera, so big (and breathing) */
 		square(size, alpha, color, blend, out) {
-			const breath = f$119(f$119(sine$75(toInt$1(this.beat)) * this.size) * f$119(.05));
+			const breath = f$119(f$119(sine$75(toInt(this.beat)) * this.size) * f$119(.05));
 			const reach = f$119(size + breath);
 			const at = this.render.position;
 			const [one, two, three, four] = [
@@ -310544,7 +311890,7 @@ var init_SpiritSphere$3 = __esmMin((() => {
 			this.render.position.y = actor.render.position.y;
 			this.render.position.z = actor.render.position.z;
 			const total = this.state.deltaPos.x;
-			const count = Math.min(5, toInt$1(total));
+			const count = Math.min(5, toInt(total));
 			if (this.state.stateCnt === 0 && count > 0) for (let index = 0; index < count; index++) {
 				const sphere = this.LaunchEffectPrim(PP.PP_CHOOKGI, vec3$3(0, 0, 0), Sphere);
 				this.state.currentPrimitive = sphere;
@@ -310789,7 +312135,7 @@ var init_SkyCloud = __esmMin((() => {
 			if (kind.height === "high") this.textures = STARS.map((name) => g_texMgr.Load(name, 0, 0, 1, 0));
 			else {
 				const names = kind.height === "fog" ? FOGS : CLOUDS$1;
-				this.textures = [g_texMgr.Load(names[toInt$1(random$54(3))], 0, 0, 1, 0)];
+				this.textures = [g_texMgr.Load(names[toInt(random$54(3))], 0, 0, 1, 0)];
 			}
 			this.puffs = [
 				0,
@@ -311278,7 +312624,7 @@ var init_ThrowItem = __esmMin((() => {
 			const done = f$117(this.process / this.steps);
 			if (done > 1.0499999523162842) item.alpha = Math.max(0, toInt16(item.alpha - 20));
 			else {
-				const arc = toInt$1(f$117(180 * Math.min(done, 1)));
+				const arc = toInt(f$117(180 * Math.min(done, 1)));
 				this.height = f$117(this.height + this.rise);
 				const lift = this.kind.arc === 1 ? sine$73(arc) : f$117(sine$73(arc) * this.kind.arc);
 				item.at.y = f$117(this.height - lift);
@@ -312532,7 +313878,7 @@ var init_PulseWall = __esmMin((() => {
 				c,
 				d
 			].map(raised);
-			const color = this.kind.pulsing ? [...this.kind.color, toUint8(toInt$1(f$114(f$114(this.blue + 0) + this.pulse)))] : this.kind.color;
+			const color = this.kind.pulsing ? [...this.kind.color, toUint8(toInt(f$114(f$114(this.blue + 0) + this.pulse)))] : this.kind.color;
 			for (const [low1, low2, high2, high1] of [
 				[
 					c,
@@ -313016,7 +314362,7 @@ var init_SoulBreaker = __esmMin((() => {
 					angle += 90;
 					if (angle >= 360) angle -= 360;
 				}
-				const frame = sonic && wave.process > 0 ? toInt$1(wave.process / 6) % 4 : 0;
+				const frame = sonic && wave.process > 0 ? toInt(wave.process / 6) % 4 : 0;
 				this.quad(corners, wave.alpha, this.textures[frame], out);
 			}
 		}
@@ -313310,7 +314656,7 @@ var init_MonsterSprites = __esmMin((() => {
 			const view = cameraView().values;
 			const sprite = this.GetSprite();
 			const action = this.GetActRes();
-			const alpha = toInt16(toInt$1(s.alpha));
+			const alpha = toInt16(toInt(s.alpha));
 			const position = this.render.position;
 			const depth = f$111(f$111(f$111(f$111(position.y * view[5]) + f$111(position.x * view[2])) + f$111(position.z * view[8])) + view[11]);
 			const screenX = { v: 0 };
@@ -313537,7 +314883,7 @@ var init_GroundGlow = __esmMin((() => {
 				view: cameraView().values,
 				count: 0
 			};
-			const step = toInt$1(span / panels);
+			const step = toInt(span / panels);
 			let last = null;
 			let edge = 0;
 			for (let offset = 0; offset <= span; offset += step) {
@@ -313801,7 +315147,7 @@ var init_PoisonSmoke = __esmMin((() => {
 		}
 		/** 0xAARRGGBB, white */
 		colorOf(alpha) {
-			return (toUint32(toInt$1(alpha)) << 24 >>> 0) + 0xffffff;
+			return (toUint32(toInt(alpha)) << 24 >>> 0) + 0xffffff;
 		}
 		onProcess() {
 			const s = this.state;
@@ -314860,7 +316206,7 @@ var init_GumgangBubbles = __esmMin((() => {
 		}
 		/** a bubble: its picture one way round or the other, as it is in front of the character or behind */
 		bubble(bubble, each, [one, two, three, four], color, out) {
-			const difference = toInt$1(f$105(bubble.angle - this.yaw));
+			const difference = toInt(f$105(bubble.angle - this.yaw));
 			const front = difference < 70 && difference > -80 || difference < -270 || difference > 270;
 			const plain = bubble.picture === 0 || bubble.picture === 2;
 			const x = f$105(cosine$68(bubble.angle) * ORBIT$1);
@@ -314877,7 +316223,7 @@ var init_GumgangBubbles = __esmMin((() => {
 				four,
 				three
 			]).map(placed);
-			let alpha = toInt$1(bubble.alpha);
+			let alpha = toInt(bubble.alpha);
 			if (this.kind.capped && alpha > each.process) alpha = each.process;
 			this.quad(corners, toInt16(alpha), this.textures[bubble.picture], color, out);
 		}
@@ -315321,7 +316667,7 @@ var init_HitLine = __esmMin((() => {
 				];
 				this.tube(a, b, line.from, line.radius, -5, () => alpha > 0 ? [alpha, ...color] : null, order, out);
 				if (this.kind >= 3) {
-					const glow = toInt$1(f$104((line.alpha - back * 10) * .5));
+					const glow = toInt(f$104((line.alpha - back * 10) * .5));
 					this.tube(a, b, line.from, f$104(line.radius * 4), -5, () => glow > 0 ? [
 						glow,
 						0,
@@ -315988,7 +317334,7 @@ var init_LineLink = __esmMin((() => {
 				50,
 				50
 			];
-			const half = toInt$1(this.alpha / 2);
+			const half = toInt(this.alpha / 2);
 			const round = this.radius;
 			const { tube, sheath } = this.kind;
 			const passes = this.kind.grey ? [[
@@ -316982,7 +318328,7 @@ var init_SlashFan = __esmMin((() => {
 			}
 			if (tick >= 50 && tick <= 80) {
 				if ((actor.render.flags & 8) === 0) actor.render.flags = actor.render.flags + 8 >>> 0;
-				const pale = toInt$1((125 - tick) * 2);
+				const pale = toInt((125 - tick) * 2);
 				actor.SetColor(-1, pale, pale, 250);
 			}
 			++this.state.stateCnt;
@@ -317174,7 +318520,7 @@ var init_SoulStrike = __esmMin((() => {
 				const [base, step] = FANS.get(this.state.count) || [0, 0];
 				const hits = FANS.has(this.state.count) ? this.state.count : 0;
 				const tick = this.state.stateCnt + 5;
-				const bolt = toInt$1(tick / 11);
+				const bolt = toInt(tick / 11);
 				if (tick % 11 === 0 && bolt <= hits) this.strike(base + bolt * step, kind);
 			}
 			++this.state.stateCnt;
@@ -317594,7 +318940,7 @@ var init_Sight = __esmMin((() => {
 			position.y = actor.render.position.y;
 			position.z = actor.render.position.z;
 			if ((this.state.stateCnt & 1) === 0) {
-				const angle = toInt$1(f$91(this.state.stateCnt * -5));
+				const angle = toInt(f$91(this.state.stateCnt * -5));
 				const x = f$91(15 * ClientSine(angle));
 				const z = f$91(-15 * ClientCosine(angle));
 				for (const part of PARTS) {
@@ -317813,7 +319159,7 @@ var init_Fireballs = __esmMin((() => {
 			if (flip) render.angle = f$90(180 - render.angle);
 			if (render.angle < 0) render.angle = f$90(render.angle + 360);
 			s.speed = -f$90(this.CalcDist$2(target.x, target.z) / s.duration);
-			s.transform.MakeYRotation(GetRadian(toInt$1(s.longitude)));
+			s.transform.MakeYRotation(GetRadian(toInt(s.longitude)));
 			s.size = size;
 			s.animSpeed = 1;
 			this.SetSpriteName(`${sprite}.spr`);
@@ -318126,10 +319472,10 @@ var init_Fireworks = __esmMin((() => {
 						towardScreen(corner, yaw, pitch);
 						return vec3$3(f$89(place.x + corner.x), f$89(place.y + corner.y), f$89(place.z + corner.z));
 					});
-					const alpha = toInt$1(spark.alpha / fainter);
+					const alpha = toInt(spark.alpha / fainter);
 					this.texture = this.textures[spark.flash];
 					if (spark.flash === 0) teiRect(this, corners, alpha, COLORS$2[spark.kind], 2, out);
-					else teiRect(this, corners, toInt$1(alpha / 4), [
+					else teiRect(this, corners, toInt(alpha / 4), [
 						255,
 						255,
 						255
@@ -318239,7 +319585,7 @@ var init_BodyTint = __esmMin((() => {
 			mark: BLUE$2,
 			on: (tick) => tick <= 150,
 			sets: TINT,
-			to: (tick) => toUint8(toInt$1(tick / 3))
+			to: (tick) => toUint8(toInt(tick / 3))
 		}],
 		[EF.EF_MADNESS_BLUE, {
 			mark: BLUE$2,
@@ -318280,7 +319626,7 @@ var init_BodyTint = __esmMin((() => {
 		[EF.EF_NEW_GRANDCROSS, {
 			mark: BLUE$2,
 			sets: TINT,
-			to: (tick) => tick <= 150 ? toUint8(toInt$1(tick / 8)) : 15
+			to: (tick) => tick <= 150 ? toUint8(toInt(tick / 8)) : 15
 		}],
 		[EF.EF_JUMPBODY1, {
 			mark: JUMPING,
@@ -318435,13 +319781,13 @@ var init_ActorCopies = __esmMin((() => {
 		tint(target) {
 			const tint = this.state.parent.render.targetTintChannels;
 			const at = this.render.position;
-			target.SetColor(-1, toInt$1(f$87(tint.red + at.x)) >> 1, toInt$1(f$87(tint.green + at.y)) >> 1, toInt$1(f$87(tint.blue + at.z)) >> 1);
+			target.SetColor(-1, toInt(f$87(tint.red + at.x)) >> 1, toInt(f$87(tint.green + at.y)) >> 1, toInt(f$87(tint.blue + at.z)) >> 1);
 		}
 		/** without one: the effect's colour */
 		color(kind) {
 			const actor = this.state.parent;
 			const at = this.render.position;
-			if (kind !== TRAIL) actor.SetColor(-1, toInt$1(at.x), toInt$1(at.y), toInt$1(at.z));
+			if (kind !== TRAIL) actor.SetColor(-1, toInt(at.x), toInt(at.y), toInt(at.z));
 			this.wrap();
 			const tick = this.state.stateCnt;
 			const duration = this.state.duration;
@@ -318467,7 +319813,7 @@ var init_ActorCopies = __esmMin((() => {
 		colored(name) {
 			const copy = newObject(name, this.state.parent);
 			const at = this.render.position;
-			copy.SendMsg(this, 0, toInt$1(at.x), toInt$1(at.y), toInt$1(at.z), 0, 0, 0);
+			copy.SendMsg(this, 0, toInt(at.x), toInt(at.y), toInt(at.z), 0, 0, 0);
 			return copy;
 		}
 		place(copy) {
@@ -318710,7 +320056,7 @@ var init_Melody = __esmMin((() => {
 				view: cameraView().values,
 				count: 0
 			};
-			const radius = f$85(f$85(f$85(SIZE$4 * sine$54(toInt$1(this.breath))) * f$85(.05)) + SIZE$4);
+			const radius = f$85(f$85(f$85(SIZE$4 * sine$54(toInt(this.breath))) * f$85(.05)) + SIZE$4);
 			let angle = 45;
 			const [first, second, third, fourth] = [
 				0,
@@ -318735,7 +320081,7 @@ var init_Melody = __esmMin((() => {
 			teiRect(this, order, ALPHA$6, WHITE$6, this.blend, out);
 			for (const [x, z] of NUDGES) {
 				const nudged = order.map((corner) => vec3$3(f$85(corner.x + f$85(x)), corner.y, f$85(corner.z + f$85(z))));
-				teiRect(this, nudged, toInt$1(ALPHA$6 / 2), this.halo, 2, out);
+				teiRect(this, nudged, toInt(ALPHA$6 / 2), this.halo, 2, out);
 			}
 		}
 	};
@@ -318892,7 +320238,7 @@ var init_FeatherRing = __esmMin((() => {
 					this.spread(arc);
 					continue;
 				}
-				arc.turn = toInt16(toInt$1(f$84(arc.turn + arc.speed)));
+				arc.turn = toInt16(toInt(f$84(arc.turn + arc.speed)));
 				if (arc.turn >= 360) arc.turn = toInt16(arc.turn - 360);
 			}
 			++this.state.stateCnt;
@@ -318907,7 +320253,7 @@ var init_FeatherRing = __esmMin((() => {
 			};
 			const paint = this.paint(this.tint);
 			for (const arc of this.arcs) {
-				const step = toInt$1(arc.span / 20);
+				const step = toInt(arc.span / 20);
 				const [tiltX, tiltY] = [cosine$58(arc.tilted), sine$53(arc.tilted)];
 				const across = vec3$3(-f$84(arc.width * tiltY), f$84(arc.width * tiltX), 0);
 				let order = 0;
@@ -319350,12 +320696,12 @@ var init_NoteFlurry = __esmMin((() => {
 					}
 				}
 				const { one, two, speed } = note;
-				one.at.x = f$82(one.at.x + f$82(speed * cosine$56(toInt$1(one.heading.angle))));
-				one.at.z = f$82(one.at.z + f$82(speed * sine$51(toInt$1(one.heading.angle))));
-				one.at.y = f$82(one.at.y - f$82(speed * sine$51(toInt$1(one.pitch.angle))));
-				two.at.x = f$82(two.at.x + f$82(speed * cosine$56(toInt$1(two.heading.angle))));
-				two.at.z = f$82(two.at.z + f$82(speed * sine$51(toInt$1(two.heading.angle))));
-				two.at.y = f$82(two.at.y + f$82(speed * sine$51(toInt$1(two.pitch.angle))));
+				one.at.x = f$82(one.at.x + f$82(speed * cosine$56(toInt(one.heading.angle))));
+				one.at.z = f$82(one.at.z + f$82(speed * sine$51(toInt(one.heading.angle))));
+				one.at.y = f$82(one.at.y - f$82(speed * sine$51(toInt(one.pitch.angle))));
+				two.at.x = f$82(two.at.x + f$82(speed * cosine$56(toInt(two.heading.angle))));
+				two.at.z = f$82(two.at.z + f$82(speed * sine$51(toInt(two.heading.angle))));
+				two.at.y = f$82(two.at.y + f$82(speed * sine$51(toInt(two.pitch.angle))));
 			}
 			++this.state.stateCnt;
 			return this.state.stateCnt <= this.state.duration;
@@ -319379,7 +320725,7 @@ var init_NoteFlurry = __esmMin((() => {
 					towardScreen(point, this.yaw, this.pitch);
 					return point;
 				});
-				const alpha = toInt$1(note.alpha);
+				const alpha = toInt(note.alpha);
 				const fliers = this.kind === NEW_REVERBERATION ? [note.one] : [note.one, note.two];
 				for (const flier of fliers) {
 					const [first, second, third, fourth] = square.map((point) => vec3$3(f$82(f$82(flier.at.x + point.x) + origin.x), f$82(f$82(flier.at.y + point.y) + origin.y), f$82(f$82(flier.at.z + point.z) + origin.z)));
@@ -319395,7 +320741,7 @@ var init_NoteFlurry = __esmMin((() => {
 							second,
 							third,
 							fourth
-						], toInt$1(alpha / 3), WHITE$5, 6, out, true);
+						], toInt(alpha / 3), WHITE$5, 6, out, true);
 						teiRect(this, [
 							first,
 							second,
@@ -319555,7 +320901,7 @@ var init_HealBubbles = __esmMin((() => {
 			for (const arc of this.arcs) {
 				if (!arc.life || arc.process <= 0) continue;
 				const texture = this.textures[arc.process % this.textures.length];
-				const step = toInt$1(SPAN / 20);
+				const step = toInt(SPAN / 20);
 				let order = 0;
 				let previous = null;
 				for (let offset = 0; offset <= SPAN; offset += step) {
@@ -319748,7 +321094,7 @@ var init_LightSphere = __esmMin((() => {
 				beam.age += 1;
 				if (beam.reach < 10) beam.reach = f$80(beam.reach * f$80(1.02));
 				if (beam.age > 500 && beam.alpha > 0) beam.alpha = toInt16(beam.alpha - 1);
-				beam.pulse = toInt16(toInt$1(f$80(beam.pulse + beam.speed)));
+				beam.pulse = toInt16(toInt(f$80(beam.pulse + beam.speed)));
 				if (beam.pulse >= 360) beam.pulse = toInt16(beam.pulse - 360);
 			}
 			++this.state.stateCnt;
@@ -320192,10 +321538,10 @@ function randomOrNone$4(range) {
 function drift$5(angles, at) {
 	if (angles[at + 1] > angles[at]) {
 		angles[at] = Math.min(359, f$77(angles[at] + 3));
-		if (angles[at] > angles[at + 1]) angles[at + 1] = randomOrNone$4(toInt$1(angles[at]));
+		if (angles[at] > angles[at + 1]) angles[at + 1] = randomOrNone$4(toInt(angles[at]));
 	} else {
 		angles[at] = Math.max(0, f$77(angles[at] - 2));
-		if (angles[at] <= angles[at + 1]) angles[at + 1] = 359 - randomOrNone$4(toInt$1(angles[at]));
+		if (angles[at] <= angles[at + 1]) angles[at + 1] = 359 - randomOrNone$4(toInt(angles[at]));
 	}
 }
 var f$77, SPECKS$1, Specks, KICK, StormLightEffect, STORM_LIGHTS;
@@ -320305,8 +321651,8 @@ var init_StormLight = __esmMin((() => {
 				drift$5(speck.angles, 2);
 				const height = speck.at.y;
 				if (height < 0) {
-					speck.at.x = f$77(speck.at.x + f$77(sine$46(toInt$1(speck.angles[0])) * f$77(.03)));
-					speck.at.z = f$77(speck.at.z + f$77(sine$46(toInt$1(speck.angles[2])) * f$77(.03)));
+					speck.at.x = f$77(speck.at.x + f$77(sine$46(toInt(speck.angles[0])) * f$77(.03)));
+					speck.at.z = f$77(speck.at.z + f$77(sine$46(toInt(speck.angles[2])) * f$77(.03)));
 				}
 				speck.at.y = f$77(height - speck.sink);
 			}
@@ -320440,7 +321786,7 @@ var init_FirstAid = __esmMin((() => {
 				view: cameraView().values,
 				count: 0
 			};
-			const radius = f$76(f$76(f$76(SIZE$3 * sine$45(toInt$1(this.breath))) * f$76(.05)) + SIZE$3);
+			const radius = f$76(f$76(f$76(SIZE$3 * sine$45(toInt(this.breath))) * f$76(.05)) + SIZE$3);
 			let angle = this.turn;
 			const corners = [
 				0,
@@ -320626,10 +321972,10 @@ function randomOrNone$3(range) {
 function drift$4(angles, at) {
 	if (angles[at + 1] > angles[at]) {
 		angles[at] = Math.min(359, f$74(angles[at] + 3));
-		if (angles[at] > angles[at + 1]) angles[at + 1] = randomOrNone$3(toInt$1(angles[at]));
+		if (angles[at] > angles[at + 1]) angles[at + 1] = randomOrNone$3(toInt(angles[at]));
 	} else {
 		angles[at] = Math.max(0, f$74(angles[at] - 2));
-		if (angles[at] <= angles[at + 1]) angles[at + 1] = 359 - randomOrNone$3(toInt$1(angles[at]));
+		if (angles[at] <= angles[at + 1]) angles[at + 1] = 359 - randomOrNone$3(toInt(angles[at]));
 	}
 }
 var f$74, LEAF, BLOSSOM, LEAVES, Leaf, MapleEffect;
@@ -320708,8 +322054,8 @@ var init_Maple = __esmMin((() => {
 			const at = this.at;
 			at.y = f$74(at.y + this.speed);
 			const [across, along] = this.kind.wander;
-			at.x = f$74(at.x + f$74(across * sine$44(toInt$1(this.angles[0]))));
-			at.z = f$74(at.z + f$74(along * sine$44(toInt$1(this.angles[2]))));
+			at.x = f$74(at.x + f$74(across * sine$44(toInt(this.angles[0]))));
+			at.z = f$74(at.z + f$74(along * sine$44(toInt(this.angles[2]))));
 			if (at.y > feet.y) {
 				at.x = f$74(f$74(feet.x + randomOrNone$3(300)) - 150);
 				at.y = f$74(feet.y - 200);
@@ -321023,7 +322369,7 @@ var init_Mavka = __esmMin((() => {
 					if (one.angles[axis] < 0) one.angles[axis] = f$72(one.angles[axis] + 360);
 				}
 				const [first, middle, last] = one.offsets;
-				const angle = (axis) => toInt$1(one.angles[axis]);
+				const angle = (axis) => toInt(one.angles[axis]);
 				first.x = f$72(first.x + f$72(2 * cosine$49(angle(0))));
 				first.y = f$72(first.y + f$72(2 * sine$43(angle(1))));
 				middle.x = f$72(middle.x - f$72(2 * cosine$49(angle(2))));
@@ -321052,7 +322398,7 @@ var init_Mavka = __esmMin((() => {
 			const view = cameraView().values;
 			const sprite = this.GetSprite();
 			const action = this.GetActRes();
-			const alpha = toUint16(toInt$1(s.alpha));
+			const alpha = toUint16(toInt(s.alpha));
 			const position = this.spot;
 			const scale = s.size;
 			const glow = (toUint32(alpha) << 24 >>> 0) + (this.bright ? BRIGHT : PALE) >>> 0;
@@ -321081,7 +322427,7 @@ var init_Mavka = __esmMin((() => {
 					const { red, green, blue } = cell.colorChannels;
 					const rgb = ((red << 8 >>> 0) + green) * 256 + blue;
 					const color = (toUint8(alpha) << 24 >>> 0) + rgb >>> 0;
-					const half = (toUint32(toInt$1(toInt16(alpha) / 2)) << 24 >>> 0) + rgb >>> 0;
+					const half = (toUint32(toInt(toInt16(alpha) / 2)) << 24 >>> 0) + rgb >>> 0;
 					const edges = {
 						top,
 						left,
@@ -321499,10 +322845,10 @@ function randomOrNone$2(range) {
 function drift$3(angles, at) {
 	if (angles[at + 1] > angles[at]) {
 		angles[at] = Math.min(359, f$68(angles[at] + 3));
-		if (angles[at] > angles[at + 1]) angles[at + 1] = randomOrNone$2(toInt$1(angles[at]));
+		if (angles[at] > angles[at + 1]) angles[at + 1] = randomOrNone$2(toInt(angles[at]));
 	} else {
 		angles[at] = Math.max(0, f$68(angles[at] - 2));
-		if (angles[at] <= angles[at + 1]) angles[at + 1] = 359 - randomOrNone$2(toInt$1(angles[at]));
+		if (angles[at] <= angles[at + 1]) angles[at + 1] = 359 - randomOrNone$2(toInt(angles[at]));
 	}
 }
 /**
@@ -321624,8 +322970,8 @@ var init_FrostMotes = __esmMin((() => {
 					let height = mote.y;
 					if (height < 0) {
 						const [backX, backZ] = WAYS[index];
-						const across = f$68(sine$39(toInt$1(set.angles[index * 4])) * f$68(.15));
-						const along = f$68(sine$39(toInt$1(set.angles[index * 4 + 2])) * f$68(.15));
+						const across = f$68(sine$39(toInt(set.angles[index * 4])) * f$68(.15));
+						const along = f$68(sine$39(toInt(set.angles[index * 4 + 2])) * f$68(.15));
 						mote.x = backX ? f$68(mote.x - across) : f$68(across + mote.x);
 						mote.z = backZ ? f$68(mote.z - along) : f$68(along + mote.z);
 						if (height < kind.again[index === 0 ? 0 : 1]) {
@@ -321665,7 +323011,7 @@ var init_FrostMotes = __esmMin((() => {
 					const top = placed[0].y;
 					if (top > 0) continue;
 					let alpha = 250;
-					if (top < kind.fades) alpha = Math.max(0, toInt$1(f$68(f$68(f$68(top - kind.fades) * 25) + 250)));
+					if (top < kind.fades) alpha = Math.max(0, toInt(f$68(f$68(f$68(top - kind.fades) * 25) + 250)));
 					const world = placed.map((point) => vec3$3(f$68(point.x + at.x), f$68(point.y + at.y), f$68(point.z + at.z)));
 					for (let time = 0; time < kind.times; time++) teiRect(this, world, toInt16(alpha), kind.color, 2, out);
 				}
@@ -322241,9 +323587,9 @@ var init_SaintWing = __esmMin((() => {
 			at.z = master.render.position.z;
 			this.beat = toInt16(this.beat + 1);
 			if (this.beat >= 360) this.beat = toInt16(this.beat - 360);
-			this.open = toInt16(toInt$1(f$64(f$64(sine$36(this.beat) * 20) + 20)));
+			this.open = toInt16(toInt(f$64(f$64(sine$36(this.beat) * 20) + 20)));
 			const player = g_modeMgr.GetGameMode().scene.player;
-			this.turns = WINGS.map(([turn]) => toInt16(toInt$1(f$64(player.render.angle + turn))));
+			this.turns = WINGS.map(([turn]) => toInt16(toInt(f$64(player.render.angle + turn))));
 			++this.state.stateCnt;
 			return this.state.stateCnt <= this.state.duration;
 		}
@@ -322278,7 +323624,7 @@ var init_SaintWing = __esmMin((() => {
 					if (reversed) corners.reverse();
 					if (step < 4) {
 						let alpha = ALPHA$4;
-						for (let fade = 3; fade >= step; fade--) alpha = toInt$1(f$64(alpha * f$64(.7)));
+						for (let fade = 3; fade >= step; fade--) alpha = toInt(f$64(alpha * f$64(.7)));
 						teiRect(this, corners, toInt16(alpha), [
 							105,
 							105,
@@ -322618,7 +323964,7 @@ var init_ElectricArc = __esmMin((() => {
 				if (bolt.alpha <= 0 || bolt.process <= 0) continue;
 				const point = (index) => {
 					const reach = f$62(f$62(index / 5) * bolt.length);
-					const rise = f$62(f$62(sine$34(toInt16(toInt$1(bolt.wave[index]))) * 15) * bolt.swing);
+					const rise = f$62(f$62(sine$34(toInt16(toInt(bolt.wave[index]))) * 15) * bolt.swing);
 					return {
 						x: f$62(f$62(cosine$42(bolt.way) * reach) + jitter[index].x),
 						y: f$62(f$62(jitter[index].y - 8) - rise),
@@ -322777,7 +324123,7 @@ var init_ShockwaveRing = __esmMin((() => {
 						towardScreen(point, this.yaw, this.pitch);
 						return vec3$3(f$61(point.x + at.x), f$61(point.y + at.y), f$61(point.z + at.z));
 					});
-					const alpha = wedge.half ? toInt16(toInt$1(f$61(ray.alpha * g_depthAverageHalf))) : ray.alpha;
+					const alpha = wedge.half ? toInt16(toInt(f$61(ray.alpha * g_depthAverageHalf))) : ray.alpha;
 					teiRect(this, placed, alpha, wedge.color, 2, out);
 				}
 			}
@@ -323196,7 +324542,7 @@ var init_BubbleDrop = __esmMin((() => {
 		/** @param {number} depth how deep it starts, and how many ticks it rises */
 		drop(depth) {
 			this.depth = -depth;
-			this.rising = toInt8(toInt$1(depth));
+			this.rising = toInt8(toInt(depth));
 			this.bubbles[0].spin = toInt16(Math.max(rand$3() % 360, 0));
 		}
 		onProcess() {
@@ -323351,7 +324697,7 @@ var init_MapWaterBelow = __esmMin((() => {
 		light(size, turn) {
 			this.textures = Array.from({ length: FRAMES$2 }, (_, index) => g_texMgr.Load(`effect\\W_c_${String(index).padStart(2, "0")}.tga`, 0, 0, 1, 0));
 			this.size = size < SMALLEST ? DEFAULT_SIZE : size;
-			this.turn = toInt16(turn < 0 || turn >= 360 ? DEFAULT_TURN : toInt$1(turn));
+			this.turn = toInt16(turn < 0 || turn >= 360 ? DEFAULT_TURN : toInt(turn));
 			this.swell = toInt16(randomBelow$8(360));
 		}
 		onProcess() {
@@ -323396,7 +324742,7 @@ var init_MapWaterBelow = __esmMin((() => {
 				at(third),
 				at(fourth)
 			];
-			const texture = this.textures[toInt$1(this.frame)];
+			const texture = this.textures[toInt(this.frame)];
 			this.submit(0, [
 				corner$7(p1, view, color, 0, 1),
 				corner$7(p2, view, color, 1, 1),
@@ -323930,7 +325276,7 @@ var init_WaterFade = __esmMin((() => {
 		lay(pictures, size, turn) {
 			this.textures = pictures.map((name) => g_texMgr.Load(name, 0, 0, 1, 0));
 			const distance = size < 5 ? 20 : size;
-			const first = toInt16(turn < 0 || turn >= 360 ? 45 : toInt$1(turn));
+			const first = toInt16(turn < 0 || turn >= 360 ? 45 : toInt(turn));
 			const reach = f$54(f$54(sine$27(random$23(360)) + 1) * f$54(distance * f$54(.1))) + distance * .8;
 			this.corners = [
 				0,
@@ -324154,7 +325500,7 @@ var init_Asura = __esmMin((() => {
 						fourth,
 						third
 					];
-					const alpha = toInt$1(picture.alphas[layer]);
+					const alpha = toInt(picture.alphas[layer]);
 					if (alpha <= 0) continue;
 					if (this.letters) {
 						teiRect(this, corners, alpha, [
@@ -324172,7 +325518,7 @@ var init_Asura = __esmMin((() => {
 						], 6, out);
 						continue;
 					}
-					if (layer === LAYERS$2) teiRect(this, corners, toInt$1(alpha / 2), [
+					if (layer === LAYERS$2) teiRect(this, corners, toInt(alpha / 2), [
 						10,
 						10,
 						10
@@ -324674,7 +326020,7 @@ var init_InfraredScan = __esmMin((() => {
 						bottoms[i] = current.bottom;
 						tops[i] = current.top;
 					} else {
-						const alpha = layer === 1 ? toInt$1(arc.alpha / 3) : layer === 2 ? toInt$1(arc.alpha / 2) : arc.alpha;
+						const alpha = layer === 1 ? toInt(arc.alpha / 3) : layer === 2 ? toInt(arc.alpha / 2) : arc.alpha;
 						teiRect(this, [
 							current.bottom,
 							current.top,
@@ -325075,7 +326421,7 @@ var init_CartSparks = __esmMin((() => {
 				for (const spark of group.sparks) {
 					const placed = corners.map((corner) => vec3$3(f$48(spark.at.x + corner.x), f$48(spark.at.y + corner.y), f$48(spark.at.z + corner.z)));
 					if (placed[0].y > 0) continue;
-					const alpha = toInt16(Math.max(toInt$1(spark.alpha), 0));
+					const alpha = toInt16(Math.max(toInt(spark.alpha), 0));
 					const world = placed.map((point) => vec3$3(f$48(point.x + at.x), f$48(point.y + at.y), f$48(point.z + at.z)));
 					teiRect(this, world, alpha, group.color, 2, out);
 				}
@@ -325495,7 +326841,7 @@ function chimneyPuff(effect, moved) {
 		rollSpeed: .75,
 		speed: [f$45((random$18(3) + 3) / 10), 0],
 		size: 1.5,
-		fadeOutCnt: duration - toInt$1(duration / 3)
+		fadeOutCnt: duration - toInt(duration / 3)
 	});
 }
 var f$45, BLESSING, SIGHT, SHADOW, SPARKLE6, HOLY_WATER, CHIMNEY_SMOKE, POISON_HIT, THUNDERSTORM, DARK_BREATH, SPARKLE3, SPARKLE2, IDLE, SNOWFLAKE, Drifter, SCRIPTS$1, DriftParticleEffect;
@@ -325653,14 +326999,14 @@ var init_DriftParticle = __esmMin((() => {
 				sound$2(effect, "effect\\wizard_sightrasher.wav");
 			}
 			if (tick % 5 === 0 && tick < 20) {
-				const reach = f$45(toInt$1(tick / 5) + 5);
+				const reach = f$45(toInt(tick / 5) + 5);
 				for (const shadow of [false, true]) for (let index = 0; index < 8; index++) {
-					const angle = toInt$1(f$45(index * -45));
+					const angle = toInt(f$45(index * -45));
 					const [sine, cosine] = [ClientSine(angle), ClientCosine(angle)];
 					effect.drifter({
 						sprite: shadow ? SHADOW : SIGHT,
 						duration: 85 - tick,
-						lift: vec3$3(f$45(reach * sine), shadow ? 0 : toInt$1(tick / 3) - 20, f$45(-reach * cosine)),
+						lift: vec3$3(f$45(reach * sine), shadow ? 0 : toInt(tick / 3) - 20, f$45(-reach * cosine)),
 						velocity: vec3$3(sine, 0, f$45(cosine * -1)),
 						animSpeed: shadow ? 3 : random$18(2) + 3,
 						size: shadow ? f$45(1 - f$45(tick / 30)) : f$45(2.5 - f$45(tick / 10)),
@@ -325773,13 +327119,13 @@ var init_DriftParticle = __esmMin((() => {
 				rollSpeed: 3,
 				alpha: 70,
 				alphaSpeed: f$45(25.4),
-				fadeOutCnt: 10 - toInt$1(2)
+				fadeOutCnt: 10 - toInt(2)
 			});
 		}],
 		[EF.EF_RUWACH, (effect, tick) => {
 			effect.follow();
 			if (tick % 3 !== 0) return;
-			const angle = toInt$1(f$45(tick / 1.3 * -5));
+			const angle = toInt(f$45(tick / 1.3 * -5));
 			const x = f$45(ClientSine(angle) * 15);
 			const z = f$45(ClientCosine(angle) * -15);
 			effect.drifter({
@@ -325807,7 +327153,7 @@ var init_DriftParticle = __esmMin((() => {
 		[EF.EF_SIGHT2, (effect, tick) => {
 			effect.follow();
 			if (tick % 2 !== 0) return;
-			const angle = toInt$1(f$45(tick * -5));
+			const angle = toInt(f$45(tick * -5));
 			effect.drifter({
 				sprite: SIGHT,
 				duration: 20,
@@ -325845,7 +327191,7 @@ var init_DriftParticle = __esmMin((() => {
 					size: f$45((random$18(15) + 25) / 50),
 					alpha: 0,
 					alphaSpeed: f$45(25.4),
-					fadeOutCnt: 320 - toInt$1(64)
+					fadeOutCnt: 320 - toInt(64)
 				}, PP.PP_3DPARTICLE_NOMASTER);
 			}
 		}],
@@ -325898,7 +327244,7 @@ var init_DriftParticle = __esmMin((() => {
 					speed: [speed, f$45(-f$45(speed / 80) * .5)],
 					alpha: 0,
 					size: f$45(.5),
-					fadeOutCnt: 80 - toInt$1(16),
+					fadeOutCnt: 80 - toInt(16),
 					alphaSpeed: f$45(25.4)
 				});
 			}
@@ -325993,8 +327339,8 @@ function arrows(arrow) {
 			effect.state.longitude = longitude;
 			effect.state.latitude = latitude;
 			const turn = new Matrix();
-			turn.MakeXRotation(GetRadian(toInt$1(latitude)));
-			turn.AppendYRotation(GetRadian(toInt$1(longitude)));
+			turn.MakeXRotation(GetRadian(toInt(latitude)));
+			turn.AppendYRotation(GetRadian(toInt(longitude)));
 			effect.streak({
 				textures: arrow.textures,
 				duration: 70,
@@ -326014,8 +327360,8 @@ function arrows(arrow) {
 			const longitude = f$44(random$17(40) + f$44(effect.state.longitude - 20));
 			const latitude = f$44(random$17(20) + f$44(effect.state.latitude - 10));
 			const turn = new Matrix();
-			turn.MakeXRotation(GetRadian(toInt$1(latitude)));
-			turn.AppendYRotation(GetRadian(toInt$1(longitude)));
+			turn.MakeXRotation(GetRadian(toInt(latitude)));
+			turn.AppendYRotation(GetRadian(toInt(longitude)));
 			const speed = f$44((random$17(90) + 60) / 100);
 			const size = f$44((random$17(30) + 20) / 100);
 			const from = effect.state.deltaPos;
@@ -326154,7 +327500,7 @@ var init_CrossStreak = __esmMin((() => {
 					size: 7,
 					latitude: 90,
 					alpha: 128,
-					fadeOutCnt: duration - toInt$1(duration / 3)
+					fadeOutCnt: duration - toInt(duration / 3)
 				});
 				const speed = 2;
 				effect.band({
@@ -326177,7 +327523,7 @@ var init_CrossStreak = __esmMin((() => {
 					],
 					maxHeight: 50,
 					alpha: 128,
-					fadeOutCnt: duration - toInt$1(duration / 3)
+					fadeOutCnt: duration - toInt(duration / 3)
 				});
 			}
 			if (tick % (g_serviceOptions.Get(229) == 0 ? 5 : 15) !== 0) return;
@@ -326209,7 +327555,7 @@ var init_CrossStreak = __esmMin((() => {
 				beats = 0;
 				for (let index = 0; index < 10; index++) {
 					const turn = new Matrix();
-					turn.MakeYRotation(GetRadian(toInt$1(actor.angle)));
+					turn.MakeYRotation(GetRadian(toInt(actor.angle)));
 					const spin = random$17(360);
 					effect.streak({
 						texture: "effect\\ac_center2.tga",
@@ -326236,7 +327582,7 @@ var init_CrossStreak = __esmMin((() => {
 				}
 			}
 			if (tick <= 35 || tick % 3 !== 0 || beats >= (effect.state.count | 0)) return;
-			const facing = toInt$1(actor.angle);
+			const facing = toInt(actor.angle);
 			const driftX = random$17(10);
 			const driftY = random$17(20);
 			rand$3();
@@ -326250,7 +327596,7 @@ var init_CrossStreak = __esmMin((() => {
 				longitude: [facing, 0],
 				latitude: -90,
 				moved: transform$6(vec3$3(0, -2, 1), turn.values),
-				lift: vec3$3(toInt$1((driftX + 1) / 5), toInt$1((driftY + 1) / 2) - 12, 0),
+				lift: vec3$3(toInt((driftX + 1) / 5), toInt((driftY + 1) / 2) - 12, 0),
 				rise: [speed, f$44(-f$44(speed / 12) * .5)],
 				outer: [
 					1.5,
@@ -326267,7 +327613,7 @@ var init_CrossStreak = __esmMin((() => {
 					0,
 					0
 				],
-				fadeOutCnt: 12 - toInt$1(6)
+				fadeOutCnt: 12 - toInt(6)
 			});
 			beats += 1;
 		}],
@@ -326694,19 +328040,19 @@ var init_SoulLight = __esmMin((() => {
 				else if (set.process > 30) light.alpha = Math.max(0, f$42(light.alpha - 3));
 				const [rising, sinking, level] = set.lights;
 				if (rising.at.y < 0) {
-					rising.at.x = f$42(rising.at.x + f$42(STEP$4 * sine$17(toInt$1(rising.sways[0]))));
-					rising.at.z = f$42(rising.at.z + f$42(STEP$4 * sine$17(toInt$1(rising.sways[2]))));
+					rising.at.x = f$42(rising.at.x + f$42(STEP$4 * sine$17(toInt(rising.sways[0]))));
+					rising.at.z = f$42(rising.at.z + f$42(STEP$4 * sine$17(toInt(rising.sways[2]))));
 				}
 				rising.at.y = f$42(rising.at.y - STEP$4);
 				if (sinking.at.y < 0) {
-					sinking.at.x = f$42(sinking.at.x - f$42(STEP$4 * sine$17(toInt$1(sinking.sways[0]))));
-					sinking.at.z = f$42(sinking.at.z - f$42(STEP$4 * sine$17(toInt$1(sinking.sways[2]))));
+					sinking.at.x = f$42(sinking.at.x - f$42(STEP$4 * sine$17(toInt(sinking.sways[0]))));
+					sinking.at.z = f$42(sinking.at.z - f$42(STEP$4 * sine$17(toInt(sinking.sways[2]))));
 				}
 				sinking.at.y = f$42(sinking.at.y + STEP$4);
 				if (level.at.y < 0) {
 					const step = f$42(STEP$4 * f$42(1.2));
-					level.at.x = f$42(level.at.x + f$42(step * sine$17(toInt$1(level.sways[0]))));
-					level.at.z = f$42(level.at.z - f$42(step * sine$17(toInt$1(level.sways[2]))));
+					level.at.x = f$42(level.at.x + f$42(step * sine$17(toInt(level.sways[0]))));
+					level.at.z = f$42(level.at.z - f$42(step * sine$17(toInt(level.sways[2]))));
 				}
 			}
 			++this.state.stateCnt;
@@ -326718,10 +328064,10 @@ var init_SoulLight = __esmMin((() => {
 				const mark = sways[index + 1];
 				if (mark > sways[index]) {
 					sways[index] = Math.min(359, f$42(sways[index] + 3));
-					if (sways[index] > mark) sways[index + 1] = safeRandom$3(toInt$1(sways[index]));
+					if (sways[index] > mark) sways[index + 1] = safeRandom$3(toInt(sways[index]));
 				} else {
 					sways[index] = Math.max(0, f$42(sways[index] - 2));
-					if (sways[index] <= sways[index + 1]) sways[index + 1] = 359 - safeRandom$3(toInt$1(sways[index]));
+					if (sways[index] <= sways[index + 1]) sways[index + 1] = 359 - safeRandom$3(toInt(sways[index]));
 				}
 			}
 		}
@@ -326748,7 +328094,7 @@ var init_SoulLight = __esmMin((() => {
 					if (placed[0].y > 0) continue;
 					const color = colour(set.tint, light.shade);
 					if (!color) continue;
-					const alpha = toInt16(Math.max(toInt$1(light.alpha), 0));
+					const alpha = toInt16(Math.max(toInt(light.alpha), 0));
 					const world = placed.map((point) => vec3$3(f$42(point.x + at.x), f$42(point.y + at.y), f$42(point.z + at.z)));
 					teiRect(this, world, alpha, color, 2, out);
 				}
@@ -326951,8 +328297,8 @@ var init_FreezeSphere = __esmMin((() => {
 				0,
 				2,
 				4
-			].map((axis) => f$41(sine$16(toInt$1(this.wander[axis])) * f$41(.5)));
-			const round = toInt$1(this.round);
+			].map((axis) => f$41(sine$16(toInt(this.wander[axis])) * f$41(.5)));
+			const round = toInt(this.round);
 			this.at.x = f$41(f$41(sine$16(round) * 7) + x);
 			this.at.z = f$41(f$41(cosine$23(round) * 7) + z);
 			this.at.y = f$41(-15 + y);
@@ -326982,10 +328328,10 @@ var init_FreezeSphere = __esmMin((() => {
 			const wander = this.wander;
 			for (let axis = 0; axis < 6; axis += 2) if (wander[axis + 1] > wander[axis]) {
 				wander[axis] = Math.min(359, f$41(wander[axis] + 1));
-				if (wander[axis] > wander[axis + 1]) wander[axis + 1] = randomOrNone$1(toInt$1(wander[axis]));
+				if (wander[axis] > wander[axis + 1]) wander[axis + 1] = randomOrNone$1(toInt(wander[axis]));
 			} else {
 				wander[axis] = Math.max(0, f$41(wander[axis] - 1));
-				if (wander[axis] <= wander[axis + 1]) wander[axis + 1] = 359 - randomOrNone$1(toInt$1(wander[axis]));
+				if (wander[axis] <= wander[axis + 1]) wander[axis + 1] = 359 - randomOrNone$1(toInt(wander[axis]));
 			}
 		}
 		draw() {
@@ -326994,7 +328340,7 @@ var init_FreezeSphere = __esmMin((() => {
 				view: cameraView().values,
 				count: 0
 			};
-			const breath = f$41(f$41(sine$16(toInt$1(this.beat)) * 1) * f$41(.05));
+			const breath = f$41(f$41(sine$16(toInt(this.beat)) * 1) * f$41(.05));
 			this.texture = this.sphere;
 			this.square(f$41(breath + 1), [
 				68,
@@ -327061,7 +328407,7 @@ var init_FreezeSphere = __esmMin((() => {
 			this.render.position.y = actor.render.position.y;
 			this.render.position.z = actor.render.position.z;
 			const total = this.state.deltaPos.x;
-			const count = Math.min(5, toInt$1(total));
+			const count = Math.min(5, toInt(total));
 			if (this.state.stateCnt === 0 && count > 0) for (let index = 0; index < count; index++) {
 				const sphere = this.LaunchEffectPrim(PP.PP_DRIFTING_SPARKS, vec3$3(0, 0, 0), FreezeSphere);
 				this.state.currentPrimitive = sphere;
@@ -327267,7 +328613,7 @@ var init_LinkParticle = __esmMin((() => {
 			if (process <= 10) this.alpha = f$38(this.alpha + 20);
 			else if (process > (this.kind >= 1 ? 90 : 270)) this.alpha = Math.max(0, f$38(this.alpha - 5));
 			this.radius = f$38(this.radius + f$38(.05));
-			const radius = toInt$1(this.radius);
+			const radius = toInt(this.radius);
 			const phase = this.kind === BACK$1 ? 60 - process % 60 : process % 60;
 			this.at = vec3$3(f$38(radius * sine$14(6 * phase)), -25, f$38(radius * cosine$21(6 * phase)));
 			++this.state.stateCnt;
@@ -327367,7 +328713,7 @@ var init_SoulLink = __esmMin((() => {
 			if (process <= 10) this.alpha = f$37(this.alpha + 20);
 			else if (process > 170) this.alpha = Math.max(0, f$37(this.alpha - 5));
 			this.angle = Math.min(359, f$37(f$37(f$37(process / 10) / 3) + this.angle));
-			const angle = toInt$1(this.angle);
+			const angle = toInt(this.angle);
 			this.along = f$37(f$37(angle / 6) - 30);
 			this.up = f$37(-f$37(sine$13(angle) * 20) - 40);
 			++this.state.stateCnt;
@@ -327394,7 +328740,7 @@ var init_SoulLink = __esmMin((() => {
 			if (corners[0].y > 0) return;
 			if (this.process < 180) this.sendLight(shift);
 			const placed = corners.map((point) => vec3$3(f$37(point.x + at.x), f$37(point.y + at.y), f$37(point.z + at.z)));
-			teiRect(this, placed, toInt$1(this.alpha), [
+			teiRect(this, placed, toInt(this.alpha), [
 				125,
 				125,
 				255
@@ -327603,7 +328949,7 @@ var init_HomingBlade = __esmMin((() => {
 				const from = this.blades[echo - 1];
 				const to = this.blades[echo];
 				to.at = vec3$3(from.at.x, from.at.y, from.at.z);
-				to.alpha = toInt16(toInt$1(f$36(from.alpha * f$36(.8))));
+				to.alpha = toInt16(toInt(f$36(from.alpha * f$36(.8))));
 				to.spin = from.spin;
 			}
 		}
@@ -327878,23 +329224,23 @@ var init_ColdHit = __esmMin((() => {
 			if (long) {
 				this.height = random$10(10) + 100;
 				this.width = 10;
-				this.speed = f$34(toInt$1(random$10(45) / 10) + 12.8);
+				this.speed = f$34(toInt(random$10(45) / 10) + 12.8);
 			} else {
 				this.height = random$10(5) + 45;
 				this.width = 4;
-				this.speed = f$34(toInt$1(random$10(45) / 10) + 4.8);
+				this.speed = f$34(toInt(random$10(45) / 10) + 4.8);
 			}
 			this.accel = f$34(-f$34(this.speed / this.state.duration) / 1.5);
 			const spread = random$10(5);
-			this.start.x = f$34(ClientSine(toInt$1(degree)) * spread);
-			this.start.y = f$34(f$34(ClientCosine(toInt$1(degree)) * -spread) - 20);
+			this.start.x = f$34(ClientSine(toInt(degree)) * spread);
+			this.start.y = f$34(f$34(ClientCosine(toInt(degree)) * -spread) - 20);
 			this.alpha = 200;
 			this.fadeOutCnt = this.state.duration - 10;
 		}
 		draw() {
 			if (!g_session.IsEffectRenderEnabled() || !this.IsPartyVisible()) return;
-			const sn = ClientSine(toInt$1(this.roll));
-			const cs = ClientCosine(toInt$1(this.roll));
+			const sn = ClientSine(toInt(this.roll));
+			const cs = ClientCosine(toInt(this.roll));
 			const halfHeight = f$34(this.height * .5);
 			const halfWidth = f$34(this.width * .5);
 			const notch = f$34(halfHeight / f$34(1.2));
@@ -327935,7 +329281,7 @@ var init_ColdHit = __esmMin((() => {
 			this.height = 1;
 			this.widthSpeed = 6;
 			this.heightSpeed = 6;
-			this.fadeOutCnt = this.state.duration - toInt$1(this.state.duration / 3);
+			this.fadeOutCnt = this.state.duration - toInt(this.state.duration / 3);
 		}
 		onProcess() {
 			if (this.state.stateCnt === 10) {
@@ -328090,8 +329436,8 @@ var init_AttackEnergy2 = __esmMin((() => {
 			};
 			for (const ring of this.rings) {
 				if (ring.alpha <= 0) continue;
-				const lower = toInt$1(ring.phase);
-				const upper = Math.min(90, toInt$1(f$33(ring.phase + 10)));
+				const lower = toInt(ring.phase);
+				const upper = Math.min(90, toInt(f$33(ring.phase + 10)));
 				let last = null;
 				for (let count = 0, order = 0; count <= 360; count += STEP$3, order++) {
 					const round = count === 360 ? ring.spin : count + ring.spin >= 360 ? count + ring.spin - 360 : count + ring.spin;
@@ -328520,7 +329866,7 @@ var init_MelodyBeam = __esmMin((() => {
 					place(innerX, innerZ),
 					base
 				];
-				teiRect(this, corners, toInt$1(this.alpha / 4), glow, 6, out, true);
+				teiRect(this, corners, toInt(this.alpha / 4), glow, 6, out, true);
 				teiRect(this, corners, this.alpha, color, 2, out, true);
 			}
 		}
@@ -328730,7 +330076,7 @@ var init_GrandCross = __esmMin((() => {
 					upThree,
 					upFour
 				], bar.alpha, 6);
-				const half = toInt16(toInt$1(bar.alpha / 2));
+				const half = toInt16(toInt(bar.alpha / 2));
 				quad([
 					three,
 					one,
@@ -328830,7 +330176,7 @@ var init_FireSplash = __esmMin((() => {
 				ring.roll = turn;
 				ring.rollSpeed = -18;
 				ring.rollAccel = f$27(-f$27(ring.rollSpeed / duration) / 2.5);
-				ring.fadeOutCnt = duration - toInt$1(duration / 2);
+				ring.fadeOutCnt = duration - toInt(duration / 2);
 			}
 			++this.state.stateCnt;
 			return this.state.stateCnt < this.state.duration;
@@ -329101,7 +330447,7 @@ var init_BottomOut = __esmMin((() => {
 			for (const glow of this.glows) {
 				if (glow.alpha <= 0) continue;
 				if (dimmed && glow.alpha > 100) glow.alpha = 100;
-				const radius = f$24(f$24(f$24(glow.size * sine$5(toInt$1(glow.phase))) * f$24(.05)) + glow.size);
+				const radius = f$24(f$24(f$24(glow.size * sine$5(toInt(glow.phase))) * f$24(.05)) + glow.size);
 				const [one, two, three, four] = [
 					45,
 					135,
@@ -329344,7 +330690,7 @@ var init_DigitalSpace = __esmMin((() => {
 			const d = distance.v;
 			const { width, height } = g_renderer.viewport;
 			const shift = this.render.spriteOffsetX | 0;
-			const alpha = f$22(toUint8(toInt$1(s.alpha)) / 255);
+			const alpha = f$22(toUint8(toInt(s.alpha)) / 255);
 			for (let index = 0; index < frame.cellCount; ++index) {
 				const cell = frame.Cell(index);
 				if (cell.image === -1) return;
@@ -329366,7 +330712,7 @@ var init_DigitalSpace = __esmMin((() => {
 				quad.topRhw = across(top);
 				quad.angle = cell.rotation;
 				const rgb = toUint32((layer.red << 16) + (layer.green << 8) + layer.blue);
-				quad.color = (toUint32(toUint8(toInt$1(f$22(alpha * layer.alpha)))) << 24 | rgb) >>> 0;
+				quad.color = (toUint32(toUint8(toInt(f$22(alpha * layer.alpha)))) << 24 | rgb) >>> 0;
 				this.DrawQuad(quad, ref(sprite, "palette"), s.renderFlag, 0, 0, 0);
 			}
 		}
@@ -329425,10 +330771,10 @@ function randomOrNone(range) {
 function drift$2(angles, at) {
 	if (angles[at + 1] > angles[at]) {
 		angles[at] = Math.min(359, f$21(angles[at] + 3));
-		if (angles[at] > angles[at + 1]) angles[at + 1] = randomOrNone(toInt$1(angles[at]));
+		if (angles[at] > angles[at + 1]) angles[at + 1] = randomOrNone(toInt(angles[at]));
 	} else {
 		angles[at] = Math.max(0, f$21(angles[at] - 2));
-		if (angles[at] <= angles[at + 1]) angles[at + 1] = 359 - randomOrNone(toInt$1(angles[at]));
+		if (angles[at] <= angles[at + 1]) angles[at + 1] = 359 - randomOrNone(toInt(angles[at]));
 	}
 }
 var f$21, sine$3, cosine$10, Ember, KouenkaEffect;
@@ -329479,8 +330825,8 @@ var init_Kouenka = __esmMin((() => {
 			at.y = f$21(at.y - this.rise);
 			s.alpha = f$21(s.alpha - 3);
 			if (s.alpha < 3) s.alpha = 0;
-			at.x = f$21(at.x + f$21(f$21(.15) * sine$3(toInt$1(this.angles[0]))));
-			at.z = f$21(at.z + f$21(f$21(.15) * sine$3(toInt$1(this.angles[2]))));
+			at.x = f$21(at.x + f$21(f$21(.15) * sine$3(toInt(this.angles[0]))));
+			at.z = f$21(at.z + f$21(f$21(.15) * sine$3(toInt(this.angles[2]))));
 			const position = this.render.position;
 			[position.x, position.y, position.z] = [
 				at.x,
@@ -329629,7 +330975,7 @@ var init_FrostMisty = __esmMin((() => {
 					point.y = f$20(point.y - 30);
 					return vec3$3(f$20(point.x + at.x), f$20(point.y + at.y), f$20(point.z + at.z));
 				});
-				const alpha = toInt$1(this.alphas[layer]);
+				const alpha = toInt(this.alphas[layer]);
 				if (alpha > 0) {
 					const color = layer === 9 ? [
 						55,
@@ -331983,7 +333329,7 @@ var init_StatusChangeEffects = __esmMin((() => {
 			actor.SendMsg(null, 52, 0, 0, 0, 0, 0, 0);
 			return;
 		}
-		if (toInt$1(actor.maxHp) === status.d) return;
+		if (toInt(actor.maxHp) === status.d) return;
 		actor.maxHp = status.d | 0;
 		const flags = actor.stateFlags;
 		if (IsHiding(flags) || IsCloaking(flags) || IsInvisible(flags)) return;
@@ -332423,7 +333769,7 @@ function launchToward(caster, target, effectId) {
 	const effect = launch$2(caster, effectId);
 	if (effect !== null) {
 		const position = vcopy(target.render.position);
-		effect.SendMsg(null, AM_SETPOS$7, 0, position, 0, 0, 0, 0);
+		effect.SendMsg(null, AM_SETPOS$8, 0, position, 0, 0, 0, 0);
 	}
 }
 /** the delay (ms) before a hit lands: the caster's attack motion at its speed, as the client's unsigned */
@@ -332561,7 +333907,7 @@ function changeFurtherHit(message, skillId, previous) {
 		message.effectId = g_session.FindSkillFollowEffect(skillId);
 	}
 }
-var f32$29, DMG_ENDURE, DMG_SPLASH, DMG_SINGLE, DMG_MULTI_HIT, DMG_MULTI_HIT_ENDURE, DMG_CRITICAL, DMG_MULTI_HIT_CRITICAL, DMG_SPLASH_ENDURE, PLAYED_TYPES, MULTI_HIT_TYPES, REPEATED_TYPES, AM_SETPOS$7, AM_WILL_BE_ATTACKED$1, AM_SETCOUNT$4, AM_WILL_BE_ATTACK, AM_WILL_BE_ATTACKED2$1, AM_WILL_BE_ATTACKED2DASH$1, AM_ATTACKEDNOMOTION, AM_ATTACKED_CRITICAL, AM_ATTACKED_SKILL, AM_ATTACKEDNOMOTION_SKILL, AM_ATTACKED_MANYTIMES_CRITICAL, ST_ATTACK$4, ST_ATTACK2$2, SPRITE_ACTION_ATTACK2$1, SPRITE_ACTION_SKILL$1, MM_QUAKE$3, CAMERA_SHAKE_DEFAULT$2, TT_MIN_EFFECT_ON_OFF$8, NPC_MOB_TYPE, JT_ARCHER_SKELETON, JT_G_ARCHER_SKELETON, MAX_HIT_COUNT, SKILLS_WITHOUT_ACTION, NO_ARROW_SKILLS, SPLASH_EFFECT_SKILLS, CLOUD_KILLS, SPLASHES_WITHOUT_TARGET, KEEP_SPEED_SKILLS, KEEP_MOTION_SKILLS, SUMMON_SOUNDS, COMBO_FOLLOWS, HIT_EFFECTS, DAMAGE_ACTIONS, FIRST_MESSAGES, FOLLOW_EACH_HIT, SKILL_ANIMATION, CASTER_FRAMES, SkillMessageMethods;
+var f32$29, DMG_ENDURE, DMG_SPLASH, DMG_SINGLE, DMG_MULTI_HIT, DMG_MULTI_HIT_ENDURE, DMG_CRITICAL, DMG_MULTI_HIT_CRITICAL, DMG_SPLASH_ENDURE, PLAYED_TYPES, MULTI_HIT_TYPES, REPEATED_TYPES, AM_SETPOS$8, AM_WILL_BE_ATTACKED$1, AM_SETCOUNT$5, AM_WILL_BE_ATTACK, AM_WILL_BE_ATTACKED2$1, AM_WILL_BE_ATTACKED2DASH$1, AM_ATTACKEDNOMOTION, AM_ATTACKED_CRITICAL, AM_ATTACKED_SKILL, AM_ATTACKEDNOMOTION_SKILL, AM_ATTACKED_MANYTIMES_CRITICAL, ST_ATTACK$4, ST_ATTACK2$2, SPRITE_ACTION_ATTACK2$1, SPRITE_ACTION_SKILL$1, MM_QUAKE$3, CAMERA_SHAKE_DEFAULT$2, TT_MIN_EFFECT_ON_OFF$8, NPC_MOB_TYPE, JT_ARCHER_SKELETON, JT_G_ARCHER_SKELETON, MAX_HIT_COUNT, SKILLS_WITHOUT_ACTION, NO_ARROW_SKILLS, SPLASH_EFFECT_SKILLS, CLOUD_KILLS, SPLASHES_WITHOUT_TARGET, KEEP_SPEED_SKILLS, KEEP_MOTION_SKILLS, SUMMON_SOUNDS, COMBO_FOLLOWS, HIT_EFFECTS, DAMAGE_ACTIONS, FIRST_MESSAGES, FOLLOW_EACH_HIT, SKILL_ANIMATION, CASTER_FRAMES, SkillMessageMethods;
 var init_SkillMessage = __esmMin((() => {
 	init_RagEffectData();
 	init_CppRuntime();
@@ -332600,9 +333946,9 @@ var init_SkillMessage = __esmMin((() => {
 		DMG_MULTI_HIT_CRITICAL
 	]);
 	/** The messages */
-	AM_SETPOS$7 = 14;
+	AM_SETPOS$8 = 14;
 	AM_WILL_BE_ATTACKED$1 = 27;
-	AM_SETCOUNT$4 = 44;
+	AM_SETCOUNT$5 = 44;
 	AM_WILL_BE_ATTACK = 108;
 	AM_WILL_BE_ATTACKED2$1 = 130;
 	AM_WILL_BE_ATTACKED2DASH$1 = 133;
@@ -333006,7 +334352,7 @@ var init_SkillMessage = __esmMin((() => {
 			const { cellX, cellY, attackSpeed, motionSpeed } = info;
 			if (hitCount <= 0 || hitCount > MAX_HIT_COUNT) hitCount = 1;
 			const level = skillId !== SkillConst_default.KN_PIERCE ? info.level : hitCount;
-			const damage = toInt$1(info.damage / hitCount);
+			const damage = toInt(info.damage / hitCount);
 			this.hitTargetAid = info.targetAid;
 			let target;
 			let known = false;
@@ -333069,7 +334415,7 @@ var init_SkillMessage = __esmMin((() => {
 			if (!keepMotion) this.SetState(motion.v, 1);
 			if (ShowsCastEffect(skillId) && level !== -2) {
 				const effect = launch$2(this, castEffect.v);
-				if (effect !== null) effect.SendMsg(null, AM_SETCOUNT$4, 0, hitCount, 0, 0, 0, 0);
+				if (effect !== null) effect.SendMsg(null, AM_SETCOUNT$5, 0, hitCount, 0, 0, 0, 0);
 			}
 			if (type !== DMG_SPLASH) g_session.PlaySkillEffect(skillId, hitCount, this, target);
 			if (target !== null && target !== this && !g_skillActionMgr.KeepSkillAttackMotion(skillId, type) && this.render.state !== ST_ATTACK2$2 && this.render.state !== ST_ATTACK$4) this.Face(targetPos.x, targetPos.z);
@@ -333086,8 +334432,8 @@ var init_SkillMessage = __esmMin((() => {
 			if (followEffect === EF.EF_COMBOATTACK1 && level in COMBO_FOLLOWS) followEffect = COMBO_FOLLOWS[level];
 			const launched = launch$2(this, skillEffect);
 			if (launched !== null) {
-				launched.SendMsg(null, AM_SETCOUNT$4, 0, hitCount, 0, 0, 0, 0);
-				launched.SendMsg(null, AM_SETPOS$7, 0, targetPos, 0, 0, 0, 0);
+				launched.SendMsg(null, AM_SETCOUNT$5, 0, hitCount, 0, 0, 0, 0);
+				launched.SendMsg(null, AM_SETPOS$8, 0, targetPos, 0, 0, 0, 0);
 			}
 			let hitEffect = !(skillId >= SkillConst_default.TK_RUN && skillId <= SkillConst_default.SL_SKA) && skillId < SkillConst_default.TK_MISSION ? 0 : -1;
 			const own = HIT_EFFECTS[skillId];
@@ -334137,6 +335483,13 @@ function setTintHook(hook) {
 	_onTint = hook;
 }
 /**
+* @param {{hasEffect?: function(number, number): boolean, removeEffect?: function(number, number)}} hooks
+*/
+function setActorEffectHooks(hooks) {
+	_hasManagedEffect = hooks && typeof hooks.hasEffect === "function" ? hooks.hasEffect : () => false;
+	_removeManagedEffect = hooks && typeof hooks.removeEffect === "function" ? hooks.removeEffect : () => {};
+}
+/**
 * The actor's render.color (and its colorChannels view) over the entity's
 * _effectTint, one of the colours roBrowser multiplies into effectColor.
 */
@@ -334286,7 +335639,7 @@ function syncActor(actor) {
 		if (actor.entity._effectLift) actor.render.position.y -= actor.entity._effectLift * 5;
 	}
 }
-var STATUS_TEXTS, ST_NATURE_PROTECTION, RIDING_STATES, SPRITE_SETTERS, MAX_CATCH_UP$4, _failed$3, _fog$1, AM_MASTER_DEAD, AM_SETCOUNT$3, AM_SETPOS$6, AM_SET_DURATION$1, SPIRIT_IDS, AM_DELETE_EFFECT$3, AM_MAKE_LASSITUDE_EFFECT, AM_DELETE_LASSITUDE_EFFECT, AM_MAKE_MISFORTUNE_EFFECT, AM_DELETE_MISFORTUNE_EFFECT, AM_MAKE_DEEPSILENCE_EFFECT, AM_DELETE_DEEPSILENCE_EFFECT, AM_MAKE_NUMBER$2, MET_NUMBER_HEAL$2, AM_MAKE_SLEEP_EFFECT$1, AM_DELETE_SLEEP_EFFECT$1, MSG_ICONS, AM_CHANGE_COLOR, AM_RETURN_COLOR$1, ACTOR_PROTOTYPE, _onTint, _actors, RagEffectRenderer;
+var STATUS_TEXTS, ST_NATURE_PROTECTION, RIDING_STATES, SPRITE_SETTERS, MAX_CATCH_UP$4, _failed$3, _fog$1, AM_MASTER_DEAD, AM_SETCOUNT$4, AM_SETPOS$7, AM_SET_DURATION$2, SPIRIT_IDS, AM_DELETE_EFFECT$3, AM_MAKE_LASSITUDE_EFFECT, AM_DELETE_LASSITUDE_EFFECT, AM_MAKE_MISFORTUNE_EFFECT, AM_DELETE_MISFORTUNE_EFFECT, AM_MAKE_DEEPSILENCE_EFFECT, AM_DELETE_DEEPSILENCE_EFFECT, AM_MAKE_NUMBER$2, MET_NUMBER_HEAL$2, AM_MAKE_SLEEP_EFFECT$1, AM_DELETE_SLEEP_EFFECT$1, MSG_ICONS, AM_CHANGE_COLOR, AM_RETURN_COLOR$1, ACTOR_PROTOTYPE, _onTint, _hasManagedEffect, _removeManagedEffect, _actors, RagEffectRenderer;
 var init_RagEffectRenderer = __esmMin((() => {
 	init_Effect();
 	init_ActorMark();
@@ -334492,15 +335845,16 @@ var init_RagEffectRenderer = __esmMin((() => {
 	_fog$1 = null;
 	/** ACTORMESSAGE values the effects send their actor */
 	AM_MASTER_DEAD = 24;
-	AM_SETCOUNT$3 = 44;
-	AM_SETPOS$6 = 14;
+	AM_SETCOUNT$4 = 44;
+	AM_SETPOS$7 = 14;
 	/** AM_SET_DURATION: the frames an effect lasts (AM_MAKE_BEGIN_SPELL / AM_MAKE_MAGIC_TARGET send delay / 16) */
-	AM_SET_DURATION$1 = 80;
+	AM_SET_DURATION$2 = 80;
 	/** EF_CHOOKGI, EF_CHOOKGI2, EF_CHOOKGI3: the spirit spheres, counted by AM_SETPOS */
 	SPIRIT_IDS = /* @__PURE__ */ new Set([
 		228,
 		504,
-		629
+		629,
+		833
 	]);
 	AM_DELETE_EFFECT$3 = 109;
 	AM_MAKE_LASSITUDE_EFFECT = 152;
@@ -334667,7 +336021,10 @@ var init_RagEffectRenderer = __esmMin((() => {
 		},
 		/** Whether an effect of this type is still on the actor */
 		HasId(id) {
-			return (this.effectList || []).some((renderer) => renderer && !renderer.needCleanUp && renderer.effectId === Number(id));
+			const numericId = Number(id);
+			if ((this.effectList || []).some((renderer) => renderer && !renderer.needCleanUp && renderer.effectId === numericId)) return true;
+			const aid = this.entity ? this.entity.GID : this.render ? this.render.accountId : 0;
+			return aid ? _hasManagedEffect(aid, numericId) : false;
 		},
 		/**
 		* The actor messages effects send
@@ -334729,11 +336086,15 @@ var init_RagEffectRenderer = __esmMin((() => {
 					if (this.entity) this.entity.attachments.remove(MSG_ICONS[Number(message) - 1].uid);
 					break;
 				case AM_DELETE_EFFECT$3: {
+					const effectId = Number(b);
 					const list = this.effectList || [];
-					const index = list.findIndex((renderer) => renderer.effectId === Number(b));
+					const index = list.findIndex((renderer) => renderer.effectId === effectId);
 					if (index !== -1) {
 						list[index].effect.SendMsg(this, AM_MASTER_DEAD, 0, 0, 0, 0, 0, 0);
 						list.splice(index, 1);
+					} else {
+						const aid = this.entity ? this.entity.GID : this.render ? this.render.accountId : 0;
+						if (aid) _removeManagedEffect(aid, effectId);
 					}
 					break;
 				}
@@ -334758,6 +336119,9 @@ var init_RagEffectRenderer = __esmMin((() => {
 	} });
 	/** called when an effect changes an actor's colour (the engine fades it back) */
 	_onTint = () => {};
+	/** hooks to inspect/remove table-redirected effects managed by EffectManager */
+	_hasManagedEffect = () => false;
+	_removeManagedEffect = () => {};
 	/** the stand-in actor of each roBrowser entity */
 	_actors = /* @__PURE__ */ new WeakMap();
 	RagEffectRenderer = class RagEffectRenderer {
@@ -334844,9 +336208,9 @@ var init_RagEffectRenderer = __esmMin((() => {
 		launch() {
 			const effect = createEffect(this.parent, this.effectId, this.deltaPos);
 			if (this.param) for (let i = 0; i < 4; ++i) effect.state.param[i] = Math.fround(this.param[i]);
-			if (this.count !== null) effect.SendMsg(null, AM_SETCOUNT$3, 0, this.count, 0, 0, 0, 0);
-			if (this.spiritCount !== null) effect.SendMsg(null, AM_SETPOS$6, 0, vec3$3(this.spiritCount, 0, 0), 0, 0, 0, 0);
-			if (this.stateDuration !== null) effect.SendMsg(null, AM_SET_DURATION$1, 0, this.stateDuration, 0, 0, 0, 0);
+			if (this.count !== null) effect.SendMsg(null, AM_SETCOUNT$4, 0, this.count, 0, 0, 0, 0);
+			if (this.spiritCount !== null) effect.SendMsg(null, AM_SETPOS$7, 0, vec3$3(this.spiritCount, 0, 0), 0, 0, 0, 0);
+			if (this.stateDuration !== null) effect.SendMsg(null, AM_SET_DURATION$2, 0, this.stateDuration, 0, 0, 0, 0);
 			return effect;
 		}
 		/** the parent's position this tick: its entity's, or the effect's own */
@@ -334858,7 +336222,12 @@ var init_RagEffectRenderer = __esmMin((() => {
 		init() {
 			this.ready = true;
 		}
+		reset() {
+			this.ready = false;
+			this.needInit = true;
+		}
 		free() {
+			this.needCleanUp = true;
 			this.ready = false;
 		}
 		/**
@@ -334900,8 +336269,14 @@ var init_RagEffectRenderer = __esmMin((() => {
 					}
 				}
 				this.effect.draw();
+				this._drewOnce = true;
 			} catch (error) {
 				this.needCleanUp = true;
+				const onFallback = this._Params?.Inst?.onFallback || this._Params?.effect?.onFallback;
+				if (!this._drewOnce && !this._fallbackTriggered && typeof onFallback === "function") {
+					this._fallbackTriggered = true;
+					onFallback(this._Params);
+				}
 				if (this._Params && this._Params.Inst) {
 					this._Params.Inst.persistent = false;
 					this._Params.Inst.repeatEnd = false;
@@ -336393,7 +337768,7 @@ function setClipCorners(vertices, transform) {
 }
 /** The clip's colour, its alpha times the particle's */
 function clipColor(transform, alpha) {
-	const a = toInt$1(f32$28(transform.crA * alpha));
+	const a = toInt(f32$28(transform.crA * alpha));
 	const [red, green, blue] = [
 		transform.crR,
 		transform.crG,
@@ -336449,7 +337824,7 @@ function moveTransform(transform, by, clip, elapsed) {
 			break;
 		case 3: {
 			const frame = f32$28(by.anidelta + transform.aniframe);
-			transform.aniframe = frame >= count ? f32$28(frame - f32$28(toInt$1(f32$28(frame / count)) * count)) : frame;
+			transform.aniframe = frame >= count ? f32$28(frame - f32$28(toInt(f32$28(frame / count)) * count)) : frame;
 			break;
 		}
 		case 4: {
@@ -336459,8 +337834,8 @@ function moveTransform(transform, by, clip, elapsed) {
 		}
 		case 5: {
 			const last = count - 1;
-			const frame = toInt$1(f32$28(f32$28(elapsed * by.anidelta) + transform.aniframe));
-			const bounce = toInt$1(frame / last);
+			const frame = toInt(f32$28(f32$28(elapsed * by.anidelta) + transform.aniframe));
+			const bounce = toInt(frame / last);
 			transform.aniframe = bounce & 1 ? Math.imul(bounce + 1, last) - frame : frame - Math.imul(bounce, last);
 			break;
 		}
@@ -336850,7 +338225,7 @@ var init_ClientEffect = __esmMin((() => {
 		UpdateFrame() {
 			if (!this.action || this.loopMode === 3) return;
 			const frameCount = this.action.FrameCount(this.animation) | 0;
-			const delay = toInt$1(this.frameDelay);
+			const delay = toInt(this.frameDelay);
 			if (delay === 0 || this.elapsedFrames >= delay && this.elapsedFrames % delay === 0) ++this.frame;
 			if (this.frame >= frameCount) {
 				if (this.loopMode === 0) this.frame = 0;
@@ -336897,7 +338272,7 @@ var init_ClientEffect = __esmMin((() => {
 				if (this.renderOptions & 512) {
 					const channels = cell.colorChannels;
 					const unit = Math.fround(1 / 255);
-					const a = toInt$1(f32$28(f32$28(f32$28(this.alpha * unit) * f32$28(channels.alpha * unit)) * 255));
+					const a = toInt(f32$28(f32$28(f32$28(this.alpha * unit) * f32$28(channels.alpha * unit)) * 255));
 					const { red, green, blue } = channels;
 					const color = toUint32(((toUint8(a) << 8 | red) << 8 | green) << 8 | blue);
 					primitive.vertices.forEach((v) => v.diffuse = color);
@@ -337417,7 +338792,7 @@ var init_ClientEffect = __esmMin((() => {
 		}
 		/** The clip's texture at its frame (in the .str's directory, when it has one) */
 		clipTexture(clip, transform) {
-			const frame = Math.max(toInt$1(transform.aniframe), 0);
+			const frame = Math.max(toInt(transform.aniframe), 0);
 			return this.m_texturePrefix.length === 0 ? clip.Texture(frame) : clip.Texture(frame, this.m_texturePrefix);
 		}
 		/**
@@ -337444,7 +338819,7 @@ var init_ClientEffect = __esmMin((() => {
 		/** plays so much of the .str at once (its frames from 80 units up) */
 		Advance(amount) {
 			if (!this.m_res) return;
-			const count = toInt$1(f32$28(this.m_data.maximumFrame * amount));
+			const count = toInt(f32$28(this.m_data.maximumFrame * amount));
 			for (let i = 0; i < count; ++i) this.Process(0, -80, 0);
 		}
 	};
@@ -338169,7 +339544,7 @@ var init_MaxLevelAura = __esmMin((() => {
 		placeRingSegment(particle) {
 			const index = particle.columnIndex;
 			const radius = f$19(sine$1(index * 9) * particle.speedParameter);
-			const angle = toInt$1(f$19(Math.imul(toInt$1(f$19(particle.angleParameter / 20)), index) + particle.angle)) % 360;
+			const angle = toInt(f$19(Math.imul(toInt(f$19(particle.angleParameter / 20)), index) + particle.angle)) % 360;
 			const tilt = particle.phaseParameter;
 			const spread = f$19(radius * cosine$8(tilt));
 			const inner = {
@@ -338199,7 +339574,7 @@ var init_MaxLevelAura = __esmMin((() => {
 				particle.transform.copy(result);
 			});
 			follow(this, this.sprites, (particle) => {
-				const degrees = toInt$1(f$19(f$19(particle.rowIndex + particle.angle) + 3));
+				const degrees = toInt(f$19(f$19(particle.rowIndex + particle.angle) + 3));
 				particle.angle = degrees;
 				const rotation = new Matrix();
 				rotation.MakeYRotation(radians$5(degrees));
@@ -338308,13 +339683,13 @@ var init_MaxLevelAura = __esmMin((() => {
 						particle.alpha = 0;
 					} else {
 						for (let i = 0; i < 2; ++i) {
-							const current = toInt$1(particle.animationValues[i]);
-							const delta = toInt$1(particle.animationValues[i + 2]) - current;
+							const current = toInt(particle.animationValues[i]);
+							const delta = toInt(particle.animationValues[i + 2]) - current;
 							particle.animationValues[i] = current + (delta > 0 ? 3 : -2);
 							if (Math.abs(delta) < 3) particle.animationValues[i + 2] = delta > 0 ? random$6(current) : 359 - random$6(current);
 						}
-						offset.x = f$19(offset.x + f$19(speed * sine$1(toInt$1(particle.animationValues[0]))));
-						offset.z = f$19(offset.z + f$19(speed * sine$1(toInt$1(particle.animationValues[1]))));
+						offset.x = f$19(offset.x + f$19(speed * sine$1(toInt(particle.animationValues[0]))));
+						offset.z = f$19(offset.z + f$19(speed * sine$1(toInt(particle.animationValues[1]))));
 						if (offset.y < -20) particle.alpha = Math.max(particle.alpha - 4, 0);
 						else if (particle.alpha !== 255) particle.alpha = 255;
 					}
@@ -338464,7 +339839,7 @@ var init_MaxLevelAura = __esmMin((() => {
 			const index = particle.columnIndex;
 			const speed = particle.speedParameter;
 			const radius = f$19(f$19(f$19(speed * sine$1(index * 9)) * .15000000596046448) + speed);
-			const direction = toInt$1(f$19(Math.imul(toInt$1(f$19(particle.angleParameter / 20)), index) + particle.angle)) % 360;
+			const direction = toInt(f$19(Math.imul(toInt(f$19(particle.angleParameter / 20)), index) + particle.angle)) % 360;
 			const tilt = particle.phaseParameter;
 			const spread = f$19(radius * cosine$8(tilt));
 			const inner = {
@@ -338495,7 +339870,7 @@ var init_MaxLevelAura = __esmMin((() => {
 			}
 		}
 		OnProcess() {
-			const yaw = toInt$1(g_modeMgr.GetGameMode().camera.camera.yaw);
+			const yaw = toInt(g_modeMgr.GetGameMode().camera.camera.yaw);
 			follow(this, this.bubbles, (particle) => {
 				let tilt = particle.phaseParameter - 1;
 				let scale = f$19(particle.scale + .07000000029802322);
@@ -338667,7 +340042,7 @@ var init_MaxLevelAura = __esmMin((() => {
 			}
 		}
 		OnProcess() {
-			const yaw = toInt$1(g_modeMgr.GetGameMode().camera.camera.yaw);
+			const yaw = toInt(g_modeMgr.GetGameMode().camera.camera.yaw);
 			follow(this, this.particles, (particle) => {
 				if (particle.elapsedFrames <= 0) return;
 				let size = f$19(particle.animationParameter * 1.02);
@@ -338682,7 +340057,7 @@ var init_MaxLevelAura = __esmMin((() => {
 				}
 				particle.animationParameter = size;
 				const rotation = new Matrix();
-				rotation.MakeYRotation(f$19(radians$5(toInt$1(particle.angle)) - radians$5(yaw)));
+				rotation.MakeYRotation(f$19(radians$5(toInt(particle.angle)) - radians$5(yaw)));
 				const scaling = new Matrix();
 				scaling.SetScale(f$19(size * .5), f$19(size * .5), 1);
 				const translate = new Matrix();
@@ -338916,7 +340291,7 @@ var init_StrSkillEffects = __esmMin((() => {
 		Open() {
 			this.gridSize = GRASS_GRID[this.effectLevel] || this.gridSize;
 			const origin = vcopy(this.positionVector);
-			const half = toInt$1(this.gridSize / 2);
+			const half = toInt(this.gridSize / 2);
 			for (let row = 0; row < this.gridSize; ++row) for (let column = 0; column < this.gridSize; ++column) {
 				const grass = CreateEZ2STRParticle(this.positionVector, 1);
 				if (!grass) continue;
@@ -338975,7 +340350,7 @@ var init_StrSkillEffects = __esmMin((() => {
 			const y = f32$27(target[1] - origin[1]);
 			const z = f32$27(target[2] - origin[2]);
 			const distance = f32$27(Math.sqrt(f32$27(f32$27(f32$27(y * y) + f32$27(x * x)) + f32$27(z * z))));
-			this.travelFrames = toInt$1(f32$27(distance * .5));
+			this.travelFrames = toInt(f32$27(distance * .5));
 			const scale = f32$27(1 / f32$27(Math.sqrt(f32$27(f32$27(f32$27(x * x) + f32$27(y * y)) + f32$27(z * z)))));
 			this.velocityX = f32$27(f32$27(scale * x) * 2);
 			this.velocityY = f32$27(f32$27(scale * y) * 2);
@@ -339465,7 +340840,7 @@ var init_GroundRangeEffects = __esmMin((() => {
 			}
 			const name = ZENKAI_TEXTURES[this.id];
 			if (name) {
-				const frame = toInt$1((quad.elapsedFrames + quad.columnIndex) / 10) % 3 + 1;
+				const frame = toInt((quad.elapsedFrames + quad.columnIndex) / 10) % 3 + 1;
 				quad.SetTexture(`effect\\${name}-${frame}.bmp`);
 			}
 		}
@@ -339586,7 +340961,7 @@ var init_GroundRangeEffects = __esmMin((() => {
 			const column = { v: 0 };
 			const row = { v: 0 };
 			mode.WorldCell(this.position[0], this.position[2], column, row);
-			const half = toInt$1(this.effectLevel / 2);
+			const half = toInt(this.effectLevel / 2);
 			for (const cell of this.particles) cell.Render(cell.columnIndex - half + column.v, cell.rowIndex - half + row.v);
 		}
 		Close() {
@@ -339634,7 +341009,7 @@ var init_GroundRangeEffects = __esmMin((() => {
 				quad.position.z = this.position[2];
 				quad.scale = this.scaleParameter;
 				quad.angle = this.baseAngle;
-				quad.phaseParameter = toInt$1(f32$26(quad.rowIndex * this.rotationParameter));
+				quad.phaseParameter = toInt(f32$26(quad.rowIndex * this.rotationParameter));
 				quad.alpha = this.baseAlpha;
 				quad.sourceBlend = 5;
 				quad.destinationBlend = 7;
@@ -339650,7 +341025,7 @@ var init_GroundRangeEffects = __esmMin((() => {
 				quad.position.x = this.position[0];
 				quad.position.y = this.position[1];
 				quad.position.z = this.position[2];
-				let angle = toInt$1(f32$26(quad.speedParameter + quad.angle));
+				let angle = toInt(f32$26(quad.speedParameter + quad.angle));
 				if (angle >= 360) angle -= 360;
 				else if (angle < 0) angle += 360;
 				quad.angle = angle;
@@ -339911,10 +341286,10 @@ var init_ActorQuadEffects = __esmMin((() => {
 		turn(quad) {
 			if (quad.columnIndex === 0) {
 				const step = f32$25(quad.speedParameter * 45);
-				quad.angle = toInt$1(f32$25(step + quad.angle)) % 360;
+				quad.angle = toInt(f32$25(step + quad.angle)) % 360;
 				if (this.id !== EF.EF_ROTATE_HUUMARANKA) {
 					const owner = FindRenderObject(this.actor);
-					if (owner) owner.render.angle = toInt$1(f32$25(step + owner.render.angle)) % 360;
+					if (owner) owner.render.angle = toInt(f32$25(step + owner.render.angle)) % 360;
 				}
 			} else {
 				this.alpha -= quad.columnIndex !== 1 ? 25 : 150;
@@ -339929,17 +341304,17 @@ var init_ActorQuadEffects = __esmMin((() => {
 				quad.position.z = this.position[2];
 				if (this.frame >= 5) {
 					this.turn(quad);
-					const index = toInt$1(quad.angle);
+					const index = toInt(quad.angle);
 					const radius = quad.animationParameter;
 					quad.offset.x = f32$25(radius * g_angleTables[1508 + index]);
 					quad.offset.y = -8;
 					quad.offset.z = f32$25(radius * g_angleTables[786 + index]);
-					this.angle = toInt$1(f32$25(quad.angle - 5)) % 360;
+					this.angle = toInt(f32$25(quad.angle - 5)) % 360;
 					this.alpha = quad.alpha;
 					if (quad.alpha > 0) {
 						const facing = new Matrix();
 						facing.MakeXRotation(radians$4(g_modeMgr.GetGameMode().camera.camera.pitch));
-						facing.AppendYRotation(radians$4(toInt$1(f32$25(quad.angle + 45)) % 360));
+						facing.AppendYRotation(radians$4(toInt(f32$25(quad.angle + 45)) % 360));
 						const place = new Matrix();
 						place.MakeTranslate(quad.offsetX, quad.offsetY, quad.offsetZ);
 						const result = new Matrix();
@@ -340050,7 +341425,7 @@ var init_ActorQuadEffects = __esmMin((() => {
 					quad.alpha = 0;
 					continue;
 				}
-				const group = toInt$1(index / 5);
+				const group = toInt(index / 5);
 				let maxAlpha = 255;
 				if (SOUL_GROUPS[group]) {
 					const [scale, color] = SOUL_GROUPS[group];
@@ -340139,14 +341514,14 @@ var init_ActorQuadEffects = __esmMin((() => {
 		drift(petal, offset) {
 			const angles = petal.animationValues;
 			for (let i = 0; i < 2; ++i) {
-				const current = toInt$1(angles[i]);
-				const delta = toInt$1(angles[i + 2]) - current;
+				const current = toInt(angles[i]);
+				const delta = toInt(angles[i + 2]) - current;
 				angles[i] = current + (delta > 0 ? 3 : -2);
 				if (Math.abs(delta) < 3) angles[i + 2] = delta > 0 ? random$5(current) : 359 - random$5(current);
 			}
 			const speed = petal.speedParameter;
-			offset.x = f32$25(offset.x + f32$25(speed * g_angleTables[786 + toInt$1(angles[0])]));
-			offset.z = f32$25(offset.z + f32$25(speed * g_angleTables[786 + toInt$1(angles[1])]));
+			offset.x = f32$25(offset.x + f32$25(speed * g_angleTables[786 + toInt(angles[0])]));
+			offset.z = f32$25(offset.z + f32$25(speed * g_angleTables[786 + toInt(angles[1])]));
 			if (offset.y < -20) petal.alpha = Math.max(petal.alpha - 4, 0);
 			else if (petal.alpha !== 255) petal.alpha = 255;
 		}
@@ -340208,7 +341583,7 @@ var init_ActorQuadEffects = __esmMin((() => {
 					orb.rowIndex = i;
 					orb.columnIndex = j;
 					orb.groupIndex = 1;
-					orb.angle = Math.imul(toInt$1(360 / this.count), i);
+					orb.angle = Math.imul(toInt(360 / this.count), i);
 					orb.SetTexture("effect\\thunder_center.bmp");
 					orb.alpha = 0;
 					orb.scale = .800000011920929;
@@ -340236,7 +341611,7 @@ var init_ActorQuadEffects = __esmMin((() => {
 			facing.MakeXRotation(radians$4(g_modeMgr.GetGameMode().camera.camera.pitch));
 			facing.AppendXRotation(PI$19);
 			const scale = orb.scale;
-			orb.phaseParameter = toInt$1(f32$25(orb.phaseParameter + orb.animationParameters[0])) % 360;
+			orb.phaseParameter = toInt(f32$25(orb.phaseParameter + orb.animationParameters[0])) % 360;
 			const sine = g_angleTables[786 + orb.phaseParameter];
 			let pulse = f32$25(f32$25(scale * .10000000149011612) * sine);
 			if (this.mode > 1 && orb.columnIndex === 0) pulse = f32$25(scale * .1 + pulse);
@@ -340244,7 +341619,7 @@ var init_ActorQuadEffects = __esmMin((() => {
 			const grow = new Matrix();
 			grow.SetScale(size, size, size);
 			const wave = f32$25(sine * .6000000238418579);
-			const around = toInt$1(orb.angle);
+			const around = toInt(orb.angle);
 			const radius = f32$25(wave + orb.animationParameter);
 			const place = new Matrix();
 			place.MakeTranslate(f32$25(radius * g_angleTables[1508 + around]), f32$25(f32$25(wave * orb.animationParameters[0]) + orb.animationParameters[1]), f32$25(radius * g_angleTables[786 + around]));
@@ -340367,8 +341742,8 @@ var init_RingEffects = __esmMin((() => {
 		}
 		/** the segment's corners: its foot on the ring (scale out), its top leaning out by its tilt and height */
 		shape(segment) {
-			const step = toInt$1(f32$24(segment.angleParameter / 20));
-			const angle = segment.columnIndex === 20 ? toInt$1(segment.angle) : toInt$1(f32$24(Math.imul(step, segment.columnIndex) + segment.angle)) % 360;
+			const step = toInt(f32$24(segment.angleParameter / 20));
+			const angle = segment.columnIndex === 20 ? toInt(segment.angle) : toInt(f32$24(Math.imul(step, segment.columnIndex) + segment.angle)) % 360;
 			const tilt = segment.phaseParameter;
 			const spread = f32$24(segment.speedParameter * cos$3(tilt));
 			const height = f32$24(segment.speedParameter * sin$3(tilt));
@@ -340411,7 +341786,7 @@ var init_RingEffects = __esmMin((() => {
 				segment.position.x = at.x;
 				segment.position.y = at.y;
 				segment.position.z = at.z;
-				const angle = toInt$1(f32$24(segment.angle - segment.elapsedFrames));
+				const angle = toInt(f32$24(segment.angle - segment.elapsedFrames));
 				segment.animationParameter = this.height(segment);
 				const turn = new Matrix();
 				turn.MakeYRotation(f32$24(f32$24(angle / 180) * PI$18));
@@ -340503,7 +341878,7 @@ var init_RingEffects = __esmMin((() => {
 				if (this.id === EF.EF_POWER_OF_GAIA) {
 					side.phaseParameter = side.phaseParameter + 1 < 360 ? side.phaseParameter + 1 : side.phaseParameter - 359;
 					const blue = f32$24(f32$24(sin$3(side.phaseParameter) * 100) + side.effectParameter);
-					side.SetColor(255, 255, toInt$1(blue) << 16 >> 16);
+					side.SetColor(255, 255, toInt(blue) << 16 >> 16);
 				}
 				const turn = new Matrix();
 				turn.AppendYRotation(f32$24(f32$24(yaw / -180) * PI$18));
@@ -340514,7 +341889,7 @@ var init_RingEffects = __esmMin((() => {
 		/** each side from the last one's edge to its own; the first of a square only sets the edge */
 		Render() {
 			for (const side of this.particles) {
-				const angle = toInt$1(side.angle) % 360;
+				const angle = toInt(side.angle) % 360;
 				const x = f32$24(side.scale * cos$3(angle));
 				const z = f32$24(side.scale * sin$3(angle));
 				const foot = {
@@ -340603,7 +341978,7 @@ var init_RingEffects = __esmMin((() => {
 		/** a segment's corners: its foot on the ring at its height, its top leaning out by its tilt */
 		shape(segment) {
 			const column = segment.columnIndex;
-			const angle = segment.angleParameter === 360 && column === 20 ? toInt$1(segment.angle) : toInt$1(f32$24(Math.imul(toInt$1(f32$24(segment.angleParameter / 21)), column) + segment.angle)) % 360;
+			const angle = segment.angleParameter === 360 && column === 20 ? toInt(segment.angle) : toInt(f32$24(Math.imul(toInt(f32$24(segment.angleParameter / 21)), column) + segment.angle)) % 360;
 			const tilt = segment.phaseParameter;
 			const foot = {
 				x: f32$24(cos$3(angle) * segment.scale),
@@ -340626,7 +342001,7 @@ var init_RingEffects = __esmMin((() => {
 		/** the lead segment (column 0) sets the ring's state; the rest follow it, each 5 degrees on */
 		update(segment) {
 			if (segment.columnIndex === 0) {
-				this.angle = toInt$1(segment.angle);
+				this.angle = toInt(segment.angle);
 				this.spread = segment.angleParameter;
 				this.alpha = segment.alpha;
 				this.scale = segment.scale;
@@ -340765,23 +342140,23 @@ var init_RingEffects = __esmMin((() => {
 		/** how far into the blast the quad is: its age, or for Star Emperor, how far from the middle */
 		step(quad) {
 			if (this.id !== EF.EF_STAR_EMPEROR) return quad.elapsedFrames + 1;
-			const half = toInt$1(this.effectLifetime / 2);
+			const half = toInt(this.effectLifetime / 2);
 			return half > quad.elapsedFrames ? half - quad.elapsedFrames : quad.elapsedFrames - half;
 		}
 		/** growing by rate a tick, slowing to a stop at the end of the effect's life */
 		grown(step, rate) {
 			const slowing = -f32$24(rate / this.effectLifetime);
-			return f32$24(f32$24(f32$24(slowing * .5) * toInt$1(Math.imul(step + 1, step) / 2)) + f32$24(step * rate));
+			return f32$24(f32$24(f32$24(slowing * .5) * toInt(Math.imul(step + 1, step) / 2)) + f32$24(step * rate));
 		}
 		/** fading in and out: by quarters for Star Emperor, halves for Nova */
 		fade(quad, step) {
 			const life = this.effectLifetime;
 			if (this.id === EF.EF_STAR_EMPEROR) {
-				const quarter = toInt$1(life / 4);
-				quad.alpha = Math.imul(quarter > step ? step : life - step, toInt$1(255 / quarter));
+				const quarter = toInt(life / 4);
+				quad.alpha = Math.imul(quarter > step ? step : life - step, toInt(255 / quarter));
 			} else {
-				const half = toInt$1(life / 2);
-				quad.alpha = Math.imul(half > quad.elapsedFrames ? step : life - step, toInt$1(255 / half));
+				const half = toInt(life / 2);
+				quad.alpha = Math.imul(half > quad.elapsedFrames ? step : life - step, toInt(255 / half));
 			}
 		}
 		place(quad) {
@@ -340895,10 +342270,10 @@ function isPlaying(sprite) {
 function fadeCloud(sprite, lifetimeFrames) {
 	let fade = sprite.animationParameter;
 	const alpha = sprite.alpha;
-	if (sprite.elapsedFrames === toInt$1(sprite.animationParameters[0])) fade = -f32$23(alpha / (lifetimeFrames - sprite.elapsedFrames));
+	if (sprite.elapsedFrames === toInt(sprite.animationParameters[0])) fade = -f32$23(alpha / (lifetimeFrames - sprite.elapsedFrames));
 	sprite.animationParameter = fade;
 	const level = Math.max(f32$23(fade + alpha), 0);
-	sprite.alpha = toInt$1(Math.min(level, 254));
+	sprite.alpha = toInt(Math.min(level, 254));
 }
 /** a sprite's indices for the renderer: the effect, its column, row 0, group 1 */
 function index(sprite, id, column) {
@@ -340919,7 +342294,7 @@ function towardSource(effect, x, z) {
 	angle = f32$23(180 - angle);
 	if (angle < 0) angle = f32$23(angle + 360);
 	return {
-		heading: toInt$1(angle),
+		heading: toInt(angle),
 		distance: f32$23(Math.sqrt(f32$23(f32$23(dx * dx) + f32$23(dz * dz))))
 	};
 }
@@ -340955,7 +342330,7 @@ function randomSpan(range) {
 function liftOf(id, actor) {
 	const name = actor && actor.GetNameOffset();
 	switch (id) {
-		case EF.EF_BAKURETSU_HADOU: return actor ? toInt$1(f32$23(name + 8)) : 8;
+		case EF.EF_BAKURETSU_HADOU: return actor ? toInt(f32$23(name + 8)) : 8;
 		case EF.EF_IMMUNE_PROPERTY_NOTHING:
 		case EF.EF_IMMUNE_PROPERTY_WATER:
 		case EF.EF_IMMUNE_PROPERTY_GROUND:
@@ -340965,16 +342340,16 @@ function liftOf(id, actor) {
 		case EF.EF_IMMUNE_PROPERTY_SAINT:
 		case EF.EF_IMMUNE_PROPERTY_DARKNESS:
 		case EF.EF_IMMUNE_PROPERTY_TELEKINESIS:
-		case EF.EF_IMMUNE_PROPERTY_UNDEAD: return actor ? toInt$1(f32$23(name + 25)) : 25;
+		case EF.EF_IMMUNE_PROPERTY_UNDEAD: return actor ? toInt(f32$23(name + 25)) : 25;
 	}
 	if (!actor) return null;
 	switch (id) {
 		case EF.EF_SUBJECT_AURA_1211:
 		case EF.EF_SUBJECT_AURA_1212:
-		case EF.EF_SUBJECT_AURA_1213: return toInt$1(f32$23(name + 8));
-		case EF.EF_VALKYRIE_WING: return toInt$1(f32$23(name + 3));
+		case EF.EF_SUBJECT_AURA_1213: return toInt(f32$23(name + 8));
+		case EF.EF_VALKYRIE_WING: return toInt(f32$23(name + 3));
 		case EF.EF_SERPENT_SHADOW:
-		case EF.EF_C_AURA_OF_GHOST_S: return toInt$1(name);
+		case EF.EF_C_AURA_OF_GHOST_S: return toInt(name);
 		case EF.EF_C_GUIDE_OF_DEAD_TEXT:
 		case EF.EF_C_MEDJED_TEXT: return name;
 		case EF.EF_ATQUE_POENITENTIA: return g_session.IsDoramJob(actor.GetEffectiveJob(-1)) ? f32$23(name + g_spritePoenitentiaDoramLift) : f32$23(name + 17);
@@ -341118,7 +342493,7 @@ var init_SpriteEffects = __esmMin((() => {
 					return false;
 				}
 				meteor.UpdateFrame();
-				if (this.quakeFrame === toInt$1(meteor.frame)) g_modeMgr.GetGameMode().SendMsg(122, 0, 0, 0, 0);
+				if (this.quakeFrame === toInt(meteor.frame)) g_modeMgr.GetGameMode().SendMsg(122, 0, 0, 0, 0);
 				++meteor.elapsedFrames;
 				return true;
 			});
@@ -341313,7 +342688,7 @@ var init_SpriteEffects = __esmMin((() => {
 				const way = towardSource(this, this.position[0], this.position[2]);
 				spear.angleParameter = way.heading;
 				spear.frameDelay = f32$23(way.distance / this.effectLifetime);
-				spear.elapsedFrames = Math.imul(-toInt$1(this.effectLifetime / 4), i);
+				spear.elapsedFrames = Math.imul(-toInt(this.effectLifetime / 4), i);
 				this.emitters.push(spear);
 			}
 		}
@@ -341417,10 +342792,10 @@ var init_SpriteEffects = __esmMin((() => {
 				fish.position.y = f32$23(this.position[1] - 10);
 				fish.position.z = f32$23(this.position[2] + f32$23(f32$23(Math.cos(phase)) * 10));
 				let angle = f32$23(f32$23(phase / 3.141592025756836) * 180);
-				if (angle > 360) angle = f32$23(angle - toInt$1(f32$23(angle / 360)) * 360);
+				if (angle > 360) angle = f32$23(angle - toInt(f32$23(angle / 360)) * 360);
 				angle = f32$23(angle - g_modeMgr.GetGameMode().camera.camera.yaw);
 				if (angle < 0) angle = f32$23(angle + 360);
-				const direction = toInt$1((angle - 157.5) / 45);
+				const direction = toInt((angle - 157.5) / 45);
 				fish.frame = direction < 0 ? direction + 8 : direction;
 				++fish.elapsedFrames;
 			}
@@ -341477,10 +342852,10 @@ var init_SpriteEffects = __esmMin((() => {
 				mable.position.x = f32$23(f32$23(f32$23(Math.sin(yaw)) * 6) + this.position[0]);
 				mable.position.y = f32$23(f32$23(f32$23(f32$23(Math.sin(bob)) * 3) - 6) + this.position[1]);
 				mable.position.z = f32$23(f32$23(f32$23(Math.cos(yaw)) * 6) + this.position[2]);
-				const heading = toInt$1(f32$23(f32$23(yaw / 3.141592025756836) * 180)) % 360;
-				let angle = toInt$1(f32$23(heading - g_modeMgr.GetGameMode().camera.camera.yaw));
+				const heading = toInt(f32$23(f32$23(yaw / 3.141592025756836) * 180)) % 360;
+				let angle = toInt(f32$23(heading - g_modeMgr.GetGameMode().camera.camera.yaw));
 				if (angle < 0) angle += 360;
-				const frame = toInt$1((angle - 75) / 30);
+				const frame = toInt((angle - 75) / 30);
 				mable.frame = frame < 0 ? frame + 12 : frame;
 				++mable.elapsedFrames;
 			}
@@ -341512,7 +342887,7 @@ var init_SpriteEffects = __esmMin((() => {
 		/** a random offset across the square, whole units */
 		across() {
 			const span = Math.imul(this.particleGridSize, 5);
-			return randomSpan(span) - toInt$1(span / 2) + 1;
+			return randomSpan(span) - toInt(span / 2) + 1;
 		}
 		Open() {
 			if (this.effectLevel === 1 || this.effectLevel === 2) this.particleGridSize = 3;
@@ -341579,7 +342954,7 @@ var init_SpriteEffects = __esmMin((() => {
 			smoke.speedParameter = f32$23(f32$23(f32$23((growth + 1) * .10000000149011612) + 6) / Math.imul(smoke.angleParameter, 2));
 			const top = randomSpan(100) + 50;
 			smoke.effectParameter = top;
-			smoke.animationParameters[0] = toInt$1(top / smoke.angleParameter);
+			smoke.animationParameters[0] = toInt(top / smoke.angleParameter);
 			const blue = Math.max(rand$3() % 100, 0);
 			const red = Math.max(rand$3() % 50, 0);
 			smoke.SetColor(115 - red, 255, 150 - blue);
@@ -341594,7 +342969,7 @@ var init_SpriteEffects = __esmMin((() => {
 			const top = smoke.effectParameter;
 			const scale = f32$23(smoke.speedParameter + smoke.scale);
 			let alpha = smoke.alpha;
-			const step = toInt$1(top / smoke.angleParameter);
+			const step = toInt(top / smoke.angleParameter);
 			if (smoke.animationState === 0) {
 				alpha += step;
 				if (top <= alpha) {
@@ -342655,7 +344030,7 @@ var init_StrStrikeEffects = __esmMin((() => {
 				flare.Load("froral_flareroad\\froral_flareroad\\froral_flareroad.str");
 				flare.m_delay = delay;
 				this.emitters.push(flare);
-				this.AddEvent(0, "effect\\AG_ALL_BLOOM.wav", toInt$1(delay / 16), 0);
+				this.AddEvent(0, "effect\\AG_ALL_BLOOM.wav", toInt(delay / 16), 0);
 			}
 		}
 		OnProcess() {
@@ -342818,8 +344193,8 @@ var init_StrFieldEffects = __esmMin((() => {
 		OnProcess() {
 			const frame = this.frame;
 			if (frame <= this.effectLifetime) {
-				if (frame % toInt$1(100 / this.count) === 0) this.spawn("galestorm\\galestorm\\galestorm.str");
-				if (frame % toInt$1(30 / this.count) === 0) {
+				if (frame % toInt(100 / this.count) === 0) this.spawn("galestorm\\galestorm\\galestorm.str");
+				if (frame % toInt(30 / this.count) === 0) {
 					this.spawn("galestorm\\galestorm_arrow\\galestorm_arrow.str");
 					if (rand$3() % 7 === 0) this.AddEvent(0, "effect\\WH_GALESTORM.wav", this.frame + 1, 0);
 				}
@@ -342881,7 +344256,7 @@ var init_StrFieldEffects = __esmMin((() => {
 			for (let i = 0; i < 40; ++i) {
 				const x = scale * GUSTS_X[rand$3() % 6];
 				const z = scale * GUSTS_Z[rand$3() % 9];
-				const delay = rand$3() % 200 + (i + toInt$1(i / 10) * 20) * 100;
+				const delay = rand$3() % 200 + (i + toInt(i / 10) * 20) * 100;
 				const gust = CreateEZ2STRParticle(this.positionVector, STR_FLAGS$2);
 				if (gust) {
 					gust.Load(`pneumaticusprocella\\pneumaticusprocella\\pneumaticusprocella_${Math.max(rand$3() % 4, 1)}.str`);
@@ -342984,7 +344359,7 @@ var init_StrFieldEffects = __esmMin((() => {
 				hawk.position.z = f32$21(f32$21(this.orbitCenter.z + sine) + this.orbitOffset.z);
 				this.emitters.unshift(hawk);
 			} else this.finishedEmitters.push(hawk);
-			let index = toInt$1(this.count - this.emitters.length >>> 0);
+			let index = toInt(this.count - this.emitters.length >>> 0);
 			for (const current of this.emitters) {
 				const alpha = f32$21(1 - f32$21(f32$21(1 / this.count) * index));
 				current.m_scale = alpha;
@@ -343033,7 +344408,7 @@ var init_StrFieldEffects = __esmMin((() => {
 			const at = actor.render.position;
 			const height = g_modeMgr.GetGameMode().scene.terrain.Height(at.x, at.z);
 			actor.positionDelta.x = 0;
-			actor.positionDelta.y = toInt$1(this.heightOffset);
+			actor.positionDelta.y = toInt(this.heightOffset);
 			actor.positionDelta.z = 0;
 			at.y = f32$21(height + this.heightOffset);
 			const target = this.target;
@@ -343181,7 +344556,7 @@ var init_StrFieldEffects = __esmMin((() => {
 					FreeParticle(emitter);
 					const loop = this.replace("from_the_abyss_shadowball", scale, offset);
 					if (loop) loop.m_loop = 1;
-					const entry = this.ball(toInt$1(index));
+					const entry = this.ball(toInt(index));
 					entry.kind = ABYSS_LOOPING;
 					entry.emitter = loop;
 					continue;
@@ -344259,7 +345634,7 @@ var init_StrAttackEffects = __esmMin((() => {
 			const bottom = CreateEZ2STRParticle(this.positionVector, flags);
 			if (bottom) bottom.Load(`shadow_exceed\\shadow_exceed\\shadow_exceed_${side}_shadow_bottom.str`);
 			this.emitters.push(bottom);
-			const turn = toInt$1(actor.render.angle);
+			const turn = toInt(actor.render.angle);
 			const cosine = f32$20(ClientCosine(turn) * -3.5);
 			const offsetX = f32$20(.30000001192092896 - f32$20(ClientSine(turn) * 5));
 			const offsetY = f32$20(cosine - 7.300000190734863);
@@ -344363,12 +345738,12 @@ var init_StrAttackEffects = __esmMin((() => {
 				ball.m_angle = angle;
 			}
 			const half = g_depthAverageHalf;
-			const lastDelay = Math.imul(toInt$1((this.effectLevel - 1) / 2) + 6, 150);
-			const rings = toInt$1((this.effectLevel - 1) / 4);
+			const lastDelay = Math.imul(toInt((this.effectLevel - 1) / 2) + 6, 150);
+			const rings = toInt((this.effectLevel - 1) / 4);
 			for (let time = 80, index = 0; time <= lastDelay; time += 80, ++index) {
 				const bolt = CreateEZ2STRParticle(this.positionVector, STR_FLAGS$1);
 				if (!bolt) continue;
-				const range = toInt$1((Math.imul(rings, 10) + 25) / 2);
+				const range = toInt((Math.imul(rings, 10) + 25) / 2);
 				const corner = STORM_CORNERS[index % 4];
 				let offsetX = 0;
 				let offsetZ;
@@ -344386,7 +345761,7 @@ var init_StrAttackEffects = __esmMin((() => {
 				bolt.position.z = f32$20(offsetZ + target[2]);
 				bolt.m_delay = time;
 				this.particles.push(bolt);
-				if (index % 4 === 0) this.AddEvent(0, "effect\\HYPER_NOVICE\\hu_jupitel_thunder_storm.wav", toInt$1(time / 16) + 1, 0);
+				if (index % 4 === 0) this.AddEvent(0, "effect\\HYPER_NOVICE\\hu_jupitel_thunder_storm.wav", toInt(time / 16) + 1, 0);
 			}
 		}
 		IsAlive() {
@@ -345286,8 +346661,8 @@ var init_StrAreaEffects = __esmMin((() => {
 					this.place(this.blastBottomParticle);
 				} else this.freeBlast();
 			}
-			if (toInt$1(timeGetTime()) - this.startTime >= 1e3) {
-				this.startTime = toInt$1(timeGetTime());
+			if (toInt(timeGetTime()) - this.startTime >= 1e3) {
+				this.startTime = toInt(timeGetTime());
 				this.restartBlast();
 			}
 		}
@@ -345350,7 +346725,7 @@ var init_StrAreaEffects = __esmMin((() => {
 			this.retained = 1;
 			const count = Math.min(this.effectLevel >>> 0, 4);
 			for (let index = 0; index < count; ++index) {
-				const angle = Math.imul(toInt$1(index / 2) + Math.imul(index % 2, 2), 90);
+				const angle = Math.imul(toInt(index / 2) + Math.imul(index % 2, 2), 90);
 				const particle = this.guardian(index, "start", angle, COMING);
 				if (particle) this.particles.push(particle);
 			}
@@ -345832,7 +347207,7 @@ var init_StrAreaEffects = __esmMin((() => {
 			const level = this.effectLevel;
 			switch (this.id) {
 				case EF.EF_RAIN_OF_CRYSTAL_PARTICLES:
-					if (this.beat(4 - toInt$1((level + 1) / 2))) this.crystal(level);
+					if (this.beat(4 - toInt((level + 1) / 2))) this.crystal(level);
 					break;
 				case EF.EF_NEW_SEVERERAINSTORM:
 					if (this.beat(3)) this.severeRain();
@@ -345841,7 +347216,7 @@ var init_StrAreaEffects = __esmMin((() => {
 					if (this.beat(5)) this.drop(scatter$1(this.positionVector, 450, 225), STR_FLAGS, "diamond_storm\\diamond_storm\\diamond_storm.str", null, true);
 					break;
 				case EF.EF_CROSS_RAIN:
-					if (this.beat(9 - toInt$1(level / 3))) {
+					if (this.beat(9 - toInt(level / 3))) {
 						const spread = Math.imul(byLevel([
 							3,
 							3,
@@ -345859,10 +347234,10 @@ var init_StrAreaEffects = __esmMin((() => {
 					}
 					break;
 				case EF.EF_SKE_TWINKLING_GALAXY:
-					if (this.beat(15, true)) this.galaxy(toInt$1(this.elapsedFrames / 15) % 4);
+					if (this.beat(15, true)) this.galaxy(toInt(this.elapsedFrames / 15) % 4);
 					break;
 				case EF.EF_IG_CROSS_RAIN:
-					if (this.beat(9 - toInt$1(level / 3))) this.imperialCross(level);
+					if (this.beat(9 - toInt(level / 3))) this.imperialCross(level);
 					break;
 				case EF.EF_SKE_TWINKLING_GALAXY_STAR:
 					if (this.beat(18, true)) this.star(`${GALAXY}_bottom\\ske_twinkling_galaxy_bottom.str`, `${GALAXY}\\ske_twinkling_galaxy03.str`);
@@ -345964,7 +347339,7 @@ var init_StrAreaEffects = __esmMin((() => {
 				9
 			], level), 50);
 			const folder = "NIGHT_WATCH\\NW_GRENADES_DROPPING\\grenades_dropping";
-			for (let count = 0; count < toInt$1((level + 1) / 2); ++count) {
+			for (let count = 0; count < toInt((level + 1) / 2); ++count) {
 				const at = scatter$1({
 					x: f32$19(this.position[0] + 0),
 					y: f32$19(this.position[1] - 15),
@@ -346320,7 +347695,7 @@ var init_QuadSkillEffects = __esmMin((() => {
 				const coin = CreateParticle(this.positionVector, 5);
 				if (coin) {
 					coin.SetTexture("effect\\rl_richs_coin_b\\rcoin1.bmp");
-					coin.animationParameter = f32$18(f32$18(f32$18(Math.imul(toInt$1(360 / count), index) / 180) * PI$13) - 10);
+					coin.animationParameter = f32$18(f32$18(f32$18(Math.imul(toInt(360 / count), index) / 180) * PI$13) - 10);
 					coin.animationParameters[0] = 0;
 					coin.InitParticleQuad(coin.vertices);
 					this.particles.push(coin);
@@ -346355,9 +347730,9 @@ var init_QuadSkillEffects = __esmMin((() => {
 			for (const coin of this.particles) {
 				const angle = this.circle(coin);
 				let degrees = f32$18(f32$18(f32$18(angle / PI$13) * 180) - g_modeMgr.GetGameMode().camera.camera.yaw);
-				if (degrees > 360) degrees = toInt$1(degrees) % 360;
+				if (degrees > 360) degrees = toInt(degrees) % 360;
 				while (degrees < 0) degrees = f32$18(degrees + 360);
-				const frame = toInt$1(f32$18(degrees / 36));
+				const frame = toInt(f32$18(degrees / 36));
 				coin.SetTexture(`effect\\rl_richs_coin_b\\rcoin${frame % 5 + 1}.bmp`);
 				++coin.elapsedFrames;
 			}
@@ -346467,7 +347842,7 @@ var init_QuadSkillEffects = __esmMin((() => {
 				rotation.MakeYRotation(facingCamera());
 				assignStruct(segment.transform, rotation);
 				const column = segment.columnIndex;
-				const at = toInt$1(f32$18(Math.imul(toInt$1(f32$18(segment.angleParameter / 20)), column) + segment.angle)) % 360;
+				const at = toInt(f32$18(Math.imul(toInt(f32$18(segment.angleParameter / 20)), column) + segment.angle)) % 360;
 				const tilt = segment.phaseParameter;
 				const centerX = f32$18(f32$18(sin$2(tilt) * segment.scale) * cos$2(at));
 				const centerZ = f32$18(f32$18(segment.scale * cos$2(tilt)) * cos$2(at));
@@ -347001,7 +348376,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			let height = f32$17(f32$17(f32$17(strip.speedParameter * .25) * sin$1(wave)) + f32$17(strip.speedParameter * .75));
 			if (age <= 90) height = f32$17(height * sin$1(age));
 			height = Math.max(height, 0);
-			const angle = toInt$1(f32$17(Math.imul(toInt$1(f32$17(strip.angleParameter / 20)), segment) + strip.angle)) % 360;
+			const angle = toInt(f32$17(Math.imul(toInt(f32$17(strip.angleParameter / 20)), segment) + strip.angle)) % 360;
 			const tilt = strip.phaseParameter;
 			const reach = f32$17(height * cos$1(tilt));
 			const foot = {
@@ -347038,8 +348413,8 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			spark.offsetY = f32$17(spark.offsetY - spark.animationParameter);
 			if (g_modeMgr.GetGameMode().MapName() === "ecl_fild01.rsw" && spark.alpha > 100) spark.alpha = 100;
 			const camera = g_modeMgr.GetGameMode().camera.camera;
-			const yaw = 360 - toInt$1(camera.yaw);
-			const pitch = (450 - toInt$1(camera.pitch)) % 360;
+			const yaw = 360 - toInt(camera.yaw);
+			const pitch = (450 - toInt(camera.pitch)) % 360;
 			const corners = [];
 			for (let i = 0; i < 4; ++i) {
 				const at = (spark.angleParameter + i * 90) % 360;
@@ -347225,7 +348600,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 				ball.position.y = this.position[1];
 				ball.position.z = this.position[2];
 				ball.alpha = ball.elapsedFrames < 300 ? Math.min(ball.alpha + 1, 255) : Math.max(ball.alpha - 1, 0);
-				const spin = (toInt$1(ball.animationParameters[0]) + 2) % 360;
+				const spin = (toInt(ball.animationParameters[0]) + 2) % 360;
 				ball.animationParameters[0] = spin;
 				const scale = f32$17(f32$17(f32$17(ball.scale * sin$1(spin)) * .05000000074505806) + ball.scale);
 				const rotation = new Matrix();
@@ -347251,7 +348626,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 				ray.angleParameter = phase;
 				const pitch = ray.phaseParameter;
 				const length = f32$17(f32$17(ray.scale * sin$1(phase)) + ray.scale);
-				const yaw = toInt$1(ray.angle);
+				const yaw = toInt(ray.angle);
 				const flat = f32$17(length * cos$1(pitch));
 				const tip = {
 					x: f32$17(flat * cos$1(yaw)),
@@ -347524,7 +348899,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 				const height = f32$17(f32$17(index * storm.animationParameters[0]) - storm.animationParameter);
 				let radius = storm.speedParameter;
 				for (let step = 1; step <= index; ++step) radius = f32$17(radius - f32$17(f32$17(2.200000047683716 - f32$17(step * .20000000298023224)) * storm.scale));
-				const start = toInt$1(f32$17(index * 45 + storm.angle)) % 360;
+				const start = toInt(f32$17(index * 45 + storm.angle)) % 360;
 				const corners = [
 					1,
 					2,
@@ -347571,13 +348946,13 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			if (storm.elapsedFrames > 60 && this.id !== EF.EF_STORMKICK7) alpha = Math.max(alpha - 1, 0);
 			if (storm.elapsedFrames <= 40) ++alpha;
 			storm.alpha = alpha;
-			storm.angle = toInt$1(f32$17(storm.angle - (random$2(3) + 3))) % 360;
+			storm.angle = toInt(f32$17(storm.angle - (random$2(3) + 3))) % 360;
 			const turn = new Matrix();
 			turn.MakeYRotation(radians$2(storm.angle));
 			assignStruct(storm.transform, turn);
 		}
 		advanceCloud(cloud) {
-			const turned = toInt$1(f32$17(cloud.angle + 5)) % 360;
+			const turned = toInt(f32$17(cloud.angle + 5)) % 360;
 			const spread = Math.min(cloud.angleParameter + 3, 180);
 			cloud.angleParameter = spread;
 			const age = cloud.elapsedFrames;
@@ -347587,7 +348962,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 			else if (age < 12) ++cloud.alpha;
 			if (age > 12) cloud.scale = f32$17(cloud.scale + .10000000149011612);
 			const segment = cloud.columnIndex;
-			const angle = toInt$1(f32$17(Math.imul(toInt$1(f32$17(spread / 20)), segment) + turned)) % 360;
+			const angle = toInt(f32$17(Math.imul(toInt(f32$17(spread / 20)), segment) + turned)) % 360;
 			const tilt = cloud.phaseParameter;
 			const horizontal = f32$17(cloud.animationParameter * cos$1(tilt));
 			const inner = {
@@ -347643,7 +349018,7 @@ var init_SwirlSkillEffects = __esmMin((() => {
 					if (storm.animationParameters[1] === 0) {
 						const alpha = storm.alpha;
 						storm.destinationBlend = 6;
-						storm.alpha = toInt$1(alpha / 3);
+						storm.alpha = toInt(alpha / 3);
 						storm.Render(0, 0, 1, 0, 1, 0, 1);
 						storm.alpha = alpha;
 					} else {
@@ -347941,7 +349316,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			const deltaX = f32$16(this.sourcePosition[0] - this.position[0]);
 			const deltaZ = f32$16(this.sourcePosition[2] - this.position[2]);
 			this.heightDelta = f32$16(this.sourcePosition[1] - this.position[1]);
-			item.phaseParameter = toInt16(toUint16(toInt$1(DirectionAngle(deltaX, deltaZ))) + (this.id === EF.EF_THROW_HAPPOKUNAI ? toUint16(Math.imul(toInt16(toInt$1(360 / this.projectileCount)), toInt16(item.rowIndex))) : 0)) % 360;
+			item.phaseParameter = toInt16(toUint16(toInt(DirectionAngle(deltaX, deltaZ))) + (this.id === EF.EF_THROW_HAPPOKUNAI ? toUint16(Math.imul(toInt16(toInt(360 / this.projectileCount)), toInt16(item.rowIndex))) : 0)) % 360;
 			const distance = f32$16(Math.sqrt(f32$16(f32$16(deltaZ * deltaZ) + f32$16(deltaX * deltaX))));
 			item.animationParameter = distance;
 			for (let step = 0; step < 100; ++step) if (f32$16(step * item.speedParameter) > distance) {
@@ -347977,7 +349352,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 		}
 		/** a tick of its flight: the thing itself turns and moves on; a trail copy takes the place the one before had */
 		fly(item) {
-			if (item.columnIndex === 0) item.angle = toInt$1(f32$16(item.angle + 45)) % 360;
+			if (item.columnIndex === 0) item.angle = toInt(f32$16(item.angle + 45)) % 360;
 			else {
 				this.trailAlpha -= item.columnIndex !== 1 ? 25 : 150;
 				item.alpha = this.trailAlpha;
@@ -347995,7 +349370,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 				item.offsetX = f32$16(f32$16(item.speedParameter * cos(heading)) + item.offsetX);
 				item.offsetY = f32$16(rise + item.offsetY);
 				item.offsetZ = f32$16(f32$16(item.speedParameter * sin(heading)) + item.offsetZ);
-				height = f32$16(sin(-toInt$1(f32$16(progress * -180))) * this.arcHeight);
+				height = f32$16(sin(-toInt(f32$16(progress * -180))) * this.arcHeight);
 			}
 			this.trail = {
 				x: item.offsetX,
@@ -348019,7 +349394,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			assignStruct(item.transform, transform);
 			if (this.id === EF.EF_THROW_HAPPOKUNAI && item.rowIndex === 0 && item.columnIndex === 0) {
 				const thrower = FindRenderObject(this.actor);
-				if (thrower !== null) thrower.render.angle = toInt$1(f32$16(thrower.render.angle + 45)) % 360;
+				if (thrower !== null) thrower.render.angle = toInt(f32$16(thrower.render.angle + 45)) % 360;
 			}
 		}
 		Render() {
@@ -348108,12 +349483,12 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 					strip.speedParameter = f32$16(100 - f32$16(ring * 10));
 					strip.scale = f32$16(f32$16(ring * .20000000298023224) + .5);
 				}
-				strip.phaseParameter = toInt$1(f32$16(f32$16(ring * .5) + 90));
+				strip.phaseParameter = toInt(f32$16(f32$16(ring * .5) + 90));
 				strip.animationParameter = 0;
 				strip.InitParticleQuad(strip.vertices);
 				this.particles.push(strip);
 				const height = f32$16(sin(column * 9) * strip.speedParameter);
-				const angle = toInt$1(f32$16(Math.imul(toInt$1(f32$16(strip.angleParameter / 20)), column) + strip.angle)) % 360;
+				const angle = toInt(f32$16(Math.imul(toInt(f32$16(strip.angleParameter / 20)), column) + strip.angle)) % 360;
 				const reach = f32$16(height * cos(strip.phaseParameter));
 				const foot = {
 					x: f32$16(strip.scale * cos(angle)),
@@ -348149,7 +349524,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 				strip.position.x = this.position[0];
 				strip.position.y = this.position[1];
 				strip.position.z = this.position[2];
-				const angle = toInt$1(f32$16(f32$16(strip.rowIndex + strip.angle) + 3));
+				const angle = toInt(f32$16(f32$16(strip.rowIndex + strip.angle) + 3));
 				strip.angle = angle;
 				const turn = new Matrix();
 				turn.MakeYRotation(radians$1(angle));
@@ -348358,8 +349733,8 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			for (const circle of this.circleEmitters) {
 				if (circlesOver) this.resetCircle(circle);
 				if (circle.elapsedFrames !== 0) {
-					const angle = toInt$1(f32$16(circle.angle + 1)) % 360;
-					circle.alpha = toInt$1(f32$16(circle.elapsedFrames * 4.25));
+					const angle = toInt(f32$16(circle.angle + 1)) % 360;
+					circle.alpha = toInt(f32$16(circle.elapsedFrames * 4.25));
 					circle.angle = angle;
 					this.turn(circle, angle, 1.570796012878418);
 					circle.position.x = this.position[0];
@@ -348379,7 +349754,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 				}
 				puff.scale = f32$16(puff.scale - f32$16(puff.scale / puff.alpha));
 				this.rise(puff);
-				puff.angle = toInt$1(f32$16(puff.angle + 1)) % 360;
+				puff.angle = toInt(f32$16(puff.angle + 1)) % 360;
 				this.turn(puff, puff.angle, cameraPitch());
 			}
 			if (puffsOver) this.cloudResetTime = timeGetTime() | 0;
@@ -348415,7 +349790,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 			}
 			for (const lightning of this.lightningEmitters) if (lightning.animationState > 0) {
 				const column = lightning.frameIndex % 2;
-				const row = toInt$1(lightning.frameIndex / 2);
+				const row = toInt(lightning.frameIndex / 2);
 				lightning.Render(0, f32$16(row * .5), f32$16((row + 1) * .5), f32$16(column * .5), f32$16((column + 1) * .5), 0, 1);
 			}
 			for (const mist of this.mistEmitters) if (mist.elapsedFrames > 0) mist.Render(0, .5, .75, 0, .25, 0, 1);
@@ -348539,7 +349914,7 @@ var init_ThrowAndGroundEffects = __esmMin((() => {
 					FreeParticle(print);
 					return false;
 				}
-				print.alpha = toInt$1(Math.max(f32$16(print.alpha - print.speedParameter), 0));
+				print.alpha = toInt(Math.max(f32$16(print.alpha - print.speedParameter), 0));
 				++print.elapsedFrames;
 				return true;
 			});
@@ -353910,7 +355285,7 @@ function hatOffsetY(id, actor) {
 	if (id >= EF.EF_HAT_EFFECT_BASE) ignored = askHat("IsIgnoredRidingState_Include_AttachedToHead", "d>b", id - EF.EF_HAT_EFFECT_BASE, false);
 	else if (id === EF.EF_NEW_D_MACHINE) ignored = true;
 	let height = 0;
-	if (actor) height = ignored == true ? 18 : toInt$1(actor.GetNameHeight());
+	if (actor) height = ignored == true ? 18 : toInt(actor.GetNameHeight());
 	let offset = height + (OFFSETS_Y.get(id) || 0);
 	if (id >= EF.EF_HAT_EFFECT_BASE) offset += askHat("GetHatEfPos", "d>d", id - EF.EF_HAT_EFFECT_BASE, 0);
 	return offset - 7;
@@ -354319,7 +355694,7 @@ var init_Ez2NamedEffect = __esmMin((() => {
 				particle.m_loop = 1;
 			}
 			particle.m_delay = info.interval;
-			this.frameStep = toInt$1(info.interval / 16);
+			this.frameStep = toInt(info.interval / 16);
 			if (info.soundPath.length !== 0) this.AddEvent(EVENT_SOUND, info.soundPath, this.frameStep + 1, 0);
 			if (info.delay >= 0) this.AddEvent(EVENT_QUAKE, null, info.delay, 0);
 			if (info.flags & ON_FLOOR) particle.flags = FLOOR_FLAGS;
@@ -354406,7 +355781,7 @@ var init_Ez2NamedEffect = __esmMin((() => {
 		}
 		/** SetLifeTime(int) */
 		SetLifeTime(lifeTime) {
-			if (this.emitter) this.emitter.m_lifeTime = toInt$1(lifeTime);
+			if (this.emitter) this.emitter.m_lifeTime = toInt(lifeTime);
 		}
 		/** SetAngle(float) */
 		SetAngle(angle) {
@@ -354426,9 +355801,9 @@ var init_Ez2NamedEffect = __esmMin((() => {
 		}
 		/** SetDelay(int): the .str's delay, and the sound's frame after it */
 		SetDelay(delay) {
-			const value = toInt$1(delay);
+			const value = toInt(delay);
 			if (this.emitter) this.emitter.m_delay = value;
-			this.frameStep = toInt$1(value / 16);
+			this.frameStep = toInt(value / 16);
 			this.SetEventFrame(EVENT_SOUND, this.frameStep + 1);
 		}
 		/** from now on it lives until faded out, losing 0.05 of alpha a tick */
@@ -354679,12 +356054,12 @@ var init_MapEmitter = __esmMin((() => {
 		/** a tick: wake the particles due, then move every one */
 		OnProcess() {
 			if (!this.emissionStopped) {
-				const rate = f$18(toInt$1(RandomRange(this.rateMin, this.rateMax)) * TICK);
-				let due = toInt$1(rate);
+				const rate = f$18(toInt(RandomRange(this.rateMin, this.rateMax)) * TICK);
+				let due = toInt(rate);
 				const carry = f$18(f$18(rate - due) + this.emitCarry);
 				this.emitCarry = carry;
 				if (carry > 1) {
-					const whole = toInt$1(carry);
+					const whole = toInt(carry);
 					due += whole;
 					this.emitCarry = f$18(carry - whole);
 				}
@@ -354742,17 +356117,17 @@ var init_MapEmitter = __esmMin((() => {
 		}
 		/** the emitter's colour; a part given as -1 is left as it was */
 		tint(particle) {
-			const red = toInt$1(this.red) << 16 >> 16;
-			const green = toInt$1(this.green) << 16 >> 16;
-			const blue = toInt$1(this.blue) << 16 >> 16;
+			const red = toInt(this.red) << 16 >> 16;
+			const green = toInt(this.green) << 16 >> 16;
+			const blue = toInt(this.blue) << 16 >> 16;
 			if (red !== -1) particle.red = red;
 			if (green !== -1) particle.green = green;
 			if (blue !== -1) particle.blue = blue;
 		}
 		/** the alpha after a tick: rising, or falling in the last second */
 		fade(particle) {
-			if (f$18(f$18(particle.life * 60) - particle.age) < 60) return Math.max(toInt$1(f$18(particle.alpha - FADE$3)), 0);
-			return Math.min(toInt$1(f$18(FADE$3 + particle.alpha)), 255);
+			if (f$18(f$18(particle.life * 60) - particle.age) < 60) return Math.max(toInt(f$18(particle.alpha - FADE$3)), 0);
+			return Math.min(toInt(f$18(FADE$3 + particle.alpha)), 255);
 		}
 		/** the particle's drift grows by its velocity; gravity changes the velocity */
 		drift(particle) {
@@ -354778,9 +356153,9 @@ var init_MapEmitter = __esmMin((() => {
 			const transform = particle.transform;
 			if (this.billboard === 1) {
 				transform.SetScale(width, height, 1);
-				transform.AppendXRotation(GetRadian(toInt$1(this.rotation[0])));
-				transform.AppendYRotation(GetRadian(toInt$1(this.rotation[1])));
-				transform.AppendZRotation(GetRadian(toInt$1(this.rotation[2])));
+				transform.AppendXRotation(GetRadian(toInt(this.rotation[0])));
+				transform.AppendYRotation(GetRadian(toInt(this.rotation[1])));
+				transform.AppendZRotation(GetRadian(toInt(this.rotation[2])));
 				transform.AppendTranslate(particle.position);
 				return;
 			}
@@ -355028,7 +356403,7 @@ var init_MapSmoke = __esmMin((() => {
 			puff.alpha = 255;
 			puff.direction.MakeXRotation(f$17(f$17((Math.max(rand$3() % 30, 0) + 75) / 180) * PI$8));
 			puff.direction.AppendYRotation(f$17(f$17(Math.max(rand$3() % 360, 0) / 180) * PI$8));
-			this.visibleCount = toInt$1(RandomRange(1, this.puffs.length));
+			this.visibleCount = toInt(RandomRange(1, this.puffs.length));
 		}
 		Render() {
 			for (const puff of this.puffs) if (puff.index < this.visibleCount) this.draw(puff);
@@ -355324,7 +356699,7 @@ var init_MapMagicFloor = __esmMin((() => {
 		}
 		/** a disc turns, lying flat */
 		turn(disc) {
-			let angle = toInt$1(f$16(disc.angle + FLOOR_TURN[disc.index]));
+			let angle = toInt(f$16(disc.angle + FLOOR_TURN[disc.index]));
 			if (angle >= 360) angle -= 360;
 			else if (angle < 0) angle += 360;
 			disc.angle = angle;
@@ -355333,7 +356708,7 @@ var init_MapMagicFloor = __esmMin((() => {
 		}
 		/** a segment's ring turns and spreads, its alpha follows its cycle, and it is stretched to the last one */
 		shape(segment) {
-			segment.angle = toInt$1(f$16(segment.angle + 5)) % 360;
+			segment.angle = toInt(f$16(segment.angle + 5)) % 360;
 			segment.spread = Math.min(segment.spread + 3, 180);
 			const phase = segment.ticks % 300;
 			let alpha = segment.alpha;
@@ -355342,7 +356717,7 @@ var init_MapMagicFloor = __esmMin((() => {
 			if (phase < 12) ++alpha;
 			segment.alpha = alpha;
 			const tables = g_angleTables;
-			const angle = toInt$1(f$16(Math.imul(toInt$1(f$16(segment.spread / 20)), segment.segment) + segment.angle)) % 360;
+			const angle = toInt(f$16(Math.imul(toInt(f$16(segment.spread / 20)), segment.segment) + segment.angle)) % 360;
 			const out = tables[COSINE + segment.tilt];
 			const up = tables[SINE + segment.tilt];
 			const cosine = tables[COSINE + angle];
@@ -356363,504 +357738,6 @@ var init_JobClassification = __esmMin((() => {
 		JobConst_default.KARNOS_B,
 		JobConst_default.KARNOS_RIDING
 	]);
-}));
-// src/DB/Effects/HatEffectLoader.js
-function toInt(value, fallback) {
-	if (value === void 0 || value === null || value === "") return fallback;
-	const num = Number(value);
-	return Number.isFinite(num) ? Math.trunc(num) | 0 : fallback;
-}
-function toNumber(value, fallback) {
-	if (value === void 0 || value === null || value === "") return fallback;
-	const num = Number(value);
-	return Number.isFinite(num) ? num : fallback;
-}
-function isDefined$1(value) {
-	return value !== void 0 && value !== null;
-}
-function safeUnmount$2(name) {
-	try {
-		lua.unmountFile(name);
-	} catch (_err) {}
-}
-/** wasmoon gives Lua strings as bytes in the client's codepage */
-function luaString$2(value) {
-	if (value === void 0 || value === null) return "";
-	return typeof value === "string" ? value : CodepageManager.decode(value);
-}
-function loadFile$2(path) {
-	return new Promise((resolve, reject) => Client.loadFile(path, resolve, reject));
-}
-async function runBuffer(name, buffer) {
-	const bytes = LuaModuleLoader.normalizeBuffer(buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : buffer);
-	lua.mountFile(name, bytes);
-	try {
-		await lua.doFile(name);
-	} finally {
-		safeUnmount$2(name);
-	}
-}
-function clearLuaHatGlobals() {
-	try {
-		lua.doStringSync(`
-			hatEffectTable = nil
-			FootPrintEffectTable = nil
-			effectHatItemTable = nil
-			HatEFID = nil
-			MessageBox = nil
-			__extractHatEffectData = nil
-			collectgarbage("collect")
-		`);
-	} catch (_err) {}
-}
-/**
-* Populate the in-memory JS tables from parsed/cached plain JS objects.
-*
-* @param {object|null} data
-*/
-function applyHatEffectData(data) {
-	hatEffectTable.clear();
-	footPrintEffectTable.clear();
-	effectHatItemSet.clear();
-	callResultCache.clear();
-	if (data && typeof data === "object") {
-		const hats = data.hatEffectTable;
-		if (hats && typeof hats === "object") for (const [key, entry] of Object.entries(hats)) {
-			const id = Number(key);
-			if (Number.isFinite(id) && entry && typeof entry === "object") hatEffectTable.set(id, entry);
-		}
-		const footprints = data.footPrintEffectTable;
-		if (footprints && typeof footprints === "object") for (const [key, entry] of Object.entries(footprints)) {
-			const id = Number(key);
-			if (Number.isFinite(id) && entry && typeof entry === "object") footPrintEffectTable.set(id, entry);
-		}
-		const itemIds = data.effectHatItemTable;
-		if (Array.isArray(itemIds)) for (let i = 0; i < itemIds.length; ++i) {
-			const itemId = Number(itemIds[i]);
-			if (Number.isFinite(itemId)) effectHatItemSet.add(itemId);
-		}
-		else if (itemIds && typeof itemIds === "object") for (const val of Object.values(itemIds)) {
-			const itemId = Number(val);
-			if (Number.isFinite(itemId)) effectHatItemSet.add(itemId);
-		}
-	}
-	hatScriptLoaded = true;
-}
-/**
-* Clear loaded hat effect tables and reset loader state (e.g. on server switch).
-* Keeps the callback queue closed so packets arriving when Lua loading is skipped
-* do not accumulate closures in memory.
-*/
-function resetHatEffectInfo() {
-	loadGeneration$1++;
-	hatEffectTable.clear();
-	footPrintEffectTable.clear();
-	effectHatItemSet.clear();
-	callResultCache.clear();
-	hatScriptLoaded = false;
-	waiting = null;
-}
-/**
-* "hatEffectTable" has the id: the client gives each of
-* them the hat screen effect (id + EF_HAT_EFFECT_BASE)
-*
-* @param {number} id the hat effect id
-* @return {boolean}
-*/
-function isHatEffect(id) {
-	return hatEffectTable.has(Number(id));
-}
-/**
-* Runs the callback once hat effects are loaded (or have failed to): now if loaded, else when the load
-* ends. A ZC_EQUIPMENT_EFFECT can come in on login before it is.
-*
-* @param {function} callback
-*/
-function whenHatScriptLoaded(callback) {
-	if (waiting) waiting.push(callback);
-	else callback();
-}
-/** Function #0: GetHatEfResName(index) */
-function getHatEfResName(id) {
-	const entry = hatEffectTable.get(Number(id));
-	return entry && isDefined$1(entry.resourceFileName) ? String(entry.resourceFileName) : "";
-}
-/** Function #1: GetHatEfPos(index) */
-function getHatEfPos(id) {
-	const entry = hatEffectTable.get(Number(id));
-	return entry ? toInt(entry.hatEffectPos, 0) : 0;
-}
-/** Function #2: GetHatEfPosX(index) */
-function getHatEfPosX(id) {
-	const entry = hatEffectTable.get(Number(id));
-	return entry ? toNumber(entry.hatEffectPosX, 0) : 0;
-}
-/** Function #3: GetHatEffectID(index) */
-function getHatEffectID(id) {
-	const entry = hatEffectTable.get(Number(id));
-	return entry ? toInt(entry.hatEffectID, -1) : -1;
-}
-/** Function #4: IsEffectHatItem(itemID) */
-function isEffectHatItem(itemId) {
-	return effectHatItemSet.has(Number(itemId));
-}
-/** Function #5: IsRenderBeforeCharacter(index) */
-function isRenderBeforeCharacter(id) {
-	const entry = hatEffectTable.get(Number(id));
-	if (entry && isDefined$1(entry.hatEffectPos)) return Boolean(entry.isRenderBeforeCharacter);
-	return false;
-}
-/** Function #6: IsIgnoredRidingState(index) */
-function isIgnoredRidingState(id) {
-	const entry = hatEffectTable.get(Number(id));
-	return entry ? Boolean(entry.isIgnoreRiding) : false;
-}
-/** Function #7: IsAdjustPositionWhenShrinkState(index) */
-function isAdjustPositionWhenShrinkState(id) {
-	const entry = hatEffectTable.get(Number(id));
-	return entry ? Boolean(entry.isAdjustPositionWhenShrinkState) : false;
-}
-/** Function #8: IsAdjustSizeWhenShrinkState(index) */
-function isAdjustSizeWhenShrinkState(id) {
-	const entry = hatEffectTable.get(Number(id));
-	return entry ? Boolean(entry.isAdjustSizeWhenShrinkState) : false;
-}
-/** Function #9: IsAttachedToHead(index) */
-function isAttachedToHead(id) {
-	const entry = hatEffectTable.get(Number(id));
-	return entry ? Boolean(entry.isAttachedHead) : false;
-}
-/** Function #10: IsIgnoredRidingState_Include_AttachedToHead(index) */
-function isIgnoredRidingStateIncludeAttachedToHead(id) {
-	const entry = hatEffectTable.get(Number(id));
-	if (!entry) return false;
-	if (entry.isAttachedHead === true) return true;
-	return Boolean(entry.isIgnoreRiding);
-}
-/** Function #11: GetIsEffectPair(index) */
-function getIsEffectPair(id) {
-	const entry = hatEffectTable.get(Number(id));
-	return entry ? Boolean(entry.isEffectPair) : false;
-}
-/** Function #12: GetEffectType(EffectID) */
-function getEffectType(id) {
-	const numId = Number(id);
-	const hat = hatEffectTable.get(numId);
-	if (hat) {
-		if (hat.isEffectPair === true) return 2;
-		if (isDefined$1(hat.resourceFileName)) return 0;
-		if (isDefined$1(hat.hatEffectID)) return 1;
-	}
-	const fp = footPrintEffectTable.get(numId);
-	if (fp && isDefined$1(fp.Type)) return toInt(fp.Type, -1);
-	return -1;
-}
-/** Function #13: GetFootprintPngFile(EffectID) */
-function getFootprintPngFile(id) {
-	const fp = footPrintEffectTable.get(Number(id));
-	if (fp && isDefined$1(fp.PngFile_Left) && isDefined$1(fp.PngFile_Right)) return ["Effect\\" + String(fp.PngFile_Left), "Effect\\" + String(fp.PngFile_Right)];
-	return ["", ""];
-}
-/** Function #14: GetFootprintPngScale(EffectID) */
-function getFootprintPngScale(id) {
-	const fp = footPrintEffectTable.get(Number(id));
-	return fp ? toNumber(fp.Scale, 5) : 5;
-}
-/** Function #15: GetFootprintPngAplha(EffectID) */
-function getFootprintPngAlpha(id) {
-	const fp = footPrintEffectTable.get(Number(id));
-	return fp ? toInt(fp.Aplha, 250) : 250;
-}
-/** Function #16: GetFootprintPngDuration(EffectID) */
-function getFootprintPngDuration(id) {
-	const fp = footPrintEffectTable.get(Number(id));
-	return fp ? toInt(fp.Duration, 10) : 10;
-}
-/** Function #17: GetFootprintStrFileBottom(EffectID) */
-function getFootprintStrFileBottom(id) {
-	const fp = footPrintEffectTable.get(Number(id));
-	if (fp && isDefined$1(fp.StrFile_Bottom_Left) && isDefined$1(fp.StrFile_Bottom_Right)) return [String(fp.StrFile_Bottom_Left), String(fp.StrFile_Bottom_Right)];
-	return ["", ""];
-}
-/** Function #18: GetFootprintStrFileTop(EffectID) */
-function getFootprintStrFileTop(id) {
-	const fp = footPrintEffectTable.get(Number(id));
-	return [isDefined$1(fp?.StrFile_Top_Left) ? String(fp.StrFile_Top_Left) : void 0, isDefined$1(fp?.StrFile_Top_Right) ? String(fp.StrFile_Top_Right) : void 0];
-}
-/** Function #19: GetFootprintStrScale(EffectID) */
-function getFootprintStrScale(id) {
-	const fp = footPrintEffectTable.get(Number(id));
-	if (fp && isDefined$1(fp.Scale_Bottom) && isDefined$1(fp.Scale_Top)) return [toNumber(fp.Scale_Bottom, .05), toNumber(fp.Scale_Top, .05)];
-	return [.05, .05];
-}
-/** Function #20: GetFootprintStrTopHeight(EffectID) */
-function getFootprintStrTopHeight(id) {
-	const fp = footPrintEffectTable.get(Number(id));
-	return fp ? toNumber(fp.Height_Top, 0) : 0;
-}
-/** Function #21: GetFootprintStride(EffectID) */
-function getFootprintStride(id) {
-	const fp = footPrintEffectTable.get(Number(id));
-	return fp ? toNumber(fp.Stride, 50) : 50;
-}
-/** Function #22: GetFootprintStrGap(EffectID) */
-function getFootprintStrGap(id) {
-	const fp = footPrintEffectTable.get(Number(id));
-	return fp ? toNumber(fp.Gap, 2) : 2;
-}
-/** Function #23: IsFootprintStrAdjustAngle(EffectID) */
-function isFootprintStrAdjustAngle(id) {
-	const fp = footPrintEffectTable.get(Number(id));
-	return fp ? Boolean(fp.IsAdjustAngle) : false;
-}
-/** Function #24: GetHatEffectExtraDoramY(index) */
-function getHatEffectExtraDoramY(id) {
-	const entry = hatEffectTable.get(Number(id));
-	return entry ? toInt(entry.hatEffectExtraDoramY, 0) : 0;
-}
-function coerceOutputType(type, value) {
-	switch (type) {
-		case "d": return Math.trunc(Number(value)) | 0;
-		case "l": return Number(value);
-		case "b": return !!value;
-		case "s": return String(value);
-		default: return value;
-	}
-}
-/**
-* Pure JS HatEffect_F lookup (name, "inputs>outputs", inputs...).
-*
-* @param {string} name
-* @param {string} format the inputs' and outputs' types: d integer, l number, s string, b boolean
-* @param {Array<number|string>} inputs
-* @return {Array|null} the results in the outputs' types; null where the function is unknown or not loaded.
-*   The same array is returned for the same call: do not mutate it.
-*/
-function callHatScript(name, format, inputs) {
-	const getter = Object.prototype.hasOwnProperty.call(HAT_SCRIPT_GETTERS, name) ? HAT_SCRIPT_GETTERS[name] : null;
-	if (!hatScriptLoaded || !getter) return null;
-	const arg = Array.isArray(inputs) && inputs.length > 0 ? inputs[0] : 0;
-	const key = name + "|" + format + "|" + String(arg);
-	if (callResultCache.has(key)) return callResultCache.get(key);
-	const raw = getter(arg);
-	const sep = format.indexOf(">");
-	const types = sep >= 0 ? format.slice(sep + 1) : "";
-	const results = new Array(types.length);
-	for (let index = 0; index < types.length; index++) {
-		const value = raw[index];
-		results[index] = value === void 0 || value === null ? void 0 : coerceOutputType(types[index], value);
-	}
-	Object.freeze(results);
-	callResultCache.set(key, results);
-	return results;
-}
-/**
-* Loads hateffectinfo/ Lua tables once at startup into plain JS objects (cached via ParsedTableCache)
-* and cleans up the Lua VM immediately afterward.
-*
-* @param {string} luaPath the client's lua files folder
-* @param {function} onEnd called once loaded, or once it has failed
-*/
-async function loadHatEffectInfo(luaPath, onEnd) {
-	resetHatEffectInfo();
-	const generation = loadGeneration$1;
-	waiting = [];
-	const dir = luaPath + "hateffectinfo/";
-	try {
-		const loadedFiles = [];
-		for (const name of HAT_EFFECT_FILES) try {
-			const raw = await loadFile$2(dir + name);
-			if (generation !== loadGeneration$1) return;
-			const buffer = raw instanceof ArrayBuffer ? new Uint8Array(raw) : raw;
-			if (buffer && buffer.byteLength > 0) loadedFiles.push({
-				name,
-				path: dir + name,
-				buffer
-			});
-		} catch (error) {
-			console.warn("[HatEffect] " + name, error);
-		}
-		if (generation !== loadGeneration$1) return;
-		if (loadedFiles.length === 0) {
-			hatScriptLoaded = true;
-			return;
-		}
-		const { data: parsed, fromCache } = await ParsedTableCache.getOrParseLua({
-			lua,
-			tableId: "hatEffectInfo",
-			sourceKey: loadedFiles.map((f) => f.path),
-			buffers: loadedFiles.map((f) => f.buffer),
-			charpage: "windows-1252",
-			parserVersion: HAT_EFFECT_PARSER_VERSION,
-			shouldCache: (data) => Boolean(data),
-			parse: async () => {
-				let extracted = null;
-				const prevMessageBox = lua.ctx.MessageBox;
-				lua.ctx.MessageBox = (message) => {
-					console.warn("[HatEffect] " + luaString$2(message));
-					return 1;
-				};
-				lua.ctx.__extractHatEffectData = (payload) => {
-					extracted = JSON.parse(luaString$2(payload));
-					return 1;
-				};
-				try {
-					for (const { name, buffer } of loadedFiles) await runBuffer(name, buffer).catch((error) => console.warn("[HatEffect] " + name, error));
-					lua.doStringSync(EXTRACT_HAT_TABLES_LUA);
-				} finally {
-					clearLuaHatGlobals();
-					if (prevMessageBox !== void 0) lua.ctx.MessageBox = prevMessageBox;
-					else delete lua.ctx.MessageBox;
-					delete lua.ctx.__extractHatEffectData;
-				}
-				return extracted;
-			}
-		});
-		if (generation !== loadGeneration$1) return;
-		if (fromCache) console.log("Loaded \"" + dir + "hateffectinfo.lub\" from parsed cache.");
-		applyHatEffectData(parsed);
-	} catch (error) {
-		console.error("[HatEffect] load error", error);
-	} finally {
-		if (generation === loadGeneration$1) {
-			const callbacks = waiting;
-			waiting = null;
-			if (callbacks) for (const callback of callbacks) callback();
-		}
-		if (typeof onEnd === "function") onEnd();
-	}
-}
-var HAT_EFFECT_PARSER_VERSION, HAT_EFFECT_FILES, hatEffectTable, footPrintEffectTable, effectHatItemSet, callResultCache, hatScriptLoaded, waiting, loadGeneration$1, EXTRACT_HAT_TABLES_LUA, HAT_SCRIPT_GETTERS;
-var init_HatEffectLoader = __esmMin((() => {
-	init_CodepageManager();
-	init_LuaModuleLoader();
-	init_LuaRuntime();
-	init_ParsedTableCache();
-	init_Client();
-	/**
-	* The client's hat effects and costume footprints come from its Lua tables:
-	* hateffectinfo/ (HatEFID, hatEffectTable, FootPrintEffectTable, effectHatItemTable)
-	* and the accessor rules of HatEffect_F.
-	*
-	* The tables are loaded and converted to plain JS objects once on startup (and cached via
-	* ParsedTableCache). At runtime, pure JS getter functions and callHatScript read directly
-	* from the in-memory JS tables with fail-safe defaults, without touching the Lua VM.
-	*/
-	HAT_EFFECT_PARSER_VERSION = 1;
-	/** in the order they read each other: HatEFID, then the tables */
-	HAT_EFFECT_FILES = [
-		"hateffectids.lub",
-		"hateffectinfo.lub",
-		"footprinteffectinfo.lub"
-	];
-	/** @type {Map<number, object>} */
-	hatEffectTable = /* @__PURE__ */ new Map();
-	/** @type {Map<number, object>} */
-	footPrintEffectTable = /* @__PURE__ */ new Map();
-	/** @type {Set<number>} */
-	effectHatItemSet = /* @__PURE__ */ new Set();
-	/** @type {Map<string, Array>} */
-	callResultCache = /* @__PURE__ */ new Map();
-	hatScriptLoaded = false;
-	/** whenHatScriptLoaded's callbacks waiting for an active load; null when no load is pending */
-	waiting = null;
-	loadGeneration$1 = 0;
-	EXTRACT_HAT_TABLES_LUA = String.raw`
-	local function escape_str(str)
-		return str:gsub("\\", "\\\\"):gsub("\"", "\\\""):gsub("%c", function(c)
-			return string.format("\\u%04x", c:byte())
-		end)
-	end
-
-	local function to_json(value)
-		local t = type(value)
-		if t == "boolean" then
-			return tostring(value)
-		elseif t == "number" then
-			if value ~= value or value == math.huge or value == -math.huge then
-				return "null"
-			end
-			return tostring(value)
-		elseif t == "string" then
-			return "\"" .. escape_str(value) .. "\""
-		elseif t == "table" then
-			local parts = {}
-			for k, v in pairs(value) do
-				local kt = type(k)
-				if kt == "string" or kt == "number" then
-					local vt = type(v)
-					if vt == "boolean" or vt == "number" or vt == "string" or vt == "table" then
-						parts[#parts + 1] = "\"" .. escape_str(tostring(k)) .. "\":" .. to_json(v)
-					end
-				end
-			end
-			return "{" .. table.concat(parts, ",") .. "}"
-		else
-			return "null"
-		end
-	end
-
-	local function serialize_id_map(tbl)
-		if type(tbl) ~= "table" then
-			return "{}"
-		end
-		local parts = {}
-		for k, v in pairs(tbl) do
-			if type(k) == "number" and type(v) == "table" then
-				parts[#parts + 1] = "\"" .. tostring(k) .. "\":" .. to_json(v)
-			end
-		end
-		return "{" .. table.concat(parts, ",") .. "}"
-	end
-
-	local function serialize_item_list(tbl)
-		if type(tbl) ~= "table" then
-			return "[]"
-		end
-		local parts = {}
-		for _, v in pairs(tbl) do
-			if type(v) == "number" then
-				parts[#parts + 1] = tostring(v)
-			end
-		end
-		return "[" .. table.concat(parts, ",") .. "]"
-	end
-
-	local payload = "{"
-		.. "\"hatEffectTable\":" .. serialize_id_map(_G["hatEffectTable"]) .. ","
-		.. "\"footPrintEffectTable\":" .. serialize_id_map(_G["FootPrintEffectTable"]) .. ","
-		.. "\"effectHatItemTable\":" .. serialize_item_list(_G["effectHatItemTable"])
-		.. "}"
-	__extractHatEffectData(payload)
-`;
-	/** HatEffect_F functions callable via callHatScript */
-	HAT_SCRIPT_GETTERS = Object.freeze({
-		GetHatEfResName: (id) => [getHatEfResName(id)],
-		GetHatEfPos: (id) => [getHatEfPos(id)],
-		GetHatEfPosX: (id) => [getHatEfPosX(id)],
-		GetHatEffectID: (id) => [getHatEffectID(id)],
-		IsEffectHatItem: (id) => [isEffectHatItem(id)],
-		IsRenderBeforeCharacter: (id) => [isRenderBeforeCharacter(id)],
-		IsIgnoredRidingState: (id) => [isIgnoredRidingState(id)],
-		IsAdjustPositionWhenShrinkState: (id) => [isAdjustPositionWhenShrinkState(id)],
-		IsAdjustSizeWhenShrinkState: (id) => [isAdjustSizeWhenShrinkState(id)],
-		IsAttachedToHead: (id) => [isAttachedToHead(id)],
-		IsIgnoredRidingState_Include_AttachedToHead: (id) => [isIgnoredRidingStateIncludeAttachedToHead(id)],
-		GetIsEffectPair: (id) => [getIsEffectPair(id)],
-		GetEffectType: (id) => [getEffectType(id)],
-		GetFootprintPngFile: (id) => getFootprintPngFile(id),
-		GetFootprintPngScale: (id) => [getFootprintPngScale(id)],
-		GetFootprintPngAplha: (id) => [getFootprintPngAlpha(id)],
-		GetFootprintPngDuration: (id) => [getFootprintPngDuration(id)],
-		GetFootprintStrFileBottom: (id) => getFootprintStrFileBottom(id),
-		GetFootprintStrFileTop: (id) => getFootprintStrFileTop(id),
-		GetFootprintStrScale: (id) => getFootprintStrScale(id),
-		GetFootprintStrTopHeight: (id) => [getFootprintStrTopHeight(id)],
-		GetFootprintStride: (id) => [getFootprintStride(id)],
-		GetFootprintStrGap: (id) => [getFootprintStrGap(id)],
-		IsFootprintStrAdjustAngle: (id) => [isFootprintStrAdjustAngle(id)],
-		GetHatEffectExtraDoramY: (id) => [getHatEffectExtraDoramY(id)]
-	});
 }));
 // src/Renderer/Effects/RagEffect/StatusIconRows.js
 var STATUS_ICON_ROWS;
@@ -359544,6 +360421,27 @@ var init_EntityRender = __esmMin((() => {
 	})();
 }));
 // src/Renderer/Effects/RagEffect/RagEffectEngine.js
+function hasPendingTableEffect(aid, effectId) {
+	return _pendingTableSpawns.some((entry) => !entry.cancelled && entry.aid === aid && entry.effectId === effectId);
+}
+function cancelPendingTableEffect(aid, effectId) {
+	for (const entry of _pendingTableSpawns) if (entry.aid === aid && entry.effectId === effectId) entry.cancelled = true;
+}
+function findEntityAtRoPosition(roPos) {
+	let best = null;
+	let bestDist = 1e400;
+	EntityManager.forEach((candidate) => {
+		if (!candidate || !candidate.position) return;
+		const dx = candidate.position[0] - roPos[0];
+		const dy = candidate.position[1] - roPos[1];
+		const dist = dx * dx + dy * dy;
+		if (dist < bestDist) {
+			bestDist = dist;
+			best = candidate;
+		}
+	});
+	return best && bestDist <= .25 ? best : null;
+}
 /**
 * @param {object} EffectManager
 */
@@ -359551,6 +360449,13 @@ function bindRagEffects(EffectManager) {
 	if (_bound) return;
 	_bound = true;
 	setTintHook(fadeTint);
+	setActorEffectHooks({
+		hasEffect: (aid, id) => EffectManager.has(aid, id) || hasPendingTableEffect(aid, id),
+		removeEffect: (aid, id) => {
+			cancelPendingTableEffect(aid, id);
+			EffectManager.remove(null, aid, id);
+		}
+	});
 	EntityManager.setEffectRelease(releaseActor);
 	setFootprintHook(stepFootprints);
 	setHotkeyScript(callHatScript, isHatEffect);
@@ -359664,6 +360569,10 @@ function bindRagEffects(EffectManager) {
 		retireClientEffect(aid, effectId, instance) {
 			const effect = instance ? effectLists.FindInstance(aid, instance, effectId) : effectLists.Find(aid, effectId);
 			if (effect) effectLists.Retire(effect);
+			else if (aid) {
+				cancelPendingTableEffect(aid, effectId);
+				EffectManager.remove(null, aid, effectId);
+			}
 		},
 		/** Retire(effect, removeActive): that effect */
 		retireClientEffectObject(effect) {
@@ -359671,8 +360580,87 @@ function bindRagEffects(EffectManager) {
 		},
 		spawnClientEffect(aid, effectId, position, sourceActor, frame, reuse, instance) {
 			const entity = aid ? EntityManager.get(aid) : null;
+			const resolved = EffectRegistry.resolve(effectId);
+			if (resolved.rows && resolved.rows.length > 0 && !resolved.isClientEffect) {
+				if (!Map_default.effect) return null;
+				const numericId = Number(effectId);
+				const isUnit = !!(entity && entity.skillUnitId !== void 0);
+				const roPos = entity ? entity.position : position ? toRoBrowserUnits(position) : null;
+				if (!roPos && !entity) return null;
+				const init = {
+					effectId: numericId,
+					ownerAID: aid,
+					ownerEntity: entity,
+					position: roPos,
+					persistent: isUnit,
+					duration: isUnit ? -1 : void 0
+				};
+				let delayMs = 0;
+				let lifeMs = 0;
+				const pending = {
+					aid,
+					effectId: numericId,
+					cancelled: false
+				};
+				_pendingTableSpawns.push(pending);
+				queueMicrotask(() => {
+					const idx = _pendingTableSpawns.indexOf(pending);
+					if (idx !== -1) _pendingTableSpawns.splice(idx, 1);
+					if (pending.cancelled || !Map_default.effect) return;
+					const baseTick = EffectManager.getSceneTick() || Date.now();
+					if (delayMs > 0) init.startTick = baseTick + delayMs;
+					if (lifeMs > 0 && !isUnit) {
+						init.startTick = init.startTick || baseTick;
+						init.duration = lifeMs;
+						init.castDuration = lifeMs;
+						init.castEndTick = baseTick + lifeMs;
+					}
+					EffectManager.spam(init);
+				});
+				const handle = {
+					SetLifeTime(lifeTime) {
+						lifeMs = Math.max(0, Number(lifeTime) || 0);
+						return 0;
+					},
+					SetDelay(delay) {
+						delayMs = Math.max(0, Number(delay) || 0);
+						return 0;
+					},
+					SetRepeat(repeat) {
+						if (!isUnit && Number(repeat) > 1) init.persistent = true;
+						return 0;
+					},
+					SetScale() {
+						return 0;
+					},
+					SetAngle() {
+						return 0;
+					},
+					AdvanceFrame() {
+						return 0;
+					},
+					AddEvent() {
+						return 0;
+					},
+					SendMsg() {
+						return 0;
+					}
+				};
+				Object.defineProperty(handle, "effectLifetime", {
+					configurable: true,
+					set(value) {
+						handle.SetLifeTime(value);
+					}
+				});
+				return handle;
+			}
+			const fallback = resolved.fallback;
+			if (!resolved.isClientEffect || !effectLists.HasAllocator(effectId)) return null;
 			const Params = {
-				effect: { type: "CEFFECT" },
+				effect: {
+					type: "CEFFECT",
+					fallback
+				},
 				Inst: {
 					effectID: effectId,
 					position: entity ? entity.position : null,
@@ -359689,7 +360677,10 @@ function bindRagEffects(EffectManager) {
 				}
 			};
 			const renderer = new ClientEffectRenderer(Params);
-			if (!renderer.effect) return renderer.spawned || null;
+			if (!renderer.effect) {
+				if (!renderer.spawned && fallback) EffectManager.spamFallback(Params);
+				return renderer.spawned || null;
+			}
 			EffectManager.add(renderer, Params);
 			return renderer.effect;
 		},
@@ -359734,7 +360725,86 @@ function bindRagEffects(EffectManager) {
 		* the actor, as the client launches an effect
 		*/
 		spawnEffect(owner, effectId, deltaPos) {
+			const resolved = EffectRegistry.resolve(effectId);
+			const numericId = Number(effectId);
+			const entity = owner && owner.entity ? owner.entity : null;
+			const keepPositionalRag = !entity && numericId === 885 && registeredEffect(numericId);
+			if (resolved.rows && resolved.rows.length > 0 && !resolved.isClientEffect) {
+				if (!Map_default.effect) return null;
+				if (!keepPositionalRag) {
+					const pos = entity ? entity.position : owner && owner.render ? toRoBrowserUnits(owner.render.position) : null;
+					if (!pos && !entity) return null;
+					const aid = entity ? entity.GID : owner && owner.render ? owner.render.accountId : 0;
+					const init = {
+						effectId: numericId,
+						ownerAID: aid,
+						ownerEntity: entity,
+						position: pos
+					};
+					const pending = {
+						aid,
+						effectId: numericId,
+						cancelled: false
+					};
+					_pendingTableSpawns.push(pending);
+					queueMicrotask(() => {
+						const idx = _pendingTableSpawns.indexOf(pending);
+						if (idx !== -1) _pendingTableSpawns.splice(idx, 1);
+						if (!pending.cancelled && Map_default.effect) EffectManager.spam(init);
+					});
+					return {
+						state: { colorChannels: [
+							-1,
+							-1,
+							-1,
+							-1
+						] },
+						SendMsg(sender, message, _high, first) {
+							const msg = Number(message);
+							if (msg === AM_SETPOS$6) {
+								if (SPIRIT_EFFECT_IDS.has(numericId)) init.spiritNum = first && typeof first.x === "number" ? Math.trunc(first.x) : Number(first) | 0;
+								else if (first && typeof first === "object" && typeof first.x === "number") {
+									if (first.x === 0 && first.z === 0 && first.y > 0) {
+										const targetEntity = EntityManager.get(Math.trunc(first.y)) || null;
+										if (targetEntity) {
+											init.otherEntity = targetEntity;
+											init.otherAID = targetEntity.GID;
+											init.otherPosition = targetEntity.position;
+											return 0;
+										}
+									}
+									const roPos = toRoBrowserUnits(first);
+									const targetEntity = findEntityAtRoPosition(roPos);
+									init.otherPosition = roPos;
+									init.otherEntity = targetEntity || { position: roPos };
+									if (targetEntity) init.otherAID = targetEntity.GID;
+								}
+							} else if (msg === AM_SETCOUNT$3) init.hitCount = Number(first) | 0;
+							else if (msg === AM_SET_DURATION$1) {
+								const durationMs = Math.max(0, Number(first) || 0) * 16;
+								init.duration = durationMs;
+								init.castDuration = durationMs;
+							}
+							return 0;
+						}
+					};
+				}
+			}
+			const fallback = resolved.fallback;
+			if (!resolved.isClientEffect && !keepPositionalRag || !registeredEffect(effectId)) return null;
 			const renderer = RagEffectRenderer.spawn(owner, effectId, deltaPos);
+			if (fallback) {
+				const aid = entity ? entity.GID : owner && owner.render ? owner.render.accountId : 0;
+				const pos = entity ? entity.position : owner && owner.render ? toRoBrowserUnits(owner.render.position) : renderer.params.Inst.position;
+				renderer.params.effect.fallback = fallback;
+				renderer.params.Inst.onFallback = EffectManager.spamFallback;
+				Object.assign(renderer.params.Init, {
+					effectId: numericId,
+					ownerAID: aid,
+					ownerEntity: entity,
+					position: pos
+				});
+			}
 			EffectManager.add(renderer, renderer.params);
 			return renderer.effect;
 		},
@@ -359758,7 +360828,7 @@ function bindRagEffects(EffectManager) {
 		}
 	});
 }
-var _bound;
+var _bound, _pendingTableSpawns, SPIRIT_EFFECT_IDS, AM_SETPOS$6, AM_SETCOUNT$3, AM_SET_DURATION$1;
 var init_RagEffectEngine = __esmMin((() => {
 	init_Client();
 	init_JobClassification();
@@ -359780,6 +360850,8 @@ var init_RagEffectEngine = __esmMin((() => {
 	init_SpriteResource();
 	init_StatusIconRows();
 	init_RagEffectRenderer();
+	init_Effect();
+	init_EffectRegistry();
 	init_ClientEffectRenderer();
 	init_ClientEffect();
 	init_ActorLookRenderer();
@@ -359790,6 +360862,16 @@ var init_RagEffectEngine = __esmMin((() => {
 	init_Footprints();
 	init_EntityRender();
 	_bound = false;
+	_pendingTableSpawns = [];
+	SPIRIT_EFFECT_IDS = /* @__PURE__ */ new Set([
+		228,
+		504,
+		629,
+		833
+	]);
+	AM_SETPOS$6 = 14;
+	AM_SETCOUNT$3 = 44;
+	AM_SET_DURATION$1 = 80;
 }));
 // src/Renderer/Effects/Skill/SkillActionCommon.js
 /**
@@ -360723,7 +361805,7 @@ function spawnShot(source, target, shotEffectId) {
 }
 /** static_cast<int>(actor->attackMotion * actor->render.speed * 16.0f): when the actor's attack lands (ms) */
 function attackHitDelay(actor) {
-	return toInt$1(Math.fround(Math.fround(actor.attackMotion * actor.render.speed) * 16));
+	return toInt(Math.fround(Math.fround(actor.attackMotion * actor.render.speed) * 16));
 }
 /**
 * previousAnimation % 8 >= 4: the actor last faced one of the four directions of the screen's other half (the
@@ -360872,7 +361954,7 @@ var init_SkillActionAlitea = __esmMin((() => {
 			if (effect) {
 				effect.SetFlipX(+flipped);
 				const offset = flipped ? -180 : 0;
-				effect.SetAngle((toInt$1(f32$13(angle + offset)) + 360) % 360);
+				effect.SetAngle((toInt(f32$13(angle + offset)) + 360) % 360);
 			}
 		}
 		IsInForm(actor) {
@@ -361576,7 +362658,7 @@ var init_SkillActionDruid = __esmMin((() => {
 					effect.SetFlipY(+flag);
 					angleOffset = flag ? LOW_FLIGHT_TURN_MIRRORED : LOW_FLIGHT_TURN_UNMIRRORED;
 				}
-				effect.SetAngle((toInt$1(f32$12(angle + angleOffset)) + 360) % 360);
+				effect.SetAngle((toInt(f32$12(angle + angleOffset)) + 360) % 360);
 			}
 			const floor = spawnOn$5(target, ez2str.EffectId("low_flight_bottom"));
 			if (floor) floor.SetDelay(delay);
@@ -361958,7 +363040,7 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 		}
 	};
 	/** the servant weapon's arrival: 100 ms plus 100 per unit of the caster's speed */
-	servantDelay = (actor) => toInt$1(f32$11(f32$11(actor.render.speed * 100) + 100));
+	servantDelay = (actor) => toInt(f32$11(f32$11(actor.render.speed * 100) + 100));
 	/** The servant weapon's shot for the servant sign */
 	SERVANT_SIGN_SHOT = 5203;
 	CSkillAction_DK_SERVANTWEAPON_ATK = class extends CSkillAction {
@@ -361996,7 +363078,7 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 		/** on a signed target the phantom falls and hits when the weapon arrives; on another, its sub-effects */
 		OnSkillHit(source, target, targetSkill) {
 			if (!target) return;
-			const delay = toInt$1(!source ? 500 : f32$11(f32$11(source.render.speed * 100) + 100));
+			const delay = toInt(!source ? 500 : f32$11(f32$11(source.render.speed * 100) + 100));
 			if (g_effectMgr.Find(target.render.accountId, ez2str.EffectId("servant_sign"))) {
 				spawnOn$5(target, ez2str.EffectId("servant_phantom_down"));
 				spawnDelayed$1(target, ez2str.EffectId("servantweapon_hit_bottom"), delay);
@@ -362031,7 +363113,7 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 		/** the slash of the level on the caster, after 30 ms plus 50 per unit of speed, with a sound every 15 ms per level */
 		OnSkillEffect(level, source, target) {
 			if (!source) return;
-			const delay = toInt$1(f32$11(f32$11(source.render.speed * 50) + 30));
+			const delay = toInt(f32$11(f32$11(source.render.speed * 50) + 30));
 			const effect = spawnOn$5(source, ez2str.EffectId(formatBraces("stormslash_{}", level)));
 			if (!effect) return;
 			effect.SetDelay(delay);
@@ -362084,7 +363166,7 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 					effect.SetFlipY(+flip);
 					offset = flip ? PIERCE_TURN_MIRRORED : PIERCE_TURN_UNMIRRORED;
 				}
-				effect.SetAngle((toInt$1(f32$11(angle + offset)) + 360) % 360);
+				effect.SetAngle((toInt(f32$11(angle + offset)) + 360) % 360);
 			}
 			const floor = spawnOn$5(target, ez2str.EffectId("dragonic_pierce_bottom"));
 			if (floor) floor.SetDelay(delay);
@@ -362112,7 +363194,7 @@ var init_SkillActionFourthJobs = __esmMin((() => {
 				const jitterY = Math.max(rand$3() % 10, 0);
 				const jitterX = Math.max(rand$3() % 10, 0);
 				const at = target.render.position;
-				effect.positionVector = vset(effect.positionVector, vec3$3(f32$11(i % 2 * BREATH_SPREAD - jitterX + at.x), f32$11(toInt$1(i % 4 / 2) * BREATH_SPREAD - jitterY + at.y), f32$11(at.z + 0)));
+				effect.positionVector = vset(effect.positionVector, vec3$3(f32$11(i % 2 * BREATH_SPREAD - jitterX + at.x), f32$11(toInt(i % 4 / 2) * BREATH_SPREAD - jitterY + at.y), f32$11(at.z + 0)));
 			}
 		}
 	};
@@ -362397,7 +363479,7 @@ var init_SkillActionHeroes = __esmMin((() => {
 		/** the art where it is cast (the cell passed by value), while the game mode is there */
 		OnGroundSkillCast(level, source, position) {
 			const cell = vcopy(position);
-			if (g_modeMgr.GetGameMode()) g_modeMgr.GetGameMode().LaunchDummyEffect(cell, EF.EF_NEW_JACKFROST_ART, toInt$1(level / JACK_FROST_LEVEL_DIVISOR), 0);
+			if (g_modeMgr.GetGameMode()) g_modeMgr.GetGameMode().LaunchDummyEffect(cell, EF.EF_NEW_JACKFROST_ART, toInt(level / JACK_FROST_LEVEL_DIVISOR), 0);
 		}
 		GetSkillScopeType() {
 			return -2;
@@ -362439,10 +363521,10 @@ var init_SkillActionHeroes = __esmMin((() => {
 		*/
 		OnSkillEffect(level, source, target) {
 			if (!source) return;
-			const count = toInt$1((level - 1) / 3) * 2 + 3;
+			const count = toInt((level - 1) / 3) * 2 + 3;
 			const columns = ShuffledSequence(count);
 			const rows = ShuffledSequence(count);
-			const half = toInt$1(count / 2);
+			const half = toInt(count / 2);
 			for (let index = 0; index < count; ++index) {
 				const offsetZ = rows.length ? f32$10((rows.shift() - half) * HELLS_DRIVE_STEP) : 0;
 				const offsetX = columns.length ? f32$10((columns.shift() - half) * HELLS_DRIVE_STEP) : 0;
@@ -363741,7 +364823,7 @@ var init_SkillActionShinkiroShiranui = __esmMin((() => {
 				for (let index = 0; index < count; ++index) {
 					const effect = spawnOnGround(ez2str.EffectId(`hitouakumu_0${ring}`), source.render.position);
 					if (effect) {
-						effect.SetAngle(f32$7(f32$7(index * step) + RandomBelow(toInt$1(step))));
+						effect.SetAngle(f32$7(f32$7(index * step) + RandomBelow(toInt(step))));
 						effect.SetDelay((order[index] + ring * 10) * HITOUAKUMU_DELAY);
 					}
 				}
@@ -364337,7 +365419,7 @@ var init_SkillActionSpiritHandler = __esmMin((() => {
 			spawnOn$5(source, ez2str.EffectId("chul_ho_sonic_claw"));
 			if (!target) return;
 			const angle = screenAngle$3(source, target);
-			const sector = toInt$1(toInt$1(Math.fround(angle + 105)) % 360 / 30);
+			const sector = toInt(toInt(Math.fround(angle + 105)) % 360 / 30);
 			if (sector >= 0 && sector < SONIC_CLAW_WAVES$1.length) spawnOn$5(source, ez2str.EffectId(`chul_ho_sonic_claw_wave_${SONIC_CLAW_WAVES$1[sector]}`));
 		}
 	};
@@ -366069,7 +367151,7 @@ function spawnOnTarget(target, ifMinimised, otherwise) {
 /** the hit after the caster's motion: 100 ms past its speed (its motion's frame time) x 100 */
 function hitAfterMotion(effectId) {
 	return (source, target) => {
-		const delay = toInt$1(f32$5(f32$5(source.render.speed * 100) + 100));
+		const delay = toInt(f32$5(f32$5(source.render.speed * 100) + 100));
 		spawnOn$3(target.render.accountId, effectId, delay);
 	};
 }
@@ -366334,11 +367416,11 @@ function isValidDirection(direction) {
 }
 /** (int(angle + offset) + 360) % 360, as the handlers turn a flipped stroke */
 function rotated(angle, offset) {
-	return (toInt$1(angle + offset) + 360) % 360;
+	return (toInt(angle + offset) + 360) % 360;
 }
 /** Sonic Claw (SH_CHUL_HO_SONIC_CLAW): the wave's number, or -1 */
 function sonicClawWave(angle) {
-	const index = toInt$1(toInt$1(angle + 105) % 360 / 30);
+	const index = toInt(toInt(angle + 105) % 360 / 30);
 	return index >= 0 && index < SONIC_CLAW_WAVES.length ? SONIC_CLAW_WAVES[index] : -1;
 }
 /**
@@ -366401,7 +367483,7 @@ function angleOf(from, to) {
 * the attack's whole motion (attackMT); its hit lands two thirds in.
 */
 function hitDelay(entity) {
-	return toInt$1((typeof entity.attack_speed === "number" && entity.attack_speed > 0 ? entity.attack_speed : 300) * 2 / 3);
+	return toInt((typeof entity.attack_speed === "number" && entity.attack_speed > 0 ? entity.attack_speed : 300) * 2 / 3);
 }
 /** The actor's shape shift */
 function shapeShift(entity) {
@@ -366942,7 +368024,7 @@ function classSkillCast(skillId, delay, actor, entity) {
 		if (!inForm(entity, 2)) return true;
 	} else if (kind === "launch") {
 		const effect = actor.LaunchEffect(what, vec3$3(0, 0, 0), 0);
-		if (effect && extra && effect.SendMsg) effect.SendMsg(null, AM_SET_DURATION, 0, toInt$1(delay / 16), 0, 0, 0, 0);
+		if (effect && extra && effect.SendMsg) effect.SendMsg(null, AM_SET_DURATION, 0, toInt(delay / 16), 0, 0, 0, 0);
 	} else if (kind === "spawn") {
 		const effect = typeof what === "string" ? spawnOn$2(actor, what) : spawnIdOn(actor, what);
 		if (effect && extra !== null) effect.SetLifeTime(delay + extra);
@@ -366972,7 +368054,7 @@ function onTargetSkillCast(skillId, delay, srcEntity, dstEntity) {
 			lasting(EF.EF_NEW_PRAMEN_CAST, delay);
 			return 0;
 		case SkillConst_default.WL_SOULEXPANSION: {
-			const life = toInt$1(Math.fround(Math.fround(renderSpeed(target) * 150) + 200)) + delay;
+			const life = toInt(Math.fround(Math.fround(renderSpeed(target) * 150) + 200)) + delay;
 			lasting(EF.EF_NEW_SOULEXPANSION_LOOP, life);
 			lasting(EF.EF_NEW_SOULEXPANSION_LOOP_BOTTOM, life);
 			return 60;
@@ -367090,10 +368172,10 @@ var init_SkillActions = __esmMin((() => {
 		},
 		[SkillConst_default.HN_HELLS_DRIVE](level, source) {
 			if (!source) return;
-			const count = toInt$1((level - 1) / 3) * 2 + 3;
+			const count = toInt((level - 1) / 3) * 2 + 3;
 			const columns = ShuffledSequence(count);
 			const rows = ShuffledSequence(count);
-			const half = toInt$1(count / 2);
+			const half = toInt(count / 2);
 			for (let index = 0; index < count; ++index) {
 				const offsetZ = rows.length ? (rows.shift() - half) * 5 : 0;
 				const offsetX = columns.length ? (columns.shift() - half) * 5 : 0;
@@ -372724,6 +373806,24 @@ function repeatEffect(effect) {
 	}
 	return 0;
 }
+function spamRowList(effects, EF_Init_Par) {
+	for (let i = 0, count = effects.length; i < count; ++i) {
+		const row = effects[i];
+		if (!row) continue;
+		if (row.duplicate == -1) row.duplicate = 999;
+		else row.duplicate = row.duplicate ? Math.min(row.duplicate, 999) : 1;
+		row.timeBetweenDupli = !isNaN(row.timeBetweenDupli) ? row.timeBetweenDupli : 200;
+		for (let j = 0; j < row.duplicate; ++j) EffectManager.spamEffect({
+			effect: row,
+			Inst: {
+				effectID: EF_Init_Par.effectId,
+				duplicateID: j,
+				startTick: EF_Init_Par.startTick + row.timeBetweenDupli * j
+			},
+			Init: EF_Init_Par
+		});
+	}
+}
 function clean$2(name, AID, effectID) {
 	const effectIdList = Array.isArray(effectID) ? effectID : [effectID];
 	let i, count;
@@ -372760,6 +373860,7 @@ function resetConstructor(ctor, gl, reinit) {
 var _gl$1, _list$2, _keys, _keysDirty, _center, _initializedCtors, AURA_EFFECT_IDS, _uniqueId, targetableUnits, traps, EffectManager;
 var init_EffectManager = __esmMin((() => {
 	init_EffectTable();
+	init_EffectRegistry();
 	init_SkillEffect();
 	init_SkillMotionEffect();
 	init_SkillUnit();
@@ -373074,32 +374175,13 @@ var init_EffectManager = __esmMin((() => {
 		* }
 		*/
 		static spam(EF_Init_Par) {
-			if (!EF_Init_Par) return;
-			if (!Map_default.effect) return;
+			if (!EF_Init_Par) return false;
+			if (!Map_default.effect && !EF_Init_Par.ignoreEffectPref) return false;
 			EF_Init_Par = PrepareInit(EF_Init_Par);
-			if (!(EF_Init_Par.effectId in EffectTable)) return;
-			const effects = EffectTable[EF_Init_Par.effectId];
-			let EF_Inst_Par;
-			let Params;
-			let i, j, count;
-			for (i = 0, count = effects.length; i < count; ++i) {
-				if (effects[i].duplicate == -1) effects[i].duplicate = 999;
-				else effects[i].duplicate = effects[i].duplicate ? Math.min(effects[i].duplicate, 999) : 1;
-				effects[i].timeBetweenDupli = !isNaN(effects[i].timeBetweenDupli) ? effects[i].timeBetweenDupli : 200;
-				for (j = 0; j < effects[i].duplicate; ++j) {
-					EF_Inst_Par = {
-						effectID: EF_Init_Par.effectId,
-						duplicateID: j,
-						startTick: EF_Init_Par.startTick + effects[i].timeBetweenDupli * j
-					};
-					Params = {
-						effect: effects[i],
-						Inst: EF_Inst_Par,
-						Init: EF_Init_Par
-					};
-					EffectManager.spamEffect(Params);
-				}
-			}
+			const resolved = EffectRegistry.resolve(EF_Init_Par.effectId);
+			if (!resolved.rows || !resolved.rows.length) return false;
+			spamRowList(resolved.rows, EF_Init_Par);
+			return true;
 		}
 		/**
 		* Spam an effect
@@ -373175,13 +374257,17 @@ var init_EffectManager = __esmMin((() => {
 					break;
 				case "RAG":
 					bindRagEffects(EffectManager);
+					if (Params.effect.fallback && !Params.Inst.onFallback) Params.Inst.onFallback = EffectManager.spamFallback;
 					EffectManager.add(new RagEffectRenderer(Params), Params);
 					break;
-				case "CEFFECT":
+				case "CEFFECT": {
 					bindRagEffects(EffectManager);
 					Params.Init.ownerAID = Params.Init.ownerAID || (Params.Init.ownerEntity ? Params.Init.ownerEntity.GID : 0);
-					EffectManager.add(new ClientEffectRenderer(Params), Params);
+					const renderer = new ClientEffectRenderer(Params);
+					if (renderer.needCleanUp && !renderer.spawned) EffectManager.spamFallback(Params);
+					else EffectManager.add(renderer, Params);
 					break;
+				}
 				case "AREA_SPAWN":
 					EffectManager.add(new AreaSpawner(Params.effect, Params.Inst, Params.Init, (effectId, position, startTick, scale) => EffectManager.spam(Object.assign({
 						effectId,
@@ -373234,10 +374320,10 @@ var init_EffectManager = __esmMin((() => {
 			if (!drawsSkillUnit(unit_id)) return;
 			const clientDraws = drawsSkillObject(unit_id);
 			if (!clientDraws && !(unit_id in SkillUnit)) return;
-			let effectIds = clientDraws ? [] : [SkillUnit[unit_id]].flat().filter((effectId) => effectId in EffectTable);
+			let effectIds = clientDraws ? [] : [SkillUnit[unit_id]].flat().filter((effectId) => EffectRegistry.hasEffect(effectId));
 			let persistent = true;
 			if (!clientDraws && !effectIds.length && unit_id in SkillUnitFallback) {
-				effectIds = SkillUnitFallback[unit_id].filter((effectId) => effectId in EffectTable);
+				effectIds = SkillUnitFallback[unit_id].filter((effectId) => EffectRegistry.hasEffect(effectId));
 				persistent = false;
 			}
 			if (!clientDraws && !effectIds.length) return;
@@ -373264,7 +374350,7 @@ var init_EffectManager = __esmMin((() => {
 					Init: { ownerAID: uid },
 					Inst: { position: entity.position }
 				});
-				if (unit_id in SkillUnitModel && SkillUnitModel[unit_id] in EffectTable) EffectManager.spam({
+				if (unit_id in SkillUnitModel && EffectRegistry.hasEffect(SkillUnitModel[unit_id])) EffectManager.spam({
 					effectId: SkillUnitModel[unit_id],
 					ownerAID: uid,
 					position: entity.position,
@@ -373808,24 +374894,37 @@ var init_EffectManager = __esmMin((() => {
 			console.log("%c[DEBUG] EffectManager _list: ", "color:#F5B342", _list$2);
 		}
 		/**
-		* Whether an effect id is present in EffectDB with at least one effect row
+		* Spawn fallback rows when a client-ported RAG/CEFFECT effect fails to allocate or throws before drawing.
 		*
-		* @param {number} effectID
+		* @param {object} Params
+		* @return {boolean} whether any fallback row was dispatched
+		*/
+		static spamFallback(Params) {
+			const fallbackRows = Array.isArray(Params?.effect?.fallback) ? Params.effect.fallback : EffectRegistry.getFallbackRows(Params?.Inst?.effectID);
+			if (!EffectRegistry.hasVisualRow(fallbackRows) || !Params?.Init) return false;
+			spamRowList(fallbackRows, Object.assign({}, Params.Init, {
+				effectId: Params.Inst?.effectID ?? Params.Init.effectId,
+				startTick: Params.Inst?.startTick ?? Params.Init.startTick
+			}));
+			return true;
+		}
+		/**
+		* Whether an effect id is present in EffectRegistry / EffectDB with at least one effect row
+		*
+		* @param {number|string} effectID
 		* @return {boolean}
 		*/
 		static hasEffect(effectID) {
-			const rows = EffectTable[effectID];
-			return !!rows && rows.length > 0;
+			return EffectRegistry.hasEffect(effectID);
 		}
 		/**
 		* Whether an effect id plays the client's own effect code (RAG or CEFFECT) in place of roBrowser's rows
 		*
-		* @param {number} effectID
+		* @param {number|string} effectID
 		* @return {boolean}
 		*/
 		static isClientEffect(effectID) {
-			const rows = EffectTable[effectID];
-			return !!rows && rows.length > 0 && (rows[0].type === "RAG" || rows[0].type === "CEFFECT");
+			return EffectRegistry.isClientEffect(effectID);
 		}
 		/**
 		* Whether an actor already has an effect running (or waiting to start)
@@ -373867,6 +374966,14 @@ var init_EffectManager = __esmMin((() => {
 				return;
 			}
 			cleanRepeat(effect.name, AID, effectID);
+		}
+		/**
+		* Current scene clock tick (replay-aware, excluding paused time)
+		*
+		* @return {number}
+		*/
+		static getSceneTick() {
+			return getSceneTick$2();
 		}
 	};
 }));
@@ -374780,7 +375887,7 @@ var init_MapGlow = __esmMin((() => {
 		draw() {
 			if (!g_session.IsEffectRenderEnabled() || !this.IsPartyVisible() || this.alpha <= 0) return;
 			drawFacingSquare({
-				size: f$13(f$13(f$13(this.distance * sine$78(toInt$1(this.swell))) * SWELL$1) + this.distance),
+				size: f$13(f$13(f$13(this.distance * sine$78(toInt(this.swell))) * SWELL$1) + this.distance),
 				angle: this.angle,
 				aboutX: this.aboutX,
 				aboutY: this.aboutY,
@@ -374848,11 +375955,11 @@ function wander$2(angles) {
 	for (let index = 0; index < 16; index += 2) if (angles[index + 1] > angles[index]) {
 		angles[index] = f$12(angles[index] + 3);
 		if (angles[index] > 359) angles[index] = 359;
-		if (angles[index] > angles[index + 1]) angles[index + 1] = randomBelow$6(toInt$1(angles[index]));
+		if (angles[index] > angles[index + 1]) angles[index + 1] = randomBelow$6(toInt(angles[index]));
 	} else {
 		angles[index] = f$12(angles[index] - 2);
 		if (angles[index] < 0) angles[index] = 0;
-		if (angles[index] <= angles[index + 1]) angles[index + 1] = 359 - randomBelow$6(toInt$1(angles[index]));
+		if (angles[index] <= angles[index + 1]) angles[index + 1] = 359 - randomBelow$6(toInt(angles[index]));
 	}
 }
 /** how far a light is from the spot, as the client measures it: along x, or along z when x is under 30 */
@@ -374992,7 +376099,7 @@ var init_MapFlies = __esmMin((() => {
 			const light = swarm.lights[0];
 			if (light.brightness < FULL) light.brightness = toInt8(light.brightness + 1);
 			wander$2(swarm.angles);
-			light.at.y = f$12(light.at.y + f$12(sine$78(toInt$1(swarm.angles[0])) * BOB_SPEED));
+			light.at.y = f$12(light.at.y + f$12(sine$78(toInt(swarm.angles[0])) * BOB_SPEED));
 			if (swarm.ticks > BOB_TICKS || reach(light) >= REACH) {
 				light.brightness = toInt8(light.brightness - 2);
 				if (light.brightness <= 1) {
@@ -375009,7 +376116,7 @@ var init_MapFlies = __esmMin((() => {
 			const angles = swarm.angles;
 			for (const light of swarm.lights) if (light.brightness < FULL) light.brightness = toInt8(light.brightness + 1);
 			wander$2(angles);
-			const step = (index) => f$12(SPEED * sine$78(toInt$1(angles[index])));
+			const step = (index) => f$12(SPEED * sine$78(toInt(angles[index])));
 			first.at.x = f$12(first.at.x + step(0));
 			first.at.z = f$12(first.at.z + step(2));
 			this.stray(first, reach(first) >= REACH);
@@ -375169,8 +376276,8 @@ var init_MapFirefly = __esmMin((() => {
 		}
 		/** its heading: turned about y by its longitude, then about x by its latitude */
 		aim() {
-			this.state.transform.MakeYRotation(GetRadian(toInt$1(this.longitude)));
-			this.state.transform.AppendXRotation(GetRadian(toInt$1(this.latitude)));
+			this.state.transform.MakeYRotation(GetRadian(toInt(this.longitude)));
+			this.state.transform.AppendXRotation(GetRadian(toInt(this.latitude)));
 		}
 		/** one tick: false once over (its master gone, or its time up) */
 		onProcess() {
@@ -375222,7 +376329,7 @@ var init_MapFirefly = __esmMin((() => {
 			}
 			const alpha = Math.min(this.maxAlpha, Math.max(this.minAlpha, f$11(this.alphaSpeed + this.alpha)));
 			this.alpha = alpha;
-			this.color = (toInt$1(alpha) << 24) + (toUint8(255) << 16) + (toUint8(255) << 8) + toUint8(255) >>> 0;
+			this.color = (toInt(alpha) << 24) + (toUint8(255) << 16) + (toUint8(255) << 8) + toUint8(255) >>> 0;
 		}
 		/** the next frame of its action every 4 ticks, over and over */
 		animate(tick) {
@@ -375365,7 +376472,7 @@ var init_MapGhost = __esmMin((() => {
 			if (this.ticks <= FADE_IN$1 && this.fullAlpha > this.alpha) this.alpha = f$10(this.alpha + 1);
 			if (this.ticks >= FADE_OUT$1) {
 				if (this.type <= 1) {
-					const lap = toInt$1(360 / this.turnSpeed);
+					const lap = toInt(360 / this.turnSpeed);
 					if (this.ticks % lap === 0) this.turnSpeed = toInt8(this.turnSpeed + 1);
 					this.radius = f$10(this.radius * 1.0019999742507935);
 				}
@@ -375397,7 +376504,7 @@ var init_MapGhost = __esmMin((() => {
 		}
 		/** the ghost's action: away while it flies away from the camera, past while it flies across */
 		face() {
-			let angle = this.turn + toInt$1(g_modeMgr.GetGameMode().camera.camera.yaw);
+			let angle = this.turn + toInt(g_modeMgr.GetGameMode().camera.camera.yaw);
 			if (angle < 0) angle += 360;
 			if (angle >= 360) angle -= 360;
 			this.render.previousAnimation = angle >= 0 && angle < 180 ? PAST : AWAY;
@@ -375415,7 +376522,7 @@ var init_MapGhost = __esmMin((() => {
 			this.drawnAt.x = this.render.position.x;
 			this.drawnAt.y = this.render.position.y;
 			this.drawnAt.z = this.render.position.z;
-			this.color = (toInt$1(this.alpha) << 24) + (toUint8(255) << 16) + (toUint8(255) << 8) + toUint8(255) >>> 0;
+			this.color = (toInt(this.alpha) << 24) + (toUint8(255) << 16) + (toUint8(255) << 8) + toUint8(255) >>> 0;
 		}
 		/** the next frame of its action every 2 ticks, over and over */
 		animate(tick) {
@@ -375487,19 +376594,19 @@ function drift$1(angles) {
 	for (let axis = 0; axis < 16; axis += 2) if (angles[axis + 1] > angles[axis]) {
 		angles[axis] = f$9(angles[axis] + DRIFT_UP);
 		if (angles[axis] > 359) angles[axis] = 359;
-		if (angles[axis] > angles[axis + 1]) angles[axis + 1] = safeRandom$2(toInt$1(angles[axis]));
+		if (angles[axis] > angles[axis + 1]) angles[axis + 1] = safeRandom$2(toInt(angles[axis]));
 	} else {
 		angles[axis] = f$9(angles[axis] - DRIFT_DOWN);
 		if (angles[axis] < 0) angles[axis] = 0;
-		if (angles[axis] <= angles[axis + 1]) angles[axis + 1] = 359 - safeRandom$2(toInt$1(angles[axis]));
+		if (angles[axis] <= angles[axis + 1]) angles[axis + 1] = 359 - safeRandom$2(toInt(angles[axis]));
 	}
 }
 /** a mote falls a step, wandering below the top, and starts again from the top once it reaches the ground */
 function fall(point, angles, mote) {
 	let height = point.y;
 	if (height > -40) {
-		const stepX = f$9(sine$78(toInt$1(angles[mote.angleX])) * WANDER$3);
-		const stepZ = f$9(sine$78(toInt$1(angles[mote.angleZ])) * WANDER$3);
+		const stepX = f$9(sine$78(toInt(angles[mote.angleX])) * WANDER$3);
+		const stepZ = f$9(sine$78(toInt(angles[mote.angleZ])) * WANDER$3);
 		point.x = mote.backX ? f$9(point.x - stepX) : f$9(point.x + stepX);
 		point.z = mote.backZ ? f$9(point.z - stepZ) : f$9(point.z + stepZ);
 	}
@@ -375752,7 +376859,7 @@ var init_MapCircleLight = __esmMin((() => {
 				const y = f$9(mote.y + rise);
 				if (y > 0) continue;
 				let alpha = 100;
-				if (y > -10) alpha = toInt$1(f$9(150 - f$9(f$9(y + 10) * 15)));
+				if (y > -10) alpha = toInt(f$9(150 - f$9(f$9(y + 10) * 15)));
 				else if (y < -40) alpha = 0;
 				if (alpha < 0) alpha = 0;
 				drawFacingSquare({
@@ -375834,8 +376941,8 @@ var init_MapOrnament = __esmMin((() => {
 			if (param[0] <= 0) param[0] = 1;
 			if (param[1] < 1) param[1] = 1;
 			const kind = rand$3() % 10;
-			ornament.light(kind % 3 === 1 ? TINY : 1, toInt$1(param[1]), ORNAMENT_SPRITE, ORNAMENT_ACTION);
-			ornament.SetAction(toInt$1(kind / 2), 1, 1);
+			ornament.light(kind % 3 === 1 ? TINY : 1, toInt(param[1]), ORNAMENT_SPRITE, ORNAMENT_ACTION);
+			ornament.SetAction(toInt(kind / 2), 1, 1);
 		}
 	};
 	registerRagEffect(EF.EF_BANJJAKII, MapOrnament);
@@ -376013,8 +377120,8 @@ var init_MapWaterfall = __esmMin((() => {
 /** a mote wanders a step; once out far enough it fades, and starts again from the spot when gone */
 function wander$1(mote, angles, way) {
 	const point = mote.at;
-	const stepX = f$7(sine$78(toInt$1(angles[way.angleX])) * WANDER$2);
-	const stepZ = f$7(sine$78(toInt$1(angles[way.angleZ])) * WANDER$2);
+	const stepX = f$7(sine$78(toInt(angles[way.angleX])) * WANDER$2);
+	const stepZ = f$7(sine$78(toInt(angles[way.angleZ])) * WANDER$2);
 	point.x = way.backX ? f$7(point.x - stepX) : f$7(point.x + stepX);
 	point.z = way.backZ ? f$7(point.z - stepZ) : f$7(point.z + stepZ);
 	let out = Math.abs(toInt16(point.x));
@@ -376589,11 +377696,11 @@ function drift(angles) {
 	for (let axis = 0; axis < 16; axis += 2) if (angles[axis + 1] > angles[axis]) {
 		angles[axis] = f$4(angles[axis] + 1);
 		if (angles[axis] > 359) angles[axis] = 359;
-		if (angles[axis] > angles[axis + 1]) angles[axis + 1] = safeRandom$1(toInt$1(angles[axis]));
+		if (angles[axis] > angles[axis + 1]) angles[axis + 1] = safeRandom$1(toInt(angles[axis]));
 	} else {
 		angles[axis] = f$4(angles[axis] - 1);
 		if (angles[axis] < 0) angles[axis] = 0;
-		if (angles[axis] <= angles[axis + 1]) angles[axis + 1] = 359 - safeRandom$1(toInt$1(angles[axis]));
+		if (angles[axis] <= angles[axis + 1]) angles[axis + 1] = 359 - safeRandom$1(toInt(angles[axis]));
 	}
 }
 /** a triangle's corner, projected */
@@ -376756,8 +377863,8 @@ var init_MapWaterMist = __esmMin((() => {
 				for (const { point, angleX, angleZ, signX, signZ } of DROPS$1) {
 					const drop = group.points[point];
 					if (drop.y < 0) {
-						const wanderX = f$4(sine$78(toInt$1(group.angles[angleX])) * WANDER$1);
-						const wanderZ = f$4(sine$78(toInt$1(group.angles[angleZ])) * WANDER$1);
+						const wanderX = f$4(sine$78(toInt(group.angles[angleX])) * WANDER$1);
+						const wanderZ = f$4(sine$78(toInt(group.angles[angleZ])) * WANDER$1);
 						drop.x = signX > 0 ? f$4(wanderX + drop.x) : f$4(drop.x - wanderX);
 						drop.z = signZ > 0 ? f$4(wanderZ + drop.z) : f$4(drop.z - wanderZ);
 						if (drop.y < f$4(scale * TOP$1)) restart(drop, scale, point === 2 && group.blue !== 0, group.turn);
@@ -376792,8 +377899,8 @@ var init_MapWaterMist = __esmMin((() => {
 					const corners = offsets.map((offset) => vec3$3(f$4(drop.x + offset.x), f$4(drop.y + offset.y), f$4(drop.z + offset.z)));
 					const top = corners[0].y;
 					let alpha = ALPHA;
-					if (top < FADE_OUT_FROM$1) alpha = toInt$1(f$4(f$4(f$4(top + FADE_OUT_RADIUS) * FADE_OUT_RATE) + ALPHA));
-					if (FADE_IN_FROM < top) alpha = toInt$1(f$4(top * FADE_IN_RATE));
+					if (top < FADE_OUT_FROM$1) alpha = toInt(f$4(f$4(f$4(top + FADE_OUT_RADIUS) * FADE_OUT_RATE) + ALPHA));
+					if (FADE_IN_FROM < top) alpha = toInt(f$4(top * FADE_IN_RATE));
 					if (top > 0) continue;
 					alpha = toInt16(alpha >= 0 ? alpha : 0);
 					const color = toUint32((((alpha << 8) + red << 8) + green << 8 >>> 0) + blue);
@@ -376897,10 +378004,10 @@ function wander(angles, index) {
 	const pick = (range) => range === 0 ? 0 : random(range);
 	if (toward > angle) {
 		angles[index] = Math.min(f$3(angle + 1), 359);
-		if (angles[index] > toward) angles[index + 1] = pick(toInt$1(angles[index]));
+		if (angles[index] > toward) angles[index + 1] = pick(toInt(angles[index]));
 	} else {
 		angles[index] = Math.max(f$3(angle - 1), 0);
-		if (angles[index] <= toward) angles[index + 1] = 359 - pick(toInt$1(angles[index]));
+		if (angles[index] <= toward) angles[index + 1] = 359 - pick(toInt(angles[index]));
 	}
 }
 var f$3, SOURCE_BLEND$3, OVER, ADDED, SHEETS, BANDS$3, BAND_HEIGHT, SHEET_ALPHA, SHEET_WIDTH, SMALL_SHEET_WIDTH, SHEET_TICKS, SHEET_TICKS_STEP, SQUEEZE_FROM, BAND_SHOWING, TEXTURES, SPRAYS, SMALL_SPRAYS, CLUSTERS, SPECKS, DROPS_ONE_IN, FROST, DROPS, RISE$1, DRIFT, TOP, SPECK_COLOR, SPECK_ALPHA, CORNER_ANGLES, DRIFT_SIGNS, OldWaterfallSheets, Speck, OldWaterfallSpray, KINDS$1, MapOldWaterfall;
@@ -377006,7 +378113,7 @@ var init_MapOldWaterfall = __esmMin((() => {
 			this.textures = TEXTURES[second ? 1 : 0].map((name) => g_texMgr.Load(name, 0, 0, 1, 0));
 			this.turned = turned;
 			this.width = small ? SMALL_SHEET_WIDTH : SHEET_WIDTH;
-			this.squeeze = toInt8(toInt$1(squeeze));
+			this.squeeze = toInt8(toInt(squeeze));
 		}
 		onProcess() {
 			if (!this.state.master) return false;
@@ -377024,7 +378131,7 @@ var init_MapOldWaterfall = __esmMin((() => {
 			const ticksPerBand = SHEET_TICKS - sheet * SHEET_TICKS_STEP;
 			const cycle = this.ticks % (ticksPerBand * 3);
 			const scroll = f$3(f$3(this.ticks % ticksPerBand * BAND_HEIGHT) / ticksPerBand);
-			const shift = toInt$1(cycle / ticksPerBand);
+			const shift = toInt(cycle / ticksPerBand);
 			const width = this.width + sheet;
 			const left = f$3(-width * .5);
 			const right = f$3(width * .5);
@@ -377117,7 +378224,7 @@ var init_MapOldWaterfall = __esmMin((() => {
 		/** the _90 falls' specks: x and z swapped */
 		turn(at) {
 			if (this.turned) {
-				const x = toInt$1(at.x);
+				const x = toInt(at.x);
 				at.x = at.z;
 				at.z = x;
 			}
@@ -377143,8 +378250,8 @@ var init_MapOldWaterfall = __esmMin((() => {
 		move(speck, [signX, signZ]) {
 			const at = speck.at;
 			if (at.y < 0) {
-				at.x = f$3(at.x + signX * f$3(sine$78(toInt$1(speck.angles[0])) * DRIFT));
-				at.z = f$3(at.z + signZ * f$3(sine$78(toInt$1(speck.angles[2])) * DRIFT));
+				at.x = f$3(at.x + signX * f$3(sine$78(toInt(speck.angles[0])) * DRIFT));
+				at.z = f$3(at.z + signZ * f$3(sine$78(toInt(speck.angles[2])) * DRIFT));
 				if (at.y < TOP) {
 					at.x = this.small ? random(25) - 12 : random(45) - 22;
 					at.y = random(30);
@@ -377171,8 +378278,8 @@ var init_MapOldWaterfall = __esmMin((() => {
 				const height = topLeft.y;
 				if (height > 0) continue;
 				let alpha = SPECK_ALPHA;
-				if (height < -4) alpha = toInt$1(f$3(f$3(f$3(height + 4) * 15) + SPECK_ALPHA));
-				if (height > -.5) alpha = toInt$1(f$3(height * -100));
+				if (height < -4) alpha = toInt(f$3(f$3(f$3(height + 4) * 15) + SPECK_ALPHA));
+				if (height > -.5) alpha = toInt(f$3(height * -100));
 				drawQuad(this, [
 					topLeft,
 					topRight,
@@ -377545,7 +378652,7 @@ var init_MapMagicZone = __esmMin((() => {
 	/** a ring is seven eighths of a circle, in 21 panels */
 	RING_ARC = 315;
 	PANELS$1 = 21;
-	RING_STEP$1 = toInt$1(RING_ARC / 20);
+	RING_STEP$1 = toInt(RING_ARC / 20);
 	/** the ticks a ring takes to rise, and the ticks it fades out over */
 	RISING = 90;
 	FADING = 40;
@@ -377703,23 +378810,23 @@ var init_MapMagicZone = __esmMin((() => {
 				for (let axis = 0; axis < 4; axis += 2) if (angles[axis + 1] > angles[axis]) {
 					angles[axis] = f$2(angles[axis] + 1);
 					if (angles[axis] > 359) angles[axis] = 359;
-					if (angles[axis] > angles[axis + 1]) angles[axis + 1] = safeRandom(toInt$1(angles[axis]));
+					if (angles[axis] > angles[axis + 1]) angles[axis + 1] = safeRandom(toInt(angles[axis]));
 				} else {
 					angles[axis] = f$2(angles[axis] - 1);
 					if (angles[axis] < 0) angles[axis] = 0;
-					if (angles[axis] <= angles[axis + 1]) angles[axis + 1] = 359 - safeRandom(toInt$1(angles[axis]));
+					if (angles[axis] <= angles[axis + 1]) angles[axis + 1] = 359 - safeRandom(toInt(angles[axis]));
 				}
 				for (let index = 4; index < 8; index++) {
 					angles[index] = f$2(angles[index] - 1);
 					if (angles[index] < 0) angles[index] = f$2(angles[index] + 360);
 				}
 				motes.forEach((mote, index) => {
-					const around = toInt$1(angles[4 + index]);
+					const around = toInt(angles[4 + index]);
 					mote.x = f$2(sine$78(around) * ORBIT);
 					mote.z = f$2(cosine$2(around) * ORBIT);
 				});
-				const wanderX = f$2(WANDER * sine$78(toInt$1(angles[0])));
-				const wanderZ = f$2(WANDER * sine$78(toInt$1(angles[2])));
+				const wanderX = f$2(WANDER * sine$78(toInt(angles[0])));
+				const wanderZ = f$2(WANDER * sine$78(toInt(angles[2])));
 				motes.forEach((mote, index) => {
 					if (mote.y < 0) {
 						mote.x = MOTES[index].backX ? f$2(mote.x - wanderX) : f$2(mote.x + wanderX);
@@ -377752,7 +378859,7 @@ var init_MapMagicZone = __esmMin((() => {
 					const corners = square.map((point) => vec3$3(f$2(point.x + mote.x), f$2(point.y + mote.y), f$2(point.z + mote.z)));
 					const y = corners[0].y;
 					let alpha = this.green ? GREEN_MOTE_ALPHA : MOTE_ALPHA;
-					if (FADE_FROM > y) alpha = toInt$1(f$2(f$2(f$2(y + 1) * FADE_PER_UNIT) + MOTE_ALPHA));
+					if (FADE_FROM > y) alpha = toInt(f$2(f$2(f$2(y + 1) * FADE_PER_UNIT) + MOTE_ALPHA));
 					if (alpha < 0) alpha = 0;
 					if (y <= 0) this.quad(corners, toInt16(alpha), color, ADD);
 				}
@@ -378064,7 +379171,7 @@ var init_MapBigPortal = __esmMin((() => {
 			const out = this.start();
 			if (!out) return;
 			for (const wind of this.winds) {
-				const step = toInt$1(wind.arc / WIND_STEPS);
+				const step = toInt(wind.arc / WIND_STEPS);
 				let slice = 0;
 				let previous = null;
 				for (let offset = 0; offset < wind.arc; offset += step) {
@@ -378418,11 +379525,9 @@ var init_MapMagicWall = __esmMin((() => {
 	registerRagEffect(EF.EF_MAP_MAGICWALL, MapMagicWall);
 }));
 // src/Renderer/Map/Effects.js
-/** the effect table's way of playing an id: 'RAG', 'CEFFECT' or roBrowser's own */
+/** the effect registry's way of playing an id: 'RAG', 'CEFFECT' or roBrowser's own */
 function clientKind(id) {
-	const entry = EffectTable[id];
-	const type = entry && entry[0] && entry[0].type;
-	return type === "RAG" || type === "CEFFECT" ? type : null;
+	return EffectRegistry.resolveMapKind(id);
 }
 /**
 * The record's point in the client's units. MapRenderer moved the effect a
@@ -378531,7 +379636,10 @@ function spawnMapEffect(mapEffect) {
 	if (liveEffect(mapEffect)) return;
 	bindRagEffects(EffectManager);
 	const Params = {
-		effect: { type: "CEFFECT" },
+		effect: {
+			type: "CEFFECT",
+			fallback: EffectRegistry.resolve(mapEffect.id).fallback
+		},
 		Inst: {
 			effectID: mapEffect.id,
 			position: null,
@@ -378544,7 +379652,8 @@ function spawnMapEffect(mapEffect) {
 		}
 	};
 	mapEffect.renderer = new ClientEffectRenderer(Params);
-	EffectManager.add(mapEffect.renderer, Params);
+	if (mapEffect.renderer.needCleanUp && !mapEffect.renderer.spawned) EffectManager.spamFallback(Params);
+	else EffectManager.add(mapEffect.renderer, Params);
 }
 /**
 * Remove data from memory
@@ -378596,14 +379705,19 @@ function processMaker(mapEffect, player, tick) {
 	if (f(Math.sqrt(f(f(dx * dx) + f(dz * dz)))) < MAKER_RANGE && maker.elapsedFrames >= maker.spawnInterval) {
 		maker.elapsedFrames = 0;
 		bindRagEffects(EffectManager);
+		const resolved = EffectRegistry.resolve(mapEffect.id);
 		const Params = {
-			effect: { type: "RAG" },
+			effect: {
+				type: "RAG",
+				fallback: resolved.fallback
+			},
 			Inst: {
 				effectID: mapEffect.id,
 				position: null,
 				clientPosition: maker.position,
 				param: maker.param,
-				startTick: tick
+				startTick: tick,
+				onFallback: resolved.fallback ? EffectManager.spamFallback : void 0
 			},
 			Init: {
 				ownerAID: mapEffect.name,
@@ -378670,6 +379784,7 @@ var init_Effects = __esmMin((() => {
 	init_gl_matrix();
 	init_EffectManager();
 	init_EffectTable();
+	init_EffectRegistry();
 	init_RagEffectRenderer();
 	init_ClientEffectRenderer();
 	init_RagEffectEngine();
@@ -379046,18 +380161,34 @@ function setUpCloudData() {
 		ownerAID: SessionStorage_default.Entity.GID || SessionStorage_default.GID || SessionStorage_default.AID
 	});
 	if (_cloudTypes.length && Altitude.width) {
-		bindRagEffects(EffectManager);
-		const Params = {
-			effect: { type: "CEFFECT" },
-			Inst: {
-				effectID: 1146,
-				effects: createClouds(_cloudTypes, Altitude.width, Altitude.height),
-				position: null,
-				startTick: SessionStorage_default.isReplay ? Renderer.sceneTick || SessionStorage_default.getReplayNow() : Renderer.tick
-			},
-			Init: { ownerAID: 0 }
-		};
-		EffectManager.add(new ClientEffectGroupRenderer(Params), Params);
+		const cloudResolved = EffectRegistry.resolve(1146);
+		if (cloudResolved.rows && cloudResolved.rows.length > 0 && !cloudResolved.isClientEffect) EffectManager.spam({
+			effectId: 1146,
+			ownerAID: SessionStorage_default.Entity ? SessionStorage_default.Entity.GID || SessionStorage_default.GID || SessionStorage_default.AID : 0,
+			position: SessionStorage_default.Entity ? SessionStorage_default.Entity.position : [
+				0,
+				0,
+				0
+			]
+		});
+		else {
+			bindRagEffects(EffectManager);
+			const effects = createClouds(_cloudTypes, Altitude.width, Altitude.height);
+			const Params = {
+				effect: {
+					type: "CEFFECT",
+					fallback: cloudResolved.fallback
+				},
+				Inst: {
+					effectID: 1146,
+					effects,
+					position: null,
+					startTick: SessionStorage_default.isReplay ? Renderer.sceneTick || SessionStorage_default.getReplayNow() : Renderer.tick
+				},
+				Init: { ownerAID: 0 }
+			};
+			EffectManager.add(new ClientEffectGroupRenderer(Params), Params);
+		}
 	}
 	if (!_display) return;
 	for (i = 0; i < MAX_CLOUDS; i++) {
@@ -379184,6 +380315,7 @@ var init_Sky = __esmMin((() => {
 	init_ClientEffect();
 	init_ClientEffectRenderer();
 	init_RagEffectEngine();
+	init_EffectRegistry();
 	init_gl_matrix();
 	/**
 	* @var {number} number of clouds to render
@@ -393061,6 +394193,14 @@ var init_WarlockSphere = __esmMin((() => {
 }));
 // src/Renderer/Effects/RagEffect/RagEffectIds.js
 /**
+* @param {number} id EF_*
+* @return {boolean} whether the id's replay drew and matched the client's (VERIFIED_IDS): not only one
+*   that matched it drawing nothing (MATCHED_SILENT_IDS), whose drawing with a target is not compared yet
+*/
+function drawsVerified(id) {
+	return VERIFIED_IDS.has(id);
+}
+/**
 * @param {boolean} [all] every converted id, not only the verified ones
 * @return {Array<number>}
 */
@@ -395341,36 +396481,7 @@ function attachedOwnerEffect(createEffect) {
 		}
 	};
 }
-/**
-* The client's own effect code plays every id proven 1:1 against it: the converted
-* effect ids whose replay drew what the client draws (RagEffectIds.js drawsVerified) and the effect
-* family ids ported from it (ClientEffect.js). A row written above for such an id stays on it as its
-* fallback (row.fallback). The converted ids that matched the client drawing nothing (MATCHED_SILENT_IDS:
-* they wait for a target, a unit or a map record) play only where no row is written above; the rows
-* written above play for every other id.
-*
-* The bard and dancer songs (277..294, EF_BOTTOM_DISSONANCE..EF_BOTTOM_SERVICEFORYOU) stay roBrowser's: the
-* song units' '<id>_ground' rows draw them with SongEffect (Songs.js), the id itself plays its sound. The
-* current client draws no song unit; roBrowser draws them unless config songEffects is 'new' (SongEffectMode.js).
-*
-* Testing only: the config ragEffects: 'all' (or 'override') plays every converted id the same way, proven
-* or not.
-*
-* @param {number} id
-* @param {string} type RAG or CEFFECT
-*/
-function playClientEffect(id, type) {
-	const rows = EffectTable[id];
-	EffectTable[id] = [rows ? {
-		type,
-		attachedEntity: true,
-		fallback: rows
-	} : {
-		type,
-		attachedEntity: true
-	}];
-}
-var ServiceEffects, getBragiSpellNote, DissonanceEffects, LullabyEffects, MrKimEffects, EtChaosEffects, DrumEffects, NibelungEffects, LokiEffects, AbyssEffects, SiegfiedEffects, WhistleEffects, SinEffects, AppleEffects, UglyEffects, HummingEffects, ForgetEffects, FortuneEffects, GospelEffects, FogEffects, GravityEffects, EvillandEffects, EffectTable, SONG_IDS, ALL_CONVERTED;
+var ServiceEffects, getBragiSpellNote, DissonanceEffects, LullabyEffects, MrKimEffects, EtChaosEffects, DrumEffects, NibelungEffects, LokiEffects, AbyssEffects, SiegfiedEffects, WhistleEffects, SinEffects, AppleEffects, UglyEffects, HummingEffects, ForgetEffects, FortuneEffects, GospelEffects, FogEffects, GravityEffects, EvillandEffects, EffectTable;
 var init_EffectTable = __esmMin((() => {
 	init_RainWeather();
 	init_SnowWeather();
@@ -395421,7 +396532,7 @@ var init_EffectTable = __esmMin((() => {
 	init_ChatBox();
 	init_RagEffectIds();
 	init_ClientEffect();
-	init_Configs();
+	init_EffectRegistry();
 	ServiceEffects = Songs_default.ServiceEffects;
 	getBragiSpellNote = Songs_default.getBragiSpellNote;
 	DissonanceEffects = Songs_default.DissonanceEffects;
@@ -401685,6 +402796,7 @@ var init_EffectTable = __esmMin((() => {
 				attachedEntity: true,
 				func: function(Params) {
 					const entity = Params.Init.ownerEntity;
+					if (!entity) return;
 					entity.animations.add(function(tick) {
 						entity._enableHalo = tick >= 150 && tick <= 450;
 						if (tick >= 150 && tick <= 450) {
@@ -401863,6 +402975,7 @@ var init_EffectTable = __esmMin((() => {
 				attachedEntity: true,
 				func: function(Params) {
 					const entity = Params.Init.ownerEntity;
+					if (!entity) return;
 					entity.animations.add(function(tick) {
 						entity._enableHalo = tick >= 50 && tick <= 350;
 						if (tick >= 50 && tick <= 350) {
@@ -402109,6 +403222,7 @@ var init_EffectTable = __esmMin((() => {
 				attachedEntity: true,
 				func: function(Params) {
 					const entity = Params.Init.ownerEntity;
+					if (!entity) return;
 					entity.animations.add(function(tick) {
 						entity._enableHalo = true;
 						if (tick < 200) {
@@ -402191,6 +403305,7 @@ var init_EffectTable = __esmMin((() => {
 				attachedEntity: true,
 				func: function(Params) {
 					const entity = Params.Init.ownerEntity;
+					if (!entity) return;
 					entity.animations.add(function(tick) {
 						if (tick >= 150 && tick <= 500) entity._enableHalo = true;
 						else entity._enableHalo = false;
@@ -407011,6 +408126,7 @@ var init_EffectTable = __esmMin((() => {
 				attachedEntity: true,
 				func: function(Params) {
 					const entity = Params.Init.ownerEntity;
+					if (!entity) return;
 					entity.animations.add(function(tick) {
 						entity._enableHalo = tick >= 150 && tick <= 450;
 						if (tick >= 150 && tick <= 450) {
@@ -408365,62 +409481,62 @@ var init_EffectTable = __esmMin((() => {
 			},
 			{ wav: "effect/drop_red" }
 		],
-		1872: [{
+		ef_ui_grade_success: [{
 			type: "STR",
 			file: "grade_enchant/new_success/new_success",
 			texturePath: "grade_enchant/new_success/"
 		}],
-		1873: [{
+		ef_ui_grade_failure: [{
 			type: "STR",
 			file: "grade_enchant/new_failed/new_failed",
 			texturePath: "grade_enchant/new_failed/"
 		}],
-		1874: [{
+		ef_ui_grade_intro: [{
 			type: "STR",
 			file: "grade_enchant/new_intro/new_intro",
 			texturePath: "grade_enchant/new_intro/"
 		}],
-		1875: [{
+		ef_ui_enchant_intro_yellow: [{
 			type: "STR",
 			file: "ui_enchant/ui_intro_yellow/ui_intro_yellow",
 			texturePath: "ui_enchant/ui_intro_yellow/"
 		}],
-		1876: [{
+		ef_ui_enchant_success: [{
 			type: "STR",
 			file: "ui_enchant/ui_enchant_success/ui_enchant_success",
 			texturePath: "ui_enchant/ui_enchant_success/"
 		}],
-		1877: [{
+		ef_ui_enchant_fail: [{
 			type: "STR",
 			file: "ui_enchant/ui_fail/ui_enchant_fail",
 			texturePath: "ui_enchant/ui_fail/"
 		}],
-		1878: [{
+		ef_ui_enchant_intro_blue: [{
 			type: "STR",
 			file: "ui_enchant/ui_intro_blue/ui_intro_blue",
 			texturePath: "ui_enchant/ui_intro_blue/"
 		}],
-		1879: [{
+		ef_ui_enchant_up_success: [{
 			type: "STR",
 			file: "ui_enchant/ui_levelup_success/ui_levelup_success",
 			texturePath: "ui_enchant/ui_levelup_success/"
 		}],
-		1880: [{
+		ef_ui_enchant_up_fail: [{
 			type: "STR",
 			file: "ui_enchant/ui_fail/ui_levelup_fail",
 			texturePath: "ui_enchant/ui_fail/"
 		}],
-		1881: [{
+		ef_ui_enchant_intro_green: [{
 			type: "STR",
 			file: "ui_enchant/ui_intro_green/ui_intro_green",
 			texturePath: "ui_enchant/ui_intro_green/"
 		}],
-		1882: [{
+		ef_ui_enchant_reset_success: [{
 			type: "STR",
 			file: "ui_enchant/ui_reset_success/ui_reset_success",
 			texturePath: "ui_enchant/ui_reset_success/"
 		}],
-		1883: [{
+		ef_ui_enchant_reset_fail: [{
 			type: "STR",
 			file: "ui_enchant/ui_fail/ui_reset_fail",
 			texturePath: "ui_enchant/ui_fail/"
@@ -413163,13 +414279,22 @@ var init_EffectTable = __esmMin((() => {
 			}
 		}]
 	};
-	SONG_IDS = new Set(Array.from({ length: 18 }, (_, i) => 277 + i));
-	ALL_CONVERTED = ["all", "override"].includes(Configs.get("ragEffects"));
-	for (const id of ragEffectIds(ALL_CONVERTED)) {
-		if (SONG_IDS.has(id)) continue;
-		if (ALL_CONVERTED || !(id in EffectTable)) playClientEffect(id, "RAG");
-	}
-	for (const id of CLIENT_EFFECT_IDS) if (ALL_CONVERTED || !(id in EffectTable)) playClientEffect(id, "CEFFECT");
+	/**
+	* Centralize effect routing via EffectRegistry:
+	* - Static EffectTable rows are snapshotted first (detecting visual types and explicit overrides).
+	* - Converted CRagEffect ('RAG') and CEffect ('CEFFECT') ports are registered alongside static rows,
+	*   prioritizing 1:1 verified ports in 'verified' mode (default), respecting TABLE_PRIORITY_IDS and
+	*   `override: true` rows, keeping legacy rows as `fallback`, and never letting sound-only/empty stubs
+	*   block client ports.
+	* - Bard/Dancer songs (277..294) keep roBrowser's ground-unit/SongEffectMode handling.
+	*/
+	EffectRegistry.initStaticTable(EffectTable);
+	EffectRegistry.registerClientPorts(EffectTable, {
+		ragIds: ragEffectIds(true),
+		isVerified: drawsVerified,
+		isSilent: (id) => MATCHED_SILENT_IDS.has(id),
+		clientEffectIds: CLIENT_EFFECT_IDS
+	});
 }));
 // src/DB/Bootstrap/DBLoadPlan.js
 function createDBLoadPlan(DB, context) {
@@ -413267,17 +414392,12 @@ function createDBLoadPlan(DB, context) {
 						loadSkillTreeView(DB.LUA_PATH + "skillinfoz/skilltreeview.lub", null, () => {
 							if (PACKETVER.value >= 20211103) {
 								loadBSONFile("data/contentdata/effectdata/ez2streffect.bson", Ez2streffect, () => {
-									Promise.all([__vitePreload(() => Promise.resolve().then(() => (init_EffectTable(), EffectTable_exports)), void 0, import.meta.url), __vitePreload(() => Promise.resolve().then(() => (init_SkillEffect(), SkillEffect_exports)), void 0, import.meta.url)]).then(([EffectTable, SkillEffect]) => {
-										mergeEz2Effects(EffectTable.default, SkillEffect.default, Ez2streffect);
-										return __vitePreload(async () => {
-											const { g_ez2strEffectMgr } = await Promise.resolve().then(() => (init_CppRuntime(), CppRuntime_exports));
-											return { g_ez2strEffectMgr };
-										}, void 0, import.meta.url).then(({ g_ez2strEffectMgr }) => {
-											for (const id of g_ez2strEffectMgr.EffectIds()) if (!(id in EffectTable.default)) EffectTable.default[id] = [{
-												type: "CEFFECT",
-												attachedEntity: true
-											}];
-										});
+									Promise.all([
+										__vitePreload(() => Promise.resolve().then(() => (init_EffectTable(), EffectTable_exports)), void 0, import.meta.url),
+										__vitePreload(() => Promise.resolve().then(() => (init_SkillEffect(), SkillEffect_exports)), void 0, import.meta.url),
+										__vitePreload(() => Promise.resolve().then(() => (init_CppRuntime(), CppRuntime_exports)), void 0, import.meta.url)
+									]).then(([EffectTable, SkillEffect, { g_ez2strEffectMgr }]) => {
+										EffectRegistry.registerEz2Effects(EffectTable.default, SkillEffect.default, Ez2streffect, mergeEz2Effects, g_ez2strEffectMgr.EffectIds());
 									}).catch((error) => console.error("[DB] Failed to merge effects:", error)).finally(onSkillEnd);
 								});
 								return;
@@ -413309,7 +414429,13 @@ function createDBLoadPlan(DB, context) {
 				}, onLoad());
 				tryLoadLuaAliases((file, _callback, onEnd) => loadLuaValue(file, "{ npc = Navi_Data_NPC, map = Navi_Data_Map, mob = Navi_Data_Mob, link = Navi_Data_Link }", fillNaviData, onEnd), getSystemFileCandidates("System/Navi_Data.lub", usingEnglishProject), null, onLoad());
 			}
-			if (PACKETVER.value >= 20150507) loadHatEffectInfo(DB.LUA_PATH, onLoad());
+			if (PACKETVER.value >= 20150507) {
+				const onHatEnd = onLoad();
+				loadHatEffectInfo(DB.LUA_PATH, () => {
+					EffectRegistry.registerHatEffects(2485, getHatEffectIds());
+					onHatEnd();
+				});
+			}
 			if (PACKETVER.value >= 20160601) loadLaphineSysFile(DB.LUA_PATH + "datainfo/lapineddukddakbox.lub", null, onLoad());
 			if (PACKETVER.value >= 20170726) loadLaphineUpgFile(DB.LUA_PATH + "datainfo/lapineupgradebox.lub", null, onLoad());
 			if (PACKETVER.value >= 20211103) loadEnchantListFile(DB.LUA_PATH + "Enchant/EnchantList", onLoad());
@@ -413387,6 +414513,8 @@ function createDBLoadPlan(DB, context) {
 }
 var init_DBLoadPlan = __esmMin((() => {
 	init_MapSkyData();
+	init_EffectRegistry();
+	init_HatEffectLoader();
 	init_RobeLayer();
 	init_DoramItemOffset();
 	init_ShadowFactor();
@@ -454941,12 +456069,13 @@ var init_EntityAttachments = __esmMin((() => {
 		/**
 		* Remove an attachment
 		*
-		* @param {mixed} unique id
+		* @param {mixed} unique id or array of unique ids
 		*/
 		remove(uid) {
 			const list = this.list;
+			const ids = Array.isArray(uid) ? uid : null;
 			let count = list.length;
-			for (let i = 0; i < count; ++i) if (list[i].uid === uid) {
+			for (let i = 0; i < count; ++i) if (ids ? ids.includes(list[i].uid) : list[i].uid === uid) {
 				this.removeIndex(i);
 				i--;
 				count--;
@@ -455216,6 +456345,7 @@ var init_EntityAura = __esmMin((() => {
 	init_RagEffectData();
 	init_ClientEffectRenderer();
 	init_RagEffectEngine();
+	init_EffectRegistry();
 	init_Map();
 	init_Configs();
 	init_ExternalSettings();
@@ -455429,24 +456559,45 @@ var init_EntityAura = __esmMin((() => {
 			if (!wanted || !wanted.length) return;
 			bindRagEffects(effectManager);
 			const startTick = Date.now();
+			const dispatched = [];
 			for (const effectId of wanted) {
-				const Params = {
-					effect: { type: "CEFFECT" },
-					Inst: {
-						effectID: effectId,
-						position: entity.position,
-						startTick
-					},
-					Init: {
-						ownerAID: entity.GID,
-						ownerEntity: entity,
-						position: entity.position
+				const resolved = EffectRegistry.resolve(effectId);
+				if (resolved.type === "CEFFECT") {
+					const Params = {
+						effect: {
+							type: "CEFFECT",
+							fallback: resolved.fallback
+						},
+						Inst: {
+							effectID: effectId,
+							position: entity.position,
+							startTick
+						},
+						Init: {
+							ownerAID: entity.GID,
+							ownerEntity: entity,
+							position: entity.position
+						}
+					};
+					const renderer = new ClientEffectRenderer(Params);
+					if (renderer.needCleanUp && !renderer.spawned) {
+						if (effectManager.spamFallback(Params)) dispatched.push(effectId);
+					} else {
+						effectManager.add(renderer, Params);
+						dispatched.push(effectId);
 					}
-				};
-				effectManager.add(new ClientEffectRenderer(Params), Params);
+				} else if (effectManager.spam({
+					effectId,
+					ownerAID: entity.GID,
+					ownerEntity: entity,
+					position: entity.position,
+					startTick,
+					persistent: true,
+					ignoreEffectPref: true
+				})) dispatched.push(effectId);
 			}
-			this.effects = wanted;
-			this.effectManager = effectManager;
+			this.effects = dispatched.length ? dispatched : null;
+			this.effectManager = dispatched.length ? effectManager : null;
 		}
 		/**
 		* Hide aura
@@ -455455,7 +456606,7 @@ var init_EntityAura = __esmMin((() => {
 		*/
 		remove(effectManager) {
 			const manager = effectManager || this.effectManager;
-			if (this.effects && manager) manager.remove(ClientEffectRenderer, this.entity.GID, this.effects);
+			if (this.effects && manager) manager.remove(null, this.entity.GID, this.effects);
 			this.free();
 		}
 		/**
@@ -466989,7 +468140,7 @@ function onItemReformResult(pkt) {
 		case 0: {
 			const item = InventoryController.getItemByIndex(pkt.index);
 			const EF_Init_Par = {
-				effectId: EffectConst_default.EF_NEW_SUCCESS,
+				effectId: "ef_ui_grade_success",
 				ownerAID: SessionStorage_default.AID
 			};
 			function handleEffectAndPreview() {
@@ -467118,7 +468269,6 @@ function showItemPreview(item) {
 var ItemReform, ReformInfo, SelectedReformInfo, ReformUIState, _npcBoxMoveHandler, ItemReform_default;
 var init_ItemReform = __esmMin((() => {
 	init_DBManager();
-	init_EffectConst();
 	init_ItemType();
 	init_SessionStorage();
 	init_NetworkManager();
@@ -481149,7 +482299,7 @@ function spawnChosen(actor, minimizedId, effectId) {
 }
 /** an effect's delay that follows the caster's motion: its speed * 100 + extra, in ms */
 function motionDelay(source, extra) {
-	return toInt$1(f32(f32(source.render.speed * 100) + extra));
+	return toInt(f32(f32(source.render.speed * 100) + extra));
 }
 /** the caster's heading on the screen: the camera's yaw plus its angle, below 360 */
 function screenAngle(source) {
@@ -483026,7 +484176,7 @@ GetSkillActionInfo2(skillId, effectId, motion) {
 		}
 		if (NO_CAST_EFFECT_RANGES.some(([first, last]) => skillId >= first && skillId <= last)) effectId.v = EF.EF_NONE;
 		const action = g_skillActionMgr.GetSkillAttackMotion(skillId);
-		if (action.first == true) motion.v = toInt$1(action.second);
+		if (action.first == true) motion.v = toInt(action.second);
 	} };
 }));
 // src/Renderer/Effects/RagEffect/SkillDamage.js
@@ -489972,7 +491122,7 @@ function rowEffectIds(row) {
 */
 function effectFiles(id, minimal) {
 	const files = [];
-	for (const effect of EffectTable[id] || []) if (effect.type === "STR" && effect.file && !effect.rand) {
+	for (const effect of EffectRegistry.getRenderableRows(EffectTable, id)) if (effect.type === "STR" && effect.file && !effect.rand) {
 		const name = minimal && effect.min ? effect.min : effect.file;
 		files.push({
 			file: "data/texture/effect/" + name + ".str",
@@ -490025,6 +491175,7 @@ var CONCURRENCY, _requested, _queue, _active, SPRITE_FOLDER;
 var init_EffectPreload = __esmMin((() => {
 	init_Client();
 	init_EffectTable();
+	init_EffectRegistry();
 	init_SkillEffect();
 	init_CastAuraTable();
 	init_Map();
@@ -490565,26 +491716,31 @@ function onEffect(pkt) {
 		if (pkt.effectID === EffectConst_default.EF_SNOW) {
 			if (pkt.numdata <= 0) {
 				SnowWeatherEffect.stop(pkt.AID, sceneTick);
+				EffectManager.remove(null, pkt.AID, pkt.effectID);
 				return;
 			}
 		} else if (pkt.effectID === EffectConst_default.EF_RAIN) {
 			if (pkt.numdata <= 0) {
 				RainWeatherEffect.stop(pkt.AID, sceneTick);
+				EffectManager.remove(null, pkt.AID, pkt.effectID);
 				return;
 			}
 		} else if (pkt.effectID === EffectConst_default.EF_POKJUK) {
 			if (pkt.numdata <= 0) {
 				PokJukWeatherEffect.stop(pkt.AID, sceneTick);
+				EffectManager.remove(null, pkt.AID, pkt.effectID);
 				return;
 			}
 		} else if (pkt.effectID === EffectConst_default.EF_MAPLE || pkt.effectID === EffectConst_default.EF_SAKURA) {
 			if (pkt.numdata <= 0) {
 				SakuraWeatherEffect.stop(pkt.AID, sceneTick);
+				EffectManager.remove(null, pkt.AID, pkt.effectID);
 				return;
 			}
 		} else if (CloudWeatherEffect.supportsEffect(pkt.effectID)) {
 			if (pkt.numdata <= 0) {
 				CloudWeatherEffect.stop(pkt.AID, sceneTick, pkt.effectID);
+				EffectManager.remove(null, pkt.AID, pkt.effectID);
 				return;
 			}
 		}
@@ -491111,16 +492267,30 @@ function onSpiritSphere(pkt) {
 				JobConst_default.NIGHT_WATCH
 			];
 			const effectId = job === JobConst_default.MONK_B ? EffectConst_default.EF_CHOOKGI2 : gun.includes(job) ? EffectConst_default.EF_CHOOKGI3 : EffectConst_default.EF_CHOOKGI;
+			const resolved = EffectRegistry.resolve(effectId);
+			if (resolved.rows && resolved.rows.length > 0 && !resolved.isClientEffect) {
+				EffectManager.spam({
+					effectId,
+					ownerAID: pkt.AID,
+					ownerEntity: entity,
+					position: entity.position,
+					spiritNum: pkt.num,
+					ignoreEffectPref: true
+				});
+				return;
+			}
 			bindRagEffects(EffectManager);
 			const Params = {
 				effect: {
 					type: "RAG",
-					attachedEntity: true
+					attachedEntity: true,
+					fallback: resolved.fallback
 				},
 				Inst: {
 					effectID: effectId,
 					position: entity.position,
-					startTick: getSceneTick()
+					startTick: getSceneTick(),
+					onFallback: resolved.fallback ? EffectManager.spamFallback : void 0
 				},
 				Init: {
 					effectId,
@@ -491299,6 +492469,7 @@ var init_Skill = __esmMin((() => {
 	init_EffectManager();
 	init_RagEffectEngine();
 	init_RagEffectRenderer();
+	init_EffectRegistry();
 	init_CppRuntime();
 	init_RagEffectData();
 	init_SkillScale();
