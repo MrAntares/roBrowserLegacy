@@ -607,7 +607,7 @@ export class TalismanMark extends CEffect {
 	}
 
 	OnProcess() {
-		for (let index = 0; index !== this.particles.length;) {
+		for (let index = 0; index !== this.particles.length; ) {
 			let particle = this.particles[index];
 			if (particle.animationState === COMING && !playing(particle)) {
 				particle = this.replace(particle, 'loop', CIRCLING);
@@ -959,7 +959,7 @@ export class CurseOfCube extends CEffect {
 
 	OnProcess() {
 		const frame = rt.g_modeMgr.GetGameMode().camera.frame;
-		for (let index = 0; index !== this.emitters.length;) {
+		for (let index = 0; index !== this.emitters.length; ) {
 			const emitter = this.emitters[index];
 			if (playing(emitter)) {
 				const at = transformPoint(frame.view, this.positionVector);
@@ -1267,7 +1267,7 @@ export class SevereRainStorm extends CEffect {
 
 	OnProcess() {
 		this.spawn();
-		for (let index = 0; index !== this.emitters.length;) {
+		for (let index = 0; index !== this.emitters.length; ) {
 			const emitter = this.emitters[index];
 			if (emitter.life >= 0) {
 				if (this.id === EF.EF_SKE_TWINKLING_GALAXY) {

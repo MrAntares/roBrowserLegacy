@@ -7,7 +7,7 @@
 import DB from 'DB/DBManager.js';
 import Client from 'Core/Client.js';
 import EffectDB from 'DB/Effects/EffectTable.js';
-import EffectConst from 'DB/Effects/EffectConst.js';
+import EffectRegistry from 'DB/Effects/EffectRegistry.js';
 import Camera from 'Renderer/Camera.js';
 import Renderer from 'Renderer/Renderer.js';
 import StrEffect from 'Renderer/Effects/StrEffect.js';
@@ -89,19 +89,19 @@ const EnchantEffectDurations = {};
 
 const EnchantEffectGroups = {
 	enchant: {
-		intro: EffectConst.EF_UI_ENCHANT_INTRO_YELLOW,
-		success: EffectConst.EF_UI_ENCHANT_SUCCESS,
-		fail: EffectConst.EF_UI_ENCHANT_FAIL
+		intro: 'ef_ui_enchant_intro_yellow',
+		success: 'ef_ui_enchant_success',
+		fail: 'ef_ui_enchant_fail'
 	},
 	upgrade: {
-		intro: EffectConst.EF_UI_ENCHANT_INTRO_BLUE,
-		success: EffectConst.EF_UI_ENCHANT_UP_SUCCESS,
-		fail: EffectConst.EF_UI_ENCHANT_UP_FAIL
+		intro: 'ef_ui_enchant_intro_blue',
+		success: 'ef_ui_enchant_up_success',
+		fail: 'ef_ui_enchant_up_fail'
 	},
 	reset: {
-		intro: EffectConst.EF_UI_ENCHANT_INTRO_GREEN,
-		success: EffectConst.EF_UI_ENCHANT_RESET_SUCCESS,
-		fail: EffectConst.EF_UI_ENCHANT_RESET_FAIL
+		intro: 'ef_ui_enchant_intro_green',
+		success: 'ef_ui_enchant_reset_success',
+		fail: 'ef_ui_enchant_reset_fail'
 	}
 };
 
@@ -558,7 +558,7 @@ function spawnEnchantEffect(effectId) {
 	if (!effectId) {
 		return;
 	}
-	const effectList = EffectDB[effectId];
+	const effectList = EffectRegistry.getRenderableRows(EffectDB, effectId);
 	if (!effectList || !effectList.length) {
 		return;
 	}
@@ -645,7 +645,7 @@ function cacheEffectDuration(effectId) {
 	if (Object.prototype.hasOwnProperty.call(EnchantEffectDurations, effectId)) {
 		return;
 	}
-	const effectList = EffectDB[effectId];
+	const effectList = EffectRegistry.getRenderableRows(EffectDB, effectId);
 	if (!effectList || !effectList.length) {
 		EnchantEffectDurations[effectId] = DEFAULT_INTRO_DURATION_MS;
 		return;

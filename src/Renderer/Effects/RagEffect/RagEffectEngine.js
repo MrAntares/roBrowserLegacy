@@ -27,7 +27,15 @@ import { bindEngine, imageTexture, setHotkeyScript } from './CppRuntime.js';
 import { callHatScript, isHatEffect } from 'DB/Effects/HatEffectLoader.js';
 import { bindSpriteLoader } from './SpriteResource.js';
 import { STATUS_ICON_ROWS } from './StatusIconRows.js';
-import RagEffectRenderer, { actorFor, releaseActor, setTintHook } from './RagEffectRenderer.js';
+import RagEffectRenderer, {
+	actorFor,
+	releaseActor,
+	setActorEffectHooks,
+	setTintHook,
+	toRoBrowserUnits
+} from './RagEffectRenderer.js';
+import { registeredEffect } from './Effect.js';
+import EffectRegistry from 'DB/Effects/EffectRegistry.js';
 import ClientEffectRenderer from './ClientEffectRenderer.js';
 import { effectLists } from './ClientEffect.js';
 import { addWorldObject, fadeTint } from './ActorLookRenderer.js';
@@ -39,6 +47,41 @@ import { stepFootprints } from './Footprints.js';
 import { setFootprintHook } from 'Renderer/Entity/EntityRender.js';
 
 let _bound = false;
+const _pendingTableSpawns = [];
+const SPIRIT_EFFECT_IDS = new Set([228, 504, 629, 833]);
+const AM_SETPOS = 14;
+const AM_SETCOUNT = 44;
+const AM_SET_DURATION = 80;
+
+function hasPendingTableEffect(aid, effectId) {
+	return _pendingTableSpawns.some(entry => !entry.cancelled && entry.aid === aid && entry.effectId === effectId);
+}
+
+function cancelPendingTableEffect(aid, effectId) {
+	for (const entry of _pendingTableSpawns) {
+		if (entry.aid === aid && entry.effectId === effectId) {
+			entry.cancelled = true;
+		}
+	}
+}
+
+function findEntityAtRoPosition(roPos) {
+	let best = null;
+	let bestDist = Infinity;
+	EntityManager.forEach(candidate => {
+		if (!candidate || !candidate.position) {
+			return;
+		}
+		const dx = candidate.position[0] - roPos[0];
+		const dy = candidate.position[1] - roPos[1];
+		const dist = dx * dx + dy * dy;
+		if (dist < bestDist) {
+			bestDist = dist;
+			best = candidate;
+		}
+	});
+	return best && bestDist <= 0.25 ? best : null;
+}
 
 /**
  * @param {object} EffectManager
@@ -49,6 +92,13 @@ export function bindRagEffects(EffectManager) {
 	}
 	_bound = true;
 	setTintHook(fadeTint);
+	setActorEffectHooks({
+		hasEffect: (aid, id) => EffectManager.has(aid, id) || hasPendingTableEffect(aid, id),
+		removeEffect: (aid, id) => {
+			cancelPendingTableEffect(aid, id);
+			EffectManager.remove(null, aid, id);
+		}
+	});
 	// an entity removed for good ends the effects it launched
 	EntityManager.setEffectRelease(releaseActor);
 	// The footprints of Chase Walk and and Running's footprints
@@ -165,6 +215,9 @@ export function bindRagEffects(EffectManager) {
 				: effectLists.Find(aid, effectId);
 			if (effect) {
 				effectLists.Retire(effect);
+			} else if (aid) {
+				cancelPendingTableEffect(aid, effectId);
+				EffectManager.remove(null, aid, effectId);
 			}
 		},
 		/** Retire(effect, removeActive): that effect */
@@ -173,8 +226,94 @@ export function bindRagEffects(EffectManager) {
 		},
 		spawnClientEffect(aid, effectId, position, sourceActor, frame, reuse, instance) {
 			const entity = aid ? EntityManager.get(aid) : null;
+			const resolved = EffectRegistry.resolve(effectId);
+			if (resolved.rows && resolved.rows.length > 0 && !resolved.isClientEffect) {
+				if (!MapPreferences.effect) {
+					return null;
+				}
+				const numericId = Number(effectId);
+				const isUnit = !!(entity && entity.skillUnitId !== undefined);
+				const roPos = entity ? entity.position : position ? toRoBrowserUnits(position) : null;
+				if (!roPos && !entity) {
+					return null;
+				}
+				const init = {
+					effectId: numericId,
+					ownerAID: aid,
+					ownerEntity: entity,
+					position: roPos,
+					persistent: isUnit,
+					duration: isUnit ? -1 : undefined
+				};
+				let delayMs = 0;
+				let lifeMs = 0;
+				const pending = { aid, effectId: numericId, cancelled: false };
+				_pendingTableSpawns.push(pending);
+				queueMicrotask(() => {
+					const idx = _pendingTableSpawns.indexOf(pending);
+					if (idx !== -1) {
+						_pendingTableSpawns.splice(idx, 1);
+					}
+					if (pending.cancelled || !MapPreferences.effect) {
+						return;
+					}
+					const baseTick = EffectManager.getSceneTick() || Date.now();
+					if (delayMs > 0) {
+						init.startTick = baseTick + delayMs;
+					}
+					if (lifeMs > 0 && !isUnit) {
+						init.startTick = init.startTick || baseTick;
+						init.duration = lifeMs;
+						init.castDuration = lifeMs;
+						init.castEndTick = baseTick + lifeMs;
+					}
+					EffectManager.spam(init);
+				});
+				const handle = {
+					SetLifeTime(lifeTime) {
+						lifeMs = Math.max(0, Number(lifeTime) || 0);
+						return 0;
+					},
+					SetDelay(delay) {
+						delayMs = Math.max(0, Number(delay) || 0);
+						return 0;
+					},
+					SetRepeat(repeat) {
+						if (!isUnit && Number(repeat) > 1) {
+							init.persistent = true;
+						}
+						return 0;
+					},
+					SetScale() {
+						return 0;
+					},
+					SetAngle() {
+						return 0;
+					},
+					AdvanceFrame() {
+						return 0;
+					},
+					AddEvent() {
+						return 0;
+					},
+					SendMsg() {
+						return 0;
+					}
+				};
+				Object.defineProperty(handle, 'effectLifetime', {
+					configurable: true,
+					set(value) {
+						handle.SetLifeTime(value);
+					}
+				});
+				return handle;
+			}
+			const fallback = resolved.fallback;
+			if (!resolved.isClientEffect || !effectLists.HasAllocator(effectId)) {
+				return null;
+			}
 			const Params = {
-				effect: { type: 'CEFFECT' },
+				effect: { type: 'CEFFECT', fallback },
 				Inst: {
 					effectID: effectId,
 					// at a point of the map (no actor): no position, as a map's effects, since
@@ -196,6 +335,9 @@ export function bindRagEffects(EffectManager) {
 			const renderer = new ClientEffectRenderer(Params);
 			if (!renderer.effect) {
 				// null, or the retained effect another renderer already ticks
+				if (!renderer.spawned && fallback) {
+					EffectManager.spamFallback(Params);
+				}
 				return renderer.spawned || null;
 			}
 			EffectManager.add(renderer, Params);
@@ -246,7 +388,102 @@ export function bindRagEffects(EffectManager) {
 		 * the actor, as the client launches an effect
 		 */
 		spawnEffect(owner, effectId, deltaPos) {
+			const resolved = EffectRegistry.resolve(effectId);
+			const numericId = Number(effectId);
+			const entity = owner && owner.entity ? owner.entity : null;
+			// EF_BASH3D6 (885)'s EffectTable entry requires ownerEntity (entity.animations) for halo flashing;
+			// keep the positional RAG renderer when launched at a dummy cell without an entity.
+			const keepPositionalRag = !entity && numericId === 885 && registeredEffect(numericId);
+			if (resolved.rows && resolved.rows.length > 0 && !resolved.isClientEffect) {
+				if (!MapPreferences.effect) {
+					return null;
+				}
+				if (!keepPositionalRag) {
+					const pos = entity
+						? entity.position
+						: owner && owner.render
+							? toRoBrowserUnits(owner.render.position)
+							: null;
+					if (!pos && !entity) {
+						return null;
+					}
+					const aid = entity ? entity.GID : owner && owner.render ? owner.render.accountId : 0;
+					const init = {
+						effectId: numericId,
+						ownerAID: aid,
+						ownerEntity: entity,
+						position: pos
+					};
+					const pending = { aid, effectId: numericId, cancelled: false };
+					_pendingTableSpawns.push(pending);
+					queueMicrotask(() => {
+						const idx = _pendingTableSpawns.indexOf(pending);
+						if (idx !== -1) {
+							_pendingTableSpawns.splice(idx, 1);
+						}
+						if (!pending.cancelled && MapPreferences.effect) {
+							EffectManager.spam(init);
+						}
+					});
+					return {
+						state: { colorChannels: [-1, -1, -1, -1] },
+						SendMsg(sender, message, _high, first) {
+							const msg = Number(message);
+							if (msg === AM_SETPOS) {
+								if (SPIRIT_EFFECT_IDS.has(numericId)) {
+									init.spiritNum =
+										first && typeof first.x === 'number' ? Math.trunc(first.x) : Number(first) | 0;
+								} else if (first && typeof first === 'object' && typeof first.x === 'number') {
+									if (first.x === 0 && first.z === 0 && first.y > 0) {
+										const targetEntity = EntityManager.get(Math.trunc(first.y)) || null;
+										if (targetEntity) {
+											init.otherEntity = targetEntity;
+											init.otherAID = targetEntity.GID;
+											init.otherPosition = targetEntity.position;
+											return 0;
+										}
+									}
+									const roPos = toRoBrowserUnits(first);
+									const targetEntity = findEntityAtRoPosition(roPos);
+									init.otherPosition = roPos;
+									init.otherEntity = targetEntity || { position: roPos };
+									if (targetEntity) {
+										init.otherAID = targetEntity.GID;
+									}
+								}
+							} else if (msg === AM_SETCOUNT) {
+								init.hitCount = Number(first) | 0;
+							} else if (msg === AM_SET_DURATION) {
+								const durationMs = Math.max(0, Number(first) || 0) * 16;
+								init.duration = durationMs;
+								init.castDuration = durationMs;
+							}
+							return 0;
+						}
+					};
+				}
+			}
+			const fallback = resolved.fallback;
+			if ((!resolved.isClientEffect && !keepPositionalRag) || !registeredEffect(effectId)) {
+				return null;
+			}
 			const renderer = RagEffectRenderer.spawn(owner, effectId, deltaPos);
+			if (fallback) {
+				const aid = entity ? entity.GID : owner && owner.render ? owner.render.accountId : 0;
+				const pos = entity
+					? entity.position
+					: owner && owner.render
+						? toRoBrowserUnits(owner.render.position)
+						: renderer.params.Inst.position;
+				renderer.params.effect.fallback = fallback;
+				renderer.params.Inst.onFallback = EffectManager.spamFallback;
+				Object.assign(renderer.params.Init, {
+					effectId: numericId,
+					ownerAID: aid,
+					ownerEntity: entity,
+					position: pos
+				});
+			}
 			EffectManager.add(renderer, renderer.params);
 			return renderer.effect;
 		},

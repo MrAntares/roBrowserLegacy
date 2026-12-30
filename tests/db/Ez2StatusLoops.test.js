@@ -120,13 +120,15 @@ describe('ground units that loop an EZ2 effect', () => {
 			.replace(/^import .*;$/gm, '')
 			.replace('export default EffectManager;', 'this.EffectManager = EffectManager;');
 		const entities = {};
+		const effectDB = { a_start: [{}], a_loop: [{}], a_end: [{}], old_a: [{}] };
 		const context = vm.createContext({
 			console,
 			Math,
 			Number,
 			Float32Array,
 			Preferences: { effect: true },
-			EffectDB: { a_start: [{}], a_loop: [{}], a_end: [{}], old_a: [{}] },
+			EffectDB: effectDB,
+			EffectRegistry: { hasEffect: id => id in effectDB },
 			SU,
 			SkillUnit: { 300: ['a_start', 'a_loop', 'not_loaded'], 301: ['not_loaded'] },
 			SkillUnitEnd: { 300: ['a_end'] },

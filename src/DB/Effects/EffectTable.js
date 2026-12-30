@@ -60,9 +60,9 @@ import WarlockSphere from 'Renderer/Effects/WarlockSphere.js';
 import Altitude from 'Renderer/Map/Altitude.js';
 import Renderer from 'Renderer/Renderer.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
-import { ragEffectIds } from 'Renderer/Effects/RagEffect/RagEffectIds.js';
+import { drawsVerified, MATCHED_SILENT_IDS, ragEffectIds } from 'Renderer/Effects/RagEffect/RagEffectIds.js';
 import { CLIENT_EFFECT_IDS } from 'Renderer/Effects/RagEffect/ClientEffect.js';
-import Configs from 'Core/Configs.js';
+import EffectRegistry from 'DB/Effects/EffectRegistry.js';
 
 const ServiceEffects = SongEffects.ServiceEffects;
 const getBragiSpellNote = SongEffects.getBragiSpellNote;
@@ -8189,6 +8189,9 @@ const EffectTable = {
 			attachedEntity: true,
 			func: function (Params) {
 				const entity = Params.Init.ownerEntity;
+				if (!entity) {
+					return;
+				}
 				entity.animations.add(function (tick) {
 					// Official: Halo (Double Body) is active between tick 20 and 40.
 					entity._enableHalo = tick >= 150 && tick <= 450;
@@ -8418,6 +8421,9 @@ const EffectTable = {
 			attachedEntity: true,
 			func: function (Params) {
 				const entity = Params.Init.ownerEntity;
+				if (!entity) {
+					return;
+				}
 				entity.animations.add(function (tick) {
 					// Official: Halo (Double Body) is active between tick 5 and 35.
 					entity._enableHalo = tick >= 50 && tick <= 350;
@@ -8779,6 +8785,9 @@ const EffectTable = {
 			attachedEntity: true,
 			func: function (Params) {
 				const entity = Params.Init.ownerEntity;
+				if (!entity) {
+					return;
+				}
 				entity.animations.add(function (tick) {
 					// Enable halo (BL_DOUBLE_BODY actor)
 					entity._enableHalo = true;
@@ -8870,6 +8879,9 @@ const EffectTable = {
 			attachedEntity: true,
 			func: function (Params) {
 				const entity = Params.Init.ownerEntity;
+				if (!entity) {
+					return;
+				}
 				entity.animations.add(function (tick) {
 					// Official: Halo (Double Body) is active between state 20 and 50.
 					// Scaling to ms (approx 200ms to 500ms).
@@ -15418,6 +15430,9 @@ const EffectTable = {
 			attachedEntity: true,
 			func: function (Params) {
 				const entity = Params.Init.ownerEntity;
+				if (!entity) {
+					return;
+				}
 				entity.animations.add(function (tick) {
 					// Halo (Double Body) - Blue variant
 					entity._enableHalo = tick >= 150 && tick <= 450;
@@ -17580,97 +17595,97 @@ const EffectTable = {
 			wav: 'effect/drop_red'
 		}
 	],
-	1872: [
+	ef_ui_grade_success: [
 		{
-			// EF_NEW_SUCCESS
+			// EF_NEW_SUCCESS (Grade Enchant / Item Reform UI)
 			type: 'STR',
 			file: 'grade_enchant/new_success/new_success',
 			texturePath: 'grade_enchant/new_success/'
 		}
 	],
-	1873: [
+	ef_ui_grade_failure: [
 		{
-			// EF_NEW_FAILURE
+			// EF_NEW_FAILURE (Grade Enchant UI)
 			type: 'STR',
 			file: 'grade_enchant/new_failed/new_failed',
 			texturePath: 'grade_enchant/new_failed/'
 		}
 	],
-	1874: [
+	ef_ui_grade_intro: [
 		{
-			// EF_NEW_INTRO
+			// EF_NEW_INTRO (Grade Enchant UI)
 			type: 'STR',
 			file: 'grade_enchant/new_intro/new_intro',
 			texturePath: 'grade_enchant/new_intro/'
 		}
 	],
-	1875: [
+	ef_ui_enchant_intro_yellow: [
 		{
-			// EF_UI_ENCHANT_INTRO_YELLOW
+			// EF_UI_ENCHANT_INTRO_YELLOW (Enchant UI)
 			type: 'STR',
 			file: 'ui_enchant/ui_intro_yellow/ui_intro_yellow',
 			texturePath: 'ui_enchant/ui_intro_yellow/'
 		}
 	],
-	1876: [
+	ef_ui_enchant_success: [
 		{
-			// EF_UI_ENCHANT_SUCCESS
+			// EF_UI_ENCHANT_SUCCESS (Enchant UI)
 			type: 'STR',
 			file: 'ui_enchant/ui_enchant_success/ui_enchant_success',
 			texturePath: 'ui_enchant/ui_enchant_success/'
 		}
 	],
-	1877: [
+	ef_ui_enchant_fail: [
 		{
-			// EF_UI_ENCHANT_FAIL
+			// EF_UI_ENCHANT_FAIL (Enchant UI)
 			type: 'STR',
 			file: 'ui_enchant/ui_fail/ui_enchant_fail',
 			texturePath: 'ui_enchant/ui_fail/'
 		}
 	],
-	1878: [
+	ef_ui_enchant_intro_blue: [
 		{
-			// EF_UI_ENCHANT_INTRO_BLUE
+			// EF_UI_ENCHANT_INTRO_BLUE (Enchant UI)
 			type: 'STR',
 			file: 'ui_enchant/ui_intro_blue/ui_intro_blue',
 			texturePath: 'ui_enchant/ui_intro_blue/'
 		}
 	],
-	1879: [
+	ef_ui_enchant_up_success: [
 		{
-			// EF_UI_ENCHANT_UP_SUCCESS
+			// EF_UI_ENCHANT_UP_SUCCESS (Enchant UI)
 			type: 'STR',
 			file: 'ui_enchant/ui_levelup_success/ui_levelup_success',
 			texturePath: 'ui_enchant/ui_levelup_success/'
 		}
 	],
-	1880: [
+	ef_ui_enchant_up_fail: [
 		{
-			// EF_UI_ENCHANT_UP_FAIL
+			// EF_UI_ENCHANT_UP_FAIL (Enchant UI)
 			type: 'STR',
 			file: 'ui_enchant/ui_fail/ui_levelup_fail',
 			texturePath: 'ui_enchant/ui_fail/'
 		}
 	],
-	1881: [
+	ef_ui_enchant_intro_green: [
 		{
-			// EF_UI_ENCHANT_INTRO_GREEN
+			// EF_UI_ENCHANT_INTRO_GREEN (Enchant UI)
 			type: 'STR',
 			file: 'ui_enchant/ui_intro_green/ui_intro_green',
 			texturePath: 'ui_enchant/ui_intro_green/'
 		}
 	],
-	1882: [
+	ef_ui_enchant_reset_success: [
 		{
-			// EF_UI_ENCHANT_RESET_SUCCESS
+			// EF_UI_ENCHANT_RESET_SUCCESS (Enchant UI)
 			type: 'STR',
 			file: 'ui_enchant/ui_reset_success/ui_reset_success',
 			texturePath: 'ui_enchant/ui_reset_success/'
 		}
 	],
-	1883: [
+	ef_ui_enchant_reset_fail: [
 		{
-			// EF_UI_ENCHANT_RESET_FAIL
+			// EF_UI_ENCHANT_RESET_FAIL (Enchant UI)
 			type: 'STR',
 			file: 'ui_enchant/ui_fail/ui_reset_fail',
 			texturePath: 'ui_enchant/ui_fail/'
@@ -24808,41 +24823,20 @@ const EffectTable = {
 };
 
 /**
- * The client's own effect code plays every id proven 1:1 against it: the converted
- * effect ids whose replay drew what the client draws (RagEffectIds.js drawsVerified) and the effect
- * family ids ported from it (ClientEffect.js). A row written above for such an id stays on it as its
- * fallback (row.fallback). The converted ids that matched the client drawing nothing (MATCHED_SILENT_IDS:
- * they wait for a target, a unit or a map record) play only where no row is written above; the rows
- * written above play for every other id.
- *
- * The bard and dancer songs (277..294, EF_BOTTOM_DISSONANCE..EF_BOTTOM_SERVICEFORYOU) stay roBrowser's: the
- * song units' '<id>_ground' rows draw them with SongEffect (Songs.js), the id itself plays its sound. The
- * current client draws no song unit; roBrowser draws them unless config songEffects is 'new' (SongEffectMode.js).
- *
- * Testing only: the config ragEffects: 'all' (or 'override') plays every converted id the same way, proven
- * or not.
- *
- * @param {number} id
- * @param {string} type RAG or CEFFECT
+ * Centralize effect routing via EffectRegistry:
+ * - Static EffectTable rows are snapshotted first (detecting visual types and explicit overrides).
+ * - Converted CRagEffect ('RAG') and CEffect ('CEFFECT') ports are registered alongside static rows,
+ *   prioritizing 1:1 verified ports in 'verified' mode (default), respecting TABLE_PRIORITY_IDS and
+ *   `override: true` rows, keeping legacy rows as `fallback`, and never letting sound-only/empty stubs
+ *   block client ports.
+ * - Bard/Dancer songs (277..294) keep roBrowser's ground-unit/SongEffectMode handling.
  */
-function playClientEffect(id, type) {
-	const rows = EffectTable[id];
-	EffectTable[id] = [rows ? { type, attachedEntity: true, fallback: rows } : { type, attachedEntity: true }];
-}
-const SONG_IDS = new Set(Array.from({ length: 294 - 277 + 1 }, (_, i) => 277 + i));
-const ALL_CONVERTED = ['all', 'override'].includes(Configs.get('ragEffects'));
-for (const id of ragEffectIds(ALL_CONVERTED)) {
-	if (SONG_IDS.has(id)) {
-		continue;
-	}
-	if (ALL_CONVERTED || !(id in EffectTable)) {
-		playClientEffect(id, 'RAG');
-	}
-}
-for (const id of CLIENT_EFFECT_IDS) {
-	if (ALL_CONVERTED || !(id in EffectTable)) {
-		playClientEffect(id, 'CEFFECT');
-	}
-}
+EffectRegistry.initStaticTable(EffectTable);
+EffectRegistry.registerClientPorts(EffectTable, {
+	ragIds: ragEffectIds(true),
+	isVerified: drawsVerified,
+	isSilent: id => MATCHED_SILENT_IDS.has(id),
+	clientEffectIds: CLIENT_EFFECT_IDS
+});
 
 export default EffectTable;

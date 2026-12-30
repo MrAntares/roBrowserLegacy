@@ -7,7 +7,6 @@
  */
 
 import DB from 'DB/DBManager.js';
-import EffectConst from 'DB/Effects/EffectConst.js';
 import ItemType from 'DB/Items/ItemType.js';
 import Session from 'Engine/SessionStorage.js';
 import Network from 'Network/NetworkManager.js';
@@ -657,7 +656,7 @@ function onItemReformResult(pkt) {
 				const item = Inventory.getItemByIndex(pkt.index);
 
 				const EF_Init_Par = {
-					effectId: EffectConst.EF_NEW_SUCCESS,
+					effectId: 'ef_ui_grade_success',
 					ownerAID: Session.AID
 				};
 

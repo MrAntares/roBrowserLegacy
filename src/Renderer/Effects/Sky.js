@@ -21,6 +21,7 @@ import Renderer from 'Renderer/Renderer.js';
 import { createClouds } from 'Renderer/Effects/RagEffect/ClientEffect.js';
 import { ClientEffectGroupRenderer } from 'Renderer/Effects/RagEffect/ClientEffectRenderer.js';
 import { bindRagEffects } from 'Renderer/Effects/RagEffect/RagEffectEngine.js';
+import EffectRegistry from 'DB/Effects/EffectRegistry.js';
 
 import { vec3 } from 'Utils/gl-matrix.js';
 
@@ -214,20 +215,29 @@ function setUpCloudData() {
 		});
 	}
 	if (_cloudTypes.length && Altitude.width) {
-		// the map's clouds
-		bindRagEffects(EffectManager);
-		const effects = createClouds(_cloudTypes, Altitude.width, Altitude.height);
-		const Params = {
-			effect: { type: 'CEFFECT' },
-			Inst: {
-				effectID: 1146,
-				effects,
-				position: null,
-				startTick: Session.isReplay ? Renderer.sceneTick || Session.getReplayNow() : Renderer.tick
-			},
-			Init: { ownerAID: 0 }
-		};
-		EffectManager.add(new ClientEffectGroupRenderer(Params), Params);
+		const cloudResolved = EffectRegistry.resolve(1146);
+		if (cloudResolved.rows && cloudResolved.rows.length > 0 && !cloudResolved.isClientEffect) {
+			EffectManager.spam({
+				effectId: 1146,
+				ownerAID: Session.Entity ? Session.Entity.GID || Session.GID || Session.AID : 0,
+				position: Session.Entity ? Session.Entity.position : [0, 0, 0]
+			});
+		} else {
+			// the map's clouds
+			bindRagEffects(EffectManager);
+			const effects = createClouds(_cloudTypes, Altitude.width, Altitude.height);
+			const Params = {
+				effect: { type: 'CEFFECT', fallback: cloudResolved.fallback },
+				Inst: {
+					effectID: 1146,
+					effects,
+					position: null,
+					startTick: Session.isReplay ? Renderer.sceneTick || Session.getReplayNow() : Renderer.tick
+				},
+				Init: { ownerAID: 0 }
+			};
+			EffectManager.add(new ClientEffectGroupRenderer(Params), Params);
+		}
 	}
 	if (!_display) {
 		return;

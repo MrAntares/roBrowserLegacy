@@ -149,7 +149,7 @@ export class Competentia extends CEffect {
 
 	/** each sparkle plays on; those whose life is over go */
 	OnProcess() {
-		for (let i = 0; i !== this.particles.length;) {
+		for (let i = 0; i !== this.particles.length; ) {
 			const particle = this.particles[i];
 			if (isActive(particle)) {
 				particle.Process(0, -80, 0);

@@ -24,6 +24,7 @@ import EntityManager from 'Renderer/EntityManager.js';
 import EffectManager from 'Renderer/EffectManager.js';
 import { bindRagEffects } from 'Renderer/Effects/RagEffect/RagEffectEngine.js';
 import RagEffectRenderer from 'Renderer/Effects/RagEffect/RagEffectRenderer.js';
+import EffectRegistry from 'DB/Effects/EffectRegistry.js';
 import { g_effectMgr, g_modeMgr, timeGetTime } from 'Renderer/Effects/RagEffect/CppRuntime.js';
 import { CellCenterX, CellCenterZ } from 'Renderer/Effects/RagEffect/CppRuntime.js';
 import { EF } from 'Renderer/Effects/RagEffect/RagEffectData.js';
@@ -141,26 +142,31 @@ function onEffect(pkt) {
 		if (pkt.effectID === EffectConst.EF_SNOW) {
 			if (pkt.numdata <= 0) {
 				SnowWeatherEffect.stop(pkt.AID, sceneTick);
+				EffectManager.remove(null, pkt.AID, pkt.effectID);
 				return;
 			}
 		} else if (pkt.effectID === EffectConst.EF_RAIN) {
 			if (pkt.numdata <= 0) {
 				RainWeatherEffect.stop(pkt.AID, sceneTick);
+				EffectManager.remove(null, pkt.AID, pkt.effectID);
 				return;
 			}
 		} else if (pkt.effectID === EffectConst.EF_POKJUK) {
 			if (pkt.numdata <= 0) {
 				PokJukWeatherEffect.stop(pkt.AID, sceneTick);
+				EffectManager.remove(null, pkt.AID, pkt.effectID);
 				return;
 			}
 		} else if (pkt.effectID === EffectConst.EF_MAPLE || pkt.effectID === EffectConst.EF_SAKURA) {
 			if (pkt.numdata <= 0) {
 				SakuraWeatherEffect.stop(pkt.AID, sceneTick);
+				EffectManager.remove(null, pkt.AID, pkt.effectID);
 				return;
 			}
 		} else if (CloudWeatherEffect.supportsEffect(pkt.effectID)) {
 			if (pkt.numdata <= 0) {
 				CloudWeatherEffect.stop(pkt.AID, sceneTick, pkt.effectID);
+				EffectManager.remove(null, pkt.AID, pkt.effectID);
 				return;
 			}
 		}
@@ -1045,12 +1051,29 @@ function onSpiritSphere(pkt) {
 					: gun.includes(job)
 						? EffectConst.EF_CHOOKGI3
 						: EffectConst.EF_CHOOKGI;
+			const resolved = EffectRegistry.resolve(effectId);
+			if (resolved.rows && resolved.rows.length > 0 && !resolved.isClientEffect) {
+				EffectManager.spam({
+					effectId,
+					ownerAID: pkt.AID,
+					ownerEntity: entity,
+					position: entity.position,
+					spiritNum: pkt.num,
+					ignoreEffectPref: true
+				});
+				return;
+			}
 			// Always a client effect on the actor (EF_CHOOKGI's own effect is the charms'),
 			// its count sent with AM_SETPOS (RagEffectRenderer's spiritCount)
 			bindRagEffects(EffectManager);
 			const Params = {
-				effect: { type: 'RAG', attachedEntity: true },
-				Inst: { effectID: effectId, position: entity.position, startTick: getSceneTick() },
+				effect: { type: 'RAG', attachedEntity: true, fallback: resolved.fallback },
+				Inst: {
+					effectID: effectId,
+					position: entity.position,
+					startTick: getSceneTick(),
+					onFallback: resolved.fallback ? EffectManager.spamFallback : undefined
+				},
 				Init: {
 					effectId,
 					ownerAID: pkt.AID,

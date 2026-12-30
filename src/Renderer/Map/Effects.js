@@ -19,7 +19,8 @@
 
 import glMatrix from 'Utils/gl-matrix.js';
 import EffectManager from 'Renderer/EffectManager.js';
-import EffectDB from 'DB/Effects/EffectTable.js';
+import 'DB/Effects/EffectTable.js';
+import EffectRegistry from 'DB/Effects/EffectRegistry.js';
 import RagEffectRenderer, { RAG_TICK_MS, toClientUnits } from 'Renderer/Effects/RagEffect/RagEffectRenderer.js';
 import ClientEffectRenderer from 'Renderer/Effects/RagEffect/ClientEffectRenderer.js';
 import { bindRagEffects } from 'Renderer/Effects/RagEffect/RagEffectEngine.js';
@@ -74,11 +75,9 @@ const MAKER_RANGE = 130;
 /** ticks caught up at most after a stall (hidden tab) */
 const MAX_CATCH_UP = 30;
 
-/** the effect table's way of playing an id: 'RAG', 'CEFFECT' or roBrowser's own */
+/** the effect registry's way of playing an id: 'RAG', 'CEFFECT' or roBrowser's own */
 function clientKind(id) {
-	const entry = EffectDB[id];
-	const type = entry && entry[0] && entry[0].type;
-	return type === 'RAG' || type === 'CEFFECT' ? type : null;
+	return EffectRegistry.resolveMapKind(id);
 }
 
 /**
@@ -209,8 +208,9 @@ function spawnMapEffect(mapEffect) {
 		return;
 	}
 	bindRagEffects(EffectManager);
+	const resolved = EffectRegistry.resolve(mapEffect.id);
 	const Params = {
-		effect: { type: 'CEFFECT' },
+		effect: { type: 'CEFFECT', fallback: resolved.fallback },
 		Inst: {
 			effectID: mapEffect.id,
 			// no position: EffectManager's 20 cell culling is not the client's, its own range check is
@@ -221,7 +221,11 @@ function spawnMapEffect(mapEffect) {
 		Init: { ownerAID: 0, position: mapEffect.pos }
 	};
 	mapEffect.renderer = new ClientEffectRenderer(Params);
-	EffectManager.add(mapEffect.renderer, Params);
+	if (mapEffect.renderer.needCleanUp && !mapEffect.renderer.spawned) {
+		EffectManager.spamFallback(Params);
+	} else {
+		EffectManager.add(mapEffect.renderer, Params);
+	}
 }
 
 /**
@@ -283,15 +287,17 @@ function processMaker(mapEffect, player, tick) {
 	if (distance < MAKER_RANGE && maker.elapsedFrames >= maker.spawnInterval) {
 		maker.elapsedFrames = 0;
 		bindRagEffects(EffectManager);
+		const resolved = EffectRegistry.resolve(mapEffect.id);
 		const Params = {
-			effect: { type: 'RAG' },
+			effect: { type: 'RAG', fallback: resolved.fallback },
 			Inst: {
 				effectID: mapEffect.id,
 				// no position: EffectManager's 20 cell culling is not the client's, its own range check is
 				position: null,
 				clientPosition: maker.position,
 				param: maker.param,
-				startTick: tick
+				startTick: tick,
+				onFallback: resolved.fallback ? EffectManager.spamFallback : undefined
 			},
 			Init: { ownerAID: mapEffect.name, position: mapEffect.pos }
 		};

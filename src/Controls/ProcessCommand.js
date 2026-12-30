@@ -1164,8 +1164,24 @@ if (Configs.get('development')) {
 				SakuraWeatherEffect.stop(ownerAID, Renderer.tick);
 				PokJukWeatherEffect.stop(ownerAID, Renderer.tick);
 				CloudWeatherEffect.stop(ownerAID, Renderer.tick);
-				// the clouds and stars the client draws as rag effects (EF_CLOUD..EF_CLOUD10)
-				EffectManager.remove(null, ownerAID, [229, 230, 233, 515, 516, 592, 697, 698, 945, 1045]);
+				// the clouds, stars and weather effects the client draws as rag effects
+				EffectManager.remove(null, ownerAID, [
+					EffectConst.EF_SNOW,
+					EffectConst.EF_RAIN,
+					EffectConst.EF_POKJUK,
+					EffectConst.EF_MAPLE,
+					EffectConst.EF_SAKURA,
+					229,
+					230,
+					233,
+					515,
+					516,
+					592,
+					697,
+					698,
+					945,
+					1045
+				]);
 
 				this.addText('Weather stopping.', this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
 				return;

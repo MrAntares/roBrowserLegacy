@@ -285,7 +285,7 @@ const AM_SETPOS = 14;
 const AM_SET_DURATION = 80;
 
 /** EF_CHOOKGI, EF_CHOOKGI2, EF_CHOOKGI3: the spirit spheres, counted by AM_SETPOS */
-const SPIRIT_IDS = new Set([228, 504, 629]);
+const SPIRIT_IDS = new Set([228, 504, 629, 833]);
 const AM_DELETE_EFFECT = 109;
 const AM_MAKE_LASSITUDE_EFFECT = 152;
 const AM_DELETE_LASSITUDE_EFFECT = 153;
@@ -475,9 +475,16 @@ const ACTOR_PROTOTYPE = Object.assign(
 
 		/** Whether an effect of this type is still on the actor */
 		HasId(id) {
-			return (this.effectList || []).some(
-				renderer => renderer && !renderer.needCleanUp && renderer.effectId === Number(id)
-			);
+			const numericId = Number(id);
+			if (
+				(this.effectList || []).some(
+					renderer => renderer && !renderer.needCleanUp && renderer.effectId === numericId
+				)
+			) {
+				return true;
+			}
+			const aid = this.entity ? this.entity.GID : this.render ? this.render.accountId : 0;
+			return aid ? _hasManagedEffect(aid, numericId) : false;
 		},
 
 		/**
@@ -561,11 +568,17 @@ const ACTOR_PROTOTYPE = Object.assign(
 					}
 					break;
 				case AM_DELETE_EFFECT: {
+					const effectId = Number(b);
 					const list = this.effectList || [];
-					const index = list.findIndex(renderer => renderer.effectId === Number(b));
+					const index = list.findIndex(renderer => renderer.effectId === effectId);
 					if (index !== -1) {
 						list[index].effect.SendMsg(this, AM_MASTER_DEAD, 0, 0, 0, 0, 0, 0);
 						list.splice(index, 1);
+					} else {
+						const aid = this.entity ? this.entity.GID : this.render ? this.render.accountId : 0;
+						if (aid) {
+							_removeManagedEffect(aid, effectId);
+						}
 					}
 					break;
 				}
@@ -604,12 +617,23 @@ Object.defineProperty(ACTOR_PROTOTYPE, 'stateFlags', {
 
 /** called when an effect changes an actor's colour (the engine fades it back) */
 let _onTint = () => {};
+/** hooks to inspect/remove table-redirected effects managed by EffectManager */
+let _hasManagedEffect = () => false;
+let _removeManagedEffect = () => {};
 
 /**
  * @param {function(object)} hook the actor whose colour an effect changed
  */
 export function setTintHook(hook) {
 	_onTint = hook;
+}
+
+/**
+ * @param {{hasEffect?: function(number, number): boolean, removeEffect?: function(number, number)}} hooks
+ */
+export function setActorEffectHooks(hooks) {
+	_hasManagedEffect = hooks && typeof hooks.hasEffect === 'function' ? hooks.hasEffect : () => false;
+	_removeManagedEffect = hooks && typeof hooks.removeEffect === 'function' ? hooks.removeEffect : () => {};
 }
 
 /**
@@ -933,7 +957,13 @@ export default class RagEffectRenderer {
 		this.ready = true;
 	}
 
+	reset() {
+		this.ready = false;
+		this.needInit = true;
+	}
+
 	free() {
+		this.needCleanUp = true;
 		this.ready = false;
 	}
 
@@ -986,9 +1016,15 @@ export default class RagEffectRenderer {
 				}
 			}
 			this.effect.draw();
+			this._drewOnce = true;
 		} catch (error) {
 			// converted code reaching something roBrowser does not provide yet: end this effect only
 			this.needCleanUp = true;
+			const onFallback = this._Params?.Inst?.onFallback || this._Params?.effect?.onFallback;
+			if (!this._drewOnce && !this._fallbackTriggered && typeof onFallback === 'function') {
+				this._fallbackTriggered = true;
+				onFallback(this._Params);
+			}
 			// and do not start it again: a persistent one (a skill unit's) would fail again every frame
 			if (this._Params && this._Params.Inst) {
 				this._Params.Inst.persistent = false;
