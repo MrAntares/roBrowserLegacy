@@ -16624,9 +16624,10 @@
 		/**
 		* Create a large image_data array with all lightmaps
 		*
+		* @param {boolean} [smooth=false] - when true, keep full 8-bit channels instead of A4R4G4B4 quantization
 		* @return {Uint8Array} pixels
 		*/
-		createLightmapImage() {
+		createLightmapImage(smooth = false) {
 			let _x, _y, idx;
 			const lightmap = this.lightmap;
 			const count = lightmap.count;
@@ -16643,10 +16644,14 @@
 				const y = (i / width | 0) * 8;
 				for (_x = 0; _x < 8; ++_x) for (_y = 0; _y < 8; ++_y) {
 					idx = (x + _x + (y + _y) * _width) * 4;
-					out[idx + 0] = lightmapTexel(data[pos + per_cell + (_x + _y * 8) * 3 + 0]);
-					out[idx + 1] = lightmapTexel(data[pos + per_cell + (_x + _y * 8) * 3 + 1]);
-					out[idx + 2] = lightmapTexel(data[pos + per_cell + (_x + _y * 8) * 3 + 2]);
-					out[idx + 3] = lightmapTexel(data[pos + (_x + _y * 8)]);
+					const r = data[pos + per_cell + (_x + _y * 8) * 3 + 0];
+					const g = data[pos + per_cell + (_x + _y * 8) * 3 + 1];
+					const b = data[pos + per_cell + (_x + _y * 8) * 3 + 2];
+					const a = data[pos + (_x + _y * 8)];
+					out[idx + 0] = smooth ? r : lightmapTexel(r);
+					out[idx + 1] = smooth ? g : lightmapTexel(g);
+					out[idx + 2] = smooth ? b : lightmapTexel(b);
+					out[idx + 3] = smooth ? a : lightmapTexel(a);
 				}
 			}
 			return out;
@@ -16946,6 +16951,7 @@
 				height: this.height,
 				textures: this.textures,
 				lightmap,
+				lightmapRaw: this.createLightmapImage(true),
 				lightmapSize: this.lightmap.count,
 				tileColor: this.createTilesColorImage(),
 				shadowMap: this.createShadowmapData(),
@@ -20958,6 +20964,7 @@
 			pushOwnedBuffer(data.mesh, out, seen);
 			pushOwnedBuffer(data.waterMesh, out, seen);
 			pushOwnedBuffer(data.lightmap, out, seen);
+			pushOwnedBuffer(data.lightmapRaw, out, seen);
 			pushOwnedBuffer(data.tileColor, out, seen);
 			pushOwnedBuffer(data.shadowMap, out, seen);
 			pushOwnedBuffer(data.lighting, out, seen);

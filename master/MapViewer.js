@@ -150846,8 +150846,13 @@ function render$12(gl, modelView, projection, normalMat, fog, light) {
 	gl.uniform3fv(uniform.uLightAmbient, light.ambient);
 	gl.uniform3fv(uniform.uLightDiffuse, light.diffuse);
 	gl.uniform3fv(uniform.uLightEnv, light.env);
+	const wantSmooth = Map_default.smoothlight !== 0;
+	if (_lightmap4 && wantSmooth !== _lastSmoothlight) {
+		initLightmap(gl, wantSmooth ? _lightmap8 : _lightmap4, _lightmapSize);
+		_lastSmoothlight = wantSmooth;
+	}
 	gl.uniform1i(uniform.uLightMapUse, Map_default.lightmap);
-	gl.uniform1i(uniform.uPosterize, Map_default.smoothlight === 0);
+	gl.uniform1i(uniform.uPosterize, !wantSmooth);
 	gl.uniform1i(uniform.uGammaCorrection, Map_default.smoothlight === 2);
 	gl.uniform1i(uniform.uFogUse, fog.use && fog.exist);
 	gl.uniform1f(uniform.uFogNear, fog.near);
@@ -151014,7 +151019,11 @@ function init$14(gl, data) {
 	if (!_program$41) _program$41 = WebGL_default.createShaderProgram(gl, Ground_default$2, Ground_default$1);
 	gl.bindBuffer(gl.ARRAY_BUFFER, _buffer$23);
 	gl.bufferData(gl.ARRAY_BUFFER, data.mesh, gl.STATIC_DRAW);
-	initLightmap(gl, data.lightmap, data.lightmapSize);
+	_lightmap4 = data.lightmap;
+	_lightmap8 = data.lightmapRaw || data.lightmap;
+	_lightmapSize = data.lightmapSize;
+	_lastSmoothlight = Map_default.smoothlight !== 0;
+	initLightmap(gl, _lastSmoothlight ? _lightmap8 : _lightmap4, _lightmapSize);
 	initTileColor(gl, data.tileColor, data.width, data.height);
 	initTextures(gl, data.textures);
 }
@@ -151040,6 +151049,10 @@ function free$8(gl) {
 		gl.deleteBuffer(_buffer$23);
 		_buffer$23 = null;
 	}
+	_lightmap4 = null;
+	_lightmap8 = null;
+	_lightmapSize = 0;
+	_lastSmoothlight = false;
 	_shadowMap = null;
 	_lighting = null;
 	_vertCount$1 = 0;
@@ -151085,7 +151098,7 @@ function getShadowFactor(x, y) {
 	for (y = -3; y < 3; ++y) for (x = -3; x < 3; ++x) factor += _shadowMap[_x + x + (_y + y) * _width * 8];
 	return factor / 36 / 255;
 }
-var procCanvas$2, procCtx$2, _program$41, _buffer$23, _lightmap, _tileColor, _textureAtlas, _shadowMap, _lighting, _vertCount$1, _width, _height$1, Ground_default;
+var procCanvas$2, procCtx$2, _program$41, _buffer$23, _lightmap, _lightmap4, _lightmap8, _lightmapSize, _lastSmoothlight, _tileColor, _textureAtlas, _shadowMap, _lighting, _vertCount$1, _width, _height$1, Ground_default;
 var init_Ground = __esmMin((() => {
 	init_WebGL();
 	init_Texture();
@@ -151107,6 +151120,22 @@ var init_Ground = __esmMin((() => {
 	* @var {WebGLTexture}
 	*/
 	_lightmap = null;
+	/**
+	* @var {Uint8Array|null}
+	*/
+	_lightmap4 = null;
+	/**
+	* @var {Uint8Array|null}
+	*/
+	_lightmap8 = null;
+	/**
+	* @var {number}
+	*/
+	_lightmapSize = 0;
+	/**
+	* @var {boolean}
+	*/
+	_lastSmoothlight = false;
 	/**
 	* @var {WebGLTexture}
 	*/
