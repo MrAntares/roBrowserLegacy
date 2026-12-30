@@ -94,6 +94,35 @@ function uploadDigitTexture(gl, source, enableMipmap) {
 	};
 }
 
+const STANDARD_DIGIT_HEIGHT = 12.4;
+
+function computeDigitMetrics(numbers) {
+	const count = Math.min(10, numbers.length);
+	let totalWidth = 0;
+	let totalHeight = 0;
+	let validCount = 0;
+	for (let i = 0; i < count; ++i) {
+		if (numbers[i] && numbers[i].width > 0 && numbers[i].height > 0) {
+			totalWidth += numbers[i].width;
+			totalHeight += numbers[i].height;
+			validCount++;
+		}
+	}
+	if (!validCount) {
+		return { pitch: DIGIT_PITCH, scale: null };
+	}
+	const avgWidth = totalWidth / validCount;
+	const avgHeight = totalHeight / validCount;
+	if (avgHeight <= 16 && avgWidth <= 13) {
+		return { pitch: DIGIT_PITCH, scale: null };
+	}
+	const normScale = STANDARD_DIGIT_HEIGHT / avgHeight;
+	return {
+		pitch: Math.round(avgWidth),
+		scale: [normScale, normScale]
+	};
+}
+
 function rebuildSkinTextures(gl, skinData, enableMipmap) {
 	if (skinData.numbers) {
 		skinData.digitTextures = new Array(skinData.numbers.length);
@@ -102,6 +131,9 @@ function rebuildSkinTextures(gl, skinData, enableMipmap) {
 				skinData.digitTextures[i] = uploadDigitTexture(gl, skinData.numbers[i], enableMipmap);
 			}
 		}
+		const metrics = computeDigitMetrics(skinData.numbers);
+		skinData.digitPitch = metrics.pitch;
+		skinData.digitScale = metrics.scale;
 	}
 	if (skinData.msg) {
 		for (const key of Object.keys(skinData.msg)) {
@@ -152,6 +184,7 @@ function releaseDamage(obj) {
 	obj.texture = null;
 	obj.digitTextures = null;
 	obj.skinScale = null;
+	obj.digitPitch = DIGIT_PITCH;
 	if (obj.digits) {
 		obj.digits.length = 0;
 	}
@@ -263,6 +296,7 @@ class Damage {
 		this.digits = [];
 		this.digitTextures = null;
 		this.skinScale = null;
+		this.digitPitch = DIGIT_PITCH;
 		this.width = 0;
 		this.height = 0;
 		this.offset = new Float32Array(2);
@@ -378,6 +412,9 @@ class Damage {
 						skinData.numbers[i] = source;
 						skinData.digitTextures[i] = uploadDigitTexture(targetGl, source, enableMipmap);
 					}
+					const metrics = computeDigitMetrics(skinData.numbers);
+					skinData.digitPitch = metrics.pitch;
+					skinData.digitScale = metrics.scale;
 
 					for (let i = 0; i < 6; i++) {
 						//msg.spr miss crit lucky...
@@ -658,7 +695,8 @@ class Damage {
 		// Use pre-uploaded per-digit textures from Damage.init() — zero per-hit canvas/GL uploads.
 		obj.texture = null;
 		obj.digitTextures = skinData.digitTextures;
-		obj.skinScale = skinData.Scale;
+		obj.skinScale = skinData.digitScale || skinData.Scale;
+		obj.digitPitch = skinData.digitPitch || DIGIT_PITCH;
 		if (!obj.digits) {
 			obj.digits = [];
 		}
@@ -877,6 +915,7 @@ class Damage {
 				const baseOffsetX = damage.hasOffset ? damage.offset[0] : 0;
 				const baseOffsetY = damage.hasOffset ? damage.offset[1] : 0;
 				const digitCount = damage.digits.length;
+				const pitch = damage.digitPitch || DIGIT_PITCH;
 
 				for (let d = 0; d < digitCount; ++d) {
 					const dt = damage.digitTextures[damage.digits[d]];
@@ -885,7 +924,7 @@ class Damage {
 					}
 					SpriteRenderer.size[0] = dt.width * size * scaleX;
 					SpriteRenderer.size[1] = dt.height * size * scaleY;
-					SpriteRenderer.offset[0] = baseOffsetX + (d - (digitCount - 1) * 0.5) * DIGIT_PITCH * size * scaleX;
+					SpriteRenderer.offset[0] = baseOffsetX + (d - (digitCount - 1) * 0.5) * pitch * size * scaleX;
 					SpriteRenderer.offset[1] = baseOffsetY;
 					SpriteRenderer.depth = i + d * 0.001;
 					SpriteRenderer.image.texture = dt.texture;
