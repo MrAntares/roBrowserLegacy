@@ -649,7 +649,7 @@ export class ShadowExceedNew extends CEffect {
 
 	/** a pair to the place, mirrored or not; one that has played out goes */
 	follow(emitters, x, y, z, flip) {
-		for (let index = 0; index !== emitters.length; ) {
+		for (let index = 0; index !== emitters.length;) {
 			const emitter = emitters[index];
 			emitter.position.x = f32(x + emitter.offsetX);
 			emitter.position.y = f32(y + emitter.offsetY);
@@ -740,7 +740,7 @@ export class ShadowExceed extends CEffect {
 	}
 
 	OnProcess() {
-		for (let index = 0; index !== this.emitters.length; ) {
+		for (let index = 0; index !== this.emitters.length;) {
 			const emitter = this.emitters[index];
 			if (playing(emitter)) {
 				const frame = rt.g_modeMgr.GetGameMode().camera.frame;
@@ -1137,7 +1137,7 @@ export class AstralStrike extends CEffect {
 
 /** the particles of a list played on where they play their life, freed and taken out where not */
 function playOn(particles) {
-	for (let index = 0; index !== particles.length; ) {
+	for (let index = 0; index !== particles.length;) {
 		const particle = particles[index];
 		if (playing(particle)) {
 			particle.Process(0, 0, 0);
@@ -1373,7 +1373,7 @@ export class DancingKnife extends CEffect {
 	}
 
 	OnProcess() {
-		for (let index = 0; index !== this.emitters.length; ) {
+		for (let index = 0; index !== this.emitters.length;) {
 			const emitter = this.emitters[index];
 			if (playing(emitter)) {
 				this.place(emitter);
