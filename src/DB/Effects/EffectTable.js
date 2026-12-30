@@ -17580,97 +17580,97 @@ const EffectTable = {
 			wav: 'effect/drop_red'
 		}
 	],
-	1872: [
+	ef_ui_grade_success: [
 		{
-			// EF_NEW_SUCCESS
+			// EF_NEW_SUCCESS (Grade Enchant / Item Reform UI)
 			type: 'STR',
 			file: 'grade_enchant/new_success/new_success',
 			texturePath: 'grade_enchant/new_success/'
 		}
 	],
-	1873: [
+	ef_ui_grade_failure: [
 		{
-			// EF_NEW_FAILURE
+			// EF_NEW_FAILURE (Grade Enchant UI)
 			type: 'STR',
 			file: 'grade_enchant/new_failed/new_failed',
 			texturePath: 'grade_enchant/new_failed/'
 		}
 	],
-	1874: [
+	ef_ui_grade_intro: [
 		{
-			// EF_NEW_INTRO
+			// EF_NEW_INTRO (Grade Enchant UI)
 			type: 'STR',
 			file: 'grade_enchant/new_intro/new_intro',
 			texturePath: 'grade_enchant/new_intro/'
 		}
 	],
-	1875: [
+	ef_ui_enchant_intro_yellow: [
 		{
-			// EF_UI_ENCHANT_INTRO_YELLOW
+			// EF_UI_ENCHANT_INTRO_YELLOW (Enchant UI)
 			type: 'STR',
 			file: 'ui_enchant/ui_intro_yellow/ui_intro_yellow',
 			texturePath: 'ui_enchant/ui_intro_yellow/'
 		}
 	],
-	1876: [
+	ef_ui_enchant_success: [
 		{
-			// EF_UI_ENCHANT_SUCCESS
+			// EF_UI_ENCHANT_SUCCESS (Enchant UI)
 			type: 'STR',
 			file: 'ui_enchant/ui_enchant_success/ui_enchant_success',
 			texturePath: 'ui_enchant/ui_enchant_success/'
 		}
 	],
-	1877: [
+	ef_ui_enchant_fail: [
 		{
-			// EF_UI_ENCHANT_FAIL
+			// EF_UI_ENCHANT_FAIL (Enchant UI)
 			type: 'STR',
 			file: 'ui_enchant/ui_fail/ui_enchant_fail',
 			texturePath: 'ui_enchant/ui_fail/'
 		}
 	],
-	1878: [
+	ef_ui_enchant_intro_blue: [
 		{
-			// EF_UI_ENCHANT_INTRO_BLUE
+			// EF_UI_ENCHANT_INTRO_BLUE (Enchant UI)
 			type: 'STR',
 			file: 'ui_enchant/ui_intro_blue/ui_intro_blue',
 			texturePath: 'ui_enchant/ui_intro_blue/'
 		}
 	],
-	1879: [
+	ef_ui_enchant_up_success: [
 		{
-			// EF_UI_ENCHANT_UP_SUCCESS
+			// EF_UI_ENCHANT_UP_SUCCESS (Enchant UI)
 			type: 'STR',
 			file: 'ui_enchant/ui_levelup_success/ui_levelup_success',
 			texturePath: 'ui_enchant/ui_levelup_success/'
 		}
 	],
-	1880: [
+	ef_ui_enchant_up_fail: [
 		{
-			// EF_UI_ENCHANT_UP_FAIL
+			// EF_UI_ENCHANT_UP_FAIL (Enchant UI)
 			type: 'STR',
 			file: 'ui_enchant/ui_fail/ui_levelup_fail',
 			texturePath: 'ui_enchant/ui_fail/'
 		}
 	],
-	1881: [
+	ef_ui_enchant_intro_green: [
 		{
-			// EF_UI_ENCHANT_INTRO_GREEN
+			// EF_UI_ENCHANT_INTRO_GREEN (Enchant UI)
 			type: 'STR',
 			file: 'ui_enchant/ui_intro_green/ui_intro_green',
 			texturePath: 'ui_enchant/ui_intro_green/'
 		}
 	],
-	1882: [
+	ef_ui_enchant_reset_success: [
 		{
-			// EF_UI_ENCHANT_RESET_SUCCESS
+			// EF_UI_ENCHANT_RESET_SUCCESS (Enchant UI)
 			type: 'STR',
 			file: 'ui_enchant/ui_reset_success/ui_reset_success',
 			texturePath: 'ui_enchant/ui_reset_success/'
 		}
 	],
-	1883: [
+	ef_ui_enchant_reset_fail: [
 		{
-			// EF_UI_ENCHANT_RESET_FAIL
+			// EF_UI_ENCHANT_RESET_FAIL (Enchant UI)
 			type: 'STR',
 			file: 'ui_enchant/ui_fail/ui_reset_fail',
 			texturePath: 'ui_enchant/ui_fail/'

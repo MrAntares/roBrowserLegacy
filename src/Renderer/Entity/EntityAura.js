@@ -292,6 +292,7 @@ class Aura {
 		}
 		bindRagEffects(effectManager);
 		const startTick = Date.now();
+		const dispatched = [];
 		for (const effectId of wanted) {
 			const resolved = EffectRegistry.resolve(effectId);
 			if (resolved.type === 'CEFFECT') {
@@ -302,23 +303,29 @@ class Aura {
 				};
 				const renderer = new ClientEffectRenderer(Params);
 				if (renderer.needCleanUp && !renderer.spawned) {
-					effectManager.spamFallback(Params);
+					if (effectManager.spamFallback(Params)) {
+						dispatched.push(effectId);
+					}
 				} else {
 					effectManager.add(renderer, Params);
+					dispatched.push(effectId);
 				}
-			} else {
+			} else if (
 				effectManager.spam({
 					effectId,
 					ownerAID: entity.GID,
 					ownerEntity: entity,
 					position: entity.position,
 					startTick,
-					persistent: true
-				});
+					persistent: true,
+					ignoreEffectPref: true
+				})
+			) {
+				dispatched.push(effectId);
 			}
 		}
-		this.effects = wanted;
-		this.effectManager = effectManager;
+		this.effects = dispatched.length ? dispatched : null;
+		this.effectManager = dispatched.length ? effectManager : null;
 	}
 
 	/**

@@ -7,7 +7,6 @@
  */
 
 import DB from 'DB/DBManager.js';
-import EffectConst from 'DB/Effects/EffectConst.js';
 import Network from 'Network/NetworkManager.js';
 import PACKET from 'Network/PacketStructure.js';
 import EffectManager from 'Renderer/EffectManager.js';
@@ -891,17 +890,17 @@ function onEnchantGradeResult(pkt) {
 
 		controlPhase('process', true, 200, '.grade-wheel');
 
-		playEffect(EffectConst.EF_NEW_INTRO, 2000, () => {
+		playEffect('ef_ui_grade_intro', 2000, () => {
 			stopPhase('process');
 
 			switch (EnchantGrade_result) {
 				case 0:
-					playEffect(EffectConst.EF_NEW_SUCCESS, 2000, () => {
+					playEffect('ef_ui_grade_success', 2000, () => {
 						onRemoveItem();
 					});
 					break;
 				case 1:
-					playEffect(EffectConst.EF_NEW_FAILURE, 2000, () => {
+					playEffect('ef_ui_grade_failure', 2000, () => {
 						onRemoveItem();
 					});
 					break;

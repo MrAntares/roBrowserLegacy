@@ -512,7 +512,7 @@ export function ReapplySkillEffects() {
 	this.characterLevel = toUint16(rt.g_session.m_level);
 	this.UpdateMaxLevelAura();
 	const tetraBall = findTetraBall(this);
-	for (let it = 0; it !== rt.g_activeSkillEffects.length;) {
+	for (let it = 0; it !== rt.g_activeSkillEffects.length; ) {
 		const status = rt.g_activeSkillEffects[it];
 		const argument3 = status.value2 | 0;
 		const type = status.id | 0;

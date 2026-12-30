@@ -299,7 +299,7 @@ class Camera {
 	 * @param {number} tick
 	 */
 	static processQuake(tick) {
-		for (let i = 0; i < this.quakes.length;) {
+		for (let i = 0; i < this.quakes.length; ) {
 			if (this.quakes[i].start <= tick) {
 				_shake = this.quakes[i];
 				this.quakes.splice(i, 1);

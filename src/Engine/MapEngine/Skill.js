@@ -142,26 +142,31 @@ function onEffect(pkt) {
 		if (pkt.effectID === EffectConst.EF_SNOW) {
 			if (pkt.numdata <= 0) {
 				SnowWeatherEffect.stop(pkt.AID, sceneTick);
+				EffectManager.remove(null, pkt.AID, pkt.effectID);
 				return;
 			}
 		} else if (pkt.effectID === EffectConst.EF_RAIN) {
 			if (pkt.numdata <= 0) {
 				RainWeatherEffect.stop(pkt.AID, sceneTick);
+				EffectManager.remove(null, pkt.AID, pkt.effectID);
 				return;
 			}
 		} else if (pkt.effectID === EffectConst.EF_POKJUK) {
 			if (pkt.numdata <= 0) {
 				PokJukWeatherEffect.stop(pkt.AID, sceneTick);
+				EffectManager.remove(null, pkt.AID, pkt.effectID);
 				return;
 			}
 		} else if (pkt.effectID === EffectConst.EF_MAPLE || pkt.effectID === EffectConst.EF_SAKURA) {
 			if (pkt.numdata <= 0) {
 				SakuraWeatherEffect.stop(pkt.AID, sceneTick);
+				EffectManager.remove(null, pkt.AID, pkt.effectID);
 				return;
 			}
 		} else if (CloudWeatherEffect.supportsEffect(pkt.effectID)) {
 			if (pkt.numdata <= 0) {
 				CloudWeatherEffect.stop(pkt.AID, sceneTick, pkt.effectID);
+				EffectManager.remove(null, pkt.AID, pkt.effectID);
 				return;
 			}
 		}
@@ -1062,7 +1067,12 @@ function onSpiritSphere(pkt) {
 			bindRagEffects(EffectManager);
 			const Params = {
 				effect: { type: 'RAG', attachedEntity: true, fallback: resolved.fallback },
-				Inst: { effectID: effectId, position: entity.position, startTick: getSceneTick() },
+				Inst: {
+					effectID: effectId,
+					position: entity.position,
+					startTick: getSceneTick(),
+					onFallback: resolved.fallback ? EffectManager.spamFallback : undefined
+				},
 				Init: {
 					effectId,
 					ownerAID: pkt.AID,
@@ -1071,9 +1081,6 @@ function onSpiritSphere(pkt) {
 					spiritNum: pkt.num
 				}
 			};
-			if (Params.effect.fallback) {
-				Params.effect.onFallback = () => EffectManager.spamFallback(Params);
-			}
 			EffectManager.add(new RagEffectRenderer(Params), Params);
 		}
 	}

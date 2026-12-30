@@ -28,8 +28,16 @@ function createSyntheticTable() {
 		277: [{ wav: 'effect/dissonance', attachedEntity: true }],
 		// Explicit override: true on a legacy ID
 		253: [{ type: 'CYLINDER', textureName: 'ring_blue', override: true }],
-		// Curated UI Enchant STR row
-		1875: [{ type: 'STR', file: 'ui_enchant/ui_intro_yellow/ui_intro_yellow', texturePath: 'ui_enchant/ui_intro_yellow/' }],
+		// Windhawk trap IDs (1874, 1878, 1882) are no longer overridden by UI Enchant rows
+		1874: [{ type: 'CEFFECT', attachedEntity: true }],
+		// Curated UI Enchant STR row in its own named UI namespace
+		ef_ui_enchant_intro_yellow: [
+			{
+				type: 'STR',
+				file: 'ui_enchant/ui_intro_yellow/ui_intro_yellow',
+				texturePath: 'ui_enchant/ui_intro_yellow/'
+			}
+		],
 		// Named static effect with explicit override
 		custom_named_override: [{ type: 'STR', file: 'custom/a', override: true }]
 	};
@@ -75,15 +83,20 @@ describe('EffectRegistry', () => {
 			ragIds: [0, 128, 230, 277, 450, 671, 545, 888],
 			isVerified: id => [0, 128, 230, 277, 450, 671].includes(id),
 			isSilent: id => id === 888,
-			clientEffectIds: [44, 253, 1875, 974, 1146],
+			clientEffectIds: [44, 253, 1874, 1878, 1882, 974, 1146],
 			mode: 'verified'
 		});
 
 		// Curated TABLE_PRIORITY_IDS stay on EffectTable
 		expect(EffectRegistry.resolve(0).source).toBe('table');
 		expect(EffectRegistry.resolve(0).type).toBe('FUNC');
-		expect(EffectRegistry.resolve(1875).source).toBe('table');
-		expect(EffectRegistry.resolve(1875).type).toBe('STR');
+
+		// Windhawk trap IDs (1874, 1878, 1882) resolve natively to CEFFECT, never hijacked by UI Enchant
+		expect(EffectRegistry.resolve(1874).type).toBe('CEFFECT');
+		expect(EffectRegistry.resolve(1878).type).toBe('CEFFECT');
+		expect(EffectRegistry.resolve(1882).type).toBe('CEFFECT');
+		expect(EffectRegistry.resolve('ef_ui_enchant_intro_yellow').source).toBe('table');
+		expect(EffectRegistry.resolve('ef_ui_enchant_intro_yellow').type).toBe('STR');
 
 		// Explicit row override: true stays on EffectTable
 		expect(EffectRegistry.resolve(253).source).toBe('table');
@@ -143,17 +156,18 @@ describe('EffectRegistry', () => {
 		const table = createSyntheticTable();
 		EffectRegistry.initStaticTable(table);
 		EffectRegistry.registerClientPorts(table, {
-			ragIds: [],
-			isVerified: () => false,
-			clientEffectIds: [1875],
-			mode: 'all' // forces 1875 to CEFFECT even though it is in TABLE_PRIORITY_IDS
+			ragIds: [11],
+			isVerified: () => true,
+			clientEffectIds: [1186],
+			mode: 'all' // forces 11 to RAG even though it is in TABLE_PRIORITY_IDS
 		});
 
-		expect(EffectRegistry.resolve(1875).type).toBe('CEFFECT');
-		const renderable = EffectRegistry.getRenderableRows(table, 1875);
-		expect(renderable).toHaveLength(1);
-		expect(renderable[0].type).toBe('STR');
-		expect(renderable[0].file).toContain('ui_intro_yellow');
+		expect(EffectRegistry.resolve(11).type).toBe('RAG');
+		// Fallback unwraps when present; named UI enchant key stays STR directly
+		const enchantRows = EffectRegistry.getRenderableRows(table, 'ef_ui_enchant_intro_yellow');
+		expect(enchantRows).toHaveLength(1);
+		expect(enchantRows[0].type).toBe('STR');
+		expect(enchantRows[0].file).toContain('ui_intro_yellow');
 	});
 
 	it('registers GRF ez2streffect.bson named & 10000+ IDs and hateffectinfo.lub IDs centrally', () => {

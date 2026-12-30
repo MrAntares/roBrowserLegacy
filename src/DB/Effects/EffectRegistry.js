@@ -44,9 +44,7 @@ export const TABLE_PRIORITY_IDS = new Set([
 	// First Aid (TwoDEffect)
 	309,
 	// Black Body (EffectPrim + CasterStrobe)
-	812,
-	// Grade Enchant & UI Enchant STR rows (used directly by Enchant.js)
-	1872, 1873, 1874, 1875, 1876, 1877, 1878, 1879, 1880, 1881, 1882, 1883
+	812
 ]);
 
 /** @type {object|null} */

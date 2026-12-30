@@ -838,12 +838,12 @@ class EffectManager {
 	static spam(EF_Init_Par) {
 		// Empty call
 		if (!EF_Init_Par) {
-			return;
+			return false;
 		}
 
-		// No effect mode (/effect)
-		if (!Preferences.effect) {
-			return;
+		// No effect mode (/effect), unless caller explicitly opts out (e.g. level auras gated by /aura)
+		if (!Preferences.effect && !EF_Init_Par.ignoreEffectPref) {
+			return false;
 		}
 
 		// Prepare params
@@ -852,10 +852,11 @@ class EffectManager {
 		// Resolve via EffectRegistry (ensuring dynamic GRF/hat/mode state is honored)
 		const resolved = EffectRegistry.resolve(EF_Init_Par.effectId);
 		if (!resolved.rows || !resolved.rows.length) {
-			return;
+			return false;
 		}
 
 		spamRowList(resolved.rows, EF_Init_Par);
+		return true;
 	}
 
 	/**
@@ -1008,8 +1009,8 @@ class EffectManager {
 			case 'RAG': {
 				// the converted client effects read the map, actors and camera through these
 				bindRagEffects(EffectManager);
-				if (Params.effect.fallback && !Params.effect.onFallback) {
-					Params.effect.onFallback = () => EffectManager.spamFallback(Params);
+				if (Params.effect.fallback && !Params.Inst.onFallback) {
+					Params.Inst.onFallback = EffectManager.spamFallback;
 				}
 				EffectManager.add(new RagEffectRenderer(Params), Params);
 				break;

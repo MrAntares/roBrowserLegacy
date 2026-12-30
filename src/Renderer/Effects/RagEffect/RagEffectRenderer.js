@@ -990,9 +990,10 @@ export default class RagEffectRenderer {
 		} catch (error) {
 			// converted code reaching something roBrowser does not provide yet: end this effect only
 			this.needCleanUp = true;
-			if (!this._drewOnce && !this._fallbackTriggered && this._Params?.effect?.onFallback) {
+			const onFallback = this._Params?.Inst?.onFallback || this._Params?.effect?.onFallback;
+			if (!this._drewOnce && !this._fallbackTriggered && typeof onFallback === 'function') {
 				this._fallbackTriggered = true;
-				this._Params.effect.onFallback();
+				onFallback(this._Params);
 			}
 			// and do not start it again: a persistent one (a skill unit's) would fail again every frame
 			if (this._Params && this._Params.Inst) {

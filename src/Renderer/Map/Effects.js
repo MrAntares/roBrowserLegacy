@@ -296,13 +296,11 @@ function processMaker(mapEffect, player, tick) {
 				position: null,
 				clientPosition: maker.position,
 				param: maker.param,
-				startTick: tick
+				startTick: tick,
+				onFallback: resolved.fallback ? EffectManager.spamFallback : undefined
 			},
 			Init: { ownerAID: mapEffect.name, position: mapEffect.pos }
 		};
-		if (Params.effect.fallback) {
-			Params.effect.onFallback = () => EffectManager.spamFallback(Params);
-		}
 		maker.effect = new RagEffectRenderer(Params);
 		EffectManager.add(maker.effect, Params);
 	}

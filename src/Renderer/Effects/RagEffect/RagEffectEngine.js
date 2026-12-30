@@ -28,6 +28,7 @@ import { callHatScript, isHatEffect } from 'DB/Effects/HatEffectLoader.js';
 import { bindSpriteLoader } from './SpriteResource.js';
 import { STATUS_ICON_ROWS } from './StatusIconRows.js';
 import RagEffectRenderer, { actorFor, releaseActor, setTintHook, toRoBrowserUnits } from './RagEffectRenderer.js';
+import { registeredEffect } from './Effect.js';
 import EffectRegistry from 'DB/Effects/EffectRegistry.js';
 import ClientEffectRenderer from './ClientEffectRenderer.js';
 import { effectLists } from './ClientEffect.js';
@@ -175,18 +176,21 @@ export function bindRagEffects(EffectManager) {
 		spawnClientEffect(aid, effectId, position, sourceActor, frame, reuse, instance) {
 			const entity = aid ? EntityManager.get(aid) : null;
 			const resolved = EffectRegistry.resolve(effectId);
-			if (resolved.rows && resolved.rows.length > 0 && !resolved.isClientEffect) {
-				EffectManager.spam({
-					effectId,
-					ownerAID: aid,
-					ownerEntity: entity,
-					position: entity ? entity.position : position ? toRoBrowserUnits(position) : null,
-					startTick: Date.now()
-				});
+			const fallback = resolved.fallback || (!resolved.isClientEffect ? resolved.rows : null);
+			if (!effectLists.HasAllocator(effectId)) {
+				if (resolved.rows && resolved.rows.length > 0 && !resolved.isClientEffect) {
+					EffectManager.spam({
+						effectId,
+						ownerAID: aid,
+						ownerEntity: entity,
+						position: entity ? entity.position : position ? toRoBrowserUnits(position) : null,
+						startTick: Date.now()
+					});
+				}
 				return null;
 			}
 			const Params = {
-				effect: { type: 'CEFFECT', fallback: resolved.fallback },
+				effect: { type: 'CEFFECT', fallback },
 				Inst: {
 					effectID: effectId,
 					// at a point of the map (no actor): no position, as a map's effects, since
@@ -208,7 +212,7 @@ export function bindRagEffects(EffectManager) {
 			const renderer = new ClientEffectRenderer(Params);
 			if (!renderer.effect) {
 				// null, or the retained effect another renderer already ticks
-				if (!renderer.spawned && resolved.fallback) {
+				if (!renderer.spawned && fallback) {
 					EffectManager.spamFallback(Params);
 				}
 				return renderer.spawned || null;
@@ -262,28 +266,31 @@ export function bindRagEffects(EffectManager) {
 		 */
 		spawnEffect(owner, effectId, deltaPos) {
 			const resolved = EffectRegistry.resolve(effectId);
-			if (resolved.rows && resolved.rows.length > 0 && !resolved.isClientEffect) {
-				const entity = owner && owner.entity ? owner.entity : null;
-				const pos = entity
-					? entity.position
-					: owner && owner.render
-						? toRoBrowserUnits(owner.render.position)
-						: null;
-				if (pos || entity) {
-					EffectManager.spam({
-						effectId,
-						ownerAID: entity ? entity.GID : owner && owner.render ? owner.render.accountId : 0,
-						ownerEntity: entity,
-						position: pos,
-						startTick: Date.now()
-					});
+			const fallback = resolved.fallback || (!resolved.isClientEffect ? resolved.rows : null);
+			if (!registeredEffect(effectId)) {
+				if (resolved.rows && resolved.rows.length > 0 && !resolved.isClientEffect) {
+					const entity = owner && owner.entity ? owner.entity : null;
+					const pos = entity
+						? entity.position
+						: owner && owner.render
+							? toRoBrowserUnits(owner.render.position)
+							: null;
+					if (pos || entity) {
+						EffectManager.spam({
+							effectId,
+							ownerAID: entity ? entity.GID : owner && owner.render ? owner.render.accountId : 0,
+							ownerEntity: entity,
+							position: pos,
+							startTick: Date.now()
+						});
+					}
 				}
 				return null;
 			}
 			const renderer = RagEffectRenderer.spawn(owner, effectId, deltaPos);
-			if (resolved.fallback) {
-				renderer.params.effect.fallback = resolved.fallback;
-				renderer.params.effect.onFallback = () => EffectManager.spamFallback(renderer.params);
+			if (fallback) {
+				renderer.params.effect.fallback = fallback;
+				renderer.params.Inst.onFallback = EffectManager.spamFallback;
 			}
 			EffectManager.add(renderer, renderer.params);
 			return renderer.effect;

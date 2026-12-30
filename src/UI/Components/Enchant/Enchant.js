@@ -8,7 +8,6 @@ import DB from 'DB/DBManager.js';
 import Client from 'Core/Client.js';
 import EffectDB from 'DB/Effects/EffectTable.js';
 import EffectRegistry from 'DB/Effects/EffectRegistry.js';
-import EffectConst from 'DB/Effects/EffectConst.js';
 import Camera from 'Renderer/Camera.js';
 import Renderer from 'Renderer/Renderer.js';
 import StrEffect from 'Renderer/Effects/StrEffect.js';
@@ -90,19 +89,19 @@ const EnchantEffectDurations = {};
 
 const EnchantEffectGroups = {
 	enchant: {
-		intro: EffectConst.EF_UI_ENCHANT_INTRO_YELLOW,
-		success: EffectConst.EF_UI_ENCHANT_SUCCESS,
-		fail: EffectConst.EF_UI_ENCHANT_FAIL
+		intro: 'ef_ui_enchant_intro_yellow',
+		success: 'ef_ui_enchant_success',
+		fail: 'ef_ui_enchant_fail'
 	},
 	upgrade: {
-		intro: EffectConst.EF_UI_ENCHANT_INTRO_BLUE,
-		success: EffectConst.EF_UI_ENCHANT_UP_SUCCESS,
-		fail: EffectConst.EF_UI_ENCHANT_UP_FAIL
+		intro: 'ef_ui_enchant_intro_blue',
+		success: 'ef_ui_enchant_up_success',
+		fail: 'ef_ui_enchant_up_fail'
 	},
 	reset: {
-		intro: EffectConst.EF_UI_ENCHANT_INTRO_GREEN,
-		success: EffectConst.EF_UI_ENCHANT_RESET_SUCCESS,
-		fail: EffectConst.EF_UI_ENCHANT_RESET_FAIL
+		intro: 'ef_ui_enchant_intro_green',
+		success: 'ef_ui_enchant_reset_success',
+		fail: 'ef_ui_enchant_reset_fail'
 	}
 };
 
