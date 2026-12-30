@@ -1999,6 +1999,15 @@ class EffectManager {
 
 		cleanRepeat(effect.name, AID, effectID);
 	}
+
+	/**
+	 * Current scene clock tick (replay-aware, excluding paused time)
+	 *
+	 * @return {number}
+	 */
+	static getSceneTick() {
+		return getSceneTick();
+	}
 }
 
 /**

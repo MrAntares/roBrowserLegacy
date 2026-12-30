@@ -228,16 +228,85 @@ export function bindRagEffects(EffectManager) {
 			const entity = aid ? EntityManager.get(aid) : null;
 			const resolved = EffectRegistry.resolve(effectId);
 			if (resolved.rows && resolved.rows.length > 0 && !resolved.isClientEffect) {
+				if (!MapPreferences.effect) {
+					return null;
+				}
+				const numericId = Number(effectId);
 				const isUnit = !!(entity && entity.skillUnitId !== undefined);
-				EffectManager.spam({
-					effectId,
+				const roPos = entity ? entity.position : position ? toRoBrowserUnits(position) : null;
+				if (!roPos && !entity) {
+					return null;
+				}
+				const init = {
+					effectId: numericId,
 					ownerAID: aid,
 					ownerEntity: entity,
-					position: entity ? entity.position : position ? toRoBrowserUnits(position) : null,
+					position: roPos,
 					persistent: isUnit,
 					duration: isUnit ? -1 : undefined
+				};
+				let delayMs = 0;
+				let lifeMs = 0;
+				const pending = { aid, effectId: numericId, cancelled: false };
+				_pendingTableSpawns.push(pending);
+				queueMicrotask(() => {
+					const idx = _pendingTableSpawns.indexOf(pending);
+					if (idx !== -1) {
+						_pendingTableSpawns.splice(idx, 1);
+					}
+					if (pending.cancelled || !MapPreferences.effect) {
+						return;
+					}
+					const baseTick = EffectManager.getSceneTick() || Date.now();
+					if (delayMs > 0) {
+						init.startTick = baseTick + delayMs;
+					}
+					if (lifeMs > 0 && !isUnit) {
+						init.startTick = init.startTick || baseTick;
+						init.duration = lifeMs;
+						init.castDuration = lifeMs;
+						init.castEndTick = baseTick + lifeMs;
+					}
+					EffectManager.spam(init);
 				});
-				return null;
+				const handle = {
+					SetLifeTime(lifeTime) {
+						lifeMs = Math.max(0, Number(lifeTime) || 0);
+						return 0;
+					},
+					SetDelay(delay) {
+						delayMs = Math.max(0, Number(delay) || 0);
+						return 0;
+					},
+					SetRepeat(repeat) {
+						if (!isUnit && Number(repeat) > 1) {
+							init.persistent = true;
+						}
+						return 0;
+					},
+					SetScale() {
+						return 0;
+					},
+					SetAngle() {
+						return 0;
+					},
+					AdvanceFrame() {
+						return 0;
+					},
+					AddEvent() {
+						return 0;
+					},
+					SendMsg() {
+						return 0;
+					}
+				};
+				Object.defineProperty(handle, 'effectLifetime', {
+					configurable: true,
+					set(value) {
+						handle.SetLifeTime(value);
+					}
+				});
+				return handle;
 			}
 			const fallback = resolved.fallback;
 			if (!resolved.isClientEffect || !effectLists.HasAllocator(effectId)) {
