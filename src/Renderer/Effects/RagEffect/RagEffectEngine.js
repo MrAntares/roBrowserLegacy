@@ -27,7 +27,13 @@ import { bindEngine, imageTexture, setHotkeyScript } from './CppRuntime.js';
 import { callHatScript, isHatEffect } from 'DB/Effects/HatEffectLoader.js';
 import { bindSpriteLoader } from './SpriteResource.js';
 import { STATUS_ICON_ROWS } from './StatusIconRows.js';
-import RagEffectRenderer, { actorFor, releaseActor, setTintHook, toRoBrowserUnits } from './RagEffectRenderer.js';
+import RagEffectRenderer, {
+	actorFor,
+	releaseActor,
+	setActorEffectHooks,
+	setTintHook,
+	toRoBrowserUnits
+} from './RagEffectRenderer.js';
 import { registeredEffect } from './Effect.js';
 import EffectRegistry from 'DB/Effects/EffectRegistry.js';
 import ClientEffectRenderer from './ClientEffectRenderer.js';
@@ -41,6 +47,40 @@ import { stepFootprints } from './Footprints.js';
 import { setFootprintHook } from 'Renderer/Entity/EntityRender.js';
 
 let _bound = false;
+const _pendingTableSpawns = [];
+const SPIRIT_EFFECT_IDS = new Set([228, 504, 629, 833]);
+const AM_SETPOS = 14;
+const AM_SETCOUNT = 44;
+
+function hasPendingTableEffect(aid, effectId) {
+	return _pendingTableSpawns.some(entry => !entry.cancelled && entry.aid === aid && entry.effectId === effectId);
+}
+
+function cancelPendingTableEffect(aid, effectId) {
+	for (const entry of _pendingTableSpawns) {
+		if (entry.aid === aid && entry.effectId === effectId) {
+			entry.cancelled = true;
+		}
+	}
+}
+
+function findEntityAtRoPosition(roPos) {
+	let best = null;
+	let bestDist = Infinity;
+	EntityManager.forEach(candidate => {
+		if (!candidate || !candidate.position) {
+			return;
+		}
+		const dx = candidate.position[0] - roPos[0];
+		const dy = candidate.position[1] - roPos[1];
+		const dist = dx * dx + dy * dy;
+		if (dist < bestDist) {
+			bestDist = dist;
+			best = candidate;
+		}
+	});
+	return best && bestDist <= 0.25 ? best : null;
+}
 
 /**
  * @param {object} EffectManager
@@ -51,6 +91,13 @@ export function bindRagEffects(EffectManager) {
 	}
 	_bound = true;
 	setTintHook(fadeTint);
+	setActorEffectHooks({
+		hasEffect: (aid, id) => EffectManager.has(aid, id) || hasPendingTableEffect(aid, id),
+		removeEffect: (aid, id) => {
+			cancelPendingTableEffect(aid, id);
+			EffectManager.remove(null, aid, id);
+		}
+	});
 	// an entity removed for good ends the effects it launched
 	EntityManager.setEffectRelease(releaseActor);
 	// The footprints of Chase Walk and and Running's footprints
@@ -167,6 +214,9 @@ export function bindRagEffects(EffectManager) {
 				: effectLists.Find(aid, effectId);
 			if (effect) {
 				effectLists.Retire(effect);
+			} else if (aid) {
+				cancelPendingTableEffect(aid, effectId);
+				EffectManager.remove(null, aid, effectId);
 			}
 		},
 		/** Retire(effect, removeActive): that effect */
@@ -176,17 +226,21 @@ export function bindRagEffects(EffectManager) {
 		spawnClientEffect(aid, effectId, position, sourceActor, frame, reuse, instance) {
 			const entity = aid ? EntityManager.get(aid) : null;
 			const resolved = EffectRegistry.resolve(effectId);
-			const fallback = resolved.fallback || (!resolved.isClientEffect ? resolved.rows : null);
-			if (!effectLists.HasAllocator(effectId)) {
-				if (resolved.rows && resolved.rows.length > 0 && !resolved.isClientEffect) {
-					EffectManager.spam({
-						effectId,
-						ownerAID: aid,
-						ownerEntity: entity,
-						position: entity ? entity.position : position ? toRoBrowserUnits(position) : null,
-						startTick: Date.now()
-					});
-				}
+			if (resolved.rows && resolved.rows.length > 0 && !resolved.isClientEffect) {
+				const isUnit = !!(entity && entity.skillUnitId !== undefined);
+				EffectManager.spam({
+					effectId,
+					ownerAID: aid,
+					ownerEntity: entity,
+					position: entity ? entity.position : position ? toRoBrowserUnits(position) : null,
+					startTick: Date.now(),
+					persistent: isUnit,
+					duration: isUnit ? -1 : undefined
+				});
+				return null;
+			}
+			const fallback = resolved.fallback;
+			if (!resolved.isClientEffect || !effectLists.HasAllocator(effectId)) {
 				return null;
 			}
 			const Params = {
@@ -266,25 +320,74 @@ export function bindRagEffects(EffectManager) {
 		 */
 		spawnEffect(owner, effectId, deltaPos) {
 			const resolved = EffectRegistry.resolve(effectId);
-			const fallback = resolved.fallback || (!resolved.isClientEffect ? resolved.rows : null);
-			if (!registeredEffect(effectId)) {
-				if (resolved.rows && resolved.rows.length > 0 && !resolved.isClientEffect) {
-					const entity = owner && owner.entity ? owner.entity : null;
-					const pos = entity
-						? entity.position
-						: owner && owner.render
-							? toRoBrowserUnits(owner.render.position)
-							: null;
-					if (pos || entity) {
-						EffectManager.spam({
-							effectId,
-							ownerAID: entity ? entity.GID : owner && owner.render ? owner.render.accountId : 0,
-							ownerEntity: entity,
-							position: pos,
-							startTick: Date.now()
-						});
-					}
+			if (resolved.rows && resolved.rows.length > 0 && !resolved.isClientEffect) {
+				if (!MapPreferences.effect) {
+					return null;
 				}
+				const entity = owner && owner.entity ? owner.entity : null;
+				const pos = entity
+					? entity.position
+					: owner && owner.render
+						? toRoBrowserUnits(owner.render.position)
+						: null;
+				if (!pos && !entity) {
+					return null;
+				}
+				const numericId = Number(effectId);
+				const aid = entity ? entity.GID : owner && owner.render ? owner.render.accountId : 0;
+				const init = {
+					effectId: numericId,
+					ownerAID: aid,
+					ownerEntity: entity,
+					position: pos,
+					startTick: Date.now()
+				};
+				const pending = { aid, effectId: numericId, cancelled: false };
+				_pendingTableSpawns.push(pending);
+				queueMicrotask(() => {
+					const idx = _pendingTableSpawns.indexOf(pending);
+					if (idx !== -1) {
+						_pendingTableSpawns.splice(idx, 1);
+					}
+					if (!pending.cancelled && MapPreferences.effect) {
+						EffectManager.spam(init);
+					}
+				});
+				return {
+					state: { colorChannels: [-1, -1, -1, -1] },
+					SendMsg(sender, message, _high, first) {
+						const msg = Number(message);
+						if (msg === AM_SETPOS) {
+							if (SPIRIT_EFFECT_IDS.has(numericId)) {
+								init.spiritNum =
+									first && typeof first.x === 'number' ? Math.trunc(first.x) : Number(first) | 0;
+							} else if (first && typeof first === 'object' && typeof first.x === 'number') {
+								if (first.x === 0 && first.z === 0 && first.y > 0) {
+									const targetEntity = EntityManager.get(Math.trunc(first.y)) || null;
+									if (targetEntity) {
+										init.otherEntity = targetEntity;
+										init.otherAID = targetEntity.GID;
+										init.otherPosition = targetEntity.position;
+										return 0;
+									}
+								}
+								const roPos = toRoBrowserUnits(first);
+								const targetEntity = findEntityAtRoPosition(roPos);
+								init.otherPosition = roPos;
+								init.otherEntity = targetEntity || { position: roPos };
+								if (targetEntity) {
+									init.otherAID = targetEntity.GID;
+								}
+							}
+						} else if (msg === AM_SETCOUNT) {
+							init.hitCount = Number(first) | 0;
+						}
+						return 0;
+					}
+				};
+			}
+			const fallback = resolved.fallback;
+			if (!resolved.isClientEffect || !registeredEffect(effectId)) {
 				return null;
 			}
 			const renderer = RagEffectRenderer.spawn(owner, effectId, deltaPos);
