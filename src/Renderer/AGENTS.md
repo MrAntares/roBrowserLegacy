@@ -26,7 +26,7 @@ Instructions for working on the WebGL renderer, Entity composition system (`src/
 - `FramePacer.js` — Frame pacing and timing management.
 - `MapRenderer.js` — Coordinates map loading and world/ground/water/model/light/sound rendering.
 - `EntityManager.js` — Manages active entities, picking priority, culling, and pending transformations.
-- `EffectManager.js` — Spawns, updates, renders, and cleans up visual effects.
+- `EffectManager.js` — Spawns, updates, renders, and cleans up visual effects via `DB/Effects/EffectRegistry.js` (`spam`, `spamFallback`, `hasEffect`, `isClientEffect`, `SkillUnit`, `getSceneTick`). Supports `ignoreEffectPref: true` for `/aura`- or sphere-gated spawns.
 - `ScreenEffectManager.js` — Full-screen status/blind/post-processing effects.
 - `SignboardManager.js` — World signboards.
 - `Camera.js` — Camera positioning, rotation, zoom, and projection matrices.
@@ -52,6 +52,14 @@ Instructions for working on the WebGL renderer, Entity composition system (`src/
 - **Cast shapes:** the official client's 4th-job cast auras, each drawing class with a pure simulation beside it (`*Sim.js`): `CastCircle` (tinted cast circle), `CastCone` (bubble cones and crowns), `CastRing` (cast-aura ring and its colour-cycling twin), `CastFunnel` (opening rings), `RotateLine` (ribbons spiralling round the caster) and `CasterMarks` (the caster's glow and split images, drawn by `EntityRender`). Rows marked `castLoop` replay until the cast ends (`EffectManager.spamSkillCast` gets the cast time) and `EffectManager.removeCastLoops` stops them on cancel.
 - **Spawners:** `AreaSpawner` (`AREA_SPAWN` rows: while it lives, spams another effect at random points of a square, for ground units such as Cross Rain).
 - **Placement helpers** (used by `SkillEffect` fields in `EffectManager.js`): `ScreenDirection` (where a target is on screen from the caster), `ShuffledGrid`, `SpinSets`, `GroundScatter`, `BezierArcThrow` + `BezierArcThrowSim` (a STR thrown on an arc, `arcThrow` rows).
+- **Client Effect Ports & Registry Bridge (`RagEffect/` + `Sky.js` + `EffectPreload.js`):**
+  - All effect entry points (`EffectManager`, `RagEffectEngine.spawnEffect` / `spawnClientEffect`, `EntityAura`, `Map/Effects.js`, `Sky.js`, `Engine/MapEngine/Skill.js`) resolve IDs through `DB/Effects/EffectRegistry.js` instead of bypassing `ragEffects` mode or curated overrides.
+  - `RagEffectEngine.js` dispatches non-client table rows (`resolved.rows.length > 0 && !resolved.isClientEffect`) via `MapPreferences.effect` checks and `queueMicrotask` + `_pendingTableSpawns` + `setActorEffectHooks` (`HasId`, `AM_DELETE_EFFECT`), omitting `startTick` so `PrepareInit` uses replay-aware `getSceneTick()` (or `EffectManager.getSceneTick()` for `SetDelay`/`SetLifeTime`). Synchronous handles preserve `AM_SETPOS` (`spiritNum` for `[228, 504, 629, 833]` and `otherEntity`/`otherPosition`), `AM_SETCOUNT` (`hitCount`), `AM_SET_DURATION` (`duration` / `castDuration` in `frames * 16`), and `SetLifeTime`/`effectLifetime`/`SetDelay`/`SetRepeat` (preserving `persistent: true`, `duration: -1` for ground units with `skillUnitId !== undefined`).
+  - `EF_BASH3D6` (`885`) launched without `owner.entity` keeps its positional `RAG` renderer (still gated by `MapPreferences.effect`) because its `EffectTable` callback requires `entity.animations`.
+  - When a `RAG` or `CEFFECT` spawn fails before drawing its first frame (`!renderer.effect` / `needCleanUp && !spawned` or pre-`_drewOnce` throw in `RagEffectRenderer.render`), `EffectManager.spamFallback` executes the attached `fallback` rows; `RagEffectEngine.spawnEffect` populates `renderer.params.Init` (`effectId`, `ownerAID`, `ownerEntity`, `position`) so actor-launched fallbacks have valid placement.
+  - `RagEffectRenderer` separates instance `reset()` (`ready = false; needInit = true`) from `free()` (`needCleanUp = true; ready = false`) so WebGL context recovery via `EffectManager.reset` reinitializes live effects without dropping them.
+  - `EntityAura.js` routes `EF_MAXLEVEL` / aura IDs via `EffectRegistry` (`ClientEffectRenderer` or `EffectManager.spam(..., { persistent: true, ignoreEffectPref: true })`), recording only dispatched IDs so toggling `/effect` does not strand missing auras.
+  - `EffectPreload.js` inspects `EffectRegistry.getRenderableRows()` so wrapped `fallback` STR/SPR metadata is preloaded even when `RAG`/`CEFFECT` is active.
 - **Screen & Post-Processing:** `PostProcess.js` and `Effects/Shaders/` (`Blind`, `Bloom`, `CAS`, `Cartoon`, `FXAA`, `GaussianBlur`, `Upsampling`, `VerticalFlip`, `Vibrance`, `RainOverlay.js`, `RainLightning.js`).
 - _Known note:_ `Damage.js` and `Sky.js` contain legacy particle class management TODOs; inspect carefully when modifying.
 
@@ -122,7 +130,7 @@ Preserve these ownership and cleanup paths when changing entity rendering, cachi
 
 1. Create or update the effect module under `src/Renderer/Effects/` (and companion `.vs`/`.fs` GLSL shaders if needed).
 2. Implement static lifecycle hooks (`init(gl)`, `free(gl)`, `beforeRender(gl, modelView, projection, fog, tick)`, `afterRender(gl)`) and instance methods (`init()`, `free()`, `render(gl, tick)`) consistently with neighboring effects.
-3. Register the effect with `EffectManager.js` (and map it in `src/DB/Effects/` if triggered by effect IDs or skills).
+3. Register the effect with `EffectManager.js`, map it in `src/DB/Effects/EffectTable.js`, and check `src/DB/Effects/EffectRegistry.js` (`TABLE_PRIORITY_IDS` or `override: true` if overriding a converted `RAG`/`CEFFECT` ID; use named string keys like `ef_ui_*` for UI-only STR overlays so they do not collide with skill/trap numeric IDs). See [`docs/how-to/renderer-effects.md`](../../docs/how-to/renderer-effects.md).
 4. Minimize per-frame allocations in `render()` — reuse module-scoped typed arrays/matrices and use object pooling for frequently spawned particles.
 5. Ensure `free(gl)` properly releases WebGL buffers/programs/textures.
 6. Add or update unit tests in `tests/renderer/` where applicable.

@@ -113,11 +113,11 @@ Low-level UI building blocks shared by components across versions. These modules
 - **Entry & Auth:** `Intro`, `WinList`, `WinLogin`, `WinLoginOTP`, `CharCreate`, `CharSelect`, `PincodeWindow`.
 - **Character & Status:** `BasicInfo`, `WinStats`, `StatusIcons`, `Sense`.
 - **Items & Storage:** `Inventory`, `Equipment`, `SwitchEquip`, `PlayerViewEquip`, `Storage`, `Bank`, `CashShop`, `CashShopIcon`, `CartItems`, `ChangeCart`, `CartDecoration`, `CardIllustration`, `ItemInfo`, `ItemObtain`, `ItemPreview`, `ItemSelection`, `ItemCompare`.
-- **Crafting & Upgrade:** `Refine`, `RefineWeaponSelection`, `Enchant`, `EnchantGrade`, `ItemReform`, `LaphineSys`, `LaphineUpg`, `MakeArrowSelection`, `MakeItemSelection`, `MakeReadBook`.
+- **Crafting & Upgrade:** `Refine`, `RefineWeaponSelection`, `Enchant` (reads UI-only STR rows using `'ef_ui_enchant_*'` keys via `EffectRegistry.getRenderableRows`), `EnchantGrade` (`'ef_ui_grade_*'`), `ItemReform` (`'ef_ui_grade_success'`), `LaphineSys`, `LaphineUpg`, `MakeArrowSelection`, `MakeItemSelection`, `MakeReadBook`.
 - **Skills & Combat:** `SkillList`, `SkillListMH`, `SkillDescription`, `SkillTargetSelection`, `ShortCut`, `ShortCuts`, `ShortCutOption`.
 - **Communication:** `ChatBox`, `ChatBoxSettings`, `ChatRoom`, `ChatRoomCreate`, `WhisperBox`, `Emoticons`, `Announce`.
 - **NPC, Quests & Commerce:** `NpcBox`, `NpcStore`, `NpcMenu`, `Quest`, `Trade`, `Vending`, `VendingShop`, `VendingReport`, `Mail`, `Rodex`, `RodexIcon`, `Roulette`, `SlotMachine`.
 - **Social & Companions:** `PartyFriends`, `Guild`, `Clan`, `EntityRoom`, `HomunInformations`, `MercenaryInformations`, `PetInformations`, `PetEvolution`.
 - **Navigation:** `MiniMap`, `WorldMap`, `Navigation` (Navi map routing, map path worker, route state), `NavigationRouteState.js` (module-scoped route snapshot shared with WorldMap), `PathFindingWorker.js` (same-map walk and portal paths), `MapPathFinder.js` (map-level route graph), `WorldMapMonsterTooltip.js` (monster detail and level badges), `WorldMapServiceOverlay.js` (Kafra and airship overlays), `PrivateAirship` (payment window for the Navigation window's airship Move button), `MapName`.
 - **System, Settings & Overlays:** `GraphicsOption`, `SoundOption`, `FPS`, `Escape`, `Error`, `WinPopup`, `WinPrompt`, `Captcha`, `CheckAttendance`, `Reputation`, `PvPCount`, `PvPTimer`, `PCGoldTimer`, `ContextMenu`, `EntitySignboard`, `JoystickUI`, `MobileUI`.
-- **Asset Viewers:** `GrfViewer`, `ModelViewer`, `StrViewer`, `EffectViewer`, `GrannyModelViewer`.
+- **Asset Viewers:** `GrfViewer`, `ModelViewer`, `StrViewer`, `EffectViewer` (enumerates static, `RAG`, `CEFFECT`, GRF `ez2str`/`ez2str-id`, and `hat` entries via `EffectRegistry.listEntries`), `GrannyModelViewer`.
