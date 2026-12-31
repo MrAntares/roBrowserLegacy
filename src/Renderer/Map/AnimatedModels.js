@@ -1092,7 +1092,7 @@ export function animationElapsed(model, tick, setup) {
 function updateModelBuffer(gl, model, tick, force) {
 	const frameDuration = 1000 / (model.fps / (GraphicsSettings.performanceMode ? 2 : 1.14));
 	const currentAnimFrame = Math.floor(tick / frameDuration);
-	if (!force && model.lastAnimFrame === currentAnimFrame && !model.staticModel) {
+	if (!force && model.lastAnimFrame === currentAnimFrame && (!model.staticModel || model.uvPlans.length > 0)) {
 		return;
 	}
 	const elapsed = animationElapsed(model, tick, force);
