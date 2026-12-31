@@ -30,6 +30,40 @@ import Camera from 'Renderer/Camera.js';
 import BattleMode from 'Controls/BattleMode.js';
 import ProcessCommand from 'Controls/ProcessCommand.js';
 import StatusIcons from 'UI/Components/StatusIcons/StatusIcons.js';
+import ShortCut from 'UI/Components/ShortCut/ShortCut.js';
+import arrowLeftIcon from './assets/arrow-left.png';
+import arrowRightIcon from './assets/arrow-right.png';
+import attackIcon from './assets/attack.png';
+import chatIcon from './assets/chat.png';
+import doubleRingIcon from './assets/double-ring.png';
+import followIcon from './assets/follow.png';
+import hotkeyIcon from './assets/hotkey.png';
+import pickupIcon from './assets/pickup.png';
+import ringIcon from './assets/ring.png';
+import settingsIcon from './assets/settings.png';
+import sitIcon from './assets/sit.png';
+import switchIcon from './assets/switch.png';
+import targetIcon from './assets/target.png';
+import toggleOffIcon from './assets/toggle-off.png';
+import toggleOnIcon from './assets/toggle-on.png';
+
+const ICONS = {
+	'arrow-left': arrowLeftIcon,
+	'arrow-right': arrowRightIcon,
+	attack: attackIcon,
+	chat: chatIcon,
+	'double-ring': doubleRingIcon,
+	follow: followIcon,
+	hotkey: hotkeyIcon,
+	pickup: pickupIcon,
+	ring: ringIcon,
+	settings: settingsIcon,
+	sit: sitIcon,
+	switch: switchIcon,
+	target: targetIcon,
+	'toggle-off': toggleOffIcon,
+	'toggle-on': toggleOnIcon
+};
 
 const vec2 = glMatrix.vec2;
 const mat2 = glMatrix.mat2;
@@ -236,7 +270,12 @@ function buildGuide(root) {
 
 			const icon = document.createElement('span');
 			icon.className = 'guideIcon';
-			icon.textContent = button ? button.textContent.trim() : entry.icon;
+			const buttonImg = button ? button.querySelector('img') : null;
+			if (buttonImg) {
+				icon.appendChild(buttonImg.cloneNode(true));
+			} else {
+				icon.textContent = button ? button.textContent.trim() : entry.icon;
+			}
 
 			const text = document.createElement('div');
 			text.className = 'guideText';
@@ -502,10 +541,31 @@ function bindButton(root, selector, handler) {
 }
 
 /**
+ * Populate icon images and ring background CSS variables inside the shadow root
+ *
+ * @param {ShadowRoot} root
+ */
+function applyIcons(root) {
+	const iconStyle = document.createElement('style');
+	iconStyle.textContent =
+		`#MobileUI {` + `--icon-ring: url(${ringIcon});` + `--icon-double-ring: url(${doubleRingIcon});` + `}`;
+	root.appendChild(iconStyle);
+
+	root.querySelectorAll('img[data-icon]').forEach(img => {
+		const src = ICONS[img.dataset.icon];
+		if (src) {
+			img.src = src;
+		}
+	});
+}
+
+/**
  * Initialize UI
  */
 MobileUI.init = function init() {
 	const root = MobileUI.getRoot();
+
+	applyIcons(root);
 
 	bindButton(root, '#toggleUIButton', e => {
 		toggleButtons();
@@ -616,25 +676,47 @@ MobileUI.init = function init() {
 		stopPropagation(e);
 	});
 
-	// Press effect for .buttons and .FButton
-	root.querySelectorAll('.buttons').forEach(btn => {
-		btn.addEventListener('mousedown', e => e.target.classList.add('pressed'));
-		btn.addEventListener('touchstart', e => e.target.classList.add('pressed'));
-		btn.addEventListener('mouseup', e => e.target.classList.remove('pressed'));
-		btn.addEventListener('touchend', e => e.target.classList.remove('pressed'));
-	});
+	// Press effect for all buttons (capture phase so bindButton's stopImmediatePropagation never blocks it)
+	root.querySelectorAll('button').forEach(btn => {
+		let releaseTimer = null;
+		let pressedAt = 0;
 
-	root.querySelectorAll('.FButton').forEach(btn => {
-		btn.addEventListener('mousedown', e => e.target.classList.add('pressed'));
-		btn.addEventListener('touchstart', e => e.target.classList.add('pressed'));
-		btn.addEventListener('mouseup', e => e.target.classList.remove('pressed'));
-		btn.addEventListener('touchend', e => e.target.classList.remove('pressed'));
+		const press = () => {
+			if (releaseTimer !== null) {
+				clearTimeout(releaseTimer);
+				releaseTimer = null;
+			}
+			pressedAt = Date.now();
+			btn.classList.add('pressed');
+		};
+
+		const release = () => {
+			const elapsed = Date.now() - pressedAt;
+			const remaining = Math.max(0, 150 - elapsed);
+			if (remaining === 0) {
+				btn.classList.remove('pressed');
+			} else if (releaseTimer === null) {
+				releaseTimer = setTimeout(() => {
+					releaseTimer = null;
+					btn.classList.remove('pressed');
+				}, remaining);
+			}
+		};
+
+		btn.addEventListener('mousedown', press, { capture: true });
+		btn.addEventListener('touchstart', press, { capture: true, passive: true });
+		btn.addEventListener('mouseup', release, { capture: true });
+		btn.addEventListener('mouseleave', release, { capture: true });
+		btn.addEventListener('touchend', release, { capture: true });
+		btn.addEventListener('touchcancel', release, { capture: true });
 	});
 
 	// Initialize the joystick - MicromeX
 	setupJoystick();
 	// Initialize the NPC Talk Button - MicromeX
 	setupTalkToNpcButton();
+	// Sync hotkey button icons with ShortCut slots
+	setupShortcutSync(root);
 
 	setupGuide(root);
 	applyTexts();
@@ -778,6 +860,11 @@ function toggleButtons() {
 
 		showButtons = true;
 	}
+
+	const toggleImg = root.querySelector('#toggleUIButton img');
+	if (toggleImg) {
+		toggleImg.src = showButtons ? ICONS['toggle-on'] : ICONS['toggle-off'];
+	}
 }
 
 /**
@@ -845,6 +932,10 @@ function toggleStatus() {
 
 	host.style.display = show ? '' : 'none';
 	button.classList.toggle('active', show);
+	const img = button.querySelector('img');
+	if (img) {
+		img.src = show ? ICONS['arrow-right'] : ICONS['arrow-left'];
+	}
 }
 
 /**
@@ -1367,6 +1458,124 @@ function isFreeCell(x, y) {
 	});
 
 	return free;
+}
+
+const HOTKEY_BUTTONS = [
+	'#f1Button',
+	'#f2Button',
+	'#f3Button',
+	'#f4Button',
+	'#f5Button',
+	'#f6Button',
+	'#f7Button',
+	'#f8Button',
+	'#f9Button',
+	'#n1Button',
+	'#n2Button',
+	'#n3Button',
+	'#n4Button',
+	'#n5Button',
+	'#n6Button',
+	'#n7Button',
+	'#n8Button',
+	'#n9Button',
+	'#qButton',
+	'#wButton',
+	'#eButton',
+	'#rButton',
+	'#tButton',
+	'#yButton',
+	'#uButton',
+	'#iButton',
+	'#oButton',
+	'#aButton',
+	'#sButton',
+	'#dButton',
+	'#fButton',
+	'#gButton',
+	'#hButton',
+	'#jButton',
+	'#kButton',
+	'#lButton'
+];
+
+/**
+ * Sync a single MobileUI hotkey button with its corresponding ShortCut slot icon
+ *
+ * @param {ShadowRoot} mobileRoot
+ * @param {ShadowRoot} shortcutRoot
+ * @param {number} index
+ */
+function syncShortcutSlot(mobileRoot, shortcutRoot, index) {
+	const selector = HOTKEY_BUTTONS[index];
+	if (!selector) {
+		return;
+	}
+
+	const btn = mobileRoot.querySelector(selector);
+	if (!btn) {
+		return;
+	}
+
+	const slotImg = shortcutRoot.querySelector(`.container[data-index="${index}"] .img`);
+	const bg = slotImg ? slotImg.style.backgroundImage : '';
+
+	let iconEl = btn.querySelector('.hotkey-slot-icon');
+	if (bg) {
+		if (!iconEl) {
+			iconEl = document.createElement('span');
+			iconEl.className = 'hotkey-slot-icon';
+			btn.appendChild(iconEl);
+		}
+		iconEl.style.backgroundImage = bg;
+		btn.classList.add('has-slot-icon');
+	} else {
+		if (iconEl) {
+			iconEl.remove();
+		}
+		btn.classList.remove('has-slot-icon');
+	}
+}
+
+/**
+ * Observe ShortCut slots and mirror their item/skill icons onto MobileUI hotkey buttons
+ *
+ * @param {ShadowRoot} mobileRoot
+ */
+function setupShortcutSync(mobileRoot) {
+	const shortcutRoot = ShortCut.getRoot();
+	if (!shortcutRoot) {
+		return;
+	}
+
+	for (let i = 0; i < HOTKEY_BUTTONS.length; i++) {
+		syncShortcutSlot(mobileRoot, shortcutRoot, i);
+	}
+
+	const observer = new MutationObserver(mutations => {
+		const updated = new Set();
+		mutations.forEach(mutation => {
+			const container =
+				mutation.target instanceof Element ? mutation.target.closest('.container[data-index]') : null;
+			if (container) {
+				const idx = parseInt(container.getAttribute('data-index'), 10);
+				if (!Number.isNaN(idx)) {
+					updated.add(idx);
+				}
+			}
+		});
+
+		if (updated.size > 0) {
+			updated.forEach(idx => syncShortcutSlot(mobileRoot, shortcutRoot, idx));
+		}
+	});
+
+	observer.observe(shortcutRoot, {
+		childList: true,
+		subtree: true,
+		attributes: true,
+		attributeFilter: ['style']
+	});
 }
 
 /**
