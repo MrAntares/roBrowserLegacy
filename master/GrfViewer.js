@@ -176036,6 +176036,12 @@ var init_PacketStructure = __esmMin((() => {
 		this.unknown = fp.readUShort();
 	};
 	PACKET.ZC.ACK_CLOSE_BANKING.size = 4;
+	PACKET.ZC.C_MARKERINFO = function PACKET_ZC_C_MARKERINFO(fp, end) {
+		this.AID = fp.readULong();
+		this.xPos = fp.readShort();
+		this.yPos = fp.readShort();
+	};
+	PACKET.ZC.C_MARKERINFO.size = 10;
 	PACKET.ZC.SKILL_ENTRY5 = function PACKET_ZC_SKILL_ENTRY5(fp, end) {
 		this.AID = fp.readULong();
 		this.creatorAID = fp.readULong();
@@ -178455,6 +178461,11 @@ var init_PacketStructure = __esmMin((() => {
 		})(this.count);
 	};
 	PACKET.ZC.ADD_QUEST3.size = 155;
+	PACKET.ZC.REMOVE_EFFECT = function PACKET_ZC_REMOVE_EFFECT(fp, end) {
+		this.AID = fp.readULong();
+		this.effectID = fp.readLong();
+	};
+	PACKET.ZC.REMOVE_EFFECT.size = 10;
 	PACKET.CZ.NPC_BARTER_MARKET_PURCHASE = function PACKET_CZ_NPC_BARTER_MARKET_PURCHASE() {
 		this.itemList = [];
 	};
@@ -213834,6 +213845,7 @@ var init_PacketRegister = __esmMin((() => {
 		2487: PACKET.ZC.ACK_OPEN_BANKING,
 		2488: PACKET.CZ.REQ_BANK_CLOSE,
 		2489: PACKET.ZC.ACK_CLOSE_BANKING,
+		2497: PACKET.ZC.C_MARKERINFO,
 		2506: PACKET.ZC.SKILL_ENTRY5,
 		2507: PACKET.ZC.USE_SKILL2,
 		2517: PACKET.ZC.NPC_MARKET_OPEN,
@@ -214012,6 +214024,7 @@ var init_PacketRegister = __esmMin((() => {
 		2826: PACKET.ZC.SPLIT_SEND_ITEMLIST_EQUIP,
 		2827: PACKET.ZC.SPLIT_SEND_ITEMLIST_RESULT,
 		2828: PACKET.ZC.ADD_QUEST3,
+		2829: PACKET.ZC.REMOVE_EFFECT,
 		2831: PACKET.CZ.NPC_BARTER_MARKET_PURCHASE,
 		2834: PACKET.CZ.NPC_BARTER_MARKET_CLOSE,
 		2836: PACKET.CZ.REQ_OPEN_MSGBOX_EXTEND_BODYITEM_SIZE,
@@ -487325,6 +487338,53 @@ function updateWarlockSpheres(entity) {
 	}
 }
 /**
+* Update a monster's or NPC's option and status effects
+*
+* @param {object} pkt - PACKET.ZC.NPC_SHOWEFST_UPDATE
+*/
+function onEntityShowEfstUpdate(pkt) {
+	const entity = EntityManager.get(pkt.AID);
+	if (!entity) return;
+	onEntityOptionChange({
+		AID: pkt.AID,
+		bodyState: entity.bodyState,
+		healthState: entity.healthState,
+		effectState: pkt.effectState,
+		isPKModeON: entity.isPKModeON
+	});
+	entity.virtue = pkt.showEFST;
+	entity.clevel = pkt.clevel;
+}
+/**
+* Wedding effect on an entity
+*
+* @param {object} pkt - PACKET.ZC.CONGRATULATION
+*/
+function onCongratulation(pkt) {
+	if (pkt.AID && EntityManager.get(pkt.AID)) EffectManager.spam({
+		effectId: EffectConst_default.EF_COLORPAPER,
+		ownerAID: pkt.AID
+	});
+}
+/**
+* A script removed an effect from an entity (removespecialeffect)
+*
+* @param {object} pkt - PACKET.ZC.REMOVE_EFFECT
+*/
+function onRemoveEffect(pkt) {
+	EffectManager.remove(null, pkt.AID, [pkt.effectID]);
+}
+/**
+* Crimson Marker: show the marked target on the caster's mini map, or remove it (-1, -1)
+*
+* @param {object} pkt - PACKET.ZC.C_MARKERINFO
+*/
+function onCrimsonMarker(pkt) {
+	const key = "crimson_marker_" + pkt.AID;
+	if (pkt.xPos < 0 || pkt.yPos < 0) Controller$5.removeNpcMark(key);
+	else Controller$5.addNpcMark(key, pkt.xPos, pkt.yPos, 0xff0000, 1e400);
+}
+/**
 * Update player option
 *
 * @param {object} pkt - PACKET.ZC.STATE_CHANGE
@@ -487684,6 +487744,10 @@ function EntityEngine() {
 	Network.hookPacket(PACKET.ZC.USESKILL_ACK3, onEntityCastSkill);
 	Network.hookPacket(PACKET.ZC.STATE_CHANGE, onEntityOptionChange);
 	Network.hookPacket(PACKET.ZC.STATE_CHANGE3, onEntityOptionChange);
+	Network.hookPacket(PACKET.ZC.NPC_SHOWEFST_UPDATE, onEntityShowEfstUpdate);
+	Network.hookPacket(PACKET.ZC.CONGRATULATION, onCongratulation);
+	Network.hookPacket(PACKET.ZC.REMOVE_EFFECT, onRemoveEffect);
+	Network.hookPacket(PACKET.ZC.C_MARKERINFO, onCrimsonMarker);
 	Network.hookPacket(PACKET.ZC.MSG_STATE_CHANGE, onEntityStatusChange);
 	Network.hookPacket(PACKET.ZC.MSG_STATE_CHANGE2, onEntityStatusChange);
 	Network.hookPacket(PACKET.ZC.MSG_STATE_CHANGE3, onEntityStatusChange);
