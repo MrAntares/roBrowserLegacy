@@ -17422,18 +17422,6 @@ const EffectTable = {
 		}
 	],
 
-	1240: [
-		{
-			//EF_DIGITAL_SPACE - Hat effect example (SPR)
-			type: 'SPR',
-			file: 'digital_space/digital_space',
-			texturePath: 'digital_space/',
-			attachedEntity: true,
-			repeat: true,
-			renderBeforeEntities: true
-		}
-	],
-
 	// Jack Frost Nova cast, with 1449: the client plays new_jackfrost_cast.str for the cast time
 	1446: [
 		{
@@ -17861,6 +17849,18 @@ const EffectTable = {
 					Params
 				);
 			}
+		}
+	],
+
+	2485: [
+		{
+			// Hat effect example (SPR)
+			type: 'SPR',
+			file: 'digital_space/digital_space',
+			texturePath: 'digital_space/',
+			attachedEntity: true,
+			repeat: true,
+			renderBeforeEntities: true
 		}
 	],
 
