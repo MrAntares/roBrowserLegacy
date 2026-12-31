@@ -488,11 +488,11 @@ function onParameterChange(pkt) {
 			break;
 
 		case StatusProperty.MAX_MATTPOWER:
-			WinStats.update('matak', amount);
+			WinStats.update('matak2', amount);
 			break;
 
 		case StatusProperty.MIN_MATTPOWER:
-			WinStats.update('matak2', amount);
+			WinStats.update('matak', amount);
 			break;
 
 		case StatusProperty.ITEMDEFPOWER:
