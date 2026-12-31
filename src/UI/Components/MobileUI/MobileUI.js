@@ -1534,7 +1534,8 @@ function syncShortcutButton(mobileRoot, shortcutRoot, selector, keyCode) {
 	}
 
 	const slotIndex = getBoundShortcutSlot(keyCode);
-	const slotImg = slotIndex !== null ? shortcutRoot.querySelector(`.container[data-index="${slotIndex}"] .img`) : null;
+	const slotImg =
+		slotIndex !== null ? shortcutRoot.querySelector(`.container[data-index="${slotIndex}"] .img`) : null;
 	const bg = slotImg ? slotImg.style.backgroundImage : '';
 
 	let iconEl = btn.querySelector('.hotkey-slot-icon');
