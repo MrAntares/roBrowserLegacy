@@ -651,6 +651,20 @@ export function createEquipment({
 		return item;
 	};
 
+	/**
+	 * @param {number} location - equip location mask
+	 * @return {object|null} the equipped item covering it
+	 */
+	Component.getItemByLocation = function getItemByLocation(location) {
+		for (const key in _list) {
+			const equipMask = switchEquip ? _list[key].location : _list[key].equipped;
+			if (equipMask & location) {
+				return _list[key];
+			}
+		}
+		return null;
+	};
+
 	Component.onLevelUp = function onLevelUp() {
 		if (UIVersionManager.getEquipmentVersion() > 0 && _btnLevelUp) {
 			document.body.appendChild(_btnLevelUp);
