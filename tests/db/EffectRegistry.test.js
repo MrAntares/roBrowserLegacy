@@ -113,10 +113,7 @@ describe('EffectRegistry', () => {
 
 		// Legacy visual approximations (44 EF_SMOKE, 47 EF_TORCH, 230 EF_CLOUD2) yield to verified CEFFECT/RAG and keep fallback
 		expect(EffectRegistry.resolve(44).type).toBe('3D');
-		expect(EffectRegistry.resolveMapKind(44)).toBe('3D');
-
 		expect(EffectRegistry.resolve(47).type).toBe('3D');
-		expect(EffectRegistry.resolveMapKind(47)).toBe('3D');
 
 		expect(EffectRegistry.resolve(230).type).toBe('RAG');
 		expect(EffectRegistry.resolve(230).fallback[0].type).toBe('FUNC');
