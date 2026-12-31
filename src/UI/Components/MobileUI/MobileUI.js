@@ -1623,7 +1623,7 @@ function setupShortcutSync(mobileRoot) {
 
 	window.addEventListener('keydown', syncOnModifierChange);
 	window.addEventListener('keyup', syncOnModifierChange);
-	window.addEventListener('blur', syncOnModifierChange);
+	window.addEventListener('focus', syncOnModifierChange);
 }
 
 /**
