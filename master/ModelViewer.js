@@ -174630,13 +174630,13 @@ var init_PacketStructure = __esmMin((() => {
 	};
 	PACKET.ZC.CART_EQUIPMENT_ITEMLIST2.size = -1;
 	PACKET.ZC.CASH_TIME_COUNTER = function PACKET_ZC_CASH_TIME_COUNTER(fp, end) {
-		this.ITID = fp.readUShort();
+		this.ITID = PacketVerManager_default.value >= 20181121 ? fp.readULong() : fp.readUShort();
 		this.RemainSecond = fp.readULong();
 	};
 	PACKET.ZC.CASH_TIME_COUNTER.size = 8;
 	PACKET.ZC.CASH_ITEM_DELETE = function PACKET_ZC_CASH_ITEM_DELETE(fp, end) {
 		this.index = fp.readShort();
-		this.ITID = fp.readUShort();
+		this.ITID = PacketVerManager_default.value >= 20181121 ? fp.readULong() : fp.readUShort();
 	};
 	PACKET.ZC.CASH_ITEM_DELETE.size = 6;
 	PACKET.ZC.ITEM_PICKUP_ACK2 = function PACKET_ZC_ITEM_PICKUP_ACK2(fp, end) {
@@ -174881,15 +174881,15 @@ var init_PacketStructure = __esmMin((() => {
 	PACKET.ZC.ACTIVE_QUEST.size = 7;
 	PACKET.ZC.ITEM_PICKUP_PARTY = function PACKET_ZC_ITEM_PICKUP_PARTY(fp, end) {
 		this.accountID = fp.readULong();
-		this.ITID = fp.readUShort();
+		this.ITID = PacketVerManager_default.value >= 20181121 ? fp.readULong() : fp.readUShort();
 		this.IsIdentified = fp.readUChar();
 		this.IsDamaged = fp.readUChar();
 		this.RefiningLevel = fp.readUChar();
 		this.slot = {};
-		this.slot.card1 = fp.readUShort();
-		this.slot.card2 = fp.readUShort();
-		this.slot.card3 = fp.readUShort();
-		this.slot.card4 = fp.readUShort();
+		this.slot.card1 = PacketVerManager_default.value >= 20181121 ? fp.readULong() : fp.readUShort();
+		this.slot.card2 = PacketVerManager_default.value >= 20181121 ? fp.readULong() : fp.readUShort();
+		this.slot.card3 = PacketVerManager_default.value >= 20181121 ? fp.readULong() : fp.readUShort();
+		this.slot.card4 = PacketVerManager_default.value >= 20181121 ? fp.readULong() : fp.readUShort();
 		this.location = fp.readUShort();
 		this.type = fp.readUChar();
 	};
@@ -175743,6 +175743,19 @@ var init_PacketStructure = __esmMin((() => {
 		this.NewMasterAID = fp.readULong();
 	};
 	PACKET.ZC.CHANGE_GROUP_MASTER.size = 10;
+	PACKET.ZC.BROADCASTING_SPECIAL_ITEM_OBTAIN = function PACKET_ZC_BROADCASTING_SPECIAL_ITEM_OBTAIN(fp, end) {
+		this.type = fp.readUChar();
+		this.ITID = PacketVerManager_default.value >= 20181121 ? fp.readULong() : fp.readUShort();
+		this.Name = fp.readString(fp.readChar());
+		this.boxITID = 0;
+		this.monsterName = "";
+		if (fp.tell() < end) {
+			const len = fp.readChar();
+			if (this.type === 0) this.boxITID = len === 4 ? fp.readULong() : fp.readUShort();
+			else this.monsterName = fp.readString(len);
+		}
+	};
+	PACKET.ZC.BROADCASTING_SPECIAL_ITEM_OBTAIN.size = -1;
 	PACKET.ZC.PLAY_NPC_BGM = function PACKET_ZC_PLAY_NPC_BGM(fp, end) {
 		this.Bgm = fp.readBinaryString(NAME_LENGTH);
 	};
@@ -180585,6 +180598,29 @@ var init_PacketStructure = __esmMin((() => {
 		this.ITID = fp.readLong();
 	};
 	PACKET.ZC.OPEN_REFORM_UI.size = 6;
+	PACKET.ZC.ACK_TAKEOFF_EQUIP_ALL = function PACKET_ZC_ACK_TAKEOFF_EQUIP_ALL(fp, end) {
+		this.result = fp.readUChar();
+	};
+	PACKET.ZC.ACK_TAKEOFF_EQUIP_ALL.size = 3;
+	PACKET.ZC.BROADCASTING_SPECIAL_ITEM_OBTAIN2 = function PACKET_ZC_BROADCASTING_SPECIAL_ITEM_OBTAIN2(fp, end) {
+		this.type = fp.readUChar();
+		this.ITID = fp.readULong();
+		this.Name = fp.readString(fp.readChar());
+		this.boxITID = 0;
+		this.monsterName = "";
+		this.refineLevel = 0;
+		if (fp.tell() < end) {
+			const len = fp.readChar();
+			if (this.type === 0) {
+				this.boxITID = len === 4 ? fp.readULong() : fp.readUShort();
+				if (fp.tell() < end) {
+					const refineLen = fp.readChar();
+					this.refineLevel = refineLen === 4 ? fp.readULong() : fp.readUChar();
+				}
+			} else this.monsterName = fp.readString(len);
+		}
+	};
+	PACKET.ZC.BROADCASTING_SPECIAL_ITEM_OBTAIN2.size = -1;
 	PACKET.CZ.CLOSE_REFORM_UI = function PACKET_CZ_CLOSE_REFORM_UI() {};
 	PACKET.CZ.CLOSE_REFORM_UI.prototype.build = function() {
 		const pkt_buf = new BinaryWriter(2);
@@ -214975,6 +215011,7 @@ var init_PacketRegister = __esmMin((() => {
 		2042: PACKET.ZC.DELETE_ITEM_FROM_BODY,
 		2043: PACKET.ZC.USESKILL_ACK2,
 		2044: PACKET.ZC.CHANGE_GROUP_MASTER,
+		2045: PACKET.ZC.BROADCASTING_SPECIAL_ITEM_OBTAIN,
 		2046: PACKET.ZC.PLAY_NPC_BGM,
 		2047: PACKET.ZC.DEFINE_CHECK,
 		2048: PACKET.ZC.PC_PURCHASE_ITEMLIST_FROMMC2,
@@ -215426,6 +215463,8 @@ var init_PacketRegister = __esmMin((() => {
 		2941: PACKET.ZC.MEMBERMGR_INFO3,
 		2927: PACKET.HC.ACCEPT_MAKECHAR,
 		2957: PACKET.ZC.REPUTE_INFO,
+		2990: PACKET.ZC.ACK_TAKEOFF_EQUIP_ALL,
+		3002: PACKET.ZC.BROADCASTING_SPECIAL_ITEM_OBTAIN2,
 		2958: PACKET.ZC_REPUTE_OPEN,
 		2959: PACKET.ZC.OPEN_REFORM_UI,
 		2960: PACKET.CZ.CLOSE_REFORM_UI,
@@ -236271,6 +236310,13 @@ function createPartyFriends(config) {
 		});
 		if (!_preferences.show) this._host.style.display = "none";
 		if (renewalParty) for (let i = 0; i < _party.length; i++) restoreDetachedMember(_party[i]);
+	};
+	/**
+	* @param {number} AID
+	* @return {object|null} the party member
+	*/
+	Component.getPartyMember = function getPartyMember(AID) {
+		return _party.find((member) => member.AID === AID) || null;
 	};
 	/**
 	* Clean up UI
@@ -270503,6 +270549,14 @@ function createEquipment({ name, htmlText, cssText, entityRender = true, enchant
 		delete _list[index];
 		return item;
 	};
+	/**
+	* @param {number} location - equip location mask
+	* @return {object|null} the equipped item covering it
+	*/
+	Component.getItemByLocation = function getItemByLocation(location) {
+		for (const key in _list) if (_list[key].equipped & location) return _list[key];
+		return null;
+	};
 	Component.onLevelUp = function onLevelUp() {
 		if (UIVersionManager.getEquipmentVersion() > 0 && _btnLevelUp) document.body.appendChild(_btnLevelUp);
 	};
@@ -275094,6 +275148,26 @@ function onPartyCreate(pkt) {
 	}
 }
 /**
+* A party member picked up an item
+*
+* @param {object} pkt - PACKET.ZC.ITEM_PICKUP_PARTY | PACKET.ZC.ITEM_PICKUP_PARTY2
+*/
+function onPartyMemberPickup(pkt) {
+	const AID = pkt.AID ?? pkt.accountID;
+	if (AID === SessionStorage_default.AID) return;
+	const member = controller.getPartyMember(AID);
+	if (!member) return;
+	const item = DB.getItemName({
+		ITID: pkt.ITID,
+		IsIdentified: pkt.IsIdentified,
+		RefiningLevel: pkt.RefiningLevel,
+		enchantgrade: pkt.grade,
+		slot: pkt.slot
+	});
+	const text = DB.getMessage(1276).replace("%s", member.characterName).replace("%s", item);
+	ChatBox_default.addText(text, ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PARTY_ITEM, "#00FFFF");
+}
+/**
 * Receive dead/alive status update for a party member
 *
 * @param {object} pkt - PACKET.ZC.GROUP_ISALIVE
@@ -275407,6 +275481,8 @@ var init_Group = __esmMin((() => {
 			Network.hookPacket(PACKET.ZC.PARTY_REQ_MASTER_TO_JOIN, onAgencyJoinRequest);
 			Network.hookPacket(PACKET.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER, onAgencyJoinResult);
 			Network.hookPacket(PACKET.ZC.GROUP_ISALIVE, onPartyIsAlive);
+			Network.hookPacket(PACKET.ZC.ITEM_PICKUP_PARTY, onPartyMemberPickup);
+			Network.hookPacket(PACKET.ZC.ITEM_PICKUP_PARTY2, onPartyMemberPickup);
 			Network.hookPacket(PACKET.ZC.NOTIFY_MEMBERINFO_TO_GROUPM, onMemberInfoUpdate);
 			const PartyUI = controller;
 			PartyUI.onExpelMember = GroupEngine.onRequestExpel;
@@ -449303,7 +449379,7 @@ function unescapeSimpleString(text) {
 * @param {Array} args
 * @return {string}
 */
-function formatMessage$1(format, ...args) {
+function formatMessage$2(format, ...args) {
 	let next = 0;
 	return String(format).replace(/\{(\d*)(?::0?(\d+))?\}/g, (match, index, width) => {
 		const value = args[index === "" ? next++ : Number(index)];
@@ -449445,7 +449521,7 @@ function luaFunctions(tables) {
 		c_InsertPackInfo(pack, title, saleType, price, dateType, start, end, useType, period, limited) {
 			const packId = luaInt$1(pack);
 			const fail = (key) => {
-				console.error("[CashEmotion] " + formatMessage$1(mgr.getString(key) || key + " {}", packId));
+				console.error("[CashEmotion] " + formatMessage$2(mgr.getString(key) || key + " {}", packId));
 				return 1;
 			};
 			const sale = luaInt$1(saleType);
@@ -479194,6 +479270,23 @@ function onGlobalAnnounce(pkt) {
 	Announce_default.set(pkt.msg, color);
 }
 /**
+* Someone obtained a rare item: from a box, a monster or an NPC
+*
+* @param {object} pkt - PACKET.ZC.BROADCASTING_SPECIAL_ITEM_OBTAIN
+*/
+function onSpecialItemObtain(pkt) {
+	const item = DB.getItemInfo(pkt.ITID).identifiedDisplayName;
+	let text;
+	if (pkt.type === 2) text = DB.getMessage(1868).replace("%s", pkt.Name).replace("%s", item);
+	else {
+		const source = pkt.type === 0 ? DB.getItemInfo(pkt.boxITID).identifiedDisplayName : pkt.monsterName;
+		text = DB.getMessage(1628).replace("%s", pkt.Name).replace("%s", source).replace("%s", item);
+	}
+	ChatBox_default.addText(text, ChatBox_default.TYPE.ANNOUNCE, ChatBox_default.FILTER.PUBLIC_CHAT, "#FFFF00");
+	Announce_default.append();
+	Announce_default.set(text, "#FFB062");
+}
+/**
 * Receive player count in server
 * @param {object} pkt - PACKET.ZC.USER_COUNT
 */
@@ -479388,6 +479481,8 @@ function MainEngine$11() {
 	Network.hookPacket(PACKET.ZC.STATUS_CHANGE_ACK, onStatusParameterUpdateAnswer);
 	Network.hookPacket(PACKET.ZC.ATTACK_RANGE, onAttackRangeUpdate);
 	Network.hookPacket(PACKET.ZC.BROADCAST, onGlobalAnnounce);
+	Network.hookPacket(PACKET.ZC.BROADCASTING_SPECIAL_ITEM_OBTAIN, onSpecialItemObtain);
+	Network.hookPacket(PACKET.ZC.BROADCASTING_SPECIAL_ITEM_OBTAIN2, onSpecialItemObtain);
 	Network.hookPacket(PACKET.ZC.BROADCAST2, onGlobalAnnounce);
 	Network.hookPacket(PACKET.ZC.USER_COUNT, onPlayerCountAnswer);
 	Network.hookPacket(PACKET.ZC.NOTIFY_PLAYERCHAT, onPlayerMessage);
@@ -491669,6 +491764,80 @@ function onItemCompositionResult(pkt) {
 	}
 }
 /**
+* Fill a msgstringtable line's %s/%d markers in order
+*
+* @param {number} id - msgstringtable line
+* @param {...(string|number)} values
+* @return {string}
+*/
+function formatMessage$1(id, ...values) {
+	return values.reduce((text, value) => text.replace(/%[dsiu]/, value), DB.getMessage(id));
+}
+/**
+* @param {number} ITID
+* @return {string} the item's identified name
+*/
+function getItemName(ITID) {
+	return DB.getItemInfo(ITID).identifiedDisplayName;
+}
+/**
+* Time left on a rental item
+*
+* @param {object} pkt - PACKET.ZC.CASH_TIME_COUNTER
+*/
+function onRentalTimeLeft(pkt) {
+	const name = getItemName(pkt.ITID);
+	const minutes = Math.floor(pkt.RemainSecond / 60);
+	const text = minutes ? formatMessage$1(1256, name, minutes) : formatMessage$1(1270, name, pkt.RemainSecond);
+	ChatBox_default.addText(text.trim(), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.ITEM, "#FFFF00");
+	if (minutes === 1) ChatBox_default.addText(formatMessage$1(1257, name).trim(), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.ITEM, "#FFFF00");
+}
+/**
+* A rental item expired. At login the server sends no removal packet with it.
+*
+* @param {object} pkt - PACKET.ZC.CASH_ITEM_DELETE
+*/
+function onRentalExpired(pkt) {
+	const item = InventoryController.getItemByIndex(pkt.index);
+	if (item) InventoryController.removeItem(pkt.index, item.count || 1);
+	ChatBox_default.addText(formatMessage$1(1258, getItemName(pkt.ITID)).trim(), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.ITEM, "#FFFF00");
+}
+/**
+* Someone's equipment was damaged (Divest, Acid Terror, ...)
+*
+* @param {object} pkt - PACKET.ZC.EQUIPITEM_DAMAGED
+*/
+function onEquipmentDamaged(pkt) {
+	let text = null;
+	if (pkt.accountID === SessionStorage_default.Entity.GID) {
+		const item = EquipmentController.getItemByLocation(pkt.wearLocation);
+		if (item) text = formatMessage$1(1300, DB.getItemName(item));
+	} else {
+		const entity = EntityManager.get(pkt.accountID);
+		if (entity) {
+			if (pkt.wearLocation & (EquipmentLocation_default.WEAPON | EquipmentLocation_default.SHIELD)) text = formatMessage$1(1301, entity.display.name, DB.getMessage(1302));
+			else if (pkt.wearLocation & EquipmentLocation_default.ARMOR) text = formatMessage$1(1301, entity.display.name, DB.getMessage(1303));
+		}
+	}
+	if (text) ChatBox_default.addText(text, ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.EQUIP_DAMAGE, "#FF0000");
+}
+/**
+* Result of swapping to the equipment switch set
+*
+* @param {object} pkt - PACKET.ZC.REQ_FULLSWITCH_RESULT
+*/
+function onEquipSwitchResult(pkt) {
+	if (pkt.failed) ChatBox_default.addText(DB.getMessage(pkt.failed === 1 ? 3009 : 3040), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.EQUIP, "#FF0000");
+}
+/**
+* Result of taking off all equipment
+*
+* @param {object} pkt - PACKET.ZC.ACK_TAKEOFF_EQUIP_ALL
+*/
+function onTakeOffAllResult(pkt) {
+	if (pkt.result === 1 || pkt.result === 2) ChatBox_default.addText(DB.getMessage(3956), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.EQUIP, "#FF0000");
+}
+/**
 * Get the result of a refine action
 *
 * @param {object} pkt - PACKET.ZC.ACK_ITEMREFINING
@@ -491992,6 +492161,11 @@ function ItemEngine() {
 	Network.hookPacket(PACKET.ZC.ITEMCOMPOSITION_LIST, onItemCompositionList);
 	Network.hookPacket(PACKET.ZC.ACK_ITEMCOMPOSITION, onItemCompositionResult);
 	Network.hookPacket(PACKET.ZC.ACK_ITEMREFINING, onRefineResult);
+	Network.hookPacket(PACKET.ZC.CASH_TIME_COUNTER, onRentalTimeLeft);
+	Network.hookPacket(PACKET.ZC.CASH_ITEM_DELETE, onRentalExpired);
+	Network.hookPacket(PACKET.ZC.EQUIPITEM_DAMAGED, onEquipmentDamaged);
+	Network.hookPacket(PACKET.ZC.REQ_FULLSWITCH_RESULT, onEquipSwitchResult);
+	Network.hookPacket(PACKET.ZC.ACK_TAKEOFF_EQUIP_ALL, onTakeOffAllResult);
 	Network.hookPacket(PACKET.ZC.ADD_ITEM_TO_CART, onCartItemAdded);
 	Network.hookPacket(PACKET.ZC.ADD_ITEM_TO_CART2, onCartItemAdded);
 	Network.hookPacket(PACKET.ZC.ADD_ITEM_TO_CART3, onCartItemAdded);
@@ -492046,6 +492220,7 @@ var init_Item = __esmMin((() => {
 	init_MakeItemSelection();
 	init_ItemListWindowSelection();
 	init_EffectManager();
+	init_EntityManager();
 	init_MergeItem();
 	init_ItemParamChange();
 	init_preload_helper();
@@ -493773,6 +493948,27 @@ function onSkillUpdate$2(pkt) {
 	EquipmentPropertiesManager.refreshPretend();
 }
 /**
+* Message about a skill's effect on the player
+*
+* @param {object} pkt - PACKET.ZC.SKILLMSG
+*/
+function onSkillMessage(pkt) {
+	const messages = {
+		21: 889,
+		22: 890,
+		23: 891,
+		24: 892,
+		25: 893,
+		28: 894,
+		29: 895,
+		30: 896,
+		31: 897,
+		32: 898,
+		40: 915
+	};
+	if (pkt.MsgNo in messages) ChatBox_default.addText(DB.getMessage(messages[pkt.MsgNo]), ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.STATUS, "#FF9B9B");
+}
+/**
 * List of skills/items in hotkey
 *
 * @param {object} pkt - PACKET_ZC_SHORTCUT_KEY_LIST_V2
@@ -494318,6 +494514,7 @@ function SkillEngine() {
 	Network.hookPacket(PACKET.ZC.SKILL_POSTDELAY_LIST, onSetSkillDelayList);
 	Network.hookPacket(PACKET.ZC.STARSKILL, onTaekwonMission);
 	Network.hookPacket(PACKET.ZC.MSG_SKILL, onMessageSkill);
+	Network.hookPacket(PACKET.ZC.SKILLMSG, onSkillMessage);
 	Network.hookPacket(PACKET.ZC.MONSTER_INFO, onSense);
 	Network.hookPacket(PACKET.ZC.DEVOTIONLIST, onDevotionList);
 	Network.hookPacket(PACKET.ZC.SELECTCART, (pkt) => CartDecoration_default.onSelectCart(pkt));
@@ -499028,6 +499225,18 @@ function onSellToBuyingStoreResult(pkt) {
 	if (text) ChatBox_default.addText(text, ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 }
 /**
+* Buying store owner: the store closed because it bought everything it could
+*
+* @param {object} pkt - PACKET.ZC.FAILED_TRADE_BUYING_STORE_TO_BUYER
+*/
+function onBuyingStoreBuyerResult(pkt) {
+	const msg = {
+		3: 1743,
+		4: 1744
+	}[pkt.Result];
+	if (msg) ChatBox_default.addText(DB.getMessage(msg), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG, "#FF0000");
+}
+/**
 * Chat line for a failed sale to a buying store, as the client
 * prints it: nothing for results it doesn't know
 *
@@ -499263,6 +499472,7 @@ function MainEngine$9() {
 	Network.hookPacket(PACKET.ZC.PC_PURCHASE_ITEMLIST_FROMMC3, onVendingStoreList);
 	Network.hookPacket(PACKET.ZC.ACK_ITEMLIST_BUYING_STORE, onBuyingStoreList);
 	Network.hookPacket(PACKET.ZC.FAILED_TRADE_BUYING_STORE_TO_SELLER, onSellToBuyingStoreResult);
+	Network.hookPacket(PACKET.ZC.FAILED_TRADE_BUYING_STORE_TO_BUYER, onBuyingStoreBuyerResult);
 	Network.hookPacket(PACKET.ZC.NPC_MARKET_OPEN, onMarketShop);
 	Network.hookPacket(PACKET.ZC.NPC_MARKET_OPEN2, onMarketShop);
 	Network.hookPacket(PACKET.ZC.NPC_MARKET_PURCHASE_RESULT, onMarketShopResult);
@@ -504970,7 +505180,7 @@ function purchaseExpiryText(format, expiry, now = CashEmotionManager.getServerTi
 	remaining -= days * 86400;
 	const hours = Math.trunc(remaining / 3600);
 	remaining -= hours * 3600;
-	return formatMessage$1(format, days, hours, Math.trunc(remaining / 60));
+	return formatMessage$2(format, days, hours, Math.trunc(remaining / 60));
 }
 /**
 * A date, as year, month, day, hour, minute
@@ -504981,7 +505191,7 @@ function purchaseExpiryText(format, expiry, now = CashEmotionManager.getServerTi
 */
 function dateText(format, time) {
 	const date = /* @__PURE__ */ new Date(time * 1e3);
-	return formatMessage$1(format, date.getFullYear(), date.getMonth() + 1, date.getDate(), date.getHours(), date.getMinutes());
+	return formatMessage$2(format, date.getFullYear(), date.getMonth() + 1, date.getDate(), date.getHours(), date.getMinutes());
 }
 /**
 * The price text of a pack
@@ -504993,7 +505203,7 @@ function priceText(packId) {
 	const price = CashEmotionManager.getPackPrice(packId);
 	if (price > 0) {
 		const format = CashEmotionManager.getString("EMSG_PURCHASE_PRICE");
-		return format ? formatMessage$1(format, price) : String(price);
+		return format ? formatMessage$2(format, price) : String(price);
 	}
 	if (price === 0) return CashEmotionManager.getString("EMSG_PURCHASE_FREE_PRICE") || "";
 	return "";
@@ -505373,7 +505583,7 @@ var init_CashEmotionList = __esmMin((() => {
 		const el = this.getRoot().querySelector(".period");
 		const period = packId > 0 ? CashEmotionManager.getPackPeriod(packId) : 0;
 		if (period > 0) {
-			const text = formatMessage$1(CashEmotionManager.getString("EMSG_PERIOD_OF_USE") || "{}", Math.trunc(period / 24));
+			const text = formatMessage$2(CashEmotionManager.getString("EMSG_PERIOD_OF_USE") || "{}", Math.trunc(period / 24));
 			el.textContent = text;
 			el.title = "";
 			el.style.display = "";
@@ -505482,7 +505692,7 @@ var init_CashEmotionList = __esmMin((() => {
 		const title = CashEmotionManager.getPackTitle(packId);
 		const format = CashEmotionManager.getString(free ? "EMSG_CASH_EMOTION_FREE_PURCHASE_QUESTION" : "EMSG_CASH_EMOTION_PURCHASE_QUESTION");
 		if (title === null || !format) return;
-		const text = free ? formatMessage$1(format, title) : formatMessage$1(format, title, price);
+		const text = free ? formatMessage$2(format, title) : formatMessage$2(format, title, price);
 		closeBuyPrompt();
 		const prompt = UIManager.showPromptBox(text, "ok", "cancel", () => {
 			if (_buyPrompt === prompt && this.__active) {
