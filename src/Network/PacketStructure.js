@@ -12038,6 +12038,14 @@ PACKET.ZC.ACK_CLOSE_BANKING = function PACKET_ZC_ACK_CLOSE_BANKING(fp, end) {
 };
 PACKET.ZC.ACK_CLOSE_BANKING.size = 4;
 
+// 0x9c1
+PACKET.ZC.C_MARKERINFO = function PACKET_ZC_C_MARKERINFO(fp, end) {
+	this.AID = fp.readULong();
+	this.xPos = fp.readShort();
+	this.yPos = fp.readShort();
+};
+PACKET.ZC.C_MARKERINFO.size = 10;
+
 // 0x9ca
 PACKET.ZC.SKILL_ENTRY5 = function PACKET_ZC_SKILL_ENTRY5(fp, end) {
 	this.AID = fp.readULong();
@@ -14961,6 +14969,13 @@ PACKET.ZC.ADD_QUEST3 = function PACKET_ZC_ADD_QUEST3(fp, end) {
 	})(this.count);
 };
 PACKET.ZC.ADD_QUEST3.size = 155;
+
+// 0xb0d
+PACKET.ZC.REMOVE_EFFECT = function PACKET_ZC_REMOVE_EFFECT(fp, end) {
+	this.AID = fp.readULong();
+	this.effectID = fp.readLong();
+};
+PACKET.ZC.REMOVE_EFFECT.size = 10;
 
 // 0xb0f
 PACKET.CZ.NPC_BARTER_MARKET_PURCHASE = function PACKET_CZ_NPC_BARTER_MARKET_PURCHASE() {
