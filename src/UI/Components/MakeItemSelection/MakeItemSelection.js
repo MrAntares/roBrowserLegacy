@@ -155,7 +155,7 @@ MakeItemSelection.setCookingList = function setCookingList(list, mkType) {
 		addElement(DB.INTERFACE_PATH + 'item/' + file + '.bmp', list[i], name);
 	}
 
-	this.setIndex(list[0].ITID);
+	this.setIndex(list[0]);
 	bindSelectEvents(false);
 };
 
