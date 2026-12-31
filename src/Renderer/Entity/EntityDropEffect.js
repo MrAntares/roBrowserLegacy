@@ -14,13 +14,13 @@ import Altitude from 'Renderer/Map/Altitude.js';
 // ItemDropGrade (Item.h): 1=BLUE, 2=YELLOW, 3=PURPLE, 4=GREEN, 5=RED
 const gradeDropEffects = [
 	null,
-	EffectConst.DROPEFFECT_BLUE,
-	EffectConst.DROPEFFECT_YELLOW,
-	EffectConst.DROPEFFECT_PURPLE,
-	EffectConst.DROPEFFECT_GREEN,
-	EffectConst.DROPEFFECT_RED
+	EffectConst.EF_DROPITEM_BLUE,
+	EffectConst.EF_DROPITEM_YELLOW,
+	EffectConst.EF_DROPITEM_PURPLE,
+	EffectConst.EF_DROPITEM_GREEN,
+	EffectConst.EF_DROPITEM_RED
 ];
-const allGradeEffects = [EffectConst.DROPEFFECT_PINK, ...gradeDropEffects.filter(Boolean)];
+const allGradeEffects = [EffectConst.EF_DROPITEM_PINK, ...gradeDropEffects.filter(Boolean)];
 
 /**
  * DropEffect class — item drop visual column light effect (cards, rare items)
@@ -77,7 +77,7 @@ class DropEffect {
 			Number.isInteger(dropEffectMode) && dropEffectMode >= 1 && dropEffectMode <= 5
 				? gradeDropEffects[dropEffectMode]
 				: null;
-		const fallbackEffect = !hasItemEffect && dropEffectMode === 0 ? EffectConst.DROPEFFECT_PINK : null;
+		const fallbackEffect = !hasItemEffect && dropEffectMode === 0 ? EffectConst.EF_DROPITEM_PINK : null;
 
 		if (!hasItemEffect && !gradeEffect && !fallbackEffect) {
 			return;
