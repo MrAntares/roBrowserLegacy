@@ -13,6 +13,7 @@
  */
 
 import Configs from 'Core/Configs.js';
+import EffectConst from 'DB/Effects/EffectConst';
 
 export const RAG_EFFECT_MODES = ['verified', 'table', 'legacy', 'all', 'override'];
 
@@ -24,7 +25,15 @@ export const SONG_IDS = new Set(Array.from({ length: 294 - 277 + 1 }, (_, i) => 
  * EF_NEW_RANGEDATTACK, EF_WIND_EFFECT) plus EF_MAP_CLOUD (1146).
  * Kept on CEFFECT unless explicitly overridden on the table so per-map EffectTool indexing never breaks.
  */
-export const MAP_PROTECTED_IDS = new Set([974, 1025, 1039, 1073, 1146, 1412, 2343]);
+export const MAP_PROTECTED_IDS = new Set([
+	EffectConst.EF_EMITTER,
+	EffectConst.EF_MAGIC_FLOOR,
+	EffectConst.EF_EVILS_PAW,
+	EffectConst.EF_ANIMATED_EMITTER,
+	EffectConst.EF_NEW_RANGEDATTACK,
+	EffectConst.EF_WIND_EFFECT,
+	EffectConst.EF_MAP_CLOUD
+]);
 
 /**
  * Modern, deliberately curated EffectTable implementations built specifically for roBrowser
@@ -33,18 +42,63 @@ export const MAP_PROTECTED_IDS = new Set([974, 1025, 1039, 1073, 1146, 1412, 234
  */
 export const TABLE_PRIORITY_IDS = new Set([
 	// HitEffects (PR #1610)
-	0, 1, 2, 3, 4, 5,
+	EffectConst.EF_HIT1,
+	EffectConst.EF_HIT2,
+	EffectConst.EF_HIT3,
+	EffectConst.EF_HIT4,
+	EffectConst.EF_HIT5,
+	EffectConst.EF_HIT6,
+
 	// Endure (EndureEffect.js), Soul Strike (SoulStrikeEffect.js), Magnum Break (EffectPrim)
-	11, 15, 17,
+	EffectConst.EF_ENDURE,
+	EffectConst.EF_SOULSTRIKE,
+	EffectConst.EF_MAGNUMBREAK,
+
 	// Cold Bolt / Frost Diver / Fire Bolt (BoltRain, IceSpikes)
-	26, 27, 28, 31,
+	EffectConst.EF_ICEARROW,
+	EffectConst.EF_FROSTDIVER,
+	EffectConst.EF_FROSTDIVER2,
+	EffectConst.EF_FIREARROW,
+
+	// Map emitters (custom smoke and original torch)
+	EffectConst.EF_SMOKE,
+	EffectConst.EF_TORCH,
+
 	// 4th-job & tinted cast shapes (CastCircle, CastCone, CastRing, CastFunnel, RotateLine, CasterMarks)
-	54, 55, 57, 59, 441, 502, 830, 831, 840, 841, 842, 843, 845, 911, 934, 986, 1446, 1449, 1556, 1565, 1709, 1774,
-	1938, 2228, 2229, 2367, 2368, 2369, 2373,
+	EffectConst.EF_BEGINSPELL2,
+	EffectConst.EF_BEGINSPELL3,
+	EffectConst.EF_BEGINSPELL5,
+	EffectConst.EF_BEGINSPELL7,
+	EffectConst.EF_BLUECASTING,
+	EffectConst.EF_PIERCEBODY,
+	EffectConst.EF_BEGINSPELL_N1,
+	EffectConst.EF_BEGINSPELL_N2,
+	EffectConst.EF_BEGINSPELL_N3,
+	EffectConst.EF_BEGINSPELL_N4,
+	EffectConst.EF_BEGINSPELL_N5,
+	EffectConst.EF_BEGINSPELL_N6,
+	EffectConst.EF_BEGINSPELL_N8,
+	EffectConst.EF_GREENCASTING,
+	EffectConst.EF_GUMGANG6,
+	EffectConst.EF_ROTATE_LINE_GRAY,
+	EffectConst.EF_NEW_JACKFROST_CAST,
+	EffectConst.EF_NEW_FROSTMISTY,
+	EffectConst.EF_NEW_HEAL_BLUE,
+	EffectConst.EF_NEW_HEAL_YELLOW,
+	EffectConst.EF_NEW_EARTHDRIVE_CAST,
+	EffectConst.EF_MYSTERY_ILLUSION_CAST_BOTTOM,
+	EffectConst.EF_NEW_BATTLE_W_ENTITY,
+	EffectConst.EF_ACIDIFIED_ZONE_GROUND_CAST,
+	EffectConst.EF_ACIDIFIED_ZONE_GROUND_CAST_BOTTOM,
+	EffectConst.EF_BEGINSPELL_RING_YELLOW,
+	EffectConst.EF_BEGINSPELL_SWIRL,
+	EffectConst.EF_BEGINSPELL_RING_WHITE,
+	EffectConst.EF_VOLCANO_BLACK,
+
 	// First Aid (TwoDEffect)
-	309,
+	EffectConst.EF_FIRSTAID,
 	// Black Body (EffectPrim + CasterStrobe)
-	812
+	EffectConst.EF_BLACKBODY
 ]);
 
 /** @type {object|null} */
@@ -56,7 +110,7 @@ const _ez2NumericIds = new Set();
 /** @type {Map<number, number>} full effectId -> hatId */
 const _hatEffectIds = new Map();
 /** @type {number} */
-let _hatBaseId = 2485;
+let _hatBaseId = EffectConst.EF_HAT_EFFECT_BASE;
 /** @type {string|null} */
 let _lastAppliedMode = null;
 /** @type {string|null} */
@@ -428,7 +482,7 @@ const EffectRegistry = {
 	 * @param {Iterable<number>} hatIds
 	 */
 	registerHatEffects(baseId, hatIds) {
-		_hatBaseId = Number(baseId) || 2485;
+		_hatBaseId = Number(baseId) || EffectConst.EF_HAT_EFFECT_BASE;
 		// Remove stale hat descriptors if reloaded
 		for (const fullId of _hatEffectIds.keys()) {
 			const desc = _descriptors.get(fullId);
