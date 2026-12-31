@@ -5864,6 +5864,14 @@ PACKET.ZC.WARPLIST = function PACKET_ZC_WARPLIST(fp, end) {
 };
 PACKET.ZC.WARPLIST.size = 68;
 
+// 0xabd
+PACKET.ZC.NOTIFY_MEMBERINFO_TO_GROUPM = function PACKET_ZC_NOTIFY_MEMBERINFO_TO_GROUPM(fp, end) {
+	this.AID = fp.readULong();
+	this.job = fp.readShort();
+	this.level = fp.readShort();
+};
+PACKET.ZC.NOTIFY_MEMBERINFO_TO_GROUPM.size = 10;
+
 // 0xabe
 PACKET.ZC.WARPLIST2 = function PACKET_ZC_WARPLIST2(fp, end) {
 	this.SKID = fp.readUShort();
@@ -6701,7 +6709,7 @@ PACKET.ZC.MAKABLEITEMLIST.size = -1;
 // 0x18f
 PACKET.ZC.ACK_REQMAKINGITEM = function PACKET_ZC_ACK_REQMAKINGITEM(fp, end) {
 	this.result = fp.readShort();
-	this.ITID = fp.readUShort();
+	this.ITID = PACKETVER.value >= 20181121 ? fp.readULong() : fp.readUShort();
 };
 PACKET.ZC.ACK_REQMAKINGITEM.size = 6;
 
@@ -7699,7 +7707,7 @@ PACKET.ZC.NOTIFY_WEAPONITEMLIST.size = -1;
 // 0x223
 PACKET.ZC.ACK_WEAPONREFINE = function PACKET_ZC_ACK_WEAPONREFINE(fp, end) {
 	this.msg = fp.readLong();
-	this.ITID = fp.readUShort();
+	this.ITID = PACKETVER.value >= 20181121 ? fp.readULong() : fp.readUShort();
 };
 PACKET.ZC.ACK_WEAPONREFINE.size = 8;
 

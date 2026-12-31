@@ -63,6 +63,7 @@ class GroupEngine {
 		Network.hookPacket(PACKET.ZC.PARTY_REQ_MASTER_TO_JOIN, onAgencyJoinRequest);
 		Network.hookPacket(PACKET.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER, onAgencyJoinResult);
 		Network.hookPacket(PACKET.ZC.GROUP_ISALIVE, onPartyIsAlive);
+		Network.hookPacket(PACKET.ZC.NOTIFY_MEMBERINFO_TO_GROUPM, onMemberInfoUpdate);
 
 		const PartyUI = PartyFriends;
 
@@ -268,6 +269,15 @@ function onPartyCreate(pkt) {
  */
 function onPartyIsAlive(pkt) {
 	PartyFriends.updateMemberDead(pkt.AID, pkt.isDead);
+}
+
+/**
+ * Update a member's job and base level
+ *
+ * @param {object} pkt - PACKET.ZC.NOTIFY_MEMBERINFO_TO_GROUPM
+ */
+function onMemberInfoUpdate(pkt) {
+	PartyFriends.updateMemberInfo(pkt.AID, pkt.job, pkt.level);
 }
 
 /**

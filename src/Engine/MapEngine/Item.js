@@ -543,6 +543,31 @@ function onMakeitemList(pkt) {
 }
 
 /**
+ * Result of an item creation
+ *
+ * @param {object} pkt - PACKET.ZC.ACK_REQMAKINGITEM
+ */
+function onMakeitemResult(pkt) {
+	const name = DB.getItemInfo(pkt.ITID).identifiedDisplayName;
+
+	switch (pkt.result) {
+		case 0: // weapon, ore
+		case 2: // potion
+		case 4: // rune
+		case 6: // other items
+			ChatBox.addText(DB.getMessage(431).replace('%s', name), ChatBox.TYPE.BLUE, ChatBox.FILTER.ITEM);
+			break;
+
+		case 1:
+		case 3:
+		case 5:
+		case 7:
+			ChatBox.addText(DB.getMessage(430).replace('%s', name), ChatBox.TYPE.ERROR, ChatBox.FILTER.ITEM);
+			break;
+	}
+}
+
+/**
  * Get a list of items to create
  *
  * @param {object} pkt - PACKET.ZC.ITEMLISTWIN_OPEN
@@ -818,6 +843,7 @@ export default function ItemEngine() {
 	Network.hookPacket(PACKET.ZC.ADD_ITEM_TO_CART4, onCartItemAdded);
 	Network.hookPacket(PACKET.ZC.MAKABLEITEMLIST, onMakeitemList);
 	Network.hookPacket(PACKET.ZC.MAKINGITEM_LIST, onMakeitem_List);
+	Network.hookPacket(PACKET.ZC.ACK_REQMAKINGITEM, onMakeitemResult);
 	Network.hookPacket(PACKET.ZC.ACK_ADDITEM_TO_CART, onAckAddItemToCart);
 	Network.hookPacket(PACKET.ZC.ITEMLISTWIN_OPEN, onListWinItem);
 	Network.hookPacket(PACKET.ZC.EXTEND_BODYITEM_SIZE, onBodyItemSize);
