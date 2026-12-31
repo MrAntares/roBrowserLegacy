@@ -558,12 +558,7 @@ function onListWinItem(ptk) {
  * @param {object} inforMaterialList
  */
 ItemListWindowSelection.onItemListWindowSelected = function onItemListWindowSelected(inforMaterialList) {
-	let pkt;
-	if (PACKETVER.value >= 20180307) {
-		pkt = new PACKET.CZ.ITEMLISTWIN_RES2();
-	} else {
-		pkt = new PACKET.CZ.ITEMLISTWIN_RES();
-	}
+	const pkt = new PACKET.CZ.ITEMLISTWIN_RES();
 
 	pkt.Type = inforMaterialList.Type;
 	pkt.Action = inforMaterialList.Action;
