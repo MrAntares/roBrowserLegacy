@@ -715,6 +715,33 @@ function onRefineList(pkt) {
 }
 
 /**
+ * Result of a weapon refine (Upgrade Weapon)
+ *
+ * @param {object} pkt - PACKET.ZC.ACK_WEAPONREFINE
+ */
+function onRefineWeaponResult(pkt) {
+	// 0: success, 1: failure, 2: skill level too low, 3: a material is missing
+	const results = [
+		{ message: 911, color: '#00FFFF' },
+		{ message: 912, color: '#00CDCD' },
+		{ message: 913, color: '#FFC8C8' },
+		{ message: 914, color: '#FFC8C8' }
+	];
+	const result = results[pkt.msg];
+
+	if (!result) {
+		return;
+	}
+
+	ChatBox.addText(
+		DB.getMessage(result.message).replace('%s', DB.getItemInfo(pkt.ITID).identifiedDisplayName),
+		null,
+		ChatBox.FILTER.ITEM,
+		result.color
+	);
+}
+
+/**
  * Get a list of items to repair
  *
  * @param {object} pkt - PACKET.ZC.REPAIRITEMLIST
@@ -1248,6 +1275,7 @@ export default function SkillEngine() {
 	Network.hookPacket(PACKET.ZC.ACK_REMEMBER_WARPPOINT, onMemoResult);
 	Network.hookPacket(PACKET.ZC.MAKINGARROW_LIST, onMakingarrowList);
 	Network.hookPacket(PACKET.ZC.NOTIFY_WEAPONITEMLIST, onRefineList);
+	Network.hookPacket(PACKET.ZC.ACK_WEAPONREFINE, onRefineWeaponResult);
 	Network.hookPacket(PACKET.ZC.REPAIRITEMLIST, onRepairList);
 	Network.hookPacket(PACKET.ZC.REPAIRITEMLIST2, onRepairList);
 	Network.hookPacket(PACKET.ZC.SPIRITS, onSpiritSphere);

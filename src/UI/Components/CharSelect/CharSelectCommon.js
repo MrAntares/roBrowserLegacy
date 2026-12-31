@@ -71,6 +71,11 @@ export function createCharSelect(config) {
 	const _list = [];
 
 	/**
+	 * @var {Map<number, string>} blocked characters: GID -> date the block ends
+	 */
+	let _blocked = new Map();
+
+	/**
 	 * @var {Array} list of characters (index by slot)
 	 */
 	const _slots = [];
@@ -655,6 +660,16 @@ export function createCharSelect(config) {
 	};
 
 	/**
+	 * Set the blocked characters. The server sends the whole list again while a block lasts,
+	 * and leaves out the ones that ended.
+	 *
+	 * @param {Array<{GID: number, szExpireDate: string}>} characterList
+	 */
+	Component.setBlockedCharacters = function setBlockedCharacters(characterList) {
+		_blocked = new Map(characterList.map(character => [character.GID, character.szExpireDate]));
+	};
+
+	/**
 	 * Disable or Enable the UI.
 	 *
 	 * @param {boolean}
@@ -750,6 +765,13 @@ export function createCharSelect(config) {
 	 */
 	function connect() {
 		if (_disable_UI === false) {
+			// A blocked character can not enter the game: say until when
+			const blockedUntil = _slots[_index] && _blocked.get(_slots[_index].GID);
+			if (blockedUntil !== undefined) {
+				UIManager.showMessageBox(DB.getMessage(823).replace('%s', blockedUntil), 'ok', null, true);
+				return;
+			}
+
 			if (gridLayout) {
 				if (_slots[_index] && !_slots[_index].DeleteDate) {
 					_preferences.index = _index;

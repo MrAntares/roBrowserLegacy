@@ -1623,6 +1623,10 @@ function onEntityViewChange(pkt) {
 				entity.objecttype === Entity.TYPE_UNIT ||
 				entity.objecttype === Entity.TYPE_TRAP
 			) {
+				// the same unit again (a snared Ankle Snare): keep it, a new one would undo onSkillUnitUpdate
+				if (entity.skillUnitId === pkt.value) {
+					break;
+				}
 				EffectManager.spamSkillZone(
 					pkt.value,
 					entity.position[0],
@@ -1905,6 +1909,15 @@ function onEntityUseSkill(pkt) {
  */
 function onSkillAppear(pkt) {
 	EffectManager.spamSkillZone(pkt.job, pkt.xPos, pkt.yPos, pkt.AID, pkt.creatorAID, pkt.level, pkt.range);
+}
+
+/**
+ * A trap caught something (Ankle Snare): its model plays once
+ *
+ * @param {object} pkt - PACKET.ZC.SKILL_UPDATE
+ */
+function onSkillUnitUpdate(pkt) {
+	EffectManager.playUnitModel(pkt.AID, getSceneTick());
 }
 
 /**
@@ -3796,6 +3809,7 @@ export default function EntityEngine() {
 	Network.hookPacket(PACKET.ZC.SKILL_ENTRY4, onSkillAppear);
 	Network.hookPacket(PACKET.ZC.SKILL_ENTRY5, onSkillAppear);
 	Network.hookPacket(PACKET.ZC.SKILL_DISAPPEAR, onSkillDisapear);
+	Network.hookPacket(PACKET.ZC.SKILL_UPDATE, onSkillUnitUpdate);
 	Network.hookPacket(PACKET.ZC.DISPEL, onEntityCastCancel);
 	Network.hookPacket(PACKET.ZC.HIGHJUMP, onEntityJump);
 	Network.hookPacket(PACKET.ZC.FASTMOVE, onEntityFastMove);

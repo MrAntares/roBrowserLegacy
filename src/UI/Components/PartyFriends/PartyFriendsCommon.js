@@ -1189,6 +1189,31 @@ export function createPartyFriends(config) {
 	}
 
 	/**
+	 * Update a member's job and base level
+	 *
+	 * @param {number} AID account id
+	 * @param {number} job
+	 * @param {number} level
+	 */
+	Component.updateMemberInfo = function updateMemberInfo(AID, job, level) {
+		const player = _party.find(member => member.AID === AID);
+		if (!player) {
+			return;
+		}
+
+		player.class_ = job;
+		player.baseLevel = level;
+
+		// The old layout shows neither
+		if (renewalParty) {
+			Component.renderPartyMember(player);
+			if (_detachedMembers[AID]) {
+				_detachedMembers[AID].setMember(AID, player);
+			}
+		}
+	};
+
+	/**
 	 * Extend inventory window size
 	 *
 	 * @param {number} width

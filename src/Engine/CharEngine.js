@@ -108,6 +108,9 @@ class CharEngine {
 		//Select UI version
 		UIVersionManager.selectAllChar();
 
+		// Clear any blocked characters from a previous char server connection
+		CharSelect.setBlockedCharacters([]);
+
 		// Hook packets
 		Network.hookPacket(PACKET.HC.ACCEPT_ENTER_NEO_UNION, onConnectionAccepted);
 		Network.hookPacket(PACKET.HC.REFUSE_ENTER, onConnectionRefused);
@@ -128,6 +131,7 @@ class CharEngine {
 		Network.hookPacket(PACKET.HC.SECOND_PASSWD_LOGIN, onPincodeCheckSuccess);
 		Network.hookPacket(PACKET.HC.DELETE_CHAR3_RESERVED, onRequestCharDel);
 		Network.hookPacket(PACKET.HC.CHARLIST_NOTIFY, onCharListNotify);
+		Network.hookPacket(PACKET.HC.BLOCK_CHARACTER, onCharacterBlocked);
 		JoystickUI.onRestore();
 	}
 
@@ -163,6 +167,15 @@ function onCharacterListChunk(pkt) {
 	pkt.charInfo.forEach(charInfo => {
 		CharSelect.addCharacter(charInfo);
 	});
+}
+
+/**
+ * Server sends the characters that are blocked, and until when
+ *
+ * @param {object} pkt - PACKET.HC.BLOCK_CHARACTER
+ */
+function onCharacterBlocked(pkt) {
+	CharSelect.setBlockedCharacters(pkt.characterList);
 }
 
 /**

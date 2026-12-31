@@ -2805,9 +2805,9 @@ PACKET.CZ.REQ_MAKINGITEM.prototype.build = function () {
 	pkt_buf.writeShort(0x25b);
 	pkt_buf.writeShort(this.mkType);
 	if (PACKETVER.value >= 20181121) {
-		pkt_buf.writeUShort(this.id);
-	} else {
 		pkt_buf.writeULong(this.id);
+	} else {
+		pkt_buf.writeUShort(this.id);
 	}
 	return pkt_buf;
 };
@@ -5864,6 +5864,14 @@ PACKET.ZC.WARPLIST = function PACKET_ZC_WARPLIST(fp, end) {
 };
 PACKET.ZC.WARPLIST.size = 68;
 
+// 0xabd
+PACKET.ZC.NOTIFY_MEMBERINFO_TO_GROUPM = function PACKET_ZC_NOTIFY_MEMBERINFO_TO_GROUPM(fp, end) {
+	this.AID = fp.readULong();
+	this.job = fp.readShort();
+	this.level = fp.readShort();
+};
+PACKET.ZC.NOTIFY_MEMBERINFO_TO_GROUPM.size = 10;
+
 // 0xabe
 PACKET.ZC.WARPLIST2 = function PACKET_ZC_WARPLIST2(fp, end) {
 	this.SKID = fp.readUShort();
@@ -6701,7 +6709,7 @@ PACKET.ZC.MAKABLEITEMLIST.size = -1;
 // 0x18f
 PACKET.ZC.ACK_REQMAKINGITEM = function PACKET_ZC_ACK_REQMAKINGITEM(fp, end) {
 	this.result = fp.readShort();
-	this.ITID = fp.readUShort();
+	this.ITID = PACKETVER.value >= 20181121 ? fp.readULong() : fp.readUShort();
 };
 PACKET.ZC.ACK_REQMAKINGITEM.size = 6;
 
@@ -7699,7 +7707,7 @@ PACKET.ZC.NOTIFY_WEAPONITEMLIST.size = -1;
 // 0x223
 PACKET.ZC.ACK_WEAPONREFINE = function PACKET_ZC_ACK_WEAPONREFINE(fp, end) {
 	this.msg = fp.readLong();
-	this.ITID = fp.readUShort();
+	this.ITID = PACKETVER.value >= 20181121 ? fp.readULong() : fp.readUShort();
 };
 PACKET.ZC.ACK_WEAPONREFINE.size = 8;
 
@@ -8048,28 +8056,19 @@ PACKET.AC.ACK_GAME_GUARD.size = 3;
 
 // 0x25a
 PACKET.ZC.MAKINGITEM_LIST = function PACKET_ZC_MAKINGITEM_LIST(fp, end) {
+	// The recipe type stays 16 bits even when the item IDs widen.
+	const makeItem = fp.readUShort();
+	const size = PACKETVER.value >= 20181121 ? 4 : 2;
+	const ids = [];
+	while (fp.tell() + size <= end) {
+		ids.push(size === 4 ? fp.readULong() : fp.readUShort());
+	}
+
 	if (PACKETVER.value >= 20211103) {
-		this.makeItem = fp.readShort();
-		const size = PACKETVER.value >= 20181121 ? 4 : 2;
-		this.items = (function (_size) {
-			const count = ((end - fp.tell()) / _size) | 0,
-				out = new Array(count);
-			for (let i = 0; i < count; ++i) {
-				out[i] = {};
-				out[i].itemId = _size == 4 ? fp.readULong() : fp.readUShort();
-			}
-			return out;
-		})(size);
+		this.makeItem = makeItem;
+		this.items = ids.map(itemId => ({ itemId }));
 	} else {
-		const size = PACKETVER.value >= 20181121 ? 4 : 2;
-		this.idList = (function (_size) {
-			const count = ((end - fp.tell()) / _size) | 0,
-				out = new Array(count);
-			for (let i = 0; i < count; ++i) {
-				out[i] = _size == 4 ? fp.readULong() : fp.readUShort();
-			}
-			return out;
-		})(size);
+		this.idList = [makeItem, ...ids];
 	}
 };
 PACKET.ZC.MAKINGITEM_LIST.size = -1;

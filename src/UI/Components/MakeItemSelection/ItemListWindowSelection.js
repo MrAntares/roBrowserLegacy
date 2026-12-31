@@ -118,8 +118,6 @@ ItemListWindowSelection.init = function init() {
 	});
 
 	this.draggable(root.querySelector('.titlebar'));
-
-	this.setList(Inventory.list);
 };
 
 /**
@@ -138,10 +136,12 @@ ItemListWindowSelection.onAppend = function OnAppend() {
 ItemListWindowSelection.setList = function setList(listItems) {
 	const root = ItemListWindowSelection.getRoot();
 	root.querySelector('.container .content').innerHTML = '';
-	this.list = listItems;
 
-	for (let i = 0, count = listItems.length; i < count; ++i) {
-		this.addItem(listItems[i]);
+	// Moving a stack into the conversion window must not consume it from the live inventory.
+	this.list = listItems.map(item => ({ ...item }));
+
+	for (const item of this.list) {
+		this.addItem(item);
 	}
 };
 
