@@ -69,6 +69,9 @@ class CharEngine {
 	static init(server) {
 		BGM.play('01.mp3');
 
+		// Clear any blocked characters from a previous char server connection
+		CharSelect.setBlockedCharacters([]);
+
 		//Notify MapEngine if it needs UI update
 		MapEngine.needsUIVerUpdate = _server !== server;
 
