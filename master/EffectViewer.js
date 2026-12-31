@@ -81694,7 +81694,7 @@ var init_UIVersionManager = __esmMin((() => {
 				controller: UIController,
 				versionInfo,
 				publicName,
-				phase: options.phase || null
+				phase: options.phase || "map"
 			});
 			return proxy;
 		}
@@ -81702,10 +81702,11 @@ var init_UIVersionManager = __esmMin((() => {
 		* Select the correct UI version for all map-phase controllers.
 		* Skips job-based controllers (versionInfo.job defined) — those are
 		* selected later via selectUIVersionWithJob() when the job is known.
-		* Also skips char-phase controllers registered via selectAllChar().
+		* CharEngine and LoginEngine handle their own phases. In particular,
+		* the login window may already have fallen back based on available art.
 		*/
 		static selectAll() {
-			for (const entry of UIVersionManager._registry) if (!entry.versionInfo.job && entry.phase !== "char") entry.proxy.selectUIVersion();
+			for (const entry of UIVersionManager._registry) if (!entry.versionInfo.job && entry.phase === "map") entry.proxy.selectUIVersion();
 		}
 		/**
 		* Select the correct UI version for char-phase controllers
@@ -168856,8 +168857,8 @@ var init_PacketStructure = __esmMin((() => {
 		const pkt_buf = new BinaryWriter(PacketVerManager_default.value >= 20181121 ? 8 : 6);
 		pkt_buf.writeShort(603);
 		pkt_buf.writeShort(this.mkType);
-		if (PacketVerManager_default.value >= 20181121) pkt_buf.writeUShort(this.id);
-		else pkt_buf.writeULong(this.id);
+		if (PacketVerManager_default.value >= 20181121) pkt_buf.writeULong(this.id);
+		else pkt_buf.writeUShort(this.id);
 		return pkt_buf;
 	};
 	PACKET.CZ.AUCTION_REQ_MY_INFO = function PACKET_CZ_AUCTION_REQ_MY_INFO() {
@@ -171197,6 +171198,12 @@ var init_PacketStructure = __esmMin((() => {
 		})();
 	};
 	PACKET.ZC.WARPLIST.size = 68;
+	PACKET.ZC.NOTIFY_MEMBERINFO_TO_GROUPM = function PACKET_ZC_NOTIFY_MEMBERINFO_TO_GROUPM(fp, end) {
+		this.AID = fp.readULong();
+		this.job = fp.readShort();
+		this.level = fp.readShort();
+	};
+	PACKET.ZC.NOTIFY_MEMBERINFO_TO_GROUPM.size = 10;
 	PACKET.ZC.WARPLIST2 = function PACKET_ZC_WARPLIST2(fp, end) {
 		this.SKID = fp.readUShort();
 		this.mapName = (function() {
@@ -171861,7 +171868,7 @@ var init_PacketStructure = __esmMin((() => {
 	PACKET.ZC.MAKABLEITEMLIST.size = -1;
 	PACKET.ZC.ACK_REQMAKINGITEM = function PACKET_ZC_ACK_REQMAKINGITEM(fp, end) {
 		this.result = fp.readShort();
-		this.ITID = fp.readUShort();
+		this.ITID = PacketVerManager_default.value >= 20181121 ? fp.readULong() : fp.readUShort();
 	};
 	PACKET.ZC.ACK_REQMAKINGITEM.size = 6;
 	PACKET.ZC.TALKBOX_CHATCONTENTS = function PACKET_ZC_TALKBOX_CHATCONTENTS(fp, end) {
@@ -172648,7 +172655,7 @@ var init_PacketStructure = __esmMin((() => {
 	PACKET.ZC.NOTIFY_WEAPONITEMLIST.size = -1;
 	PACKET.ZC.ACK_WEAPONREFINE = function PACKET_ZC_ACK_WEAPONREFINE(fp, end) {
 		this.msg = fp.readLong();
-		this.ITID = fp.readUShort();
+		this.ITID = PacketVerManager_default.value >= 20181121 ? fp.readULong() : fp.readUShort();
 	};
 	PACKET.ZC.ACK_WEAPONREFINE.size = 8;
 	PACKET.ZC.TAEKWON_POINT = function PACKET_ZC_TAEKWON_POINT(fp, end) {
@@ -172934,25 +172941,14 @@ var init_PacketStructure = __esmMin((() => {
 	};
 	PACKET.AC.ACK_GAME_GUARD.size = 3;
 	PACKET.ZC.MAKINGITEM_LIST = function PACKET_ZC_MAKINGITEM_LIST(fp, end) {
+		const makeItem = fp.readUShort();
+		const size = PacketVerManager_default.value >= 20181121 ? 4 : 2;
+		const ids = [];
+		while (fp.tell() + size <= end) ids.push(size === 4 ? fp.readULong() : fp.readUShort());
 		if (PacketVerManager_default.value >= 20211103) {
-			this.makeItem = fp.readShort();
-			const size = PacketVerManager_default.value >= 20181121 ? 4 : 2;
-			this.items = (function(_size) {
-				const count = (end - fp.tell()) / _size | 0, out = new Array(count);
-				for (let i = 0; i < count; ++i) {
-					out[i] = {};
-					out[i].itemId = _size == 4 ? fp.readULong() : fp.readUShort();
-				}
-				return out;
-			})(size);
-		} else {
-			const size = PacketVerManager_default.value >= 20181121 ? 4 : 2;
-			this.idList = (function(_size) {
-				const count = (end - fp.tell()) / _size | 0, out = new Array(count);
-				for (let i = 0; i < count; ++i) out[i] = _size == 4 ? fp.readULong() : fp.readUShort();
-				return out;
-			})(size);
-		}
+			this.makeItem = makeItem;
+			this.items = ids.map((itemId) => ({ itemId }));
+		} else this.idList = [makeItem, ...ids];
 	};
 	PACKET.ZC.MAKINGITEM_LIST.size = -1;
 	PACKET.ZC.AUCTION_ACK_MY_SELL_STOP = function PACKET_ZC_AUCTION_ACK_MY_SELL_STOP(fp, end) {
@@ -213237,6 +213233,7 @@ var init_PacketRegister = __esmMin((() => {
 		281: PACKET.ZC.STATE_CHANGE,
 		282: PACKET.ZC.USE_SKILL,
 		284: PACKET.ZC.WARPLIST,
+		2749: PACKET.ZC.NOTIFY_MEMBERINFO_TO_GROUPM,
 		2750: PACKET.ZC.WARPLIST2,
 		286: PACKET.ZC.ACK_REMEMBER_WARPPOINT,
 		287: PACKET.ZC.SKILL_ENTRY,
@@ -235437,6 +235434,23 @@ function createPartyFriends(config) {
 			}
 		};
 	}
+	/**
+	* Update a member's job and base level
+	*
+	* @param {number} AID account id
+	* @param {number} job
+	* @param {number} level
+	*/
+	Component.updateMemberInfo = function updateMemberInfo(AID, job, level) {
+		const player = _party.find((member) => member.AID === AID);
+		if (!player) return;
+		player.class_ = job;
+		player.baseLevel = level;
+		if (renewalParty) {
+			Component.renderPartyMember(player);
+			if (_detachedMembers[AID]) _detachedMembers[AID].setMember(AID, player);
+		}
+	};
 	/**
 	* Extend inventory window size
 	*
@@ -273706,6 +273720,14 @@ function onPartyIsAlive(pkt) {
 	controller.updateMemberDead(pkt.AID, pkt.isDead);
 }
 /**
+* Update a member's job and base level
+*
+* @param {object} pkt - PACKET.ZC.NOTIFY_MEMBERINFO_TO_GROUPM
+*/
+function onMemberInfoUpdate(pkt) {
+	controller.updateMemberInfo(pkt.AID, pkt.job, pkt.level);
+}
+/**
 * Get list of party members
 *
 * @param {object} pkt - PACKET.ZC.GROUP_LIST
@@ -274003,6 +274025,7 @@ var init_Group = __esmMin((() => {
 			Network.hookPacket(PACKET.ZC.PARTY_REQ_MASTER_TO_JOIN, onAgencyJoinRequest);
 			Network.hookPacket(PACKET.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER, onAgencyJoinResult);
 			Network.hookPacket(PACKET.ZC.GROUP_ISALIVE, onPartyIsAlive);
+			Network.hookPacket(PACKET.ZC.NOTIFY_MEMBERINFO_TO_GROUPM, onMemberInfoUpdate);
 			const PartyUI = controller;
 			PartyUI.onExpelMember = GroupEngine.onRequestExpel;
 			PartyUI.onRequestChangeLeader = GroupEngine.onRequestChangeLeader;
@@ -477369,10 +477392,10 @@ function onParameterChange$1(pkt) {
 			WinStatsController.update("atak2", amount);
 			break;
 		case StatusProperty_default.MAX_MATTPOWER:
-			WinStatsController.update("matak", amount);
+			WinStatsController.update("matak2", amount);
 			break;
 		case StatusProperty_default.MIN_MATTPOWER:
-			WinStatsController.update("matak2", amount);
+			WinStatsController.update("matak", amount);
 			break;
 		case StatusProperty_default.ITEMDEFPOWER:
 			WinStatsController.update("def", amount);
@@ -486043,8 +486066,10 @@ function onEntityViewChange(pkt) {
 	if (!entity) return;
 	switch (pkt.type) {
 		case 0:
-			if (entity.objecttype === Entity.TYPE_EFFECT || entity.objecttype === Entity.TYPE_UNIT || entity.objecttype === Entity.TYPE_TRAP) EffectManager.spamSkillZone(pkt.value, entity.position[0], entity.position[1], pkt.GID, entity.creatorGID);
-			else {
+			if (entity.objecttype === Entity.TYPE_EFFECT || entity.objecttype === Entity.TYPE_UNIT || entity.objecttype === Entity.TYPE_TRAP) {
+				if (entity.skillUnitId === pkt.value) break;
+				EffectManager.spamSkillZone(pkt.value, entity.position[0], entity.position[1], pkt.GID, entity.creatorGID);
+			} else {
 				if (entity._job_transform || entity._monster_transform || entity._active_monster_transform) entity._job = pkt.value;
 				else entity.job = pkt.value;
 				if (entity === SessionStorage_default.Entity) {
@@ -486196,6 +486221,14 @@ function onEntityUseSkill(pkt) {
 */
 function onSkillAppear(pkt) {
 	EffectManager.spamSkillZone(pkt.job, pkt.xPos, pkt.yPos, pkt.AID, pkt.creatorAID, pkt.level, pkt.range);
+}
+/**
+* A trap caught something (Ankle Snare): its model plays once
+*
+* @param {object} pkt - PACKET.ZC.SKILL_UPDATE
+*/
+function onSkillUnitUpdate(pkt) {
+	EffectManager.playUnitModel(pkt.AID, getSceneTick$1());
 }
 /**
 * Remove a skill from screen
@@ -487360,6 +487393,7 @@ function EntityEngine() {
 	Network.hookPacket(PACKET.ZC.SKILL_ENTRY4, onSkillAppear);
 	Network.hookPacket(PACKET.ZC.SKILL_ENTRY5, onSkillAppear);
 	Network.hookPacket(PACKET.ZC.SKILL_DISAPPEAR, onSkillDisapear);
+	Network.hookPacket(PACKET.ZC.SKILL_UPDATE, onSkillUnitUpdate);
 	Network.hookPacket(PACKET.ZC.DISPEL, onEntityCastCancel);
 	Network.hookPacket(PACKET.ZC.HIGHJUMP, onEntityJump);
 	Network.hookPacket(PACKET.ZC.FASTMOVE, onEntityFastMove);
@@ -487977,7 +488011,7 @@ var init_MakeItemSelection = __esmMin((() => {
 			const name = it.identifiedDisplayName;
 			addElement$2(DB.INTERFACE_PATH + "item/" + file + ".bmp", list[i], name);
 		}
-		this.setIndex(list[0].ITID);
+		this.setIndex(list[0]);
 		bindSelectEvents(false);
 	};
 	/**
@@ -488778,7 +488812,6 @@ var init_ItemListWindowSelection = __esmMin((() => {
 			if (item) onItemInfo$2.call(item, e);
 		});
 		this.draggable(root.querySelector(".titlebar"));
-		this.setList(InventoryController.list);
 	};
 	/**
 	* Apply preferences once append to body
@@ -488795,8 +488828,8 @@ var init_ItemListWindowSelection = __esmMin((() => {
 	ItemListWindowSelection.setList = function setList(listItems) {
 		const root = ItemListWindowSelection.getRoot();
 		root.querySelector(".container .content").innerHTML = "";
-		this.list = listItems;
-		for (let i = 0, count = listItems.length; i < count; ++i) this.addItem(listItems[i]);
+		this.list = listItems.map((item) => ({ ...item }));
+		for (const item of this.list) this.addItem(item);
 	};
 	ItemListWindowSelection.addItem = function addItem(item) {
 		const root = ItemListWindowSelection.getRoot();
@@ -490012,6 +490045,26 @@ function onMakeitemList(pkt) {
 	};
 }
 /**
+* Result of an item creation
+*
+* @param {object} pkt - PACKET.ZC.ACK_REQMAKINGITEM
+*/
+function onMakeitemResult(pkt) {
+	const name = DB.getItemInfo(pkt.ITID).identifiedDisplayName;
+	switch (pkt.result) {
+		case 0:
+		case 2:
+		case 4:
+		case 6:
+			ChatBox_default.addText(DB.getMessage(431).replace("%s", name), ChatBox_default.TYPE.BLUE, ChatBox_default.FILTER.ITEM);
+			break;
+		case 1:
+		case 3:
+		case 5:
+		case 7: ChatBox_default.addText(DB.getMessage(430).replace("%s", name), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.ITEM);
+	}
+}
+/**
 * Get a list of items to create
 *
 * @param {object} pkt - PACKET.ZC.ITEMLISTWIN_OPEN
@@ -490230,6 +490283,7 @@ function ItemEngine() {
 	Network.hookPacket(PACKET.ZC.ADD_ITEM_TO_CART4, onCartItemAdded);
 	Network.hookPacket(PACKET.ZC.MAKABLEITEMLIST, onMakeitemList);
 	Network.hookPacket(PACKET.ZC.MAKINGITEM_LIST, onMakeitem_List);
+	Network.hookPacket(PACKET.ZC.ACK_REQMAKINGITEM, onMakeitemResult);
 	Network.hookPacket(PACKET.ZC.ACK_ADDITEM_TO_CART, onAckAddItemToCart);
 	Network.hookPacket(PACKET.ZC.ITEMLISTWIN_OPEN, onListWinItem);
 	Network.hookPacket(PACKET.ZC.EXTEND_BODYITEM_SIZE, onBodyItemSize);
@@ -490309,9 +490363,7 @@ var init_Item = __esmMin((() => {
 	* @param {object} inforMaterialList
 	*/
 	ItemListWindowSelection_default.onItemListWindowSelected = function onItemListWindowSelected(inforMaterialList) {
-		let pkt;
-		if (PacketVerManager_default.value >= 20180307) pkt = new PACKET.CZ.ITEMLISTWIN_RES2();
-		else pkt = new PACKET.CZ.ITEMLISTWIN_RES();
+		const pkt = new PACKET.CZ.ITEMLISTWIN_RES();
 		pkt.Type = inforMaterialList.Type;
 		pkt.Action = inforMaterialList.Action;
 		pkt.MaterialList = inforMaterialList.MaterialList;
@@ -492211,6 +492263,33 @@ function onRefineList(pkt) {
 	};
 }
 /**
+* Result of a weapon refine (Upgrade Weapon)
+*
+* @param {object} pkt - PACKET.ZC.ACK_WEAPONREFINE
+*/
+function onRefineWeaponResult(pkt) {
+	const result = [
+		{
+			message: 911,
+			color: "#00FFFF"
+		},
+		{
+			message: 912,
+			color: "#00CDCD"
+		},
+		{
+			message: 913,
+			color: "#FFC8C8"
+		},
+		{
+			message: 914,
+			color: "#FFC8C8"
+		}
+	][pkt.msg];
+	if (!result) return;
+	ChatBox_default.addText(DB.getMessage(result.message).replace("%s", DB.getItemInfo(pkt.ITID).identifiedDisplayName), null, ChatBox_default.FILTER.ITEM, result.color);
+}
+/**
 * Get a list of items to repair
 *
 * @param {object} pkt - PACKET.ZC.REPAIRITEMLIST
@@ -492513,6 +492592,7 @@ function SkillEngine() {
 	Network.hookPacket(PACKET.ZC.ACK_REMEMBER_WARPPOINT, onMemoResult);
 	Network.hookPacket(PACKET.ZC.MAKINGARROW_LIST, onMakingarrowList);
 	Network.hookPacket(PACKET.ZC.NOTIFY_WEAPONITEMLIST, onRefineList);
+	Network.hookPacket(PACKET.ZC.ACK_WEAPONREFINE, onRefineWeaponResult);
 	Network.hookPacket(PACKET.ZC.REPAIRITEMLIST, onRepairList);
 	Network.hookPacket(PACKET.ZC.REPAIRITEMLIST2, onRepairList);
 	Network.hookPacket(PACKET.ZC.SPIRITS, onSpiritSphere);
@@ -508078,6 +508158,10 @@ function createCharSelect(config) {
 	*/
 	const _list = [];
 	/**
+	* @var {Map<number, string>} blocked characters: GID -> date the block ends
+	*/
+	let _blocked = /* @__PURE__ */ new Map();
+	/**
 	* @var {Array} list of characters (index by slot)
 	*/
 	const _slots = [];
@@ -508473,6 +508557,15 @@ function createCharSelect(config) {
 		}
 	};
 	/**
+	* Set the blocked characters. The server sends the whole list again while a block lasts,
+	* and leaves out the ones that ended.
+	*
+	* @param {Array<{GID: number, szExpireDate: string}>} characterList
+	*/
+	Component.setBlockedCharacters = function setBlockedCharacters(characterList) {
+		_blocked = new Map(characterList.map((character) => [character.GID, character.szExpireDate]));
+	};
+	/**
 	* Disable or Enable the UI.
 	*
 	* @param {boolean}
@@ -508543,6 +508636,11 @@ function createCharSelect(config) {
 	*/
 	function connect() {
 		if (_disable_UI === false) {
+			const blockedUntil = _slots[_index] && _blocked.get(_slots[_index].GID);
+			if (blockedUntil !== void 0) {
+				UIManager.showMessageBox(DB.getMessage(823).replace("%s", blockedUntil), "ok", null, true);
+				return;
+			}
 			if (gridLayout) {
 				if (_slots[_index] && !_slots[_index].DeleteDate) {
 					_preferences.index = _index;
@@ -510276,6 +510374,14 @@ function onCharacterListChunk(pkt) {
 	});
 }
 /**
+* Server sends the characters that are blocked, and until when
+*
+* @param {object} pkt - PACKET.HC.BLOCK_CHARACTER
+*/
+function onCharacterBlocked(pkt) {
+	Controller$2.setBlockedCharacters(pkt.characterList);
+}
+/**
 * Connection accepted from char-server
 * Displaying Character list
 *
@@ -510823,6 +510929,7 @@ var init_CharEngine = __esmMin((() => {
 				});
 			});
 			UIVersionManager.selectAllChar();
+			Controller$2.setBlockedCharacters([]);
 			Network.hookPacket(PACKET.HC.ACCEPT_ENTER_NEO_UNION, onConnectionAccepted$1);
 			Network.hookPacket(PACKET.HC.REFUSE_ENTER, onConnectionRefused$1);
 			Network.hookPacket(PACKET.HC.REFUSE_SELECTCHAR, onSelectionRefused);
@@ -510842,6 +510949,7 @@ var init_CharEngine = __esmMin((() => {
 			Network.hookPacket(PACKET.HC.SECOND_PASSWD_LOGIN, onPincodeCheckSuccess);
 			Network.hookPacket(PACKET.HC.DELETE_CHAR3_RESERVED, onRequestCharDel);
 			Network.hookPacket(PACKET.HC.CHARLIST_NOTIFY, onCharListNotify);
+			Network.hookPacket(PACKET.HC.BLOCK_CHARACTER, onCharacterBlocked);
 			JoystickUI_default.onRestore();
 		}
 		/**
@@ -517762,7 +517870,7 @@ var init_WinLogin = __esmMin((() => {
 		re: {},
 		prere: {}
 	};
-	Controller = UIVersionManager.getUIController(publicName, versionInfo);
+	Controller = UIVersionManager.getUIController(publicName, versionInfo, { phase: "login" });
 }));
 // src/Engine/LoginEngine.js
 var LoginEngine_exports = /* @__PURE__ */ __exportAll({ default: () => LoginEngine });
