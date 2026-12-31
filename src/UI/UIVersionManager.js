@@ -153,7 +153,7 @@ class UIVersionManager {
 			controller: UIController,
 			versionInfo,
 			publicName,
-			phase: options.phase || null
+			phase: options.phase || 'map'
 		});
 
 		return proxy;
@@ -163,11 +163,12 @@ class UIVersionManager {
 	 * Select the correct UI version for all map-phase controllers.
 	 * Skips job-based controllers (versionInfo.job defined) — those are
 	 * selected later via selectUIVersionWithJob() when the job is known.
-	 * Also skips char-phase controllers registered via selectAllChar().
+	 * CharEngine and LoginEngine handle their own phases. In particular,
+	 * the login window may already have fallen back based on available art.
 	 */
 	static selectAll() {
 		for (const entry of UIVersionManager._registry) {
-			if (!entry.versionInfo.job && entry.phase !== 'char') {
+			if (!entry.versionInfo.job && entry.phase === 'map') {
 				entry.proxy.selectUIVersion();
 			}
 		}
