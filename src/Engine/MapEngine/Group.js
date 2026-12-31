@@ -63,6 +63,8 @@ class GroupEngine {
 		Network.hookPacket(PACKET.ZC.PARTY_REQ_MASTER_TO_JOIN, onAgencyJoinRequest);
 		Network.hookPacket(PACKET.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER, onAgencyJoinResult);
 		Network.hookPacket(PACKET.ZC.GROUP_ISALIVE, onPartyIsAlive);
+		Network.hookPacket(PACKET.ZC.ITEM_PICKUP_PARTY, onPartyMemberPickup);
+		Network.hookPacket(PACKET.ZC.ITEM_PICKUP_PARTY2, onPartyMemberPickup);
 		Network.hookPacket(PACKET.ZC.NOTIFY_MEMBERINFO_TO_GROUPM, onMemberInfoUpdate);
 
 		const PartyUI = PartyFriends;
@@ -260,6 +262,34 @@ function onPartyCreate(pkt) {
 			ChatBox.addText(DB.getMessage(1387), ChatBox.TYPE.ERROR, ChatBox.FILTER.PARTY_SETUP);
 			break;
 	}
+}
+
+/**
+ * A party member picked up an item
+ *
+ * @param {object} pkt - PACKET.ZC.ITEM_PICKUP_PARTY | PACKET.ZC.ITEM_PICKUP_PARTY2
+ */
+function onPartyMemberPickup(pkt) {
+	const AID = pkt.AID ?? pkt.accountID;
+	if (AID === Session.AID) {
+		return;
+	}
+
+	const member = PartyFriends.getPartyMember(AID);
+	if (!member) {
+		return;
+	}
+
+	const item = DB.getItemName({
+		ITID: pkt.ITID,
+		IsIdentified: pkt.IsIdentified,
+		RefiningLevel: pkt.RefiningLevel,
+		enchantgrade: pkt.grade,
+		slot: pkt.slot
+	});
+	const text = DB.getMessage(1276).replace('%s', member.characterName).replace('%s', item);
+
+	ChatBox.addText(text, ChatBox.TYPE.INFO, ChatBox.FILTER.PARTY_ITEM, '#00FFFF');
 }
 
 /**
