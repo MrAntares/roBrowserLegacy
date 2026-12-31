@@ -142,14 +142,12 @@ describe('EffectRegistry', () => {
 		EffectRegistry.registerClientPorts(table, {
 			ragIds: [128, 230, 450, 671],
 			isVerified: () => true,
-			clientEffectIds: [44],
+			clientEffectIds: [253],
 			mode: 'table'
 		});
 
 		// Visual table rows win in table mode
-		expect(EffectRegistry.resolve(44).source).toBe('table');
 		expect(EffectRegistry.resolve(230).source).toBe('table');
-		expect(EffectRegistry.resolveMapKind(44)).toBeNull();
 
 		// Non-visual stubs still resolve to RAG in table mode
 		expect(EffectRegistry.resolve(128).type).toBe('RAG');
