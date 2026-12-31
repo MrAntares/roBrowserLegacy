@@ -1089,6 +1089,7 @@ export default function MainEngine() {
 	Network.hookPacket(PACKET.ZC.ATTACK_RANGE, onAttackRangeUpdate);
 	Network.hookPacket(PACKET.ZC.BROADCAST, onGlobalAnnounce);
 	Network.hookPacket(PACKET.ZC.BROADCASTING_SPECIAL_ITEM_OBTAIN, onSpecialItemObtain);
+	Network.hookPacket(PACKET.ZC.BROADCASTING_SPECIAL_ITEM_OBTAIN2, onSpecialItemObtain);
 	Network.hookPacket(PACKET.ZC.BROADCAST2, onGlobalAnnounce);
 	Network.hookPacket(PACKET.ZC.USER_COUNT, onPlayerCountAnswer);
 	Network.hookPacket(PACKET.ZC.NOTIFY_PLAYERCHAT, onPlayerMessage);

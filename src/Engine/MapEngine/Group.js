@@ -63,6 +63,7 @@ class GroupEngine {
 		Network.hookPacket(PACKET.ZC.PARTY_REQ_MASTER_TO_JOIN, onAgencyJoinRequest);
 		Network.hookPacket(PACKET.ZC.PARTY_JOIN_REQ_ACK_FROM_MASTER, onAgencyJoinResult);
 		Network.hookPacket(PACKET.ZC.GROUP_ISALIVE, onPartyIsAlive);
+		Network.hookPacket(PACKET.ZC.ITEM_PICKUP_PARTY, onPartyMemberPickup);
 		Network.hookPacket(PACKET.ZC.ITEM_PICKUP_PARTY2, onPartyMemberPickup);
 		Network.hookPacket(PACKET.ZC.NOTIFY_MEMBERINFO_TO_GROUPM, onMemberInfoUpdate);
 
@@ -266,14 +267,15 @@ function onPartyCreate(pkt) {
 /**
  * A party member picked up an item
  *
- * @param {object} pkt - PACKET.ZC.ITEM_PICKUP_PARTY2
+ * @param {object} pkt - PACKET.ZC.ITEM_PICKUP_PARTY | PACKET.ZC.ITEM_PICKUP_PARTY2
  */
 function onPartyMemberPickup(pkt) {
-	if (pkt.AID === Session.AID) {
+	const AID = pkt.AID ?? pkt.accountID;
+	if (AID === Session.AID) {
 		return;
 	}
 
-	const member = PartyFriends.getPartyMember(pkt.AID);
+	const member = PartyFriends.getPartyMember(AID);
 	if (!member) {
 		return;
 	}

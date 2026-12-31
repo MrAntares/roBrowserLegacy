@@ -657,8 +657,7 @@ export function createEquipment({
 	 */
 	Component.getItemByLocation = function getItemByLocation(location) {
 		for (const key in _list) {
-			const equipMask = switchEquip ? _list[key].location : _list[key].equipped;
-			if (equipMask & location) {
+			if (_list[key].equipped & location) {
 				return _list[key];
 			}
 		}
