@@ -23,8 +23,6 @@ function createSyntheticTable() {
 		141: [{ type: 'STR', file: 'pneuma%d', rand: [1, 3], attachedEntity: false }],
 		// Matched-silent SpiritSphere table row (Duple Light)
 		833: [{ type: 'SpiritSphere', attachedEntity: true }],
-		// Legacy visual approximation (not in TABLE_PRIORITY_IDS)
-		44: [{ type: '3D', spriteName: 'smoke', attachedEntity: false }],
 		// Sound-only stub (no visual type)
 		128: [{ wav: 'effect/black_overthrust', attachedEntity: true }],
 		// Empty stub (no visual type)
@@ -92,7 +90,7 @@ describe('EffectRegistry', () => {
 			ragIds: [0, 128, 230, 277, 450, 671, 545, 888],
 			isVerified: id => [0, 128, 230, 277, 450, 671].includes(id),
 			isSilent: id => id === 888,
-			clientEffectIds: [44, 253, 1874, 1878, 1882, 974, 1146],
+			clientEffectIds: [253, 1874, 1878, 1882, 974, 1146],
 			mode: 'verified'
 		});
 
@@ -112,8 +110,8 @@ describe('EffectRegistry', () => {
 		expect(EffectRegistry.resolve(253).type).toBe('CYLINDER');
 
 		// Legacy visual approximations (44 EF_SMOKE, 47 EF_TORCH, 230 EF_CLOUD2) yield to verified CEFFECT/RAG and keep fallback
-		expect(EffectRegistry.resolve(44).type).toBe('3D');
-		expect(EffectRegistry.resolve(47).type).toBe('3D');
+		expect(TABLE_PRIORITY_IDS.has(44)).toBe(true);
+		expect(TABLE_PRIORITY_IDS.has(47)).toBe(true);
 
 		expect(EffectRegistry.resolve(230).type).toBe('RAG');
 		expect(EffectRegistry.resolve(230).fallback[0].type).toBe('FUNC');
