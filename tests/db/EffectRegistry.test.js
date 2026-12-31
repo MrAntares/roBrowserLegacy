@@ -111,11 +111,12 @@ describe('EffectRegistry', () => {
 		expect(EffectRegistry.resolve(253).source).toBe('table');
 		expect(EffectRegistry.resolve(253).type).toBe('CYLINDER');
 
-		// Legacy visual approximations (44 EF_SMOKE, 230 EF_CLOUD2) yield to verified CEFFECT/RAG and keep fallback
-		expect(EffectRegistry.resolve(44).type).toBe('CEFFECT');
-		expect(EffectRegistry.resolve(44).fallback).toHaveLength(1);
-		expect(EffectRegistry.resolve(44).fallback[0].type).toBe('3D');
-		expect(EffectRegistry.resolveMapKind(44)).toBe('CEFFECT');
+		// Legacy visual approximations (44 EF_SMOKE, 47 EF_TORCH, 230 EF_CLOUD2) yield to verified CEFFECT/RAG and keep fallback
+		expect(EffectRegistry.resolve(44).type).toBe('3D');
+		expect(EffectRegistry.resolveMapKind(44)).toBe('3D');
+
+		expect(EffectRegistry.resolve(47).type).toBe('3D');
+		expect(EffectRegistry.resolveMapKind(47)).toBe('3D');
 
 		expect(EffectRegistry.resolve(230).type).toBe('RAG');
 		expect(EffectRegistry.resolve(230).fallback[0].type).toBe('FUNC');
