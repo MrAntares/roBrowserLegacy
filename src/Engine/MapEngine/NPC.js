@@ -406,6 +406,11 @@ function onBGM(pkt) {
  * @param {object} pkt - PACKET.ZC.NAVIGATION_ACTIVE
  */
 function onNavigation(pkt) {
+	// Legacy 23/25-byte packets are skipped in PacketStructure without decoding fields
+	if (typeof pkt.type === 'undefined') {
+		return;
+	}
+
 	// type 0: map and coordinates, 1: map only, 3: map and monster.
 	// Only routes to a cell are supported; every navigateto call in rAthena's NPC scripts passes one.
 	if (pkt.type !== 0) {

@@ -11135,6 +11135,10 @@ PACKET.ZC.FASTMOVE.size = 10;
 
 // 0x8e2
 PACKET.ZC.NAVIGATION_ACTIVE = function PACKET_ZC_NAVIGATION_ACTIVE(fp, end) {
+	// Legacy 2011-2012 forms (23 or 25 bytes) omit trailing fields; skip them without reading past end
+	if (end - fp.tell() < 25) {
+		return;
+	}
 	this.type = fp.readUChar();
 	this.flag = fp.readUChar();
 	this.hideWindow = fp.readUChar();
@@ -13729,6 +13733,12 @@ PACKET.ZC.ITEM_PICKUP_ACK7 = function PACKET_ZC_ITEM_PICKUP_ACK7(fp, end) {
 	this.look = fp.readUShort();
 };
 PACKET.ZC.ITEM_PICKUP_ACK7.size = PACKETVER.value >= 20181121 ? 69 : 59;
+
+// 0xa38
+PACKET.ZC.UI_OPEN_LEGACY = function PACKET_ZC_UI_OPEN_LEGACY(fp, end) {
+	this.ui_type = fp.readByte();
+};
+PACKET.ZC.UI_OPEN_LEGACY.size = 3;
 
 // 0xa39
 PACKET.CH.MAKE_CHAR3 = function PACKET_CH_MAKE_CHAR3() {

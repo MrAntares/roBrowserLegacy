@@ -49,11 +49,11 @@ function onUIOpen(pkt) {
 
 	switch (pkt.ui_type) {
 		case 0:
-			// Same request the bank window makes when it opens; the answer opens it (Engine/MapEngine/Bank.js)
+			// Same request the bank window makes when it opens; the server acks and requests the balance (Engine/MapEngine/Bank.js)
 			if (Configs.get('enableBank')) {
-				const bankCheck = new PACKET.CZ.REQ_BANKING_CHECK();
-				bankCheck.AID = Session.AID;
-				Network.sendPacket(bankCheck);
+				const bankOpen = new PACKET.CZ.REQ_BANK_OPEN();
+				bankOpen.AID = Session.AID;
+				Network.sendPacket(bankOpen);
 			}
 			break;
 		case 1:
@@ -71,8 +71,8 @@ function onUIOpen(pkt) {
 			TipBox.showTip(pkt.data);
 			break;
 		case 6:
-			// data is a quest id, or 0 for the window alone
-			Quest.getUI().showQuest(pkt.data);
+			// data is a quest id, or 0 for the window alone (0x0a38 omits data)
+			Quest.getUI().showQuest(pkt.data || 0);
 			break;
 		case 7:
 			if (Configs.get('enableCheckAttendance') && PACKETVER.value >= 20180307) {
@@ -121,6 +121,7 @@ function onDressRoomOpen() {
  * Initialize
  */
 export default function MainEngine() {
+	Network.hookPacket(PACKET.ZC.UI_OPEN_LEGACY, onUIOpen);
 	Network.hookPacket(PACKET.ZC.UI_OPEN, onUIOpen);
 	Network.hookPacket(PACKET.ZC.UI_OPEN_V3, onUIOpen);
 	Network.hookPacket(PACKET.ZC.STYLE_CHANGE_RES, onStyleChangeResult);
