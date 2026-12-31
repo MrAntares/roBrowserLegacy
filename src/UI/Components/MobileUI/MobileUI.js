@@ -27,6 +27,7 @@ import cssText from './MobileUI.css?raw';
 import defaultTexts from './robrowser_mobileui.txt?raw';
 import glMatrix from 'Vendors/gl-matrix.js';
 import Camera from 'Renderer/Camera.js';
+import KEYS from 'Controls/KeyEventHandler.js';
 import BattleMode from 'Controls/BattleMode.js';
 import ProcessCommand from 'Controls/ProcessCommand.js';
 import StatusIcons from 'UI/Components/StatusIcons/StatusIcons.js';
@@ -1610,6 +1611,19 @@ function setupShortcutSync(mobileRoot) {
 		attributes: true,
 		attributeFilter: ['style']
 	});
+
+	let lastModifierState = `${KEYS.SHIFT}|${KEYS.ALT}|${KEYS.CTRL}`;
+	const syncOnModifierChange = () => {
+		const nextState = `${KEYS.SHIFT}|${KEYS.ALT}|${KEYS.CTRL}`;
+		if (nextState !== lastModifierState) {
+			lastModifierState = nextState;
+			MobileUI.refreshShortcutIcons();
+		}
+	};
+
+	window.addEventListener('keydown', syncOnModifierChange);
+	window.addEventListener('keyup', syncOnModifierChange);
+	window.addEventListener('blur', syncOnModifierChange);
 }
 
 /**
