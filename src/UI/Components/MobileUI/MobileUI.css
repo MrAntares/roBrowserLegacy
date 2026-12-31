@@ -30,8 +30,14 @@
 #MobileUI #toggleUIButton {
 	top: 1%;
 	left: 1%;
-	width: 6.5vmin;
-	height: 6.5vmin;
+	width: 9vmin;
+	height: 5.5vmin;
+	padding: 0;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	background: transparent;
+	border: none;
 }
 
 #MobileUI .buttons {
@@ -40,6 +46,48 @@
 	border: 1px solid grey;
 	font-size: 4vmin;
 	font-weight: bold;
+}
+
+#MobileUI .icon-ring,
+#MobileUI .icon-double-ring {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background-color: rgba(193, 193, 193, 0.33);
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: 100% 100%;
+}
+
+#MobileUI .icon-ring {
+	background-image: var(--icon-ring);
+}
+
+#MobileUI .icon-double-ring {
+	background-image: var(--icon-double-ring);
+}
+
+#MobileUI .btn-icon {
+	width: 56%;
+	height: 56%;
+	object-fit: contain;
+	pointer-events: none;
+	user-select: none;
+	-webkit-user-drag: none;
+	display: block;
+}
+
+#MobileUI #toggleUIButton .btn-icon {
+	width: 100%;
+	height: 100%;
+}
+
+#MobileUI .icon-double-ring .btn-icon {
+	width: 48%;
+	height: 48%;
 }
 
 #MobileUI .mobileKeys {
@@ -92,16 +140,24 @@
 		transform 0.3s ease;
 }
 
+#MobileUI .icon-ring.active,
+#MobileUI .icon-double-ring.active {
+	background-color: rgba(144, 238, 144, 0.65);
+	background-image: var(--icon-ring);
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: 100% 100%;
+	border: none;
+	border-radius: 50%;
+}
+
+#MobileUI .icon-double-ring.active {
+	background-image: var(--icon-double-ring);
+}
+
 #MobileUI #toggleUIButton:active {
-	background: linear-gradient(135deg, rgba(144, 238, 144, 0.5), rgba(193, 255, 193, 0.8));
-	border: 2px solid rgba(144, 238, 144, 0.8);
-	box-shadow: 0px 4px 8px rgba(144, 238, 144, 0.4);
-	border-radius: 8px;
-	animation: pulse 1.5s infinite;
-	transition:
-		background 0.3s ease,
-		box-shadow 0.3s ease,
-		transform 0.3s ease;
+	transform: scale(0.95);
+	transition: transform 0.1s ease;
 }
 
 @keyframes pulse {
@@ -117,7 +173,35 @@
 }
 
 #MobileUI .pressed {
-	background: rgba(193, 255, 255, 0.33);
+	background: rgba(144, 238, 144, 0.75);
+	box-shadow: 0 0 14px rgba(144, 238, 144, 0.9);
+}
+
+#MobileUI .icon-ring.pressed,
+#MobileUI .icon-double-ring.pressed,
+#MobileUI .FButton.pressed {
+	background: none;
+	background-color: rgba(144, 238, 144, 0.75);
+	background-image: var(--icon-ring);
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: 100% 100%;
+	box-shadow: 0 0 14px rgba(144, 238, 144, 0.9);
+}
+
+#MobileUI .icon-double-ring.pressed {
+	background-image: var(--icon-double-ring);
+}
+
+#MobileUI .atkButton.pressed {
+	background-color: #4caf50;
+	box-shadow: 0 0 16px rgba(76, 175, 80, 0.95);
+}
+
+#MobileUI #toggleUIButton.pressed {
+	background: transparent;
+	box-shadow: none;
+	filter: drop-shadow(0 0 8px rgba(144, 238, 144, 0.95));
 }
 
 #MobileUI .buttonTip {
@@ -236,12 +320,21 @@
 
 #MobileUI .guideIcon {
 	flex: 0 0 9vmin;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 6vmin;
 	text-align: center;
 	font-size: 4.5vmin;
 	background: rgba(193, 193, 193, 0.33);
 	border: 1px solid grey;
 	border-radius: 6px;
 	padding: 0.5vmin 0;
+}
+
+#MobileUI .guideIcon .btn-icon {
+	width: 5vmin;
+	height: 5vmin;
 }
 
 #MobileUI .guideText {
@@ -281,8 +374,8 @@
 	position: absolute;
 	width: 17.5vmin;
 	height: 17.5vmin;
-	background-color: #f44336;
-	border: 1px solid #666;
+	background-color: #99aed9;
+	border: none;
 	border-radius: 50%;
 	font-size: 7vmin;
 	color: white;
@@ -293,13 +386,32 @@
 	cursor: pointer;
 }
 
+#MobileUI .FButton.has-slot-icon {
+	font-size: 0;
+}
+
+#MobileUI .FButton .hotkey-slot-icon {
+	width: 58%;
+	height: 58%;
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: contain;
+	pointer-events: none;
+	display: block;
+}
+
+#MobileUI .atkButton .btn-icon {
+	width: 58%;
+	height: 58%;
+}
+
 /* Functional Buttons (around the attack button) -MicromeX */
 #MobileUI .pickupButton {
 	position: absolute;
 	width: 10vmin;
 	height: 10vmin;
-	background: rgba(193, 193, 193, 0.33);
-	border: 1px solid #666;
+	background-color: rgba(193, 193, 193, 0.33);
+	border: none;
 	border-radius: 50%;
 	font-size: 6.25vmin;
 	color: rgb(0, 0, 0);
@@ -308,14 +420,28 @@
 	align-items: center;
 	box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.2);
 	cursor: pointer;
+}
+
+#MobileUI .FButton.has-slot-icon {
+	font-size: 0;
+}
+
+#MobileUI .FButton .hotkey-slot-icon {
+	width: 58%;
+	height: 58%;
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: contain;
+	pointer-events: none;
+	display: block;
 }
 
 #MobileUI .talktonpcButton {
 	position: absolute;
 	width: 10vmin;
 	height: 10vmin;
-	background: rgba(193, 193, 193, 0.33);
-	border: 1px solid #666;
+	background-color: rgba(193, 193, 193, 0.33);
+	border: none;
 	border-radius: 50%;
 	font-size: 6.25vmin;
 	color: rgb(0, 0, 0);
@@ -326,12 +452,26 @@
 	cursor: pointer;
 }
 
+#MobileUI .FButton.has-slot-icon {
+	font-size: 0;
+}
+
+#MobileUI .FButton .hotkey-slot-icon {
+	width: 58%;
+	height: 58%;
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: contain;
+	pointer-events: none;
+	display: block;
+}
+
 #MobileUI .switchshorcutButton {
 	position: absolute;
 	width: 10vmin;
 	height: 10vmin;
-	background: rgba(193, 193, 193, 0.33);
-	border: 1px solid #666;
+	background-color: rgba(193, 193, 193, 0.33);
+	border: none;
 	border-radius: 50%;
 	font-size: 6.25vmin;
 	font-weight: bold;
@@ -343,13 +483,31 @@
 	cursor: pointer;
 }
 
+#MobileUI .FButton.has-slot-icon {
+	font-size: 0;
+}
+
+#MobileUI .FButton .hotkey-slot-icon {
+	width: 58%;
+	height: 58%;
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: contain;
+	pointer-events: none;
+	display: block;
+}
+
 /* Functional Buttons (smaller and proportional) -MicromeX */
 #MobileUI .FButton {
 	position: absolute;
 	width: 7.5vmin;
 	height: 7.5vmin;
-	background: rgba(193, 193, 193, 0.33);
-	border: 1px solid #666;
+	background-color: rgba(193, 193, 193, 0.33);
+	background-image: var(--icon-ring);
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: 100% 100%;
+	border: none;
 	border-radius: 50%;
 	font-size: 3.75vmin;
 	font-weight: bold;
@@ -359,6 +517,20 @@
 	align-items: center;
 	box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.2);
 	cursor: pointer;
+}
+
+#MobileUI .FButton.has-slot-icon {
+	font-size: 0;
+}
+
+#MobileUI .FButton .hotkey-slot-icon {
+	width: 58%;
+	height: 58%;
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: contain;
+	pointer-events: none;
+	display: block;
 }
 
 /* Positioning Buttons Around Attack Button -MicromeX */
@@ -607,41 +779,46 @@
 #MobileUI #hButton:active,
 #MobileUI #jButton:active,
 #MobileUI #kButton:active,
-#MobileUI #lButton:active,
-#MobileUI #switchshorcutButton:active,
-#MobileUI #pickupButton:active {
-	background: linear-gradient(135deg, rgba(144, 238, 144, 0.5), rgba(193, 255, 193, 0.8));
-	border: 2px solid rgba(144, 238, 144, 0.8);
+#MobileUI #lButton:active {
+	background-color: rgba(144, 238, 144, 0.65);
+	background-image: var(--icon-ring);
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: 100% 100%;
+	border: none;
 	box-shadow: 0px 4px 8px rgba(144, 238, 144, 0.4);
 	border-radius: 50%;
 	animation: pulse 1.5s infinite;
 	transition:
-		background 0.3s ease,
+		background-color 0.3s ease,
 		box-shadow 0.3s ease,
 		transform 0.3s ease;
 }
 
+#MobileUI #switchshorcutButton:active,
+#MobileUI #pickupButton:active,
 #MobileUI #talktonpcButton:active {
-	background: linear-gradient(135deg, rgba(144, 238, 144, 0.5), rgba(193, 255, 193, 0.8));
-	border: 2px solid rgba(144, 238, 144, 0.8);
+	background-color: rgba(144, 238, 144, 0.65);
+	background-image: var(--icon-ring);
+	border: none;
 	box-shadow: 0px 4px 8px rgba(144, 238, 144, 0.4);
 	border-radius: 50%;
 	animation: pulse 1.5s infinite;
 	transition:
-		background 0.3s ease,
+		background-color 0.3s ease,
 		box-shadow 0.3s ease,
 		transform 0.3s ease;
 }
 
 #MobileUI #attackButton:active {
 	background-color: #4caf50;
+	background-image: var(--icon-ring);
 	box-shadow: 0px 8px 12px rgba(0, 0, 0, 0.4);
-	border: 2px solid #388e3c;
+	border: none;
 	transition:
 		transform 0.2s ease,
 		background-color 0.2s ease,
-		box-shadow 0.2s ease,
-		border 0.2s ease;
+		box-shadow 0.2s ease;
 }
 
 /* Joystick container -MicromeX */

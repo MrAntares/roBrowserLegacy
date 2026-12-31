@@ -378,6 +378,12 @@ function applySettings() {
 	if (ShortCut && ShortCut.updateAllTooltips) {
 		ShortCut.updateAllTooltips();
 	}
+
+	// Refresh MobileUI hotkey icons if loaded
+	const MobileUI = UIManager.getComponent('MobileUI');
+	if (MobileUI && MobileUI.refreshShortcutIcons) {
+		MobileUI.refreshShortcutIcons();
+	}
 }
 
 /**

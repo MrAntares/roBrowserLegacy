@@ -27,9 +27,44 @@ import cssText from './MobileUI.css?raw';
 import defaultTexts from './robrowser_mobileui.txt?raw';
 import glMatrix from 'Vendors/gl-matrix.js';
 import Camera from 'Renderer/Camera.js';
+import KEYS from 'Controls/KeyEventHandler.js';
 import BattleMode from 'Controls/BattleMode.js';
 import ProcessCommand from 'Controls/ProcessCommand.js';
 import StatusIcons from 'UI/Components/StatusIcons/StatusIcons.js';
+import ShortCut from 'UI/Components/ShortCut/ShortCut.js';
+import arrowLeftIcon from './assets/arrow-left.png';
+import arrowRightIcon from './assets/arrow-right.png';
+import attackIcon from './assets/attack.png';
+import chatIcon from './assets/chat.png';
+import doubleRingIcon from './assets/double-ring.png';
+import followIcon from './assets/follow.png';
+import hotkeyIcon from './assets/hotkey.png';
+import pickupIcon from './assets/pickup.png';
+import ringIcon from './assets/ring.png';
+import settingsIcon from './assets/settings.png';
+import sitIcon from './assets/sit.png';
+import switchIcon from './assets/switch.png';
+import targetIcon from './assets/target.png';
+import toggleOffIcon from './assets/toggle-off.png';
+import toggleOnIcon from './assets/toggle-on.png';
+
+const ICONS = {
+	'arrow-left': arrowLeftIcon,
+	'arrow-right': arrowRightIcon,
+	attack: attackIcon,
+	chat: chatIcon,
+	'double-ring': doubleRingIcon,
+	follow: followIcon,
+	hotkey: hotkeyIcon,
+	pickup: pickupIcon,
+	ring: ringIcon,
+	settings: settingsIcon,
+	sit: sitIcon,
+	switch: switchIcon,
+	target: targetIcon,
+	'toggle-off': toggleOffIcon,
+	'toggle-on': toggleOnIcon
+};
 
 const vec2 = glMatrix.vec2;
 const mat2 = glMatrix.mat2;
@@ -194,7 +229,11 @@ function applyTexts() {
 		const id = arg !== undefined ? 'TIP_skillKey' : `TIP_${button.id}`;
 
 		if (id in _texts) {
-			button.dataset.tip = getText(id, arg);
+			const text = getText(id, arg);
+			button.dataset.tip = text;
+			if (button.querySelector('img')) {
+				button.setAttribute('aria-label', text);
+			}
 		}
 	});
 
@@ -236,7 +275,12 @@ function buildGuide(root) {
 
 			const icon = document.createElement('span');
 			icon.className = 'guideIcon';
-			icon.textContent = button ? button.textContent.trim() : entry.icon;
+			const buttonImg = button ? button.querySelector('img') : null;
+			if (buttonImg) {
+				icon.appendChild(buttonImg.cloneNode(true));
+			} else {
+				icon.textContent = button ? button.textContent.trim() : entry.icon;
+			}
 
 			const text = document.createElement('div');
 			text.className = 'guideText';
@@ -502,10 +546,31 @@ function bindButton(root, selector, handler) {
 }
 
 /**
+ * Populate icon images and ring background CSS variables inside the shadow root
+ *
+ * @param {ShadowRoot} root
+ */
+function applyIcons(root) {
+	const iconStyle = document.createElement('style');
+	iconStyle.textContent =
+		`#MobileUI {` + `--icon-ring: url(${ringIcon});` + `--icon-double-ring: url(${doubleRingIcon});` + `}`;
+	root.appendChild(iconStyle);
+
+	root.querySelectorAll('img[data-icon]').forEach(img => {
+		const src = ICONS[img.dataset.icon];
+		if (src) {
+			img.src = src;
+		}
+	});
+}
+
+/**
  * Initialize UI
  */
 MobileUI.init = function init() {
 	const root = MobileUI.getRoot();
+
+	applyIcons(root);
 
 	bindButton(root, '#toggleUIButton', e => {
 		toggleButtons();
@@ -616,25 +681,47 @@ MobileUI.init = function init() {
 		stopPropagation(e);
 	});
 
-	// Press effect for .buttons and .FButton
-	root.querySelectorAll('.buttons').forEach(btn => {
-		btn.addEventListener('mousedown', e => e.target.classList.add('pressed'));
-		btn.addEventListener('touchstart', e => e.target.classList.add('pressed'));
-		btn.addEventListener('mouseup', e => e.target.classList.remove('pressed'));
-		btn.addEventListener('touchend', e => e.target.classList.remove('pressed'));
-	});
+	// Press effect for all buttons (capture phase so bindButton's stopImmediatePropagation never blocks it)
+	root.querySelectorAll('button').forEach(btn => {
+		let releaseTimer = null;
+		let pressedAt = 0;
 
-	root.querySelectorAll('.FButton').forEach(btn => {
-		btn.addEventListener('mousedown', e => e.target.classList.add('pressed'));
-		btn.addEventListener('touchstart', e => e.target.classList.add('pressed'));
-		btn.addEventListener('mouseup', e => e.target.classList.remove('pressed'));
-		btn.addEventListener('touchend', e => e.target.classList.remove('pressed'));
+		const press = () => {
+			if (releaseTimer !== null) {
+				clearTimeout(releaseTimer);
+				releaseTimer = null;
+			}
+			pressedAt = Date.now();
+			btn.classList.add('pressed');
+		};
+
+		const release = () => {
+			const elapsed = Date.now() - pressedAt;
+			const remaining = Math.max(0, 150 - elapsed);
+			if (remaining === 0) {
+				btn.classList.remove('pressed');
+			} else if (releaseTimer === null) {
+				releaseTimer = setTimeout(() => {
+					releaseTimer = null;
+					btn.classList.remove('pressed');
+				}, remaining);
+			}
+		};
+
+		btn.addEventListener('mousedown', press, { capture: true });
+		btn.addEventListener('touchstart', press, { capture: true, passive: true });
+		btn.addEventListener('mouseup', release, { capture: true });
+		btn.addEventListener('mouseleave', release, { capture: true });
+		btn.addEventListener('touchend', release, { capture: true });
+		btn.addEventListener('touchcancel', release, { capture: true });
 	});
 
 	// Initialize the joystick - MicromeX
 	setupJoystick();
 	// Initialize the NPC Talk Button - MicromeX
 	setupTalkToNpcButton();
+	// Sync hotkey button icons with ShortCut slots
+	setupShortcutSync(root);
 
 	setupGuide(root);
 	applyTexts();
@@ -778,6 +865,11 @@ function toggleButtons() {
 
 		showButtons = true;
 	}
+
+	const toggleImg = root.querySelector('#toggleUIButton img');
+	if (toggleImg) {
+		toggleImg.src = showButtons ? ICONS['toggle-on'] : ICONS['toggle-off'];
+	}
 }
 
 /**
@@ -845,6 +937,10 @@ function toggleStatus() {
 
 	host.style.display = show ? '' : 'none';
 	button.classList.toggle('active', show);
+	const img = button.querySelector('img');
+	if (img) {
+		img.src = show ? ICONS['arrow-right'] : ICONS['arrow-left'];
+	}
 }
 
 /**
@@ -1367,6 +1463,167 @@ function isFreeCell(x, y) {
 	});
 
 	return free;
+}
+
+const HOTKEY_BINDINGS = [
+	['#f1Button', 112],
+	['#f2Button', 113],
+	['#f3Button', 114],
+	['#f4Button', 115],
+	['#f5Button', 116],
+	['#f6Button', 117],
+	['#f7Button', 118],
+	['#f8Button', 119],
+	['#f9Button', 120],
+	['#n1Button', 49],
+	['#n2Button', 50],
+	['#n3Button', 51],
+	['#n4Button', 52],
+	['#n5Button', 53],
+	['#n6Button', 54],
+	['#n7Button', 55],
+	['#n8Button', 56],
+	['#n9Button', 57],
+	['#qButton', 81],
+	['#wButton', 87],
+	['#eButton', 69],
+	['#rButton', 82],
+	['#tButton', 84],
+	['#yButton', 89],
+	['#uButton', 85],
+	['#iButton', 73],
+	['#oButton', 79],
+	['#aButton', 65],
+	['#sButton', 83],
+	['#dButton', 68],
+	['#fButton', 70],
+	['#gButton', 71],
+	['#hButton', 72],
+	['#jButton', 74],
+	['#kButton', 75],
+	['#lButton', 76]
+];
+
+/**
+ * Resolve the ShortCut slot index bound to a MobileUI hotkey keyCode, if any.
+ *
+ * @param {number} keyCode
+ * @returns {number|null}
+ */
+function getBoundShortcutSlot(keyCode) {
+	const binding = BattleMode.match(keyCode);
+	if (!binding || binding.component !== 'ShortCut') {
+		return null;
+	}
+	const match = /^EXECUTE(\d+)$/.exec(binding.cmd);
+	return match ? parseInt(match[1], 10) : null;
+}
+
+/**
+ * Sync a single MobileUI hotkey button with its bound ShortCut slot icon
+ *
+ * @param {ShadowRoot} mobileRoot
+ * @param {ShadowRoot} shortcutRoot
+ * @param {string} selector
+ * @param {number} keyCode
+ */
+function syncShortcutButton(mobileRoot, shortcutRoot, selector, keyCode) {
+	const btn = mobileRoot.querySelector(selector);
+	if (!btn) {
+		return;
+	}
+
+	const slotIndex = getBoundShortcutSlot(keyCode);
+	const slotImg = slotIndex !== null ? shortcutRoot.querySelector(`.container[data-index="${slotIndex}"] .img`) : null;
+	const bg = slotImg ? slotImg.style.backgroundImage : '';
+
+	let iconEl = btn.querySelector('.hotkey-slot-icon');
+	if (bg) {
+		if (!iconEl) {
+			iconEl = document.createElement('span');
+			iconEl.className = 'hotkey-slot-icon';
+			btn.appendChild(iconEl);
+		}
+		iconEl.style.backgroundImage = bg;
+		btn.classList.add('has-slot-icon');
+	} else {
+		if (iconEl) {
+			iconEl.remove();
+		}
+		btn.classList.remove('has-slot-icon');
+	}
+}
+
+/**
+ * Refresh all MobileUI hotkey button icons from current BattleMode bindings and ShortCut slots
+ */
+MobileUI.refreshShortcutIcons = function refreshShortcutIcons() {
+	const mobileRoot = MobileUI.getRoot();
+	const shortcutRoot = ShortCut.getRoot();
+	if (!mobileRoot || !shortcutRoot) {
+		return;
+	}
+
+	HOTKEY_BINDINGS.forEach(([selector, keyCode]) => {
+		syncShortcutButton(mobileRoot, shortcutRoot, selector, keyCode);
+	});
+};
+
+/**
+ * Observe ShortCut slots and mirror their item/skill icons onto MobileUI hotkey buttons
+ *
+ * @param {ShadowRoot} mobileRoot
+ */
+function setupShortcutSync(mobileRoot) {
+	const shortcutRoot = ShortCut.getRoot();
+	if (!shortcutRoot) {
+		return;
+	}
+
+	MobileUI.refreshShortcutIcons();
+
+	const observer = new MutationObserver(mutations => {
+		const updated = new Set();
+		mutations.forEach(mutation => {
+			const container =
+				mutation.target instanceof Element ? mutation.target.closest('.container[data-index]') : null;
+			if (container) {
+				const idx = parseInt(container.getAttribute('data-index'), 10);
+				if (!Number.isNaN(idx)) {
+					updated.add(idx);
+				}
+			}
+		});
+
+		if (updated.size > 0) {
+			HOTKEY_BINDINGS.forEach(([selector, keyCode]) => {
+				const slotIndex = getBoundShortcutSlot(keyCode);
+				if (slotIndex !== null && updated.has(slotIndex)) {
+					syncShortcutButton(mobileRoot, shortcutRoot, selector, keyCode);
+				}
+			});
+		}
+	});
+
+	observer.observe(shortcutRoot, {
+		childList: true,
+		subtree: true,
+		attributes: true,
+		attributeFilter: ['style']
+	});
+
+	let lastModifierState = `${KEYS.SHIFT}|${KEYS.ALT}|${KEYS.CTRL}`;
+	const syncOnModifierChange = () => {
+		const nextState = `${KEYS.SHIFT}|${KEYS.ALT}|${KEYS.CTRL}`;
+		if (nextState !== lastModifierState) {
+			lastModifierState = nextState;
+			MobileUI.refreshShortcutIcons();
+		}
+	};
+
+	window.addEventListener('keydown', syncOnModifierChange);
+	window.addEventListener('keyup', syncOnModifierChange);
+	window.addEventListener('focus', syncOnModifierChange);
 }
 
 /**
