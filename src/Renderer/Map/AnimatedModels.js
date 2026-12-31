@@ -1090,11 +1090,12 @@ export function animationElapsed(model, tick, setup) {
  * @param {boolean} force
  */
 function updateModelBuffer(gl, model, tick, force) {
-	let elapsed = animationElapsed(model, tick, force);
-	if (GraphicsSettings.performanceMode) {
-		elapsed = Math.floor(elapsed / 66) * 66;
+	const frameDuration = 1000 / (model.fps / (GraphicsSettings.performanceMode ? 2 : 1.14));
+	const currentAnimFrame = Math.floor(tick / frameDuration);
+	if (!force && model.lastAnimFrame === currentAnimFrame && !model.staticModel) {
+		return;
 	}
-
+	const elapsed = animationElapsed(model, tick, force);
 	// The frame of each placement
 	let changed = force || model.lastAnimFrame === -1;
 	const numInstances = model.instances.length;
@@ -1108,7 +1109,7 @@ function updateModelBuffer(gl, model, tick, force) {
 	if (!changed) {
 		return;
 	}
-	model.lastAnimFrame = elapsed;
+	model.lastAnimFrame = currentAnimFrame;
 	model.lastFrame = elapsed;
 
 	// Node matrices once for each frame shown, then each placement's
