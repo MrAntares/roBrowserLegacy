@@ -156413,8 +156413,10 @@ function animationElapsed(model, tick, setup) {
 * @param {boolean} force
 */
 function updateModelBuffer(gl, model, tick, force) {
-	let elapsed = animationElapsed(model, tick, force);
-	if (GraphicsSettings.performanceMode) elapsed = Math.floor(elapsed / 66) * 66;
+	const frameDuration = 1e3 / (model.fps / (GraphicsSettings.performanceMode ? 2 : 1.14));
+	const currentAnimFrame = Math.floor(tick / frameDuration);
+	if (!force && model.lastAnimFrame === currentAnimFrame && (!model.staticModel || model.uvPlans.length > 0)) return;
+	const elapsed = animationElapsed(model, tick, force);
 	let changed = force || model.lastAnimFrame === -1;
 	const numInstances = model.instances.length;
 	for (let i = 0; i < numInstances; i++) {
@@ -156425,7 +156427,7 @@ function updateModelBuffer(gl, model, tick, force) {
 		}
 	}
 	if (!changed) return;
-	model.lastAnimFrame = elapsed;
+	model.lastAnimFrame = currentAnimFrame;
 	model.lastFrame = elapsed;
 	if (!model._finalsByFrame) {
 		model._finalsByFrame = /* @__PURE__ */ new Map();
