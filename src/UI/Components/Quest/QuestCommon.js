@@ -283,6 +283,20 @@ export function createQuest(config) {
 	};
 
 	/**
+	 * Show the quest window, and the details of one quest when it is in the list
+	 *
+	 * @param {number} questID - 0 to only show the window
+	 */
+	Quest.showQuest = function showQuest(questID) {
+		if (questID) {
+			Quest.showQuestInfo(questID);
+			return;
+		}
+		this.ui.show();
+		this.focus();
+	};
+
+	/**
 	 * Set Quest list
 	 *
 	 * @param {Array} quests
