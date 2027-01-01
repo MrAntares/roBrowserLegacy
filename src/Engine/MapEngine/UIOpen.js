@@ -12,9 +12,11 @@
  * Load dependencies
  */
 import Configs from 'Core/Configs.js';
+import DB from 'DB/DBManager.js';
 import Network from 'Network/NetworkManager.js';
 import PACKET from 'Network/PacketStructure.js';
 import PACKETVER from 'Network/PacketVerManager.js';
+import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import CheckAttendance from 'UI/Components/CheckAttendance/CheckAttendance.js';
 import EnchantGradeUI from 'UI/Components/EnchantGrade/EnchantGrade.js';
 import EnchantUI from 'UI/Components/Enchant/Enchant.js';
@@ -97,6 +99,38 @@ function onStyleChangeResult(pkt) {
 }
 
 /**
+ * The server answers an attendance claim (ZC_ACK_CHECK_ATTENDANCE)
+ *
+ * As the official client does: 0 updates the open window to the new count,
+ * claimed today; 1 says the claim failed and closes it.
+ *
+ * @param {object} pkt - PACKET.ZC.ACK_CHECK_ATTENDANCE
+ */
+function onAttendanceReply(pkt) {
+	const shown = CheckAttendance.__active && CheckAttendance._host && CheckAttendance._host.style.display !== 'none';
+
+	if (pkt.type === 0) {
+		if (shown) {
+			CheckAttendance.setData(pkt.data * 10 + 1);
+			CheckAttendance.cleanUI();
+			CheckAttendance.updateUI();
+		}
+		return;
+	}
+
+	if (pkt.type === 1) {
+		ChatBox.addText(
+			DB.getMessage(3472, 'You failed to check. Please try again.'),
+			ChatBox.TYPE.ERROR,
+			ChatBox.FILTER.PUBLIC_LOG
+		);
+		if (shown) {
+			CheckAttendance.onClose();
+		}
+	}
+}
+
+/**
  * ZC_DRESSROOM_OPEN: the dress room (script command opendressroom)
  */
 function onDressRoomOpen() {
@@ -110,5 +144,6 @@ export default function MainEngine() {
 	Network.hookPacket(PACKET.ZC.UI_OPEN, onUIOpen);
 	Network.hookPacket(PACKET.ZC.UI_OPEN_V3, onUIOpen);
 	Network.hookPacket(PACKET.ZC.STYLE_CHANGE_RES, onStyleChangeResult);
+	Network.hookPacket(PACKET.ZC.ACK_CHECK_ATTENDANCE, onAttendanceReply);
 	Network.hookPacket(PACKET.ZC.DRESSROOM_OPEN, onDressRoomOpen);
 }
