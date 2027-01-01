@@ -932,6 +932,9 @@ export function createEquipment({
 	})();
 
 	function onDragOver(event) {
+		if (SwitchEquip._host && event.composedPath().includes(SwitchEquip._host)) {
+			return false;
+		}
 		if (window._OBJ_DRAG_) {
 			const data = window._OBJ_DRAG_;
 			if (data.type === 'item') {
@@ -973,6 +976,9 @@ export function createEquipment({
 	}
 
 	function onDrop(event) {
+		if (SwitchEquip._host && event.composedPath().includes(SwitchEquip._host)) {
+			return false;
+		}
 		let item, data;
 		event.stopImmediatePropagation();
 
