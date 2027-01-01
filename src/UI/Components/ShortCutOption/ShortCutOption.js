@@ -154,6 +154,12 @@ ShortCutOption.onAppend = function () {
  * Remove from window (and so clean up)
  */
 ShortCutOption.onRemove = function () {
+	ShortCutOption.isCapturing = false;
+	this.getRoot()
+		.querySelectorAll('td.selected')
+		.forEach(el => {
+			el.classList.remove('selected');
+		});
 	_preferences.x = parseInt(this._host.style.left, 10);
 	_preferences.y = parseInt(this._host.style.top, 10);
 	_preferences.save();

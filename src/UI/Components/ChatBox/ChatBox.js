@@ -1081,6 +1081,16 @@ ChatBox.onKeyDown = function OnKeyDown(event) {
 			if (UIManager.getComponent('ShortCutOption')?.isCapturing) {
 				return true;
 			}
+			// Leave the keys to another focused window (a list, a scroll box...).
+			const ownsFocus =
+				!activeElement ||
+				activeElement === document.body ||
+				activeElement.tagName === 'CANVAS' ||
+				isChatInputFocused ||
+				root.contains(activeElement);
+			if (!ownsFocus) {
+				return true;
+			}
 			if (
 				(!isChatInputFocused || event.ctrlKey || KEYS.CTRL || event.altKey || KEYS.ALT) &&
 				ChatBox.processBattleMode(event.which)
@@ -1089,15 +1099,8 @@ ChatBox.onKeyDown = function OnKeyDown(event) {
 				event.stopImmediatePropagation();
 				return false;
 			}
-			// Leave the keys to another focused window (a list, a scroll box...).
-			const ownsFocus =
-				!activeElement ||
-				activeElement === document.body ||
-				activeElement.tagName === 'CANVAS' ||
-				isChatInputFocused ||
-				root.contains(activeElement);
 			const content = root.querySelector(`.content[data-content="${this.activeTab}"]`);
-			if (!ownsFocus || !content) {
+			if (!content) {
 				return true;
 			}
 			const up = event.which === KEYS.PAGEUP;
