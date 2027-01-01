@@ -88334,12 +88334,13 @@ var init_WebGL = __esmMin((() => {
 	};
 }));
 // src/Renderer/Effects/PostProcess.js
-var _effects, _activeEffects, _readFbo, _writeFbo, PostProcess;
+var _effects, _activeEffects, _ready, _readFbo, _writeFbo, PostProcess;
 var init_PostProcess = __esmMin((() => {
 	init_Graphics();
 	init_PerfProbe();
 	_effects = [];
 	_activeEffects = [];
+	_ready = /* @__PURE__ */ new Set();
 	_readFbo = null;
 	_writeFbo = null;
 	PostProcess = class PostProcess {
@@ -88354,7 +88355,25 @@ var init_PostProcess = __esmMin((() => {
 				return;
 			}
 			_effects.push(module);
-			module.init(gl);
+		}
+		/**
+		* Whether the built-in passes are registered. They stay registered across
+		* map changes, until clean().
+		* @return {boolean}
+		*/
+		static isRegistered() {
+			return _effects.length > 0;
+		}
+		/**
+		* Run a module's init() once, until it is cleaned.
+		* @param {ShaderModule} module
+		* @param {WebGLRenderingContext} gl
+		*/
+		static setUp(module, gl) {
+			if (!_ready.has(module)) {
+				_ready.add(module);
+				module.init(gl);
+			}
 		}
 		/**
 		* Prepare the pipeline for the scene rendering.
@@ -88363,6 +88382,7 @@ var init_PostProcess = __esmMin((() => {
 		*/
 		static prepare(gl) {
 			_activeEffects = _effects.filter((e) => e.isActive());
+			for (let i = 0; i < _activeEffects.length; i++) PostProcess.setUp(_activeEffects[i], gl);
 			this.validateBuffers(gl);
 			if (_activeEffects.length > 0) PostProcess.beforeRenderPass(gl, _writeFbo);
 			else PostProcess.beforeRenderPass(gl, null);
@@ -88434,10 +88454,8 @@ var init_PostProcess = __esmMin((() => {
 		* restart Modules when crashs
 		*/
 		static restartModules(gl) {
-			_activeEffects.forEach((module) => {
-				module.clean(gl);
-				module.init(gl);
-			});
+			_ready.forEach((module) => module.clean(gl));
+			_ready.clear();
 			_activeEffects = [];
 			if (_readFbo) {
 				if (gl.isTexture(_readFbo.texture)) gl.deleteTexture(_readFbo.texture);
@@ -88461,7 +88479,7 @@ var init_PostProcess = __esmMin((() => {
 			const scaledHeight = Math.floor(height * scale);
 			_readFbo = this.createFbo(gl, scaledWidth, scaledHeight, _readFbo);
 			_writeFbo = this.createFbo(gl, scaledWidth, scaledHeight, _writeFbo);
-			_effects.forEach((module) => {
+			_ready.forEach((module) => {
 				if (module.recreateFbo) module.recreateFbo(gl, scaledWidth, scaledHeight);
 			});
 		}
@@ -88469,7 +88487,8 @@ var init_PostProcess = __esmMin((() => {
 		* Clean current registered modules
 		*/
 		static clean(gl) {
-			_effects.forEach((module) => module.clean(gl));
+			_ready.forEach((module) => module.clean(gl));
+			_ready.clear();
 			_effects = [];
 			_activeEffects = [];
 			if (_readFbo) {
@@ -179499,6 +179518,11 @@ var init_PacketStructure = __esmMin((() => {
 		pkt_buf.writeShort(2799);
 		return pkt_buf;
 	};
+	PACKET.ZC.ACK_CHECK_ATTENDANCE = function PACKET_ZC_ACK_CHECK_ATTENDANCE(fp, end) {
+		this.type = fp.readULong();
+		this.data = fp.readULong();
+	};
+	PACKET.ZC.ACK_CHECK_ATTENDANCE.size = 10;
 	PACKET.CZ.USE_SKILL_TOGROUND3 = function PACKET_CZ_USE_SKILL_TOGROUND3() {
 		this.selectedLevel = 0;
 		this.SKID = 0;
@@ -215401,6 +215425,7 @@ var init_PacketRegister = __esmMin((() => {
 		2765: PACKET.AC.LOGIN_TAREN_REFUSE2,
 		2784: PACKET.AC.REFUSE_LOGIN_USA,
 		2799: PACKET.CZ.REQ_CHECK_ATTENDANCE,
+		2800: PACKET.ZC.ACK_CHECK_ATTENDANCE,
 		2804: PACKET.CZ.USE_SKILL_TOGROUND3,
 		2806: PACKET.ZC.ACK_RANKING2,
 		2807: PACKET.ZC.ACK_REQNAME_BYGID2,
@@ -218014,7 +218039,7 @@ function _scheduleLogCallback(cb) {
 function _processLogEntry(entry) {
 	if (entry.type === LOG_ENTRY_KNOWN) {
 		if (entry.dumpBytes) console.log("%c[Network] Dump Recv:\n%cPacket ID: 0x%s\nPacket Name: %s\nLength: %d\nContent:\n%s", "color:#900090", "color:inherit", entry.pktId.toString(16), entry.pktName, entry.pktLen, utilsBufferToHexString(entry.dumpBytes).toUpperCase());
-		console.log("%c[Network] Recv:", "color:#900090", entry.instance, entry.hasCallback ? "" : "(no callback)");
+		console.log("%c[Network] Recv: %s", "color:#900090", "0x" + entry.pktId.toString(16) + " " + entry.pktName, entry.instance, entry.hasCallback ? "" : "(no callback)");
 	} else if (entry.type === LOG_ENTRY_UNKNOWN) {
 		if (entry.dumpBytes) console.log("%c[Network] Dump Recv:\n%cPacket ID: 0x%s\nPacket Name: [UNKNOWN]\nLength: %d\nContent:\n%s", "color:#900090", "color:inherit", entry.pktId.toString(16), entry.pktLen, utilsBufferToHexString(entry.dumpBytes).toUpperCase());
 		console.error("[Network] Packet \"%c0x%s%c\" not registered, skipping %d bytes.", "font-weight:bold", entry.pktId.toString(16), "font-weight:normal", entry.pktLen);
@@ -218102,7 +218127,7 @@ function sendPacket(Packet) {
 		const id = new BinaryReader(pkt.buffer).readUShort();
 		console.log("%c[Network] Dump Send: \n%cPacket ID: 0x%s\nPacket Name: %s\nLength: %d\nContent:\n%s", "color:#007070", "color:inherit", id.toString(16), Packet.constructor.name, pkt.buffer.byteLength, utilsBufferToHexString(pkt.buffer).toUpperCase());
 	}
-	if (packetLog) console.log("%c[Network] Send:", "color:#007070", Packet);
+	if (packetLog) console.log("%c[Network] Send: %s", "color:#007070", Packet.constructor.name, Packet);
 	if (_socket && _socket.isZone) PacketCrypt_default.process(pkt.view);
 	send(pkt.buffer);
 	if (perfOn) {
@@ -385681,8 +385706,10 @@ function onAnimatedModelComplete(data) {
 * Register PostProcessing Modules in pass order
 */
 function registerPostProcessModules(gl) {
-	if (WebGL_default.detectBadWebGL(gl)) GraphicsSettings.bloom = false;
-	else PostProcess.register(Bloom, gl);
+	const badWebGL = WebGL_default.detectBadWebGL(gl);
+	if (badWebGL) GraphicsSettings.bloom = false;
+	if (PostProcess.isRegistered()) return;
+	if (!badWebGL) PostProcess.register(Bloom, gl);
 	PostProcess.register(GaussianBlur, gl);
 	PostProcess.register(FXAA, gl);
 	PostProcess.register(CAS, gl);
@@ -385911,7 +385938,7 @@ var init_MapRenderer = __esmMin((() => {
 				MapRenderer._loadRequest = Thread.send("LOAD_MAP", filename, afterFade(loadStep(loadId, onMapComplete)));
 				Background.setLoading(() => {
 					if (loadId !== MapRenderer._loadId) return;
-					MapRenderer.free();
+					MapRenderer.free(true);
 					Renderer.remove();
 					faded = true;
 					waiting.splice(0).forEach((fn) => fn());
@@ -385947,8 +385974,10 @@ var init_MapRenderer = __esmMin((() => {
 		}
 		/**
 		* Clean up data
+		*
+		* @param {boolean} [keepPostProcess=false] - keep post-processing buffers/passes across map-to-map warps
 		*/
-		static free() {
+		static free(keepPostProcess = false) {
 			const gl = Renderer.getContext();
 			EntityManager.free();
 			EntityManager.clearLifeCache();
@@ -385967,7 +385996,8 @@ var init_MapRenderer = __esmMin((() => {
 			Sky_default.free(gl);
 			SoundManager.stop();
 			BGM.stop();
-			PostProcess.clean(gl);
+			if (keepPostProcess) VerticalFlip.setActive(false);
+			else PostProcess.clean(gl);
 			Mouse.intersect = false;
 			Cursor.setType(Cursor.ACTION.DEFAULT);
 			this.light = null;
@@ -500488,8 +500518,510 @@ var init_Trade = __esmMin((() => {
 		Trade_default.title = name;
 	};
 }));
-// src/UI/Components/StylingShop/StylingShopLua.js
+// src/UI/Components/DressRoom/DressRoomData.js
+/**
+* The table of a sex: `_f` for 0 (female), `_m` for 1, as the client counts the sex
+*
+* @param {string} table
+* @param {number} sex
+* @return {string}
+*/
+function tableName(table, sex) {
+	return table + (sex === 0 ? "_f" : "_m");
+}
+/**
+* A lua list of {name, value} pairs, indexed from 1, as plain entries
+*
+* @param {object|Map|Array} list - what wasmoon gives for the table
+* @return {Array<{name: string, value: number}>}
+*/
+function readEntries(list) {
+	const entries = [];
+	if (!list || typeof list !== "object") return entries;
+	const at = (key) => list instanceof Map ? list.get(key) : list[key];
+	for (let index = 1;; index++) {
+		const pair = at(index);
+		if (!pair) break;
+		const name = pair instanceof Map ? pair.get(1) : pair[1];
+		const value = pair instanceof Map ? pair.get(2) : pair[2];
+		if (name === void 0 || name === null) break;
+		entries.push({
+			name: String(name),
+			value: Number(value) || 0
+		});
+	}
+	return entries;
+}
+/**
+* The row holding a value, the first one when none does
+*
+* @param {Array<{value: number}>} entries
+* @param {number} value
+* @return {number}
+*/
+function findEntryIndex(entries, value) {
+	const index = entries.findIndex((entry) => entry.value === value);
+	return index < 0 ? 0 : index;
+}
+/**
+* The selected row's value, 0 without one
+* (a job missing from _DressList wears its own clothes)
+*
+* @param {Array<{value: number}>} entries
+* @param {number} selected
+* @return {number}
+*/
+function selectedValue(entries, selected) {
+	return selected >= 0 && selected < entries.length ? entries[selected].value : 0;
+}
+/**
+* Filter a tab's entries to values the job's sprites can render.
+* Client dressroom lua has no separate Doram hairstyle table, so the shared
+* list is filtered to supported Doram IDs before matching or displaying.
+*
+* @param {Array<{name: string, value: number}>} entries
+* @param {{look: string}} tab
+* @param {boolean} isDoram
+* @return {Array<{name: string, value: number}>}
+*/
+function filterTabEntries(entries, tab, isDoram) {
+	if (isDoram && tab.look === "head") return entries.filter((entry) => entry.value >= 1 && entry.value <= 10);
+	return entries;
+}
+/**
+* The ◀ and ▶ buttons (ID_LEFT, ID_RIGHT): the preview turns through the 8 directions
+*
+* @param {number} direction
+* @param {number} step - +1 for ◀, -1 for ▶
+* @return {number}
+*/
+function turn(direction, step) {
+	return (direction + step + 8) % 8;
+}
+var TABS$1;
+var init_DressRoomData = __esmMin((() => {
+	/**
+	* UI/Components/DressRoom/DressRoomData.js
+	*
+	* The dress room's four lists, from the
+	* client's lua files/dressroom/dress_f.lub and jobdresslist.lub.
+	*
+	* The client asks `_get_DressHeadPaletteList(sex, index)` and its siblings,
+	* but those getters take the index alone and read `_DressHeadPaletteList`,
+	* `_DressHeadstyleList`, `_DressBodyPaletteList` and `_DressList`, while the
+	* data defines one table per sex (`..._m`, `..._f`). Every call fails, so
+	* Ragexe 2026-02-19 shows four empty lists. The tables are read here by sex,
+	* as the data means them.
+	*
+	* This file is part of ROBrowser, (http://www.robrowser.com/).
+	*/
+	/**
+	* The lists in the combo box's order, with their tables and messages
+	* (MSI_DRESSROOM_HEARCOLOR .. MSI_DRESSROOM_BODYSTYLE)
+	*/
+	TABS$1 = Object.freeze([
+		Object.freeze({
+			table: "_DressHeadPaletteList",
+			msg: 2763,
+			look: "headPalette"
+		}),
+		Object.freeze({
+			table: "_DressHeadstyleList",
+			msg: 2764,
+			look: "head"
+		}),
+		Object.freeze({
+			table: "_DressBodyPaletteList",
+			msg: 2765,
+			look: "bodyPalette"
+		}),
+		Object.freeze({
+			table: "_DressList",
+			msg: 2766,
+			look: "body",
+			byJob: true
+		})
+	]);
+}));
+// src/UI/Components/DressRoom/DressRoomLua.js
 function fetchFile$1(path) {
+	return new Promise((resolve) => {
+		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
+	});
+}
+/**
+* Load the lua once for the client's data, again after a server switch reloads it
+*
+* @returns {Promise<boolean>} whether the lua is there
+*/
+function load$2() {
+	if (_loading$1 && _generation$2 === DB.generation) return _loading$1;
+	const generation = DB.generation;
+	_generation$2 = generation;
+	_loading$1 = (async () => {
+		let ran = 0;
+		for (const file of FILES$1) {
+			const path = DB.LUA_PATH + file;
+			const data = await fetchFile$1(path);
+			if (!data) {
+				console.warn(`[DressRoom] ${path} not found`);
+				continue;
+			}
+			lua.mountFile(path, data);
+			try {
+				await lua.doFile(path);
+				ran++;
+			} catch (error) {
+				console.warn(`[DressRoom] ${path}: `, error);
+			} finally {
+				lua.unmountFile(path);
+			}
+		}
+		if (generation !== _generation$2) return false;
+		return ran > 0;
+	})();
+	return _loading$1;
+}
+/**
+* One table's {name, value} rows, flattened in lua so the names keep their bytes
+*
+* @param {string} name - a global table
+* @param {number} [job] - its sub-table, for the body styles
+* @return {Array<{name: string, value: number}>}
+*/
+function readTable(name, job) {
+	if (!lua || !/^\w+$/.test(name)) return [];
+	const code = `local t = ${job === void 0 ? name : `(${name} or {})[${job | 0}]`} local o = {} if type(t) == "table" then for i = 1, table.maxn(t) do local p = t[i] if type(p) ~= "table" or p[1] == nil then break end o[#o + 1] = tostring(p[1]) .. "\\2" .. tostring(p[2] or 0) end end return table.concat(o, "\\1")`;
+	try {
+		const bytes = lua.doStringSync(code);
+		const text = bytes instanceof Uint8Array ? CodepageManager.decode(bytes) : String(bytes || "");
+		if (!text) return [];
+		const table = {};
+		text.split("").forEach((row, index) => {
+			const [label, value] = row.split("");
+			table[index + 1] = {
+				1: label,
+				2: Number(value)
+			};
+		});
+		return readEntries(table);
+	} catch (error) {
+		console.warn(`[DressRoom] ${name}: `, error);
+		return [];
+	}
+}
+/**
+* The lists of the dress room for a character
+*
+* @param {number} sex - 0 female, 1 male
+* @param {number} job - the job shown
+* @return {Array<Array<{name: string, value: number}>>} one list per tab
+*/
+function lists(sex, job) {
+	const doram = DB.isDoram(job);
+	return TABS$1.map((tab) => filterTabEntries(readTable(tableName(tab.table, sex), tab.byJob ? job : void 0), tab, doram));
+}
+var FILES$1, _loading$1, _generation$2, DressRoomLua_default;
+var init_DressRoomLua = __esmMin((() => {
+	init_Client();
+	init_DBManager();
+	init_CodepageManager();
+	init_DressRoomData();
+	init_LuaRuntime();
+	FILES$1 = ["dressroom/dress_f.lub", "dressroom/jobdresslist.lub"];
+	_loading$1 = null;
+	_generation$2 = -1;
+	DressRoomLua_default = {
+		load: load$2,
+		lists
+	};
+}));
+// src/UI/Components/DressRoom/DressRoom.html?raw
+var DressRoom_default$2;
+var init_DressRoom$2 = __esmMin((() => {
+	DressRoom_default$2 = "<div id=\"DressRoom\">\r\n	<div class=\"body\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<div class=\"title\">Dress Room</div>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n			down=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n\r\n	<div class=\"list\"></div>\r\n\r\n	<div class=\"stage\">\r\n		<ui-image class=\"back\" src=\"basic_interface/dressroomback.bmp\"></ui-image>\r\n		<canvas width=\"200\" height=\"180\"></canvas>\r\n	</div>\r\n	<ui-button class=\"turn left\" bg=\"scroll1left.bmp\" hover=\"scroll1left.bmp\" down=\"scroll1left.bmp\"></ui-button>\r\n	<ui-button class=\"turn right\" bg=\"scroll1right.bmp\" hover=\"scroll1right.bmp\" down=\"scroll1right.bmp\"></ui-button>\r\n\r\n	<div class=\"combo\">\r\n		<div class=\"label\"></div>\r\n		<ui-button\r\n			class=\"open\"\r\n			bg=\"basic_interface/txtbox_btn_a.bmp\"\r\n			hover=\"basic_interface/txtbox_btn_b.bmp\"\r\n			down=\"basic_interface/txtbox_btn_c.bmp\"\r\n		></ui-button>\r\n		<div class=\"options\">\r\n			<div class=\"corner lu\"></div>\r\n			<div class=\"corner ru\"></div>\r\n			<div class=\"corner ld\"></div>\r\n			<div class=\"corner rd\"></div>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
+}));
+// src/UI/Components/DressRoom/DressRoom.css?raw
+var DressRoom_default$1;
+var init_DressRoom$1 = __esmMin((() => {
+	DressRoom_default$1 = "/*\r\n * The second costume window: 395x205, drawn by its paint code,\r\n * with a type combo box, a list and the character on dressroomback.bmp.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#DressRoom {\r\n	position: relative;\r\n	width: 395px;\r\n	height: 205px;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n/* The panel background 17: white, framed in the skin's grey on three sides */\r\n#DressRoom .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n}\r\n\r\n/* the title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#DressRoom .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#DressRoom .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#DressRoom .titlebar .left {\r\n	left: 0;\r\n}\r\n#DressRoom .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#DressRoom .titlebar .right {\r\n	right: 0;\r\n}\r\n#DressRoom .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#DressRoom .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#DressRoom .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 18px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* The client's list at (4, 40), width - 212 by 160, background (210, 210, 210), 16px lines */\r\n#DressRoom .list {\r\n	position: absolute;\r\n	left: 4px;\r\n	top: 40px;\r\n	width: 183px;\r\n	height: 160px;\r\n	background: #d2d2d2;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#DressRoom .list .row {\r\n	height: 15px;\r\n	margin-bottom: 1px;\r\n	padding-left: 3px;\r\n	line-height: 15px;\r\n	white-space: nowrap;\r\n	cursor: default;\r\n}\r\n/* the selection: colorchip cell (3, 2) */\r\n#DressRoom .list .row.selected {\r\n	background: #cadffb;\r\n}\r\n\r\n/* dressroomback.bmp at (width - 204, title + 3); the character stands at (x + 100, height - 35) */\r\n#DressRoom .stage {\r\n	position: absolute;\r\n	left: 191px;\r\n	top: 20px;\r\n	width: 200px;\r\n	height: 180px;\r\n	overflow: hidden;\r\n}\r\n#DressRoom .stage .back,\r\n#DressRoom .stage canvas {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n}\r\n#DressRoom .stage canvas {\r\n	pointer-events: none;\r\n}\r\n\r\n/* scroll1left at (width - 202, 110), scroll1right at (width - 19, 110) */\r\n#DressRoom .turn {\r\n	position: absolute;\r\n	top: 110px;\r\n	width: 13px;\r\n	height: 13px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#DressRoom .turn.left {\r\n	left: 193px;\r\n}\r\n#DressRoom .turn.right {\r\n	left: 376px;\r\n}\r\n\r\n/* the combo box at (4, 20), width - 212 by 18: border (100, 100, 100), colour (232, 232, 232) */\r\n#DressRoom .combo {\r\n	position: absolute;\r\n	left: 4px;\r\n	top: 20px;\r\n	width: 183px;\r\n	z-index: 2;\r\n}\r\n#DressRoom .combo .label {\r\n	box-sizing: border-box;\r\n	height: 18px;\r\n	padding: 3px 0 0 2px;\r\n	line-height: 14px;\r\n	background: #e8e8e8;\r\n	border: 1px solid #646464;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n#DressRoom .combo .open {\r\n	position: absolute;\r\n	right: 0;\r\n	top: 0;\r\n	width: 18px;\r\n	height: 18px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* its list, 67px high under the button: white, sysboxs_* corners over the combo's grey */\r\n#DressRoom .combo .options {\r\n	display: none;\r\n	position: relative;\r\n	height: 67px;\r\n	background: white;\r\n	overflow: hidden;\r\n}\r\n#DressRoom .combo.expanded .options {\r\n	display: block;\r\n}\r\n/* Open, the combo is one box down to the list's bottom: no line under the label */\r\n#DressRoom .combo.expanded .label {\r\n	border-bottom: none;\r\n}\r\n#DressRoom .combo .corner {\r\n	position: absolute;\r\n	width: 7px;\r\n	height: 7px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n#DressRoom .combo .corner.lu {\r\n	left: 0;\r\n	top: 0;\r\n}\r\n#DressRoom .combo .corner.ru {\r\n	right: 0;\r\n	top: 0;\r\n}\r\n#DressRoom .combo .corner.ld {\r\n	left: 0;\r\n	bottom: 0;\r\n}\r\n#DressRoom .combo .corner.rd {\r\n	right: 0;\r\n	bottom: 0;\r\n}\r\n/* rows of 16px, text at (3, 2); the row under the mouse filled at (3, 1), width - 6 by 14 */\r\n#DressRoom .combo .option {\r\n	position: relative;\r\n	height: 16px;\r\n	padding-left: 4px;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	cursor: default;\r\n}\r\n#DressRoom .combo .option.hover::before {\r\n	content: '';\r\n	position: absolute;\r\n	left: 3px;\r\n	right: 3px;\r\n	top: 1px;\r\n	height: 14px;\r\n	background: #739cef;\r\n}\r\n#DressRoom .combo .option span {\r\n	position: relative;\r\n}\r\n";
+}));
+// src/UI/Components/DressRoom/DressRoom.js
+/**
+* The character as the session has it
+*/
+function sessionLook$1() {
+	const entity = SessionStorage_default.Entity;
+	return {
+		job: entity._job,
+		displayJob: entity.job,
+		sex: entity.sex,
+		headPalette: entity.headpalette,
+		head: entity.head,
+		bodyPalette: entity.bodypalette,
+		body: entity.body > 0 ? 1 : 0,
+		accessory: entity.accessory,
+		accessory2: entity.accessory2,
+		accessory3: entity.accessory3,
+		robe: entity.robe
+	};
+}
+/**
+* The combo box's sysboxs_* corners. Their see-through pixels show the
+* combo box under the list: its grey edge on the outer column (and bottom
+* row), its fill elsewhere.
+*
+* @param {HTMLElement} combo
+*/
+function loadCorners(combo) {
+	const EDGE = "#646464";
+	const FILL = "#e8e8e8";
+	const under = {
+		lu: `linear-gradient(to right, ${EDGE} 1px, ${FILL} 1px)`,
+		ru: `linear-gradient(to left, ${EDGE} 1px, ${FILL} 1px)`,
+		ld: `linear-gradient(to right, ${EDGE} 1px, transparent 1px), linear-gradient(to top, ${EDGE} 1px, ${FILL} 1px)`,
+		rd: `linear-gradient(to left, ${EDGE} 1px, transparent 1px), linear-gradient(to top, ${EDGE} 1px, ${FILL} 1px)`
+	};
+	for (const corner of Object.keys(under)) Client.loadFile(`${DB.INTERFACE_PATH}basic_interface/sysboxs_${corner}.bmp`, (url) => {
+		combo.querySelector(`.corner.${corner}`).style.backgroundImage = `url(${url}), ${under[corner]}`;
+	});
+}
+/**
+* The combo box's four lists (MSI_DRESSROOM_*)
+*/
+function fillCombo() {
+	const options = DressRoom.getRoot().querySelector(".combo .options");
+	options.querySelectorAll(".option").forEach((option) => option.remove());
+	TABS$1.forEach((tab, index) => {
+		const option = document.createElement("div");
+		option.className = "option";
+		option.dataset.index = String(index);
+		const text = document.createElement("span");
+		text.textContent = DB.getMessage(tab.msg);
+		option.appendChild(text);
+		options.appendChild(option);
+	});
+	hoverOption(0);
+}
+/**
+* @param {number} index - the combo row to fill
+*/
+function hoverOption(index) {
+	DressRoom.getRoot().querySelectorAll(".combo .option").forEach((option) => option.classList.toggle("hover", Number(option.dataset.index) === index));
+}
+/**
+* UM_COMBOBOX_SELECTED, and the list refreshed
+*
+* @param {number} tab
+*/
+function showTab$1(tab) {
+	_tab$1 = tab;
+	const root = DressRoom.getRoot();
+	root.querySelector(".combo .label").textContent = DB.getMessage(TABS$1[tab].msg);
+	const list = root.querySelector(".list");
+	list.textContent = "";
+	_lists$1[tab].forEach((entry, index) => {
+		const row = document.createElement("div");
+		row.className = "row" + (index === _selected[tab] ? " selected" : "");
+		row.dataset.index = String(index);
+		row.textContent = entry.name;
+		list.appendChild(row);
+	});
+	list.scrollTop = 0;
+}
+/**
+* What the preview wears
+*/
+function previewLook() {
+	const value = (index) => selectedValue(_lists$1[index], _selected[index]);
+	const costume = value(3);
+	let body = 0;
+	if (costume > 0) body = PacketVerManager_default.value > 20231220 ? secondCostumeJob(_look.job) : 1;
+	return {
+		headpalette: value(0),
+		head: value(1),
+		bodypalette: value(2),
+		body,
+		accessory: _look.accessory,
+		accessory2: _look.accessory2,
+		accessory3: _look.accessory3,
+		robe: _look.robe
+	};
+}
+function previewEntity$1() {
+	if (!_entity) {
+		_entity = new Entity();
+		_entity.set({
+			GID: "DRESSROOM",
+			objecttype: Entity.TYPE_PC,
+			job: _look.displayJob,
+			sex: _look.sex,
+			name: "",
+			hideShadow: true
+		});
+		_entity._look = {};
+	}
+	const look = previewLook();
+	for (const field of Object.keys(look)) if (_entity._look[field] !== look[field]) {
+		_entity._look[field] = look[field];
+		_entity[field] = look[field];
+	}
+	return _entity;
+}
+/**
+* Paint: the character on the stage, each frame
+*/
+function renderPreview() {
+	if (!DressRoom.__active || !_look) return;
+	const canvas = DressRoom.getRoot().querySelector(".stage canvas");
+	const ctx = canvas.getContext("2d");
+	ctx.clearRect(0, 0, canvas.width, canvas.height);
+	const entity = previewEntity$1();
+	_savedColor$1.set(entity.effectColor);
+	entity.effectColor.set(_cleanColor$1);
+	entity.direction = (_direction - Camera.direction + 8) % 8;
+	entity.headDir = 0;
+	entity.action = entity.ACTION.IDLE;
+	entity.animation = _animation$1;
+	SpriteRenderer.bind2DContext(ctx, 100, 168);
+	entity.renderEntity(ctx);
+	entity.effectColor.set(_savedColor$1);
+}
+var DressRoom, _look, _lists$1, _selected, _tab$1, _direction, _entity, _opening$1, _animation$1, _cleanColor$1, _savedColor$1, DressRoom_default;
+var init_DressRoom = __esmMin((() => {
+	init_Client();
+	init_DBManager();
+	init_PacketVerManager();
+	init_Renderer();
+	init_SpriteRenderer();
+	init_Camera();
+	init_Entity$1();
+	init_EntityView();
+	init_SessionStorage();
+	init_UIManager();
+	init_GUIComponent();
+	init_KeyEventHandler();
+	init_DressRoomLua();
+	init_DressRoomData();
+	init_Elements();
+	init_DressRoom$2();
+	init_DressRoom$1();
+	DressRoom = new GUIComponent("DressRoom", DressRoom_default$1);
+	DressRoom.render = () => DressRoom_default$2;
+	DressRoom.captureKeyEvents = true;
+	/**
+	* The window's state
+	*/
+	_look = null;
+	_lists$1 = [
+		[],
+		[],
+		[],
+		[]
+	];
+	_selected = [
+		0,
+		0,
+		0,
+		0
+	];
+	_tab$1 = 0;
+	_direction = 0;
+	_entity = null;
+	_opening$1 = 0;
+	_animation$1 = {
+		tick: 0,
+		frame: 0,
+		repeat: true,
+		play: true,
+		next: false,
+		delay: 0,
+		save: false
+	};
+	_cleanColor$1 = new Float32Array([
+		1,
+		1,
+		1,
+		1
+	]);
+	_savedColor$1 = /* @__PURE__ */ new Float32Array(4);
+	/**
+	* Open it (ZC_DRESSROOM_OPEN: kept if already open)
+	*/
+	DressRoom.open = function open() {
+		if (this.__active || !SessionStorage_default.Entity) return;
+		const opening = ++_opening$1;
+		DressRoomLua_default.load().then(() => {
+			if (opening !== _opening$1 || this.__active || !SessionStorage_default.Entity) return;
+			_look = sessionLook$1();
+			_lists$1 = DressRoomLua_default.lists(_look.sex, _look.displayJob);
+			_selected = TABS$1.map((tab, index) => findEntryIndex(_lists$1[index], _look[tab.look]));
+			_tab$1 = 0;
+			_direction = 0;
+			this.append();
+			this._host.style.left = Math.max(0, Math.floor((Renderer.width - 640) / 2) + 200) + "px";
+			this._host.style.top = Math.max(0, Math.floor(Renderer.height * 200 / 480) + 46) + "px";
+			this._fixPositionOverflow();
+			fillCombo();
+			showTab$1(0);
+			Renderer.render(renderPreview, "DressRoom.renderPreview");
+		});
+	};
+	DressRoom.init = function init() {
+		const root = this.getRoot();
+		this.draggable(root.querySelector(".titlebar"));
+		root.querySelector(".close").addEventListener("click", () => this.remove());
+		root.querySelector(".turn.left").addEventListener("click", () => {
+			_direction = turn(_direction, 1);
+		});
+		root.querySelector(".turn.right").addEventListener("click", () => {
+			_direction = turn(_direction, -1);
+		});
+		const combo = root.querySelector(".combo");
+		combo.addEventListener("mouseup", (event) => {
+			if (event.button === 0 && !event.target.closest(".options")) combo.classList.toggle("expanded");
+		});
+		loadCorners(combo);
+		const options = combo.querySelector(".options");
+		options.addEventListener("mouseover", (event) => {
+			const option = event.target.closest(".option");
+			if (option) hoverOption(Number(option.dataset.index));
+		});
+		options.addEventListener("mouseup", (event) => {
+			const option = event.target.closest(".option");
+			if (option) {
+				combo.classList.remove("expanded");
+				showTab$1(Number(option.dataset.index));
+			}
+		});
+		root.querySelector(".list").addEventListener("mousedown", (event) => {
+			const row = event.target.closest(".row");
+			if (row) {
+				_selected[_tab$1] = Number(row.dataset.index);
+				root.querySelectorAll(".list .row.selected").forEach((el) => el.classList.remove("selected"));
+				row.classList.add("selected");
+			}
+		});
+	};
+	DressRoom.onKeyDown = function onKeyDown(event) {
+		if ((event.which || event.keyCode) === KEYS.ESCAPE) {
+			this.remove();
+			event.stopImmediatePropagation();
+			return false;
+		}
+		return true;
+	};
+	DressRoom.onRemove = function onRemove() {
+		_opening$1++;
+		Renderer.stop(renderPreview);
+		_entity = null;
+		_look = null;
+		(this.getRoot()?.querySelector(".combo"))?.classList.remove("expanded");
+	};
+	DressRoom_default = UIManager.addComponent(DressRoom);
+}));
+// src/UI/Components/StylingShop/StylingShopLua.js
+function fetchFile(path) {
 	return new Promise((resolve) => {
 		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
 	});
@@ -500499,14 +501031,14 @@ function fetchFile$1(path) {
 *
 * @returns {Promise<boolean>} whether the functions are there
 */
-function load$2() {
-	if (_loading$1 && _generation$2 === DB.generation) return _loading$1;
+function load$1() {
+	if (_loading && _generation$1 === DB.generation) return _loading;
 	const generation = DB.generation;
-	_generation$2 = generation;
-	_loading$1 = (async () => {
-		for (const file of FILES$1) {
+	_generation$1 = generation;
+	_loading = (async () => {
+		for (const file of FILES) {
 			const path = DB.LUA_PATH + file;
-			const data = await fetchFile$1(path);
+			const data = await fetchFile(path);
 			if (!data) {
 				console.warn(`[StylingShop] ${path} not found`);
 				continue;
@@ -500520,10 +501052,10 @@ function load$2() {
 				lua.unmountFile(path);
 			}
 		}
-		if (generation !== _generation$2) return false;
+		if (generation !== _generation$1) return false;
 		return typeof lua.global.get("StylingShop_GetSizeInTable") === "function";
 	})();
-	return _loading$1;
+	return _loading;
 }
 function luaValue(value) {
 	if (typeof value === "number") return String(value | 0);
@@ -500554,16 +501086,16 @@ function call$1(name, ...args) {
 		return [];
 	}
 }
-var FILES$1, _loading$1, _generation$2, StylingShopLua_default;
+var FILES, _loading, _generation$1, StylingShopLua_default;
 var init_StylingShopLua = __esmMin((() => {
 	init_Client();
 	init_DBManager();
 	init_LuaRuntime();
-	FILES$1 = ["stylingshop/stylingshopinfo_f.lub", "stylingshop/stylingshopinfo.lub"];
-	_loading$1 = null;
-	_generation$2 = -1;
+	FILES = ["stylingshop/stylingshopinfo_f.lub", "stylingshop/stylingshopinfo.lub"];
+	_loading = null;
+	_generation$1 = -1;
 	StylingShopLua_default = {
-		load: load$2,
+		load: load$1,
 		call: call$1
 	};
 }));
@@ -501216,7 +501748,7 @@ function setPressed(el, pressed) {
 /**
 * The character's look, as the client keeps it
 */
-function sessionLook$1() {
+function sessionLook() {
 	const entity = SessionStorage_default.Entity;
 	const job = entity._job;
 	let bodyCostume = job;
@@ -501258,7 +501790,7 @@ function createTabs(root) {
 	const column = root.querySelector(".tabs");
 	column.innerHTML = "";
 	const costume = hasCostumeTab(_session.displayJob);
-	TABS$1.forEach((tab, index) => {
+	TABS.forEach((tab, index) => {
 		const button = document.createElement("div");
 		button.className = "btn tabbtn " + tab.id;
 		button.style.left = "3px";
@@ -501269,7 +501801,7 @@ function createTabs(root) {
 			tab.bmp[0],
 			tab.bmp[0]
 		] : tab.bmp);
-		button.addEventListener("click", () => showTab$1(tab.id));
+		button.addEventListener("click", () => showTab(tab.id));
 		column.appendChild(button);
 		_tabs[tab.id] = {
 			el: root.querySelector(".tab." + tab.id),
@@ -501280,10 +501812,10 @@ function createTabs(root) {
 /**
 * ID_BASE..: the look carries over to the tab opened
 */
-function showTab$1(id) {
+function showTab(id) {
 	if (id === TAB$2.COSTUME && !hasCostumeTab(_session.displayJob)) return;
 	if (_visible !== TAB$2.FAVORITE && _tabs[_visible].display && _tabs[_visible].el.classList.contains("visible")) copyStyle(_preview, _tabs[_visible].display);
-	for (const tab of TABS$1) {
+	for (const tab of TABS) {
 		const page = _tabs[tab.id];
 		if (tab.id === id) {
 			if (id !== TAB$2.FAVORITE) copyStyle(page.display, _preview);
@@ -501571,7 +502103,7 @@ function createFavorites(root) {
 		const slot = _slots[_selectedSlot];
 		if (slot) {
 			copyStyle(_preview, slot.display);
-			showTab$1(TAB$2.BASE);
+			showTab(TAB$2.BASE);
 		}
 	};
 	page.el.querySelectorAll(".btn.delete").forEach((button) => {
@@ -501826,7 +502358,7 @@ function escapeHtml(text) {
 		"\"": "&quot;"
 	})[c]);
 }
-function previewEntity$1(key, display) {
+function previewEntity(key, display) {
 	let entity = _entities.get(key);
 	if (!entity) {
 		entity = new Entity();
@@ -501861,17 +502393,17 @@ function previewEntity$1(key, display) {
 function drawPreview(key, canvas, display) {
 	const ctx = canvas.getContext("2d");
 	ctx.clearRect(0, 0, canvas.width, canvas.height);
-	const entity = previewEntity$1(key, display);
-	_savedColor$1.set(entity.effectColor);
-	entity.effectColor.set(_cleanColor$1);
+	const entity = previewEntity(key, display);
+	_savedColor.set(entity.effectColor);
+	entity.effectColor.set(_cleanColor);
 	Camera.direction = 0;
 	entity.direction = display.direction;
 	entity.headDir = 0;
 	entity.action = entity.ACTION.IDLE;
-	entity.animation = _animation$1;
+	entity.animation = _animation;
 	SpriteRenderer.bind2DContext(ctx, Math.floor(canvas.width / 2), canvas.height - 33 + 18);
 	entity.renderEntity(ctx);
-	entity.effectColor.set(_savedColor$1);
+	entity.effectColor.set(_savedColor);
 }
 function renderDisplays() {
 	if (!StylingShop.__active || !_session) return;
@@ -501883,7 +502415,7 @@ function renderDisplays() {
 		drawPreview(_visible, page.view.canvas, page.display);
 	}
 }
-var StylingShop, TAB$2, TABS$1, ARROW, ARROW_R, _session, _tabs, _visible, _preview, _slots, _selectedSlot, _buyEnabled, _purchase, _prompt, _opening$1, _bmpCache, call, escapeAttr, _entities, _animation$1, _cleanColor$1, _savedColor$1, StylingShop_default;
+var StylingShop, TAB$2, TABS, ARROW, ARROW_R, _session, _tabs, _visible, _preview, _slots, _selectedSlot, _buyEnabled, _purchase, _prompt, _opening, _bmpCache, call, escapeAttr, _entities, _animation, _cleanColor, _savedColor, StylingShop_default;
 var init_StylingShop = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -501916,7 +502448,7 @@ var init_StylingShop = __esmMin((() => {
 		COSTUME: "costume",
 		FAVORITE: "favorite"
 	});
-	TABS$1 = [
+	TABS = [
 		{
 			id: TAB$2.BASE,
 			bmp: [
@@ -501976,7 +502508,7 @@ var init_StylingShop = __esmMin((() => {
 	_buyEnabled = false;
 	_purchase = null;
 	_prompt = null;
-	_opening$1 = false;
+	_opening = false;
 	/**
 	* Load an interface bitmap (data URI), once
 	*/
@@ -501986,13 +502518,13 @@ var init_StylingShop = __esmMin((() => {
 	* Open the window (ZC_UI_OPEN type 1): the lua first, the first time
 	*/
 	StylingShop.open = function open() {
-		if (this.__active || _opening$1) return;
-		_opening$1 = true;
+		if (this.__active || _opening) return;
+		_opening = true;
 		StylingShopLua_default.load().then(() => {
-			_opening$1 = false;
+			_opening = false;
 			if (!this.__active && SessionStorage_default.Entity) this.create();
 		}).catch((error) => {
-			_opening$1 = false;
+			_opening = false;
 			console.error("[StylingShop] ", error);
 		});
 	};
@@ -502000,7 +502532,7 @@ var init_StylingShop = __esmMin((() => {
 	* The stylist's window and its tabs'
 	*/
 	StylingShop.create = function create() {
-		_session = sessionLook$1();
+		_session = sessionLook();
 		_visible = TAB$2.BASE;
 		_selectedSlot = 0;
 		this.append();
@@ -502016,7 +502548,7 @@ var init_StylingShop = __esmMin((() => {
 		const zeny = DB.getMessage(MSI$2.BANK_3) + " " + Number(_session.zeny).toLocaleString("en-US") + "z";
 		root.querySelector(".onhand").textContent = zeny;
 		_preview = createDisplay(_session);
-		showTab$1(TAB$2.BASE);
+		showTab(TAB$2.BASE);
 		Renderer.render(renderDisplays, "StylingShop.renderDisplays");
 	};
 	StylingShop.init = function init() {
@@ -502111,450 +502643,6 @@ var init_StylingShop = __esmMin((() => {
 	* The previews: the character with the look tried on, each frame
 	*/
 	_entities = /* @__PURE__ */ new Map();
-	_animation$1 = {
-		tick: 0,
-		frame: 0,
-		repeat: true,
-		play: true,
-		next: false,
-		delay: 0,
-		save: false
-	};
-	_cleanColor$1 = new Float32Array([
-		1,
-		1,
-		1,
-		1
-	]);
-	_savedColor$1 = /* @__PURE__ */ new Float32Array(4);
-	StylingShop.onRemove = function onRemove() {
-		saveFavorites();
-		Renderer.stop(renderDisplays);
-		_entities.clear();
-		_tabs = {};
-		_slots = [null, null];
-		if (_prompt) {
-			_prompt.remove();
-			_prompt = null;
-		}
-		const ui = this.getRoot() && this.getRoot().querySelector("#StylingShop");
-		if (ui) ui.classList.remove("busy");
-		_purchase = null;
-		_session = null;
-	};
-	StylingShop_default = UIManager.addComponent(StylingShop);
-}));
-// src/UI/Components/DressRoom/DressRoomData.js
-/**
-* The table of a sex: `_f` for 0 (female), `_m` for 1, as the client counts the sex
-*
-* @param {string} table
-* @param {number} sex
-* @return {string}
-*/
-function tableName(table, sex) {
-	return table + (sex === 0 ? "_f" : "_m");
-}
-/**
-* A lua list of {name, value} pairs, indexed from 1, as plain entries
-*
-* @param {object|Map|Array} list - what wasmoon gives for the table
-* @return {Array<{name: string, value: number}>}
-*/
-function readEntries(list) {
-	const entries = [];
-	if (!list || typeof list !== "object") return entries;
-	const at = (key) => list instanceof Map ? list.get(key) : list[key];
-	for (let index = 1;; index++) {
-		const pair = at(index);
-		if (!pair) break;
-		const name = pair instanceof Map ? pair.get(1) : pair[1];
-		const value = pair instanceof Map ? pair.get(2) : pair[2];
-		if (name === void 0 || name === null) break;
-		entries.push({
-			name: String(name),
-			value: Number(value) || 0
-		});
-	}
-	return entries;
-}
-/**
-* The row holding a value, the first one when none does
-*
-* @param {Array<{value: number}>} entries
-* @param {number} value
-* @return {number}
-*/
-function findEntryIndex(entries, value) {
-	const index = entries.findIndex((entry) => entry.value === value);
-	return index < 0 ? 0 : index;
-}
-/**
-* The selected row's value, 0 without one
-* (a job missing from _DressList wears its own clothes)
-*
-* @param {Array<{value: number}>} entries
-* @param {number} selected
-* @return {number}
-*/
-function selectedValue(entries, selected) {
-	return selected >= 0 && selected < entries.length ? entries[selected].value : 0;
-}
-/**
-* Filter a tab's entries to values the job's sprites can render.
-* Client dressroom lua has no separate Doram hairstyle table, so the shared
-* list is filtered to supported Doram IDs before matching or displaying.
-*
-* @param {Array<{name: string, value: number}>} entries
-* @param {{look: string}} tab
-* @param {boolean} isDoram
-* @return {Array<{name: string, value: number}>}
-*/
-function filterTabEntries(entries, tab, isDoram) {
-	if (isDoram && tab.look === "head") return entries.filter((entry) => entry.value >= 1 && entry.value <= 10);
-	return entries;
-}
-/**
-* The ◀ and ▶ buttons (ID_LEFT, ID_RIGHT): the preview turns through the 8 directions
-*
-* @param {number} direction
-* @param {number} step - +1 for ◀, -1 for ▶
-* @return {number}
-*/
-function turn(direction, step) {
-	return (direction + step + 8) % 8;
-}
-var TABS;
-var init_DressRoomData = __esmMin((() => {
-	/**
-	* UI/Components/DressRoom/DressRoomData.js
-	*
-	* The dress room's four lists, from the
-	* client's lua files/dressroom/dress_f.lub and jobdresslist.lub.
-	*
-	* The client asks `_get_DressHeadPaletteList(sex, index)` and its siblings,
-	* but those getters take the index alone and read `_DressHeadPaletteList`,
-	* `_DressHeadstyleList`, `_DressBodyPaletteList` and `_DressList`, while the
-	* data defines one table per sex (`..._m`, `..._f`). Every call fails, so
-	* Ragexe 2026-02-19 shows four empty lists. The tables are read here by sex,
-	* as the data means them.
-	*
-	* This file is part of ROBrowser, (http://www.robrowser.com/).
-	*/
-	/**
-	* The lists in the combo box's order, with their tables and messages
-	* (MSI_DRESSROOM_HEARCOLOR .. MSI_DRESSROOM_BODYSTYLE)
-	*/
-	TABS = Object.freeze([
-		Object.freeze({
-			table: "_DressHeadPaletteList",
-			msg: 2763,
-			look: "headPalette"
-		}),
-		Object.freeze({
-			table: "_DressHeadstyleList",
-			msg: 2764,
-			look: "head"
-		}),
-		Object.freeze({
-			table: "_DressBodyPaletteList",
-			msg: 2765,
-			look: "bodyPalette"
-		}),
-		Object.freeze({
-			table: "_DressList",
-			msg: 2766,
-			look: "body",
-			byJob: true
-		})
-	]);
-}));
-// src/UI/Components/DressRoom/DressRoomLua.js
-function fetchFile(path) {
-	return new Promise((resolve) => {
-		Client.loadFile(path, (file) => resolve(file instanceof ArrayBuffer ? new Uint8Array(file) : file), () => resolve(null));
-	});
-}
-/**
-* Load the lua once for the client's data, again after a server switch reloads it
-*
-* @returns {Promise<boolean>} whether the lua is there
-*/
-function load$1() {
-	if (_loading && _generation$1 === DB.generation) return _loading;
-	const generation = DB.generation;
-	_generation$1 = generation;
-	_loading = (async () => {
-		let ran = 0;
-		for (const file of FILES) {
-			const path = DB.LUA_PATH + file;
-			const data = await fetchFile(path);
-			if (!data) {
-				console.warn(`[DressRoom] ${path} not found`);
-				continue;
-			}
-			lua.mountFile(path, data);
-			try {
-				await lua.doFile(path);
-				ran++;
-			} catch (error) {
-				console.warn(`[DressRoom] ${path}: `, error);
-			} finally {
-				lua.unmountFile(path);
-			}
-		}
-		if (generation !== _generation$1) return false;
-		return ran > 0;
-	})();
-	return _loading;
-}
-/**
-* One table's {name, value} rows, flattened in lua so the names keep their bytes
-*
-* @param {string} name - a global table
-* @param {number} [job] - its sub-table, for the body styles
-* @return {Array<{name: string, value: number}>}
-*/
-function readTable(name, job) {
-	if (!lua || !/^\w+$/.test(name)) return [];
-	const code = `local t = ${job === void 0 ? name : `(${name} or {})[${job | 0}]`} local o = {} if type(t) == "table" then for i = 1, table.maxn(t) do local p = t[i] if type(p) ~= "table" or p[1] == nil then break end o[#o + 1] = tostring(p[1]) .. "\\2" .. tostring(p[2] or 0) end end return table.concat(o, "\\1")`;
-	try {
-		const bytes = lua.doStringSync(code);
-		const text = bytes instanceof Uint8Array ? CodepageManager.decode(bytes) : String(bytes || "");
-		if (!text) return [];
-		const table = {};
-		text.split("").forEach((row, index) => {
-			const [label, value] = row.split("");
-			table[index + 1] = {
-				1: label,
-				2: Number(value)
-			};
-		});
-		return readEntries(table);
-	} catch (error) {
-		console.warn(`[DressRoom] ${name}: `, error);
-		return [];
-	}
-}
-/**
-* The lists of the dress room for a character
-*
-* @param {number} sex - 0 female, 1 male
-* @param {number} job - the job shown
-* @return {Array<Array<{name: string, value: number}>>} one list per tab
-*/
-function lists(sex, job) {
-	const doram = DB.isDoram(job);
-	return TABS.map((tab) => filterTabEntries(readTable(tableName(tab.table, sex), tab.byJob ? job : void 0), tab, doram));
-}
-var FILES, _loading, _generation$1, DressRoomLua_default;
-var init_DressRoomLua = __esmMin((() => {
-	init_Client();
-	init_DBManager();
-	init_CodepageManager();
-	init_DressRoomData();
-	init_LuaRuntime();
-	FILES = ["dressroom/dress_f.lub", "dressroom/jobdresslist.lub"];
-	_loading = null;
-	_generation$1 = -1;
-	DressRoomLua_default = {
-		load: load$1,
-		lists
-	};
-}));
-// src/UI/Components/DressRoom/DressRoom.html?raw
-var DressRoom_default$2;
-var init_DressRoom$2 = __esmMin((() => {
-	DressRoom_default$2 = "<div id=\"DressRoom\">\r\n	<div class=\"body\"></div>\r\n	<div class=\"titlebar\">\r\n		<div class=\"piece left\"><ui-image src=\"basic_interface/titlebar_left.bmp\"></ui-image></div>\r\n		<div class=\"piece mid\"><ui-image src=\"basic_interface/titlebar_mid.bmp\"></ui-image></div>\r\n		<div class=\"piece right\"><ui-image src=\"basic_interface/titlebar_right.bmp\"></ui-image></div>\r\n		<div class=\"base\"><ui-image src=\"basic_interface/sys_base_off.bmp\"></ui-image></div>\r\n		<div class=\"title\">Dress Room</div>\r\n		<ui-button\r\n			class=\"close\"\r\n			bg=\"basic_interface/sys_close_off.bmp\"\r\n			hover=\"basic_interface/sys_close_on.bmp\"\r\n			down=\"basic_interface/sys_close_on.bmp\"\r\n		></ui-button>\r\n	</div>\r\n\r\n	<div class=\"list\"></div>\r\n\r\n	<div class=\"stage\">\r\n		<ui-image class=\"back\" src=\"basic_interface/dressroomback.bmp\"></ui-image>\r\n		<canvas width=\"200\" height=\"180\"></canvas>\r\n	</div>\r\n	<ui-button class=\"turn left\" bg=\"scroll1left.bmp\" hover=\"scroll1left.bmp\" down=\"scroll1left.bmp\"></ui-button>\r\n	<ui-button class=\"turn right\" bg=\"scroll1right.bmp\" hover=\"scroll1right.bmp\" down=\"scroll1right.bmp\"></ui-button>\r\n\r\n	<div class=\"combo\">\r\n		<div class=\"label\"></div>\r\n		<ui-button\r\n			class=\"open\"\r\n			bg=\"basic_interface/txtbox_btn_a.bmp\"\r\n			hover=\"basic_interface/txtbox_btn_b.bmp\"\r\n			down=\"basic_interface/txtbox_btn_c.bmp\"\r\n		></ui-button>\r\n		<div class=\"options\">\r\n			<div class=\"corner lu\"></div>\r\n			<div class=\"corner ru\"></div>\r\n			<div class=\"corner ld\"></div>\r\n			<div class=\"corner rd\"></div>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
-}));
-// src/UI/Components/DressRoom/DressRoom.css?raw
-var DressRoom_default$1;
-var init_DressRoom$1 = __esmMin((() => {
-	DressRoom_default$1 = "/*\r\n * The second costume window: 395x205, drawn by its paint code,\r\n * with a type combo box, a list and the character on dressroomback.bmp.\r\n */\r\n:host {\r\n	top: 0;\r\n	left: 0;\r\n}\r\n\r\n#DressRoom {\r\n	position: relative;\r\n	width: 395px;\r\n	height: 205px;\r\n	font-family: Arial, 'Liberation Sans', Arimo, sans-serif;\r\n	font-size: 12px;\r\n	color: black;\r\n	user-select: none;\r\n}\r\n\r\n/* The panel background 17: white, framed in the skin's grey on three sides */\r\n#DressRoom .body {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 17px;\r\n	right: 0;\r\n	bottom: 0;\r\n	background: white;\r\n	border: 1px solid #cecece;\r\n	border-top: none;\r\n}\r\n\r\n/* the title bar: titlebar_left at 0, titlebar_mid tiled, titlebar_right at width - 12 */\r\n#DressRoom .titlebar {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	height: 17px;\r\n}\r\n#DressRoom .titlebar .piece {\r\n	position: absolute;\r\n	top: 0;\r\n	width: 12px;\r\n	height: 17px;\r\n	background-repeat: repeat-x;\r\n}\r\n#DressRoom .titlebar .left {\r\n	left: 0;\r\n}\r\n#DressRoom .titlebar .mid {\r\n	left: 12px;\r\n	right: 12px;\r\n	width: auto;\r\n}\r\n#DressRoom .titlebar .right {\r\n	right: 0;\r\n}\r\n#DressRoom .titlebar .base {\r\n	position: absolute;\r\n	left: 3px;\r\n	top: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#DressRoom .titlebar .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* The title at (18, 3) in black over a white copy at (19, 4) */\r\n#DressRoom .titlebar .title {\r\n	position: absolute;\r\n	left: 18px;\r\n	top: 0;\r\n	right: 18px;\r\n	height: 17px;\r\n	line-height: 23px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-shadow: 1px 1px white;\r\n	pointer-events: none;\r\n}\r\n\r\n/* The client's list at (4, 40), width - 212 by 160, background (210, 210, 210), 16px lines */\r\n#DressRoom .list {\r\n	position: absolute;\r\n	left: 4px;\r\n	top: 40px;\r\n	width: 183px;\r\n	height: 160px;\r\n	background: #d2d2d2;\r\n	overflow-x: hidden;\r\n	overflow-y: auto;\r\n}\r\n#DressRoom .list .row {\r\n	height: 15px;\r\n	margin-bottom: 1px;\r\n	padding-left: 3px;\r\n	line-height: 15px;\r\n	white-space: nowrap;\r\n	cursor: default;\r\n}\r\n/* the selection: colorchip cell (3, 2) */\r\n#DressRoom .list .row.selected {\r\n	background: #cadffb;\r\n}\r\n\r\n/* dressroomback.bmp at (width - 204, title + 3); the character stands at (x + 100, height - 35) */\r\n#DressRoom .stage {\r\n	position: absolute;\r\n	left: 191px;\r\n	top: 20px;\r\n	width: 200px;\r\n	height: 180px;\r\n	overflow: hidden;\r\n}\r\n#DressRoom .stage .back,\r\n#DressRoom .stage canvas {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n}\r\n#DressRoom .stage canvas {\r\n	pointer-events: none;\r\n}\r\n\r\n/* scroll1left at (width - 202, 110), scroll1right at (width - 19, 110) */\r\n#DressRoom .turn {\r\n	position: absolute;\r\n	top: 110px;\r\n	width: 13px;\r\n	height: 13px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#DressRoom .turn.left {\r\n	left: 193px;\r\n}\r\n#DressRoom .turn.right {\r\n	left: 376px;\r\n}\r\n\r\n/* the combo box at (4, 20), width - 212 by 18: border (100, 100, 100), colour (232, 232, 232) */\r\n#DressRoom .combo {\r\n	position: absolute;\r\n	left: 4px;\r\n	top: 20px;\r\n	width: 183px;\r\n	z-index: 2;\r\n}\r\n#DressRoom .combo .label {\r\n	box-sizing: border-box;\r\n	height: 18px;\r\n	padding: 3px 0 0 2px;\r\n	line-height: 14px;\r\n	background: #e8e8e8;\r\n	border: 1px solid #646464;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n}\r\n#DressRoom .combo .open {\r\n	position: absolute;\r\n	right: 0;\r\n	top: 0;\r\n	width: 18px;\r\n	height: 18px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n/* its list, 67px high under the button: white, sysboxs_* corners over the combo's grey */\r\n#DressRoom .combo .options {\r\n	display: none;\r\n	position: relative;\r\n	height: 67px;\r\n	background: white;\r\n	overflow: hidden;\r\n}\r\n#DressRoom .combo.expanded .options {\r\n	display: block;\r\n}\r\n/* Open, the combo is one box down to the list's bottom: no line under the label */\r\n#DressRoom .combo.expanded .label {\r\n	border-bottom: none;\r\n}\r\n#DressRoom .combo .corner {\r\n	position: absolute;\r\n	width: 7px;\r\n	height: 7px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n#DressRoom .combo .corner.lu {\r\n	left: 0;\r\n	top: 0;\r\n}\r\n#DressRoom .combo .corner.ru {\r\n	right: 0;\r\n	top: 0;\r\n}\r\n#DressRoom .combo .corner.ld {\r\n	left: 0;\r\n	bottom: 0;\r\n}\r\n#DressRoom .combo .corner.rd {\r\n	right: 0;\r\n	bottom: 0;\r\n}\r\n/* rows of 16px, text at (3, 2); the row under the mouse filled at (3, 1), width - 6 by 14 */\r\n#DressRoom .combo .option {\r\n	position: relative;\r\n	height: 16px;\r\n	padding-left: 4px;\r\n	line-height: 20px;\r\n	white-space: nowrap;\r\n	cursor: default;\r\n}\r\n#DressRoom .combo .option.hover::before {\r\n	content: '';\r\n	position: absolute;\r\n	left: 3px;\r\n	right: 3px;\r\n	top: 1px;\r\n	height: 14px;\r\n	background: #739cef;\r\n}\r\n#DressRoom .combo .option span {\r\n	position: relative;\r\n}\r\n";
-}));
-// src/UI/Components/DressRoom/DressRoom.js
-/**
-* The character as the session has it
-*/
-function sessionLook() {
-	const entity = SessionStorage_default.Entity;
-	return {
-		job: entity._job,
-		displayJob: entity.job,
-		sex: entity.sex,
-		headPalette: entity.headpalette,
-		head: entity.head,
-		bodyPalette: entity.bodypalette,
-		body: entity.body > 0 ? 1 : 0,
-		accessory: entity.accessory,
-		accessory2: entity.accessory2,
-		accessory3: entity.accessory3,
-		robe: entity.robe
-	};
-}
-/**
-* The combo box's sysboxs_* corners. Their see-through pixels show the
-* combo box under the list: its grey edge on the outer column (and bottom
-* row), its fill elsewhere.
-*
-* @param {HTMLElement} combo
-*/
-function loadCorners(combo) {
-	const EDGE = "#646464";
-	const FILL = "#e8e8e8";
-	const under = {
-		lu: `linear-gradient(to right, ${EDGE} 1px, ${FILL} 1px)`,
-		ru: `linear-gradient(to left, ${EDGE} 1px, ${FILL} 1px)`,
-		ld: `linear-gradient(to right, ${EDGE} 1px, transparent 1px), linear-gradient(to top, ${EDGE} 1px, ${FILL} 1px)`,
-		rd: `linear-gradient(to left, ${EDGE} 1px, transparent 1px), linear-gradient(to top, ${EDGE} 1px, ${FILL} 1px)`
-	};
-	for (const corner of Object.keys(under)) Client.loadFile(`${DB.INTERFACE_PATH}basic_interface/sysboxs_${corner}.bmp`, (url) => {
-		combo.querySelector(`.corner.${corner}`).style.backgroundImage = `url(${url}), ${under[corner]}`;
-	});
-}
-/**
-* The combo box's four lists (MSI_DRESSROOM_*)
-*/
-function fillCombo() {
-	const options = DressRoom.getRoot().querySelector(".combo .options");
-	options.querySelectorAll(".option").forEach((option) => option.remove());
-	TABS.forEach((tab, index) => {
-		const option = document.createElement("div");
-		option.className = "option";
-		option.dataset.index = String(index);
-		const text = document.createElement("span");
-		text.textContent = DB.getMessage(tab.msg);
-		option.appendChild(text);
-		options.appendChild(option);
-	});
-	hoverOption(0);
-}
-/**
-* @param {number} index - the combo row to fill
-*/
-function hoverOption(index) {
-	DressRoom.getRoot().querySelectorAll(".combo .option").forEach((option) => option.classList.toggle("hover", Number(option.dataset.index) === index));
-}
-/**
-* UM_COMBOBOX_SELECTED, and the list refreshed
-*
-* @param {number} tab
-*/
-function showTab(tab) {
-	_tab$1 = tab;
-	const root = DressRoom.getRoot();
-	root.querySelector(".combo .label").textContent = DB.getMessage(TABS[tab].msg);
-	const list = root.querySelector(".list");
-	list.textContent = "";
-	_lists$1[tab].forEach((entry, index) => {
-		const row = document.createElement("div");
-		row.className = "row" + (index === _selected[tab] ? " selected" : "");
-		row.dataset.index = String(index);
-		row.textContent = entry.name;
-		list.appendChild(row);
-	});
-	list.scrollTop = 0;
-}
-/**
-* What the preview wears
-*/
-function previewLook() {
-	const value = (index) => selectedValue(_lists$1[index], _selected[index]);
-	const costume = value(3);
-	let body = 0;
-	if (costume > 0) body = PacketVerManager_default.value > 20231220 ? secondCostumeJob(_look.job) : 1;
-	return {
-		headpalette: value(0),
-		head: value(1),
-		bodypalette: value(2),
-		body,
-		accessory: _look.accessory,
-		accessory2: _look.accessory2,
-		accessory3: _look.accessory3,
-		robe: _look.robe
-	};
-}
-function previewEntity() {
-	if (!_entity) {
-		_entity = new Entity();
-		_entity.set({
-			GID: "DRESSROOM",
-			objecttype: Entity.TYPE_PC,
-			job: _look.displayJob,
-			sex: _look.sex,
-			name: "",
-			hideShadow: true
-		});
-		_entity._look = {};
-	}
-	const look = previewLook();
-	for (const field of Object.keys(look)) if (_entity._look[field] !== look[field]) {
-		_entity._look[field] = look[field];
-		_entity[field] = look[field];
-	}
-	return _entity;
-}
-/**
-* Paint: the character on the stage, each frame
-*/
-function renderPreview() {
-	if (!DressRoom.__active || !_look) return;
-	const canvas = DressRoom.getRoot().querySelector(".stage canvas");
-	const ctx = canvas.getContext("2d");
-	ctx.clearRect(0, 0, canvas.width, canvas.height);
-	const entity = previewEntity();
-	_savedColor.set(entity.effectColor);
-	entity.effectColor.set(_cleanColor);
-	entity.direction = (_direction - Camera.direction + 8) % 8;
-	entity.headDir = 0;
-	entity.action = entity.ACTION.IDLE;
-	entity.animation = _animation;
-	SpriteRenderer.bind2DContext(ctx, 100, 168);
-	entity.renderEntity(ctx);
-	entity.effectColor.set(_savedColor);
-}
-var DressRoom, _look, _lists$1, _selected, _tab$1, _direction, _entity, _opening, _animation, _cleanColor, _savedColor, DressRoom_default;
-var init_DressRoom = __esmMin((() => {
-	init_Client();
-	init_DBManager();
-	init_PacketVerManager();
-	init_Renderer();
-	init_SpriteRenderer();
-	init_Camera();
-	init_Entity$1();
-	init_EntityView();
-	init_SessionStorage();
-	init_UIManager();
-	init_GUIComponent();
-	init_KeyEventHandler();
-	init_DressRoomLua();
-	init_DressRoomData();
-	init_Elements();
-	init_DressRoom$2();
-	init_DressRoom$1();
-	DressRoom = new GUIComponent("DressRoom", DressRoom_default$1);
-	DressRoom.render = () => DressRoom_default$2;
-	DressRoom.captureKeyEvents = true;
-	/**
-	* The window's state
-	*/
-	_look = null;
-	_lists$1 = [
-		[],
-		[],
-		[],
-		[]
-	];
-	_selected = [
-		0,
-		0,
-		0,
-		0
-	];
-	_tab$1 = 0;
-	_direction = 0;
-	_entity = null;
-	_opening = 0;
 	_animation = {
 		tick: 0,
 		frame: 0,
@@ -502571,80 +502659,22 @@ var init_DressRoom = __esmMin((() => {
 		1
 	]);
 	_savedColor = /* @__PURE__ */ new Float32Array(4);
-	/**
-	* Open it (ZC_DRESSROOM_OPEN: kept if already open)
-	*/
-	DressRoom.open = function open() {
-		if (this.__active || !SessionStorage_default.Entity) return;
-		const opening = ++_opening;
-		DressRoomLua_default.load().then(() => {
-			if (opening !== _opening || this.__active || !SessionStorage_default.Entity) return;
-			_look = sessionLook();
-			_lists$1 = DressRoomLua_default.lists(_look.sex, _look.displayJob);
-			_selected = TABS.map((tab, index) => findEntryIndex(_lists$1[index], _look[tab.look]));
-			_tab$1 = 0;
-			_direction = 0;
-			this.append();
-			this._host.style.left = Math.max(0, Math.floor((Renderer.width - 640) / 2) + 200) + "px";
-			this._host.style.top = Math.max(0, Math.floor(Renderer.height * 200 / 480) + 46) + "px";
-			this._fixPositionOverflow();
-			fillCombo();
-			showTab(0);
-			Renderer.render(renderPreview, "DressRoom.renderPreview");
-		});
-	};
-	DressRoom.init = function init() {
-		const root = this.getRoot();
-		this.draggable(root.querySelector(".titlebar"));
-		root.querySelector(".close").addEventListener("click", () => this.remove());
-		root.querySelector(".turn.left").addEventListener("click", () => {
-			_direction = turn(_direction, 1);
-		});
-		root.querySelector(".turn.right").addEventListener("click", () => {
-			_direction = turn(_direction, -1);
-		});
-		const combo = root.querySelector(".combo");
-		combo.addEventListener("mouseup", (event) => {
-			if (event.button === 0 && !event.target.closest(".options")) combo.classList.toggle("expanded");
-		});
-		loadCorners(combo);
-		const options = combo.querySelector(".options");
-		options.addEventListener("mouseover", (event) => {
-			const option = event.target.closest(".option");
-			if (option) hoverOption(Number(option.dataset.index));
-		});
-		options.addEventListener("mouseup", (event) => {
-			const option = event.target.closest(".option");
-			if (option) {
-				combo.classList.remove("expanded");
-				showTab(Number(option.dataset.index));
-			}
-		});
-		root.querySelector(".list").addEventListener("mousedown", (event) => {
-			const row = event.target.closest(".row");
-			if (row) {
-				_selected[_tab$1] = Number(row.dataset.index);
-				root.querySelectorAll(".list .row.selected").forEach((el) => el.classList.remove("selected"));
-				row.classList.add("selected");
-			}
-		});
-	};
-	DressRoom.onKeyDown = function onKeyDown(event) {
-		if ((event.which || event.keyCode) === KEYS.ESCAPE) {
-			this.remove();
-			event.stopImmediatePropagation();
-			return false;
+	StylingShop.onRemove = function onRemove() {
+		saveFavorites();
+		Renderer.stop(renderDisplays);
+		_entities.clear();
+		_tabs = {};
+		_slots = [null, null];
+		if (_prompt) {
+			_prompt.remove();
+			_prompt = null;
 		}
-		return true;
+		const ui = this.getRoot() && this.getRoot().querySelector("#StylingShop");
+		if (ui) ui.classList.remove("busy");
+		_purchase = null;
+		_session = null;
 	};
-	DressRoom.onRemove = function onRemove() {
-		_opening++;
-		Renderer.stop(renderPreview);
-		_entity = null;
-		_look = null;
-		(this.getRoot()?.querySelector(".combo"))?.classList.remove("expanded");
-	};
-	DressRoom_default = UIManager.addComponent(DressRoom);
+	StylingShop_default = UIManager.addComponent(StylingShop);
 }));
 // src/Engine/MapEngine/UIOpen.js
 /**
@@ -502710,6 +502740,32 @@ function onStyleChangeResult(pkt) {
 	StylingShop_default.onResult(pkt.flag);
 }
 /**
+* The server answers an attendance claim (ZC_ACK_CHECK_ATTENDANCE)
+*
+* type 0 updates the open window to the new count (claimed today).
+* type 1 closes the window: on rAthena with feature.attendance_close enabled
+* (default), a successful claim sends type 1 with data > 0 (the new count);
+* a failed claim has data === 0.
+*
+* @param {object} pkt - PACKET.ZC.ACK_CHECK_ATTENDANCE
+*/
+function onAttendanceReply(pkt) {
+	const shown = CheckAttendance_default.__active && CheckAttendance_default._host && CheckAttendance_default._host.style.display !== "none";
+	if (pkt.type === 0) {
+		if (shown) {
+			CheckAttendance_default.setData(pkt.data * 10 + 1);
+			CheckAttendance_default.cleanUI();
+			CheckAttendance_default.updateUI();
+		}
+		return;
+	}
+	if (pkt.type === 1) {
+		if (pkt.data > 0) CheckAttendance_default.setData(pkt.data * 10 + 1);
+		else ChatBox_default.addText(DB.getMessage(3472, "You failed to check. Please try again."), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+		if (shown) CheckAttendance_default.onClose();
+	}
+}
+/**
 * ZC_DRESSROOM_OPEN: the dress room (script command opendressroom)
 */
 function onDressRoomOpen() {
@@ -502723,22 +502779,25 @@ function MainEngine$7() {
 	Network.hookPacket(PACKET.ZC.UI_OPEN, onUIOpen);
 	Network.hookPacket(PACKET.ZC.UI_OPEN_V3, onUIOpen);
 	Network.hookPacket(PACKET.ZC.STYLE_CHANGE_RES, onStyleChangeResult);
+	Network.hookPacket(PACKET.ZC.ACK_CHECK_ATTENDANCE, onAttendanceReply);
 	Network.hookPacket(PACKET.ZC.DRESSROOM_OPEN, onDressRoomOpen);
 }
 var init_UIOpen = __esmMin((() => {
-	init_Configs();
-	init_NetworkManager();
-	init_PacketStructure();
-	init_PacketVerManager();
-	init_SessionStorage();
-	init_Quest$1();
+	init_ChatBox();
 	init_CheckAttendance();
+	init_Configs();
+	init_DBManager();
+	init_DressRoom();
 	init_EnchantGrade();
 	init_Enchant();
+	init_NetworkManager();
 	init_NpcBox();
 	init_NpcMenu();
+	init_PacketStructure();
+	init_PacketVerManager();
+	init_Quest$1();
+	init_SessionStorage();
 	init_StylingShop();
-	init_DressRoom();
 	init_TipBox();
 }));
 // src/Engine/MapEngine/Quest.js
