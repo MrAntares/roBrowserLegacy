@@ -26,20 +26,16 @@ class PostProcess {
 	 * @param {WebGLRenderingContext} gl - The WebGL context.
 	 */
 	static register(module, gl) {
-		if (!module.program || !module.isActive || !module.init || !module.render || !module.clean) {
-			console.error('[PostProcess] Incorrect modular Post-Process format registered - please Fix');
+		if (!module.isActive || !module.init || !module.render || !module.clean) {
+			console.error(
+				'[PostProcess] Incorrect modular Post-Process format registered - please Fix required functions (isActive, init, render, clean)'
+			);
 			return;
 		}
-		_effects.push(module);
-	}
-
-	/**
-	 * Whether the built-in passes are registered. They stay registered across
-	 * map changes, until clean().
-	 * @return {boolean}
-	 */
-	static isRegistered() {
-		return _effects.length > 0;
+		if (!_effects.includes(module)) {
+			_effects.push(module);
+			module.init(gl);
+		}
 	}
 
 	/**
@@ -49,13 +45,6 @@ class PostProcess {
 	 */
 	static prepare(gl) {
 		_activeEffects = _effects.filter(e => e.isActive());
-
-		// Lazy init on first active frame; program() is truthy once initialized
-		for (let i = 0; i < _activeEffects.length; i++) {
-			if (!_activeEffects[i].program()) {
-				_activeEffects[i].init(gl);
-			}
-		}
 
 		// Ensure global buffers exist and match canvas size
 		this.validateBuffers(gl);
@@ -158,14 +147,13 @@ class PostProcess {
 	 * restart Modules when crashs
 	 */
 	static restartModules(gl) {
-		// Clean every initialized module (even if currently toggled off); prepare() re-inits when active.
+		// Restart every module to recompile shaders, recreate internal FBOs and programs
 		_effects.forEach(module => {
-			if (module.program()) {
-				module.clean(gl);
-			}
+			module.clean(gl);
+			module.init(gl);
 		});
-		_activeEffects = [];
 
+		_activeEffects = [];
 		// Physically delete Ping-Pong buffers from GPU memory
 		if (_readFbo) {
 			if (gl.isTexture(_readFbo.texture)) {
@@ -203,27 +191,26 @@ class PostProcess {
 		const scaledWidth = Math.floor(width * scale);
 		const scaledHeight = Math.floor(height * scale);
 
-		// Recreate global buffers
-		_readFbo = this.createFbo(gl, scaledWidth, scaledHeight, _readFbo);
-		_writeFbo = this.createFbo(gl, scaledWidth, scaledHeight, _writeFbo);
-
-		// Notify initialized modules to recreate their internal buffers (if any)
+		// Notify modules to recreate their internal buffers (if any)
+		// This is for effects like Bloom that use their own downsampled FBOs for intermediate passes.
 		_effects.forEach(module => {
-			if (module.program() && module.recreateFbo) {
+			if (module.recreateFbo) {
 				module.recreateFbo(gl, scaledWidth, scaledHeight);
 			}
 		});
+
+		// Recreate global buffers
+		_readFbo = this.createFbo(gl, scaledWidth, scaledHeight, _readFbo);
+		_writeFbo = this.createFbo(gl, scaledWidth, scaledHeight, _writeFbo);
 	}
 
 	/**
-	 * Clean current registered modules
+	 * Clean current registered modules, and delete Ping-Pong buffers from GPU memory.
+	 * This is called when the WebGL context is lost, when the application is shutting down or Map changes(intentionally to prevent memory leakage).
+	 * @param {WebGLRenderingContext} gl - The WebGL context.
 	 */
 	static clean(gl) {
-		_effects.forEach(module => {
-			if (module.program()) {
-				module.clean(gl);
-			}
-		});
+		_effects.forEach(module => module.clean(gl));
 		_effects = [];
 		_activeEffects = [];
 

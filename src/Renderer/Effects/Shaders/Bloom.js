@@ -154,27 +154,26 @@ class Bloom {
 		return GraphicsSettings.bloom;
 	}
 
-	/** @returns {WebGLProgram} The loaded shader program (returning one for validation check) */
-	static program() {
-		return _programs.prefilter;
-	}
-
 	/** Clears memory references */
 	static clean(gl) {
+		if (_programs) {
+			if (gl && gl.isProgram(_programs.prefilter)) gl.deleteProgram(_programs.prefilter);
+			if (gl && gl.isProgram(_programs.composite)) gl.deleteProgram(_programs.composite);
+		}
 		_programs = {};
-		if (_buffer) {
+		if (_buffer && gl && gl.isBuffer(_buffer)) {
 			gl.deleteBuffer(_buffer);
 		}
 		_buffer = null;
 		// Physically delete Internal Buffer from GPU memory
 		if (_internalFbo) {
-			if (gl.isTexture(_internalFbo.texture)) {
+			if (gl && gl.isTexture(_internalFbo.texture)) {
 				gl.deleteTexture(_internalFbo.texture);
 			}
-			if (gl.isRenderbuffer(_internalFbo.rbo)) {
+			if (gl && gl.isRenderbuffer(_internalFbo.rbo)) {
 				gl.deleteRenderbuffer(_internalFbo.rbo);
 			}
-			if (gl.isFramebuffer(_internalFbo.framebuffer)) {
+			if (gl && gl.isFramebuffer(_internalFbo.framebuffer)) {
 				gl.deleteFramebuffer(_internalFbo.framebuffer);
 			}
 		}
