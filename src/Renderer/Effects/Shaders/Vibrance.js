@@ -63,9 +63,8 @@ class Vibrance {
 	}
 
 	static clean(gl) {
-		if (_buffer) {
-			gl.deleteBuffer(_buffer);
-		}
+		if (_buffer && gl && gl.isBuffer(_buffer)) gl.deleteBuffer(_buffer);
+		if (_program && gl && gl.isProgram(_program)) gl.deleteProgram(_program);
 		_program = _buffer = null;
 	}
 }

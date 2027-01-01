@@ -101,19 +101,11 @@ class RainLightning {
 	}
 
 	static clean(gl) {
-		if (_buffer && gl && gl.isBuffer(_buffer)) {
-			gl.deleteBuffer(_buffer);
-		}
-		if (_dummyTexture && gl && gl.isTexture(_dummyTexture)) {
-			gl.deleteTexture(_dummyTexture);
-		}
-		if (_program && gl && gl.isProgram(_program)) {
-			gl.deleteProgram(_program);
-		}
-		_program = null;
-		_buffer = null;
-		_dummyTexture = null;
-		_lightningTexture = null;
+		if (_buffer && gl && gl.isBuffer(_buffer)) gl.deleteBuffer(_buffer);
+		if (_program && gl && gl.isProgram(_program)) gl.deleteProgram(_program);
+		if (_dummyTexture && gl && gl.isTexture(_dummyTexture)) gl.deleteTexture(_dummyTexture);
+		if (_lightningTexture && gl && gl.isTexture(_lightningTexture)) gl.deleteTexture(_lightningTexture);
+		_program = _buffer = _dummyTexture = _lightningTexture = null;
 		_lightningAlpha = 0.0;
 	}
 }
