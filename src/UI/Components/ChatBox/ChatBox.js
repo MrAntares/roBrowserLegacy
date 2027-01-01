@@ -928,6 +928,27 @@ ChatBox.onRemove = function OnRemove() {
 };
 
 /**
+ * Return true when `el` or one of its ancestors can scroll vertically, so
+ * Page Up / Page Down should be left to that control rather than dispatched.
+ *
+ * @param {Element|null} el
+ * @return {boolean}
+ */
+function hasScrollableTarget(el) {
+	let cur = el;
+	while (cur && cur !== document.body && cur !== document.documentElement) {
+		if (cur.scrollHeight > cur.clientHeight) {
+			const overflowY = getComputedStyle(cur).overflowY;
+			if (overflowY === 'auto' || overflowY === 'scroll') {
+				return true;
+			}
+		}
+		cur = cur.parentElement || cur.getRootNode()?.host || null;
+	}
+	return false;
+}
+
+/**
  * @param {number} key id to check
  * @return {boolean} found a shortcut ?
  */
@@ -1081,14 +1102,14 @@ ChatBox.onKeyDown = function OnKeyDown(event) {
 			if (UIManager.getComponent('ShortCutOption')?.isCapturing) {
 				return true;
 			}
-			// Leave the keys to another focused window (a list, a scroll box...).
 			const ownsFocus =
 				!activeElement ||
 				activeElement === document.body ||
 				activeElement.tagName === 'CANVAS' ||
 				isChatInputFocused ||
 				root.contains(activeElement);
-			if (!ownsFocus) {
+			// Leave the keys to another focused window only when it actually scrolls locally.
+			if (!ownsFocus && hasScrollableTarget(activeElement)) {
 				return true;
 			}
 			if (
@@ -1100,7 +1121,7 @@ ChatBox.onKeyDown = function OnKeyDown(event) {
 				return false;
 			}
 			const content = root.querySelector(`.content[data-content="${this.activeTab}"]`);
-			if (!content) {
+			if (!ownsFocus || !content) {
 				return true;
 			}
 			const up = event.which === KEYS.PAGEUP;
