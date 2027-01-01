@@ -375,7 +375,7 @@ ShortCut.getSkillById = function getSkillById(id) {
  * @param {Array} shortcut list
  */
 ShortCut.setList = function setList(list, tab = 0, rotate = 0, tabbed = false) {
-	if (tabbed || tab === 1) {
+	if (tabbed) {
 		_serverHasTabs = true;
 		const root = ShortCut.getRoot();
 		root.querySelector('#ShortCut')?.classList.toggle('tabs', true);
