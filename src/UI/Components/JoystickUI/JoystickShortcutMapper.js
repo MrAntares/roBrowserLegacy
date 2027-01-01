@@ -138,23 +138,22 @@ function getIndexFromButtons(btn, set) {
 function prepare() {
 	if (!this.__loaded) {
 		const oldonChange = ShortCut.onChange;
-		ShortCut.onChange = function (index, isSkill, ID, count) {
-			oldonChange.call(ShortCut, index, isSkill, ID, count);
+		ShortCut.onChange = function (index, isSkill, ID, count, ...rest) {
+			oldonChange.call(ShortCut, index, isSkill, ID, count, ...rest);
 			JoystickUIRenderer.updateByIndex(index);
 		};
 
-		const oldSetList = ShortCut.setList;
-		ShortCut.setList = function (...args) {
-			oldSetList.apply(ShortCut, args);
-			JoystickUIRenderer.sync();
-		};
-
-		// The hotbar's other bar: the HUD shows what the bar now holds
-		const oldSetTab = ShortCut.setTab;
-		ShortCut.setTab = function (...args) {
-			oldSetTab.apply(ShortCut, args);
-			JoystickUIRenderer.sync();
-		};
+		// Keep the gamepad HUD in step when the hotbar's list, active bar, or row shift changes.
+		for (const method of ['setList', 'setTab', 'rotate']) {
+			const orig = ShortCut[method];
+			if (typeof orig === 'function') {
+				ShortCut[method] = function (...args) {
+					const res = orig.apply(ShortCut, args);
+					JoystickUIRenderer.sync();
+					return res;
+				};
+			}
+		}
 
 		const oldSetElement = ShortCut.setElement;
 		ShortCut.setElement = function (isSkill, ID, count) {

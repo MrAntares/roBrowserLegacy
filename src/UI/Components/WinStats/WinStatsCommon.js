@@ -102,7 +102,10 @@ export function createWinStats({ name, htmlText, cssText, hasTraits }) {
 		const toggleReduce = () => {
 			const panel = _root.querySelector('.panel');
 			if (panel) {
-				panel.style.display = panel.style.display === 'none' ? '' : 'none';
+				const reduced = panel.style.display !== 'none';
+				panel.style.display = reduced ? 'none' : '';
+				_preferences.reduce = reduced;
+				_preferences.save();
 			}
 		};
 		const miniBtn = _root.querySelector('.titlebar .mini');
@@ -140,7 +143,7 @@ export function createWinStats({ name, htmlText, cssText, hasTraits }) {
 
 		// The official window restores its reduced and trait-panel states (STATUSWNDINFO).
 		const panel = _root.querySelector('.panel');
-		if (panel && _preferences.reduce) {
+		if (panel && _preferences.reduce && !_embedAnchor) {
 			panel.style.display = 'none';
 		}
 		if (hasTraits) {
@@ -205,6 +208,12 @@ export function createWinStats({ name, htmlText, cssText, hasTraits }) {
 		_embedObserver = new MutationObserver(syncPosition);
 		_embedObserver.observe(anchorHost, { attributes: true, attributeFilter: ['style'] });
 
+		// Embedded mode hides the titlebar, so the stats panel must stay visible
+		const panel = _root?.querySelector('.panel');
+		if (panel) {
+			panel.style.display = '';
+		}
+
 		this._host.style.display = '';
 	};
 
@@ -217,6 +226,10 @@ export function createWinStats({ name, htmlText, cssText, hasTraits }) {
 			_embedObserver = null;
 		}
 		_embedAnchor = null;
+		const panel = _root?.querySelector('.panel');
+		if (panel) {
+			panel.style.display = _preferences.reduce ? 'none' : '';
+		}
 		this._host.style.display = 'none';
 	};
 

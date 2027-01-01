@@ -801,15 +801,16 @@ function onRepairList(pkt) {
  * @param {number} ID
  * @param {number} count / level
  */
-ShortCut.onChange = function onChange(index, isSkill, ID, count) {
+ShortCut.onChange = function onChange(index, isSkill, ID, count, tab) {
+	const hasExplicitTab = tab !== undefined;
 	let pkt;
 	if (PACKETVER.value >= 20190522) {
 		pkt = new PACKET.CZ.SHORTCUT_KEY_CHANGE2();
-		pkt.tab = ShortCut.getTab();
+		pkt.tab = hasExplicitTab ? tab : ShortCut.getTab();
 	} else {
 		pkt = new PACKET.CZ.SHORTCUT_KEY_CHANGE1();
 	}
-	pkt.Index = ShortCut.toServerIndex(index);
+	pkt.Index = hasExplicitTab ? index : ShortCut.toServerIndex(index);
 	pkt.ShortCutKey.isSkill = isSkill ? 1 : 0;
 	pkt.ShortCutKey.ID = ID;
 	pkt.ShortCutKey.count = count;

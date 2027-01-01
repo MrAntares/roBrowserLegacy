@@ -223,6 +223,7 @@ function resetUI() {
 
 	// Reset zeny
 	const zenySend = root.querySelector('.zeny.send');
+	_lastValidZeny = '0';
 	if (zenySend) {
 		zenySend.value = '0';
 		zenySend.classList.remove('disabled');
@@ -337,6 +338,8 @@ function prettifyZeny(value) {
 	return Number(value).toLocaleString('en-US');
 }
 
+let _lastValidZeny = '0';
+
 /**
  * The official zeny box (UIExchangeWnd vfunc19) takes digits only (msgstringtable 602),
  * caps the amount at 1,000,000,000 (msgstringtable 2467) and shows it with commas.
@@ -346,6 +349,11 @@ function prettifyZeny(value) {
 function onZenyInput(input) {
 	if (/[^\d,]/.test(input.value)) {
 		UIManager.showMessageBox(DB.getMessage(602, 'Only the numbers (0~9) are available.'), 'ok');
+		input.value = _lastValidZeny;
+		if (_lastValidZeny === '0') {
+			input.setSelectionRange?.(0, input.value.length);
+		}
+		return;
 	}
 	let zeny = parseZeny(input.value);
 	if (zeny > 1000000000) {
@@ -359,6 +367,7 @@ function onZenyInput(input) {
 	const caret = input.selectionStart ?? input.value.length;
 	const digitsBefore = input.value.slice(0, caret).replace(/\D/g, '').length;
 	input.value = prettifyZeny(zeny);
+	_lastValidZeny = input.value;
 	let position = 0;
 	for (let seen = 0; position < input.value.length && seen < digitsBefore; position++) {
 		if (/\d/.test(input.value[position])) {
@@ -479,7 +488,15 @@ function onCancel() {
 function onConclude() {
 	const root = Trade.getRoot();
 	const zenySend = root.querySelector('.zeny.send');
-	let zeny = parseZeny(zenySend ? zenySend.value : '0');
+	const raw = zenySend ? zenySend.value : '0';
+	if (/[^\d,]/.test(raw)) {
+		UIManager.showMessageBox(DB.getMessage(602, 'Only the numbers (0~9) are available.'), 'ok');
+		if (zenySend) {
+			zenySend.value = _lastValidZeny;
+		}
+		return;
+	}
+	let zeny = parseZeny(raw);
 	zeny = Math.min(Math.max(0, zeny), Session.zeny);
 
 	onRequestAddItem(0, zeny);

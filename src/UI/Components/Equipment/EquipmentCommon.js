@@ -935,6 +935,9 @@ export function createEquipment({
 		if (window._OBJ_DRAG_) {
 			const data = window._OBJ_DRAG_;
 			if (data.type === 'item') {
+				if (data.from === 'SwitchEquip' && PACKETVER.value >= 20170502) {
+					event.preventDefault();
+				}
 				const item = data.data;
 				if (
 					(item.type === ItemType.WEAPON ||
