@@ -81315,6 +81315,17 @@ var init_ShortCutControls = __esmMin((() => {
 		component: "ShortCut",
 		cmd: "EXTEND"
 	};
+	ShortCuts$2.SkillBarRotate = {
+		init: {
+			key: KEYS.F12,
+			alt: false,
+			ctrl: true,
+			shift: false
+		},
+		cust: false,
+		component: "ShortCut",
+		cmd: "ROTATE"
+	};
 	ShortCuts$2.Bank = {
 		init: {
 			key: KEYS.B,
@@ -152359,7 +152370,7 @@ var init_HtmlHelper = __esmMin((() => {
 * Render background (or a black background if no image is loaded yet)
 */
 function render$15() {
-	_ctx$7.clearRect(0, 0, _canvas$2.width, _canvas$2.height);
+	_ctx$6.clearRect(0, 0, _canvas$2.width, _canvas$2.height);
 	if (Background._progress > -1) Background.setPercent(Background._progress);
 }
 /**
@@ -152386,7 +152397,7 @@ function transition(callback) {
 	});
 	Background._overlayAnim = anim;
 }
-var _overlay, _container, _canvas$2, _ctx$7, Background;
+var _overlay, _container, _canvas$2, _ctx$6, Background;
 var init_Background = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -152428,7 +152439,7 @@ var init_Background = __esmMin((() => {
 	/**
 	* @var {CanvasRenderingContext2D} Background context
 	*/
-	_ctx$7 = _canvas$2.getContext("2d");
+	_ctx$6 = _canvas$2.getContext("2d");
 	/**
 	* Background Namespace
 	*/
@@ -152482,7 +152493,7 @@ var init_Background = __esmMin((() => {
 				width: width + "px",
 				height: height + "px"
 			});
-			_ctx$7.clearRect(0, 0, width, height);
+			_ctx$6.clearRect(0, 0, width, height);
 			render$15();
 		}
 		/**
@@ -152624,14 +152635,14 @@ var init_Background = __esmMin((() => {
 			const height = 15;
 			const x = Math.floor((_canvas$2.width - width) * .5);
 			const y = Math.floor(_canvas$2.height * .75);
-			_ctx$7.fillStyle = "rgb(0,255,255)";
-			_ctx$7.fillRect(x, y, width, height);
-			_ctx$7.fillStyle = "rgb(140,140,140)";
-			_ctx$7.fillRect(x + 1, y + 1, 238, 13);
-			_ctx$7.fillStyle = "rgb(66,99,165)";
-			_ctx$7.fillRect(x + 2, y + 2, Math.floor(percent * 236 * .01), 11);
-			_ctx$7.fillStyle = "rgb(255,255,0)";
-			_ctx$7.fillText(percent + "%", Math.floor((_canvas$2.width - _ctx$7.measureText(percent + "%").width) * .5), y + 11);
+			_ctx$6.fillStyle = "rgb(0,255,255)";
+			_ctx$6.fillRect(x, y, width, height);
+			_ctx$6.fillStyle = "rgb(140,140,140)";
+			_ctx$6.fillRect(x + 1, y + 1, 238, 13);
+			_ctx$6.fillStyle = "rgb(66,99,165)";
+			_ctx$6.fillRect(x + 2, y + 2, Math.floor(percent * 236 * .01), 11);
+			_ctx$6.fillStyle = "rgb(255,255,0)";
+			_ctx$6.fillText(percent + "%", Math.floor((_canvas$2.width - _ctx$6.measureText(percent + "%").width) * .5), y + 11);
 		}
 	};
 }));
@@ -154809,7 +154820,7 @@ function syncAfterBatch() {
 	_texture$6 = null;
 	_groupId++;
 }
-var mat4$23, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$39, _buffer$22, _ctx$6, _gl$4, _groupId, _lastGroupId, _shadow, _unlit, _litColor, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$6, _usepal, _pos$9, _matrix$7, _size$10, _offset, SpriteRenderer;
+var mat4$23, MAX_COLORS_PER_PALETTE, RenderCanvas2D, _program$39, _buffer$22, _ctx$5, _gl$4, _groupId, _lastGroupId, _shadow, _unlit, _litColor, _angle, _depth, _disableDepthCorrection, _depthMask, _depthTest, _blendOne, _texture$6, _usepal, _pos$9, _matrix$7, _size$10, _offset, SpriteRenderer;
 var init_SpriteRenderer = __esmMin((() => {
 	init_WebGL();
 	init_gl_matrix();
@@ -154849,12 +154860,12 @@ var init_SpriteRenderer = __esmMin((() => {
 				_size$10[1] *= -1;
 			}
 			const canvas = getFrameCanvas(_cache, frame, pal, this.color);
-			_ctx$6.save();
-			_ctx$6.translate(_x | 0, _y | 0);
-			_ctx$6.rotate(this.angle / 180 * Math.PI);
-			_ctx$6.scale(scale_x, scale_y);
-			_ctx$6.drawImage(canvas, 0, 0, width, height, -_size$10[0] >> 1, -_size$10[1] >> 1, _size$10[0] | 0, _size$10[1] | 0);
-			_ctx$6.restore();
+			_ctx$5.save();
+			_ctx$5.translate(_x | 0, _y | 0);
+			_ctx$5.rotate(this.angle / 180 * Math.PI);
+			_ctx$5.scale(scale_x, scale_y);
+			_ctx$5.drawImage(canvas, 0, 0, width, height, -_size$10[0] >> 1, -_size$10[1] >> 1, _size$10[0] | 0, _size$10[1] | 0);
+			_ctx$5.restore();
 		};
 	})();
 	/**
@@ -154868,7 +154879,7 @@ var init_SpriteRenderer = __esmMin((() => {
 	/**
 	* @type {CanvasRenderingContext2D} canvas context
 	*/
-	_ctx$6 = null;
+	_ctx$5 = null;
 	/**
 	* @type {WebGLRenderingContext} 3d context
 	*/
@@ -154954,12 +154965,12 @@ var init_SpriteRenderer = __esmMin((() => {
 		}
 		static renderCanvas(canvas) {
 			if (this.render !== RenderCanvas2D) return false;
-			_ctx$6.save();
-			_ctx$6.translate(_pos$9[0] + this.offset[0], _pos$9[1] + this.offset[1] - 17.5);
-			_ctx$6.rotate(this.angle / 180 * Math.PI);
-			_ctx$6.scale(Math.sign(this.size[0]) || 1, Math.sign(this.size[1]) || 1);
-			_ctx$6.drawImage(canvas, -Math.abs(this.size[0]) / 2, -Math.abs(this.size[1]) / 2, Math.abs(this.size[0]), Math.abs(this.size[1]));
-			_ctx$6.restore();
+			_ctx$5.save();
+			_ctx$5.translate(_pos$9[0] + this.offset[0], _pos$9[1] + this.offset[1] - 17.5);
+			_ctx$5.rotate(this.angle / 180 * Math.PI);
+			_ctx$5.scale(Math.sign(this.size[0]) || 1, Math.sign(this.size[1]) || 1);
+			_ctx$5.drawImage(canvas, -Math.abs(this.size[0]) / 2, -Math.abs(this.size[1]) / 2, Math.abs(this.size[0]), Math.abs(this.size[1]));
+			_ctx$5.restore();
 			return true;
 		}
 		/**
@@ -155150,7 +155161,7 @@ var init_SpriteRenderer = __esmMin((() => {
 		* @param {number} y position
 		*/
 		static bind2DContext(ctx, x, y) {
-			_ctx$6 = ctx;
+			_ctx$5 = ctx;
 			_pos$9[0] = x;
 			_pos$9[1] = y;
 			this.render = RenderCanvas2D;
@@ -178337,7 +178348,7 @@ var init_PacketStructure = __esmMin((() => {
 	};
 	PACKET.ZC.NOTIFY_STANDENTRY11.size = -1;
 	PACKET.ZC.SHORTCUT_KEY_LIST_V3 = function PACKET_ZC_SHORTCUT_KEY_LIST_V3(fp, end) {
-		fp.seek(1, SEEK_CUR);
+		this.rotate = fp.readUChar();
 		this.ShortCutKey = (function() {
 			const count = 38;
 			const out = new Array(count);
@@ -178351,6 +178362,15 @@ var init_PacketStructure = __esmMin((() => {
 		})();
 	};
 	PACKET.ZC.SHORTCUT_KEY_LIST_V3.size = 269;
+	PACKET.CZ.SHORTCUTKEYBAR_ROTATE1 = function PACKET_CZ_SHORTCUTKEYBAR_ROTATE1() {
+		this.rowshift = 0;
+	};
+	PACKET.CZ.SHORTCUTKEYBAR_ROTATE1.prototype.build = function() {
+		const pkt_buf = new BinaryWriter(3);
+		pkt_buf.writeShort(2561);
+		pkt_buf.writeUChar(this.rowshift);
+		return pkt_buf;
+	};
 	PACKET.ZC.ACK_REMOVE_ITEM_MAIL = function ACK_REMOVE_ITEM_MAIL(fp, end) {
 		this.success = fp.readChar();
 		this.index = fp.readUShort();
@@ -179161,6 +179181,15 @@ var init_PacketStructure = __esmMin((() => {
 		pkt_buf.writeShort(2716);
 		return pkt_buf;
 	};
+	PACKET.CZ.REQ_ONESWITCH = function PACKET_CZ_REQ_ONESWITCH() {
+		this.index = 0;
+	};
+	PACKET.CZ.REQ_ONESWITCH.prototype.build = function() {
+		const pkt_buf = new BinaryWriter(4);
+		pkt_buf.writeShort(2766);
+		pkt_buf.writeUShort(this.index);
+		return pkt_buf;
+	};
 	PACKET.ZC.REQ_FULLSWITCH_RESULT = function PACKET_ZC_REQ_FULLSWITCH_RESULT(fp, end) {
 		this.failed = fp.readUShort();
 	};
@@ -179887,6 +179916,17 @@ var init_PacketStructure = __esmMin((() => {
 		pkt_buf.writeChar(this.ShortCutKey.isSkill);
 		pkt_buf.writeULong(this.ShortCutKey.ID);
 		pkt_buf.writeShort(this.ShortCutKey.count);
+		return pkt_buf;
+	};
+	PACKET.CZ.SHORTCUTKEYBAR_ROTATE2 = function PACKET_CZ_SHORTCUTKEYBAR_ROTATE2() {
+		this.tab = 0;
+		this.rowshift = 0;
+	};
+	PACKET.CZ.SHORTCUTKEYBAR_ROTATE2.prototype.build = function() {
+		const pkt_buf = new BinaryWriter(5);
+		pkt_buf.writeShort(2850);
+		pkt_buf.writeUShort(this.tab);
+		pkt_buf.writeUChar(this.rowshift);
 		return pkt_buf;
 	};
 	PACKET.ZC.GUILD_AGIT_INFO = function PACKET_ZC_GUILD_AGIT_INFO(fp, end) {
@@ -215242,6 +215282,7 @@ var init_PacketRegister = __esmMin((() => {
 		2558: PACKET.ZC.NOTIFY_NEWENTRY11,
 		2559: PACKET.ZC.NOTIFY_STANDENTRY11,
 		2560: PACKET.ZC.SHORTCUT_KEY_LIST_V3,
+		2561: PACKET.CZ.SHORTCUTKEYBAR_ROTATE1,
 		2562: PACKET.ZC.DRESSROOM_OPEN,
 		2563: PACKET.CZ.REQ_CANCEL_WRITE_RODEX,
 		2564: PACKET.CZ.REQ_ADD_ITEM_RODEX,
@@ -215355,6 +215396,7 @@ var init_PacketRegister = __esmMin((() => {
 		2763: PACKET.ZC.LONGLONGPAR_CHANGE,
 		2764: PACKET.ZC.NOTIFY_EXP2,
 		2765: PACKET.AC.LOGIN_TAREN_REFUSE2,
+		2766: PACKET.CZ.REQ_ONESWITCH,
 		2784: PACKET.AC.REFUSE_LOGIN_USA,
 		2799: PACKET.CZ.REQ_CHECK_ATTENDANCE,
 		2800: PACKET.ZC.ACK_CHECK_ATTENDANCE,
@@ -215399,6 +215441,7 @@ var init_PacketRegister = __esmMin((() => {
 		2853: PACKET.ZC.PAR_4JOB_CHANGE,
 		2855: PACKET.ZC.GUILD_AGIT_INFO,
 		2849: PACKET.CZ.SHORTCUT_KEY_CHANGE2,
+		2850: PACKET.CZ.SHORTCUTKEYBAR_ROTATE2,
 		2858: PACKET.ZC.ADD_SKILL2,
 		2863: PACKET.ZC.PROPERTY_HOMUN3,
 		2865: PACKET.ZC.ADD_SKILL3,
@@ -219973,7 +220016,7 @@ var init_ItemCompare$1 = __esmMin((() => {
 /**
 * Helper: escape HTML
 */
-function _escapeHTML$5(text) {
+function _escapeHTML$4(text) {
 	const div = document.createElement("div");
 	div.textContent = text;
 	return div.innerHTML;
@@ -219986,12 +220029,12 @@ function _escapeHTML$5(text) {
 * @param {number} index
 * @param {number} slot count
 */
-function addCard$1(cardList, itemId, index, slotCount) {
+function addCard(cardList, itemId, index, slotCount) {
 	let file, name = "";
 	const card = DB.getItemInfo(itemId);
 	if (itemId && card) {
 		file = "item/" + card.identifiedResourceName + ".bmp";
-		name = `<div class="name">${_escapeHTML$5(card.identifiedDisplayName)}</div>`;
+		name = `<div class="name">${_escapeHTML$4(card.identifiedDisplayName)}</div>`;
 	} else if (index < slotCount) file = "empty_card_slot.bmp";
 	else file = "basic_interface/coparison_disable_card_slot.bmp";
 	if (!cardList) return;
@@ -220003,11 +220046,7 @@ function addCard$1(cardList, itemId, index, slotCount) {
 			if (itemId && card) element.addEventListener("contextmenu", (e) => {
 				e.preventDefault();
 				e.stopImmediatePropagation();
-				ItemCompare.setItem({
-					ITID: itemId,
-					IsIdentified: true,
-					type: 6
-				});
+				showCardInfo(itemId, ItemCompare);
 			});
 		}
 	});
@@ -220015,13 +220054,13 @@ function addCard$1(cardList, itemId, index, slotCount) {
 /**
 * Extend ItemCompare window size
 */
-function onResize$8() {
+function onResize$7() {
 	const top = ItemCompare._host.offsetTop;
 	let lastHeight = 0;
 	function resizing() {
 		const h = Math.floor(Mouse.screen.y - top);
 		if (h === lastHeight) return;
-		resize$5(h);
+		resize$4(h);
 		lastHeight = h;
 	}
 	const _Interval = setInterval(resizing, 30);
@@ -220038,7 +220077,7 @@ function onResize$8() {
 *
 * @param {number} height
 */
-function resize$5(height) {
+function resize$4(height) {
 	const root = ItemCompare.getRoot();
 	const container = root.querySelector(".container");
 	const description = root.querySelector(".description");
@@ -220052,17 +220091,17 @@ function resize$5(height) {
 	if (container) container.style.height = `${containerHeight}px`;
 	if (description) description.style.height = `${containerHeight - 45}px`;
 }
-function addEvent$1(item) {
+function addEvent(item) {
 	const root = ItemCompare.getRoot();
 	let event = root.querySelector(".event_view");
 	if (!event) {
-		if (!validateFieldsExist$1(event)) event = root.querySelector(".event_view");
+		if (!validateFieldsExist(event)) event = root.querySelector(".event_view");
 	}
 	if (!event) return;
 	const viewBtn = event.querySelector(".view");
 	if (viewBtn) viewBtn.style.display = "none";
 	event.querySelectorAll("canvas").forEach((c) => c.remove());
-	Renderer.stop(rendering$3);
+	Renderer.stop(rendering$2);
 	switch (item.type) {
 		case ItemType_default.CARD:
 			if (viewBtn) viewBtn.style.display = "block";
@@ -220075,26 +220114,26 @@ function addEvent$1(item) {
 				} catch (e) {
 					console.error("ItemCompare::addEvent() - startBook failed:", e.message);
 				}
-				eventsBooks$1();
+				eventsBooks();
 			});
 			break;
 		}
 		default: if (viewBtn) viewBtn.style.display = "none";
 	}
 }
-function eventsBooks$1() {
+function eventsBooks() {
 	const root = ItemCompare.getRoot();
 	const event = root.querySelector(".event_view");
 	if (!event) return;
 	Client.getFiles(["data/sprite/book/Ã¥ÀÐ±â.spr", "data/sprite/book/Ã¥ÀÐ±â.act"], function(spr, act) {
 		try {
-			_sprite$3 = new SPR(spr);
-			_action$3 = new ACT(act);
+			_sprite$2 = new SPR(spr);
+			_action$2 = new ACT(act);
 		} catch (e) {
 			console.error("Book::init() - " + e.message);
 			return;
 		}
-		const canvas = _sprite$3.getCanvasFromFrame(0);
+		const canvas = _sprite$2.getCanvasFromFrame(0);
 		canvas.className = "book_open event_add_cursor";
 		event.appendChild(canvas);
 		const bookOpen = root.querySelector(".book_open");
@@ -220119,7 +220158,7 @@ function eventsBooks$1() {
 		readCanvas.height = 15;
 		readCanvas.className = "book_read event_add_cursor";
 		event.appendChild(readCanvas);
-		_ctx$5 = readCanvas.getContext("2d");
+		_ctx$4 = readCanvas.getContext("2d");
 		const bookRead = root.querySelector(".book_read");
 		if (bookRead) {
 			bookRead.addEventListener("mouseover", (e) => {
@@ -220137,10 +220176,10 @@ function eventsBooks$1() {
 				MakeReadBook_default.highlighter();
 			});
 		}
-		Renderer.render(rendering$3, "ItemCompare.render");
+		Renderer.render(rendering$2, "ItemCompare.render");
 	});
 }
-function validateFieldsExist$1(event) {
+function validateFieldsExist(event) {
 	const root = ItemCompare.getRoot();
 	if (!event) {
 		const validExitElement = "<div class=\"event_view\"><button class=\"view\" data-background=\"btn_view.bmp\" data-down=\"btn_view_a.bmp\" data-hover=\"btn_view_b.bmp\"></button><span class=\"overlay_open\">" + DB.getMessage(1294) + "</span><span class=\"overlay_read\">" + DB.getMessage(1295) + "</span></div>";
@@ -220152,7 +220191,7 @@ function validateFieldsExist$1(event) {
 	if (!event.querySelector("button")) event.insertAdjacentHTML("beforeend", "<button class=\"view\" data-background=\"btn_view.bmp\" data-down=\"btn_view_a.bmp\" data-hover=\"btn_view_b.bmp\"></button>");
 	return true;
 }
-var _sprite$3, _action$3, _ctx$5, _type$6, _start$2, ItemCompare, rendering$3, ItemCompare_default;
+var _sprite$2, _action$2, _ctx$4, _type$5, _start$1, ItemCompare, rendering$2, ItemCompare_default;
 var init_ItemCompare = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -220174,11 +220213,11 @@ var init_ItemCompare = __esmMin((() => {
 	/**
 	* @let {number} type
 	*/
-	_type$6 = 0;
+	_type$5 = 0;
 	/**
 	* @let {number} start tick
 	*/
-	_start$2 = 0;
+	_start$1 = 0;
 	/**
 	* Create Component
 	*/
@@ -220193,9 +220232,9 @@ var init_ItemCompare = __esmMin((() => {
 	*/
 	ItemCompare.onAppend = function onAppend() {
 		const descInner = ItemCompare.getRoot().querySelector(".description-inner");
-		if (descInner) resize$5(descInner.offsetHeight + 45);
-		if (ItemInfo_default._host) {
-			const itemInfoRect = ItemInfo_default._host.getBoundingClientRect();
+		if (descInner) resize$4(descInner.offsetHeight + 45);
+		if (ItemInfo._host) {
+			const itemInfoRect = ItemInfo._host.getBoundingClientRect();
 			const itemInfoWidth = itemInfoRect.width;
 			this._host.style.top = `${itemInfoRect.top ? itemInfoRect.top : 200}px`;
 			this._host.style.left = `${itemInfoRect.left ? itemInfoRect.left - itemInfoWidth : 200}px`;
@@ -220215,13 +220254,13 @@ var init_ItemCompare = __esmMin((() => {
 		this._host.style.top = "200px";
 		this._host.style.left = "200px";
 		const extendBtn = root.querySelector(".extend");
-		if (extendBtn) extendBtn.addEventListener("mousedown", onResize$8);
+		if (extendBtn) extendBtn.addEventListener("mousedown", onResize$7);
 		const viewBtn = root.querySelector(".view");
 		if (viewBtn) viewBtn.addEventListener("click", () => {
 			CardIllustration_default.append();
 			CardIllustration_default.setCard(this.item);
 		});
-		const itemInfoRoot = ItemInfo_default.getRoot();
+		const itemInfoRoot = ItemInfo.getRoot();
 		const itemInfoTitle = itemInfoRoot ? itemInfoRoot.querySelector(".title") : null;
 		this.draggable(itemInfoTitle || ".title");
 	};
@@ -220257,7 +220296,7 @@ var init_ItemCompare = __esmMin((() => {
 		} else if (optionContainer) optionContainer.style.display = "none";
 		const descInner = root.querySelector(".description-inner");
 		if (descInner) descInner.textContent = item.IsIdentified ? it.identifiedDescriptionName : it.unidentifiedDescriptionName;
-		addEvent$1(item);
+		addEvent(item);
 		let hideslots = false;
 		if (item.slot) {
 			switch (item.slot["card1"]) {
@@ -220284,7 +220323,7 @@ var init_ItemCompare = __esmMin((() => {
 				const slotCount = it.slotCount || 0;
 				if (cardListParent) cardListParent.style.display = "block";
 				if (cardList) cardList.innerHTML = "";
-				for (let i = 0; i < 4; ++i) addCard$1(cardList, item.slot && item.slot["card" + (i + 1)] || 0, i, slotCount);
+				for (let i = 0; i < 4; ++i) addCard(cardList, item.slot && item.slot["card" + (i + 1)] || 0, i, slotCount);
 				if (!item.IsIdentified && cardListParent) cardListParent.style.display = "none";
 				break;
 			}
@@ -220292,25 +220331,25 @@ var init_ItemCompare = __esmMin((() => {
 		}
 		if (descInner) {
 			const rawDesc = item.IsIdentified ? it.identifiedDescriptionName : it.unidentifiedDescriptionName;
-			descInner.innerHTML = DB.formatMsgToHtml(_escapeHTML$5(rawDesc));
-			resize$5(descInner.offsetHeight + 45);
+			descInner.innerHTML = DB.formatMsgToHtml(_escapeHTML$4(rawDesc));
+			resize$4(descInner.offsetHeight + 45);
 		}
 	};
 	/**
 	* Rendering animation
 	*/
-	rendering$3 = (function renderingClosure() {
+	rendering$2 = (function renderingClosure() {
 		const position = new Uint16Array([0, 0]);
 		return function render() {
 			const _entity = new Entity();
-			const action = _action$3.actions[_type$6];
-			const anim = Math.floor((Renderer.tick - _start$2) / action.delay);
+			const action = _action$2.actions[_type$5];
+			const anim = Math.floor((Renderer.tick - _start$1) / action.delay);
 			const animation = action.animations[anim % action.animations.length];
 			let i, count;
 			count = animation.layers.length;
-			SpriteRenderer.bind2DContext(_ctx$5, 10, 25);
-			_ctx$5.clearRect(0, 0, _ctx$5.canvas.width, _ctx$5.canvas.height);
-			for (i = 0, count = animation.layers.length; i < count; ++i) _entity.renderLayer(animation.layers[i], _sprite$3, _sprite$3, 1, position, false);
+			SpriteRenderer.bind2DContext(_ctx$4, 10, 25);
+			_ctx$4.clearRect(0, 0, _ctx$4.canvas.width, _ctx$4.canvas.height);
+			for (i = 0, count = animation.layers.length; i < count; ++i) _entity.renderLayer(animation.layers[i], _sprite$2, _sprite$2, 1, position, false);
 		};
 	})();
 	/**
@@ -220364,7 +220403,7 @@ function getItemLocation(item) {
 * @param {object} it
 * @returns {number}
 */
-function getPreviewSpriteId$1(item, it) {
+function getPreviewSpriteId(item, it) {
 	if (item && item.wItemSpriteNumber) return item.wItemSpriteNumber;
 	if (it && it.ClassNum) return it.ClassNum;
 	return 0;
@@ -220383,7 +220422,7 @@ function applyPreviewItem(entity) {
 	if (_previewLocation & EquipmentLocation_default.COSTUME_HEAD_TOP) entity.accessory2 = _previewSpriteId;
 	if (_previewLocation & EquipmentLocation_default.COSTUME_ROBE) entity.robe = _previewSpriteId;
 }
-var ItemPreview, _ctx$4, _direction$1, _previewLocation, _previewSpriteId, _rendering, _remove, renderPreview$1, ItemPreview_default;
+var ItemPreview, _ctx$3, _direction$1, _previewLocation, _previewSpriteId, _rendering, _remove, renderPreview$1, ItemPreview_default;
 var init_ItemPreview = __esmMin((() => {
 	init_DBManager();
 	init_EquipmentLocation();
@@ -220432,7 +220471,7 @@ var init_ItemPreview = __esmMin((() => {
 	*/
 	ItemPreview.init = function init() {
 		const root = this.getRoot();
-		_ctx$4 = root.querySelector("canvas").getContext("2d");
+		_ctx$3 = root.querySelector("canvas").getContext("2d");
 		root.querySelector(".close").addEventListener("click", () => {
 			ItemPreview.remove();
 		});
@@ -220454,9 +220493,9 @@ var init_ItemPreview = __esmMin((() => {
 	* Once append
 	*/
 	ItemPreview.onAppend = function onAppend() {
-		if (ItemInfo_default.ui) {
-			const itemInfoPosition = ItemInfo_default.ui.offset();
-			const itemInfoWidth = ItemInfo_default.ui.width();
+		if (ItemInfo.ui) {
+			const itemInfoPosition = ItemInfo.ui.offset();
+			const itemInfoWidth = ItemInfo.ui.width();
 			const hostWidth = this._host.offsetWidth;
 			const hostHeight = this._host.offsetHeight;
 			let left = itemInfoPosition.left + itemInfoWidth + 10;
@@ -220495,7 +220534,7 @@ var init_ItemPreview = __esmMin((() => {
 		const it = DB.getItemInfo(item.ITID);
 		this.item = item;
 		_previewLocation = getItemLocation(item);
-		_previewSpriteId = getPreviewSpriteId$1(item, it);
+		_previewSpriteId = getPreviewSpriteId(item, it);
 		_direction$1 = 0;
 	};
 	/**
@@ -220519,8 +220558,8 @@ var init_ItemPreview = __esmMin((() => {
 			save: false
 		};
 		return function render() {
-			if (!_ctx$4) return;
-			_ctx$4.clearRect(0, 0, _ctx$4.canvas.width, _ctx$4.canvas.height);
+			if (!_ctx$3) return;
+			_ctx$3.clearRect(0, 0, _ctx$3.canvas.width, _ctx$3.canvas.height);
 			if (!_previewSpriteId || !_previewLocation || !SessionStorage_default.Entity) return;
 			const previewCharacter = new Entity();
 			previewCharacter.set({
@@ -220546,8 +220585,8 @@ var init_ItemPreview = __esmMin((() => {
 			previewCharacter.headDir = 0;
 			previewCharacter.action = previewCharacter.ACTION.IDLE;
 			previewCharacter.animation = _animation;
-			SpriteRenderer.bind2DContext(_ctx$4, Math.floor(_ctx$4.canvas.width / 2), _ctx$4.canvas.height);
-			previewCharacter.renderEntity(_ctx$4);
+			SpriteRenderer.bind2DContext(_ctx$3, Math.floor(_ctx$3.canvas.width / 2), _ctx$3.canvas.height);
+			previewCharacter.renderEntity(_ctx$3);
 			previewCharacter.effectColor.set(_savedColor);
 		};
 	})();
@@ -220557,14 +220596,14 @@ var init_ItemPreview = __esmMin((() => {
 	ItemPreview_default = UIManager.addComponent(ItemPreview);
 }));
 // src/UI/Components/ItemInfo/ItemInfo.html?raw
-var ItemInfo_default$2;
+var ItemInfo_default$1;
 var init_ItemInfo$2 = __esmMin((() => {
-	ItemInfo_default$2 = "<div class=\"ItemInfo\">\r\n	<div class=\"container\" data-background=\"basic_interface/collection_bg.bmp\">\r\n		<div class=\"collection\"></div>\r\n		<button\r\n			class=\"help\"\r\n			type=\"button\"\r\n			data-background=\"basic_interface/btn_help_normal.bmp\"\r\n			data-hover=\"basic_interface/btn_help_over.bmp\"\r\n			data-down=\"basic_interface/btn_help_pressed.bmp\"\r\n		></button>\r\n		<div class=\"preview-action\">\r\n			<button\r\n				class=\"btn_mounting\"\r\n				data-background=\"equip_preview\\btn_mounting_normal.bmp\"\r\n				data-down=\"equip_preview\\btn_mounting_press.bmp\"\r\n				data-hover=\"equip_preview\\btn_mounting_over.bmp\"\r\n				type=\"button\"\r\n				data-text=\"2922\"\r\n			></button>\r\n		</div>\r\n		<div class=\"event_view\">\r\n			<button\r\n				class=\"view\"\r\n				data-background=\"btn_view.bmp\"\r\n				data-down=\"btn_view_a.bmp\"\r\n				data-hover=\"btn_view_b.bmp\"\r\n			></button>\r\n			<span class=\"overlay_open\" data-text=\"1294\">Read</span>\r\n			<span class=\"overlay_read\" data-text=\"1295\">Auto Read</span>\r\n		</div>\r\n		<div class=\"title\"></div>\r\n		<button\r\n			class=\"close\"\r\n			data-background=\"basic_interface/sys_close_off.bmp\"\r\n			data-hover=\"basic_interface/sys_close_on.bmp\"\r\n		></button>\r\n		<div class=\"description\">\r\n			<div class=\"description-inner\"></div>\r\n		</div>\r\n		<button class=\"extend\" data-background=\"btn_resize.bmp\"></button>\r\n	</div>\r\n	<div class=\"option-container\"></div>\r\n	<div class=\"cardlist\">\r\n		<div class=\"border\"></div>\r\n	</div>\r\n</div>\r\n\r\n<div class=\"moveinfo-box\"></div>\r\n";
+	ItemInfo_default$1 = "<div class=\"ItemInfo\">\r\n	<div class=\"container\" data-background=\"basic_interface/collection_bg.bmp\">\r\n		<div class=\"collection\"></div>\r\n		<button\r\n			class=\"help\"\r\n			type=\"button\"\r\n			data-background=\"basic_interface/btn_help_normal.bmp\"\r\n			data-hover=\"basic_interface/btn_help_over.bmp\"\r\n			data-down=\"basic_interface/btn_help_pressed.bmp\"\r\n		></button>\r\n		<div class=\"preview-action\">\r\n			<button\r\n				class=\"btn_mounting\"\r\n				data-background=\"equip_preview\\btn_mounting_normal.bmp\"\r\n				data-down=\"equip_preview\\btn_mounting_press.bmp\"\r\n				data-hover=\"equip_preview\\btn_mounting_over.bmp\"\r\n				type=\"button\"\r\n				data-text=\"2922\"\r\n			></button>\r\n		</div>\r\n		<div class=\"event_view\">\r\n			<button\r\n				class=\"view\"\r\n				data-background=\"btn_view.bmp\"\r\n				data-down=\"btn_view_a.bmp\"\r\n				data-hover=\"btn_view_b.bmp\"\r\n			></button>\r\n			<span class=\"overlay_open\" data-text=\"1294\">Read</span>\r\n			<span class=\"overlay_read\" data-text=\"1295\">Auto Read</span>\r\n		</div>\r\n		<div class=\"title\"></div>\r\n		<button\r\n			class=\"close\"\r\n			data-background=\"basic_interface/sys_close_off.bmp\"\r\n			data-hover=\"basic_interface/sys_close_on.bmp\"\r\n		></button>\r\n		<div class=\"description\">\r\n			<div class=\"description-inner\"></div>\r\n		</div>\r\n		<button class=\"extend\" data-background=\"btn_resize.bmp\"></button>\r\n	</div>\r\n	<div class=\"option-container\"></div>\r\n	<div class=\"cardlist\">\r\n		<div class=\"border\"></div>\r\n	</div>\r\n</div>\r\n\r\n<div class=\"moveinfo-box\"></div>\r\n";
 }));
 // src/UI/Components/ItemInfo/ItemInfo.css?raw
-var ItemInfo_default$1;
+var ItemInfo_default;
 var init_ItemInfo$1 = __esmMin((() => {
-	ItemInfo_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n\r\n.ItemInfo {\r\n	position: relative;\r\n	width: 280px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n.ItemInfo .container {\r\n	height: 140px;\r\n	position: relative;\r\n	box-shadow:\r\n		white 0px 0px 0px 3px inset,\r\n		rgb(192, 192, 192) 0px 0px 0px 4px inset;\r\n	background-repeat: no-repeat;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .event_view {\r\n	position: absolute;\r\n}\r\n.ItemInfo .event_view .view {\r\n	position: absolute;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	top: 6px;\r\n	left: 6px;\r\n}\r\n/* The item collection window's ID_HELP at (10, 10), shown for a box sold for cash */\r\n.ItemInfo .help {\r\n	display: none;\r\n	position: absolute;\r\n	top: 10px;\r\n	left: 10px;\r\n	width: 20px;\r\n	height: 20px;\r\n	padding: 0;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	z-index: 1;\r\n}\r\n.ItemInfo .help.shown {\r\n	display: block;\r\n}\r\n.ItemInfo .collection {\r\n	position: absolute;\r\n	top: 11px;\r\n	left: 10px;\r\n	width: 75px;\r\n	height: 100px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n.ItemInfo .title {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 86px;\r\n	width: 185px;\r\n	height: 14px;\r\n	padding-left: 4px;\r\n	padding-top: 6px;\r\n	text-shadow: 1px 1px 0px white;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n.ItemInfo .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	display: block;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n}\r\n.ItemInfo .description {\r\n	position: absolute;\r\n	top: 35px;\r\n	left: 100px;\r\n	line-height: 18px;\r\n	width: 170px;\r\n	height: 75px;\r\n	overflow-y: auto;\r\n}\r\n.ItemInfo .description .description-inner {\r\n	width: 150px;\r\n	white-space: pre-wrap;\r\n}\r\n.ItemInfo .extend {\r\n	position: absolute;\r\n	right: 4px;\r\n	bottom: 3px;\r\n	width: 13px;\r\n	height: 13px;\r\n	border: none;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n.ItemInfo .cardlist {\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	margin-top: 3px;\r\n}\r\n.ItemInfo .cardlist .border {\r\n	border: 1px solid #c1c6c2;\r\n	padding-top: 2px;\r\n	padding-left: 5px;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .cardlist .item {\r\n	position: relative;\r\n	display: inline-block;\r\n}\r\n.ItemInfo .cardlist .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n.ItemInfo .cardlist .item .name {\r\n	position: absolute;\r\n	top: -20px;\r\n	left: -20px;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n.ItemInfo .cardlist .item:hover .name {\r\n	display: block;\r\n}\r\n\r\n.ItemInfo .book_open {\r\n	margin-top: 6px;\r\n	margin-left: 7px;\r\n}\r\n.ItemInfo .book_read {\r\n	position: absolute;\r\n	margin-top: 7px;\r\n}\r\n\r\n.ItemInfo .overlay_open {\r\n	pointer-events: none;\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	color: white;\r\n	text-shadow: black 1px 1px;\r\n	top: -7px;\r\n	left: 7px;\r\n	text-align: center;\r\n	padding: 3px 4px 1px 4px;\r\n	display: none;\r\n}\r\n.ItemInfo .overlay_read {\r\n	pointer-events: none;\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	color: white;\r\n	text-shadow: black 1px 1px;\r\n	top: -7px;\r\n	left: 27px;\r\n	text-align: center;\r\n	padding: 3px 4px 1px 4px;\r\n	display: none;\r\n}\r\n\r\n.ItemInfo .optionlist {\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	margin-top: 3px;\r\n}\r\n.ItemInfo .optionlist .border {\r\n	border: 1px solid #c1c6c2;\r\n	padding-top: 2px;\r\n	padding-left: 5px;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .optionlist .item {\r\n	position: relative;\r\n	display: inline-block;\r\n}\r\n.ItemInfo .optionlist .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n.ItemInfo .optionlist .item .name {\r\n	position: absolute;\r\n	top: -20px;\r\n	left: -20px;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n.ItemInfo .optionlist .item:hover .name {\r\n	display: block;\r\n}\r\n\r\n.ItemInfo .title.damaged {\r\n	text-shadow: red 1px 1px 0px;\r\n}\r\n\r\n.ItemInfo .preview-action {\r\n	padding-top: 115px;\r\n	padding-left: 9px;\r\n}\r\n\r\n.moveinfo-label {\r\n	color: #000000;\r\n	display: block;\r\n	text-decoration: underline;\r\n}\r\n\r\n/* The official client's round box (UIRoundBoxTooltipWnd): a 1px #b8b8ef edge\r\n   around #e7e7ef, dark blue 12px text, lines 4.8px apart, 5px above and below\r\n   and about 7px either side. */\r\n.moveinfo-box {\r\n	position: absolute;\r\n	display: none;\r\n	z-index: 1;\r\n	background: #e7e7ef;\r\n	border: 1px solid #b8b8ef;\r\n	border-radius: 4px;\r\n	padding: 5px 7px;\r\n	color: #1a3b80;\r\n	font-size: 12px;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n}\r\n\r\n.moveinfo-box div + div {\r\n	margin-top: 5px;\r\n}\r\n\r\n.ItemInfo .btn_mounting {\r\n	border: 0;\r\n	width: 80px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n";
+	ItemInfo_default = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n\r\n.ItemInfo {\r\n	position: relative;\r\n	width: 280px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n.ItemInfo .container {\r\n	height: 140px;\r\n	position: relative;\r\n	box-shadow:\r\n		white 0px 0px 0px 3px inset,\r\n		rgb(192, 192, 192) 0px 0px 0px 4px inset;\r\n	background-repeat: no-repeat;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .event_view {\r\n	position: absolute;\r\n}\r\n.ItemInfo .event_view .view {\r\n	position: absolute;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	top: 6px;\r\n	left: 6px;\r\n}\r\n/* The item collection window's ID_HELP at (10, 10), shown for a box sold for cash */\r\n.ItemInfo .help {\r\n	display: none;\r\n	position: absolute;\r\n	top: 10px;\r\n	left: 10px;\r\n	width: 20px;\r\n	height: 20px;\r\n	padding: 0;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	z-index: 1;\r\n}\r\n.ItemInfo .help.shown {\r\n	display: block;\r\n}\r\n.ItemInfo .collection {\r\n	position: absolute;\r\n	top: 11px;\r\n	left: 10px;\r\n	width: 75px;\r\n	height: 100px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n.ItemInfo .title {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 86px;\r\n	width: 185px;\r\n	height: 14px;\r\n	padding-left: 4px;\r\n	padding-top: 6px;\r\n	text-shadow: 1px 1px 0px white;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n.ItemInfo .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	display: block;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n}\r\n.ItemInfo .description {\r\n	position: absolute;\r\n	top: 35px;\r\n	left: 100px;\r\n	line-height: 18px;\r\n	width: 170px;\r\n	height: 75px;\r\n	overflow-y: auto;\r\n}\r\n.ItemInfo .description .description-inner {\r\n	width: 150px;\r\n	white-space: pre-wrap;\r\n}\r\n.ItemInfo .extend {\r\n	position: absolute;\r\n	right: 4px;\r\n	bottom: 3px;\r\n	width: 13px;\r\n	height: 13px;\r\n	border: none;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n.ItemInfo .cardlist {\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	margin-top: 3px;\r\n}\r\n.ItemInfo .cardlist .border {\r\n	border: 1px solid #c1c6c2;\r\n	padding-top: 2px;\r\n	padding-left: 5px;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .cardlist .item {\r\n	position: relative;\r\n	display: inline-block;\r\n}\r\n.ItemInfo .cardlist .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n.ItemInfo .cardlist .item .name {\r\n	position: absolute;\r\n	top: -20px;\r\n	left: -20px;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n.ItemInfo .cardlist .item:hover .name {\r\n	display: block;\r\n}\r\n\r\n.ItemInfo .book_open {\r\n	margin-top: 6px;\r\n	margin-left: 7px;\r\n}\r\n.ItemInfo .book_read {\r\n	position: absolute;\r\n	margin-top: 7px;\r\n}\r\n\r\n.ItemInfo .overlay_open {\r\n	pointer-events: none;\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	color: white;\r\n	text-shadow: black 1px 1px;\r\n	top: -7px;\r\n	left: 7px;\r\n	text-align: center;\r\n	padding: 3px 4px 1px 4px;\r\n	display: none;\r\n}\r\n.ItemInfo .overlay_read {\r\n	pointer-events: none;\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	color: white;\r\n	text-shadow: black 1px 1px;\r\n	top: -7px;\r\n	left: 27px;\r\n	text-align: center;\r\n	padding: 3px 4px 1px 4px;\r\n	display: none;\r\n}\r\n\r\n.ItemInfo .optionlist {\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	margin-top: 3px;\r\n}\r\n.ItemInfo .optionlist .border {\r\n	border: 1px solid #c1c6c2;\r\n	padding-top: 2px;\r\n	padding-left: 5px;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .optionlist .item {\r\n	position: relative;\r\n	display: inline-block;\r\n}\r\n.ItemInfo .optionlist .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n.ItemInfo .optionlist .item .name {\r\n	position: absolute;\r\n	top: -20px;\r\n	left: -20px;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n.ItemInfo .optionlist .item:hover .name {\r\n	display: block;\r\n}\r\n\r\n.ItemInfo .title.damaged {\r\n	text-shadow: red 1px 1px 0px;\r\n}\r\n\r\n.ItemInfo .preview-action {\r\n	padding-top: 115px;\r\n	padding-left: 9px;\r\n}\r\n\r\n.moveinfo-label {\r\n	color: #000000;\r\n	display: block;\r\n	text-decoration: underline;\r\n}\r\n\r\n/* The official client's round box (UIRoundBoxTooltipWnd): a 1px #b8b8ef edge\r\n   around #e7e7ef, dark blue 12px text, lines 4.8px apart, 5px above and below\r\n   and about 7px either side. */\r\n.moveinfo-box {\r\n	position: absolute;\r\n	display: none;\r\n	z-index: 1;\r\n	background: #e7e7ef;\r\n	border: 1px solid #b8b8ef;\r\n	border-radius: 4px;\r\n	padding: 5px 7px;\r\n	color: #1a3b80;\r\n	font-size: 12px;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n}\r\n\r\n.moveinfo-box div + div {\r\n	margin-top: 5px;\r\n}\r\n\r\n.ItemInfo .btn_mounting {\r\n	border: 0;\r\n	width: 80px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n";
 }));
 // src/DB/Status/StatusConst.js
 var StatusConst_default;
@@ -222090,9 +222129,33 @@ function validate$1() {
 	let text = input ? input.value : "";
 	if (!InputBox.isPersistent || text.length) {
 		const innerRoot = root.querySelector("#inputbox");
-		if (innerRoot && innerRoot.classList.contains("number")) text = parseInt(text, 10) | 0;
+		if (InputBox.inputType === "price") {
+			text = readPrice(text);
+			if (text === null) return;
+		} else if (innerRoot && innerRoot.classList.contains("number")) text = parseInt(text, 10) | 0;
 		InputBox.onSubmitRequest(text);
 	}
+}
+/**
+* A shop price, read like the official vending window's price box
+* (UIMerchantShopMakeWnd vfunc19): digits only, with or without commas
+* (msgstringtable 602 otherwise), and at most 1,000,000,000 (2467).
+*
+* @param {string} text
+* @return {number|null} the price, or null when the text is refused
+*/
+function readPrice(text) {
+	const value = String(text).trim().replace(/,/g, "");
+	if (/\D/.test(value)) {
+		UIManager.showMessageBox(DB.getMessage(602, "Only the numbers (0~9) are available."), "ok");
+		return null;
+	}
+	const price = Number(value) || 0;
+	if (price > 1e9) {
+		UIManager.showMessageBox(DB.getMessage(2467, "You entered more than 1 Billion Zeny, the price will be set to 1 Billion Zeny."), "ok");
+		return 1e9;
+	}
+	return price;
 }
 var InputBox, InputBox_default;
 var init_InputBox = __esmMin((() => {
@@ -222193,6 +222256,7 @@ var init_InputBox = __esmMin((() => {
 	*/
 	InputBox.setType = function setType(type, isPersistent, defaultVal, itemId = null) {
 		this.isPersistent = !!isPersistent;
+		this.inputType = type;
 		const root = InputBox.getRoot();
 		const innerRoot = root.querySelector("#inputbox");
 		const textEl = root.querySelector(".text");
@@ -222366,7 +222430,7 @@ function onDrop$13(event) {
 	try {
 		data = JSON.parse(event.dataTransfer.getData("Text"));
 	} catch (_e) {}
-	if (data && data.type === "item") {
+	if (data && data.type === "item" && data.from !== "Equipment" && data.from !== "SwitchEquip") {
 		const item = data.data;
 		if ((item.type === ItemType_default.WEAPON || item.type === ItemType_default.ARMOR || item.type === ItemType_default.AMMO) && item.IsIdentified && !item.IsDamaged) {
 			SwitchEquip.getRoot().querySelectorAll("td").forEach((td) => {
@@ -222379,17 +222443,40 @@ function onDrop$13(event) {
 	return false;
 }
 /**
+* Start dragging an item of the set, with the same payload as the inventory
+*/
+function onSwitchEquipDragStart(event) {
+	const item = SwitchEquip._list[parseInt(this.getAttribute("data-index"), 10)];
+	if (!item || this.getAttribute("draggable") !== "true") {
+		event.preventDefault();
+		return;
+	}
+	const btn = this.querySelector("button");
+	const url = btn ? btn.style.backgroundImage.match(/\((.*?)\)/)?.[1]?.replace(/('|")/g, "") : "";
+	if (url) {
+		const img = new Image();
+		img.src = url;
+		event.dataTransfer.setDragImage(img, 12, 12);
+	}
+	event.dataTransfer.setData("Text", JSON.stringify(window._OBJ_DRAG_ = {
+		type: "item",
+		from: "SwitchEquip",
+		data: item
+	}));
+	onSwitchEquipOut();
+}
+/**
 * Right click on an item
 */
 function onSwitchEquipInfo(event) {
 	const index = parseInt(this.getAttribute("data-index"), 10);
 	const item = SwitchEquip._list[index];
 	if (item) {
-		if (ItemInfo_default.uid === item.ITID) ItemInfo_default.remove();
+		if (ItemInfo.uid === item.ITID) ItemInfo.remove();
 		else {
-			ItemInfo_default.append();
-			ItemInfo_default.uid = item.ITID;
-			ItemInfo_default.setItem(item);
+			ItemInfo.append();
+			ItemInfo.uid = item.ITID;
+			ItemInfo.setItem(item);
 		}
 	}
 	event.stopImmediatePropagation();
@@ -222397,11 +222484,17 @@ function onSwitchEquipInfo(event) {
 	return false;
 }
 /**
-* Double click on an equipment to remove it
+* Double click on an equipment to remove it from the set; Ctrl+double click
+* wears that one item instead (official UISwapEquipmentWnd vfunc26: message
+* 0x12f sends 0x0a99, with Ctrl message 0x131 sends 0x0ace).
 */
-function onSwitchEquipUnEquip() {
+function onSwitchEquipUnEquip(event) {
 	const index = parseInt(this.getAttribute("data-index"), 10);
-	SwitchEquip.onRemoveSwitchEquip(index);
+	if (event?.ctrlKey && PacketVerManager_default.value >= 20170502) {
+		const pkt = new PACKET.CZ.REQ_ONESWITCH();
+		pkt.index = index;
+		Network.sendPacket(pkt);
+	} else SwitchEquip.onRemoveSwitchEquip(index);
 	const overlay = SwitchEquip.getRoot().querySelector(".switchoverlay");
 	if (overlay) overlay.style.display = "none";
 }
@@ -222442,6 +222535,7 @@ var init_SwitchEquip = __esmMin((() => {
 	init_EquipmentLocation();
 	init_NetworkManager();
 	init_PacketStructure();
+	init_PacketVerManager();
 	init_ItemType();
 	init_Client();
 	init_SessionStorage();
@@ -222509,6 +222603,13 @@ var init_SwitchEquip = __esmMin((() => {
 			});
 			content.addEventListener("mouseout", (e) => {
 				if (e.target.closest("button")) onSwitchEquipOut();
+			});
+			content.addEventListener("dragstart", (e) => {
+				const item = e.target.closest(".item");
+				if (item) onSwitchEquipDragStart.call(item, e);
+			});
+			content.addEventListener("dragend", () => {
+				delete window._OBJ_DRAG_;
 			});
 		}
 	};
@@ -222607,7 +222708,7 @@ var init_SwitchEquip = __esmMin((() => {
 			return string;
 		};
 		const el = root.querySelector(selector);
-		if (el) el.innerHTML = `<div class="item" data-index="${item.index}"><button></button><span class="itemName">${add3Dots(_escapeHtml(DB.getItemName(item)), 19)}</span></div>`;
+		if (el) el.innerHTML = `<div class="item" data-index="${item.index}" draggable="${inSwitchList ? "true" : "false"}"><button></button><span class="itemName">${add3Dots(_escapeHtml(DB.getItemName(item)), 19)}</span></div>`;
 		Client.loadFile(DB.INTERFACE_PATH + "item/" + it.identifiedResourceName + ".bmp", (data) => {
 			const currentRoot = SwitchEquip.getRoot();
 			const button = currentRoot ? currentRoot.querySelector(`.item[data-index="${item.index}"] button`) : null;
@@ -231576,7 +231677,7 @@ function saveDraggedPlace(host, preferences) {
 /**
 * Helper: escape HTML
 */
-function _escapeHTML$4(text) {
+function _escapeHTML$3(text) {
 	const div = document.createElement("div");
 	div.textContent = text;
 	return div.innerHTML;
@@ -231757,7 +231858,7 @@ var init_NpcMenu = __esmMin((() => {
 		content.scrollTop = 0;
 		list.forEach((line, index) => {
 			const div = document.createElement("div");
-			div.innerHTML = DB.formatMsgToHtml(_escapeHTML$4(line));
+			div.innerHTML = DB.formatMsgToHtml(_escapeHTML$3(line));
 			div.dataset.index = index;
 			content.appendChild(div);
 		});
@@ -232561,7 +232662,7 @@ function _root$22() {
 function onValidate$1() {
 	const root = _root$22();
 	const PartyFriends = UIManager.getComponent("PartyFriends");
-	switch (_type$5) {
+	switch (_type$4) {
 		case PartyHelper.Type.CREATE: {
 			const nameInput = root.querySelector(".content .name");
 			const name = nameInput ? nameInput.value : "";
@@ -232589,7 +232690,7 @@ function onValidate$1() {
 		}
 	}
 }
-var PartyHelper, _type$5, PartyHelper_default;
+var PartyHelper, _type$4, PartyHelper_default;
 var init_PartyHelper = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
@@ -232615,7 +232716,7 @@ var init_PartyHelper = __esmMin((() => {
 	/**
 	* Current window type
 	*/
-	_type$5 = PartyHelper.Type.CREATE;
+	_type$4 = PartyHelper.Type.CREATE;
 	/**
 	* Render HTML
 	*/
@@ -232835,7 +232936,7 @@ var init_PartyHelper = __esmMin((() => {
 					el.style.display = "none";
 				});
 		}
-		_type$5 = type;
+		_type$4 = type;
 	};
 	/**
 	* Update party settings UI
@@ -232900,7 +233001,7 @@ var init_PartyHelper = __esmMin((() => {
 	* @returns {number}
 	*/
 	PartyHelper.getType = function getType() {
-		return _type$5;
+		return _type$4;
 	};
 	/**
 	* Hooks
@@ -234294,13 +234395,13 @@ function onItemInfo$17(event) {
 	const index = parseInt(this.getAttribute("data-index"), 10);
 	const item = Mail.getItemByIndex(index);
 	if (!item) return;
-	if (ItemInfo_default.uid === item.ITID) {
-		ItemInfo_default.remove();
+	if (ItemInfo.uid === item.ITID) {
+		ItemInfo.remove();
 		return;
 	}
-	ItemInfo_default.append();
-	ItemInfo_default.uid = item.ITID;
-	ItemInfo_default.setItem(item);
+	ItemInfo.append();
+	ItemInfo.uid = item.ITID;
+	ItemInfo.setItem(item);
 }
 /**
 * Prettify number (15000 -> 15,000)
@@ -236214,6 +236315,9 @@ function createPartyFriends(config) {
 		}
 		const content = root.querySelector(".content");
 		if (content) {
+			content.addEventListener("dblclick", (event) => {
+				if (event.target.closest(".node")) onMemberDoubleClick();
+			});
 			if (renewalParty) {
 				content.addEventListener("contextmenu", (event) => {
 					const node = event.target.closest(".node");
@@ -237292,6 +237396,11 @@ function createPartyFriends(config) {
 	* Add nick name to chatbox
 	* Or open a new conversation window (todo)
 	*/
+	function onMemberDoubleClick() {
+		if (_index < 0) return;
+		if (!_preferences.friend && _party[_index]?.AID === SessionStorage_default.AID) return;
+		onRequestPrivateMessage();
+	}
 	function onRequestPrivateMessage() {
 		if (_index < 0 || _preferences.lock) return;
 		const name = _preferences.friend ? _friends[_index].Name : _party[_index].characterName;
@@ -238406,7 +238515,8 @@ function createWinStats({ name, htmlText, cssText, hasTraits }) {
 		x: 0,
 		y: 233,
 		show: false,
-		reduce: false
+		reduce: false,
+		traits: true
 	}, 1);
 	let _root;
 	function setText(selector, value) {
@@ -238453,14 +238563,24 @@ function createWinStats({ name, htmlText, cssText, hasTraits }) {
 				if (id) Component.onRequestUpdate(id, 1);
 			});
 		});
+		const toggleReduce = () => {
+			const panel = _root.querySelector(".panel");
+			if (panel) {
+				const reduced = panel.style.display !== "none";
+				panel.style.display = reduced ? "none" : "";
+				_preferences.reduce = reduced;
+				_preferences.save();
+			}
+		};
 		const miniBtn = _root.querySelector(".titlebar .mini");
 		if (miniBtn) {
 			miniBtn.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
-			miniBtn.addEventListener("click", () => {
-				const panel = _root.querySelector(".panel");
-				if (panel) panel.style.display = panel.style.display === "none" ? "" : "none";
-			});
+			miniBtn.addEventListener("click", toggleReduce);
 		}
+		const titlebar = _root.querySelector(".titlebar");
+		if (titlebar) titlebar.addEventListener("dblclick", (e) => {
+			if (!e.target.closest("button")) toggleReduce();
+		});
 		const closeBtn = _root.querySelector(".titlebar .close");
 		if (closeBtn) {
 			closeBtn.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
@@ -238472,6 +238592,9 @@ function createWinStats({ name, htmlText, cssText, hasTraits }) {
 			const viewTraitsBtn = _root.querySelector(".view_traits");
 			if (viewTraitsBtn) viewTraitsBtn.addEventListener("mousedown", () => toggleTraits());
 		}
+		const panel = _root.querySelector(".panel");
+		if (panel && _preferences.reduce && !_embedAnchor) panel.style.display = "none";
+		if (hasTraits) setTraitsVisible(_preferences.traits !== false);
 	};
 	Component.stack = [];
 	const EMBED_CSS = `
@@ -238508,6 +238631,8 @@ function createWinStats({ name, htmlText, cssText, hasTraits }) {
 			attributes: true,
 			attributeFilter: ["style"]
 		});
+		const panel = _root?.querySelector(".panel");
+		if (panel) panel.style.display = "";
 		this._host.style.display = "";
 	};
 	Component.unembed = function unembed() {
@@ -238517,6 +238642,8 @@ function createWinStats({ name, htmlText, cssText, hasTraits }) {
 			_embedObserver = null;
 		}
 		_embedAnchor = null;
+		const panel = _root?.querySelector(".panel");
+		if (panel) panel.style.display = _preferences.reduce ? "none" : "";
 		this._host.style.display = "none";
 	};
 	Component.isEmbedded = function isEmbedded() {
@@ -238546,7 +238673,6 @@ function createWinStats({ name, htmlText, cssText, hasTraits }) {
 		if (!_embedAnchor) _origFix.call(this);
 	};
 	Component.update = function update(type, val) {
-		let str;
 		if (!this.__loaded) {
 			this.stack.push(arguments);
 			return;
@@ -238580,9 +238706,11 @@ function createWinStats({ name, htmlText, cssText, hasTraits }) {
 			case "smatk":
 			case "hplus":
 			case "crate":
+				setText("." + type, val);
+				break;
 			case "res":
 			case "mres":
-				setText("." + type, val);
+				setText("." + type, Math.max(0, val));
 				break;
 			case "aspd":
 				setText("." + type, Math.floor(200 - val / 10));
@@ -238595,8 +238723,7 @@ function createWinStats({ name, htmlText, cssText, hasTraits }) {
 			case "def2":
 			case "mdef2":
 			case "flee2":
-				str = val < 0 ? "- " + -val : "+ " + val;
-				setText("." + type, str);
+				setText("." + type, "+ " + val);
 				break;
 			case "str":
 			case "agi":
@@ -238618,14 +238745,15 @@ function createWinStats({ name, htmlText, cssText, hasTraits }) {
 			case "int2":
 			case "dex2":
 			case "luk2":
+				setText(".bonus ." + type.replace("2", ""), val > 0 ? "+" + val : val < 0 ? String(val) : "");
+				break;
 			case "pow2":
 			case "sta2":
 			case "wis2":
 			case "spl2":
 			case "con2":
 			case "crt2":
-				str = val < 0 ? "- " + -val : val > 0 ? "+" + val : "";
-				setText(".bonus ." + type.replace("2", ""), str);
+				setText(".bonus ." + type.replace("2", ""), val > 0 ? "+" + val : "");
 				break;
 			case "str3":
 			case "agi3":
@@ -238646,16 +238774,20 @@ function createWinStats({ name, htmlText, cssText, hasTraits }) {
 				setUpVisibility(".t_up ." + type.replace("3", ""), val > 0 && val <= this.t_statuspoint);
 		}
 	};
-	function toggleTraits() {
+	function setTraitsVisible(visible) {
 		const traitsEl = _root.querySelector(".traits_component");
 		const selfBtn = _root.querySelector(".view_traits");
 		if (!traitsEl) return;
-		const isVisible = traitsEl.style.display !== "none";
-		traitsEl.style.display = isVisible ? "none" : "";
-		const state = isVisible ? "on" : "off";
+		traitsEl.style.display = visible ? "" : "none";
+		const state = visible ? "off" : "on";
 		Client.loadFile(DB.INTERFACE_PATH + "statuswnd/expand_" + state + "_normal.bmp", function(data) {
 			if (selfBtn) selfBtn.style.backgroundImage = "url(" + data + ")";
 		});
+	}
+	function toggleTraits() {
+		const traitsEl = _root.querySelector(".traits_component");
+		if (!traitsEl) return;
+		setTraitsVisible(traitsEl.style.display === "none");
 	}
 	Component.onShortCut = function onShortCut(key) {
 		switch (key.cmd) {
@@ -238668,9 +238800,11 @@ function createWinStats({ name, htmlText, cssText, hasTraits }) {
 				_preferences.show = this._host.style.display !== "none";
 				_preferences.x = parseInt(this._host.style.left, 10);
 				_preferences.y = parseInt(this._host.style.top, 10);
+				const panel = _root.querySelector(".panel");
+				_preferences.reduce = panel ? panel.style.display === "none" : false;
 			}
-			const panel = _root.querySelector(".panel");
-			_preferences.reduce = panel ? panel.style.display === "none" : false;
+			const traitsEl = hasTraits && _root.querySelector(".traits_component");
+			if (traitsEl) _preferences.traits = traitsEl.style.display !== "none";
 			_preferences.save();
 		}
 	};
@@ -239016,7 +239150,7 @@ function _orderByLogin(members) {
 /**
 * Helper: escape HTML
 */
-function _escapeHTML$3(text) {
+function _escapeHTML$2(text) {
 	const div = document.createElement("div");
 	div.textContent = text;
 	return div.innerHTML;
@@ -239930,7 +240064,7 @@ var init_Guild$1 = __esmMin((() => {
 				const own = !member.GPositionID ? " disabled" : "";
 				let selectHTML = `<select class="changePosition member_${member.AID}_${member.GID}"${own}>`;
 				_positions.forEach((position, key) => {
-					selectHTML += `<option value="${position.positionID}" ${key === member.GPositionID ? "selected" : ""}>${_escapeHTML$3(position.posName)}</option>`;
+					selectHTML += `<option value="${position.positionID}" ${key === member.GPositionID ? "selected" : ""}>${_escapeHTML$2(position.posName)}</option>`;
 				});
 				selectHTML += "</select>";
 				positionCell.innerHTML = selectHTML;
@@ -240185,7 +240319,7 @@ var init_Guild$1 = __esmMin((() => {
 		tr.className = `skill id${skill.SKID} ${className}`;
 		tr.setAttribute("data-index", skill.SKID);
 		tr.setAttribute("draggable", "true");
-		tr.innerHTML = `<div class="icon"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" width="24" height="24" /></div><div class="levelupcontainer"></div><div class="selectable"><div class="name">${_escapeHTML$3(sk.SkillName)}</div><div class="levelline"><div class="level">Lv : <span class="current">${skill.level}</span></div><div class="consume">${skill.type ? `Sp : <span class="spcost">${skill.spcost}</span>` : "Passive"}</div></div></div>`;
+		tr.innerHTML = `<div class="icon"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" width="24" height="24" /></div><div class="levelupcontainer"></div><div class="selectable"><div class="name">${_escapeHTML$2(sk.SkillName)}</div><div class="levelline"><div class="level">Lv : <span class="current">${skill.level}</span></div><div class="consume">${skill.type ? `Sp : <span class="spcost">${skill.spcost}</span>` : "Passive"}</div></div></div>`;
 		if (!skill.upgradable || !_skpoints || !SessionStorage_default.isGuildMaster) levelup.style.display = "none";
 		tr.querySelector(".levelupcontainer").appendChild(levelup);
 		const list = root.querySelector(".content.skills .skill_list");
@@ -241569,7 +241703,7 @@ var init_GraphicsOption = __esmMin((() => {
 // src/UI/Components/ShortCutOption/ShortCutOption.html?raw
 var ShortCutOption_default$2;
 var init_ShortCutOption$2 = __esmMin((() => {
-	ShortCutOption_default$2 = "<div id=\"ShortCutOption\" class=\"pt-page-fadeIn1\">\r\n	<div class=\"border\">\r\n		<div class=\"titlebar\" data-background=\"basic_interface/titlebar_mid.bmp\">\r\n			<div class=\"left\"><span class=\"text\">Shortcut key setting window</span></div>\r\n\r\n			<div class=\"right\">\r\n				<button\r\n					class=\"base close\"\r\n					data-background=\"basic_interface/sys_close_off.bmp\"\r\n					data-hover=\"basic_interface/sys_close_on.bmp\"\r\n				></button>\r\n			</div>\r\n\r\n			<div class=\"clear\"></div>\r\n		</div>\r\n\r\n		<div class=\"tabs\">\r\n			<button class=\"t_skillbar selectedtab\" data-index=\"t_skillbar\">Skill Bar</button\r\n			><button class=\"t_ui\" data-index=\"t_ui\">Interface</button\r\n			><button class=\"t_macro\" data-index=\"t_macro\">Macros</button\r\n			><button class=\"t_gamepad\" data-index=\"t_gamepad\">Gamepad</button>\r\n		</div>\r\n		<div class=\"panel\">\r\n			<div class=\"content t_skillbar selectedtab\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Skill bar 1-1</td>\r\n							<td data-button=\"F1_1\" class=\"customize\"></td>\r\n							<td>Skill bar 2-1</td>\r\n							<td data-button=\"F2_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-2</td>\r\n							<td data-button=\"F1_2\" class=\"customize\"></td>\r\n							<td>Skill bar 2-2</td>\r\n							<td data-button=\"F2_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-3</td>\r\n							<td data-button=\"F1_3\" class=\"customize\"></td>\r\n							<td>Skill bar 2-3</td>\r\n							<td data-button=\"F2_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-4</td>\r\n							<td data-button=\"F1_4\" class=\"customize\"></td>\r\n							<td>Skill bar 2-4</td>\r\n							<td data-button=\"F2_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-5</td>\r\n							<td data-button=\"F1_5\" class=\"customize\"></td>\r\n							<td>Skill bar 2-5</td>\r\n							<td data-button=\"F2_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-6</td>\r\n							<td data-button=\"F1_6\" class=\"customize\"></td>\r\n							<td>Skill bar 2-6</td>\r\n							<td data-button=\"F2_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-7</td>\r\n							<td data-button=\"F1_7\" class=\"customize\"></td>\r\n							<td>Skill bar 2-7</td>\r\n							<td data-button=\"F2_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-8</td>\r\n							<td data-button=\"F1_8\" class=\"customize\"></td>\r\n							<td>Skill bar 2-8</td>\r\n							<td data-button=\"F2_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-9</td>\r\n							<td data-button=\"F1_9\" class=\"customize\"></td>\r\n							<td>Skill bar 2-9</td>\r\n							<td data-button=\"F2_9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-1</td>\r\n							<td data-button=\"F3_1\" class=\"customize\"></td>\r\n							<td>Skill bar 4-1</td>\r\n							<td data-button=\"F4_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-2</td>\r\n							<td data-button=\"F3_2\" class=\"customize\"></td>\r\n							<td>Skill bar 4-2</td>\r\n							<td data-button=\"F4_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-3</td>\r\n							<td data-button=\"F3_3\" class=\"customize\"></td>\r\n							<td>Skill bar 4-3</td>\r\n							<td data-button=\"F4_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-4</td>\r\n							<td data-button=\"F3_4\" class=\"customize\"></td>\r\n							<td>Skill bar 4-4</td>\r\n							<td data-button=\"F4_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-5</td>\r\n							<td data-button=\"F3_5\" class=\"customize\"></td>\r\n							<td>Skill bar 4-5</td>\r\n							<td data-button=\"F4_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-6</td>\r\n							<td data-button=\"F3_6\" class=\"customize\"></td>\r\n							<td>Skill bar 4-6</td>\r\n							<td data-button=\"F4_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-7</td>\r\n							<td data-button=\"F3_7\" class=\"customize\"></td>\r\n							<td>Skill bar 4-7</td>\r\n							<td data-button=\"F4_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-8</td>\r\n							<td data-button=\"F3_8\" class=\"customize\"></td>\r\n							<td>Skill bar 4-8</td>\r\n							<td data-button=\"F4_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-9</td>\r\n							<td data-button=\"F3_9\" class=\"customize\"></td>\r\n							<td>Skill bar 4-9</td>\r\n							<td data-button=\"F4_9\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_ui\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Basic Info</td>\r\n							<td data-button=\"BasicInfo\" class=\"customize\"></td>\r\n							<td>Character Info</td>\r\n							<td data-button=\"Equipment\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill List</td>\r\n							<td data-button=\"SkillList\" class=\"customize\"></td>\r\n							<td>Emotion List</td>\r\n							<td data-button=\"Emotions\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Friends List</td>\r\n							<td data-button=\"Friends\" class=\"customize\"></td>\r\n							<td>Party Window</td>\r\n							<td data-button=\"Party\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Pet Info</td>\r\n							<td data-button=\"PetInfo\" class=\"customize\"></td>\r\n							<td>Chat Room</td>\r\n							<td data-button=\"ChatRoom\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Cart Window</td>\r\n							<td data-button=\"PushCart\" class=\"customize\"></td>\r\n							<td>Item Window</td>\r\n							<td data-button=\"Inventory\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>World Map</td>\r\n							<td data-button=\"WorldMap\" class=\"customize\"></td>\r\n							<td>Guild Info</td>\r\n							<td data-button=\"Guild\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus Info</td>\r\n							<td data-button=\"HomunInfo\" class=\"customize\"></td>\r\n							<td>Mercenary Info</td>\r\n							<td data-button=\"MercInfo\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus State</td>\r\n							<td data-button=\"HomunState\" class=\"customize\"></td>\r\n							<td>Mercenary State</td>\r\n							<td data-button=\"MercState\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Sit/Stand</td>\r\n							<td data-button=\"Sit\" class=\"customize\"></td>\r\n							<td>Short Cuts</td>\r\n							<td data-button=\"ShortCuts\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Chat Bar Size</td>\r\n							<td data-button=\"ChatSize\" class=\"customize\"></td>\r\n							<td>Skill Bar Size</td>\r\n							<td data-button=\"SkillBarSize\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Tip Box</td>\r\n							<td data-button=\"TipBox\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Quest</td>\r\n							<td data-button=\"Quest\" class=\"customize\"></td>\r\n							<td>Bank</td>\r\n							<td data-button=\"Bank\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Memorial Dungeon</td>\r\n							<td data-button=\"MemorialDungeon\" class=\"customize\"></td>\r\n							<td>Equipment Attributes</td>\r\n							<td data-button=\"EquipmentProperties\" class=\"customize\"></td>\r\n						</tr>\r\n						<!--<tr>\r\n                     <td>MobileUI</td>\r\n                     <td data-button=\"M_UI\" class=\"customize\"></td>\r\n                     <td>MUi-Toggle</td>\r\n                     <td data-button=\"M_Toggle\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-TG</td>\r\n                     <td data-button=\"M_Targeting\" class=\"customize\"></td>\r\n                     <td>MUi-AT</td>\r\n                     <td data-button=\"M_AutoTarget\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-ATK</td>\r\n                     <td data-button=\"M_Attack\" class=\"customize\"></td>\r\n                  </tr>-->\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_macro\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Macro 1</td>\r\n							<td data-button=\"Macro1\" class=\"customize\"></td>\r\n							<td>Flag 1</td>\r\n							<td data-button=\"Flag1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 2</td>\r\n							<td data-button=\"Macro2\" class=\"customize\"></td>\r\n							<td>Flag 2</td>\r\n							<td data-button=\"Flag2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 3</td>\r\n							<td data-button=\"Macro3\" class=\"customize\"></td>\r\n							<td>Flag 3</td>\r\n							<td data-button=\"Flag3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 4</td>\r\n							<td data-button=\"Macro4\" class=\"customize\"></td>\r\n							<td>Flag 4</td>\r\n							<td data-button=\"Flag4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 5</td>\r\n							<td data-button=\"Macro5\" class=\"customize\"></td>\r\n							<td>Flag 5</td>\r\n							<td data-button=\"Flag5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 6</td>\r\n							<td data-button=\"Macro6\" class=\"customize\"></td>\r\n							<td>Flag 6</td>\r\n							<td data-button=\"Flag6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 7</td>\r\n							<td data-button=\"Macro7\" class=\"customize\"></td>\r\n							<td>Flag 7</td>\r\n							<td data-button=\"Flag7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 8</td>\r\n							<td data-button=\"Macro8\" class=\"customize\"></td>\r\n							<td>Flag 8</td>\r\n							<td data-button=\"Flag8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 9</td>\r\n							<td data-button=\"Macro9\" class=\"customize\"></td>\r\n							<td>Flag 9</td>\r\n							<td data-button=\"Flag9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 10</td>\r\n							<td data-button=\"Macro10\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_gamepad\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr title=\"Define how targets are selected in combat\">\r\n							<td>Attack Target Mode</td>\r\n							<td>\r\n								<select class=\"attackTargetMode\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Lowest HP</option>\r\n									<option value=\"2\">Closest</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Choose how skills are cast with gamepad\">\r\n							<td>Quick-Cast Mode</td>\r\n							<td>\r\n								<select class=\"joyQuick\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Release Mode</option>\r\n									<option value=\"2\">Instant Mode</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Adjust mouse movement sensitivity for R3 stick\">\r\n							<td>Mouse Move</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Sensitivity:\r\n									<input\r\n										class=\"joySense\"\r\n										type=\"range\"\r\n										value=\"25.0\"\r\n										min=\"1.0\"\r\n										max=\"100.0\"\r\n										step=\"1.0\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Disable mouse input from gamepad for UI interaction\">\r\n							<td>Disable Virtual Mouse</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyDisableVirtualMouse\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Swap L3 and R3 stick functions\">\r\n							<td>Swap L3-R3 Sticks</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyReverseStick\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Automatically hide UI during gameplay mouse movement\">\r\n							<td>Auto Hide UI</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyAutoHide\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Set deadzone threshold for analog sticks\">\r\n							<td>Axis Threshold</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Deadline:\r\n									<input\r\n										class=\"joyDeadline\"\r\n										type=\"range\"\r\n										value=\"0.10\"\r\n										min=\"0.0\"\r\n										max=\"1.0\"\r\n										step=\"0.1\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<button\r\n				class=\"button reset left\"\r\n				data-background=\"btn_reset.bmp\"\r\n				data-hover=\"btn_reset_a.bmp\"\r\n				data-down=\"btn_reset_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button ok right\"\r\n				data-background=\"btn_ok.bmp\"\r\n				data-hover=\"btn_ok_a.bmp\"\r\n				data-down=\"btn_ok_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button cancel right\"\r\n				data-background=\"btn_cancel.bmp\"\r\n				data-hover=\"btn_cancel_a.bmp\"\r\n				data-down=\"btn_cancel_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button close right\"\r\n				data-background=\"btn_close.bmp\"\r\n				data-hover=\"btn_close_a.bmp\"\r\n				data-down=\"btn_close_b.bmp\"\r\n			></button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
+	ShortCutOption_default$2 = "<div id=\"ShortCutOption\" class=\"pt-page-fadeIn1\">\r\n	<div class=\"border\">\r\n		<div class=\"titlebar\" data-background=\"basic_interface/titlebar_mid.bmp\">\r\n			<div class=\"left\"><span class=\"text\">Shortcut key setting window</span></div>\r\n\r\n			<div class=\"right\">\r\n				<button\r\n					class=\"base close\"\r\n					data-background=\"basic_interface/sys_close_off.bmp\"\r\n					data-hover=\"basic_interface/sys_close_on.bmp\"\r\n				></button>\r\n			</div>\r\n\r\n			<div class=\"clear\"></div>\r\n		</div>\r\n\r\n		<div class=\"tabs\">\r\n			<button class=\"t_skillbar selectedtab\" data-index=\"t_skillbar\">Skill Bar</button\r\n			><button class=\"t_ui\" data-index=\"t_ui\">Interface</button\r\n			><button class=\"t_macro\" data-index=\"t_macro\">Macros</button\r\n			><button class=\"t_gamepad\" data-index=\"t_gamepad\">Gamepad</button>\r\n		</div>\r\n		<div class=\"panel\">\r\n			<div class=\"content t_skillbar selectedtab\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Skill bar 1-1</td>\r\n							<td data-button=\"F1_1\" class=\"customize\"></td>\r\n							<td>Skill bar 2-1</td>\r\n							<td data-button=\"F2_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-2</td>\r\n							<td data-button=\"F1_2\" class=\"customize\"></td>\r\n							<td>Skill bar 2-2</td>\r\n							<td data-button=\"F2_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-3</td>\r\n							<td data-button=\"F1_3\" class=\"customize\"></td>\r\n							<td>Skill bar 2-3</td>\r\n							<td data-button=\"F2_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-4</td>\r\n							<td data-button=\"F1_4\" class=\"customize\"></td>\r\n							<td>Skill bar 2-4</td>\r\n							<td data-button=\"F2_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-5</td>\r\n							<td data-button=\"F1_5\" class=\"customize\"></td>\r\n							<td>Skill bar 2-5</td>\r\n							<td data-button=\"F2_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-6</td>\r\n							<td data-button=\"F1_6\" class=\"customize\"></td>\r\n							<td>Skill bar 2-6</td>\r\n							<td data-button=\"F2_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-7</td>\r\n							<td data-button=\"F1_7\" class=\"customize\"></td>\r\n							<td>Skill bar 2-7</td>\r\n							<td data-button=\"F2_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-8</td>\r\n							<td data-button=\"F1_8\" class=\"customize\"></td>\r\n							<td>Skill bar 2-8</td>\r\n							<td data-button=\"F2_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 1-9</td>\r\n							<td data-button=\"F1_9\" class=\"customize\"></td>\r\n							<td>Skill bar 2-9</td>\r\n							<td data-button=\"F2_9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-1</td>\r\n							<td data-button=\"F3_1\" class=\"customize\"></td>\r\n							<td>Skill bar 4-1</td>\r\n							<td data-button=\"F4_1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-2</td>\r\n							<td data-button=\"F3_2\" class=\"customize\"></td>\r\n							<td>Skill bar 4-2</td>\r\n							<td data-button=\"F4_2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-3</td>\r\n							<td data-button=\"F3_3\" class=\"customize\"></td>\r\n							<td>Skill bar 4-3</td>\r\n							<td data-button=\"F4_3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-4</td>\r\n							<td data-button=\"F3_4\" class=\"customize\"></td>\r\n							<td>Skill bar 4-4</td>\r\n							<td data-button=\"F4_4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-5</td>\r\n							<td data-button=\"F3_5\" class=\"customize\"></td>\r\n							<td>Skill bar 4-5</td>\r\n							<td data-button=\"F4_5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-6</td>\r\n							<td data-button=\"F3_6\" class=\"customize\"></td>\r\n							<td>Skill bar 4-6</td>\r\n							<td data-button=\"F4_6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-7</td>\r\n							<td data-button=\"F3_7\" class=\"customize\"></td>\r\n							<td>Skill bar 4-7</td>\r\n							<td data-button=\"F4_7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-8</td>\r\n							<td data-button=\"F3_8\" class=\"customize\"></td>\r\n							<td>Skill bar 4-8</td>\r\n							<td data-button=\"F4_8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill bar 3-9</td>\r\n							<td data-button=\"F3_9\" class=\"customize\"></td>\r\n							<td>Skill bar 4-9</td>\r\n							<td data-button=\"F4_9\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_ui\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Basic Info</td>\r\n							<td data-button=\"BasicInfo\" class=\"customize\"></td>\r\n							<td>Character Info</td>\r\n							<td data-button=\"Equipment\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill List</td>\r\n							<td data-button=\"SkillList\" class=\"customize\"></td>\r\n							<td>Emotion List</td>\r\n							<td data-button=\"Emotions\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Friends List</td>\r\n							<td data-button=\"Friends\" class=\"customize\"></td>\r\n							<td>Party Window</td>\r\n							<td data-button=\"Party\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Pet Info</td>\r\n							<td data-button=\"PetInfo\" class=\"customize\"></td>\r\n							<td>Chat Room</td>\r\n							<td data-button=\"ChatRoom\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Cart Window</td>\r\n							<td data-button=\"PushCart\" class=\"customize\"></td>\r\n							<td>Item Window</td>\r\n							<td data-button=\"Inventory\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>World Map</td>\r\n							<td data-button=\"WorldMap\" class=\"customize\"></td>\r\n							<td>Guild Info</td>\r\n							<td data-button=\"Guild\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus Info</td>\r\n							<td data-button=\"HomunInfo\" class=\"customize\"></td>\r\n							<td>Mercenary Info</td>\r\n							<td data-button=\"MercInfo\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Homunculus State</td>\r\n							<td data-button=\"HomunState\" class=\"customize\"></td>\r\n							<td>Mercenary State</td>\r\n							<td data-button=\"MercState\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Sit/Stand</td>\r\n							<td data-button=\"Sit\" class=\"customize\"></td>\r\n							<td>Short Cuts</td>\r\n							<td data-button=\"ShortCuts\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Chat Bar Size</td>\r\n							<td data-button=\"ChatSize\" class=\"customize\"></td>\r\n							<td>Skill Bar Size</td>\r\n							<td data-button=\"SkillBarSize\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Tip Box</td>\r\n							<td data-button=\"TipBox\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Quest</td>\r\n							<td data-button=\"Quest\" class=\"customize\"></td>\r\n							<td>Bank</td>\r\n							<td data-button=\"Bank\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Memorial Dungeon</td>\r\n							<td data-button=\"MemorialDungeon\" class=\"customize\"></td>\r\n							<td>Equipment Attributes</td>\r\n							<td data-button=\"EquipmentProperties\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Skill Bar Rotate</td>\r\n							<td data-button=\"SkillBarRotate\" class=\"customize\"></td>\r\n						</tr>\r\n						<!--<tr>\r\n                     <td>MobileUI</td>\r\n                     <td data-button=\"M_UI\" class=\"customize\"></td>\r\n                     <td>MUi-Toggle</td>\r\n                     <td data-button=\"M_Toggle\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-TG</td>\r\n                     <td data-button=\"M_Targeting\" class=\"customize\"></td>\r\n                     <td>MUi-AT</td>\r\n                     <td data-button=\"M_AutoTarget\" class=\"customize\"></td>\r\n                  </tr>\r\n                  <tr>\r\n                     <td>MUi-ATK</td>\r\n                     <td data-button=\"M_Attack\" class=\"customize\"></td>\r\n                  </tr>-->\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_macro\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr>\r\n							<td>Macro 1</td>\r\n							<td data-button=\"Macro1\" class=\"customize\"></td>\r\n							<td>Flag 1</td>\r\n							<td data-button=\"Flag1\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 2</td>\r\n							<td data-button=\"Macro2\" class=\"customize\"></td>\r\n							<td>Flag 2</td>\r\n							<td data-button=\"Flag2\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 3</td>\r\n							<td data-button=\"Macro3\" class=\"customize\"></td>\r\n							<td>Flag 3</td>\r\n							<td data-button=\"Flag3\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 4</td>\r\n							<td data-button=\"Macro4\" class=\"customize\"></td>\r\n							<td>Flag 4</td>\r\n							<td data-button=\"Flag4\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 5</td>\r\n							<td data-button=\"Macro5\" class=\"customize\"></td>\r\n							<td>Flag 5</td>\r\n							<td data-button=\"Flag5\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 6</td>\r\n							<td data-button=\"Macro6\" class=\"customize\"></td>\r\n							<td>Flag 6</td>\r\n							<td data-button=\"Flag6\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 7</td>\r\n							<td data-button=\"Macro7\" class=\"customize\"></td>\r\n							<td>Flag 7</td>\r\n							<td data-button=\"Flag7\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 8</td>\r\n							<td data-button=\"Macro8\" class=\"customize\"></td>\r\n							<td>Flag 8</td>\r\n							<td data-button=\"Flag8\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 9</td>\r\n							<td data-button=\"Macro9\" class=\"customize\"></td>\r\n							<td>Flag 9</td>\r\n							<td data-button=\"Flag9\" class=\"customize\"></td>\r\n						</tr>\r\n						<tr>\r\n							<td>Macro 10</td>\r\n							<td data-button=\"Macro10\" class=\"customize\"></td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<div class=\"content t_gamepad\">\r\n				<table border=\"1\" cellspacing=\"0\" bordercolor=\"#aaa\">\r\n					<tbody>\r\n						<tr title=\"Define how targets are selected in combat\">\r\n							<td>Attack Target Mode</td>\r\n							<td>\r\n								<select class=\"attackTargetMode\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Lowest HP</option>\r\n									<option value=\"2\">Closest</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Choose how skills are cast with gamepad\">\r\n							<td>Quick-Cast Mode</td>\r\n							<td>\r\n								<select class=\"joyQuick\">\r\n									<option value=\"0\">Off</option>\r\n									<option value=\"1\">Release Mode</option>\r\n									<option value=\"2\">Instant Mode</option>\r\n								</select>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Adjust mouse movement sensitivity for R3 stick\">\r\n							<td>Mouse Move</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Sensitivity:\r\n									<input\r\n										class=\"joySense\"\r\n										type=\"range\"\r\n										value=\"25.0\"\r\n										min=\"1.0\"\r\n										max=\"100.0\"\r\n										step=\"1.0\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Disable mouse input from gamepad for UI interaction\">\r\n							<td>Disable Virtual Mouse</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyDisableVirtualMouse\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Swap L3 and R3 stick functions\">\r\n							<td>Swap L3-R3 Sticks</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyReverseStick\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Automatically hide UI during gameplay mouse movement\">\r\n							<td>Auto Hide UI</td>\r\n							<td>\r\n								<input type=\"checkbox\" class=\"joyAutoHide\" />\r\n							</td>\r\n						</tr>\r\n						<tr title=\"Set deadzone threshold for analog sticks\">\r\n							<td>Axis Threshold</td>\r\n							<td>\r\n								<label style=\"display: inline-block; width: 90px\">\r\n									Deadline:\r\n									<input\r\n										class=\"joyDeadline\"\r\n										type=\"range\"\r\n										value=\"0.10\"\r\n										min=\"0.0\"\r\n										max=\"1.0\"\r\n										step=\"0.1\"\r\n										style=\"width: 90%; vertical-align: middle\"\r\n									/>\r\n								</label>\r\n							</td>\r\n						</tr>\r\n					</tbody>\r\n				</table>\r\n			</div>\r\n			<button\r\n				class=\"button reset left\"\r\n				data-background=\"btn_reset.bmp\"\r\n				data-hover=\"btn_reset_a.bmp\"\r\n				data-down=\"btn_reset_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button ok right\"\r\n				data-background=\"btn_ok.bmp\"\r\n				data-hover=\"btn_ok_a.bmp\"\r\n				data-down=\"btn_ok_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button cancel right\"\r\n				data-background=\"btn_cancel.bmp\"\r\n				data-hover=\"btn_cancel_a.bmp\"\r\n				data-down=\"btn_cancel_b.bmp\"\r\n			></button>\r\n			<button\r\n				class=\"button close right\"\r\n				data-background=\"btn_close.bmp\"\r\n				data-hover=\"btn_close_a.bmp\"\r\n				data-down=\"btn_close_b.bmp\"\r\n			></button>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
 }));
 // src/UI/Components/ShortCutOption/ShortCutOption.css?raw
 var ShortCutOption_default$1;
@@ -243527,7 +243661,7 @@ function onClickAttendance(e) {
 	const _pkt = new PACKET.CZ.REQ_CHECK_ATTENDANCE();
 	Network.sendPacket(_pkt);
 }
-var CheckAttendance, _checkAttendanceData, _CheckAttendanceInfo, _preferences$37, CheckAttendance_default;
+var CheckAttendance, _checkAttendanceData, _CheckAttendanceInfo, _preferences$37, _infoSlot, CheckAttendance_default;
 var init_CheckAttendance = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -243540,6 +243674,7 @@ var init_CheckAttendance = __esmMin((() => {
 	init_CheckAttendance$1();
 	init_ChatBox();
 	init_Elements();
+	init_ItemInfo();
 	/**
 	* Create Component
 	*/
@@ -243553,6 +243688,10 @@ var init_CheckAttendance = __esmMin((() => {
 		y: 200
 	}, 1);
 	/**
+	* @var {string|null} the reward slot whose description is open
+	*/
+	_infoSlot = null;
+	/**
 	* Initialize the component (event listener, etc.)
 	*/
 	CheckAttendance.init = function init() {
@@ -243565,6 +243704,27 @@ var init_CheckAttendance = __esmMin((() => {
 		});
 		root.querySelector(".close-container-btn").addEventListener("click", () => {
 			CheckAttendance._host.style.display = "none";
+		});
+		root.addEventListener("contextmenu", (event) => {
+			const slot = event.target.closest?.(".attendance-item");
+			if (!slot) return;
+			event.preventDefault();
+			event.stopImmediatePropagation();
+			const reward = _CheckAttendanceInfo?.Rewards?.[parseInt(slot.id.replace("attendance_day_", ""), 10)];
+			if (!reward) return;
+			if (ItemInfo.uid === reward.item_id && _infoSlot === slot.id) {
+				ItemInfo.remove();
+				_infoSlot = null;
+				return;
+			}
+			ItemInfo.append();
+			ItemInfo.uid = reward.item_id;
+			_infoSlot = slot.id;
+			ItemInfo.setItem({
+				ITID: reward.item_id,
+				IsIdentified: true,
+				count: reward.quantity
+			});
 		});
 		this.draggable(root.querySelector(".titlebar"));
 	};
@@ -244084,7 +244244,7 @@ function attachTouchDrag(container, { itemSelector, getPayload, createGhost = nu
 	};
 }
 // src/UI/Components/SkillList/SkillListCommon.js
-function _escapeHTML$2(text) {
+function _escapeHTML$1(text) {
 	const div = document.createElement("div");
 	div.textContent = text;
 	return div.innerHTML;
@@ -244230,14 +244390,11 @@ function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnM
 			const target = e.target.closest(".skill .icon, .skill .name");
 			if (target) {
 				const skillID = _resolveSkillID(target);
-				if (SkillDescription_default.uid === skillID) {
-					if (isHoverMode() && !isPinnedHere()) {
-						SkillDescription_default.pinned = Component;
-						return;
-					}
-					SkillDescription_default.remove();
+				if (SkillDescription_default.uid === skillID && isHoverMode() && !isPinnedHere()) {
+					SkillDescription_default.pinned = Component;
 					return;
 				}
+				if (SkillDescription_default.__active) SkillDescription_default.remove();
 				SkillDescription_default.append();
 				SkillDescription_default.setSkill(skillID);
 				SkillDescription_default.pinned = Component;
@@ -244555,7 +244712,7 @@ function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnM
 				element.className = `skill id${key} ${className}`;
 				element.setAttribute("data-index", key);
 				element.setAttribute("draggable", "true");
-				element.innerHTML = `<div class="name">${_escapeHTML$2(sk.SkillName)}</div><div class="icon"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" width="24" height="24" /></div><span class="plus"></span><div class=selectable><span class="level" style="display: none">` + (sk.bSeperateLv ? `<button class="currentDown"></button><span class="current">0</span> / <span class="max">0</span><button class="currentUp"></button>` : "<span class=\"current\">0</span>") + "</span></div>";
+				element.innerHTML = `<div class="name">${_escapeHTML$1(sk.SkillName)}</div><div class="icon"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" width="24" height="24" /></div><span class="plus"></span><div class=selectable><span class="level" style="display: none">` + (sk.bSeperateLv ? `<button class="currentDown"></button><span class="current">0</span> / <span class="max">0</span><button class="currentUp"></button>` : "<span class=\"current\">0</span>") + "</span></div>";
 				const upBtn = element.querySelector(".level .currentUp");
 				if (upBtn) {
 					if (_rArrow) upBtn.style.backgroundImage = _rArrow;
@@ -244577,7 +244734,7 @@ function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnM
 								const miniTr = document.createElement("tr");
 								miniTr.className = `skill id${key} disabled`;
 								miniTr.setAttribute("data-index", key);
-								miniTr.innerHTML = `<td class="icon"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" width="24" height="24" /></td><td class="levelupcontainer"></td><td class="selectable"><div class="name">${_escapeHTML$2(sk.SkillName)}<br/><span class="level">Lv : <span class="current">0</span></span></div></td><td class="selectable type"><div class="consume">Passive</div></td>`;
+								miniTr.innerHTML = `<td class="icon"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" width="24" height="24" /></td><td class="levelupcontainer"></td><td class="selectable"><div class="name">${_escapeHTML$1(sk.SkillName)}<br/><span class="level">Lv : <span class="current">0</span></span></div></td><td class="selectable type"><div class="consume">Passive</div></td>`;
 								miniBox.appendChild(miniTr);
 								Client.loadFile(`${DB.INTERFACE_PATH}item/${sk.Name}.bmp`, (data) => {
 									const img = miniTr.querySelector(".icon img");
@@ -244603,7 +244760,7 @@ function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnM
 		element.classList.toggle("item", isItemSkill(skill));
 		element.setAttribute("data-index", skill.SKID);
 		element.setAttribute("draggable", "true");
-		element.innerHTML = `<div class="name">${_escapeHTML$2(sk.SkillName)}</div><div class="icon"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" width="24" height="24" /></div><span class="plus"></span><div class="levelupcontainer"></div><div class=selectable><span class="level">` + (sk.bSeperateLv ? `<button class="currentDown"></button><span class="current">${skill.level}</span> / <span class="max">${skill.level}</span><button class="currentUp"></button>` : `<span class="current">${skill.level}</span>`) + "</span></div>";
+		element.innerHTML = `<div class="name">${_escapeHTML$1(sk.SkillName)}</div><div class="icon"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" width="24" height="24" /></div><span class="plus"></span><div class="levelupcontainer"></div><div class=selectable><span class="level">` + (sk.bSeperateLv ? `<button class="currentDown"></button><span class="current">${skill.level}</span> / <span class="max">${skill.level}</span><button class="currentUp"></button>` : `<span class="current">${skill.level}</span>`) + "</span></div>";
 		const upBtn = element.querySelector(".level .currentUp");
 		if (upBtn) {
 			if (_rArrow) upBtn.style.backgroundImage = _rArrow;
@@ -244686,7 +244843,7 @@ function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnM
 		tr.className = `skill id${skill.SKID} ${className}`;
 		tr.setAttribute("data-index", skill.SKID);
 		tr.setAttribute("draggable", "true");
-		tr.innerHTML = `<td class="icon"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" width="24" height="24" /></td><td class="levelupcontainer"></td><td class=selectable><div class="name">${_escapeHTML$2(sk.SkillName)}<br/><span class="level">` + (sk.bSeperateLv ? `<button class="currentDown"></button>Lv : <span class="current">${skill.level}</span> / <span class="max">${skill.level}</span><button class="currentUp"></button>` : `Lv : <span class="current">${skill.level}</span>`) + `</span></div></td><td class="selectable type"><div class="consume">${skill.type ? `Sp : <span class="spcost">${skill.spcost}</span>` : "Passive"}</div></td>`;
+		tr.innerHTML = `<td class="icon"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" width="24" height="24" /></td><td class="levelupcontainer"></td><td class=selectable><div class="name">${_escapeHTML$1(sk.SkillName)}<br/><span class="level">` + (sk.bSeperateLv ? `<button class="currentDown"></button>Lv : <span class="current">${skill.level}</span> / <span class="max">${skill.level}</span><button class="currentUp"></button>` : `Lv : <span class="current">${skill.level}</span>`) + `</span></div></td><td class="selectable type"><div class="consume">${skill.type ? `Sp : <span class="spcost">${skill.spcost}</span>` : "Passive"}</div></td>`;
 		if (!skill.upgradable || !_points) levelup.style.display = "none";
 		tr.querySelector(".levelupcontainer").appendChild(levelup);
 		const upBtn = tr.querySelector(".level .currentUp");
@@ -250895,10 +251052,10 @@ var init_Achievement$1 = __esmMin((() => {
 						const ix = event.clientX - rect.left;
 						const iy = event.clientY - rect.top;
 						if (ix < 20 || ix > 44 || iy < 15 || iy > 39) return;
-						if (ItemInfo_default.uid === reward.item) ItemInfo_default.remove();
-						ItemInfo_default.append();
-						ItemInfo_default.uid = reward.item;
-						ItemInfo_default.setItem({
+						if (ItemInfo.uid === reward.item) ItemInfo.remove();
+						ItemInfo.append();
+						ItemInfo.uid = reward.item;
+						ItemInfo.setItem({
 							ITID: reward.item,
 							IsIdentified: true,
 							count: 1
@@ -253584,7 +253741,7 @@ function renderStatus(status, now) {
 *
 * @param {number} tick
 */
-function rendering$2(tick) {
+function rendering$1(tick) {
 	const sceneTick = SessionStorage_default.isReplay ? Renderer.sceneTick || SessionStorage_default.getReplayNow(tick) : tick;
 	if (_hoveredStatus && _hoveredStatus.time && _hoveredStatus.timeTick + 1e3 < sceneTick) {
 		_hoveredStatus.timeTick = sceneTick;
@@ -253655,13 +253812,13 @@ var init_StatusIcons = __esmMin((() => {
 	* Start rendering icons
 	*/
 	StatusIcons.onAppend = function onAppend() {
-		Renderer.render(rendering$2, "StatusIcons.render");
+		Renderer.render(rendering$1, "StatusIcons.render");
 	};
 	/**
 	* Stop rendering icons
 	*/
 	StatusIcons.onRemove = function onRemove() {
-		Renderer.stop(rendering$2);
+		Renderer.stop(rendering$1);
 	};
 	/**
 	* The statuses shown, as the client keeps them: the
@@ -258942,10 +259099,10 @@ function selectTarget(page, target) {
 * Item info right click: the item's description
 */
 function showItem(data) {
-	if (ItemInfo_default.uid === data.id) ItemInfo_default.remove();
-	ItemInfo_default.append();
-	ItemInfo_default.uid = data.id;
-	ItemInfo_default.setItem({
+	if (ItemInfo.uid === data.id) ItemInfo.remove();
+	ItemInfo.append();
+	ItemInfo.uid = data.id;
+	ItemInfo.setItem({
 		ITID: data.id,
 		IsIdentified: true
 	});
@@ -260761,14 +260918,14 @@ function onItemInfo$16(event) {
 	const item = InventoryController.getItemById(ITID) ? InventoryController.getItemById(ITID) : InventoryController.getItemByIndex(ITID);
 	if (!item) return;
 	if (ItemCompare_default.ui) ItemCompare_default.remove();
-	if (ItemInfo_default.uid === item.ITID) {
-		ItemInfo_default.remove();
+	if (ItemInfo.uid === item.ITID) {
+		ItemInfo.remove();
 		if (ItemCompare_default.ui) ItemCompare_default.remove();
 		return;
 	}
-	ItemInfo_default.append();
-	ItemInfo_default.uid = item.ITID;
-	ItemInfo_default.setItem(item);
+	ItemInfo.append();
+	ItemInfo.uid = item.ITID;
+	ItemInfo.setItem(item);
 	const compareItem = EquipmentController.isInEquipList(item.location);
 	if (compareItem && InventoryController.itemcomp) {
 		ItemCompare_default.prepare();
@@ -261612,14 +261769,14 @@ function onItemInfo$15(event) {
 	const item = InventoryController.getItemById(ITID) ? InventoryController.getItemById(ITID) : InventoryController.getItemByIndex(ITID);
 	if (!item) return false;
 	if (ItemCompare_default.ui) ItemCompare_default.remove();
-	if (ItemInfo_default.uid === item.ITID) {
-		ItemInfo_default.remove();
+	if (ItemInfo.uid === item.ITID) {
+		ItemInfo.remove();
 		if (ItemCompare_default.ui) ItemCompare_default.remove();
 		return false;
 	}
-	ItemInfo_default.append();
-	ItemInfo_default.uid = item.ITID;
-	ItemInfo_default.setItem(item);
+	ItemInfo.append();
+	ItemInfo.uid = item.ITID;
+	ItemInfo.setItem(item);
 	const compareItem = EquipmentController.isInEquipList(item.location);
 	if (compareItem && InventoryController.itemcomp) {
 		ItemCompare_default.prepare();
@@ -262643,13 +262800,13 @@ function hideHoverOverlay() {
 }
 function showItemInfo$2(item) {
 	if (!item) return false;
-	if (ItemInfo_default.uid === item.ITID) {
-		ItemInfo_default.remove();
+	if (ItemInfo.uid === item.ITID) {
+		ItemInfo.remove();
 		return false;
 	}
-	ItemInfo_default.append();
-	ItemInfo_default.uid = item.ITID;
-	ItemInfo_default.setItem(item);
+	ItemInfo.append();
+	ItemInfo.uid = item.ITID;
+	ItemInfo.setItem(item);
 	return false;
 }
 function updateSubpageSkin() {
@@ -263634,7 +263791,7 @@ function onEnchantResult(pkt) {
 	playResultEffect(EnchantState.pending.action, isSuccess);
 	if (isSuccess) {
 		applyEnchantResult(EnchantState.pending.item, EnchantState.pending.action, EnchantState.pending.slot, pkt.ITID);
-		if (ItemInfo_default.ui && ItemInfo_default.ui.is(":visible") && ItemInfo_default.uid === EnchantState.pending.item.ITID) ItemInfo_default.setItem(EnchantState.pending.item);
+		if (ItemInfo.ui && ItemInfo.ui.is(":visible") && ItemInfo.uid === EnchantState.pending.item.ITID) ItemInfo.setItem(EnchantState.pending.item);
 	}
 	Enchant.remove();
 }
@@ -264022,6 +264179,15 @@ function onClickSend(e) {
 		ChatBox_default.addText(DB.getMessage(2643), ChatBox_default.TYPE.INFO_MAIL, ChatBox_default.FILTER.PUBLIC_LOG);
 		return;
 	}
+	const titleLength = root.querySelector(".title-text").value.replace(/^(\$|\%)/, "").replace(/\t/g, "").length;
+	if (titleLength < 4 || titleLength > 50) {
+		ChatBox_default.addText(DB.getMessage(2596), ChatBox_default.TYPE.INFO_MAIL, ChatBox_default.FILTER.PUBLIC_LOG);
+		return;
+	}
+	if (root.querySelector(".content-text").value.length > 1e3) {
+		ChatBox_default.addText(DB.getMessage(2628), ChatBox_default.TYPE.INFO_MAIL, ChatBox_default.FILTER.PUBLIC_LOG);
+		return;
+	}
 	const title = root.querySelector(".title-text").value.replace(/^(\$|\%)/, "").replace(/\t/g, "").substring(0, 23) + String.fromCharCode(0);
 	const body = root.querySelector(".content-text").value.replace(/^(\$|\%)/, "").replace(/\t/g, "").substring(0, 499) + String.fromCharCode(0);
 	const Titlelength = title.length;
@@ -264150,13 +264316,13 @@ function onItemInfo$14(event) {
 	const index = parseInt(el.getAttribute("data-index"), 10);
 	const item = WriteRodex.getItemByIndex(index);
 	if (!item) return;
-	if (ItemInfo_default.uid === item.ITID) {
-		ItemInfo_default.remove();
+	if (ItemInfo.uid === item.ITID) {
+		ItemInfo.remove();
 		return;
 	}
-	ItemInfo_default.append();
-	ItemInfo_default.uid = item.ITID;
-	ItemInfo_default.setItem(item);
+	ItemInfo.append();
+	ItemInfo.uid = item.ITID;
+	ItemInfo.setItem(item);
 }
 var WriteRodex, WriteRodex_default;
 var init_WriteRodex = __esmMin((() => {
@@ -268156,15 +268322,15 @@ function createInventory(config) {
 			oneClickIdentify(item);
 			return false;
 		}
-		if (ItemInfo_default.uid === item.ITID) {
-			ItemInfo_default.remove();
+		if (ItemInfo.uid === item.ITID) {
+			ItemInfo.remove();
 			if (favoriteTab && ItemCompare_default.ui) ItemCompare_default.remove();
 			return false;
 		}
 		if (favoriteTab && ItemCompare_default.ui) ItemCompare_default.remove();
-		ItemInfo_default.append();
-		ItemInfo_default.uid = item.ITID;
-		ItemInfo_default.setItem(item);
+		ItemInfo.append();
+		ItemInfo.uid = item.ITID;
+		ItemInfo.setItem(item);
 		if (favoriteTab) {
 			const compareItem = EquipmentController.isInEquipList(item.location);
 			if (compareItem && Component.itemcomp) {
@@ -269092,10 +269258,10 @@ function createStorage(config) {
 			Component.transferItemToOtherUI(_list[i]);
 			return false;
 		}
-		if (ItemInfo_default.uid === _list[i].ITID) ItemInfo_default.remove();
-		ItemInfo_default.append();
-		ItemInfo_default.uid = _list[i].ITID;
-		ItemInfo_default.setItem(_list[i]);
+		if (ItemInfo.uid === _list[i].ITID) ItemInfo.remove();
+		ItemInfo.append();
+		ItemInfo.uid = _list[i].ITID;
+		ItemInfo.setItem(_list[i]);
 		return false;
 	}
 	Component.transferItemToOtherUI = function transferItemToOtherUI(item) {
@@ -269341,10 +269507,10 @@ var init_StorageFilter = __esmMin((() => {
 				if (typeof this.onTransferItemToOtherUI === "function") this.onTransferItemToOtherUI(item);
 				return false;
 			}
-			if (ItemInfo_default.uid === item.ITID) ItemInfo_default.remove();
-			ItemInfo_default.append();
-			ItemInfo_default.uid = item.ITID;
-			ItemInfo_default.setItem(item);
+			if (ItemInfo.uid === item.ITID) ItemInfo.remove();
+			ItemInfo.append();
+			ItemInfo.uid = item.ITID;
+			ItemInfo.setItem(item);
 			return false;
 		}
 		resizeHeight(height) {
@@ -269478,7 +269644,7 @@ var init_Storage$1 = __esmMin((() => {
 /**
 * Extend inventory window size
 */
-function onResize$7() {
+function onResize$6() {
 	const content = CartItems.getRoot().querySelector(".container .content");
 	const hideEl = CartItems.getRoot().querySelector(".hide");
 	const top = CartItems._host.offsetTop;
@@ -269580,8 +269746,9 @@ function onItemOver$10(_e) {
 	const idx = parseInt(this.getAttribute("data-index"), 10);
 	const item = CartItems.getItemByIndex(idx);
 	if (!item) return;
-	let quantity = " ea";
-	if ((item.type === ItemType_default.WEAPON || item.type === ItemType_default.ARMOR) && item.Options && item.Options.filter((Option) => Option.index !== 0).length > 0) quantity = " Quantity";
+	const count = item.count || 1;
+	const options = item.type === ItemType_default.WEAPON || item.type === ItemType_default.ARMOR ? (item.Options || []).filter((Option) => Option.index !== 0).length : 0;
+	const text = options ? DB.getMessage(2551, "%s [%d Option] : %d Quantity").replace("%s", DB.getItemName(item, { showItemOptions: false })).replace("%d", options).replace("%d", count) : `${DB.getItemName(item)} ${count} ${DB.getMessage(588, "ea")}`;
 	const root = CartItems.getRoot();
 	const overlay = root.querySelector(".overlay");
 	const rootEl = root.querySelector("#cartitems") || root;
@@ -269591,7 +269758,7 @@ function onItemOver$10(_e) {
 		overlay.style.display = "block";
 		overlay.style.top = `${itemRect.top - rootRect.top}px`;
 		overlay.style.left = `${itemRect.left - rootRect.left + 35}px`;
-		overlay.textContent = `${DB.getItemName(item)}: ${item.count || 1}${quantity}`;
+		overlay.textContent = text;
 		if (item.IsIdentified) overlay.classList.remove("grey");
 		else overlay.classList.add("grey");
 	}
@@ -269643,15 +269810,15 @@ function onItemInfo$13(event) {
 		transferItemToOtherUI(item);
 		return false;
 	}
-	if (ItemInfo_default.uid === item.ITID) {
-		ItemInfo_default.remove();
+	if (ItemInfo.uid === item.ITID) {
+		ItemInfo.remove();
 		if (ItemCompare_default.ui) ItemCompare_default.remove();
 		return false;
 	}
 	if (ItemCompare_default.ui) ItemCompare_default.remove();
-	ItemInfo_default.append();
-	ItemInfo_default.uid = item.ITID;
-	ItemInfo_default.setItem(item);
+	ItemInfo.append();
+	ItemInfo.uid = item.ITID;
+	ItemInfo.setItem(item);
 	const compareItem = EquipmentController.isInEquipList(item.location);
 	if (compareItem && InventoryController.itemcomp) {
 		ItemCompare_default.prepare();
@@ -269748,7 +269915,7 @@ var init_CartItems = __esmMin((() => {
 		const miniBtn = root.querySelector(".titlebar .mini");
 		if (miniBtn) miniBtn.addEventListener("click", onToggleReduction);
 		const extendBtn = root.querySelector(".footer .extend");
-		if (extendBtn) extendBtn.addEventListener("mousedown", onResize$7);
+		if (extendBtn) extendBtn.addEventListener("mousedown", onResize$6);
 		const closeBtn = root.querySelector(".titlebar .close");
 		if (closeBtn) closeBtn.addEventListener("click", () => {
 			CartItems._host.style.display = "none";
@@ -270374,10 +270541,15 @@ function createEquipment({ name, htmlText, cssText, entityRender = true, enchant
 		}
 		const baseBtn = root.querySelector(".titlebar .base");
 		if (baseBtn) baseBtn.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
-		const miniBtn = root.querySelector(".titlebar .mini");
-		if (miniBtn) miniBtn.addEventListener("click", () => {
+		const toggleReduce = () => {
 			const panel = root.querySelector(".panel");
-			if (panel) panel.style.display = panel.style.display === "none" ? "" : "none";
+			if (panel) setReduced(panel.style.display !== "none");
+		};
+		const miniBtn = root.querySelector(".titlebar .mini");
+		if (miniBtn) miniBtn.addEventListener("click", toggleReduce);
+		const titlebar = root.querySelector(".titlebar");
+		if (titlebar) titlebar.addEventListener("dblclick", (e) => {
+			if (!e.target.closest("button")) toggleReduce();
 		});
 		const closeBtn = root.querySelector(".titlebar .close");
 		if (closeBtn) closeBtn.addEventListener("click", () => {
@@ -270419,6 +270591,10 @@ function createEquipment({ name, htmlText, cssText, entityRender = true, enchant
 			content.addEventListener("dblclick", (e) => {
 				const item = e.target.closest(".item");
 				if (item) onEquipmentUnEquip.call(item, e);
+			});
+			content.addEventListener("click", (e) => {
+				const item = e.target.closest(".item");
+				if (item) onEquipmentClick.call(item, e);
 			});
 			content.addEventListener("mouseover", (e) => {
 				const btn = e.target.closest("button");
@@ -270561,15 +270737,21 @@ function createEquipment({ name, htmlText, cssText, entityRender = true, enchant
 		const pkt = new PACKET.CZ.REQ_CARTOFF();
 		Network.sendPacket(pkt);
 	}
+	/**
+	* The official window reduces to its 17px title bar (UIEquipWnd msg 0xca),
+	* so the tab row, which sits outside .panel, goes too.
+	*/
+	function setReduced(reduced) {
+		Component.getRoot().querySelectorAll(".panel, .tab-manager").forEach((el) => {
+			el.style.display = reduced ? "none" : "";
+		});
+	}
 	Component.onAppend = function onAppend() {
 		const hostRect = this._host.getBoundingClientRect();
 		this._host.style.top = `${Math.min(Math.max(0, _preferences.y), Renderer.height - hostRect.height)}px`;
 		this._host.style.left = `${Math.min(Math.max(0, _preferences.x), Renderer.width - hostRect.width)}px`;
 		if (!_preferences.show) this._host.style.display = "none";
-		if (_preferences.reduce) {
-			const panel = Component.getRoot().querySelector(".panel");
-			if (panel) panel.style.display = "none";
-		}
+		if (_preferences.reduce) setReduced(true);
 		if (embedWinStats && UIVersionManager.getEquipmentVersion() > 0) {
 			if (_preferences.stats && _preferences.show) WinStatsController.embed(Component._host);
 			else Client.loadFile(DB.INTERFACE_PATH + "basic_interface/viewon.bmp", (data) => {
@@ -270875,9 +271057,11 @@ function createEquipment({ name, htmlText, cssText, entityRender = true, enchant
 		};
 	})();
 	function onDragOver(event) {
+		if (SwitchEquip_default._host && event.composedPath().includes(SwitchEquip_default._host)) return false;
 		if (window._OBJ_DRAG_) {
 			const data = window._OBJ_DRAG_;
 			if (data.type === "item") {
+				if (data.from === "SwitchEquip" && PacketVerManager_default.value >= 20170502) event.preventDefault();
 				const item = data.data;
 				if ((item.type === ItemType_default.WEAPON || item.type === ItemType_default.ARMOR || item.type === ItemType_default.SHADOWGEAR) && item.IsIdentified && !item.IsDamaged) {
 					const selector = getSelectorFromLocation$1("location" in item ? item.location : item.WearLocation);
@@ -270904,11 +271088,23 @@ function createEquipment({ name, htmlText, cssText, entityRender = true, enchant
 		return false;
 	}
 	function onDrop(event) {
+		if (SwitchEquip_default._host && event.composedPath().includes(SwitchEquip_default._host)) return false;
 		let item, data;
 		event.stopImmediatePropagation();
 		try {
 			data = JSON.parse(event.dataTransfer.getData("Text"));
 		} catch (_e) {
+			return false;
+		}
+		if (data && data.type === "item" && data.from === "SwitchEquip") {
+			Component.getRoot().querySelectorAll("td").forEach((td) => {
+				td.style.backgroundImage = "none";
+			});
+			if (PacketVerManager_default.value >= 20170502) {
+				const pkt = new PACKET.CZ.REQ_ONESWITCH();
+				pkt.index = data.data.index;
+				Network.sendPacket(pkt);
+			}
 			return false;
 		}
 		if (data && data.type === "item") {
@@ -270926,15 +271122,32 @@ function createEquipment({ name, htmlText, cssText, entityRender = true, enchant
 		const index = parseInt(this.getAttribute("data-index"), 10);
 		const item = _list[index];
 		if (item) {
-			if (ItemInfo_default.uid === item.ITID) ItemInfo_default.remove();
+			if (ItemInfo.uid === item.ITID) ItemInfo.remove();
 			else {
-				ItemInfo_default.append();
-				ItemInfo_default.uid = item.ITID;
-				ItemInfo_default.setItem(item);
+				ItemInfo.append();
+				ItemInfo.uid = item.ITID;
+				ItemInfo.setItem(item);
 			}
 		}
 		event.stopImmediatePropagation();
 		return false;
+	}
+	/**
+	* Shift+click puts the worn item's link in the chat, as in the inventory
+	* (official UIEquipWnd mouse-down, vfunc25 at 0x008b95b0).
+	*/
+	function onEquipmentClick(event) {
+		if (!event.shiftKey || event.button !== 0) return;
+		const item = _list[parseInt(this.getAttribute("data-index"), 10)];
+		if (!item) return;
+		item.name = DB.getItemName(item);
+		const link = `<span data-item="${DB.createItemLink(item)}" class="item-link" style="color:#A9B95F;">&lt;${item.name}&gt;</span>`;
+		const msgBox = (ChatBox_default._shadow || ChatBox_default._host || document).querySelector(".input-chatbox");
+		if (msgBox) {
+			msgBox.innerHTML += link + " ";
+			msgBox.focus();
+		}
+		event.stopImmediatePropagation();
 	}
 	function onEquipmentUnEquip() {
 		const index = parseInt(this.getAttribute("data-index"), 10);
@@ -270958,8 +271171,19 @@ function createEquipment({ name, htmlText, cssText, entityRender = true, enchant
 			overlay.style.display = "block";
 			overlay.style.top = `${top - 22}px`;
 			overlay.style.left = `${left - 22}px`;
-			overlay.textContent = DB.getItemName(item);
+			overlay.textContent = getHoverName(item);
 		}
+	}
+	/**
+	* A stack (arrows, bullets...) also shows its amount, as the official
+	* hover does (UIEquipWnd vfunc28: msgstringtable 183 "%s: %d ea.", or
+	* 2551 "%s [%d Option] : %d Quantity" with random options).
+	*/
+	function getHoverName(item) {
+		if (!(item.count >= 2)) return DB.getItemName(item);
+		const options = (item.Options || []).filter((option) => option?.index).length;
+		if (options) return DB.getMessage(2551, "%s [%d Option] : %d Quantity").replace("%s", DB.getItemName(item, { showItemOptions: false })).replace("%d", options).replace("%d", item.count);
+		return DB.getMessage(183, "%s: %d ea.").replace("%s", DB.getItemName(item)).replace("%d", item.count);
 	}
 	function onEquipmentOut() {
 		const overlay = Component.getRoot().querySelector(".overlay");
@@ -271110,6 +271334,7 @@ var init_EquipmentCommon = __esmMin((() => {
 	init_WinStats();
 	init_Graphics();
 	init_Inventory();
+	init_ChatBox();
 	init_Entity$1();
 	init_EquipmentPropertiesManager();
 	init_EquipmentProperties();
@@ -271779,362 +272004,40 @@ var init_ProbabilityTable = __esmMin((() => {
 	ProbabilityTable_default = UIManager.addComponent(ProbabilityTable);
 }));
 // src/UI/Components/ItemInfo/ItemInfo.js
-var ItemInfo_exports = /* @__PURE__ */ __exportAll({ default: () => ItemInfo_default });
+var ItemInfo_exports = /* @__PURE__ */ __exportAll({
+	ItemInfoCard: () => ItemInfoCard,
+	default: () => ItemInfo,
+	showCardInfo: () => showCardInfo
+});
 /**
-* Helper: escape HTML keeping whitelisted tags
-*/
-function _escapeHTML$1(text) {
-	const div = document.createElement("div");
-	div.textContent = text;
-	return div.innerHTML;
-}
-/**
-* UM_ITEMEXPLANATION: the help button only for a box sold for cash
-* (the button is hidden otherwise),
-* and the probability table of another item closes. Older clients have
-* neither the button nor the ProbabilityInfo files.
+* Create an item information window. The game has two: the main one and the
+* one a card slot opens (see addCard).
 *
-* @param {number} itemId
+* @param {string} componentName
+* @param {boolean} isCardWindow
+* @return {GUIComponent}
 */
-function updateHelp(itemId) {
-	_itemId$1 = itemId;
-	if (ProbabilityTable_default.__active && ProbabilityTable_default.itemId !== itemId) ProbabilityTable_default.remove();
-	const helpBtn = ItemInfo.getRoot().querySelector(".help");
-	if (PacketVerManager_default.value < 20181024) {
-		helpBtn?.classList.remove("shown");
-		return;
-	}
-	const show = () => {
-		if (helpBtn && _itemId$1 === itemId) helpBtn.classList.toggle("shown", ProbabilityTableLua_default.isPaidItem(itemId));
-	};
-	show();
-	if (!ProbabilityTableLua_default.isLoaded()) ProbabilityTableLua_default.load().then(show);
-}
-/**
-* Add a card into a slot
-*
-* @param {Element} cardList DOM element
-* @param {number} item id
-* @param {number} index
-* @param {number} slot count
-*/
-function addCard(cardList, itemId, index, slotCount) {
-	let file, name = "";
-	const card = DB.getItemInfo(itemId);
-	if (itemId && card) {
-		file = "item/" + card.identifiedResourceName + ".bmp";
-		name = `<div class="name">${_escapeHTML$1(card.identifiedDisplayName)}</div>`;
-	} else if (index < slotCount) file = "empty_card_slot.bmp";
-	else file = "basic_interface/coparison_disable_card_slot.bmp";
-	if (!cardList) return;
-	cardList.insertAdjacentHTML("beforeend", `<div class="item" data-index="${index}"><div class="icon"></div>${name}</div>`);
-	Client.loadFile(DB.INTERFACE_PATH + file, (data) => {
-		const element = ItemInfo.getRoot().querySelector(`.cardlist .item[data-index="${index}"] .icon`);
-		if (element) {
-			element.style.backgroundImage = `url(${data})`;
-			if (itemId && card) element.addEventListener("contextmenu", (e) => {
-				e.preventDefault();
-				e.stopImmediatePropagation();
-				ItemInfo.setItem({
-					ITID: itemId,
-					IsIdentified: true,
-					type: 6
-				});
-			});
-		}
-	});
-}
-/**
-* Extend ItemInfo window size
-*/
-function onResize$6() {
-	const top = ItemInfo._host.offsetTop;
-	let lastHeight = 0;
-	function resizing() {
-		const h = Math.floor(Mouse.screen.y - top);
-		if (h === lastHeight) return;
-		resize$4(h);
-		lastHeight = h;
-	}
-	const _Interval = setInterval(resizing, 30);
-	const onMouseUp = (event) => {
-		if (event.which === 1) {
-			clearInterval(_Interval);
-			window.removeEventListener("mouseup", onMouseUp);
-		}
-	};
-	window.addEventListener("mouseup", onMouseUp);
-}
-/**
-* Extend ItemInfo window size
-*
-* @param {number} height
-*/
-function resize$4(height) {
-	const root = ItemInfo.getRoot();
-	const container = root.querySelector(".container");
-	const description = root.querySelector(".description");
-	const descriptionInner = root.querySelector(".description-inner");
-	let containerHeight = height;
-	const minHeight = 140;
-	const innerH = descriptionInner ? descriptionInner.offsetHeight : 0;
-	const maxHeight = innerH + 45 > 140 ? Math.min(innerH + 45, 448) : 140;
-	if (containerHeight <= minHeight) containerHeight = minHeight;
-	if (containerHeight >= maxHeight) containerHeight = maxHeight;
-	if (container) container.style.height = `${containerHeight}px`;
-	if (description) description.style.height = `${containerHeight - 45}px`;
-}
-function addEvent(item) {
-	const root = ItemInfo.getRoot();
-	let event = root.querySelector(".event_view");
-	if (!event) {
-		if (!validateFieldsExist(event)) event = root.querySelector(".event_view");
-	}
-	if (!event) return;
-	const viewBtn = event.querySelector(".view");
-	if (viewBtn) viewBtn.style.display = "none";
-	event.querySelectorAll("canvas").forEach((c) => c.remove());
-	Renderer.stop(rendering$1);
-	switch (item.type) {
-		case ItemType_default.CARD:
-			if (viewBtn) viewBtn.style.display = "block";
-			break;
-		case ItemType_default.ETC: {
-			const filenameBook = `data/book/${item.ITID}.txt`;
-			Client.loadFile(filenameBook, (data) => {
-				try {
-					MakeReadBook_default.startBook(data, item);
-				} catch (e) {
-					console.error("ItemInfo::addEvent() - startBook failed:", e.message);
-				}
-				eventsBooks();
-			});
-			break;
-		}
-		default: if (viewBtn) viewBtn.style.display = "none";
-	}
-}
-function updatePreviewButton(item) {
-	const previewButton = ItemInfo.getRoot().querySelector(".btn_mounting");
-	if (!previewButton) return;
-	if (!canPreviewItem(item)) {
-		previewButton.style.display = "none";
-		return;
-	}
-	previewButton.style.display = "block";
-	const newBtn = previewButton.cloneNode(true);
-	previewButton.parentNode.replaceChild(newBtn, previewButton);
-	newBtn.addEventListener("click", (e) => {
-		e.stopImmediatePropagation();
-		toggleItemPreview(item);
-	});
-}
-function canPreviewItem(item) {
-	if (!item) return false;
-	if (!(getPreviewLocation(item) & (EquipmentLocation_default.HEAD_BOTTOM | EquipmentLocation_default.HEAD_MID | EquipmentLocation_default.HEAD_TOP | EquipmentLocation_default.COSTUME_HEAD_BOTTOM | EquipmentLocation_default.COSTUME_HEAD_MID | EquipmentLocation_default.COSTUME_HEAD_TOP | EquipmentLocation_default.COSTUME_ROBE))) return false;
-	return getPreviewSpriteId(item, DB.getItemInfo(item.ITID)) > 0;
-}
-function getPreviewLocation(item) {
-	if ("location" in item) return item.location;
-	if ("WearState" in item) return item.WearState;
-	if ("WearLocation" in item) return item.WearLocation;
-	return 0;
-}
-function getPreviewSpriteId(item, it) {
-	if (item && item.wItemSpriteNumber) return item.wItemSpriteNumber;
-	if (it && it.ClassNum) return it.ClassNum;
-	return 0;
-}
-function toggleItemPreview(item) {
-	if (ItemPreview_default.ui && ItemPreview_default._host && ItemPreview_default._host.style.display !== "none" && ItemPreview_default.uid === item.ITID) {
-		ItemPreview_default.remove();
-		return;
-	}
-	ItemPreview_default.append();
-	ItemPreview_default.uid = item.ITID;
-	ItemPreview_default.setItem(item);
-}
-function eventsBooks() {
-	const root = ItemInfo.getRoot();
-	const event = root.querySelector(".event_view");
-	if (!event) return;
-	Client.getFiles(["data/sprite/book/Ã¥ÀÐ±â.spr", "data/sprite/book/Ã¥ÀÐ±â.act"], function(spr, act) {
-		try {
-			_sprite$2 = new SPR(spr);
-			_action$2 = new ACT(act);
-		} catch (e) {
-			console.error("Book::init() - " + e.message);
-			return;
-		}
-		const canvas = _sprite$2.getCanvasFromFrame(0);
-		canvas.className = "book_open event_add_cursor";
-		event.appendChild(canvas);
-		const bookOpen = root.querySelector(".book_open");
-		if (bookOpen) {
-			bookOpen.addEventListener("mouseover", (e) => {
-				e.stopImmediatePropagation();
-				const overlayOpen = root.querySelector(".overlay_open");
-				if (overlayOpen) overlayOpen.style.display = "block";
-			});
-			bookOpen.addEventListener("mouseout", (e) => {
-				e.stopImmediatePropagation();
-				const overlayOpen = root.querySelector(".overlay_open");
-				if (overlayOpen) overlayOpen.style.display = "none";
-			});
-			bookOpen.addEventListener("click", (e) => {
-				e.stopImmediatePropagation();
-				MakeReadBook_default.openBook();
-			});
-		}
-		const readCanvas = document.createElement("canvas");
-		readCanvas.width = 21;
-		readCanvas.height = 15;
-		readCanvas.className = "book_read event_add_cursor";
-		event.appendChild(readCanvas);
-		_ctx$3 = readCanvas.getContext("2d");
-		const bookRead = root.querySelector(".book_read");
-		if (bookRead) {
-			bookRead.addEventListener("mouseover", (e) => {
-				e.stopImmediatePropagation();
-				const overlayRead = root.querySelector(".overlay_read");
-				if (overlayRead) overlayRead.style.display = "block";
-			});
-			bookRead.addEventListener("mouseout", (e) => {
-				e.stopImmediatePropagation();
-				const overlayRead = root.querySelector(".overlay_read");
-				if (overlayRead) overlayRead.style.display = "none";
-			});
-			bookRead.addEventListener("click", (e) => {
-				e.stopImmediatePropagation();
-				MakeReadBook_default.highlighter();
-			});
-		}
-		Renderer.render(rendering$1, "ItemInfo.render");
-	});
-}
-function validateFieldsExist(event) {
-	const root = ItemInfo.getRoot();
-	if (!event) {
-		const validExitElement = "<div class=\"event_view\"><button class=\"view\" data-background=\"btn_view.bmp\" data-down=\"btn_view_a.bmp\" data-hover=\"btn_view_b.bmp\"></button><span class=\"overlay_open\">" + DB.getMessage(1294) + "</span><span class=\"overlay_read\">" + DB.getMessage(1295) + "</span></div>";
-		const collection = root.querySelector(".collection");
-		if (collection) collection.insertAdjacentHTML("afterend", validExitElement);
-		return false;
-	}
-	if (!root.querySelector(".overlay_open") && !root.querySelector(".overlay_read")) event.insertAdjacentHTML("beforeend", "<span class=\"overlay_open\">" + DB.getMessage(1294) + "</span><span class=\"overlay_read\">" + DB.getMessage(1295) + "</span>");
-	if (!event.querySelector("button")) event.insertAdjacentHTML("beforeend", "<button class=\"view\" data-background=\"btn_view.bmp\" data-down=\"btn_view_a.bmp\" data-hover=\"btn_view_b.bmp\"></button>");
-	return true;
-}
-/**
-* A function that handles previewing an item.
-*
-* @param {object} pkt - The packet containing information about the item
-* @return {boolean} Indicates success or failure of the preview action
-*/
-function onItemPreview(pkt) {
-	if (pkt) {
-		const item = InventoryController.getItemByIndex(pkt.index);
-		if (!item) return false;
-		if (ItemCompare_default.ui) ItemCompare_default.remove();
-		if (ItemInfo.uid === item.ITID) {
-			ItemInfo.remove();
-			if (ItemCompare_default.ui) ItemCompare_default.remove();
-			return false;
-		}
-		ItemInfo.append();
-		ItemInfo.uid = item.ITID;
-		ItemInfo.setItem(item);
-		const compareItem = EquipmentController.isInEquipList(item.location);
-		if (compareItem && InventoryController.itemcomp) {
-			ItemCompare_default.prepare();
-			ItemCompare_default.append();
-			ItemCompare_default.uid = compareItem.ITID;
-			ItemCompare_default.setItem(compareItem);
-		}
-	}
-}
-/**
-* The restriction messages for an item's move info
-*
-* @param {object} moveInfo - from data/ItemMoveInfoV5.txt
-* @returns {Array<string>} one message per restriction, in the client's order
-*/
-function getMoveInfoLines(moveInfo) {
-	return MOVE_INFO_MESSAGES.filter((entry) => moveInfo[entry.key] === true).map((entry) => DB.getMessage(entry.msgId));
-}
-/**
-* Open the restrictions box beside the cursor. The official client puts its
-* top-left 26px right of the pointer, level with it; a second click on the
-* link moves the box rather than opening another.
-*
-* @param {Array<string>} lines
-* @param {MouseEvent} event - the click on the link
-*/
-function showMoveInfoBox(lines, event) {
-	const box = ItemInfo.getRoot().querySelector(".moveinfo-box");
-	if (!box) return;
-	box.replaceChildren(...lines.map((text) => {
-		const line = document.createElement("div");
-		line.textContent = text;
-		return line;
-	}));
-	box.style.display = "block";
-	const WIDTH = Renderer.width || window.innerWidth;
-	const HEIGHT = Renderer.height || window.innerHeight;
-	const { width, height } = box.getBoundingClientRect();
-	let x = event.clientX + 26;
-	if (x + width > WIDTH) x = event.clientX - 26 - width;
-	x = Math.max(0, Math.min(x, WIDTH - width));
-	const y = Math.max(0, Math.min(event.clientY, HEIGHT - height));
-	const rect = ItemInfo._host.getBoundingClientRect();
-	const scale = ItemInfo.scale || 1;
-	box.style.left = `${(x - rect.left) / scale}px`;
-	box.style.top = `${(y - rect.top) / scale}px`;
-}
-var ItemInfo, _sprite$2, _action$2, _ctx$3, _type$4, _start$1, _itemId$1, MOVE_INFO_MESSAGES, rendering$1, ItemInfo_default;
-var init_ItemInfo = __esmMin((() => {
-	init_DBManager();
-	init_ItemType();
-	init_EquipmentLocation();
-	init_Client();
-	init_KeyEventHandler();
-	init_CardIllustration();
-	init_UIManager();
-	init_MouseEventHandler();
-	init_GUIComponent();
-	init_Elements();
-	init_CursorManager();
-	init_ItemCompare();
-	init_ItemPreview();
-	init_MakeReadBook();
-	init_Renderer();
-	init_SpriteRenderer();
-	init_Sprite();
-	init_Action();
-	init_ItemInfo$2();
-	init_ItemInfo$1();
-	init_NetworkManager();
-	init_PacketStructure();
-	init_Entity$1();
-	init_Equipment();
-	init_Inventory();
-	init_ProbabilityTable();
-	init_ProbabilityTableLua();
-	init_ProbabilityTableData();
-	init_ButtonTooltip();
-	init_PacketVerManager();
+function createItemInfo(componentName, isCardWindow) {
+	const ItemInfo = new GUIComponent(componentName, ItemInfo_default);
+	/** @var {boolean} the second window, opened for a card from a card slot */
+	ItemInfo.isCardWindow = isCardWindow;
+	ItemInfo.render = () => ItemInfo_default$1;
 	/**
-	* Create Component
+	* @let {Sprite,Action} objects
 	*/
-	ItemInfo = new GUIComponent("ItemInfo", ItemInfo_default$1);
-	ItemInfo.render = () => ItemInfo_default$2;
+	let _sprite, _action;
+	/**
+	* @let {CanvasRenderingContext2D}
+	*/
+	let _ctx;
 	/**
 	* @let {number} type
 	*/
-	_type$4 = 0;
+	const _type = 0;
 	/**
 	* @let {number} start tick
 	*/
-	_start$1 = 0;
+	const _start = 0;
 	/**
 	* @let {number} ItemInfo unique id
 	*/
@@ -272142,13 +272045,13 @@ var init_ItemInfo = __esmMin((() => {
 	/**
 	* @let {number} the item shown, for its probability table
 	*/
-	_itemId$1 = 0;
+	let _itemId = 0;
 	/**
 	* What an item can't be done with (data/ItemMoveInfoV5.txt), one message per
 	* line, in the order the official client lists them. 2793 (auction) is never
 	* shown there either.
 	*/
-	MOVE_INFO_MESSAGES = [
+	const MOVE_INFO_MESSAGES = [
 		{
 			key: "Drop",
 			msgId: 2788
@@ -272179,14 +272082,24 @@ var init_ItemInfo = __esmMin((() => {
 		}
 	];
 	/**
+	* Helper: escape HTML keeping whitelisted tags
+	*/
+	function _escapeHTML(text) {
+		const div = document.createElement("div");
+		div.textContent = text;
+		return div.innerHTML;
+	}
+	/**
 	* Once append to the DOM
 	*/
 	ItemInfo.onKeyDown = function onKeyDown(event) {
 		if ((event.which === KEYS.ESCAPE || event.key === "Escape") && this._host.style.display !== "none") {
 			ItemInfo.hideMoveInfoTooltip();
 			ItemInfo.remove();
-			if (ItemCompare_default.ui) ItemCompare_default.remove();
-			if (ItemPreview_default.ui) ItemPreview_default.remove();
+			if (!isCardWindow) {
+				if (ItemCompare_default.ui) ItemCompare_default.remove();
+				if (ItemPreview_default.ui) ItemPreview_default.remove();
+			}
 		}
 	};
 	/**
@@ -272194,7 +272107,7 @@ var init_ItemInfo = __esmMin((() => {
 	*/
 	ItemInfo.onAppend = function onAppend() {
 		const descInner = ItemInfo.getRoot().querySelector(".description-inner");
-		if (descInner) resize$4(descInner.offsetHeight + 45);
+		if (descInner) resize(descInner.offsetHeight + 45);
 	};
 	/**
 	* Once removed from html
@@ -272202,8 +272115,11 @@ var init_ItemInfo = __esmMin((() => {
 	ItemInfo.onRemove = function onRemove() {
 		this.uid = -1;
 		ItemInfo.hideMoveInfoTooltip();
-		if (ItemCompare_default.ui) ItemCompare_default.remove();
-		if (ItemPreview_default.ui) ItemPreview_default.remove();
+		if (!isCardWindow) {
+			if (ItemCompare_default.ui) ItemCompare_default.remove();
+			if (ItemPreview_default.ui) ItemPreview_default.remove();
+			if (ItemInfoCard.ui) ItemInfoCard.remove();
+		}
 	};
 	/**
 	* Initialize UI
@@ -272213,7 +272129,7 @@ var init_ItemInfo = __esmMin((() => {
 		this._host.style.top = "200px";
 		this._host.style.left = "480px";
 		const extendBtn = root.querySelector(".extend");
-		if (extendBtn) extendBtn.addEventListener("mousedown", onResize$6);
+		if (extendBtn) extendBtn.addEventListener("mousedown", onResize);
 		const closeBtn = root.querySelector(".close");
 		if (closeBtn) {
 			closeBtn.addEventListener("mousedown", (e) => {
@@ -272221,7 +272137,7 @@ var init_ItemInfo = __esmMin((() => {
 			});
 			closeBtn.addEventListener("click", () => {
 				this.remove();
-				if (ItemCompare_default.ui) ItemCompare_default.remove();
+				if (!isCardWindow && ItemCompare_default.ui) ItemCompare_default.remove();
 			});
 		}
 		const viewBtn = root.querySelector(".view");
@@ -272233,7 +272149,7 @@ var init_ItemInfo = __esmMin((() => {
 		if (helpBtn) {
 			helpBtn.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
 			helpBtn.addEventListener("click", () => {
-				ProbabilityTable_default.open(_itemId$1, this._host);
+				ProbabilityTable_default.open(_itemId, this._host);
 			});
 			attachButtonTooltip(helpBtn, () => DB.getMessage(4115));
 		}
@@ -272241,6 +272157,28 @@ var init_ItemInfo = __esmMin((() => {
 		if (moveInfoBox) moveInfoBox.addEventListener("click", () => ItemInfo.hideMoveInfoTooltip());
 		this.draggable(".title");
 	};
+	/**
+	* UM_ITEMEXPLANATION: the help button only for a box sold for cash
+	* (the button is hidden otherwise),
+	* and the probability table of another item closes. Older clients have
+	* neither the button nor the ProbabilityInfo files.
+	*
+	* @param {number} itemId
+	*/
+	function updateHelp(itemId) {
+		_itemId = itemId;
+		if (ProbabilityTable_default.__active && ProbabilityTable_default.itemId !== itemId) ProbabilityTable_default.remove();
+		const helpBtn = ItemInfo.getRoot().querySelector(".help");
+		if (PacketVerManager_default.value < 20181024) {
+			helpBtn?.classList.remove("shown");
+			return;
+		}
+		const show = () => {
+			if (helpBtn && _itemId === itemId) helpBtn.classList.toggle("shown", ProbabilityTableLua_default.isPaidItem(itemId));
+		};
+		show();
+		if (!ProbabilityTableLua_default.isLoaded()) ProbabilityTableLua_default.load().then(show);
+	}
 	/**
 	* Bind component
 	*
@@ -272283,7 +272221,7 @@ var init_ItemInfo = __esmMin((() => {
 		const descInner = root.querySelector(".description-inner");
 		if (descInner) {
 			const rawDesc = item.IsIdentified ? it.identifiedDescriptionName : it.unidentifiedDescriptionName;
-			descInner.innerHTML = DB.formatMsgToHtml(_escapeHTML$1(rawDesc));
+			descInner.innerHTML = DB.formatMsgToHtml(_escapeHTML(rawDesc));
 		}
 		if (item.HireExpireDate) {
 			const dateText = DB.formatUnixDate(item.HireExpireDate);
@@ -272339,25 +272277,301 @@ var init_ItemInfo = __esmMin((() => {
 			}
 			case ItemType_default.PETEGG: if (cardListParent) cardListParent.style.display = "none";
 		}
-		if (descInner) resize$4(descInner.offsetHeight + 45);
+		if (descInner) resize(descInner.offsetHeight + 45);
 	};
+	/**
+	* Add a card into a slot
+	*
+	* @param {Element} cardList DOM element
+	* @param {number} item id
+	* @param {number} index
+	* @param {number} slot count
+	*/
+	function addCard(cardList, itemId, index, slotCount) {
+		let file, name = "";
+		const card = DB.getItemInfo(itemId);
+		if (itemId && card) {
+			file = "item/" + card.identifiedResourceName + ".bmp";
+			name = `<div class="name">${_escapeHTML(card.identifiedDisplayName)}</div>`;
+		} else if (index < slotCount) file = "empty_card_slot.bmp";
+		else file = "basic_interface/coparison_disable_card_slot.bmp";
+		if (!cardList) return;
+		cardList.insertAdjacentHTML("beforeend", `<div class="item" data-index="${index}"><div class="icon"></div>${name}</div>`);
+		Client.loadFile(DB.INTERFACE_PATH + file, (data) => {
+			const element = ItemInfo.getRoot().querySelector(`.cardlist .item[data-index="${index}"] .icon`);
+			if (element) {
+				element.style.backgroundImage = `url(${data})`;
+				if (itemId && card) element.addEventListener("contextmenu", (e) => {
+					e.preventDefault();
+					e.stopImmediatePropagation();
+					showCardInfo(itemId, ItemInfo);
+				});
+			}
+		});
+	}
+	/**
+	* Extend ItemInfo window size
+	*/
+	function onResize() {
+		const top = ItemInfo._host.offsetTop;
+		let lastHeight = 0;
+		function resizing() {
+			const h = Math.floor(Mouse.screen.y - top);
+			if (h === lastHeight) return;
+			resize(h);
+			lastHeight = h;
+		}
+		const _Interval = setInterval(resizing, 30);
+		const onMouseUp = (event) => {
+			if (event.which === 1) {
+				clearInterval(_Interval);
+				window.removeEventListener("mouseup", onMouseUp);
+			}
+		};
+		window.addEventListener("mouseup", onMouseUp);
+	}
+	/**
+	* Extend ItemInfo window size
+	*
+	* @param {number} height
+	*/
+	function resize(height) {
+		const root = ItemInfo.getRoot();
+		const container = root.querySelector(".container");
+		const description = root.querySelector(".description");
+		const descriptionInner = root.querySelector(".description-inner");
+		let containerHeight = height;
+		const minHeight = 140;
+		const innerH = descriptionInner ? descriptionInner.offsetHeight : 0;
+		const maxHeight = innerH + 45 > 140 ? Math.min(innerH + 45, 448) : 140;
+		if (containerHeight <= minHeight) containerHeight = minHeight;
+		if (containerHeight >= maxHeight) containerHeight = maxHeight;
+		if (container) container.style.height = `${containerHeight}px`;
+		if (description) description.style.height = `${containerHeight - 45}px`;
+	}
+	function addEvent(item) {
+		const root = ItemInfo.getRoot();
+		let event = root.querySelector(".event_view");
+		if (!event) {
+			if (!validateFieldsExist(event)) event = root.querySelector(".event_view");
+		}
+		if (!event) return;
+		const viewBtn = event.querySelector(".view");
+		if (viewBtn) viewBtn.style.display = "none";
+		event.querySelectorAll("canvas").forEach((c) => c.remove());
+		Renderer.stop(rendering);
+		switch (item.type) {
+			case ItemType_default.CARD:
+				if (viewBtn) viewBtn.style.display = "block";
+				break;
+			case ItemType_default.ETC: {
+				const filenameBook = `data/book/${item.ITID}.txt`;
+				Client.loadFile(filenameBook, (data) => {
+					try {
+						MakeReadBook_default.startBook(data, item);
+					} catch (e) {
+						console.error("ItemInfo::addEvent() - startBook failed:", e.message);
+					}
+					eventsBooks();
+				});
+				break;
+			}
+			default: if (viewBtn) viewBtn.style.display = "none";
+		}
+	}
+	function updatePreviewButton(item) {
+		const previewButton = ItemInfo.getRoot().querySelector(".btn_mounting");
+		if (!previewButton) return;
+		if (!canPreviewItem(item)) {
+			previewButton.style.display = "none";
+			return;
+		}
+		previewButton.style.display = "block";
+		const newBtn = previewButton.cloneNode(true);
+		previewButton.parentNode.replaceChild(newBtn, previewButton);
+		newBtn.addEventListener("click", (e) => {
+			e.stopImmediatePropagation();
+			toggleItemPreview(item);
+		});
+	}
+	function canPreviewItem(item) {
+		if (!item) return false;
+		if (!(getPreviewLocation(item) & (EquipmentLocation_default.HEAD_BOTTOM | EquipmentLocation_default.HEAD_MID | EquipmentLocation_default.HEAD_TOP | EquipmentLocation_default.COSTUME_HEAD_BOTTOM | EquipmentLocation_default.COSTUME_HEAD_MID | EquipmentLocation_default.COSTUME_HEAD_TOP | EquipmentLocation_default.COSTUME_ROBE))) return false;
+		return getPreviewSpriteId(item, DB.getItemInfo(item.ITID)) > 0;
+	}
+	function getPreviewLocation(item) {
+		if ("location" in item) return item.location;
+		if ("WearState" in item) return item.WearState;
+		if ("WearLocation" in item) return item.WearLocation;
+		return 0;
+	}
+	function getPreviewSpriteId(item, it) {
+		if (item && item.wItemSpriteNumber) return item.wItemSpriteNumber;
+		if (it && it.ClassNum) return it.ClassNum;
+		return 0;
+	}
+	function toggleItemPreview(item) {
+		if (ItemPreview_default.ui && ItemPreview_default._host && ItemPreview_default._host.style.display !== "none" && ItemPreview_default.uid === item.ITID) {
+			ItemPreview_default.remove();
+			return;
+		}
+		ItemPreview_default.append();
+		ItemPreview_default.uid = item.ITID;
+		ItemPreview_default.setItem(item);
+	}
+	function eventsBooks() {
+		const root = ItemInfo.getRoot();
+		const event = root.querySelector(".event_view");
+		if (!event) return;
+		Client.getFiles(["data/sprite/book/Ã¥ÀÐ±â.spr", "data/sprite/book/Ã¥ÀÐ±â.act"], function(spr, act) {
+			try {
+				_sprite = new SPR(spr);
+				_action = new ACT(act);
+			} catch (e) {
+				console.error("Book::init() - " + e.message);
+				return;
+			}
+			const canvas = _sprite.getCanvasFromFrame(0);
+			canvas.className = "book_open event_add_cursor";
+			event.appendChild(canvas);
+			const bookOpen = root.querySelector(".book_open");
+			if (bookOpen) {
+				bookOpen.addEventListener("mouseover", (e) => {
+					e.stopImmediatePropagation();
+					const overlayOpen = root.querySelector(".overlay_open");
+					if (overlayOpen) overlayOpen.style.display = "block";
+				});
+				bookOpen.addEventListener("mouseout", (e) => {
+					e.stopImmediatePropagation();
+					const overlayOpen = root.querySelector(".overlay_open");
+					if (overlayOpen) overlayOpen.style.display = "none";
+				});
+				bookOpen.addEventListener("click", (e) => {
+					e.stopImmediatePropagation();
+					MakeReadBook_default.openBook();
+				});
+			}
+			const readCanvas = document.createElement("canvas");
+			readCanvas.width = 21;
+			readCanvas.height = 15;
+			readCanvas.className = "book_read event_add_cursor";
+			event.appendChild(readCanvas);
+			_ctx = readCanvas.getContext("2d");
+			const bookRead = root.querySelector(".book_read");
+			if (bookRead) {
+				bookRead.addEventListener("mouseover", (e) => {
+					e.stopImmediatePropagation();
+					const overlayRead = root.querySelector(".overlay_read");
+					if (overlayRead) overlayRead.style.display = "block";
+				});
+				bookRead.addEventListener("mouseout", (e) => {
+					e.stopImmediatePropagation();
+					const overlayRead = root.querySelector(".overlay_read");
+					if (overlayRead) overlayRead.style.display = "none";
+				});
+				bookRead.addEventListener("click", (e) => {
+					e.stopImmediatePropagation();
+					MakeReadBook_default.highlighter();
+				});
+			}
+			Renderer.render(rendering, "ItemInfo.render");
+		});
+	}
 	/**
 	* Rendering animation
 	*/
-	rendering$1 = (function renderingClosure() {
+	const rendering = (function renderingClosure() {
 		const position = new Uint16Array([0, 0]);
 		return function render() {
 			const _entity = new Entity();
-			const action = _action$2.actions[_type$4];
-			const anim = Math.floor((Renderer.tick - _start$1) / action.delay);
+			const action = _action.actions[_type];
+			const anim = Math.floor((Renderer.tick - _start) / action.delay);
 			const animation = action.animations[anim % action.animations.length];
 			let i, count;
 			count = animation.layers.length;
-			SpriteRenderer.bind2DContext(_ctx$3, 10, 25);
-			_ctx$3.clearRect(0, 0, _ctx$3.canvas.width, _ctx$3.canvas.height);
-			for (i = 0, count = animation.layers.length; i < count; ++i) _entity.renderLayer(animation.layers[i], _sprite$2, _sprite$2, 1, position, false);
+			SpriteRenderer.bind2DContext(_ctx, 10, 25);
+			_ctx.clearRect(0, 0, _ctx.canvas.width, _ctx.canvas.height);
+			for (i = 0, count = animation.layers.length; i < count; ++i) _entity.renderLayer(animation.layers[i], _sprite, _sprite, 1, position, false);
 		};
 	})();
+	function validateFieldsExist(event) {
+		const root = ItemInfo.getRoot();
+		if (!event) {
+			const validExitElement = "<div class=\"event_view\"><button class=\"view\" data-background=\"btn_view.bmp\" data-down=\"btn_view_a.bmp\" data-hover=\"btn_view_b.bmp\"></button><span class=\"overlay_open\">" + DB.getMessage(1294) + "</span><span class=\"overlay_read\">" + DB.getMessage(1295) + "</span></div>";
+			const collection = root.querySelector(".collection");
+			if (collection) collection.insertAdjacentHTML("afterend", validExitElement);
+			return false;
+		}
+		if (!root.querySelector(".overlay_open") && !root.querySelector(".overlay_read")) event.insertAdjacentHTML("beforeend", "<span class=\"overlay_open\">" + DB.getMessage(1294) + "</span><span class=\"overlay_read\">" + DB.getMessage(1295) + "</span>");
+		if (!event.querySelector("button")) event.insertAdjacentHTML("beforeend", "<button class=\"view\" data-background=\"btn_view.bmp\" data-down=\"btn_view_a.bmp\" data-hover=\"btn_view_b.bmp\"></button>");
+		return true;
+	}
+	/**
+	* A function that handles previewing an item.
+	*
+	* @param {object} pkt - The packet containing information about the item
+	* @return {boolean} Indicates success or failure of the preview action
+	*/
+	function onItemPreview(pkt) {
+		if (pkt) {
+			const item = InventoryController.getItemByIndex(pkt.index);
+			if (!item) return false;
+			if (ItemCompare_default.ui) ItemCompare_default.remove();
+			if (ItemInfo.uid === item.ITID) {
+				ItemInfo.remove();
+				if (ItemCompare_default.ui) ItemCompare_default.remove();
+				return false;
+			}
+			ItemInfo.append();
+			ItemInfo.uid = item.ITID;
+			ItemInfo.setItem(item);
+			const compareItem = EquipmentController.isInEquipList(item.location);
+			if (compareItem && InventoryController.itemcomp) {
+				ItemCompare_default.prepare();
+				ItemCompare_default.append();
+				ItemCompare_default.uid = compareItem.ITID;
+				ItemCompare_default.setItem(compareItem);
+			}
+		}
+	}
+	/**
+	* The restriction messages for an item's move info
+	*
+	* @param {object} moveInfo - from data/ItemMoveInfoV5.txt
+	* @returns {Array<string>} one message per restriction, in the client's order
+	*/
+	function getMoveInfoLines(moveInfo) {
+		return MOVE_INFO_MESSAGES.filter((entry) => moveInfo[entry.key] === true).map((entry) => DB.getMessage(entry.msgId));
+	}
+	/**
+	* Open the restrictions box beside the cursor. The official client puts its
+	* top-left 26px right of the pointer, level with it; a second click on the
+	* link moves the box rather than opening another.
+	*
+	* @param {Array<string>} lines
+	* @param {MouseEvent} event - the click on the link
+	*/
+	function showMoveInfoBox(lines, event) {
+		const box = ItemInfo.getRoot().querySelector(".moveinfo-box");
+		if (!box) return;
+		box.replaceChildren(...lines.map((text) => {
+			const line = document.createElement("div");
+			line.textContent = text;
+			return line;
+		}));
+		box.style.display = "block";
+		const WIDTH = Renderer.width || window.innerWidth;
+		const HEIGHT = Renderer.height || window.innerHeight;
+		const { width, height } = box.getBoundingClientRect();
+		let x = event.clientX + 26;
+		if (x + width > WIDTH) x = event.clientX - 26 - width;
+		x = Math.max(0, Math.min(x, WIDTH - width));
+		const y = Math.max(0, Math.min(event.clientY, HEIGHT - height));
+		const rect = ItemInfo._host.getBoundingClientRect();
+		const scale = ItemInfo.scale || 1;
+		box.style.left = `${(x - rect.left) / scale}px`;
+		box.style.top = `${(y - rect.top) / scale}px`;
+	}
 	/**
 	* Close the restrictions box and restore the cursor.
 	* Called when the window closes or shows another item.
@@ -272367,14 +272581,74 @@ var init_ItemInfo = __esmMin((() => {
 		if (box) box.style.display = "none";
 		Cursor.setType(Cursor.ACTION.DEFAULT);
 	};
+	ItemInfo.onItemPreview = onItemPreview;
+	return UIManager.addComponent(ItemInfo);
+}
+/**
+* Show a card in the card window, beside the window it was right-clicked in
+* (the item window, the compare window, or the card window itself). From the
+* compare window it goes past the item window too, so it covers neither.
+*
+* @param {number} itemId card id
+* @param {GUIComponent} [from]
+*/
+function showCardInfo(itemId, from) {
+	const opening = !ItemInfoCard.__active;
+	ItemInfoCard.append();
+	ItemInfoCard.uid = itemId;
+	ItemInfoCard.setItem({
+		ITID: itemId,
+		IsIdentified: true,
+		type: 6
+	});
+	if (!opening || !from || from === ItemInfoCard || !from._host) return;
+	const rects = [from._host.getBoundingClientRect()];
+	if (from !== ItemInfo && ItemInfo.__active && ItemInfo._host) rects.push(ItemInfo._host.getBoundingClientRect());
+	const right = Math.max(...rects.map((rect) => rect.right));
+	const leftEdge = Math.min(...rects.map((rect) => rect.left));
+	const width = ItemInfoCard._host.getBoundingClientRect().width || rects[0].width;
+	const left = right + 4 + width <= Renderer.width ? right + 4 : Math.max(0, leftEdge - 4 - width);
+	ItemInfoCard._host.style.left = `${left}px`;
+	ItemInfoCard._host.style.top = `${Math.max(0, rects[0].top)}px`;
+}
+var ItemInfo, ItemInfoCard;
+var init_ItemInfo = __esmMin((() => {
+	init_DBManager();
+	init_ItemType();
+	init_EquipmentLocation();
+	init_Client();
+	init_KeyEventHandler();
+	init_CardIllustration();
+	init_UIManager();
+	init_MouseEventHandler();
+	init_GUIComponent();
+	init_Elements();
+	init_CursorManager();
+	init_ItemCompare();
+	init_ItemPreview();
+	init_MakeReadBook();
+	init_Renderer();
+	init_SpriteRenderer();
+	init_Sprite();
+	init_Action();
+	init_ItemInfo$2();
+	init_ItemInfo$1();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_Entity$1();
+	init_Equipment();
+	init_Inventory();
+	init_ProbabilityTable();
+	init_ProbabilityTableLua();
+	init_ProbabilityTableData();
+	init_ButtonTooltip();
+	init_PacketVerManager();
+	ItemInfo = createItemInfo("ItemInfo", false);
+	ItemInfoCard = createItemInfo("ItemInfoCard", true);
 	/**
 	* Packet Hooks to functions
 	*/
-	Network.hookPacket(PACKET.ZC.CHANGE_ITEM_OPTION, onItemPreview);
-	/**
-	* Create component and export it
-	*/
-	ItemInfo_default = UIManager.addComponent(ItemInfo);
+	Network.hookPacket(PACKET.ZC.CHANGE_ITEM_OPTION, ItemInfo.onItemPreview);
 }));
 // src/UI/GUI/TextLinks.js
 /**
@@ -272386,13 +272660,13 @@ var init_ItemInfo = __esmMin((() => {
 function openItem(info) {
 	const itemId = parseInt(info, 10);
 	if (!itemId) return;
-	if (ItemInfo_default.uid === itemId) {
-		ItemInfo_default.remove();
+	if (ItemInfo.uid === itemId) {
+		ItemInfo.remove();
 		return;
 	}
-	ItemInfo_default.append();
-	ItemInfo_default.uid = itemId;
-	ItemInfo_default.setItem({
+	ItemInfo.append();
+	ItemInfo.uid = itemId;
+	ItemInfo.setItem({
 		ITID: itemId,
 		IsIdentified: true
 	});
@@ -276925,12 +277199,12 @@ var init_SkillListMH = __esmMin((() => {
 // src/UI/Components/ShortCut/ShortCut.html?raw
 var ShortCut_default$2;
 var init_ShortCut$2 = __esmMin((() => {
-	ShortCut_default$2 = "<div id=\"ShortCut\" data-background=\"basic_interface/shortitem_bg.bmp\">\r\n	<button\r\n		class=\"close\"\r\n		data-background=\"basic_interface/sys_close_off.bmp\"\r\n		data-hover=\"basic_interface/sys_close_on.bmp\"\r\n	></button>\r\n	<button class=\"resize\" data-background=\"btn_resize.bmp\"></button>\r\n\r\n	<div class=\"row\">\r\n		<div class=\"container\" data-index=\"0\"></div>\r\n		<div class=\"container\" data-index=\"1\"></div>\r\n		<div class=\"container\" data-index=\"2\"></div>\r\n		<div class=\"container\" data-index=\"3\"></div>\r\n		<div class=\"container\" data-index=\"4\"></div>\r\n		<div class=\"container\" data-index=\"5\"></div>\r\n		<div class=\"container\" data-index=\"6\"></div>\r\n		<div class=\"container\" data-index=\"7\"></div>\r\n		<div class=\"container\" data-index=\"8\"></div>\r\n		<div class=\"index\">1</div>\r\n		<div class=\"clear\"></div>\r\n	</div>\r\n\r\n	<div class=\"row\">\r\n		<div class=\"container\" data-index=\"9\"></div>\r\n		<div class=\"container\" data-index=\"10\"></div>\r\n		<div class=\"container\" data-index=\"11\"></div>\r\n		<div class=\"container\" data-index=\"12\"></div>\r\n		<div class=\"container\" data-index=\"13\"></div>\r\n		<div class=\"container\" data-index=\"14\"></div>\r\n		<div class=\"container\" data-index=\"15\"></div>\r\n		<div class=\"container\" data-index=\"16\"></div>\r\n		<div class=\"container\" data-index=\"17\"></div>\r\n		<div class=\"index\">2</div>\r\n		<div class=\"clear\"></div>\r\n	</div>\r\n\r\n	<div class=\"row\">\r\n		<div class=\"container\" data-index=\"18\"></div>\r\n		<div class=\"container\" data-index=\"19\"></div>\r\n		<div class=\"container\" data-index=\"20\"></div>\r\n		<div class=\"container\" data-index=\"21\"></div>\r\n		<div class=\"container\" data-index=\"22\"></div>\r\n		<div class=\"container\" data-index=\"23\"></div>\r\n		<div class=\"container\" data-index=\"24\"></div>\r\n		<div class=\"container\" data-index=\"25\"></div>\r\n		<div class=\"container\" data-index=\"26\"></div>\r\n		<div class=\"index\">3</div>\r\n		<div class=\"clear\"></div>\r\n	</div>\r\n\r\n	<div class=\"row\">\r\n		<div class=\"container\" data-index=\"27\"></div>\r\n		<div class=\"container\" data-index=\"28\"></div>\r\n		<div class=\"container\" data-index=\"29\"></div>\r\n		<div class=\"container\" data-index=\"30\"></div>\r\n		<div class=\"container\" data-index=\"31\"></div>\r\n		<div class=\"container\" data-index=\"32\"></div>\r\n		<div class=\"container\" data-index=\"33\"></div>\r\n		<div class=\"container\" data-index=\"34\"></div>\r\n		<div class=\"container\" data-index=\"35\"></div>\r\n		<div class=\"index\">4</div>\r\n		<div class=\"clear\"></div>\r\n	</div>\r\n\r\n	<div class=\"shortcut-tooltip\"></div>\r\n</div>\r\n";
+	ShortCut_default$2 = "<div id=\"ShortCut\" data-background=\"basic_interface/shortitem_bg.bmp\">\r\n	<button\r\n		class=\"close\"\r\n		data-background=\"basic_interface/sys_close_off.bmp\"\r\n		data-hover=\"basic_interface/sys_close_on.bmp\"\r\n	></button>\r\n	<button class=\"resize\" data-background=\"btn_resize.bmp\"></button>\r\n	<button class=\"btn-bar\" data-background=\"shortcut_1_bts.bmp\" data-active=\"shortcut_2_bts.bmp\"></button>\r\n	<button\r\n		class=\"btn-minus\"\r\n		data-background=\"shortcut/btn_minus_normal.bmp\"\r\n		data-hover=\"shortcut/btn_minus_over.bmp\"\r\n		data-down=\"shortcut/btn_minus_press.bmp\"\r\n	></button>\r\n	<button\r\n		class=\"btn-plus\"\r\n		data-background=\"shortcut/btn_plus_normal.bmp\"\r\n		data-hover=\"shortcut/btn_plus_over.bmp\"\r\n		data-down=\"shortcut/btn_plus_press.bmp\"\r\n		data-active=\"shortcut/btn_plus_disable.bmp\"\r\n	></button>\r\n\r\n	<div class=\"row\">\r\n		<div class=\"container\" data-index=\"0\"></div>\r\n		<div class=\"container\" data-index=\"1\"></div>\r\n		<div class=\"container\" data-index=\"2\"></div>\r\n		<div class=\"container\" data-index=\"3\"></div>\r\n		<div class=\"container\" data-index=\"4\"></div>\r\n		<div class=\"container\" data-index=\"5\"></div>\r\n		<div class=\"container\" data-index=\"6\"></div>\r\n		<div class=\"container\" data-index=\"7\"></div>\r\n		<div class=\"container\" data-index=\"8\"></div>\r\n		<div class=\"index\">1</div>\r\n		<div class=\"clear\"></div>\r\n	</div>\r\n\r\n	<div class=\"row\">\r\n		<div class=\"container\" data-index=\"9\"></div>\r\n		<div class=\"container\" data-index=\"10\"></div>\r\n		<div class=\"container\" data-index=\"11\"></div>\r\n		<div class=\"container\" data-index=\"12\"></div>\r\n		<div class=\"container\" data-index=\"13\"></div>\r\n		<div class=\"container\" data-index=\"14\"></div>\r\n		<div class=\"container\" data-index=\"15\"></div>\r\n		<div class=\"container\" data-index=\"16\"></div>\r\n		<div class=\"container\" data-index=\"17\"></div>\r\n		<div class=\"index\">2</div>\r\n		<div class=\"clear\"></div>\r\n	</div>\r\n\r\n	<div class=\"row\">\r\n		<div class=\"container\" data-index=\"18\"></div>\r\n		<div class=\"container\" data-index=\"19\"></div>\r\n		<div class=\"container\" data-index=\"20\"></div>\r\n		<div class=\"container\" data-index=\"21\"></div>\r\n		<div class=\"container\" data-index=\"22\"></div>\r\n		<div class=\"container\" data-index=\"23\"></div>\r\n		<div class=\"container\" data-index=\"24\"></div>\r\n		<div class=\"container\" data-index=\"25\"></div>\r\n		<div class=\"container\" data-index=\"26\"></div>\r\n		<div class=\"index\">3</div>\r\n		<div class=\"clear\"></div>\r\n	</div>\r\n\r\n	<div class=\"row\">\r\n		<div class=\"container\" data-index=\"27\"></div>\r\n		<div class=\"container\" data-index=\"28\"></div>\r\n		<div class=\"container\" data-index=\"29\"></div>\r\n		<div class=\"container\" data-index=\"30\"></div>\r\n		<div class=\"container\" data-index=\"31\"></div>\r\n		<div class=\"container\" data-index=\"32\"></div>\r\n		<div class=\"container\" data-index=\"33\"></div>\r\n		<div class=\"container\" data-index=\"34\"></div>\r\n		<div class=\"container\" data-index=\"35\"></div>\r\n		<div class=\"index\">4</div>\r\n		<div class=\"clear\"></div>\r\n	</div>\r\n\r\n	<div class=\"shortcut-tooltip\"></div>\r\n</div>\r\n";
 }));
 // src/UI/Components/ShortCut/ShortCut.css?raw
 var ShortCut_default$1;
 var init_ShortCut$1 = __esmMin((() => {
-	ShortCut_default$1 = ":host {\r\n	width: 280px;\r\n	top: 0px;\r\n	left: 480px;\r\n	overflow: hidden;\r\n}\r\n\r\n#ShortCut {\r\n	position: absolute;\r\n	width: 280px;\r\n	height: 100%;\r\n	background-repeat: repeat-y;\r\n}\r\n#ShortCut .close {\r\n	position: absolute;\r\n	top: 2px;\r\n	right: 2px;\r\n	border: none;\r\n	background-color: transparent;\r\n	width: 11px;\r\n	height: 11px;\r\n}\r\n#ShortCut .resize {\r\n	position: absolute;\r\n	bottom: 1px;\r\n	right: 1px;\r\n	border: none;\r\n	background-color: transparent;\r\n	width: 13px;\r\n	height: 13px;\r\n}\r\n\r\n#ShortCut .row {\r\n	position: relative;\r\n}\r\n#ShortCut .row .container {\r\n	float: left;\r\n	width: 24px;\r\n	height: 23px;\r\n	margin-top: 5px;\r\n	margin-left: 5px;\r\n	margin-bottom: 6px;\r\n}\r\n#ShortCut .row .container:hover {\r\n	background-color: #b5ffb5;\r\n}\r\n#ShortCut .row .index {\r\n	float: left;\r\n	position: relative;\r\n	top: 13px;\r\n	left: 5px;\r\n}\r\n#ShortCut .row .clear {\r\n}\r\n\r\n#ShortCut .icon {\r\n	position: relative;\r\n}\r\n#ShortCut .icon .img {\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n	border: none;\r\n	background-color: transparent;\r\n}\r\n#ShortCut .icon .name {\r\n	display: none;\r\n	z-index: 1;\r\n	position: absolute;\r\n	top: 0px;\r\n	left: 0px;\r\n	background-color: rgba(0, 0, 0, 0.6);\r\n	text-shadow: 1px 1px black;\r\n	color: white;\r\n	padding: 5px;\r\n	white-space: nowrap;\r\n}\r\n#ShortCut .icon:hover .name {\r\n	display: block;\r\n}\r\n#ShortCut .icon.hide .name {\r\n	display: none;\r\n}\r\n#ShortCut .icon .amount {\r\n	position: absolute;\r\n	right: 1px;\r\n	top: 20px;\r\n	text-shadow: 1px 1px 0px white;\r\n	text-align: right;\r\n	font-weight: bold;\r\n}\r\n\r\n.shortcut-tooltip {\r\n	display: none;\r\n	position: fixed;\r\n	background-color: rgba(0, 0, 0, 0.8);\r\n	text-shadow: 1px 1px black;\r\n	color: white;\r\n	padding: 2px 6px;\r\n	white-space: nowrap;\r\n	z-index: 10000;\r\n	border-radius: 2px;\r\n	pointer-events: none;\r\n	line-height: 1.2;\r\n}\r\n.shortcut-tooltip.show {\r\n	display: block;\r\n}\r\n\r\n#ShortCut .cooldown-overlay {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 24px;\r\n	height: 24px;\r\n	pointer-events: none;\r\n	border-radius: 2px;\r\n	z-index: 999;\r\n	background: conic-gradient(rgba(0, 0, 0, 0.75) 0deg, transparent 0deg);\r\n}\r\n";
+	ShortCut_default$1 = ":host {\r\n	width: 280px;\r\n	top: 0px;\r\n	left: 480px;\r\n	overflow: hidden;\r\n}\r\n\r\n#ShortCut {\r\n	position: absolute;\r\n	width: 280px;\r\n	height: 100%;\r\n	background-repeat: repeat-y;\r\n}\r\n#ShortCut .close {\r\n	position: absolute;\r\n	top: 2px;\r\n	right: 2px;\r\n	border: none;\r\n	background-color: transparent;\r\n	width: 11px;\r\n	height: 11px;\r\n	z-index: 2;\r\n}\r\n#ShortCut .resize {\r\n	position: absolute;\r\n	bottom: 1px;\r\n	right: 1px;\r\n	border: none;\r\n	background-color: transparent;\r\n	width: 13px;\r\n	height: 13px;\r\n	z-index: 2;\r\n}\r\n\r\n#ShortCut .row {\r\n	position: relative;\r\n}\r\n#ShortCut .row .container {\r\n	float: left;\r\n	width: 24px;\r\n	height: 23px;\r\n	margin-top: 5px;\r\n	margin-left: 5px;\r\n	margin-bottom: 6px;\r\n}\r\n#ShortCut .row .container:hover {\r\n	background-color: #b5ffb5;\r\n}\r\n#ShortCut .row .index {\r\n	float: left;\r\n	position: relative;\r\n	top: 13px;\r\n	left: 5px;\r\n}\r\n#ShortCut .row .clear {\r\n}\r\n\r\n#ShortCut .icon {\r\n	position: relative;\r\n}\r\n#ShortCut .icon .img {\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n	border: none;\r\n	background-color: transparent;\r\n}\r\n#ShortCut .icon .name {\r\n	display: none;\r\n	z-index: 1;\r\n	position: absolute;\r\n	top: 0px;\r\n	left: 0px;\r\n	background-color: rgba(0, 0, 0, 0.6);\r\n	text-shadow: 1px 1px black;\r\n	color: white;\r\n	padding: 5px;\r\n	white-space: nowrap;\r\n}\r\n#ShortCut .icon:hover .name {\r\n	display: block;\r\n}\r\n#ShortCut .icon.hide .name {\r\n	display: none;\r\n}\r\n#ShortCut .icon .amount {\r\n	position: absolute;\r\n	right: 1px;\r\n	top: 20px;\r\n	text-shadow: 1px 1px 0px white;\r\n	text-align: right;\r\n	font-weight: bold;\r\n}\r\n\r\n.shortcut-tooltip {\r\n	display: none;\r\n	position: fixed;\r\n	background-color: rgba(0, 0, 0, 0.8);\r\n	text-shadow: 1px 1px black;\r\n	color: white;\r\n	padding: 2px 6px;\r\n	white-space: nowrap;\r\n	z-index: 10000;\r\n	border-radius: 2px;\r\n	pointer-events: none;\r\n	line-height: 1.2;\r\n}\r\n.shortcut-tooltip.show {\r\n	display: block;\r\n}\r\n\r\n#ShortCut .cooldown-overlay {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 24px;\r\n	height: 24px;\r\n	pointer-events: none;\r\n	border-radius: 2px;\r\n	z-index: 999;\r\n	background: conic-gradient(rgba(0, 0, 0, 0.75) 0deg, transparent 0deg);\r\n}\r\n\r\n/* \"Switch Hotkey Bar\" button in classic window when server supports tabs */\r\n#ShortCut.tabs .btn-bar {\r\n	display: block;\r\n	position: absolute;\r\n	right: 2px;\r\n	top: 13px;\r\n	bottom: 14px;\r\n	width: 10px;\r\n	max-height: 20px;\r\n	padding: 0;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-position: center;\r\n	background-repeat: no-repeat;\r\n	z-index: 1;\r\n}\r\n\r\n/* Classic window: no 2025 buttons */\r\n#ShortCut:not(.tabs) .btn-bar,\r\n#ShortCut .btn-minus,\r\n#ShortCut .btn-plus {\r\n	display: none;\r\n}\r\n\r\n/*\r\n * 2025 window (kRO 2025 UIShortCutWnd), used when the client data has\r\n * shortcut/shortcut_frame.bmp: 290px wide, a frame every 33px, slots 24px at\r\n * x = 16 + 29 * column and y = 4 in their row, row numbers at x = 6, y = 13,\r\n * counts at x + 27, y + 17 in 11px white, - and + buttons at the right.\r\n */\r\n#ShortCut.v2025 {\r\n	width: 290px;\r\n	background-image: none !important;\r\n}\r\n#ShortCut.v2025 .close,\r\n#ShortCut.v2025 .resize {\r\n	display: none;\r\n}\r\n#ShortCut.v2025 .btn-minus,\r\n#ShortCut.v2025 .btn-plus {\r\n	display: block;\r\n	position: absolute;\r\n	left: 277px;\r\n	width: 11px;\r\n	height: 11px;\r\n	padding: 0;\r\n	border: none;\r\n	background-color: transparent;\r\n	z-index: 1;\r\n}\r\n/* \"Switch Hotkey Bar\" (UIShortCutWnd checkbox 0x225 at 3, 4), over row 1's number */\r\n#ShortCut.v2025.tabs .btn-bar {\r\n	left: 3px;\r\n	right: auto;\r\n	top: 4px;\r\n	bottom: auto;\r\n	height: 26px;\r\n	max-height: none;\r\n}\r\n#ShortCut.v2025 .btn-minus.disabled {\r\n	pointer-events: none;\r\n}\r\n#ShortCut.v2025 .row {\r\n	height: 33px;\r\n	background-repeat: no-repeat;\r\n}\r\n#ShortCut.v2025 .row .container {\r\n	position: absolute;\r\n	top: 4px;\r\n	left: calc(16px + 29px * var(--col));\r\n	float: none;\r\n	width: 24px;\r\n	height: 24px;\r\n	margin: 0;\r\n}\r\n#ShortCut.v2025 .row .index {\r\n	position: absolute;\r\n	float: none;\r\n	left: 6px;\r\n	top: 13px;\r\n	font-size: 11px;\r\n	line-height: 11px;\r\n	color: #2f4a4a;\r\n}\r\n#ShortCut.v2025 .icon .amount {\r\n	right: -3px;\r\n	top: 17px;\r\n	font-size: 11px;\r\n	font-weight: normal;\r\n	color: #ffffff;\r\n	text-shadow:\r\n		1px 0 0 #000,\r\n		-1px 0 0 #000,\r\n		0 1px 0 #000,\r\n		0 -1px 0 #000;\r\n}\r\n";
 }));
 // src/UI/Components/ShortCut/ShortCut.js
 var ShortCut_exports = /* @__PURE__ */ __exportAll({ default: () => ShortCut_default });
@@ -276953,6 +277227,141 @@ function getSkillOwner(id) {
 	return Controller$4;
 }
 /**
+* Slot of the bar's list shown at a slot of the window. The official client
+* (fcn.00d83c80) adds the row shift times 9 to the first 36 slots, wrapping.
+*
+* @param {number} index shown
+* @param {number} rotate row shift
+* @param {number} length of the list
+* @return {number} index in the list
+*/
+function storedIndex(index, rotate, length) {
+	return length >= 36 && index < 36 ? (index + rotate * 9) % 36 : index;
+}
+/**
+* @param {Array} list a bar's list
+* @param {number} rotate row shift
+* @return {Array} the list in the order the window shows it
+*/
+function rotateList(list, rotate) {
+	return list.map((_slot, i) => list[storedIndex(i, rotate, list.length)]);
+}
+/**
+* @param {Array} shown slots in the order the window shows them
+* @param {number} rotate row shift
+* @return {Array} the bar's list
+*/
+function unrotateList(shown, rotate) {
+	const list = new Array(shown.length);
+	shown.forEach((slot, i) => {
+		list[storedIndex(i, rotate, shown.length)] = slot;
+	});
+	return list;
+}
+/**
+* Keep what the window shows as the shown bar's list
+*/
+function saveShown() {
+	_tabLists[getTab()] = unrotateList(Array.from(_list$4, copySlot), _rotations[getTab()]);
+}
+/**
+* Draw a bar again from its list, keeping running cooldowns
+*
+* @param {number} tab
+*/
+function redraw(tab) {
+	cancelCooldowns();
+	ShortCut.getRoot().querySelectorAll(".container").forEach((el) => el.removeAttribute("data-tooltip"));
+	drawList(rotateList(_tabLists[tab] || emptyList(_list$4.length || 38), _rotations[tab]));
+	ShortCut.updateAllTooltips();
+	restoreCooldowns();
+}
+/**
+* @return {boolean} whether the current server session keeps a second hotkey bar (0x0b20 / 0x0b21 / 0x0b22)
+*/
+function hasTabs() {
+	return _serverHasTabs;
+}
+/**
+* @return {number} the bar shown: 0, or 1 for the second one
+*/
+function getTab() {
+	return hasTabs() && _preferences$28.tab ? 1 : 0;
+}
+/**
+* @param {object} slot
+* @return {{isSkill: number|boolean, ID: number, count: number}}
+*/
+function copySlot(slot) {
+	return {
+		isSkill: slot?.isSkill || 0,
+		ID: slot?.ID || 0,
+		count: slot?.count || 0
+	};
+}
+/**
+* @param {number} length
+* @return {Array} empty slots
+*/
+function emptyList(length) {
+	return Array.from({ length }, () => ({
+		isSkill: 0,
+		ID: 0,
+		count: 0
+	}));
+}
+/**
+* Stop every cooldown drawn on the bar
+*/
+function cancelCooldowns() {
+	if (_cooldownRaf$1) {
+		cancelAnimationFrame(_cooldownRaf$1);
+		_cooldownRaf$1 = 0;
+	}
+	_cooldownSlots.clear();
+	ShortCut.getRoot().querySelectorAll(".cooldown-overlay").forEach((el) => el.remove());
+}
+/**
+* Draw the running cooldowns on the skills the bar now shows, from what the
+* server said whichever bar was shown then
+*/
+function restoreCooldowns() {
+	_list$4.forEach((slot, index) => {
+		if (!slot?.isSkill) return;
+		const end = Math.max(_cooldownEnds.get(slot.ID) || 0, _globalCooldownEnd);
+		if (end > Renderer.tick) setDelayOnIndex(index, end - Renderer.tick);
+	});
+}
+/**
+* Draw a list of hotkeys in the slots
+*
+* @param {Array} list
+*/
+function drawList(list) {
+	let skill;
+	let needGuildSkills = false;
+	ShortCut.getRoot().querySelectorAll(".container").forEach((el) => {
+		el.innerHTML = "";
+	});
+	_list$4.length = 0;
+	_list$4.length = list.length;
+	const rows = Math.floor(list.length / 9);
+	_rowCount = rows > 0 ? Math.min(4, rows) : getDefaultRowCount();
+	updateRowButtons(_preferences$28.size);
+	for (let i = 0, count = list.length; i < count; ++i) if (list[i].isSkill) {
+		skill = ShortCut.getSkillById(list[i].ID);
+		if (getSkillOwner(list[i].ID) === Guild_default) needGuildSkills = true;
+		if (skill && skill.level) ShortCut.addElement(i, true, list[i].ID, list[i].count || skill.level);
+		else {
+			if (!_list$4[i]) _list$4[i] = {};
+			_list$4[i].isSkill = true;
+			_list$4[i].ID = list[i].ID;
+			_list$4[i].count = list[i].count;
+		}
+	} else ShortCut.addElement(i, list[i].isSkill, list[i].ID, list[i].count);
+	if (needGuildSkills) ShortCut.onRequestGuildSkills();
+}
+/**
 * Update tooltip for empty slots with hotkey only
 */
 function updateEmptySlotTooltips() {
@@ -276961,6 +277370,17 @@ function updateEmptySlotTooltips() {
 		const hotkey = getHotKeyString(i);
 		if (hotkey) containers[i].setAttribute("data-tooltip", hotkey);
 	}
+}
+/**
+* An emptied slot's tooltip: its hotkey alone, or none
+*
+* @param {HTMLElement} container slot
+* @param {number} index of the slot
+*/
+function resetSlotTooltip(container, index) {
+	const hotkey = getHotKeyString(index);
+	if (hotkey) container.setAttribute("data-tooltip", hotkey);
+	else container.removeAttribute("data-tooltip");
 }
 /**
 * Get hotkey string for shortcut index
@@ -277054,17 +277474,13 @@ function onContainerMouseLeave() {
 * Resizing hotkey window
 */
 function onResize$3(event) {
-	const host = ShortCut._host;
-	const top = host.offsetTop;
+	const top = ShortCut._host.offsetTop;
 	let lastHeight = 0;
 	function resizing() {
-		let h = Math.floor((Mouse.screen.y - top) / 34 + 1);
+		let h = Math.floor((Mouse.screen.y - top) / rowHeight() + 1);
 		h = Math.min(Math.max(h, 1), getRowCount());
 		if (h === lastHeight) return;
-		host.style.height = `${h * 34}px`;
-		_preferences$28.size = h;
-		_preferences$28.save();
-		ShortCut.onSizeChange(h);
+		setRows$2(h);
 		lastHeight = h;
 	}
 	const _Interval = setInterval(resizing, 30);
@@ -277077,6 +277493,24 @@ function onResize$3(event) {
 	window.addEventListener("mouseup", mouseUpHandler);
 	event.stopImmediatePropagation();
 	event.preventDefault();
+}
+/**
+* @param {object} item inventory item
+* @return {boolean} whether the hotbar shows it with a count of 1
+*/
+function isEquipment(item) {
+	return item.type === ItemType_default.WEAPON || item.type === ItemType_default.ARMOR || item.type === ItemType_default.SHADOWGEAR;
+}
+/**
+* Item part of a slot's tooltip. The official client (UIShortCutWnd mouse
+* move handler, msgstringtable 184 "%s %s: %d") puts the count after the name.
+*
+* @param {object} item inventory item
+* @param {number} count
+* @return {string}
+*/
+function itemTooltipName(item, count) {
+	return `${DB.getItemName(item)}: ${count}`;
 }
 function stepCooldowns$1() {
 	_cooldownRaf$1 = 0;
@@ -277171,6 +277605,7 @@ function onDrop$9(event, target) {
 			ShortCut.onChange(index, true, element.SKID, element.selectedLevel ? element.selectedLevel : element.level);
 			break;
 		case "Inventory":
+			if (!ShortCut.canHoldItem(element)) return;
 			ShortCut.removeElement(false, element.ITID, row);
 			ShortCut.addElement(index, false, element.ITID, 0);
 			ShortCut.onChange(index, false, element.ITID, 0);
@@ -277180,6 +277615,33 @@ function onDrop$9(event, target) {
 			ShortCut.addElement(index, element.isSkill, element.ID, element.count);
 			ShortCut.onChange(index, element.isSkill, element.ID, element.count);
 	}
+}
+/**
+* Whether a drag payload is a skill picked up from a hotbar slot
+*
+* @param {object} data drag payload
+* @return {boolean}
+*/
+function isHotbarSkillDrag(data) {
+	return !!data && data.from === "ShortCut" && data.type === "skill" && Number.isInteger(data.index);
+}
+/**
+* Dropping on the hotbar away from any slot. The official client
+* (UIShortCutWnd drop handler) empties the slot a skill was dragged from;
+* an item dragged from the bar carries no slot there and stays.
+*/
+function onDropOffSlot(event) {
+	let data;
+	try {
+		data = JSON.parse(event.dataTransfer.getData("Text"));
+	} catch (_e) {
+		return;
+	}
+	if (!isHotbarSkillDrag(data)) return;
+	event.stopImmediatePropagation();
+	event.preventDefault();
+	const slot = _list$4[data.index];
+	if (slot && slot.isSkill && slot.ID === data.data?.ID) ShortCut.removeAt(data.index);
 }
 /**
 * Stop the drag and drop
@@ -277202,6 +277664,7 @@ function onDragStart$3(event, icon) {
 	event.dataTransfer.setData("Text", JSON.stringify(window._OBJ_DRAG_ = {
 		type: _list$4[index].isSkill ? "skill" : "item",
 		from: "ShortCut",
+		index,
 		data: _list$4[index]
 	}));
 }
@@ -277221,13 +277684,13 @@ function onElementInfo(event, icon) {
 			SkillDescription_default.setSkill(_list$4[index].ID);
 		}
 	} else {
-		if (ItemInfo_default.uid === _list$4[index].ID) {
-			ItemInfo_default.remove();
+		if (ItemInfo.uid === _list$4[index].ID) {
+			ItemInfo.remove();
 			return;
 		}
-		ItemInfo_default.append();
-		ItemInfo_default.uid = _list$4[index].ID;
-		ItemInfo_default.setItem(InventoryController.getItemById(_list$4[index].ID));
+		ItemInfo.append();
+		ItemInfo.uid = _list$4[index].ID;
+		ItemInfo.setItem(InventoryController.getItemById(_list$4[index].ID));
 	}
 }
 /**
@@ -277255,10 +277718,78 @@ function clickElement(index) {
 * Closing the window
 */
 function onClose$5() {
-	ShortCut._host.style.height = "0px";
-	_preferences$28.size = 0;
+	setRows$2(0);
+}
+/**
+* Height of one row: the 2025 frame (shortcut_frame.bmp, 34px tall) is drawn
+* every 33px, each row's top edge over the one above.
+*
+* @return {number} px
+*/
+function rowHeight() {
+	return is2025() ? 33 : 34;
+}
+/**
+* @param {number} rows shown
+* @return {number} window height in px; the last 2025 frame keeps its bottom edge
+*/
+function rowsHeight(rows) {
+	if (!rows) return 0;
+	return rows * rowHeight() + (is2025() ? 1 : 0);
+}
+/**
+* @return {boolean} the window is drawn with the 2025 art
+*/
+function is2025() {
+	return !!ShortCut.getRoot().querySelector("#ShortCut.v2025");
+}
+/**
+* Show a number of rows (0 hides the bar) and remember it
+*
+* @param {number} rows
+*/
+function setRows$2(rows) {
+	_preferences$28.size = rows;
 	_preferences$28.save();
-	ShortCut.onSizeChange(0);
+	if (ShortCut._host) ShortCut._host.style.height = `${rowsHeight(rows)}px`;
+	ShortCut.onSizeChange(rows);
+	updateRowButtons(rows);
+}
+/**
+* Place and enable the 2025 - and + buttons for a number of rows
+*
+* @param {number} rows
+*/
+function updateRowButtons(rows) {
+	const root = ShortCut.getRoot();
+	const minus = root.querySelector(".btn-minus");
+	const plus = root.querySelector(".btn-plus");
+	if (minus && plus) {
+		minus.style.top = `${rows * 33 - 28}px`;
+		plus.style.top = `${rows * 33 - 13}px`;
+		minus.classList.toggle("disabled", rows <= 1);
+		plus.classList.toggle("active", rows >= maxRows());
+	}
+}
+/**
+* @return {number} rows the server's hotkey list fills (4 when not known yet)
+*/
+function maxRows() {
+	return _rowCount || 4;
+}
+/**
+* 2025 + button (UIShortCutWnd SendMsg 6, id 0xd8): one more row, and past the
+* last one the bar hides and comes back with one row.
+*/
+function onAddRow() {
+	const rows = _preferences$28.size + 1;
+	setRows$2(rows > maxRows() ? 0 : rows);
+}
+/**
+* 2025 - button (id 0xd9): one row less, down to one
+*/
+function onRemoveRow() {
+	if (_preferences$28.size > 1) setRows$2(_preferences$28.size - 1);
 }
 /**
 * Hook Inventory, get informations when there is a change
@@ -277433,7 +277964,7 @@ function haveHotkeysChanged(currentData) {
 	if (!_lastServerHotkeys) return true;
 	return JSON.stringify(currentData) !== JSON.stringify(_lastServerHotkeys);
 }
-var ShortCut, _list$4, _rowCount, _lastServerHotkeys, _cooldownSlots, _cooldownRaf$1, _preferences$28, ShortCut_default;
+var ShortCut, _list$4, _rowCount, _lastServerHotkeys, _tabLists, _serverHasTabs, _rotations, _cooldownEnds, _globalCooldownEnd, _cooldownSlots, _cooldownRaf$1, _preferences$28, ShortCut_default;
 var init_ShortCut = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -277479,6 +278010,28 @@ var init_ShortCut = __esmMin((() => {
 	*/
 	_lastServerHotkeys = null;
 	/**
+	* @var {Array} hotkeys of each bar (the official "Switch Hotkey Bar" has two)
+	*/
+	_tabLists = [null, null];
+	/**
+	* @var {boolean} whether the current server session sent SHORTCUT_KEY_LIST_V4
+	*/
+	_serverHasTabs = false;
+	/**
+	* @var {Array} row shift of each bar (CZ_SHORTCUTKEYBAR_ROTATE): the first row
+	* shown is that row of the bar's list
+	*/
+	_rotations = [0, 0];
+	/**
+	* @var {Map<number, number>} when each skill's cooldown ends (Renderer.tick),
+	* kept for skills on a bar not shown
+	*/
+	_cooldownEnds = /* @__PURE__ */ new Map();
+	/**
+	* @var {number} when the cooldown on every skill ends (Renderer.tick)
+	*/
+	_globalCooldownEnd = 0;
+	/**
 	* Cooldown animation slots and single shared rAF handle
 	*/
 	_cooldownSlots = /* @__PURE__ */ new Map();
@@ -277490,6 +278043,7 @@ var init_ShortCut = __esmMin((() => {
 		x: 480,
 		y: 0,
 		size: 1,
+		tab: 0,
 		magnet_top: true,
 		magnet_bottom: false,
 		magnet_left: false,
@@ -277511,12 +278065,44 @@ var init_ShortCut = __esmMin((() => {
 			closeBtn.addEventListener("click", onClose$5);
 		}
 		const container = root.querySelector("#ShortCut");
+		root.querySelectorAll(".container").forEach((el) => {
+			el.style.setProperty("--col", String(parseInt(el.dataset.index, 10) % 9));
+		});
+		for (const [selector, action] of [[".btn-plus", onAddRow], [".btn-minus", onRemoveRow]]) {
+			const button = root.querySelector(selector);
+			if (button) {
+				button.addEventListener("mousedown", (e) => {
+					e.stopImmediatePropagation();
+					e.preventDefault();
+				});
+				button.addEventListener("click", action);
+			}
+		}
+		const barButton = root.querySelector(".btn-bar");
+		if (barButton) {
+			barButton.addEventListener("mouseenter", onContainerMouseEnter);
+			barButton.addEventListener("mouseleave", onContainerMouseLeave);
+			barButton.addEventListener("mousedown", (e) => {
+				e.stopImmediatePropagation();
+				e.preventDefault();
+			});
+			barButton.addEventListener("click", () => ShortCut.setTab(_preferences$28.tab ? 0 : 1));
+		}
+		Client.loadFile(`${DB.INTERFACE_PATH}shortcut/shortcut_frame.bmp`, (url) => {
+			container.classList.add("v2025");
+			ShortCut._host.style.width = "290px";
+			root.querySelectorAll(".row").forEach((row) => {
+				row.style.backgroundImage = `url(${url})`;
+			});
+			setRows$2(_preferences$28.size);
+		});
 		container.addEventListener("drop", (e) => {
 			const target = e.target.closest(".container");
 			if (target) onDrop$9(e, target);
+			else onDropOffSlot(e);
 		});
 		container.addEventListener("dragover", (e) => {
-			if (e.target.closest(".container")) {
+			if (e.target.closest(".container") || isHotbarSkillDrag(window._OBJ_DRAG_)) {
 				e.stopImmediatePropagation();
 				e.preventDefault();
 			}
@@ -277552,7 +278138,12 @@ var init_ShortCut = __esmMin((() => {
 	* Append to body
 	*/
 	ShortCut.onAppend = function onAppend() {
-		this._host.style.height = `${34 * _preferences$28.size}px`;
+		const root = ShortCut.getRoot();
+		root.querySelector("#ShortCut").classList.toggle("tabs", hasTabs());
+		const barButton = root.querySelector(".btn-bar");
+		barButton?.classList.toggle("active", getTab() === 1);
+		barButton?.setAttribute("data-tooltip", DB.getMessage(3596, "Switch Hotkey Bar"));
+		this._host.style.height = `${rowsHeight(_preferences$28.size)}px`;
 		ShortCut.onSizeChange(_preferences$28.size);
 		const rect = this._host.getBoundingClientRect();
 		this._host.style.top = `${Math.min(Math.max(0, _preferences$28.y), Renderer.height - rect.height)}px`;
@@ -277577,7 +278168,6 @@ var init_ShortCut = __esmMin((() => {
 		_cooldownSlots.clear();
 		_preferences$28.y = parseInt(this._host.style.top, 10);
 		_preferences$28.x = parseInt(this._host.style.left, 10);
-		_preferences$28.size = Math.floor(parseInt(this._host.style.height, 10) / 34);
 		_preferences$28.magnet_top = this.magnet.TOP;
 		_preferences$28.magnet_bottom = this.magnet.BOTTOM;
 		_preferences$28.magnet_left = this.magnet.LEFT;
@@ -277596,7 +278186,15 @@ var init_ShortCut = __esmMin((() => {
 		_cooldownSlots.clear();
 		_list$4.length = 0;
 		_rowCount = 0;
-		ShortCut.getRoot().querySelectorAll(".container").forEach((el) => {
+		_tabLists[0] = _tabLists[1] = null;
+		_rotations[0] = _rotations[1] = 0;
+		_serverHasTabs = false;
+		_cooldownEnds.clear();
+		_globalCooldownEnd = 0;
+		const root = ShortCut.getRoot();
+		root.querySelector("#ShortCut")?.classList.remove("tabs");
+		root.querySelector(".btn-bar")?.classList.remove("active");
+		root.querySelectorAll(".container").forEach((el) => {
 			el.innerHTML = "";
 		});
 	};
@@ -277611,10 +278209,9 @@ var init_ShortCut = __esmMin((() => {
 				clickElement(parseInt(key.cmd.match(/\d+$/).toString(), 10));
 				break;
 			case "EXTEND":
-				_preferences$28.size = (_preferences$28.size + 1) % (getRowCount() + 1);
-				_preferences$28.save();
-				this._host.style.height = `${_preferences$28.size * 34}px`;
-				ShortCut.onSizeChange(_preferences$28.size);
+				setRows$2((_preferences$28.size + 1) % (getRowCount() + 1));
+				break;
+			case "ROTATE": ShortCut.rotate();
 		}
 	};
 	ShortCut.useSkill = function useSkill(id, level) {
@@ -277628,27 +278225,60 @@ var init_ShortCut = __esmMin((() => {
 	*
 	* @param {Array} shortcut list
 	*/
-	ShortCut.setList = function setList(list) {
-		let skill;
-		let needGuildSkills = false;
-		ShortCut.getRoot().querySelectorAll(".container").forEach((el) => {
-			el.innerHTML = "";
-		});
-		_list$4.length = list.length;
-		const rows = Math.floor(list.length / 9);
-		_rowCount = rows > 0 ? Math.min(4, rows) : getDefaultRowCount();
-		for (let i = 0, count = list.length; i < count; ++i) if (list[i].isSkill) {
-			skill = ShortCut.getSkillById(list[i].ID);
-			if (getSkillOwner(list[i].ID) === Guild_default) needGuildSkills = true;
-			if (skill && skill.level) ShortCut.addElement(i, true, list[i].ID, list[i].count || skill.level);
-			else {
-				if (!_list$4[i]) _list$4[i] = {};
-				_list$4[i].isSkill = true;
-				_list$4[i].ID = list[i].ID;
-				_list$4[i].count = list[i].count;
-			}
-		} else ShortCut.addElement(i, list[i].isSkill, list[i].ID, list[i].count);
-		if (needGuildSkills) ShortCut.onRequestGuildSkills();
+	ShortCut.setList = function setList(list, tab = 0, rotate = 0, tabbed = false) {
+		if (tabbed) {
+			_serverHasTabs = true;
+			const root = ShortCut.getRoot();
+			root.querySelector("#ShortCut")?.classList.toggle("tabs", true);
+			root.querySelector(".btn-bar")?.classList.toggle("active", getTab() === 1);
+		}
+		_tabLists[tab] = list.map(copySlot);
+		_rotations[tab] = ((rotate | 0) % 4 + 4) % 4;
+		if (tab === getTab()) drawList(rotateList(_tabLists[tab], _rotations[tab]));
+	};
+	/**
+	* @param {number} index shown
+	* @return {number} the server's index for that slot of the bar shown
+	*/
+	ShortCut.toServerIndex = function toServerIndex(index) {
+		return storedIndex(index, _rotations[getTab()], _list$4.length);
+	};
+	/**
+	* Shift the rows of the bar shown by one: the second row comes first. The
+	* official client does it on Ctrl+F12 (hotkey_v2.lub MSI_HK_SHORTCUTWND_ROTATE)
+	* and keeps the shift on the server.
+	*/
+	ShortCut.rotate = function rotate() {
+		if (_list$4.length < 36 || PacketVerManager_default.value < 20140129) return;
+		const tab = getTab();
+		saveShown();
+		_rotations[tab] = (_rotations[tab] + 1) % 4;
+		redraw(tab);
+		ShortCut.onRotate(tab, _rotations[tab]);
+	};
+	/**
+	* Hook: tell the server a bar's row shift (set by MapEngine/Skill)
+	*
+	* @param {number} tab
+	* @param {number} rotate
+	*/
+	ShortCut.onRotate = function onRotate() {};
+	ShortCut.hasTabs = hasTabs;
+	ShortCut.getTab = getTab;
+	/**
+	* Show the other hotkey bar. The official client (UIShortCutWnd SendMsg 6,
+	* id 0x225) keeps the choice as a client option and redraws every slot from
+	* that bar's list.
+	*
+	* @param {number} tab 0 or 1
+	*/
+	ShortCut.setTab = function setTab(tab) {
+		if (!hasTabs() || tab === getTab()) return;
+		saveShown();
+		_preferences$28.tab = tab;
+		_preferences$28.save();
+		ShortCut.getRoot().querySelector(".btn-bar")?.classList.toggle("active", tab === 1);
+		redraw(tab);
 	};
 	/**
 	* Hook: ask the server for the guild skill list (set by MapEngine/Guild)
@@ -277671,7 +278301,7 @@ var init_ShortCut = __esmMin((() => {
 				if (_list$4[i].isSkill && SkillInfo[_list$4[i].ID]) name = SkillInfo[_list$4[i].ID].SkillName;
 				else if (_list$4[i].ID) {
 					const item = InventoryController.getItemById(_list$4[i].ID);
-					if (item) name = DB.getItemName(item);
+					if (item) name = itemTooltipName(item, isEquipment(item) ? 1 : item.count);
 				}
 				if (name) {
 					const tooltipText = hotkey ? `[ ${hotkey} ] ${name}` : name;
@@ -277731,6 +278361,7 @@ var init_ShortCut = __esmMin((() => {
 		const ui = ShortCut.getRoot().querySelector(`.container[data-index="${index}"]`);
 		if (!ui) return;
 		ui.innerHTML = "";
+		resetSlotTooltip(ui, index);
 		if (!_list$4[index]) _list$4[index] = {};
 		_list$4[index].isSkill = isSkill;
 		_list$4[index].ID = ID;
@@ -277747,10 +278378,10 @@ var init_ShortCut = __esmMin((() => {
 			if (!item) return;
 			const it = DB.getItemInfo(ID);
 			file = item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName;
-			name = DB.getItemName(item);
-			if (item.type === ItemType_default.WEAPON || item.type === ItemType_default.ARMOR || item.type === ItemType_default.SHADOWGEAR) count = 1;
+			if (isEquipment(item)) count = 1;
 			else count = item.count;
 			if (!count) return;
+			name = itemTooltipName(item, count);
 		}
 		const hotkey = getHotKeyString(index);
 		const tooltipText = hotkey ? `[ ${hotkey} ] ${name}` : name;
@@ -277767,6 +278398,7 @@ var init_ShortCut = __esmMin((() => {
 	* @param {number} delay in ms
 	*/
 	ShortCut.setGlobalSkillDelay = function setGlobalSkillDelay(delay) {
+		_globalCooldownEnd = Math.max(_globalCooldownEnd, Renderer.tick + delay);
 		SessionStorage_default.setGlobalSkillDelay(delay);
 		_list$4.forEach((element, index) => {
 			if (element.isSkill) setDelayOnIndex(index, delay);
@@ -277780,6 +278412,7 @@ var init_ShortCut = __esmMin((() => {
 	* @param {number} delay in ms
 	*/
 	ShortCut.setSkillDelay = function setSkillDelay(ID, delay) {
+		_cooldownEnds.set(ID, Math.max(_cooldownEnds.get(ID) || 0, Renderer.tick + delay));
 		SessionStorage_default.setSkillDelay(ID, delay);
 		_list$4.forEach((element, index) => {
 			if (element.isSkill && element.ID == ID) setDelayOnIndex(index, delay);
@@ -277797,6 +278430,46 @@ var init_ShortCut = __esmMin((() => {
 		return SessionStorage_default.isRequestReady(skillId, now);
 	};
 	/**
+	* Empty a single shortcut slot and tell the server
+	*
+	* @param {number} index of the slot
+	*/
+	ShortCut.removeAt = function removeAt(index) {
+		if (!_list$4[index]) return;
+		const container = ShortCut.getRoot().querySelector(`.container[data-index="${index}"]`);
+		if (container) {
+			container.innerHTML = "";
+			resetSlotTooltip(container, index);
+		}
+		_list$4[index].isSkill = 0;
+		_list$4[index].ID = 0;
+		_list$4[index].count = 0;
+		ShortCut.onChange(index, 0, 0, 0);
+	};
+	/**
+	* Whether an inventory item may go in a hotbar slot. The official client
+	* (UIShortCutWnd drop handler) takes consumables, ammunition and gear that can
+	* be worn, and refuses the rest without a message: etc items, cards, cash shop
+	* boxes, gear with no equip slot such as pet eggs, and any other kind.
+	*
+	* @param {object} item inventory item
+	* @return {boolean}
+	*/
+	ShortCut.canHoldItem = function canHoldItem(item) {
+		switch (item.type) {
+			case ItemType_default.HEALING:
+			case ItemType_default.UNKNOWN:
+			case ItemType_default.USABLE:
+			case ItemType_default.DELAYCONSUME:
+			case ItemType_default.AMMO: return true;
+			case ItemType_default.ARMOR:
+			case ItemType_default.WEAPON:
+			case ItemType_default.PETARMOR:
+			case ItemType_default.SHADOWGEAR: return !!item.location;
+		}
+		return false;
+	};
+	/**
 	* Remove an element from shortcut
 	*
 	* @param {boolean} is a skill ?
@@ -277806,15 +278479,7 @@ var init_ShortCut = __esmMin((() => {
 	*/
 	ShortCut.removeElement = function removeElement(isSkill, ID, row, amount) {
 		if (!ID) return;
-		const root = ShortCut.getRoot();
-		for (let i = row * 9, count = Math.min(_list$4.length, row * 9 + 9); i < count; ++i) if (_list$4[i] && _list$4[i].isSkill == isSkill && _list$4[i].ID === ID && (!isSkill || _list$4[i].count == amount)) {
-			const container = root.querySelector(`.container[data-index="${i}"]`);
-			if (container) container.innerHTML = "";
-			_list$4[i].isSkill = 0;
-			_list$4[i].ID = 0;
-			_list$4[i].count = 0;
-			ShortCut.onChange(i, 0, 0, 0);
-		}
+		for (let i = row * 9, count = Math.min(_list$4.length, row * 9 + 9); i < count; ++i) if (_list$4[i] && _list$4[i].isSkill == isSkill && _list$4[i].ID === ID && (!isSkill || _list$4[i].count == amount)) ShortCut.removeAt(i);
 	};
 	Guild_default.onUpdateSkill = (id, level) => {
 		ShortCut.setElement(true, id, level);
@@ -382382,15 +383047,22 @@ function getIndexFromButtons(btn, set) {
 function prepare() {
 	if (!this.__loaded) {
 		const oldonChange = ShortCut_default.onChange;
-		ShortCut_default.onChange = function(index, isSkill, ID, count) {
-			oldonChange.call(ShortCut_default, index, isSkill, ID, count);
+		ShortCut_default.onChange = function(index, isSkill, ID, count, ...rest) {
+			oldonChange.call(ShortCut_default, index, isSkill, ID, count, ...rest);
 			JoystickUIRenderer_default.updateByIndex(index);
 		};
-		const oldSetList = ShortCut_default.setList;
-		ShortCut_default.setList = function(list) {
-			oldSetList.call(ShortCut_default, list);
-			JoystickUIRenderer_default.sync();
-		};
+		for (const method of [
+			"setList",
+			"setTab",
+			"rotate"
+		]) {
+			const orig = ShortCut_default[method];
+			if (typeof orig === "function") ShortCut_default[method] = function(...args) {
+				const res = orig.apply(ShortCut_default, args);
+				JoystickUIRenderer_default.sync();
+				return res;
+			};
+		}
 		const oldSetElement = ShortCut_default.setElement;
 		ShortCut_default.setElement = function(isSkill, ID, count) {
 			oldSetElement.call(ShortCut_default, isSkill, ID, count);
@@ -384491,7 +385163,6 @@ var JoystickInteractionService_default;
 var init_JoystickInteractionService = __esmMin((() => {
 	init_ShortCut();
 	init_Inventory();
-	init_ItemType();
 	init_JoystickCharacterControl();
 	init_JoystickTargetService();
 	init_JoystickMouseCursorAdapter();
@@ -384536,7 +385207,7 @@ var init_JoystickInteractionService = __esmMin((() => {
 			if (!isSkill) {
 				const item = InventoryController.getItemByIndex(index);
 				if (item) {
-					if (item.type === ItemType_default.UNKNOWN || item.type === ItemType_default.ETC || item.type === ItemType_default.CARD || item.type === ItemType_default.PETEGG || item.type === ItemType_default.PETARMOR) return false;
+					if (!ShortCut_default.canHoldItem(item)) return false;
 					itemData = {
 						isSkill: false,
 						ID: item.ITID,
@@ -453527,6 +454198,7 @@ function resetUI() {
 		box.innerHTML = "";
 	});
 	const zenySend = root.querySelector(".zeny.send");
+	_lastValidZeny = "0";
 	if (zenySend) {
 		zenySend.value = "0";
 		zenySend.classList.remove("disabled");
@@ -453543,6 +454215,40 @@ function resetUI() {
 */
 function prettifyZeny$2(value) {
 	return Number(value).toLocaleString("en-US");
+}
+/**
+* The official zeny box (UIExchangeWnd vfunc19) takes digits only (msgstringtable 602),
+* caps the amount at 1,000,000,000 (msgstringtable 2467) and shows it with commas.
+*
+* @param {HTMLInputElement} input
+*/
+function onZenyInput(input) {
+	if (/[^\d,]/.test(input.value)) {
+		UIManager.showMessageBox(DB.getMessage(602, "Only the numbers (0~9) are available."), "ok");
+		input.value = _lastValidZeny;
+		if (_lastValidZeny === "0") input.setSelectionRange?.(0, input.value.length);
+		return;
+	}
+	let zeny = parseZeny(input.value);
+	if (zeny > 1e9) {
+		UIManager.showMessageBox(DB.getMessage(2467, "You entered more than 1 Billion Zeny, the price will be set to 1 Billion Zeny."), "ok");
+		zeny = 1e9;
+	}
+	const caret = input.selectionStart ?? input.value.length;
+	const digitsBefore = input.value.slice(0, caret).replace(/\D/g, "").length;
+	input.value = prettifyZeny$2(zeny);
+	_lastValidZeny = input.value;
+	let position = 0;
+	for (let seen = 0; position < input.value.length && seen < digitsBefore; position++) if (/\d/.test(input.value[position])) seen++;
+	if (zeny === 0) input.setSelectionRange?.(0, input.value.length);
+	else input.setSelectionRange?.(position, position);
+}
+/**
+* @param {string} text - the zeny box, with or without commas
+* @return {number}
+*/
+function parseZeny(text) {
+	return parseInt(String(text).replace(/\D/g, ""), 10) || 0;
 }
 /**
 * Request to add an item to the trade UI
@@ -453574,7 +454280,13 @@ function onCancel() {
 */
 function onConclude() {
 	const zenySend = Trade.getRoot().querySelector(".zeny.send");
-	let zeny = parseInt(zenySend ? zenySend.value : "0", 10) || 0;
+	const raw = zenySend ? zenySend.value : "0";
+	if (/[^\d,]/.test(raw)) {
+		UIManager.showMessageBox(DB.getMessage(602, "Only the numbers (0~9) are available."), "ok");
+		if (zenySend) zenySend.value = _lastValidZeny;
+		return;
+	}
+	let zeny = parseZeny(raw);
 	zeny = Math.min(Math.max(0, zeny), SessionStorage_default.zeny);
 	onRequestAddItem(0, zeny);
 	Trade.onConclude();
@@ -453659,14 +454371,14 @@ function onItemInfo$12(event, itemEl) {
 		event.preventDefault();
 		return;
 	}
-	if (ItemInfo_default.uid === item.ITID) ItemInfo_default.remove();
-	ItemInfo_default.append();
-	ItemInfo_default.uid = item.ITID;
-	ItemInfo_default.setItem(item);
+	if (ItemInfo.uid === item.ITID) ItemInfo.remove();
+	ItemInfo.append();
+	ItemInfo.uid = item.ITID;
+	ItemInfo.setItem(item);
 	event.stopImmediatePropagation();
 	event.preventDefault();
 }
-var Trade, _tmpCount, _send, _recv, Trade_default;
+var Trade, _tmpCount, _send, _recv, _lastValidZeny, Trade_default;
 var init_Trade$1 = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -453739,9 +454451,12 @@ var init_Trade$1 = __esmMin((() => {
 			e.stopImmediatePropagation();
 		});
 		const zenyInput = root.querySelector(".zeny.send");
-		if (zenyInput) zenyInput.addEventListener("mousedown", function() {
-			this.select();
-		});
+		if (zenyInput) {
+			zenyInput.addEventListener("mousedown", function() {
+				this.select();
+			});
+			zenyInput.addEventListener("input", () => onZenyInput(zenyInput));
+		}
 		root.querySelectorAll(".box").forEach((box) => {
 			box.addEventListener("mouseover", (e) => {
 				const itemEl = e.target.closest(".item");
@@ -453843,6 +454558,7 @@ var init_Trade$1 = __esmMin((() => {
 			if (icon && icon.closest(".box.recv")) icon.style.backgroundImage = `url(${data})`;
 		});
 	};
+	_lastValidZeny = "0";
 	Trade.inventoryTransferPriority = InventoryItemTransferPriority.TRADE;
 	Trade.receiveInventoryItemStack = function receiveInventoryItemStack(item) {
 		const sendBox = Trade.getRoot().querySelector(".box.send");
@@ -464265,7 +464981,7 @@ function onDrop$7(event, index) {
 function change(isSkill, id, count, index) {
 	setEntry(_entries$1, isSkill, id, count, index, usesLevel).forEach((slot) => {
 		const entry = _entries$1[slot];
-		ShortCut_default.onChange(36 + slot, entry.isSkill, entry.ID, entry.count);
+		ShortCut_default.onChange(36 + slot, entry.isSkill, entry.ID, entry.count, 0);
 		if (!entry.ID) setDelay(slot, 0);
 	});
 	QuickSlot.refresh();
@@ -464341,13 +465057,13 @@ function showInfo(index) {
 		}
 		return;
 	}
-	if (ItemInfo_default.uid === entry.ID) {
-		ItemInfo_default.remove();
+	if (ItemInfo.uid === entry.ID) {
+		ItemInfo.remove();
 		return;
 	}
-	ItemInfo_default.append();
-	ItemInfo_default.uid = entry.ID;
-	ItemInfo_default.setItem(identifiedItem(InventoryController.list, entry.ID));
+	ItemInfo.append();
+	ItemInfo.uid = entry.ID;
+	ItemInfo.setItem(identifiedItem(InventoryController.list, entry.ID));
 }
 /**
 * On hover: "Name Use Lv 5 (Sp : 25)" or "Name : 3 ea", 17px above
@@ -466900,13 +467616,13 @@ function onItemInfo$11(event) {
 	const index = parseInt(this.parentNode.getAttribute("data-index"), 10);
 	const item = _input$1[index];
 	if (!item) return;
-	if (ItemInfo_default.uid === item.ITID) {
-		ItemInfo_default.remove();
+	if (ItemInfo.uid === item.ITID) {
+		ItemInfo.remove();
 		return;
 	}
-	ItemInfo_default.append();
-	ItemInfo_default.uid = item.ITID;
-	ItemInfo_default.setItem(item);
+	ItemInfo.append();
+	ItemInfo.uid = item.ITID;
+	ItemInfo.setItem(item);
 }
 function onItemSelected$1() {
 	if (_type$2 === Vending.Type.BUY || _type$2 === Vending.Type.VENDING_STORE) return;
@@ -467443,13 +468159,13 @@ function onItemInfo$10(event, itemEl) {
 	const index = parseInt(itemEl.getAttribute("data-index"), 10);
 	const item = VendingShop.getItemByIndex(index);
 	if (!item) return;
-	if (ItemInfo_default.uid === item.ITID) {
-		ItemInfo_default.remove();
+	if (ItemInfo.uid === item.ITID) {
+		ItemInfo.remove();
 		return;
 	}
-	ItemInfo_default.append();
-	ItemInfo_default.uid = item.ITID;
-	ItemInfo_default.setItem(item);
+	ItemInfo.append();
+	ItemInfo.uid = item.ITID;
+	ItemInfo.setItem(item);
 }
 /**
 * Ask to use an item
@@ -467868,13 +468584,13 @@ function onItemInfo$9(event) {
 	const index = parseInt(this.getAttribute("data-id"), 10);
 	const item = VendingReport.getItemByIndex(index);
 	if (!item) return;
-	if (ItemInfo_default.uid === item.ITID) {
-		ItemInfo_default.remove();
+	if (ItemInfo.uid === item.ITID) {
+		ItemInfo.remove();
 		return;
 	}
-	ItemInfo_default.append();
-	ItemInfo_default.uid = item.ITID;
-	ItemInfo_default.setItem(item);
+	ItemInfo.append();
+	ItemInfo.uid = item.ITID;
+	ItemInfo.setItem(item);
 }
 /**
 * Format a Unix timestamp (seconds) into MM/DD - HH:mm:sec
@@ -467982,7 +468698,7 @@ var init_VendingReport = __esmMin((() => {
 	*/
 	VendingReport.onRemove = function OnRemove() {
 		VendingReport.reset();
-		ItemInfo_default.remove();
+		ItemInfo.remove();
 		_preferences$17.y = parseInt(this._host.style.top, 10) || 0;
 		_preferences$17.x = parseInt(this._host.style.left, 10) || 0;
 		_preferences$17.save();
@@ -469405,16 +470121,16 @@ function onItemInfo$8(event) {
 	const index = parseInt(this.getAttribute("data-index"), 10);
 	const item = CashShop.getItemByIndex(index);
 	if (!item) return false;
-	if (ItemInfo_default.uid === item.itemId) {
-		ItemInfo_default.remove();
+	if (ItemInfo.uid === item.itemId) {
+		ItemInfo.remove();
 		return false;
 	}
 	const it = DB.getItemInfo(item.itemId);
 	it.ITID = item.itemId;
 	it.IsIdentified = true;
-	ItemInfo_default.append();
-	ItemInfo_default.uid = it.ITID;
-	ItemInfo_default.setItem(it);
+	ItemInfo.append();
+	ItemInfo.uid = it.ITID;
+	ItemInfo.setItem(it);
 	return false;
 }
 /**
@@ -470277,14 +470993,14 @@ function onItemInfo$7(element) {
 */
 function showItemPreview(item) {
 	if (ItemCompare_default.ui) ItemCompare_default.remove();
-	if (ItemInfo_default.uid === item.ITID) {
-		ItemInfo_default.remove();
+	if (ItemInfo.uid === item.ITID) {
+		ItemInfo.remove();
 		if (ItemCompare_default.ui) ItemCompare_default.remove();
 		return;
 	}
-	ItemInfo_default.append();
-	ItemInfo_default.uid = item.ITID;
-	ItemInfo_default.setItem(item);
+	ItemInfo.append();
+	ItemInfo.uid = item.ITID;
+	ItemInfo.setItem(item);
 	const compareItem = EquipmentController.isInEquipList(item.location);
 	if (compareItem && InventoryController.itemcomp) {
 		ItemCompare_default.prepare();
@@ -470879,14 +471595,14 @@ function onItemInfo$6(event) {
 	const item = InventoryController.getItemByIndex(idx);
 	if (!item) return;
 	if (ItemCompare_default.ui) ItemCompare_default.remove();
-	if (ItemInfo_default.uid === item.ITID) {
-		ItemInfo_default.remove();
+	if (ItemInfo.uid === item.ITID) {
+		ItemInfo.remove();
 		if (ItemCompare_default.ui) ItemCompare_default.remove();
 		return;
 	}
-	ItemInfo_default.append();
-	ItemInfo_default.uid = item.ITID;
-	ItemInfo_default.setItem(item);
+	ItemInfo.append();
+	ItemInfo.uid = item.ITID;
+	ItemInfo.setItem(item);
 	const compareItem = EquipmentController.isInEquipList(item.location);
 	if (compareItem && InventoryController.itemcomp) {
 		ItemCompare_default.prepare();
@@ -471454,14 +472170,14 @@ function onItemInfo$5(event) {
 	const item = InventoryController.getItemByIndex(idx);
 	if (!item) return;
 	if (ItemCompare_default.ui) ItemCompare_default.remove();
-	if (ItemInfo_default.uid === item.ITID) {
-		ItemInfo_default.remove();
+	if (ItemInfo.uid === item.ITID) {
+		ItemInfo.remove();
 		if (ItemCompare_default.ui) ItemCompare_default.remove();
 		return;
 	}
-	ItemInfo_default.append();
-	ItemInfo_default.uid = item.ITID;
-	ItemInfo_default.setItem(item);
+	ItemInfo.append();
+	ItemInfo.uid = item.ITID;
+	ItemInfo.setItem(item);
 	const compareItem = EquipmentController.isInEquipList(item.location);
 	if (compareItem && InventoryController.itemcomp) {
 		ItemCompare_default.prepare();
@@ -471986,13 +472702,13 @@ var init_SelectPackageItemBox = __esmMin((() => {
 	SelectPackageItemBox.showInfo = function showInfo(entry) {
 		if (!entry) return;
 		const item = toItem(entry);
-		if (ItemInfo_default.uid === item.ITID) {
-			ItemInfo_default.remove();
+		if (ItemInfo.uid === item.ITID) {
+			ItemInfo.remove();
 			return;
 		}
-		ItemInfo_default.append();
-		ItemInfo_default.uid = item.ITID;
-		ItemInfo_default.setItem(item);
+		ItemInfo.append();
+		ItemInfo.uid = item.ITID;
+		ItemInfo.setItem(item);
 	};
 	/**
 	* OK: ask, then send the chosen set
@@ -477319,11 +478035,11 @@ function createPlayerViewEquip({ name, cssText, hasTabs, costumeRows, costumeTab
 				const index = parseInt(itemEl.getAttribute("data-index"), 10);
 				const item = _list[index];
 				if (item) {
-					if (ItemInfo_default.uid === item.ITID) ItemInfo_default.remove();
+					if (ItemInfo.uid === item.ITID) ItemInfo.remove();
 					else {
-						ItemInfo_default.append();
-						ItemInfo_default.uid = item.ITID;
-						ItemInfo_default.setItem(item);
+						ItemInfo.append();
+						ItemInfo.uid = item.ITID;
+						ItemInfo.setItem(item);
 					}
 				}
 				e.stopImmediatePropagation();
@@ -478486,13 +479202,13 @@ function onItemInfo$4(event) {
 	if (!item) return;
 	item.ITID = ITID;
 	item.IsIdentified = 1;
-	if (ItemInfo_default.uid === item.ITID) {
-		ItemInfo_default.remove();
+	if (ItemInfo.uid === item.ITID) {
+		ItemInfo.remove();
 		return;
 	}
-	ItemInfo_default.append();
-	ItemInfo_default.uid = item.ITID;
-	ItemInfo_default.setItem(item);
+	ItemInfo.append();
+	ItemInfo.uid = item.ITID;
+	ItemInfo.setItem(item);
 }
 /**
 * Handle the result of a pet evolution request
@@ -478944,7 +479660,7 @@ function NPCEngine$2() {
 	Network.hookPacket(PACKET.ZC.CHANGESTATE_PET, onPetInformationUpdate);
 	Network.hookPacket(PACKET.ZC.PET_ACT, onPetAction);
 }
-var _selectedEgg, _nameRequestTick, NAME_REQUEST_DELAY;
+var _selectedEgg, _nameRequestTick, NAME_REQUEST_DELAY, _renamePrompt$1;
 var init_Pet = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -479006,15 +479722,21 @@ var init_Pet = __esmMin((() => {
 		pkt.cSub = 4;
 		Network.sendPacket(pkt);
 	};
+	/** @var {GUIComponent|null} the rename question, while it is open */
+	_renamePrompt$1 = null;
 	/**
 	* Rename QPet
 	*
 	* @param {string} new pet name
 	*/
 	PetInformations_default.reqNameEdit = function reqNameEdit(name) {
-		const pkt = new PACKET.CZ.RENAME_PET();
-		pkt.szName = name;
-		Network.sendPacket(pkt);
+		if (_renamePrompt$1?._host?.isConnected) return;
+		const text = DB.getMessage(2931, "Pet name will be changed to ^0000ff%s^000000, do you want to continue?").replace("%s", () => name);
+		_renamePrompt$1 = UIManager.showPromptBox(text, "ok", "cancel", () => {
+			const pkt = new PACKET.CZ.RENAME_PET();
+			pkt.szName = name;
+			Network.sendPacket(pkt);
+		});
 	};
 	/**
 	* Request a pet evolution
@@ -489870,7 +490592,7 @@ var init_ItemObtain = __esmMin((() => {
 		const resource = item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName;
 		this.placeOnTop();
 		const content = root.querySelector(".content");
-		if (content) content.innerHTML = `<img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" class="item-${item.ITID}" width="24" height="24" /> ` + _sanitizeHtml$5(`${display} ${DB.getMessage(696).replace("%d", item.count || 1)}`);
+		if (content) content.innerHTML = `<img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" class="item-${item.ITID}" width="24" height="24" /> ` + _sanitizeHtml$5(DB.getMessage(153, "You got %s (%d).").replace("%d", item.count || 1).replace("%s", () => display));
 		const el = root.querySelector("#ItemObtain");
 		this._host.style.left = `${Renderer.width - (el ? el.offsetWidth : 0) >> 1}px`;
 		Client.loadFile(DB.INTERFACE_PATH + "item/" + resource + ".bmp", (url) => {
@@ -490339,10 +491061,10 @@ function onItemInfo$3(event) {
 	event.stopImmediatePropagation();
 	const i = getItemIndexById$1(parseInt(this.getAttribute("data-index"), 10));
 	if (i === -1) return false;
-	if (ItemInfo_default.uid === ConvertItems.material[i].ITID) ItemInfo_default.remove();
-	ItemInfo_default.append();
-	ItemInfo_default.uid = ConvertItems.material[i].ITID;
-	ItemInfo_default.setItem(ConvertItems.material[i]);
+	if (ItemInfo.uid === ConvertItems.material[i].ITID) ItemInfo.remove();
+	ItemInfo.append();
+	ItemInfo.uid = ConvertItems.material[i].ITID;
+	ItemInfo.setItem(ConvertItems.material[i]);
 	return false;
 }
 /**
@@ -490720,10 +491442,10 @@ function onItemInfo$2(event) {
 	event.stopImmediatePropagation();
 	const i = getItemIndexById(parseInt(this.getAttribute("data-index"), 10));
 	if (i === -1) return false;
-	if (ItemInfo_default.uid === ItemListWindowSelection.list[i].ITID) ItemInfo_default.remove();
-	ItemInfo_default.append();
-	ItemInfo_default.uid = ItemListWindowSelection.list[i].ITID;
-	ItemInfo_default.setItem(ItemListWindowSelection.list[i]);
+	if (ItemInfo.uid === ItemListWindowSelection.list[i].ITID) ItemInfo.remove();
+	ItemInfo.append();
+	ItemInfo.uid = ItemListWindowSelection.list[i].ITID;
+	ItemInfo.setItem(ItemListWindowSelection.list[i]);
 	return false;
 }
 /**
@@ -492633,13 +493355,13 @@ function onItemInfo$1(event) {
 	event.stopImmediatePropagation();
 	const item = _preferences$5.item_add_email;
 	if (!item) return;
-	if (ItemInfo_default.uid === item.ITID) {
-		ItemInfo_default.remove();
+	if (ItemInfo.uid === item.ITID) {
+		ItemInfo.remove();
 		return;
 	}
-	ItemInfo_default.append();
-	ItemInfo_default.uid = item.ITID;
-	ItemInfo_default.setItem(item);
+	ItemInfo.append();
+	ItemInfo.uid = item.ITID;
+	ItemInfo.setItem(item);
 }
 function replyMail(event) {
 	const root = _root$2();
@@ -494234,9 +494956,10 @@ function onSkillMessage(pkt) {
 * @param {object} pkt - PACKET_ZC_SHORTCUT_KEY_LIST_V2
 */
 function onShortCutList(pkt) {
-	if (pkt.tab && pkt.tab > 0) return;
-	ShortCut_default.setList(pkt.ShortCutKey);
-	QuickSlot_default.setList(pkt.ShortCutKey);
+	const tab = pkt.tab === 1 ? 1 : 0;
+	const tabbed = pkt instanceof PACKET.ZC.SHORTCUT_KEY_LIST_V4 || "tab" in pkt;
+	ShortCut_default.setList(pkt.ShortCutKey, tab, pkt.rotate || 0, tabbed);
+	if (tab === 0) QuickSlot_default.setList(pkt.ShortCutKey);
 }
 /**
 * Add new skill to the list
@@ -494861,14 +495584,33 @@ var init_Skill = __esmMin((() => {
 	* @param {number} ID
 	* @param {number} count / level
 	*/
-	ShortCut_default.onChange = function onChange(index, isSkill, ID, count) {
+	ShortCut_default.onChange = function onChange(index, isSkill, ID, count, tab) {
+		const hasExplicitTab = tab !== void 0;
 		let pkt;
-		if (PacketVerManager_default.value >= 20190522) pkt = new PACKET.CZ.SHORTCUT_KEY_CHANGE2();
-		else pkt = new PACKET.CZ.SHORTCUT_KEY_CHANGE1();
-		pkt.Index = index;
+		if (ShortCut_default.hasTabs()) {
+			pkt = new PACKET.CZ.SHORTCUT_KEY_CHANGE2();
+			pkt.tab = hasExplicitTab ? tab : ShortCut_default.getTab();
+		} else pkt = new PACKET.CZ.SHORTCUT_KEY_CHANGE1();
+		pkt.Index = hasExplicitTab ? index : ShortCut_default.toServerIndex(index);
 		pkt.ShortCutKey.isSkill = isSkill ? 1 : 0;
 		pkt.ShortCutKey.ID = ID;
 		pkt.ShortCutKey.count = count;
+		Network.sendPacket(pkt);
+	};
+	/**
+	* Tell the server a hotkey bar's row shift
+	*
+	* @param {number} tab
+	* @param {number} rotate
+	*/
+	ShortCut_default.onRotate = function onRotate(tab, rotate) {
+		let pkt;
+		if (ShortCut_default.hasTabs()) {
+			pkt = new PACKET.CZ.SHORTCUTKEYBAR_ROTATE2();
+			pkt.tab = tab;
+		} else if (PacketVerManager_default.value >= 20140129) pkt = new PACKET.CZ.SHORTCUTKEYBAR_ROTATE1();
+		else return;
+		pkt.rowshift = rotate;
 		Network.sendPacket(pkt);
 	};
 	Guild_default.onIncreaseSkill = SkillListMH_default.homunculus.onIncreaseSkill = SkillListMH_default.mercenary.onIncreaseSkill = onIncreaseSkill;
@@ -495300,7 +496042,7 @@ function NPCEngine() {
 	Network.hookPacket(PACKET.ZC.HOSKILLINFO_LIST, onSkillList$1);
 	Network.hookPacket(PACKET.ZC.HOSKILLINFO_UPDATE, onSkillUpdate$1);
 }
-var _homunAmotion, _lastHomunAttackTime;
+var _homunAmotion, _lastHomunAttackTime, _renamePrompt;
 var init_Homun = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -495390,15 +496132,21 @@ var init_Homun = __esmMin((() => {
 		pkt.dest[1] = y > 0 ? y : Mouse.world.y;
 		Network.sendPacket(pkt);
 	};
+	/** @var {GUIComponent|null} the rename question, while it is open */
+	_renamePrompt = null;
 	/**
 	* Rename QHomunculus
 	*
 	* @param {string} new homunculus name
 	*/
 	HomunInformations_default.reqNameEdit = function reqNameEdit(name) {
-		const pkt = new PACKET.CZ.RENAME_MER();
-		pkt.name = name;
-		Network.sendPacket(pkt);
+		if (_renamePrompt?._host?.isConnected) return;
+		const text = DB.getMessage(2977, "Are you sure you want to change your Homunculus's name to ^0000ff%s^000000?").replace("%s", () => name);
+		_renamePrompt = UIManager.showPromptBox(text, "ok", "cancel", () => {
+			const pkt = new PACKET.CZ.RENAME_MER();
+			pkt.name = name;
+			Network.sendPacket(pkt);
+		});
 	};
 }));
 // src/Engine/MapEngine/Mercenary.js
@@ -495529,7 +496277,8 @@ var init_Mercenary = __esmMin((() => {
 	* Request to delete mercenary
 	*/
 	MercenaryInformations_default.reqDeleteMercenary = function reqDeleteMercenary() {
-		UIManager.showPromptBox(DB.getMessage(356), "ok", "cancel", function() {
+		const text = DB.getMessage(1370, "^ff0000Deleting a Mercenary Soldier^000000 will also delete his growth history. Do you really want to proceed with the deletion?");
+		UIManager.showPromptBox(text, "ok", "cancel", function() {
 			const pkt = new PACKET.CZ.MER_COMMAND();
 			pkt.command = 2;
 			Network.sendPacket(pkt);
@@ -496759,13 +497508,13 @@ function onItemInfo(event) {
 		transferSellItemStack(index);
 		return false;
 	}
-	if (ItemInfo_default.uid === item.ITID) {
-		ItemInfo_default.remove();
+	if (ItemInfo.uid === item.ITID) {
+		ItemInfo.remove();
 		return false;
 	}
-	ItemInfo_default.append();
-	ItemInfo_default.uid = item.ITID;
-	ItemInfo_default.setItem(item);
+	ItemInfo.append();
+	ItemInfo.uid = item.ITID;
+	ItemInfo.setItem(item);
 	return false;
 }
 /**
@@ -497035,7 +497784,7 @@ var init_NpcStore = __esmMin((() => {
 			NpcStore.Type.SELL,
 			NpcStore.Type.MARKETSHOP
 		].includes(_type)) {
-			ItemInfo_default.remove();
+			ItemInfo.remove();
 			document.getElementById("cutin")?.remove();
 		}
 		const root = NpcStore.getRoot();
@@ -498080,14 +498829,14 @@ function loadImages$1(rows) {
 	});
 }
 function showItemInfo$1(ITID, refine, extra = {}) {
-	if (ItemInfo_default.uid === ITID) {
-		ItemInfo_default.remove();
+	if (ItemInfo.uid === ITID) {
+		ItemInfo.remove();
 		return;
 	}
-	if (ItemInfo_default.__active) ItemInfo_default.remove();
-	ItemInfo_default.append();
-	ItemInfo_default.uid = ITID;
-	ItemInfo_default.setItem({
+	if (ItemInfo.__active) ItemInfo.remove();
+	ItemInfo.append();
+	ItemInfo.uid = ITID;
+	ItemInfo.setItem({
 		ITID,
 		RefiningLevel: refine,
 		IsIdentified: true,
@@ -498397,7 +499146,7 @@ var init_ExpandedBarter = __esmMin((() => {
 	ExpandedBarter.onRemove = function onRemove() {
 		hideButtonTooltip();
 		InputBox_default.remove();
-		ItemInfo_default.remove();
+		ItemInfo.remove();
 		_cart$1 = null;
 		_onBuy$1 = null;
 		ExpandedBarter.onClose();
@@ -498414,9 +499163,9 @@ var init_ExpandedBarter = __esmMin((() => {
 				InputBox_default.remove();
 				return false;
 			}
-			if (ItemInfo_default.__active) {
-				ItemInfo_default.onKeyDown(event);
-				if (!ItemInfo_default.__active) return false;
+			if (ItemInfo.__active) {
+				ItemInfo.onKeyDown(event);
+				if (!ItemInfo.__active) return false;
 			}
 			this.remove();
 			return false;
@@ -498909,14 +499658,14 @@ function loadImages(rows) {
 	});
 }
 function showItemInfo(ITID, extra = {}) {
-	if (ItemInfo_default.uid === ITID) {
-		ItemInfo_default.remove();
+	if (ItemInfo.uid === ITID) {
+		ItemInfo.remove();
 		return;
 	}
-	if (ItemInfo_default.__active) ItemInfo_default.remove();
-	ItemInfo_default.append();
-	ItemInfo_default.uid = ITID;
-	ItemInfo_default.setItem({
+	if (ItemInfo.__active) ItemInfo.remove();
+	ItemInfo.append();
+	ItemInfo.uid = ITID;
+	ItemInfo.setItem({
 		ITID,
 		IsIdentified: true,
 		...extra
@@ -499244,7 +499993,7 @@ var init_Barter = __esmMin((() => {
 	Barter.onRemove = function onRemove() {
 		hideButtonTooltip();
 		InputBox_default.remove();
-		ItemInfo_default.remove();
+		ItemInfo.remove();
 		const root = this.getRoot();
 		["list", "cart"].forEach((side) => {
 			const win = root.querySelector(`.win.${side}`);
@@ -499274,9 +500023,9 @@ var init_Barter = __esmMin((() => {
 				InputBox_default.remove();
 				return false;
 			}
-			if (ItemInfo_default.__active) {
-				ItemInfo_default.onKeyDown(event);
-				if (!ItemInfo_default.__active) return false;
+			if (ItemInfo.__active) {
+				ItemInfo.onKeyDown(event);
+				if (!ItemInfo.__active) return false;
 			}
 			this.remove();
 			return false;
@@ -500365,6 +501114,7 @@ var init_SearchStoreInfo = __esmMin((() => {
 		const { x, entry } = this.itemAt(event);
 		if (!entry || x < 51 || x > 159) return;
 		const send = () => {
+			if (!this.state.results.includes(entry)) return;
 			this.setTarget(-1, -1, -1);
 			const pkt = new PACKET.CZ.SSILIST_ITEM_CLICK();
 			pkt.AID = entry.AID;
@@ -500386,9 +501136,9 @@ var init_SearchStoreInfo = __esmMin((() => {
 		const { x, entry } = this.itemAt(event);
 		if (!entry || !(x > 160 && x < 330 || x >= 6 && x <= 49)) return;
 		const item = resultItem(entry);
-		ItemInfo_default.append();
-		ItemInfo_default.uid = item.ITID;
-		ItemInfo_default.setItem(item);
+		ItemInfo.append();
+		ItemInfo.uid = item.ITID;
+		ItemInfo.setItem(item);
 	};
 	SearchStoreInfo_default = UIManager.addComponent(SearchStoreInfo);
 }));
@@ -502170,9 +502920,9 @@ function createShowcase(root) {
 			button.addEventListener("contextmenu", (event) => {
 				event.preventDefault();
 				event.stopImmediatePropagation();
-				ItemInfo_default.append();
-				ItemInfo_default.uid = itemId;
-				ItemInfo_default.setItem({
+				ItemInfo.append();
+				ItemInfo.uid = itemId;
+				ItemInfo.setItem({
 					ITID: itemId,
 					IsIdentified: 1,
 					count: 1
@@ -508281,13 +509031,13 @@ var init_RuneSystem$1 = __esmMin((() => {
 				ITID: itemId,
 				IsIdentified: true
 			};
-			if (ItemInfo_default.uid === itemId) {
-				ItemInfo_default.remove();
+			if (ItemInfo.uid === itemId) {
+				ItemInfo.remove();
 				return;
 			}
-			ItemInfo_default.append();
-			ItemInfo_default.uid = itemId;
-			ItemInfo_default.setItem(item);
+			ItemInfo.append();
+			ItemInfo.uid = itemId;
+			ItemInfo.setItem(item);
 		}
 	};
 	/**
@@ -519555,7 +520305,16 @@ var init_ReplayPlayer = __esmMin((() => {
 		_applyHotkeys() {
 			const slots = this._hotkeysBuffer?.allSlots || this._hotkeysBuffer?.slots || [];
 			if (slots.length === 0) return;
-			if (typeof ShortCut_default?.setList === "function") ShortCut_default.setList(slots);
+			if (typeof ShortCut_default?.setList === "function") {
+				const tab = ShortCut_default.getTab?.() ?? 0;
+				const empty = slots.map(() => ({
+					isSkill: 0,
+					ID: 0,
+					count: 0
+				}));
+				ShortCut_default.setList(empty, tab ? 0 : 1);
+				ShortCut_default.setList(slots, tab);
+			}
 			if (slots.length >= 38 && typeof QuickSlot_default?.setList === "function") QuickSlot_default.setList(slots);
 		}
 		_applyGroupAndFriends() {
