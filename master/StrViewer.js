@@ -88334,13 +88334,12 @@ var init_WebGL = __esmMin((() => {
 	};
 }));
 // src/Renderer/Effects/PostProcess.js
-var _effects, _activeEffects, _ready, _readFbo, _writeFbo, PostProcess;
+var _effects, _activeEffects, _readFbo, _writeFbo, PostProcess;
 var init_PostProcess = __esmMin((() => {
 	init_Graphics();
 	init_PerfProbe();
 	_effects = [];
 	_activeEffects = [];
-	_ready = /* @__PURE__ */ new Set();
 	_readFbo = null;
 	_writeFbo = null;
 	PostProcess = class PostProcess {
@@ -88365,24 +88364,13 @@ var init_PostProcess = __esmMin((() => {
 			return _effects.length > 0;
 		}
 		/**
-		* Run a module's init() once, until it is cleaned.
-		* @param {ShaderModule} module
-		* @param {WebGLRenderingContext} gl
-		*/
-		static setUp(module, gl) {
-			if (!_ready.has(module)) {
-				_ready.add(module);
-				module.init(gl);
-			}
-		}
-		/**
 		* Prepare the pipeline for the scene rendering.
 		* Always binds a full-resolution buffer to ensure the 3D scene is sharp.
 		* @param {WebGLRenderingContext} gl - The WebGL context.
 		*/
 		static prepare(gl) {
 			_activeEffects = _effects.filter((e) => e.isActive());
-			for (let i = 0; i < _activeEffects.length; i++) PostProcess.setUp(_activeEffects[i], gl);
+			for (let i = 0; i < _activeEffects.length; i++) if (!_activeEffects[i].program()) _activeEffects[i].init(gl);
 			this.validateBuffers(gl);
 			if (_activeEffects.length > 0) PostProcess.beforeRenderPass(gl, _writeFbo);
 			else PostProcess.beforeRenderPass(gl, null);
@@ -88454,8 +88442,9 @@ var init_PostProcess = __esmMin((() => {
 		* restart Modules when crashs
 		*/
 		static restartModules(gl) {
-			_ready.forEach((module) => module.clean(gl));
-			_ready.clear();
+			_effects.forEach((module) => {
+				if (module.program()) module.clean(gl);
+			});
 			_activeEffects = [];
 			if (_readFbo) {
 				if (gl.isTexture(_readFbo.texture)) gl.deleteTexture(_readFbo.texture);
@@ -88479,16 +88468,17 @@ var init_PostProcess = __esmMin((() => {
 			const scaledHeight = Math.floor(height * scale);
 			_readFbo = this.createFbo(gl, scaledWidth, scaledHeight, _readFbo);
 			_writeFbo = this.createFbo(gl, scaledWidth, scaledHeight, _writeFbo);
-			_ready.forEach((module) => {
-				if (module.recreateFbo) module.recreateFbo(gl, scaledWidth, scaledHeight);
+			_effects.forEach((module) => {
+				if (module.program() && module.recreateFbo) module.recreateFbo(gl, scaledWidth, scaledHeight);
 			});
 		}
 		/**
 		* Clean current registered modules
 		*/
 		static clean(gl) {
-			_ready.forEach((module) => module.clean(gl));
-			_ready.clear();
+			_effects.forEach((module) => {
+				if (module.program()) module.clean(gl);
+			});
 			_effects = [];
 			_activeEffects = [];
 			if (_readFbo) {
