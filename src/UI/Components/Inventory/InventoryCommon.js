@@ -953,8 +953,10 @@ export function createInventory(config) {
 		switch (item.type) {
 			case ItemType.HEALING:
 			case ItemType.USABLE:
-			case ItemType.CASH:
 				Component.onUseItem(item.index);
+				break;
+			case ItemType.CASH:
+				confirmOpenCashItem(item);
 				break;
 			case ItemType.CARD:
 				Component.onUseCard(item.index);
@@ -1393,6 +1395,29 @@ export function createInventory(config) {
 
 		event.stopImmediatePropagation();
 		event.preventDefault();
+	}
+
+	/**
+	 * The official client asks before opening a cash shop item (type 18), from
+	 * the inventory and from the shortcut bars alike (msgstringtable 1226: once
+	 * opened its contents can only go to the Kafra storage), and uses it on Yes.
+	 * The item may have left the inventory while the box was open, and its
+	 * index gone to another item, so Yes uses it only if it is still there.
+	 *
+	 * @param {object} item
+	 */
+	function confirmOpenCashItem(item) {
+		const text = DB.getMessage(
+			1226,
+			"Do you want to open ^990099%s^000000? Once opened, the contents cannot be moved to other locations aside from the Kafra Storage. The item effect isn't doubled, even if the same items are used more than once."
+		).replace('%s', DB.getItemName(item));
+
+		UIManager.showPromptBox(text, 'ok', 'cancel', () => {
+			const current = Component.getItemByIndex(item.index);
+			if (current && current.ITID === item.ITID) {
+				Component.onUseItem(current.index);
+			}
+		});
 	}
 
 	/**
