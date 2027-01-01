@@ -35,6 +35,8 @@ _global.SEEK_END = SEEK_END;
  */
 export default function BinaryReader(mixed, start, end) {
 	let buffer;
+	let byteOffset = 0;
+	let byteLength;
 
 	if (typeof mixed === 'string') {
 		const len = mixed.length;
@@ -45,18 +47,26 @@ export default function BinaryReader(mixed, start, end) {
 		}
 
 		buffer = uint8.buffer;
+		byteLength = len;
 	} else if (mixed instanceof ArrayBuffer) {
 		buffer = mixed;
+		byteLength = buffer.byteLength;
 	} else if (mixed instanceof Uint8Array) {
 		buffer = mixed.buffer;
+		byteOffset = mixed.byteOffset;
+		byteLength = mixed.byteLength;
 	} else {
 		throw new Error('BinaryReader() - Undefined buffer type');
 	}
 
+	const s = byteOffset + (start || 0);
+	const e = end !== undefined ? byteOffset + end : byteOffset + byteLength;
+	const length = e - s;
+
 	this.buffer = buffer;
-	this.view = new DataView(buffer, start || 0, end || buffer.byteLength);
+	this.view = new DataView(buffer, s, length);
 	this.offset = 0;
-	this.length = (end || buffer.byteLength) - (start || 0);
+	this.length = length;
 }
 
 /**
