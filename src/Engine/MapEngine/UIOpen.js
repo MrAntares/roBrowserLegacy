@@ -116,8 +116,10 @@ function onStyleChangeResult(pkt) {
 /**
  * The server answers an attendance claim (ZC_ACK_CHECK_ATTENDANCE)
  *
- * As the official client does: 0 updates the open window to the new count,
- * claimed today; 1 says the claim failed and closes it.
+ * type 0 updates the open window to the new count (claimed today).
+ * type 1 closes the window: on rAthena with feature.attendance_close enabled
+ * (default), a successful claim sends type 1 with data > 0 (the new count);
+ * a failed claim has data === 0.
  *
  * @param {object} pkt - PACKET.ZC.ACK_CHECK_ATTENDANCE
  */
@@ -134,11 +136,15 @@ function onAttendanceReply(pkt) {
 	}
 
 	if (pkt.type === 1) {
-		ChatBox.addText(
-			DB.getMessage(3472, 'You failed to check. Please try again.'),
-			ChatBox.TYPE.ERROR,
-			ChatBox.FILTER.PUBLIC_LOG
-		);
+		if (pkt.data > 0) {
+			CheckAttendance.setData(pkt.data * 10 + 1);
+		} else {
+			ChatBox.addText(
+				DB.getMessage(3472, 'You failed to check. Please try again.'),
+				ChatBox.TYPE.ERROR,
+				ChatBox.FILTER.PUBLIC_LOG
+			);
+		}
 		if (shown) {
 			CheckAttendance.onClose();
 		}

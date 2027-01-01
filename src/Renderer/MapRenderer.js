@@ -236,7 +236,7 @@ class MapRenderer {
 					return;
 				}
 
-				MapRenderer.free();
+				MapRenderer.free(true);
 				Renderer.remove();
 				faded = true;
 				waiting.splice(0).forEach(fn => fn());
@@ -283,8 +283,10 @@ class MapRenderer {
 
 	/**
 	 * Clean up data
+	 *
+	 * @param {boolean} [keepPostProcess=false] - keep post-processing buffers/passes across map-to-map warps
 	 */
-	static free() {
+	static free(keepPostProcess = false) {
 		const gl = Renderer.getContext();
 
 		EntityManager.free();
@@ -305,9 +307,14 @@ class MapRenderer {
 		SoundManager.stop();
 		BGM.stop();
 
-		// Post-processing is kept for the next map (PostProcess.clean frees it).
-		// The illusion flip ends with the map, as cleaning it used to do.
-		VerticalFlip.setActive(false);
+		if (keepPostProcess) {
+			// Post-processing is kept for the next map (PostProcess.clean frees it on exit).
+			// The illusion flip ends with the map, as cleaning it used to do.
+			VerticalFlip.setActive(false);
+		} else {
+			// Release WebGL resources for post-processing effects
+			PostProcess.clean(gl);
+		}
 
 		Mouse.intersect = false;
 		Cursor.setType(Cursor.ACTION.DEFAULT);
