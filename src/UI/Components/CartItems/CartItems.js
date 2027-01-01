@@ -643,14 +643,19 @@ function onItemOver(_e) {
 		return;
 	}
 
-	let quantity = ' ea';
-	if (
-		(item.type === ItemType.WEAPON || item.type === ItemType.ARMOR) &&
-		item.Options &&
-		item.Options.filter(Option => Option.index !== 0).length > 0
-	) {
-		quantity = ' Quantity';
-	}
+	// Official UIMerchantItemWnd hover (vfunc28): "%s %d %s" with msgstringtable 588 "ea",
+	// or 2551 "%s [%d Option] : %d Quantity" with random options.
+	const count = item.count || 1;
+	const options =
+		item.type === ItemType.WEAPON || item.type === ItemType.ARMOR
+			? (item.Options || []).filter(Option => Option.index !== 0).length
+			: 0;
+	const text = options
+		? DB.getMessage(2551, '%s [%d Option] : %d Quantity')
+				.replace('%s', DB.getItemName(item, { showItemOptions: false }))
+				.replace('%d', options)
+				.replace('%d', count)
+		: `${DB.getItemName(item)} ${count} ${DB.getMessage(588, 'ea')}`;
 
 	const root = CartItems.getRoot();
 	const overlay = root.querySelector('.overlay');
@@ -663,7 +668,7 @@ function onItemOver(_e) {
 		overlay.style.display = 'block';
 		overlay.style.top = `${itemRect.top - rootRect.top}px`;
 		overlay.style.left = `${itemRect.left - rootRect.left + 35}px`;
-		overlay.textContent = `${DB.getItemName(item)}: ${item.count || 1}${quantity}`;
+		overlay.textContent = text;
 
 		if (item.IsIdentified) {
 			overlay.classList.remove('grey');

@@ -40,9 +40,18 @@ import { attachButtonTooltip } from 'UI/GUI/ButtonTooltip.js';
 import PACKETVER from 'Network/PacketVerManager.js';
 
 /**
- * Create Component
+ * Create an item information window. The game has two: the main one and the
+ * one a card slot opens (see addCard).
+ *
+ * @param {string} componentName
+ * @param {boolean} isCardWindow
+ * @return {GUIComponent}
  */
-const ItemInfo = new GUIComponent('ItemInfo', cssText);
+function createItemInfo(componentName, isCardWindow) {
+	const ItemInfo = new GUIComponent(componentName, cssText);
+
+	/** @var {boolean} the second window, opened for a card from a card slot */
+	ItemInfo.isCardWindow = isCardWindow;
 
 ItemInfo.render = () => htmlText;
 
@@ -110,11 +119,13 @@ ItemInfo.onKeyDown = function onKeyDown(event) {
 		ItemInfo.hideMoveInfoTooltip();
 
 		ItemInfo.remove();
-		if (ItemCompare.ui) {
-			ItemCompare.remove();
-		}
-		if (ItemPreview.ui) {
-			ItemPreview.remove();
+		if (!isCardWindow) {
+			if (ItemCompare.ui) {
+				ItemCompare.remove();
+			}
+			if (ItemPreview.ui) {
+				ItemPreview.remove();
+			}
 		}
 	}
 };
@@ -139,12 +150,17 @@ ItemInfo.onRemove = function onRemove() {
 	// Cleanup moveInfo tooltip & cursor
 	ItemInfo.hideMoveInfoTooltip();
 
-	// Remove existing compare UI if it's currently displayed
-	if (ItemCompare.ui) {
-		ItemCompare.remove();
-	}
-	if (ItemPreview.ui) {
-		ItemPreview.remove();
+	if (!isCardWindow) {
+		// Remove existing compare UI if it's currently displayed
+		if (ItemCompare.ui) {
+			ItemCompare.remove();
+		}
+		if (ItemPreview.ui) {
+			ItemPreview.remove();
+		}
+		if (ItemInfoCard.ui) {
+			ItemInfoCard.remove();
+		}
 	}
 };
 
@@ -169,7 +185,7 @@ ItemInfo.init = function init() {
 		});
 		closeBtn.addEventListener('click', () => {
 			this.remove();
-			if (ItemCompare.ui) {
+			if (!isCardWindow && ItemCompare.ui) {
 				ItemCompare.remove();
 			}
 		});
@@ -469,11 +485,9 @@ function addCard(cardList, itemId, index, slotCount) {
 				element.addEventListener('contextmenu', e => {
 					e.preventDefault();
 					e.stopImmediatePropagation();
-					ItemInfo.setItem({
-						ITID: itemId,
-						IsIdentified: true,
-						type: 6
-					});
+					// The official window opens the card in a window of its own
+					// (UIItemCollectionWnd vfunc32: window 0x52), keeping this item.
+					showCardInfo(itemId, ItemInfo);
 				});
 			}
 		}
@@ -935,12 +949,49 @@ ItemInfo.hideMoveInfoTooltip = function hideMoveInfoTooltip() {
 	Cursor.setType(Cursor.ACTION.DEFAULT);
 };
 
+ItemInfo.onItemPreview = onItemPreview;
+
+return UIManager.addComponent(ItemInfo);
+}
+
+const ItemInfo = createItemInfo('ItemInfo', false);
+const ItemInfoCard = createItemInfo('ItemInfoCard', true);
+
+/**
+ * Show a card in the card window, beside the window it was right-clicked in
+ * (the item window, the compare window, or the card window itself). From the
+ * compare window it goes past the item window too, so it covers neither.
+ *
+ * @param {number} itemId card id
+ * @param {GUIComponent} [from]
+ */
+export function showCardInfo(itemId, from) {
+	const opening = !ItemInfoCard.__active;
+	ItemInfoCard.append();
+	ItemInfoCard.uid = itemId;
+	ItemInfoCard.setItem({ ITID: itemId, IsIdentified: true, type: 6 });
+	if (!opening || !from || from === ItemInfoCard || !from._host) {
+		return;
+	}
+	const rects = [from._host.getBoundingClientRect()];
+	if (from !== ItemInfo && ItemInfo.__active && ItemInfo._host) {
+		rects.push(ItemInfo._host.getBoundingClientRect());
+	}
+	const right = Math.max(...rects.map(rect => rect.right));
+	const leftEdge = Math.min(...rects.map(rect => rect.left));
+	const width = ItemInfoCard._host.getBoundingClientRect().width || rects[0].width;
+	const left = right + 4 + width <= Renderer.width ? right + 4 : Math.max(0, leftEdge - 4 - width);
+	ItemInfoCard._host.style.left = `${left}px`;
+	ItemInfoCard._host.style.top = `${Math.max(0, rects[0].top)}px`;
+}
+
 /**
  * Packet Hooks to functions
  */
-Network.hookPacket(PACKET.ZC.CHANGE_ITEM_OPTION, onItemPreview);
+Network.hookPacket(PACKET.ZC.CHANGE_ITEM_OPTION, ItemInfo.onItemPreview);
 
 /**
  * Create component and export it
  */
-export default UIManager.addComponent(ItemInfo);
+export { ItemInfoCard };
+export default ItemInfo;

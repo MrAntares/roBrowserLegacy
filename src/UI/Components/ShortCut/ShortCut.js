@@ -65,6 +65,33 @@ function getRowCount() {
 let _lastServerHotkeys = null;
 
 /**
+ * @var {Array} hotkeys of each bar (the official "Switch Hotkey Bar" has two)
+ */
+const _tabLists = [null, null];
+
+/**
+ * @var {boolean} whether the current server session sent SHORTCUT_KEY_LIST_V4
+ */
+let _serverHasTabs = false;
+
+/**
+ * @var {Array} row shift of each bar (CZ_SHORTCUTKEYBAR_ROTATE): the first row
+ * shown is that row of the bar's list
+ */
+const _rotations = [0, 0];
+
+/**
+ * @var {Map<number, number>} when each skill's cooldown ends (Renderer.tick),
+ * kept for skills on a bar not shown
+ */
+const _cooldownEnds = new Map();
+
+/**
+ * @var {number} when the cooldown on every skill ends (Renderer.tick)
+ */
+let _globalCooldownEnd = 0;
+
+/**
  * Cooldown animation slots and single shared rAF handle
  */
 const _cooldownSlots = new Map();
@@ -79,6 +106,7 @@ const _preferences = Preferences.get(
 		x: 480,
 		y: 0,
 		size: 1,
+		tab: 0,
 		magnet_top: true,
 		magnet_bottom: false,
 		magnet_left: false,
@@ -109,15 +137,58 @@ ShortCut.init = function init() {
 
 	const container = root.querySelector('#ShortCut');
 
+	root.querySelectorAll('.container').forEach(el => {
+		el.style.setProperty('--col', String(parseInt(el.dataset.index, 10) % 9));
+	});
+
+	// 2025 window: + and - buttons instead of the close button and resize grip
+	for (const [selector, action] of [
+		['.btn-plus', onAddRow],
+		['.btn-minus', onRemoveRow]
+	]) {
+		const button = root.querySelector(selector);
+		if (button) {
+			button.addEventListener('mousedown', e => {
+				e.stopImmediatePropagation();
+				e.preventDefault();
+			});
+			button.addEventListener('click', action);
+		}
+	}
+
+	// 2025 "Switch Hotkey Bar" button (msgstringtable 3596), 1 / 2 art
+	const barButton = root.querySelector('.btn-bar');
+	if (barButton) {
+		barButton.addEventListener('mouseenter', onContainerMouseEnter);
+		barButton.addEventListener('mouseleave', onContainerMouseLeave);
+		barButton.addEventListener('mousedown', e => {
+			e.stopImmediatePropagation();
+			e.preventDefault();
+		});
+		barButton.addEventListener('click', () => ShortCut.setTab(_preferences.tab ? 0 : 1));
+	}
+
+	// The 2025 window, drawn with its own art, when the client data has it
+	Client.loadFile(`${DB.INTERFACE_PATH}shortcut/shortcut_frame.bmp`, url => {
+		container.classList.add('v2025');
+		ShortCut._host.style.width = '290px';
+		root.querySelectorAll('.row').forEach(row => {
+			row.style.backgroundImage = `url(${url})`;
+		});
+		setRows(_preferences.size);
+	});
+
 	// Dropping to the shortcut
 	container.addEventListener('drop', e => {
 		const target = e.target.closest('.container');
 		if (target) {
 			onDrop(e, target);
+		} else {
+			onDropOffSlot(e);
 		}
 	});
 	container.addEventListener('dragover', e => {
-		if (e.target.closest('.container')) {
+		if (e.target.closest('.container') || isHotbarSkillDrag(window._OBJ_DRAG_)) {
 			e.stopImmediatePropagation();
 			e.preventDefault();
 		}
@@ -172,8 +243,14 @@ ShortCut.init = function init() {
  * Append to body
  */
 ShortCut.onAppend = function onAppend() {
+	const root = ShortCut.getRoot();
+	root.querySelector('#ShortCut').classList.toggle('tabs', hasTabs());
+	const barButton = root.querySelector('.btn-bar');
+	barButton?.classList.toggle('active', getTab() === 1);
+	barButton?.setAttribute('data-tooltip', DB.getMessage(3596, 'Switch Hotkey Bar'));
+
 	// Set height first so position clamping uses correct dimensions
-	this._host.style.height = `${34 * _preferences.size}px`;
+	this._host.style.height = `${rowsHeight(_preferences.size)}px`;
 	ShortCut.onSizeChange(_preferences.size);
 	const rect = this._host.getBoundingClientRect();
 	this._host.style.top = `${Math.min(Math.max(0, _preferences.y), Renderer.height - rect.height)}px`;
@@ -210,7 +287,6 @@ ShortCut.onRemove = function onRemove() {
 	// Save preferences
 	_preferences.y = parseInt(this._host.style.top, 10);
 	_preferences.x = parseInt(this._host.style.left, 10);
-	_preferences.size = Math.floor(parseInt(this._host.style.height, 10) / 34);
 	_preferences.magnet_top = this.magnet.TOP;
 	_preferences.magnet_bottom = this.magnet.BOTTOM;
 	_preferences.magnet_left = this.magnet.LEFT;
@@ -232,7 +308,14 @@ ShortCut.clean = function clean() {
 
 	_list.length = 0;
 	_rowCount = 0;
+	_tabLists[0] = _tabLists[1] = null;
+	_rotations[0] = _rotations[1] = 0;
+	_serverHasTabs = false;
+	_cooldownEnds.clear();
+	_globalCooldownEnd = 0;
 	const root = ShortCut.getRoot();
+	root.querySelector('#ShortCut')?.classList.remove('tabs');
+	root.querySelector('.btn-bar')?.classList.remove('active');
 	root.querySelectorAll('.container').forEach(el => {
 		el.innerHTML = '';
 	});
@@ -250,10 +333,11 @@ ShortCut.onShortCut = function onShortCut(key) {
 			break;
 
 		case 'EXTEND':
-			_preferences.size = (_preferences.size + 1) % (getRowCount() + 1);
-			_preferences.save();
-			this._host.style.height = `${_preferences.size * 34}px`;
-			ShortCut.onSizeChange(_preferences.size);
+			setRows((_preferences.size + 1) % (getRowCount() + 1));
+			break;
+
+		case 'ROTATE':
+			ShortCut.rotate();
 			break;
 	}
 };
@@ -290,7 +374,202 @@ ShortCut.getSkillById = function getSkillById(id) {
  *
  * @param {Array} shortcut list
  */
-ShortCut.setList = function setList(list) {
+ShortCut.setList = function setList(list, tab = 0, rotate = 0, tabbed = false) {
+	if (tabbed) {
+		_serverHasTabs = true;
+		const root = ShortCut.getRoot();
+		root.querySelector('#ShortCut')?.classList.toggle('tabs', true);
+		root.querySelector('.btn-bar')?.classList.toggle('active', getTab() === 1);
+	}
+	_tabLists[tab] = list.map(copySlot);
+	_rotations[tab] = (((rotate | 0) % 4) + 4) % 4;
+	if (tab === getTab()) {
+		drawList(rotateList(_tabLists[tab], _rotations[tab]));
+	}
+};
+
+/**
+ * Slot of the bar's list shown at a slot of the window. The official client
+ * (fcn.00d83c80) adds the row shift times 9 to the first 36 slots, wrapping.
+ *
+ * @param {number} index shown
+ * @param {number} rotate row shift
+ * @param {number} length of the list
+ * @return {number} index in the list
+ */
+function storedIndex(index, rotate, length) {
+	return length >= 36 && index < 36 ? (index + rotate * 9) % 36 : index;
+}
+
+/**
+ * @param {number} index shown
+ * @return {number} the server's index for that slot of the bar shown
+ */
+ShortCut.toServerIndex = function toServerIndex(index) {
+	return storedIndex(index, _rotations[getTab()], _list.length);
+};
+
+/**
+ * @param {Array} list a bar's list
+ * @param {number} rotate row shift
+ * @return {Array} the list in the order the window shows it
+ */
+function rotateList(list, rotate) {
+	return list.map((_slot, i) => list[storedIndex(i, rotate, list.length)]);
+}
+
+/**
+ * @param {Array} shown slots in the order the window shows them
+ * @param {number} rotate row shift
+ * @return {Array} the bar's list
+ */
+function unrotateList(shown, rotate) {
+	const list = new Array(shown.length);
+	shown.forEach((slot, i) => {
+		list[storedIndex(i, rotate, shown.length)] = slot;
+	});
+	return list;
+}
+
+/**
+ * Keep what the window shows as the shown bar's list
+ */
+function saveShown() {
+	_tabLists[getTab()] = unrotateList(Array.from(_list, copySlot), _rotations[getTab()]);
+}
+
+/**
+ * Draw a bar again from its list, keeping running cooldowns
+ *
+ * @param {number} tab
+ */
+function redraw(tab) {
+	cancelCooldowns();
+	ShortCut.getRoot()
+		.querySelectorAll('.container')
+		.forEach(el => el.removeAttribute('data-tooltip'));
+	drawList(rotateList(_tabLists[tab] || emptyList(_list.length || 38), _rotations[tab]));
+	ShortCut.updateAllTooltips();
+	restoreCooldowns();
+}
+
+/**
+ * Shift the rows of the bar shown by one: the second row comes first. The
+ * official client does it on Ctrl+F12 (hotkey_v2.lub MSI_HK_SHORTCUTWND_ROTATE)
+ * and keeps the shift on the server.
+ */
+ShortCut.rotate = function rotate() {
+	// Before 20140129 the server has no row shift to keep (CZ_SHORTCUTKEYBAR_ROTATE1)
+	if (_list.length < 36 || PACKETVER.value < 20140129) {
+		return;
+	}
+	const tab = getTab();
+	saveShown();
+	_rotations[tab] = (_rotations[tab] + 1) % 4;
+	redraw(tab);
+	ShortCut.onRotate(tab, _rotations[tab]);
+};
+
+/**
+ * Hook: tell the server a bar's row shift (set by MapEngine/Skill)
+ *
+ * @param {number} tab
+ * @param {number} rotate
+ */
+ShortCut.onRotate = function onRotate(/* tab, rotate */) {};
+
+/**
+ * @return {boolean} whether the current server session keeps a second hotkey bar (0x0b20 / 0x0b21 / 0x0b22)
+ */
+function hasTabs() {
+	return _serverHasTabs;
+}
+
+ShortCut.hasTabs = hasTabs;
+
+/**
+ * @return {number} the bar shown: 0, or 1 for the second one
+ */
+function getTab() {
+	return hasTabs() && _preferences.tab ? 1 : 0;
+}
+
+ShortCut.getTab = getTab;
+
+/**
+ * Show the other hotkey bar. The official client (UIShortCutWnd SendMsg 6,
+ * id 0x225) keeps the choice as a client option and redraws every slot from
+ * that bar's list.
+ *
+ * @param {number} tab 0 or 1
+ */
+ShortCut.setTab = function setTab(tab) {
+	if (!hasTabs() || tab === getTab()) {
+		return;
+	}
+
+	saveShown();
+	_preferences.tab = tab;
+	_preferences.save();
+	ShortCut.getRoot()
+		.querySelector('.btn-bar')
+		?.classList.toggle('active', tab === 1);
+
+	redraw(tab);
+};
+
+/**
+ * @param {object} slot
+ * @return {{isSkill: number|boolean, ID: number, count: number}}
+ */
+function copySlot(slot) {
+	return { isSkill: slot?.isSkill || 0, ID: slot?.ID || 0, count: slot?.count || 0 };
+}
+
+/**
+ * @param {number} length
+ * @return {Array} empty slots
+ */
+function emptyList(length) {
+	return Array.from({ length }, () => ({ isSkill: 0, ID: 0, count: 0 }));
+}
+
+/**
+ * Stop every cooldown drawn on the bar
+ */
+function cancelCooldowns() {
+	if (_cooldownRaf) {
+		cancelAnimationFrame(_cooldownRaf);
+		_cooldownRaf = 0;
+	}
+	_cooldownSlots.clear();
+	ShortCut.getRoot()
+		.querySelectorAll('.cooldown-overlay')
+		.forEach(el => el.remove());
+}
+
+/**
+ * Draw the running cooldowns on the skills the bar now shows, from what the
+ * server said whichever bar was shown then
+ */
+function restoreCooldowns() {
+	_list.forEach((slot, index) => {
+		if (!slot?.isSkill) {
+			return;
+		}
+		const end = Math.max(_cooldownEnds.get(slot.ID) || 0, _globalCooldownEnd);
+		if (end > Renderer.tick) {
+			setDelayOnIndex(index, end - Renderer.tick);
+		}
+	});
+}
+
+/**
+ * Draw a list of hotkeys in the slots
+ *
+ * @param {Array} list
+ */
+function drawList(list) {
 	let skill;
 	let needGuildSkills = false;
 	const root = ShortCut.getRoot();
@@ -298,9 +577,11 @@ ShortCut.setList = function setList(list) {
 	root.querySelectorAll('.container').forEach(el => {
 		el.innerHTML = '';
 	});
+	_list.length = 0;
 	_list.length = list.length;
 	const rows = Math.floor(list.length / 9);
 	_rowCount = rows > 0 ? Math.min(4, rows) : getDefaultRowCount();
+	updateRowButtons(_preferences.size);
 
 	for (let i = 0, count = list.length; i < count; ++i) {
 		if (list[i].isSkill) {
@@ -329,7 +610,7 @@ ShortCut.setList = function setList(list) {
 	if (needGuildSkills) {
 		ShortCut.onRequestGuildSkills();
 	}
-};
+}
 
 /**
  * Hook: ask the server for the guild skill list (set by MapEngine/Guild)
@@ -383,7 +664,7 @@ ShortCut.updateAllTooltips = function updateAllTooltips() {
 			} else if (_list[i].ID) {
 				const item = Inventory.getItemById(_list[i].ID);
 				if (item) {
-					name = DB.getItemName(item);
+					name = itemTooltipName(item, isEquipment(item) ? 1 : item.count);
 				}
 			}
 
@@ -394,6 +675,21 @@ ShortCut.updateAllTooltips = function updateAllTooltips() {
 		}
 	}
 };
+
+/**
+ * An emptied slot's tooltip: its hotkey alone, or none
+ *
+ * @param {HTMLElement} container slot
+ * @param {number} index of the slot
+ */
+function resetSlotTooltip(container, index) {
+	const hotkey = getHotKeyString(index);
+	if (hotkey) {
+		container.setAttribute('data-tooltip', hotkey);
+	} else {
+		container.removeAttribute('data-tooltip');
+	}
+}
 
 /**
  * Get hotkey string for shortcut index
@@ -583,7 +879,7 @@ function onResize(event) {
 	let lastHeight = 0;
 
 	function resizing() {
-		let h = Math.floor((Mouse.screen.y - top) / 34 + 1);
+		let h = Math.floor((Mouse.screen.y - top) / rowHeight() + 1);
 
 		// Maximum and minimum window size
 		h = Math.min(Math.max(h, 1), getRowCount());
@@ -592,10 +888,7 @@ function onResize(event) {
 			return;
 		}
 
-		host.style.height = `${h * 34}px`;
-		_preferences.size = h;
-		_preferences.save();
-		ShortCut.onSizeChange(h);
+		setRows(h);
 		lastHeight = h;
 	}
 
@@ -616,6 +909,26 @@ function onResize(event) {
 }
 
 /**
+ * @param {object} item inventory item
+ * @return {boolean} whether the hotbar shows it with a count of 1
+ */
+function isEquipment(item) {
+	return item.type === ItemType.WEAPON || item.type === ItemType.ARMOR || item.type === ItemType.SHADOWGEAR;
+}
+
+/**
+ * Item part of a slot's tooltip. The official client (UIShortCutWnd mouse
+ * move handler, msgstringtable 184 "%s %s: %d") puts the count after the name.
+ *
+ * @param {object} item inventory item
+ * @param {number} count
+ * @return {string}
+ */
+function itemTooltipName(item, count) {
+	return `${DB.getItemName(item)}: ${count}`;
+}
+
+/**
  * Add an element to shortcut
  *
  * @param {number} index of the element
@@ -629,6 +942,9 @@ ShortCut.addElement = function addElement(index, isSkill, ID, count) {
 	const ui = root.querySelector(`.container[data-index="${index}"]`);
 	if (!ui) return;
 	ui.innerHTML = '';
+
+	// Until something is drawn here, the slot shows its hotkey alone
+	resetSlotTooltip(ui, index);
 
 	if (!_list[index]) {
 		_list[index] = {};
@@ -657,10 +973,9 @@ ShortCut.addElement = function addElement(index, isSkill, ID, count) {
 
 		const it = DB.getItemInfo(ID);
 		file = item.IsIdentified ? it.identifiedResourceName : it.unidentifiedResourceName;
-		name = DB.getItemName(item);
 
 		// If equipment, do not display count
-		if (item.type === ItemType.WEAPON || item.type === ItemType.ARMOR || item.type === ItemType.SHADOWGEAR) {
+		if (isEquipment(item)) {
 			count = 1;
 		}
 		// Get item count
@@ -672,6 +987,8 @@ ShortCut.addElement = function addElement(index, isSkill, ID, count) {
 		if (!count) {
 			return;
 		}
+
+		name = itemTooltipName(item, count);
 	}
 
 	// Get hotkey for this slot
@@ -787,6 +1104,7 @@ function setDelayOnIndex(index, delay) {
  * @param {number} delay in ms
  */
 ShortCut.setGlobalSkillDelay = function setGlobalSkillDelay(delay) {
+	_globalCooldownEnd = Math.max(_globalCooldownEnd, Renderer.tick + delay);
 	Session.setGlobalSkillDelay(delay);
 	_list.forEach((element, index) => {
 		if (element.isSkill) {
@@ -803,6 +1121,7 @@ ShortCut.setGlobalSkillDelay = function setGlobalSkillDelay(delay) {
  * @param {number} delay in ms
  */
 ShortCut.setSkillDelay = function setSkillDelay(ID, delay) {
+	_cooldownEnds.set(ID, Math.max(_cooldownEnds.get(ID) || 0, Renderer.tick + delay));
 	Session.setSkillDelay(ID, delay);
 	_list.forEach((element, index) => {
 		if (element.isSkill && element.ID == ID) {
@@ -824,6 +1143,54 @@ ShortCut.isSkillRequestReady = function isSkillRequestReady(skillId, now) {
 };
 
 /**
+ * Empty a single shortcut slot and tell the server
+ *
+ * @param {number} index of the slot
+ */
+ShortCut.removeAt = function removeAt(index) {
+	if (!_list[index]) {
+		return;
+	}
+	const container = ShortCut.getRoot().querySelector(`.container[data-index="${index}"]`);
+	if (container) {
+		container.innerHTML = '';
+		resetSlotTooltip(container, index);
+	}
+	_list[index].isSkill = 0;
+	_list[index].ID = 0;
+	_list[index].count = 0;
+
+	ShortCut.onChange(index, 0, 0, 0);
+};
+
+/**
+ * Whether an inventory item may go in a hotbar slot. The official client
+ * (UIShortCutWnd drop handler) takes consumables, ammunition and gear that can
+ * be worn, and refuses the rest without a message: etc items, cards, cash shop
+ * boxes, gear with no equip slot such as pet eggs, and any other kind.
+ *
+ * @param {object} item inventory item
+ * @return {boolean}
+ */
+ShortCut.canHoldItem = function canHoldItem(item) {
+	switch (item.type) {
+		case ItemType.HEALING:
+		case ItemType.UNKNOWN:
+		case ItemType.USABLE:
+		case ItemType.DELAYCONSUME:
+		case ItemType.AMMO:
+			return true;
+
+		case ItemType.ARMOR:
+		case ItemType.WEAPON:
+		case ItemType.PETARMOR:
+		case ItemType.SHADOWGEAR:
+			return !!item.location;
+	}
+	return false;
+};
+
+/**
  * Remove an element from shortcut
  *
  * @param {boolean} is a skill ?
@@ -837,19 +1204,9 @@ ShortCut.removeElement = function removeElement(isSkill, ID, row, amount) {
 		return;
 	}
 
-	const root = ShortCut.getRoot();
-
 	for (let i = row * 9, count = Math.min(_list.length, row * 9 + 9); i < count; ++i) {
 		if (_list[i] && _list[i].isSkill == isSkill && _list[i].ID === ID && (!isSkill || _list[i].count == amount)) {
-			const container = root.querySelector(`.container[data-index="${i}"]`);
-			if (container) {
-				container.innerHTML = '';
-			}
-			_list[i].isSkill = 0;
-			_list[i].ID = 0;
-			_list[i].count = 0;
-
-			ShortCut.onChange(i, 0, 0, 0);
+			ShortCut.removeAt(i);
 		}
 	}
 };
@@ -899,6 +1256,9 @@ function onDrop(event, target) {
 			break;
 
 		case 'Inventory':
+			if (!ShortCut.canHoldItem(element)) {
+				return;
+			}
 			ShortCut.removeElement(false, element.ITID, row);
 			ShortCut.addElement(index, false, element.ITID, 0);
 			ShortCut.onChange(index, false, element.ITID, 0);
@@ -909,6 +1269,43 @@ function onDrop(event, target) {
 			ShortCut.addElement(index, element.isSkill, element.ID, element.count);
 			ShortCut.onChange(index, element.isSkill, element.ID, element.count);
 			break;
+	}
+}
+
+/**
+ * Whether a drag payload is a skill picked up from a hotbar slot
+ *
+ * @param {object} data drag payload
+ * @return {boolean}
+ */
+function isHotbarSkillDrag(data) {
+	return !!data && data.from === 'ShortCut' && data.type === 'skill' && Number.isInteger(data.index);
+}
+
+/**
+ * Dropping on the hotbar away from any slot. The official client
+ * (UIShortCutWnd drop handler) empties the slot a skill was dragged from;
+ * an item dragged from the bar carries no slot there and stays.
+ */
+function onDropOffSlot(event) {
+	let data;
+
+	try {
+		data = JSON.parse(event.dataTransfer.getData('Text'));
+	} catch (_e) {
+		return;
+	}
+
+	if (!isHotbarSkillDrag(data)) {
+		return;
+	}
+
+	event.stopImmediatePropagation();
+	event.preventDefault();
+
+	const slot = _list[data.index];
+	if (slot && slot.isSkill && slot.ID === data.data?.ID) {
+		ShortCut.removeAt(data.index);
 	}
 }
 
@@ -943,6 +1340,7 @@ function onDragStart(event, icon) {
 			(window._OBJ_DRAG_ = {
 				type: _list[index].isSkill ? 'skill' : 'item',
 				from: 'ShortCut',
+				index,
 				data: _list[index]
 			})
 		)
@@ -1022,10 +1420,95 @@ function clickElement(index) {
  * Closing the window
  */
 function onClose() {
-	ShortCut._host.style.height = '0px';
-	_preferences.size = 0;
+	setRows(0);
+}
+
+/**
+ * Height of one row: the 2025 frame (shortcut_frame.bmp, 34px tall) is drawn
+ * every 33px, each row's top edge over the one above.
+ *
+ * @return {number} px
+ */
+function rowHeight() {
+	return is2025() ? 33 : 34;
+}
+
+/**
+ * @param {number} rows shown
+ * @return {number} window height in px; the last 2025 frame keeps its bottom edge
+ */
+function rowsHeight(rows) {
+	if (!rows) {
+		return 0;
+	}
+	return rows * rowHeight() + (is2025() ? 1 : 0);
+}
+
+/**
+ * @return {boolean} the window is drawn with the 2025 art
+ */
+function is2025() {
+	return !!ShortCut.getRoot().querySelector('#ShortCut.v2025');
+}
+
+/**
+ * Show a number of rows (0 hides the bar) and remember it
+ *
+ * @param {number} rows
+ */
+function setRows(rows) {
+	_preferences.size = rows;
 	_preferences.save();
-	ShortCut.onSizeChange(0);
+	if (ShortCut._host) {
+		ShortCut._host.style.height = `${rowsHeight(rows)}px`;
+	}
+	ShortCut.onSizeChange(rows);
+	updateRowButtons(rows);
+}
+
+/**
+ * Place and enable the 2025 - and + buttons for a number of rows
+ *
+ * @param {number} rows
+ */
+function updateRowButtons(rows) {
+	// 2025 buttons sit at the right of the last row (UIShortCutWnd SendMsg 0xe):
+	// - at rows * 33 - 28, + at rows * 33 - 13. - is off with one row, + shows
+	// its disabled art with every row shown, and a click there hides the bar.
+	const root = ShortCut.getRoot();
+	const minus = root.querySelector('.btn-minus');
+	const plus = root.querySelector('.btn-plus');
+	if (minus && plus) {
+		minus.style.top = `${rows * 33 - 28}px`;
+		plus.style.top = `${rows * 33 - 13}px`;
+		minus.classList.toggle('disabled', rows <= 1);
+		plus.classList.toggle('active', rows >= maxRows());
+	}
+}
+
+/**
+ * @return {number} rows the server's hotkey list fills (4 when not known yet)
+ */
+function maxRows() {
+	return _rowCount || 4;
+}
+
+/**
+ * 2025 + button (UIShortCutWnd SendMsg 6, id 0xd8): one more row, and past the
+ * last one the bar hides and comes back with one row.
+ */
+function onAddRow() {
+	const rows = _preferences.size + 1;
+	setRows(rows > maxRows() ? 0 : rows);
+}
+
+/**
+ * 2025 - button (id 0xd9): one row less, down to one
+ */
+function onRemoveRow() {
+	if (_preferences.size > 1) {
+		setRows(_preferences.size - 1);
+	}
 }
 
 /**

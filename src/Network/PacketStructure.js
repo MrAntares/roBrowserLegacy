@@ -13283,7 +13283,7 @@ PACKET.ZC.NOTIFY_STANDENTRY11.size = -1;
 
 // 0xa00
 PACKET.ZC.SHORTCUT_KEY_LIST_V3 = function PACKET_ZC_SHORTCUT_KEY_LIST_V3(fp, end) {
-	fp.seek(0x1, SEEK_CUR);
+	this.rotate = fp.readUChar();
 	this.ShortCutKey = (function () {
 		const count = 38;
 		const out = new Array(count);
@@ -13297,6 +13297,19 @@ PACKET.ZC.SHORTCUT_KEY_LIST_V3 = function PACKET_ZC_SHORTCUT_KEY_LIST_V3(fp, end
 	})();
 };
 PACKET.ZC.SHORTCUT_KEY_LIST_V3.size = 269;
+
+// 0xa01
+PACKET.CZ.SHORTCUTKEYBAR_ROTATE1 = function PACKET_CZ_SHORTCUTKEYBAR_ROTATE1() {
+	this.rowshift = 0;
+};
+PACKET.CZ.SHORTCUTKEYBAR_ROTATE1.prototype.build = function () {
+	const pkt_len = 2 + 1;
+	const pkt_buf = new BinaryWriter(pkt_len);
+
+	pkt_buf.writeShort(0xa01);
+	pkt_buf.writeUChar(this.rowshift);
+	return pkt_buf;
+};
 
 // 0xa07
 PACKET.ZC.ACK_REMOVE_ITEM_MAIL = function ACK_REMOVE_ITEM_MAIL(fp, end) {
@@ -14266,6 +14279,18 @@ PACKET.CZ.REQ_FULLSWITCH.prototype.build = function () {
 	return pkt_buf;
 };
 
+// 0xace - Equip one item of the switch set (or add a worn item to it)
+PACKET.CZ.REQ_ONESWITCH = function PACKET_CZ_REQ_ONESWITCH() {
+	this.index = 0;
+};
+PACKET.CZ.REQ_ONESWITCH.prototype.build = function () {
+	const pkt_buf = new BinaryWriter(4);
+
+	pkt_buf.writeShort(0xace);
+	pkt_buf.writeUShort(this.index);
+	return pkt_buf;
+};
+
 // 0xa9d - Equip switch reply packet
 PACKET.ZC.REQ_FULLSWITCH_RESULT = function PACKET_ZC_REQ_FULLSWITCH_RESULT(fp, end) {
 	this.failed = fp.readUShort();
@@ -15170,6 +15195,21 @@ PACKET.CZ.SHORTCUT_KEY_CHANGE2.prototype.build = function () {
 	pkt_buf.writeChar(this.ShortCutKey.isSkill);
 	pkt_buf.writeULong(this.ShortCutKey.ID);
 	pkt_buf.writeShort(this.ShortCutKey.count);
+	return pkt_buf;
+};
+
+// 0xb22
+PACKET.CZ.SHORTCUTKEYBAR_ROTATE2 = function PACKET_CZ_SHORTCUTKEYBAR_ROTATE2() {
+	this.tab = 0;
+	this.rowshift = 0;
+};
+PACKET.CZ.SHORTCUTKEYBAR_ROTATE2.prototype.build = function () {
+	const pkt_len = 2 + 2 + 1;
+	const pkt_buf = new BinaryWriter(pkt_len);
+
+	pkt_buf.writeShort(0xb22);
+	pkt_buf.writeUShort(this.tab);
+	pkt_buf.writeUChar(this.rowshift);
 	return pkt_buf;
 };
 

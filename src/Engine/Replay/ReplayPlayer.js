@@ -947,7 +947,12 @@ export default class ReplayPlayer {
 			return;
 		}
 		if (typeof ShortCut?.setList === 'function') {
-			ShortCut.setList(slots);
+			// A recording holds one bar: show it on the bar the window shows,
+			// and leave the other bar empty rather than the last session's
+			const tab = ShortCut.getTab?.() ?? 0;
+			const empty = slots.map(() => ({ isSkill: 0, ID: 0, count: 0 }));
+			ShortCut.setList(empty, tab ? 0 : 1);
+			ShortCut.setList(slots, tab);
 		}
 		if (slots.length >= 38 && typeof QuickSlot?.setList === 'function') {
 			QuickSlot.setList(slots);

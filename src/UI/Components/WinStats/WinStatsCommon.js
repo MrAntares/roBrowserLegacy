@@ -29,7 +29,7 @@ export function createWinStats({ name, htmlText, cssText, hasTraits }) {
 	const Component = new GUIComponent(name, cssText);
 	Component.render = () => htmlText;
 
-	const _preferences = Preferences.get('WinStats', { x: 0, y: 233, show: false, reduce: false }, 1.0);
+	const _preferences = Preferences.get('WinStats', { x: 0, y: 233, show: false, reduce: false, traits: true }, 1.0);
 
 	let _root;
 
@@ -99,12 +99,28 @@ export function createWinStats({ name, htmlText, cssText, hasTraits }) {
 		}
 
 		// Titlebar mini
+		const toggleReduce = () => {
+			const panel = _root.querySelector('.panel');
+			if (panel) {
+				const reduced = panel.style.display !== 'none';
+				panel.style.display = reduced ? 'none' : '';
+				_preferences.reduce = reduced;
+				_preferences.save();
+			}
+		};
 		const miniBtn = _root.querySelector('.titlebar .mini');
 		if (miniBtn) {
 			miniBtn.addEventListener('mousedown', e => e.stopImmediatePropagation());
-			miniBtn.addEventListener('click', () => {
-				const panel = _root.querySelector('.panel');
-				if (panel) panel.style.display = panel.style.display === 'none' ? '' : 'none';
+			miniBtn.addEventListener('click', toggleReduce);
+		}
+
+		// Double-clicking the title bar also reduces the official window (UIStatusWnd vfunc26, y < 17).
+		const titlebar = _root.querySelector('.titlebar');
+		if (titlebar) {
+			titlebar.addEventListener('dblclick', e => {
+				if (!e.target.closest('button')) {
+					toggleReduce();
+				}
 			});
 		}
 
@@ -123,6 +139,15 @@ export function createWinStats({ name, htmlText, cssText, hasTraits }) {
 			if (viewTraitsBtn) {
 				viewTraitsBtn.addEventListener('mousedown', () => toggleTraits());
 			}
+		}
+
+		// The official window restores its reduced and trait-panel states (STATUSWNDINFO).
+		const panel = _root.querySelector('.panel');
+		if (panel && _preferences.reduce && !_embedAnchor) {
+			panel.style.display = 'none';
+		}
+		if (hasTraits) {
+			setTraitsVisible(_preferences.traits !== false);
 		}
 	};
 
@@ -183,6 +208,12 @@ export function createWinStats({ name, htmlText, cssText, hasTraits }) {
 		_embedObserver = new MutationObserver(syncPosition);
 		_embedObserver.observe(anchorHost, { attributes: true, attributeFilter: ['style'] });
 
+		// Embedded mode hides the titlebar, so the stats panel must stay visible
+		const panel = _root?.querySelector('.panel');
+		if (panel) {
+			panel.style.display = '';
+		}
+
 		this._host.style.display = '';
 	};
 
@@ -195,6 +226,10 @@ export function createWinStats({ name, htmlText, cssText, hasTraits }) {
 			_embedObserver = null;
 		}
 		_embedAnchor = null;
+		const panel = _root?.querySelector('.panel');
+		if (panel) {
+			panel.style.display = _preferences.reduce ? 'none' : '';
+		}
 		this._host.style.display = 'none';
 	};
 
@@ -246,8 +281,6 @@ export function createWinStats({ name, htmlText, cssText, hasTraits }) {
 	// ─── update ────────────────────────────────────────
 
 	Component.update = function update(type, val) {
-		let str;
-
 		if (!this.__loaded) {
 			this.stack.push(arguments);
 			return;
@@ -287,9 +320,13 @@ export function createWinStats({ name, htmlText, cssText, hasTraits }) {
 			case 'smatk':
 			case 'hplus':
 			case 'crate':
+				setText('.' + type, val);
+				break;
+
+			// The official window never shows Res or MRes below 0.
 			case 'res':
 			case 'mres':
-				setText('.' + type, val);
+				setText('.' + type, Math.max(0, val));
 				break;
 
 			// ── ASPD ──
@@ -308,8 +345,8 @@ export function createWinStats({ name, htmlText, cssText, hasTraits }) {
 			case 'def2':
 			case 'mdef2':
 			case 'flee2':
-				str = val < 0 ? '- ' + -val : '+ ' + val;
-				setText('.' + type, str);
+				// The official window prints these pairs as "%d + %d", even for a negative bonus.
+				setText('.' + type, '+ ' + val);
 				break;
 
 			// ── Base stats ──
@@ -336,6 +373,10 @@ export function createWinStats({ name, htmlText, cssText, hasTraits }) {
 			case 'int2':
 			case 'dex2':
 			case 'luk2':
+				// Official formats: "+%d" above 0, "%d" below 0, nothing at 0.
+				setText('.bonus .' + type.replace('2', ''), val > 0 ? '+' + val : val < 0 ? String(val) : '');
+				break;
+
 			// ── Trait bonus ──
 			case 'pow2':
 			case 'sta2':
@@ -343,8 +384,8 @@ export function createWinStats({ name, htmlText, cssText, hasTraits }) {
 			case 'spl2':
 			case 'con2':
 			case 'crt2':
-				str = val < 0 ? '- ' + -val : val > 0 ? '+' + val : '';
-				setText('.bonus .' + type.replace('2', ''), str);
+				// The official trait rows only show a positive bonus.
+				setText('.bonus .' + type.replace('2', ''), val > 0 ? '+' + val : '');
 				break;
 
 			// ── Base requirements ──
@@ -373,18 +414,30 @@ export function createWinStats({ name, htmlText, cssText, hasTraits }) {
 
 	// ─── toggleTraits ─────────────────────────────
 
-	function toggleTraits() {
+	function setTraitsVisible(visible) {
 		const traitsEl = _root.querySelector('.traits_component');
 		const selfBtn = _root.querySelector('.view_traits');
-		if (!traitsEl) return;
+		if (!traitsEl) {
+			return;
+		}
 
-		const isVisible = traitsEl.style.display !== 'none';
-		traitsEl.style.display = isVisible ? 'none' : '';
-		const state = isVisible ? 'on' : 'off';
+		traitsEl.style.display = visible ? '' : 'none';
+		// The official arrow reads "expand_off" while the traits are open and "expand_on" while closed.
+		const state = visible ? 'off' : 'on';
 
 		Client.loadFile(DB.INTERFACE_PATH + 'statuswnd/expand_' + state + '_normal.bmp', function (data) {
-			if (selfBtn) selfBtn.style.backgroundImage = 'url(' + data + ')';
+			if (selfBtn) {
+				selfBtn.style.backgroundImage = 'url(' + data + ')';
+			}
 		});
+	}
+
+	function toggleTraits() {
+		const traitsEl = _root.querySelector('.traits_component');
+		if (!traitsEl) {
+			return;
+		}
+		setTraitsVisible(traitsEl.style.display === 'none');
 	}
 
 	// ─── onShortCut ────────────────────────────────────
@@ -401,14 +454,18 @@ export function createWinStats({ name, htmlText, cssText, hasTraits }) {
 
 	Component.onRemove = function onRemove() {
 		if (_preferences) {
-			// Don't save embed-relative position/show as standalone preferences
+			// Don't save embed-relative position/show/reduce as standalone preferences
 			if (!_embedAnchor) {
 				_preferences.show = this._host.style.display !== 'none';
 				_preferences.x = parseInt(this._host.style.left, 10);
 				_preferences.y = parseInt(this._host.style.top, 10);
+				const panel = _root.querySelector('.panel');
+				_preferences.reduce = panel ? panel.style.display === 'none' : false;
 			}
-			const panel = _root.querySelector('.panel');
-			_preferences.reduce = panel ? panel.style.display === 'none' : false;
+			const traitsEl = hasTraits && _root.querySelector('.traits_component');
+			if (traitsEl) {
+				_preferences.traits = traitsEl.style.display !== 'none';
+			}
 			_preferences.save();
 		}
 	};

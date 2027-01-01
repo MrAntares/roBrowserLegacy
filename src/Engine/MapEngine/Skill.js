@@ -477,11 +477,12 @@ function onSkillMessage(pkt) {
  * @param {object} pkt - PACKET_ZC_SHORTCUT_KEY_LIST_V2
  */
 function onShortCutList(pkt) {
-	if (pkt.tab && pkt.tab > 0) {
-		return;
-	} // not available yet
-	ShortCut.setList(pkt.ShortCutKey);
-	QuickSlot.setList(pkt.ShortCutKey);
+	const tab = pkt.tab === 1 ? 1 : 0;
+	const tabbed = pkt instanceof PACKET.ZC.SHORTCUT_KEY_LIST_V4 || 'tab' in pkt;
+	ShortCut.setList(pkt.ShortCutKey, tab, pkt.rotate || 0, tabbed);
+	if (tab === 0) {
+		QuickSlot.setList(pkt.ShortCutKey);
+	}
 }
 
 /**
@@ -801,18 +802,40 @@ function onRepairList(pkt) {
  * @param {number} ID
  * @param {number} count / level
  */
-ShortCut.onChange = function onChange(index, isSkill, ID, count) {
+ShortCut.onChange = function onChange(index, isSkill, ID, count, tab) {
+	const hasExplicitTab = tab !== undefined;
 	let pkt;
-	if (PACKETVER.value >= 20190522) {
+	if (ShortCut.hasTabs()) {
 		pkt = new PACKET.CZ.SHORTCUT_KEY_CHANGE2();
+		pkt.tab = hasExplicitTab ? tab : ShortCut.getTab();
 	} else {
 		pkt = new PACKET.CZ.SHORTCUT_KEY_CHANGE1();
 	}
-	pkt.Index = index;
+	pkt.Index = hasExplicitTab ? index : ShortCut.toServerIndex(index);
 	pkt.ShortCutKey.isSkill = isSkill ? 1 : 0;
 	pkt.ShortCutKey.ID = ID;
 	pkt.ShortCutKey.count = count;
 
+	Network.sendPacket(pkt);
+};
+
+/**
+ * Tell the server a hotkey bar's row shift
+ *
+ * @param {number} tab
+ * @param {number} rotate
+ */
+ShortCut.onRotate = function onRotate(tab, rotate) {
+	let pkt;
+	if (ShortCut.hasTabs()) {
+		pkt = new PACKET.CZ.SHORTCUTKEYBAR_ROTATE2();
+		pkt.tab = tab;
+	} else if (PACKETVER.value >= 20140129) {
+		pkt = new PACKET.CZ.SHORTCUTKEYBAR_ROTATE1();
+	} else {
+		return;
+	}
+	pkt.rowshift = rotate;
 	Network.sendPacket(pkt);
 };
 

@@ -388,7 +388,7 @@ function onDrop(event, index) {
 function change(isSkill, id, count, index) {
 	setEntry(_entries, isSkill, id, count, index, usesLevel).forEach(slot => {
 		const entry = _entries[slot];
-		ShortCut.onChange(FIRST_INDEX + slot, entry.isSkill, entry.ID, entry.count);
+		ShortCut.onChange(FIRST_INDEX + slot, entry.isSkill, entry.ID, entry.count, 0);
 		if (!entry.ID) {
 			setDelay(slot, 0);
 		}

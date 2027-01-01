@@ -36,6 +36,7 @@ import SwitchEquip from 'UI/Components/SwitchEquip/SwitchEquip.js';
 import WinStats from 'UI/Components/WinStats/WinStats.js';
 import GraphicsSettings from 'Preferences/Graphics.js';
 import Inventory from 'UI/Components/Inventory/Inventory.js';
+import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import Entity from 'Renderer/Entity/Entity.js';
 import EquipmentPropertiesManager from 'DB/EquipmentProperties/EquipmentPropertiesManager.js';
 import EquipmentProperties from 'UI/Components/EquipmentProperties/EquipmentProperties.js';
@@ -195,11 +196,24 @@ export function createEquipment({
 		const baseBtn = root.querySelector('.titlebar .base');
 		if (baseBtn) baseBtn.addEventListener('mousedown', e => e.stopImmediatePropagation());
 
+		const toggleReduce = () => {
+			const panel = root.querySelector('.panel');
+			if (panel) {
+				setReduced(panel.style.display !== 'none');
+			}
+		};
 		const miniBtn = root.querySelector('.titlebar .mini');
 		if (miniBtn) {
-			miniBtn.addEventListener('click', () => {
-				const panel = root.querySelector('.panel');
-				if (panel) panel.style.display = panel.style.display === 'none' ? '' : 'none';
+			miniBtn.addEventListener('click', toggleReduce);
+		}
+
+		// Double-clicking the title bar also reduces the official window (UIEquipWnd vfunc26, y < 17).
+		const titlebar = root.querySelector('.titlebar');
+		if (titlebar) {
+			titlebar.addEventListener('dblclick', e => {
+				if (!e.target.closest('button')) {
+					toggleReduce();
+				}
 			});
 		}
 
@@ -253,6 +267,12 @@ export function createEquipment({
 			content.addEventListener('dblclick', e => {
 				const item = e.target.closest('.item');
 				if (item) onEquipmentUnEquip.call(item, e);
+			});
+			content.addEventListener('click', e => {
+				const item = e.target.closest('.item');
+				if (item) {
+					onEquipmentClick.call(item, e);
+				}
 			});
 			content.addEventListener('mouseover', e => {
 				const btn = e.target.closest('button');
@@ -436,6 +456,17 @@ export function createEquipment({
 		Network.sendPacket(pkt);
 	}
 
+	/**
+	 * The official window reduces to its 17px title bar (UIEquipWnd msg 0xca),
+	 * so the tab row, which sits outside .panel, goes too.
+	 */
+	function setReduced(reduced) {
+		const root = Component.getRoot();
+		root.querySelectorAll('.panel, .tab-manager').forEach(el => {
+			el.style.display = reduced ? 'none' : '';
+		});
+	}
+
 	Component.onAppend = function onAppend() {
 		const hostRect = this._host.getBoundingClientRect();
 		this._host.style.top = `${Math.min(Math.max(0, _preferences.y), Renderer.height - hostRect.height)}px`;
@@ -446,9 +477,7 @@ export function createEquipment({
 		}
 
 		if (_preferences.reduce) {
-			const root = Component.getRoot();
-			const panel = root.querySelector('.panel');
-			if (panel) panel.style.display = 'none';
+			setReduced(true);
 		}
 
 		if (embedWinStats && UIVersionManager.getEquipmentVersion() > 0) {
@@ -903,9 +932,15 @@ export function createEquipment({
 	})();
 
 	function onDragOver(event) {
+		if (SwitchEquip._host && event.composedPath().includes(SwitchEquip._host)) {
+			return false;
+		}
 		if (window._OBJ_DRAG_) {
 			const data = window._OBJ_DRAG_;
 			if (data.type === 'item') {
+				if (data.from === 'SwitchEquip' && PACKETVER.value >= 20170502) {
+					event.preventDefault();
+				}
 				const item = data.data;
 				if (
 					(item.type === ItemType.WEAPON ||
@@ -941,12 +976,31 @@ export function createEquipment({
 	}
 
 	function onDrop(event) {
+		if (SwitchEquip._host && event.composedPath().includes(SwitchEquip._host)) {
+			return false;
+		}
 		let item, data;
 		event.stopImmediatePropagation();
 
 		try {
 			data = JSON.parse(event.dataTransfer.getData('Text'));
 		} catch (_e) {
+			return false;
+		}
+
+		// An item of the swap set dropped here is worn on its own, swapping out what
+		// is in its slot (official UIEquipWnd vfunc10: message 0x131, packet 0x0ace).
+		if (data && data.type === 'item' && data.from === 'SwitchEquip') {
+			Component.getRoot()
+				.querySelectorAll('td')
+				.forEach(td => {
+					td.style.backgroundImage = 'none';
+				});
+			if (PACKETVER.value >= 20170502) {
+				const pkt = new PACKET.CZ.REQ_ONESWITCH();
+				pkt.index = data.data.index;
+				Network.sendPacket(pkt);
+			}
 			return false;
 		}
 
@@ -989,6 +1043,32 @@ export function createEquipment({
 		return false;
 	}
 
+	/**
+	 * Shift+click puts the worn item's link in the chat, as in the inventory
+	 * (official UIEquipWnd mouse-down, vfunc25 at 0x008b95b0).
+	 */
+	function onEquipmentClick(event) {
+		if (!event.shiftKey || event.button !== 0) {
+			return;
+		}
+		const item = _list[parseInt(this.getAttribute('data-index'), 10)];
+		if (!item) {
+			return;
+		}
+
+		// Legacy (pre-2016) links carry item.name, so set it first as the inventory does.
+		item.name = DB.getItemName(item);
+		const link = `<span data-item="${DB.createItemLink(item)}" class="item-link" style="color:#A9B95F;">&lt;${item.name}&gt;</span>`;
+
+		const chatRoot = ChatBox._shadow || ChatBox._host || document;
+		const msgBox = chatRoot.querySelector('.input-chatbox');
+		if (msgBox) {
+			msgBox.innerHTML += link + ' ';
+			msgBox.focus();
+		}
+		event.stopImmediatePropagation();
+	}
+
 	function onEquipmentUnEquip() {
 		const index = parseInt(this.getAttribute('data-index'), 10);
 		Component.onUnEquip(index);
@@ -1015,8 +1095,27 @@ export function createEquipment({
 			overlay.style.display = 'block';
 			overlay.style.top = `${top - 22}px`;
 			overlay.style.left = `${left - 22}px`;
-			overlay.textContent = DB.getItemName(item);
+			overlay.textContent = getHoverName(item);
 		}
+	}
+
+	/**
+	 * A stack (arrows, bullets...) also shows its amount, as the official
+	 * hover does (UIEquipWnd vfunc28: msgstringtable 183 "%s: %d ea.", or
+	 * 2551 "%s [%d Option] : %d Quantity" with random options).
+	 */
+	function getHoverName(item) {
+		if (!(item.count >= 2)) {
+			return DB.getItemName(item);
+		}
+		const options = (item.Options || []).filter(option => option?.index).length;
+		if (options) {
+			return DB.getMessage(2551, '%s [%d Option] : %d Quantity')
+				.replace('%s', DB.getItemName(item, { showItemOptions: false }))
+				.replace('%d', options)
+				.replace('%d', item.count);
+		}
+		return DB.getMessage(183, '%s: %d ea.').replace('%s', DB.getItemName(item)).replace('%d', item.count);
 	}
 
 	function onEquipmentOut() {

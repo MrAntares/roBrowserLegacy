@@ -19,6 +19,7 @@ import htmlText from './CheckAttendance.html?raw';
 import cssText from './CheckAttendance.css?raw';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import 'UI/Elements/Elements.js';
+import ItemInfo from 'UI/Components/ItemInfo/ItemInfo.js';
 
 /**
  * Create Component
@@ -50,6 +51,11 @@ const _preferences = Preferences.get(
 );
 
 /**
+ * @var {string|null} the reward slot whose description is open
+ */
+let _infoSlot = null;
+
+/**
  * Initialize the component (event listener, etc.)
  */
 CheckAttendance.init = function init() {
@@ -66,6 +72,32 @@ CheckAttendance.init = function init() {
 
 	root.querySelector('.close-container-btn').addEventListener('click', () => {
 		CheckAttendance._host.style.display = 'none';
+	});
+
+	// Right-clicking a reward shows its description, as the official window does
+	// (UICheckAttendanceWnd vfunc32 0x007a3e00).
+	root.addEventListener('contextmenu', event => {
+		const slot = event.target.closest?.('.attendance-item');
+		if (!slot) {
+			return;
+		}
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		const reward = _CheckAttendanceInfo?.Rewards?.[parseInt(slot.id.replace('attendance_day_', ''), 10)];
+		if (!reward) {
+			return;
+		}
+		// A second right-click on the same slot closes it, as in the inventory; another
+		// day with the same item shows that day's reward instead.
+		if (ItemInfo.uid === reward.item_id && _infoSlot === slot.id) {
+			ItemInfo.remove();
+			_infoSlot = null;
+			return;
+		}
+		ItemInfo.append();
+		ItemInfo.uid = reward.item_id;
+		_infoSlot = slot.id;
+		ItemInfo.setItem({ ITID: reward.item_id, IsIdentified: true, count: reward.quantity });
 	});
 
 	this.draggable(root.querySelector('.titlebar'));
