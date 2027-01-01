@@ -101,18 +101,18 @@ If documentation and implementation disagree, inspect the affected code and repo
 ### Module resolution and globals
 
 - Use configured path aliases with explicit `.js` extensions for cross-directory imports.
-- Keep aliases synchronized between `vite.config.js` and `applications/tools/builder-web.mjs`.
+- Keep aliases updated in `aliases.json`.
 - Before removing or changing an existing global, audit all consumers, including Web Workers and `applications/`.
 - Preserve compatibility across browser, PWA, Electron, worker, and tooling contexts when changing shared initialization or module interfaces.
 
-| Cross-cutting interface            | Relevant consideration                                                                            |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `ROConfig`                         | Runtime configuration consumed across the application                                             |
-| `ROBrowser`                        | Existing application global; audit consumers before changing initialization or removal            |
-| `SEEK_CUR`, `SEEK_SET`, `SEEK_END` | Binary reader constants; prefer imports from `Utils/BinaryReader.js` in new or migrated code      |
-| `window._OBJ_DRAG_`                | Existing drag-related global; audit all consumers before changing it                              |
-| Module aliases                     | Shared build configuration in Vite and the custom builder                                         |
-| `Config.js`                        | Generated configuration; change the intended source rather than blindly patching generated output |
+| Cross-cutting interface            | Relevant consideration                                                                                         |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `ROConfig`                         | Runtime configuration consumed across the application                                                          |
+| `ROBrowser`                        | Existing application global; audit consumers before changing initialization or removal                         |
+| `SEEK_CUR`, `SEEK_SET`, `SEEK_END` | Binary reader constants; prefer imports from `Utils/BinaryReader.js` in new or migrated code                   |
+| `window._OBJ_DRAG_`                | Existing drag-related global; audit all consumers before changing it                                           |
+| Module aliases (`aliases.json`)    | Single source of truth for directory and package aliases across Vite, custom builder, Electron, and importmaps |
+| `Config.js`                        | Generated configuration; change the intended source rather than blindly patching generated output              |
 
 ## 4. Investigation Notes
 
