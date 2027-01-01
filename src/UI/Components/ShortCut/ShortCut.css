@@ -19,6 +19,7 @@
 	background-color: transparent;
 	width: 11px;
 	height: 11px;
+	z-index: 2;
 }
 #ShortCut .resize {
 	position: absolute;
@@ -28,6 +29,7 @@
 	background-color: transparent;
 	width: 13px;
 	height: 13px;
+	z-index: 2;
 }
 
 #ShortCut .row {
@@ -124,12 +126,15 @@
 	display: block;
 	position: absolute;
 	right: 2px;
-	top: 14px;
+	top: 13px;
+	bottom: 14px;
 	width: 10px;
-	height: 20px;
+	max-height: 20px;
 	padding: 0;
 	border: none;
 	background-color: transparent;
+	background-position: center;
+	background-repeat: no-repeat;
 	z-index: 1;
 }
 
@@ -171,7 +176,9 @@
 	left: 3px;
 	right: auto;
 	top: 4px;
+	bottom: auto;
 	height: 26px;
+	max-height: none;
 }
 #ShortCut.v2025 .btn-minus.disabled {
 	pointer-events: none;
