@@ -141,7 +141,7 @@ class GND {
 		this.lightmap = {
 			per_cell,
 			count,
-			data: new Uint8Array(fp.buffer, fp.offset, count * per_cell * 4)
+			data: new Uint8Array(fp.buffer, fp.view.byteOffset + fp.offset, count * per_cell * 4)
 		};
 
 		fp.seek(count * per_cell * 4, SEEK_CUR);

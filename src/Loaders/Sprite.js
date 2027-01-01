@@ -79,7 +79,7 @@ class SPR {
 
 		// Read palettes.
 		if (this.version > 1.0) {
-			this.palette = new Uint8Array(this.fp.buffer, this.fp.length - 1024, 1024);
+			this.palette = new Uint8Array(this.fp.buffer, this.fp.view.byteOffset + this.fp.length - 1024, 1024);
 		}
 	}
 
@@ -99,7 +99,7 @@ class SPR {
 				type: SPR.TYPE_PAL,
 				width: width,
 				height: height,
-				data: new Uint8Array(fp.buffer, fp.tell(), width * height)
+				data: new Uint8Array(fp.buffer, fp.view.byteOffset + fp.tell(), width * height)
 			};
 
 			fp.seek(width * height, SEEK_CUR);
@@ -166,7 +166,7 @@ class SPR {
 				type: SPR.TYPE_RGBA,
 				width: width,
 				height: height,
-				data: new Uint8Array(fp.buffer, fp.tell(), width * height * 4)
+				data: new Uint8Array(fp.buffer, fp.view.byteOffset + fp.tell(), width * height * 4)
 			};
 
 			fp.seek(width * height * 4, SEEK_CUR);
