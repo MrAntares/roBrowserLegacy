@@ -478,7 +478,8 @@ function onSkillMessage(pkt) {
  */
 function onShortCutList(pkt) {
 	const tab = pkt.tab === 1 ? 1 : 0;
-	ShortCut.setList(pkt.ShortCutKey, tab, pkt.rotate || 0);
+	const tabbed = pkt instanceof PACKET.ZC.SHORTCUT_KEY_LIST_V4 || 'tab' in pkt;
+	ShortCut.setList(pkt.ShortCutKey, tab, pkt.rotate || 0, tabbed);
 	if (tab === 0) {
 		QuickSlot.setList(pkt.ShortCutKey);
 	}

@@ -70,6 +70,11 @@ let _lastServerHotkeys = null;
 const _tabLists = [null, null];
 
 /**
+ * @var {boolean} whether the current server session sent SHORTCUT_KEY_LIST_V4
+ */
+let _serverHasTabs = false;
+
+/**
  * @var {Array} row shift of each bar (CZ_SHORTCUTKEYBAR_ROTATE): the first row
  * shown is that row of the bar's list
  */
@@ -305,9 +310,12 @@ ShortCut.clean = function clean() {
 	_rowCount = 0;
 	_tabLists[0] = _tabLists[1] = null;
 	_rotations[0] = _rotations[1] = 0;
+	_serverHasTabs = false;
 	_cooldownEnds.clear();
 	_globalCooldownEnd = 0;
 	const root = ShortCut.getRoot();
+	root.querySelector('#ShortCut')?.classList.remove('tabs');
+	root.querySelector('.btn-bar')?.classList.remove('active');
 	root.querySelectorAll('.container').forEach(el => {
 		el.innerHTML = '';
 	});
@@ -366,7 +374,13 @@ ShortCut.getSkillById = function getSkillById(id) {
  *
  * @param {Array} shortcut list
  */
-ShortCut.setList = function setList(list, tab = 0, rotate = 0) {
+ShortCut.setList = function setList(list, tab = 0, rotate = 0, tabbed = false) {
+	if (tabbed || tab === 1) {
+		_serverHasTabs = true;
+		const root = ShortCut.getRoot();
+		root.querySelector('#ShortCut')?.classList.toggle('tabs', true);
+		root.querySelector('.btn-bar')?.classList.toggle('active', getTab() === 1);
+	}
 	_tabLists[tab] = list.map(copySlot);
 	_rotations[tab] = (((rotate | 0) % 4) + 4) % 4;
 	if (tab === getTab()) {
@@ -465,10 +479,10 @@ ShortCut.rotate = function rotate() {
 ShortCut.onRotate = function onRotate(/* tab, rotate */) {};
 
 /**
- * @return {boolean} the server keeps a second hotkey bar (packets 0x0b20 / 0x0b21 / 0x0b22)
+ * @return {boolean} whether the current server session keeps a second hotkey bar (0x0b20 / 0x0b21 / 0x0b22)
  */
 function hasTabs() {
-	return PACKETVER.value >= 20190403;
+	return _serverHasTabs;
 }
 
 ShortCut.hasTabs = hasTabs;
