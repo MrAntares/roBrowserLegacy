@@ -804,7 +804,7 @@ function onRepairList(pkt) {
 ShortCut.onChange = function onChange(index, isSkill, ID, count, tab) {
 	const hasExplicitTab = tab !== undefined;
 	let pkt;
-	if (PACKETVER.value >= 20190522) {
+	if (ShortCut.hasTabs()) {
 		pkt = new PACKET.CZ.SHORTCUT_KEY_CHANGE2();
 		pkt.tab = hasExplicitTab ? tab : ShortCut.getTab();
 	} else {
@@ -826,7 +826,7 @@ ShortCut.onChange = function onChange(index, isSkill, ID, count, tab) {
  */
 ShortCut.onRotate = function onRotate(tab, rotate) {
 	let pkt;
-	if (PACKETVER.value >= 20190522) {
+	if (ShortCut.hasTabs()) {
 		pkt = new PACKET.CZ.SHORTCUTKEYBAR_ROTATE2();
 		pkt.tab = tab;
 	} else if (PACKETVER.value >= 20140129) {

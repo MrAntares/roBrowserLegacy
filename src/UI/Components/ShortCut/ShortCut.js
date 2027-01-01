@@ -465,11 +465,13 @@ ShortCut.rotate = function rotate() {
 ShortCut.onRotate = function onRotate(/* tab, rotate */) {};
 
 /**
- * @return {boolean} the server keeps a second hotkey bar (packets 0x0b20 / 0x0b21)
+ * @return {boolean} the server keeps a second hotkey bar (packets 0x0b20 / 0x0b21 / 0x0b22)
  */
 function hasTabs() {
-	return PACKETVER.value >= 20190522;
+	return PACKETVER.value >= 20190403;
 }
+
+ShortCut.hasTabs = hasTabs;
 
 /**
  * @return {number} the bar shown: 0, or 1 for the second one

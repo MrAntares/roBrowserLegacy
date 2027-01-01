@@ -119,8 +119,22 @@
 	background: conic-gradient(rgba(0, 0, 0, 0.75) 0deg, transparent 0deg);
 }
 
+/* "Switch Hotkey Bar" button in classic window when server supports tabs */
+#ShortCut.tabs .btn-bar {
+	display: block;
+	position: absolute;
+	right: 2px;
+	top: 14px;
+	width: 10px;
+	height: 20px;
+	padding: 0;
+	border: none;
+	background-color: transparent;
+	z-index: 1;
+}
+
 /* Classic window: no 2025 buttons */
-#ShortCut .btn-bar,
+#ShortCut:not(.tabs) .btn-bar,
 #ShortCut .btn-minus,
 #ShortCut .btn-plus {
 	display: none;
@@ -154,16 +168,10 @@
 }
 /* "Switch Hotkey Bar" (UIShortCutWnd checkbox 0x225 at 3, 4), over row 1's number */
 #ShortCut.v2025.tabs .btn-bar {
-	display: block;
-	position: absolute;
 	left: 3px;
+	right: auto;
 	top: 4px;
-	width: 10px;
 	height: 26px;
-	padding: 0;
-	border: none;
-	background-color: transparent;
-	z-index: 1;
 }
 #ShortCut.v2025 .btn-minus.disabled {
 	pointer-events: none;
