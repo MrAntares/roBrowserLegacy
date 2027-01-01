@@ -15,6 +15,11 @@ import PerfProbe from 'Core/PerfProbe.js';
 let _effects = [];
 let _activeEffects = [];
 
+// Modules whose init() has run. A built-in pass is set up the first time it
+// is active, not when it is registered: most are off, and compiling them all
+// (and Bloom's framebuffer) on every map load stalled each warp.
+const _ready = new Set();
+
 // Ping-Pong Buffers (Full Resolution)
 let _readFbo = null;
 let _writeFbo = null;
@@ -31,7 +36,27 @@ class PostProcess {
 			return;
 		}
 		_effects.push(module);
-		module.init(gl);
+	}
+
+	/**
+	 * Whether the built-in passes are registered. They stay registered across
+	 * map changes, until clean().
+	 * @return {boolean}
+	 */
+	static isRegistered() {
+		return _effects.length > 0;
+	}
+
+	/**
+	 * Run a module's init() once, until it is cleaned.
+	 * @param {ShaderModule} module
+	 * @param {WebGLRenderingContext} gl
+	 */
+	static setUp(module, gl) {
+		if (!_ready.has(module)) {
+			_ready.add(module);
+			module.init(gl);
+		}
 	}
 
 	/**
@@ -41,6 +66,11 @@ class PostProcess {
 	 */
 	static prepare(gl) {
 		_activeEffects = _effects.filter(e => e.isActive());
+
+		// Set up a pass the first time it is switched on
+		for (let i = 0; i < _activeEffects.length; i++) {
+			PostProcess.setUp(_activeEffects[i], gl);
+		}
 
 		// Ensure global buffers exist and match canvas size
 		this.validateBuffers(gl);
@@ -143,10 +173,9 @@ class PostProcess {
 	 * restart Modules when crashs
 	 */
 	static restartModules(gl) {
-		_activeEffects.forEach(module => {
-			module.clean(gl);
-			module.init(gl);
-		});
+		// Every module set up so far lost its GPU objects; prepare() sets them up again once active.
+		_ready.forEach(module => module.clean(gl));
+		_ready.clear();
 		_activeEffects = [];
 
 		// Physically delete Ping-Pong buffers from GPU memory
@@ -191,7 +220,7 @@ class PostProcess {
 		_writeFbo = this.createFbo(gl, scaledWidth, scaledHeight, _writeFbo);
 
 		// Notify modules to recreate their internal buffers (if any)
-		_effects.forEach(module => {
+		_ready.forEach(module => {
 			if (module.recreateFbo) {
 				module.recreateFbo(gl, scaledWidth, scaledHeight);
 			}
@@ -202,7 +231,8 @@ class PostProcess {
 	 * Clean current registered modules
 	 */
 	static clean(gl) {
-		_effects.forEach(module => module.clean(gl));
+		_ready.forEach(module => module.clean(gl));
+		_ready.clear();
 		_effects = [];
 		_activeEffects = [];
 

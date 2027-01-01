@@ -236,7 +236,7 @@ class MapRenderer {
 					return;
 				}
 
-				MapRenderer.free();
+				MapRenderer.free(true);
 				Renderer.remove();
 				faded = true;
 				waiting.splice(0).forEach(fn => fn());
@@ -283,8 +283,10 @@ class MapRenderer {
 
 	/**
 	 * Clean up data
+	 *
+	 * @param {boolean} [keepPostProcess=false] - keep post-processing buffers/passes across map-to-map warps
 	 */
-	static free() {
+	static free(keepPostProcess = false) {
 		const gl = Renderer.getContext();
 
 		EntityManager.free();
@@ -305,8 +307,14 @@ class MapRenderer {
 		SoundManager.stop();
 		BGM.stop();
 
-		// Release WebGL resources for post-processing effects
-		PostProcess.clean(gl);
+		if (keepPostProcess) {
+			// Post-processing is kept for the next map (PostProcess.clean frees it on exit).
+			// The illusion flip ends with the map, as cleaning it used to do.
+			VerticalFlip.setActive(false);
+		} else {
+			// Release WebGL resources for post-processing effects
+			PostProcess.clean(gl);
+		}
 
 		Mouse.intersect = false;
 		Cursor.setType(Cursor.ACTION.DEFAULT);
@@ -720,9 +728,17 @@ function onAnimatedModelComplete(data) {
  * Register PostProcessing Modules in pass order
  */
 function registerPostProcessModules(gl) {
-	if (WebGL.detectBadWebGL(gl)) {
+	const badWebGL = WebGL.detectBadWebGL(gl);
+	if (badWebGL) {
 		GraphicsSettings.bloom = false;
-	} else {
+	}
+
+	// Registered once; they outlive map changes
+	if (PostProcess.isRegistered()) {
+		return;
+	}
+
+	if (!badWebGL) {
 		PostProcess.register(Bloom, gl);
 	}
 	PostProcess.register(GaussianBlur, gl);

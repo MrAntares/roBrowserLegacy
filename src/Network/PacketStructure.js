@@ -14630,6 +14630,13 @@ PACKET.CZ.REQ_CHECK_ATTENDANCE.prototype.build = function () {
 	return pkt_buf;
 };
 
+// 0xaf0
+PACKET.ZC.ACK_CHECK_ATTENDANCE = function PACKET_ZC_ACK_CHECK_ATTENDANCE(fp, end) {
+	this.type = fp.readULong();
+	this.data = fp.readULong();
+};
+PACKET.ZC.ACK_CHECK_ATTENDANCE.size = 10;
+
 // 0xaf4
 PACKET.CZ.USE_SKILL_TOGROUND3 = function PACKET_CZ_USE_SKILL_TOGROUND3() {
 	this.selectedLevel = 0;
