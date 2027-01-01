@@ -19,6 +19,8 @@ import NpcBox from 'UI/Components/NpcBox/NpcBox.js';
 import NpcMenu from 'UI/Components/NpcMenu/NpcMenu.js';
 import InputBox from 'UI/Components/InputBox/InputBox.js';
 
+let _validationOverlay = null;
+
 /**
  * Create Component
  */
@@ -116,6 +118,10 @@ ChatRoomCreate.onAppend = function onAppend() {
  * Once removed from DOM, save preferences
  */
 ChatRoomCreate.onRemove = function onRemove() {
+	if (_validationOverlay && _validationOverlay.parentNode) {
+		_validationOverlay.remove();
+	}
+	_validationOverlay = null;
 	_preferences.show = this._host.style.display !== 'none';
 	_preferences.y = parseInt(this._host.style.top, 10);
 	_preferences.x = parseInt(this._host.style.left, 10);
@@ -248,15 +254,24 @@ function parseChatSetup() {
 	this.password = root.querySelector('input[name=password]').value;
 
 	if (this.title.length < 1) {
+		if (_validationOverlay && _validationOverlay.parentNode) {
+			_validationOverlay.remove();
+		}
 		const overlay = document.createElement('div');
 		overlay.className = 'win_popup_overlay';
 		document.body.appendChild(overlay);
+		_validationOverlay = overlay;
 
 		const popup = UIManager.showMessageBox(
 			DB.getMessage(13),
 			'ok',
 			() => {
-				document.body.removeChild(overlay);
+				if (overlay.parentNode) {
+					overlay.remove();
+				}
+				if (_validationOverlay === overlay) {
+					_validationOverlay = null;
+				}
 			},
 			true
 		);

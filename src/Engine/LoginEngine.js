@@ -18,6 +18,7 @@ import Configs from 'Core/Configs.js';
 import Thread from 'Core/Thread.js';
 import Session from 'Engine/SessionStorage.js';
 import CharEngine from 'Engine/CharEngine.js';
+import MapEngine from 'Engine/MapEngine.js';
 import Network from 'Network/NetworkManager.js';
 import PACKETVER from 'Network/PacketVerManager.js';
 import PACKET from 'Network/PacketStructure.js';
@@ -1096,6 +1097,12 @@ function onServerClosed(pkt) {
 
 	// A skill waiting for its target would keep the cursor on it under the box
 	SkillTargetSelection.remove();
+	Network.onDisconnect = null;
+	Network.expectClose();
+	Network.close();
+	if (Session.Playing) {
+		MapEngine.cleanup({ closeNetwork: false, stopAudio: false });
+	}
 	UIManager.showMessageBox(
 		DB.getMessage(msg_id),
 		'ok',
@@ -1111,7 +1118,6 @@ function onServerClosed(pkt) {
 		},
 		true
 	);
-	Network.close();
 }
 
 /**

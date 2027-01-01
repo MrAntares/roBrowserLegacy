@@ -860,6 +860,9 @@ Guild.init = function init() {
  * Removing guild, stop rendering
  */
 Guild.onRemove = function onRemove() {
+	if (_btnLevelUp && _btnLevelUp.parentNode) {
+		_btnLevelUp.remove();
+	}
 	Renderer.stop(renderMemberFaces);
 	_resetPositionsTab();
 };

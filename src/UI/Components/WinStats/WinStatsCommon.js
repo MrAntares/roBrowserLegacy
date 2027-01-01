@@ -468,6 +468,10 @@ export function createWinStats({ name, htmlText, cssText, hasTraits }) {
 			}
 			_preferences.save();
 		}
+
+		if (_embedAnchor) {
+			this.unembed();
+		}
 	};
 
 	// ─── Abstract ──────────────────────────────────────

@@ -1945,6 +1945,18 @@ Enchant.onRemove = function onRemove() {
 		}
 	}
 	hideHoverOverlay();
+	if (EnchantEffectState.resultTimer) {
+		clearTimeout(EnchantEffectState.resultTimer);
+		EnchantEffectState.resultTimer = null;
+	}
+	EnchantEffectState.introEndAt = 0;
+	EnchantEffectState.activeEffects.length = 0;
+	hideEffectOverlay();
+	if (EnchantEffectState.overlayNode) {
+		EnchantEffectState.overlayNode.remove();
+		EnchantEffectState.overlayNode = null;
+	}
+	stopEffectRenderIfIdle();
 	setStatus('', false);
 };
 
