@@ -53,6 +53,7 @@ export function createBasicInfo(config) {
 		innerId,
 		topbarItemSelector = '.topbar button',
 		topbarDblClick = false,
+		titleBarHeight = 0,
 		toggleButtonsEvent = 'mousedown',
 		buttonsSelector = '.buttons button',
 		buttonsEvent = 'mousedown',
@@ -215,6 +216,22 @@ export function createBasicInfo(config) {
 	}
 
 	/**
+	 * Whether a pointer event is on the window's title bar.
+	 *
+	 * @param {MouseEvent|TouchEvent} event
+	 * @return {boolean}
+	 */
+	function onTitleBar(event) {
+		const point = event.touches ? event.touches[0] : event;
+		if (!point || !Component._host) {
+			return false;
+		}
+		const top = Component._host.getBoundingClientRect().top;
+		const scale = Component.scale ?? 1;
+		return (point.clientY - top) / scale < titleBarHeight;
+	}
+
+	/**
 	 * Initialize UI
 	 */
 	Component.init = function init() {
@@ -224,7 +241,25 @@ export function createBasicInfo(config) {
 			el.addEventListener('mousedown', e => e.stopImmediatePropagation());
 		});
 
-		if (topbarDblClick) {
+		if (titleBarHeight) {
+			// The official window is moved and reduced from its title bar only
+			// (UIBasicInfoWnd mouse handlers check y < 17).
+			const inner = root.querySelector(innerId);
+			if (topbarDblClick && inner) {
+				inner.addEventListener('dblclick', event => {
+					if (!event.target.closest('button') && onTitleBar(event)) {
+						Component.toggleMode();
+					}
+				});
+			}
+			// A drag re-checks with its first event while the window moves, so decide once.
+			Component.canStartDrag = event => {
+				if (event.basicInfoTitleBar === undefined) {
+					event.basicInfoTitleBar = onTitleBar(event);
+				}
+				return event.basicInfoTitleBar;
+			};
+		} else if (topbarDblClick) {
 			const topbar = root.querySelector('.topbar');
 			if (topbar) {
 				topbar.addEventListener('dblclick', () => Component.toggleMode());
@@ -522,9 +557,13 @@ export function createBasicInfo(config) {
 			case 'jexp': {
 				const expEl = root.querySelector(`.${type}`);
 				if (!val2) {
+					// No next level: the official client hides the bar and reads 100.0%.
 					if (expEl) {
 						expEl.style.display = 'none';
 					}
+					root.querySelectorAll(`.${type}_value`).forEach(el => {
+						el.textContent = '100.0%';
+					});
 					break;
 				}
 				if (expEl) {
@@ -541,23 +580,32 @@ export function createBasicInfo(config) {
 				break;
 			}
 
-			case 'weight':
+			case 'weight': {
 				root.querySelectorAll('.weight_value').forEach(el => {
 					el.textContent = (val1 / 10) | 0;
 				});
 				root.querySelectorAll('.weight_total').forEach(el => {
 					el.textContent = (val2 / 10) | 0;
 				});
+				// Red from the server's overweight percentage on, as a whole percentage like the official client.
+				const percent = Math.floor((val1 * 100) / Math.max(1, val2));
+				const limit = Session.overWeightPercent > 0 ? Session.overWeightPercent : 50;
 				root.querySelectorAll('.weight').forEach(el => {
-					el.style.color = val1 < val2 / 2 ? '' : 'red';
-					el.title = `${((val1 / val2) * 100).toFixed(1)}%`;
+					el.style.color = percent < limit ? '' : 'red';
+					// The official hover text is "Weight %d%%", a whole percentage.
+					el.title = `Weight ${val2 ? percent : 0}%`;
 				});
 				break;
+			}
 
 			case 'hp':
 			case 'sp': {
 				const perc = Math.floor((val1 * 100) / val2);
 				updateBar(root, type, val1, val2, perc < 25 ? 'red' : 'blue');
+				// The reduced window writes HP and SP in red under a quarter, like the official client.
+				root.querySelectorAll(`.${type}_text`).forEach(el => {
+					el.style.color = val1 * 4 < val2 ? 'red' : '';
+				});
 				break;
 			}
 			case 'ap': {

@@ -43,6 +43,11 @@ function _isNumeric(val) {
 	return !isNaN(parseFloat(val)) && isFinite(val);
 }
 
+// A skill an item lends or raises: the packet's level is above the level learned (level2)
+function isItemSkill(skill) {
+	return Number.isInteger(skill?.level2) && skill.level2 < skill.level;
+}
+
 export function createSkillList({
 	name,
 	htmlText,
@@ -83,6 +88,19 @@ export function createSkillList({
 	const skillDependencyTree = [];
 	let skillJobId = null;
 	let rememberChoice = new Map();
+	let _planRevision = 0;
+	let _applyPrompt = null;
+
+	/**
+	 * Close any open Apply confirmation prompt and invalidate pending submissions.
+	 */
+	function invalidateApplyPrompt() {
+		_planRevision++;
+		if (_applyPrompt) {
+			_applyPrompt.remove();
+			_applyPrompt = null;
+		}
+	}
 	const hasSkills = [];
 	let _justDragged = false;
 	/** Descriptions follow the mouse: View Skill Info, or the mini list's hover */
@@ -134,8 +152,28 @@ export function createSkillList({
 			root.querySelector('.reset')?.addEventListener('click', () => {
 				onResetChoice(this);
 			});
+			// The official Apply button asks first (msgstringtable 1377) and spends
+			// the points only on Yes (UINewSkillListWnd message 0x10f).
 			root.querySelector('.apply')?.addEventListener('click', () => {
-				onApplyChoice(this);
+				invalidateApplyPrompt();
+				const submittedPlan = new Map(Array.from(rememberChoice, ([id, entry]) => [id, { ...entry }]));
+				const submittedRevision = _planRevision;
+				const submittedJobId = skillJobId;
+				_applyPrompt = UIManager.showPromptBox(
+					DB.getMessage(
+						1377,
+						'Once used, skill points cannot be re-allocated. Would you like to use the skill points?'
+					),
+					'ok',
+					'cancel',
+					() => {
+						_applyPrompt = null;
+						onApplyChoice(this, submittedPlan, submittedRevision, submittedJobId);
+					},
+					() => {
+						_applyPrompt = null;
+					}
+				);
 			});
 		}
 
@@ -317,6 +355,18 @@ export function createSkillList({
 		Client.loadFile(`${DB.INTERFACE_PATH}basic_interface/arw_left.bmp`, data => {
 			_lArrow = `url(${data})`;
 		});
+		// Tree view: the tile under every slot, and the mark on skills an item lends
+		const tree = root.querySelector('.contentbig');
+		if (tree) {
+			[
+				['--no-skill', 'no_skill.bmp'],
+				['--item-skill', 'item_skill.bmp']
+			].forEach(([property, file]) => {
+				Client.loadFile(`${DB.INTERFACE_PATH}basic_interface/${file}`, data => {
+					tree.style.setProperty(property, `url(${data})`);
+				});
+			});
+		}
 	};
 
 	Component.onAppend = function onAppend() {
@@ -336,6 +386,7 @@ export function createSkillList({
 	};
 
 	Component.onRemove = function onRemove() {
+		invalidateApplyPrompt();
 		closeCastingInfo();
 
 		if (_btnLevelUp && _btnLevelUp.parentNode) {
@@ -551,6 +602,7 @@ export function createSkillList({
 			return;
 		}
 
+		invalidateApplyPrompt();
 		rememberChoice = result.plan;
 		totalCounter = result.cost;
 		renderRememberChoice(root);
@@ -563,24 +615,44 @@ export function createSkillList({
 			}
 
 			const skill = hasSkills[skillId];
+			const level = skill?.level ?? 0;
 			root.querySelectorAll(`.skill.id${skillId}`).forEach(element => {
 				element.classList.remove('active', 'passive', 'disabled');
 				element.classList.add(skill?.type ? 'active' : 'passive');
+
+				// The tree keeps the level learned and adds the planned levels in blue
+				const plus = element.querySelector('.plus');
+				if (plus) {
+					plus.textContent = choice.count > level ? `+${choice.count - level}` : '';
+					return;
+				}
 
 				const levelEl = element.querySelector('.level');
 				if (levelEl) {
 					levelEl.style.display = '';
 				}
-				element.querySelectorAll('.current, .max').forEach(level => {
-					level.textContent = choice.count;
+				element.querySelectorAll('.current, .max').forEach(value => {
+					value.textContent = choice.count;
 				});
 			});
 		});
 
+		showPoints(root);
+	}
+
+	// While planning: the points left in blue, the points going in red, then the total
+	function showPoints(root) {
 		const skpointsEl = root.querySelector('.skpoints_count');
-		if (skpointsEl) {
-			skpointsEl.textContent = `${_points - totalCounter}/${_points}`;
+		if (!skpointsEl) {
+			return;
 		}
+		if (!totalCounter) {
+			skpointsEl.textContent = _points;
+			return;
+		}
+		skpointsEl.innerHTML =
+			`<span class="left">${_points - totalCounter}</span>` +
+			`(<span class="spent">${totalCounter}</span>) / ${_points}`;
 	}
 
 	function getSkillPosition(JobId) {
@@ -634,8 +706,9 @@ export function createSkillList({
 				element.setAttribute('data-index', key);
 				element.setAttribute('draggable', 'true');
 				element.innerHTML =
-					`<div class="name">${_escapeHTML(sk.SkillName).substr(0, 7)}...<br/></div>` +
+					`<div class="name">${_escapeHTML(sk.SkillName)}</div>` +
 					'<div class="icon"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" width="24" height="24" /></div>' +
+					'<span class="plus"></span>' +
 					'<div class=selectable>' +
 					'<span class="level" style="display: none">' +
 					(sk.bSeperateLv
@@ -713,11 +786,13 @@ export function createSkillList({
 		const className = !skill.level ? 'disabled' : skill.type ? 'active' : 'passive';
 		const element = document.createElement('div');
 		element.className = `skill id${skill.SKID} ${className}`;
+		element.classList.toggle('item', isItemSkill(skill));
 		element.setAttribute('data-index', skill.SKID);
 		element.setAttribute('draggable', 'true');
 		element.innerHTML =
-			`<div class="name">${_escapeHTML(sk.SkillName).substr(0, 7)}...<br/></div>` +
+			`<div class="name">${_escapeHTML(sk.SkillName)}</div>` +
 			'<div class="icon"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" width="24" height="24" /></div>' +
+			'<span class="plus"></span>' +
 			'<div class="levelupcontainer"></div>' +
 			'<div class=selectable>' +
 			'<span class="level">' +
@@ -932,6 +1007,7 @@ export function createSkillList({
 		target.spcost = skill.spcost;
 		target.attackRange = skill.attackRange;
 		target.upgradable = skill.upgradable;
+		target.level2 = skill.level2;
 		if (Number.isInteger(skill.type)) {
 			target.type = skill.type;
 		}
@@ -954,6 +1030,7 @@ export function createSkillList({
 
 			element.classList.remove('active', 'passive', 'disabled');
 			element.classList.add(!skill.level ? 'disabled' : skill.type ? 'active' : 'passive');
+			element.classList.toggle('item', isItemSkill(skill));
 
 			const levelupEl = element.querySelector('.levelup');
 			if (levelupEl) {
@@ -987,17 +1064,14 @@ export function createSkillList({
 
 	Component.setPoints = function setPoints(amount) {
 		const root = this.getRoot();
-		const el = root.querySelector('.skpoints_count');
-		if (el) {
-			el.textContent = amount;
-		}
-
-		if (!_points === !amount) {
-			_points = amount;
+		const changed = !_points !== !amount;
+		_points = amount;
+		// Keeps a plan's left / going in / total line while points change
+		showPoints(root);
+		if (!changed) {
 			return;
 		}
 
-		_points = amount;
 		const count = _list.length;
 
 		for (let i = 0; i < count; ++i) {
@@ -1159,9 +1233,18 @@ export function createSkillList({
 		resize(comp, _preferences.width, _preferences.height);
 	}
 
-	function onApplyChoice(comp) {
+	function onApplyChoice(comp, submittedPlan, submittedRevision, submittedJobId) {
+		if (
+			submittedRevision !== _planRevision ||
+			submittedJobId !== skillJobId ||
+			!comp._host?.isConnected ||
+			comp._host.style.display === 'none'
+		) {
+			return;
+		}
+
 		const order = createSkillUpgradeOrder({
-			plan: rememberChoice,
+			plan: submittedPlan,
 			ownedSkills: hasSkills,
 			skillInfo: SkillInfo,
 			skillTreeView: SkillTreeView,
@@ -1178,6 +1261,7 @@ export function createSkillList({
 	}
 
 	function onResetChoice(comp) {
+		invalidateApplyPrompt();
 		const root = comp.getRoot();
 		rememberChoice.forEach((_choice, skillId) => {
 			const skill = hasSkills[skillId];
@@ -1202,11 +1286,11 @@ export function createSkillList({
 				}
 			});
 		});
+		root.querySelectorAll('.skill .plus').forEach(plus => {
+			plus.textContent = '';
+		});
 		totalCounter = 0;
-		const skpointsEl = root.querySelector('.skpoints_count');
-		if (skpointsEl) {
-			skpointsEl.textContent = _points;
-		}
+		showPoints(root);
 		rememberChoice = new Map();
 	}
 

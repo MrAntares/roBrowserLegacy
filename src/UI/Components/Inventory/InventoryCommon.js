@@ -62,6 +62,18 @@ function _sanitizeHtml(str) {
 }
 
 /**
+ * Items the one-click identify counts as Magnifiers: Magnifier (611) and the
+ * one the official client checks next to it (12325)
+ */
+const MAGNIFIER_IDS = [611, 12325];
+
+/**
+ * First packet version with CZ_REQ_ONECLICK_ITEMIDENTIFY; older clients keep
+ * Ctrl + right click as a plain right click (the item's description)
+ */
+const ONECLICK_IDENTIFY_PACKETVER = 20141119;
+
+/**
  * Create an Inventory component.
  *
  * @param {object} config
@@ -204,8 +216,12 @@ export function createInventory(config) {
 
 		const closeBtn = root.querySelector('.titlebar .close');
 		if (closeBtn) {
+			// Close as the shortcut does: hiding the window under the pointer
+			// fires no mouseleave, so a bare display:none left its hover guard
+			// holding the map, and the next time the inventory was opened the
+			// map took the hover and the clicks through it.
 			closeBtn.addEventListener('click', () => {
-				Component._host.style.display = 'none';
+				Component.toggle();
 			});
 		}
 
@@ -949,8 +965,10 @@ export function createInventory(config) {
 		switch (item.type) {
 			case ItemType.HEALING:
 			case ItemType.USABLE:
-			case ItemType.CASH:
 				Component.onUseItem(item.index);
+				break;
+			case ItemType.CASH:
+				confirmOpenCashItem(item);
 				break;
 			case ItemType.CARD:
 				Component.onUseCard(item.index);
@@ -1306,6 +1324,11 @@ export function createInventory(config) {
 			return false;
 		}
 
+		if (event.ctrlKey && event.which === 3 && PACKETVER.value >= ONECLICK_IDENTIFY_PACKETVER) {
+			oneClickIdentify(item);
+			return false;
+		}
+
 		if (ItemInfo.uid === item.ITID) {
 			ItemInfo.remove();
 			if (favoriteTab && ItemCompare.ui) {
@@ -1334,6 +1357,36 @@ export function createInventory(config) {
 		}
 
 		return false;
+	}
+
+	/**
+	 * Ctrl + right click: identify with a Magnifier, as the official client's
+	 * item window does (UIItemWnd, right-click handler). Pet eggs are left
+	 * alone. Without a Magnifier it says so (msgstringtable 2735) and still
+	 * asks; the server checks for one too. The request goes only for an
+	 * unidentified item shown in the Equip tab.
+	 *
+	 * @param {Item} item
+	 */
+	function oneClickIdentify(item) {
+		if (item.ITID >= 9001 && item.ITID <= 9499) {
+			return;
+		}
+
+		const magnifiers = MAGNIFIER_IDS.reduce((sum, id) => sum + (Component.getItemById(id)?.count || 0), 0);
+		if (magnifiers < 1) {
+			ChatBox.addText(
+				DB.getMessage(2735, "You don't have any Magnifier."),
+				ChatBox.TYPE.ERROR,
+				ChatBox.FILTER.PUBLIC_LOG
+			);
+		}
+
+		if (_preferences.tab === Component.TAB.EQUIP && !item.IsIdentified) {
+			const pkt = new PACKET.CZ.REQ_ONECLICK_ITEMIDENTIFY();
+			pkt.index = item.index;
+			Network.sendPacket(pkt);
+		}
 	}
 
 	/**
@@ -1371,6 +1424,14 @@ export function createInventory(config) {
 	 * Ask to use an item
 	 */
 	function onItemUsed(event) {
+		// The official client does nothing on a Shift double-click: its two
+		// clicks already put the item's link in the chat (onItemClick).
+		if (event.shiftKey) {
+			event.stopImmediatePropagation();
+			event.preventDefault();
+			return;
+		}
+
 		const index = parseInt(this.getAttribute('data-index'), 10);
 		const item = Component.getItemByIndex(index);
 
@@ -1381,6 +1442,29 @@ export function createInventory(config) {
 
 		event.stopImmediatePropagation();
 		event.preventDefault();
+	}
+
+	/**
+	 * The official client asks before opening a cash shop item (type 18), from
+	 * the inventory and from the shortcut bars alike (msgstringtable 1226: once
+	 * opened its contents can only go to the Kafra storage), and uses it on Yes.
+	 * The item may have left the inventory while the box was open, and its
+	 * index gone to another item, so Yes uses it only if it is still there.
+	 *
+	 * @param {object} item
+	 */
+	function confirmOpenCashItem(item) {
+		const text = DB.getMessage(
+			1226,
+			"Do you want to open ^990099%s^000000? Once opened, the contents cannot be moved to other locations aside from the Kafra Storage. The item effect isn't doubled, even if the same items are used more than once."
+		).replace('%s', DB.getItemName(item));
+
+		UIManager.showPromptBox(text, 'ok', 'cancel', () => {
+			const current = Component.getItemByIndex(item.index);
+			if (current && current.ITID === item.ITID) {
+				Component.onUseItem(current.index);
+			}
+		});
 	}
 
 	/**

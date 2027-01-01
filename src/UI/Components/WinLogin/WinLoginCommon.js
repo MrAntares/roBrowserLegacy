@@ -27,6 +27,12 @@ export function createWinLogin({ name, htmlText, cssText }) {
 	let _inputPassword;
 	let _buttonSave;
 
+	/**
+	 * The "quit?" prompt while it is open, so a second Escape closes it
+	 * instead of stacking another one.
+	 */
+	let _exitPrompt = null;
+
 	Component.init = function init() {
 		this.draggable();
 
@@ -36,15 +42,15 @@ export function createWinLogin({ name, htmlText, cssText }) {
 		_inputPassword = root.querySelector('.pass');
 		_buttonSave = root.querySelector('.save');
 
-		// Input handlers — clear on mousedown
+		// Clicking a field only focuses it, as the official client's edit
+		// boxes do: the saved ID stays put. Stopping the event keeps the
+		// click from starting a window drag.
 		_inputUsername.addEventListener('mousedown', function (event) {
 			this.focus();
-			this.value = '';
 			event.stopImmediatePropagation();
 		});
 		_inputPassword.addEventListener('mousedown', function (event) {
 			this.focus();
-			this.value = '';
 			event.stopImmediatePropagation();
 		});
 
@@ -88,15 +94,14 @@ export function createWinLogin({ name, htmlText, cssText }) {
 	};
 
 	Component.onAppend = function onAppend() {
+		const isTokenMode = Configs.get('loginMode') === 'token';
+		_inputUsername.maxLength = isTokenMode ? 51 : 24;
+		_inputPassword.maxLength = isTokenMode ? 32 : 24;
+
 		_inputUsername.value = _preferences.saveID ? _preferences.ID : '';
 		_inputPassword.value = '';
 
-		Client.loadFile(
-			`${DB.INTERFACE_PATH}login_interface/chk_save${_preferences.saveID ? 'on' : 'off'}.bmp`,
-			url => {
-				_buttonSave.style.backgroundImage = 'url(' + url + ')';
-			}
-		);
+		updateSaveButton();
 
 		if (_preferences.ID.length) {
 			_inputPassword.focus();
@@ -111,8 +116,26 @@ export function createWinLogin({ name, htmlText, cssText }) {
 		}
 	};
 
+	Component.onRemove = function onRemove() {
+		closeExitPrompt();
+	};
+
 	Component.onKeyDown = function onKeyDown(event) {
 		if (this._host.style.display === 'none') return true;
+
+		// The prompt has no keys of its own: Escape answers No. Enter only
+		// reaches a prompt button that has focus, never the login behind it.
+		if (_exitPrompt) {
+			const onPrompt = document.activeElement === _exitPrompt._host;
+			if (event.which === KEYS.ESCAPE) {
+				closeExitPrompt();
+			}
+			if (event.which === KEYS.ESCAPE || (event.which === KEYS.ENTER && !onPrompt)) {
+				event.stopImmediatePropagation();
+				return false;
+			}
+			return true;
+		}
 
 		switch (event.which) {
 			case KEYS.ENTER:
@@ -137,17 +160,54 @@ export function createWinLogin({ name, htmlText, cssText }) {
 
 	function toggleSaveButton() {
 		_preferences.saveID = !_preferences.saveID;
-		Client.loadFile(
-			`${DB.INTERFACE_PATH}login_interface/chk_save${_preferences.saveID ? 'on' : 'off'}.bmp`,
-			url => {
-				_buttonSave.style.backgroundImage = 'url(' + url + ')';
-			}
-		);
+		updateSaveButton();
 	}
 
+	/**
+	 * The template names its checkbox art (data-on / data-off): the 2025
+	 * window draws a plain 12x12 box with a separate "Save ID" label, the
+	 * older ones a bitmap with the label baked in.
+	 */
+	function updateSaveButton() {
+		const { on = 'login_interface/chk_saveon.bmp', off = 'login_interface/chk_saveoff.bmp' } = _buttonSave.dataset;
+		Client.loadFile(`${DB.INTERFACE_PATH}${_preferences.saveID ? on : off}`, url => {
+			_buttonSave.style.backgroundImage = 'url(' + url + ')';
+		});
+	}
+
+	/**
+	 * The official client asks before quitting from the login window
+	 * (msgstringtable 17), from both the close button and Escape.
+	 */
 	function exit() {
-		Component.onExitRequest();
+		if (_exitPrompt) {
+			return false;
+		}
+		_exitPrompt = UIManager.showPromptBox(
+			DB.getMessage(17, 'Are you sure that you want to quit?'),
+			'ok',
+			'cancel',
+			() => {
+				promptClosed();
+				Component.onExitRequest();
+			},
+			promptClosed
+		);
+		// Modal: nothing on the login window can be clicked or tabbed to
+		// while the question is open
+		Component._host.inert = true;
 		return false;
+	}
+
+	function promptClosed() {
+		_exitPrompt = null;
+		Component._host.inert = false;
+	}
+
+	function closeExitPrompt() {
+		const prompt = _exitPrompt;
+		promptClosed();
+		prompt?.remove();
 	}
 
 	function connect() {

@@ -55,6 +55,12 @@ export default {
 	/** @type {number} The bank's balance, as ZC_BANKING_CHECK and the deposits/withdrawals last told it */
 	bankMoney: 0,
 
+	/**
+	 * Weight percentage at which the Basic Info window shows the weight in red.
+	 * The server sends it with ZC 0x0ade; the official client keeps 50 until then.
+	 */
+	overWeightPercent: 50,
+
 	petId: 0,
 	pet: {},
 

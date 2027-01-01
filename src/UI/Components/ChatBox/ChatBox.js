@@ -928,6 +928,27 @@ ChatBox.onRemove = function OnRemove() {
 };
 
 /**
+ * Return true when `el` or one of its ancestors can scroll vertically, so
+ * Page Up / Page Down should be left to that control rather than dispatched.
+ *
+ * @param {Element|null} el
+ * @return {boolean}
+ */
+function hasScrollableTarget(el) {
+	let cur = el;
+	while (cur && cur !== document.body && cur !== document.documentElement) {
+		if (cur.scrollHeight > cur.clientHeight) {
+			const overflowY = getComputedStyle(cur).overflowY;
+			if (overflowY === 'auto' || overflowY === 'scroll') {
+				return true;
+			}
+		}
+		cur = cur.parentElement || cur.getRootNode()?.host || null;
+	}
+	return false;
+}
+
+/**
  * @param {number} key id to check
  * @return {boolean} found a shortcut ?
  */
@@ -1073,6 +1094,47 @@ ChatBox.onKeyDown = function OnKeyDown(event) {
 				}
 			}
 			return true;
+
+		// Page Up/Down scroll the chat log a page, or to its top/bottom with Ctrl
+		// (official UINewChatWnd messages 3 and 4).
+		case KEYS.PAGEUP:
+		case KEYS.PAGEDOWN: {
+			if (UIManager.getComponent('ShortCutOption')?.isCapturing) {
+				return true;
+			}
+			const ownsFocus =
+				!activeElement ||
+				activeElement === document.body ||
+				activeElement.tagName === 'CANVAS' ||
+				isChatInputFocused ||
+				root.contains(activeElement);
+			// Leave the keys to another focused window only when it actually scrolls locally.
+			if (!ownsFocus && hasScrollableTarget(activeElement)) {
+				return true;
+			}
+			if (
+				(!isChatInputFocused || event.ctrlKey || KEYS.CTRL || event.altKey || KEYS.ALT) &&
+				ChatBox.processBattleMode(event.which)
+			) {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				return false;
+			}
+			const content = root.querySelector(`.content[data-content="${this.activeTab}"]`);
+			if (!ownsFocus || !content) {
+				return true;
+			}
+			const up = event.which === KEYS.PAGEUP;
+			if (event.ctrlKey) {
+				content.scrollTop = up ? 0 : content.scrollHeight;
+			} else {
+				// A page less one line, so consecutive pages overlap by a line.
+				const line = parseFloat(getComputedStyle(content).lineHeight) || 14;
+				const page = Math.max(line, content.clientHeight - line);
+				content.scrollTop += up ? -page : page;
+			}
+			break;
+		}
 
 		// Message from history
 		case KEYS.UP:

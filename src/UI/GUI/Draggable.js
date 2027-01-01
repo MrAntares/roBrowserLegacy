@@ -47,6 +47,10 @@ export function attachDraggable(component, handle) {
 			return;
 		}
 
+		if (typeof component.canStartDrag === 'function' && !component.canStartDrag(event)) {
+			return;
+		}
+
 		const x = host.offsetLeft - Mouse.screen.x;
 		const y = host.offsetTop - Mouse.screen.y;
 		const width = host.offsetWidth;
