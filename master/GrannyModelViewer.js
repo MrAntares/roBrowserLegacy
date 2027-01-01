@@ -176598,6 +176598,17 @@ var init_PacketStructure = __esmMin((() => {
 		this.targetYpos = fp.readShort();
 	};
 	PACKET.ZC.FASTMOVE.size = 10;
+	PACKET.ZC.NAVIGATION_ACTIVE = function PACKET_ZC_NAVIGATION_ACTIVE(fp, end) {
+		if (end - fp.tell() < 25) return;
+		this.type = fp.readUChar();
+		this.flag = fp.readUChar();
+		this.hideWindow = fp.readUChar();
+		this.mapName = fp.readBinaryString(16);
+		this.x = fp.readShort();
+		this.y = fp.readShort();
+		this.mobID = fp.readUShort();
+	};
+	PACKET.ZC.NAVIGATION_ACTIVE.size = 27;
 	PACKET.ZC.UPDATE_MISSION_HUNT2 = function PACKET_ZC_UPDATE_MISSION_HUNT2(fp, end) {
 		this.questCount = (end - fp.tell()) / 12 | 0;
 		this.hunt = (function(questCount) {
@@ -178749,6 +178760,10 @@ var init_PacketStructure = __esmMin((() => {
 		this.look = fp.readUShort();
 	};
 	PACKET.ZC.ITEM_PICKUP_ACK7.size = PacketVerManager_default.value >= 20181121 ? 69 : 59;
+	PACKET.ZC.UI_OPEN_LEGACY = function PACKET_ZC_UI_OPEN_LEGACY(fp, end) {
+		this.ui_type = fp.readByte();
+	};
+	PACKET.ZC.UI_OPEN_LEGACY.size = 3;
 	PACKET.CH.MAKE_CHAR3 = function PACKET_CH_MAKE_CHAR3() {
 		this.name = "";
 		this.CharNum = 0;
@@ -180519,6 +180534,11 @@ var init_PacketStructure = __esmMin((() => {
 		this.charinfo = PacketVerManager_default.parseCharInfo(fp, end)[0];
 	};
 	PACKET.HC.ACCEPT_MAKECHAR.size = 0;
+	PACKET.ZC.PLAY_NPC_BGM2 = function PACKET_ZC_PLAY_NPC_BGM2(fp, end) {
+		this.playType = fp.readUChar();
+		this.Bgm = fp.readBinaryString(end - fp.tell());
+	};
+	PACKET.ZC.PLAY_NPC_BGM2.size = -1;
 	PACKET.ZC.REPUTE_INFO = function PACKET_ZC_REPUTE_INFO(fp, end) {
 		this.success = fp.readUChar();
 		const repute_size = 16;
@@ -215110,6 +215130,7 @@ var init_PacketRegister = __esmMin((() => {
 		2257: PACKET.ZC.REQ_TAKEOFF_EQUIP_ACK2,
 		2258: PACKET.ZC.FASTMOVE,
 		2262: PACKET.ZC.CLOSE_SCRIPT,
+		2274: PACKET.ZC.NAVIGATION_ACTIVE,
 		2263: PACKET.CZ.REQ_ENTRY_QUEUE_APPLY,
 		2264: PACKET.ZC.ACK_ENTRY_QUEUE_APPLY,
 		2265: PACKET.ZC.NOTIFY_ENTRY_QUEUE_APPLY,
@@ -215248,6 +215269,7 @@ var init_PacketRegister = __esmMin((() => {
 		2608: PACKET.ZC.ACK_REQNAMEALL2,
 		2614: PACKET.ZC.HP_INFO_TINY,
 		2615: PACKET.ZC.ITEM_PICKUP_ACK7,
+		2616: PACKET.ZC.UI_OPEN_LEGACY,
 		2617: PACKET.CH.MAKE_CHAR3,
 		2619: PACKET.ZC.HAT_EFFECT,
 		2625: PACKET.ZC.SKILL_SCALE,
@@ -215408,6 +215430,7 @@ var init_PacketRegister = __esmMin((() => {
 		2940: PACKET.ZC.BAN_LIST3,
 		2941: PACKET.ZC.MEMBERMGR_INFO3,
 		2927: PACKET.HC.ACCEPT_MAKECHAR,
+		2956: PACKET.ZC.PLAY_NPC_BGM2,
 		2957: PACKET.ZC.REPUTE_INFO,
 		2990: PACKET.ZC.ACK_TAKEOFF_EQUIP_ALL,
 		3002: PACKET.ZC.BROADCASTING_SPECIAL_ITEM_OBTAIN2,
@@ -245148,6 +245171,19 @@ function createQuest(config) {
 	Quest.toggle = function toggle() {
 		if ((this._host ? getComputedStyle(this._host).display : "none") !== "none") this.ui.hide();
 		else this.ui.show();
+	};
+	/**
+	* Show the quest window, and the details of one quest when it is in the list
+	*
+	* @param {number} questID - 0 to only show the window
+	*/
+	Quest.showQuest = function showQuest(questID) {
+		if (questID) {
+			Quest.showQuestInfo(questID);
+			return;
+		}
+		this.ui.show();
+		this.focus();
 	};
 	/**
 	* Set Quest list
@@ -479268,6 +479304,17 @@ function onMessage$1(pkt) {
 	else ChatBox_default.addText(DB.getMessage(pkt.msg), ChatBox_default.TYPE.PUBLIC, ChatBox_default.FILTER.PUBLIC_LOG);
 }
 /**
+* Server message using msgstringtable, formatted with a value
+*
+* @param {object} pkt - PACKET.ZC.MSG_VALUE
+*/
+function onMessageValue(pkt) {
+	let value = pkt.value;
+	if (pkt.msg === 3278) value = DB.getItemInfo(pkt.value).identifiedDisplayName;
+	const text = DB.getMessage(pkt.msg).replace(/%[dsiu]/, value);
+	ChatBox_default.addText(text, ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG, "#FFFF00");
+}
+/**
 * Recovery of a status
 *
 * @param {object} pkt - PACKET.ZC.RECOVERY
@@ -479436,6 +479483,7 @@ function MainEngine$11() {
 	Network.hookPacket(PACKET.ZC.ACTION_FAILURE, onActionFailure);
 	Network.hookPacket(PACKET.ZC.MSG, onMessage$1);
 	Network.hookPacket(PACKET.ZC.MSG_COLOR, onMessage$1);
+	Network.hookPacket(PACKET.ZC.MSG_VALUE, onMessageValue);
 	if (PacketVerManager_default.value < 20141022) Network.hookPacket(PACKET.ZC.RECOVERY, onRecovery);
 	else Network.hookPacket(PACKET.ZC.RECOVERY2, onRecovery);
 	Network.hookPacket(PACKET.ZC.BLACKSMITH_RANK, onRank);
@@ -479904,11 +479952,45 @@ function onSound(pkt) {
 /**
 * Received bgm from npc
 *
-* @param {object} pkt - PACKET.ZC.PLAY_NPC_BGM
+* @param {object} pkt - PACKET.ZC.PLAY_NPC_BGM or PACKET.ZC.PLAY_NPC_BGM2
 */
 function onBGM(pkt) {
 	if (!pkt.Bgm.match(/\.mp3$/i)) pkt.Bgm += ".mp3";
 	BGM.play(pkt.Bgm);
+}
+/**
+* Script asks the client to show the route to a place (script command navigateto)
+*
+* @param {object} pkt - PACKET.ZC.NAVIGATION_ACTIVE
+*/
+function onNavigation(pkt) {
+	if (typeof pkt.type === "undefined") return;
+	if (pkt.type !== 0) {
+		console.warn(`[PACKET.ZC.NAVIGATION_ACTIVE] navigation type ${pkt.type} not implemented`);
+		return;
+	}
+	Navigation_default.navigateTo({
+		startMap: MapRenderer.currentMap,
+		startX: SessionStorage_default.Entity.position[0] | 0,
+		startY: SessionStorage_default.Entity.position[1] | 0,
+		endMap: pkt.mapName,
+		endX: pkt.x,
+		endY: pkt.y,
+		displayName: `${pkt.mapName} (${pkt.x}, ${pkt.y})`
+	});
+	Navigation_default.show();
+}
+/**
+* Script opens a book (script command readbook)
+*
+* @param {object} pkt - PACKET.ZC.READ_BOOK
+*/
+function onReadBook(pkt) {
+	const item = { ITID: pkt.bookID };
+	Client.loadFile(`data/book/${pkt.bookID}.txt`, (data) => {
+		MakeReadBook_default.startBook(data, item);
+		MakeReadBook_default.openBook();
+	});
 }
 /**
 * Initialize
@@ -479928,6 +480010,9 @@ function NPCEngine$1() {
 	Network.hookPacket(PACKET.ZC.PROGRESS_CANCEL, onProgressBarStop);
 	Network.hookPacket(PACKET.ZC.SOUND, onSound);
 	Network.hookPacket(PACKET.ZC.PLAY_NPC_BGM, onBGM);
+	Network.hookPacket(PACKET.ZC.PLAY_NPC_BGM2, onBGM);
+	Network.hookPacket(PACKET.ZC.NAVIGATION_ACTIVE, onNavigation);
+	Network.hookPacket(PACKET.ZC.READ_BOOK, onReadBook);
 	Network.hookPacket(PACKET.ZC.CLOSE_SCRIPT, onCloseScript);
 	Network.hookPacket(PACKET.ZC.DYNAMICNPC_CREATE_RESULT, onDynamicNPCCreateRequest);
 }
@@ -479940,12 +480025,15 @@ var init_NPC = __esmMin((() => {
 	init_NetworkManager();
 	init_PacketStructure();
 	init_Renderer();
+	init_MapRenderer();
 	init_NpcBox();
 	init_InputBox();
 	init_NpcMenu();
 	init_WinPopup();
 	init_MiniMap();
 	init_ChatBox();
+	init_Navigation();
+	init_MakeReadBook();
 	init_GUIComponent();
 	init_KeyEventHandler();
 	init_PacketVerManager();
@@ -502512,6 +502600,13 @@ var init_DressRoom = __esmMin((() => {
 */
 function onUIOpen(pkt) {
 	switch (pkt.ui_type) {
+		case 0:
+			if (Configs.get("enableBank")) {
+				const bankOpen = new PACKET.CZ.REQ_BANK_OPEN();
+				bankOpen.AID = SessionStorage_default.AID;
+				Network.sendPacket(bankOpen);
+			}
+			break;
 		case 1:
 			if (PacketVerManager_default.value >= 20151104) {
 				if (NpcBox_default.__active) {
@@ -502523,6 +502618,9 @@ function onUIOpen(pkt) {
 			break;
 		case 5:
 			TipBox_default.showTip(pkt.data);
+			break;
+		case 6:
+			Controller$3.getUI().showQuest(pkt.data || 0);
 			break;
 		case 7:
 			if (Configs.get("enableCheckAttendance") && PacketVerManager_default.value >= 20180307) {
@@ -502567,6 +502665,7 @@ function onDressRoomOpen() {
 * Initialize
 */
 function MainEngine$7() {
+	Network.hookPacket(PACKET.ZC.UI_OPEN_LEGACY, onUIOpen);
 	Network.hookPacket(PACKET.ZC.UI_OPEN, onUIOpen);
 	Network.hookPacket(PACKET.ZC.UI_OPEN_V3, onUIOpen);
 	Network.hookPacket(PACKET.ZC.STYLE_CHANGE_RES, onStyleChangeResult);
@@ -502577,6 +502676,8 @@ var init_UIOpen = __esmMin((() => {
 	init_NetworkManager();
 	init_PacketStructure();
 	init_PacketVerManager();
+	init_SessionStorage();
+	init_Quest$1();
 	init_CheckAttendance();
 	init_EnchantGrade();
 	init_Enchant();
