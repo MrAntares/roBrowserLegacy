@@ -230,14 +230,15 @@ export function createSkillList({
 			const target = e.target.closest('.skill .icon, .skill .name');
 			if (target) {
 				const skillID = _resolveSkillID(target);
-				if (SkillDescription.uid === skillID) {
+				if (SkillDescription.uid === skillID && isHoverMode() && !isPinnedHere()) {
 					// A description the mouse opened stays open once right-clicked
-					if (isHoverMode() && !isPinnedHere()) {
-						SkillDescription.pinned = Component;
-						return;
-					}
-					SkillDescription.remove();
+					SkillDescription.pinned = Component;
 					return;
+				}
+				// The official window closes the description and opens it again at
+				// the cursor, for the same skill too (UINewSkillListWnd vfunc33).
+				if (SkillDescription.__active) {
+					SkillDescription.remove();
 				}
 				SkillDescription.append();
 				SkillDescription.setSkill(skillID);
