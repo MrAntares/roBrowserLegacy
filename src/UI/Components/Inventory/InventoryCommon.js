@@ -71,7 +71,7 @@ const MAGNIFIER_IDS = [611, 12325];
  * First packet version with CZ_REQ_ONECLICK_ITEMIDENTIFY; older clients keep
  * Ctrl + right click as a plain right click (the item's description)
  */
-const ONECLICK_IDENTIFY_PACKETVER = 20150513;
+const ONECLICK_IDENTIFY_PACKETVER = 20141119;
 
 /**
  * Create an Inventory component.

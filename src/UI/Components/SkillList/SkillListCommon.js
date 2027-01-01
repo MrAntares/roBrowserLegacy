@@ -88,6 +88,19 @@ export function createSkillList({
 	const skillDependencyTree = [];
 	let skillJobId = null;
 	let rememberChoice = new Map();
+	let _planRevision = 0;
+	let _applyPrompt = null;
+
+	/**
+	 * Close any open Apply confirmation prompt and invalidate pending submissions.
+	 */
+	function invalidateApplyPrompt() {
+		_planRevision++;
+		if (_applyPrompt) {
+			_applyPrompt.remove();
+			_applyPrompt = null;
+		}
+	}
 	const hasSkills = [];
 	let _justDragged = false;
 	/** Descriptions follow the mouse: View Skill Info, or the mini list's hover */
@@ -142,14 +155,24 @@ export function createSkillList({
 			// The official Apply button asks first (msgstringtable 1377) and spends
 			// the points only on Yes (UINewSkillListWnd message 0x10f).
 			root.querySelector('.apply')?.addEventListener('click', () => {
-				UIManager.showPromptBox(
+				invalidateApplyPrompt();
+				const submittedPlan = new Map(Array.from(rememberChoice, ([id, entry]) => [id, { ...entry }]));
+				const submittedRevision = _planRevision;
+				const submittedJobId = skillJobId;
+				_applyPrompt = UIManager.showPromptBox(
 					DB.getMessage(
 						1377,
 						'Once used, skill points cannot be re-allocated. Would you like to use the skill points?'
 					),
 					'ok',
 					'cancel',
-					() => onApplyChoice(this)
+					() => {
+						_applyPrompt = null;
+						onApplyChoice(this, submittedPlan, submittedRevision, submittedJobId);
+					},
+					() => {
+						_applyPrompt = null;
+					}
 				);
 			});
 		}
@@ -363,6 +386,7 @@ export function createSkillList({
 	};
 
 	Component.onRemove = function onRemove() {
+		invalidateApplyPrompt();
 		closeCastingInfo();
 
 		if (_btnLevelUp && _btnLevelUp.parentNode) {
@@ -578,6 +602,7 @@ export function createSkillList({
 			return;
 		}
 
+		invalidateApplyPrompt();
 		rememberChoice = result.plan;
 		totalCounter = result.cost;
 		renderRememberChoice(root);
@@ -1208,9 +1233,18 @@ export function createSkillList({
 		resize(comp, _preferences.width, _preferences.height);
 	}
 
-	function onApplyChoice(comp) {
+	function onApplyChoice(comp, submittedPlan, submittedRevision, submittedJobId) {
+		if (
+			submittedRevision !== _planRevision ||
+			submittedJobId !== skillJobId ||
+			!comp._host?.isConnected ||
+			comp._host.style.display === 'none'
+		) {
+			return;
+		}
+
 		const order = createSkillUpgradeOrder({
-			plan: rememberChoice,
+			plan: submittedPlan,
 			ownedSkills: hasSkills,
 			skillInfo: SkillInfo,
 			skillTreeView: SkillTreeView,
@@ -1227,6 +1261,7 @@ export function createSkillList({
 	}
 
 	function onResetChoice(comp) {
+		invalidateApplyPrompt();
 		const root = comp.getRoot();
 		rememberChoice.forEach((_choice, skillId) => {
 			const skill = hasSkills[skillId];

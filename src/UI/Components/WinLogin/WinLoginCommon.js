@@ -94,6 +94,10 @@ export function createWinLogin({ name, htmlText, cssText }) {
 	};
 
 	Component.onAppend = function onAppend() {
+		const isTokenMode = Configs.get('loginMode') === 'token';
+		_inputUsername.maxLength = isTokenMode ? 51 : 24;
+		_inputPassword.maxLength = isTokenMode ? 32 : 24;
+
 		_inputUsername.value = _preferences.saveID ? _preferences.ID : '';
 		_inputPassword.value = '';
 
