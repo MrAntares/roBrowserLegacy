@@ -880,7 +880,7 @@ Guild.reset = function reset() {
 
 	_members.length = 0;
 	_positions.length = 0;
-	_skills.length = 0;
+	_clearSkills(this);
 	_skpoints = 0;
 	_guildAccess = ACCESS_UNKNOWN;
 	_accessRequested = false;
@@ -1734,14 +1734,24 @@ Guild.updatePositionView = function updatePositionView() {
 	}
 };
 
+/**
+ * Clear stored guild skills before notifying listeners so readers (e.g. QuickSlot)
+ * see the skills as removed immediately.
+ *
+ * @param {object} component Guild component
+ */
+function _clearSkills(component) {
+	const removedSkillIds = _skills.map(skill => skill.SKID);
+	_skills.length = 0;
+	for (let i = 0, count = removedSkillIds.length; i < count; ++i) {
+		component.onUpdateSkill(removedSkillIds[i], 0);
+	}
+}
+
 Guild.setSkills = function setSkills(skills) {
 	const root = _root(this);
 
-	for (let i = 0, count = _skills.length; i < count; ++i) {
-		this.onUpdateSkill(_skills[i].SKID, 0);
-	}
-
-	_skills.length = 0;
+	_clearSkills(this);
 	const list = root.querySelector('.content.skills .skill_list');
 	if (list) {
 		list.innerHTML = '';
