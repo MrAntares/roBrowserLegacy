@@ -80370,8 +80370,8 @@ var init_KeyEventHandler = __esmMin((() => {
 		HANJA: 25,
 		ESCAPE: 27,
 		SPACE: 32,
-		PAGEDOWN: 33,
-		PAGEUP: 34,
+		PAGEUP: 33,
+		PAGEDOWN: 34,
 		HOME: 35,
 		END: 36,
 		LEFT: 37,
@@ -82047,6 +82047,11 @@ var init_SessionStorage = __esmMin((() => {
 		},
 		/** @type {number} The bank's balance, as ZC_BANKING_CHECK and the deposits/withdrawals last told it */
 		bankMoney: 0,
+		/**
+		* Weight percentage at which the Basic Info window shows the weight in red.
+		* The server sends it with ZC 0x0ade; the official client keeps 50 until then.
+		*/
+		overWeightPercent: 50,
 		petId: 0,
 		pet: {},
 		elementalId: -1,
@@ -178742,6 +178747,18 @@ var init_PacketStructure = __esmMin((() => {
 		return pkt_buf;
 	};
 	PACKET.CZ.REQ_CHANGE_TITLE.size = 6;
+	PACKET.CZ.REQ_ONECLICK_ITEMIDENTIFY = class PACKET_CZ_REQ_ONECLICK_ITEMIDENTIFY {
+		static size = 4;
+		constructor() {
+			this.index = 0;
+		}
+		build() {
+			const pkt_buf = new BinaryWriter(PACKET_CZ_REQ_ONECLICK_ITEMIDENTIFY.size);
+			pkt_buf.writeShort(2613);
+			pkt_buf.writeShort(this.index);
+			return pkt_buf;
+		}
+	};
 	PACKET.ZC.ITEM_PICKUP_ACK7 = function PACKET_ZC_ITEM_PICKUP_ACK7(fp, end) {
 		const option = new Struct("short index", "short value", "char param");
 		this.index = fp.readUShort();
@@ -220564,12 +220581,12 @@ var init_ItemPreview = __esmMin((() => {
 // src/UI/Components/ItemInfo/ItemInfo.html?raw
 var ItemInfo_default$2;
 var init_ItemInfo$2 = __esmMin((() => {
-	ItemInfo_default$2 = "<div class=\"ItemInfo\">\r\n	<div class=\"container\" data-background=\"basic_interface/collection_bg.bmp\">\r\n		<div class=\"collection\"></div>\r\n		<button\r\n			class=\"help\"\r\n			type=\"button\"\r\n			data-background=\"basic_interface/btn_help_normal.bmp\"\r\n			data-hover=\"basic_interface/btn_help_over.bmp\"\r\n			data-down=\"basic_interface/btn_help_pressed.bmp\"\r\n		></button>\r\n		<div class=\"preview-action\">\r\n			<button\r\n				class=\"btn_mounting\"\r\n				data-background=\"equip_preview\\btn_mounting_normal.bmp\"\r\n				data-down=\"equip_preview\\btn_mounting_press.bmp\"\r\n				data-hover=\"equip_preview\\btn_mounting_over.bmp\"\r\n				type=\"button\"\r\n				data-text=\"2922\"\r\n			></button>\r\n		</div>\r\n		<div class=\"event_view\">\r\n			<button\r\n				class=\"view\"\r\n				data-background=\"btn_view.bmp\"\r\n				data-down=\"btn_view_a.bmp\"\r\n				data-hover=\"btn_view_b.bmp\"\r\n			></button>\r\n			<span class=\"overlay_open\" data-text=\"1294\">Read</span>\r\n			<span class=\"overlay_read\" data-text=\"1295\">Auto Read</span>\r\n		</div>\r\n		<div class=\"title\"></div>\r\n		<button\r\n			class=\"close\"\r\n			data-background=\"basic_interface/sys_close_off.bmp\"\r\n			data-hover=\"basic_interface/sys_close_on.bmp\"\r\n		></button>\r\n		<div class=\"description\">\r\n			<div class=\"description-inner\"></div>\r\n		</div>\r\n		<button class=\"extend\" data-background=\"btn_resize.bmp\"></button>\r\n	</div>\r\n	<div class=\"option-container\"></div>\r\n	<div class=\"cardlist\">\r\n		<div class=\"border\"></div>\r\n	</div>\r\n</div>\r\n\r\n<div id=\"moveinfo-tooltip\"></div>\r\n";
+	ItemInfo_default$2 = "<div class=\"ItemInfo\">\r\n	<div class=\"container\" data-background=\"basic_interface/collection_bg.bmp\">\r\n		<div class=\"collection\"></div>\r\n		<button\r\n			class=\"help\"\r\n			type=\"button\"\r\n			data-background=\"basic_interface/btn_help_normal.bmp\"\r\n			data-hover=\"basic_interface/btn_help_over.bmp\"\r\n			data-down=\"basic_interface/btn_help_pressed.bmp\"\r\n		></button>\r\n		<div class=\"preview-action\">\r\n			<button\r\n				class=\"btn_mounting\"\r\n				data-background=\"equip_preview\\btn_mounting_normal.bmp\"\r\n				data-down=\"equip_preview\\btn_mounting_press.bmp\"\r\n				data-hover=\"equip_preview\\btn_mounting_over.bmp\"\r\n				type=\"button\"\r\n				data-text=\"2922\"\r\n			></button>\r\n		</div>\r\n		<div class=\"event_view\">\r\n			<button\r\n				class=\"view\"\r\n				data-background=\"btn_view.bmp\"\r\n				data-down=\"btn_view_a.bmp\"\r\n				data-hover=\"btn_view_b.bmp\"\r\n			></button>\r\n			<span class=\"overlay_open\" data-text=\"1294\">Read</span>\r\n			<span class=\"overlay_read\" data-text=\"1295\">Auto Read</span>\r\n		</div>\r\n		<div class=\"title\"></div>\r\n		<button\r\n			class=\"close\"\r\n			data-background=\"basic_interface/sys_close_off.bmp\"\r\n			data-hover=\"basic_interface/sys_close_on.bmp\"\r\n		></button>\r\n		<div class=\"description\">\r\n			<div class=\"description-inner\"></div>\r\n		</div>\r\n		<button class=\"extend\" data-background=\"btn_resize.bmp\"></button>\r\n	</div>\r\n	<div class=\"option-container\"></div>\r\n	<div class=\"cardlist\">\r\n		<div class=\"border\"></div>\r\n	</div>\r\n</div>\r\n\r\n<div class=\"moveinfo-box\"></div>\r\n";
 }));
 // src/UI/Components/ItemInfo/ItemInfo.css?raw
 var ItemInfo_default$1;
 var init_ItemInfo$1 = __esmMin((() => {
-	ItemInfo_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n\r\n.ItemInfo {\r\n	position: relative;\r\n	width: 280px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n.ItemInfo .container {\r\n	height: 140px;\r\n	position: relative;\r\n	box-shadow:\r\n		white 0px 0px 0px 3px inset,\r\n		rgb(192, 192, 192) 0px 0px 0px 4px inset;\r\n	background-repeat: no-repeat;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .event_view {\r\n	position: absolute;\r\n}\r\n.ItemInfo .event_view .view {\r\n	position: absolute;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	top: 6px;\r\n	left: 6px;\r\n}\r\n/* The item collection window's ID_HELP at (10, 10), shown for a box sold for cash */\r\n.ItemInfo .help {\r\n	display: none;\r\n	position: absolute;\r\n	top: 10px;\r\n	left: 10px;\r\n	width: 20px;\r\n	height: 20px;\r\n	padding: 0;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	z-index: 1;\r\n}\r\n.ItemInfo .help.shown {\r\n	display: block;\r\n}\r\n.ItemInfo .collection {\r\n	position: absolute;\r\n	top: 11px;\r\n	left: 10px;\r\n	width: 75px;\r\n	height: 100px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n.ItemInfo .title {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 86px;\r\n	width: 185px;\r\n	height: 14px;\r\n	padding-left: 4px;\r\n	padding-top: 6px;\r\n	text-shadow: 1px 1px 0px white;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n.ItemInfo .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	display: block;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n}\r\n.ItemInfo .description {\r\n	position: absolute;\r\n	top: 35px;\r\n	left: 100px;\r\n	line-height: 18px;\r\n	width: 170px;\r\n	height: 75px;\r\n	overflow-y: auto;\r\n}\r\n.ItemInfo .description .description-inner {\r\n	width: 150px;\r\n	white-space: pre-wrap;\r\n}\r\n.ItemInfo .extend {\r\n	position: absolute;\r\n	right: 4px;\r\n	bottom: 3px;\r\n	width: 13px;\r\n	height: 13px;\r\n	border: none;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n.ItemInfo .cardlist {\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	margin-top: 3px;\r\n}\r\n.ItemInfo .cardlist .border {\r\n	border: 1px solid #c1c6c2;\r\n	padding-top: 2px;\r\n	padding-left: 5px;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .cardlist .item {\r\n	position: relative;\r\n	display: inline-block;\r\n}\r\n.ItemInfo .cardlist .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n.ItemInfo .cardlist .item .name {\r\n	position: absolute;\r\n	top: -20px;\r\n	left: -20px;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n.ItemInfo .cardlist .item:hover .name {\r\n	display: block;\r\n}\r\n\r\n.ItemInfo .book_open {\r\n	margin-top: 6px;\r\n	margin-left: 7px;\r\n}\r\n.ItemInfo .book_read {\r\n	position: absolute;\r\n	margin-top: 7px;\r\n}\r\n\r\n.ItemInfo .overlay_open {\r\n	pointer-events: none;\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	color: white;\r\n	text-shadow: black 1px 1px;\r\n	top: -7px;\r\n	left: 7px;\r\n	text-align: center;\r\n	padding: 3px 4px 1px 4px;\r\n	display: none;\r\n}\r\n.ItemInfo .overlay_read {\r\n	pointer-events: none;\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	color: white;\r\n	text-shadow: black 1px 1px;\r\n	top: -7px;\r\n	left: 27px;\r\n	text-align: center;\r\n	padding: 3px 4px 1px 4px;\r\n	display: none;\r\n}\r\n\r\n.ItemInfo .optionlist {\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	margin-top: 3px;\r\n}\r\n.ItemInfo .optionlist .border {\r\n	border: 1px solid #c1c6c2;\r\n	padding-top: 2px;\r\n	padding-left: 5px;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .optionlist .item {\r\n	position: relative;\r\n	display: inline-block;\r\n}\r\n.ItemInfo .optionlist .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n.ItemInfo .optionlist .item .name {\r\n	position: absolute;\r\n	top: -20px;\r\n	left: -20px;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n.ItemInfo .optionlist .item:hover .name {\r\n	display: block;\r\n}\r\n\r\n.ItemInfo .title.damaged {\r\n	text-shadow: red 1px 1px 0px;\r\n}\r\n\r\n.ItemInfo .preview-action {\r\n	padding-top: 115px;\r\n	padding-left: 9px;\r\n}\r\n\r\n.moveinfo-label {\r\n	color: #000000;\r\n	display: block;\r\n	text-decoration: underline;\r\n}\r\n\r\n#moveinfo-tooltip {\r\n	position: absolute;\r\n	display: none;\r\n	pointer-events: none;\r\n	z-index: 9999;\r\n	background: #e6e7ef;\r\n	border: 2px solid #bdbdee;\r\n	padding: 6px 8px;\r\n	color: #183984;\r\n	white-space: nowrap;\r\n	border-radius: 8px;\r\n}\r\n\r\n.ItemInfo .btn_mounting {\r\n	border: 0;\r\n	width: 80px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n";
+	ItemInfo_default$1 = ":host {\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n\r\n.ItemInfo {\r\n	position: relative;\r\n	width: 280px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n.ItemInfo .container {\r\n	height: 140px;\r\n	position: relative;\r\n	box-shadow:\r\n		white 0px 0px 0px 3px inset,\r\n		rgb(192, 192, 192) 0px 0px 0px 4px inset;\r\n	background-repeat: no-repeat;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .event_view {\r\n	position: absolute;\r\n}\r\n.ItemInfo .event_view .view {\r\n	position: absolute;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n	top: 6px;\r\n	left: 6px;\r\n}\r\n/* The item collection window's ID_HELP at (10, 10), shown for a box sold for cash */\r\n.ItemInfo .help {\r\n	display: none;\r\n	position: absolute;\r\n	top: 10px;\r\n	left: 10px;\r\n	width: 20px;\r\n	height: 20px;\r\n	padding: 0;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	z-index: 1;\r\n}\r\n.ItemInfo .help.shown {\r\n	display: block;\r\n}\r\n.ItemInfo .collection {\r\n	position: absolute;\r\n	top: 11px;\r\n	left: 10px;\r\n	width: 75px;\r\n	height: 100px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n.ItemInfo .title {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 86px;\r\n	width: 185px;\r\n	height: 14px;\r\n	padding-left: 4px;\r\n	padding-top: 6px;\r\n	text-shadow: 1px 1px 0px white;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n.ItemInfo .close {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 3px;\r\n	width: 11px;\r\n	height: 11px;\r\n	display: block;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: none;\r\n}\r\n.ItemInfo .description {\r\n	position: absolute;\r\n	top: 35px;\r\n	left: 100px;\r\n	line-height: 18px;\r\n	width: 170px;\r\n	height: 75px;\r\n	overflow-y: auto;\r\n}\r\n.ItemInfo .description .description-inner {\r\n	width: 150px;\r\n	white-space: pre-wrap;\r\n}\r\n.ItemInfo .extend {\r\n	position: absolute;\r\n	right: 4px;\r\n	bottom: 3px;\r\n	width: 13px;\r\n	height: 13px;\r\n	border: none;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n.ItemInfo .cardlist {\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	margin-top: 3px;\r\n}\r\n.ItemInfo .cardlist .border {\r\n	border: 1px solid #c1c6c2;\r\n	padding-top: 2px;\r\n	padding-left: 5px;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .cardlist .item {\r\n	position: relative;\r\n	display: inline-block;\r\n}\r\n.ItemInfo .cardlist .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n.ItemInfo .cardlist .item .name {\r\n	position: absolute;\r\n	top: -20px;\r\n	left: -20px;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n.ItemInfo .cardlist .item:hover .name {\r\n	display: block;\r\n}\r\n\r\n.ItemInfo .book_open {\r\n	margin-top: 6px;\r\n	margin-left: 7px;\r\n}\r\n.ItemInfo .book_read {\r\n	position: absolute;\r\n	margin-top: 7px;\r\n}\r\n\r\n.ItemInfo .overlay_open {\r\n	pointer-events: none;\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	color: white;\r\n	text-shadow: black 1px 1px;\r\n	top: -7px;\r\n	left: 7px;\r\n	text-align: center;\r\n	padding: 3px 4px 1px 4px;\r\n	display: none;\r\n}\r\n.ItemInfo .overlay_read {\r\n	pointer-events: none;\r\n	position: absolute;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	background: rgba(0, 0, 0, 0.5);\r\n	color: white;\r\n	text-shadow: black 1px 1px;\r\n	top: -7px;\r\n	left: 27px;\r\n	text-align: center;\r\n	padding: 3px 4px 1px 4px;\r\n	display: none;\r\n}\r\n\r\n.ItemInfo .optionlist {\r\n	border-radius: 5px;\r\n	background: white;\r\n	padding: 2px;\r\n	margin-top: 3px;\r\n}\r\n.ItemInfo .optionlist .border {\r\n	border: 1px solid #c1c6c2;\r\n	padding-top: 2px;\r\n	padding-left: 5px;\r\n	border-radius: 5px;\r\n}\r\n.ItemInfo .optionlist .item {\r\n	position: relative;\r\n	display: inline-block;\r\n}\r\n.ItemInfo .optionlist .item .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n.ItemInfo .optionlist .item .name {\r\n	position: absolute;\r\n	top: -20px;\r\n	left: -20px;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n.ItemInfo .optionlist .item:hover .name {\r\n	display: block;\r\n}\r\n\r\n.ItemInfo .title.damaged {\r\n	text-shadow: red 1px 1px 0px;\r\n}\r\n\r\n.ItemInfo .preview-action {\r\n	padding-top: 115px;\r\n	padding-left: 9px;\r\n}\r\n\r\n.moveinfo-label {\r\n	color: #000000;\r\n	display: block;\r\n	text-decoration: underline;\r\n}\r\n\r\n/* The official client's round box (UIRoundBoxTooltipWnd): a 1px #b8b8ef edge\r\n   around #e7e7ef, dark blue 12px text, lines 4.8px apart, 5px above and below\r\n   and about 7px either side. */\r\n.moveinfo-box {\r\n	position: absolute;\r\n	display: none;\r\n	z-index: 1;\r\n	background: #e7e7ef;\r\n	border: 1px solid #b8b8ef;\r\n	border-radius: 4px;\r\n	padding: 5px 7px;\r\n	color: #1a3b80;\r\n	font-size: 12px;\r\n	line-height: 14px;\r\n	white-space: nowrap;\r\n}\r\n\r\n.moveinfo-box div + div {\r\n	margin-top: 5px;\r\n}\r\n\r\n.ItemInfo .btn_mounting {\r\n	border: 0;\r\n	width: 80px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n";
 }));
 // src/DB/Status/StatusConst.js
 var StatusConst_default;
@@ -232448,6 +232465,15 @@ var init_WhisperBox = __esmMin((() => {
 						event.stopImmediatePropagation();
 						return false;
 					}
+					case KEYS.PAGEUP:
+					case KEYS.PAGEDOWN: {
+						const content = this._contentEl;
+						const line = parseFloat(getComputedStyle(content).lineHeight) || 14;
+						const page = Math.max(line, content.clientHeight - line);
+						content.scrollTop += event.which === KEYS.PAGEUP ? -page : page;
+						event.stopImmediatePropagation();
+						return false;
+					}
 					case KEYS.UP:
 					case KEYS.DOWN: {
 						const historyMsg = event.which === KEYS.UP ? this.history.previous() : this.history.next();
@@ -241863,6 +241889,10 @@ var init_ShortCutOption = __esmMin((() => {
 	* Remove from window (and so clean up)
 	*/
 	ShortCutOption.onRemove = function() {
+		ShortCutOption.isCapturing = false;
+		this.getRoot().querySelectorAll("td.selected").forEach((el) => {
+			el.classList.remove("selected");
+		});
 		_preferences$38.x = parseInt(this._host.style.left, 10);
 		_preferences$38.y = parseInt(this._host.style.top, 10);
 		_preferences$38.save();
@@ -244084,6 +244114,9 @@ function _escapeHTML$2(text) {
 function _isNumeric(val) {
 	return !isNaN(parseFloat(val)) && isFinite(val);
 }
+function isItemSkill(skill) {
+	return Number.isInteger(skill?.level2) && skill.level2 < skill.level;
+}
 function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnMiniHover = false, guardMissingJob = false, readdSkillOnUpdate = false, listOnly = false, dragFrom = null, titlebarText = null, containerSelector = null, preferenceDefaults = {
 	x: 100,
 	y: 200,
@@ -244108,6 +244141,18 @@ function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnM
 	const skillDependencyTree = [];
 	let skillJobId = null;
 	let rememberChoice = /* @__PURE__ */ new Map();
+	let _planRevision = 0;
+	let _applyPrompt = null;
+	/**
+	* Close any open Apply confirmation prompt and invalidate pending submissions.
+	*/
+	function invalidateApplyPrompt() {
+		_planRevision++;
+		if (_applyPrompt) {
+			_applyPrompt.remove();
+			_applyPrompt = null;
+		}
+	}
 	const hasSkills = [];
 	let _justDragged = false;
 	/** Descriptions follow the mouse: View Skill Info, or the mini list's hover */
@@ -244150,7 +244195,16 @@ function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnM
 				onResetChoice(this);
 			});
 			root.querySelector(".apply")?.addEventListener("click", () => {
-				onApplyChoice(this);
+				invalidateApplyPrompt();
+				const submittedPlan = new Map(Array.from(rememberChoice, ([id, entry]) => [id, { ...entry }]));
+				const submittedRevision = _planRevision;
+				const submittedJobId = skillJobId;
+				_applyPrompt = UIManager.showPromptBox(DB.getMessage(1377, "Once used, skill points cannot be re-allocated. Would you like to use the skill points?"), "ok", "cancel", () => {
+					_applyPrompt = null;
+					onApplyChoice(this, submittedPlan, submittedRevision, submittedJobId);
+				}, () => {
+					_applyPrompt = null;
+				});
 			});
 		}
 		const levelupBtn = root.querySelector(".btn.levelup");
@@ -244291,6 +244345,12 @@ function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnM
 		Client.loadFile(`${DB.INTERFACE_PATH}basic_interface/arw_left.bmp`, (data) => {
 			_lArrow = `url(${data})`;
 		});
+		const tree = root.querySelector(".contentbig");
+		if (tree) [["--no-skill", "no_skill.bmp"], ["--item-skill", "item_skill.bmp"]].forEach(([property, file]) => {
+			Client.loadFile(`${DB.INTERFACE_PATH}basic_interface/${file}`, (data) => {
+				tree.style.setProperty(property, `url(${data})`);
+			});
+		});
 	};
 	Component.onAppend = function onAppend() {
 		if (!_preferences.show) this.ui.hide();
@@ -244301,6 +244361,7 @@ function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnM
 		if (cb) cb.checked = _preferences.skillInfo;
 	};
 	Component.onRemove = function onRemove() {
+		invalidateApplyPrompt();
 		closeCastingInfo();
 		if (_btnLevelUp && _btnLevelUp.parentNode) _btnLevelUp.remove();
 		_preferences.show = this.ui.is(":visible");
@@ -244447,6 +244508,7 @@ function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnM
 			availablePoints: _points
 		});
 		if (!result) return;
+		invalidateApplyPrompt();
 		rememberChoice = result.plan;
 		totalCounter = result.cost;
 		renderRememberChoice(root);
@@ -244455,18 +244517,32 @@ function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnM
 		rememberChoice.forEach((choice, skillId) => {
 			if (choice.isQuest) return;
 			const skill = hasSkills[skillId];
+			const level = skill?.level ?? 0;
 			root.querySelectorAll(`.skill.id${skillId}`).forEach((element) => {
 				element.classList.remove("active", "passive", "disabled");
 				element.classList.add(skill?.type ? "active" : "passive");
+				const plus = element.querySelector(".plus");
+				if (plus) {
+					plus.textContent = choice.count > level ? `+${choice.count - level}` : "";
+					return;
+				}
 				const levelEl = element.querySelector(".level");
 				if (levelEl) levelEl.style.display = "";
-				element.querySelectorAll(".current, .max").forEach((level) => {
-					level.textContent = choice.count;
+				element.querySelectorAll(".current, .max").forEach((value) => {
+					value.textContent = choice.count;
 				});
 			});
 		});
+		showPoints(root);
+	}
+	function showPoints(root) {
 		const skpointsEl = root.querySelector(".skpoints_count");
-		if (skpointsEl) skpointsEl.textContent = `${_points - totalCounter}/${_points}`;
+		if (!skpointsEl) return;
+		if (!totalCounter) {
+			skpointsEl.textContent = _points;
+			return;
+		}
+		skpointsEl.innerHTML = `<span class="left">${_points - totalCounter}</span>(<span class="spent">${totalCounter}</span>) / ${_points}`;
 	}
 	function getSkillPosition(JobId) {
 		const positions = [];
@@ -244501,7 +244577,7 @@ function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnM
 				element.className = `skill id${key} ${className}`;
 				element.setAttribute("data-index", key);
 				element.setAttribute("draggable", "true");
-				element.innerHTML = `<div class="name">${_escapeHTML$2(sk.SkillName).substr(0, 7)}...<br/></div><div class="icon"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" width="24" height="24" /></div><div class=selectable><span class="level" style="display: none">` + (sk.bSeperateLv ? `<button class="currentDown"></button><span class="current">0</span> / <span class="max">0</span><button class="currentUp"></button>` : "<span class=\"current\">0</span>") + "</span></div>";
+				element.innerHTML = `<div class="name">${_escapeHTML$2(sk.SkillName)}</div><div class="icon"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" width="24" height="24" /></div><span class="plus"></span><div class=selectable><span class="level" style="display: none">` + (sk.bSeperateLv ? `<button class="currentDown"></button><span class="current">0</span> / <span class="max">0</span><button class="currentUp"></button>` : "<span class=\"current\">0</span>") + "</span></div>";
 				const upBtn = element.querySelector(".level .currentUp");
 				if (upBtn) {
 					if (_rArrow) upBtn.style.backgroundImage = _rArrow;
@@ -244546,9 +244622,10 @@ function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnM
 		const className = !skill.level ? "disabled" : skill.type ? "active" : "passive";
 		const element = document.createElement("div");
 		element.className = `skill id${skill.SKID} ${className}`;
+		element.classList.toggle("item", isItemSkill(skill));
 		element.setAttribute("data-index", skill.SKID);
 		element.setAttribute("draggable", "true");
-		element.innerHTML = `<div class="name">${_escapeHTML$2(sk.SkillName).substr(0, 7)}...<br/></div><div class="icon"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" width="24" height="24" /></div><div class="levelupcontainer"></div><div class=selectable><span class="level">` + (sk.bSeperateLv ? `<button class="currentDown"></button><span class="current">${skill.level}</span> / <span class="max">${skill.level}</span><button class="currentUp"></button>` : `<span class="current">${skill.level}</span>`) + "</span></div>";
+		element.innerHTML = `<div class="name">${_escapeHTML$2(sk.SkillName)}</div><div class="icon"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" width="24" height="24" /></div><span class="plus"></span><div class="levelupcontainer"></div><div class=selectable><span class="level">` + (sk.bSeperateLv ? `<button class="currentDown"></button><span class="current">${skill.level}</span> / <span class="max">${skill.level}</span><button class="currentUp"></button>` : `<span class="current">${skill.level}</span>`) + "</span></div>";
 		const upBtn = element.querySelector(".level .currentUp");
 		if (upBtn) {
 			if (_rArrow) upBtn.style.backgroundImage = _rArrow;
@@ -244683,6 +244760,7 @@ function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnM
 		target.spcost = skill.spcost;
 		target.attackRange = skill.attackRange;
 		target.upgradable = skill.upgradable;
+		target.level2 = skill.level2;
 		if (Number.isInteger(skill.type)) target.type = skill.type;
 		root.querySelectorAll(`.skill.id${skill.SKID}`).forEach((element) => {
 			for (const el of element.querySelectorAll(".level .current, .level .max")) el.textContent = skill.level;
@@ -244694,6 +244772,7 @@ function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnM
 			if (spcost) spcost.textContent = skill.spcost;
 			element.classList.remove("active", "passive", "disabled");
 			element.classList.add(!skill.level ? "disabled" : skill.type ? "active" : "passive");
+			element.classList.toggle("item", isItemSkill(skill));
 			const levelupEl = element.querySelector(".levelup");
 			if (levelupEl) levelupEl.style.display = skill.upgradable && _points ? "" : "none";
 		});
@@ -244714,13 +244793,10 @@ function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnM
 	};
 	Component.setPoints = function setPoints(amount) {
 		const root = this.getRoot();
-		const el = root.querySelector(".skpoints_count");
-		if (el) el.textContent = amount;
-		if (!_points === !amount) {
-			_points = amount;
-			return;
-		}
+		const changed = !_points !== !amount;
 		_points = amount;
+		showPoints(root);
+		if (!changed) return;
 		const count = _list.length;
 		for (let i = 0; i < count; ++i) root.querySelectorAll(`.skill.id${_list[i].SKID} .levelup`).forEach((lu) => {
 			lu.style.display = _list[i].upgradable && amount ? "" : "none";
@@ -244834,9 +244910,10 @@ function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnM
 		_preferences.save();
 		resize(comp, _preferences.width, _preferences.height);
 	}
-	function onApplyChoice(comp) {
+	function onApplyChoice(comp, submittedPlan, submittedRevision, submittedJobId) {
+		if (submittedRevision !== _planRevision || submittedJobId !== skillJobId || !comp._host?.isConnected || comp._host.style.display === "none") return;
 		const order = createSkillUpgradeOrder({
-			plan: rememberChoice,
+			plan: submittedPlan,
 			ownedSkills: hasSkills,
 			skillInfo: SkillInfo,
 			skillTreeView: SkillTreeView,
@@ -244851,6 +244928,7 @@ function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnM
 		onResetChoice(comp);
 	}
 	function onResetChoice(comp) {
+		invalidateApplyPrompt();
 		const root = comp.getRoot();
 		rememberChoice.forEach((_choice, skillId) => {
 			const skill = hasSkills[skillId];
@@ -244867,9 +244945,11 @@ function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnM
 				if (levelEl) levelEl.style.display = !level && element.parentElement?.classList.contains("skillCol") ? "none" : "";
 			});
 		});
+		root.querySelectorAll(".skill .plus").forEach((plus) => {
+			plus.textContent = "";
+		});
 		totalCounter = 0;
-		const skpointsEl = root.querySelector(".skpoints_count");
-		if (skpointsEl) skpointsEl.textContent = _points;
+		showPoints(root);
 		rememberChoice = /* @__PURE__ */ new Map();
 	}
 	function onNecessarySkills(target, root) {
@@ -244966,12 +245046,12 @@ var init_SkillList$1 = __esmMin((() => {
 // src/UI/Components/SkillList/SkillListV2/SkillListV2.html?raw
 var SkillListV2_default$2;
 var init_SkillListV2$2 = __esmMin((() => {
-	SkillListV2_default$2 = "<div id=\"SkillListV2\">\r\n	<div class=\"border\">\r\n		<div class=\"titlebar\">\r\n			<ui-image src=\"basic_interface/btnbar_mid2.bmp\"></ui-image>\r\n			<div class=\"left\">\r\n				<ui-button\r\n					class=\"base\"\r\n					bg=\"basic_interface/sys_base_off.bmp\"\r\n					hover=\"basic_interface/sys_base_on.bmp\"\r\n				></ui-button>\r\n				<ui-text class=\"text\" msgid=\"283\">Skill Tree</ui-text>\r\n			</div>\r\n			<div class=\"right\">\r\n				<input type=\"checkbox\" class=\"view_skill_info\" />view skill info\r\n				<ui-button\r\n					class=\"base mini\"\r\n					bg=\"basic_interface/sys_mini_off.bmp\"\r\n					hover=\"basic_interface/sys_mini_on.bmp\"\r\n				></ui-button>\r\n				<ui-button\r\n					class=\"base close\"\r\n					bg=\"basic_interface/sys_close_off.bmp\"\r\n					hover=\"basic_interface/sys_close_on.bmp\"\r\n				></ui-button>\r\n			</div>\r\n			<div class=\"clear\"></div>\r\n		</div>\r\n\r\n		<div class=\"panel\">\r\n			<div class=\"content\" style=\"display: block; width: 256px; height: 320px\">\r\n				<!-- Just to get reference, will be removed -->\r\n				<ui-button\r\n					class=\"btn levelup\"\r\n					bg=\"basic_interface/skill_up_a.bmp\"\r\n					hover=\"basic_interface/skill_up_b.bmp\"\r\n					down=\"basic_interface/skill_up_c.bmp\"\r\n				></ui-button>\r\n				<div class=\"tabs-mini\">\r\n					<div class=\"tab-mini\">\r\n						<input type=\"radio\" name=\"css-tabs\" id=\"tab-1-mini\" checked class=\"tab-switch-mini\" />\r\n						<label for=\"tab-1-mini\" class=\"tab-label-mini\">1st</label>\r\n						<div class=\"tab-content-mini\">\r\n							<table id=\"minitab1\"></table>\r\n						</div>\r\n					</div>\r\n					<div class=\"tab-mini\">\r\n						<input type=\"radio\" name=\"css-tabs\" id=\"tab-2-mini\" class=\"tab-switch-mini\" />\r\n						<label for=\"tab-2-mini\" id=\"tabminil2\" class=\"tab-label-mini\">2nd</label>\r\n						<div class=\"tab-content-mini\">\r\n							<table id=\"minitab2\"></table>\r\n						</div>\r\n					</div>\r\n					<div class=\"tab-mini\">\r\n						<input type=\"radio\" name=\"css-tabs\" id=\"tab-3-mini\" class=\"tab-switch-mini\" />\r\n						<label for=\"tab-3-mini\" id=\"tabminil3\" class=\"tab-label-mini\">3rd</label>\r\n						<div class=\"tab-content-mini\">\r\n							<table id=\"minitab3\"></table>\r\n						</div>\r\n					</div>\r\n					<div class=\"tab-mini\">\r\n						<input type=\"radio\" name=\"css-tabs\" id=\"tab-4-mini\" class=\"tab-switch-mini\" />\r\n						<label for=\"tab-4-mini\" id=\"tabminil4\" class=\"tab-label-mini\">4th</label>\r\n						<div class=\"tab-content-mini\">\r\n							<table id=\"minitab4\"></table>\r\n						</div>\r\n					</div>\r\n					<div class=\"tab-mini\">\r\n						<input type=\"radio\" name=\"css-tabs\" id=\"tab-5-mini\" class=\"tab-switch-mini\" />\r\n						<label for=\"tab-5-mini\" class=\"tab-label-mini\">Etc</label>\r\n						<div class=\"tab-content-mini\">\r\n							<table id=\"minitab5\"></table>\r\n						</div>\r\n					</div>\r\n				</div>\r\n			</div>\r\n			<div class=\"contentbig\" style=\"width: 480px; height: 384px; display: block\">\r\n				<div class=\"tabs\">\r\n					<div class=\"tab\">\r\n						<input type=\"radio\" name=\"css-tabs\" id=\"tab-1\" checked class=\"tab-switch\" />\r\n						<label for=\"tab-1\" class=\"tab-label\">1st</label>\r\n						<div class=\"tab-content\">\r\n							<div id=\"positionSkills1\">\r\n								<div class=\"skillRow\" data-order=\"0\">\r\n									<div class=\"skillCol s0\"></div>\r\n									<div class=\"skillCol s1\"></div>\r\n									<div class=\"skillCol s2\"></div>\r\n									<div class=\"skillCol s3\"></div>\r\n									<div class=\"skillCol s4\"></div>\r\n									<div class=\"skillCol s5\"></div>\r\n									<div class=\"skillCol s6\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"1\">\r\n									<div class=\"skillCol s7\"></div>\r\n									<div class=\"skillCol s8\"></div>\r\n									<div class=\"skillCol s9\"></div>\r\n									<div class=\"skillCol s10\"></div>\r\n									<div class=\"skillCol s11\"></div>\r\n									<div class=\"skillCol s12\"></div>\r\n									<div class=\"skillCol s13\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"2\">\r\n									<div class=\"skillCol s14\"></div>\r\n									<div class=\"skillCol s15\"></div>\r\n									<div class=\"skillCol s16\"></div>\r\n									<div class=\"skillCol s17\"></div>\r\n									<div class=\"skillCol s18\"></div>\r\n									<div class=\"skillCol s19\"></div>\r\n									<div class=\"skillCol s20\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"3\">\r\n									<div class=\"skillCol s21\"></div>\r\n									<div class=\"skillCol s22\"></div>\r\n									<div class=\"skillCol s23\"></div>\r\n									<div class=\"skillCol s24\"></div>\r\n									<div class=\"skillCol s25\"></div>\r\n									<div class=\"skillCol s26\"></div>\r\n									<div class=\"skillCol s27\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"4\">\r\n									<div class=\"skillCol s28\"></div>\r\n									<div class=\"skillCol s29\"></div>\r\n									<div class=\"skillCol s30\"></div>\r\n									<div class=\"skillCol s31\"></div>\r\n									<div class=\"skillCol s32\"></div>\r\n									<div class=\"skillCol s33\"></div>\r\n									<div class=\"skillCol s34\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"5\">\r\n									<div class=\"skillCol s35\"></div>\r\n									<div class=\"skillCol s36\"></div>\r\n									<div class=\"skillCol s37\"></div>\r\n									<div class=\"skillCol s38\"></div>\r\n									<div class=\"skillCol s39\"></div>\r\n									<div class=\"skillCol s40\"></div>\r\n									<div class=\"skillCol s41\"></div>\r\n								</div>\r\n							</div>\r\n						</div>\r\n					</div>\r\n					<div class=\"tab\">\r\n						<input type=\"radio\" name=\"css-tabs\" id=\"tab-2\" class=\"tab-switch\" />\r\n						<label for=\"tab-2\" id=\"tabl2\" class=\"tab-label\">2nd</label>\r\n						<div class=\"tab-content\">\r\n							<div id=\"positionSkills2\">\r\n								<div class=\"skillRow\" data-order=\"0\">\r\n									<div class=\"skillCol s0\"></div>\r\n									<div class=\"skillCol s1\"></div>\r\n									<div class=\"skillCol s2\"></div>\r\n									<div class=\"skillCol s3\"></div>\r\n									<div class=\"skillCol s4\"></div>\r\n									<div class=\"skillCol s5\"></div>\r\n									<div class=\"skillCol s6\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"1\">\r\n									<div class=\"skillCol s7\"></div>\r\n									<div class=\"skillCol s8\"></div>\r\n									<div class=\"skillCol s9\"></div>\r\n									<div class=\"skillCol s10\"></div>\r\n									<div class=\"skillCol s11\"></div>\r\n									<div class=\"skillCol s12\"></div>\r\n									<div class=\"skillCol s13\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"2\">\r\n									<div class=\"skillCol s14\"></div>\r\n									<div class=\"skillCol s15\"></div>\r\n									<div class=\"skillCol s16\"></div>\r\n									<div class=\"skillCol s17\"></div>\r\n									<div class=\"skillCol s18\"></div>\r\n									<div class=\"skillCol s19\"></div>\r\n									<div class=\"skillCol s20\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"3\">\r\n									<div class=\"skillCol s21\"></div>\r\n									<div class=\"skillCol s22\"></div>\r\n									<div class=\"skillCol s23\"></div>\r\n									<div class=\"skillCol s24\"></div>\r\n									<div class=\"skillCol s25\"></div>\r\n									<div class=\"skillCol s26\"></div>\r\n									<div class=\"skillCol s27\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"4\">\r\n									<div class=\"skillCol s28\"></div>\r\n									<div class=\"skillCol s29\"></div>\r\n									<div class=\"skillCol s30\"></div>\r\n									<div class=\"skillCol s31\"></div>\r\n									<div class=\"skillCol s32\"></div>\r\n									<div class=\"skillCol s33\"></div>\r\n									<div class=\"skillCol s34\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"5\">\r\n									<div class=\"skillCol s35\"></div>\r\n									<div class=\"skillCol s36\"></div>\r\n									<div class=\"skillCol s37\"></div>\r\n									<div class=\"skillCol s38\"></div>\r\n									<div class=\"skillCol s39\"></div>\r\n									<div class=\"skillCol s40\"></div>\r\n									<div class=\"skillCol s41\"></div>\r\n								</div>\r\n							</div>\r\n						</div>\r\n					</div>\r\n					<div class=\"tab\">\r\n						<input type=\"radio\" name=\"css-tabs\" id=\"tab-3\" class=\"tab-switch\" />\r\n						<label for=\"tab-3\" id=\"tabl3\" class=\"tab-label\">3rd</label>\r\n						<div class=\"tab-content\">\r\n							<div id=\"positionSkills3\">\r\n								<div class=\"skillRow\" data-order=\"0\">\r\n									<div class=\"skillCol s0\"></div>\r\n									<div class=\"skillCol s1\"></div>\r\n									<div class=\"skillCol s2\"></div>\r\n									<div class=\"skillCol s3\"></div>\r\n									<div class=\"skillCol s4\"></div>\r\n									<div class=\"skillCol s5\"></div>\r\n									<div class=\"skillCol s6\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"1\">\r\n									<div class=\"skillCol s7\"></div>\r\n									<div class=\"skillCol s8\"></div>\r\n									<div class=\"skillCol s9\"></div>\r\n									<div class=\"skillCol s10\"></div>\r\n									<div class=\"skillCol s11\"></div>\r\n									<div class=\"skillCol s12\"></div>\r\n									<div class=\"skillCol s13\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"2\">\r\n									<div class=\"skillCol s14\"></div>\r\n									<div class=\"skillCol s15\"></div>\r\n									<div class=\"skillCol s16\"></div>\r\n									<div class=\"skillCol s17\"></div>\r\n									<div class=\"skillCol s18\"></div>\r\n									<div class=\"skillCol s19\"></div>\r\n									<div class=\"skillCol s20\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"3\">\r\n									<div class=\"skillCol s21\"></div>\r\n									<div class=\"skillCol s22\"></div>\r\n									<div class=\"skillCol s23\"></div>\r\n									<div class=\"skillCol s24\"></div>\r\n									<div class=\"skillCol s25\"></div>\r\n									<div class=\"skillCol s26\"></div>\r\n									<div class=\"skillCol s27\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"4\">\r\n									<div class=\"skillCol s28\"></div>\r\n									<div class=\"skillCol s29\"></div>\r\n									<div class=\"skillCol s30\"></div>\r\n									<div class=\"skillCol s31\"></div>\r\n									<div class=\"skillCol s32\"></div>\r\n									<div class=\"skillCol s33\"></div>\r\n									<div class=\"skillCol s34\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"5\">\r\n									<div class=\"skillCol s35\"></div>\r\n									<div class=\"skillCol s36\"></div>\r\n									<div class=\"skillCol s37\"></div>\r\n									<div class=\"skillCol s38\"></div>\r\n									<div class=\"skillCol s39\"></div>\r\n									<div class=\"skillCol s40\"></div>\r\n									<div class=\"skillCol s41\"></div>\r\n								</div>\r\n							</div>\r\n						</div>\r\n					</div>\r\n					<div class=\"tab\">\r\n						<input type=\"radio\" name=\"css-tabs\" id=\"tab-4\" class=\"tab-switch\" />\r\n						<label for=\"tab-4\" id=\"tabl4\" class=\"tab-label\">4th</label>\r\n						<div class=\"tab-content\">\r\n							<div id=\"positionSkills4\">\r\n								<div class=\"skillRow\" data-order=\"0\">\r\n									<div class=\"skillCol s0\"></div>\r\n									<div class=\"skillCol s1\"></div>\r\n									<div class=\"skillCol s2\"></div>\r\n									<div class=\"skillCol s3\"></div>\r\n									<div class=\"skillCol s4\"></div>\r\n									<div class=\"skillCol s5\"></div>\r\n									<div class=\"skillCol s6\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"1\">\r\n									<div class=\"skillCol s7\"></div>\r\n									<div class=\"skillCol s8\"></div>\r\n									<div class=\"skillCol s9\"></div>\r\n									<div class=\"skillCol s10\"></div>\r\n									<div class=\"skillCol s11\"></div>\r\n									<div class=\"skillCol s12\"></div>\r\n									<div class=\"skillCol s13\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"2\">\r\n									<div class=\"skillCol s14\"></div>\r\n									<div class=\"skillCol s15\"></div>\r\n									<div class=\"skillCol s16\"></div>\r\n									<div class=\"skillCol s17\"></div>\r\n									<div class=\"skillCol s18\"></div>\r\n									<div class=\"skillCol s19\"></div>\r\n									<div class=\"skillCol s20\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"3\">\r\n									<div class=\"skillCol s21\"></div>\r\n									<div class=\"skillCol s22\"></div>\r\n									<div class=\"skillCol s23\"></div>\r\n									<div class=\"skillCol s24\"></div>\r\n									<div class=\"skillCol s25\"></div>\r\n									<div class=\"skillCol s26\"></div>\r\n									<div class=\"skillCol s27\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"4\">\r\n									<div class=\"skillCol s28\"></div>\r\n									<div class=\"skillCol s29\"></div>\r\n									<div class=\"skillCol s30\"></div>\r\n									<div class=\"skillCol s31\"></div>\r\n									<div class=\"skillCol s32\"></div>\r\n									<div class=\"skillCol s33\"></div>\r\n									<div class=\"skillCol s34\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"5\">\r\n									<div class=\"skillCol s35\"></div>\r\n									<div class=\"skillCol s36\"></div>\r\n									<div class=\"skillCol s37\"></div>\r\n									<div class=\"skillCol s38\"></div>\r\n									<div class=\"skillCol s39\"></div>\r\n									<div class=\"skillCol s40\"></div>\r\n									<div class=\"skillCol s41\"></div>\r\n								</div>\r\n							</div>\r\n						</div>\r\n					</div>\r\n					<div class=\"tab\">\r\n						<input type=\"radio\" name=\"css-tabs\" id=\"tab-5\" class=\"tab-switch\" />\r\n						<label for=\"tab-5\" class=\"tab-label\">Etc</label>\r\n						<div class=\"tab-content\">\r\n							<div id=\"etcBIG5\">\r\n								<div class=\"skillRow\" data-order=\"0\">\r\n									<div class=\"skillCol s0\"></div>\r\n									<div class=\"skillCol s1\"></div>\r\n									<div class=\"skillCol s2\"></div>\r\n									<div class=\"skillCol s3\"></div>\r\n									<div class=\"skillCol s4\"></div>\r\n									<div class=\"skillCol s5\"></div>\r\n									<div class=\"skillCol s6\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"1\">\r\n									<div class=\"skillCol s7\"></div>\r\n									<div class=\"skillCol s8\"></div>\r\n									<div class=\"skillCol s9\"></div>\r\n									<div class=\"skillCol s10\"></div>\r\n									<div class=\"skillCol s11\"></div>\r\n									<div class=\"skillCol s12\"></div>\r\n									<div class=\"skillCol s13\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"2\">\r\n									<div class=\"skillCol s14\"></div>\r\n									<div class=\"skillCol s15\"></div>\r\n									<div class=\"skillCol s16\"></div>\r\n									<div class=\"skillCol s17\"></div>\r\n									<div class=\"skillCol s18\"></div>\r\n									<div class=\"skillCol s19\"></div>\r\n									<div class=\"skillCol s20\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"3\">\r\n									<div class=\"skillCol s21\"></div>\r\n									<div class=\"skillCol s22\"></div>\r\n									<div class=\"skillCol s23\"></div>\r\n									<div class=\"skillCol s24\"></div>\r\n									<div class=\"skillCol s25\"></div>\r\n									<div class=\"skillCol s26\"></div>\r\n									<div class=\"skillCol s27\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"4\">\r\n									<div class=\"skillCol s28\"></div>\r\n									<div class=\"skillCol s29\"></div>\r\n									<div class=\"skillCol s30\"></div>\r\n									<div class=\"skillCol s31\"></div>\r\n									<div class=\"skillCol s32\"></div>\r\n									<div class=\"skillCol s33\"></div>\r\n									<div class=\"skillCol s34\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"5\">\r\n									<div class=\"skillCol s35\"></div>\r\n									<div class=\"skillCol s36\"></div>\r\n									<div class=\"skillCol s37\"></div>\r\n									<div class=\"skillCol s38\"></div>\r\n									<div class=\"skillCol s39\"></div>\r\n									<div class=\"skillCol s40\"></div>\r\n									<div class=\"skillCol s41\"></div>\r\n								</div>\r\n							</div>\r\n						</div>\r\n					</div>\r\n				</div>\r\n			</div>\r\n\r\n			<div class=\"footer\">\r\n				<ui-image src=\"basic_interface/btnbar_mid2.bmp\"></ui-image>\r\n				<div class=\"text\">Skill Points: <span class=\"skpoints_count\">0</span></div>\r\n				<ui-button\r\n					class=\"btn apply\"\r\n					bg=\"btn_apply.bmp\"\r\n					hover=\"btn_apply_a.bmp\"\r\n					down=\"btn_apply_b.bmp\"\r\n				></ui-button>\r\n				<ui-button\r\n					class=\"btn reset\"\r\n					bg=\"btn_reset.bmp\"\r\n					hover=\"btn_reset_a.bmp\"\r\n					down=\"btn_reset_b.bmp\"\r\n				></ui-button>\r\n				<ui-button class=\"extend\" bg=\"btn_resize.bmp\"></ui-button>\r\n			</div>\r\n		</div>\r\n	</div>\r\n\r\n	<ui-button id=\"lvlup_job\" bg=\"basic_interface/lv_up_off.bmp\" down=\"basic_interface/lv_up_on.bmp\"></ui-button>\r\n</div>\r\n";
+	SkillListV2_default$2 = "<div id=\"SkillListV2\">\r\n	<!-- the frame's top and bottom bars, under the title bar and the footer -->\r\n	<div class=\"bar top\">\r\n		<div class=\"l\"><ui-image src=\"basic_interface/skill_upbar_left.bmp\"></ui-image></div>\r\n		<div class=\"m\"><ui-image src=\"basic_interface/skill_upbar_mid.bmp\"></ui-image></div>\r\n		<div class=\"r\"><ui-image src=\"basic_interface/skill_upbar_right.bmp\"></ui-image></div>\r\n	</div>\r\n	<div class=\"bar bottom\">\r\n		<div class=\"l\"><ui-image src=\"basic_interface/skill_botbar_left.bmp\"></ui-image></div>\r\n		<div class=\"m\"><ui-image src=\"basic_interface/skill_botbar_mid.bmp\"></ui-image></div>\r\n		<div class=\"r\"><ui-image src=\"basic_interface/skill_botbar_right.bmp\"></ui-image></div>\r\n	</div>\r\n	<div class=\"border\">\r\n		<div class=\"titlebar\">\r\n			<div class=\"left\">\r\n				<ui-button\r\n					class=\"base\"\r\n					bg=\"basic_interface/sys_base_off.bmp\"\r\n					hover=\"basic_interface/sys_base_on.bmp\"\r\n				></ui-button>\r\n				<ui-text class=\"text\" msgid=\"283\">Skill Tree</ui-text>\r\n			</div>\r\n			<div class=\"right\">\r\n				<input type=\"checkbox\" class=\"view_skill_info\" />view skill info\r\n				<ui-button\r\n					class=\"base mini\"\r\n					bg=\"basic_interface/sys_mini_off.bmp\"\r\n					hover=\"basic_interface/sys_mini_on.bmp\"\r\n				></ui-button>\r\n				<ui-button\r\n					class=\"base close\"\r\n					bg=\"basic_interface/sys_close_off.bmp\"\r\n					hover=\"basic_interface/sys_close_on.bmp\"\r\n				></ui-button>\r\n			</div>\r\n			<div class=\"clear\"></div>\r\n		</div>\r\n\r\n		<div class=\"panel\">\r\n			<div class=\"content\" style=\"display: block; width: 256px; height: 320px\">\r\n				<!-- Just to get reference, will be removed -->\r\n				<ui-button\r\n					class=\"btn levelup\"\r\n					bg=\"basic_interface/skill_up_a.bmp\"\r\n					hover=\"basic_interface/skill_up_b.bmp\"\r\n					down=\"basic_interface/skill_up_c.bmp\"\r\n				></ui-button>\r\n				<div class=\"tabs-mini\">\r\n					<div class=\"tab-mini\">\r\n						<input type=\"radio\" name=\"css-tabs\" id=\"tab-1-mini\" checked class=\"tab-switch-mini\" />\r\n						<label for=\"tab-1-mini\" class=\"tab-label-mini\">1st</label>\r\n						<div class=\"tab-content-mini\">\r\n							<table id=\"minitab1\"></table>\r\n						</div>\r\n					</div>\r\n					<div class=\"tab-mini\">\r\n						<input type=\"radio\" name=\"css-tabs\" id=\"tab-2-mini\" class=\"tab-switch-mini\" />\r\n						<label for=\"tab-2-mini\" id=\"tabminil2\" class=\"tab-label-mini\">2nd</label>\r\n						<div class=\"tab-content-mini\">\r\n							<table id=\"minitab2\"></table>\r\n						</div>\r\n					</div>\r\n					<div class=\"tab-mini\">\r\n						<input type=\"radio\" name=\"css-tabs\" id=\"tab-3-mini\" class=\"tab-switch-mini\" />\r\n						<label for=\"tab-3-mini\" id=\"tabminil3\" class=\"tab-label-mini\">3rd</label>\r\n						<div class=\"tab-content-mini\">\r\n							<table id=\"minitab3\"></table>\r\n						</div>\r\n					</div>\r\n					<div class=\"tab-mini\">\r\n						<input type=\"radio\" name=\"css-tabs\" id=\"tab-4-mini\" class=\"tab-switch-mini\" />\r\n						<label for=\"tab-4-mini\" id=\"tabminil4\" class=\"tab-label-mini\">4th</label>\r\n						<div class=\"tab-content-mini\">\r\n							<table id=\"minitab4\"></table>\r\n						</div>\r\n					</div>\r\n					<div class=\"tab-mini\">\r\n						<input type=\"radio\" name=\"css-tabs\" id=\"tab-5-mini\" class=\"tab-switch-mini\" />\r\n						<label for=\"tab-5-mini\" class=\"tab-label-mini\">Etc</label>\r\n						<div class=\"tab-content-mini\">\r\n							<table id=\"minitab5\"></table>\r\n						</div>\r\n					</div>\r\n				</div>\r\n			</div>\r\n			<div class=\"contentbig\" style=\"width: 480px; height: 384px; display: block\">\r\n				<div class=\"tabs\">\r\n					<div class=\"tab\">\r\n						<input type=\"radio\" name=\"css-tabs\" id=\"tab-1\" checked class=\"tab-switch\" />\r\n						<label for=\"tab-1\" class=\"tab-label\">1st</label>\r\n						<div class=\"tab-content\">\r\n							<div id=\"positionSkills1\">\r\n								<div class=\"skillRow\" data-order=\"0\">\r\n									<div class=\"skillCol s0\"></div>\r\n									<div class=\"skillCol s1\"></div>\r\n									<div class=\"skillCol s2\"></div>\r\n									<div class=\"skillCol s3\"></div>\r\n									<div class=\"skillCol s4\"></div>\r\n									<div class=\"skillCol s5\"></div>\r\n									<div class=\"skillCol s6\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"1\">\r\n									<div class=\"skillCol s7\"></div>\r\n									<div class=\"skillCol s8\"></div>\r\n									<div class=\"skillCol s9\"></div>\r\n									<div class=\"skillCol s10\"></div>\r\n									<div class=\"skillCol s11\"></div>\r\n									<div class=\"skillCol s12\"></div>\r\n									<div class=\"skillCol s13\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"2\">\r\n									<div class=\"skillCol s14\"></div>\r\n									<div class=\"skillCol s15\"></div>\r\n									<div class=\"skillCol s16\"></div>\r\n									<div class=\"skillCol s17\"></div>\r\n									<div class=\"skillCol s18\"></div>\r\n									<div class=\"skillCol s19\"></div>\r\n									<div class=\"skillCol s20\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"3\">\r\n									<div class=\"skillCol s21\"></div>\r\n									<div class=\"skillCol s22\"></div>\r\n									<div class=\"skillCol s23\"></div>\r\n									<div class=\"skillCol s24\"></div>\r\n									<div class=\"skillCol s25\"></div>\r\n									<div class=\"skillCol s26\"></div>\r\n									<div class=\"skillCol s27\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"4\">\r\n									<div class=\"skillCol s28\"></div>\r\n									<div class=\"skillCol s29\"></div>\r\n									<div class=\"skillCol s30\"></div>\r\n									<div class=\"skillCol s31\"></div>\r\n									<div class=\"skillCol s32\"></div>\r\n									<div class=\"skillCol s33\"></div>\r\n									<div class=\"skillCol s34\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"5\">\r\n									<div class=\"skillCol s35\"></div>\r\n									<div class=\"skillCol s36\"></div>\r\n									<div class=\"skillCol s37\"></div>\r\n									<div class=\"skillCol s38\"></div>\r\n									<div class=\"skillCol s39\"></div>\r\n									<div class=\"skillCol s40\"></div>\r\n									<div class=\"skillCol s41\"></div>\r\n								</div>\r\n							</div>\r\n						</div>\r\n					</div>\r\n					<div class=\"tab\">\r\n						<input type=\"radio\" name=\"css-tabs\" id=\"tab-2\" class=\"tab-switch\" />\r\n						<label for=\"tab-2\" id=\"tabl2\" class=\"tab-label\">2nd</label>\r\n						<div class=\"tab-content\">\r\n							<div id=\"positionSkills2\">\r\n								<div class=\"skillRow\" data-order=\"0\">\r\n									<div class=\"skillCol s0\"></div>\r\n									<div class=\"skillCol s1\"></div>\r\n									<div class=\"skillCol s2\"></div>\r\n									<div class=\"skillCol s3\"></div>\r\n									<div class=\"skillCol s4\"></div>\r\n									<div class=\"skillCol s5\"></div>\r\n									<div class=\"skillCol s6\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"1\">\r\n									<div class=\"skillCol s7\"></div>\r\n									<div class=\"skillCol s8\"></div>\r\n									<div class=\"skillCol s9\"></div>\r\n									<div class=\"skillCol s10\"></div>\r\n									<div class=\"skillCol s11\"></div>\r\n									<div class=\"skillCol s12\"></div>\r\n									<div class=\"skillCol s13\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"2\">\r\n									<div class=\"skillCol s14\"></div>\r\n									<div class=\"skillCol s15\"></div>\r\n									<div class=\"skillCol s16\"></div>\r\n									<div class=\"skillCol s17\"></div>\r\n									<div class=\"skillCol s18\"></div>\r\n									<div class=\"skillCol s19\"></div>\r\n									<div class=\"skillCol s20\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"3\">\r\n									<div class=\"skillCol s21\"></div>\r\n									<div class=\"skillCol s22\"></div>\r\n									<div class=\"skillCol s23\"></div>\r\n									<div class=\"skillCol s24\"></div>\r\n									<div class=\"skillCol s25\"></div>\r\n									<div class=\"skillCol s26\"></div>\r\n									<div class=\"skillCol s27\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"4\">\r\n									<div class=\"skillCol s28\"></div>\r\n									<div class=\"skillCol s29\"></div>\r\n									<div class=\"skillCol s30\"></div>\r\n									<div class=\"skillCol s31\"></div>\r\n									<div class=\"skillCol s32\"></div>\r\n									<div class=\"skillCol s33\"></div>\r\n									<div class=\"skillCol s34\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"5\">\r\n									<div class=\"skillCol s35\"></div>\r\n									<div class=\"skillCol s36\"></div>\r\n									<div class=\"skillCol s37\"></div>\r\n									<div class=\"skillCol s38\"></div>\r\n									<div class=\"skillCol s39\"></div>\r\n									<div class=\"skillCol s40\"></div>\r\n									<div class=\"skillCol s41\"></div>\r\n								</div>\r\n							</div>\r\n						</div>\r\n					</div>\r\n					<div class=\"tab\">\r\n						<input type=\"radio\" name=\"css-tabs\" id=\"tab-3\" class=\"tab-switch\" />\r\n						<label for=\"tab-3\" id=\"tabl3\" class=\"tab-label\">3rd</label>\r\n						<div class=\"tab-content\">\r\n							<div id=\"positionSkills3\">\r\n								<div class=\"skillRow\" data-order=\"0\">\r\n									<div class=\"skillCol s0\"></div>\r\n									<div class=\"skillCol s1\"></div>\r\n									<div class=\"skillCol s2\"></div>\r\n									<div class=\"skillCol s3\"></div>\r\n									<div class=\"skillCol s4\"></div>\r\n									<div class=\"skillCol s5\"></div>\r\n									<div class=\"skillCol s6\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"1\">\r\n									<div class=\"skillCol s7\"></div>\r\n									<div class=\"skillCol s8\"></div>\r\n									<div class=\"skillCol s9\"></div>\r\n									<div class=\"skillCol s10\"></div>\r\n									<div class=\"skillCol s11\"></div>\r\n									<div class=\"skillCol s12\"></div>\r\n									<div class=\"skillCol s13\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"2\">\r\n									<div class=\"skillCol s14\"></div>\r\n									<div class=\"skillCol s15\"></div>\r\n									<div class=\"skillCol s16\"></div>\r\n									<div class=\"skillCol s17\"></div>\r\n									<div class=\"skillCol s18\"></div>\r\n									<div class=\"skillCol s19\"></div>\r\n									<div class=\"skillCol s20\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"3\">\r\n									<div class=\"skillCol s21\"></div>\r\n									<div class=\"skillCol s22\"></div>\r\n									<div class=\"skillCol s23\"></div>\r\n									<div class=\"skillCol s24\"></div>\r\n									<div class=\"skillCol s25\"></div>\r\n									<div class=\"skillCol s26\"></div>\r\n									<div class=\"skillCol s27\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"4\">\r\n									<div class=\"skillCol s28\"></div>\r\n									<div class=\"skillCol s29\"></div>\r\n									<div class=\"skillCol s30\"></div>\r\n									<div class=\"skillCol s31\"></div>\r\n									<div class=\"skillCol s32\"></div>\r\n									<div class=\"skillCol s33\"></div>\r\n									<div class=\"skillCol s34\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"5\">\r\n									<div class=\"skillCol s35\"></div>\r\n									<div class=\"skillCol s36\"></div>\r\n									<div class=\"skillCol s37\"></div>\r\n									<div class=\"skillCol s38\"></div>\r\n									<div class=\"skillCol s39\"></div>\r\n									<div class=\"skillCol s40\"></div>\r\n									<div class=\"skillCol s41\"></div>\r\n								</div>\r\n							</div>\r\n						</div>\r\n					</div>\r\n					<div class=\"tab\">\r\n						<input type=\"radio\" name=\"css-tabs\" id=\"tab-4\" class=\"tab-switch\" />\r\n						<label for=\"tab-4\" id=\"tabl4\" class=\"tab-label\">4th</label>\r\n						<div class=\"tab-content\">\r\n							<div id=\"positionSkills4\">\r\n								<div class=\"skillRow\" data-order=\"0\">\r\n									<div class=\"skillCol s0\"></div>\r\n									<div class=\"skillCol s1\"></div>\r\n									<div class=\"skillCol s2\"></div>\r\n									<div class=\"skillCol s3\"></div>\r\n									<div class=\"skillCol s4\"></div>\r\n									<div class=\"skillCol s5\"></div>\r\n									<div class=\"skillCol s6\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"1\">\r\n									<div class=\"skillCol s7\"></div>\r\n									<div class=\"skillCol s8\"></div>\r\n									<div class=\"skillCol s9\"></div>\r\n									<div class=\"skillCol s10\"></div>\r\n									<div class=\"skillCol s11\"></div>\r\n									<div class=\"skillCol s12\"></div>\r\n									<div class=\"skillCol s13\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"2\">\r\n									<div class=\"skillCol s14\"></div>\r\n									<div class=\"skillCol s15\"></div>\r\n									<div class=\"skillCol s16\"></div>\r\n									<div class=\"skillCol s17\"></div>\r\n									<div class=\"skillCol s18\"></div>\r\n									<div class=\"skillCol s19\"></div>\r\n									<div class=\"skillCol s20\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"3\">\r\n									<div class=\"skillCol s21\"></div>\r\n									<div class=\"skillCol s22\"></div>\r\n									<div class=\"skillCol s23\"></div>\r\n									<div class=\"skillCol s24\"></div>\r\n									<div class=\"skillCol s25\"></div>\r\n									<div class=\"skillCol s26\"></div>\r\n									<div class=\"skillCol s27\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"4\">\r\n									<div class=\"skillCol s28\"></div>\r\n									<div class=\"skillCol s29\"></div>\r\n									<div class=\"skillCol s30\"></div>\r\n									<div class=\"skillCol s31\"></div>\r\n									<div class=\"skillCol s32\"></div>\r\n									<div class=\"skillCol s33\"></div>\r\n									<div class=\"skillCol s34\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"5\">\r\n									<div class=\"skillCol s35\"></div>\r\n									<div class=\"skillCol s36\"></div>\r\n									<div class=\"skillCol s37\"></div>\r\n									<div class=\"skillCol s38\"></div>\r\n									<div class=\"skillCol s39\"></div>\r\n									<div class=\"skillCol s40\"></div>\r\n									<div class=\"skillCol s41\"></div>\r\n								</div>\r\n							</div>\r\n						</div>\r\n					</div>\r\n					<div class=\"tab\">\r\n						<input type=\"radio\" name=\"css-tabs\" id=\"tab-5\" class=\"tab-switch\" />\r\n						<label for=\"tab-5\" class=\"tab-label\">Etc</label>\r\n						<div class=\"tab-content\">\r\n							<div id=\"etcBIG5\">\r\n								<div class=\"skillRow\" data-order=\"0\">\r\n									<div class=\"skillCol s0\"></div>\r\n									<div class=\"skillCol s1\"></div>\r\n									<div class=\"skillCol s2\"></div>\r\n									<div class=\"skillCol s3\"></div>\r\n									<div class=\"skillCol s4\"></div>\r\n									<div class=\"skillCol s5\"></div>\r\n									<div class=\"skillCol s6\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"1\">\r\n									<div class=\"skillCol s7\"></div>\r\n									<div class=\"skillCol s8\"></div>\r\n									<div class=\"skillCol s9\"></div>\r\n									<div class=\"skillCol s10\"></div>\r\n									<div class=\"skillCol s11\"></div>\r\n									<div class=\"skillCol s12\"></div>\r\n									<div class=\"skillCol s13\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"2\">\r\n									<div class=\"skillCol s14\"></div>\r\n									<div class=\"skillCol s15\"></div>\r\n									<div class=\"skillCol s16\"></div>\r\n									<div class=\"skillCol s17\"></div>\r\n									<div class=\"skillCol s18\"></div>\r\n									<div class=\"skillCol s19\"></div>\r\n									<div class=\"skillCol s20\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"3\">\r\n									<div class=\"skillCol s21\"></div>\r\n									<div class=\"skillCol s22\"></div>\r\n									<div class=\"skillCol s23\"></div>\r\n									<div class=\"skillCol s24\"></div>\r\n									<div class=\"skillCol s25\"></div>\r\n									<div class=\"skillCol s26\"></div>\r\n									<div class=\"skillCol s27\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"4\">\r\n									<div class=\"skillCol s28\"></div>\r\n									<div class=\"skillCol s29\"></div>\r\n									<div class=\"skillCol s30\"></div>\r\n									<div class=\"skillCol s31\"></div>\r\n									<div class=\"skillCol s32\"></div>\r\n									<div class=\"skillCol s33\"></div>\r\n									<div class=\"skillCol s34\"></div>\r\n								</div>\r\n								<div class=\"skillRow\" data-order=\"5\">\r\n									<div class=\"skillCol s35\"></div>\r\n									<div class=\"skillCol s36\"></div>\r\n									<div class=\"skillCol s37\"></div>\r\n									<div class=\"skillCol s38\"></div>\r\n									<div class=\"skillCol s39\"></div>\r\n									<div class=\"skillCol s40\"></div>\r\n									<div class=\"skillCol s41\"></div>\r\n								</div>\r\n							</div>\r\n						</div>\r\n					</div>\r\n				</div>\r\n			</div>\r\n\r\n			<div class=\"footer\">\r\n				<div class=\"text\">Skill Points: <span class=\"skpoints_count\">0</span></div>\r\n				<ui-button\r\n					class=\"btn apply\"\r\n					bg=\"btn_apply.bmp\"\r\n					hover=\"btn_apply_a.bmp\"\r\n					down=\"btn_apply_b.bmp\"\r\n				></ui-button>\r\n				<ui-button\r\n					class=\"btn reset\"\r\n					bg=\"btn_reset.bmp\"\r\n					hover=\"btn_reset_a.bmp\"\r\n					down=\"btn_reset_b.bmp\"\r\n				></ui-button>\r\n				<ui-button class=\"extend\" bg=\"btn_resize.bmp\"></ui-button>\r\n			</div>\r\n		</div>\r\n	</div>\r\n\r\n	<ui-button id=\"lvlup_job\" bg=\"basic_interface/lv_up_off.bmp\" down=\"basic_interface/lv_up_on.bmp\"></ui-button>\r\n</div>\r\n";
 }));
 // src/UI/Components/SkillList/SkillListV2/SkillListV2.css?raw
 var SkillListV2_default$1;
 var init_SkillListV2$1 = __esmMin((() => {
-	SkillListV2_default$1 = ":host {\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n\r\n#SkillListV2 {\r\n	position: absolute;\r\n	border-radius: 5px;\r\n	background: white;\r\n	line-height: 18px;\r\n	letter-spacing: 0px;\r\n	border: 1px solid #c1c6c2;\r\n}\r\n#SkillListV2 .border {\r\n	border: 1px solid #c1c6c2;\r\n	margin: 1px;\r\n	border-radius: 5px;\r\n}\r\n\r\n#SkillListV2 .titlebar {\r\n	height: 18px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	background-position: 0 -1px;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#SkillListV2 .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n#SkillListV2 .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	/* chrome bug */\r\n	display: inline-block;\r\n	width: 60px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#SkillListV2 .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n	height: 18px;\r\n}\r\n#SkillListV2 .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n#SkillListV2 .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#SkillListV2 .content {\r\n	position: relative;\r\n	padding: 5px;\r\n	border-top: 1px solid #c6c6c6;\r\n	width: 270px;\r\n	height: 200px;\r\n}\r\n#SkillListV2 .content table {\r\n	border: none;\r\n	border-spacing: 0px;\r\n	padding-top: 5px;\r\n}\r\n#SkillListV2 .content td,\r\n#SkillListV2 .content .name {\r\n	padding: 0px;\r\n}\r\n\r\n/* Mini Tab*/\r\n#SkillListV2 .tabs-mini {\r\n	position: relative;\r\n}\r\n#SkillListV2 .tabs-mini::before,\r\n#SkillListV2 .tabs-mini::after {\r\n	content: '';\r\n	display: table;\r\n}\r\n#SkillListV2 .tabs-mini::after {\r\n	clear: both;\r\n}\r\n#SkillListV2 .tab-switch-mini {\r\n	display: none;\r\n}\r\n#SkillListV2 .tab-label-mini {\r\n	writing-mode: vertical-lr;\r\n	text-orientation: upright;\r\n	left: -23px;\r\n	width: 18px;\r\n	position: relative;\r\n	margin: -3px 0;\r\n	border: 1px solid #c1c6c2;\r\n	background: #fff;\r\n	border-radius: 5px 0 0 5px;\r\n	cursor: pointer;\r\n}\r\n#SkillListV2 .tab-content-mini {\r\n	overflow-y: auto;\r\n	overflow-x: hidden;\r\n	width: 100%;\r\n	height: 100%;\r\n	position: absolute;\r\n	z-index: 1;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	opacity: 0;\r\n}\r\n#SkillListV2 .tab-switch-mini:checked + .tab-label-mini {\r\n	width: 20px;\r\n	left: -25px;\r\n	z-index: 1;\r\n}\r\n#SkillListV2 .tab-switch-mini:checked + label + .tab-content-mini {\r\n	z-index: 2;\r\n	opacity: 1;\r\n}\r\n\r\n#SkillListV2 .levelup {\r\n	border: 0;\r\n	width: 24px;\r\n	height: 24px;\r\n	padding: 0;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n#SkillListV2 td.type {\r\n	vertical-align: bottom;\r\n}\r\n\r\n#SkillListV2 .content .icon {\r\n	padding-left: 15px;\r\n}\r\n#SkillListV2 .content .levelupcontainer {\r\n	padding-left: 5px;\r\n	padding-right: 5px;\r\n	width: 24px;\r\n}\r\n#SkillListV2 .content div.name {\r\n	line-height: 12px;\r\n	white-space: nowrap;\r\n	padding-left: 5px;\r\n	white-space: nowrap;\r\n	width: 120px;\r\n	padding-top: 4px;\r\n	height: 28px;\r\n}\r\n#SkillListV2 .disabled .icon,\r\n#SkillListV2 .disabled .name {\r\n	opacity: 0.5;\r\n}\r\n#SkillListV2 .disabled .consume,\r\n#SkillListV2 .disabled .level {\r\n	display: none;\r\n}\r\n#SkillListV2 .currentDown,\r\n#SkillListV2 .currentUp {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#SkillListV2 .selected.disabled .selectable {\r\n	background-color: #b5b5b5;\r\n}\r\n#SkillListV2 .selected.passive .selectable {\r\n	background-color: #73d5ee;\r\n}\r\n/*#SkillListV2 .selected.active .selectable { background-color:#739cee;}*/\r\n\r\n#SkillListV2 .footer {\r\n	width: 100%;\r\n	height: 27px;\r\n	background-repeat: repeat-x;\r\n	background-color: transparent;\r\n	position: relative;\r\n}\r\n#SkillListV2 .footer .text {\r\n	padding-top: 7px;\r\n	margin-left: 10px;\r\n}\r\n#SkillListV2 .footer .btn {\r\n	position: absolute;\r\n	top: 5px;\r\n	border: 0;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	display: none;\r\n}\r\n#SkillListV2 .footer .apply {\r\n	right: 70px;\r\n}\r\n#SkillListV2 .footer .reset {\r\n	right: 20px;\r\n}\r\n#SkillListV2 .footer .extend {\r\n	position: absolute;\r\n	right: 0px;\r\n	bottom: 1px;\r\n	width: 13px;\r\n	height: 13px;\r\n	border: none;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n#lvlup_job {\r\n	z-index: 51;\r\n	position: absolute;\r\n	right: 0px;\r\n	bottom: 0px;\r\n	width: 43px;\r\n	height: 43px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#SkillListV2 .tab-content {\r\n	overflow-y: auto;\r\n	padding: 5px;\r\n	border-top: 1px solid #c6c6c6;\r\n	width: calc(100% - 12px);\r\n	height: 375px;\r\n}\r\n\r\n/* skill tree with tabs */\r\n#SkillListV2 .skillCol .name,\r\n#SkillListV2 .skillCol .selectable {\r\n	position: relative;\r\n	text-align: center;\r\n	display: block;\r\n	width: 70px;\r\n	left: -23px;\r\n}\r\n#SkillListV2 .skillCol .skill {\r\n	position: relative;\r\n	top: -16px;\r\n}\r\n#SkillListV2 .skillRow {\r\n	display: flex;\r\n	padding-left: 40px;\r\n}\r\n#SkillListV2 .skillCol {\r\n	position: relative;\r\n	margin: 15px 17px;\r\n	border: 1px dashed #c0c0c0ff;\r\n	border-radius: 5px;\r\n	width: 28px;\r\n	height: 28px;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n}\r\n#SkillListV2 .tabs {\r\n	position: relative;\r\n}\r\n#SkillListV2 .tabs::before,\r\n#SkillListV2 .tabs::after {\r\n	content: '';\r\n	display: table;\r\n}\r\n#SkillListV2 .tabs::after {\r\n	clear: both;\r\n}\r\n#SkillListV2 .tab-switch {\r\n	display: none;\r\n}\r\n#SkillListV2 .tab-label {\r\n	writing-mode: vertical-lr;\r\n	text-orientation: upright;\r\n	left: -23px;\r\n	width: 18px;\r\n	position: relative;\r\n	margin: -3px 0;\r\n	border: 1px solid #c1c6c2;\r\n	background: #fff;\r\n	border-radius: 5px 0 0 5px;\r\n	cursor: pointer;\r\n}\r\n#SkillListV2 .tab-content {\r\n	position: absolute;\r\n	z-index: 1;\r\n	left: 0;\r\n	top: 0;\r\n	opacity: 0;\r\n}\r\n#SkillListV2 .tab-switch:checked + .tab-label {\r\n	width: 20px;\r\n	left: -25px;\r\n	z-index: 1;\r\n}\r\n#SkillListV2 .tab-switch:checked + label + .tab-content {\r\n	z-index: 2;\r\n	opacity: 1;\r\n}\r\n#SkillListV2 .needleSkill {\r\n	background: pink !important;\r\n}\r\n#SkillListV2 .upgradable {\r\n	background: #c0cdff;\r\n}\r\n#SkillListV2 .counterSkill {\r\n	position: absolute;\r\n	left: 28px;\r\n	top: 18px;\r\n	color: #fff;\r\n	-webkit-text-stroke: 0.6px #2f2f2f;\r\n	font-weight: 1000;\r\n}\r\n";
+	SkillListV2_default$1 = ":host {\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n\r\n#SkillListV2 {\r\n	position: absolute;\r\n	border-radius: 5px;\r\n	background: white;\r\n	line-height: 18px;\r\n	letter-spacing: 0px;\r\n	border: 1px solid #c1c6c2;\r\n	/* the bars paint over the background, under the content */\r\n	isolation: isolate;\r\n}\r\n/* the official frame: skill_upbar (20 px) on top, skill_botbar (32 px) at the bottom */\r\n#SkillListV2 .bar {\r\n	position: absolute;\r\n	left: -1px;\r\n	right: -1px;\r\n	z-index: -1;\r\n	pointer-events: none;\r\n}\r\n#SkillListV2 .bar.top {\r\n	top: -1px;\r\n	height: 20px;\r\n}\r\n#SkillListV2 .bar.bottom {\r\n	bottom: -1px;\r\n	height: 32px;\r\n}\r\n#SkillListV2 .bar > div {\r\n	position: absolute;\r\n	top: 0;\r\n	bottom: 0;\r\n	background-repeat: no-repeat;\r\n}\r\n#SkillListV2 .bar .l {\r\n	left: 0;\r\n	width: 12px;\r\n}\r\n#SkillListV2 .bar .m {\r\n	left: 12px;\r\n	right: 12px;\r\n	background-repeat: repeat-x;\r\n}\r\n#SkillListV2 .bar .r {\r\n	right: 0;\r\n	width: 12px;\r\n}\r\n#SkillListV2 .border {\r\n	border: 1px solid #c1c6c2;\r\n	margin: 1px;\r\n	border-radius: 5px;\r\n}\r\n\r\n#SkillListV2 .titlebar {\r\n	height: 18px;\r\n	background-color: transparent;\r\n	background-repeat: repeat-x;\r\n	background-position: 0 -1px;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#SkillListV2 .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n#SkillListV2 .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	/* chrome bug */\r\n	display: inline-block;\r\n	width: 60px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#SkillListV2 .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n	height: 18px;\r\n}\r\n#SkillListV2 .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n#SkillListV2 .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#SkillListV2 .content {\r\n	position: relative;\r\n	padding: 5px;\r\n	border-top: 1px solid #c6c6c6;\r\n	width: 270px;\r\n	height: 200px;\r\n}\r\n#SkillListV2 .content table {\r\n	border: none;\r\n	border-spacing: 0px;\r\n	padding-top: 5px;\r\n}\r\n#SkillListV2 .content td,\r\n#SkillListV2 .content .name {\r\n	padding: 0px;\r\n}\r\n\r\n/* Mini Tab*/\r\n#SkillListV2 .tabs-mini {\r\n	position: relative;\r\n}\r\n#SkillListV2 .tabs-mini::before,\r\n#SkillListV2 .tabs-mini::after {\r\n	content: '';\r\n	display: table;\r\n}\r\n#SkillListV2 .tabs-mini::after {\r\n	clear: both;\r\n}\r\n#SkillListV2 .tab-switch-mini {\r\n	display: none;\r\n}\r\n#SkillListV2 .tab-label-mini {\r\n	writing-mode: vertical-lr;\r\n	text-orientation: upright;\r\n	left: -23px;\r\n	width: 18px;\r\n	position: relative;\r\n	margin: -3px 0;\r\n	border: 1px solid #c1c6c2;\r\n	background: #fff;\r\n	border-radius: 5px 0 0 5px;\r\n	cursor: pointer;\r\n}\r\n#SkillListV2 .tab-content-mini {\r\n	overflow-y: auto;\r\n	overflow-x: hidden;\r\n	width: 100%;\r\n	height: 100%;\r\n	position: absolute;\r\n	z-index: 1;\r\n	left: 0;\r\n	top: 0;\r\n	right: 0;\r\n	bottom: 0;\r\n	opacity: 0;\r\n}\r\n#SkillListV2 .tab-switch-mini:checked + .tab-label-mini {\r\n	width: 20px;\r\n	left: -25px;\r\n	z-index: 1;\r\n}\r\n#SkillListV2 .tab-switch-mini:checked + label + .tab-content-mini {\r\n	z-index: 2;\r\n	opacity: 1;\r\n}\r\n\r\n#SkillListV2 .levelup {\r\n	border: 0;\r\n	width: 24px;\r\n	height: 24px;\r\n	padding: 0;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n#SkillListV2 td.type {\r\n	vertical-align: bottom;\r\n}\r\n\r\n#SkillListV2 .content .icon {\r\n	padding-left: 15px;\r\n}\r\n#SkillListV2 .content .levelupcontainer {\r\n	padding-left: 5px;\r\n	padding-right: 5px;\r\n	width: 24px;\r\n}\r\n#SkillListV2 .content div.name {\r\n	line-height: 12px;\r\n	white-space: nowrap;\r\n	padding-left: 5px;\r\n	white-space: nowrap;\r\n	width: 120px;\r\n	padding-top: 4px;\r\n	height: 28px;\r\n}\r\n#SkillListV2 .disabled .icon,\r\n#SkillListV2 .disabled .name {\r\n	opacity: 0.5;\r\n}\r\n#SkillListV2 .disabled .consume,\r\n#SkillListV2 .disabled .level {\r\n	display: none;\r\n}\r\n#SkillListV2 .currentDown,\r\n#SkillListV2 .currentUp {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#SkillListV2 .selected.disabled .selectable {\r\n	background-color: #b5b5b5;\r\n}\r\n#SkillListV2 .selected.passive .selectable {\r\n	background-color: #73d5ee;\r\n}\r\n/*#SkillListV2 .selected.active .selectable { background-color:#739cee;}*/\r\n\r\n#SkillListV2 .footer {\r\n	width: 100%;\r\n	height: 30px;\r\n	background-repeat: repeat-x;\r\n	background-color: transparent;\r\n	position: relative;\r\n}\r\n/* official: 30 px (list) or 80 px (tree) from a window that starts with its 18 px tab strip */\r\n#SkillListV2 .footer .text {\r\n	padding-top: 7px;\r\n	margin-left: 9px;\r\n}\r\n/* tree view: right of the sitting character */\r\n#SkillListV2 .footer.tree .text {\r\n	margin-left: 59px;\r\n}\r\n/* while planning: points left in blue, points going in red */\r\n#SkillListV2 .skpoints_count .left {\r\n	color: #0000ff;\r\n}\r\n#SkillListV2 .skpoints_count .spent {\r\n	color: #ff0000;\r\n}\r\n#SkillListV2 .footer .btn {\r\n	position: absolute;\r\n	top: 5px;\r\n	border: 0;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	display: none;\r\n}\r\n#SkillListV2 .footer .apply {\r\n	right: 70px;\r\n}\r\n#SkillListV2 .footer .reset {\r\n	right: 20px;\r\n}\r\n#SkillListV2 .footer .extend {\r\n	position: absolute;\r\n	right: 0px;\r\n	bottom: 1px;\r\n	width: 13px;\r\n	height: 13px;\r\n	border: none;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n#lvlup_job {\r\n	z-index: 51;\r\n	position: absolute;\r\n	right: 0px;\r\n	bottom: 0px;\r\n	width: 43px;\r\n	height: 43px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#SkillListV2 .tab-content {\r\n	overflow-y: auto;\r\n	padding: 5px;\r\n	border-top: 1px solid #c6c6c6;\r\n	width: calc(100% - 12px);\r\n	height: 375px;\r\n}\r\n\r\n/* skill tree with tabs: the official 68 x 56 px grid, the first icon 76 px from a window\r\n   that starts with its 18 px tab strip and 44 px from the top */\r\n#SkillListV2 .skillRow {\r\n	display: flex;\r\n	padding-left: 28px;\r\n}\r\n#SkillListV2 .skillCol {\r\n	position: relative;\r\n	margin: 17px 22px 15px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-image: var(--no-skill);\r\n	background-repeat: no-repeat;\r\n	text-align: center;\r\n	white-space: nowrap;\r\n	font-size: 11px;\r\n	line-height: 12px;\r\n	color: #666666;\r\n}\r\n#SkillListV2 .skillCol .skill {\r\n	position: absolute;\r\n	left: 0;\r\n	top: 0;\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n#SkillListV2 .skillCol .icon {\r\n	position: relative;\r\n	height: 24px;\r\n}\r\n/* the name above the icon, cut with \"...\" past 48 px */\r\n#SkillListV2 .skillCol .name {\r\n	position: absolute;\r\n	top: -14px;\r\n	left: -12px;\r\n	width: 48px;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n/* the level under the icon */\r\n#SkillListV2 .skillCol .selectable {\r\n	position: absolute;\r\n	top: 26px;\r\n	left: -23px;\r\n	width: 70px;\r\n}\r\n#SkillListV2 .skillCol .disabled .name {\r\n	opacity: 1;\r\n	color: #787878;\r\n}\r\n/* levels being planned, right of the icon */\r\n#SkillListV2 .skillCol .plus {\r\n	position: absolute;\r\n	left: 26px;\r\n	top: 0;\r\n	color: #0000ff;\r\n}\r\n/* a skill an item lends: the mark over the icon's lower part */\r\n#SkillListV2 .skillCol .item .icon::after {\r\n	content: '';\r\n	position: absolute;\r\n	left: 4px;\r\n	top: 14px;\r\n	width: 19px;\r\n	height: 9px;\r\n	background-image: var(--item-skill);\r\n	pointer-events: none;\r\n}\r\n#SkillListV2 .tabs {\r\n	position: relative;\r\n}\r\n#SkillListV2 .tabs::before,\r\n#SkillListV2 .tabs::after {\r\n	content: '';\r\n	display: table;\r\n}\r\n#SkillListV2 .tabs::after {\r\n	clear: both;\r\n}\r\n#SkillListV2 .tab-switch {\r\n	display: none;\r\n}\r\n#SkillListV2 .tab-label {\r\n	writing-mode: vertical-lr;\r\n	text-orientation: upright;\r\n	left: -23px;\r\n	width: 18px;\r\n	position: relative;\r\n	margin: -3px 0;\r\n	border: 1px solid #c1c6c2;\r\n	background: #fff;\r\n	border-radius: 5px 0 0 5px;\r\n	cursor: pointer;\r\n}\r\n#SkillListV2 .tab-content {\r\n	position: absolute;\r\n	z-index: 1;\r\n	left: 0;\r\n	top: 0;\r\n	opacity: 0;\r\n}\r\n#SkillListV2 .tab-switch:checked + .tab-label {\r\n	width: 20px;\r\n	left: -25px;\r\n	z-index: 1;\r\n}\r\n#SkillListV2 .tab-switch:checked + label + .tab-content {\r\n	z-index: 2;\r\n	opacity: 1;\r\n}\r\n#SkillListV2 .needleSkill {\r\n	background: pink !important;\r\n}\r\n#SkillListV2 .upgradable {\r\n	background: #c0cdff;\r\n}\r\n#SkillListV2 .counterSkill {\r\n	position: absolute;\r\n	left: 26px;\r\n	top: 14px;\r\n	color: #fff;\r\n	-webkit-text-stroke: 0.6px #2f2f2f;\r\n	font-weight: 1000;\r\n}\r\n";
 }));
 // src/UI/Components/SkillList/SkillListV2/SkillListV2.js
 var SkillListV2_default;
@@ -259344,7 +259424,7 @@ var init_AdventureGuide = __esmMin((() => {
 }));
 // src/UI/Components/BasicInfo/BasicInfoCommon.js
 function createBasicInfo(config) {
-	const { name, htmlText, cssText, prefKey, reduceDefault = true, innerId, topbarItemSelector = ".topbar button", topbarDblClick = false, toggleButtonsEvent = "mousedown", buttonsSelector = ".buttons button", buttonsEvent = "mousedown", buttonKeyBy = "class", infoOpensWinStats = true, hasToolbarToggle = false, miniLayout = false, hideIds = [], barScale = 1.27, hasApBar = false } = config;
+	const { name, htmlText, cssText, prefKey, reduceDefault = true, innerId, topbarItemSelector = ".topbar button", topbarDblClick = false, titleBarHeight = 0, toggleButtonsEvent = "mousedown", buttonsSelector = ".buttons button", buttonsEvent = "mousedown", buttonKeyBy = "class", infoOpensWinStats = true, hasToolbarToggle = false, miniLayout = false, hideIds = [], barScale = 1.27, hasApBar = false } = config;
 	const Component = new GUIComponent(name, cssText);
 	Component.hasScrollbars = false;
 	/**
@@ -259468,6 +259548,19 @@ function createBasicInfo(config) {
 		});
 	}
 	/**
+	* Whether a pointer event is on the window's title bar.
+	*
+	* @param {MouseEvent|TouchEvent} event
+	* @return {boolean}
+	*/
+	function onTitleBar(event) {
+		const point = event.touches ? event.touches[0] : event;
+		if (!point || !Component._host) return false;
+		const top = Component._host.getBoundingClientRect().top;
+		const scale = Component.scale ?? 1;
+		return (point.clientY - top) / scale < titleBarHeight;
+	}
+	/**
 	* Initialize UI
 	*/
 	Component.init = function init() {
@@ -259475,7 +259568,16 @@ function createBasicInfo(config) {
 		root.querySelectorAll(topbarItemSelector).forEach((el) => {
 			el.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
 		});
-		if (topbarDblClick) {
+		if (titleBarHeight) {
+			const inner = root.querySelector(innerId);
+			if (topbarDblClick && inner) inner.addEventListener("dblclick", (event) => {
+				if (!event.target.closest("button") && onTitleBar(event)) Component.toggleMode();
+			});
+			Component.canStartDrag = (event) => {
+				if (event.basicInfoTitleBar === void 0) event.basicInfoTitleBar = onTitleBar(event);
+				return event.basicInfoTitleBar;
+			};
+		} else if (topbarDblClick) {
 			const topbar = root.querySelector(".topbar");
 			if (topbar) topbar.addEventListener("dblclick", () => Component.toggleMode());
 		}
@@ -259696,6 +259798,9 @@ function createBasicInfo(config) {
 				const expEl = root.querySelector(`.${type}`);
 				if (!val2) {
 					if (expEl) expEl.style.display = "none";
+					root.querySelectorAll(`.${type}_value`).forEach((el) => {
+						el.textContent = "100.0%";
+					});
 					break;
 				}
 				if (expEl) {
@@ -259709,21 +259814,27 @@ function createBasicInfo(config) {
 				});
 				break;
 			}
-			case "weight":
+			case "weight": {
 				root.querySelectorAll(".weight_value").forEach((el) => {
 					el.textContent = val1 / 10 | 0;
 				});
 				root.querySelectorAll(".weight_total").forEach((el) => {
 					el.textContent = val2 / 10 | 0;
 				});
+				const percent = Math.floor(val1 * 100 / Math.max(1, val2));
+				const limit = SessionStorage_default.overWeightPercent > 0 ? SessionStorage_default.overWeightPercent : 50;
 				root.querySelectorAll(".weight").forEach((el) => {
-					el.style.color = val1 < val2 / 2 ? "" : "red";
-					el.title = `${(val1 / val2 * 100).toFixed(1)}%`;
+					el.style.color = percent < limit ? "" : "red";
+					el.title = `Weight ${val2 ? percent : 0}%`;
 				});
 				break;
+			}
 			case "hp":
 			case "sp":
 				updateBar(root, type, val1, val2, Math.floor(val1 * 100 / val2) < 25 ? "red" : "blue");
+				root.querySelectorAll(`.${type}_text`).forEach((el) => {
+					el.style.color = val1 * 4 < val2 ? "red" : "";
+				});
 				break;
 			case "ap":
 				if (!hasApBar) break;
@@ -259857,7 +259968,7 @@ var init_BasicInfoV3 = __esmMin((() => {
 // src/UI/Components/BasicInfo/BasicInfoV4/BasicInfoV4.html?raw
 var BasicInfoV4_default$2;
 var init_BasicInfoV4$2 = __esmMin((() => {
-	BasicInfoV4_default$2 = "<div\r\n	id=\"BasicInfoV4\"\r\n	class=\"large\"\r\n	data-background=\"basic_interface/basewin_bg2.bmp\"\r\n	data-preload=\"basic_interface/gzered_left.bmp;basic_interface/gzered_mid.bmp;basic_interface/gzered_right.bmp;basic_interface/gzeblue_left.bmp;basic_interface/gzeblue_mid.bmp;basic_interface/gzeblue_right.bmp\"\r\n>\r\n	<div class=\"topbar\">\r\n		<button\r\n			class=\"left\"\r\n			data-background=\"basic_interface/sys_base_off.bmp\"\r\n			data-hover=\"basic_interface/sys_base_on.bmp\"\r\n		></button>\r\n		<button\r\n			class=\"right\"\r\n			data-background=\"basic_interface/sys_mini_off.bmp\"\r\n			data-hover=\"basic_interface/sys_mini_on.bmp\"\r\n		></button>\r\n	</div>\r\n\r\n	<!-- LARGE INTERFACE -->\r\n	<div class=\"large\">\r\n		<div class=\"title\" data-text=\"238\">Basic Information</div>\r\n		<div class=\"name\"><span class=\"name_value\"></span></div>\r\n		<div class=\"job\"><span class=\"job_value\"></span></div>\r\n\r\n		<div class=\"hp_title\">HP</div>\r\n		<div class=\"hp_bar\">\r\n			<div class=\"hp_bar_left\"></div>\r\n			<div class=\"hp_bar_middle\"></div>\r\n			<div class=\"hp_bar_right\"></div>\r\n			<div class=\"hp_bar_perc\"><span class=\"hp_value\"></span> / <span class=\"hp_max_value\"></span></div>\r\n		</div>\r\n		<div class=\"hp_perc\"></div>\r\n\r\n		<div class=\"sp_title\">SP</div>\r\n		<div class=\"sp_bar\">\r\n			<div class=\"sp_bar_left\"></div>\r\n			<div class=\"sp_bar_middle\"></div>\r\n			<div class=\"sp_bar_right\"></div>\r\n			<div class=\"sp_bar_perc\"><span class=\"sp_value\"></span> / <span class=\"sp_max_value\"></span></div>\r\n		</div>\r\n		<div class=\"sp_perc\"></div>\r\n\r\n		<div class=\"blvl\">Base Lv. <span class=\"blvl_value\"></span></div>\r\n		<div class=\"bexp\">\r\n			<div></div>\r\n		</div>\r\n\r\n		<div class=\"jlvl\">Job Lv. <span class=\"jlvl_value\"></span></div>\r\n		<div class=\"jexp\">\r\n			<div></div>\r\n		</div>\r\n\r\n		<div class=\"extra\">\r\n			<span class=\"weight\"\r\n				>Weight : <span class=\"weight_value\">0</span> / <span class=\"weight_total\">0</span></span\r\n			>\r\n			Zeny : <span class=\"zeny_value\">0</span>\r\n		</div>\r\n	</div>\r\n\r\n	<!-- SMALL INTERFACE -->\r\n	<div class=\"small\">\r\n		<div class=\"line1 name_value\"></div>\r\n		<div class=\"line2\">\r\n			Lv.<span class=\"blvl_value\"></span> / <span class=\"job_value\"></span> / Lv.<span class=\"jlvl_value\"></span>\r\n			/ Exp. <span class=\"bexp_value\"></span>\r\n		</div>\r\n		<div class=\"line3\">\r\n			HP. <span class=\"hp_value\"></span> / <span class=\"hp_max_value\"></span> | SP.\r\n			<span class=\"sp_value\"></span> / <span class=\"sp_max_value\"></span>\r\n		</div>\r\n	</div>\r\n\r\n	<button\r\n		id=\"btn_open\"\r\n		class=\"btn_open bt_menu toggle_btns\"\r\n		data-background=\"menu_icon/bt_menu_normal.bmp\"\r\n		data-hover=\"menu_icon/bt_menu_over.bmp\"\r\n		data-down=\"menu_icon/bt_menu_press.bmp\"\r\n	></button>\r\n	<button\r\n		id=\"btn_close\"\r\n		class=\"btn_close bt_menu toggle_btns\"\r\n		data-background=\"menu_icon/bt_menu_close_normal.bmp\"\r\n		data-hover=\"menu_icon/bt_menu_close_over.bmp\"\r\n		data-down=\"menu_icon/bt_menu_close_press.bmp\"\r\n	></button>\r\n\r\n	<!-- BUTTONS -->\r\n	<div class=\"buttons\" data-background=\"menu_icon/bg_menu.tga\">\r\n		<button\r\n			id=\"info\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_status.bmp\"\r\n			data-down=\"menu_icon/bt_status_press.bmp\"\r\n		>\r\n			<span class=\"name\">Status (Alt + A)</span>\r\n		</button>\r\n		<button\r\n			id=\"equip\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_equip.bmp\"\r\n			data-down=\"menu_icon/bt_equip_press.bmp\"\r\n		>\r\n			<span class=\"name\">Equip (Alt + Q)</span>\r\n		</button>\r\n		<button\r\n			id=\"item\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_item.bmp\"\r\n			data-down=\"menu_icon/bt_item_press.bmp\"\r\n		>\r\n			<div\r\n				class=\"btn_overlay\"\r\n				data-background=\"menu_icon/bt_item_new.bmp\"\r\n				data-down=\"menu_icon/bt_item_new_press.bmp\"\r\n			></div>\r\n			<span class=\"name\">Inventory (Alt + E)</span>\r\n		</button>\r\n		<button\r\n			id=\"skill\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_skill.bmp\"\r\n			data-down=\"menu_icon/bt_skill_press.bmp\"\r\n		>\r\n			<span class=\"name\">SkillTree (Alt + S)</span>\r\n		</button>\r\n		<button\r\n			id=\"party\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_party.bmp\"\r\n			data-down=\"menu_icon/bt_party_press.bmp\"\r\n		>\r\n			<span class=\"name\">Party (Alt + Z)</span>\r\n		</button>\r\n		<button\r\n			id=\"guild\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_guild.bmp\"\r\n			data-down=\"menu_icon/bt_guild_press.bmp\"\r\n		>\r\n			<span class=\"name\">Guild (Alt + G)</span>\r\n		</button>\r\n		<button\r\n			id=\"battle\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_battle.bmp\"\r\n			data-down=\"menu_icon/bt_battle_press.bmp\"\r\n		>\r\n			<span class=\"name\">Battleground</span>\r\n		</button>\r\n		<button\r\n			id=\"quest\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_quest.bmp\"\r\n			data-down=\"menu_icon/bt_quest_press.bmp\"\r\n		>\r\n			<span class=\"name\">Quest List (Alt + U)</span>\r\n		</button>\r\n		<button\r\n			id=\"map\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_map.bmp\"\r\n			data-down=\"menu_icon/bt_map_press.bmp\"\r\n		>\r\n			<span class=\"name\">World Map (Ctrl + ')</span>\r\n		</button>\r\n		<button\r\n			id=\"navigation\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_navigation.bmp\"\r\n			data-down=\"menu_icon/bt_navigation_press.bmp\"\r\n		>\r\n			<span class=\"name\">Navigation</span>\r\n		</button>\r\n		<button\r\n			id=\"option\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_option.bmp\"\r\n			data-down=\"menu_icon/bt_option_press.bmp\"\r\n		>\r\n			<span class=\"name\">Option (Esc)</span>\r\n		</button>\r\n		<button\r\n			id=\"bank\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_bank.bmp\"\r\n			data-down=\"menu_icon/bt_bank_press.bmp\"\r\n		>\r\n			<span class=\"name\">Bank (Ctrl + B)</span>\r\n		</button>\r\n		<button\r\n			id=\"replay\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_rec.bmp\"\r\n			data-down=\"menu_icon/bt_rec_press.bmp\"\r\n		>\r\n			<span class=\"name\">Replay</span>\r\n		</button>\r\n		<button\r\n			id=\"mail\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_mail.bmp\"\r\n			data-down=\"menu_icon/bt_mail_press.bmp\"\r\n		>\r\n			<span class=\"name\">Mail</span>\r\n		</button>\r\n		<button\r\n			id=\"achievment\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_achievement.bmp\"\r\n			data-down=\"menu_icon/bt_achievement_press.bmp\"\r\n		>\r\n			<span class=\"name\">Achievement</span>\r\n		</button>\r\n		<button\r\n			id=\"tipbox\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_tip.bmp\"\r\n			data-down=\"menu_icon/bt_tip_press.bmp\"\r\n		>\r\n			<span class=\"name\">Tipbox (Alt + D)</span>\r\n		</button>\r\n		<button\r\n			id=\"shortcut\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_keyboard.bmp\"\r\n			data-down=\"menu_icon/bt_keyboard_press.bmp\"\r\n		>\r\n			<span class=\"name\">ShortCut Description</span>\r\n		</button>\r\n		<button\r\n			id=\"attendance\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_attendance.bmp\"\r\n			data-down=\"menu_icon/bt_attendance_press.bmp\"\r\n		>\r\n			<span class=\"name\">Attendance Check</span>\r\n		</button>\r\n		<button\r\n			id=\"agency\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_adventureragency.bmp\"\r\n			data-down=\"menu_icon/bt_adventureragency_press.bmp\"\r\n		>\r\n			<span class=\"name\">Adventurer's Agency (Ctrl + Z)</span>\r\n		</button>\r\n		<button\r\n			id=\"adventureguide\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_adventureguide.bmp\"\r\n			data-down=\"menu_icon/bt_adventureguide_press.bmp\"\r\n		>\r\n			<span class=\"name\">Adventure Guide</span>\r\n		</button>\r\n		<!--<button class=\"reputation\" data-background=\"menu_icon/\" data-hover=\"menu_icon/\" data-down=\"menu_icon/\"></button> -->\r\n	</div>\r\n</div>\r\n";
+	BasicInfoV4_default$2 = "<div\r\n	id=\"BasicInfoV4\"\r\n	class=\"large\"\r\n	data-background=\"basic_interface/basewin_bg2.bmp\"\r\n	data-preload=\"basic_interface/gzered_left.bmp;basic_interface/gzered_mid.bmp;basic_interface/gzered_right.bmp;basic_interface/gzeblue_left.bmp;basic_interface/gzeblue_mid.bmp;basic_interface/gzeblue_right.bmp\"\r\n>\r\n	<div class=\"topbar\">\r\n		<button\r\n			class=\"left\"\r\n			data-background=\"basic_interface/sys_base_off.bmp\"\r\n			data-hover=\"basic_interface/sys_base_on.bmp\"\r\n		></button>\r\n		<button\r\n			class=\"right\"\r\n			data-background=\"basic_interface/sys_mini_off.bmp\"\r\n			data-hover=\"basic_interface/sys_mini_on.bmp\"\r\n		></button>\r\n	</div>\r\n\r\n	<!-- LARGE INTERFACE -->\r\n	<div class=\"large\">\r\n		<div class=\"title\" data-text=\"238\">Basic Information</div>\r\n		<div class=\"name\"><span class=\"name_value\"></span></div>\r\n		<div class=\"job\"><span class=\"job_value\"></span></div>\r\n\r\n		<div class=\"hp_title\">HP</div>\r\n		<div class=\"hp_bar\">\r\n			<div class=\"hp_bar_left\"></div>\r\n			<div class=\"hp_bar_middle\"></div>\r\n			<div class=\"hp_bar_right\"></div>\r\n			<div class=\"hp_bar_perc\"><span class=\"hp_value\"></span> / <span class=\"hp_max_value\"></span></div>\r\n		</div>\r\n		<div class=\"hp_perc\"></div>\r\n\r\n		<div class=\"sp_title\">SP</div>\r\n		<div class=\"sp_bar\">\r\n			<div class=\"sp_bar_left\"></div>\r\n			<div class=\"sp_bar_middle\"></div>\r\n			<div class=\"sp_bar_right\"></div>\r\n			<div class=\"sp_bar_perc\"><span class=\"sp_value\"></span> / <span class=\"sp_max_value\"></span></div>\r\n		</div>\r\n		<div class=\"sp_perc\"></div>\r\n\r\n		<div class=\"blvl\">Base Lv. <span class=\"blvl_value\"></span></div>\r\n		<div class=\"bexp\">\r\n			<div></div>\r\n		</div>\r\n\r\n		<div class=\"jlvl\">Job Lv. <span class=\"jlvl_value\"></span></div>\r\n		<div class=\"jexp\">\r\n			<div></div>\r\n		</div>\r\n\r\n		<div class=\"extra\">\r\n			<span class=\"weight\"\r\n				>Weight : <span class=\"weight_value\">0</span> / <span class=\"weight_total\">0</span></span\r\n			>\r\n			Zeny : <span class=\"zeny_value\">0</span>\r\n		</div>\r\n	</div>\r\n\r\n	<!-- SMALL INTERFACE -->\r\n	<div class=\"small\">\r\n		<div class=\"line1 name_value\"></div>\r\n		<div class=\"line2\">\r\n			Lv.<span class=\"blvl_value\"></span> / <span class=\"job_value\"></span> / Lv.<span class=\"jlvl_value\"></span>\r\n			/ Exp. <span class=\"bexp_value\"></span>\r\n		</div>\r\n		<div class=\"line3\">\r\n			<span class=\"hp_text\">HP. <span class=\"hp_value\"></span> / <span class=\"hp_max_value\"></span></span> |\r\n			<span class=\"sp_text\">SP. <span class=\"sp_value\"></span> / <span class=\"sp_max_value\"></span></span>\r\n		</div>\r\n	</div>\r\n\r\n	<button\r\n		id=\"btn_open\"\r\n		class=\"btn_open bt_menu toggle_btns\"\r\n		data-background=\"menu_icon/bt_menu_normal.bmp\"\r\n		data-hover=\"menu_icon/bt_menu_over.bmp\"\r\n		data-down=\"menu_icon/bt_menu_press.bmp\"\r\n	></button>\r\n	<button\r\n		id=\"btn_close\"\r\n		class=\"btn_close bt_menu toggle_btns\"\r\n		data-background=\"menu_icon/bt_menu_close_normal.bmp\"\r\n		data-hover=\"menu_icon/bt_menu_close_over.bmp\"\r\n		data-down=\"menu_icon/bt_menu_close_press.bmp\"\r\n	></button>\r\n\r\n	<!-- BUTTONS -->\r\n	<div class=\"buttons\" data-background=\"menu_icon/bg_menu.tga\">\r\n		<button\r\n			id=\"info\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_status.bmp\"\r\n			data-down=\"menu_icon/bt_status_press.bmp\"\r\n		>\r\n			<span class=\"name\">Status (Alt + A)</span>\r\n		</button>\r\n		<button\r\n			id=\"equip\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_equip.bmp\"\r\n			data-down=\"menu_icon/bt_equip_press.bmp\"\r\n		>\r\n			<span class=\"name\">Equip (Alt + Q)</span>\r\n		</button>\r\n		<button\r\n			id=\"item\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_item.bmp\"\r\n			data-down=\"menu_icon/bt_item_press.bmp\"\r\n		>\r\n			<div\r\n				class=\"btn_overlay\"\r\n				data-background=\"menu_icon/bt_item_new.bmp\"\r\n				data-down=\"menu_icon/bt_item_new_press.bmp\"\r\n			></div>\r\n			<span class=\"name\">Inventory (Alt + E)</span>\r\n		</button>\r\n		<button\r\n			id=\"skill\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_skill.bmp\"\r\n			data-down=\"menu_icon/bt_skill_press.bmp\"\r\n		>\r\n			<span class=\"name\">SkillTree (Alt + S)</span>\r\n		</button>\r\n		<button\r\n			id=\"party\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_party.bmp\"\r\n			data-down=\"menu_icon/bt_party_press.bmp\"\r\n		>\r\n			<span class=\"name\">Party (Alt + Z)</span>\r\n		</button>\r\n		<button\r\n			id=\"guild\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_guild.bmp\"\r\n			data-down=\"menu_icon/bt_guild_press.bmp\"\r\n		>\r\n			<span class=\"name\">Guild (Alt + G)</span>\r\n		</button>\r\n		<button\r\n			id=\"battle\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_battle.bmp\"\r\n			data-down=\"menu_icon/bt_battle_press.bmp\"\r\n		>\r\n			<span class=\"name\">Battleground</span>\r\n		</button>\r\n		<button\r\n			id=\"quest\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_quest.bmp\"\r\n			data-down=\"menu_icon/bt_quest_press.bmp\"\r\n		>\r\n			<span class=\"name\">Quest List (Alt + U)</span>\r\n		</button>\r\n		<button\r\n			id=\"map\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_map.bmp\"\r\n			data-down=\"menu_icon/bt_map_press.bmp\"\r\n		>\r\n			<span class=\"name\">World Map (Ctrl + ')</span>\r\n		</button>\r\n		<button\r\n			id=\"navigation\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_navigation.bmp\"\r\n			data-down=\"menu_icon/bt_navigation_press.bmp\"\r\n		>\r\n			<span class=\"name\">Navigation</span>\r\n		</button>\r\n		<button\r\n			id=\"option\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_option.bmp\"\r\n			data-down=\"menu_icon/bt_option_press.bmp\"\r\n		>\r\n			<span class=\"name\">Option (Esc)</span>\r\n		</button>\r\n		<button\r\n			id=\"bank\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_bank.bmp\"\r\n			data-down=\"menu_icon/bt_bank_press.bmp\"\r\n		>\r\n			<span class=\"name\">Bank (Ctrl + B)</span>\r\n		</button>\r\n		<button\r\n			id=\"replay\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_rec.bmp\"\r\n			data-down=\"menu_icon/bt_rec_press.bmp\"\r\n		>\r\n			<span class=\"name\">Replay</span>\r\n		</button>\r\n		<button\r\n			id=\"mail\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_mail.bmp\"\r\n			data-down=\"menu_icon/bt_mail_press.bmp\"\r\n		>\r\n			<span class=\"name\">Mail</span>\r\n		</button>\r\n		<button\r\n			id=\"achievment\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_achievement.bmp\"\r\n			data-down=\"menu_icon/bt_achievement_press.bmp\"\r\n		>\r\n			<span class=\"name\">Achievement</span>\r\n		</button>\r\n		<button\r\n			id=\"tipbox\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_tip.bmp\"\r\n			data-down=\"menu_icon/bt_tip_press.bmp\"\r\n		>\r\n			<span class=\"name\">Tipbox (Alt + D)</span>\r\n		</button>\r\n		<button\r\n			id=\"shortcut\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_keyboard.bmp\"\r\n			data-down=\"menu_icon/bt_keyboard_press.bmp\"\r\n		>\r\n			<span class=\"name\">ShortCut Description</span>\r\n		</button>\r\n		<button\r\n			id=\"attendance\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_attendance.bmp\"\r\n			data-down=\"menu_icon/bt_attendance_press.bmp\"\r\n		>\r\n			<span class=\"name\">Attendance Check</span>\r\n		</button>\r\n		<button\r\n			id=\"agency\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_adventureragency.bmp\"\r\n			data-down=\"menu_icon/bt_adventureragency_press.bmp\"\r\n		>\r\n			<span class=\"name\">Adventurer's Agency (Ctrl + Z)</span>\r\n		</button>\r\n		<button\r\n			id=\"adventureguide\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_adventureguide.bmp\"\r\n			data-down=\"menu_icon/bt_adventureguide_press.bmp\"\r\n		>\r\n			<span class=\"name\">Adventure Guide</span>\r\n		</button>\r\n		<!--<button class=\"reputation\" data-background=\"menu_icon/\" data-hover=\"menu_icon/\" data-down=\"menu_icon/\"></button> -->\r\n	</div>\r\n</div>\r\n";
 }));
 // src/UI/Components/BasicInfo/BasicInfoV4/BasicInfoV4.css?raw
 var BasicInfoV4_default$1;
@@ -259879,6 +259990,7 @@ var init_BasicInfoV4 = __esmMin((() => {
 		innerId: "#BasicInfoV4",
 		topbarItemSelector: ".topbar div",
 		topbarDblClick: true,
+		titleBarHeight: 17,
 		toggleButtonsEvent: "click",
 		buttonsSelector: ".buttons button",
 		buttonsEvent: "click",
@@ -259891,7 +260003,7 @@ var init_BasicInfoV4 = __esmMin((() => {
 // src/UI/Components/BasicInfo/BasicInfoV5/BasicInfoV5.html?raw
 var BasicInfoV5_default$2;
 var init_BasicInfoV5$2 = __esmMin((() => {
-	BasicInfoV5_default$2 = "<div\r\n	id=\"BasicInfoV5\"\r\n	class=\"large\"\r\n	data-background=\"basic_interface/w_basewin_bg2.bmp\"\r\n	data-preload=\"basic_interface/gzered_left.bmp;basic_interface/gzered_mid.bmp;basic_interface/gzered_right.bmp;basic_interface/gzeblue_left.bmp;basic_interface/gzeblue_mid.bmp;basic_interface/gzeblue_right.bmp\"\r\n>\r\n	<div class=\"topbar\">\r\n		<button\r\n			class=\"left\"\r\n			data-background=\"basic_interface/sys_base_off.bmp\"\r\n			data-hover=\"basic_interface/sys_base_on.bmp\"\r\n		></button>\r\n		<button\r\n			class=\"right\"\r\n			data-background=\"basic_interface/sys_mini_off.bmp\"\r\n			data-hover=\"basic_interface/sys_mini_on.bmp\"\r\n		></button>\r\n	</div>\r\n\r\n	<!-- LARGE INTERFACE -->\r\n	<div class=\"large\">\r\n		<div class=\"title\" data-text=\"238\">Basic Information</div>\r\n		<div class=\"name\"><span class=\"name_value\"></span></div>\r\n		<div class=\"job\"><span class=\"job_value\"></span></div>\r\n\r\n		<div class=\"hp_title\">HP</div>\r\n		<div class=\"hp_bar\">\r\n			<div class=\"hp_bar_left\"></div>\r\n			<div class=\"hp_bar_middle\"></div>\r\n			<div class=\"hp_bar_right\"></div>\r\n			<div class=\"hp_bar_perc\"><span class=\"hp_value\"></span> / <span class=\"hp_max_value\"></span></div>\r\n		</div>\r\n		<div class=\"hp_perc\"></div>\r\n\r\n		<div class=\"sp_title\">SP</div>\r\n		<div class=\"sp_bar\">\r\n			<div class=\"sp_bar_left\"></div>\r\n			<div class=\"sp_bar_middle\"></div>\r\n			<div class=\"sp_bar_right\"></div>\r\n			<div class=\"sp_bar_perc\"><span class=\"sp_value\"></span> / <span class=\"sp_max_value\"></span></div>\r\n		</div>\r\n		<div class=\"sp_perc\"></div>\r\n\r\n		<div class=\"ap_title\">AP</div>\r\n		<div class=\"ap_bar\">\r\n			<div class=\"ap_bar_left\"></div>\r\n			<div class=\"ap_bar_middle\"></div>\r\n			<div class=\"ap_bar_right\"></div>\r\n			<div class=\"ap_bar_perc\"><span class=\"ap_value\"></span> / <span class=\"ap_max_value\"></span></div>\r\n		</div>\r\n		<div class=\"ap_perc\"></div>\r\n\r\n		<div class=\"blvl\">Base Lv. <span class=\"blvl_value\"></span></div>\r\n		<div class=\"bexp\">\r\n			<div></div>\r\n		</div>\r\n\r\n		<div class=\"jlvl\">Job Lv. <span class=\"jlvl_value\"></span></div>\r\n		<div class=\"jexp\">\r\n			<div></div>\r\n		</div>\r\n\r\n		<div class=\"extra\">\r\n			<span class=\"weight\"\r\n				>Weight : <span class=\"weight_value\">0</span> / <span class=\"weight_total\">0</span></span\r\n			>\r\n			Zeny : <span class=\"zeny_value\">0</span>\r\n		</div>\r\n	</div>\r\n\r\n	<!-- SMALL INTERFACE -->\r\n	<div class=\"small\">\r\n		<div class=\"line1 name_value\"></div>\r\n		<div class=\"info-container\">\r\n			<div class=\"line2\">\r\n				Lv.<span class=\"blvl_value\"></span> / <span class=\"job_value\"></span> / Lv.<span\r\n					class=\"jlvl_value\"\r\n				></span>\r\n			</div>\r\n			<div class=\"line3\">\r\n				<span class=\"hpcontainer\">HP. <span class=\"hp_value\"></span> / <span class=\"hp_max_value\"></span></span\r\n				><span class=\"expcontainer\">| Exp. <span class=\"bexp_value\"></span></span>\r\n			</div>\r\n			<div class=\"line4\">\r\n				<span class=\"spcontainer\">SP. <span class=\"sp_value\"></span> / <span class=\"sp_max_value\"></span></span\r\n				><span class=\"apcontainer\"\r\n					>| AP. <span class=\"ap_value\"></span> / <span class=\"ap_max_value\"></span\r\n				></span>\r\n			</div>\r\n		</div>\r\n	</div>\r\n\r\n	<button\r\n		id=\"btn_open\"\r\n		class=\"btn_open bt_menu toggle_btns\"\r\n		data-background=\"menu_icon/bt_menu_normal.bmp\"\r\n		data-hover=\"menu_icon/bt_menu_over.bmp\"\r\n		data-down=\"menu_icon/bt_menu_press.bmp\"\r\n	></button>\r\n	<button\r\n		id=\"btn_close\"\r\n		class=\"btn_close bt_menu toggle_btns\"\r\n		data-background=\"menu_icon/bt_menu_close_normal.bmp\"\r\n		data-hover=\"menu_icon/bt_menu_close_over.bmp\"\r\n		data-down=\"menu_icon/bt_menu_close_press.bmp\"\r\n	></button>\r\n\r\n	<!-- BUTTONS -->\r\n	<div class=\"buttons\" data-background=\"menu_icon/bg_menu.tga\">\r\n		<div\r\n			id=\"info\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_status.bmp\"\r\n			data-down=\"menu_icon/bt_status_press.bmp\"\r\n		>\r\n			<span class=\"name\">Status (Alt + A)</span>\r\n		</div>\r\n		<div\r\n			id=\"equip\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_equip.bmp\"\r\n			data-down=\"menu_icon/bt_equip_press.bmp\"\r\n		>\r\n			<span class=\"name\">Equip (Alt + Q)</span>\r\n		</div>\r\n		<div\r\n			id=\"item\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_item.bmp\"\r\n			data-down=\"menu_icon/bt_item_press.bmp\"\r\n		>\r\n			<div\r\n				class=\"btn_overlay\"\r\n				data-background=\"menu_icon/bt_item_new.bmp\"\r\n				data-down=\"menu_icon/bt_item_new_press.bmp\"\r\n			></div>\r\n			<span class=\"name\">Inventory (Alt + E)</span>\r\n		</div>\r\n		<div\r\n			id=\"skill\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_skill.bmp\"\r\n			data-down=\"menu_icon/bt_skill_press.bmp\"\r\n		>\r\n			<span class=\"name\">SkillTree (Alt + S)</span>\r\n		</div>\r\n		<div\r\n			id=\"party\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_party.bmp\"\r\n			data-down=\"menu_icon/bt_party_press.bmp\"\r\n		>\r\n			<span class=\"name\">Party (Alt + Z)</span>\r\n		</div>\r\n		<div\r\n			id=\"guild\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_guild.bmp\"\r\n			data-down=\"menu_icon/bt_guild_press.bmp\"\r\n		>\r\n			<span class=\"name\">Guild (Alt + G)</span>\r\n		</div>\r\n		<div\r\n			id=\"battle\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_battle.bmp\"\r\n			data-down=\"menu_icon/bt_battle_press.bmp\"\r\n		>\r\n			<span class=\"name\">Battleground</span>\r\n		</div>\r\n		<div\r\n			id=\"quest\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_quest.bmp\"\r\n			data-down=\"menu_icon/bt_quest_press.bmp\"\r\n		>\r\n			<span class=\"name\">Quest List (Alt + U)</span>\r\n		</div>\r\n		<div\r\n			id=\"map\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_map.bmp\"\r\n			data-down=\"menu_icon/bt_map_press.bmp\"\r\n		>\r\n			<span class=\"name\">World Map (Ctrl + ')</span>\r\n		</div>\r\n		<div\r\n			id=\"navigation\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_navigation.bmp\"\r\n			data-down=\"menu_icon/bt_navigation_press.bmp\"\r\n		>\r\n			<span class=\"name\">Navigation</span>\r\n		</div>\r\n		<div\r\n			id=\"option\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_option.bmp\"\r\n			data-down=\"menu_icon/bt_option_press.bmp\"\r\n		>\r\n			<span class=\"name\">Option (Esc)</span>\r\n		</div>\r\n		<div\r\n			id=\"bank\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_bank.bmp\"\r\n			data-down=\"menu_icon/bt_bank_press.bmp\"\r\n		>\r\n			<span class=\"name\">Bank (Ctrl + B)</span>\r\n		</div>\r\n		<div\r\n			id=\"replay\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_rec.bmp\"\r\n			data-down=\"menu_icon/bt_rec_press.bmp\"\r\n		>\r\n			<span class=\"name\">Replay</span>\r\n		</div>\r\n		<div\r\n			id=\"mail\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_mail.bmp\"\r\n			data-down=\"menu_icon/bt_mail_press.bmp\"\r\n		>\r\n			<span class=\"name\">Mail</span>\r\n		</div>\r\n		<div\r\n			id=\"achievment\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_achievement.bmp\"\r\n			data-down=\"menu_icon/bt_achievement_press.bmp\"\r\n		>\r\n			<span class=\"name\">Achievement</span>\r\n		</div>\r\n		<div\r\n			id=\"tipbox\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_tip.bmp\"\r\n			data-down=\"menu_icon/bt_tip_press.bmp\"\r\n		>\r\n			<span class=\"name\">Tipbox (Alt + D)</span>\r\n		</div>\r\n		<div\r\n			id=\"shortcut\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_keyboard.bmp\"\r\n			data-down=\"menu_icon/bt_keyboard_press.bmp\"\r\n		>\r\n			<span class=\"name\">ShortCut Description</span>\r\n		</div>\r\n		<div\r\n			id=\"attendance\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_attendance.bmp\"\r\n			data-down=\"menu_icon/bt_attendance_press.bmp\"\r\n		>\r\n			<span class=\"name\">Attendance Check</span>\r\n		</div>\r\n		<div\r\n			id=\"agency\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_adventureragency.bmp\"\r\n			data-down=\"menu_icon/bt_adventureragency_press.bmp\"\r\n		>\r\n			<span class=\"name\">Adventurer's Agency (Ctrl + Z)</span>\r\n		</div>\r\n		<div\r\n			id=\"repute\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_repute.bmp\"\r\n			data-down=\"menu_icon/bt_repute_press.bmp\"\r\n		>\r\n			<span class=\"name\">Reputation Status</span>\r\n		</div>\r\n		<div\r\n			id=\"adventureguide\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_adventureguide.bmp\"\r\n			data-down=\"menu_icon/bt_adventureguide_press.bmp\"\r\n		>\r\n			<span class=\"name\">Adventure Guide</span>\r\n		</div>\r\n		<!-- <div class=\"clear\"></div> -->\r\n	</div>\r\n</div>\r\n";
+	BasicInfoV5_default$2 = "<div\r\n	id=\"BasicInfoV5\"\r\n	class=\"large\"\r\n	data-background=\"basic_interface/w_basewin_bg2.bmp\"\r\n	data-preload=\"basic_interface/gzered_left.bmp;basic_interface/gzered_mid.bmp;basic_interface/gzered_right.bmp;basic_interface/gzeblue_left.bmp;basic_interface/gzeblue_mid.bmp;basic_interface/gzeblue_right.bmp\"\r\n>\r\n	<div class=\"topbar\">\r\n		<button\r\n			class=\"left\"\r\n			data-background=\"basic_interface/sys_base_off.bmp\"\r\n			data-hover=\"basic_interface/sys_base_on.bmp\"\r\n		></button>\r\n		<button\r\n			class=\"right\"\r\n			data-background=\"basic_interface/sys_mini_off.bmp\"\r\n			data-hover=\"basic_interface/sys_mini_on.bmp\"\r\n		></button>\r\n	</div>\r\n\r\n	<!-- LARGE INTERFACE -->\r\n	<div class=\"large\">\r\n		<div class=\"title\" data-text=\"238\">Basic Information</div>\r\n		<div class=\"name\"><span class=\"name_value\"></span></div>\r\n		<div class=\"job\"><span class=\"job_value\"></span></div>\r\n\r\n		<div class=\"hp_title\">HP</div>\r\n		<div class=\"hp_bar\">\r\n			<div class=\"hp_bar_left\"></div>\r\n			<div class=\"hp_bar_middle\"></div>\r\n			<div class=\"hp_bar_right\"></div>\r\n			<div class=\"hp_bar_perc\"><span class=\"hp_value\"></span> / <span class=\"hp_max_value\"></span></div>\r\n		</div>\r\n		<div class=\"hp_perc\"></div>\r\n\r\n		<div class=\"sp_title\">SP</div>\r\n		<div class=\"sp_bar\">\r\n			<div class=\"sp_bar_left\"></div>\r\n			<div class=\"sp_bar_middle\"></div>\r\n			<div class=\"sp_bar_right\"></div>\r\n			<div class=\"sp_bar_perc\"><span class=\"sp_value\"></span> / <span class=\"sp_max_value\"></span></div>\r\n		</div>\r\n		<div class=\"sp_perc\"></div>\r\n\r\n		<div class=\"ap_title\">AP</div>\r\n		<div class=\"ap_bar\">\r\n			<div class=\"ap_bar_left\"></div>\r\n			<div class=\"ap_bar_middle\"></div>\r\n			<div class=\"ap_bar_right\"></div>\r\n			<div class=\"ap_bar_perc\"><span class=\"ap_value\"></span> / <span class=\"ap_max_value\"></span></div>\r\n		</div>\r\n		<div class=\"ap_perc\"></div>\r\n\r\n		<div class=\"blvl\">Base Lv. <span class=\"blvl_value\"></span></div>\r\n		<div class=\"bexp\">\r\n			<div></div>\r\n		</div>\r\n\r\n		<div class=\"jlvl\">Job Lv. <span class=\"jlvl_value\"></span></div>\r\n		<div class=\"jexp\">\r\n			<div></div>\r\n		</div>\r\n\r\n		<div class=\"extra\">\r\n			<span class=\"weight\"\r\n				>Weight : <span class=\"weight_value\">0</span> / <span class=\"weight_total\">0</span></span\r\n			>\r\n			Zeny : <span class=\"zeny_value\">0</span>\r\n		</div>\r\n	</div>\r\n\r\n	<!-- SMALL INTERFACE -->\r\n	<div class=\"small\">\r\n		<div class=\"line1 name_value\"></div>\r\n		<div class=\"info-container\">\r\n			<div class=\"line2\">\r\n				Lv.<span class=\"blvl_value\"></span> / <span class=\"job_value\"></span> / Lv.<span\r\n					class=\"jlvl_value\"\r\n				></span>\r\n			</div>\r\n			<div class=\"line3\">\r\n				<span class=\"hpcontainer hp_text\"\r\n					>HP. <span class=\"hp_value\"></span> / <span class=\"hp_max_value\"></span></span\r\n				><span class=\"expcontainer\">| Exp. <span class=\"bexp_value\"></span></span>\r\n			</div>\r\n			<div class=\"line4\">\r\n				<span class=\"spcontainer sp_text\"\r\n					>SP. <span class=\"sp_value\"></span> / <span class=\"sp_max_value\"></span></span\r\n				><span class=\"apcontainer\"\r\n					>| AP. <span class=\"ap_value\"></span> / <span class=\"ap_max_value\"></span\r\n				></span>\r\n			</div>\r\n		</div>\r\n	</div>\r\n\r\n	<button\r\n		id=\"btn_open\"\r\n		class=\"btn_open bt_menu toggle_btns\"\r\n		data-background=\"menu_icon/bt_menu_normal.bmp\"\r\n		data-hover=\"menu_icon/bt_menu_over.bmp\"\r\n		data-down=\"menu_icon/bt_menu_press.bmp\"\r\n	></button>\r\n	<button\r\n		id=\"btn_close\"\r\n		class=\"btn_close bt_menu toggle_btns\"\r\n		data-background=\"menu_icon/bt_menu_close_normal.bmp\"\r\n		data-hover=\"menu_icon/bt_menu_close_over.bmp\"\r\n		data-down=\"menu_icon/bt_menu_close_press.bmp\"\r\n	></button>\r\n\r\n	<!-- BUTTONS -->\r\n	<div class=\"buttons\" data-background=\"menu_icon/bg_menu.tga\">\r\n		<div\r\n			id=\"info\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_status.bmp\"\r\n			data-down=\"menu_icon/bt_status_press.bmp\"\r\n		>\r\n			<span class=\"name\">Status (Alt + A)</span>\r\n		</div>\r\n		<div\r\n			id=\"equip\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_equip.bmp\"\r\n			data-down=\"menu_icon/bt_equip_press.bmp\"\r\n		>\r\n			<span class=\"name\">Equip (Alt + Q)</span>\r\n		</div>\r\n		<div\r\n			id=\"item\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_item.bmp\"\r\n			data-down=\"menu_icon/bt_item_press.bmp\"\r\n		>\r\n			<div\r\n				class=\"btn_overlay\"\r\n				data-background=\"menu_icon/bt_item_new.bmp\"\r\n				data-down=\"menu_icon/bt_item_new_press.bmp\"\r\n			></div>\r\n			<span class=\"name\">Inventory (Alt + E)</span>\r\n		</div>\r\n		<div\r\n			id=\"skill\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_skill.bmp\"\r\n			data-down=\"menu_icon/bt_skill_press.bmp\"\r\n		>\r\n			<span class=\"name\">SkillTree (Alt + S)</span>\r\n		</div>\r\n		<div\r\n			id=\"party\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_party.bmp\"\r\n			data-down=\"menu_icon/bt_party_press.bmp\"\r\n		>\r\n			<span class=\"name\">Party (Alt + Z)</span>\r\n		</div>\r\n		<div\r\n			id=\"guild\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_guild.bmp\"\r\n			data-down=\"menu_icon/bt_guild_press.bmp\"\r\n		>\r\n			<span class=\"name\">Guild (Alt + G)</span>\r\n		</div>\r\n		<div\r\n			id=\"battle\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_battle.bmp\"\r\n			data-down=\"menu_icon/bt_battle_press.bmp\"\r\n		>\r\n			<span class=\"name\">Battleground</span>\r\n		</div>\r\n		<div\r\n			id=\"quest\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_quest.bmp\"\r\n			data-down=\"menu_icon/bt_quest_press.bmp\"\r\n		>\r\n			<span class=\"name\">Quest List (Alt + U)</span>\r\n		</div>\r\n		<div\r\n			id=\"map\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_map.bmp\"\r\n			data-down=\"menu_icon/bt_map_press.bmp\"\r\n		>\r\n			<span class=\"name\">World Map (Ctrl + ')</span>\r\n		</div>\r\n		<div\r\n			id=\"navigation\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_navigation.bmp\"\r\n			data-down=\"menu_icon/bt_navigation_press.bmp\"\r\n		>\r\n			<span class=\"name\">Navigation</span>\r\n		</div>\r\n		<div\r\n			id=\"option\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_option.bmp\"\r\n			data-down=\"menu_icon/bt_option_press.bmp\"\r\n		>\r\n			<span class=\"name\">Option (Esc)</span>\r\n		</div>\r\n		<div\r\n			id=\"bank\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_bank.bmp\"\r\n			data-down=\"menu_icon/bt_bank_press.bmp\"\r\n		>\r\n			<span class=\"name\">Bank (Ctrl + B)</span>\r\n		</div>\r\n		<div\r\n			id=\"replay\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_rec.bmp\"\r\n			data-down=\"menu_icon/bt_rec_press.bmp\"\r\n		>\r\n			<span class=\"name\">Replay</span>\r\n		</div>\r\n		<div\r\n			id=\"mail\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_mail.bmp\"\r\n			data-down=\"menu_icon/bt_mail_press.bmp\"\r\n		>\r\n			<span class=\"name\">Mail</span>\r\n		</div>\r\n		<div\r\n			id=\"achievment\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_achievement.bmp\"\r\n			data-down=\"menu_icon/bt_achievement_press.bmp\"\r\n		>\r\n			<span class=\"name\">Achievement</span>\r\n		</div>\r\n		<div\r\n			id=\"tipbox\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_tip.bmp\"\r\n			data-down=\"menu_icon/bt_tip_press.bmp\"\r\n		>\r\n			<span class=\"name\">Tipbox (Alt + D)</span>\r\n		</div>\r\n		<div\r\n			id=\"shortcut\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_keyboard.bmp\"\r\n			data-down=\"menu_icon/bt_keyboard_press.bmp\"\r\n		>\r\n			<span class=\"name\">ShortCut Description</span>\r\n		</div>\r\n		<div\r\n			id=\"attendance\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_attendance.bmp\"\r\n			data-down=\"menu_icon/bt_attendance_press.bmp\"\r\n		>\r\n			<span class=\"name\">Attendance Check</span>\r\n		</div>\r\n		<div\r\n			id=\"agency\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_adventureragency.bmp\"\r\n			data-down=\"menu_icon/bt_adventureragency_press.bmp\"\r\n		>\r\n			<span class=\"name\">Adventurer's Agency (Ctrl + Z)</span>\r\n		</div>\r\n		<div\r\n			id=\"repute\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_repute.bmp\"\r\n			data-down=\"menu_icon/bt_repute_press.bmp\"\r\n		>\r\n			<span class=\"name\">Reputation Status</span>\r\n		</div>\r\n		<div\r\n			id=\"adventureguide\"\r\n			class=\"event_add_cursor\"\r\n			data-background=\"menu_icon/bt_adventureguide.bmp\"\r\n			data-down=\"menu_icon/bt_adventureguide_press.bmp\"\r\n		>\r\n			<span class=\"name\">Adventure Guide</span>\r\n		</div>\r\n		<!-- <div class=\"clear\"></div> -->\r\n	</div>\r\n</div>\r\n";
 }));
 // src/UI/Components/BasicInfo/BasicInfoV5/BasicInfoV5.css?raw
 var BasicInfoV5_default$1;
@@ -259913,6 +260025,7 @@ var init_BasicInfoV5 = __esmMin((() => {
 		innerId: "#BasicInfoV5",
 		topbarItemSelector: ".topbar div",
 		topbarDblClick: true,
+		titleBarHeight: 17,
 		toggleButtonsEvent: "click",
 		buttonsSelector: ".buttons > div[id]",
 		buttonsEvent: "click",
@@ -267332,7 +267445,7 @@ function createInventory(config) {
 		if (extendBtn) extendBtn.addEventListener("mousedown", onResize);
 		const closeBtn = root.querySelector(".titlebar .close");
 		if (closeBtn) closeBtn.addEventListener("click", () => {
-			Component._host.style.display = "none";
+			Component.toggle();
 		});
 		this._host.addEventListener("drop", onDrop);
 		this._host.addEventListener("dragover", (e) => {
@@ -267807,8 +267920,10 @@ function createInventory(config) {
 		switch (item.type) {
 			case ItemType_default.HEALING:
 			case ItemType_default.USABLE:
-			case ItemType_default.CASH:
 				Component.onUseItem(item.index);
+				break;
+			case ItemType_default.CASH:
+				confirmOpenCashItem(item);
 				break;
 			case ItemType_default.CARD:
 				Component.onUseCard(item.index);
@@ -268059,6 +268174,10 @@ function createInventory(config) {
 			transferItemToOtherUI(item);
 			return false;
 		}
+		if (event.ctrlKey && event.which === 3 && PacketVerManager_default.value >= ONECLICK_IDENTIFY_PACKETVER) {
+			oneClickIdentify(item);
+			return false;
+		}
 		if (ItemInfo_default.uid === item.ITID) {
 			ItemInfo_default.remove();
 			if (favoriteTab && ItemCompare_default.ui) ItemCompare_default.remove();
@@ -268080,6 +268199,24 @@ function createInventory(config) {
 		return false;
 	}
 	/**
+	* Ctrl + right click: identify with a Magnifier, as the official client's
+	* item window does (UIItemWnd, right-click handler). Pet eggs are left
+	* alone. Without a Magnifier it says so (msgstringtable 2735) and still
+	* asks; the server checks for one too. The request goes only for an
+	* unidentified item shown in the Equip tab.
+	*
+	* @param {Item} item
+	*/
+	function oneClickIdentify(item) {
+		if (item.ITID >= 9001 && item.ITID <= 9499) return;
+		if (MAGNIFIER_IDS.reduce((sum, id) => sum + (Component.getItemById(id)?.count || 0), 0) < 1) ChatBox_default.addText(DB.getMessage(2735, "You don't have any Magnifier."), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+		if (_preferences.tab === Component.TAB.EQUIP && !item.IsIdentified) {
+			const pkt = new PACKET.CZ.REQ_ONECLICK_ITEMIDENTIFY();
+			pkt.index = item.index;
+			Network.sendPacket(pkt);
+		}
+	}
+	/**
 	* Alt Right Click Request Transfer
 	*/
 	function transferItemToOtherUI(item) {
@@ -268097,6 +268234,11 @@ function createInventory(config) {
 	* Ask to use an item
 	*/
 	function onItemUsed(event) {
+		if (event.shiftKey) {
+			event.stopImmediatePropagation();
+			event.preventDefault();
+			return;
+		}
 		const index = parseInt(this.getAttribute("data-index"), 10);
 		const item = Component.getItemByIndex(index);
 		if (item) {
@@ -268105,6 +268247,22 @@ function createInventory(config) {
 		}
 		event.stopImmediatePropagation();
 		event.preventDefault();
+	}
+	/**
+	* The official client asks before opening a cash shop item (type 18), from
+	* the inventory and from the shortcut bars alike (msgstringtable 1226: once
+	* opened its contents can only go to the Kafra storage), and uses it on Yes.
+	* The item may have left the inventory while the box was open, and its
+	* index gone to another item, so Yes uses it only if it is still there.
+	*
+	* @param {object} item
+	*/
+	function confirmOpenCashItem(item) {
+		const text = DB.getMessage(1226, "Do you want to open ^990099%s^000000? Once opened, the contents cannot be moved to other locations aside from the Kafra Storage. The item effect isn't doubled, even if the same items are used more than once.").replace("%s", DB.getItemName(item));
+		UIManager.showPromptBox(text, "ok", "cancel", () => {
+			const current = Component.getItemByIndex(item.index);
+			if (current && current.ITID === item.ITID) Component.onUseItem(current.index);
+		});
 	}
 	/**
 	* Handle click event on an item
@@ -268360,6 +268518,7 @@ function createInventory(config) {
 	Component.reqMoveItemToCart = function reqMoveItemToCart() {};
 	return UIManager.addComponent(Component);
 }
+var MAGNIFIER_IDS, ONECLICK_IDENTIFY_PACKETVER;
 var init_InventoryCommon = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -268391,6 +268550,16 @@ var init_InventoryCommon = __esmMin((() => {
 	init_WriteRodex();
 	init_InventoryItemTransfer();
 	init_EquipmentPropertiesManager();
+	/**
+	* Items the one-click identify counts as Magnifiers: Magnifier (611) and the
+	* one the official client checks next to it (12325)
+	*/
+	MAGNIFIER_IDS = [611, 12325];
+	/**
+	* First packet version with CZ_REQ_ONECLICK_ITEMIDENTIFY; older clients keep
+	* Ctrl + right click as a plain right click (the item's description)
+	*/
+	ONECLICK_IDENTIFY_PACKETVER = 20141119;
 }));
 // src/UI/Components/Inventory/InventoryV0/InventoryV0.js
 var InventoryV0_default;
@@ -269515,6 +269684,23 @@ function onItemInfo$13(event) {
 	return false;
 }
 /**
+* Shift+click puts the item's link in the chat, as in the inventory
+* (official UIMerchantItemWnd mouse-down, vfunc25 at 0x0094b460).
+*/
+function onItemClick(event) {
+	if (!event.shiftKey || event.button !== 0) return;
+	const item = CartItems.getItemByIndex(parseInt(this.getAttribute("data-index"), 10));
+	if (!item) return;
+	item.name = DB.getItemName(item);
+	const link = `<span data-item="${DB.createItemLink(item)}" class="item-link" style="color:#A9B95F;">&lt;${item.name}&gt;</span>`;
+	const msgBox = (ChatBox_default._shadow || ChatBox_default._host || document).querySelector(".input-chatbox");
+	if (msgBox) {
+		msgBox.innerHTML += link + " ";
+		msgBox.focus();
+	}
+	event.stopImmediatePropagation();
+}
+/**
 * Alt Right Click Request Transfer
 */
 function transferItemToOtherUI(item) {
@@ -269527,19 +269713,6 @@ function transferItemToOtherUI(item) {
 	if (isStorageOpen) StorageController.reqAddItemFromCart(item.index, count);
 	else if (isInventoryOpen) CartItems.reqRemoveItem(item.index, count);
 	return true;
-}
-/**
-* Ask to use an item
-*/
-function onItemUsed$1(event) {
-	const index = parseInt(this.getAttribute("data-index"), 10);
-	const item = CartItems.getItemByIndex(index);
-	if (item) {
-		CartItems.useItem(item);
-		onItemOut$11();
-	}
-	event.stopImmediatePropagation();
-	event.preventDefault();
 }
 var CartItems, _realSize$1, _preferences$32, CartItems_default;
 var init_CartItems = __esmMin((() => {
@@ -269562,6 +269735,7 @@ var init_CartItems = __esmMin((() => {
 	init_Storage$1();
 	init_Inventory();
 	init_Equipment();
+	init_ChatBox();
 	/**
 	* Create Component
 	*/
@@ -269628,9 +269802,9 @@ var init_CartItems = __esmMin((() => {
 				const item = e.target.closest(".item");
 				if (item) onItemInfo$13.call(item, e);
 			});
-			content.addEventListener("dblclick", (e) => {
+			content.addEventListener("click", (e) => {
 				const item = e.target.closest(".item");
-				if (item) onItemUsed$1.call(item, e);
+				if (item) onItemClick.call(item, e);
 			});
 		}
 		this.draggable(".titlebar");
@@ -271901,14 +272075,42 @@ function onItemPreview(pkt) {
 	}
 }
 /**
-* Build moveInfo tooltip html content
-* @param {object} moveInfo
-* @returns {string} html content
+* The restriction messages for an item's move info
+*
+* @param {object} moveInfo - from data/ItemMoveInfoV5.txt
+* @returns {Array<string>} one message per restriction, in the client's order
 */
-function buildMoveInfoTooltip(moveInfo) {
-	const lines = [];
-	for (const entry of MOVE_INFO_MESSAGES) if (moveInfo[entry.key] === true) lines.push(DB.getMessage(entry.msgId));
-	return lines.map((l) => `<div>${l}</div>`).join("");
+function getMoveInfoLines(moveInfo) {
+	return MOVE_INFO_MESSAGES.filter((entry) => moveInfo[entry.key] === true).map((entry) => DB.getMessage(entry.msgId));
+}
+/**
+* Open the restrictions box beside the cursor. The official client puts its
+* top-left 26px right of the pointer, level with it; a second click on the
+* link moves the box rather than opening another.
+*
+* @param {Array<string>} lines
+* @param {MouseEvent} event - the click on the link
+*/
+function showMoveInfoBox(lines, event) {
+	const box = ItemInfo.getRoot().querySelector(".moveinfo-box");
+	if (!box) return;
+	box.replaceChildren(...lines.map((text) => {
+		const line = document.createElement("div");
+		line.textContent = text;
+		return line;
+	}));
+	box.style.display = "block";
+	const WIDTH = Renderer.width || window.innerWidth;
+	const HEIGHT = Renderer.height || window.innerHeight;
+	const { width, height } = box.getBoundingClientRect();
+	let x = event.clientX + 26;
+	if (x + width > WIDTH) x = event.clientX - 26 - width;
+	x = Math.max(0, Math.min(x, WIDTH - width));
+	const y = Math.max(0, Math.min(event.clientY, HEIGHT - height));
+	const rect = ItemInfo._host.getBoundingClientRect();
+	const scale = ItemInfo.scale || 1;
+	box.style.left = `${(x - rect.left) / scale}px`;
+	box.style.top = `${(y - rect.top) / scale}px`;
 }
 var ItemInfo, _sprite$2, _action$2, _ctx$3, _type$4, _start$1, _itemId$1, MOVE_INFO_MESSAGES, rendering$1, ItemInfo_default;
 var init_ItemInfo = __esmMin((() => {
@@ -271964,7 +272166,9 @@ var init_ItemInfo = __esmMin((() => {
 	*/
 	_itemId$1 = 0;
 	/**
-	* ItemMoveInfo messages mapping
+	* What an item can't be done with (data/ItemMoveInfoV5.txt), one message per
+	* line, in the order the official client lists them. 2793 (auction) is never
+	* shown there either.
 	*/
 	MOVE_INFO_MESSAGES = [
 		{
@@ -272055,6 +272259,8 @@ var init_ItemInfo = __esmMin((() => {
 			});
 			attachButtonTooltip(helpBtn, () => DB.getMessage(4115));
 		}
+		const moveInfoBox = root.querySelector(".moveinfo-box");
+		if (moveInfoBox) moveInfoBox.addEventListener("click", () => ItemInfo.hideMoveInfoTooltip());
 		this.draggable(".title");
 	};
 	/**
@@ -272066,6 +272272,7 @@ var init_ItemInfo = __esmMin((() => {
 		const it = DB.getItemInfo(item.ITID);
 		const root = ItemInfo.getRoot();
 		const cardList = root.querySelector(".cardlist .border");
+		ItemInfo.hideMoveInfoTooltip();
 		const optionContainer = root.querySelector(".option-container");
 		this.item = it;
 		updateHelp(item.ITID);
@@ -272110,35 +272317,15 @@ var init_ItemInfo = __esmMin((() => {
 				descInner.insertBefore(div, descInner.firstChild);
 			}
 		}
-		if (it.moveInfo) {
-			const tooltipHtml = buildMoveInfoTooltip(it.moveInfo);
-			if (tooltipHtml) {
-				const label = document.createElement("span");
-				label.textContent = DB.getMessage(2796);
-				label.className = "moveinfo-label";
-				if (descInner) descInner.appendChild(label);
-				let tooltip = document.getElementById("moveinfo-tooltip");
-				if (!tooltip) {
-					tooltip = document.createElement("div");
-					tooltip.id = "moveinfo-tooltip";
-					document.body.appendChild(tooltip);
-				}
-				label.addEventListener("mouseenter", (e) => {
-					Cursor.setType(Cursor.ACTION.CLICK);
-					tooltip.innerHTML = tooltipHtml;
-					tooltip.style.display = "block";
-					tooltip.style.left = `${e.pageX + 15}px`;
-					tooltip.style.top = `${e.pageY + 2}px`;
-				});
-				label.addEventListener("mouseleave", () => {
-					tooltip.style.display = "none";
-					Cursor.setType(Cursor.ACTION.DEFAULT);
-				});
-				label.addEventListener("mousemove", (e) => {
-					tooltip.style.left = `${e.pageX + 20}px`;
-					tooltip.style.top = `${e.pageY + 2}px`;
-				});
-			}
+		const moveInfoLines = it.moveInfo ? getMoveInfoLines(it.moveInfo) : [];
+		if (moveInfoLines.length && descInner) {
+			const label = document.createElement("span");
+			label.textContent = DB.getMessage(2796);
+			label.className = "moveinfo-label";
+			label.addEventListener("mouseenter", () => Cursor.setType(Cursor.ACTION.CLICK));
+			label.addEventListener("mouseleave", () => Cursor.setType(Cursor.ACTION.DEFAULT));
+			label.addEventListener("click", (event) => showMoveInfoBox(moveInfoLines, event));
+			descInner.appendChild(label);
 		}
 		updatePreviewButton(item);
 		addEvent(item);
@@ -272194,12 +272381,12 @@ var init_ItemInfo = __esmMin((() => {
 		};
 	})();
 	/**
-	* Cleanup moveInfo tooltip and restore cursor state.
-	* Called when ItemInfo UI is removed.
+	* Close the restrictions box and restore the cursor.
+	* Called when the window closes or shows another item.
 	*/
 	ItemInfo.hideMoveInfoTooltip = function hideMoveInfoTooltip() {
-		const tooltip = document.getElementById("moveinfo-tooltip");
-		if (tooltip) tooltip.style.display = "none";
+		const box = ItemInfo.getRoot?.()?.querySelector(".moveinfo-box");
+		if (box) box.style.display = "none";
 		Cursor.setType(Cursor.ACTION.DEFAULT);
 	};
 	/**
@@ -272551,6 +272738,24 @@ var init_ChatBoxSettings = __esmMin((() => {
 */
 function _root$9() {
 	return ChatBox._shadow || ChatBox._host;
+}
+/**
+* Return true when `el` or one of its ancestors can scroll vertically, so
+* Page Up / Page Down should be left to that control rather than dispatched.
+*
+* @param {Element|null} el
+* @return {boolean}
+*/
+function hasScrollableTarget(el) {
+	let cur = el;
+	while (cur && cur !== document.body && cur !== document.documentElement) {
+		if (cur.scrollHeight > cur.clientHeight) {
+			const overflowY = getComputedStyle(cur).overflowY;
+			if (overflowY === "auto" || overflowY === "scroll") return true;
+		}
+		cur = cur.parentElement || cur.getRootNode()?.host || null;
+	}
+	return false;
 }
 /**
 * Whether an Alt/Option keydown produces a different printable character than its key
@@ -273547,6 +273752,27 @@ var init_ChatBox = __esmMin((() => {
 					}
 				}
 				return true;
+			case KEYS.PAGEUP:
+			case KEYS.PAGEDOWN: {
+				if (UIManager.getComponent("ShortCutOption")?.isCapturing) return true;
+				const ownsFocus = !activeElement || activeElement === document.body || activeElement.tagName === "CANVAS" || isChatInputFocused || root.contains(activeElement);
+				if (!ownsFocus && hasScrollableTarget(activeElement)) return true;
+				if ((!isChatInputFocused || event.ctrlKey || KEYS.CTRL || event.altKey || KEYS.ALT) && ChatBox.processBattleMode(event.which)) {
+					event.preventDefault();
+					event.stopImmediatePropagation();
+					return false;
+				}
+				const content = root.querySelector(`.content[data-content="${this.activeTab}"]`);
+				if (!ownsFocus || !content) return true;
+				const up = event.which === KEYS.PAGEUP;
+				if (event.ctrlKey) content.scrollTop = up ? 0 : content.scrollHeight;
+				else {
+					const line = parseFloat(getComputedStyle(content).lineHeight) || 14;
+					const page = Math.max(line, content.clientHeight - line);
+					content.scrollTop += up ? -page : page;
+				}
+				break;
+			}
 			case KEYS.UP:
 				if (!document.querySelector("#NpcMenu")) {
 					if (activeElement === messageBox) {
@@ -460766,6 +460992,7 @@ function attachDraggable(component, handle) {
 			Mouse.screen.x = event.touches[0].pageX;
 			Mouse.screen.y = event.touches[0].pageY;
 		} else if (event.which !== 1) return;
+		if (typeof component.canStartDrag === "function" && !component.canStartDrag(event)) return;
 		const x = host.offsetLeft - Mouse.screen.x;
 		const y = host.offsetTop - Mouse.screen.y;
 		const width = host.offsetWidth;
@@ -468857,6 +469084,22 @@ function _processContent(container) {
 	if (container.matches && container.matches(selector)) GUIComponent.processDataAttrs(container);
 	container.querySelectorAll(selector).forEach((node) => GUIComponent.processDataAttrs(node));
 }
+/**
+* msgstringtable line for a failed purchase (official 0x00cd3b70)
+*
+* @param {number} result - e_CASHSHOP_ACK
+* @return {number}
+*/
+function buyResultMessage(result) {
+	switch (result) {
+		case 8: return 1814;
+		case 9: return 1944;
+		case 10: return 1945;
+		case 11: return 1946;
+		case 12: return 1947;
+		default: return 57;
+	}
+}
 function onClickPagination(target) {
 	const root = _root$7();
 	const index = parseInt(target.dataset.index);
@@ -468939,6 +469182,10 @@ function onClickSearch() {
 	CashShop.paginationOffsetLimit();
 	CashShop.renderCashShopItems(CashShop.paginate(newList, CashShop.pageOffset, CashShop.pageEnd));
 }
+function showMaxAmount() {
+	const text = DB.getMessage(1704, "It is not possible to purchase the same item more than %d pieces at a time");
+	UIManager.showMessageBox(text.replace("%d", MAX_ITEM_AMOUNT), "ok");
+}
 function onClickActionCounterButtonCart(target) {
 	const counter = target.dataset.index;
 	const itemEl = target.closest(".item");
@@ -468946,9 +469193,8 @@ function onClickActionCounterButtonCart(target) {
 	const itemId = parseInt(itemEl.getAttribute("data-index"), 10);
 	const itemCart = CashShop.cartItem.find((i) => i.itemId === itemId);
 	if (!itemCart) return;
-	if (itemCart.amount >= 99 && counter === "up") {
-		UIManager.showMessageBox("Max Quantity 99!", "ok");
-		ChatBox_default.addText("Max Quantity 99!", ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+	if (itemCart.amount >= MAX_ITEM_AMOUNT && counter === "up") {
+		showMaxAmount();
 		return;
 	}
 	if (itemCart.amount <= 1 && counter === "down") {
@@ -469000,8 +469246,9 @@ function onDropToCart(event) {
 		InputBox_default.append();
 		InputBox_default.setType("number", false, 1);
 		InputBox_default.onSubmitRequest = function OnSubmitRequest(count) {
-			addItemToCart(item.itemId, count);
 			InputBox_default.remove();
+			const amount = parseInt(count, 10);
+			if (amount > 0) addItemToCart(item.itemId, amount);
 		};
 	}
 	return false;
@@ -469023,13 +469270,12 @@ function addItemToCart(itemId, amount = 1) {
 	if (!item) return;
 	const noItems = cartContainer ? cartContainer.querySelector("#cart-list .items .no-items") : null;
 	if (noItems) noItems.remove();
-	if (CashShop.cartItem.length > 7 && typeof itemCart === "undefined") {
-		UIManager.showMessageBox("8 Items can only be stored in cart!", "ok");
+	if (CashShop.cartItem.length >= MAX_CART_ITEMS && typeof itemCart === "undefined") {
+		UIManager.showMessageBox(DB.getMessage(3312, "The number of items that can be purchased in 8."), "ok");
 		return;
 	}
-	if (item.amount >= 99) {
-		UIManager.showMessageBox("Max Quantity 99!", "ok");
-		ChatBox_default.addText("Max Quantity 99!", ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+	if ((itemCart ? itemCart.amount : 0) + amount > MAX_ITEM_AMOUNT) {
+		showMaxAmount();
 		return;
 	}
 	if (typeof itemCart === "undefined") {
@@ -469201,7 +469447,7 @@ function stopPropagation$6(event) {
 	event.preventDefault();
 	return false;
 }
-var CashShop, _preferences$14, CashShop_default;
+var CashShop, _preferences$14, MAX_CART_ITEMS, MAX_ITEM_AMOUNT, CashShop_default;
 var init_CashShop$1 = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -469522,32 +469768,21 @@ var init_CashShop$1 = __esmMin((() => {
 	* Success reponse buying cash shop item
 	*/
 	CashShop.setSuccessCashShopUpdate = function setSuccessCashShopUpdate(res) {
-		if (res) {
+		if (!res) return;
+		if (res.result === 0) {
 			CashShop.checkCartItemLen += 1;
-			switch (res.result) {
-				case 0:
-					if (CashShop.checkCartItemLen >= CashShop.cartItemLen) {
-						CashShop.cartItemLen = 0;
-						CashShop.checkCartItemLen = 0;
-						UIManager.showMessageBox("Successfully done buying items from cash shop!", "ok");
-						ChatBox_default.addText("Successfully done buying items from cash shop!", ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PUBLIC_LOG);
-						CashShop.readPoints(res.cashPoints, res.kafraPoints, CashShop.activeCashMenu);
-						onResetCartListCashShop();
-					}
-					break;
-				case 2:
-					UIManager.showMessageBox("Insuficient cash points or kafra points!", "ok");
-					ChatBox_default.addText("Insuficient cash points or kafra points!", ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
-					break;
-				case 4:
-					UIManager.showMessageBox("You are over you're weight limit!", "ok");
-					ChatBox_default.addText("You are over youre weight limit!", ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
-					break;
-				default:
-					UIManager.showMessageBox("Something went wrong while using cashshop!", "ok");
-					ChatBox_default.addText("Something went wrong while using cashshop!", ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			if (CashShop.checkCartItemLen >= CashShop.cartItemLen) {
+				CashShop.cartItemLen = 0;
+				CashShop.checkCartItemLen = 0;
+				CashShop.readPoints(res.cashPoints, res.kafraPoints, CashShop.activeCashMenu);
+				onResetCartListCashShop();
 			}
+			return;
 		}
+		if (res.result === 8) CashShop.readPoints(res.cashPoints, res.kafraPoints, CashShop.activeCashMenu);
+		CashShop.cartItemLen = 0;
+		CashShop.checkCartItemLen = 0;
+		ChatBox_default.addText(DB.getMessage(buyResultMessage(res.result)), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 	};
 	/**
 	* Store a tab's items by its tab number, which is also the menu's data-index
@@ -469679,6 +469914,10 @@ var init_CashShop$1 = __esmMin((() => {
 		CashShop.pageOffset = start;
 		CashShop.pageEnd = end;
 	};
+	/** Kinds of items the cart holds */
+	MAX_CART_ITEMS = 8;
+	/** Amount of one item the cart holds */
+	MAX_ITEM_AMOUNT = 99;
 	CashShop_default = UIManager.addComponent(CashShop);
 }));
 // src/UI/Components/ItemReform/ItemReform.html?raw
@@ -477066,9 +477305,24 @@ function createPlayerViewEquip({ name, cssText, hasTabs, costumeRows, costumeTab
 		}
 		const baseBtns = _root.querySelectorAll(".titlebar .base");
 		for (const btn of baseBtns) btn.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
+		const setReduced = (reduced) => {
+			_root.querySelectorAll(".panel, .vieweqtab-manager").forEach((el) => {
+				el.style.display = reduced ? "none" : "";
+			});
+		};
+		const toggleReduce = () => {
+			if (!_panel) return;
+			const expand = _panel.style.display === "none";
+			setReduced(!expand);
+			if (expand) Renderer.render(renderCharacter);
+			else Renderer.stop(renderCharacter);
+		};
+		setReduced(!!_preferences.reduce);
 		const miniBtn = _root.querySelector(".titlebar .mini");
-		if (miniBtn) miniBtn.addEventListener("click", () => {
-			if (_panel) _panel.style.display = _panel.style.display === "none" ? "" : "none";
+		if (miniBtn) miniBtn.addEventListener("click", toggleReduce);
+		const titlebar = _root.querySelector(".titlebar");
+		if (titlebar) titlebar.addEventListener("dblclick", (e) => {
+			if (!e.target.closest("button")) toggleReduce();
 		});
 		const closeBtn = _root.querySelector(".titlebar .close");
 		if (closeBtn) closeBtn.addEventListener("click", () => {
@@ -492022,12 +492276,15 @@ function onBodyItemSize(pkt) {
 	}
 }
 /**
-* Result of Inventory Expansion
+* Weight percentage at which the Basic Info window turns the weight red.
+*
+* The official client keeps the last value above zero and ignores the rest.
 *
 * @param {object} pkt - PACKET.ZC.RECOVER_PENALTY_OVERWEIGHT
 */
 function onRecoverPenaltyOverweight(pkt) {
-	if (SessionStorage_default.Entity) SessionStorage_default.Entity.overWeightPercent = pkt.percentage;
+	if (pkt.percentage > 0) SessionStorage_default.overWeightPercent = pkt.percentage;
+	if (SessionStorage_default.Entity && BasicInfoController.weight_max > 0) BasicInfoController.update("weight", SessionStorage_default.Entity.weight, BasicInfoController.weight_max);
 }
 /**
 * Result of Inventory Expansion
@@ -492235,6 +492492,7 @@ var init_Item = __esmMin((() => {
 	init_ItemObtain();
 	init_ItemSelection();
 	init_Inventory();
+	init_BasicInfo();
 	init_CartItems();
 	init_Equipment();
 	init_PlayerViewEquip();
@@ -510261,6 +510519,7 @@ function createCharSelect(config) {
 	*/
 	Component.onAppend = function onAppend() {
 		if (gridLayout) {
+			_index = _preferences.index;
 			Component.updateCharSlot();
 			startCountdownInterval();
 			moveCursorTo(_index);
@@ -510605,13 +510864,12 @@ function createCharSelect(config) {
 	*/
 	function cancel() {
 		if (_disable_UI === false) {
-			if (gridLayout) {
-				UIManager.showPromptBox(DB.getMessage(17), "ok", "cancel", () => {
-					Component.onExitRequest();
-					Component.clearAllSlots();
-				}, null);
+			if (gridLayout) UIManager.showPromptBox(DB.getMessage(17), "ok", "cancel", () => {
 				stopCountdownInterval();
-			} else UIManager.showPromptBox(DB.getMessage(17), "ok", "cancel", () => {
+				Component.onExitRequest();
+				Component.clearAllSlots();
+			}, null);
+			else UIManager.showPromptBox(DB.getMessage(17), "ok", "cancel", () => {
 				Component.onExitRequest();
 			}, null);
 		}
@@ -511078,7 +511336,7 @@ function createCharSelect(config) {
 				repeat: true
 			});
 		}
-		const slotIndex = _index = index > _maxSlots ? _maxSlots : index < 0 ? 0 : index;
+		const slotIndex = _index = index > _maxSlots - 1 ? _maxSlots - 1 : index < 0 ? 0 : index;
 		entity = _slots[_index];
 		if (!entity) {
 			charinfo.querySelectorAll("div").forEach((div) => {
@@ -511307,7 +511565,7 @@ var init_CharSelectV4$2 = __esmMin((() => {
 // src/UI/Components/CharSelect/CharSelectV4/CharSelectV4.css?raw
 var CharSelectV4_default$1;
 var init_CharSelectV4$1 = __esmMin((() => {
-	CharSelectV4_default$1 = ":host {\r\n	top: 0;\r\n	left: 0;\r\n	min-width: 100%;\r\n	min-height: 100%;\r\n}\r\n\r\n#CharSelectV4 {\r\n	position: absolute;\r\n	min-width: 100%;\r\n	min-height: 100%;\r\n	top: 0;\r\n	left: 0;\r\n	display: flex;\r\n	justify-content: center;\r\n	align-items: center;\r\n	flex-direction: column;\r\n}\r\n\r\n#CharSelectV4 .char_select_container {\r\n	position: absolute;\r\n	display: flex;\r\n	flex-direction: row;\r\n	background-color: rgba(0, 0, 0, 0.1);\r\n	border-radius: 5px;\r\n	padding-top: 20px;\r\n	padding-left: 5px;\r\n}\r\n\r\n/** Box **/\r\n#CharSelectV4 .char_list {\r\n	flex: 1;\r\n	max-width: 800px;\r\n	min-width: 157px;\r\n	height: 595px;\r\n	max-height: 80vh;\r\n	display: flex;\r\n	flex-direction: row;\r\n	flex-wrap: wrap;\r\n	overflow-y: auto;\r\n}\r\n\r\n#CharSelectV4 .box_select {\r\n	position: absolute;\r\n	width: 157px;\r\n	height: 159px;\r\n	top: 40px;\r\n	margin-left: -5px;\r\n}\r\n#CharSelectV4 .char_canvas {\r\n	width: 157px;\r\n	height: 195px;\r\n	position: relative;\r\n	z-index: 10;\r\n}\r\n#CharSelectV4 .char_canvas .name {\r\n	position: absolute;\r\n	bottom: 17px;\r\n	width: 100%;\r\n	text-align: center;\r\n	font-weight: bold;\r\n	color: #15154a;\r\n}\r\n\r\n#CharSelectV4 .char_canvas .job_icon {\r\n	position: absolute;\r\n	top: 15px;\r\n	right: 12px;\r\n	width: 25px;\r\n	height: 25px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n/** Slot info **/\r\n#CharSelectV4 .slotinfo {\r\n	position: absolute;\r\n	top: 195px;\r\n	right: 10px;\r\n	height: 20px;\r\n	display: block;\r\n	border: 1px solid #c6cee7;\r\n	border-radius: 4px;\r\n	padding-left: 10px;\r\n	padding-right: 10px;\r\n}\r\n#CharSelectV4 .slotinfo .number {\r\n	color: #58709e;\r\n	font-weight: bold;\r\n	margin-right: 10px;\r\n}\r\n#CharSelectV4 .slotinfo .content {\r\n	color: #555;\r\n	top: 6px;\r\n	right: 8px;\r\n}\r\n\r\n/** Page info **/\r\n#CharSelectV4 .pageinfo {\r\n	position: absolute;\r\n	left: 275px;\r\n	top: 185px;\r\n	font-weight: bold;\r\n	color: #646464;\r\n}\r\n#CharSelectV4 .pageinfo .current {\r\n	color: #fe3b7d;\r\n}\r\n\r\n/** Characters infos **/\r\n#CharSelectV4 .charinfo {\r\n	height: 585px;\r\n	max-height: 80vh;\r\n	width: 185px;\r\n	background-repeat: no-repeat;\r\n	margin-top: 10px;\r\n	margin-left: 10px;\r\n	position: relative;\r\n}\r\n#CharSelectV4 .charinfo div {\r\n	position: absolute;\r\n	width: 90px;\r\n	height: 13px;\r\n}\r\n#CharSelectV4 .charinfo .name {\r\n	left: 52px;\r\n	top: 2px;\r\n	white-space: nowrap;\r\n}\r\n#CharSelectV4 .charinfo .job {\r\n	left: 60px;\r\n	top: 105px;\r\n}\r\n#CharSelectV4 .charinfo .lvl {\r\n	left: 60px;\r\n	top: 123px;\r\n}\r\n#CharSelectV4 .charinfo .exp {\r\n	left: 60px;\r\n	top: 140px;\r\n}\r\n#CharSelectV4 .charinfo .hp {\r\n	left: 60px;\r\n	top: 157px;\r\n}\r\n#CharSelectV4 .charinfo .sp {\r\n	left: 60px;\r\n	top: 174px;\r\n}\r\n#CharSelectV4 .charinfo .map {\r\n	left: 60px;\r\n	top: 89px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n#CharSelectV4 .charinfo .str {\r\n	left: 60px;\r\n	top: 191px;\r\n}\r\n#CharSelectV4 .charinfo .agi {\r\n	left: 60px;\r\n	top: 208px;\r\n}\r\n#CharSelectV4 .charinfo .vit {\r\n	left: 60px;\r\n	top: 225px;\r\n}\r\n#CharSelectV4 .charinfo .int {\r\n	left: 60px;\r\n	top: 242px;\r\n}\r\n#CharSelectV4 .charinfo .dex {\r\n	left: 60px;\r\n	top: 259px;\r\n}\r\n#CharSelectV4 .charinfo .luk {\r\n	left: 60px;\r\n	top: 276px;\r\n}\r\n\r\n/** Buttons **/\r\n#CharSelectV4 .btn.delete {\r\n	position: absolute;\r\n	width: 131px;\r\n	height: 24px;\r\n}\r\n\r\n#CharSelectV4 .btn.canceldelete {\r\n	position: absolute;\r\n	width: 131px;\r\n	height: 24px;\r\n}\r\n\r\n#CharSelectV4 .btn.finaldelete {\r\n	position: absolute;\r\n	width: 131px;\r\n	height: 24px;\r\n}\r\n\r\n#CharSelectV4 .btn.delete,\r\n#CharSelectV4 .btn.canceldelete,\r\n#CharSelectV4 .btn.finaldelete {\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: 0;\r\n	text-align: center;\r\n	line-height: 24px;\r\n}\r\n\r\n#CharSelectV4 .btn.ok {\r\n	position: absolute;\r\n	width: 165px;\r\n	height: 110px;\r\n	color: white;\r\n	padding-top: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: 0;\r\n	text-align: center;\r\n}\r\n\r\n#CharSelectV4 .btn.ok:hover {\r\n	text-shadow: #000 1px 1px;\r\n}\r\n\r\n#CharSelectV4 .ok,\r\n#CharSelectV4 .make {\r\n	right: 15px;\r\n	top: 380px;\r\n}\r\n#CharSelectV4 .cancel {\r\n	position: absolute;\r\n	top: 5px;\r\n	right: 5px;\r\n	width: 17px;\r\n	height: 18px;\r\n}\r\n#CharSelectV4 .delete {\r\n	right: 33px;\r\n	top: 300px;\r\n}\r\n\r\n#CharSelectV4 .canceldelete {\r\n	right: 33px;\r\n	top: 300px;\r\n}\r\n\r\n#CharSelectV4 .finaldelete {\r\n	right: 33px;\r\n	top: 330px;\r\n}\r\n\r\n#CharSelectV4 .timedelete {\r\n	position: relative;\r\n	height: 20px;\r\n	width: 100px;\r\n	top: -150px;\r\n	left: 55px;\r\n}\r\n\r\n#CharSelectV4 .hidden {\r\n	display: none;\r\n}\r\n";
+	CharSelectV4_default$1 = ":host {\r\n	top: 0;\r\n	left: 0;\r\n	min-width: 100%;\r\n	min-height: 100%;\r\n}\r\n\r\n#CharSelectV4 {\r\n	position: absolute;\r\n	min-width: 100%;\r\n	min-height: 100%;\r\n	top: 0;\r\n	left: 0;\r\n	display: flex;\r\n	justify-content: center;\r\n	align-items: center;\r\n	flex-direction: column;\r\n}\r\n\r\n#CharSelectV4 .char_select_container {\r\n	position: absolute;\r\n	display: flex;\r\n	flex-direction: row;\r\n	background-color: rgba(0, 0, 0, 0.1);\r\n	border-radius: 5px;\r\n	padding-top: 20px;\r\n	padding-left: 5px;\r\n}\r\n\r\n/** Box **/\r\n#CharSelectV4 .char_list {\r\n	flex: 1;\r\n	max-width: 800px;\r\n	min-width: 157px;\r\n	height: 595px;\r\n	max-height: 80vh;\r\n	display: flex;\r\n	flex-direction: row;\r\n	flex-wrap: wrap;\r\n	overflow-y: auto;\r\n}\r\n\r\n#CharSelectV4 .box_select {\r\n	position: absolute;\r\n	width: 157px;\r\n	height: 159px;\r\n	top: 40px;\r\n	margin-left: -5px;\r\n}\r\n#CharSelectV4 .char_canvas {\r\n	width: 157px;\r\n	height: 195px;\r\n	position: relative;\r\n	z-index: 10;\r\n}\r\n#CharSelectV4 .char_canvas .name {\r\n	position: absolute;\r\n	bottom: 17px;\r\n	width: 100%;\r\n	text-align: center;\r\n	font-weight: bold;\r\n	color: #15154a;\r\n}\r\n\r\n#CharSelectV4 .char_canvas .job_icon {\r\n	position: absolute;\r\n	top: 15px;\r\n	right: 12px;\r\n	width: 25px;\r\n	height: 25px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n/** Slot info **/\r\n#CharSelectV4 .slotinfo {\r\n	position: absolute;\r\n	top: 195px;\r\n	right: 10px;\r\n	height: 20px;\r\n	display: block;\r\n	border: 1px solid #c6cee7;\r\n	border-radius: 4px;\r\n	padding-left: 10px;\r\n	padding-right: 10px;\r\n}\r\n#CharSelectV4 .slotinfo .number {\r\n	color: #58709e;\r\n	font-weight: bold;\r\n	margin-right: 10px;\r\n}\r\n#CharSelectV4 .slotinfo .content {\r\n	color: #555;\r\n	top: 6px;\r\n	right: 8px;\r\n}\r\n\r\n/** Page info **/\r\n#CharSelectV4 .pageinfo {\r\n	position: absolute;\r\n	left: 275px;\r\n	top: 185px;\r\n	font-weight: bold;\r\n	color: #646464;\r\n}\r\n#CharSelectV4 .pageinfo .current {\r\n	color: #fe3b7d;\r\n}\r\n\r\n/** Characters infos **/\r\n#CharSelectV4 .charinfo {\r\n	height: 585px;\r\n	max-height: 80vh;\r\n	width: 185px;\r\n	background-repeat: no-repeat;\r\n	margin-top: 10px;\r\n	margin-left: 10px;\r\n	position: relative;\r\n}\r\n#CharSelectV4 .charinfo div {\r\n	position: absolute;\r\n	width: 90px;\r\n	height: 13px;\r\n}\r\n#CharSelectV4 .charinfo .name {\r\n	left: 52px;\r\n	top: 2px;\r\n	white-space: nowrap;\r\n}\r\n#CharSelectV4 .charinfo .job {\r\n	left: 60px;\r\n	top: 105px;\r\n}\r\n#CharSelectV4 .charinfo .lvl {\r\n	left: 60px;\r\n	top: 123px;\r\n}\r\n#CharSelectV4 .charinfo .exp {\r\n	left: 60px;\r\n	top: 140px;\r\n}\r\n#CharSelectV4 .charinfo .hp {\r\n	left: 60px;\r\n	top: 157px;\r\n}\r\n#CharSelectV4 .charinfo .sp {\r\n	left: 60px;\r\n	top: 174px;\r\n}\r\n#CharSelectV4 .charinfo .map {\r\n	left: 60px;\r\n	top: 89px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n#CharSelectV4 .charinfo .str {\r\n	left: 60px;\r\n	top: 191px;\r\n}\r\n#CharSelectV4 .charinfo .agi {\r\n	left: 60px;\r\n	top: 208px;\r\n}\r\n#CharSelectV4 .charinfo .vit {\r\n	left: 60px;\r\n	top: 225px;\r\n}\r\n#CharSelectV4 .charinfo .int {\r\n	left: 60px;\r\n	top: 242px;\r\n}\r\n#CharSelectV4 .charinfo .dex {\r\n	left: 60px;\r\n	top: 259px;\r\n}\r\n#CharSelectV4 .charinfo .luk {\r\n	left: 60px;\r\n	top: 276px;\r\n}\r\n\r\n/** Buttons **/\r\n#CharSelectV4 .btn.delete {\r\n	position: absolute;\r\n	width: 131px;\r\n	height: 24px;\r\n}\r\n\r\n#CharSelectV4 .btn.canceldelete {\r\n	position: absolute;\r\n	width: 131px;\r\n	height: 24px;\r\n}\r\n\r\n#CharSelectV4 .btn.finaldelete {\r\n	position: absolute;\r\n	width: 131px;\r\n	height: 24px;\r\n}\r\n\r\n#CharSelectV4 .btn.delete,\r\n#CharSelectV4 .btn.canceldelete,\r\n#CharSelectV4 .btn.finaldelete {\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: 0;\r\n	text-align: center;\r\n	line-height: 24px;\r\n}\r\n\r\n#CharSelectV4 .btn.ok {\r\n	position: absolute;\r\n	width: 165px;\r\n	height: 110px;\r\n	color: white;\r\n	padding-top: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: 0;\r\n	text-align: center;\r\n}\r\n\r\n/* As UINewSelectCharWnd draws it (kRO 2025-07-16): 18px bold white,\r\n   centred across the Poring with its top 57px down, over a 1px #d7d7d7\r\n   shadow, the same in every button state. Placed on its own: the button's\r\n   display is set inline when it is shown. */\r\n#CharSelectV4 .btn.ok ui-text {\r\n	position: absolute;\r\n	left: 0;\r\n	right: 0;\r\n	top: 57px;\r\n	font-size: 18px;\r\n	font-weight: bold;\r\n	line-height: 18px;\r\n	text-shadow: #d7d7d7 1px 1px;\r\n}\r\n\r\n#CharSelectV4 .ok,\r\n#CharSelectV4 .make {\r\n	right: 15px;\r\n	top: 380px;\r\n}\r\n#CharSelectV4 .cancel {\r\n	position: absolute;\r\n	top: 5px;\r\n	right: 5px;\r\n	width: 17px;\r\n	height: 18px;\r\n}\r\n#CharSelectV4 .delete {\r\n	right: 33px;\r\n	top: 300px;\r\n}\r\n\r\n#CharSelectV4 .canceldelete {\r\n	right: 33px;\r\n	top: 300px;\r\n}\r\n\r\n#CharSelectV4 .finaldelete {\r\n	right: 33px;\r\n	top: 330px;\r\n}\r\n\r\n#CharSelectV4 .timedelete {\r\n	position: relative;\r\n	height: 20px;\r\n	width: 100px;\r\n	top: -150px;\r\n	left: 55px;\r\n}\r\n\r\n#CharSelectV4 .hidden {\r\n	display: none;\r\n}\r\n";
 }));
 // src/UI/Components/CharSelect/CharSelectV4/CharSelectV4.js
 var CharSelectV4_default;
@@ -511569,11 +511827,38 @@ function createCharCreate(config) {
 		};
 	}
 	/**
+	* The official client checks the name's length before sending it
+	* (UINewMakeCharWnd::SendMsg): under 4 is refused with msgstringtable 21,
+	* over 23 with 531 and the name is cleared. It counts bytes in the
+	* client's codepage, so a Korean character counts as two. Our
+	* packet writes the name as UTF-8 into the same 24 bytes, so a name is
+	* also too long when its UTF-8 form is, or it would be cut short.
+	*
+	* @param {string} charname
+	* @param {boolean} clearOnTooLong - clear the stock name field (a plugin
+	*   drawing the screen has its own field)
+	* @return {boolean} whether the name can be sent
+	*/
+	function nameFits(charname, clearOnTooLong) {
+		const length = CodepageManager.encode(charname).length;
+		if (length < 4) {
+			UIManager.showMessageBox(DB.getMessage(21, "Character Name must be at least 4 characters long."), "ok");
+			return false;
+		}
+		if (Math.max(length, CodepageManager.encode(charname, "utf-8").length) > 23) {
+			UIManager.showMessageBox(DB.getMessage(531, "Name is too long. Please enter a name up to 23 english characters."), "ok");
+			if (clearOnTooLong) Component.getRoot().querySelector(nameInputSelector).value = "";
+			return false;
+		}
+		return true;
+	}
+	/**
 	* Send back informations to send the packet
 	*/
 	function create() {
 		const root = Component.getRoot();
 		const charname = root.querySelector(nameInputSelector).value;
+		if (!nameFits(charname, true)) return;
 		let str = 1;
 		let agi = 1;
 		let vit = 1;
@@ -512106,6 +512391,7 @@ var init_CharCreateCommon = __esmMin((() => {
 	init_SpriteRenderer();
 	init_Camera();
 	init_Client();
+	init_CodepageManager();
 	init_UIManager();
 	init_GUIComponent();
 	init_Elements();
@@ -516211,7 +516497,7 @@ var init_WinLoginOTP = __esmMin((() => {
 // src/UI/Components/WinLogin/WinLogin/WinLogin.html?raw
 var WinLogin_default$2;
 var init_WinLogin$3 = __esmMin((() => {
-	WinLogin_default$2 = "<div id=\"WinLogin\">\r\n	<ui-image src=\"login_interface/win_login.bmp\"></ui-image>\r\n	<!-- User Auth -->\r\n	<input class=\"user\" type=\"text\" value=\"\" />\r\n	<input class=\"pass\" type=\"password\" value=\"\" />\r\n	<button\r\n		class=\"save\"\r\n		type=\"button\"\r\n		data-background=\"login_interface/chk_saveoff.bmp\"\r\n		data-preload=\"login_interface/chk_saveon.bmp\"\r\n	></button>\r\n\r\n	<!-- Buttons -->\r\n	<button\r\n		class=\"btn signup\"\r\n		type=\"button\"\r\n		data-background=\"login_interface/btn_request.bmp\"\r\n		data-hover=\"login_interface/btn_request_a.bmp\"\r\n		data-down=\"login_interface/btn_request_b.bmp\"\r\n	></button>\r\n	<button\r\n		class=\"btn connect\"\r\n		type=\"submit\"\r\n		data-background=\"login_interface/btn_connect.bmp\"\r\n		data-hover=\"login_interface/btn_connect_a.bmp\"\r\n		data-down=\"login_interface/btn_connect_b.bmp\"\r\n	></button>\r\n	<button\r\n		class=\"btn exit\"\r\n		type=\"button\"\r\n		data-background=\"login_interface/btn_exit.bmp\"\r\n		data-hover=\"login_interface/btn_exit_a.bmp\"\r\n		data-down=\"login_interface/btn_exit_b.bmp\"\r\n	></button>\r\n</div>\r\n";
+	WinLogin_default$2 = "<div id=\"WinLogin\">\r\n	<ui-image src=\"login_interface/win_login.bmp\"></ui-image>\r\n	<!-- User Auth -->\r\n	<input class=\"user\" type=\"text\" value=\"\" maxlength=\"24\" />\r\n	<input class=\"pass\" type=\"password\" value=\"\" maxlength=\"24\" />\r\n	<button\r\n		class=\"save\"\r\n		type=\"button\"\r\n		data-background=\"login_interface/chk_saveoff.bmp\"\r\n		data-preload=\"login_interface/chk_saveon.bmp\"\r\n	></button>\r\n\r\n	<!-- Buttons -->\r\n	<button\r\n		class=\"btn signup\"\r\n		type=\"button\"\r\n		data-background=\"login_interface/btn_request.bmp\"\r\n		data-hover=\"login_interface/btn_request_a.bmp\"\r\n		data-down=\"login_interface/btn_request_b.bmp\"\r\n	></button>\r\n	<button\r\n		class=\"btn connect\"\r\n		type=\"submit\"\r\n		data-background=\"login_interface/btn_connect.bmp\"\r\n		data-hover=\"login_interface/btn_connect_a.bmp\"\r\n		data-down=\"login_interface/btn_connect_b.bmp\"\r\n	></button>\r\n	<button\r\n		class=\"btn exit\"\r\n		type=\"button\"\r\n		data-background=\"login_interface/btn_exit.bmp\"\r\n		data-hover=\"login_interface/btn_exit_a.bmp\"\r\n		data-down=\"login_interface/btn_exit_b.bmp\"\r\n	></button>\r\n</div>\r\n";
 }));
 // src/UI/Components/WinLogin/WinLogin/WinLogin.css?raw
 var WinLogin_default$1;
@@ -519664,6 +519950,11 @@ function createWinLogin({ name, htmlText, cssText }) {
 	let _inputUsername;
 	let _inputPassword;
 	let _buttonSave;
+	/**
+	* The "quit?" prompt while it is open, so a second Escape closes it
+	* instead of stacking another one.
+	*/
+	let _exitPrompt = null;
 	Component.init = function init() {
 		this.draggable();
 		const root = this.getRoot();
@@ -519672,12 +519963,10 @@ function createWinLogin({ name, htmlText, cssText }) {
 		_buttonSave = root.querySelector(".save");
 		_inputUsername.addEventListener("mousedown", function(event) {
 			this.focus();
-			this.value = "";
 			event.stopImmediatePropagation();
 		});
 		_inputPassword.addEventListener("mousedown", function(event) {
 			this.focus();
-			this.value = "";
 			event.stopImmediatePropagation();
 		});
 		_buttonSave.addEventListener("mousedown", (event) => {
@@ -519705,18 +519994,31 @@ function createWinLogin({ name, htmlText, cssText }) {
 		});
 	};
 	Component.onAppend = function onAppend() {
+		const isTokenMode = Configs.get("loginMode") === "token";
+		_inputUsername.maxLength = isTokenMode ? 51 : 24;
+		_inputPassword.maxLength = isTokenMode ? 32 : 24;
 		_inputUsername.value = _preferences.saveID ? _preferences.ID : "";
 		_inputPassword.value = "";
-		Client.loadFile(`${DB.INTERFACE_PATH}login_interface/chk_save${_preferences.saveID ? "on" : "off"}.bmp`, (url) => {
-			_buttonSave.style.backgroundImage = "url(" + url + ")";
-		});
+		updateSaveButton();
 		if (_preferences.ID.length) _inputPassword.focus();
 		else _inputUsername.focus();
 		Component.placeOnTop();
 		if (PerfProbe.enabled) PerfProbe.loginShown();
 	};
+	Component.onRemove = function onRemove() {
+		closeExitPrompt();
+	};
 	Component.onKeyDown = function onKeyDown(event) {
 		if (this._host.style.display === "none") return true;
+		if (_exitPrompt) {
+			const onPrompt = document.activeElement === _exitPrompt._host;
+			if (event.which === KEYS.ESCAPE) closeExitPrompt();
+			if (event.which === KEYS.ESCAPE || event.which === KEYS.ENTER && !onPrompt) {
+				event.stopImmediatePropagation();
+				return false;
+			}
+			return true;
+		}
 		switch (event.which) {
 			case KEYS.ENTER:
 				connect();
@@ -519738,13 +520040,40 @@ function createWinLogin({ name, htmlText, cssText }) {
 	};
 	function toggleSaveButton() {
 		_preferences.saveID = !_preferences.saveID;
-		Client.loadFile(`${DB.INTERFACE_PATH}login_interface/chk_save${_preferences.saveID ? "on" : "off"}.bmp`, (url) => {
+		updateSaveButton();
+	}
+	/**
+	* The template names its checkbox art (data-on / data-off): the 2025
+	* window draws a plain 12x12 box with a separate "Save ID" label, the
+	* older ones a bitmap with the label baked in.
+	*/
+	function updateSaveButton() {
+		const { on = "login_interface/chk_saveon.bmp", off = "login_interface/chk_saveoff.bmp" } = _buttonSave.dataset;
+		Client.loadFile(`${DB.INTERFACE_PATH}${_preferences.saveID ? on : off}`, (url) => {
 			_buttonSave.style.backgroundImage = "url(" + url + ")";
 		});
 	}
+	/**
+	* The official client asks before quitting from the login window
+	* (msgstringtable 17), from both the close button and Escape.
+	*/
 	function exit() {
-		Component.onExitRequest();
+		if (_exitPrompt) return false;
+		_exitPrompt = UIManager.showPromptBox(DB.getMessage(17, "Are you sure that you want to quit?"), "ok", "cancel", () => {
+			promptClosed();
+			Component.onExitRequest();
+		}, promptClosed);
+		Component._host.inert = true;
 		return false;
+	}
+	function promptClosed() {
+		_exitPrompt = null;
+		Component._host.inert = false;
+	}
+	function closeExitPrompt() {
+		const prompt = _exitPrompt;
+		promptClosed();
+		prompt?.remove();
 	}
 	function connect() {
 		const user = _inputUsername.value;
@@ -519813,12 +520142,12 @@ var init_WinLogin$1 = __esmMin((() => {
 // src/UI/Components/WinLogin/WinLoginV2/WinLoginV2.html?raw
 var WinLoginV2_default$2;
 var init_WinLoginV2$2 = __esmMin((() => {
-	WinLoginV2_default$2 = "<div id=\"WinLogin\" class=\"win_login\">\r\n	<div class=\"win_login\">\r\n		<ui-image src=\"login_interface/bg_login.tga\"></ui-image>\r\n		<!-- User Auth -->\r\n		<input id=\"user\" class=\"user\" type=\"text\" value=\"\" />\r\n		<input id=\"pass\" class=\"pass\" type=\"password\" value=\"\" />\r\n		<button\r\n			id=\"save\"\r\n			class=\"save\"\r\n			type=\"button\"\r\n			data-background=\"login_interface/chk_saveoff.bmp\"\r\n			data-preload=\"login_interface/chk_saveon.bmp\"\r\n		></button>\r\n\r\n		<!-- Buttons -->\r\n		<button\r\n			class=\"btn replay\"\r\n			type=\"button\"\r\n			data-background=\"login_interface/bt_join_normal.bmp\"\r\n			data-hover=\"login_interface/bt_join_over.bmp\"\r\n			data-down=\"login_interface/bt_join_press.bmp\"\r\n		>\r\n			Replay\r\n		</button>\r\n		<input type=\"file\" class=\"replay-upload\" accept=\".rrf\" style=\"display: none\" />\r\n		<button\r\n			id=\"btn_connect\"\r\n			class=\"btn connect\"\r\n			type=\"submit\"\r\n			data-background=\"login_interface/bt_start_normal.bmp\"\r\n			data-hover=\"login_interface/bt_start_over.bmp\"\r\n			data-down=\"login_interface/bt_start_press.bmp\"\r\n		></button>\r\n		<button\r\n			id=\"btn_connect\"\r\n			class=\"btn signup\"\r\n			type=\"button\"\r\n			data-background=\"login_interface/bt_join_normal.bmp\"\r\n			data-hover=\"login_interface/bt_join_over.bmp\"\r\n			data-down=\"login_interface/bt_join_press.bmp\"\r\n		>\r\n			Sign Up\r\n		</button>\r\n		<button id=\"btn_exit\" class=\"btn exit\" type=\"button\"></button>\r\n	</div>\r\n</div>\r\n";
+	WinLoginV2_default$2 = "<div id=\"WinLogin\" class=\"win_login\">\r\n	<div class=\"win_login\">\r\n		<ui-image src=\"login_interface/bg_login.tga\"></ui-image>\r\n		<!-- User Auth -->\r\n		<input id=\"user\" class=\"user\" type=\"text\" value=\"\" maxlength=\"24\" />\r\n		<input id=\"pass\" class=\"pass\" type=\"password\" value=\"\" maxlength=\"24\" />\r\n		<button\r\n			id=\"save\"\r\n			class=\"save\"\r\n			type=\"button\"\r\n			data-background=\"login_interface/checkbox_off.bmp\"\r\n			data-preload=\"login_interface/checkbox_on.bmp\"\r\n			data-on=\"login_interface/checkbox_on.bmp\"\r\n			data-off=\"login_interface/checkbox_off.bmp\"\r\n		></button>\r\n		<ui-text class=\"save-label\" msg=\"3411\">Save ID</ui-text>\r\n\r\n		<!-- Buttons -->\r\n		<button\r\n			class=\"btn replay\"\r\n			type=\"button\"\r\n			data-background=\"login_interface/bt_close_normal.bmp\"\r\n			data-hover=\"login_interface/bt_close_over.bmp\"\r\n			data-down=\"login_interface/bt_close_press.bmp\"\r\n		>\r\n			Replay\r\n		</button>\r\n		<input type=\"file\" class=\"replay-upload\" accept=\".rrf\" style=\"display: none\" />\r\n		<button\r\n			id=\"btn_connect\"\r\n			class=\"btn connect\"\r\n			type=\"submit\"\r\n			data-background=\"login_interface/bt_start_normal.bmp\"\r\n			data-hover=\"login_interface/bt_start_over.bmp\"\r\n			data-down=\"login_interface/bt_start_press.bmp\"\r\n		></button>\r\n		<button\r\n			id=\"btn_connect\"\r\n			class=\"btn signup\"\r\n			type=\"button\"\r\n			data-background=\"login_interface/bt_join_normal.bmp\"\r\n			data-hover=\"login_interface/bt_join_over.bmp\"\r\n			data-down=\"login_interface/bt_join_press.bmp\"\r\n		>\r\n			<ui-text msg=\"3414\">Sign Up</ui-text>\r\n		</button>\r\n		<button\r\n			id=\"btn_exit\"\r\n			class=\"btn exit\"\r\n			type=\"button\"\r\n			data-background=\"login_interface/bt_close2_normal.bmp\"\r\n			data-hover=\"login_interface/bt_close2_over.bmp\"\r\n			data-down=\"login_interface/bt_close2_press.bmp\"\r\n		></button>\r\n	</div>\r\n</div>\r\n";
 }));
 // src/UI/Components/WinLogin/WinLoginV2/WinLoginV2.css?raw
 var WinLoginV2_default$1;
 var init_WinLoginV2$1 = __esmMin((() => {
-	WinLoginV2_default$1 = ":host {\r\n	top: 60%;\r\n	left: calc(50% - 140px);\r\n	width: 301px;\r\n	height: 132px;\r\n}\r\n\r\n#WinLogin {\r\n	position: absolute;\r\n	width: 301px;\r\n	height: 132px;\r\n}\r\n#WinLogin .win_login {\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n#WinLogin .win_login input {\r\n	position: absolute;\r\n	left: 17px;\r\n	height: 18px;\r\n	width: 127px;\r\n	border: none;\r\n	background-color: transparent;\r\n	padding-left: 2px;\r\n	outline: none;\r\n	text-align: center;\r\n}\r\n#WinLogin .win_login input.user {\r\n	top: 39px;\r\n}\r\n#WinLogin .win_login input.pass {\r\n	top: 61px;\r\n}\r\n#WinLogin .win_login .save {\r\n	position: absolute;\r\n	top: 85px;\r\n	left: 57px;\r\n	display: block;\r\n	width: 38px;\r\n	height: 10px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#WinLogin .win_login .btn {\r\n	position: absolute;\r\n	border: 0;\r\n	background-color: transparent;\r\n}\r\n#WinLogin .win_login .btn.connect {\r\n	width: 84px;\r\n	height: 84px;\r\n	right: 25px;\r\n	bottom: 15px;\r\n}\r\n#WinLogin .win_login .btn.signup {\r\n	width: 84px;\r\n	height: 21px;\r\n	right: 120px;\r\n	bottom: 10px;\r\n}\r\n#WinLogin .btn.replay {\r\n	width: 84px;\r\n	height: 21px;\r\n	right: 210px;\r\n	bottom: 10px;\r\n}\r\n#WinLogin .win_login .btn.exit {\r\n	width: 24px;\r\n	height: 23px;\r\n	right: 7px;\r\n	bottom: 96px;\r\n}\r\n\r\n/* Override browser autofill styles */\r\n#WinLogin .win_login input:-webkit-autofill,\r\n#WinLogin .win_login input:-webkit-autofill:hover,\r\n#WinLogin .win_login input:-webkit-autofill:focus,\r\n#WinLogin .win_login input:-webkit-autofill:active,\r\n#WinLogin .win_login input:-internal-autofill-selected,\r\n#WinLogin .win_login input:-internal-autofill-previewed {\r\n	-webkit-background-clip: text;\r\n	transition: background-color 5000sease-in-out 0s;\r\n	box-shadow: inset 0 0 20px 20px #ffffff00;\r\n}\r\n";
+	WinLoginV2_default$1 = ":host {\r\n	top: 60%;\r\n	left: calc(50% - 140px);\r\n	width: 301px;\r\n	height: 132px;\r\n}\r\n\r\n#WinLogin {\r\n	position: absolute;\r\n	width: 301px;\r\n	height: 132px;\r\n}\r\n#WinLogin .win_login {\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n/* Positions and sizes from UILoginWnd::OnCreate (kRO 2025-07-16) */\r\n#WinLogin .win_login input {\r\n	position: absolute;\r\n	left: 15px;\r\n	height: 16px;\r\n	width: 153px;\r\n	padding: 0;\r\n	border: none;\r\n	background-color: transparent;\r\n	padding-left: 2px;\r\n	outline: none;\r\n	text-align: center;\r\n}\r\n#WinLogin .win_login input.user {\r\n	top: 40px;\r\n}\r\n#WinLogin .win_login input.pass {\r\n	top: 64px;\r\n}\r\n#WinLogin .win_login .save {\r\n	position: absolute;\r\n	top: 85px;\r\n	left: 56px;\r\n	display: block;\r\n	width: 12px;\r\n	height: 12px;\r\n	padding: 0;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n#WinLogin .win_login .save-label {\r\n	position: absolute;\r\n	left: 73px;\r\n	top: 87px;\r\n	height: 22px;\r\n	font-size: 11px;\r\n	line-height: 11px;\r\n	color: #333333;\r\n	white-space: nowrap;\r\n	pointer-events: none;\r\n}\r\n#WinLogin .win_login .btn {\r\n	position: absolute;\r\n	border: 0;\r\n	padding: 0;\r\n	background-color: transparent;\r\n	font-size: 12px;\r\n	color: #313131;\r\n}\r\n#WinLogin .win_login .btn.connect {\r\n	width: 84px;\r\n	height: 84px;\r\n	left: 192px;\r\n	top: 32px;\r\n}\r\n#WinLogin .win_login .btn.signup {\r\n	width: 84px;\r\n	height: 21px;\r\n	left: 87px;\r\n	top: 104px;\r\n}\r\n#WinLogin .btn.replay {\r\n	width: 67px;\r\n	height: 21px;\r\n	left: 13px;\r\n	top: 104px;\r\n}\r\n#WinLogin .win_login .btn.exit {\r\n	width: 19px;\r\n	height: 19px;\r\n	left: 273px;\r\n	top: 15px;\r\n}\r\n\r\n/* Override browser autofill styles */\r\n#WinLogin .win_login input:-webkit-autofill,\r\n#WinLogin .win_login input:-webkit-autofill:hover,\r\n#WinLogin .win_login input:-webkit-autofill:focus,\r\n#WinLogin .win_login input:-webkit-autofill:active,\r\n#WinLogin .win_login input:-internal-autofill-selected,\r\n#WinLogin .win_login input:-internal-autofill-previewed {\r\n	-webkit-background-clip: text;\r\n	transition: background-color 5000sease-in-out 0s;\r\n	box-shadow: inset 0 0 20px 20px #ffffff00;\r\n}\r\n";
 }));
 // src/UI/Components/WinLogin/WinLoginV2/WinLoginV2.js
 var WinLoginV2_default;
