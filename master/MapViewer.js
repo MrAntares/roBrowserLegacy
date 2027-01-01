@@ -88385,19 +88385,14 @@ var init_PostProcess = __esmMin((() => {
 		* @param {WebGLRenderingContext} gl - The WebGL context.
 		*/
 		static register(module, gl) {
-			if (!module.program || !module.isActive || !module.init || !module.render || !module.clean) {
-				console.error("[PostProcess] Incorrect modular Post-Process format registered - please Fix");
+			if (!module.isActive || !module.init || !module.render || !module.clean) {
+				console.error("[PostProcess] Incorrect modular Post-Process format registered - please Fix required functions (isActive, init, render, clean)");
 				return;
 			}
-			_effects.push(module);
-		}
-		/**
-		* Whether the built-in passes are registered. They stay registered across
-		* map changes, until clean().
-		* @return {boolean}
-		*/
-		static isRegistered() {
-			return _effects.length > 0;
+			if (!_effects.includes(module)) {
+				_effects.push(module);
+				module.init(gl);
+			}
 		}
 		/**
 		* Prepare the pipeline for the scene rendering.
@@ -88406,7 +88401,6 @@ var init_PostProcess = __esmMin((() => {
 		*/
 		static prepare(gl) {
 			_activeEffects = _effects.filter((e) => e.isActive());
-			for (let i = 0; i < _activeEffects.length; i++) if (!_activeEffects[i].program()) _activeEffects[i].init(gl);
 			this.validateBuffers(gl);
 			if (_activeEffects.length > 0) PostProcess.beforeRenderPass(gl, _writeFbo);
 			else PostProcess.beforeRenderPass(gl, null);
@@ -88479,7 +88473,8 @@ var init_PostProcess = __esmMin((() => {
 		*/
 		static restartModules(gl) {
 			_effects.forEach((module) => {
-				if (module.program()) module.clean(gl);
+				module.clean(gl);
+				module.init(gl);
 			});
 			_activeEffects = [];
 			if (_readFbo) {
@@ -88502,19 +88497,19 @@ var init_PostProcess = __esmMin((() => {
 			const scale = GraphicsSettings.performanceMode ? .75 : 1;
 			const scaledWidth = Math.floor(width * scale);
 			const scaledHeight = Math.floor(height * scale);
+			_effects.forEach((module) => {
+				if (module.recreateFbo) module.recreateFbo(gl, scaledWidth, scaledHeight);
+			});
 			_readFbo = this.createFbo(gl, scaledWidth, scaledHeight, _readFbo);
 			_writeFbo = this.createFbo(gl, scaledWidth, scaledHeight, _writeFbo);
-			_effects.forEach((module) => {
-				if (module.program() && module.recreateFbo) module.recreateFbo(gl, scaledWidth, scaledHeight);
-			});
 		}
 		/**
-		* Clean current registered modules
+		* Clean current registered modules, and delete Ping-Pong buffers from GPU memory.
+		* This is called when the WebGL context is lost, when the application is shutting down or Map changes(intentionally to prevent memory leakage).
+		* @param {WebGLRenderingContext} gl - The WebGL context.
 		*/
 		static clean(gl) {
-			_effects.forEach((module) => {
-				if (module.program()) module.clean(gl);
-			});
+			_effects.forEach((module) => module.clean(gl));
 			_effects = [];
 			_activeEffects = [];
 			if (_readFbo) {
@@ -88663,17 +88658,12 @@ var init_VerticalFlip = __esmMin((() => {
 			gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 			PostProcess.afterRenderPass(gl);
 		}
-		/**
-		* @returns {WebGLProgram} Shader program
-		*/
-		static program() {
-			return _program$43;
-		}
 		/** Resets effect state */
 		static clean(gl) {
-			_active$5 = false;
-			if (_buffer$25) gl.deleteBuffer(_buffer$25);
+			if (_buffer$25 && gl && gl.isBuffer(_buffer$25)) gl.deleteBuffer(_buffer$25);
+			if (_program$43 && gl && gl.isProgram(_program$43)) gl.deleteProgram(_program$43);
 			_program$43 = _buffer$25 = null;
+			_active$5 = false;
 		}
 		/** @returns {boolean} Whether the effect is active */
 		static isActive() {
@@ -253114,11 +253104,9 @@ var init_Blind$1 = __esmMin((() => {
 		static setActive(bool) {
 			_active$2 = bool;
 		}
-		static program() {
-			return _program$33;
-		}
 		static clean(gl) {
-			if (_buffer$19) gl.deleteBuffer(_buffer$19);
+			if (_buffer$19 && gl && gl.isBuffer(_buffer$19)) gl.deleteBuffer(_buffer$19);
+			if (_program$33 && gl && gl.isProgram(_program$33)) gl.deleteProgram(_program$33);
 			_program$33 = _buffer$19 = null;
 		}
 	};
@@ -384886,19 +384874,19 @@ var init_Bloom = __esmMin((() => {
 		static isActive() {
 			return GraphicsSettings.bloom;
 		}
-		/** @returns {WebGLProgram} The loaded shader program (returning one for validation check) */
-		static program() {
-			return _programs.prefilter;
-		}
 		/** Clears memory references */
 		static clean(gl) {
+			if (_programs) {
+				if (gl && gl.isProgram(_programs.prefilter)) gl.deleteProgram(_programs.prefilter);
+				if (gl && gl.isProgram(_programs.composite)) gl.deleteProgram(_programs.composite);
+			}
 			_programs = {};
-			if (_buffer$15) gl.deleteBuffer(_buffer$15);
+			if (_buffer$15 && gl && gl.isBuffer(_buffer$15)) gl.deleteBuffer(_buffer$15);
 			_buffer$15 = null;
 			if (_internalFbo) {
-				if (gl.isTexture(_internalFbo.texture)) gl.deleteTexture(_internalFbo.texture);
-				if (gl.isRenderbuffer(_internalFbo.rbo)) gl.deleteRenderbuffer(_internalFbo.rbo);
-				if (gl.isFramebuffer(_internalFbo.framebuffer)) gl.deleteFramebuffer(_internalFbo.framebuffer);
+				if (gl && gl.isTexture(_internalFbo.texture)) gl.deleteTexture(_internalFbo.texture);
+				if (gl && gl.isRenderbuffer(_internalFbo.rbo)) gl.deleteRenderbuffer(_internalFbo.rbo);
+				if (gl && gl.isFramebuffer(_internalFbo.framebuffer)) gl.deleteFramebuffer(_internalFbo.framebuffer);
 			}
 			_internalFbo = null;
 		}
@@ -384973,11 +384961,9 @@ var init_GaussianBlur = __esmMin((() => {
 		static isActive() {
 			return GraphicsSettings.blur;
 		}
-		static program() {
-			return _program$23;
-		}
 		static clean(gl) {
-			if (_buffer$14) gl.deleteBuffer(_buffer$14);
+			if (_buffer$14 && gl && gl.isBuffer(_buffer$14)) gl.deleteBuffer(_buffer$14);
+			if (_program$23 && gl && gl.isProgram(_program$23)) gl.deleteProgram(_program$23);
 			_program$23 = _buffer$14 = null;
 		}
 	};
@@ -385042,11 +385028,9 @@ var init_CAS = __esmMin((() => {
 		static isActive() {
 			return GraphicsSettings.casEnabled;
 		}
-		static program() {
-			return _program$22;
-		}
 		static clean(gl) {
-			if (_buffer$13) gl.deleteBuffer(_buffer$13);
+			if (_buffer$13 && gl && gl.isBuffer(_buffer$13)) gl.deleteBuffer(_buffer$13);
+			if (_program$22 && gl && gl.isProgram(_program$22)) gl.deleteProgram(_program$22);
 			_program$22 = _buffer$13 = null;
 		}
 	};
@@ -385112,11 +385096,9 @@ var init_FXAA = __esmMin((() => {
 		static isActive() {
 			return GraphicsSettings.fxaaEnabled;
 		}
-		static program() {
-			return _program$21;
-		}
 		static clean(gl) {
-			if (_buffer$12) gl.deleteBuffer(_buffer$12);
+			if (_buffer$12 && gl && gl.isBuffer(_buffer$12)) gl.deleteBuffer(_buffer$12);
+			if (_program$21 && gl && gl.isProgram(_program$21)) gl.deleteProgram(_program$21);
 			_program$21 = _buffer$12 = null;
 		}
 	};
@@ -385180,11 +385162,9 @@ var init_Vibrance = __esmMin((() => {
 		static isActive() {
 			return GraphicsSettings.vibranceEnabled;
 		}
-		static program() {
-			return _program$20;
-		}
 		static clean(gl) {
-			if (_buffer$11) gl.deleteBuffer(_buffer$11);
+			if (_buffer$11 && gl && gl.isBuffer(_buffer$11)) gl.deleteBuffer(_buffer$11);
+			if (_program$20 && gl && gl.isProgram(_program$20)) gl.deleteProgram(_program$20);
 			_program$20 = _buffer$11 = null;
 		}
 	};
@@ -385249,11 +385229,9 @@ var init_Cartoon = __esmMin((() => {
 		static isActive() {
 			return GraphicsSettings.cartoonEnabled;
 		}
-		static program() {
-			return _program$19;
-		}
 		static clean(gl) {
-			if (_buffer$10) gl.deleteBuffer(_buffer$10);
+			if (_buffer$10 && gl && gl.isBuffer(_buffer$10)) gl.deleteBuffer(_buffer$10);
+			if (_program$19 && gl && gl.isProgram(_program$19)) gl.deleteProgram(_program$19);
 			_program$19 = _buffer$10 = null;
 		}
 	};
@@ -385342,14 +385320,9 @@ var init_RainOverlay = __esmMin((() => {
 			_overlayB = b;
 			_overlayA = a;
 		}
-		static program() {
-			return _program$18;
-		}
 		static clean(gl) {
-			if (gl) {
-				if (_buffer$9 && gl.isBuffer(_buffer$9)) gl.deleteBuffer(_buffer$9);
-				if (_program$18 && gl.isProgram(_program$18)) gl.deleteProgram(_program$18);
-			}
+			if (_buffer$9 && gl && gl.isBuffer(_buffer$9)) gl.deleteBuffer(_buffer$9);
+			if (_program$18 && gl && gl.isProgram(_program$18)) gl.deleteProgram(_program$18);
 			_program$18 = _buffer$9 = null;
 		}
 	};
@@ -385448,17 +385421,12 @@ var init_RainLightning = __esmMin((() => {
 			_lightningTexture = texture;
 			_lightningAlpha = alpha;
 		}
-		static program() {
-			return _program$17;
-		}
 		static clean(gl) {
 			if (_buffer$8 && gl && gl.isBuffer(_buffer$8)) gl.deleteBuffer(_buffer$8);
-			if (_dummyTexture && gl && gl.isTexture(_dummyTexture)) gl.deleteTexture(_dummyTexture);
 			if (_program$17 && gl && gl.isProgram(_program$17)) gl.deleteProgram(_program$17);
-			_program$17 = null;
-			_buffer$8 = null;
-			_dummyTexture = null;
-			_lightningTexture = null;
+			if (_dummyTexture && gl && gl.isTexture(_dummyTexture)) gl.deleteTexture(_dummyTexture);
+			if (_lightningTexture && gl && gl.isTexture(_lightningTexture)) gl.deleteTexture(_lightningTexture);
+			_program$17 = _buffer$8 = _dummyTexture = _lightningTexture = null;
 			_lightningAlpha = 0;
 		}
 	};
@@ -385535,15 +385503,11 @@ var init_Upsampling = __esmMin((() => {
 		static isActive() {
 			return GraphicsSettings.performanceMode;
 		}
-		/** @returns {WebGLProgram} The loaded shader program (returning one for validation check) */
-		static program() {
-			return _program$16;
-		}
 		/** Clears memory references */
 		static clean(gl) {
-			_program$16 = null;
-			if (_buffer$7) gl.deleteBuffer(_buffer$7);
-			_buffer$7 = null;
+			if (_buffer$7 && gl && gl.isBuffer(_buffer$7)) gl.deleteBuffer(_buffer$7);
+			if (_program$16 && gl && gl.isProgram(_program$16)) gl.deleteProgram(_program$16);
+			_program$16 = _buffer$7 = null;
 		}
 	};
 }));
@@ -385667,10 +385631,8 @@ function onAnimatedModelComplete(data) {
 * Register PostProcessing Modules in pass order
 */
 function registerPostProcessModules(gl) {
-	const badWebGL = WebGL_default.detectBadWebGL(gl);
-	if (badWebGL) GraphicsSettings.bloom = false;
-	if (PostProcess.isRegistered()) return;
-	if (!badWebGL) PostProcess.register(Bloom, gl);
+	if (WebGL_default.detectBadWebGL(gl)) GraphicsSettings.bloom = false;
+	else PostProcess.register(Bloom, gl);
 	PostProcess.register(GaussianBlur, gl);
 	PostProcess.register(FXAA, gl);
 	PostProcess.register(CAS, gl);
@@ -385899,7 +385861,7 @@ var init_MapRenderer = __esmMin((() => {
 				MapRenderer._loadRequest = Thread.send("LOAD_MAP", filename, afterFade(loadStep(loadId, onMapComplete)));
 				Background.setLoading(() => {
 					if (loadId !== MapRenderer._loadId) return;
-					MapRenderer.free(true);
+					MapRenderer.free();
 					Renderer.remove();
 					faded = true;
 					waiting.splice(0).forEach((fn) => fn());
@@ -385935,10 +385897,8 @@ var init_MapRenderer = __esmMin((() => {
 		}
 		/**
 		* Clean up data
-		*
-		* @param {boolean} [keepPostProcess=false] - keep post-processing buffers/passes across map-to-map warps
 		*/
-		static free(keepPostProcess = false) {
+		static free() {
 			const gl = Renderer.getContext();
 			EntityManager.free();
 			EntityManager.clearLifeCache();
@@ -385957,8 +385917,7 @@ var init_MapRenderer = __esmMin((() => {
 			Sky_default.free(gl);
 			SoundManager.stop();
 			BGM.stop();
-			if (keepPostProcess) VerticalFlip.setActive(false);
-			else PostProcess.clean(gl);
+			PostProcess.clean(gl);
 			Mouse.intersect = false;
 			Cursor.setType(Cursor.ACTION.DEFAULT);
 			this.light = null;
