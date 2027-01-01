@@ -64,10 +64,6 @@ class FXAA {
 		return GraphicsSettings.fxaaEnabled;
 	}
 
-	static program() {
-		return _program;
-	}
-
 	static clean(gl) {
 		if (_buffer) {
 			gl.deleteBuffer(_buffer);

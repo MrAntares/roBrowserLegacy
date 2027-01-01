@@ -64,10 +64,6 @@ class CAS {
 		return GraphicsSettings.casEnabled;
 	}
 
-	static program() {
-		return _program;
-	}
-
 	static clean(gl) {
 		if (_buffer) {
 			gl.deleteBuffer(_buffer);

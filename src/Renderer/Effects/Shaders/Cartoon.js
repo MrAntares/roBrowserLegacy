@@ -63,10 +63,6 @@ class Cartoon {
 		return GraphicsSettings.cartoonEnabled;
 	}
 
-	static program() {
-		return _program;
-	}
-
 	static clean(gl) {
 		if (_buffer) {
 			gl.deleteBuffer(_buffer);

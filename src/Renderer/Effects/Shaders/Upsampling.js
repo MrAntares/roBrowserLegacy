@@ -78,11 +78,6 @@ class Upsampling {
 		return GraphicsSettings.performanceMode;
 	}
 
-	/** @returns {WebGLProgram} The loaded shader program (returning one for validation check) */
-	static program() {
-		return _program;
-	}
-
 	/** Clears memory references */
 	static clean(gl) {
 		_program = null;

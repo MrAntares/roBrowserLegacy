@@ -93,10 +93,6 @@ class RainOverlay {
 		_overlayA = a;
 	}
 
-	static program() {
-		return _program;
-	}
-
 	// RainOverlay.clean
 	static clean(gl) {
 		if (gl) {

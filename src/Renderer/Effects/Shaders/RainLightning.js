@@ -100,10 +100,6 @@ class RainLightning {
 		_lightningAlpha = alpha;
 	}
 
-	static program() {
-		return _program;
-	}
-
 	static clean(gl) {
 		if (_buffer && gl && gl.isBuffer(_buffer)) {
 			gl.deleteBuffer(_buffer);

@@ -79,10 +79,6 @@ class GaussianBlur {
 		return GraphicsSettings.blur;
 	}
 
-	static program() {
-		return _program;
-	}
-
 	// No internal FBO needed for this effect in this architecture
 	static clean(gl) {
 		if (_buffer) {

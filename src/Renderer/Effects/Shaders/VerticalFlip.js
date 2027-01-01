@@ -76,13 +76,6 @@ class VerticalFlip {
 		PostProcess.afterRenderPass(gl);
 	}
 
-	/**
-	 * @returns {WebGLProgram} Shader program
-	 */
-	static program() {
-		return _program;
-	}
-
 	/** Resets effect state */
 	static clean(gl) {
 		_active = false;

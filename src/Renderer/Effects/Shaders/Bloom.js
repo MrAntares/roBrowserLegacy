@@ -154,11 +154,6 @@ class Bloom {
 		return GraphicsSettings.bloom;
 	}
 
-	/** @returns {WebGLProgram} The loaded shader program (returning one for validation check) */
-	static program() {
-		return _programs.prefilter;
-	}
-
 	/** Clears memory references */
 	static clean(gl) {
 		_programs = {};

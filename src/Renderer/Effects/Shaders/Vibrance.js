@@ -62,10 +62,6 @@ class Vibrance {
 		return GraphicsSettings.vibranceEnabled;
 	}
 
-	static program() {
-		return _program;
-	}
-
 	static clean(gl) {
 		if (_buffer) {
 			gl.deleteBuffer(_buffer);
