@@ -558,6 +558,9 @@ SearchStoreInfo.onDoubleClick = function onDoubleClick(event) {
 	}
 
 	const send = () => {
+		if (!this.state.results.includes(entry)) {
+			return;
+		}
 		this.setTarget(-1, -1, -1);
 		const pkt = new PACKET.CZ.SSILIST_ITEM_CLICK();
 		pkt.AID = entry.AID;
