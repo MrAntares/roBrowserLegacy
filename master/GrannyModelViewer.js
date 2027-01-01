@@ -178845,14 +178845,14 @@ var init_PacketStructure = __esmMin((() => {
 	};
 	PACKET.ZC.ADD_MEMBER_TO_GROUP3.size = 85;
 	PACKET.ZC.GROUP_LIST2 = function PACKET_ZC_GROUP_LIST2(fp, end) {
-		this.groupName = fp.readBinaryString(NAME_LENGTH);
+		this.groupName = fp.readString(NAME_LENGTH);
 		this.groupInfo = (function() {
 			const count = (end - fp.tell()) / 50 | 0;
 			const out = new Array(count);
 			for (let i = 0; i < count; ++i) {
 				out[i] = {};
 				out[i].AID = fp.readULong();
-				out[i].characterName = fp.readBinaryString(NAME_LENGTH);
+				out[i].characterName = fp.readString(NAME_LENGTH);
 				out[i].mapName = fp.readBinaryString(16);
 				out[i].role = fp.readUChar();
 				out[i].state = fp.readUChar();
@@ -179082,7 +179082,7 @@ var init_PacketStructure = __esmMin((() => {
 		this.headpalette = fp.readShort();
 		this.bodypalette = fp.readShort();
 		this.Robe = fp.readShort();
-		this.name = fp.readBinaryString(NAME_LENGTH);
+		this.name = fp.readString(NAME_LENGTH);
 		this.speed = 0;
 		this.objecttype = 0;
 		this.bodyState = 0;
@@ -179465,7 +179465,7 @@ var init_PacketStructure = __esmMin((() => {
 	};
 	PACKET.ZC.ADD_MEMBER_TO_GROUP4.size = 89;
 	PACKET.ZC.GROUP_LIST3 = function PACKET_ZC_GROUP_LIST3(fp, end) {
-		this.groupName = fp.readBinaryString(NAME_LENGTH);
+		this.groupName = fp.readString(NAME_LENGTH);
 		this.groupInfo = (function() {
 			const count = (end - fp.tell()) / 54 | 0;
 			const out = new Array(count);
@@ -179473,7 +179473,7 @@ var init_PacketStructure = __esmMin((() => {
 				out[i] = {};
 				out[i].AID = fp.readULong();
 				out[i].GID = fp.readULong();
-				out[i].characterName = fp.readBinaryString(NAME_LENGTH);
+				out[i].characterName = fp.readString(NAME_LENGTH);
 				out[i].mapName = fp.readBinaryString(16);
 				out[i].role = fp.readUChar();
 				out[i].state = fp.readUChar();
@@ -179708,7 +179708,7 @@ var init_PacketStructure = __esmMin((() => {
 		this.headpalette = fp.readShort();
 		this.bodypalette = fp.readShort();
 		this.Robe = fp.readShort();
-		this.name = fp.readBinaryString(NAME_LENGTH);
+		this.name = fp.readString(NAME_LENGTH);
 		this.unknown2 = fp.readShort();
 		this.speed = 0;
 		this.objecttype = 0;
@@ -226983,20 +226983,41 @@ function createMiniMap({ name, htmlText, cssText, worldMap = null, townInfoToggl
 			break;
 		}
 	};
-	if (coordinates)
- /**
-	* Update Coords Values
-	*
-	* @param {number} x increment
-	* @param {number} y increment
-	*/
-	MiniMap.updateCoordinates = function updateCoordinates(x, y) {
-		const root = this.getRoot();
-		const coordX = root.querySelector(".coordinates .coord.x");
-		const coordY = root.querySelector(".coordinates .coord.y");
-		if (coordX) coordX.textContent = Math.floor(x);
-		if (coordY) coordY.textContent = Math.floor(y);
-	};
+	if (coordinates) {
+		const _coordX = {
+			element: null,
+			shown: null
+		};
+		const _coordY = {
+			element: null,
+			shown: null
+		};
+		const showCoordinate = (coord, value) => {
+			if (coord.element && coord.shown !== value) {
+				coord.element.textContent = value;
+				coord.shown = value;
+			}
+		};
+		/**
+		* Update Coords Values
+		*
+		* @param {number} x increment
+		* @param {number} y increment
+		*/
+		MiniMap.updateCoordinates = function updateCoordinates(x, y) {
+			const root = this.getRoot();
+			if (!_coordX.element || !root.contains(_coordX.element)) {
+				_coordX.element = root.querySelector(".coordinates .coord.x");
+				_coordX.shown = null;
+			}
+			if (!_coordY.element || !root.contains(_coordY.element)) {
+				_coordY.element = root.querySelector(".coordinates .coord.y");
+				_coordY.shown = null;
+			}
+			showCoordinate(_coordX, Math.floor(x));
+			showCoordinate(_coordY, Math.floor(y));
+		};
+	}
 	/**
 	* Change zoom
 	*
