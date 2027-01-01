@@ -1078,6 +1078,17 @@ ChatBox.onKeyDown = function OnKeyDown(event) {
 		// (official UINewChatWnd messages 3 and 4).
 		case KEYS.PAGEUP:
 		case KEYS.PAGEDOWN: {
+			if (UIManager.getComponent('ShortCutOption')?.isCapturing) {
+				return true;
+			}
+			if (
+				(!isChatInputFocused || event.ctrlKey || KEYS.CTRL || event.altKey || KEYS.ALT) &&
+				ChatBox.processBattleMode(event.which)
+			) {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				return false;
+			}
 			// Leave the keys to another focused window (a list, a scroll box...).
 			const ownsFocus =
 				!activeElement ||

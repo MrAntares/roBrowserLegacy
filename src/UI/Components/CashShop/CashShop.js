@@ -809,7 +809,7 @@ function onClickSearch() {
 const MAX_CART_ITEMS = 8;
 
 /** Amount of one item the cart holds */
-const MAX_ITEM_AMOUNT = 100;
+const MAX_ITEM_AMOUNT = 99;
 
 function showMaxAmount() {
 	const text = DB.getMessage(1704, 'It is not possible to purchase the same item more than %d pieces at a time');
