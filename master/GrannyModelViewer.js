@@ -115757,7 +115757,7 @@ function normalizeMode(rawMode) {
 *
 * @return {'verified'|'table'|'legacy'|'all'}
 */
-function getMode() {
+function getMode$1() {
 	return normalizeMode(Configs.get("ragEffects", "verified"));
 }
 /**
@@ -115948,7 +115948,7 @@ function applyDescriptorToTable(desc, mode) {
 	return resolved;
 }
 function syncIfModeChanged() {
-	const mode = _pinnedMode || getMode();
+	const mode = _pinnedMode || getMode$1();
 	if (_effectTable && _lastAppliedMode !== mode) {
 		_lastAppliedMode = mode;
 		for (const desc of _descriptors.values()) applyDescriptorToTable(desc, mode);
@@ -116057,7 +116057,7 @@ var init_EffectRegistry = __esmMin((() => {
 		hasVisualRow,
 		hasOverrideFlag,
 		normalizeMode,
-		getMode,
+		getMode: getMode$1,
 		/**
 		* Snapshot static EffectTable entries before client ports or GRF merges run.
 		*
@@ -116109,7 +116109,7 @@ var init_EffectRegistry = __esmMin((() => {
 				desc.ceffectAvailable = true;
 			}
 			_pinnedMode = mode ? normalizeMode(mode) : null;
-			const activeMode = _pinnedMode || getMode();
+			const activeMode = _pinnedMode || getMode$1();
 			_lastAppliedMode = activeMode;
 			for (const desc of _descriptors.values()) applyDescriptorToTable(desc, activeMode);
 		},
@@ -116127,7 +116127,7 @@ var init_EffectRegistry = __esmMin((() => {
 			const snapshotOverrides = /* @__PURE__ */ new Map();
 			for (const [key, desc] of _descriptors) if (typeof key === "string" && desc.override && desc.hasVisual) snapshotOverrides.set(key, desc.tableRows);
 			if (typeof mergeFn === "function") mergeFn(EffectTable, SkillEffect, Ez2streffect);
-			const mode = getMode();
+			const mode = getMode$1();
 			if (Ez2streffect && typeof Ez2streffect === "object") for (const effectName of Object.keys(Ez2streffect)) {
 				const desc = ensureDescriptor(effectName);
 				const mergedRows = EffectTable[effectName];
@@ -116162,7 +116162,7 @@ var init_EffectRegistry = __esmMin((() => {
 				}
 			}
 			_hatEffectIds.clear();
-			const mode = getMode();
+			const mode = getMode$1();
 			for (const hatId of hatIds || []) {
 				const numHat = Number(hatId);
 				const fullId = _hatBaseId + numHat;
@@ -152189,6 +152189,300 @@ var init_SelectPackageItemTable = __esmMin((() => {
 		*/
 		get(itemId) {
 			return _packages$1.get(itemId) || [];
+		}
+	};
+}));
+// src/DB/Translation/defaultStrings.js
+var init_defaultStrings = __esmMin((() => {}));
+// src/DB/Translation/TranslationManager.js
+function getMode() {
+	return Configs.get("enableTranslation", "auto");
+}
+function isEnabled() {
+	return getMode() !== false;
+}
+function getTargetUrl(customUrl) {
+	return customUrl || Configs.get("translationFile", null) || null;
+}
+function isDebugMissing() {
+	return Boolean(Configs.get("translationDebug", false));
+}
+function isGrfPath(targetUrl) {
+	return typeof targetUrl === "string" && /^(data|System)\//i.test(targetUrl);
+}
+function isCompositeSep(ch) {
+	return ch === "" || ch === "↔";
+}
+function lookupToken(id, missingMode) {
+	if (!id) return "";
+	if (_dictionary && Object.hasOwn(_dictionary, id)) return _dictionary[id];
+	if (isDebugMissing()) console.warn(`[TranslationManager] Missing token: ${id}`);
+	if (missingMode === "missing-tag" || missingMode === "auto" && isDebugMissing()) return `[MISSING:${id}]`;
+	return id;
+}
+function parseTokenAt(str, start, options, depth = 0) {
+	if (depth > 8 || str[start] !== TOKEN_CHAR) return null;
+	let pos = start + 1;
+	while (pos < str.length && str[pos] !== TOKEN_CHAR && !isCompositeSep(str[pos])) pos++;
+	if (pos >= str.length) return null;
+	const id = str.slice(start + 1, pos);
+	if (str[pos] === TOKEN_CHAR) {
+		const end = pos + 1;
+		if (options.preserveOnMissing && id && (!_dictionary || !Object.hasOwn(_dictionary, id))) return {
+			value: str.slice(start, end),
+			end
+		};
+		return {
+			value: lookupToken(id, options.missingMode),
+			end
+		};
+	}
+	const args = [];
+	let currentArg = "";
+	pos++;
+	while (pos < str.length) {
+		const ch = str[pos];
+		if (isCompositeSep(ch)) {
+			args.push(currentArg);
+			currentArg = "";
+			pos++;
+			continue;
+		}
+		if (ch === TOKEN_CHAR) {
+			if (currentArg.length === 0 && pos + 1 < str.length && str[pos + 1] !== TOKEN_CHAR && !isCompositeSep(str[pos + 1])) {
+				const inner = parseTokenAt(str, pos, options, depth + 1);
+				if (inner && inner.end < str.length && (str[inner.end] === TOKEN_CHAR || isCompositeSep(str[inner.end]))) {
+					currentArg = inner.value;
+					pos = inner.end;
+					continue;
+				}
+			}
+			args.push(currentArg);
+			const end = pos + 1;
+			if (!_dictionary || !Object.hasOwn(_dictionary, id)) {
+				if (options.preserveOnMissing) return {
+					value: str.slice(start, end),
+					end
+				};
+				return {
+					value: lookupToken(id, options.missingMode),
+					end
+				};
+			}
+			return {
+				value: _dictionary[id].replace(PLACEHOLDER_REGEX, (match, indexStr) => {
+					const idx = Number(indexStr);
+					return idx < args.length ? args[idx] : match;
+				}),
+				end
+			};
+		}
+		currentArg += ch;
+		pos++;
+	}
+	return null;
+}
+function translateTokens(str, options) {
+	let out = "";
+	let i = 0;
+	while (i < str.length) {
+		const nextToken = str.indexOf(TOKEN_CHAR, i);
+		if (nextToken === -1) {
+			out += str.slice(i);
+			break;
+		}
+		if (nextToken > i) out += str.slice(i, nextToken);
+		const parsed = parseTokenAt(str, nextToken, options, 0);
+		if (parsed) {
+			out += parsed.value;
+			i = parsed.end;
+		} else {
+			out += TOKEN_CHAR;
+			i = nextToken + 1;
+		}
+	}
+	return out;
+}
+function ensureAutoLoad() {
+	if (getMode() !== "auto" || _dictionary !== null || _loadPromise || _autoLoadFailed) return;
+	TranslationManager.load().then((ok) => {
+		if (!ok) _autoLoadFailed = true;
+	});
+}
+function fetchDictionaryFromUrl(url) {
+	if (isGrfPath(url)) return new Promise((resolve, reject) => {
+		Client.loadFile(url, (data) => {
+			try {
+				let text;
+				if (typeof data === "string") text = data;
+				else {
+					const bytes = data instanceof Uint8Array ? data : ArrayBuffer.isView(data) ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength) : new Uint8Array(data);
+					text = CodepageManager.decode(bytes, "utf-8");
+				}
+				resolve(JSON.parse(text));
+			} catch (err) {
+				reject(err);
+			}
+		}, () => reject(/* @__PURE__ */ new Error(`Failed to load translation file from client: ${url}`)));
+	});
+	return fetch(url).then((response) => {
+		if (!response.ok) throw new Error(`HTTP ${response.status} loading translation file: ${url}`);
+		return response.json();
+	});
+}
+var TOKEN_CHAR, PLACEHOLDER_REGEX, MENU_MARKER_REGEX, _dictionary, _loadedUrl, _loadPromise, _autoLoadFailed, TranslationManager;
+var init_TranslationManager = __esmMin((() => {
+	init_Configs();
+	init_Client();
+	init_CodepageManager();
+	init_defaultStrings();
+	TOKEN_CHAR = "";
+	PLACEHOLDER_REGEX = /\{(\d+)\}/g;
+	MENU_MARKER_REGEX = /\uE000(\d+)\uE001/g;
+	_dictionary = null;
+	_loadedUrl = null;
+	_loadPromise = null;
+	_autoLoadFailed = false;
+	TranslationManager = class TranslationManager {
+		/**
+		* Load the translation dictionary asynchronously.
+		* Deduplicates concurrent calls and caches by resolved URL.
+		*
+		* @param {string} [customUrl]
+		* @returns {Promise<boolean>}
+		*/
+		static load(customUrl) {
+			if (!isEnabled()) return Promise.resolve(false);
+			const targetUrl = getTargetUrl(customUrl);
+			if (!targetUrl) return Promise.resolve(false);
+			if (_dictionary !== null && _loadedUrl === targetUrl) return Promise.resolve(true);
+			if (_loadPromise && _loadPromise.url === targetUrl) return _loadPromise.promise;
+			_autoLoadFailed = false;
+			const promise = fetchDictionaryFromUrl(targetUrl).then((data) => {
+				if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Translation dictionary JSON must be an object");
+				_dictionary = data;
+				_loadedUrl = targetUrl;
+				return true;
+			}).catch((error) => {
+				console.warn("[TranslationManager] Failed to load translation dictionary:", error);
+				return false;
+			}).finally(() => {
+				if (_loadPromise && _loadPromise.promise === promise) _loadPromise = null;
+			});
+			_loadPromise = {
+				url: targetUrl,
+				promise
+			};
+			return promise;
+		}
+		/**
+		* Whether a translation dictionary is currently loaded.
+		*
+		* @returns {boolean}
+		*/
+		static isLoaded() {
+			return _dictionary !== null;
+		}
+		/**
+		* Inject an in-memory dictionary (primarily for tests).
+		*
+		* @param {Object<string, string>|null} dict
+		* @param {string} [url='memory']
+		*/
+		static setDictionary(dict, url = "memory") {
+			_dictionary = dict;
+			_loadedUrl = dict ? url : null;
+			_loadPromise = null;
+			_autoLoadFailed = false;
+		}
+		/**
+		* Reset loaded dictionary state.
+		*/
+		static reset() {
+			_dictionary = null;
+			_loadedUrl = null;
+			_loadPromise = null;
+			_autoLoadFailed = false;
+		}
+		/**
+		* Translate all \x1C...\x1C tokens inside a string.
+		* Returns immediately without allocation when no \x1C token is present.
+		*
+		* @param {string} text
+		* @param {object} [options]
+		* @param {'auto'|'missing-tag'|'id'} [options.missingMode='auto']
+		* @param {boolean} [options.preserveOnMissing=false]
+		* @returns {string}
+		*/
+		static translate(text, options = {}) {
+			if (typeof text !== "string" || text.length === 0 || !isEnabled()) return text;
+			if (text.indexOf(TOKEN_CHAR) === -1) return text;
+			if (_dictionary === null) {
+				ensureAutoLoad();
+				return text;
+			}
+			return translateTokens(text, {
+				missingMode: options.missingMode || "auto",
+				preserveOnMissing: Boolean(options.preserveOnMissing)
+			});
+		}
+		/**
+		* Translate a string containing \x1C tokens OR a bare dictionary key (e.g. quest mobName).
+		*
+		* @param {string} text
+		* @returns {string}
+		*/
+		static translateTokenOrText(text) {
+			if (typeof text !== "string" || text.length === 0 || !isEnabled()) return text;
+			if (text.indexOf(TOKEN_CHAR) !== -1) return TranslationManager.translate(text);
+			if (_dictionary === null) {
+				ensureAutoLoad();
+				return text;
+			}
+			if (Object.hasOwn(_dictionary, text)) return _dictionary[text];
+			return text;
+		}
+		/**
+		* Split a colon-separated NPC menu string into translated choices without
+		* splitting on ":" characters inside token arguments or translated strings.
+		*
+		* @param {string} menu
+		* @returns {string[]}
+		*/
+		static splitMenuChoices(menu) {
+			if (typeof menu !== "string" || menu.length === 0) return [];
+			if (menu.indexOf(TOKEN_CHAR) === -1) return menu.split(":");
+			const enabled = isEnabled();
+			if (enabled && _dictionary === null) ensureAutoLoad();
+			const translateValues = enabled && _dictionary !== null;
+			const resolvedTokens = [];
+			let masked = "";
+			let i = 0;
+			while (i < menu.length) {
+				const nextToken = menu.indexOf(TOKEN_CHAR, i);
+				if (nextToken === -1) {
+					masked += menu.slice(i);
+					break;
+				}
+				if (nextToken > i) masked += menu.slice(i, nextToken);
+				const parsed = parseTokenAt(menu, nextToken, translateValues ? {
+					missingMode: "auto",
+					preserveOnMissing: false
+				} : {
+					missingMode: "auto",
+					preserveOnMissing: true
+				}, 0);
+				if (parsed) {
+					const idx = resolvedTokens.length;
+					resolvedTokens.push(translateValues ? parsed.value : menu.slice(nextToken, parsed.end));
+					masked += `\uE000${idx}\uE001`;
+					i = parsed.end;
+				} else {
+					masked += TOKEN_CHAR;
+					i = nextToken + 1;
+				}
+			}
+			return masked.split(":").map((choice) => choice.replace(MENU_MARKER_REGEX, (m, idx) => resolvedTokens[Number(idx)] ?? m));
 		}
 	};
 }));
@@ -231703,7 +231997,7 @@ function passSendGate(now) {
 * (MSI_REF_UNEQUIP) is left out. The answer for a line is its place among the
 * lines shown, from 1.
 *
-* @param {string} text
+* @param {string|Array<string>} text
 * @param {object} [options]
 * @param {function(number): string} [options.itemName] - item id to its name
 * @param {string} [options.unequip] - MSI_REF_UNEQUIP's text
@@ -231711,7 +232005,8 @@ function passSendGate(now) {
 */
 function menuLines(text, { itemName = null, unequip = null } = {}) {
 	const lines = [];
-	for (const entry of String(text ?? "").split(":")) {
+	const entries = Array.isArray(text) ? text : String(text ?? "").split(":");
+	for (const entry of entries) {
 		if (!entry.length || unequip && entry === unequip) continue;
 		const tag = entry.match(ITEM_TAG);
 		const id = tag ? parseInt(tag[1], 10) : 0;
@@ -231971,7 +232266,7 @@ var init_NpcMenu = __esmMin((() => {
 	*/
 	NpcMenu.setMenu = function setMenu(menu, gid) {
 		const content = NpcMenu.getRoot().querySelector(".content");
-		const list = menuLines(menu, {
+		const list = menuLines(DB.splitMenuChoices(menu), {
 			itemName: (id) => DB.getItemInfo(id).identifiedDisplayName,
 			unequip: DB.getClientMessage("MSI_REF_UNEQUIP", MSI_REF_UNEQUIP, null)
 		});
@@ -232321,7 +232616,7 @@ function onFriendRequest(pkt) {
 			FriendEngine.answerFriendRequest(pkt.ReqAID, pkt.ReqGID, result);
 		};
 	}
-	UIManager.showPromptBox(DB.getMessage(818).replace("%s", pkt.Name), "ok", "cancel", answer(1), answer(0));
+	UIManager.showPromptBox(DB.getMessage(818).replace("%s", DB.translate(pkt.Name, { preserveOnMissing: true })), "ok", "cancel", answer(1), answer(0));
 }
 /**
 * Server added a friend to our list
@@ -232330,9 +232625,10 @@ function onFriendRequest(pkt) {
 */
 function onFriendAdded(pkt) {
 	let idx;
+	const friendName = DB.translate(pkt.Name, { preserveOnMissing: true });
 	switch (pkt.Result) {
 		case 0:
-			ChatBox_default.addText(DB.getMessage(821).replace("%s", pkt.Name), ChatBox_default.TYPE.BLUE, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(DB.getMessage(821).replace("%s", friendName), ChatBox_default.TYPE.BLUE, ChatBox_default.FILTER.PUBLIC_LOG);
 			idx = getFriendIndex(pkt.AID, pkt.GID);
 			if (idx < 0) {
 				idx = _friends.length;
@@ -232345,12 +232641,12 @@ function onFriendAdded(pkt) {
 			controller.updateFriend(idx, _friends[idx]);
 			break;
 		case 1:
-			ChatBox_default.addText(DB.getMessage(822).replace("%s", pkt.Name), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			ChatBox_default.addText(DB.getMessage(822).replace("%s", friendName), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			break;
 		case 2:
 			ChatBox_default.addText(DB.getMessage(819), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 			break;
-		case 3: ChatBox_default.addText(DB.getMessage(820).replace("%s", pkt.Name), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+		case 3: ChatBox_default.addText(DB.getMessage(820).replace("%s", friendName), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 	}
 }
 /**
@@ -232456,7 +232752,7 @@ var init_Friends = __esmMin((() => {
 		*/
 		static isFriend(name) {
 			const count = _friends.length;
-			for (let i = 0; i < count; ++i) if (name === _friends[i].Name) return true;
+			for (let i = 0; i < count; ++i) if (name === _friends[i].Name || name === DB.translate(_friends[i].Name, { preserveOnMissing: true })) return true;
 			return false;
 		}
 		/**
@@ -232706,7 +233002,7 @@ var init_WhisperBox = __esmMin((() => {
 		__vitePreloadThunk(() => Promise.resolve().then(() => (init_Friends(), Friends_exports)).then((Friends) => () => {
 			const isFriend = Friends && Friends.default.isFriend ? Friends.default.isFriend(nickname) : false;
 			const titleEl = root.querySelector(".title");
-			if (titleEl) titleEl.textContent = `With ${nickname}${isFriend ? " (Friend)" : ""}`;
+			if (titleEl) titleEl.textContent = `With ${DB.translate(nickname, { preserveOnMissing: true })}${isFriend ? " (Friend)" : ""}`;
 		}), void 0, import.meta.url);
 		instance.draggable(".whisper-header, .whisper-footer");
 		const closeBtn = root.querySelector(".close");
@@ -233678,7 +233974,8 @@ function onClickReadMail(e) {
 }
 function onClickReplyMail(e) {
 	e.stopImmediatePropagation();
-	const sender = e.currentTarget.getAttribute("sender");
+	const element = e.currentTarget;
+	const sender = element.dataset.sender || element.getAttribute("sender");
 	Rodex.requestOpenWriteRodex(sender);
 }
 var Rodex, _preferences$44, Rodex_default;
@@ -233813,7 +234110,9 @@ var init_Rodex$1 = __esmMin((() => {
 			const mail = mail_list[i];
 			const mailID = mail.MailID;
 			const title = mail.title.length > 18 ? mail.title.substring(0, 18) + "..." : mail.title;
-			const sender = mail.SenderName.length > 18 ? mail.SenderName.substring(0, 18) + "..." : mail.SenderName;
+			const rawSender = mail.SenderName;
+			const displaySender = DB.translate(rawSender, { preserveOnMissing: true });
+			const sender = displaySender.length > 18 ? displaySender.substring(0, 18) + "..." : displaySender;
 			const mail_image = mail.Isread ? "icon_status_mail_read" : "icon_status_mail_received";
 			const mail_content = Rodex.attachmentType[mail.type];
 			const remaining_days = parseInt(mail.expireDateTime / 60 / 60 / 24);
@@ -233824,7 +234123,7 @@ var init_Rodex$1 = __esmMin((() => {
 				</div>
 				<div class="mail-text">
 					<div class="title"><div id="mail_${mailID}" openType="${typeof mail.openType !== "undefined" ? mail.openType : 0}" class="text event_add_cursor"><span data-text="2702"></span>${title}</div></div>
-					<div class="sender"><div id="sender_${mailID}" sender="${sender}" class="text event_add_cursor"><span data-text="2701"></span>${sender}</div></div>
+					<div class="sender"><div id="sender_${mailID}" class="text event_add_cursor"><span data-text="2701"></span>${sender}</div></div>
 				</div>
 				<div class="mail-content" data-background="${mail_content}"></div>
 				<div class="expire-days">${remaining_days} days</div>
@@ -233833,7 +234132,10 @@ var init_Rodex$1 = __esmMin((() => {
 			const mailEl = root.querySelector(`#mail_${mailID}`);
 			if (mailEl) mailEl.addEventListener("click", onClickReadMail);
 			const senderEl = root.querySelector(`#sender_${mailID}`);
-			if (senderEl) senderEl.addEventListener("click", onClickReplyMail);
+			if (senderEl) {
+				senderEl.dataset.sender = rawSender;
+				senderEl.addEventListener("click", onClickReplyMail);
+			}
 			total++;
 		}
 		content.querySelectorAll("[data-background],[data-hover],[data-down],[data-active],[data-text],[data-preload]").forEach((node) => {
@@ -233844,7 +234146,7 @@ var init_Rodex$1 = __esmMin((() => {
 		return Rodex.list.filter((mail) => mail.openType == tabID);
 	};
 	Rodex.getMailsBySender = function getMailsBySender(term) {
-		return Rodex.list.filter((mail) => mail.SenderName.indexOf(term) > -1);
+		return Rodex.list.filter((mail) => mail.SenderName.indexOf(term) > -1 || DB.translate(mail.SenderName, { preserveOnMissing: true }).indexOf(term) > -1);
 	};
 	Rodex.getMailsByTitle = function getMailsByTitle(term) {
 		return Rodex.list.filter((mail) => mail.title.indexOf(term) > -1);
@@ -234113,8 +234415,9 @@ var init_PartyMemberExternal = __esmMin((() => {
 		const role = player.role || 0;
 		const isOnline = state === 0;
 		const isLeader = role === 0;
+		const displayName = DB.translate(player.characterName || "", { preserveOnMissing: true });
 		const nameEl = root.querySelector(".name");
-		if (nameEl) nameEl.textContent = player.characterName;
+		if (nameEl) nameEl.textContent = displayName;
 		const levelEl = root.querySelector(".level");
 		if (levelEl) levelEl.textContent = `Lv. ${level}`;
 		updateCanvasLife(root, player.life && player.life.display ? player.life.hp : void 0, player.life && player.life.display ? player.life.hp_max : void 0);
@@ -234129,11 +234432,11 @@ var init_PartyMemberExternal = __esmMin((() => {
 			if (crownEl) crownEl.style.backgroundImage = `url(${url})`;
 		});
 		const mapDisplay = DB.getMapName(player.mapName || "");
-		const tooltipText = `Lv.${level} ${player.characterName}(${mapDisplay})`;
+		const tooltipText = `Lv.${level} ${displayName}(${mapDisplay})`;
 		this._host.dataset.tooltip = tooltipText;
 		const memberColor = isOnline ? "white" : "#adadad";
 		if (nameEl) {
-			nameEl.textContent = player.characterName;
+			nameEl.textContent = displayName;
 			nameEl.style.color = memberColor;
 		}
 		const mapEl = root.querySelector(".map");
@@ -234241,7 +234544,9 @@ function createMailList() {
 	root.querySelectorAll(".item_mail").forEach((el) => el.remove());
 	if (Mail.list.length == 0) return;
 	for (let i = Mail.page * Mail.pageSize; i < Mail.list.mailList.length && i < (Mail.page + 1) * Mail.pageSize; i++) {
-		const from_name = Mail.list.mailList[i].FromName.length > 15 ? Mail.list.mailList[i].FromName.substring(0, 15) + "..." : Mail.list.mailList[i].FromName;
+		const rawFromName = Mail.list.mailList[i].FromName;
+		const displayFromName = DB.translate(rawFromName, { preserveOnMissing: true });
+		const from_name = displayFromName.length > 15 ? displayFromName.substring(0, 15) + "..." : displayFromName;
 		const header = Mail.list.mailList[i].HEADER.length > 23 ? Mail.list.mailList[i].HEADER.substring(0, 23) + "..." : Mail.list.mailList[i].HEADER;
 		const mailId = Mail.list.mailList[i].MailID;
 		const isOpen = Mail.list.mailList[i].isOpen;
@@ -234253,7 +234558,7 @@ function createMailList() {
 						<div class="flex">
 							<div style="flex: 3;">
 								<span id="from_name_${mailId}" class="event_add_cursor tooltip name_data"> ${from_name}
-									<span class="tooltiptext to">${Mail.list.mailList[i].FromName}</span>
+									<span class="tooltiptext to">${displayFromName}</span>
 								</span>
 							</div>
 							<div style="flex: 3;">
@@ -234273,8 +234578,7 @@ function createMailList() {
 		});
 		const fromNameEl = root.querySelector(`#from_name_${mailId}`);
 		if (fromNameEl) fromNameEl.addEventListener("click", () => {
-			const toEl = root.querySelector(`#from_name_${mailId} .to`);
-			if (toEl) Mail.replyNewMail(toEl.textContent);
+			Mail.replyNewMail(rawFromName);
 		});
 		const fromHeaderEl = root.querySelector(`#from_header_${mailId}`);
 		if (fromHeaderEl) fromHeaderEl.addEventListener("click", (event) => {
@@ -236328,6 +236632,9 @@ function createPartyFriends(config) {
 	* @var {Array} friends list
 	*/
 	const _friends = [];
+	function _displayName(name) {
+		return name ? DB.translate(name, { preserveOnMissing: true }) : "";
+	}
 	/**
 	* @var {Array} party list
 	*/
@@ -236636,7 +236943,7 @@ function createPartyFriends(config) {
 		if (friendContainer) friendContainer.innerHTML = "";
 		for (let i = 0; i < count; i++) {
 			_friends[i] = friends[i];
-			if (friendContainer) friendContainer.insertAdjacentHTML("beforeend", `<div class="node${friends[i].State === 0 ? " online" : ""}"><span class="name">${_escapeHTML(friends[i].Name)}</span></div>`);
+			if (friendContainer) friendContainer.insertAdjacentHTML("beforeend", `<div class="node${friends[i].State === 0 ? " online" : ""}"><span class="name">${_escapeHTML(_displayName(friends[i].Name))}</span></div>`);
 		}
 		const friendCount = root.querySelector(".friendcount");
 		if (friendCount) friendCount.textContent = String(count);
@@ -236653,10 +236960,10 @@ function createPartyFriends(config) {
 		_friends[index].State = state;
 		if (state) {
 			if (node) node.style.backgroundImage = "";
-			if (UI_default.li) ChatBox_default.addText(DB.getMessage(1042, "%s has logged out.").replace("%s", _friends[index].Name), ChatBox_default.TYPE.BLUE, ChatBox_default.FILTER.PUBLIC_LOG);
+			if (UI_default.li) ChatBox_default.addText(DB.getMessage(1042, "%s has logged out.").replace("%s", _displayName(_friends[index].Name)), ChatBox_default.TYPE.BLUE, ChatBox_default.FILTER.PUBLIC_LOG);
 			return;
 		}
-		if (UI_default.li) ChatBox_default.addText(DB.getMessage(1041, "%s has logged in.").replace("%s", _friends[index].Name), ChatBox_default.TYPE.BLUE, ChatBox_default.FILTER.PUBLIC_LOG);
+		if (UI_default.li) ChatBox_default.addText(DB.getMessage(1041, "%s has logged in.").replace("%s", _displayName(_friends[index].Name)), ChatBox_default.TYPE.BLUE, ChatBox_default.FILTER.PUBLIC_LOG);
 		Client.loadFile(DB.INTERFACE_PATH + "basic_interface/grp_online.bmp", function(url) {
 			if (node) node.style.backgroundImage = `url(${url})`;
 		});
@@ -236683,7 +236990,7 @@ function createPartyFriends(config) {
 		const node = root.querySelectorAll(".content .friend .node")[idx];
 		if (node) {
 			const nameEl = node.querySelector(".name");
-			if (nameEl) nameEl.textContent = friend.Name;
+			if (nameEl) nameEl.textContent = _displayName(friend.Name);
 		}
 		Client.loadFile(DB.INTERFACE_PATH + "basic_interface/grp_online.bmp", function(url) {
 			if (node) node.style.backgroundImage = `url(${url})`;
@@ -236721,7 +237028,7 @@ function createPartyFriends(config) {
 		Component.setParty = function setParty(name, members) {
 			const root = _root();
 			const partyName = root.querySelector(".partyname");
-			if (partyName) partyName.textContent = `(${name})`;
+			if (partyName) partyName.textContent = `(${DB.translate(name, { preserveOnMissing: true })})`;
 			SessionStorage_default.isPartyLeader = false;
 			const createBtn = root.querySelector(".party.create");
 			if (createBtn) createBtn.style.display = "none";
@@ -236809,11 +237116,12 @@ function createPartyFriends(config) {
 			const jobName = MonsterTable_default[job] || "Unknown";
 			const mapDisplay = DB.getMapName(player.mapName);
 			player.color = Controller$5 && Controller$5.getMemberColor ? Controller$5.getMemberColor(player.AID) : "white";
-			const nameTooltip = `${player.characterName} (${mapDisplay})`;
+			const displayName = _displayName(player.characterName);
+			const nameTooltip = `${displayName} (${mapDisplay})`;
 			const hasLife = !!(player.life && player.life.display);
 			const barVisibility = hasLife ? "visible" : "hidden";
 			const memberColor = isOnline ? player.color || "#333" : "#848ca5";
-			const html = `<div class="node${role === 0 ? " leader" : ""}${isOnline ? " online" : ""}${isDetached ? " detached" : ""}" style="background-color: ${isDetached ? "#deefff" : "white"};" data-aid="${player.AID}" data-tooltip="${isOnline ? _escapeHTML(nameTooltip) : ""}"><div class="job-icon-container" data-tooltip="${_escapeHTML(jobName)}"><div class="job-icon"></div><div class="crown"></div></div><div class="info-container"><div class="row1"><span class="level">Lv. ${level}</span><span class="name" style="color: ${memberColor};">${_escapeHTML(player.characterName)}</span><span class="map" style="color: ${memberColor};">(${_escapeHTML(mapDisplay)})</span></div><div class="row2"><div class="hp-bar-container" style="visibility:${barVisibility}"><canvas class="life" width="75" height="5"></canvas></div><span class="hp" style="visibility:${barVisibility}"></span><div class="status-icon"></div></div></div></div>`;
+			const html = `<div class="node${role === 0 ? " leader" : ""}${isOnline ? " online" : ""}${isDetached ? " detached" : ""}" style="background-color: ${isDetached ? "#deefff" : "white"};" data-aid="${player.AID}" data-tooltip="${isOnline ? _escapeHTML(nameTooltip) : ""}"><div class="job-icon-container" data-tooltip="${_escapeHTML(jobName)}"><div class="job-icon"></div><div class="crown"></div></div><div class="info-container"><div class="row1"><span class="level">Lv. ${level}</span><span class="name" style="color: ${memberColor};">${_escapeHTML(displayName)}</span><span class="map" style="color: ${memberColor};">(${_escapeHTML(mapDisplay)})</span></div><div class="row2"><div class="hp-bar-container" style="visibility:${barVisibility}"><canvas class="life" width="75" height="5"></canvas></div><span class="hp" style="visibility:${barVisibility}"></span><div class="status-icon"></div></div></div></div>`;
 			let node = root.querySelector(`.content .party .node[data-aid="${player.AID}"]`);
 			if (node) {
 				node.outerHTML = html;
@@ -236954,7 +237262,7 @@ function createPartyFriends(config) {
 		Component.setParty = function setParty(name, members) {
 			const root = _root();
 			const partyName = root.querySelector(".partyname");
-			if (partyName) partyName.textContent = `(${name})`;
+			if (partyName) partyName.textContent = `(${DB.translate(name, { preserveOnMissing: true })})`;
 			const partyContent = root.querySelector(".content .party");
 			if (partyContent) partyContent.innerHTML = "";
 			SessionStorage_default.isPartyLeader = false;
@@ -236991,19 +237299,21 @@ function createPartyFriends(config) {
 				node.classList.remove("leader", "online");
 				if (role === 0) node.classList.add("leader");
 				if (player.state === 0) node.classList.add("online");
+				const displayName = _displayName(player.characterName);
 				node.style.backgroundImage = "";
 				const nameEl = node.querySelector(".name");
-				if (nameEl) nameEl.textContent = player.characterName;
+				if (nameEl) nameEl.textContent = displayName;
 				const mapEl = node.querySelector(".map");
 				if (mapEl) mapEl.textContent = `(${DB.getMapName(player.mapName)})`;
 			} else {
 				player = Object.assign({}, player);
+				const displayName = _displayName(player.characterName);
 				_party.push(player);
 				const partyContent = root.querySelector(".content .party");
 				if (partyContent) {
 					const div = document.createElement("div");
 					div.className = `node${role === 0 ? " leader" : ""}${player.state === 0 ? " online" : ""}`;
-					div.innerHTML = `<span class="name">${_escapeHTML(player.characterName)}</span><span class="map">(${_escapeHTML(DB.getMapName(player.mapName))})</span><canvas class="life" width="60" height="5"></canvas> <span class="hp"></span>`;
+					div.innerHTML = `<span class="name">${_escapeHTML(displayName)}</span><span class="map">(${_escapeHTML(DB.getMapName(player.mapName))})</span><canvas class="life" width="60" height="5"></canvas> <span class="hp"></span>`;
 					partyContent.appendChild(div);
 					node = div;
 				}
@@ -237147,7 +237457,7 @@ function createPartyFriends(config) {
 	};
 	Component.isGroupMember = function isGroupMember(characterName) {
 		const count = _party.length;
-		for (let i = 0; i < count; ++i) if (_party[i].characterName === characterName) return true;
+		for (let i = 0; i < count; ++i) if (_party[i].characterName === characterName || _displayName(_party[i].characterName) === characterName) return true;
 		return false;
 	};
 	/**
@@ -239036,6 +239346,9 @@ var init_WinStats = __esmMin((() => {
 	};
 }));
 // src/UI/Components/Guild/Guild.js
+function _displayPosName(name) {
+	return DB.translate(name || "");
+}
 function _hasStorageColumn() {
 	return parseInt(PacketVerManager_default.value, 10) >= 20140205;
 }
@@ -239445,13 +239758,17 @@ function _writeNotice(content) {
 	const subject = content?.querySelector(".subject");
 	const body = content?.querySelector(".notice");
 	if (!subject || !body) return;
+	const shownSubject = DB.translate(_notice.subject);
+	const shownBody = DB.translate(_notice.body);
 	if (SessionStorage_default.isGuildMaster) {
-		subject.value = _notice.subject;
-		body.value = _notice.body;
+		subject.value = shownSubject;
+		body.value = shownBody;
+		_noticeShown.subject = shownSubject;
+		_noticeShown.body = shownBody;
 		return;
 	}
-	subject.textContent = _notice.subject;
-	body.textContent = _notice.body;
+	subject.textContent = shownSubject;
+	body.textContent = shownBody;
 }
 /**
 * Helper: a tab's label in full, which its 64px cell ellipsises
@@ -239599,7 +239916,8 @@ function onValidate() {
 			for (const position of positions) {
 				const rank = _positions[parseInt(position.dataset.positionId, 10)];
 				if (!rank || rank.right === void 0) continue;
-				const posName = position.querySelector(".title input")?.value || "";
+				const inputPosName = position.querySelector(".title input")?.value || "";
+				const posName = inputPosName === rank._shownPosName ? rank.posName : inputPosName;
 				const typed = parseInt(position.querySelector(".tax input")?.value, 10) || 0;
 				const payRate = Math.min(99, Math.max(0, typed));
 				const owned = _hasStorageColumn() ? 273 : 17;
@@ -239627,8 +239945,10 @@ function onValidate() {
 			break;
 		}
 		case "notice": {
-			const subject = root.querySelector(".content.notice .subject")?.value || "";
-			const content = root.querySelector(".content.notice textarea.notice")?.value || "";
+			const subjectInput = root.querySelector(".content.notice .subject")?.value || "";
+			const bodyInput = root.querySelector(".content.notice textarea.notice")?.value || "";
+			const subject = subjectInput === _noticeShown.subject ? _notice.subject : subjectInput;
+			const content = bodyInput === _noticeShown.body ? _notice.body : bodyInput;
 			Guild.onNoticeUpdateRequest(subject, content);
 			break;
 		}
@@ -239689,7 +240009,7 @@ function updateMemberSort(root, activeTab) {
 		});
 	}
 }
-var ACCESS_UNKNOWN, TAB_MEMBERS, TAB_POSITIONS, INFO_BLANK_CELLS, INFO_ZERO_CELLS, AccessTypeBit, Guild, _memberViewTemplate, _positionViewTemplate, _expelViewTemplate, _noticeSubjectTemplate, _noticeBodyTemplate, _notice, _positions, _members, _skills, _pendingPositions, _positionsDirty, _positionsSelected, _sentPayRates, GUILD_PERM_STORAGE, PERMISSION_COLUMNS, GUILD_LEVEL_MAX, EMBLEM_SIDE, _btnIncSkillTemplate, _skpoints, _btnLevelUp, _totalExp, _guildAccess, _accessRequested, _checkbox_off, _checkbox_on, _hasMemo, GUILD_CONFIG, PORTRAIT_BOX, renderMemberFaces, Guild_default;
+var ACCESS_UNKNOWN, TAB_MEMBERS, TAB_POSITIONS, INFO_BLANK_CELLS, INFO_ZERO_CELLS, AccessTypeBit, Guild, _memberViewTemplate, _positionViewTemplate, _expelViewTemplate, _noticeSubjectTemplate, _noticeBodyTemplate, _notice, _noticeShown, _positions, _members, _skills, _pendingPositions, _positionsDirty, _positionsSelected, _sentPayRates, GUILD_PERM_STORAGE, PERMISSION_COLUMNS, GUILD_LEVEL_MAX, EMBLEM_SIDE, _btnIncSkillTemplate, _skpoints, _btnLevelUp, _totalExp, _guildAccess, _accessRequested, _checkbox_off, _checkbox_on, _hasMemo, GUILD_CONFIG, PORTRAIT_BOX, renderMemberFaces, Guild_default;
 var init_Guild$1 = __esmMin((() => {
 	init_DBManager();
 	init_SkillInfo();
@@ -239764,6 +240084,10 @@ var init_Guild$1 = __esmMin((() => {
 	Guild = new GUIComponent("Guild", Guild_default$1);
 	Guild.render = () => Guild_default$2;
 	_notice = {
+		subject: "",
+		body: ""
+	};
+	_noticeShown = {
 		subject: "",
 		body: ""
 	};
@@ -239910,7 +240234,7 @@ var init_Guild$1 = __esmMin((() => {
 				});
 				if (SessionStorage_default.isGuildMaster && !isSelf) ContextMenu_default.addElement(DB.getMessage(2923, "Assign Guild Leader"), () => {
 					const grade = _positions[member.GPositionID];
-					const text = DB.getMessage(2924, "Are you sure you want to assign %s as guild leader? After assigning your position will become %s").replace("%s", member.CharName || DB.getMessage(581, "Nameless")).replace("%s", grade && grade.posName ? grade.posName : "");
+					const text = DB.getMessage(2924, "Are you sure you want to assign %s as guild leader? After assigning your position will become %s").replace("%s", member.CharName || DB.getMessage(581, "Nameless")).replace("%s", _displayPosName(grade?.posName));
 					UIManager.showPromptBox(text, "ok", "cancel", () => {
 						Guild.onChangeMemberPosRequest([{
 							AID: member.AID,
@@ -240202,7 +240526,7 @@ var init_Guild$1 = __esmMin((() => {
 				const own = !member.GPositionID ? " disabled" : "";
 				let selectHTML = `<select class="changePosition member_${member.AID}_${member.GID}"${own}>`;
 				_positions.forEach((position, key) => {
-					selectHTML += `<option value="${position.positionID}" ${key === member.GPositionID ? "selected" : ""}>${_escapeHTML$2(position.posName)}</option>`;
+					selectHTML += `<option value="${position.positionID}" ${key === member.GPositionID ? "selected" : ""}>${_escapeHTML$2(_displayPosName(position.posName))}</option>`;
 				});
 				selectHTML += "</select>";
 				positionCell.innerHTML = selectHTML;
@@ -240224,8 +240548,9 @@ var init_Guild$1 = __esmMin((() => {
 					selectEl.addEventListener("change", showFullGrade);
 				}
 			} else {
-				positionCell.textContent = _positions[member.GPositionID].posName;
-				positionCell.title = _positions[member.GPositionID].posName;
+				const posLabel = _displayPosName(_positions[member.GPositionID].posName);
+				positionCell.textContent = posLabel;
+				positionCell.title = posLabel;
 			}
 		}
 		const jobCell = view.querySelector(".job");
@@ -240415,11 +240740,15 @@ var init_Guild$1 = __esmMin((() => {
 			if (idCell) idCell.textContent = rank.positionID;
 			if (isMaster) {
 				const titleInput = view.querySelector(".title input");
-				if (titleInput) titleInput.value = rank.posName;
+				if (titleInput) {
+					const shownPosName = _displayPosName(rank.posName);
+					rank._shownPosName = shownPosName;
+					titleInput.value = shownPosName;
+				}
 				const taxInput = view.querySelector(".tax input");
 				if (taxInput) taxInput.value = rank.payRate;
 			} else {
-				_asValue(view.querySelector(".title"), rank.posName, true);
+				_asValue(view.querySelector(".title"), _displayPosName(rank.posName), true);
 				_asValue(view.querySelector(".tax"), `${rank.payRate} %`);
 			}
 			for (const column in PERMISSION_COLUMNS) {
@@ -261135,7 +261464,8 @@ function onBroadcastRefineResult(pkt) {
 				break;
 			case 1: messageID = 3271;
 		}
-		const message = DB.getMessage(messageID).replace("%s", pkt.charName).replace("%d", pkt.refineLevel).replace("%s", itemName);
+		const charName = DB.translate(pkt.charName, { preserveOnMissing: true });
+		const message = DB.getMessage(messageID).replace("%s", charName).replace("%d", pkt.refineLevel).replace("%s", itemName);
 		ChatBox_default.addText(message, ChatBox_default.TYPE.ANNOUNCE, ChatBox_default.FILTER.PUBLIC_CHAT, "#FFB563");
 		Announce_default.append();
 		Announce_default.set(message, "#FFB563");
@@ -261986,7 +262316,8 @@ function onBroadcastEnchantGradeResult(pkt) {
 				break;
 			case 1: messageID = 3718;
 		}
-		const message = DB.getMessage(messageID).replace("%s", pkt.char_name).replace("%s", GradeMapping[pkt.grade]).replace("%s", itemName);
+		const charName = DB.translate(pkt.char_name, { preserveOnMissing: true });
+		const message = DB.getMessage(messageID).replace("%s", charName).replace("%s", GradeMapping[pkt.grade]).replace("%s", itemName);
 		ChatBox_default.addText(message, ChatBox_default.TYPE.ANNOUNCE, ChatBox_default.FILTER.PUBLIC_CHAT, "#FFB563");
 		Announce_default.append();
 		Announce_default.set(message, "#FFB563");
@@ -264354,7 +264685,7 @@ function onClickSend(e) {
 		return;
 	}
 	const receiver = WriteRodex.receiver;
-	const sender = SessionStorage_default.Entity.display.name;
+	const sender = SessionStorage_default.Entity.display.rawName || SessionStorage_default.Entity.display.name;
 	let zeny = parseInt(root.querySelector(".value").value, 10);
 	zeny = isNaN(zeny) ? 0 : zeny;
 	zeny = zeny < 0 ? 0 : zeny;
@@ -273782,7 +274113,7 @@ var init_ChatBox = __esmMin((() => {
 				}
 				ContextMenu_default.remove();
 				ContextMenu_default.append();
-				for (let i = 0; i < count; ++i) ContextMenu_default.addElement(names[i], onPrivateMessageUserSelection(names[i]));
+				for (let i = 0; i < count; ++i) ContextMenu_default.addElement(DB.translate(names[i], { preserveOnMissing: true }), onPrivateMessageUserSelection(names[i]));
 				ContextMenu_default.addElement("", onPrivateMessageUserSelection(""));
 				const pos = this.getBoundingClientRect();
 				const ui = ContextMenu_default.ui.find(".menu");
@@ -275188,7 +275519,7 @@ var init_ChatRoom$2 = __esmMin((() => {
 function viewMemberEquip(name) {
 	let found = null;
 	EntityManager.forEach(function(entity) {
-		if (entity.display && entity.display.name === name) {
+		if (entity.display && (entity.display.rawName || entity.display.name) === name) {
 			found = entity;
 			return false;
 		}
@@ -275200,8 +275531,10 @@ function onMemberContextMenu(event) {
 	event.stopImmediatePropagation();
 	const memberName = this.dataset.name;
 	if (!memberName) return;
-	const isOwner = ChatRoom.owner === SessionStorage_default.Entity.display.name;
-	const isSelf = memberName === SessionStorage_default.Entity.display.name;
+	const selfName = SessionStorage_default.Entity.display.rawName || SessionStorage_default.Entity.display.name;
+	const isOwner = ChatRoom.owner === selfName;
+	const isSelf = memberName === selfName;
+	const displayName = DB.translate(memberName, { preserveOnMissing: true });
 	Mouse.screen.x = event.pageX || event.clientX;
 	Mouse.screen.y = event.pageY || event.clientY;
 	ContextMenu_default.remove();
@@ -275210,7 +275543,7 @@ function onMemberContextMenu(event) {
 		ContextMenu_default.addElement(DB.getMessage(126, "Change room settings"), () => {
 			ChatRoom.openRoomSettings();
 		});
-		ContextMenu_default.addElement(DB.getMessage(1360, "View Info %s").replace("%s", memberName), () => {
+		ContextMenu_default.addElement(DB.getMessage(1360, "View Info %s").replace("%s", displayName), () => {
 			viewMemberEquip(memberName);
 		});
 	} else if (isOwner && !isSelf) {
@@ -275220,7 +275553,7 @@ function onMemberContextMenu(event) {
 		ContextMenu_default.addElement(DB.getMessage(128, "Transfer leadership"), () => {
 			ChatRoom.requestRoleChange(0, memberName);
 		});
-		ContextMenu_default.addElement(DB.getMessage(1360, "View Info %s").replace("%s", memberName), () => {
+		ContextMenu_default.addElement(DB.getMessage(1360, "View Info %s").replace("%s", displayName), () => {
 			viewMemberEquip(memberName);
 		});
 		if (!FriendEngine.isFriend(memberName)) ContextMenu_default.addElement(DB.getMessage(358, "Add as friend"), () => {
@@ -275230,13 +275563,13 @@ function onMemberContextMenu(event) {
 			ChatRoom.openRoomSettings();
 		});
 	} else if (!isOwner && !isSelf) {
-		ContextMenu_default.addElement(DB.getMessage(1360, "View Info %s").replace("%s", memberName), () => {
+		ContextMenu_default.addElement(DB.getMessage(1360, "View Info %s").replace("%s", displayName), () => {
 			viewMemberEquip(memberName);
 		});
 		if (!FriendEngine.isFriend(memberName)) ContextMenu_default.addElement(DB.getMessage(358, "Add as friend"), () => {
 			FriendEngine.addFriend(memberName);
 		});
-	} else ContextMenu_default.addElement(DB.getMessage(1360, "View Info %s").replace("%s", memberName), () => {
+	} else ContextMenu_default.addElement(DB.getMessage(1360, "View Info %s").replace("%s", displayName), () => {
 		viewMemberEquip(memberName);
 	});
 }
@@ -275435,7 +275768,7 @@ var init_ChatRoom$1 = __esmMin((() => {
 		const titleEl = root.querySelector(".titlebar .title");
 		const countEl = root.querySelector(".titlebar .count");
 		const membersEl = root.querySelector(".members");
-		if (titleEl) titleEl.textContent = this.title;
+		if (titleEl) titleEl.textContent = DB.translate(this.title);
 		if (countEl) countEl.textContent = this.count + "/" + this.limit;
 		if (!membersEl) return;
 		membersEl.innerHTML = "";
@@ -275444,7 +275777,7 @@ var init_ChatRoom$1 = __esmMin((() => {
 			const ownerSpan = document.createElement("span");
 			ownerSpan.className = "owner member";
 			ownerSpan.dataset.name = this.members[i];
-			ownerSpan.textContent = this.members[i];
+			ownerSpan.textContent = DB.translate(this.members[i], { preserveOnMissing: true });
 			ownerSpan.addEventListener("contextmenu", onMemberContextMenu);
 			membersEl.appendChild(ownerSpan);
 			membersEl.appendChild(document.createElement("br"));
@@ -275453,7 +275786,7 @@ var init_ChatRoom$1 = __esmMin((() => {
 			const memberSpan = document.createElement("span");
 			memberSpan.className = "member";
 			memberSpan.dataset.name = this.members[j];
-			memberSpan.textContent = this.members[j];
+			memberSpan.textContent = DB.translate(this.members[j], { preserveOnMissing: true });
 			memberSpan.addEventListener("contextmenu", onMemberContextMenu);
 			membersEl.appendChild(memberSpan);
 			membersEl.appendChild(document.createElement("br"));
@@ -275469,7 +275802,7 @@ var init_ChatRoom$1 = __esmMin((() => {
 		const element = document.createElement("div");
 		element.textContent = message;
 		if (type) element.className = type;
-		else if (message.indexOf(SessionStorage_default.Entity.display.name + " : ") === 0) element.className = "self";
+		else if (message.indexOf(SessionStorage_default.Entity.display.name + " : ") === 0 || SessionStorage_default.Entity.display.rawName && message.indexOf(SessionStorage_default.Entity.display.rawName + " : ") === 0) element.className = "self";
 		const content = root.querySelector(".messages");
 		content.appendChild(element);
 		content.scrollTop = content.scrollHeight;
@@ -275782,7 +276115,7 @@ function onPartyCreate(pkt) {
 			const entity = SessionStorage_default.Entity;
 			const memberData = {
 				AID: SessionStorage_default.AID,
-				characterName: entity.display.name,
+				characterName: entity.display.rawName || entity.display.name,
 				role: 0,
 				state: 0,
 				mapName: MapRenderer.currentMap
@@ -275821,7 +276154,7 @@ function onPartyMemberPickup(pkt) {
 		enchantgrade: pkt.grade,
 		slot: pkt.slot
 	});
-	const text = DB.getMessage(1276).replace("%s", member.characterName).replace("%s", item);
+	const text = DB.getMessage(1276).replace("%s", DB.translate(member.characterName, { preserveOnMissing: true })).replace("%s", item);
 	ChatBox_default.addText(text, ChatBox_default.TYPE.INFO, ChatBox_default.FILTER.PARTY_ITEM, "#00FFFF");
 }
 /**
@@ -275925,8 +276258,9 @@ function onMemberLifeUpdate(pkt) {
 */
 function onMemberTalk$1(pkt) {
 	const entity = EntityManager.get(pkt.AID);
-	if (entity) entity.dialog.set(pkt.msg);
-	ChatBox_default.addText(pkt.msg, ChatBox_default.TYPE.PARTY, ChatBox_default.FILTER.PARTY);
+	const msg = DB.translate(pkt.msg);
+	if (entity) entity.dialog.set(msg);
+	ChatBox_default.addText(msg, ChatBox_default.TYPE.PARTY, ChatBox_default.FILTER.PARTY);
 }
 /**
 * Move minimap viewpoint
@@ -275971,7 +276305,7 @@ function onPartyInvitationRequest(packet) {
 			Network.sendPacket(pkt);
 		};
 	}
-	UIManager.showPromptBox(packet.groupName + " " + DB.getMessage(94), "ok", "cancel", onAnswer(1), onAnswer(0));
+	UIManager.showPromptBox(DB.translate(packet.groupName, { preserveOnMissing: true }) + " " + DB.getMessage(94), "ok", "cancel", onAnswer(1), onAnswer(0));
 }
 /**
 * Answer from a player to join your group
@@ -276008,7 +276342,7 @@ function onPartyInvitationAnswer(pkt) {
 			break;
 		case 9: id = 1871;
 	}
-	ChatBox_default.addText(DB.getMessage(id).replace("%s", pkt.characterName), color, ChatBox_default.FILTER.PARTY_SETUP);
+	ChatBox_default.addText(DB.getMessage(id).replace("%s", DB.translate(pkt.characterName, { preserveOnMissing: true })), color, ChatBox_default.FILTER.PARTY_SETUP);
 }
 /**
 * Someone found the party in the Adventurer's Agency and asks to join
@@ -276020,7 +276354,7 @@ function onAgencyJoinRequest(pkt) {
 	AgencyJoinRequest_default.add({
 		CID: pkt.CID,
 		AID: pkt.AID,
-		name: pkt.name,
+		name: DB.translate(pkt.name, { preserveOnMissing: true }),
 		level: pkt.level,
 		job: pkt.job
 	});
@@ -276036,7 +276370,7 @@ function onAgencyJoinRequest(pkt) {
 function onAgencyJoinResult(pkt) {
 	if (pkt.legacy || PacketVerManager_default.value < AGENCY_PACKETVER) return;
 	const RED = ChatBox_default.TYPE.ERROR;
-	const text = (id, name) => DB.getMessage(id).replace(/\\'/g, "'").replace("%s", name || "");
+	const text = (id, name) => DB.getMessage(id).replace(/\\'/g, "'").replace("%s", DB.translate(name || "", { preserveOnMissing: true }));
 	const leader = !!SessionStorage_default.isPartyLeader;
 	let color = RED;
 	let line;
@@ -276185,7 +276519,7 @@ var init_Group = __esmMin((() => {
 		*/
 		static onRequestInvitation(AID, pseudo) {
 			if (!SessionStorage_default.hasParty || !SessionStorage_default.isPartyLeader) return;
-			ChatBox_default.addText(pseudo + " " + DB.getMessage(2059, " has recieved an invitation to join your party."), ChatBox_default.TYPE.BLUE, ChatBox_default.FILTER.PARTY_SETUP);
+			ChatBox_default.addText(DB.translate(pseudo, { preserveOnMissing: true }) + " " + DB.getMessage(2059, " has recieved an invitation to join your party."), ChatBox_default.TYPE.BLUE, ChatBox_default.FILTER.PARTY_SETUP);
 			if (PacketVerManager_default.value >= 20130529) {
 				const pkt = new PACKET.CZ.PARTY_JOIN_REQ();
 				pkt.characterName = pseudo;
@@ -277238,12 +277572,16 @@ var init_GuildStorageLog = __esmMin((() => {
 	*/
 	GuildStorageLog.onLog = function onLog(pkt) {
 		if (PacketVerManager_default.value < 20131002) return;
+		const translateLogs = (logs) => (logs || []).map((log) => ({
+			...log,
+			name: DB.translate(log.name, { preserveOnMissing: true })
+		}));
 		switch (pkt.result) {
 			case GUILDSTORAGE_LOG.SUCCESS:
-				_received.push(...pkt.logs);
+				_received.push(...translateLogs(pkt.logs));
 				return;
 			case GUILDSTORAGE_LOG.FINAL_SUCCESS:
-				_received.push(...pkt.logs);
+				_received.push(...translateLogs(pkt.logs));
 				this.open(_received);
 				_received = [];
 				return;
@@ -278791,7 +279129,7 @@ function adler32(data) {
 * @param {object} pkt - PACKET.ZC.NOTIFY_HP_TO_GROUPM
 */
 function onMemberTalk(pkt) {
-	ChatBox_default.addText(pkt.msg, ChatBox_default.TYPE.GUILD, ChatBox_default.FILTER.GUILD);
+	ChatBox_default.addText(DB.translate(pkt.msg), ChatBox_default.TYPE.GUILD, ChatBox_default.FILTER.GUILD);
 }
 /**
 * Display guild member position
@@ -278808,6 +279146,9 @@ function onMemberMove(pkt) {
 * @param {object} pkt - PACKET.ZC.GUILD_INFO
 */
 function onGuildInfo(pkt) {
+	pkt.guildname = DB.translate(pkt.guildname, { preserveOnMissing: true });
+	pkt.masterName = DB.translate(pkt.masterName, { preserveOnMissing: true });
+	pkt.manageLand = DB.translateTokenOrText(pkt.manageLand);
 	SessionStorage_default.guildOnlineCount = pkt.userNum;
 	Guild_default.setGuildInformations(pkt);
 	flushPendingGuildSkillRequest();
@@ -278838,7 +279179,7 @@ function onGuildOwnInfo(pkt) {
 		Guild_default.updateMasterView();
 	}
 	Guild_default.requestAccessIfUnknown();
-	if (pkt.GName) SessionStorage_default.guildName = pkt.GName;
+	if (pkt.GName) SessionStorage_default.guildName = DB.translate(pkt.GName, { preserveOnMissing: true });
 	SessionStorage_default.Entity.GUID = pkt.GDID;
 	SessionStorage_default.Entity.GEmblemVer = pkt.emblemVersion;
 	flushPendingGuildSkillRequest();
@@ -278852,6 +279193,7 @@ function onGuildOwnInfo(pkt) {
 * @param {objec} pkt - PACKET.ZC.MYGUILD_BASIC_INFO
 */
 function onGuildRelation(pkt) {
+	if (Array.isArray(pkt.relatedGuildList)) for (let i = 0; i < pkt.relatedGuildList.length; ++i) pkt.relatedGuildList[i].guildName = DB.translate(pkt.relatedGuildList[i].guildName, { preserveOnMissing: true });
 	Guild_default.setRelations(pkt.relatedGuildList);
 }
 /**
@@ -278964,6 +279306,10 @@ function onGuildEmblemChanged(pkt) {
 * @param {object} pkt - PACKET.ZC.MEMBERMGR_INFO
 */
 function onGuildMembers(pkt) {
+	if (Array.isArray(pkt.memberInfo)) for (let i = 0; i < pkt.memberInfo.length; ++i) {
+		pkt.memberInfo[i].CharName = DB.translate(pkt.memberInfo[i].CharName, { preserveOnMissing: true });
+		if (pkt.memberInfo[i].Memo) pkt.memberInfo[i].Memo = DB.translate(pkt.memberInfo[i].Memo);
+	}
 	Guild_default.setMembers(pkt.memberInfo, pkt instanceof PACKET.ZC.MEMBERMGR_INFO);
 	updateOnlineCount();
 }
@@ -279006,6 +279352,10 @@ function onGuildMemberInfo() {
 * @param {object} pkt - PACKET.ZC.ACK_GUILD_MEMBER_INFO
 */
 function onGuildMemberUpdate(pkt) {
+	if (pkt.Info) {
+		pkt.Info.CharName = DB.translate(pkt.Info.CharName, { preserveOnMissing: true });
+		if (pkt.Info.Memo) pkt.Info.Memo = DB.translate(pkt.Info.Memo);
+	}
 	Guild_default.setMember(pkt.Info);
 }
 /**
@@ -279034,8 +279384,8 @@ function onGuildSkillList(pkt) {
 */
 function onGuildNotice(pkt) {
 	if (UI_default.li) {
-		ChatBox_default.addText("[ " + pkt.subject + " ]", ChatBox_default.TYPE.GUILD, ChatBox_default.FILTER.GUILD, "#FFFF63");
-		ChatBox_default.addText("[ " + pkt.notice + " ]", ChatBox_default.TYPE.GUILD, ChatBox_default.FILTER.GUILD, "#FFFF63");
+		ChatBox_default.addText("[ " + DB.translate(pkt.subject) + " ]", ChatBox_default.TYPE.GUILD, ChatBox_default.FILTER.GUILD, "#FFFF63");
+		ChatBox_default.addText("[ " + DB.translate(pkt.notice) + " ]", ChatBox_default.TYPE.GUILD, ChatBox_default.FILTER.GUILD, "#FFFF63");
 	}
 	Guild_default.setNotice(pkt.subject, pkt.notice);
 }
@@ -279045,6 +279395,10 @@ function onGuildNotice(pkt) {
 * @param {object} pkt - PACKET.ZC.BAN_LIST
 */
 function onGuildExpelList(pkt) {
+	if (Array.isArray(pkt.banList)) for (let i = 0; i < pkt.banList.length; ++i) {
+		pkt.banList[i].charname = DB.translate(pkt.banList[i].charname, { preserveOnMissing: true });
+		pkt.banList[i].reason = DB.translate(pkt.banList[i].reason);
+	}
 	Guild_default.setExpelList(pkt.banList);
 }
 /**
@@ -279119,7 +279473,8 @@ function onGuildInviteRequest(pkt) {
 			Network.sendPacket(_pkt);
 		};
 	}
-	UIManager.showPromptBox("(" + pkt.guildName + ") " + DB.getMessage(377), "ok", "cancel", answer(1), answer(0));
+	const guildName = DB.translate(pkt.guildName, { preserveOnMissing: true });
+	UIManager.showPromptBox("(" + guildName + ") " + DB.getMessage(377), "ok", "cancel", answer(1), answer(0));
 }
 /**
 * One line of the invitation result, with the invited character's name
@@ -279205,7 +279560,9 @@ function reportDeparture(charName, reasonDesc, isSelf, announceID, reasonID) {
 * @param {object} pkt - PACKET.ZC.ACK_BAN_GUILD | PACKET.ZC.ACK_BAN_GUILD_SSO
 */
 function onGuildMemberExpulsion(pkt) {
-	reportDeparture(pkt.charName, pkt.reasonDesc, pkt.charName === SessionStorage_default.Entity.display.name, 370, 371);
+	const charName = DB.translate(pkt.charName, { preserveOnMissing: true });
+	const selfName = SessionStorage_default.Entity.display.rawName || SessionStorage_default.Entity.display.name;
+	reportDeparture(charName, DB.translate(pkt.reasonDesc), pkt.charName === selfName, 370, 371);
 }
 /**
 * Event occured when a player left the guild
@@ -279213,7 +279570,9 @@ function onGuildMemberExpulsion(pkt) {
 * @param {object} pkt - PACKET.ZC.ACK_LEAVE_GUILD
 */
 function onGuildMemberLeave(pkt) {
-	reportDeparture(pkt.charName, pkt.reasonDesc, pkt.charName === SessionStorage_default.Entity.display.name, 364, 365);
+	const charName = DB.translate(pkt.charName, { preserveOnMissing: true });
+	const selfName = SessionStorage_default.Entity.display.rawName || SessionStorage_default.Entity.display.name;
+	reportDeparture(charName, DB.translate(pkt.reasonDesc), pkt.charName === selfName, 364, 365);
 }
 /**
 * The same two departures, from the era that sends a character id and no name
@@ -279225,13 +279584,13 @@ function onGuildMemberLeave(pkt) {
 * @param {object} pkt - PACKET.ZC.ACK_BAN_GUILD_DELNAME
 */
 function onGuildMemberExpulsionByID(pkt) {
-	reportDeparture(Guild_default.getMemberName(pkt.GID), pkt.reasonDesc, pkt.GID === SessionStorage_default.GID, 370, 371);
+	reportDeparture(Guild_default.getMemberName(pkt.GID), DB.translate(pkt.reasonDesc), pkt.GID === SessionStorage_default.GID, 370, 371);
 }
 /**
 * @param {object} pkt - PACKET.ZC.ACK_LEAVE_GUILD_DELNAME
 */
 function onGuildMemberLeaveByID(pkt) {
-	reportDeparture(Guild_default.getMemberName(pkt.GID), pkt.reasonDesc, pkt.GID === SessionStorage_default.GID, 364, 365);
+	reportDeparture(Guild_default.getMemberName(pkt.GID), DB.translate(pkt.reasonDesc), pkt.GID === SessionStorage_default.GID, 364, 365);
 }
 /**
 * Remove guild relation
@@ -279247,6 +279606,7 @@ function onGuildAllianceDeleteAck(pkt) {
 * @param {object} pkt - PACKET.ZC.ADD_RELATED_GUILD
 */
 function onGuildAllianceAdd(pkt) {
+	if (pkt.Info) pkt.Info.guildname = DB.translate(pkt.Info.guildname, { preserveOnMissing: true });
 	Guild_default.addRelation(pkt.Info);
 }
 /**
@@ -279256,6 +279616,7 @@ function onGuildAllianceAdd(pkt) {
 */
 function onGuildAskForAlliance(pkt) {
 	const AID = pkt.otherAID;
+	const guildName = DB.translate(pkt.guildName, { preserveOnMissing: true });
 	function answer(result) {
 		return () => {
 			const _pkt = new PACKET.CZ.ALLY_GUILD();
@@ -279264,7 +279625,7 @@ function onGuildAskForAlliance(pkt) {
 			Network.sendPacket(_pkt);
 		};
 	}
-	UIManager.showPromptBox("(" + pkt.guildName + ") " + DB.getMessage(393), "ok", "cancel", answer(1), answer(0));
+	UIManager.showPromptBox("(" + guildName + ") " + DB.getMessage(393), "ok", "cancel", answer(1), answer(0));
 }
 /**
 * Answer from player about guild alliance
@@ -279531,6 +279892,7 @@ var init_Guild = __esmMin((() => {
 				formData.append("WorldName", SessionStorage_default.ServerName);
 				formData.append("AuthToken", SessionStorage_default.WebToken);
 				formData.append("AID", SessionStorage_default.AID);
+				formData.append("Version", version);
 				const xhr = new XMLHttpRequest();
 				xhr.open("POST", Configs.getWebServerUrl("/emblem/download"), true);
 				xhr.responseType = "blob";
@@ -282166,7 +282528,7 @@ var init_ProcessCommand = __esmMin((() => {
 				const pkt = new PACKET.CZ.CLAN_CHAT();
 				const matches = text.match(/(^cl)\s+(.*)/);
 				if (matches && matches[2]) {
-					pkt.msg = SessionStorage_default.Entity.display.name + " : " + matches[2];
+					pkt.msg = (SessionStorage_default.Entity.display.rawName || SessionStorage_default.Entity.display.name) + " : " + matches[2];
 					Network.sendPacket(pkt);
 					return;
 				}
@@ -282178,7 +282540,7 @@ var init_ProcessCommand = __esmMin((() => {
 				const matches = text.match(/(^broadcast|^b)\s+(.*)/);
 				if (matches && matches[2]) {
 					const pkt = new PACKET.CZ.BROADCAST();
-					pkt.msg = SessionStorage_default.Entity.display.name + " : " + matches[2];
+					pkt.msg = (SessionStorage_default.Entity.display.rawName || SessionStorage_default.Entity.display.name) + " : " + matches[2];
 					Network.sendPacket(pkt);
 					return;
 				}
@@ -282203,7 +282565,7 @@ var init_ProcessCommand = __esmMin((() => {
 				const matches = text.match(/(^localbroadcast|^lb)\s+(.*)/);
 				if (matches && matches[2]) {
 					const pkt = new PACKET.CZ.LOCALBROADCAST();
-					pkt.msg = SessionStorage_default.Entity.display.name + " : " + matches[2];
+					pkt.msg = (SessionStorage_default.Entity.display.rawName || SessionStorage_default.Entity.display.name) + " : " + matches[2];
 					Network.sendPacket(pkt);
 					return;
 				}
@@ -416940,6 +417302,10 @@ function createDBLoadPlan(DB, context) {
 	const resolveUserCharpage = getUserCharpage ?? userCharpage;
 	function loadLazy(onLoad) {
 		const usingEnglishProject = Boolean(Configs.get("usingEnglishProject", false));
+		if (Configs.get("enableTranslation", "auto") === true) {
+			const onTranslation = onLoad();
+			TranslationManager.load().catch((error) => console.warn("[TranslationManager] ", error)).finally(() => onTranslation());
+		}
 		loadFontFromClient("System/Font/");
 		loadTable("data/mp3nametable.txt", "#", 2, function(_index, key, val) {
 			setLegacyMapMusic(_index, key, val);
@@ -417162,6 +417528,7 @@ var init_DBLoadPlan = __esmMin((() => {
 	init_SkillConst();
 	init_SkillLoaders();
 	init_SelectPackageItemTable();
+	init_TranslationManager();
 	init_preload_helper();
 }));
 // src/DB/Bootstrap/DBBootstrap.js
@@ -451613,8 +451980,9 @@ var init_RuneSystemManager = __esmMin((() => {
 // src/DB/System/OwnerNameResolver.js
 function createOwnerNameResolver(DB) {
 	function onUpdateOwnerName(pkt) {
-		DB.CNameTable[pkt.GID] = pkt.CName;
-		DB._resolveNameCallbacks(pkt.GID, pkt.CName);
+		const name = DB.translate(pkt.CName, { preserveOnMissing: true });
+		DB.CNameTable[pkt.GID] = name;
+		DB._resolveNameCallbacks(pkt.GID, name);
 		DB.UpdateOwnerName[pkt.GID] = pkt;
 	}
 	class OwnerNameResolver {
@@ -453014,6 +453382,7 @@ var init_DBManager = __esmMin((() => {
 	init_ItemLink();
 	init_ExternalSettings();
 	init_ParsedTableCache();
+	init_TranslationManager();
 	/**
 	* DB NameSpace
 	*/
@@ -454132,6 +454501,35 @@ var init_DBManager = __esmMin((() => {
 		static getExternalSettings() {
 			return ExternalSettings;
 		}
+		/**
+		* Translate \x1C...\x1C tokens in a server string using the loaded dictionary.
+		*
+		* @param {string} text
+		* @param {object} [options]
+		* @returns {string}
+		*/
+		static translate(text, options) {
+			return TranslationManager.translate(text, options);
+		}
+		/**
+		* Translate \x1C...\x1C tokens or an exact bare dictionary key (e.g. quest mobName).
+		*
+		* @param {string} text
+		* @returns {string}
+		*/
+		static translateTokenOrText(text) {
+			return TranslationManager.translateTokenOrText(text);
+		}
+		/**
+		* Split a colon-separated NPC menu string into translated choices without
+		* splitting on ":" characters inside token arguments or translated strings.
+		*
+		* @param {string} menu
+		* @returns {string[]}
+		*/
+		static splitMenuChoices(menu) {
+			return TranslationManager.splitMenuChoices(menu);
+		}
 	};
 	initialJobGroups = null;
 	({EquipmentRules, NavigationSystem, ActorResourcePaths, PetDatabase, signBoards, systemDatabase, itemDatabase, mapDatabase, ownerNames, emblemLoader, bootstrap} = createDBServices(DB));
@@ -455204,18 +455602,18 @@ var init_EntityControl = __esmMin((() => {
 						}
 					}
 					ContextMenu_default.addElement(DB.getMessage(360), () => {
-						controller.onOpenChat1to1(entity.display.name);
+						controller.onOpenChat1to1(entity.display.rawName || entity.display.name);
 					});
-					if (!FriendEngine.isFriend(this.display.name)) {
+					if (!FriendEngine.isFriend(this.display.rawName || this.display.name)) {
 						ContextMenu_default.nextGroup();
 						ContextMenu_default.addElement(DB.getMessage(358), () => {
-							FriendEngine.addFriend(entity.display.name);
+							FriendEngine.addFriend(entity.display.rawName || entity.display.name);
 						});
 					}
 					if (SessionStorage_default.hasParty && SessionStorage_default.isPartyLeader) {
 						ContextMenu_default.nextGroup();
 						ContextMenu_default.addElement(DB.getMessage(88).replace("%s", this.display.name), () => {
-							GroupEngine.onRequestInvitation(entity.GID, entity.display.name);
+							GroupEngine.onRequestInvitation(entity.GID, entity.display.rawName || entity.display.name);
 						});
 					}
 					break;
@@ -455260,7 +455658,7 @@ var init_EntityControl = __esmMin((() => {
 			if (this.isOwnEntity() || SessionStorage_default.mapState.isNoLockOn) return false;
 			else if (SessionStorage_default.mapState.showBFCounter || SessionStorage_default.mapState.isBattleField) return (this.battleTeam || 0) !== SessionStorage_default.battleTeam;
 			else if (SessionStorage_default.mapState.isPVP) {
-				if (SessionStorage_default.hasParty && controller.isGroupMember(this.display.name)) return false;
+				if (SessionStorage_default.hasParty && controller.isGroupMember(this.display.rawName || this.display.name)) return false;
 				return true;
 			} else if (SessionStorage_default.mapState.isGVG) {
 				if (SessionStorage_default.Entity.GUID > 0 && this.GUID !== SessionStorage_default.Entity.GUID || this.GUID == 0 && this !== SessionStorage_default.Entity) return true;
@@ -459956,7 +460354,8 @@ var init_Entity$1 = __esmMin((() => {
 					if (this.walk) this.walk.serverStartTime = unit.moveStartTime;
 					break;
 				case "name":
-					this.display.name = unit.name;
+					this.display.rawName = unit.name;
+					this.display.name = DB.translate(unit.name, { preserveOnMissing: true });
 					if (this.display.name.length == 0) this.display.load = this.display.TYPE.NONE;
 					this.display.update(this.objecttype === Entity.TYPE_MOB ? this.display.STYLE.MOB : this.objecttype === Entity.TYPE_NPC_ABR ? this.display.STYLE.MOB : this.objecttype === Entity.TYPE_NPC_BIONIC ? this.display.STYLE.MOB : this.objecttype === Entity.TYPE_DISGUISED ? this.display.STYLE.MOB : this.objecttype === Entity.TYPE_NPC ? this.display.STYLE.NPC : this.objecttype === Entity.TYPE_NPC2 ? this.display.STYLE.NPC : this.display.STYLE.DEFAULT);
 					break;
@@ -479727,10 +480126,12 @@ function onPetList(pkt) {
 * @param {object} pkt - PACKET.ZC.PROPERTY_PET
 */
 function onPetInformation(pkt) {
+	const petName = DB.translate(pkt.szName, { preserveOnMissing: true });
+	pkt.szName = petName;
 	PetInformations_default.append();
 	PetInformations_default.setInformations(pkt);
 	if (SessionStorage_default.petId) {
-		SessionStorage_default.pet.name = pkt.szName;
+		SessionStorage_default.pet.name = petName;
 		const entity = EntityManager.get(SessionStorage_default.petId);
 		if (entity) {
 			const oldHungry = SessionStorage_default.pet.hungry || pkt.nFullness;
@@ -479740,7 +480141,7 @@ function onPetInformation(pkt) {
 			EquipmentPropertiesManager.onPetIntimacy(pkt.nRelationship);
 			SessionStorage_default.pet.oldHungry = oldHungry;
 			SessionStorage_default.pet.hungry = pkt.nFullness;
-			entity.display.name = pkt.szName;
+			entity.display.name = petName;
 			entity.life.intimacy = pkt.nRelationship;
 			entity.life.hp = pkt.nFullness;
 			entity.life.hp_max = 100;
@@ -480044,18 +480445,19 @@ function onPlayerMove(pkt) {
 * @param {object} pkt - PACKET_ZC_NOTIFY_PLAYERCHAT
 */
 function onPlayerMessage(pkt) {
+	const msg = DB.translate(pkt.msg);
 	if (ChatRoom_default.isOpen) {
-		ChatRoom_default.message(pkt.msg);
+		ChatRoom_default.message(msg);
 		return;
 	}
-	ChatBox_default.addText(pkt.msg, ChatBox_default.TYPE.PUBLIC | ChatBox_default.TYPE.SELF, ChatBox_default.FILTER.PUBLIC_CHAT, null, false);
+	ChatBox_default.addText(msg, ChatBox_default.TYPE.PUBLIC | ChatBox_default.TYPE.SELF, ChatBox_default.FILTER.PUBLIC_CHAT, null, false);
 	if (SessionStorage_default.Entity) {
-		pkt.msg = pkt.msg.replace(/<ITEMLINK>.*?<\/ITEMLINK>|<ITEML>.*?<\/ITEML>|<ITEM>.*?<\/ITEM>/gi, function(match) {
+		const dialogMsg = msg.replace(/<ITEMLINK>.*?<\/ITEMLINK>|<ITEML>.*?<\/ITEML>|<ITEM>.*?<\/ITEM>/gi, function(match) {
 			const tip = tipTagText(match);
 			if (tip !== null) return tip;
 			return "<" + DB.getItemNameFromLink(match) + ">";
 		});
-		SessionStorage_default.Entity.dialog.set(pkt.msg);
+		SessionStorage_default.Entity.dialog.set(dialogMsg);
 	}
 }
 /**
@@ -480441,21 +480843,23 @@ function onParameterChange$1(pkt) {
 */
 function onGlobalAnnounce(pkt) {
 	let color;
+	let msg = pkt.msg;
 	if (pkt.fontColor) color = "rgb(" + [
 		(pkt.fontColor & 0xff0000) >> 16,
 		(pkt.fontColor & 65280) >> 8,
 		pkt.fontColor & 255
 	].join(",") + ")";
-	else if (pkt.msg.match(/^blue/)) {
+	else if (msg.match(/^blue/)) {
 		color = "#00FFFF";
-		pkt.msg = pkt.msg.substr(4);
-	} else if (pkt.msg.match(/^ssss/)) {
+		msg = msg.substr(4);
+	} else if (msg.match(/^ssss/)) {
 		color = "#FFFF00";
-		pkt.msg = pkt.msg.substr(4);
+		msg = msg.substr(4);
 	} else color = "#FFFF00";
-	ChatBox_default.addText(pkt.msg, ChatBox_default.TYPE.ANNOUNCE, ChatBox_default.FILTER.PUBLIC_CHAT, color);
+	msg = DB.translate(msg);
+	ChatBox_default.addText(msg, ChatBox_default.TYPE.ANNOUNCE, ChatBox_default.FILTER.PUBLIC_CHAT, color);
 	Announce_default.append();
-	Announce_default.set(pkt.msg, color);
+	Announce_default.set(msg, color);
 }
 /**
 * Someone obtained a rare item: from a box, a monster or an NPC
@@ -480464,11 +480868,12 @@ function onGlobalAnnounce(pkt) {
 */
 function onSpecialItemObtain(pkt) {
 	const item = DB.getItemInfo(pkt.ITID).identifiedDisplayName;
+	const name = DB.translate(pkt.Name, { preserveOnMissing: true });
 	let text;
-	if (pkt.type === 2) text = DB.getMessage(1868).replace("%s", pkt.Name).replace("%s", item);
+	if (pkt.type === 2) text = DB.getMessage(1868).replace("%s", name).replace("%s", item);
 	else {
-		const source = pkt.type === 0 ? DB.getItemInfo(pkt.boxITID).identifiedDisplayName : pkt.monsterName;
-		text = DB.getMessage(1628).replace("%s", pkt.Name).replace("%s", source).replace("%s", item);
+		const source = pkt.type === 0 ? DB.getItemInfo(pkt.boxITID).identifiedDisplayName : DB.translateTokenOrText(pkt.monsterName);
+		text = DB.getMessage(1628).replace("%s", name).replace("%s", source).replace("%s", item);
 	}
 	ChatBox_default.addText(text, ChatBox_default.TYPE.ANNOUNCE, ChatBox_default.FILTER.PUBLIC_CHAT, "#FFFF00");
 	Announce_default.append();
@@ -480595,7 +481000,7 @@ function onRankDisplay(pkt) {
 				const cached = DB.CNameTable[cid];
 				name = cached && cached !== "Unknown" ? cached : "None";
 			} else name = "None";
-		} else name = pkt?.Name?.[i] ?? "None";
+		} else name = pkt?.Name?.[i] ? DB.translate(pkt.Name[i], { preserveOnMissing: true }) : "None";
 		const point = pkt?.Point?.[i] ?? 0;
 		message = "[%rank%] %name% : %point% " + DB.getMessage(2385);
 		message = message.replace("%rank%", i + 1);
@@ -480915,7 +481320,7 @@ function cleanNPCUI() {
 */
 function onMessage(pkt) {
 	NpcBox_default.append();
-	NpcBox_default.setText(pkt.msg, pkt.NAID);
+	NpcBox_default.setText(DB.translate(pkt.msg), pkt.NAID);
 }
 /**
 * Display a "next" button
@@ -488897,7 +489302,7 @@ function onEntityAction(pkt) {
 */
 function onEntityTalk(pkt) {
 	let type;
-	pkt.msg = pkt.msg.replace(/\: \|\d{2}/, ": ");
+	pkt.msg = DB.translate(pkt.msg.replace(/\: \|\d{2}/, ": "));
 	if (ChatRoom_default.isOpen) {
 		ChatRoom_default.message(pkt.msg);
 		return;
@@ -488927,7 +489332,7 @@ function onEntityTalkColor(pkt) {
 		(pkt.color & 65280) >> 8,
 		(pkt.color & 0xff0000) >> 16
 	].join(",") + ")";
-	pkt.msg = pkt.msg.replace(/\: \|\d{2}/, ": ");
+	pkt.msg = DB.translate(pkt.msg.replace(/\: \|\d{2}/, ": "));
 	const entity = EntityManager.get(pkt.accountID);
 	if (entity) entity.dialog.set(pkt.msg);
 	ChatBox_default.addText(pkt.msg, ChatBox_default.TYPE.PUBLIC, ChatBox_default.FILTER.PUBLIC_CHAT, color);
@@ -488940,15 +489345,19 @@ function onEntityTalkColor(pkt) {
 function onEntityIdentity(pkt) {
 	const entity = EntityManager.get(pkt.AID);
 	if (entity) {
-		if (entity.display.name) entity.display.fakename = pkt.CName;
-		else entity.display.name = pkt.CName;
+		const cName = DB.translate(pkt.CName, { preserveOnMissing: true });
+		if (entity.display.name) entity.display.fakename = cName;
+		else {
+			entity.display.rawName = pkt.CName;
+			entity.display.name = cName;
+		}
 		if (PacketVerManager_default.value >= 20170208 && pkt.TitleID > 0) {
 			const titleText = DB.getTitleString(pkt.TitleID);
 			entity.display.title_name = titleText;
 		} else entity.display.title_name = "";
-		entity.display.party_name = pkt.PName || "";
-		entity.display.guild_name = pkt.GName || "";
-		entity.display.guild_rank = pkt.RName || "";
+		entity.display.party_name = DB.translate(pkt.PName || "", { preserveOnMissing: true });
+		entity.display.guild_name = DB.translate(pkt.GName || "", { preserveOnMissing: true });
+		entity.display.guild_rank = DB.translate(pkt.RName || "", { preserveOnMissing: true });
 		entity.display.load = entity.display.TYPE.COMPLETE;
 		if (entity.GUID) GuildEngine.requestGuildEmblem(entity.GUID, entity.GEmblemVer, (image, gif) => {
 			entity.setEntityGuildEmblem(image, gif);
@@ -490134,26 +490543,27 @@ function onEntityCreateRoom(pkt) {
 	let entity;
 	if (pkt instanceof PACKET.ZC.STORE_ENTRY) {
 		entity = EntityManager.get(pkt.makerAID);
-		if (entity) entity.room.create(pkt.storeName, pkt.makerAID, entity.room.constructor.Type.BUY_SHOP, true);
+		if (entity) entity.room.create(DB.translate(pkt.storeName), pkt.makerAID, entity.room.constructor.Type.BUY_SHOP, true);
 		return;
 	}
 	if (pkt instanceof PACKET.ZC.BUYING_STORE_ENTRY) {
 		entity = EntityManager.get(pkt.makerAID);
-		if (entity) entity.room.create(pkt.storeName, pkt.makerAID, entity.room.constructor.Type.SELL_SHOP, true);
+		if (entity) entity.room.create(DB.translate(pkt.storeName), pkt.makerAID, entity.room.constructor.Type.SELL_SHOP, true);
 		return;
 	}
 	if (pkt instanceof PACKET.ZC.ROOM_NEWENTRY) {
 		entity = EntityManager.get(pkt.AID);
 		if (entity) {
+			const roomTitle = DB.translate(pkt.title);
 			let type = entity.room.constructor.Type.PUBLIC_CHAT;
-			let title = pkt.title + " (" + pkt.curcount + "/" + pkt.maxcount + ")";
+			let title = roomTitle + " (" + pkt.curcount + "/" + pkt.maxcount + ")";
 			switch (pkt.type) {
 				case 0:
 					type = entity.room.constructor.Type.PRIVATE_CHAT;
 					break;
-				case 3: title = pkt.title;
+				case 3: title = roomTitle;
 			}
-			entity.room.title = pkt.title;
+			entity.room.title = roomTitle;
 			entity.room.limit = pkt.maxcount;
 			entity.room.count = pkt.curcount;
 			entity.room.create(title, pkt.roomID, type, true);
@@ -492969,7 +493379,7 @@ function onItemUseAnswer(pkt) {
 */
 function onShowPlayerEquip(pkt) {
 	PlayerViewEquipController.append();
-	PlayerViewEquipController.setTitleBar(pkt.characterName);
+	PlayerViewEquipController.setTitleBar(DB.translate(pkt.characterName, { preserveOnMissing: true }));
 	PlayerViewEquipController.setEquipmentData(pkt.ItemInfo);
 	PlayerViewEquipController.setChar2Render(pkt);
 }
@@ -493661,7 +494071,7 @@ function replyMail(event) {
 	const root = _root$2();
 	event.stopImmediatePropagation();
 	const senderEl = root.querySelector(".text_sender");
-	const textSender = senderEl ? senderEl.textContent : "";
+	const textSender = senderEl ? senderEl.dataset.sender || senderEl.textContent : "";
 	Mail_default.replyNewMail(textSender);
 }
 function deleteMail(event) {
@@ -493686,7 +494096,7 @@ function returnMail(event) {
 	const btnContainer = root.querySelector(".btn_return_reply_remove");
 	const mailID = btnContainer ? btnContainer.dataset.mailID : null;
 	const senderEl = root.querySelector(".text_sender");
-	const textSender = senderEl ? senderEl.textContent : "";
+	const textSender = senderEl ? senderEl.dataset.sender || senderEl.textContent : "";
 	if (mailID) Mail_default.returnMail(parseInt(mailID, 10), textSender);
 }
 /**
@@ -493798,11 +494208,15 @@ var init_ReadMail = __esmMin((() => {
 		ReadMail.remove();
 		ReadMail.append();
 		const freshRoot = _root$2();
-		const textSender = inforMail.FromName;
+		const rawSender = inforMail.FromName;
+		const textSender = DB.translate(rawSender, { preserveOnMissing: true });
 		const textTitle = inforMail.Header;
 		const textMessage = inforMail.msg === "(no message)" ? "" : inforMail.msg;
 		const senderEl = freshRoot.querySelector(".text_sender");
-		if (senderEl) senderEl.textContent = textSender;
+		if (senderEl) {
+			senderEl.dataset.sender = rawSender;
+			senderEl.textContent = textSender;
+		}
 		const titleEl = freshRoot.querySelector(".text_title");
 		if (titleEl) titleEl.textContent = textTitle;
 		const textarea = freshRoot.querySelector(".textarea_mail");
@@ -493837,6 +494251,10 @@ var init_ReadMail = __esmMin((() => {
 * PACKET.ZC.MAIL_REQ_OPEN
 */
 function mailReqOpen(inforMail) {
+	if (inforMail) {
+		inforMail.Header = DB.translate(inforMail.Header);
+		inforMail.msg = DB.translate(inforMail.msg);
+	}
 	Mail_default.parseMailrefreshinbox();
 	ReadMail_default.openEmail(inforMail);
 }
@@ -493866,6 +494284,7 @@ function openWindowsMail(pkt) {
 * @param {object} read - PACKET.ZC.MAIL_REQ_GET_LIST
 */
 function mailRefreshinbox(read) {
+	if (read && Array.isArray(read.mailList)) for (let i = 0; i < read.mailList.length; ++i) read.mailList[i].HEADER = DB.translate(read.mailList[i].HEADER);
 	Mail_default.mailList(read);
 }
 /**
@@ -493899,7 +494318,7 @@ function mailNew(result) {
 	const newMail = {
 		DeleteTime: (/* @__PURE__ */ new Date()).getTime() / 1e3,
 		FromName: result.FromName,
-		HEADER: result.Header,
+		HEADER: DB.translate(result.Header),
 		MailID: result.MailID,
 		isOpen: 0
 	};
@@ -494080,16 +494499,19 @@ function getShouldOpenWhisperBox(nickname) {
 * @param {object} pkt - PACKET.ZC.WHISPER
 */
 function onPrivateMessage(pkt) {
-	const prefix = FriendEngine.isFriend(pkt.sender) ? DB.getMessage(102) : "From";
-	const msg = pkt.msg.replace(/\|\d{2}/, "");
-	if (getShouldOpenWhisperBox(pkt.sender)) {
-		WhisperBox.addText(pkt.sender, pkt.sender + " : " + msg, "#b5deef");
-		ChatBox_default.saveNickName(pkt.sender);
+	const rawSender = pkt.sender;
+	const displaySender = DB.translate(rawSender, { preserveOnMissing: true });
+	const prefix = FriendEngine.isFriend(rawSender) ? DB.getMessage(102) : "From";
+	const msg = DB.translate(pkt.msg.replace(/\|\d{2}/, ""));
+	if (getShouldOpenWhisperBox(rawSender)) {
+		WhisperBox.addText(rawSender, displaySender + " : " + msg, "#b5deef");
+		ChatBox_default.saveNickName(rawSender);
 		return;
 	}
-	const sender = ChatBox_default.escapeHTML(pkt.sender);
-	ChatBox_default.addText(`[ ${ChatBox_default.escapeHTML(prefix)} <span class="nickname-link" data-nickname="${sender}" style="cursor:pointer; text-decoration:underline;">${sender}</span> ] : ${ChatBox_default.messageToHTML(msg)}`, ChatBox_default.TYPE.PRIVATE, ChatBox_default.FILTER.WHISPER, null, true);
-	ChatBox_default.saveNickName(pkt.sender);
+	const rawAttr = ChatBox_default.escapeHTML(rawSender);
+	const sender = ChatBox_default.escapeHTML(displaySender);
+	ChatBox_default.addText(`[ ${ChatBox_default.escapeHTML(prefix)} <span class="nickname-link" data-nickname="${rawAttr}" style="cursor:pointer; text-decoration:underline;">${sender}</span> ] : ${ChatBox_default.messageToHTML(msg)}`, ChatBox_default.TYPE.PRIVATE, ChatBox_default.FILTER.WHISPER, null, true);
+	ChatBox_default.saveNickName(rawSender);
 }
 /**
 * Received data from a sent private message
@@ -494099,16 +494521,18 @@ function onPrivateMessage(pkt) {
 function onPrivateMessageSent(pkt) {
 	const user = ChatBox_default.PrivateMessageStorage.nick;
 	const msg = ChatBox_default.PrivateMessageStorage.msg;
+	const displayUser = DB.translate(user || "", { preserveOnMissing: true });
 	if (pkt.result === 0) {
 		if (user && msg) {
 			if (getShouldOpenWhisperBox(user)) WhisperBox.addText(user, SessionStorage_default.Entity.display.name + " : " + msg, "#ffff00");
 			else {
-				const name = ChatBox_default.escapeHTML(user);
-				ChatBox_default.addText(`[ To <span class="nickname-link" data-nickname="${name}" style="cursor:pointer; text-decoration:underline;">${name}</span> ] : ${ChatBox_default.messageToHTML(msg)}`, ChatBox_default.TYPE.PRIVATE, ChatBox_default.FILTER.WHISPER, null, true);
+				const rawAttr = ChatBox_default.escapeHTML(user);
+				const name = ChatBox_default.escapeHTML(displayUser);
+				ChatBox_default.addText(`[ To <span class="nickname-link" data-nickname="${rawAttr}" style="cursor:pointer; text-decoration:underline;">${name}</span> ] : ${ChatBox_default.messageToHTML(msg)}`, ChatBox_default.TYPE.PRIVATE, ChatBox_default.FILTER.WHISPER, null, true);
 			}
 		}
 	} else {
-		const errorMsg = "(" + user + ") : " + DB.getMessage(147 + pkt.result);
+		const errorMsg = "(" + displayUser + ") : " + DB.getMessage(147 + pkt.result);
 		ChatBox_default.addText(errorMsg, ChatBox_default.TYPE.PRIVATE, ChatBox_default.FILTER.WHISPER);
 	}
 	ChatBox_default.PrivateMessageStorage.nick = "";
@@ -494123,7 +494547,7 @@ function onWhisperSettingResult(pkt) {
 	const name = ChatBox_default.PrivateMessageStorage.blockNicks.shift() || "";
 	if (pkt.type > 1 || pkt.result > 2 || pkt.type === 0 && pkt.result === 0) return;
 	const msg = DB.getMessage(193 + pkt.type * 3 + pkt.result);
-	ChatBox_default.addText(`${name}${msg}`, ChatBox_default.TYPE.PRIVATE, ChatBox_default.FILTER.WHISPER);
+	ChatBox_default.addText(`${DB.translate(name, { preserveOnMissing: true })}${msg}`, ChatBox_default.TYPE.PRIVATE, ChatBox_default.FILTER.WHISPER);
 }
 /**
 * Result of a /exall or /inall request
@@ -494143,7 +494567,7 @@ function onWhisperList(pkt) {
 	const list = pkt.wisperList;
 	const count = list.length;
 	ChatBox_default.addText(DB.getMessage(count ? 63 : 62), ChatBox_default.TYPE.BLUE, ChatBox_default.FILTER.WHISPER);
-	for (let i = 0; i < count; ++i) ChatBox_default.addText(list[i].name, ChatBox_default.TYPE.BLUE, ChatBox_default.FILTER.WHISPER);
+	for (let i = 0; i < count; ++i) ChatBox_default.addText(DB.translate(list[i].name, { preserveOnMissing: true }), ChatBox_default.TYPE.BLUE, ChatBox_default.FILTER.WHISPER);
 }
 /**
 * Initialize
@@ -494233,7 +494657,7 @@ function onItemListSet(pkt) {
 		case 1:
 		case 2:
 		case 3:
-			InvTypeName = pkt.name;
+			InvTypeName = DB.translate(pkt.name);
 			break;
 		default: throw new Error("[PACKET.ZC.SPLIT_SEND_ITEMLIST_SET] - Unknown invType '" + pkt.invType + "'.");
 	}
@@ -494277,6 +494701,7 @@ function StorageEngine() {
 }
 var itemBuffer, InvTypeName;
 var init_Storage = __esmMin((() => {
+	init_DBManager();
 	init_NetworkManager();
 	init_PacketVerManager();
 	init_PacketStructure();
@@ -495725,7 +496150,7 @@ function onTaekwonMission(pkt) {
 	let message = DB.getMessage(927);
 	const percent = Math.floor(pkt.star / total * 100);
 	const color = "#F8F8FF";
-	message = message.replace("%s", pkt.monsterName);
+	message = message.replace("%s", DB.translateTokenOrText(pkt.monsterName));
 	message = message.replace("%d%", percent);
 	ChatBox_default.addText(message, ChatBox_default.TYPE.ANNOUNCE, ChatBox_default.FILTER.PUBLIC_LOG, color);
 	Announce_default.append();
@@ -495987,8 +496412,8 @@ function onCreateRoomResult(pkt) {
 			ChatRoom_default.limit = ChatRoomCreate_default.limit;
 			ChatRoom_default.type = ChatRoomCreate_default.type;
 			ChatRoom_default.count = 1;
-			ChatRoom_default.members = [SessionStorage_default.Entity.display.name];
-			ChatRoom_default.owner = SessionStorage_default.Entity.display.name;
+			ChatRoom_default.members = [SessionStorage_default.Entity.display.rawName || SessionStorage_default.Entity.display.name];
+			ChatRoom_default.owner = SessionStorage_default.Entity.display.rawName || SessionStorage_default.Entity.display.name;
 			ChatRoom_default.append();
 			ChatBox_default.addText(DB.getMessage(64), ChatBox_default.TYPE.BLUE, ChatBox_default.FILTER.PUBLIC_LOG);
 			break;
@@ -496041,10 +496466,12 @@ function onEnterRoomResult(pkt) {
 * @param {object} pkt - PACKET_ZC_MEMBER_NEWENTRY
 */
 function onMemberJoin(pkt) {
+	const rawName = pkt.name;
+	const displayName = DB.translate(pkt.name, { preserveOnMissing: true });
 	ChatRoom_default.count = pkt.curcount;
-	ChatRoom_default.members.push(pkt.name);
+	ChatRoom_default.members.push(rawName);
 	ChatRoom_default.updateChat();
-	ChatRoom_default.message(DB.getMessage(179).replace("%s", pkt.name), "join");
+	ChatRoom_default.message(DB.getMessage(179).replace("%s", displayName), "join");
 }
 /**
 * Change room owner
@@ -496062,11 +496489,13 @@ function onRoleChange(pkt) {
 */
 function onMemberLeave(pkt) {
 	if (!ChatRoom_default.isOpen) return;
+	const rawName = pkt.name;
+	const displayName = DB.translate(pkt.name, { preserveOnMissing: true });
 	ChatRoom_default.count = pkt.curcount;
-	ChatRoom_default.removeMember(pkt.name);
+	ChatRoom_default.removeMember(rawName);
 	ChatRoom_default.updateChat();
-	if (pkt.type === 0) ChatRoom_default.message(DB.getMessage(180).replace("%s", pkt.name), "leave");
-	else ChatRoom_default.message(DB.getMessage(181).replace("%s", pkt.name), "leave");
+	if (pkt.type === 0) ChatRoom_default.message(DB.getMessage(180).replace("%s", displayName), "leave");
+	else ChatRoom_default.message(DB.getMessage(181).replace("%s", displayName), "leave");
 }
 /**
 * Change chat room properties
@@ -496087,8 +496516,9 @@ function onRoomEnter(pkt) {
 	const count = pkt.memberList.length;
 	ChatRoom_default.members = new Array(count);
 	for (let i = 0; i < count; ++i) {
-		if (pkt.memberList[i].role === 0) ChatRoom_default.owner = pkt.memberList[i].name;
-		ChatRoom_default.members[i] = pkt.memberList[i].name;
+		const name = pkt.memberList[i].name;
+		if (pkt.memberList[i].role === 0) ChatRoom_default.owner = name;
+		ChatRoom_default.members[i] = name;
 	}
 	EntityManager.forEach((entity) => {
 		if (entity.room.id === pkt.roomID) {
@@ -496192,6 +496622,7 @@ var init_ChatRoom = __esmMin((() => {
 * @param {THomunPacket} pkt - PACKET.ZC.PROPERTY_HOMUN
 */
 function onHomunInformation(pkt) {
+	pkt.szName = DB.translate(pkt.szName, { preserveOnMissing: true });
 	if (typeof pkt.aspd === "number" && pkt.aspd >= 0) _homunAmotion = pkt.aspd;
 	if (!SessionStorage_default.homunId) return;
 	const entity = EntityManager.get(SessionStorage_default.homunId);
@@ -496450,6 +496881,7 @@ var init_Homun = __esmMin((() => {
 * @param {object} pkt - PACKET.ZC.MER_INIT
 */
 function onMercenaryInit(pkt) {
+	pkt.name = DB.translate(pkt.name, { preserveOnMissing: true });
 	SessionStorage_default.mercId = pkt.AID;
 	_lastMercAttackTime = 0;
 	if (typeof pkt.aspd === "number" && pkt.aspd >= 0) _mercAmotion = pkt.aspd;
@@ -496480,6 +496912,7 @@ function onMercenaryInit(pkt) {
 * @param {object} pkt - PACKET.ZC.MER_PROPERTY
 */
 function onMercenaryProperty(pkt) {
+	pkt.name = DB.translate(pkt.name, { preserveOnMissing: true });
 	if (typeof pkt.aspd === "number" && pkt.aspd >= 0) _mercAmotion = pkt.aspd;
 	const entity = EntityManager.get(SessionStorage_default.mercId);
 	if (entity) {
@@ -496992,7 +497425,7 @@ function refresh$3() {
 */
 function onSubscriptionInfo(pkt) {
 	const info = MemorialDungeon_default.info;
-	info.name = pkt.MemorialDungeonName;
+	info.name = DB.translateTokenOrText(pkt.MemorialDungeonName);
 	info.queue = pkt.PriorityOrderNum;
 	info.state = MEMORIAL_STATE.WAITING;
 	refresh$3();
@@ -497023,7 +497456,7 @@ function onSubscriptionNotify(pkt) {
 */
 function onInfo(pkt) {
 	const info = MemorialDungeon_default.info;
-	info.name = pkt.MemorialDungeonName;
+	info.name = DB.translateTokenOrText(pkt.MemorialDungeonName);
 	info.destroyTime = pkt.DestroyDate;
 	info.enterLimitTime = pkt.EnterTimeOutDate;
 	const previous = info.state;
@@ -501461,7 +501894,11 @@ function onResults(pkt) {
 	}
 	state.hasNext = !!pkt.IsNexPage;
 	state.count = pkt.RemainedSearchCnt;
-	state.results.push(...pkt.SSI_List);
+	const list = (pkt.SSI_List || []).map((entry) => ({
+		...entry,
+		StoreName: DB.translate(entry.StoreName)
+	}));
+	state.results.push(...list);
 	SearchStoreInfo_default.refresh(1, SSI_REFRESH.RESULTS);
 }
 /**
@@ -501514,6 +501951,7 @@ function init$4() {
 }
 var SearchStore_default;
 var init_SearchStore = __esmMin((() => {
+	init_DBManager();
 	init_NetworkManager();
 	init_PacketStructure();
 	init_EntityManager();
@@ -501554,8 +501992,9 @@ function onTradeRequest(pkt) {
 			Network.sendPacket(_pkt);
 		};
 	}
-	let text = `(${pkt.name}) ${DB.getMessage(93)}`;
-	Trade_default.title = pkt.name;
+	const name = DB.translate(pkt.name, { preserveOnMissing: true });
+	let text = `(${name}) ${DB.getMessage(93)}`;
+	Trade_default.title = name;
 	if ("level" in pkt && "GID" in pkt) text += `\nPN: ${tradeGIDEncoding(pkt.GID)}\xa0\xa0\xa0\xa0\xa0Lv.${pkt.level}`;
 	UIManager.showPromptBox(text, "ok", "cancel", answer(3), answer(4));
 }
@@ -504027,7 +504466,7 @@ function onAllQuestList(pkt) {
 				lvlMax: hunt.lvlMax || null,
 				huntCount: hunt.huntCount || 0,
 				maxCount: hunt.maxCount || 0,
-				mobName: hunt.mobName || ""
+				mobName: DB.translateTokenOrText(hunt.mobName || "")
 			};
 			const ID = hunt.huntID ? hunt.huntID : hunt.mobGID;
 			local_quest.hunt_list[ID] = local_hunt;
@@ -504073,7 +504512,7 @@ function onAddQuest(pkt) {
 			lvlMax: hunt.lvlMax || null,
 			huntCount: hunt.huntCount || 0,
 			maxCount: hunt.maxCount || 0,
-			mobName: hunt.mobName || ""
+			mobName: DB.translateTokenOrText(hunt.mobName || "")
 		};
 		const ID = hunt.huntID ? hunt.huntID : hunt.mobGID;
 		quest.hunt_list[ID] = local_hunt;
@@ -504088,6 +504527,7 @@ function onAddQuest(pkt) {
 function onUpdateMissionHunt(pkt) {
 	for (let i = 0; i < pkt.questCount; i++) {
 		const local_hunt = pkt.hunt[i];
+		if (local_hunt.mobName) local_hunt.mobName = DB.translateTokenOrText(local_hunt.mobName);
 		const ID = local_hunt.huntID ? local_hunt.huntID : local_hunt.mobGID;
 		if (local_hunt.questID !== void 0) {
 			if (Controller$3.questExists(local_hunt.questID)) Controller$3.updateMissionHunt(local_hunt, local_hunt.questID, ID);
@@ -504121,7 +504561,7 @@ function onUpdateMissionHunt(pkt) {
 					lvlMax: local_hunt.lvlMax || null,
 					huntCount: local_hunt.huntCount || 0,
 					maxCount: local_hunt.maxCount || 0,
-					mobName: local_hunt.mobName || ""
+					mobName: DB.translateTokenOrText(local_hunt.mobName || "")
 				};
 				Controller$3.addQuest(local_quest, local_quest.questID);
 			}
@@ -504293,7 +504733,7 @@ var init_ReadRodex = __esmMin((() => {
 		ReadRodex.openType = mail.openType;
 		ReadRodex.SenderName = mail.SenderName;
 		const nameEl = root.querySelector(".name");
-		if (nameEl) nameEl.textContent = mail.SenderName;
+		if (nameEl) nameEl.textContent = DB.translate(mail.SenderName, { preserveOnMissing: true });
 		const titleEl = root.querySelector(".title-text");
 		if (titleEl) titleEl.textContent = mail.title;
 		const contentEl = root.querySelector(".content-text");
@@ -504362,6 +504802,7 @@ function rodexIcon(pkt) {
 * @param {object} pkt - PACKET.ZC.ACK_RODEX_LIST
 */
 function rodexList(pkt) {
+	if (pkt && Array.isArray(pkt.MailList)) for (let i = 0; i < pkt.MailList.length; ++i) pkt.MailList[i].title = DB.translate(pkt.MailList[i].title);
 	Rodex_default.initData(pkt);
 }
 /**
@@ -504378,6 +504819,7 @@ function rodexGetListFailed(pkt) {
 * @param {object} pkt - PACKET.ZC.ACK_READ_RODEX
 */
 function rodexRead(pkt) {
+	pkt.Textcontent = DB.translate(pkt.Textcontent);
 	const mail = Rodex_default.getMailByID(pkt.MailID);
 	ReadRodex_default.append();
 	ReadRodex_default.initData(pkt, mail);
@@ -505333,7 +505775,7 @@ function onLife(pkt) {
 * @param {object} pkt
 */
 function onChat(pkt) {
-	const text = pkt.msg.replace(/\0+$/, "");
+	const text = DB.translate(pkt.msg.replace(/\0+$/, ""));
 	if (!text.length) return;
 	ChatBox_default.addText(text, ChatBox_default.TYPE.PUBLIC, ChatBox_default.FILTER.BATTLEFIELD, CHAT_COLOR);
 	const entity = EntityManager.get(pkt.accountID);
@@ -505346,7 +505788,7 @@ function onChat(pkt) {
 */
 function sendChat(text) {
 	const pkt = new PACKET.CZ.BATTLEFIELD_CHAT();
-	pkt.msg = SessionStorage_default.Entity.display.name + " : " + text;
+	pkt.msg = (SessionStorage_default.Entity.display.rawName || SessionStorage_default.Entity.display.name) + " : " + text;
 	Network.sendPacket(pkt);
 }
 /**
@@ -505376,6 +505818,7 @@ function init$3() {
 }
 var CHAT_COLOR, Battleground_default;
 var init_Battleground = __esmMin((() => {
+	init_DBManager();
 	init_SessionStorage();
 	init_NetworkManager();
 	init_PacketStructure();
@@ -505440,13 +505883,13 @@ function onAckClanLeave(pkt) {
 */
 function onClanInfo(pkt) {
 	clan.clanId = pkt.clanId;
-	clan.name = pkt.name;
-	clan.master = pkt.master;
-	clan.territory = pkt.territory;
+	clan.name = DB.translate(pkt.name, { preserveOnMissing: true });
+	clan.master = DB.translate(pkt.master, { preserveOnMissing: true });
+	clan.territory = DB.translate(pkt.territory, { preserveOnMissing: true });
 	clan.allyCount = pkt.allyCount;
 	clan.antagonistCount = pkt.antagonistCount;
-	clan.allyList = pkt.allyList;
-	clan.antagonistList = pkt.antagonistList;
+	clan.allyList = (pkt.allyList || []).map((name) => DB.translate(name, { preserveOnMissing: true }));
+	clan.antagonistList = (pkt.antagonistList || []).map((name) => DB.translate(name, { preserveOnMissing: true }));
 	clan.level = 1;
 	Clan_default.append();
 	Clan_default.setData(clan);
@@ -505461,7 +505904,9 @@ function onClanInfo(pkt) {
 * @param {object} pkt - PACKET.ZC.NOTIFY_CLAN_CHAT
 */
 function onNotifyClanChat(pkt) {
-	const clan_message = pkt.memberName && pkt.memberName?.length > 0 ? pkt.memberName + ": " + pkt.message : pkt.message;
+	const memberName = DB.translate(pkt.memberName, { preserveOnMissing: true });
+	const message = DB.translate(pkt.message);
+	const clan_message = memberName && memberName?.length > 0 ? memberName + ": " + message : message;
 	ChatBox_default.addText(clan_message, ChatBox_default.TYPE.CLAN, ChatBox_default.FILTER.CLAN);
 }
 /**
@@ -505475,6 +505920,7 @@ function MainEngine$2() {
 }
 var clan, RELATIONSHIP;
 var init_Clan = __esmMin((() => {
+	init_DBManager();
 	init_NetworkManager();
 	init_PacketStructure();
 	init_ChatBox();
@@ -505729,7 +506175,7 @@ function setApplied(name) {
 	if (_lookup && _lookup.name === name) return _lookup.promise;
 	queueState.applied = {
 		name,
-		displayName: name,
+		displayName: DB.translateTokenOrText(name),
 		alliance: 0,
 		enemy: 0
 	};
@@ -505779,11 +506225,11 @@ function onStatus(pkt) {
 	setApplied(pkt.name).then((applied) => {
 		if (queueState.queueName !== pkt.name) return;
 		queueState.standby = {
-			name: pkt.name,
+			name: applied.displayName,
 			waiting: applied.alliance + applied.enemy,
 			ranking: pkt.ranking
 		};
-		EntryQueueStandby_default.setInfo(pkt.name, applied.alliance + applied.enemy, pkt.ranking);
+		EntryQueueStandby_default.setInfo(applied.displayName, applied.alliance + applied.enemy, pkt.ranking);
 	});
 	if (EntryQueue_default.__active) EntryQueue_default.remove();
 }
@@ -510359,12 +510805,13 @@ function onRequestTalk(user, text, target) {
 		pkt = new PACKET.CZ.REQUEST_CHAT();
 		chatLines++;
 	}
-	pkt.msg = SessionStorage_default.Entity.display.name + " : " + text;
+	const selfName = SessionStorage_default.Entity.display.rawName || SessionStorage_default.Entity.display.name;
+	pkt.msg = selfName + " : " + text;
 	Network.sendPacket(pkt);
 	if (chatLines > 7 && DB.isSuperNovice(SessionStorage_default.Entity._job)) {
 		if (Math.floor(BasicInfoController.base_exp / BasicInfoController.base_exp_next * 1e3) % 100 == 0) {
 			if (text == DB.getMessage(790)) snCounter = 1;
-			else if (snCounter == 1 && text == DB.getMessage(791) + " " + SessionStorage_default.Entity.display.name + " " + DB.getMessage(792)) snCounter = 2;
+			else if (snCounter == 1 && (text == DB.getMessage(791) + " " + SessionStorage_default.Entity.display.name + " " + DB.getMessage(792) || text == DB.getMessage(791) + " " + selfName + " " + DB.getMessage(792))) snCounter = 2;
 			else if (snCounter == 2 && text == DB.getMessage(793)) snCounter = 3;
 			else if (snCounter == 3) {
 				snCounter = 0;
@@ -512312,7 +512759,7 @@ function createCharSelect(config) {
 			play: true,
 			repeat: true
 		});
-		charinfo.querySelector(".name").textContent = info.name;
+		charinfo.querySelector(".name").textContent = DB.translate(info.name, { preserveOnMissing: true });
 		charinfo.querySelector(".job").textContent = MonsterTable_default[info.job] || "";
 		charinfo.querySelector(".lvl").textContent = info.level;
 		charinfo.querySelector(".exp").textContent = info.exp;
@@ -512484,7 +512931,7 @@ function createCharSelect(config) {
 		const charCanvases = root.querySelectorAll(".char_canvas");
 		const jobIcons = root.querySelectorAll(".job_icon");
 		for (let i = start; i < loopMax; ++i) {
-			if (charCanvases[i]) charCanvases[i].querySelector(".name").innerHTML = _slots[i] ? _slots[i].name : "";
+			if (charCanvases[i]) charCanvases[i].querySelector(".name").textContent = _slots[i] ? DB.translate(_slots[i].name, { preserveOnMissing: true }) : "";
 			if (!_slots[i]) {
 				if (jobIcons[i]) jobIcons[i].style.backgroundImage = "";
 				const slotCanvas = root.querySelector(`#slot${i}`);
@@ -521521,8 +521968,9 @@ function onConnectionAccepted(pkt) {
 	const count = _charServers.length;
 	const list = new Array(count);
 	for (i = 0; i < count; ++i) {
+		const displayName = DB.translate(_charServers[i].name, { preserveOnMissing: true });
 		list[i] = _charServers[i].property ? DB.getMessage(482) + " " : "";
-		list[i] += _charServers[i].name;
+		list[i] += displayName;
 		list[i] += _charServers[i].state ? DB.getMessage(484) : " " + DB.getMessage(483).replace("%d", _charServers[i].usercount);
 	}
 	if (count === 1 && Configs.get("skipServerList")) {
