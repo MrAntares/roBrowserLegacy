@@ -23,7 +23,6 @@ import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import Network from 'Network/NetworkManager.js';
 import PACKET from 'Network/PacketStructure.js';
 import PACKETVER from 'Network/PacketVerManager.js';
-import KEYS from 'Controls/KeyEventHandler.js';
 import * as Layout from './RouletteLayout.js';
 import htmlText from './Roulette.html?raw';
 import cssText from './Roulette.css?raw';
@@ -37,11 +36,6 @@ const REPLY_TIMEOUT_MS = 3000;
  * Create Component
  */
 const Roulette = new GUIComponent('Roulette', cssText);
-
-/**
- * Use capture phase for keydown so Escape closes Roulette before EscapeWindow toggles
- */
-Roulette.captureKeyEvents = true;
 
 /**
  * Render HTML
@@ -556,33 +550,9 @@ function hideWindow() {
 }
 
 /**
- * Handle Escape key to close the Roulette window when open
- *
- * @param {KeyboardEvent} event
+ * Close the Roulette window (when idle) and notify the server
  */
-Roulette.onKeyDown = function onKeyDown(event) {
-	if ((event.key === 'Escape' || event.which === KEYS.ESCAPE) && Roulette.isOpen()) {
-		const escape = this.manager?.components?.Escape;
-		if (escape && escape.__active && escape._host && escape._host.style.display !== 'none') {
-			return;
-		}
-		const active = document.activeElement;
-		const deepActive = active?.shadowRoot?.activeElement || active;
-		if (
-			deepActive &&
-			!this._host?.contains(active) &&
-			(deepActive.tagName === 'INPUT' ||
-				deepActive.tagName === 'TEXTAREA' ||
-				deepActive.tagName === 'SELECT' ||
-				deepActive.isContentEditable)
-		) {
-			return;
-		}
-		event.preventDefault();
-		event.stopImmediatePropagation();
-		onClickClose();
-	}
-};
+Roulette.close = onClickClose;
 
 /**
  * ZC_ACK_OPEN_ROULETTE, success
