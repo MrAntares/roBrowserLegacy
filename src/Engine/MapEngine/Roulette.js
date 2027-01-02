@@ -82,6 +82,9 @@ function onOpenRoulette(pkt) {
 	if (pkt.result === 0) {
 		Roulette.onOpen(pkt);
 	} else {
+		if (typeof Roulette.onOpenFailed === 'function') {
+			Roulette.onOpenFailed(pkt);
+		}
 		// "You cannot open Lucky Roulette window."
 		showMessage(2632, COLOR_ERROR);
 	}
@@ -205,6 +208,9 @@ function onRecvRouletteItem(pkt) {
 				break;
 			default:
 				console.error('[Roulette] Failed to receive roulette item:', pkt.result);
+		}
+		if (typeof Roulette.onItemReceiveFailed === 'function') {
+			Roulette.onItemReceiveFailed(pkt);
 		}
 	}
 }

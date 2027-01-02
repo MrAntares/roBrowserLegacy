@@ -14,6 +14,7 @@ import DB from 'DB/DBManager.js';
 import Client from 'Core/Client.js';
 import Preferences from 'Core/Preferences.js';
 import Renderer from 'Renderer/Renderer.js';
+import Session from 'Engine/SessionStorage.js';
 import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import 'UI/Elements/Elements.js';
@@ -22,9 +23,15 @@ import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import Network from 'Network/NetworkManager.js';
 import PACKET from 'Network/PacketStructure.js';
 import PACKETVER from 'Network/PacketVerManager.js';
+import KEYS from 'Controls/KeyEventHandler.js';
 import * as Layout from './RouletteLayout.js';
 import htmlText from './Roulette.html?raw';
 import cssText from './Roulette.css?raw';
+
+/**
+ * Fallback timeout (ms) to recover pending button gates if the server drops a request
+ */
+const REPLY_TIMEOUT_MS = 3000;
 
 /**
  * Create Component
@@ -56,6 +63,7 @@ const _state = {
 	step: 0, // current row
 	idx: 0, // prize column in the current row
 	hasPrize: false, // a prize is waiting to be claimed
+	hasKnownRow: false, // whether step identifies a real row for the pending prize
 	losing: false, // the prize is a blank (GENERATE_ROULETTE_LOSING)
 	spinning: false,
 	canStart: true,
@@ -63,8 +71,14 @@ const _state = {
 	silver: 0,
 	bronze: 0,
 	additionItemID: 0,
+	boardSession: null, // session key that owns cached board items
 	items: [] // { row, position, itemId, count }
 };
+
+/**
+ * @var {object|null} Last confirmed draw in this session, used when reopen returns a signed step sentinel
+ */
+let _lastResult = null;
 
 /**
  * @var {boolean} Open the window once the item list arrives
@@ -72,9 +86,44 @@ const _state = {
 let _openWhenListed = false;
 
 /**
+ * @var {boolean} Waiting for ZC_ACK_OPEN_ROULETTE only to reconcile state
+ */
+let _syncPendingState = false;
+
+/**
  * @var {number|null} pending spin step
  */
 let _spinTimer = null;
+
+/**
+ * @var {number|null} server spin cooldown timer
+ */
+let _cooldownTimer = null;
+
+/**
+ * @var {number} timestamp when the server spin cooldown finishes
+ */
+let _cooldownEnd = 0;
+
+/**
+ * @var {number|null} recovery timer when CZ_REQ_GENERATE_ROULETTE receives no reply
+ */
+let _pendingStartTimer = null;
+
+/**
+ * @var {number|null} recovery timer when CZ_RECV_ROULETTE_ITEM receives no reply
+ */
+let _pendingClaimTimer = null;
+
+/**
+ * @var {number|null} recovery timer when state-sync CZ_REQ_OPEN_ROULETTE receives no reply
+ */
+let _syncTimer = null;
+
+/**
+ * @var {boolean} claim request is currently in flight
+ */
+let _claiming = false;
 
 /**
  * @var {number|null} highlighted column of the current row, null for none
@@ -92,6 +141,73 @@ let _startHover = false;
 let _wasOpen = false;
 
 /**
+ * @returns {string} unique key for the active server/account/character session
+ */
+function getSessionKey() {
+	return `${Session.ServerName || ''}:${Session.AID || 0}:${Session.GID || 0}`;
+}
+
+/**
+ * Clear pending Start reply timer
+ */
+function clearPendingStartTimer() {
+	if (_pendingStartTimer) {
+		clearTimeout(_pendingStartTimer);
+		_pendingStartTimer = null;
+	}
+}
+
+/**
+ * Clear spin cooldown timer
+ */
+function clearCooldownTimer() {
+	if (_cooldownTimer) {
+		clearTimeout(_cooldownTimer);
+		_cooldownTimer = null;
+	}
+}
+
+/**
+ * Clear pending claim reply timer
+ */
+function clearClaimTimer() {
+	if (_pendingClaimTimer) {
+		clearTimeout(_pendingClaimTimer);
+		_pendingClaimTimer = null;
+	}
+}
+
+/**
+ * Clear pending sync timer
+ */
+function clearSyncTimer() {
+	if (_syncTimer) {
+		clearTimeout(_syncTimer);
+		_syncTimer = null;
+	}
+}
+
+/**
+ * @returns {boolean} whether Start can send a spin request right now
+ */
+function canStartNow() {
+	return _state.canStart && !_state.spinning && !_state.hasPrize && !_pendingStartTimer && Date.now() >= _cooldownEnd;
+}
+
+/**
+ * Query the server for the authoritative pending roulette state
+ */
+function requestSyncState() {
+	_syncPendingState = true;
+	clearSyncTimer();
+	_syncTimer = setTimeout(() => {
+		_syncTimer = null;
+		_syncPendingState = false;
+	}, REPLY_TIMEOUT_MS);
+	Network.sendPacket(new PACKET.CZ.REQ_OPEN_ROULETTE());
+}
+
+/**
  * Initialize UI
  */
 Roulette.init = function init() {
@@ -100,6 +216,22 @@ Roulette.init = function init() {
 	root.querySelector('.titlebar .close').addEventListener('click', onClickClose);
 	root.querySelector('.btn-start').addEventListener('click', onClickStart);
 	root.querySelector('.btn-prize').addEventListener('click', onClickPrize);
+
+	root.querySelectorAll('ui-button').forEach(btn => {
+		if (!btn.hasAttribute('tabindex')) {
+			btn.setAttribute('tabindex', '0');
+		}
+		if (!btn.hasAttribute('role')) {
+			btn.setAttribute('role', 'button');
+		}
+		btn.addEventListener('keydown', event => {
+			if (event.key === 'Enter' || event.key === ' ') {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				btn.click();
+			}
+		});
+	});
 
 	const start = root.querySelector('.btn-start');
 	start.addEventListener('mouseenter', () => {
@@ -243,6 +375,8 @@ function onClickIcon() {
 	if (Roulette.isOpen()) {
 		return;
 	}
+	clearSyncTimer();
+	_syncPendingState = false;
 	Network.sendPacket(new PACKET.CZ.REQ_OPEN_ROULETTE());
 }
 
@@ -314,7 +448,8 @@ Roulette.onRemove = function onRemove() {
 		// The server already decided; land on the prize
 		stopSpin();
 		_state.hasPrize = true;
-		_state.canStart = true;
+		_state.hasKnownRow = true;
+		_state.canStart = Date.now() >= _cooldownEnd;
 		_highlightCol = _state.idx;
 	}
 	if (_iconBtn) {
@@ -326,6 +461,53 @@ Roulette.onRemove = function onRemove() {
 		_preferences.y = parseInt(this._host.style.top, 10);
 	}
 	_preferences.save();
+};
+
+/**
+ * Clean session-scoped roulette state on character switch / disconnect / logout.
+ * Same-session map changes call onRemove/onAppend without calling clean().
+ */
+Roulette.clean = function clean() {
+	stopSpin();
+	clearPendingStartTimer();
+	clearCooldownTimer();
+	clearClaimTimer();
+	clearSyncTimer();
+
+	_cooldownEnd = 0;
+	_openWhenListed = false;
+	_syncPendingState = false;
+	_wasOpen = false;
+	_claiming = false;
+	_startHover = false;
+	_lastResult = null;
+	_highlightCol = null;
+
+	_state.serial = 0;
+	_state.step = 0;
+	_state.idx = 0;
+	_state.hasPrize = false;
+	_state.hasKnownRow = false;
+	_state.losing = false;
+	_state.spinning = false;
+	_state.canStart = true;
+	_state.gold = 0;
+	_state.silver = 0;
+	_state.bronze = 0;
+	_state.additionItemID = 0;
+	_state.boardSession = null;
+	_state.items = [];
+
+	hideTooltip();
+	if (this._host) {
+		this._host.style.display = 'none';
+	}
+	const root = this.getRoot();
+	const board = root && root.querySelector('.board');
+	if (board) {
+		board.innerHTML = '';
+	}
+	refresh();
 };
 
 /**
@@ -342,7 +524,7 @@ function showWindow() {
 	if (!Roulette.__active) {
 		Roulette.append();
 	}
-	_state.canStart = true;
+	_state.canStart = !_state.spinning && !_pendingStartTimer && Date.now() >= _cooldownEnd;
 	_startHover = false;
 	Roulette._host.style.display = '';
 	refresh();
@@ -361,32 +543,106 @@ function hideWindow() {
 }
 
 /**
+ * Handle Escape key to close the Roulette window when open
+ *
+ * @param {KeyboardEvent} event
+ */
+Roulette.onKeyDown = function onKeyDown(event) {
+	if ((event.key === 'Escape' || event.which === KEYS.ESCAPE) && Roulette.isOpen()) {
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		onClickClose();
+	}
+};
+
+/**
  * ZC_ACK_OPEN_ROULETTE, success
  *
  * @param {object} pkt
  */
 Roulette.onOpen = function onOpen(pkt) {
+	clearSyncTimer();
+	const wasSyncing = _syncPendingState;
+	_syncPendingState = false;
+
+	const sessionKey = getSessionKey();
+	if (_state.boardSession !== sessionKey || _state.serial !== pkt.serial) {
+		_state.items = [];
+		_lastResult = null;
+	}
+
 	_state.serial = pkt.serial;
-	_state.step = pkt.step;
 	_state.additionItemID = pkt.additionItemID;
 	_state.gold = pkt.goldPoint;
 	_state.silver = pkt.silverPoint;
 	_state.bronze = pkt.bronzePoint;
 
 	// idx 0xFF: no prize waiting
-	_state.hasPrize = pkt.idx !== 0xff;
-	_state.losing = false;
-	_state.idx = _state.hasPrize ? pkt.idx : 0;
-	_highlightCol = _state.hasPrize ? _state.idx : null;
+	const hasPrize = pkt.idx !== 0xff;
+	_state.hasPrize = hasPrize;
 
-	// The board is asked for once; the window opens when it arrives
+	if (!hasPrize) {
+		_state.step = pkt.step < Layout.ROWS ? pkt.step : 0;
+		_state.idx = 0;
+		_state.losing = false;
+		_state.hasKnownRow = false;
+		_lastResult = null;
+		_highlightCol = null;
+	} else if (pkt.step < Layout.ROWS) {
+		const sameDraw =
+			_lastResult &&
+			_lastResult.serial === pkt.serial &&
+			_lastResult.step === pkt.step &&
+			_lastResult.idx === pkt.idx;
+		_state.step = pkt.step;
+		_state.idx = pkt.idx;
+		_state.losing = sameDraw ? _lastResult.losing : false;
+		_state.hasKnownRow = true;
+		_highlightCol = pkt.idx;
+	} else {
+		// Signed sentinel (e.g. step = -1 => 0xFF) when stage reset to 0 after a blank draw
+		const sameDraw = _lastResult && _lastResult.serial === pkt.serial && _lastResult.idx === pkt.idx;
+		if (sameDraw) {
+			_state.step = _lastResult.step;
+			_state.idx = _lastResult.idx;
+			_state.losing = _lastResult.losing;
+			_state.hasKnownRow = true;
+			_highlightCol = _lastResult.idx;
+		} else {
+			_state.step = 0;
+			_state.idx = pkt.idx;
+			_state.losing = true;
+			_state.hasKnownRow = false;
+			_highlightCol = null;
+		}
+	}
+
+	// The board is asked for once per session; the window opens when it arrives
 	if (!_state.items.length) {
-		_openWhenListed = true;
+		if (!wasSyncing) {
+			_openWhenListed = true;
+		}
 		Network.sendPacket(new PACKET.CZ.REQ_ROULETTE_INFO());
 		return;
 	}
 
+	if (wasSyncing) {
+		if (Roulette.isOpen()) {
+			refresh();
+		}
+		return;
+	}
+
 	showWindow();
+};
+
+/**
+ * ZC_ACK_OPEN_ROULETTE, failure
+ */
+Roulette.onOpenFailed = function onOpenFailed() {
+	clearSyncTimer();
+	_syncPendingState = false;
+	_openWhenListed = false;
 };
 
 /**
@@ -395,6 +651,7 @@ Roulette.onOpen = function onOpen(pkt) {
  * @param {object} pkt
  */
 Roulette.onRouletteInfo = function onRouletteInfo(pkt) {
+	_state.boardSession = getSessionKey();
 	_state.serial = pkt.serial;
 	_state.items = pkt.items.filter(item => item.row < Layout.ROWS && item.position < Layout.rowLength(item.row));
 	renderBoard();
@@ -414,14 +671,25 @@ Roulette.onRouletteInfo = function onRouletteInfo(pkt) {
  * @param {boolean} losing - the prize is a blank
  */
 Roulette.onGenerate = function onGenerate(pkt, losing) {
-	_state.step = pkt.step;
+	clearPendingStartTimer();
+
+	const validStep = pkt.step < Layout.ROWS ? pkt.step : 0;
+	_state.step = validStep;
 	_state.idx = pkt.idx;
 	_state.additionItemID = pkt.additionItemID;
 	_state.gold = pkt.remainGold;
 	_state.silver = pkt.remainSilver;
 	_state.bronze = pkt.remainBronze;
 	_state.hasPrize = false;
+	_state.hasKnownRow = true;
 	_state.losing = losing;
+
+	_lastResult = {
+		serial: _state.serial,
+		step: validStep,
+		idx: pkt.idx,
+		losing
+	};
 
 	startSpin();
 };
@@ -430,7 +698,11 @@ Roulette.onGenerate = function onGenerate(pkt, losing) {
  * ZC_ACK_GENERATE_ROULETTE, failure: Start can be pressed again
  */
 Roulette.onGenerateFailed = function onGenerateFailed() {
-	_state.canStart = true;
+	clearPendingStartTimer();
+	if (_state.hasPrize) {
+		requestSyncState();
+	}
+	_state.canStart = Date.now() >= _cooldownEnd;
 	refresh();
 };
 
@@ -440,12 +712,25 @@ Roulette.onGenerateFailed = function onGenerateFailed() {
  * @param {object} pkt
  */
 Roulette.onItemReceived = function onItemReceived(pkt) {
+	clearClaimTimer();
+	_claiming = false;
 	_state.additionItemID = pkt.additionItemID;
 	_state.hasPrize = false;
+	_state.hasKnownRow = false;
 	_state.losing = false;
 	_state.idx = 0;
+	_lastResult = null;
 	reset();
 	refresh();
+};
+
+/**
+ * ZC_RECV_ROULETTE_ITEM, failure: reconcile pending prize state from the server
+ */
+Roulette.onItemReceiveFailed = function onItemReceiveFailed() {
+	clearClaimTimer();
+	_claiming = false;
+	requestSyncState();
 };
 
 /**
@@ -461,6 +746,7 @@ Roulette.onClosed = function onClosed() {
  */
 function reset() {
 	stopSpin();
+	clearPendingStartTimer();
 	_state.step = 0;
 	_highlightCol = null;
 }
@@ -478,13 +764,22 @@ function onClickClose() {
 }
 
 /**
- * Start: CZ_REQ_GENERATE_ROULETTE, once until the server answers
+ * Start: CZ_REQ_GENERATE_ROULETTE, once until the server answers and cooldown elapses
  */
 function onClickStart() {
-	if (!_state.canStart || _state.spinning) {
+	if (!canStartNow()) {
 		return;
 	}
 	_state.canStart = false;
+	clearPendingStartTimer();
+	_pendingStartTimer = setTimeout(() => {
+		_pendingStartTimer = null;
+		if (!_state.spinning && Date.now() >= _cooldownEnd) {
+			_state.canStart = true;
+			refresh();
+		}
+	}, REPLY_TIMEOUT_MS);
+
 	Network.sendPacket(new PACKET.CZ.REQ_GENERATE_ROULETTE());
 	updateArrows();
 }
@@ -493,9 +788,16 @@ function onClickStart() {
  * GetWinPrize: CZ_RECV_ROULETTE_ITEM while a prize is held
  */
 function onClickPrize() {
-	if (!_state.hasPrize) {
+	if (!_state.hasPrize || _claiming) {
 		return;
 	}
+	_claiming = true;
+	clearClaimTimer();
+	_pendingClaimTimer = setTimeout(() => {
+		_pendingClaimTimer = null;
+		_claiming = false;
+	}, REPLY_TIMEOUT_MS);
+
 	const pkt = new PACKET.CZ.RECV_ROULETTE_ITEM();
 	pkt.condition = 0;
 	Network.sendPacket(pkt);
@@ -507,6 +809,7 @@ function onClickPrize() {
  */
 function startSpin() {
 	stopSpin();
+	clearCooldownTimer();
 
 	_state.spinning = true;
 	_state.canStart = false;
@@ -515,6 +818,15 @@ function startSpin() {
 
 	const frames = Layout.spinFrames(_state.step, _state.idx);
 	const startTime = Date.now();
+	_cooldownEnd = startTime + Layout.SPIN_COOLDOWN_MS;
+	_cooldownTimer = setTimeout(() => {
+		_cooldownTimer = null;
+		if (!_state.spinning && !_pendingStartTimer) {
+			_state.canStart = true;
+			refresh();
+		}
+	}, Layout.SPIN_COOLDOWN_MS);
+
 	let index = 0;
 
 	const tick = () => {
@@ -543,7 +855,8 @@ function startSpin() {
 function endSpin() {
 	_state.spinning = false;
 	_state.hasPrize = true;
-	_state.canStart = true;
+	_state.hasKnownRow = true;
+	_state.canStart = !_pendingStartTimer && Date.now() >= _cooldownEnd;
 	_highlightCol = _state.idx;
 	refresh();
 }
@@ -563,7 +876,7 @@ function stopSpin() {
  * @returns {object|null} the item in the current row at the prize column
  */
 function getPrizeItem() {
-	if (!_state.hasPrize) {
+	if (!_state.hasPrize || !_state.hasKnownRow) {
 		return null;
 	}
 	return _state.items.find(item => item.row === _state.step && item.position === _state.idx) || null;
@@ -647,7 +960,7 @@ function updateHighlight() {
 	if (!highlight) {
 		return;
 	}
-	if (_highlightCol === null) {
+	if (_highlightCol === null || _state.step < 0 || _state.step >= Layout.ROWS) {
 		highlight.style.display = 'none';
 		return;
 	}
@@ -678,11 +991,15 @@ function updateArrows() {
 		}
 	};
 
-	place(current, Layout.currentArrowPosition(_state.step), _state.spinning || (_state.hasPrize && !_state.losing));
+	place(
+		current,
+		Layout.currentArrowPosition(_state.step),
+		_state.spinning || (_state.hasPrize && _state.hasKnownRow && !_state.losing)
+	);
 
-	const hovering = _startHover && _state.canStart;
-	place(next, Layout.nextArrowPosition(Layout.nextRowOffset(_state), _state.step), hovering && !_state.spinning);
-	place(nextRow, Layout.nextArrowPosition(1, _state.step), hovering && _state.hasPrize && !_state.losing);
+	const hovering = _startHover && canStartNow();
+	place(next, Layout.nextArrowPosition(Layout.nextRowOffset(_state), _state.step), hovering);
+	place(nextRow, Layout.nextArrowPosition(1, _state.step), false);
 }
 
 /**
@@ -699,7 +1016,7 @@ function refresh() {
 	root.querySelector('.point.bronze').textContent = String(_state.bronze);
 
 	// The row being played is in colour; the others are grey
-	const live = _state.hasPrize || _state.spinning;
+	const live = (_state.hasPrize && _state.hasKnownRow) || _state.spinning;
 	root.querySelectorAll('.board .cell').forEach(cell => {
 		cell.classList.toggle('grey', !(live && Number(cell.dataset.row) === _state.step));
 	});

@@ -205,6 +205,11 @@
 	display: block;
 }
 
+#Roulette ui-button:focus-visible {
+	outline: 1px solid #ffd84d;
+	outline-offset: 1px;
+}
+
 #Roulette .tooltip {
 	position: absolute;
 	display: none;

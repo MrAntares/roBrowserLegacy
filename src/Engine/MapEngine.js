@@ -986,6 +986,7 @@ function cleanGameUI() {
 	// an engine, not a UI component: it has no __loaded, so the task list below would skip it
 	EntryQueueEngine.clean();
 	AgencyJoinRequest.clean();
+	Roulette.clean();
 
 	const tasks = [
 		[BasicInfo, 'clean'],

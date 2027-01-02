@@ -45,6 +45,9 @@ export const SPIN_DELAY_GROWTH = 1.34;
 /** Full laps before the lap that stops on the prize */
 export const SPIN_FULL_LAPS = 7;
 
+/** Server cooldown (rAthena clif_parse_roulette_generate) between spins in ms */
+export const SPIN_COOLDOWN_MS = 6000;
+
 /**
  * Number of cells in a row.
  *
@@ -140,18 +143,14 @@ export function nextArrowPosition(rowOffset, step) {
 }
 
 /**
- * Rows above the current step the next spin starts on (FUN_00b63d80).
- * Holding a prize moves up one row unless it was a blank or the last
- * row; otherwise the coin used decides: bronze row 0, silver row 2,
- * gold row 4.
+ * Rows above the current step the next spin starts on.
+ * On rAthena, spins always draw from stage 0 based on the coin spent:
+ * bronze row 0, silver row 2, gold row 4.
  *
- * @param {object} state - { step, hasPrize, losing, gold, silver, bronze }
+ * @param {object} state - { gold, silver, bronze }
  * @returns {number}
  */
 export function nextRowOffset(state) {
-	if (state.hasPrize) {
-		return state.step + 1 < ROWS && !state.losing ? 1 : 0;
-	}
 	if (state.bronze > 0) {
 		return 0;
 	}
@@ -165,18 +164,17 @@ export function nextRowOffset(state) {
 }
 
 /**
- * Start is placed on the window when it is not spinning, the step is not
- * the last row, and there is either a prize to go on from or enough
- * coins (FUN_00b63c10).
+ * Start is placed on the window when it is not spinning, no unclaimed prize
+ * is waiting, the step is not the last row, and the player has enough coins.
  *
  * @param {object} state - { step, spinning, hasPrize, gold, silver, bronze }
  * @returns {boolean}
  */
 export function isStartVisible(state) {
-	if (state.spinning || state.step === ROWS - 1) {
+	if (state.spinning || state.hasPrize || state.step === ROWS - 1) {
 		return false;
 	}
-	return !!state.hasPrize || state.bronze > 0 || state.silver >= 10 || state.gold >= 10;
+	return state.bronze > 0 || state.silver >= 10 || state.gold >= 10;
 }
 
 /**
