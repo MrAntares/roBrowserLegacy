@@ -13,7 +13,13 @@
 
 import Configs from 'Core/Configs.js';
 import Client from 'Core/Client.js';
-import stringsUrl from 'DB/Translation/strings.json?url';
+
+const bundledStrings = import.meta.glob('./strings.json', {
+	query: '?url',
+	import: 'default',
+	eager: true
+});
+const defaultStringsUrl = bundledStrings['./strings.json'] || null;
 
 const TOKEN_CHAR = '\x1C';
 const PLACEHOLDER_REGEX = /\{(\d+)\}/g;
@@ -33,7 +39,7 @@ function isEnabled() {
 }
 
 function getTargetUrl(customUrl) {
-	return customUrl || Configs.get('translationFile', null) || stringsUrl;
+	return customUrl || Configs.get('translationFile', null) || defaultStringsUrl;
 }
 
 function isDebugMissing() {
@@ -350,14 +356,16 @@ class TranslationManager {
 		if (typeof menu !== 'string' || menu.length === 0) {
 			return [];
 		}
-		if (!isEnabled() || menu.indexOf(TOKEN_CHAR) === -1) {
-			return menu.split(':');
-		}
-		if (_dictionary === null) {
-			ensureAutoLoad();
+		if (menu.indexOf(TOKEN_CHAR) === -1) {
 			return menu.split(':');
 		}
 
+		const enabled = isEnabled();
+		if (enabled && _dictionary === null) {
+			ensureAutoLoad();
+		}
+
+		const translateValues = enabled && _dictionary !== null;
 		const resolvedTokens = [];
 		let masked = '';
 		let i = 0;
@@ -371,10 +379,17 @@ class TranslationManager {
 			if (nextToken > i) {
 				masked += menu.slice(i, nextToken);
 			}
-			const parsed = parseTokenAt(menu, nextToken, { missingMode: 'auto', preserveOnMissing: false }, 0);
+			const parsed = parseTokenAt(
+				menu,
+				nextToken,
+				translateValues
+					? { missingMode: 'auto', preserveOnMissing: false }
+					: { missingMode: 'auto', preserveOnMissing: true },
+				0
+			);
 			if (parsed) {
 				const idx = resolvedTokens.length;
-				resolvedTokens.push(parsed.value);
+				resolvedTokens.push(translateValues ? parsed.value : menu.slice(nextToken, parsed.end));
 				masked += `\uE000${idx}\uE001`;
 				i = parsed.end;
 			} else {
