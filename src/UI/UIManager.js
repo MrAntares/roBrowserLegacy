@@ -200,8 +200,13 @@ class UIManager {
 
 	/**
 	 * Whether a higher-priority Escape target (transient popup, skill targeting,
-	 * visible Escape menu, focused editable field outside `component`, or a
-	 * higher-stacked capture window) should handle Escape before `component`.
+	 * visible Escape menu, NPC modal, focused editable field outside `component`,
+	 * or a higher-stacked capture window) should handle Escape before `component`.
+	 *
+	 * When `component` is the Escape system menu (a bubble-phase fallback), only
+	 * modal/NPC targets that have not yet run are checked; capture-phase windows
+	 * and focused inputs with their own Escape handlers have already had a chance
+	 * to consume the event.
 	 *
 	 * @param {GUIComponent} component
 	 * @returns {boolean}
@@ -239,6 +244,13 @@ class UIManager {
 			if (closeBtn && getComputedStyle(closeBtn).display !== 'none') {
 				return true;
 			}
+		}
+
+		// Escape runs in the bubble phase as a fallback after capture-phase windows
+		// and target-phase input handlers. Any field or capture window that handles
+		// Escape has already consumed the event before reaching Escape.onKeyDown.
+		if (component === escape) {
+			return false;
 		}
 
 		const deepActive = KEYS.getDeepActiveElement();

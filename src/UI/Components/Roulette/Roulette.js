@@ -238,6 +238,9 @@ Roulette.init = function init() {
 			btn.setAttribute('role', 'button');
 		}
 		btn.addEventListener('keydown', event => {
+			if (btn.disabled) {
+				return;
+			}
 			if (event.key === 'Enter' || event.key === ' ') {
 				event.preventDefault();
 				event.stopImmediatePropagation();
@@ -735,14 +738,14 @@ Roulette.onGenerateFailed = function onGenerateFailed() {
 };
 
 /**
- * ZC_RECV_ROULETTE_ITEM, success: the prize is taken and the board resets
+ * Clear pending prize state and reset the board after a claim completes or is rejected.
  *
- * @param {object} pkt
+ * @param {number} [additionItemID=0]
  */
-Roulette.onItemReceived = function onItemReceived(pkt) {
+function clearPrizeState(additionItemID = 0) {
 	clearClaimTimer();
 	_claiming = false;
-	_state.additionItemID = pkt.additionItemID;
+	_state.additionItemID = additionItemID;
 	_state.hasPrize = false;
 	_state.hasKnownRow = false;
 	_state.losing = false;
@@ -750,16 +753,25 @@ Roulette.onItemReceived = function onItemReceived(pkt) {
 	_lastResult = null;
 	reset();
 	refresh();
+}
+
+/**
+ * ZC_RECV_ROULETTE_ITEM, success: the prize is taken and the board resets
+ *
+ * @param {object} pkt
+ */
+Roulette.onItemReceived = function onItemReceived(pkt) {
+	clearPrizeState(pkt.additionItemID);
 };
 
 /**
- * ZC_RECV_ROULETTE_ITEM, failure: reconcile pending prize state from the server
+ * ZC_RECV_ROULETTE_ITEM, failure: rAthena clears the pending prize on claim
+ * rejection (including overweight / overcount), so clear it locally too.
+ *
+ * @param {object} [pkt]
  */
-Roulette.onItemReceiveFailed = function onItemReceiveFailed() {
-	clearClaimTimer();
-	_claiming = false;
-	refresh();
-	requestSyncState();
+Roulette.onItemReceiveFailed = function onItemReceiveFailed(pkt) {
+	clearPrizeState(pkt ? pkt.additionItemID : 0);
 };
 
 /**
@@ -1064,12 +1076,18 @@ function refresh() {
 	bonusSlot.classList.toggle('visible', !!bonus);
 
 	const btnStart = root.querySelector('.btn-start');
+	const startDisabled = !canStartNow();
 	btnStart.classList.toggle('visible', Layout.isStartVisible(_state));
-	btnStart.disabled = !canStartNow();
+	btnStart.disabled = startDisabled;
+	btnStart.setAttribute('aria-disabled', String(startDisabled));
+	btnStart.tabIndex = startDisabled ? -1 : 0;
 
 	const btnPrize = root.querySelector('.btn-prize');
+	const prizeDisabled = !canClaimNow();
 	btnPrize.classList.toggle('visible', Layout.isPrizeButtonVisible(_state));
-	btnPrize.disabled = !canClaimNow();
+	btnPrize.disabled = prizeDisabled;
+	btnPrize.setAttribute('aria-disabled', String(prizeDisabled));
+	btnPrize.tabIndex = prizeDisabled ? -1 : 0;
 
 	updateHighlight();
 	updateArrows();
