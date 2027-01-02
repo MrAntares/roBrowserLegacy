@@ -23,6 +23,7 @@ import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import Network from 'Network/NetworkManager.js';
 import PACKET from 'Network/PacketStructure.js';
 import PACKETVER from 'Network/PacketVerManager.js';
+import KEYS from 'Controls/KeyEventHandler.js';
 import * as Layout from './RouletteLayout.js';
 import htmlText from './Roulette.html?raw';
 import cssText from './Roulette.css?raw';
@@ -36,6 +37,11 @@ const REPLY_TIMEOUT_MS = 3000;
  * Create Component
  */
 const Roulette = new GUIComponent('Roulette', cssText);
+
+/**
+ * Use capture phase for keydown so Escape closes Roulette before Navigation and EscapeWindow
+ */
+Roulette.captureKeyEvents = true;
 
 /**
  * Render HTML
@@ -550,9 +556,49 @@ function hideWindow() {
 }
 
 /**
- * Close the Roulette window (when idle) and notify the server
+ * Handle Escape key to close the Roulette window when open without overriding
+ * higher-priority flows (skill targeting, visible Escape menu, editable inputs, or a
+ * higher-stacked Navigation window).
+ *
+ * @param {KeyboardEvent} event
  */
-Roulette.close = onClickClose;
+Roulette.onKeyDown = function onKeyDown(event) {
+	if ((event.key === 'Escape' || event.which === KEYS.ESCAPE) && Roulette.isOpen()) {
+		const components = this.manager?.components;
+		const sts = components?.SkillTargetSelection;
+		if (sts && sts.__active && sts._host && sts._host.style.display !== 'none') {
+			return;
+		}
+		const escape = components?.Escape;
+		if (escape && escape.__active && escape._host && escape._host.style.display !== 'none') {
+			return;
+		}
+		const nav = components?.Navigation;
+		if (
+			nav &&
+			nav.__active &&
+			nav._host &&
+			getComputedStyle(nav._host).display !== 'none' &&
+			parseInt(nav._host.style.zIndex || 0, 10) > parseInt(this._host?.style.zIndex || 0, 10)
+		) {
+			return;
+		}
+		const deepActive = KEYS.getDeepActiveElement();
+		if (
+			deepActive &&
+			!this._host?.contains(document.activeElement) &&
+			(deepActive.tagName === 'INPUT' ||
+				deepActive.tagName === 'TEXTAREA' ||
+				deepActive.tagName === 'SELECT' ||
+				deepActive.isContentEditable)
+		) {
+			return;
+		}
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		onClickClose();
+	}
+};
 
 /**
  * ZC_ACK_OPEN_ROULETTE, success

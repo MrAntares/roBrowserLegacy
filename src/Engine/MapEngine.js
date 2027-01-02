@@ -869,8 +869,8 @@ function onMapChange(pkt) {
 		SkillListMH.mercenary.append();
 		MobileUI.append();
 		JoystickUI.append();
-		Navigation.append();
 		Roulette.append();
+		Navigation.append();
 		showCameraInfo();
 		// the tracing window comes back on each map while something is followed
 		if (Configs.get('enableAchievements') && PACKETVER.value >= 20150513 && hasTracked()) {

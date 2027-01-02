@@ -109,13 +109,6 @@ Escape.onKeyDown = function onKeyDown(event) {
 			// the client's question is modal (the client's confirm box): Escape answers it no, the menu stays
 			closeSavePointPrompt();
 		} else if (this._host.style.display === 'none') {
-			const roulette = this.manager?.components?.Roulette;
-			if (roulette && typeof roulette.isOpen === 'function' && roulette.isOpen()) {
-				roulette.close();
-				event.preventDefault();
-				event.stopImmediatePropagation();
-				return;
-			}
 			this._host.style.display = '';
 			this.focus();
 		} else {
