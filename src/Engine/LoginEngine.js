@@ -572,8 +572,9 @@ function onConnectionAccepted(pkt) {
 	const count = _charServers.length;
 	const list = new Array(count);
 	for (i = 0; i < count; ++i) {
+		const displayName = DB.translate(_charServers[i].name, { preserveOnMissing: true });
 		list[i] = _charServers[i].property ? DB.getMessage(482) + ' ' : '';
-		list[i] += _charServers[i].name;
+		list[i] += displayName;
 		list[i] += _charServers[i].state
 			? DB.getMessage(484)
 			: ' ' + DB.getMessage(483).replace('%d', _charServers[i].usercount);

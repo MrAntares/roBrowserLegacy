@@ -66,7 +66,7 @@ const ITEM_TAG = /^\^nItemID\^(\d+)/;
  * (MSI_REF_UNEQUIP) is left out. The answer for a line is its place among the
  * lines shown, from 1.
  *
- * @param {string} text
+ * @param {string|Array<string>} text
  * @param {object} [options]
  * @param {function(number): string} [options.itemName] - item id to its name
  * @param {string} [options.unequip] - MSI_REF_UNEQUIP's text
@@ -74,7 +74,8 @@ const ITEM_TAG = /^\^nItemID\^(\d+)/;
  */
 export function menuLines(text, { itemName = null, unequip = null } = {}) {
 	const lines = [];
-	for (const entry of String(text ?? '').split(':')) {
+	const entries = Array.isArray(text) ? text : String(text ?? '').split(':');
+	for (const entry of entries) {
 		if (!entry.length || (unequip && entry === unequip)) {
 			continue;
 		}

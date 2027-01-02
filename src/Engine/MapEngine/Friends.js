@@ -103,7 +103,7 @@ class FriendEngine {
 		const count = _friends.length;
 
 		for (let i = 0; i < count; ++i) {
-			if (name === _friends[i].Name) {
+			if (name === _friends[i].Name || name === DB.translate(_friends[i].Name, { preserveOnMissing: true })) {
 				return true;
 			}
 		}
@@ -170,7 +170,7 @@ function onFriendRequest(pkt) {
 
 	UIManager.showPromptBox(
 		// (%s) wishes to be friends with you. Would you like to accept?
-		DB.getMessage(818).replace('%s', pkt.Name),
+		DB.getMessage(818).replace('%s', DB.translate(pkt.Name, { preserveOnMissing: true })),
 		'ok',
 		'cancel',
 		answer(1),
@@ -185,10 +185,11 @@ function onFriendRequest(pkt) {
  */
 function onFriendAdded(pkt) {
 	let idx;
+	const friendName = DB.translate(pkt.Name, { preserveOnMissing: true });
 
 	switch (pkt.Result) {
 		case 0: // "You have become friends with (%s)."
-			ChatBox.addText(DB.getMessage(821).replace('%s', pkt.Name), ChatBox.TYPE.BLUE, ChatBox.FILTER.PUBLIC_LOG);
+			ChatBox.addText(DB.getMessage(821).replace('%s', friendName), ChatBox.TYPE.BLUE, ChatBox.FILTER.PUBLIC_LOG);
 
 			idx = getFriendIndex(pkt.AID, pkt.GID);
 
@@ -207,7 +208,11 @@ function onFriendAdded(pkt) {
 			break;
 
 		case 1: // "(%s) does not want to be friends with you."
-			ChatBox.addText(DB.getMessage(822).replace('%s', pkt.Name), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
+			ChatBox.addText(
+				DB.getMessage(822).replace('%s', friendName),
+				ChatBox.TYPE.ERROR,
+				ChatBox.FILTER.PUBLIC_LOG
+			);
 			break;
 
 		case 2: // "Your Friend List is full."
@@ -215,7 +220,11 @@ function onFriendAdded(pkt) {
 			break;
 
 		case 3: // "(%s)'s Friend List is full."
-			ChatBox.addText(DB.getMessage(820).replace('%s', pkt.Name), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
+			ChatBox.addText(
+				DB.getMessage(820).replace('%s', friendName),
+				ChatBox.TYPE.ERROR,
+				ChatBox.FILTER.PUBLIC_LOG
+			);
 			break;
 	}
 }

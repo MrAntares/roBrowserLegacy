@@ -1575,8 +1575,9 @@ function onBroadcastRefineResult(pkt) {
 				break;
 		}
 
+		const charName = DB.translate(pkt.charName, { preserveOnMissing: true });
 		const message = DB.getMessage(messageID)
-			.replace('%s', pkt.charName)
+			.replace('%s', charName)
 			.replace('%d', pkt.refineLevel)
 			.replace('%s', itemName);
 		ChatBox.addText(message, ChatBox.TYPE.ANNOUNCE, ChatBox.FILTER.PUBLIC_CHAT, '#FFB563');

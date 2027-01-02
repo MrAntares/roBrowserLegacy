@@ -309,7 +309,7 @@ Equipment.onCheckPlayerEquipment = function onCheckPlayerEquipment(AID) {
  */
 function onShowPlayerEquip(pkt) {
 	PlayerViewEquip.append();
-	PlayerViewEquip.setTitleBar(pkt.characterName);
+	PlayerViewEquip.setTitleBar(DB.translate(pkt.characterName, { preserveOnMissing: true }));
 	PlayerViewEquip.setEquipmentData(pkt.ItemInfo);
 	PlayerViewEquip.setChar2Render(pkt);
 }

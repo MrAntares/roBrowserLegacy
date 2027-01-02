@@ -1269,7 +1269,7 @@ export function createCharSelect(config) {
 			});
 		}
 
-		charinfo.querySelector('.name').textContent = info.name;
+		charinfo.querySelector('.name').textContent = DB.translate(info.name, { preserveOnMissing: true });
 		charinfo.querySelector('.job').textContent = MonsterTable[info.job] || '';
 		charinfo.querySelector('.lvl').textContent = info.level;
 		charinfo.querySelector('.exp').textContent = info.exp;
@@ -1499,7 +1499,9 @@ export function createCharSelect(config) {
 
 		for (let i = start; i < loopMax; ++i) {
 			if (charCanvases[i]) {
-				charCanvases[i].querySelector('.name').innerHTML = _slots[i] ? _slots[i].name : '';
+				charCanvases[i].querySelector('.name').textContent = _slots[i]
+					? DB.translate(_slots[i].name, { preserveOnMissing: true })
+					: '';
 			}
 			if (!_slots[i]) {
 				if (jobIcons[i]) {

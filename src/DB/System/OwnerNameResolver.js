@@ -6,8 +6,9 @@ export const ownerNameState = { CNameTable: {}, UpdateOwnerName: {}, _nameCallba
 
 export function createOwnerNameResolver(DB) {
 	function onUpdateOwnerName(pkt) {
-		DB.CNameTable[pkt.GID] = pkt.CName;
-		DB._resolveNameCallbacks(pkt.GID, pkt.CName);
+		const name = DB.translate(pkt.CName, { preserveOnMissing: true });
+		DB.CNameTable[pkt.GID] = name;
+		DB._resolveNameCallbacks(pkt.GID, name);
 		DB.UpdateOwnerName[pkt.GID] = pkt;
 	}
 	class OwnerNameResolver {

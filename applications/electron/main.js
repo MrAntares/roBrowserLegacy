@@ -170,6 +170,20 @@ app.whenReady().then(() => {
 
 			const ext = path.extname(filePath).toLowerCase();
 			const mimeType = MIME_TYPES[ext] || 'application/octet-stream';
+			if (
+				!isRaw &&
+				!isUrl &&
+				relativePath === 'src/DB/Translation/defaultStrings.js' &&
+				(customFiles.has('DB/Translation/strings.json') ||
+					fs.existsSync(path.join(projectRoot, 'src/DB/Translation/strings.json')))
+			) {
+				return new Response(
+					`export default ${JSON.stringify('app://localhost/src/DB/Translation/strings.json')};\n`,
+					{
+						headers: { 'Content-Type': 'text/javascript' }
+					}
+				);
+			}
 			let body = data;
 			// Transform JS files to resolve bare specifiers (roBrowser aliases)
 			if (mimeType === 'text/javascript' && !isRaw) {

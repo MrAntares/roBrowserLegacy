@@ -271,6 +271,11 @@ function rodexIcon(pkt) {
  * @param {object} pkt - PACKET.ZC.ACK_RODEX_LIST
  */
 function rodexList(pkt) {
+	if (pkt && Array.isArray(pkt.MailList)) {
+		for (let i = 0; i < pkt.MailList.length; ++i) {
+			pkt.MailList[i].title = DB.translate(pkt.MailList[i].title);
+		}
+	}
 	Rodex.initData(pkt);
 }
 
@@ -289,6 +294,7 @@ function rodexGetListFailed(pkt) {
  * @param {object} pkt - PACKET.ZC.ACK_READ_RODEX
  */
 function rodexRead(pkt) {
+	pkt.Textcontent = DB.translate(pkt.Textcontent);
 	const mail = Rodex.getMailByID(pkt.MailID);
 	ReadRodex.append();
 	ReadRodex.initData(pkt, mail);

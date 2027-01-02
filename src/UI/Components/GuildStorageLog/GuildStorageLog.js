@@ -99,13 +99,19 @@ GuildStorageLog.onLog = function onLog(pkt) {
 	if (PACKETVER.value < 20131002) {
 		return;
 	}
+	const translateLogs = logs =>
+		(logs || []).map(log => ({
+			...log,
+			name: DB.translate(log.name, { preserveOnMissing: true })
+		}));
+
 	switch (pkt.result) {
 		case GUILDSTORAGE_LOG.SUCCESS:
-			_received.push(...pkt.logs);
+			_received.push(...translateLogs(pkt.logs));
 			return;
 
 		case GUILDSTORAGE_LOG.FINAL_SUCCESS:
-			_received.push(...pkt.logs);
+			_received.push(...translateLogs(pkt.logs));
 			this.open(_received);
 			_received = [];
 			return;

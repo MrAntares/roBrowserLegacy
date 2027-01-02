@@ -9,6 +9,7 @@
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
+import DB from 'DB/DBManager.js';
 import Network from 'Network/NetworkManager.js';
 import PACKET from 'Network/PacketStructure.js';
 import EntityManager from 'Renderer/EntityManager.js';
@@ -43,7 +44,11 @@ function onResults(pkt) {
 
 	state.hasNext = !!pkt.IsNexPage;
 	state.count = pkt.RemainedSearchCnt;
-	state.results.push(...pkt.SSI_List);
+	const list = (pkt.SSI_List || []).map(entry => ({
+		...entry,
+		StoreName: DB.translate(entry.StoreName)
+	}));
+	state.results.push(...list);
 
 	SearchStoreInfo.refresh(1, SSI_REFRESH.RESULTS);
 }

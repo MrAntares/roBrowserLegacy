@@ -53,7 +53,7 @@ function refresh() {
  */
 export function onSubscriptionInfo(pkt) {
 	const info = MemorialDungeon.info;
-	info.name = pkt.MemorialDungeonName;
+	info.name = DB.translateTokenOrText(pkt.MemorialDungeonName);
 	info.queue = pkt.PriorityOrderNum;
 	info.state = MEMORIAL_STATE.WAITING;
 	refresh();
@@ -88,7 +88,7 @@ export function onSubscriptionNotify(pkt) {
  */
 export function onInfo(pkt) {
 	const info = MemorialDungeon.info;
-	info.name = pkt.MemorialDungeonName;
+	info.name = DB.translateTokenOrText(pkt.MemorialDungeonName);
 	info.destroyTime = pkt.DestroyDate;
 	info.enterLimitTime = pkt.EnterTimeOutDate;
 	const previous = info.state;

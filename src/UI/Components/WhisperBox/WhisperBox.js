@@ -196,7 +196,8 @@ WhisperBox.show = function show(nickname, bHasMessage) {
 		const isFriend = Friends && Friends.default.isFriend ? Friends.default.isFriend(nickname) : false;
 		const titleEl = root.querySelector('.title');
 		if (titleEl) {
-			titleEl.textContent = `With ${nickname}${isFriend ? ' (Friend)' : ''}`;
+			const displayName = DB.translate(nickname, { preserveOnMissing: true });
+			titleEl.textContent = `With ${displayName}${isFriend ? ' (Friend)' : ''}`;
 		}
 	});
 

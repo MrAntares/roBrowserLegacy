@@ -127,12 +127,16 @@ ReadMail.openEmail = function openEmail(inforMail) {
 
 	// Re-query after re-append
 	const freshRoot = _root();
-	const textSender = inforMail.FromName;
+	const rawSender = inforMail.FromName;
+	const textSender = DB.translate(rawSender, { preserveOnMissing: true });
 	const textTitle = inforMail.Header;
 	const textMessage = inforMail.msg === '(no message)' ? '' : inforMail.msg;
 
 	const senderEl = freshRoot.querySelector('.text_sender');
-	if (senderEl) senderEl.textContent = textSender;
+	if (senderEl) {
+		senderEl.dataset.sender = rawSender;
+		senderEl.textContent = textSender;
+	}
 
 	const titleEl = freshRoot.querySelector('.text_title');
 	if (titleEl) titleEl.textContent = textTitle;
@@ -316,7 +320,7 @@ function replyMail(event) {
 	const root = _root();
 	event.stopImmediatePropagation();
 	const senderEl = root.querySelector('.text_sender');
-	const textSender = senderEl ? senderEl.textContent : '';
+	const textSender = senderEl ? senderEl.dataset.sender || senderEl.textContent : '';
 	Mail.replyNewMail(textSender);
 }
 
@@ -349,7 +353,7 @@ function returnMail(event) {
 	const btnContainer = root.querySelector('.btn_return_reply_remove');
 	const mailID = btnContainer ? btnContainer.dataset.mailID : null;
 	const senderEl = root.querySelector('.text_sender');
-	const textSender = senderEl ? senderEl.textContent : '';
+	const textSender = senderEl ? senderEl.dataset.sender || senderEl.textContent : '';
 	if (mailID) Mail.returnMail(parseInt(mailID, 10), textSender);
 }
 

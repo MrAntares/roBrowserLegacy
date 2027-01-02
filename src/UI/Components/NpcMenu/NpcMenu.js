@@ -204,7 +204,7 @@ NpcMenu.onKeyDown = function onKeyDown(event) {
 NpcMenu.setMenu = function setMenu(menu, gid) {
 	const root = NpcMenu.getRoot();
 	const content = root.querySelector('.content');
-	const list = menuLines(menu, {
+	const list = menuLines(DB.splitMenuChoices(menu), {
 		itemName: id => DB.getItemInfo(id).identifiedDisplayName,
 		unequip: DB.getClientMessage('MSI_REF_UNEQUIP', MSI_REF_UNEQUIP, null)
 	});

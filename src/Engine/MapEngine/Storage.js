@@ -9,6 +9,7 @@
 /**
  * Load dependencies
  */
+import DB from 'DB/DBManager.js';
 import Network from 'Network/NetworkManager.js';
 import PACKETVER from 'Network/PacketVerManager.js';
 import PACKET from 'Network/PacketStructure.js';
@@ -165,7 +166,7 @@ function onItemListSet(pkt) {
 		case 1: // Cart - name is always blank
 		case 2: // Storage
 		case 3: // Guild Storage
-			InvTypeName = pkt.name;
+			InvTypeName = DB.translate(pkt.name);
 			break;
 		default:
 			throw new Error("[PACKET.ZC.SPLIT_SEND_ITEMLIST_SET] - Unknown invType '" + pkt.invType + "'.");

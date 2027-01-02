@@ -93,7 +93,7 @@ function setApplied(name) {
 	if (_lookup && _lookup.name === name) {
 		return _lookup.promise;
 	}
-	queueState.applied = { name, displayName: name, alliance: 0, enemy: 0 };
+	queueState.applied = { name, displayName: DB.translateTokenOrText(name), alliance: 0, enemy: 0 };
 	const promise = loadQueues().then(queues => {
 		const found = queues.find(queue => queue.name === name);
 		if (found && queueState.queueName === name) {
@@ -149,8 +149,12 @@ function onStatus(pkt) {
 		if (queueState.queueName !== pkt.name) {
 			return;
 		}
-		queueState.standby = { name: pkt.name, waiting: applied.alliance + applied.enemy, ranking: pkt.ranking };
-		EntryQueueStandby.setInfo(pkt.name, applied.alliance + applied.enemy, pkt.ranking);
+		queueState.standby = {
+			name: applied.displayName,
+			waiting: applied.alliance + applied.enemy,
+			ranking: pkt.ranking
+		};
+		EntryQueueStandby.setInfo(applied.displayName, applied.alliance + applied.enemy, pkt.ranking);
 	});
 	if (EntryQueue.__active) {
 		EntryQueue.remove();

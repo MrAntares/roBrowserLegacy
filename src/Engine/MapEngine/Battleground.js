@@ -7,6 +7,7 @@
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
+import DB from 'DB/DBManager.js';
 import Session from 'Engine/SessionStorage.js';
 import Network from 'Network/NetworkManager.js';
 import PACKET from 'Network/PacketStructure.js';
@@ -111,7 +112,7 @@ function onLife(pkt) {
  * @param {object} pkt
  */
 function onChat(pkt) {
-	const text = pkt.msg.replace(/\0+$/, '');
+	const text = DB.translate(pkt.msg.replace(/\0+$/, ''));
 	if (!text.length) {
 		return;
 	}
@@ -131,7 +132,7 @@ function onChat(pkt) {
  */
 function sendChat(text) {
 	const pkt = new PACKET.CZ.BATTLEFIELD_CHAT();
-	pkt.msg = Session.Entity.display.name + ' : ' + text;
+	pkt.msg = (Session.Entity.display.rawName || Session.Entity.display.name) + ' : ' + text;
 	Network.sendPacket(pkt);
 }
 

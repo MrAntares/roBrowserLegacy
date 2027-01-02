@@ -1263,7 +1263,8 @@ function onRequestTalk(user, text, target) {
 	}
 
 	// send packet
-	pkt.msg = Session.Entity.display.name + ' : ' + text;
+	const selfName = Session.Entity.display.rawName || Session.Entity.display.name;
+	pkt.msg = selfName + ' : ' + text;
 	Network.sendPacket(pkt);
 
 	//Super Novice Chant
@@ -1273,7 +1274,8 @@ function onRequestTalk(user, text, target) {
 				snCounter = 1;
 			} else if (
 				snCounter == 1 &&
-				text == DB.getMessage(791) + ' ' + Session.Entity.display.name + ' ' + DB.getMessage(792)
+				(text == DB.getMessage(791) + ' ' + Session.Entity.display.name + ' ' + DB.getMessage(792) ||
+					text == DB.getMessage(791) + ' ' + selfName + ' ' + DB.getMessage(792))
 			) {
 				snCounter = 2;
 			} else if (snCounter == 2 && text == DB.getMessage(793)) {

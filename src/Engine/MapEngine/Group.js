@@ -126,7 +126,9 @@ class GroupEngine {
 		}
 
 		ChatBox.addText(
-			pseudo + ' ' + DB.getMessage(2059, ' has recieved an invitation to join your party.'),
+			DB.translate(pseudo, { preserveOnMissing: true }) +
+				' ' +
+				DB.getMessage(2059, ' has recieved an invitation to join your party.'),
 			ChatBox.TYPE.BLUE,
 			ChatBox.FILTER.PARTY_SETUP
 		);
@@ -228,7 +230,7 @@ function onPartyCreate(pkt) {
 			const entity = Session.Entity;
 			const memberData = {
 				AID: Session.AID,
-				characterName: entity.display.name,
+				characterName: entity.display.rawName || entity.display.name,
 				role: 0, // leader
 				state: 0, // online
 				mapName: MapRenderer.currentMap
@@ -287,7 +289,9 @@ function onPartyMemberPickup(pkt) {
 		enchantgrade: pkt.grade,
 		slot: pkt.slot
 	});
-	const text = DB.getMessage(1276).replace('%s', member.characterName).replace('%s', item);
+	const text = DB.getMessage(1276)
+		.replace('%s', DB.translate(member.characterName, { preserveOnMissing: true }))
+		.replace('%s', item);
 
 	ChatBox.addText(text, ChatBox.TYPE.INFO, ChatBox.FILTER.PARTY_ITEM, '#00FFFF');
 }
@@ -441,12 +445,13 @@ function onMemberLifeUpdate(pkt) {
  */
 function onMemberTalk(pkt) {
 	const entity = EntityManager.get(pkt.AID);
+	const msg = DB.translate(pkt.msg);
 
 	if (entity) {
-		entity.dialog.set(pkt.msg);
+		entity.dialog.set(msg);
 	}
 
-	ChatBox.addText(pkt.msg, ChatBox.TYPE.PARTY, ChatBox.FILTER.PARTY);
+	ChatBox.addText(msg, ChatBox.TYPE.PARTY, ChatBox.FILTER.PARTY);
 }
 
 /**
@@ -520,7 +525,13 @@ function onPartyInvitationRequest(packet) {
 		};
 	}
 
-	UIManager.showPromptBox(packet.groupName + ' ' + DB.getMessage(94), 'ok', 'cancel', onAnswer(1), onAnswer(0));
+	UIManager.showPromptBox(
+		DB.translate(packet.groupName, { preserveOnMissing: true }) + ' ' + DB.getMessage(94),
+		'ok',
+		'cancel',
+		onAnswer(1),
+		onAnswer(0)
+	);
 }
 
 /**
@@ -566,7 +577,11 @@ function onPartyInvitationAnswer(pkt) {
 			break;
 	}
 
-	ChatBox.addText(DB.getMessage(id).replace('%s', pkt.characterName), color, ChatBox.FILTER.PARTY_SETUP);
+	ChatBox.addText(
+		DB.getMessage(id).replace('%s', DB.translate(pkt.characterName, { preserveOnMissing: true })),
+		color,
+		ChatBox.FILTER.PARTY_SETUP
+	);
 }
 
 /**
@@ -586,7 +601,13 @@ function onAgencyJoinRequest(pkt) {
 	if (pkt.legacy || PACKETVER.value < AGENCY_PACKETVER) {
 		return;
 	}
-	AgencyJoinRequest.add({ CID: pkt.CID, AID: pkt.AID, name: pkt.name, level: pkt.level, job: pkt.job });
+	AgencyJoinRequest.add({
+		CID: pkt.CID,
+		AID: pkt.AID,
+		name: DB.translate(pkt.name, { preserveOnMissing: true }),
+		level: pkt.level,
+		job: pkt.job
+	});
 }
 
 /**
@@ -605,7 +626,7 @@ function onAgencyJoinResult(pkt) {
 	const text = (id, name) =>
 		DB.getMessage(id)
 			.replace(/\\'/g, "'")
-			.replace('%s', name || '');
+			.replace('%s', DB.translate(name || '', { preserveOnMissing: true }));
 	const leader = !!Session.isPartyLeader;
 	let color = RED;
 	let line;

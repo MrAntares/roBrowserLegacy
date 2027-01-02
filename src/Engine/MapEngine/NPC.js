@@ -55,7 +55,7 @@ function cleanNPCUI() {
  */
 function onMessage(pkt) {
 	NpcBox.append();
-	NpcBox.setText(pkt.msg, pkt.NAID);
+	NpcBox.setText(DB.translate(pkt.msg), pkt.NAID);
 }
 
 /**

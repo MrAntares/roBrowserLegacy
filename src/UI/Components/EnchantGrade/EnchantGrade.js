@@ -1031,8 +1031,9 @@ function onBroadcastEnchantGradeResult(pkt) {
 				break;
 		}
 
+		const charName = DB.translate(pkt.char_name, { preserveOnMissing: true });
 		const message = DB.getMessage(messageID)
-			.replace('%s', pkt.char_name)
+			.replace('%s', charName)
 			.replace('%s', GradeMapping[pkt.grade])
 			.replace('%s', itemName);
 		ChatBox.addText(message, ChatBox.TYPE.ANNOUNCE, ChatBox.FILTER.PUBLIC_CHAT, '#FFB563');

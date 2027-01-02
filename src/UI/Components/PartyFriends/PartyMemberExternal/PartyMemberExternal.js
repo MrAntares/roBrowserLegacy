@@ -209,8 +209,9 @@ PartyMemberExternal.update = function update(player) {
 	const isOnline = state === 0;
 	const isLeader = role === 0;
 
+	const displayName = DB.translate(player.characterName || '', { preserveOnMissing: true });
 	const nameEl = root.querySelector('.name');
-	if (nameEl) nameEl.textContent = player.characterName;
+	if (nameEl) nameEl.textContent = displayName;
 
 	const levelEl = root.querySelector('.level');
 	if (levelEl) levelEl.textContent = `Lv. ${level}`;
@@ -244,12 +245,12 @@ PartyMemberExternal.update = function update(player) {
 
 	// Tooltip and UI Text
 	const mapDisplay = DB.getMapName(player.mapName || '');
-	const tooltipText = `Lv.${level} ${player.characterName}(${mapDisplay})`;
+	const tooltipText = `Lv.${level} ${displayName}(${mapDisplay})`;
 	this._host.dataset.tooltip = tooltipText;
 
 	const memberColor = isOnline ? 'white' : '#adadad';
 	if (nameEl) {
-		nameEl.textContent = player.characterName;
+		nameEl.textContent = displayName;
 		nameEl.style.color = memberColor;
 	}
 

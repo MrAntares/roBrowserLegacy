@@ -21,6 +21,7 @@ import { createItemLink, parseItemLink, getItemNameFromLink } from 'DB/Items/Ite
 import { formatUnixDate, formatMsgToHtml } from 'DB/System/Formatting.js';
 import ExternalSettings from 'DB/System/ExternalSettings.js';
 import ParsedTableCache from 'DB/Loaders/ParsedTableCache.js';
+import TranslationManager from 'DB/Translation/TranslationManager.js';
 
 // Sex-specific asset path components.
 
@@ -1299,6 +1300,38 @@ class DB {
 	 */
 	static getExternalSettings() {
 		return ExternalSettings;
+	}
+
+	/**
+	 * Translate \x1C...\x1C tokens in a server string using the loaded dictionary.
+	 *
+	 * @param {string} text
+	 * @param {object} [options]
+	 * @returns {string}
+	 */
+	static translate(text, options) {
+		return TranslationManager.translate(text, options);
+	}
+
+	/**
+	 * Translate \x1C...\x1C tokens or an exact bare dictionary key (e.g. quest mobName).
+	 *
+	 * @param {string} text
+	 * @returns {string}
+	 */
+	static translateTokenOrText(text) {
+		return TranslationManager.translateTokenOrText(text);
+	}
+
+	/**
+	 * Split a colon-separated NPC menu string into translated choices without
+	 * splitting on ":" characters inside token arguments or translated strings.
+	 *
+	 * @param {string} menu
+	 * @returns {string[]}
+	 */
+	static splitMenuChoices(menu) {
+		return TranslationManager.splitMenuChoices(menu);
 	}
 }
 

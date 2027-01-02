@@ -1259,7 +1259,7 @@ function onTaekwonMission(pkt) {
 	const percent = Math.floor((pkt.star / total) * 100);
 	const color = '#F8F8FF'; //GhostWhite
 
-	message = message.replace('%s', pkt.monsterName);
+	message = message.replace('%s', DB.translateTokenOrText(pkt.monsterName));
 	message = message.replace('%d%', percent);
 
 	ChatBox.addText(message, ChatBox.TYPE.ANNOUNCE, ChatBox.FILTER.PUBLIC_LOG, color);
