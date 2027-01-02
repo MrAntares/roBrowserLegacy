@@ -111,6 +111,40 @@ function _prioritizeKeyDown() {
 }
 
 /**
+ * Capture-phase foreground windows that dismiss or handle Escape themselves.
+ * Excludes captureKeyEvents components that only guard editable inputs (e.g. Reputation, Trade, ChatBox).
+ */
+const _escapeForegroundWindows = new Set([
+	'Bank',
+	'CashEmotionList',
+	'CashShop',
+	'ChatRoom',
+	'ChatRoomCreate',
+	'DressRoom',
+	'Enchant',
+	'EntryQueue',
+	'EntryQueueHelp',
+	'GuildStorageLog',
+	'HotkeyGuide',
+	'ItemReform',
+	'Mail',
+	'MergeItem',
+	'Navigation',
+	'Barter',
+	'ExpandedBarter',
+	'VendingConfirm',
+	'PartyHelper',
+	'Roulette',
+	'RuneSystem',
+	'SearchStoreInfo',
+	'SelectPackageItemBox',
+	'StylingShop',
+	'Vending',
+	'WhisperBox',
+	'WorldMap'
+]);
+
+/**
  * User Interface Manager
  */
 class UIManager {
@@ -208,11 +242,10 @@ class UIManager {
 		}
 
 		const myZ = parseInt(component?._host?.style.zIndex || 0, 10);
-		const nonEscapeHuds = new Set(['ChatBox', 'ShortCuts', 'HomunInformations', 'PetInformations']);
 		for (const [name, other] of Object.entries(this.components)) {
 			if (
 				other === component ||
-				nonEscapeHuds.has(name) ||
+				!_escapeForegroundWindows.has(name) ||
 				!other.__active ||
 				!other.captureKeyEvents ||
 				typeof other.onKeyDown !== 'function' ||

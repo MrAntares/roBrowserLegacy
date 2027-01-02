@@ -414,6 +414,8 @@ CashShop.onKeyDown = function onKeyDown(event) {
 		const pkt = new PACKET.CZ.CASH_SHOP_CLOSE();
 		Network.sendPacket(pkt);
 		CashShop.remove();
+		event.preventDefault();
+		event.stopImmediatePropagation();
 	}
 };
 
