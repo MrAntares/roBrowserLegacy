@@ -38,6 +38,7 @@ import ShortCut from 'UI/Components/ShortCut/ShortCut.js';
 import QuickSlot from 'UI/Components/QuickSlot/QuickSlot.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import SkillTargetSelection from 'UI/Components/SkillTargetSelection/SkillTargetSelection.js';
+import GraffitiInput from 'UI/Components/GraffitiInput/GraffitiInput.js';
 import Guild from 'UI/Components/Guild/Guild.js';
 import SkillListMH from 'UI/Components/SkillListMH/SkillListMH.js';
 import MovementController from 'Engine/MapEngine/MovementController.js';
@@ -1058,6 +1059,13 @@ SkillTargetSelection.onUseSkillToPos = function onUseSkillToPos(id, level, x, y)
 	if (!count) {
 		return;
 	}
+
+	// Graffiti (Rogue's Scribble) opens the text input window before sending the ground skill packet
+	if (id === SkillId.RG_GRAFFITI) {
+		GraffitiInput.open(id, level, x, y);
+		return;
+	}
+
 	let pkt;
 	if (PACKETVER.value >= 20190904) {
 		pkt = new PACKET.CZ.USE_SKILL_TOGROUND3();
@@ -1102,6 +1110,79 @@ SkillTargetSelection.onUseSkillToPos = function onUseSkillToPos(id, level, x, y)
 	} else {
 		MovementController.requestMoveWithAction(destX, destY, pkt);
 	}
+};
+
+/**
+ * Send ground skill with talkbox text (Graffiti / Scribble)
+ *
+ * @param {number} id skill id
+ * @param {number} level skill level
+ * @param {number} x target cell x
+ * @param {number} y target cell y
+ * @param {string} text graffiti text
+ */
+GraffitiInput.onSubmit = function onGraffitiSubmit(id, level, x, y, text) {
+	const entity = Session.Entity;
+	if (!entity) {
+		return;
+	}
+
+	if (entity.isOverWeight) {
+		ChatBox.addText(DB.getMessage(243), ChatBox.TYPE.ERROR, ChatBox.FILTER.SKILL_FAIL);
+		return;
+	}
+
+	if (!Session.isRequestReady(id)) {
+		return;
+	}
+
+	const skill = SkillWindow.getSkillById(id);
+	if (!level && skill) {
+		level = skill.level;
+	}
+
+	let range;
+	if (skill) {
+		range = skill.attackRange + 1;
+	} else if (SkillInfo[id]) {
+		range = SkillInfo[id].AttackRange[Math.max(0, level - 1)] + 1;
+	} else {
+		range = entity.attack_range;
+	}
+
+	const pos = entity.position;
+	const out = [];
+	const count = PathFinding.search(pos[0] | 0, pos[1] | 0, x | 0, y | 0, range, out, Altitude.TYPE.WALKABLE);
+	if (!count) {
+		return;
+	}
+
+	let pkt;
+	if (PACKETVER.value >= 20190904) {
+		pkt = new PACKET.CZ.USE_SKILL_TOGROUND_WITHTALKBOX3();
+	} else if (PACKETVER.value >= 20180307) {
+		pkt = new PACKET.CZ.USE_SKILL_TOGROUND_WITHTALKBOX2();
+	} else {
+		pkt = new PACKET.CZ.USE_SKILL_TOGROUNDMoreInfo();
+	}
+	pkt.SKID = id;
+	pkt.selectedLevel = level;
+	pkt.xPos = x;
+	pkt.yPos = y;
+	pkt.contents = text || '';
+
+	Session.Entity.lastSKID = id;
+	Session.Entity.lastSkLvl = level;
+
+	if (count < 2) {
+		clearPendingMoveActionForCaster(false, false);
+		Network.sendPacket(pkt);
+		return;
+	}
+
+	const destX = out[(count - 1) * 2 + 0];
+	const destY = out[(count - 1) * 2 + 1];
+	MovementController.requestMoveWithAction(destX, destY, pkt);
 };
 
 function onSpiritSphere(pkt) {

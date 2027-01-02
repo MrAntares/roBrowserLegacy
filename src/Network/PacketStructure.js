@@ -3533,6 +3533,48 @@ PACKET.CZ.USE_SKILL_TOGROUND2.prototype.build = function () {
 	return pkt;
 };
 
+// 0x367 (2018-03-07 .. 2019-09-03: 90 bytes, 80-byte contents)
+PACKET.CZ.USE_SKILL_TOGROUND_WITHTALKBOX2 = function PACKET_CZ_USE_SKILL_TOGROUND_WITHTALKBOX2() {
+	this.selectedLevel = 0;
+	this.SKID = 0;
+	this.xPos = 0;
+	this.yPos = 0;
+	this.contents = '';
+};
+PACKET.CZ.USE_SKILL_TOGROUND_WITHTALKBOX2.prototype.build = function () {
+	const pkt = new BinaryWriter(90);
+
+	pkt.writeShort(0x0367);
+	pkt.writeShort(this.selectedLevel, true);
+	pkt.writeUShort(this.SKID, true);
+	pkt.writeShort(this.xPos, true);
+	pkt.writeShort(this.yPos, true);
+	pkt.writeString(this.contents || '', 80);
+	pkt.view.setUint8(89, 0);
+	return pkt;
+};
+
+// 0x367 (2019-09-04+: 31 bytes, 21-byte null-terminated contents)
+PACKET.CZ.USE_SKILL_TOGROUND_WITHTALKBOX3 = function PACKET_CZ_USE_SKILL_TOGROUND_WITHTALKBOX3() {
+	this.selectedLevel = 0;
+	this.SKID = 0;
+	this.xPos = 0;
+	this.yPos = 0;
+	this.contents = '';
+};
+PACKET.CZ.USE_SKILL_TOGROUND_WITHTALKBOX3.prototype.build = function () {
+	const pkt = new BinaryWriter(31);
+
+	pkt.writeShort(0x0367);
+	pkt.writeShort(this.selectedLevel, true);
+	pkt.writeUShort(this.SKID, true);
+	pkt.writeShort(this.xPos, true);
+	pkt.writeShort(this.yPos, true);
+	pkt.writeString(this.contents || '', 21);
+	pkt.view.setUint8(30, 0);
+	return pkt;
+};
+
 // 0x368
 PACKET.CZ.REQNAME2 = function PACKET_CZ_REQNAME2() {
 	this.AID = 0;

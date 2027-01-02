@@ -107,6 +107,23 @@ export function createPrimState(effect) {
 }
 
 /**
+ * Facing angle of an owner in the official client's convention, from a roBrowser
+ * direction (0 south, then clockwise: 1 south-west ... 7 south-east).
+ * The client measures it as atan2(dx, -dz) in degrees, 0..360; with the map's
+ * y taken as the client's z that puts 0 on south and 90 on east.
+ *
+ * @param {number} direction roBrowser direction 0-7
+ * @return {number} degrees
+ */
+export function facingAngle(direction) {
+	const DX = [0, -1, -1, -1, 0, 1, 1, 1];
+	const DY = [-1, -1, 0, 1, 1, 1, 0, -1];
+	const d = (((Math.round(direction) || 0) % 8) + 8) % 8;
+	const angle = (Math.atan2(DX[d], -DY[d]) * 180) / Math.PI;
+	return (angle + 360) % 360;
+}
+
+/**
  * Advance a primitive by one tick
  *
  * @param {object} state
