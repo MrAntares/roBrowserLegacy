@@ -108,11 +108,18 @@ Escape.onKeyDown = function onKeyDown(event) {
 		if (_savePointPrompt) {
 			// the client's question is modal (the client's confirm box): Escape answers it no, the menu stays
 			closeSavePointPrompt();
+			event.preventDefault();
+			event.stopImmediatePropagation();
 		} else if (this._host.style.display === 'none') {
+			if (this.manager?.hasHigherEscapeTarget?.(this)) {
+				return;
+			}
 			this._host.style.display = '';
 			this.focus();
 		} else {
 			hideMenu();
+			event.preventDefault();
+			event.stopImmediatePropagation();
 		}
 	}
 };

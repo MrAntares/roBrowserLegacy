@@ -111,6 +111,39 @@ function _prioritizeKeyDown() {
 }
 
 /**
+ * Capture-phase foreground windows that handle Escape outside editable inputs.
+ * Excludes captureKeyEvents components that only handle Escape/keys while an input
+ * is focused (e.g. Reputation, Trade, ChatBox, ChatRoom, WhisperBox, Captcha*, InputBox).
+ */
+const _escapeForegroundWindows = new Set([
+	'Bank',
+	'CashEmotionList',
+	'CashShop',
+	'ChatRoomCreate',
+	'DressRoom',
+	'Enchant',
+	'EntryQueue',
+	'EntryQueueHelp',
+	'GuildStorageLog',
+	'HotkeyGuide',
+	'ItemReform',
+	'Mail',
+	'MergeItem',
+	'Navigation',
+	'Barter',
+	'ExpandedBarter',
+	'VendingConfirm',
+	'PartyHelper',
+	'Roulette',
+	'RuneSystem',
+	'SearchStoreInfo',
+	'SelectPackageItemBox',
+	'StylingShop',
+	'Vending',
+	'WorldMap'
+]);
+
+/**
  * User Interface Manager
  */
 class UIManager {
@@ -163,6 +196,93 @@ class UIManager {
 		component.manager = this;
 		this.components[component.name] = component;
 		return component;
+	}
+
+	/**
+	 * Whether a higher-priority Escape target (transient popup, skill targeting,
+	 * visible Escape menu, NPC modal, focused editable field outside `component`,
+	 * or a higher-stacked capture window) should handle Escape before `component`.
+	 *
+	 * When `component` is the Escape system menu (a bubble-phase fallback), only
+	 * modal/NPC targets that have not yet run are checked; capture-phase windows
+	 * and focused inputs with their own Escape handlers have already had a chance
+	 * to consume the event.
+	 *
+	 * @param {GUIComponent} component
+	 * @returns {boolean}
+	 */
+	static hasHigherEscapeTarget(component) {
+		for (const comp of this.transientComponents) {
+			if (
+				comp.__active &&
+				typeof comp.onKeyDown === 'function' &&
+				comp._host &&
+				comp._host.style.display !== 'none'
+			) {
+				return true;
+			}
+		}
+
+		const sts = this.components.SkillTargetSelection;
+		if (sts && sts.__active && sts._host && sts._host.style.display !== 'none') {
+			return true;
+		}
+
+		const escape = this.components.Escape;
+		if (escape && escape.__active && escape._host && escape._host.style.display !== 'none') {
+			return true;
+		}
+
+		const npcMenu = this.components.NpcMenu;
+		if (npcMenu && npcMenu.__active && npcMenu._host && npcMenu._host.style.display !== 'none') {
+			return true;
+		}
+
+		const npcBox = this.components.NpcBox;
+		if (npcBox && npcBox.__active && npcBox._host && npcBox._host.style.display !== 'none') {
+			const closeBtn = npcBox.getRoot()?.querySelector('.close');
+			if (closeBtn && getComputedStyle(closeBtn).display !== 'none') {
+				return true;
+			}
+		}
+
+		// Escape runs in the bubble phase as a fallback after capture-phase windows
+		// and target-phase input handlers. Any field or capture window that handles
+		// Escape has already consumed the event before reaching Escape.onKeyDown.
+		if (component === escape) {
+			return false;
+		}
+
+		const deepActive = KEYS.getDeepActiveElement();
+		if (
+			deepActive &&
+			!component?._host?.contains(document.activeElement) &&
+			(deepActive.tagName === 'INPUT' ||
+				deepActive.tagName === 'TEXTAREA' ||
+				deepActive.tagName === 'SELECT' ||
+				deepActive.isContentEditable)
+		) {
+			return true;
+		}
+
+		const myZ = parseInt(component?._host?.style.zIndex || 0, 10);
+		for (const [name, other] of Object.entries(this.components)) {
+			if (
+				other === component ||
+				!_escapeForegroundWindows.has(name) ||
+				!other.__active ||
+				!other.captureKeyEvents ||
+				typeof other.onKeyDown !== 'function' ||
+				!other._host
+			) {
+				continue;
+			}
+			if (getComputedStyle(other._host).display !== 'none' && parseInt(other._host.style.zIndex || 0, 10) > myZ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**

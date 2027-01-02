@@ -1686,7 +1686,13 @@ Enchant.onKeyDown = function onKeyDown(event) {
 		return;
 	}
 	if ((event.which === KEYS.ESCAPE || event.key === 'Escape') && Enchant.ui.is(':visible')) {
+		if (this.manager?.hasHigherEscapeTarget?.(this)) {
+			return;
+		}
 		onRequestClose();
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		return false;
 	}
 };
 

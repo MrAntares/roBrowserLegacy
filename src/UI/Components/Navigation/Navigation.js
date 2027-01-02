@@ -2506,7 +2506,12 @@ Navigation.onKeyDown = function onKeyDown(event) {
 	if (this.isEditableFocused()) return;
 	const hostDisplay = this._host ? getComputedStyle(this._host).display : 'none';
 	if ((event.which === KEYS.ESCAPE || event.key === 'Escape') && hostDisplay !== 'none') {
+		if (this.manager?.hasHigherEscapeTarget?.(this)) {
+			return;
+		}
 		this.hide();
+		event.preventDefault();
+		event.stopImmediatePropagation();
 	}
 };
 

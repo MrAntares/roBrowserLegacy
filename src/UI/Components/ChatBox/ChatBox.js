@@ -1194,7 +1194,11 @@ ChatBox.onKeyDown = function OnKeyDown(event) {
 			// that default leaves every button in the client reachable by Tab
 			// but dead to Enter. Space already works, because a button
 			// activates on Space keyup, which never reaches this branch.
-			if (activeElement && activeElement.tagName === 'BUTTON' && !root.contains(activeElement)) {
+			if (
+				activeElement &&
+				(activeElement.tagName === 'BUTTON' || activeElement.tagName === 'UI-BUTTON') &&
+				!root.contains(activeElement)
+			) {
 				return true;
 			}
 

@@ -1176,7 +1176,13 @@ WorldMap.onKeyDown = function onKeyDown(event) {
 	}
 
 	if ((event.which === KEYS.ESCAPE || event.key === 'Escape') && this._host.style.display !== 'none') {
+		if (this.manager?.hasHigherEscapeTarget?.(this)) {
+			return;
+		}
 		this.toggle();
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		return false;
 	}
 };
 

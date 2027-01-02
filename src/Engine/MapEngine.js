@@ -869,8 +869,8 @@ function onMapChange(pkt) {
 		SkillListMH.mercenary.append();
 		MobileUI.append();
 		JoystickUI.append();
-		Navigation.append();
 		Roulette.append();
+		Navigation.append();
 		showCameraInfo();
 		// the tracing window comes back on each map while something is followed
 		if (Configs.get('enableAchievements') && PACKETVER.value >= 20150513 && hasTracked()) {
@@ -986,6 +986,7 @@ function cleanGameUI() {
 	// an engine, not a UI component: it has no __loaded, so the task list below would skip it
 	EntryQueueEngine.clean();
 	AgencyJoinRequest.clean();
+	Roulette.clean();
 
 	const tasks = [
 		[BasicInfo, 'clean'],
