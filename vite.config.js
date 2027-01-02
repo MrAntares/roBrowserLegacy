@@ -3,6 +3,7 @@ import { configDefaults } from 'vitest/config';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import uiCssHmrPlugin from './vite/csshotreload.plugin.js';
+import translationStringsPlugin from './vite/translation-strings.plugin.js';
 import aliases from './aliases.json' with { type: 'json' };
 import { getCustomAliases } from './vite/custom-aliases.mjs'; 
 
@@ -58,7 +59,7 @@ if (isDocker) {
 }
 
 export default defineConfig({
-	plugins: [uiCssHmrPlugin()],
+	plugins: [uiCssHmrPlugin(), translationStringsPlugin(__dirname)],
 	root: './',
 	base: './',
 	resolve: {

@@ -132,7 +132,7 @@ function onChat(pkt) {
  */
 function sendChat(text) {
 	const pkt = new PACKET.CZ.BATTLEFIELD_CHAT();
-	pkt.msg = Session.Entity.display.name + ' : ' + text;
+	pkt.msg = (Session.Entity.display.rawName || Session.Entity.display.name) + ' : ' + text;
 	Network.sendPacket(pkt);
 }
 

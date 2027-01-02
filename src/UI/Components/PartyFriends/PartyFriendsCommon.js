@@ -64,6 +64,10 @@ export function createPartyFriends(config) {
 	 */
 	const _friends = [];
 
+	function _displayName(name) {
+		return name ? DB.translate(name, { preserveOnMissing: true }) : '';
+	}
+
 	/**
 	 * @var {Array} party list
 	 */
@@ -511,7 +515,7 @@ export function createPartyFriends(config) {
 				friendContainer.insertAdjacentHTML(
 					'beforeend',
 					`<div class="node${friends[i].State === 0 ? ' online' : ''}">` +
-						`<span class="name">${_escapeHTML(friends[i].Name)}</span>` +
+						`<span class="name">${_escapeHTML(_displayName(friends[i].Name))}</span>` +
 						`</div>`
 				);
 			}
@@ -542,7 +546,7 @@ export function createPartyFriends(config) {
 			if (node) node.style.backgroundImage = '';
 			if (UIPreferences.li) {
 				ChatBox.addText(
-					DB.getMessage(1042, '%s has logged out.').replace('%s', _friends[index].Name),
+					DB.getMessage(1042, '%s has logged out.').replace('%s', _displayName(_friends[index].Name)),
 					ChatBox.TYPE.BLUE,
 					ChatBox.FILTER.PUBLIC_LOG
 				);
@@ -552,7 +556,7 @@ export function createPartyFriends(config) {
 
 		if (UIPreferences.li) {
 			ChatBox.addText(
-				DB.getMessage(1041, '%s has logged in.').replace('%s', _friends[index].Name),
+				DB.getMessage(1041, '%s has logged in.').replace('%s', _displayName(_friends[index].Name)),
 				ChatBox.TYPE.BLUE,
 				ChatBox.FILTER.PUBLIC_LOG
 			);
@@ -593,7 +597,7 @@ export function createPartyFriends(config) {
 		const node = nodes[idx];
 		if (node) {
 			const nameEl = node.querySelector('.name');
-			if (nameEl) nameEl.textContent = friend.Name;
+			if (nameEl) nameEl.textContent = _displayName(friend.Name);
 		}
 
 		Client.loadFile(DB.INTERFACE_PATH + 'basic_interface/grp_online.bmp', function (url) {
@@ -647,7 +651,7 @@ export function createPartyFriends(config) {
 			const root = _root();
 
 			const partyName = root.querySelector('.partyname');
-			if (partyName) partyName.textContent = `(${name})`;
+			if (partyName) partyName.textContent = `(${DB.translate(name, { preserveOnMissing: true })})`;
 			Session.isPartyLeader = false;
 
 			const createBtn = root.querySelector('.party.create');
@@ -789,7 +793,8 @@ export function createPartyFriends(config) {
 			const color = MiniMap && MiniMap.getMemberColor ? MiniMap.getMemberColor(player.AID) : 'white';
 			player.color = color;
 
-			const nameTooltip = `${player.characterName} (${mapDisplay})`;
+			const displayName = _displayName(player.characterName);
+			const nameTooltip = `${displayName} (${mapDisplay})`;
 
 			const hasLife = !!(player.life && player.life.display);
 			const barVisibility = hasLife ? 'visible' : 'hidden';
@@ -809,7 +814,7 @@ export function createPartyFriends(config) {
 				`<div class="info-container">` +
 				`<div class="row1">` +
 				`<span class="level">Lv. ${level}</span>` +
-				`<span class="name" style="color: ${memberColor};">${_escapeHTML(player.characterName)}</span>` +
+				`<span class="name" style="color: ${memberColor};">${_escapeHTML(displayName)}</span>` +
 				`<span class="map" style="color: ${memberColor};">(${_escapeHTML(mapDisplay)})</span>` +
 				`</div>` +
 				`<div class="row2">` +
@@ -1023,7 +1028,7 @@ export function createPartyFriends(config) {
 			const root = _root();
 
 			const partyName = root.querySelector('.partyname');
-			if (partyName) partyName.textContent = `(${name})`;
+			if (partyName) partyName.textContent = `(${DB.translate(name, { preserveOnMissing: true })})`;
 
 			const partyContent = root.querySelector('.content .party');
 			if (partyContent) partyContent.innerHTML = '';
@@ -1085,9 +1090,10 @@ export function createPartyFriends(config) {
 					node.classList.add('online');
 				}
 
+				const displayName = _displayName(player.characterName);
 				node.style.backgroundImage = '';
 				const nameEl = node.querySelector('.name');
-				if (nameEl) nameEl.textContent = player.characterName;
+				if (nameEl) nameEl.textContent = displayName;
 				const mapEl = node.querySelector('.map');
 				if (mapEl) mapEl.textContent = `(${DB.getMapName(player.mapName)})`;
 			}
@@ -1095,6 +1101,7 @@ export function createPartyFriends(config) {
 			// Create
 			else {
 				player = Object.assign({}, player);
+				const displayName = _displayName(player.characterName);
 
 				_party.push(player);
 				const partyContent = root.querySelector('.content .party');
@@ -1102,7 +1109,7 @@ export function createPartyFriends(config) {
 					const div = document.createElement('div');
 					div.className = `node${role === 0 ? ' leader' : ''}${player.state === 0 ? ' online' : ''}`;
 					div.innerHTML =
-						`<span class="name">${_escapeHTML(player.characterName)}</span>` +
+						`<span class="name">${_escapeHTML(displayName)}</span>` +
 						`<span class="map">(${_escapeHTML(DB.getMapName(player.mapName))})</span>` +
 						'<canvas class="life" width="60" height="5"></canvas> <span class="hp"></span>';
 					partyContent.appendChild(div);
@@ -1299,7 +1306,7 @@ export function createPartyFriends(config) {
 	Component.isGroupMember = function isGroupMember(characterName) {
 		const count = _party.length;
 		for (let i = 0; i < count; ++i) {
-			if (_party[i].characterName === characterName) {
+			if (_party[i].characterName === characterName || _displayName(_party[i].characterName) === characterName) {
 				return true;
 			}
 		}

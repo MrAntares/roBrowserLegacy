@@ -153,7 +153,6 @@ Mail.reqRemoveItem = function ReqRemoveItem(index, count) {
  */
 function mailReqOpen(inforMail) {
 	if (inforMail) {
-		inforMail.FromName = DB.translate(inforMail.FromName, { preserveOnMissing: true });
 		inforMail.Header = DB.translate(inforMail.Header);
 		inforMail.msg = DB.translate(inforMail.msg);
 	}
@@ -204,7 +203,6 @@ function openWindowsMail(pkt) {
 function mailRefreshinbox(read) {
 	if (read && Array.isArray(read.mailList)) {
 		for (let i = 0; i < read.mailList.length; ++i) {
-			read.mailList[i].FromName = DB.translate(read.mailList[i].FromName, { preserveOnMissing: true });
 			read.mailList[i].HEADER = DB.translate(read.mailList[i].HEADER);
 		}
 	}
@@ -252,7 +250,7 @@ function mailSend(result) {
 function mailNew(result) {
 	const newMail = {
 		DeleteTime: new Date().getTime() / 1000,
-		FromName: DB.translate(result.FromName, { preserveOnMissing: true }),
+		FromName: result.FromName,
 		HEADER: DB.translate(result.Header),
 		MailID: result.MailID,
 		isOpen: 0

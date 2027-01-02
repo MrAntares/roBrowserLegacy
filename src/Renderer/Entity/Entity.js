@@ -356,6 +356,7 @@ class Entity {
 					break;
 
 				case 'name':
+					this.display.rawName = unit.name;
 					this.display.name = DB.translate(unit.name, { preserveOnMissing: true });
 					if (this.display.name.length == 0) {
 						this.display.load = this.display.TYPE.NONE;

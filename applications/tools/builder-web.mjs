@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import aliasConfig from '../../aliases.json' with { type: 'json' };
 import { getCustomAliases } from '../../vite/custom-aliases.mjs';
+import translationStringsPlugin from '../../vite/translation-strings.plugin.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -106,6 +107,7 @@ async function compile(appName, isMinify) {
 			root: projectRoot,
 			base: './',
 			logLevel: 'warn',
+			plugins: [translationStringsPlugin(projectRoot)],
 			resolve: {
 				alias: aliases
 			},

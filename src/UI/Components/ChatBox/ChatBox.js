@@ -431,7 +431,10 @@ ChatBox.init = function init() {
 			ContextMenu.append();
 
 			for (let i = 0; i < count; ++i) {
-				ContextMenu.addElement(names[i], onPrivateMessageUserSelection(names[i]));
+				ContextMenu.addElement(
+					DB.translate(names[i], { preserveOnMissing: true }),
+					onPrivateMessageUserSelection(names[i])
+				);
 			}
 
 			ContextMenu.addElement('', onPrivateMessageUserSelection(''));

@@ -168,7 +168,7 @@ function viewMemberEquip(name) {
 	// Find entity by name
 	let found = null;
 	EntityManager.forEach(function (entity) {
-		if (entity.display && entity.display.name === name) {
+		if (entity.display && (entity.display.rawName || entity.display.name) === name) {
 			found = entity;
 			return false; // stop iteration
 		}
@@ -186,8 +186,10 @@ function onMemberContextMenu(event) {
 	const memberName = this.dataset.name;
 	if (!memberName) return;
 
-	const isOwner = ChatRoom.owner === Session.Entity.display.name;
-	const isSelf = memberName === Session.Entity.display.name;
+	const selfName = Session.Entity.display.rawName || Session.Entity.display.name;
+	const isOwner = ChatRoom.owner === selfName;
+	const isSelf = memberName === selfName;
+	const displayName = DB.translate(memberName, { preserveOnMissing: true });
 
 	// Update mouse position for ContextMenu positioning
 	Mouse.screen.x = event.pageX || event.clientX;
@@ -203,7 +205,7 @@ function onMemberContextMenu(event) {
 			ChatRoom.openRoomSettings();
 		});
 		// 1360 = View Info (%s)
-		ContextMenu.addElement(DB.getMessage(1360, 'View Info %s').replace('%s', memberName), () => {
+		ContextMenu.addElement(DB.getMessage(1360, 'View Info %s').replace('%s', displayName), () => {
 			viewMemberEquip(memberName);
 		});
 	} else if (isOwner && !isSelf) {
@@ -217,7 +219,7 @@ function onMemberContextMenu(event) {
 			ChatRoom.requestRoleChange(0, memberName);
 		});
 		// 1360 = View Info (%s)
-		ContextMenu.addElement(DB.getMessage(1360, 'View Info %s').replace('%s', memberName), () => {
+		ContextMenu.addElement(DB.getMessage(1360, 'View Info %s').replace('%s', displayName), () => {
 			viewMemberEquip(memberName);
 		});
 		// 358 = Add as friend
@@ -233,7 +235,7 @@ function onMemberContextMenu(event) {
 	} else if (!isOwner && !isSelf) {
 		// Non-owner clicking on other member
 		// 1360 = View Info (%s)
-		ContextMenu.addElement(DB.getMessage(1360, 'View Info %s').replace('%s', memberName), () => {
+		ContextMenu.addElement(DB.getMessage(1360, 'View Info %s').replace('%s', displayName), () => {
 			viewMemberEquip(memberName);
 		});
 		// 358 = Add as friend
@@ -245,7 +247,7 @@ function onMemberContextMenu(event) {
 	} else {
 		// Non-owner clicking on self
 		// 1360 = View Info (%s)
-		ContextMenu.addElement(DB.getMessage(1360, 'View Info %s').replace('%s', memberName), () => {
+		ContextMenu.addElement(DB.getMessage(1360, 'View Info %s').replace('%s', displayName), () => {
 			viewMemberEquip(memberName);
 		});
 	}
@@ -260,7 +262,7 @@ ChatRoom.updateChat = function updateChat() {
 	const countEl = root.querySelector('.titlebar .count');
 	const membersEl = root.querySelector('.members');
 
-	if (titleEl) titleEl.textContent = this.title;
+	if (titleEl) titleEl.textContent = DB.translate(this.title);
 	if (countEl) countEl.textContent = this.count + '/' + this.limit;
 	if (!membersEl) return;
 
@@ -274,7 +276,7 @@ ChatRoom.updateChat = function updateChat() {
 			const ownerSpan = document.createElement('span');
 			ownerSpan.className = 'owner member';
 			ownerSpan.dataset.name = this.members[i];
-			ownerSpan.textContent = this.members[i];
+			ownerSpan.textContent = DB.translate(this.members[i], { preserveOnMissing: true });
 			ownerSpan.addEventListener('contextmenu', onMemberContextMenu);
 			membersEl.appendChild(ownerSpan);
 			membersEl.appendChild(document.createElement('br'));
@@ -287,7 +289,7 @@ ChatRoom.updateChat = function updateChat() {
 			const memberSpan = document.createElement('span');
 			memberSpan.className = 'member';
 			memberSpan.dataset.name = this.members[j];
-			memberSpan.textContent = this.members[j];
+			memberSpan.textContent = DB.translate(this.members[j], { preserveOnMissing: true });
 			memberSpan.addEventListener('contextmenu', onMemberContextMenu);
 			membersEl.appendChild(memberSpan);
 			membersEl.appendChild(document.createElement('br'));
@@ -330,7 +332,10 @@ ChatRoom.message = function displayMessage(message, type) {
 
 	if (type) {
 		element.className = type;
-	} else if (message.indexOf(Session.Entity.display.name + ' : ') === 0) {
+	} else if (
+		message.indexOf(Session.Entity.display.name + ' : ') === 0 ||
+		(Session.Entity.display.rawName && message.indexOf(Session.Entity.display.rawName + ' : ') === 0)
+	) {
 		element.className = 'self';
 	}
 

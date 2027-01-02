@@ -1421,6 +1421,7 @@ function onEntityIdentity(pkt) {
 		if (entity.display.name) {
 			entity.display.fakename = cName;
 		} else {
+			entity.display.rawName = pkt.CName;
 			entity.display.name = cName;
 		}
 

@@ -103,7 +103,7 @@ class FriendEngine {
 		const count = _friends.length;
 
 		for (let i = 0; i < count; ++i) {
-			if (name === _friends[i].Name) {
+			if (name === _friends[i].Name || name === DB.translate(_friends[i].Name, { preserveOnMissing: true })) {
 				return true;
 			}
 		}
@@ -136,10 +136,7 @@ class FriendEngine {
  * @param {object} pkt - PACKET.ZC.FRIENDS_LIST
  */
 function onFriendList(pkt) {
-	_friends = pkt.friendList.map(friend => ({
-		...friend,
-		Name: DB.translate(friend.Name, { preserveOnMissing: true })
-	}));
+	_friends = pkt.friendList;
 
 	PartyFriends.setFriends(_friends);
 }
@@ -204,7 +201,7 @@ function onFriendAdded(pkt) {
 
 			_friends[idx].AID = pkt.AID;
 			_friends[idx].GID = pkt.GID;
-			_friends[idx].Name = friendName;
+			_friends[idx].Name = pkt.Name;
 			_friends[idx].State = 0;
 
 			PartyFriends.updateFriend(idx, _friends[idx]);

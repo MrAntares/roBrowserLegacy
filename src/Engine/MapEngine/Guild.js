@@ -1370,7 +1370,8 @@ function onGuildMemberExpulsion(pkt) {
 	// %s has been expelled from our guild.
 	// Expulsion Reason: %s
 	const charName = DB.translate(pkt.charName, { preserveOnMissing: true });
-	reportDeparture(charName, DB.translate(pkt.reasonDesc), charName === Session.Entity.display.name, 370, 371);
+	const selfName = Session.Entity.display.rawName || Session.Entity.display.name;
+	reportDeparture(charName, DB.translate(pkt.reasonDesc), pkt.charName === selfName, 370, 371);
 }
 
 /**
@@ -1382,7 +1383,8 @@ function onGuildMemberLeave(pkt) {
 	// %s has withdrawn from the guild
 	// Secession Reason: %s
 	const charName = DB.translate(pkt.charName, { preserveOnMissing: true });
-	reportDeparture(charName, DB.translate(pkt.reasonDesc), charName === Session.Entity.display.name, 364, 365);
+	const selfName = Session.Entity.display.rawName || Session.Entity.display.name;
+	reportDeparture(charName, DB.translate(pkt.reasonDesc), pkt.charName === selfName, 364, 365);
 }
 
 /**

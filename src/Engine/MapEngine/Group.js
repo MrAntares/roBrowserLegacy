@@ -126,7 +126,9 @@ class GroupEngine {
 		}
 
 		ChatBox.addText(
-			pseudo + ' ' + DB.getMessage(2059, ' has recieved an invitation to join your party.'),
+			DB.translate(pseudo, { preserveOnMissing: true }) +
+				' ' +
+				DB.getMessage(2059, ' has recieved an invitation to join your party.'),
 			ChatBox.TYPE.BLUE,
 			ChatBox.FILTER.PARTY_SETUP
 		);
@@ -228,7 +230,7 @@ function onPartyCreate(pkt) {
 			const entity = Session.Entity;
 			const memberData = {
 				AID: Session.AID,
-				characterName: entity.display.name,
+				characterName: entity.display.rawName || entity.display.name,
 				role: 0, // leader
 				state: 0, // online
 				mapName: MapRenderer.currentMap
@@ -287,7 +289,9 @@ function onPartyMemberPickup(pkt) {
 		enchantgrade: pkt.grade,
 		slot: pkt.slot
 	});
-	const text = DB.getMessage(1276).replace('%s', member.characterName).replace('%s', item);
+	const text = DB.getMessage(1276)
+		.replace('%s', DB.translate(member.characterName, { preserveOnMissing: true }))
+		.replace('%s', item);
 
 	ChatBox.addText(text, ChatBox.TYPE.INFO, ChatBox.FILTER.PARTY_ITEM, '#00FFFF');
 }
@@ -322,10 +326,8 @@ function onPartyList(pkt) {
 
 	Session.hasParty = true;
 	const count = pkt.groupInfo.length;
-	const groupName = DB.translate(pkt.groupName, { preserveOnMissing: true });
 
 	for (let i = 0; i < count; ++i) {
-		pkt.groupInfo[i].characterName = DB.translate(pkt.groupInfo[i].characterName, { preserveOnMissing: true });
 		entity = EntityManager.get(pkt.groupInfo[i].AID);
 		if (entity) {
 			// Enrich life data if available
@@ -342,7 +344,7 @@ function onPartyList(pkt) {
 		}
 	}
 
-	PartyFriends.setParty(groupName, pkt.groupInfo);
+	PartyFriends.setParty(pkt.groupName, pkt.groupInfo);
 	WorldMap.updatePartyMembers(pkt);
 	added.forEach(addPartyMemberEffect);
 }
@@ -353,8 +355,6 @@ function onPartyList(pkt) {
  * @param {object} pkt - PACKET.ZC.ADD_MEMBER_TO_GROUP
  */
 function onPartyMemberJoin(pkt) {
-	pkt.groupName = DB.translate(pkt.groupName, { preserveOnMissing: true });
-	pkt.characterName = DB.translate(pkt.characterName, { preserveOnMissing: true });
 	const entity = EntityManager.get(pkt.AID);
 
 	if (entity) {
@@ -414,7 +414,7 @@ function onPartyMemberLeave(pkt) {
 		Session.hasParty = false;
 	}
 
-	PartyFriends.removePartyMember(pkt.AID, DB.translate(pkt.characterName, { preserveOnMissing: true }));
+	PartyFriends.removePartyMember(pkt.AID, pkt.characterName);
 	WorldMap.removePartyMember(pkt.AID);
 }
 

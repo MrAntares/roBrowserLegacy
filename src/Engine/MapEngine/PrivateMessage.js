@@ -44,28 +44,30 @@ function getShouldOpenWhisperBox(nickname) {
  * @param {object} pkt - PACKET.ZC.WHISPER
  */
 function onPrivateMessage(pkt) {
-	const senderName = DB.translate(pkt.sender, { preserveOnMissing: true });
-	const isFriend = Friends.isFriend(senderName);
+	const rawSender = pkt.sender;
+	const displaySender = DB.translate(rawSender, { preserveOnMissing: true });
+	const isFriend = Friends.isFriend(rawSender);
 	const prefix = isFriend ? DB.getMessage(102) : 'From';
 	const msg = DB.translate(pkt.msg.replace(/\|\d{2}/, ''));
 
 	// Use WhisperBox if open or allowed by settings (version dependent)
-	if (getShouldOpenWhisperBox(senderName)) {
-		WhisperBox.addText(senderName, senderName + ' : ' + msg, '#b5deef');
-		ChatBox.saveNickName(senderName);
+	if (getShouldOpenWhisperBox(rawSender)) {
+		WhisperBox.addText(rawSender, displaySender + ' : ' + msg, '#b5deef');
+		ChatBox.saveNickName(rawSender);
 		return;
 	}
 
 	// Fallback to main ChatBox
-	const sender = ChatBox.escapeHTML(senderName);
+	const rawAttr = ChatBox.escapeHTML(rawSender);
+	const sender = ChatBox.escapeHTML(displaySender);
 	ChatBox.addText(
-		`[ ${ChatBox.escapeHTML(prefix)} <span class="nickname-link" data-nickname="${sender}" style="cursor:pointer; text-decoration:underline;">${sender}</span> ] : ${ChatBox.messageToHTML(msg)}`,
+		`[ ${ChatBox.escapeHTML(prefix)} <span class="nickname-link" data-nickname="${rawAttr}" style="cursor:pointer; text-decoration:underline;">${sender}</span> ] : ${ChatBox.messageToHTML(msg)}`,
 		ChatBox.TYPE.PRIVATE,
 		ChatBox.FILTER.WHISPER,
 		null,
 		true
 	);
-	ChatBox.saveNickName(senderName);
+	ChatBox.saveNickName(rawSender);
 }
 
 /**
@@ -76,15 +78,17 @@ function onPrivateMessage(pkt) {
 function onPrivateMessageSent(pkt) {
 	const user = ChatBox.PrivateMessageStorage.nick;
 	const msg = ChatBox.PrivateMessageStorage.msg;
+	const displayUser = DB.translate(user || '', { preserveOnMissing: true });
 
 	if (pkt.result === 0) {
 		if (user && msg) {
 			if (getShouldOpenWhisperBox(user)) {
 				WhisperBox.addText(user, Session.Entity.display.name + ' : ' + msg, '#ffff00');
 			} else {
-				const name = ChatBox.escapeHTML(user);
+				const rawAttr = ChatBox.escapeHTML(user);
+				const name = ChatBox.escapeHTML(displayUser);
 				ChatBox.addText(
-					`[ To <span class="nickname-link" data-nickname="${name}" style="cursor:pointer; text-decoration:underline;">${name}</span> ] : ${ChatBox.messageToHTML(msg)}`,
+					`[ To <span class="nickname-link" data-nickname="${rawAttr}" style="cursor:pointer; text-decoration:underline;">${name}</span> ] : ${ChatBox.messageToHTML(msg)}`,
 					ChatBox.TYPE.PRIVATE,
 					ChatBox.FILTER.WHISPER,
 					null,
@@ -93,7 +97,7 @@ function onPrivateMessageSent(pkt) {
 			}
 		}
 	} else {
-		const errorMsg = '(' + user + ') : ' + DB.getMessage(147 + pkt.result);
+		const errorMsg = '(' + displayUser + ') : ' + DB.getMessage(147 + pkt.result);
 		ChatBox.addText(errorMsg, ChatBox.TYPE.PRIVATE, ChatBox.FILTER.WHISPER);
 	}
 
@@ -116,7 +120,11 @@ function onWhisperSettingResult(pkt) {
 	}
 
 	const msg = DB.getMessage(193 + pkt.type * 3 + pkt.result);
-	ChatBox.addText(`${name}${msg}`, ChatBox.TYPE.PRIVATE, ChatBox.FILTER.WHISPER);
+	ChatBox.addText(
+		`${DB.translate(name, { preserveOnMissing: true })}${msg}`,
+		ChatBox.TYPE.PRIVATE,
+		ChatBox.FILTER.WHISPER
+	);
 }
 
 /**

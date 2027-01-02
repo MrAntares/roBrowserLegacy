@@ -13,8 +13,8 @@
 
 import Configs from 'Core/Configs.js';
 import Client from 'Core/Client.js';
-
-const defaultStringsUrl = new URL('./strings.json', import.meta.url).href;
+import TextEncoding from 'Utils/CodepageManager.js';
+import defaultStringsUrl from './defaultStrings.js';
 
 const TOKEN_CHAR = '\x1C';
 const PLACEHOLDER_REGEX = /\{(\d+)\}/g;
@@ -184,12 +184,18 @@ function fetchDictionaryFromUrl(url) {
 				url,
 				data => {
 					try {
-						const text =
-							typeof data === 'string'
-								? data
-								: new TextDecoder('utf-8').decode(
-										data instanceof ArrayBuffer ? new Uint8Array(data) : data
-									);
+						let text;
+						if (typeof data === 'string') {
+							text = data;
+						} else {
+							const bytes =
+								data instanceof Uint8Array
+									? data
+									: ArrayBuffer.isView(data)
+										? new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
+										: new Uint8Array(data);
+							text = TextEncoding.decode(bytes, 'utf-8');
+						}
 						resolve(JSON.parse(text));
 					} catch (err) {
 						reject(err);

@@ -515,20 +515,20 @@ class EntityControl {
 
 				// Open 1:1Chat
 				ContextMenu.addElement(DB.getMessage(360), () => {
-					PartyFriends.onOpenChat1to1(entity.display.name);
+					PartyFriends.onOpenChat1to1(entity.display.rawName || entity.display.name);
 				});
 
-				if (!Friends.isFriend(this.display.name)) {
+				if (!Friends.isFriend(this.display.rawName || this.display.name)) {
 					ContextMenu.nextGroup();
 					ContextMenu.addElement(DB.getMessage(358), () => {
-						Friends.addFriend(entity.display.name);
+						Friends.addFriend(entity.display.rawName || entity.display.name);
 					});
 				}
 
 				if (Session.hasParty && Session.isPartyLeader) {
 					ContextMenu.nextGroup();
 					ContextMenu.addElement(DB.getMessage(88).replace('%s', this.display.name), () => {
-						Group.onRequestInvitation(entity.GID, entity.display.name);
+						Group.onRequestInvitation(entity.GID, entity.display.rawName || entity.display.name);
 					});
 				}
 
@@ -600,7 +600,7 @@ class EntityControl {
 		}
 		// Show attack cursor on non-party members (PvP)
 		else if (Session.mapState.isPVP) {
-			if (Session.hasParty && PartyFriends.isGroupMember(this.display.name)) {
+			if (Session.hasParty && PartyFriends.isGroupMember(this.display.rawName || this.display.name)) {
 				return false;
 			}
 			return true;

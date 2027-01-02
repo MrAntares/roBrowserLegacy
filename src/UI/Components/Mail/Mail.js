@@ -473,10 +473,9 @@ function createMailList() {
 	}
 
 	for (let i = Mail.page * Mail.pageSize; i < Mail.list.mailList.length && i < (Mail.page + 1) * Mail.pageSize; i++) {
-		const from_name =
-			Mail.list.mailList[i].FromName.length > 15
-				? Mail.list.mailList[i].FromName.substring(0, 15) + '...'
-				: Mail.list.mailList[i].FromName;
+		const rawFromName = Mail.list.mailList[i].FromName;
+		const displayFromName = DB.translate(rawFromName, { preserveOnMissing: true });
+		const from_name = displayFromName.length > 15 ? displayFromName.substring(0, 15) + '...' : displayFromName;
 		const header =
 			Mail.list.mailList[i].HEADER.length > 23
 				? Mail.list.mailList[i].HEADER.substring(0, 23) + '...'
@@ -495,7 +494,7 @@ function createMailList() {
 						<div class="flex">
 							<div style="flex: 3;">
 								<span id="from_name_${mailId}" class="event_add_cursor tooltip name_data"> ${from_name}
-									<span class="tooltiptext to">${Mail.list.mailList[i].FromName}</span>
+									<span class="tooltiptext to">${displayFromName}</span>
 								</span>
 							</div>
 							<div style="flex: 3;">
@@ -522,8 +521,7 @@ function createMailList() {
 		const fromNameEl = root.querySelector(`#from_name_${mailId}`);
 		if (fromNameEl) {
 			fromNameEl.addEventListener('click', () => {
-				const toEl = root.querySelector(`#from_name_${mailId} .to`);
-				if (toEl) Mail.replyNewMail(toEl.textContent);
+				Mail.replyNewMail(rawFromName);
 			});
 		}
 

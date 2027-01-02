@@ -100,8 +100,8 @@ function onCreateRoomResult(pkt) {
 			ChatRoom.limit = ChatRoomCreate.limit;
 			ChatRoom.type = ChatRoomCreate.type;
 			ChatRoom.count = 1;
-			ChatRoom.members = [Session.Entity.display.name];
-			ChatRoom.owner = Session.Entity.display.name;
+			ChatRoom.members = [Session.Entity.display.rawName || Session.Entity.display.name];
+			ChatRoom.owner = Session.Entity.display.rawName || Session.Entity.display.name;
 			ChatRoom.append();
 
 			ChatBox.addText(DB.getMessage(64), ChatBox.TYPE.BLUE, ChatBox.FILTER.PUBLIC_LOG);
@@ -168,12 +168,13 @@ function onEnterRoomResult(pkt) {
  * @param {object} pkt - PACKET_ZC_MEMBER_NEWENTRY
  */
 function onMemberJoin(pkt) {
-	const name = DB.translate(pkt.name, { preserveOnMissing: true });
+	const rawName = pkt.name;
+	const displayName = DB.translate(pkt.name, { preserveOnMissing: true });
 	ChatRoom.count = pkt.curcount;
-	ChatRoom.members.push(name);
+	ChatRoom.members.push(rawName);
 
 	ChatRoom.updateChat();
-	ChatRoom.message(DB.getMessage(179).replace('%s', name), 'join');
+	ChatRoom.message(DB.getMessage(179).replace('%s', displayName), 'join');
 }
 
 /**
@@ -185,7 +186,7 @@ function onRoleChange(pkt) {
 	// One to remove the ownership and one to add ownership, we dont need the first packet !
 
 	if (pkt.role === 0) {
-		ChatRoom.owner = DB.translate(pkt.name, { preserveOnMissing: true });
+		ChatRoom.owner = pkt.name;
 		ChatRoom.updateChat();
 	}
 }
@@ -201,19 +202,20 @@ function onMemberLeave(pkt) {
 		return;
 	}
 
-	const name = DB.translate(pkt.name, { preserveOnMissing: true });
+	const rawName = pkt.name;
+	const displayName = DB.translate(pkt.name, { preserveOnMissing: true });
 	ChatRoom.count = pkt.curcount;
-	ChatRoom.removeMember(name);
+	ChatRoom.removeMember(rawName);
 	ChatRoom.updateChat();
 
 	// Leave the room
 	if (pkt.type === 0) {
-		ChatRoom.message(DB.getMessage(180).replace('%s', name), 'leave');
+		ChatRoom.message(DB.getMessage(180).replace('%s', displayName), 'leave');
 	}
 
 	// Kick out of the room
 	else {
-		ChatRoom.message(DB.getMessage(181).replace('%s', name), 'leave');
+		ChatRoom.message(DB.getMessage(181).replace('%s', displayName), 'leave');
 	}
 }
 
@@ -226,7 +228,7 @@ function onRoomUpdate(pkt) {
 	ChatRoom.limit = pkt.maxcount;
 	ChatRoom.count = pkt.curcount;
 	ChatRoom.type = pkt.type;
-	ChatRoom.title = DB.translate(pkt.title);
+	ChatRoom.title = pkt.title;
 	ChatRoom.updateChat();
 }
 
@@ -240,7 +242,7 @@ function onRoomEnter(pkt) {
 	ChatRoom.members = new Array(count);
 
 	for (let i = 0; i < count; ++i) {
-		const name = DB.translate(pkt.memberList[i].name, { preserveOnMissing: true });
+		const name = pkt.memberList[i].name;
 		if (pkt.memberList[i].role === 0) {
 			ChatRoom.owner = name;
 		}

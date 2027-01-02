@@ -83,7 +83,7 @@ ReadRodex.initData = function initData(data, mail) {
 
 	const nameEl = root.querySelector('.name');
 	if (nameEl) {
-		nameEl.textContent = mail.SenderName;
+		nameEl.textContent = DB.translate(mail.SenderName, { preserveOnMissing: true });
 	}
 	const titleEl = root.querySelector('.title-text');
 	if (titleEl) {

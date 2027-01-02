@@ -178,7 +178,9 @@ Rodex.createRodexList = function createRodexList(tabID = 0, search = false, term
 		const mail = mail_list[i];
 		const mailID = mail.MailID;
 		const title = mail.title.length > 18 ? mail.title.substring(0, 18) + '...' : mail.title;
-		const sender = mail.SenderName.length > 18 ? mail.SenderName.substring(0, 18) + '...' : mail.SenderName;
+		const rawSender = mail.SenderName;
+		const displaySender = DB.translate(rawSender, { preserveOnMissing: true });
+		const sender = displaySender.length > 18 ? displaySender.substring(0, 18) + '...' : displaySender;
 		const mail_image = mail.Isread ? 'icon_status_mail_read' : 'icon_status_mail_received';
 		const mail_content = Rodex.attachmentType[mail.type];
 		const remaining_days = parseInt(mail.expireDateTime / 60 / 60 / 24);
@@ -190,7 +192,7 @@ Rodex.createRodexList = function createRodexList(tabID = 0, search = false, term
 				</div>
 				<div class="mail-text">
 					<div class="title"><div id="mail_${mailID}" openType="${openType}" class="text event_add_cursor"><span data-text="2702"></span>${title}</div></div>
-					<div class="sender"><div id="sender_${mailID}" sender="${sender}" class="text event_add_cursor"><span data-text="2701"></span>${sender}</div></div>
+					<div class="sender"><div id="sender_${mailID}" class="text event_add_cursor"><span data-text="2701"></span>${sender}</div></div>
 				</div>
 				<div class="mail-content" data-background="${mail_content}"></div>
 				<div class="expire-days">${remaining_days} days</div>
@@ -203,6 +205,7 @@ Rodex.createRodexList = function createRodexList(tabID = 0, search = false, term
 		}
 		const senderEl = root.querySelector(`#sender_${mailID}`);
 		if (senderEl) {
+			senderEl.dataset.sender = rawSender;
 			senderEl.addEventListener('click', onClickReplyMail);
 		}
 		total++;
@@ -220,7 +223,11 @@ Rodex.getMailsByTabID = function getMailsByTabID(tabID) {
 };
 
 Rodex.getMailsBySender = function getMailsBySender(term) {
-	return Rodex.list.filter(mail => mail.SenderName.indexOf(term) > -1);
+	return Rodex.list.filter(
+		mail =>
+			mail.SenderName.indexOf(term) > -1 ||
+			DB.translate(mail.SenderName, { preserveOnMissing: true }).indexOf(term) > -1
+	);
 };
 
 Rodex.getMailsByTitle = function getMailsByTitle(term) {
@@ -437,7 +444,7 @@ function onClickReadMail(e) {
 function onClickReplyMail(e) {
 	e.stopImmediatePropagation();
 	const element = e.currentTarget;
-	const sender = element.getAttribute('sender');
+	const sender = element.dataset.sender || element.getAttribute('sender');
 	Rodex.requestOpenWriteRodex(sender);
 }
 

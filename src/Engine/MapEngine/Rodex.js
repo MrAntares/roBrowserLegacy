@@ -273,7 +273,6 @@ function rodexIcon(pkt) {
 function rodexList(pkt) {
 	if (pkt && Array.isArray(pkt.MailList)) {
 		for (let i = 0; i < pkt.MailList.length; ++i) {
-			pkt.MailList[i].SenderName = DB.translate(pkt.MailList[i].SenderName, { preserveOnMissing: true });
 			pkt.MailList[i].title = DB.translate(pkt.MailList[i].title);
 		}
 	}
@@ -345,7 +344,6 @@ function rodexGetItem(pkt) {
  * @param {object} pkt - PACKET.ZC.ACK_OPEN_WRITE_RODEX
  */
 function openWindowsWriteMail(pkt) {
-	pkt.receiveName = DB.translate(pkt.receiveName, { preserveOnMissing: true });
 	WriteRodex.append();
 	WriteRodex.initData(pkt);
 }
@@ -409,7 +407,6 @@ function rodexDelete(pkt) {
 
 function rodexCharacterInfo(pkt) {
 	if (pkt.CharID > 0) {
-		pkt.name = DB.translate(pkt.name, { preserveOnMissing: true });
 		WriteRodex.characterInfo(pkt);
 	} else {
 		ChatBox.addText(DB.getMessage(2615), ChatBox.TYPE.INFO_MAIL, ChatBox.FILTER.PUBLIC_LOG);

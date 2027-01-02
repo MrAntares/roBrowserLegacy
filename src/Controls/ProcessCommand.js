@@ -738,7 +738,7 @@ const CommandStore = {
 			const pkt = new PACKET.CZ.CLAN_CHAT();
 			const matches = text.match(/(^cl)\s+(.*)/);
 			if (matches && matches[2]) {
-				pkt.msg = Session.Entity.display.name + ' : ' + matches[2];
+				pkt.msg = (Session.Entity.display.rawName || Session.Entity.display.name) + ' : ' + matches[2];
 				Network.sendPacket(pkt);
 				return;
 			}
@@ -754,7 +754,7 @@ const CommandStore = {
 			const matches = text.match(/(^broadcast|^b)\s+(.*)/);
 			if (matches && matches[2]) {
 				const pkt = new PACKET.CZ.BROADCAST();
-				pkt.msg = Session.Entity.display.name + ' : ' + matches[2];
+				pkt.msg = (Session.Entity.display.rawName || Session.Entity.display.name) + ' : ' + matches[2];
 				Network.sendPacket(pkt);
 				return;
 			}
@@ -779,7 +779,7 @@ const CommandStore = {
 			const matches = text.match(/(^localbroadcast|^lb)\s+(.*)/);
 			if (matches && matches[2]) {
 				const pkt = new PACKET.CZ.LOCALBROADCAST();
-				pkt.msg = Session.Entity.display.name + ' : ' + matches[2];
+				pkt.msg = (Session.Entity.display.rawName || Session.Entity.display.name) + ' : ' + matches[2];
 				Network.sendPacket(pkt);
 				return;
 			}
