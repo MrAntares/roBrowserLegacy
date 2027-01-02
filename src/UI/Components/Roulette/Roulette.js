@@ -39,6 +39,11 @@ const REPLY_TIMEOUT_MS = 3000;
 const Roulette = new GUIComponent('Roulette', cssText);
 
 /**
+ * Use capture phase for keydown so Escape closes Roulette before EscapeWindow toggles
+ */
+Roulette.captureKeyEvents = true;
+
+/**
  * Render HTML
  */
 Roulette.render = () => htmlText;
@@ -344,7 +349,11 @@ function openItemInfo(itemId) {
  * @param {number} y
  */
 function showTooltip(text, x, y) {
-	const tooltip = Roulette.getRoot().querySelector('.tooltip');
+	const root = Roulette.getRoot();
+	const tooltip = root && root.querySelector('.tooltip');
+	if (!tooltip) {
+		return;
+	}
 	tooltip.textContent = text;
 	tooltip.style.left = x + 'px';
 	tooltip.style.top = Math.max(0, y) + 'px';
@@ -355,7 +364,8 @@ function showTooltip(text, x, y) {
  * Hide the text box
  */
 function hideTooltip() {
-	const tooltip = Roulette.getRoot().querySelector('.tooltip');
+	const root = Roulette.getRoot();
+	const tooltip = root && root.querySelector('.tooltip');
 	if (tooltip) {
 		tooltip.style.display = 'none';
 	}
@@ -503,7 +513,10 @@ Roulette.clean = function clean() {
 		this._host.style.display = 'none';
 	}
 	const root = this.getRoot();
-	const board = root && root.querySelector('.board');
+	if (!root) {
+		return;
+	}
+	const board = root.querySelector('.board');
 	if (board) {
 		board.innerHTML = '';
 	}
@@ -549,6 +562,22 @@ function hideWindow() {
  */
 Roulette.onKeyDown = function onKeyDown(event) {
 	if ((event.key === 'Escape' || event.which === KEYS.ESCAPE) && Roulette.isOpen()) {
+		const escape = this.manager?.components?.Escape;
+		if (escape && escape.__active && escape._host && escape._host.style.display !== 'none') {
+			return;
+		}
+		const active = document.activeElement;
+		const deepActive = active?.shadowRoot?.activeElement || active;
+		if (
+			deepActive &&
+			!this._host?.contains(active) &&
+			(deepActive.tagName === 'INPUT' ||
+				deepActive.tagName === 'TEXTAREA' ||
+				deepActive.tagName === 'SELECT' ||
+				deepActive.isContentEditable)
+		) {
+			return;
+		}
 		event.preventDefault();
 		event.stopImmediatePropagation();
 		onClickClose();
