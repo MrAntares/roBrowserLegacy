@@ -45,4 +45,46 @@ describe('BinaryReader', () => {
         expect(ry).toBe(200);  
         expect(rd).toBe(5);  
     });  
+
+    it('should construct over an ArrayBuffer sub-range with start and end', () => {
+        const buf = new Uint8Array([10, 20, 30, 40, 50, 60, 70, 80, 90, 100]).buffer;
+        const br = new BinaryReader(buf, 4, 8);
+        expect(br.length).toBe(4);
+        expect([br.readUByte(), br.readUByte(), br.readUByte(), br.readUByte()]).toEqual([50, 60, 70, 80]);
+    });
+
+    it('should construct over an ArrayBuffer sub-range with start only', () => {
+        const buf = new Uint8Array([10, 20, 30, 40, 50, 60, 70, 80, 90, 100]).buffer;
+        const br = new BinaryReader(buf, 6);
+        expect(br.length).toBe(4);
+        expect([br.readUByte(), br.readUByte(), br.readUByte(), br.readUByte()]).toEqual([70, 80, 90, 100]);
+    });
+
+    it('should honor an explicit empty range (0, 0)', () => {
+        const buf = new Uint8Array([1, 2, 3, 4]).buffer;
+        const br = new BinaryReader(buf, 0, 0);
+        expect(br.length).toBe(0);
+    });
+
+    it('should respect byteOffset and byteLength for a Uint8Array subarray', () => {
+        const backing = new Uint8Array([0, 1, 2, 3, 4, 5, 6, 7]);
+        const sub = backing.subarray(2, 5);
+        const br = new BinaryReader(sub);
+        expect(br.length).toBe(3);
+        expect([br.readUByte(), br.readUByte(), br.readUByte()]).toEqual([2, 3, 4]);
+    });
+
+    it('should apply start and end relative to a Uint8Array subarray', () => {
+        const backing = new Uint8Array([0, 1, 2, 3, 4, 5, 6, 7]);
+        const sub = backing.subarray(2, 7);
+        const br = new BinaryReader(sub, 1, 4);
+        expect(br.length).toBe(3);
+        expect([br.readUByte(), br.readUByte(), br.readUByte()]).toEqual([3, 4, 5]);
+    });
+
+    it('should slice a string input using start and end', () => {
+        const br = new BinaryReader('abcdef', 3, 5);
+        expect(br.length).toBe(2);
+        expect(br.readBinaryString(2)).toBe('de');
+    });
 });

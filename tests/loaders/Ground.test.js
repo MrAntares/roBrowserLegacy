@@ -119,4 +119,19 @@ describe('GND Loader', () => {
         expect(gnd.tiles).toBeDefined();
         expect(Array.isArray(gnd.tiles)).toBe(true);
     });
+
+    it('reads lightmap data from a nonzero-offset Uint8Array', () => {
+        const raw = new Uint8Array(buildMinimalGND(1, 1, { lightmapCount: 1 }));
+        // Lightmap payload starts after header (18) + textures header (8) + lightmap header (16) = 42
+        raw[42] = 0xab;
+        raw[43] = 0xcd;
+
+        const pad = 16;
+        const backing = new Uint8Array(pad + raw.byteLength + 16);
+        backing.set(raw, pad);
+
+        const gnd = new GND(backing.subarray(pad, pad + raw.byteLength));
+        expect(gnd.lightmap.data[0]).toBe(0xab);
+        expect(gnd.lightmap.data[1]).toBe(0xcd);
+    });
 });

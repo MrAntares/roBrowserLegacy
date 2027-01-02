@@ -240,7 +240,7 @@ export default class ReplayParser {
 			}
 
 			this.fp.seek(offset, 0);
-			const body = new Uint8Array(this.fp.buffer, offset, realLength);
+			const body = new Uint8Array(this.fp.buffer, this.fp.view.byteOffset + offset, realLength);
 
 			if (type === ContainerType.PacketStream) {
 				this.parsePacketStream(container, body);

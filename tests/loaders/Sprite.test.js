@@ -207,4 +207,44 @@ describe('SPR Loader', () => {
         expect(decoded[30]).toBe(42);
         expect(decoded[31]).toBe(99);
     });
+
+    it('reads indexed frames, RGBA frames, and palette from a nonzero-offset Uint8Array', () => {
+        // Build a synthetic SPR v2.0 with 1 uncompressed indexed frame (1x1),
+        // 1 RGBA frame (1x1), and a 1024-byte palette starting 16 bytes into a buffer.
+        const sprSize = 2 + 1 + 1 + 2 + 2 + (2 + 2 + 1) + (2 + 2 + 4) + 1024;
+        const pad = 16;
+        const backing = new Uint8Array(pad + sprSize + 16);
+        const view = new DataView(backing.buffer, pad, sprSize);
+        let off = 0;
+
+        view.setUint8(off++, 0x53); // 'S'
+        view.setUint8(off++, 0x50); // 'P'
+        view.setUint8(off++, 0);    // minor: version = 2.0
+        view.setUint8(off++, 2);    // major
+        view.setUint16(off, 1, true); off += 2; // indexed_count
+        view.setUint16(off, 1, true); off += 2; // rgba_count
+
+        // Indexed 1x1 frame with pixel index 7
+        view.setUint16(off, 1, true); off += 2;
+        view.setUint16(off, 1, true); off += 2;
+        view.setUint8(off++, 7);
+
+        // RGBA 1x1 frame with bytes [99, 100, 101, 255]
+        view.setUint16(off, 1, true); off += 2;
+        view.setUint16(off, 1, true); off += 2;
+        view.setUint8(off++, 99);
+        view.setUint8(off++, 100);
+        view.setUint8(off++, 101);
+        view.setUint8(off++, 255);
+
+        // Palette starting with byte 42
+        view.setUint8(off, 42);
+
+        const sub = backing.subarray(pad, pad + sprSize);
+        const spr = new SPR(sub);
+
+        expect(spr.frames[0].data[0]).toBe(7);
+        expect(Array.from(spr.frames[1].data)).toEqual([99, 100, 101, 255]);
+        expect(spr.palette[0]).toBe(42);
+    });
 });
