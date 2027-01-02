@@ -82352,6 +82352,63 @@ var init_SessionStorage = __esmMin((() => {
 			current_rank_points: 0,
 			next_rank_points: 0,
 			list: {}
+		},
+		/**
+		* Reset per-character and per-map-session state on logout, kick, disconnect, or character switch.
+		* Preserves account/server connection metadata (AID, AuthCode, ServerName, LangType, WebToken, isRenewal).
+		*/
+		resetCharacter() {
+			this.Entity = null;
+			this.Playing = false;
+			this.FreezeUI = false;
+			this.underAutoCounter = false;
+			this.moveAction = null;
+			this.bankMoney = 0;
+			this.overWeightPercent = 50;
+			this.petId = 0;
+			this.pet = {};
+			this.homunId = 0;
+			this.mercId = 0;
+			this.mercenaryId = 0;
+			this.elementalId = -1;
+			this.hasParty = false;
+			this.isPartyLeader = false;
+			this.hasGuild = false;
+			this.guildPermission = 0;
+			this.guildName = "";
+			this.isGuildMaster = false;
+			this.guildOnlineCount = 0;
+			this.hasCart = false;
+			this.CartNum = 0;
+			this.autoFollow = false;
+			this.autoFollowTarget = null;
+			this.noMove = false;
+			this.noMoveStartTick = 0;
+			this.battleTeam = 0;
+			this.battleChat = false;
+			this.requestCashShop = true;
+			this.captchaGetIdOnEntityClick = false;
+			this.captchaGetIdOnFloorClick = false;
+			this.captchaGetIdOnFloorRange = 1;
+			this.Achievement = null;
+			this.PCGoldTimer = null;
+			this.mapState.property = 0;
+			this.mapState.type = 0;
+			this.mapState.flag = 0;
+			this.mapState.isPVPZone = false;
+			this.mapState.isAgitZone = false;
+			this.mapState.isPVP = false;
+			this.mapState.isGVG = false;
+			this.mapState.isSiege = false;
+			this.mapState.isNoLockOn = false;
+			this.mapState.showPVPCounter = false;
+			this.mapState.showBFCounter = false;
+			this.mapState.isBattleField = false;
+			this.mapState.isPKZone = false;
+			this.mapState.isSiegeMode = false;
+			this.mapState.isEventPVPMode = false;
+			this.mapState.partyRestricted = false;
+			this.resetServerTime();
 		}
 	};
 }));
@@ -152498,6 +152555,10 @@ var init_Background = __esmMin((() => {
 		*/
 		static _removal = null;
 		/**
+		* @var {number} generation counter to invalidate stale async image/transition callbacks
+		*/
+		static _generation = 0;
+		/**
 		* Initialize Background component
 		*
 		* @param {Array} loading - Array of loading filenames stored in clientinfo.xml
@@ -152539,9 +152600,12 @@ var init_Background = __esmMin((() => {
 		* @param {function} callback once the image is loaded (optional)
 		*/
 		static setImage(filename, callback) {
+			const gen = ++Background._generation;
 			const exist = !!_container.parentNode;
 			Background._progress = -1;
 			Background._removal = null;
+			_container.style.zIndex = "1";
+			_canvas$2.style.zIndex = "2";
 			_container.innerHTML = "";
 			_container.style.backgroundImage = "none";
 			render$14();
@@ -152563,12 +152627,14 @@ var init_Background = __esmMin((() => {
 				filename.forEach((file, index) => {
 					const fullPath = DB.INTERFACE_PATH + file;
 					Client.loadFile(fullPath, (url) => {
+						if (gen !== Background._generation) return;
 						divs[index].style.backgroundImage = `url(${url})`;
 						loadedCount++;
 						if (loadedCount === total) {
 							if (exist && callback) callback();
 						}
 					}, () => {
+						if (gen !== Background._generation) return;
 						loadedCount++;
 						if (loadedCount === total) {
 							if (exist && callback) callback();
@@ -152578,16 +152644,19 @@ var init_Background = __esmMin((() => {
 			} else {
 				const fullPath = DB.INTERFACE_PATH + filename;
 				Client.loadFile(fullPath, (url) => {
+					if (gen !== Background._generation) return;
 					Object.assign(_container.style, {
 						backgroundImage: `url(${url})`,
 						backgroundSize: "100% 100%"
 					});
 					if (exist && callback) callback();
 				}, () => {
+					if (gen !== Background._generation) return;
 					if (exist && callback) callback();
 				});
 			}
 			if (!exist) transition(() => {
+				if (gen !== Background._generation) return;
 				document.body.appendChild(_container);
 				document.body.appendChild(_canvas$2);
 				if (callback) callback();
@@ -152642,11 +152711,13 @@ var init_Background = __esmMin((() => {
 		* @param {function} callback once the overlay hide the window (optional)
 		*/
 		static remove(callback) {
+			const gen = ++Background._generation;
 			const removal = { zIndex: [_container.style.zIndex, _canvas$2.style.zIndex] };
 			Background._removal = removal;
 			_container.style.zIndex = "1008";
 			_canvas$2.style.zIndex = "1009";
 			transition(() => {
+				if (gen !== Background._generation) return;
 				if (Background._removal !== removal) [_container.style.zIndex, _canvas$2.style.zIndex] = removal.zIndex;
 				else {
 					Background._removal = null;
@@ -152659,6 +152730,26 @@ var init_Background = __esmMin((() => {
 				}
 				if (callback) callback();
 			});
+		}
+		/**
+		* Immediately dismiss any active loading/login background and cancel pending callbacks.
+		* Used during disconnect/error recovery so loading screens cannot cover recovery dialogs.
+		*/
+		static clear() {
+			Background._generation++;
+			Background._removal = null;
+			Background._progress = -1;
+			if (Background._overlayAnim) {
+				Background._overlayAnim.stop();
+				Background._overlayAnim = null;
+			}
+			if (_overlay.parentNode) _overlay.parentNode.removeChild(_overlay);
+			_container.style.zIndex = "1";
+			_canvas$2.style.zIndex = "2";
+			if (_container.parentNode) _container.parentNode.removeChild(_container);
+			if (_canvas$2.parentNode) _canvas$2.parentNode.removeChild(_canvas$2);
+			_container.innerHTML = "";
+			_container.style.backgroundImage = "none";
 		}
 		/**
 		* Adding progress bar to background
@@ -236498,6 +236589,8 @@ function createPartyFriends(config) {
 		}
 		_preferences.friend = !_preferences.friend;
 		onChangeTab();
+		const tooltip = document.getElementById("ro-tooltip-party");
+		if (tooltip) tooltip.style.display = "none";
 	};
 	/**
 	* Removing the UI from window, save preferences
@@ -236516,9 +236609,9 @@ function createPartyFriends(config) {
 			if (!_skipSaveOnRemove && Object.keys(_detachedMembers).length > 0) this.saveDetachedMembers();
 			_skipSaveOnRemove = false;
 			_savedPositions = null;
-			const tooltip = document.getElementById("ro-tooltip-party");
-			if (tooltip) tooltip.style.display = "none";
 		}
+		const tooltip = document.getElementById("ro-tooltip-party");
+		if (tooltip) tooltip.style.display = "none";
 	};
 	/**
 	* Window Shortcuts
@@ -238864,6 +238957,7 @@ function createWinStats({ name, htmlText, cssText, hasTraits }) {
 			if (traitsEl) _preferences.traits = traitsEl.style.display !== "none";
 			_preferences.save();
 		}
+		if (_embedAnchor) this.unembed();
 	};
 	Component.onRequestUpdate = function onRequestUpdate() {};
 	return UIManager.addComponent(Component);
@@ -239294,6 +239388,17 @@ function memberPortrait(entity, look) {
 		save: false
 	};
 	return entity;
+}
+/**
+* Clear stored guild skills before notifying listeners so readers (e.g. QuickSlot)
+* see the skills as removed immediately.
+*
+* @param {object} component Guild component
+*/
+function _clearSkills(component) {
+	const removedSkillIds = _skills.map((skill) => skill.SKID);
+	_skills.length = 0;
+	for (let i = 0, count = removedSkillIds.length; i < count; ++i) component.onUpdateSkill(removedSkillIds[i], 0);
 }
 /**
 * Show the level-up arrow on each skill the player may actually raise
@@ -239937,6 +240042,7 @@ var init_Guild$1 = __esmMin((() => {
 	* Removing guild, stop rendering
 	*/
 	Guild.onRemove = function onRemove() {
+		if (_btnLevelUp && _btnLevelUp.parentNode) _btnLevelUp.remove();
 		Renderer.stop(renderMemberFaces);
 		_resetPositionsTab();
 	};
@@ -239951,7 +240057,7 @@ var init_Guild$1 = __esmMin((() => {
 		if (!root) return;
 		_members.length = 0;
 		_positions.length = 0;
-		_skills.length = 0;
+		_clearSkills(this);
 		_skpoints = 0;
 		_guildAccess = ACCESS_UNKNOWN;
 		_accessRequested = false;
@@ -240353,8 +240459,7 @@ var init_Guild$1 = __esmMin((() => {
 	};
 	Guild.setSkills = function setSkills(skills) {
 		const root = _root$17(this);
-		for (let i = 0, count = _skills.length; i < count; ++i) this.onUpdateSkill(_skills[i].SKID, 0);
-		_skills.length = 0;
+		_clearSkills(this);
 		const list = root.querySelector(".content.skills .skill_list");
 		if (list) list.innerHTML = "";
 		for (let i = 0, count = skills.length; i < count; ++i) this.addSkill(skills[i]);
@@ -243927,11 +244032,14 @@ function parseChatSetup() {
 	this.type = parseInt(root.querySelector("input[name=public]:checked").value, 10);
 	this.password = root.querySelector("input[name=password]").value;
 	if (this.title.length < 1) {
+		if (_validationOverlay && _validationOverlay.parentNode) _validationOverlay.remove();
 		const overlay = document.createElement("div");
 		overlay.className = "win_popup_overlay";
 		document.body.appendChild(overlay);
+		_validationOverlay = overlay;
 		const popup = UIManager.showMessageBox(DB.getMessage(13), "ok", () => {
-			document.body.removeChild(overlay);
+			if (overlay.parentNode) overlay.remove();
+			if (_validationOverlay === overlay) _validationOverlay = null;
 		}, true);
 		popup._host.style.top = parseInt(this._host.style.top, 10) - 120 + "px";
 		popup._host.style.left = parseInt(this._host.style.left, 10) + "px";
@@ -243940,7 +244048,7 @@ function parseChatSetup() {
 	this.requestRoom();
 	this.hide();
 }
-var ChatRoomCreate, _preferences$36, ChatRoomCreate_default;
+var _validationOverlay, ChatRoomCreate, _preferences$36, ChatRoomCreate_default;
 var init_ChatRoomCreate = __esmMin((() => {
 	init_DBManager();
 	init_KeyEventHandler();
@@ -243953,6 +244061,7 @@ var init_ChatRoomCreate = __esmMin((() => {
 	init_NpcBox();
 	init_NpcMenu();
 	init_InputBox();
+	_validationOverlay = null;
 	/**
 	* Create Component
 	*/
@@ -244024,6 +244133,8 @@ var init_ChatRoomCreate = __esmMin((() => {
 	* Once removed from DOM, save preferences
 	*/
 	ChatRoomCreate.onRemove = function onRemove() {
+		if (_validationOverlay && _validationOverlay.parentNode) _validationOverlay.remove();
+		_validationOverlay = null;
 		_preferences$36.show = this._host.style.display !== "none";
 		_preferences$36.y = parseInt(this._host.style.top, 10);
 		_preferences$36.x = parseInt(this._host.style.left, 10);
@@ -253588,16 +253699,19 @@ function getSceneTick$3() {
 	return SessionStorage_default.isReplay ? Renderer.sceneTick || SessionStorage_default.getReplayNow() : Renderer.tick || Date.now();
 }
 function loadStatusIcon(index) {
+	const gen = _cleanGeneration;
 	const tkmVariant = SessionStorage_default.Entity && DB.isTaeKwon(SessionStorage_default.Entity._job) && TKM_ICON_OVERRIDE[index] || null;
 	const iconName = tkmVariant || StatusInfo[index].icon;
 	_status[index].tkmVariant = tkmVariant;
 	Client.loadFile(`data/texture/effect/${iconName}`, (data) => {
+		if (gen !== _cleanGeneration || !_status[index] || _status[index].img) return;
 		Texture.load(data, function() {
-			if (_status[index] && !_status[index].img) addResizedStatusIcon(this, index);
+			if (gen === _cleanGeneration && _status[index] && !_status[index].img) addResizedStatusIcon(this, index, gen);
 		});
 	});
 }
-function addResizedStatusIcon(img, index) {
+function addResizedStatusIcon(img, index, gen) {
+	if (gen !== _cleanGeneration || !_status[index]) return;
 	if (img.width < 33 && img.height < 33) {
 		_status[index].img = img;
 		addElement$4(_status[index].element);
@@ -253620,6 +253734,7 @@ function addResizedStatusIcon(img, index) {
 	const resizedImg = new Image();
 	resizedImg.src = canvas.toDataURL();
 	resizedImg.onload = () => {
+		if (gen !== _cleanGeneration || !_status[index]) return;
 		_status[index].img = resizedImg;
 		addElement$4(_status[index].element);
 	};
@@ -253816,7 +253931,7 @@ function rendering$1(tick) {
 		}
 	}
 }
-var StatusIcons, _status, _statusList, _cursor, _hoveredStatus, _render_time, MAX_PER_FRAME, TKM_ICON_OVERRIDE, StatusIcons_default;
+var StatusIcons, _status, _statusList, _cursor, _hoveredStatus, _cleanGeneration, _render_time, MAX_PER_FRAME, TKM_ICON_OVERRIDE, StatusIcons_default;
 var init_StatusIcons = __esmMin((() => {
 	init_StatusInfo();
 	init_StatusConst();
@@ -253851,6 +253966,7 @@ var init_StatusIcons = __esmMin((() => {
 	_statusList = [];
 	_cursor = 0;
 	_hoveredStatus = null;
+	_cleanGeneration = 0;
 	/**
 	* @var {int} render wait time (ms per icon) and max icons checked per frame
 	*/
@@ -253895,7 +254011,9 @@ var init_StatusIcons = __esmMin((() => {
 	* Clean up component
 	*/
 	StatusIcons.clean = function clean() {
-		const container = StatusIcons.getRoot().querySelector("#StatusIcons");
+		_cleanGeneration++;
+		const root = StatusIcons.__loaded ? StatusIcons.getRoot() : null;
+		const container = root ? root.querySelector("#StatusIcons") : null;
 		if (container) container.innerHTML = "";
 		_status = {};
 		_statusList.length = 0;
@@ -259847,6 +259965,27 @@ function createBasicInfo(config) {
 		_preferences.save();
 	};
 	/**
+	* Reset per-character cached stats and DOM on map/session exit (not temporary teleport detach).
+	*/
+	Component.clean = function clean() {
+		const root = this.__loaded ? this.getRoot() : null;
+		this.base_exp = 0;
+		this.base_exp_next = 1;
+		this.job_exp = 0;
+		this.job_exp_next = -1;
+		this.weight = 0;
+		this.weight_max = 1;
+		if (root) {
+			root.querySelectorAll(".weight_value, .weight_total").forEach((el) => {
+				el.textContent = "0";
+			});
+			root.querySelectorAll(".weight").forEach((el) => {
+				el.style.color = "";
+				el.title = "";
+			});
+		}
+	};
+	/**
 	* Process shortcut
 	*
 	* @param {object} key
@@ -264154,6 +264293,18 @@ var init_Enchant = __esmMin((() => {
 			if (previewItem) previewItem.style.backgroundImage = "";
 		}
 		hideHoverOverlay();
+		if (EnchantEffectState.resultTimer) {
+			clearTimeout(EnchantEffectState.resultTimer);
+			EnchantEffectState.resultTimer = null;
+		}
+		EnchantEffectState.introEndAt = 0;
+		EnchantEffectState.activeEffects.length = 0;
+		hideEffectOverlay();
+		if (EnchantEffectState.overlayNode) {
+			EnchantEffectState.overlayNode.remove();
+			EnchantEffectState.overlayNode = null;
+		}
+		stopEffectRenderIfIdle();
 		setStatus("", false);
 	};
 	Enchant.onOpenEnchantUI = function onOpenEnchantUI(groupId) {
@@ -277284,6 +277435,15 @@ function getSkillOwner(id) {
 	return Controller$4;
 }
 /**
+* Whether any slot in a shortcut list holds an unloaded guild skill
+*
+* @param {Array} list
+* @return {boolean}
+*/
+function needsGuildSkills(list) {
+	return list.some((slot) => slot?.isSkill && getSkillOwner(slot.ID) === Guild_default && !ShortCut.getSkillById(slot.ID));
+}
+/**
 * Slot of the bar's list shown at a slot of the window. The official client
 * (fcn.00d83c80) adds the row shift times 9 to the first 36 slots, wrapping.
 *
@@ -277407,7 +277567,7 @@ function drawList(list) {
 	updateRowButtons(_preferences$28.size);
 	for (let i = 0, count = list.length; i < count; ++i) if (list[i].isSkill) {
 		skill = ShortCut.getSkillById(list[i].ID);
-		if (getSkillOwner(list[i].ID) === Guild_default) needGuildSkills = true;
+		if (!skill && getSkillOwner(list[i].ID) === Guild_default) needGuildSkills = true;
 		if (skill && skill.level) ShortCut.addElement(i, true, list[i].ID, list[i].count || skill.level);
 		else {
 			if (!_list$4[i]) _list$4[i] = {};
@@ -278292,6 +278452,7 @@ var init_ShortCut = __esmMin((() => {
 		_tabLists[tab] = list.map(copySlot);
 		_rotations[tab] = ((rotate | 0) % 4 + 4) % 4;
 		if (tab === getTab()) drawList(rotateList(_tabLists[tab], _rotations[tab]));
+		else if (needsGuildSkills(list)) ShortCut.onRequestGuildSkills();
 	};
 	/**
 	* @param {number} index shown
@@ -278423,7 +278584,7 @@ var init_ShortCut = __esmMin((() => {
 		_list$4[index].isSkill = isSkill;
 		_list$4[index].ID = ID;
 		if (isSkill) {
-			if (!count) return;
+			if (!count || !SkillInfo[ID]) return;
 			else {
 				_list$4[index].count = count;
 				file = SkillInfo[ID].Name;
@@ -278621,6 +278782,25 @@ var init_ShortCut = __esmMin((() => {
 	ShortCut_default = UIManager.addComponent(ShortCut);
 }));
 // src/Engine/MapEngine/Guild.js
+/**
+* Reset deferred/in-flight guild skill request tracking for a new character or guild exit
+*/
+function resetGuildSkillRequestState() {
+	_pendingGuildSkillRequest = false;
+	_guildSkillRequestInFlight = false;
+	_guildSkillsLoaded = false;
+}
+/**
+* Send a deferred guild skill list request once we know the player is in a guild
+*/
+function flushPendingGuildSkillRequest() {
+	if (!_pendingGuildSkillRequest) return;
+	_pendingGuildSkillRequest = false;
+	if (!_guildSkillsLoaded && !_guildSkillRequestInFlight) {
+		_guildSkillRequestInFlight = true;
+		GuildEngine.requestInfo(3);
+	}
+}
 function adler32(data) {
 	let s1 = 1;
 	let s2 = 0;
@@ -278655,6 +278835,7 @@ function onMemberMove(pkt) {
 function onGuildInfo(pkt) {
 	SessionStorage_default.guildOnlineCount = pkt.userNum;
 	Guild_default.setGuildInformations(pkt);
+	flushPendingGuildSkillRequest();
 }
 /**
 * Get guild access to tab
@@ -278685,10 +278866,7 @@ function onGuildOwnInfo(pkt) {
 	if (pkt.GName) SessionStorage_default.guildName = pkt.GName;
 	SessionStorage_default.Entity.GUID = pkt.GDID;
 	SessionStorage_default.Entity.GEmblemVer = pkt.emblemVersion;
-	if (_pendingGuildSkillRequest) {
-		_pendingGuildSkillRequest = false;
-		GuildEngine.requestInfo(3);
-	}
+	flushPendingGuildSkillRequest();
 	if (pkt.GDID && pkt.emblemVersion) GuildEngine.requestGuildEmblem(pkt.GDID, pkt.emblemVersion, (image, gif) => {
 		SessionStorage_default.Entity.setEntityGuildEmblem(image, gif);
 	});
@@ -278869,6 +279047,8 @@ function onGuildMemberPositionUpdate(pkt) {
 * @param {object} pkt - PACKET_ZC_GUILD_SKILLINFO
 */
 function onGuildSkillList(pkt) {
+	_guildSkillRequestInFlight = false;
+	_guildSkillsLoaded = true;
 	Guild_default.setPoints(pkt.skillPoint);
 	Guild_default.setSkills(pkt.skillList);
 }
@@ -278939,6 +279119,7 @@ function onGuildDestroy(pkt) {
 			SessionStorage_default.guildPermission = 0;
 			SessionStorage_default.guildOnlineCount = 0;
 			SessionStorage_default.Entity.GUID = 0;
+			resetGuildSkillRequestState();
 			Guild_default.reset();
 			ChatBox_default.addText(DB.getMessage(400), ChatBox_default.TYPE.BLUE, ChatBox_default.FILTER.GUILD);
 			break;
@@ -279040,6 +279221,7 @@ function reportDeparture(charName, reasonDesc, isSelf, announceID, reasonID) {
 	SessionStorage_default.guildPermission = 0;
 	SessionStorage_default.guildOnlineCount = 0;
 	SessionStorage_default.Entity.GUID = 0;
+	resetGuildSkillRequestState();
 	Guild_default.reset();
 }
 /**
@@ -279154,7 +279336,7 @@ function onGuildHostilityResult(pkt) {
 	}
 }
 function onGuildCastleInfo(pkt) {}
-var _emblems, _replayEmblems, _replayGeneration, _pendingGuildSkillRequest, _memberInfoTimer, _emblemNotified, _lastInvited, GuildEngine;
+var _emblems, _replayEmblems, _replayGeneration, _pendingGuildSkillRequest, _guildSkillRequestInFlight, _guildSkillsLoaded, _memberInfoTimer, _emblemNotified, _lastInvited, GuildEngine;
 var init_Guild = __esmMin((() => {
 	init_DBManager();
 	init_Inflate();
@@ -279190,6 +279372,14 @@ var init_Guild = __esmMin((() => {
 	* @var {boolean} shortcut bar asked for guild skills before guild info arrived
 	*/
 	_pendingGuildSkillRequest = false;
+	/**
+	* @var {boolean} a shortcut-triggered guild skill request is currently in flight
+	*/
+	_guildSkillRequestInFlight = false;
+	/**
+	* @var {boolean} guild skill list has been received for the current guild session
+	*/
+	_guildSkillsLoaded = false;
 	/**
 	* @var {number} timer waiting on the answer to a member info request
 	*/
@@ -279303,8 +279493,11 @@ var init_Guild = __esmMin((() => {
 		* Request the guild skill list, deferred until we know the player has a guild
 		*/
 		static requestGuildSkills() {
-			if (SessionStorage_default.hasGuild) GuildEngine.requestInfo(3);
-			else _pendingGuildSkillRequest = true;
+			if (_guildSkillsLoaded || _guildSkillRequestInFlight) return;
+			if (SessionStorage_default.hasGuild) {
+				_guildSkillRequestInFlight = true;
+				GuildEngine.requestInfo(3);
+			} else _pendingGuildSkillRequest = true;
 		}
 		/**
 		* Ask server to get guild informations
@@ -279448,6 +279641,7 @@ var init_Guild = __esmMin((() => {
 		*/
 		static resetForNewCharacter() {
 			SessionStorage_default.isGuildMaster = false;
+			resetGuildSkillRequestState();
 			clearTimeout(_memberInfoTimer);
 			_memberInfoTimer = 0;
 			Guild_default.reset();
@@ -288752,6 +288946,7 @@ var CppRuntime_exports = /* @__PURE__ */ __exportAll({
 	cameraView: () => cameraView,
 	cameraYaw: () => cameraYaw,
 	classMethod: () => classMethod,
+	clearRuntimeStatusState: () => clearRuntimeStatusState,
 	cloneStruct: () => cloneStruct,
 	cursor: () => cursor,
 	cursorAdd: () => cursorAdd,
@@ -289692,6 +289887,14 @@ function setActiveSkillEffects(effects) {
 function setHotkeyScript(call, hatEffectKey = null) {
 	_hotkeyScript = call;
 	_hatEffectKey = hatEffectKey;
+}
+/**
+* Clear active status runtime caches on logout, disconnect, or character change.
+*/
+function clearRuntimeStatusState() {
+	_statusKeys.clear();
+	g_cooldownOwner.values.clear();
+	g_activeSkillEffects.length = 0;
 }
 /**
 * The status effect list and the cooldown clocks from the engine's statuses
@@ -454681,6 +454884,7 @@ function Init$10() {
 	this.onFocusEnd = EntityControl.onFocusEnd;
 	this.onRoomEnter = EntityControl.onRoomEnter;
 	this.onContextMenu = EntityControl.onContextMenu;
+	this.isOwnEntity = EntityControl.isOwnEntity;
 	this.canAttackEntity = EntityControl.canAttackEntity;
 }
 var mat4$1, vec2$1, _matrix, EntityControl;
@@ -454729,15 +454933,17 @@ var init_EntityControl = __esmMin((() => {
 				case Entity.TYPE_PC:
 				case Entity.TYPE_ELEM:
 				case Entity.TYPE_HOM:
-				case Entity.TYPE_MERC: {
-					if ((KEYS.SHIFT === true || Controls_default.noshift === true) && this !== SessionStorage_default.Entity) {
+				case Entity.TYPE_MERC:
+					if (this.isOwnEntity()) {
+						if (!Camera.action.active) Cursor.setType(Cursor.ACTION.DEFAULT);
+						break;
+					}
+					if (KEYS.SHIFT === true || Controls_default.noshift === true || this.canAttackEntity()) {
 						if (!Camera.action.active) Cursor.setType(Cursor.ACTION.ATTACK);
 						break;
 					}
-					const action = this.canAttackEntity() ? Cursor.ACTION.ATTACK : Cursor.ACTION.DEFAULT;
-					Cursor.setType(action);
+					if (!Camera.action.active) Cursor.setType(Cursor.ACTION.DEFAULT);
 					break;
-				}
 				case Entity.TYPE_MOB:
 				case Entity.TYPE_UNIT:
 				case Entity.TYPE_NPC_ABR:
@@ -454841,10 +455047,11 @@ var init_EntityControl = __esmMin((() => {
 					MovementController_default.requestMovePrimitive(x, y);
 					return true;
 				}
-				case Entity.TYPE_PC:
+				case Entity.TYPE_PC: if (SessionStorage_default.captchaGetIdOnEntityClick) {
 					MovementController_default.clearMoveAction();
-					if (SessionStorage_default.captchaGetIdOnEntityClick) CaptchaSelector_default.addPlayer(this.GID);
+					CaptchaSelector_default.addPlayer(this.GID);
 					return true;
+				}
 			}
 			return false;
 		}
@@ -454866,7 +455073,8 @@ var init_EntityControl = __esmMin((() => {
 			switch (this.objecttype) {
 				case Entity.TYPE_PC:
 				case Entity.TYPE_ELEM:
-				case Entity.TYPE_HOM: if (KEYS.SHIFT === false && Controls_default.noshift === false && !this.canAttackEntity()) {
+				case Entity.TYPE_HOM:
+				case Entity.TYPE_MERC: if (!(!this.isOwnEntity() && (KEYS.SHIFT === true || Controls_default.noshift === true || this.canAttackEntity()))) {
 					if (!Camera.action.active) Cursor.setType(Cursor.ACTION.DEFAULT);
 					if (!SessionStorage_default.TouchTargeting && !SessionStorage_default.autoFollow) break;
 				}
@@ -454874,6 +455082,7 @@ var init_EntityControl = __esmMin((() => {
 				case Entity.TYPE_UNIT:
 				case Entity.TYPE_NPC_ABR:
 				case Entity.TYPE_NPC_BIONIC:
+					this._hasLockOn = true;
 					this.attachments.add({
 						uid: "lockon",
 						spr: "data/sprite/cursors.spr",
@@ -454919,10 +455128,13 @@ var init_EntityControl = __esmMin((() => {
 				case Entity.TYPE_PC:
 				case Entity.TYPE_ELEM:
 				case Entity.TYPE_HOM:
+				case Entity.TYPE_MERC:
 				case Entity.TYPE_MOB:
 				case Entity.TYPE_UNIT:
 				case Entity.TYPE_NPC_ABR:
-				case Entity.TYPE_NPC_BIONIC: if (Entity.Manager.getFocusEntity()) Network.sendPacket(new PACKET.CZ.CANCEL_LOCKON());
+				case Entity.TYPE_NPC_BIONIC:
+					if (this._hasLockOn && Entity.Manager.getFocusEntity()) Network.sendPacket(new PACKET.CZ.CANCEL_LOCKON());
+					this._hasLockOn = false;
 			}
 			this.display.display = false;
 			this.display.remove();
@@ -455066,8 +455278,11 @@ var init_EntityControl = __esmMin((() => {
 			}
 			return false;
 		}
+		static isOwnEntity() {
+			return this === SessionStorage_default.Entity || SessionStorage_default.homunId > 0 && this.GID === SessionStorage_default.homunId || SessionStorage_default.mercId > 0 && this.GID === SessionStorage_default.mercId || SessionStorage_default.elementalId > 0 && this.GID === SessionStorage_default.elementalId;
+		}
 		static canAttackEntity() {
-			if (this === SessionStorage_default.Entity) return false;
+			if (this.isOwnEntity() || SessionStorage_default.mapState.isNoLockOn) return false;
 			else if (SessionStorage_default.mapState.showBFCounter || SessionStorage_default.mapState.isBattleField) return (this.battleTeam || 0) !== SessionStorage_default.battleTeam;
 			else if (SessionStorage_default.mapState.isPVP) {
 				if (SessionStorage_default.hasParty && controller.isGroupMember(this.display.name)) return false;
@@ -460268,6 +460483,13 @@ function storePendingTransform(aid, key, value) {
 	pendingTransformations[aid][key] = value;
 }
 /**
+* Clear per-session pending transformation and life caches on logout/disconnect/character switch.
+*/
+function clearSessionCaches() {
+	for (const aid of Object.keys(pendingTransformations)) delete pendingTransformations[aid];
+	clearLifeCache();
+}
+/**
 * Find an Entity via AID and return it
 * Note: Currently Character ID (CID) is stored as AID in Entity
 * Note2: Need to review all AID implementation in both packet and entity
@@ -460785,6 +461007,7 @@ var init_EntityManager = __esmMin((() => {
 		setSupportPicking,
 		pendingTransformations,
 		storePendingTransform,
+		clearSessionCaches,
 		setEffectRelease
 	};
 	/**
@@ -467218,11 +467441,18 @@ function onMouseUp(event) {
 			if (entity) {
 				ET = entity.constructor;
 				entity.onMouseUp();
-				if (!SessionStorage_default.TouchTargeting && (Controls_default.noctrl === false || ![
+				const isMobTarget = [
 					ET.TYPE_MOB,
 					ET.TYPE_NPC_ABR,
 					ET.TYPE_NPC_BIONIC
-				].includes(entity.objecttype))) {
+				].includes(entity.objecttype);
+				const isPlayerAttackTarget = [
+					ET.TYPE_PC,
+					ET.TYPE_ELEM,
+					ET.TYPE_HOM,
+					ET.TYPE_MERC
+				].includes(entity.objecttype) && !entity.isOwnEntity() && !SessionStorage_default.mapState.isNoLockOn && (entity.canAttackEntity() || Controls_default.noshift || KEYS.SHIFT);
+				if (!SessionStorage_default.TouchTargeting && (Controls_default.noctrl === false || !isMobTarget && !isPlayerAttackTarget)) {
 					EntityManager.setFocusEntity(null);
 					entity.onFocusEnd();
 				}
@@ -480659,6 +480889,15 @@ var init_WinPopup = __esmMin((() => {
 }));
 // src/Engine/MapEngine/NPC.js
 /**
+* Remove NPC cutin DOM node and invalidate pending async cutin/book loads
+*/
+function cleanNPCUI() {
+	_npcSessionGeneration++;
+	_cutinGeneration++;
+	const cutin = document.getElementById("cutin");
+	if (cutin) cutin.remove();
+}
+/**
 * NPC write a message
 *
 * @param {object} pkt - PACKET.ZC.SAY_DIALOG
@@ -480816,6 +481055,7 @@ function onDealSelection(pkt) {
 			cancelDeal();
 		}
 	};
+	UIManager.trackTransient(WinDeal);
 	WinDeal.append();
 }
 /**
@@ -480823,11 +481063,14 @@ function onDealSelection(pkt) {
 * @param {object} pkt - PACKET.ZC.SHOW_IMAGE
 */
 function onCutin(pkt) {
+	const cutinGen = ++_cutinGeneration;
+	const sessionGen = _npcSessionGeneration;
 	const cutin = document.getElementById("cutin");
-	if (cutin) document.body.removeChild(cutin);
+	if (cutin) cutin.remove();
 	if (!pkt.imageName.length) return;
 	if (pkt.imageName.indexOf(".") === -1) pkt.imageName += ".bmp";
 	Client.loadFile(DB.INTERFACE_PATH + "illust/" + pkt.imageName, function(url) {
+		if (cutinGen !== _cutinGeneration || sessionGen !== _npcSessionGeneration) return;
 		const img = new Image();
 		img.decoding = "async";
 		img.src = url;
@@ -480951,8 +481194,10 @@ function onNavigation(pkt) {
 * @param {object} pkt - PACKET.ZC.READ_BOOK
 */
 function onReadBook(pkt) {
+	const sessionGen = _npcSessionGeneration;
 	const item = { ITID: pkt.bookID };
 	Client.loadFile(`data/book/${pkt.bookID}.txt`, (data) => {
+		if (sessionGen !== _npcSessionGeneration) return;
 		MakeReadBook_default.startBook(data, item);
 		MakeReadBook_default.openBook();
 	});
@@ -480981,6 +481226,7 @@ function NPCEngine$1() {
 	Network.hookPacket(PACKET.ZC.CLOSE_SCRIPT, onCloseScript);
 	Network.hookPacket(PACKET.ZC.DYNAMICNPC_CREATE_RESULT, onDynamicNPCCreateRequest);
 }
+var _npcSessionGeneration, _cutinGeneration;
 var init_NPC = __esmMin((() => {
 	init_DBManager();
 	init_SoundManager();
@@ -480995,6 +481241,7 @@ var init_NPC = __esmMin((() => {
 	init_InputBox();
 	init_NpcMenu();
 	init_WinPopup();
+	init_UIManager();
 	init_MiniMap();
 	init_ChatBox();
 	init_Navigation();
@@ -481002,6 +481249,8 @@ var init_NPC = __esmMin((() => {
 	init_GUIComponent();
 	init_KeyEventHandler();
 	init_PacketVerManager();
+	_npcSessionGeneration = 0;
+	_cutinGeneration = 0;
 	/**
 	* Next button pressed
 	*
@@ -481023,6 +481272,7 @@ var init_NPC = __esmMin((() => {
 		Network.sendPacket(pkt);
 		NpcBox_default.remove();
 	};
+	NPCEngine$1.clean = cleanNPCUI;
 }));
 // src/DB/Skills/CastAuraTable.js
 /** the default case's skills with no aura: 5401-5507, 6001-6006 and 6525-6606 */
@@ -484521,6 +484771,11 @@ function notePlayerStatus(type, on, values, notice) {
 */
 function equipmentEffect(entity, id, on) {
 	actorFor(entity).SetStackedEffect(id + EF.EF_HAT_EFFECT_BASE, on);
+}
+/** a new character or a logout: no statuses kept */
+function clearPlayerStatuses() {
+	_playerStatuses.length = 0;
+	clearRuntimeStatusState();
 }
 /**
 * On a new map the client relaunches the effects of the
@@ -490219,6 +490474,13 @@ function EntityEngine() {
 	Network.hookPacket(PACKET.ZC.MVP_GETTING_ITEM, onEntityMvpRewardItemMessage);
 	Network.hookPacket(PACKET.ZC.ACK_CHANGE_TITLE, onTitleChangeAck);
 	Network.hookPacket(PACKET.ZC.HAT_EFFECT, onHatEffects);
+}
+/**
+* Clear per-session entity caches (clan emblems, pending transformations, life cache).
+*/
+function clearEntitySessionState() {
+	for (const aid of Object.keys(clanEmblems)) delete clanEmblems[aid];
+	EntityManager.clearSessionCaches();
 }
 var MER_TALK_STATUS, EF_NEW_ROLLINGCUTTER_COUNT_01, EF_MINEFFECT_ROLLINGCUTTER_01, FREEZE_ON_CAST, CAST_FRAME_SEQUENCE, SkillNameDisplayExclude, SkillBlueCombo, C_MULTIHIT_DELAY, KEEP_SKILL_ATTACK_SPEED, AVG_ATTACK_SPEED, AVG_ATTACKED_SPEED, DEFAULT_ZERO_MT, ACT_TICK_MS, ST_DANCE, ST_SING, clanEmblems;
 var init_Entity = __esmMin((() => {
@@ -509687,6 +509949,11 @@ function onConnectionAccepted$2(pkt) {
 * @param {object} pkt - PACKET.ZC.REFUSE_ENTER
 */
 function onConnectionRefused$2(pkt) {
+	cleanupMapSession({
+		closeNetwork: true,
+		stopAudio: true,
+		clearBackground: true
+	});
 	UIManager.showErrorBox(DB.getMessage(9));
 }
 /**
@@ -509844,6 +510111,7 @@ function onMapChange(pkt) {
 function onServerChange(pkt) {
 	MovementController_default.setNoMove(true);
 	if (SessionStorage_default.Entity) SessionStorage_default.Entity.setState(SessionStorage_default.Entity.ACTION.IDLE, true);
+	Network.onDisconnect = null;
 	Network.expectClose();
 	MapEngine.init(pkt.addr.ip, pkt.addr.port, pkt.mapName);
 }
@@ -509870,12 +510138,14 @@ function clearNavigationForMapExit() {
 }
 function cleanGameUI() {
 	clearNavigationForMapExit();
+	NPCEngine$1.clean();
 	SearchStore_default.close();
 	WhisperBox.clearAll();
 	MemorialDungeon_default.close();
 	EntryQueueEngine.clean();
 	AgencyJoinRequest_default.clean();
 	const tasks = [
+		[BasicInfoController, "clean"],
 		[BasicInfoController, "remove"],
 		[PlayerViewEquipController, "remove"],
 		[StatusIcons_default, "clean"],
@@ -509909,18 +510179,22 @@ function onExitFail(pkt) {
 	ChatBox_default.addText(DB.getMessage(502), ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
 }
 /**
-* Server accept to disconnect us
+* Tear down active map session state, UI components, scene timers, and audio.
 *
-* @param {object} pkt - PACKET.ZC.REFUSE_QUIT
+* @param {object} [options]
+* @param {boolean} [options.closeNetwork=false] - Close active socket without firing onDisconnect
+* @param {boolean} [options.stopAudio=true] - Stop SoundManager and BGM
+* @param {boolean} [options.clearBackground=false] - Immediately dismiss any loading background
 */
-function onExitSuccess() {
-	if (_exiting) return;
-	_exiting = true;
+function cleanupMapSession({ closeNetwork = false, stopAudio = true, clearBackground = false } = {}) {
 	if (_exitTimer !== null) {
 		Events.clearTimeout(_exitTimer);
 		_exitTimer = null;
 	}
-	if (PacketVerManager_default.value >= 20170315 && SessionStorage_default.WebToken) ShortCut_default.saveToServer();
+	Network.onDisconnect = null;
+	MapRenderer.cancelLoad();
+	if (clearBackground) Background.clear();
+	SessionStorage_default.Playing = false;
 	MapEngine.onReplayMapLoad = null;
 	if (typeof MapEngine.onReplayExit === "function") {
 		const onReplayExit = MapEngine.onReplayExit;
@@ -509929,9 +510203,8 @@ function onExitSuccess() {
 	}
 	GuildEngine.clearReplayEmblems();
 	GuildEngine.guild_id = 0;
+	clearPlayerStatuses();
 	cleanGameUI();
-	SessionStorage_default.Achievement = null;
-	SessionStorage_default.PCGoldTimer = null;
 	clearTracked();
 	Mouse.intersect = false;
 	UIManager.removeComponents();
@@ -509940,11 +510213,46 @@ function onExitSuccess() {
 	SoundManager.syncVolumeFromPreferences();
 	Events.freeScene();
 	SessionStorage_default.resetReplayClock();
-	Network.close();
+	if (closeNetwork) {
+		Network.expectClose();
+		Network.close();
+	}
 	Renderer.stop();
 	MapRenderer.free();
-	SoundManager.stop();
-	BGM.stop();
+	clearEntitySessionState();
+	SessionStorage_default.resetCharacter();
+	if (stopAudio) {
+		SoundManager.stop();
+		BGM.stop();
+	}
+}
+/**
+* Unexpected disconnect while connected to map server
+*/
+function onMapDisconnect() {
+	if (_exiting) return;
+	_exiting = true;
+	cleanupMapSession({
+		closeNetwork: false,
+		stopAudio: true,
+		clearBackground: true
+	});
+	UIManager.showErrorBox("Disconnected from Server.");
+}
+/**
+* Server accept to disconnect us
+*
+* @param {object} pkt - PACKET.ZC.REFUSE_QUIT
+*/
+function onExitSuccess() {
+	if (_exiting) return;
+	_exiting = true;
+	if (PacketVerManager_default.value >= 20170315 && SessionStorage_default.WebToken) ShortCut_default.saveToServer();
+	cleanupMapSession({
+		closeNetwork: true,
+		stopAudio: true,
+		clearBackground: true
+	});
 	__vitePreloadThunk(() => Promise.resolve().then(() => (init_GameEngine(), GameEngine_exports)).then((m) => () => m.default.reload()), void 0, import.meta.url);
 }
 /**
@@ -510233,22 +510541,23 @@ function onConfigUpdate(type, val) {
 * Go back from map-server to char-server
 */
 function onRestart() {
+	if (_exiting) return;
+	_exiting = true;
+	if (_exitTimer !== null) {
+		Events.clearTimeout(_exitTimer);
+		_exitTimer = null;
+	}
+	Network.onDisconnect = null;
+	Network.expectClose();
+	Network.close();
+	MapRenderer.cancelLoad();
+	SessionStorage_default.Playing = false;
+	Mouse.intersect = false;
 	__vitePreloadThunk(() => Promise.resolve().then(() => (init_CharEngine(), CharEngine_exports)).then((m) => () => m.default.reload(() => {
-		MapEngine.onReplayMapLoad = null;
-		if (typeof MapEngine.onReplayExit === "function") {
-			const onReplayExit = MapEngine.onReplayExit;
-			MapEngine.onReplayExit = null;
-			onReplayExit();
-		}
-		GuildEngine.clearReplayEmblems();
-		cleanGameUI();
-		Preferences.endReplayIsolation();
-		BGM.syncVolumeFromPreferences();
-		SoundManager.syncVolumeFromPreferences();
-		Events.freeScene();
-		SessionStorage_default.resetReplayClock();
-		MapRenderer.free();
-		Renderer.stop();
+		cleanupMapSession({
+			closeNetwork: false,
+			stopAudio: false
+		});
 	})), void 0, import.meta.url);
 }
 /**
@@ -510284,6 +510593,7 @@ var init_MapEngine = __esmMin((() => {
 	init_KeyEventHandler();
 	init_UIManager();
 	init_UIVersionManager();
+	init_Background();
 	init_EffectManager();
 	init_Escape();
 	init_ChatBox();
@@ -510426,6 +510736,7 @@ var init_MapEngine = __esmMin((() => {
 			_mapName = mapName;
 			_exiting = false;
 			_exitTimer = null;
+			Network.onDisconnect = onMapDisconnect;
 			const forceAddress = Configs.get("forceUseAddress");
 			const server_info = Configs.getServer();
 			const current_ip = forceAddress ? server_info.address : typeof ip === "string" ? ip : Network.utils.longToIP(ip);
@@ -510433,6 +510744,11 @@ var init_MapEngine = __esmMin((() => {
 			Network.connect(current_ip, port, (success) => {
 				MapRenderer.currentMap = "";
 				if (!success) {
+					cleanupMapSession({
+						closeNetwork: false,
+						stopAudio: true,
+						clearBackground: true
+					});
 					UIManager.showErrorBox(DB.getMessage(1));
 					return;
 				}
@@ -510647,21 +510963,13 @@ var init_MapEngine = __esmMin((() => {
 	MapEngine.onReplayExit = null;
 	MapEngine.onReplayMapLoad = null;
 	MapEngine.exit = onExitSuccess;
+	MapEngine.cleanup = cleanupMapSession;
 	MapEngine.cleanForReplayRestart = function cleanForReplayRestart() {
-		GuildEngine.clearReplayEmblems();
-		cleanGameUI();
-		Mouse.intersect = false;
-		UIManager.removeComponents();
-		Preferences.endReplayIsolation();
-		BGM.syncVolumeFromPreferences();
-		SoundManager.syncVolumeFromPreferences();
-		Events.freeScene();
-		SessionStorage_default.resetReplayClock();
-		Network.close();
-		Renderer.stop();
-		MapRenderer.free();
-		SoundManager.stop();
-		BGM.stop();
+		cleanupMapSession({
+			closeNetwork: true,
+			stopAudio: true,
+			clearBackground: true
+		});
 	};
 }));
 // src/UI/Components/PincodeWindow/PincodeWindow.html?raw
@@ -513933,6 +514241,12 @@ var init_CharEngine = __esmMin((() => {
 	CharEngine = class CharEngine {
 		static init(server) {
 			BGM.play("01.mp3");
+			SessionStorage_default.Playing = false;
+			Network.onDisconnect = () => {
+				Network.onDisconnect = null;
+				UIManager.removeComponents();
+				UIManager.showErrorBox("Disconnected from Server.");
+			};
 			MapEngine.needsUIVerUpdate = _server$1 !== server;
 			_server$1 = server;
 			const forceAddress = Configs.get("forceUseAddress");
@@ -513984,6 +514298,9 @@ var init_CharEngine = __esmMin((() => {
 		* @param {function} [onBlack] - run once the fade has covered the screen
 		*/
 		static reload(onBlack) {
+			SessionStorage_default.Playing = false;
+			Network.onDisconnect = null;
+			Network.expectClose();
 			Network.close();
 			Background.setLoginBackground(() => {
 				if (onBlack) onBlack();
@@ -521663,6 +521980,14 @@ function onServerClosed(pkt) {
 		case 110: msg_id = 1589;
 	}
 	SkillTargetSelection_default.remove();
+	Network.onDisconnect = null;
+	Network.expectClose();
+	Network.close();
+	MapEngine.cleanup({
+		closeNetwork: false,
+		stopAudio: false,
+		clearBackground: true
+	});
 	UIManager.showMessageBox(DB.getMessage(msg_id), "ok", () => {
 		Renderer.stop();
 		MapRenderer.cancelLoad();
@@ -521672,7 +521997,6 @@ function onServerClosed(pkt) {
 		Background.setLoginBackground();
 		Controller.append();
 	}, true);
-	Network.close();
 }
 var WinLoading, _server, _charServers, _loginID, LoginEngine;
 var init_LoginEngine = __esmMin((() => {
@@ -521684,6 +522008,7 @@ var init_LoginEngine = __esmMin((() => {
 	init_Thread();
 	init_SessionStorage();
 	init_CharEngine();
+	init_MapEngine();
 	init_NetworkManager();
 	init_PacketVerManager();
 	init_PacketStructure();
@@ -521701,6 +522026,8 @@ var init_LoginEngine = __esmMin((() => {
 	init_TOTP();
 	init_WinLoginOTP();
 	init_WinLogin();
+	init_StatusIcons();
+	init_StatusChange();
 	init_preload_helper();
 	/**
 	* Creating WinLoading
@@ -521734,6 +522061,9 @@ var init_LoginEngine = __esmMin((() => {
 			const q = new Queue$2();
 			Configs.setServer(server);
 			UIManager.removeComponents();
+			StatusIcons_default.clean();
+			clearPlayerStatuses();
+			SessionStorage_default.resetCharacter();
 			SessionStorage_default.LangType = "langtype" in server ? parseInt(server.langtype, 10) : 1;
 			SessionStorage_default.isRenewal = Configs.get("renewal", false);
 			console.log("%c[LOGIN] Game Mode: ", "color:#007000", SessionStorage_default.isRenewal ? "RENEWAL" : "PRE-RENEWAL");
@@ -522794,9 +523124,12 @@ var init_GameEngine = __esmMin((() => {
 	init_Thread();
 	init_Context();
 	init_LoginEngine();
+	init_StatusIcons();
+	init_SessionStorage();
 	init_NetworkManager();
 	init_Renderer();
 	init_MapRenderer();
+	init_StatusChange();
 	init_UIManager();
 	init_CursorManager();
 	init_Scrollbar();
@@ -522854,6 +523187,9 @@ var init_GameEngine = __esmMin((() => {
 			BGM.setAvailableExtensions(Configs.get("BGMFileExtension", ["mp3"]));
 			BGM.play("01.mp3");
 			UIManager.removeComponents();
+			StatusIcons_default.clean();
+			clearPlayerStatuses();
+			SessionStorage_default.resetCharacter();
 			Network.close();
 			Background.init();
 			Background.resize(Renderer.width, Renderer.height);
@@ -522926,6 +523262,7 @@ var init_UIManager = __esmMin((() => {
 	init_Common$1();
 	init_UIVersionManager();
 	init_KeyEventHandler();
+	init_ButtonTooltip();
 	init_MessageBox();
 	init_preload_helper();
 	(function injectCommonCSS() {
@@ -522957,12 +523294,34 @@ var init_UIManager = __esmMin((() => {
 	/**
 	* User Interface Manager
 	*/
-	UIManager = class {
+	UIManager = class UIManager {
 		/**
 		* Components cache
 		* @var {array} Components List
 		*/
 		static components = {};
+		/**
+		* Transient cloned popups not registered in components (WinMSG, WinPrompt, WinError, WinDeal)
+		* @var {Set<GUIComponent>}
+		*/
+		static transientComponents = /* @__PURE__ */ new Set();
+		/**
+		* Track a transient cloned component so removeComponents() closes it too.
+		*
+		* @param {GUIComponent} component
+		* @param {function} [extraCleanup] - Optional cleanup callback (e.g. removing an overlay)
+		*/
+		static trackTransient(component, extraCleanup) {
+			if (!component) return component;
+			this.transientComponents.add(component);
+			const prevOnRemove = component.onRemove;
+			component.onRemove = function onTransientRemove() {
+				UIManager.transientComponents.delete(this);
+				if (typeof prevOnRemove === "function") prevOnRemove.call(this);
+				if (typeof extraCleanup === "function") extraCleanup();
+			};
+			return component;
+		}
 		/**
 		* Store a component in the manager
 		*
@@ -522992,7 +523351,24 @@ var init_UIManager = __esmMin((() => {
 		static removeComponents() {
 			const keys = Object.keys(this.components);
 			const count = keys.length;
-			for (let i = 0; i < count; ++i) this.components[keys[i]].remove();
+			for (let i = 0; i < count; ++i) {
+				const component = this.components[keys[i]];
+				if (!component) continue;
+				try {
+					component.remove();
+				} catch (err) {
+					console.error("[UIManager] Failed to remove component:", keys[i], err);
+				}
+			}
+			for (const transient of Array.from(this.transientComponents)) {
+				try {
+					transient.remove();
+				} catch (err) {
+					console.error("[UIManager] Failed to remove transient component:", transient?.name, err);
+				}
+				this.transientComponents.delete(transient);
+			}
+			hideButtonTooltip();
 		}
 		/**
 		* When resizing window, some components can be outside the screen size and
@@ -523043,6 +523419,9 @@ var init_UIManager = __esmMin((() => {
 			};
 			overlay = _createOverlay();
 			WinError.onAppend = _prioritizeKeyDown;
+			this.trackTransient(WinError, () => {
+				if (overlay && overlay.parentNode) overlay.remove();
+			});
 			WinError.append();
 			return WinError;
 		}
@@ -523075,6 +523454,7 @@ var init_UIManager = __esmMin((() => {
 				};
 				WinMSG.onAppend = _prioritizeKeyDown;
 			}
+			this.trackTransient(WinMSG);
 			WinMSG.append();
 			return WinMSG;
 		}
@@ -523099,6 +523479,7 @@ var init_UIManager = __esmMin((() => {
 					if (onNo) onNo();
 				})]);
 			};
+			this.trackTransient(WinPrompt);
 			WinPrompt.append();
 			return WinPrompt;
 		}
