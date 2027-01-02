@@ -166,6 +166,69 @@ class UIManager {
 	}
 
 	/**
+	 * Whether a higher-priority Escape target (transient popup, skill targeting,
+	 * visible Escape menu, focused editable field outside `component`, or a
+	 * higher-stacked capture window) should handle Escape before `component`.
+	 *
+	 * @param {GUIComponent} component
+	 * @returns {boolean}
+	 */
+	static hasHigherEscapeTarget(component) {
+		for (const comp of this.transientComponents) {
+			if (
+				comp.__active &&
+				typeof comp.onKeyDown === 'function' &&
+				comp._host &&
+				comp._host.style.display !== 'none'
+			) {
+				return true;
+			}
+		}
+
+		const sts = this.components.SkillTargetSelection;
+		if (sts && sts.__active && sts._host && sts._host.style.display !== 'none') {
+			return true;
+		}
+
+		const escape = this.components.Escape;
+		if (escape && escape.__active && escape._host && escape._host.style.display !== 'none') {
+			return true;
+		}
+
+		const deepActive = KEYS.getDeepActiveElement();
+		if (
+			deepActive &&
+			!component?._host?.contains(document.activeElement) &&
+			(deepActive.tagName === 'INPUT' ||
+				deepActive.tagName === 'TEXTAREA' ||
+				deepActive.tagName === 'SELECT' ||
+				deepActive.isContentEditable)
+		) {
+			return true;
+		}
+
+		const myZ = parseInt(component?._host?.style.zIndex || 0, 10);
+		const nonEscapeHuds = new Set(['ChatBox', 'ShortCuts', 'HomunInformations', 'PetInformations']);
+		for (const [name, other] of Object.entries(this.components)) {
+			if (
+				other === component ||
+				nonEscapeHuds.has(name) ||
+				!other.__active ||
+				!other.captureKeyEvents ||
+				typeof other.onKeyDown !== 'function' ||
+				!other._host
+			) {
+				continue;
+			}
+			if (getComputedStyle(other._host).display !== 'none' && parseInt(other._host.style.zIndex || 0, 10) > myZ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * Get component stored in manager
 	 *
 	 * @param {string} component name

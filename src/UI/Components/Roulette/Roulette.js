@@ -64,7 +64,8 @@ const _preferences = Preferences.get(
  * @var {object} Roulette state, mirrors the official client's roulette manager
  */
 const _state = {
-	serial: 0,
+	openSerial: null, // serial from ZC_ACK_OPEN_ROULETTE
+	boardSerial: null, // serial from ZC_ACK_ROULETTE_INFO
 	step: 0, // current row
 	idx: 0, // prize column in the current row
 	hasPrize: false, // a prize is waiting to be claimed
@@ -197,6 +198,13 @@ function clearSyncTimer() {
  */
 function canStartNow() {
 	return _state.canStart && !_state.spinning && !_state.hasPrize && !_pendingStartTimer && Date.now() >= _cooldownEnd;
+}
+
+/**
+ * @returns {boolean} whether GetWinPrize can send a claim request right now
+ */
+function canClaimNow() {
+	return _state.hasPrize && !_claiming && !_pendingClaimTimer && Date.now() >= _cooldownEnd;
 }
 
 /**
@@ -493,7 +501,8 @@ Roulette.clean = function clean() {
 	_lastResult = null;
 	_highlightCol = null;
 
-	_state.serial = 0;
+	_state.openSerial = null;
+	_state.boardSerial = null;
 	_state.step = 0;
 	_state.idx = 0;
 	_state.hasPrize = false;
@@ -564,37 +573,7 @@ function hideWindow() {
  */
 Roulette.onKeyDown = function onKeyDown(event) {
 	if ((event.key === 'Escape' || event.which === KEYS.ESCAPE) && Roulette.isOpen()) {
-		const components = this.manager?.components;
-		const sts = components?.SkillTargetSelection;
-		if (sts && sts.__active && sts._host && sts._host.style.display !== 'none') {
-			return;
-		}
-		const escape = components?.Escape;
-		if (escape && escape.__active && escape._host && escape._host.style.display !== 'none') {
-			return;
-		}
-		const myZ = parseInt(this._host?.style.zIndex || 0, 10);
-		for (const name of ['Navigation', 'HotkeyGuide']) {
-			const other = components?.[name];
-			if (
-				other &&
-				other.__active &&
-				other._host &&
-				getComputedStyle(other._host).display !== 'none' &&
-				parseInt(other._host.style.zIndex || 0, 10) > myZ
-			) {
-				return;
-			}
-		}
-		const deepActive = KEYS.getDeepActiveElement();
-		if (
-			deepActive &&
-			!this._host?.contains(document.activeElement) &&
-			(deepActive.tagName === 'INPUT' ||
-				deepActive.tagName === 'TEXTAREA' ||
-				deepActive.tagName === 'SELECT' ||
-				deepActive.isContentEditable)
-		) {
+		if (this.manager?.hasHigherEscapeTarget?.(this)) {
 			return;
 		}
 		event.preventDefault();
@@ -614,12 +593,13 @@ Roulette.onOpen = function onOpen(pkt) {
 	_syncPendingState = false;
 
 	const sessionKey = getSessionKey();
-	if (_state.boardSession !== sessionKey || _state.serial !== pkt.serial) {
+	if (_state.boardSession !== sessionKey || (_state.openSerial !== null && _state.openSerial !== pkt.serial)) {
 		_state.items = [];
+		_state.boardSerial = null;
 		_lastResult = null;
 	}
 
-	_state.serial = pkt.serial;
+	_state.openSerial = pkt.serial;
 	_state.additionItemID = pkt.additionItemID;
 	_state.gold = pkt.goldPoint;
 	_state.silver = pkt.silverPoint;
@@ -700,7 +680,7 @@ Roulette.onOpenFailed = function onOpenFailed() {
  */
 Roulette.onRouletteInfo = function onRouletteInfo(pkt) {
 	_state.boardSession = getSessionKey();
-	_state.serial = pkt.serial;
+	_state.boardSerial = pkt.serial;
 	_state.items = pkt.items.filter(item => item.row < Layout.ROWS && item.position < Layout.rowLength(item.row));
 	renderBoard();
 
@@ -733,7 +713,7 @@ Roulette.onGenerate = function onGenerate(pkt, losing) {
 	_state.losing = losing;
 
 	_lastResult = {
-		serial: _state.serial,
+		serial: _state.openSerial,
 		step: validStep,
 		idx: pkt.idx,
 		losing
@@ -778,6 +758,7 @@ Roulette.onItemReceived = function onItemReceived(pkt) {
 Roulette.onItemReceiveFailed = function onItemReceiveFailed() {
 	clearClaimTimer();
 	_claiming = false;
+	refresh();
 	requestSyncState();
 };
 
@@ -824,19 +805,19 @@ function onClickStart() {
 		_pendingStartTimer = null;
 		if (!_state.spinning && Date.now() >= _cooldownEnd) {
 			_state.canStart = true;
-			refresh();
 		}
+		refresh();
 	}, REPLY_TIMEOUT_MS);
 
 	Network.sendPacket(new PACKET.CZ.REQ_GENERATE_ROULETTE());
-	updateArrows();
+	refresh();
 }
 
 /**
- * GetWinPrize: CZ_RECV_ROULETTE_ITEM while a prize is held
+ * GetWinPrize: CZ_RECV_ROULETTE_ITEM while a prize is held and cooldown has elapsed
  */
 function onClickPrize() {
-	if (!_state.hasPrize || _claiming) {
+	if (!canClaimNow()) {
 		return;
 	}
 	_claiming = true;
@@ -844,11 +825,13 @@ function onClickPrize() {
 	_pendingClaimTimer = setTimeout(() => {
 		_pendingClaimTimer = null;
 		_claiming = false;
+		refresh();
 	}, REPLY_TIMEOUT_MS);
 
 	const pkt = new PACKET.CZ.RECV_ROULETTE_ITEM();
 	pkt.condition = 0;
 	Network.sendPacket(pkt);
+	refresh();
 }
 
 /**
@@ -866,14 +849,15 @@ function startSpin() {
 
 	const frames = Layout.spinFrames(_state.step, _state.idx);
 	const startTime = Date.now();
-	_cooldownEnd = startTime + Layout.SPIN_COOLDOWN_MS;
+	const cooldownMs = Layout.spinCooldownMs(_state.step);
+	_cooldownEnd = startTime + cooldownMs;
 	_cooldownTimer = setTimeout(() => {
 		_cooldownTimer = null;
 		if (!_state.spinning && !_pendingStartTimer) {
 			_state.canStart = true;
-			refresh();
 		}
-	}, Layout.SPIN_COOLDOWN_MS);
+		refresh();
+	}, cooldownMs);
 
 	let index = 0;
 
@@ -1079,8 +1063,13 @@ function refresh() {
 	fillCell(bonusSlot, bonus);
 	bonusSlot.classList.toggle('visible', !!bonus);
 
-	root.querySelector('.btn-start').classList.toggle('visible', Layout.isStartVisible(_state));
-	root.querySelector('.btn-prize').classList.toggle('visible', Layout.isPrizeButtonVisible(_state));
+	const btnStart = root.querySelector('.btn-start');
+	btnStart.classList.toggle('visible', Layout.isStartVisible(_state));
+	btnStart.disabled = !canStartNow();
+
+	const btnPrize = root.querySelector('.btn-prize');
+	btnPrize.classList.toggle('visible', Layout.isPrizeButtonVisible(_state));
+	btnPrize.disabled = !canClaimNow();
 
 	updateHighlight();
 	updateArrows();

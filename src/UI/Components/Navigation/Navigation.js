@@ -2506,33 +2506,7 @@ Navigation.onKeyDown = function onKeyDown(event) {
 	if (this.isEditableFocused()) return;
 	const hostDisplay = this._host ? getComputedStyle(this._host).display : 'none';
 	if ((event.which === KEYS.ESCAPE || event.key === 'Escape') && hostDisplay !== 'none') {
-		const components = this.manager?.components;
-		const sts = components?.SkillTargetSelection;
-		if (sts && sts.__active && sts._host && sts._host.style.display !== 'none') {
-			return;
-		}
-		const escape = components?.Escape;
-		if (escape && escape.__active && escape._host && escape._host.style.display !== 'none') {
-			return;
-		}
-		const myZ = parseInt(this._host?.style.zIndex || 0, 10);
-		const roulette = components?.Roulette;
-		if (
-			roulette &&
-			typeof roulette.isOpen === 'function' &&
-			roulette.isOpen() &&
-			parseInt(roulette._host?.style.zIndex || 0, 10) > myZ
-		) {
-			return;
-		}
-		const guide = components?.HotkeyGuide;
-		if (
-			guide &&
-			guide.__active &&
-			guide._host &&
-			getComputedStyle(guide._host).display !== 'none' &&
-			parseInt(guide._host.style.zIndex || 0, 10) > myZ
-		) {
+		if (this.manager?.hasHigherEscapeTarget?.(this)) {
 			return;
 		}
 		this.hide();

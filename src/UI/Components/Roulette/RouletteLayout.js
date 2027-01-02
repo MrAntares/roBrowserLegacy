@@ -45,8 +45,16 @@ export const SPIN_DELAY_GROWTH = 1.34;
 /** Full laps before the lap that stops on the prize */
 export const SPIN_FULL_LAPS = 7;
 
-/** Server cooldown (rAthena clif_parse_roulette_generate) between spins in ms */
-export const SPIN_COOLDOWN_MS = 6000;
+/**
+ * Server cooldown (rAthena clif_parse_roulette_generate / clif_parse_roulette_item)
+ * in ms for a confirmed draw at `step`: max(1, 9 - step - 3) seconds.
+ *
+ * @param {number} step
+ * @returns {number}
+ */
+export function spinCooldownMs(step) {
+	return Math.max(1, 6 - (Number(step) || 0)) * 1000;
+}
 
 /**
  * Number of cells in a row.
