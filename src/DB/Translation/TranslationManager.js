@@ -14,12 +14,7 @@
 import Configs from 'Core/Configs.js';
 import Client from 'Core/Client.js';
 
-const bundledStrings = import.meta.glob('./strings.json', {
-	query: '?url',
-	import: 'default',
-	eager: true
-});
-const defaultStringsUrl = bundledStrings['./strings.json'] || null;
+const defaultStringsUrl = new URL('./strings.json', import.meta.url).href;
 
 const TOKEN_CHAR = '\x1C';
 const PLACEHOLDER_REGEX = /\{(\d+)\}/g;
