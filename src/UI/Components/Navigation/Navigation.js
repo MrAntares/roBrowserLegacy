@@ -2516,6 +2516,8 @@ Navigation.onKeyDown = function onKeyDown(event) {
 			return;
 		}
 		this.hide();
+		event.preventDefault();
+		event.stopImmediatePropagation();
 	}
 };
 
