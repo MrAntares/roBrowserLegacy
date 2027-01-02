@@ -9,9 +9,28 @@
 /**
  * Load dependencies
  */
+import DB from 'DB/DBManager.js';
 import Network from 'Network/NetworkManager.js';
 import PACKET from 'Network/PacketStructure.js';
+import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import Roulette from 'UI/Components/Roulette/Roulette.js';
+
+/**
+ * Chat colours the official client uses for roulette failures
+ * (COLORREF 0x6464FF and 0x64FFFF)
+ */
+const COLOR_ERROR = '#FF6464';
+const COLOR_WARNING = '#FFFF64';
+
+/**
+ * Tell the player why a roulette request failed, as the official client does
+ *
+ * @param {number} msgId - msgstringtable id
+ * @param {string} color
+ */
+function showMessage(msgId, color) {
+	ChatBox.addText(DB.getMessage(msgId), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG, color);
+}
 
 /**
  * Request to Open Roulette
@@ -61,13 +80,10 @@ function onOpenRoulette(pkt) {
 
 	// Server responded (standard rAthena implementation)
 	if (pkt.result === 0) {
-		// Append component to DOM if not already appended
-		if (!Roulette.ui) {
-			Roulette.append();
-		}
 		Roulette.onOpen(pkt);
 	} else {
-		console.error('Failed to open roulette:', pkt.result);
+		// "You cannot open Lucky Roulette window."
+		showMessage(2632, COLOR_ERROR);
 	}
 }
 
@@ -83,10 +99,6 @@ function onRouletteInfo(pkt) {
 	//   items: [{row, position, itemId, count}, ...]
 	// }
 
-	// Append component to DOM if not already appended
-	if (!Roulette.ui) {
-		Roulette.append();
-	}
 	Roulette.onRouletteInfo(pkt);
 }
 
@@ -98,7 +110,7 @@ function onRouletteInfo(pkt) {
 function onGenerateRoulette(pkt) {
 	// pkt structure:
 	// {
-	//   result: number,       // 0 = success, other = fail
+	//   result: number,       // 0 = success, 3 = blank, other = fail
 	//   step: number,
 	//   idx: number,
 	//   additionItemID: number,
@@ -107,14 +119,39 @@ function onGenerateRoulette(pkt) {
 	//   remainBronze: number
 	// }
 
-	if (pkt.result === 0) {
-		// Append component to DOM if not already appended
-		if (!Roulette.ui) {
-			Roulette.append();
-		}
-		Roulette.onResult(pkt);
-	} else {
+	// 3 is GENERATE_ROULETTE_LOSING: the spin lands on a blank
+	if (pkt.result === 0 || pkt.result === 3) {
+		Roulette.onGenerate(pkt, pkt.result === 3);
+		return;
+	}
+	if (!showGenerateError(pkt.result)) {
 		console.error('Roulette spin failed:', pkt.result);
+	}
+	Roulette.onGenerateFailed();
+}
+
+/**
+ * Show the official message for a failed spin
+ *
+ * @param {number} result - ZC_ACK_GENERATE_ROULETTE result
+ * @returns {boolean} a message was shown
+ */
+function showGenerateError(result) {
+	switch (result) {
+		case 1: // "You cannot start Lucky Roulette."
+			showMessage(2634, COLOR_WARNING);
+			return true;
+		case 2: // "You need points to start Lucky Roulette."
+			showMessage(2635, COLOR_WARNING);
+			return true;
+		case 4: // "Please make more than 5 item slots in the inventory."
+			showMessage(2693, COLOR_WARNING);
+			return true;
+		case 5: // "Drawing the blank in the previous roulette, you cannot play the higher roulette."
+			showMessage(2700, COLOR_WARNING);
+			return true;
+		default:
+			return false;
 	}
 }
 
@@ -129,9 +166,13 @@ function onCloseRoulette(pkt) {
 	//   result: number  // 0 = success, other = fail
 	// }
 
-	if (pkt.result === 0 && Roulette.ui) {
-		Roulette.ui.hide();
+	if (pkt.result !== 0) {
+		// "You cannot close Lucky Roulette window."
+		showMessage(2633, COLOR_ERROR);
+		return;
 	}
+
+	Roulette.onClosed();
 }
 
 /**
@@ -148,23 +189,23 @@ function onRecvRouletteItem(pkt) {
 
 	if (pkt.result === 0) {
 		// Item received successfully
-		if (Roulette.ui && typeof Roulette.onItemReceived === 'function') {
+		if (typeof Roulette.onItemReceived === 'function') {
 			Roulette.onItemReceived(pkt);
 		}
 	} else {
-		let errorMsg = 'Failed to receive roulette item';
 		switch (pkt.result) {
-			case 1:
-				errorMsg = 'Failed to receive item';
+			case 1: // "You cannot claim the prize."
+				showMessage(2636, COLOR_ERROR);
 				break;
-			case 2:
-				errorMsg = 'Item count exceeded';
+			case 2: // "The maximum number of items has exceeded."
+				showMessage(2637, COLOR_ERROR);
 				break;
-			case 3:
-				errorMsg = 'Overweight';
+			case 3: // "You are overburdened. Please clear some items from the inventory."
+				showMessage(2638, COLOR_ERROR);
 				break;
+			default:
+				console.error('[Roulette] Failed to receive roulette item:', pkt.result);
 		}
-		console.error('[Roulette]', errorMsg);
 	}
 }
 

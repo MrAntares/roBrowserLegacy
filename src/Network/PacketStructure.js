@@ -16522,11 +16522,11 @@ PACKET.CZ.REQ_OPEN_ROULETTE.prototype.build = function () {
 
 // 0xA1A - ZC_ACK_OPEN_ROULETTE
 PACKET.ZC.ACK_OPEN_ROULETTE = function PACKET_ZC_ACK_OPEN_ROULETTE(fp, end) {
-	this.result = fp.readChar(); // 1 byte - Result (0 = success, 1 = failed)
+	this.result = fp.readUChar(); // 1 byte - Result (0 = success, 1 = failed)
 	this.serial = fp.readLong(); // 4 bytes - Serial
-	this.step = fp.readChar(); // 1 byte - Step
-	this.idx = fp.readChar(); // 1 byte - Idx
-	this.additionItemID = PACKETVER.value >= 20181121 ? fp.readULong() : fp.readUShort();
+	this.step = fp.readUChar(); // 1 byte - Step
+	this.idx = fp.readUChar(); // 1 byte - Idx (0xFF: no prize waiting)
+	this.additionItemID = PACKETVER.value >= 20181121 ? fp.readULong() : fp.readUShort(); // AdditionItemID
 	this.goldPoint = fp.readLong(); // 4 bytes - Gold points
 	this.silverPoint = fp.readLong(); // 4 bytes - Silver points
 	this.bronzePoint = fp.readLong(); // 4 bytes - Bronze points
