@@ -62,16 +62,21 @@ class EntityControl {
 			case Entity.TYPE_ELEM:
 			case Entity.TYPE_HOM:
 			case Entity.TYPE_MERC: {
-				if ((KEYS.SHIFT === true || Preferences.noshift === true) && this !== Session.Entity) {
+				if (this.isOwnEntity()) {
+					if (!Camera.action.active) {
+						Cursor.setType(Cursor.ACTION.DEFAULT);
+					}
+					break;
+				}
+				if (KEYS.SHIFT === true || Preferences.noshift === true || this.canAttackEntity()) {
 					if (!Camera.action.active) {
 						Cursor.setType(Cursor.ACTION.ATTACK);
 					}
 					break;
 				}
 
-				const action = this.canAttackEntity() ? Cursor.ACTION.ATTACK : Cursor.ACTION.DEFAULT;
 				if (!Camera.action.active) {
-					Cursor.setType(action);
+					Cursor.setType(Cursor.ACTION.DEFAULT);
 				}
 				break;
 			}
@@ -279,9 +284,12 @@ class EntityControl {
 			case Entity.TYPE_PC:
 			case Entity.TYPE_ELEM:
 			case Entity.TYPE_HOM:
-			case Entity.TYPE_MERC:
+			case Entity.TYPE_MERC: {
 				// TODO: add check for PVP/WOE mapflag
-				if (KEYS.SHIFT === false && Preferences.noshift === false && !this.canAttackEntity()) {
+				const canAttack =
+					!this.isOwnEntity() &&
+					(KEYS.SHIFT === true || Preferences.noshift === true || this.canAttackEntity());
+				if (!canAttack) {
 					if (!Camera.action.active) {
 						Cursor.setType(Cursor.ACTION.DEFAULT);
 					}
@@ -289,6 +297,7 @@ class EntityControl {
 						break;
 					}
 				}
+			}
 			// no break intended.
 
 			case Entity.TYPE_MOB:
@@ -572,15 +581,17 @@ class EntityControl {
 		return false;
 	}
 
-	static canAttackEntity() {
-		if (
+	static isOwnEntity() {
+		return (
 			this === Session.Entity ||
-			(Session.homunId && this.GID === Session.homunId) ||
-			(Session.mercId && this.GID === Session.mercId)
-		) {
-			return false;
-		}
-		if (Session.mapState.isNoLockOn) {
+			(Session.homunId > 0 && this.GID === Session.homunId) ||
+			(Session.mercId > 0 && this.GID === Session.mercId) ||
+			(Session.elementalId > 0 && this.GID === Session.elementalId)
+		);
+	}
+
+	static canAttackEntity() {
+		if (this.isOwnEntity() || Session.mapState.isNoLockOn) {
 			return false;
 		}
 		// On a battlefield, anyone of another team (playerTeam != actor's battleTeam)
@@ -620,5 +631,6 @@ export default function Init() {
 	this.onFocusEnd = EntityControl.onFocusEnd;
 	this.onRoomEnter = EntityControl.onRoomEnter;
 	this.onContextMenu = EntityControl.onContextMenu;
+	this.isOwnEntity = EntityControl.isOwnEntity;
 	this.canAttackEntity = EntityControl.canAttackEntity;
 }

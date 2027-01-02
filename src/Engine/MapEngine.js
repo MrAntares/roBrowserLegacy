@@ -29,6 +29,7 @@ import Mouse from 'Controls/MouseEventHandler.js';
 import KEYS from 'Controls/KeyEventHandler.js';
 import UIManager from 'UI/UIManager.js';
 import UIVersionManager from 'UI/UIVersionManager.js';
+import Background from 'UI/Background.js';
 import EffectManager from 'Renderer/EffectManager.js';
 import Escape from 'UI/Components/Escape/Escape.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
@@ -202,7 +203,7 @@ class MapEngine {
 
 				// Fail to connect...
 				if (!success) {
-					cleanupMapSession({ closeNetwork: false, stopAudio: true });
+					cleanupMapSession({ closeNetwork: false, stopAudio: true, clearBackground: true });
 					UIManager.showErrorBox(DB.getMessage(1));
 					return;
 				}
@@ -722,7 +723,7 @@ function onConnectionAccepted(pkt) {
  * @param {object} pkt - PACKET.ZC.REFUSE_ENTER
  */
 function onConnectionRefused(pkt) {
-	cleanupMapSession({ closeNetwork: true, stopAudio: true });
+	cleanupMapSession({ closeNetwork: true, stopAudio: true, clearBackground: true });
 	UIManager.showErrorBox(DB.getMessage(9)); // MSI_ACCESS_DENIED = Rejected from Server.
 }
 
@@ -987,6 +988,7 @@ function cleanGameUI() {
 	AgencyJoinRequest.clean();
 
 	const tasks = [
+		[BasicInfo, 'clean'],
 		[BasicInfo, 'remove'],
 		[PlayerViewEquip, 'remove'],
 		[StatusIcons, 'clean'],
@@ -1037,8 +1039,9 @@ function onExitFail(pkt) {
  * @param {object} [options]
  * @param {boolean} [options.closeNetwork=false] - Close active socket without firing onDisconnect
  * @param {boolean} [options.stopAudio=true] - Stop SoundManager and BGM
+ * @param {boolean} [options.clearBackground=false] - Immediately dismiss any loading background
  */
-function cleanupMapSession({ closeNetwork = false, stopAudio = true } = {}) {
+function cleanupMapSession({ closeNetwork = false, stopAudio = true, clearBackground = false } = {}) {
 	if (_exitTimer !== null) {
 		Events.clearTimeout(_exitTimer);
 		_exitTimer = null;
@@ -1046,6 +1049,9 @@ function cleanupMapSession({ closeNetwork = false, stopAudio = true } = {}) {
 
 	Network.onDisconnect = null;
 	MapRenderer.cancelLoad();
+	if (clearBackground) {
+		Background.clear();
+	}
 	Session.Playing = false;
 
 	MapEngine.onReplayMapLoad = null;
@@ -1093,7 +1099,7 @@ function onMapDisconnect() {
 		return;
 	}
 	_exiting = true;
-	cleanupMapSession({ closeNetwork: false, stopAudio: true });
+	cleanupMapSession({ closeNetwork: false, stopAudio: true, clearBackground: true });
 	UIManager.showErrorBox('Disconnected from Server.');
 }
 
@@ -1112,7 +1118,7 @@ function onExitSuccess() {
 		ShortCut.saveToServer();
 	}
 
-	cleanupMapSession({ closeNetwork: true, stopAudio: true });
+	cleanupMapSession({ closeNetwork: true, stopAudio: true, clearBackground: true });
 	import('Engine/GameEngine.js').then(m => m.default.reload());
 }
 
@@ -1577,7 +1583,7 @@ MapEngine.onReplayMapLoad = null;
 MapEngine.exit = onExitSuccess;
 MapEngine.cleanup = cleanupMapSession;
 MapEngine.cleanForReplayRestart = function cleanForReplayRestart() {
-	cleanupMapSession({ closeNetwork: true, stopAudio: true });
+	cleanupMapSession({ closeNetwork: true, stopAudio: true, clearBackground: true });
 };
 
 export { onConfigInfoAll };

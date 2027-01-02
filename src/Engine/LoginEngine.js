@@ -36,6 +36,7 @@ import Rijndael from 'Utils/Rijndael.js';
 import TOTP from 'Utils/TOTP.js';
 import WinLoginOTP from 'UI/Components/WinLoginOTP/WinLoginOTP.js';
 import WinLogin from 'UI/Components/WinLogin/WinLogin.js';
+import StatusIcons from 'UI/Components/StatusIcons/StatusIcons.js';
 import { clearPlayerStatuses } from 'Renderer/Effects/RagEffect/StatusChange.js';
 
 /**
@@ -75,6 +76,7 @@ class LoginEngine {
 
 		Configs.setServer(server);
 		UIManager.removeComponents();
+		StatusIcons.clean();
 		clearPlayerStatuses();
 		Session.resetCharacter();
 		Session.LangType = 'langtype' in server ? parseInt(server.langtype, 10) : 1; // default to SERVICETYPE_AMERICA
@@ -1103,7 +1105,7 @@ function onServerClosed(pkt) {
 	Network.onDisconnect = null;
 	Network.expectClose();
 	Network.close();
-	MapEngine.cleanup({ closeNetwork: false, stopAudio: false });
+	MapEngine.cleanup({ closeNetwork: false, stopAudio: false, clearBackground: true });
 	UIManager.showMessageBox(
 		DB.getMessage(msg_id),
 		'ok',

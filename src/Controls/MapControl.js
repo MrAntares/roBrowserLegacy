@@ -253,6 +253,7 @@ function onMouseUp(event) {
 				const isMobTarget = [ET.TYPE_MOB, ET.TYPE_NPC_ABR, ET.TYPE_NPC_BIONIC].includes(entity.objecttype);
 				const isPlayerAttackTarget =
 					[ET.TYPE_PC, ET.TYPE_ELEM, ET.TYPE_HOM, ET.TYPE_MERC].includes(entity.objecttype) &&
+					!entity.isOwnEntity() &&
 					!Session.mapState.isNoLockOn &&
 					(entity.canAttackEntity() || Preferences.noshift || KEYS.SHIFT);
 

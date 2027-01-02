@@ -76,7 +76,6 @@ StatusIcons.onAppend = function onAppend() {
  */
 StatusIcons.onRemove = function onRemove() {
 	Renderer.stop(rendering);
-	StatusIcons.clean();
 };
 
 /**

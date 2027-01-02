@@ -366,6 +366,13 @@ export function createBasicInfo(config) {
 		_preferences.magnet_left = this.magnet.LEFT;
 		_preferences.magnet_right = this.magnet.RIGHT;
 		_preferences.save();
+	};
+
+	/**
+	 * Reset per-character cached stats and DOM on map/session exit (not temporary teleport detach).
+	 */
+	Component.clean = function clean() {
+		const root = this.__loaded ? this.getRoot() : null;
 
 		this.base_exp = 0;
 		this.base_exp_next = 1;
