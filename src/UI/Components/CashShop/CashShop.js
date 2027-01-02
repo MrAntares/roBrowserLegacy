@@ -411,6 +411,9 @@ CashShop.onKeyDown = function onKeyDown(event) {
 		return;
 	}
 	if ((event.which === KEYS.ESCAPE || event.key === 'Escape') && this._host && this._host.parentNode) {
+		if (this.manager?.hasHigherEscapeTarget?.(this)) {
+			return;
+		}
 		const pkt = new PACKET.CZ.CASH_SHOP_CLOSE();
 		Network.sendPacket(pkt);
 		CashShop.remove();
