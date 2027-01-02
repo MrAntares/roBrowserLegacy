@@ -29,6 +29,7 @@ import Mouse from 'Controls/MouseEventHandler.js';
 import KEYS from 'Controls/KeyEventHandler.js';
 import UIManager from 'UI/UIManager.js';
 import UIVersionManager from 'UI/UIVersionManager.js';
+import Background from 'UI/Background.js';
 import EffectManager from 'Renderer/EffectManager.js';
 import Escape from 'UI/Components/Escape/Escape.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
@@ -98,7 +99,7 @@ import { hasTracked, clearTracked } from 'UI/Components/Achievement/AchievementT
 import MainEngine from './MapEngine/Main.js';
 import MapStateEngine from './MapEngine/MapState.js';
 import NPCEngine from './MapEngine/NPC.js';
-import EntityEngine from './MapEngine/Entity.js';
+import EntityEngine, { clearEntitySessionState } from './MapEngine/Entity.js';
 import ItemEngine from './MapEngine/Item.js';
 import MailEngine from './MapEngine/Mail.js';
 import PrivateMessageEngine from './MapEngine/PrivateMessage.js';
@@ -138,7 +139,7 @@ import RuneSystem from 'UI/Components/RuneSystem/RuneSystem.js';
 import MovementController from './MapEngine/MovementController.js';
 import ChatRoom from 'UI/Components/ChatRoom/ChatRoom.js';
 import AgencyJoinRequest from 'UI/Components/AdventurerAgency/AgencyJoinRequest.js';
-import { reapplyPlayerStatuses } from 'Renderer/Effects/RagEffect/StatusChange.js';
+import { reapplyPlayerStatuses, clearPlayerStatuses } from 'Renderer/Effects/RagEffect/StatusChange.js';
 
 /**
  * @type {string} mapname
@@ -178,6 +179,8 @@ class MapEngine {
 		_exiting = false;
 		_exitTimer = null;
 
+		Network.onDisconnect = onMapDisconnect;
+
 		// Connect to map server
 		const forceAddress = Configs.get('forceUseAddress');
 		const server_info = Configs.getServer();
@@ -200,6 +203,7 @@ class MapEngine {
 
 				// Fail to connect...
 				if (!success) {
+					cleanupMapSession({ closeNetwork: false, stopAudio: true, clearBackground: true });
 					UIManager.showErrorBox(DB.getMessage(1));
 					return;
 				}
@@ -719,6 +723,7 @@ function onConnectionAccepted(pkt) {
  * @param {object} pkt - PACKET.ZC.REFUSE_ENTER
  */
 function onConnectionRefused(pkt) {
+	cleanupMapSession({ closeNetwork: true, stopAudio: true, clearBackground: true });
 	UIManager.showErrorBox(DB.getMessage(9)); // MSI_ACCESS_DENIED = Rejected from Server.
 }
 
@@ -934,6 +939,7 @@ function onServerChange(pkt) {
 	if (Session.Entity) {
 		Session.Entity.setState(Session.Entity.ACTION.IDLE, true);
 	}
+	Network.onDisconnect = null;
 	Network.expectClose();
 	MapEngine.init(pkt.addr.ip, pkt.addr.port, pkt.mapName);
 }
@@ -971,6 +977,7 @@ function clearNavigationForMapExit() {
 
 function cleanGameUI() {
 	clearNavigationForMapExit();
+	NPCEngine.clean();
 	SearchStoreEngine.close();
 	WhisperBox.clearAll();
 	// The dungeon belongs to this character's session (the client clears
@@ -981,6 +988,7 @@ function cleanGameUI() {
 	AgencyJoinRequest.clean();
 
 	const tasks = [
+		[BasicInfo, 'clean'],
 		[BasicInfo, 'remove'],
 		[PlayerViewEquip, 'remove'],
 		[StatusIcons, 'clean'],
@@ -1026,6 +1034,76 @@ function onExitFail(pkt) {
 }
 
 /**
+ * Tear down active map session state, UI components, scene timers, and audio.
+ *
+ * @param {object} [options]
+ * @param {boolean} [options.closeNetwork=false] - Close active socket without firing onDisconnect
+ * @param {boolean} [options.stopAudio=true] - Stop SoundManager and BGM
+ * @param {boolean} [options.clearBackground=false] - Immediately dismiss any loading background
+ */
+function cleanupMapSession({ closeNetwork = false, stopAudio = true, clearBackground = false } = {}) {
+	if (_exitTimer !== null) {
+		Events.clearTimeout(_exitTimer);
+		_exitTimer = null;
+	}
+
+	Network.onDisconnect = null;
+	MapRenderer.cancelLoad();
+	if (clearBackground) {
+		Background.clear();
+	}
+	Session.Playing = false;
+
+	MapEngine.onReplayMapLoad = null;
+	if (typeof MapEngine.onReplayExit === 'function') {
+		const onReplayExit = MapEngine.onReplayExit;
+		MapEngine.onReplayExit = null;
+		onReplayExit();
+	}
+
+	GuildEngine.clearReplayEmblems();
+	GuildEngine.guild_id = 0;
+	clearPlayerStatuses();
+	cleanGameUI();
+	// nothing is followed after leaving the map
+	clearTracked();
+	Mouse.intersect = false;
+	UIManager.removeComponents();
+	Preferences.endReplayIsolation();
+	BGM.syncVolumeFromPreferences();
+	SoundManager.syncVolumeFromPreferences();
+	Events.freeScene();
+	Session.resetReplayClock();
+
+	if (closeNetwork) {
+		Network.expectClose();
+		Network.close();
+	}
+
+	Renderer.stop();
+	MapRenderer.free();
+	clearEntitySessionState();
+	Session.resetCharacter();
+
+	if (stopAudio) {
+		SoundManager.stop();
+		BGM.stop();
+	}
+}
+
+/**
+ * Unexpected disconnect while connected to map server
+ */
+function onMapDisconnect() {
+	if (_exiting) {
+		return;
+	}
+	_exiting = true;
+	cleanupMapSession({ closeNetwork: false, stopAudio: true, clearBackground: true });
+	UIManager.showErrorBox('Disconnected from Server.');
+}
+
+/**
  * Server accept to disconnect us
  *
  * @param {object} pkt - PACKET.ZC.REFUSE_QUIT
@@ -1036,40 +1114,11 @@ function onExitSuccess() {
 	}
 	_exiting = true;
 
-	if (_exitTimer !== null) {
-		Events.clearTimeout(_exitTimer);
-		_exitTimer = null;
-	}
-
 	if (PACKETVER.value >= 20170315 && Session.WebToken) {
 		ShortCut.saveToServer();
 	}
 
-	MapEngine.onReplayMapLoad = null;
-	if (typeof MapEngine.onReplayExit === 'function') {
-		const onReplayExit = MapEngine.onReplayExit;
-		MapEngine.onReplayExit = null;
-		onReplayExit();
-	}
-	GuildEngine.clearReplayEmblems();
-	GuildEngine.guild_id = 0;
-	cleanGameUI();
-	Session.Achievement = null;
-	Session.PCGoldTimer = null;
-	// nothing is followed after a new login
-	clearTracked();
-	Mouse.intersect = false;
-	UIManager.removeComponents();
-	Preferences.endReplayIsolation();
-	BGM.syncVolumeFromPreferences();
-	SoundManager.syncVolumeFromPreferences();
-	Events.freeScene();
-	Session.resetReplayClock();
-	Network.close();
-	Renderer.stop();
-	MapRenderer.free();
-	SoundManager.stop();
-	BGM.stop();
+	cleanupMapSession({ closeNetwork: true, stopAudio: true, clearBackground: true });
 	import('Engine/GameEngine.js').then(m => m.default.reload());
 }
 
@@ -1486,24 +1535,28 @@ function onConfigUpdate(type, val) {
  * Go back from map-server to char-server
  */
 function onRestart() {
+	if (_exiting) {
+		return;
+	}
+	_exiting = true;
+
+	if (_exitTimer !== null) {
+		Events.clearTimeout(_exitTimer);
+		_exitTimer = null;
+	}
+
+	// Stop incoming map packets, pending map loads, and disconnect popups immediately
+	Network.onDisconnect = null;
+	Network.expectClose();
+	Network.close();
+	MapRenderer.cancelLoad();
+	Session.Playing = false;
+	Mouse.intersect = false;
+
 	// The map stays drawn under the fade and goes once the screen is black
 	import('Engine/CharEngine.js').then(m =>
 		m.default.reload(() => {
-			MapEngine.onReplayMapLoad = null;
-			if (typeof MapEngine.onReplayExit === 'function') {
-				const onReplayExit = MapEngine.onReplayExit;
-				MapEngine.onReplayExit = null;
-				onReplayExit();
-			}
-			GuildEngine.clearReplayEmblems();
-			cleanGameUI();
-			Preferences.endReplayIsolation();
-			BGM.syncVolumeFromPreferences();
-			SoundManager.syncVolumeFromPreferences();
-			Events.freeScene();
-			Session.resetReplayClock();
-			MapRenderer.free();
-			Renderer.stop();
+			cleanupMapSession({ closeNetwork: false, stopAudio: false });
 		})
 	);
 }
@@ -1528,21 +1581,9 @@ function onReassemblyAuth(pkt) {
 MapEngine.onReplayExit = null;
 MapEngine.onReplayMapLoad = null;
 MapEngine.exit = onExitSuccess;
+MapEngine.cleanup = cleanupMapSession;
 MapEngine.cleanForReplayRestart = function cleanForReplayRestart() {
-	GuildEngine.clearReplayEmblems();
-	cleanGameUI();
-	Mouse.intersect = false;
-	UIManager.removeComponents();
-	Preferences.endReplayIsolation();
-	BGM.syncVolumeFromPreferences();
-	SoundManager.syncVolumeFromPreferences();
-	Events.freeScene();
-	Session.resetReplayClock();
-	Network.close();
-	Renderer.stop();
-	MapRenderer.free();
-	SoundManager.stop();
-	BGM.stop();
+	cleanupMapSession({ closeNetwork: true, stopAudio: true, clearBackground: true });
 };
 
 export { onConfigInfoAll };

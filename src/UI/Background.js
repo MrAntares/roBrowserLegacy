@@ -89,6 +89,11 @@ class Background {
 	static _removal = null;
 
 	/**
+	 * @var {number} generation counter to invalidate stale async image/transition callbacks
+	 */
+	static _generation = 0;
+
+	/**
 	 * Initialize Background component
 	 *
 	 * @param {Array} loading - Array of loading filenames stored in clientinfo.xml
@@ -135,9 +140,12 @@ class Background {
 	 * @param {function} callback once the image is loaded (optional)
 	 */
 	static setImage(filename, callback) {
+		const gen = ++Background._generation;
 		const exist = !!_container.parentNode;
 		Background._progress = -1;
 		Background._removal = null;
+		_container.style.zIndex = '1';
+		_canvas.style.zIndex = '2';
 
 		_container.innerHTML = '';
 		_container.style.backgroundImage = 'none';
@@ -167,6 +175,9 @@ class Background {
 				Client.loadFile(
 					fullPath,
 					url => {
+						if (gen !== Background._generation) {
+							return;
+						}
 						divs[index].style.backgroundImage = `url(${url})`;
 
 						loadedCount++;
@@ -175,6 +186,9 @@ class Background {
 						}
 					},
 					() => {
+						if (gen !== Background._generation) {
+							return;
+						}
 						loadedCount++;
 						if (loadedCount === total) {
 							if (exist && callback) callback();
@@ -188,6 +202,9 @@ class Background {
 			Client.loadFile(
 				fullPath,
 				url => {
+					if (gen !== Background._generation) {
+						return;
+					}
 					Object.assign(_container.style, {
 						backgroundImage: `url(${url})`,
 						backgroundSize: '100% 100%'
@@ -195,6 +212,9 @@ class Background {
 					if (exist && callback) callback();
 				},
 				() => {
+					if (gen !== Background._generation) {
+						return;
+					}
 					if (exist && callback) callback();
 				}
 			);
@@ -203,6 +223,9 @@ class Background {
 		// Add transition only if the background isn't here
 		if (!exist) {
 			transition(() => {
+				if (gen !== Background._generation) {
+					return;
+				}
 				document.body.appendChild(_container);
 				document.body.appendChild(_canvas);
 				if (callback) {
@@ -272,6 +295,7 @@ class Background {
 	 * @param {function} callback once the overlay hide the window (optional)
 	 */
 	static remove(callback) {
+		const gen = ++Background._generation;
 		const removal = { zIndex: [_container.style.zIndex, _canvas.style.zIndex] };
 		Background._removal = removal;
 
@@ -282,6 +306,9 @@ class Background {
 		_canvas.style.zIndex = '1009';
 
 		transition(() => {
+			if (gen !== Background._generation) {
+				return;
+			}
 			// A background set during the fade replaces the one this call was removing:
 			// it stays, back at the depth it had before the fade.
 			if (Background._removal !== removal) {
@@ -300,6 +327,33 @@ class Background {
 				callback();
 			}
 		});
+	}
+
+	/**
+	 * Immediately dismiss any active loading/login background and cancel pending callbacks.
+	 * Used during disconnect/error recovery so loading screens cannot cover recovery dialogs.
+	 */
+	static clear() {
+		Background._generation++;
+		Background._removal = null;
+		Background._progress = -1;
+		if (Background._overlayAnim) {
+			Background._overlayAnim.stop();
+			Background._overlayAnim = null;
+		}
+		if (_overlay.parentNode) {
+			_overlay.parentNode.removeChild(_overlay);
+		}
+		_container.style.zIndex = '1';
+		_canvas.style.zIndex = '2';
+		if (_container.parentNode) {
+			_container.parentNode.removeChild(_container);
+		}
+		if (_canvas.parentNode) {
+			_canvas.parentNode.removeChild(_canvas);
+		}
+		_container.innerHTML = '';
+		_container.style.backgroundImage = 'none';
 	}
 
 	/**

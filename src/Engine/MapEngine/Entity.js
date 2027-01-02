@@ -3890,7 +3890,18 @@ export default function EntityEngine() {
 	Network.hookPacket(PACKET.ZC.HAT_EFFECT, onHatEffects);
 }
 
+/**
+ * Clear per-session entity caches (clan emblems, pending transformations, life cache).
+ */
+function clearEntitySessionState() {
+	for (const aid of Object.keys(clanEmblems)) {
+		delete clanEmblems[aid];
+	}
+	EntityManager.clearSessionCaches();
+}
+
 export {
+	clearEntitySessionState,
 	onEntityActionPosition,
 	onEntityAction,
 	onEntitySpam,

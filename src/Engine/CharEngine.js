@@ -68,6 +68,12 @@ class CharEngine {
 	 */
 	static init(server) {
 		BGM.play('01.mp3');
+		Session.Playing = false;
+		Network.onDisconnect = () => {
+			Network.onDisconnect = null;
+			UIManager.removeComponents();
+			UIManager.showErrorBox('Disconnected from Server.');
+		};
 
 		//Notify MapEngine if it needs UI update
 		MapEngine.needsUIVerUpdate = _server !== server;
@@ -141,6 +147,9 @@ class CharEngine {
 	 * @param {function} [onBlack] - run once the fade has covered the screen
 	 */
 	static reload(onBlack) {
+		Session.Playing = false;
+		Network.onDisconnect = null;
+		Network.expectClose();
 		Network.close();
 		Background.setLoginBackground(() => {
 			if (onBlack) {

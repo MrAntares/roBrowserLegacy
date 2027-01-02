@@ -196,6 +196,16 @@ function storePendingTransform(aid, key, value) {
 }
 
 /**
+ * Clear per-session pending transformation and life caches on logout/disconnect/character switch.
+ */
+function clearSessionCaches() {
+	for (const aid of Object.keys(pendingTransformations)) {
+		delete pendingTransformations[aid];
+	}
+	clearLifeCache();
+}
+
+/**
  * Find an Entity via AID and return it
  * Note: Currently Character ID (CID) is stored as AID in Entity
  * Note2: Need to review all AID implementation in both packet and entity
@@ -910,6 +920,7 @@ const EntityManager = {
 
 	pendingTransformations: pendingTransformations,
 	storePendingTransform: storePendingTransform,
+	clearSessionCaches: clearSessionCaches,
 	setEffectRelease: setEffectRelease
 };
 

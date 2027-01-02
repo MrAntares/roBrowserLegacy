@@ -369,6 +369,30 @@ export function createBasicInfo(config) {
 	};
 
 	/**
+	 * Reset per-character cached stats and DOM on map/session exit (not temporary teleport detach).
+	 */
+	Component.clean = function clean() {
+		const root = this.__loaded ? this.getRoot() : null;
+
+		this.base_exp = 0;
+		this.base_exp_next = 1;
+		this.job_exp = 0;
+		this.job_exp_next = -1;
+		this.weight = 0;
+		this.weight_max = 1;
+
+		if (root) {
+			root.querySelectorAll('.weight_value, .weight_total').forEach(el => {
+				el.textContent = '0';
+			});
+			root.querySelectorAll('.weight').forEach(el => {
+				el.style.color = '';
+				el.title = '';
+			});
+		}
+	};
+
+	/**
 	 * Process shortcut
 	 *
 	 * @param {object} key

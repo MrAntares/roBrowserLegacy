@@ -24,6 +24,7 @@ import NpcBox from 'UI/Components/NpcBox/NpcBox.js';
 import InputBox from 'UI/Components/InputBox/InputBox.js';
 import NpcMenu from 'UI/Components/NpcMenu/NpcMenu.js';
 import WinPopup from 'UI/Components/WinPopup/WinPopup.js';
+import UIManager from 'UI/UIManager.js';
 import MiniMap from 'UI/Components/MiniMap/MiniMap.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import Navigation from 'UI/Components/Navigation/Navigation.js';
@@ -31,6 +32,21 @@ import MakeReadBook from 'UI/Components/MakeReadBook/MakeReadBook.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import KEYS from 'Controls/KeyEventHandler.js';
 import PACKETVER from 'Network/PacketVerManager.js';
+
+let _npcSessionGeneration = 0;
+let _cutinGeneration = 0;
+
+/**
+ * Remove NPC cutin DOM node and invalidate pending async cutin/book loads
+ */
+function cleanNPCUI() {
+	_npcSessionGeneration++;
+	_cutinGeneration++;
+	const cutin = document.getElementById('cutin');
+	if (cutin) {
+		cutin.remove();
+	}
+}
 
 /**
  * NPC write a message
@@ -241,6 +257,7 @@ function onDealSelection(pkt) {
 		}
 	};
 
+	UIManager.trackTransient(WinDeal);
 	WinDeal.append();
 }
 
@@ -249,10 +266,13 @@ function onDealSelection(pkt) {
  * @param {object} pkt - PACKET.ZC.SHOW_IMAGE
  */
 function onCutin(pkt) {
+	const cutinGen = ++_cutinGeneration;
+	const sessionGen = _npcSessionGeneration;
+
 	// Only one instance of cutin
 	const cutin = document.getElementById('cutin');
 	if (cutin) {
-		document.body.removeChild(cutin);
+		cutin.remove();
 	}
 
 	// Sending empty string just hide the cutin
@@ -265,6 +285,9 @@ function onCutin(pkt) {
 	}
 
 	Client.loadFile(DB.INTERFACE_PATH + 'illust/' + pkt.imageName, function (url) {
+		if (cutinGen !== _cutinGeneration || sessionGen !== _npcSessionGeneration) {
+			return;
+		}
 		const img = new Image();
 		img.decoding = 'async';
 		img.src = url;
@@ -438,11 +461,15 @@ function onNavigation(pkt) {
  * @param {object} pkt - PACKET.ZC.READ_BOOK
  */
 function onReadBook(pkt) {
+	const sessionGen = _npcSessionGeneration;
 	// The book id is the item id, as when reading a book from its item description.
 	// pkt.page is ignored: roBrowser splits the text into its own pages, which do not match the official ones.
 	const item = { ITID: pkt.bookID };
 
 	Client.loadFile(`data/book/${pkt.bookID}.txt`, data => {
+		if (sessionGen !== _npcSessionGeneration) {
+			return;
+		}
 		MakeReadBook.startBook(data, item);
 		MakeReadBook.openBook();
 	});
@@ -496,3 +523,5 @@ export default function NPCEngine() {
 	Network.hookPacket(PACKET.ZC.CLOSE_SCRIPT, onCloseScript);
 	Network.hookPacket(PACKET.ZC.DYNAMICNPC_CREATE_RESULT, onDynamicNPCCreateRequest);
 }
+
+NPCEngine.clean = cleanNPCUI;

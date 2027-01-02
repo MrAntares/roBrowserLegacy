@@ -51,6 +51,39 @@ let _replayGeneration = 0;
 let _pendingGuildSkillRequest = false;
 
 /**
+ * @var {boolean} a shortcut-triggered guild skill request is currently in flight
+ */
+let _guildSkillRequestInFlight = false;
+
+/**
+ * @var {boolean} guild skill list has been received for the current guild session
+ */
+let _guildSkillsLoaded = false;
+
+/**
+ * Reset deferred/in-flight guild skill request tracking for a new character or guild exit
+ */
+function resetGuildSkillRequestState() {
+	_pendingGuildSkillRequest = false;
+	_guildSkillRequestInFlight = false;
+	_guildSkillsLoaded = false;
+}
+
+/**
+ * Send a deferred guild skill list request once we know the player is in a guild
+ */
+function flushPendingGuildSkillRequest() {
+	if (!_pendingGuildSkillRequest) {
+		return;
+	}
+	_pendingGuildSkillRequest = false;
+	if (!_guildSkillsLoaded && !_guildSkillRequestInFlight) {
+		_guildSkillRequestInFlight = true;
+		GuildEngine.requestInfo(3);
+	}
+}
+
+/**
  * @var {number} timer waiting on the answer to a member info request
  */
 let _memberInfoTimer = 0;
@@ -173,7 +206,11 @@ class GuildEngine {
 	 * Request the guild skill list, deferred until we know the player has a guild
 	 */
 	static requestGuildSkills() {
+		if (_guildSkillsLoaded || _guildSkillRequestInFlight) {
+			return;
+		}
 		if (Session.hasGuild) {
+			_guildSkillRequestInFlight = true;
 			GuildEngine.requestInfo(3);
 		} else {
 			_pendingGuildSkillRequest = true;
@@ -391,6 +428,7 @@ class GuildEngine {
 	 */
 	static resetForNewCharacter() {
 		Session.isGuildMaster = false;
+		resetGuildSkillRequestState();
 
 		// A request the character before this one made, still waiting on its own
 		// silence, would otherwise report itself in the new one's guild chat.
@@ -730,6 +768,7 @@ function onGuildInfo(pkt) {
 	// The members online, which the battleground queue checks
 	Session.guildOnlineCount = pkt.userNum;
 	Guild.setGuildInformations(pkt);
+	flushPendingGuildSkillRequest();
 }
 
 /**
@@ -785,10 +824,7 @@ function onGuildOwnInfo(pkt) {
 	Session.Entity.GUID = pkt.GDID;
 	Session.Entity.GEmblemVer = pkt.emblemVersion;
 
-	if (_pendingGuildSkillRequest) {
-		_pendingGuildSkillRequest = false;
-		GuildEngine.requestInfo(3);
-	}
+	flushPendingGuildSkillRequest();
 
 	// Request emblem for the player's own entity
 	if (pkt.GDID && pkt.emblemVersion) {
@@ -1057,6 +1093,8 @@ function onGuildMemberPositionUpdate(pkt) {
  * @param {object} pkt - PACKET_ZC_GUILD_SKILLINFO
  */
 function onGuildSkillList(pkt) {
+	_guildSkillRequestInFlight = false;
+	_guildSkillsLoaded = true;
 	Guild.setPoints(pkt.skillPoint);
 	Guild.setSkills(pkt.skillList);
 }
@@ -1142,6 +1180,7 @@ function onGuildDestroy(pkt) {
 			Session.guildPermission = 0;
 			Session.guildOnlineCount = 0;
 			Session.Entity.GUID = 0;
+			resetGuildSkillRequestState();
 			// After the flags, never before: the window is a singleton and reset
 			// repaints from them.
 			// @see docs/reference/guild/member-view.md
@@ -1286,6 +1325,7 @@ function reportDeparture(charName, reasonDesc, isSelf, announceID, reasonID) {
 	Session.guildPermission = 0;
 	Session.guildOnlineCount = 0;
 	Session.Entity.GUID = 0;
+	resetGuildSkillRequestState();
 	Guild.reset();
 }
 

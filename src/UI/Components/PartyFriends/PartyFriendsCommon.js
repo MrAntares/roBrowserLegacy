@@ -406,6 +406,11 @@ export function createPartyFriends(config) {
 		// Reset buttons
 		_preferences.friend = !_preferences.friend;
 		onChangeTab();
+
+		const tooltip = document.getElementById('ro-tooltip-party');
+		if (tooltip) {
+			tooltip.style.display = 'none';
+		}
 	};
 
 	/**
@@ -429,10 +434,10 @@ export function createPartyFriends(config) {
 			_skipSaveOnRemove = false;
 
 			_savedPositions = null;
-
-			const tooltip = document.getElementById('ro-tooltip-party');
-			if (tooltip) tooltip.style.display = 'none';
 		}
+
+		const tooltip = document.getElementById('ro-tooltip-party');
+		if (tooltip) tooltip.style.display = 'none';
 	};
 
 	/**

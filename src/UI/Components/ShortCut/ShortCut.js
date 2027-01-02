@@ -385,8 +385,20 @@ ShortCut.setList = function setList(list, tab = 0, rotate = 0, tabbed = false) {
 	_rotations[tab] = (((rotate | 0) % 4) + 4) % 4;
 	if (tab === getTab()) {
 		drawList(rotateList(_tabLists[tab], _rotations[tab]));
+	} else if (needsGuildSkills(list)) {
+		ShortCut.onRequestGuildSkills();
 	}
 };
+
+/**
+ * Whether any slot in a shortcut list holds an unloaded guild skill
+ *
+ * @param {Array} list
+ * @return {boolean}
+ */
+function needsGuildSkills(list) {
+	return list.some(slot => slot?.isSkill && getSkillOwner(slot.ID) === Guild && !ShortCut.getSkillById(slot.ID));
+}
 
 /**
  * Slot of the bar's list shown at a slot of the window. The official client
@@ -587,7 +599,7 @@ function drawList(list) {
 		if (list[i].isSkill) {
 			skill = ShortCut.getSkillById(list[i].ID);
 
-			if (getSkillOwner(list[i].ID) === Guild) {
+			if (!skill && getSkillOwner(list[i].ID) === Guild) {
 				needGuildSkills = true;
 			}
 
@@ -954,8 +966,8 @@ ShortCut.addElement = function addElement(index, isSkill, ID, count) {
 	_list[index].ID = ID;
 
 	if (isSkill) {
-		// Do not display if no level.
-		if (!count) {
+		// Do not display if no level or unknown skill.
+		if (!count || !SkillInfo[ID]) {
 			return;
 		} else {
 			_list[index].count = count;

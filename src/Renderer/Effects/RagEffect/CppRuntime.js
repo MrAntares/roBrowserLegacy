@@ -1827,6 +1827,15 @@ export const g_cooldownOwner = new CooldownOwner();
 const _statusKeys = new Map();
 
 /**
+ * Clear active status runtime caches on logout, disconnect, or character change.
+ */
+export function clearRuntimeStatusState() {
+	_statusKeys.clear();
+	g_cooldownOwner.values.clear();
+	g_activeSkillEffects.length = 0;
+}
+
+/**
  * The status effect list and the cooldown clocks from the engine's statuses
  * (activeStatuses), as the client's game mode keeps them from its status
  * packets: a status that changed gets its clock again (Register), one that

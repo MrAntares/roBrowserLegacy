@@ -13,6 +13,7 @@ import CommonCSS from 'UI/Common.css?raw';
 import UIVersionManager from 'UI/UIVersionManager.js';
 import KEYS from 'Controls/KeyEventHandler.js';
 import ClampToViewport from 'UI/ClampToViewport.js';
+import { hideButtonTooltip } from 'UI/GUI/ButtonTooltip.js';
 import MessageBox, { fillMessageBox } from 'UI/Components/MessageBox/MessageBox.js';
 
 /**
@@ -120,6 +121,36 @@ class UIManager {
 	static components = {};
 
 	/**
+	 * Transient cloned popups not registered in components (WinMSG, WinPrompt, WinError, WinDeal)
+	 * @var {Set<GUIComponent>}
+	 */
+	static transientComponents = new Set();
+
+	/**
+	 * Track a transient cloned component so removeComponents() closes it too.
+	 *
+	 * @param {GUIComponent} component
+	 * @param {function} [extraCleanup] - Optional cleanup callback (e.g. removing an overlay)
+	 */
+	static trackTransient(component, extraCleanup) {
+		if (!component) {
+			return component;
+		}
+		this.transientComponents.add(component);
+		const prevOnRemove = component.onRemove;
+		component.onRemove = function onTransientRemove() {
+			UIManager.transientComponents.delete(this);
+			if (typeof prevOnRemove === 'function') {
+				prevOnRemove.call(this);
+			}
+			if (typeof extraCleanup === 'function') {
+				extraCleanup();
+			}
+		};
+		return component;
+	}
+
+	/**
 	 * Store a component in the manager
 	 *
 	 * @param {GUIComponent} component object
@@ -161,8 +192,27 @@ class UIManager {
 		const count = keys.length;
 
 		for (let i = 0; i < count; ++i) {
-			this.components[keys[i]].remove();
+			const component = this.components[keys[i]];
+			if (!component) {
+				continue;
+			}
+			try {
+				component.remove();
+			} catch (err) {
+				console.error('[UIManager] Failed to remove component:', keys[i], err);
+			}
 		}
+
+		for (const transient of Array.from(this.transientComponents)) {
+			try {
+				transient.remove();
+			} catch (err) {
+				console.error('[UIManager] Failed to remove transient component:', transient?.name, err);
+			}
+			this.transientComponents.delete(transient);
+		}
+
+		hideButtonTooltip();
 	}
 
 	/**
@@ -227,6 +277,11 @@ class UIManager {
 
 		overlay = _createOverlay();
 		WinError.onAppend = _prioritizeKeyDown;
+		this.trackTransient(WinError, () => {
+			if (overlay && overlay.parentNode) {
+				overlay.remove();
+			}
+		});
 		WinError.append();
 
 		return WinError;
@@ -269,6 +324,7 @@ class UIManager {
 			WinMSG.onAppend = _prioritizeKeyDown;
 		}
 
+		this.trackTransient(WinMSG);
 		WinMSG.append();
 		return WinMSG;
 	}
@@ -299,6 +355,7 @@ class UIManager {
 			]);
 		};
 
+		this.trackTransient(WinPrompt);
 		WinPrompt.append();
 		return WinPrompt;
 	}

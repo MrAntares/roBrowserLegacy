@@ -46,6 +46,7 @@ let _status = {};
 const _statusList = [];
 let _cursor = 0;
 let _hoveredStatus = null;
+let _cleanGeneration = 0;
 
 /**
  * @var {int} render wait time (ms per icon) and max icons checked per frame
@@ -96,8 +97,9 @@ StatusIcons.getActive = function getActive() {
  * Clean up component
  */
 StatusIcons.clean = function clean() {
-	const root = StatusIcons.getRoot();
-	const container = root.querySelector('#StatusIcons');
+	_cleanGeneration++;
+	const root = StatusIcons.__loaded ? StatusIcons.getRoot() : null;
+	const container = root ? root.querySelector('#StatusIcons') : null;
 	if (container) {
 		container.innerHTML = '';
 	}
@@ -185,20 +187,27 @@ StatusIcons.update = function update(index, state, life, total) {
 };
 
 function loadStatusIcon(index) {
+	const gen = _cleanGeneration;
 	const isTKM = Session.Entity && DB.isTaeKwon(Session.Entity._job);
 	const tkmVariant = (isTKM && TKM_ICON_OVERRIDE[index]) || null;
 	const iconName = tkmVariant || StatusTable[index].icon;
 	_status[index].tkmVariant = tkmVariant;
 	Client.loadFile(`data/texture/effect/${iconName}`, data => {
+		if (gen !== _cleanGeneration || !_status[index] || _status[index].img) {
+			return;
+		}
 		Texture.load(data, function () {
-			if (_status[index] && !_status[index].img) {
-				addResizedStatusIcon(this, index);
+			if (gen === _cleanGeneration && _status[index] && !_status[index].img) {
+				addResizedStatusIcon(this, index, gen);
 			}
 		});
 	});
 }
 
-function addResizedStatusIcon(img, index) {
+function addResizedStatusIcon(img, index, gen) {
+	if (gen !== _cleanGeneration || !_status[index]) {
+		return;
+	}
 	if (img.width < 33 && img.height < 33) {
 		_status[index].img = img;
 		addElement(_status[index].element);
@@ -227,6 +236,9 @@ function addResizedStatusIcon(img, index) {
 	const resizedImg = new Image();
 	resizedImg.src = canvas.toDataURL();
 	resizedImg.onload = () => {
+		if (gen !== _cleanGeneration || !_status[index]) {
+			return;
+		}
 		_status[index].img = resizedImg;
 		addElement(_status[index].element);
 	};

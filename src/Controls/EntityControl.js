@@ -62,15 +62,22 @@ class EntityControl {
 			case Entity.TYPE_ELEM:
 			case Entity.TYPE_HOM:
 			case Entity.TYPE_MERC: {
-				if ((KEYS.SHIFT === true || Preferences.noshift === true) && this !== Session.Entity) {
+				if (this.isOwnEntity()) {
+					if (!Camera.action.active) {
+						Cursor.setType(Cursor.ACTION.DEFAULT);
+					}
+					break;
+				}
+				if (KEYS.SHIFT === true || Preferences.noshift === true || this.canAttackEntity()) {
 					if (!Camera.action.active) {
 						Cursor.setType(Cursor.ACTION.ATTACK);
 					}
 					break;
 				}
 
-				const action = this.canAttackEntity() ? Cursor.ACTION.ATTACK : Cursor.ACTION.DEFAULT;
-				Cursor.setType(action);
+				if (!Camera.action.active) {
+					Cursor.setType(Cursor.ACTION.DEFAULT);
+				}
 				break;
 			}
 
@@ -244,11 +251,12 @@ class EntityControl {
 				return true;
 			}
 			case Entity.TYPE_PC: {
-				MovementController.clearMoveAction();
 				if (Session.captchaGetIdOnEntityClick) {
+					MovementController.clearMoveAction();
 					CaptchaSelector.addPlayer(this.GID);
+					return true;
 				}
-				return true;
+				break;
 			}
 		}
 
@@ -276,8 +284,12 @@ class EntityControl {
 			case Entity.TYPE_PC:
 			case Entity.TYPE_ELEM:
 			case Entity.TYPE_HOM:
+			case Entity.TYPE_MERC: {
 				// TODO: add check for PVP/WOE mapflag
-				if (KEYS.SHIFT === false && Preferences.noshift === false && !this.canAttackEntity()) {
+				const canAttack =
+					!this.isOwnEntity() &&
+					(KEYS.SHIFT === true || Preferences.noshift === true || this.canAttackEntity());
+				if (!canAttack) {
 					if (!Camera.action.active) {
 						Cursor.setType(Cursor.ACTION.DEFAULT);
 					}
@@ -285,6 +297,7 @@ class EntityControl {
 						break;
 					}
 				}
+			}
 			// no break intended.
 
 			case Entity.TYPE_MOB:
@@ -292,6 +305,7 @@ class EntityControl {
 			case Entity.TYPE_NPC_ABR:
 			case Entity.TYPE_NPC_BIONIC:
 				// Start rendering the lock on arrow
+				this._hasLockOn = true;
 				this.attachments.add({
 					uid: 'lockon',
 					spr: 'data/sprite/cursors.spr',
@@ -362,13 +376,15 @@ class EntityControl {
 			case Entity.TYPE_PC:
 			case Entity.TYPE_ELEM:
 			case Entity.TYPE_HOM:
+			case Entity.TYPE_MERC:
 			case Entity.TYPE_MOB:
 			case Entity.TYPE_UNIT:
 			case Entity.TYPE_NPC_ABR:
 			case Entity.TYPE_NPC_BIONIC:
-				if (Entity.Manager.getFocusEntity()) {
+				if (this._hasLockOn && Entity.Manager.getFocusEntity()) {
 					Network.sendPacket(new PACKET.CZ.CANCEL_LOCKON());
 				}
+				this._hasLockOn = false;
 		}
 
 		// Stop displaying name
@@ -565,8 +581,17 @@ class EntityControl {
 		return false;
 	}
 
+	static isOwnEntity() {
+		return (
+			this === Session.Entity ||
+			(Session.homunId > 0 && this.GID === Session.homunId) ||
+			(Session.mercId > 0 && this.GID === Session.mercId) ||
+			(Session.elementalId > 0 && this.GID === Session.elementalId)
+		);
+	}
+
 	static canAttackEntity() {
-		if (this === Session.Entity) {
+		if (this.isOwnEntity() || Session.mapState.isNoLockOn) {
 			return false;
 		}
 		// On a battlefield, anyone of another team (playerTeam != actor's battleTeam)
@@ -606,5 +631,6 @@ export default function Init() {
 	this.onFocusEnd = EntityControl.onFocusEnd;
 	this.onRoomEnter = EntityControl.onRoomEnter;
 	this.onContextMenu = EntityControl.onContextMenu;
+	this.isOwnEntity = EntityControl.isOwnEntity;
 	this.canAttackEntity = EntityControl.canAttackEntity;
 }
