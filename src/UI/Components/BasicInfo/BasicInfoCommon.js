@@ -366,6 +366,23 @@ export function createBasicInfo(config) {
 		_preferences.magnet_left = this.magnet.LEFT;
 		_preferences.magnet_right = this.magnet.RIGHT;
 		_preferences.save();
+
+		this.base_exp = 0;
+		this.base_exp_next = 1;
+		this.job_exp = 0;
+		this.job_exp_next = -1;
+		this.weight = 0;
+		this.weight_max = 1;
+
+		if (root) {
+			root.querySelectorAll('.weight_value, .weight_total').forEach(el => {
+				el.textContent = '0';
+			});
+			root.querySelectorAll('.weight').forEach(el => {
+				el.style.color = '';
+				el.title = '';
+			});
+		}
 	};
 
 	/**

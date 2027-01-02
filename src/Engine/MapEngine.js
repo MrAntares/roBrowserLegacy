@@ -98,7 +98,7 @@ import { hasTracked, clearTracked } from 'UI/Components/Achievement/AchievementT
 import MainEngine from './MapEngine/Main.js';
 import MapStateEngine from './MapEngine/MapState.js';
 import NPCEngine from './MapEngine/NPC.js';
-import EntityEngine from './MapEngine/Entity.js';
+import EntityEngine, { clearEntitySessionState } from './MapEngine/Entity.js';
 import ItemEngine from './MapEngine/Item.js';
 import MailEngine from './MapEngine/Mail.js';
 import PrivateMessageEngine from './MapEngine/PrivateMessage.js';
@@ -138,7 +138,7 @@ import RuneSystem from 'UI/Components/RuneSystem/RuneSystem.js';
 import MovementController from './MapEngine/MovementController.js';
 import ChatRoom from 'UI/Components/ChatRoom/ChatRoom.js';
 import AgencyJoinRequest from 'UI/Components/AdventurerAgency/AgencyJoinRequest.js';
-import { reapplyPlayerStatuses } from 'Renderer/Effects/RagEffect/StatusChange.js';
+import { reapplyPlayerStatuses, clearPlayerStatuses } from 'Renderer/Effects/RagEffect/StatusChange.js';
 
 /**
  * @type {string} mapname
@@ -1057,9 +1057,8 @@ function cleanupMapSession({ closeNetwork = false, stopAudio = true } = {}) {
 
 	GuildEngine.clearReplayEmblems();
 	GuildEngine.guild_id = 0;
+	clearPlayerStatuses();
 	cleanGameUI();
-	Session.Achievement = null;
-	Session.PCGoldTimer = null;
 	// nothing is followed after leaving the map
 	clearTracked();
 	Mouse.intersect = false;
@@ -1077,6 +1076,8 @@ function cleanupMapSession({ closeNetwork = false, stopAudio = true } = {}) {
 
 	Renderer.stop();
 	MapRenderer.free();
+	clearEntitySessionState();
+	Session.resetCharacter();
 
 	if (stopAudio) {
 		SoundManager.stop();

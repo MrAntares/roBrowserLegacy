@@ -19,9 +19,11 @@ import Client from 'Core/Client.js';
 import Thread from 'Core/Thread.js';
 import Context from 'Core/Context.js';
 import LoginEngine from 'Engine/LoginEngine.js';
+import Session from 'Engine/SessionStorage.js';
 import Network from 'Network/NetworkManager.js';
 import Renderer from 'Renderer/Renderer.js';
 import MapRenderer from 'Renderer/MapRenderer.js';
+import { clearPlayerStatuses } from 'Renderer/Effects/RagEffect/StatusChange.js';
 import UIManager from 'UI/UIManager.js';
 import Cursor from 'UI/CursorManager.js';
 import Scrollbar from 'UI/Scrollbar.js';
@@ -162,6 +164,8 @@ class GameEngine {
 		BGM.play('01.mp3');
 
 		UIManager.removeComponents();
+		clearPlayerStatuses();
+		Session.resetCharacter();
 		Network.close();
 		// Setup background
 		Background.init();

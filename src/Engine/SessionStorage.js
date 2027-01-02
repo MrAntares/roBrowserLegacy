@@ -397,5 +397,65 @@ export default {
 		current_rank_points: 0,
 		next_rank_points: 0,
 		list: {}
+	},
+
+	/**
+	 * Reset per-character and per-map-session state on logout, kick, disconnect, or character switch.
+	 * Preserves account/server connection metadata (AID, AuthCode, ServerName, LangType, WebToken, isRenewal).
+	 */
+	resetCharacter() {
+		this.Entity = null;
+		this.Playing = false;
+		this.FreezeUI = false;
+		this.underAutoCounter = false;
+		this.moveAction = null;
+		this.bankMoney = 0;
+		this.overWeightPercent = 50;
+		this.petId = 0;
+		this.pet = {};
+		this.homunId = 0;
+		this.mercId = 0;
+		this.mercenaryId = 0;
+		this.elementalId = -1;
+		this.hasParty = false;
+		this.isPartyLeader = false;
+		this.hasGuild = false;
+		this.guildPermission = 0;
+		this.guildName = '';
+		this.isGuildMaster = false;
+		this.guildOnlineCount = 0;
+		this.hasCart = false;
+		this.CartNum = 0;
+		this.autoFollow = false;
+		this.autoFollowTarget = null;
+		this.noMove = false;
+		this.noMoveStartTick = 0;
+		this.battleTeam = 0;
+		this.battleChat = false;
+		this.requestCashShop = true;
+		this.captchaGetIdOnEntityClick = false;
+		this.captchaGetIdOnFloorClick = false;
+		this.captchaGetIdOnFloorRange = 1;
+		this.Achievement = null;
+		this.PCGoldTimer = null;
+
+		this.mapState.property = 0;
+		this.mapState.type = 0;
+		this.mapState.flag = 0;
+		this.mapState.isPVPZone = false;
+		this.mapState.isAgitZone = false;
+		this.mapState.isPVP = false;
+		this.mapState.isGVG = false;
+		this.mapState.isSiege = false;
+		this.mapState.isNoLockOn = false;
+		this.mapState.showPVPCounter = false;
+		this.mapState.showBFCounter = false;
+		this.mapState.isBattleField = false;
+		this.mapState.isPKZone = false;
+		this.mapState.isSiegeMode = false;
+		this.mapState.isEventPVPMode = false;
+		this.mapState.partyRestricted = false;
+
+		this.resetServerTime();
 	}
 };

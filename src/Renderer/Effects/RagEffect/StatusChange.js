@@ -516,6 +516,7 @@ export function equipmentEffect(entity, id, on) {
 /** a new character or a logout: no statuses kept */
 export function clearPlayerStatuses() {
 	_playerStatuses.length = 0;
+	rt.clearRuntimeStatusState();
 }
 
 /**
