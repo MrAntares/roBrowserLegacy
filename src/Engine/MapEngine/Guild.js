@@ -1073,11 +1073,6 @@ function onGuildPositions(pkt) {
  * @param {object} pkt - PACKET.ZC.POSITION_ID_NAME_INFO
  */
 function onGuildPositionsName(pkt) {
-	if (Array.isArray(pkt.memberList)) {
-		for (let i = 0; i < pkt.memberList.length; ++i) {
-			pkt.memberList[i].posName = DB.translate(pkt.memberList[i].posName);
-		}
-	}
 	Guild.setPositionsName(pkt.memberList);
 }
 
@@ -1135,18 +1130,15 @@ function onGuildSkillList(pkt) {
  * @param {object} pkt - PACKET.ZC.GUILD_NOTICE
  */
 function onGuildNotice(pkt) {
-	const subject = DB.translate(pkt.subject);
-	const notice = DB.translate(pkt.notice);
-
 	// The window keeps the notice either way - only the chat echo is the
 	// player's to silence, behind the same /li flag as the login lines.
 	// @see docs/reference/guild/login-announcements.md
 	if (UIPreferences.li) {
-		ChatBox.addText('[ ' + subject + ' ]', ChatBox.TYPE.GUILD, ChatBox.FILTER.GUILD, '#FFFF63');
-		ChatBox.addText('[ ' + notice + ' ]', ChatBox.TYPE.GUILD, ChatBox.FILTER.GUILD, '#FFFF63');
+		ChatBox.addText('[ ' + DB.translate(pkt.subject) + ' ]', ChatBox.TYPE.GUILD, ChatBox.FILTER.GUILD, '#FFFF63');
+		ChatBox.addText('[ ' + DB.translate(pkt.notice) + ' ]', ChatBox.TYPE.GUILD, ChatBox.FILTER.GUILD, '#FFFF63');
 	}
 
-	Guild.setNotice(subject, notice);
+	Guild.setNotice(pkt.subject, pkt.notice);
 }
 
 /**

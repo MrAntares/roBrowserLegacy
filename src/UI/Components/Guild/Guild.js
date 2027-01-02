@@ -92,8 +92,13 @@ let _memberViewTemplate, _positionViewTemplate, _expelViewTemplate;
 // makes a member the guild master with the window already open.
 let _noticeSubjectTemplate, _noticeBodyTemplate;
 
-// Last notice the server sent, so the pane can be redrawn without it.
+// Last notice the server sent (raw), and the translated text placed into the editor.
 const _notice = { subject: '', body: '' };
+const _noticeShown = { subject: '', body: '' };
+
+function _displayPosName(name) {
+	return DB.translate(name || '');
+}
 
 const _positions = [];
 const _members = [];
@@ -682,7 +687,7 @@ Guild.init = function init() {
 						'Are you sure you want to assign %s as guild leader? After assigning your position will become %s'
 					)
 						.replace('%s', member.CharName || DB.getMessage(581, 'Nameless'))
-						.replace('%s', grade && grade.posName ? grade.posName : '');
+						.replace('%s', _displayPosName(grade?.posName));
 
 					UIManager.showPromptBox(text, 'ok', 'cancel', () => {
 						Guild.onChangeMemberPosRequest([{ AID: member.AID, GID: member.GID, positionID: 0 }]);
@@ -1312,7 +1317,7 @@ Guild.setMember = function setMember(member) {
 			_positions.forEach((position, key) => {
 				selectHTML +=
 					`<option value="${position.positionID}" ${key === member.GPositionID ? 'selected' : ''}>` +
-					`${_escapeHTML(position.posName)}</option>`;
+					`${_escapeHTML(_displayPosName(position.posName))}</option>`;
 			});
 			selectHTML += '</select>';
 			positionCell.innerHTML = selectHTML;
@@ -1343,8 +1348,9 @@ Guild.setMember = function setMember(member) {
 				selectEl.addEventListener('change', showFullGrade);
 			}
 		} else {
-			positionCell.textContent = _positions[member.GPositionID].posName;
-			positionCell.title = _positions[member.GPositionID].posName;
+			const posLabel = _displayPosName(_positions[member.GPositionID].posName);
+			positionCell.textContent = posLabel;
+			positionCell.title = posLabel;
 		}
 	}
 
@@ -1704,7 +1710,9 @@ Guild.updatePositionView = function updatePositionView() {
 		if (isMaster) {
 			const titleInput = view.querySelector('.title input');
 			if (titleInput) {
-				titleInput.value = rank.posName;
+				const shownPosName = _displayPosName(rank.posName);
+				rank._shownPosName = shownPosName;
+				titleInput.value = shownPosName;
 			}
 			const taxInput = view.querySelector('.tax input');
 			if (taxInput) {
@@ -1714,7 +1722,7 @@ Guild.updatePositionView = function updatePositionView() {
 			// The unit rides in the member's own string rather than beside the
 			// field, which is where the guild master's sits. Only the name can
 			// outgrow its cell.
-			_asValue(view.querySelector('.title'), rank.posName, true);
+			_asValue(view.querySelector('.title'), _displayPosName(rank.posName), true);
 			_asValue(view.querySelector('.tax'), `${rank.payRate} %`);
 		}
 
@@ -2036,14 +2044,19 @@ function _writeNotice(content) {
 		return;
 	}
 
+	const shownSubject = DB.translate(_notice.subject);
+	const shownBody = DB.translate(_notice.body);
+
 	if (Session.isGuildMaster) {
-		subject.value = _notice.subject;
-		body.value = _notice.body;
+		subject.value = shownSubject;
+		body.value = shownBody;
+		_noticeShown.subject = shownSubject;
+		_noticeShown.body = shownBody;
 		return;
 	}
 
-	subject.textContent = _notice.subject;
-	body.textContent = _notice.body;
+	subject.textContent = shownSubject;
+	body.textContent = shownBody;
 }
 
 /**
@@ -2517,7 +2530,8 @@ function onValidate() {
 					continue;
 				}
 
-				const posName = position.querySelector('.title input')?.value || '';
+				const inputPosName = position.querySelector('.title input')?.value || '';
+				const posName = inputPosName === rank._shownPosName ? rank.posName : inputPosName;
 
 				// Two characters, so 0-99. Deliberately no tighter clamp: the
 				// real limit is per-server config and the server caps it.
@@ -2573,8 +2587,10 @@ function onValidate() {
 			break;
 		}
 		case 'notice': {
-			const subject = root.querySelector('.content.notice .subject')?.value || '';
-			const content = root.querySelector('.content.notice textarea.notice')?.value || '';
+			const subjectInput = root.querySelector('.content.notice .subject')?.value || '';
+			const bodyInput = root.querySelector('.content.notice textarea.notice')?.value || '';
+			const subject = subjectInput === _noticeShown.subject ? _notice.subject : subjectInput;
+			const content = bodyInput === _noticeShown.body ? _notice.body : bodyInput;
 			Guild.onNoticeUpdateRequest(subject, content);
 			break;
 		}
