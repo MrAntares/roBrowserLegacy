@@ -111,14 +111,14 @@ function _prioritizeKeyDown() {
 }
 
 /**
- * Capture-phase foreground windows that dismiss or handle Escape themselves.
- * Excludes captureKeyEvents components that only guard editable inputs (e.g. Reputation, Trade, ChatBox).
+ * Capture-phase foreground windows that handle Escape outside editable inputs.
+ * Excludes captureKeyEvents components that only handle Escape/keys while an input
+ * is focused (e.g. Reputation, Trade, ChatBox, ChatRoom, WhisperBox, Captcha*, InputBox).
  */
 const _escapeForegroundWindows = new Set([
 	'Bank',
 	'CashEmotionList',
 	'CashShop',
-	'ChatRoom',
 	'ChatRoomCreate',
 	'DressRoom',
 	'Enchant',
@@ -140,7 +140,6 @@ const _escapeForegroundWindows = new Set([
 	'SelectPackageItemBox',
 	'StylingShop',
 	'Vending',
-	'WhisperBox',
 	'WorldMap'
 ]);
 
@@ -227,6 +226,13 @@ class UIManager {
 		const escape = this.components.Escape;
 		if (escape && escape.__active && escape._host && escape._host.style.display !== 'none') {
 			return true;
+		}
+
+		for (const modalName of ['NpcBox', 'NpcMenu']) {
+			const modal = this.components[modalName];
+			if (modal && modal.__active && modal._host && modal._host.style.display !== 'none') {
+				return true;
+			}
 		}
 
 		const deepActive = KEYS.getDeepActiveElement();
