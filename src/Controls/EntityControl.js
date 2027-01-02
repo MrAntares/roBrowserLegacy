@@ -70,7 +70,9 @@ class EntityControl {
 				}
 
 				const action = this.canAttackEntity() ? Cursor.ACTION.ATTACK : Cursor.ACTION.DEFAULT;
-				Cursor.setType(action);
+				if (!Camera.action.active) {
+					Cursor.setType(action);
+				}
 				break;
 			}
 
@@ -244,11 +246,12 @@ class EntityControl {
 				return true;
 			}
 			case Entity.TYPE_PC: {
-				MovementController.clearMoveAction();
 				if (Session.captchaGetIdOnEntityClick) {
+					MovementController.clearMoveAction();
 					CaptchaSelector.addPlayer(this.GID);
+					return true;
 				}
-				return true;
+				break;
 			}
 		}
 
@@ -276,6 +279,7 @@ class EntityControl {
 			case Entity.TYPE_PC:
 			case Entity.TYPE_ELEM:
 			case Entity.TYPE_HOM:
+			case Entity.TYPE_MERC:
 				// TODO: add check for PVP/WOE mapflag
 				if (KEYS.SHIFT === false && Preferences.noshift === false && !this.canAttackEntity()) {
 					if (!Camera.action.active) {
@@ -292,6 +296,7 @@ class EntityControl {
 			case Entity.TYPE_NPC_ABR:
 			case Entity.TYPE_NPC_BIONIC:
 				// Start rendering the lock on arrow
+				this._hasLockOn = true;
 				this.attachments.add({
 					uid: 'lockon',
 					spr: 'data/sprite/cursors.spr',
@@ -362,13 +367,15 @@ class EntityControl {
 			case Entity.TYPE_PC:
 			case Entity.TYPE_ELEM:
 			case Entity.TYPE_HOM:
+			case Entity.TYPE_MERC:
 			case Entity.TYPE_MOB:
 			case Entity.TYPE_UNIT:
 			case Entity.TYPE_NPC_ABR:
 			case Entity.TYPE_NPC_BIONIC:
-				if (Entity.Manager.getFocusEntity()) {
+				if (this._hasLockOn && Entity.Manager.getFocusEntity()) {
 					Network.sendPacket(new PACKET.CZ.CANCEL_LOCKON());
 				}
+				this._hasLockOn = false;
 		}
 
 		// Stop displaying name
@@ -566,7 +573,14 @@ class EntityControl {
 	}
 
 	static canAttackEntity() {
-		if (this === Session.Entity) {
+		if (
+			this === Session.Entity ||
+			(Session.homunId && this.GID === Session.homunId) ||
+			(Session.mercId && this.GID === Session.mercId)
+		) {
+			return false;
+		}
+		if (Session.mapState.isNoLockOn) {
 			return false;
 		}
 		// On a battlefield, anyone of another team (playerTeam != actor's battleTeam)
