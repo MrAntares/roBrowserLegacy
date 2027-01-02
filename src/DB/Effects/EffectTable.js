@@ -53,6 +53,7 @@ import {
 	SHARDS as ICE_SHARDS
 } from 'Renderer/Effects/IceSpikesSim.js';
 import { soulStrikeEffect } from 'DB/Effects/SoulStrikeEffect.js';
+import { graffitiEffect } from 'DB/Effects/GraffitiEffect.js';
 import CastFunnel from 'Renderer/Effects/CastFunnel.js';
 import CasterMarks from 'Renderer/Effects/CasterMarks.js';
 import RotateLine from 'Renderer/Effects/RotateLine.js';
@@ -21132,8 +21133,6 @@ const EffectTable = {
 		{
 			type: 'STR',
 			file: 'new_potent_venom/new_potent_venom',
-			texturePath: 'new_potent_venom/',
-			min: 'new_potent_venom/min_new_potent_venom',
 			wav: 'effect/shc_potent_venom'
 		}
 	],
@@ -24819,7 +24818,10 @@ const EffectTable = {
 				);
 			}
 		}
-	]
+	],
+
+	// Graffiti (Rogue's Scribble) unit 0xB0: the caster's text on the ground (GraffitiEffect.js)
+	ef_graffiti: graffitiEffect
 };
 
 /**
