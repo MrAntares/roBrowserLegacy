@@ -1353,7 +1353,7 @@ function onEntityTalk(pkt) {
 	let type;
 
 	// Remove "pseudo : |00Dialogue
-	pkt.msg = pkt.msg.replace(/\: \|\d{2}/, ': ');
+	pkt.msg = DB.translate(pkt.msg.replace(/\: \|\d{2}/, ': '));
 
 	if (ChatRoom.isOpen) {
 		ChatRoom.message(pkt.msg);
@@ -1400,7 +1400,7 @@ function onEntityTalkColor(pkt) {
 		')'; // bgr to rgb.
 
 	// Remove "pseudo : |00Dialogue"
-	pkt.msg = pkt.msg.replace(/\: \|\d{2}/, ': ');
+	pkt.msg = DB.translate(pkt.msg.replace(/\: \|\d{2}/, ': '));
 
 	const entity = EntityManager.get(pkt.accountID);
 	if (entity) {
@@ -1417,10 +1417,11 @@ function onEntityTalkColor(pkt) {
 function onEntityIdentity(pkt) {
 	const entity = EntityManager.get(pkt.AID);
 	if (entity) {
+		const cName = DB.translate(pkt.CName, { preserveOnMissing: true });
 		if (entity.display.name) {
-			entity.display.fakename = pkt.CName;
+			entity.display.fakename = cName;
 		} else {
-			entity.display.name = pkt.CName;
+			entity.display.name = cName;
 		}
 
 		if (PACKETVER.value >= 20170208 && pkt.TitleID > 0) {
@@ -1430,9 +1431,9 @@ function onEntityIdentity(pkt) {
 			entity.display.title_name = '';
 		}
 
-		entity.display.party_name = pkt.PName || '';
-		entity.display.guild_name = pkt.GName || '';
-		entity.display.guild_rank = pkt.RName || '';
+		entity.display.party_name = DB.translate(pkt.PName || '', { preserveOnMissing: true });
+		entity.display.guild_name = DB.translate(pkt.GName || '', { preserveOnMissing: true });
+		entity.display.guild_rank = DB.translate(pkt.RName || '', { preserveOnMissing: true });
 
 		entity.display.load = entity.display.TYPE.COMPLETE;
 
@@ -3436,7 +3437,7 @@ function onEntityCreateRoom(pkt) {
 	if (pkt instanceof PACKET.ZC.STORE_ENTRY) {
 		entity = EntityManager.get(pkt.makerAID);
 		if (entity) {
-			entity.room.create(pkt.storeName, pkt.makerAID, entity.room.constructor.Type.BUY_SHOP, true);
+			entity.room.create(DB.translate(pkt.storeName), pkt.makerAID, entity.room.constructor.Type.BUY_SHOP, true);
 		}
 		return;
 	}
@@ -3444,7 +3445,7 @@ function onEntityCreateRoom(pkt) {
 	if (pkt instanceof PACKET.ZC.BUYING_STORE_ENTRY) {
 		entity = EntityManager.get(pkt.makerAID);
 		if (entity) {
-			entity.room.create(pkt.storeName, pkt.makerAID, entity.room.constructor.Type.SELL_SHOP, true);
+			entity.room.create(DB.translate(pkt.storeName), pkt.makerAID, entity.room.constructor.Type.SELL_SHOP, true);
 		}
 		return;
 	}
@@ -3452,8 +3453,9 @@ function onEntityCreateRoom(pkt) {
 	if (pkt instanceof PACKET.ZC.ROOM_NEWENTRY) {
 		entity = EntityManager.get(pkt.AID);
 		if (entity) {
+			const roomTitle = DB.translate(pkt.title);
 			let type = entity.room.constructor.Type.PUBLIC_CHAT;
-			let title = pkt.title + ' (' + pkt.curcount + '/' + pkt.maxcount + ')';
+			let title = roomTitle + ' (' + pkt.curcount + '/' + pkt.maxcount + ')';
 
 			switch (pkt.type) {
 				case 0: // password
@@ -3466,11 +3468,11 @@ function onEntityCreateRoom(pkt) {
 					break; // arena (npc waiting room)
 
 				case 3: // PK zone - non clickable ???
-					title = pkt.title; // no user limit
+					title = roomTitle; // no user limit
 					break;
 			}
 
-			entity.room.title = pkt.title;
+			entity.room.title = roomTitle;
 			entity.room.limit = pkt.maxcount;
 			entity.room.count = pkt.curcount;
 

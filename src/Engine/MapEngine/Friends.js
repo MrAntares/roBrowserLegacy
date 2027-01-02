@@ -136,7 +136,10 @@ class FriendEngine {
  * @param {object} pkt - PACKET.ZC.FRIENDS_LIST
  */
 function onFriendList(pkt) {
-	_friends = pkt.friendList;
+	_friends = pkt.friendList.map(friend => ({
+		...friend,
+		Name: DB.translate(friend.Name, { preserveOnMissing: true })
+	}));
 
 	PartyFriends.setFriends(_friends);
 }
@@ -170,7 +173,7 @@ function onFriendRequest(pkt) {
 
 	UIManager.showPromptBox(
 		// (%s) wishes to be friends with you. Would you like to accept?
-		DB.getMessage(818).replace('%s', pkt.Name),
+		DB.getMessage(818).replace('%s', DB.translate(pkt.Name, { preserveOnMissing: true })),
 		'ok',
 		'cancel',
 		answer(1),
@@ -185,10 +188,11 @@ function onFriendRequest(pkt) {
  */
 function onFriendAdded(pkt) {
 	let idx;
+	const friendName = DB.translate(pkt.Name, { preserveOnMissing: true });
 
 	switch (pkt.Result) {
 		case 0: // "You have become friends with (%s)."
-			ChatBox.addText(DB.getMessage(821).replace('%s', pkt.Name), ChatBox.TYPE.BLUE, ChatBox.FILTER.PUBLIC_LOG);
+			ChatBox.addText(DB.getMessage(821).replace('%s', friendName), ChatBox.TYPE.BLUE, ChatBox.FILTER.PUBLIC_LOG);
 
 			idx = getFriendIndex(pkt.AID, pkt.GID);
 
@@ -200,14 +204,18 @@ function onFriendAdded(pkt) {
 
 			_friends[idx].AID = pkt.AID;
 			_friends[idx].GID = pkt.GID;
-			_friends[idx].Name = pkt.Name;
+			_friends[idx].Name = friendName;
 			_friends[idx].State = 0;
 
 			PartyFriends.updateFriend(idx, _friends[idx]);
 			break;
 
 		case 1: // "(%s) does not want to be friends with you."
-			ChatBox.addText(DB.getMessage(822).replace('%s', pkt.Name), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
+			ChatBox.addText(
+				DB.getMessage(822).replace('%s', friendName),
+				ChatBox.TYPE.ERROR,
+				ChatBox.FILTER.PUBLIC_LOG
+			);
 			break;
 
 		case 2: // "Your Friend List is full."
@@ -215,7 +223,11 @@ function onFriendAdded(pkt) {
 			break;
 
 		case 3: // "(%s)'s Friend List is full."
-			ChatBox.addText(DB.getMessage(820).replace('%s', pkt.Name), ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
+			ChatBox.addText(
+				DB.getMessage(820).replace('%s', friendName),
+				ChatBox.TYPE.ERROR,
+				ChatBox.FILTER.PUBLIC_LOG
+			);
 			break;
 	}
 }

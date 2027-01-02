@@ -309,6 +309,7 @@ class GuildEngine {
 			formData.append('WorldName', Session.ServerName);
 			formData.append('AuthToken', Session.WebToken);
 			formData.append('AID', Session.AID);
+			formData.append('Version', version);
 
 			const xhr = new XMLHttpRequest();
 
@@ -742,7 +743,7 @@ function adler32(data) {
  * @param {object} pkt - PACKET.ZC.NOTIFY_HP_TO_GROUPM
  */
 function onMemberTalk(pkt) {
-	ChatBox.addText(pkt.msg, ChatBox.TYPE.GUILD, ChatBox.FILTER.GUILD);
+	ChatBox.addText(DB.translate(pkt.msg), ChatBox.TYPE.GUILD, ChatBox.FILTER.GUILD);
 }
 
 /**
@@ -765,6 +766,9 @@ function onMemberMove(pkt) {
  * @param {object} pkt - PACKET.ZC.GUILD_INFO
  */
 function onGuildInfo(pkt) {
+	pkt.guildname = DB.translate(pkt.guildname, { preserveOnMissing: true });
+	pkt.masterName = DB.translate(pkt.masterName, { preserveOnMissing: true });
+	pkt.manageLand = DB.translateTokenOrText(pkt.manageLand);
 	// The members online, which the battleground queue checks
 	Session.guildOnlineCount = pkt.userNum;
 	Guild.setGuildInformations(pkt);
@@ -818,7 +822,7 @@ function onGuildOwnInfo(pkt) {
 	Guild.requestAccessIfUnknown();
 
 	if (pkt.GName) {
-		Session.guildName = pkt.GName;
+		Session.guildName = DB.translate(pkt.GName, { preserveOnMissing: true });
 	}
 
 	Session.Entity.GUID = pkt.GDID;
@@ -840,6 +844,13 @@ function onGuildOwnInfo(pkt) {
  * @param {objec} pkt - PACKET.ZC.MYGUILD_BASIC_INFO
  */
 function onGuildRelation(pkt) {
+	if (Array.isArray(pkt.relatedGuildList)) {
+		for (let i = 0; i < pkt.relatedGuildList.length; ++i) {
+			pkt.relatedGuildList[i].guildName = DB.translate(pkt.relatedGuildList[i].guildName, {
+				preserveOnMissing: true
+			});
+		}
+	}
 	Guild.setRelations(pkt.relatedGuildList);
 }
 
@@ -1023,6 +1034,14 @@ function onGuildEmblemChanged(pkt) {
  * @param {object} pkt - PACKET.ZC.MEMBERMGR_INFO
  */
 function onGuildMembers(pkt) {
+	if (Array.isArray(pkt.memberInfo)) {
+		for (let i = 0; i < pkt.memberInfo.length; ++i) {
+			pkt.memberInfo[i].CharName = DB.translate(pkt.memberInfo[i].CharName, { preserveOnMissing: true });
+			if (pkt.memberInfo[i].Memo) {
+				pkt.memberInfo[i].Memo = DB.translate(pkt.memberInfo[i].Memo);
+			}
+		}
+	}
 	// Only the oldest list carries a note, and only the later ones a last
 	// login. The column shown follows the packet.
 	Guild.setMembers(pkt.memberInfo, pkt instanceof PACKET.ZC.MEMBERMGR_INFO);
@@ -1054,6 +1073,11 @@ function onGuildPositions(pkt) {
  * @param {object} pkt - PACKET.ZC.POSITION_ID_NAME_INFO
  */
 function onGuildPositionsName(pkt) {
+	if (Array.isArray(pkt.memberList)) {
+		for (let i = 0; i < pkt.memberList.length; ++i) {
+			pkt.memberList[i].posName = DB.translate(pkt.memberList[i].posName);
+		}
+	}
 	Guild.setPositionsName(pkt.memberList);
 }
 
@@ -1075,6 +1099,12 @@ function onGuildMemberInfo() {
  * @param {object} pkt - PACKET.ZC.ACK_GUILD_MEMBER_INFO
  */
 function onGuildMemberUpdate(pkt) {
+	if (pkt.Info) {
+		pkt.Info.CharName = DB.translate(pkt.Info.CharName, { preserveOnMissing: true });
+		if (pkt.Info.Memo) {
+			pkt.Info.Memo = DB.translate(pkt.Info.Memo);
+		}
+	}
 	Guild.setMember(pkt.Info);
 }
 
@@ -1105,15 +1135,18 @@ function onGuildSkillList(pkt) {
  * @param {object} pkt - PACKET.ZC.GUILD_NOTICE
  */
 function onGuildNotice(pkt) {
+	const subject = DB.translate(pkt.subject);
+	const notice = DB.translate(pkt.notice);
+
 	// The window keeps the notice either way - only the chat echo is the
 	// player's to silence, behind the same /li flag as the login lines.
 	// @see docs/reference/guild/login-announcements.md
 	if (UIPreferences.li) {
-		ChatBox.addText('[ ' + pkt.subject + ' ]', ChatBox.TYPE.GUILD, ChatBox.FILTER.GUILD, '#FFFF63');
-		ChatBox.addText('[ ' + pkt.notice + ' ]', ChatBox.TYPE.GUILD, ChatBox.FILTER.GUILD, '#FFFF63');
+		ChatBox.addText('[ ' + subject + ' ]', ChatBox.TYPE.GUILD, ChatBox.FILTER.GUILD, '#FFFF63');
+		ChatBox.addText('[ ' + notice + ' ]', ChatBox.TYPE.GUILD, ChatBox.FILTER.GUILD, '#FFFF63');
 	}
 
-	Guild.setNotice(pkt.subject, pkt.notice);
+	Guild.setNotice(subject, notice);
 }
 
 /**
@@ -1122,6 +1155,12 @@ function onGuildNotice(pkt) {
  * @param {object} pkt - PACKET.ZC.BAN_LIST
  */
 function onGuildExpelList(pkt) {
+	if (Array.isArray(pkt.banList)) {
+		for (let i = 0; i < pkt.banList.length; ++i) {
+			pkt.banList[i].charname = DB.translate(pkt.banList[i].charname, { preserveOnMissing: true });
+			pkt.banList[i].reason = DB.translate(pkt.banList[i].reason);
+		}
+	}
 	Guild.setExpelList(pkt.banList);
 }
 
@@ -1216,7 +1255,8 @@ function onGuildInviteRequest(pkt) {
 		};
 	}
 
-	UIManager.showPromptBox('(' + pkt.guildName + ') ' + DB.getMessage(377), 'ok', 'cancel', answer(1), answer(0));
+	const guildName = DB.translate(pkt.guildName, { preserveOnMissing: true });
+	UIManager.showPromptBox('(' + guildName + ') ' + DB.getMessage(377), 'ok', 'cancel', answer(1), answer(0));
 }
 
 /**
@@ -1337,7 +1377,8 @@ function reportDeparture(charName, reasonDesc, isSelf, announceID, reasonID) {
 function onGuildMemberExpulsion(pkt) {
 	// %s has been expelled from our guild.
 	// Expulsion Reason: %s
-	reportDeparture(pkt.charName, pkt.reasonDesc, pkt.charName === Session.Entity.display.name, 370, 371);
+	const charName = DB.translate(pkt.charName, { preserveOnMissing: true });
+	reportDeparture(charName, DB.translate(pkt.reasonDesc), charName === Session.Entity.display.name, 370, 371);
 }
 
 /**
@@ -1348,7 +1389,8 @@ function onGuildMemberExpulsion(pkt) {
 function onGuildMemberLeave(pkt) {
 	// %s has withdrawn from the guild
 	// Secession Reason: %s
-	reportDeparture(pkt.charName, pkt.reasonDesc, pkt.charName === Session.Entity.display.name, 364, 365);
+	const charName = DB.translate(pkt.charName, { preserveOnMissing: true });
+	reportDeparture(charName, DB.translate(pkt.reasonDesc), charName === Session.Entity.display.name, 364, 365);
 }
 
 /**
@@ -1361,14 +1403,14 @@ function onGuildMemberLeave(pkt) {
  * @param {object} pkt - PACKET.ZC.ACK_BAN_GUILD_DELNAME
  */
 function onGuildMemberExpulsionByID(pkt) {
-	reportDeparture(Guild.getMemberName(pkt.GID), pkt.reasonDesc, pkt.GID === Session.GID, 370, 371);
+	reportDeparture(Guild.getMemberName(pkt.GID), DB.translate(pkt.reasonDesc), pkt.GID === Session.GID, 370, 371);
 }
 
 /**
  * @param {object} pkt - PACKET.ZC.ACK_LEAVE_GUILD_DELNAME
  */
 function onGuildMemberLeaveByID(pkt) {
-	reportDeparture(Guild.getMemberName(pkt.GID), pkt.reasonDesc, pkt.GID === Session.GID, 364, 365);
+	reportDeparture(Guild.getMemberName(pkt.GID), DB.translate(pkt.reasonDesc), pkt.GID === Session.GID, 364, 365);
 }
 
 /**
@@ -1386,6 +1428,9 @@ function onGuildAllianceDeleteAck(pkt) {
  * @param {object} pkt - PACKET.ZC.ADD_RELATED_GUILD
  */
 function onGuildAllianceAdd(pkt) {
+	if (pkt.Info) {
+		pkt.Info.guildname = DB.translate(pkt.Info.guildname, { preserveOnMissing: true });
+	}
 	Guild.addRelation(pkt.Info);
 }
 
@@ -1396,6 +1441,7 @@ function onGuildAllianceAdd(pkt) {
  */
 function onGuildAskForAlliance(pkt) {
 	const AID = pkt.otherAID;
+	const guildName = DB.translate(pkt.guildName, { preserveOnMissing: true });
 
 	function answer(result) {
 		return () => {
@@ -1408,7 +1454,7 @@ function onGuildAskForAlliance(pkt) {
 	}
 
 	// Guild is asking you to agree to an Alliance with them. Do you accept?#
-	UIManager.showPromptBox('(' + pkt.guildName + ') ' + DB.getMessage(393), 'ok', 'cancel', answer(1), answer(0));
+	UIManager.showPromptBox('(' + guildName + ') ' + DB.getMessage(393), 'ok', 'cancel', answer(1), answer(0));
 }
 
 /**

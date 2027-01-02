@@ -77,6 +77,7 @@ let _lastHomunAttackTime = 0;
  * @param {THomunPacket} pkt - PACKET.ZC.PROPERTY_HOMUN
  */
 function onHomunInformation(pkt) {
+	pkt.szName = DB.translate(pkt.szName, { preserveOnMissing: true });
 	_info = pkt;
 	if (typeof pkt.aspd === 'number' && pkt.aspd >= 0) {
 		_homunAmotion = pkt.aspd;

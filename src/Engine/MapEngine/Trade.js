@@ -53,8 +53,9 @@ function onTradeRequest(pkt) {
 		};
 	}
 
-	let text = `(${pkt.name}) ${DB.getMessage(93)}`;
-	Trade.title = pkt.name;
+	const name = DB.translate(pkt.name, { preserveOnMissing: true });
+	let text = `(${name}) ${DB.getMessage(93)}`;
+	Trade.title = name;
 
 	if ('level' in pkt && 'GID' in pkt) {
 		text += `\nPN: ${tradeGIDEncoding(pkt.GID)}\xa0\xa0\xa0\xa0\xa0Lv.${pkt.level}`;

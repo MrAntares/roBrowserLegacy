@@ -28,6 +28,7 @@ let _lastMercAttackTime = 0;
  * @param {object} pkt - PACKET.ZC.MER_INIT
  */
 function onMercenaryInit(pkt) {
+	pkt.name = DB.translate(pkt.name, { preserveOnMissing: true });
 	Session.mercId = pkt.AID;
 	_lastMercAttackTime = 0;
 	if (typeof pkt.aspd === 'number' && pkt.aspd >= 0) {
@@ -68,6 +69,7 @@ function onMercenaryInit(pkt) {
  * @param {object} pkt - PACKET.ZC.MER_PROPERTY
  */
 function onMercenaryProperty(pkt) {
+	pkt.name = DB.translate(pkt.name, { preserveOnMissing: true });
 	if (typeof pkt.aspd === 'number' && pkt.aspd >= 0) {
 		_mercAmotion = pkt.aspd;
 	}

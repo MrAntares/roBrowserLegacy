@@ -152,6 +152,11 @@ Mail.reqRemoveItem = function ReqRemoveItem(index, count) {
  * PACKET.ZC.MAIL_REQ_OPEN
  */
 function mailReqOpen(inforMail) {
+	if (inforMail) {
+		inforMail.FromName = DB.translate(inforMail.FromName, { preserveOnMissing: true });
+		inforMail.Header = DB.translate(inforMail.Header);
+		inforMail.msg = DB.translate(inforMail.msg);
+	}
 	Mail.parseMailrefreshinbox();
 	ReadMail.openEmail(inforMail);
 }
@@ -197,6 +202,12 @@ function openWindowsMail(pkt) {
 ///     0 = unread
 ///     1 = read
 function mailRefreshinbox(read) {
+	if (read && Array.isArray(read.mailList)) {
+		for (let i = 0; i < read.mailList.length; ++i) {
+			read.mailList[i].FromName = DB.translate(read.mailList[i].FromName, { preserveOnMissing: true });
+			read.mailList[i].HEADER = DB.translate(read.mailList[i].HEADER);
+		}
+	}
 	Mail.mailList(read);
 }
 
@@ -241,8 +252,8 @@ function mailSend(result) {
 function mailNew(result) {
 	const newMail = {
 		DeleteTime: new Date().getTime() / 1000,
-		FromName: result.FromName,
-		HEADER: result.Header,
+		FromName: DB.translate(result.FromName, { preserveOnMissing: true }),
+		HEADER: DB.translate(result.Header),
 		MailID: result.MailID,
 		isOpen: 0
 	};

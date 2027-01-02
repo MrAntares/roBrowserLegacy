@@ -68,15 +68,17 @@ function onPlayerMove(pkt) {
  * @param {object} pkt - PACKET_ZC_NOTIFY_PLAYERCHAT
  */
 function onPlayerMessage(pkt) {
+	const msg = DB.translate(pkt.msg);
+
 	if (ChatRoom.isOpen) {
-		ChatRoom.message(pkt.msg);
+		ChatRoom.message(msg);
 		return;
 	}
 
-	ChatBox.addText(pkt.msg, ChatBox.TYPE.PUBLIC | ChatBox.TYPE.SELF, ChatBox.FILTER.PUBLIC_CHAT, null, false);
+	ChatBox.addText(msg, ChatBox.TYPE.PUBLIC | ChatBox.TYPE.SELF, ChatBox.FILTER.PUBLIC_CHAT, null, false);
 
 	if (Session.Entity) {
-		pkt.msg = pkt.msg.replace(
+		const dialogMsg = msg.replace(
 			/<ITEMLINK>.*?<\/ITEMLINK>|<ITEML>.*?<\/ITEML>|<ITEM>.*?<\/ITEM>/gi,
 			function (match) {
 				const tip = tipTagText(match);
@@ -87,7 +89,7 @@ function onPlayerMessage(pkt) {
 			}
 		);
 
-		Session.Entity.dialog.set(pkt.msg);
+		Session.Entity.dialog.set(dialogMsg);
 	}
 }
 
@@ -653,6 +655,7 @@ function onParameterChange(pkt) {
  */
 function onGlobalAnnounce(pkt) {
 	let color;
+	let msg = pkt.msg;
 
 	if (pkt.fontColor) {
 		color =
@@ -661,19 +664,21 @@ function onGlobalAnnounce(pkt) {
 				','
 			) +
 			')';
-	} else if (pkt.msg.match(/^blue/)) {
+	} else if (msg.match(/^blue/)) {
 		color = '#00FFFF';
-		pkt.msg = pkt.msg.substr(4);
-	} else if (pkt.msg.match(/^ssss/)) {
+		msg = msg.substr(4);
+	} else if (msg.match(/^ssss/)) {
 		color = '#FFFF00';
-		pkt.msg = pkt.msg.substr(4);
+		msg = msg.substr(4);
 	} else {
 		color = '#FFFF00';
 	}
 
-	ChatBox.addText(pkt.msg, ChatBox.TYPE.ANNOUNCE, ChatBox.FILTER.PUBLIC_CHAT, color);
+	msg = DB.translate(msg);
+
+	ChatBox.addText(msg, ChatBox.TYPE.ANNOUNCE, ChatBox.FILTER.PUBLIC_CHAT, color);
 	Announce.append();
-	Announce.set(pkt.msg, color);
+	Announce.set(msg, color);
 }
 
 /**
@@ -683,13 +688,17 @@ function onGlobalAnnounce(pkt) {
  */
 function onSpecialItemObtain(pkt) {
 	const item = DB.getItemInfo(pkt.ITID).identifiedDisplayName;
+	const name = DB.translate(pkt.Name, { preserveOnMissing: true });
 	let text;
 
 	if (pkt.type === 2) {
-		text = DB.getMessage(1868).replace('%s', pkt.Name).replace('%s', item);
+		text = DB.getMessage(1868).replace('%s', name).replace('%s', item);
 	} else {
-		const source = pkt.type === 0 ? DB.getItemInfo(pkt.boxITID).identifiedDisplayName : pkt.monsterName;
-		text = DB.getMessage(1628).replace('%s', pkt.Name).replace('%s', source).replace('%s', item);
+		const source =
+			pkt.type === 0
+				? DB.getItemInfo(pkt.boxITID).identifiedDisplayName
+				: DB.translateTokenOrText(pkt.monsterName);
+		text = DB.getMessage(1628).replace('%s', name).replace('%s', source).replace('%s', item);
 	}
 
 	ChatBox.addText(text, ChatBox.TYPE.ANNOUNCE, ChatBox.FILTER.PUBLIC_CHAT, '#FFFF00');
@@ -899,7 +908,7 @@ function onRankDisplay(pkt) {
 				name = 'None';
 			}
 		} else {
-			name = pkt?.Name?.[i] ?? 'None';
+			name = pkt?.Name?.[i] ? DB.translate(pkt.Name[i], { preserveOnMissing: true }) : 'None';
 		}
 		const point = pkt?.Point?.[i] ?? 0;
 

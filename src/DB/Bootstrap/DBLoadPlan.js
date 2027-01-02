@@ -10,6 +10,7 @@ import { setSkillDelayList, SKILL_DELAY_LUA_GLOBALS } from 'DB/Skills/SkillDelay
 import SKID from 'DB/Skills/SkillConst.js';
 import { encodeSkidFingerprint, bindSkidToLua } from 'DB/Skills/SkillLoaders.js';
 import SelectPackageItemTable from 'DB/Items/SelectPackageItemTable.js';
+import TranslationManager from 'DB/Translation/TranslationManager.js';
 
 export function createDBLoadPlan(DB, context) {
 	const {
@@ -99,6 +100,12 @@ export function createDBLoadPlan(DB, context) {
 	const resolveUserCharpage = getUserCharpage ?? userCharpage;
 	function loadLazy(onLoad) {
 		const usingEnglishProject = Boolean(Configs.get('usingEnglishProject', false));
+		if (Configs.get('enableTranslation', 'auto') === true) {
+			const onTranslation = onLoad();
+			TranslationManager.load()
+				.catch(error => console.warn('[TranslationManager] ', error))
+				.finally(() => onTranslation());
+		}
 		loadFontFromClient('System/Font/');
 
 		// Loading TXT Tables

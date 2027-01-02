@@ -174,6 +174,7 @@ function onExitRequest() {
  */
 function onCharacterListChunk(pkt) {
 	pkt.charInfo.forEach(charInfo => {
+		charInfo.name = DB.translate(charInfo.name, { preserveOnMissing: true });
 		CharSelect.addCharacter(charInfo);
 	});
 }
@@ -195,6 +196,11 @@ function onCharacterBlocked(pkt) {
  */
 function onConnectionAccepted(pkt) {
 	pkt.sex = Session.Sex;
+	if (Array.isArray(pkt.charInfo)) {
+		pkt.charInfo.forEach(charInfo => {
+			charInfo.name = DB.translate(charInfo.name, { preserveOnMissing: true });
+		});
+	}
 
 	// Start sending ping
 	const ping = new PACKET.CZ.PING();
@@ -589,6 +595,9 @@ function onCharCreationRequest(name, Str, Agi, Vit, Int, Dex, Luk, hair, color, 
  */
 function onCreationSuccess(pkt) {
 	CharCreate.remove();
+	if (pkt.charinfo) {
+		pkt.charinfo.name = DB.translate(pkt.charinfo.name, { preserveOnMissing: true });
+	}
 	CharSelect.addCharacter(pkt.charinfo);
 	CharSelect.append();
 }

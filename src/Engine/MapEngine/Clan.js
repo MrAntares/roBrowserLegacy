@@ -11,6 +11,7 @@
 /**
  * Load dependencies
  */
+import DB from 'DB/DBManager.js';
 import Network from 'Network/NetworkManager.js';
 import PACKET from 'Network/PacketStructure.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
@@ -73,13 +74,13 @@ function onAckClanLeave(pkt) {
  */
 function onClanInfo(pkt) {
 	clan.clanId = pkt.clanId;
-	clan.name = pkt.name;
-	clan.master = pkt.master;
-	clan.territory = pkt.territory;
+	clan.name = DB.translate(pkt.name, { preserveOnMissing: true });
+	clan.master = DB.translate(pkt.master, { preserveOnMissing: true });
+	clan.territory = DB.translate(pkt.territory, { preserveOnMissing: true });
 	clan.allyCount = pkt.allyCount;
 	clan.antagonistCount = pkt.antagonistCount;
-	clan.allyList = pkt.allyList;
-	clan.antagonistList = pkt.antagonistList;
+	clan.allyList = (pkt.allyList || []).map(name => DB.translate(name, { preserveOnMissing: true }));
+	clan.antagonistList = (pkt.antagonistList || []).map(name => DB.translate(name, { preserveOnMissing: true }));
 	clan.level = 1;
 	Clan.append();
 	Clan.setData(clan);
@@ -95,8 +96,9 @@ function onClanInfo(pkt) {
  * @param {object} pkt - PACKET.ZC.NOTIFY_CLAN_CHAT
  */
 function onNotifyClanChat(pkt) {
-	const clan_message =
-		pkt.memberName && pkt.memberName?.length > 0 ? pkt.memberName + ': ' + pkt.message : pkt.message;
+	const memberName = DB.translate(pkt.memberName, { preserveOnMissing: true });
+	const message = DB.translate(pkt.message);
+	const clan_message = memberName && memberName?.length > 0 ? memberName + ': ' + message : message;
 	ChatBox.addText(clan_message, ChatBox.TYPE.CLAN, ChatBox.FILTER.CLAN);
 }
 

@@ -44,19 +44,20 @@ function getShouldOpenWhisperBox(nickname) {
  * @param {object} pkt - PACKET.ZC.WHISPER
  */
 function onPrivateMessage(pkt) {
-	const isFriend = Friends.isFriend(pkt.sender);
+	const senderName = DB.translate(pkt.sender, { preserveOnMissing: true });
+	const isFriend = Friends.isFriend(senderName);
 	const prefix = isFriend ? DB.getMessage(102) : 'From';
-	const msg = pkt.msg.replace(/\|\d{2}/, '');
+	const msg = DB.translate(pkt.msg.replace(/\|\d{2}/, ''));
 
 	// Use WhisperBox if open or allowed by settings (version dependent)
-	if (getShouldOpenWhisperBox(pkt.sender)) {
-		WhisperBox.addText(pkt.sender, pkt.sender + ' : ' + msg, '#b5deef');
-		ChatBox.saveNickName(pkt.sender);
+	if (getShouldOpenWhisperBox(senderName)) {
+		WhisperBox.addText(senderName, senderName + ' : ' + msg, '#b5deef');
+		ChatBox.saveNickName(senderName);
 		return;
 	}
 
 	// Fallback to main ChatBox
-	const sender = ChatBox.escapeHTML(pkt.sender);
+	const sender = ChatBox.escapeHTML(senderName);
 	ChatBox.addText(
 		`[ ${ChatBox.escapeHTML(prefix)} <span class="nickname-link" data-nickname="${sender}" style="cursor:pointer; text-decoration:underline;">${sender}</span> ] : ${ChatBox.messageToHTML(msg)}`,
 		ChatBox.TYPE.PRIVATE,
@@ -64,7 +65,7 @@ function onPrivateMessage(pkt) {
 		null,
 		true
 	);
-	ChatBox.saveNickName(pkt.sender);
+	ChatBox.saveNickName(senderName);
 }
 
 /**
@@ -143,7 +144,11 @@ function onWhisperList(pkt) {
 	ChatBox.addText(DB.getMessage(count ? 63 : 62), ChatBox.TYPE.BLUE, ChatBox.FILTER.WHISPER);
 
 	for (let i = 0; i < count; ++i) {
-		ChatBox.addText(list[i].name, ChatBox.TYPE.BLUE, ChatBox.FILTER.WHISPER);
+		ChatBox.addText(
+			DB.translate(list[i].name, { preserveOnMissing: true }),
+			ChatBox.TYPE.BLUE,
+			ChatBox.FILTER.WHISPER
+		);
 	}
 }
 

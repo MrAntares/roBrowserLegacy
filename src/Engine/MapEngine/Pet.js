@@ -98,11 +98,13 @@ function onPetList(pkt) {
  * @param {object} pkt - PACKET.ZC.PROPERTY_PET
  */
 function onPetInformation(pkt) {
+	const petName = DB.translate(pkt.szName, { preserveOnMissing: true });
+	pkt.szName = petName;
 	PetInformations.append();
 	PetInformations.setInformations(pkt);
 
 	if (Session.petId) {
-		Session.pet.name = pkt.szName;
+		Session.pet.name = petName;
 
 		const entity = EntityManager.get(Session.petId);
 		if (entity) {
@@ -114,7 +116,7 @@ function onPetInformation(pkt) {
 			Session.pet.oldHungry = oldHungry;
 			Session.pet.hungry = pkt.nFullness;
 
-			entity.display.name = pkt.szName;
+			entity.display.name = petName;
 			entity.life.intimacy = pkt.nRelationship;
 			entity.life.hp = pkt.nFullness;
 			entity.life.hp_max = 100;

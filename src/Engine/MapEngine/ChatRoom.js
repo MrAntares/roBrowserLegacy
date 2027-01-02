@@ -168,11 +168,12 @@ function onEnterRoomResult(pkt) {
  * @param {object} pkt - PACKET_ZC_MEMBER_NEWENTRY
  */
 function onMemberJoin(pkt) {
+	const name = DB.translate(pkt.name, { preserveOnMissing: true });
 	ChatRoom.count = pkt.curcount;
-	ChatRoom.members.push(pkt.name);
+	ChatRoom.members.push(name);
 
 	ChatRoom.updateChat();
-	ChatRoom.message(DB.getMessage(179).replace('%s', pkt.name), 'join');
+	ChatRoom.message(DB.getMessage(179).replace('%s', name), 'join');
 }
 
 /**
@@ -184,7 +185,7 @@ function onRoleChange(pkt) {
 	// One to remove the ownership and one to add ownership, we dont need the first packet !
 
 	if (pkt.role === 0) {
-		ChatRoom.owner = pkt.name;
+		ChatRoom.owner = DB.translate(pkt.name, { preserveOnMissing: true });
 		ChatRoom.updateChat();
 	}
 }
@@ -200,18 +201,19 @@ function onMemberLeave(pkt) {
 		return;
 	}
 
+	const name = DB.translate(pkt.name, { preserveOnMissing: true });
 	ChatRoom.count = pkt.curcount;
-	ChatRoom.removeMember(pkt.name);
+	ChatRoom.removeMember(name);
 	ChatRoom.updateChat();
 
 	// Leave the room
 	if (pkt.type === 0) {
-		ChatRoom.message(DB.getMessage(180).replace('%s', pkt.name), 'leave');
+		ChatRoom.message(DB.getMessage(180).replace('%s', name), 'leave');
 	}
 
 	// Kick out of the room
 	else {
-		ChatRoom.message(DB.getMessage(181).replace('%s', pkt.name), 'leave');
+		ChatRoom.message(DB.getMessage(181).replace('%s', name), 'leave');
 	}
 }
 
@@ -224,7 +226,7 @@ function onRoomUpdate(pkt) {
 	ChatRoom.limit = pkt.maxcount;
 	ChatRoom.count = pkt.curcount;
 	ChatRoom.type = pkt.type;
-	ChatRoom.title = pkt.title;
+	ChatRoom.title = DB.translate(pkt.title);
 	ChatRoom.updateChat();
 }
 
@@ -238,10 +240,11 @@ function onRoomEnter(pkt) {
 	ChatRoom.members = new Array(count);
 
 	for (let i = 0; i < count; ++i) {
+		const name = DB.translate(pkt.memberList[i].name, { preserveOnMissing: true });
 		if (pkt.memberList[i].role === 0) {
-			ChatRoom.owner = pkt.memberList[i].name;
+			ChatRoom.owner = name;
 		}
-		ChatRoom.members[i] = pkt.memberList[i].name;
+		ChatRoom.members[i] = name;
 	}
 
 	// Remove room
