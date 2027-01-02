@@ -111,6 +111,9 @@ Escape.onKeyDown = function onKeyDown(event) {
 			event.preventDefault();
 			event.stopImmediatePropagation();
 		} else if (this._host.style.display === 'none') {
+			if (this.manager?.hasHigherEscapeTarget?.(this)) {
+				return;
+			}
 			this._host.style.display = '';
 			this.focus();
 		} else {

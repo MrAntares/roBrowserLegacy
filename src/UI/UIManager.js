@@ -228,9 +228,15 @@ class UIManager {
 			return true;
 		}
 
-		for (const modalName of ['NpcBox', 'NpcMenu']) {
-			const modal = this.components[modalName];
-			if (modal && modal.__active && modal._host && modal._host.style.display !== 'none') {
+		const npcMenu = this.components.NpcMenu;
+		if (npcMenu && npcMenu.__active && npcMenu._host && npcMenu._host.style.display !== 'none') {
+			return true;
+		}
+
+		const npcBox = this.components.NpcBox;
+		if (npcBox && npcBox.__active && npcBox._host && npcBox._host.style.display !== 'none') {
+			const closeBtn = npcBox.getRoot()?.querySelector('.close');
+			if (closeBtn && getComputedStyle(closeBtn).display !== 'none') {
 				return true;
 			}
 		}
